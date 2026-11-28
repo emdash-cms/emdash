@@ -1,0 +1,149 @@
+import { execFile } from "node:child_process";
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { basename, dirname, join, resolve } from "node:path";
+import { parseEnv } from "node:util";
+
+import { FleetUsageError } from "./errors.js";
+
+const DEFAULT_ENV_FILES = [".env", ".env.local"];
+
+export type FleetEnv = Record<string, string | undefined>;
+
+export interface LoadFleetEnvOptions {
+	/** Files to read instead of `.env` and `.env.local` beside the config, relative to `cwd`. */
+	envFiles?: string[];
+	/** Default: `process.cwd()`. */
+	cwd?: string;
+	/** Default: `process.env`. A variable set here wins over the files. */
+	env?: FleetEnv;
+}
+
+export interface LoadedFleetEnv {
+	/**
+	 * `env` with the files' variables added, for looking single variables up.
+	 * `process.env` stays as it was, and a child process gets only the variables
+	 * it needs, never this whole map.
+	 */
+	env: FleetEnv;
+	/** Absolute paths of the files that were read, in reading order. */
+	files: string[];
+	/** The files among them that Git couldn't be asked about, because it isn't installed. */
+	unchecked: string[];
+}
+
+function errorCode(error: unknown): unknown {
+	return error instanceof Error && "code" in error ? error.code : undefined;
+}
+
+function insideRepository(directory: string): boolean {
+	let current = directory;
+	while (true) {
+		if (existsSync(join(current, ".git"))) return true;
+		const parent = dirname(current);
+		if (parent === current) return false;
+		current = parent;
+	}
+}
+
+type Tracking = "tracked" | "untracked" | "unchecked";
+
+const GIT_CONFIG_LOCATIONS = new Set([
+	"GIT_CONFIG_GLOBAL",
+	"GIT_CONFIG_SYSTEM",
+	"GIT_CONFIG_NOSYSTEM",
+]);
+
+// A caller's GIT_DIR, GIT_WORK_TREE or GIT_INDEX_FILE would make Git answer
+// for that repository instead of the one the file is in.
+function environmentWithoutGitVariables(): NodeJS.ProcessEnv {
+	return Object.fromEntries(
+		Object.entries(process.env).filter(([name]) => {
+			const upper = name.toUpperCase();
+			return !upper.startsWith("GIT_") || GIT_CONFIG_LOCATIONS.has(upper);
+		}),
+	);
+}
+
+function gitTracking(file: string): Promise<Tracking> {
+	const directory = dirname(file);
+	if (!insideRepository(directory)) return Promise.resolve("untracked");
+	return new Promise((resolveTracking, reject) => {
+		execFile(
+			"git",
+			["ls-files", "--error-unmatch", "--", basename(file)],
+			{ cwd: directory, env: environmentWithoutGitVariables() },
+			(error, _stdout, stderr) => {
+				if (!error) return resolveTracking("tracked");
+				// `ls-files --error-unmatch` exits with 1 for a path that isn't in the index.
+				if (error.code === 1) return resolveTracking("untracked");
+				if (error.code === "ENOENT") return resolveTracking("unchecked");
+				const reason = stderr.trim().split("\n")[0] || error.message;
+				reject(
+					new FleetUsageError(
+						"ENV_FILE_UNCHECKED",
+						`Couldn't check whether ${file} is tracked by Git: ${reason}`,
+						{ cause: error },
+					),
+				);
+			},
+		);
+	});
+}
+
+async function readEnvFile(file: string, named: boolean): Promise<string | undefined> {
+	try {
+		return await readFile(file, "utf8");
+	} catch (error) {
+		if (errorCode(error) === "ENOENT") {
+			if (!named) return undefined;
+			throw new FleetUsageError("ENV_FILE_NOT_FOUND", `${file} doesn't exist.`, { cause: error });
+		}
+		const reason = error instanceof Error ? error.message : String(error);
+		throw new FleetUsageError("ENV_FILE_UNREADABLE", `Couldn't read ${file}: ${reason}`, {
+			cause: error,
+		});
+	}
+}
+
+/**
+ * Reads the fleet's env files as dotenv text, without running anything in
+ * them, and returns their variables under the environment's own. A later file
+ * wins over an earlier one. Stops at a file that Git tracks.
+ */
+export async function loadFleetEnv(
+	fleet: { configPath: string },
+	options: LoadFleetEnvOptions = {},
+): Promise<LoadedFleetEnv> {
+	const environment = options.env ?? process.env;
+	const named = options.envFiles !== undefined && options.envFiles.length > 0;
+	const candidates = named
+		? options.envFiles!.map((file) => resolve(options.cwd ?? process.cwd(), file))
+		: DEFAULT_ENV_FILES.map((file) => join(dirname(fleet.configPath), file));
+
+	const fromFiles: FleetEnv = {};
+	const files: string[] = [];
+	const unchecked: string[] = [];
+	for (const file of candidates) {
+		// oxlint-disable-next-line no-await-in-loop -- a later file overrides an earlier one
+		const text = await readEnvFile(file, named);
+		if (text === undefined) continue;
+		// oxlint-disable-next-line no-await-in-loop -- stops at the first tracked file
+		const tracking = await gitTracking(file);
+		if (tracking === "tracked") {
+			throw new FleetUsageError(
+				"ENV_FILE_TRACKED",
+				`${file} is tracked by Git. Remove it from the repository with \`git rm --cached\`, or keep the credentials in another file and pass it with --env-file.`,
+			);
+		}
+		if (tracking === "unchecked") unchecked.push(file);
+		Object.assign(fromFiles, parseEnv(text));
+		files.push(file);
+	}
+
+	const env: FleetEnv = { ...fromFiles };
+	for (const [name, value] of Object.entries(environment)) {
+		if (value !== undefined) env[name] = value;
+	}
+	return { env, files, unchecked };
+}

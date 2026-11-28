@@ -1,10 +1,13 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import { git } from "./helpers/git.js";
+import { emdashSite, serve, stopServers, type TestServer } from "./helpers/sites.js";
 
 const CLI = fileURLToPath(new URL("../dist/cli.mjs", import.meta.url));
 const AGENCY = fileURLToPath(new URL("fixtures/agency", import.meta.url));
@@ -12,12 +15,17 @@ const AGENCY = fileURLToPath(new URL("fixtures/agency", import.meta.url));
 // Node.js before 22.18 runs TypeScript only behind this flag.
 const STRIP_TYPES = process.features.typescript ? [] : ["--experimental-strip-types"];
 
-function runCli(args: string[], cwd: string, nodeFlags: string[] = STRIP_TYPES) {
+function runCli(
+	args: string[],
+	cwd: string,
+	nodeFlags: string[] = STRIP_TYPES,
+	env: Record<string, string> = {},
+) {
 	return new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
 		execFile(
 			process.execPath,
 			["--no-warnings", ...nodeFlags, CLI, ...args],
-			{ cwd, env: { ...process.env, NO_COLOR: "1" } },
+			{ cwd, env: { ...process.env, NO_COLOR: "1", ...env } },
 			(error, stdout, stderr) => {
 				resolve({ code: typeof error?.code === "number" ? error.code : 0, stdout, stderr });
 			},
@@ -168,6 +176,244 @@ describe("emdash-fleet list", () => {
 		expect(result.code).toBe(2);
 		expect(result.stderr).toContain("Use Node.js 22.18 or later");
 		expect(result.stdout).toBe("");
+	});
+});
+
+describe("emdash-fleet status", () => {
+	const DEPLOYMENT = "3f2a9c1e-5d47-4b0a-9c5e-1f2d3a4b5c6d";
+
+	let dir: string;
+	let bakery: TestServer;
+	let mill: TestServer;
+
+	beforeEach(async () => {
+		dir = await realpath(await mkdtemp(join(tmpdir(), "emdash-fleet-")));
+		await mkdir(join(dir, "store"));
+		bakery = await serve(
+			emdashSite({ version: "1.5.0", deploymentId: DEPLOYMENT, token: "secret", latest: "1.6.0" }),
+		);
+		mill = await serve(emdashSite({ version: "1.6.0", deploymentId: "build-42" }));
+	});
+
+	afterEach(async () => {
+		await stopServers();
+		await rm(dir, { recursive: true, force: true });
+	});
+
+	async function writeConfig(sites: Record<string, object>) {
+		const config = { name: "agency", defaults: { layout: "shared", groups: ["clients"] }, sites };
+		await writeFile(join(dir, "fleet.config.ts"), `export default ${JSON.stringify(config)};\n`);
+	}
+
+	function runStatus(args: string[] = [], env: Record<string, string> = {}) {
+		return runCli(["status", ...args], dir, STRIP_TYPES, {
+			XDG_CONFIG_HOME: join(dir, "store"),
+			...env,
+		});
+	}
+
+	it("prints every site's version, deployment and reachability, and exits 1 when a site doesn't answer", async () => {
+		const lantern = await serve(emdashSite({}));
+		await lantern.close();
+		await writeConfig({
+			bakery: { url: bakery.url, tokenEnv: "EMDASH_TOKEN_BAKERY" },
+			mill: { url: mill.url },
+			lantern: { url: lantern.url },
+		});
+
+		const result = await runStatus([], { EMDASH_TOKEN_BAKERY: "secret" });
+
+		expect(result.stdout.trimEnd().split("\n")).toEqual([
+			"KEY      VERSION  LATEST  DEPLOYMENT  REACHABLE  HTTP  NOTE",
+			"bakery   1.5.0    1.6.0   3f2a9c1e    yes        200   update available",
+			"mill     1.6.0    -       build-42    yes        200   no token",
+			`lantern  -        -       -           no         -     no answer from ${lantern.url}: ECONNREFUSED`,
+		]);
+		expect(result.code).toBe(1);
+	});
+
+	it("exits 0 and prints the command result as JSON when every site answers", async () => {
+		await writeConfig({ mill: { url: mill.url } });
+
+		const result = await runStatus(["--json"]);
+
+		expect(result.code).toBe(0);
+		expect(JSON.parse(result.stdout)).toEqual({
+			command: "status",
+			sites: [
+				{
+					key: "mill",
+					status: "done",
+					steps: [
+						{ name: "health", status: "done" },
+						{ name: "latest", status: "skipped", detail: "no token" },
+					],
+					url: mill.url,
+					layout: "shared",
+					reachable: true,
+					httpStatus: 200,
+					version: "1.6.0",
+					deploymentId: "build-42",
+					token: "none",
+				},
+			],
+			summary: { done: 1, failed: 0, skipped: 0, waiting: 0 },
+		});
+	});
+
+	it("exits 3 when a site refuses its token and no site failed", async () => {
+		await writeConfig({
+			bakery: { url: bakery.url, tokenEnv: "EMDASH_TOKEN_BAKERY" },
+			mill: { url: mill.url },
+		});
+
+		const result = await runStatus([], { EMDASH_TOKEN_BAKERY: "revoked" });
+
+		expect(result.code).toBe(3);
+		expect(result.stdout).toContain("the site refused the token (HTTP 401)");
+	});
+
+	it("says on stderr when a renewed token couldn't be saved, and still exits 0", async () => {
+		const harbour = await serve(
+			emdashSite({ version: "1.5.0", token: "renewed", refreshToken: "refresh" }),
+		);
+		const store = join(dir, "store", "emdash");
+		await mkdir(store);
+		await writeFile(
+			join(store, "auth.json"),
+			JSON.stringify({
+				[harbour.url]: {
+					accessToken: "expired",
+					refreshToken: "refresh",
+					expiresAt: new Date(Date.now() - 3_600_000).toISOString(),
+				},
+			}),
+		);
+		await chmod(store, 0o500);
+		await writeConfig({ harbour: { url: harbour.url } });
+
+		try {
+			const result = await runStatus();
+
+			expect(result.code).toBe(0);
+			expect(result.stderr).toContain("couldn't save the renewed token of harbour");
+			expect(
+				harbour.requests.find((request) => request.path.endsWith("/core-update"))?.headers
+					.authorization,
+			).toBe("Bearer renewed");
+		} finally {
+			await chmod(store, 0o700);
+		}
+	});
+
+	it("keeps control characters a site reports out of the table", async () => {
+		const odd = await serve(emdashSite({ version: "1.5.0\u001b[31m" }));
+		await writeConfig({ odd: { url: odd.url } });
+
+		const result = await runStatus();
+
+		expect(result.stdout).toContain("odd  1.5.0?[31m");
+		expect(result.stdout).not.toContain("\u001b");
+	});
+
+	it.each([
+		{ args: ["--site", "mill", "--site", "bakery"], keys: ["bakery", "mill"] },
+		{ args: ["--group", "priority", "--group", "internal"], keys: ["bakery", "harbour"] },
+		{ args: ["--site", "mill", "--group", "internal"], keys: ["mill", "harbour"] },
+		{ args: ["--all"], keys: ["bakery", "mill", "harbour"] },
+	])("reads the sites selected with $args", async ({ args, keys }) => {
+		await writeConfig({
+			bakery: { url: bakery.url, groups: ["clients", "priority"] },
+			mill: { url: mill.url },
+			harbour: { url: mill.url, groups: ["internal"] },
+		});
+
+		const result = await runStatus([...args, "--json"]);
+
+		expect(result.code).toBe(0);
+		const sites: { key: string }[] = JSON.parse(result.stdout).sites;
+		expect(sites.map((site) => site.key)).toEqual(keys);
+	});
+
+	it.each([
+		{ args: ["--site", "bakry"], names: 'no site "bakry"' },
+		{ args: ["--group", "customers"], names: 'the group "customers"' },
+		{ args: ["--all", "--site", "bakery"], names: "--all can't be combined" },
+	])("exits 2 without reading a site for the selection $args", async ({ args, names }) => {
+		await writeConfig({ bakery: { url: bakery.url } });
+
+		const result = await runStatus(args);
+
+		expect(result.code).toBe(2);
+		expect(result.stderr).toContain(names);
+		expect(result.stdout).toBe("");
+		expect(bakery.requests).toEqual([]);
+	});
+
+	describe("with env files", () => {
+		beforeEach(async () => {
+			await writeConfig({ bakery: { url: bakery.url, tokenEnv: "EMDASH_TOKEN_BAKERY" } });
+		});
+
+		function sentToken(): string | undefined {
+			return bakery.requests.find((request) => request.path.endsWith("/core-update"))?.headers
+				.authorization;
+		}
+
+		it("takes a token from .env beside the config and names the file on stderr", async () => {
+			await writeFile(join(dir, ".env"), "EMDASH_TOKEN_BAKERY=secret\n");
+
+			const result = await runStatus();
+
+			expect(result.code).toBe(0);
+			expect(sentToken()).toBe("Bearer secret");
+			expect(result.stderr).toBe(`emdash-fleet: loaded ${join(dir, ".env")}\n`);
+		});
+
+		it("says on stderr that an env file wasn't checked when Git isn't installed", async () => {
+			await writeFile(join(dir, ".env"), "EMDASH_TOKEN_BAKERY=secret\n");
+			git(dir, "init", "--quiet");
+
+			const result = await runStatus([], { PATH: join(dir, "no-git-here") });
+
+			expect(result.code).toBe(0);
+			expect(sentToken()).toBe("Bearer secret");
+			expect(result.stderr).toContain(
+				`Git isn't installed, so ${join(dir, ".env")} wasn't checked`,
+			);
+		});
+
+		it("prefers a variable the environment sets to the file's", async () => {
+			await writeFile(join(dir, ".env"), "EMDASH_TOKEN_BAKERY=from-file\n");
+
+			await runStatus([], { EMDASH_TOKEN_BAKERY: "secret" });
+
+			expect(sentToken()).toBe("Bearer secret");
+		});
+
+		it("reads the files named with --env-file instead of .env", async () => {
+			await writeFile(join(dir, ".env"), "EMDASH_TOKEN_BAKERY=from-default\n");
+			await writeFile(join(dir, "a.env"), "EMDASH_TOKEN_BAKERY=from-a\n");
+			await writeFile(join(dir, "b.env"), "EMDASH_TOKEN_BAKERY=secret\n");
+
+			const result = await runStatus(["--env-file", "a.env", "--env-file", "b.env"]);
+
+			expect(sentToken()).toBe("Bearer secret");
+			expect(result.stderr).toContain(`loaded ${join(dir, "a.env")}, ${join(dir, "b.env")}`);
+		});
+
+		it("exits 2 without reading a site when an env file is tracked by Git", async () => {
+			await writeFile(join(dir, ".env"), "EMDASH_TOKEN_BAKERY=secret\n");
+			git(dir, "init", "--quiet");
+			git(dir, "add", "--force", ".env");
+
+			const result = await runStatus();
+
+			expect(result.code).toBe(2);
+			expect(result.stderr).toContain(`${join(dir, ".env")} is tracked by Git`);
+			expect(result.stdout).toBe("");
+			expect(bakery.requests).toEqual([]);
+		});
 	});
 });
 
