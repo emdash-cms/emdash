@@ -15,13 +15,13 @@ created: 2026-10-12
 
 ## Summary
 
-A site can define its own roles from the existing permissions, limit a role's content permissions to chosen collections, and limit a role's view of drafts to the entries it owns. The five built-in roles and their levels stay as they are, and no permission is renamed. On a site that defines no custom role, no request issues an additional query, and the built-in roles keep the access they have today, except that a Contributor can also discard, restore, duplicate and translate their own drafts.
+A site can define its own roles from the existing permissions, give a user a role in chosen collections, and limit a role's view of drafts to the entries it owns. A role holds only permission names; a role assignment names the collection, so one Publisher role serves Jobs for one person and Events for another. Every user keeps one base role, whose level older code reads as today. The five built-in roles and their levels stay as they are, and no permission is renamed. A request from a user without role assignments issues no additional query, and the built-in roles keep the access they have today, except that a Contributor can also discard, restore, duplicate and translate their own drafts.
 
 The work has four phases:
 
 1. **One authorization path.** Every role check in REST routes, MCP tools and the admin goes through the permission map, and the admin receives the signed-in user's effective permissions instead of deriving them from the role number. This phase changes no data model and is useful without the others.
-2. **Roles as data.** A roles table, collection scope for content permissions, and an API, a CLI command and a seed section for roles.
-3. **Role editor.** A Roles page in the admin with a permission matrix.
+2. **Roles as data.** A roles table, role assignments that give a user a role in one collection, collection access on invites and allowed signup domains, and an API, a CLI command and a seed section for roles.
+3. **Role editor.** A Roles page in the admin with a permission matrix, and collection access on the user, invite and allowed-domain screens.
 4. **Own drafts only.** A permission that shows a role the drafts, revisions and trashed entries it owns, and no one else's.
 
 [#824](https://github.com/emdash-cms/emdash/discussions/824) asks for "user A can edit posts in collection X but not Y". This RFC answers that request and replaces the per-collection `min_role` I proposed in a comment there.
@@ -57,32 +57,34 @@ For a person who should edit only the job postings, the built-in roles offer two
 
 ## Example
 
-A site has `posts`, `pages` and `jobs` collections. One person maintains the job postings and should edit and publish entries in `jobs` and nothing else. The seed file declares a role for that person:
+A site has `posts`, `pages` and `jobs` collections. One person maintains the job postings and should edit and publish entries in `jobs` and nothing else. The seed file declares two roles: Staff, a base role for people who work in the admin without reading content, and Publisher, which holds the content permissions an assignment applies to one collection:
 
 ```json title=".emdash/seed.json"
 {
 	"version": "1",
 	"roles": [
 		{
-			"slug": "jobs-editor",
-			"label": "Jobs editor",
-			"permissions": ["media:read", "media:upload", "taxonomies:read"],
-			"collections": {
-				"jobs": [
-					"content:read",
-					"content:read_drafts",
-					"content:create",
-					"content:edit_any",
-					"content:delete_any",
-					"content:publish_any"
-				]
-			}
+			"slug": "staff",
+			"label": "Staff",
+			"permissions": ["media:read", "media:upload", "taxonomies:read"]
+		},
+		{
+			"slug": "publisher",
+			"label": "Publisher",
+			"permissions": [
+				"content:read",
+				"content:read_drafts",
+				"content:create",
+				"content:edit_any",
+				"content:delete_any",
+				"content:publish_any"
+			]
 		}
 	]
 }
 ```
 
-A user with this role gets these results:
+An Admin invites Sam with Staff as the base role and Publisher on Jobs, in one step. Accepting the invite creates Sam's account with both. A colleague who maintains `pages` can get the same Publisher role on Pages without a second role. Sam gets these results:
 
 | Request                                         | Result  |
 | ----------------------------------------------- | ------- |
@@ -93,7 +95,7 @@ A user with this role gets these results:
 | MCP `content_update` with `collection: "posts"` | refused |
 | `POST /_emdash/api/menus`                       | 403     |
 
-The admin sidebar lists Jobs as the only collection for this user. `GET /_emdash/api/auth/me` returns the effective permissions:
+With the built-in Subscriber as the base role instead of Staff, Sam could also read published entries in `posts` and `pages`. The admin sidebar lists Jobs as the only collection for Sam. `GET /_emdash/api/auth/me` returns the effective permissions:
 
 ```json
 {
@@ -103,42 +105,45 @@ The admin sidebar lists Jobs as the only collection for this user. `GET /_emdash
 	"role": 10,
 	"customRole": {
 		"id": "01JZ3WB4Y2D6F8H0J2K4M6N8P0",
-		"slug": "jobs-editor",
-		"label": "Jobs editor"
+		"slug": "staff",
+		"label": "Staff"
 	},
 	"permissions": ["media:read", "media:upload", "taxonomies:read"],
-	"collections": {
-		"jobs": [
-			"content:read",
-			"content:read_drafts",
-			"content:read_own_drafts",
-			"content:create",
-			"content:edit_own",
-			"content:edit_own_drafts",
-			"content:edit_any",
-			"content:delete_own",
-			"content:delete_any",
-			"content:publish_own",
-			"content:publish_any"
-		]
+	"scopedPermissions": {
+		"collections": {
+			"jobs": [
+				"content:read",
+				"content:read_drafts",
+				"content:read_own_drafts",
+				"content:create",
+				"content:edit_own",
+				"content:edit_own_drafts",
+				"content:edit_any",
+				"content:delete_own",
+				"content:delete_any",
+				"content:publish_own",
+				"content:publish_any"
+			]
+		}
 	},
 	"avatarUrl": null,
 	"isFirstLogin": false
 }
 ```
 
-`role` holds the compatibility level, described under [Compatibility level](#compatibility-level). The `_own` permissions in `collections` come from the rule that an `_any` grant includes its `_own` counterpart, `content:edit_own_drafts` from the rule that `content:edit_own` includes it, and `content:read_own_drafts` from the rule that `content:read_drafts` includes it.
+`role` holds the compatibility level of the base role, described under [Compatibility level](#compatibility-level); the Publisher assignment does not change it. The `_own` permissions in `scopedPermissions.collections` come from the rule that an `_any` permission includes its `_own` counterpart, `content:edit_own_drafts` from the rule that `content:edit_own` includes it, and `content:read_own_drafts` from the rule that `content:read_drafts` includes it.
 
-The request in #2332 becomes a role with the ten Subscriber permissions and `bylines:manage`.
+The request in #2332 becomes a custom base role with the ten Subscriber permissions and `bylines:manage`.
 
 ## Goals
 
 - A site can define a role that holds a chosen subset of the existing permissions.
-- A role can hold content permissions for chosen collections and is refused in all others, identically through REST, MCP and the admin.
+- An Admin can give a user a role in chosen collections. The user is refused in all other collections, identically through REST, MCP and the admin. One role can be assigned in any number of collections.
+- An invite and an allowed-domain default can carry collection access, so a person has the access the Admin picked from the first sign-in.
 - A role can read the drafts, revisions and trashed entries it owns without reading anyone else's.
 - The admin decides what to show from the permissions the server sent. It holds no role thresholds of its own.
 - REST and MCP evaluate the same permission for the same operation.
-- An anonymous request loads no role and issues no additional query. A request from a user with a built-in role issues no additional query. A request from a user with a custom role issues no additional round trip, apart from one owner lookup on some single-entry routes for a role limited to its own drafts ([Own drafts only](#own-drafts-only)).
+- An anonymous request loads no role and issues no additional query. A request from a user without role assignments issues no additional query, whether the base role is built-in or custom. A request from a user with role assignments issues one additional query, which loads them, apart from one owner lookup on some single-entry routes for a role limited to its own drafts ([Own drafts only](#own-drafts-only)).
 - The five built-in roles keep every permission they hold today. The roles from Contributor up gain only `content:read_own_drafts`, which their `content:read_drafts` already covers.
 - Installed plugins, issued tokens and configured identity-provider mappings keep working unchanged.
 - Every schema change is additive, and a version deployed before the change keeps working against the expanded schema.
@@ -149,24 +154,25 @@ The request in #2332 becomes a role with the ten Subscriber permissions and `byl
 - **Multi-tenancy and organizations.** Site isolation and organization-scoped content belong to [#139](https://github.com/emdash-cms/emdash/discussions/139) and [#3079](https://github.com/emdash-cms/emdash/discussions/3079).
 - **Field-level permissions.** [Security and privacy](#security-and-privacy) explains why.
 - **Row-level rules beyond own and any.** No filter language and no policy documents.
-- **User groups and resource-level access.** Letting a team edit a subset of a large collection's entries, limiting someone to one menu or taxonomy, and restricting who may read certain entries belong to a later layer of user groups and resource grants, not to more custom-role options. Giving one person access to one entry, the subject of [Co-owners](https://github.com/emdash-cms/emdash/discussions/4132), is part of that layer. A user keeps one role here. This RFC keeps the ownership test as an input to the check and routes every single-entry check and list filter through entry-level helpers ([Check](#check), [Own drafts only](#own-drafts-only)), so that layer extends those helpers without changing grants or routes.
-- **Locale scope.** A grant names collections, not locales, so a translator who may edit only the Spanish rows of a collection needs a later proposal. That role also needs a different translation check, because creating a translation requires edit access to the source entry. The grant format lets such a proposal add a restriction that older code denies instead of ignoring ([Check](#check)).
+- **User groups, site-wide and entry assignments.** Groups of users, assignments to groups, site-wide assignments and assignments on single entries belong to [User groups and resource-scoped roles](https://github.com/emdash-cms/emdash/pull/5085), which extends this RFC's assignments table. Entry assignments also cover [Co-owners](https://github.com/emdash-cms/emdash/discussions/4132). Limiting someone to one menu or taxonomy and restricting who may read published entries are later layers. A user keeps one base role here. This RFC keeps the ownership test as an input to the check and routes every single-entry check and list filter through entry-level helpers ([Check](#check), [Own drafts only](#own-drafts-only)), so those layers extend the helpers without changing roles or routes.
+- **Locale scope.** An assignment names a collection, not a locale, so a translator who may edit only the Spanish rows of a collection needs a later proposal. That role also needs a different translation check, because creating a translation requires edit access to the source entry. Such a proposal can add a scope type, which older code ignores, so the assignment denies there instead of widening to the whole collection ([Check](#check)).
 - **Plugin-defined permissions.** Core owns the set of permission names. A plugin route keeps naming a core permission ([#1587](https://github.com/emdash-cms/emdash/discussions/1587)).
 - **Approval workflows.** A role without a publish permission cannot publish, which the existing permissions already express.
-- **Changing the built-in roles.** They cannot be edited or removed, because every user keeps one of their five levels in `users.role`, which rollback, `minRole` and plugins read as that role's permissions ([Compatibility level](#compatibility-level)), and the last-admin guard counts users with the built-in Admin role. A later setting could hide a built-in role a site doesn't use from the role pickers without changing its permissions. No permission is renamed.
-- **Deny rules.** Roles only grant.
+- **Changing the built-in roles.** They cannot be edited or removed, because every user keeps one of their five levels in `users.role`, which rollback, `minRole` and plugins read as that role's permissions ([Compatibility level](#compatibility-level)), and the last-admin guard counts users with the built-in Admin role. A built-in role other than Admin can be assigned in a collection. A later setting could hide a built-in role a site doesn't use from the role pickers without changing its permissions. No permission is renamed.
+- **Deny rules.** Roles and assignments only grant.
 
 ## Detailed design
 
 ### Terms
 
-| Term       | Meaning                                                                                                           |
-| ---------- | ----------------------------------------------------------------------------------------------------------------- |
-| Permission | A name from the map in `rbac.ts`, such as `content:edit_own`. Core owns the set.                                  |
-| Grant      | A permission held by a role, either for all collections (unscoped) or for a list of collection slugs (scoped).    |
-| Role       | A named set of grants. The five built-in roles are defined by the map. A custom role is a row in `_emdash_roles`. |
-| Actor      | The signed-in user together with the grants of the user's role. Every check receives an actor.                    |
-| Scopable   | A permission that can be granted per collection: every `content:*` permission, and `editorial:*` once it exists.  |
+| Term                | Meaning                                                                                                                           |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Permission          | A name from the map in `rbac.ts`, such as `content:edit_own`. Core owns the set.                                                  |
+| Role                | A named set of permissions. The five built-in roles are defined by the map. A custom role is a row in `_emdash_roles`.            |
+| Base role           | The user's one site-wide role: a built-in role, or the custom role in `users.role_id`. Its permissions apply in every collection. |
+| Role assignment     | A row in `_emdash_role_assignments` that gives a user a role, built-in or custom, in one collection.                              |
+| Collection-eligible | A permission that a collection assignment activates: every `content:*` permission, and `editorial:*` once it exists.              |
+| Actor               | The signed-in user together with the permissions of the base role and the user's role assignments. Every check receives an actor. |
 
 ### Check
 
@@ -178,11 +184,11 @@ canActOnOwn(actor: Actor | null, ownerId: string, own: Permission, any: Permissi
 ```
 
 - A missing actor is a denial.
-- For a built-in role, the answer is `actor.role >= Permissions[permission]`, as today.
-- For a custom role, the answer comes from its grants. An unscoped grant satisfies any check of that permission. A scoped grant satisfies a check only when `resource.collection` is one of its collections. A check that names no collection is satisfied only by an unscoped grant.
-- A grant of an `_any` permission includes the matching `_own` permission in the same scope, for content and media, a grant of `content:edit_own` includes `content:edit_own_drafts` and a grant of `content:read_drafts` includes `content:read_own_drafts` in the same scope, and a grant of a `manage` permission includes the matching `read` permission (taxonomies, menus, bylines, widgets, sections, redirects and search; `comments:moderate` includes `comments:read`). Inclusions chain. The built-in ladder gives every role these pairs; a custom role gets them from this rule.
-- Ownership stays a separate helper with its rules, including the rule that an empty owner id matches nobody. A co-owner model can widen who counts as an owner there without touching grants.
-- An unknown role reference yields no grants. Unknown permission names in a stored role are dropped when the grants are read. A stored role that carries a key the reader does not know, at the top level of `grants` or in a collection entry, yields no grants at all. A restriction added by a later release, such as a locale scope, therefore denies on older code instead of widening to the whole collection.
+- The base role decides first, with or without a collection. For a built-in base role, the answer is `actor.role >= Permissions[permission]`, as today. For a custom base role, the answer is whether the role holds the permission.
+- Otherwise a role assignment satisfies the check when the check names its collection in `resource.collection`, the permission is collection-eligible, and the assigned role holds it. An assigned built-in role holds the permissions the map gives its level. A check that names no collection is decided by the base role alone.
+- A role that holds an `_any` permission also holds the matching `_own` permission, for content and media; `content:edit_own` includes `content:edit_own_drafts`, `content:read_drafts` includes `content:read_own_drafts`, and a `manage` permission includes the matching `read` permission (taxonomies, menus, bylines, widgets, sections, redirects and search; `comments:moderate` includes `comments:read`). Inclusions chain, and they apply before an assignment's eligibility filter. The built-in ladder gives every role these pairs; a custom role gets them from this rule.
+- Ownership stays a separate helper with its rules, including the rule that an empty owner id matches nobody. A co-owner model can widen who counts as an owner there without touching roles.
+- An unknown role reference yields no permissions. Unknown permission names in a stored role are dropped when the role is read. An assignment whose subject type or scope type the reader does not know yields no permissions, so a restriction added by a later release, such as a locale scope, denies on older code instead of widening to the whole collection.
 
 `requirePerm`, `requireOwnerPerm`, `requireAnyPerm`, `entryEditAccess` and `requireEntryEditPerm` in core gain the same optional resource. Helpers for navigation and cross-collection reads answer "in which collections does the actor hold this permission", with `null` meaning all. The MCP server's internal `requireRole` helper is removed.
 
@@ -190,7 +196,7 @@ The resource stays an object in every helper, in core and in the admin's `useCan
 
 ### Data model
 
-One new system table:
+`_emdash_roles` holds the custom roles:
 
 | Column        | Type               | Notes                                                                             |
 | ------------- | ------------------ | --------------------------------------------------------------------------------- |
@@ -198,64 +204,91 @@ One new system table:
 | `slug`        | `text` unique      | `/^[a-z][a-z0-9_-]*$/`, at most 63 characters, not one of the five built-in slugs |
 | `label`       | `text`             | Display name                                                                      |
 | `description` | `text` nullable    |                                                                                   |
-| `grants`      | `text` (JSON)      | `{ "permissions": string[], "collections": { [slug]: string[] } }`                |
-| `created_at`  | `text`             | `datetime('now')` default                                                         |
-| `updated_at`  | `text`             | `datetime('now')` default                                                         |
+| `permissions` | `text` (JSON)      | Array of permission names                                                         |
+| `created_at`  | `text`             | `currentTimestamp(db)` default                                                    |
+| `updated_at`  | `text`             | `currentTimestamp(db)` default                                                    |
+
+`_emdash_role_assignments` gives a user a role in a collection. It has every column that [User groups and resource-scoped roles](https://github.com/emdash-cms/emdash/pull/5085) needs for groups, site-wide and entry assignments, so that proposal adds rows and no columns:
+
+| Column          | Type               | Notes                                                                |
+| --------------- | ------------------ | -------------------------------------------------------------------- |
+| `id`            | `text` primary key | ULID                                                                 |
+| `subject_type`  | `text`             | `'user'` in this RFC                                                 |
+| `subject_id`    | `text`             | User id                                                              |
+| `role_id`       | `text` nullable    | Foreign key to `_emdash_roles.id`, `ON DELETE RESTRICT`              |
+| `built_in_role` | `integer` nullable | `10`, `20`, `30` or `40`; the built-in Admin role cannot be assigned |
+| `scope_type`    | `text`             | `'collection'` in this RFC                                           |
+| `scope_id`      | `text`             | Collection slug                                                      |
+| `created_by`    | `text` nullable    | User id of the Admin who created the assignment                      |
+| `created_at`    | `text`             | `currentTimestamp(db)` default                                       |
+
+A check constraint requires exactly one of `role_id` and `built_in_role`. Two partial unique indexes on `(subject_type, subject_id, scope_type, scope_id)` with `role_id` or with `built_in_role` prevent duplicate assignments, and lookup indexes cover `(subject_type, subject_id)`, `(scope_type, scope_id)` and `role_id`. Deleting a user removes the user's assignments, and deleting a collection removes the assignments in it.
+
+`_emdash_invite_assignments` and `_emdash_allowed_domain_assignments` hold the collection access that an invite or an allowed-domain default carries. Each row is a role, custom or built-in, and a collection: `token_hash` (foreign key to `auth_tokens.hash`, `ON DELETE CASCADE`) or `domain` (foreign key to `allowed_domains.domain`, `ON DELETE CASCADE`), the `role_id` and `built_in_role` columns with the same constraint, and `collection`, with a unique index per invite or domain, collection and role. They have the shape of the group tables in #5085, so an invite can later carry groups and direct assignments side by side. Deleting a collection removes its rows here too.
 
 Three existing tables gain a nullable reference to `_emdash_roles.id`, each with a foreign key and an index:
 
-| Table             | New column        | Meaning                                                           |
-| ----------------- | ----------------- | ----------------------------------------------------------------- |
-| `users`           | `role_id`         | The user's custom role. `NULL` means the built-in role in `role`. |
-| `auth_tokens`     | `role_id`         | The custom role an invite assigns.                                |
-| `allowed_domains` | `default_role_id` | The custom role a self-signup from that domain receives.          |
+| Table             | New column        | Meaning                                                                |
+| ----------------- | ----------------- | ---------------------------------------------------------------------- |
+| `users`           | `role_id`         | The user's custom base role. `NULL` means the built-in role in `role`. |
+| `auth_tokens`     | `role_id`         | The custom base role an invite assigns.                                |
+| `allowed_domains` | `default_role_id` | The custom base role a self-signup from that domain receives.          |
 
-When a reference is set, the level column next to it (`users.role`, `auth_tokens.role`, `allowed_domains.default_role`) holds the role's compatibility level. One function derives the level from the role row. Every write that sets a reference, and every role update, rewrites the affected levels atomically, so code that does not know custom roles reads a valid level. The role row stores no level of its own.
+When a reference is set, the level column next to it (`users.role`, `auth_tokens.role`, `allowed_domains.default_role`) holds the role's compatibility level. One function derives the level from the role row. Every write that sets a reference, and every role update, rewrites the affected levels atomically, so code that does not know custom roles reads a valid level. The role row stores no level of its own, and role assignments never touch a level.
 
 ### Loading the role
 
-The user lookups in the Kysely auth adapter (`getUserById`, which the auth middleware runs on every request with a session or token, `getUserByEmail`, which it runs under Cloudflare Access, and `getUserWithDetails` and `getUsers`) gain a `LEFT JOIN _emdash_roles ON users.role_id = _emdash_roles.id`. The grants arrive with the user row in the same query. Anonymous requests run no user lookup and therefore load no role. For built-in roles the join finds no row and the check reads the map.
+The user lookups in the Kysely auth adapter (`getUserById`, which the auth middleware runs on every request with a session or token, `getUserByEmail`, which it runs under Cloudflare Access, and `getUserWithDetails` and `getUsers`) gain a `LEFT JOIN _emdash_roles ON users.role_id = _emdash_roles.id` and a scalar probe in the select list:
 
-Code that authorizes a stored user id outside a request reads the user through the same lookups, so the grants arrive there too. A [co-editing](real-time-co-editing.md) room does this when it saves as one of its editors, and the runtime does it when it restores a recovery revision.
+```sql
+EXISTS (
+  SELECT 1 FROM _emdash_role_assignments a
+  WHERE a.subject_type = 'user' AND a.subject_id = users.id
+) AS has_role_assignments
+```
 
-The join requires the migration. The runtime's `auto` mode applies it, and `check` mode answers 503 before serving a request while it is pending. A `manual` deployment can serve the new build before the migration has run. For that window, the adapter catches the error for a missing `_emdash_roles` table or a missing `role_id` column, falls back to the plain `users` select and retries the join a minute later. Until the migration runs, every user acts with the built-in role in `users.role`, instead of every sign-in failing. The fallback costs nothing once the table exists.
+The base role arrives with the user row in the same query. For a built-in base role the join finds no row and the check reads the map. When the probe is true, the auth middleware loads the user's assignments, joined to `_emdash_roles` for custom roles, with one indexed query wrapped in `requestCached`, before the route runs, so the checks stay synchronous. When it is false, nothing more runs. Anonymous requests run no user lookup and therefore load no role. #5085 extends the probe to the user's groups.
 
-An edited role applies on the user's next request, because the role row is read with the user row every time. The admin caches `/auth/me` for five minutes and fetches it again when its window regains focus, so another open admin session shows its old navigation until one of the two happens.
+Code that authorizes a stored user id outside a request reads the user and the user's assignments through the same lookups. A [co-editing](real-time-co-editing.md) room does this when it saves as one of its editors, and the runtime does it when it restores a recovery revision.
+
+The join and the probe require the migration. The runtime's `auto` mode applies it, and `check` mode answers 503 before serving a request while it is pending. A `manual` deployment can serve the new build before the migration has run. For that window, the adapter catches the error for a missing `_emdash_roles` or `_emdash_role_assignments` table or a missing `role_id` column, falls back to the plain `users` select and retries the join a minute later. Until the migration runs, every user acts with the built-in role in `users.role`, instead of every sign-in failing. The fallback costs nothing once the tables exist.
+
+An edited role or a changed assignment applies on the user's next request, because both are read with the user every time. The admin caches `/auth/me` for five minutes and fetches it again when its window regains focus, so another open admin session shows its old navigation until one of the two happens.
 
 ### Compatibility level
 
-Code that reads the integer keeps working: third-party plugins, `minRole` on plugin panels and list columns, and a version deployed before the migration. For a custom role, the level is the highest built-in level whose permissions the role holds unscoped. A role that contains no built-in role gets 10 (Subscriber), because `toRoleLevel` accepts only the five values.
+Code that reads the integer keeps working: third-party plugins, `minRole` on plugin panels and list columns, and a version deployed before the migration. `users.role` holds the level of the user's base role. A role assignment never changes it: a user whose base role is Staff and who holds Editor on Jobs keeps Staff's level. For a custom base role, the level is the highest built-in level whose permissions the role holds. A role that contains no built-in role gets 10 (Subscriber), because `toRoleLevel` accepts only the five values.
 
-| Custom role                               | Compatibility level |
+| Custom base role                          | Compatibility level |
 | ----------------------------------------- | ------------------- |
 | Editor permissions without `menus:manage` | 30 (Author)         |
 | `byline-editor` from the example          | 10 (Subscriber)     |
-| `jobs-editor` from the example            | 10 (Subscriber)     |
+| `staff` from the example                  | 10 (Subscriber)     |
 
-Code that reads only the integer never grants more than the role holds, with two exceptions:
+Code that reads only the integer never grants more than the base role holds, with two exceptions:
 
-- A role narrower than Subscriber, such as `jobs-editor`, appears to that code as a Subscriber, which can read published content in every collection. A custom role does not have to contain the Subscriber permissions.
+- A base role narrower than Subscriber, such as `staff`, appears to that code as a Subscriber, which can read published content in every collection. A custom role does not have to contain the Subscriber permissions.
 - When a release adds a permission at or below a role's stored level, the role does not hold it, but code that reads only the level assumes it does. The role's next update recomputes the stored level; the release does not.
 
-Authorization checks in core read the grants, so both exceptions reach only code that compares the level itself: third-party plugins, and `minRole` on trusted plugin panels and list columns. [Alternatives](#alternatives) explains why custom roles are not required to contain the Subscriber permissions and why a release does not recompute the level.
+Authorization checks in core read the roles and assignments, so both exceptions reach only code that compares the level itself: third-party plugins, and `minRole` on trusted plugin panels and list columns. That code also never sees what an assignment adds. [Alternatives](#alternatives) explains why custom roles are not required to contain the Subscriber permissions and why a release does not recompute the level.
 
 ### Effective permissions in the admin
 
-`/auth/me` gains three fields for every user, built-in roles included:
+`/auth/me` gains three fields for every user, built-in base roles included:
 
-| Field         | Type                                                  | Content                                                                                                       |
-| ------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `customRole`  | `{ id: string; slug: string; label: string } \| null` | The custom role, or `null` for a built-in role                                                                |
-| `permissions` | `string[]`                                            | Unscoped permissions, with the permissions they include added; for a built-in role, every permission it holds |
-| `collections` | `Record<string, string[]>`                            | Scoped permissions per collection slug, with the same addition; `{}` for a built-in role                      |
+| Field               | Type                                                  | Content                                                                                                                                 |
+| ------------------- | ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `customRole`        | `{ id: string; slug: string; label: string } \| null` | The custom base role, or `null` for a built-in base role                                                                                |
+| `permissions`       | `string[]`                                            | The base role's permissions, with the permissions they include added; for a built-in base role, every permission it holds               |
+| `scopedPermissions` | `{ collections: Record<string, string[]> }`           | Per collection slug, the permissions the user's assignments activate there, with the same addition; `{ "collections": {} }` without any |
 
-`role` stays and holds the level. The admin gets `useCan(permission, { collection })`, which reads these fields and replaces the numeric comparisons in the sidebar, the command palette, route guards and action buttons. A [personal sidebar layout](customizable-admin-sidebars.md) arranges only the entries these checks leave. A route guard that fails shows an access-denied state, as the comments and byline schema pages do today, instead of a blank screen. The server stays the security boundary: the payload only keeps the admin from offering what the server refuses.
+`role` stays and holds the level. #5085 adds `entryCollections` to `scopedPermissions`. The admin gets `useCan(permission, { collection })`, which reads these fields and replaces the numeric comparisons in the sidebar, the command palette, route guards and action buttons. A [personal sidebar layout](customizable-admin-sidebars.md) arranges only the entries these checks leave. A route guard that fails shows an access-denied state, as the comments and byline schema pages do today, instead of a blank screen. The server stays the security boundary: the payload only keeps the admin from offering what the server refuses.
 
 ### Content routes, lists and MCP
 
-Content routes take the collection from the URL. The revision routes and bulk tagging have no collection in the URL and take it from the loaded revision or from each item. Collection scope needs no row filter: a list request for a collection the role may not read is refused before the query runs.
+Content routes take the collection from the URL. The revision routes and bulk tagging have no collection in the URL and take it from the loaded revision or from each item. Collection scope needs no row filter: a list request for a collection the actor may not read is refused before the query runs.
 
-Every content route checks that the actor holds some content permission in the URL's collection before it loads the entry. Without that check, a role could tell a missing entry (404) from an existing one it may not touch (403) in a collection it cannot reach. Every built-in role passes it.
+Every content route checks that the actor holds some content permission in the URL's collection, from the base role or an assignment, before it loads the entry. Without that check, a user could tell a missing entry (404) from an existing one they may not touch (403) in a collection they cannot reach. Every built-in role passes it.
 
 Reads that cross collections apply the scope per collection:
 
@@ -276,7 +309,7 @@ MCP tools call the same helpers with the same permission names as their REST cou
 
 ### Own drafts only
 
-`content:read_own_drafts` is a scopable permission at Contributor in the map, and a grant of `content:read_drafts` includes it ([Check](#check)). A role that holds it without `content:read_drafts` in a collection reads the non-published state of the entries it owns there: drafts, scheduled entries, revisions, comparisons, preview URLs and trashed entries. Entries it does not own appear to it as they appear to `content:read`: published entries only, and 404 for an unpublished one. Every built-in role from Contributor up holds `content:read_drafts`, so none of them sees less than today.
+`content:read_own_drafts` is a collection-eligible permission at Contributor in the map, and `content:read_drafts` includes it ([Check](#check)). An actor that holds it without `content:read_drafts` in a collection, through a custom base role or an assignment, reads the non-published state of the entries it owns there: drafts, scheduled entries, revisions, comparisons, preview URLs and trashed entries. Entries it does not own appear to it as they appear to `content:read`: published entries only, and 404 for an unpublished one. Every built-in role from Contributor up holds `content:read_drafts`, so none of them sees less than today.
 
 One read policy in core, beside `entryEditAccess`, decides what an actor reads of a collection's entries. Routes call it and neither compare owners nor check `content:read_drafts` themselves:
 
@@ -287,9 +320,9 @@ entryListScope(actor: Actor | null, resource: { collection: string }): "all" | "
 
 - `entryReadAccess` answers `"drafts"` when the actor may read the entry's non-published state, through `content:read_drafts` or through `content:read_own_drafts` on an entry it owns. It answers `"published"` when the actor holds `content:read` but no draft access to the entry, so the route serves the published state and answers 404 for an unpublished entry, and `null` without `content:read`.
 - `entryListScope` answers which rows a list query keeps: every row, published rows only, or published rows together with the unpublished rows whose `author_id` is the given user id. The repositories turn the answer into the query's predicate.
-- Both answers derive from the same grants and the same ownership helper, including its empty-owner rule. Today the content list forces `status: "published"` and the entry read hides an unpublished entry, each after its own `content:read_drafts` check; phase 4 moves such checks into the policy. A later rule, such as co-owners or group access to entries, adds a case to `entryReadAccess` and a form to `entryListScope`'s answer, and no route changes.
+- Both answers derive from the same permissions and the same ownership helper, including its empty-owner rule. Today the content list forces `status: "published"` and the entry read hides an unpublished entry, each after its own `content:read_drafts` check; phase 4 moves such checks into the policy. A later rule, such as co-owners or group access to entries, adds a case to `entryReadAccess` and a form to `entryListScope`'s answer, and no route changes.
 
-Routes about one entry decide with `entryReadAccess`: the entry read, its revisions, compare, preview URL, terms, translations and references, and a revision read by id. Some of these routes do not read the entry's owner before their handler runs today, such as compare and a revision read by id. For an actor that holds only `content:read_own_drafts`, such a route reads the owner first, which costs one query. Built-in roles and roles that hold `content:read_drafts` skip that lookup, because `content:read_drafts` decides without the owner.
+Routes about one entry decide with `entryReadAccess`: the entry read, its revisions, compare, preview URL, terms, translations and references, and a revision read by id. Some of these routes do not read the entry's owner before their handler runs today, such as compare and a revision read by id. For an actor that holds only `content:read_own_drafts`, such a route reads the owner first, which costs one query. Actors that hold `content:read_drafts` in the collection skip that lookup, because `content:read_drafts` decides without the owner.
 
 The co-editing join route requires `entryReadAccess` to answer `"drafts"`, whatever the entry's status, because a room carries the entry's draft content. An actor that holds only `content:read_own_drafts` joins the rooms of the entries it owns and is refused for the others.
 
@@ -299,27 +332,27 @@ Three surfaces keep requiring `content:read_drafts`, so their queries carry no o
 
 ### Plugins
 
-The plugin route contract does not change. A route names a core permission and defaults to `plugins:manage`. The dispatcher passes the actor, so a custom role that holds the named permission can call the route. On the entry editor's extension route (`content/{collection}/{id}/plugin-extensions/…`), the host passes the collection from its own route, after checking it against the extension's collection list and loading the entry from it, so a scoped grant can satisfy that route. The plugin's request body never supplies the collection. The general plugin route has no trusted collection, so only an unscoped grant satisfies it. `ctx.user.role` in plugin routes and `actor.role` in content hooks carry the compatibility level.
+The plugin route contract does not change. A route names a core permission and defaults to `plugins:manage`. The dispatcher passes the actor, so a user whose base role holds the named permission can call the route. On the entry editor's extension route (`content/{collection}/{id}/plugin-extensions/…`), the host passes the collection from its own route, after checking it against the extension's collection list and loading the entry from it, so a collection assignment can satisfy that route. The plugin's request body never supplies the collection. The general plugin route has no trusted collection, so only the base role satisfies it. `ctx.user.role` in plugin routes and `actor.role` in content hooks carry the base role's compatibility level.
 
-A plugin route runs with the plugin's capabilities, not with the caller's grants: the plugin context is built per plugin, and a plugin that reads or writes content through its capabilities reaches every collection. The permission on the route decides who may call it; what the route then does is bounded by the plugin. A policy hook that compares `actor.role` therefore sees a `jobs-editor` as a Subscriber.
+A plugin route runs with the plugin's capabilities, not with the caller's permissions: the plugin context is built per plugin, and a plugin that reads or writes content through its capabilities reaches every collection. The permission on the route decides who may call it; what the route then does is bounded by the plugin. A policy hook that compares `actor.role` therefore sees Sam from the example as a Subscriber.
 
 Plugin pages, dashboard widgets and sandboxed editor panels are offered to every role today and gated only by their routes; trusted editor panels and list columns compare `minRole` with the level. Phase 1 makes plugin pages, dashboard widgets and sandboxed editor panels visible by permission. Trusted editor panels and list columns keep `minRole`, compared with the compatibility level. Whether visibility comes from the backing route or from a field on the page is the open decision in #3034; this RFC requires only that it is a permission name.
 
 ### Tokens
 
-Effective access stays the token's scopes intersected with the role's permissions. For a custom role, the allowed scopes are derived from its grants: a scope is offered when the role holds its permission unscoped or in at least one collection, and checks still apply the collection scope. `admin` and `mcp:tools` are never offered to a custom role. Approval in the device flow and the authorization-code flow, the code exchange and the refresh all clamp scopes with the actor's grants. Built-in roles keep `scopesForRole` unchanged. Personal API tokens and OAuth clients stay managed by the built-in Admin role, through the Admin-level permissions phase 1 adds for them.
+Effective access stays the token's scopes intersected with the actor's permissions. For a user with a custom base role or with role assignments, the allowed scopes are derived from both: a scope is offered when the actor holds its permission through the base role or in at least one collection through an assignment, and checks still apply the collection. `admin` and `mcp:tools` are never offered to a custom base role, and assignments never add them. Approval in the device flow and the authorization-code flow, the code exchange and the refresh all clamp scopes with the actor's permissions. A built-in base role without assignments keeps `scopesForRole` unchanged. Personal API tokens and OAuth clients stay managed by the built-in Admin role, through the Admin-level permissions phase 1 adds for them.
 
 ### Visual editing
 
-Edit mode on site pages requires `content:edit_own` and `content:read_drafts`, both unscoped, because edit mode serves drafts in every collection. The middleware and the toolbar script both check these names instead of `role >= 30`; the toolbar reads them from `/auth/me`. Built-in roles get the same result as today. A scoped role gets no edit mode, and `content:read_own_drafts` does not satisfy the check.
+Edit mode on site pages requires `content:edit_own` and `content:read_drafts` from the base role, because edit mode serves drafts in every collection. The middleware and the toolbar script both check these names instead of `role >= 30`; the toolbar reads them from the `permissions` field of `/auth/me`. Built-in roles get the same result as today. A collection assignment gives no edit mode, and `content:read_own_drafts` does not satisfy the check.
 
 ### Identity providers
 
-`roleMapping` and `defaultRole` in the Cloudflare Access configuration and `defaultRole` in the Atmosphere configuration accept a role slug in addition to a number. A slug that names no role at sign-in falls back to Subscriber and is logged with the `[auth]` prefix. Role sync in the Cloudflare Access configuration (`syncRoles`) leaves a user who holds a custom role untouched: a level from the provider applies to built-in roles only, and the provider assigns a custom role only through a slug.
+`roleMapping` and `defaultRole` in the Cloudflare Access configuration and `defaultRole` in the Atmosphere configuration accept a role slug in addition to a number, and set the base role. A slug that names no role at sign-in falls back to Subscriber and is logged with the `[auth]` prefix. Role sync in the Cloudflare Access configuration (`syncRoles`) leaves a user whose base role is custom untouched: a level from the provider applies to built-in base roles only, and the provider assigns a custom base role only through a slug. Role sync never touches role assignments. Collection access from an identity provider comes through groups: #5085 maps provider groups to EmDash groups with `groupMapping`, and a group carries assignments.
 
 ### Managing roles
 
-Managing roles is user management: listing and reading roles require `users:read`, and writes require `users:manage`. A custom role cannot hold a reserved permission:
+Managing roles and role assignments is user management: listing and reading require `users:read`, and writes require `users:manage`. A custom role cannot hold a reserved permission:
 
 | Reserved permission                                                       | Reason                                                                                                                              |
 | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
@@ -331,78 +364,92 @@ Managing roles is user management: listing and reading roles require `users:read
 | `backups:manage`, `transfer:export`                                       | They read every collection.                                                                                                         |
 | The Admin-level permissions phase 1 adds for API tokens and OAuth clients | They issue credentials.                                                                                                             |
 
-A write that includes a reserved permission is rejected. `content:delete_permanent` (scopable), `comments:delete`, `comments:settings`, `redirects:manage`, `search:manage` and `updates:read` stay grantable.
+A write that includes a reserved permission is rejected. `content:delete_permanent`, `comments:delete`, `comments:settings`, `redirects:manage`, `search:manage` and `updates:read` stay grantable.
 
-| Method and path                          | Purpose                                                                                                                                          |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /_emdash/api/admin/roles`           | `{ items }` of built-in and custom roles; built-in ones are read-only, and each custom role carries its compatibility level and number of users  |
-| `POST /_emdash/api/admin/roles`          | Create from `{ slug, label, description?, permissions, collections }`                                                                            |
-| `GET /_emdash/api/admin/roles/{slug}`    | One role                                                                                                                                         |
-| `PUT /_emdash/api/admin/roles/{slug}`    | Replace label, description and grants; the slug is immutable                                                                                     |
-| `DELETE /_emdash/api/admin/roles/{slug}` | Delete a role that no user, unexpired invite or allowed domain references; expired invites that reference it are removed in the same transaction |
+| Method and path                                   | Purpose                                                                                                                                                                        |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `GET /_emdash/api/admin/roles`                    | `{ items }` of built-in and custom roles; built-in ones are read-only, and each custom role carries its compatibility level, its number of users and its number of assignments |
+| `POST /_emdash/api/admin/roles`                   | Create from `{ slug, label, description?, permissions }`                                                                                                                       |
+| `GET /_emdash/api/admin/roles/{slug}`             | One role                                                                                                                                                                       |
+| `PUT /_emdash/api/admin/roles/{slug}`             | Replace label, description and permissions; the slug is immutable                                                                                                              |
+| `DELETE /_emdash/api/admin/roles/{slug}`          | Delete a role that no user, unexpired invite, allowed domain or assignment references; expired invites that reference it are removed in the same transaction                   |
+| `GET /_emdash/api/admin/role-assignments`         | `{ items, nextCursor? }`, filterable by `subjectType`, `subjectId`, `scopeType` and `scopeId`                                                                                  |
+| `POST /_emdash/api/admin/role-assignments`        | Create from `{ subject: { type: "user", id }, role, scope: { type: "collection", collection } }`, where `role` is a custom or built-in role slug                               |
+| `DELETE /_emdash/api/admin/role-assignments/{id}` | Remove one assignment                                                                                                                                                          |
 
-Every route returns these error codes:
+The assignment routes take the subject and scope as objects, so #5085 adds groups, site-wide and entry scopes to the same routes. Every route returns these error codes:
 
-| Code               | When                                                                                                                              |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| `VALIDATION_ERROR` | Invalid slug, unknown permission, unknown key in the grants, a non-scopable permission under `collections`, a reserved permission |
-| `CONFLICT`         | The slug exists, or names a built-in role                                                                                         |
-| `ROLE_IN_USE`      | Delete of a role referenced by a user, an unexpired invite or an allowed domain                                                   |
-| `NOT_FOUND`        | No role with that slug                                                                                                            |
+| Code               | When                                                                                                                                                                                                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VALIDATION_ERROR` | Invalid slug, unknown permission, a reserved permission; for an assignment, a subject other than a user, a scope other than a collection, the built-in Admin role, a collection that does not exist, or a role that holds no collection-eligible permission |
+| `CONFLICT`         | The slug exists or names a built-in role, or the user already holds that role in that collection                                                                                                                                                            |
+| `ROLE_IN_USE`      | Delete of a role referenced by a user, an unexpired invite, an allowed domain or an assignment, with the number of each                                                                                                                                     |
+| `NOT_FOUND`        | No role, user or assignment with that slug or id                                                                                                                                                                                                            |
 
-Collection slugs in `collections` are not required to exist. A scope entry for a slug with no collection grants nothing; a collection created later with that slug is covered by it.
+The user, invite and allowed-domain routes accept a role slug for the base role wherever they accept a level today. The invite and allowed-domain routes also accept `collectionAccess: [{ role, collection }]`, validated like an assignment and stored in their assignment tables. The existing rules stay: a user cannot change their own role, and the last-admin guard counts enabled users with the built-in Admin role.
 
-The user, invite and allowed-domain routes accept a role slug wherever they accept a level today. The existing rules stay: a user cannot change their own role, and the last-admin guard counts enabled users with the built-in Admin role.
+Accepting an invite reads the invite's assignment rows together with its token. The token's deletion, the new user and the user's assignments are then written in one atomic step, a transaction or one batch on D1, so the person has the collection access the Admin picked from the first request. A self-signup from an allowed domain copies that domain's rows the same way. The roles cannot disappear in between, because a role that an unexpired invite or an allowed domain references cannot be deleted. A collection deleted in between took its invite and domain rows with it, so the user gets the remaining access.
 
-- **CLI.** `emdash role list|get|create|update|delete`, going through the REST API like `emdash menu` and `emdash taxonomy`.
-- **Seed.** `SeedFile` gains `roles?: SeedRole[]` with the shape of the create body. Applying a seed creates missing roles and updates existing ones by slug. `emdash export-seed` writes the section.
+- **CLI.** `emdash role list|get|create|update|delete` and `emdash access list|grant|revoke` for role assignments, going through the REST API like `emdash menu` and `emdash taxonomy`.
+- **Seed.** `SeedFile` gains `roles?: SeedRole[]` with the shape of the create body. Applying a seed creates missing roles and updates existing ones by slug. `emdash export-seed` writes the section. A seed holds no users, so it holds no user assignments; #5085 adds assignments for groups.
 
 ### Role editor
 
 A Roles page in the Admin group of the sidebar, beside Users, lists the roles and edits custom ones. Opening it requires `users:read`, and changing a role requires `users:manage`. Both are reserved, so in practice only the built-in Admin sees the page.
 
-- **Custom roles.** A table shows each role's label, slug and description, a summary of its content grants per scope ("Jobs: Read, Read drafts, Create" or "All collections: Read") with the number of site-wide permissions, its compatibility level and its number of users. Deleting a role asks for confirmation and is refused with `ROLE_IN_USE` while a user, an unexpired invite or an allowed domain uses it.
+- **Custom roles.** A table shows each role's label, slug and description, a summary of its permissions ("Content: Read, Read drafts, Create" and the number of other permissions), its compatibility level, its number of users and its number of assignments. Deleting a role asks for confirmation and is refused with `ROLE_IN_USE` while a user, an unexpired invite, an allowed domain or an assignment uses it.
 - **Built-in roles.** They are listed read-only. "Start a role from this" opens the editor with that role's permissions, without the reserved ones, as a template.
 
 The editor is a dialog:
 
 - **Name, slug and description.** The slug cannot change once the role exists, because seed files and identity providers refer to the role by it.
-- **Content.** A matrix with one row for all collections, which holds the unscoped grants and also covers collections added later, and one row per collection for the scoped grants. The columns are the content permissions, `content:read_own_drafts` included. A grant that a wider grant includes ([Check](#check)) shows as checked and disabled, and names the grant that includes it.
-- **Everything else.** The site-wide permissions as checkboxes, grouped by area, such as Media, Taxonomies and Comments. Reserved permissions cannot be selected, and a note in their area names them.
-- **Compatibility level.** The dialog shows the level the role will get and updates it as permissions change.
+- **Content.** One row with a column per content permission, `content:read_own_drafts` included. The row applies in every collection when the role is someone's base role, and in the assigned collection when it is assigned. A permission that a wider one includes ([Check](#check)) shows as checked and disabled, and names the permission that includes it.
+- **Everything else.** The site-wide permissions as checkboxes, grouped by area, such as Media, Taxonomies and Comments. They apply only when the role is a base role; a note says that an assignment activates only the content permissions. Reserved permissions cannot be selected, and a note in their area names them.
+- **Compatibility level.** The dialog shows the level the role gets as a base role and updates it as permissions change.
+
+### Collection access
+
+The collection picker sits where a role is given to someone, not in the role:
+
+- **User.** The user's edit screen shows the base role and, below it, a Collection access list of the user's assignments as role and collection, with add and remove.
+- **Invite and allowed domain.** The invite dialog and the allowed-domain dialog take the base role and optional Collection access rows of role and collection.
+
+The role picker in a Collection access row lists roles that hold at least one collection-eligible permission, without the built-in Admin. When the base role already holds every permission an assignment would add in that collection, the row says so, because an assignment cannot narrow the base role.
 
 ### Localization and accessibility
 
-Permission names stay identifiers; the admin shows a translated label and description for each, and custom role labels are site data that is not translated. The matrix is a table with row and column headers, and each cell is a labelled checkbox.
+Permission names stay identifiers; the admin shows a translated label and description for each, and custom role labels are site data that is not translated. The content permissions are a table with column headers, and each cell and site-wide permission is a labelled checkbox. Each Collection access row labels its role and collection pickers.
 
 ## Compatibility and migration
 
-- **Existing sites.** No step is required. Every user keeps a built-in role and `role_id` is `NULL`.
-- **Migration.** One migration creates `_emdash_roles` and adds the three nullable columns and their indexes, guarded by existence checks (`ifNotExists` for the table and indexes, a column check before each `ALTER TABLE`) so it can restart after any statement. `down` drops the columns and the table.
-- **Rolling deploy, old code on the new schema.** Code deployed before the migration ignores the new table and columns and reads the level. A role change made by an old version writes only `users.role`, which the new version ignores while `role_id` is set. A custom-role invite accepted by an old version creates a user with the built-in role at the stored level, and the custom role is lost. Admins should not assign custom roles until every running version knows them; the changeset says so.
-- **Rollback.** An older version reads `users.role`, which holds the compatibility level, so a user with a custom role keeps at most the built-in role the custom role contains, or Subscriber.
-- **Site transfer.** `_emdash_roles` is not portable, like the other auth tables, so a transfer import brings no users and no roles.
+- **Existing sites.** No step is required. Every user keeps a built-in base role, `role_id` is `NULL`, and no user has assignments.
+- **Migration.** One migration creates `_emdash_roles`, `_emdash_role_assignments`, `_emdash_invite_assignments` and `_emdash_allowed_domain_assignments`, and adds the three nullable columns and their indexes, guarded by existence checks (`ifNotExists` for the tables and indexes, a column check before each `ALTER TABLE`) so it can restart after any statement. `down` drops the columns and the tables.
+- **Rolling deploy, old code on the new schema.** Code deployed before the migration ignores the new tables and columns and reads the level, so a user's assignments have no effect there and the user acts with the base role. A role change made by an old version writes only `users.role`, which the new version ignores while `role_id` is set. A custom-role invite accepted by an old version creates a user with the built-in role at the stored level, and the custom base role and the invite's collection access are lost. Admins should not assign custom roles or collection access until every running version knows them; the changeset says so.
+- **Rollback.** An older version reads `users.role`, which holds the base role's compatibility level, and ignores assignments, so a user keeps at most the built-in role their base role contains, or Subscriber.
+- **Site transfer.** The roles and assignment tables are not portable, like the other auth tables, so a transfer import brings no users, roles or assignments.
 - **Public API.** `/auth/me` gains fields and changes none. The authorization helpers gain an optional argument. Identity-provider options accept a slug in addition to a number. `Permission` gains `content:read_own_drafts`. No export is removed.
 - **Deprecated `search:read`.** No route checks `search:read`. It stays in the map and in `Permission`, marked deprecated, because a plugin route that names a permission missing from the map is refused with 500 `INVALID_PLUGIN_ROUTE`. The role editor does not offer it; the roles API and the seed accept it. The next major release removes it.
 - **Behavior change for built-in roles.** They keep their permissions, and the roles from Contributor up gain `content:read_own_drafts`, which `content:read_drafts` already covers. From phase 1, a Contributor can discard, restore, duplicate and translate their own drafts ([Draft-only edits](#draft-only-edits)). Phase 1 also changes what the admin offers them, so it stops offering actions the server refuses, and settles MCP tools whose level differs from the REST permission; each such change is listed in that phase's changeset.
-- **Documentation.** The role table in the authentication guide stays valid for built-in roles. A new page covers custom roles, the seed section and the compatibility level.
+- **Documentation.** The role table in the authentication guide stays valid for built-in roles. A new page covers custom roles, collection access, the seed section and the compatibility level.
 
 ## Security and privacy
 
-- **Untrusted keys.** Grants are looked up with `Object.hasOwn`, because `constructor` is a valid collection slug.
-- **Privilege escalation.** Custom roles cannot hold the [reserved permissions](#managing-roles), so the compatibility level of a custom role therefore never reaches 50, and the last-admin guard never counts a custom-role user.
-- **Site-wide permissions act across collections.** A collection scope applies to `content:*` permissions. Every other permission acts on the whole site by design: `bylines:manage` deleting a byline clears it from entries in every collection, `taxonomies:manage` deleting a term removes its assignments everywhere, `media:edit_any` and `media:delete_any` change files that any collection uses, `comments:moderate` reads every collection's comments with author email and IP hash, and a slug change writes the site-wide redirect table. A scoped role that holds one of these is not limited to its collections.
-- **No field-level permissions.** Field read restrictions have leaked through filtering, sorting and relation traversal in other CMSs: Strapi [GHSA-rjg2-95x7-8qmx](https://github.com/strapi/strapi/security/advisories/GHSA-rjg2-95x7-8qmx), Payload [GHSA-9g87-32v6-3c2r](https://github.com/payloadcms/payload/security/advisories/GHSA-9g87-32v6-3c2r) and [GHSA-fpww-c55p-cjv6](https://github.com/payloadcms/payload/security/advisories/GHSA-fpww-c55p-cjv6). A collection scope is checked once per request and collection before any query runs, so filters, sorts and joins inside the query cannot bypass it. Reads that cross collections still have to apply it, which [Verification](#verification) covers.
+- **Untrusted keys.** Per-collection permissions are looked up with `Object.hasOwn`, because `constructor` is a valid collection slug.
+- **Privilege escalation.** Custom roles cannot hold the [reserved permissions](#managing-roles), so the compatibility level of a custom base role never reaches 50, and the last-admin guard never counts a user with a custom base role. An assignment activates only collection-eligible permissions, none of them reserved, and the built-in Admin role cannot be assigned, so an assignment never grants user management, settings or schema access. Only `users:manage`, which only the built-in Admin holds, creates assignments.
+- **The base role acts across collections.** An assignment activates only `content:*` and `editorial:*` permissions in its collection. Every permission of the base role acts on the whole site: `bylines:manage` deleting a byline clears it from entries in every collection, `taxonomies:manage` deleting a term removes its assignments everywhere, `media:edit_any` and `media:delete_any` change files that any collection uses, `comments:moderate` reads every collection's comments with author email and IP hash, and a slug change writes the site-wide redirect table. A user who should stay inside some collections needs a base role without these.
+- **No field-level permissions.** Field read restrictions have leaked through filtering, sorting and relation traversal in other CMSs: Strapi [GHSA-rjg2-95x7-8qmx](https://github.com/strapi/strapi/security/advisories/GHSA-rjg2-95x7-8qmx), Payload [GHSA-9g87-32v6-3c2r](https://github.com/payloadcms/payload/security/advisories/GHSA-9g87-32v6-3c2r) and [GHSA-fpww-c55p-cjv6](https://github.com/payloadcms/payload/security/advisories/GHSA-fpww-c55p-cjv6). A collection check runs once per request and collection before any query runs, so filters, sorts and joins inside the query cannot bypass it. Reads that cross collections still have to apply it, which [Verification](#verification) covers.
 - **Owner predicate.** `content:read_own_drafts` is the one rule that filters rows. It is a fixed predicate on `status` and `author_id` with no part supplied by the request, every list surface carries it for an actor that holds only that permission, and filters and sorts run on the rows it keeps. [Verification](#verification) tests each list surface with another user's draft.
 - **Kept invariants.** Users without `content:read_drafts` keep receiving 404 for unpublished entries, apart from their own entries when they hold `content:read_own_drafts`. The empty-owner rule, the last-admin guard, the ban on changing one's own role and scope clamping at token refresh stay.
-- **Open co-editing rooms.** A room authorizes each save as the saving user, with the role it reads at that moment, so an edited role applies to the room's next save. A connection that only reads keeps receiving edits until it is 15 minutes old and joins again, which is the bound the co-editing design sets for every access change. Editing a role applies that bound to every user who holds the role.
+- **Open co-editing rooms.** A room authorizes each save as the saving user, with the role and assignments it reads at that moment, so an edited role or a removed assignment applies to the room's next save. A connection that only reads keeps receiving edits until it is 15 minutes old and joins again, which is the bound the co-editing design sets for every access change. Editing a role applies that bound to every user who holds it.
 - **Privacy.** No new personal data is stored. `/auth/me` returns only the caller's own permissions.
 
 ## Performance
 
 - **Logged-out routes.** No change. Anonymous requests load no user and no role. The query-count snapshots for logged-out routes must not change.
+- **Users without assignments.** No additional round trip, whether the base role is built-in or custom. The join and the probe ride in the existing user lookup.
+- **Users with assignments.** One indexed query per request, cached with `requestCached`.
 
-A [prototype](https://github.com/danielmlr/emdash/tree/poc/custom-roles) ([findings](https://github.com/danielmlr/emdash/blob/poc/custom-roles/demos/custom-roles/FINDINGS.md)) measured database queries per request on a Node.js and SQLite demo site with `EMDASH_QUERY_LOG=1`, on a freshly seeded database, after one warm-up request per route and role. `jobs-editor` is the role from the example; `site-editor` is a custom role without collection scope.
+A [prototype](https://github.com/danielmlr/emdash/tree/poc/custom-roles) ([findings](https://github.com/danielmlr/emdash/blob/poc/custom-roles/demos/custom-roles/FINDINGS.md)) measured database queries per request on a Node.js and SQLite demo site with `EMDASH_QUERY_LOG=1`, on a freshly seeded database, after one warm-up request per route and role. It implemented an earlier version of this design, in which a custom role carried its collections. `jobs-editor` there was a role scoped to `jobs`, the counterpart of Sam's Staff base role with Publisher on Jobs; `site-editor` is a custom role without collection scope, the counterpart of a custom base role here.
 
 | Request                         | Anonymous | Admin | Editor | Contributor | `jobs-editor` | `site-editor` |
 | ------------------------------- | --------- | ----- | ------ | ----------- | ------------- | ------------- |
@@ -412,47 +459,52 @@ A [prototype](https://github.com/danielmlr/emdash/tree/poc/custom-roles) ([findi
 | `GET /_emdash/api/content/jobs` | 401       | 5     | 5      | 5           | 5             | 5             |
 | `GET /_emdash/api/dashboard`    | 401       | 14    | 14     | 14          | 10            | 14            |
 
-The extra query on authenticated pages is the existing user lookup, which carries the role through the join. `jobs-editor` reads one collection on the dashboard, so it runs fewer queries. `pnpm query-counts` matches the committed logged-out snapshots for SQLite and D1 in count and query text. The per-role counts above have not been measured on D1 yet. An anonymous request to an API route is refused with 401 and has no count.
+The extra query on authenticated pages is the existing user lookup, which carries the role through the join. `jobs-editor` reads one collection on the dashboard, so it runs fewer queries. `pnpm query-counts` matches the committed logged-out snapshots for SQLite and D1 in count and query text. Under this design, a user with assignments also runs the assignment query on each authenticated request, so Sam's counts are expected to be one higher than the `jobs-editor` column; the probe changes the user lookup's text and not its count. Phase 2 measures the per-role counts on SQLite and D1, which the prototype has not done for D1. An anonymous request to an API route is refused with 401 and has no count.
 
 ## Failure handling
 
-- **Stored role with invalid JSON.** The role yields no grants, so every check for that user denies, and the error is logged with the `[auth]` prefix. An Admin repairs the role through the API or the editor.
-- **Role row missing.** A reference to a missing role yields no grants, so every check denies until an Admin assigns a role.
+- **Stored role with invalid JSON.** The role yields no permissions, so every check that depends on it denies, and the error is logged with the `[auth]` prefix. An Admin repairs the role through the API or the editor.
+- **Role row missing.** A reference to a missing role yields no permissions, so a user whose base role is missing is refused until an Admin assigns a role.
 - **Role update interrupted on D1.** The role update runs as one batch. If a batch is lost, the update is idempotent and saving the role again repairs the stored levels.
-- **Seed with an unknown permission or key.** Seed validation fails before anything is written, naming the role and the permission or key.
-- **Role written by a newer release.** During a rolling deploy or after a rollback, older code reads a role whose grants carry a key it does not know. That role yields no grants on the older code, so its users are refused until every running version knows the key.
+- **Signup interrupted.** The token's deletion, the user and the user's assignments are one atomic write, so an interrupted signup leaves the invite usable and creates no user.
+- **Seed with an unknown permission.** Seed validation fails before anything is written, naming the role and the permission.
+- **Assignment written by a newer release.** During a rolling deploy or after a rollback, older code reads an assignment whose subject type or scope type it does not know. That assignment yields no permissions on the older code, so access that depends on it is refused until every running version knows the type.
 
 ## Verification
 
 - **Equivalence.** For each built-in role and each permission, `hasPermission` returns what `role >= Permissions[permission]` returns, and `/auth/me` lists exactly the permissions for which it returns true.
-- **Scope.** Route tests with a collection-scoped role cover the content routes, the routes without a collection in the URL, the 404/403 distinction in an unreachable collection, search with an empty narrowed list, the dashboard, the calendar, reference reads and writes into a collection the role may not read, and the plugin extension route.
+- **Scope.** Route tests with a user who holds a role in one collection cover the content routes, the routes without a collection in the URL, the 404/403 distinction in an unreachable collection, search with an empty narrowed list, the dashboard, the calendar, reference reads and writes into a collection the user may not read, and the plugin extension route. The same custom role assigned in two collections works in both. A built-in Editor assigned in one collection gains no site-wide permission and no access to other collections.
+- **Assignments.** The API refuses an assignment of the built-in Admin role, of a role without a collection-eligible permission, in a missing collection, and a duplicate. Deleting a role is refused with `ROLE_IN_USE` while a user, an unexpired invite, an allowed domain or an assignment references it. Deleting a user or a collection removes its assignments.
+- **Invites and allowed domains.** An invite and an allowed-domain default with collection access give the new user those assignments on the first request, and an interrupted signup leaves neither the user nor the assignments.
 - **Permission governs the response.** For each route, a test with a custom role that holds only the checked permission shows that the response contains nothing and the write touches nothing that another permission governs.
 - **Draft-only edits.** A Contributor discards, restores, duplicates and translates their own draft, and is refused for a published entry and for another user's draft.
-- **Own drafts.** With a role that holds `content:read_own_drafts` and another user's draft in the same collection, each single-entry route answers 404 for that draft; the content list, its counts, the trash, the calendar, the dashboard and the MCP list tools omit it; and search, the authors list and media usage do not reveal it. The role's own draft appears on every surface that does not require `content:read_drafts`. For each built-in role, `entryReadAccess` and `entryListScope` give what the routes give today.
-- **Co-editing.** A collection-scoped role joins a room in its collection as a co-editor and is refused in a collection it cannot reach. A room's save as a custom-role user is decided by the role's grants, and after a role edit removes the edit permission, the room's next save as that user is refused.
+- **Own drafts.** With an actor that holds `content:read_own_drafts`, once through a custom base role and once through an assignment, and another user's draft in the same collection, each single-entry route answers 404 for that draft; the content list, its counts, the trash, the calendar, the dashboard and the MCP list tools omit it; and search, the authors list and media usage do not reveal it. The actor's own draft appears on every surface that does not require `content:read_drafts`. For each built-in role, `entryReadAccess` and `entryListScope` give what the routes give today.
+- **Co-editing.** A user with a role in one collection joins a room in that collection as a co-editor and is refused in a collection they cannot reach. A room's save as that user is decided by the user's role and assignments, and after a role edit or a removed assignment takes away the edit permission, the room's next save as that user is refused.
 - **Reserved permissions.** The API, the seed and the role editor refuse each reserved permission.
 - **Parity.** One table of operations drives REST and MCP tests, so both surfaces are asserted against the same permission.
-- **Query counts.** The logged-out snapshots do not change. A test asserts the round trips of an authenticated content request with a built-in role and with a custom role.
-- **Migration.** Upgrade from existing data, retry after a partial run, the adapter fallback before the migration, and every supported dialect with `describeEachDialect`.
-- **Compatibility level.** Derivation tests, and a test that code reading only `users.role` never grants more than the custom role, apart from the two exceptions under [Compatibility level](#compatibility-level).
-- **Admin.** Playwright runs the example's `jobs-editor` through the sidebar, an entry in `jobs`, and a direct URL to an entry in `posts`. The role editor is checked in Arabic.
+- **Query counts.** The logged-out snapshots do not change. A test asserts the round trips of an authenticated content request with a built-in base role, with a custom base role, and with assignments.
+- **Migration.** Upgrade from existing data, retry after a partial run, the adapter fallback before the migration, the check constraint, and every supported dialect with `describeEachDialect`.
+- **Compatibility level.** Derivation tests, a test that no assignment changes `users.role`, and a test that code reading only `users.role` never grants more than the base role, apart from the two exceptions under [Compatibility level](#compatibility-level).
+- **Admin.** Playwright runs Sam from the example through the sidebar, an entry in `jobs`, and a direct URL to an entry in `posts`, and sends an invite with collection access. The role editor and the Collection access list are checked in Arabic.
 
 ## Rollout and implementation
 
-| Phase | Content                                                                                                                                                                                                                                                                                                                                                                            | Schema change |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
-| 1     | Permission names replace the role comparisons in the user-management, API token and OAuth client routes, MCP and visual editing, with a new Admin-level name where none exists yet. Effective permissions in `/auth/me`, with the equivalence test. `useCan` in the admin. Plugin pages, widgets and panels visible by permission. Draft-only edits.                               | None          |
-| 2     | `_emdash_roles` and the references. The optional resource on the checks, and `requireEntryPerm` for single-entry checks. Collection scope in content routes, cross-collection reads and MCP tools. The roles API, the seed section and the CLI. Role slugs in identity-provider mappings. Token scopes derived from grants. Custom roles in the user role picker. The route audit. | Additive      |
-| 3     | The [role editor](#role-editor): a Roles page and a permission matrix that can start from a built-in role as a template. Documentation.                                                                                                                                                                                                                                            | None          |
-| 4     | `content:read_own_drafts` in the map and the role editor. The read policy, `entryReadAccess` and `entryListScope`, on the single-entry routes, the list routes and the MCP list tools.                                                                                                                                                                                             | None          |
+| Phase | Content                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Schema change |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
+| 1     | Permission names replace the role comparisons in the user-management, API token and OAuth client routes, MCP and visual editing, with a new Admin-level name where none exists yet. Effective permissions in `/auth/me`, with the equivalence test. `useCan` in the admin. Plugin pages, widgets and panels visible by permission. Draft-only edits.                                                                                                                                                                                                                                    | None          |
+| 2     | `_emdash_roles`, `_emdash_role_assignments` for users in collections, the invite and allowed-domain assignment tables, and the references. The optional resource on the checks, and `requireEntryPerm` for single-entry checks. Collection scope in content routes, cross-collection reads and MCP tools. The roles and role-assignment APIs, collection access on invites and allowed domains, the seed section and the CLI. Role slugs in identity-provider mappings. Token scopes derived from the base role and assignments. Custom roles in the user role picker. The route audit. | Additive      |
+| 3     | The [role editor](#role-editor): a Roles page and a permission matrix that can start from a built-in role as a template. [Collection access](#collection-access) on the user, invite and allowed-domain screens. Documentation.                                                                                                                                                                                                                                                                                                                                                         | None          |
+| 4     | `content:read_own_drafts` in the map and the role editor. The read policy, `entryReadAccess` and `entryListScope`, on the single-entry routes, the list routes and the MCP list tools.                                                                                                                                                                                                                                                                                                                                                                                                  | None          |
 
-Each phase is a separate set of pull requests and ships without a feature flag. Phase 1 can ship on its own. Phase 4 needs phase 2, because only a custom role can hold `content:read_own_drafts` without `content:read_drafts`. I will implement all four phases, in order.
+Each phase is a separate set of pull requests and ships without a feature flag. Phase 1 can ship on its own. Phase 4 needs phase 2, because only a custom role, as a base role or in an assignment, can hold `content:read_own_drafts` without `content:read_drafts`. I will implement all four phases, in order.
 
 ### Reconciliation with related work
 
-[Editorial comments](https://github.com/emdash-cms/emdash/pull/4126) adds `editorial:comment` and `editorial:manage` and names this RFC. Both permissions are scopable, because every editorial route has the collection in its path. Its mentionable-users endpoint, which it places per entry for a future collection-scoped model, lists users who hold `editorial:comment` and `content:read_drafts` in the entry's collection. If both are accepted, the second to land carries this.
+[User groups and resource-scoped roles](https://github.com/emdash-cms/emdash/pull/5085) shares `_emdash_role_assignments`. This RFC creates the table with all of its columns and writes users at collection scope. That proposal adds groups, site-wide and entry scopes, extends the probe under [Loading the role](#loading-the-role) to group membership, adds `entryCollections` to `scopedPermissions`, and lets invites and allowed domains carry groups beside the assignment rows here. Its entry rules plug into the entry-level helpers under [Check](#check) and the read policy under [Own drafts only](#own-drafts-only). The draft revision permission its Draft editor role needs is settled separately.
 
-[Real-time co-editing](real-time-co-editing.md) adds a room per entry, with routes for joining a room, saving a recovery revision and listing who edited a revision. Each route has the collection in its path, so its checks take the collection like the other content routes. The join route requires `content:read_drafts` and uses the entry edit check to admit a caller as a co-editor or a viewer. A room saves as one of its editors and reads that user by id, through the lookups under [Loading the role](#loading-the-role). Co-editing is implemented first, so phase 2 carries these changes.
+[Editorial comments](https://github.com/emdash-cms/emdash/pull/4126) adds `editorial:comment` and `editorial:manage` and names this RFC. Both permissions are collection-eligible, because every editorial route has the collection in its path. Its mentionable-users endpoint, which it places per entry for a future collection-scoped model, lists users who hold `editorial:comment` and `content:read_drafts` in the entry's collection, through the base role or an assignment. If both are accepted, the second to land carries this.
+
+[Real-time co-editing](real-time-co-editing.md) adds a room per entry, with routes for joining a room, saving a recovery revision and listing who edited a revision. Each route has the collection in its path, so its checks take the collection like the other content routes. The join route requires `content:read_drafts` and uses the entry edit check to admit a caller as a co-editor or a viewer. A room saves as one of its editors and reads that user and the user's assignments by id, through the lookups under [Loading the role](#loading-the-role). Co-editing is implemented first, so phase 2 carries these changes.
 
 ## Alternatives
 
@@ -460,13 +512,17 @@ Each phase is a separate set of pull requests and ships without a feature flag. 
 
 A nullable `min_role` on the collection, checked next to the permission, which I proposed on #824. It needs one column and no new concept, but it is one-dimensional: whoever passes the higher threshold also passes the lower one, so it cannot express two departments that must not edit each other's collections. It does not cover #2332 either.
 
+### Collections stored in the role
+
+An earlier version of this RFC stored the collections in the role, as `grants.collections`. One person per collection worked, but each collection needed its own role: Publisher on Jobs and Publisher on Events were two roles with the same permissions, and an edit to one did not reach the other. Groups and single entries would have needed assignments anyway. With the collection on the assignment, one role serves every collection, and the base role stays the one number older code reads.
+
 ### Built-in role plus a collection list
 
 A user keeps a built-in level and gains a list of collections. This keeps roles ordered and is smaller than roles as data. It covers the collection cases and not #2332, and the first request for "Editor without one permission" would need a second migration.
 
 ### Generated permission names per collection
 
-Drupal and Craft generate permission names per content type (`edit any $type_id content`, `saveEntries:<section uid>`). In EmDash the permission names are a closed type that installed plugins reference, so generated names would change a public contract. A scope on the grant reaches the same granularity.
+Drupal and Craft generate permission names per content type (`edit any $type_id content`, `saveEntries:<section uid>`). In EmDash the permission names are a closed type that installed plugins reference, so generated names would change a public contract. A collection on the assignment reaches the same granularity.
 
 ### Access functions in site code
 
@@ -482,25 +538,27 @@ Directus-style policies and the tuple model that #824 opens with express row-lev
 
 ### Object cache instead of a join
 
-Caching role rows in the object cache with invalidation on role writes avoids touching the user query. The object cache is optional and off by default, so it cannot meet the round-trip goal on every site, and an edited role would apply only after invalidation reaches the isolate.
+Caching role rows and assignments in the object cache with invalidation on writes avoids touching the user query. The object cache is optional and off by default, so it cannot meet the round-trip goal on every site, and an edited role would apply only after invalidation reaches the isolate.
 
 ### Requiring the Subscriber permissions
 
-Every custom role could be required to contain the Subscriber permissions. That would remove the first exception under [Compatibility level](#compatibility-level). It would also rule out roles like `jobs-editor` that must not read other collections through the admin and the API.
+Every custom role could be required to contain the Subscriber permissions. That would remove the first exception under [Compatibility level](#compatibility-level). It would also rule out base roles like `staff` that must not read other collections through the admin and the API.
 
 ### Recomputing the level on upgrade
 
-A release that adds a permission at or below a stored level could recompute the level of every custom role. Each such release would then need a data migration over users, invites and allowed domains. Authorization checks in core read the grants, so a stale level reaches only code that compares the level itself.
+A release that adds a permission at or below a stored level could recompute the level of every custom role. Each such release would then need a data migration over users, invites and allowed domains. Authorization checks in core read the roles, so a stale level reaches only code that compares the level itself.
 
-### Several roles per user
+### Several base roles per user
 
-A user could hold several roles whose grants add up, so an Admin combines roles instead of defining one for each combination. That needs a join table and a compatibility level derived from the union, and an Admin who checks why a user can do something has to read every role the user holds. A user holds one role, and a combination is a role of its own.
+A user could hold several site-wide roles whose permissions add up, so an Admin combines roles instead of defining one for each combination. That needs a compatibility level derived from the union, and an Admin who checks why a user can do something anywhere on the site has to read every role the user holds. A user holds one base role, assignments add roles in single collections, and a combination of site-wide permissions is a role of its own.
 
 ## Drawbacks
 
 - **New core permissions do not reach custom roles.** A built-in role receives a new permission through the map. A custom role holds what it was given, so an upgrade can leave it without access to a new feature until an Admin grants it. The editorial-comments permissions are the first instance.
-- **Roles are no longer ordered.** Code and documentation that say "at least Editor" have no meaning for a custom role. Code that compares the level sees a custom role as the largest built-in role it contains, so a `minRole` on a plugin panel hides the panel from a custom role that holds the permissions behind it.
-- **The level overstates two kinds of custom role.** Code that compares the level sees a role narrower than Subscriber as a Subscriber, and keeps a level stored before a release added a permission until the role's next update ([Compatibility level](#compatibility-level)).
+- **Roles are no longer ordered.** Code and documentation that say "at least Editor" have no meaning for a custom role. Code that compares the level sees a custom base role as the largest built-in role it contains and never sees assignments, so a `minRole` on a plugin panel hides the panel from a user who holds the permissions behind it through a custom role or an assignment.
+- **The level overstates two kinds of custom base role.** Code that compares the level sees a base role narrower than Subscriber as a Subscriber, and keeps a level stored before a release added a permission until the role's next update ([Compatibility level](#compatibility-level)).
+- **Assignments only add.** An assignment cannot narrow what the base role grants. A user who should work in one collection needs a base role without content permissions, such as `staff` in the example; with Editor as the base role, an assignment changes nothing.
+- **One more query for users with assignments.** Such a user runs the assignment query on every authenticated request.
 
 ## Open questions
 
