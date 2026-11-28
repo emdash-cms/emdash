@@ -1173,13 +1173,40 @@ div:has(> [role="listbox"] > .emdash-block-option)[data-open] {
 		block-size: 18px;
 		padding-inline: 6px;
 		border-radius: 4px;
-		background-color: var(--emdash-author);
-		color: var(--emdash-author-text);
+		background-color: var(--emdash-author-flag-start);
+		background-image: linear-gradient(
+			to right,
+			var(--emdash-author-flag-start),
+			var(--emdash-author-flag-end)
+		);
+		color: white;
 		font-size: 11px;
 		font-weight: 500;
 		line-height: 18px;
 		white-space: nowrap;
 		user-select: none;
+	}
+
+	/*
+	 * The darker end sits at the inline start, where a caret label meets its
+	 * caret unless it has shifted to stay in the editor. The parent's direction
+	 * counts, since a pill's own follows the name.
+	 */
+	:dir(rtl) > .emdash-presence-pill {
+		background-image: linear-gradient(
+			to left,
+			var(--emdash-author-flag-start),
+			var(--emdash-author-flag-end)
+		);
+	}
+
+	/* Code runs left to right in any document, and so does a caret's label in it. */
+	.emdash-code-block .emdash-remote-caret > .emdash-presence-pill {
+		background-image: linear-gradient(
+			to right,
+			var(--emdash-author-flag-start),
+			var(--emdash-author-flag-end)
+		);
 	}
 }
 
@@ -1197,11 +1224,6 @@ div:has(> [role="listbox"] > .emdash-block-option)[data-open] {
 		cubic-bezier(0, 0, 0.2, 1);
 }
 
-.emdash-presence-photo {
-	outline: 1px solid light-dark(oklch(0 0 0 / 0.1), oklch(1 0 0 / 0.1));
-	outline-offset: -1px;
-}
-
 @media (prefers-reduced-motion: reduce) {
 	.emdash-presence-avatars > [data-presence-face] {
 		transform: none;
@@ -1210,43 +1232,20 @@ div:has(> [role="listbox"] > .emdash-block-option)[data-open] {
 }
 
 /*
- * The caret line keeps 3:1 against the page in both themes, which the badge
- * colors miss: dark mode takes lighter shades, and light mode a darker orange.
+ * A person's caret line is their palette's bottom color, lightened in dark
+ * mode where it would fall under 3:1 on a table header. It keeps 3:1 against
+ * the editor, its table headers and code blocks, as the mid gray without a
+ * person does.
  */
 .ProseMirror .emdash-remote-caret {
-	--emdash-caret: var(--color-neutral-500, oklch(55.6% 0 0));
 	position: relative;
 	margin-inline: -1px;
-	border-inline-start: 2px solid var(--emdash-caret);
+	border-inline-start: 2px solid light-dark(var(--emdash-author), var(--emdash-author-dark-line));
 	pointer-events: none;
 }
 
-.ProseMirror .emdash-remote-caret[data-author-color="purple"] {
-	--emdash-caret: light-dark(
-		var(--color-purple-600, oklch(55.8% 0.288 302.321)),
-		var(--color-purple-500, oklch(62.7% 0.265 303.9))
-	);
-}
-
-.ProseMirror .emdash-remote-caret[data-author-color="teal"] {
-	--emdash-caret: light-dark(
-		var(--color-teal-650, oklch(54.9% 0.096 184.565)),
-		var(--color-teal-500, oklch(70.4% 0.14 182.503))
-	);
-}
-
-.ProseMirror .emdash-remote-caret[data-author-color="blue"] {
-	--emdash-caret: light-dark(
-		var(--color-blue-600, oklch(54.6% 0.245 262.881)),
-		var(--color-blue-500, oklch(62.3% 0.214 259.815))
-	);
-}
-
-.ProseMirror .emdash-remote-caret[data-author-color="orange"] {
-	--emdash-caret: light-dark(
-		var(--color-yellow-700, oklch(55.4% 0.135 66.442)),
-		var(--color-orange-650, oklch(81.5% 0.197 76))
-	);
+.ProseMirror .emdash-remote-caret[data-author-color="neutral"] {
+	--emdash-author: var(--color-neutral-500, oklch(55.6% 0 0));
 }
 
 /* A wider target than the 2px caret, for showing the name on hover. */
@@ -1746,29 +1745,15 @@ div:has(> [role="listbox"] > .emdash-block-option)[data-open] {
  * ========================================================================== */
 
 /*
- * Global, so the author dots in the Revisions list pick them up too. Text on
- * the solid colors is white, except on orange, which is light.
+ * Global, so the author dots in the Revisions list pick them up too. Elements
+ * set a person's colors inline, from their avatar's palette, and are neutral
+ * without one.
  */
 [data-author-color] {
 	--emdash-author: var(--color-kumo-badge-neutral);
-	--emdash-author-text: white;
-}
-
-[data-author-color="purple"] {
-	--emdash-author: var(--color-kumo-badge-purple);
-}
-
-[data-author-color="teal"] {
-	--emdash-author: var(--color-kumo-badge-teal);
-}
-
-[data-author-color="blue"] {
-	--emdash-author: var(--color-kumo-badge-blue);
-}
-
-[data-author-color="orange"] {
-	--emdash-author: var(--color-kumo-badge-orange);
-	--emdash-author-text: black;
+	--emdash-author-dark-line: var(--emdash-author);
+	--emdash-author-flag-start: var(--emdash-author);
+	--emdash-author-flag-end: var(--emdash-author);
 }
 
 [data-emdash-revision-view] {
@@ -1814,7 +1799,7 @@ div:has(> [role="listbox"] > .emdash-block-option)[data-open] {
 	text-decoration: none;
 }
 
-/* 40% of the author's colour keeps struck text above 4.5:1 on its tint on every surface, orange included. */
+/* 40% of the author's colour keeps struck text above 4.5:1 on its tint on every surface, in every palette. */
 [data-emdash-revision-view] del {
 	color: color-mix(in oklab, var(--emdash-author) 40%, var(--text-color-kumo-default));
 	text-decoration-line: line-through;
@@ -1977,4 +1962,105 @@ div:has(> [role="listbox"] > .emdash-block-option)[data-open] {
 	.emdash-revision-bar {
 		outline: 1px solid CanvasText;
 	}
+}
+
+/*
+ * Editorial comment highlights. Selections and co-editors already use colored
+ * washes, so comments are told apart by shape and stay neutral: a dotted line
+ * set below real underlines, solid with a gray wash when hovered or active.
+ */
+.ProseMirror {
+	--emdash-editorial-ink: var(--text-color-kumo-default);
+	--emdash-editorial-line: color-mix(in oklab, var(--emdash-editorial-ink) 55%, transparent);
+}
+
+.ProseMirror .emdash-editorial-text {
+	text-decoration-line: underline;
+	text-decoration-style: dotted;
+	text-decoration-thickness: 2px;
+	text-decoration-color: var(--emdash-editorial-line);
+	text-decoration-skip-ink: none;
+	text-underline-offset: 6px;
+	cursor: pointer;
+}
+
+.ProseMirror .emdash-editorial-text:is(.emdash-editorial-hover, .emdash-editorial-active) {
+	text-decoration-style: solid;
+	text-decoration-color: var(--emdash-editorial-ink);
+	background-color: color-mix(in oklab, var(--emdash-editorial-ink) 8%, transparent);
+	border-radius: 2px;
+}
+
+.ProseMirror .emdash-editorial-text.emdash-editorial-active {
+	background-color: color-mix(in oklab, var(--emdash-editorial-ink) 15%, transparent);
+}
+
+.ProseMirror .emdash-editorial-badge {
+	position: relative;
+	display: inline-block;
+	inline-size: 0;
+	block-size: 1em;
+	pointer-events: none;
+	user-select: none;
+}
+
+.ProseMirror .emdash-editorial-badge > span {
+	position: absolute;
+	inset-block-end: 0.9em;
+	inset-inline-start: 1px;
+	z-index: 1;
+	min-inline-size: 16px;
+	block-size: 16px;
+	padding-inline: 5px;
+	border-radius: 8px;
+	border-end-start-radius: 2px;
+	background-color: var(--emdash-editorial-ink);
+	color: var(--color-kumo-base);
+	box-shadow: 0 1px 3px oklch(0 0 0 / 0.25);
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 16px;
+	text-align: center;
+	white-space: nowrap;
+	animation: emdash-editorial-badge-in 120ms ease-out;
+}
+
+@keyframes emdash-editorial-badge-in {
+	from {
+		opacity: 0;
+		scale: 0.85;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ProseMirror .emdash-editorial-badge > span {
+		animation: none;
+	}
+}
+
+/*
+ * The bar is a pseudo-element so it paints over a block's own background,
+ * such as a code block's. Empty blocks use ::before for their placeholder.
+ */
+.ProseMirror .emdash-editorial-block:not(.is-empty) {
+	position: relative;
+}
+
+.ProseMirror .emdash-editorial-block:not(.is-empty)::before {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-start: 0;
+	z-index: 1;
+	inline-size: 3px;
+	background-color: var(--emdash-editorial-line);
+	content: "";
+	pointer-events: none;
+}
+
+.ProseMirror .emdash-editorial-block.is-empty {
+	box-shadow: inset 3px 0 0 var(--emdash-editorial-line);
+}
+
+.ProseMirror .emdash-editorial-block.is-empty:dir(rtl) {
+	box-shadow: inset -3px 0 0 var(--emdash-editorial-line);
 }
