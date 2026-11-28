@@ -426,7 +426,11 @@ interface FleetConfig {
 	commitAuthor?: { name: string; email: string };
 	/** Replaces `emdash` in derived resource names. */
 	namePrefix?: string;
-	defaults?: Partial<SiteEntry>;
+	/** Only the fields that can apply to every site. */
+	defaults?: Pick<
+		SiteEntry,
+		"layout" | "groups" | "project" | "ref" | "template" | "sharedBindings"
+	>;
 	/** Keyed by site key: `^[a-z][a-z0-9-]{0,39}$`, never changes and never names another site. */
 	sites: Record<string, SiteEntry>;
 }
