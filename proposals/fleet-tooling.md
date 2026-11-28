@@ -152,7 +152,7 @@ stopped after wave 2: 1 failed (lantern, still on 1.5.0), 2 skipped (orchard, no
 
 `@emdash-cms/fleet` is a new package in the monorepo, with the `emdash-fleet` command, like `@emdash-cms/plugin-cli` ships `emdash-plugin`. It exports every command as a function that returns the [command result](#command-results), and the CLI only parses arguments and prints those results. A web console can call the same functions later. `list` needs only the config, and `status` only the network, except for its pending-migrations column, which reads the build as `deploy` does. `provision` and `deploy` need the project's build and its Wrangler, and `update` needs Git, each repository's package manager and the npm registry, so a console would run those three in CI or a container, not in its own Worker.
 
-The package uses core and the Cloudflare package from the same release instead of copying them: core's CLI credential store, `emdash migrate`, and the setup function described under [Setup from the CLI](#setup-from-the-cli). Core exports the credential store, the setup function and the functions that generate and check an encryption key for this, each from an internal entry point of its own, like core's other `internal/*` exports. Each provider lives with its platform's package; the Cloudflare provider is `@emdash-cms/cloudflare/fleet`.
+The package uses core and the Cloudflare package from the same release instead of copying them: core's CLI credential store, `emdash migrate`, and the setup function described under [Setup from the CLI](#setup-from-the-cli). Core exports the credential store, the setup function, the seed resolution and the functions that generate and check an encryption key for this, each from an internal entry point of its own, like core's other `internal/*` exports. Each provider lives with its platform's package; the Cloudflare provider is `@emdash-cms/cloudflare/fleet`.
 
 ### The site list
 
@@ -162,7 +162,7 @@ The tool never writes to the file. It holds what the operator decides: each site
 
 Every command that changes something takes an explicit selection: `--site <key>` (repeatable), `--group <name>` (repeatable) or `--all`. Without one it stops.
 
-A config has one provider at most, so one fleet lives in one Cloudflare account. An operator with several accounts keeps one config per account, each with its own `name`, and picks one with `--config`.
+A config has one provider at most, so the sites a fleet provisions live in one Cloudflare account. An operator with several accounts keeps one config per account, each with its own `name`, and picks one with `--config`.
 
 ### State on the platform
 
@@ -223,7 +223,7 @@ For each selected site, or every site when nothing is selected:
 - The newest available version from `GET /_emdash/api/admin/core-update`, when the site has a token. That route needs a token with the `admin` scope.
 - For a `repo` site, an open update pull request with its state and checks, when the repository host's token is set.
 - Reachable or not, and the HTTP status.
-- Pending migrations for `shared` sites, and whether a site was removed, only when `CLOUDFLARE_API_TOKEN` is set, read with `emdash migrate --status` as `deploy` does and from the marker. Without that token, those columns are left out, and a removed site shows as unreachable.
+- Pending migrations for `shared` sites, and whether a site was removed, only when the config names a provider and `CLOUDFLARE_API_TOKEN` is set, read with `emdash migrate --status` as `deploy` does and from the marker. Otherwise those columns are left out, and a removed site shows as unreachable.
 
 `status` changes nothing.
 
@@ -462,7 +462,7 @@ interface SiteEntry {
 }
 ```
 
-`provider` is optional because some commands never reach the platform. Every other command stops with exit code 2 when the config names none. `defaults` apply to every site that doesn't set the key itself. `defineFleet()` only types the config. Every command validates the config when it loads the file, and stops with the path of the first wrong value. That also covers a config exported without `defineFleet()`.
+`provider` is optional because some commands don't need the platform. Every other command stops with exit code 2 when the config names none. `defaults` apply to every site that doesn't set the key itself. `defineFleet()` only types the config. The config is validated every time it's loaded, before a command runs, and loading stops with the path of the first wrong value. That also covers a config exported without `defineFleet()`.
 
 ### Provision steps
 
@@ -694,7 +694,7 @@ An organization can require approval for fine-grained tokens. Until an owner app
 Every change is additive:
 
 - `@emdash-cms/fleet` is a new package. No existing command changes.
-- Core moves the work of its two setup steps into one function, which the setup routes call as before, and exports it, the CLI credential store and the functions that generate and check an encryption key from internal entry points. Setup through the wizard behaves as today.
+- Core moves the work of its two setup steps into one function, which the setup routes call as before, and exports it, the seed resolution, the CLI credential store and the functions that generate and check an encryption key from internal entry points. Setup through the wizard behaves as today.
 - `/_emdash/api/health` gains an optional `deploymentId` field. Clients that read only the version see no change.
 - The Cloudflare provider is a new export of `@emdash-cms/cloudflare`. The package's Kysely dialect for the D1 HTTP API, which only the migration runner can reach today, gets an internal entry point of its own.
 - There's no database migration. A site the tool creates or removes gets one option row, `emdash:fleet`, which core doesn't read.
@@ -761,7 +761,7 @@ Account limits matter more than speed. The **migrate** step costs the most: `emd
 
 ## Verification
 
-- Unit tests for the config: validation errors with their path, `defaults`, derived names, `namePrefix` and `sharedBindings`.
+- Unit tests for the config: validation errors with their path, `defaults`, derived names, `namePrefix` and `sharedBindings`, and a config without a provider, where `list` runs and a command that needs the provider exits with code 2.
 - The provider conformance suite against the local test provider, and against the Cloudflare provider at the HTTP boundary: request shapes, the limits check, creation by name when the resource exists, pacing against the request budget, a clean stop on a 429, and token redaction in errors. `--dry-run` prints every API call.
 - Command tests against a local fleet of three sites: `status` with and without tokens, `deploy` in waves with one injected failing migration, a database that differs from the bound one, a deploy on an unchanged version confirmed by the deployment ID, and exit code 3 for a site that waits.
 - `update` tests against local Git repositories, the local repository host and a stand-in for `upgrade-emdash`, which otherwise always asks the npm registry: a wave that opens pull requests, a repository that's already on the release, a newer release taking over the open pull request, an update branch with someone else's commits, a declined pull request, a repository without a lockfile, a later site whose plan resolves another version, a pull request still open at the timeout, a site that never reports the new version, and a `--no-wait` run that opens every pull request, reports the sites as waiting and exits with code 0. One test runs the real `upgrade-emdash` on a fixture project.
