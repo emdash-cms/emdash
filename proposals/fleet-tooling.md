@@ -152,7 +152,7 @@ stopped after wave 2: 1 failed (lantern, still on 1.5.0), 2 skipped (orchard, no
 
 `@emdash-cms/fleet` is a new package in the monorepo, with the `emdash-fleet` command, like `@emdash-cms/plugin-cli` ships `emdash-plugin`. It exports every command as a function that returns the [command result](#command-results), and the CLI only parses arguments and prints those results. A web console can call the same functions later. `list` needs only the config, and `status` only the network, except for its pending-migrations column, which reads the build as `deploy` does. `provision` and `deploy` need the project's build and its Wrangler, and `update` needs Git, each repository's package manager and the npm registry, so a console would run those three in CI or a container, not in its own Worker.
 
-The package uses core and the Cloudflare package from the same release instead of copying them: core's CLI credential store, `emdash migrate`, and the setup function described under [Setup from the CLI](#setup-from-the-cli). Core exports the credential store, the setup function and the functions that generate and check an encryption key from an internal entry point for this. Each provider lives with its platform's package; the Cloudflare provider is `@emdash-cms/cloudflare/fleet`.
+The package uses core and the Cloudflare package from the same release instead of copying them: core's CLI credential store, `emdash migrate`, and the setup function described under [Setup from the CLI](#setup-from-the-cli). Core exports the credential store, the setup function and the functions that generate and check an encryption key for this, each from an internal entry point of its own, like core's other `internal/*` exports. Each provider lives with its platform's package; the Cloudflare provider is `@emdash-cms/cloudflare/fleet`.
 
 ### The site list
 
@@ -162,7 +162,7 @@ The tool never writes to the file. It holds what the operator decides: each site
 
 Every command that changes something takes an explicit selection: `--site <key>` (repeatable), `--group <name>` (repeatable) or `--all`. Without one it stops.
 
-A config has one provider, so one fleet lives in one Cloudflare account. An operator with several accounts keeps one config per account, each with its own `name`, and picks one with `--config`.
+A config has one provider at most, so one fleet lives in one Cloudflare account. An operator with several accounts keeps one config per account, each with its own `name`, and picks one with `--config`.
 
 ### State on the platform
 
@@ -418,7 +418,8 @@ Tests replace the provider and the repository host with local implementations th
 interface FleetConfig {
 	/** Stored in each site's marker; never changes. */
 	name: string;
-	provider: FleetProvider;
+	/** `list`, `status` and `update` run without one, and so does `adopt` for a `repo` site. */
+	provider?: FleetProvider;
 	/** The Git hosts of `repo` sites. A site's repository URL picks its host. */
 	repositoryHosts?: RepositoryHost[];
 	/** Author of the tool's commits (default: Git's configured identity). */
@@ -461,7 +462,7 @@ interface SiteEntry {
 }
 ```
 
-`defaults` apply to every site that doesn't set the key itself. `defineFleet()` validates the config before every command and stops with the path of the first wrong value.
+`provider` is optional because some commands never reach the platform. Every other command stops with exit code 2 when the config names none. `defaults` apply to every site that doesn't set the key itself. `defineFleet()` only types the config. Every command validates the config when it loads the file, and stops with the path of the first wrong value. That also covers a config exported without `defineFleet()`.
 
 ### Provision steps
 
@@ -693,7 +694,7 @@ An organization can require approval for fine-grained tokens. Until an owner app
 Every change is additive:
 
 - `@emdash-cms/fleet` is a new package. No existing command changes.
-- Core moves the work of its two setup steps into one function, which the setup routes call as before, and exports it with the CLI credential store and the functions that generate and check an encryption key from an internal entry point. Setup through the wizard behaves as today.
+- Core moves the work of its two setup steps into one function, which the setup routes call as before, and exports it, the CLI credential store and the functions that generate and check an encryption key from internal entry points. Setup through the wizard behaves as today.
 - `/_emdash/api/health` gains an optional `deploymentId` field. Clients that read only the version see no change.
 - The Cloudflare provider is a new export of `@emdash-cms/cloudflare`. The package's Kysely dialect for the D1 HTTP API, which only the migration runner can reach today, gets an internal entry point of its own.
 - There's no database migration. A site the tool creates or removes gets one option row, `emdash:fleet`, which core doesn't read.
@@ -801,7 +802,7 @@ Each slice is usable without the next:
 
 1. `@emdash-cms/fleet` with `fleet.config.ts`, `list`, and core's internal export of the credential store.
 2. `status`, and `deploymentId` in health.
-3. The provider contract with its conformance suite, the Cloudflare provider, `adopt`, `provision` for the `shared` layout with setup from the CLI and the fleet marker, and `reconcile`. Core's shared setup function, the shared seed resolution, the encryption key functions and their internal export ship here.
+3. The provider contract with its conformance suite, the Cloudflare provider, `adopt`, `provision` for the `shared` layout with setup from the CLI and the fleet marker, and `reconcile`. Core's shared setup function, the shared seed resolution, the encryption key functions and their internal exports ship here.
 4. `deploy`, `remove` and `reconcile --restore`.
 5. `update`, with the GitHub repository host's find and pull-request operations, and the plain Git host. `status` gains its pull-request column and `adopt` its repository check here.
 6. `provision` for the `repo` layout, with repository creation on GitHub.
