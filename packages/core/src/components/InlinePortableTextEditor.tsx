@@ -178,7 +178,11 @@ export function InlinePortableTextEditor({
 	);
 	const [rootElement, setRootElement] = React.useState<HTMLDivElement | null>(null);
 	const saveRef = React.useRef<() => void>(() => {});
-	const syncAnchorsRef = React.useRef<(rev: string | undefined) => void>(() => {});
+	const syncAnchorsRef = React.useRef<
+		(rev: string | undefined, savedDoc: Editor["state"]["doc"]) => boolean
+	>(() => true);
+	// The rev of a save whose anchor sync was skipped because the editor had moved on.
+	const unsyncedRevRef = React.useRef<{ rev: string | undefined } | null>(null);
 
 	const [loadState] = React.useState<{
 		content: ReturnType<typeof portableTextToProsemirror>;
@@ -222,7 +226,12 @@ export function InlinePortableTextEditor({
 			if (savingRef.current && !options?.keepalive) return;
 
 			const doc = editorRef.current?.state.doc;
-			if (!doc || !savedDocRef.current || doc.eq(savedDocRef.current)) return;
+			if (!doc || !savedDocRef.current) return;
+			if (doc.eq(savedDocRef.current)) {
+				const unsynced = unsyncedRevRef.current;
+				if (unsynced && syncAnchorsRef.current(unsynced.rev, doc)) unsyncedRevRef.current = null;
+				return;
+			}
 
 			savingRef.current = true;
 			let settle = () => {};
@@ -248,7 +257,8 @@ export function InlinePortableTextEditor({
 					setSaveError(null);
 					initialRef.current = blocks;
 					savedDocRef.current = doc;
-					syncAnchorsRef.current(await savedRev(res));
+					const rev = await savedRev(res);
+					unsyncedRevRef.current = syncAnchorsRef.current(rev, doc) ? null : { rev };
 					document.dispatchEvent(new CustomEvent("emdash:save", { detail: { state: "saved" } }));
 					document.dispatchEvent(
 						new CustomEvent("emdash:content-changed", {

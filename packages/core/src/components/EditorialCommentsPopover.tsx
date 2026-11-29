@@ -12,6 +12,7 @@ import {
 	flip,
 	offset,
 	shift,
+	size,
 	useDismiss,
 	useFloating,
 	useInteractions,
@@ -69,6 +70,13 @@ export interface CommentsLabels {
 export interface CommentsPopoverOptions {
 	/** The badge that opened the popover; focus goes back to it on Escape or Close. */
 	anchor: HTMLElement;
+	/** The text the popover is about; it sits next to this instead of the badge. */
+	position?: { getBoundingClientRect(): DOMRect; contextElement?: Element } | null;
+	/**
+	 * Set when the popover was opened from the keyboard in an inline editor: focus
+	 * moves into the popover and goes back to this element on close.
+	 */
+	returnFocus?: HTMLElement | null;
 	title: string;
 	/** The top-level field new threads go on, or `null` for entry threads. */
 	field: string | null;
@@ -84,7 +92,7 @@ export interface CommentsPopoverOptions {
 	adminTarget: string;
 	/** Starts a thread on text in an inline editor: the new comment goes on this anchor. */
 	draft?: { anchor: { type: string; field?: string; quote?: string } } | null;
-	/** A thread to scroll to and mark, opened from its highlight, so focus stays in the editor. */
+	/** A thread to scroll to and mark, opened from its highlight. Focus stays in the editor unless `returnFocus` is set. */
 	focusThreadId?: string | null;
 	/** Sends a thread write and resolves to the thread it returns. */
 	request: (url: string, method: "POST" | "PATCH", payload: unknown) => Promise<CommentsThreadView>;
@@ -273,12 +281,15 @@ function Thread({
 	textareaRef,
 	onChange,
 	marked,
+	positioned,
 }: {
 	thread: CommentsThreadView;
 	options: CommentsPopoverOptions;
 	textareaRef: (element: HTMLTextAreaElement | null) => void;
 	onChange: (thread: CommentsThreadView, focus: string) => void;
 	marked: boolean;
+	/** Whether the popover has its final position, so scrolling to the thread can't scroll the page. */
+	positioned: boolean;
 }) {
 	const { labels } = options;
 	const names = new Map<string, string>();
@@ -291,8 +302,8 @@ function Thread({
 	const otherField = options.field === null ? thread.anchor.field : undefined;
 
 	React.useEffect(() => {
-		if (marked) itemRef.current?.scrollIntoView({ block: "nearest" });
-	}, [marked]);
+		if (marked && positioned) itemRef.current?.scrollIntoView({ block: "nearest" });
+	}, [marked, positioned]);
 
 	return (
 		<li ref={itemRef} className="emdash-comments-thread" data-marked={marked ? "" : undefined}>
@@ -389,21 +400,38 @@ function CommentsPopover({
 	const draftQuote = draft?.anchor.type === "text" ? (draft.anchor.quote ?? "") : null;
 	const [focus, setFocus] = React.useState<string | null>(null);
 	const dialogRef = React.useRef<HTMLDivElement | null>(null);
-	const anchorRef = React.useRef<HTMLElement | null>(anchor);
+	const returnFocusRef = React.useRef<HTMLElement | null>(options.returnFocus ?? anchor);
 	const newCommentRef = React.useRef<HTMLTextAreaElement | null>(null);
 	const replyRefs = React.useRef(new Map<string, HTMLTextAreaElement>());
+	const markedReplyRef = React.useRef<HTMLTextAreaElement | null>(null);
 	const titleId = React.useId();
 
-	const { refs, floatingStyles, context } = useFloating({
+	const { refs, floatingStyles, context, isPositioned } = useFloating({
 		open: true,
 		onOpenChange: (open) => {
 			if (!open) onDismiss();
 		},
 		elements: { reference: anchor },
 		placement: "bottom-end",
-		middleware: [offset(6), flip({ padding: 8 }), shift({ padding: 8 })],
+		middleware: [
+			offset(6),
+			flip({ padding: 8 }),
+			shift({ padding: 8 }),
+			size({
+				padding: 8,
+				apply: ({ availableHeight, elements }) => {
+					elements.floating.style.setProperty(
+						"--emdash-comments-room",
+						`${Math.max(availableHeight, 160)}px`,
+					);
+				},
+			}),
+		],
 		whileElementsMounted: autoUpdate,
 	});
+	React.useLayoutEffect(() => {
+		if (options.position) refs.setPositionReference(options.position);
+	}, [options.position, refs]);
 	const dismiss = useDismiss(context, {
 		// The badge toggles the popover itself.
 		outsidePress: (event) => !(event.target instanceof Node && anchor.contains(event.target)),
@@ -431,12 +459,25 @@ function CommentsPopover({
 		setFocus(nextFocus);
 	}
 
+	// A thread opened by clicking its highlight leaves focus in the editor.
+	const leaveFocus = Boolean(options.focusThreadId) && !options.returnFocus;
+
 	return (
 		<FloatingFocusManager
 			context={context}
+			// Focusing the popover before it has its position would scroll the page to where it starts out.
+			disabled={!isPositioned}
 			modal={false}
-			initialFocus={options.draft ? newCommentRef : options.focusThreadId ? -1 : dialogRef}
-			returnFocus={options.focusThreadId ? false : anchorRef}
+			initialFocus={
+				options.draft
+					? newCommentRef
+					: options.focusThreadId
+						? leaveFocus
+							? -1
+							: markedReplyRef
+						: dialogRef
+			}
+			returnFocus={leaveFocus ? false : returnFocusRef}
 		>
 			<div
 				ref={setDialog}
@@ -476,7 +517,9 @@ function CommentsPopover({
 									options={options}
 									onChange={change}
 									marked={thread.id === options.focusThreadId}
+									positioned={isPositioned}
 									textareaRef={(element) => {
+										if (thread.id === options.focusThreadId) markedReplyRef.current = element;
 										if (element) replyRefs.current.set(thread.id, element);
 										else replyRefs.current.delete(thread.id);
 									}}
@@ -588,7 +631,7 @@ const COMMENTS_STYLES = `
 		flex-direction: column;
 		width: 340px;
 		max-width: calc(100vw - 16px);
-		max-height: min(480px, 70vh);
+		max-height: min(480px, 70vh, var(--emdash-comments-room, 70vh));
 		padding: 0;
 		overflow: hidden;
 	}
@@ -618,6 +661,9 @@ const COMMENTS_STYLES = `
 		padding: 12px;
 		overflow-y: auto;
 		overscroll-behavior: contain;
+	}
+	.emdash-comments-body > * {
+		flex-shrink: 0;
 	}
 	.emdash-comments-threads {
 		display: flex;

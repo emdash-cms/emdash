@@ -11,6 +11,7 @@ export {
 	anchorForSelection,
 	createEditorialCommentsExtension,
 	getEditorialHighlights,
+	getEditorialPending,
 	locateAnchor,
 	anchorForRange,
 	setEditorialHighlights,
