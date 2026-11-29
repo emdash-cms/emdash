@@ -426,4 +426,41 @@ describe("editorial comments popover", () => {
 		expect(document.activeElement).toBe(editor);
 		delete (Element.prototype as Partial<Element>).scrollIntoView;
 	});
+
+	it("moves focus to the marked thread's reply when opened from the keyboard, and gives it back to the editor on Escape", async () => {
+		Element.prototype.scrollIntoView = () => {};
+		const editor = document.createElement("div");
+		editor.tabIndex = 0;
+		document.body.append(editor);
+		editor.focus();
+		await act(async () =>
+			handle.open({
+				anchor,
+				title: "Comments on Body",
+				field: "body",
+				threads: [thread("t-1"), thread("t-2", { anchor: TEXT_ANCHOR })],
+				loadFailed: false,
+				labels: LABELS,
+				threadsUrl: THREADS_URL,
+				adminUrl: "/_emdash/admin/content/posts/post-1",
+				adminTarget: "emdash-admin-posts/post-1",
+				focusThreadId: "t-2",
+				returnFocus: editor,
+				request: vi.fn(),
+				onThreadChange: vi.fn(),
+				onClose: vi.fn(),
+			}),
+		);
+
+		const markedReply = () =>
+			dialog().querySelector<HTMLTextAreaElement>(".emdash-comments-thread[data-marked] textarea");
+		await vi.waitFor(() => expect(document.activeElement).toBe(markedReply()));
+
+		await act(async () => {
+			markedReply()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+		});
+		expect(document.querySelector('[role="dialog"]')).toBeNull();
+		expect(document.activeElement).toBe(editor);
+		delete (Element.prototype as Partial<Element>).scrollIntoView;
+	});
 });

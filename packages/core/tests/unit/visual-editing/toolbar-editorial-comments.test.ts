@@ -464,5 +464,82 @@ describe("editorial comments in the toolbar", () => {
 			await vi.waitFor(() => expect(sent).toHaveLength(1));
 			expect(sent[0]!.labels).toBeNull();
 		});
+
+		it("badges no editor that hydrates after the user is refused threads", async () => {
+			const fetchMock = stubApi(() => new Response(null, { status: 403 }));
+			mountPage(annotated("post-1", "title") + `<div id="editor">One fish</div>`);
+			await vi.waitFor(() =>
+				expect(fetchMock).toHaveBeenCalledWith(
+					expect.stringContaining("/threads?"),
+					expect.anything(),
+				),
+			);
+			await new Promise((resolve) => setTimeout(resolve, 10));
+
+			announce(document.getElementById("editor")!);
+
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			expect(document.querySelector(".emdash-cm-trigger")).toBeNull();
+		});
+
+		it("loads entries that only editors announce at most four at a time, each once", async () => {
+			const pending: Array<() => void> = [];
+			const fetchMock = stubApi(
+				() =>
+					new Promise<Response>((resolve) => {
+						pending.push(() => resolve(listOf([])));
+					}),
+			);
+			const ids = ["a", "b", "c", "d", "e", "f"];
+			mountPage(ids.map((id) => `<div id="editor-${id}">One fish</div>`).join(""));
+			const threadRequests = () =>
+				fetchMock.mock.calls
+					.map(([url]) => String(url))
+					.filter((url) => THREADS_URL.test(url.split("?")[0]!));
+
+			for (const id of ids) announce(document.getElementById(`editor-${id}`)!, id);
+
+			await vi.waitFor(() => expect(threadRequests()).toHaveLength(4));
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			expect(threadRequests()).toHaveLength(4);
+			while (pending.length > 0) {
+				pending.shift()!();
+				await new Promise((resolve) => setTimeout(resolve, 0));
+			}
+			await vi.waitFor(() => expect(threadRequests()).toHaveLength(6));
+			for (const answer of pending.splice(0)) answer();
+			expect(
+				new Set(threadRequests().map((url) => THREADS_URL.exec(url.split("?")[0]!)![1])),
+			).toEqual(new Set(ids));
+		});
+
+		it("doesn't load an entry again when its editor announces itself while the entry waits", async () => {
+			const pending: Array<() => void> = [];
+			const fetchMock = stubApi(
+				() =>
+					new Promise<Response>((resolve) => {
+						pending.push(() => resolve(listOf([])));
+					}),
+			);
+			const ids = ["a", "b", "c", "d", "e"];
+			mountPage(
+				ids.map((id) => annotated(id, "title")).join("") + `<div id="editor">One fish</div>`,
+			);
+			const requestsFor = (id: string) =>
+				fetchMock.mock.calls.filter(([url]) =>
+					String(url).startsWith(`/_emdash/api/content/posts/${id}/threads`),
+				);
+			await vi.waitFor(() => expect(pending).toHaveLength(4));
+
+			announce(document.getElementById("editor")!, "e");
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			expect(requestsFor("e")).toHaveLength(0);
+
+			for (const answer of pending.splice(0)) answer();
+			await vi.waitFor(() => expect(requestsFor("e")).toHaveLength(1));
+			for (const answer of pending.splice(0)) answer();
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			expect(requestsFor("e")).toHaveLength(1);
+		});
 	});
 });

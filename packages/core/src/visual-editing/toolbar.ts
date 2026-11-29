@@ -1806,16 +1806,27 @@ export function renderToolbar(config: ToolbarConfig): string {
     return page(null);
   }
 
-  function eachWithLimit(items, limit, task) {
-    var next = 0;
-    function work() {
-      if (next >= items.length) return Promise.resolve();
-      var item = items[next++];
-      return Promise.resolve().then(function() { return task(item); }).then(work, work);
+  // Entries waiting for their threads, loaded at most COMMENT_REQUEST_LIMIT at a time.
+  var commentLoadQueue = [];
+  var commentLoadsInFlight = 0;
+
+  function queueEntryThreads(entry) {
+    if (entry.state !== null) return;
+    entry.state = "queued";
+    commentLoadQueue.push(entry);
+    pumpEntryThreads();
+  }
+
+  function pumpEntryThreads() {
+    while (commentLoadsInFlight < COMMENT_REQUEST_LIMIT && commentLoadQueue.length > 0) {
+      commentLoadsInFlight++;
+      loadEntryThreads(commentLoadQueue.shift()).then(finishEntryThreads, finishEntryThreads);
     }
-    var workers = [];
-    for (var i = 0; i < Math.min(limit, items.length); i++) workers.push(work());
-    return Promise.all(workers);
+  }
+
+  function finishEntryThreads() {
+    commentLoadsInFlight--;
+    pumpEntryThreads();
   }
 
   function sendThreadRequest(url, method, payload) {
@@ -2138,6 +2149,8 @@ export function renderToolbar(config: ToolbarConfig): string {
 
   // request: null for the badge, { threadId } to show one thread, or
   // { draft: { anchor } } to start a thread on text in an inline editor.
+  // Requests from an inline editor can add the text's position and, when
+  // focus should move into the popover, the element to give it back to.
   function openComments(target, request) {
     if (commentsUnavailable) {
       window.open(commentFallbackUrl(target), adminWindowName(target.annotation.collection, target.annotation.id));
@@ -2169,6 +2182,8 @@ export function renderToolbar(config: ToolbarConfig): string {
     });
     popover.open({
       anchor: target.button,
+      position: request && request.position ? request.position : null,
+      returnFocus: request && request.returnFocus ? request.returnFocus : null,
       title: commentTitle(annotation),
       field: anchorField(annotation),
       threads: threads,
@@ -2235,9 +2250,12 @@ export function renderToolbar(config: ToolbarConfig): string {
       })
       .catch(function(err) {
         console.error("Failed to load comments:", err);
-        entry.state = "done";
         // 401 and 403 mean this user can't take part in editorial comments.
-        if (err && (err.status === 401 || err.status === 403)) return;
+        if (err && (err.status === 401 || err.status === 403)) {
+          entry.state = "forbidden";
+          return;
+        }
+        entry.state = "done";
         if (!threadsByEntry.has(key)) failedCommentEntries.add(key);
         return showEntryComments(entry);
       });
@@ -2264,7 +2282,7 @@ export function renderToolbar(config: ToolbarConfig): string {
     target.inlineEditor = true;
     var entry = commentEntries.get(entryKey(annotation.collection, annotation.id));
     if (entry.state === null) {
-      loadEntryThreads(entry);
+      queueEntryThreads(entry);
     } else if (entry.state === "done") {
       if (added) showEntryComments(entry);
       else sendThreadsToEditors(annotation.collection, annotation.id);
@@ -2296,7 +2314,7 @@ export function renderToolbar(config: ToolbarConfig): string {
       var annotation = parseAnnotation(element);
       if (annotation) addCommentTarget(element, annotation);
     });
-    eachWithLimit(Array.from(commentEntries.values()), COMMENT_REQUEST_LIMIT, loadEntryThreads);
+    commentEntries.forEach(queueEntryThreads);
 
     document.addEventListener("emdash:inline-editor-ready", function(e) {
       registerInlineEditor(e.detail);
@@ -2305,7 +2323,10 @@ export function renderToolbar(config: ToolbarConfig): string {
       var target = inlineEditorTarget(e.detail);
       if (!target) return;
       var detail = e.detail;
-      openComments(target, detail.draft && detail.draft.anchor ? { draft: { anchor: detail.draft.anchor } } : { threadId: detail.threadId });
+      var request = detail.draft && detail.draft.anchor ? { draft: { anchor: detail.draft.anchor } } : { threadId: detail.threadId };
+      if (detail.position && typeof detail.position.getBoundingClientRect === "function") request.position = detail.position;
+      if (detail.returnFocus instanceof HTMLElement) request.returnFocus = detail.returnFocus;
+      openComments(target, request);
     });
     document.addEventListener("emdash:editorial-anchors-changed", function(e) {
       var detail = e.detail;

@@ -11,6 +11,7 @@ import {
 	anchorForSelection,
 	generateKey,
 	getEditorialHighlights,
+	getEditorialPending,
 	locateAnchor,
 	sameAnchor,
 	setEditorialHighlights,
@@ -20,6 +21,7 @@ import {
 	type SelectionAnchorResult,
 } from "@emdash-cms/admin/internal/editorial-editor";
 import type { Editor } from "@tiptap/core";
+import type { Transaction } from "@tiptap/pm/state";
 import * as React from "react";
 
 export const EDITORIAL_EVENTS = {
@@ -77,6 +79,24 @@ function isFieldAnchor(anchor: EditorialAnchor, field: string): boolean {
 	return (anchor.type === "text" || anchor.type === "block") && anchor.field === field;
 }
 
+/** The range's box when it fits on one line, otherwise the box of its end. */
+function rangeRect(editor: Editor, range: { from: number; to: number }): DOMRect {
+	const size = editor.state.doc.content.size;
+	const start = editor.view.coordsAtPos(Math.min(range.from, size), 1);
+	const end = editor.view.coordsAtPos(Math.min(range.to, size), -1);
+	if (start.top >= end.bottom || end.top >= start.bottom) {
+		return new DOMRect(end.left, end.top, 0, end.bottom - end.top);
+	}
+	const left = Math.min(start.left, end.left);
+	const top = Math.min(start.top, end.top);
+	return new DOMRect(
+		left,
+		top,
+		Math.max(start.right, end.right) - left,
+		Math.max(start.bottom, end.bottom) - top,
+	);
+}
+
 const LABEL_KEYS: Array<keyof InlineEditorialLabels> = [
 	"commentOnSelection",
 	"selectionTooLong",
@@ -116,8 +136,11 @@ export interface InlineEditorialComments {
 	/** Why the last Comment action couldn't start a thread. */
 	notice: string | null;
 	startComment: () => void;
-	/** Moves the field's thread anchors to where the saved document has their text. */
-	syncAnchors: (rev: string | undefined) => void;
+	/**
+	 * Moves the field's thread anchors to where the saved document has their text.
+	 * Returns false, sending nothing, when the editor no longer shows `savedDoc`.
+	 */
+	syncAnchors: (rev: string | undefined, savedDoc: Editor["state"]["doc"]) => boolean;
 }
 
 export function useInlineEditorialComments({
@@ -151,24 +174,52 @@ export function useInlineEditorialComments({
 	);
 
 	const dispatchOpen = React.useCallback(
-		(request: { threadId: string } | { draft: { anchor: EditorialAnchor } }) => {
+		(
+			request: { threadId: string } | { draft: { anchor: EditorialAnchor } },
+			range: { from: number; to: number },
+			takeFocus: boolean,
+		) => {
+			if (!editor) return;
+			// The popover sits next to the text, which can move while it is open.
+			const position = {
+				getBoundingClientRect: () => {
+					const current =
+						"threadId" in request
+							? getEditorialHighlights(editor.state).find(
+									(highlight) => highlight.threadId === request.threadId,
+								)
+							: getEditorialPending(editor.state);
+					return rangeRect(editor, current ?? range);
+				},
+				contextElement: editor.view.dom,
+			};
 			document.dispatchEvent(
 				new CustomEvent(EDITORIAL_EVENTS.open, {
-					detail: { collection, id: entryId, field, ...request },
+					detail: {
+						collection,
+						id: entryId,
+						field,
+						position,
+						returnFocus: takeFocus ? editor.view.dom : null,
+						...request,
+					},
 				}),
 			);
 		},
-		[collection, entryId, field],
+		[collection, editor, entryId, field],
 	);
 
 	const openThread = React.useCallback(
-		(threadId: string) => {
+		(threadId: string, takeFocus: boolean) => {
 			if (!editor || editor.isDestroyed) return;
+			const highlight = getEditorialHighlights(editor.state).find(
+				(candidate) => candidate.threadId === threadId,
+			);
 			setEditorialHighlights(editor.state, editor.view.dispatch, {
 				activeThreadId: threadId,
 				pending: null,
 			});
-			dispatchOpen({ threadId });
+			dispatchOpen({ threadId }, highlight ?? editor.state.selection, takeFocus);
 		},
 		[dispatchOpen, editor],
 	);
@@ -183,7 +234,7 @@ export function useInlineEditorialComments({
 			);
 			if (highlight) {
 				setNotice(null);
-				openThread(highlight.threadId);
+				openThread(highlight.threadId, true);
 				return;
 			}
 		}
@@ -205,7 +256,7 @@ export function useInlineEditorialComments({
 			activeThreadId: null,
 		});
 		beforeDraft();
-		dispatchOpen({ draft: { anchor: result.anchor } });
+		dispatchOpen({ draft: { anchor: result.anchor } }, result.range, true);
 	}, [beforeDraft, dispatchOpen, editor, field, labels, openThread]);
 
 	const showThreads = React.useCallback(() => {
@@ -221,10 +272,21 @@ export function useInlineEditorialComments({
 
 	bridge.current = labels
 		? {
-				onActivate: openThread,
+				onActivate: (threadId) => openThread(threadId, false),
 				onCommentShortcut: startComment,
 			}
 		: {};
+
+	React.useEffect(() => {
+		if (!editor) return;
+		const clearNotice = ({ transaction }: { transaction: Transaction }) => {
+			if (transaction.docChanged || transaction.selectionSet) setNotice(null);
+		};
+		editor.on("transaction", clearNotice);
+		return () => {
+			editor.off("transaction", clearNotice);
+		};
+	}, [editor]);
 
 	React.useEffect(() => {
 		if (!editor) return;
@@ -275,9 +337,10 @@ export function useInlineEditorialComments({
 	}, [collection, editor, entryId, field, matches, root, showThreads]);
 
 	const syncAnchors = React.useCallback(
-		(rev: string | undefined) => {
-			if (!editor || editor.isDestroyed || !labels) return;
+		(rev: string | undefined, savedDoc: Editor["state"]["doc"]) => {
+			if (!editor || editor.isDestroyed || !labels) return true;
 			const { doc } = editor.state;
+			if (!doc.eq(savedDoc)) return false;
 			const located = new Map(
 				getEditorialHighlights(editor.state).map((highlight) => [highlight.threadId, highlight]),
 			);
@@ -303,7 +366,7 @@ export function useInlineEditorialComments({
 					updates.push({ threadId: thread.id, anchor: current, anchorState: "attached" });
 				}
 			}
-			if (updates.length === 0) return;
+			if (updates.length === 0) return true;
 			const url = `/_emdash/api/content/${encodeURIComponent(collection)}/${encodeURIComponent(entryId)}/threads/anchors`;
 			void (async () => {
 				try {
@@ -330,6 +393,7 @@ export function useInlineEditorialComments({
 					);
 				}
 			})();
+			return true;
 		},
 		[collection, editor, entryId, field, labels],
 	);
