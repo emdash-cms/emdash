@@ -205,7 +205,7 @@ The permissions each token needs are listed under [Limits and permissions](#limi
 
 ### Commands
 
-All commands accept `--json`, which prints one result object per site and a summary. Exit code 0 means every selected site reached the target state, 1 means at least one site failed, 2 means the command stopped before changing anything (bad config, missing selection, a limit reached), and 3 means no site failed but at least one waits for a person, such as an Admin whose sign-in link wasn't printed, an import that waits for `emdash login`, or an update pull request that waits for review. `update --no-wait` is the exception: it only opens the pull requests, so a site that waits for its pull request doesn't make the run exit with 3.
+All commands accept `--json`, which prints one result object per site and a summary. Exit code 0 means every selected site reached the target state, 1 means at least one site failed, 2 means the command stopped before changing anything (bad config, missing selection, a limit reached), and 3 means no site failed but at least one waits for a person, such as an Admin whose sign-in link wasn't printed, an import that waits for `emdash login`, or an update pull request that waits for review. `update --no-wait` is the exception: it only opens the pull requests, so a site that waits for its pull request doesn't make the run exit with 3. `deploy` and `update` also exit with 2 when they skipped every selected site, as a `deploy` over only `repo` sites does, because no site reached the target state. A dry run is exempt, and so is an `update` whose sites were skipped for a declined pull request, because the run looked at them.
 
 #### `list`
 
@@ -213,7 +213,7 @@ Prints the sites from the config with key, URL, layout and groups. It makes no n
 
 #### `adopt <key>`
 
-Checks an entry the operator added for an existing site. The tool reads `/_emdash/api/health` and stops unless the URL answers as EmDash. For a `shared` site, it then finds the resources under the derived names or the names in `resources`, and checks that the database it found is the one the running Worker is bound to and carries no other fleet's marker. For a `repo` site, it checks that the repository exists. It prints what it found and changes nothing.
+Checks an entry the operator added for an existing site. The tool reads `/_emdash/api/health` and stops unless the URL answers as EmDash. For a `shared` site, it then finds the resources under the derived names or the names in `resources`, and checks that the database it found is the one the running Worker is bound to and carries no other fleet's marker. For a `repo` site, it checks that the repository exists and has a commit, because an empty repository can't be the one a running site was built from. It prints what it found and changes nothing.
 
 #### `status`
 
@@ -223,7 +223,7 @@ For each selected site, or every site when nothing is selected:
 - The newest available version from `GET /_emdash/api/admin/core-update`, when the site has a token. That route needs a token with the `admin` scope.
 - For a `repo` site, an open update pull request with its state and checks, when the repository host's token is set.
 - Reachable or not, and the HTTP status.
-- Pending migrations for `shared` sites, and whether a site was removed, only when the config names a provider and `CLOUDFLARE_API_TOKEN` is set, read with `emdash migrate --status` as `deploy` does and from the marker. Otherwise those columns are left out, and a removed site shows as unreachable.
+- Pending migrations for `shared` sites, and whether a site was removed, only when the config names a provider and `CLOUDFLARE_API_TOKEN` is set. Otherwise those columns are left out, and a removed site shows as unreachable. The tool reads both through the provider's database connection: the marker, and the names in core's migrations table, which it compares with the migrations of the project's build. It starts no process for this, and without a build of the project the migrations column stays empty.
 
 `status` changes nothing, apart from refreshing a stored token that has expired.
 
@@ -234,7 +234,7 @@ Deploys the shared project's existing build to the selected `shared` sites in wa
 For each site, the documented "build, migrate, deploy, check" steps run against the site's own target:
 
 1. The provider writes the site's deployment config from the build's config and the resources it looks up by name (step **config** under [Provision steps](#provision-steps)), with the site's custom domain, so the deploy keeps it. The generated config isn't committed.
-2. The tool skips a site whose marker says it was removed. It checks that the database found by name is the one the running Worker is bound to. When they differ, this site stops; `--accept-database <id>` lets one run continue after the operator has checked the new database.
+2. The tool skips a site whose marker says it was removed. It checks that the database found by name is the one the running Worker is bound to. When they differ, the site is left `waiting` before anything runs. `--accept-database <id>` lets one run continue for the site whose database found by name has that ID, after the operator has checked it, and the deploy then binds the site to that database.
 3. `emdash migrate --status`, then `emdash migrate` with `--expected-target-fingerprint` when migrations are pending, against that database.
 4. The provider deploys, which returns the new deployment's ID.
 5. `emdash migrate --check`, then `/_emdash/api/health` until it reports the build's version and the new deployment ID, for at most `--timeout` (default 2 minutes).
@@ -245,14 +245,16 @@ For each site, the documented "build, migrate, deploy, check" steps run against 
 
 Opens an update pull request in each selected `repo` site's repository, then waits until `/_emdash/api/health` reports the new version, for at most `--timeout` (default 60 minutes). With `--no-wait` it opens the pull requests and doesn't wait. `shared` sites in the selection are skipped and reported. The site's own pipeline builds, migrates and deploys the merged pull request, as it does for any other change. The site needs no trigger and no secret for this, and its repository needs no update workflow.
 
+Before the first site, the run stops with exit code 2 in three cases: a selected site's repository has no repository host in the config, or that host's token isn't set; Git has no author for the tool's commits, neither `commitAuthor` nor a configured identity, because the tool doesn't invent one; or two selected sites name the same repository, which has only one update branch. In the last case the operator updates one site, merges, and runs the other. A `repo` site whose entry names no `repository` is skipped and reported.
+
 Each site has one update branch, `emdash-update`, and at most one open update pull request. For each site:
 
 1. The tool reads `/_emdash/api/health`. A site that doesn't answer fails here, before anything is cloned.
 2. It finds the repository through the [repository host](#repository-host) and clones it into a temporary directory, at the entry's `ref` or the default branch. A repository without a lockfile fails the site: without one, every install picks the newest release in range by itself, and a pull request has nothing to pin.
-3. It installs the dependencies from the lockfile with the repository's package manager, because `upgrade-emdash` reads the installed packages. This is where the repository's install scripts and dependencies first run, without the tool's tokens in their environment.
+3. It installs the dependencies from the lockfile with the repository's package manager, because `upgrade-emdash` reads the installed packages. This is where the repository's install scripts and dependencies first run. The install and `upgrade-emdash` start from a short list of variables, such as the path, the home directory, and proxy and certificate settings, so neither the tool's tokens nor anything else in the operator's environment reaches them. `--pass-env <NAME>`, which can be repeated, passes one more variable on, such as a private registry's token. It refuses the name of a variable that holds one of the fleet's credentials.
 4. It reads the plan with `upgrade-emdash --dry-run --json`, with `--cwd` set to the entry's `project` when the Astro project isn't at the repository's root. The run's version is the `emdash` version the plan installs. A plan that changes nothing means the repository is already on the release, and the site skips to step 8.
 5. It runs `upgrade-emdash --yes`, which updates the EmDash packages, installs them, refreshes the project's EmDash agent skills and writes the work order to `.emdash/UPGRADE.md`. The tool turns off the package manager's frozen-lockfile default for CI in that process, because the lockfile is what the update changes. Afterwards it checks that the installed `emdash` version is the one from the plan, and fails the site when it isn't.
-6. It commits the result to `emdash-update` with the tool's `Emdash-Fleet: <key>` trailer and pushes it. Git runs with the repository's hooks turned off and with the author from `commitAuthor`.
+6. It commits the result to `emdash-update` with the tool's two trailers, `Emdash-Fleet: <key>` and `Emdash-Fleet-Tree: <tree>`, and pushes it. A commit counts as the tool's own only when the first names the site and the second equals the commit's tree, so a tool commit that a person amended with their own changes counts as theirs and is never replaced. Git runs with the repository's hooks turned off and with the author from `commitAuthor`, and the tool's commits aren't signed.
 7. It opens the pull request through the repository host, or updates the open one. The title names the version. The body lists the package changes, links the work order, and says which of the changed files are generated: the refreshed skills and the work order itself, which make up most of the diff.
 8. It waits for the health route. Meanwhile it reads the pull request's state and checks through the repository host, so the output says whether a site waits for review, has failing checks, or is merged and not deployed yet.
 
@@ -261,7 +263,8 @@ What counts as done, and what a later run does:
 - **Done** means the running site reports the run's version, as for `deploy`. When the plan changes other EmDash packages but not `emdash` itself, health can't show the result. The site then counts as done once its pull request is merged, and the output says so.
 - **One version per run.** `upgrade-emdash` installs an npm dist-tag (`latest`, or the one named with `--to <tag>`), not an exact version. The tool takes the version from the first site's plan and fails every later site whose plan or install resolves another one, so a release published in the middle of a run can't mix versions. `--release <x.y.z>` refuses every site whose plan names another version.
 - **The branch holds only the tool's commits:** the tool replaces them with the new result and updates the pull request, so a newer release takes over the open pull request instead of opening a second one. An unchanged result pushes nothing.
-- **The branch holds someone else's commits,** as it does when a person finishes the work order there: the tool pushes nothing and goes to the wait. When that pull request is for an older version than the run's, the output says so.
+- **The branch holds someone else's commits,** as it does when a person finishes the work order there: the tool pushes nothing and goes to the wait. When that pull request is for an older version than the run's, the output says so, and once it's merged and the site reports that older version, the site is left `waiting` with a note to run `update` again.
+- **The branch is left over from a finished update:** it holds someone else's commits, and its pull request was merged before the run, or closed for another version. GitHub keeps a branch after a merge by default, so this is what the next release finds there. The site fails with `BRANCH_STALE`, and the message says to delete the branch. The tool never deletes or overwrites a branch with someone else's commits.
 - **The pull request was closed without merging:** the tool doesn't open it again for the same version. The site is skipped with that reason until a newer release, or until `--reopen`.
 - **At the timeout,** failing checks, or a merged pull request that never deployed, count as failed. A pull request that's still open otherwise leaves its site `waiting`. Either way no further wave starts, and a run with waiting sites and no failed one exits with code 3.
 - **Without waiting.** `--no-wait` is for fleets where a person reviews every update pull request. In step 8 the tool then reads the health route and the pull request once and moves on. A site that already reports the run's version is done. Every other site is `waiting`, and its line says what it waits for: review, failing checks, or a merged pull request that isn't deployed yet. Nothing counts as failed for taking too long. A waiting site doesn't hold back the next wave, and the run exits with code 0 unless a site failed. A later run, with or without `--no-wait`, shows which sites have caught up, and so does `status`.
@@ -287,13 +290,13 @@ The Worker has no public URL until setup is complete: the generated config sets 
 
 Compares each selected entry with the platform. It completes provisioning steps that are missing for a provisioned site, reports a site whose Cron Trigger or custom domain is missing, and, through the provider's list of site keys under the fleet's name prefix, reports resources that no entry names, marking those whose marker says they were removed. It never creates resources for an adopted site, and skips a removed one.
 
-`reconcile --site <key> --restore` brings a removed site back. It needs the site's entry in the config, clears `removedAt` in the marker, and sets the Cron Trigger and attaches the custom domain again. When the account has no Cron Trigger left, it stops before it attaches the domain.
+`reconcile --site <key> --restore` brings a removed site back, one site per run. It needs the site's entry in the config. It sets the Cron Trigger, attaches the custom domain again, and clears `removedAt` in the marker last, so a run that stopped can be repeated with the same command. When the account has no Cron Trigger left, it stops before it attaches the domain. It doesn't deploy: the site comes back on the version it had, and `deploy --site <key>` brings it up to date. A site that isn't removed is skipped, and a removed site whose Worker was deleted is refused.
 
 `reconcile --abandon <key>` deletes the resources of a provisioning nobody has used yet, after a confirmation on a terminal, or with `--yes` where there is none. It reads the site's database first, applies the ownership check of `provision`, and refuses once the Admin has signed in (the users table records the last sign-in) or registered a passkey, or the site has any other user. It never deletes a repository.
 
 #### `remove <key>`
 
-Takes a site out of service without deleting its data. Before it changes anything, it checks that it holds a token with the `transfer:export` scope for the site, so a missing token can't leave a site detached without an export. Then:
+Takes a site out of service without deleting its data. Before it changes anything, it checks that it holds a token with the `transfer:export` scope for the site, so a missing token can't leave a site detached without an export. It also checks, as `deploy` does, that the database found by name is the one the running Worker is bound to. When they differ, the site is left `waiting`, and `--accept-database <id>` lets the run go on. Its closing message then names both databases, so the operator doesn't later delete the wrong one. Then:
 
 1. Exports the site with `emdash site export` into `--out <dir>`.
 2. Writes `removedAt` into the site's marker, so `deploy` and `reconcile` skip it from then on.
@@ -351,7 +354,7 @@ A conformance test suite, shipped with `@emdash-cms/fleet`, runs every command a
 
 `@emdash-cms/cloudflare/fleet` maps the contract to D1, R2, a KV namespace for sessions, Worker secrets, a Cron Trigger and a Workers custom domain, through the Cloudflare API. It finds each site's zone from the hostname among the account's zones, so the config names no zone. It deploys by running the project's Wrangler with the generated config, and uploads new secrets with that deploy through `--secrets-file`; secrets the file doesn't name stay as they are. Its credential is `CLOUDFLARE_API_TOKEN`. Its database connection is a Kysely connection over the D1 HTTP API, which the Cloudflare package already has for migrations. That connection has no transactions, and setup needed none in the test run. Its storage connection writes through the R2 API's upload-object endpoint. When a project moves to `cloudflare.config.ts` and the Cloudflare CLI, the provider generates that file instead and deploys with `cf deploy`; neither generated file is committed for a `shared` site.
 
-The config imports the provider from the same `@emdash-cms/cloudflare` version the shared project depends on, and `deploy` stops when the two differ, so the provider always matches the project's EmDash version.
+The config imports the provider from the same `@emdash-cms/cloudflare` version the shared project depends on, and `deploy` stops with exit code 2 before any site when the two differ, so the provider always matches the project's EmDash version. The provider names its package and version in its `package` member, and the tool compares that with the version installed in the project.
 
 #### A Docker host, sketched
 
@@ -404,8 +407,8 @@ The docs also say that `caches.default` is disabled for namespaced scripts and t
 Each Git host, such as GitHub or GitLab, gets a small adapter of its own, a repository host, that calls the Git host's API directly, behind one interface. Renovate's platforms, Backstage's integrations and Flux's bootstrap providers connect to Git hosts the same way, and it keeps one mechanism and one token per host.
 
 - **Connecting a Git host takes one line and one token.** The config lists the repository hosts in `repositoryHosts`, such as `github()`, or `gitlab({ baseUrl: "https://git.example.com" })` for a self-hosted instance. A site's `repository` is its URL, and the repository host whose origin matches handles it, so one fleet can hold sites on several Git hosts. Each one reads its token from its own variable, such as `GITHUB_TOKEN` or `GITLAB_TOKEN`, like every other credential.
-- **`provision` creates the repository** on every Git host the fleet has a repository host for, so nobody creates repositories by hand. GitHub ships with slice 6. GitLab, and Gitea and Forgejo, follow in slice 7, each once the repository-host part of the conformance suite has run against a real instance, self-hosted ones included.
-- **Any other Git server** works through the plain Git host, `git()`, which ships with `update` in slice 5. It has no API to call, so the operator creates the repository, and `update` pushes the branch and prints where to open the pull request. Until slice 7, sites on GitLab, Gitea and Forgejo use it too.
+- **`provision` creates the repository** on every Git host the fleet has a repository host for, so nobody creates repositories by hand. A repository it creates is private. An operator who wants another visibility creates the repository empty, and `provision` uses it. GitHub ships with slice 6. GitLab, and Gitea and Forgejo, follow in slice 7, each once the repository-host part of the conformance suite has run against a real instance, self-hosted ones included.
+- **Any other Git server** works through the plain Git host, `git()`, which ships with `update` in slice 5. It has no API to call, so the operator creates the repository, and `update` pushes the branch and prints where to open the pull request. `git()` carries no token, and Git signs in with the operator's own setup, such as an SSH key. `git({ origin: "https://git.example.com", tokenEnv: "GIT_TOKEN" })` gives it a token for that one server, so a token is never offered to a server the config doesn't name. Until slice 7, sites on GitLab, Gitea and Forgejo use it too.
 - **Others can add a host.** The interface is exported, so a package can provide one for Bitbucket or Azure DevOps.
 
 The [forges](https://forges.link/) library, a TypeScript client with one interface for twelve Git hosts, could later replace the per-host code. In version 0.3.2 it opens and reads pull requests on GitHub, GitLab, Gitea and Forgejo, but it can't create repositories, so a repository host built on it today would still need each Git host's own API for that. Once the library can create repositories, one repository host on top of it covers every Git host it supports.
@@ -491,18 +494,19 @@ Each step looks for its result first and skips what exists.
 
 #### Repo layout
 
-1. **limits**, **database**, **media**, **sessions** and **storage** as above.
-2. **repository:** finds the entry's `repository`, or creates it empty. With the plain Git host, it has to exist. Until the site's setup is complete, an existing repository is used only if it's empty or every commit in it carries the tool's `Emdash-Fleet: <key>` trailer, so a run that stopped can continue in it and any other repository stops the run. Once setup is complete, the repository has its own history and the check no longer applies.
-3. **checkout:** for an empty repository, downloads the entry's `template` (or the one named with `--template`) with giget, as `create-emdash` downloads its templates, and starts a Git repository from it. Otherwise it clones the repository. `provision` stops when a `repo` entry names no template.
-4. **files:** writes the deployment config into the checkout (the bindings, Cron Trigger, version metadata and public-URL settings of step **config** above, without the custom domain) and sets the package name to the site key. A `wrangler.jsonc` carries the resource IDs the tool looked up. A `cloudflare.config.ts` binds D1 and R2 by name, but its KV binding takes only an ID, so the tool writes the session namespace's ID there too. Either way, the site's own config and the fleet resolve the same resources from the same names.
-5. **build:** installs the checkout's dependencies with the package manager its `package.json` names in `packageManager` (or, without that field, the one its lockfile belongs to) and runs its `build` script. The step fails when it finds neither. The install writes a lockfile when the template has none. Both commands run without the Cloudflare and repository host tokens in their environment. **migrate** and **deploy** then run the checkout's own `emdash` and Wrangler with the Cloudflare token, as the repository's pipeline will later, so the template and its dependencies are code the operator has to trust, like the shared project. This is the one place the tool builds: a fresh checkout has no build, and the template declares how to make one.
-6. **push:** commits the template, the deployment config and the lockfile with the trailer and pushes. `update` later relies on that lockfile.
-7. **migrate** and **setup:** as above, from the checkout's build and its seed.
-8. **deploy:** the first deploy of that build, with the encryption key as above. It has no public URL at this point.
-9. **schedule:** as above.
-10. **domain:** attaches the custom domain, then commits it to the deployment config with the trailer and pushes, so the pipeline's deploys keep it unchanged.
-11. **health** and **sign-in-link** as above.
-12. **handover:** prints what the operator still has to do for later deploys:
+1. **limits**, **database**, **media** and **sessions** as above.
+2. **repository:** finds the entry's `repository`, or creates it empty. With the plain Git host, it has to exist. Until the site's setup is complete, an existing repository is used only if it's empty or every commit in it is the tool's own for this site, by the two trailers described under `update`, so a run that stopped can continue in it and any other repository stops the run. Once setup is complete, the repository has its own history and the check no longer applies.
+3. **checkout:** for an empty repository, downloads the entry's `template` (or the one named with `--template`) with giget, as `create-emdash` downloads its templates, and starts a Git repository from it. The template names a repository on a Git host, so the tool first resolves its ref to a commit, downloads exactly that commit, and records it in the first commit's message as `Emdash-Fleet-Template: <provider>:<owner>/<repo>/<subdir>#<commit>`. A tarball URL or a name from giget's registry is a config error, because it has no commit to record. Otherwise it clones the repository. `provision` stops when a `repo` entry names no template.
+4. **storage:** as above. It runs here because the template's config, which names the other storage a site binds, exists only after the checkout.
+5. **files:** writes the deployment config into the checkout (the bindings, Cron Trigger, version metadata and public-URL settings of step **config** above, without the custom domain) and sets the package name to the site key. On Cloudflare it edits the template's `wrangler.jsonc` or `wrangler.json` in place, keeps its comments, writes the resource IDs the tool looked up, and removes the template's own `account_id` and routes, because the pipeline's token or variables name the account. The step fails for a template with a `wrangler.toml` or a `cloudflare.config.ts`, which the provider doesn't write yet, and for a config with `env` sections: a named environment inherits no binding, so a deploy into one would bind new, empty resources. The site's own config and the fleet resolve the same resources from the same names.
+6. **build:** installs the checkout's dependencies with the package manager its `package.json` names in `packageManager` (or, without that field, the one its lockfile belongs to) and runs its `build` script. The step fails when it finds neither. The install writes a lockfile when the template has none. Both commands run in the same short environment as `update`'s install, without the Cloudflare and repository host tokens, and `--pass-env` passes one more variable on in the same way. **migrate** and **deploy** then run the checkout's own `emdash` and Wrangler with the Cloudflare token, as the repository's pipeline will later, so the template and its dependencies are code the operator has to trust, like the shared project. This is the one place the tool builds: a fresh checkout has no build, and the template declares how to make one.
+7. **push:** commits the template, the deployment config and the lockfile with the trailers and pushes. `update` later relies on that lockfile.
+8. **migrate** and **setup:** as above, from the checkout's build and its seed.
+9. **deploy:** the first deploy of that build, with the encryption key as above. It has no public URL at this point.
+10. **schedule:** as above.
+11. **domain:** attaches the custom domain, then commits it to the deployment config with the trailers and pushes, so the pipeline's deploys keep it unchanged. The tool writes that commit only while the site's branch holds nothing but its own commits. Once someone else has committed there, it leaves the config alone and says to check that the config names the domain. When the branch refuses the push, as a protected branch does, the tool pushes the commit to the branch `emdash-provision` and opens a pull request where the host can. The step is then left `waiting`, and the site is live by then.
+12. **health** and **sign-in-link** as above.
+13. **handover:** prints what the operator still has to do for later deploys:
     - connect a deploy pipeline to the repository, such as Workers Builds or a workflow, unless the template brings one. The tool doesn't create it, and until one exists a merged pull request doesn't deploy;
     - create that pipeline's Cloudflare token, as a repository secret, with Workers: Editor for this site's Worker, plus D1: Editor if the pipeline runs migrations. Cloudflare lets a token with only Editor deploy a Worker that has a custom domain "as long as the deployment does not add, update, or remove that connection", and the committed config keeps the domain as the tool attached it.
 
@@ -515,6 +519,8 @@ interface FleetProvider {
 	readonly name: string;
 	/** Variables that hold the provider's credentials: redacted in output, kept out of installs and builds. */
 	readonly credentialEnv: string[];
+	/** The npm package the provider comes from, when the project it deploys depends on that package too. `deploy` stops when the project has another version installed. */
+	readonly package?: { name: string; version: string };
 	/** The provider for one command run. The config holds a provider without a context, and its other methods are called only on the one this returns. */
 	withContext(context: ProviderContext): FleetProvider;
 	checkLimits(site: SiteSpec): Promise<LimitReport>;
@@ -533,6 +539,13 @@ interface FleetProvider {
 	listSecretNames(site: SiteSpec): Promise<string[]>;
 	/** Carries the custom domain once it's attached, so a deploy keeps it. */
 	writeDeployConfig(site: SiteSpec, build: BuildInfo): Promise<{ path: string }>;
+	/** Writes the deployment config a `repo` site's pipeline deploys with into a checkout, and ensures the other storage that config binds. The file is committed, so it holds no secret. Without it, the provider can't provision `repo` sites. */
+	writeRepositoryConfig?(
+		site: SiteSpec,
+		projectDir: string,
+	): Promise<{ files: string[]; otherStorage: ResourceRef[] }>;
+	/** What the operator sets up so the repository's pipeline can deploy the site, one line each. */
+	pipelineSetup?(site: SiteSpec): string[];
 	migrationTarget(site: SiteSpec, configPath: string): Promise<string[]>;
 	/** Called before `emdash migrate` applies `pending` of the build's `total` migrations. A provider that counts its requests against a budget waits here until that run fits. */
 	beforeMigrate?(site: SiteSpec, migrations: { pending: number; total: number }): Promise<void>;
@@ -615,6 +628,8 @@ interface RepositoryHost {
 	readonly origin: string | null;
 	/** Variables that hold the host's token: redacted in output, kept out of installs and builds. */
 	readonly credentialEnv: string[];
+	/** The host for one command run, as the provider has it. */
+	withContext(context: { env: Record<string, string | undefined> }): RepositoryHost;
 	/** `null`: no such repository. */
 	findRepository(site: SiteSpec): Promise<RepositoryRef | null>;
 	/** Creates the repository empty. Without it, the operator creates the repository. */
@@ -626,6 +641,10 @@ interface RepositoryHost {
 	): Promise<PullRequestState>;
 	/** The newest pull request for `branch`, or `null`. */
 	pullRequest?(site: SiteSpec, branch: string): Promise<PullRequestState | null>;
+	/** What Git signs in with when it clones and pushes. Without it, Git uses the operator's own setup, such as an SSH key. */
+	gitCredentials?(site: SiteSpec): { username: string; password: string } | undefined;
+	/** The web address of a file on a branch, for links in a pull request's text. */
+	fileUrl?(site: SiteSpec, branch: string, path: string): string;
 }
 
 interface RepositoryRef {
@@ -643,6 +662,8 @@ interface PullRequestState {
 	checks: "none" | "pending" | "passing" | "failing" | "unknown";
 }
 ```
+
+A repository host reports an error as a `RepositoryHostError` with one of the codes `RATE_LIMITED`, `CREDENTIAL_REFUSED`, `CREDENTIAL_MISSING`, `REPOSITORY_INVALID` and `HOST_ERROR`. Its message holds no credential, so the tool can print it.
 
 #### Command results
 
@@ -741,7 +762,7 @@ This RFC doesn't depend on #4577. `update` uses `upgrade-emdash` as it ships tod
 - **The Cloudflare token** is the most valuable secret in the system. Creating a Worker needs product-level Workers Admin, so a token that can provision can also delete every Worker on the account. Through the D1 HTTP API it can also read and write every site's database, as it already can for `emdash migrate`. It stays in the operator's environment, their `.env` file or their CI secrets, and is never stored by the tool. The guide page for running many sites recommends a token per environment, and a separate account where customers must be separated.
 - **Repo layout:** the tool never copies a Cloudflare token into a repository's secrets. It prints which secrets the repository's pipeline needs, and the operator creates them. The pipeline's token can be limited to Workers: Editor for that one Worker, because its deploys keep the custom domain the tool attached unchanged. The tool never multiplies a deploy token across repositories itself.
 - **Code the tool runs with the token:** `deploy` and `provision` run the project's own Wrangler and `emdash` with the Cloudflare token. For a `repo` site that's the checkout of the template, with its dependencies, so the template is trusted like the shared project. Installing and building a new checkout runs without the tokens, which keeps install scripts away from them, but not the code that later migrates and deploys.
-- **Code `update` runs:** the install before the plan, and `upgrade-emdash` itself, run each repository's install scripts and dependencies on the machine that runs the tool. `upgrade-emdash` also fetches the EmDash agent skills with `npx skills add emdash-cms/skills`, and their files become part of the pull request. The tool keeps its provider, repository host and EmDash tokens out of those processes' environment, and it runs Git with the repository's hooks turned off, so a hook that a dependency installed can't run while the token is in use. That isn't isolation: the code runs as the same user and can read what that user can. So `update` is for repositories whose code the operator would run in their own CI. Where someone else can push to a site's repository, the operator runs `update` for one site per CI job, with a token for that one repository, or leaves that site to its own update tooling and uses only `status` for it.
+- **Code `update` runs:** the install before the plan, and `upgrade-emdash` itself, run each repository's install scripts and dependencies on the machine that runs the tool. `upgrade-emdash` also fetches the EmDash agent skills with `npx skills add emdash-cms/skills`, and their files become part of the pull request. Those processes start from a short list of variables instead of the operator's environment, so the tool's tokens and any other secret in that environment don't reach them, unless the operator passes one on with `--pass-env`. The tool runs Git with the repository's hooks turned off, so a hook that a dependency installed can't run while the token is in use. That isn't isolation: the code runs as the same user and can read what that user can. So `update` is for repositories whose code the operator would run in their own CI. Where someone else can push to a site's repository, the operator runs `update` for one site per CI job, with a token for that one repository, or leaves that site to its own update tooling and uses only `status` for it.
 - **The repository host's token** can create repositories in the target owner and push to them. Creating repositories is needed only during `repo` provisioning; `update` needs Contents: write and Pull requests: write on the site's repository.
 - **EmDash tokens** are per site and scoped. `status` needs `admin` for the newest available version; `update`, `deploy` and `provision` need no EmDash token, except for the optional **import** step; `remove` needs `transfer:export`. A token for one site can't act on another, because each site has its own users and token table.
 - **The first Admin:** setup is complete, with the Admin in place, before the site has a public URL, so the wizard, OAuth, AT Protocol and external authentication all find a configured site. Certificate Transparency logs publish a new hostname as soon as its certificate is issued; in 2017, attackers found fresh WordPress sites that way within 30 minutes and ran their setup before the owner did. A fleet site has no setup left to run by then.
@@ -758,7 +779,7 @@ Page requests don't change. The logged-out routes run the same queries, and the 
 
 The tool's own cost is outbound requests from the operator's machine or CI: one health request per site for `status`, plus one admin request when a token is present. With `CLOUDFLARE_API_TOKEN` set, `status` also sends two D1 API requests per `shared` site to read its pending migrations. Looking resources up by name adds a few reads per site to each command. In the prototype, `status` over three local sites took 385–411 ms, of which about 200 ms is loading the CLI.
 
-`update` costs one clone and two installs for each `repo` site it updates, on the machine that runs it, and one Git host API request per poll while it waits.
+`update` costs one clone and two installs for each `repo` site it updates, on the machine that runs it, and, while it waits, up to three Git host API requests per poll and site on GitHub: the pull request, its commit statuses and its check runs.
 
 Account limits matter more than speed. The **migrate** step costs the most: `emdash migrate` sends each SQL statement to D1 as its own API request, and the core migrations on an empty database run about 600 statements. The **setup** step adds one request per statement of the seed and one per media file it uploads, so a template with sample content costs more than an empty one. One `provision` costs about 620 API requests before the seed, plus one `wrangler deploy`, against the API's limit of 1,200 requests per five minutes per user, so a second `provision` within five minutes can reach the limit. [Failure handling](#failure-handling) says how the tool stays under it. With one Worker, one Cron Trigger and one custom domain per site, an account holds at most 500 sites on Workers Paid, its Worker limit, and 5 on Workers Free, its Cron Trigger limit. A zone holds at most 100, its custom domain limit, so a fleet beyond 100 sites spreads its hostnames over several zones. The limits are under [Limits and permissions](#limits-and-permissions).
 
@@ -773,14 +794,15 @@ Account limits matter more than speed. The **migrate** step costs the most: `emd
 - **Two runs at once:** both look resources up by name. The second create of the same resource gets "already exists" and uses it, the migration lock serializes migrations, applying the seed is idempotent, and the second run's `createFirstAdmin()` inserts nothing.
 - **Setup stops halfway** (for example on a rate limit during the seed): setup isn't complete, and the site has no public URL yet. The next run applies the seed again, which skips what exists, and continues.
 - **A migration fails or the lock is held:** the wave stops, the site keeps its old Worker, and the output names the error from `emdash migrate`. The documented migration lock rules and the `--release-lock` and `--take-over-lock` options apply.
-- **The database found by name isn't the one the site runs on:** the site stops before anything runs. The operator checks the database and runs the command again with `--accept-database <id>`.
+- **The database found by name isn't the one the site runs on:** `deploy` and `remove` leave the site `waiting` before anything runs, and the run exits with code 3. The operator checks the database and runs the command again with `--accept-database <id>`. `adopt` reports the difference as a failed check.
 - **A site doesn't report the new version or deployment in time:** no further wave starts. After a `deploy`, the site counts as failed. After an `update`, failing checks or a merged pull request that never deployed count as failed, and a pull request that's still open leaves the site `waiting`.
 - **A site is unreachable:** `status` reports it and moves on. `deploy` and `update` count it as failed.
 - **`upgrade-emdash` fails for a site** (a dependency it can't update, such as an alias or a local path, or a failed install): the site fails with its message, nothing is pushed, and no further wave starts.
-- **The update branch holds someone else's commits:** the tool pushes nothing and waits on that pull request, as described under `update`.
+- **The update branch holds someone else's commits:** the tool pushes nothing and waits on that pull request, as described under `update`. A branch left over from a merged pull request fails the site until someone deletes it.
 - **A repository has no lockfile:** `update` fails the site before it installs anything.
-- **The repository already exists** during `repo` provisioning: until setup is complete, the tool uses it only if it's empty or every commit in it carries the tool's trailer, and stops otherwise. A run that stopped after **repository** or **push** therefore continues in the same repository.
+- **The repository already exists** during `repo` provisioning: until setup is complete, the tool uses it only if it's empty or every commit in it is the tool's own, and stops otherwise. A run that stopped after **repository** or **push** therefore continues in the same repository.
 - **The Cloudflare API rate limit:** the tool counts the requests it sends and paces itself against the documented limit of 1,200 per five minutes. It can't rely on the `Ratelimit` header alone: in the test run, D1 query responses carried none, and another endpoint reported a quota of its own. Where a response has the header, the tool honours it. `emdash migrate` runs as its own process, so the tool budgets about 600 requests for it on a new database, the statements of the core migrations, and waits before it starts when its own count leaves less. If a request still gets a 429, the run stops cleanly: no further step or wave starts, and the output names the limit and the `retry-after` time. Running the command again continues from there. A 429 during **migrate** can leave the migration lock held, because the request that releases it is refused too. That site then needs the lock options above before it continues.
+- **A run is interrupted:** the tool stops the processes it started and removes its temporary directories, which can hold a checkout and, during a deploy, the file with the site's encryption key.
 - **Observability:** every command prints one line per site and step, and `--json` gives the same as structured output for CI logs.
 
 ## Verification
@@ -831,8 +853,10 @@ Each slice is usable without the next:
 5. `update`, with the GitHub repository host's find and pull-request operations, and the plain Git host. `status` gains its pull-request column and `adopt` its repository check here.
 6. `provision` for the `repo` layout, with repository creation on GitHub.
 7. Repository hosts for GitLab and for Gitea and Forgejo.
+8. The **import** step of `provision`.
+9. `reconcile` and `reconcile --abandon` for `repo` sites. Until then both skip them.
 
-A deployment guide page for running many sites ships with slice 3. It gains `update` with slice 5, the `repo` layout with slice 6 and the further Git hosts with slice 7.
+A deployment guide page for running many sites ships with slice 3. It gains `deploy` and `remove` with slice 4, `update` with slice 5, the `repo` layout with slice 6 and the further Git hosts with slice 7.
 
 ## Alternatives
 
