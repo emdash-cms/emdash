@@ -217,8 +217,15 @@ function statusNote(site: StatusSite): string {
 	if (site.error) return site.error.message;
 	if (site.removed && site.status === "skipped") return "removed, not in service";
 	const detail = (name: string) => site.steps.find((step) => step.name === name)?.detail;
-	const latest = site.updateAvailable ? "update available" : detail("latest");
+	const waiting = site.steps.find((step) => step.status === "waiting")?.detail;
+	const latest = waiting ?? (site.updateAvailable ? "update available" : detail("latest"));
 	return [latest, detail("health")].filter(Boolean).join("; ");
+}
+
+function pullRequestCell(site: StatusSite): string {
+	if (site.pullRequest) return `open, checks ${site.pullRequest.checks}`;
+	const step = site.steps.find((candidate) => candidate.name === "pull-request");
+	return step?.status === "done" ? "none" : "-";
 }
 
 function pendingMigrations(site: StatusSite): string {
@@ -234,7 +241,10 @@ function removedOn(site: StatusSite): string {
 function formatStatus(result: StatusResult, configPath: string): string {
 	if (result.sites.length === 0) return `${configPath} lists no sites.`;
 	const platform = result.provider !== undefined;
-	return formatTable([
+	const pullRequests = result.sites.some((site) =>
+		site.steps.some((step) => step.name === "pull-request" && step.status !== "skipped"),
+	);
+	const table = formatTable([
 		[
 			"KEY",
 			"VERSION",
@@ -243,6 +253,7 @@ function formatStatus(result: StatusResult, configPath: string): string {
 			"REACHABLE",
 			"HTTP",
 			...(platform ? ["MIGRATIONS", "REMOVED"] : []),
+			...(pullRequests ? ["PULL REQUEST"] : []),
 			"NOTE",
 		],
 		...result.sites.map((site) => [
@@ -257,9 +268,14 @@ function formatStatus(result: StatusResult, configPath: string): string {
 			site.reachable ? "yes" : "no",
 			site.httpStatus === undefined ? "-" : String(site.httpStatus),
 			...(platform ? [pendingMigrations(site), removedOn(site)] : []),
+			...(pullRequests ? [pullRequestCell(site)] : []),
 			statusNote(site),
 		]),
 	]);
+	const open = result.sites.flatMap((site) =>
+		site.pullRequest ? [`  ${site.key}: ${printable(site.pullRequest.url)}`] : [],
+	);
+	return open.length === 0 ? table : [table, "", "Open update pull requests:", ...open].join("\n");
 }
 
 function formatSites(result: CommandResult<SiteResult & { signInLink?: string }>): string {
@@ -379,7 +395,8 @@ const listCommand = defineCommand({
 const statusCommand = defineCommand({
 	meta: {
 		name: "status",
-		description: "Show each site's running version, deployment and newest available version",
+		description:
+			"Show each site's running version, deployment, newest available version and open update pull request",
 	},
 	args: { ...commonArgs, ...selectionArgs, ...envArgs },
 	async run({ args, data }) {

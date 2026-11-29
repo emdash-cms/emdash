@@ -3,6 +3,7 @@ import type { FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
 import { FleetProviderError, requireProvider, siteSpec, type ResourceKind } from "./provider.js";
 import { createRedactor, errorMessage } from "./redact.js";
+import { RepositoryHostError, requireRepositoryHosts } from "./repository-host.js";
 import {
 	commandResult,
 	type CommandResult,
@@ -42,8 +43,9 @@ class CheckFailed extends Error {}
 /**
  * Checks an entry for a site that already exists: the URL answers as EmDash,
  * and for a `shared` site the resources exist, the database found by name is
- * the one the site runs on, and it carries no other fleet's marker. Changes
- * nothing.
+ * the one the site runs on, and it carries no other fleet's marker. For a
+ * `repo` site whose entry names a repository, the repository exists and has a
+ * commit. Changes nothing.
  */
 export async function adopt(
 	fleet: LoadedFleet,
@@ -55,15 +57,17 @@ export async function adopt(
 		throw new FleetUsageError("SITE_UNKNOWN", `${fleet.configPath} has no site "${key}".`);
 	}
 	const redact = createRedactor();
+	const env = options.env ?? process.env;
 	const run =
 		site.layout === "shared"
-			? requireProvider(fleet, "adopt", {
-					env: options.env ?? process.env,
-					dryRun: false,
-					log: () => {},
-				})
+			? requireProvider(fleet, "adopt", { env, dryRun: false, log: () => {} })
 			: undefined;
 	for (const credential of run?.credentials ?? []) redact.add(credential);
+	const hosted =
+		site.layout === "repo" && site.repository
+			? requireRepositoryHosts(fleet, [site], "adopt", { env }).get(key)
+			: undefined;
+	for (const credential of hosted?.credentials ?? []) redact.add(credential);
 
 	const steps: SiteStep[] = [];
 	const record = (name: string, status: SiteStatus, detail: string) => {
@@ -85,11 +89,27 @@ export async function adopt(
 		if (health.data.data.deploymentId) adopted.deploymentId = health.data.data.deploymentId;
 		record("health", "done", `${site.url} reports emdash ${adopted.version}`);
 
+		const spec = siteSpec(fleet, site);
 		if (!run) {
-			record("repository", "skipped", "this version doesn't check a repo site's repository yet");
+			if (!hosted) {
+				record(
+					"repository",
+					"skipped",
+					"the entry names no `repository`, so `update` skips the site",
+				);
+				return commandResult("adopt", [adopted]);
+			}
+			current = "repository";
+			const found = await hosted.host.findRepository(spec);
+			if (!found) throw new CheckFailed(`found no repository at ${site.repository}`);
+			if (found.empty) throw new CheckFailed(`${found.repository} has no commit yet`);
+			record(
+				"repository",
+				"done",
+				`found ${found.repository}; update pull requests go to ${site.ref ?? found.defaultBranch}`,
+			);
 			return commandResult("adopt", [adopted]);
 		}
-		const spec = siteSpec(fleet, site);
 
 		current = "resources";
 		const report = await run.provider.inspect(spec);
@@ -151,7 +171,7 @@ export async function adopt(
 			code:
 				error instanceof CheckFailed
 					? "ADOPT_CHECK_FAILED"
-					: error instanceof FleetProviderError
+					: error instanceof FleetProviderError || error instanceof RepositoryHostError
 						? error.code
 						: `${current.toUpperCase()}_FAILED`,
 			message,

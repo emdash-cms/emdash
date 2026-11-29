@@ -3,11 +3,13 @@ import { z } from "zod";
 import type { FleetSite, LoadedFleet, SiteLayout } from "./config.js";
 import type { FleetEnv } from "./env.js";
 import type { CommandDependencies } from "./provision.js";
+import type { PullRequestState } from "./repository-host.js";
 import { commandResult, type CommandResult, type SiteResult, type SiteStatus } from "./result.js";
 import { selectSites, type SiteSelection } from "./selection.js";
 import { HEALTH_PATH, healthSchema, send, versionSchema } from "./site-http.js";
 import { resolveSiteToken, siteTokenSource, type TokenSource } from "./site-token.js";
 import { platformReader } from "./status-platform.js";
+import { pullRequestReader } from "./status-pull-request.js";
 import { fetchThroughZone, withZoneFallback } from "./zone-dns.js";
 
 const CORE_UPDATE_PATH = "/_emdash/api/admin/core-update";
@@ -39,6 +41,8 @@ export interface StatusSite extends SiteResult {
 	 * Only for a `shared` site whose project is built, when the platform was read.
 	 */
 	pendingMigrations?: number;
+	/** A `repo` site's open update pull request. Only when its repository host's token is set. */
+	pullRequest?: PullRequestState;
 }
 
 export interface StatusResult extends CommandResult<StatusSite> {
@@ -250,7 +254,8 @@ async function mapConcurrently<Item, Result>(
  * through its zone's nameservers. When the config names a provider and its
  * credential is set, each site also says whether it was removed and how many
  * migrations are pending, and a removed site that doesn't answer as EmDash is
- * `skipped`, not `failed`.
+ * `skipped`, not `failed`. A `repo` site whose repository host has its token
+ * also gets its open update pull request.
  */
 export async function status(
 	fleet: LoadedFleet,
@@ -261,9 +266,11 @@ export async function status(
 	const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 	const concurrency = Math.max(1, options.concurrency ?? DEFAULT_CONCURRENCY);
 	const platform = platformReader(fleet, env);
+	const pullRequests = pullRequestReader(fleet, env);
 	const read = await mapConcurrently(sites, concurrency, async (site) => {
 		const result = await siteStatus(site, env, timeoutMs, options.dependencies ?? {});
 		await platform?.read(site, result);
+		await pullRequests.read(site, result);
 		return result;
 	});
 	return { ...commandResult("status", read), ...(platform ? { provider: platform.provider } : {}) };
