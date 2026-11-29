@@ -17,7 +17,7 @@ import { withoutControlCharacters } from "./redact.js";
 import { remove, type RemovedSite } from "./remove.js";
 import { restore } from "./restore.js";
 import type { CommandResult, SiteResult, SiteStep } from "./result.js";
-import { status, type StatusSite } from "./status.js";
+import { status, type StatusResult, type StatusSite } from "./status.js";
 import { parseWaveSize, readSiteOrder } from "./waves.js";
 
 const EXIT_DONE = 0;
@@ -213,14 +213,36 @@ function oneLine(value: string | undefined): string {
 
 function statusNote(site: StatusSite): string {
 	if (site.error) return site.error.message;
-	if (site.updateAvailable) return "update available";
-	return site.steps.find((step) => step.name === "latest")?.detail ?? "";
+	if (site.removed && site.status === "skipped") return "removed, not in service";
+	const detail = (name: string) => site.steps.find((step) => step.name === name)?.detail;
+	const latest = site.updateAvailable ? "update available" : detail("latest");
+	return [latest, detail("health")].filter(Boolean).join("; ");
 }
 
-function formatStatus(result: CommandResult<StatusSite>, configPath: string): string {
+function pendingMigrations(site: StatusSite): string {
+	if (site.pendingMigrations === undefined) return "-";
+	return site.pendingMigrations === 0 ? "none" : `${site.pendingMigrations} pending`;
+}
+
+function removedOn(site: StatusSite): string {
+	if (site.removed === undefined) return "-";
+	return site.removed ? printable(site.removedAt?.slice(0, 10)) : "no";
+}
+
+function formatStatus(result: StatusResult, configPath: string): string {
 	if (result.sites.length === 0) return `${configPath} lists no sites.`;
+	const platform = result.provider !== undefined;
 	return formatTable([
-		["KEY", "VERSION", "LATEST", "DEPLOYMENT", "REACHABLE", "HTTP", "NOTE"],
+		[
+			"KEY",
+			"VERSION",
+			"LATEST",
+			"DEPLOYMENT",
+			"REACHABLE",
+			"HTTP",
+			...(platform ? ["MIGRATIONS", "REMOVED"] : []),
+			"NOTE",
+		],
 		...result.sites.map((site) => [
 			site.key,
 			printable(site.version),
@@ -232,6 +254,7 @@ function formatStatus(result: CommandResult<StatusSite>, configPath: string): st
 			),
 			site.reachable ? "yes" : "no",
 			site.httpStatus === undefined ? "-" : String(site.httpStatus),
+			...(platform ? [pendingMigrations(site), removedOn(site)] : []),
 			statusNote(site),
 		]),
 	]);

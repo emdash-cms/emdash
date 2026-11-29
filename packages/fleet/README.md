@@ -155,7 +155,22 @@ harbour  -        -       -           no         -     no answer from https://ha
 
 The command sends a site's token only after the site answered as EmDash, and it doesn't follow redirects: a site whose `url` redirects, for example from `http://` to `https://`, fails until the entry names the address it redirects to. It reads six sites at a time and waits up to 10 seconds for each answer.
 
-`--json` prints the command result. Each site has the table's values in full, `status`, and the steps `health` and `latest` with their own status.
+The computer that ran `provision` can still hold the answer that a new site's hostname doesn't exist, for up to the zone's negative caching time. `status` then reaches the site through the zone's nameservers, as `provision` and `deploy` do, and says so in `NOTE`. It doesn't renew an expired stored token that way: until the computer's DNS cache entry expires, that site fails with `the stored token couldn't be renewed: ENOTFOUND`.
+
+When the config names a provider and the provider's credential is set, for Cloudflare `CLOUDFLARE_API_TOKEN`, the table has two more columns before `NOTE`:
+
+```txt
+KEY     VERSION  LATEST  DEPLOYMENT  REACHABLE  HTTP  MIGRATIONS  REMOVED     NOTE
+bakery  1.5.0    1.6.0   3f2a9c1e    yes        200   2 pending   no          update available
+corner  -        -       -           no         -     none        2026-11-29  removed, not in service
+```
+
+- `MIGRATIONS` says how many core migrations of the project's build the database of a `shared` site lacks, or `none`. It is `-` for a `repo` site and for a project that isn't built.
+- `REMOVED` is the day `remove` took the site out of service, or `no`. A removed site that doesn't answer as EmDash has the status `skipped` and doesn't make the command exit with code 1.
+
+Both values come from the site's database, which the command reads through the provider. It writes nothing there and runs no process. A site whose database it can't read shows `-` in both columns. Without a provider or its credential, the columns are left out and a removed site shows as unreachable.
+
+`--json` prints the command result. Each site has the table's values in full, `status`, and the steps `health` and `latest` with their own status. With the two columns, the result names the `provider`, and each site has the step `platform` and, where they were read, `removed`, `removedAt` and `pendingMigrations`.
 
 ### `provision <key>`
 

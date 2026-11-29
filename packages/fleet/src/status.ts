@@ -2,10 +2,13 @@ import { z } from "zod";
 
 import type { FleetSite, LoadedFleet, SiteLayout } from "./config.js";
 import type { FleetEnv } from "./env.js";
+import type { CommandDependencies } from "./provision.js";
 import { commandResult, type CommandResult, type SiteResult, type SiteStatus } from "./result.js";
 import { selectSites, type SiteSelection } from "./selection.js";
 import { HEALTH_PATH, healthSchema, send, versionSchema } from "./site-http.js";
 import { resolveSiteToken, siteTokenSource, type TokenSource } from "./site-token.js";
+import { platformReader } from "./status-platform.js";
+import { fetchThroughZone, withZoneFallback } from "./zone-dns.js";
 
 const CORE_UPDATE_PATH = "/_emdash/api/admin/core-update";
 
@@ -28,6 +31,23 @@ export interface StatusSite extends SiteResult {
 	token: TokenSource;
 	/** Why the renewed token couldn't be saved to the `emdash login` store. It worked for this run. */
 	tokenUnsaved?: string;
+	/** Whether the site's marker says it was removed. Only when the platform was read. */
+	removed?: boolean;
+	removedAt?: string;
+	/**
+	 * How many core migrations of the project's build the site's database lacks.
+	 * Only for a `shared` site whose project is built, when the platform was read.
+	 */
+	pendingMigrations?: number;
+}
+
+export interface StatusResult extends CommandResult<StatusSite> {
+	/**
+	 * The provider that was asked whether each site was removed and for its
+	 * pending migrations. Left out when the config names none or its credential
+	 * isn't set; the sites then carry neither value.
+	 */
+	provider?: string;
 }
 
 export interface StatusOptions {
@@ -39,7 +59,11 @@ export interface StatusOptions {
 	concurrency?: number;
 	/** Milliseconds each request may take. Default: 10000. */
 	timeoutMs?: number;
+	/** How the sites are reached. Tests replace these. */
+	dependencies?: SiteRequests;
 }
+
+type SiteRequests = Pick<CommandDependencies, "fetch" | "fetchThroughZone">;
 
 const coreUpdateSchema = z.object({
 	data: z.object({
@@ -67,9 +91,11 @@ async function readLatest(
 	origin: string,
 	env: FleetEnv,
 	timeoutMs: number,
+	requests: { renew: typeof globalThis.fetch | undefined; read: typeof globalThis.fetch },
 ): Promise<Latest> {
 	const signIn = `run \`emdash login --url ${origin}\``;
-	const token = await resolveSiteToken(site, env, { timeoutMs });
+	// A renewal carries a body, which a request through the zone's nameservers doesn't send.
+	const token = await resolveSiteToken(site, env, { timeoutMs, fetch: requests.renew });
 	if (token.source === "none") {
 		const reason = token.reason ?? "the site's token is no longer in the store";
 		return token.signInNeeded
@@ -81,6 +107,7 @@ async function readLatest(
 		new URL(CORE_UPDATE_PATH, origin),
 		{ headers: { ...token.headers, Authorization: `Bearer ${token.token}` } },
 		timeoutMs,
+		requests.read,
 	);
 	if ("failure" in answer) {
 		return { status: "failed", detail: `couldn't read the newest version: ${answer.failure}` };
@@ -107,8 +134,13 @@ async function readLatest(
 	};
 }
 
-async function siteStatus(site: FleetSite, env: FleetEnv, timeoutMs: number): Promise<StatusSite> {
-	const origin = new URL(site.url).origin;
+async function siteStatus(
+	site: FleetSite,
+	env: FleetEnv,
+	timeoutMs: number,
+	dependencies: SiteRequests,
+): Promise<StatusSite> {
+	const { origin, hostname } = new URL(site.url);
 	const credential = siteTokenSource(site, env);
 	const result: StatusSite = {
 		key: site.key,
@@ -125,10 +157,15 @@ async function siteStatus(site: FleetSite, env: FleetEnv, timeoutMs: number): Pr
 		result.error = { code, message };
 		return result;
 	};
+	const reach = withZoneFallback(
+		dependencies.fetch ?? globalThis.fetch,
+		dependencies.fetchThroughZone ?? fetchThroughZone,
+	);
 	const health = await send(
 		new URL(HEALTH_PATH, origin),
 		{ headers: credential.headers },
 		timeoutMs,
+		reach.fetch,
 	);
 	if ("failure" in health) {
 		return fail("health", "SITE_UNREACHABLE", `no answer from ${origin}: ${health.failure}`, [
@@ -151,13 +188,24 @@ async function siteStatus(site: FleetSite, env: FleetEnv, timeoutMs: number): Pr
 	}
 	result.version = parsed.data.data.version;
 	if (parsed.data.data.deploymentId) result.deploymentId = parsed.data.data.deploymentId;
-	result.steps.push({ name: "health", status: "done" });
+	result.steps.push({
+		name: "health",
+		status: "done",
+		...(reach.used
+			? {
+					detail: `asked through its zone's nameservers: this machine's resolver doesn't know ${hostname} yet, so a browser here may not open the site for a while`,
+				}
+			: {}),
+	});
 
 	if (credential.source === "none") {
 		result.steps.push(latestSkipped("no token"));
 		return result;
 	}
-	const latest = await readLatest(site, origin, env, timeoutMs);
+	const latest = await readLatest(site, origin, env, timeoutMs, {
+		renew: dependencies.fetch,
+		read: reach.fetch,
+	});
 	if (latest.status !== "done") {
 		if (latest.status === "failed") return fail("latest", "LATEST_FAILED", latest.detail);
 		result.status = "waiting";
@@ -198,18 +246,25 @@ async function mapConcurrently<Item, Result>(
  * route and, for a site with a token, the newest version it knows of. It
  * changes nothing, apart from renewing a stored token that has expired and
  * saving the new one. A site's token is sent only after the site answered as
- * EmDash.
+ * EmDash. A site whose hostname this machine's resolver doesn't know is asked
+ * through its zone's nameservers. When the config names a provider and its
+ * credential is set, each site also says whether it was removed and how many
+ * migrations are pending, and a removed site that doesn't answer as EmDash is
+ * `skipped`, not `failed`.
  */
 export async function status(
 	fleet: LoadedFleet,
 	options: StatusOptions = {},
-): Promise<CommandResult<StatusSite>> {
+): Promise<StatusResult> {
 	const sites = selectSites(fleet, options.select);
 	const env = options.env ?? process.env;
 	const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 	const concurrency = Math.max(1, options.concurrency ?? DEFAULT_CONCURRENCY);
-	return commandResult(
-		"status",
-		await mapConcurrently(sites, concurrency, (site) => siteStatus(site, env, timeoutMs)),
-	);
+	const platform = platformReader(fleet, env);
+	const read = await mapConcurrently(sites, concurrency, async (site) => {
+		const result = await siteStatus(site, env, timeoutMs, options.dependencies ?? {});
+		await platform?.read(site, result);
+		return result;
+	});
+	return { ...commandResult("status", read), ...(platform ? { provider: platform.provider } : {}) };
 }

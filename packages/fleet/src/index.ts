@@ -24,7 +24,7 @@ export type { CommandResult, SiteResult, SiteStatus, SiteStep } from "./result.j
 export { selectSites } from "./selection.js";
 export type { SelectSitesOptions, SiteSelection } from "./selection.js";
 export { status } from "./status.js";
-export type { StatusOptions, StatusSite, TokenSource } from "./status.js";
+export type { StatusOptions, StatusResult, StatusSite, TokenSource } from "./status.js";
 export type { SiteResources } from "./config.js";
 export { FleetProviderError, otherStorageName, siteSpec } from "./provider.js";
 export type {
