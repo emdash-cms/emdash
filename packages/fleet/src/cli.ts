@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createInterface } from "node:readline/promises";
 import { parseArgs } from "node:util";
 
 import { defineCommand, renderUsage, runCommand, showUsage, type CommandDef } from "citty";
@@ -10,6 +11,7 @@ import { FleetUsageError } from "./errors.js";
 import { list, type ListedSite } from "./list.js";
 import { FleetProviderError } from "./provider.js";
 import { provision } from "./provision.js";
+import { abandon, reconcile, type ReconcileResult } from "./reconcile.js";
 import { withoutControlCharacters } from "./redact.js";
 import type { CommandResult, SiteResult, SiteStep } from "./result.js";
 import { status, type StatusSite } from "./status.js";
@@ -221,6 +223,38 @@ function formatSites(result: CommandResult<SiteResult & { signInLink?: string }>
 	return lines.join("\n");
 }
 
+function formatReconcile(result: ReconcileResult): string {
+	const lines = [formatSites(result)];
+	if (result.unnamed.length > 0) {
+		lines.push("", "Resources that no entry names:");
+		for (const site of result.unnamed) {
+			const notes = [
+				site.fleet
+					? `fleet ${printable(site.fleet)}`
+					: site.markerUnknown
+						? `marker not read: ${oneLine(site.markerUnknown)}`
+						: "no marker",
+				...(site.removedAt ? [`removed ${printable(site.removedAt)}`] : []),
+			];
+			lines.push(`  ${site.key} (${notes.join(", ")})`);
+		}
+	}
+	if (result.unnamedIncomplete) {
+		lines.push("", `Resources that no entry names: ${printable(result.unnamedIncomplete)}`);
+	}
+	return lines.join("\n");
+}
+
+async function confirmOnTerminal(question: string): Promise<boolean> {
+	const prompt = createInterface({ input: process.stdin, output: process.stderr });
+	try {
+		const answer = await prompt.question(`${question} [y/N] `);
+		return answer.trim().toLowerCase() === "y";
+	} finally {
+		prompt.close();
+	}
+}
+
 function exitCode(result: CommandResult): number {
 	if (result.summary.failed > 0) return EXIT_FAILED;
 	return result.summary.waiting > 0 ? EXIT_WAITING : EXIT_DONE;
@@ -325,6 +359,78 @@ const provisionCommand = defineCommand({
 	},
 });
 
+const reconcileCommand = defineCommand({
+	meta: {
+		name: "reconcile",
+		description:
+			"Compare the selected entries with the platform and finish provisioning that stopped",
+	},
+	args: {
+		...commonArgs,
+		...selectionArgs,
+		...envArgs,
+		...signInArgs,
+		abandon: {
+			type: "string",
+			valueHint: "key",
+			description: "Delete the resources of a provisioned site nobody has used yet",
+		},
+		yes: { type: "boolean", description: "With --abandon: delete without asking" },
+	},
+	async run({ args, data }) {
+		const fleet = await loadFleetConfig({ config: args.config });
+		const select = {
+			sites: repeated(data, "site"),
+			groups: repeated(data, "group"),
+			all: args.all,
+		};
+		if (args.abandon !== undefined) {
+			if (select.sites.length > 0 || select.groups.length > 0 || select.all) {
+				throw new FleetUsageError(
+					"SELECTION_CONFLICT",
+					"--abandon names its site itself. Leave out --site, --group and --all.",
+				);
+			}
+			const result = await abandon(fleet, args.abandon, {
+				env: await loadEnv(fleet, data),
+				onStep: args.json ? undefined : reportStep,
+				async confirm(resources, kept) {
+					if (args.yes) return true;
+					if (!process.stdin.isTTY) {
+						throw new FleetUsageError(
+							"OPTION_INVALID",
+							"--abandon asks before it deletes, and this isn't an interactive terminal. Pass --yes to delete without the question.",
+						);
+					}
+					const lines = (names: string[]) => names.map((name) => `  ${printable(name)}`).join("\n");
+					process.stderr.write(`This deletes, for good:\n${lines(resources)}\n`);
+					if (kept.length > 0) {
+						process.stderr.write(`It keeps the storage that the entry names:\n${lines(kept)}\n`);
+					}
+					return confirmOnTerminal(`Delete the resources of "${args.abandon}"?`);
+				},
+			});
+			process.stdout.write(
+				`${args.json ? JSON.stringify(result, null, 2) : formatSites(result)}\n`,
+			);
+			return exitCode(result);
+		}
+		const result = await reconcile(fleet, {
+			select,
+			env: await loadEnv(fleet, data),
+			externalAuth: args["external-auth"],
+			signInLink: args["print-sign-in-link"] || process.stdout.isTTY,
+			linkTtlSeconds: linkTtlSeconds(args["link-ttl"]),
+			onStep: reportStep,
+		});
+		process.stdout.write(
+			`${args.json ? JSON.stringify(result, null, 2) : formatReconcile(result)}\n`,
+		);
+		const code = exitCode(result);
+		return result.unnamedIncomplete && code !== EXIT_FAILED ? EXIT_FAILED : code;
+	},
+});
+
 const subCommands: Record<string, CommandDef> = {
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
 	list: listCommand as CommandDef,
@@ -334,6 +440,8 @@ const subCommands: Record<string, CommandDef> = {
 	adopt: adoptCommand as CommandDef,
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
 	provision: provisionCommand as CommandDef,
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
+	reconcile: reconcileCommand as CommandDef,
 };
 
 const main = defineCommand({

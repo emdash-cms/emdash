@@ -294,7 +294,7 @@ Compares each selected entry with the platform. It completes provisioning steps 
 
 `reconcile --site <key> --restore` brings a removed site back, one site per run. It needs the site's entry in the config. It sets the Cron Trigger, attaches the custom domain again, and clears `removedAt` in the marker last, so a run that stopped can be repeated with the same command. When the account has no Cron Trigger left, it stops before it attaches the domain. It doesn't deploy: the site comes back on the version it had, and `deploy --site <key>` brings it up to date. A site that isn't removed is skipped, and a removed site whose Worker was deleted is refused.
 
-`reconcile --abandon <key>` deletes the resources of a provisioning nobody has used yet, after a confirmation on a terminal, or with `--yes` where there is none. It reads the site's database first, applies the ownership check of `provision`, and refuses once the Admin has signed in (the users table records the last sign-in) or registered a passkey, or the site has any other user. It never deletes a repository.
+`reconcile --abandon <key>` deletes the resources of a provisioning nobody has used yet, after a confirmation on a terminal, or with `--yes` where there is none. It reads the site's database first, applies the ownership check of `provision`, and refuses once the Admin has signed in (the users table records the last sign-in) or registered a passkey, or the site has any other user. It names every resource it deletes, the other storage included, and deletes nothing when it can't tell which other storage the site has. It keeps the storage that the entry names under `resources`, which can be older than the site and serve another site too. It never deletes a repository.
 
 #### `remove <key>`
 

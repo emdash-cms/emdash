@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promi
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { provision, resolveFleetConfig, type ProvisionOptions } from "@emdash-cms/fleet";
+import { abandon, provision, resolveFleetConfig, type ProvisionOptions } from "@emdash-cms/fleet";
 import { connectionMigrator, writeProjectFixture } from "@emdash-cms/fleet/conformance";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
@@ -213,5 +213,51 @@ describe("provision on Cloudflare", () => {
 		);
 		expect(JSON.stringify(result)).not.toContain(account.token);
 		expect(JSON.stringify(result)).not.toContain(key);
+	});
+
+	it("refuses to abandon a site whose Worker is bound to no database", async () => {
+		const { fleet, options } = setup();
+		expect((await provision(fleet, "bakery", options)).sites[0]?.status).toBe("done");
+		const [name, worker] = [...account.workers][0]!;
+		worker.bindings = worker.bindings.filter((binding) => binding.type !== "d1");
+		let asked = false;
+
+		await expect(
+			abandon(fleet, "bakery", {
+				env: options.env,
+				confirm: async () => {
+					asked = true;
+					return true;
+				},
+			}),
+		).rejects.toMatchObject({
+			code: "ABANDON_REFUSED",
+			message: expect.stringContaining("is bound to no database"),
+		});
+		expect(asked).toBe(false);
+		expect(account.workers.has(name)).toBe(true);
+	});
+
+	it("refuses to abandon a site whose other storage it can't tell, without the build or the generated config", async () => {
+		const { fleet, options } = setup();
+		expect((await provision(fleet, "bakery", options)).sites[0]?.status).toBe("done");
+		await rm(join(root, ".emdash"), { recursive: true, force: true });
+		await rm(join(root, "site", "dist"), { recursive: true, force: true });
+		let asked = false;
+
+		await expect(
+			abandon(fleet, "bakery", {
+				env: options.env,
+				confirm: async () => {
+					asked = true;
+					return true;
+				},
+			}),
+		).rejects.toMatchObject({
+			code: "ABANDON_REFUSED",
+			message: expect.stringContaining("can't tell which other storage the site has"),
+		});
+		expect(asked).toBe(false);
+		expect(account.databases.size).toBe(1);
 	});
 });
