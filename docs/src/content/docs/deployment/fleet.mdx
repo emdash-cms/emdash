@@ -1,0 +1,263 @@
+---
+title: Run Many Sites with emdash-fleet
+description: Create and check many EmDash sites on Cloudflare from one site list, each with its own Worker, database, media storage and users.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+This guide is for operators who run several EmDash sites, such as an agency with one site per client. `emdash-fleet` reads a site list from `fleet.config.ts` and creates each site on Cloudflare from one shared Astro project. Every site is an ordinary EmDash site with its own Worker, D1 database, R2 bucket, users and content.
+
+The guide covers creating a site, finishing a run that stopped, and adding a site that already exists.
+
+## Prerequisites
+
+- Node.js 22.18 or later on the machine that runs the commands. A project with `cloudflare.config.ts` deploys with the Cloudflare CLI, which needs Node.js 22.23, 24.22 or 26.12, or a later release of the same major version.
+- An Astro project that deploys to Cloudflare, as [Deploy to Cloudflare](/deployment/cloudflare/) describes, with its deploy tool installed in the project: the Cloudflare CLI (`cf`) for a project with `cloudflare.config.ts` (`@astrojs/cloudflare` 15), or Wrangler for a project with a Wrangler config (`@astrojs/cloudflare` 14 or earlier). Every site in the `shared` layout is created from this project's build.
+- The same version of `@emdash-cms/cloudflare` for the project and for `fleet.config.ts`. `provision` stops before it changes anything when the two differ.
+- The same release of `emdash` for the project and for `@emdash-cms/fleet`. `provision` runs setup with the `emdash` that `@emdash-cms/fleet` depends on and the migrations with the project's, and stops before it changes anything when the two versions differ.
+- A Cloudflare account that holds the zone of each site's hostname.
+- A Cloudflare API token with the permissions under [Create the Cloudflare token](#create-the-cloudflare-token).
+
+## Install the tool
+
+Install `@emdash-cms/fleet` in the repository that holds the shared project:
+
+```sh
+npm install --save-dev @emdash-cms/fleet
+```
+
+## Write the site list
+
+Create `fleet.config.ts` in the repository. The following config names the Cloudflare account and lists two sites that the project in `./site` builds:
+
+```ts title="fleet.config.ts"
+import { cloudflare } from "@emdash-cms/cloudflare/fleet";
+import { defineFleet } from "@emdash-cms/fleet";
+
+export default defineFleet({
+	name: "example-agency",
+	provider: cloudflare({
+		accountId: "0123456789abcdef0123456789abcdef",
+		d1Location: "weur",
+	}),
+	defaults: { layout: "shared", project: "./site" },
+	sites: {
+		bakery: { url: "https://bakery.example.com" },
+		corner: { url: "https://www.corner.example.com" },
+	},
+});
+```
+
+- `name` identifies the fleet. `provision` stores it in each site's database, so don't change it once sites exist.
+- `provider` is the platform the sites run on. `d1Location` is the [location hint](https://developers.cloudflare.com/d1/configuration/data-location/) for each new database, and a database's location can't be changed later. `r2Location` sets another hint for the buckets.
+- `project` is the path of the shared Astro project, relative to the config.
+- Each key under `sites` names one site for good. A key is up to 40 lower-case letters, digits and hyphens, and starts with a letter.
+- `url` is the site's address. Its hostname has to belong to a zone in the account.
+
+The tool finds a site's resources by name: the Worker and the database are `emdash-<key>`, the bucket is `emdash-<key>-media`, and the KV namespace for sessions is `emdash-<key>-session`. `namePrefix` replaces `emdash` in these names, for two fleets that share one account.
+
+The provider expects the project's bindings to be named `DB`, `MEDIA` and `SESSION`. For a project that names them differently, pass `bindings` to `cloudflare()`, for example `bindings: { database: "CONTENT" }`.
+
+## Create the Cloudflare token
+
+The commands read the token from `CLOUDFLARE_API_TOKEN`, in the environment or in `.env` or `.env.local` beside `fleet.config.ts`. A command stops when Git tracks one of those files, so add them to `.gitignore`.
+
+[Create a custom API token](https://developers.cloudflare.com/fundamentals/api/get-started/create-token/) with the permissions in the following table, which uses the names that the dashboard shows. Include the account under **Account Resources** and each site's zone under **Zone Resources**.
+
+| Use                                           | Permission                                                     |
+| --------------------------------------------- | -------------------------------------------------------------- |
+| Create Workers, set secrets and Cron Triggers | Account: Workers Scripts: Edit                                 |
+| Create D1 databases, migrate them, run setup  | Account: D1: Edit                                              |
+| Create R2 buckets, upload the seed's media    | Account: Workers R2 Storage: Edit                              |
+| Create KV namespaces                          | Account: Workers KV Storage: Edit                              |
+| Attach a custom domain                        | Account: Workers Scripts: Edit, and Zone: Workers Routes: Edit |
+
+<Aside type="caution">
+	A token that can create Workers can also delete every Worker on the account, and through the D1 API
+	it can read and write every site's database. Keep it out of the repository and out of shared logs.
+</Aside>
+
+## Create a site
+
+`provision` creates one site from its entry. Each step looks for its result first and skips what exists.
+
+<Steps>
+
+1. Build the shared project. `provision` deploys the existing build and doesn't build it.
+
+   ```sh
+   npm run build --prefix site
+   ```
+
+2. Check what the command would do. `--dry-run` reads the account, changes nothing and prints each request it would send.
+
+   ```sh
+   npx emdash-fleet provision bakery --admin owner@example.com --dry-run
+   ```
+
+3. Create the site.
+
+   ```sh
+   npx emdash-fleet provision bakery --admin owner@example.com --title "Corner Bakery"
+   ```
+
+   The command prints one line per step on stderr and ends with the site's status:
+
+   ```txt
+   emdash-fleet: bakery: limits done: ok (Workers 3/500, custom domains on example.com 3/100)
+   emdash-fleet: bakery: database done: created emdash-bakery
+   emdash-fleet: bakery: media done: created emdash-bakery-media
+   emdash-fleet: bakery: sessions done: created emdash-bakery-session
+   emdash-fleet: bakery: storage skipped: the build binds no other storage
+   emdash-fleet: bakery: config done: wrote .emdash/fleet/bakery/.cloudflare/output/v1/workers/default/worker.config.json
+   emdash-fleet: bakery: migrate done: applied 98 migrations
+   emdash-fleet: bakery: setup done: marked for example-agency, applied the default seed, title "Corner Bakery", Admin owner@example.com, setup complete
+   emdash-fleet: bakery: deploy done: deployed emdash-bakery with EMDASH_ENCRYPTION_KEY, deployment 3f2a9c1e (no public URL yet)
+   emdash-fleet: bakery: schedule skipped: found Cron Trigger "* * * * *"
+   emdash-fleet: bakery: domain done: attached bakery.example.com
+   emdash-fleet: bakery: health done: https://bakery.example.com reports emdash 1.6.0, deployment 3f2a9c1e
+   emdash-fleet: bakery: sign-in-link done: open it within 1 hour to sign in as owner@example.com and add a passkey
+   ```
+
+4. Open the sign-in link the command prints last, and add a passkey. The link signs in the Admin once and is valid for one hour. `--link-ttl 4h` sets another lifetime, up to 24 hours.
+
+</Steps>
+
+Setup is complete before the site has a public address: the Worker gets its custom domain only after its database holds the first Admin. A new site starts in staging, like a site set up through the wizard, and goes live when its Admin selects **Go live**.
+
+`provision` writes each site's deployment config to `.emdash/fleet/<key>/` beside `fleet.config.ts`. For a project with `cloudflare.config.ts`, that's a copy of the build in `.cloudflare/output/v1/` with the site's own Worker config, and the copy links the build's files where the file system allows it. For a project with a Wrangler config, it's a `wrangler.json`. The config is generated from the build on every run, so add `.emdash/` to `.gitignore`.
+
+### The sign-in link
+
+The link lets anyone who reads it sign in as the Admin until it is used or expires. `provision` prints it only on an interactive terminal. In a CI job, the step reports `waiting` and the command exits with code 3. Pass `--print-sign-in-link` to print the link there, or run `provision <key>` again on a terminal: while the Admin has no passkey, each run issues a new link.
+
+Right after the domain is attached, the computer that runs `provision` can get the answer that the hostname doesn't exist, from an earlier lookup or from the command's own first request, and keep it for up to the zone's negative caching time. `provision` then reaches the site through the zone's nameservers and says so in the health step. A browser on that computer opens the link once that answer has expired.
+
+On a site that is set up, the link is for the site's first Admin. To issue it for another Admin, pass that Admin's address as `--admin`. The command stops when the site has no Admin with that address.
+
+On a project that signs users in through [Cloudflare Access](/guides/authentication/#cloudflare-access), pass `--external-auth`. The command then issues no link, and the Admin signs in through Access with the `--admin` email.
+
+### The encryption key
+
+`provision` generates the site's `EMDASH_ENCRYPTION_KEY` and uploads it with the first deploy. The key exists only as the Worker's secret, which can't be read back.
+
+To keep your own copy, generate the key with `npx emdash secrets generate`, store it in a variable of the site's own, and name that variable in the entry:
+
+```ts title="fleet.config.ts"
+bakery: { url: "https://bakery.example.com", encryptionKeyEnv: "BAKERY_ENCRYPTION_KEY" },
+```
+
+`provision` stops before it creates anything when the variable is empty or doesn't hold one valid key. A site gets its key once; later runs don't read the variable. [The encryption key](/deployment/secrets/#the-encryption-key) describes what the key protects.
+
+### Other storage the project binds
+
+When the project binds further D1 databases, R2 buckets or KV namespaces, such as the KV namespace of the [object cache](/deployment/object-cache/), each site gets its own, named `emdash-<key>-<binding>` with the binding name in lower case. To have every site use the project's resource instead, list the binding in `sharedBindings`, in an entry or in `defaults`:
+
+```ts title="fleet.config.ts"
+defaults: { layout: "shared", project: "./site", sharedBindings: ["FEATURE_FLAGS"] },
+```
+
+A shared D1 database or KV namespace needs its ID in the project's config, `cloudflare.config.ts` or the Wrangler config. A shared R2 bucket is bound by its name.
+
+The provider creates D1 databases, R2 buckets and KV namespaces. When the project binds a Vectorize index, an AI Search instance or namespace, a Hyperdrive configuration, a queue, an Analytics Engine dataset, an Agent Memory namespace, an Artifacts namespace or a Pipelines stream, `provision` stops and names the binding, because every site would use the same resource. To share it between the sites, list the binding in `sharedBindings`.
+
+The **storage** step fails when a derived name is another site's database, bucket or session namespace, as with a binding `CACHE` on the site `shop` beside a site `shop-cache`. Name another resource for the binding under `resources.otherStorage` in the entry, or list the binding in `sharedBindings`.
+
+## Finish a run that stopped
+
+Run `provision <key>` again. The command finds what exists by name and continues from the first missing step, and it never sends a second encryption key. Once the site's Worker is deployed, another run applies no migrations and deploys nothing.
+
+`reconcile` does the same for several sites. It needs a selection: `--site <key>`, `--group <name>` or `--all`.
+
+```sh
+npx emdash-fleet reconcile --all
+```
+
+`reconcile` finishes the sites that `provision` started, reports a site whose Cron Trigger or custom domain is missing, and lists resources under the fleet's name prefix that no entry names. It creates nothing for a site that `provision` didn't create.
+
+A site with nothing missing stays as it is: `reconcile` applies no migrations and issues no sign-in link. A site that stopped before it had its Admin reports `waiting`, because `reconcile` takes no `--admin`. Finish it with `provision <key> --admin <email>`.
+
+To delete the resources of a site nobody has used yet, run `reconcile --abandon`:
+
+```sh
+npx emdash-fleet reconcile --abandon bakery
+```
+
+The command lists the resources and asks before it deletes them. Without a terminal, it needs `--yes`. It keeps the storage that the site's entry names under `resources`, because another site can use it too. It refuses once the Admin has signed in or registered a passkey, or the site has another user. It also refuses a database that `provision` wouldn't use, and a Worker under the site's name that runs on another database or on none. Without the project's build and the site's generated config, it can't tell which other storage the site has and deletes nothing: build the project first.
+
+### A database that belongs to another site
+
+`provision` stops before it changes anything when the database under the site's name carries another fleet's name or another site's key, holds a site that was set up without `emdash-fleet`, or holds tables that aren't EmDash's. It also stops when a Worker under the site's name runs on another database. Choose another key for the new site, or [add the existing site](#add-a-site-that-already-exists) to the list.
+
+### A resource that exists without the site's database
+
+A site gets its database before any other resource. When the Worker, the R2 bucket, the session KV namespace or other storage under the site's name exists and the database doesn't, that resource isn't the site's, and `provision` stops before it changes anything. Choose another key for the new site, or free the name: delete the resource when nothing else uses it, or rename it where Cloudflare allows that.
+
+### The hostname is attached to another Worker
+
+`provision` stops at its **limits** step when the site's hostname is already a custom domain of another Worker. Detach the hostname there, or give the site another `url`.
+
+### The account has no Cron Trigger left
+
+A site needs a Cron Trigger for scheduled publishing, and Cloudflare limits them per account. When none is left, the site fails at its **deploy** or **schedule** step and gets no custom domain. Free a Cron Trigger and run `provision <key>` again, or remove what was created with `reconcile --abandon <key>`.
+
+### A Worker in a gradual deployment
+
+`provision` deploys with `cf deploy --force` for a project with `cloudflare.config.ts`, and with Wrangler for a project with a Wrangler config. Run that way, both would replace a [gradual deployment](https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/) that splits a Worker's traffic between two versions, without asking. When the site's Worker is in one, the **deploy** step reports `waiting` and deploys nothing. Finish or roll back the gradual deployment in Cloudflare, then run `provision <key>` again.
+
+### Cloudflare's API rate limit
+
+Cloudflare allows 1,200 API requests per five minutes per user. Creating one site takes about 620 requests before the seed, most of them for the core migrations. Within one run, the tool counts its requests and waits when the next ones wouldn't fit, so a `reconcile` that works on several sites can pause for a few minutes. Each run starts its count at zero, so Cloudflare can refuse a request of a `provision` that starts within five minutes of another. Wait five minutes between two `provision` runs.
+
+When Cloudflare still refuses a request, the command stops, names the wait, and continues from that step on the next run. `reconcile` starts no further site after a refused request.
+
+Setup applies the seed once. When a media file of the seed can't be uploaded, the **setup** step says how many are missing, and you add them in the admin.
+
+## Add a site that already exists
+
+Add the site's entry to `fleet.config.ts`, then check it:
+
+```sh
+npx emdash-fleet adopt bakery
+```
+
+`adopt` checks that the URL answers as EmDash, that the site's Worker and database exist, that the database it found by name is the one the Worker is bound to, and that the database carries no other fleet's name. It changes nothing.
+
+When the site's resources don't have the derived names, name them in the entry:
+
+```ts title="fleet.config.ts"
+bakery: {
+	url: "https://bakery.example.com",
+	resources: { worker: "bakery-site", database: "bakery-db", mediaStorage: "bakery-uploads" },
+},
+```
+
+## Account limits
+
+Each site uses one Worker, one Cron Trigger and one custom domain. `provision` counts the account's Workers and the custom domains on the site's zone before it creates anything, and stops with exit code 2 when one more site doesn't fit.
+
+| Resource                  | Workers Free | Workers Paid |
+| ------------------------- | ------------ | ------------ |
+| Workers per account       | 100          | 500          |
+| Cron Triggers per account | 5            | 1,000        |
+| D1 databases per account  | 10           | 1,000,000    |
+| Custom domains per zone   | 100          | 100          |
+
+An account on Workers Free holds 5 sites, the Cron Trigger limit. A zone holds 100 sites, so a larger fleet spreads its hostnames over several zones. For an account with other limits, pass them to the provider, for example `limits: { workers: 100 }`. Cloudflare lists the current values under [Workers limits](https://developers.cloudflare.com/workers/platform/limits/).
+
+## One sign-in across sites
+
+Each site has its own users. To let one group of people sign in to every site with one identity, protect the sites with [Cloudflare Access](/guides/authentication/#cloudflare-access) and pass `--external-auth` to `provision`. Access counts each person who signs in against the seats of the account's Zero Trust plan, whatever the number of sites.
+
+## Exit codes
+
+| Code | Meaning                                                                                                                                  |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | Every site reached the target state.                                                                                                     |
+| 1    | At least one site failed. The output names the step and the reason.                                                                      |
+| 2    | The command stopped before it changed anything: a wrong option, a missing credential or build, a limit reached, a database it doesn't own. |
+| 3    | No site failed, and at least one waits for a person, such as an Admin whose sign-in link wasn't printed.                                 |
+
+`reconcile` works on several sites, so it reports a site it can't work on as failed and exits with code 1. That includes a site whose build is missing or whose database the fleet doesn't own. It also exits with code 1 when it couldn't read the whole list of resources that no entry names. `reconcile --abandon` exits with code 2 when it refuses.
+
+`--json` prints the result as one object per site with its steps, for a CI job to read.
