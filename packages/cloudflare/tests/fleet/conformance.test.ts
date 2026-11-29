@@ -36,9 +36,45 @@ async function writeBuildOutputBuild(projectDir: string, otherStorage: string): 
 	});
 }
 
-for (const [suite, writeBuild] of [
-	["Cloudflare", writeWranglerBuild],
-	["Cloudflare, Build Output", writeBuildOutputBuild],
+async function writeWranglerRepository(projectDir: string, otherStorage: string): Promise<void> {
+	await writeFile(
+		join(projectDir, "wrangler.jsonc"),
+		`{
+	// The site's own Wrangler config, as a template holds it
+	"name": "template-site",
+	"main": "./src/worker.ts",
+	"d1_databases": [{ "binding": "DB", "database_name": "template-site" }],
+	"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "template-site-media" }],
+	"kv_namespaces": [{ "binding": "${otherStorage}" }],
+}
+`,
+	);
+}
+
+async function writeCloudflareRepository(projectDir: string, otherStorage: string): Promise<void> {
+	await writeFile(
+		join(projectDir, "cloudflare.config.ts"),
+		`import { bindings, defineConfig } from "cf/config";
+
+export default defineConfig({
+	worker: {
+		// The site's own Cloudflare config, as a template holds it
+		name: "template-site",
+		entrypoint: "./src/worker.ts",
+		env: {
+			DB: bindings.d1({ name: "template-site" }),
+			MEDIA: bindings.r2({ name: "template-site-media" }),
+			${otherStorage}: bindings.kv(),
+		},
+	},
+});
+`,
+	);
+}
+
+for (const [suite, writeBuild, writeRepository] of [
+	["Cloudflare", writeWranglerBuild, writeWranglerRepository],
+	["Cloudflare, Build Output", writeBuildOutputBuild, writeCloudflareRepository],
 ] as const) {
 	describeProviderConformance(suite, {
 		async create() {
@@ -69,6 +105,9 @@ for (const [suite, writeBuild] of [
 						JSON.stringify({ name: packageName, version: packageVersion }),
 					);
 					await writeBuild(projectDir, build.otherStorage);
+				},
+				async prepareRepositoryProject(projectDir, build) {
+					await writeRepository(projectDir, build.otherStorage);
 				},
 				exhaustSchedules() {
 					account.cronTriggerLimit = 0;

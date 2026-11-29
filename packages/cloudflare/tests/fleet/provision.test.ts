@@ -1,10 +1,20 @@
+import { readFileSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { abandon, provision, resolveFleetConfig, type ProvisionOptions } from "@emdash-cms/fleet";
-import { connectionMigrator, writeProjectFixture } from "@emdash-cms/fleet/conformance";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import {
+	connectionMigrator,
+	fixtureTemplates,
+	LocalGitHost,
+	localRepositoryHost,
+	templateFixtureFiles,
+	writeProjectFixture,
+} from "@emdash-cms/fleet/conformance";
+import { parse as parseJsonc } from "jsonc-parser";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
 	name as packageName,
@@ -12,6 +22,7 @@ import {
 } from "../../package.json" with { type: "json" };
 import { createCloudflareProvider } from "../../src/fleet/provider.js";
 import { writeBuildOutput } from "./build-output-fixture.js";
+import { configModule, evaluateCloudflareConfig } from "./cloudflare-config-fixture.js";
 import { FakeCloudflare } from "./fake-cloudflare.js";
 
 describe("provision on Cloudflare", () => {
@@ -260,4 +271,258 @@ describe("provision on Cloudflare", () => {
 		expect(asked).toBe(false);
 		expect(account.databases.size).toBe(1);
 	});
+});
+
+describe("provision on Cloudflare, repo layout", () => {
+	const HOST_TOKEN = "local-host-token-7e41b0c2d9";
+	const WRANGLER_CONFIG = `{
+	"name": "my-emdash-site",
+	"main": "./src/worker.ts",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "my-emdash-site",
+		},
+	],
+	"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "my-emdash-media" }],
+	// General maintenance cron trigger
+	"triggers": {
+		"crons": ["* * * * *"],
+	},
+}
+`;
+	// Stands in for the adapter's build: the project's config as plain JSON, in the build's output.
+	const BUILD = [
+		'import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";',
+		'mkdirSync(".emdash", { recursive: true });',
+		'copyFileSync("migrations.fixture.json", ".emdash/migrations.json");',
+		'const source = readFileSync("wrangler.jsonc", "utf8");',
+		'const json = source.replace(/^\\s*\\/\\/.*$/gm, "").replace(/,(\\s*[}\\]])/g, "$1");',
+		'mkdirSync("dist/server", { recursive: true });',
+		'writeFileSync("dist/server/wrangler.json", JSON.stringify({ ...JSON.parse(json), main: "entry.mjs" }));',
+		'writeFileSync("wrangler.jsonc", source + "// written by the build\\n");',
+		"",
+	].join("\n");
+
+	const CLOUDFLARE_CONFIG = readFileSync(
+		fileURLToPath(
+			new URL("../../../../templates/starter-cloudflare/cloudflare.config.ts", import.meta.url),
+		),
+		"utf8",
+	);
+	/**
+	 * Stands in for the adapter's build of a project with `cloudflare.config.ts`:
+	 * it runs the config with the real `cf/config` and writes the Build Output,
+	 * with the session binding the adapter adds when the config has none.
+	 * `change` is a statement that alters the Worker config before it is written.
+	 */
+	const buildOutputBuild = (change = "") =>
+		[
+			'import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";',
+			'mkdirSync(".emdash", { recursive: true });',
+			'copyFileSync("migrations.fixture.json", ".emdash/migrations.json");',
+			'const source = readFileSync("cloudflare.config.ts", "utf8");',
+			`writeFileSync("cloudflare.config.built.mjs", source.replace('"cf/config"', ${JSON.stringify(JSON.stringify(configModule()))}));`,
+			'const { default: config } = await import("./cloudflare.config.built.mjs");',
+			"const { entrypoint, ...worker } = config.worker;",
+			'worker.env = { SESSION: { type: "kv" }, ASSETS: { type: "assets" }, ...worker.env };',
+			'worker.manifest = { type: "partial", mainModule: "entry.mjs", modules: {} };',
+			change,
+			'const dir = ".cloudflare/output/v1/workers/default";',
+			'mkdirSync(dir + "/bundle", { recursive: true });',
+			'writeFileSync(dir + "/bundle/entry.mjs", "export default {};\\n");',
+			'writeFileSync(".cloudflare/output/v1/config.json", JSON.stringify({ buildContext: { isPreview: false, mode: "production" } }));',
+			'writeFileSync(dir + "/worker.config.json", JSON.stringify(worker));',
+			"",
+		].join("\n");
+
+	let root: string;
+	let account: FakeCloudflare;
+
+	beforeEach(async () => {
+		root = await realpath(await mkdtemp(join(tmpdir(), "emdash-fleet-cloudflare-repo-")));
+		account = new FakeCloudflare();
+	});
+
+	afterEach(async () => {
+		vi.unstubAllEnvs();
+		account.close();
+		await rm(root, { recursive: true, force: true });
+	});
+
+	async function provisionFrom(template: Record<string, string>) {
+		const git = new LocalGitHost(join(root, "git"));
+		const provider = createCloudflareProvider(
+			{ accountId: account.accountId },
+			{
+				fetch: account.fetch,
+				now: () => Date.UTC(2026, 10, 29, 9),
+				sleep: async () => {},
+				runWrangler: account.runWrangler,
+				runCf: account.runCf,
+			},
+		);
+		const fleet = resolveFleetConfig(
+			{
+				name: "agency",
+				provider,
+				repositoryHosts: [
+					localRepositoryHost({ root: join(root, "git"), credentialEnv: ["LOCAL_HOST_TOKEN"] }),
+				],
+				commitAuthor: { name: "Fleet", email: "fleet@example.com" },
+				sites: {
+					harbour: {
+						layout: "repo",
+						url: "https://harbour.example.com",
+						repository: git.url("agency/harbour"),
+						template: "github:example-agency/templates/site",
+					},
+				},
+			},
+			join(root, "fleet.config.ts"),
+		);
+		const env = { CLOUDFLARE_API_TOKEN: account.token, LOCAL_HOST_TOKEN: HOST_TOKEN };
+		const bound = provider.withContext({
+			env,
+			fleetDir: root,
+			processEnv: {},
+			dryRun: false,
+			log: () => {},
+		});
+		// The template installs the adapter the fleet config's provider comes from, as a real one does.
+		const files = templateFixtureFiles();
+		const result = await provision(fleet, "harbour", {
+			admin: "owner@example.com",
+			signInLink: true,
+			healthTimeoutMs: 1000,
+			env,
+			dependencies: {
+				fetch: account.siteFetch,
+				migrator: connectionMigrator((site) => bound.connectDatabase(site)),
+				sleep: async () => {},
+				templates: fixtureTemplates({
+					...files,
+					"package.json": JSON.stringify({
+						...JSON.parse(files["package.json"]!),
+						dependencies: { [packageName]: "file:./vendor/adapter" },
+					}),
+					"vendor/adapter/package.json": JSON.stringify({
+						name: packageName,
+						version: packageVersion,
+					}),
+					...template,
+				}),
+			},
+		});
+		return { git, result, site: result.sites[0] };
+	}
+
+	it("commits a Cloudflare config that resolves to the resources the first deploy binds, and deploys with the checkout's cf", async () => {
+		vi.stubEnv("LOCAL_HOST_TOKEN", HOST_TOKEN);
+
+		const { git, result, site } = await provisionFrom({
+			"cloudflare.config.ts": CLOUDFLARE_CONFIG,
+			"build.mjs": buildOutputBuild(),
+		});
+
+		expect(site?.error).toBeUndefined();
+		expect(site?.status).toBe("done");
+		const committed = await git.file("agency/harbour", "main", "cloudflare.config.ts");
+		const [databaseId] = [...account.databases.keys()];
+		const [sessionId] = [...account.namespaces.keys()];
+		expect((await evaluateCloudflareConfig(committed, root)).worker).toMatchObject({
+			name: "emdash-harbour",
+			domains: ["harbour.example.com"],
+			workersDev: false,
+			previewUrls: false,
+			env: {
+				DB: { type: "d1", id: databaseId, name: "emdash-harbour" },
+				MEDIA: { type: "r2", name: "emdash-harbour-media" },
+				EMDASH_ROOMS: { type: "durable-object", worker: "emdash-harbour" },
+				SESSION: { type: "kv", id: sessionId },
+				CF_VERSION_METADATA: { type: "version-metadata" },
+			},
+		});
+		expect(committed).toContain("// LOADER: bindings.workerLoader(),");
+		expect(committed).not.toContain(account.token);
+		expect(await git.files("agency/harbour", "main")).not.toContain("cloudflare.config.built.mjs");
+		expect(account.workers.get("emdash-harbour")?.bindings).toEqual(
+			expect.arrayContaining([
+				{ type: "d1", name: "DB", database_id: databaseId },
+				{ type: "kv_namespace", name: "SESSION", namespace_id: sessionId },
+			]),
+		);
+		expect(account.wranglerRuns).toEqual([]);
+		expect(account.cfRuns).toHaveLength(1);
+		expect(account.cfRuns[0]?.args).toEqual(
+			expect.arrayContaining(["deploy", "--prebuilt", "--no-provision"]),
+		);
+		expect(account.cfRuns[0]?.env.CLOUDFLARE_API_TOKEN).toBe(account.token);
+		expect(Object.values(account.cfRuns[0]?.env ?? {})).not.toContain(HOST_TOKEN);
+		expect(site?.handover?.join("\n")).toContain("runs `cf deploy --prebuilt --no-provision`");
+		expect(JSON.stringify(result)).not.toContain(account.token);
+	}, 120_000);
+
+	it("fails the build step, and pushes nothing, when the build's Worker config isn't what the tool wrote into the file", async () => {
+		vi.stubEnv("LOCAL_HOST_TOKEN", HOST_TOKEN);
+
+		const { git, site } = await provisionFrom({
+			"cloudflare.config.ts": CLOUDFLARE_CONFIG,
+			"build.mjs": buildOutputBuild('worker.env.DB = { type: "d1", name: "emdash-harbour" };'),
+		});
+
+		expect(site?.status).toBe("failed");
+		expect(site?.steps.at(-1)).toMatchObject({ name: "build", status: "failed" });
+		expect(site?.error).toMatchObject({
+			code: "BUILD_INVALID",
+			message: expect.stringContaining(
+				"The build doesn't deploy the site as the tool wrote it into cloudflare.config.ts: `env.DB.id` is not set in the build",
+			),
+		});
+		expect(await git.branch("agency/harbour", "main")).toBeUndefined();
+		expect(account.cfRuns).toEqual([]);
+		expect(account.workers.size).toBe(0);
+	}, 120_000);
+
+	it("commits a Wrangler config with the resources the first deploy binds, and deploys without the repository host's token", async () => {
+		// As when the operator's shell exports them: the checkout's Wrangler must not inherit them.
+		vi.stubEnv("LOCAL_HOST_TOKEN", HOST_TOKEN);
+		vi.stubEnv("GITHUB_TOKEN", "gh-token-from-the-shell");
+
+		const { git, result, site } = await provisionFrom({
+			"wrangler.jsonc": WRANGLER_CONFIG,
+			"build.mjs": BUILD,
+		});
+
+		expect(site?.error).toBeUndefined();
+		expect(site?.status).toBe("done");
+		const committed = await git.file("agency/harbour", "main", "wrangler.jsonc");
+		const config: Record<string, any> = parseJsonc(committed);
+		const [databaseId] = [...account.databases.keys()];
+		const [sessionId] = [...account.namespaces.keys()];
+		expect(config).toMatchObject({
+			name: "emdash-harbour",
+			d1_databases: [{ binding: "DB", database_name: "emdash-harbour", database_id: databaseId }],
+			r2_buckets: [{ binding: "MEDIA", bucket_name: "emdash-harbour-media" }],
+			kv_namespaces: [{ binding: "SESSION", id: sessionId }],
+			routes: [{ pattern: "harbour.example.com", custom_domain: true }],
+			workers_dev: false,
+		});
+		expect(committed).toContain("// General maintenance cron trigger");
+		expect(committed).not.toContain("written by the build");
+		expect(committed).not.toContain(account.token);
+		expect(account.workers.get("emdash-harbour")?.bindings).toEqual(
+			expect.arrayContaining([
+				{ type: "d1", name: "DB", database_id: databaseId },
+				{ type: "kv_namespace", name: "SESSION", namespace_id: sessionId },
+			]),
+		);
+		expect(account.wranglerRuns).toHaveLength(1);
+		expect(account.wranglerRuns[0]?.env.CLOUDFLARE_API_TOKEN).toBe(account.token);
+		expect(account.wranglerRuns[0]?.env.LOCAL_HOST_TOKEN).toBeUndefined();
+		expect(account.wranglerRuns[0]?.env.GITHUB_TOKEN).toBeUndefined();
+		expect(Object.values(account.wranglerRuns[0]?.env ?? {})).not.toContain(HOST_TOKEN);
+		expect(site?.handover?.join("\n")).toContain("can't limit that permission to emdash-harbour");
+		expect(JSON.stringify(result)).not.toContain(account.token);
+	}, 120_000);
 });
