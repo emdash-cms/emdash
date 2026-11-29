@@ -135,6 +135,22 @@ async function readMigratedDatabase(db: Kysely<Database>): Promise<SiteDatabaseS
 	};
 }
 
+/** The Admin with this address in a database that has the core tables, and whether they have a passkey. */
+export async function readAdmin(
+	db: Kysely<Database>,
+	email: string,
+): Promise<{ id: string; email: string; hasPasskey: boolean } | undefined> {
+	const row = await db
+		.selectFrom("users")
+		.leftJoin("credentials", "credentials.user_id", "users.id")
+		.select(["users.id", "users.email", "credentials.id as credential"])
+		.where("users.email", "=", email)
+		.where("users.role", "=", Role.ADMIN)
+		.limit(1)
+		.executeTakeFirst();
+	return row && { id: row.id, email: row.email, hasPasskey: row.credential !== null };
+}
+
 /** Reads only the marker. `null` also when the database has no options table yet. */
 export async function readMarker(db: Kysely<Database>): Promise<FleetMarker | "invalid" | null> {
 	try {

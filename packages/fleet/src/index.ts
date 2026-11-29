@@ -40,3 +40,12 @@ export type {
 } from "./provider.js";
 export { adopt } from "./adopt.js";
 export type { AdoptedSite, AdoptOptions } from "./adopt.js";
+export { provision } from "./provision.js";
+export type {
+	CommandDependencies,
+	ProvisionedSite,
+	ProvisionOptions,
+	RunOptions,
+	SiteSetupOptions,
+} from "./provision.js";
+export type { MigrationRun, MigrationState, Migrator } from "./migrate.js";

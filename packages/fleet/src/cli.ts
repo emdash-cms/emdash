@@ -9,6 +9,8 @@ import { loadFleetEnv, type FleetEnv } from "./env.js";
 import { FleetUsageError } from "./errors.js";
 import { list, type ListedSite } from "./list.js";
 import { FleetProviderError } from "./provider.js";
+import { provision } from "./provision.js";
+import { withoutControlCharacters } from "./redact.js";
 import type { CommandResult, SiteResult, SiteStep } from "./result.js";
 import { status, type StatusSite } from "./status.js";
 
@@ -69,7 +71,26 @@ const keyArgs = {
 	},
 } as const;
 
+const signInArgs = {
+	"external-auth": {
+		type: "boolean",
+		description:
+			"The project signs users in through an external provider, such as Cloudflare Access, so the Admin gets no sign-in link",
+	},
+	"print-sign-in-link": {
+		type: "boolean",
+		description:
+			"Print the Admin's one-time sign-in link when the output isn't an interactive terminal",
+	},
+	"link-ttl": {
+		type: "string",
+		valueHint: "duration",
+		description: "How long the sign-in link is valid, such as 30m or 4h (default: 1h, at most 24h)",
+	},
+} as const;
+
 const REPEATABLE_OPTIONS = new Set(["site", "group", "env-file"]);
+const LINK_TTL_PATTERN = /^(\d{1,4})(m|h)$/;
 
 type OptionValues = Record<string, string | boolean | (string | boolean)[] | undefined>;
 
@@ -87,6 +108,18 @@ function repeated(data: unknown, name: string): string[] {
 function siteKey(data: unknown): string {
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- run() passes the parsed arguments as the command's data
 	return (data as ParsedArgs).positionals[0]!;
+}
+
+function linkTtlSeconds(value: string | undefined): number | undefined {
+	if (value === undefined) return undefined;
+	const match = LINK_TTL_PATTERN.exec(value);
+	if (!match) {
+		throw new FleetUsageError(
+			"OPTION_INVALID",
+			`--link-ttl takes minutes or hours, such as 30m or 4h, not "${value}".`,
+		);
+	}
+	return Number(match[1]) * (match[2] === "h" ? 3600 : 60);
 }
 
 async function loadEnv(fleet: LoadedFleet, data: unknown): Promise<FleetEnv> {
@@ -250,6 +283,48 @@ const adoptCommand = defineCommand({
 	},
 });
 
+const provisionCommand = defineCommand({
+	meta: {
+		name: "provision",
+		description: "Create a new site from its entry, or finish a run that stopped",
+	},
+	args: {
+		...commonArgs,
+		...envArgs,
+		...keyArgs,
+		admin: {
+			type: "string",
+			valueHint: "email",
+			description: "Email of the site's first Admin; needed until the site has one",
+		},
+		title: { type: "string", valueHint: "text", description: "The site's title" },
+		tagline: { type: "string", valueHint: "text", description: "The site's tagline" },
+		...signInArgs,
+		"dry-run": {
+			type: "boolean",
+			description: "Show what the command would do, and change nothing",
+		},
+	},
+	async run({ args, data }) {
+		const fleet = await loadFleetConfig({ config: args.config });
+		const output = args.json ? process.stderr : process.stdout;
+		const result = await provision(fleet, siteKey(data), {
+			env: await loadEnv(fleet, data),
+			admin: args.admin,
+			title: args.title,
+			tagline: args.tagline,
+			externalAuth: args["external-auth"],
+			signInLink: args["print-sign-in-link"] || process.stdout.isTTY,
+			linkTtlSeconds: linkTtlSeconds(args["link-ttl"]),
+			dryRun: args["dry-run"],
+			onStep: reportStep,
+			log: (line) => output.write(`${line}\n`),
+		});
+		process.stdout.write(`${args.json ? JSON.stringify(result, null, 2) : formatSites(result)}\n`);
+		return exitCode(result);
+	},
+});
+
 const subCommands: Record<string, CommandDef> = {
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
 	list: listCommand as CommandDef,
@@ -257,6 +332,8 @@ const subCommands: Record<string, CommandDef> = {
 	status: statusCommand as CommandDef,
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
 	adopt: adoptCommand as CommandDef,
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
+	provision: provisionCommand as CommandDef,
 };
 
 const main = defineCommand({
@@ -333,6 +410,9 @@ async function run(rawArgs: string[]): Promise<number> {
 		return EXIT_USAGE;
 	}
 
+	// Core's seed reports its progress with console.log, and stdout carries only the command's result.
+	console.log = console.error;
+
 	try {
 		const { result } = await runCommand(subCommand, {
 			rawArgs: rawArgs.slice(1),
@@ -340,12 +420,13 @@ async function run(rawArgs: string[]): Promise<number> {
 		});
 		return typeof result === "number" ? result : EXIT_DONE;
 	} catch (error) {
+		// A message can quote what a site's database or the platform holds.
 		if (error instanceof FleetConfigError || error instanceof FleetUsageError) {
-			process.stderr.write(`emdash-fleet: ${error.message}\n`);
+			process.stderr.write(`emdash-fleet: ${withoutControlCharacters(error.message)}\n`);
 			return EXIT_USAGE;
 		}
 		if (error instanceof FleetProviderError) {
-			process.stderr.write(`emdash-fleet: ${error.message}\n`);
+			process.stderr.write(`emdash-fleet: ${withoutControlCharacters(error.message)}\n`);
 			return EXIT_FAILED;
 		}
 		throw error;

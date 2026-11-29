@@ -1,0 +1,217 @@
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { provision, resolveFleetConfig, type ProvisionOptions } from "@emdash-cms/fleet";
+import { connectionMigrator, writeProjectFixture } from "@emdash-cms/fleet/conformance";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+
+import {
+	name as packageName,
+	version as packageVersion,
+} from "../../package.json" with { type: "json" };
+import { createCloudflareProvider } from "../../src/fleet/provider.js";
+import { writeBuildOutput } from "./build-output-fixture.js";
+import { FakeCloudflare } from "./fake-cloudflare.js";
+
+describe("provision on Cloudflare", () => {
+	let root: string;
+	let account: FakeCloudflare;
+	let time: number;
+	let waited: number;
+
+	beforeEach(async () => {
+		root = await realpath(await mkdtemp(join(tmpdir(), "emdash-fleet-cloudflare-")));
+		account = new FakeCloudflare();
+		time = Date.UTC(2026, 10, 28, 9);
+		waited = 0;
+		await writeProjectFixture(join(root, "site"));
+		const installed = join(root, "site", "node_modules", packageName);
+		await mkdir(installed, { recursive: true });
+		await writeFile(
+			join(installed, "package.json"),
+			JSON.stringify({ name: packageName, version: packageVersion }),
+		);
+		await mkdir(join(root, "site", "dist", "server"), { recursive: true });
+		await writeFile(
+			join(root, "site", "dist", "server", "wrangler.json"),
+			JSON.stringify({
+				name: "shared-project",
+				main: "entry.mjs",
+				d1_databases: [{ binding: "DB", database_name: "shared-project" }],
+				r2_buckets: [{ binding: "MEDIA", bucket_name: "shared-project-media" }],
+				kv_namespaces: [{ binding: "SESSION" }],
+			}),
+		);
+	});
+
+	afterEach(async () => {
+		account.close();
+		await rm(root, { recursive: true, force: true });
+	});
+
+	function setup(requests = 1100, runWrangler = account.runWrangler, runCf = account.runCf) {
+		const provider = createCloudflareProvider(
+			{ accountId: account.accountId, requestBudget: { requests, windowSeconds: 300 } },
+			{
+				fetch: account.fetch,
+				now: () => time,
+				sleep: async (milliseconds) => {
+					waited += milliseconds;
+					time += milliseconds;
+				},
+				runWrangler,
+				runCf,
+			},
+		);
+		const fleet = resolveFleetConfig(
+			{
+				name: "agency",
+				provider,
+				defaults: { layout: "shared", project: "./site" },
+				sites: { bakery: { url: "https://bakery.example.com" } },
+			},
+			join(root, "fleet.config.ts"),
+		);
+		const env = { CLOUDFLARE_API_TOKEN: account.token };
+		const bound = provider.withContext({
+			env,
+			fleetDir: root,
+			processEnv: {},
+			dryRun: false,
+			log: () => {},
+		});
+		const options: ProvisionOptions = {
+			admin: "owner@example.com",
+			signInLink: true,
+			healthTimeoutMs: 1000,
+			env,
+			dependencies: {
+				fetch: account.siteFetch,
+				migrator: connectionMigrator((site) => bound.connectDatabase(site)),
+				sleep: async () => {},
+			},
+		};
+		return { fleet, options };
+	}
+
+	it("stops at a refused request, names the wait, and finishes on the next run", async () => {
+		const { fleet, options } = setup();
+		account.rateLimitNext(
+			(call) => call.method === "POST" && call.path.endsWith("/storage/kv/namespaces"),
+			120,
+		);
+
+		const first = await provision(fleet, "bakery", options);
+
+		expect(first.sites[0]).toMatchObject({
+			status: "failed",
+			error: {
+				code: "RATE_LIMITED",
+				message: expect.stringContaining("Run the command again in 120 seconds"),
+			},
+		});
+		expect(first.sites[0]?.steps.map((step) => `${step.name} ${step.status}`)).toEqual([
+			"limits done",
+			"database done",
+			"media done",
+			"sessions failed",
+		]);
+		expect(account.workers.size).toBe(0);
+		expect(
+			account.calls.filter(
+				(call) => call.path.endsWith("/storage/kv/namespaces") && call.method === "POST",
+			),
+		).toHaveLength(1);
+
+		const second = await provision(fleet, "bakery", options);
+		expect(second.sites[0]?.error).toBeUndefined();
+		expect(second.sites[0]?.status).toBe("done");
+		const config = await readFile(
+			join(root, ".emdash", "fleet", "bakery", "wrangler.json"),
+			"utf8",
+		);
+		expect(JSON.parse(config)).toMatchObject({
+			routes: [{ pattern: "bakery.example.com", custom_domain: true }],
+		});
+	});
+
+	it("stops at a refused database query without a public URL, and finishes on the next run", async () => {
+		const { fleet, options } = setup();
+		let queries = 0;
+		account.rateLimitNext((call) => call.path.endsWith("/query") && ++queries === 700, 30);
+
+		const first = await provision(fleet, "bakery", options);
+
+		expect(first.sites[0]?.error?.code).toBe("RATE_LIMITED");
+		expect(account.domains.size).toBe(0);
+
+		const second = await provision(fleet, "bakery", options);
+		expect(second.sites[0]?.error).toBeUndefined();
+		expect(second.sites[0]?.status).toBe("done");
+	});
+
+	it("waits for room in the request budget before the migrations start", async () => {
+		const { fleet, options } = setup(650);
+
+		const result = await provision(fleet, "bakery", options);
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		expect(waited).toBeGreaterThanOrEqual(300_000);
+	});
+
+	it("provisions a site from Cloudflare's Build Output with the project's cf", async () => {
+		await rm(join(root, "site", "dist"), { recursive: true, force: true });
+		await writeBuildOutput(join(root, "site"));
+		const { fleet, options } = setup();
+
+		const result = await provision(fleet, "bakery", options);
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		expect(result.sites[0]?.status).toBe("done");
+		expect(account.wranglerRuns).toEqual([]);
+		expect(account.cfRuns).toHaveLength(1);
+		expect([...account.domains.values()]).toMatchObject([
+			{ hostname: "bakery.example.com", service: [...account.workers.keys()][0] },
+		]);
+	});
+
+	it("leaves a site waiting when a gradual deployment splits its Worker's traffic", async () => {
+		await rm(join(root, "site", "dist"), { recursive: true, force: true });
+		await writeBuildOutput(join(root, "site"));
+		const { fleet, options } = setup();
+		expect((await provision(fleet, "bakery", options)).sites[0]?.status).toBe("done");
+		const [name, worker] = [...account.workers][0]!;
+		worker.secrets.delete("EMDASH_ENCRYPTION_KEY");
+		account.splitTraffic(name);
+
+		const result = await provision(fleet, "bakery", options);
+
+		expect(result.sites[0]?.status).toBe("waiting");
+		expect(result.sites[0]?.error).toBeUndefined();
+		expect(result.sites[0]?.steps.at(-1)).toMatchObject({
+			name: "deploy",
+			status: "waiting",
+			detail: expect.stringContaining(`${name} splits its traffic between 2 versions`),
+		});
+		expect(account.cfRuns).toHaveLength(1);
+	});
+
+	it("keeps the token and the key out of the result when Wrangler's output repeats them", async () => {
+		let key: string | undefined;
+		const { fleet, options } = setup(1100, async (run) => {
+			const output = await account.runWrangler(run);
+			key = account.wranglerRuns.at(-1)?.secrets?.EMDASH_ENCRYPTION_KEY;
+			throw new Error(`${output}\nupload failed with ${run.env.CLOUDFLARE_API_TOKEN} and ${key}`);
+		});
+
+		const result = await provision(fleet, "bakery", options);
+
+		expect(key).toMatch(/^emdash_enc_v1_/);
+		expect(result.sites[0]?.error?.message).toContain(
+			"upload failed with [redacted] and [redacted]",
+		);
+		expect(JSON.stringify(result)).not.toContain(account.token);
+		expect(JSON.stringify(result)).not.toContain(key);
+	});
+});

@@ -1,4 +1,3 @@
-import { execFile } from "node:child_process";
 import { chmod, mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -6,32 +5,11 @@ import { fileURLToPath } from "node:url";
 
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
+import { runCli, STRIP_TYPES } from "./helpers/cli.js";
 import { git } from "./helpers/git.js";
 import { emdashSite, serve, stopServers, type TestServer } from "./helpers/sites.js";
 
-const CLI = fileURLToPath(new URL("../dist/cli.mjs", import.meta.url));
 const AGENCY = fileURLToPath(new URL("fixtures/agency", import.meta.url));
-
-// Node.js before 22.18 runs TypeScript only behind this flag.
-const STRIP_TYPES = process.features.typescript ? [] : ["--experimental-strip-types"];
-
-function runCli(
-	args: string[],
-	cwd: string,
-	nodeFlags: string[] = STRIP_TYPES,
-	env: Record<string, string> = {},
-) {
-	return new Promise<{ code: number; stdout: string; stderr: string }>((resolve) => {
-		execFile(
-			process.execPath,
-			["--no-warnings", ...nodeFlags, CLI, ...args],
-			{ cwd, env: { ...process.env, NO_COLOR: "1", ...env } },
-			(error, stdout, stderr) => {
-				resolve({ code: typeof error?.code === "number" ? error.code : 0, stdout, stderr });
-			},
-		);
-	});
-}
 
 describe("emdash-fleet list", () => {
 	let dir: string;

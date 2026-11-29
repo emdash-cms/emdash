@@ -24,9 +24,14 @@ export function createRedactor(secrets: Iterable<string | undefined> = []): Reda
 	const redact = (text: string) => {
 		let result = text;
 		for (const secret of known) result = result.replaceAll(secret, REDACTED);
-		return result.replace(UNPRINTABLE_PATTERN, "?");
+		return withoutControlCharacters(result);
 	};
 	return Object.assign(redact, { add });
+}
+
+/** Text that came from a site or the platform, safe to print on a terminal. */
+export function withoutControlCharacters(text: string): string {
+	return text.replace(UNPRINTABLE_PATTERN, "?");
 }
 
 export function errorMessage(error: unknown): string {
