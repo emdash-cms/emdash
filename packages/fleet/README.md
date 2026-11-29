@@ -112,7 +112,7 @@ A site's token comes from one of two places:
 
 `EMDASH_TOKEN` alone isn't used, because one token can't belong to every site.
 
-`update`, and the pull-request column of `status`, need the repository host's token: `GITHUB_TOKEN` for `github()`, or the variable named with `github({ tokenEnv })` or `git({ origin, tokenEnv })`. A token goes only to the server at its host's origin, over HTTPS. A fine-grained GitHub token needs Contents: write, Pull requests: write and Commit statuses: read on the sites' repositories. Such a token can't read the check runs of GitHub Actions, so a pull request's checks show as `unknown`; a GitHub App installation token with Checks: read can read them.
+`update`, and the pull-request column of `status`, need the repository host's token: `GITHUB_TOKEN` for `github()`, or the variable named with `github({ tokenEnv })` or `git({ origin, tokenEnv })`. A token goes only to the server at its host's origin, over HTTPS. A fine-grained GitHub token needs Contents: write, Pull requests: write and Commit statuses: read on the sites' repositories. `provision` for a `repo` site also needs Administration: write or Repository creation: write to create the repository, and Workflows: write when the template holds workflow files. Such a token can't read the check runs of GitHub Actions, so a pull request's checks show as `unknown`; a GitHub App installation token with Checks: read can read them.
 
 The command reads variables from the process environment, and from `.env` and then `.env.local` beside `fleet.config.ts`. A variable from `.env.local` replaces the same variable from `.env`, and a variable that the environment sets wins over both files. `--env-file <path>` names another file to read instead of those two, and can be repeated.
 
@@ -220,15 +220,15 @@ Open update pull requests:
 
 ### `provision <key>`
 
-Creates a new site in the `shared` layout from its entry and the shared project's existing build, or finishes a run that stopped. Each step looks for its result first and skips what exists.
+Creates a new site from its entry, or finishes a run that stopped. Each step looks for its result first and skips what exists. A `shared` site is created from the shared project's existing build. A [`repo` site](#provision-a-repo-site) gets its own repository from a template.
 
-The project has to be built with the `emdash` release that `@emdash-cms/fleet` depends on, because setup runs with the tool's `emdash` and the migrations with the project's. The command stops with exit code 2 before it changes anything when the two versions differ.
+A `shared` site's project has to be built with the `emdash` release that `@emdash-cms/fleet` depends on, because setup runs with the tool's `emdash` and the migrations with the project's. The command stops with exit code 2 before it changes anything when the two versions differ.
 
 ```sh
 npx emdash-fleet provision bakery --admin owner@example.com --title "Corner Bakery"
 ```
 
-The steps are **limits**, **database**, **media**, **sessions**, **storage**, **config**, **migrate**, **setup**, **deploy**, **schedule**, **domain**, **health** and **sign-in-link**. The command prints one line per step on stderr. Setup is complete, with the first Admin in place, before the site gets its public address.
+A `shared` site's steps are **limits**, **database**, **media**, **sessions**, **storage**, **config**, **migrate**, **setup**, **deploy**, **schedule**, **domain**, **health** and **sign-in-link**. The command prints one line per step on stderr. Setup is complete, with the first Admin in place, before the site gets its public address.
 
 | Option                  | Effect                                                                                                                 |
 | ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
@@ -239,10 +239,56 @@ The steps are **limits**, **database**, **media**, **sessions**, **storage**, **
 | `--print-sign-in-link`  | Prints the Admin's one-time sign-in link when the output isn't an interactive terminal.                                |
 | `--link-ttl <duration>` | How long the link is valid, such as `30m` or `4h`. Default: `1h`. At most `24h`.                                       |
 | `--external-auth`       | The project signs users in through an external provider, such as Cloudflare Access. The command then issues no link.   |
+| `--template <template>` | `repo` layout: the template for an empty repository, in place of the entry's `template`.                               |
+| `--pass-env <name>`     | `repo` layout: passes this variable on to the install and the build of the new checkout. Repeatable.                   |
 
-The sign-in link lets anyone who reads it sign in as the Admin until it is used or expires. Without a terminal and without `--print-sign-in-link`, the last step reports `waiting` and the command exits with code 3. While the Admin has no passkey, each run issues a new link.
+The sign-in link lets anyone who reads it sign in as the Admin until it is used or expires. Without a terminal and without `--print-sign-in-link`, the **sign-in-link** step reports `waiting` and the command exits with code 3. While the Admin has no passkey, each run issues a new link.
 
 The command needs the provider's credentials, for Cloudflare `CLOUDFLARE_API_TOKEN`, from the environment or the env files. It never prints a credential or the site's encryption key.
+
+#### Provision a `repo` site
+
+For a site in the `repo` layout, `provision` creates the site's repository, fills it from a template, and builds and deploys the site once from that checkout. Later deploys come from the repository's own pipeline, which you connect.
+
+The entry names the repository and the template, and the config lists the provider and the repository's Git host:
+
+```ts
+import { cloudflare } from "@emdash-cms/cloudflare/fleet";
+import { defineFleet, github } from "@emdash-cms/fleet";
+
+export default defineFleet({
+	name: "example-agency",
+	provider: cloudflare({ accountId: "0123456789abcdef0123456789abcdef" }),
+	repositoryHosts: [github()],
+	sites: {
+		harbour: {
+			layout: "repo",
+			url: "https://harbour.example.com",
+			repository: "https://github.com/example-agency/harbour-site",
+			template: "github:emdash-cms/templates/starter-cloudflare",
+		},
+	},
+});
+```
+
+`template` names a directory of a Git repository the way [giget](https://github.com/unjs/giget) does: `github:<owner>/<repo>/<directory>#<ref>`, also with `gitlab:`, `bitbucket:` or `sourcehut:`. Without `#<ref>` it is the repository's `main`. `provision` resolves the ref to a commit, downloads that commit, and records it in the first commit's message as `Emdash-Fleet-Template`. A template in a private repository is read with the token of the listed repository host whose origin serves it; a fine-grained GitHub token needs Contents: read on the template's repository.
+
+The steps are **limits**, **database**, **media**, **sessions**, **repository**, **checkout**, **storage**, **files**, **build**, **push**, **migrate**, **setup**, **deploy**, **schedule**, **domain**, **health**, **sign-in-link** and **handover**:
+
+- **repository** finds the repository, or creates it private and empty where the repository host can. With `git()`, create the empty repository yourself.
+- **checkout** downloads the template for a repository without commits. Otherwise it clones the repository, and says so when `--template` names a template it then didn't use.
+- **storage** gives every other storage binding in the template's config a resource of the site's own. The step fails, before it creates any, when such a resource was there before this run created the site's database and the entry doesn't name it under `resources.otherStorage`. Rename or delete it, or name it in the entry, before you run `provision` again: another run finds the database and uses the resource. A second run of the same new site that started at the same time can fail here at a resource the first has just created; run `provision` again once the first has finished.
+- **files** writes the deployment config into the project, for Cloudflare into its `cloudflare.config.ts` or its Wrangler config, and sets the package name to the site key.
+- **build** installs the dependencies with the package manager that `packageManager` in `package.json` names, or else the one the lockfile belongs to, and runs the `build` script. The step fails, and the run pushes nothing, when the build is of another `emdash` release than the tool's or has another version of the provider's package than the fleet config. It also fails when the provider finds that the build doesn't deploy what **files** wrote, which the Cloudflare provider checks for a `cloudflare.config.ts`.
+- **push** commits the template, the deployment config and the lockfile, and pushes to the entry's `ref` or the repository's default branch.
+- **domain** attaches the custom domain and commits it to the deployment config.
+- **handover** lists what you set up for later deploys: the pipeline, and the token it needs. The tool creates no pipeline and stores no credential in the repository.
+
+Every commit carries the trailer `Emdash-Fleet: <key>`. Until the site's setup is complete, `provision` uses the repository only when it has no commit, or when every commit on every branch and tag is one the tool made for this site. Any other repository stops the command with exit code 2 before it creates anything. Once setup is complete, the repository is yours. A later run leaves its commits alone. It commits the custom domain only while the branch still holds nothing but the tool's own commits. Once the branch has commits of yours, the tool leaves the deployment config to you, and the **domain** step tells you to check that the config names the domain.
+
+The tool never replaces a commit that isn't its own. When the branch refuses the first commit, the site fails at **push** before anything is deployed. When it refuses the commit with the custom domain, the tool pushes that commit to the branch `emdash-provision`, opens a pull request where the repository host can, and the command exits with code 3. Merge the pull request before the first deploy from the repository, so that the repository's deploys keep the domain as it is attached.
+
+The install and the build run the template's code without any of the fleet's credentials in their environment. `emdash migrate` and the deploy then run from the checkout with the provider's credentials, so a template is code you have to trust.
 
 ### `deploy`
 
@@ -412,12 +458,12 @@ The command reads the site's health route and stops unless the URL answers as Em
 
 ### Exit codes
 
-| Code | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0    | The command finished, and every site it worked on reached the target state.                                                                                                                                                                                                                                                                                                                                                                                                           |
-| 1    | At least one site failed: for `status`, it didn't answer, didn't answer as EmDash, or failed to report its newest version; for the other commands, a step failed.                                                                                                                                                                                                                                                                                                                     |
-| 2    | The command stopped before changing anything: no config, a config that doesn't load or validate, wrong arguments, a tracked env file, a missing provider, credential or build, a build from another `emdash` release than the tool's, a limit reached, a database the fleet doesn't own, a `deploy` that skipped every selected site, an `update` with no selected `repo` site that names a `repository`, a repository no host handles, or a `remove` without a token for the export. |
-| 3    | No site failed, but at least one waits for a person: `status` got its token refused, `provision` or `reconcile` didn't print the Admin's sign-in link, `reconcile` found a site without its Admin, `deploy` or `remove` found a site that runs on another database than the one found by name, `deploy` found a deployment that the provider won't replace, or an update pull request was still open at the timeout. `update --no-wait` exits with code 0 for sites that wait.        |
+| Code | Meaning                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ---- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | The command finished, and every site it worked on reached the target state.                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| 1    | At least one site failed: for `status`, it didn't answer, didn't answer as EmDash, or failed to report its newest version; for the other commands, a step failed.                                                                                                                                                                                                                                                                                                                                                                                   |
+| 2    | The command stopped before changing anything: no config, a config that doesn't load or validate, wrong arguments, a tracked env file, a missing provider, credential or build, a build from another `emdash` release than the tool's, a limit reached, a database the fleet doesn't own, a `deploy` that skipped every selected site, an `update` with no selected `repo` site that names a `repository`, a repository no host handles, a repository that holds someone's commits, or a `remove` without a token for the export.                    |
+| 3    | No site failed, but at least one waits for a person: `status` got its token refused, `provision` or `reconcile` didn't print the Admin's sign-in link, `provision` opened a pull request for a `repo` site's custom domain, `reconcile` found a site without its Admin, `deploy` or `remove` found a site that runs on another database than the one found by name, `deploy` found a deployment that the provider won't replace, or an update pull request was still open at the timeout. `update --no-wait` exits with code 0 for sites that wait. |
 
 `reconcile` reports a site it can't work on as failed, with exit code 1, where `provision` would stop with code 2. It also exits with code 1 when it couldn't read the whole list of resources that no entry names. `reconcile --abandon` exits with code 2 when it refuses.
 
@@ -484,9 +530,11 @@ describeProviderConformance("local", {
 
 The harness creates an empty platform for each test. `prepareProject` adds the provider's own build output to the fixture project, and `fetchSite` answers the health route of the sites the platform serves.
 
+To provision sites in the `repo` layout, a provider also implements `writeRepositoryConfig()`. It writes the deployment config that the site's own pipeline deploys with into the checkout of the site's repository: the site's resources, and the custom domain once it is attached. The file is committed, so it holds no secret, and a second call on the result changes nothing. A provider whose deployment config is code that the build runs also implements `checkRepositoryBuild()`. `provision` calls it after the build and before the push, and it throws `BUILD_INVALID` when the build doesn't deploy what `writeRepositoryConfig()` wrote. `pipelineSetup()` returns what the operator sets up for that pipeline, such as the token it needs. The suite tests `writeRepositoryConfig()` and `pipelineSetup()` when the harness has `prepareRepositoryProject`, which writes the project source that `writeRepositoryConfig()` edits into an empty directory.
+
 ## Write a repository host
 
-A repository host implements `RepositoryHost` from `@emdash-cms/fleet`. It has a `name`, and it names the `origin` of the repository URLs it handles and the variables of its credentials in `credentialEnv`. The config holds the host without a context. Each command calls `withContext({ env })` and calls every other method on the host that returns, so read the token from that `env`, not from `process.env`. The host finds a repository with its default branch in `findRepository()`, and tells Git how to sign in with `gitCredentials()`. A host with an API also implements `ensurePullRequest()` and `pullRequest()`; without them, `update` pushes the branch and prints where to open the pull request. `github()` and `git()` are the hosts in this package.
+A repository host implements `RepositoryHost` from `@emdash-cms/fleet`. It has a `name`, and it names the `origin` of the repository URLs it handles and the variables of its credentials in `credentialEnv`. The config holds the host without a context. Each command calls `withContext({ env })` and calls every other method on the host that returns, so read the token from that `env`, not from `process.env`. The host finds a repository with its default branch in `findRepository()`, and tells Git how to sign in with `gitCredentials()`. A host with an API also implements `ensurePullRequest()` and `pullRequest()`; without them, `update` pushes the branch and prints where to open the pull request. A host that can create repositories implements `createRepository()`, which creates the repository without a commit and returns a repository that already exists as it is; without it, `provision` needs the repository to exist. `github()` and `git()` are the hosts in this package.
 
 `@emdash-cms/fleet/conformance` holds the tests a repository host has to pass. The following test file runs them against the local test host, which keeps its repositories and pull requests in a directory:
 
@@ -518,5 +566,7 @@ describeRepositoryHostConformance("local", {
 	},
 });
 ```
+
+`commit` and `commitMessages` are optional. With them, the suite also runs `provision` for a `repo` site in the host's repositories, with the local test provider: into an empty repository, again after a run that stopped, and against a repository that holds someone else's commit.
 
 The harness creates a Git host without repositories for each test. For a real Git host, `createRepository`, `pushBranch`, `mergePullRequest` and `closePullRequest` do what a person would do there, against a test organization or recorded responses.
