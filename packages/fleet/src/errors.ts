@@ -26,7 +26,8 @@ export type FleetUsageErrorCode =
 	| "EXPORT_TOKEN_MISSING"
 	| "EXPORT_TOKEN_REFUSED"
 	| "EXPORT_EXISTS"
-	| "REMOVE_REFUSED";
+	| "REMOVE_REFUSED"
+	| "RESTORE_REFUSED";
 
 /**
  * A command stopped before it changed anything: a wrong selection or option,

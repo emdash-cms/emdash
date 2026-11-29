@@ -8,6 +8,7 @@ import { expect, it } from "vitest";
 import type { LoadedFleet } from "../config.js";
 import { provision } from "../provision.js";
 import { remove, type RemoveOptions, type SiteExport } from "../remove.js";
+import { restore } from "../restore.js";
 import type { CommandRun } from "./commands.js";
 import type { ConformanceRun } from "./harness.js";
 
@@ -331,5 +332,111 @@ export function removeTests(run: ConformanceRun, commands: CommandRun): void {
 
 		expect(removal.exports).toEqual([]);
 		expect(await run.inspect(loaded)).toEqual(before);
+	});
+}
+
+/** `reconcile --site <key> --restore`. */
+export function restoreTests(run: ConformanceRun, commands: CommandRun): void {
+	const removal = useRemoval(run);
+
+	async function removed(): Promise<LoadedFleet> {
+		const loaded = removal.fleet();
+		await provision(loaded, "bakery", commands.options());
+		const result = await remove(loaded, "bakery", removal.options());
+		expect(result.sites[0]?.status).toBe("done");
+		run.observed.calls.length = 0;
+		return loaded;
+	}
+
+	it("brings a removed site back: its schedule, its domain, and then the marker", async () => {
+		const loaded = await removed();
+
+		const result = await restore(loaded, "bakery", { env: run.platform.env });
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		expect(result.sites[0]?.status).toBe("done");
+		expect(result.sites[0]?.steps.map((step) => step.name)).toEqual([
+			"schedule",
+			"domain",
+			"marker",
+		]);
+		expect((await run.inspect(loaded)).missing).toEqual([]);
+		expect((await commands.siteDatabase(loaded)).marker).toEqual({
+			fleet: "conformance",
+			key: "bakery",
+			origin: "provisioned",
+		});
+		const answer = await run.platform.fetchSite(
+			new URL("/_emdash/api/health", run.platform.siteUrl("bakery")),
+		);
+		expect(answer.status).toBe(200);
+	});
+
+	it("stops before the domain when the platform has no schedule left, and keeps the site removed", async (test) => {
+		const loaded = await removed();
+		if (
+			!run.platform.exhaustSchedules ||
+			(await run.provider().ensureSchedule(run.spec(loaded))) === null
+		) {
+			test.skip("the platform has no schedule limit");
+			return;
+		}
+		await run.provider().removeSchedule(run.spec(loaded));
+		await run.platform.exhaustSchedules();
+		run.observed.calls.length = 0;
+
+		const result = await restore(loaded, "bakery", { env: run.platform.env });
+
+		expect(result.sites[0]).toMatchObject({
+			status: "failed",
+			error: { code: "SCHEDULE_LIMIT" },
+		});
+		expect(result.sites[0]?.steps.map((step) => `${step.name} ${step.status}`)).toEqual([
+			"schedule failed",
+		]);
+		expect(run.observed.calls).not.toContain("attachDomain");
+		expect((await run.inspect(loaded)).found.domain).toBeUndefined();
+		expect((await commands.siteDatabase(loaded)).marker).toHaveProperty("removedAt");
+	});
+
+	it("finishes on a second run after the domain couldn't be attached", async () => {
+		const loaded = await removed();
+		run.observed.failNext = "attachDomain";
+
+		const first = await restore(loaded, "bakery", { env: run.platform.env });
+
+		expect(first.sites[0]?.steps.at(-1)).toMatchObject({ name: "domain", status: "failed" });
+		expect((await commands.siteDatabase(loaded)).marker).toHaveProperty("removedAt");
+
+		const second = await restore(loaded, "bakery", { env: run.platform.env });
+
+		expect(second.sites[0]?.status).toBe("done");
+		expect((await run.inspect(loaded)).missing).toEqual([]);
+		expect((await commands.siteDatabase(loaded)).marker).not.toHaveProperty("removedAt");
+	});
+
+	it("leaves a site that isn't removed as it is", async () => {
+		const loaded = removal.fleet();
+		await provision(loaded, "bakery", commands.options());
+		run.observed.calls.length = 0;
+
+		const result = await restore(loaded, "bakery", { env: run.platform.env });
+
+		expect(result.sites[0]).toMatchObject({
+			status: "skipped",
+			steps: [{ name: "marker", status: "skipped" }],
+		});
+		expect(run.observed.calls).not.toContain("ensureSchedule");
+		expect(run.observed.calls).not.toContain("attachDomain");
+	});
+
+	it("refuses to restore a site of another fleet", async () => {
+		const loaded = await removed();
+
+		await expect(
+			restore(removal.fleet("another-agency"), "bakery", { env: run.platform.env }),
+		).rejects.toMatchObject({ code: "RESTORE_REFUSED" });
+		expect(run.observed.calls).not.toContain("attachDomain");
+		expect((await commands.siteDatabase(loaded)).marker).toHaveProperty("removedAt");
 	});
 }

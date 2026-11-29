@@ -203,6 +203,19 @@ export async function markRemoved(
 	return removedAt;
 }
 
+/** Takes the removal out of the marker. Returns the date it held, or `undefined` when the site wasn't removed. */
+export async function clearRemoved(db: Kysely<Database>): Promise<string | undefined> {
+	const existing = await readMarker(db);
+	if (!existing || existing === "invalid" || !existing.removedAt) return undefined;
+	const { removedAt, ...marker } = existing;
+	await db
+		.updateTable("options")
+		.set({ value: JSON.stringify(marker) })
+		.where("name", "=", MARKER_OPTION)
+		.execute();
+	return removedAt;
+}
+
 export type Ownership =
 	| { owned: true }
 	/** `reason` completes "…, because the database <name> <reason>". */

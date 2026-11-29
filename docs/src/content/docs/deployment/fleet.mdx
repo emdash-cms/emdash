@@ -358,6 +358,18 @@ When the **export** or **marker** step fails, the site is still in service. `rem
 
 The export holds what the running site serves, and the removal is recorded in the database found by name. Check both databases, then run the command again with `--accept-database <id>` and the ID from the message. The command's closing list then names both databases. As with `deploy`, a database in which setup never finished can't be accepted.
 
+### Bring a removed site back
+
+`reconcile --restore` puts a removed site back into service, as long as its Worker, database and entry still exist:
+
+```sh
+npx emdash-fleet reconcile --site bakery --restore
+```
+
+The command sets the Cron Trigger, attaches the custom domain, and then takes the removal out of the site's database. It deploys nothing. To bring the site to the current build, run `deploy --site bakery` afterwards.
+
+When the account has no Cron Trigger left, the command stops before it attaches the domain, and the site stays removed. Free a Cron Trigger and run the command again.
+
 ## Account limits
 
 Each site uses one Worker, one Cron Trigger and one custom domain. `provision` counts the account's Workers and the custom domains on the site's zone before it creates anything, and stops with exit code 2 when one more site doesn't fit.

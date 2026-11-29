@@ -12,6 +12,7 @@ import { deploy } from "../src/deploy.js";
 import { provision } from "../src/provision.js";
 import { reconcile } from "../src/reconcile.js";
 import { cliExporter, remove } from "../src/remove.js";
+import { restore } from "../src/restore.js";
 import { LOCAL_TOKEN, localHarness } from "./helpers/local-platform.js";
 
 describe("remove", () => {
@@ -428,5 +429,27 @@ process.exit(1);`,
 		await expect(cliExporter(cli).export(exported(join(dir, "bakery.emdash")))).rejects.toThrow(
 			"emdash site export failed: Token lacks required scope",
 		);
+	});
+});
+
+describe("reconcile --restore on a platform without schedules", () => {
+	const run = useConformancePlatform(localHarness({ schedule: false }));
+	const commands = useCommands(run);
+	const removal = useRemoval(run);
+
+	it("brings a removed site back without a schedule", async () => {
+		const loaded = removal.fleet();
+		await provision(loaded, "bakery", commands.options());
+		await remove(loaded, "bakery", removal.options());
+
+		const result = await restore(loaded, "bakery", { env: run.platform.env });
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		expect(result.sites[0]?.steps).toEqual([
+			{ name: "schedule", status: "skipped", detail: "the site runs its scheduled work itself" },
+			{ name: "domain", status: "done", detail: expect.stringContaining("attached") },
+			{ name: "marker", status: "done", detail: expect.stringContaining("back in service") },
+		]);
+		expect((await commands.siteDatabase(loaded)).marker).not.toHaveProperty("removedAt");
 	});
 });

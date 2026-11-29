@@ -15,6 +15,7 @@ import { provision } from "./provision.js";
 import { abandon, reconcile, type ReconcileResult } from "./reconcile.js";
 import { withoutControlCharacters } from "./redact.js";
 import { remove, type RemovedSite } from "./remove.js";
+import { restore } from "./restore.js";
 import type { CommandResult, SiteResult, SiteStep } from "./result.js";
 import { status, type StatusSite } from "./status.js";
 import { parseWaveSize, readSiteOrder } from "./waves.js";
@@ -526,6 +527,10 @@ const reconcileCommand = defineCommand({
 			description: "Delete the resources of a provisioned site nobody has used yet",
 		},
 		yes: { type: "boolean", description: "With --abandon: delete without asking" },
+		restore: {
+			type: "boolean",
+			description: "With exactly one --site: bring a removed site back into service",
+		},
 	},
 	async run({ args, data }) {
 		const fleet = await loadFleetConfig({ config: args.config });
@@ -534,6 +539,27 @@ const reconcileCommand = defineCommand({
 			groups: repeated(data, "group"),
 			all: args.all,
 		};
+		if (args.restore) {
+			if (
+				select.sites.length !== 1 ||
+				select.groups.length > 0 ||
+				select.all ||
+				args.abandon !== undefined
+			) {
+				throw new FleetUsageError(
+					"SELECTION_CONFLICT",
+					"--restore brings back one site. Pass exactly one --site <key>, and leave out --group, --all and --abandon.",
+				);
+			}
+			const result = await restore(fleet, select.sites[0]!, {
+				env: await loadEnv(fleet, data),
+				onStep: reportStep,
+			});
+			process.stdout.write(
+				`${args.json ? JSON.stringify(result, null, 2) : formatSites(result)}\n`,
+			);
+			return exitCode(result);
+		}
 		if (args.abandon !== undefined) {
 			if (select.sites.length > 0 || select.groups.length > 0 || select.all) {
 				throw new FleetUsageError(

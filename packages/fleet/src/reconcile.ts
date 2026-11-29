@@ -159,7 +159,14 @@ async function reconcileSite(
 			);
 		}
 		if (marker?.removedAt) {
-			return notify(settled(site, "skipped", "marker", `removed on ${marker.removedAt}`));
+			return notify(
+				settled(
+					site,
+					"skipped",
+					"marker",
+					`removed on ${marker.removedAt}: bring it back with reconcile --site ${site.key} --restore`,
+				),
+			);
 		}
 
 		if (marker?.origin === "provisioned") {
