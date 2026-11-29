@@ -188,7 +188,7 @@ Each provider must be able to look resources up by the names this section derive
 
 A name alone can't say whose a database is: a database called `emdash-bakery` could belong to another fleet in the same account, or to a site someone created by hand. So the **setup** step first writes one option into the site's own database, `emdash:fleet`, holding the fleet's `name`, the site key and `origin: "provisioned"`. `remove` adds `removedAt`, and writes a marker with `origin: "adopted"` into an adopted site that has none. Core doesn't read the option. It's the only record the tool writes, and it sits with the site's data, so it can't drift from the site.
 
-- **A key names one site for good.** When `provision` finds an existing database under the derived name, it stops before changing anything if the marker names another fleet or key, or if setup is complete and there's no marker. A removed site keeps its resources and its key, so a new site always gets a new key.
+- **A key names one site for good.** When `provision` finds an existing database under the derived name, it stops before changing anything if the marker names another fleet or key, or if setup is complete and there's no marker. It also stops at a database that holds tables but none of EmDash's migrations, and at a Worker under the site's name that runs on another database. A removed site keeps its resources and its key, so a new site always gets a new key.
 - **Provisioned or adopted** comes from the marker: a site whose marker says `provisioned` is one the tool created, and every other site counts as adopted. `reconcile` completes provisioning only for provisioned sites, and `adopt` stops at a database that carries another fleet's marker.
 - **Removed sites stay removed.** `deploy` and `reconcile` skip a site whose marker has `removedAt`, so neither can set its Cron Trigger or attach its domain again by accident. Only `reconcile --site <key> --restore` clears it.
 
@@ -289,7 +289,7 @@ Compares each selected entry with the platform. It completes provisioning steps 
 
 `reconcile --site <key> --restore` brings a removed site back. It needs the site's entry in the config, clears `removedAt` in the marker, and sets the Cron Trigger and attaches the custom domain again. When the account has no Cron Trigger left, it stops before it attaches the domain.
 
-`reconcile --abandon <key>` deletes the resources of a provisioning nobody has used yet, after a confirmation. It reads the site's database first, applies the ownership check of `provision`, and refuses once the Admin has signed in (the users table records the last sign-in) or registered a passkey, or the site has any other user. It never deletes a repository.
+`reconcile --abandon <key>` deletes the resources of a provisioning nobody has used yet, after a confirmation on a terminal, or with `--yes` where there is none. It reads the site's database first, applies the ownership check of `provision`, and refuses once the Admin has signed in (the users table records the last sign-in) or registered a passkey, or the site has any other user. It never deletes a repository.
 
 #### `remove <key>`
 
@@ -318,7 +318,7 @@ Core moves this work into one exported function, which the setup routes then cal
 
 After **health**, `provision` creates a one-time sign-in link for the Admin with `createMagicLinkUrl()` from `@emdash-cms/auth`, the function the sign-in handover already uses. The link opens Security settings ready to add a passkey. It's valid for 1 hour by default (`--link-ttl`, up to 24 hours) and works once. `provision` prints it only on an interactive terminal unless `--print-sign-in-link` is passed. Running `provision` again on a site whose Admin hasn't registered a passkey yet issues a new link; after that, the step is done and prints nothing.
 
-On a site with external authentication, such as Cloudflare Access, there's no sign-in link. The Admin signs in through the identity provider with the `--admin` email, and EmDash finds the user by that email. With `syncRoles` on, the identity provider's role replaces Admin at that sign-in, so the provider has to grant it.
+Nothing in a build tells the tool how a site signs people in, so the operator passes `--external-auth` to `provision` and `reconcile` for a site with external authentication, such as Cloudflare Access. On such a site there's no sign-in link. The Admin signs in through the identity provider with the `--admin` email, and EmDash finds the user by that email. With `syncRoles` on, the identity provider's role replaces Admin at that sign-in, so the provider has to grant it.
 
 Because setup is complete before the first request, the runtime's own first-request seed doesn't run (step 2 already did its media usage activation), the setup wizard answers `ALREADY_CONFIGURED`, and no OAuth, AT Protocol or external-authentication sign-in becomes Admin.
 
@@ -486,7 +486,7 @@ Each step looks for its result first and skips what exists.
 10. **schedule:** the Cron Trigger. On Cloudflare it's in the deployment config, so the deploy sets it, and this step checks that it's there and sets it through the API when it isn't. When the account has no Cron Trigger left, Cloudflare refuses it, whether the deploy or this step asks. The site then fails, and the output names the limit. The tool never attaches a custom domain to a site without its Cron Trigger, because that site would never publish scheduled entries. Running `provision` again completes the site once a Cron Trigger is free.
 11. **domain:** attaches the custom domain through the provider. From then on, every deployment config the tool writes for the site carries the domain, so later deploys keep it.
 12. **health:** waits until the URL reports EmDash, the build's version and the deployment ID from **deploy**.
-13. **sign-in-link:** prints the link, on an interactive terminal or with `--print-sign-in-link`. Skipped once the Admin has a passkey, and on a site with external authentication.
+13. **sign-in-link:** prints the link, on an interactive terminal or with `--print-sign-in-link`. Skipped once the Admin has a passkey, and with `--external-auth`.
 14. **import** (with `--import <file.emdash>`): imports a site package through `emdash site import`. An import needs an Admin token, so the step reports `waiting` until the Admin has signed in and the operator has run `emdash login`. Running `provision <key> --import <file>` again then completes it.
 
 #### Repo layout
@@ -515,6 +515,8 @@ interface FleetProvider {
 	readonly name: string;
 	/** Variables that hold the provider's credentials: redacted in output, kept out of installs and builds. */
 	readonly credentialEnv: string[];
+	/** The provider for one command run. The config holds a provider without a context, and its other methods are called only on the one this returns. */
+	withContext(context: ProviderContext): FleetProvider;
 	checkLimits(site: SiteSpec): Promise<LimitReport>;
 	ensureDatabase(site: SiteSpec): Promise<ResourceRef>;
 	connectDatabase(site: SiteSpec): Promise<Kysely<Database>>;
@@ -532,6 +534,8 @@ interface FleetProvider {
 	/** Carries the custom domain once it's attached, so a deploy keeps it. */
 	writeDeployConfig(site: SiteSpec, build: BuildInfo): Promise<{ path: string }>;
 	migrationTarget(site: SiteSpec, configPath: string): Promise<string[]>;
+	/** Called before `emdash migrate` applies `pending` of the build's `total` migrations. A provider that counts its requests against a budget waits here until that run fits. */
+	beforeMigrate?(site: SiteSpec, migrations: { pending: number; total: number }): Promise<void>;
 	/** `secrets`: set with this deployment; secrets it doesn't name stay as they are. */
 	deploy(
 		site: SiteSpec,
@@ -552,7 +556,23 @@ interface FleetProvider {
 interface SiteSpec extends SiteEntry {
 	key: string;
 	fleet: string;
+	/** The fleet's `namePrefix`, or `emdash`. */
+	namePrefix: string;
 	names: Record<Exclude<ResourceKind, "otherStorage">, string>;
+	/** The resource names of the fleet's other sites, each with its site's key. A site's other storage never takes one of them. */
+	reservedNames: Record<string, string>;
+}
+
+interface ProviderContext {
+	/** The variables from the process environment and the env files, where the provider looks up its `credentialEnv`. */
+	env: Record<string, string | undefined>;
+	/** Directory of the fleet config. Generated files go below `.emdash/fleet/` in it. */
+	fleetDir: string;
+	/** The environment for a process the provider starts: the tool's own, without any site's token or encryption key. */
+	processEnv: Record<string, string>;
+	/** Read what exists, change nothing, and report each change through `log`. */
+	dryRun: boolean;
+	log(line: string): void;
 }
 
 interface ResourceRef {
@@ -700,7 +720,7 @@ Every change is additive:
 - `@emdash-cms/fleet` is a new package. No existing command changes.
 - Core moves the work of its two setup steps into one function, which the setup routes call as before, and exports it, the seed resolution, the CLI credential store and the functions that generate and check an encryption key from internal entry points. Setup through the wizard behaves as today.
 - `/_emdash/api/health` gains an optional `deploymentId` field. Clients that read only the version see no change.
-- The Cloudflare provider is a new export of `@emdash-cms/cloudflare`. The package's Kysely dialect for the D1 HTTP API, which only the migration runner can reach today, gets an internal entry point of its own.
+- The Cloudflare provider is a new export of `@emdash-cms/cloudflare`. It uses the package's Kysely dialect for the D1 HTTP API, which only the migration runner used until now. The dialect needs no export, because the provider lives in the same package.
 - There's no database migration. A site the tool creates or removes gets one option row, `emdash:fleet`, which core doesn't read.
 - `fleet.config.ts` is typed by `defineFleet()`. A later format change is a major version of `@emdash-cms/fleet`.
 
@@ -744,9 +764,9 @@ Account limits matter more than speed. The **migrate** step costs the most: `emd
 
 ## Failure handling
 
-- **Provisioning stops halfway** (for example the deploy fails after the database exists): running `provision` or `reconcile` again finds what exists by name and continues from the first missing step. `reconcile --abandon` removes the half-created resources until someone has signed in.
+- **Provisioning stops halfway** (for example the deploy fails after the database exists): running `provision` again finds what exists by name and continues from the first missing step. `reconcile` does the same for a provisioned site that has its Admin. A site that stopped before its setup finished has no marker and no Admin yet, so `reconcile` reports it as waiting and names the `provision` command to run, because only `provision` takes `--admin`. `reconcile --abandon` removes the half-created resources until someone has signed in.
 - **The encryption key:** Worker secrets can't be read back, so the **deploy** step only checks that a secret by that name exists, and never sends a new key once one is there. Until then, a variable named in `encryptionKeyEnv` that's empty or doesn't hold a valid key stops `provision` before it changes anything. Once the site has its key, the variable is no longer read.
-- **A database under the derived name belongs to someone else:** a marker that names another fleet or key, or completed setup without a marker, stops `provision` before anything changes. The operator picks another key, or adopts the site.
+- **A database under the derived name belongs to someone else:** a marker that names another fleet or key, completed setup without a marker, or tables that aren't EmDash's: each stops `provision` before anything changes. The operator picks another key, or adopts the site.
 - **No interactive terminal for the sign-in link:** the **sign-in-link** step reports `waiting`. A later run on a terminal, or with `--print-sign-in-link`, issues a new link, as long as the Admin has no passkey.
 - **The sign-in link expires unused:** the same; the next run issues a new one.
 - **A limit is reached:** `provision` stops before creating anything and names the limit. Options are a second account or a higher limit from Cloudflare. Cron Triggers are the exception, because the tool doesn't count them: when the account has none left, the site fails at its **deploy** or **schedule** step, after its storage exists and before it has a public URL. Running `provision` again completes it once a Cron Trigger is free, and `reconcile --abandon` removes what was created.
