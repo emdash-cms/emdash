@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import type { FleetProvider } from "./provider.js";
 import type { RepositoryHost } from "./repository-host.js";
+import { templateProblem } from "./template.js";
 
 export const CONFIG_FILE_NAME = "fleet.config.ts";
 
@@ -55,6 +56,12 @@ export interface SiteEntry {
 	repository?: string;
 	/** `repo` layout: the branch update pull requests target (default: the repository's default branch). */
 	ref?: string;
+	/**
+	 * `repo` layout: the template `provision` fills an empty repository from,
+	 * as giget names it: `github:<owner>/<repo>/<directory>#<ref>`. Without
+	 * `#<ref>` it is the template repository's `main`.
+	 */
+	template?: string;
 	/** Storage bindings every site shares; every other binding gets a per-site resource. */
 	sharedBindings?: string[];
 	/** An adopted site whose resources don't have derived names. */
@@ -73,7 +80,10 @@ export interface FleetConfig {
 	/** Replaces `emdash` in derived resource names: up to 14 lower-case letters, digits and hyphens. */
 	namePrefix?: string;
 	/** Only the fields that can apply to every site. `project` applies to `shared` sites. */
-	defaults?: Pick<SiteEntry, "layout" | "groups" | "project" | "ref" | "sharedBindings">;
+	defaults?: Pick<
+		SiteEntry,
+		"layout" | "groups" | "project" | "ref" | "template" | "sharedBindings"
+	>;
 	/**
 	 * Keyed by site key: `^[a-z][a-z0-9-]{0,39}$`. A site's resources are
 	 * named after its key, so a key never changes and never names another site.
@@ -92,6 +102,7 @@ export interface FleetSite {
 	project?: string;
 	repository?: string;
 	ref?: string;
+	template?: string;
 	sharedBindings: string[];
 	resources: SiteResources;
 }
@@ -204,6 +215,10 @@ const repositorySchema = z
 		if (problem) context.addIssue({ code: "custom", message: problem });
 	});
 const refSchema = z.string().regex(BRANCH_NAME_PATTERN, "must be the name of a branch");
+const templateSchema = z.string().superRefine((value, context) => {
+	const problem = templateProblem(value);
+	if (problem) context.addIssue({ code: "custom", message: problem });
+});
 const groupsSchema = z.array(z.string().min(1, "must not be empty"));
 const envNameSchema = z
 	.string()
@@ -230,6 +245,7 @@ const siteEntrySchema = z.looseObject({
 	project: projectSchema.optional(),
 	repository: repositorySchema.optional(),
 	ref: refSchema.optional(),
+	template: templateSchema.optional(),
 	sharedBindings: sharedBindingsSchema.optional(),
 	resources: z
 		.looseObject({
@@ -247,6 +263,7 @@ const defaultsSchema = z.looseObject({
 	groups: groupsSchema.optional(),
 	project: projectSchema.optional(),
 	ref: refSchema.optional(),
+	template: templateSchema.optional(),
 	sharedBindings: sharedBindingsSchema.optional(),
 	repository: z.undefined("belongs in a site's entry: each site has its own repository").optional(),
 	url: z.undefined("belongs in a site's entry: each site has its own URL").optional(),
@@ -382,6 +399,8 @@ export function resolveFleetConfig(value: unknown, configPath: string): LoadedFl
 		if (entry.repository) site.repository = entry.repository;
 		const ref = entry.ref ?? defaults?.ref;
 		if (ref) site.ref = ref;
+		const template = entry.template ?? defaults?.template;
+		if (template) site.template = template;
 		if (entry.tokenEnv) {
 			claim(entry.tokenEnv, key, "tokenEnv");
 			site.tokenEnv = entry.tokenEnv;

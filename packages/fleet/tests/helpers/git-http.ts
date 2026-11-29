@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { createServer, type Server } from "node:http";
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 
 export interface GitHttpServer {
@@ -10,6 +10,50 @@ export interface GitHttpServer {
 	/** The path of every request. */
 	paths: string[];
 	close(): Promise<void>;
+}
+
+/** Answers one request with `git http-backend`, the program Git ships for its smart HTTP protocol. */
+export function runHttpBackend(
+	root: string,
+	request: IncomingMessage,
+	response: ServerResponse,
+	path: string,
+	search: string,
+	user?: string,
+): void {
+	const backend = spawn("git", ["http-backend"], {
+		env: {
+			PATH: process.env.PATH ?? "",
+			GIT_PROJECT_ROOT: root,
+			GIT_HTTP_EXPORT_ALL: "1",
+			...(user ? { REMOTE_USER: user } : {}),
+			REQUEST_METHOD: request.method ?? "GET",
+			PATH_INFO: path,
+			QUERY_STRING: search.slice(1),
+			CONTENT_TYPE: request.headers["content-type"] ?? "",
+			HTTP_CONTENT_ENCODING: request.headers["content-encoding"] ?? "",
+			GIT_HTTP_MAX_REQUEST_BUFFER: "100M",
+		},
+	});
+	request.pipe(backend.stdin);
+	const chunks: Buffer[] = [];
+	backend.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
+	backend.on("close", () => {
+		const output = Buffer.concat(chunks);
+		const split = output.indexOf("\r\n\r\n");
+		const head = output.subarray(0, Math.max(split, 0)).toString("latin1");
+		let status = 200;
+		for (const line of head.split("\r\n")) {
+			const colon = line.indexOf(":");
+			if (colon === -1) continue;
+			const name = line.slice(0, colon);
+			const value = line.slice(colon + 1).trim();
+			if (name.toLowerCase() === "status") status = Number.parseInt(value, 10);
+			else response.setHeader(name, value);
+		}
+		response.writeHead(status);
+		response.end(split === -1 ? undefined : output.subarray(split + 4));
+	});
 }
 
 /**
@@ -34,39 +78,7 @@ export async function serveGitOverHttp(
 			response.end();
 			return;
 		}
-		const backend = spawn("git", ["http-backend"], {
-			env: {
-				PATH: process.env.PATH ?? "",
-				GIT_PROJECT_ROOT: root,
-				GIT_HTTP_EXPORT_ALL: "1",
-				REMOTE_USER: credentials.username,
-				REQUEST_METHOD: request.method ?? "GET",
-				PATH_INFO: url.pathname,
-				QUERY_STRING: url.search.slice(1),
-				CONTENT_TYPE: request.headers["content-type"] ?? "",
-				HTTP_CONTENT_ENCODING: request.headers["content-encoding"] ?? "",
-				GIT_HTTP_MAX_REQUEST_BUFFER: "100M",
-			},
-		});
-		request.pipe(backend.stdin);
-		const chunks: Buffer[] = [];
-		backend.stdout.on("data", (chunk: Buffer) => chunks.push(chunk));
-		backend.on("close", () => {
-			const output = Buffer.concat(chunks);
-			const split = output.indexOf("\r\n\r\n");
-			const head = output.subarray(0, Math.max(split, 0)).toString("latin1");
-			let status = 200;
-			for (const line of head.split("\r\n")) {
-				const colon = line.indexOf(":");
-				if (colon === -1) continue;
-				const name = line.slice(0, colon);
-				const value = line.slice(colon + 1).trim();
-				if (name.toLowerCase() === "status") status = Number.parseInt(value, 10);
-				else response.setHeader(name, value);
-			}
-			response.writeHead(status);
-			response.end(split === -1 ? undefined : output.subarray(split + 4));
-		});
+		runHttpBackend(root, request, response, url.pathname, url.search, credentials.username);
 	});
 	await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a TCP server's address is an AddressInfo

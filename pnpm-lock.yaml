@@ -2501,6 +2501,9 @@ importers:
       emdash:
         specifier: workspace:*
         version: link:../core
+      giget:
+        specifier: ^1.2.3
+        version: 1.2.5
       kysely:
         specifier: 'catalog:'
         version: 0.29.2
