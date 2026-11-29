@@ -1,0 +1,189 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+
+import { gitEnvironment } from "./child-env.js";
+import type { CommitAuthor } from "./config.js";
+import type { FleetEnv } from "./env.js";
+import { outputTail, runProcess, type ProcessOutput } from "./process.js";
+import type { GitCredentials } from "./repository-host.js";
+
+const TRAILING_LINE_BREAK_PATTERN = /\r?\n$/;
+const USERNAME_VARIABLE = "EMDASH_FLEET_GIT_USERNAME";
+const PASSWORD_VARIABLE = "EMDASH_FLEET_GIT_PASSWORD";
+// Git runs a helper that starts with `!` through its shell. The values come
+// from Git's environment, so they are in no argument and in no file.
+const CREDENTIAL_HELPER = `!f() { if test "$1" = get; then printf 'username=%s\\npassword=%s\\n' "$${USERNAME_VARIABLE}" "$${PASSWORD_VARIABLE}"; fi; }; f`;
+const ALLOWED_PROTOCOLS = "file:git:http:https:ssh";
+const DEFAULT_TIMEOUT_MS = 10 * 60 * 1000;
+// A hooks path that can't be a directory, so nothing can be put into it.
+const NO_HOOKS = process.platform === "win32" ? "NUL" : "/dev/null";
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+// oxlint-disable-next-line no-control-regex -- a credential that holds a line break or NUL would corrupt Git's credential protocol
+const CREDENTIAL_UNSAFE_PATTERN = /[\u0000\n\r]/;
+
+export class GitError extends Error {
+	override readonly name = "GitError";
+
+	constructor(
+		message: string,
+		readonly output: ProcessOutput,
+	) {
+		super(message);
+	}
+}
+
+export interface GitRemote {
+	url: string;
+	/** Presented to the server at the URL's origin, and to no other. */
+	credentials?: GitCredentials;
+}
+
+export interface GitCommand {
+	/** The repository the command runs in. */
+	gitDir?: string;
+	workTree?: string;
+	/** Default: `gitDir`'s parent, the work tree, or the runner's directory. */
+	cwd?: string;
+	/** The server the command talks to. Only such a command gets credentials and the SSH agent. */
+	remote?: GitRemote;
+	/** Added to the command's environment. */
+	env?: Record<string, string>;
+	input?: string;
+	/** Resolve with the output for these exit codes too, instead of throwing. */
+	allowExitCodes?: number[];
+}
+
+export interface GitRunnerOptions {
+	/** The tool's own environment. Default: `process.env`. */
+	env?: FleetEnv;
+	author?: CommitAuthor;
+	timeoutMs?: number;
+}
+
+export interface GitRunner {
+	run(args: string[], command?: GitCommand): Promise<ProcessOutput>;
+	/** The command's standard output, without the trailing line break. */
+	read(args: string[], command?: GitCommand): Promise<string>;
+}
+
+/** The origin a credential may go to: an HTTPS server, or plain HTTP on this machine. */
+function credentialOrigin(url: string): string | undefined {
+	let parsed: URL;
+	try {
+		parsed = new URL(url);
+	} catch {
+		return undefined;
+	}
+	if (parsed.protocol === "https:") return parsed.origin;
+	if (parsed.protocol !== "http:") return undefined;
+	if (LOOPBACK_HOSTS.has(parsed.hostname)) return parsed.origin;
+	throw new Error(
+		`Won't send the repository host's token to ${parsed.origin} over plain HTTP. Use the server's https address.`,
+	);
+}
+
+/**
+ * Runs Git for the tool. Every command runs with hooks turned off and
+ * without the tool's credentials. A command that names a `remote` with
+ * credentials gets them through a credential helper that answers only for
+ * that remote's origin, in place of the operator's own helpers, so the token
+ * is in no URL, no argument and no config file, and no helper stores it.
+ *
+ * A command without a repository runs in a directory made for it, with the
+ * search for a repository stopped there, so it reads no repository's
+ * configuration.
+ */
+export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
+	const identity: Record<string, string> = options.author
+		? {
+				GIT_AUTHOR_NAME: options.author.name,
+				GIT_AUTHOR_EMAIL: options.author.email,
+				GIT_COMMITTER_NAME: options.author.name,
+				GIT_COMMITTER_EMAIL: options.author.email,
+			}
+		: {};
+
+	const run = async (args: string[], command: GitCommand = {}): Promise<ProcessOutput> => {
+		const config = [
+			"-c",
+			`core.hooksPath=${NO_HOOKS}`,
+			"-c",
+			"core.fsmonitor=false",
+			// The operator's own ignore file would decide what a commit of the tool holds.
+			"-c",
+			"core.excludesFile=",
+			"-c",
+			"commit.gpgSign=false",
+			"-c",
+			"gc.auto=0",
+			"-c",
+			"protocol.ext.allow=never",
+		];
+		const env: Record<string, string> = {
+			GIT_TERMINAL_PROMPT: "0",
+			GIT_ALLOW_PROTOCOL: ALLOWED_PROTOCOLS,
+			GIT_NO_REPLACE_OBJECTS: "1",
+			LC_ALL: "C",
+			...identity,
+			...command.env,
+		};
+		const credentials = command.remote?.credentials;
+		const origin = credentials && command.remote ? credentialOrigin(command.remote.url) : undefined;
+		if (credentials && origin) {
+			if (
+				CREDENTIAL_UNSAFE_PATTERN.test(credentials.username) ||
+				CREDENTIAL_UNSAFE_PATTERN.test(credentials.password)
+			) {
+				throw new Error("The repository host's credential holds a line break.");
+			}
+			config.push(
+				"-c",
+				"credential.helper=",
+				"-c",
+				`credential.${origin}.helper=${CREDENTIAL_HELPER}`,
+			);
+			env[USERNAME_VARIABLE] = credentials.username;
+			env[PASSWORD_VARIABLE] = credentials.password;
+		}
+		const location = [
+			...(command.gitDir ? [`--git-dir=${command.gitDir}`] : []),
+			...(command.workTree ? [`--work-tree=${command.workTree}`] : []),
+		];
+		let cwd = command.cwd ?? command.workTree ?? command.gitDir;
+		let ownDir: string | undefined;
+		if (!cwd) {
+			ownDir = await mkdtemp(join(tmpdir(), "emdash-fleet-git-"));
+			cwd = ownDir;
+			env.GIT_CEILING_DIRECTORIES = dirname(ownDir);
+		}
+		let output: ProcessOutput;
+		try {
+			output = await runProcess("git", [...config, ...location, ...args], {
+				cwd,
+				env: gitEnvironment(options.env, env, { remote: command.remote !== undefined }),
+				input: command.input,
+				timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+			});
+		} finally {
+			if (ownDir) await rm(ownDir, { recursive: true, force: true }).catch(() => {});
+		}
+		if (output.truncated) {
+			throw new GitError(`git ${args[0]} printed more than the tool reads`, output);
+		}
+		if (output.code !== 0 && !command.allowExitCodes?.includes(output.code ?? -1)) {
+			const reason = output.timedOut
+				? "took too long"
+				: outputTail(output) || `exit code ${output.code}`;
+			throw new GitError(`git ${args[0]} failed: ${reason}`, output);
+		}
+		return output;
+	};
+
+	return {
+		run,
+		async read(args, command) {
+			return (await run(args, command)).stdout.replace(TRAILING_LINE_BREAK_PATTERN, "");
+		},
+	};
+}

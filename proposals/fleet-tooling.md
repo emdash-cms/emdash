@@ -471,7 +471,7 @@ interface SiteEntry {
 }
 ```
 
-`provider` is optional because some commands don't need the platform. Every other command stops with exit code 2 when the config names none. `defaults` apply to every site that doesn't set the key itself. `defineFleet()` only types the config. The config is validated every time it's loaded, before a command runs, and loading stops with the path of the first wrong value. That also covers a config exported without `defineFleet()`.
+`provider` is optional because some commands don't need the platform. Every other command stops with exit code 2 when the config names none. `defaults` apply to every site that doesn't set the key itself. `defaults.project` applies to `shared` sites only, because a `repo` site's `project` is a path inside its own repository. `defineFleet()` only types the config. The config is validated every time it's loaded, before a command runs, and loading stops with the path of the first wrong value. That also covers a config exported without `defineFleet()`.
 
 ### Provision steps
 

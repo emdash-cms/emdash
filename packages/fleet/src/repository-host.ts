@@ -1,0 +1,161 @@
+import type { FleetSite, LoadedFleet } from "./config.js";
+import type { FleetEnv } from "./env.js";
+import { FleetUsageError } from "./errors.js";
+import type { SiteSpec } from "./provider.js";
+
+export interface RepositoryRef {
+	repository: string;
+	cloneUrl: string;
+	defaultBranch: string;
+	empty: boolean;
+}
+
+export interface PullRequestState {
+	url: string;
+	title: string;
+	state: "open" | "merged" | "closed";
+	/** `unknown`: not read, because the token can't read them or the pull request isn't open. */
+	checks: "none" | "pending" | "passing" | "failing" | "unknown";
+}
+
+export interface PullRequestInput {
+	branch: string;
+	base: string;
+	title: string;
+	body: string;
+}
+
+export interface RepositoryHostContext {
+	/** Where the host looks up the variables in its `credentialEnv`. */
+	env: FleetEnv;
+}
+
+/** What Git presents to the server when it clones and pushes over HTTP. */
+export interface GitCredentials {
+	username: string;
+	password: string;
+}
+
+/** The adapter for one Git host: what `repo` sites need beyond plain Git. */
+export interface RepositoryHost {
+	readonly name: string;
+	/** The Git host's origin, such as `https://github.com`. `null`: the plain Git host, for any URL no other host claims. */
+	readonly origin: string | null;
+	/** Variables that hold the host's token: redacted in output, kept out of installs and builds. */
+	readonly credentialEnv: string[];
+	/**
+	 * The host for one command run. The config holds a host without a context,
+	 * and its other methods can be called only on the host this returns.
+	 */
+	withContext(context: RepositoryHostContext): RepositoryHost;
+	/** `null`: no such repository. */
+	findRepository(site: SiteSpec): Promise<RepositoryRef | null>;
+	/** Creates the repository empty. Without it, the operator creates the repository. */
+	createRepository?(site: SiteSpec): Promise<RepositoryRef>;
+	/** Opens the pull request for `branch`, or updates the open one. Without it, the operator opens it. */
+	ensurePullRequest?(site: SiteSpec, input: PullRequestInput): Promise<PullRequestState>;
+	/** The newest pull request for `branch`, or `null`. */
+	pullRequest?(site: SiteSpec, branch: string): Promise<PullRequestState | null>;
+	/**
+	 * What Git signs in with when it clones the site's repository and pushes to
+	 * it. Without it, or when it returns `undefined`, Git uses the operator's
+	 * own setup, such as an SSH key.
+	 */
+	gitCredentials?(site: SiteSpec): GitCredentials | undefined;
+	/** The web address of a file on a branch, for links in a pull request's text. */
+	fileUrl?(site: SiteSpec, branch: string, path: string): string;
+}
+
+export type RepositoryHostErrorCode =
+	/** The Git host refused a request for its rate; `retryAfterSeconds` says for how long, when it said. */
+	| "RATE_LIMITED"
+	/** The Git host refused the token, or the token may not do this. */
+	| "CREDENTIAL_REFUSED"
+	| "CREDENTIAL_MISSING"
+	| "REPOSITORY_INVALID"
+	| "HOST_ERROR";
+
+/** An error a repository host reports. Its message is safe to print: it holds no credential. */
+export class RepositoryHostError extends Error {
+	override readonly name = "RepositoryHostError";
+	readonly retryAfterSeconds?: number;
+
+	constructor(
+		readonly code: RepositoryHostErrorCode,
+		message: string,
+		options?: { cause?: unknown; retryAfterSeconds?: number },
+	) {
+		super(message, options?.cause === undefined ? undefined : { cause: options.cause });
+		this.retryAfterSeconds = options?.retryAfterSeconds;
+	}
+}
+
+function httpOrigin(repository: string): string | undefined {
+	try {
+		const url = new URL(repository);
+		return url.protocol === "https:" || url.protocol === "http:" ? url.origin : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+/**
+ * The repository host that handles a site's `repository`: the one whose
+ * origin is the URL's, or else the plain Git host when the config lists one.
+ */
+export function repositoryHostFor(fleet: LoadedFleet, site: FleetSite): RepositoryHost | undefined {
+	if (!site.repository) return undefined;
+	const origin = httpOrigin(site.repository);
+	return (
+		fleet.repositoryHosts.find((host) => host.origin !== null && host.origin === origin) ??
+		fleet.repositoryHosts.find((host) => host.origin === null)
+	);
+}
+
+export interface RepositoryHostRun {
+	/** The site's repository host, bound to this run. */
+	host: RepositoryHost;
+	/** The values of the host's credentials, for redaction. */
+	credentials: string[];
+}
+
+/**
+ * The repository hosts of the given sites, each bound to this run. Stops
+ * when no host handles a site's repository or a host's token isn't set.
+ */
+export function requireRepositoryHosts(
+	fleet: LoadedFleet,
+	sites: readonly FleetSite[],
+	command: string,
+	context: RepositoryHostContext,
+): Map<string, RepositoryHostRun> {
+	const bound = new Map<RepositoryHost, RepositoryHostRun>();
+	const runs = new Map<string, RepositoryHostRun>();
+	for (const site of sites) {
+		const host = repositoryHostFor(fleet, site);
+		if (!host) {
+			throw new FleetUsageError(
+				"REPOSITORY_HOST_MISSING",
+				`${fleet.configPath}: no repository host handles ${site.repository}, the repository of "${site.key}". Add the Git host to \`repositoryHosts\`, such as github(), or git() for any other Git server.`,
+			);
+		}
+		let run = bound.get(host);
+		if (!run) {
+			const credentials: string[] = [];
+			for (const name of host.credentialEnv) {
+				const value = context.env[name];
+				if (!value) {
+					throw new FleetUsageError(
+						"CREDENTIAL_MISSING",
+						`${name} isn't set. \`${command}\` needs it for the ${host.name} repository host: set it in the environment or in .env beside ${fleet.configPath}.`,
+					);
+				}
+				credentials.push(value);
+			}
+			run = { host: host.withContext(context), credentials };
+			bound.set(host, run);
+		}
+		runs.set(site.key, run);
+	}
+	return runs;
+}

@@ -6,6 +6,7 @@ export {
 	resolveFleetConfig,
 } from "./config.js";
 export type {
+	CommitAuthor,
 	FleetConfig,
 	FleetConfigErrorCode,
 	FleetSite,
@@ -64,3 +65,15 @@ export { cliExporter, remove } from "./remove.js";
 export type { Exporter, RemovedSite, RemoveOptions, SiteExport } from "./remove.js";
 export { orderSites, readSiteOrder, runWaves } from "./waves.js";
 export type { ReadSiteOrderOptions, WaveOptions, WaveRun } from "./waves.js";
+export { git } from "./hosts/git.js";
+export type { GitHostOptions } from "./hosts/git.js";
+export { RepositoryHostError } from "./repository-host.js";
+export type {
+	GitCredentials,
+	PullRequestInput,
+	PullRequestState,
+	RepositoryHost,
+	RepositoryHostContext,
+	RepositoryHostErrorCode,
+	RepositoryRef,
+} from "./repository-host.js";
