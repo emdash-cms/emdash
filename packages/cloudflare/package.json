@@ -97,6 +97,10 @@
     "./cache/kv": {
       "types": "./dist/cache/kv.d.mts",
       "default": "./dist/cache/kv.mjs"
+    },
+    "./fleet": {
+      "types": "./dist/fleet/index.d.mts",
+      "default": "./dist/fleet/index.mjs"
     }
   },
   "scripts": {
@@ -117,6 +121,7 @@
     "@astrojs/cloudflare": ">=12.0.0",
     "@cloudflare/kumo": "catalog:",
     "@cloudflare/workers-types": ">=4.0.0",
+    "@emdash-cms/fleet": "workspace:>=0.0.0",
     "emdash": "workspace:*",
     "@phosphor-icons/react": "^2.1.10",
     "astro": ">=6.0.0",
@@ -126,6 +131,9 @@
     "wrangler": ">=4.99.0"
   },
   "peerDependenciesMeta": {
+    "@emdash-cms/fleet": {
+      "optional": true
+    },
     "pg": {
       "optional": true
     },
@@ -148,9 +156,11 @@
     "astro": "catalog:",
     "@cloudflare/kumo": "catalog:",
     "@cloudflare/workers-types": "catalog:",
+    "@emdash-cms/fleet": "workspace:*",
     "@types/pg": "^8.16.0",
     "@phosphor-icons/react": "catalog:",
     "@types/react": "catalog:",
+    "cf": "catalog:",
     "emdash": "workspace:*",
     "publint": "catalog:",
     "react": "catalog:",
