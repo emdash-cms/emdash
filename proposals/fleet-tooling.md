@@ -614,6 +614,8 @@ type ResourceKind =
 interface ResourceReport {
 	found: Partial<Record<ResourceKind, { name: string; id: string }>>;
 	missing: ResourceKind[];
+	/** The site's own resources for the other storage its build binds, those that exist. Left out when the provider can't name them: when it can't tell which storage the build binds, or when it refuses a name. */
+	otherStorage?: { binding: string; name: string; id: string }[];
 }
 ```
 

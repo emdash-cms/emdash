@@ -25,3 +25,16 @@ export { selectSites } from "./selection.js";
 export type { SelectSitesOptions, SiteSelection } from "./selection.js";
 export { status } from "./status.js";
 export type { StatusOptions, StatusSite, TokenSource } from "./status.js";
+export type { SiteResources } from "./config.js";
+export { FleetProviderError, otherStorageName, siteSpec } from "./provider.js";
+export type {
+	BuildInfo,
+	FleetProvider,
+	FleetProviderErrorCode,
+	LimitReport,
+	ProviderContext,
+	ResourceKind,
+	ResourceRef,
+	ResourceReport,
+	SiteSpec,
+} from "./provider.js";
