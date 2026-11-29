@@ -112,6 +112,9 @@ export function reconcileTests(run: ConformanceRun, commands: CommandRun): void 
 			apply: async () => {
 				throw new Error("the migrations were applied");
 			},
+			check: async () => {
+				throw new Error("the migrations were checked");
+			},
 		};
 
 		const result = await reconcile(loaded, {

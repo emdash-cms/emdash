@@ -7,7 +7,7 @@ import { Aside, Steps } from "@astrojs/starlight/components";
 
 This guide is for operators who run several EmDash sites, such as an agency with one site per client. `emdash-fleet` reads a site list from `fleet.config.ts` and creates each site on Cloudflare from one shared Astro project. Every site is an ordinary EmDash site with its own Worker, D1 database, R2 bucket, users and content.
 
-The guide covers creating a site, finishing a run that stopped, and adding a site that already exists.
+The guide covers creating a site, finishing a run that stopped, deploying a new build, and adding a site that already exists.
 
 ## Prerequisites
 
@@ -213,6 +213,91 @@ When Cloudflare still refuses a request, the command stops, names the wait, and 
 
 Setup applies the seed once. When a media file of the seed can't be uploaded, the **setup** step says how many are missing, and you add them in the admin.
 
+## Deploy a new build
+
+`deploy` puts the shared project's build on the sites in the `shared` layout. For each site, it applies the build's pending core migrations to the site's database, deploys the build, and waits until the site reports the new deployment.
+
+<Steps>
+
+1. Build the shared project. `deploy` deploys the existing build and doesn't build it.
+
+   ```sh
+   npm run build --prefix site
+   ```
+
+2. Check what the command would do. `--dry-run` changes nothing and names the migrations each site is missing.
+
+   ```sh
+   npx emdash-fleet deploy --all --dry-run
+   ```
+
+3. Deploy the build, two sites at a time.
+
+   ```sh
+   npx emdash-fleet deploy --all --wave-size 2
+   ```
+
+   The command prints one line per step on stderr:
+
+   ```txt
+   emdash-fleet: bakery: marker done: marked for example-agency (provisioned)
+   emdash-fleet: bakery: database done: the site runs on emdash-bakery
+   emdash-fleet: bakery: config done: wrote .emdash/fleet/bakery/.cloudflare/output/v1/workers/default/worker.config.json
+   emdash-fleet: bakery: migrate done: applied 2 migrations
+   emdash-fleet: bakery: deploy done: deployed emdash-bakery, deployment 8c41d0b7
+   emdash-fleet: bakery: check done: the database has the build's migrations and no other
+   emdash-fleet: bakery: health done: https://bakery.example.com reports emdash 1.7.0, deployment 8c41d0b7
+   ```
+
+</Steps>
+
+`deploy` skips a site in the `repo` layout, because that site's own pipeline deploys it. It also skips a site that `provision` hasn't created. When it skipped every selected site, it exits with code 2.
+
+Like `provision`, `deploy` stops with exit code 2 when the shared project has another version of `@emdash-cms/cloudflare` installed than the one `fleet.config.ts` imports.
+
+The computer that ran `provision` can still hold the answer that a new site's hostname doesn't exist, for up to the zone's negative caching time. `deploy` then reaches the site through the zone's nameservers, as `provision` does, and says so in the health step.
+
+### Deploy in waves
+
+`--wave-size <count>` sets how many sites are deployed at the same time. The default is 1. The waves follow the order of the site list. When a site fails or reports `waiting`, the other sites of its wave finish and no further wave starts. The sites that weren't reached keep their old deployment and report `skipped`.
+
+To deploy to chosen sites first, list their keys in a text file, one key per line. The following file puts two sites ahead of the others:
+
+```txt title="deploy-order.txt"
+bakery
+corner
+```
+
+Pass the file with `--order`:
+
+```sh
+npx emdash-fleet deploy --all --wave-size 2 --order deploy-order.txt
+```
+
+The file changes the order only. It doesn't select sites, so a key outside the selection is ignored.
+
+### A site that fails
+
+A site whose migration fails keeps its old deployment. So does a site whose database has a migration the build doesn't know: build the project with the newer `emdash` release, then run `deploy` again.
+
+`deploy` gives each site two minutes to report the new deployment, and `--timeout 5m` sets another limit. A site that doesn't report it in time fails at its **health** step. Run `deploy` again once the cause is fixed. A second run applies only the migrations that are still pending.
+
+### The site's Worker is in a gradual deployment
+
+`deploy` doesn't replace a [gradual deployment](https://developers.cloudflare.com/workers/versions-and-deployments/gradual-deployments/) that splits a Worker's traffic between two versions. When a site's Worker is in one, the site reports `waiting` at its **deploy** step, nothing is deployed to it, and the command exits with code 3. By then, the build's pending migrations are applied to the site's database. Finish or roll back the gradual deployment in Cloudflare, then run `deploy` again.
+
+### The site runs on another database
+
+`deploy` finds a site's database by name. When that database isn't the one the site's Worker is bound to, the site reports `waiting`, nothing is deployed to it, and the command exits with code 3. The message names both databases.
+
+Check the database found by name, then run the command again with the ID from the message:
+
+```sh
+npx emdash-fleet deploy --site bakery --accept-database 5f0c1f0e-0000-4000-8000-00000000000a
+```
+
+The deploy binds the site to that database. `deploy` doesn't accept a database in which setup never finished: the site would go public on its domain with setup open, and the first visitor could become its Admin.
+
 ## Add a site that already exists
 
 Add the site's entry to `fleet.config.ts`, then check it:
@@ -255,8 +340,8 @@ Each site has its own users. To let one group of people sign in to every site wi
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | 0    | Every site reached the target state.                                                                                                     |
 | 1    | At least one site failed. The output names the step and the reason.                                                                      |
-| 2    | The command stopped before it changed anything: a wrong option, a missing credential or build, a limit reached, a database it doesn't own. |
-| 3    | No site failed, and at least one waits for a person, such as an Admin whose sign-in link wasn't printed.                                 |
+| 2    | The command stopped before it changed anything: a wrong option, a missing credential or build, a limit reached, a database it doesn't own, a `deploy` that skipped every selected site. |
+| 3    | No site failed, and at least one waits for a person, such as an Admin whose sign-in link wasn't printed, or a site that runs on another database than the one found by name. |
 
 `reconcile` works on several sites, so it reports a site it can't work on as failed and exits with code 1. That includes a site whose build is missing or whose database the fleet doesn't own. It also exits with code 1 when it couldn't read the whole list of resources that no entry names. `reconcile --abandon` exits with code 2 when it refuses.
 

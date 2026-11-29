@@ -38,6 +38,8 @@ export type {
 	ResourceReport,
 	SiteSpec,
 } from "./provider.js";
+export { deploy } from "./deploy.js";
+export type { DeployedSite, DeployOptions, DeployResult } from "./deploy.js";
 export { adopt } from "./adopt.js";
 export type { AdoptedSite, AdoptOptions } from "./adopt.js";
 export { provision } from "./provision.js";
@@ -48,7 +50,7 @@ export type {
 	RunOptions,
 	SiteSetupOptions,
 } from "./provision.js";
-export type { MigrationRun, MigrationState, Migrator } from "./migrate.js";
+export type { MigrationCheck, MigrationRun, MigrationState, Migrator } from "./migrate.js";
 export { abandon, reconcile } from "./reconcile.js";
 export type {
 	AbandonOptions,

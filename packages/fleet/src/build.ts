@@ -23,6 +23,8 @@ const emdashPackageSchema = z.object({ name: z.literal("emdash"), version: z.str
 export interface ProjectBuild extends BuildInfo {
 	/** How many core migrations the build knows. */
 	migrations: number;
+	/** Their names, in the order they run. */
+	migrationNames: string[];
 }
 
 /** The directory of a site's Astro project: its `project`, relative to the fleet config. */
@@ -60,6 +62,7 @@ export async function readProjectBuild(projectDir: string): Promise<ProjectBuild
 		projectDir,
 		version: manifest.emdashVersion,
 		migrations: manifest.migrationSet.names.length,
+		migrationNames: manifest.migrationSet.names,
 	};
 }
 

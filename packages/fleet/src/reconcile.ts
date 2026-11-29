@@ -72,7 +72,7 @@ interface Reconciliation {
  * How many resources exist for a site that has no database. Storage that the
  * site's entry names doesn't count: it can be there before the site is.
  */
-function resourcesWithoutDatabase(spec: SiteSpec, report: ResourceReport): number {
+export function resourcesWithoutDatabase(spec: SiteSpec, report: ResourceReport): number {
 	const { mediaStorage, sessionStore, otherStorage } = spec.resources;
 	const found = Object.keys(report.found).filter(
 		(kind) =>
