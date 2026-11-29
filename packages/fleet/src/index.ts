@@ -56,3 +56,5 @@ export type {
 	ReconcileResult,
 	UnnamedSite,
 } from "./reconcile.js";
+export { orderSites, readSiteOrder, runWaves } from "./waves.js";
+export type { ReadSiteOrderOptions, WaveOptions, WaveRun } from "./waves.js";
