@@ -3783,7 +3783,7 @@ msgstr "Komentari {field}"
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:49
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:50
 msgid "Comment on {label}"
-msgstr "Komentar di {label}"
+msgstr "Komentari {label}"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
