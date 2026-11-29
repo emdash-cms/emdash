@@ -492,7 +492,7 @@ describe("provision", () => {
 		expect(run.observed.calls).toEqual([]);
 	});
 
-	it("stops for a config without a provider, a missing credential, an unknown key and a repo site", async () => {
+	it("stops for a config without a provider, a missing credential, an unknown key and a repo site without a repository", async () => {
 		const config = {
 			name: "conformance",
 			defaults: { project: "./site" },
@@ -517,7 +517,7 @@ describe("provision", () => {
 			code: "SITE_UNKNOWN",
 		});
 		await expect(provision(withProvider, "harbour", commands.options())).rejects.toMatchObject({
-			code: "LAYOUT_UNSUPPORTED",
+			code: "REPOSITORY_REQUIRED",
 		});
 		expect((await run.provider().inspect(run.spec(withProvider))).found).toEqual({});
 	});

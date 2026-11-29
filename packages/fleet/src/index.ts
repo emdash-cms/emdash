@@ -34,6 +34,7 @@ export type {
 	FleetProviderErrorCode,
 	LimitReport,
 	ProviderContext,
+	RepositoryConfig,
 	ResourceKind,
 	ResourceRef,
 	ResourceReport,

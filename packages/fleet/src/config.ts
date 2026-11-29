@@ -54,7 +54,7 @@ export interface SiteEntry {
 	project?: string;
 	/** `repo` layout: URL of the site's repository. */
 	repository?: string;
-	/** `repo` layout: the branch update pull requests target (default: the repository's default branch). */
+	/** `repo` layout: the branch the site's commits go to and update pull requests target (default: the repository's default branch). */
 	ref?: string;
 	/**
 	 * `repo` layout: the template `provision` fills an empty repository from,

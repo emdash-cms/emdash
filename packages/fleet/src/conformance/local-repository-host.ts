@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -36,6 +36,8 @@ export interface LocalRepositoryHostOptions {
 	credentialEnv?: string[];
 	/** `false`: a host without pull requests, like the plain Git host. Default: `true`. */
 	pullRequests?: boolean;
+	/** `false`: a host that creates no repositories, like the plain Git host. Default: `true`. */
+	createRepositories?: boolean;
 }
 
 interface StoredPullRequest {
@@ -51,6 +53,8 @@ interface StoredPullRequest {
 
 // Two sites of one wave change the pull requests at the same time.
 const storeQueues = new Map<string, Promise<unknown>>();
+// Two runs of one site create its repository at the same time.
+const creations = new Map<string, Promise<void>>();
 
 // An inherited GIT_DIR or GIT_WORK_TREE, as a Git hook or `git rebase --exec` sets
 // them, would point every command here at the repository of whoever runs the tests.
@@ -181,6 +185,66 @@ export class LocalGitHost {
 		} finally {
 			await rm(work, { recursive: true, force: true });
 		}
+	}
+
+	/**
+	 * Makes a branch refuse every push, as a protected branch does, or lets it
+	 * take pushes again.
+	 */
+	async protectBranch(path: string, branch: string, on = true): Promise<void> {
+		const hook = join(this.directory(path), "hooks", "pre-receive");
+		if (!on) {
+			await rm(hook, { force: true });
+			await rm(join(dirname(hook), "protected-branches"), { force: true });
+			return;
+		}
+		await mkdir(dirname(hook), { recursive: true });
+		const list = join(dirname(hook), "protected-branches");
+		const branches = new Set([
+			...(await readFile(list, "utf8").catch(() => "")).split("\n").filter(Boolean),
+			`refs/heads/${branch}`,
+		]);
+		await writeFile(list, `${[...branches].join("\n")}\n`);
+		await writeFile(
+			hook,
+			`#!/bin/sh\nwhile read old new ref; do\n\tif grep -qxF "$ref" "$(dirname "$0")/protected-branches"; then\n\t\techo "protected branch: \${ref#refs/heads/} takes changes through a pull request" >&2\n\t\texit 1\n\tfi\ndone\n`,
+		);
+		await chmod(hook, 0o755);
+	}
+
+	/** Every commit of a branch, newest first: its ID, tree and whole message. */
+	async commits(
+		path: string,
+		branch: string,
+	): Promise<{ sha: string; tree: string; message: string }[]> {
+		const log = await localGit([
+			"--git-dir",
+			this.directory(path),
+			"log",
+			"--format=%H%x1f%T%x1f%B%x00",
+			`refs/heads/${branch}`,
+		]);
+		return log
+			.split("\0")
+			.map((record) => record.trim())
+			.filter((record) => record !== "")
+			.map((record) => {
+				const [sha = "", tree = "", message = ""] = record.split("\x1f");
+				return { sha, tree, message: message.trim() };
+			});
+	}
+
+	/** The paths of every file on a branch. */
+	async files(path: string, branch: string): Promise<string[]> {
+		const names = await localGit([
+			"--git-dir",
+			this.directory(path),
+			"ls-tree",
+			"-r",
+			"--name-only",
+			`refs/heads/${branch}`,
+		]);
+		return names === "" ? [] : names.split("\n");
 	}
 
 	/** The commit a branch points at, or `undefined` when the repository has no such branch. */
@@ -352,6 +416,7 @@ class LocalRepositoryHost implements RepositoryHost {
 	readonly #context: RepositoryHostContext | undefined;
 	ensurePullRequest?: RepositoryHost["ensurePullRequest"];
 	pullRequest?: RepositoryHost["pullRequest"];
+	createRepository?: RepositoryHost["createRepository"];
 
 	constructor(options: LocalRepositoryHostOptions, context?: RepositoryHostContext) {
 		this.#options = options;
@@ -362,6 +427,9 @@ class LocalRepositoryHost implements RepositoryHost {
 		if (options.pullRequests !== false) {
 			this.ensurePullRequest = (site, input) => this.#ensure(site, input);
 			this.pullRequest = (site, branch) => this.#newest(site, branch);
+		}
+		if (options.createRepositories !== false) {
+			this.createRepository = (site) => this.#create(site);
 		}
 	}
 
@@ -405,6 +473,23 @@ class LocalRepositoryHost implements RepositoryHost {
 			defaultBranch: DEFAULT_BRANCH,
 			empty: heads === "",
 		};
+	}
+
+	async #create(site: SiteSpec): Promise<RepositoryRef> {
+		const path = this.#path(site);
+		const directory = this.#platform.directory(path);
+		let creating = creations.get(directory);
+		if (!creating) {
+			creating = existsSync(directory) ? Promise.resolve() : this.#platform.createRepository(path);
+			creations.set(directory, creating);
+			void creating.finally(() => creations.delete(directory)).catch(() => {});
+		}
+		await creating;
+		const created = await this.findRepository(site);
+		if (!created) {
+			throw new RepositoryHostError("HOST_ERROR", `Couldn't create ${this.#platform.url(path)}.`);
+		}
+		return created;
 	}
 
 	#state(pull: StoredPullRequest): PullRequestState {

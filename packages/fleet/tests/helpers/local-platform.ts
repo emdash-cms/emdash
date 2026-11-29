@@ -24,6 +24,9 @@ export function localHarness(overrides: Partial<LocalProviderOptions> = {}): Con
 				async prepareProject(_projectDir, build) {
 					options.otherStorage = [build.otherStorage];
 				},
+				async prepareRepositoryProject(_projectDir, build) {
+					options.otherStorage = [build.otherStorage];
+				},
 				exhaustSchedules() {
 					options.maxSchedules = 0;
 				},

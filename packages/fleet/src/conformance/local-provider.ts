@@ -14,6 +14,7 @@ import {
 	type FleetProvider,
 	type LimitReport,
 	type ProviderContext,
+	type RepositoryConfig,
 	type ResourceKind,
 	type ResourceRef,
 	type ResourceReport,
@@ -67,6 +68,8 @@ interface LocalDeployConfig {
 }
 
 const SCHEDULE = "every minute";
+/** The deployment config the local provider writes into a `repo` site's project. */
+const REPOSITORY_CONFIG = "emdash-local.json";
 const EMPTY_PLATFORM: LocalPlatform = {
 	databases: {},
 	mediaStorage: {},
@@ -294,6 +297,41 @@ class LocalProvider implements FleetProvider {
 			writeFileSync(path, text);
 		}
 		return { path };
+	}
+
+	async writeRepositoryConfig(site: SiteSpec, projectDir: string): Promise<RepositoryConfig> {
+		const otherStorage = (this.#options.otherStorage ?? [])
+			.filter((binding) => !site.sharedBindings?.includes(binding))
+			.map((binding) =>
+				this.#ensure("otherStorage", "otherStorage", otherStorageName(site, binding), binding),
+			);
+		const platform = readPlatform(this.#root);
+		const config = {
+			name: site.names.deployment,
+			database: {
+				name: site.names.database,
+				id: platform.databases[site.names.database] ?? "<database id>",
+			},
+			mediaStorage: site.names.mediaStorage,
+			otherStorage: Object.fromEntries(otherStorage.map((ref) => [ref.binding, ref.name])),
+			...(platform.domains[site.names.domain] === site.names.deployment
+				? { domain: site.names.domain }
+				: {}),
+		};
+		const path = join(projectDir, REPOSITORY_CONFIG);
+		const text = `${JSON.stringify(config, null, "\t")}\n`;
+		if (existsSync(path) && readFileSync(path, "utf8") === text) {
+			return { files: [], otherStorage };
+		}
+		if (this.#run.dryRun) this.#run.log(`write ${REPOSITORY_CONFIG}\n${text}`);
+		else writeFileSync(path, text);
+		return { files: [REPOSITORY_CONFIG], otherStorage };
+	}
+
+	pipelineSetup(site: SiteSpec): string[] {
+		return [
+			`The pipeline deploys ${site.names.deployment} with a token of its own in ${this.credentialEnv[0] ?? "its secrets"}.`,
+		];
 	}
 
 	async migrationTarget(site: SiteSpec, _configPath: string): Promise<string[]> {

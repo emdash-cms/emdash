@@ -278,7 +278,11 @@ function formatStatus(result: StatusResult, configPath: string): string {
 	return open.length === 0 ? table : [table, "", "Open update pull requests:", ...open].join("\n");
 }
 
-function formatSites(result: CommandResult<SiteResult & { signInLink?: string }>): string {
+function formatSites(
+	result: CommandResult<
+		SiteResult & { signInLink?: string; repository?: string; handover?: string[] }
+	>,
+): string {
 	const lines = [
 		formatTable([
 			["KEY", "STATUS", "NOTE"],
@@ -295,6 +299,13 @@ function formatSites(result: CommandResult<SiteResult & { signInLink?: string }>
 	];
 	for (const site of result.sites) {
 		if (site.signInLink) lines.push("", `Sign-in link for ${site.key}:`, site.signInLink);
+		if (site.handover) {
+			lines.push(
+				"",
+				`Later deploys of ${site.key} come from ${printable(site.repository)}, not from this tool. What is left to set up:`,
+				...site.handover.map((item) => `  - ${oneLine(item)}`),
+			);
+		}
 	}
 	return lines.join("\n");
 }
@@ -454,6 +465,18 @@ const provisionCommand = defineCommand({
 		title: { type: "string", valueHint: "text", description: "The site's title" },
 		tagline: { type: "string", valueHint: "text", description: "The site's tagline" },
 		...signInArgs,
+		template: {
+			type: "string",
+			valueHint: "template",
+			description:
+				"repo layout: the template for an empty repository, such as github:<owner>/<repo>/<directory>#<ref> (default: the entry's template)",
+		},
+		"pass-env": {
+			type: "string",
+			valueHint: "name",
+			description:
+				"repo layout: pass this environment variable on to the install and the build of the new checkout, such as a private registry's token (repeatable)",
+		},
 		"dry-run": {
 			type: "boolean",
 			description: "Show what the command would do, and change nothing",
@@ -463,6 +486,8 @@ const provisionCommand = defineCommand({
 		const fleet = await loadFleetConfig({ config: args.config });
 		const output = args.json ? process.stderr : process.stdout;
 		const result = await provision(fleet, siteKey(data), {
+			template: args.template,
+			passEnv: repeated(data, "pass-env"),
 			env: await loadEnv(fleet, data),
 			admin: args.admin,
 			title: args.title,

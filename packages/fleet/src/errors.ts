@@ -24,6 +24,11 @@ export type FleetUsageErrorCode =
 	| "COMMIT_AUTHOR_MISSING"
 	| "GIT_MISSING"
 	| "REPOSITORY_SHARED"
+	| "REPOSITORY_REQUIRED"
+	| "REPOSITORY_NOT_FOUND"
+	| "REPOSITORY_NOT_OWNED"
+	| "REPOSITORY_MISMATCH"
+	| "TEMPLATE_REQUIRED"
 	| "WAVE_SIZE_INVALID"
 	| "ORDER_FILE_UNREADABLE"
 	| "ORDER_FILE_INVALID"
@@ -36,7 +41,7 @@ export type FleetUsageErrorCode =
 /**
  * A command stopped before it changed anything: a wrong selection or option,
  * an env file it won't read, a missing provider, credential or build, a limit
- * reached, or a site that isn't this fleet's to change.
+ * reached, or a site or repository that isn't this fleet's to change.
  */
 export class FleetUsageError extends Error {
 	override readonly name = "FleetUsageError";

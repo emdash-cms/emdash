@@ -34,6 +34,13 @@ export interface ConformancePlatform {
 	 * database, media and session bindings.
 	 */
 	prepareProject(projectDir: string, options: { otherStorage: string }): Promise<void>;
+	/**
+	 * Writes the project source that the provider's `writeRepositoryConfig`
+	 * edits into an empty directory, as a template for a `repo` site holds it,
+	 * with the same storage bindings as `prepareProject`. Omit for a provider
+	 * without `writeRepositoryConfig`.
+	 */
+	prepareRepositoryProject?(projectDir: string, options: { otherStorage: string }): Promise<void>;
 	/** Leaves the platform without a schedule for one more site. Omit when it has no such limit. */
 	exhaustSchedules?(): Promise<void> | void;
 	cleanup?(): Promise<void> | void;

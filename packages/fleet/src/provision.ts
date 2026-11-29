@@ -28,6 +28,7 @@ import {
 	type ResourceReport,
 	type SiteSpec,
 } from "./provider.js";
+import { provisionRepoSite } from "./provision-repo.js";
 import { createRedactor, errorMessage, type Redactor } from "./redact.js";
 import {
 	commandResult,
@@ -44,6 +45,7 @@ import {
 	type SiteDatabaseState,
 } from "./site-database.js";
 import { HEALTH_PATH, healthSchema, send } from "./site-http.js";
+import type { TemplateSource } from "./template.js";
 import { fetchThroughZone, withZoneFallback } from "./zone-dns.js";
 
 export const ENCRYPTION_KEY_SECRET = "EMDASH_ENCRYPTION_KEY";
@@ -69,6 +71,8 @@ export interface CommandDependencies {
 	/** Default: `emdash migrate` from the project, as its own process. */
 	migrator?: Migrator;
 	sleep?: (milliseconds: number) => Promise<void>;
+	/** Downloads a `repo` site's template. Default: giget. */
+	templates?: TemplateSource;
 }
 
 export interface SiteSetupOptions {
@@ -104,12 +108,23 @@ export interface RunOptions {
 export interface ProvisionOptions extends SiteSetupOptions, RunOptions {
 	/** Create nothing, run no migration and write no database row. */
 	dryRun?: boolean;
+	/** `repo` layout: the template for an empty repository, in place of the entry's `template`. */
+	template?: string;
+	/**
+	 * `repo` layout: variables the install and the build of a new checkout get
+	 * besides the standard ones, such as a private registry's token.
+	 */
+	passEnv?: readonly string[];
 }
 
 export interface ProvisionedSite extends SiteResult {
 	url: string;
 	/** Only with `signInLink`, and only while the Admin has no passkey. */
 	signInLink?: string;
+	/** `repo` layout: the site's repository. */
+	repository?: string;
+	/** `repo` layout: what the operator still sets up so later deploys run, one item each. */
+	handover?: string[];
 }
 
 export interface SiteRun {
@@ -222,7 +237,7 @@ async function chosenAdmin(db: Kysely<Database>, spec: SiteSpec, email: string) 
 }
 
 /** Whether setup still has work: it isn't complete, or it ended before the Admin existed. */
-function needsSetup(state: SiteDatabaseState | undefined): boolean {
+export function needsSetup(state: SiteDatabaseState | undefined): boolean {
 	return !state?.setupComplete || state.users.length === 0;
 }
 
@@ -321,6 +336,8 @@ export interface SiteBuild {
 	build: ProjectBuild;
 	/** The deployment config that **migrate** and **deploy** run with. */
 	configPath: string;
+	/** The environment of `emdash migrate`. Default: the tool's own, with the provider's credentials. */
+	migrationEnv?: Record<string, string>;
 }
 
 /** What **deploy** and the steps before it leave for the rest of the run. */
@@ -546,27 +563,36 @@ export function recordOtherStorage(
 	);
 }
 
-/** The steps **migrate**, **setup**, **deploy** and **schedule**, from a build of the site's project. */
+/**
+ * The steps **migrate**, **setup**, **deploy** and **schedule**, from a build
+ * of the site's project. A site that is set up and deployed needs no build.
+ */
 export async function deploySite(
 	provisioning: Provisioning,
-	{ build, configPath }: SiteBuild,
+	siteBuild: SiteBuild | undefined,
 ): Promise<DeployedSite> {
 	const { fleet, site, spec, provider, env, redact, dryRun, setup } = provisioning.run;
 	const { record, report, needsKey, suppliedKey } = provisioning;
 
+	const built = (): SiteBuild => {
+		if (!siteBuild) throw new Error("The site isn't deployed yet, and the run has no build of it.");
+		return siteBuild;
+	};
+
 	provisioning.begin("migrate");
-	const target = await provider.migrationTarget(spec, configPath);
+	const target = siteBuild ? await provider.migrationTarget(spec, siteBuild.configPath) : [];
 	if (report.found.deployment && !needsKey) {
 		record("migrate", "skipped", "the site is deployed, and `deploy` migrates a deployed site");
 	} else if (dryRun) {
 		record("migrate", "skipped", "would apply the pending core migrations");
 	} else {
+		const { build, migrationEnv } = built();
 		const migrator = provisioning.run.dependencies.migrator ?? cliMigrator;
 		const migration = {
 			site: spec,
 			projectDir: build.projectDir,
 			target,
-			env: childEnvironment(fleet, env, provider.credentialEnv),
+			env: migrationEnv ?? childEnvironment(fleet, env, provider.credentialEnv),
 		};
 		const pending = await migrator.status(migration);
 		if (pending.pending === 0) {
@@ -616,6 +642,7 @@ export async function deploySite(
 				);
 			}
 			const adminOnly = state.setupComplete;
+			const { build } = built();
 			await writeProvisionedMarker(db, spec);
 			const seed = resolveSeed(build.projectDir);
 			const title = setup.title ?? seed.seed.settings?.title ?? spec.key;
@@ -688,7 +715,7 @@ export async function deploySite(
 		redact.add(key);
 		const deployed = await provider.deploy(
 			spec,
-			configPath,
+			built().configPath,
 			key ? { [ENCRYPTION_KEY_SECRET]: key } : undefined,
 		);
 		deploymentId = deployed.deploymentId;
@@ -717,7 +744,7 @@ export async function deploySite(
 /** The steps **health** and **sign-in-link**. Returns what they add to the site's result. */
 export async function completeSite(
 	provisioning: Provisioning,
-	build: ProjectBuild,
+	build: ProjectBuild | undefined,
 	deployed: DeployedSite,
 ): Promise<Partial<ProvisionedSite>> {
 	const { run, record } = provisioning;
@@ -727,9 +754,13 @@ export async function completeSite(
 
 	provisioning.begin("health");
 	if (dryRun) {
-		record("health", "skipped", `would wait for ${site.url} to report emdash ${build.version}`);
+		record(
+			"health",
+			"skipped",
+			`would wait for ${site.url} to report ${build ? `emdash ${build.version}` : "the build's version"}`,
+		);
 	} else {
-		const version = deployedNow ? build.version : undefined;
+		const version = deployedNow ? build?.version : undefined;
 		const expected = `${version ? `emdash ${version}, ` : ""}deployment ${shortId(deploymentId)}`;
 		const reach = withZoneFallback(
 			run.dependencies.fetch ?? globalThis.fetch,
@@ -786,7 +817,7 @@ export async function completeSite(
 	}
 
 	return {
-		...(deployedNow || dryRun ? { version: build.version } : {}),
+		...(build && (deployedNow || dryRun) ? { version: build.version } : {}),
 		...(dryRun ? {} : { deploymentId }),
 		...(signInLink ? { signInLink } : {}),
 	};
@@ -864,18 +895,15 @@ export async function provision(
 	const env = options.env ?? process.env;
 	const dryRun = options.dryRun === true;
 	const redact = createRedactor();
+	if (site.layout === "repo") {
+		return commandResult("provision", [await provisionRepoSite(fleet, site, options)]);
+	}
 	const { provider, credentials } = requireProvider(fleet, "provision", {
 		env,
 		dryRun,
 		log: (line) => options.log?.(redact(line)),
 	});
 	for (const credential of credentials) redact.add(credential);
-	if (site.layout !== "shared") {
-		throw new FleetUsageError(
-			"LAYOUT_UNSUPPORTED",
-			`"${key}" has the repo layout, which this version of emdash-fleet can't provision yet.`,
-		);
-	}
 	const provisioned = await provisionSharedSite({
 		fleet,
 		site,
