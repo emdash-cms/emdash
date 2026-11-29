@@ -16,6 +16,7 @@ interface FakeRepository {
 	defaultBranch: string;
 	branches: Map<string, string>;
 	pulls: FakePull[];
+	private?: boolean;
 }
 
 export interface RecordedCall {
@@ -45,7 +46,8 @@ function notFound(): Response {
  * the routes, parameters and errors of GitHub's documentation, and refuses a
  * request GitHub would refuse: one without the token, a user agent or an
  * Accept header, a pull request for a branch that doesn't exist, a second
- * open pull request from one branch into the same base.
+ * open pull request from one branch into the same base, a second repository
+ * of one name.
  */
 export class FakeGitHub {
 	readonly repositories = new Map<string, FakeRepository>();
@@ -57,6 +59,12 @@ export class FakeGitHub {
 	/** A fine-grained personal access token can't read check runs. */
 	checkRunsReadable = true;
 	statusesReadable = true;
+	/** The organizations the token's user belongs to. */
+	readonly organizations = new Set(["example-agency"]);
+	/** The account the token belongs to. */
+	login = "harbour-dev";
+	/** A token without the Administration permission can't create repositories. */
+	repositoriesCreatable = true;
 	/** Answers the next request with this response, once. */
 	next: Response | undefined;
 	/** Repositories that were renamed: GitHub redirects their old name. */
@@ -169,7 +177,62 @@ export class FakeGitHub {
 		};
 	}
 
+	#create(owner: string, body: unknown): Response {
+		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the request body of this route
+		const input = (body ?? {}) as { name?: string; private?: boolean; auto_init?: boolean };
+		if (!this.repositoriesCreatable) {
+			return json(403, {
+				message: "Resource not accessible by personal access token",
+				documentation_url: "https://docs.github.com/rest/repos/repos",
+				status: "403",
+			});
+		}
+		const invalid = (message: string) =>
+			json(422, {
+				message: "Repository creation failed.",
+				errors: [{ resource: "Repository", code: "custom", field: "name", message }],
+				documentation_url: "https://docs.github.com/rest/repos/repos",
+				status: "422",
+			});
+		if (!input.name) return invalid("name is too short (minimum is 1 character)");
+		const repository = `${owner}/${input.name}`;
+		const taken = [...this.repositories.keys()].some(
+			(existing) => existing.toLowerCase() === repository.toLowerCase(),
+		);
+		if (taken) return invalid("name already exists on this account");
+		const branches = new Map<string, string>();
+		if (input.auto_init) branches.set("main", this.#commit(`${repository}:main`));
+		this.repositories.set(repository, {
+			defaultBranch: "main",
+			branches,
+			pulls: [],
+			private: input.private ?? false,
+		});
+		return json(201, {
+			name: input.name,
+			full_name: repository,
+			private: input.private ?? false,
+			html_url: `https://github.com/${repository}`,
+			clone_url: `https://github.com/${repository}.git`,
+			default_branch: "main",
+			size: 0,
+		});
+	}
+
 	#route(method: string, url: URL, body: unknown): Response {
+		if (method === "GET" && url.pathname === "/user") {
+			return json(200, { login: this.login, type: "User" });
+		}
+		if (method === "POST" && url.pathname === "/user/repos") {
+			return this.#create(this.login, body);
+		}
+		const organization = /^\/orgs\/([^/]+)\/repos$/.exec(url.pathname)?.[1];
+		if (method === "POST" && organization !== undefined) {
+			const known = [...this.organizations].find(
+				(name) => name.toLowerCase() === organization.toLowerCase(),
+			);
+			return known ? this.#create(known, body) : notFound();
+		}
 		const match = /^\/repos\/([^/]+)\/([^/]+)(\/.*)?$/.exec(url.pathname);
 		if (!match) return notFound();
 		const [, owner, name, rest = ""] = match;
