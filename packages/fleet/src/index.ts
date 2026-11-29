@@ -67,6 +67,8 @@ export { orderSites, readSiteOrder, runWaves } from "./waves.js";
 export type { ReadSiteOrderOptions, WaveOptions, WaveRun } from "./waves.js";
 export { git } from "./hosts/git.js";
 export type { GitHostOptions } from "./hosts/git.js";
+export { github } from "./hosts/github.js";
+export type { GitHubOptions } from "./hosts/github.js";
 export { RepositoryHostError } from "./repository-host.js";
 export type {
 	GitCredentials,
