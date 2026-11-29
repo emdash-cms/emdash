@@ -168,7 +168,7 @@ msgstr "\"{0}\" akan dihapus dari area widget ini. Tindakan ini tidak dapat diba
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1103
 msgid "(edited)"
-msgstr ""
+msgstr "(disunting)"
 
 #: packages/admin/src/components/OptionalLabel.tsx:14
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:15
@@ -678,7 +678,7 @@ msgstr "{count, plural, other {# blok}}"
 
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:60
 msgid "{count, plural, one {# comment thread on {label}} other {# comment threads on {label}}}"
-msgstr ""
+msgstr "{count, plural, other {# utas komentar di {label}}}"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:420
 msgid "{count, plural, one {# entry} other {# entries}}"
@@ -742,7 +742,7 @@ msgstr "{hiddenCount, plural, other {Tampilkan # lainnya}}"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:890
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
-msgstr ""
+msgstr "{hiddenReplies, plural, other {# balasan}}"
 
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:44
 msgid "{host} does not resolve to a public address"
@@ -1596,7 +1596,7 @@ msgstr "Tambahkan takarir"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:651
 msgid "Add a comment. Type @ to mention someone."
-msgstr ""
+msgstr "Tambahkan komentar. Ketik @ untuk menyebutkan seseorang."
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:334
 msgid "Add a detail every byline can fill in, such as a job title."
@@ -3568,7 +3568,7 @@ msgstr "Klik untuk menyalin"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:119
 msgid "visualEditing.close"
-msgstr ""
+msgstr "Tutup"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:275
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:324
@@ -3734,7 +3734,7 @@ msgstr "Kata kunci yang dipisahkan koma untuk pencarian."
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:115
 msgid "visualEditing.comment"
-msgstr ""
+msgstr "Komentar"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:98
 #: packages/admin/src/components/comments/CommentInbox.tsx:357
@@ -3750,16 +3750,16 @@ msgstr "Komentar"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1044
 msgid "Comment actions"
-msgstr ""
+msgstr "Tindakan komentar"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:120
 msgid "visualEditing.commentDeleted"
-msgstr ""
+msgstr "Komentar dihapus"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1099
 msgid "Comment deleted"
-msgstr ""
+msgstr "Komentar dihapus"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:59
 msgid "Comment Detail"
@@ -3767,32 +3767,32 @@ msgstr "Rincian Komentar"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:294
 msgid "Comment not deleted"
-msgstr ""
+msgstr "Komentar tidak dihapus"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:247
 #: packages/admin/src/components/editorial/useEditorialComments.ts:255
 #: packages/admin/src/components/editorial/useEditorialComments.ts:283
 msgid "Comment not saved"
-msgstr ""
+msgstr "Komentar tidak disimpan"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:102
 msgid "visualEditing.commentOnField"
-msgstr ""
+msgstr "Komentari {field}"
 
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:49
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:50
 msgid "Comment on {label}"
-msgstr ""
+msgstr "Komentar di {label}"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
-msgstr ""
+msgstr "Komentari seluruh kolom sebagai gantinya."
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:101
 msgid "visualEditing.commentOnEntry"
-msgstr ""
+msgstr "Komentari entri ini"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:35
 #: packages/admin/src/components/settings/transfer/labels.ts:89
@@ -3801,7 +3801,7 @@ msgstr "Reaksi komentar"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:802
 msgid "Comment thread"
-msgstr ""
+msgstr "Utas komentar"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:194
 #: packages/admin/src/components/ContentTypeEditor.tsx:702
@@ -3816,11 +3816,11 @@ msgstr "Komentar"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:511
 msgid "Comments couldn’t be loaded"
-msgstr ""
+msgstr "Komentar tidak dapat dimuat"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:512
 msgid "Comments couldn’t be refreshed"
-msgstr ""
+msgstr "Komentar tidak dapat dimuat ulang"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:759
 msgid "Comments from logged-in CMS users are approved automatically"
@@ -3829,22 +3829,22 @@ msgstr "Komentar dari pengguna CMS yang masuk disetujui secara otomatis"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:112
 msgid "visualEditing.commentsOnField"
-msgstr ""
+msgstr "Komentar di {field}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:107
 msgid "visualEditing.commentsOnFieldCount"
-msgstr ""
+msgstr "Komentar di {field}: {count} terbuka"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:111
 msgid "visualEditing.commentsOnEntry"
-msgstr ""
+msgstr "Komentar di entri ini"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:103
 msgid "visualEditing.commentsOnEntryCount"
-msgstr ""
+msgstr "Komentar di entri ini: {count} terbuka"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:642
 msgid "Comments with this status will appear here."
@@ -4274,7 +4274,7 @@ msgstr "Tidak dapat memuat kolom byline."
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.commentsLoadFailed"
-msgstr ""
+msgstr "Tidak dapat memuat komentar"
 
 #: packages/admin/src/components/ContentPickerModal.tsx:280
 msgid "Couldn't load content."
@@ -4339,7 +4339,7 @@ msgstr "Tidak dapat menyimpan bilah samping Anda"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:131
 msgid "visualEditing.commentActionFailed"
-msgstr ""
+msgstr "Tidak dapat menyimpan. Coba lagi."
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:368
 msgid "Couldn’t search bylines."
@@ -4943,7 +4943,7 @@ msgstr "Hapus kolom"
 #: packages/admin/src/components/editorial/MarginComments.tsx:955
 #: packages/admin/src/components/editorial/MarginComments.tsx:1065
 msgid "Delete comment"
-msgstr ""
+msgstr "Hapus komentar"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:461
 msgid "Delete Comment?"
@@ -5044,7 +5044,7 @@ msgstr "Hapus Taksonomi"
 #: packages/admin/src/components/editorial/MarginComments.tsx:938
 #: packages/admin/src/components/editorial/MarginComments.tsx:1074
 msgid "Delete thread"
-msgstr ""
+msgstr "Hapus utas"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:336
 #: packages/admin/src/components/editor/VideoNode.tsx:337
@@ -5071,11 +5071,11 @@ msgstr "{name} dihapus"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:121
 msgid "visualEditing.deletedUser"
-msgstr ""
+msgstr "Pengguna terhapus"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1011
 msgid "Deleted user"
-msgstr ""
+msgstr "Pengguna terhapus"
 
 #. placeholder {0}: taxonomyDef.label
 #: packages/admin/src/components/TaxonomyManager.tsx:1429
@@ -5207,7 +5207,7 @@ msgstr "Destruktif"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:825
 msgid "Detached"
-msgstr ""
+msgstr "Terlepas"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1164
 #: packages/admin/src/components/MediaDetailPanel.tsx:1206
@@ -5739,7 +5739,7 @@ msgstr "Sunting takarir"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1090
 msgid "Edit comment"
-msgstr ""
+msgstr "Sunting komentar"
 
 #: packages/admin/src/router.tsx:1112
 msgid "Edit content"
@@ -6571,7 +6571,7 @@ msgstr "Gagal menambahkan istilah ke entri"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:121
 msgid "Failed to add the comment"
-msgstr ""
+msgstr "Gagal menambahkan komentar"
 
 #: packages/admin/src/lib/api/import.ts:386
 msgid "Failed to analyze file"
@@ -6817,11 +6817,11 @@ msgstr "Gagal menghapus istilah"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:180
 msgid "Failed to delete the comment"
-msgstr ""
+msgstr "Gagal menghapus komentar"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:152
 msgid "Failed to delete the thread"
-msgstr ""
+msgstr "Gagal menghapus utas"
 
 #: packages/admin/src/lib/api/widgets.ts:146
 msgid "Failed to delete widget"
@@ -6875,7 +6875,7 @@ msgstr "Gagal menduplikasi konten"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:166
 msgid "Failed to edit the comment"
-msgstr ""
+msgstr "Gagal menyunting komentar"
 
 #: packages/admin/src/lib/api/settings.ts:114
 msgid "Failed to email users"
@@ -7157,7 +7157,7 @@ msgstr "Gagal mengambil komponen widget"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:111
 msgid "Failed to find people to mention"
-msgstr ""
+msgstr "Gagal menemukan orang untuk disebutkan"
 
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:263
 msgid "Failed to generate preview"
@@ -7236,7 +7236,7 @@ msgstr "Gagal memuat byline: {0}"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:95
 msgid "Failed to load comments"
-msgstr ""
+msgstr "Gagal memuat komentar"
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:203
 #: packages/admin/src/components/settings/EmailSettings.tsx:204
@@ -7420,7 +7420,7 @@ msgstr "Gagal mengganti gambar media"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:133
 msgid "Failed to reply"
-msgstr ""
+msgstr "Gagal membalas"
 
 #: packages/admin/src/router.tsx:754
 msgid "Failed to restore"
@@ -7577,7 +7577,7 @@ msgstr "Gagal memperbarui koleksi"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:191
 msgid "Failed to update comment positions"
-msgstr ""
+msgstr "Gagal memperbarui posisi komentar"
 
 #: packages/admin/src/lib/api/comments.ts:104
 msgid "Failed to update comment status"
@@ -7647,7 +7647,7 @@ msgstr "Gagal memperbarui istilah"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:145
 msgid "Failed to update the thread"
-msgstr ""
+msgstr "Gagal memperbarui utas"
 
 #: packages/admin/src/lib/api/users.ts:112
 msgid "Failed to update user"
@@ -8070,7 +8070,7 @@ msgstr "Tayangkan {countdown}"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:905
 msgid "Go to block"
-msgstr ""
+msgstr "Pergi ke blok"
 
 #: packages/admin/src/components/WordPressImport.tsx:2527
 #: packages/admin/src/router.tsx:4193
@@ -8083,7 +8083,7 @@ msgstr "Pergi ke masuk"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:905
 msgid "Go to text"
-msgstr ""
+msgstr "Pergi ke teks"
 
 #: packages/admin/src/components/BlocksField.tsx:1028
 msgid "Go to the next problem"
@@ -8238,7 +8238,7 @@ msgstr "Tersembunyi dari mesin pencarian hingga Anda tayang langsung"
 #: packages/admin/src/components/ContentEditor.tsx:3015
 #: packages/admin/src/components/ContentEditor.tsx:3016
 msgid "Hide comments"
-msgstr ""
+msgstr "Sembunyikan komentar"
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:119
 msgid "Hide earlier entries"
@@ -8255,7 +8255,7 @@ msgstr "Sembunyikan dari mesin pencarian"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:487
 msgid "Hide resolved"
-msgstr ""
+msgstr "Sembunyikan yang diselesaikan"
 
 #: packages/admin/src/components/SettingsPanelToggle.tsx:222
 msgid "Hide settings"
@@ -8936,7 +8936,7 @@ msgstr "Bingkai terisolasi"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:564
 msgid "It can once someone who may edit the entry saves it."
-msgstr ""
+msgstr "Blok ini dapat dikomentari setelah seseorang yang dapat menyunting entri menyimpannya."
 
 #: packages/admin/src/components/ContentEditor.tsx:3118
 msgid "It has formatting this editor can’t keep."
@@ -10814,7 +10814,7 @@ msgstr "Tidak ada moderasi (setujui otomatis semua)"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:113
 msgid "visualEditing.noOpenComments"
-msgstr ""
+msgstr "Tidak ada komentar terbuka"
 
 #: packages/admin/src/components/MenuEditor.tsx:482
 msgid "No parent (top level)"
@@ -11073,17 +11073,17 @@ msgstr "Nyala"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:125
 msgid "visualEditing.onQuote"
-msgstr ""
+msgstr "Pada “{quote}”"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:124
 msgid "visualEditing.onField"
-msgstr ""
+msgstr "Pada {field}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.onBlock"
-msgstr ""
+msgstr "Pada blok"
 
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:192
 msgid "On Cloudflare Workers, the check can fail because a Worker may be unable to reach its own domain. Open the new address in your browser and confirm it stays on that address and shows this site before choosing to use it anyway."
@@ -11562,7 +11562,7 @@ msgstr "Orang ditampilkan secara publik pada postingan ini."
 
 #: packages/admin/src/components/editorial/mentions.tsx:308
 msgid "People to mention"
-msgstr ""
+msgstr "Orang untuk disebutkan"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:128
 msgid "Per page"
@@ -12664,7 +12664,7 @@ msgstr "Ganti nama map ini, atau hapus itu."
 #: packages/admin/src/components/editorial/MarginComments.tsx:847
 #: packages/admin/src/components/editorial/MarginComments.tsx:848
 msgid "Reopen"
-msgstr ""
+msgstr "Buka kembali"
 
 #: packages/admin/src/components/ContentTypeList.tsx:213
 msgid "Reorder"
@@ -12796,17 +12796,17 @@ msgstr "Mengganti asli..."
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:117
 msgid "visualEditing.reply"
-msgstr ""
+msgstr "Balas"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:916
 #: packages/admin/src/components/editorial/MarginComments.tsx:917
 #: packages/admin/src/components/editorial/MarginComments.tsx:918
 msgid "Reply"
-msgstr ""
+msgstr "Balas"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:917
 msgid "Reply to reopen"
-msgstr ""
+msgstr "Balas untuk membuka kembali"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:120
 msgid "Reply to:"
@@ -12941,12 +12941,12 @@ msgstr "Ubah ukuran panel pengaturan"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:118
 msgid "visualEditing.resolve"
-msgstr ""
+msgstr "Selesaikan"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:847
 #: packages/admin/src/components/editorial/MarginComments.tsx:848
 msgid "Resolve"
-msgstr ""
+msgstr "Selesaikan"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:492
 msgid "Resolve the blockers to continue."
@@ -12954,7 +12954,7 @@ msgstr "Selesaikan hambatan untuk melanjutkan."
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:826
 msgid "Resolved"
-msgstr ""
+msgstr "Diselesaikan"
 
 #: packages/admin/src/components/RegistryPluginIdentity.tsx:100
 msgid "Resolving publisher handle..."
@@ -13979,12 +13979,12 @@ msgstr "Pilih tabel"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:560
 msgid "Select text and press Comment, or comment on the whole entry."
-msgstr ""
+msgstr "Pilih teks dan tekan Komentar, atau komentar di seluruh entri."
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
 #: packages/admin/src/components/editorial/useEditorialComments.ts:567
 msgid "Select text within one paragraph to comment on it"
-msgstr ""
+msgstr "Pilih teks dalam satu paragraf untuk mengomentarinya"
 
 #: packages/admin/src/components/ContentList.tsx:722
 msgid "Select up to 50 posts at a time."
@@ -14034,7 +14034,7 @@ msgstr "Pilihan"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:3897
 msgid "Selection actions"
-msgstr ""
+msgstr "Tindakan pemilihan"
 
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:219
@@ -14266,7 +14266,7 @@ msgstr "Tampilkan perubahan"
 #: packages/admin/src/components/ContentEditor.tsx:3016
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:71
 msgid "Show comments"
-msgstr ""
+msgstr "Tampilkan komentar"
 
 #: packages/admin/src/components/Widgets.tsx:162
 msgid "Show count"
@@ -14290,7 +14290,7 @@ msgstr "Tampilkan jumlah postingan"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:487
 msgid "Show resolved"
-msgstr ""
+msgstr "Tampilkan yang diselesaikan"
 
 #: packages/admin/src/components/SettingsPanelToggle.tsx:222
 msgid "Show settings"
@@ -15136,11 +15136,11 @@ msgstr "Pemformatan teks"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:569
 msgid "Text here can’t take a comment"
-msgstr ""
+msgstr "Teks di sini tidak dapat dikomentari"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:561
 msgid "That selection is too long to comment on"
-msgstr ""
+msgstr "Pilihan itu terlalu panjang untuk dikomentari"
 
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:42
 msgid "That time does not exist in your time zone"
@@ -15631,7 +15631,7 @@ msgstr "Entri ini terlindungi kata sandi di WordPress. EmDash tidak memiliki kat
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:516
 msgid "These may not be the latest comments."
-msgstr ""
+msgstr "Ini mungkin bukan komentar terbaru."
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:295
 msgid "These tools remain disabled after installation until you explicitly enable agent access."
@@ -15647,7 +15647,7 @@ msgstr "Ini juga menghapus:"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:563
 msgid "This block can’t take a comment yet"
-msgstr ""
+msgstr "Blok ini belum dapat dikomentari"
 
 #: packages/admin/src/components/BlocksField.tsx:1784
 msgid "This block cannot be edited because its stored definition is unavailable."
@@ -15722,7 +15722,7 @@ msgstr "Hari ini tidak dimuat. Rentang memiliki lebih banyak entri dari yang dap
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:939
 msgid "This deletes the thread and every reply in it. This action cannot be undone."
-msgstr ""
+msgstr "Ini menghapus utas dan setiap balasan di dalamnya. Tindakan ini tidak dapat dibatalkan."
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:370
 msgid "This device is requesting permission to use:"
@@ -15877,7 +15877,7 @@ msgstr "Ini bukan paket yang digunakan untuk memulai impor. Pilih berkas yang sa
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:956
 msgid "This is the thread's only comment, so deleting it deletes the thread too. This action cannot be undone."
-msgstr ""
+msgstr "Ini adalah satu-satunya komentar di utas ini, jadi menghapusnya juga menghapus utas. Tindakan ini tidak dapat dibatalkan."
 
 #: packages/admin/src/components/editor/LinkDestinationInput.tsx:345
 msgid "This link can't be used. Enter a web address, such as https://example.com."
@@ -16132,7 +16132,7 @@ msgstr "Pemikiran, tutorial, dan lainnya"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:266
 msgid "Thread not updated"
-msgstr ""
+msgstr "Utas tidak diperbarui"
 
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:214
 msgid "Time"
@@ -16555,12 +16555,12 @@ msgstr "Peran tidak diketahui"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:122
 msgid "visualEditing.unknownUser"
-msgstr ""
+msgstr "Pengguna tidak diketahui"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1007
 #: packages/admin/src/components/editorial/mentions.tsx:135
 msgid "Unknown user"
-msgstr ""
+msgstr "Pengguna tidak diketahui"
 
 #: packages/admin/src/routes/bylines.tsx:93
 msgid "Unlinked"
@@ -16579,7 +16579,7 @@ msgstr "Kunci sandi tanpa nama"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:123
 msgid "visualEditing.unnamedUser"
-msgstr ""
+msgstr "Pengguna tanpa nama"
 
 #: packages/admin/src/components/ContentList.tsx:1133
 #: packages/admin/src/components/ContentList.tsx:1139
@@ -17456,7 +17456,7 @@ msgstr "Tipe konten mana yang dapat menggunakan taksonomi ini"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:116
 msgid "Whole entry"
-msgstr ""
+msgstr "Seluruh entri"
 
 #: packages/admin/src/components/FieldEditor.tsx:676
 msgid "Whole number"
@@ -17581,7 +17581,7 @@ msgstr "Tanpa penyedia surel, tautan undangan harus dibagikan secara manual."
 
 #: packages/admin/src/components/WordPressImport.tsx:237
 msgid "WordPress did not approve the connection, or the approval expired."
-msgstr ""
+msgstr "WordPress tidak menyetujui sambungan, atau persetujuan kedaluwarsa."
 
 #: packages/admin/src/components/WordPressImport.tsx:1549
 msgid "WordPress Username"
@@ -17598,12 +17598,12 @@ msgstr "Mengerjakan…"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:114
 msgid "visualEditing.newComment"
-msgstr ""
+msgstr "Tulis komentar"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:116
 msgid "visualEditing.writeReply"
-msgstr ""
+msgstr "Tulis balasan"
 
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:60
 msgid "Write CSS…"
@@ -17666,7 +17666,7 @@ msgstr "Yoast/RankMath"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:643
 msgid "You"
-msgstr ""
+msgstr "Anda"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:221
 msgid "You can close this page and return to your terminal."
