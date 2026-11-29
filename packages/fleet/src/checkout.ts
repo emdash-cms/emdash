@@ -1,8 +1,10 @@
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import type { GitRemote, GitRunner } from "./git.js";
+import { FleetUsageError } from "./errors.js";
+import { GitError, type GitRemote, type GitRunner } from "./git.js";
+import { ProcessStartError } from "./process.js";
+import { makeTemporaryDirectory, removeTree } from "./remove-tree.js";
 
 /** The one branch `update` pushes to in a site's repository. */
 export const UPDATE_BRANCH = "emdash-update";
@@ -20,6 +22,38 @@ const SUBJECT_PATTERN = /^Update EmDash to (\S+)$/;
 const ZERO_MODE = "000000";
 const LEADING_LINE_BREAK_PATTERN = /^\n/;
 const REMOTE_HINT_PATTERN = /^remote:.*?(https?:\/\/[^\s<>"']+)/m;
+
+/**
+ * Stops before a run starts when Git isn't installed, or when the config
+ * names no author and Git can't name an author and a committer:
+ * `git commit-tree` would fail in the middle of the run.
+ */
+export async function requireGit(
+	git: GitRunner,
+	fleet: { configPath: string; commitAuthor?: unknown },
+	commits: string,
+): Promise<void> {
+	try {
+		if (fleet.commitAuthor) {
+			await git.read(["--version"]);
+			return;
+		}
+		await git.read(["var", "GIT_AUTHOR_IDENT"]);
+		await git.read(["var", "GIT_COMMITTER_IDENT"]);
+	} catch (error) {
+		if (error instanceof ProcessStartError) {
+			throw new FleetUsageError(
+				"GIT_MISSING",
+				`${error.message} The tool needs Git for ${commits}.`,
+			);
+		}
+		if (fleet.commitAuthor || !(error instanceof GitError)) throw error;
+		throw new FleetUsageError(
+			"COMMIT_AUTHOR_MISSING",
+			`Git has no name and email for ${commits}. Set \`commitAuthor\` in ${fleet.configPath}, or user.name and user.email in Git's configuration.`,
+		);
+	}
+}
 
 export function updateSubject(version: string): string {
 	return `Update EmDash to ${version}`;
@@ -225,39 +259,52 @@ export function alreadyPushed(checkout: Checkout, commit: UpdateCommit): boolean
 }
 
 /**
- * Pushes a commit to the update branch from a repository that is created
- * for this one push, in a directory that didn't exist until now. It reads the
- * checkout's objects and none of its configuration: the repository's own code
- * has run in the checkout by now. The push replaces the branch only while it
- * still is what the clone found.
+ * Pushes a commit to a branch from a repository that is created for this one
+ * push, in a directory that didn't exist until now. It reads the objects of
+ * `from` and none of its configuration: the repository's own code may have run
+ * in that checkout by now. The push moves the branch only while it still is
+ * at `expected`, or doesn't exist when `expected` is left out.
  */
-export async function pushUpdate(
+export async function pushCommit(
 	git: GitRunner,
-	checkout: Checkout,
-	commit: UpdateCommit,
+	from: { gitDir: string; remote: GitRemote },
+	push: { sha: string; ref: string; expected?: string },
 ): Promise<{ hint?: string }> {
-	const ownDir = await mkdtemp(join(tmpdir(), "emdash-fleet-publish-"));
+	const ownDir = makeTemporaryDirectory("publish");
 	try {
 		const publishDir = join(ownDir, "publish.git");
 		await git.run(["init", "--quiet", "--bare", publishDir]);
 		await writeFile(
 			join(publishDir, "objects", "info", "alternates"),
-			`${join(checkout.gitDir, "objects")}\n`,
+			`${join(from.gitDir, "objects")}\n`,
 		);
 		const output = await git.run(
 			[
 				"push",
 				"--porcelain",
-				`--force-with-lease=${UPDATE_REF}:${checkout.updateBranch?.sha ?? ""}`,
+				`--force-with-lease=${push.ref}:${push.expected ?? ""}`,
 				"--",
-				checkout.remote.url,
-				`${commit.sha}:${UPDATE_REF}`,
+				from.remote.url,
+				`${push.sha}:${push.ref}`,
 			],
-			{ gitDir: publishDir, remote: checkout.remote },
+			{ gitDir: publishDir, remote: from.remote },
 		);
 		const hint = REMOTE_HINT_PATTERN.exec(output.stderr)?.[1];
 		return hint ? { hint } : {};
 	} finally {
-		await rm(ownDir, { recursive: true, force: true }).catch(() => {});
+		await removeTree(ownDir);
 	}
+}
+
+/** Pushes a commit to the update branch, replacing it only while it still is what the clone found. */
+export function pushUpdate(
+	git: GitRunner,
+	checkout: Checkout,
+	commit: UpdateCommit,
+): Promise<{ hint?: string }> {
+	return pushCommit(git, checkout, {
+		sha: commit.sha,
+		ref: UPDATE_REF,
+		expected: checkout.updateBranch?.sha,
+	});
 }

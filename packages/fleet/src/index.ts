@@ -79,3 +79,6 @@ export type {
 	RepositoryHostErrorCode,
 	RepositoryRef,
 } from "./repository-host.js";
+export { update } from "./update.js";
+export type { UpdatedSite, UpdateDependencies, UpdateOptions, UpdateResult } from "./update.js";
+export type { PackageChange, UpgradePlan, Upgrader, UpgradeRun } from "./upgrade.js";

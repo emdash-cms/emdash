@@ -99,6 +99,16 @@ function httpOrigin(repository: string): string | undefined {
 	}
 }
 
+/** Git presents the host's credential to the clone address's origin, so that has to be the host's own. */
+export function cloneAddressFits(cloneUrl: string, origin: string): boolean {
+	try {
+		const url = new URL(cloneUrl);
+		return (url.protocol !== "https:" && url.protocol !== "http:") || url.origin === origin;
+	} catch {
+		return true;
+	}
+}
+
 /**
  * The repository host that handles a site's `repository`: the one whose
  * origin is the URL's, or else the plain Git host when the config lists one.

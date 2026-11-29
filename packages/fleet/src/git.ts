@@ -1,11 +1,10 @@
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname } from "node:path";
 
 import { gitEnvironment } from "./child-env.js";
 import type { CommitAuthor } from "./config.js";
 import type { FleetEnv } from "./env.js";
 import { outputTail, runProcess, type ProcessOutput } from "./process.js";
+import { makeTemporaryDirectory, removeTree } from "./remove-tree.js";
 import type { GitCredentials } from "./repository-host.js";
 
 const TRAILING_LINE_BREAK_PATTERN = /\r?\n$/;
@@ -153,7 +152,7 @@ export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
 		let cwd = command.cwd ?? command.workTree ?? command.gitDir;
 		let ownDir: string | undefined;
 		if (!cwd) {
-			ownDir = await mkdtemp(join(tmpdir(), "emdash-fleet-git-"));
+			ownDir = makeTemporaryDirectory("git");
 			cwd = ownDir;
 			env.GIT_CEILING_DIRECTORIES = dirname(ownDir);
 		}
@@ -166,7 +165,7 @@ export function createGitRunner(options: GitRunnerOptions = {}): GitRunner {
 				timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
 			});
 		} finally {
-			if (ownDir) await rm(ownDir, { recursive: true, force: true }).catch(() => {});
+			if (ownDir) await removeTree(ownDir);
 		}
 		if (output.truncated) {
 			throw new GitError(`git ${args[0]} printed more than the tool reads`, output);

@@ -84,26 +84,58 @@ function stopRunning(): void {
 	for (const pid of running) signalGroup(pid, "SIGKILL");
 }
 
-function passOn(signal: NodeJS.Signals): void {
+// What is left to do when a signal or `process.exit()` ends the tool: no `finally` runs then.
+const endings = new Set<() => void>();
+
+function end(): void {
 	stopRunning();
-	untrack();
+	for (const ending of endings) {
+		try {
+			ending();
+		} catch {
+			// The tool ends either way.
+		}
+	}
+	running.clear();
+	endings.clear();
+}
+
+function passOn(signal: NodeJS.Signals): void {
+	end();
+	listen();
 	process.kill(process.pid, signal);
 }
 
-function track(pid: number): void {
-	if (running.size === 0) {
-		process.once("exit", stopRunning);
-		for (const signal of PASSED_SIGNALS) process.once(signal, passOn);
-	}
-	running.add(pid);
+function listen(): void {
+	process.removeListener("exit", end);
+	for (const signal of PASSED_SIGNALS) process.removeListener(signal, passOn);
+	if (running.size === 0 && endings.size === 0) return;
+	process.once("exit", end);
+	for (const signal of PASSED_SIGNALS) process.once(signal, passOn);
 }
 
-function untrack(pid?: number): void {
-	if (pid === undefined) running.clear();
-	else running.delete(pid);
-	if (running.size > 0) return;
-	process.removeListener("exit", stopRunning);
-	for (const signal of PASSED_SIGNALS) process.removeListener(signal, passOn);
+function track(pid: number): void {
+	running.add(pid);
+	listen();
+}
+
+function untrack(pid: number): void {
+	running.delete(pid);
+	listen();
+}
+
+/**
+ * Has `ending` called when a signal or `process.exit()` ends the tool, after
+ * the processes it started are stopped. It has to finish without waiting for
+ * anything. Returns the call that takes it back.
+ */
+export function atEnd(ending: () => void): () => void {
+	endings.add(ending);
+	listen();
+	return () => {
+		endings.delete(ending);
+		listen();
+	};
 }
 
 /**
