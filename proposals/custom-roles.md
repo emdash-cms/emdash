@@ -143,7 +143,7 @@ The request in #2332 becomes a custom base role with the ten Subscriber permissi
 - A role can read the drafts, revisions and trashed entries it owns without reading anyone else's.
 - The admin decides what to show from the permissions the server sent. It holds no role thresholds of its own.
 - REST and MCP evaluate the same permission for the same operation.
-- An anonymous request loads no role and issues no additional query. A request from a user without role assignments issues no additional query, whether the base role is built-in or custom. A request from a user with role assignments issues one additional query, which loads them, apart from one owner lookup on some single-entry routes for a role limited to its own drafts ([Own drafts only](#own-drafts-only)).
+- An anonymous request loads no role and issues no additional query. An authenticated request issues no additional query for its base role and role assignments, whether the base role is built-in or custom, apart from one owner lookup on some single-entry routes for a role limited to its own drafts ([Own drafts only](#own-drafts-only)).
 - The five built-in roles keep every permission they hold today. The roles from Contributor up gain only `content:read_own_drafts`, which their `content:read_drafts` already covers.
 - Installed plugins, issued tokens and configured identity-provider mappings keep working unchanged.
 - Every schema change is additive, and a version deployed before the change keeps working against the expanded schema.
@@ -154,7 +154,7 @@ The request in #2332 becomes a custom base role with the ten Subscriber permissi
 - **Multi-tenancy and organizations.** Site isolation and organization-scoped content belong to [#139](https://github.com/emdash-cms/emdash/discussions/139) and [#3079](https://github.com/emdash-cms/emdash/discussions/3079).
 - **Field-level permissions.** [Security and privacy](#security-and-privacy) explains why.
 - **Row-level rules beyond own and any.** No filter language and no policy documents.
-- **User groups, site-wide and entry assignments.** Groups of users, assignments to groups, site-wide assignments and assignments on single entries belong to [User groups and resource-scoped roles](https://github.com/emdash-cms/emdash/pull/5085), which extends this RFC's assignments table. Entry assignments also cover [Co-owners](https://github.com/emdash-cms/emdash/discussions/4132). Limiting someone to one menu or taxonomy and restricting who may read published entries are later layers. A user keeps one base role here. This RFC keeps the ownership test as an input to the check and routes every single-entry check and list filter through entry-level helpers ([Check](#check), [Own drafts only](#own-drafts-only)), so those layers extend the helpers without changing roles or routes.
+- **User groups and entry assignments.** Groups of users, assignments to groups and assignments on single entries belong to [User groups and resource-scoped roles](https://github.com/emdash-cms/emdash/pull/5085), which extends this RFC's assignments table. Limiting someone to one menu or taxonomy and restricting who may read published entries are later layers. A user keeps one base role here. This RFC keeps the ownership test as an input to the check and routes every single-entry check and list filter through entry-level helpers ([Check](#check), [Own drafts only](#own-drafts-only)), so those layers extend the helpers without changing roles or routes.
 - **Locale scope.** An assignment names a collection, not a locale, so a translator who may edit only the Spanish rows of a collection needs a later proposal. That role also needs a different translation check, because creating a translation requires edit access to the source entry. Such a proposal can add a scope type, which older code ignores, so the assignment denies there instead of widening to the whole collection ([Check](#check)).
 - **Plugin-defined permissions.** Core owns the set of permission names. A plugin route keeps naming a core permission ([#1587](https://github.com/emdash-cms/emdash/discussions/1587)).
 - **Approval workflows.** A role without a publish permission cannot publish, which the existing permissions already express.
@@ -208,7 +208,7 @@ The resource stays an object in every helper, in core and in the admin's `useCan
 | `created_at`  | `text`             | `currentTimestamp(db)` default                                                    |
 | `updated_at`  | `text`             | `currentTimestamp(db)` default                                                    |
 
-`_emdash_role_assignments` gives a user a role in a collection. It has every column that [User groups and resource-scoped roles](https://github.com/emdash-cms/emdash/pull/5085) needs for groups, site-wide and entry assignments, so that proposal adds rows and no columns:
+`_emdash_role_assignments` gives a user a role in a collection. It has every column that [User groups and resource-scoped roles](https://github.com/emdash-cms/emdash/pull/5085) needs for groups and entry assignments, so that proposal adds rows and no columns:
 
 | Column          | Type               | Notes                                                                |
 | --------------- | ------------------ | -------------------------------------------------------------------- |
@@ -238,20 +238,27 @@ When a reference is set, the level column next to it (`users.role`, `auth_tokens
 
 ### Loading the role
 
-The user lookups in the Kysely auth adapter (`getUserById`, which the auth middleware runs on every request with a session or token, `getUserByEmail`, which it runs under Cloudflare Access, and `getUserWithDetails` and `getUsers`) gain a `LEFT JOIN _emdash_roles ON users.role_id = _emdash_roles.id` and a scalar probe in the select list:
+The user lookups in the Kysely auth adapter (`getUserById`, which the auth middleware runs on every request with a session or token, `getUserByEmail`, which it runs under Cloudflare Access, and `getUserWithDetails` and `getUsers`) gain a `LEFT JOIN _emdash_roles ON users.role_id = _emdash_roles.id` and a scalar subquery in the select list that returns the user's assignments as one JSON array:
 
 ```sql
-EXISTS (
-  SELECT 1 FROM _emdash_role_assignments a
+(
+  SELECT json_group_array(json_object(
+    'collection', a.scope_id,
+    'builtInRole', a.built_in_role,
+    'permissions', r.permissions
+  ))
+  FROM _emdash_role_assignments a
+  LEFT JOIN _emdash_roles r ON r.id = a.role_id
   WHERE a.subject_type = 'user' AND a.subject_id = users.id
-) AS has_role_assignments
+    AND a.scope_type = 'collection'
+) AS role_assignments
 ```
 
-The base role arrives with the user row in the same query. For a built-in base role the join finds no row and the check reads the map. When the probe is true, the auth middleware loads the user's assignments, joined to `_emdash_roles` for custom roles, with one indexed query wrapped in `requestCached`, before the route runs, so the checks stay synchronous. When it is false, nothing more runs. Anonymous requests run no user lookup and therefore load no role. #5085 extends the probe to the user's groups.
+The base role and the assignments arrive with the user row in the same query, before the route runs, so the checks stay synchronous. For a built-in role, as the base role or in an assignment, the check reads the map. A custom role's permissions stay the stored text, which the adapter parses like the base role's, so a role with invalid JSON yields no permissions instead of failing the lookup. For a user without assignments, the subquery finds no entry in the `(subject_type, subject_id)` index and returns no assignments. PostgreSQL builds the same array with `json_agg` and `json_build_object`, and one function in `dialect-helpers.ts` holds both forms. The `WHERE` clause reads only the subject and scope types this release knows, so an assignment written by a newer release yields nothing ([Failure handling](#failure-handling)). Anonymous requests run no user lookup and therefore load no role. #5085 extends the subquery to the user's groups.
 
 Code that authorizes a stored user id outside a request reads the user and the user's assignments through the same lookups. A [co-editing](real-time-co-editing.md) room does this when it saves as one of its editors, and the runtime does it when it restores a recovery revision.
 
-The join and the probe require the migration. The runtime's `auto` mode applies it, and `check` mode answers 503 before serving a request while it is pending. A `manual` deployment can serve the new build before the migration has run. For that window, the adapter catches the error for a missing `_emdash_roles` or `_emdash_role_assignments` table or a missing `role_id` column, falls back to the plain `users` select and retries the join a minute later. Until the migration runs, every user acts with the built-in role in `users.role`, instead of every sign-in failing. The fallback costs nothing once the tables exist.
+The join and the subquery require the migration. The runtime's `auto` mode applies it, and `check` mode answers 503 before serving a request while it is pending. A `manual` deployment can serve the new build before the migration has run. For that window, the adapter catches the error for a missing `_emdash_roles` or `_emdash_role_assignments` table or a missing `role_id` column, falls back to the plain `users` select and retries the join a minute later. Until the migration runs, every user acts with the built-in role in `users.role`, instead of every sign-in failing. The fallback costs nothing once the tables exist.
 
 An edited role or a changed assignment applies on the user's next request, because both are read with the user every time. The admin caches `/auth/me` for five minutes and fetches it again when its window regains focus, so another open admin session shows its old navigation until one of the two happens.
 
@@ -377,7 +384,7 @@ A write that includes a reserved permission is rejected. `content:delete_permane
 | `POST /_emdash/api/admin/role-assignments`        | Create from `{ subject: { type: "user", id }, role, scope: { type: "collection", collection } }`, where `role` is a custom or built-in role slug                               |
 | `DELETE /_emdash/api/admin/role-assignments/{id}` | Remove one assignment                                                                                                                                                          |
 
-The assignment routes take the subject and scope as objects, so #5085 adds groups, site-wide and entry scopes to the same routes. Every route returns these error codes:
+The assignment routes take the subject and scope as objects, so #5085 adds groups and entry scopes to the same routes. Every route returns these error codes:
 
 | Code               | When                                                                                                                                                                                                                                                        |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -446,8 +453,7 @@ Permission names stay identifiers; the admin shows a translated label and descri
 ## Performance
 
 - **Logged-out routes.** No change. Anonymous requests load no user and no role. The query-count snapshots for logged-out routes must not change.
-- **Users without assignments.** No additional round trip, whether the base role is built-in or custom. The join and the probe ride in the existing user lookup.
-- **Users with assignments.** One indexed query per request, cached with `requestCached`.
+- **Authenticated requests.** No additional round trip, whether the base role is built-in or custom and whether the user has assignments. The join and the subquery ride in the existing user lookup.
 
 A [prototype](https://github.com/danielmlr/emdash/tree/poc/custom-roles) ([findings](https://github.com/danielmlr/emdash/blob/poc/custom-roles/demos/custom-roles/FINDINGS.md)) measured database queries per request on a Node.js and SQLite demo site with `EMDASH_QUERY_LOG=1`, on a freshly seeded database, after one warm-up request per route and role. It implemented an earlier version of this design, in which a custom role carried its collections. `jobs-editor` there was a role scoped to `jobs`, the counterpart of Sam's Staff base role with Publisher on Jobs; `site-editor` is a custom role without collection scope, the counterpart of a custom base role here.
 
@@ -459,7 +465,7 @@ A [prototype](https://github.com/danielmlr/emdash/tree/poc/custom-roles) ([findi
 | `GET /_emdash/api/content/jobs` | 401       | 5     | 5      | 5           | 5             | 5             |
 | `GET /_emdash/api/dashboard`    | 401       | 14    | 14     | 14          | 10            | 14            |
 
-The extra query on authenticated pages is the existing user lookup, which carries the role through the join. `jobs-editor` reads one collection on the dashboard, so it runs fewer queries. `pnpm query-counts` matches the committed logged-out snapshots for SQLite and D1 in count and query text. Under this design, a user with assignments also runs the assignment query on each authenticated request, so Sam's counts are expected to be one higher than the `jobs-editor` column; the probe changes the user lookup's text and not its count. Phase 2 measures the per-role counts on SQLite and D1, which the prototype has not done for D1. An anonymous request to an API route is refused with 401 and has no count.
+The extra query on authenticated pages is the existing user lookup, which carries the role through the join. `jobs-editor` reads one collection on the dashboard, so it runs fewer queries. `pnpm query-counts` matches the committed logged-out snapshots for SQLite and D1 in count and query text. Under this design, the assignments ride in the same lookup, so Sam's counts are expected to match the `jobs-editor` column; the subquery changes the user lookup's text and not its count. Phase 2 measures the per-role counts on SQLite and D1, which the prototype has not done for D1. An anonymous request to an API route is refused with 401 and has no count.
 
 ## Failure handling
 
@@ -482,7 +488,7 @@ The extra query on authenticated pages is the existing user lookup, which carrie
 - **Co-editing.** A user with a role in one collection joins a room in that collection as a co-editor and is refused in a collection they cannot reach. A room's save as that user is decided by the user's role and assignments, and after a role edit or a removed assignment takes away the edit permission, the room's next save as that user is refused.
 - **Reserved permissions.** The API, the seed and the role editor refuse each reserved permission.
 - **Parity.** One table of operations drives REST and MCP tests, so both surfaces are asserted against the same permission.
-- **Query counts.** The logged-out snapshots do not change. A test asserts the round trips of an authenticated content request with a built-in base role, with a custom base role, and with assignments.
+- **Query counts.** The logged-out snapshots do not change. A test asserts the round trips of an authenticated content request with a built-in base role, with a custom base role, and with assignments, and that the three are equal.
 - **Migration.** Upgrade from existing data, retry after a partial run, the adapter fallback before the migration, the check constraint, and every supported dialect with `describeEachDialect`.
 - **Compatibility level.** Derivation tests, a test that no assignment changes `users.role`, and a test that code reading only `users.role` never grants more than the base role, apart from the two exceptions under [Compatibility level](#compatibility-level).
 - **Admin.** Playwright runs Sam from the example through the sidebar, an entry in `jobs`, and a direct URL to an entry in `posts`, and sends an invite with collection access. The role editor and the Collection access list are checked in Arabic.
@@ -500,7 +506,7 @@ Each phase is a separate set of pull requests and ships without a feature flag. 
 
 ### Reconciliation with related work
 
-[User groups and resource-scoped roles](https://github.com/emdash-cms/emdash/pull/5085) shares `_emdash_role_assignments`. This RFC creates the table with all of its columns and writes users at collection scope. That proposal adds groups, site-wide and entry scopes, extends the probe under [Loading the role](#loading-the-role) to group membership, adds `entryCollections` to `scopedPermissions`, and lets invites and allowed domains carry groups beside the assignment rows here. Its entry rules plug into the entry-level helpers under [Check](#check) and the read policy under [Own drafts only](#own-drafts-only). The draft revision permission its Draft editor role needs is settled separately.
+[User groups and resource-scoped roles](https://github.com/emdash-cms/emdash/pull/5085) shares `_emdash_role_assignments`. This RFC creates the table with all of its columns and writes users at collection scope. That proposal adds groups and entry scopes, extends the subquery under [Loading the role](#loading-the-role) to group membership, adds `entryCollections` to `scopedPermissions`, and lets invites and allowed domains carry groups beside the assignment rows here. Its entry rules plug into the entry-level helpers under [Check](#check) and the read policy under [Own drafts only](#own-drafts-only). The draft revision permission its Draft editor role needs is settled separately.
 
 [Editorial comments](https://github.com/emdash-cms/emdash/pull/4126) adds `editorial:comment` and `editorial:manage` and names this RFC. Both permissions are collection-eligible, because every editorial route has the collection in its path. Its mentionable-users endpoint, which it places per entry for a future collection-scoped model, lists users who hold `editorial:comment` and `content:read_drafts` in the entry's collection, through the base role or an assignment. If both are accepted, the second to land carries this.
 
@@ -536,6 +542,10 @@ Payload and Keystone let site code decide each operation. EmDash collections are
 
 Directus-style policies and the tuple model that #824 opens with express row-level and delegated access. Both decide per row, so every query that reads content carries their constraint. The requests in [Problem and user case](#problem-and-user-case) do not need that.
 
+### A probe and a second query
+
+The user lookup could carry only an `EXISTS` probe for assignments, as #5085 proposes, and the auth middleware could load them with a second query when the probe is true. That keeps the user query the same on every dialect. A user with assignments would then pay one round trip on every authenticated request, and `requestCached` cannot absorb it, because the auth middleware runs before the request context exists. The subquery reads the same index entries the probe would and returns the rows with them.
+
 ### Object cache instead of a join
 
 Caching role rows and assignments in the object cache with invalidation on writes avoids touching the user query. The object cache is optional and off by default, so it cannot meet the round-trip goal on every site, and an edited role would apply only after invalidation reaches the isolate.
@@ -558,7 +568,7 @@ A user could hold several site-wide roles whose permissions add up, so an Admin 
 - **Roles are no longer ordered.** Code and documentation that say "at least Editor" have no meaning for a custom role. Code that compares the level sees a custom base role as the largest built-in role it contains and never sees assignments, so a `minRole` on a plugin panel hides the panel from a user who holds the permissions behind it through a custom role or an assignment.
 - **The level overstates two kinds of custom base role.** Code that compares the level sees a base role narrower than Subscriber as a Subscriber, and keeps a level stored before a release added a permission until the role's next update ([Compatibility level](#compatibility-level)).
 - **Assignments only add.** An assignment cannot narrow what the base role grants. A user who should work in one collection needs a base role without content permissions, such as `staff` in the example; with Editor as the base role, an assignment changes nothing.
-- **One more query for users with assignments.** Such a user runs the assignment query on every authenticated request.
+- **A heavier user lookup.** Every authenticated request runs the join and the subquery, and the subquery has a SQLite and a PostgreSQL form to keep in step.
 
 ## Open questions
 
