@@ -1,5 +1,6 @@
 import { describe } from "vitest";
 
+import { adoptTests } from "./adopt.js";
 import { providerContractTests } from "./contract.js";
 import { useConformancePlatform, type ConformanceHarness } from "./harness.js";
 
@@ -12,5 +13,6 @@ export function describeProviderConformance(name: string, harness: ConformanceHa
 		const run = useConformancePlatform(harness);
 
 		describe("the contract", () => providerContractTests(run));
+		describe("adopt", () => adoptTests(run));
 	});
 }
