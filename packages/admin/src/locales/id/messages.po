@@ -13979,7 +13979,7 @@ msgstr "Pilih tabel"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:560
 msgid "Select text and press Comment, or comment on the whole entry."
-msgstr "Pilih teks dan tekan Komentar, atau komentar di seluruh entri."
+msgstr "Pilih teks dan tekan Komentar, atau komentari seluruh entri."
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
 #: packages/admin/src/components/editorial/useEditorialComments.ts:567
