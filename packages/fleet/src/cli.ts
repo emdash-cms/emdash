@@ -14,6 +14,7 @@ import { FleetProviderError } from "./provider.js";
 import { provision } from "./provision.js";
 import { abandon, reconcile, type ReconcileResult } from "./reconcile.js";
 import { withoutControlCharacters } from "./redact.js";
+import { remove, type RemovedSite } from "./remove.js";
 import type { CommandResult, SiteResult, SiteStep } from "./result.js";
 import { status, type StatusSite } from "./status.js";
 import { parseWaveSize, readSiteOrder } from "./waves.js";
@@ -292,6 +293,15 @@ function formatDeploy(result: DeployResult): string {
 	return lines.join("\n");
 }
 
+function formatRemove(result: CommandResult<RemovedSite>): string {
+	const lines = [formatSites(result)];
+	for (const site of result.sites) {
+		if (!site.next) continue;
+		lines.push("", `Left to do for ${site.key}:`, ...site.next.map((line) => `  - ${line}`));
+	}
+	return lines.join("\n");
+}
+
 async function confirmOnTerminal(question: string): Promise<boolean> {
 	const prompt = createInterface({ input: process.stdin, output: process.stderr });
 	try {
@@ -459,6 +469,46 @@ const deployCommand = defineCommand({
 	},
 });
 
+const removeCommand = defineCommand({
+	meta: {
+		name: "remove",
+		description: "Take a site out of service: export it, detach its domain and keep its data",
+	},
+	args: {
+		...commonArgs,
+		...envArgs,
+		...keyArgs,
+		out: {
+			type: "string",
+			valueHint: "dir",
+			description: "The directory the site's export is written into, as <key>.emdash",
+		},
+		"accept-database": {
+			type: "string",
+			valueHint: "id",
+			description:
+				"Remove the site whose database, found by name, has this ID, although the site runs on another one",
+		},
+	},
+	async run({ args, data }) {
+		const fleet = await loadFleetConfig({ config: args.config });
+		if (args.out === undefined) {
+			throw new FleetUsageError(
+				"OPTION_INVALID",
+				"remove exports the site before it changes anything. Pass --out <dir> for the export.",
+			);
+		}
+		const result = await remove(fleet, siteKey(data), {
+			out: args.out,
+			acceptDatabase: args["accept-database"],
+			env: await loadEnv(fleet, data),
+			onStep: reportStep,
+		});
+		process.stdout.write(`${args.json ? JSON.stringify(result, null, 2) : formatRemove(result)}\n`);
+		return exitCode(result);
+	},
+});
+
 const reconcileCommand = defineCommand({
 	meta: {
 		name: "reconcile",
@@ -542,6 +592,8 @@ const subCommands: Record<string, CommandDef> = {
 	provision: provisionCommand as CommandDef,
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
 	deploy: deployCommand as CommandDef,
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
+	remove: removeCommand as CommandDef,
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- citty types each command by its own args; this map only finds a command by name
 	reconcile: reconcileCommand as CommandDef,
 };

@@ -7,7 +7,7 @@ import { Aside, Steps } from "@astrojs/starlight/components";
 
 This guide is for operators who run several EmDash sites, such as an agency with one site per client. `emdash-fleet` reads a site list from `fleet.config.ts` and creates each site on Cloudflare from one shared Astro project. Every site is an ordinary EmDash site with its own Worker, D1 database, R2 bucket, users and content.
 
-The guide covers creating a site, finishing a run that stopped, deploying a new build, and adding a site that already exists.
+The guide covers creating a site, finishing a run that stopped, deploying a new build, adding a site that already exists, and taking a site out of service.
 
 ## Prerequisites
 
@@ -251,7 +251,7 @@ Setup applies the seed once. When a media file of the seed can't be uploaded, th
 
 </Steps>
 
-`deploy` skips a site in the `repo` layout, because that site's own pipeline deploys it. It also skips a site that `provision` hasn't created. When it skipped every selected site, it exits with code 2.
+`deploy` skips a site in the `repo` layout, because that site's own pipeline deploys it. It also skips a site that was [taken out of service](#take-a-site-out-of-service) and a site that `provision` hasn't created. When it skipped every selected site, it exits with code 2.
 
 Like `provision`, `deploy` stops with exit code 2 when the shared project has another version of `@emdash-cms/cloudflare` installed than the one `fleet.config.ts` imports.
 
@@ -317,6 +317,47 @@ bakery: {
 },
 ```
 
+## Take a site out of service
+
+`remove` stops a site from serving and keeps its data. It exports the site, records the removal in the site's database, detaches the custom domain and removes the Cron Trigger. The Worker, the database, the bucket and the KV namespace for sessions stay in the account, and so does any further storage the site got for the project's other bindings.
+
+The export needs an EmDash API token for the site with the `transfer:export` scope. Run `npx emdash login --url https://bakery.example.com`, or name a variable in the entry's `tokenEnv` and set it to such a token. Without a token that the site accepts, `remove` exits with code 2 and changes nothing.
+
+<Steps>
+
+1. Remove the site. `--out` names the directory for the export, which is written as `<key>.emdash`.
+
+   ```sh
+   npx emdash-fleet remove bakery --out ./exports
+   ```
+
+2. Store the export where you keep backups.
+
+3. Delete the site's entry from `fleet.config.ts`. For a site in the `repo` layout, also disable the deploy pipeline of its repository, because the pipeline's next run would deploy the site again.
+
+4. Once you no longer need the data, delete the site's resources in the Cloudflare dashboard: the Worker, the database, the bucket, the KV namespace `emdash-<key>-session`, and any further database, bucket or KV namespace named `emdash-<key>-<binding>`. Delete them together. `reconcile` finds leftover resources through a Worker or a D1 database, so it doesn't list a bucket or a KV namespace that is left alone.
+
+</Steps>
+
+<Aside type="caution">
+	The export holds the site's content and its users' personal data. Treat it like a backup, and don't
+	commit it to the repository.
+</Aside>
+
+From the moment the removal is recorded, `deploy` and `reconcile` skip the site.
+
+### Run remove again
+
+When the **domain** or **schedule** step fails, run the command again. A site that is already recorded as removed isn't exported a second time, and the run finishes the missing steps.
+
+When the **export** or **marker** step fails, the site is still in service. `remove` never writes over a file: move `<key>.emdash` away, or pass another directory to `--out`, then run the command again. It exports the site again.
+
+### Remove a site that runs on another database
+
+`remove` finds the site's database by name, as `deploy` does. When that database isn't the one the site's Worker is bound to, the site reports `waiting`, nothing is changed, and the command exits with code 3.
+
+The export holds what the running site serves, and the removal is recorded in the database found by name. Check both databases, then run the command again with `--accept-database <id>` and the ID from the message. The command's closing list then names both databases. As with `deploy`, a database in which setup never finished can't be accepted.
+
 ## Account limits
 
 Each site uses one Worker, one Cron Trigger and one custom domain. `provision` counts the account's Workers and the custom domains on the site's zone before it creates anything, and stops with exit code 2 when one more site doesn't fit.
@@ -340,7 +381,7 @@ Each site has its own users. To let one group of people sign in to every site wi
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | 0    | Every site reached the target state.                                                                                                     |
 | 1    | At least one site failed. The output names the step and the reason.                                                                      |
-| 2    | The command stopped before it changed anything: a wrong option, a missing credential or build, a limit reached, a database it doesn't own, a `deploy` that skipped every selected site. |
+| 2    | The command stopped before it changed anything: a wrong option, a missing credential or build, a limit reached, a database it doesn't own, a `deploy` that skipped every selected site, a `remove` without a token for the export. |
 | 3    | No site failed, and at least one waits for a person, such as an Admin whose sign-in link wasn't printed, or a site that runs on another database than the one found by name. |
 
 `reconcile` works on several sites, so it reports a site it can't work on as failed and exits with code 1. That includes a site whose build is missing or whose database the fleet doesn't own. It also exits with code 1 when it couldn't read the whole list of resources that no entry names. `reconcile --abandon` exits with code 2 when it refuses.

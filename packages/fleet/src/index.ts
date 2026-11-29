@@ -58,5 +58,7 @@ export type {
 	ReconcileResult,
 	UnnamedSite,
 } from "./reconcile.js";
+export { cliExporter, remove } from "./remove.js";
+export type { Exporter, RemovedSite, RemoveOptions, SiteExport } from "./remove.js";
 export { orderSites, readSiteOrder, runWaves } from "./waves.js";
 export type { ReadSiteOrderOptions, WaveOptions, WaveRun } from "./waves.js";

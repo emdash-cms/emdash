@@ -1,0 +1,432 @@
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { getCredentials, saveCredentials } from "emdash/internal/cli/credentials";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { useCommands } from "../src/conformance/commands.js";
+import { useConformancePlatform } from "../src/conformance/harness.js";
+import { EXPORT_TOKEN, useRemoval } from "../src/conformance/remove.js";
+import { deploy } from "../src/deploy.js";
+import { provision } from "../src/provision.js";
+import { reconcile } from "../src/reconcile.js";
+import { cliExporter, remove } from "../src/remove.js";
+import { LOCAL_TOKEN, localHarness } from "./helpers/local-platform.js";
+
+describe("remove", () => {
+	const run = useConformancePlatform(localHarness());
+	const commands = useCommands(run);
+	const removal = useRemoval(run);
+	let configHome: string;
+
+	beforeEach(async () => {
+		configHome = await mkdtemp(join(tmpdir(), "emdash-fleet-credentials-"));
+		vi.stubEnv("XDG_CONFIG_HOME", configHome);
+		removal.exports.length = 0;
+	});
+
+	afterEach(async () => {
+		vi.unstubAllEnvs();
+		await rm(configHome, { recursive: true, force: true });
+	});
+
+	async function provisioned(sites = { bakery: {} }) {
+		const loaded = run.fleet(sites);
+		await provision(loaded, "bakery", commands.options());
+		return loaded;
+	}
+
+	/** A site API that renews a stored token and answers for its exports only to the renewed one. */
+	function renewing(status = 200): { fetch: typeof globalThis.fetch; refreshes: unknown[] } {
+		const options = removal.options();
+		const refreshes: unknown[] = [];
+		return {
+			refreshes,
+			fetch: async (input, init) => {
+				const url = new URL(input instanceof Request ? input.url : input);
+				if (url.pathname !== "/_emdash/api/oauth/token/refresh") {
+					return options.dependencies!.fetch!(input, init);
+				}
+				refreshes.push(typeof init?.body === "string" ? JSON.parse(init.body) : init?.body);
+				return Response.json(
+					status === 200 ? { data: { access_token: EXPORT_TOKEN, expires_in: 3600 } } : {},
+					{ status },
+				);
+			},
+		};
+	}
+
+	it("changes nothing for a site without a token", async () => {
+		const loaded = await provisioned();
+		const before = await run.inspect(loaded);
+
+		await expect(
+			remove(loaded, "bakery", removal.options({ env: run.platform.env })),
+		).rejects.toMatchObject({
+			code: "EXPORT_TOKEN_MISSING",
+			message: expect.stringContaining("emdash login --url https://bakery.example.com"),
+		});
+
+		expect(removal.exports).toEqual([]);
+		expect(await run.inspect(loaded)).toEqual(before);
+		expect((await commands.siteDatabase(loaded)).marker).not.toHaveProperty("removedAt");
+	});
+
+	it("uses the token that emdash login stored, and leaves it to the export to read it", async () => {
+		const loaded = await provisioned();
+		vi.stubEnv("LOCAL_PLATFORM_TOKEN", LOCAL_TOKEN);
+		vi.stubEnv("EMDASH_TOKEN", "ec_pat_of_another_site");
+		saveCredentials("https://bakery.example.com", {
+			accessToken: EXPORT_TOKEN,
+			refreshToken: "ec_refresh_1",
+			expiresAt: new Date(Date.now() + 60_000).toISOString(),
+		});
+
+		const result = await remove(loaded, "bakery", removal.options({ env: run.platform.env }));
+
+		expect(result.sites[0]?.status).toBe("done");
+		expect(removal.exports[0]?.env).not.toHaveProperty("EMDASH_TOKEN");
+		expect(removal.exports[0]?.env).not.toHaveProperty("LOCAL_PLATFORM_TOKEN");
+		expect(removal.exports[0]?.env.PATH).toBe(process.env.PATH);
+	});
+
+	it("renews a stored token that has expired and saves the new one", async () => {
+		const loaded = await provisioned();
+		saveCredentials("https://bakery.example.com", {
+			accessToken: "ec_expired",
+			refreshToken: "ec_refresh_1",
+			expiresAt: new Date(Date.now() - 60_000).toISOString(),
+		});
+		const site = renewing();
+		const options = removal.options({ env: run.platform.env });
+		options.dependencies!.fetch = site.fetch;
+
+		const result = await remove(loaded, "bakery", options);
+
+		expect(result.sites[0]?.status).toBe("done");
+		expect(site.refreshes).toEqual([
+			{ grant_type: "refresh_token", refresh_token: "ec_refresh_1" },
+		]);
+		const stored = getCredentials("https://bakery.example.com");
+		expect(stored?.accessToken).toBe(EXPORT_TOKEN);
+		expect(stored?.refreshToken).toBe("ec_refresh_1");
+		expect(new Date(stored!.expiresAt).getTime()).toBeGreaterThan(Date.now() + 3_000_000);
+	});
+
+	it("changes nothing when the stored token can't be renewed", async () => {
+		const loaded = await provisioned();
+		saveCredentials("https://bakery.example.com", {
+			accessToken: "ec_expired",
+			refreshToken: "ec_refresh_revoked",
+			expiresAt: new Date(Date.now() - 60_000).toISOString(),
+		});
+		const options = removal.options({ env: run.platform.env });
+		options.dependencies!.fetch = renewing(400).fetch;
+
+		await expect(remove(loaded, "bakery", options)).rejects.toMatchObject({
+			code: "EXPORT_TOKEN_MISSING",
+			message: expect.stringContaining("the stored sign-in has expired"),
+		});
+		expect((await commands.siteDatabase(loaded)).marker).not.toHaveProperty("removedAt");
+		expect(getCredentials("https://bakery.example.com")?.accessToken).toBe("ec_expired");
+	});
+
+	it("changes nothing when the site doesn't answer", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const options = removal.options();
+		options.dependencies!.fetch = async () => {
+			throw new TypeError("fetch failed", {
+				cause: Object.assign(new Error(), { code: "ENOTFOUND" }),
+			});
+		};
+
+		await expect(remove(loaded, "bakery", options)).rejects.toMatchObject({
+			code: "REMOVE_REFUSED",
+			message: expect.stringContaining("didn't answer (ENOTFOUND)"),
+		});
+		expect(removal.exports).toEqual([]);
+	});
+
+	it("sends no token to a URL that doesn't answer as EmDash", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const options = removal.options();
+		const sent: (string | null)[] = [];
+		options.dependencies!.fetch = async (_input, init) => {
+			sent.push(new Headers(init?.headers).get("authorization"));
+			return new Response("<h1>Domain for sale</h1>", { status: 200 });
+		};
+
+		await expect(remove(loaded, "bakery", options)).rejects.toMatchObject({
+			code: "REMOVE_REFUSED",
+			message: expect.stringContaining("didn't answer as an EmDash site (HTTP 200)"),
+		});
+		expect(sent).toEqual([null]);
+		expect(removal.exports).toEqual([]);
+	});
+
+	it("changes nothing when the site answers for its exports with an error", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const options = removal.options();
+		const site = options.dependencies!.fetch!;
+		options.dependencies!.fetch = async (input, init) =>
+			new URL(input instanceof Request ? input.url : input).pathname.endsWith("/transfer/exports")
+				? Response.json({ error: { code: "INTERNAL_ERROR" } }, { status: 500 })
+				: site(input, init);
+
+		await expect(remove(loaded, "bakery", options)).rejects.toMatchObject({
+			code: "REMOVE_REFUSED",
+			message: expect.stringContaining("answered HTTP 500"),
+		});
+		expect(removal.exports).toEqual([]);
+		expect((await commands.siteDatabase(loaded)).marker).not.toHaveProperty("removedAt");
+	});
+
+	it("changes nothing when the site doesn't answer for its exports", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const options = removal.options();
+		const site = options.dependencies!.fetch!;
+		options.dependencies!.fetch = async (input, init) => {
+			const url = new URL(input instanceof Request ? input.url : input);
+			if (!url.pathname.endsWith("/transfer/exports")) return site(input, init);
+			throw new TypeError("fetch failed", {
+				cause: Object.assign(new Error(), { code: "ECONNRESET" }),
+			});
+		};
+
+		await expect(remove(loaded, "bakery", options)).rejects.toMatchObject({
+			code: "REMOVE_REFUSED",
+			message: expect.stringContaining("didn't answer (ECONNRESET)"),
+		});
+		expect(removal.exports).toEqual([]);
+		expect((await commands.siteDatabase(loaded)).marker).not.toHaveProperty("removedAt");
+	});
+
+	it.each([
+		{
+			marker: { fleet: "conformance", key: "corner", origin: "provisioned" },
+			reason: 'belongs to the site "corner"',
+		},
+		{ marker: { fleet: "conformance" }, reason: "a fleet marker this version can't read" },
+	])("refuses a database whose marker $reason", async ({ marker, reason }) => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const db = await run.provider().connectDatabase(run.spec(loaded));
+		try {
+			await db
+				.updateTable("options")
+				.set({ value: JSON.stringify(marker) })
+				.where("name", "=", "emdash:fleet")
+				.execute();
+		} finally {
+			await db.destroy();
+		}
+		const before = await run.inspect(loaded);
+
+		await expect(remove(loaded, "bakery", removal.options())).rejects.toMatchObject({
+			code: "REMOVE_REFUSED",
+			message: expect.stringContaining(reason),
+		});
+		expect(removal.exports).toEqual([]);
+		expect(await run.inspect(loaded)).toEqual(before);
+	});
+
+	it("says to move the export away when the run stops before the site is marked", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const exportPath = join(run.root, "exports", "bakery.emdash");
+		const options = removal.options();
+		const marked = options.dependencies!.now!;
+		options.dependencies!.now = () => {
+			throw new Error("The database refused the write");
+		};
+
+		const first = await remove(loaded, "bakery", options);
+
+		expect(first.sites[0]?.steps.map((step) => `${step.name} ${step.status}`)).toEqual([
+			"database done",
+			"export done",
+			"marker failed",
+		]);
+		expect(first.sites[0]?.error?.message).toBe(
+			`The database refused the write. The site is still in service. Move ${exportPath} away, then run remove bakery again: it exports the site again.`,
+		);
+		expect((await run.inspect(loaded)).found.domain).toBeDefined();
+		expect((await commands.siteDatabase(loaded)).marker).not.toHaveProperty("removedAt");
+
+		options.dependencies!.now = marked;
+		await expect(remove(loaded, "bakery", options)).rejects.toMatchObject({
+			code: "EXPORT_EXISTS",
+		});
+		await rm(exportPath);
+		const second = await remove(loaded, "bakery", options);
+
+		expect(second.sites[0]?.status).toBe("done");
+		expect(removal.exports).toHaveLength(2);
+	});
+
+	it("says to move away what a failed export left behind", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const exportPath = join(run.root, "exports", "bakery.emdash");
+		const options = removal.options();
+		options.dependencies!.exporter = {
+			async export(site) {
+				await writeFile(site.output, "half a package");
+				throw new Error("emdash site export failed: the connection closed");
+			},
+		};
+
+		const result = await remove(loaded, "bakery", options);
+
+		expect(result.sites[0]?.error?.message).toContain(`Move ${exportPath} away`);
+		expect(result.sites[0]?.error?.message).not.toContain("again to finish");
+	});
+
+	it("refuses a provisioning whose setup never finished", async () => {
+		const loaded = removal.fleet();
+		run.observed.failNext = "connectMediaStorage";
+		await provision(loaded, "bakery", commands.options());
+
+		await expect(remove(loaded, "bakery", removal.options())).rejects.toMatchObject({
+			code: "REMOVE_REFUSED",
+			message: expect.stringContaining("reconcile --abandon bakery"),
+		});
+		expect(removal.exports).toEqual([]);
+	});
+
+	it("keeps the tokens out of what it reports", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const options = removal.options();
+		options.dependencies!.exporter = {
+			async export() {
+				throw new Error(`refused for ${EXPORT_TOKEN} and ${LOCAL_TOKEN}`);
+			},
+		};
+
+		const result = await remove(loaded, "bakery", options);
+
+		expect(result.sites[0]?.error?.message).toContain("refused for [redacted] and [redacted]");
+		expect(JSON.stringify(result)).not.toContain(EXPORT_TOKEN);
+	});
+
+	it("tells the operator of a repo site to disable its pipeline", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		const repo = run.fleet({ bakery: { tokenEnv: "SITE_TOKEN", layout: "repo" } });
+
+		const result = await remove(repo, "bakery", removal.options());
+
+		expect(result.sites[0]?.status).toBe("done");
+		expect(result.sites[0]?.next?.join("\n")).toContain("Disable the deploy pipeline");
+		expect((await run.inspect(loaded)).found.domain).toBeUndefined();
+	});
+
+	it("refuses a site whose deployment is gone, because it can't tell which database the site runs on", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		await run.provider().deleteResources(run.spec(loaded), ["deployment"]);
+
+		await expect(remove(loaded, "bakery", removal.options())).rejects.toMatchObject({
+			code: "REMOVE_REFUSED",
+			message: expect.stringContaining("doesn't exist, so the database the site runs on"),
+		});
+		expect(removal.exports).toEqual([]);
+		expect((await commands.siteDatabase(loaded)).marker).not.toHaveProperty("removedAt");
+	});
+
+	it("finishes a removal whose deployment was deleted after the site was marked", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		run.observed.failNext = "detachDomain";
+		await remove(loaded, "bakery", removal.options());
+		await run.provider().deleteResources(run.spec(loaded), ["deployment"]);
+
+		const result = await remove(loaded, "bakery", removal.options());
+
+		expect(result.sites[0]?.error).toBeUndefined();
+		expect(result.sites[0]?.status).toBe("done");
+		expect(result.sites[0]?.steps[0]).toMatchObject({ name: "database", status: "skipped" });
+		expect(removal.exports).toHaveLength(1);
+	});
+
+	it("is skipped by deploy and by reconcile once it is removed", async () => {
+		const loaded = await provisioned({ bakery: { tokenEnv: "SITE_TOKEN" } });
+		await remove(loaded, "bakery", removal.options());
+		const before = await run.inspect(loaded);
+		run.observed.calls.length = 0;
+		const options = {
+			select: { all: true },
+			env: run.platform.env,
+			dependencies: commands.dependencies,
+		};
+
+		const deployed = await deploy(loaded, options);
+		const reconciled = await reconcile(loaded, options);
+
+		for (const result of [deployed, reconciled]) {
+			expect(result.sites[0]).toMatchObject({
+				status: "skipped",
+				steps: [{ name: "marker", status: "skipped" }],
+			});
+		}
+		expect(run.observed.calls).not.toContain("deploy");
+		expect(run.observed.calls).not.toContain("attachDomain");
+		expect(run.observed.calls).not.toContain("ensureSchedule");
+		expect(await run.inspect(loaded)).toEqual(before);
+	});
+});
+
+describe("the export process", () => {
+	let dir: string;
+
+	beforeEach(async () => {
+		dir = await mkdtemp(join(tmpdir(), "emdash-fleet-export-"));
+	});
+
+	afterEach(async () => {
+		await rm(dir, { recursive: true, force: true });
+	});
+
+	async function stub(body: string): Promise<string> {
+		const path = join(dir, "emdash-cli.mjs");
+		await writeFile(path, body);
+		return path;
+	}
+
+	const exported = (output: string) => ({
+		site: { key: "bakery", url: "https://bakery.example.com" } as never,
+		url: "https://bakery.example.com",
+		output,
+		env: { ...process.env, EMDASH_TOKEN: EXPORT_TOKEN } as Record<string, string>,
+	});
+
+	it("runs emdash site export for the site, with the token in its environment only", async () => {
+		const cli = await stub(
+			`import { writeFileSync } from "node:fs";
+writeFileSync(process.argv.at(-2), JSON.stringify({ args: process.argv.slice(2), token: process.env.EMDASH_TOKEN }));`,
+		);
+		const output = join(dir, "bakery.emdash");
+
+		await cliExporter(cli).export(exported(output));
+
+		expect(JSON.parse(await readFile(output, "utf8"))).toEqual({
+			args: ["site", "export", "--url", "https://bakery.example.com", "--output", output, "--json"],
+			token: EXPORT_TOKEN,
+		});
+	});
+
+	it("reports the error that a failed export printed as JSON", async () => {
+		const cli = await stub(
+			`console.error("Reading the site");
+console.log(JSON.stringify({ error: { code: "INSUFFICIENT_SCOPE", message: "The token lacks the transfer:export scope" } }, null, 2));
+process.exit(1);`,
+		);
+
+		await expect(cliExporter(cli).export(exported(join(dir, "bakery.emdash")))).rejects.toThrow(
+			"emdash site export failed: The token lacks the transfer:export scope (INSUFFICIENT_SCOPE)",
+		);
+	});
+
+	it("reports what a failed export printed", async () => {
+		const cli = await stub(`console.error("Token lacks required scope"); process.exit(1);`);
+
+		await expect(cliExporter(cli).export(exported(join(dir, "bakery.emdash")))).rejects.toThrow(
+			"emdash site export failed: Token lacks required scope",
+		);
+	});
+});

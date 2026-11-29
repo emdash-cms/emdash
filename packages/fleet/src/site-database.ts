@@ -176,6 +176,33 @@ export async function writeProvisionedMarker(db: Kysely<Database>, site: SiteSpe
 		.execute();
 }
 
+/**
+ * Records in the marker that the site was removed. A site without a marker
+ * gets one with the origin `adopted`. A marker that already says the site was
+ * removed keeps its date. Returns the date the marker holds afterwards.
+ */
+export async function markRemoved(
+	db: Kysely<Database>,
+	site: SiteSpec,
+	removedAt: string,
+): Promise<string> {
+	const existing = await readMarker(db);
+	if (existing === "invalid") {
+		throw new Error("The database holds a fleet marker this version can't read.");
+	}
+	if (existing?.removedAt) return existing.removedAt;
+	const marker: FleetMarker = existing
+		? { ...existing, removedAt }
+		: { fleet: site.fleet, key: site.key, origin: "adopted", removedAt };
+	const value = JSON.stringify(marker);
+	await db
+		.insertInto("options")
+		.values({ name: MARKER_OPTION, value })
+		.onConflict((conflict) => conflict.column("name").doUpdateSet({ value }))
+		.execute();
+	return removedAt;
+}
+
 export type Ownership =
 	| { owned: true }
 	/** `reason` completes "…, because the database <name> <reason>". */

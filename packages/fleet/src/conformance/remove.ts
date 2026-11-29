@@ -1,0 +1,335 @@
+import { existsSync } from "node:fs";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+import { runMigrations } from "emdash/db";
+import { expect, it } from "vitest";
+
+import type { LoadedFleet } from "../config.js";
+import { provision } from "../provision.js";
+import { remove, type RemoveOptions, type SiteExport } from "../remove.js";
+import type { CommandRun } from "./commands.js";
+import type { ConformanceRun } from "./harness.js";
+
+export const EXPORT_TOKEN = "ec_pat_conformance_export_7d2e";
+const REMOVED_AT = "2026-11-29T10:00:00.000Z";
+
+/** What the removal tests use in place of a site's API and of `emdash site export`. */
+export interface Removal {
+	/** The runs of the stand-in for `emdash site export`, which writes the file it is asked for. */
+	readonly exports: SiteExport[];
+	/** A fleet whose sites read their token from `SITE_TOKEN`. */
+	fleet(name?: string): LoadedFleet;
+	/** Options with a token the site accepts for an export. */
+	options(extra?: Partial<RemoveOptions>): RemoveOptions;
+}
+
+/**
+ * The site answers a request for its exports only to `EXPORT_TOKEN`, and the
+ * platform answers everything else.
+ */
+export function useRemoval(run: ConformanceRun): Removal {
+	const exports: SiteExport[] = [];
+	const fetch: typeof globalThis.fetch = async (input, init) => {
+		const url = new URL(input instanceof Request ? input.url : input);
+		if (url.pathname !== "/_emdash/api/admin/transfer/exports") {
+			return run.platform.fetchSite(input, init);
+		}
+		return new Headers(init?.headers).get("authorization") === `Bearer ${EXPORT_TOKEN}`
+			? Response.json({ data: { items: [] } })
+			: Response.json({ error: { code: "INSUFFICIENT_SCOPE" } }, { status: 403 });
+	};
+	return {
+		exports,
+		fleet: (name) => run.fleet({ bakery: { tokenEnv: "SITE_TOKEN" } }, name),
+		options: (extra = {}) => ({
+			out: "exports",
+			cwd: run.root,
+			env: { ...run.platform.env, SITE_TOKEN: EXPORT_TOKEN },
+			dependencies: {
+				fetch,
+				now: () => new Date(REMOVED_AT),
+				exporter: {
+					async export(site) {
+						exports.push(site);
+						await writeFile(site.output, "package");
+					},
+				},
+			},
+			...extra,
+		}),
+	};
+}
+
+/** `remove`. */
+export function removeTests(run: ConformanceRun, commands: CommandRun): void {
+	const removal = useRemoval(run);
+
+	async function provisioned(): Promise<LoadedFleet> {
+		const loaded = removal.fleet();
+		await provision(loaded, "bakery", commands.options());
+		removal.exports.length = 0;
+		return loaded;
+	}
+
+	it("exports the site, marks it as removed, detaches its domain and removes its schedule", async () => {
+		const loaded = await provisioned();
+		const exportPath = join(run.root, "exports", "bakery.emdash");
+
+		const result = await remove(loaded, "bakery", removal.options());
+
+		const [site] = result.sites;
+		expect(site?.error).toBeUndefined();
+		expect(site?.status).toBe("done");
+		expect(site?.steps.map((step) => step.name)).toEqual([
+			"database",
+			"export",
+			"marker",
+			"domain",
+			"schedule",
+		]);
+		expect(site).toMatchObject({ removedAt: REMOVED_AT, exportPath });
+		expect(site?.next?.join("\n")).toContain('Delete the entry "bakery"');
+		expect(site?.next?.join("\n")).toContain("session store");
+		expect(removal.exports.map((exported) => [exported.url, exported.output])).toEqual([
+			[new URL(run.platform.siteUrl("bakery")).origin, exportPath],
+		]);
+		expect(removal.exports[0]?.env.EMDASH_TOKEN).toBe(EXPORT_TOKEN);
+		expect((await commands.siteDatabase(loaded)).marker).toEqual({
+			fleet: "conformance",
+			key: "bakery",
+			origin: "provisioned",
+			removedAt: REMOVED_AT,
+		});
+		const report = await run.inspect(loaded);
+		expect(report.found.domain).toBeUndefined();
+		expect(report.found.schedule).toBeUndefined();
+		expect(report.found.database).toBeDefined();
+		expect(report.found.deployment).toBeDefined();
+		expect(report.found.mediaStorage).toBeDefined();
+	});
+
+	it("changes nothing when the site refuses the token for an export", async () => {
+		const loaded = await provisioned();
+		const before = await run.inspect(loaded);
+
+		await expect(
+			remove(
+				loaded,
+				"bakery",
+				removal.options({ env: { ...run.platform.env, SITE_TOKEN: "ec_pat_content_only" } }),
+			),
+		).rejects.toMatchObject({ code: "EXPORT_TOKEN_REFUSED" });
+
+		expect(removal.exports).toEqual([]);
+		expect(await run.inspect(loaded)).toEqual(before);
+		expect((await commands.siteDatabase(loaded)).marker).not.toHaveProperty("removedAt");
+	});
+
+	it("finishes on a second run after a step failed, without a token and without a second export", async () => {
+		const loaded = await provisioned();
+		run.observed.failNext = "detachDomain";
+
+		const first = await remove(loaded, "bakery", removal.options());
+
+		expect(first.sites[0]).toMatchObject({
+			status: "failed",
+			error: { message: expect.stringContaining("Run remove bakery again") },
+		});
+		expect(first.sites[0]?.steps.map((step) => `${step.name} ${step.status}`)).toEqual([
+			"database done",
+			"export done",
+			"marker done",
+			"domain failed",
+		]);
+		expect((await run.inspect(loaded)).found.domain).toBeDefined();
+
+		const second = await remove(loaded, "bakery", removal.options({ env: run.platform.env }));
+
+		expect(second.sites[0]?.steps.map((step) => `${step.name} ${step.status}`)).toEqual([
+			"database done",
+			"export skipped",
+			"marker skipped",
+			"domain done",
+			"schedule done",
+		]);
+		expect(second.sites[0]).toMatchObject({ status: "done", removedAt: REMOVED_AT });
+		expect(second.sites[0]?.steps[1]?.detail).toContain("isn't in that export");
+		expect(removal.exports).toHaveLength(1);
+		const report = await run.inspect(loaded);
+		expect(report.found.domain).toBeUndefined();
+		expect(report.found.schedule).toBeUndefined();
+	});
+
+	it("refuses an export file that exists while the site isn't marked as removed", async () => {
+		const loaded = await provisioned();
+		const before = await run.inspect(loaded);
+		await mkdir(join(run.root, "exports"));
+		await writeFile(join(run.root, "exports", "bakery.emdash"), "an earlier package");
+
+		await expect(remove(loaded, "bakery", removal.options())).rejects.toMatchObject({
+			code: "EXPORT_EXISTS",
+		});
+
+		expect(removal.exports).toEqual([]);
+		expect(await run.inspect(loaded)).toEqual(before);
+		expect((await commands.siteDatabase(loaded)).marker).not.toHaveProperty("removedAt");
+	});
+
+	it("leaves the site in service when the export fails", async () => {
+		const loaded = await provisioned();
+		const before = await run.inspect(loaded);
+		const options = removal.options();
+		options.dependencies!.exporter = {
+			async export() {
+				throw new Error("emdash site export failed: the site ran out of time");
+			},
+		};
+
+		const result = await remove(loaded, "bakery", options);
+
+		expect(result.sites[0]?.steps.map((step) => `${step.name} ${step.status}`)).toEqual([
+			"database done",
+			"export failed",
+		]);
+		expect(await run.inspect(loaded)).toEqual(before);
+		expect((await commands.siteDatabase(loaded)).marker).not.toHaveProperty("removedAt");
+		expect(existsSync(join(run.root, "exports", "bakery.emdash"))).toBe(false);
+	});
+
+	it("gives a site without a marker one that says it was adopted and removed", async () => {
+		const loaded = removal.fleet();
+		await run.createSite(loaded);
+		const db = await run.provider().connectDatabase(run.spec(loaded));
+		try {
+			await db
+				.insertInto("options")
+				.values({ name: "emdash:setup_complete", value: "true" })
+				.execute();
+		} finally {
+			await db.destroy();
+		}
+
+		const result = await remove(loaded, "bakery", removal.options());
+
+		expect(result.sites[0]?.status).toBe("done");
+		expect((await commands.siteDatabase(loaded)).marker).toEqual({
+			fleet: "conformance",
+			key: "bakery",
+			origin: "adopted",
+			removedAt: REMOVED_AT,
+		});
+	});
+
+	it("waits for a site that runs on another database than the one found by name, and removes it once that database is accepted", async () => {
+		const original = await provisioned();
+		const copy = `${run.spec(original).names.database}-copy`;
+		const moved = run.fleet({
+			bakery: { tokenEnv: "SITE_TOKEN", resources: { database: copy } },
+		});
+		const provider = run.provider();
+		const copied = await provider.ensureDatabase(run.spec(moved));
+		const db = await provider.connectDatabase(run.spec(moved));
+		try {
+			await runMigrations(db);
+			await db
+				.insertInto("options")
+				.values({ name: "emdash:setup_complete", value: "true" })
+				.execute();
+		} finally {
+			await db.destroy();
+		}
+		const bound = await provider.boundDatabase(run.spec(moved));
+		const before = await run.inspect(moved);
+
+		const waiting = await remove(
+			moved,
+			"bakery",
+			removal.options({ acceptDatabase: `${copied.id}-other` }),
+		);
+
+		expect(waiting.sites[0]?.status).toBe("waiting");
+		expect(waiting.sites[0]?.steps).toEqual([
+			{
+				name: "database",
+				status: "waiting",
+				detail: expect.stringContaining(`--accept-database ${copied.id}`),
+			},
+		]);
+		expect(waiting.sites[0]?.next).toBeUndefined();
+		expect(removal.exports).toEqual([]);
+		expect(await run.inspect(moved)).toEqual(before);
+		expect((await commands.siteDatabase(moved)).marker).toBeNull();
+
+		const accepted = await remove(moved, "bakery", removal.options({ acceptDatabase: copied.id }));
+
+		expect(accepted.sites[0]?.error).toBeUndefined();
+		expect(accepted.sites[0]?.status).toBe("done");
+		expect(accepted.sites[0]?.steps[0]).toEqual({
+			name: "database",
+			status: "done",
+			detail: `accepted ${copied.name} (${copied.id}); the site runs on ${bound?.name} (${bound?.id})`,
+		});
+		const next = accepted.sites[0]?.next?.join("\n");
+		expect(next).toContain(`${copied.name} (${copied.id})`);
+		expect(next).toContain(`${bound?.name} (${bound?.id})`);
+		expect(removal.exports).toHaveLength(1);
+		expect((await commands.siteDatabase(moved)).marker).toMatchObject({
+			origin: "adopted",
+			removedAt: REMOVED_AT,
+		});
+		expect((await commands.siteDatabase(original)).marker).not.toHaveProperty("removedAt");
+		expect((await run.inspect(moved)).found.domain).toBeUndefined();
+	});
+
+	it("doesn't accept another database than the one the site runs on when setup never finished in it", async () => {
+		const original = await provisioned();
+		const empty = `${run.spec(original).names.database}-empty`;
+		const moved = run.fleet({
+			bakery: { tokenEnv: "SITE_TOKEN", resources: { database: empty } },
+		});
+		const provider = run.provider();
+		const created = await provider.ensureDatabase(run.spec(moved));
+		const db = await provider.connectDatabase(run.spec(moved));
+		try {
+			await runMigrations(db);
+		} finally {
+			await db.destroy();
+		}
+		const before = await run.inspect(moved);
+
+		const waiting = await remove(moved, "bakery", removal.options());
+
+		expect(waiting.sites[0]?.status).toBe("waiting");
+		const offered = waiting.sites[0]?.steps.at(-1);
+		expect(offered).toMatchObject({ name: "database", status: "waiting" });
+		expect(offered?.detail).toContain(`Setup never finished in ${empty}`);
+		expect(offered?.detail).not.toContain(`--accept-database ${created.id}`);
+
+		await expect(
+			remove(moved, "bakery", removal.options({ acceptDatabase: created.id })),
+		).rejects.toMatchObject({
+			code: "REMOVE_REFUSED",
+			message: expect.stringContaining("it can't be accepted: setup never finished in it"),
+		});
+
+		expect(removal.exports).toEqual([]);
+		expect(await run.inspect(moved)).toEqual(before);
+		expect((await commands.siteDatabase(moved)).marker).toBeNull();
+	});
+
+	it("refuses a site of another fleet", async () => {
+		const loaded = await provisioned();
+		const before = await run.inspect(loaded);
+
+		await expect(
+			remove(removal.fleet("another-agency"), "bakery", removal.options()),
+		).rejects.toMatchObject({
+			code: "REMOVE_REFUSED",
+			message: expect.stringContaining('belongs to the fleet "conformance"'),
+		});
+
+		expect(removal.exports).toEqual([]);
+		expect(await run.inspect(loaded)).toEqual(before);
+	});
+}

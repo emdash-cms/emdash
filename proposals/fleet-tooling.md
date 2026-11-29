@@ -298,7 +298,7 @@ Compares each selected entry with the platform. It completes provisioning steps 
 
 #### `remove <key>`
 
-Takes a site out of service without deleting its data. Before it changes anything, it checks that it holds a token with the `transfer:export` scope for the site, so a missing token can't leave a site detached without an export. It also checks, as `deploy` does, that the database found by name is the one the running Worker is bound to. When they differ, the site is left `waiting`, and `--accept-database <id>` lets the run go on. Its closing message then names both databases, so the operator doesn't later delete the wrong one. Then:
+Takes a site out of service without deleting its data. Before it changes anything, it checks that it holds a token with the `transfer:export` scope for the site, so a missing token can't leave a site detached without an export. It sends the token only after `/_emdash/api/health` answers as EmDash. It also checks, as `deploy` does, that the database found by name is the one the running Worker is bound to. When they differ, the site is left `waiting`, and `--accept-database <id>` lets the run go on, except for a database in which setup never finished. Its closing message then names both databases, so the operator doesn't later delete the wrong one. A site without a deployment, or whose deployment binds no database, is refused, because there's nothing to compare, unless an earlier run already marked it as removed. Then:
 
 1. Exports the site with `emdash site export` into `--out <dir>`.
 2. Writes `removedAt` into the site's marker, so `deploy` and `reconcile` skip it from then on.
