@@ -7,7 +7,7 @@ import { Aside, Steps } from "@astrojs/starlight/components";
 
 This guide is for operators who run several EmDash sites, such as an agency with one site per client. `emdash-fleet` reads a site list from `fleet.config.ts` and creates each site on Cloudflare from one shared Astro project. Every site is an ordinary EmDash site with its own Worker, D1 database, R2 bucket, users and content.
 
-The guide covers creating a site, finishing a run that stopped, deploying a new build, adding a site that already exists, and taking a site out of service.
+The guide covers creating a site, finishing a run that stopped, deploying a new build, adding a site that already exists, opening update pull requests for sites that have their own repository, and taking a site out of service.
 
 ## Prerequisites
 
@@ -317,6 +317,192 @@ bakery: {
 },
 ```
 
+## Update sites that have their own repository
+
+A site in the `repo` layout has its own repository, and its own pipeline builds and deploys it. `update` opens one pull request per site that updates the EmDash packages, and waits until each site reports the new version. Merging the pull request is the site's deploy: `update` deploys nothing itself.
+
+### Add the repositories to the site list
+
+Name each site's repository in its entry, and list the Git host under `repositoryHosts`. The following config adds two sites on GitHub:
+
+```ts title="fleet.config.ts"
+import { defineFleet, github } from "@emdash-cms/fleet";
+
+export default defineFleet({
+	name: "example-agency",
+	repositoryHosts: [github()],
+	commitAuthor: { name: "Example Agency", email: "fleet@example.com" },
+	defaults: { layout: "repo" },
+	sites: {
+		harbour: {
+			url: "https://harbour.example.com",
+			repository: "https://github.com/example-agency/harbour-site",
+			groups: ["early"],
+		},
+		lantern: {
+			url: "https://lantern.example.com",
+			repository: "https://github.com/example-agency/lantern-site",
+		},
+	},
+});
+```
+
+- `repository` is the repository's HTTPS URL, without a user name or a token.
+- `ref` in an entry names the branch that update pull requests go to. The default is the repository's default branch.
+- `project` in an entry is the path of the Astro project inside the repository, for a repository that keeps it in a subdirectory. `project` in `defaults` applies to `shared` sites only.
+- `commitAuthor` is the author of the update commits. Without it, Git's configured identity is used. On a machine where Git has none, such as a CI runner, set `commitAuthor`: `update` stops with exit code 2 before it clones anything.
+
+A `repo` site needs no `provider` in the config, and `update` needs no Cloudflare token. The machine that runs `update` needs Git and each repository's package manager.
+
+Each repository needs a committed lockfile. `update` installs from it with the package manager it belongs to: npm, pnpm, Yarn or Bun.
+
+### Create the GitHub token
+
+`update` reads the token from `GITHUB_TOKEN`, in the environment or in `.env` beside `fleet.config.ts`. `github({ tokenEnv: "NAME" })` reads another variable.
+
+Create a [fine-grained personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) for the sites' repositories with the permissions in the following table:
+
+| Use                                 | Permission            |
+| ----------------------------------- | --------------------- |
+| Push the update branch              | Contents: write       |
+| Open and read update pull requests  | Pull requests: write  |
+| Read a pull request's commit status | Commit statuses: read |
+
+A fine-grained personal access token can't read the check runs of GitHub Actions, so a pull request's checks show as `unknown`. A GitHub App installation token with the Checks: read permission can read them.
+
+### Open the update pull requests
+
+<Steps>
+
+1. Check that each site answers and that its repository is found:
+
+   ```sh
+   npx emdash-fleet adopt harbour
+   ```
+
+2. Update a first group of sites and wait for them:
+
+   ```sh
+   npx emdash-fleet update --group early
+   ```
+
+   The command prints one line per step on stderr:
+
+   ```txt
+   emdash-fleet: harbour: health done: https://harbour.example.com reports emdash 1.5.0
+   emdash-fleet: harbour: repository done: cloned https://github.com/example-agency/harbour-site at main (acd8550a); npm installs from package-lock.json
+   emdash-fleet: harbour: install done: installed from package-lock.json
+   emdash-fleet: harbour: plan done: emdash 1.6.0: emdash 1.5.0 -> 1.6.0
+   emdash-fleet: harbour: upgrade done: updated 5 files to emdash 1.6.0
+   emdash-fleet: harbour: push done: pushed emdash-update (2abc4979)
+   emdash-fleet: harbour: pull-request done: opened https://github.com/example-agency/harbour-site/pull/12
+   ```
+
+3. Review and merge the pull request. Its description lists the packages that change and links the work order, `.emdash/UPGRADE.md`, which holds the steps the project still needs, such as code changes. `update` doesn't carry those out. Push them to the `emdash-update` branch before you merge.
+
+   Once the site's pipeline has deployed the merge, the waiting command reports the site as done.
+
+4. Update the remaining sites, three at a time:
+
+   ```sh
+   npx emdash-fleet update --all --wave-size 3
+   ```
+
+   A site that already runs the release is done without a pull request.
+
+</Steps>
+
+`update` gives each site up to one hour to report the new version. `--timeout 4h` sets another limit. At the limit, a site whose pull request is still open reports `waiting` and the command exits with code 3. A site with failing checks, or with a merged pull request that never deployed, reports `failed`. Either way no further wave starts.
+
+Each run updates every site to one version: the `emdash` release that the `latest` dist-tag names when the first site is planned. `--to <tag>` picks another dist-tag, and `--release 1.6.0` fails every site whose update would install another version.
+
+Right after a site's domain is attached, the computer that runs `update` can get the answer that the hostname doesn't exist and keep it for up to the zone's negative caching time. `update` then reaches the site through the zone's nameservers, as `provision` and `deploy` do, and says so in the health step.
+
+### Open the pull requests without waiting
+
+When a person reviews every update, a run that waits for each wave would wait for the reviews. Pass `--no-wait` to open the pull requests and exit:
+
+```sh
+npx emdash-fleet update --all --wave-size 5 --no-wait
+```
+
+The command reads each site and its pull request once. A site that doesn't run the release yet reports `waiting` with the reason: review, failing checks, or a merged pull request that isn't deployed yet. A waiting site doesn't hold back the next wave, and the command exits with code 0 unless a site failed.
+
+Run the command again later, or run `status`, to see which sites have caught up.
+
+### Run update again
+
+Each site has one update branch, `emdash-update`, and at most one open update pull request. When two sites share a repository, select one of them per run, and the other once the first pull request is merged: `update` stops with exit code 2 when two selected sites name the same repository.
+
+A later run does the following:
+
+| State of the site                                                       | What `update` does                                                                |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| The branch holds the same update                                        | Pushes nothing, and waits for the site.                                           |
+| A newer release is out and the branch holds only tool commits           | Replaces the commit and updates the open pull request.                            |
+| The branch holds a commit from someone else                             | Leaves the branch as it is, and waits for the site. `--reopen` doesn't apply.     |
+| The same, and its pull request is merged, or closed for another release | Fails the site. Delete the branch, then run `update` again.                       |
+| The pull request for this release was closed without merging            | Skips the site. `--reopen` opens a new pull request, and so does a newer release. |
+
+### What update runs on your machine
+
+`update` clones each repository into a temporary directory, installs its dependencies and runs `upgrade-emdash` there. The install runs the repository's install scripts.
+
+<Aside type="caution">
+	Run `update` only for repositories whose code you would run in your own CI. The install and
+	`upgrade-emdash` get a reduced environment, without the fleet's tokens. That isn't isolation: the code
+	runs as your user and can read what your user can read, such as the `.env` file beside the config.
+	Where someone else can push to a site's repository, run `update` for one site per CI job, with a token
+	for that one repository.
+</Aside>
+
+A repository that installs from a private registry needs that registry's token. Name the variable to pass on:
+
+```sh
+npx emdash-fleet update --all --pass-env NPM_TOKEN
+```
+
+The command stops before the first site when the variable isn't set.
+
+Git gets the repository host's token through a credential helper for that one host. The token isn't written into a clone, and Git runs with hooks turned off.
+
+The pull request's description says which changed files are generated: the work order, the lockfile and the agent skills. It lists every other changed file by name. Review those like any other change.
+
+### Other Git servers
+
+For a repository on any other Git server, add `git()` to `repositoryHosts`. The following config signs in to one server with a token, and reaches every other repository the way Git is set up on your machine:
+
+```ts title="fleet.config.ts"
+import { defineFleet, git, github } from "@emdash-cms/fleet";
+
+export default defineFleet({
+	name: "example-agency",
+	repositoryHosts: [
+		github(),
+		git({ origin: "https://git.example.com", tokenEnv: "GIT_SERVER_TOKEN" }),
+		git(),
+	],
+	// ...
+});
+```
+
+`git()` pushes the `emdash-update` branch and prints where to open the pull request, because it has no API to open one. The command then waits for the site's version alone.
+
+- `git({ origin, tokenEnv })` handles the repositories of the server at `origin`. Git signs in over HTTPS with the token in that variable, and `username` sets the user name that goes with it. The token goes to no other server.
+- `git()` handles every repository URL that no other host claims. Git signs in the way it does on your machine, for example with an SSH key.
+
+### The update fails before the pull request
+
+The site's line names the reason, and `--json` adds an error code:
+
+| Error code                 | Cause and fix                                                                                                                               |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LOCKFILE_MISSING`         | The repository has no lockfile. Commit the package manager's lockfile.                                                                      |
+| `PACKAGE_MANAGER_CONFLICT` | `packageManager` in `package.json` names another package manager than the lockfile, or two lockfiles exist. Remove the one that isn't used. |
+| `INSTALL_FAILED`           | The install from the lockfile failed, or the package manager isn't installed. The message ends with the install's last lines.               |
+| `VERSION_MISMATCH`         | The site's update resolves another `emdash` version than the run's, for example after a release in the middle of a run. Run `update` again. |
+| `REPOSITORY_NOT_FOUND`     | The token can't see a repository at the URL. Check the URL and the token's access to the repository.                                        |
+
 ## Take a site out of service
 
 `remove` stops a site from serving and keeps its data. It exports the site, records the removal in the site's database, detaches the custom domain and removes the Cron Trigger. The Worker, the database, the bucket and the KV namespace for sessions stay in the account, and so does any further storage the site got for the project's other bindings.
@@ -393,8 +579,10 @@ Each site has its own users. To let one group of people sign in to every site wi
 | ---- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | 0    | Every site reached the target state.                                                                                                     |
 | 1    | At least one site failed. The output names the step and the reason.                                                                      |
-| 2    | The command stopped before it changed anything: a wrong option, a missing credential or build, a limit reached, a database it doesn't own, a `deploy` that skipped every selected site, a `remove` without a token for the export. |
-| 3    | No site failed, and at least one waits for a person, such as an Admin whose sign-in link wasn't printed, or a site that runs on another database than the one found by name. |
+| 2    | The command stopped before it changed anything: a wrong option, a missing credential or build, a limit reached, a database it doesn't own, a `deploy` that skipped every selected site, an `update` with no selected `repo` site that names a `repository`, a `remove` without a token for the export. |
+| 3    | No site failed, and at least one waits for a person, such as an Admin whose sign-in link wasn't printed, a site that runs on another database than the one found by name, or an update pull request that was still open at the timeout. |
+
+`update --no-wait` exits with code 0 when sites wait and none failed.
 
 `reconcile` works on several sites, so it reports a site it can't work on as failed and exits with code 1. That includes a site whose build is missing or whose database the fleet doesn't own. It also exits with code 1 when it couldn't read the whole list of resources that no entry names. `reconcile --abandon` exits with code 2 when it refuses.
 
