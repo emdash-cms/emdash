@@ -518,7 +518,7 @@ describe("MenuEditor Add items", () => {
 		await chooseSource(screen, dialog, "Custom link");
 		await dialog.getByRole("textbox", { name: "Label" }).fill("Docs");
 		await dialog.getByRole("textbox", { name: "URL" }).fill("/docs");
-		await expect.element(dialog.getByText("1 selected")).toBeVisible();
+		await expect.element(dialog.getByText("2 selected")).toBeVisible();
 		await dialog.getByRole("button", { name: "Add 2 items" }).click();
 
 		await expect.element(screen.getByText("Added 2 items")).toBeVisible();

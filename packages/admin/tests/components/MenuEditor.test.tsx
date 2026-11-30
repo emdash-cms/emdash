@@ -539,7 +539,7 @@ describe("MenuEditor", () => {
 			await expect.element(dialog.getByText(message)).toBeVisible();
 			await expect.element(url).toHaveFocus();
 		}
-		await expect.element(dialog.getByText("0 selected")).toBeVisible();
+		expect(dialog.getByRole("checkbox").elements()).toHaveLength(0);
 	});
 
 	it.each([

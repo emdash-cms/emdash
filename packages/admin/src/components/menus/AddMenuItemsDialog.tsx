@@ -644,7 +644,7 @@ export function AddMenuItemsDialog({
 								))}
 							</Select>
 							<span className="ms-auto shrink-0 text-base text-kumo-subtle tabular-nums">
-								{plural(staged.length, { one: "# selected", other: "# selected" })}
+								{plural(count, { one: "# selected", other: "# selected" })}
 							</span>
 						</div>
 						<DialogError message={getMutationError(addMutation.error)} />
