@@ -3739,6 +3739,9 @@ msgstr ""
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:98
 #: packages/admin/src/components/comments/CommentInbox.tsx:357
+msgid "Comment"
+msgstr "תגובה"
+
 #: packages/admin/src/components/editor/BlockMenu.tsx:218
 #: packages/admin/src/components/editorial/MarginComments.tsx:498
 #: packages/admin/src/components/editorial/MarginComments.tsx:650
@@ -3746,8 +3749,9 @@ msgstr ""
 #: packages/admin/src/components/editorial/MarginComments.tsx:1091
 #: packages/admin/src/components/PortableTextEditor.tsx:3911
 #: packages/admin/src/components/PortableTextEditor.tsx:3973
+msgctxt "editorial comment"
 msgid "Comment"
-msgstr "תגובה"
+msgstr ""
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1044
 msgid "Comment actions"
