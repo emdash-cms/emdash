@@ -495,7 +495,7 @@ export function MarginComments({
 								icon={<ChatCircleText aria-hidden="true" />}
 								onClick={() => comments.startComment()}
 							>
-								{t`Comment`}
+								{t({ message: "Comment", context: "editorial comment" })}
 							</Button>
 						)}
 					</div>
@@ -647,9 +647,9 @@ function DraftCard({
 				entry={entry}
 				value={body}
 				onChange={onBodyChange}
-				label={t`Comment`}
+				label={t({ message: "Comment", context: "editorial comment" })}
 				placeholder={t`Add a comment. Type @ to mention someone.`}
-				submitLabel={t`Comment`}
+				submitLabel={t({ message: "Comment", context: "editorial comment" })}
 				pending={pending}
 				onCancel={onCancel}
 				onSubmit={() => onSubmit(draftToBody(body))}
@@ -1088,7 +1088,7 @@ function CommentItem({
 						onChange={setBody}
 						autoFocus
 						label={t`Edit comment`}
-						placeholder={t`Comment`}
+						placeholder={t({ message: "Comment", context: "editorial comment" })}
 						submitLabel={t`Save`}
 						pending={editPending}
 						onCancel={() => setEditing(false)}
