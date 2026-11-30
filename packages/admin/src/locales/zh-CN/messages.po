@@ -168,7 +168,7 @@ msgstr "“{0}”将从此小部件区域中移除。此操作无法撤销。"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1103
 msgid "(edited)"
-msgstr ""
+msgstr "（已编辑）"
 
 #: packages/admin/src/components/OptionalLabel.tsx:14
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:15
@@ -320,7 +320,7 @@ msgstr "{0, plural, one {已导入 # 个菜单} other {已导入 # 个菜单}}"
 #. placeholder {0}: result.menus.skipped
 #: packages/admin/src/components/WordPressImport.tsx:2331
 msgid "{0, plural, one {# menu skipped (already exists)} other {# menus skipped (already exist)}}"
-msgstr ""
+msgstr "{0, plural, one {已跳过 # 个菜单（已存在）} other {已跳过 # 个菜单（已存在）}}"
 
 #. placeholder {0}: navMenus.length
 #: packages/admin/src/components/WordPressImport.tsx:1970
@@ -678,7 +678,7 @@ msgstr "{count, plural, one {# 个区块} other {# 个区块}}"
 
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:60
 msgid "{count, plural, one {# comment thread on {label}} other {# comment threads on {label}}}"
-msgstr ""
+msgstr "{count, plural, one {{label} 上有 # 个批注串} other {{label} 上有 # 个批注串}}"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:420
 msgid "{count, plural, one {# entry} other {# entries}}"
@@ -742,7 +742,7 @@ msgstr "{hiddenCount, plural, one {再显示 # 个} other {再显示 # 个}}"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:890
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
-msgstr ""
+msgstr "{hiddenReplies, plural, one {# 条回复} other {# 条回复}}"
 
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:44
 msgid "{host} does not resolve to a public address"
@@ -1046,27 +1046,27 @@ msgstr "{selectedCount, plural, one {将 # 项移入回收站？之后可以恢�
 
 #: packages/admin/src/components/ContentList.tsx:625
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {发布 # 个项目？} other {发布 # 个项目？}}"
 
 #: packages/admin/src/components/ContentList.tsx:666
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {将 # 个项目设为草稿？} other {将 # 个项目设为草稿？}}"
 
 #: packages/admin/src/components/ContentList.tsx:631
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {将取消其定时发布并立即发布。} other {将取消其定时发布并立即发布。}}"
 
 #: packages/admin/src/components/ContentList.tsx:672
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {将取消其定时发布，再次发布前对访客不可见。} other {将取消其定时发布，再次发布前对访客不可见。}}"
 
 #: packages/admin/src/components/ContentList.tsx:635
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {将立即对访客可见。} other {将立即对访客可见。}}"
 
 #: packages/admin/src/components/ContentList.tsx:677
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {再次发布前将对访客不可见。} other {再次发布前将对访客不可见。}}"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:235
 msgid "{sent, plural, one {Emailed # user} other {Emailed # users}}"
@@ -1596,7 +1596,7 @@ msgstr "添加说明文字"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:651
 msgid "Add a comment. Type @ to mention someone."
-msgstr ""
+msgstr "添加批注。输入 @ 可提及他人。"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:334
 msgid "Add a detail every byline can fill in, such as a job title."
@@ -1940,7 +1940,7 @@ msgstr "管理员"
 #: packages/admin/src/components/Sidebar.tsx:461
 msgctxt "navigation group"
 msgid "Admin"
-msgstr ""
+msgstr "管理"
 
 #: packages/admin/src/components/Sidebar.tsx:742
 msgid "Admin navigation"
@@ -2557,7 +2557,7 @@ msgstr "作者"
 #: packages/admin/src/components/settings/transfer/labels.ts:8
 msgctxt "site transfer record kind: user accounts"
 msgid "Authors"
-msgstr ""
+msgstr "作者"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:170
 msgid "Authors will be assigned to users on this site"
@@ -2803,7 +2803,7 @@ msgstr "绑定到此关联关系的两个引用字段共享这些限制，因此
 
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:17
 msgid "Breadcrumb"
-msgstr ""
+msgstr "面包屑导航"
 
 #: packages/admin/src/components/SeoPanel.tsx:317
 msgid "Brief summary shown below the title in search results"
@@ -3563,12 +3563,12 @@ msgstr "点击此链接登录 {siteName}："
 
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:19
 msgid "Click to copy"
-msgstr ""
+msgstr "点击复制"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:119
 msgid "visualEditing.close"
-msgstr ""
+msgstr "关闭"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:275
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:324
@@ -3734,7 +3734,7 @@ msgstr "用于搜索的关键词，请用半角逗号（,）分隔。"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:115
 msgid "visualEditing.comment"
-msgstr ""
+msgstr "批注"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:98
 #: packages/admin/src/components/comments/CommentInbox.tsx:357
@@ -3750,16 +3750,16 @@ msgstr "评论"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1044
 msgid "Comment actions"
-msgstr ""
+msgstr "批注操作"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:120
 msgid "visualEditing.commentDeleted"
-msgstr ""
+msgstr "批注已删除"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1099
 msgid "Comment deleted"
-msgstr ""
+msgstr "批注已删除"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:59
 msgid "Comment Detail"
@@ -3767,32 +3767,32 @@ msgstr "评论详情"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:294
 msgid "Comment not deleted"
-msgstr ""
+msgstr "批注未删除"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:247
 #: packages/admin/src/components/editorial/useEditorialComments.ts:255
 #: packages/admin/src/components/editorial/useEditorialComments.ts:283
 msgid "Comment not saved"
-msgstr ""
+msgstr "批注未保存"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:102
 msgid "visualEditing.commentOnField"
-msgstr ""
+msgstr "为 {field} 添加批注"
 
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:49
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:50
 msgid "Comment on {label}"
-msgstr ""
+msgstr "为 {label} 添加批注"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
-msgstr ""
+msgstr "请改为批注整个字段。"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:101
 msgid "visualEditing.commentOnEntry"
-msgstr ""
+msgstr "为此条目添加批注"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:35
 #: packages/admin/src/components/settings/transfer/labels.ts:89
@@ -3801,7 +3801,7 @@ msgstr "评论互动"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:802
 msgid "Comment thread"
-msgstr ""
+msgstr "批注串"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:194
 #: packages/admin/src/components/ContentTypeEditor.tsx:702
@@ -3816,11 +3816,11 @@ msgstr "评论"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:511
 msgid "Comments couldn’t be loaded"
-msgstr ""
+msgstr "无法加载批注"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:512
 msgid "Comments couldn’t be refreshed"
-msgstr ""
+msgstr "无法刷新批注"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:759
 msgid "Comments from logged-in CMS users are approved automatically"
@@ -3829,22 +3829,22 @@ msgstr "登录用户的评论将自动批准"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:112
 msgid "visualEditing.commentsOnField"
-msgstr ""
+msgstr "{field} 的批注"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:107
 msgid "visualEditing.commentsOnFieldCount"
-msgstr ""
+msgstr "{field} 的批注：{count} 条未解决"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:111
 msgid "visualEditing.commentsOnEntry"
-msgstr ""
+msgstr "此条目的批注"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:103
 msgid "visualEditing.commentsOnEntryCount"
-msgstr ""
+msgstr "此条目的批注：{count} 条未解决"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:642
 msgid "Comments with this status will appear here."
@@ -4011,7 +4011,7 @@ msgstr "内容已恢复为草稿"
 
 #: packages/admin/src/components/editor/LinkDestinationInput.tsx:351
 msgid "Content search is unavailable. Paste a URL instead."
-msgstr ""
+msgstr "内容搜索不可用，请直接粘贴 URL。"
 
 #: packages/admin/src/components/editor/LinkDestinationInput.tsx:299
 msgid "Content search results"
@@ -4117,7 +4117,7 @@ msgstr "已复制到剪贴板"
 
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:18
 msgid "Copy"
-msgstr ""
+msgstr "复制"
 
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 msgid "Copy {label}"
@@ -4274,7 +4274,7 @@ msgstr "无法加载署名字段。"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.commentsLoadFailed"
-msgstr ""
+msgstr "无法加载批注"
 
 #: packages/admin/src/components/ContentPickerModal.tsx:280
 msgid "Couldn't load content."
@@ -4339,7 +4339,7 @@ msgstr "无法保存您的侧栏"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:131
 msgid "visualEditing.commentActionFailed"
-msgstr ""
+msgstr "保存失败，请重试。"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:368
 msgid "Couldn’t search bylines."
@@ -4943,7 +4943,7 @@ msgstr "删除列"
 #: packages/admin/src/components/editorial/MarginComments.tsx:955
 #: packages/admin/src/components/editorial/MarginComments.tsx:1065
 msgid "Delete comment"
-msgstr ""
+msgstr "删除批注"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:461
 msgid "Delete Comment?"
@@ -5044,7 +5044,7 @@ msgstr "删除分类法"
 #: packages/admin/src/components/editorial/MarginComments.tsx:938
 #: packages/admin/src/components/editorial/MarginComments.tsx:1074
 msgid "Delete thread"
-msgstr ""
+msgstr "删除批注串"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:336
 #: packages/admin/src/components/editor/VideoNode.tsx:337
@@ -5071,11 +5071,11 @@ msgstr "已删除 {name}"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:121
 msgid "visualEditing.deletedUser"
-msgstr ""
+msgstr "已删除的用户"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1011
 msgid "Deleted user"
-msgstr ""
+msgstr "已删除的用户"
 
 #. placeholder {0}: taxonomyDef.label
 #: packages/admin/src/components/TaxonomyManager.tsx:1429
@@ -5207,7 +5207,7 @@ msgstr "破坏性"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:825
 msgid "Detached"
-msgstr ""
+msgstr "原文已删除"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1164
 #: packages/admin/src/components/MediaDetailPanel.tsx:1206
@@ -5739,7 +5739,7 @@ msgstr "编辑说明文字"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1090
 msgid "Edit comment"
-msgstr ""
+msgstr "编辑批注"
 
 #: packages/admin/src/router.tsx:1112
 msgid "Edit content"
@@ -6571,7 +6571,7 @@ msgstr "将分类项添加到条目失败"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:121
 msgid "Failed to add the comment"
-msgstr ""
+msgstr "添加批注失败"
 
 #: packages/admin/src/lib/api/import.ts:386
 msgid "Failed to analyze file"
@@ -6817,11 +6817,11 @@ msgstr "删除分类项失败"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:180
 msgid "Failed to delete the comment"
-msgstr ""
+msgstr "删除批注失败"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:152
 msgid "Failed to delete the thread"
-msgstr ""
+msgstr "删除批注串失败"
 
 #: packages/admin/src/lib/api/widgets.ts:146
 msgid "Failed to delete widget"
@@ -6875,7 +6875,7 @@ msgstr "复制内容失败"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:166
 msgid "Failed to edit the comment"
-msgstr ""
+msgstr "编辑批注失败"
 
 #: packages/admin/src/lib/api/settings.ts:114
 msgid "Failed to email users"
@@ -7157,7 +7157,7 @@ msgstr "获取小部件组件失败"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:111
 msgid "Failed to find people to mention"
-msgstr ""
+msgstr "查找可提及的人失败"
 
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:263
 msgid "Failed to generate preview"
@@ -7236,7 +7236,7 @@ msgstr "加载署名失败：{0}"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:95
 msgid "Failed to load comments"
-msgstr ""
+msgstr "加载批注失败"
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:203
 #: packages/admin/src/components/settings/EmailSettings.tsx:204
@@ -7420,7 +7420,7 @@ msgstr "替换媒体图片失败"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:133
 msgid "Failed to reply"
-msgstr ""
+msgstr "回复失败"
 
 #: packages/admin/src/router.tsx:754
 msgid "Failed to restore"
@@ -7577,7 +7577,7 @@ msgstr "更新合集失败"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:191
 msgid "Failed to update comment positions"
-msgstr ""
+msgstr "更新批注位置失败"
 
 #: packages/admin/src/lib/api/comments.ts:104
 msgid "Failed to update comment status"
@@ -7647,7 +7647,7 @@ msgstr "更新分类项失败"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:145
 msgid "Failed to update the thread"
-msgstr ""
+msgstr "更新批注串失败"
 
 #: packages/admin/src/lib/api/users.ts:112
 msgid "Failed to update user"
@@ -8070,7 +8070,7 @@ msgstr "上线 {countdown}"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:905
 msgid "Go to block"
-msgstr ""
+msgstr "跳转到区块"
 
 #: packages/admin/src/components/WordPressImport.tsx:2527
 #: packages/admin/src/router.tsx:4193
@@ -8083,7 +8083,7 @@ msgstr "前往登录"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:905
 msgid "Go to text"
-msgstr ""
+msgstr "跳转到文本"
 
 #: packages/admin/src/components/BlocksField.tsx:1028
 msgid "Go to the next problem"
@@ -8238,7 +8238,7 @@ msgstr "上线前对搜索引擎隐藏"
 #: packages/admin/src/components/ContentEditor.tsx:3015
 #: packages/admin/src/components/ContentEditor.tsx:3016
 msgid "Hide comments"
-msgstr ""
+msgstr "隐藏批注"
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:119
 msgid "Hide earlier entries"
@@ -8255,11 +8255,11 @@ msgstr "对搜索引擎隐藏"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:487
 msgid "Hide resolved"
-msgstr ""
+msgstr "隐藏已解决"
 
 #: packages/admin/src/components/SettingsPanelToggle.tsx:222
 msgid "Hide settings"
-msgstr ""
+msgstr "隐藏设置"
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:294
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:301
@@ -8936,7 +8936,7 @@ msgstr "隔离框架"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:564
 msgid "It can once someone who may edit the entry saves it."
-msgstr ""
+msgstr "需由有编辑权限的用户保存此条目后才能添加批注。"
 
 #: packages/admin/src/components/ContentEditor.tsx:3118
 msgid "It has formatting this editor can’t keep."
@@ -10069,7 +10069,7 @@ msgstr "更多格式"
 
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:16
 msgid "More information"
-msgstr ""
+msgstr "更多信息"
 
 #: packages/admin/src/components/DialogSection.tsx:28
 #: packages/admin/src/components/FieldHelpLabel.tsx:110
@@ -10814,7 +10814,7 @@ msgstr "无审核（自动批准所有）"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:113
 msgid "visualEditing.noOpenComments"
-msgstr ""
+msgstr "没有未解决的批注"
 
 #: packages/admin/src/components/MenuEditor.tsx:482
 msgid "No parent (top level)"
@@ -11073,17 +11073,17 @@ msgstr "开"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:125
 msgid "visualEditing.onQuote"
-msgstr ""
+msgstr "针对“{quote}”"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:124
 msgid "visualEditing.onField"
-msgstr ""
+msgstr "针对 {field}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.onBlock"
-msgstr ""
+msgstr "针对某个区块"
 
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:192
 msgid "On Cloudflare Workers, the check can fail because a Worker may be unable to reach its own domain. Open the new address in your browser and confirm it stays on that address and shows this site before choosing to use it anyway."
@@ -11562,7 +11562,7 @@ msgstr "公开展示在这篇文章中的人员。"
 
 #: packages/admin/src/components/editorial/mentions.tsx:308
 msgid "People to mention"
-msgstr ""
+msgstr "可提及的人"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:128
 msgid "Per page"
@@ -12664,7 +12664,7 @@ msgstr "重命名此文件夹，或将其删除。"
 #: packages/admin/src/components/editorial/MarginComments.tsx:847
 #: packages/admin/src/components/editorial/MarginComments.tsx:848
 msgid "Reopen"
-msgstr ""
+msgstr "重新打开"
 
 #: packages/admin/src/components/ContentTypeList.tsx:213
 msgid "Reorder"
@@ -12796,17 +12796,17 @@ msgstr "正在替换原图……"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:117
 msgid "visualEditing.reply"
-msgstr ""
+msgstr "回复"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:916
 #: packages/admin/src/components/editorial/MarginComments.tsx:917
 #: packages/admin/src/components/editorial/MarginComments.tsx:918
 msgid "Reply"
-msgstr ""
+msgstr "回复"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:917
 msgid "Reply to reopen"
-msgstr ""
+msgstr "回复以重新打开"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:120
 msgid "Reply to:"
@@ -12941,12 +12941,12 @@ msgstr "调整设置面板大小"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:118
 msgid "visualEditing.resolve"
-msgstr ""
+msgstr "解决"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:847
 #: packages/admin/src/components/editorial/MarginComments.tsx:848
 msgid "Resolve"
-msgstr ""
+msgstr "解决"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:492
 msgid "Resolve the blockers to continue."
@@ -12954,7 +12954,7 @@ msgstr "解决阻碍项后继续。"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:826
 msgid "Resolved"
-msgstr ""
+msgstr "已解决"
 
 #: packages/admin/src/components/RegistryPluginIdentity.tsx:100
 msgid "Resolving publisher handle..."
@@ -13848,7 +13848,7 @@ msgstr "选择"
 #: packages/admin/src/components/FieldEditor.tsx:1706
 msgctxt "field type"
 msgid "Select"
-msgstr ""
+msgstr "单选"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
 #: packages/admin/src/components/ContentEditor.tsx:5352
@@ -13979,12 +13979,12 @@ msgstr "选择表格"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:560
 msgid "Select text and press Comment, or comment on the whole entry."
-msgstr ""
+msgstr "选中文本后点击“批注”，或为整个条目添加批注。"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
 #: packages/admin/src/components/editorial/useEditorialComments.ts:567
 msgid "Select text within one paragraph to comment on it"
-msgstr ""
+msgstr "请在同一段落内选择要批注的文本"
 
 #: packages/admin/src/components/ContentList.tsx:722
 msgid "Select up to 50 posts at a time."
@@ -14034,7 +14034,7 @@ msgstr "选择"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:3897
 msgid "Selection actions"
-msgstr ""
+msgstr "选区操作"
 
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:219
@@ -14266,7 +14266,7 @@ msgstr "显示更改"
 #: packages/admin/src/components/ContentEditor.tsx:3016
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:71
 msgid "Show comments"
-msgstr ""
+msgstr "显示批注"
 
 #: packages/admin/src/components/Widgets.tsx:162
 msgid "Show count"
@@ -14290,11 +14290,11 @@ msgstr "显示文章数"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:487
 msgid "Show resolved"
-msgstr ""
+msgstr "显示已解决"
 
 #: packages/admin/src/components/SettingsPanelToggle.tsx:222
 msgid "Show settings"
-msgstr ""
+msgstr "显示设置"
 
 #: packages/admin/src/components/Widgets.tsx:145
 msgid "Show thumbnails"
@@ -15136,11 +15136,11 @@ msgstr "文本格式化"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:569
 msgid "Text here can’t take a comment"
-msgstr ""
+msgstr "此处的文本无法添加批注"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:561
 msgid "That selection is too long to comment on"
-msgstr ""
+msgstr "选中的内容太长，无法添加批注"
 
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:42
 msgid "That time does not exist in your time zone"
@@ -15455,7 +15455,7 @@ msgstr "插件尚未保存这些更改。更新编辑器前请检查。"
 
 #: packages/admin/src/components/ContentEditor.tsx:2804
 msgid "The plugin proposed a value this editor can't load."
-msgstr ""
+msgstr "插件给出的值无法在此编辑器中加载。"
 
 #: packages/admin/src/components/ContentEditor.tsx:2809
 msgid "The plugin result has formatting this editor can't show, so it wasn't applied."
@@ -15631,7 +15631,7 @@ msgstr "这些条目在 WordPress 中受密码保护。EmDash 不支持逐条目
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:516
 msgid "These may not be the latest comments."
-msgstr ""
+msgstr "这些可能不是最新的批注。"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:295
 msgid "These tools remain disabled after installation until you explicitly enable agent access."
@@ -15647,7 +15647,7 @@ msgstr "这还将删除："
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:563
 msgid "This block can’t take a comment yet"
-msgstr ""
+msgstr "此区块暂时无法添加批注"
 
 #: packages/admin/src/components/BlocksField.tsx:1784
 msgid "This block cannot be edited because its stored definition is unavailable."
@@ -15722,7 +15722,7 @@ msgstr "此日期未加载。该范围内的条目多于日历可显示的数量
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:939
 msgid "This deletes the thread and every reply in it. This action cannot be undone."
-msgstr ""
+msgstr "这将删除此批注串及其中的所有回复。此操作无法撤销。"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:370
 msgid "This device is requesting permission to use:"
@@ -15877,7 +15877,7 @@ msgstr "这不是导入开始时使用的包。请重新选择同一文件。"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:956
 msgid "This is the thread's only comment, so deleting it deletes the thread too. This action cannot be undone."
-msgstr ""
+msgstr "这是该批注串中唯一的批注，删除它也会删除整个批注串。此操作无法撤销。"
 
 #: packages/admin/src/components/editor/LinkDestinationInput.tsx:345
 msgid "This link can't be used. Enter a web address, such as https://example.com."
@@ -16132,7 +16132,7 @@ msgstr "想法、教程等"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:266
 msgid "Thread not updated"
-msgstr ""
+msgstr "批注串未更新"
 
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:214
 msgid "Time"
@@ -16555,12 +16555,12 @@ msgstr "未知角色"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:122
 msgid "visualEditing.unknownUser"
-msgstr ""
+msgstr "未知用户"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1007
 #: packages/admin/src/components/editorial/mentions.tsx:135
 msgid "Unknown user"
-msgstr ""
+msgstr "未知用户"
 
 #: packages/admin/src/routes/bylines.tsx:93
 msgid "Unlinked"
@@ -16579,7 +16579,7 @@ msgstr "未命名通行密钥"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:123
 msgid "visualEditing.unnamedUser"
-msgstr ""
+msgstr "未命名用户"
 
 #: packages/admin/src/components/ContentList.tsx:1133
 #: packages/admin/src/components/ContentList.tsx:1139
@@ -16595,7 +16595,7 @@ msgstr "未命名用户"
 #: packages/admin/src/components/ContentSettingsPanel.tsx:534
 #: packages/admin/src/components/ContentSettingsPanel.tsx:535
 msgid "Unpublish"
-msgstr ""
+msgstr "取消发布"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:527
 msgid "Unpublish {itemLabel}"
@@ -16603,7 +16603,7 @@ msgstr "取消发布 {itemLabel}"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:532
 msgid "Unpublish {itemLabel}?"
-msgstr ""
+msgstr "取消发布 {itemLabel}？"
 
 #: packages/admin/src/router.tsx:2015
 msgid "Unpublished"
@@ -17297,7 +17297,7 @@ msgstr "访客将立即看到这些更改。"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:533
 msgid "Visitors won't see it until you publish it again. It stays as a draft."
-msgstr ""
+msgstr "再次发布前将对访客不可见，并保留为草稿。"
 
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:58
 msgid "Vue"
@@ -17456,7 +17456,7 @@ msgstr "哪些内容类型可以使用此分类"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:116
 msgid "Whole entry"
-msgstr ""
+msgstr "整个条目"
 
 #: packages/admin/src/components/FieldEditor.tsx:676
 msgid "Whole number"
@@ -17581,7 +17581,7 @@ msgstr "如果没有邮件提供商，必须手动分享邀请链接。"
 
 #: packages/admin/src/components/WordPressImport.tsx:237
 msgid "WordPress did not approve the connection, or the approval expired."
-msgstr ""
+msgstr "WordPress 未批准此连接，或批准已过期。"
 
 #: packages/admin/src/components/WordPressImport.tsx:1549
 msgid "WordPress Username"
@@ -17598,12 +17598,12 @@ msgstr "处理中……"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:114
 msgid "visualEditing.newComment"
-msgstr ""
+msgstr "撰写批注"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:116
 msgid "visualEditing.writeReply"
-msgstr ""
+msgstr "撰写回复"
 
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:60
 msgid "Write CSS…"
@@ -17666,7 +17666,7 @@ msgstr "Yoast/RankMath"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:643
 msgid "You"
-msgstr ""
+msgstr "您"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:221
 msgid "You can close this page and return to your terminal."
