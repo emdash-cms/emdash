@@ -134,6 +134,29 @@ it("keeps what a third client typed into a text node while another client writes
 	expect([first, second, third].map(secondBlock)).toEqual(["abxc", "abxc", "abxc"]);
 });
 
+it("keeps what a client types between line breaks while another moves text past them", () => {
+	const [first, second] = clients(2) as [Client, Client];
+	const line = (text: string) => [{ type: "hardBreak" }, { type: "text", text }];
+	first.editor.commands.insertContentAt(EMPTY_BLOCK, [
+		{ type: "text", text: "a" },
+		...line("b"),
+		...line("c"),
+		...line("e"),
+	]);
+	deliver(first, second);
+	second.editor.commands.insertContentAt(EMPTY_BLOCK + 3, "X");
+	// One change removes the first line break and its text, and adds one at the end, so the block
+	// still holds a text node and an element in the same order.
+	first.editor
+		.chain()
+		.deleteRange({ from: EMPTY_BLOCK + 1, to: EMPTY_BLOCK + 3 })
+		.insertContentAt(EMPTY_BLOCK + 5, line("w"))
+		.run();
+	exchange(first, second);
+	expect(secondBlock(first)).toBe(secondBlock(second));
+	expect(secondBlock(first)).toContain("X");
+});
+
 it("keeps what a client types into its own text node while another adds a block before it", () => {
 	const [first, second] = bothTypeIntoTheEmptyBlock();
 	second.editor.commands.insertContentAt(endOfSecondBlock(second), "d");

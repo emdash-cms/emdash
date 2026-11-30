@@ -25,6 +25,8 @@ import * as Y from "yjs";
 interface Writer {
 	y: Parameters<typeof updateYFragment>[0];
 	meta: BindingMetadata;
+	/** The mapping itself, with the inline nodes the view hides. */
+	mapping: ProsemirrorMapping;
 }
 
 type Attributes = Record<string, Record<string, unknown>>;
@@ -151,7 +153,7 @@ const childOf = (token: SharedToken) => ("char" in token ? token.text : token.el
  * are compared as one sequence; what changed is deleted from and inserted into the text nodes
  * around it, splitting one only to put an inline node inside it. No text node is deleted.
  */
-function writeInline({ y, meta }: Writer, element: Y.XmlElement, node: ProseMirrorNode) {
+function writeInline({ y, meta, mapping }: Writer, element: Y.XmlElement, node: ProseMirrorNode) {
 	const shared: SharedToken[] = [];
 	for (const child of element.toArray()) {
 		if (child instanceof Y.XmlText) {
@@ -268,7 +270,7 @@ function writeInline({ y, meta }: Writer, element: Y.XmlElement, node: ProseMirr
 
 	const update = (token: SharedToken | undefined, wantedToken: NodeToken | undefined) => {
 		if (token && "element" in token && wantedToken && "node" in wantedToken) {
-			if (meta.mapping.get(token.element) !== wantedToken.node) {
+			if (mapping.get(token.element) !== wantedToken.node) {
 				updateYFragment(y, token.element, wantedToken.node, meta);
 			}
 		}
@@ -354,6 +356,10 @@ type Mapped = Parameters<ProsemirrorMapping["set"]>;
  * `updateYFragment` maps an element to its node, then writes the element's children in two
  * transactions. It maps such a textblock only then, so the next transaction is the textblock's
  * first, and once that is skipped, the one after it is its second.
+ *
+ * y-tiptap isn't shown what a textblock's children map to. It keeps children whose mapped nodes
+ * moved and deletes the children between them, text nodes included. Without those mappings it
+ * pairs a textblock's children by position.
  */
 export function updateYFragmentInPlace(
 	doc: Y.Doc,
@@ -366,6 +372,12 @@ export function updateYFragmentInPlace(
 	let skipped: Textblock | null = null;
 	const mapping = new Proxy<ProsemirrorMapping>(meta.mapping, {
 		get(target, key) {
+			if (key === "get") {
+				return (type: Mapped[0]) => {
+					const value = target.get(type);
+					return Array.isArray(value) || value?.isInline ? undefined : value;
+				};
+			}
 			if (key === "set") {
 				return (type: Mapped[0], value: Mapped[1]) => {
 					if (type instanceof Y.XmlElement && !Array.isArray(value) && writesInline(type, value)) {
@@ -381,12 +393,13 @@ export function updateYFragmentInPlace(
 	});
 	const writer: Writer = {
 		meta: { mapping, isOMark: meta.isOMark },
+		mapping: meta.mapping,
 		y: {
 			transact(write, origin) {
 				if (skipped) {
 					const textblock = skipped;
 					skipped = null;
-					writeInline(writer, textblock.element, textblock.node);
+					doc.transact(() => writeInline(writer, textblock.element, textblock.node), origin);
 				} else if (started) {
 					skipped = started;
 					started = null;
