@@ -13984,7 +13984,7 @@ msgstr "Markiere Text und klicke auf „Kommentar“ oder kommentiere den ganzen
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
 #: packages/admin/src/components/editorial/useEditorialComments.ts:567
 msgid "Select text within one paragraph to comment on it"
-msgstr "Text über mehrere Absätze hinweg kann nicht kommentiert werden"
+msgstr "Markiere Text in einem einzigen Absatz, um ihn zu kommentieren"
 
 #: packages/admin/src/components/ContentList.tsx:722
 msgid "Select up to 50 posts at a time."
