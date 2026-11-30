@@ -3908,7 +3908,7 @@ function EditorBubbleMenu({
 											editor.commands.setTextSelection(editor.state.selection.to);
 										}}
 										active={false}
-										title={t`Comment`}
+										title={t({ message: "Comment", context: "editorial comment" })}
 									>
 										<ChatCircleText className="h-4 w-4" aria-hidden="true" />
 									</BubbleButton>
@@ -3970,7 +3970,7 @@ function EditorBubbleMenu({
 											editor.commands.setTextSelection(editor.state.selection.to);
 										}}
 										active={false}
-										title={t`Comment`}
+										title={t({ message: "Comment", context: "editorial comment" })}
 									>
 										<ChatCircleText className="h-4 w-4" aria-hidden="true" />
 									</BubbleButton>
