@@ -216,14 +216,10 @@ Wrap a native route in `definePluginRoute()` when it declares `request.body`; th
 Import both helpers from `emdash`. The shared API route guide lists the body modes, limits, response
 policy, and compatibility defaults.
 
-**Webhook signatures:** prefer a declared `request.body` and verify on `ctx.input` (see
+**Webhook signatures:** declare `request.body` and verify on `ctx.input` (see
 [Webhook signature verification](/plugins/creating-plugins/api-routes/#webhook-signature-verification)).
-That is the supported path for new routes.
-
-Legacy undeclared JSON routes are transitional: EmDash parses with `request.clone().json()` so
-`ctx.input` stays typed while `await ctx.request.clone().text()` (or `bytes`) still sees the exact
-bytes for HMAC. Do not call `ctx.request.text()` directly — use `clone()` or migrate to a declared
-body mode.
+Undeclared JSON routes are not suitable for raw-body HMAC — the stream is consumed when `ctx.input` is
+filled.
 
 <Aside type="caution">
 	Capabilities gate the APIs exposed through `ctx`, but a native plugin has no isolation boundary. It can import host packages, access environment variables, call `fetch()` directly, and affect the host process. Install native packages only from publishers you trust.

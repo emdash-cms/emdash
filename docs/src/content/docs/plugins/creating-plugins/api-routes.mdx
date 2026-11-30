@@ -283,10 +283,9 @@ webhook: pluginRoute({
 
 Use `body: "bytes"` when the provider signs the raw octets.
 
-**Legacy undeclared JSON routes** (no `request` declaration) parse input from `request.clone().json()`
-so the original body remains available via `ctx.request.clone().text()` for transitional handlers.
-Prefer migrating webhooks to a declared body mode; do not call `ctx.request.text()` directly on
-undeclared routes after parsing.
+Undeclared routes still default to JSON parsing into `ctx.input`; the raw stream is then consumed, so
+`ctx.request.text()` and similar reads fail. **Do not rely on undeclared JSON for new webhook HMAC
+checks** — declare `text` or `bytes` and verify on `ctx.input`.
 
 `form-data` accepts `multipart/form-data` and `application/x-www-form-urlencoded`. It produces an
 ordered `entries` array. Text entries contain `{ name, kind: "text", value }`; file entries contain

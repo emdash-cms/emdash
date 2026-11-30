@@ -27,15 +27,10 @@ import type { ResolvedPlugin, RouteContext, PluginRoute, UserInfo } from "./type
 export { PluginRouteError };
 
 /**
- * Body-reading methods on `ctx.request`. EmDash parses each route once before the handler runs.
- *
- * - **Declared** `request.body` (`text`, `bytes`, …): verify webhooks on `ctx.input` (exact bytes).
- * - **Legacy undeclared JSON**: input is parsed from `request.clone().json()`; the original body
- *   stays available via `ctx.request.clone().text()` for transitional HMAC checks.
- *
- * Direct `ctx.request.text()` (etc.) after parse would re-read a consumed stream; the guard
- * replaces opaque platform errors with a message pointing at `ctx.input`. See
- * `api-routes.mdx` → Webhook signature verification for legacy `clone()` usage.
+ * Body-reading methods on `ctx.request`. EmDash parses each route once before the handler runs and
+ * exposes the result as `ctx.input`. For webhooks, declare `request.body` (`text`, `bytes`, …) and
+ * verify HMAC on `ctx.input` — undeclared JSON routes consume the stream and cannot re-read raw bytes
+ * via `ctx.request`. The guard blocks spent-stream reads with a message pointing at `ctx.input`.
  */
 const CONSUMED_BODY_METHODS = new Set(["json", "text", "arrayBuffer", "blob", "formData", "bytes"]);
 
