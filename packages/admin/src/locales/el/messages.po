@@ -257,12 +257,12 @@ msgid "{0, plural, one {# field} other {# fields}}"
 msgstr "{0, plural, one {# πεδίο} other {# πεδία}}"
 
 #. placeholder {0}: uploadQueue.jobs.filter( (job) => job.status === "queued" || job.status === "uploading", ).length
-#: packages/admin/src/components/MediaPickerModal.tsx:1660
+#: packages/admin/src/components/MediaPickerModal.tsx:1666
 msgid "{0, plural, one {# file uploading} other {# files uploading}}"
 msgstr "{0, plural, one {Μεταφορτώνεται # αρχείο} other {Μεταφορτώνονται # αρχεία}}"
 
 #. placeholder {0}: uploadQueue.overflowCount
-#: packages/admin/src/components/MediaPickerModal.tsx:1341
+#: packages/admin/src/components/MediaPickerModal.tsx:1346
 msgid "{0, plural, one {# file was not added because the upload list is full.} other {# files were not added because the upload list is full.}}"
 msgstr "{0, plural, one {Δεν προστέθηκε # αρχείο επειδή η λίστα μεταφόρτωσης είναι πλήρης.} other {Δεν προστέθηκαν # αρχεία επειδή η λίστα μεταφόρτωσης είναι πλήρης.}}"
 
@@ -394,7 +394,7 @@ msgid "{0, plural, one {# taxonomy created} other {# taxonomies created}}"
 msgstr "{0, plural, one {Δημιουργήθηκε # ταξινομία} other {Δημιουργήθηκαν # ταξινομίες}}"
 
 #. placeholder {0}: uploadQueue.failedCount
-#: packages/admin/src/components/MediaPickerModal.tsx:1667
+#: packages/admin/src/components/MediaPickerModal.tsx:1673
 msgid "{0, plural, one {# upload failed} other {# uploads failed}}"
 msgstr "{0, plural, one {Απέτυχε # μεταφόρτωση} other {Απέτυχαν # μεταφορτώσεις}}"
 
@@ -2979,7 +2979,7 @@ msgstr "Δεν είναι δυνατή η σύνδεση με το EmDash"
 #: packages/admin/src/components/FieldEditor.tsx:1825
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
-#: packages/admin/src/components/MediaPickerModal.tsx:1641
+#: packages/admin/src/components/MediaPickerModal.tsx:1647
 #: packages/admin/src/components/MenuEditor.tsx:565
 #: packages/admin/src/components/MenuEditor.tsx:664
 #: packages/admin/src/components/MenuEditor.tsx:895
@@ -3422,7 +3422,7 @@ msgstr "Επιλέξτε τουλάχιστον ένα τύπο μπλοκ."
 msgid "Choose bylines"
 msgstr "Επιλογή υπογραφών συντακτών"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1145
+#: packages/admin/src/components/MediaPickerModal.tsx:1149
 msgid "Choose files to upload"
 msgstr "Επιλέξτε τα αρχεία που θέλετε να ανεβάσετε"
 
@@ -4207,7 +4207,7 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των δεδομένων
 msgid "Could not load image from URL"
 msgstr "Δεν ήταν δυνατή η φόρτωση εικόνας από τη διεύθυνση URL."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1441
+#: packages/admin/src/components/MediaPickerModal.tsx:1446
 msgid "Could not load media."
 msgstr "Δεν ήταν δυνατή η φόρτωση των πολυμέσων."
 
@@ -4219,7 +4219,7 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του ημερολογί
 msgid "Could not load this entry's details."
 msgstr "Δεν ήταν δυνατή η φόρτωση των λεπτομερειών αυτής της καταχώρισης."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1253
+#: packages/admin/src/components/MediaPickerModal.tsx:1257
 msgid "Could not load this folder."
 msgstr "Δεν ήταν δυνατή η φόρτωση αυτού του φακέλου."
 
@@ -5722,7 +5722,7 @@ msgstr "Επεξεργαστείτε {label}"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:462
 #: packages/admin/src/components/ImageFieldRenderer.tsx:525
 #: packages/admin/src/components/ImageFieldRenderer.tsx:593
-#: packages/admin/src/components/MediaPickerModal.tsx:1637
+#: packages/admin/src/components/MediaPickerModal.tsx:1643
 msgid "Edit asset"
 msgstr "Επεξεργασία αρχείου πολυμέσων"
 
@@ -7844,7 +7844,7 @@ msgid "Filter by status"
 msgstr "Φιλτράρετε με βάση την κατάσταση"
 
 #: packages/admin/src/components/MediaLibrary.tsx:927
-#: packages/admin/src/components/MediaPickerModal.tsx:1327
+#: packages/admin/src/components/MediaPickerModal.tsx:1332
 #: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by type"
 msgstr "Φιλτράρετε ανά τύπο"
@@ -7866,7 +7866,7 @@ msgid "Finish any current edits."
 msgstr "Ολοκληρώστε οποιεσδήποτε τρέχουσες επεξεργασίες."
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:109
-#: packages/admin/src/components/MediaPickerModal.tsx:1597
+#: packages/admin/src/components/MediaPickerModal.tsx:1603
 msgid "First page"
 msgstr "Πρώτη σελίδα"
 
@@ -7911,7 +7911,7 @@ msgstr "Σημείο εστίασης"
 msgid "Focal point. Use arrow keys to move it."
 msgstr "Σημείο εστίασης. Μετακινήστε το με τα πλήκτρα βέλους."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1247
+#: packages/admin/src/components/MediaPickerModal.tsx:1251
 #: packages/admin/src/router.tsx:2980
 msgid "Folder"
 msgstr "Φάκελος"
@@ -7941,14 +7941,14 @@ msgid "Folder unavailable"
 msgstr "Ο φάκελος δεν είναι διαθέσιμος"
 
 #: packages/admin/src/components/MediaLibrary.tsx:954
-#: packages/admin/src/components/MediaPickerModal.tsx:1365
+#: packages/admin/src/components/MediaPickerModal.tsx:1370
 msgid "Folders"
 msgstr "Φάκελοι"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1552
 #: packages/admin/src/components/MediaLibrary.tsx:964
 #: packages/admin/src/components/MediaLibrary.tsx:1469
-#: packages/admin/src/components/MediaPickerModal.tsx:1370
+#: packages/admin/src/components/MediaPickerModal.tsx:1375
 msgid "Folders could not be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση των φακέλων."
 
@@ -8110,7 +8110,7 @@ msgid "GraphQL"
 msgstr "GraphQL"
 
 #: packages/admin/src/components/MediaLibrary.tsx:882
-#: packages/admin/src/components/MediaPickerModal.tsx:1283
+#: packages/admin/src/components/MediaPickerModal.tsx:1288
 msgid "Grid view"
 msgstr "Προβολή σε πλέγμα"
 
@@ -8387,7 +8387,7 @@ msgstr "https://example.com ή /page"
 msgid "https://example.com/blog/my-post"
 msgstr "https://example.com/blog/my-post"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1172
+#: packages/admin/src/components/MediaPickerModal.tsx:1176
 msgid "https://example.com/image.jpg"
 msgstr "https://example.com/image.jpg"
 
@@ -8514,8 +8514,8 @@ msgstr "Εικόνα που εμφανίζεται όταν κοινοποιεί
 msgid "Image upload failed. Try again."
 msgstr "Αποτυχία μεταφόρτωσης εικόνας. Παρακαλούμε, προσπαθήστε ξανά."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1161
-#: packages/admin/src/components/MediaPickerModal.tsx:1171
+#: packages/admin/src/components/MediaPickerModal.tsx:1165
+#: packages/admin/src/components/MediaPickerModal.tsx:1175
 msgid "Image URL"
 msgstr "Διεύθυνση εικόνας"
 
@@ -9165,7 +9165,7 @@ msgid "Last Login"
 msgstr "Τελευταία σύνδεση"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:112
-#: packages/admin/src/components/MediaPickerModal.tsx:1600
+#: packages/admin/src/components/MediaPickerModal.tsx:1606
 msgid "Last page"
 msgstr "Τελευταία σελίδα"
 
@@ -9354,7 +9354,7 @@ msgid "List each option only once."
 msgstr "Αναφέρετε κάθε επιλογή μόνο μία φορά."
 
 #: packages/admin/src/components/MediaLibrary.tsx:891
-#: packages/admin/src/components/MediaPickerModal.tsx:1293
+#: packages/admin/src/components/MediaPickerModal.tsx:1298
 msgid "List view"
 msgstr "Προβολή σε μορφή λίστας"
 
@@ -9395,7 +9395,7 @@ msgstr "Φόρτωση περισσότερων"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1571
 #: packages/admin/src/components/MediaLibrary.tsx:994
 #: packages/admin/src/components/MediaLibrary.tsx:1194
-#: packages/admin/src/components/MediaPickerModal.tsx:1419
+#: packages/admin/src/components/MediaPickerModal.tsx:1424
 msgid "Load more folders"
 msgstr "Φόρτωση περισσότερων φακέλων"
 
@@ -9453,7 +9453,7 @@ msgstr "Φόρτωση εξαγωγών…"
 
 #: packages/admin/src/components/MediaLibrary.tsx:938
 #: packages/admin/src/components/MediaLibrary.tsx:1162
-#: packages/admin/src/components/MediaPickerModal.tsx:1388
+#: packages/admin/src/components/MediaPickerModal.tsx:1393
 msgid "Loading folders"
 msgstr "Φόρτωση φακέλων"
 
@@ -9465,7 +9465,7 @@ msgstr "Φόρτωση φακέλων..."
 msgid "Loading imports…"
 msgstr "Φόρτωση εισαγωγών…"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1436
+#: packages/admin/src/components/MediaPickerModal.tsx:1441
 msgid "Loading media"
 msgstr "Φόρτωση πολυμέσων"
 
@@ -9650,7 +9650,7 @@ msgid "Lua"
 msgstr "Lua"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:576
-#: packages/admin/src/components/MediaPickerModal.tsx:1241
+#: packages/admin/src/components/MediaPickerModal.tsx:1245
 msgid "Main library"
 msgstr "Κύρια βιβλιοθήκη"
 
@@ -9850,7 +9850,7 @@ msgid "Media links were made relative"
 msgstr "Οι σύνδεσμοι πολυμέσων μετατράπηκαν σε σχετικές διευθύνσεις"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1247
-#: packages/admin/src/components/MediaPickerModal.tsx:1596
+#: packages/admin/src/components/MediaPickerModal.tsx:1602
 msgid "Media pagination"
 msgstr "Σελιδοποίηση πολυμέσων"
 
@@ -9858,7 +9858,7 @@ msgstr "Σελιδοποίηση πολυμέσων"
 msgid "Media Read"
 msgstr "Ανάγνωση πολυμέσων"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1427
+#: packages/admin/src/components/MediaPickerModal.tsx:1432
 msgid "Media results"
 msgstr "Αποτελέσματα πολυμέσων"
 
@@ -10493,7 +10493,7 @@ msgstr "Επόμενος μήνας"
 #: packages/admin/src/components/comments/CommentInbox.tsx:427
 #: packages/admin/src/components/ContentList.tsx:938
 #: packages/admin/src/components/ListPaginationFooter.tsx:111
-#: packages/admin/src/components/MediaPickerModal.tsx:1599
+#: packages/admin/src/components/MediaPickerModal.tsx:1605
 msgid "Next page"
 msgstr "Επόμενη σελίδα"
 
@@ -10794,7 +10794,7 @@ msgid "No media available from this provider."
 msgstr "Ο συγκεκριμένος πάροχος δεν διαθέτει πολυμέσα."
 
 #: packages/admin/src/components/MediaLibrary.tsx:1079
-#: packages/admin/src/components/MediaPickerModal.tsx:1457
+#: packages/admin/src/components/MediaPickerModal.tsx:1462
 msgid "No media found"
 msgstr "Δεν βρέθηκαν πολυμέσα"
 
@@ -11362,12 +11362,12 @@ msgid "Page Not Found"
 msgstr "Η σελίδα δεν βρέθηκε."
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:113
-#: packages/admin/src/components/MediaPickerModal.tsx:1601
+#: packages/admin/src/components/MediaPickerModal.tsx:1607
 msgid "Page number"
 msgstr "Αριθμός σελίδας"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:114
-#: packages/admin/src/components/MediaPickerModal.tsx:1602
+#: packages/admin/src/components/MediaPickerModal.tsx:1608
 msgid "Page size"
 msgstr "Μέγεθος σελίδας"
 
@@ -11941,7 +11941,7 @@ msgstr "Προηγούμενος μήνας"
 #: packages/admin/src/components/comments/CommentInbox.tsx:408
 #: packages/admin/src/components/ContentList.tsx:926
 #: packages/admin/src/components/ListPaginationFooter.tsx:110
-#: packages/admin/src/components/MediaPickerModal.tsx:1598
+#: packages/admin/src/components/MediaPickerModal.tsx:1604
 msgid "Previous page"
 msgstr "Προηγούμενη σελίδα"
 
@@ -13016,10 +13016,10 @@ msgstr "Αποσύρθηκε"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1558
 #: packages/admin/src/components/MediaLibrary.tsx:958
 #: packages/admin/src/components/MediaLibrary.tsx:1472
-#: packages/admin/src/components/MediaPickerModal.tsx:1259
-#: packages/admin/src/components/MediaPickerModal.tsx:1355
-#: packages/admin/src/components/MediaPickerModal.tsx:1377
-#: packages/admin/src/components/MediaPickerModal.tsx:1450
+#: packages/admin/src/components/MediaPickerModal.tsx:1263
+#: packages/admin/src/components/MediaPickerModal.tsx:1360
+#: packages/admin/src/components/MediaPickerModal.tsx:1382
+#: packages/admin/src/components/MediaPickerModal.tsx:1455
 #: packages/admin/src/components/PluginFieldErrorBoundary.tsx:44
 #: packages/admin/src/components/SandboxedContentEditorPanel.tsx:401
 #: packages/admin/src/components/Sections.tsx:352
@@ -13574,7 +13574,7 @@ msgid "Search blocks"
 msgstr "Αναζήτηση μπλοκ"
 
 #: packages/admin/src/components/MediaLibrary.tsx:903
-#: packages/admin/src/components/MediaPickerModal.tsx:1306
+#: packages/admin/src/components/MediaPickerModal.tsx:1311
 msgid "Search by filename..."
 msgstr "Αναζητήστε με όνομα αρχείου..."
 
@@ -13652,7 +13652,7 @@ msgid "Search form"
 msgstr "Φόρμα αναζήτησης"
 
 #: packages/admin/src/components/MediaLibrary.tsx:904
-#: packages/admin/src/components/MediaPickerModal.tsx:1308
+#: packages/admin/src/components/MediaPickerModal.tsx:1313
 msgid "Search media"
 msgstr "Αναζήτηση πολυμέσων"
 
@@ -13729,7 +13729,7 @@ msgid "Search will be turned off for some collections"
 msgstr "Η αναζήτηση θα απενεργοποιηθεί για ορισμένες συλλογές."
 
 #: packages/admin/src/components/MediaLibrary.tsx:903
-#: packages/admin/src/components/MediaPickerModal.tsx:1306
+#: packages/admin/src/components/MediaPickerModal.tsx:1311
 msgid "Search..."
 msgstr "Αναζήτηση…"
 
@@ -14312,7 +14312,7 @@ msgstr "Εμφάνιση token"
 #. placeholder {0}: count ?? 0
 #. placeholder {0}: totalCount ?? 0
 #: packages/admin/src/components/ListPaginationFooter.tsx:119
-#: packages/admin/src/components/MediaPickerModal.tsx:1607
+#: packages/admin/src/components/MediaPickerModal.tsx:1613
 msgid "Showing {pageShowingRange} of {0}"
 msgstr "Εμφανίζονται {pageShowingRange} από {0}"
 
@@ -15327,7 +15327,7 @@ msgstr "Ο χρήστης που έχει προσκληθεί θα έχει α�
 msgid "The last export failed"
 msgstr "Η τελευταία εξαγωγή απέτυχε."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1349
+#: packages/admin/src/components/MediaPickerModal.tsx:1354
 msgid "The latest media request failed. Showing the previous page."
 msgstr "Το τελευταίο αίτημα για πολυμέσα απέτυχε. Εμφανίζεται η προηγούμενη σελίδα."
 
@@ -15855,7 +15855,7 @@ msgstr "Το αρχείο δεν είναι πακέτο ιστοτόπου EmDa
 msgid "This folder is empty"
 msgstr "Ο φάκελος είναι κενός."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1462
+#: packages/admin/src/components/MediaPickerModal.tsx:1467
 msgid "This folder is empty."
 msgstr "Ο φάκελος είναι κενός."
 
@@ -16383,7 +16383,7 @@ msgid "Try another code"
 msgstr "Δοκιμάστε έναν άλλο κωδικό"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1058
-#: packages/admin/src/components/MediaPickerModal.tsx:1460
+#: packages/admin/src/components/MediaPickerModal.tsx:1465
 msgid "Try another filename or clear your search."
 msgstr "Δοκιμάστε ένα άλλο όνομα αρχείου ή καθαρίστε την αναζήτησή σας."
 
@@ -16778,11 +16778,11 @@ msgstr "Μεταφόρτωση"
 msgid "Upload"
 msgstr "Μεταφόρτωση"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1464
+#: packages/admin/src/components/MediaPickerModal.tsx:1469
 msgid "Upload a file to get started"
 msgstr "Ανεβάστε ένα αρχείο για να ξεκινήσετε"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1466
+#: packages/admin/src/components/MediaPickerModal.tsx:1471
 msgid "Upload a video to get started"
 msgstr "Ανεβάστε ένα βίντεο για να ξεκινήσετε"
 
@@ -16790,7 +16790,7 @@ msgstr "Ανεβάστε ένα βίντεο για να ξεκινήσετε"
 msgid "Upload an export file"
 msgstr "Ανεβάστε ένα αρχείο εξαγωγής"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1467
+#: packages/admin/src/components/MediaPickerModal.tsx:1472
 msgid "Upload an image to get started"
 msgstr "Ανεβάστε μια εικόνα για να ξεκινήσετε"
 
@@ -16813,7 +16813,7 @@ msgstr "Μεταφόρτωση αρχείου εξαγωγής"
 msgid "Upload failed"
 msgstr "Η μεταφόρτωση απέτυχε"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1126
+#: packages/admin/src/components/MediaPickerModal.tsx:1130
 msgid "Upload files"
 msgstr "Ανεβάστε αρχεία"
 
@@ -17026,7 +17026,7 @@ msgstr "Χρησιμοποιήστε πεζά γράμματα, αριθμούς
 msgid "Use lowercase letters, numbers, and underscores, starting with a letter."
 msgstr "Χρησιμοποιήστε πεζά γράμματα, αριθμούς και κάτω παύλες, ξεκινώντας με ένα γράμμα."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1191
+#: packages/admin/src/components/MediaPickerModal.tsx:1195
 msgid "Use URL"
 msgstr "Χρήση URL"
 
@@ -17237,7 +17237,7 @@ msgid "View live"
 msgstr "Προβολή στον ιστότοπο"
 
 #: packages/admin/src/components/MediaLibrary.tsx:869
-#: packages/admin/src/components/MediaPickerModal.tsx:1266
+#: packages/admin/src/components/MediaPickerModal.tsx:1271
 msgid "View mode"
 msgstr "Λειτουργία προβολής"
 
