@@ -35,15 +35,16 @@ async function collectGarbage() {
 	const session = cdp();
 	await session.send("HeapProfiler.enable");
 	await session.send("HeapProfiler.collectGarbage");
+	await session.send("HeapProfiler.disable");
 	// Finalizers run in a later task.
 	await new Promise((resolve) => setTimeout(resolve, 20));
 }
 
 /**
  * Runs `edit` a few times and checks that every editor it closed is garbage
- * collected. prosemirror-history keeps the plugins of the last state it
- * recorded a change in, so one more run that isn't counted lets the last
- * counted editor go.
+ * collected. prosemirror-history and prosemirror-view keep the last state
+ * they saw in module-level caches, so one more run that isn't counted lets
+ * the last counted editor go.
  */
 async function expectClosedEditorsCollected(edit: (closing: Closing) => Promise<void> | void) {
 	let collected = 0;
