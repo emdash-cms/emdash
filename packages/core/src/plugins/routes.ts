@@ -26,23 +26,33 @@ import type { ResolvedPlugin, RouteContext, PluginRoute, UserInfo } from "./type
 
 export { PluginRouteError };
 
-/**
- * Body-reading methods on `Request`. EmDash parses the request body once before
- * the handler runs and exposes the result as `ctx.input`, leaving the underlying
- * stream consumed. Calling any of these on `ctx.request` would re-read a spent
- * stream and throw an opaque platform error ("Body is unusable: Body has already
- * been read") with no hint about `ctx.input` — so the guard replaces them with an
- * actionable message instead.
- */
+export function isWebResponse(value: unknown): value is Response {
+	return (
+		typeof value === "object" &&
+		value !== null &&
+		"status" in value &&
+		"statusText" in value &&
+		"headers" in value &&
+		"arrayBuffer" in value &&
+		"clone" in value &&
+		typeof value.status === "number" &&
+		typeof value.statusText === "string" &&
+		typeof value.headers === "object" &&
+		value.headers !== null &&
+		"get" in value.headers &&
+		typeof value.headers.get === "function" &&
+		typeof value.arrayBuffer === "function" &&
+		typeof value.clone === "function" &&
+		"body" in value
+	);
+}
+
+/** Direct body reads use ctx.input; legacy routes can read the raw body through clone(). */
 const CONSUMED_BODY_METHODS = new Set(["json", "text", "arrayBuffer", "blob", "formData", "bytes"]);
 
 /**
- * Wrap the request handed to a plugin route handler so an accidental
- * `ctx.request.json()` (or `.text()`, `.formData()`, …) fails with a message
- * pointing at `ctx.input` rather than the runtime's cryptic "body already read"
- * error. Every non-body member passes through unchanged; function members are
- * bound to the underlying request so methods like `clone()` don't throw an
- * "Illegal invocation" when called on the proxy.
+ * Guide direct body reads toward ctx.input. Bind other methods to the original
+ * request so clone() works through the proxy without an illegal invocation.
  */
 function guardConsumedRequestBody(request: Request): Request {
 	return new Proxy(request, {
@@ -136,7 +146,7 @@ export async function parseRouteInput(
 	if (declaration) return parseDeclaredPluginRouteInput(request, declaration);
 	if (BODY_METHODS.has(request.method.toUpperCase())) {
 		try {
-			return await request.json();
+			return await request.clone().json();
 		} catch {
 			// No body or not JSON
 			return undefined;

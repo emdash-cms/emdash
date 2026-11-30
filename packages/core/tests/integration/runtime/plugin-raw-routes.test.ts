@@ -100,6 +100,36 @@ describe("trusted raw plugin route runtime", () => {
 		expect(legacyInput).toEqual({ a: "x", b: 1 });
 	});
 
+	it("preserves parsed input and the original request body for native responses", async () => {
+		const text = '{  "b": 1,\r\n  "a": "x"  }';
+		let legacyInput: unknown;
+		let requestText = "";
+		const response = await invoke(
+			{
+				public: true,
+				handler: async ({ input, request }) => {
+					legacyInput = input;
+					requestText = await request.clone().text();
+					return new Response("ok", {
+						status: 200,
+						headers: { "set-cookie": "cart=123; Path=/; HttpOnly" },
+					});
+				},
+			},
+			new Request("https://example.com/_emdash/api/plugins/raw-demo/test", {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: text,
+			}),
+		);
+
+		expect(legacyInput).toEqual({ a: "x", b: 1 });
+		expect(requestText).toBe(text);
+		expect(response.status).toBe(200);
+		expect(await response.text()).toBe("ok");
+		expect(response.headers.get("set-cookie")).toBe("cart=123; Path=/; HttpOnly");
+	});
+
 	it("returns a bounded request error before invoking the handler", async () => {
 		let invoked = false;
 		const response = await invoke(

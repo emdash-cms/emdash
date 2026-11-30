@@ -305,6 +305,8 @@ export type HandlerResponse<T = unknown> =
  */
 export interface PluginRouteResponse {
 	success: boolean;
+	/** Host-attested native handler result; never set from sandbox return data. */
+	nativeResponse?: boolean;
 	data?: unknown;
 	error?: {
 		code: string;

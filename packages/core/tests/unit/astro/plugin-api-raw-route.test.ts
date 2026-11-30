@@ -6,8 +6,13 @@ import { GET, HEAD, POST } from "../../../src/astro/routes/api/plugins/[pluginId
 import { pluginResponse } from "../../../src/plugin-types.js";
 import type { RouteMeta } from "../../../src/plugins/routes.js";
 
-function createLocals(routeMeta: RouteMeta, data: unknown, user: unknown = null) {
-	const handlePluginApiRoute = vi.fn(async () => ({ success: true, data }));
+function createLocals(
+	routeMeta: RouteMeta,
+	data: unknown,
+	user: unknown = null,
+	nativeResponse = false,
+) {
+	const handlePluginApiRoute = vi.fn(async () => ({ success: true, data, nativeResponse }));
 	return {
 		locals: {
 			user,
@@ -230,4 +235,97 @@ describe("raw plugin route responses", () => {
 		expect(response.status).toBe(200);
 		expect(await response.text()).toBe("");
 	});
+});
+
+describe("native Web Response results", () => {
+	function createNativeLocals(routeMeta: RouteMeta, data: Response, user: unknown = null) {
+		return createLocals(routeMeta, data, user, true);
+	}
+
+	it("serves text and cookies without requiring a raw response declaration", async () => {
+		const result = new Response("ok", {
+			status: 201,
+			statusText: "Created",
+			headers: [
+				["set-cookie", "cart=123; Path=/; HttpOnly"],
+				["set-cookie", "currency=USD; Path=/"],
+			],
+		});
+		const { locals } = createNativeLocals({ public: true }, result);
+		const response = await invoke(POST, "POST", locals);
+		expect(response.status).toBe(201);
+		expect(response.statusText).toBe("Created");
+		expect(response.headers.getSetCookie()).toEqual(result.headers.getSetCookie());
+		expect(await response.text()).toBe("ok");
+		expect(response.headers.get("cache-control")).toBe("private, no-store");
+	});
+
+	it("passes through immutable redirect responses", async () => {
+		const location = "https://payments.example/checkout";
+		const { locals } = createNativeLocals({ public: true }, Response.redirect(location, 303));
+		const response = await invoke(POST, "POST", locals);
+		expect(response.status).toBe(303);
+		expect(response.headers.get("location")).toBe(location);
+		expect(response.headers.get("cache-control")).toBe("private, no-store");
+	});
+
+	it("recognizes responses from a different constructor", async () => {
+		const result = new Response("ok");
+		const OriginalResponse = globalThis.Response;
+		vi.stubGlobal("Response", class extends OriginalResponse {});
+		try {
+			expect(result).not.toBeInstanceOf(Response);
+			const { locals } = createNativeLocals({ public: true }, result);
+			expect(await (await invoke(POST, "POST", locals)).text()).toBe("ok");
+		} finally {
+			vi.unstubAllGlobals();
+		}
+	});
+
+	it("suppresses a native response body for HEAD", async () => {
+		const { locals } = createNativeLocals({ public: true }, new Response("hidden"));
+		const response = await invoke(HEAD, "HEAD", locals);
+		expect(response.status).toBe(200);
+		expect(await response.text()).toBe("");
+	});
+
+	it("cancels streamed native response bodies for HEAD", async () => {
+		const cancel = vi.fn();
+		const stream = new ReadableStream({ cancel });
+		const { locals } = createNativeLocals({ public: true }, new Response(stream));
+		const response = await invoke(HEAD, "HEAD", locals);
+		expect(await response.text()).toBe("");
+		expect(cancel).toHaveBeenCalledOnce();
+	});
+
+	it("returns a controlled error for an already-consumed native response", async () => {
+		const result = new Response("already read");
+		await result.text();
+		const { locals } = createNativeLocals({ public: true }, result);
+		const response = await invoke(GET, "GET", locals);
+		expect(response.status).toBe(500);
+		expect(await response.json()).toMatchObject({
+			success: false,
+			error: { code: "INVALID_PLUGIN_RESPONSE" },
+		});
+	});
+
+	it.each([
+		{ public: true, status: 200, expected: "public, max-age=60" },
+		{ public: true, status: 400, expected: "private, no-store" },
+		{ public: false, status: 200, expected: "private, no-store" },
+	])(
+		"keeps route-owned caching for $public/$status",
+		async ({ public: isPublic, status, expected }) => {
+			const { locals } = createNativeLocals(
+				{ public: isPublic, cacheControl: "public, max-age=60" },
+				new Response("body", { status, headers: { "cache-control": "public, max-age=9999" } }),
+				{ id: "admin", role: Role.ADMIN },
+			);
+			const response = await invoke(GET, "GET", locals);
+			expect(response.status).toBe(status);
+			expect(response.headers.get("cache-control")).toBe(expected);
+			expect(await response.text()).toBe("body");
+		},
+	);
 });

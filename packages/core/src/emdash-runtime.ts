@@ -308,6 +308,7 @@ import { extractRequestMeta, sanitizeHeadersForSandbox } from "./plugins/request
 import { PluginRouteRequestError } from "./plugins/route-wire.js";
 import {
 	buildRouteMeta,
+	isWebResponse,
 	parseRouteInput,
 	PluginRouteRegistry,
 	toRouteCallerInfo,
@@ -6989,7 +6990,9 @@ export class EmDashRuntime {
 				? this.validatePluginEditorExtensionResponse(pluginId, editorDispatch, result)
 				: adminDefinition
 					? this.validateSandboxedAdminResponse(pluginId, adminDefinition, result)
-					: result;
+					: result.success && isWebResponse(result.data)
+						? { success: true, data: result.data, status: result.status, nativeResponse: true }
+						: result;
 		}
 
 		// Check sandboxed (marketplace) plugins second
