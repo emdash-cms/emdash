@@ -168,7 +168,7 @@ msgstr "「{0}」をこのウィジェットエリアから削除します。こ
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1103
 msgid "(edited)"
-msgstr ""
+msgstr "（編集済み）"
 
 #: packages/admin/src/components/OptionalLabel.tsx:14
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:15
@@ -678,7 +678,7 @@ msgstr "{count, plural, one {#ブロック} other {#ブロック}}"
 
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:60
 msgid "{count, plural, one {# comment thread on {label}} other {# comment threads on {label}}}"
-msgstr ""
+msgstr "{count, plural, one {{label}に#件のコメントスレッド} other {{label}に#件のコメントスレッド}}"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:420
 msgid "{count, plural, one {# entry} other {# entries}}"
@@ -742,7 +742,7 @@ msgstr "{hiddenCount, plural, one {さらに#件を表示} other {さらに#件�
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:890
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
-msgstr ""
+msgstr "{hiddenReplies, plural, one {#件の返信} other {#件の返信}}"
 
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:44
 msgid "{host} does not resolve to a public address"
@@ -1596,7 +1596,7 @@ msgstr "キャプションを追加"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:651
 msgid "Add a comment. Type @ to mention someone."
-msgstr ""
+msgstr "コメントを追加。@を入力してメンションできます。"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:334
 msgid "Add a detail every byline can fill in, such as a job title."
@@ -3568,7 +3568,7 @@ msgstr "クリックしてコピー"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:119
 msgid "visualEditing.close"
-msgstr ""
+msgstr "閉じる"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:275
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:324
@@ -3734,7 +3734,7 @@ msgstr "検索に使用するキーワードをカンマで区切って入力"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:115
 msgid "visualEditing.comment"
-msgstr ""
+msgstr "コメント"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:98
 #: packages/admin/src/components/comments/CommentInbox.tsx:357
@@ -3750,20 +3750,20 @@ msgstr "コメント"
 #: packages/admin/src/components/PortableTextEditor.tsx:3973
 msgctxt "editorial comment"
 msgid "Comment"
-msgstr ""
+msgstr "コメント"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1044
 msgid "Comment actions"
-msgstr ""
+msgstr "コメントの操作"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:120
 msgid "visualEditing.commentDeleted"
-msgstr ""
+msgstr "コメントは削除されました"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1099
 msgid "Comment deleted"
-msgstr ""
+msgstr "コメントは削除されました"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:59
 msgid "Comment Detail"
@@ -3771,32 +3771,32 @@ msgstr "コメントの詳細"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:294
 msgid "Comment not deleted"
-msgstr ""
+msgstr "コメントを削除できませんでした"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:247
 #: packages/admin/src/components/editorial/useEditorialComments.ts:255
 #: packages/admin/src/components/editorial/useEditorialComments.ts:283
 msgid "Comment not saved"
-msgstr ""
+msgstr "コメントを保存できませんでした"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:102
 msgid "visualEditing.commentOnField"
-msgstr ""
+msgstr "{field}にコメント"
 
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:49
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:50
 msgid "Comment on {label}"
-msgstr ""
+msgstr "{label}にコメント"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
-msgstr ""
+msgstr "代わりにフィールド全体にコメントしてください。"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:101
 msgid "visualEditing.commentOnEntry"
-msgstr ""
+msgstr "このコンテンツにコメント"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:35
 #: packages/admin/src/components/settings/transfer/labels.ts:89
@@ -3805,7 +3805,7 @@ msgstr "コメントへのリアクション"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:802
 msgid "Comment thread"
-msgstr ""
+msgstr "コメントスレッド"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:194
 #: packages/admin/src/components/ContentTypeEditor.tsx:702
@@ -3820,11 +3820,11 @@ msgstr "コメント"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:511
 msgid "Comments couldn’t be loaded"
-msgstr ""
+msgstr "コメントを読み込めませんでした"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:512
 msgid "Comments couldn’t be refreshed"
-msgstr ""
+msgstr "コメントを更新できませんでした"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:759
 msgid "Comments from logged-in CMS users are approved automatically"
@@ -3833,22 +3833,22 @@ msgstr "ログイン済みCMSユーザーのコメントを自動承認します
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:112
 msgid "visualEditing.commentsOnField"
-msgstr ""
+msgstr "{field}のコメント"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:107
 msgid "visualEditing.commentsOnFieldCount"
-msgstr ""
+msgstr "{field}のコメント：未解決{count}件"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:111
 msgid "visualEditing.commentsOnEntry"
-msgstr ""
+msgstr "このコンテンツのコメント"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:103
 msgid "visualEditing.commentsOnEntryCount"
-msgstr ""
+msgstr "このコンテンツのコメント：未解決{count}件"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:642
 msgid "Comments with this status will appear here."
@@ -4278,7 +4278,7 @@ msgstr "執筆者情報の項目を読み込めませんでした。"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.commentsLoadFailed"
-msgstr ""
+msgstr "コメントを読み込めませんでした"
 
 #: packages/admin/src/components/ContentPickerModal.tsx:280
 msgid "Couldn't load content."
@@ -4343,7 +4343,7 @@ msgstr "サイドバーを保存できませんでした"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:131
 msgid "visualEditing.commentActionFailed"
-msgstr ""
+msgstr "保存できませんでした。もう一度お試しください。"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:368
 msgid "Couldn’t search bylines."
@@ -4947,7 +4947,7 @@ msgstr "列を削除"
 #: packages/admin/src/components/editorial/MarginComments.tsx:955
 #: packages/admin/src/components/editorial/MarginComments.tsx:1065
 msgid "Delete comment"
-msgstr ""
+msgstr "コメントを削除"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:461
 msgid "Delete Comment?"
@@ -5048,7 +5048,7 @@ msgstr "分類グループを削除"
 #: packages/admin/src/components/editorial/MarginComments.tsx:938
 #: packages/admin/src/components/editorial/MarginComments.tsx:1074
 msgid "Delete thread"
-msgstr ""
+msgstr "スレッドを削除"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:336
 #: packages/admin/src/components/editor/VideoNode.tsx:337
@@ -5075,11 +5075,11 @@ msgstr "{name}を削除しました"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:121
 msgid "visualEditing.deletedUser"
-msgstr ""
+msgstr "削除されたユーザー"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1011
 msgid "Deleted user"
-msgstr ""
+msgstr "削除されたユーザー"
 
 #. placeholder {0}: taxonomyDef.label
 #: packages/admin/src/components/TaxonomyManager.tsx:1429
@@ -5211,7 +5211,7 @@ msgstr "破壊的な操作"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:825
 msgid "Detached"
-msgstr ""
+msgstr "参照切れ"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1164
 #: packages/admin/src/components/MediaDetailPanel.tsx:1206
@@ -5743,7 +5743,7 @@ msgstr "キャプションを編集"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1090
 msgid "Edit comment"
-msgstr ""
+msgstr "コメントを編集"
 
 #: packages/admin/src/router.tsx:1112
 msgid "Edit content"
@@ -6575,7 +6575,7 @@ msgstr "コンテンツへの分類項目の追加に失敗しました"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:121
 msgid "Failed to add the comment"
-msgstr ""
+msgstr "コメントを追加できませんでした"
 
 #: packages/admin/src/lib/api/import.ts:386
 msgid "Failed to analyze file"
@@ -6821,11 +6821,11 @@ msgstr "分類項目の削除に失敗しました"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:180
 msgid "Failed to delete the comment"
-msgstr ""
+msgstr "コメントを削除できませんでした"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:152
 msgid "Failed to delete the thread"
-msgstr ""
+msgstr "スレッドを削除できませんでした"
 
 #: packages/admin/src/lib/api/widgets.ts:146
 msgid "Failed to delete widget"
@@ -6879,7 +6879,7 @@ msgstr "コンテンツの複製に失敗しました"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:166
 msgid "Failed to edit the comment"
-msgstr ""
+msgstr "コメントを編集できませんでした"
 
 #: packages/admin/src/lib/api/settings.ts:114
 msgid "Failed to email users"
@@ -7161,7 +7161,7 @@ msgstr "ウィジェットコンポーネントの取得に失敗しました"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:111
 msgid "Failed to find people to mention"
-msgstr ""
+msgstr "メンションするユーザーを検索できませんでした"
 
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:263
 msgid "Failed to generate preview"
@@ -7240,7 +7240,7 @@ msgstr "執筆者の読み込みに失敗しました：{0}"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:95
 msgid "Failed to load comments"
-msgstr ""
+msgstr "コメントを読み込めませんでした"
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:203
 #: packages/admin/src/components/settings/EmailSettings.tsx:204
@@ -7424,7 +7424,7 @@ msgstr "メディアの画像の置き換えに失敗しました"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:133
 msgid "Failed to reply"
-msgstr ""
+msgstr "返信できませんでした"
 
 #: packages/admin/src/router.tsx:754
 msgid "Failed to restore"
@@ -7581,7 +7581,7 @@ msgstr "コンテンツタイプの更新に失敗しました"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:191
 msgid "Failed to update comment positions"
-msgstr ""
+msgstr "コメントの位置を更新できませんでした"
 
 #: packages/admin/src/lib/api/comments.ts:104
 msgid "Failed to update comment status"
@@ -7651,7 +7651,7 @@ msgstr "分類項目の更新に失敗しました"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:145
 msgid "Failed to update the thread"
-msgstr ""
+msgstr "スレッドを更新できませんでした"
 
 #: packages/admin/src/lib/api/users.ts:112
 msgid "Failed to update user"
@@ -8074,7 +8074,7 @@ msgstr "{countdown}に公開"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:905
 msgid "Go to block"
-msgstr ""
+msgstr "ブロックへ移動"
 
 #: packages/admin/src/components/WordPressImport.tsx:2527
 #: packages/admin/src/router.tsx:4193
@@ -8087,7 +8087,7 @@ msgstr "ログイン画面へ"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:905
 msgid "Go to text"
-msgstr ""
+msgstr "テキストへ移動"
 
 #: packages/admin/src/components/BlocksField.tsx:1028
 msgid "Go to the next problem"
@@ -8242,7 +8242,7 @@ msgstr "サイトを公開するまで検索エンジンに非公開"
 #: packages/admin/src/components/ContentEditor.tsx:3015
 #: packages/admin/src/components/ContentEditor.tsx:3016
 msgid "Hide comments"
-msgstr ""
+msgstr "コメントを非表示"
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:119
 msgid "Hide earlier entries"
@@ -8259,7 +8259,7 @@ msgstr "検索エンジンから非表示"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:487
 msgid "Hide resolved"
-msgstr ""
+msgstr "解決済みを非表示"
 
 #: packages/admin/src/components/SettingsPanelToggle.tsx:222
 msgid "Hide settings"
@@ -8940,7 +8940,7 @@ msgstr "隔離されたフレーム"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:564
 msgid "It can once someone who may edit the entry saves it."
-msgstr ""
+msgstr "このコンテンツの編集権限があるユーザーが保存すると、コメントできるようになります。"
 
 #: packages/admin/src/components/ContentEditor.tsx:3118
 msgid "It has formatting this editor can’t keep."
@@ -10818,7 +10818,7 @@ msgstr "承認不要（すべて自動承認）"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:113
 msgid "visualEditing.noOpenComments"
-msgstr ""
+msgstr "未解決のコメントはありません"
 
 #: packages/admin/src/components/MenuEditor.tsx:482
 msgid "No parent (top level)"
@@ -11077,17 +11077,17 @@ msgstr "有効"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:125
 msgid "visualEditing.onQuote"
-msgstr ""
+msgstr "対象：「{quote}」"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:124
 msgid "visualEditing.onField"
-msgstr ""
+msgstr "対象：{field}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.onBlock"
-msgstr ""
+msgstr "対象：ブロック"
 
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:192
 msgid "On Cloudflare Workers, the check can fail because a Worker may be unable to reach its own domain. Open the new address in your browser and confirm it stays on that address and shows this site before choosing to use it anyway."
@@ -11566,7 +11566,7 @@ msgstr "この投稿に表示される執筆者です。"
 
 #: packages/admin/src/components/editorial/mentions.tsx:308
 msgid "People to mention"
-msgstr ""
+msgstr "メンションするユーザー"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:128
 msgid "Per page"
@@ -12668,7 +12668,7 @@ msgstr "このフォルダーの名前を変更するか、削除します。"
 #: packages/admin/src/components/editorial/MarginComments.tsx:847
 #: packages/admin/src/components/editorial/MarginComments.tsx:848
 msgid "Reopen"
-msgstr ""
+msgstr "再オープン"
 
 #: packages/admin/src/components/ContentTypeList.tsx:213
 msgid "Reorder"
@@ -12800,17 +12800,17 @@ msgstr "元の画像を置き換え中…"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:117
 msgid "visualEditing.reply"
-msgstr ""
+msgstr "返信"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:916
 #: packages/admin/src/components/editorial/MarginComments.tsx:917
 #: packages/admin/src/components/editorial/MarginComments.tsx:918
 msgid "Reply"
-msgstr ""
+msgstr "返信"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:917
 msgid "Reply to reopen"
-msgstr ""
+msgstr "返信して再オープン"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:120
 msgid "Reply to:"
@@ -12945,12 +12945,12 @@ msgstr "設定パネルのサイズを変更"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:118
 msgid "visualEditing.resolve"
-msgstr ""
+msgstr "解決済みにする"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:847
 #: packages/admin/src/components/editorial/MarginComments.tsx:848
 msgid "Resolve"
-msgstr ""
+msgstr "解決済みにする"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:492
 msgid "Resolve the blockers to continue."
@@ -12958,7 +12958,7 @@ msgstr "続行するには、インポートを妨げる問題を解決してく
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:826
 msgid "Resolved"
-msgstr ""
+msgstr "解決済み"
 
 #: packages/admin/src/components/RegistryPluginIdentity.tsx:100
 msgid "Resolving publisher handle..."
@@ -13983,12 +13983,12 @@ msgstr "テーブルを選択"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:560
 msgid "Select text and press Comment, or comment on the whole entry."
-msgstr ""
+msgstr "テキストを選択して「コメント」を押すか、コンテンツ全体にコメントしてください。"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
 #: packages/admin/src/components/editorial/useEditorialComments.ts:567
 msgid "Select text within one paragraph to comment on it"
-msgstr ""
+msgstr "コメントするには、1つの段落内のテキストを選択してください"
 
 #: packages/admin/src/components/ContentList.tsx:722
 msgid "Select up to 50 posts at a time."
@@ -14038,7 +14038,7 @@ msgstr "選択範囲"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:3897
 msgid "Selection actions"
-msgstr ""
+msgstr "選択テキストの操作"
 
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:219
@@ -14270,7 +14270,7 @@ msgstr "変更箇所を表示"
 #: packages/admin/src/components/ContentEditor.tsx:3016
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:71
 msgid "Show comments"
-msgstr ""
+msgstr "コメントを表示"
 
 #: packages/admin/src/components/Widgets.tsx:162
 msgid "Show count"
@@ -14294,7 +14294,7 @@ msgstr "投稿数を表示"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:487
 msgid "Show resolved"
-msgstr ""
+msgstr "解決済みを表示"
 
 #: packages/admin/src/components/SettingsPanelToggle.tsx:222
 msgid "Show settings"
@@ -15140,11 +15140,11 @@ msgstr "テキスト書式"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:569
 msgid "Text here can’t take a comment"
-msgstr ""
+msgstr "この部分のテキストにはコメントできません"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:561
 msgid "That selection is too long to comment on"
-msgstr ""
+msgstr "選択範囲が長すぎるためコメントできません"
 
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:42
 msgid "That time does not exist in your time zone"
@@ -15635,7 +15635,7 @@ msgstr "これらのコンテンツはWordPressでパスワード保護されて
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:516
 msgid "These may not be the latest comments."
-msgstr ""
+msgstr "最新のコメントではない可能性があります。"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:295
 msgid "These tools remain disabled after installation until you explicitly enable agent access."
@@ -15651,7 +15651,7 @@ msgstr "次の項目も削除されます："
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:563
 msgid "This block can’t take a comment yet"
-msgstr ""
+msgstr "このブロックにはまだコメントできません"
 
 #: packages/admin/src/components/BlocksField.tsx:1784
 msgid "This block cannot be edited because its stored definition is unavailable."
@@ -15726,7 +15726,7 @@ msgstr "この日は読み込まれていません。この期間のコンテン
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:939
 msgid "This deletes the thread and every reply in it. This action cannot be undone."
-msgstr ""
+msgstr "このスレッドとすべての返信が削除されます。この操作は元に戻せません。"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:370
 msgid "This device is requesting permission to use:"
@@ -15881,7 +15881,7 @@ msgstr "インポートの開始時に使用したパッケージと異なりま
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:956
 msgid "This is the thread's only comment, so deleting it deletes the thread too. This action cannot be undone."
-msgstr ""
+msgstr "このスレッドにはこのコメントしか含まれていないため、削除するとスレッドも削除されます。この操作は元に戻せません。"
 
 #: packages/admin/src/components/editor/LinkDestinationInput.tsx:345
 msgid "This link can't be used. Enter a web address, such as https://example.com."
@@ -16136,7 +16136,7 @@ msgstr "記事、チュートリアルなど"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:266
 msgid "Thread not updated"
-msgstr ""
+msgstr "スレッドを更新できませんでした"
 
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:214
 msgid "Time"
@@ -16559,12 +16559,12 @@ msgstr "不明なユーザー権限"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:122
 msgid "visualEditing.unknownUser"
-msgstr ""
+msgstr "不明なユーザー"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1007
 #: packages/admin/src/components/editorial/mentions.tsx:135
 msgid "Unknown user"
-msgstr ""
+msgstr "不明なユーザー"
 
 #: packages/admin/src/routes/bylines.tsx:93
 msgid "Unlinked"
@@ -16583,7 +16583,7 @@ msgstr "名前のないパスキー"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:123
 msgid "visualEditing.unnamedUser"
-msgstr ""
+msgstr "名前未設定のユーザー"
 
 #: packages/admin/src/components/ContentList.tsx:1133
 #: packages/admin/src/components/ContentList.tsx:1139
@@ -17460,7 +17460,7 @@ msgstr "この分類グループを使用するコンテンツタイプを選択
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:116
 msgid "Whole entry"
-msgstr ""
+msgstr "コンテンツ全体"
 
 #: packages/admin/src/components/FieldEditor.tsx:676
 msgid "Whole number"
@@ -17602,12 +17602,12 @@ msgstr "処理中…"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:114
 msgid "visualEditing.newComment"
-msgstr ""
+msgstr "コメントを入力"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:116
 msgid "visualEditing.writeReply"
-msgstr ""
+msgstr "返信を入力"
 
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:60
 msgid "Write CSS…"
@@ -17670,7 +17670,7 @@ msgstr "Yoast/RankMath"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:643
 msgid "You"
-msgstr ""
+msgstr "自分"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:221
 msgid "You can close this page and return to your terminal."
