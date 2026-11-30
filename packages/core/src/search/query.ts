@@ -12,7 +12,11 @@ import type { Database } from "../database/types.js";
 import { validateIdentifier } from "../database/validate.js";
 import { resolveConfiguredLocale } from "../i18n/config.js";
 import { localeMatches } from "../i18n/query.js";
-import { resolveLocalizedContentRoutePath, type ContentRoutePathOptions } from "../i18n/resolve.js";
+import {
+	getHostTrailingSlash,
+	resolveLocalizedContentRoutePath,
+	type ContentRoutePathOptions,
+} from "../i18n/resolve.js";
 import { getDb } from "../loader.js";
 import { FTSManager } from "./fts-manager.js";
 import type { CollectionSearchMetadata } from "./fts-manager.js";
@@ -449,17 +453,6 @@ async function searchSingleCollection(
 			titleLength: row.title_length,
 		})),
 	);
-}
-
-async function getHostTrailingSlash(): Promise<"always" | "never" | "ignore"> {
-	try {
-		const config = (await import("virtual:emdash/config")) as {
-			default?: { trailingSlash?: "always" | "never" | "ignore" };
-		};
-		return config.default?.trailingSlash ?? "ignore";
-	} catch {
-		return "ignore";
-	}
 }
 
 async function resolveSearchResultUrl(
