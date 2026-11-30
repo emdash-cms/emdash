@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import * as Y from "yjs";
 
-import { fragmentName, readField, writeField } from "../../src/co-editing/layout";
+import { fragmentName, readField, writeField } from "../../src/co-editing/layout.js";
 
 const BODY = { slug: "body", type: "portableText" } as const;
 
