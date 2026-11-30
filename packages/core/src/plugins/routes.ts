@@ -136,7 +136,8 @@ export async function parseRouteInput(
 	if (declaration) return parseDeclaredPluginRouteInput(request, declaration);
 	if (BODY_METHODS.has(request.method.toUpperCase())) {
 		try {
-			return await request.json();
+			// Clone so route handlers can still read the raw body (webhook signatures, etc.).
+			return await request.clone().json();
 		} catch {
 			// No body or not JSON
 			return undefined;
