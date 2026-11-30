@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
 const workflow = readFileSync(new URL("../workflows/pr-triage.yml", import.meta.url), "utf8");
 const script = workflow
