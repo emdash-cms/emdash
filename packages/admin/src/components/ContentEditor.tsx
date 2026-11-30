@@ -2368,6 +2368,34 @@ export function ContentEditor({
 		e.preventDefault();
 		submitSave();
 	};
+	const formRef = React.useRef<HTMLFormElement>(null);
+	const handleSaveShortcut = useStableCallback((event: KeyboardEvent) => {
+		if (
+			event.defaultPrevented ||
+			!(event.metaKey || event.ctrlKey) ||
+			event.key.toLowerCase() !== "s" ||
+			event.altKey ||
+			event.shiftKey
+		)
+			return;
+		// The image panel owns this shortcut, including while its dialogs are open.
+		if (blockSidebarPanel?.type === "image") return;
+		event.preventDefault();
+		if (
+			event.repeat ||
+			document.querySelector(OPENED_DIALOG) ||
+			!isDirty ||
+			isContentSaveBlocked ||
+			isAutosaving ||
+			(!onSave && !room)
+		)
+			return;
+		formRef.current?.requestSubmit();
+	});
+	React.useEffect(() => {
+		window.addEventListener("keydown", handleSaveShortcut);
+		return () => window.removeEventListener("keydown", handleSaveShortcut);
+	}, [handleSaveShortcut]);
 	const handlePublish = React.useCallback(() => {
 		setSaveAttempted(true);
 		if (
@@ -3037,6 +3065,7 @@ export function ContentEditor({
 
 	const form = (
 		<form
+			ref={formRef}
 			onSubmit={handleSubmit}
 			data-co-editing-room={room?.id}
 			// A save the browser's own check stopped never reaches onSubmit.
