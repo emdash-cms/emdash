@@ -221,11 +221,12 @@ use `await ctx.request.clone().text()` when verifying a webhook signature agains
 body. Routes with declared body modes should use `ctx.input`; choose `request: { body: "bytes" }`
 when verification needs the original bytes.
 
-A native handler can return a WHATWG `Response` directly, including text, redirects, and
-`Set-Cookie` headers. This does not require `response: "raw"`. EmDash preserves the status, body,
-and headers, replaces `Cache-Control` with the route's cache policy, and suppresses the body for `HEAD`
-requests.
-Sandboxed handlers must use the shared `pluginResponse()` contract instead.
+A native handler without `response: "raw"` can return a WHATWG `Response` directly, including text,
+redirects, and `Set-Cookie` headers. EmDash preserves the status, body, and headers, replaces
+`Cache-Control` with the route's cache policy, and suppresses the body for `HEAD` requests.
+Responses carrying `Set-Cookie` always use `private, no-store`, even if the route declares public
+caching. Native routes that declare `response: "raw"` and sandboxed raw routes must return
+`pluginResponse()` and follow the shared raw-response policy.
 
 <Aside type="caution">
 	Capabilities gate the APIs exposed through `ctx`, but a native plugin has no isolation boundary. It can import host packages, access environment variables, call `fetch()` directly, and affect the host process. Install native packages only from publishers you trust.

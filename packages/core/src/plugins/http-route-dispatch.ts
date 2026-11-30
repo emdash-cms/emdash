@@ -153,7 +153,11 @@ export async function dispatchPluginApiRequest({
 	}
 
 	let response: Response;
-	if (result.nativeResponse === true && isWebResponse(result.data)) {
+	if (
+		result.nativeResponse === true &&
+		routeMeta.response !== "raw" &&
+		isWebResponse(result.data)
+	) {
 		try {
 			// Fetch and redirect responses can have immutable headers; copy them before applying route policy.
 			response = new Response(method === "HEAD" ? null : result.data.body, result.data);
@@ -184,6 +188,7 @@ export async function dispatchPluginApiRequest({
 	}
 	if (
 		response.ok &&
+		!response.headers.has("set-cookie") &&
 		routeMeta.public &&
 		routeMeta.cacheControl &&
 		(method === "GET" || method === "HEAD")

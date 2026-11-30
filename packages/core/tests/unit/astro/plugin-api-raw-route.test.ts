@@ -260,6 +260,37 @@ describe("native Web Response results", () => {
 		expect(response.headers.get("cache-control")).toBe("private, no-store");
 	});
 
+	it.each([
+		["GET", GET],
+		["HEAD", HEAD],
+	] as const)("does not publicly cache a cookie-bearing %s response", async (method, handler) => {
+		const cookie = "cart=123; Path=/; HttpOnly";
+		const { locals } = createNativeLocals(
+			{ public: true, cacheControl: "public, max-age=60" },
+			new Response("ok", { headers: { "Set-Cookie": cookie } }),
+		);
+		const response = await invoke(handler, method, locals);
+		expect(response.headers.get("set-cookie")).toBe(cookie);
+		expect(response.headers.get("cache-control")).toBe("private, no-store");
+		expect(await response.text()).toBe(method === "HEAD" ? "" : "ok");
+	});
+
+	it("keeps declared raw native routes on the pluginResponse contract", async () => {
+		const { locals } = createNativeLocals(
+			{ public: true, response: "raw" },
+			new Response("<script>alert(1)</script>", {
+				headers: { "content-type": "text/html", "set-cookie": "session=abc" },
+			}),
+		);
+		const response = await invoke(GET, "GET", locals);
+		expect(response.status).toBe(500);
+		expect(response.headers.get("set-cookie")).toBeNull();
+		expect(await response.json()).toMatchObject({
+			success: false,
+			error: { code: "INVALID_PLUGIN_RESPONSE" },
+		});
+	});
+
 	it("passes through immutable redirect responses", async () => {
 		const location = "https://payments.example/checkout";
 		const { locals } = createNativeLocals({ public: true }, Response.redirect(location, 303));
