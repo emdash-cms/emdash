@@ -1096,7 +1096,7 @@ export class ContentRepository {
 			);
 		}
 		if (dbField === "published_at") {
-			// Keep unpublished drafts first in newest-first lists without an expression sort.
+			// Unpublished drafts first in newest-first lists on every dialect.
 			query = query.orderBy(dbField as any, (ob) =>
 				safeOrderDirection === "ASC" ? ob.asc().nullsLast() : ob.desc().nullsFirst(),
 			);
