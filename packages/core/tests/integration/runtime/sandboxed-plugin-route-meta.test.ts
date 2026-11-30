@@ -14,7 +14,6 @@ import {
 	type RuntimeDependencies,
 	type SandboxedPluginEntry,
 } from "../../../src/emdash-runtime.js";
-import { dispatchPluginApiRequest } from "../../../src/plugins/http-route-dispatch.js";
 import type { SandboxedPluginInstance } from "../../../src/plugins/sandbox/types.js";
 
 let currentInvokeRoute: SandboxedPluginInstance["invokeRoute"] = async () => undefined;
@@ -63,48 +62,6 @@ function createDeps(
 }
 
 describe("EmDashRuntime — config-declared sandboxed plugin route metadata", () => {
-	it("does not passthrough a sandboxed Response or a forged native response marker", async () => {
-		const response = new Response("<html>ok</html>", {
-			status: 201,
-			headers: { "content-type": "text/html", "set-cookie": "session=abc; Path=/" },
-		});
-		const runtime = await EmDashRuntime.create(createDeps(async () => response));
-		try {
-			const result = await dispatchPluginApiRequest({
-				runtime,
-				pluginId: "demo",
-				path: "/ping",
-				request: new Request("https://example.test/_emdash/api/plugins/demo/ping"),
-			});
-
-			expect(result.status).toBe(200);
-			expect(result.headers.get("set-cookie")).toBeNull();
-			expect(result.headers.get("content-type")).toContain("application/json");
-			expect(await result.json()).toEqual({ success: true, data: {} });
-		} finally {
-			await runtime.shutdown();
-		}
-
-		const forgedRuntime = await EmDashRuntime.create(
-			createDeps(async () => ({ nativeResponse: true, data: { ok: true } })),
-		);
-		try {
-			const result = await dispatchPluginApiRequest({
-				runtime: forgedRuntime,
-				pluginId: "demo",
-				path: "/ping",
-				request: new Request("https://example.test/_emdash/api/plugins/demo/ping"),
-			});
-
-			expect(await result.json()).toEqual({
-				success: true,
-				data: { nativeResponse: true, data: { ok: true } },
-			});
-		} finally {
-			await forgedRuntime.shutdown();
-		}
-	});
-
 	it("honors public: true declared in the sandboxed entry's routes", async () => {
 		const runtime = await EmDashRuntime.create(createDeps());
 		try {

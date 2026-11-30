@@ -16,12 +16,7 @@ import {
 } from "./editor-draft.js";
 import { pluginRouteResponseFromWire, pluginRouteResponseToWire } from "./route-wire.js";
 import { parseDeclaredPluginRouteInput, PluginRouteRequestError } from "./route-wire.js";
-import {
-	isWebResponse,
-	type PluginContentCacheInvalidator,
-	type RouteCallerInput,
-	type RouteMeta,
-} from "./routes.js";
+import type { PluginContentCacheInvalidator, RouteCallerInput, RouteMeta } from "./routes.js";
 
 function editorDraftErrorResponse(error: { code: string; message: string }): Response {
 	const status =
@@ -153,22 +148,7 @@ export async function dispatchPluginApiRequest({
 	}
 
 	let response: Response;
-	if (
-		result.nativeResponse === true &&
-		routeMeta.response !== "raw" &&
-		isWebResponse(result.data)
-	) {
-		try {
-			// Fetch and redirect responses can have immutable headers; copy them before applying route policy.
-			response = new Response(method === "HEAD" ? null : result.data.body, result.data);
-			if (method === "HEAD") {
-				void result.data.body?.cancel().catch(() => {});
-			}
-		} catch (error) {
-			console.error(`[plugin:${pluginId}] Invalid native route response:`, error);
-			return apiError("INVALID_PLUGIN_RESPONSE", "Plugin returned an invalid response", 500);
-		}
-	} else if (routeMeta.response === "raw") {
+	if (routeMeta.response === "raw") {
 		try {
 			response = pluginRouteResponseFromWire(
 				await pluginRouteResponseToWire(
@@ -188,7 +168,6 @@ export async function dispatchPluginApiRequest({
 	}
 	if (
 		response.ok &&
-		!response.headers.has("set-cookie") &&
 		routeMeta.public &&
 		routeMeta.cacheControl &&
 		(method === "GET" || method === "HEAD")

@@ -26,27 +26,6 @@ import type { ResolvedPlugin, RouteContext, PluginRoute, UserInfo } from "./type
 
 export { PluginRouteError };
 
-export function isWebResponse(value: unknown): value is Response {
-	return (
-		typeof value === "object" &&
-		value !== null &&
-		"status" in value &&
-		"statusText" in value &&
-		"headers" in value &&
-		"arrayBuffer" in value &&
-		"clone" in value &&
-		typeof value.status === "number" &&
-		typeof value.statusText === "string" &&
-		typeof value.headers === "object" &&
-		value.headers !== null &&
-		"get" in value.headers &&
-		typeof value.headers.get === "function" &&
-		typeof value.arrayBuffer === "function" &&
-		typeof value.clone === "function" &&
-		"body" in value
-	);
-}
-
 /** Direct body reads use ctx.input; legacy routes can read the raw body through clone(). */
 const CONSUMED_BODY_METHODS = new Set(["json", "text", "arrayBuffer", "blob", "formData", "bytes"]);
 
