@@ -32,7 +32,7 @@ import {
 import { Link } from "@tanstack/react-router";
 import type { Editor } from "@tiptap/react";
 import * as React from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 
 import type { ListLayout } from "../lib/admin-layout.js";
 import type {
@@ -707,7 +707,7 @@ export interface ContentEditorProps {
 		referenceRows?: Record<string, ReferenceEntryRow[]>;
 		/** Keep the draft revision this autosave replaces, as a manual save does. */
 		keepReplacedRevision?: true;
-	}) => void;
+	}) => void | Promise<unknown>;
 	/** Whether autosave is in progress */
 	isAutosaving?: boolean;
 	/** Whether the current entry's autosave should drive visual feedback. */
@@ -867,7 +867,7 @@ export interface ContentEditorProps {
 	onSaveOutsideValues?: (
 		changes: OutsideListChanges | ((latest: ContentItem) => Promise<OutsideListChanges>),
 	) => Promise<unknown>;
-	/** In a room: Preview didn't open because no save of this tab's edits arrived. */
+	/** Preview didn't open because no save of this tab's edits arrived. */
 	onPreviewNotSaved?: () => void;
 	/** Set to read the form's data and slug, which the page keeps before it joins a room. */
 	readFormRef?: React.RefObject<
@@ -1266,6 +1266,15 @@ export function ContentEditor({
 	const autosaveTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 	/** Sends the scheduled autosave; set while one is pending. */
 	const runAutosaveRef = React.useRef<(() => void) | null>(null);
+	/** The last save sent, autosave or manual, until it settles. */
+	const saveInFlightRef = React.useRef<Promise<unknown> | null>(null);
+	const trackSaveInFlight = React.useCallback((saved: Promise<unknown>) => {
+		saveInFlightRef.current = saved;
+		const settle = () => {
+			if (saveInFlightRef.current === saved) saveInFlightRef.current = null;
+		};
+		void saved.then(settle, settle);
+	}, []);
 	const flushPendingAutosave = React.useCallback(() => {
 		const runAutosave = runAutosaveRef.current;
 		if (!autosaveTimeoutRef.current || !runAutosave) return;
@@ -1395,6 +1404,7 @@ export function ContentEditor({
 		pendingAutosavePatchesRef.current = null;
 		savedSaveKeyRef.current = null;
 		sentSaveKeyRef.current = null;
+		saveInFlightRef.current = null;
 		entrySwitchesRef.current++;
 		// A late save from the previous entry can't then count as saving a newer patch.
 		keptPatchCountRef.current = patchCountRef.current;
@@ -2276,12 +2286,13 @@ export function ContentEditor({
 			pendingAutosaveKeyRef.current = key;
 			pendingAutosavePatchesRef.current = patches;
 			autosaveSwitchesRef.current = switches;
-			onAutosave({
+			const saved = onAutosave({
 				...payload,
 				...(referenceRows && { referenceRows }),
 				// The first save of a patch keeps the revision it replaces, as a manual save does.
 				...(patches > keptPatchCountRef.current && { keepReplacedRevision: true }),
 			});
+			if (saved) trackSaveInFlight(saved);
 		};
 
 		// Schedule autosave
@@ -2320,6 +2331,7 @@ export function ContentEditor({
 		rejectedAutosaveState,
 		hasSaveConflict,
 		room,
+		trackSaveInFlight,
 	]);
 
 	const urlFields = React.useMemo(
@@ -2356,6 +2368,7 @@ export function ContentEditor({
 		const saved = beginSave(payload);
 		const result = onSave?.(payload);
 		if (!result) return;
+		trackSaveInFlight(result);
 		void result.then(
 			() => {
 				markSaved(saved.state, saved.referenceRows, saved.key, saved.switches, saved.patches);
@@ -2368,6 +2381,48 @@ export function ContentEditor({
 		e.preventDefault();
 		submitSave();
 	};
+	const formRef = React.useRef<HTMLFormElement>(null);
+	const submitShortcutSave = useStableCallback(() => {
+		if (isDirty) formRef.current?.requestSubmit();
+	});
+	const handleSaveShortcut = useStableCallback((event: KeyboardEvent) => {
+		if (
+			event.defaultPrevented ||
+			!(event.metaKey || event.ctrlKey) ||
+			!(
+				event.key.toLowerCase() === "s" ||
+				(event.code === "KeyS" && event.key.length === 1 && event.key.charCodeAt(0) > 0x7f)
+			) ||
+			event.altKey ||
+			event.shiftKey
+		)
+			return;
+		// The image panel owns this shortcut, including while its dialogs are open.
+		if (blockSidebarPanel?.type === "image") return;
+		event.preventDefault();
+		if (
+			event.repeat ||
+			document.querySelector(OPENED_DIALOG) ||
+			isContentSaveBlocked ||
+			isAutosaving ||
+			(!onSave && !room)
+		)
+			return;
+		const active = document.activeElement;
+		if (
+			(active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) &&
+			formRef.current?.contains(active)
+		) {
+			// Some fields commit on blur. Flush that commit before checking dirtiness or submitting.
+			flushSync(() => active.blur());
+			if (active.isConnected) active.focus({ preventScroll: true });
+		}
+		submitShortcutSave();
+	});
+	React.useEffect(() => {
+		window.addEventListener("keydown", handleSaveShortcut);
+		return () => window.removeEventListener("keydown", handleSaveShortcut);
+	}, [handleSaveShortcut]);
 	const handlePublish = React.useCallback(() => {
 		setSaveAttempted(true);
 		if (
@@ -2600,12 +2655,14 @@ export function ContentEditor({
 			});
 		};
 
-		if (room) {
-			// The tab opens on the click, and loads once the room has saved this tab's edits.
+		flushPendingAutosave();
+		const saving = room ? room.whenCovered({ save: false }) : saveInFlightRef.current;
+		if (saving) {
+			// The tab opens on the click, and loads once this tab's edits are saved.
 			const opened = openBlankPreviewWindow(collection, entry.id);
 			setIsLoadingPreview(true);
 			try {
-				await room.whenCovered({ save: false });
+				await saving;
 			} catch {
 				if (opened?.created) opened.preview.close();
 				setIsLoadingPreview(false);
@@ -2613,7 +2670,7 @@ export function ContentEditor({
 				return;
 			}
 			try {
-				const url = await previewUrl(slugText(room.fields.get("slug")));
+				const url = await previewUrl(room ? slugText(room.fields.get("slug")) : slug);
 				if (opened) {
 					opened.preview.location.href = url;
 					opened.preview.focus();
@@ -3037,6 +3094,7 @@ export function ContentEditor({
 
 	const form = (
 		<form
+			ref={formRef}
 			onSubmit={handleSubmit}
 			data-co-editing-room={room?.id}
 			// A save the browser's own check stopped never reaches onSubmit.

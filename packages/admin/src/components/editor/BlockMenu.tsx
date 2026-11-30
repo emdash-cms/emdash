@@ -215,7 +215,7 @@ export function BlockMenu({
 							{canComment && (
 								<EditorMenuItem
 									icon={ChatCircleText}
-									label={t`Comment`}
+									label={t({ message: "Comment", context: "editorial comment" })}
 									onClick={() => {
 										commentingRef.current = true;
 										onComment();
