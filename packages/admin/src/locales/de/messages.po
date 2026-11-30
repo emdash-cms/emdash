@@ -3750,7 +3750,7 @@ msgstr "Kommentar"
 #: packages/admin/src/components/PortableTextEditor.tsx:3973
 msgctxt "editorial comment"
 msgid "Comment"
-msgstr ""
+msgstr "Kommentar"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1044
 msgid "Comment actions"
