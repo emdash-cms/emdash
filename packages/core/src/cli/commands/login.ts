@@ -98,13 +98,7 @@ export async function pollForToken(
 			return body.data;
 		}
 
-		// RFC 8628 errors are strings; EmDash API errors (such as the rate limit) are { code, message } objects.
-		const body = (await res.json()) as {
-			error?: string | { code?: string; message?: string };
-			interval?: number;
-		};
-		const errorCode = typeof body.error === "string" ? body.error : body.error?.code;
-
+		// Checked before reading the body: a proxy or WAF can answer 429 without JSON.
 		if (res.status === 429) {
 			const retryAfter = Number(res.headers.get("Retry-After"));
 			const waitSeconds =
@@ -112,6 +106,13 @@ export async function pollForToken(
 			await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000));
 			continue;
 		}
+
+		// RFC 8628 errors are strings; EmDash API errors are { code, message } objects.
+		const body = (await res.json()) as {
+			error?: string | { code?: string; message?: string };
+			interval?: number;
+		};
+		const errorCode = typeof body.error === "string" ? body.error : body.error?.code;
 
 		if (errorCode === "authorization_pending") {
 			// Keep polling

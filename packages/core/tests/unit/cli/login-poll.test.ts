@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { pollForToken } from "../../../src/cli/commands/login.js";
 
@@ -29,6 +29,10 @@ function sequence(...responses: Response[]): { fetchFn: typeof fetch; calls: () 
 }
 
 describe("pollForToken", () => {
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
 	it("keeps polling while authorization is pending", async () => {
 		const { fetchFn, calls } = sequence(
 			json(400, { error: "authorization_pending" }),
@@ -41,21 +45,39 @@ describe("pollForToken", () => {
 		expect(calls()).toBe(2);
 	});
 
-	it("waits and keeps polling when the token endpoint is rate limited", async () => {
+	it("waits for Retry-After before polling again when rate limited", async () => {
+		vi.useFakeTimers();
 		const { fetchFn, calls } = sequence(
 			json(
 				429,
 				{ error: { code: "RATE_LIMITED", message: "Too many requests. Please try again later." } },
-				{ "Retry-After": "0" },
+				{ "Retry-After": "60" },
 			),
-			json(400, { error: "authorization_pending" }),
+			json(200, { data: TOKEN }),
+		);
+
+		const result = pollForToken("https://example.com/token", "dc", 5, 600, fetchFn);
+		await vi.advanceTimersByTimeAsync(5_000);
+		expect(calls()).toBe(1);
+
+		await vi.advanceTimersByTimeAsync(64_000);
+		expect(calls()).toBe(1);
+
+		await vi.advanceTimersByTimeAsync(1_000);
+		await expect(result).resolves.toEqual(TOKEN);
+		expect(calls()).toBe(2);
+	});
+
+	it("keeps polling after a 429 without a JSON body", async () => {
+		const { fetchFn, calls } = sequence(
+			new Response("Too Many Requests", { status: 429, headers: { "Content-Type": "text/plain" } }),
 			json(200, { data: TOKEN }),
 		);
 
 		await expect(pollForToken("https://example.com/token", "dc", 0, 60, fetchFn)).resolves.toEqual(
 			TOKEN,
 		);
-		expect(calls()).toBe(3);
+		expect(calls()).toBe(2);
 	});
 
 	it("reports the message of an EmDash API error instead of [object Object]", async () => {
