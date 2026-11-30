@@ -165,6 +165,7 @@ import {
 	EmDashTableHeader,
 	EmDashTableRow,
 	PortableTextFilledDefaults,
+	PortableTextForgetWrappings,
 	PortableTextIdentityExtension,
 	PortableTextKeys,
 	PortableTextNormalizers,
@@ -2718,6 +2719,7 @@ export function PortableTextEditor({
 			PortableTextKeys,
 			PortableTextYSync,
 			PortableTextFilledDefaults,
+			PortableTextForgetWrappings,
 			BlockFormatShortcuts,
 			BlockSelection.configure({
 				onArrowUpAtStart: () => {
