@@ -346,7 +346,7 @@ const DRAFT_ONLY_UPDATE_KEYS = new Set([
 	"replaceBlocks",
 ]);
 
-/** Field types whose schema is an array, so a stored blank string can never validate. */
+/** Field types with no meaningful blank string, so a blank value is stored as `null`. */
 const BLANK_AS_NULL_FIELD_TYPES = new Set<string>([
 	"portableText",
 	"multiSelect",
