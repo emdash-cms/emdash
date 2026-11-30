@@ -425,6 +425,59 @@ describe("editorial comments popover", () => {
 		delete (Element.prototype as Partial<Element>).scrollIntoView;
 	});
 
+	it("keeps another popover open when a thread resolved in an earlier one finishes saving", async () => {
+		Element.prototype.scrollIntoView = () => {};
+		const resolved = thread("t-2", { anchor: TEXT_ANCHOR, status: "resolved" });
+		let finishResolve: (value: typeof resolved) => void = () => {};
+		const onThreadChange = vi.fn();
+		const firstOnClose = vi.fn();
+		const secondOnClose = vi.fn();
+		const options = {
+			anchor,
+			title: "Comments on Body",
+			field: "body",
+			threads: [thread("t-1"), thread("t-2", { anchor: TEXT_ANCHOR })],
+			loadFailed: false,
+			labels: LABELS,
+			threadsUrl: THREADS_URL,
+			adminUrl: "/_emdash/admin/content/posts/post-1",
+			adminTarget: "emdash-admin-posts/post-1",
+		};
+		await act(async () =>
+			handle.open({
+				...options,
+				focusThreadId: "t-2",
+				request: vi.fn(
+					() =>
+						new Promise<typeof resolved>((resolve) => {
+							finishResolve = resolve;
+						}),
+				),
+				onThreadChange,
+				onClose: firstOnClose,
+			}),
+		);
+		await vi.waitFor(() => expect(dialog()).toBeTruthy());
+		await act(async () => button("Resolve").click());
+
+		await act(async () =>
+			handle.open({
+				...options,
+				focusThreadId: "t-1",
+				request: vi.fn(),
+				onThreadChange: vi.fn(),
+				onClose: secondOnClose,
+			}),
+		);
+		await act(async () => finishResolve(resolved));
+
+		expect(document.querySelector('[role="dialog"]')).not.toBeNull();
+		expect(secondOnClose).not.toHaveBeenCalled();
+		expect(firstOnClose).toHaveBeenCalledTimes(1);
+		expect(onThreadChange).toHaveBeenCalledWith(resolved);
+		delete (Element.prototype as Partial<Element>).scrollIntoView;
+	});
+
 	it("keeps unsent text for a selection apart from other selections and the field", async () => {
 		const request = vi.fn();
 		const openOn = async (draftAnchor: typeof TEXT_ANCHOR | null) => {
