@@ -211,8 +211,8 @@ function followRemoteEdits(binding: ProsemirrorBinding) {
 }
 
 /**
- * Works around https://github.com/ueberdosis/tiptap/issues/8816. Remove it once the y-tiptap pin
- * includes a fix, such as https://github.com/ueberdosis/tiptap/pull/8823.
+ * Works around https://github.com/ueberdosis/tiptap/issues/8847. Remove it once the y-tiptap pin
+ * includes a fix.
  *
  * y-tiptap hands each text node it renders to `deferTextMerge` when one is set, and otherwise
  * merges into it the next text node when this client created that one, by copying its text and
