@@ -27,6 +27,7 @@ import { useManifest } from "./menus/menu-item-target.js";
 import { getDescendantIds, toReorderInput } from "./menus/menu-tree.js";
 import { MenuNavPreview } from "./menus/MenuNavPreview.js";
 import { MenuTree } from "./menus/MenuTree.js";
+import { useRevealRows } from "./menus/use-reveal-rows.js";
 import { TranslationsPanel } from "./TranslationsPanel.js";
 
 /** Items as the editor shows them: one whose parent is missing sits at the top level, where the site renders it. */
@@ -63,6 +64,7 @@ export function MenuEditor() {
 		open: false,
 	});
 	const deleteItem = deleting.item;
+	const [addedIds, setAddedIds] = React.useState<string[]>([]);
 	const closeDelete = () => setDeleting((previous) => ({ ...previous, open: false }));
 
 	const i18n = useI18nConfig(useManifest());
@@ -82,6 +84,7 @@ export function MenuEditor() {
 	const menuLocale = routeLocale ?? menu?.locale;
 
 	const items = React.useMemo(() => normalizeItems(menu?.items ?? []), [menu]);
+	useRevealRows(addedIds, items);
 
 	const { data: translationsData } = useQuery({
 		queryKey: ["menu-translations", name, menuLocale ?? null],
@@ -357,6 +360,7 @@ export function MenuEditor() {
 				menuLocale={menuLocale}
 				items={items}
 				initialParentId={addDialog.parentId}
+				onAdded={setAddedIds}
 			/>
 
 			<EditMenuItemDialog

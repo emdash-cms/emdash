@@ -24,6 +24,14 @@ export function focusFirstInvalid(form: HTMLFormElement | null): void {
 	control?.focus();
 }
 
+/**
+ * Whether a dialog should focus its first field as it opens. On a phone that
+ * would raise the keyboard over the dialog, so the field waits for a tap.
+ */
+export function focusesFieldOnOpen(): boolean {
+	return !window.matchMedia("(pointer: coarse)").matches;
+}
+
 /** Renders the errors `update` turns on, then focuses the first field that shows one. */
 export function revealErrors(form: HTMLFormElement | null, update: () => void): void {
 	flushSync(update);

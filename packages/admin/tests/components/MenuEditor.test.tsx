@@ -27,6 +27,7 @@ vi.mock("@tanstack/react-router", async () => {
 				{children}
 			</a>
 		),
+		useBlocker: () => ({ status: "idle" }),
 		useParams: () => ({ name: "main-menu" }),
 		useSearch: () => ({}),
 		useNavigate: () => vi.fn(),

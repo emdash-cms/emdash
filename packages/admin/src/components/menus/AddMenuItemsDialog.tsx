@@ -9,7 +9,7 @@ import {
 } from "@cloudflare/kumo";
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { MagnifyingGlass, Plus } from "@phosphor-icons/react";
+import { Check, MagnifyingGlass, Plus } from "@phosphor-icons/react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
@@ -19,7 +19,12 @@ import {
 	type CreateMenuItemInput,
 	type MenuItem,
 } from "../../lib/api";
-import { guardUnsavedInput } from "../../lib/dialog-form.js";
+import {
+	focusesFieldOnOpen,
+	guardUnsavedInput,
+	revealErrors,
+	useSingleFlight,
+} from "../../lib/dialog-form.js";
 import { getEntryTitle } from "../../lib/entryTitle.js";
 import { useDebouncedValue } from "../../lib/hooks.js";
 import { cn } from "../../lib/utils.js";
@@ -27,8 +32,10 @@ import { ContentStatusLabel } from "../ContentStatusBadge.js";
 import { DialogError, getMutationError } from "../DialogError.js";
 import { labelProblem, urlProblem } from "./menu-item-form.js";
 import {
+	entryPath,
 	entryStatusProblem,
 	flattenTerms,
+	termPath,
 	termsQueryOptions,
 	useManifest,
 	useTaxonomyDefs,
@@ -43,6 +50,7 @@ interface Row {
 	title: string;
 	detail?: string;
 	status?: "draft" | "scheduled";
+	inMenu?: boolean;
 	input: CreateMenuItemInput;
 }
 
@@ -69,6 +77,25 @@ function contentItemType(collection: string) {
 	return collection === "pages" ? "page" : collection === "posts" ? "post" : "collection";
 }
 
+/** Keys for what the menu already links to, matched against the picker's rows. */
+function linkedKeys(items: readonly MenuItem[]) {
+	const keys = new Set<string>();
+	for (const item of items) {
+		if (item.type === "custom") continue;
+		if (item.type === "collection" && !item.referenceId) {
+			keys.add(`archive:${item.referenceCollection}`);
+		} else if (!item.referenceId) {
+			continue;
+		} else if (item.type === "taxonomy") {
+			keys.add(`term:${item.referenceCollection ?? "*"}:${item.referenceId}`);
+		} else {
+			const collection = item.referenceCollection || `${item.type}s`;
+			keys.add(`entry:${collection}:${item.referenceId}`);
+		}
+	}
+	return keys;
+}
+
 function SkeletonRows() {
 	return (
 		<div aria-hidden="true">
@@ -92,17 +119,29 @@ function ListMessage({ children }: { children: React.ReactNode }) {
 	);
 }
 
+function InMenuLabel() {
+	const { t } = useLingui();
+	return (
+		<span className="inline-flex items-center gap-1.5">
+			<Check className="size-3.5" aria-hidden="true" />
+			{t`In menu`}
+		</span>
+	);
+}
+
 function PickRow({
 	row,
 	checked,
 	disabled,
 	onToggle,
 }: {
-	row: Pick<Row, "key" | "title" | "detail" | "status">;
+	row: Pick<Row, "key" | "title" | "detail" | "status" | "inMenu">;
 	checked: boolean;
 	disabled: boolean;
 	onToggle: () => void;
 }) {
+	const notesId = React.useId();
+	const hasNotes = row.inMenu || row.status;
 	return (
 		<label
 			className={cn(
@@ -115,6 +154,7 @@ function PickRow({
 				disabled={disabled}
 				onCheckedChange={onToggle}
 				aria-label={row.title}
+				aria-describedby={hasNotes ? notesId : undefined}
 			/>
 			<span className="min-w-0 shrink-0 truncate max-w-[60%]">{row.title}</span>
 			{row.detail && (
@@ -122,8 +162,11 @@ function PickRow({
 					{row.detail}
 				</bdi>
 			)}
-			{row.status && (
-				<ContentStatusLabel state={row.status} className="ms-auto shrink-0 text-kumo-subtle" />
+			{hasNotes && (
+				<span id={notesId} className="ms-auto flex shrink-0 items-center gap-3 text-kumo-subtle">
+					{row.inMenu && <InMenuLabel />}
+					{row.status && <ContentStatusLabel state={row.status} />}
+				</span>
 			)}
 		</label>
 	);
@@ -136,6 +179,7 @@ export function AddMenuItemsDialog({
 	menuLocale,
 	items,
 	initialParentId,
+	onAdded,
 }: {
 	open: boolean;
 	onOpenChange: (open: boolean) => void;
@@ -144,6 +188,8 @@ export function AddMenuItemsDialog({
 	items: MenuItem[];
 	/** Preselects "Add to" when the dialog opens from a row's "Add item inside". */
 	initialParentId: string | null;
+	/** Called with the ids of the items created, including any created before one failed. */
+	onAdded?: (ids: string[]) => void;
 }) {
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
@@ -191,15 +237,9 @@ export function AddMenuItemsDialog({
 	const [customUrl, setCustomUrl] = React.useState("");
 	const [customSubmitted, setCustomSubmitted] = React.useState(false);
 	const customCounter = React.useRef(0);
+	const [focusOnOpen, setFocusOnOpen] = React.useState(focusesFieldOnOpen);
 	const labelRef = React.useRef<HTMLInputElement>(null);
-	const urlRef = React.useRef<HTMLInputElement>(null);
-
-	const changeSource = (value: string) => {
-		setChosenSource(value);
-		storeSource(value);
-		setSearch("");
-		setCustomSubmitted(false);
-	};
+	const customFormRef = React.useRef<HTMLFormElement>(null);
 
 	const contentQuery = useInfiniteQuery({
 		queryKey: ["menu-add-content", sourceName, debouncedSearch, menuLocale],
@@ -223,6 +263,7 @@ export function AddMenuItemsDialog({
 	});
 
 	const needle = debouncedSearch.toLocaleLowerCase();
+	const linked = React.useMemo(() => linkedKeys(items), [items]);
 	const rows: Row[] = React.useMemo(() => {
 		if (sourceKind === "collection") {
 			const titleField = manifest?.collections[sourceName]?.titleField;
@@ -231,8 +272,11 @@ export function AddMenuItemsDialog({
 				return {
 					key: `entry:${sourceName}:${entry.id}`,
 					title,
-					detail: entry.slug ? `/${entry.slug}` : undefined,
+					detail: entryPath(sourceName, entry, manifest) ?? undefined,
 					status: entryStatusProblem(entry.status),
+					inMenu:
+						linked.has(`entry:${sourceName}:${entry.id}`) ||
+						linked.has(`entry:${sourceName}:${entry.translationGroup}`),
 					input: {
 						type: contentItemType(sourceName),
 						label: title,
@@ -248,7 +292,12 @@ export function AddMenuItemsDialog({
 				.map(({ term }) => ({
 					key: `term:${sourceName}:${term.id}`,
 					title: term.label,
-					detail: `/${term.slug}`,
+					detail: termPath(sourceName, term.slug),
+					inMenu: [sourceName, "*"].some(
+						(taxonomy) =>
+							linked.has(`term:${taxonomy}:${term.id}`) ||
+							linked.has(`term:${taxonomy}:${term.translationGroup}`),
+					),
 					input: {
 						type: "taxonomy",
 						label: term.label,
@@ -269,6 +318,7 @@ export function AddMenuItemsDialog({
 					key: `archive:${collection.slug}`,
 					title: t`All ${collection.label}`,
 					detail: `/${collection.slug}/`,
+					inMenu: linked.has(`archive:${collection.slug}`),
 					input: {
 						type: "collection",
 						label: collection.label,
@@ -285,6 +335,7 @@ export function AddMenuItemsDialog({
 		termsQuery.data,
 		collections,
 		needle,
+		linked,
 		t,
 	]);
 
@@ -303,36 +354,63 @@ export function AddMenuItemsDialog({
 				: [...previous, { key: row.key, title: row.title, input: row.input }],
 		);
 
+	const isCustomSource = sourceKind === "custom" || sourceKind === "heading";
 	const customProblems = {
 		label: labelProblem(customLabel),
 		url: sourceKind === "custom" ? urlProblem(customUrl) : undefined,
 	};
 	const customErrors: Partial<typeof customProblems> = customSubmitted ? customProblems : {};
+	/** A link or heading typed into the fields but not yet added to the list. */
+	const typedCustom =
+		isCustomSource &&
+		(customLabel.trim() !== "" || (sourceKind === "custom" && customUrl.trim() !== ""));
 
-	const stageCustom = (event: React.FormEvent<HTMLFormElement>) => {
-		event.preventDefault();
-		if (customProblems.label || customProblems.url) {
-			setCustomSubmitted(true);
-			(customProblems.label ? labelRef : urlRef).current?.focus();
-			return;
-		}
+	/** Clears the typed fields into an item to stage. */
+	const clearCustom = (): Staged => {
 		customCounter.current += 1;
 		const label = customLabel.trim();
 		const url = customUrl.trim();
-		setStaged((previous) => [
-			...previous,
-			{
-				key: `${sourceKind}:${customCounter.current}`,
-				title: label,
-				input:
-					sourceKind === "custom"
-						? { type: "custom", label, customUrl: url }
-						: { type: "custom", label },
-			},
-		]);
 		setCustomLabel("");
 		setCustomUrl("");
 		setCustomSubmitted(false);
+		return {
+			key: `${sourceKind}:${customCounter.current}`,
+			title: label,
+			input:
+				sourceKind === "custom"
+					? { type: "custom", label, customUrl: url }
+					: { type: "custom", label },
+		};
+	};
+
+	/** The typed fields as an item to stage, or null after pointing at what's wrong with them. */
+	const takeCustom = (): Staged | null => {
+		if (customProblems.label || customProblems.url) {
+			revealErrors(customFormRef.current, () => setCustomSubmitted(true));
+			return null;
+		}
+		return clearCustom();
+	};
+
+	const changeSource = (value: string) => {
+		// A complete link or heading left in the fields joins the list rather than
+		// being dropped or turned into the new source's kind.
+		if (typedCustom && !customProblems.label && !customProblems.url) {
+			const entry = clearCustom();
+			setStaged((previous) => [...previous, entry]);
+		}
+		setFocusOnOpen(false);
+		setChosenSource(value);
+		storeSource(value);
+		setSearch("");
+		setCustomSubmitted(false);
+	};
+
+	const stageCustom = (event: React.FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+		const entry = takeCustom();
+		if (!entry) return;
+		setStaged((previous) => [...previous, entry]);
 		labelRef.current?.focus();
 	};
 
@@ -352,36 +430,49 @@ export function AddMenuItemsDialog({
 	const addMutation = useMutation({
 		mutationFn: async (toAdd: Staged[]) => {
 			const added: string[] = [];
+			const createdIds: string[] = [];
 			try {
 				for (const entry of toAdd) {
 					// oxlint-disable-next-line no-await-in-loop -- items are appended in order
-					await createMenuItem(
+					const created = await createMenuItem(
 						menuName,
 						{ ...entry.input, parentId: parentValue === TOP_LEVEL ? undefined : parentValue },
 						{ locale: menuLocale },
 					);
 					added.push(entry.key);
+					createdIds.push(created.id);
 				}
 			} finally {
 				if (added.length > 0) {
 					void queryClient.invalidateQueries({ queryKey: ["menu", menuName] });
 					setStaged((previous) => previous.filter((entry) => !added.includes(entry.key)));
+					onAdded?.(createdIds);
 				}
 			}
-			return added.length;
+			return createdIds;
 		},
-		onSuccess: (count) => {
+		onSuccess: (createdIds) => {
 			onOpenChange(false);
 			toastManager.add({
-				title: plural(count, { one: "Added # item", other: "Added # items" }),
+				title: plural(createdIds.length, { one: "Added # item", other: "Added # items" }),
 			});
 		},
 	});
 
+	const submit = useSingleFlight(async () => {
+		let toAdd = staged;
+		if (typedCustom) {
+			const entry = takeCustom();
+			if (!entry) return;
+			toAdd = [...staged, entry];
+			setStaged(toAdd);
+		}
+		await addMutation.mutateAsync(toAdd);
+	});
+
 	const saving = addMutation.isPending;
-	const count = staged.length;
-	const unsaved = count > 0 || customLabel !== "" || customUrl !== "";
-	const isCustomSource = sourceKind === "custom" || sourceKind === "heading";
+	const count = staged.length + (typedCustom ? 1 : 0);
+	const unsaved = staged.length > 0 || customLabel !== "" || customUrl !== "";
 	const stagedHere = staged.filter((entry) => entry.key.startsWith(`${sourceKind}:`));
 
 	return (
@@ -416,6 +507,7 @@ export function AddMenuItemsDialog({
 										aria-label={t`Search`}
 										placeholder={t`Search`}
 										value={search}
+										autoFocus={focusOnOpen}
 										disabled={saving}
 										onChange={(event) => setSearch(event.target.value)}
 										className="w-full ps-9"
@@ -427,7 +519,12 @@ export function AddMenuItemsDialog({
 						<div className="h-80 overflow-y-auto rounded-lg ring ring-kumo-line">
 							{isCustomSource ? (
 								<div className="grid gap-4 p-3">
-									<form noValidate onSubmit={stageCustom} className="grid gap-4">
+									<form
+										ref={customFormRef}
+										noValidate
+										onSubmit={stageCustom}
+										className="grid gap-4"
+									>
 										<div
 											className={cn(
 												"grid items-start gap-3",
@@ -437,6 +534,7 @@ export function AddMenuItemsDialog({
 											<Input
 												ref={labelRef}
 												label={t`Label`}
+												autoFocus={focusOnOpen}
 												value={customLabel}
 												disabled={saving}
 												onChange={(event) => setCustomLabel(event.target.value)}
@@ -445,7 +543,6 @@ export function AddMenuItemsDialog({
 											/>
 											{sourceKind === "custom" && (
 												<Input
-													ref={urlRef}
 													dir="ltr"
 													label={t`URL`}
 													placeholder={t`https://example.com or /about`}
@@ -547,18 +644,14 @@ export function AddMenuItemsDialog({
 								))}
 							</Select>
 							<span className="ms-auto shrink-0 text-base text-kumo-subtle tabular-nums">
-								{plural(count, { one: "# selected", other: "# selected" })}
+								{plural(staged.length, { one: "# selected", other: "# selected" })}
 							</span>
 						</div>
 						<DialogError message={getMutationError(addMutation.error)} />
 					</div>
 				</LayerDialog.Body>
 				<LayerDialog.Actions dismissLabel={t`Cancel`}>
-					<LayerDialog.Action
-						disabled={count === 0 || saving}
-						loading={saving}
-						onClick={() => addMutation.mutate(staged)}
-					>
+					<LayerDialog.Action disabled={count === 0 || saving} loading={saving} onClick={submit}>
 						{count === 0
 							? t`Add items`
 							: plural(count, { one: "Add # item", other: "Add # items" })}

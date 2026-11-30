@@ -4,11 +4,24 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
 import { updateMenuItem, type MenuItem, type UpdateMenuItemInput } from "../../lib/api";
-import { guardUnsavedInput, revealErrors, useSingleFlight } from "../../lib/dialog-form.js";
+import {
+	focusesFieldOnOpen,
+	guardUnsavedInput,
+	revealErrors,
+	useSingleFlight,
+} from "../../lib/dialog-form.js";
+import { cn } from "../../lib/utils.js";
 import { DialogError, getMutationError } from "../DialogError.js";
 import { HelpLabel } from "../FieldHelpLabel.js";
+import { RouterLinkButton } from "../RouterLinkButton.js";
+import { UnsavedChangesGuard } from "../UnsavedChangesGuard.js";
 import { labelProblem, urlProblem } from "./menu-item-form.js";
-import { getMenuItemKind, isHeadingUrl, useMenuItemTarget } from "./menu-item-target.js";
+import {
+	getMenuItemKind,
+	isHeadingUrl,
+	useMenuItemTarget,
+	type MenuItemSource,
+} from "./menu-item-target.js";
 import { MenuItemKindIcon, ProblemBadge } from "./MenuItemRow.js";
 
 interface EditValues {
@@ -30,6 +43,31 @@ function toEditValues(item: MenuItem | null): EditValues {
 function sameValues(a: EditValues, b: EditValues) {
 	return (
 		a.label === b.label && a.url === b.url && a.newTab === b.newTab && a.cssClasses === b.cssClasses
+	);
+}
+
+/** Opens the entry or taxonomy an item links to, where a draft can be published or a term edited. */
+function SourceLink({ source, name }: { source: MenuItemSource; name: string }) {
+	const { t } = useLingui();
+	const style = {
+		variant: "ghost",
+		size: "sm",
+		className: "-me-1.5 shrink-0",
+		"aria-label": t`Open ${name}`,
+	} as const;
+	return source.type === "entry" ? (
+		<RouterLinkButton
+			to="/content/$collection/$id"
+			params={{ collection: source.collection, id: source.id }}
+			search={{ locale: source.locale }}
+			{...style}
+		>
+			{t`Open`}
+		</RouterLinkButton>
+	) : (
+		<RouterLinkButton to="/taxonomies/$taxonomy" params={{ taxonomy: source.taxonomy }} {...style}>
+			{t`Open`}
+		</RouterLinkButton>
 	);
 }
 
@@ -58,6 +96,11 @@ function LinksTo({ item, locale }: { item: MenuItem; locale?: string }) {
 						<ProblemBadge problem={target.problem} />
 					</span>
 				)}
+				{target.source && (
+					<span className={cn("shrink-0", !target.problem && "ms-auto")}>
+						<SourceLink source={target.source} name={primary} />
+					</span>
+				)}
 			</div>
 		</div>
 	);
@@ -81,6 +124,7 @@ export function EditMenuItemDialog({
 	const formId = React.useId();
 	const [values, setValues] = React.useState(() => toEditValues(item));
 	const [submitted, setSubmitted] = React.useState(false);
+	const [focusLabel] = React.useState(focusesFieldOnOpen);
 	const lastItem = React.useRef(item);
 	if (item) lastItem.current = item;
 
@@ -153,6 +197,7 @@ export function EditMenuItemDialog({
 								label={t`Label`}
 								name="label"
 								required
+								autoFocus={focusLabel}
 								value={values.label}
 								onChange={(event) => setField("label", event.target.value)}
 								error={errors.label && t(errors.label)}
@@ -200,6 +245,7 @@ export function EditMenuItemDialog({
 							<DialogError message={getMutationError(mutation.error)} />
 						</form>
 					)}
+					<UnsavedChangesGuard when={item !== null && dirty} />
 				</LayerDialog.Body>
 				<LayerDialog.Actions dismissLabel={t`Cancel`}>
 					<LayerDialog.Action type="submit" form={formId} disabled={mutation.isPending}>

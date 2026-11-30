@@ -10,10 +10,37 @@ import type { AdminManifest, ContentItem, MenuItem, MenuWithItems } from "../../
 import { ApiResponseError } from "../../src/lib/api/client.js";
 import { render } from "../utils/render.tsx";
 
+const blocker = vi.hoisted(() => ({ disabled: [] as boolean[] }));
+
 vi.mock("@tanstack/react-router", async () => {
 	const actual = await vi.importActual("@tanstack/react-router");
 	return {
 		...actual,
+		Link: ({
+			children,
+			to,
+			params,
+			search,
+			...props
+		}: {
+			children: React.ReactNode;
+			to?: string;
+			params?: Record<string, string>;
+			search?: Record<string, string>;
+			[key: string]: unknown;
+		}) => {
+			const path = (to ?? "").replace(/\$(\w+)/g, (_, key: string) => params?.[key] ?? "");
+			const query = search ? `?${new URLSearchParams(search)}` : "";
+			return (
+				<a href={`${path}${query}`} {...props}>
+					{children}
+				</a>
+			);
+		},
+		useBlocker: (options: { disabled?: boolean }) => {
+			blocker.disabled.push(!!options.disabled);
+			return { status: "idle" };
+		},
 		useParams: () => ({ name: "main-menu" }),
 		useSearch: () => ({}),
 		useNavigate: () => vi.fn(),
@@ -167,6 +194,7 @@ describe("MenuEditor rows", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		localStorage.clear();
+		blocker.disabled.length = 0;
 		vi.mocked(api.fetchMenu).mockResolvedValue(menu);
 		vi.mocked(api.fetchManifest).mockResolvedValue(manifest);
 		vi.mocked(api.fetchContent).mockImplementation(async (_collection, id) => {
@@ -220,7 +248,7 @@ describe("MenuEditor rows", () => {
 			"6": "Docs https://docs.example.com",
 			"7": "Old post In trash · hidden on the site",
 			"8": "Gone Not found · hidden on the site",
-			"9": "Setup Setup guide",
+			"9": "Setup /docs/setup",
 			"10": "Soon /blog/coming-soon Scheduled · hidden on the site",
 			"11": "Flaky",
 			"12": "Old tag Not found · hidden on the site",
@@ -270,6 +298,82 @@ describe("MenuEditor rows", () => {
 		await expect.element(dialog.getByText("Draft", { exact: true })).toBeVisible();
 		expect(dialog.getByRole("textbox", { name: "URL" }).query()).toBeNull();
 		await expect.element(dialog.getByRole("switch", { name: "Open in new tab" })).toBeVisible();
+		await expect.element(dialog.getByRole("textbox", { name: "Label" })).toHaveFocus();
+		await expect
+			.element(dialog.getByRole("link", { name: "Open Work in progress" }))
+			.toHaveAttribute("href", "/content/posts/wip?locale=en");
+	});
+
+	it("opens a term's taxonomy from Edit", async () => {
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Development", exact: true }).click();
+		const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
+		await expect
+			.element(dialog.getByRole("link", { name: "Open Development" }))
+			.toHaveAttribute("href", "/taxonomies/category");
+	});
+
+	it("asks before leaving the page only while Edit holds unsaved changes", async () => {
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Docs", exact: true }).click();
+		const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
+		const label = dialog.getByRole("textbox", { name: "Label" });
+		await expect.element(label).toBeVisible();
+		expect(blocker.disabled.at(-1)).toBe(true);
+		await label.fill("Documentation");
+		await vi.waitFor(() => expect(blocker.disabled.at(-1)).toBe(false));
+		await dialog.getByRole("button", { name: "Cancel" }).click();
+		await vi.waitFor(() => expect(blocker.disabled.at(-1)).toBe(true));
+	});
+
+	it("shows where each pick links to, and marks the ones already in the menu", async () => {
+		vi.mocked(api.fetchMenu).mockResolvedValue({
+			...menu,
+			items: [
+				menuItem("a", "Pricing", { type: "page", referenceId: "pricing" }),
+				menuItem("b", "Soon", {
+					type: "post",
+					referenceCollection: "posts",
+					referenceId: "soon-group",
+				}),
+				menuItem("c", "Development", { type: "taxonomy", referenceId: "dev" }),
+				menuItem("d", "Blog", { type: "collection", referenceCollection: "posts" }),
+				menuItem("e", "Broken", { type: "post", referenceCollection: "posts" }),
+			],
+		});
+		vi.mocked(api.fetchContentList).mockImplementation(async (source) => ({
+			items:
+				source === "posts"
+					? [
+							{ ...entries.soon!, id: "soon-fr", translationGroup: "soon-group" },
+							{ ...entry("fresh", "fresh-post", "Fresh post"), translationGroup: null },
+						]
+					: [entries.pricing!],
+		}));
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Add items" }).click();
+		const dialog = screen.getByRole("dialog", { name: "Add items" });
+		const pick = (name: string) =>
+			visibleText(dialog.getByRole("checkbox", { name }).element().closest("label")!);
+		await expect.element(dialog.getByRole("checkbox", { name: "Pricing" })).toBeVisible();
+		expect(pick("Pricing")).toBe("Pricing /pricing In menu");
+		await expect
+			.element(dialog.getByRole("checkbox", { name: "Pricing" }))
+			.toHaveAccessibleDescription(/In menu/);
+		await chooseSource(screen, dialog, "Posts");
+		await expect.element(dialog.getByRole("checkbox", { name: "Fresh post" })).toBeVisible();
+		expect(pick("Coming soon")).toBe("Coming soon /blog/coming-soon In menu Scheduled");
+		expect(pick("Fresh post")).toBe("Fresh post /blog/fresh-post");
+		await chooseSource(screen, dialog, "Categories");
+		await expect.element(dialog.getByRole("checkbox", { name: "Development" })).toBeVisible();
+		expect(pick("Development")).toBe("Development /category/development In menu");
+		await chooseSource(screen, dialog, "Archive pages");
+		await expect.element(dialog.getByRole("checkbox", { name: "All Posts" })).toBeVisible();
+		expect(pick("All Posts")).toBe("All Posts /posts/ In menu");
+		expect(pick("All Pages")).toBe("All Pages /pages/");
 	});
 
 	it("offers no new-tab switch on a heading", async () => {
@@ -391,6 +495,125 @@ describe("MenuEditor Add items", () => {
 		vi.mocked(api.fetchManifest).mockResolvedValue(manifest);
 		vi.mocked(api.fetchTaxonomyDefs).mockResolvedValue([]);
 		vi.mocked(api.createMenuItem).mockResolvedValue(rows[0]!);
+	});
+
+	it("focuses the search field when it opens", async () => {
+		vi.mocked(api.fetchContentList).mockResolvedValue({ items: [entries.pricing!] });
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Add items" }).first().click();
+		const dialog = screen.getByRole("dialog", { name: "Add items" });
+		await expect.element(dialog.getByRole("textbox", { name: "Search" })).toHaveFocus();
+		await chooseSource(screen, dialog, "Custom link");
+		await expect.element(dialog.getByRole("textbox", { name: "Label" })).not.toHaveFocus();
+	});
+
+	it("adds a typed link with the picks, without Add to list first", async () => {
+		vi.mocked(api.fetchContentList).mockResolvedValue({ items: [entries.pricing!] });
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Add items" }).first().click();
+		const dialog = screen.getByRole("dialog", { name: "Add items" });
+		await dialog.getByRole("checkbox", { name: "Pricing" }).click();
+		await chooseSource(screen, dialog, "Custom link");
+		await dialog.getByRole("textbox", { name: "Label" }).fill("Docs");
+		await dialog.getByRole("textbox", { name: "URL" }).fill("/docs");
+		await expect.element(dialog.getByText("1 selected")).toBeVisible();
+		await dialog.getByRole("button", { name: "Add 2 items" }).click();
+
+		await expect.element(screen.getByText("Added 2 items")).toBeVisible();
+		expect(vi.mocked(api.createMenuItem).mock.calls.map((call) => call[1])).toEqual([
+			{ type: "page", label: "Pricing", referenceCollection: "pages", referenceId: "pricing" },
+			{ type: "custom", label: "Docs", customUrl: "/docs" },
+		]);
+	});
+
+	it("adds a typed heading", async () => {
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Add items" }).first().click();
+		const dialog = screen.getByRole("dialog", { name: "Add items" });
+		await chooseSource(screen, dialog, "Heading");
+		await dialog.getByRole("textbox", { name: "Label" }).fill("Resources");
+		await dialog.getByRole("button", { name: "Add 1 item" }).click();
+
+		await expect.element(screen.getByText("Added 1 item")).toBeVisible();
+		expect(vi.mocked(api.createMenuItem).mock.calls.map((call) => call[1])).toEqual([
+			{ type: "custom", label: "Resources" },
+		]);
+	});
+
+	it("keeps a typed link as a link when the source changes", async () => {
+		vi.mocked(api.fetchContentList).mockResolvedValue({ items: [entries.pricing!] });
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Add items" }).first().click();
+		const dialog = screen.getByRole("dialog", { name: "Add items" });
+		await chooseSource(screen, dialog, "Custom link");
+		await dialog.getByRole("textbox", { name: "Label" }).fill("Docs");
+		await dialog.getByRole("textbox", { name: "URL" }).fill("/docs");
+		await chooseSource(screen, dialog, "Heading");
+		await expect.element(dialog.getByText("1 selected")).toBeVisible();
+		await expect.element(dialog.getByRole("textbox", { name: "Label" })).toHaveValue("");
+		await dialog.getByRole("button", { name: "Add 1 item" }).click();
+
+		await expect.element(screen.getByText("Added 1 item")).toBeVisible();
+		expect(vi.mocked(api.createMenuItem).mock.calls.map((call) => call[1])).toEqual([
+			{ type: "custom", label: "Docs", customUrl: "/docs" },
+		]);
+	});
+
+	it("points at what's missing when Add is pressed with a half-typed link", async () => {
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Add items" }).first().click();
+		const dialog = screen.getByRole("dialog", { name: "Add items" });
+		await chooseSource(screen, dialog, "Custom link");
+		await dialog.getByRole("textbox", { name: "Label" }).fill("Docs");
+		await dialog.getByRole("button", { name: "Add 1 item" }).click();
+
+		await expect.element(dialog.getByText("Enter a URL.")).toBeVisible();
+		await expect.element(dialog.getByRole("textbox", { name: "URL" })).toHaveFocus();
+		expect(api.createMenuItem).not.toHaveBeenCalled();
+	});
+
+	it("scrolls to the items it added and highlights them", async () => {
+		const home = menuItem("home", "Home", { customUrl: "/" });
+		const added = menuItem("new", "Docs", { customUrl: "/docs", sortOrder: 1 });
+		vi.mocked(api.fetchMenu)
+			.mockResolvedValueOnce({ ...menu, items: [home] })
+			.mockResolvedValue({ ...menu, items: [home, added] });
+		vi.mocked(api.createMenuItem).mockResolvedValue(added);
+		const scrolled: Element[] = [];
+		const animated: Element[] = [];
+		const scroll = vi
+			.spyOn(Element.prototype, "scrollIntoView")
+			.mockImplementation(function (this: Element) {
+				scrolled.push(this);
+			});
+		const animate = vi
+			.spyOn(Element.prototype, "animate")
+			.mockImplementation(function (this: Element) {
+				animated.push(this);
+				return {} as Animation;
+			});
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		try {
+			await screen.getByRole("button", { name: "Add items" }).first().click();
+			const dialog = screen.getByRole("dialog", { name: "Add items" });
+			await chooseSource(screen, dialog, "Custom link");
+			await dialog.getByRole("textbox", { name: "Label" }).fill("Docs");
+			await dialog.getByRole("textbox", { name: "URL" }).fill("/docs");
+			await dialog.getByRole("button", { name: "Add 1 item" }).click();
+
+			await vi.waitFor(() => expect(scrolled.at(-1)).toBe(row("new").firstElementChild));
+			expect(animated).toContain(row("new").firstElementChild);
+			expect(animated).not.toContain(row("home").firstElementChild);
+		} finally {
+			scroll.mockRestore();
+			animate.mockRestore();
+		}
 	});
 
 	it("loads more entries and adds one from a later page", async () => {

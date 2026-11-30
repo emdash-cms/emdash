@@ -8,6 +8,11 @@ import { EditMenuItemDialog } from "../../../src/components/menus/EditMenuItemDi
 import type { MenuItem } from "../../../src/lib/api";
 import { render } from "../../utils/render.tsx";
 
+vi.mock("@tanstack/react-router", async () => {
+	const actual = await vi.importActual("@tanstack/react-router");
+	return { ...actual, useBlocker: () => ({ status: "idle" }) };
+});
+
 vi.mock("../../../src/lib/api", async () => {
 	const actual = await vi.importActual("../../../src/lib/api");
 	return {

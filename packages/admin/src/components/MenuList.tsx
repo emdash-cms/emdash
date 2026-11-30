@@ -16,6 +16,7 @@ import * as React from "react";
 import { fetchMenus, createMenu, deleteMenu, type CreateMenuInput } from "../lib/api";
 import { ApiResponseError, fetchManifest } from "../lib/api/client.js";
 import {
+	focusesFieldOnOpen,
 	guardUnsavedInput,
 	revealErrors,
 	useSingleFlight,
@@ -206,6 +207,7 @@ export function MenuList() {
 										aria-label={t`Label`}
 										name="label"
 										required
+										autoFocus={focusesFieldOnOpen()}
 										placeholder={t`Primary navigation`}
 										value={createLabel}
 										onChange={(e) => setCreateLabel(e.target.value)}

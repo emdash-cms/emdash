@@ -13,6 +13,8 @@ import { useQuery } from "@tanstack/react-query";
 
 import {
 	ApiResponseError,
+	type AdminManifest,
+	type ContentItem,
 	fetchContent,
 	fetchManifest,
 	fetchTaxonomyDefs,
@@ -70,6 +72,26 @@ export function getMenuItemKind(item: MenuItem): MenuItemKind {
 	if (item.type === "collection" && !item.referenceId) return "archive";
 	const reference = getContentReference(item);
 	return reference?.collection === "pages" ? "page" : "entry";
+}
+
+/** The path the site links an entry to, or null when the entry has no slug. */
+export function entryPath(
+	collection: string,
+	entry: Pick<ContentItem, "id" | "slug" | "locale" | "publishedAt">,
+	manifest: AdminManifest | undefined,
+): string | null {
+	if (!entry.slug) return null;
+	return contentUrl(collection, entry.slug, manifest?.collections[collection]?.urlPattern, {
+		locale: entry.locale,
+		i18n: manifest?.i18n,
+		id: entry.id,
+		date: entry.publishedAt,
+	});
+}
+
+/** The path the site links a taxonomy term to. */
+export function termPath(taxonomy: string, termSlug: string): string {
+	return `/${taxonomy}/${termSlug}`;
 }
 
 export function useManifest() {
@@ -188,6 +210,11 @@ function useContentMatch(item: MenuItem, locale?: string) {
 	return { reference, entry: entry.data, problem };
 }
 
+/** Where in the admin to fix what an item links to. */
+export type MenuItemSource =
+	| { type: "entry"; collection: string; id: string; locale: string }
+	| { type: "taxonomy"; taxonomy: string };
+
 export interface MenuItemTarget {
 	kind: MenuItemKind;
 	/** Where the item goes, in words or as a path. Empty while it's loading. */
@@ -200,6 +227,7 @@ export interface MenuItemTarget {
 	opensInNewTab: boolean;
 	/** For a term: whether its taxonomy nests, which picks the folder icon over the tag. */
 	hierarchical?: boolean;
+	source?: MenuItemSource;
 }
 
 /** Resolves what a raw menu item row links to, for display in the admin only. */
@@ -237,6 +265,7 @@ export function useMenuItemTarget(item: MenuItem, locale?: string): MenuItemTarg
 					title: termLabel,
 					opensInNewTab,
 					hierarchical: term.match.taxonomy.hierarchical,
+					source: { type: "taxonomy", taxonomy: term.match.taxonomy.name },
 				};
 			}
 			return {
@@ -252,17 +281,8 @@ export function useMenuItemTarget(item: MenuItem, locale?: string): MenuItemTarg
 			const { reference, entry } = content;
 			if (!reference) return { kind, destination: "", destinationIsUrl: false, opensInNewTab };
 			if (entry) {
-				const collection = manifest?.collections[reference.collection];
-				const title = getEntryTitle(entry, collection?.titleField);
-				const path =
-					collection?.urlPattern && entry.slug
-						? contentUrl(reference.collection, entry.slug, collection.urlPattern, {
-								locale: entry.locale,
-								i18n: manifest?.i18n,
-								id: entry.id,
-								date: entry.publishedAt,
-							})
-						: null;
+				const title = getEntryTitle(entry, manifest?.collections[reference.collection]?.titleField);
+				const path = entryPath(reference.collection, entry, manifest);
 				return {
 					kind,
 					destination: path ?? title,
@@ -270,6 +290,12 @@ export function useMenuItemTarget(item: MenuItem, locale?: string): MenuItemTarg
 					title,
 					problem: content.problem,
 					opensInNewTab,
+					source: {
+						type: "entry",
+						collection: reference.collection,
+						id: entry.id,
+						locale: entry.locale,
+					},
 				};
 			}
 			return {

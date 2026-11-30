@@ -119,6 +119,14 @@ describe("MenuList", () => {
 		await expect.element(screen.getByLabelText("Label", { exact: true })).toBeInTheDocument();
 	});
 
+	it("focuses Label when the create dialog opens", async () => {
+		const screen = await render(<MenuList />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: CREATE_MENU_REGEX }).click();
+
+		await expect.element(screen.getByLabelText("Label", { exact: true })).toHaveFocus();
+	});
+
 	it("clears a failed creation error after canceling", async () => {
 		vi.mocked(api.createMenu).mockRejectedValueOnce(new Error("Name already in use"));
 		const screen = await render(<MenuList />, { wrapper: Wrapper });
