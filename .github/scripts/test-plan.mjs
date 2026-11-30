@@ -62,6 +62,7 @@ const UNIT_PACKAGE_BY_PATH = new Map([
 	["packages/plugins/ai-moderation/", "@emdash-cms/plugin-ai-moderation"],
 	["packages/plugins/ai-search/", "@emdash-cms/plugin-ai-search"],
 	["packages/plugins/atproto/", "@emdash-cms/plugin-atproto"],
+	["packages/plugins/audit-log/", "@emdash-cms/plugin-audit-log"],
 	["packages/plugins/embeds/", "@emdash-cms/plugin-embeds"],
 	["packages/plugins/field-kit/", "@emdash-cms/plugin-field-kit"],
 	["packages/plugins/forms/", "@emdash-cms/plugin-forms"],
