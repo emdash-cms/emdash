@@ -1,6 +1,6 @@
 {
   "name": "emdash",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Astro-native CMS with WordPress migration support",
   "type": "module",
   "main": "dist/index.mjs",
@@ -224,6 +224,10 @@
     "./internal/plugins/host": {
       "types": "./dist/plugins/host.d.mts",
       "default": "./dist/plugins/host.mjs"
+    },
+    "./internal/editorial": {
+      "types": "./dist/editorial/index.d.mts",
+      "default": "./dist/editorial/index.mjs"
     },
     "./internal/co-editing": {
       "types": "./dist/rooms/index.d.mts",
