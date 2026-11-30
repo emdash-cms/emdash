@@ -582,7 +582,7 @@ function CommentsLayer({
 }: {
 	current: { options: CommentsPopoverOptions; key: number } | null;
 	drafts: DraftStore;
-	onDismiss: () => void;
+	onDismiss: (key: number) => void;
 }) {
 	const root = useInlineUiRoot();
 	if (!root) return null;
@@ -591,7 +591,11 @@ function CommentsLayer({
 			<style>{COMMENTS_STYLES}</style>
 			{current && (
 				<DraftsContext.Provider value={drafts}>
-					<CommentsPopover key={current.key} options={current.options} onDismiss={onDismiss} />
+					<CommentsPopover
+						key={current.key}
+						options={current.options}
+						onDismiss={() => onDismiss(current.key)}
+					/>
 				</DraftsContext.Provider>
 			)}
 		</FloatingPortal>
@@ -611,11 +615,14 @@ export function mountEditorialComments(): CommentsPopoverHandle {
 	function render() {
 		root.render(<CommentsLayer current={current} drafts={drafts} onDismiss={dismiss} />);
 	}
-	function dismiss() {
+	// A popover can ask to close after another has replaced it, when a slow
+	// request settles; only the popover still shown may close.
+	function dismiss(key: number) {
 		const closing = current;
+		if (!closing || closing.key !== key) return;
 		current = null;
 		render();
-		closing?.options.onClose();
+		closing.options.onClose();
 	}
 
 	return {
@@ -626,7 +633,7 @@ export function mountEditorialComments(): CommentsPopoverHandle {
 			replaced?.options.onClose();
 		},
 		close() {
-			if (current) dismiss();
+			if (current) dismiss(current.key);
 		},
 	};
 }
