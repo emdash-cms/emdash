@@ -8,6 +8,13 @@ permissions:
   contents: read
   pull-requests: write
 
+# Runs for one PR are serialized so each triage reconciles against the labels and
+# comments the previous run left. A newer event replaces a pending run, so every
+# event, including edited, must run triage.
+concurrency:
+  group: pr-maintenance-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
 jobs:
   label:
     name: Maintain PR
@@ -180,11 +187,16 @@ jobs:
             }
 
       - name: Triage PR
-        if: always() && github.event.action != 'edited'
+        if: always()
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const pr = context.payload.pull_request;
+            // The event payload can predate earlier runs' changes; triage the PR as it is now.
+            const { data: pr } = await github.rest.pulls.get({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+            });
             const labels = new Set();
             const body = pr.body || '';
             const isDesign = body.includes('<!-- design-pr -->') || /^design:/i.test(pr.title);
@@ -241,19 +253,9 @@ jobs:
             }
 
             // --- Merge conflict detection ---
-            // mergeable is available on the full PR object (may need a separate fetch
-            // since the webhook payload sometimes has mergeable=null while computing)
-            try {
-              const { data: fullPr } = await github.rest.pulls.get({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                pull_number: pr.number,
-              });
-              if (fullPr.mergeable === false) {
-                labels.add('needs-rebase');
-              }
-            } catch {
-              // Ignore -- mergeable state may not be computed yet
+            // mergeable is null while GitHub is still computing it.
+            if (pr.mergeable === false) {
+              labels.add('needs-rebase');
             }
 
             // CLA labels are managed by the CLA workflow (cla.yml), not here.
