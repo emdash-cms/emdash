@@ -17,6 +17,8 @@
 
 import type { APIContext } from "astro";
 import { defineMiddleware } from "astro:middleware";
+// @ts-ignore - virtual module
+import virtualConfig from "virtual:emdash/config";
 
 import { after } from "../../after.js";
 import { RedirectRepository } from "../../database/repositories/redirect.js";
@@ -99,8 +101,10 @@ function redirectResponse(
 	}
 	recordHitInBackground(repo, redirect.id);
 	const code = isRedirectCode(redirect.type) ? redirect.type : 301;
-	// Route-cache keys can omit tracking parameters, but Location varies with them.
-	if (context.cache?.enabled) context.cache.set(false);
+	// Astro's memory provider omits tracking parameters from its default cache key.
+	if (virtualConfig?.routeCacheProvider === "memory" && context.cache?.enabled) {
+		context.cache.set(false);
+	}
 	if (context.url.search) {
 		const hashIndex = destination.indexOf("#");
 		const pathAndQuery = hashIndex === -1 ? destination : destination.slice(0, hashIndex);
@@ -224,6 +228,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			cached = await loadCachedRedirects(source);
 			match = matchRedirect(cached, pathname, !isFilePath);
 			if (
+				virtualConfig?.routeCacheProvider === "memory" &&
 				match &&
 				!isTerminalStatus(match.redirect.type) &&
 				isSiteRelativeDestination(match.destination)

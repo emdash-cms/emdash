@@ -11,9 +11,16 @@ vi.mock("astro:middleware", () => ({
 	defineMiddleware: (handler: unknown) => handler,
 }));
 
-const { getDbMock } = vi.hoisted(() => ({
+const { getDbMock, virtualConfig } = vi.hoisted(() => ({
 	getDbMock: vi.fn(),
+	virtualConfig: {} as { routeCacheProvider?: string },
 }));
+
+vi.mock("virtual:emdash/config", () => ({ default: virtualConfig }));
+
+beforeEach(() => {
+	delete virtualConfig.routeCacheProvider;
+});
 
 vi.mock("../../../src/loader.js", () => ({
 	getDb: getDbMock,
@@ -189,6 +196,7 @@ describe("redirect middleware — issue #808", () => {
 	it.each([false, true])(
 		"refreshes expired rules with route caching enabled: %j",
 		async (routeCaching) => {
+			virtualConfig.routeCacheProvider = "memory";
 			const request = (pathname: string) =>
 				buildContext({
 					pathname,
@@ -256,6 +264,7 @@ describe("redirect middleware — request query strings", () => {
 	let db: Kysely<Database>;
 
 	beforeEach(async () => {
+		virtualConfig.routeCacheProvider = "memory";
 		invalidateRedirectCache();
 		db = await setupTestDatabase();
 		getDbMock.mockReset();
@@ -358,7 +367,7 @@ describe("redirect middleware — request query strings", () => {
 	});
 
 	it.each(["", "?utm_source=pdf", "?gclid=ad"])(
-		"opts redirect responses out of route caching for search %j",
+		"opts redirect responses out of memory route caching for search %j",
 		async (search) => {
 			const repo = new RedirectRepository(db);
 			await repo.create({ source: "/promo", destination: "/landing", type: 301 });
@@ -808,6 +817,7 @@ describe("redirect middleware — responses the route cache stores", () => {
 	let selects: number;
 
 	beforeEach(async () => {
+		virtualConfig.routeCacheProvider = "cloudflare";
 		invalidateRedirectCache();
 		db = await setupTestDatabase();
 		repo = new RedirectRepository(db);
@@ -860,8 +870,9 @@ describe("redirect middleware — responses the route cache stores", () => {
 	}
 
 	it.each(["", "?utm_source=pdf", "?gclid=ad"])(
-		"serves a warmed redirect with zero reads despite route cache hints: %j",
+		"serves a warmed memory-provider redirect with zero reads despite route cache hints: %j",
 		async (search) => {
+			virtualConfig.routeCacheProvider = "memory";
 			await repo.create({ source: "/promo", destination: "/landing", type: 301 });
 			await publishRedirectArtifacts(db);
 			await warm();
@@ -877,6 +888,33 @@ describe("redirect middleware — responses the route cache stores", () => {
 			expect(next).not.toHaveBeenCalled();
 			expect(cache.options).toEqual({ tags: [] });
 			expect(selects).toBe(0);
+		},
+	);
+
+	it.each(["cloudflare", "custom", undefined])(
+		"retains redirect response caching and freshness verification for provider %j",
+		async (provider) => {
+			virtualConfig.routeCacheProvider = provider;
+			await repo.create({ source: "/promo", destination: "/landing#details", type: 301 });
+			await publishRedirectArtifacts(db);
+			await warm();
+
+			for (const search of ["", "?utm_source=pdf", "?gclid=ad"]) {
+				selects = 0;
+				const cache = storingRouteCache({ maxAge: 60, tags: ["promo"] });
+				const { context } = buildContext({ pathname: `/promo${search}`, cache });
+				const next = vi.fn(async () => new Response("page"));
+
+				const response = await runMiddleware(context, next);
+				await waitForDeferredTasks();
+
+				expect(response.status).toBe(301);
+				expect(response.headers.get("Location")).toBe(`/landing${search}#details`);
+				expect(next).not.toHaveBeenCalled();
+				expect(cache.set).not.toHaveBeenCalled();
+				expect(cache.options).toEqual({ maxAge: 60, tags: ["promo"] });
+				expect(selects).toBe(1);
+			}
 		},
 	);
 
@@ -1034,20 +1072,23 @@ describe("redirect middleware — responses the route cache stores", () => {
 		expect(response.headers.get("Location")).toBe("/moved");
 	});
 
-	it("renders the page rather than store a terminal response another isolate has deleted", async () => {
-		const rule = await repo.create({ source: "/page", destination: "", type: 410 });
-		await publishRedirectArtifacts(db);
-		await warm();
-		await repo.delete(rule.id);
-		await publishRedirectArtifacts(db);
+	it.each([301, 410] as const)(
+		"renders the page rather than store a deleted %i rule",
+		async (type) => {
+			const rule = await repo.create({ source: "/page", destination: "/moved", type });
+			await publishRedirectArtifacts(db);
+			await warm();
+			await repo.delete(rule.id);
+			await publishRedirectArtifacts(db);
 
-		const cache = storingRouteCache({ maxAge: 300 });
-		const { context } = buildContext({ pathname: "/page", cache });
-		const response = await runMiddleware(context, storedPage(cache));
+			const cache = storingRouteCache({ maxAge: 300 });
+			const { context } = buildContext({ pathname: "/page", cache });
+			const response = await runMiddleware(context, storedPage(cache));
 
-		expect(response.status).toBe(200);
-		expect(await response.text()).toBe("page");
-	});
+			expect(response.status).toBe(200);
+			expect(await response.text()).toBe("page");
+		},
+	);
 
 	it("checks current rules with one read before a render is stored", async () => {
 		await warm();
@@ -1487,29 +1528,34 @@ describe("redirect middleware — file-extension exact rules", () => {
 		},
 	);
 
-	it("verifies a warmed terminal file rule before serving a cached response", async () => {
-		const repo = new RedirectRepository(db);
-		const rule = await repo.create({ source: "/old/stale.pdf", destination: "", type: 410 });
-		await publishRedirectArtifacts(db);
-		const warmCache = storingRouteCache({ maxAge: 60 });
-		await run("/old/stale.pdf", async () => new Response("missing", { status: 404 }), warmCache);
+	it.each([301, 410] as const)(
+		"verifies a warmed %i file rule before serving a cached response",
+		async (type) => {
+			virtualConfig.routeCacheProvider = "cloudflare";
+			const repo = new RedirectRepository(db);
+			const rule = await repo.create({ source: "/old/stale.pdf", destination: "/before", type });
+			await publishRedirectArtifacts(db);
+			const warmCache = storingRouteCache({ maxAge: 60 });
+			await run("/old/stale.pdf", async () => new Response("missing", { status: 404 }), warmCache);
 
-		await repo.update(rule.id, { type: 451 });
-		await publishRedirectArtifacts(db);
-		const updated = await run(
-			"/old/stale.pdf",
-			async () => new Response("missing", { status: 404 }),
-			storingRouteCache({ maxAge: 60 }),
-		);
-		expect(updated.response.status).toBe(451);
-		expect(updated.response.headers.has("Location")).toBe(false);
+			const updatedType = type === 301 ? 301 : 451;
+			await repo.update(rule.id, { destination: "/after", type: updatedType });
+			await publishRedirectArtifacts(db);
+			const updated = await run(
+				"/old/stale.pdf",
+				async () => new Response("missing", { status: 404 }),
+				storingRouteCache({ maxAge: 60 }),
+			);
+			expect(updated.response.status).toBe(updatedType);
+			expect(updated.response.headers.get("Location")).toBe(type === 301 ? "/after" : null);
 
-		await repo.delete(rule.id);
-		await publishRedirectArtifacts(db);
-		const cache = storingRouteCache({ maxAge: 60 });
-		const downstream = new Response("downstream", { status: 200 });
-		const deleted = await run("/old/stale.pdf", async () => downstream, cache);
-		expect(deleted.response).toBe(downstream);
-		expect(cache.set).not.toHaveBeenCalled();
-	});
+			await repo.delete(rule.id);
+			await publishRedirectArtifacts(db);
+			const cache = storingRouteCache({ maxAge: 60 });
+			const downstream = new Response("downstream", { status: 200 });
+			const deleted = await run("/old/stale.pdf", async () => downstream, cache);
+			expect(deleted.response).toBe(downstream);
+			expect(cache.set).not.toHaveBeenCalled();
+		},
+	);
 });
