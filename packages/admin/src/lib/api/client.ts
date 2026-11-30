@@ -188,6 +188,8 @@ export interface AdminManifest {
 					/** Database row ID (ULID) for the field. Used to widen MIME allowlists on upload/media-list calls. */
 					id?: string;
 					kind: string;
+					/** Schema type; `slug` and `string` share the `string` kind. Absent for unsupported types. */
+					type?: string;
 					label?: string;
 					required?: boolean;
 					translatable?: boolean;
@@ -291,6 +293,8 @@ export interface AdminManifest {
 	signupEnabled?: boolean;
 	/** Whether the site is in staging (hidden from search engines). */
 	staging?: boolean;
+	/** Astro's `base` without its trailing slash, `""` at the root. Public site links start with it. */
+	basePath?: string;
 	/** Whether this host runs co-editing rooms. When false, the editor doesn't ask to join one. */
 	coEditing?: boolean;
 	/**

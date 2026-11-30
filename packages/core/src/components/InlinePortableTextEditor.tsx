@@ -12,7 +12,6 @@
 
 import { htmlBlockFields } from "@emdash-cms/admin/html-block";
 import { Node, mergeAttributes, type JSONContent } from "@tiptap/core";
-import Focus from "@tiptap/extension-focus";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import Subscript from "@tiptap/extension-subscript";
@@ -1259,10 +1258,6 @@ export function InlinePortableTextEditor({
 			TextAlign.configure({
 				types: ["heading", "paragraph"],
 			}),
-			Focus.configure({
-				className: "has-focus",
-				mode: "all",
-			}),
 			Typography,
 			HtmlBlockNode,
 			TableBlockNode.configure({ placeholder: tablePlaceholder }),
@@ -1287,7 +1282,15 @@ export function InlinePortableTextEditor({
 	// Store editor ref for getBlocks, and record the loaded document as saved.
 	React.useEffect(() => {
 		editorRef.current = editor;
-		if (editor && !savedDocRef.current) savedDocRef.current = editor.state.doc;
+		if (editor && !savedDocRef.current) {
+			// TrailingNode normalizes on the first transaction, even a selection change.
+			// Include that normalization in the baseline without dirtying the toolbar
+			// or making it part of the first edit's undo history.
+			editor.view.dispatch(
+				editor.state.tr.setMeta("preventUpdate", true).setMeta("addToHistory", false),
+			);
+			savedDocRef.current = editor.state.doc;
+		}
 	}, [editor]);
 
 	const runSlashCommand = React.useCallback(
