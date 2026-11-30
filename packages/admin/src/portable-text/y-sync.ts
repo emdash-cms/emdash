@@ -1,5 +1,5 @@
 /**
- * Works around three y-tiptap behaviors that lose or misplace another client's
+ * Works around four y-tiptap behaviors that lose or misplace another client's
  * work.
  *
  * It keeps y-tiptap from replacing a shared block when a local change adds a
@@ -21,12 +21,14 @@
  * still exists, its relative position is exact, and the caret goes there.
  * y-tiptap's own recovery still handles a caret whose text node is gone.
  *
- * And it keeps y-tiptap from merging text nodes when it renders. When two
- * clients first type into the same empty block, each makes its own text node
- * there. On rendering, y-tiptap merges the second into the first on the client
- * that made it, by copying its text and deleting it, and a third client's
- * typing in the second node is lost. y-tiptap still merges them when it writes
- * that block.
+ * It keeps y-tiptap from merging text nodes when it renders. When two clients
+ * first type into the same empty block, each makes its own text node there.
+ * On rendering, y-tiptap merges the second into the first on the client that
+ * made it, by copying its text and deleting it, and a third client's typing in
+ * the second node is lost.
+ *
+ * And it writes through `updateYFragmentInPlace`, which keeps y-tiptap from
+ * deleting the text nodes of a block it writes.
  *
  * Server-safe: nothing here touches the DOM, React or `crypto` when loaded.
  */
@@ -34,15 +36,11 @@
 import { Extension } from "@tiptap/core";
 import type { Node as ProseMirrorNode } from "@tiptap/pm/model";
 import { Plugin, type EditorState } from "@tiptap/pm/state";
-import {
-	type BindingMetadata,
-	type ProsemirrorBinding,
-	updateYFragment,
-	ySyncPluginKey,
-} from "@tiptap/y-tiptap";
+import { type BindingMetadata, type ProsemirrorBinding, ySyncPluginKey } from "@tiptap/y-tiptap";
 import * as Y from "yjs";
 
 import { markRemote } from "./normalize.js";
+import { updateYFragmentInPlace } from "./y-write.js";
 
 type YChild = ReturnType<Y.XmlFragment["toArray"]>[number];
 
@@ -123,14 +121,14 @@ function alignChildren(
 			const child = nodes[end.p - index];
 			if (!(yChild instanceof Y.XmlElement) || !child) continue;
 			alignChildren(doc, yChild, child, meta);
-			updateYFragment(doc, yChild, child, meta);
+			updateYFragmentInPlace(doc, yChild, child, meta);
 		}
 		y = end.y + 1;
 		p = end.p + 1;
 	}
 }
 
-const aligned = new WeakSet<ProsemirrorBinding>();
+const patched = new WeakSet<ProsemirrorBinding>();
 
 const showsSnapshot = (state: EditorState) => {
 	const sync = ySyncPluginKey.getState(state);
@@ -138,17 +136,20 @@ const showsSnapshot = (state: EditorState) => {
 };
 
 /**
- * Works around https://github.com/ueberdosis/tiptap/issues/8735. Remove it once the y-tiptap pin
- * includes a fix.
+ * Works around https://github.com/ueberdosis/tiptap/issues/8735, and writes through
+ * `updateYFragmentInPlace`. Remove the alignment once the y-tiptap pin includes a fix.
+ *
+ * y-tiptap's own write runs last and finds nothing left to write, but still records the selection
+ * and that the fragment has content.
  */
-function alignBeforeWrites(binding: ProsemirrorBinding) {
-	if (aligned.has(binding)) return;
-	aligned.add(binding);
+function writeInPlace(binding: ProsemirrorBinding) {
+	if (patched.has(binding)) return;
+	patched.add(binding);
 	const write = binding._prosemirrorChanged.bind(binding);
 	binding._prosemirrorChanged = (doc) => {
 		const view = binding.prosemirrorView;
 		// y-tiptap maps the root to each document it writes, and forgets it on remote changes, so
-		// a selection-only update has nothing to align.
+		// a selection-only update has nothing to write.
 		const unchanged = binding.mapping.get(binding.type) === doc;
 		if (unchanged || binding.invalidContentError !== null || !view || showsSnapshot(view.state)) {
 			write(doc);
@@ -156,6 +157,7 @@ function alignBeforeWrites(binding: ProsemirrorBinding) {
 		}
 		binding.doc.transact(() => {
 			alignChildren(binding.doc, binding.type, doc, binding);
+			updateYFragmentInPlace(binding.doc, binding.type, doc, binding);
 			write(doc);
 		}, ySyncPluginKey);
 	};
@@ -215,8 +217,7 @@ function followRemoteEdits(binding: ProsemirrorBinding) {
  * y-tiptap hands each text node it renders to `deferTextMerge` when one is set, and otherwise
  * merges into it the next text node when this client created that one, by copying its text and
  * deleting it. Text another client typed into the deleted node, which this client hasn't received
- * yet, is deleted with it. With a no-op, both nodes stay until y-tiptap next writes their block,
- * and the editor shows them as one run.
+ * yet, is deleted with it. With a no-op, both nodes stay, and the editor shows them as one run.
  */
 function keepTextNodes(binding: ProsemirrorBinding) {
 	(binding as { deferTextMerge?: (text: Y.XmlText) => void }).deferTextMerge = () => {};
@@ -264,7 +265,7 @@ const PortableTextRemoteChanges = Extension.create({
 });
 
 /**
- * The three workarounds above, and the marks `isRemote` reads. It isn't in
+ * The four workarounds above, and the marks `isRemote` reads. It isn't in
  * `portableTextExtensions()`, which sites load on the server.
  */
 export const PortableTextYSync = Extension.create({
@@ -280,7 +281,7 @@ export const PortableTextYSync = Extension.create({
 				view(view) {
 					const binding = ySyncPluginKey.getState(view.state)?.binding;
 					if (binding) {
-						alignBeforeWrites(binding);
+						writeInPlace(binding);
 						followRemoteEdits(binding);
 					}
 					return {};

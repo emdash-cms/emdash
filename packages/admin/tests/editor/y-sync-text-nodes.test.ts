@@ -84,6 +84,102 @@ function deliver(from: Client, to: Client) {
 
 const EMPTY_BLOCK = 8;
 const secondBlock = (client: Client) => client.editor.state.doc.child(1).textContent;
+const endOfSecondBlock = (client: Client) =>
+	EMPTY_BLOCK + client.editor.state.doc.child(1).content.size;
+
+/** Clients 1 and 2 each type into the empty block, and client 1 receives client 2's text node. */
+function bothTypeIntoTheEmptyBlock() {
+	const [first, second] = clients(2) as [Client, Client];
+	first.editor.commands.insertContentAt(EMPTY_BLOCK, "a");
+	second.editor.commands.insertContentAt(EMPTY_BLOCK, "b");
+	deliver(second, first);
+	expect(secondBlock(first)).toBe("ab");
+	return [first, second] as const;
+}
+
+function exchange(first: Client, second: Client) {
+	deliver(first, second);
+	deliver(second, first);
+}
+
+it("keeps what a client types into its own text node after another client writes the block", () => {
+	const [first, second] = bothTypeIntoTheEmptyBlock();
+	first.editor.commands.insertContentAt(endOfSecondBlock(first), "c");
+	second.editor.commands.insertContentAt(endOfSecondBlock(second), "d");
+	exchange(first, second);
+	expect([secondBlock(first), secondBlock(second)]).toEqual(["abcd", "abcd"]);
+});
+
+it("doesn't duplicate text when both clients write a block holding both their text nodes", () => {
+	const [first, second] = bothTypeIntoTheEmptyBlock();
+	deliver(first, second);
+	expect(secondBlock(second)).toBe("ab");
+	first.editor.commands.insertContentAt(endOfSecondBlock(first), "c");
+	second.editor.commands.insertContentAt(endOfSecondBlock(second), "d");
+	exchange(first, second);
+	expect([secondBlock(first), secondBlock(second)]).toEqual(["abcd", "abcd"]);
+});
+
+it("keeps what a client types into its own text node while another adds a block before it", () => {
+	const [first, second] = bothTypeIntoTheEmptyBlock();
+	second.editor.commands.insertContentAt(endOfSecondBlock(second), "d");
+	first.editor.chain().setTextSelection(4).splitBlock().run();
+	exchange(first, second);
+	for (const client of [first, second]) {
+		expect(client.editor.state.doc.content.childCount).toBe(4);
+		expect(client.editor.state.doc.child(2).textContent).toBe("abd");
+	}
+});
+
+/** Each character's formats in a block's text nodes, keyed as stored. */
+function formatsOf(block: Y.XmlElement): unknown[] {
+	return block
+		.toArray()
+		.flatMap((child) =>
+			child instanceof Y.XmlText
+				? (child.toDelta() as Array<{ insert: string; attributes?: unknown }>).flatMap(
+						({ insert, attributes }) => Array.from(insert, () => attributes ?? {}),
+					)
+				: [],
+		);
+}
+
+it("formats text across both clients' text nodes as y-tiptap stores formats", () => {
+	const [first, second] = bothTypeIntoTheEmptyBlock();
+	first.editor
+		.chain()
+		.setTextSelection({ from: EMPTY_BLOCK, to: EMPTY_BLOCK + 2 })
+		.toggleBold()
+		.toggleCode()
+		.run();
+	exchange(first, second);
+
+	const block = first.doc.getXmlFragment("default").get(1) as Y.XmlElement;
+	expect(block.length).toBe(2);
+	const stored = new Y.Doc();
+	prosemirrorToYXmlFragment(
+		first.editor.schema.node("doc", null, [first.editor.state.doc.child(1)]),
+		stored.getXmlFragment("default"),
+	);
+	expect(formatsOf(block)).toEqual(
+		formatsOf(stored.getXmlFragment("default").get(0) as Y.XmlElement),
+	);
+	expect(second.editor.state.doc.child(1).toJSON()).toEqual(
+		first.editor.state.doc.child(1).toJSON(),
+	);
+});
+
+it("keeps what a client types into a block while another adds a line break at its start", () => {
+	const [first, second] = clients(2) as [Client, Client];
+	second.editor.commands.insertContentAt(6, "!");
+	first.editor.chain().setTextSelection(1).setHardBreak().run();
+	exchange(first, second);
+	for (const client of [first, second]) {
+		const block = client.editor.state.doc.child(0);
+		expect(block.firstChild?.type.name).toBe("hardBreak");
+		expect(block.textContent).toBe("Alpha!");
+	}
+});
 
 it("keeps what a third client typed into a text node another client made", () => {
 	const [first, second, third] = clients(3);

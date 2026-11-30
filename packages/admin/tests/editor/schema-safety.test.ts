@@ -26,6 +26,7 @@ import {
 	installDetectors,
 	minimize,
 	runSeed,
+	watchDocuments,
 	yieldToBrowser,
 	type RunReport,
 } from "./schema-safety-harness.js";
@@ -93,6 +94,54 @@ describe("schema safety", () => {
 		});
 		expect(run.nonEmptyDeletions.map((deletion) => deletion.text)).toContain("Lost");
 		expect(run.failures.map((failure) => failure.kind)).toContain("schema loss");
+	});
+
+	describe("when a client copies a text node into the one before it and deletes it", () => {
+		/** Two clients whose paragraph holds a text node from each. */
+		function twoTextNodes() {
+			const docs = [1, 2].map((clientID) => Object.assign(new Y.Doc(), { clientID }));
+			const [first, second] = docs as [Y.Doc, Y.Doc];
+			const watch = watchDocuments(docs);
+			watch.write(first, () => {
+				const paragraph = new Y.XmlElement("paragraph");
+				paragraph.insert(0, [new Y.XmlText("a"), new Y.XmlText("b")]);
+				first.getXmlFragment("default").insert(0, [paragraph]);
+			});
+			watch.deliver(first, second);
+			const paragraph = (doc: Y.Doc) => doc.getXmlFragment("default").get(0) as Y.XmlElement;
+			const merge = (doc: Y.Doc) =>
+				watch.write(doc, () => {
+					const [into, from] = paragraph(doc).toArray() as [Y.XmlText, Y.XmlText];
+					into.insert(into.length, from.toString());
+					paragraph(doc).delete(1, 1);
+				});
+			return { first, second, watch, paragraph, merge };
+		}
+
+		it("counts what another client typed into the deleted node as lost", () => {
+			const { first, second, watch, paragraph, merge } = twoTextNodes();
+			watch.write(second, () => (paragraph(second).get(1) as Y.XmlText).insert(1, "c"));
+			merge(first);
+			watch.deliver(first, second);
+			watch.deliver(second, first);
+			const { losses, duplicatedChars } = watch.report();
+			expect(losses.textNodeLateChars).toBe(1);
+			expect(losses.ancestorReplacedChars).toBe(0);
+			expect(duplicatedChars).toBe(0);
+		});
+
+		it("counts text both clients copied as duplicated", () => {
+			const { first, second, watch, paragraph, merge } = twoTextNodes();
+			merge(first);
+			merge(second);
+			watch.deliver(first, second);
+			watch.deliver(second, first);
+			expect(paragraph(first).toJSON()).toBe("<paragraph>abb</paragraph>");
+			expect(watch.report()).toMatchObject({
+				duplicatedChars: 1,
+				losses: { textNodeLateChars: 0 },
+			});
+		});
 	});
 
 	for (let from = SEED_START; from < SEED_START + RUNS; from += CHUNK) {
