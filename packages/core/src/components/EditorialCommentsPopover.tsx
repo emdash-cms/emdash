@@ -398,6 +398,7 @@ function CommentsPopover({
 	// Once its thread is saved, the next comment goes on the field again.
 	const [draft, setDraft] = React.useState(options.draft ?? null);
 	const draftQuote = draft?.anchor.type === "text" ? (draft.anchor.quote ?? "") : null;
+	const newCommentKey = `${options.threadsUrl} new ${options.field ?? ""}${draft ? ` ${JSON.stringify(draft.anchor)}` : ""}`;
 	const [focus, setFocus] = React.useState<string | null>(null);
 	const dialogRef = React.useRef<HTMLDivElement | null>(null);
 	const returnFocusRef = React.useRef<HTMLElement | null>(options.returnFocus ?? anchor);
@@ -535,10 +536,12 @@ function CommentsPopover({
 						</p>
 					)}
 					<CommentForm
+						// A comment on a selection keeps its own unsent text, apart from the field's.
+						key={newCommentKey}
 						label={labels.newComment}
 						submitLabel={labels.comment}
 						failedLabel={labels.commentActionFailed}
-						draftKey={`${options.threadsUrl} new ${options.field ?? ""}`}
+						draftKey={newCommentKey}
 						textareaRef={newCommentRef}
 						onSubmit={async (body) => {
 							const anchorValue =
