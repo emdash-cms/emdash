@@ -69,7 +69,8 @@ import { EmDashHead } from "emdash/ui";
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) return Astro.rewrite("/404");
 
-const { entry: post } = await getEmDashEntry("posts", slug);
+const { entry: post, error } = await getEmDashEntry("posts", slug);
+if (error) throw error;
 if (!post) return Astro.rewrite("/404");
 
 const settings = await getSiteSettings();
@@ -230,7 +231,7 @@ If an existing automatic rule omits the base, requests to the old URL return 404
 
 ### The 404 log
 
-EmDash logs requests that end in a 404 response. The **404 Errors** tab on the **Redirects** page shows the most frequently missed paths. For each one, you can add a redirect or mark it as gone (`410`), which tells search engines the page was deleted. The log keeps up to 10,000 paths and drops the ones not seen for the longest time.
+EmDash logs requests that end in a 404 response. The **404 Errors** tab on the **Redirects** page shows the most frequently missed paths. For each one, you can add a redirect or mark it as gone (`410`), which tells search engines the page was deleted. A rule made from a logged path matches that path only: if the path contains brackets, its source has them percent-encoded (`/posts/%5Bslug%5D`) so they are not read as a named or catch-all segment. The log keeps up to 10,000 paths and drops the ones not seen for the longest time.
 
 ## Imported SEO data
 

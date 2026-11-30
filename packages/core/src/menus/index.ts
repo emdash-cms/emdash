@@ -17,6 +17,7 @@ import { validateIdentifier } from "../database/validate.js";
 import { getLocaleChainRank, getLocaleRank } from "../i18n/config.js";
 import { localeMatches } from "../i18n/query.js";
 import {
+	getHostTrailingSlash,
 	resolveLocalizedContentRoutePath,
 	resolveLocale,
 	resolveLocaleChain,
@@ -134,17 +135,6 @@ function resolvedMenuNamespaces(items: MenuItemRow[]): string[] {
 
 function sameNamespaces(a: readonly string[] | undefined, b: readonly string[]): boolean {
 	return a !== undefined && a.length === b.length && a.every((namespace, i) => namespace === b[i]);
-}
-
-async function getHostTrailingSlash(): Promise<"always" | "never" | "ignore"> {
-	try {
-		const config = (await import("virtual:emdash/config")) as {
-			default?: { trailingSlash?: "always" | "never" | "ignore" };
-		};
-		return config.default?.trailingSlash ?? "ignore";
-	} catch {
-		return "ignore";
-	}
 }
 
 /**

@@ -123,6 +123,17 @@ export interface ContentRoutePathOptions {
 	trailingSlash?: "always" | "never" | "ignore";
 }
 
+export async function getHostTrailingSlash(): Promise<"always" | "never" | "ignore"> {
+	try {
+		const config = (await import("virtual:emdash/config")) as {
+			default?: { trailingSlash?: "always" | "never" | "ignore" };
+		};
+		return config.default?.trailingSlash ?? "ignore";
+	} catch {
+		return "ignore";
+	}
+}
+
 /** Resolve a content row to the route path shared by menus and public URL surfaces. */
 export function resolveContentRoutePath(options: ContentRoutePathOptions): string {
 	const path = interpolateUrlPattern(options);
