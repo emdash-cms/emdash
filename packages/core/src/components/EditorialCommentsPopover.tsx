@@ -395,8 +395,14 @@ function CommentsPopover({
 }) {
 	const { anchor, labels } = options;
 	const [threads, setThreads] = React.useState(options.threads);
-	// Once its thread is saved, the next comment goes on the field again.
+	// Cleared once its thread is saved.
 	const [draft, setDraft] = React.useState(options.draft ?? null);
+	// Opened from text in an inline editor, the popover shows only that text's thread.
+	const scoped = Boolean(options.focusThreadId || options.draft);
+	const [shownIds, setShownIds] = React.useState<string[]>(() =>
+		options.focusThreadId ? [options.focusThreadId] : [],
+	);
+	const shownThreads = scoped ? threads.filter((thread) => shownIds.includes(thread.id)) : threads;
 	const draftQuote = draft?.anchor.type === "text" ? (draft.anchor.quote ?? "") : null;
 	const newCommentKey = `${options.threadsUrl} new ${options.field ?? ""}${draft ? ` ${JSON.stringify(draft.anchor)}` : ""}`;
 	const [focus, setFocus] = React.useState<string | null>(null);
@@ -457,6 +463,11 @@ function CommentsPopover({
 			return current.map((existing) => (existing.id === thread.id ? thread : existing));
 		});
 		options.onThreadChange(thread);
+		// Resolving the only thread shown leaves nothing to show.
+		if (scoped && thread.status !== "open") {
+			onDismiss();
+			return;
+		}
 		setFocus(nextFocus);
 	}
 
@@ -509,9 +520,9 @@ function CommentsPopover({
 							{labels.commentsLoadFailed}
 						</p>
 					)}
-					{threads.length ? (
+					{shownThreads.length ? (
 						<ul className="emdash-comments-threads">
-							{threads.map((thread) => (
+							{shownThreads.map((thread) => (
 								<Thread
 									key={thread.id}
 									thread={thread}
@@ -527,7 +538,7 @@ function CommentsPopover({
 								/>
 							))}
 						</ul>
-					) : options.loadFailed ? null : (
+					) : options.loadFailed || scoped ? null : (
 						<p className="emdash-comments-empty">{labels.noOpenComments}</p>
 					)}
 					{draftQuote !== null && (
@@ -535,25 +546,29 @@ function CommentsPopover({
 							{fillLabel(labels.onQuote, { quote: draftQuote })}
 						</p>
 					)}
-					<CommentForm
-						// A comment on a selection keeps its own unsent text, apart from the field's.
-						key={newCommentKey}
-						label={labels.newComment}
-						submitLabel={labels.comment}
-						failedLabel={labels.commentActionFailed}
-						draftKey={newCommentKey}
-						textareaRef={newCommentRef}
-						onSubmit={async (body) => {
-							const anchorValue =
-								draft?.anchor ??
-								(options.field ? { type: "field", field: options.field } : { type: "entry" });
-							change(
-								await options.request(options.threadsUrl, "POST", { anchor: anchorValue, body }),
-								"new",
-							);
-							setDraft(null);
-						}}
-					/>
+					{(!scoped || draft) && (
+						<CommentForm
+							// A comment on a selection keeps its own unsent text, apart from the field's.
+							key={newCommentKey}
+							label={labels.newComment}
+							submitLabel={labels.comment}
+							failedLabel={labels.commentActionFailed}
+							draftKey={newCommentKey}
+							textareaRef={newCommentRef}
+							onSubmit={async (body) => {
+								const anchorValue =
+									draft?.anchor ??
+									(options.field ? { type: "field", field: options.field } : { type: "entry" });
+								const created = await options.request(options.threadsUrl, "POST", {
+									anchor: anchorValue,
+									body,
+								});
+								if (scoped) setShownIds((ids) => [...ids, created.id]);
+								change(created, scoped ? created.id : "new");
+								setDraft(null);
+							}}
+						/>
+					)}
 				</div>
 			</div>
 		</FloatingFocusManager>

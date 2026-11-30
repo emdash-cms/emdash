@@ -352,15 +352,15 @@ describe("editorial comments popover", () => {
 		suffix: ".",
 	};
 
-	it("starts a thread on an inline editor's selection, then goes back to field threads", async () => {
-		const created = thread("t-text", { anchor: TEXT_ANCHOR });
+	it("starts a thread on an inline editor's selection, showing only that thread", async () => {
+		const created = thread("t-text", { anchor: TEXT_ANCHOR }, "Which fish?");
 		const request = vi.fn(async () => created);
 		await act(async () =>
 			handle.open({
 				anchor,
 				title: "Comments on Body",
 				field: "body",
-				threads: [],
+				threads: [thread("t-1")],
 				loadFailed: false,
 				labels: LABELS,
 				threadsUrl: THREADS_URL,
@@ -375,20 +375,54 @@ describe("editorial comments popover", () => {
 		const textarea = () =>
 			dialog().querySelector<HTMLTextAreaElement>(".emdash-comments-body > form textarea")!;
 		await vi.waitFor(() => expect(document.activeElement).toBe(textarea()));
+		expect(dialog().querySelector(".emdash-comments-thread")).toBeNull();
+		expect(dialog().querySelector(".emdash-comments-empty")).toBeNull();
 		expect(
 			dialog().querySelector(".emdash-comments-body > .emdash-comments-quote")!.textContent,
 		).toBe("On “fish”");
 
 		await type(textarea(), "Which fish?");
 		await act(async () => button("Comment").click());
-		await type(textarea(), "And the title?");
-		await act(async () => button("Comment").click());
 
 		expect(request.mock.calls.map((call) => (call as unknown[])[2])).toEqual([
 			{ anchor: TEXT_ANCHOR, body: "Which fish?" },
-			{ anchor: { type: "field", field: "body" }, body: "And the title?" },
 		]);
-		expect(dialog().querySelector(".emdash-comments-body > .emdash-comments-quote")).toBeNull();
+		const shown = dialog().querySelectorAll(".emdash-comments-thread");
+		expect(shown).toHaveLength(1);
+		expect(shown[0]!.textContent).toContain("Which fish?");
+		expect(dialog().querySelector(".emdash-comments-body > form")).toBeNull();
+		await vi.waitFor(() =>
+			expect(document.activeElement).toBe(shown[0]!.querySelector("textarea")),
+		);
+	});
+
+	it("closes a popover opened from a highlight once its thread is resolved", async () => {
+		Element.prototype.scrollIntoView = () => {};
+		const onClose = vi.fn();
+		await act(async () =>
+			handle.open({
+				anchor,
+				title: "Comments on Body",
+				field: "body",
+				threads: [thread("t-1"), thread("t-2", { anchor: TEXT_ANCHOR })],
+				loadFailed: false,
+				labels: LABELS,
+				threadsUrl: THREADS_URL,
+				adminUrl: "/_emdash/admin/content/posts/post-1",
+				adminTarget: "emdash-admin-posts/post-1",
+				focusThreadId: "t-2",
+				request: vi.fn(async () => thread("t-2", { anchor: TEXT_ANCHOR, status: "resolved" })),
+				onThreadChange: vi.fn(),
+				onClose,
+			}),
+		);
+		await vi.waitFor(() => expect(dialog()).toBeTruthy());
+
+		await act(async () => button("Resolve").click());
+
+		expect(document.querySelector('[role="dialog"]')).toBeNull();
+		expect(onClose).toHaveBeenCalledTimes(1);
+		delete (Element.prototype as Partial<Element>).scrollIntoView;
 	});
 
 	it("keeps unsent text for a selection apart from other selections and the field", async () => {
@@ -434,7 +468,7 @@ describe("editorial comments popover", () => {
 		expect(request).not.toHaveBeenCalled();
 	});
 
-	it("marks the thread opened from its highlight and leaves focus where it was", async () => {
+	it("shows only the thread opened from its highlight, and leaves focus where it was", async () => {
 		const scrolled: Element[] = [];
 		Element.prototype.scrollIntoView = function (this: Element) {
 			scrolled.push(this);
@@ -464,6 +498,8 @@ describe("editorial comments popover", () => {
 
 		const marked = dialog().querySelectorAll(".emdash-comments-thread[data-marked]");
 		expect(marked).toHaveLength(1);
+		expect(dialog().querySelectorAll(".emdash-comments-thread")).toHaveLength(1);
+		expect(dialog().querySelector(".emdash-comments-body > form")).toBeNull();
 		expect(marked[0]!.textContent).toContain("On “fish”");
 		expect(scrolled).toEqual([marked[0]]);
 		expect(document.activeElement).toBe(editor);

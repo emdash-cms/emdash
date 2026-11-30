@@ -526,6 +526,8 @@ test.describe("Editorial comments in visual editing", () => {
 		await expect(dialog.locator(".emdash-comments-thread[data-marked]")).toContainText(
 			"Which blue?",
 		);
+		await expect(dialog.locator(".emdash-comments-thread")).toHaveCount(1);
+		await expect(dialog.getByRole("textbox", { name: "Write a comment" })).toHaveCount(0);
 		await expect(page.locator(".emdash-inline-editor")).toBeFocused();
 		await expect(highlight).toHaveClass(/emdash-editorial-active/);
 		await expect(dialog.getByRole("link", { name: "Open in admin" })).toHaveAttribute(
@@ -549,6 +551,7 @@ test.describe("Editorial comments in visual editing", () => {
 		await dialog.getByRole("button", { name: "Comment", exact: true }).click();
 		await expect(dialog.locator(".emdash-comments-text")).toHaveText(["Count again"]);
 		await expect(dialog.getByText("On “two fish”")).toHaveCount(1);
+		await expect(textbox).toHaveCount(0);
 
 		const highlight = page.locator(".emdash-inline-editor .emdash-editorial-text");
 		await expect(highlight).toHaveText("two fish");
