@@ -30,6 +30,7 @@ import {
 	resolveCredentialKey,
 	saveCredentials,
 } from "../credentials.js";
+import { openBrowser } from "../open-browser.js";
 import { configureOutputMode } from "../output.js";
 
 // ---------------------------------------------------------------------------
@@ -70,7 +71,7 @@ interface TokenResponse {
 // Device Flow polling
 // ---------------------------------------------------------------------------
 
-async function pollForToken(
+export async function pollForToken(
 	tokenEndpoint: string,
 	deviceCode: string,
 	interval: number,
@@ -97,29 +98,44 @@ async function pollForToken(
 			return body.data;
 		}
 
-		const body = (await res.json()) as { error?: string; interval?: number };
+		// Checked before reading the body: a proxy or WAF can answer 429 without JSON.
+		if (res.status === 429) {
+			const retryAfter = Number(res.headers.get("Retry-After"));
+			const waitSeconds =
+				Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : currentInterval;
+			await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000));
+			continue;
+		}
 
-		if (body.error === "authorization_pending") {
+		// RFC 8628 errors are strings; EmDash API errors are { code, message } objects.
+		const body = (await res.json()) as {
+			error?: string | { code?: string; message?: string };
+			interval?: number;
+		};
+		const errorCode = typeof body.error === "string" ? body.error : body.error?.code;
+
+		if (errorCode === "authorization_pending") {
 			// Keep polling
 			continue;
 		}
 
-		if (body.error === "slow_down") {
+		if (errorCode === "slow_down") {
 			// Use server-provided interval, or fall back to incrementing by 5s
 			currentInterval = body.interval ?? currentInterval + 5;
 			continue;
 		}
 
-		if (body.error === "expired_token") {
+		if (errorCode === "expired_token") {
 			throw new Error("Device code expired. Please try again.");
 		}
 
-		if (body.error === "access_denied") {
+		if (errorCode === "access_denied") {
 			throw new Error("Authorization was denied.");
 		}
 
 		// Unknown error
-		throw new Error(`Token exchange failed: ${body.error || res.statusText}`);
+		const detail = typeof body.error === "string" ? body.error : body.error?.message || errorCode;
+		throw new Error(`Token exchange failed: ${detail || res.statusText}`);
 	}
 
 	throw new Error("Device code expired (timeout). Please try again.");
@@ -202,7 +218,9 @@ export const loginCommand = defineCommand({
 
 		// Resolve custom headers from --header flags and EMDASH_HEADERS env
 		const customHeaders = resolveCustomHeaders();
+		const hasUserHeaders = Object.keys(customHeaders).length > 0;
 		let headerFetch = createHeaderAwareFetch(customHeaders);
+		let accessViaCloudflared = false;
 
 		try {
 			// Step 1: Fetch auth discovery.
@@ -219,6 +237,7 @@ export const loginCommand = defineCommand({
 				// Add the Access token to our custom headers and rebuild the fetch wrapper
 				customHeaders["cf-access-token"] = accessToken;
 				headerFetch = createHeaderAwareFetch(customHeaders);
+				accessViaCloudflared = true;
 				res = await headerFetch(discoveryUrl);
 			} else if (res.status === 301 || res.status === 302) {
 				// Non-Access redirect — follow it normally
@@ -235,6 +254,10 @@ export const loginCommand = defineCommand({
 						});
 						if (bypassRes.status === 302 || bypassRes.ok) {
 							consola.success("Dev bypass available. Client will authenticate automatically.");
+						} else if (bypassRes.status === 409) {
+							consola.error(
+								"Setup is required. Finish setup at /_emdash/admin/setup, or explicitly skip it at /_emdash/api/setup/dev-bypass?content=0.",
+							);
 						} else {
 							consola.error("Could not authenticate. Is the dev server running?");
 						}
@@ -256,7 +279,19 @@ export const loginCommand = defineCommand({
 				// No device flow available (external auth mode)
 				consola.info("Device Flow is not available for this instance.");
 				consola.info("Generate an API token in Settings > API Tokens");
-				consola.info(`Then run: ${pc.cyan(`emdash --token <token> --url ${baseUrl}`)}`);
+				consola.info(
+					`Then pass it to each command, for example: ${pc.cyan(`emdash schema list --url ${baseUrl} --token <token>`)}`,
+				);
+				consola.info("Or set EMDASH_URL and EMDASH_TOKEN instead of passing the flags.");
+				if (hasUserHeaders) {
+					consola.info("Pass the same --header flags or EMDASH_HEADERS with each command as well.");
+				}
+				if (accessViaCloudflared) {
+					const origin = new URL(baseUrl).origin;
+					consola.info(
+						`Add the Cloudflare Access token to each command too: ${pc.cyan(`-H "cf-access-token: $(cloudflared access token -app ${origin})"`)}`,
+					);
+				}
 				return;
 			}
 
@@ -291,18 +326,7 @@ export const loginCommand = defineCommand({
 			console.log();
 
 			// Try to open browser (best-effort)
-			try {
-				const { execFile } = await import("node:child_process");
-				if (process.platform === "darwin") {
-					execFile("open", [deviceCode.verification_uri]);
-				} else if (process.platform === "win32") {
-					execFile("cmd", ["/c", "start", "", deviceCode.verification_uri]);
-				} else {
-					execFile("xdg-open", [deviceCode.verification_uri]);
-				}
-			} catch {
-				// Ignore — user can open manually
-			}
+			openBrowser(deviceCode.verification_uri);
 
 			// Step 4: Poll for token
 			consola.start("Waiting for authorization...");
@@ -500,6 +524,12 @@ export const whoamiCommand = defineCommand({
 				}
 				if (!token && meRes.status === 404) {
 					consola.error("The dev bypass is not available on this site. Run: emdash login");
+					process.exit(1);
+				}
+				if (!token && meRes.status === 409) {
+					consola.error(
+						"Setup is required. Finish setup at /_emdash/admin/setup, or explicitly skip it at /_emdash/api/setup/dev-bypass?content=0.",
+					);
 					process.exit(1);
 				}
 				consola.error(`Failed to fetch user info: ${meRes.status}`);

@@ -30,6 +30,7 @@ import {
 	storeBundleInR2,
 } from "../../../src/api/handlers/marketplace.js";
 import { runMigrations } from "../../../src/database/migrations/runner.js";
+import { OptionsRepository } from "../../../src/database/repositories/options.js";
 import type { Database as DbSchema } from "../../../src/database/types.js";
 import type { MarketplacePluginDetail } from "../../../src/plugins/marketplace.js";
 import type { SandboxRunner, SandboxedPlugin } from "../../../src/plugins/sandbox/types.js";
@@ -571,6 +572,37 @@ describe("Marketplace handlers", () => {
 			expect(result.error?.code).toBe("ALREADY_INSTALLED");
 		});
 
+		it.each(["config", "registry"] as const)(
+			"rejects install when a %s plugin already holds the ID",
+			async (source) => {
+				const repo = new PluginStateRepository(db);
+				await repo.upsert("test-seo", "1.0.0", "active", { source });
+
+				const detail = mockPluginDetail("test-seo", "2.0.0");
+				detail.latestVersion!.checksum = "";
+				fetchSpy.mockResolvedValueOnce(new Response(JSON.stringify(detail), { status: 200 }));
+				fetchSpy.mockResolvedValueOnce(
+					new Response(await createMockBundle(mockManifest("test-seo", "2.0.0")), { status: 200 }),
+				);
+				fetchSpy.mockResolvedValueOnce(new Response("OK", { status: 200 }));
+
+				const result = await handleMarketplaceInstall(
+					db,
+					storage,
+					sandboxRunner,
+					MARKETPLACE_URL,
+					"test-seo",
+				);
+
+				expect(result.success).toBe(false);
+				expect(result.error?.code).toBe("PLUGIN_ID_CONFLICT");
+				const state = await repo.get("test-seo");
+				expect(state?.source).toBe(source);
+				expect(state?.version).toBe("1.0.0");
+				expect(await loadBundleFromR2(storage, "test-seo", "2.0.0")).toBeNull();
+			},
+		);
+
 		it("rejects when manifest ID doesn't match requested plugin", async () => {
 			const manifest = mockManifest("wrong-id", "1.0.0");
 			const bundleBytes = await createMockBundle(manifest);
@@ -851,6 +883,49 @@ describe("Marketplace handlers", () => {
 			expect(result.success).toBe(false);
 			expect(result.error?.code).toBe("CAPABILITY_ESCALATION");
 			expect(result.error?.details?.capabilityChanges).toBeDefined();
+		});
+
+		it("keeps a disabled plugin disabled", async () => {
+			const repo = new PluginStateRepository(db);
+			await repo.upsert("test-seo", "1.0.0", "active", {
+				source: "marketplace",
+				marketplaceVersion: "1.0.0",
+			});
+			await repo.disable("test-seo", "1.0.0");
+
+			// Store old bundle
+			const encoder = new TextEncoder();
+			await storage.upload({
+				key: "marketplace/test-seo/1.0.0/manifest.json",
+				body: encoder.encode(JSON.stringify(mockManifest("test-seo", "1.0.0"))),
+				contentType: "application/json",
+			});
+			await storage.upload({
+				key: "marketplace/test-seo/1.0.0/backend.js",
+				body: encoder.encode("export default {};"),
+				contentType: "application/javascript",
+			});
+
+			const bundleBytes = await createMockBundle(mockManifest("test-seo", "2.0.0"));
+			const detail = mockPluginDetail("test-seo", "2.0.0");
+			detail.latestVersion!.checksum = "";
+			fetchSpy.mockResolvedValueOnce(new Response(JSON.stringify(detail), { status: 200 }));
+			fetchSpy.mockResolvedValueOnce(new Response(bundleBytes, { status: 200 }));
+
+			const result = await handleMarketplaceUpdate(
+				db,
+				storage,
+				sandboxRunner,
+				MARKETPLACE_URL,
+				"test-seo",
+			);
+
+			expect(result).toMatchObject({ success: true, data: { newVersion: "2.0.0" } });
+			expect(await repo.get("test-seo")).toMatchObject({
+				version: "2.0.0",
+				marketplaceVersion: "2.0.0",
+				status: "inactive",
+			});
 		});
 
 		it("succeeds with confirmCapabilityChanges flag", async () => {
@@ -1248,6 +1323,9 @@ describe("Marketplace handlers", () => {
 				marketplaceVersion: "1.0.0",
 			});
 
+			const options = new OptionsRepository(db);
+			await options.set("plugin:test-seo:config", { keep: true });
+
 			// Store bundle files that should be cleaned up
 			const encoder = new TextEncoder();
 			await storage.upload({
@@ -1270,6 +1348,7 @@ describe("Marketplace handlers", () => {
 			// Verify state was deleted
 			const state = await repo.get("test-seo");
 			expect(state).toBeNull();
+			expect(await options.get("plugin:test-seo:config")).toEqual({ keep: true });
 		});
 
 		it("deletes plugin storage data when deleteData=true", async () => {
@@ -1278,6 +1357,11 @@ describe("Marketplace handlers", () => {
 				source: "marketplace",
 				marketplaceVersion: "1.0.0",
 			});
+
+			const options = new OptionsRepository(db);
+			await options.set("plugin:test-seo:config", { name: "Acme" });
+			await options.set("plugin:test-seo:settings:organization", "Acme");
+			await options.set("plugin:test-seo-other:config", "other");
 
 			// Insert some plugin storage data
 			await db
@@ -1322,6 +1406,55 @@ describe("Marketplace handlers", () => {
 				.where("plugin_id", "=", "test-seo")
 				.execute();
 			expect(storageRows).toHaveLength(0);
+			expect(await options.get("plugin:test-seo:config")).toBeNull();
+			expect(await options.get("plugin:test-seo:settings:organization")).toBeNull();
+			expect(await options.get("plugin:test-seo-other:config")).toBe("other");
+		});
+
+		it("preserves plugin data during install rollback", async () => {
+			const repo = new PluginStateRepository(db);
+			await repo.upsert("rollback-seo", "1.0.0", "active", {
+				source: "marketplace",
+				marketplaceVersion: "1.0.0",
+			});
+			const options = new OptionsRepository(db);
+			await options.set("plugin:rollback-seo:config", { name: "Acme" });
+			await options.set("plugin:rollback-seo:settings:organization", "Acme");
+			await options.set("plugin:other-plugin:config", "other");
+			await db
+				.insertInto("_plugin_storage")
+				.values({
+					plugin_id: "rollback-seo",
+					collection: "default",
+					id: "config",
+					data: JSON.stringify({ name: "Acme" }),
+				})
+				.execute();
+			await storage.upload({
+				key: "marketplace/rollback-seo/1.0.0/manifest.json",
+				body: new TextEncoder().encode("{}"),
+				contentType: "application/json",
+			});
+
+			const result = await handleMarketplaceUninstall(db, storage, "rollback-seo", {
+				deleteData: true,
+				rollbackInstall: true,
+			});
+
+			expect(result.success).toBe(true);
+			expect(result.data?.dataDeleted).toBe(false);
+			expect(await repo.get("rollback-seo")).toBeNull();
+			expect(await options.get("plugin:rollback-seo:config")).toEqual({ name: "Acme" });
+			expect(await options.get("plugin:rollback-seo:settings:organization")).toBe("Acme");
+			expect(await options.get("plugin:other-plugin:config")).toBe("other");
+			expect(
+				await db
+					.selectFrom("_plugin_storage")
+					.select("id")
+					.where("plugin_id", "=", "rollback-seo")
+					.execute(),
+			).toHaveLength(1);
+			expect(await storage.exists("marketplace/rollback-seo/1.0.0/manifest.json")).toBe(false);
 		});
 	});
 

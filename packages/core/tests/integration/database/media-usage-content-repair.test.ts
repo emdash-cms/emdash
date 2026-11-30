@@ -3,6 +3,8 @@ import { ulid } from "ulidx";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { MediaUsageRepository } from "../../../src/database/repositories/media-usage.js";
+import { MediaRepository } from "../../../src/database/repositories/media.js";
+import { OptionsRepository } from "../../../src/database/repositories/options.js";
 import { validateIdentifier } from "../../../src/database/validate.js";
 import { installMediaUsageCaptureTriggers } from "../../../src/media/usage/capture-triggers.js";
 import {
@@ -18,6 +20,7 @@ import {
 	buildContentMediaUsageSourceKey,
 	type MediaUsageContentSourceVariant,
 } from "../../../src/media/usage/source-key.js";
+import { createRequestMetrics, runWithContext } from "../../../src/request-context.js";
 import { BlockTypeRegistry } from "../../../src/schema/block-type-registry.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import {
@@ -44,6 +47,23 @@ describeEachDialect("content media usage repair", (dialect) => {
 
 	afterEach(async () => {
 		await teardownForDialect(ctx);
+	});
+
+	it("does not impose a D1 request budget on databases without a request query limit", async () => {
+		await insertPost(ctx, {
+			slug: "unlimited-repair",
+			status: "published",
+			data: { hero: { id: "unlimited-media", provider: "local" } },
+		});
+		const metrics = createRequestMetrics(performance.now());
+		metrics.dbCount = 2_000;
+
+		const result = await runWithContext({ editMode: false, metrics }, () =>
+			repairContentMediaUsageCollection(ctx.db, { collectionSlug: "posts" }),
+		);
+
+		expect(result.status).toBe("complete");
+		expect(await usageRepo.findCurrentUsageByMediaId("unlimited-media")).toHaveLength(1);
 	});
 
 	it("scans collection content IDs in deterministic order", async () => {
@@ -124,6 +144,179 @@ describeEachDialect("content media usage repair", (dialect) => {
 				lastErrorCode: null,
 			}),
 		);
+	});
+
+	it("indexes rich text media named by its file URL", async () => {
+		await new OptionsRepository(ctx.db).set("site:url", "https://content.example.test");
+		await registry.createField("posts", { slug: "body", label: "Body", type: "portableText" });
+		await registry.createField("posts", { slug: "download", label: "Download", type: "string" });
+		await registry.createField("posts", { slug: "source", label: "Source", type: "url" });
+		const media = new MediaRepository(ctx.db);
+		const image = await media.create({
+			filename: "slash-menu.png",
+			mimeType: "image/png",
+			storageKey: "01K0MARKDOWNIMAGE.png",
+		});
+		const video = await media.create({
+			filename: "demo.mp4",
+			mimeType: "video/mp4",
+			storageKey: "01K0EDITORVIDEO.mp4",
+		});
+		const pdf = await media.create({
+			filename: "linked.pdf",
+			mimeType: "application/pdf",
+			storageKey: "01K0LINKEDPDF.pdf",
+		});
+		const htmlImage = await media.create({
+			filename: "html-image.png",
+			mimeType: "image/png",
+			storageKey: "01K0HTMLIMAGE.png",
+		});
+		const htmlPdf = await media.create({
+			filename: "html-document.pdf",
+			mimeType: "application/pdf",
+			storageKey: "01K0HTMLPDF.pdf",
+		});
+		const post = await insertPost(ctx, {
+			slug: "release-notes",
+			status: "published",
+			data: { title: "Release notes" },
+		});
+		await sql`
+			UPDATE ec_posts
+			SET download = ${"https://content.example.test/_emdash/api/media/file/01K0LINKEDPDF.pdf"},
+				source = ${"https://content.example.test/_emdash/api/media/file/01K0EDITORVIDEO.mp4"},
+				body = ${JSON.stringify([
+					{
+						_type: "image",
+						_key: "markdown",
+						alt: "Slash menu",
+						asset: {
+							url: "https://content.example.test/_emdash/api/media/file/01K0MARKDOWNIMAGE.png",
+						},
+					},
+					{
+						_type: "video",
+						_key: "editor",
+						asset: {
+							_ref: "https://content.example.test/_emdash/api/media/file/01K0EDITORVIDEO.mp4",
+							url: "https://content.example.test/_emdash/api/media/file/01K0EDITORVIDEO.mp4",
+						},
+					},
+					{
+						_type: "image",
+						_key: "missing",
+						asset: { url: "/_emdash/api/media/file/01K0DELETED.png" },
+					},
+					{
+						_type: "htmlBlock",
+						_key: "html-links",
+						html: '<a href="https://content.example.test/_emdash/api/media/file/01K0HTMLPDF.pdf"><img src="https://content.example.test/_emdash/api/media/file/01K0HTMLIMAGE.png"></a>',
+					},
+					{
+						_type: "block",
+						_key: "linked",
+						children: [{ _type: "span", text: "Download PDF" }],
+						markDefs: [
+							{
+								_type: "link",
+								_key: "pdf-link",
+								href: "https://content.example.test/_emdash/api/media/file/01K0LINKEDPDF.pdf",
+							},
+						],
+					},
+				])}
+			WHERE id = ${post.id}
+		`.execute(ctx.db);
+
+		const result = await repairContentMediaUsageCollection(ctx.db, { collectionSlug: "posts" });
+
+		expect(result.status).toBe("complete");
+		expect(await usageRepo.findCurrentUsageByMediaId(image.id)).toEqual([
+			{
+				source: expect.objectContaining({ contentId: post.id }),
+				occurrence: expect.objectContaining({
+					fieldPath: "body[0].asset.url",
+					referenceType: "portable_text_image",
+					mediaId: image.id,
+					provider: "local",
+					providerAssetId: image.id,
+				}),
+			},
+		]);
+		expect(await usageRepo.findCurrentUsageByMediaId(video.id)).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					occurrence: expect.objectContaining({
+						fieldPath: "body[1].asset._ref",
+						referenceType: "portable_text_video",
+						mediaId: video.id,
+					}),
+				}),
+			]),
+		);
+		expect(await usageRepo.findCurrentUsageByMediaId(pdf.id)).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					occurrence: expect.objectContaining({
+						fieldPath: "download",
+						referenceType: "link",
+						mediaId: pdf.id,
+					}),
+				}),
+				expect.objectContaining({
+					occurrence: expect.objectContaining({
+						fieldPath: "body[4].markDefs[0].href",
+						referenceType: "link",
+						mediaId: pdf.id,
+					}),
+				}),
+			]),
+		);
+		expect(await usageRepo.findCurrentUsageByMediaId(video.id)).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					occurrence: expect.objectContaining({
+						fieldPath: "source",
+						referenceType: "link",
+						mediaId: video.id,
+					}),
+				}),
+			]),
+		);
+		expect(await usageRepo.findCurrentUsageByMediaId(htmlImage.id)).toEqual([
+			expect.objectContaining({
+				occurrence: expect.objectContaining({
+					fieldPath: "body[3].html",
+					occurrenceIndex: 1,
+					referenceType: "link",
+					mediaId: htmlImage.id,
+				}),
+			}),
+		]);
+		expect(await usageRepo.findCurrentUsageByMediaId(htmlPdf.id)).toEqual([
+			expect.objectContaining({
+				occurrence: expect.objectContaining({
+					fieldPath: "body[3].html",
+					occurrenceIndex: 0,
+					referenceType: "link",
+					mediaId: htmlPdf.id,
+				}),
+			}),
+		]);
+		const occurrences = await ctx.db
+			.selectFrom("_emdash_media_usage")
+			.select("field_path")
+			.execute();
+		expect(occurrences.map((row) => row.field_path).toSorted()).toEqual([
+			"body[0].asset.url",
+			"body[1].asset._ref",
+			"body[3].html",
+			"body[3].html",
+			"body[4].markDefs[0].href",
+			"download",
+			"source",
+		]);
 	});
 
 	it("uses canonical identity and clears only proven work after activation", async () => {

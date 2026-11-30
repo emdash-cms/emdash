@@ -7,6 +7,7 @@
 
 import type { Kysely } from "kysely";
 
+import { OptionsRepository } from "../../database/repositories/options.js";
 import type { Database } from "../../database/types.js";
 import { validatePluginIdentifier } from "../../database/validate.js";
 import { pluginManifestSchema, reconcileManifestAccess } from "../../plugins/manifest-schema.js";
@@ -473,6 +474,18 @@ export async function handleMarketplaceInstall(
 			};
 		}
 
+		// Plugin KV, storage, and settings are scoped by plugin ID alone, so a
+		// row from another source must not be taken over by this bundle.
+		if (existing) {
+			return {
+				success: false,
+				error: {
+					code: "PLUGIN_ID_CONFLICT",
+					message: `Cannot install marketplace plugin "${pluginId}" — a ${existing.source} plugin with the same ID already exists`,
+				},
+			};
+		}
+
 		// Fetch plugin detail from marketplace
 		const pluginDetail = await client.getPlugin(pluginId);
 		const version = opts?.version ?? pluginDetail.latestVersion?.version;
@@ -810,7 +823,7 @@ export async function handleMarketplaceUpdate(
 		await storeBundleInR2(storage, pluginId, newVersion, bundle);
 
 		// Update state
-		await stateRepo.upsert(pluginId, newVersion, "active", {
+		await stateRepo.upsert(pluginId, newVersion, existing.status, {
 			source: "marketplace",
 			marketplaceVersion: newVersion,
 			displayName: pluginDetail.name,
@@ -858,7 +871,11 @@ export async function handleMarketplaceUninstall(
 	db: Kysely<Database>,
 	storage: Storage | null,
 	pluginId: string,
-	opts?: { deleteData?: boolean; beforeDelete?: () => Promise<void> },
+	opts?: {
+		deleteData?: boolean;
+		rollbackInstall?: boolean;
+		beforeDelete?: () => Promise<void>;
+	},
 ): Promise<ApiResult<MarketplaceUninstallResult>> {
 	try {
 		const stateRepo = new PluginStateRepository(db);
@@ -878,9 +895,10 @@ export async function handleMarketplaceUninstall(
 
 		// Optionally delete plugin storage data
 		let dataDeleted = false;
-		if (opts?.deleteData) {
+		if (opts?.deleteData && !opts.rollbackInstall) {
 			try {
 				await db.deleteFrom("_plugin_storage").where("plugin_id", "=", pluginId).execute();
+				await new OptionsRepository(db).deleteByPrefix(`plugin:${pluginId}:`);
 				dataDeleted = true;
 			} catch {
 				// Plugin storage table may not have data for this plugin

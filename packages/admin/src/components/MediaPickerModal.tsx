@@ -88,6 +88,7 @@ interface SelectedMedia {
 	providerId: string;
 	item: MediaItem | MediaProviderItem;
 	uploadJobId?: number;
+	uploadFolderId?: string | null;
 }
 
 interface UploadedMedia {
@@ -198,6 +199,8 @@ export interface MediaPickerModalProps {
 	mediaKind?: "image" | "file" | "video";
 	mimeTypeFilters?: string[];
 	fieldId?: string;
+	blockType?: string;
+	blockVersion?: number;
 	localOnly?: boolean;
 }
 
@@ -210,6 +213,8 @@ export function MediaPickerModal({
 	mimeTypeFilter = "image/",
 	mimeTypeFilters,
 	fieldId,
+	blockType,
+	blockVersion,
 	title: providedTitle,
 	confirmLabel,
 	hideUrlInput = false,
@@ -264,7 +269,9 @@ export function MediaPickerModal({
 	const workspaceResizeTimerRef = React.useRef<number | null>(null);
 	const updatedDimensionsRef = React.useRef(new Set<string>());
 	const urlProbeIdRef = React.useRef(0);
-	const uploadTargetsRef = React.useRef(new Map<number, string>());
+	const uploadTargetsRef = React.useRef(
+		new Map<number, { providerId: string; folderId: string | null }>(),
+	);
 	const selectionOrderEditedRef = React.useRef(false);
 	const restoreEditFocusRef = React.useRef(false);
 	const invalidateUrlProbe = React.useCallback(() => {
@@ -276,13 +283,21 @@ export function MediaPickerModal({
 			file: File,
 			{ signal, jobId }: { signal: AbortSignal; jobId: number; attempt: number },
 		): Promise<UploadedMedia> => {
-			const providerId = uploadTargetsRef.current.get(jobId);
-			if (!providerId) throw new Error("Missing upload target");
+			const target = uploadTargetsRef.current.get(jobId);
+			if (!target) throw new Error("Missing upload target");
+			const { providerId, folderId: destinationFolderId } = target;
 			if (providerId === "local") {
 				return {
 					providerId,
 					item: withLocalMediaUrl(
-						await uploadMedia(file, { fieldId, folderId: folderId ?? null, signal }),
+						await uploadMedia(file, {
+							fieldId,
+							blockType,
+							blockVersion,
+							folderId: destinationFolderId,
+							...(destinationFolderId ? { deduplicate: false } : {}),
+							signal,
+						}),
 					),
 				};
 			}
@@ -291,7 +306,7 @@ export function MediaPickerModal({
 				item: await uploadToProvider(providerId, file, undefined, { signal }),
 			};
 		},
-		[fieldId, folderId],
+		[fieldId, blockType, blockVersion],
 	);
 	const uploadQueue = useMediaUploadQueue<UploadedMedia>({ upload: uploadFile });
 
@@ -556,8 +571,14 @@ export function MediaPickerModal({
 			providerId: result.providerId,
 			item: result.item,
 			uploadJobId: id,
+			uploadFolderId: uploadTargetsRef.current.get(id)?.folderId,
 		}));
-		setPinnedItems((current) => appendUniqueSelections(current, additions));
+		setPinnedItems((current) =>
+			appendUniqueSelections(
+				current.filter((selected) => !additions.some((addition) => addition.key === selected.key)),
+				additions,
+			),
+		);
 		setSelectedItems((current) => {
 			if (!multiple) return [additions.at(-1)!];
 			return appendUniqueSelections(current, additions, !selectionOrderEditedRef.current);
@@ -891,14 +912,25 @@ export function MediaPickerModal({
 	const visibleItems = React.useMemo(() => {
 		const pinnedSearch = activeSource === "local" ? activeSearch : searchQuery.trim();
 		const pinnedMimeFilters = activeSource === "local" ? effectiveMimeFilters : filters;
-		const pinned = pinnedItems.filter(
-			(selected) =>
+		const pinned = pinnedItems.filter((selected) => {
+			const pinnedFolderId =
+				selected.uploadFolderId !== undefined
+					? selected.uploadFolderId
+					: "folderId" in selected.item
+						? selected.item.folderId
+						: null;
+			return (
 				selected.providerId === activeSource &&
-				!(activeSource === "local" && folderId && !activeSearch) &&
+				!(
+					activeSource === "local" &&
+					!activeSearch &&
+					(pinnedFolderId ?? null) !== (folderId ?? null)
+				) &&
 				!(activeSource === "local" && effectiveMimeFilters?.length === 0) &&
 				matchesFilenameSearch(selected.item.filename, pinnedSearch) &&
-				matchesAnyFilter(selected.item.mimeType, pinnedMimeFilters),
-		);
+				matchesAnyFilter(selected.item.mimeType, pinnedMimeFilters)
+			);
+		});
 		const keys = new Set(pinned.map((selected) => selected.key));
 		return [
 			...pinned.map((selected) => selected.item),
@@ -914,9 +946,14 @@ export function MediaPickerModal({
 		pinnedItems,
 		searchQuery,
 	]);
-	const visibleUploadJobs = uploadQueue.jobs.filter(
-		(job) => job.status !== "complete" && uploadTargetsRef.current.get(job.id) === activeSource,
-	);
+	const visibleUploadJobs = uploadQueue.jobs.filter((job) => {
+		const target = uploadTargetsRef.current.get(job.id);
+		return (
+			job.status !== "complete" &&
+			target?.providerId === activeSource &&
+			(activeSource !== "local" || target.folderId === (folderId ?? null))
+		);
+	});
 	const hasVisibleItems = visibleItems.length > 0 || visibleUploadJobs.length > 0;
 	const enqueueFiles = React.useCallback(
 		(files: readonly File[]) => {
@@ -927,7 +964,12 @@ export function MediaPickerModal({
 			const accepted = multiple ? compatible : compatible.slice(0, 1);
 			const rejectedCount = files.length - accepted.length;
 			const jobs = uploadQueue.addFiles(accepted);
-			for (const job of jobs) uploadTargetsRef.current.set(job.id, activeSource);
+			for (const job of jobs) {
+				uploadTargetsRef.current.set(job.id, {
+					providerId: activeSource,
+					folderId: folderId ?? null,
+				});
+			}
 			if (rejectedCount > 0) {
 				setLiveMessage(
 					plural(rejectedCount, {
@@ -937,7 +979,7 @@ export function MediaPickerModal({
 				);
 			}
 		},
-		[activeSource, canUpload, filters, multiple, uploadQueue.addFiles],
+		[activeSource, canUpload, filters, folderId, multiple, uploadQueue.addFiles],
 	);
 	const selectionTray =
 		multiple && selectedItems.length > 0 ? (
@@ -978,7 +1020,7 @@ export function MediaPickerModal({
 				className={`flex w-full min-h-0 min-w-0 max-w-[calc(100vw-2rem)] flex-col overflow-hidden p-0 ${assetOpen ? "" : "h-[min(48rem,calc(100dvh-1rem))]"}`}
 				style={{
 					width: "min(94vw, 68rem)",
-					maxHeight: assetOpen ? "min(88dvh, 43.5rem)" : undefined,
+					maxHeight: assetOpen ? "min(88dvh, 43.5rem)" : "none",
 				}}
 			>
 				{assetOpen ? (
@@ -999,7 +1041,7 @@ export function MediaPickerModal({
 					/>
 				) : null}
 				{!assetOpen ? (
-					<header className="flex shrink-0 items-start justify-between gap-4 border-b border-kumo-line px-5 py-4 sm:px-7">
+					<header className="flex shrink-0 items-start justify-between gap-4 border-b border-kumo-line px-5 py-3 sm:px-7 sm:py-4">
 						<div className="min-w-0">
 							<Dialog.Title className="text-lg font-semibold leading-6">{title}</Dialog.Title>
 							<Dialog.Description className="mt-1 text-sm leading-5 text-kumo-subtle">
@@ -1038,19 +1080,23 @@ export function MediaPickerModal({
 					}}
 				>
 					{hasSourceControls && (
-						<div className="flex shrink-0 flex-wrap items-center gap-2 px-5 py-4 sm:px-7">
+						<div className="flex shrink-0 flex-col gap-2 px-5 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:px-7 sm:py-4">
 							{sourceTabs.length > 1 && (
-								<div aria-disabled={uploadQueue.hasUnfinished || undefined} data-source-tabs>
+								<div
+									className="min-w-0 max-w-full"
+									aria-disabled={uploadQueue.hasUnfinished || undefined}
+									data-source-tabs
+								>
 									<Tabs
 										variant="segmented"
 										size="base"
-										listClassName="px-px"
+										listClassName="w-full px-px sm:w-auto"
 										indicatorClassName="rounded-[7px]"
 										value={activeSource}
 										onValueChange={changeSource}
 										tabs={sourceTabs.map((source) => ({
 											value: source.id,
-											className: "my-px h-[34px] rounded-[7px] px-3",
+											className: `my-px h-[34px] flex-1 rounded-[7px] sm:flex-none ${source.id === "local" || source.id === URL_SOURCE || source.icon ? "ps-2.5 pe-3" : "px-3"}`,
 											render: (props) => <button {...props} disabled={uploadQueue.hasUnfinished} />,
 											label: (
 												<span className="flex items-center gap-2">
@@ -1077,7 +1123,7 @@ export function MediaPickerModal({
 									<Button
 										variant="outline"
 										size="base"
-										className="ms-auto"
+										className="w-full sm:ms-auto sm:w-auto"
 										onClick={() => fileInputRef.current?.click()}
 										icon={<Upload aria-hidden="true" />}
 									>
@@ -1182,7 +1228,7 @@ export function MediaPickerModal({
 					) : (
 						<>
 							<div
-								className={`shrink-0 space-y-4 px-5 sm:px-7 ${hasSourceControls ? "pb-4" : "py-4"}`}
+								className={`shrink-0 space-y-4 px-5 sm:px-7 ${hasSourceControls ? "pb-3 sm:pb-4" : "py-3 sm:py-4"}`}
 							>
 								{folderId && activeSource === "local" && (
 									<div className="flex min-w-0 items-center gap-2">
@@ -1220,6 +1266,7 @@ export function MediaPickerModal({
 								)}
 
 								<TableToolbar
+									className="grid grid-cols-[minmax(0,1fr)_auto] items-center [&>div:first-child]:contents sm:flex sm:[&>div:first-child]:flex"
 									trailing={
 										<div role="group" aria-label={t`View mode`}>
 											<Tabs
@@ -1270,7 +1317,7 @@ export function MediaPickerModal({
 												if (activeSource === "local") resetPage();
 											}}
 											maxLength={MEDIA_SEARCH_MAX_LENGTH}
-											className="basis-full sm:w-72 sm:basis-auto"
+											className="col-span-2 basis-full sm:w-72 sm:basis-auto"
 										/>
 									)}
 									{activeSource === "local" && (
@@ -1429,6 +1476,7 @@ export function MediaPickerModal({
 											) : viewMode === "grid" ? (
 												<Grid
 													variant="4up"
+													className="grid-cols-2"
 													gap="sm"
 													inert={currentFetching || undefined}
 													data-media-items
@@ -1531,7 +1579,7 @@ export function MediaPickerModal({
 
 							{activeSource === "local" && totalCount > 0 && (
 								<div
-									className="shrink-0 border-t border-kumo-line px-5 py-3 sm:px-7"
+									className="shrink-0 border-t border-kumo-line px-5 py-2 sm:px-7 sm:py-3"
 									data-media-pagination
 								>
 									<Pagination

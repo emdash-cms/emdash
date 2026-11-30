@@ -65,7 +65,8 @@ import { cn, formatDate } from "../lib/utils.js";
 import { ADMIN_NAV_ICONS } from "./admin-navigation-icons.js";
 import { CaretNext } from "./ArrowIcons.js";
 import { CapabilityConsentDialog } from "./CapabilityConsentDialog.js";
-import { DialogError, getMutationError } from "./DialogError.js";
+import { ConfirmDialog } from "./ConfirmDialog.js";
+import { getMutationError } from "./DialogError.js";
 import { RegistryPluginIdentity, useRegistryPluginIdentity } from "./RegistryPluginIdentity.js";
 import { RouterLinkButton } from "./RouterLinkButton.js";
 
@@ -217,7 +218,9 @@ export function PluginManager({ manifest }: PluginManagerProps) {
 							{t`Registry`}
 						</RouterLinkButton>
 					)}
-					<span className="text-sm text-kumo-subtle">{t`${plugins?.length ?? 0} plugins`}</span>
+					<span className="text-sm text-kumo-subtle">
+						{plural(plugins?.length ?? 0, { one: "# plugin", other: "# plugins" })}
+					</span>
 				</div>
 			</div>
 
@@ -334,7 +337,7 @@ function PluginCard({ plugin, updateInfo, onEnable, onDisable, isToggling }: Plu
 			} else if (err instanceof PluginMcpConsentRequiredError) {
 				setMcpUpdateTools(err.tools);
 				setShowUpdateConsent(true);
-			} else {
+			} else if (!showUpdateConsent) {
 				toastManager.add({
 					title: t`Failed to update plugin`,
 					description: err instanceof Error ? err.message : t`An error occurred`,
@@ -757,7 +760,7 @@ function PluginCard({ plugin, updateInfo, onEnable, onDisable, isToggling }: Plu
 				<UninstallConfirmDialog
 					pluginName={plugin.name}
 					isPending={uninstallMutation.isPending}
-					error={getMutationError(uninstallMutation.error)}
+					error={uninstallMutation.error}
 					onConfirm={(deleteData) => uninstallMutation.mutate(deleteData)}
 					onCancel={() => {
 						setShowUninstallConfirm(false);
@@ -776,7 +779,7 @@ function PluginCard({ plugin, updateInfo, onEnable, onDisable, isToggling }: Plu
 interface UninstallConfirmDialogProps {
 	pluginName: string;
 	isPending: boolean;
-	error?: string | null;
+	error?: unknown;
 	onConfirm: (deleteData: boolean) => void;
 	onCancel: () => void;
 }
@@ -792,36 +795,23 @@ export function UninstallConfirmDialog({
 	const [deleteData, setDeleteData] = React.useState(false);
 
 	return (
-		<div
-			className="fixed inset-0 z-50 flex items-center justify-center"
-			role="dialog"
-			aria-modal="true"
-			aria-label={t`Uninstall confirmation`}
+		<ConfirmDialog
+			open
+			onClose={onCancel}
+			title={t`Uninstall ${pluginName}?`}
+			description={t`This will remove the plugin and its bundle from your site.`}
+			confirmLabel={t`Uninstall`}
+			pendingLabel={t`Uninstalling...`}
+			isPending={isPending}
+			error={error}
+			onConfirm={() => onConfirm(deleteData)}
 		>
-			<div className="absolute inset-0 bg-black/50" onClick={() => !isPending && onCancel()} />
-			<div className="relative w-full max-w-sm rounded-lg border bg-kumo-base shadow-lg">
-				<div className="p-6 space-y-4">
-					<h2 className="text-lg font-semibold">{t`Uninstall ${pluginName}?`}</h2>
-					<p className="text-sm text-kumo-subtle">
-						{t`This will remove the plugin and its bundle from your site.`}
-					</p>
-					<Checkbox
-						checked={deleteData}
-						onCheckedChange={(checked) => setDeleteData(checked)}
-						label={t`Also delete plugin storage data`}
-					/>
-					<DialogError message={error} />
-				</div>
-				<div className="flex justify-end gap-3 border-t px-6 py-4">
-					<Button variant="ghost" onClick={onCancel} disabled={isPending}>
-						{t`Cancel`}
-					</Button>
-					<Button variant="destructive" onClick={() => onConfirm(deleteData)} disabled={isPending}>
-						{isPending ? t`Uninstalling...` : t`Uninstall`}
-					</Button>
-				</div>
-			</div>
-		</div>
+			<Checkbox
+				checked={deleteData}
+				onCheckedChange={(checked) => setDeleteData(checked)}
+				label={t`Also delete plugin storage data`}
+			/>
+		</ConfirmDialog>
 	);
 }
 
