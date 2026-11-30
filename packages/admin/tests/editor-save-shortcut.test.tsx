@@ -106,6 +106,33 @@ describe("ContentEditor save shortcut", () => {
 		},
 	);
 
+	it.each([false, true])(
+		"commits focused JSON before saving (other edits: %s)",
+		async (otherEdits) => {
+			const onSave = vi.fn();
+			const { screen } = await renderEditor({
+				onSave,
+				fields: { ...fields, metadata: { kind: "json", label: "Metadata" } },
+				item: item({ title: "Title", metadata: { old: true } }),
+			});
+			if (otherEdits) await screen.getByRole("textbox", { name: "Title" }).fill("Changed title");
+			const metadata = screen.getByRole("textbox", { name: "Metadata" });
+			await metadata.fill('{"new":true}');
+			await expect.element(metadata).toHaveFocus();
+			expect(shortcut({ ctrlKey: true }).defaultPrevented).toBe(true);
+			await vi.waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+			expect(onSave.mock.calls[0]![0].data).toMatchObject({ metadata: { new: true } });
+			await expect.element(metadata).toHaveFocus();
+		},
+	);
+
+	it.each(["ы", "σ"])("handles the S key on a non-Latin layout (%s)", async (key) => {
+		const { screen, onSave } = await renderEditor();
+		await screen.getByRole("textbox", { name: "Title" }).fill("Changed title");
+		expect(shortcut({ ctrlKey: true, key, code: "KeyS" }).defaultPrevented).toBe(true);
+		await vi.waitFor(() => expect(onSave).toHaveBeenCalledTimes(1));
+	});
+
 	it("lets the open image panel own the shortcut before saving the entry", async () => {
 		const onSave = vi.fn();
 		const { screen } = await renderEditor({

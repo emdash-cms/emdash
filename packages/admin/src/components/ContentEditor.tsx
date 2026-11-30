@@ -32,7 +32,7 @@ import {
 import { Link } from "@tanstack/react-router";
 import type { Editor } from "@tiptap/react";
 import * as React from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 
 import type { ListLayout } from "../lib/admin-layout.js";
 import type {
@@ -2369,11 +2369,17 @@ export function ContentEditor({
 		submitSave();
 	};
 	const formRef = React.useRef<HTMLFormElement>(null);
+	const submitShortcutSave = useStableCallback(() => {
+		if (isDirty) formRef.current?.requestSubmit();
+	});
 	const handleSaveShortcut = useStableCallback((event: KeyboardEvent) => {
 		if (
 			event.defaultPrevented ||
 			!(event.metaKey || event.ctrlKey) ||
-			event.key.toLowerCase() !== "s" ||
+			!(
+				event.key.toLowerCase() === "s" ||
+				(event.code === "KeyS" && event.key.length === 1 && event.key.charCodeAt(0) > 0x7f)
+			) ||
 			event.altKey ||
 			event.shiftKey
 		)
@@ -2384,13 +2390,21 @@ export function ContentEditor({
 		if (
 			event.repeat ||
 			document.querySelector(OPENED_DIALOG) ||
-			!isDirty ||
 			isContentSaveBlocked ||
 			isAutosaving ||
 			(!onSave && !room)
 		)
 			return;
-		formRef.current?.requestSubmit();
+		const active = document.activeElement;
+		if (
+			(active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) &&
+			formRef.current?.contains(active)
+		) {
+			// Some fields commit on blur. Flush that commit before checking dirtiness or submitting.
+			flushSync(() => active.blur());
+			if (active.isConnected) active.focus({ preventScroll: true });
+		}
+		submitShortcutSave();
 	});
 	React.useEffect(() => {
 		window.addEventListener("keydown", handleSaveShortcut);
