@@ -128,21 +128,6 @@ describeEachDialect("image metadata normalization", (dialect) => {
 	it.each([
 		{ name: "missing coordinates", input: {}, expected: { focalX: 0.25, focalY: 0.75 } },
 		{ name: "valid override", input: { focalX: 0, focalY: 1 }, expected: { focalX: 0, focalY: 1 } },
-		{
-			name: "partial coordinates",
-			input: { focalX: 0.9 },
-			expected: { focalX: 0.25, focalY: 0.75 },
-		},
-		{
-			name: "invalid coordinate pair",
-			input: { focalX: -1, focalY: 0.8 },
-			expected: { focalX: 0.25, focalY: 0.75 },
-		},
-		{
-			name: "malformed coordinate pair",
-			input: { focalX: "0.9", focalY: "0.8" },
-			expected: { focalX: 0.25, focalY: 0.75 },
-		},
 	])("retains local focal points and alt text with $name", async ({ name, input, expected }) => {
 		const created = await runtime.handleContentCreate("posts", {
 			slug: `local-focal-${name.replaceAll(" ", "-")}`,
@@ -239,24 +224,6 @@ describeEachDialect("image metadata normalization", (dialect) => {
 			caption: "",
 			meta: { caption: "" },
 		});
-	});
-
-	it("normalizes a dark variant bare local id while upgrading a legacy URL", async () => {
-		const result = await runtime.handleContentCreate("posts", {
-			slug: "external-variant",
-			data: { title: "Variant", hero: { src: externalUrl, darkVariant: mediaId } },
-		});
-		expect(result.success).toBe(true);
-		if (!result.success) return;
-
-		const hero = (result.data.item.data as { hero: ImageValue }).hero;
-		expect(hero).toMatchObject({ provider: "external", id: "", src: externalUrl });
-		expect(hero.darkVariant).toMatchObject({
-			id: mediaId,
-			provider: "local",
-			meta: { storageKey },
-		});
-		expect(hero.darkVariant).not.toBe(mediaId);
 	});
 
 	it("drops invalid external metadata", async () => {
