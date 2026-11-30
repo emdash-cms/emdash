@@ -120,6 +120,20 @@ it("doesn't duplicate text when both clients write a block holding both their te
 	expect([secondBlock(first), secondBlock(second)]).toEqual(["abcd", "abcd"]);
 });
 
+it("keeps what a third client typed into a text node while another client writes the block", () => {
+	const [first, second, third] = clients(3) as [Client, Client, Client];
+	first.editor.commands.insertContentAt(EMPTY_BLOCK, "a");
+	second.editor.commands.insertContentAt(EMPTY_BLOCK, "b");
+	deliver(second, third);
+	third.editor.commands.insertContentAt(EMPTY_BLOCK + 1, "c");
+	deliver(second, first);
+	first.editor.commands.insertContentAt(endOfSecondBlock(first), "x");
+	for (const from of [first, second, third]) {
+		for (const to of [first, second, third]) if (from !== to) deliver(from, to);
+	}
+	expect([first, second, third].map(secondBlock)).toEqual(["abxc", "abxc", "abxc"]);
+});
+
 it("keeps what a client types into its own text node while another adds a block before it", () => {
 	const [first, second] = bothTypeIntoTheEmptyBlock();
 	second.editor.commands.insertContentAt(endOfSecondBlock(second), "d");
