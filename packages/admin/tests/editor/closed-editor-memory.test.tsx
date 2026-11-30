@@ -9,9 +9,9 @@ import { cdp, userEvent } from "vitest/browser";
 import {
 	PortableTextEditor,
 	type PortableTextEditorProps,
-} from "../../src/components/PortableTextEditor";
+} from "../../src/components/PortableTextEditor.js";
 import { portableTextExtensions } from "../../src/internal/portable-text.js";
-import { render } from "../utils/render";
+import { render } from "../utils/render.js";
 
 const RUNS = 3;
 
