@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# elementas)} few {(# elementai)} many {(# elemento)} other {(# elementų)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5089
+#: packages/admin/src/components/ContentEditor.tsx:5091
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} iš # ženklo, bent {min}} few {{counted} iš # ženklų, bent {min}} many {{counted} iš # ženklo, bent {min}} other {{counted} iš # ženklų, bent {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5094
+#: packages/admin/src/components/ContentEditor.tsx:5096
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} iš # ženklo} few {{counted} iš # ženklų} many {{counted} iš # ženklo} other {{counted} iš # ženklų}}"
 
@@ -222,7 +222,7 @@ msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr "{0, plural, one {Importuotas # komentaras} few {Importuoti # komentarai} many {Importuota # komentaro} other {Importuota # komentarų}}"
 
 #. placeholder {0}: result.affected
-#: packages/admin/src/router.tsx:3152
+#: packages/admin/src/router.tsx:3153
 msgid "{0, plural, one {# comment updated} other {# comments updated}}"
 msgstr "{0, plural, one {Atnaujintas # komentaras} few {Atnaujinti # komentarai} many {Atnaujinta # komentaro} other {Atnaujinta # komentarų}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {Pridėti # vaizdo įrašą} few {Pridėti # vaizdo įrašus} many {Pridėti # vaizdo įrašo} other {Pridėti # vaizdo įrašų}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5099
+#: packages/admin/src/components/ContentEditor.tsx:5101
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Bent # ženklas} few {Bent # ženklai} many {Bent # ženklo} other {Bent # ženklų}}"
 
@@ -654,7 +654,7 @@ msgstr "{base} į: {0}"
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, one {# ženklas} few {# ženklai} many {# ženklo} other {# ženklų}}"
 
-#: packages/admin/src/components/ContentList.tsx:960
+#: packages/admin/src/components/ContentList.tsx:964
 msgid "{collectionLabel} pagination"
 msgstr "„{collectionLabel}“ puslapių naršymas"
 
@@ -724,7 +724,7 @@ msgstr "{filesMissing, plural, one {Dar reikia įkelti # failą. Dar kartą pasi
 
 #. placeholder {0}: hasMore ? "+" : ""
 #. placeholder {1}: hasMore ? "+" : ""
-#: packages/admin/src/components/ContentList.tsx:1509
+#: packages/admin/src/components/ContentList.tsx:1513
 msgid "{filteredCount, plural, one {#{0} item} other {#{1} items}}"
 msgstr "{filteredCount, plural, one {#{0} elementas} few {#{1} elementai} many {#{1} elemento} other {#{1} elementų}}"
 
@@ -818,7 +818,7 @@ msgstr "Vėluojama {lateness}"
 msgid "{list} +{more}"
 msgstr "{list} +{more}"
 
-#: packages/admin/src/components/ContentList.tsx:1498
+#: packages/admin/src/components/ContentList.tsx:1502
 msgid "{matchCount, plural, one {# item matching \"{searchQuery}\"} other {# items matching \"{searchQuery}\"}}"
 msgstr "{matchCount, plural, one {# elementas atitinka „{searchQuery}“} few {# elementai atitinka „{searchQuery}“} many {Užklausą „{searchQuery}“ atitinka # elemento} other {Užklausą „{searchQuery}“ atitinka # elementų}}"
 
@@ -888,7 +888,7 @@ msgstr "{name} · redaguoja lauką „{field}“"
 msgid "{name} · Viewing"
 msgstr "{name} · peržiūri"
 
-#: packages/admin/src/router.tsx:1280
+#: packages/admin/src/router.tsx:1281
 msgid "{name} changed this entry"
 msgstr "{name} pakeitė šį įrašą"
 
@@ -1040,31 +1040,31 @@ msgstr "Įklijuota {rows} × {columns} lentelė"
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
 msgstr "{selectedCount, plural, one {Pasirinkta: #} few {Pasirinkta: #} many {Pasirinkta: #} other {Pasirinkta: #}}"
 
-#: packages/admin/src/components/ContentList.tsx:742
+#: packages/admin/src/components/ContentList.tsx:745
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
 msgstr "{selectedCount, plural, one {Perkelti # elementą į šiukšlinę? Vėliau jį galėsite atkurti.} few {Perkelti # elementus į šiukšlinę? Vėliau juos galėsite atkurti.} many {Perkelti # elemento į šiukšlinę? Vėliau galėsite atkurti.} other {Perkelti # elementų į šiukšlinę? Vėliau juos galėsite atkurti.}}"
 
-#: packages/admin/src/components/ContentList.tsx:625
+#: packages/admin/src/components/ContentList.tsx:628
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:666
+#: packages/admin/src/components/ContentList.tsx:669
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:631
+#: packages/admin/src/components/ContentList.tsx:634
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:672
+#: packages/admin/src/components/ContentList.tsx:675
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:635
+#: packages/admin/src/components/ContentList.tsx:638
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:677
+#: packages/admin/src/components/ContentList.tsx:680
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
 msgstr ""
 
@@ -1100,15 +1100,15 @@ msgstr "{state}, {time}:"
 msgid "{subLabel} ({label}, item {position})"
 msgstr "{subLabel} ({label}, {position} elementas)"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:240
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:242
 msgid "{title} is a draft again."
 msgstr "„{title}“ vėl yra juodraštis."
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:226
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 msgid "{title} is now live."
 msgstr "„{title}“ paskelbta."
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:252
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:254
 msgid "{title} now goes live {when}."
 msgstr "Naujas „{title}“ skelbimo laikas: {when}."
 
@@ -1120,7 +1120,7 @@ msgstr "{toFix, plural, one {Taisytinų klaidų: #. Pereiti prie klaidos} few {T
 msgid "{toFix, plural, one {# to fix} other {# to fix}}"
 msgstr "{toFix, plural, one {Taisytinų klaidų: #} few {Taisytinų klaidų: #} many {Taisytinų klaidų: #} other {Taisytinų klaidų: #}}"
 
-#: packages/admin/src/components/ContentList.tsx:1504
+#: packages/admin/src/components/ContentList.tsx:1508
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# elementas} few {# elementai} many {# elemento} other {# elementų}}"
 
@@ -1477,7 +1477,7 @@ msgstr "Priimti kvietimą"
 msgid "Access denied"
 msgstr "Prieiga uždrausta"
 
-#: packages/admin/src/router.tsx:3174
+#: packages/admin/src/router.tsx:3175
 msgid "Access Denied"
 msgstr "Prieiga uždrausta"
 
@@ -1508,8 +1508,8 @@ msgstr "ACF laukai"
 
 #: packages/admin/src/components/BlockListField.tsx:751
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
-#: packages/admin/src/components/ContentList.tsx:838
-#: packages/admin/src/components/ContentList.tsx:980
+#: packages/admin/src/components/ContentList.tsx:841
+#: packages/admin/src/components/ContentList.tsx:984
 #: packages/admin/src/components/ContentTypeList.tsx:227
 #: packages/admin/src/components/Redirects.tsx:362
 #: packages/admin/src/components/Redirects.tsx:843
@@ -1531,8 +1531,8 @@ msgstr "Veiksmai"
 msgid "Actions for {0}"
 msgstr "„{0}“ veiksmai"
 
-#: packages/admin/src/components/ContentList.tsx:1638
-#: packages/admin/src/components/ContentList.tsx:1832
+#: packages/admin/src/components/ContentList.tsx:1644
+#: packages/admin/src/components/ContentList.tsx:1839
 msgid "Actions for {title}"
 msgstr "„{title}“ veiksmai"
 
@@ -1571,7 +1571,7 @@ msgstr "Pridėti"
 #. placeholder {0}: inlineLabel(soleBulkTagTaxonomy.labelSingular || soleBulkTagTaxonomy.label, lingui.locale)
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
-#: packages/admin/src/components/ContentList.tsx:716
+#: packages/admin/src/components/ContentList.tsx:719
 #: packages/admin/src/components/PortableTextEditor.tsx:1659
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
@@ -1759,7 +1759,7 @@ msgstr "Pridėkite nuorodų naršymo meniu sudaryti"
 msgid "Add MIME type or extension"
 msgstr "Pridėti MIME tipą arba plėtinį"
 
-#: packages/admin/src/components/ContentList.tsx:545
+#: packages/admin/src/components/ContentList.tsx:548
 msgid "Add New"
 msgstr "Pridėti naują"
 
@@ -1781,8 +1781,8 @@ msgstr "Pridėkite vieną ar kelis nuorodų mygtukus"
 msgid "Add Passkey"
 msgstr "Pridėti prieigos raktą"
 
-#: packages/admin/src/components/ContentEditor.tsx:5003
-#: packages/admin/src/components/ContentEditor.tsx:5003
+#: packages/admin/src/components/ContentEditor.tsx:5005
+#: packages/admin/src/components/ContentEditor.tsx:5005
 msgid "Add reference"
 msgstr "Pridėti nuorodą į įrašą"
 
@@ -1820,7 +1820,7 @@ msgstr "Pridėti polaukį"
 msgid "Add tag"
 msgstr "Pridėti žymą"
 
-#: packages/admin/src/components/ContentList.tsx:717
+#: packages/admin/src/components/ContentList.tsx:720
 msgid "Add term"
 msgstr "Pridėti terminą"
 
@@ -2016,12 +2016,12 @@ msgstr "Lygiuoti dešinėje"
 msgid "Alignment"
 msgstr "Lygiuotė"
 
-#: packages/admin/src/components/ContentList.tsx:557
+#: packages/admin/src/components/ContentList.tsx:560
 msgid "All"
 msgstr "Visi"
 
-#: packages/admin/src/components/ContentList.tsx:1132
 #: packages/admin/src/components/ContentList.tsx:1136
+#: packages/admin/src/components/ContentList.tsx:1140
 msgid "All authors"
 msgstr "Visi autoriai"
 
@@ -2059,7 +2059,7 @@ msgstr "Visos rolės"
 msgid "All sources"
 msgstr "Visi šaltiniai"
 
-#: packages/admin/src/components/ContentList.tsx:1071
+#: packages/admin/src/components/ContentList.tsx:1075
 #: packages/admin/src/components/Redirects.tsx:722
 msgid "All statuses"
 msgstr "Visos būsenos"
@@ -2097,7 +2097,7 @@ msgid "Allowed block types"
 msgstr "Leidžiami blokų tipai"
 
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:265
-#: packages/admin/src/router.tsx:3262
+#: packages/admin/src/router.tsx:3263
 msgid "Allowed Domains"
 msgstr "Leidžiami domenai"
 
@@ -2213,19 +2213,19 @@ msgstr "Šifruotas skaitmeninis raktas, kurį atrakinate piršto atspaudu, veido
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:114
 #: packages/admin/src/router.tsx:755
 #: packages/admin/src/router.tsx:776
-#: packages/admin/src/router.tsx:1001
-#: packages/admin/src/router.tsx:1225
-#: packages/admin/src/router.tsx:1391
-#: packages/admin/src/router.tsx:1459
-#: packages/admin/src/router.tsx:1818
-#: packages/admin/src/router.tsx:1996
-#: packages/admin/src/router.tsx:2021
-#: packages/admin/src/router.tsx:2108
-#: packages/admin/src/router.tsx:2140
-#: packages/admin/src/router.tsx:3124
-#: packages/admin/src/router.tsx:3160
-#: packages/admin/src/router.tsx:3695
-#: packages/admin/src/router.tsx:3889
+#: packages/admin/src/router.tsx:1002
+#: packages/admin/src/router.tsx:1226
+#: packages/admin/src/router.tsx:1392
+#: packages/admin/src/router.tsx:1460
+#: packages/admin/src/router.tsx:1819
+#: packages/admin/src/router.tsx:1997
+#: packages/admin/src/router.tsx:2022
+#: packages/admin/src/router.tsx:2109
+#: packages/admin/src/router.tsx:2141
+#: packages/admin/src/router.tsx:3125
+#: packages/admin/src/router.tsx:3161
+#: packages/admin/src/router.tsx:3696
+#: packages/admin/src/router.tsx:3890
 #: packages/admin/src/routes/byline-schema.tsx:143
 msgid "An error occurred"
 msgstr "Įvyko klaida"
@@ -2328,7 +2328,7 @@ msgstr "Tekstas, kurį atkūrimo metu įrašysite į atkuriamus laukus, bus prar
 #: packages/admin/src/components/Settings.tsx:109
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:210
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:351
-#: packages/admin/src/router.tsx:3276
+#: packages/admin/src/router.tsx:3277
 msgid "API Tokens"
 msgstr "API raktai"
 
@@ -2402,7 +2402,7 @@ msgstr "Tvirtinama…"
 msgid "Arbitrary JSON data"
 msgstr "Laisvos struktūros JSON duomenys"
 
-#: packages/admin/src/components/ContentList.tsx:1075
+#: packages/admin/src/components/ContentList.tsx:1079
 #: packages/admin/src/components/ContentStatusBadge.tsx:65
 msgid "Archived"
 msgstr "Archyvuota"
@@ -2435,7 +2435,7 @@ msgstr "Ar tikrai ištrinti šį meniu? Taip pat bus ištrinti visi jo punktai. 
 msgid "As an administrator, you can invite other users from the Users section."
 msgstr "Kaip administratorius galite pakviesti kitus naudotojus skiltyje „Naudotojai“."
 
-#: packages/admin/src/components/ContentList.tsx:1413
+#: packages/admin/src/components/ContentList.tsx:1417
 msgid "Ascending"
 msgstr "Didėjančia tvarka"
 
@@ -2459,11 +2459,11 @@ msgstr "Per MCP prisijungusiems asistentams reikia administratoriaus patvirtinim
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5122
+#: packages/admin/src/components/ContentEditor.tsx:5124
 msgid "At least {min}"
 msgstr "Bent {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5119
+#: packages/admin/src/components/ContentEditor.tsx:5121
 msgid "At most {max}"
 msgstr "Ne daugiau kaip {max}"
 
@@ -2597,7 +2597,7 @@ msgstr "Automatinės atsarginės kopijos"
 msgid "Automatic backups need a storage backend (R2, S3, or local storage). Configure storage in your EmDash config to enable them."
 msgstr "Automatinėms atsarginėms kopijoms reikia saugyklos (R2, S3 arba vietinės). Norėdami jas įjungti, nurodykite saugyklą „EmDash“ konfigūracijoje."
 
-#: packages/admin/src/router.tsx:1963
+#: packages/admin/src/router.tsx:1964
 msgid "Autosave failed"
 msgstr "Nepavyko automatiškai išsaugoti"
 
@@ -2644,7 +2644,7 @@ msgstr "Atgal"
 msgid "Back"
 msgstr "Atgal"
 
-#: packages/admin/src/components/ContentEditor.tsx:2949
+#: packages/admin/src/components/ContentEditor.tsx:2951
 msgid "Back to {collectionLabel} list"
 msgstr "Grįžti į „{collectionLabel}“ sąrašą"
 
@@ -2702,7 +2702,7 @@ msgstr "Atsarginių kopijų nustatymai išsaugoti"
 
 #: packages/admin/src/components/Settings.tsx:126
 #: packages/admin/src/components/settings/BackupSettings.tsx:144
-#: packages/admin/src/router.tsx:3303
+#: packages/admin/src/router.tsx:3304
 msgid "Backups"
 msgstr "Atsarginės kopijos"
 
@@ -2730,7 +2730,7 @@ msgstr "Prieš siunčiant:"
 msgid "Before you continue:"
 msgstr "Prieš tęsdami:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5116
+#: packages/admin/src/components/ContentEditor.tsx:5118
 msgid "Between {min} and {max}"
 msgstr "Nuo {min} iki {max}"
 
@@ -2904,7 +2904,7 @@ msgid "Byline schema"
 msgstr "Autoriaus profilio schema"
 
 #: packages/admin/src/components/Sidebar.tsx:584
-#: packages/admin/src/router.tsx:3632
+#: packages/admin/src/router.tsx:3633
 msgid "Byline Schema"
 msgstr "Autoriaus profilio schema"
 
@@ -2913,13 +2913,13 @@ msgid "Byline updated"
 msgstr "Autoriaus profilis atnaujintas"
 
 #: packages/admin/src/components/BylineFilter.tsx:145
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:385
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:389
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1219
 #: packages/admin/src/components/settings/transfer/labels.ts:19
 #: packages/admin/src/components/settings/transfer/labels.ts:79
 #: packages/admin/src/components/Sidebar.tsx:550
 #: packages/admin/src/lib/editor-sections.ts:34
-#: packages/admin/src/router.tsx:3621
+#: packages/admin/src/router.tsx:3622
 #: packages/admin/src/routes/bylines.tsx:302
 msgid "Bylines"
 msgstr "Autorių profiliai"
@@ -3233,7 +3233,7 @@ msgstr "Pakeitimų žurnalas"
 msgid "Changes apply everywhere this byline appears."
 msgstr "Pakeitimai taikomi visur, kur rodomas šis autoriaus profilis."
 
-#: packages/admin/src/router.tsx:2039
+#: packages/admin/src/router.tsx:2040
 msgid "Changes discarded"
 msgstr "Pakeitimai atmesti"
 
@@ -3367,8 +3367,8 @@ msgstr "Pasirinkite prisijungimo duomenų tvarkytuvę šiame įrenginyje, kitą 
 msgid "Choose a date"
 msgstr "Pasirinkite datą"
 
-#: packages/admin/src/components/ContentList.tsx:1258
-#: packages/admin/src/components/ContentList.tsx:1264
+#: packages/admin/src/components/ContentList.tsx:1262
+#: packages/admin/src/components/ContentList.tsx:1268
 msgid "Choose a date range"
 msgstr "Pasirinkite datų intervalą"
 
@@ -3495,7 +3495,7 @@ msgstr "Pasirinkti…"
 msgid "Choosing a byline replaces this automatic credit."
 msgstr "Pasirinktas autoriaus profilis pakeis automatiškai nurodytą autorių."
 
-#: packages/admin/src/components/ContentList.tsx:1272
+#: packages/admin/src/components/ContentList.tsx:1276
 #: packages/admin/src/components/DataTable.tsx:365
 msgid "Clear"
 msgstr "Išvalyti"
@@ -3507,7 +3507,7 @@ msgstr "Pašalinti užbaigtus"
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:79
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
-#: packages/admin/src/components/ContentList.tsx:1177
+#: packages/admin/src/components/ContentList.tsx:1181
 #: packages/admin/src/components/MediaLibrary.tsx:1021
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
@@ -3571,7 +3571,7 @@ msgid "visualEditing.close"
 msgstr ""
 
 #: packages/admin/src/components/BulkTagDialog.tsx:275
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:324
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:328
 #: packages/admin/src/components/comments/CommentDetail.tsx:60
 #: packages/admin/src/components/ContentPickerModal.tsx:229
 #: packages/admin/src/components/ContentPickerModal.tsx:235
@@ -3613,7 +3613,7 @@ msgstr "Užverti paveikslėlio nustatymus"
 msgid "Close panel"
 msgstr "Užverti skydelį"
 
-#: packages/admin/src/components/ContentEditor.tsx:3840
+#: packages/admin/src/components/ContentEditor.tsx:3842
 msgid "Close settings"
 msgstr "Užverti nustatymus"
 
@@ -3666,8 +3666,8 @@ msgid "Collection “{0}” was created on this site"
 msgstr "Kolekcija „{0}“ sukurta šioje svetainėje"
 
 #: packages/admin/src/router.tsx:865
-#: packages/admin/src/router.tsx:1068
-#: packages/admin/src/router.tsx:2563
+#: packages/admin/src/router.tsx:1069
+#: packages/admin/src/router.tsx:2564
 msgid "Collection \"{collection}\" not found"
 msgstr "Kolekcija „{collection}“ nerasta"
 
@@ -3814,7 +3814,7 @@ msgstr ""
 #: packages/admin/src/components/settings/transfer/labels.ts:34
 #: packages/admin/src/components/settings/transfer/labels.ts:88
 #: packages/admin/src/components/Sidebar.tsx:514
-#: packages/admin/src/router.tsx:3049
+#: packages/admin/src/router.tsx:3050
 msgid "Comments"
 msgstr "Komentarai"
 
@@ -3972,7 +3972,7 @@ msgstr "Turinio klaidos ({0})"
 msgid "Content found:"
 msgstr "Rasta turinio:"
 
-#: packages/admin/src/router.tsx:2089
+#: packages/admin/src/router.tsx:2090
 msgid "Content has been scheduled for publishing"
 msgstr "Turinio paskelbimas suplanuotas"
 
@@ -3980,7 +3980,7 @@ msgstr "Turinio paskelbimas suplanuotas"
 msgid "Content ID:"
 msgstr "Turinio ID:"
 
-#: packages/admin/src/router.tsx:1990
+#: packages/admin/src/router.tsx:1991
 msgid "Content is now live"
 msgstr "Turinys paskelbtas"
 
@@ -4005,19 +4005,19 @@ msgstr "Turinyje yra netinkama nuoroda į medijos failą"
 msgid "Content refers to media that is not in the package"
 msgstr "Turinys nurodo medijos failą, kurio pakete nėra"
 
-#: packages/admin/src/router.tsx:2015
+#: packages/admin/src/router.tsx:2016
 msgid "Content removed from public view"
 msgstr "Turinys neberodomas viešai"
 
-#: packages/admin/src/router.tsx:2101
+#: packages/admin/src/router.tsx:2102
 msgid "Content reverted to draft"
 msgstr "Turinys grąžintas į juodraštį"
 
-#: packages/admin/src/components/editor/LinkDestinationInput.tsx:351
+#: packages/admin/src/components/editor/LinkDestinationInput.tsx:353
 msgid "Content search is unavailable. Paste a URL instead."
 msgstr ""
 
-#: packages/admin/src/components/editor/LinkDestinationInput.tsx:299
+#: packages/admin/src/components/editor/LinkDestinationInput.tsx:301
 msgid "Content search results"
 msgstr "Turinio paieškos rezultatai"
 
@@ -4036,7 +4036,7 @@ msgstr "Turinio tipai"
 #: packages/admin/src/components/AdminCommandPalette.tsx:197
 #: packages/admin/src/components/ContentTypeList.tsx:148
 #: packages/admin/src/components/Sidebar.tsx:580
-#: packages/admin/src/router.tsx:3640
+#: packages/admin/src/router.tsx:3641
 msgid "Content Types"
 msgstr "Turinio tipai"
 
@@ -4215,7 +4215,7 @@ msgstr "Nepavyko įkelti medijos failų."
 msgid "Could not load the calendar"
 msgstr "Nepavyko įkelti kalendoriaus"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:395
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:399
 msgid "Could not load this entry's details."
 msgstr "Nepavyko įkelti šio įrašo informacijos."
 
@@ -4223,7 +4223,7 @@ msgstr "Nepavyko įkelti šio įrašo informacijos."
 msgid "Could not load this folder."
 msgstr "Nepavyko įkelti šio aplanko."
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:229
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:231
 msgid "Could not publish"
 msgstr "Nepavyko paskelbti"
 
@@ -4231,7 +4231,7 @@ msgstr "Nepavyko paskelbti"
 msgid "Could not reach {origin}"
 msgstr "Nepavyko pasiekti {origin}"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:244
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:246
 msgid "Could not remove the schedule"
 msgstr "Nepavyko atšaukti suplanuoto skelbimo"
 
@@ -4263,7 +4263,7 @@ msgstr "Nepavyko aptikti „WordPress“"
 msgid "Couldn’t join. Try again."
 msgstr "Nepavyko prisijungti. Bandykite dar kartą."
 
-#: packages/admin/src/components/ContentEditor.tsx:4980
+#: packages/admin/src/components/ContentEditor.tsx:4982
 msgid "Couldn't load all references."
 msgstr "Nepavyko įkelti visų nuorodų į įrašus."
 
@@ -4553,7 +4553,7 @@ msgstr "Sukurkite pirmąjį turinio tipą"
 msgid "Create your first navigation menu to get started"
 msgstr "Pirmiausia sukurkite savo pirmąjį naršymo meniu"
 
-#: packages/admin/src/components/ContentList.tsx:874
+#: packages/admin/src/components/ContentList.tsx:877
 msgid "Create your first one"
 msgstr "Sukurti pirmąjį"
 
@@ -4578,7 +4578,7 @@ msgstr "Kurti, atnaujinti ir trinti taksonomijos terminus"
 msgid "Create, update, delete content"
 msgstr "Kurti, atnaujinti ir trinti turinį"
 
-#: packages/admin/src/components/ContentList.tsx:1081
+#: packages/admin/src/components/ContentList.tsx:1085
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1128
 #: packages/admin/src/components/ContentTypeEditor.tsx:667
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:379
@@ -4597,7 +4597,7 @@ msgid "Created {0}"
 msgstr "Sukurta „{0}“"
 
 #. placeholder {0}: result.locale?.toUpperCase() ?? t`new`
-#: packages/admin/src/router.tsx:2132
+#: packages/admin/src/router.tsx:2133
 msgid "Created {0} translation"
 msgstr "Sukurtas vertimas: {0}"
 
@@ -4711,7 +4711,7 @@ msgstr "Pasirinktinė skiltis"
 msgid "Custom Taxonomies"
 msgstr "Pasirinktinės taksonomijos"
 
-#: packages/admin/src/components/ContentEditor.tsx:3495
+#: packages/admin/src/components/ContentEditor.tsx:3497
 #: packages/admin/src/components/Sidebar.tsx:797
 msgid "Customize sidebar"
 msgstr "Pritaikyti šoninę juostą"
@@ -4729,7 +4729,7 @@ msgstr "Tamsiosios veiksenos variantas"
 #: packages/admin/src/components/AdminCommandPalette.tsx:135
 #: packages/admin/src/components/ContentTypeList.tsx:408
 #: packages/admin/src/components/Dashboard.tsx:75
-#: packages/admin/src/components/Shell.tsx:90
+#: packages/admin/src/components/Shell.tsx:91
 #: packages/admin/src/components/Sidebar.tsx:476
 #: packages/admin/src/router.tsx:592
 msgid "Dashboard"
@@ -4740,8 +4740,8 @@ msgid "Database-owned definitions available to blocks fields."
 msgstr "Duomenų bazėje saugomi aprašai, kuriuos galima naudoti blokų laukuose."
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:362
-#: packages/admin/src/components/ContentList.tsx:512
-#: packages/admin/src/components/ContentList.tsx:826
+#: packages/admin/src/components/ContentList.tsx:515
+#: packages/admin/src/components/ContentList.tsx:829
 msgid "Date"
 msgstr "Data"
 
@@ -4758,7 +4758,7 @@ msgstr "Datos ir laiko parinkiklis"
 msgid "Date column source"
 msgstr "Datos stulpelio šaltinis"
 
-#: packages/admin/src/components/ContentList.tsx:1154
+#: packages/admin/src/components/ContentList.tsx:1158
 msgid "Date field to filter on"
 msgstr "Datos laukas, pagal kurį filtruojama"
 
@@ -4766,7 +4766,7 @@ msgstr "Datos laukas, pagal kurį filtruojama"
 msgid "Date Format"
 msgstr "Datos formatas"
 
-#: packages/admin/src/components/ContentList.tsx:1204
+#: packages/admin/src/components/ContentList.tsx:1208
 msgid "Date range"
 msgstr "Datų intervalas"
 
@@ -4994,17 +4994,17 @@ msgid "Delete menu item?"
 msgstr "Ištrinti meniu punktą?"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:612
-#: packages/admin/src/components/ContentList.tsx:1845
+#: packages/admin/src/components/ContentList.tsx:1852
 msgid "Delete permanently"
 msgstr "Ištrinti visam laikui"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:185
-#: packages/admin/src/components/ContentList.tsx:1852
+#: packages/admin/src/components/ContentList.tsx:1859
 msgid "Delete Permanently"
 msgstr "Ištrinti visam laikui"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:484
-#: packages/admin/src/components/ContentList.tsx:1850
+#: packages/admin/src/components/ContentList.tsx:1857
 msgid "Delete Permanently?"
 msgstr "Ištrinti visam laikui?"
 
@@ -5063,7 +5063,7 @@ msgstr "Ištrinti valdiklių sritį?"
 msgid "Delete widget?"
 msgstr "Ištrinti valdiklį?"
 
-#: packages/admin/src/components/ContentList.tsx:977
+#: packages/admin/src/components/ContentList.tsx:981
 msgid "Deleted"
 msgstr "Ištrinta"
 
@@ -5095,7 +5095,7 @@ msgstr "Ištrynus „{0}“, iš visų autorių profilių taip pat bus pašalint
 #: packages/admin/src/components/BlocksField.tsx:1194
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
-#: packages/admin/src/components/ContentList.tsx:1853
+#: packages/admin/src/components/ContentList.tsx:1860
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
 #: packages/admin/src/components/ContentTypeList.tsx:267
 #: packages/admin/src/components/editorial/MarginComments.tsx:941
@@ -5153,7 +5153,7 @@ msgstr "Mažinamos teisės..."
 msgid "Deny"
 msgstr "Neleisti"
 
-#: packages/admin/src/components/ContentList.tsx:1417
+#: packages/admin/src/components/ContentList.tsx:1421
 msgid "Descending"
 msgstr "Mažėjančia tvarka"
 
@@ -5339,7 +5339,7 @@ msgstr "Užverti užbaigtą „{0}“"
 msgid "Dismiss import suggestion"
 msgstr "Slėpti importavimo pasiūlymą"
 
-#: packages/admin/src/components/ContentEditor.tsx:3795
+#: packages/admin/src/components/ContentEditor.tsx:3797
 msgid "Dismiss save error"
 msgstr "Užverti įrašymo klaidos pranešimą"
 
@@ -5437,7 +5437,7 @@ msgstr "Nesusieti"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:506
 #: packages/admin/src/components/BylineCreditsEditor.tsx:777
-#: packages/admin/src/components/ContentList.tsx:1280
+#: packages/admin/src/components/ContentList.tsx:1284
 #: packages/admin/src/components/MediaUploadDialog.tsx:338
 #: packages/admin/src/components/users/InviteUserModal.tsx:225
 #: packages/admin/src/components/WordPressImport.tsx:2195
@@ -5515,8 +5515,8 @@ msgstr "Atsisiunčiamas paketas"
 msgid "visualEditing.draft"
 msgstr "Juodraštis"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:416
-#: packages/admin/src/components/ContentList.tsx:1073
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:420
+#: packages/admin/src/components/ContentList.tsx:1077
 #: packages/admin/src/components/ContentStatusBadge.tsx:61
 msgid "Draft"
 msgstr "Juodraštis"
@@ -5610,7 +5610,7 @@ msgstr "„{label}“ perkelta į {position} vietą iš {count}."
 msgid "Dropped {label}."
 msgstr "„{label}“ padėta."
 
-#: packages/admin/src/components/ContentList.tsx:1673
+#: packages/admin/src/components/ContentList.tsx:1680
 #: packages/admin/src/components/editor/BlockMenu.tsx:227
 #: packages/admin/src/components/RowMenuItems.tsx:68
 msgid "Duplicate"
@@ -5661,7 +5661,7 @@ msgstr "Kiekvienoje kelio atkarpoje gali būti daugiausia vienas kintamasis, pvz
 msgid "Earliest saved version"
 msgstr "Anksčiausia išsaugota versija"
 
-#: packages/admin/src/components/ContentList.tsx:1650
+#: packages/admin/src/components/ContentList.tsx:1656
 #: packages/admin/src/components/ContentTypeList.tsx:382
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
@@ -5671,7 +5671,7 @@ msgstr "Anksčiausia išsaugota versija"
 #: packages/admin/src/components/Redirects.tsx:530
 #: packages/admin/src/components/RelationList.tsx:230
 #: packages/admin/src/components/Sections.tsx:513
-#: packages/admin/src/components/Shell.tsx:131
+#: packages/admin/src/components/Shell.tsx:132
 #: packages/admin/src/components/TaxonomyManager.tsx:403
 #: packages/admin/src/components/TranslationsPanel.tsx:95
 #: packages/admin/src/routes/byline-schema.tsx:427
@@ -5745,12 +5745,12 @@ msgstr "Redaguoti užrašą"
 msgid "Edit comment"
 msgstr ""
 
-#: packages/admin/src/router.tsx:1112
+#: packages/admin/src/router.tsx:1113
 msgid "Edit content"
 msgstr "Redaguoti turinį"
 
-#: packages/admin/src/router.tsx:3835
-#: packages/admin/src/router.tsx:3854
+#: packages/admin/src/router.tsx:3836
+#: packages/admin/src/router.tsx:3855
 msgid "Edit content type"
 msgstr "Redaguoti turinio tipą"
 
@@ -5802,7 +5802,7 @@ msgid "Edit media alt text, captions, and focal points"
 msgstr "Redaguoti medijos alternatyvųjį tekstą, užrašus ir fokusavimo taškus"
 
 #: packages/admin/src/components/MenuEditor.tsx:186
-#: packages/admin/src/router.tsx:3535
+#: packages/admin/src/router.tsx:3536
 msgid "Edit menu"
 msgstr "Redaguoti meniu"
 
@@ -5833,7 +5833,7 @@ msgid "Edit role"
 msgstr "Redaguoti rolę"
 
 #: packages/admin/src/components/SectionEditor.tsx:50
-#: packages/admin/src/router.tsx:3585
+#: packages/admin/src/router.tsx:3586
 msgid "Edit section"
 msgstr "Redaguoti skiltį"
 
@@ -5950,7 +5950,7 @@ msgstr "em1.…"
 #: packages/admin/src/components/Settings.tsx:120
 #: packages/admin/src/components/SignupPage.tsx:220
 #: packages/admin/src/components/users/UserDetail.tsx:158
-#: packages/admin/src/router.tsx:3290
+#: packages/admin/src/router.tsx:3291
 msgid "Email"
 msgstr "El. paštas"
 
@@ -5991,7 +5991,7 @@ msgstr "El. pašto paslaugos teikėjas aktyvus"
 
 #: packages/admin/src/components/Settings.tsx:116
 #: packages/admin/src/components/settings/EmailSettings.tsx:181
-#: packages/admin/src/router.tsx:3289
+#: packages/admin/src/router.tsx:3290
 msgid "Email Settings"
 msgstr "El. pašto nustatymai"
 
@@ -6079,7 +6079,7 @@ msgstr "„EmDash“ peržiūri esamą turinį."
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "„EmDash“ niekada negauna jūsų PIN kodo, slaptažodžio ar biometrinių duomenų."
 
-#: packages/admin/src/router.tsx:2605
+#: packages/admin/src/router.tsx:2606
 msgid "EmDash or this entry’s fields changed since you opened it."
 msgstr "Nuo tada, kai atvėrėte šį įrašą, pasikeitė „EmDash“ arba įrašo laukai."
 
@@ -6289,7 +6289,7 @@ msgid "Enter a valid time"
 msgstr "Įveskite galiojantį laiką"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5170
+#: packages/admin/src/components/ContentEditor.tsx:5172
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Įveskite galiojantį URL adresą (pvz., https://example.com)"
 
@@ -6322,7 +6322,7 @@ msgstr "Įvesti prisijungimo duomenis rankiniu būdu"
 msgid "Enter email"
 msgstr "Įveskite el. pašto adresą"
 
-#: packages/admin/src/components/ContentEditor.tsx:4321
+#: packages/admin/src/components/ContentEditor.tsx:4323
 msgid "Enter markdown content..."
 msgstr "Įveskite tekstą „Markdown“ formatu..."
 
@@ -6387,7 +6387,7 @@ msgstr "įrašas, kuriame pateikta nuoroda"
 #: packages/admin/src/components/MenuEditor.tsx:358
 #: packages/admin/src/components/SetupWizard.tsx:603
 #: packages/admin/src/components/TaxonomyManager.tsx:1127
-#: packages/admin/src/router.tsx:4175
+#: packages/admin/src/router.tsx:4176
 msgid "Error"
 msgstr "Klaida"
 
@@ -6727,7 +6727,7 @@ msgid "Failed to create term translation"
 msgstr "Nepavyko sukurti termino vertimo"
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:874
-#: packages/admin/src/router.tsx:2137
+#: packages/admin/src/router.tsx:2138
 msgid "Failed to create translation"
 msgstr "Nepavyko sukurti vertimo"
 
@@ -6914,7 +6914,7 @@ msgstr "Nepavyko gauti leidžiamų domenų sąrašo"
 msgid "Failed to fetch API tokens"
 msgstr "Nepavyko gauti API raktų"
 
-#: packages/admin/src/lib/api/client.ts:408
+#: packages/admin/src/lib/api/client.ts:410
 msgid "Failed to fetch auth mode"
 msgstr "Nepavyko gauti tapatybės patvirtinimo veiksenos"
 
@@ -6988,7 +6988,7 @@ msgstr "Nepavyko gauti įrašo terminų"
 msgid "Failed to fetch fields"
 msgstr "Nepavyko gauti laukų"
 
-#: packages/admin/src/lib/api/client.ts:391
+#: packages/admin/src/lib/api/client.ts:393
 msgid "Failed to fetch manifest"
 msgstr "Nepavyko gauti manifesto"
 
@@ -7139,7 +7139,7 @@ msgstr "Nepavyko gauti naujinimo būsenos"
 #: packages/admin/src/lib/api/current-user.ts:30
 #: packages/admin/src/lib/api/users.ts:91
 #: packages/admin/src/lib/api/users.ts:96
-#: packages/admin/src/router.tsx:3070
+#: packages/admin/src/router.tsx:3071
 msgid "Failed to fetch user"
 msgstr "Nepavyko gauti naudotojo duomenų"
 
@@ -7336,7 +7336,7 @@ msgid "Failed to lock the entry"
 msgstr "Nepavyko užrakinti įrašo"
 
 #: packages/admin/src/lib/api/comments.ts:131
-#: packages/admin/src/router.tsx:3159
+#: packages/admin/src/router.tsx:3160
 msgid "Failed to perform bulk action"
 msgstr "Nepavyko atlikti masinio veiksmo"
 
@@ -7354,8 +7354,8 @@ msgid "Failed to probe URL"
 msgstr "Nepavyko patikrinti URL adreso"
 
 #: packages/admin/src/router.tsx:800
-#: packages/admin/src/router.tsx:1995
-#: packages/admin/src/router.tsx:2349
+#: packages/admin/src/router.tsx:1996
+#: packages/admin/src/router.tsx:2350
 msgid "Failed to publish"
 msgstr "Nepavyko paskelbti"
 
@@ -7367,7 +7367,7 @@ msgstr "Nepavyko paskelbti turinio"
 msgid "Failed to read byline field usage"
 msgstr "Nepavyko nuskaityti autoriaus profilio lauko naudojimo duomenų"
 
-#: packages/admin/src/router.tsx:3694
+#: packages/admin/src/router.tsx:3695
 msgid "Failed to register {slug}"
 msgstr "Nepavyko užregistruoti „{slug}“"
 
@@ -7448,11 +7448,11 @@ msgstr "Nepavyko atšaukti API rakto"
 msgid "Failed to rewrite URLs"
 msgstr "Nepavyko perrašyti URL adresų"
 
-#: packages/admin/src/components/ContentEditor.tsx:3535
-#: packages/admin/src/components/ContentEditor.tsx:3787
-#: packages/admin/src/router.tsx:996
-#: packages/admin/src/router.tsx:1813
-#: packages/admin/src/router.tsx:3888
+#: packages/admin/src/components/ContentEditor.tsx:3537
+#: packages/admin/src/components/ContentEditor.tsx:3789
+#: packages/admin/src/router.tsx:997
+#: packages/admin/src/router.tsx:1814
+#: packages/admin/src/router.tsx:3889
 msgid "Failed to save"
 msgstr "Nepavyko išsaugoti"
 
@@ -7528,8 +7528,8 @@ msgstr "Nepavyko pradėti importavimo"
 msgid "Failed to uninstall plugin"
 msgstr "Nepavyko pašalinti įskiepio"
 
-#: packages/admin/src/router.tsx:2020
-#: packages/admin/src/router.tsx:2396
+#: packages/admin/src/router.tsx:2021
+#: packages/admin/src/router.tsx:2397
 msgid "Failed to unpublish"
 msgstr "Nepavyko atšaukti paskelbimo"
 
@@ -7537,8 +7537,8 @@ msgstr "Nepavyko atšaukti paskelbimo"
 msgid "Failed to unpublish content"
 msgstr "Nepavyko atšaukti turinio paskelbimo"
 
-#: packages/admin/src/router.tsx:2107
-#: packages/admin/src/router.tsx:2490
+#: packages/admin/src/router.tsx:2108
+#: packages/admin/src/router.tsx:2491
 msgid "Failed to unschedule"
 msgstr "Nepavyko atšaukti tvarkaraščio"
 
@@ -7641,7 +7641,7 @@ msgstr "Nepavyko atnaujinti skilties"
 msgid "Failed to update settings"
 msgstr "Nepavyko atnaujinti nustatymų"
 
-#: packages/admin/src/router.tsx:3123
+#: packages/admin/src/router.tsx:3124
 msgid "Failed to update status"
 msgstr "Nepavyko atnaujinti būsenos"
 
@@ -7806,7 +7806,7 @@ msgstr "Užpildoma pagal rodomą vardą. Naudokite mažąsias raides, skaitmenis
 msgid "Filter"
 msgstr "Filtruoti"
 
-#: packages/admin/src/components/ContentList.tsx:1128
+#: packages/admin/src/components/ContentList.tsx:1132
 msgid "Filter by author"
 msgstr "Filtruoti pagal autorių"
 
@@ -7822,7 +7822,7 @@ msgstr "Filtruoti pagal galimybę"
 msgid "Filter by collection"
 msgstr "Filtruoti pagal kolekciją"
 
-#: packages/admin/src/components/ContentList.tsx:1250
+#: packages/admin/src/components/ContentList.tsx:1254
 msgid "Filter by date range: {rangeLabel}"
 msgstr "Filtruoti pagal laikotarpį: {rangeLabel}"
 
@@ -7838,7 +7838,7 @@ msgstr "Filtruoti pagal rolę"
 msgid "Filter by source"
 msgstr "Filtruoti pagal šaltinį"
 
-#: packages/admin/src/components/ContentList.tsx:1110
+#: packages/admin/src/components/ContentList.tsx:1114
 #: packages/admin/src/components/Redirects.tsx:723
 msgid "Filter by status"
 msgstr "Filtruoti pagal būseną"
@@ -7857,7 +7857,7 @@ msgstr "Filtruoti pagal autoriaus profilio tipą"
 msgid "Filter: {activeCount} selected"
 msgstr "Filtras: pasirinkta {activeCount}"
 
-#: packages/admin/src/router.tsx:1236
+#: packages/admin/src/router.tsx:1237
 msgid "Find it in this entry’s revisions."
 msgstr "Rasite šio įrašo versijų istorijoje."
 
@@ -7912,7 +7912,7 @@ msgid "Focal point. Use arrow keys to move it."
 msgstr "Fokusavimo taškas. Perkelkite jį rodyklių klavišais."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1251
-#: packages/admin/src/router.tsx:2980
+#: packages/admin/src/router.tsx:2981
 msgid "Folder"
 msgstr "Aplankas"
 
@@ -7920,7 +7920,7 @@ msgstr "Aplankas"
 msgid "Folder deleted"
 msgstr "Aplankas ištrintas"
 
-#: packages/admin/src/router.tsx:2773
+#: packages/admin/src/router.tsx:2774
 msgid "Folder no longer exists"
 msgstr "Aplanko nebėra"
 
@@ -7977,7 +7977,7 @@ msgid "Freeform"
 msgstr "Laisva forma"
 
 #. placeholder {0}: formatter.format(from)
-#: packages/admin/src/components/ContentList.tsx:1201
+#: packages/admin/src/components/ContentList.tsx:1205
 msgid "From {0}"
 msgstr "Iš {0}"
 
@@ -8023,12 +8023,12 @@ msgid "Gallery settings"
 msgstr "Galerijos nustatymai"
 
 #: packages/admin/src/components/Settings.tsx:56
-#: packages/admin/src/router.tsx:3345
+#: packages/admin/src/router.tsx:3346
 msgid "General"
 msgstr "Bendrieji"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:307
-#: packages/admin/src/router.tsx:3344
+#: packages/admin/src/router.tsx:3345
 msgid "General Settings"
 msgstr "Bendrieji nustatymai"
 
@@ -8068,7 +8068,7 @@ msgstr "Pirmiausia grįžkite prie redagavimo."
 msgid "Go live"
 msgstr "Paskelbti"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:439
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:443
 msgid "Go live {countdown}"
 msgstr "Paskelbti {countdown}"
 
@@ -8077,7 +8077,7 @@ msgid "Go to block"
 msgstr ""
 
 #: packages/admin/src/components/WordPressImport.tsx:2527
-#: packages/admin/src/router.tsx:4195
+#: packages/admin/src/router.tsx:4196
 msgid "Go to Dashboard"
 msgstr "Atverti valdymo skydą"
 
@@ -8093,11 +8093,11 @@ msgstr ""
 msgid "Go to the next problem"
 msgstr "Pereiti prie kitos problemos"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:354
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:358
 msgid "Goes live"
 msgstr "Bus paskelbta"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:421
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:425
 msgid "Goes live {countdown}"
 msgstr "Bus paskelbta {countdown}"
 
@@ -8239,8 +8239,8 @@ msgstr "Paslėpta nuo paieškos sistemų"
 msgid "Hidden from search engines until you go live"
 msgstr "Paslėpta nuo paieškos sistemų, kol paskelbsite svetainę"
 
-#: packages/admin/src/components/ContentEditor.tsx:3072
-#: packages/admin/src/components/ContentEditor.tsx:3073
+#: packages/admin/src/components/ContentEditor.tsx:3074
+#: packages/admin/src/components/ContentEditor.tsx:3075
 msgid "Hide comments"
 msgstr ""
 
@@ -8275,7 +8275,7 @@ msgstr "Slėpti API raktą"
 msgid "visualEditing.hideToolbar"
 msgstr "Slėpti įrankių juostą"
 
-#: packages/admin/src/components/Shell.tsx:131
+#: packages/admin/src/components/Shell.tsx:132
 msgid "Hide toolbar"
 msgstr "Slėpti įrankių juostą"
 
@@ -8292,7 +8292,7 @@ msgstr "Kreipiniai"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Užrakinti redaguojamą įrašą, kad kiti negalėtų jo keisti"
 
-#: packages/admin/src/components/ContentEditor.tsx:4554
+#: packages/admin/src/components/ContentEditor.tsx:4556
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Čia saugomas įrašo ID. Jei norite rinktis įrašus iš sąrašo, turinio tipų nustatymuose nurodykite tikslinę kolekciją."
 
@@ -8588,7 +8588,7 @@ msgid "Import failed"
 msgstr "Importuoti nepavyko"
 
 #: packages/admin/src/components/WordPressImport.tsx:746
-#: packages/admin/src/router.tsx:3520
+#: packages/admin/src/router.tsx:3521
 msgid "Import from WordPress"
 msgstr "Importuoti iš „WordPress“"
 
@@ -8880,7 +8880,7 @@ msgstr "NETINKAMAS NAUDOTOJO IDENTIFIKATORIUS"
 msgid "Invalid invite link"
 msgstr "Negaliojanti kvietimo nuoroda"
 
-#: packages/admin/src/components/ContentEditor.tsx:5263
+#: packages/admin/src/components/ContentEditor.tsx:5265
 msgid "Invalid JSON"
 msgstr "Netinkamas JSON"
 
@@ -8942,7 +8942,7 @@ msgstr "Izoliuotas rėmelis"
 msgid "It can once someone who may edit the entry saves it."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3176
+#: packages/admin/src/components/ContentEditor.tsx:3178
 msgid "It has formatting this editor can’t keep."
 msgstr "Turinyje yra formatavimo, kurio ši rengyklė negali išsaugoti."
 
@@ -8954,7 +8954,7 @@ msgstr "Jį saugo tapatybės patvirtinimo priemonė arba prisijungimo duomenų t
 msgid "It was started somewhere else, so its plan can no longer be changed. Its progress will appear here."
 msgstr "Procesas pradėtas kitur, todėl jo plano keisti nebegalima. Jo eigą matysite čia."
 
-#: packages/admin/src/router.tsx:2626
+#: packages/admin/src/router.tsx:2627
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr "Įrašą galima tik peržiūrėti. Jei jis yra šiukšlinėje, galite jį iš ten atkurti."
 
@@ -9029,7 +9029,7 @@ msgstr "Jungiamasi prie įrašo redagavimo"
 msgid "Joining..."
 msgstr "Jungiamasi..."
 
-#: packages/admin/src/components/ContentEditor.tsx:3521
+#: packages/admin/src/components/ContentEditor.tsx:3523
 #: packages/admin/src/components/SaveButton.tsx:54
 msgid "Joining…"
 msgstr "Jungiamasi…"
@@ -9148,7 +9148,7 @@ msgstr "Kalba"
 msgid "Large section heading"
 msgstr "Didelė skilties antraštė"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:389
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:393
 msgid "Last edited"
 msgstr "Paskutinį kartą redaguota"
 
@@ -9362,7 +9362,7 @@ msgstr "Sąrašo rodinys"
 msgid "Live"
 msgstr "Paskelbta"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:432
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:436
 #: packages/admin/src/components/ContentSettingsPanel.tsx:199
 #: packages/admin/src/components/ContentSettingsPanel.tsx:209
 #: packages/admin/src/components/ContentSettingsPanel.tsx:235
@@ -9385,8 +9385,8 @@ msgstr "Tiesioginė peržiūra"
 msgid "Load more"
 msgstr "Įkelti daugiau"
 
-#: packages/admin/src/components/ContentList.tsx:950
-#: packages/admin/src/components/ContentList.tsx:1013
+#: packages/admin/src/components/ContentList.tsx:954
+#: packages/admin/src/components/ContentList.tsx:1017
 #: packages/admin/src/components/MediaLibrary.tsx:1254
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
@@ -9404,8 +9404,8 @@ msgid "Load preview"
 msgstr "Įkelti peržiūrą"
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
-#: packages/admin/src/components/ContentEditor.tsx:3226
-#: packages/admin/src/router.tsx:4150
+#: packages/admin/src/components/ContentEditor.tsx:3228
+#: packages/admin/src/router.tsx:4151
 msgid "Loading"
 msgstr "Įkeliama"
 
@@ -9434,8 +9434,8 @@ msgstr "Įkeliamos kolekcijos..."
 msgid "Loading comments..."
 msgstr "Įkeliami komentarai..."
 
-#: packages/admin/src/router.tsx:4152
-#: packages/admin/src/router.tsx:4164
+#: packages/admin/src/router.tsx:4153
+#: packages/admin/src/router.tsx:4165
 msgid "Loading configuration..."
 msgstr "Įkeliama konfigūracija..."
 
@@ -9493,7 +9493,7 @@ msgstr "Įkeliami įskiepiai..."
 msgid "Loading redirects..."
 msgstr "Įkeliami peradresavimai..."
 
-#: packages/admin/src/components/ContentEditor.tsx:4988
+#: packages/admin/src/components/ContentEditor.tsx:4990
 msgid "Loading references..."
 msgstr "Įkeliamos nuorodos..."
 
@@ -9534,10 +9534,10 @@ msgstr "Įkeliami naudojimo duomenys"
 msgid "Loading widgets..."
 msgstr "Įkeliami valdikliai..."
 
-#: packages/admin/src/components/ContentList.tsx:858
-#: packages/admin/src/components/ContentList.tsx:950
-#: packages/admin/src/components/ContentList.tsx:989
-#: packages/admin/src/components/ContentList.tsx:1013
+#: packages/admin/src/components/ContentList.tsx:861
+#: packages/admin/src/components/ContentList.tsx:954
+#: packages/admin/src/components/ContentList.tsx:993
+#: packages/admin/src/components/ContentList.tsx:1017
 #: packages/admin/src/components/ContentPickerModal.tsx:375
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaDetailPanel.tsx:607
@@ -9579,11 +9579,11 @@ msgstr "Įkeliama…"
 msgid "Local time"
 msgstr "Vietos laikas"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:366
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:370
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:80
-#: packages/admin/src/components/ContentList.tsx:511
-#: packages/admin/src/components/ContentList.tsx:818
-#: packages/admin/src/components/ContentList.tsx:973
+#: packages/admin/src/components/ContentList.tsx:514
+#: packages/admin/src/components/ContentList.tsx:821
+#: packages/admin/src/components/ContentList.tsx:977
 #: packages/admin/src/components/LocaleSwitcher.tsx:61
 msgid "Locale"
 msgstr "Lokalė"
@@ -9618,7 +9618,7 @@ msgstr "Užrakinta, nes šiame lauke yra išsaugotų reikšmių. Norėdami tai p
 msgid "Log in"
 msgstr "Prisijungti"
 
-#: packages/admin/src/components/Header.tsx:130
+#: packages/admin/src/components/Header.tsx:136
 msgid "Log out"
 msgstr "Atsijungti"
 
@@ -9744,11 +9744,11 @@ msgstr "Markdown"
 msgid "Marketplace"
 msgstr "Prekyvietė"
 
-#: packages/admin/src/router.tsx:3508
+#: packages/admin/src/router.tsx:3509
 msgid "Marketplace browsing is no longer available."
 msgstr "Prekyvietės naršyti nebegalima."
 
-#: packages/admin/src/router.tsx:3481
+#: packages/admin/src/router.tsx:3482
 msgid "Marketplace browsing is no longer available. Manage installed plugins from Plugins."
 msgstr "Prekyvietės naršyti nebegalima. Įdiegtus įskiepius galite tvarkyti skiltyje „Įskiepiai“."
 
@@ -9800,7 +9800,7 @@ msgstr "MDX"
 #: packages/admin/src/components/WordPressImport.tsx:807
 #: packages/admin/src/components/WordPressImport.tsx:1214
 #: packages/admin/src/components/WordPressImport.tsx:1407
-#: packages/admin/src/router.tsx:2732
+#: packages/admin/src/router.tsx:2733
 msgid "Media"
 msgstr "Medija"
 
@@ -9862,13 +9862,13 @@ msgstr "Medijos skaitymas"
 msgid "Media results"
 msgstr "Medijos paieškos rezultatai"
 
-#: packages/admin/src/router.tsx:3227
+#: packages/admin/src/router.tsx:3228
 msgid "Media Usage"
 msgstr "Medijos naudojimas"
 
 #: packages/admin/src/components/Settings.tsx:79
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:299
-#: packages/admin/src/router.tsx:3228
+#: packages/admin/src/router.tsx:3229
 msgid "Media usage tracking"
 msgstr "Medijos naudojimo stebėjimas"
 
@@ -9959,7 +9959,7 @@ msgstr "Meniu pervadintas"
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
 #: packages/admin/src/components/WordPressImport.tsx:1218
-#: packages/admin/src/router.tsx:3528
+#: packages/admin/src/router.tsx:3529
 msgid "Menus"
 msgstr "Meniu"
 
@@ -10105,13 +10105,13 @@ msgstr "Šią nuorodą atitinka keli įrašai"
 msgid "Most Popular"
 msgstr "Populiariausi"
 
-#: packages/admin/src/components/ContentList.tsx:1689
+#: packages/admin/src/components/ContentList.tsx:1696
 msgid "Move \"{title}\" to trash? You can restore it later."
 msgstr "Perkelti „{title}“ į šiukšlinę? Vėliau šį įrašą galėsite atkurti."
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4955
+#: packages/admin/src/components/ContentEditor.tsx:4957
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "Perkelti {0} žemyn"
@@ -10128,7 +10128,7 @@ msgstr "Perkelti {0} arčiau pabaigos"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4944
+#: packages/admin/src/components/ContentEditor.tsx:4946
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "Perkelti {0} aukštyn"
@@ -10161,21 +10161,21 @@ msgstr "Perkelti į pabaigą"
 msgid "Move to top"
 msgstr "Perkelti į pradžią"
 
-#: packages/admin/src/components/ContentList.tsx:737
-#: packages/admin/src/components/ContentList.tsx:1682
+#: packages/admin/src/components/ContentList.tsx:740
+#: packages/admin/src/components/ContentList.tsx:1689
 msgid "Move to trash"
 msgstr "Perkelti į šiukšlinę"
 
-#: packages/admin/src/components/ContentList.tsx:746
-#: packages/admin/src/components/ContentList.tsx:747
-#: packages/admin/src/components/ContentList.tsx:1690
+#: packages/admin/src/components/ContentList.tsx:749
+#: packages/admin/src/components/ContentList.tsx:750
+#: packages/admin/src/components/ContentList.tsx:1697
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1415
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1422
 msgid "Move to Trash"
 msgstr "Perkelti į šiukšlinę"
 
-#: packages/admin/src/components/ContentList.tsx:741
-#: packages/admin/src/components/ContentList.tsx:1688
+#: packages/admin/src/components/ContentList.tsx:744
+#: packages/admin/src/components/ContentList.tsx:1695
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1420
 msgid "Move to Trash?"
 msgstr "Perkelti į šiukšlinę?"
@@ -10290,7 +10290,7 @@ msgstr "„{label}“ perkėlimas atšauktas."
 msgid "Moving from another EmDash site?"
 msgstr "Persikeliate iš kitos „EmDash“ svetainės?"
 
-#: packages/admin/src/components/ContentList.tsx:1691
+#: packages/admin/src/components/ContentList.tsx:1698
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1423
 msgid "Moving to trash..."
 msgstr "Perkeliama į šiukšlinę..."
@@ -10366,7 +10366,7 @@ msgstr "Reikia patikrinti"
 msgid "Never"
 msgstr "Niekada"
 
-#: packages/admin/src/router.tsx:2132
+#: packages/admin/src/router.tsx:2133
 msgid "new"
 msgstr "nauja"
 
@@ -10397,11 +10397,11 @@ msgstr "Naujas autoriaus profilio laukas"
 msgid "New collection"
 msgstr "Nauja kolekcija"
 
-#: packages/admin/src/router.tsx:948
+#: packages/admin/src/router.tsx:949
 msgid "New content"
 msgstr "Naujas turinys"
 
-#: packages/admin/src/router.tsx:3737
+#: packages/admin/src/router.tsx:3738
 msgid "New content type"
 msgstr "Naujas turinio tipas"
 
@@ -10491,7 +10491,7 @@ msgid "Next month"
 msgstr "Kitas mėnuo"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:427
-#: packages/admin/src/components/ContentList.tsx:938
+#: packages/admin/src/components/ContentList.tsx:942
 #: packages/admin/src/components/ListPaginationFooter.tsx:111
 #: packages/admin/src/components/MediaPickerModal.tsx:1605
 msgid "Next page"
@@ -10511,7 +10511,7 @@ msgstr "Toliau atsivers {0}"
 msgid "Next, the browser's passkey window will open"
 msgstr "Toliau naršyklėje atsivers prieigos rakto langas"
 
-#: packages/admin/src/components/ContentList.tsx:1708
+#: packages/admin/src/components/ContentList.tsx:1715
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:419
 msgid "No"
@@ -10522,7 +10522,7 @@ msgid "No (shared across translations)"
 msgstr "Ne (bendra visiems vertimams)"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:867
+#: packages/admin/src/components/ContentList.tsx:870
 msgid "No {0} yet."
 msgstr "Kol kas nėra: {0}."
 
@@ -10763,7 +10763,7 @@ msgstr "Atitinkančių autorių profilių nėra"
 msgid "No matching bylines."
 msgstr "Atitinkančių autorių profilių nėra."
 
-#: packages/admin/src/components/editor/LinkDestinationInput.tsx:356
+#: packages/admin/src/components/editor/LinkDestinationInput.tsx:358
 msgid "No matching content found."
 msgstr "Atitinkančio turinio nerasta."
 
@@ -10868,7 +10868,7 @@ msgstr "Nė vienas peradresavimas neatitinka šių filtrų"
 msgid "No redirects yet"
 msgstr "Peradresavimų dar nėra"
 
-#: packages/admin/src/components/ContentEditor.tsx:4898
+#: packages/admin/src/components/ContentEditor.tsx:4900
 msgid "No references selected."
 msgstr "Nepasirinkta nė viena nuoroda."
 
@@ -10885,8 +10885,8 @@ msgstr "Ryšių dar nėra."
 msgid "No results"
 msgstr "Rezultatų nėra"
 
-#: packages/admin/src/components/ContentList.tsx:864
-#: packages/admin/src/components/ContentList.tsx:881
+#: packages/admin/src/components/ContentList.tsx:867
+#: packages/admin/src/components/ContentList.tsx:884
 msgid "No results for \"{activeSearch}\""
 msgstr "Nėra užklausos „{activeSearch}“ rezultatų"
 
@@ -10983,17 +10983,17 @@ msgstr "Nesusieta"
 msgid "Not recorded in this version"
 msgstr "Šioje versijoje neužfiksuota"
 
-#: packages/admin/src/components/ContentEditor.tsx:3525
+#: packages/admin/src/components/ContentEditor.tsx:3527
 #: packages/admin/src/components/SaveButton.tsx:56
 #: packages/admin/src/components/SaveButton.tsx:57
 msgid "Not saved"
 msgstr "Neišsaugota"
 
-#: packages/admin/src/components/ContentEditor.tsx:3537
+#: packages/admin/src/components/ContentEditor.tsx:3539
 msgid "Not saved yet"
 msgstr "Dar neišsaugota"
 
-#: packages/admin/src/components/ContentList.tsx:1707
+#: packages/admin/src/components/ContentList.tsx:1714
 #: packages/admin/src/components/PluginSettings.tsx:326
 #: packages/admin/src/components/settings/GeneralSettings.tsx:385
 msgid "Not set"
@@ -11057,7 +11057,7 @@ msgstr "„OAuth“ autorizacijai būtinas HTTPS. Įveskite prisijungimo duomeni
 msgid "Off"
 msgstr "Išjungta"
 
-#: packages/admin/src/components/ContentEditor.tsx:3523
+#: packages/admin/src/components/ContentEditor.tsx:3525
 #: packages/admin/src/components/SaveButton.tsx:55
 msgid "Offline"
 msgstr "Nėra ryšio"
@@ -11144,7 +11144,7 @@ msgid "Open"
 msgstr "Atverti"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4933
+#: packages/admin/src/components/ContentEditor.tsx:4935
 msgid "Open {0} in a new tab"
 msgstr "Atverti „{0}“ naujame skirtuke"
 
@@ -11160,7 +11160,7 @@ msgstr "Atverti aplanką „{0}“"
 msgid "visualEditing.openInAdmin"
 msgstr "Atverti administravimo sąsajoje"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:487
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:491
 msgid "Open in editor"
 msgstr "Atverti rengyklėje"
 
@@ -11270,7 +11270,7 @@ msgstr "Arba įkelkite eksporto failą"
 msgid "or upload directly"
 msgstr "arba įkelkite tiesiogiai"
 
-#: packages/admin/src/components/ContentList.tsx:1411
+#: packages/admin/src/components/ContentList.tsx:1415
 msgid "Order"
 msgstr "Eiliškumas"
 
@@ -11353,11 +11353,11 @@ msgstr "Paketo maišos reikšmė"
 msgid "Package downloaded"
 msgstr "Paketas atsisiųstas"
 
-#: packages/admin/src/router.tsx:4062
+#: packages/admin/src/router.tsx:4063
 msgid "Page not found"
 msgstr "Puslapis nerastas"
 
-#: packages/admin/src/router.tsx:4190
+#: packages/admin/src/router.tsx:4191
 msgid "Page Not Found"
 msgstr "Puslapis nerastas"
 
@@ -11576,7 +11576,7 @@ msgstr "Viename puslapyje"
 msgid "Period"
 msgstr "Laikotarpis"
 
-#: packages/admin/src/components/ContentList.tsx:1851
+#: packages/admin/src/components/ContentList.tsx:1858
 msgid "Permanently delete \"{title}\"? This cannot be undone."
 msgstr "Visam laikui ištrinti „{title}“? Šio veiksmo atšaukti negalima."
 
@@ -11649,7 +11649,7 @@ msgid "Please enter a valid URL"
 msgstr "Įveskite galiojantį URL"
 
 #: packages/admin/src/components/WordPressImport.tsx:1251
-#: packages/admin/src/router.tsx:4038
+#: packages/admin/src/router.tsx:4039
 msgid "Plugin"
 msgstr "Įskiepis"
 
@@ -11687,8 +11687,8 @@ msgid "Plugin details"
 msgstr "Įskiepio informacija"
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:461
-#: packages/admin/src/router.tsx:3450
-#: packages/admin/src/router.tsx:3458
+#: packages/admin/src/router.tsx:3451
+#: packages/admin/src/router.tsx:3459
 msgid "Plugin Details"
 msgstr "Įskiepio informacija"
 
@@ -11713,7 +11713,7 @@ msgstr "Įskiepio klaida ({0})"
 msgid "Plugin installation requires explicit consent"
 msgstr "Norint įdiegti įskiepį, reikia aiškaus sutikimo"
 
-#: packages/admin/src/router.tsx:3442
+#: packages/admin/src/router.tsx:3443
 msgid "Plugin Marketplace"
 msgstr "Įskiepių prekyvietė"
 
@@ -11753,7 +11753,7 @@ msgid "Plugin Permissions"
 msgstr "Įskiepio leidimai"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:104
-#: packages/admin/src/router.tsx:3399
+#: packages/admin/src/router.tsx:3400
 msgid "Plugin Registry"
 msgstr "Įskiepių registras"
 
@@ -11762,8 +11762,8 @@ msgstr "Įskiepių registras"
 msgid "Plugin registry configuration error"
 msgstr "Įskiepių registro konfigūracijos klaida"
 
-#: packages/admin/src/router.tsx:3435
-#: packages/admin/src/router.tsx:3472
+#: packages/admin/src/router.tsx:3436
+#: packages/admin/src/router.tsx:3473
 msgid "Plugin registry is not configured."
 msgstr "Įskiepių registras nesukonfigūruotas."
 
@@ -11773,7 +11773,7 @@ msgid "Plugin responded with {0}: {text}"
 msgstr "Įskiepis grąžino atsakymą {0}: {text}"
 
 #: packages/admin/src/components/PluginSettings.tsx:38
-#: packages/admin/src/router.tsx:4023
+#: packages/admin/src/router.tsx:4024
 msgid "Plugin Settings"
 msgstr "Įskiepio nustatymai"
 
@@ -11806,7 +11806,7 @@ msgstr "Įskiepio valdiklio klaida"
 #: packages/admin/src/components/PluginManager.tsx:200
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
-#: packages/admin/src/router.tsx:3384
+#: packages/admin/src/router.tsx:3385
 msgid "Plugins"
 msgstr "Įskiepiai"
 
@@ -11895,7 +11895,7 @@ msgstr "Norėdami išeiti iš kodo rengyklės, paspauskite „Esc“."
 msgid "Press Space to pick up an image. Use the Arrow keys to move it, then press Space to drop it."
 msgstr "Paspauskite tarpo klavišą paveikslėliui paimti, rodyklių klavišais perkelkite jį į norimą vietą ir dar kartą paspauskite tarpą, kad padėtumėte."
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:496
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:500
 #: packages/admin/src/components/ContentSettingsPanel.tsx:426
 #: packages/admin/src/components/ContentTypeEditor.tsx:103
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:37
@@ -11905,7 +11905,7 @@ msgstr "Paspauskite tarpo klavišą paveikslėliui paimti, rodyklių klavišais 
 msgid "Preview"
 msgstr "Peržiūra"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:496
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:500
 msgid "Preview changes"
 msgstr "Peržiūrėti pakeitimus"
 
@@ -11922,7 +11922,7 @@ msgstr "Peržiūrėti juodraštį"
 msgid "Preview of {0}"
 msgstr "Peržiūra: {0}"
 
-#: packages/admin/src/router.tsx:1468
+#: packages/admin/src/router.tsx:1469
 msgid "Preview opens once your edits are saved"
 msgstr "Peržiūra atsivers išsaugojus pakeitimus"
 
@@ -11939,7 +11939,7 @@ msgid "Previous month"
 msgstr "Ankstesnis mėnuo"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:408
-#: packages/admin/src/components/ContentList.tsx:926
+#: packages/admin/src/components/ContentList.tsx:930
 #: packages/admin/src/components/ListPaginationFooter.tsx:110
 #: packages/admin/src/components/MediaPickerModal.tsx:1604
 msgid "Previous page"
@@ -12010,9 +12010,9 @@ msgstr "Paskelbimo data"
 msgid "visualEditing.publish"
 msgstr "Skelbti"
 
-#: packages/admin/src/components/ContentList.tsx:620
-#: packages/admin/src/components/ContentList.tsx:640
-#: packages/admin/src/components/ContentList.tsx:641
+#: packages/admin/src/components/ContentList.tsx:623
+#: packages/admin/src/components/ContentList.tsx:643
+#: packages/admin/src/components/ContentList.tsx:644
 #: packages/admin/src/components/ContentSettingsPanel.tsx:583
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1037
 #: packages/admin/src/lib/editor-sections.ts:31
@@ -12032,7 +12032,7 @@ msgstr "Skelbti pakeitimus?"
 msgid "visualEditing.publishFailed"
 msgstr "Nepavyko paskelbti. Patikrinkite savo leidimus ir bandykite dar kartą."
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:454
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:458
 #: packages/admin/src/components/ContentSettingsPanel.tsx:549
 msgid "Publish now"
 msgstr "Skelbti dabar"
@@ -12051,15 +12051,15 @@ msgid "visualEditing.published"
 msgstr "Paskelbta"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:226
-#: packages/admin/src/components/ContentList.tsx:1072
-#: packages/admin/src/components/ContentList.tsx:1083
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
+#: packages/admin/src/components/ContentList.tsx:1076
+#: packages/admin/src/components/ContentList.tsx:1087
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
 #: packages/admin/src/components/Dashboard.tsx:527
 #: packages/admin/src/components/revisions/RevisionList.tsx:268
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
-#: packages/admin/src/router.tsx:1990
+#: packages/admin/src/router.tsx:1991
 msgid "Published"
 msgstr "Paskelbta"
 
@@ -12068,7 +12068,7 @@ msgstr "Paskelbta"
 msgid "Published {0}"
 msgstr "Paskelbta {0}"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:433
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:437
 msgid "Published {liveSince}"
 msgstr "Paskelbta {liveSince}"
 
@@ -12100,7 +12100,7 @@ msgstr "Nepavyko patvirtinti leidėjo identifikatoriaus"
 msgid "Publisher release policy"
 msgstr "Leidėjo versijų išleidimo taisyklės"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:401
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:405
 msgid "Publishing"
 msgstr "Skelbimas"
 
@@ -12212,7 +12212,7 @@ msgid "Read your taxonomies and terms"
 msgstr "Skaityti jūsų taksonomijas ir terminus"
 
 #: packages/admin/src/components/EntryLockNotice.tsx:96
-#: packages/admin/src/router.tsx:2588
+#: packages/admin/src/router.tsx:2589
 msgid "Read-only"
 msgstr "Tik skaityti"
 
@@ -12303,7 +12303,7 @@ msgstr "Peradresuojama į prisijungimo puslapį..."
 #: packages/admin/src/components/settings/transfer/labels.ts:33
 #: packages/admin/src/components/settings/transfer/labels.ts:90
 #: packages/admin/src/components/Sidebar.tsx:529
-#: packages/admin/src/router.tsx:3570
+#: packages/admin/src/router.tsx:3571
 msgid "Redirects"
 msgstr "Peradresavimai"
 
@@ -12374,7 +12374,7 @@ msgstr "Registracija atšaukta arba baigėsi jai skirtas laikas. Bandykite dar k
 #: packages/admin/src/components/PluginManager.tsx:218
 #: packages/admin/src/components/PluginManager.tsx:463
 #: packages/admin/src/components/Sidebar.tsx:597
-#: packages/admin/src/router.tsx:3399
+#: packages/admin/src/router.tsx:3400
 msgid "Registry"
 msgstr "Registras"
 
@@ -12383,7 +12383,7 @@ msgstr "Registras"
 #: packages/admin/src/components/RelationsPanel.tsx:65
 #: packages/admin/src/components/settings/transfer/labels.ts:14
 #: packages/admin/src/components/settings/transfer/labels.ts:77
-#: packages/admin/src/router.tsx:3773
+#: packages/admin/src/router.tsx:3774
 msgid "Relations"
 msgstr "Ryšiai"
 
@@ -12407,7 +12407,7 @@ msgid "Release notes"
 msgstr "Versijos pastabos"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2613
+#: packages/admin/src/router.tsx:2614
 msgid "Reload"
 msgstr "Įkelti iš naujo"
 
@@ -12419,7 +12419,7 @@ msgstr "Atnaujinę „EmDash“, iš naujo įkelkite puslapį ir bandykite dar k
 msgid "Reload page"
 msgstr "Įkelti puslapį iš naujo"
 
-#: packages/admin/src/router.tsx:2604
+#: packages/admin/src/router.tsx:2605
 msgid "Reloading the admin"
 msgstr "Administravimo sąsaja įkeliama iš naujo"
 
@@ -12433,8 +12433,8 @@ msgid "visualEditing.removeImage"
 msgstr "Pašalinti"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5456
-#: packages/admin/src/components/ContentEditor.tsx:5522
+#: packages/admin/src/components/ContentEditor.tsx:5458
+#: packages/admin/src/components/ContentEditor.tsx:5524
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12455,7 +12455,7 @@ msgstr "Pašalinti"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4968
+#: packages/admin/src/components/ContentEditor.tsx:4970
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12473,8 +12473,8 @@ msgid "Remove {entry}"
 msgstr "Pašalinti „{entry}“"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5454
-#: packages/admin/src/components/ContentEditor.tsx:5520
+#: packages/admin/src/components/ContentEditor.tsx:5456
+#: packages/admin/src/components/ContentEditor.tsx:5522
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12537,7 +12537,7 @@ msgstr "Pašalinti prieigos raktą"
 msgid "Remove passkey?"
 msgstr "Pašalinti prieigos raktą?"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:473
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:477
 #: packages/admin/src/components/ContentSettingsPanel.tsx:671
 msgid "Remove schedule"
 msgstr "Atšaukti suplanuotą skelbimą"
@@ -12702,9 +12702,9 @@ msgstr "Pakeisti"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5411
-#: packages/admin/src/components/ContentEditor.tsx:5446
-#: packages/admin/src/components/ContentEditor.tsx:5512
+#: packages/admin/src/components/ContentEditor.tsx:5413
+#: packages/admin/src/components/ContentEditor.tsx:5448
+#: packages/admin/src/components/ContentEditor.tsx:5514
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12726,7 +12726,7 @@ msgstr "Pakeisti"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5410
+#: packages/admin/src/components/ContentEditor.tsx:5412
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12764,7 +12764,7 @@ msgstr "Pakeisti pradinį paveikslėlį?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Originalą galima pakeisti pasirinkus pradinį kraštinių santykį."
 
-#: packages/admin/src/components/ContentEditor.tsx:5003
+#: packages/admin/src/components/ContentEditor.tsx:5005
 msgid "Replace reference"
 msgstr "Pakeisti nuorodą į įrašą"
 
@@ -12832,7 +12832,7 @@ msgstr "Saugykla"
 msgid "Request a new link"
 msgstr "Gauti naują nuorodą"
 
-#: packages/admin/src/lib/api/client.ts:379
+#: packages/admin/src/lib/api/client.ts:381
 msgid "Request failed"
 msgstr "Užklausa nepavyko"
 
@@ -12863,11 +12863,11 @@ msgstr "Būtina pritaikymui neįgaliesiems. Apibūdina paveikslėlį ekrano skai
 msgid "Requires EmDash {0}"
 msgstr "Reikia „EmDash“ {0}"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:464
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:468
 msgid "Reschedule"
 msgstr "Keisti suplanuotą laiką"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:252
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:254
 msgid "Rescheduled"
 msgstr "Suplanuotas laikas pakeistas"
 
@@ -12938,7 +12938,7 @@ msgstr "Keiskite apkirpimo srities dydį nuo viršutinio kairiojo kampo naudodam
 msgid "Resize crop from top-right corner. Use the Arrow keys to resize."
 msgstr "Keiskite apkirpimo srities dydį nuo viršutinio dešiniojo kampo naudodami rodyklių klavišus."
 
-#: packages/admin/src/components/ContentEditor.tsx:3615
+#: packages/admin/src/components/ContentEditor.tsx:3617
 msgid "Resize settings panel"
 msgstr "Keisti nustatymų skydelio dydį"
 
@@ -12969,7 +12969,7 @@ msgstr "Tikrinamas leidėjo identifikatorius..."
 msgid "Restart numbering"
 msgstr "Pradėti numeravimą iš naujo"
 
-#: packages/admin/src/components/ContentList.tsx:1837
+#: packages/admin/src/components/ContentList.tsx:1844
 #: packages/admin/src/components/revisions/RevisionRestoreDialog.tsx:141
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:240
 msgid "Restore"
@@ -13009,7 +13009,7 @@ msgid "Retired"
 msgstr "Nebenaudojama"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:4982
+#: packages/admin/src/components/ContentEditor.tsx:4984
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13026,7 +13026,7 @@ msgstr "Nebenaudojama"
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:122
 #: packages/admin/src/lib/content-editor-panels.tsx:319
-#: packages/admin/src/router.tsx:4178
+#: packages/admin/src/router.tsx:4179
 #: packages/admin/src/routes/byline-schema.tsx:264
 #: packages/admin/src/routes/calendar.tsx:319
 msgid "Retry"
@@ -13077,7 +13077,7 @@ msgstr "Bandoma dar kartą…"
 msgid "Reusable content blocks you can insert into any content"
 msgstr "Daugkartinio naudojimo blokai, kuriuos galite įterpti į bet kokį turinį"
 
-#: packages/admin/src/router.tsx:2040
+#: packages/admin/src/router.tsx:2041
 msgid "Reverted to published version"
 msgstr "Grąžinta paskelbta versija"
 
@@ -13294,7 +13294,7 @@ msgstr "Išsaugoti („Enter“)"
 msgid "Save alt text"
 msgstr "Išsaugoti alternatyvųjį tekstą"
 
-#: packages/admin/src/components/ContentEditor.tsx:3210
+#: packages/admin/src/components/ContentEditor.tsx:3212
 msgid "Save anyway"
 msgstr "Vis tiek išsaugoti"
 
@@ -13319,7 +13319,7 @@ msgstr "Prieš paskelbiant išsaugoti turinį kaip juodraštį"
 msgid "Save date"
 msgstr "Išsaugoti datą"
 
-#: packages/admin/src/components/ContentEditor.tsx:3425
+#: packages/admin/src/components/ContentEditor.tsx:3427
 #: packages/admin/src/components/ContentSettingsPanel.tsx:749
 msgid "Save draft"
 msgstr "Išsaugoti juodraštį"
@@ -13360,8 +13360,8 @@ msgstr "Išsaugoti nustatymus"
 msgid "visualEditing.saved"
 msgstr "Išsaugota"
 
-#: packages/admin/src/components/ContentEditor.tsx:3531
-#: packages/admin/src/components/ContentEditor.tsx:3540
+#: packages/admin/src/components/ContentEditor.tsx:3533
+#: packages/admin/src/components/ContentEditor.tsx:3542
 #: packages/admin/src/components/SaveButton.tsx:53
 msgid "Saved"
 msgstr "Išsaugota"
@@ -13384,8 +13384,8 @@ msgid "Saving creates a draft that stays off the site. You can publish it after 
 msgstr "Išsaugojus sukuriamas juodraštis, kurio svetainės lankytojai nemato. Pirmą kartą išsaugoję galėsite jį paskelbti."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:558
-#: packages/admin/src/components/ContentEditor.tsx:3528
-#: packages/admin/src/components/ContentEditor.tsx:3533
+#: packages/admin/src/components/ContentEditor.tsx:3530
+#: packages/admin/src/components/ContentEditor.tsx:3535
 #: packages/admin/src/components/FieldEditor.tsx:1832
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
@@ -13444,19 +13444,19 @@ msgstr "Suplanuota data"
 msgid "Schedule publication"
 msgstr "Suplanuoti skelbimą"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:236
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:238
 msgid "Schedule removed"
 msgstr "Suplanuotas skelbimas atšauktas"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:44
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:420
-#: packages/admin/src/components/ContentList.tsx:1074
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:424
+#: packages/admin/src/components/ContentList.tsx:1078
 #: packages/admin/src/components/ContentStatusBadge.tsx:63
-#: packages/admin/src/router.tsx:2088
+#: packages/admin/src/router.tsx:2089
 msgid "Scheduled"
 msgstr "Suplanuota"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:438
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:442
 msgid "Scheduled changes"
 msgstr "Suplanuoti pakeitimai"
 
@@ -13548,12 +13548,12 @@ msgid "Search"
 msgstr "Paieška"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:579
+#: packages/admin/src/components/ContentList.tsx:582
 msgid "Search {0}"
 msgstr "Ieškoti: {0}"
 
 #. placeholder {0}: inlineLabel(collectionLabel, lingui.locale)
-#: packages/admin/src/components/ContentList.tsx:578
+#: packages/admin/src/components/ContentList.tsx:581
 msgid "Search {0}..."
 msgstr "Ieškoti: {0}..."
 
@@ -13630,7 +13630,7 @@ msgstr "Paieškos sistemos gali indeksuoti šią svetainę. Norėdami ją vėl p
 msgid "Search failed"
 msgstr "Paieška nepavyko"
 
-#: packages/admin/src/components/editor/LinkDestinationInput.tsx:352
+#: packages/admin/src/components/editor/LinkDestinationInput.tsx:354
 msgid "Search failed. Check your connection and try again."
 msgstr "Paieška nepavyko. Patikrinkite ryšį ir bandykite dar kartą."
 
@@ -13664,8 +13664,8 @@ msgstr "Ieškoti arba kurti: {label}"
 msgid "Search or create {label}…"
 msgstr "Ieškoti arba kurti: {label}…"
 
-#: packages/admin/src/components/editor/LinkDestinationInput.tsx:282
-#: packages/admin/src/components/editor/LinkDestinationInput.tsx:283
+#: packages/admin/src/components/editor/LinkDestinationInput.tsx:284
+#: packages/admin/src/components/editor/LinkDestinationInput.tsx:285
 msgid "Search or type a URL"
 msgstr "Ieškokite arba įveskite URL"
 
@@ -13776,7 +13776,7 @@ msgstr "Skilties pavadinimas"
 #: packages/admin/src/components/settings/transfer/labels.ts:32
 #: packages/admin/src/components/settings/transfer/labels.ts:93
 #: packages/admin/src/components/Sidebar.tsx:543
-#: packages/admin/src/router.tsx:3577
+#: packages/admin/src/router.tsx:3578
 msgid "Sections"
 msgstr "Skiltys"
 
@@ -13792,7 +13792,7 @@ msgstr "Apsaugokite savo paskyrą"
 #: packages/admin/src/components/Settings.tsx:90
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
-#: packages/admin/src/router.tsx:3239
+#: packages/admin/src/router.tsx:3240
 msgid "Security"
 msgstr "Saugumas"
 
@@ -13830,11 +13830,11 @@ msgid "Security error. Make sure you're on a secure connection."
 msgstr "Saugumo klaida. Įsitikinkite, kad naudojate saugų ryšį."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:263
-#: packages/admin/src/components/Header.tsx:114
+#: packages/admin/src/components/Header.tsx:120
 #: packages/admin/src/components/Settings.tsx:86
 #: packages/admin/src/components/settings/SecuritySettings.tsx:93
 #: packages/admin/src/components/settings/SecuritySettings.tsx:115
-#: packages/admin/src/router.tsx:3238
+#: packages/admin/src/router.tsx:3239
 msgid "Security Settings"
 msgstr "Saugumo nustatymai"
 
@@ -13855,16 +13855,16 @@ msgid "Select"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5410
-#: packages/admin/src/components/ContentEditor.tsx:5471
-#: packages/admin/src/components/ContentEditor.tsx:5532
+#: packages/admin/src/components/ContentEditor.tsx:5412
+#: packages/admin/src/components/ContentEditor.tsx:5473
+#: packages/admin/src/components/ContentEditor.tsx:5534
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Select {label}"
 msgstr "Pasirinkti „{label}“"
 
-#: packages/admin/src/components/ContentList.tsx:1582
+#: packages/admin/src/components/ContentList.tsx:1588
 msgid "Select {title}"
 msgstr "Pasirinkti „{title}“"
 
@@ -13898,7 +13898,7 @@ msgid "Select a release before verifying it"
 msgstr "Prieš tikrindami pasirinkite versiją"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:354
-#: packages/admin/src/components/ContentList.tsx:789
+#: packages/admin/src/components/ContentList.tsx:792
 msgid "Select all on this page"
 msgstr "Pasirinkti viską šiame puslapyje"
 
@@ -13906,7 +13906,7 @@ msgstr "Pasirinkti viską šiame puslapyje"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "Pasirinkite ir sukonfigūruokite teikėją, kuris pristatys visus siunčiamus el. laiškus."
 
-#: packages/admin/src/components/ContentEditor.tsx:5006
+#: packages/admin/src/components/ContentEditor.tsx:5008
 msgid "Select at least one entry."
 msgstr "Pasirinkite bent vieną įrašą."
 
@@ -13939,8 +13939,8 @@ msgstr "Pasirinkti svetainės piktogramą"
 msgid "Select Favicon"
 msgstr "Pasirinkti svetainės piktogramą"
 
-#: packages/admin/src/components/ContentEditor.tsx:5473
-#: packages/admin/src/components/ContentEditor.tsx:5538
+#: packages/admin/src/components/ContentEditor.tsx:5475
+#: packages/admin/src/components/ContentEditor.tsx:5540
 #: packages/admin/src/components/MediaPickerModal.tsx:237
 msgid "Select file"
 msgstr "Pasirinkti failą"
@@ -13990,7 +13990,7 @@ msgstr ""
 msgid "Select text within one paragraph to comment on it"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:722
+#: packages/admin/src/components/ContentList.tsx:725
 msgid "Select up to 50 posts at a time."
 msgstr "Vienu metu pasirinkite iki 50 įrašų."
 
@@ -14043,7 +14043,7 @@ msgstr ""
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:219
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:241
-#: packages/admin/src/router.tsx:3263
+#: packages/admin/src/router.tsx:3264
 msgid "Self-Signup Domains"
 msgstr "Domenai su savarankiška registracija"
 
@@ -14109,7 +14109,7 @@ msgstr "Siunčiama..."
 #: packages/admin/src/components/ContentTypeEditor.tsx:689
 #: packages/admin/src/components/Settings.tsx:68
 #: packages/admin/src/lib/editor-sections.ts:37
-#: packages/admin/src/router.tsx:3375
+#: packages/admin/src/router.tsx:3376
 msgid "SEO"
 msgstr "SEO"
 
@@ -14120,7 +14120,7 @@ msgid "SEO settings"
 msgstr "SEO nustatymai"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:126
-#: packages/admin/src/router.tsx:3374
+#: packages/admin/src/router.tsx:3375
 msgid "SEO Settings"
 msgstr "SEO nustatymai"
 
@@ -14163,9 +14163,9 @@ msgstr "Nustatyti rolę"
 msgid "Set to 0 to never close comments automatically."
 msgstr "Įveskite 0, jei norite visada leisti komentuoti."
 
-#: packages/admin/src/components/ContentList.tsx:662
-#: packages/admin/src/components/ContentList.tsx:682
-#: packages/admin/src/components/ContentList.tsx:683
+#: packages/admin/src/components/ContentList.tsx:665
+#: packages/admin/src/components/ContentList.tsx:685
+#: packages/admin/src/components/ContentList.tsx:686
 msgid "Set to draft"
 msgstr "Paversti juodraščiu"
 
@@ -14196,14 +14196,14 @@ msgid "Setting up..."
 msgstr "Ruošiama..."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:247
-#: packages/admin/src/components/ContentEditor.tsx:3392
+#: packages/admin/src/components/ContentEditor.tsx:3394
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
-#: packages/admin/src/components/Header.tsx:122
+#: packages/admin/src/components/Header.tsx:128
 #: packages/admin/src/components/PluginManager.tsx:546
 #: packages/admin/src/components/Settings.tsx:47
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1878
-#: packages/admin/src/router.tsx:3219
+#: packages/admin/src/router.tsx:3220
 msgid "Settings"
 msgstr "Nustatymai"
 
@@ -14266,8 +14266,8 @@ msgstr "Rodyti {label}"
 msgid "Show changes"
 msgstr "Rodyti pakeitimus"
 
-#: packages/admin/src/components/ContentEditor.tsx:3072
-#: packages/admin/src/components/ContentEditor.tsx:3073
+#: packages/admin/src/components/ContentEditor.tsx:3074
+#: packages/admin/src/components/ContentEditor.tsx:3075
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:71
 msgid "Show comments"
 msgstr ""
@@ -14335,7 +14335,7 @@ msgstr "Rodo naujo įrašo kūrimo mygtuką"
 
 #: packages/admin/src/components/Settings.tsx:142
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:80
-#: packages/admin/src/router.tsx:3324
+#: packages/admin/src/router.tsx:3325
 msgid "Sidebars"
 msgstr "Šoninės juostos"
 
@@ -14541,7 +14541,7 @@ msgstr "Praleista"
 #: packages/admin/src/components/BylineFieldEditor.tsx:360
 #: packages/admin/src/components/BylineFormDialog.tsx:425
 #: packages/admin/src/components/BylineFormDialog.tsx:428
-#: packages/admin/src/components/ContentEditor.tsx:2918
+#: packages/admin/src/components/ContentEditor.tsx:2920
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1020
 #: packages/admin/src/components/ContentTypeEditor.tsx:133
 #: packages/admin/src/components/ContentTypeEditor.tsx:507
@@ -14614,7 +14614,7 @@ msgstr "smtp.example.com"
 
 #: packages/admin/src/components/Settings.tsx:62
 #: packages/admin/src/components/settings/SocialSettings.tsx:89
-#: packages/admin/src/router.tsx:3360
+#: packages/admin/src/router.tsx:3361
 msgid "Social Links"
 msgstr "Socialinių tinklų nuorodos"
 
@@ -14631,7 +14631,7 @@ msgstr "Socialinių tinklų profilių nuorodos"
 msgid "Social Profiles"
 msgstr "Socialinių tinklų profiliai"
 
-#: packages/admin/src/router.tsx:3359
+#: packages/admin/src/router.tsx:3360
 msgid "Social Settings"
 msgstr "Socialinių tinklų nustatymai"
 
@@ -14676,7 +14676,7 @@ msgstr "Kai kurioms medijos nuorodoms nepavyko rasti atitinkamų failų"
 msgid "Some references point to content that is not in the package"
 msgstr "Kai kurios nuorodos veda į turinį, kurio pakete nėra"
 
-#: packages/admin/src/router.tsx:1278
+#: packages/admin/src/router.tsx:1279
 msgid "Someone"
 msgstr "Kažkas"
 
@@ -14685,19 +14685,19 @@ msgstr "Kažkas"
 msgid "Something went wrong"
 msgstr "Įvyko klaida"
 
-#: packages/admin/src/components/ContentList.tsx:1373
+#: packages/admin/src/components/ContentList.tsx:1377
 msgid "Sort"
 msgstr "Rikiuoti"
 
-#: packages/admin/src/components/ContentList.tsx:1394
+#: packages/admin/src/components/ContentList.tsx:1398
 msgid "Sort by"
 msgstr "Rikiuoti pagal"
 
-#: packages/admin/src/components/ContentList.tsx:1375
+#: packages/admin/src/components/ContentList.tsx:1379
 msgid "Sort by {label}, ascending"
 msgstr "Rikiuoti didėjančia tvarka pagal {label}"
 
-#: packages/admin/src/components/ContentList.tsx:1376
+#: packages/admin/src/components/ContentList.tsx:1380
 msgid "Sort by {label}, descending"
 msgstr "Rikiuoti mažėjančia tvarka pagal {label}"
 
@@ -14796,8 +14796,8 @@ msgstr "Pradėkite nuo šablono pavyzdinių įrašų ir puslapių. Rekomenduojam
 msgid "Start writing with plain text"
 msgstr "Pradėkite rašyti paprastąjį tekstą"
 
-#: packages/admin/src/components/ContentEditor.tsx:4241
-#: packages/admin/src/components/ContentEditor.tsx:4265
+#: packages/admin/src/components/ContentEditor.tsx:4243
+#: packages/admin/src/components/ContentEditor.tsx:4267
 #: packages/admin/src/components/PortableTextEditor.tsx:2282
 msgid "Start writing, or type '/' for commands"
 msgstr "Pradėkite rašyti arba įveskite „/“, kad pamatytumėte komandas"
@@ -14827,13 +14827,13 @@ msgstr "STARTTLS"
 msgid "STARTTLS (port 587)"
 msgstr "STARTTLS (587 prievadas)"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:340
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:344
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:100
 msgid "State"
 msgstr "Būsena"
 
-#: packages/admin/src/components/ContentList.tsx:510
-#: packages/admin/src/components/ContentList.tsx:810
+#: packages/admin/src/components/ContentList.tsx:513
+#: packages/admin/src/components/ContentList.tsx:813
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
 #: packages/admin/src/components/Redirects.tsx:841
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
@@ -15030,7 +15030,7 @@ msgstr "Vertimo kalba"
 #: packages/admin/src/components/settings/transfer/labels.ts:13
 #: packages/admin/src/components/TaxonomySidebar.tsx:989
 #: packages/admin/src/lib/editor-sections.ts:36
-#: packages/admin/src/router.tsx:3548
+#: packages/admin/src/router.tsx:3549
 msgid "Taxonomies"
 msgstr "Taksonomijos"
 
@@ -15166,7 +15166,7 @@ msgstr "laukas „{0}“ kolekcijoje „{1}“, kuriame rodomi į šį įrašą 
 msgid "the {0} field on {1}, which picks entries it links to"
 msgstr "laukas „{0}“ kolekcijoje „{1}“, kuriame pasirenkami susiję įrašai"
 
-#: packages/admin/src/router.tsx:1211
+#: packages/admin/src/router.tsx:1212
 msgid "The admin was updated"
 msgstr "Administravimo sąsaja atnaujinta"
 
@@ -15437,7 +15437,7 @@ msgstr "Paketo turinys bus įrašytas į šią svetainę. Pradėto importo atša
 msgid "The package’s file index is not valid."
 msgstr "Paketo failų rodyklė netinkama."
 
-#: packages/admin/src/router.tsx:4192
+#: packages/admin/src/router.tsx:4193
 msgid "The page you're looking for doesn't exist."
 msgstr "Puslapio, kurio ieškote, nėra."
 
@@ -15457,16 +15457,16 @@ msgstr "Nepavyko parodyti įskiepio lauko valdiklio."
 msgid "The plugin has not saved these changes. Review them before updating the editor."
 msgstr "Įskiepis šių pakeitimų neišsaugojo. Prieš atnaujindami rengyklę juos peržiūrėkite."
 
-#: packages/admin/src/components/ContentEditor.tsx:2861
+#: packages/admin/src/components/ContentEditor.tsx:2862
 msgid "The plugin proposed a value this editor can't load."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:2866
+#: packages/admin/src/components/ContentEditor.tsx:2867
 msgid "The plugin result has formatting this editor can't show, so it wasn't applied."
 msgstr "Įskiepio rezultatas nepritaikytas, nes rengyklė negali parodyti jame naudojamo formatavimo."
 
 #: packages/admin/src/components/ContentEditor.tsx:2031
-#: packages/admin/src/components/ContentEditor.tsx:2855
+#: packages/admin/src/components/ContentEditor.tsx:2856
 msgid "The plugin result is stale because the editor changed while it was working."
 msgstr "Įskiepio rezultatas paseno, nes jam veikiant pasikeitė rengyklės turinys."
 
@@ -15508,7 +15508,7 @@ msgstr "Jau pridėtas pavyzdinis turinys išsaugotas. Tęskite, kad pridėtumėt
 msgid "The saved media ID may not work in shared links. Save the image URL to use this file for sharing."
 msgstr "Išsaugotas medijos ID gali netikti bendrinimo nuorodoms. Norėdami bendrinti šį failą, išsaugokite paveikslėlio URL."
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:239
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:241
 msgid "The scheduled changes to {title} stay as a draft."
 msgstr "Suplanuoti įrašo „{title}“ pakeitimai liks juodraštyje."
 
@@ -15592,7 +15592,7 @@ msgstr "Tema"
 msgid "Theme \"{id}\" not found"
 msgstr "Tema „{id}“ nerasta"
 
-#: packages/admin/src/router.tsx:3499
+#: packages/admin/src/router.tsx:3500
 msgid "Theme Details"
 msgstr "Temos informacija"
 
@@ -15601,7 +15601,7 @@ msgstr "Temos informacija"
 msgid "Theme ID: {0}"
 msgstr "Temos ID: {0}"
 
-#: packages/admin/src/router.tsx:3491
+#: packages/admin/src/router.tsx:3492
 msgid "Theme Marketplace"
 msgstr "Temų prekyvietė"
 
@@ -15641,7 +15641,7 @@ msgstr ""
 msgid "These tools remain disabled after installation until you explicitly enable agent access."
 msgstr "Įdiegus šie įrankiai bus išjungti, kol patys suteiksite agentams prieigą."
 
-#: packages/admin/src/router.tsx:1281
+#: packages/admin/src/router.tsx:1282
 msgid "They changed its publishing or schedule, or replaced its draft."
 msgstr "Buvo pakeista paskelbimo būsena ar laikas arba juodraštis pakeistas kitu."
 
@@ -15740,24 +15740,24 @@ msgstr "Tai nepanašu į galiojantį perkėlimo raktą. Sugeneruokite įskiepyje
 msgid "This domain is already in the list. Enter a different one."
 msgstr "Šis domenas jau yra sąraše. Įveskite kitą."
 
-#: packages/admin/src/components/ContentEditor.tsx:3200
+#: packages/admin/src/components/ContentEditor.tsx:3202
 msgid "This entry changed somewhere else after you opened it."
 msgstr "Jums atidarius šį įrašą, jis buvo pakeistas kitur."
 
 #: packages/admin/src/components/ContentEditor.tsx:2520
-#: packages/admin/src/router.tsx:1584
+#: packages/admin/src/router.tsx:1585
 msgid "This entry changed somewhere else. Save anyway, or reload to get the newer version."
 msgstr "Šis įrašas buvo pakeistas kitur. Galite vis tiek išsaugoti arba įkelti iš naujo ir gauti naujesnę versiją."
 
-#: packages/admin/src/router.tsx:2575
+#: packages/admin/src/router.tsx:2576
 msgid "This entry doesn't exist or isn't published. Your role can only view published content."
 msgstr "Šio įrašo nėra arba jis nepaskelbtas. Jūsų rolė leidžia peržiūrėti tik paskelbtą turinį."
 
-#: packages/admin/src/router.tsx:2576
+#: packages/admin/src/router.tsx:2577
 msgid "This entry doesn't exist or was deleted."
 msgstr "Šio įrašo nėra arba jis buvo ištrintas."
 
-#: packages/admin/src/components/editor/LinkDestinationInput.tsx:234
+#: packages/admin/src/components/editor/LinkDestinationInput.tsx:236
 msgid "This entry has no URL until it is published. Paste a URL instead."
 msgstr "Kol įrašas nepaskelbtas, jis neturi URL. Vietoj to įklijuokite nuorodą."
 
@@ -15765,7 +15765,7 @@ msgstr "Kol įrašas nepaskelbtas, jis neturi URL. Vietoj to įklijuokite nuorod
 msgid "This entry is open somewhere else"
 msgstr "Įrašas atvertas kitur"
 
-#: packages/admin/src/components/ContentEditor.tsx:3187
+#: packages/admin/src/components/ContentEditor.tsx:3189
 msgid "This entry is read-only because its schema uses field types this version of EmDash does not support."
 msgstr "Šį įrašą galima tik skaityti, nes jo schemoje yra laukų tipų, kurių ši „EmDash“ versija nepalaiko."
 
@@ -15773,11 +15773,11 @@ msgstr "Šį įrašą galima tik skaityti, nes jo schemoje yra laukų tipų, kur
 msgid "This entry is still loading."
 msgstr "Įrašas dar įkeliamas."
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:409
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:413
 msgid "This entry was due {lateness} but hasn't published. Scheduled publishing may not be running."
 msgstr "Šis įrašas jau turėjo būti paskelbtas ({lateness}). Gali būti, kad suplanuotas skelbimas neveikia."
 
-#: packages/admin/src/router.tsx:2625
+#: packages/admin/src/router.tsx:2626
 msgid "This entry was moved to Trash or deleted"
 msgstr "Įrašas perkeltas į šiukšlinę arba ištrintas"
 
@@ -15789,8 +15789,8 @@ msgstr "Įrašas perkeltas į šiukšlinę arba ištrintas. Pakeitimai liko šia
 msgid "This export is large"
 msgstr "Eksportuojama daug duomenų"
 
-#: packages/admin/src/components/ContentEditor.tsx:4041
-#: packages/admin/src/components/ContentEditor.tsx:4049
+#: packages/admin/src/components/ContentEditor.tsx:4043
+#: packages/admin/src/components/ContentEditor.tsx:4051
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:478
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "Šioje „EmDash“ versijoje šio lauko redaguoti negalima."
@@ -15816,7 +15816,7 @@ msgstr "Šiame lauke {mimeType} failai neleidžiami."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Šiame lauke turi būti sąrašas. Išsaugota reikšmė išliks, kol nepakeisite jos tuščiu sąrašu (tuomet ji bus ištrinta). Pirmiausia nukopijuokite tai, ko gali prireikti."
 
-#: packages/admin/src/components/ContentEditor.tsx:5544
+#: packages/admin/src/components/ContentEditor.tsx:5546
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "Šis laukas privalomas"
@@ -15883,7 +15883,7 @@ msgstr "Importas pradėtas naudojant kitą paketą. Dar kartą pasirinkite tą p
 msgid "This is the thread's only comment, so deleting it deletes the thread too. This action cannot be undone."
 msgstr ""
 
-#: packages/admin/src/components/editor/LinkDestinationInput.tsx:345
+#: packages/admin/src/components/editor/LinkDestinationInput.tsx:347
 msgid "This link can't be used. Enter a web address, such as https://example.com."
 msgstr "Ši nuoroda netinka. Įveskite žiniatinklio adresą, pvz., https://example.com."
 
@@ -16155,9 +16155,9 @@ msgstr "Laikas rodomas pagal {zoneName} laiko juostą. Jūsų naršyklėje naudo
 msgid "Timezone"
 msgstr "Laiko juosta"
 
-#: packages/admin/src/components/ContentList.tsx:509
-#: packages/admin/src/components/ContentList.tsx:799
-#: packages/admin/src/components/ContentList.tsx:970
+#: packages/admin/src/components/ContentList.tsx:512
+#: packages/admin/src/components/ContentList.tsx:802
+#: packages/admin/src/components/ContentList.tsx:974
 #: packages/admin/src/components/SectionEditor.tsx:254
 #: packages/admin/src/components/Sections.tsx:258
 #: packages/admin/src/components/Widgets.tsx:978
@@ -16256,7 +16256,7 @@ msgstr "Stebėkite, kur turinyje naudojami medijos failai."
 #: packages/admin/src/components/Settings.tsx:132
 #: packages/admin/src/components/settings/TransferSettings.tsx:46
 #: packages/admin/src/components/settings/TransferSettings.tsx:79
-#: packages/admin/src/router.tsx:3310
+#: packages/admin/src/router.tsx:3311
 msgid "Transfer"
 msgstr "Perkėlimas"
 
@@ -16285,7 +16285,7 @@ msgstr "Verčiama..."
 #: packages/admin/src/components/MenuEditor.tsx:211
 #: packages/admin/src/components/TaxonomyManager.tsx:1173
 #: packages/admin/src/components/TaxonomySidebar.tsx:870
-#: packages/admin/src/router.tsx:2131
+#: packages/admin/src/router.tsx:2132
 msgid "Translation created"
 msgstr "Vertimas sukurtas"
 
@@ -16294,7 +16294,7 @@ msgstr "Vertimas sukurtas"
 msgid "Translations"
 msgstr "Vertimai"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:373
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:377
 msgid "Translations:"
 msgstr "Vertimai:"
 
@@ -16306,11 +16306,11 @@ msgstr "šiukšlinė"
 #: packages/admin/src/components/comments/CommentInbox.tsx:281
 #: packages/admin/src/components/comments/CommentInbox.tsx:322
 #: packages/admin/src/components/comments/CommentInbox.tsx:600
-#: packages/admin/src/components/ContentList.tsx:563
+#: packages/admin/src/components/ContentList.tsx:566
 msgid "Trash"
 msgstr "Šiukšlinė"
 
-#: packages/admin/src/components/ContentList.tsx:993
+#: packages/admin/src/components/ContentList.tsx:997
 msgid "Trash is empty"
 msgstr "Šiukšlinė tuščia"
 
@@ -16318,7 +16318,7 @@ msgstr "Šiukšlinė tuščia"
 msgid "Trash is empty."
 msgstr "Šiukšlinė tuščia."
 
-#: packages/admin/src/components/ContentList.tsx:1023
+#: packages/admin/src/components/ContentList.tsx:1027
 msgid "Trash pagination"
 msgstr "Šiukšlinės puslapiai"
 
@@ -16366,7 +16366,7 @@ msgstr "Bandyti dar kartą"
 msgid "Try Again"
 msgstr "Bandyti dar kartą"
 
-#: packages/admin/src/router.tsx:1469
+#: packages/admin/src/router.tsx:1470
 msgid "Try again in a moment."
 msgstr "Po akimirkos bandykite dar kartą."
 
@@ -16585,8 +16585,8 @@ msgstr "Bevardis prieigos raktas"
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
-#: packages/admin/src/components/ContentList.tsx:1133
-#: packages/admin/src/components/ContentList.tsx:1139
+#: packages/admin/src/components/ContentList.tsx:1137
+#: packages/admin/src/components/ContentList.tsx:1143
 #: packages/admin/src/components/editorial/MarginComments.tsx:1007
 #: packages/admin/src/components/editorial/MarginComments.tsx:1011
 #: packages/admin/src/components/editorial/mentions.tsx:135
@@ -16609,7 +16609,7 @@ msgstr "Atšaukti paskelbimą: {itemLabel}"
 msgid "Unpublish {itemLabel}?"
 msgstr ""
 
-#: packages/admin/src/router.tsx:2015
+#: packages/admin/src/router.tsx:2016
 msgid "Unpublished"
 msgstr "Nepaskelbta"
 
@@ -16631,8 +16631,8 @@ msgstr "Neišspręstas priskyrimas"
 msgid "visualEditing.unsaved"
 msgstr "Neišsaugota"
 
-#: packages/admin/src/components/ContentEditor.tsx:3530
-#: packages/admin/src/components/ContentEditor.tsx:3539
+#: packages/admin/src/components/ContentEditor.tsx:3532
+#: packages/admin/src/components/ContentEditor.tsx:3541
 msgid "Unsaved changes"
 msgstr "Neišsaugoti pakeitimai"
 
@@ -16640,7 +16640,7 @@ msgstr "Neišsaugoti pakeitimai"
 msgid "Unsaved content may leave your site"
 msgstr "Neišsaugotas turinys gali būti perduotas už svetainės ribų"
 
-#: packages/admin/src/router.tsx:2100
+#: packages/admin/src/router.tsx:2101
 msgid "Unscheduled"
 msgstr "Paskelbimo laikas atšauktas"
 
@@ -16655,7 +16655,7 @@ msgid "Unsupported widget element type: {0}"
 msgstr "Nepalaikomas valdiklio elemento tipas: {0}"
 
 #. placeholder {0}: formatter.format(to)
-#: packages/admin/src/components/ContentList.tsx:1203
+#: packages/admin/src/components/ContentList.tsx:1207
 msgid "Until {0}"
 msgstr "Iki {0}"
 
@@ -16665,7 +16665,7 @@ msgstr "Iki {0}"
 msgid "Untitled"
 msgstr "Be pavadinimo"
 
-#: packages/admin/src/components/ContentEditor.tsx:5370
+#: packages/admin/src/components/ContentEditor.tsx:5372
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Failas be pavadinimo"
@@ -16737,7 +16737,7 @@ msgstr "Atnaujinkite šią peradresavimo taisyklę."
 msgid "Update to v{0}"
 msgstr "Atnaujinti į v{0}"
 
-#: packages/admin/src/components/ContentList.tsx:1082
+#: packages/admin/src/components/ContentList.tsx:1086
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
 #: packages/admin/src/components/RegistryPluginDetail.tsx:581
@@ -17004,7 +17004,7 @@ msgstr "Įveskite URL su atpažįstamu paveikslėlio plėtiniu, pvz., .jpg arba 
 msgid "Use another device"
 msgstr "Naudoti kitą įrenginį"
 
-#: packages/admin/src/components/ContentList.tsx:1277
+#: packages/admin/src/components/ContentList.tsx:1281
 msgid "Use as end date"
 msgstr "Naudoti kaip pabaigos datą"
 
@@ -17046,7 +17046,7 @@ msgstr "Naudojamas kaip numatytasis „Open Graph“ paveikslėlis, kai puslapis
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Naudojamas kaip identifikatorius. Galimos tik mažosios raidės, skaitmenys ir pabraukimo brūkšniai."
 
-#: packages/admin/src/components/ContentEditor.tsx:4455
+#: packages/admin/src/components/ContentEditor.tsx:4457
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "Pagrindinis įrašo paveikslėlis, rodomas įrašų sąrašuose ir įrašo viršuje"
 
@@ -17070,7 +17070,7 @@ msgstr "Skirta skilčiai atpažinti. Galimos tik mažosios raidės, skaitmenys i
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:254
 #: packages/admin/src/components/Header.tsx:47
-#: packages/admin/src/components/Header.tsx:102
+#: packages/admin/src/components/Header.tsx:108
 #: packages/admin/src/components/users/UserList.tsx:97
 msgid "User"
 msgstr "Naudotojas"
@@ -17108,7 +17108,7 @@ msgstr "Naudotojo vardas"
 #: packages/admin/src/components/AdminCommandPalette.tsx:223
 #: packages/admin/src/components/Sidebar.tsx:585
 #: packages/admin/src/components/users/UserList.tsx:64
-#: packages/admin/src/router.tsx:3599
+#: packages/admin/src/router.tsx:3600
 msgid "Users"
 msgstr "Naudotojai"
 
@@ -17232,7 +17232,7 @@ msgstr "Nepavyko įkelti vaizdo įrašo. Bandykite dar kartą."
 msgid "View email provider status and send test emails"
 msgstr "Peržiūrėti el. pašto paslaugos būseną ir siųsti bandomuosius laiškus"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:506
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:510
 msgid "View live"
 msgstr "Peržiūrėti svetainėje"
 
@@ -17241,7 +17241,7 @@ msgstr "Peržiūrėti svetainėje"
 msgid "View mode"
 msgstr "Peržiūros veiksena"
 
-#: packages/admin/src/components/ContentList.tsx:1665
+#: packages/admin/src/components/ContentList.tsx:1672
 msgid "View published"
 msgstr "Peržiūrėti paskelbtą versiją"
 
@@ -17249,8 +17249,8 @@ msgstr "Peržiūrėti paskelbtą versiją"
 msgid "View setup"
 msgstr "Peržiūrėti sąranką"
 
-#: packages/admin/src/components/Header.tsx:78
-#: packages/admin/src/components/Header.tsx:80
+#: packages/admin/src/components/Header.tsx:83
+#: packages/admin/src/components/Header.tsx:86
 msgid "View Site"
 msgstr "Peržiūrėti svetainę"
 
@@ -17329,7 +17329,7 @@ msgstr "Įspėjimas"
 msgid "Warnings"
 msgstr "Įspėjimai"
 
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:353
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:357
 msgid "Was due"
 msgstr "Turėjo būti paskelbta"
 
@@ -17425,7 +17425,7 @@ msgstr "Kas bus importuota"
 msgid "What will happen when you import"
 msgstr "Kas vyks importuojant"
 
-#: packages/admin/src/components/ContentEditor.tsx:3201
+#: packages/admin/src/components/ContentEditor.tsx:3203
 msgid "What you typed is still here. Saving replaces the newer version."
 msgstr "Jūsų įvestas tekstas išliko. Išsaugojus juo bus pakeista naujesnė versija."
 
@@ -17546,7 +17546,7 @@ msgstr "Valdiklis atnaujintas"
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:456
 #: packages/admin/src/components/WordPressImport.tsx:1226
-#: packages/admin/src/router.tsx:3562
+#: packages/admin/src/router.tsx:3563
 msgid "Widgets"
 msgstr "Valdikliai"
 
@@ -17653,7 +17653,7 @@ msgstr "YAML"
 msgid "Yearly"
 msgstr "Kasmet"
 
-#: packages/admin/src/components/ContentList.tsx:1710
+#: packages/admin/src/components/ContentList.tsx:1717
 #: packages/admin/src/components/users/UserDetail.tsx:246
 #: packages/admin/src/routes/byline-schema.tsx:416
 #: packages/admin/src/routes/byline-schema.tsx:419
@@ -17733,7 +17733,7 @@ msgstr "Norint perkelti svetainę, reikia administratoriaus teisių."
 msgid "You need admin permissions to view this page."
 msgstr "Šiam puslapiui peržiūrėti reikia administratoriaus teisių."
 
-#: packages/admin/src/router.tsx:3175
+#: packages/admin/src/router.tsx:3176
 msgid "You need Editor permissions to moderate comments."
 msgstr "Norint moderuoti komentarus, reikia redaktoriaus teisių."
 
@@ -17814,7 +17814,7 @@ msgstr "Paskyra sukurta."
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "Ši naršyklė nepalaiko prieigos raktų. Naudokite šiuolaikinę naršyklę, pvz., „Chrome“, „Safari“, „Firefox“ arba „Edge“."
 
-#: packages/admin/src/components/ContentEditor.tsx:3175
+#: packages/admin/src/components/ContentEditor.tsx:3177
 msgid "Your change to {refusedFieldLabel} wasn’t saved"
 msgstr "Lauko „{refusedFieldLabel}“ pakeitimas neišsaugotas"
 
@@ -17861,11 +17861,11 @@ msgstr "Versija ({when}) pakeis jūsų juodraštį. Dabartinis juodraštis liks 
 msgid "Your earlier edits weren’t kept"
 msgstr "Ankstesnių pakeitimų nepavyko išsaugoti"
 
-#: packages/admin/src/router.tsx:1212
+#: packages/admin/src/router.tsx:1213
 msgid "Your edits are still on this page. Reload it to edit with others."
 msgstr "Pakeitimai liko šiame puslapyje. Iš naujo įkelkite puslapį, kad galėtumėte redaguoti kartu su kitais."
 
-#: packages/admin/src/router.tsx:1433
+#: packages/admin/src/router.tsx:1434
 msgid "Your edits couldn’t be saved, so this didn’t run. Try again."
 msgstr "Nepavyko išsaugoti pakeitimų, todėl veiksmas neatliktas. Bandykite dar kartą."
 
@@ -17889,7 +17889,7 @@ msgstr "Jūsų „Instagram“ naudotojo vardas"
 msgid "Your last edits weren’t saved"
 msgstr "Paskutiniai pakeitimai neišsaugoti"
 
-#: packages/admin/src/router.tsx:1245
+#: packages/admin/src/router.tsx:1246
 msgid "Your latest edits couldn’t be saved"
 msgstr "Nepavyko išsaugoti naujausių pakeitimų"
 
@@ -17915,11 +17915,11 @@ msgstr "Jūsų vardas (nebūtina)"
 msgid "Your Role"
 msgstr "Jūsų rolė"
 
-#: packages/admin/src/router.tsx:2591
+#: packages/admin/src/router.tsx:2592
 msgid "Your role can edit your own entries only while they are drafts."
 msgstr "Turėdami šią rolę galite redaguoti savo įrašus tik tol, kol jie yra juodraščiai."
 
-#: packages/admin/src/router.tsx:2592
+#: packages/admin/src/router.tsx:2593
 msgid "Your role can't edit this entry."
 msgstr "Jūsų rolė nesuteikia teisės redaguoti šio įrašo."
 
@@ -17941,7 +17941,7 @@ msgid "Your site requires releases to be at least {0} old before they can be ins
 msgstr "Svetainėje galima įdiegti tik tas versijas, kurios buvo paskelbtos bent prieš {0}. Šią versiją galėsite įdiegti vėliau."
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:268
-#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:361
+#: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:365
 msgid "Your time: {viewerTime}"
 msgstr "Jūsų laikas: {viewerTime}"
 
@@ -17954,15 +17954,15 @@ msgstr "Jūsų „Twitter“ / X naudotojo vardas (pvz., @username)"
 msgid "Your unsaved changes will be lost."
 msgstr "Neišsaugoti pakeitimai bus prarasti."
 
-#: packages/admin/src/router.tsx:1235
+#: packages/admin/src/router.tsx:1236
 msgid "Your unsaved edits are in a recovery revision"
 msgstr "Neišsaugoti pakeitimai išliko atkūrimo versijoje"
 
-#: packages/admin/src/router.tsx:1220
+#: packages/admin/src/router.tsx:1221
 msgid "Your unsaved edits are in a recovery revision. Reload the page to edit with others."
 msgstr "Neišsaugoti pakeitimai išliko atkūrimo versijoje. Iš naujo įkelkite puslapį, kad galėtumėte redaguoti kartu su kitais."
 
-#: packages/admin/src/router.tsx:1224
+#: packages/admin/src/router.tsx:1225
 msgid "Your unsaved edits couldn’t be kept"
 msgstr "Nepavyko išlaikyti neišsaugotų pakeitimų"
 
