@@ -14003,7 +14003,7 @@ msgstr "選取影片"
 msgid "Select which content types to import."
 msgstr "選取要匯入的內容類型。"
 
-#: packages/admin/src/components/BlockKitFieldWidget.tsx:108
+#: packages/admin/src/components/BlockKitFieldWidget.tsx:111
 #: packages/admin/src/components/PortableTextEditor.tsx:1939
 #: packages/admin/src/components/RepeaterField.tsx:432
 msgid "Select..."
@@ -16650,7 +16650,7 @@ msgid "Unsupported"
 msgstr "不支援"
 
 #. placeholder {0}: (element as { type: string }).type
-#: packages/admin/src/components/BlockKitFieldWidget.tsx:128
+#: packages/admin/src/components/BlockKitFieldWidget.tsx:131
 msgid "Unsupported widget element type: {0}"
 msgstr "不支援的小工具元素類型: {0}"
 

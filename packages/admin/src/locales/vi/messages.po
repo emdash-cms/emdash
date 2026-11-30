@@ -14003,7 +14003,7 @@ msgstr "Chọn video"
 msgid "Select which content types to import."
 msgstr "Chọn các loại nội dung cần nhập."
 
-#: packages/admin/src/components/BlockKitFieldWidget.tsx:108
+#: packages/admin/src/components/BlockKitFieldWidget.tsx:111
 #: packages/admin/src/components/PortableTextEditor.tsx:1939
 #: packages/admin/src/components/RepeaterField.tsx:432
 msgid "Select..."
@@ -16650,7 +16650,7 @@ msgid "Unsupported"
 msgstr "Không được hỗ trợ"
 
 #. placeholder {0}: (element as { type: string }).type
-#: packages/admin/src/components/BlockKitFieldWidget.tsx:128
+#: packages/admin/src/components/BlockKitFieldWidget.tsx:131
 msgid "Unsupported widget element type: {0}"
 msgstr "Loại phần tử tiện ích không được hỗ trợ: {0}"
 

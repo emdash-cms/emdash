@@ -14003,7 +14003,7 @@ msgstr ""
 msgid "Select which content types to import."
 msgstr "가져올 콘텐츠 유형을 선택하세요."
 
-#: packages/admin/src/components/BlockKitFieldWidget.tsx:108
+#: packages/admin/src/components/BlockKitFieldWidget.tsx:111
 #: packages/admin/src/components/PortableTextEditor.tsx:1939
 #: packages/admin/src/components/RepeaterField.tsx:432
 msgid "Select..."
@@ -16650,7 +16650,7 @@ msgid "Unsupported"
 msgstr "지원되지 않음"
 
 #. placeholder {0}: (element as { type: string }).type
-#: packages/admin/src/components/BlockKitFieldWidget.tsx:128
+#: packages/admin/src/components/BlockKitFieldWidget.tsx:131
 msgid "Unsupported widget element type: {0}"
 msgstr "지원되지 않는 위젯 요소 유형: {0}"
 
