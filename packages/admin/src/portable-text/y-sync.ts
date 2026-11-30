@@ -1,5 +1,5 @@
 /**
- * Works around two y-tiptap behaviors that lose or misplace another client's
+ * Works around three y-tiptap behaviors that lose or misplace another client's
  * work.
  *
  * It keeps y-tiptap from replacing a shared block when a local change adds a
@@ -20,6 +20,13 @@
  * typed before it pushes the caret off its word. While the caret's text node
  * still exists, its relative position is exact, and the caret goes there.
  * y-tiptap's own recovery still handles a caret whose text node is gone.
+ *
+ * And it keeps y-tiptap from merging text nodes when it renders. When two
+ * clients first type into the same empty block, each makes its own text node
+ * there. On rendering, y-tiptap merges the second into the first on the client
+ * that made it, by copying its text and deleting it, and a third client's
+ * typing in the second node is lost. y-tiptap still merges them when it writes
+ * that block.
  *
  * Server-safe: nothing here touches the DOM, React or `crypto` when loaded.
  */
@@ -202,6 +209,41 @@ function followRemoteEdits(binding: ProsemirrorBinding) {
 }
 
 /**
+ * Works around https://github.com/ueberdosis/tiptap/issues/8816. Remove it once the y-tiptap pin
+ * includes a fix, such as https://github.com/ueberdosis/tiptap/pull/8823.
+ *
+ * y-tiptap hands each text node it renders to `deferTextMerge` when one is set, and otherwise
+ * merges into it the next text node when this client created that one, by copying its text and
+ * deleting it. Text another client typed into the deleted node, which this client hasn't received
+ * yet, is deleted with it. With a no-op, both nodes stay until y-tiptap next writes their block,
+ * and the editor shows them as one run.
+ */
+function keepTextNodes(binding: ProsemirrorBinding) {
+	(binding as { deferTextMerge?: (text: Y.XmlText) => void }).deferTextMerge = () => {};
+}
+
+/**
+ * Keeps text nodes from the first render on. Its priority puts its view before y-tiptap's, which
+ * renders.
+ */
+const PortableTextKeepTextNodes = Extension.create({
+	name: "emdashPortableTextKeepTextNodes",
+	priority: 10_000,
+
+	addProseMirrorPlugins() {
+		return [
+			new Plugin({
+				view(view) {
+					const binding = ySyncPluginKey.getState(view.state)?.binding;
+					if (binding) keepTextNodes(binding);
+					return {};
+				},
+			}),
+		];
+	},
+});
+
+/**
  * Marks each transaction y-tiptap dispatches as remote for the normalizers. Its priority puts its
  * filter before theirs.
  */
@@ -222,14 +264,14 @@ const PortableTextRemoteChanges = Extension.create({
 });
 
 /**
- * The two workarounds above, and the marks `isRemote` reads. It isn't in `portableTextExtensions()`,
- * which sites load on the server.
+ * The three workarounds above, and the marks `isRemote` reads. It isn't in
+ * `portableTextExtensions()`, which sites load on the server.
  */
 export const PortableTextYSync = Extension.create({
 	name: "emdashPortableTextYSync",
 
 	addExtensions() {
-		return [PortableTextRemoteChanges];
+		return [PortableTextKeepTextNodes, PortableTextRemoteChanges];
 	},
 
 	addProseMirrorPlugins() {

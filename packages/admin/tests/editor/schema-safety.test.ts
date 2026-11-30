@@ -26,6 +26,7 @@ import {
 	installDetectors,
 	minimize,
 	runSeed,
+	yieldToBrowser,
 	type RunReport,
 } from "./schema-safety-harness.js";
 
@@ -54,8 +55,6 @@ afterAll(() => {
 	);
 });
 
-const yieldToBrowser = () => new Promise((resolve) => setTimeout(resolve));
-
 function describeFailure(seed: number, run: RunReport): string {
 	return [
 		`seed ${seed} (RUNS=1 EDITS=${EDITS} SEED_START=${seed}):`,
@@ -63,9 +62,9 @@ function describeFailure(seed: number, run: RunReport): string {
 	].join("\n");
 }
 
-function minimizedRepro(seed: number, run: RunReport): string {
+async function minimizedRepro(seed: number, run: RunReport): Promise<string> {
 	const target = run.failures[0]!.kind;
-	const { events, edits } = minimize(generateScript(seed, EDITS), (candidate) =>
+	const { events, edits } = await minimize(generateScript(seed, EDITS), (candidate) =>
 		candidate.failures.some((failure) => failure.kind === target),
 	);
 	return [
@@ -109,7 +108,7 @@ describe("schema safety", () => {
 						let description = describeFailure(seed, run);
 						if (!minimized) {
 							minimized = true;
-							description += `\n${minimizedRepro(seed, run)}`;
+							description += `\n${await minimizedRepro(seed, run)}`;
 						}
 						failures.push(description);
 					}

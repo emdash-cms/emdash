@@ -1128,8 +1128,19 @@ function runScript(script: readonly ScriptEvent[], outsideWrite?: OutsideWrite):
 	} finally {
 		current = null;
 		for (const client of clients) destroyClient(client);
+		forgetWrappings();
 	}
 	return { ctx, setupDeletions, converged, check };
+}
+
+/**
+ * Every schema's leaf node types share one empty content match, which caches each node type it is
+ * asked to wrap. Joining a block to an atom asks it with the editor's own node types, and those keep
+ * the editor and its document alive, so without this each run would keep its three editors.
+ */
+function forgetWrappings() {
+	const leaf = Object.values(sharedState().schema.nodes).find((type) => type.isLeaf);
+	if (leaf) (leaf.contentMatch as unknown as { wrapCache: unknown[] }).wrapCache.length = 0;
 }
 
 export interface Losses {
@@ -1359,19 +1370,23 @@ function report(result: RunResult): RunReport {
 export const runSeed = (seed: number, edits: number, outsideWrite?: OutsideWrite) =>
 	report(runScript(generateScript(seed, edits), outsideWrite));
 
+/** Lets the browser run the timers that hold each run's editors, so it can collect them. */
+export const yieldToBrowser = () => new Promise((resolve) => setTimeout(resolve));
+
 /**
  * Drops edits, then deliveries and reconnects, while the run still fails the
  * same way. Ddmin over the edits, then one event at a time.
  */
-export function minimize(
+export async function minimize(
 	script: readonly ScriptEvent[],
 	fails: (run: RunReport) => boolean,
-): { events: ScriptEvent[]; edits: RunReport["editLog"] } {
+): Promise<{ events: ScriptEvent[]; edits: RunReport["editLog"] }> {
 	let cur = [...script];
 	let budget = MINIMIZE_RUNS;
-	const stillFails = (candidate: ScriptEvent[]) => {
+	const stillFails = async (candidate: ScriptEvent[]) => {
 		if (budget <= 0) return false;
 		budget--;
+		await yieldToBrowser();
 		return fails(report(runScript(candidate)));
 	};
 	const editIndexes = () => cur.flatMap((event, index) => (event.t === "edit" ? [index] : []));
@@ -1384,7 +1399,7 @@ export function minimize(
 		for (let start = 0; start < indexes.length; start += chunk) {
 			const drop = new Set(indexes.slice(start, start + chunk));
 			const candidate = cur.filter((_, index) => !drop.has(index));
-			if (stillFails(candidate)) {
+			if (await stillFails(candidate)) {
 				cur = candidate;
 				n = Math.max(n - 1, 2);
 				reduced = true;
@@ -1399,7 +1414,7 @@ export function minimize(
 	for (let i = cur.length - 1; i >= 0; i--) {
 		if (cur[i]!.t === "edit") continue;
 		const candidate = cur.filter((_, index) => index !== i);
-		if (stillFails(candidate)) cur = candidate;
+		if (await stillFails(candidate)) cur = candidate;
 	}
 	return { events: cur, edits: report(runScript(cur)).editLog };
 }

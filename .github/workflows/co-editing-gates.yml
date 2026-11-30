@@ -40,9 +40,13 @@ jobs:
         run: pnpm --filter emdash exec vitest run tests/unit/rooms/convergence.test.ts
 
   schema-safety:
-    name: Schema Safety Fuzz
+    name: Schema Safety Fuzz (seeds ${{ matrix.seed-start }}+)
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        seed-start: [1, 1251, 2501, 3751, 5001, 6251, 7501, 8751]
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
@@ -61,9 +65,10 @@ jobs:
           key: playwright-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm exec playwright install --with-deps chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
-      - name: Run 10,000 runs of 200 edits
+      - name: Run 1,250 of the 10,000 runs of 200 edits
         env:
-          RUNS: 10000
+          SEED_START: ${{ matrix.seed-start }}
+          RUNS: 1250
           EDITS: 200
         run: pnpm --filter @emdash-cms/admin exec vitest run tests/editor/schema-safety.test.ts
 
