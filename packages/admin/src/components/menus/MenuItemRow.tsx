@@ -20,7 +20,7 @@ export function ProblemBadge({ problem }: { problem: MenuItemProblem }) {
 	const labels = useProblemLabels();
 	return (
 		<Badge
-			variant={problem === "draft" ? "warning" : "error"}
+			variant={problem === "draft" ? "warning" : problem === "scheduled" ? "info" : "error"}
 			className="shrink-0 whitespace-nowrap"
 		>
 			<span className="hidden @xl/menu-items:inline">{labels.long[problem]}</span>

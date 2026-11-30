@@ -221,7 +221,7 @@ describe("MenuEditor rows", () => {
 			"7": "Old post In trash · hidden on the site",
 			"8": "Gone Not found · hidden on the site",
 			"9": "Setup Setup guide",
-			"10": "Soon /blog/coming-soon Draft · hidden on the site",
+			"10": "Soon /blog/coming-soon Scheduled · hidden on the site",
 			"11": "Flaky",
 			"12": "Old tag Not found · hidden on the site",
 		};
@@ -230,6 +230,20 @@ describe("MenuEditor rows", () => {
 		}
 		expect(row("6").querySelector('[aria-label="Opens in a new tab"]')).not.toBeNull();
 		expect(row("1").querySelector('[aria-label="Opens in a new tab"]')).toBeNull();
+	});
+
+	it("finds a trashed entry past the first page of the trash", async () => {
+		vi.mocked(api.fetchTrashedContent).mockImplementation(async (_collection, options) =>
+			options?.cursor === "page-2"
+				? { items: [entry("trashed", "old-post", "Old post", "draft")] }
+				: { items: [entry("other", "other", "Other post", "draft")], nextCursor: "page-2" },
+		);
+		await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await vi.waitFor(() =>
+			expect(visibleText(row("7"))).toBe("Old post In trash · hidden on the site"),
+		);
+		expect(visibleText(row("8"))).toBe("Gone Not found · hidden on the site");
 	});
 
 	it("shortens the badges when the list is narrow", async () => {
@@ -366,6 +380,78 @@ describe("MenuEditor rows", () => {
 		await chooseSource(screen, dialog, "Pages");
 		await expect.element(dialog.getByRole("checkbox", { name: "Pricing" })).not.toBeChecked();
 		expect(api.createMenuItem).toHaveBeenCalledTimes(2);
+	});
+});
+
+describe("MenuEditor Add items", () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+		localStorage.clear();
+		vi.mocked(api.fetchMenu).mockResolvedValue({ ...menu, items: [] });
+		vi.mocked(api.fetchManifest).mockResolvedValue(manifest);
+		vi.mocked(api.fetchTaxonomyDefs).mockResolvedValue([]);
+		vi.mocked(api.createMenuItem).mockResolvedValue(rows[0]!);
+	});
+
+	it("loads more entries and adds one from a later page", async () => {
+		vi.mocked(api.fetchContentList).mockImplementation(async (_collection, options) =>
+			options?.cursor === "page-2"
+				? { items: [entries.soon!] }
+				: { items: [entries.pricing!], nextCursor: "page-2" },
+		);
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Add items" }).first().click();
+		const dialog = screen.getByRole("dialog", { name: "Add items" });
+		await expect.element(dialog.getByRole("checkbox", { name: "Pricing" })).toBeVisible();
+		await dialog.getByRole("button", { name: "Load more" }).click();
+		const soon = dialog.getByRole("checkbox", { name: "Coming soon" });
+		await expect.element(soon).toBeVisible();
+		expect(soon.element().closest("label")?.textContent).toContain("Scheduled");
+		await expect.element(dialog.getByRole("button", { name: "Load more" })).not.toBeInTheDocument();
+		await soon.click();
+		await dialog.getByRole("button", { name: "Add 1 item" }).click();
+
+		await vi.waitFor(() =>
+			expect(api.createMenuItem).toHaveBeenCalledWith(
+				"main-menu",
+				expect.objectContaining({ referenceCollection: "pages", referenceId: "soon" }),
+				{ locale: "en" },
+			),
+		);
+	});
+
+	it("locks the picks while they're being added", async () => {
+		vi.mocked(api.fetchContentList).mockResolvedValue({ items: [entries.pricing!] });
+		let finish!: () => void;
+		vi.mocked(api.createMenuItem).mockImplementation(
+			() => new Promise((resolve) => (finish = () => resolve(rows[0]!))),
+		);
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Add items" }).first().click();
+		const dialog = screen.getByRole("dialog", { name: "Add items" });
+		await dialog.getByRole("checkbox", { name: "Pricing" }).click();
+		await chooseSource(screen, dialog, "Custom link");
+		await dialog.getByRole("textbox", { name: "Label" }).fill("Docs");
+		await dialog.getByRole("textbox", { name: "URL" }).fill("/docs");
+		await dialog.getByRole("button", { name: "Add to list" }).click();
+		await dialog.getByRole("button", { name: "Add 2 items" }).click();
+
+		await expect.element(dialog.getByRole("checkbox", { name: "Docs" })).toBeDisabled();
+		await expect.element(dialog.getByRole("textbox", { name: "Label" })).toBeDisabled();
+		await expect.element(dialog.getByRole("button", { name: "Add to list" })).toBeDisabled();
+		await expect.element(dialog.getByRole("combobox", { name: "Source" })).toBeDisabled();
+		await expect.element(dialog.getByRole("combobox", { name: "Add to" })).toBeDisabled();
+
+		finish();
+		await vi.waitFor(() => expect(api.createMenuItem).toHaveBeenCalledTimes(2));
+		finish();
+		await expect.element(screen.getByText("Added 2 items")).toBeVisible();
+		expect(vi.mocked(api.createMenuItem).mock.calls.map((call) => call[1].label)).toEqual([
+			"Pricing",
+			"Docs",
+		]);
 	});
 });
 

@@ -6,7 +6,7 @@ Redesigns the admin's menu editor and Menus list so editors can build navigation
 
 - **Add items** opens one dialog that adds entries from any visible collection, taxonomy terms, archive pages ("All Posts"), custom links and headings. Editors can pick several items from different sources and add them together at the top level or inside a chosen item.
 - Menu items appear in one list. Drag a row to reorder it, or drag it sideways to nest it. The same moves work from the keyboard through the row's drag handle and from each row's "⋯" menu.
-- Each row shows where the item goes, such as a URL, an entry's path, "All Posts" or "Categories · Design". A badge marks items the site leaves out because the linked entry is a draft, in the trash or no longer exists.
+- Each row shows where the item goes, such as a URL, an entry's path, "All Posts" or "Categories · Design". A badge marks items the site leaves out because the linked entry is a draft, scheduled, in the trash or no longer exists.
 - Menus list cards show a small drawing of each menu's top-level items.
 
 The REST API, stored menus and site rendering don't change. A few editing behaviors do:

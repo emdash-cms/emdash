@@ -10,7 +10,7 @@ import {
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import { MagnifyingGlass, Plus } from "@phosphor-icons/react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
 import {
@@ -27,6 +27,7 @@ import { ContentStatusLabel } from "../ContentStatusBadge.js";
 import { DialogError, getMutationError } from "../DialogError.js";
 import { labelProblem, urlProblem } from "./menu-item-form.js";
 import {
+	entryStatusProblem,
 	flattenTerms,
 	termsQueryOptions,
 	useManifest,
@@ -41,7 +42,7 @@ interface Row {
 	key: string;
 	title: string;
 	detail?: string;
-	draft?: boolean;
+	status?: "draft" | "scheduled";
 	input: CreateMenuItemInput;
 }
 
@@ -94,23 +95,35 @@ function ListMessage({ children }: { children: React.ReactNode }) {
 function PickRow({
 	row,
 	checked,
+	disabled,
 	onToggle,
 }: {
-	row: Pick<Row, "key" | "title" | "detail" | "draft">;
+	row: Pick<Row, "key" | "title" | "detail" | "status">;
 	checked: boolean;
+	disabled: boolean;
 	onToggle: () => void;
 }) {
 	return (
-		<label className="flex h-11 cursor-pointer items-center gap-3 px-3 text-base [@media(hover:hover)]:hover:bg-kumo-tint/50">
-			<Checkbox checked={checked} onCheckedChange={onToggle} aria-label={row.title} />
+		<label
+			className={cn(
+				"flex h-11 items-center gap-3 px-3 text-base",
+				!disabled && "cursor-pointer [@media(hover:hover)]:hover:bg-kumo-tint/50",
+			)}
+		>
+			<Checkbox
+				checked={checked}
+				disabled={disabled}
+				onCheckedChange={onToggle}
+				aria-label={row.title}
+			/>
 			<span className="min-w-0 shrink-0 truncate max-w-[60%]">{row.title}</span>
 			{row.detail && (
 				<bdi dir="ltr" className="min-w-0 flex-1 truncate text-kumo-subtle">
 					{row.detail}
 				</bdi>
 			)}
-			{row.draft && (
-				<ContentStatusLabel state="draft" className="ms-auto shrink-0 text-kumo-subtle" />
+			{row.status && (
+				<ContentStatusLabel state={row.status} className="ms-auto shrink-0 text-kumo-subtle" />
 			)}
 		</label>
 	);
@@ -188,14 +201,17 @@ export function AddMenuItemsDialog({
 		setCustomSubmitted(false);
 	};
 
-	const contentQuery = useQuery({
+	const contentQuery = useInfiniteQuery({
 		queryKey: ["menu-add-content", sourceName, debouncedSearch, menuLocale],
-		queryFn: () =>
+		queryFn: ({ pageParam }) =>
 			fetchContentList(sourceName, {
 				limit: 50,
+				cursor: pageParam,
 				search: debouncedSearch || undefined,
 				locale: menuLocale,
 			}),
+		initialPageParam: undefined as string | undefined,
+		getNextPageParam: (lastPage) => lastPage.nextCursor,
 		enabled: open && sourceKind === "collection",
 		placeholderData: (previous, previousQuery) =>
 			previousQuery?.queryKey[1] === sourceName ? previous : undefined,
@@ -210,13 +226,13 @@ export function AddMenuItemsDialog({
 	const rows: Row[] = React.useMemo(() => {
 		if (sourceKind === "collection") {
 			const titleField = manifest?.collections[sourceName]?.titleField;
-			return (contentQuery.data?.items ?? []).map((entry) => {
+			return (contentQuery.data?.pages.flatMap((page) => page.items) ?? []).map((entry) => {
 				const title = getEntryTitle(entry, titleField);
 				return {
 					key: `entry:${sourceName}:${entry.id}`,
 					title,
 					detail: entry.slug ? `/${entry.slug}` : undefined,
-					draft: entry.status !== "published",
+					status: entryStatusProblem(entry.status),
 					input: {
 						type: contentItemType(sourceName),
 						label: title,
@@ -362,6 +378,7 @@ export function AddMenuItemsDialog({
 		},
 	});
 
+	const saving = addMutation.isPending;
 	const count = staged.length;
 	const unsaved = count > 0 || customLabel !== "" || customUrl !== "";
 	const isCustomSource = sourceKind === "custom" || sourceKind === "heading";
@@ -371,7 +388,7 @@ export function AddMenuItemsDialog({
 		<LayerDialog.Root
 			open={open}
 			{...guardUnsavedInput(unsaved, onOpenChange)}
-			dismissDisabled={addMutation.isPending}
+			dismissDisabled={saving}
 		>
 			<LayerDialog.Content size="lg">
 				<LayerDialog.Title>{t`Add items`}</LayerDialog.Title>
@@ -385,6 +402,7 @@ export function AddMenuItemsDialog({
 								aria-label={t`Source`}
 								className="w-full sm:w-44"
 								value={source}
+								disabled={saving}
 								onValueChange={(value) => value && changeSource(String(value))}
 								items={sources}
 							/>
@@ -398,6 +416,7 @@ export function AddMenuItemsDialog({
 										aria-label={t`Search`}
 										placeholder={t`Search`}
 										value={search}
+										disabled={saving}
 										onChange={(event) => setSearch(event.target.value)}
 										className="w-full ps-9"
 									/>
@@ -419,6 +438,7 @@ export function AddMenuItemsDialog({
 												ref={labelRef}
 												label={t`Label`}
 												value={customLabel}
+												disabled={saving}
 												onChange={(event) => setCustomLabel(event.target.value)}
 												error={customErrors.label && t(customErrors.label)}
 												aria-invalid={customErrors.label ? true : undefined}
@@ -430,6 +450,7 @@ export function AddMenuItemsDialog({
 													label={t`URL`}
 													placeholder={t`https://example.com or /about`}
 													value={customUrl}
+													disabled={saving}
 													onChange={(event) => setCustomUrl(event.target.value)}
 													error={customErrors.url && t(customErrors.url)}
 													aria-invalid={customErrors.url ? true : undefined}
@@ -437,7 +458,12 @@ export function AddMenuItemsDialog({
 											)}
 										</div>
 										<div>
-											<Button type="submit" variant="secondary" icon={<Plus aria-hidden="true" />}>
+											<Button
+												type="submit"
+												variant="secondary"
+												disabled={saving}
+												icon={<Plus aria-hidden="true" />}
+											>
 												{t`Add to list`}
 											</Button>
 										</div>
@@ -453,6 +479,7 @@ export function AddMenuItemsDialog({
 														detail: entry.input.customUrl,
 													}}
 													checked
+													disabled={saving}
 													onToggle={() => toggle(entry)}
 												/>
 											))}
@@ -470,14 +497,29 @@ export function AddMenuItemsDialog({
 										: t`Nothing here yet.`}
 								</ListMessage>
 							) : (
-								rows.map((row) => (
-									<PickRow
-										key={row.key}
-										row={row}
-										checked={stagedKeys.has(row.key)}
-										onToggle={() => toggle(row)}
-									/>
-								))
+								<>
+									{rows.map((row) => (
+										<PickRow
+											key={row.key}
+											row={row}
+											checked={stagedKeys.has(row.key)}
+											disabled={saving}
+											onToggle={() => toggle(row)}
+										/>
+									))}
+									{sourceKind === "collection" && contentQuery.hasNextPage && (
+										<div className="p-3 text-center">
+											<Button
+												variant="secondary"
+												size="sm"
+												loading={contentQuery.isFetchingNextPage}
+												onClick={() => void contentQuery.fetchNextPage()}
+											>
+												{t`Load more`}
+											</Button>
+										</div>
+									)}
+								</>
 							)}
 						</div>
 
@@ -487,6 +529,7 @@ export function AddMenuItemsDialog({
 								aria-label={t`Add to`}
 								className="min-w-0 flex-1 sm:w-56 sm:flex-none"
 								value={parentValue}
+								disabled={saving}
 								onValueChange={(value) => setParentId(value ? String(value) : TOP_LEVEL)}
 								items={Object.fromEntries(
 									parentOptions.map((option) => [option.value, option.label]),
@@ -512,8 +555,8 @@ export function AddMenuItemsDialog({
 				</LayerDialog.Body>
 				<LayerDialog.Actions dismissLabel={t`Cancel`}>
 					<LayerDialog.Action
-						disabled={count === 0 || addMutation.isPending}
-						loading={addMutation.isPending}
+						disabled={count === 0 || saving}
+						loading={saving}
 						onClick={() => addMutation.mutate(staged)}
 					>
 						{count === 0

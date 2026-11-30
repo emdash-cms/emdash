@@ -29,7 +29,13 @@ import { contentUrl } from "../../lib/url.js";
 export type MenuItemKind = "page" | "entry" | "archive" | "term" | "link" | "heading";
 
 /** A menu item's link problem that hides it on the site. */
-export type MenuItemProblem = "draft" | "trashed" | "missing";
+export type MenuItemProblem = "draft" | "scheduled" | "trashed" | "missing";
+
+/** Why the site leaves out an entry with this status, which shows only published entries. */
+export function entryStatusProblem(status: string): "draft" | "scheduled" | undefined {
+	if (status === "published") return undefined;
+	return status === "scheduled" ? "scheduled" : "draft";
+}
 
 const MENU_ITEM_KIND_ICONS: Record<MenuItemKind, Icon> = {
 	page: FileIcon,
@@ -141,6 +147,22 @@ function useTermMatch(item: MenuItem, locale?: string) {
 	};
 }
 
+/** Ids and translation groups of every trashed entry in a collection. */
+async function fetchTrashedIds(collection: string, locale?: string) {
+	const ids = new Set<string>();
+	let cursor: string | undefined;
+	do {
+		// oxlint-disable-next-line no-await-in-loop -- each page needs the previous page's cursor
+		const page = await fetchTrashedContent(collection, { limit: 100, cursor, locale });
+		for (const trashed of page.items) {
+			ids.add(trashed.id);
+			if (trashed.translationGroup) ids.add(trashed.translationGroup);
+		}
+		cursor = page.nextCursor;
+	} while (cursor);
+	return ids;
+}
+
 function useContentMatch(item: MenuItem, locale?: string) {
 	const reference = getContentReference(item);
 	const entry = useQuery({
@@ -153,18 +175,15 @@ function useContentMatch(item: MenuItem, locale?: string) {
 	const notFound = entry.error instanceof ApiResponseError && entry.error.status === 404;
 	const trash = useQuery({
 		queryKey: ["menu-item-trash", reference?.collection, locale],
-		queryFn: () => fetchTrashedContent(reference!.collection, { limit: 100, locale }),
+		queryFn: () => fetchTrashedIds(reference!.collection, locale),
 		enabled: !!reference && notFound,
 		retry: false,
 		staleTime: 60_000,
 	});
 	let problem: MenuItemProblem | undefined;
-	if (entry.data) problem = entry.data.status === "published" ? undefined : "draft";
+	if (entry.data) problem = entryStatusProblem(entry.data.status);
 	else if (notFound && trash.data) {
-		const trashed = trash.data.items.some(
-			(candidate) => candidate.id === reference?.id || candidate.translationGroup === reference?.id,
-		);
-		problem = trashed ? "trashed" : "missing";
+		problem = reference && trash.data.has(reference.id) ? "trashed" : "missing";
 	} else if (notFound && trash.isError) problem = "missing";
 	return { reference, entry: entry.data, problem };
 }
@@ -269,11 +288,13 @@ export function useProblemLabels() {
 	return {
 		long: {
 			draft: t`Draft · hidden on the site`,
+			scheduled: t`Scheduled · hidden on the site`,
 			trashed: t`In trash · hidden on the site`,
 			missing: t`Not found · hidden on the site`,
 		} satisfies Record<MenuItemProblem, string>,
 		short: {
 			draft: t`Draft`,
+			scheduled: t`Scheduled`,
 			trashed: t`In trash`,
 			missing: t`Not found`,
 		} satisfies Record<MenuItemProblem, string>,
