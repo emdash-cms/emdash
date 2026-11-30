@@ -24,7 +24,7 @@ Each user arranges both sidebars on one page, **Settings → Personal → Sideba
 
 - The page has two tabs, **Navigation** and **Editor sidebar**, each with one list. A switch at the end of each row shows or hides it. Users reorder rows by dragging them or with the keyboard, and Alt+Up and Alt+Down move the focused row one place. Reset restores the current tab's default and offers Undo.
 - Navigation entries move within their group: the unlabeled group with Dashboard and Calendar, Content, Manage, Admin, or Plugins. An entry inside a folder moves within that folder. A folder row moves as one entry and has no switch; hiding all of its entries hides the folder. Dashboard always stays first and visible.
-- The editor sidebar order applies to every collection and to new entries. Sections that a collection doesn't use, such as Translations on a site without translations, are skipped. Publish can move but can't be hidden.
+- The editor sidebar order applies to every collection and to new entries. Sections that a collection doesn't use, such as Translations on a site without translations, are skipped. Publish can move but can't be hidden. Details, the section that holds a collection's [panel fields](editor-layout.md), shows in a collection where one of its fields is required, even when the user has hidden it. Revealing a field in a hidden Details section, from a link or a blocked save, shows the section until the entry is closed.
 - Changes apply as soon as the user makes them, and the navigation updates live.
 - The layout belongs to the signed-in user and is saved to their account, so it applies in every browser. Nobody else's sidebars change.
 - Every role can open the page. A new **Personal** group at the end of the Settings page holds it, together with the existing Language setting, which stays a per-browser setting. Users below Admin reach Settings from the user menu, because the navigation shows its Settings entry only to admins.
@@ -61,14 +61,14 @@ Linear ([Personalized sidebar](https://linear.app/changelog/2024-12-18-personali
   }
   ```
 
-  A navigation ID is the entry's admin path without its query string, such as `/content/posts`, `/taxonomies/category`, or `/plugins/forms/submissions`, or `folder:<label>` for a folder. An editor sidebar ID is the section's existing ID: `publish`, `url-language`, `ownership`, `bylines`, `translations`, `taxonomies`, `seo`, `outline`, `revisions`, `plugin:<pluginId>:<panelId>`, or `sandbox-plugin:<pluginId>:<panelId>`.
+  A navigation ID is the entry's admin path without its query string, such as `/content/posts`, `/taxonomies/category`, or `/plugins/forms/submissions`, or `folder:<label>` for a folder. An editor sidebar ID is the section's existing ID: `publish`, `details`, `url-language`, `ownership`, `bylines`, `translations`, `taxonomies`, `seo`, `outline`, `revisions`, `plugin:<pluginId>:<panelId>`, or `sandbox-plugin:<pluginId>:<panelId>`.
 
 - **API.** `GET /_emdash/api/auth/me` also returns `adminLayout`: the stored layout if it passes validation, otherwise `null`. The admin already loads this response, and the route reads the session's user, so returning the layout adds no request and no query. `POST /_emdash/api/auth/me` accepts a new action, `{ "action": "setAdminLayout", "adminLayout": AdminLayout | null }`, which replaces the stored layout, or removes it when `adminLayout` is `null`. The action's body schema gains `adminLayout` as a strict object: `version` is the literal `1`, and each list holds non-empty strings. Like the existing `dismissWelcome` action, the new action needs a signed-in user and the `X-EmDash-Request` header. Both actions write only their own key of `data`, in one statement that merges into the stored value, so a save costs one query and leaves the other keys alone. Both changes are additive.
 
 - **Resolving a layout.** The admin builds each sidebar in three steps:
   1. Start from what the user can see today. Role checks, `admin.hiddenNavItems`, hidden collections, disabled plugins, and each collection's features still decide which entries and sections exist.
-  2. Within each sibling set (a group's entries, a folder's entries, or the editor sections), put the IDs listed in `order` first, in that order. The rest follow in their default order. `/` always comes first.
-  3. Drop the IDs listed in `hidden`, except `/` (Dashboard) and `publish`.
+  2. Within each sibling set (a group's entries, a folder's entries, or the editor sections), put the IDs listed in `order` first, in that order. The rest follow in their default order, with one exception: when `order` doesn't list `details`, Details goes directly after `publish`. `/` always comes first.
+  3. Drop the IDs listed in `hidden`, except `/` (Dashboard), `publish`, and `details` in a collection where one of its fields is required or while the editor has revealed one of its fields.
 
 - **Writing a layout.** Only the Settings page writes. It reloads the current user when it opens and enables its controls once the reload finishes.
   - Turning a row's switch off or on adds or removes that one ID in `hidden`. IDs the page can't match stay in `hidden`, so an entry hidden before its plugin was disabled stays hidden when the plugin comes back.
@@ -79,7 +79,7 @@ Linear ([Personalized sidebar](https://linear.app/changelog/2024-12-18-personali
 
 - **Editor sidebar.** `SortableContentSettingsSections` drops its drag handles and its local-storage order, and new entries follow the saved order. Orders already saved in browsers (`emdash:content-settings-layout:v1:*`) don't carry over, so everyone starts from the default order. The old keys stay in browser storage unused.
 
-- **Plugins.** No API change. Users can hide and reorder plugin pages and editor panels like built-in entries. A panel's declared `order` still sets its default position among the plugin panels, which come after SEO and before Outline.
+- **Plugins.** No API change. Users can hide and reorder plugin pages and editor panels like built-in entries. A panel's declared `order` still sets its default position among the plugin panels, which come after SEO and before Outline. Details comes after Publish in the default order.
 
 ## Errors and edge cases
 
