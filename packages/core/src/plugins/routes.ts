@@ -27,12 +27,13 @@ import type { ResolvedPlugin, RouteContext, PluginRoute, UserInfo } from "./type
 export { PluginRouteError };
 
 /**
- * Body-reading methods on `Request`. EmDash parses the request body once before
- * the handler runs and exposes the result as `ctx.input`, leaving the underlying
- * stream consumed. Calling any of these on `ctx.request` would re-read a spent
- * stream and throw an opaque platform error ("Body is unusable: Body has already
- * been read") with no hint about `ctx.input` — so the guard replaces them with an
- * actionable message instead.
+ * Body-reading methods on `Request`. For undeclared routes EmDash parses JSON (or
+ * query params) before the handler runs and exposes the result as `ctx.input`,
+ * leaving the underlying stream consumed. For routes that declare `request.body`
+ * (`text`, `bytes`, …), the exact payload is in `ctx.input` instead — use that for
+ * webhook HMAC verification rather than re-reading `ctx.request`. Calling any of
+ * these on `ctx.request` after parse would re-read a spent stream; the guard
+ * replaces opaque platform errors with a message pointing at `ctx.input`.
  */
 const CONSUMED_BODY_METHODS = new Set(["json", "text", "arrayBuffer", "blob", "formData", "bytes"]);
 
@@ -136,8 +137,7 @@ export async function parseRouteInput(
 	if (declaration) return parseDeclaredPluginRouteInput(request, declaration);
 	if (BODY_METHODS.has(request.method.toUpperCase())) {
 		try {
-			// Clone so route handlers can still read the raw body (webhook signatures, etc.).
-			return await request.clone().json();
+			return await request.json();
 		} catch {
 			// No body or not JSON
 			return undefined;

@@ -147,18 +147,6 @@ export async function dispatchPluginApiRequest({
 		return apiError(code, message, status, isRecord(details) ? details : undefined);
 	}
 
-	// Duck-type Web Response: commerce and similar plugins return cookies, redirects,
-	// and plain webhook acknowledgements without declaring response: "raw".
-	if (
-		result.data &&
-		typeof result.data === "object" &&
-		typeof (result.data as Response).status === "number" &&
-		typeof (result.data as Response).clone === "function" &&
-		typeof (result.data as Response).headers?.get === "function"
-	) {
-		return result.data as Response;
-	}
-
 	let response: Response;
 	if (routeMeta.response === "raw") {
 		try {
