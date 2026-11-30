@@ -26,12 +26,20 @@ import type { ResolvedPlugin, RouteContext, PluginRoute, UserInfo } from "./type
 
 export { PluginRouteError };
 
-/** Direct body reads use ctx.input; legacy routes can read the raw body through clone(). */
+/**
+ * Body-reading methods on `ctx.request`. EmDash parses each route once before the handler runs.
+ *
+ * - **Declared** `request.body` (`text`, `bytes`, …): verify webhooks on `ctx.input` (exact bytes).
+ * - **Legacy undeclared JSON**: input is parsed from `request.clone().json()`; the original body
+ *   stays available via `ctx.request.clone().text()` (or other clone readers) for HMAC checks.
+ *
+ * Direct `ctx.request.text()` (etc.) after parse would re-read a consumed stream; the guard blocks
+ * that with a message pointing at `ctx.input` or `clone()`.
+ */
 const CONSUMED_BODY_METHODS = new Set(["json", "text", "arrayBuffer", "blob", "formData", "bytes"]);
 
 /**
- * Guide direct body reads toward ctx.input. Bind other methods to the original
- * request so clone() works through the proxy without an illegal invocation.
+ * Block spent-stream body reads on `ctx.request` while keeping `clone()` on the original request.
  */
 function guardConsumedRequestBody(request: Request): Request {
 	return new Proxy(request, {
@@ -39,9 +47,9 @@ function guardConsumedRequestBody(request: Request): Request {
 			if (typeof prop === "string" && CONSUMED_BODY_METHODS.has(prop)) {
 				return () => {
 					throw new Error(
-						`[emdash] ctx.request.${prop}() is not available inside a plugin route handler: ` +
-							`EmDash has already parsed the request body and exposes it as ctx.input. ` +
-							`Read ctx.input instead of ctx.request.${prop}().`,
+						`[emdash] ctx.request.${prop}() is not available: the body was already read for ctx.input. ` +
+							`Declared routes: verify signatures on ctx.input. ` +
+							`Legacy undeclared JSON routes: use ctx.request.clone().${prop}().`,
 					);
 				};
 			}
@@ -256,9 +264,8 @@ export class PluginRouteHandler {
 		const routeContext: RouteContext = {
 			...baseContext,
 			input: validatedInput,
-			// The body is already parsed into `input`; guard `ctx.request`'s
-			// body-reading methods so a re-read fails with an actionable message.
-			// Metadata extraction uses the original request (headers only).
+			// Parsed body is in `input`; guard direct ctx.request body reads (see
+			// guardConsumedRequestBody). Metadata uses the original request (headers).
 			request: guardConsumedRequestBody(options.request),
 			requestMeta: extractRequestMeta(options.request, this.trustedProxyHeaders),
 			user: options.user,

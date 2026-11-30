@@ -164,6 +164,8 @@ export async function dispatchPluginApiRequest({
 			return apiError("INVALID_PLUGIN_RESPONSE", "Plugin returned an invalid response", 500);
 		}
 	} else {
+		// Native handlers always return the JSON envelope here. Opt-in passthrough of Web Response
+		// results (Set-Cookie, HTML, etc.) is tracked in GitHub issue #5183 — not default behaviour.
 		response = apiSuccess(result.data);
 	}
 	if (
