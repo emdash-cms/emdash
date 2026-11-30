@@ -99,8 +99,9 @@ const InlineVideoBlockNode = VideoBlockNode.extend({
 });
 
 /**
- * The table keeps its rows and cells as editor content, so it saves
- * unchanged, but shows only a placeholder: tables are edited in the admin.
+ * The table keeps its rows and cells as editor content, so it saves the way
+ * the admin editor saves it, but shows only a placeholder: tables are edited
+ * in the admin.
  * As an atom, the caret and arrow keys select it whole instead of moving
  * into cells the placeholder doesn't show. Cutting a table is blocked
  * because its HTML clipboard copy drops the extra fields it keeps in

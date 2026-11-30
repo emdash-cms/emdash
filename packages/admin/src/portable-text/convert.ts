@@ -1255,6 +1255,8 @@ function convertPTBlock(
 								: title,
 							width: attrNum(malformed.width),
 							height: attrNum(malformed.height),
+							blurhash: attrStr(malformed.blurhash) ?? null,
+							dominantColor: attrStr(malformed.dominantColor) ?? null,
 							displayWidth: attrNum(malformed.displayWidth),
 							displayHeight: attrNum(malformed.displayHeight),
 							alignment: attrStr(malformed.alignment),

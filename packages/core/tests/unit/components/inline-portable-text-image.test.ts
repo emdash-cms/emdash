@@ -199,7 +199,7 @@ describe("Image link and alignment round-trip (inline editor seam)", () => {
 		expect(restored.link).toBeUndefined();
 	});
 
-	it("keeps the key, size, alignment and link of an image stored with only a URL", () => {
+	it("keeps the key, size, alignment, link and blur placeholder of an image stored with only a URL", () => {
 		const [restored] = pmToPortableText(
 			portableTextToPM([
 				{
@@ -212,6 +212,8 @@ describe("Image link and alignment round-trip (inline editor seam)", () => {
 					displayWidth: 400,
 					displayHeight: 300,
 					link: { href: "/target" },
+					blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj",
+					dominantColor: "#336699",
 				},
 			]),
 		);
@@ -225,6 +227,8 @@ describe("Image link and alignment round-trip (inline editor seam)", () => {
 			displayWidth: 400,
 			displayHeight: 300,
 			link: { href: "/target" },
+			blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj",
+			dominantColor: "#336699",
 		});
 	});
 });

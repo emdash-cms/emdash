@@ -1164,7 +1164,7 @@ test.describe("Inline Editor", () => {
  */
 function positionBeforeCharacter(field: import("@playwright/test").Locator, index: number) {
 	return field.evaluate((element, at) => {
-		const text = element.firstChild!;
+		const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT).nextNode()!;
 		const start = at < 0 ? text.textContent!.length + at : at;
 		const range = document.createRange();
 		range.setStart(text, start);
