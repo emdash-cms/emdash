@@ -43,8 +43,8 @@ async function collectGarbage() {
 /**
  * Runs `edit` a few times and checks that every editor it closed is garbage
  * collected. prosemirror-history and prosemirror-view keep the last state
- * they saw in module-level caches, so one more run that isn't counted lets
- * the last counted editor go.
+ * they saw, or its plugins, in module-level caches, so one more run that
+ * isn't counted lets the last counted editor go.
  */
 async function expectClosedEditorsCollected(edit: (closing: Closing) => Promise<void> | void) {
 	let collected = 0;

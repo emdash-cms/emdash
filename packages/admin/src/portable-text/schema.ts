@@ -572,8 +572,8 @@ export function portableTextExtensions(): AnyExtension[] {
 		TableIdentity,
 		PortableTextNormalizers,
 		PortableTextKeys,
-		PortableTextTextAlign,
 		PortableTextForgetWrappings,
+		PortableTextTextAlign,
 	];
 }
 
