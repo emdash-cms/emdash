@@ -472,7 +472,7 @@ function SortableMenuRow({
 					{...listeners}
 					data-drag-handle=""
 					aria-label={t`Move ${label}`}
-					className="relative z-10 size-7 shrink-0 cursor-grab touch-none text-kumo-subtle opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 hover:text-kumo-default"
+					className="relative z-10 size-7 shrink-0 cursor-grab touch-none text-kumo-subtle opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 any-pointer-coarse:opacity-100 hover:text-kumo-default"
 					icon={<DotsSixVertical size={16} weight="bold" aria-hidden="true" />}
 				/>
 				<MenuItemRowBody
