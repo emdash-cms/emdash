@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# elem)} other {(# elem)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5046
+#: packages/admin/src/components/ContentEditor.tsx:5089
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} / # karakter, legalább {min}} other {{counted} / # karakter, legalább {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5051
+#: packages/admin/src/components/ContentEditor.tsx:5094
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} / # karakter} other {{counted} / # karakter}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {# videó hozzáadása} other {# videó hozzáadása}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5056
+#: packages/admin/src/components/ContentEditor.tsx:5099
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Legalább # karakter} other {Legalább # karakter}}"
 
@@ -1378,7 +1378,7 @@ msgstr "Egy csomagfájl hiányzik"
 msgid "A publication time has not been selected"
 msgstr "Nincs kiválasztva publikálási időpont"
 
-#: packages/admin/src/components/ContentEditor.tsx:2456
+#: packages/admin/src/components/ContentEditor.tsx:2498
 msgid "A publishing action is already in progress"
 msgstr "Már folyamatban van egy publikálási művelet"
 
@@ -1781,8 +1781,8 @@ msgstr "Adj hozzá egy vagy több gombot, amely hivatkozásként működik"
 msgid "Add Passkey"
 msgstr "Passkey hozzáadása"
 
-#: packages/admin/src/components/ContentEditor.tsx:4960
-#: packages/admin/src/components/ContentEditor.tsx:4960
+#: packages/admin/src/components/ContentEditor.tsx:5003
+#: packages/admin/src/components/ContentEditor.tsx:5003
 msgid "Add reference"
 msgstr "Hivatkozás hozzáadása"
 
@@ -2459,11 +2459,11 @@ msgstr "Az MCP-n keresztül kapcsolódó asszisztenseknek adminisztrátori jóv�
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5079
+#: packages/admin/src/components/ContentEditor.tsx:5122
 msgid "At least {min}"
 msgstr "Legalább {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5076
+#: packages/admin/src/components/ContentEditor.tsx:5119
 msgid "At most {max}"
 msgstr "Legfeljebb {max}"
 
@@ -2644,7 +2644,7 @@ msgstr "Vissza"
 msgid "Back"
 msgstr "Vissza"
 
-#: packages/admin/src/components/ContentEditor.tsx:2907
+#: packages/admin/src/components/ContentEditor.tsx:2949
 msgid "Back to {collectionLabel} list"
 msgstr "Vissza a(z) {collectionLabel} listához"
 
@@ -2730,7 +2730,7 @@ msgstr "Küldés előtt:"
 msgid "Before you continue:"
 msgstr "Mielőtt folytatod:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5073
+#: packages/admin/src/components/ContentEditor.tsx:5116
 msgid "Between {min} and {max}"
 msgstr "{min} és {max} között"
 
@@ -3613,7 +3613,7 @@ msgstr "Képbeállítások bezárása"
 msgid "Close panel"
 msgstr "Panel bezárása"
 
-#: packages/admin/src/components/ContentEditor.tsx:3797
+#: packages/admin/src/components/ContentEditor.tsx:3840
 msgid "Close settings"
 msgstr "Beállítások bezárása"
 
@@ -4263,7 +4263,7 @@ msgstr "Nem sikerült felismerni a WordPresst"
 msgid "Couldn’t join. Try again."
 msgstr "Nem sikerült csatlakozni. Próbáld újra."
 
-#: packages/admin/src/components/ContentEditor.tsx:4937
+#: packages/admin/src/components/ContentEditor.tsx:4980
 msgid "Couldn't load all references."
 msgstr "Nem sikerült betölteni az összes hivatkozást."
 
@@ -4711,7 +4711,7 @@ msgstr "Egyéni szakasz"
 msgid "Custom Taxonomies"
 msgstr "Egyéni taxonómiák"
 
-#: packages/admin/src/components/ContentEditor.tsx:3452
+#: packages/admin/src/components/ContentEditor.tsx:3495
 #: packages/admin/src/components/Sidebar.tsx:797
 msgid "Customize sidebar"
 msgstr "Oldalsáv testreszabása"
@@ -5339,7 +5339,7 @@ msgstr "Befejezett {0} bezárása"
 msgid "Dismiss import suggestion"
 msgstr "Importálási javaslat elvetése"
 
-#: packages/admin/src/components/ContentEditor.tsx:3752
+#: packages/admin/src/components/ContentEditor.tsx:3795
 msgid "Dismiss save error"
 msgstr "Mentési hibaüzenet bezárása"
 
@@ -5701,12 +5701,12 @@ msgstr "{0} szerkesztése"
 msgid "Edit {0} field"
 msgstr "{0} mező szerkesztése"
 
-#: packages/admin/src/components/ContentEditor.tsx:2567
-#: packages/admin/src/components/ContentEditor.tsx:2575
+#: packages/admin/src/components/ContentEditor.tsx:2609
+#: packages/admin/src/components/ContentEditor.tsx:2617
 msgid "Edit {itemLabel}"
 msgstr "{itemLabel} szerkesztése"
 
-#: packages/admin/src/components/ContentEditor.tsx:2574
+#: packages/admin/src/components/ContentEditor.tsx:2616
 msgid "Edit {itemLabel}: {tabEntryTitle}"
 msgstr "{itemLabel} szerkesztése – {tabEntryTitle}"
 
@@ -6289,7 +6289,7 @@ msgid "Enter a valid time"
 msgstr "Adj meg érvényes időpontot"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5127
+#: packages/admin/src/components/ContentEditor.tsx:5170
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Adj meg érvényes URL-t (pl. https://example.com)"
 
@@ -6322,7 +6322,7 @@ msgstr "Hitelesítő adatok megadása kézzel"
 msgid "Enter email"
 msgstr "E-mail megadása"
 
-#: packages/admin/src/components/ContentEditor.tsx:4278
+#: packages/admin/src/components/ContentEditor.tsx:4321
 msgid "Enter markdown content..."
 msgstr "Markdown tartalom megadása..."
 
@@ -7448,8 +7448,8 @@ msgstr "Az API tokent nem sikerült visszavonni"
 msgid "Failed to rewrite URLs"
 msgstr "URL-ek átírása nem sikerült"
 
-#: packages/admin/src/components/ContentEditor.tsx:3492
-#: packages/admin/src/components/ContentEditor.tsx:3744
+#: packages/admin/src/components/ContentEditor.tsx:3535
+#: packages/admin/src/components/ContentEditor.tsx:3787
 #: packages/admin/src/router.tsx:996
 #: packages/admin/src/router.tsx:1813
 #: packages/admin/src/router.tsx:3888
@@ -7886,11 +7886,11 @@ msgstr "Csak első hozzászólók"
 msgid "Fix {field} in the {block} block to resume saving."
 msgstr "A mentés folytatásához javítsd a(z) {field} mezőt ebben a blokkban: {block}."
 
-#: packages/admin/src/components/ContentEditor.tsx:2549
+#: packages/admin/src/components/ContentEditor.tsx:2591
 msgid "Fix invalid fields before changing the publication date"
 msgstr "A publikálási dátum módosítása előtt javítsd az érvénytelen mezőket"
 
-#: packages/admin/src/components/ContentEditor.tsx:2472
+#: packages/admin/src/components/ContentEditor.tsx:2514
 msgid "Fix invalid fields before changing the schedule"
 msgstr "Az ütemezés módosítása előtt javítsd az érvénytelen mezőket"
 
@@ -8060,7 +8060,7 @@ msgstr "Adj nevet ennek a passkeynek, hogy később könnyebben azonosíthasd."
 msgid "Go"
 msgstr "Go"
 
-#: packages/admin/src/components/ContentEditor.tsx:2459
+#: packages/admin/src/components/ContentEditor.tsx:2501
 msgid "Go back to editing first."
 msgstr "Előbb térj vissza a szerkesztéshez."
 
@@ -8239,8 +8239,8 @@ msgstr "Keresők elől elrejtve"
 msgid "Hidden from search engines until you go live"
 msgstr "A keresők elől elrejtve az élesítésig"
 
-#: packages/admin/src/components/ContentEditor.tsx:3030
-#: packages/admin/src/components/ContentEditor.tsx:3031
+#: packages/admin/src/components/ContentEditor.tsx:3072
+#: packages/admin/src/components/ContentEditor.tsx:3073
 msgid "Hide comments"
 msgstr ""
 
@@ -8292,7 +8292,7 @@ msgstr "Átirányítások"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Bejegyzés zárolása szerkesztés közben, más szerkesztők írásának tiltásával"
 
-#: packages/admin/src/components/ContentEditor.tsx:4511
+#: packages/admin/src/components/ContentEditor.tsx:4554
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Bejegyzésazonosítót tárol. Bejegyzések kiválasztásához állíts be célgyűjteményt a Tartalomtípusok menüben."
 
@@ -8880,7 +8880,7 @@ msgstr "ÉRVÉNYTELEN FELHASZNÁLÓNÉV"
 msgid "Invalid invite link"
 msgstr "Érvénytelen meghívólink"
 
-#: packages/admin/src/components/ContentEditor.tsx:5220
+#: packages/admin/src/components/ContentEditor.tsx:5263
 msgid "Invalid JSON"
 msgstr "Érvénytelen JSON"
 
@@ -8942,7 +8942,7 @@ msgstr "Elkülönített keret"
 msgid "It can once someone who may edit the entry saves it."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3133
+#: packages/admin/src/components/ContentEditor.tsx:3176
 msgid "It has formatting this editor can’t keep."
 msgstr "A módosítás olyan formázást tartalmaz, amelyet ez a szerkesztő nem tud megőrizni."
 
@@ -9029,7 +9029,7 @@ msgstr "Csatlakozás a bejegyzéshez"
 msgid "Joining..."
 msgstr "Csatlakozás…"
 
-#: packages/admin/src/components/ContentEditor.tsx:3478
+#: packages/admin/src/components/ContentEditor.tsx:3521
 #: packages/admin/src/components/SaveButton.tsx:54
 msgid "Joining…"
 msgstr "Csatlakozás…"
@@ -9404,7 +9404,7 @@ msgid "Load preview"
 msgstr "Előnézet betöltése"
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
-#: packages/admin/src/components/ContentEditor.tsx:3183
+#: packages/admin/src/components/ContentEditor.tsx:3226
 #: packages/admin/src/router.tsx:4150
 msgid "Loading"
 msgstr "Betöltés"
@@ -9493,7 +9493,7 @@ msgstr "Pluginek betöltése..."
 msgid "Loading redirects..."
 msgstr "Átirányítások betöltése..."
 
-#: packages/admin/src/components/ContentEditor.tsx:4945
+#: packages/admin/src/components/ContentEditor.tsx:4988
 msgid "Loading references..."
 msgstr "Hivatkozások betöltése..."
 
@@ -10111,7 +10111,7 @@ msgstr "Áthelyezed a kukába ezt: \"{title}\"? Később visszaállíthatod."
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4912
+#: packages/admin/src/components/ContentEditor.tsx:4955
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "{0} mozgatása lefelé"
@@ -10128,7 +10128,7 @@ msgstr "{0} mozgatása későbbre"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4901
+#: packages/admin/src/components/ContentEditor.tsx:4944
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "{0} mozgatása felfelé"
@@ -10374,8 +10374,8 @@ msgstr "új"
 msgid "NEW"
 msgstr "ÚJ"
 
-#: packages/admin/src/components/ContentEditor.tsx:2567
-#: packages/admin/src/components/ContentEditor.tsx:2572
+#: packages/admin/src/components/ContentEditor.tsx:2609
+#: packages/admin/src/components/ContentEditor.tsx:2614
 msgid "New {itemLabel}"
 msgstr "Új {itemLabel}"
 
@@ -10868,7 +10868,7 @@ msgstr "Nincs a szűrőknek megfelelő átirányítás"
 msgid "No redirects yet"
 msgstr "Még nincsenek átirányítások"
 
-#: packages/admin/src/components/ContentEditor.tsx:4855
+#: packages/admin/src/components/ContentEditor.tsx:4898
 msgid "No references selected."
 msgstr "Nincs kiválasztott hivatkozás."
 
@@ -10983,13 +10983,13 @@ msgstr "Nincs egyeztetve"
 msgid "Not recorded in this version"
 msgstr "Ebben a verzióban nincs rögzítve"
 
-#: packages/admin/src/components/ContentEditor.tsx:3482
+#: packages/admin/src/components/ContentEditor.tsx:3525
 #: packages/admin/src/components/SaveButton.tsx:56
 #: packages/admin/src/components/SaveButton.tsx:57
 msgid "Not saved"
 msgstr "Nincs mentve"
 
-#: packages/admin/src/components/ContentEditor.tsx:3494
+#: packages/admin/src/components/ContentEditor.tsx:3537
 msgid "Not saved yet"
 msgstr "Még nincs mentve"
 
@@ -11057,7 +11057,7 @@ msgstr "Az OAuth-engedélyezéshez HTTPS szükséges. Használj kézzel megadott
 msgid "Off"
 msgstr "Ki"
 
-#: packages/admin/src/components/ContentEditor.tsx:3480
+#: packages/admin/src/components/ContentEditor.tsx:3523
 #: packages/admin/src/components/SaveButton.tsx:55
 msgid "Offline"
 msgstr "Nincs kapcsolat"
@@ -11144,7 +11144,7 @@ msgid "Open"
 msgstr "Megnyitás"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4890
+#: packages/admin/src/components/ContentEditor.tsx:4933
 msgid "Open {0} in a new tab"
 msgstr "{0} megnyitása új lapon"
 
@@ -12433,8 +12433,8 @@ msgid "visualEditing.removeImage"
 msgstr "Eltávolítás"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5413
-#: packages/admin/src/components/ContentEditor.tsx:5479
+#: packages/admin/src/components/ContentEditor.tsx:5456
+#: packages/admin/src/components/ContentEditor.tsx:5522
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12455,7 +12455,7 @@ msgstr "Eltávolítás"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4925
+#: packages/admin/src/components/ContentEditor.tsx:4968
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12473,8 +12473,8 @@ msgid "Remove {entry}"
 msgstr "{entry} eltávolítása"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5411
-#: packages/admin/src/components/ContentEditor.tsx:5477
+#: packages/admin/src/components/ContentEditor.tsx:5454
+#: packages/admin/src/components/ContentEditor.tsx:5520
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12702,9 +12702,9 @@ msgstr "Csere"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5368
-#: packages/admin/src/components/ContentEditor.tsx:5403
-#: packages/admin/src/components/ContentEditor.tsx:5469
+#: packages/admin/src/components/ContentEditor.tsx:5411
+#: packages/admin/src/components/ContentEditor.tsx:5446
+#: packages/admin/src/components/ContentEditor.tsx:5512
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12726,7 +12726,7 @@ msgstr "Csere"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5367
+#: packages/admin/src/components/ContentEditor.tsx:5410
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12764,7 +12764,7 @@ msgstr "Lecseréled az eredeti képet?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Az eredeti kép cseréje az Eredeti képaránnyal érhető el."
 
-#: packages/admin/src/components/ContentEditor.tsx:4960
+#: packages/admin/src/components/ContentEditor.tsx:5003
 msgid "Replace reference"
 msgstr "Hivatkozás cseréje"
 
@@ -12938,7 +12938,7 @@ msgstr "Vágás átméretezése a bal felső saroknál. A nyílbillentyűkkel m�
 msgid "Resize crop from top-right corner. Use the Arrow keys to resize."
 msgstr "Vágás átméretezése a jobb felső saroknál. A nyílbillentyűkkel méretezheted át."
 
-#: packages/admin/src/components/ContentEditor.tsx:3572
+#: packages/admin/src/components/ContentEditor.tsx:3615
 msgid "Resize settings panel"
 msgstr "Beállításpanel átméretezése"
 
@@ -13009,7 +13009,7 @@ msgid "Retired"
 msgstr "Kivezetve"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:4939
+#: packages/admin/src/components/ContentEditor.tsx:4982
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13294,7 +13294,7 @@ msgstr "Mentés (Enter)"
 msgid "Save alt text"
 msgstr "Alternatív szöveg mentése"
 
-#: packages/admin/src/components/ContentEditor.tsx:3167
+#: packages/admin/src/components/ContentEditor.tsx:3210
 msgid "Save anyway"
 msgstr "Mentés mindenképpen"
 
@@ -13319,7 +13319,7 @@ msgstr "Tartalom mentése vázlatként publikálás előtt"
 msgid "Save date"
 msgstr "Dátum mentése"
 
-#: packages/admin/src/components/ContentEditor.tsx:3382
+#: packages/admin/src/components/ContentEditor.tsx:3425
 #: packages/admin/src/components/ContentSettingsPanel.tsx:749
 msgid "Save draft"
 msgstr "Vázlat mentése"
@@ -13360,8 +13360,8 @@ msgstr "Beállítások mentése"
 msgid "visualEditing.saved"
 msgstr "Mentve"
 
-#: packages/admin/src/components/ContentEditor.tsx:3488
-#: packages/admin/src/components/ContentEditor.tsx:3497
+#: packages/admin/src/components/ContentEditor.tsx:3531
+#: packages/admin/src/components/ContentEditor.tsx:3540
 #: packages/admin/src/components/SaveButton.tsx:53
 msgid "Saved"
 msgstr "Mentve"
@@ -13384,8 +13384,8 @@ msgid "Saving creates a draft that stays off the site. You can publish it after 
 msgstr "Mentéskor vázlat készül, amely nem jelenik meg a weboldalon. Az első mentés után publikálhatod."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:558
-#: packages/admin/src/components/ContentEditor.tsx:3485
-#: packages/admin/src/components/ContentEditor.tsx:3490
+#: packages/admin/src/components/ContentEditor.tsx:3528
+#: packages/admin/src/components/ContentEditor.tsx:3533
 #: packages/admin/src/components/FieldEditor.tsx:1832
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
@@ -13855,9 +13855,9 @@ msgid "Select"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5367
-#: packages/admin/src/components/ContentEditor.tsx:5428
-#: packages/admin/src/components/ContentEditor.tsx:5489
+#: packages/admin/src/components/ContentEditor.tsx:5410
+#: packages/admin/src/components/ContentEditor.tsx:5471
+#: packages/admin/src/components/ContentEditor.tsx:5532
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13906,7 +13906,7 @@ msgstr "Az oldalon lévők összes kijelölése"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "Válaszd ki és állítsd be az összes kimenő e-mailt kézbesítő szolgáltatót."
 
-#: packages/admin/src/components/ContentEditor.tsx:4963
+#: packages/admin/src/components/ContentEditor.tsx:5006
 msgid "Select at least one entry."
 msgstr "Válassz ki legalább egy bejegyzést."
 
@@ -13939,8 +13939,8 @@ msgstr "Favicon kiválasztása"
 msgid "Select Favicon"
 msgstr "Favicon kiválasztása"
 
-#: packages/admin/src/components/ContentEditor.tsx:5430
-#: packages/admin/src/components/ContentEditor.tsx:5495
+#: packages/admin/src/components/ContentEditor.tsx:5473
+#: packages/admin/src/components/ContentEditor.tsx:5538
 #: packages/admin/src/components/MediaPickerModal.tsx:237
 msgid "Select file"
 msgstr "Fájl kiválasztása"
@@ -14196,7 +14196,7 @@ msgid "Setting up..."
 msgstr "Beállítás..."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:247
-#: packages/admin/src/components/ContentEditor.tsx:3349
+#: packages/admin/src/components/ContentEditor.tsx:3392
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:122
 #: packages/admin/src/components/PluginManager.tsx:546
@@ -14266,8 +14266,8 @@ msgstr "Megjelenítés – {label}"
 msgid "Show changes"
 msgstr "Módosítások megjelenítése"
 
-#: packages/admin/src/components/ContentEditor.tsx:3030
-#: packages/admin/src/components/ContentEditor.tsx:3031
+#: packages/admin/src/components/ContentEditor.tsx:3072
+#: packages/admin/src/components/ContentEditor.tsx:3073
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:71
 msgid "Show comments"
 msgstr ""
@@ -14541,7 +14541,7 @@ msgstr "Kihagyva"
 #: packages/admin/src/components/BylineFieldEditor.tsx:360
 #: packages/admin/src/components/BylineFormDialog.tsx:425
 #: packages/admin/src/components/BylineFormDialog.tsx:428
-#: packages/admin/src/components/ContentEditor.tsx:2876
+#: packages/admin/src/components/ContentEditor.tsx:2918
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1020
 #: packages/admin/src/components/ContentTypeEditor.tsx:133
 #: packages/admin/src/components/ContentTypeEditor.tsx:507
@@ -14796,8 +14796,8 @@ msgstr "Kezdés a sablon példabejegyzéseivel és oldalaival. Új weboldalakhoz
 msgid "Start writing with plain text"
 msgstr "Kezdj írni egyszerű szöveggel"
 
-#: packages/admin/src/components/ContentEditor.tsx:4198
-#: packages/admin/src/components/ContentEditor.tsx:4222
+#: packages/admin/src/components/ContentEditor.tsx:4241
+#: packages/admin/src/components/ContentEditor.tsx:4265
 #: packages/admin/src/components/PortableTextEditor.tsx:2262
 msgid "Start writing, or type '/' for commands"
 msgstr "Kezdj írni, vagy parancsokhoz írj '/' jelet"
@@ -15457,16 +15457,16 @@ msgstr "A plugin mezőwidgetjének megjelenítése sikertelen."
 msgid "The plugin has not saved these changes. Review them before updating the editor."
 msgstr "A plugin nem mentette ezeket a módosításokat. A szerkesztő frissítése előtt tekintsd át őket."
 
-#: packages/admin/src/components/ContentEditor.tsx:2819
+#: packages/admin/src/components/ContentEditor.tsx:2861
 msgid "The plugin proposed a value this editor can't load."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:2824
+#: packages/admin/src/components/ContentEditor.tsx:2866
 msgid "The plugin result has formatting this editor can't show, so it wasn't applied."
 msgstr "A plugin olyan formázást adott vissza, amelyet ez a szerkesztő nem tud megjeleníteni, ezért a módosítás elmaradt."
 
 #: packages/admin/src/components/ContentEditor.tsx:2031
-#: packages/admin/src/components/ContentEditor.tsx:2813
+#: packages/admin/src/components/ContentEditor.tsx:2855
 msgid "The plugin result is stale because the editor changed while it was working."
 msgstr "A plugin eredménye elavult, mert működése közben megváltozott a szerkesztő tartalma."
 
@@ -15740,11 +15740,11 @@ msgstr "Ez nem tűnik érvényes költöztetési kulcsnak. Hozz létre újat a p
 msgid "This domain is already in the list. Enter a different one."
 msgstr "Ez a domain már szerepel a listában. Adj meg másikat."
 
-#: packages/admin/src/components/ContentEditor.tsx:3157
+#: packages/admin/src/components/ContentEditor.tsx:3200
 msgid "This entry changed somewhere else after you opened it."
 msgstr "Ez a bejegyzés máshol módosult, miután megnyitottad."
 
-#: packages/admin/src/components/ContentEditor.tsx:2478
+#: packages/admin/src/components/ContentEditor.tsx:2520
 #: packages/admin/src/router.tsx:1584
 msgid "This entry changed somewhere else. Save anyway, or reload to get the newer version."
 msgstr "Ez a bejegyzés máshol módosult. Mentsd mindenképpen, vagy töltsd újra az újabb verzióhoz."
@@ -15765,11 +15765,11 @@ msgstr "Ennek a bejegyzésnek a publikálásig nincs URL-címe. Illessz be helye
 msgid "This entry is open somewhere else"
 msgstr "Ez a bejegyzés máshol is nyitva van"
 
-#: packages/admin/src/components/ContentEditor.tsx:3144
+#: packages/admin/src/components/ContentEditor.tsx:3187
 msgid "This entry is read-only because its schema uses field types this version of EmDash does not support."
 msgstr "Ez a bejegyzés csak olvasható, mert a sémája olyan mezőtípusokat használ, amelyeket az EmDash ezen verziója nem támogat."
 
-#: packages/admin/src/components/ContentEditor.tsx:2462
+#: packages/admin/src/components/ContentEditor.tsx:2504
 msgid "This entry is still loading."
 msgstr "A bejegyzés még betöltés alatt áll."
 
@@ -15789,8 +15789,8 @@ msgstr "A bejegyzés a Kukába került vagy törölték. A módosításaid tová
 msgid "This export is large"
 msgstr "Ez az export nagy méretű"
 
-#: packages/admin/src/components/ContentEditor.tsx:3998
-#: packages/admin/src/components/ContentEditor.tsx:4006
+#: packages/admin/src/components/ContentEditor.tsx:4041
+#: packages/admin/src/components/ContentEditor.tsx:4049
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:478
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "Ez a mező nem szerkeszthető az EmDash ezen verziójával."
@@ -15816,7 +15816,7 @@ msgstr "Ez a mező nem fogad el {mimeType} fájlokat."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Ez a mező listát vár. A tárolt érték változatlan marad, amíg le nem cseréled egy üres listára, amivel törlöd. Előbb másold ki belőle, amire szükséged van."
 
-#: packages/admin/src/components/ContentEditor.tsx:5501
+#: packages/admin/src/components/ContentEditor.tsx:5544
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "Ez a mező kötelező"
@@ -16631,8 +16631,8 @@ msgstr "Feloldatlan hozzárendelés"
 msgid "visualEditing.unsaved"
 msgstr "Nincs mentve"
 
-#: packages/admin/src/components/ContentEditor.tsx:3487
-#: packages/admin/src/components/ContentEditor.tsx:3496
+#: packages/admin/src/components/ContentEditor.tsx:3530
+#: packages/admin/src/components/ContentEditor.tsx:3539
 msgid "Unsaved changes"
 msgstr "Nem mentett módosítások"
 
@@ -16665,7 +16665,7 @@ msgstr "Eddig: {0}"
 msgid "Untitled"
 msgstr "Cím nélküli"
 
-#: packages/admin/src/components/ContentEditor.tsx:5327
+#: packages/admin/src/components/ContentEditor.tsx:5370
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Cím nélküli fájl"
@@ -17046,7 +17046,7 @@ msgstr "Tartalék Open Graph képként használatos, ha az oldalhoz nincs kép m
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Azonosítóként használatos. Csak kisbetűk, számok és aláhúzások."
 
-#: packages/admin/src/components/ContentEditor.tsx:4412
+#: packages/admin/src/components/ContentEditor.tsx:4455
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "A bejegyzés fő vizuális elemeként használatos a listanézetekben és a bejegyzés tetején"
 
@@ -17425,7 +17425,7 @@ msgstr "Mi lesz importálva?"
 msgid "What will happen when you import"
 msgstr "Mi fog történni importáláskor"
 
-#: packages/admin/src/components/ContentEditor.tsx:3158
+#: packages/admin/src/components/ContentEditor.tsx:3201
 msgid "What you typed is still here. Saving replaces the newer version."
 msgstr "A beírt szöveg továbbra is itt van. A mentés felülírja az újabb verziót."
 
@@ -17814,7 +17814,7 @@ msgstr "A fiókod sikeresen létrejött."
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "A böngésződ nem támogatja a passkeyeket. Használj modern böngészőt, például Chrome-ot, Safarit, Firefoxot vagy Edge-et."
 
-#: packages/admin/src/components/ContentEditor.tsx:3132
+#: packages/admin/src/components/ContentEditor.tsx:3175
 msgid "Your change to {refusedFieldLabel} wasn’t saved"
 msgstr "Nem sikerült menteni a(z) {refusedFieldLabel} mező módosítását"
 

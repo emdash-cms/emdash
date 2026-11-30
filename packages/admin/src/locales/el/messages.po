@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# στοιχείο)} other {(# στοιχεία)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5046
+#: packages/admin/src/components/ContentEditor.tsx:5089
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} από # χαρακτήρα, με ελάχιστο όριο {min}} other {{counted} από # χαρακτήρες, με ελάχιστο όριο {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5051
+#: packages/admin/src/components/ContentEditor.tsx:5094
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} από # χαρακτήρα} other {{counted} από # χαρακτήρες}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {Προσθήκη # βίντεο} other {Προσθήκη # βίντεο}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5056
+#: packages/admin/src/components/ContentEditor.tsx:5099
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Τουλάχιστον # χαρακτήρας} other {Τουλάχιστον # χαρακτήρες}}"
 
@@ -1378,7 +1378,7 @@ msgstr "Ένα αρχείο πακέτου λείπει."
 msgid "A publication time has not been selected"
 msgstr "Δεν έχει επιλεγεί η ώρα δημοσίευσης."
 
-#: packages/admin/src/components/ContentEditor.tsx:2456
+#: packages/admin/src/components/ContentEditor.tsx:2498
 msgid "A publishing action is already in progress"
 msgstr "Μια ενέργεια δημοσίευσης είναι ήδη σε εξέλιξη"
 
@@ -1781,8 +1781,8 @@ msgstr "Προσθέστε ένα ή περισσότερα κουμπιά σύ�
 msgid "Add Passkey"
 msgstr "Προσθήκη κλειδιού πρόσβασης"
 
-#: packages/admin/src/components/ContentEditor.tsx:4960
-#: packages/admin/src/components/ContentEditor.tsx:4960
+#: packages/admin/src/components/ContentEditor.tsx:5003
+#: packages/admin/src/components/ContentEditor.tsx:5003
 msgid "Add reference"
 msgstr "Προσθήκη αναφοράς"
 
@@ -2459,11 +2459,11 @@ msgstr "Οι βοηθοί που συνδέονται μέσω MCP χρειάζ�
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5079
+#: packages/admin/src/components/ContentEditor.tsx:5122
 msgid "At least {min}"
 msgstr "Τουλάχιστον {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5076
+#: packages/admin/src/components/ContentEditor.tsx:5119
 msgid "At most {max}"
 msgstr "Μέχρι {max}"
 
@@ -2644,7 +2644,7 @@ msgstr "Πίσω"
 msgid "Back"
 msgstr "Πίσω"
 
-#: packages/admin/src/components/ContentEditor.tsx:2907
+#: packages/admin/src/components/ContentEditor.tsx:2949
 msgid "Back to {collectionLabel} list"
 msgstr "Επιστροφή στη λίστα της συλλογής «{collectionLabel}»"
 
@@ -2730,7 +2730,7 @@ msgstr "Πριν την αποστολή:"
 msgid "Before you continue:"
 msgstr "Πριν συνεχίσετε:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5073
+#: packages/admin/src/components/ContentEditor.tsx:5116
 msgid "Between {min} and {max}"
 msgstr "Μεταξύ {min} και {max}"
 
@@ -3613,7 +3613,7 @@ msgstr "Κλείσιμο ρυθμίσεων εικόνας"
 msgid "Close panel"
 msgstr "Κλείσιμο πάνελ"
 
-#: packages/admin/src/components/ContentEditor.tsx:3797
+#: packages/admin/src/components/ContentEditor.tsx:3840
 msgid "Close settings"
 msgstr "Κλείσιμο ρυθμίσεων"
 
@@ -4263,7 +4263,7 @@ msgstr "Δεν εντοπίστηκε εγκατάσταση WordPress."
 msgid "Couldn’t join. Try again."
 msgstr "Δεν ήταν δυνατή η συμμετοχή στην επεξεργασία. Δοκιμάστε ξανά."
 
-#: packages/admin/src/components/ContentEditor.tsx:4937
+#: packages/admin/src/components/ContentEditor.tsx:4980
 msgid "Couldn't load all references."
 msgstr "Δεν ήταν δυνατή η φόρτωση όλων των αναφορών."
 
@@ -4711,7 +4711,7 @@ msgstr "Προσαρμοσμένη ενότητα"
 msgid "Custom Taxonomies"
 msgstr "Προσαρμοσμένες ταξινομίες"
 
-#: packages/admin/src/components/ContentEditor.tsx:3452
+#: packages/admin/src/components/ContentEditor.tsx:3495
 #: packages/admin/src/components/Sidebar.tsx:797
 msgid "Customize sidebar"
 msgstr "Προσαρμογή πλευρικής στήλης"
@@ -5339,7 +5339,7 @@ msgstr "Κλείσιμο ολοκληρωμένης μεταφόρτωσης γ�
 msgid "Dismiss import suggestion"
 msgstr "Αγνόηση πρότασης εισαγωγής"
 
-#: packages/admin/src/components/ContentEditor.tsx:3752
+#: packages/admin/src/components/ContentEditor.tsx:3795
 msgid "Dismiss save error"
 msgstr "Κλείσιμο μηνύματος σφάλματος αποθήκευσης"
 
@@ -5701,12 +5701,12 @@ msgstr "Επεξεργαστείτε το {0}"
 msgid "Edit {0} field"
 msgstr "Επεξεργαστείτε το πεδίο {0}"
 
-#: packages/admin/src/components/ContentEditor.tsx:2567
-#: packages/admin/src/components/ContentEditor.tsx:2575
+#: packages/admin/src/components/ContentEditor.tsx:2609
+#: packages/admin/src/components/ContentEditor.tsx:2617
 msgid "Edit {itemLabel}"
 msgstr "Επεξεργαστείτε το {itemLabel}"
 
-#: packages/admin/src/components/ContentEditor.tsx:2574
+#: packages/admin/src/components/ContentEditor.tsx:2616
 msgid "Edit {itemLabel}: {tabEntryTitle}"
 msgstr "Επεξεργαστείτε {itemLabel}: {tabEntryTitle}"
 
@@ -6289,7 +6289,7 @@ msgid "Enter a valid time"
 msgstr "Εισαγάγετε μια έγκυρη ώρα"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5127
+#: packages/admin/src/components/ContentEditor.tsx:5170
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Πληκτρολογήστε ένα έγκυρο URL (π.χ. https://example.com)"
 
@@ -6322,7 +6322,7 @@ msgstr "Εισαγάγετε τα στοιχεία σύνδεσης χειροκ
 msgid "Enter email"
 msgstr "Εισαγάγετε τη διεύθυνση ηλεκτρονικού ταχυδρομείου"
 
-#: packages/admin/src/components/ContentEditor.tsx:4278
+#: packages/admin/src/components/ContentEditor.tsx:4321
 msgid "Enter markdown content..."
 msgstr "Εισαγάγετε περιεχόμενο σε μορφή Markdown..."
 
@@ -7448,8 +7448,8 @@ msgstr "Η ανάκληση του API token απέτυχε."
 msgid "Failed to rewrite URLs"
 msgstr "Δεν ήταν δυνατή η ενημέρωση των διευθύνσεων URL."
 
-#: packages/admin/src/components/ContentEditor.tsx:3492
-#: packages/admin/src/components/ContentEditor.tsx:3744
+#: packages/admin/src/components/ContentEditor.tsx:3535
+#: packages/admin/src/components/ContentEditor.tsx:3787
 #: packages/admin/src/router.tsx:996
 #: packages/admin/src/router.tsx:1813
 #: packages/admin/src/router.tsx:3888
@@ -7886,11 +7886,11 @@ msgstr "Μόνο για όσους σχολιάζουν πρώτη φορά"
 msgid "Fix {field} in the {block} block to resume saving."
 msgstr "Διορθώστε το πεδίο «{field}» στο μπλοκ «{block}» για να συνεχιστεί η αποθήκευση."
 
-#: packages/admin/src/components/ContentEditor.tsx:2549
+#: packages/admin/src/components/ContentEditor.tsx:2591
 msgid "Fix invalid fields before changing the publication date"
 msgstr "Διορθώστε τα μη έγκυρα πεδία πριν τροποποιήσετε την ημερομηνία δημοσίευσης."
 
-#: packages/admin/src/components/ContentEditor.tsx:2472
+#: packages/admin/src/components/ContentEditor.tsx:2514
 msgid "Fix invalid fields before changing the schedule"
 msgstr "Διορθώστε τα μη έγκυρα πεδία πριν τροποποιήσετε το πρόγραμμα."
 
@@ -8060,7 +8060,7 @@ msgstr "Δώστε στο κλειδί πρόσβασης ένα όνομα ώσ
 msgid "Go"
 msgstr "Go"
 
-#: packages/admin/src/components/ContentEditor.tsx:2459
+#: packages/admin/src/components/ContentEditor.tsx:2501
 msgid "Go back to editing first."
 msgstr "Επιστρέψτε στην επεξεργασία."
 
@@ -8239,8 +8239,8 @@ msgstr "Εξαίρεση από τις μηχανές αναζήτησης"
 msgid "Hidden from search engines until you go live"
 msgstr "Ο ιστότοπος παραμένει κρυφός από τις μηχανές αναζήτησης μέχρι να τον θέσετε σε λειτουργία"
 
-#: packages/admin/src/components/ContentEditor.tsx:3030
-#: packages/admin/src/components/ContentEditor.tsx:3031
+#: packages/admin/src/components/ContentEditor.tsx:3072
+#: packages/admin/src/components/ContentEditor.tsx:3073
 msgid "Hide comments"
 msgstr ""
 
@@ -8292,7 +8292,7 @@ msgstr "Επισκέψεις"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Κλείδωμα της καταχώρισης όσο την επεξεργάζεται κάποιος, ώστε να μη γράφουν ταυτόχρονα άλλοι συντάκτες"
 
-#: packages/admin/src/components/ContentEditor.tsx:4511
+#: packages/admin/src/components/ContentEditor.tsx:4554
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Δέχεται το αναγνωριστικό μιας καταχώρισης. Για να μπορείτε να επιλέγετε καταχωρίσεις από λίστα, ορίστε συλλογή προορισμού στους «Τύπους περιεχομένου»."
 
@@ -8880,7 +8880,7 @@ msgstr "ΜΗ ΕΓΚΥΡΟ ΟΝΟΜΑ ΧΡΗΣΤΗ"
 msgid "Invalid invite link"
 msgstr "Μη έγκυρος σύνδεσμος πρόσκλησης"
 
-#: packages/admin/src/components/ContentEditor.tsx:5220
+#: packages/admin/src/components/ContentEditor.tsx:5263
 msgid "Invalid JSON"
 msgstr "Μη έγκυρο JSON"
 
@@ -8942,7 +8942,7 @@ msgstr "Απομονωμένο πλαίσιο"
 msgid "It can once someone who may edit the entry saves it."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3133
+#: packages/admin/src/components/ContentEditor.tsx:3176
 msgid "It has formatting this editor can’t keep."
 msgstr "Δεν μπορεί να διατηρήσει αυτή τη μορφοποίηση ο επεξεργαστής."
 
@@ -9029,7 +9029,7 @@ msgstr "Συμμετοχή σε αυτή την καταχώριση"
 msgid "Joining..."
 msgstr "Συμμετοχή…"
 
-#: packages/admin/src/components/ContentEditor.tsx:3478
+#: packages/admin/src/components/ContentEditor.tsx:3521
 #: packages/admin/src/components/SaveButton.tsx:54
 msgid "Joining…"
 msgstr "Συμμετοχή…"
@@ -9404,7 +9404,7 @@ msgid "Load preview"
 msgstr "Φορτώστε την προεπισκόπηση"
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
-#: packages/admin/src/components/ContentEditor.tsx:3183
+#: packages/admin/src/components/ContentEditor.tsx:3226
 #: packages/admin/src/router.tsx:4150
 msgid "Loading"
 msgstr "Φόρτωση"
@@ -9493,7 +9493,7 @@ msgstr "Φόρτωση πρόσθετων..."
 msgid "Loading redirects..."
 msgstr "Φόρτωση ανακατευθύνσεων..."
 
-#: packages/admin/src/components/ContentEditor.tsx:4945
+#: packages/admin/src/components/ContentEditor.tsx:4988
 msgid "Loading references..."
 msgstr "Φόρτωση αναφορών..."
 
@@ -10111,7 +10111,7 @@ msgstr "Να μεταφερθεί το «{title}» στον κάδο; Μπορε
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4912
+#: packages/admin/src/components/ContentEditor.tsx:4955
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "Μετακινήστε το {0} προς τα κάτω"
@@ -10128,7 +10128,7 @@ msgstr "Μετακινήστε το {0} αργότερα"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4901
+#: packages/admin/src/components/ContentEditor.tsx:4944
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "Μετακινήστε το {0} προς τα πάνω"
@@ -10374,8 +10374,8 @@ msgstr "νέο"
 msgid "NEW"
 msgstr "ΝΕΟ"
 
-#: packages/admin/src/components/ContentEditor.tsx:2567
-#: packages/admin/src/components/ContentEditor.tsx:2572
+#: packages/admin/src/components/ContentEditor.tsx:2609
+#: packages/admin/src/components/ContentEditor.tsx:2614
 msgid "New {itemLabel}"
 msgstr "Δημιουργία: {itemLabel}"
 
@@ -10868,7 +10868,7 @@ msgstr "Δεν υπάρχουν ανακατευθύνσεις που ταιρι
 msgid "No redirects yet"
 msgstr "Δεν υπάρχουν ακόμη ανακατευθύνσεις."
 
-#: packages/admin/src/components/ContentEditor.tsx:4855
+#: packages/admin/src/components/ContentEditor.tsx:4898
 msgid "No references selected."
 msgstr "Δεν έχουν επιλεγεί αναφορές."
 
@@ -10983,13 +10983,13 @@ msgstr "Δεν ταιριάζει"
 msgid "Not recorded in this version"
 msgstr "Δεν έχει καταχωριστεί σε αυτήν την έκδοση."
 
-#: packages/admin/src/components/ContentEditor.tsx:3482
+#: packages/admin/src/components/ContentEditor.tsx:3525
 #: packages/admin/src/components/SaveButton.tsx:56
 #: packages/admin/src/components/SaveButton.tsx:57
 msgid "Not saved"
 msgstr "Δεν έχει αποθηκευτεί"
 
-#: packages/admin/src/components/ContentEditor.tsx:3494
+#: packages/admin/src/components/ContentEditor.tsx:3537
 msgid "Not saved yet"
 msgstr "Δεν έχει αποθηκευτεί ακόμα"
 
@@ -11057,7 +11057,7 @@ msgstr "Η εξουσιοδότηση OAuth απαιτεί HTTPS. Παρακαλ
 msgid "Off"
 msgstr "Ανενεργό"
 
-#: packages/admin/src/components/ContentEditor.tsx:3480
+#: packages/admin/src/components/ContentEditor.tsx:3523
 #: packages/admin/src/components/SaveButton.tsx:55
 msgid "Offline"
 msgstr "Εκτός σύνδεσης"
@@ -11144,7 +11144,7 @@ msgid "Open"
 msgstr "Άνοιγμα"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4890
+#: packages/admin/src/components/ContentEditor.tsx:4933
 msgid "Open {0} in a new tab"
 msgstr "Ανοίξτε το {0} σε μια νέα καρτέλα"
 
@@ -12433,8 +12433,8 @@ msgid "visualEditing.removeImage"
 msgstr "Αφαίρεση"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5413
-#: packages/admin/src/components/ContentEditor.tsx:5479
+#: packages/admin/src/components/ContentEditor.tsx:5456
+#: packages/admin/src/components/ContentEditor.tsx:5522
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12455,7 +12455,7 @@ msgstr "Αφαίρεση"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4925
+#: packages/admin/src/components/ContentEditor.tsx:4968
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12473,8 +12473,8 @@ msgid "Remove {entry}"
 msgstr "Αφαίρεση καταχώρισης {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5411
-#: packages/admin/src/components/ContentEditor.tsx:5477
+#: packages/admin/src/components/ContentEditor.tsx:5454
+#: packages/admin/src/components/ContentEditor.tsx:5520
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12702,9 +12702,9 @@ msgstr "Αντικατάσταση"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5368
-#: packages/admin/src/components/ContentEditor.tsx:5403
-#: packages/admin/src/components/ContentEditor.tsx:5469
+#: packages/admin/src/components/ContentEditor.tsx:5411
+#: packages/admin/src/components/ContentEditor.tsx:5446
+#: packages/admin/src/components/ContentEditor.tsx:5512
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12726,7 +12726,7 @@ msgstr "Αντικατάσταση"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5367
+#: packages/admin/src/components/ContentEditor.tsx:5410
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12764,7 +12764,7 @@ msgstr "Αντικαταστήστε την αρχική εικόνα;"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Η επιλογή «Αντικατάσταση πρωτοτύπου» είναι διαθέσιμη όταν επιλέξετε την αρχική αναλογία διαστάσεων."
 
-#: packages/admin/src/components/ContentEditor.tsx:4960
+#: packages/admin/src/components/ContentEditor.tsx:5003
 msgid "Replace reference"
 msgstr "Αντικατάσταση αναφοράς"
 
@@ -12938,7 +12938,7 @@ msgstr "Αλλάξτε το μέγεθος της κομμένης περιοχ�
 msgid "Resize crop from top-right corner. Use the Arrow keys to resize."
 msgstr "Αλλάξτε το μέγεθος της κομμένης περιοχής από την επάνω δεξιά γωνία. Χρησιμοποιήστε τα πλήκτρα βέλους για να αλλάξετε το μέγεθος."
 
-#: packages/admin/src/components/ContentEditor.tsx:3572
+#: packages/admin/src/components/ContentEditor.tsx:3615
 msgid "Resize settings panel"
 msgstr "Αλλαγή μεγέθους του πλαισίου ρυθμίσεων"
 
@@ -13009,7 +13009,7 @@ msgid "Retired"
 msgstr "Αποσύρθηκε"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:4939
+#: packages/admin/src/components/ContentEditor.tsx:4982
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13294,7 +13294,7 @@ msgstr "Αποθήκευση (Enter)"
 msgid "Save alt text"
 msgstr "Αποθηκεύστε την εναλλακτική περιγραφή"
 
-#: packages/admin/src/components/ContentEditor.tsx:3167
+#: packages/admin/src/components/ContentEditor.tsx:3210
 msgid "Save anyway"
 msgstr "Αποθήκευση παρ’ όλα αυτά"
 
@@ -13319,7 +13319,7 @@ msgstr "Αποθηκεύστε το περιεχόμενο ως πρόχειρο
 msgid "Save date"
 msgstr "Αποθήκευση ημερομηνίας"
 
-#: packages/admin/src/components/ContentEditor.tsx:3382
+#: packages/admin/src/components/ContentEditor.tsx:3425
 #: packages/admin/src/components/ContentSettingsPanel.tsx:749
 msgid "Save draft"
 msgstr "Αποθηκεύστε το πρόχειρο"
@@ -13360,8 +13360,8 @@ msgstr "Αποθηκεύστε τις ρυθμίσεις"
 msgid "visualEditing.saved"
 msgstr "Αποθηκεύτηκε"
 
-#: packages/admin/src/components/ContentEditor.tsx:3488
-#: packages/admin/src/components/ContentEditor.tsx:3497
+#: packages/admin/src/components/ContentEditor.tsx:3531
+#: packages/admin/src/components/ContentEditor.tsx:3540
 #: packages/admin/src/components/SaveButton.tsx:53
 msgid "Saved"
 msgstr "Αποθηκεύτηκε"
@@ -13384,8 +13384,8 @@ msgid "Saving creates a draft that stays off the site. You can publish it after 
 msgstr "Η αποθήκευση δημιουργεί ένα πρόχειρο που δεν εμφανίζεται στον ιστότοπο. Μπορείτε να το δημοσιεύσετε μετά την πρώτη αποθήκευση."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:558
-#: packages/admin/src/components/ContentEditor.tsx:3485
-#: packages/admin/src/components/ContentEditor.tsx:3490
+#: packages/admin/src/components/ContentEditor.tsx:3528
+#: packages/admin/src/components/ContentEditor.tsx:3533
 #: packages/admin/src/components/FieldEditor.tsx:1832
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
@@ -13855,9 +13855,9 @@ msgid "Select"
 msgstr "Λίστα επιλογών"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5367
-#: packages/admin/src/components/ContentEditor.tsx:5428
-#: packages/admin/src/components/ContentEditor.tsx:5489
+#: packages/admin/src/components/ContentEditor.tsx:5410
+#: packages/admin/src/components/ContentEditor.tsx:5471
+#: packages/admin/src/components/ContentEditor.tsx:5532
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13906,7 +13906,7 @@ msgstr "Επιλέξτε όλα τα στοιχεία σε αυτή τη σελ�
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "Επιλέξτε και ρυθμίστε τον πάροχο για όλα τα εξερχόμενα email."
 
-#: packages/admin/src/components/ContentEditor.tsx:4963
+#: packages/admin/src/components/ContentEditor.tsx:5006
 msgid "Select at least one entry."
 msgstr "Επιλέξτε τουλάχιστον μία καταχώριση."
 
@@ -13939,8 +13939,8 @@ msgstr "Επιλογή εικονιδίου καρτέλας"
 msgid "Select Favicon"
 msgstr "Επιλογή εικονιδίου καρτέλας"
 
-#: packages/admin/src/components/ContentEditor.tsx:5430
-#: packages/admin/src/components/ContentEditor.tsx:5495
+#: packages/admin/src/components/ContentEditor.tsx:5473
+#: packages/admin/src/components/ContentEditor.tsx:5538
 #: packages/admin/src/components/MediaPickerModal.tsx:237
 msgid "Select file"
 msgstr "Επιλέξτε αρχείο"
@@ -14196,7 +14196,7 @@ msgid "Setting up..."
 msgstr "Δημιουργία..."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:247
-#: packages/admin/src/components/ContentEditor.tsx:3349
+#: packages/admin/src/components/ContentEditor.tsx:3392
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:122
 #: packages/admin/src/components/PluginManager.tsx:546
@@ -14266,8 +14266,8 @@ msgstr "Εμφάνιση: {label}"
 msgid "Show changes"
 msgstr "Εμφάνιση αλλαγών"
 
-#: packages/admin/src/components/ContentEditor.tsx:3030
-#: packages/admin/src/components/ContentEditor.tsx:3031
+#: packages/admin/src/components/ContentEditor.tsx:3072
+#: packages/admin/src/components/ContentEditor.tsx:3073
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:71
 msgid "Show comments"
 msgstr ""
@@ -14541,7 +14541,7 @@ msgstr "Παραλείφθηκε"
 #: packages/admin/src/components/BylineFieldEditor.tsx:360
 #: packages/admin/src/components/BylineFormDialog.tsx:425
 #: packages/admin/src/components/BylineFormDialog.tsx:428
-#: packages/admin/src/components/ContentEditor.tsx:2876
+#: packages/admin/src/components/ContentEditor.tsx:2918
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1020
 #: packages/admin/src/components/ContentTypeEditor.tsx:133
 #: packages/admin/src/components/ContentTypeEditor.tsx:507
@@ -14796,8 +14796,8 @@ msgstr "Ξεκινήστε με τα παραδείγματα άρθρων κα�
 msgid "Start writing with plain text"
 msgstr "Ξεκινήστε να γράφετε χρησιμοποιώντας απλό κείμενο"
 
-#: packages/admin/src/components/ContentEditor.tsx:4198
-#: packages/admin/src/components/ContentEditor.tsx:4222
+#: packages/admin/src/components/ContentEditor.tsx:4241
+#: packages/admin/src/components/ContentEditor.tsx:4265
 #: packages/admin/src/components/PortableTextEditor.tsx:2262
 msgid "Start writing, or type '/' for commands"
 msgstr "Ξεκινήστε να γράφετε, ή πληκτρολογήστε '/' για εντολές."
@@ -15457,16 +15457,16 @@ msgstr "Δεν ήταν δυνατή η εμφάνιση του πεδίου π�
 msgid "The plugin has not saved these changes. Review them before updating the editor."
 msgstr "Το πρόσθετο δεν έχει αποθηκεύσει αυτές τις αλλαγές. Παρακαλούμε, ελέγξτε τις πριν ενημερώσετε τον επεξεργαστή."
 
-#: packages/admin/src/components/ContentEditor.tsx:2819
+#: packages/admin/src/components/ContentEditor.tsx:2861
 msgid "The plugin proposed a value this editor can't load."
 msgstr "Το πρόσθετο προτείνει μια τιμή, αλλά ο συγκεκριμένος επεξεργαστής δεν μπορεί να την φορτώσει."
 
-#: packages/admin/src/components/ContentEditor.tsx:2824
+#: packages/admin/src/components/ContentEditor.tsx:2866
 msgid "The plugin result has formatting this editor can't show, so it wasn't applied."
 msgstr "Το αποτέλεσμα του προσθέτου δεν εφαρμόστηκε επειδή περιέχει μορφοποίηση που το εργαλείο επεξεργασίας δεν μπορεί να εμφανίσει."
 
 #: packages/admin/src/components/ContentEditor.tsx:2031
-#: packages/admin/src/components/ContentEditor.tsx:2813
+#: packages/admin/src/components/ContentEditor.tsx:2855
 msgid "The plugin result is stale because the editor changed while it was working."
 msgstr "Το αποτέλεσμα του προσθέτου δεν είναι πλέον επίκαιρο. Το περιεχόμενο στον επεξεργαστή άλλαξε κατά την εκτέλεσή του."
 
@@ -15740,11 +15740,11 @@ msgstr "Αυτό δεν φαίνεται να είναι ένας έγκυρος
 msgid "This domain is already in the list. Enter a different one."
 msgstr "Αυτό το πεδίο είναι ήδη στη λίστα. Παρακαλούμε, εισαγάγετε ένα διαφορετικό."
 
-#: packages/admin/src/components/ContentEditor.tsx:3157
+#: packages/admin/src/components/ContentEditor.tsx:3200
 msgid "This entry changed somewhere else after you opened it."
 msgstr "Αυτή η καταχώριση άλλαξε κάπου αλλού μετά την έναρξη της."
 
-#: packages/admin/src/components/ContentEditor.tsx:2478
+#: packages/admin/src/components/ContentEditor.tsx:2520
 #: packages/admin/src/router.tsx:1584
 msgid "This entry changed somewhere else. Save anyway, or reload to get the newer version."
 msgstr "Αυτή η καταχώριση έχει τροποποιηθεί αλλού. Αποθηκεύστε την, ή ανανεώστε τη για να λάβετε την πιο πρόσφατη έκδοση."
@@ -15765,11 +15765,11 @@ msgstr "Αυτή η καταχώριση δεν έχει URL μέχρι να δ�
 msgid "This entry is open somewhere else"
 msgstr "Η καταχώριση είναι ανοιχτή και αλλού"
 
-#: packages/admin/src/components/ContentEditor.tsx:3144
+#: packages/admin/src/components/ContentEditor.tsx:3187
 msgid "This entry is read-only because its schema uses field types this version of EmDash does not support."
 msgstr "Αυτή η καταχώριση είναι μόνο για ανάγνωση, καθώς το σχήμα της χρησιμοποιεί τύπους πεδίων που δεν υποστηρίζονται από αυτήν την έκδοση του EmDash."
 
-#: packages/admin/src/components/ContentEditor.tsx:2462
+#: packages/admin/src/components/ContentEditor.tsx:2504
 msgid "This entry is still loading."
 msgstr "Αυτή η καταχώριση βρίσκεται ακόμα σε φόρτωση."
 
@@ -15789,8 +15789,8 @@ msgstr "Η καταχώριση μεταφέρθηκε στον κάδο ή δι
 msgid "This export is large"
 msgstr "Αυτή η εξαγωγή είναι μεγάλη."
 
-#: packages/admin/src/components/ContentEditor.tsx:3998
-#: packages/admin/src/components/ContentEditor.tsx:4006
+#: packages/admin/src/components/ContentEditor.tsx:4041
+#: packages/admin/src/components/ContentEditor.tsx:4049
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:478
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "Δεν μπορείτε να επεξεργαστείτε αυτό το πεδίο με αυτήν την έκδοση του EmDash."
@@ -15816,7 +15816,7 @@ msgstr "Το πεδίο αυτό δεν δέχεται αρχεία με τύπ�
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Αυτό το πεδίο περιμένει μια λίστα. Η αποθηκευμένη τιμή παραμένει αμετάβλητη μέχρι να την αντικαταστήσετε με μια άδεια λίστα, η οποία την διαγράφει. Πρώτα, αντιγράψτε ό,τι χρειάζεστε από αυτήν."
 
-#: packages/admin/src/components/ContentEditor.tsx:5501
+#: packages/admin/src/components/ContentEditor.tsx:5544
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "Το πεδίο αυτό είναι υποχρεωτικό."
@@ -16631,8 +16631,8 @@ msgstr "Αντιστοίχιση που εκκρεμεί"
 msgid "visualEditing.unsaved"
 msgstr "Με μη αποθηκευμένες αλλαγές"
 
-#: packages/admin/src/components/ContentEditor.tsx:3487
-#: packages/admin/src/components/ContentEditor.tsx:3496
+#: packages/admin/src/components/ContentEditor.tsx:3530
+#: packages/admin/src/components/ContentEditor.tsx:3539
 msgid "Unsaved changes"
 msgstr "Αλλαγές που δεν έχουν αποθηκευτεί"
 
@@ -16665,7 +16665,7 @@ msgstr "Μέχρι {0}"
 msgid "Untitled"
 msgstr "Χωρίς τίτλο"
 
-#: packages/admin/src/components/ContentEditor.tsx:5327
+#: packages/admin/src/components/ContentEditor.tsx:5370
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Αρχείο χωρίς τίτλο"
@@ -17046,7 +17046,7 @@ msgstr "Χρησιμοποιείται ως εναλλακτική εικόνα 
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Χρησιμοποιείται ως αναγνωριστικό. Επιτρέπονται μόνο πεζά γράμματα, αριθμοί και κάτω παύλα."
 
-#: packages/admin/src/components/ContentEditor.tsx:4412
+#: packages/admin/src/components/ContentEditor.tsx:4455
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "Χρησιμοποιείται ως κύρια οπτική απεικόνιση σε αυτές τις σελίδες καταγραφής και στην κορυφή του άρθρου."
 
@@ -17425,7 +17425,7 @@ msgstr "Τι θα εισαχθεί;"
 msgid "What will happen when you import"
 msgstr "Τι θα συμβεί όταν εισαγάγετε"
 
-#: packages/admin/src/components/ContentEditor.tsx:3158
+#: packages/admin/src/components/ContentEditor.tsx:3201
 msgid "What you typed is still here. Saving replaces the newer version."
 msgstr "Το κείμενο που πληκτρολογήσατε παραμένει. Η αποθήκευση αντικαθιστά την πιο πρόσφατη έκδοση."
 
@@ -17814,7 +17814,7 @@ msgstr "Ο λογαριασμός σας δημιουργήθηκε."
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "Το πρόγραμμα περιήγησής σας δεν υποστηρίζει κλειδιά πρόσβασης. Χρησιμοποιήστε ένα σύγχρονο πρόγραμμα περιήγησης, όπως Chrome, Safari, Firefox ή Edge."
 
-#: packages/admin/src/components/ContentEditor.tsx:3132
+#: packages/admin/src/components/ContentEditor.tsx:3175
 msgid "Your change to {refusedFieldLabel} wasn’t saved"
 msgstr "Η αλλαγή σας στο πεδίο {refusedFieldLabel} δεν αποθηκεύτηκε."
 
