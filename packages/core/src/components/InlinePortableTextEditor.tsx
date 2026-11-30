@@ -21,7 +21,6 @@ import {
 	prosemirrorToPortableText,
 	type PortableTextBlock,
 } from "@emdash-cms/admin/internal/portable-text";
-import Focus from "@tiptap/extension-focus";
 import Placeholder from "@tiptap/extension-placeholder";
 import Typography from "@tiptap/extension-typography";
 import type { Transaction } from "@tiptap/pm/state";
@@ -325,10 +324,6 @@ export function InlinePortableTextEditor({
 					if (node.type.name === "paragraph") return "Type / for commands...";
 					return "";
 				},
-			}),
-			Focus.configure({
-				className: "has-focus",
-				mode: "all",
 			}),
 			Typography,
 			editorialCommentsExtension,

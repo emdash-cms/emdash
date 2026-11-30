@@ -513,6 +513,32 @@ describe("editorial comments in the toolbar", () => {
 			).toEqual(new Set(ids));
 		});
 
+		it("opens a thread already open from its highlight again when the shortcut asks for focus", async () => {
+			const { popover } = stubPopover();
+			stubApi(() => listOf([TEXT_THREAD]));
+			mountPage(`<div id="editor">One fish</div>`);
+			const editor = document.getElementById("editor")!;
+			announce(editor);
+			await waitForTrigger("Comments on Body: 1 open");
+			const open = (detail: Record<string, unknown>) =>
+				document.dispatchEvent(
+					new CustomEvent("emdash:editorial-open", {
+						detail: { collection: "posts", id: "post-1", field: "body", ...detail },
+					}),
+				);
+
+			open({ threadId: "t-text", returnFocus: null });
+			await vi.waitFor(() => expect(popover.open).toHaveBeenCalledTimes(1));
+			open({ threadId: "t-text", returnFocus: null });
+			await new Promise((resolve) => setTimeout(resolve, 10));
+			expect(popover.open).toHaveBeenCalledTimes(1);
+
+			open({ threadId: "t-text", returnFocus: editor });
+			await vi.waitFor(() => expect(popover.open).toHaveBeenCalledTimes(2));
+			const reopened = popover.open.mock.calls[1]![0] as OpenOptions & { returnFocus?: Element };
+			expect(reopened.returnFocus === editor).toBe(true);
+		});
+
 		it("doesn't load an entry again when its editor announces itself while the entry waits", async () => {
 			const pending: Array<() => void> = [];
 			const fetchMock = stubApi(

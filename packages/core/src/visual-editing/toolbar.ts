@@ -2167,7 +2167,9 @@ export function renderToolbar(config: ToolbarConfig): string {
 
   function showComments(popover, target, request) {
     var threadId = request && typeof request.threadId === "string" ? request.threadId : null;
-    if (openCommentTarget === target && threadId && openCommentThreadId === threadId) return;
+    // A request that moves focus into the popover opens it again, so focus gets there.
+    var takesFocus = Boolean(request && request.returnFocus);
+    if (openCommentTarget === target && threadId && openCommentThreadId === threadId && !takesFocus) return;
     var token = ++commentOpenCount;
     openCommentToken = token;
     openCommentTarget = target;

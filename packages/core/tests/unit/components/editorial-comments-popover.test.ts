@@ -391,6 +391,49 @@ describe("editorial comments popover", () => {
 		expect(dialog().querySelector(".emdash-comments-body > .emdash-comments-quote")).toBeNull();
 	});
 
+	it("keeps unsent text for a selection apart from other selections and the field", async () => {
+		const request = vi.fn();
+		const openOn = async (draftAnchor: typeof TEXT_ANCHOR | null) => {
+			await act(async () =>
+				handle.open({
+					anchor,
+					title: "Comments on Body",
+					field: "body",
+					threads: [],
+					loadFailed: false,
+					labels: LABELS,
+					threadsUrl: THREADS_URL,
+					adminUrl: "/_emdash/admin/content/posts/post-1",
+					adminTarget: "emdash-admin-posts/post-1",
+					draft: draftAnchor ? { anchor: draftAnchor } : null,
+					request,
+					onThreadChange: vi.fn(),
+					onClose: vi.fn(),
+				}),
+			);
+			await vi.waitFor(() => expect(dialog()).toBeTruthy());
+		};
+		const textarea = () =>
+			dialog().querySelector<HTMLTextAreaElement>(".emdash-comments-body > form textarea")!;
+		const otherAnchor = { ...TEXT_ANCHOR, start: 0, end: 3, quote: "One", prefix: "" };
+
+		await openOn(TEXT_ANCHOR);
+		await type(textarea(), "Which fish?");
+		await act(async () => button("Close").click());
+
+		await openOn(otherAnchor);
+		expect(textarea().value).toBe("");
+		await act(async () => button("Close").click());
+
+		await openOn(null);
+		expect(textarea().value).toBe("");
+		await act(async () => button("Close").click());
+
+		await openOn(TEXT_ANCHOR);
+		expect(textarea().value).toBe("Which fish?");
+		expect(request).not.toHaveBeenCalled();
+	});
+
 	it("marks the thread opened from its highlight and leaves focus where it was", async () => {
 		const scrolled: Element[] = [];
 		Element.prototype.scrollIntoView = function (this: Element) {
