@@ -198,12 +198,16 @@ jobs:
               labels.add('type/design');
             }
             // --- Size labels ---
-            const { data: files } = await github.rest.pulls.listFiles({
+            const files = await github.paginate(github.rest.pulls.listFiles, {
               owner: context.repo.owner,
               repo: context.repo.repo,
               pull_number: pr.number,
               per_page: 100,
             });
+            const { isTranslationOnly, unexpectedTranslationFiles } = await import(
+              `${process.env.GITHUB_WORKSPACE}/.github/scripts/translation-scope.mjs`
+            );
+            const filenames = files.map(f => f.filename);
 
             const linesChanged = files.reduce((sum, f) => sum + f.additions + f.deletions, 0);
             const sizeLabels = ['size/XS', 'size/S', 'size/M', 'size/L', 'size/XL'];
@@ -216,9 +220,10 @@ jobs:
             labels.add(sizeLabel);
 
             // --- Area labels ---
+            const translationOnly = isTranslationOnly(filenames, pr.changed_files);
             const areaMap = {
               'area/core': (f) => f.startsWith('packages/core/'),
-              'area/admin': (f) => f.startsWith('packages/admin/'),
+              [translationOnly ? 'area/translations' : 'area/admin']: (f) => f.startsWith('packages/admin/'),
               'area/plugins': (f) => f.startsWith('packages/plugins/'),
               'area/docs': (f) => f.startsWith('docs/'),
               'area/templates': (f) => f.startsWith('templates/'),
@@ -270,6 +275,7 @@ jobs:
               'area/ci': '000000',
               'area/auth': 'd4c5f9',
               'area/cloudflare': 'f9a825',
+              'area/translations': 'c2e0c6',
               'needs-rebase': 'e11d48',
             };
 
@@ -320,6 +326,12 @@ jobs:
               }
             }
 
+            // A translation-only PR has area/translations in place of area/admin.
+            const staleAreaLabel = translationOnly ? 'area/admin' : 'area/translations';
+            if (currentLabels.has(staleAreaLabel)) {
+              await safeRemoveLabel(staleAreaLabel);
+            }
+
             // Remove needs-rebase if PR is now mergeable
             if (!labels.has('needs-rebase') && currentLabels.has('needs-rebase')) {
               await safeRemoveLabel('needs-rebase');
@@ -339,10 +351,7 @@ jobs:
             core.info(`Applied labels: ${[...labels].join(', ')}`);
 
             // --- Translation scope ---
-            const { unexpectedTranslationFiles } = await import(
-              `${process.env.GITHUB_WORKSPACE}/.github/scripts/translation-scope.mjs`
-            );
-            const unexpected = unexpectedTranslationFiles(files.map(f => f.filename));
+            const unexpected = unexpectedTranslationFiles(filenames);
             const scopeMarker = '<!-- translation-scope -->';
             const comments = await github.paginate(github.rest.issues.listComments, {
               owner: context.repo.owner,
