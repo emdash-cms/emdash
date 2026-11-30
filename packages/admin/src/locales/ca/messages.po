@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# element)} other {(# elements)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5031
+#: packages/admin/src/components/ContentEditor.tsx:5089
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} de # caràcter, com a mínim {min}} other {{counted} de # caràcters, com a mínim {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5036
+#: packages/admin/src/components/ContentEditor.tsx:5094
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} de # caràcter} other {{counted} de # caràcters}}"
 
@@ -222,7 +222,7 @@ msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr "{0, plural, one {# comentari importat} other {# comentaris importats}}"
 
 #. placeholder {0}: result.affected
-#: packages/admin/src/router.tsx:3150
+#: packages/admin/src/router.tsx:3152
 msgid "{0, plural, one {# comment updated} other {# comments updated}}"
 msgstr "{0, plural, one {# comentari actualitzat} other {# comentaris actualitzats}}"
 
@@ -257,12 +257,12 @@ msgid "{0, plural, one {# field} other {# fields}}"
 msgstr ""
 
 #. placeholder {0}: uploadQueue.jobs.filter( (job) => job.status === "queued" || job.status === "uploading", ).length
-#: packages/admin/src/components/MediaPickerModal.tsx:1660
+#: packages/admin/src/components/MediaPickerModal.tsx:1666
 msgid "{0, plural, one {# file uploading} other {# files uploading}}"
 msgstr "{0, plural, one {# fitxer s'està pujant} other {# fitxers s'estan pujant}}"
 
 #. placeholder {0}: uploadQueue.overflowCount
-#: packages/admin/src/components/MediaPickerModal.tsx:1341
+#: packages/admin/src/components/MediaPickerModal.tsx:1346
 msgid "{0, plural, one {# file was not added because the upload list is full.} other {# files were not added because the upload list is full.}}"
 msgstr "{0, plural, one {No s'ha afegit # fitxer perquè la llista de pujades és plena.} other {No s'han afegit # fitxers perquè la llista de pujades és plena.}}"
 
@@ -374,7 +374,7 @@ msgstr "{0, plural, one {# relació en què participa aquest tipus de contingut}
 #. placeholder {1}: state.columns
 #: packages/admin/src/components/editor/TableControls.tsx:190
 #: packages/admin/src/components/editor/TableControls.tsx:223
-#: packages/admin/src/components/PortableTextEditor.tsx:4337
+#: packages/admin/src/components/PortableTextEditor.tsx:4357
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# fila} other {# files}} × {1, plural, one {# columna} other {# columnes}} seleccionades"
 
@@ -394,7 +394,7 @@ msgid "{0, plural, one {# taxonomy created} other {# taxonomies created}}"
 msgstr "{0, plural, one {# taxonomia creada} other {# taxonomies creades}}"
 
 #. placeholder {0}: uploadQueue.failedCount
-#: packages/admin/src/components/MediaPickerModal.tsx:1667
+#: packages/admin/src/components/MediaPickerModal.tsx:1673
 msgid "{0, plural, one {# upload failed} other {# uploads failed}}"
 msgstr "{0, plural, one {# pujada ha fallat} other {# pujades han fallat}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr ""
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5041
+#: packages/admin/src/components/ContentEditor.tsx:5099
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Com a mínim # caràcter} other {Com a mínim # caràcters}}"
 
@@ -649,8 +649,8 @@ msgstr "{added} actualitzats · {0} han fallat"
 msgid "{base} to: {0}"
 msgstr "{base} a: {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2045
-#: packages/admin/src/components/PortableTextEditor.tsx:2057
+#: packages/admin/src/components/PortableTextEditor.tsx:2065
+#: packages/admin/src/components/PortableTextEditor.tsx:2077
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, one {# caràcter} other {# caràcters}}"
 
@@ -1002,8 +1002,8 @@ msgstr "{position} de {total}"
 msgid "{previewRows} × {previewColumns} table"
 msgstr "taula de {previewRows} × {previewColumns}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2047
-#: packages/admin/src/components/PortableTextEditor.tsx:2058
+#: packages/admin/src/components/PortableTextEditor.tsx:2067
+#: packages/admin/src/components/PortableTextEditor.tsx:2078
 msgid "{readingTime, plural, one {# min read} other {# min read}}"
 msgstr "{readingTime, plural, one {# min de lectura} other {# min de lectura}}"
 
@@ -1032,7 +1032,7 @@ msgstr "taula de {row} × {column}"
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {Fila eliminada} other {# files eliminades}}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2352
+#: packages/admin/src/components/PortableTextEditor.tsx:2372
 msgid "{rows} × {columns} table pasted"
 msgstr "taula de {rows} × {columns} enganxada"
 
@@ -1152,8 +1152,8 @@ msgstr ""
 msgid "{widgetType} in {areaName}"
 msgstr "{widgetType} a {areaName}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2043
-#: packages/admin/src/components/PortableTextEditor.tsx:2056
+#: packages/admin/src/components/PortableTextEditor.tsx:2063
+#: packages/admin/src/components/PortableTextEditor.tsx:2076
 msgid "{words, plural, one {# word} other {# words}}"
 msgstr "{words, plural, one {# paraula} other {# paraules}}"
 
@@ -1378,7 +1378,7 @@ msgstr "Falta un fitxer del paquet"
 msgid "A publication time has not been selected"
 msgstr "No s'ha seleccionat cap hora de publicació"
 
-#: packages/admin/src/components/ContentEditor.tsx:2443
+#: packages/admin/src/components/ContentEditor.tsx:2498
 msgid "A publishing action is already in progress"
 msgstr "Ja hi ha una acció de publicació en curs"
 
@@ -1477,7 +1477,7 @@ msgstr "Accepta la invitació"
 msgid "Access denied"
 msgstr "Accés denegat"
 
-#: packages/admin/src/router.tsx:3172
+#: packages/admin/src/router.tsx:3174
 msgid "Access Denied"
 msgstr "Accés denegat"
 
@@ -1572,7 +1572,7 @@ msgstr "Afegeix"
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
 #: packages/admin/src/components/ContentList.tsx:716
-#: packages/admin/src/components/PortableTextEditor.tsx:1639
+#: packages/admin/src/components/PortableTextEditor.tsx:1659
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
 msgid "Add {0}"
@@ -1657,12 +1657,12 @@ msgstr "Afegeix una signatura"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4799
+#: packages/admin/src/components/PortableTextEditor.tsx:4819
 msgid "Add caption"
 msgstr ""
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4350
+#: packages/admin/src/components/PortableTextEditor.tsx:4370
 msgid "Add column after"
 msgstr "Afegeix una columna després"
 
@@ -1725,7 +1725,7 @@ msgid "Add images to gallery"
 msgstr "Afegeix imatges a la galeria"
 
 #: packages/admin/src/components/BlockListField.tsx:900
-#: packages/admin/src/components/PortableTextEditor.tsx:1639
+#: packages/admin/src/components/PortableTextEditor.tsx:1659
 msgid "Add item"
 msgstr "Afegeix un element"
 
@@ -1745,9 +1745,9 @@ msgstr ""
 msgid "Add item to {label}"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3960
-#: packages/admin/src/components/PortableTextEditor.tsx:4792
-#: packages/admin/src/components/PortableTextEditor.tsx:5241
+#: packages/admin/src/components/PortableTextEditor.tsx:3980
+#: packages/admin/src/components/PortableTextEditor.tsx:4812
+#: packages/admin/src/components/PortableTextEditor.tsx:5261
 msgid "Add link"
 msgstr "Afegeix un enllaç"
 
@@ -1773,7 +1773,7 @@ msgstr "Afegeix una carpeta nova"
 msgid "Add noindex meta tag"
 msgstr "Afegeix l'etiqueta meta noindex"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2432
+#: packages/admin/src/components/PortableTextEditor.tsx:2452
 msgid "Add one or more link buttons"
 msgstr ""
 
@@ -1781,8 +1781,8 @@ msgstr ""
 msgid "Add Passkey"
 msgstr "Afegeix una clau d'accés"
 
-#: packages/admin/src/components/ContentEditor.tsx:4945
-#: packages/admin/src/components/ContentEditor.tsx:4945
+#: packages/admin/src/components/ContentEditor.tsx:5003
+#: packages/admin/src/components/ContentEditor.tsx:5003
 msgid "Add reference"
 msgstr "Afegeix una referència"
 
@@ -1795,7 +1795,7 @@ msgid "Add row above"
 msgstr "Afegeix una fila a dalt"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4343
+#: packages/admin/src/components/PortableTextEditor.tsx:4363
 msgid "Add row below"
 msgstr "Afegeix una fila a baix"
 
@@ -1994,25 +1994,25 @@ msgid "Agent-callable MCP tools"
 msgstr "Eines MCP invocables per agents"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:181
-#: packages/admin/src/components/PortableTextEditor.tsx:4238
+#: packages/admin/src/components/PortableTextEditor.tsx:4258
 msgid "Align"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5415
+#: packages/admin/src/components/PortableTextEditor.tsx:5435
 msgid "Align center"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5407
+#: packages/admin/src/components/PortableTextEditor.tsx:5427
 msgid "Align left"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5423
+#: packages/admin/src/components/PortableTextEditor.tsx:5443
 msgid "Align right"
 msgstr ""
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:726
-#: packages/admin/src/components/PortableTextEditor.tsx:4773
+#: packages/admin/src/components/PortableTextEditor.tsx:4793
 msgid "Alignment"
 msgstr "Alineació"
 
@@ -2097,7 +2097,7 @@ msgid "Allowed block types"
 msgstr "Tipus de bloc permesos"
 
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:265
-#: packages/admin/src/router.tsx:3260
+#: packages/admin/src/router.tsx:3262
 msgid "Allowed Domains"
 msgstr "Dominis permesos"
 
@@ -2138,8 +2138,8 @@ msgstr "visualEditing.altText"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
 #: packages/admin/src/components/MediaLibrary.tsx:1153
-#: packages/admin/src/components/PortableTextEditor.tsx:4704
-#: packages/admin/src/components/PortableTextEditor.tsx:4770
+#: packages/admin/src/components/PortableTextEditor.tsx:4724
+#: packages/admin/src/components/PortableTextEditor.tsx:4790
 msgid "Alt text"
 msgstr "Text alternatiu"
 
@@ -2222,10 +2222,10 @@ msgstr "Una clau digital xifrada que desbloquegen amb la teva empremta, la cara,
 #: packages/admin/src/router.tsx:2021
 #: packages/admin/src/router.tsx:2108
 #: packages/admin/src/router.tsx:2140
-#: packages/admin/src/router.tsx:3122
-#: packages/admin/src/router.tsx:3158
-#: packages/admin/src/router.tsx:3693
-#: packages/admin/src/router.tsx:3887
+#: packages/admin/src/router.tsx:3124
+#: packages/admin/src/router.tsx:3160
+#: packages/admin/src/router.tsx:3695
+#: packages/admin/src/router.tsx:3889
 #: packages/admin/src/routes/byline-schema.tsx:143
 msgid "An error occurred"
 msgstr "S'ha produït un error"
@@ -2328,7 +2328,7 @@ msgstr ""
 #: packages/admin/src/components/Settings.tsx:109
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:210
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:351
-#: packages/admin/src/router.tsx:3274
+#: packages/admin/src/router.tsx:3276
 msgid "API Tokens"
 msgstr "Tokens d'API"
 
@@ -2345,7 +2345,7 @@ msgid "Applies to every collection. Sections a collection doesn't use are skippe
 msgstr ""
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:611
-#: packages/admin/src/components/PortableTextEditor.tsx:5506
+#: packages/admin/src/components/PortableTextEditor.tsx:5526
 msgid "Apply"
 msgstr "Aplica"
 
@@ -2353,8 +2353,8 @@ msgstr "Aplica"
 msgid "Apply changes"
 msgstr "Aplica els canvis"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3934
-#: packages/admin/src/components/PortableTextEditor.tsx:4745
+#: packages/admin/src/components/PortableTextEditor.tsx:3954
+#: packages/admin/src/components/PortableTextEditor.tsx:4765
 msgid "Apply link"
 msgstr "Aplica l'enllaç"
 
@@ -2459,11 +2459,11 @@ msgstr "Els assistents connectats mitjançant MCP necessiten l'aprovació d'un a
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5064
+#: packages/admin/src/components/ContentEditor.tsx:5122
 msgid "At least {min}"
 msgstr "Com a mínim {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5061
+#: packages/admin/src/components/ContentEditor.tsx:5119
 msgid "At most {max}"
 msgstr "Com a màxim {max}"
 
@@ -2644,7 +2644,7 @@ msgstr "visualEditing.back"
 msgid "Back"
 msgstr "Enrere"
 
-#: packages/admin/src/components/ContentEditor.tsx:2892
+#: packages/admin/src/components/ContentEditor.tsx:2949
 msgid "Back to {collectionLabel} list"
 msgstr "Torna a la llista {collectionLabel}"
 
@@ -2702,7 +2702,7 @@ msgstr "Configuració de còpies de seguretat desada"
 
 #: packages/admin/src/components/Settings.tsx:126
 #: packages/admin/src/components/settings/BackupSettings.tsx:144
-#: packages/admin/src/router.tsx:3301
+#: packages/admin/src/router.tsx:3303
 msgid "Backups"
 msgstr "Còpies de seguretat"
 
@@ -2730,7 +2730,7 @@ msgstr "Abans d'enviar:"
 msgid "Before you continue:"
 msgstr "Abans de continuar:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5058
+#: packages/admin/src/components/ContentEditor.tsx:5116
 msgid "Between {min} and {max}"
 msgstr "Entre {min} i {max}"
 
@@ -2782,8 +2782,8 @@ msgstr "Bloquejadors"
 msgid "Blocks"
 msgstr "Blocs"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3681
-#: packages/admin/src/components/PortableTextEditor.tsx:5275
+#: packages/admin/src/components/PortableTextEditor.tsx:3701
+#: packages/admin/src/components/PortableTextEditor.tsx:5295
 msgid "Bold"
 msgstr "Negreta"
 
@@ -2848,16 +2848,16 @@ msgstr "Procedència de la compilació verificada"
 
 #: packages/admin/src/components/editor/blockTypes.ts:93
 #: packages/admin/src/components/PortableTextEditor.tsx:548
-#: packages/admin/src/components/PortableTextEditor.tsx:5332
+#: packages/admin/src/components/PortableTextEditor.tsx:5352
 msgid "Bullet List"
 msgstr "Llista de vinyetes"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2449
+#: packages/admin/src/components/PortableTextEditor.tsx:2469
 msgid "button"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2430
-#: packages/admin/src/components/PortableTextEditor.tsx:2448
+#: packages/admin/src/components/PortableTextEditor.tsx:2450
+#: packages/admin/src/components/PortableTextEditor.tsx:2468
 msgid "Buttons"
 msgstr ""
 
@@ -2904,7 +2904,7 @@ msgid "Byline schema"
 msgstr "Esquema de signatures"
 
 #: packages/admin/src/components/Sidebar.tsx:584
-#: packages/admin/src/router.tsx:3630
+#: packages/admin/src/router.tsx:3632
 msgid "Byline Schema"
 msgstr "Esquema de signatures"
 
@@ -2919,7 +2919,7 @@ msgstr "Signatura actualitzada"
 #: packages/admin/src/components/settings/transfer/labels.ts:79
 #: packages/admin/src/components/Sidebar.tsx:550
 #: packages/admin/src/lib/editor-sections.ts:34
-#: packages/admin/src/router.tsx:3619
+#: packages/admin/src/router.tsx:3621
 #: packages/admin/src/routes/bylines.tsx:302
 msgid "Bylines"
 msgstr "Signatures"
@@ -2979,15 +2979,15 @@ msgstr ""
 #: packages/admin/src/components/FieldEditor.tsx:1825
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
-#: packages/admin/src/components/MediaPickerModal.tsx:1641
+#: packages/admin/src/components/MediaPickerModal.tsx:1647
 #: packages/admin/src/components/MenuEditor.tsx:565
 #: packages/admin/src/components/MenuEditor.tsx:664
 #: packages/admin/src/components/MenuEditor.tsx:895
 #: packages/admin/src/components/MenuList.tsx:238
-#: packages/admin/src/components/PortableTextEditor.tsx:1437
-#: packages/admin/src/components/PortableTextEditor.tsx:4716
-#: packages/admin/src/components/PortableTextEditor.tsx:4742
-#: packages/admin/src/components/PortableTextEditor.tsx:5490
+#: packages/admin/src/components/PortableTextEditor.tsx:1457
+#: packages/admin/src/components/PortableTextEditor.tsx:4736
+#: packages/admin/src/components/PortableTextEditor.tsx:4762
+#: packages/admin/src/components/PortableTextEditor.tsx:5510
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
 #: packages/admin/src/components/Redirects.tsx:306
 #: packages/admin/src/components/RelationDialog.tsx:72
@@ -3100,8 +3100,8 @@ msgstr "Cel·les combinades"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:57
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:277
-#: packages/admin/src/components/PortableTextEditor.tsx:4242
-#: packages/admin/src/components/PortableTextEditor.tsx:4363
+#: packages/admin/src/components/PortableTextEditor.tsx:4262
+#: packages/admin/src/components/PortableTextEditor.tsx:4383
 msgid "Center"
 msgstr "Centre"
 
@@ -3422,7 +3422,7 @@ msgstr ""
 msgid "Choose bylines"
 msgstr "Tria signatures"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1145
+#: packages/admin/src/components/MediaPickerModal.tsx:1149
 msgid "Choose files to upload"
 msgstr "Tria fitxers per pujar"
 
@@ -3515,7 +3515,7 @@ msgstr "Esborra les completades"
 msgid "Clear filters"
 msgstr "Neteja els filtres"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4252
+#: packages/admin/src/components/PortableTextEditor.tsx:4272
 msgid "Clear formatting"
 msgstr ""
 
@@ -3613,7 +3613,7 @@ msgstr "Tanca la configuració de la imatge"
 msgid "Close panel"
 msgstr "Tanca el tauler"
 
-#: packages/admin/src/components/ContentEditor.tsx:3782
+#: packages/admin/src/components/ContentEditor.tsx:3840
 msgid "Close settings"
 msgstr "Tanca la configuració"
 
@@ -3629,7 +3629,7 @@ msgstr "Codi"
 
 #: packages/admin/src/components/editor/blockTypes.ts:117
 #: packages/admin/src/components/PortableTextEditor.tsx:578
-#: packages/admin/src/components/PortableTextEditor.tsx:5374
+#: packages/admin/src/components/PortableTextEditor.tsx:5394
 msgid "Code Block"
 msgstr "Bloc de codi"
 
@@ -3667,7 +3667,7 @@ msgstr "La col·lecció “{0}” s'ha creat en aquest lloc"
 
 #: packages/admin/src/router.tsx:865
 #: packages/admin/src/router.tsx:1068
-#: packages/admin/src/router.tsx:2561
+#: packages/admin/src/router.tsx:2563
 msgid "Collection \"{collection}\" not found"
 msgstr ""
 
@@ -3693,7 +3693,7 @@ msgid "Collections created:"
 msgstr "Col·leccions creades:"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4348
+#: packages/admin/src/components/PortableTextEditor.tsx:4368
 msgid "Column added after"
 msgstr "Columna afegida després"
 
@@ -3709,7 +3709,7 @@ msgstr "Amplada de columna reduïda"
 msgid "Column width increased"
 msgstr "Amplada de columna augmentada"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2352
+#: packages/admin/src/components/PortableTextEditor.tsx:2372
 msgid "Column width resized"
 msgstr "Amplada de columna canviada"
 
@@ -3746,8 +3746,8 @@ msgstr "Comentari"
 #: packages/admin/src/components/editorial/MarginComments.tsx:650
 #: packages/admin/src/components/editorial/MarginComments.tsx:652
 #: packages/admin/src/components/editorial/MarginComments.tsx:1091
-#: packages/admin/src/components/PortableTextEditor.tsx:3911
-#: packages/admin/src/components/PortableTextEditor.tsx:3973
+#: packages/admin/src/components/PortableTextEditor.tsx:3931
+#: packages/admin/src/components/PortableTextEditor.tsx:3993
 msgctxt "editorial comment"
 msgid "Comment"
 msgstr ""
@@ -3814,7 +3814,7 @@ msgstr ""
 #: packages/admin/src/components/settings/transfer/labels.ts:34
 #: packages/admin/src/components/settings/transfer/labels.ts:88
 #: packages/admin/src/components/Sidebar.tsx:514
-#: packages/admin/src/router.tsx:3047
+#: packages/admin/src/router.tsx:3049
 msgid "Comments"
 msgstr "Comentaris"
 
@@ -4036,7 +4036,7 @@ msgstr "Tipus de contingut"
 #: packages/admin/src/components/AdminCommandPalette.tsx:197
 #: packages/admin/src/components/ContentTypeList.tsx:148
 #: packages/admin/src/components/Sidebar.tsx:580
-#: packages/admin/src/router.tsx:3638
+#: packages/admin/src/router.tsx:3640
 msgid "Content Types"
 msgstr "Tipus de contingut"
 
@@ -4072,7 +4072,7 @@ msgid "Continue Import"
 msgstr "Continua la importació"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:203
-#: packages/admin/src/components/PortableTextEditor.tsx:5349
+#: packages/admin/src/components/PortableTextEditor.tsx:5369
 msgid "Continue numbering"
 msgstr "Continua la numeració"
 
@@ -4191,7 +4191,7 @@ msgstr "No s'ha pogut copiar automàticament. Selecciona l'URL de dalt i copia'l
 msgid "Could not create {singularLower}"
 msgstr "No s'ha pogut crear {singularLower}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3467
+#: packages/admin/src/components/PortableTextEditor.tsx:3487
 msgid "Could not insert section"
 msgstr "No s'ha pogut inserir la secció"
 
@@ -4207,7 +4207,7 @@ msgstr "No s'han pogut carregar les dades del tauler"
 msgid "Could not load image from URL"
 msgstr "No s'ha pogut carregar la imatge des de l'URL"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1441
+#: packages/admin/src/components/MediaPickerModal.tsx:1446
 msgid "Could not load media."
 msgstr "No s'ha pogut carregar el multimèdia."
 
@@ -4219,7 +4219,7 @@ msgstr "No s'ha pogut carregar el calendari"
 msgid "Could not load this entry's details."
 msgstr "No s'han pogut carregar els detalls d'aquesta entrada."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1253
+#: packages/admin/src/components/MediaPickerModal.tsx:1257
 msgid "Could not load this folder."
 msgstr "No s'ha pogut carregar aquesta carpeta."
 
@@ -4263,7 +4263,7 @@ msgstr "No s'ha pogut detectar WordPress"
 msgid "Couldn’t join. Try again."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:4922
+#: packages/admin/src/components/ContentEditor.tsx:4980
 msgid "Couldn't load all references."
 msgstr "No s'han pogut carregar totes les referències."
 
@@ -4711,7 +4711,7 @@ msgstr "Secció personalitzada"
 msgid "Custom Taxonomies"
 msgstr "Taxonomies personalitzades"
 
-#: packages/admin/src/components/ContentEditor.tsx:3437
+#: packages/admin/src/components/ContentEditor.tsx:3495
 #: packages/admin/src/components/Sidebar.tsx:797
 msgid "Customize sidebar"
 msgstr ""
@@ -4782,7 +4782,7 @@ msgstr "Permisos declarats"
 msgid "Decrease column width"
 msgstr "Redueix l'amplada de la columna"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2458
+#: packages/admin/src/components/PortableTextEditor.tsx:2478
 msgctxt "button style"
 msgid "Default"
 msgstr ""
@@ -4977,7 +4977,7 @@ msgstr "Elimina la carpeta"
 msgid "Delete gallery"
 msgstr "Elimina la galeria"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4811
+#: packages/admin/src/components/PortableTextEditor.tsx:4831
 msgid "Delete image"
 msgstr "Elimina la imatge"
 
@@ -5163,7 +5163,7 @@ msgid "visualEditing.altTextPlaceholder"
 msgstr "visualEditing.altTextPlaceholder"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:523
-#: packages/admin/src/components/PortableTextEditor.tsx:4705
+#: packages/admin/src/components/PortableTextEditor.tsx:4725
 msgid "Describe the image"
 msgstr "Descriu la imatge"
 
@@ -5339,15 +5339,15 @@ msgstr "Descarta {0} completat"
 msgid "Dismiss import suggestion"
 msgstr "Descarta el suggeriment d'importació"
 
-#: packages/admin/src/components/ContentEditor.tsx:3737
+#: packages/admin/src/components/ContentEditor.tsx:3795
 msgid "Dismiss save error"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3488
+#: packages/admin/src/components/PortableTextEditor.tsx:3508
 msgid "Dismiss section error"
 msgstr "Descarta l'error de la secció"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3455
+#: packages/admin/src/components/PortableTextEditor.tsx:3475
 msgid "Dismiss table paste error"
 msgstr "Descarta l'error d'enganxar la taula"
 
@@ -5555,7 +5555,7 @@ msgstr "Arrossega i deixa anar o fes clic per explorar (.xml)"
 msgid "Drag here to add"
 msgstr "Arrossega aquí per afegir"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1815
+#: packages/admin/src/components/PortableTextEditor.tsx:1835
 msgid "Drag to reorder"
 msgstr "Arrossega per reordenar"
 
@@ -5683,7 +5683,7 @@ msgstr "Edita"
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
 #: packages/admin/src/components/ContentTypeList.tsx:379
-#: packages/admin/src/components/PortableTextEditor.tsx:1378
+#: packages/admin/src/components/PortableTextEditor.tsx:1399
 #: packages/admin/src/components/RelationFormPanel.tsx:128
 #: packages/admin/src/components/RelationList.tsx:183
 #: packages/admin/src/components/RelationsPanel.tsx:203
@@ -5701,12 +5701,12 @@ msgstr "Edita {0}"
 msgid "Edit {0} field"
 msgstr "Edita el camp {0}"
 
-#: packages/admin/src/components/ContentEditor.tsx:2554
-#: packages/admin/src/components/ContentEditor.tsx:2562
+#: packages/admin/src/components/ContentEditor.tsx:2609
+#: packages/admin/src/components/ContentEditor.tsx:2617
 msgid "Edit {itemLabel}"
 msgstr "Edita {itemLabel}"
 
-#: packages/admin/src/components/ContentEditor.tsx:2561
+#: packages/admin/src/components/ContentEditor.tsx:2616
 msgid "Edit {itemLabel}: {tabEntryTitle}"
 msgstr ""
 
@@ -5722,7 +5722,7 @@ msgstr "Edita {label}"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:462
 #: packages/admin/src/components/ImageFieldRenderer.tsx:525
 #: packages/admin/src/components/ImageFieldRenderer.tsx:593
-#: packages/admin/src/components/MediaPickerModal.tsx:1637
+#: packages/admin/src/components/MediaPickerModal.tsx:1643
 msgid "Edit asset"
 msgstr "Edita el recurs"
 
@@ -5737,7 +5737,7 @@ msgstr "Edita el camp de signatura"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4799
+#: packages/admin/src/components/PortableTextEditor.tsx:4819
 msgid "Edit caption"
 msgstr ""
 
@@ -5749,8 +5749,8 @@ msgstr ""
 msgid "Edit content"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3833
-#: packages/admin/src/router.tsx:3852
+#: packages/admin/src/router.tsx:3835
+#: packages/admin/src/router.tsx:3854
 msgid "Edit content type"
 msgstr ""
 
@@ -5786,10 +5786,10 @@ msgstr "Edita la imatge"
 msgid "Edit image {0}"
 msgstr "Edita la imatge {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3960
-#: packages/admin/src/components/PortableTextEditor.tsx:4083
-#: packages/admin/src/components/PortableTextEditor.tsx:4792
-#: packages/admin/src/components/PortableTextEditor.tsx:5240
+#: packages/admin/src/components/PortableTextEditor.tsx:3980
+#: packages/admin/src/components/PortableTextEditor.tsx:4103
+#: packages/admin/src/components/PortableTextEditor.tsx:4812
+#: packages/admin/src/components/PortableTextEditor.tsx:5260
 msgid "Edit link"
 msgstr "Edita l'enllaç"
 
@@ -5802,7 +5802,7 @@ msgid "Edit media alt text, captions, and focal points"
 msgstr "Edita el text alternatiu, els peus de foto i els punts focals del multimèdia"
 
 #: packages/admin/src/components/MenuEditor.tsx:186
-#: packages/admin/src/router.tsx:3533
+#: packages/admin/src/router.tsx:3535
 msgid "Edit menu"
 msgstr ""
 
@@ -5833,7 +5833,7 @@ msgid "Edit role"
 msgstr "Edita el rol"
 
 #: packages/admin/src/components/SectionEditor.tsx:50
-#: packages/admin/src/router.tsx:3583
+#: packages/admin/src/router.tsx:3585
 msgid "Edit section"
 msgstr ""
 
@@ -5950,7 +5950,7 @@ msgstr "em1.…"
 #: packages/admin/src/components/Settings.tsx:120
 #: packages/admin/src/components/SignupPage.tsx:220
 #: packages/admin/src/components/users/UserDetail.tsx:158
-#: packages/admin/src/router.tsx:3288
+#: packages/admin/src/router.tsx:3290
 msgid "Email"
 msgstr "Correu electrònic"
 
@@ -5991,7 +5991,7 @@ msgstr "Proveïdor de correu actiu"
 
 #: packages/admin/src/components/Settings.tsx:116
 #: packages/admin/src/components/settings/EmailSettings.tsx:181
-#: packages/admin/src/router.tsx:3287
+#: packages/admin/src/router.tsx:3289
 msgid "Email Settings"
 msgstr "Configuració de correu"
 
@@ -6017,7 +6017,7 @@ msgid "Embed"
 msgstr ""
 
 #. placeholder {0}: block.label
-#: packages/admin/src/components/PortableTextEditor.tsx:2562
+#: packages/admin/src/components/PortableTextEditor.tsx:2582
 msgid "Embed a {0}"
 msgstr "Incrusta {0}"
 
@@ -6079,7 +6079,7 @@ msgstr "EmDash està analitzant el contingut existent."
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash no rep mai el teu PIN, contrasenya o informació biomètrica."
 
-#: packages/admin/src/router.tsx:2603
+#: packages/admin/src/router.tsx:2605
 msgid "EmDash or this entry’s fields changed since you opened it."
 msgstr ""
 
@@ -6289,7 +6289,7 @@ msgid "Enter a valid time"
 msgstr ""
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5112
+#: packages/admin/src/components/ContentEditor.tsx:5170
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Introdueix un URL vàlid (p. ex. https://exemple.com)"
 
@@ -6322,7 +6322,7 @@ msgstr "Introdueix les credencials manualment"
 msgid "Enter email"
 msgstr "Introdueix el correu electrònic"
 
-#: packages/admin/src/components/ContentEditor.tsx:4263
+#: packages/admin/src/components/ContentEditor.tsx:4321
 msgid "Enter markdown content..."
 msgstr "Introdueix contingut en Markdown..."
 
@@ -6344,7 +6344,7 @@ msgstr "Introdueix el domini a sota. EmDash comprova que serveixi aquest lloc ab
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:127
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:136
-#: packages/admin/src/components/PortableTextEditor.tsx:1422
+#: packages/admin/src/components/PortableTextEditor.tsx:1442
 msgid "Enter URL..."
 msgstr "Introdueix un URL..."
 
@@ -6387,7 +6387,7 @@ msgstr "entrada de la banda que enllaça"
 #: packages/admin/src/components/MenuEditor.tsx:358
 #: packages/admin/src/components/SetupWizard.tsx:603
 #: packages/admin/src/components/TaxonomyManager.tsx:1127
-#: packages/admin/src/router.tsx:4173
+#: packages/admin/src/router.tsx:4175
 msgid "Error"
 msgstr "Error"
 
@@ -7139,7 +7139,7 @@ msgstr "No s'ha pogut obtenir l'estat d'actualització"
 #: packages/admin/src/lib/api/current-user.ts:30
 #: packages/admin/src/lib/api/users.ts:91
 #: packages/admin/src/lib/api/users.ts:96
-#: packages/admin/src/router.tsx:3068
+#: packages/admin/src/router.tsx:3070
 msgid "Failed to fetch user"
 msgstr "No s'ha pogut obtenir l'usuari"
 
@@ -7336,7 +7336,7 @@ msgid "Failed to lock the entry"
 msgstr "No s'ha pogut bloquejar l'entrada"
 
 #: packages/admin/src/lib/api/comments.ts:131
-#: packages/admin/src/router.tsx:3157
+#: packages/admin/src/router.tsx:3159
 msgid "Failed to perform bulk action"
 msgstr "No s'ha pogut dur a terme l'acció massiva"
 
@@ -7355,7 +7355,7 @@ msgstr ""
 
 #: packages/admin/src/router.tsx:800
 #: packages/admin/src/router.tsx:1995
-#: packages/admin/src/router.tsx:2347
+#: packages/admin/src/router.tsx:2349
 msgid "Failed to publish"
 msgstr "No s'ha pogut publicar"
 
@@ -7367,7 +7367,7 @@ msgstr ""
 msgid "Failed to read byline field usage"
 msgstr "No s'ha pogut llegir l'ús del camp de signatura"
 
-#: packages/admin/src/router.tsx:3692
+#: packages/admin/src/router.tsx:3694
 msgid "Failed to register {slug}"
 msgstr ""
 
@@ -7448,11 +7448,11 @@ msgstr "No s'ha pogut revocar el token d'API"
 msgid "Failed to rewrite URLs"
 msgstr "No s'han pogut reescriure els URL"
 
-#: packages/admin/src/components/ContentEditor.tsx:3477
-#: packages/admin/src/components/ContentEditor.tsx:3729
+#: packages/admin/src/components/ContentEditor.tsx:3535
+#: packages/admin/src/components/ContentEditor.tsx:3787
 #: packages/admin/src/router.tsx:996
 #: packages/admin/src/router.tsx:1813
-#: packages/admin/src/router.tsx:3886
+#: packages/admin/src/router.tsx:3888
 msgid "Failed to save"
 msgstr "No s'ha pogut desar"
 
@@ -7529,7 +7529,7 @@ msgid "Failed to uninstall plugin"
 msgstr "No s'ha pogut desinstal·lar el connector"
 
 #: packages/admin/src/router.tsx:2020
-#: packages/admin/src/router.tsx:2394
+#: packages/admin/src/router.tsx:2396
 msgid "Failed to unpublish"
 msgstr "No s'ha pogut anul·lar la publicació"
 
@@ -7538,7 +7538,7 @@ msgid "Failed to unpublish content"
 msgstr ""
 
 #: packages/admin/src/router.tsx:2107
-#: packages/admin/src/router.tsx:2488
+#: packages/admin/src/router.tsx:2490
 msgid "Failed to unschedule"
 msgstr "No s'ha pogut anul·lar la programació"
 
@@ -7641,7 +7641,7 @@ msgstr "No s'ha pogut actualitzar la secció"
 msgid "Failed to update settings"
 msgstr "No s'ha pogut actualitzar la configuració"
 
-#: packages/admin/src/router.tsx:3121
+#: packages/admin/src/router.tsx:3123
 msgid "Failed to update status"
 msgstr "No s'ha pogut actualitzar l'estat"
 
@@ -7785,7 +7785,7 @@ msgstr "El nom del fitxer no es pot canviar després de la pujada"
 msgid "Files upload as soon as you add them."
 msgstr "Els fitxers es pugen tan bon punt els afegeixes."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2460
+#: packages/admin/src/components/PortableTextEditor.tsx:2480
 msgctxt "button style"
 msgid "Fill"
 msgstr ""
@@ -7794,7 +7794,7 @@ msgstr ""
 msgid "Fill in at least one field."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1381
+#: packages/admin/src/components/PortableTextEditor.tsx:1402
 msgid "Fill in what this block shows."
 msgstr ""
 
@@ -7844,7 +7844,7 @@ msgid "Filter by status"
 msgstr "Filtra per estat"
 
 #: packages/admin/src/components/MediaLibrary.tsx:927
-#: packages/admin/src/components/MediaPickerModal.tsx:1327
+#: packages/admin/src/components/MediaPickerModal.tsx:1332
 #: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by type"
 msgstr "Filtra per tipus"
@@ -7866,7 +7866,7 @@ msgid "Finish any current edits."
 msgstr "Acaba les edicions en curs."
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:109
-#: packages/admin/src/components/MediaPickerModal.tsx:1597
+#: packages/admin/src/components/MediaPickerModal.tsx:1603
 msgid "First page"
 msgstr "Primera pàgina"
 
@@ -7886,11 +7886,11 @@ msgstr "Només els qui comenten per primera vegada"
 msgid "Fix {field} in the {block} block to resume saving."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:2536
+#: packages/admin/src/components/ContentEditor.tsx:2591
 msgid "Fix invalid fields before changing the publication date"
 msgstr "Corregeix els camps no vàlids abans de canviar la data de publicació"
 
-#: packages/admin/src/components/ContentEditor.tsx:2459
+#: packages/admin/src/components/ContentEditor.tsx:2514
 msgid "Fix invalid fields before changing the schedule"
 msgstr "Corregeix els camps no vàlids abans de canviar la programació"
 
@@ -7911,8 +7911,8 @@ msgstr "Punt focal"
 msgid "Focal point. Use arrow keys to move it."
 msgstr "Punt focal. Fes servir les tecles de fletxa per moure'l."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1247
-#: packages/admin/src/router.tsx:2978
+#: packages/admin/src/components/MediaPickerModal.tsx:1251
+#: packages/admin/src/router.tsx:2980
 msgid "Folder"
 msgstr "Carpeta"
 
@@ -7920,7 +7920,7 @@ msgstr "Carpeta"
 msgid "Folder deleted"
 msgstr "Carpeta eliminada"
 
-#: packages/admin/src/router.tsx:2771
+#: packages/admin/src/router.tsx:2773
 msgid "Folder no longer exists"
 msgstr "La carpeta ja no existeix"
 
@@ -7941,14 +7941,14 @@ msgid "Folder unavailable"
 msgstr "Carpeta no disponible"
 
 #: packages/admin/src/components/MediaLibrary.tsx:954
-#: packages/admin/src/components/MediaPickerModal.tsx:1365
+#: packages/admin/src/components/MediaPickerModal.tsx:1370
 msgid "Folders"
 msgstr "Carpetes"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1552
 #: packages/admin/src/components/MediaLibrary.tsx:964
 #: packages/admin/src/components/MediaLibrary.tsx:1469
-#: packages/admin/src/components/MediaPickerModal.tsx:1370
+#: packages/admin/src/components/MediaPickerModal.tsx:1375
 msgid "Folders could not be loaded."
 msgstr "No s'han pogut carregar les carpetes."
 
@@ -7964,7 +7964,7 @@ msgstr "Per fer una importació completa, inclosos els esborranys i tot el conti
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "Per obtenir la millor experiència d'importació, instal·la el connector <0>EmDash Exporter</0> al teu lloc de WordPress."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3897
+#: packages/admin/src/components/PortableTextEditor.tsx:3917
 msgid "Format selection"
 msgstr ""
 
@@ -8012,7 +8012,7 @@ msgstr "Accés d'administració complet"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:47
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:235
-#: packages/admin/src/components/PortableTextEditor.tsx:2510
+#: packages/admin/src/components/PortableTextEditor.tsx:2530
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:437
 msgid "Gallery"
 msgstr "Galeria"
@@ -8023,12 +8023,12 @@ msgid "Gallery settings"
 msgstr "Configuració de la galeria"
 
 #: packages/admin/src/components/Settings.tsx:56
-#: packages/admin/src/router.tsx:3343
+#: packages/admin/src/router.tsx:3345
 msgid "General"
 msgstr "General"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:307
-#: packages/admin/src/router.tsx:3342
+#: packages/admin/src/router.tsx:3344
 msgid "General Settings"
 msgstr "Configuració general"
 
@@ -8060,7 +8060,7 @@ msgstr "Posa un nom a aquesta clau d'accés per identificar-la més fàcilment d
 msgid "Go"
 msgstr "Ves"
 
-#: packages/admin/src/components/ContentEditor.tsx:2446
+#: packages/admin/src/components/ContentEditor.tsx:2501
 msgid "Go back to editing first."
 msgstr ""
 
@@ -8077,7 +8077,7 @@ msgid "Go to block"
 msgstr ""
 
 #: packages/admin/src/components/WordPressImport.tsx:2527
-#: packages/admin/src/router.tsx:4193
+#: packages/admin/src/router.tsx:4195
 msgid "Go to Dashboard"
 msgstr "Ves al tauler"
 
@@ -8110,7 +8110,7 @@ msgid "GraphQL"
 msgstr "GraphQL"
 
 #: packages/admin/src/components/MediaLibrary.tsx:882
-#: packages/admin/src/components/MediaPickerModal.tsx:1283
+#: packages/admin/src/components/MediaPickerModal.tsx:1288
 msgid "Grid view"
 msgstr "Vista de graella"
 
@@ -8239,8 +8239,8 @@ msgstr ""
 msgid "Hidden from search engines until you go live"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3015
-#: packages/admin/src/components/ContentEditor.tsx:3016
+#: packages/admin/src/components/ContentEditor.tsx:3072
+#: packages/admin/src/components/ContentEditor.tsx:3073
 msgid "Hide comments"
 msgstr ""
 
@@ -8292,7 +8292,7 @@ msgstr "Coincidències"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Reté una entrada mentre algú l'edita i rebutja els altres escriptors"
 
-#: packages/admin/src/components/ContentEditor.tsx:4496
+#: packages/admin/src/components/ContentEditor.tsx:4554
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Conté un ID d'entrada. Defineix una col·lecció de destinació a Tipus de contingut per triar entrades."
 
@@ -8308,7 +8308,7 @@ msgstr "Pàgina d'inici"
 msgid "Hooks"
 msgstr "Ganxos"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2441
+#: packages/admin/src/components/PortableTextEditor.tsx:2461
 msgid "Horizontal"
 msgstr ""
 
@@ -8387,7 +8387,7 @@ msgstr "https://exemple.com o /pagina"
 msgid "https://example.com/blog/my-post"
 msgstr "https://exemple.com/blog/meu-post"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1172
+#: packages/admin/src/components/MediaPickerModal.tsx:1176
 msgid "https://example.com/image.jpg"
 msgstr "https://exemple.com/imatge.jpg"
 
@@ -8445,7 +8445,7 @@ msgstr "visualEditing.image"
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
 #: packages/admin/src/components/FieldEditor.tsx:711
 #: packages/admin/src/components/FieldEditor.tsx:1708
-#: packages/admin/src/components/PortableTextEditor.tsx:2497
+#: packages/admin/src/components/PortableTextEditor.tsx:2517
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
 msgid "Image"
@@ -8467,7 +8467,7 @@ msgstr "Imatge {0}"
 msgid "Image actions"
 msgstr "Accions de la imatge"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4670
+#: packages/admin/src/components/PortableTextEditor.tsx:4690
 msgid "Image controls"
 msgstr "Controls de la imatge"
 
@@ -8475,7 +8475,7 @@ msgstr "Controls de la imatge"
 msgid "Image from media library"
 msgstr "Imatge de la biblioteca multimèdia"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5238
+#: packages/admin/src/components/PortableTextEditor.tsx:5258
 msgid "Image link"
 msgstr "Enllaç de la imatge"
 
@@ -8497,7 +8497,7 @@ msgid "Image replaced."
 msgstr "Imatge substituïda."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:392
-#: packages/admin/src/components/PortableTextEditor.tsx:4804
+#: packages/admin/src/components/PortableTextEditor.tsx:4824
 msgid "Image settings"
 msgstr "Configuració de la imatge"
 
@@ -8514,8 +8514,8 @@ msgstr "Imatge que es mostra quan es comparteix aquesta pàgina a les xarxes soc
 msgid "Image upload failed. Try again."
 msgstr "La pujada de la imatge ha fallat. Torna-ho a provar."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1161
-#: packages/admin/src/components/MediaPickerModal.tsx:1171
+#: packages/admin/src/components/MediaPickerModal.tsx:1165
+#: packages/admin/src/components/MediaPickerModal.tsx:1175
 msgid "Image URL"
 msgstr "URL de la imatge"
 
@@ -8588,7 +8588,7 @@ msgid "Import failed"
 msgstr "Ha fallat la importació"
 
 #: packages/admin/src/components/WordPressImport.tsx:746
-#: packages/admin/src/router.tsx:3518
+#: packages/admin/src/router.tsx:3520
 msgid "Import from WordPress"
 msgstr "Importa des de WordPress"
 
@@ -8729,17 +8729,17 @@ msgstr "En línia"
 msgid "Inline blocks use your site's styles. Your site removes scripts, style tags and style attributes, and empties iframes other than YouTube and Vimeo."
 msgstr "Els blocs en línia utilitzen els estils del teu lloc. El teu lloc elimina scripts, etiquetes d'estil i atributs d'estil, i buida els iframes que no siguin de YouTube i Vimeo."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3685
-#: packages/admin/src/components/PortableTextEditor.tsx:5307
+#: packages/admin/src/components/PortableTextEditor.tsx:3705
+#: packages/admin/src/components/PortableTextEditor.tsx:5327
 msgid "Inline Code"
 msgstr "Codi en línia"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1439
+#: packages/admin/src/components/PortableTextEditor.tsx:1459
 msgid "Insert"
 msgstr ""
 
 #. placeholder {0}: block?.label || ""
-#: packages/admin/src/components/PortableTextEditor.tsx:1378
+#: packages/admin/src/components/PortableTextEditor.tsx:1399
 msgid "Insert {0}"
 msgstr "Insereix {0}"
 
@@ -8755,7 +8755,7 @@ msgstr "Insereix un bloc de codi"
 msgid "Insert a horizontal rule"
 msgstr "Insereix una línia horitzontal"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2541
+#: packages/admin/src/components/PortableTextEditor.tsx:2561
 msgid "Insert a reusable section"
 msgstr "Insereix una secció reutilitzable"
 
@@ -8763,11 +8763,11 @@ msgstr "Insereix una secció reutilitzable"
 msgid "Insert a table"
 msgstr "Insereix una taula"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2498
+#: packages/admin/src/components/PortableTextEditor.tsx:2518
 msgid "Insert an image"
 msgstr "Insereix una imatge"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2511
+#: packages/admin/src/components/PortableTextEditor.tsx:2531
 msgid "Insert an image gallery"
 msgstr "Insereix una galeria d'imatges"
 
@@ -8775,8 +8775,8 @@ msgstr "Insereix una galeria d'imatges"
 msgid "Insert block"
 msgstr "Insereix un bloc"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5254
-#: packages/admin/src/components/PortableTextEditor.tsx:5264
+#: packages/admin/src/components/PortableTextEditor.tsx:5274
+#: packages/admin/src/components/PortableTextEditor.tsx:5284
 msgid "Insert block after current block"
 msgstr "Insereix un bloc després del bloc actual"
 
@@ -8784,12 +8784,12 @@ msgstr "Insereix un bloc després del bloc actual"
 msgid "Insert block below"
 msgstr "Insereix un bloc a sota"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5388
+#: packages/admin/src/components/PortableTextEditor.tsx:5408
 msgid "Insert HTML"
 msgstr "Insereix HTML"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3591
-#: packages/admin/src/components/PortableTextEditor.tsx:5381
+#: packages/admin/src/components/PortableTextEditor.tsx:3611
+#: packages/admin/src/components/PortableTextEditor.tsx:5401
 msgid "Insert image"
 msgstr "Insereix una imatge"
 
@@ -8818,7 +8818,7 @@ msgstr "Insereix una secció"
 msgid "Insert table"
 msgstr "Insereix una taula"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3605
+#: packages/admin/src/components/PortableTextEditor.tsx:3625
 msgid "Insert video"
 msgstr ""
 
@@ -8880,7 +8880,7 @@ msgstr "IDENTIFICADOR NO VÀLID"
 msgid "Invalid invite link"
 msgstr "Enllaç d'invitació no vàlid"
 
-#: packages/admin/src/components/ContentEditor.tsx:5205
+#: packages/admin/src/components/ContentEditor.tsx:5263
 msgid "Invalid JSON"
 msgstr "JSON no vàlid"
 
@@ -8942,7 +8942,7 @@ msgstr "Marc aïllat"
 msgid "It can once someone who may edit the entry saves it."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3118
+#: packages/admin/src/components/ContentEditor.tsx:3176
 msgid "It has formatting this editor can’t keep."
 msgstr ""
 
@@ -8954,18 +8954,18 @@ msgstr "El desa l'autenticador o el gestor de credencials que has triat al missa
 msgid "It was started somewhere else, so its plan can no longer be changed. Its progress will appear here."
 msgstr "S'ha iniciat en un altre lloc, així que el seu pla ja no es pot canviar. El progrés apareixerà aquí."
 
-#: packages/admin/src/router.tsx:2624
+#: packages/admin/src/router.tsx:2626
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3682
-#: packages/admin/src/components/PortableTextEditor.tsx:5283
+#: packages/admin/src/components/PortableTextEditor.tsx:3702
+#: packages/admin/src/components/PortableTextEditor.tsx:5303
 msgid "Italic"
 msgstr "Cursiva"
 
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:1801
+#: packages/admin/src/components/PortableTextEditor.tsx:1821
 #: packages/admin/src/components/RepeaterField.tsx:268
 msgid "Item {0}"
 msgstr "Element {0}"
@@ -9029,7 +9029,7 @@ msgstr ""
 msgid "Joining..."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3463
+#: packages/admin/src/components/ContentEditor.tsx:3521
 #: packages/admin/src/components/SaveButton.tsx:54
 msgid "Joining…"
 msgstr ""
@@ -9165,7 +9165,7 @@ msgid "Last Login"
 msgstr "Últim inici de sessió"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:112
-#: packages/admin/src/components/MediaPickerModal.tsx:1600
+#: packages/admin/src/components/MediaPickerModal.tsx:1606
 msgid "Last page"
 msgstr "Última pàgina"
 
@@ -9195,7 +9195,7 @@ msgstr "Últim ús {0}"
 msgid "Later entries weren't loaded. The range has more entries than the calendar can show."
 msgstr "No s'han carregat les entrades posteriors. L'interval té més entrades de les que pot mostrar el calendari."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2438
+#: packages/admin/src/components/PortableTextEditor.tsx:2458
 msgid "Layout"
 msgstr ""
 
@@ -9226,8 +9226,8 @@ msgstr ""
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:56
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:276
-#: packages/admin/src/components/PortableTextEditor.tsx:4241
-#: packages/admin/src/components/PortableTextEditor.tsx:4362
+#: packages/admin/src/components/PortableTextEditor.tsx:4261
+#: packages/admin/src/components/PortableTextEditor.tsx:4382
 msgid "Left"
 msgstr "Esquerra"
 
@@ -9249,7 +9249,7 @@ msgid "Limit"
 msgstr "Límit"
 
 #: packages/admin/src/components/BlocksField.tsx:2345
-#: packages/admin/src/components/PortableTextEditor.tsx:5467
+#: packages/admin/src/components/PortableTextEditor.tsx:5487
 msgid "Link"
 msgstr "Enllaç"
 
@@ -9257,7 +9257,7 @@ msgstr "Enllaç"
 msgid "Link expired"
 msgstr "L'enllaç ha caducat"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4061
+#: packages/admin/src/components/PortableTextEditor.tsx:4081
 msgid "Link options"
 msgstr ""
 
@@ -9345,7 +9345,7 @@ msgstr "Enllaços a"
 msgid "Links to {0}"
 msgstr "Enllaços a {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2273
+#: packages/admin/src/components/PortableTextEditor.tsx:2293
 msgid "List"
 msgstr ""
 
@@ -9354,7 +9354,7 @@ msgid "List each option only once."
 msgstr ""
 
 #: packages/admin/src/components/MediaLibrary.tsx:891
-#: packages/admin/src/components/MediaPickerModal.tsx:1293
+#: packages/admin/src/components/MediaPickerModal.tsx:1298
 msgid "List view"
 msgstr "Vista de llista"
 
@@ -9395,7 +9395,7 @@ msgstr "Carrega'n més"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1571
 #: packages/admin/src/components/MediaLibrary.tsx:994
 #: packages/admin/src/components/MediaLibrary.tsx:1194
-#: packages/admin/src/components/MediaPickerModal.tsx:1419
+#: packages/admin/src/components/MediaPickerModal.tsx:1424
 msgid "Load more folders"
 msgstr "Carrega més carpetes"
 
@@ -9404,8 +9404,8 @@ msgid "Load preview"
 msgstr "Carrega la previsualització"
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
-#: packages/admin/src/components/ContentEditor.tsx:3168
-#: packages/admin/src/router.tsx:4148
+#: packages/admin/src/components/ContentEditor.tsx:3226
+#: packages/admin/src/router.tsx:4150
 msgid "Loading"
 msgstr "S'està carregant"
 
@@ -9434,8 +9434,8 @@ msgstr "S'estan carregant les col·leccions..."
 msgid "Loading comments..."
 msgstr "S'estan carregant els comentaris..."
 
-#: packages/admin/src/router.tsx:4150
-#: packages/admin/src/router.tsx:4162
+#: packages/admin/src/router.tsx:4152
+#: packages/admin/src/router.tsx:4164
 msgid "Loading configuration..."
 msgstr "S'està carregant la configuració..."
 
@@ -9443,7 +9443,7 @@ msgstr "S'està carregant la configuració..."
 msgid "Loading content..."
 msgstr "S'està carregant el contingut..."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3418
+#: packages/admin/src/components/PortableTextEditor.tsx:3438
 msgid "Loading editor..."
 msgstr "S'està carregant l'editor..."
 
@@ -9453,7 +9453,7 @@ msgstr "S'estan carregant les exportacions…"
 
 #: packages/admin/src/components/MediaLibrary.tsx:938
 #: packages/admin/src/components/MediaLibrary.tsx:1162
-#: packages/admin/src/components/MediaPickerModal.tsx:1388
+#: packages/admin/src/components/MediaPickerModal.tsx:1393
 msgid "Loading folders"
 msgstr "S'estan carregant les carpetes"
 
@@ -9465,7 +9465,7 @@ msgstr "S'estan carregant les carpetes..."
 msgid "Loading imports…"
 msgstr "S'estan carregant les importacions…"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1436
+#: packages/admin/src/components/MediaPickerModal.tsx:1441
 msgid "Loading media"
 msgstr "S'està carregant el multimèdia"
 
@@ -9493,7 +9493,7 @@ msgstr "S'estan carregant els connectors..."
 msgid "Loading redirects..."
 msgstr "S'estan carregant les redireccions..."
 
-#: packages/admin/src/components/ContentEditor.tsx:4930
+#: packages/admin/src/components/ContentEditor.tsx:4988
 msgid "Loading references..."
 msgstr "S'estan carregant les referències..."
 
@@ -9546,7 +9546,7 @@ msgstr "S'estan carregant els ginys..."
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
 #: packages/admin/src/components/MediaLibrary.tsx:1254
 #: packages/admin/src/components/MediaUsedIn.tsx:245
-#: packages/admin/src/components/PortableTextEditor.tsx:1931
+#: packages/admin/src/components/PortableTextEditor.tsx:1951
 #: packages/admin/src/components/Redirects.tsx:867
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/SandboxedPluginPage.tsx:110
@@ -9650,7 +9650,7 @@ msgid "Lua"
 msgstr "Lua"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:576
-#: packages/admin/src/components/MediaPickerModal.tsx:1241
+#: packages/admin/src/components/MediaPickerModal.tsx:1245
 msgid "Main library"
 msgstr "Biblioteca principal"
 
@@ -9744,11 +9744,11 @@ msgstr "Markdown"
 msgid "Marketplace"
 msgstr "Mercat"
 
-#: packages/admin/src/router.tsx:3506
+#: packages/admin/src/router.tsx:3508
 msgid "Marketplace browsing is no longer available."
 msgstr "La navegació pel mercat ja no està disponible."
 
-#: packages/admin/src/router.tsx:3479
+#: packages/admin/src/router.tsx:3481
 msgid "Marketplace browsing is no longer available. Manage installed plugins from Plugins."
 msgstr "La navegació pel mercat ja no està disponible. Gestiona els connectors instal·lats des de Connectors."
 
@@ -9800,7 +9800,7 @@ msgstr "MDX"
 #: packages/admin/src/components/WordPressImport.tsx:807
 #: packages/admin/src/components/WordPressImport.tsx:1214
 #: packages/admin/src/components/WordPressImport.tsx:1407
-#: packages/admin/src/router.tsx:2730
+#: packages/admin/src/router.tsx:2732
 msgid "Media"
 msgstr "Multimèdia"
 
@@ -9850,7 +9850,7 @@ msgid "Media links were made relative"
 msgstr "Els enllaços de multimèdia s'han fet relatius"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1247
-#: packages/admin/src/components/MediaPickerModal.tsx:1596
+#: packages/admin/src/components/MediaPickerModal.tsx:1602
 msgid "Media pagination"
 msgstr "Paginació del multimèdia"
 
@@ -9858,17 +9858,17 @@ msgstr "Paginació del multimèdia"
 msgid "Media Read"
 msgstr "Lectura de fitxers multimèdia"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1427
+#: packages/admin/src/components/MediaPickerModal.tsx:1432
 msgid "Media results"
 msgstr "Resultats de multimèdia"
 
-#: packages/admin/src/router.tsx:3225
+#: packages/admin/src/router.tsx:3227
 msgid "Media Usage"
 msgstr ""
 
 #: packages/admin/src/components/Settings.tsx:79
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:299
-#: packages/admin/src/router.tsx:3226
+#: packages/admin/src/router.tsx:3228
 msgid "Media usage tracking"
 msgstr "Seguiment de l'ús del multimèdia"
 
@@ -9959,7 +9959,7 @@ msgstr ""
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
 #: packages/admin/src/components/WordPressImport.tsx:1218
-#: packages/admin/src/router.tsx:3526
+#: packages/admin/src/router.tsx:3528
 msgid "Menus"
 msgstr "Menús"
 
@@ -10067,7 +10067,7 @@ msgstr "Arxius mensuals/anuals"
 msgid "More actions for {0}"
 msgstr "Més accions per a {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4208
+#: packages/admin/src/components/PortableTextEditor.tsx:4228
 msgid "More formatting"
 msgstr ""
 
@@ -10111,7 +10111,7 @@ msgstr "Vols moure \"{title}\" a la paperera? El podràs restaurar més tard."
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4897
+#: packages/admin/src/components/ContentEditor.tsx:4955
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "Mou {0} avall"
@@ -10128,7 +10128,7 @@ msgstr "Mou {0} després"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4886
+#: packages/admin/src/components/ContentEditor.tsx:4944
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "Mou {0} amunt"
@@ -10374,8 +10374,8 @@ msgstr "nou"
 msgid "NEW"
 msgstr "NOU"
 
-#: packages/admin/src/components/ContentEditor.tsx:2554
-#: packages/admin/src/components/ContentEditor.tsx:2559
+#: packages/admin/src/components/ContentEditor.tsx:2609
+#: packages/admin/src/components/ContentEditor.tsx:2614
 msgid "New {itemLabel}"
 msgstr "Nou {itemLabel}"
 
@@ -10401,7 +10401,7 @@ msgstr "Col·lecció nova"
 msgid "New content"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3735
+#: packages/admin/src/router.tsx:3737
 msgid "New content type"
 msgstr ""
 
@@ -10493,7 +10493,7 @@ msgstr "Mes següent"
 #: packages/admin/src/components/comments/CommentInbox.tsx:427
 #: packages/admin/src/components/ContentList.tsx:938
 #: packages/admin/src/components/ListPaginationFooter.tsx:111
-#: packages/admin/src/components/MediaPickerModal.tsx:1599
+#: packages/admin/src/components/MediaPickerModal.tsx:1605
 msgid "Next page"
 msgstr "Pàgina següent"
 
@@ -10627,7 +10627,7 @@ msgstr "Encara no hi ha cap tipus de contingut."
 msgid "No custom fields yet"
 msgstr "Encara no hi ha cap camp personalitzat"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4766
+#: packages/admin/src/components/PortableTextEditor.tsx:4786
 msgid "No description yet"
 msgstr "Encara no hi ha descripció"
 
@@ -10724,7 +10724,7 @@ msgid "No invite token provided"
 msgstr "No s'ha proporcionat cap token d'invitació"
 
 #: packages/admin/src/components/BlockListField.tsx:885
-#: packages/admin/src/components/PortableTextEditor.tsx:1724
+#: packages/admin/src/components/PortableTextEditor.tsx:1744
 #: packages/admin/src/components/RepeaterField.tsx:179
 #: packages/admin/src/components/settings/BackupSettings.tsx:298
 msgid "No items yet"
@@ -10794,7 +10794,7 @@ msgid "No media available from this provider."
 msgstr "No hi ha cap fitxer multimèdia disponible d'aquest proveïdor."
 
 #: packages/admin/src/components/MediaLibrary.tsx:1079
-#: packages/admin/src/components/MediaPickerModal.tsx:1457
+#: packages/admin/src/components/MediaPickerModal.tsx:1462
 msgid "No media found"
 msgstr "No s'ha trobat cap fitxer multimèdia"
 
@@ -10868,7 +10868,7 @@ msgstr ""
 msgid "No redirects yet"
 msgstr "Encara no hi ha cap redirecció"
 
-#: packages/admin/src/components/ContentEditor.tsx:4840
+#: packages/admin/src/components/ContentEditor.tsx:4898
 msgid "No references selected."
 msgstr "No s'ha seleccionat cap referència."
 
@@ -10954,7 +10954,7 @@ msgid "Non-guest"
 msgstr "No convidat"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:275
-#: packages/admin/src/components/PortableTextEditor.tsx:4361
+#: packages/admin/src/components/PortableTextEditor.tsx:4381
 msgid "None"
 msgstr "Cap"
 
@@ -10983,13 +10983,13 @@ msgstr "No coincident"
 msgid "Not recorded in this version"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3467
+#: packages/admin/src/components/ContentEditor.tsx:3525
 #: packages/admin/src/components/SaveButton.tsx:56
 #: packages/admin/src/components/SaveButton.tsx:57
 msgid "Not saved"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3479
+#: packages/admin/src/components/ContentEditor.tsx:3537
 msgid "Not saved yet"
 msgstr ""
 
@@ -11044,7 +11044,7 @@ msgstr "Nombre d'entrades que es mostren per pàgina a les vistes de llista"
 
 #: packages/admin/src/components/editor/blockTypes.ts:101
 #: packages/admin/src/components/PortableTextEditor.tsx:558
-#: packages/admin/src/components/PortableTextEditor.tsx:5340
+#: packages/admin/src/components/PortableTextEditor.tsx:5360
 msgid "Numbered List"
 msgstr "Llista numerada"
 
@@ -11057,7 +11057,7 @@ msgstr "L'autorització OAuth requereix HTTPS. Fes servir credencials manuals."
 msgid "Off"
 msgstr "Desactivat"
 
-#: packages/admin/src/components/ContentEditor.tsx:3465
+#: packages/admin/src/components/ContentEditor.tsx:3523
 #: packages/admin/src/components/SaveButton.tsx:55
 msgid "Offline"
 msgstr ""
@@ -11144,7 +11144,7 @@ msgid "Open"
 msgstr "Obre"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4875
+#: packages/admin/src/components/ContentEditor.tsx:4933
 msgid "Open {0} in a new tab"
 msgstr "Obre {0} en una pestanya nova"
 
@@ -11313,7 +11313,7 @@ msgstr ""
 msgid "Outline"
 msgstr "Esquema"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2459
+#: packages/admin/src/components/PortableTextEditor.tsx:2479
 msgctxt "button style"
 msgid "Outline"
 msgstr ""
@@ -11353,21 +11353,21 @@ msgstr "Resum del paquet"
 msgid "Package downloaded"
 msgstr "Paquet baixat"
 
-#: packages/admin/src/router.tsx:4060
+#: packages/admin/src/router.tsx:4062
 msgid "Page not found"
 msgstr ""
 
-#: packages/admin/src/router.tsx:4188
+#: packages/admin/src/router.tsx:4190
 msgid "Page Not Found"
 msgstr "No s'ha trobat la pàgina"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:113
-#: packages/admin/src/components/MediaPickerModal.tsx:1601
+#: packages/admin/src/components/MediaPickerModal.tsx:1607
 msgid "Page number"
 msgstr "Número de pàgina"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:114
-#: packages/admin/src/components/MediaPickerModal.tsx:1602
+#: packages/admin/src/components/MediaPickerModal.tsx:1608
 msgid "Page size"
 msgstr "Mida de pàgina"
 
@@ -11496,7 +11496,7 @@ msgstr ""
 msgid "Paste an embed code or an https link…"
 msgstr "Enganxa un codi d'incrustació o un enllaç https…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1381
+#: packages/admin/src/components/PortableTextEditor.tsx:1402
 msgid "Paste the address of what to embed."
 msgstr ""
 
@@ -11649,7 +11649,7 @@ msgid "Please enter a valid URL"
 msgstr "Introdueix un URL vàlid"
 
 #: packages/admin/src/components/WordPressImport.tsx:1251
-#: packages/admin/src/router.tsx:4036
+#: packages/admin/src/router.tsx:4038
 msgid "Plugin"
 msgstr "Connector"
 
@@ -11687,8 +11687,8 @@ msgid "Plugin details"
 msgstr "Detalls del connector"
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:461
-#: packages/admin/src/router.tsx:3448
-#: packages/admin/src/router.tsx:3456
+#: packages/admin/src/router.tsx:3450
+#: packages/admin/src/router.tsx:3458
 msgid "Plugin Details"
 msgstr ""
 
@@ -11713,7 +11713,7 @@ msgstr "Error del connector ({0})"
 msgid "Plugin installation requires explicit consent"
 msgstr "La instal·lació de connectors requereix consentiment explícit"
 
-#: packages/admin/src/router.tsx:3440
+#: packages/admin/src/router.tsx:3442
 msgid "Plugin Marketplace"
 msgstr ""
 
@@ -11753,7 +11753,7 @@ msgid "Plugin Permissions"
 msgstr "Permisos del connector"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:104
-#: packages/admin/src/router.tsx:3397
+#: packages/admin/src/router.tsx:3399
 msgid "Plugin Registry"
 msgstr "Registre de connectors"
 
@@ -11762,8 +11762,8 @@ msgstr "Registre de connectors"
 msgid "Plugin registry configuration error"
 msgstr "Error de configuració del registre de connectors"
 
-#: packages/admin/src/router.tsx:3433
-#: packages/admin/src/router.tsx:3470
+#: packages/admin/src/router.tsx:3435
+#: packages/admin/src/router.tsx:3472
 msgid "Plugin registry is not configured."
 msgstr "El registre de connectors no està configurat."
 
@@ -11773,7 +11773,7 @@ msgid "Plugin responded with {0}: {text}"
 msgstr "El connector ha respost amb {0}: {text}"
 
 #: packages/admin/src/components/PluginSettings.tsx:38
-#: packages/admin/src/router.tsx:4021
+#: packages/admin/src/router.tsx:4023
 msgid "Plugin Settings"
 msgstr ""
 
@@ -11806,7 +11806,7 @@ msgstr "Error del giny del connector"
 #: packages/admin/src/components/PluginManager.tsx:200
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
-#: packages/admin/src/router.tsx:3382
+#: packages/admin/src/router.tsx:3384
 msgid "Plugins"
 msgstr "Connectors"
 
@@ -11941,7 +11941,7 @@ msgstr "Mes anterior"
 #: packages/admin/src/components/comments/CommentInbox.tsx:408
 #: packages/admin/src/components/ContentList.tsx:926
 #: packages/admin/src/components/ListPaginationFooter.tsx:110
-#: packages/admin/src/components/MediaPickerModal.tsx:1598
+#: packages/admin/src/components/MediaPickerModal.tsx:1604
 msgid "Previous page"
 msgstr "Pàgina anterior"
 
@@ -12135,8 +12135,8 @@ msgstr "La creació ràpida dona a la relació el nom d'aquest camp i d'aquesta 
 
 #: packages/admin/src/components/editor/blockTypes.ts:109
 #: packages/admin/src/components/PortableTextEditor.tsx:568
-#: packages/admin/src/components/PortableTextEditor.tsx:2274
-#: packages/admin/src/components/PortableTextEditor.tsx:5366
+#: packages/admin/src/components/PortableTextEditor.tsx:2294
+#: packages/admin/src/components/PortableTextEditor.tsx:5386
 msgid "Quote"
 msgstr "Cita"
 
@@ -12212,7 +12212,7 @@ msgid "Read your taxonomies and terms"
 msgstr "Llegeix les teves taxonomies i termes"
 
 #: packages/admin/src/components/EntryLockNotice.tsx:96
-#: packages/admin/src/router.tsx:2586
+#: packages/admin/src/router.tsx:2588
 msgid "Read-only"
 msgstr "Només lectura"
 
@@ -12303,7 +12303,7 @@ msgstr "S'està redirigint a l'inici de sessió..."
 #: packages/admin/src/components/settings/transfer/labels.ts:33
 #: packages/admin/src/components/settings/transfer/labels.ts:90
 #: packages/admin/src/components/Sidebar.tsx:529
-#: packages/admin/src/router.tsx:3568
+#: packages/admin/src/router.tsx:3570
 msgid "Redirects"
 msgstr "Redireccions"
 
@@ -12311,7 +12311,7 @@ msgstr "Redireccions"
 msgid "Redirects that loop will be imported turned off"
 msgstr "Les redireccions que formen un bucle s'importaran desactivades"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5529
+#: packages/admin/src/components/PortableTextEditor.tsx:5549
 msgid "Redo"
 msgstr "Refés"
 
@@ -12374,7 +12374,7 @@ msgstr "El registre s'ha cancel·lat o ha excedit el temps d'espera. Torna-ho a 
 #: packages/admin/src/components/PluginManager.tsx:218
 #: packages/admin/src/components/PluginManager.tsx:463
 #: packages/admin/src/components/Sidebar.tsx:597
-#: packages/admin/src/router.tsx:3397
+#: packages/admin/src/router.tsx:3399
 msgid "Registry"
 msgstr "Registre"
 
@@ -12383,7 +12383,7 @@ msgstr "Registre"
 #: packages/admin/src/components/RelationsPanel.tsx:65
 #: packages/admin/src/components/settings/transfer/labels.ts:14
 #: packages/admin/src/components/settings/transfer/labels.ts:77
-#: packages/admin/src/router.tsx:3771
+#: packages/admin/src/router.tsx:3773
 msgid "Relations"
 msgstr "Relacions"
 
@@ -12407,7 +12407,7 @@ msgid "Release notes"
 msgstr "Notes de la versió"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2611
+#: packages/admin/src/router.tsx:2613
 msgid "Reload"
 msgstr ""
 
@@ -12419,7 +12419,7 @@ msgstr "Recarrega després d'actualitzar EmDash abans de tornar-ho a provar."
 msgid "Reload page"
 msgstr "Recarrega la pàgina"
 
-#: packages/admin/src/router.tsx:2602
+#: packages/admin/src/router.tsx:2604
 msgid "Reloading the admin"
 msgstr ""
 
@@ -12433,8 +12433,8 @@ msgid "visualEditing.removeImage"
 msgstr "visualEditing.removeImage"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5398
-#: packages/admin/src/components/ContentEditor.tsx:5464
+#: packages/admin/src/components/ContentEditor.tsx:5456
+#: packages/admin/src/components/ContentEditor.tsx:5522
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12443,7 +12443,7 @@ msgstr "visualEditing.removeImage"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:605
 #: packages/admin/src/components/ImageFieldRenderer.tsx:846
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
-#: packages/admin/src/components/PortableTextEditor.tsx:5502
+#: packages/admin/src/components/PortableTextEditor.tsx:5522
 #: packages/admin/src/components/settings/GeneralSettings.tsx:478
 #: packages/admin/src/components/settings/GeneralSettings.tsx:538
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
@@ -12455,7 +12455,7 @@ msgstr "Treu"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4910
+#: packages/admin/src/components/ContentEditor.tsx:4968
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12473,8 +12473,8 @@ msgid "Remove {entry}"
 msgstr "Treu {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5396
-#: packages/admin/src/components/ContentEditor.tsx:5462
+#: packages/admin/src/components/ContentEditor.tsx:5454
+#: packages/admin/src/components/ContentEditor.tsx:5520
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12518,14 +12518,14 @@ msgid "Remove image?"
 msgstr "Vols treure la imatge?"
 
 #. placeholder {0}: index + 1
-#: packages/admin/src/components/PortableTextEditor.tsx:1840
+#: packages/admin/src/components/PortableTextEditor.tsx:1860
 #: packages/admin/src/components/RepeaterField.tsx:304
 msgid "Remove item {0}"
 msgstr "Treu l'element {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3938
-#: packages/admin/src/components/PortableTextEditor.tsx:4095
-#: packages/admin/src/components/PortableTextEditor.tsx:4738
+#: packages/admin/src/components/PortableTextEditor.tsx:3958
+#: packages/admin/src/components/PortableTextEditor.tsx:4115
+#: packages/admin/src/components/PortableTextEditor.tsx:4758
 msgid "Remove link"
 msgstr "Treu l'enllaç"
 
@@ -12702,9 +12702,9 @@ msgstr "visualEditing.replaceImage"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5353
-#: packages/admin/src/components/ContentEditor.tsx:5388
-#: packages/admin/src/components/ContentEditor.tsx:5454
+#: packages/admin/src/components/ContentEditor.tsx:5411
+#: packages/admin/src/components/ContentEditor.tsx:5446
+#: packages/admin/src/components/ContentEditor.tsx:5512
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12717,8 +12717,8 @@ msgstr "visualEditing.replaceImage"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:739
 #: packages/admin/src/components/ImageFieldRenderer.tsx:742
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
-#: packages/admin/src/components/PortableTextEditor.tsx:4760
-#: packages/admin/src/components/PortableTextEditor.tsx:4842
+#: packages/admin/src/components/PortableTextEditor.tsx:4780
+#: packages/admin/src/components/PortableTextEditor.tsx:4862
 #: packages/admin/src/components/SeoImageField.tsx:194
 #: packages/admin/src/components/SeoImageField.tsx:253
 msgid "Replace"
@@ -12726,7 +12726,7 @@ msgstr "Substitueix"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5352
+#: packages/admin/src/components/ContentEditor.tsx:5410
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12746,7 +12746,7 @@ msgstr "Substitueix la variant de mode fosc de {label}"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:373
 #: packages/admin/src/components/MediaDetailPanel.tsx:1819
 #: packages/admin/src/components/MediaDetailPanel.tsx:1942
-#: packages/admin/src/components/PortableTextEditor.tsx:4841
+#: packages/admin/src/components/PortableTextEditor.tsx:4861
 msgid "Replace image"
 msgstr "Substitueix la imatge"
 
@@ -12764,7 +12764,7 @@ msgstr "Vols substituir la imatge original?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Substituir l'original està disponible amb la relació d'aspecte Original."
 
-#: packages/admin/src/components/ContentEditor.tsx:4945
+#: packages/admin/src/components/ContentEditor.tsx:5003
 msgid "Replace reference"
 msgstr "Substitueix la referència"
 
@@ -12938,7 +12938,7 @@ msgstr "Redimensiona el retall des de la cantonada superior esquerra. Fes servir
 msgid "Resize crop from top-right corner. Use the Arrow keys to resize."
 msgstr "Redimensiona el retall des de la cantonada superior dreta. Fes servir les tecles de fletxa per redimensionar."
 
-#: packages/admin/src/components/ContentEditor.tsx:3557
+#: packages/admin/src/components/ContentEditor.tsx:3615
 msgid "Resize settings panel"
 msgstr "Redimensiona el tauler de configuració"
 
@@ -12965,7 +12965,7 @@ msgid "Resolving publisher handle..."
 msgstr "S'està resolent l'identificador de l'editor..."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:209
-#: packages/admin/src/components/PortableTextEditor.tsx:5356
+#: packages/admin/src/components/PortableTextEditor.tsx:5376
 msgid "Restart numbering"
 msgstr "Reinicia la numeració"
 
@@ -13009,24 +13009,24 @@ msgid "Retired"
 msgstr "Retirat"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:4924
+#: packages/admin/src/components/ContentEditor.tsx:4982
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
 #: packages/admin/src/components/MediaDetailPanel.tsx:1558
 #: packages/admin/src/components/MediaLibrary.tsx:958
 #: packages/admin/src/components/MediaLibrary.tsx:1472
-#: packages/admin/src/components/MediaPickerModal.tsx:1259
-#: packages/admin/src/components/MediaPickerModal.tsx:1355
-#: packages/admin/src/components/MediaPickerModal.tsx:1377
-#: packages/admin/src/components/MediaPickerModal.tsx:1450
+#: packages/admin/src/components/MediaPickerModal.tsx:1263
+#: packages/admin/src/components/MediaPickerModal.tsx:1360
+#: packages/admin/src/components/MediaPickerModal.tsx:1382
+#: packages/admin/src/components/MediaPickerModal.tsx:1455
 #: packages/admin/src/components/PluginFieldErrorBoundary.tsx:44
 #: packages/admin/src/components/SandboxedContentEditorPanel.tsx:401
 #: packages/admin/src/components/Sections.tsx:352
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:122
 #: packages/admin/src/lib/content-editor-panels.tsx:319
-#: packages/admin/src/router.tsx:4176
+#: packages/admin/src/router.tsx:4178
 #: packages/admin/src/routes/byline-schema.tsx:264
 #: packages/admin/src/routes/calendar.tsx:319
 msgid "Retry"
@@ -13167,14 +13167,14 @@ msgid "Rich text content"
 msgstr "Contingut de text enriquit"
 
 #: packages/admin/src/components/FieldEditor.tsx:706
-#: packages/admin/src/components/PortableTextEditor.tsx:2761
+#: packages/admin/src/components/PortableTextEditor.tsx:2781
 msgid "Rich text editor"
 msgstr "Editor de text enriquit"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:58
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:278
-#: packages/admin/src/components/PortableTextEditor.tsx:4243
-#: packages/admin/src/components/PortableTextEditor.tsx:4364
+#: packages/admin/src/components/PortableTextEditor.tsx:4263
+#: packages/admin/src/components/PortableTextEditor.tsx:4384
 msgid "Right"
 msgstr "Dreta"
 
@@ -13229,7 +13229,7 @@ msgid "Row added above"
 msgstr "Fila afegida a dalt"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4341
+#: packages/admin/src/components/PortableTextEditor.tsx:4361
 msgid "Row added below"
 msgstr "Fila afegida a baix"
 
@@ -13278,7 +13278,7 @@ msgstr "Contingut d'exemple"
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PortableTextEditor.tsx:1439
+#: packages/admin/src/components/PortableTextEditor.tsx:1459
 #: packages/admin/src/components/Redirects.tsx:313
 #: packages/admin/src/components/SaveButton.tsx:51
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
@@ -13290,11 +13290,11 @@ msgstr "Desa"
 msgid "Save (Enter)"
 msgstr "Desa (Retorn)"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4719
+#: packages/admin/src/components/PortableTextEditor.tsx:4739
 msgid "Save alt text"
 msgstr "Desa el text alternatiu"
 
-#: packages/admin/src/components/ContentEditor.tsx:3152
+#: packages/admin/src/components/ContentEditor.tsx:3210
 msgid "Save anyway"
 msgstr "Desa igualment"
 
@@ -13319,7 +13319,7 @@ msgstr "Desa el contingut com a esborrany abans de publicar-lo"
 msgid "Save date"
 msgstr "Desa la data"
 
-#: packages/admin/src/components/ContentEditor.tsx:3367
+#: packages/admin/src/components/ContentEditor.tsx:3425
 #: packages/admin/src/components/ContentSettingsPanel.tsx:749
 msgid "Save draft"
 msgstr ""
@@ -13360,8 +13360,8 @@ msgstr "Desa la configuració"
 msgid "visualEditing.saved"
 msgstr "visualEditing.saved"
 
-#: packages/admin/src/components/ContentEditor.tsx:3473
-#: packages/admin/src/components/ContentEditor.tsx:3482
+#: packages/admin/src/components/ContentEditor.tsx:3531
+#: packages/admin/src/components/ContentEditor.tsx:3540
 #: packages/admin/src/components/SaveButton.tsx:53
 msgid "Saved"
 msgstr "Desat"
@@ -13384,8 +13384,8 @@ msgid "Saving creates a draft that stays off the site. You can publish it after 
 msgstr ""
 
 #: packages/admin/src/components/BylineFormDialog.tsx:558
-#: packages/admin/src/components/ContentEditor.tsx:3470
-#: packages/admin/src/components/ContentEditor.tsx:3475
+#: packages/admin/src/components/ContentEditor.tsx:3528
+#: packages/admin/src/components/ContentEditor.tsx:3533
 #: packages/admin/src/components/FieldEditor.tsx:1832
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
@@ -13574,7 +13574,7 @@ msgid "Search blocks"
 msgstr "Cerca blocs"
 
 #: packages/admin/src/components/MediaLibrary.tsx:903
-#: packages/admin/src/components/MediaPickerModal.tsx:1306
+#: packages/admin/src/components/MediaPickerModal.tsx:1311
 msgid "Search by filename..."
 msgstr "Cerca per nom de fitxer..."
 
@@ -13652,7 +13652,7 @@ msgid "Search form"
 msgstr "Formulari de cerca"
 
 #: packages/admin/src/components/MediaLibrary.tsx:904
-#: packages/admin/src/components/MediaPickerModal.tsx:1308
+#: packages/admin/src/components/MediaPickerModal.tsx:1313
 msgid "Search media"
 msgstr "Cerca fitxers multimèdia"
 
@@ -13729,7 +13729,7 @@ msgid "Search will be turned off for some collections"
 msgstr "Es desactivarà la cerca en algunes col·leccions"
 
 #: packages/admin/src/components/MediaLibrary.tsx:903
-#: packages/admin/src/components/MediaPickerModal.tsx:1306
+#: packages/admin/src/components/MediaPickerModal.tsx:1311
 msgid "Search..."
 msgstr "Cerca..."
 
@@ -13743,7 +13743,7 @@ msgstr "Cercable"
 msgid "Searching…"
 msgstr "S'està cercant…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2540
+#: packages/admin/src/components/PortableTextEditor.tsx:2560
 msgid "Section"
 msgstr "Secció"
 
@@ -13776,7 +13776,7 @@ msgstr "Títol de la secció"
 #: packages/admin/src/components/settings/transfer/labels.ts:32
 #: packages/admin/src/components/settings/transfer/labels.ts:93
 #: packages/admin/src/components/Sidebar.tsx:543
-#: packages/admin/src/router.tsx:3575
+#: packages/admin/src/router.tsx:3577
 msgid "Sections"
 msgstr "Seccions"
 
@@ -13792,7 +13792,7 @@ msgstr "Assegura el teu compte"
 #: packages/admin/src/components/Settings.tsx:90
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
-#: packages/admin/src/router.tsx:3237
+#: packages/admin/src/router.tsx:3239
 msgid "Security"
 msgstr "Seguretat"
 
@@ -13834,7 +13834,7 @@ msgstr "Error de seguretat. Assegura't que estàs en una connexió segura."
 #: packages/admin/src/components/Settings.tsx:86
 #: packages/admin/src/components/settings/SecuritySettings.tsx:93
 #: packages/admin/src/components/settings/SecuritySettings.tsx:115
-#: packages/admin/src/router.tsx:3236
+#: packages/admin/src/router.tsx:3238
 msgid "Security Settings"
 msgstr "Configuració de seguretat"
 
@@ -13855,9 +13855,9 @@ msgid "Select"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5352
-#: packages/admin/src/components/ContentEditor.tsx:5413
-#: packages/admin/src/components/ContentEditor.tsx:5474
+#: packages/admin/src/components/ContentEditor.tsx:5410
+#: packages/admin/src/components/ContentEditor.tsx:5471
+#: packages/admin/src/components/ContentEditor.tsx:5532
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13906,7 +13906,7 @@ msgstr "Selecciona-ho tot en aquesta pàgina"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:4948
+#: packages/admin/src/components/ContentEditor.tsx:5006
 msgid "Select at least one entry."
 msgstr "Selecciona com a mínim una entrada."
 
@@ -13939,13 +13939,13 @@ msgstr "Selecciona el favicon"
 msgid "Select Favicon"
 msgstr "Selecciona la icona del lloc"
 
-#: packages/admin/src/components/ContentEditor.tsx:5415
-#: packages/admin/src/components/ContentEditor.tsx:5480
+#: packages/admin/src/components/ContentEditor.tsx:5473
+#: packages/admin/src/components/ContentEditor.tsx:5538
 #: packages/admin/src/components/MediaPickerModal.tsx:237
 msgid "Select file"
 msgstr "Selecciona un fitxer"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3619
+#: packages/admin/src/components/PortableTextEditor.tsx:3639
 msgid "Select gallery images"
 msgstr "Selecciona imatges de la galeria"
 
@@ -13953,7 +13953,7 @@ msgstr "Selecciona imatges de la galeria"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
 #: packages/admin/src/components/ImageFieldRenderer.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:237
-#: packages/admin/src/components/PortableTextEditor.tsx:3590
+#: packages/admin/src/components/PortableTextEditor.tsx:3610
 msgid "Select image"
 msgstr "Selecciona una imatge"
 
@@ -13995,7 +13995,7 @@ msgid "Select up to 50 posts at a time."
 msgstr "Selecciona fins a 50 entrades alhora."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:237
-#: packages/admin/src/components/PortableTextEditor.tsx:3604
+#: packages/admin/src/components/PortableTextEditor.tsx:3624
 msgid "Select video"
 msgstr ""
 
@@ -14003,8 +14003,8 @@ msgstr ""
 msgid "Select which content types to import."
 msgstr "Selecciona quins tipus de contingut vols importar."
 
-#: packages/admin/src/components/BlockKitFieldWidget.tsx:108
-#: packages/admin/src/components/PortableTextEditor.tsx:1939
+#: packages/admin/src/components/BlockKitFieldWidget.tsx:111
+#: packages/admin/src/components/PortableTextEditor.tsx:1959
 #: packages/admin/src/components/RepeaterField.tsx:432
 msgid "Select..."
 msgstr "Selecciona..."
@@ -14036,14 +14036,14 @@ msgstr "Entrades seleccionades"
 msgid "Selection"
 msgstr "Selecció"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3897
+#: packages/admin/src/components/PortableTextEditor.tsx:3917
 msgid "Selection actions"
 msgstr ""
 
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:219
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:241
-#: packages/admin/src/router.tsx:3261
+#: packages/admin/src/router.tsx:3263
 msgid "Self-Signup Domains"
 msgstr "Dominis d'autoregistre"
 
@@ -14109,7 +14109,7 @@ msgstr "S'està enviant..."
 #: packages/admin/src/components/ContentTypeEditor.tsx:689
 #: packages/admin/src/components/Settings.tsx:68
 #: packages/admin/src/lib/editor-sections.ts:37
-#: packages/admin/src/router.tsx:3373
+#: packages/admin/src/router.tsx:3375
 msgid "SEO"
 msgstr "SEO"
 
@@ -14120,7 +14120,7 @@ msgid "SEO settings"
 msgstr "Configuració SEO"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:126
-#: packages/admin/src/router.tsx:3372
+#: packages/admin/src/router.tsx:3374
 msgid "SEO Settings"
 msgstr "Configuració de SEO"
 
@@ -14196,14 +14196,14 @@ msgid "Setting up..."
 msgstr "S'està configurant..."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:247
-#: packages/admin/src/components/ContentEditor.tsx:3334
+#: packages/admin/src/components/ContentEditor.tsx:3392
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:122
 #: packages/admin/src/components/PluginManager.tsx:546
 #: packages/admin/src/components/Settings.tsx:47
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1878
-#: packages/admin/src/router.tsx:3217
+#: packages/admin/src/router.tsx:3219
 msgid "Settings"
 msgstr "Configuració"
 
@@ -14266,8 +14266,8 @@ msgstr ""
 msgid "Show changes"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3015
-#: packages/admin/src/components/ContentEditor.tsx:3016
+#: packages/admin/src/components/ContentEditor.tsx:3072
+#: packages/admin/src/components/ContentEditor.tsx:3073
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:71
 msgid "Show comments"
 msgstr ""
@@ -14312,7 +14312,7 @@ msgstr "Mostra el token"
 #. placeholder {0}: count ?? 0
 #. placeholder {0}: totalCount ?? 0
 #: packages/admin/src/components/ListPaginationFooter.tsx:119
-#: packages/admin/src/components/MediaPickerModal.tsx:1607
+#: packages/admin/src/components/MediaPickerModal.tsx:1613
 msgid "Showing {pageShowingRange} of {0}"
 msgstr "Es mostren {pageShowingRange} de {0}"
 
@@ -14335,7 +14335,7 @@ msgstr "Mostra un botó per crear una entrada nova"
 
 #: packages/admin/src/components/Settings.tsx:142
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:80
-#: packages/admin/src/router.tsx:3322
+#: packages/admin/src/router.tsx:3324
 msgid "Sidebars"
 msgstr ""
 
@@ -14541,7 +14541,7 @@ msgstr "Omès"
 #: packages/admin/src/components/BylineFieldEditor.tsx:360
 #: packages/admin/src/components/BylineFormDialog.tsx:425
 #: packages/admin/src/components/BylineFormDialog.tsx:428
-#: packages/admin/src/components/ContentEditor.tsx:2861
+#: packages/admin/src/components/ContentEditor.tsx:2918
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1020
 #: packages/admin/src/components/ContentTypeEditor.tsx:133
 #: packages/admin/src/components/ContentTypeEditor.tsx:507
@@ -14614,7 +14614,7 @@ msgstr ""
 
 #: packages/admin/src/components/Settings.tsx:62
 #: packages/admin/src/components/settings/SocialSettings.tsx:89
-#: packages/admin/src/router.tsx:3358
+#: packages/admin/src/router.tsx:3360
 msgid "Social Links"
 msgstr "Enllaços socials"
 
@@ -14631,7 +14631,7 @@ msgstr "Enllaços als perfils de xarxes socials"
 msgid "Social Profiles"
 msgstr "Perfils socials"
 
-#: packages/admin/src/router.tsx:3357
+#: packages/admin/src/router.tsx:3359
 msgid "Social Settings"
 msgstr ""
 
@@ -14796,9 +14796,9 @@ msgstr "Comença amb les entrades i pàgines d'exemple de la plantilla. Recomana
 msgid "Start writing with plain text"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:4183
-#: packages/admin/src/components/ContentEditor.tsx:4207
-#: packages/admin/src/components/PortableTextEditor.tsx:2262
+#: packages/admin/src/components/ContentEditor.tsx:4241
+#: packages/admin/src/components/ContentEditor.tsx:4265
+#: packages/admin/src/components/PortableTextEditor.tsx:2282
 msgid "Start writing, or type '/' for commands"
 msgstr "Comença a escriure o escriu «/» per als ordres"
 
@@ -14876,8 +14876,8 @@ msgstr "Còpies de seguretat emmagatzemades"
 msgid "Stored per locale — each translation of a byline gets its own value."
 msgstr "S'emmagatzema per idioma — cada traducció d'una signatura té el seu propi valor."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3684
-#: packages/admin/src/components/PortableTextEditor.tsx:5299
+#: packages/admin/src/components/PortableTextEditor.tsx:3704
+#: packages/admin/src/components/PortableTextEditor.tsx:5319
 msgid "Strikethrough"
 msgstr "Ratllat"
 
@@ -14889,7 +14889,7 @@ msgstr "Estructura"
 msgid "Structured"
 msgstr "Estructurat"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2456
+#: packages/admin/src/components/PortableTextEditor.tsx:2476
 msgid "Style"
 msgstr ""
 
@@ -14911,11 +14911,11 @@ msgstr "Subcamps"
 msgid "Subscriber"
 msgstr "Subscriptor"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4222
+#: packages/admin/src/components/PortableTextEditor.tsx:4242
 msgid "Subscript"
 msgstr "Subíndex"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4228
+#: packages/admin/src/components/PortableTextEditor.tsx:4248
 msgid "Superscript"
 msgstr "Superíndex"
 
@@ -14967,11 +14967,11 @@ msgstr "Camps del sistema"
 msgid "Table"
 msgstr "Taula"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3432
+#: packages/admin/src/components/PortableTextEditor.tsx:3452
 msgid "Table cells accept text, links, and formatting only."
 msgstr "Les cel·les de la taula només accepten text, enllaços i format."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4331
+#: packages/admin/src/components/PortableTextEditor.tsx:4351
 msgid "Table controls"
 msgstr "Controls de la taula"
 
@@ -14980,7 +14980,7 @@ msgid "Table deleted"
 msgstr "Taula eliminada"
 
 #: packages/admin/src/components/editor/TableControls.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:3320
+#: packages/admin/src/components/PortableTextEditor.tsx:3340
 msgid "Table inserted"
 msgstr "Taula inserida"
 
@@ -14988,7 +14988,7 @@ msgstr "Taula inserida"
 msgid "Table size"
 msgstr "Mida de la taula"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3429
+#: packages/admin/src/components/PortableTextEditor.tsx:3449
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "Les taules no es poden enganxar dins de llistes o cites. Enganxa la taula en el seu propi paràgraf i torna-ho a provar."
 
@@ -15030,7 +15030,7 @@ msgstr "Idioma de destinació"
 #: packages/admin/src/components/settings/transfer/labels.ts:13
 #: packages/admin/src/components/TaxonomySidebar.tsx:989
 #: packages/admin/src/lib/editor-sections.ts:36
-#: packages/admin/src/router.tsx:3546
+#: packages/admin/src/router.tsx:3548
 msgid "Taxonomies"
 msgstr "Taxonomies"
 
@@ -15130,11 +15130,11 @@ msgid "test@example.com"
 msgstr "test@exemple.com"
 
 #: packages/admin/src/components/BlocksField.tsx:2344
-#: packages/admin/src/components/PortableTextEditor.tsx:2451
+#: packages/admin/src/components/PortableTextEditor.tsx:2471
 msgid "Text"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5543
+#: packages/admin/src/components/PortableTextEditor.tsx:5563
 msgid "Text formatting"
 msgstr "Format del text"
 
@@ -15327,7 +15327,7 @@ msgstr "L'usuari convidat tindrà aquest rol un cop completi el registre."
 msgid "The last export failed"
 msgstr "L'última exportació ha fallat"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1349
+#: packages/admin/src/components/MediaPickerModal.tsx:1354
 msgid "The latest media request failed. Showing the previous page."
 msgstr "L'última sol·licitud de multimèdia ha fallat. Es mostra la pàgina anterior."
 
@@ -15437,7 +15437,7 @@ msgstr "El contingut del paquet s'escriu en aquest lloc. La importació no es po
 msgid "The package’s file index is not valid."
 msgstr "L'índex de fitxers del paquet no és vàlid."
 
-#: packages/admin/src/router.tsx:4190
+#: packages/admin/src/router.tsx:4192
 msgid "The page you're looking for doesn't exist."
 msgstr "La pàgina que cerques no existeix."
 
@@ -15457,16 +15457,16 @@ msgstr "El giny de camp del connector no s'ha pogut renderitzar."
 msgid "The plugin has not saved these changes. Review them before updating the editor."
 msgstr "El connector no ha desat aquests canvis. Revisa'ls abans d'actualitzar l'editor."
 
-#: packages/admin/src/components/ContentEditor.tsx:2804
+#: packages/admin/src/components/ContentEditor.tsx:2861
 msgid "The plugin proposed a value this editor can't load."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:2809
+#: packages/admin/src/components/ContentEditor.tsx:2866
 msgid "The plugin result has formatting this editor can't show, so it wasn't applied."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:2021
-#: packages/admin/src/components/ContentEditor.tsx:2798
+#: packages/admin/src/components/ContentEditor.tsx:2031
+#: packages/admin/src/components/ContentEditor.tsx:2855
 msgid "The plugin result is stale because the editor changed while it was working."
 msgstr "El resultat del connector està obsolet perquè l'editor ha canviat mentre treballava."
 
@@ -15592,7 +15592,7 @@ msgstr "Tema"
 msgid "Theme \"{id}\" not found"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3497
+#: packages/admin/src/router.tsx:3499
 msgid "Theme Details"
 msgstr ""
 
@@ -15601,7 +15601,7 @@ msgstr ""
 msgid "Theme ID: {0}"
 msgstr "ID del tema: {0}"
 
-#: packages/admin/src/router.tsx:3489
+#: packages/admin/src/router.tsx:3491
 msgid "Theme Marketplace"
 msgstr ""
 
@@ -15678,7 +15678,7 @@ msgstr ""
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3255
+#: packages/admin/src/components/PortableTextEditor.tsx:3275
 msgid "This block was deleted, so your changes can't be saved."
 msgstr ""
 
@@ -15712,7 +15712,7 @@ msgstr "Aquest codi no és vàlid o ja s'ha utilitzat."
 msgid "This collection is defined in code. Some settings cannot be changed here. Edit your live.config.ts file to modify the schema."
 msgstr "Aquesta col·lecció està definida al codi. Algunes opcions no es poden canviar aquí. Edita el fitxer live.config.ts per modificar l'esquema."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3404
+#: packages/admin/src/components/PortableTextEditor.tsx:3424
 msgid "This content cannot be edited safely"
 msgstr "Aquest contingut no es pot editar de manera segura"
 
@@ -15740,20 +15740,20 @@ msgstr "Això no sembla una clau de migració vàlida. Genera'n una de nova al c
 msgid "This domain is already in the list. Enter a different one."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3142
+#: packages/admin/src/components/ContentEditor.tsx:3200
 msgid "This entry changed somewhere else after you opened it."
 msgstr "Aquesta entrada ha canviat en un altre lloc després que l'obrissis."
 
-#: packages/admin/src/components/ContentEditor.tsx:2465
+#: packages/admin/src/components/ContentEditor.tsx:2520
 #: packages/admin/src/router.tsx:1584
 msgid "This entry changed somewhere else. Save anyway, or reload to get the newer version."
 msgstr "Aquesta entrada ha canviat en un altre lloc. Desa igualment o recarrega per obtenir la versió més nova."
 
-#: packages/admin/src/router.tsx:2573
+#: packages/admin/src/router.tsx:2575
 msgid "This entry doesn't exist or isn't published. Your role can only view published content."
 msgstr ""
 
-#: packages/admin/src/router.tsx:2574
+#: packages/admin/src/router.tsx:2576
 msgid "This entry doesn't exist or was deleted."
 msgstr ""
 
@@ -15765,11 +15765,11 @@ msgstr "Aquesta entrada no té URL fins que es publiqui. Enganxa una URL en lloc
 msgid "This entry is open somewhere else"
 msgstr "Aquesta entrada està oberta en un altre lloc"
 
-#: packages/admin/src/components/ContentEditor.tsx:3129
+#: packages/admin/src/components/ContentEditor.tsx:3187
 msgid "This entry is read-only because its schema uses field types this version of EmDash does not support."
 msgstr "Aquesta entrada és de només lectura perquè el seu esquema utilitza tipus de camp que aquesta versió d'EmDash no admet."
 
-#: packages/admin/src/components/ContentEditor.tsx:2449
+#: packages/admin/src/components/ContentEditor.tsx:2504
 msgid "This entry is still loading."
 msgstr ""
 
@@ -15777,7 +15777,7 @@ msgstr ""
 msgid "This entry was due {lateness} but hasn't published. Scheduled publishing may not be running."
 msgstr "Aquesta entrada havia de publicar-se {lateness} però no s'ha publicat. Pot ser que la publicació programada no s'estigui executant."
 
-#: packages/admin/src/router.tsx:2623
+#: packages/admin/src/router.tsx:2625
 msgid "This entry was moved to Trash or deleted"
 msgstr ""
 
@@ -15789,17 +15789,17 @@ msgstr ""
 msgid "This export is large"
 msgstr "Aquesta exportació és gran"
 
-#: packages/admin/src/components/ContentEditor.tsx:3983
-#: packages/admin/src/components/ContentEditor.tsx:3991
+#: packages/admin/src/components/ContentEditor.tsx:4041
+#: packages/admin/src/components/ContentEditor.tsx:4049
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:478
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "Aquesta versió d'EmDash no pot editar aquest camp."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3387
+#: packages/admin/src/components/PortableTextEditor.tsx:3407
 msgid "This field contains table content that the editor cannot preserve. Update it through the API before editing or saving this content."
 msgstr "Aquest camp conté contingut de taula que l'editor no pot conservar. Actualitza'l a través de l'API abans d'editar o desar aquest contingut."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3406
+#: packages/admin/src/components/PortableTextEditor.tsx:3426
 msgid "This field contains unsupported Portable Text marks: <0>{markList}</0>. Remove them through the API before editing or saving this content."
 msgstr "Aquest camp conté marques de Portable Text no admeses: <0>{markList}</0>. Treu-les a través de l'API abans d'editar o desar aquest contingut."
 
@@ -15816,7 +15816,7 @@ msgstr "Aquest camp no accepta fitxers {mimeType}."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Aquest camp espera una llista. El valor emmagatzemat es manté sense canvis fins que el substitueixis per una llista buida, cosa que l'elimina. Copia primer tot el que necessitis."
 
-#: packages/admin/src/components/ContentEditor.tsx:5486
+#: packages/admin/src/components/ContentEditor.tsx:5544
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "Aquest camp és obligatori"
@@ -15855,7 +15855,7 @@ msgstr "Aquest fitxer no és un paquet de lloc EmDash: ha de començar per manif
 msgid "This folder is empty"
 msgstr "Aquesta carpeta és buida"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1462
+#: packages/admin/src/components/MediaPickerModal.tsx:1467
 msgid "This folder is empty."
 msgstr "Aquesta carpeta és buida."
 
@@ -15932,7 +15932,7 @@ msgstr "Aquest paquet l'ha creat una versió més nova o diferent d'EmDash."
 msgid "This passkey is already registered on this device."
 msgstr "Aquesta clau d'accés ja està registrada en aquest dispositiu."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3425
+#: packages/admin/src/components/PortableTextEditor.tsx:3445
 msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "Aquest enganxat és massa gran. Enganxa menys cel·les o menys text alhora."
 
@@ -16009,12 +16009,12 @@ msgstr "Això treu la programació i publica immediatament."
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr "Aquest fus horari desat no es reconeix. Tria un suggeriment per mostrar les dates de manera fiable."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3470
+#: packages/admin/src/components/PortableTextEditor.tsx:3490
 msgid "This section contains table content that the editor cannot preserve. Update the section before inserting it."
 msgstr "Aquesta secció conté contingut de taula que l'editor no pot conservar. Actualitza la secció abans d'inserir-la."
 
 #. placeholder {0}: sectionInsertErrorMarks.join(", ")
-#: packages/admin/src/components/PortableTextEditor.tsx:3472
+#: packages/admin/src/components/PortableTextEditor.tsx:3492
 msgid "This section contains unsupported Portable Text marks: <0>{0}</0>. Update the section before inserting it."
 msgstr "Aquesta secció conté marques de Portable Text no admeses: <0>{0}</0>. Actualitza la secció abans d'inserir-la."
 
@@ -16072,15 +16072,15 @@ msgstr "Aquest lloc es va configurar amb contingut inicial. No té entrades prò
 msgid "This slug is reserved. Enter a different one."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3427
+#: packages/admin/src/components/PortableTextEditor.tsx:3447
 msgid "This spreadsheet data has invalid quoted cells. Fix the quotes or remove the tab separators and try again."
 msgstr "Aquestes dades de full de càlcul tenen cel·les entre cometes no vàlides. Corregeix les cometes o treu els separadors de tabulació i torna-ho a provar."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3385
+#: packages/admin/src/components/PortableTextEditor.tsx:3405
 msgid "This table cannot be edited safely"
 msgstr "Aquesta taula no es pot editar de manera segura"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3431
+#: packages/admin/src/components/PortableTextEditor.tsx:3451
 msgid "This table has unsupported cell formatting, merged cells, or column widths. Paste it as plain text or simplify the table and try again."
 msgstr "Aquesta taula té format de cel·la, cel·les combinades o amplades de columna no admesos. Enganxa-la com a text pla o simplifica la taula i torna-ho a provar."
 
@@ -16256,7 +16256,7 @@ msgstr "Fes un seguiment d'on s'utilitza el multimèdia al teu contingut."
 #: packages/admin/src/components/Settings.tsx:132
 #: packages/admin/src/components/settings/TransferSettings.tsx:46
 #: packages/admin/src/components/settings/TransferSettings.tsx:79
-#: packages/admin/src/router.tsx:3308
+#: packages/admin/src/router.tsx:3310
 msgid "Transfer"
 msgstr "Transferència"
 
@@ -16383,7 +16383,7 @@ msgid "Try another code"
 msgstr "Prova un altre codi"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1058
-#: packages/admin/src/components/MediaPickerModal.tsx:1460
+#: packages/admin/src/components/MediaPickerModal.tsx:1465
 msgid "Try another filename or clear your search."
 msgstr "Prova un altre nom de fitxer o neteja la cerca."
 
@@ -16410,9 +16410,9 @@ msgid "TSX"
 msgstr "TSX"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:162
-#: packages/admin/src/components/PortableTextEditor.tsx:4145
-#: packages/admin/src/components/PortableTextEditor.tsx:4147
-#: packages/admin/src/components/PortableTextEditor.tsx:4164
+#: packages/admin/src/components/PortableTextEditor.tsx:4165
+#: packages/admin/src/components/PortableTextEditor.tsx:4167
+#: packages/admin/src/components/PortableTextEditor.tsx:4184
 msgid "Turn into"
 msgstr "Converteix en"
 
@@ -16483,7 +16483,7 @@ msgstr "Discrepància de tipus ({0})"
 msgid "Type to filter"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3544
+#: packages/admin/src/components/PortableTextEditor.tsx:3564
 msgid "Type to search"
 msgstr ""
 
@@ -16505,13 +16505,13 @@ msgstr "No s'ha pogut arribar al mercat"
 msgid "Unassigned"
 msgstr "Sense assignar"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3683
-#: packages/admin/src/components/PortableTextEditor.tsx:5291
+#: packages/admin/src/components/PortableTextEditor.tsx:3703
+#: packages/admin/src/components/PortableTextEditor.tsx:5311
 msgid "Underline"
 msgstr "Subratllat"
 
 #: packages/admin/src/components/block-field-undo.tsx:219
-#: packages/admin/src/components/PortableTextEditor.tsx:5522
+#: packages/admin/src/components/PortableTextEditor.tsx:5542
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:68
 msgid "Undo"
 msgstr "Desfés"
@@ -16631,8 +16631,8 @@ msgstr "Assignació no resolta"
 msgid "visualEditing.unsaved"
 msgstr "visualEditing.unsaved"
 
-#: packages/admin/src/components/ContentEditor.tsx:3472
-#: packages/admin/src/components/ContentEditor.tsx:3481
+#: packages/admin/src/components/ContentEditor.tsx:3530
+#: packages/admin/src/components/ContentEditor.tsx:3539
 msgid "Unsaved changes"
 msgstr ""
 
@@ -16650,7 +16650,7 @@ msgid "Unsupported"
 msgstr "No admès"
 
 #. placeholder {0}: (element as { type: string }).type
-#: packages/admin/src/components/BlockKitFieldWidget.tsx:128
+#: packages/admin/src/components/BlockKitFieldWidget.tsx:131
 msgid "Unsupported widget element type: {0}"
 msgstr "Tipus d'element de giny no admès: {0}"
 
@@ -16665,7 +16665,7 @@ msgstr "Fins a {0}"
 msgid "Untitled"
 msgstr "Sense títol"
 
-#: packages/admin/src/components/ContentEditor.tsx:5312
+#: packages/admin/src/components/ContentEditor.tsx:5370
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Fitxer sense títol"
@@ -16778,11 +16778,11 @@ msgstr "visualEditing.uploadImage"
 msgid "Upload"
 msgstr "Puja"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1464
+#: packages/admin/src/components/MediaPickerModal.tsx:1469
 msgid "Upload a file to get started"
 msgstr "Puja un fitxer per començar"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1466
+#: packages/admin/src/components/MediaPickerModal.tsx:1471
 msgid "Upload a video to get started"
 msgstr ""
 
@@ -16790,7 +16790,7 @@ msgstr ""
 msgid "Upload an export file"
 msgstr "Puja un fitxer d'exportació"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1467
+#: packages/admin/src/components/MediaPickerModal.tsx:1472
 msgid "Upload an image to get started"
 msgstr "Puja una imatge per començar"
 
@@ -16813,7 +16813,7 @@ msgstr "Puja el fitxer d'exportació"
 msgid "Upload failed"
 msgstr "La pujada ha fallat"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1126
+#: packages/admin/src/components/MediaPickerModal.tsx:1130
 msgid "Upload files"
 msgstr "Puja fitxers"
 
@@ -16844,7 +16844,7 @@ msgstr "Puja fitxers multimèdia per tenir els recursos reutilitzables en un sol
 msgid "Upload not finished"
 msgstr "Pujada no acabada"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2527
+#: packages/admin/src/components/PortableTextEditor.tsx:2547
 msgid "Upload or choose a video"
 msgstr ""
 
@@ -16903,8 +16903,8 @@ msgstr ""
 #: packages/admin/src/components/FieldEditor.tsx:1707
 #: packages/admin/src/components/MenuEditor.tsx:626
 #: packages/admin/src/components/MenuEditor.tsx:848
-#: packages/admin/src/components/PortableTextEditor.tsx:1421
-#: packages/admin/src/components/PortableTextEditor.tsx:2452
+#: packages/admin/src/components/PortableTextEditor.tsx:1441
+#: packages/admin/src/components/PortableTextEditor.tsx:2472
 msgid "URL"
 msgstr "URL"
 
@@ -17026,7 +17026,7 @@ msgstr ""
 msgid "Use lowercase letters, numbers, and underscores, starting with a letter."
 msgstr ""
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1191
+#: packages/admin/src/components/MediaPickerModal.tsx:1195
 msgid "Use URL"
 msgstr "Fes servir la URL"
 
@@ -17046,7 +17046,7 @@ msgstr "S'utilitza com a imatge Open Graph alternativa quan una pàgina no en t�
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "S'utilitza com a identificador. Només lletres minúscules, números i guions baixos."
 
-#: packages/admin/src/components/ContentEditor.tsx:4397
+#: packages/admin/src/components/ContentEditor.tsx:4455
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "S'utilitza com a element visual principal d'aquesta entrada a les pàgines de llista i a la part superior de l'entrada"
 
@@ -17108,7 +17108,7 @@ msgstr ""
 #: packages/admin/src/components/AdminCommandPalette.tsx:223
 #: packages/admin/src/components/Sidebar.tsx:585
 #: packages/admin/src/components/users/UserList.tsx:64
-#: packages/admin/src/router.tsx:3597
+#: packages/admin/src/router.tsx:3599
 msgid "Users"
 msgstr "Usuaris"
 
@@ -17202,7 +17202,7 @@ msgstr ""
 msgid "Version restored"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2442
+#: packages/admin/src/components/PortableTextEditor.tsx:2462
 msgid "Vertical"
 msgstr ""
 
@@ -17210,7 +17210,7 @@ msgstr ""
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
 #: packages/admin/src/components/MediaLibrary.tsx:923
 #: packages/admin/src/components/MediaPickerModal.tsx:407
-#: packages/admin/src/components/PortableTextEditor.tsx:2526
+#: packages/admin/src/components/PortableTextEditor.tsx:2546
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
 msgid "Video"
 msgstr "Vídeo"
@@ -17237,7 +17237,7 @@ msgid "View live"
 msgstr "Mostra en directe"
 
 #: packages/admin/src/components/MediaLibrary.tsx:869
-#: packages/admin/src/components/MediaPickerModal.tsx:1266
+#: packages/admin/src/components/MediaPickerModal.tsx:1271
 msgid "View mode"
 msgstr "Mode de visualització"
 
@@ -17425,7 +17425,7 @@ msgstr "Què s'importarà"
 msgid "What will happen when you import"
 msgstr "Què passarà quan importis"
 
-#: packages/admin/src/components/ContentEditor.tsx:3143
+#: packages/admin/src/components/ContentEditor.tsx:3201
 msgid "What you typed is still here. Saving replaces the newer version."
 msgstr "El que has escrit encara és aquí. Desar substitueix la versió més nova."
 
@@ -17546,7 +17546,7 @@ msgstr "S'ha actualitzat el giny"
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:456
 #: packages/admin/src/components/WordPressImport.tsx:1226
-#: packages/admin/src/router.tsx:3560
+#: packages/admin/src/router.tsx:3562
 msgid "Widgets"
 msgstr "Ginys"
 
@@ -17733,7 +17733,7 @@ msgstr "Necessites permisos d'administrador per transferir aquest lloc."
 msgid "You need admin permissions to view this page."
 msgstr ""
 
-#: packages/admin/src/router.tsx:3173
+#: packages/admin/src/router.tsx:3175
 msgid "You need Editor permissions to moderate comments."
 msgstr "Necessites permisos d'editor per moderar els comentaris."
 
@@ -17814,7 +17814,7 @@ msgstr "El teu compte s'ha creat correctament."
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "El teu navegador no admet claus d'accés. Utilitza un navegador modern com Chrome, Safari, Firefox o Edge."
 
-#: packages/admin/src/components/ContentEditor.tsx:3117
+#: packages/admin/src/components/ContentEditor.tsx:3175
 msgid "Your change to {refusedFieldLabel} wasn’t saved"
 msgstr ""
 
@@ -17915,11 +17915,11 @@ msgstr "El teu nom (opcional)"
 msgid "Your Role"
 msgstr "El teu rol"
 
-#: packages/admin/src/router.tsx:2589
+#: packages/admin/src/router.tsx:2591
 msgid "Your role can edit your own entries only while they are drafts."
 msgstr ""
 
-#: packages/admin/src/router.tsx:2590
+#: packages/admin/src/router.tsx:2592
 msgid "Your role can't edit this entry."
 msgstr ""
 

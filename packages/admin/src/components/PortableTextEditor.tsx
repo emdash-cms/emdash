@@ -1320,7 +1320,31 @@ function PluginBlockModal({
 	const [touched, setTouched] = React.useState(false);
 	const [submitted, setSubmitted] = React.useState(false);
 	const [insertProblem, setInsertProblem] = React.useState<MessageDescriptor | undefined>();
-	const inputRef = React.useRef<HTMLInputElement>(null);
+	const focusFormRef = React.useCallback((form: HTMLFormElement | null) => {
+		const popup = form?.closest<HTMLElement>('[role="dialog"]');
+		if (!form || !popup || popup.contains(popup.ownerDocument.activeElement)) return;
+		// Wait for the dialog to capture focus so it can restore focus to the opener on close.
+		const focusFirstField = (event: FocusEvent) => {
+			popup.removeEventListener("focusin", focusFirstField);
+			// Safari can keep the editor's DOM selection when focus moves to a non-text control.
+			const selection = popup.ownerDocument.getSelection();
+			if (selection?.anchorNode && !popup.contains(selection.anchorNode)) {
+				selection.removeAllRanges();
+			}
+			if (event.target !== popup) return;
+			const control = [
+				...form.querySelectorAll<HTMLElement>("input, textarea, select, button, [tabindex]"),
+			].find(
+				(element) =>
+					element.tabIndex >= 0 &&
+					!element.matches(":disabled") &&
+					element.getClientRects().length > 0,
+			);
+			control?.focus({ preventScroll: true });
+		};
+		popup.addEventListener("focusin", focusFirstField);
+		return () => popup.removeEventListener("focusin", focusFirstField);
+	}, []);
 	const formId = React.useId();
 	const { t } = useLingui();
 
@@ -1330,9 +1354,6 @@ function PluginBlockModal({
 			setTouched(false);
 			setSubmitted(false);
 			setInsertProblem(undefined);
-			if (!block.fields || block.fields.length === 0) {
-				setTimeout(() => inputRef.current?.focus(), 0);
-			}
 		}
 	}, [block, initialValues]);
 
@@ -1382,7 +1403,7 @@ function PluginBlockModal({
 					{hasFields ? t`Fill in what this block shows.` : t`Paste the address of what to embed.`}
 				</LayerDialog.Description>
 				<LayerDialog.Body>
-					<form id={formId} noValidate onSubmit={handleSubmit}>
+					<form ref={focusFormRef} id={formId} noValidate onSubmit={handleSubmit}>
 						<div className="grid gap-5" data-field-invalid={formError ? true : undefined}>
 							{hasFields ? (
 								block.fields!.map((field) => {
@@ -1415,7 +1436,6 @@ function PluginBlockModal({
 							) : (
 								<Input
 									dir="ltr"
-									ref={inputRef}
 									type="text"
 									inputMode="url"
 									className="w-full"
