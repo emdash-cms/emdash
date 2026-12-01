@@ -137,7 +137,7 @@ export async function advanceMediaUsageActivation(
 	const response = await activationFetch(ACTIVATION_URL, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify(input),
+		body: JSON.stringify(input.writersDrained === true ? { writersDrained: true } : {}),
 	});
 	if (!response.ok) throw await parseActivationError(response);
 	const data = await readSuccessData(response);

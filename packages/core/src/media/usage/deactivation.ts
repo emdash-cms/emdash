@@ -247,7 +247,7 @@ const PURGES: readonly Purge[] = [
 			DELETE FROM _emdash_media_usage_generation_writes
 			WHERE lease_token IN (
 				SELECT lease_token FROM _emdash_media_usage_generation_writes
-				WHERE source_key >= 'content:' AND source_key < 'content;'
+				WHERE substr(source_key, 1, 8) = 'content:'
 				LIMIT ${limit}
 			)
 		`.execute(db),
