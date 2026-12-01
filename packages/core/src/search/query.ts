@@ -12,6 +12,11 @@ import type { Database } from "../database/types.js";
 import { validateIdentifier } from "../database/validate.js";
 import { resolveConfiguredLocale } from "../i18n/config.js";
 import { localeMatches } from "../i18n/query.js";
+import {
+	getHostTrailingSlash,
+	resolveLocalizedContentRoutePath,
+	type ContentRoutePathOptions,
+} from "../i18n/resolve.js";
 import { getDb } from "../loader.js";
 import { FTSManager } from "./fts-manager.js";
 import type { CollectionSearchMetadata } from "./fts-manager.js";
@@ -87,6 +92,16 @@ function isFts5SyntaxError(error: unknown): boolean {
 	return message.includes("fts5: syntax error") || message.includes("unknown special query");
 }
 
+// All queries must start before awaiting, but collection order determines tie
+// ordering and which error is surfaced when several collections fail.
+async function inCollectionOrder<T>(pending: Promise<T>[]): Promise<T[]> {
+	const settled = await Promise.allSettled(pending);
+	return settled.map((outcome) => {
+		if (outcome.status === "rejected") throw outcome.reason;
+		return outcome.value;
+	});
+}
+
 /**
  * Search across multiple collections
  *
@@ -143,30 +158,28 @@ export async function searchWithDb(
 	// row detects whether a further page exists.
 	const perCollectionLimit = offset + limit + 1;
 
-	// Search each collection and merge results
-	const allResults: RankedSearchResult[] = [];
-	for (const collection of collections) {
-		const collectionMetadata = metadata.get(collection);
-		if (!collectionMetadata) {
-			continue;
-		}
-
-		const collectionResults = await searchSingleCollection(
-			db,
-			collection,
-			query,
-			{
-				status,
-				locale: options.locale,
-				limit: perCollectionLimit,
-				scope: options.scope,
-			},
-			collectionMetadata,
-			true,
-		);
-
-		allResults.push(...collectionResults);
-	}
+	const trailingSlash = await getHostTrailingSlash();
+	const collectionResults = await inCollectionOrder(
+		collections.map(async (collection) => {
+			const collectionMetadata = metadata.get(collection);
+			if (!collectionMetadata) return [];
+			return searchSingleCollection(
+				db,
+				collection,
+				query,
+				{
+					status,
+					locale: options.locale,
+					limit: perCollectionLimit,
+					scope: options.scope,
+				},
+				collectionMetadata,
+				true,
+				trailingSlash,
+			);
+		}),
+	);
+	const allResults = collectionResults.flat();
 
 	allResults.sort(
 		(a, b) =>
@@ -231,6 +244,8 @@ export async function searchCollection(
 			scope: options.scope,
 		},
 		metadata,
+		false,
+		await getHostTrailingSlash(),
 	);
 
 	const items = fetched.slice(offset, offset + limit).map(toSearchResult);
@@ -269,6 +284,7 @@ async function searchSingleCollection(
 	options: CollectionSearchOptions,
 	metadata: CollectionSearchMetadata,
 	rankAcrossCollections = false,
+	trailingSlash?: ContentRoutePathOptions["trailingSlash"],
 ): Promise<RankedSearchResult[]> {
 	// Validate before any raw SQL interpolation
 	validateIdentifier(collection, "collection slug");
@@ -356,6 +372,7 @@ async function searchSingleCollection(
 		slug: string | null;
 		locale: string;
 		title: string | null;
+		published_at: string | null;
 		snippet: string | null;
 		score: number;
 		title_match_tier: number;
@@ -368,12 +385,14 @@ async function searchSingleCollection(
 		AND c.status = ${status}
 		AND c.deleted_at IS NULL
 		${locale ? sql`AND ${localeMatches("c.locale", locale)}` : sql``}`;
-	const displayFields = sql`c.id, c.slug, c.locale, ${titleExpr} AS title,
+	const displayFields = sql`c.id, c.slug, c.locale, c.published_at, ${titleExpr} AS title,
 		snippet("${sql.raw(ftsTable)}", 2, '<mark>', '</mark>', '...', 32) AS snippet`;
 	let results;
 	try {
+		// D1 coalesces only statements beginning with SELECT; keep the CTEs
+		// inside a read-only outer SELECT so collection queries can batch.
 		const rankedQuery = rankAcrossCollections
-			? sql<SearchRow>`WITH matches AS MATERIALIZED (
+			? sql<SearchRow>`SELECT * FROM (WITH matches AS MATERIALIZED (
 				SELECT c.id, ${sql.raw(bm25Expr)} AS score, ${titleMatchTier} AS title_match_tier, ${titleLengthExpr} AS title_length
 				${fromMatches}
 			), best AS MATERIALIZED (
@@ -392,10 +411,10 @@ async function searchSingleCollection(
 			FROM ranked r
 			JOIN "${sql.raw(contentTable)}" c ON c.id = r.id
 			JOIN "${sql.raw(ftsTable)}" f ON f.id = c.id
-			WHERE "${sql.raw(ftsTable)}" MATCH ${matchQuery}
-			ORDER BY r.title_match_tier DESC,
-				CASE WHEN r.title_match_tier = 1 THEN r.title_length ELSE 0 END ASC,
-				r.score DESC, r.raw_score DESC, r.title_length ASC, r.id COLLATE BINARY`
+			WHERE "${sql.raw(ftsTable)}" MATCH ${matchQuery})
+			ORDER BY title_match_tier DESC,
+				CASE WHEN title_match_tier = 1 THEN title_length ELSE 0 END ASC,
+				score DESC, raw_score DESC, title_length ASC, id COLLATE BINARY`
 			: sql<SearchRow>`SELECT ${displayFields}, ${sql.raw(bm25Expr)} AS score, 0 AS title_match_tier, abs(${sql.raw(bm25Expr)}) AS raw_score, 0 AS title_length
 				${fromMatches} ORDER BY score, c.id COLLATE BINARY LIMIT ${limit}`;
 		results = await rankedQuery.execute(db);
@@ -414,23 +433,45 @@ async function searchSingleCollection(
 		throw error;
 	}
 
-	return results.rows.map((row) => ({
-		collection,
-		id: row.id,
-		slug: row.slug,
-		locale: row.locale,
-		title: row.title ?? undefined,
-		// SQLite's snippet() returns NULL when the targeted column is
-		// NULL for that row — even if the row matched via a different
-		// searchable column. Skip sanitization in that case so we don't
-		// throw on `null.replace`. The SearchResult.snippet field is
-		// already optional, so omitting it is the documented contract.
-		snippet: row.snippet === null ? undefined : sanitizeSnippet(row.snippet),
-		score: Math.abs(row.score),
-		titleMatchTier: row.title_match_tier,
-		rawScore: row.raw_score,
-		titleLength: row.title_length,
-	}));
+	return Promise.all(
+		results.rows.map(async (row) => ({
+			url: await resolveSearchResultUrl(collection, metadata, row, trailingSlash),
+			collection,
+			id: row.id,
+			slug: row.slug,
+			locale: row.locale,
+			title: row.title ?? undefined,
+			// SQLite's snippet() returns NULL when the targeted column is
+			// NULL for that row — even if the row matched via a different
+			// searchable column. Skip sanitization in that case so we don't
+			// throw on `null.replace`. The SearchResult.snippet field is
+			// already optional, so omitting it is the documented contract.
+			snippet: row.snippet === null ? undefined : sanitizeSnippet(row.snippet),
+			score: Math.abs(row.score),
+			titleMatchTier: row.title_match_tier,
+			rawScore: row.raw_score,
+			titleLength: row.title_length,
+		})),
+	);
+}
+
+async function resolveSearchResultUrl(
+	collection: string,
+	metadata: CollectionSearchMetadata,
+	row: { id: string; slug: string | null; locale: string; published_at: string | null },
+	trailingSlash?: ContentRoutePathOptions["trailingSlash"],
+): Promise<string | undefined> {
+	return (
+		(await resolveLocalizedContentRoutePath({
+			pattern: metadata.urlPattern,
+			collection,
+			id: row.id,
+			slug: row.slug ?? row.id,
+			date: row.published_at,
+			locale: row.locale,
+			trailingSlash,
+		})) ?? undefined
+	);
 }
 
 // Module-scope regexes so the engine doesn't recompile per call —
@@ -531,45 +572,49 @@ export async function getSuggestions(
 	const ftsManager = new FTSManager(db);
 	const metadata = await ftsManager.getSearchMetadata(options.collections);
 	const collections = options.collections?.length ? options.collections : [...metadata.keys()];
-	const suggestions: Suggestion[] = [];
+	const trailingSlash = await getHostTrailingSlash();
+	const collectionSuggestions = await inCollectionOrder(
+		collections.map(async (collection): Promise<Suggestion[]> => {
+			const collectionMetadata = metadata.get(collection);
+			if (!collectionMetadata) return [];
+			const { config, hasTitle } = collectionMetadata;
 
-	for (const collection of collections) {
-		const collectionMetadata = metadata.get(collection);
-		if (!collectionMetadata) continue;
-		const { config, hasTitle } = collectionMetadata;
+			// Suggestions are title-based (Suggestion.title is required). A configured
+			// titleField supplies it -- a validated existing column -- so it
+			// takes precedence and keeps autocomplete consistent with search results.
+			// Otherwise fall back to the optional `title` field; collections with
+			// neither can't produce a suggestion and are skipped (selecting a missing
+			// column would error).
+			let titleExpr;
+			if (config.titleField) {
+				validateIdentifier(config.titleField, "title field");
+				titleExpr = sql`c.${sql.ref(config.titleField)}`;
+			} else if (hasTitle) {
+				titleExpr = sql`c.title`;
+			} else {
+				return [];
+			}
 
-		// Suggestions are title-based (Suggestion.title is required). A configured
-		// titleField supplies it -- a validated existing column -- so it
-		// takes precedence and keeps autocomplete consistent with search results.
-		// Otherwise fall back to the optional `title` field; collections with
-		// neither can't produce a suggestion and are skipped (selecting a missing
-		// column would error).
-		let titleExpr;
-		if (config.titleField) {
-			validateIdentifier(config.titleField, "title field");
-			titleExpr = sql`c.${sql.ref(config.titleField)}`;
-		} else if (hasTitle) {
-			titleExpr = sql`c.title`;
-		} else {
-			continue;
-		}
+			// Validate before raw SQL interpolation
+			validateIdentifier(collection, "collection slug");
 
-		// Validate before raw SQL interpolation
-		validateIdentifier(collection, "collection slug");
+			const ftsTable = ftsManager.getFtsTableName(collection);
+			const contentTable = ftsManager.getContentTableName(collection);
 
-		const ftsTable = ftsManager.getFtsTableName(collection);
-		const contentTable = ftsManager.getContentTableName(collection);
-
-		let results;
-		try {
-			results = await sql<{
-				id: string;
-				slug: string | null;
-				title: string;
-			}>`
+			let results;
+			try {
+				results = await sql<{
+					id: string;
+					slug: string | null;
+					locale: string;
+					published_at: string | null;
+					title: string;
+				}>`
 				SELECT
 					c.id,
 					c.slug,
+					c.locale,
+					c.published_at,
 					${titleExpr} AS title
 				FROM "${sql.raw(ftsTable)}" f
 				JOIN "${sql.raw(contentTable)}" c ON f.id = c.id
@@ -581,26 +626,29 @@ export async function getSuggestions(
 				ORDER BY bm25("${sql.raw(ftsTable)}")
 				LIMIT ${limit}
 			`.execute(db);
-		} catch (error) {
-			// Same swallow as searchSingleCollection: malformed prefix
-			// queries should yield no suggestions, not surface DB errors.
-			// Intentionally not logged (anonymous-triggerable, echoes
-			// user input -- see searchSingleCollection for rationale).
-			if (isFts5SyntaxError(error)) {
-				continue;
+			} catch (error) {
+				// Same swallow as searchSingleCollection: malformed prefix
+				// queries should yield no suggestions, not surface DB errors.
+				// Intentionally not logged (anonymous-triggerable, echoes
+				// user input -- see searchSingleCollection for rationale).
+				if (isFts5SyntaxError(error)) {
+					return [];
+				}
+				throw error;
 			}
-			throw error;
-		}
 
-		for (const row of results.rows) {
-			suggestions.push({
-				collection,
-				id: row.id,
-				slug: row.slug,
-				title: row.title,
-			});
-		}
-	}
+			return Promise.all(
+				results.rows.map(async (row) => ({
+					url: await resolveSearchResultUrl(collection, collectionMetadata, row, trailingSlash),
+					collection,
+					id: row.id,
+					slug: row.slug,
+					title: row.title,
+				})),
+			);
+		}),
+	);
+	const suggestions = collectionSuggestions.flat();
 
 	return suggestions.slice(0, limit);
 }
