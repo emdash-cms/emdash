@@ -159,6 +159,8 @@ export function LinkField({
 		onChange({ kind: "target", target });
 	};
 
+	const matchName = match?.title;
+
 	if (link.kind === "target") {
 		return (
 			<div className="grid gap-1.5" role="group" aria-labelledby={labelId}>
@@ -242,7 +244,7 @@ export function LinkField({
 					)}
 				>
 					<span className="min-w-0 flex-1 text-pretty">
-						{t`This URL goes to ${match.title}. Link to it instead, and the menu keeps working when its URL changes.`}
+						{t`This URL goes to ${matchName}. Link to it instead, and the menu keeps working when its URL changes.`}
 					</span>
 					<Button
 						variant="secondary"
