@@ -1303,7 +1303,6 @@ describe("MediaUsageSettings", () => {
 		await userEvent.click(screen.getByRole("button", { name: "Details", exact: true }));
 		const dialog = screen.getByRole("dialog", { name: "Turning off couldn’t finish" });
 		await expect.element(dialog.getByText("01JTURNOFF")).toBeVisible();
-		await expect.element(dialog.getByText("Within a minute")).toBeVisible();
 
 		const retryNow = dialog.getByRole("button", { name: "Retry now" });
 		retryNow.element().focus();
@@ -1311,24 +1310,6 @@ describe("MediaUsageSettings", () => {
 
 		await expect.element(screen.getByRole("heading", { name: "Tracking is off" })).toBeVisible();
 		expect(activationMocks.advanceProgress).toHaveBeenCalledTimes(2);
-	});
-
-	it("tries a failed turn-off step again after 30 seconds", async () => {
-		vi.useFakeTimers();
-		activationMocks.fetchStatus.mockResolvedValue(status("deactivating"));
-		activationMocks.advanceProgress
-			.mockRejectedValueOnce(new MediaUsageActivationRequestError("advance_failure", 500))
-			.mockResolvedValue({ activation: status("expanded"), progress: null, nextRequestInMs: null });
-		const { screen } = await renderPage();
-		await vi.waitFor(() => expect(activationMocks.fetchStatus).toHaveBeenCalledTimes(2));
-		await vi.advanceTimersByTimeAsync(0);
-
-		await vi.advanceTimersByTimeAsync(29_000);
-		expect(activationMocks.advanceProgress).toHaveBeenCalledOnce();
-		await vi.advanceTimersByTimeAsync(1_000);
-		expect(activationMocks.advanceProgress).toHaveBeenCalledTimes(2);
-		vi.useRealTimers();
-		await expect.element(screen.getByRole("heading", { name: "Tracking is off" })).toBeVisible();
 	});
 
 	it("explains that a failed cleanup must be retried before turning off", async () => {

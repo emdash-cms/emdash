@@ -18,7 +18,7 @@ import {
 
 export const MEDIA_USAGE_WORK_PROCESSING_LIMITS = Object.freeze({
 	candidatesPerTick: 1_000,
-	leaseDurationSeconds: 5 * 60,
+	leaseDurationSeconds: 20 * 60,
 	maxAttempts: 5,
 	retryBaseSeconds: 30,
 	retryMaxSeconds: 15 * 60,

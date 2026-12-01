@@ -201,21 +201,20 @@ export function MediaUsageSettings() {
 			}),
 		[queryClient],
 	);
-	/** Show a failed progress request; resolves true when work remains and is worth retrying. */
 	const reconcileProgressFailure = React.useCallback(
-		async (caught: unknown): Promise<boolean> => {
-			if (handleProgressAccessError(caught)) return false;
+		async (caught: unknown) => {
+			if (handleProgressAccessError(caught)) return;
 			setProgressErrorId(
 				caught instanceof MediaUsageActivationRequestError ? caught.errorId : null,
 			);
 			try {
 				const activation = await fetchMediaUsageActivationStatus();
-				if (!mountedRef.current) return false;
+				if (!mountedRef.current) return;
 				queryClient.setQueryData(MEDIA_USAGE_ACTIVATION_QUERY_KEY, activation);
 				let storedProgress: MediaUsageProgress | undefined;
 				if (activation.state === "active") {
 					storedProgress = await readProgress();
-					if (!mountedRef.current) return false;
+					if (!mountedRef.current) return;
 				}
 				setProgress(storedProgress);
 				const unfinished =
@@ -225,11 +224,9 @@ export function MediaUsageSettings() {
 				setProgressRequestError(unfinished);
 				if (unfinished)
 					void queryClient.invalidateQueries({ queryKey: MEDIA_USAGE_STATUS_QUERY_KEY });
-				return unfinished;
 			} catch (error) {
-				if (!mountedRef.current || handleProgressAccessError(error)) return false;
+				if (!mountedRef.current || handleProgressAccessError(error)) return;
 				setProgressRequestError(true);
-				return false;
 			}
 		},
 		[handleProgressAccessError, queryClient, readProgress],
@@ -292,11 +289,8 @@ export function MediaUsageSettings() {
 				try {
 					result = await requestProgress();
 				} catch (error) {
-					if (cancelled) return;
-					// Try again later while work remains, as the scheduled run does.
-					if (!(await reconcileProgressFailure(error)) || cancelled) return;
-					delayMs = 30_000;
-					continue;
+					if (!cancelled) await reconcileProgressFailure(error);
+					return;
 				}
 				queryClient.setQueryData(MEDIA_USAGE_ACTIVATION_QUERY_KEY, result.activation);
 				if (result.progress)
@@ -610,7 +604,6 @@ export function MediaUsageSettings() {
 				occurredAt: lastFailure.occurredAt,
 				retryAt: null,
 				errorId: lastFailure.errorId,
-				retriesAutomatically: progressRequestError,
 			}
 		: progressErrorAt
 			? {
@@ -618,7 +611,6 @@ export function MediaUsageSettings() {
 					occurredAt: progressErrorAt,
 					retryAt: null,
 					errorId: progressErrorId,
-					retriesAutomatically: true,
 				}
 			: storedFailure
 				? {

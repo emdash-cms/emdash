@@ -3204,12 +3204,10 @@ export class EmDashRuntime {
 						if (!runtime) return;
 						const currentTime = deps.now?.() ?? new Date();
 						try {
-							// Timers would otherwise run in the request that started the scheduler, whose
-							// query count only grows and eventually halts metered work like media usage.
-							await runInFreshRequestContext(async () => {
-								await runtime.runScheduledMaintenanceTick({}, currentTime);
-								await runScheduledMediaUsageMaintenance(runtime.db);
-							});
+							await runtime.runScheduledMaintenanceTick({}, currentTime);
+							// Media usage stops once the request's query count nears its limit, and timers
+							// inherit the request that started the scheduler, whose count only grows.
+							await runInFreshRequestContext(() => runScheduledMediaUsageMaintenance(runtime.db));
 						} catch (error) {
 							console.error("[scheduled] Maintenance tick failed:", error);
 						}
