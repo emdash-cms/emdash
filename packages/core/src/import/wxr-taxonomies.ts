@@ -331,10 +331,12 @@ const describeTerm = (d: TermDescriptor) => `"${d.taxonomyName}/${d.slug}" (${d.
 /**
  * Entries go too: the admin imports with `skipExisting`, so the entries an
  * earlier import created would be skipped, left with no terms once theirs are
- * deleted.
+ * deleted. Trashed entries still hold their slugs, so the import can't create
+ * them again until they are deleted permanently. Menus go too: an existing
+ * menu is skipped, and its items keep pointing at the deleted entries.
  */
 const REIMPORT_ADVICE =
-	"Delete the entries and terms that an earlier import created, then import again.";
+	"If an earlier import created these terms, delete the entries, terms, and menus it created, empty those entries from the trash, then import again. Otherwise, delete one of the terms named here and import again.";
 
 /**
  * Find or create terms whose locale the export records, each in that locale.
