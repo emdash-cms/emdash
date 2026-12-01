@@ -9,6 +9,7 @@ import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
+import "../../dist/styles.css";
 import {
 	ContentEditor,
 	type ContentEditorProps,
@@ -232,7 +233,9 @@ describe("editorial comments in Portable Text fields", () => {
 
 		toolbar.querySelector<HTMLElement>('[aria-label="Comment"]')!.click();
 		const margin = screen.getByRole("complementary", { name: "Comments" });
-		await expect.element(margin.getByText("brown", { exact: true })).toBeVisible();
+		await vi.waitFor(() =>
+			expect(dom.querySelector(".emdash-editorial-active")?.textContent).toBe("brown"),
+		);
 		await margin.getByRole("combobox", { name: "Comment" }).fill("Which brown?");
 		await margin.getByRole("button", { name: "Comment", exact: true }).last().click();
 
@@ -455,7 +458,7 @@ describe("editorial comments without edit access", () => {
 
 		const margin = screen.getByRole("complementary", { name: "Comments" });
 		await expect.element(margin.getByRole("combobox", { name: "Comment" })).toHaveFocus();
-		await expect.element(margin.getByText("brown", { exact: true })).toBeVisible();
+		expect(dom.querySelector(".emdash-editorial-active")?.textContent).toBe("brown");
 	});
 
 	it("explains why a block saved without a key can't take a comment yet", async () => {
@@ -782,5 +785,83 @@ describe("editorial comment drafts", () => {
 				expect.objectContaining({ body: "Which shade?" }),
 			),
 		);
+	});
+});
+
+describe("editorial comment cards", () => {
+	const fields = { content: { kind: "portableText", label: "Content" } } as const;
+
+	const cardOf = (id: string) =>
+		document.querySelector<HTMLElement>(`[data-editorial-thread-card="${id}"]`);
+
+	it("quotes a thread's text on a card in the list, but not on a card beside that text", async () => {
+		const screen = await renderEntry({
+			fields,
+			data: { content: [paragraph("b1", "The quick brown fox")] },
+			threads: [
+				textThread("thread-beside", "content", "fox", "The quick brown "),
+				textThread("thread-listed", "content", "quick", "The ", { status: "resolved" }),
+			],
+		});
+		await screen.getByRole("button", { name: "Show comments" }).click();
+		const margin = screen.getByRole("complementary", { name: "Comments" });
+		await margin.getByRole("button", { name: "Show resolved" }).click();
+		const { dom } = editorFor("Content");
+
+		await vi.waitFor(() => {
+			const card = cardOf("thread-beside")!;
+			const text = dom.querySelector('[data-editorial-thread="thread-beside"]')!;
+			const offset = card.getBoundingClientRect().top - text.getBoundingClientRect().top;
+			expect(Math.abs(offset)).toBeLessThan(8);
+			expect(card.querySelector("mark")).toBeNull();
+			expect(cardOf("thread-listed")?.querySelector("mark")?.textContent).toBe("quick");
+		});
+	});
+
+	it("stops a long quote in the list at two lines, with all of it in its title", async () => {
+		await page.viewport(390, 844);
+		try {
+			const text = "The quick brown fox jumps over the lazy dog. ".repeat(6).trim();
+			await renderEntry({
+				fields,
+				data: { content: [paragraph("b1", text)] },
+				threads: [textThread("thread-long", "content", text, "")],
+				initialThreadId: "thread-long",
+			});
+
+			const quote = await vi.waitFor(() => {
+				const mark = cardOf("thread-long")?.querySelector("mark");
+				expect(mark).toBeTruthy();
+				return mark!.parentElement!;
+			});
+			const lineHeight = Number.parseFloat(getComputedStyle(quote).lineHeight);
+			expect(quote.getBoundingClientRect().height).toBeLessThanOrEqual(2 * lineHeight + 1);
+			expect(quote.scrollHeight).toBeGreaterThan(quote.clientHeight);
+			expect(quote.title).toBe(text);
+		} finally {
+			await page.viewport(1280, 800);
+		}
+	});
+
+	it("starts each author's avatar with whole characters of their name", async () => {
+		const names = ["\u{1F98A} Fox", "\u{1F98A}", "E\u0301mile Zola"];
+		const threads = names.map((name, index) => {
+			const thread = textThread(`thread-${index}`, "content", "", "", {
+				anchor: { type: "entry" },
+			});
+			thread.comments[0]!.author = { id: `u-${index + 10}`, name, avatarUrl: null };
+			return thread;
+		});
+		const screen = await renderEntry({
+			fields,
+			data: { content: [paragraph("b1", "The quick brown fox")] },
+			threads,
+		});
+		await screen.getByRole("button", { name: "Show comments" }).click();
+
+		await vi.waitFor(() => expect(cardOf("thread-2")).not.toBeNull());
+		expect(
+			threads.map((thread) => cardOf(thread.id)!.querySelector("svg text")?.textContent ?? ""),
+		).toEqual(["F", "", "E\u0301Z"]);
 	});
 });
