@@ -191,6 +191,16 @@ function isPublicEmDashRoute(pathname: string): boolean {
 	return false;
 }
 
+/**
+ * Sign-in routes for the built-in OAuth providers and for auth provider
+ * plugins. They create users and sessions without the external provider.
+ */
+function isAlternativeSignInRoute(pathname: string): boolean {
+	if (pathname.startsWith("/_emdash/api/auth/oauth/")) return true;
+	if (_providerExactRoutes.has(stripTrailingSlash(pathname))) return true;
+	return _providerPrefixRoutes.some((p) => pathname.startsWith(p));
+}
+
 function isCsrfExemptPublicRoute(pathname: string): boolean {
 	return CSRF_EXEMPT_PUBLIC_ROUTES.has(stripTrailingSlash(pathname));
 }
@@ -205,6 +215,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	const isPublicApiRoute = isPublicEmDashRoute(url.pathname);
 
 	const isPublicRoute = !isAdminRoute && !isApiRoute;
+
+	if (
+		isAlternativeSignInRoute(url.pathname) &&
+		!(import.meta.env.DEV && devServer) &&
+		getAuthMode(context.locals.emdash?.config).type === "external"
+	) {
+		return apiError("NOT_SUPPORTED", "Users sign in through an external provider", 400);
+	}
 
 	// Public API routes skip auth but still need CSRF protection on state-changing methods.
 	// We check Origin header against the request host (same approach as Astro's checkOrigin).
