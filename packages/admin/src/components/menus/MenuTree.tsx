@@ -1,6 +1,5 @@
 import { Button, DropdownMenu } from "@cloudflare/kumo";
 import {
-	closestCenter,
 	defaultDropAnimationSideEffects,
 	DndContext,
 	DragOverlay,
@@ -40,6 +39,7 @@ import {
 	applyDrop,
 	applyMove,
 	availableMoves,
+	closestToLiftedRow,
 	deepestAllowedDepth,
 	flattenMenu,
 	getProjection,
@@ -345,7 +345,7 @@ export function MenuTree({
 	return (
 		<DndContext
 			sensors={sensors}
-			collisionDetection={closestCenter}
+			collisionDetection={closestToLiftedRow}
 			measuring={measuring}
 			accessibility={accessibility}
 			onDragStart={handleDragStart}

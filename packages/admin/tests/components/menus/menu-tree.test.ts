@@ -1,9 +1,11 @@
+import type { Active, ClientRect, DroppableContainer } from "@dnd-kit/core";
 import { describe, expect, it } from "vitest";
 
 import {
 	applyDrop,
 	applyMove,
 	availableMoves,
+	closestToLiftedRow,
 	deepestAllowedDepth,
 	flattenMenu,
 	getProjection,
@@ -222,5 +224,47 @@ describe("availableMoves and applyMove", () => {
 		expect(availableMoves(items, "a2").indent).toBe(false);
 		expect(applyMove(items, "a2", "indent")).toBeNull();
 		expect(availableMoves([...items, item("a3", "a")], "a3").indent).toBe(true);
+	});
+});
+
+describe("closestToLiftedRow", () => {
+	const ROW = 45;
+	const rect = (top: number, height = ROW): ClientRect => ({
+		top,
+		left: 0,
+		width: 600,
+		height,
+		right: 600,
+		bottom: top + height,
+	});
+	const ids = ["home", "about", "wip", "explore"];
+	const droppableRects = new Map(ids.map((id, index) => [id, rect(index * ROW)]));
+	const droppableContainers = ids.map((id) => ({ id }) as DroppableContainer);
+	// With a drag overlay, dnd-kit measures the active rect from the overlay, children included.
+	const active = {
+		id: "explore",
+		rect: { current: { initial: rect(3 * ROW, 3 * ROW), translated: null } },
+	} as unknown as Active;
+
+	it("lands a parent at the top when its row reaches the top, though the overlay below it holds its children", () => {
+		const [first] = closestToLiftedRow({
+			active,
+			collisionRect: rect(2, 3 * ROW),
+			droppableRects,
+			droppableContainers,
+			pointerCoordinates: { x: 20, y: 24 },
+		});
+		expect(first?.id).toBe("home");
+	});
+
+	it("still picks the slot under a single row", () => {
+		const [first] = closestToLiftedRow({
+			active,
+			collisionRect: rect(2 * ROW + 2),
+			droppableRects,
+			droppableContainers,
+			pointerCoordinates: { x: 20, y: 2 * ROW + 24 },
+		});
+		expect(first?.id).toBe("wip");
 	});
 });

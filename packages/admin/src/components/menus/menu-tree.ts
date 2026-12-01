@@ -1,3 +1,4 @@
+import { closestCenter, type CollisionDetection } from "@dnd-kit/core";
 import { arrayMove } from "@dnd-kit/sortable";
 
 import type { MenuItem, ReorderMenuItemsInput } from "../../lib/api";
@@ -241,3 +242,18 @@ export function applyMove(
 	}
 	return itemsFromFlat(flattenMenu(itemsFromFlat(order)));
 }
+
+/**
+ * Picks the drop slot from the lifted row alone. The drag overlay also draws the
+ * row's children, and measuring from its full height would put the slot below
+ * the pointer, so a parent couldn't reach the top of the list.
+ */
+export const closestToLiftedRow: CollisionDetection = (args) => {
+	const height = args.droppableRects.get(args.active.id)?.height;
+	if (!height) return closestCenter(args);
+	const { collisionRect } = args;
+	return closestCenter({
+		...args,
+		collisionRect: { ...collisionRect, height, bottom: collisionRect.top + height },
+	});
+};
