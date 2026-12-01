@@ -156,14 +156,33 @@ describe("editorial comments popover", () => {
 		const textarea = await openReply(item);
 		expect(document.activeElement).toBe(textarea);
 		const send = button("Reply", item);
+		expect(send.disabled).toBe(true);
 		await act(async () => send.click());
 		await type(textarea, "  ");
+		expect(send.disabled).toBe(true);
 		await act(async () => send.click());
 		expect(options.request).not.toHaveBeenCalled();
 
 		await type(textarea, "On it");
 		expect(button("Reply", item)).toBe(send);
 		expect(send.disabled).toBe(false);
+	});
+
+	it("keeps a thread that opened in full in full when a reply makes it long", async () => {
+		const four = thread("t-1");
+		for (const n of [2, 3, 4]) {
+			four.comments.push({ ...four.comments[0]!, id: `t-1-c${n}`, body: `Reply ${n}` });
+		}
+		const five = structuredClone(four);
+		five.comments.push({ ...four.comments[0]!, id: "t-1-c5", body: "Fifth" });
+		await open({ threads: [four], request: vi.fn(async () => five) });
+
+		await type(await openReply(), "Fifth");
+		await act(async () => button("Reply").click());
+
+		await vi.waitFor(() => expect(dialog().textContent).toContain("Fifth"));
+		expect(dialog().querySelectorAll(".emdash-comments-comment")).toHaveLength(5);
+		expect(dialog().querySelector(".emdash-comments-more")).toBeNull();
 	});
 
 	it("posts a reply, shows it and keeps focus in that thread's reply box", async () => {

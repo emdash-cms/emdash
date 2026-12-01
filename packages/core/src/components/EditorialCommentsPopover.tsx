@@ -384,7 +384,6 @@ function CommentForm({
 					id={id}
 					className="emdash-comments-textarea"
 					placeholder={label}
-					required
 					readOnly={busy}
 					rows={1}
 					// `auto` makes an empty field left-to-right, which would put the placeholder on the far side of a right-to-left page.
@@ -404,7 +403,7 @@ function CommentForm({
 					aria-label={submitLabel}
 					title={submitLabel}
 					data-ready={value.trim() ? "" : undefined}
-					disabled={busy}
+					disabled={busy || !value.trim()}
 				>
 					{busy ? (
 						<span className="emdash-comments-spinner" aria-hidden="true" />
@@ -556,7 +555,7 @@ function Thread({
 					{fillLabel(labels.onField, { field: options.fieldLabels?.[otherField] ?? otherField })}
 				</p>
 			)}
-			{thread.anchor.type === "block" && (
+			{thread.anchor.type === "block" && !beside && (
 				<p className="emdash-comments-heading">{labels.onBlock}</p>
 			)}
 			{thread.anchor.type === "text" && !beside && <Quote quote={thread.anchor.quote ?? ""} />}
@@ -642,7 +641,15 @@ function CommentsPopover({
 	const newCommentKey = `${options.threadsUrl} new ${options.field ?? ""}${draft ? ` ${JSON.stringify(draft.anchor)}` : ""}`;
 	const [focus, setFocus] = React.useState<string | null>(null);
 	const drafts = React.useContext(DraftsContext);
-	const [expanded, setExpanded] = React.useState<ReadonlySet<string>>(() => new Set());
+	// A thread that opened in full stays in full, so sending a reply doesn't fold away what was just read.
+	const [expanded, setExpanded] = React.useState<ReadonlySet<string>>(
+		() =>
+			new Set(
+				options.threads
+					.filter((thread) => thread.comments.length <= COLLAPSE_OVER)
+					.map((thread) => thread.id),
+			),
+	);
 	const [replying, setReplying] = React.useState<ReadonlySet<string>>(() => {
 		const keys = new Set([...drafts.text.keys(), ...drafts.sending.keys()]);
 		const ids = options.threads.map((thread) => thread.id);
@@ -1252,7 +1259,7 @@ const COMMENTS_STYLES = `
 	.emdash-comments-admin:dir(rtl) svg {
 		scale: -1 1;
 	}
-	.emdash-inline-ui .emdash-comments-send:hover,
+	.emdash-inline-ui .emdash-comments-send:not(:disabled):hover,
 	.emdash-inline-ui .emdash-comments-icon-button:hover {
 		background: var(--emdash-ui-tint);
 		color: var(--emdash-ui-text);
