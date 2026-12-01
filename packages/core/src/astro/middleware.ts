@@ -37,6 +37,7 @@ import { createStorage as virtualCreateStorage } from "virtual:emdash/storage";
 
 import { after } from "../after.js";
 import { apiError } from "../api/error.js";
+import { stripBasePath } from "../api/public-url.js";
 import { EmDashConfigurationError } from "../config/errors.js";
 import {
 	createRecorder,
@@ -612,8 +613,6 @@ function pushMetricsTimings(
 	}
 }
 
-const TRAILING_SLASH_RE = /\/$/;
-
 /** Public routes that require the runtime (sitemap, robots.txt, etc.) */
 const PUBLIC_RUNTIME_ROUTES = new Set(["/sitemap.xml", "/robots.txt"]);
 const SITEMAP_COLLECTION_RE = /^\/sitemap-([^/]+)\.xml$/;
@@ -788,12 +787,10 @@ type RenderLocals = App.Locals & {
 
 function getPublicPageSignals(context: APIContext) {
 	const { url, cookies } = context;
-	const base = import.meta.env.BASE_URL.replace(TRAILING_SLASH_RE, "");
-	const publicPath =
-		base && url.pathname.startsWith(`${base}/`) ? url.pathname.slice(base.length) : url.pathname;
+	const publicPath = stripBasePath(url.pathname);
 	return {
 		publicPath,
-		isEmDashRoute: url.pathname.startsWith("/_emdash"),
+		isEmDashRoute: publicPath.startsWith("/_emdash"),
 		isPublicRuntimeRoute:
 			PUBLIC_RUNTIME_ROUTES.has(publicPath) || isCollectionSitemapPath(publicPath),
 		hasEditCookie: !context.isPrerendered && cookies.get("emdash-edit-mode")?.value === "true",
@@ -1339,7 +1336,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 					return migrationRequiredResponse();
 				}
 				console.error("EmDash middleware error:", error);
-				const configurationError = runtimeConfigurationErrorResponse(error, url.pathname);
+				const configurationError = runtimeConfigurationErrorResponse(error, publicPath);
 				if (configurationError) return configurationError;
 			}
 

@@ -24,7 +24,7 @@ import virtualConfig from "virtual:emdash/config";
 
 import { checkPublicCsrf } from "../../api/csrf.js";
 import { apiError } from "../../api/error.js";
-import { getPublicOrigin } from "../../api/public-url.js";
+import { getPublicOrigin, stripBasePath } from "../../api/public-url.js";
 import { createFirstAdmin } from "../../api/setup-complete.js";
 
 /** Cache headers for middleware error responses (matches API_CACHE_HEADERS in api/error.ts) */
@@ -209,17 +209,18 @@ function isCsrfExemptPublicRoute(pathname: string): boolean {
 
 export const onRequest = defineMiddleware(async (context, next) => {
 	const { url } = context;
+	const pathname = stripBasePath(url.pathname);
 
 	// Only check auth on admin routes and API routes
-	const isAdminRoute = url.pathname.startsWith("/_emdash/admin");
-	const isSetupRoute = url.pathname.startsWith("/_emdash/admin/setup");
-	const isApiRoute = url.pathname.startsWith("/_emdash/api");
-	const isPublicApiRoute = isPublicEmDashRoute(url.pathname);
+	const isAdminRoute = pathname.startsWith("/_emdash/admin");
+	const isSetupRoute = pathname.startsWith("/_emdash/admin/setup");
+	const isApiRoute = pathname.startsWith("/_emdash/api");
+	const isPublicApiRoute = isPublicEmDashRoute(pathname);
 
 	const isPublicRoute = !isAdminRoute && !isApiRoute;
 
 	if (
-		isAlternativeSignInRoute(url.pathname) &&
+		isAlternativeSignInRoute(pathname) &&
 		!(import.meta.env.DEV && devServer) &&
 		getAuthMode(context.locals.emdash?.config).type === "external"
 	) {
@@ -233,20 +234,20 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		const method = context.request.method.toUpperCase();
 		if (
 			isUnsafeMethod(method) &&
-			!isCsrfExemptPublicRoute(url.pathname) // OAuth protocol endpoints — cross-origin by design
+			!isCsrfExemptPublicRoute(pathname) // OAuth protocol endpoints — cross-origin by design
 		) {
 			const publicOrigin = getPublicOrigin(url, context.locals.emdash?.config);
 			const csrfError = checkPublicCsrf(context.request, url, publicOrigin);
 			if (csrfError) return csrfError;
 		}
-		if (method === "POST" && COMMENT_SUBMISSION_PATH.test(url.pathname)) {
+		if (method === "POST" && COMMENT_SUBMISSION_PATH.test(pathname)) {
 			return handlePublicRouteAuth(context, next);
 		}
 		// Search filters drafts by permission, so resolve the session user when
 		// one exists; anonymous callers skip the user DB lookup. Bearer tokens
 		// are not resolved on public routes; token callers continue to receive
 		// published results only.
-		if (stripTrailingSlash(url.pathname) === "/_emdash/api/search") {
+		if (stripTrailingSlash(pathname) === "/_emdash/api/search") {
 			return handlePublicRouteAuth(context, next);
 		}
 		return next();
@@ -256,7 +257,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	// The catch-all handler decides per-route whether auth is required (public vs private).
 	// Public plugin routes that accept POST are vulnerable to cross-origin form submissions,
 	// so we apply the same Origin-based CSRF check as other public routes.
-	const isPluginRoute = url.pathname.startsWith("/_emdash/api/plugins/");
+	const isPluginRoute = pathname.startsWith("/_emdash/api/plugins/");
 	if (isPluginRoute) {
 		const method = context.request.method.toUpperCase();
 		if (method !== "GET" && method !== "HEAD" && method !== "OPTIONS") {
@@ -306,7 +307,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	if (bearerResult === "invalid") {
 		const response = apiError("INVALID_TOKEN", "Invalid or expired token", 401);
 		// Add WWW-Authenticate header on MCP endpoint 401s to trigger OAuth discovery
-		if (url.pathname === "/_emdash/api/mcp") {
+		if (pathname === "/_emdash/api/mcp") {
 			const origin = getPublicOrigin(url, context.locals.emdash?.config);
 			response.headers.set(
 				"WWW-Authenticate",
@@ -322,7 +323,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	// be consulted for this endpoint, and unauthenticated requests must return
 	// the OAuth discovery-style 401 response.
 	const method = context.request.method.toUpperCase();
-	const isMcpEndpoint = url.pathname === MCP_ENDPOINT_PATH;
+	const isMcpEndpoint = pathname === MCP_ENDPOINT_PATH;
 	if (isMcpEndpoint && !isTokenAuth) {
 		return mcpUnauthorizedResponse(url, context.locals.emdash?.config);
 	}
@@ -332,7 +333,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	// Browsers block cross-origin custom headers, so this prevents CSRF without tokens.
 	// OAuth authorize consent is exempt: it's a standard HTML form POST that can't
 	// include custom headers. The route checks the form's Origin header instead.
-	const isOAuthConsent = url.pathname.startsWith("/_emdash/oauth/authorize");
+	const isOAuthConsent = pathname.startsWith("/_emdash/oauth/authorize");
 	if (
 		isApiRoute &&
 		!isTokenAuth &&
@@ -349,7 +350,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	// If already authenticated via Bearer token, enforce scope then skip session/external auth
 	if (isTokenAuth) {
 		// Enforce API token scopes based on URL pattern + HTTP method
-		const scopeError = enforceTokenScope(url.pathname, method, context.locals.tokenScopes);
+		const scopeError = enforceTokenScope(pathname, method, context.locals.tokenScopes);
 		if (scopeError) return scopeError;
 
 		const response = await next();
@@ -397,14 +398,15 @@ async function handleEmDashAuth(
 ): Promise<Response> {
 	const { url, locals } = context;
 	const { emdash } = locals;
+	const pathname = stripBasePath(url.pathname);
 
 	// Pages an anonymous visitor must be able to reach: login itself, and the
 	// two token-bearing pages that emails link to.
 	const isPublicAdminRoute =
-		url.pathname.startsWith("/_emdash/admin/login") ||
-		url.pathname.startsWith("/_emdash/admin/signup") ||
-		url.pathname.startsWith("/_emdash/admin/invite/accept");
-	const isApiRoute = url.pathname.startsWith("/_emdash/api");
+		pathname.startsWith("/_emdash/admin/login") ||
+		pathname.startsWith("/_emdash/admin/signup") ||
+		pathname.startsWith("/_emdash/admin/invite/accept");
+	const isApiRoute = pathname.startsWith("/_emdash/api");
 
 	if (!emdash?.db) {
 		// No database - let the admin handle this error
@@ -460,6 +462,7 @@ async function handlePluginRouteAuth(
 ): Promise<Response> {
 	const { locals, url } = context;
 	const { emdash } = locals;
+	const pathname = stripBasePath(url.pathname);
 
 	try {
 		// Try Bearer token auth first (API tokens and OAuth tokens)
@@ -483,7 +486,7 @@ async function handlePluginRouteAuth(
 		emdash &&
 		authMode.type === "external" &&
 		!(import.meta.env.DEV && devServer) &&
-		!isPublicPluginApiRoute(url.pathname, emdash)
+		!isPublicPluginApiRoute(pathname, emdash)
 	) {
 		return handleExternalAuth(context, next, emdash, authMode, true);
 	}
