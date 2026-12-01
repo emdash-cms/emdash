@@ -143,8 +143,9 @@ export function LinkField({
 	const inputRef = React.useRef<HTMLInputElement>(null);
 	const focusInput = React.useRef(false);
 	const [open, setOpen] = React.useState(false);
+	const [searching, setSearching] = React.useState(false);
 	const url = link.kind === "url" ? link.url : "";
-	const groups = useLinkSuggestions(url, locale);
+	const groups = useLinkSuggestions(url, locale, searching);
 	const match = useLinkMatch(url, locale);
 
 	React.useEffect(() => {
@@ -191,9 +192,10 @@ export function LinkField({
 				value={null}
 				inputValue={url}
 				onInputValueChange={(value, details) => {
-					if (details.reason === "input-change" || details.reason === "clear-press") {
-						onChange({ kind: "url", url: value });
-					}
+					// Base UI also rewrites the input on blur, Escape and picks; only typing changes the URL.
+					if (details.reason !== "input-change") return;
+					setSearching(true);
+					onChange({ kind: "url", url: value });
 				}}
 				onValueChange={(suggestion) => {
 					if (suggestion && !Array.isArray(suggestion)) pick(suggestion.target);
@@ -201,7 +203,10 @@ export function LinkField({
 				itemToStringLabel={(suggestion) => suggestion.title}
 				isItemEqualToValue={(item, value) => item.key === value.key}
 				open={open && groups.length > 0}
-				onOpenChange={setOpen}
+				onOpenChange={(next) => {
+					setOpen(next);
+					if (next) setSearching(true);
+				}}
 			>
 				<Combobox.TriggerInput
 					ref={inputRef}
@@ -210,7 +215,6 @@ export function LinkField({
 					autoFocus={autoFocus}
 					placeholder={t`Search your site, or enter a URL`}
 					aria-invalid={error ? true : undefined}
-					clearLabel={t`Clear link`}
 					showOptionsLabel={t`Show matches`}
 				/>
 				<Combobox.Content>

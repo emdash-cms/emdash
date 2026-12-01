@@ -150,7 +150,7 @@ export function EditMenuItemDialog({
 								}
 								error={errors.url && t(errors.url)}
 							/>
-							{!isHeading && (
+							{(!isHeading || values.link.kind === "target" || url !== "") && (
 								<Switch
 									label={t`Open in new tab`}
 									checked={values.newTab}

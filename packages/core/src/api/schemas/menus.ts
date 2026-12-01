@@ -71,6 +71,18 @@ export const updateMenuItemBody = z
 		sortOrder: z.number().int().min(0).optional(),
 	})
 	.strict()
+	.superRefine((body, ctx) => {
+		// An entry, term or listing page item without its reference would vanish from the site.
+		if (body.type === undefined || body.type === "custom") return;
+		const field = body.type === "collection" ? "referenceCollection" : "referenceId";
+		if (!body[field]) {
+			ctx.addIssue({
+				code: "custom",
+				path: [field],
+				message: `${field} is required when type is "${body.type}"`,
+			});
+		}
+	})
 	.meta({ id: "UpdateMenuItemBody" });
 
 export const reorderMenuItemsBody = z

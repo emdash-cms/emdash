@@ -115,12 +115,20 @@ function searchTerm(text: string): string {
 	return segments.findLast((segment) => segment !== "") ?? "";
 }
 
-/** Entries, terms and listing pages that match what the editor typed into a link field. */
-export function useLinkSuggestions(text: string, locale?: string): LinkSuggestionGroup[] {
+/**
+ * Entries, terms and listing pages that match what the editor typed into a
+ * link field. Nothing is searched until `enabled`, so opening a saved link
+ * doesn't send searches nobody sees.
+ */
+export function useLinkSuggestions(
+	text: string,
+	locale: string | undefined,
+	enabled: boolean,
+): LinkSuggestionGroup[] {
 	const { t } = useLingui();
 	const manifest = useManifest();
 	const taxonomies = useTaxonomyDefs(locale);
-	const term = useDebouncedValue(searchTerm(text), 250);
+	const term = useDebouncedValue(enabled ? searchTerm(text) : "", 250);
 	const collections = React.useMemo(() => visibleCollections(manifest), [manifest]);
 
 	const entryResults = useQueries({
@@ -175,7 +183,7 @@ export function useLinkSuggestions(text: string, locale?: string): LinkSuggestio
 
 async function redirectDestination(path: string, origin: string): Promise<string | null> {
 	try {
-		const { items } = await fetchRedirects({ search: path, limit: 50 });
+		const { items } = await fetchRedirects({ search: path, limit: 100 });
 		const redirect = items.find(
 			(candidate) =>
 				candidate.enabled && !candidate.isPattern && sitePath(candidate.source, origin) === path,
@@ -205,10 +213,10 @@ async function findOnSite(
 	followRedirect = true,
 ): Promise<Found | null> {
 	const { manifest, taxonomies, locale, origin, queryClient } = context;
-	const paths = [path];
-	if (locale && manifest.i18n && path.startsWith(`/${locale}/`)) {
-		paths.push(path.slice(locale.length + 1));
-	}
+	const prefix = locale && manifest.i18n ? `/${locale}` : "";
+	const withoutPrefix = (candidate: string) =>
+		prefix && candidate.startsWith(`${prefix}/`) ? candidate.slice(prefix.length) : candidate;
+	const paths = [...new Set([path, withoutPrefix(path)])];
 	const collections = visibleCollections(manifest);
 
 	for (const candidate of paths) {
@@ -220,23 +228,32 @@ async function findOnSite(
 		const [name, slug, ...rest] = candidate.split("/").filter(Boolean);
 		const taxonomy = slug && rest.length === 0 && taxonomies.find((def) => def.name === name);
 		if (!taxonomy) continue;
-		// oxlint-disable-next-line no-await-in-loop -- at most one path per locale prefix
-		const terms = await queryClient.fetchQuery(termsQueryOptions(taxonomy.name, locale));
-		const match = flattenTerms(terms).find(({ term }) => term.slug === slug);
-		if (match) return { kind: "term", taxonomy, term: match.term } satisfies Found;
+		try {
+			// oxlint-disable-next-line no-await-in-loop -- at most one path per locale prefix
+			const terms = await queryClient.fetchQuery(termsQueryOptions(taxonomy.name, locale));
+			const match = flattenTerms(terms).find(({ term }) => term.slug === slug);
+			if (match) return { kind: "term", taxonomy, term: match.term } satisfies Found;
+		} catch {
+			// The path may still be an entry's.
+		}
 	}
 
 	const lookups = paths.flatMap((candidate) =>
 		collections.flatMap((collection) => {
 			const match = matchPattern(candidate, collection.slug, collection.urlPattern);
 			const identifier = match?.slug ?? match?.id;
-			return identifier ? [{ collection: collection.slug, identifier }] : [];
+			if (!identifier || identifier === "." || identifier === "..") return [];
+			return [{ collection: collection.slug, identifier }];
 		}),
 	);
+	// A pattern's date tokens match any segment, and the lookup falls back from
+	// slug to id, so an entry only counts when the site would link it to this path.
 	const entries = await Promise.all(
 		lookups.map(async ({ collection, identifier }) => {
 			try {
-				return { collection, entry: await fetchContent(collection, identifier, { locale }) };
+				const entry = await fetchContent(collection, encodeURIComponent(identifier), { locale });
+				const linked = sitePath(entryPath(collection, entry, manifest) ?? "", origin);
+				return linked && paths.includes(withoutPrefix(linked)) ? { collection, entry } : null;
 			} catch {
 				return null;
 			}

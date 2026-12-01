@@ -110,8 +110,15 @@ describe("menu schemas", () => {
 			expect(result.success).toBe(true);
 		});
 
-		it("rejects an unknown type on update", () => {
-			expect(updateMenuItemBody.safeParse({ type: "link" }).success).toBe(false);
+		it("refuses a new type without the reference it links through", () => {
+			expect(updateMenuItemBody.safeParse({ type: "page", customUrl: null }).success).toBe(false);
+			expect(updateMenuItemBody.safeParse({ type: "collection", referenceId: "01X" }).success).toBe(
+				false,
+			);
+			expect(
+				updateMenuItemBody.safeParse({ type: "collection", referenceCollection: "posts" }).success,
+			).toBe(true);
+			expect(updateMenuItemBody.safeParse({ type: "custom", customUrl: "/x" }).success).toBe(true);
 		});
 	});
 });

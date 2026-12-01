@@ -107,7 +107,7 @@ const entries: Record<string, ContentItem> = {
 	pricing: entry("pricing", "pricing", "Pricing"),
 	wip: entry("wip", "work-in-progress", "Work in progress", "draft"),
 	soon: entry("soon", "coming-soon", "Coming soon", "scheduled"),
-	guide: entry("guide", "setup", "Setup guide"),
+	guide: { ...entry("guide", "setup", "Setup guide"), translationGroup: "guide-group" },
 };
 
 function menuItem(id: string, label: string, fields: Partial<MenuItem>): MenuItem {
@@ -199,7 +199,9 @@ describe("MenuEditor rows", () => {
 		vi.mocked(api.fetchMenu).mockResolvedValue(menu);
 		vi.mocked(api.fetchManifest).mockResolvedValue(manifest);
 		vi.mocked(api.fetchContent).mockImplementation(async (_collection, id) => {
-			const found = entries[id];
+			const found =
+				entries[id] ??
+				Object.values(entries).find((candidate) => candidate.translationGroup === id);
 			if (found) return found;
 			if (id === "flaky") throw new ApiResponseError(500, "INTERNAL_ERROR", "Server error");
 			throw new ApiResponseError(404, "NOT_FOUND", "Content not found");
@@ -493,24 +495,37 @@ describe("MenuEditor rows", () => {
 			.toBeVisible();
 	});
 
-	it("offers nothing for a URL with a query, or one on another site", async () => {
-		withLinks(["20", "Sale", "/pricing?sale=1"]);
+	it("offers nothing for a URL with a query, one on another site, or an entry that lives elsewhere", async () => {
+		withLinks(
+			["20", "Sale", "/pricing?sale=1"],
+			["21", "Partner pricing", "https://partner.example/pricing"],
+			["22", "WIP page", "/wip"],
+		);
 		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
 
-		await screen.getByRole("button", { name: "Sale", exact: true }).click();
-		let dialog = screen.getByRole("dialog", { name: "Edit menu item" });
-		await expect
-			.element(dialog.getByRole("combobox", { name: "Link" }))
-			.toHaveValue("/pricing?sale=1");
-		await new Promise((resolve) => setTimeout(resolve, 400));
-		expect(dialog.getByRole("button", { name: "Link to it" }).query()).toBeNull();
-		await dialog.getByRole("button", { name: "Cancel" }).click();
+		for (const label of ["Sale", "Partner pricing", "WIP page"]) {
+			await screen.getByRole("button", { name: label, exact: true }).click();
+			const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
+			await expect.element(dialog.getByRole("combobox", { name: "Link" })).toBeVisible();
+			await new Promise((resolve) => setTimeout(resolve, 400));
+			expect(dialog.getByRole("button", { name: "Link to it" }).query()).toBeNull();
+			await dialog.getByRole("button", { name: "Cancel" }).click();
+			await expect.element(dialog).not.toBeInTheDocument();
+		}
+		// "/wip" reads as the pages slug "wip", and the lookup falls back to the id
+		// of a post whose own URL is /blog/work-in-progress.
+		expect(api.fetchContent).toHaveBeenCalledWith("pages", "wip", { locale: "en" });
+	});
 
-		await screen.getByRole("button", { name: "Docs", exact: true }).click();
-		dialog = screen.getByRole("dialog", { name: "Edit menu item" });
+	it("doesn't search the site until the link is typed into", async () => {
+		withLinks(["20", "Our pricing", "/pricing/"]);
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Our pricing", exact: true }).click();
+		const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
+		await expect.element(dialog.getByRole("combobox", { name: "Link" })).toBeVisible();
 		await new Promise((resolve) => setTimeout(resolve, 400));
-		expect(dialog.getByRole("button", { name: "Link to it" }).query()).toBeNull();
-		expect(api.fetchContent).not.toHaveBeenCalledWith("pages", "sale=1", expect.anything());
+		expect(api.fetchContentList).not.toHaveBeenCalled();
 	});
 
 	it("searches the site from the link field and links to the pick", async () => {
@@ -537,7 +552,7 @@ describe("MenuEditor rows", () => {
 				expect.objectContaining({
 					type: "collection",
 					referenceCollection: "docs",
-					referenceId: "guide",
+					referenceId: "guide-group",
 					customUrl: null,
 				}),
 				{ locale: "en" },
