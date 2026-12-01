@@ -119,6 +119,22 @@ describe("MenuList", () => {
 		await expect.element(screen.getByLabelText("Label", { exact: true })).toBeInTheDocument();
 	});
 
+	it("suggests a name from the label until the name is edited", async () => {
+		const screen = await render(<MenuList />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: CREATE_MENU_REGEX }).click();
+		const label = screen.getByLabelText("Label", { exact: true });
+		const name = screen.getByLabelText("Name", { exact: true });
+		await label.fill("Footer links");
+		await expect.element(name).toHaveValue("footer-links");
+		await name.fill("footer");
+		await label.fill("Site footer");
+		await expect.element(name).toHaveValue("footer");
+		await name.fill("");
+		await label.fill("Über uns");
+		await expect.element(name).toHaveValue("ueber-uns");
+	});
+
 	it("focuses Label when the create dialog opens", async () => {
 		const screen = await render(<MenuList />, { wrapper: Wrapper });
 

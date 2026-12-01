@@ -392,7 +392,7 @@ describe("MenuEditor rows", () => {
 		await chooseSource(screen, dialog, "Categories");
 		await expect.element(dialog.getByRole("checkbox", { name: "Development" })).toBeVisible();
 		expect(pick("Development")).toBe("Development /category/development In menu");
-		await chooseSource(screen, dialog, "Archive pages");
+		await chooseSource(screen, dialog, "Listing pages");
 		await expect.element(dialog.getByRole("checkbox", { name: "All Posts" })).toBeVisible();
 		expect(pick("All Posts")).toBe("All Posts /posts/ In menu");
 		expect(pick("All Pages")).toBe("All Pages /pages/");
@@ -440,7 +440,7 @@ describe("MenuEditor rows", () => {
 			"Posts",
 			"Docs",
 			"Categories",
-			"Archive pages",
+			"Listing pages",
 			"Custom link",
 			"Heading",
 		]);
@@ -455,7 +455,7 @@ describe("MenuEditor rows", () => {
 		await dialog.getByRole("checkbox", { name: "Pricing" }).click();
 		await chooseSource(screen, dialog, "Categories");
 		await dialog.getByRole("checkbox", { name: "Development" }).click();
-		await chooseSource(screen, dialog, "Archive pages");
+		await chooseSource(screen, dialog, "Listing pages");
 		await dialog.getByRole("checkbox", { name: "All Posts" }).click();
 		await chooseSource(screen, dialog, "Pages");
 		await expect.element(dialog.getByRole("checkbox", { name: "Pricing" })).toBeChecked();

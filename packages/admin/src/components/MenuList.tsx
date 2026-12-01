@@ -22,6 +22,7 @@ import {
 	useSingleFlight,
 	useTakenValue,
 } from "../lib/dialog-form.js";
+import { slugifyIdentifier } from "../lib/slugify-identifier.js";
 import { ConfirmDialog } from "./ConfirmDialog.js";
 import { DialogError, getMutationError } from "./DialogError.js";
 import { HelpLabel } from "./FieldHelpLabel.js";
@@ -32,6 +33,11 @@ import { MenuNavPreview } from "./menus/MenuNavPreview.js";
 const MENU_NAME_PATTERN = /^[a-z0-9-]+$/;
 
 type CreateMenuField = "label" | "name";
+
+/** The name a new menu suggests from its label, such as footer-links for "Footer links". */
+function nameFromLabel(label: string): string {
+	return slugifyIdentifier(label).replaceAll("_", "-");
+}
 
 function createMenuProblems(
 	label: string,
@@ -62,6 +68,7 @@ export function MenuList() {
 	const createFormRef = React.useRef<HTMLFormElement>(null);
 	const [createLabel, setCreateLabel] = React.useState("");
 	const [createName, setCreateName] = React.useState("");
+	const [nameEdited, setNameEdited] = React.useState(false);
 	const [createSubmitted, setCreateSubmitted] = React.useState(false);
 	const takenName = useTakenValue(createName.trim());
 
@@ -124,6 +131,7 @@ export function MenuList() {
 		if (!open) return;
 		setCreateLabel("");
 		setCreateName("");
+		setNameEdited(false);
 		setCreateSubmitted(false);
 		takenName.reset();
 		createMutation.reset();
@@ -210,7 +218,10 @@ export function MenuList() {
 										autoFocus={focusesFieldOnOpen()}
 										placeholder={t`Primary navigation`}
 										value={createLabel}
-										onChange={(e) => setCreateLabel(e.target.value)}
+										onChange={(e) => {
+											setCreateLabel(e.target.value);
+											if (!nameEdited) setCreateName(nameFromLabel(e.target.value));
+										}}
 										error={createErrors.label && t(createErrors.label)}
 										aria-invalid={createErrors.label ? true : undefined}
 									/>
@@ -228,7 +239,10 @@ export function MenuList() {
 										required
 										placeholder={t`primary`}
 										value={createName}
-										onChange={(e) => setCreateName(e.target.value)}
+										onChange={(e) => {
+											setCreateName(e.target.value);
+											setNameEdited(e.target.value !== "");
+										}}
 										error={createErrors.name && t(createErrors.name)}
 										aria-invalid={createErrors.name ? true : undefined}
 									/>

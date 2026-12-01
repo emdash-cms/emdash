@@ -215,7 +215,7 @@ export function AddMenuItemsDialog({
 				value: `taxonomy:${taxonomy.name}`,
 				label: taxonomy.label,
 			})),
-			{ value: "archive", label: t`Archive pages` },
+			{ value: "archive", label: t`Listing pages` },
 			{ value: "custom", label: t`Custom link` },
 			{ value: "heading", label: t`Heading` },
 		],
