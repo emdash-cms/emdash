@@ -34,7 +34,7 @@ afterAll(() => {
 	vi.unstubAllEnvs();
 });
 
-function createContext(db: Kysely<Database>, path: string) {
+function createContext(db: Kysely<Database>, path: string, routePattern = "") {
 	const locals = {
 		emdash: {
 			db,
@@ -53,6 +53,9 @@ function createContext(db: Kysely<Database>, path: string) {
 		request: new Request(url),
 		url,
 		locals,
+		routePattern,
+		isPrerendered: false,
+		cookies: { get: vi.fn(() => ({ value: "session-id" })) },
 		session: { get: vi.fn(async () => null), set: vi.fn() },
 		redirect: vi.fn(),
 	};
@@ -97,6 +100,29 @@ describe("external auth in build output with DEV set", () => {
 				const response = await onRequest(createContext(db, path) as never, next);
 
 				expect(response.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
+			} finally {
+				consoleError.mockRestore();
+			}
+		},
+	);
+
+	it.each([
+		["at the site root", "/_emdash/oauth/authorize"],
+		["under a non-root base", "/cms/_emdash/oauth/authorize"],
+	])(
+		"asks the external provider to authenticate the OAuth consent page %s",
+		async (_case, path) => {
+			const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+			const next = vi.fn(async () => new Response("consent page"));
+			try {
+				const response = await onRequest(
+					createContext(db, path, "/_emdash/oauth/authorize") as never,
+					next,
+				);
+
+				expect(authenticate).toHaveBeenCalledOnce();
+				expect(response.status).toBe(401);
+				expect(next).not.toHaveBeenCalled();
 			} finally {
 				consoleError.mockRestore();
 			}

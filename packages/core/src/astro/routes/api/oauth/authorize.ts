@@ -9,8 +9,10 @@
  * POST: Processes the user's decision (approve/deny) and redirects
  *       to the client's redirect_uri with an authorization code or error.
  *
- * Requires an authenticated session (not token auth). If unauthenticated,
- * redirects to login with a return URL.
+ * Requires an authenticated user (not token auth). With an external auth
+ * provider, the middleware verifies the provider and answers 401 when it
+ * fails. Otherwise the user comes from the session, and an unauthenticated
+ * GET redirects to login with a return URL.
  */
 
 import type { APIRoute } from "astro";

@@ -69,6 +69,7 @@ declare global {
 // Role level constants (matching @emdash-cms/auth)
 const ROLE_ADMIN = 50;
 const MCP_ENDPOINT_PATH = "/_emdash/api/mcp";
+const OAUTH_CONSENT_ROUTE = "/_emdash/oauth/authorize";
 const COMMENT_SUBMISSION_PATH = /^\/_emdash\/api\/comments\/[^/]+\/[^/]+\/?$/;
 
 function isUnsafeMethod(method: string): boolean {
@@ -293,6 +294,19 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		return response;
 	}
 
+	// The consent page issues credentials, so with an external provider it gets
+	// the same provider check as the admin, not the session lookup public pages use.
+	const isOAuthConsent =
+		context.routePattern === OAUTH_CONSENT_ROUTE ||
+		stripTrailingSlash(pathname) === OAUTH_CONSENT_ROUTE;
+	const emdash = context.locals.emdash;
+	if (isOAuthConsent && !(import.meta.env.DEV && devServer) && emdash?.db) {
+		const authMode = getAuthMode(emdash.config);
+		if (authMode.type === "external") {
+			return handleExternalAuth(context, next, emdash, authMode, false);
+		}
+	}
+
 	// For public routes: soft auth check (set locals.user if session exists, but never block)
 	if (isPublicRoute) {
 		return handlePublicRouteAuth(context, next);
@@ -333,7 +347,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	// Browsers block cross-origin custom headers, so this prevents CSRF without tokens.
 	// OAuth authorize consent is exempt: it's a standard HTML form POST that can't
 	// include custom headers. The route checks the form's Origin header instead.
-	const isOAuthConsent = pathname.startsWith("/_emdash/oauth/authorize");
 	if (
 		isApiRoute &&
 		!isTokenAuth &&
