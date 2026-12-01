@@ -166,7 +166,7 @@ msgstr ""
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1103
+#: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
 msgstr ""
 
@@ -694,6 +694,11 @@ msgstr "{count, plural, one {# fil} other {# filer}}"
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# oppføring} other {# oppføringer}}"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:149
+msgid "visualEditing.showMoreReplies"
+msgstr ""
+
 #: packages/admin/src/components/WordPressImport.tsx:2210
 msgid "{current} of {total}"
 msgstr "{current} av {total}"
@@ -748,7 +753,7 @@ msgstr ""
 msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:890
+#: packages/admin/src/components/editorial/MarginComments.tsx:950
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
 msgstr ""
 
@@ -1602,10 +1607,6 @@ msgstr ""
 msgid "Add a caption"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:651
-msgid "Add a comment. Type @ to mention someone."
-msgstr ""
-
 #: packages/admin/src/components/BylineFieldEditor.tsx:334
 msgid "Add a detail every byline can fill in, such as a job title."
 msgstr ""
@@ -2138,7 +2139,7 @@ msgid "Also requested, but not available to your role:"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:92
+#: packages/admin/src/locales/server.ts:102
 msgid "visualEditing.altText"
 msgstr ""
 
@@ -2636,7 +2637,7 @@ msgid "Avatar"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:101
+#: packages/admin/src/locales/server.ts:111
 msgid "visualEditing.back"
 msgstr ""
 
@@ -2983,7 +2984,10 @@ msgstr ""
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:827
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:421
 #: packages/admin/src/components/EditorDraftPatchPreview.tsx:128
-#: packages/admin/src/components/editorial/MarginComments.tsx:738
+#: packages/admin/src/components/editorial/MarginComments.tsx:647
+#: packages/admin/src/components/editorial/MarginComments.tsx:648
+#: packages/admin/src/components/editorial/MarginComments.tsx:1087
+#: packages/admin/src/components/editorial/MarginComments.tsx:1088
 #: packages/admin/src/components/FieldEditor.tsx:1825
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
@@ -3574,7 +3578,7 @@ msgid "Click to copy"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:134
 msgid "visualEditing.close"
 msgstr ""
 
@@ -3740,7 +3744,7 @@ msgid "Comma-separated keywords for search."
 msgstr "Kommaseparerte nøkkelord for søk."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.comment"
 msgstr ""
 
@@ -3750,26 +3754,26 @@ msgid "Comment"
 msgstr "Kommentar"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:218
-#: packages/admin/src/components/editorial/MarginComments.tsx:498
-#: packages/admin/src/components/editorial/MarginComments.tsx:650
-#: packages/admin/src/components/editorial/MarginComments.tsx:652
-#: packages/admin/src/components/editorial/MarginComments.tsx:1091
+#: packages/admin/src/components/editorial/MarginComments.tsx:500
+#: packages/admin/src/components/editorial/MarginComments.tsx:660
+#: packages/admin/src/components/editorial/MarginComments.tsx:662
+#: packages/admin/src/components/editorial/MarginComments.tsx:1155
 #: packages/admin/src/components/PortableTextEditor.tsx:3933
 #: packages/admin/src/components/PortableTextEditor.tsx:3995
 msgctxt "editorial comment"
 msgid "Comment"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1044
+#: packages/admin/src/components/editorial/MarginComments.tsx:1107
 msgid "Comment actions"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:135
 msgid "visualEditing.commentDeleted"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1099
+#: packages/admin/src/components/editorial/MarginComments.tsx:1163
 msgid "Comment deleted"
 msgstr ""
 
@@ -3788,7 +3792,7 @@ msgid "Comment not saved"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:107
+#: packages/admin/src/locales/server.ts:117
 msgid "visualEditing.commentOnField"
 msgstr ""
 
@@ -3798,7 +3802,7 @@ msgid "Comment on {label}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:140
+#: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.commentOnSelection"
 msgstr ""
 
@@ -3807,7 +3811,7 @@ msgid "Comment on the whole field instead."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:106
+#: packages/admin/src/locales/server.ts:116
 msgid "visualEditing.commentOnEntry"
 msgstr ""
 
@@ -3816,14 +3820,14 @@ msgstr ""
 msgid "Comment reactions"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:802
+#: packages/admin/src/components/editorial/MarginComments.tsx:842
 msgid "Comment thread"
 msgstr ""
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:194
 #: packages/admin/src/components/ContentTypeEditor.tsx:702
-#: packages/admin/src/components/editorial/MarginComments.tsx:475
 #: packages/admin/src/components/editorial/MarginComments.tsx:477
+#: packages/admin/src/components/editorial/MarginComments.tsx:479
 #: packages/admin/src/components/settings/transfer/labels.ts:34
 #: packages/admin/src/components/settings/transfer/labels.ts:88
 #: packages/admin/src/components/Sidebar.tsx:514
@@ -3831,11 +3835,11 @@ msgstr ""
 msgid "Comments"
 msgstr "Kommentarer"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:511
+#: packages/admin/src/components/editorial/MarginComments.tsx:513
 msgid "Comments couldn’t be loaded"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:512
+#: packages/admin/src/components/editorial/MarginComments.tsx:514
 msgid "Comments couldn’t be refreshed"
 msgstr ""
 
@@ -3844,22 +3848,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "Kommentarer fra innloggede CMS-brukere godkjennes automatisk"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:117
+#: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.commentsOnField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:112
+#: packages/admin/src/locales/server.ts:122
 msgid "visualEditing.commentsOnFieldCount"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:116
+#: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.commentsOnEntry"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:108
+#: packages/admin/src/locales/server.ts:118
 msgid "visualEditing.commentsOnEntryCount"
 msgstr ""
 
@@ -4289,8 +4293,8 @@ msgid "Couldn't load byline fields."
 msgstr "Kunne ikke laste byline-felt."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:132
-msgid "visualEditing.commentsLoadFailed"
+#: packages/admin/src/locales/server.ts:141
+msgid "visualEditing.commentsLoadFailedReload"
 msgstr ""
 
 #: packages/admin/src/components/ContentPickerModal.tsx:280
@@ -4354,7 +4358,7 @@ msgid "Couldn't save your sidebars"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:136
+#: packages/admin/src/locales/server.ts:145
 msgid "visualEditing.commentActionFailed"
 msgstr ""
 
@@ -4848,9 +4852,9 @@ msgstr "Definert i kode"
 #: packages/admin/src/components/ContentTypeList.tsx:393
 #: packages/admin/src/components/editor/BlockMenu.tsx:244
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:392
-#: packages/admin/src/components/editorial/MarginComments.tsx:940
-#: packages/admin/src/components/editorial/MarginComments.tsx:957
-#: packages/admin/src/components/editorial/MarginComments.tsx:1065
+#: packages/admin/src/components/editorial/MarginComments.tsx:988
+#: packages/admin/src/components/editorial/MarginComments.tsx:1005
+#: packages/admin/src/components/editorial/MarginComments.tsx:1128
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1910
 #: packages/admin/src/components/MediaFolderDialog.tsx:198
@@ -4957,8 +4961,8 @@ msgstr "Slett kolonne"
 msgid "Delete columns"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:955
-#: packages/admin/src/components/editorial/MarginComments.tsx:1065
+#: packages/admin/src/components/editorial/MarginComments.tsx:1003
+#: packages/admin/src/components/editorial/MarginComments.tsx:1128
 msgid "Delete comment"
 msgstr ""
 
@@ -5058,8 +5062,8 @@ msgstr ""
 msgid "Delete Taxonomy"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:938
-#: packages/admin/src/components/editorial/MarginComments.tsx:1074
+#: packages/admin/src/components/editorial/MarginComments.tsx:986
+#: packages/admin/src/components/editorial/MarginComments.tsx:1137
 msgid "Delete thread"
 msgstr ""
 
@@ -5086,11 +5090,11 @@ msgid "Deleted {name}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.deletedUser"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1011
+#: packages/admin/src/components/editorial/MarginComments.tsx:1059
 msgid "Deleted user"
 msgstr ""
 
@@ -5111,8 +5115,8 @@ msgstr "Sletting av \"{0}\" fjerner også {1, plural, one {# lagret verdi} other
 #: packages/admin/src/components/ContentList.tsx:1860
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
 #: packages/admin/src/components/ContentTypeList.tsx:267
-#: packages/admin/src/components/editorial/MarginComments.tsx:941
-#: packages/admin/src/components/editorial/MarginComments.tsx:958
+#: packages/admin/src/components/editorial/MarginComments.tsx:989
+#: packages/admin/src/components/editorial/MarginComments.tsx:1006
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1911
 #: packages/admin/src/components/MediaFolderDialog.tsx:219
@@ -5171,7 +5175,7 @@ msgid "Descending"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:93
+#: packages/admin/src/locales/server.ts:103
 msgid "visualEditing.altTextPlaceholder"
 msgstr ""
 
@@ -5222,7 +5226,7 @@ msgstr "Målsti"
 msgid "Destructive"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:825
+#: packages/admin/src/components/editorial/MarginComments.tsx:865
 msgid "Detached"
 msgstr ""
 
@@ -5338,7 +5342,7 @@ msgstr ""
 #: packages/admin/src/components/CoreUpdateBanner.tsx:76
 #: packages/admin/src/components/Dashboard.tsx:279
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
-#: packages/admin/src/components/editorial/MarginComments.tsx:541
+#: packages/admin/src/components/editorial/MarginComments.tsx:543
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:282
 msgid "Dismiss"
 msgstr "Lukk"
@@ -5524,7 +5528,7 @@ msgid "Downloading the package"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:80
+#: packages/admin/src/locales/server.ts:90
 msgid "visualEditing.draft"
 msgstr ""
 
@@ -5678,7 +5682,7 @@ msgstr ""
 #: packages/admin/src/components/ContentTypeList.tsx:382
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
-#: packages/admin/src/components/editorial/MarginComments.tsx:1056
+#: packages/admin/src/components/editorial/MarginComments.tsx:1119
 #: packages/admin/src/components/MenuCard.tsx:59
 #: packages/admin/src/components/MenuEditor.tsx:786
 #: packages/admin/src/components/Redirects.tsx:530
@@ -5754,7 +5758,7 @@ msgstr "Rediger byline-felt"
 msgid "Edit caption"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1090
+#: packages/admin/src/components/editorial/MarginComments.tsx:1154
 msgid "Edit comment"
 msgstr ""
 
@@ -5828,7 +5832,7 @@ msgid "Edit menu items"
 msgstr "Rediger menyelementer"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:77
+#: packages/admin/src/locales/server.ts:87
 msgid "visualEditing.editMode"
 msgstr ""
 
@@ -5920,7 +5924,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:68
+#: packages/admin/src/locales/server.ts:78
 msgid "visualEditing.sessionExpired"
 msgstr ""
 
@@ -7290,7 +7294,7 @@ msgid "Failed to load imports"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:104
+#: packages/admin/src/locales/server.ts:114
 msgid "visualEditing.mediaLoadFailed"
 msgstr ""
 
@@ -8085,7 +8089,7 @@ msgstr ""
 msgid "Go live {countdown}"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:905
+#: packages/admin/src/components/editorial/MarginComments.tsx:833
 msgid "Go to block"
 msgstr ""
 
@@ -8098,7 +8102,7 @@ msgstr "Gå til dashbordet"
 msgid "Go to sign-in"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:905
+#: packages/admin/src/components/editorial/MarginComments.tsx:834
 msgid "Go to text"
 msgstr ""
 
@@ -8270,7 +8274,7 @@ msgstr ""
 msgid "Hide from search engines"
 msgstr "Skjul for søkemotorer"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:487
+#: packages/admin/src/components/editorial/MarginComments.tsx:489
 msgid "Hide resolved"
 msgstr ""
 
@@ -8284,7 +8288,7 @@ msgid "Hide token"
 msgstr "Skjul token"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:79
+#: packages/admin/src/locales/server.ts:89
 msgid "visualEditing.hideToolbar"
 msgstr ""
 
@@ -8451,7 +8455,7 @@ msgid "Iframe block options"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:90
+#: packages/admin/src/locales/server.ts:100
 msgid "visualEditing.image"
 msgstr ""
 
@@ -9579,7 +9583,7 @@ msgid "Loading..."
 msgstr "Laster..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:102
+#: packages/admin/src/locales/server.ts:112
 msgid "visualEditing.loading"
 msgstr ""
 
@@ -9849,7 +9853,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:100
+#: packages/admin/src/locales/server.ts:110
 msgid "visualEditing.mediaLibrary"
 msgstr ""
 
@@ -10727,12 +10731,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
+#: packages/admin/src/locales/server.ts:101
 msgid "visualEditing.noImageSelected"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:103
+#: packages/admin/src/locales/server.ts:113
 msgid "visualEditing.noImagesFound"
 msgstr ""
 
@@ -10841,7 +10845,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "Ingen moderering (godkjenn alle automatisk)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:118
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.noOpenComments"
 msgstr ""
 
@@ -11100,17 +11104,12 @@ msgid "On"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:130
-msgid "visualEditing.onQuote"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:129
+#: packages/admin/src/locales/server.ts:139
 msgid "visualEditing.onField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:131
+#: packages/admin/src/locales/server.ts:140
 msgid "visualEditing.onBlock"
 msgstr ""
 
@@ -11181,7 +11180,7 @@ msgid "Open folder {0}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:78
+#: packages/admin/src/locales/server.ts:88
 msgid "visualEditing.openInAdmin"
 msgstr ""
 
@@ -11593,7 +11592,7 @@ msgstr ""
 msgid "People shown publicly on this post."
 msgstr ""
 
-#: packages/admin/src/components/editorial/mentions.tsx:308
+#: packages/admin/src/components/editorial/mentions.tsx:313
 msgid "People to mention"
 msgstr ""
 
@@ -12035,7 +12034,7 @@ msgid "Publication date"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:66
+#: packages/admin/src/locales/server.ts:76
 msgid "visualEditing.publish"
 msgstr ""
 
@@ -12057,7 +12056,7 @@ msgid "Publish changes?"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:73
+#: packages/admin/src/locales/server.ts:83
 msgid "visualEditing.publishFailed"
 msgstr ""
 
@@ -12075,7 +12074,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:81
+#: packages/admin/src/locales/server.ts:91
 msgid "visualEditing.published"
 msgstr ""
 
@@ -12138,7 +12137,7 @@ msgid "Publishing summary"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:67
+#: packages/admin/src/locales/server.ts:77
 msgid "visualEditing.publishing"
 msgstr ""
 
@@ -12363,7 +12362,7 @@ msgid "Referenced favicon unavailable."
 msgstr "Det refererte favikonet er utilgjengelig."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:72
+#: packages/admin/src/locales/server.ts:82
 msgid "visualEditing.refreshPage"
 msgstr ""
 
@@ -12457,7 +12456,7 @@ msgid "Reloading the plan…"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:99
+#: packages/admin/src/locales/server.ts:109
 msgid "visualEditing.removeImage"
 msgstr ""
 
@@ -12694,8 +12693,8 @@ msgstr "Gi passnøkkel nytt navn"
 msgid "Rename this folder, or delete it."
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:847
-#: packages/admin/src/components/editorial/MarginComments.tsx:848
+#: packages/admin/src/components/editorial/MarginComments.tsx:905
+#: packages/admin/src/components/editorial/MarginComments.tsx:906
 msgid "Reopen"
 msgstr ""
 
@@ -12725,7 +12724,7 @@ msgid "Repeating group of fields"
 msgstr "Gjentakende gruppe med felt"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:97
+#: packages/admin/src/locales/server.ts:107
 msgid "visualEditing.replaceImage"
 msgstr ""
 
@@ -12827,17 +12826,16 @@ msgid "Replacing original..."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:122
+#: packages/admin/src/locales/server.ts:132
 msgid "visualEditing.reply"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:916
-#: packages/admin/src/components/editorial/MarginComments.tsx:917
-#: packages/admin/src/components/editorial/MarginComments.tsx:918
+#: packages/admin/src/components/editorial/MarginComments.tsx:960
+#: packages/admin/src/components/editorial/MarginComments.tsx:966
 msgid "Reply"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:917
+#: packages/admin/src/components/editorial/MarginComments.tsx:963
 msgid "Reply to reopen"
 msgstr ""
 
@@ -12972,12 +12970,12 @@ msgid "Resize settings panel"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:123
+#: packages/admin/src/locales/server.ts:133
 msgid "visualEditing.resolve"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:847
-#: packages/admin/src/components/editorial/MarginComments.tsx:848
+#: packages/admin/src/components/editorial/MarginComments.tsx:905
+#: packages/admin/src/components/editorial/MarginComments.tsx:906
 msgid "Resolve"
 msgstr ""
 
@@ -12985,7 +12983,7 @@ msgstr ""
 msgid "Resolve the blockers to continue."
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:826
+#: packages/admin/src/components/editorial/MarginComments.tsx:866
 msgid "Resolved"
 msgstr ""
 
@@ -13302,7 +13300,7 @@ msgstr ""
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:830
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:432
-#: packages/admin/src/components/editorial/MarginComments.tsx:1092
+#: packages/admin/src/components/editorial/MarginComments.tsx:1156
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
@@ -13354,7 +13352,7 @@ msgid "Save draft"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:89
+#: packages/admin/src/locales/server.ts:99
 msgid "visualEditing.saveFailed"
 msgstr ""
 
@@ -13385,7 +13383,7 @@ msgid "Save Settings"
 msgstr "Lagre innstillinger"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:88
+#: packages/admin/src/locales/server.ts:98
 msgid "visualEditing.saved"
 msgstr ""
 
@@ -13434,7 +13432,7 @@ msgid "Saving..."
 msgstr "Lagrer …"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:87
+#: packages/admin/src/locales/server.ts:97
 msgid "visualEditing.saving"
 msgstr ""
 
@@ -14010,12 +14008,12 @@ msgstr ""
 msgid "Select table"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:560
+#: packages/admin/src/components/editorial/MarginComments.tsx:562
 msgid "Select text and press Comment, or comment on the whole entry."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:148
+#: packages/admin/src/locales/server.ts:161
 msgid "visualEditing.selectionOneParagraph"
 msgstr ""
 
@@ -14326,7 +14324,7 @@ msgstr ""
 msgid "Show post count"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:487
+#: packages/admin/src/components/editorial/MarginComments.tsx:489
 msgid "Show resolved"
 msgstr ""
 
@@ -15177,12 +15175,12 @@ msgid "Text here can’t take a comment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:152
+#: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.selectionUnsupported"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:144
+#: packages/admin/src/locales/server.ts:157
 msgid "visualEditing.selectionTooLong"
 msgstr ""
 
@@ -15677,7 +15675,7 @@ msgstr ""
 msgid "These entries are password-protected in WordPress. EmDash has no per-entry passwords, so they were imported as drafts. Review each one before you publish it."
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:516
+#: packages/admin/src/components/editorial/MarginComments.tsx:518
 msgid "These may not be the latest comments."
 msgstr ""
 
@@ -15698,7 +15696,7 @@ msgid "This block can’t take a comment yet"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:156
+#: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.selectionUnkeyed"
 msgstr ""
 
@@ -15773,7 +15771,7 @@ msgstr ""
 msgid "This day wasn't loaded. The range has more entries than the calendar can show."
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:939
+#: packages/admin/src/components/editorial/MarginComments.tsx:987
 msgid "This deletes the thread and every reply in it. This action cannot be undone."
 msgstr ""
 
@@ -15928,7 +15926,7 @@ msgstr "Dette er et WordPress-nettsted."
 msgid "This is not the package the import was started with. Choose the same file again."
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:956
+#: packages/admin/src/components/editorial/MarginComments.tsx:1004
 msgid "This is the thread's only comment, so deleting it deletes the thread too. This action cannot be undone."
 msgstr ""
 
@@ -16397,7 +16395,7 @@ msgid "Try adjusting your search or filters."
 msgstr "Prøv å justere søket eller filtrene."
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:122
-#: packages/admin/src/components/editorial/MarginComments.tsx:527
+#: packages/admin/src/components/editorial/MarginComments.tsx:529
 #: packages/admin/src/components/MediaUsedIn.tsx:247
 #: packages/admin/src/components/MediaUsedIn.tsx:277
 #: packages/admin/src/components/RevisionHistory.tsx:86
@@ -16606,12 +16604,12 @@ msgid "Unknown role"
 msgstr "Ukjent rolle"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:137
 msgid "visualEditing.unknownUser"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1007
-#: packages/admin/src/components/editorial/mentions.tsx:135
+#: packages/admin/src/components/editorial/MarginComments.tsx:1055
+#: packages/admin/src/components/editorial/mentions.tsx:140
 msgid "Unknown user"
 msgstr ""
 
@@ -16630,17 +16628,17 @@ msgid "Unnamed passkey"
 msgstr "Tilgangsnøkkel uten navn"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
+#: packages/admin/src/locales/server.ts:138
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1137
 #: packages/admin/src/components/ContentList.tsx:1143
-#: packages/admin/src/components/editorial/MarginComments.tsx:1007
-#: packages/admin/src/components/editorial/MarginComments.tsx:1011
-#: packages/admin/src/components/editorial/mentions.tsx:135
-#: packages/admin/src/components/editorial/mentions.tsx:215
-#: packages/admin/src/components/editorial/mentions.tsx:332
+#: packages/admin/src/components/editorial/MarginComments.tsx:1055
+#: packages/admin/src/components/editorial/MarginComments.tsx:1059
+#: packages/admin/src/components/editorial/mentions.tsx:140
+#: packages/admin/src/components/editorial/mentions.tsx:220
+#: packages/admin/src/components/editorial/mentions.tsx:336
 #: packages/admin/src/components/revisions/revision-format.ts:103
 msgid "Unnamed user"
 msgstr ""
@@ -16663,7 +16661,7 @@ msgid "Unpublished"
 msgstr "Avpublisert"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:82
+#: packages/admin/src/locales/server.ts:92
 msgid "visualEditing.unpublishedChanges"
 msgstr ""
 
@@ -16676,7 +16674,7 @@ msgid "Unresolved assignment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:86
+#: packages/admin/src/locales/server.ts:96
 msgid "visualEditing.unsaved"
 msgstr ""
 
@@ -16819,7 +16817,7 @@ msgid "Updating..."
 msgstr "Oppdaterer …"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:98
+#: packages/admin/src/locales/server.ts:108
 msgid "visualEditing.uploadImage"
 msgstr ""
 
@@ -16929,7 +16927,7 @@ msgid "Uploading"
 msgstr "Laster opp"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:105
+#: packages/admin/src/locales/server.ts:115
 msgid "visualEditing.uploadingFile"
 msgstr ""
 
@@ -17507,7 +17505,7 @@ msgstr ""
 msgid "Which content types can use this taxonomy"
 msgstr "Hvilke innholdstyper som kan bruke denne taksonomien"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:116
+#: packages/admin/src/components/editorial/MarginComments.tsx:106
 msgid "Whole entry"
 msgstr ""
 
@@ -17649,12 +17647,14 @@ msgid "Working…"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/components/editorial/MarginComments.tsx:661
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.newComment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:121
+#: packages/admin/src/components/editorial/MarginComments.tsx:964
+#: packages/admin/src/locales/server.ts:131
 msgid "visualEditing.writeReply"
 msgstr ""
 
@@ -17717,7 +17717,7 @@ msgstr ""
 msgid "Yoast/RankMath"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:643
+#: packages/admin/src/components/editorial/MarginComments.tsx:640
 msgid "You"
 msgstr ""
 
