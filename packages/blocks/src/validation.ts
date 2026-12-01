@@ -40,7 +40,13 @@ const ELEMENT_TYPES = new Set([
 	"menu",
 ]);
 
-const REPEATER_SUB_FIELD_TYPES = new Set(["text_input", "number_input", "select", "toggle"]);
+const REPEATER_SUB_FIELD_TYPES = new Set([
+	"text_input",
+	"number_input",
+	"select",
+	"toggle",
+	"media_picker",
+]);
 
 const COLUMN_FORMATS = new Set(["text", "badge", "relative_time", "number", "code", "element"]);
 const TABLE_CELL_ELEMENT_TYPES = new Set(["button", "link", "menu"]);
@@ -1013,6 +1019,14 @@ function validateFormField(
 		errors.push({
 			path: `${path}.type`,
 			message: `${value.type === "link" ? "Link" : "Menu"} elements cannot be used as form fields`,
+		});
+		return;
+	}
+
+	if (value.type === "repeater") {
+		errors.push({
+			path: `${path}.type`,
+			message: "Repeater elements cannot be used as form fields",
 		});
 		return;
 	}

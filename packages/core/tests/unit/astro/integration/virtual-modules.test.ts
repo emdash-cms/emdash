@@ -11,11 +11,14 @@ import {
 	generateConfigModule,
 	generateDialectModule,
 	generateEnvModule,
+	generateRoomsModule,
 	generateSchedulerModule,
 	generateSeedModule,
+	generateStockImageEndpointModule,
 	RESOLVED_VIRTUAL_BUILD_ID,
 	RESOLVED_VIRTUAL_SANDBOXED_PLUGINS_ID,
 	RESOLVED_VIRTUAL_SCHEDULER_ID,
+	RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID,
 } from "../../../../src/astro/integration/virtual-modules.js";
 import {
 	createVirtualModulesPlugin,
@@ -98,6 +101,41 @@ describe("generateDialectModule", () => {
 	});
 });
 
+describe("generateRoomsModule", () => {
+	it("loads the in-process room host on @astrojs/node with co-editing on", () => {
+		expect(generateRoomsModule("@astrojs/node", true, false)).toContain(
+			'export { createRoomHost } from "emdash/internal/co-editing/node"',
+		);
+	});
+
+	it("loads the Durable Object room host on @astrojs/cloudflare with co-editing on", () => {
+		expect(generateRoomsModule("@astrojs/cloudflare", true, true)).toContain(
+			'export { createRoomHost } from "@emdash-cms/cloudflare/internal/rooms"',
+		);
+	});
+
+	it("gives a Cloudflare site that can't resolve @emdash-cms/cloudflare/internal/rooms no room host", () => {
+		const out = generateRoomsModule("@astrojs/cloudflare", true, false);
+		expect(out).toContain("export const createRoomHost = null");
+		expect(out).not.toContain("@emdash-cms/cloudflare");
+	});
+
+	it.each([
+		["@astrojs/node", false, false],
+		["@astrojs/cloudflare", false, true],
+		["@astrojs/netlify", true, true],
+		[undefined, true, true],
+	])(
+		"gives %s with co-editing %s and Cloudflare rooms resolvable %s no room host",
+		(adapter, coEditing, cloudflareRoomsResolves) => {
+			const out = generateRoomsModule(adapter, coEditing, cloudflareRoomsResolves);
+			expect(out).toContain("export const createRoomHost = null");
+			expect(out).not.toContain("co-editing/node");
+			expect(out).not.toContain("@emdash-cms/cloudflare");
+		},
+	);
+});
+
 describe("generateSchedulerModule", () => {
 	it("disables the timer for a Cloudflare production build (Cron Trigger drives it)", () => {
 		const out = generateSchedulerModule("@astrojs/cloudflare");
@@ -138,6 +176,30 @@ describe("generateEnvModule", () => {
 	it("exports undefined when no adapter is configured", () => {
 		const out = generateEnvModule(undefined);
 		expect(out).toBe("export const env = undefined;");
+	});
+});
+
+describe("generateStockImageEndpointModule", () => {
+	it("re-exports the endpoint the wrapper replaced", () => {
+		const out = generateStockImageEndpointModule("astro/assets/endpoint/node", false);
+		expect(out).toBe(
+			'export { GET } from "astro/assets/endpoint/node";\nexport const localImagesFromDisk = true;',
+		);
+	});
+
+	it("mirrors Astro's default when no endpoint is configured", () => {
+		expect(generateStockImageEndpointModule(undefined, false)).toBe(
+			'export { GET } from "astro/assets/endpoint/generic";\nexport const localImagesFromDisk = false;',
+		);
+		expect(generateStockImageEndpointModule(undefined, true)).toBe(
+			'export { GET } from "astro/assets/endpoint/dev";\nexport const localImagesFromDisk = true;',
+		);
+	});
+
+	it("reports that the generic endpoint does not read local images from disk", () => {
+		expect(generateStockImageEndpointModule("astro/assets/endpoint/generic", true)).toContain(
+			"export const localImagesFromDisk = false;",
+		);
 	});
 });
 
@@ -190,6 +252,48 @@ describe("createVirtualModulesPlugin scheduler wiring", () => {
 
 		expect(first).toBe(second);
 		expect(Number(/buildTime = (\d+)/.exec(first)?.[1])).toBeGreaterThan(0);
+	});
+
+	it("marks the build module as `devServer` from the Astro command, whatever Vite resolves", () => {
+		const options = {
+			serializableConfig: {},
+			resolvedConfig: {},
+			pluginDescriptors: [],
+			astroConfig: {},
+		} as unknown as VitePluginOptions;
+
+		// `astro build` starts a temporary Vite dev server with the same plugins.
+		const build = createVirtualModulesPlugin(options, false);
+		callHook(build.configResolved, { command: "serve" });
+		expect(callHook<string>(build.load, RESOLVED_VIRTUAL_BUILD_ID)).toContain(
+			"export const devServer = false;",
+		);
+
+		const dev = createVirtualModulesPlugin(options, true);
+		callHook(dev.configResolved, { command: "serve" });
+		expect(callHook<string>(dev.load, RESOLVED_VIRTUAL_BUILD_ID)).toContain(
+			"export const devServer = true;",
+		);
+	});
+
+	it("re-exports the image endpoint the adapter configured before EmDash wrapped it", () => {
+		const plugin = createVirtualModulesPlugin({
+			serializableConfig: {},
+			resolvedConfig: {},
+			pluginDescriptors: [],
+			astroConfig: {
+				adapter: { name: "@astrojs/node" },
+				image: { endpoint: { route: "/_image", entrypoint: "astro/assets/endpoint/node" } },
+			},
+		} as unknown as VitePluginOptions);
+		callHook(plugin.configResolved, { command: "build" });
+
+		expect(callHook(plugin.resolveId, "virtual:emdash/stock-image-endpoint")).toBe(
+			RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID,
+		);
+		expect(callHook(plugin.load, RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID)).toBe(
+			'export { GET } from "astro/assets/endpoint/node";\nexport const localImagesFromDisk = true;',
+		);
 	});
 
 	it("watches resolved sandbox plugin entries", () => {
