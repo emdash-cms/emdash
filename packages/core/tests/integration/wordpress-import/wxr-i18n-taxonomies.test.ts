@@ -743,6 +743,50 @@ describe("WXR import: Polylang exports", () => {
 		}
 	});
 
+	it("nests translated terms under their translated parents", async () => {
+		// Category 2 and 9 are translations of each other, children of 1 and 8,
+		// and listed before their parents.
+		const withChildren = polylangWxr.replace(
+			"    <wp:category>\n      <wp:term_id>1</wp:term_id>",
+			`    <wp:category>
+      <wp:term_id>2</wp:term_id>
+      <wp:category_nicename>podii</wp:category_nicename>
+      <wp:category_parent>novyny</wp:category_parent>
+      <wp:cat_name><![CDATA[Події]]></wp:cat_name>
+    </wp:category>
+    <wp:category>
+      <wp:term_id>9</wp:term_id>
+      <wp:category_nicename>events</wp:category_nicename>
+      <wp:category_parent>news</wp:category_parent>
+      <wp:cat_name><![CDATA[Events]]></wp:cat_name>
+    </wp:category>
+    <wp:term>
+      <wp:term_id>28</wp:term_id>
+      <wp:term_taxonomy>term_translations</wp:term_taxonomy>
+      <wp:term_slug>pll_65a1b2c3d4f82</wp:term_slug>
+      <wp:term_name><![CDATA[pll_65a1b2c3d4f82]]></wp:term_name>
+      <wp:term_description><![CDATA[a:2:{s:2:"uk";i:2;s:2:"en";i:9;}]]></wp:term_description>
+    </wp:term>
+    <wp:category>
+      <wp:term_id>1</wp:term_id>`,
+		);
+		const { result } = await runImport(harness, withChildren, { locale: "uk" });
+
+		expect(result.errors).toEqual([]);
+		const categories = await harness.db
+			.selectFrom("taxonomies")
+			.select(["slug", "parent_id", "translation_group"])
+			.where("name", "=", "category")
+			.execute();
+		const groupOf = (slug: string) =>
+			categories.find((row) => row.slug === slug)?.translation_group;
+		const parentOf = (slug: string) => categories.find((row) => row.slug === slug)?.parent_id;
+		expect(groupOf("podii")).toBe(groupOf("events"));
+		expect(parentOf("podii")).toBe(groupOf("novyny"));
+		expect(parentOf("events")).toBe(groupOf("news"));
+		expect(parentOf("novyny")).toBeNull();
+	});
+
 	it("keeps translated terms apart when they share a slug", async () => {
 		// Polylang Pro can let the translations of a term share one slug.
 		const sharedSlug = polylangWxr

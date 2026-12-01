@@ -439,12 +439,12 @@ msgid "{0, plural, one {field} other {fields}}"
 msgstr "{0, plural, one {champ} other {champs}}"
 
 #. placeholder {0}: stats.mediaCount
-#: packages/admin/src/components/Dashboard.tsx:420
+#: packages/admin/src/components/Dashboard.tsx:524
 msgid "{0, plural, one {Media file} other {Media files}}"
 msgstr "{0, plural, one {Fichier multimédia} other {Fichiers multimédias}}"
 
 #. placeholder {0}: policyRejected - policyRejections.length
-#: packages/admin/src/components/Dashboard.tsx:218
+#: packages/admin/src/components/Dashboard.tsx:300
 msgid "{0, plural, one {One more entry is not shown.} other {# more entries are not shown.}}"
 msgstr ""
 
@@ -469,7 +469,7 @@ msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
 msgstr ""
 
 #. placeholder {0}: stats.userCount
-#: packages/admin/src/components/Dashboard.tsx:428
+#: packages/admin/src/components/Dashboard.tsx:532
 msgid "{0, plural, one {User} other {Users}}"
 msgstr "{0, plural, one {Utilisateur} other {Utilisateurs}}"
 
@@ -736,8 +736,16 @@ msgstr "{hidden, plural, one {# autre entrée le {date}} other {# autres entrée
 msgid "{hidden, plural, one {+# more} other {+# more}}"
 msgstr "{hidden, plural, one {+# autre} other {+# autres}}"
 
+#: packages/admin/src/components/Dashboard.tsx:677
+msgid "{hiddenCount, plural, one {Show # more collection} other {Show # more collections}}"
+msgstr ""
+
 #: packages/admin/src/components/revisions/RevisionList.tsx:392
 msgid "{hiddenCount, plural, one {Show # more} other {Show # more}}"
+msgstr ""
+
+#: packages/admin/src/components/Dashboard.tsx:287
+msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
 msgstr ""
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:890
@@ -960,11 +968,11 @@ msgstr "{origin} redirige vers {target}. Saisissez plutôt cette adresse."
 msgid "{others, plural, one {# other person} other {# other people}}"
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:158
+#: packages/admin/src/components/Dashboard.tsx:221
 msgid "{overdueCount, plural, one {One scheduled item is overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {Un élément programmé est en retard et le signal du planificateur est obsolète. Exécutez `npx emdash doctor` et vérifiez le déclencheur Cron déployé.} other {# éléments programmés sont en retard et le signal du planificateur est obsolète. Exécutez `npx emdash doctor` et vérifiez le déclencheur Cron déployé.}}"
 
-#: packages/admin/src/components/Dashboard.tsx:153
+#: packages/admin/src/components/Dashboard.tsx:216
 msgid "{overdueCount, plural, one {One scheduled item is overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {Un élément programmé est en retard, mais aucune exécution du planificateur n’est terminée. Exécutez `npx emdash doctor` et vérifiez le déclencheur Cron déployé.} other {# éléments programmés sont en retard, mais aucune exécution du planificateur n’est terminée. Exécutez `npx emdash doctor` et vérifiez le déclencheur Cron déployé.}}"
 
@@ -990,7 +998,7 @@ msgstr "Paramètres de {pluginName}"
 msgid "{plural} go live now; draft edits stay unpublished."
 msgstr "{plural} : publication immédiate ; les modifications des brouillons restent non publiées."
 
-#: packages/admin/src/components/Dashboard.tsx:172
+#: packages/admin/src/components/Dashboard.tsx:235
 msgid "{policyRejected, plural, one {Open the affected entry, fix the reason shown, and schedule it again. A successful schedule or publish clears this notice.} other {Open the affected entries, fix the reasons shown, and schedule them again. A successful schedule or publish clears each notice.}}"
 msgstr ""
 
@@ -1124,11 +1132,11 @@ msgstr ""
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# élément} other {# éléments}}"
 
-#: packages/admin/src/components/Dashboard.tsx:404
+#: packages/admin/src/components/Dashboard.tsx:508
 msgid "{totalDrafts, plural, one {Draft} other {Drafts}}"
 msgstr "{totalDrafts, plural, one {Brouillon} other {Brouillons}}"
 
-#: packages/admin/src/components/Dashboard.tsx:410
+#: packages/admin/src/components/Dashboard.tsx:514
 msgid "{totalScheduled, plural, one {Scheduled} other {Scheduled}}"
 msgstr "{totalScheduled, plural, one {Programmé} other {Programmés}}"
 
@@ -2130,7 +2138,7 @@ msgid "Also requested, but not available to your role:"
 msgstr "Également demandées, mais indisponibles pour votre rôle :"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:87
+#: packages/admin/src/locales/server.ts:92
 msgid "visualEditing.altText"
 msgstr "Texte alternatif"
 
@@ -2628,7 +2636,7 @@ msgid "Avatar"
 msgstr "Avatar"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:96
+#: packages/admin/src/locales/server.ts:101
 msgid "visualEditing.back"
 msgstr "Retour"
 
@@ -3566,7 +3574,7 @@ msgid "Click to copy"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/locales/server.ts:124
 msgid "visualEditing.close"
 msgstr ""
 
@@ -3732,7 +3740,7 @@ msgid "Comma-separated keywords for search."
 msgstr "Mots-clés séparés par des virgules pour la recherche."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:120
 msgid "visualEditing.comment"
 msgstr ""
 
@@ -3757,7 +3765,7 @@ msgid "Comment actions"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:125
 msgid "visualEditing.commentDeleted"
 msgstr ""
 
@@ -3780,7 +3788,7 @@ msgid "Comment not saved"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:102
+#: packages/admin/src/locales/server.ts:107
 msgid "visualEditing.commentOnField"
 msgstr ""
 
@@ -3789,12 +3797,17 @@ msgstr ""
 msgid "Comment on {label}"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:140
+msgid "visualEditing.commentOnSelection"
+msgstr ""
+
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:101
+#: packages/admin/src/locales/server.ts:106
 msgid "visualEditing.commentOnEntry"
 msgstr ""
 
@@ -3831,22 +3844,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "Les commentaires des utilisateurs connectés au CMS sont approuvés automatiquement"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:112
+#: packages/admin/src/locales/server.ts:117
 msgid "visualEditing.commentsOnField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:107
+#: packages/admin/src/locales/server.ts:112
 msgid "visualEditing.commentsOnFieldCount"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:111
+#: packages/admin/src/locales/server.ts:116
 msgid "visualEditing.commentsOnEntry"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:103
+#: packages/admin/src/locales/server.ts:108
 msgid "visualEditing.commentsOnEntryCount"
 msgstr ""
 
@@ -3947,7 +3960,7 @@ msgstr "contenu"
 #: packages/admin/src/components/AdminCommandPalette.tsx:402
 #: packages/admin/src/components/comments/CommentDetail.tsx:106
 #: packages/admin/src/components/comments/CommentInbox.tsx:359
-#: packages/admin/src/components/Dashboard.tsx:499
+#: packages/admin/src/components/Dashboard.tsx:634
 #: packages/admin/src/components/SectionEditor.tsx:197
 #: packages/admin/src/components/Sidebar.tsx:459
 #: packages/admin/src/components/Widgets.tsx:986
@@ -4199,7 +4212,7 @@ msgstr "Impossible d’insérer la section"
 msgid "Could not load {pluralLower}."
 msgstr "Impossible de charger les {pluralLower}."
 
-#: packages/admin/src/components/Dashboard.tsx:314
+#: packages/admin/src/components/Dashboard.tsx:396
 msgid "Could not load dashboard data"
 msgstr "Impossible de charger les données du tableau de bord"
 
@@ -4276,7 +4289,7 @@ msgid "Couldn't load byline fields."
 msgstr "Impossible de charger les champs de collaborateur."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:132
 msgid "visualEditing.commentsLoadFailed"
 msgstr ""
 
@@ -4341,7 +4354,7 @@ msgid "Couldn't save your sidebars"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:131
+#: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.commentActionFailed"
 msgstr ""
 
@@ -4728,7 +4741,7 @@ msgstr "Variante pour le mode sombre"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:135
 #: packages/admin/src/components/ContentTypeList.tsx:408
-#: packages/admin/src/components/Dashboard.tsx:75
+#: packages/admin/src/components/Dashboard.tsx:81
 #: packages/admin/src/components/Shell.tsx:91
 #: packages/admin/src/components/Sidebar.tsx:476
 #: packages/admin/src/router.tsx:592
@@ -5073,7 +5086,7 @@ msgid "Deleted {name}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:121
+#: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.deletedUser"
 msgstr ""
 
@@ -5158,7 +5171,7 @@ msgid "Descending"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:88
+#: packages/admin/src/locales/server.ts:93
 msgid "visualEditing.altTextPlaceholder"
 msgstr "Décrivez l’image"
 
@@ -5323,7 +5336,7 @@ msgid "Discarding..."
 msgstr "En cours d'abandon..."
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:76
-#: packages/admin/src/components/Dashboard.tsx:208
+#: packages/admin/src/components/Dashboard.tsx:279
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:541
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:282
@@ -5335,7 +5348,7 @@ msgstr "Fermer"
 msgid "Dismiss completed {0}"
 msgstr "Masquer le téléversement terminé de {0}"
 
-#: packages/admin/src/components/Dashboard.tsx:298
+#: packages/admin/src/components/Dashboard.tsx:380
 msgid "Dismiss import suggestion"
 msgstr "Masquer la suggestion d’importation"
 
@@ -5511,7 +5524,7 @@ msgid "Downloading the package"
 msgstr "Téléchargement du paquet"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:75
+#: packages/admin/src/locales/server.ts:80
 msgid "visualEditing.draft"
 msgstr "Brouillon"
 
@@ -5535,7 +5548,7 @@ msgid "draft, published, or archived"
 msgstr "brouillon, publié ou archivé"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:93
-#: packages/admin/src/components/Dashboard.tsx:533
+#: packages/admin/src/components/Dashboard.tsx:666
 msgid "Drafts"
 msgstr "Brouillons"
 
@@ -5815,7 +5828,7 @@ msgid "Edit menu items"
 msgstr "Modifier les éléments du menu"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:72
+#: packages/admin/src/locales/server.ts:77
 msgid "visualEditing.editMode"
 msgstr "Mode édition"
 
@@ -5907,7 +5920,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "Les modifications sur ce site sont en pause jusqu’à la fin de l’importation."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:63
+#: packages/admin/src/locales/server.ts:68
 msgid "visualEditing.sessionExpired"
 msgstr "La session d’édition a expiré. Actualisez la page pour continuer."
 
@@ -6856,7 +6869,7 @@ msgstr "Échec lors de la désactivation de l'utilisateur"
 msgid "Failed to discard draft"
 msgstr "Impossible d’abandonner le brouillon"
 
-#: packages/admin/src/components/Dashboard.tsx:227
+#: packages/admin/src/components/Dashboard.tsx:309
 #: packages/admin/src/lib/api/dashboard.ts:76
 msgid "Failed to dismiss scheduled publication rejection"
 msgstr "Impossible de masquer le refus de publication programmée"
@@ -7277,7 +7290,7 @@ msgid "Failed to load imports"
 msgstr "Impossible de charger les importations"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:99
+#: packages/admin/src/locales/server.ts:104
 msgid "visualEditing.mediaLoadFailed"
 msgstr "Impossible de charger les médias"
 
@@ -8271,7 +8284,7 @@ msgid "Hide token"
 msgstr "Masquer le jeton"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:74
+#: packages/admin/src/locales/server.ts:79
 msgid "visualEditing.hideToolbar"
 msgstr "Masquer la barre d’outils"
 
@@ -8438,7 +8451,7 @@ msgid "Iframe block options"
 msgstr "Options du bloc iframe"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:85
+#: packages/admin/src/locales/server.ts:90
 msgid "visualEditing.image"
 msgstr "Image"
 
@@ -8546,7 +8559,7 @@ msgstr "Importer"
 msgid "Import {0}"
 msgstr "Importer {0}"
 
-#: packages/admin/src/components/Dashboard.tsx:290
+#: packages/admin/src/components/Dashboard.tsx:372
 msgid "Import a site package"
 msgstr "Importer un paquet de site"
 
@@ -9566,7 +9579,7 @@ msgid "Loading..."
 msgstr "En cours de chargement..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:97
+#: packages/admin/src/locales/server.ts:102
 msgid "visualEditing.loading"
 msgstr "Chargement…"
 
@@ -9836,7 +9849,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "Les médias de ce dossier retourneront dans la bibliothèque principale. Aucun fichier ne sera supprimé."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:95
+#: packages/admin/src/locales/server.ts:100
 msgid "visualEditing.mediaLibrary"
 msgstr "Bibliothèque de fichiers multimédias"
 
@@ -10057,6 +10070,10 @@ msgstr "Mois"
 #: packages/admin/src/components/Widgets.tsx:175
 msgid "Monthly/yearly archives"
 msgstr "Archives mensuelles/annuelles"
+
+#: packages/admin/src/components/Dashboard.tsx:442
+msgid "More"
+msgstr ""
 
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: section.title
@@ -10286,7 +10303,7 @@ msgstr "Déplacement de {label} à la position {0} sur {1}."
 msgid "Moving {label} was cancelled."
 msgstr "Le déplacement de {label} a été annulé."
 
-#: packages/admin/src/components/Dashboard.tsx:280
+#: packages/admin/src/components/Dashboard.tsx:362
 msgid "Moving from another EmDash site?"
 msgstr "Vous migrez depuis un autre site EmDash ?"
 
@@ -10413,6 +10430,10 @@ msgstr "Nouveau type de contenu"
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:162
 msgid "New domain"
 msgstr "Nouveau domaine"
+
+#: packages/admin/src/components/Dashboard.tsx:450
+msgid "New entry"
+msgstr ""
 
 #: packages/admin/src/routes/byline-schema.tsx:216
 msgid "New field"
@@ -10595,7 +10616,7 @@ msgstr "Aucun collaborateur pour le moment"
 msgid "No changes"
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:505
+#: packages/admin/src/components/Dashboard.tsx:639
 msgid "No collections configured"
 msgstr "Aucune collection configurée"
 
@@ -10659,6 +10680,10 @@ msgstr "Aucun fournisseur de messagerie configuré. Partagez ce lien manuellemen
 msgid "No EmDash users found"
 msgstr "Aucun utilisateur EmDash trouvé"
 
+#: packages/admin/src/components/Dashboard.tsx:658
+msgid "No entries"
+msgstr ""
+
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:66
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:85
 msgid "No entries match these filters"
@@ -10702,12 +10727,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "Aucune iframe trouvée dans ce code. Pour une intégration exécutant un script, utilisez un bloc HTML."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:86
+#: packages/admin/src/locales/server.ts:91
 msgid "visualEditing.noImageSelected"
 msgstr "Aucune image sélectionnée"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:98
+#: packages/admin/src/locales/server.ts:103
 msgid "visualEditing.noImagesFound"
 msgstr "Aucune image trouvée"
 
@@ -10816,7 +10841,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "Pas de modération (tout approuver automatiquement)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:118
 msgid "visualEditing.noOpenComments"
 msgstr ""
 
@@ -10856,7 +10881,7 @@ msgstr "Aucun module d'extension ne correspond à « {debouncedQuery} »."
 msgid "No public URL available"
 msgstr "Aucune URL publique disponible"
 
-#: packages/admin/src/components/Dashboard.tsx:584
+#: packages/admin/src/components/Dashboard.tsx:733
 msgid "No recent activity"
 msgstr "Aucune activité récente"
 
@@ -11075,17 +11100,17 @@ msgid "On"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.onQuote"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.onField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:131
 msgid "visualEditing.onBlock"
 msgstr ""
 
@@ -11156,7 +11181,7 @@ msgid "Open folder {0}"
 msgstr "Ouvrir le dossier {0}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:73
+#: packages/admin/src/locales/server.ts:78
 msgid "visualEditing.openInAdmin"
 msgstr "Ouvrir dans l’administration"
 
@@ -11333,6 +11358,10 @@ msgstr "En retard · {lateness}"
 #: packages/admin/src/components/SeoPanel.tsx:295
 msgid "Overrides the page title in search engine results"
 msgstr "Remplace le titre de la page dans les résultats des moteurs de recherche"
+
+#: packages/admin/src/components/Dashboard.tsx:541
+msgid "Overview"
+msgstr ""
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1201
 #: packages/admin/src/lib/editor-sections.ts:33
@@ -12006,7 +12035,7 @@ msgid "Publication date"
 msgstr "Date de publication"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:61
+#: packages/admin/src/locales/server.ts:66
 msgid "visualEditing.publish"
 msgstr "Publier"
 
@@ -12028,7 +12057,7 @@ msgid "Publish changes?"
 msgstr "Publier les modifications ?"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:68
+#: packages/admin/src/locales/server.ts:73
 msgid "visualEditing.publishFailed"
 msgstr "La publication a échoué. Vérifiez vos permissions et réessayez."
 
@@ -12045,22 +12074,22 @@ msgstr "Publier maintenant ?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Publier, dépublier, programmer et annuler la programmation du contenu"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:81
+msgid "visualEditing.published"
+msgstr "Publié"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1076
 #: packages/admin/src/components/ContentList.tsx:1087
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
-#: packages/admin/src/components/Dashboard.tsx:527
+#: packages/admin/src/components/Dashboard.tsx:664
 #: packages/admin/src/components/revisions/RevisionList.tsx:268
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1991
 msgid "Published"
-msgstr "Publié"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:76
-msgid "visualEditing.published"
 msgstr "Publié"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12109,7 +12138,7 @@ msgid "Publishing summary"
 msgstr "Résumé de publication"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:62
+#: packages/admin/src/locales/server.ts:67
 msgid "visualEditing.publishing"
 msgstr "Publication…"
 
@@ -12248,7 +12277,7 @@ msgstr "Reconstruction de la recherche et des caches"
 msgid "Receipt digest"
 msgstr "Empreinte du reçu"
 
-#: packages/admin/src/components/Dashboard.tsx:578
+#: packages/admin/src/components/Dashboard.tsx:728
 msgid "Recent Activity"
 msgstr "Activité récente"
 
@@ -12334,7 +12363,7 @@ msgid "Referenced favicon unavailable."
 msgstr "Favicon référencée indisponible."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:67
+#: packages/admin/src/locales/server.ts:72
 msgid "visualEditing.refreshPage"
 msgstr "Actualiser la page"
 
@@ -12346,7 +12375,7 @@ msgstr "Actualiser le statut"
 msgid "Refresh status before continuing."
 msgstr "Actualisez le statut avant de continuer."
 
-#: packages/admin/src/components/Dashboard.tsx:315
+#: packages/admin/src/components/Dashboard.tsx:397
 msgid "Refresh the page or try again."
 msgstr "Actualisez la page ou réessayez."
 
@@ -12428,7 +12457,7 @@ msgid "Reloading the plan…"
 msgstr "Rechargement du plan…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:94
+#: packages/admin/src/locales/server.ts:99
 msgid "visualEditing.removeImage"
 msgstr "Retirer"
 
@@ -12696,7 +12725,7 @@ msgid "Repeating group of fields"
 msgstr "Groupe de champs répétitif"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:92
+#: packages/admin/src/locales/server.ts:97
 msgid "visualEditing.replaceImage"
 msgstr "Remplacer"
 
@@ -12798,7 +12827,7 @@ msgid "Replacing original..."
 msgstr "Remplacement de l’original..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:117
+#: packages/admin/src/locales/server.ts:122
 msgid "visualEditing.reply"
 msgstr ""
 
@@ -12943,7 +12972,7 @@ msgid "Resize settings panel"
 msgstr "Redimensionner le panneau des paramètres"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:118
+#: packages/admin/src/locales/server.ts:123
 msgid "visualEditing.resolve"
 msgstr ""
 
@@ -13325,7 +13354,7 @@ msgid "Save draft"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:84
+#: packages/admin/src/locales/server.ts:89
 msgid "visualEditing.saveFailed"
 msgstr "Échec de l’enregistrement"
 
@@ -13356,7 +13385,7 @@ msgid "Save Settings"
 msgstr "Enregistrer les paramètres"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:83
+#: packages/admin/src/locales/server.ts:88
 msgid "visualEditing.saved"
 msgstr "Enregistré"
 
@@ -13405,7 +13434,7 @@ msgid "Saving..."
 msgstr "En cours d'enregistrement..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:82
+#: packages/admin/src/locales/server.ts:87
 msgid "visualEditing.saving"
 msgstr "Enregistrement…"
 
@@ -13460,7 +13489,7 @@ msgstr "Programmé"
 msgid "Scheduled changes"
 msgstr "Modifications programmées"
 
-#: packages/admin/src/components/Dashboard.tsx:171
+#: packages/admin/src/components/Dashboard.tsx:234
 msgid "Scheduled content was not published"
 msgstr ""
 
@@ -13478,7 +13507,7 @@ msgstr "Programmé pour le {0}"
 msgid "Scheduled publication"
 msgstr "Publication programmée"
 
-#: packages/admin/src/components/Dashboard.tsx:235
+#: packages/admin/src/components/Dashboard.tsx:317
 msgid "Scheduled publishing needs attention"
 msgstr "La publication programmée nécessite votre attention"
 
@@ -13983,6 +14012,11 @@ msgstr "Sélectionner le tableau"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:560
 msgid "Select text and press Comment, or comment on the whole entry."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:148
+msgid "visualEditing.selectionOneParagraph"
 msgstr ""
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
@@ -14847,7 +14881,7 @@ msgstr "Statut"
 msgid "Status code"
 msgstr "Code d'état"
 
-#: packages/admin/src/components/Dashboard.tsx:631
+#: packages/admin/src/components/Dashboard.tsx:800
 msgid "Status: {status}"
 msgstr "Statut : {status}"
 
@@ -15140,6 +15174,16 @@ msgstr "Formatage du texte"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:569
 msgid "Text here can’t take a comment"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:152
+msgid "visualEditing.selectionUnsupported"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:144
+msgid "visualEditing.selectionTooLong"
 msgstr ""
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:561
@@ -15653,6 +15697,11 @@ msgstr "Cette action supprime aussi :"
 msgid "This block can’t take a comment yet"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:156
+msgid "visualEditing.selectionUnkeyed"
+msgstr ""
+
 #: packages/admin/src/components/BlocksField.tsx:1784
 msgid "This block cannot be edited because its stored definition is unavailable."
 msgstr "Ce bloc ne peut pas être modifié car sa définition stockée est indisponible."
@@ -16051,7 +16100,7 @@ msgstr "Ce site ne peut pas recevoir d’importation"
 msgid "This site has no content yet, so it can receive an import. Choose a .emdash package file. It is checked in your browser and uploaded in parts; nothing on this site changes until you review and confirm the import."
 msgstr "Ce site n’a pas encore de contenu et peut donc recevoir une importation. Choisissez un paquet .emdash. Il est vérifié dans votre navigateur et téléversé par parties ; rien ne change sur le site avant votre examen et confirmation."
 
-#: packages/admin/src/components/Dashboard.tsx:281
+#: packages/admin/src/components/Dashboard.tsx:363
 msgid "This site has no content yet, so you can import a .emdash package exported from another EmDash site."
 msgstr "Ce site n’a pas encore de contenu. Vous pouvez donc importer un paquet .emdash exporté depuis un autre site EmDash."
 
@@ -16557,7 +16606,7 @@ msgid "Unknown role"
 msgstr "Rôle inconnu"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:122
+#: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.unknownUser"
 msgstr ""
 
@@ -16581,7 +16630,7 @@ msgid "Unnamed passkey"
 msgstr "Clé d'accès sans nom"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:123
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
@@ -16614,7 +16663,7 @@ msgid "Unpublished"
 msgstr "Non publié"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:77
+#: packages/admin/src/locales/server.ts:82
 msgid "visualEditing.unpublishedChanges"
 msgstr "Modifications non publiées"
 
@@ -16627,7 +16676,7 @@ msgid "Unresolved assignment"
 msgstr "Attribution non résolue"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:81
+#: packages/admin/src/locales/server.ts:86
 msgid "visualEditing.unsaved"
 msgstr "Non enregistré"
 
@@ -16660,7 +16709,7 @@ msgid "Until {0}"
 msgstr "Jusqu’au {0}"
 
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/Dashboard.tsx:598
+#: packages/admin/src/components/Dashboard.tsx:742
 #: packages/admin/src/components/MediaUsedIn.tsx:320
 msgid "Untitled"
 msgstr "Sans titre"
@@ -16770,7 +16819,7 @@ msgid "Updating..."
 msgstr "En cours de mise à jour..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:93
+#: packages/admin/src/locales/server.ts:98
 msgid "visualEditing.uploadImage"
 msgstr "Téléverser"
 
@@ -16832,7 +16881,7 @@ msgstr ""
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "Téléversez des images, des vidéos et des documents pour conserver vos ressources réutilisables au même endroit."
 
-#: packages/admin/src/components/Dashboard.tsx:356
+#: packages/admin/src/components/Dashboard.tsx:479
 msgid "Upload Media"
 msgstr "Téléverser des fichiers multimédias"
 
@@ -16880,7 +16929,7 @@ msgid "Uploading"
 msgstr "Importation"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:100
+#: packages/admin/src/locales/server.ts:105
 msgid "visualEditing.uploadingFile"
 msgstr "Téléversement de {filename}…"
 
@@ -17600,12 +17649,12 @@ msgid "Working…"
 msgstr "Traitement…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:119
 msgid "visualEditing.newComment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:116
+#: packages/admin/src/locales/server.ts:121
 msgid "visualEditing.writeReply"
 msgstr ""
 

@@ -439,12 +439,12 @@ msgid "{0, plural, one {field} other {fields}}"
 msgstr "{0, plural, one {trường} other {trường}}"
 
 #. placeholder {0}: stats.mediaCount
-#: packages/admin/src/components/Dashboard.tsx:420
+#: packages/admin/src/components/Dashboard.tsx:524
 msgid "{0, plural, one {Media file} other {Media files}}"
 msgstr "{0, plural, one {Tệp trong thư viện} other {Tệp trong thư viện}}"
 
 #. placeholder {0}: policyRejected - policyRejections.length
-#: packages/admin/src/components/Dashboard.tsx:218
+#: packages/admin/src/components/Dashboard.tsx:300
 msgid "{0, plural, one {One more entry is not shown.} other {# more entries are not shown.}}"
 msgstr "{0, plural, one {Còn một mục khác chưa được hiển thị.} other {Còn # mục khác chưa được hiển thị.}}"
 
@@ -469,7 +469,7 @@ msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
 msgstr ""
 
 #. placeholder {0}: stats.userCount
-#: packages/admin/src/components/Dashboard.tsx:428
+#: packages/admin/src/components/Dashboard.tsx:532
 msgid "{0, plural, one {User} other {Users}}"
 msgstr "{0, plural, one {Tài khoản} other {Tài khoản}}"
 
@@ -736,9 +736,17 @@ msgstr "{hidden, plural, one {Thêm # mục trong ngày {date}} other {Thêm # m
 msgid "{hidden, plural, one {+# more} other {+# more}}"
 msgstr "{hidden, plural, one {+# mục nữa} other {+# mục nữa}}"
 
+#: packages/admin/src/components/Dashboard.tsx:677
+msgid "{hiddenCount, plural, one {Show # more collection} other {Show # more collections}}"
+msgstr ""
+
 #: packages/admin/src/components/revisions/RevisionList.tsx:392
 msgid "{hiddenCount, plural, one {Show # more} other {Show # more}}"
 msgstr "{hiddenCount, plural, one {Hiện thêm #} other {Hiện thêm #}}"
+
+#: packages/admin/src/components/Dashboard.tsx:287
+msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
+msgstr ""
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:890
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
@@ -960,11 +968,11 @@ msgstr "{origin} chuyển hướng tới {target}. Hãy nhập địa chỉ đó
 msgid "{others, plural, one {# other person} other {# other people}}"
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:158
+#: packages/admin/src/components/Dashboard.tsx:221
 msgid "{overdueCount, plural, one {One scheduled item is overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {Có 1 mục đã đặt lịch bị quá hạn và bộ lập lịch bị mất tín hiệu phản hồi (stale heartbeat). Hãy chạy `npx emdash doctor` và kiểm tra lại Cron Trigger đã triển khai.} other {Có # mục đã đặt lịch bị quá hạn và bộ lập lịch bị mất tín hiệu phản hồi (stale heartbeat). Hãy chạy `npx emdash doctor` và kiểm tra lại Cron Trigger đã triển khai.}}"
 
-#: packages/admin/src/components/Dashboard.tsx:153
+#: packages/admin/src/components/Dashboard.tsx:216
 msgid "{overdueCount, plural, one {One scheduled item is overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {Có 1 mục đã đặt lịch bị quá hạn nhưng chưa có lượt lập lịch nào hoàn tất. Hãy chạy `npx emdash doctor` và kiểm tra lại Cron Trigger đã triển khai.} other {Có # mục đã đặt lịch bị quá hạn nhưng chưa có lượt lập lịch nào hoàn tất. Hãy chạy `npx emdash doctor` và kiểm tra lại Cron Trigger đã triển khai.}}"
 
@@ -990,7 +998,7 @@ msgstr "Cài đặt {pluginName}"
 msgid "{plural} go live now; draft edits stay unpublished."
 msgstr "{plural} sẽ được xuất bản ngay; các chỉnh sửa nháp vẫn chưa xuất bản."
 
-#: packages/admin/src/components/Dashboard.tsx:172
+#: packages/admin/src/components/Dashboard.tsx:235
 msgid "{policyRejected, plural, one {Open the affected entry, fix the reason shown, and schedule it again. A successful schedule or publish clears this notice.} other {Open the affected entries, fix the reasons shown, and schedule them again. A successful schedule or publish clears each notice.}}"
 msgstr "{policyRejected, plural, one {Hãy mở mục bị ảnh hưởng, sửa lý do được nêu rồi đặt lịch lại. Khi đặt lịch hoặc xuất bản thành công, thông báo này sẽ được xoá.} other {Hãy mở các mục bị ảnh hưởng, sửa lý do được nêu rồi đặt lịch lại. Khi đặt lịch hoặc xuất bản thành công, từng thông báo sẽ được xoá.}}"
 
@@ -1124,11 +1132,11 @@ msgstr "{toFix, plural, one {# cần sửa} other {# cần sửa}}"
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# mục} other {# mục}}"
 
-#: packages/admin/src/components/Dashboard.tsx:404
+#: packages/admin/src/components/Dashboard.tsx:508
 msgid "{totalDrafts, plural, one {Draft} other {Drafts}}"
 msgstr "{totalDrafts, plural, one {Nháp} other {Nháp}}"
 
-#: packages/admin/src/components/Dashboard.tsx:410
+#: packages/admin/src/components/Dashboard.tsx:514
 msgid "{totalScheduled, plural, one {Scheduled} other {Scheduled}}"
 msgstr "{totalScheduled, plural, one {Đã đặt lịch} other {Đã đặt lịch}}"
 
@@ -2130,7 +2138,7 @@ msgid "Also requested, but not available to your role:"
 msgstr "Bạn không thể cấp quyền cho những mục này:"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:87
+#: packages/admin/src/locales/server.ts:92
 msgid "visualEditing.altText"
 msgstr "Văn bản thay thế"
 
@@ -2628,7 +2636,7 @@ msgid "Avatar"
 msgstr "Ảnh đại diện"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:96
+#: packages/admin/src/locales/server.ts:101
 msgid "visualEditing.back"
 msgstr "Quay lại"
 
@@ -3566,7 +3574,7 @@ msgid "Click to copy"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/locales/server.ts:124
 msgid "visualEditing.close"
 msgstr ""
 
@@ -3732,7 +3740,7 @@ msgid "Comma-separated keywords for search."
 msgstr "Các từ khoá cách nhau bằng dấu phẩy, dùng để tìm kiếm."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:120
 msgid "visualEditing.comment"
 msgstr ""
 
@@ -3757,7 +3765,7 @@ msgid "Comment actions"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:125
 msgid "visualEditing.commentDeleted"
 msgstr ""
 
@@ -3780,7 +3788,7 @@ msgid "Comment not saved"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:102
+#: packages/admin/src/locales/server.ts:107
 msgid "visualEditing.commentOnField"
 msgstr ""
 
@@ -3789,12 +3797,17 @@ msgstr ""
 msgid "Comment on {label}"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:140
+msgid "visualEditing.commentOnSelection"
+msgstr ""
+
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:101
+#: packages/admin/src/locales/server.ts:106
 msgid "visualEditing.commentOnEntry"
 msgstr ""
 
@@ -3831,22 +3844,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "Bình luận từ tài khoản CMS đã đăng nhập được duyệt tự động"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:112
+#: packages/admin/src/locales/server.ts:117
 msgid "visualEditing.commentsOnField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:107
+#: packages/admin/src/locales/server.ts:112
 msgid "visualEditing.commentsOnFieldCount"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:111
+#: packages/admin/src/locales/server.ts:116
 msgid "visualEditing.commentsOnEntry"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:103
+#: packages/admin/src/locales/server.ts:108
 msgid "visualEditing.commentsOnEntryCount"
 msgstr ""
 
@@ -3947,7 +3960,7 @@ msgstr "nội dung"
 #: packages/admin/src/components/AdminCommandPalette.tsx:402
 #: packages/admin/src/components/comments/CommentDetail.tsx:106
 #: packages/admin/src/components/comments/CommentInbox.tsx:359
-#: packages/admin/src/components/Dashboard.tsx:499
+#: packages/admin/src/components/Dashboard.tsx:634
 #: packages/admin/src/components/SectionEditor.tsx:197
 #: packages/admin/src/components/Sidebar.tsx:459
 #: packages/admin/src/components/Widgets.tsx:986
@@ -4199,7 +4212,7 @@ msgstr "Không thể chèn mẫu"
 msgid "Could not load {pluralLower}."
 msgstr "Không thể tải {pluralLower}."
 
-#: packages/admin/src/components/Dashboard.tsx:314
+#: packages/admin/src/components/Dashboard.tsx:396
 msgid "Could not load dashboard data"
 msgstr "Không thể tải dữ liệu trang quản trị"
 
@@ -4276,7 +4289,7 @@ msgid "Couldn't load byline fields."
 msgstr "Không thể tải các trường tác giả."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:132
 msgid "visualEditing.commentsLoadFailed"
 msgstr ""
 
@@ -4341,7 +4354,7 @@ msgid "Couldn't save your sidebars"
 msgstr "Không lưu được các thanh bên của bạn"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:131
+#: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.commentActionFailed"
 msgstr ""
 
@@ -4728,7 +4741,7 @@ msgstr "Biến thể chế độ tối"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:135
 #: packages/admin/src/components/ContentTypeList.tsx:408
-#: packages/admin/src/components/Dashboard.tsx:75
+#: packages/admin/src/components/Dashboard.tsx:81
 #: packages/admin/src/components/Shell.tsx:91
 #: packages/admin/src/components/Sidebar.tsx:476
 #: packages/admin/src/router.tsx:592
@@ -5073,7 +5086,7 @@ msgid "Deleted {name}"
 msgstr "Đã xoá {name}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:121
+#: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.deletedUser"
 msgstr ""
 
@@ -5158,7 +5171,7 @@ msgid "Descending"
 msgstr "Giảm dần"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:88
+#: packages/admin/src/locales/server.ts:93
 msgid "visualEditing.altTextPlaceholder"
 msgstr "Mô tả hình ảnh"
 
@@ -5323,7 +5336,7 @@ msgid "Discarding..."
 msgstr "Đang huỷ..."
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:76
-#: packages/admin/src/components/Dashboard.tsx:208
+#: packages/admin/src/components/Dashboard.tsx:279
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:541
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:282
@@ -5335,7 +5348,7 @@ msgstr "Bỏ qua"
 msgid "Dismiss completed {0}"
 msgstr "Bỏ qua mục đã hoàn tất {0}"
 
-#: packages/admin/src/components/Dashboard.tsx:298
+#: packages/admin/src/components/Dashboard.tsx:380
 msgid "Dismiss import suggestion"
 msgstr "Bỏ qua gợi ý nhập"
 
@@ -5511,7 +5524,7 @@ msgid "Downloading the package"
 msgstr "Đang tải gói về"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:75
+#: packages/admin/src/locales/server.ts:80
 msgid "visualEditing.draft"
 msgstr "Nháp"
 
@@ -5535,7 +5548,7 @@ msgid "draft, published, or archived"
 msgstr "nháp, đã xuất bản hoặc đã lưu trữ"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:93
-#: packages/admin/src/components/Dashboard.tsx:533
+#: packages/admin/src/components/Dashboard.tsx:666
 msgid "Drafts"
 msgstr "Nháp"
 
@@ -5815,7 +5828,7 @@ msgid "Edit menu items"
 msgstr "Sửa các mục trong menu"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:72
+#: packages/admin/src/locales/server.ts:77
 msgid "visualEditing.editMode"
 msgstr "Chế độ sửa"
 
@@ -5907,7 +5920,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "Tính năng chỉnh sửa trên trang web này tạm thời bị khoá cho đến khi quá trình nhập hoàn tất."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:63
+#: packages/admin/src/locales/server.ts:68
 msgid "visualEditing.sessionExpired"
 msgstr "Phiên chỉnh sửa đã hết hạn. Hãy tải lại trang để tiếp tục."
 
@@ -6856,7 +6869,7 @@ msgstr "Không thể vô hiệu hoá tài khoản"
 msgid "Failed to discard draft"
 msgstr "Không thể bỏ bản nháp"
 
-#: packages/admin/src/components/Dashboard.tsx:227
+#: packages/admin/src/components/Dashboard.tsx:309
 #: packages/admin/src/lib/api/dashboard.ts:76
 msgid "Failed to dismiss scheduled publication rejection"
 msgstr "Không thể đóng thông báo từ chối xuất bản theo lịch"
@@ -7277,7 +7290,7 @@ msgid "Failed to load imports"
 msgstr "Không thể tải các lần nhập"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:99
+#: packages/admin/src/locales/server.ts:104
 msgid "visualEditing.mediaLoadFailed"
 msgstr "Không thể tải thư viện"
 
@@ -8271,7 +8284,7 @@ msgid "Hide token"
 msgstr "Ẩn token"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:74
+#: packages/admin/src/locales/server.ts:79
 msgid "visualEditing.hideToolbar"
 msgstr "Ẩn thanh công cụ"
 
@@ -8438,7 +8451,7 @@ msgid "Iframe block options"
 msgstr "Tuỳ chọn khối Iframe"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:85
+#: packages/admin/src/locales/server.ts:90
 msgid "visualEditing.image"
 msgstr "Hình ảnh"
 
@@ -8546,7 +8559,7 @@ msgstr "Nhập"
 msgid "Import {0}"
 msgstr "Nhập {0}"
 
-#: packages/admin/src/components/Dashboard.tsx:290
+#: packages/admin/src/components/Dashboard.tsx:372
 msgid "Import a site package"
 msgstr "Nhập gói trang web"
 
@@ -9566,7 +9579,7 @@ msgid "Loading..."
 msgstr "Đang tải..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:97
+#: packages/admin/src/locales/server.ts:102
 msgid "visualEditing.loading"
 msgstr "Đang tải…"
 
@@ -9836,7 +9849,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "Các tệp trong thư mục này sẽ chuyển về Thư viện chính. Sẽ không có tệp nào bị xoá."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:95
+#: packages/admin/src/locales/server.ts:100
 msgid "visualEditing.mediaLibrary"
 msgstr "Thư viện"
 
@@ -10057,6 +10070,10 @@ msgstr "Theo tháng"
 #: packages/admin/src/components/Widgets.tsx:175
 msgid "Monthly/yearly archives"
 msgstr "Lưu trữ theo tháng/năm"
+
+#: packages/admin/src/components/Dashboard.tsx:442
+msgid "More"
+msgstr ""
 
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: section.title
@@ -10286,7 +10303,7 @@ msgstr "Đang di chuyển {label} đến vị trí {0} trên {1}."
 msgid "Moving {label} was cancelled."
 msgstr "Đã huỷ di chuyển {label}."
 
-#: packages/admin/src/components/Dashboard.tsx:280
+#: packages/admin/src/components/Dashboard.tsx:362
 msgid "Moving from another EmDash site?"
 msgstr "Bạn đang chuyển từ một trang web EmDash khác?"
 
@@ -10413,6 +10430,10 @@ msgstr "Loại nội dung mới"
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:162
 msgid "New domain"
 msgstr "Tên miền mới"
+
+#: packages/admin/src/components/Dashboard.tsx:450
+msgid "New entry"
+msgstr ""
 
 #: packages/admin/src/routes/byline-schema.tsx:216
 msgid "New field"
@@ -10595,7 +10616,7 @@ msgstr "Chưa có tác giả nào"
 msgid "No changes"
 msgstr "Không có thay đổi"
 
-#: packages/admin/src/components/Dashboard.tsx:505
+#: packages/admin/src/components/Dashboard.tsx:639
 msgid "No collections configured"
 msgstr "Chưa có bộ sưu tập nào được cấu hình"
 
@@ -10659,6 +10680,10 @@ msgstr "Chưa cấu hình nhà cung cấp email. Hãy chia sẻ liên kết này
 msgid "No EmDash users found"
 msgstr "Không tìm thấy tài khoản EmDash nào"
 
+#: packages/admin/src/components/Dashboard.tsx:658
+msgid "No entries"
+msgstr ""
+
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:66
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:85
 msgid "No entries match these filters"
@@ -10702,12 +10727,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "Không tìm thấy thẻ iframe trong đoạn mã này. Nếu muốn nhúng mã có chứa script, vui lòng sử dụng khối HTML."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:86
+#: packages/admin/src/locales/server.ts:91
 msgid "visualEditing.noImageSelected"
 msgstr "Chưa chọn ảnh"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:98
+#: packages/admin/src/locales/server.ts:103
 msgid "visualEditing.noImagesFound"
 msgstr "Không tìm thấy ảnh nào"
 
@@ -10816,7 +10841,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "Không kiểm duyệt (tự động duyệt tất cả)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:118
 msgid "visualEditing.noOpenComments"
 msgstr ""
 
@@ -10856,7 +10881,7 @@ msgstr "Không có plugin nào khớp với \"{debouncedQuery}\"."
 msgid "No public URL available"
 msgstr "Không có URL công khai"
 
-#: packages/admin/src/components/Dashboard.tsx:584
+#: packages/admin/src/components/Dashboard.tsx:733
 msgid "No recent activity"
 msgstr "Chưa có hoạt động nào gần đây"
 
@@ -11075,17 +11100,17 @@ msgid "On"
 msgstr "Bật"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.onQuote"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.onField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:131
 msgid "visualEditing.onBlock"
 msgstr ""
 
@@ -11156,7 +11181,7 @@ msgid "Open folder {0}"
 msgstr "Mở thư mục {0}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:73
+#: packages/admin/src/locales/server.ts:78
 msgid "visualEditing.openInAdmin"
 msgstr "Mở trong trang quản trị"
 
@@ -11333,6 +11358,10 @@ msgstr "Quá hạn · {lateness}"
 #: packages/admin/src/components/SeoPanel.tsx:295
 msgid "Overrides the page title in search engine results"
 msgstr "Thay tiêu đề trang trong kết quả của công cụ tìm kiếm"
+
+#: packages/admin/src/components/Dashboard.tsx:541
+msgid "Overview"
+msgstr ""
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1201
 #: packages/admin/src/lib/editor-sections.ts:33
@@ -12006,7 +12035,7 @@ msgid "Publication date"
 msgstr "Ngày xuất bản"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:61
+#: packages/admin/src/locales/server.ts:66
 msgid "visualEditing.publish"
 msgstr "Xuất bản"
 
@@ -12028,7 +12057,7 @@ msgid "Publish changes?"
 msgstr "Xuất bản thay đổi?"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:68
+#: packages/admin/src/locales/server.ts:73
 msgid "visualEditing.publishFailed"
 msgstr "Xuất bản thất bại. Hãy kiểm tra quyền của bạn rồi thử lại."
 
@@ -12045,22 +12074,22 @@ msgstr "Xuất bản ngay?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Xuất bản, huỷ xuất bản, đặt lịch và huỷ đặt lịch nội dung"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:81
+msgid "visualEditing.published"
+msgstr "Đã xuất bản"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1076
 #: packages/admin/src/components/ContentList.tsx:1087
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
-#: packages/admin/src/components/Dashboard.tsx:527
+#: packages/admin/src/components/Dashboard.tsx:664
 #: packages/admin/src/components/revisions/RevisionList.tsx:268
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1991
 msgid "Published"
-msgstr "Đã xuất bản"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:76
-msgid "visualEditing.published"
 msgstr "Đã xuất bản"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12109,7 +12138,7 @@ msgid "Publishing summary"
 msgstr "Tóm tắt xuất bản"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:62
+#: packages/admin/src/locales/server.ts:67
 msgid "visualEditing.publishing"
 msgstr "Đang xuất bản…"
 
@@ -12248,7 +12277,7 @@ msgstr "Đang tạo lại chỉ mục tìm kiếm và bộ nhớ đệm"
 msgid "Receipt digest"
 msgstr "Mã băm biên nhận"
 
-#: packages/admin/src/components/Dashboard.tsx:578
+#: packages/admin/src/components/Dashboard.tsx:728
 msgid "Recent Activity"
 msgstr "Hoạt động gần đây"
 
@@ -12334,7 +12363,7 @@ msgid "Referenced favicon unavailable."
 msgstr "Favicon được tham chiếu không còn khả dụng."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:67
+#: packages/admin/src/locales/server.ts:72
 msgid "visualEditing.refreshPage"
 msgstr "Tải lại trang"
 
@@ -12346,7 +12375,7 @@ msgstr "Làm mới trạng thái"
 msgid "Refresh status before continuing."
 msgstr "Hãy làm mới trạng thái trước khi tiếp tục."
 
-#: packages/admin/src/components/Dashboard.tsx:315
+#: packages/admin/src/components/Dashboard.tsx:397
 msgid "Refresh the page or try again."
 msgstr "Hãy tải lại trang hoặc thử lại."
 
@@ -12428,7 +12457,7 @@ msgid "Reloading the plan…"
 msgstr "Đang tải lại kế hoạch…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:94
+#: packages/admin/src/locales/server.ts:99
 msgid "visualEditing.removeImage"
 msgstr "Xoá"
 
@@ -12696,7 +12725,7 @@ msgid "Repeating group of fields"
 msgstr "Nhóm trường lặp lại"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:92
+#: packages/admin/src/locales/server.ts:97
 msgid "visualEditing.replaceImage"
 msgstr "Thay thế"
 
@@ -12798,7 +12827,7 @@ msgid "Replacing original..."
 msgstr "Đang thay ảnh gốc..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:117
+#: packages/admin/src/locales/server.ts:122
 msgid "visualEditing.reply"
 msgstr ""
 
@@ -12943,7 +12972,7 @@ msgid "Resize settings panel"
 msgstr "Đổi kích thước bảng cài đặt"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:118
+#: packages/admin/src/locales/server.ts:123
 msgid "visualEditing.resolve"
 msgstr ""
 
@@ -13325,7 +13354,7 @@ msgid "Save draft"
 msgstr "Lưu nháp"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:84
+#: packages/admin/src/locales/server.ts:89
 msgid "visualEditing.saveFailed"
 msgstr "Lưu thất bại"
 
@@ -13356,7 +13385,7 @@ msgid "Save Settings"
 msgstr "Lưu cài đặt"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:83
+#: packages/admin/src/locales/server.ts:88
 msgid "visualEditing.saved"
 msgstr "Đã lưu"
 
@@ -13405,7 +13434,7 @@ msgid "Saving..."
 msgstr "Đang lưu..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:82
+#: packages/admin/src/locales/server.ts:87
 msgid "visualEditing.saving"
 msgstr "Đang lưu…"
 
@@ -13460,7 +13489,7 @@ msgstr "Đã đặt lịch"
 msgid "Scheduled changes"
 msgstr "Thay đổi đã đặt lịch"
 
-#: packages/admin/src/components/Dashboard.tsx:171
+#: packages/admin/src/components/Dashboard.tsx:234
 msgid "Scheduled content was not published"
 msgstr "Nội dung đã đặt lịch chưa được xuất bản"
 
@@ -13478,7 +13507,7 @@ msgstr "Đã đặt lịch vào {0}"
 msgid "Scheduled publication"
 msgstr "Xuất bản đã đặt lịch"
 
-#: packages/admin/src/components/Dashboard.tsx:235
+#: packages/admin/src/components/Dashboard.tsx:317
 msgid "Scheduled publishing needs attention"
 msgstr "Lịch xuất bản gặp sự cố"
 
@@ -13983,6 +14012,11 @@ msgstr "Chọn bảng"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:560
 msgid "Select text and press Comment, or comment on the whole entry."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:148
+msgid "visualEditing.selectionOneParagraph"
 msgstr ""
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
@@ -14847,7 +14881,7 @@ msgstr "Trạng thái"
 msgid "Status code"
 msgstr "Mã trạng thái"
 
-#: packages/admin/src/components/Dashboard.tsx:631
+#: packages/admin/src/components/Dashboard.tsx:800
 msgid "Status: {status}"
 msgstr "Trạng thái: {status}"
 
@@ -15140,6 +15174,16 @@ msgstr "Định dạng văn bản"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:569
 msgid "Text here can’t take a comment"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:152
+msgid "visualEditing.selectionUnsupported"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:144
+msgid "visualEditing.selectionTooLong"
 msgstr ""
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:561
@@ -15653,6 +15697,11 @@ msgstr "Thao tác này cũng xoá:"
 msgid "This block can’t take a comment yet"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:156
+msgid "visualEditing.selectionUnkeyed"
+msgstr ""
+
 #: packages/admin/src/components/BlocksField.tsx:1784
 msgid "This block cannot be edited because its stored definition is unavailable."
 msgstr "Không thể chỉnh sửa khối này vì cấu hình đã lưu không còn khả dụng."
@@ -16051,7 +16100,7 @@ msgstr "Trang web này không thể nhận bản nhập"
 msgid "This site has no content yet, so it can receive an import. Choose a .emdash package file. It is checked in your browser and uploaded in parts; nothing on this site changes until you review and confirm the import."
 msgstr "Trang web này chưa có nội dung nên có thể nhận bản nhập. Hãy chọn tệp gói .emdash. Tệp được kiểm tra ngay trong trình duyệt của bạn và tải lên theo từng phần; không có gì trên trang web này thay đổi cho đến khi bạn xem lại và xác nhận việc nhập."
 
-#: packages/admin/src/components/Dashboard.tsx:281
+#: packages/admin/src/components/Dashboard.tsx:363
 msgid "This site has no content yet, so you can import a .emdash package exported from another EmDash site."
 msgstr "Trang web này chưa có nội dung, nên bạn có thể nhập gói .emdash đã xuất từ một trang EmDash khác."
 
@@ -16557,7 +16606,7 @@ msgid "Unknown role"
 msgstr "Vai trò không rõ"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:122
+#: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.unknownUser"
 msgstr ""
 
@@ -16581,7 +16630,7 @@ msgid "Unnamed passkey"
 msgstr "Khoá truy cập chưa đặt tên"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:123
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
@@ -16614,7 +16663,7 @@ msgid "Unpublished"
 msgstr "Đã huỷ xuất bản"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:77
+#: packages/admin/src/locales/server.ts:82
 msgid "visualEditing.unpublishedChanges"
 msgstr "Thay đổi chưa xuất bản"
 
@@ -16627,7 +16676,7 @@ msgid "Unresolved assignment"
 msgstr "Phần gán chưa xử lý"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:81
+#: packages/admin/src/locales/server.ts:86
 msgid "visualEditing.unsaved"
 msgstr "Chưa lưu"
 
@@ -16660,7 +16709,7 @@ msgid "Until {0}"
 msgstr "Đến {0}"
 
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/Dashboard.tsx:598
+#: packages/admin/src/components/Dashboard.tsx:742
 #: packages/admin/src/components/MediaUsedIn.tsx:320
 msgid "Untitled"
 msgstr "Không có tiêu đề"
@@ -16770,7 +16819,7 @@ msgid "Updating..."
 msgstr "Đang cập nhật..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:93
+#: packages/admin/src/locales/server.ts:98
 msgid "visualEditing.uploadImage"
 msgstr "Tải lên"
 
@@ -16832,7 +16881,7 @@ msgstr "Tải tệp lên tại đây hoặc chuyển tệp vào đây từ mục
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "Tải lên hình ảnh, video và tài liệu để lưu trữ tập trung các tài nguyên tái sử dụng."
 
-#: packages/admin/src/components/Dashboard.tsx:356
+#: packages/admin/src/components/Dashboard.tsx:479
 msgid "Upload Media"
 msgstr "Tải lên thư viện"
 
@@ -16880,7 +16929,7 @@ msgid "Uploading"
 msgstr "Đang tải lên"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:100
+#: packages/admin/src/locales/server.ts:105
 msgid "visualEditing.uploadingFile"
 msgstr "Đang tải lên {filename}…"
 
@@ -17600,12 +17649,12 @@ msgid "Working…"
 msgstr "Đang xử lý…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:119
 msgid "visualEditing.newComment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:116
+#: packages/admin/src/locales/server.ts:121
 msgid "visualEditing.writeReply"
 msgstr ""
 

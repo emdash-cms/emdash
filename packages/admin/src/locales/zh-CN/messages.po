@@ -439,12 +439,12 @@ msgid "{0, plural, one {field} other {fields}}"
 msgstr "{0, plural, one {字段} other {字段}}"
 
 #. placeholder {0}: stats.mediaCount
-#: packages/admin/src/components/Dashboard.tsx:420
+#: packages/admin/src/components/Dashboard.tsx:524
 msgid "{0, plural, one {Media file} other {Media files}}"
 msgstr "{0, plural, one {媒体文件} other {媒体文件}}"
 
 #. placeholder {0}: policyRejected - policyRejections.length
-#: packages/admin/src/components/Dashboard.tsx:218
+#: packages/admin/src/components/Dashboard.tsx:300
 msgid "{0, plural, one {One more entry is not shown.} other {# more entries are not shown.}}"
 msgstr "{0, plural, one {还有 # 个条目未显示。} other {还有 # 个条目未显示。}}"
 
@@ -469,7 +469,7 @@ msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
 msgstr "{0, plural, one {显示在此的 # 人} other {显示在此的 # 人}}"
 
 #. placeholder {0}: stats.userCount
-#: packages/admin/src/components/Dashboard.tsx:428
+#: packages/admin/src/components/Dashboard.tsx:532
 msgid "{0, plural, one {User} other {Users}}"
 msgstr "{0, plural, one {用户} other {用户}}"
 
@@ -736,9 +736,17 @@ msgstr "{hidden, plural, one {{date} 还有 # 个条目} other {{date} 还有 # 
 msgid "{hidden, plural, one {+# more} other {+# more}}"
 msgstr "{hidden, plural, one {还有 # 项} other {还有 # 项}}"
 
+#: packages/admin/src/components/Dashboard.tsx:677
+msgid "{hiddenCount, plural, one {Show # more collection} other {Show # more collections}}"
+msgstr ""
+
 #: packages/admin/src/components/revisions/RevisionList.tsx:392
 msgid "{hiddenCount, plural, one {Show # more} other {Show # more}}"
 msgstr "{hiddenCount, plural, one {再显示 # 个} other {再显示 # 个}}"
+
+#: packages/admin/src/components/Dashboard.tsx:287
+msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
+msgstr ""
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:890
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
@@ -960,11 +968,11 @@ msgstr "{origin} 重定向到 {target}。请改为输入该地址。"
 msgid "{others, plural, one {# other person} other {# other people}}"
 msgstr "{others, plural, one {另外 # 人} other {另外 # 人}}"
 
-#: packages/admin/src/components/Dashboard.tsx:158
+#: packages/admin/src/components/Dashboard.tsx:221
 msgid "{overdueCount, plural, one {One scheduled item is overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {有 1 个定时项已过期，且调度器心跳已过期。请运行 `npx emdash doctor` 并验证已部署的 Cron 触发器。} other {有 # 个定时项已过期，且调度器心跳已过期。请运行 `npx emdash doctor` 并验证已部署的 Cron 触发器。}}"
 
-#: packages/admin/src/components/Dashboard.tsx:153
+#: packages/admin/src/components/Dashboard.tsx:216
 msgid "{overdueCount, plural, one {One scheduled item is overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {有 1 个定时项已过期，但调度器尚未完成任何运行。请运行 `npx emdash doctor` 并验证已部署的 Cron 触发器。} other {有 # 个定时项已过期，但调度器尚未完成任何运行。请运行 `npx emdash doctor` 并验证已部署的 Cron 触发器。}}"
 
@@ -990,7 +998,7 @@ msgstr "{pluginName} 设置"
 msgid "{plural} go live now; draft edits stay unpublished."
 msgstr "{plural} 现在上线；草稿编辑内容保持未发布。"
 
-#: packages/admin/src/components/Dashboard.tsx:172
+#: packages/admin/src/components/Dashboard.tsx:235
 msgid "{policyRejected, plural, one {Open the affected entry, fix the reason shown, and schedule it again. A successful schedule or publish clears this notice.} other {Open the affected entries, fix the reasons shown, and schedule them again. A successful schedule or publish clears each notice.}}"
 msgstr "{policyRejected, plural, one {打开受影响的条目，修复所显示的原因，然后重新定时发布。定时发布或发布成功后，此提示会消失。} other {打开受影响的条目，修复所显示的原因，然后重新定时发布。定时发布或发布成功后，各条提示会消失。}}"
 
@@ -1124,11 +1132,11 @@ msgstr "{toFix, plural, one {# 项待修复} other {# 项待修复}}"
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# 个项目} other {# 个项目}}"
 
-#: packages/admin/src/components/Dashboard.tsx:404
+#: packages/admin/src/components/Dashboard.tsx:508
 msgid "{totalDrafts, plural, one {Draft} other {Drafts}}"
 msgstr "{totalDrafts, plural, one {草稿} other {草稿}}"
 
-#: packages/admin/src/components/Dashboard.tsx:410
+#: packages/admin/src/components/Dashboard.tsx:514
 msgid "{totalScheduled, plural, one {Scheduled} other {Scheduled}}"
 msgstr "{totalScheduled, plural, one {定时发布} other {定时发布}}"
 
@@ -2130,7 +2138,7 @@ msgid "Also requested, but not available to your role:"
 msgstr "也请求了，但您的角色不可用："
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:87
+#: packages/admin/src/locales/server.ts:92
 msgid "visualEditing.altText"
 msgstr "替代文本"
 
@@ -2628,7 +2636,7 @@ msgid "Avatar"
 msgstr "头像"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:96
+#: packages/admin/src/locales/server.ts:101
 msgid "visualEditing.back"
 msgstr "返回"
 
@@ -3566,7 +3574,7 @@ msgid "Click to copy"
 msgstr "点击复制"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/locales/server.ts:124
 msgid "visualEditing.close"
 msgstr "关闭"
 
@@ -3732,7 +3740,7 @@ msgid "Comma-separated keywords for search."
 msgstr "用于搜索的关键词，请用半角逗号（,）分隔。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:120
 msgid "visualEditing.comment"
 msgstr "批注"
 
@@ -3757,7 +3765,7 @@ msgid "Comment actions"
 msgstr "批注操作"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:125
 msgid "visualEditing.commentDeleted"
 msgstr "批注已删除"
 
@@ -3780,7 +3788,7 @@ msgid "Comment not saved"
 msgstr "批注未保存"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:102
+#: packages/admin/src/locales/server.ts:107
 msgid "visualEditing.commentOnField"
 msgstr "为 {field} 添加批注"
 
@@ -3789,12 +3797,17 @@ msgstr "为 {field} 添加批注"
 msgid "Comment on {label}"
 msgstr "为 {label} 添加批注"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:140
+msgid "visualEditing.commentOnSelection"
+msgstr ""
+
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
 msgstr "请改为批注整个字段。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:101
+#: packages/admin/src/locales/server.ts:106
 msgid "visualEditing.commentOnEntry"
 msgstr "为此条目添加批注"
 
@@ -3831,22 +3844,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "登录用户的评论将自动批准"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:112
+#: packages/admin/src/locales/server.ts:117
 msgid "visualEditing.commentsOnField"
 msgstr "{field} 的批注"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:107
+#: packages/admin/src/locales/server.ts:112
 msgid "visualEditing.commentsOnFieldCount"
 msgstr "{field} 的批注：{count} 条未解决"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:111
+#: packages/admin/src/locales/server.ts:116
 msgid "visualEditing.commentsOnEntry"
 msgstr "此条目的批注"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:103
+#: packages/admin/src/locales/server.ts:108
 msgid "visualEditing.commentsOnEntryCount"
 msgstr "此条目的批注：{count} 条未解决"
 
@@ -3947,7 +3960,7 @@ msgstr "内容"
 #: packages/admin/src/components/AdminCommandPalette.tsx:402
 #: packages/admin/src/components/comments/CommentDetail.tsx:106
 #: packages/admin/src/components/comments/CommentInbox.tsx:359
-#: packages/admin/src/components/Dashboard.tsx:499
+#: packages/admin/src/components/Dashboard.tsx:634
 #: packages/admin/src/components/SectionEditor.tsx:197
 #: packages/admin/src/components/Sidebar.tsx:459
 #: packages/admin/src/components/Widgets.tsx:986
@@ -4199,7 +4212,7 @@ msgstr "无法插入片段"
 msgid "Could not load {pluralLower}."
 msgstr "无法加载{pluralLower}。"
 
-#: packages/admin/src/components/Dashboard.tsx:314
+#: packages/admin/src/components/Dashboard.tsx:396
 msgid "Could not load dashboard data"
 msgstr "无法加载仪表板数据"
 
@@ -4276,7 +4289,7 @@ msgid "Couldn't load byline fields."
 msgstr "无法加载署名字段。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:132
 msgid "visualEditing.commentsLoadFailed"
 msgstr "无法加载批注"
 
@@ -4341,7 +4354,7 @@ msgid "Couldn't save your sidebars"
 msgstr "无法保存您的侧栏"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:131
+#: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.commentActionFailed"
 msgstr "保存失败，请重试。"
 
@@ -4728,7 +4741,7 @@ msgstr "深色模式变体"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:135
 #: packages/admin/src/components/ContentTypeList.tsx:408
-#: packages/admin/src/components/Dashboard.tsx:75
+#: packages/admin/src/components/Dashboard.tsx:81
 #: packages/admin/src/components/Shell.tsx:91
 #: packages/admin/src/components/Sidebar.tsx:476
 #: packages/admin/src/router.tsx:592
@@ -5073,7 +5086,7 @@ msgid "Deleted {name}"
 msgstr "已删除 {name}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:121
+#: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.deletedUser"
 msgstr "已删除的用户"
 
@@ -5158,7 +5171,7 @@ msgid "Descending"
 msgstr "降序"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:88
+#: packages/admin/src/locales/server.ts:93
 msgid "visualEditing.altTextPlaceholder"
 msgstr "描述这张图片"
 
@@ -5323,7 +5336,7 @@ msgid "Discarding..."
 msgstr "正在放弃……"
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:76
-#: packages/admin/src/components/Dashboard.tsx:208
+#: packages/admin/src/components/Dashboard.tsx:279
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:541
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:282
@@ -5335,7 +5348,7 @@ msgstr "关闭"
 msgid "Dismiss completed {0}"
 msgstr "关闭已完成的 {0}"
 
-#: packages/admin/src/components/Dashboard.tsx:298
+#: packages/admin/src/components/Dashboard.tsx:380
 msgid "Dismiss import suggestion"
 msgstr "关闭导入建议"
 
@@ -5511,7 +5524,7 @@ msgid "Downloading the package"
 msgstr "正在下载站点包"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:75
+#: packages/admin/src/locales/server.ts:80
 msgid "visualEditing.draft"
 msgstr "草稿"
 
@@ -5535,7 +5548,7 @@ msgid "draft, published, or archived"
 msgstr "草稿、已发布或已归档"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:93
-#: packages/admin/src/components/Dashboard.tsx:533
+#: packages/admin/src/components/Dashboard.tsx:666
 msgid "Drafts"
 msgstr "草稿"
 
@@ -5815,7 +5828,7 @@ msgid "Edit menu items"
 msgstr "编辑菜单项"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:72
+#: packages/admin/src/locales/server.ts:77
 msgid "visualEditing.editMode"
 msgstr "编辑模式"
 
@@ -5907,7 +5920,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "导入完成前此站点的编辑已暂停。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:63
+#: packages/admin/src/locales/server.ts:68
 msgid "visualEditing.sessionExpired"
 msgstr "编辑会话已过期。请刷新页面以继续。"
 
@@ -6856,7 +6869,7 @@ msgstr "禁用用户失败"
 msgid "Failed to discard draft"
 msgstr "放弃草稿失败"
 
-#: packages/admin/src/components/Dashboard.tsx:227
+#: packages/admin/src/components/Dashboard.tsx:309
 #: packages/admin/src/lib/api/dashboard.ts:76
 msgid "Failed to dismiss scheduled publication rejection"
 msgstr "取消定时发布拒绝失败"
@@ -7277,7 +7290,7 @@ msgid "Failed to load imports"
 msgstr "加载导入失败"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:99
+#: packages/admin/src/locales/server.ts:104
 msgid "visualEditing.mediaLoadFailed"
 msgstr "媒体加载失败"
 
@@ -8271,7 +8284,7 @@ msgid "Hide token"
 msgstr "隐藏令牌"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:74
+#: packages/admin/src/locales/server.ts:79
 msgid "visualEditing.hideToolbar"
 msgstr "隐藏工具栏"
 
@@ -8438,7 +8451,7 @@ msgid "Iframe block options"
 msgstr "Iframe 区块选项"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:85
+#: packages/admin/src/locales/server.ts:90
 msgid "visualEditing.image"
 msgstr "图片"
 
@@ -8546,7 +8559,7 @@ msgstr "导入"
 msgid "Import {0}"
 msgstr "导入 {0}"
 
-#: packages/admin/src/components/Dashboard.tsx:290
+#: packages/admin/src/components/Dashboard.tsx:372
 msgid "Import a site package"
 msgstr "导入站点包"
 
@@ -9566,7 +9579,7 @@ msgid "Loading..."
 msgstr "加载中……"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:97
+#: packages/admin/src/locales/server.ts:102
 msgid "visualEditing.loading"
 msgstr "正在加载"
 
@@ -9836,7 +9849,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "此文件夹中的媒体将回到主库。不会删除任何文件。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:95
+#: packages/admin/src/locales/server.ts:100
 msgid "visualEditing.mediaLibrary"
 msgstr "媒体库"
 
@@ -10057,6 +10070,10 @@ msgstr "每月"
 #: packages/admin/src/components/Widgets.tsx:175
 msgid "Monthly/yearly archives"
 msgstr "月度/年度归档"
+
+#: packages/admin/src/components/Dashboard.tsx:442
+msgid "More"
+msgstr ""
 
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: section.title
@@ -10286,7 +10303,7 @@ msgstr "正在将 {label} 移到位置 {0}/{1}。"
 msgid "Moving {label} was cancelled."
 msgstr "移动 {label} 已取消。"
 
-#: packages/admin/src/components/Dashboard.tsx:280
+#: packages/admin/src/components/Dashboard.tsx:362
 msgid "Moving from another EmDash site?"
 msgstr "从另一个 EmDash 站点迁移？"
 
@@ -10413,6 +10430,10 @@ msgstr "新内容类型"
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:162
 msgid "New domain"
 msgstr "新域名"
+
+#: packages/admin/src/components/Dashboard.tsx:450
+msgid "New entry"
+msgstr ""
 
 #: packages/admin/src/routes/byline-schema.tsx:216
 msgid "New field"
@@ -10595,7 +10616,7 @@ msgstr "暂无署名"
 msgid "No changes"
 msgstr "无更改"
 
-#: packages/admin/src/components/Dashboard.tsx:505
+#: packages/admin/src/components/Dashboard.tsx:639
 msgid "No collections configured"
 msgstr "未配置任何合集"
 
@@ -10659,6 +10680,10 @@ msgstr "未配置邮件提供商。请手动分享此链接。"
 msgid "No EmDash users found"
 msgstr "未找到 EmDash 用户"
 
+#: packages/admin/src/components/Dashboard.tsx:658
+msgid "No entries"
+msgstr ""
+
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:66
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:85
 msgid "No entries match these filters"
@@ -10702,12 +10727,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "代码中未找到 iframe。若要嵌入运行脚本的内容，请使用 HTML 区块。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:86
+#: packages/admin/src/locales/server.ts:91
 msgid "visualEditing.noImageSelected"
 msgstr "未选择图片"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:98
+#: packages/admin/src/locales/server.ts:103
 msgid "visualEditing.noImagesFound"
 msgstr "未找到图片"
 
@@ -10816,7 +10841,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "无审核（自动批准所有）"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:118
 msgid "visualEditing.noOpenComments"
 msgstr "没有未解决的批注"
 
@@ -10856,7 +10881,7 @@ msgstr "没有匹配“{debouncedQuery}”的插件。"
 msgid "No public URL available"
 msgstr "无可用的公开 URL"
 
-#: packages/admin/src/components/Dashboard.tsx:584
+#: packages/admin/src/components/Dashboard.tsx:733
 msgid "No recent activity"
 msgstr "暂无最近活动"
 
@@ -11075,17 +11100,17 @@ msgid "On"
 msgstr "开"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.onQuote"
 msgstr "针对“{quote}”"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.onField"
 msgstr "针对 {field}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:131
 msgid "visualEditing.onBlock"
 msgstr "针对某个区块"
 
@@ -11156,7 +11181,7 @@ msgid "Open folder {0}"
 msgstr "打开文件夹 {0}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:73
+#: packages/admin/src/locales/server.ts:78
 msgid "visualEditing.openInAdmin"
 msgstr "在管理后台打开"
 
@@ -11333,6 +11358,10 @@ msgstr "已逾期 · {lateness}"
 #: packages/admin/src/components/SeoPanel.tsx:295
 msgid "Overrides the page title in search engine results"
 msgstr "覆盖搜索引擎结果中的页面标题"
+
+#: packages/admin/src/components/Dashboard.tsx:541
+msgid "Overview"
+msgstr ""
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1201
 #: packages/admin/src/lib/editor-sections.ts:33
@@ -12006,7 +12035,7 @@ msgid "Publication date"
 msgstr "发布日期"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:61
+#: packages/admin/src/locales/server.ts:66
 msgid "visualEditing.publish"
 msgstr "发布"
 
@@ -12028,7 +12057,7 @@ msgid "Publish changes?"
 msgstr "发布更改？"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:68
+#: packages/admin/src/locales/server.ts:73
 msgid "visualEditing.publishFailed"
 msgstr "发布失败"
 
@@ -12045,22 +12074,22 @@ msgstr "立即发布？"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "发布、取消发布、定时发布和取消定时发布内容"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:81
+msgid "visualEditing.published"
+msgstr "已发布"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1076
 #: packages/admin/src/components/ContentList.tsx:1087
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
-#: packages/admin/src/components/Dashboard.tsx:527
+#: packages/admin/src/components/Dashboard.tsx:664
 #: packages/admin/src/components/revisions/RevisionList.tsx:268
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1991
 msgid "Published"
-msgstr "已发布"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:76
-msgid "visualEditing.published"
 msgstr "已发布"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12109,7 +12138,7 @@ msgid "Publishing summary"
 msgstr "发布摘要"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:62
+#: packages/admin/src/locales/server.ts:67
 msgid "visualEditing.publishing"
 msgstr "发布中"
 
@@ -12248,7 +12277,7 @@ msgstr "正在重建搜索和缓存"
 msgid "Receipt digest"
 msgstr "收据摘要"
 
-#: packages/admin/src/components/Dashboard.tsx:578
+#: packages/admin/src/components/Dashboard.tsx:728
 msgid "Recent Activity"
 msgstr "最近活动"
 
@@ -12334,7 +12363,7 @@ msgid "Referenced favicon unavailable."
 msgstr "引用的网站图标无法使用。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:67
+#: packages/admin/src/locales/server.ts:72
 msgid "visualEditing.refreshPage"
 msgstr "刷新页面"
 
@@ -12346,7 +12375,7 @@ msgstr "刷新状态"
 msgid "Refresh status before continuing."
 msgstr "继续前请先刷新状态。"
 
-#: packages/admin/src/components/Dashboard.tsx:315
+#: packages/admin/src/components/Dashboard.tsx:397
 msgid "Refresh the page or try again."
 msgstr "请刷新页面或重试。"
 
@@ -12428,7 +12457,7 @@ msgid "Reloading the plan…"
 msgstr "正在重新加载计划……"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:94
+#: packages/admin/src/locales/server.ts:99
 msgid "visualEditing.removeImage"
 msgstr "移除图片"
 
@@ -12696,7 +12725,7 @@ msgid "Repeating group of fields"
 msgstr "重复的字段组"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:92
+#: packages/admin/src/locales/server.ts:97
 msgid "visualEditing.replaceImage"
 msgstr "替换图片"
 
@@ -12798,7 +12827,7 @@ msgid "Replacing original..."
 msgstr "正在替换原图……"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:117
+#: packages/admin/src/locales/server.ts:122
 msgid "visualEditing.reply"
 msgstr "回复"
 
@@ -12943,7 +12972,7 @@ msgid "Resize settings panel"
 msgstr "调整设置面板大小"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:118
+#: packages/admin/src/locales/server.ts:123
 msgid "visualEditing.resolve"
 msgstr "解决"
 
@@ -13325,7 +13354,7 @@ msgid "Save draft"
 msgstr "保存草稿"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:84
+#: packages/admin/src/locales/server.ts:89
 msgid "visualEditing.saveFailed"
 msgstr "保存失败"
 
@@ -13356,7 +13385,7 @@ msgid "Save Settings"
 msgstr "保存设置"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:83
+#: packages/admin/src/locales/server.ts:88
 msgid "visualEditing.saved"
 msgstr "已保存"
 
@@ -13405,7 +13434,7 @@ msgid "Saving..."
 msgstr "保存中……"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:82
+#: packages/admin/src/locales/server.ts:87
 msgid "visualEditing.saving"
 msgstr "正在保存"
 
@@ -13460,7 +13489,7 @@ msgstr "已定时"
 msgid "Scheduled changes"
 msgstr "已定时更改"
 
-#: packages/admin/src/components/Dashboard.tsx:171
+#: packages/admin/src/components/Dashboard.tsx:234
 msgid "Scheduled content was not published"
 msgstr "定时内容未发布"
 
@@ -13478,7 +13507,7 @@ msgstr "定于 {0} 发布"
 msgid "Scheduled publication"
 msgstr "定时发布"
 
-#: packages/admin/src/components/Dashboard.tsx:235
+#: packages/admin/src/components/Dashboard.tsx:317
 msgid "Scheduled publishing needs attention"
 msgstr "定时发布需要处理"
 
@@ -13984,6 +14013,11 @@ msgstr "选择表格"
 #: packages/admin/src/components/editorial/MarginComments.tsx:560
 msgid "Select text and press Comment, or comment on the whole entry."
 msgstr "选中文本后点击“批注”，或为整个条目添加批注。"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:148
+msgid "visualEditing.selectionOneParagraph"
+msgstr ""
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
 #: packages/admin/src/components/editorial/useEditorialComments.ts:567
@@ -14847,7 +14881,7 @@ msgstr "状态"
 msgid "Status code"
 msgstr "状态码"
 
-#: packages/admin/src/components/Dashboard.tsx:631
+#: packages/admin/src/components/Dashboard.tsx:800
 msgid "Status: {status}"
 msgstr "状态：{status}"
 
@@ -15141,6 +15175,16 @@ msgstr "文本格式化"
 #: packages/admin/src/components/editorial/useEditorialComments.ts:569
 msgid "Text here can’t take a comment"
 msgstr "此处的文本无法添加批注"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:152
+msgid "visualEditing.selectionUnsupported"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:144
+msgid "visualEditing.selectionTooLong"
+msgstr ""
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:561
 msgid "That selection is too long to comment on"
@@ -15653,6 +15697,11 @@ msgstr "这还将删除："
 msgid "This block can’t take a comment yet"
 msgstr "此区块暂时无法添加批注"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:156
+msgid "visualEditing.selectionUnkeyed"
+msgstr ""
+
 #: packages/admin/src/components/BlocksField.tsx:1784
 msgid "This block cannot be edited because its stored definition is unavailable."
 msgstr "此区块无法编辑，因为其存储的定义不可用。"
@@ -16051,7 +16100,7 @@ msgstr "此站点无法接收导入"
 msgid "This site has no content yet, so it can receive an import. Choose a .emdash package file. It is checked in your browser and uploaded in parts; nothing on this site changes until you review and confirm the import."
 msgstr "此站点尚无内容，因此可以接收导入。请选择 .emdash 包文件。它将在您的浏览器中进行检查并分块上传；在您检查并确认导入之前，此站点不会发生任何更改。"
 
-#: packages/admin/src/components/Dashboard.tsx:281
+#: packages/admin/src/components/Dashboard.tsx:363
 msgid "This site has no content yet, so you can import a .emdash package exported from another EmDash site."
 msgstr "此站点尚无内容，因此您可以导入从另一个 EmDash 站点导出的 .emdash 包。"
 
@@ -16557,7 +16606,7 @@ msgid "Unknown role"
 msgstr "未知角色"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:122
+#: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.unknownUser"
 msgstr "未知用户"
 
@@ -16581,7 +16630,7 @@ msgid "Unnamed passkey"
 msgstr "未命名通行密钥"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:123
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.unnamedUser"
 msgstr "未命名用户"
 
@@ -16614,7 +16663,7 @@ msgid "Unpublished"
 msgstr "已取消发布"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:77
+#: packages/admin/src/locales/server.ts:82
 msgid "visualEditing.unpublishedChanges"
 msgstr "未发布的更改"
 
@@ -16627,7 +16676,7 @@ msgid "Unresolved assignment"
 msgstr "未解决的分配"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:81
+#: packages/admin/src/locales/server.ts:86
 msgid "visualEditing.unsaved"
 msgstr "未保存"
 
@@ -16660,7 +16709,7 @@ msgid "Until {0}"
 msgstr "直到 {0}"
 
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/Dashboard.tsx:598
+#: packages/admin/src/components/Dashboard.tsx:742
 #: packages/admin/src/components/MediaUsedIn.tsx:320
 msgid "Untitled"
 msgstr "无标题"
@@ -16770,7 +16819,7 @@ msgid "Updating..."
 msgstr "更新中……"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:93
+#: packages/admin/src/locales/server.ts:98
 msgid "visualEditing.uploadImage"
 msgstr "上传"
 
@@ -16832,7 +16881,7 @@ msgstr "在此上传文件，或从“媒体详情”将媒体移到此处。"
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "上传图片、视频和文档，将可复用的素材集中存放。"
 
-#: packages/admin/src/components/Dashboard.tsx:356
+#: packages/admin/src/components/Dashboard.tsx:479
 msgid "Upload Media"
 msgstr "上传媒体"
 
@@ -16880,7 +16929,7 @@ msgid "Uploading"
 msgstr "上传中"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:100
+#: packages/admin/src/locales/server.ts:105
 msgid "visualEditing.uploadingFile"
 msgstr "正在上传 {filename}……"
 
@@ -17600,12 +17649,12 @@ msgid "Working…"
 msgstr "处理中……"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:119
 msgid "visualEditing.newComment"
 msgstr "撰写批注"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:116
+#: packages/admin/src/locales/server.ts:121
 msgid "visualEditing.writeReply"
 msgstr "撰写回复"
 

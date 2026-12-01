@@ -35,6 +35,7 @@ import { parsePolylangTranslations } from "../cli/wxr/parser.js";
 import {
 	findTaxonomyStructure,
 	selectTaxonomyDefs,
+	type TaxonomyStructure,
 } from "../database/repositories/taxonomy-def.js";
 import { TaxonomyRepository } from "../database/repositories/taxonomy.js";
 import type { Database } from "../database/types.js";
@@ -238,6 +239,8 @@ interface TermDescriptor {
 	slug: string;
 	label: string;
 	description?: string;
+	/** Slug of the parent term in the same taxonomy */
+	parentSlug?: string;
 	/** The term's own locale, when the export records it (Polylang) */
 	locale?: string;
 	/** Shared by the term's translations, when the export records them */
@@ -246,6 +249,31 @@ interface TermDescriptor {
 
 function termKey(taxonomyName: string, slug: string): string {
 	return `${taxonomyName}\u0000${slug}`;
+}
+
+/**
+ * Order descriptors so a parent is created before its children. The exporter
+ * lists terms by name, so a child can come first. A parent cycle is cut where
+ * the walk meets a descriptor it has already placed.
+ */
+function parentsFirst(descriptors: TermDescriptor[]): TermDescriptor[] {
+	// Translations can share a slug, so a localized term is keyed by its locale too
+	const keyOf = (d: TermDescriptor, slug = d.slug) =>
+		d.locale ? localizedTermKey(d.taxonomyName, slug, d.locale) : termKey(d.taxonomyName, slug);
+	const byKey = new Map(descriptors.map((d) => [keyOf(d), d]));
+	const placed = new Set<string>();
+	const ordered: TermDescriptor[] = [];
+	for (const descriptor of descriptors) {
+		const chain: TermDescriptor[] = [];
+		let current: TermDescriptor | undefined = descriptor;
+		while (current && !placed.has(keyOf(current))) {
+			placed.add(keyOf(current));
+			chain.push(current);
+			current = current.parentSlug ? byKey.get(keyOf(current, current.parentSlug)) : undefined;
+		}
+		ordered.push(...chain.toReversed());
+	}
+	return ordered;
 }
 
 /**
@@ -311,14 +339,21 @@ async function ensureTermsBatch(
 		if (!translationOfByKey.has(key)) translationOfByKey.set(key, row.id);
 	}
 
-	for (const d of stillNeeded) {
+	for (const d of parentsFirst(stillNeeded)) {
+		const translationOf = translationOfByKey.get(termKey(d.taxonomyName, d.slug));
+		// A translation takes its group's parent; naming one here could move the group.
+		const parentId =
+			translationOf || !d.parentSlug
+				? undefined
+				: state.plan.termIdByNameAndSlug.get(d.taxonomyName)?.get(d.parentSlug);
 		const created = await repo.create({
 			name: d.taxonomyName,
 			slug: d.slug,
 			label: d.label,
+			parentId,
 			data: d.description ? { description: d.description } : undefined,
 			locale,
-			translationOf: translationOfByKey.get(termKey(d.taxonomyName, d.slug)),
+			translationOf,
 		});
 		bump(state.plan.termsCreated, d.taxonomyName);
 		rememberTerm(state, d.taxonomyName, d.slug, created.id);
@@ -360,7 +395,8 @@ async function ensureLocalizedTerms(
 
 	const byLocale = new Map<string, TermDescriptor[]>();
 	const groups = new Map<string, TermDescriptor[]>();
-	for (const d of descriptors) {
+	// A parent's group comes before its children's, so it exists when they are created
+	for (const d of parentsFirst(descriptors)) {
 		const locale = d.locale!;
 		const sameLocale = byLocale.get(locale);
 		if (sameLocale) sameLocale.push(d);
@@ -434,10 +470,18 @@ async function ensureLocalizedTerms(
 			if (termId) {
 				bump(state.plan.termsReused, d.taxonomyName);
 			} else {
+				// A translation takes its group's parent; naming one here could move the group.
+				const parentId =
+					anchorId || !d.parentSlug
+						? undefined
+						: (state.plan.termIdByNameSlugAndLocale.get(
+								localizedTermKey(d.taxonomyName, d.parentSlug, d.locale!),
+							) ?? state.plan.termIdByNameAndSlug.get(d.taxonomyName)?.get(d.parentSlug));
 				const created = await repo.create({
 					name: d.taxonomyName,
 					slug: d.slug,
 					label: d.label,
+					parentId,
 					data: d.description ? { description: d.description } : undefined,
 					locale: d.locale,
 					translationOf: anchorId,
@@ -558,8 +602,8 @@ export async function preImportWxrTaxonomies(
 	// Cache def lookups for the duration of the import. Keyed by name; value
 	// is `null` when we've already determined the taxonomy is missing (so we
 	// only report the "missing" warning once per taxonomy).
-	const defCache = new Map<string, { id: string; collections: string[] } | null>();
-	const lookupDef = async (name: string): Promise<{ id: string; collections: string[] } | null> => {
+	const defCache = new Map<string, (TaxonomyStructure & { id: string }) | null>();
+	const lookupDef = async (name: string): Promise<(TaxonomyStructure & { id: string }) | null> => {
 		if (defCache.has(name)) return defCache.get(name) ?? null;
 		// A taxonomy's structure is the same in every locale, so a definition in
 		// any locale counts, as it does for the runtime's `getTaxonomyDef`.
@@ -590,6 +634,7 @@ export async function preImportWxrTaxonomies(
 				slug: cat.nicename,
 				label: cat.name,
 				description: cat.description,
+				parentSlug: categoryDef.hierarchical ? cat.parent : undefined,
 				...localeFields(cat.id),
 			});
 		}
@@ -630,6 +675,7 @@ export async function preImportWxrTaxonomies(
 			slug: term.slug,
 			label: term.name,
 			description: term.description,
+			parentSlug: def.hierarchical ? term.parent : undefined,
 			...localeFields(term.id),
 		});
 	}

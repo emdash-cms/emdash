@@ -439,12 +439,12 @@ msgid "{0, plural, one {field} other {fields}}"
 msgstr "{0, plural, one {mező} other {mező}}"
 
 #. placeholder {0}: stats.mediaCount
-#: packages/admin/src/components/Dashboard.tsx:420
+#: packages/admin/src/components/Dashboard.tsx:524
 msgid "{0, plural, one {Media file} other {Media files}}"
 msgstr "{0, plural, one {Médiafájl} other {Médiafájlok}}"
 
 #. placeholder {0}: policyRejected - policyRejections.length
-#: packages/admin/src/components/Dashboard.tsx:218
+#: packages/admin/src/components/Dashboard.tsx:300
 msgid "{0, plural, one {One more entry is not shown.} other {# more entries are not shown.}}"
 msgstr "{0, plural, one {Még egy bejegyzés nem látható.} other {Még # bejegyzés nem látható.}}"
 
@@ -469,7 +469,7 @@ msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
 msgstr "{0, plural, one {Az itt lévő # ember megjelenítése} other {Az itt lévő # ember megjelenítése}}"
 
 #. placeholder {0}: stats.userCount
-#: packages/admin/src/components/Dashboard.tsx:428
+#: packages/admin/src/components/Dashboard.tsx:532
 msgid "{0, plural, one {User} other {Users}}"
 msgstr "{0, plural, one {Felhasználó} other {Felhasználók}}"
 
@@ -736,9 +736,17 @@ msgstr "{hidden, plural, one {További # bejegyzés ekkor: {date}} other {Továb
 msgid "{hidden, plural, one {+# more} other {+# more}}"
 msgstr "{hidden, plural, one {+# további} other {+# további}}"
 
+#: packages/admin/src/components/Dashboard.tsx:677
+msgid "{hiddenCount, plural, one {Show # more collection} other {Show # more collections}}"
+msgstr ""
+
 #: packages/admin/src/components/revisions/RevisionList.tsx:392
 msgid "{hiddenCount, plural, one {Show # more} other {Show # more}}"
 msgstr "{hiddenCount, plural, one {További # megjelenítése} other {További # megjelenítése}}"
+
+#: packages/admin/src/components/Dashboard.tsx:287
+msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
+msgstr ""
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:890
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
@@ -960,11 +968,11 @@ msgstr "A(z) {origin} ide irányít át: {target}. Inkább azt a címet add meg.
 msgid "{others, plural, one {# other person} other {# other people}}"
 msgstr "{others, plural, one {még # ember} other {még # ember}}"
 
-#: packages/admin/src/components/Dashboard.tsx:158
+#: packages/admin/src/components/Dashboard.tsx:221
 msgid "{overdueCount, plural, one {One scheduled item is overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {Egy ütemezett elem közzététele késik, és az ütemező életjele elavult. Futtasd az `npx emdash doctor` parancsot, és ellenőrizd a telepített Cron Triggert.} other {# ütemezett elem közzététele késik, és az ütemező életjele elavult. Futtasd az `npx emdash doctor` parancsot, és ellenőrizd a telepített Cron Triggert.}}"
 
-#: packages/admin/src/components/Dashboard.tsx:153
+#: packages/admin/src/components/Dashboard.tsx:216
 msgid "{overdueCount, plural, one {One scheduled item is overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {Egy ütemezett elem közzététele késik, de az ütemező még egyszer sem futott le. Futtasd az `npx emdash doctor` parancsot, és ellenőrizd a telepített Cron Triggert.} other {# ütemezett elem közzététele késik, de az ütemező még egyszer sem futott le. Futtasd az `npx emdash doctor` parancsot, és ellenőrizd a telepített Cron Triggert.}}"
 
@@ -990,7 +998,7 @@ msgstr "{pluginName} beállításai"
 msgid "{plural} go live now; draft edits stay unpublished."
 msgstr "{plural} azonnal megjelennek; a vázlat módosításai nem lesznek publikálva."
 
-#: packages/admin/src/components/Dashboard.tsx:172
+#: packages/admin/src/components/Dashboard.tsx:235
 msgid "{policyRejected, plural, one {Open the affected entry, fix the reason shown, and schedule it again. A successful schedule or publish clears this notice.} other {Open the affected entries, fix the reasons shown, and schedule them again. A successful schedule or publish clears each notice.}}"
 msgstr "{policyRejected, plural, one {Nyisd meg az érintett bejegyzést, javítsd a jelzett hibát, majd ütemezd újra. Sikeres ütemezés vagy publikálás után ez az értesítés eltűnik.} other {Nyisd meg az érintett bejegyzéseket, javítsd a jelzett hibákat, majd ütemezd újra őket. A bejegyzések sikeres ütemezése vagy publikálása után eltűnnek a hozzájuk tartozó értesítések.}}"
 
@@ -1124,11 +1132,11 @@ msgstr "{toFix, plural, one {# javítandó mező} other {# javítandó mező}}"
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# elem} other {# elem}}"
 
-#: packages/admin/src/components/Dashboard.tsx:404
+#: packages/admin/src/components/Dashboard.tsx:508
 msgid "{totalDrafts, plural, one {Draft} other {Drafts}}"
 msgstr "{totalDrafts, plural, one {Vázlat} other {Vázlatok}}"
 
-#: packages/admin/src/components/Dashboard.tsx:410
+#: packages/admin/src/components/Dashboard.tsx:514
 msgid "{totalScheduled, plural, one {Scheduled} other {Scheduled}}"
 msgstr "{totalScheduled, plural, one {Ütemezett} other {Ütemezett}}"
 
@@ -2130,7 +2138,7 @@ msgid "Also requested, but not available to your role:"
 msgstr "Szintén kért, de a szerepköröd számára nem elérhető engedélyek:"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:87
+#: packages/admin/src/locales/server.ts:92
 msgid "visualEditing.altText"
 msgstr "Helyettesítő szöveg"
 
@@ -2628,7 +2636,7 @@ msgid "Avatar"
 msgstr "Avatár"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:96
+#: packages/admin/src/locales/server.ts:101
 msgid "visualEditing.back"
 msgstr "Vissza"
 
@@ -3566,7 +3574,7 @@ msgid "Click to copy"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/locales/server.ts:124
 msgid "visualEditing.close"
 msgstr ""
 
@@ -3732,7 +3740,7 @@ msgid "Comma-separated keywords for search."
 msgstr "Vesszővel elválasztott keresési kulcsszavak."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:120
 msgid "visualEditing.comment"
 msgstr ""
 
@@ -3757,7 +3765,7 @@ msgid "Comment actions"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:125
 msgid "visualEditing.commentDeleted"
 msgstr ""
 
@@ -3780,7 +3788,7 @@ msgid "Comment not saved"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:102
+#: packages/admin/src/locales/server.ts:107
 msgid "visualEditing.commentOnField"
 msgstr ""
 
@@ -3789,12 +3797,17 @@ msgstr ""
 msgid "Comment on {label}"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:140
+msgid "visualEditing.commentOnSelection"
+msgstr ""
+
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:101
+#: packages/admin/src/locales/server.ts:106
 msgid "visualEditing.commentOnEntry"
 msgstr ""
 
@@ -3831,22 +3844,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "A bejelentkezett CMS-felhasználók hozzászólásai automatikusan jóváhagyásra kerülnek"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:112
+#: packages/admin/src/locales/server.ts:117
 msgid "visualEditing.commentsOnField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:107
+#: packages/admin/src/locales/server.ts:112
 msgid "visualEditing.commentsOnFieldCount"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:111
+#: packages/admin/src/locales/server.ts:116
 msgid "visualEditing.commentsOnEntry"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:103
+#: packages/admin/src/locales/server.ts:108
 msgid "visualEditing.commentsOnEntryCount"
 msgstr ""
 
@@ -3947,7 +3960,7 @@ msgstr "tartalom"
 #: packages/admin/src/components/AdminCommandPalette.tsx:402
 #: packages/admin/src/components/comments/CommentDetail.tsx:106
 #: packages/admin/src/components/comments/CommentInbox.tsx:359
-#: packages/admin/src/components/Dashboard.tsx:499
+#: packages/admin/src/components/Dashboard.tsx:634
 #: packages/admin/src/components/SectionEditor.tsx:197
 #: packages/admin/src/components/Sidebar.tsx:459
 #: packages/admin/src/components/Widgets.tsx:986
@@ -4199,7 +4212,7 @@ msgstr "Nem sikerült beszúrni a szakaszt"
 msgid "Could not load {pluralLower}."
 msgstr "Nem sikerült betölteni: {pluralLower}."
 
-#: packages/admin/src/components/Dashboard.tsx:314
+#: packages/admin/src/components/Dashboard.tsx:396
 msgid "Could not load dashboard data"
 msgstr "Nem sikerült betölteni a vezérlőpult adatait"
 
@@ -4276,7 +4289,7 @@ msgid "Couldn't load byline fields."
 msgstr "Nem sikerült betölteni a szerző mezőit."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:132
 msgid "visualEditing.commentsLoadFailed"
 msgstr ""
 
@@ -4341,7 +4354,7 @@ msgid "Couldn't save your sidebars"
 msgstr "Nem sikerült menteni az oldalsávokat"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:131
+#: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.commentActionFailed"
 msgstr ""
 
@@ -4728,7 +4741,7 @@ msgstr "Sötét módú változat"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:135
 #: packages/admin/src/components/ContentTypeList.tsx:408
-#: packages/admin/src/components/Dashboard.tsx:75
+#: packages/admin/src/components/Dashboard.tsx:81
 #: packages/admin/src/components/Shell.tsx:91
 #: packages/admin/src/components/Sidebar.tsx:476
 #: packages/admin/src/router.tsx:592
@@ -5073,7 +5086,7 @@ msgid "Deleted {name}"
 msgstr "Törölve: {name}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:121
+#: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.deletedUser"
 msgstr ""
 
@@ -5158,7 +5171,7 @@ msgid "Descending"
 msgstr "Csökkenő"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:88
+#: packages/admin/src/locales/server.ts:93
 msgid "visualEditing.altTextPlaceholder"
 msgstr "Írd le a képet"
 
@@ -5323,7 +5336,7 @@ msgid "Discarding..."
 msgstr "Elvetés..."
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:76
-#: packages/admin/src/components/Dashboard.tsx:208
+#: packages/admin/src/components/Dashboard.tsx:279
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:541
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:282
@@ -5335,7 +5348,7 @@ msgstr "Bezárás"
 msgid "Dismiss completed {0}"
 msgstr "Befejezett {0} bezárása"
 
-#: packages/admin/src/components/Dashboard.tsx:298
+#: packages/admin/src/components/Dashboard.tsx:380
 msgid "Dismiss import suggestion"
 msgstr "Importálási javaslat elvetése"
 
@@ -5511,7 +5524,7 @@ msgid "Downloading the package"
 msgstr "Csomag letöltése"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:75
+#: packages/admin/src/locales/server.ts:80
 msgid "visualEditing.draft"
 msgstr "Vázlat"
 
@@ -5535,7 +5548,7 @@ msgid "draft, published, or archived"
 msgstr "vázlat, publikált vagy archivált"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:93
-#: packages/admin/src/components/Dashboard.tsx:533
+#: packages/admin/src/components/Dashboard.tsx:666
 msgid "Drafts"
 msgstr "Vázlatok"
 
@@ -5815,7 +5828,7 @@ msgid "Edit menu items"
 msgstr "Menüelemek szerkesztése"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:72
+#: packages/admin/src/locales/server.ts:77
 msgid "visualEditing.editMode"
 msgstr "Szerkesztési mód"
 
@@ -5907,7 +5920,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "A szerkesztés ezen a weboldalon az importálás befejezéséig szünetel."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:63
+#: packages/admin/src/locales/server.ts:68
 msgid "visualEditing.sessionExpired"
 msgstr "A szerkesztési munkamenet lejárt. A folytatáshoz frissítsd az oldalt."
 
@@ -6856,7 +6869,7 @@ msgstr "Nem sikerült felhasználót letiltani"
 msgid "Failed to discard draft"
 msgstr "Nem sikerült elvetni a vázlatot"
 
-#: packages/admin/src/components/Dashboard.tsx:227
+#: packages/admin/src/components/Dashboard.tsx:309
 #: packages/admin/src/lib/api/dashboard.ts:76
 msgid "Failed to dismiss scheduled publication rejection"
 msgstr "Nem sikerült elrejteni az ütemezett publikálás elutasítását"
@@ -7277,7 +7290,7 @@ msgid "Failed to load imports"
 msgstr "Nem sikerült betölteni az importálásokat"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:99
+#: packages/admin/src/locales/server.ts:104
 msgid "visualEditing.mediaLoadFailed"
 msgstr "Nem sikerült betölteni a médiát"
 
@@ -8271,7 +8284,7 @@ msgid "Hide token"
 msgstr "Token elrejtése"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:74
+#: packages/admin/src/locales/server.ts:79
 msgid "visualEditing.hideToolbar"
 msgstr "Eszköztár elrejtése"
 
@@ -8438,7 +8451,7 @@ msgid "Iframe block options"
 msgstr "Iframe-blokk beállításai"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:85
+#: packages/admin/src/locales/server.ts:90
 msgid "visualEditing.image"
 msgstr "Kép"
 
@@ -8546,7 +8559,7 @@ msgstr "Importálás"
 msgid "Import {0}"
 msgstr "{0} importálása"
 
-#: packages/admin/src/components/Dashboard.tsx:290
+#: packages/admin/src/components/Dashboard.tsx:372
 msgid "Import a site package"
 msgstr "Weboldalcsomag importálása"
 
@@ -9566,7 +9579,7 @@ msgid "Loading..."
 msgstr "Betöltés..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:97
+#: packages/admin/src/locales/server.ts:102
 msgid "visualEditing.loading"
 msgstr "Betöltés…"
 
@@ -9836,7 +9849,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "A mappában lévő média visszakerül a fő médiatárba. Egyetlen fájl sem törlődik."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:95
+#: packages/admin/src/locales/server.ts:100
 msgid "visualEditing.mediaLibrary"
 msgstr "Médiatár"
 
@@ -10057,6 +10070,10 @@ msgstr "Havonta"
 #: packages/admin/src/components/Widgets.tsx:175
 msgid "Monthly/yearly archives"
 msgstr "Havi/éves archívum"
+
+#: packages/admin/src/components/Dashboard.tsx:442
+msgid "More"
+msgstr ""
 
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: section.title
@@ -10286,7 +10303,7 @@ msgstr "{label} mozgatása a(z) {0}. helyre, összesen {1} elemből."
 msgid "Moving {label} was cancelled."
 msgstr "{label} mozgatása megszakítva."
 
-#: packages/admin/src/components/Dashboard.tsx:280
+#: packages/admin/src/components/Dashboard.tsx:362
 msgid "Moving from another EmDash site?"
 msgstr "Másik EmDash-weboldalról költözöl?"
 
@@ -10413,6 +10430,10 @@ msgstr "Új tartalomtípus"
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:162
 msgid "New domain"
 msgstr "Új domain"
+
+#: packages/admin/src/components/Dashboard.tsx:450
+msgid "New entry"
+msgstr ""
 
 #: packages/admin/src/routes/byline-schema.tsx:216
 msgid "New field"
@@ -10595,7 +10616,7 @@ msgstr "Még nincsenek szerzők"
 msgid "No changes"
 msgstr "Nincs módosítás"
 
-#: packages/admin/src/components/Dashboard.tsx:505
+#: packages/admin/src/components/Dashboard.tsx:639
 msgid "No collections configured"
 msgstr "Nincs beállított gyűjtemény"
 
@@ -10659,6 +10680,10 @@ msgstr "Nincs beállított e-mail szolgáltató. Oszd meg ezt a linket kézzel."
 msgid "No EmDash users found"
 msgstr "Nem találhatók EmDash-felhasználók"
 
+#: packages/admin/src/components/Dashboard.tsx:658
+msgid "No entries"
+msgstr ""
+
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:66
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:85
 msgid "No entries match these filters"
@@ -10702,12 +10727,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "Ebben a kódban nincs iframe. Szkriptet futtató beágyazáshoz használj HTML-blokkot."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:86
+#: packages/admin/src/locales/server.ts:91
 msgid "visualEditing.noImageSelected"
 msgstr "Nincs kiválasztott kép"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:98
+#: packages/admin/src/locales/server.ts:103
 msgid "visualEditing.noImagesFound"
 msgstr "Nem találhatók képek"
 
@@ -10816,7 +10841,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "Nincs moderálás (minden automatikusan jóváhagyva)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:118
 msgid "visualEditing.noOpenComments"
 msgstr ""
 
@@ -10856,7 +10881,7 @@ msgstr "Nincs \"{debouncedQuery}\" keresésnek megfelelő plugin."
 msgid "No public URL available"
 msgstr "Nincs elérhető nyilvános URL-cím"
 
-#: packages/admin/src/components/Dashboard.tsx:584
+#: packages/admin/src/components/Dashboard.tsx:733
 msgid "No recent activity"
 msgstr "Nincs friss tevékenység"
 
@@ -11075,17 +11100,17 @@ msgid "On"
 msgstr "Be"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.onQuote"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.onField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:131
 msgid "visualEditing.onBlock"
 msgstr ""
 
@@ -11156,7 +11181,7 @@ msgid "Open folder {0}"
 msgstr "{0} mappa megnyitása"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:73
+#: packages/admin/src/locales/server.ts:78
 msgid "visualEditing.openInAdmin"
 msgstr "Megnyitás az adminfelületen"
 
@@ -11333,6 +11358,10 @@ msgstr "Késésben · {lateness}"
 #: packages/admin/src/components/SeoPanel.tsx:295
 msgid "Overrides the page title in search engine results"
 msgstr "Felülírja az oldal címét a keresési találatokban"
+
+#: packages/admin/src/components/Dashboard.tsx:541
+msgid "Overview"
+msgstr ""
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1201
 #: packages/admin/src/lib/editor-sections.ts:33
@@ -12006,7 +12035,7 @@ msgid "Publication date"
 msgstr "Publikálás dátuma"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:61
+#: packages/admin/src/locales/server.ts:66
 msgid "visualEditing.publish"
 msgstr "Publikálás"
 
@@ -12028,7 +12057,7 @@ msgid "Publish changes?"
 msgstr "Publikálod a módosításokat?"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:68
+#: packages/admin/src/locales/server.ts:73
 msgid "visualEditing.publishFailed"
 msgstr "A publikálás sikertelen. Ellenőrizd a jogosultságaidat, és próbáld újra."
 
@@ -12045,22 +12074,22 @@ msgstr "Publikálod most?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Tartalom publikálása, közzétételének visszavonása, ütemezése és ütemezésének törlése"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:81
+msgid "visualEditing.published"
+msgstr "Publikálva"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1076
 #: packages/admin/src/components/ContentList.tsx:1087
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
-#: packages/admin/src/components/Dashboard.tsx:527
+#: packages/admin/src/components/Dashboard.tsx:664
 #: packages/admin/src/components/revisions/RevisionList.tsx:268
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1991
 msgid "Published"
-msgstr "Publikálva"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:76
-msgid "visualEditing.published"
 msgstr "Publikálva"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12109,7 +12138,7 @@ msgid "Publishing summary"
 msgstr "Publikálási összesítő"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:62
+#: packages/admin/src/locales/server.ts:67
 msgid "visualEditing.publishing"
 msgstr "Publikálás…"
 
@@ -12248,7 +12277,7 @@ msgstr "Keresőindex és gyorsítótárak újraépítése"
 msgid "Receipt digest"
 msgstr "Bizonylat ellenőrzőösszege"
 
-#: packages/admin/src/components/Dashboard.tsx:578
+#: packages/admin/src/components/Dashboard.tsx:728
 msgid "Recent Activity"
 msgstr "Legutóbbi tevékenység"
 
@@ -12334,7 +12363,7 @@ msgid "Referenced favicon unavailable."
 msgstr "A hivatkozott favicon nem érhető el."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:67
+#: packages/admin/src/locales/server.ts:72
 msgid "visualEditing.refreshPage"
 msgstr "Oldal frissítése"
 
@@ -12346,7 +12375,7 @@ msgstr "Állapot frissítése"
 msgid "Refresh status before continuing."
 msgstr "A folytatás előtt frissítsd az állapotot."
 
-#: packages/admin/src/components/Dashboard.tsx:315
+#: packages/admin/src/components/Dashboard.tsx:397
 msgid "Refresh the page or try again."
 msgstr "Frissítsd az oldalt, vagy próbáld újra."
 
@@ -12428,7 +12457,7 @@ msgid "Reloading the plan…"
 msgstr "Terv újratöltése…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:94
+#: packages/admin/src/locales/server.ts:99
 msgid "visualEditing.removeImage"
 msgstr "Eltávolítás"
 
@@ -12696,7 +12725,7 @@ msgid "Repeating group of fields"
 msgstr "Ismétlődő mezőcsoport"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:92
+#: packages/admin/src/locales/server.ts:97
 msgid "visualEditing.replaceImage"
 msgstr "Csere"
 
@@ -12798,7 +12827,7 @@ msgid "Replacing original..."
 msgstr "Eredeti cseréje..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:117
+#: packages/admin/src/locales/server.ts:122
 msgid "visualEditing.reply"
 msgstr ""
 
@@ -12943,7 +12972,7 @@ msgid "Resize settings panel"
 msgstr "Beállításpanel átméretezése"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:118
+#: packages/admin/src/locales/server.ts:123
 msgid "visualEditing.resolve"
 msgstr ""
 
@@ -13325,7 +13354,7 @@ msgid "Save draft"
 msgstr "Vázlat mentése"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:84
+#: packages/admin/src/locales/server.ts:89
 msgid "visualEditing.saveFailed"
 msgstr "A mentés sikertelen"
 
@@ -13356,7 +13385,7 @@ msgid "Save Settings"
 msgstr "Beállítások mentése"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:83
+#: packages/admin/src/locales/server.ts:88
 msgid "visualEditing.saved"
 msgstr "Mentve"
 
@@ -13405,7 +13434,7 @@ msgid "Saving..."
 msgstr "Mentés..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:82
+#: packages/admin/src/locales/server.ts:87
 msgid "visualEditing.saving"
 msgstr "Mentés…"
 
@@ -13460,7 +13489,7 @@ msgstr "Ütemezve"
 msgid "Scheduled changes"
 msgstr "Ütemezett módosítások"
 
-#: packages/admin/src/components/Dashboard.tsx:171
+#: packages/admin/src/components/Dashboard.tsx:234
 msgid "Scheduled content was not published"
 msgstr "Az ütemezett tartalom nem jelent meg"
 
@@ -13478,7 +13507,7 @@ msgstr "Ütemezve: {0}"
 msgid "Scheduled publication"
 msgstr "Ütemezett publikálás"
 
-#: packages/admin/src/components/Dashboard.tsx:235
+#: packages/admin/src/components/Dashboard.tsx:317
 msgid "Scheduled publishing needs attention"
 msgstr "Az ütemezett publikálás beavatkozást igényel"
 
@@ -13983,6 +14012,11 @@ msgstr "Táblázat kijelölése"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:560
 msgid "Select text and press Comment, or comment on the whole entry."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:148
+msgid "visualEditing.selectionOneParagraph"
 msgstr ""
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
@@ -14847,7 +14881,7 @@ msgstr "Állapot"
 msgid "Status code"
 msgstr "Állapotkód"
 
-#: packages/admin/src/components/Dashboard.tsx:631
+#: packages/admin/src/components/Dashboard.tsx:800
 msgid "Status: {status}"
 msgstr "Állapot: {status}"
 
@@ -15140,6 +15174,16 @@ msgstr "Szövegformázás"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:569
 msgid "Text here can’t take a comment"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:152
+msgid "visualEditing.selectionUnsupported"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:144
+msgid "visualEditing.selectionTooLong"
 msgstr ""
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:561
@@ -15653,6 +15697,11 @@ msgstr "Ez a következőket is eltávolítja:"
 msgid "This block can’t take a comment yet"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:156
+msgid "visualEditing.selectionUnkeyed"
+msgstr ""
+
 #: packages/admin/src/components/BlocksField.tsx:1784
 msgid "This block cannot be edited because its stored definition is unavailable."
 msgstr "Ez a blokk nem szerkeszthető, mert a tárolt definíciója nem érhető el."
@@ -16051,7 +16100,7 @@ msgstr "Ez a weboldal nem fogadhat importot"
 msgid "This site has no content yet, so it can receive an import. Choose a .emdash package file. It is checked in your browser and uploaded in parts; nothing on this site changes until you review and confirm the import."
 msgstr "Ezen a weboldalon még nincs tartalom, ezért fogadhat importot. Válassz egy .emdash csomagfájlt. A böngésző ellenőrzi, és részletekben feltölti; a weboldalon semmi sem változik, amíg át nem tekinted és jóvá nem hagyod az importálást."
 
-#: packages/admin/src/components/Dashboard.tsx:281
+#: packages/admin/src/components/Dashboard.tsx:363
 msgid "This site has no content yet, so you can import a .emdash package exported from another EmDash site."
 msgstr "Ezen a weboldalon még nincs tartalom, ezért importálhatsz egy másik EmDash-weboldalról exportált .emdash csomagot."
 
@@ -16557,7 +16606,7 @@ msgid "Unknown role"
 msgstr "Ismeretlen szerepkör"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:122
+#: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.unknownUser"
 msgstr ""
 
@@ -16581,7 +16630,7 @@ msgid "Unnamed passkey"
 msgstr "Névtelen passkey"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:123
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
@@ -16614,7 +16663,7 @@ msgid "Unpublished"
 msgstr "Nincs publikálva"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:77
+#: packages/admin/src/locales/server.ts:82
 msgid "visualEditing.unpublishedChanges"
 msgstr "Nem publikált módosítások"
 
@@ -16627,7 +16676,7 @@ msgid "Unresolved assignment"
 msgstr "Feloldatlan hozzárendelés"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:81
+#: packages/admin/src/locales/server.ts:86
 msgid "visualEditing.unsaved"
 msgstr "Nincs mentve"
 
@@ -16660,7 +16709,7 @@ msgid "Until {0}"
 msgstr "Eddig: {0}"
 
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/Dashboard.tsx:598
+#: packages/admin/src/components/Dashboard.tsx:742
 #: packages/admin/src/components/MediaUsedIn.tsx:320
 msgid "Untitled"
 msgstr "Cím nélküli"
@@ -16770,7 +16819,7 @@ msgid "Updating..."
 msgstr "Frissítés..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:93
+#: packages/admin/src/locales/server.ts:98
 msgid "visualEditing.uploadImage"
 msgstr "Feltöltés"
 
@@ -16832,7 +16881,7 @@ msgstr "Tölts fel ide fájlokat, vagy helyezz át ide médiát a Média részle
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "Tölts fel képeket, videókat és dokumentumokat, hogy az újrafelhasználható médiaelemek egy helyen legyenek."
 
-#: packages/admin/src/components/Dashboard.tsx:356
+#: packages/admin/src/components/Dashboard.tsx:479
 msgid "Upload Media"
 msgstr "Média feltöltése"
 
@@ -16880,7 +16929,7 @@ msgid "Uploading"
 msgstr "Feltöltés"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:100
+#: packages/admin/src/locales/server.ts:105
 msgid "visualEditing.uploadingFile"
 msgstr "{filename} feltöltése…"
 
@@ -17600,12 +17649,12 @@ msgid "Working…"
 msgstr "Feldolgozás…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:119
 msgid "visualEditing.newComment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:116
+#: packages/admin/src/locales/server.ts:121
 msgid "visualEditing.writeReply"
 msgstr ""
 
