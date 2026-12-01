@@ -374,7 +374,7 @@ msgstr "{0, plural, one {# quan hệ mà loại nội dung này tham gia} other 
 #. placeholder {1}: state.columns
 #: packages/admin/src/components/editor/TableControls.tsx:190
 #: packages/admin/src/components/editor/TableControls.tsx:223
-#: packages/admin/src/components/PortableTextEditor.tsx:4359
+#: packages/admin/src/components/PortableTextEditor.tsx:4378
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# hàng} other {# hàng}} × {1, plural, one {# cột} other {# cột}} đã chọn"
 
@@ -649,8 +649,8 @@ msgstr "Đã cập nhật {added} · {0} thất bại"
 msgid "{base} to: {0}"
 msgstr "{base} tới: {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2066
-#: packages/admin/src/components/PortableTextEditor.tsx:2078
+#: packages/admin/src/components/PortableTextEditor.tsx:2085
+#: packages/admin/src/components/PortableTextEditor.tsx:2097
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, one {# ký tự} other {# ký tự}}"
 
@@ -1015,8 +1015,8 @@ msgstr "{position} trên {total}"
 msgid "{previewRows} × {previewColumns} table"
 msgstr "Bảng {previewRows} × {previewColumns}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2068
-#: packages/admin/src/components/PortableTextEditor.tsx:2079
+#: packages/admin/src/components/PortableTextEditor.tsx:2087
+#: packages/admin/src/components/PortableTextEditor.tsx:2098
 msgid "{readingTime, plural, one {# min read} other {# min read}}"
 msgstr "{readingTime, plural, one {# phút đọc} other {# phút đọc}}"
 
@@ -1045,7 +1045,7 @@ msgstr "Bảng {row} × {column}"
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {Đã xoá hàng} other {Đã xoá # hàng}}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2373
+#: packages/admin/src/components/PortableTextEditor.tsx:2392
 msgid "{rows} × {columns} table pasted"
 msgstr "Đã dán bảng {rows} × {columns}"
 
@@ -1165,8 +1165,8 @@ msgstr "{when}, Đã xuất bản, {author}"
 msgid "{widgetType} in {areaName}"
 msgstr "{widgetType} trong {areaName}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2064
-#: packages/admin/src/components/PortableTextEditor.tsx:2077
+#: packages/admin/src/components/PortableTextEditor.tsx:2083
+#: packages/admin/src/components/PortableTextEditor.tsx:2096
 msgid "{words, plural, one {# word} other {# words}}"
 msgstr "{words, plural, one {# từ} other {# từ}}"
 
@@ -1585,7 +1585,7 @@ msgstr "Thêm"
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
 #: packages/admin/src/components/ContentList.tsx:719
-#: packages/admin/src/components/PortableTextEditor.tsx:1660
+#: packages/admin/src/components/PortableTextEditor.tsx:1661
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
 msgid "Add {0}"
@@ -1666,12 +1666,12 @@ msgstr "Thêm tác giả"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4821
+#: packages/admin/src/components/PortableTextEditor.tsx:4840
 msgid "Add caption"
 msgstr "Thêm chú thích"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4372
+#: packages/admin/src/components/PortableTextEditor.tsx:4391
 msgid "Add column after"
 msgstr "Thêm cột phía sau"
 
@@ -1734,7 +1734,7 @@ msgid "Add images to gallery"
 msgstr "Thêm ảnh vào thư viện ảnh"
 
 #: packages/admin/src/components/BlockListField.tsx:900
-#: packages/admin/src/components/PortableTextEditor.tsx:1660
+#: packages/admin/src/components/PortableTextEditor.tsx:1661
 msgid "Add item"
 msgstr "Thêm mục"
 
@@ -1754,9 +1754,9 @@ msgstr "Thêm mục bên dưới"
 msgid "Add item to {label}"
 msgstr "Thêm mục vào {label}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3982
-#: packages/admin/src/components/PortableTextEditor.tsx:4814
-#: packages/admin/src/components/PortableTextEditor.tsx:5263
+#: packages/admin/src/components/PortableTextEditor.tsx:4001
+#: packages/admin/src/components/PortableTextEditor.tsx:4833
+#: packages/admin/src/components/PortableTextEditor.tsx:5282
 msgid "Add link"
 msgstr "Thêm liên kết"
 
@@ -1782,7 +1782,7 @@ msgstr "Thêm thư mục mới"
 msgid "Add noindex meta tag"
 msgstr "Thêm thẻ meta noindex"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2453
+#: packages/admin/src/components/PortableTextEditor.tsx:2472
 msgid "Add one or more link buttons"
 msgstr "Thêm một hoặc nhiều nút liên kết"
 
@@ -1804,7 +1804,7 @@ msgid "Add row above"
 msgstr "Thêm hàng phía trên"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4365
+#: packages/admin/src/components/PortableTextEditor.tsx:4384
 msgid "Add row below"
 msgstr "Thêm hàng bên dưới"
 
@@ -1960,7 +1960,7 @@ msgid "Administrator"
 msgstr "Quản lý"
 
 #: packages/admin/src/components/BlocksField.tsx:2451
-#: packages/admin/src/components/PortableTextEditor.tsx:508
+#: packages/admin/src/components/PortableTextEditor.tsx:509
 msgid "Advanced"
 msgstr "Nâng cao"
 
@@ -2003,25 +2003,25 @@ msgid "Agent-callable MCP tools"
 msgstr "Công cụ MCP mà tác nhân có thể gọi"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:181
-#: packages/admin/src/components/PortableTextEditor.tsx:4260
+#: packages/admin/src/components/PortableTextEditor.tsx:4279
 msgid "Align"
 msgstr "Căn chỉnh"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5437
+#: packages/admin/src/components/PortableTextEditor.tsx:5456
 msgid "Align center"
 msgstr "Căn giữa"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5429
+#: packages/admin/src/components/PortableTextEditor.tsx:5448
 msgid "Align left"
 msgstr "Căn trái"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5445
+#: packages/admin/src/components/PortableTextEditor.tsx:5464
 msgid "Align right"
 msgstr "Căn phải"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:726
-#: packages/admin/src/components/PortableTextEditor.tsx:4795
+#: packages/admin/src/components/PortableTextEditor.tsx:4814
 msgid "Alignment"
 msgstr "Căn chỉnh"
 
@@ -2134,7 +2134,7 @@ msgstr "Xoá cả quan hệ mà trường này sử dụng"
 msgid "Also match the byline linked to an entry's author when it has none assigned."
 msgstr "Bao gồm cả tác giả được liên kết với người tạo mục khi mục chưa được gán tác giả."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:381
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:469
 msgid "Also requested, but not available to your role:"
 msgstr "Bạn không thể cấp quyền cho những mục này:"
 
@@ -2147,8 +2147,8 @@ msgstr "Văn bản thay thế"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
 #: packages/admin/src/components/MediaLibrary.tsx:1153
-#: packages/admin/src/components/PortableTextEditor.tsx:4726
-#: packages/admin/src/components/PortableTextEditor.tsx:4792
+#: packages/admin/src/components/PortableTextEditor.tsx:4745
+#: packages/admin/src/components/PortableTextEditor.tsx:4811
 msgid "Alt text"
 msgstr "Văn bản thay thế"
 
@@ -2354,7 +2354,7 @@ msgid "Applies to every collection. Sections a collection doesn't use are skippe
 msgstr "Áp dụng cho mọi bộ sưu tập. Những phần mà bộ sưu tập không dùng sẽ được bỏ qua."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:611
-#: packages/admin/src/components/PortableTextEditor.tsx:5528
+#: packages/admin/src/components/PortableTextEditor.tsx:5547
 msgid "Apply"
 msgstr "Áp dụng"
 
@@ -2362,8 +2362,8 @@ msgstr "Áp dụng"
 msgid "Apply changes"
 msgstr "Áp dụng thay đổi"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3956
-#: packages/admin/src/components/PortableTextEditor.tsx:4767
+#: packages/admin/src/components/PortableTextEditor.tsx:3975
+#: packages/admin/src/components/PortableTextEditor.tsx:4786
 msgid "Apply link"
 msgstr "Áp dụng liên kết"
 
@@ -2530,15 +2530,15 @@ msgstr "Tác giả"
 msgid "Author Mapping"
 msgstr "Ghép tác giả"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:230
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:307
 msgid "Authorization denied"
 msgstr "Đã từ chối cấp quyền"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:153
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:230
 msgid "Authorization failed"
 msgstr "Cấp quyền thất bại"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:296
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:374
 msgid "Authorize"
 msgstr "Cấp quyền"
 
@@ -2546,7 +2546,7 @@ msgstr "Cấp quyền"
 msgid "Authorize device"
 msgstr "Cấp quyền cho thiết bị"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:209
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:286
 msgid "Authorize Device"
 msgstr "Cấp quyền cho thiết bị"
 
@@ -2554,7 +2554,7 @@ msgstr "Cấp quyền cho thiết bị"
 msgid "Authorized approvers"
 msgstr "Người duyệt được uỷ quyền"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:296
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:374
 msgid "Authorizing..."
 msgstr "Đang cấp quyền..."
 
@@ -2723,7 +2723,7 @@ msgstr "Số bản sao lưu cần giữ"
 msgid "Bash"
 msgstr "Bash"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:506
+#: packages/admin/src/components/PortableTextEditor.tsx:507
 msgid "Basic blocks"
 msgstr "Khối cơ bản"
 
@@ -2791,8 +2791,8 @@ msgstr "Vấn đề cần giải quyết"
 msgid "Blocks"
 msgstr "Khối"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3703
-#: packages/admin/src/components/PortableTextEditor.tsx:5297
+#: packages/admin/src/components/PortableTextEditor.tsx:3722
+#: packages/admin/src/components/PortableTextEditor.tsx:5316
 msgid "Bold"
 msgstr "Đậm"
 
@@ -2856,17 +2856,17 @@ msgid "Build provenance verified"
 msgstr "Đã xác minh nguồn gốc bản dựng"
 
 #: packages/admin/src/components/editor/blockTypes.ts:93
-#: packages/admin/src/components/PortableTextEditor.tsx:549
-#: packages/admin/src/components/PortableTextEditor.tsx:5354
+#: packages/admin/src/components/PortableTextEditor.tsx:550
+#: packages/admin/src/components/PortableTextEditor.tsx:5373
 msgid "Bullet List"
 msgstr "Danh sách gạch đầu dòng"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2470
+#: packages/admin/src/components/PortableTextEditor.tsx:2489
 msgid "button"
 msgstr "nút"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2451
-#: packages/admin/src/components/PortableTextEditor.tsx:2469
+#: packages/admin/src/components/PortableTextEditor.tsx:2470
+#: packages/admin/src/components/PortableTextEditor.tsx:2488
 msgid "Buttons"
 msgstr "Nút"
 
@@ -2996,10 +2996,10 @@ msgstr ""
 #: packages/admin/src/components/MenuEditor.tsx:664
 #: packages/admin/src/components/MenuEditor.tsx:895
 #: packages/admin/src/components/MenuList.tsx:238
-#: packages/admin/src/components/PortableTextEditor.tsx:1458
-#: packages/admin/src/components/PortableTextEditor.tsx:4738
-#: packages/admin/src/components/PortableTextEditor.tsx:4764
-#: packages/admin/src/components/PortableTextEditor.tsx:5512
+#: packages/admin/src/components/PortableTextEditor.tsx:1459
+#: packages/admin/src/components/PortableTextEditor.tsx:4757
+#: packages/admin/src/components/PortableTextEditor.tsx:4783
+#: packages/admin/src/components/PortableTextEditor.tsx:5531
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
 #: packages/admin/src/components/Redirects.tsx:306
 #: packages/admin/src/components/RelationDialog.tsx:72
@@ -3112,8 +3112,8 @@ msgstr "Đã gộp ô"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:57
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:277
-#: packages/admin/src/components/PortableTextEditor.tsx:4264
-#: packages/admin/src/components/PortableTextEditor.tsx:4385
+#: packages/admin/src/components/PortableTextEditor.tsx:4283
+#: packages/admin/src/components/PortableTextEditor.tsx:4404
 msgid "Center"
 msgstr "Chính giữa"
 
@@ -3311,11 +3311,11 @@ msgstr "Kiểm tra email của bạn"
 msgid "Checking {urlInput}..."
 msgstr "Đang kiểm tra {urlInput}..."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:188
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:265
 msgid "Checking authentication..."
 msgstr "Đang kiểm tra xác thực..."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:340
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:428
 msgid "Checking code..."
 msgstr "Đang kiểm tra mã..."
 
@@ -3527,7 +3527,7 @@ msgstr "Xoá mục đã hoàn tất"
 msgid "Clear filters"
 msgstr "Xoá bộ lọc"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4274
+#: packages/admin/src/components/PortableTextEditor.tsx:4293
 msgid "Clear formatting"
 msgstr "Xoá định dạng"
 
@@ -3640,8 +3640,8 @@ msgid "Code"
 msgstr "Mã"
 
 #: packages/admin/src/components/editor/blockTypes.ts:117
-#: packages/admin/src/components/PortableTextEditor.tsx:579
-#: packages/admin/src/components/PortableTextEditor.tsx:5396
+#: packages/admin/src/components/PortableTextEditor.tsx:580
+#: packages/admin/src/components/PortableTextEditor.tsx:5415
 msgid "Code Block"
 msgstr "Khối mã"
 
@@ -3705,7 +3705,7 @@ msgid "Collections created:"
 msgstr "Bộ sưu tập đã tạo:"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4370
+#: packages/admin/src/components/PortableTextEditor.tsx:4389
 msgid "Column added after"
 msgstr "Đã thêm cột phía sau"
 
@@ -3721,7 +3721,7 @@ msgstr "Đã giảm độ rộng cột"
 msgid "Column width increased"
 msgstr "Đã tăng độ rộng cột"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2373
+#: packages/admin/src/components/PortableTextEditor.tsx:2392
 msgid "Column width resized"
 msgstr "Đã đổi độ rộng cột"
 
@@ -3758,8 +3758,8 @@ msgstr "Bình luận"
 #: packages/admin/src/components/editorial/MarginComments.tsx:660
 #: packages/admin/src/components/editorial/MarginComments.tsx:662
 #: packages/admin/src/components/editorial/MarginComments.tsx:1155
-#: packages/admin/src/components/PortableTextEditor.tsx:3933
-#: packages/admin/src/components/PortableTextEditor.tsx:3995
+#: packages/admin/src/components/PortableTextEditor.tsx:3952
+#: packages/admin/src/components/PortableTextEditor.tsx:4014
 msgctxt "editorial comment"
 msgid "Comment"
 msgstr ""
@@ -4089,7 +4089,7 @@ msgid "Continue Import"
 msgstr "Tiếp tục nhập"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:203
-#: packages/admin/src/components/PortableTextEditor.tsx:5371
+#: packages/admin/src/components/PortableTextEditor.tsx:5390
 msgid "Continue numbering"
 msgstr "Tiếp tục đánh số"
 
@@ -4192,11 +4192,11 @@ msgstr "Đang sao chép tệp thư viện"
 msgid "Could not add {singularLower}"
 msgstr "Không thể thêm {singularLower}"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:112
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:188
 msgid "Could not check this code"
 msgstr "Không thể kiểm tra mã này"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:346
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:434
 msgid "Could not check this code."
 msgstr "Không thể kiểm tra mã này."
 
@@ -4208,7 +4208,7 @@ msgstr "Không thể sao chép tự động. Vui lòng chọn URL ở trên và 
 msgid "Could not create {singularLower}"
 msgstr "Không thể tạo {singularLower}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3489
+#: packages/admin/src/components/PortableTextEditor.tsx:3508
 msgid "Could not insert section"
 msgstr "Không thể chèn mẫu"
 
@@ -4428,7 +4428,7 @@ msgstr "Tạo {singularLower}"
 msgid "Create a block type before adding a blocks field."
 msgstr "Hãy tạo một loại khối trước khi thêm trường khối."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:550
+#: packages/admin/src/components/PortableTextEditor.tsx:551
 msgid "Create a bullet list"
 msgstr "Tạo danh sách có dấu đầu dòng"
 
@@ -4441,7 +4441,7 @@ msgstr "Tạo {0} mới"
 msgid "Create a new {singularLabel}"
 msgstr "Tạo {singularLabel} mới"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:560
+#: packages/admin/src/components/PortableTextEditor.tsx:561
 msgid "Create a numbered list"
 msgstr "Tạo danh sách đánh số"
 
@@ -4799,7 +4799,7 @@ msgstr "Quyền đã khai báo"
 msgid "Decrease column width"
 msgstr "Giảm độ rộng cột"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2479
+#: packages/admin/src/components/PortableTextEditor.tsx:2498
 msgctxt "button style"
 msgid "Default"
 msgstr "Mặc định"
@@ -4994,7 +4994,7 @@ msgstr "Xoá thư mục"
 msgid "Delete gallery"
 msgstr "Xoá thư viện ảnh"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4833
+#: packages/admin/src/components/PortableTextEditor.tsx:4852
 msgid "Delete image"
 msgstr "Xoá ảnh"
 
@@ -5165,7 +5165,7 @@ msgstr "Hạ vai trò tài khoản?"
 msgid "Demoting..."
 msgstr "Đang hạ vai trò..."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:304
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:392
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:108
 msgid "Deny"
 msgstr "Từ chối"
@@ -5180,7 +5180,7 @@ msgid "visualEditing.altTextPlaceholder"
 msgstr "Mô tả hình ảnh"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:523
-#: packages/admin/src/components/PortableTextEditor.tsx:4727
+#: packages/admin/src/components/PortableTextEditor.tsx:4746
 msgid "Describe the image"
 msgstr "Mô tả hình ảnh"
 
@@ -5235,11 +5235,11 @@ msgstr ""
 msgid "Details"
 msgstr "Chi tiết"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:219
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:296
 msgid "Device authorized"
 msgstr "Đã cấp quyền cho thiết bị"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:260
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:337
 msgid "Device code"
 msgstr "Mã thiết bị"
 
@@ -5360,11 +5360,11 @@ msgstr "Bỏ qua gợi ý nhập"
 msgid "Dismiss save error"
 msgstr "Bỏ qua lỗi lưu"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3510
+#: packages/admin/src/components/PortableTextEditor.tsx:3529
 msgid "Dismiss section error"
 msgstr "Bỏ qua lỗi mẫu"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3477
+#: packages/admin/src/components/PortableTextEditor.tsx:3496
 msgid "Dismiss table paste error"
 msgstr "Bỏ qua lỗi dán bảng"
 
@@ -5406,7 +5406,7 @@ msgid "Distribute columns evenly"
 msgstr "Chia đều độ rộng các cột"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:49
-#: packages/admin/src/components/PortableTextEditor.tsx:589
+#: packages/admin/src/components/PortableTextEditor.tsx:590
 msgid "Divider"
 msgstr "Đường phân cách"
 
@@ -5572,7 +5572,7 @@ msgstr "Kéo thả hoặc bấm để chọn tệp (.xml)"
 msgid "Drag here to add"
 msgstr "Kéo vào đây để thêm"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1836
+#: packages/admin/src/components/PortableTextEditor.tsx:1837
 msgid "Drag to reorder"
 msgstr "Kéo để sắp xếp lại"
 
@@ -5704,7 +5704,7 @@ msgstr "Chỉnh sửa"
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
 #: packages/admin/src/components/ContentTypeList.tsx:384
-#: packages/admin/src/components/PortableTextEditor.tsx:1400
+#: packages/admin/src/components/PortableTextEditor.tsx:1401
 #: packages/admin/src/components/RelationFormPanel.tsx:128
 #: packages/admin/src/components/RelationList.tsx:183
 #: packages/admin/src/components/RelationsPanel.tsx:203
@@ -5758,7 +5758,7 @@ msgstr "Sửa trường tác giả"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4821
+#: packages/admin/src/components/PortableTextEditor.tsx:4840
 msgid "Edit caption"
 msgstr "Sửa chú thích"
 
@@ -5807,10 +5807,10 @@ msgstr "Sửa ảnh"
 msgid "Edit image {0}"
 msgstr "Sửa ảnh {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3982
-#: packages/admin/src/components/PortableTextEditor.tsx:4105
-#: packages/admin/src/components/PortableTextEditor.tsx:4814
-#: packages/admin/src/components/PortableTextEditor.tsx:5262
+#: packages/admin/src/components/PortableTextEditor.tsx:4001
+#: packages/admin/src/components/PortableTextEditor.tsx:4124
+#: packages/admin/src/components/PortableTextEditor.tsx:4833
+#: packages/admin/src/components/PortableTextEditor.tsx:5281
 msgid "Edit link"
 msgstr "Sửa liên kết"
 
@@ -6038,11 +6038,11 @@ msgid "Embed"
 msgstr "Nhúng"
 
 #. placeholder {0}: block.label
-#: packages/admin/src/components/PortableTextEditor.tsx:2583
+#: packages/admin/src/components/PortableTextEditor.tsx:2602
 msgid "Embed a {0}"
 msgstr "Nhúng {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:633
+#: packages/admin/src/components/PortableTextEditor.tsx:634
 msgid "Embed a page from another site"
 msgstr "Nhúng trang web khác"
 
@@ -6054,7 +6054,7 @@ msgstr "Mã nhúng"
 msgid "Embedded content"
 msgstr "Nội dung nhúng"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:509
+#: packages/admin/src/components/PortableTextEditor.tsx:510
 msgid "Embeds"
 msgstr "Nhúng"
 
@@ -6212,7 +6212,7 @@ msgstr "Nhập tên thư mục."
 msgid "Enter a full URL that starts with https:// or http://."
 msgstr "Nhập URL đầy đủ bắt đầu bằng https:// hoặc http://."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1212
+#: packages/admin/src/components/PortableTextEditor.tsx:1213
 msgid "Enter a full URL, such as https://example.com."
 msgstr "Nhập URL đầy đủ, ví dụ https://example.com."
 
@@ -6239,15 +6239,15 @@ msgstr "Hãy nhập giá trị tối đa không nhỏ hơn giá trị tối thi�
 msgid "Enter a name."
 msgstr "Nhập tên."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1197
+#: packages/admin/src/components/PortableTextEditor.tsx:1198
 msgid "Enter a number between {min} and {max}."
 msgstr "Nhập một số từ {min} đến {max}."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1199
+#: packages/admin/src/components/PortableTextEditor.tsx:1200
 msgid "Enter a number of {max} or less."
 msgstr "Nhập một số không lớn hơn {max}."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1198
+#: packages/admin/src/components/PortableTextEditor.tsx:1199
 msgid "Enter a number of {min} or more."
 msgstr "Nhập một số không nhỏ hơn {min}."
 
@@ -6359,7 +6359,7 @@ msgstr "Nhập mật khẩu SMTP"
 msgid "Enter text..."
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:210
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:287
 msgid "Enter the code from your terminal"
 msgstr "Nhập mã từ cửa sổ dòng lệnh của bạn"
 
@@ -6369,7 +6369,7 @@ msgstr "Nhập tên miền vào ô bên dưới. EmDash sẽ kiểm tra xem tên
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:127
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:136
-#: packages/admin/src/components/PortableTextEditor.tsx:1443
+#: packages/admin/src/components/PortableTextEditor.tsx:1444
 msgid "Enter URL..."
 msgstr "Nhập URL..."
 
@@ -6432,7 +6432,7 @@ msgstr "Lỗi khi lưu mẫu"
 msgid "Error updating widget"
 msgstr "Lỗi khi cập nhật tiện ích"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1133
+#: packages/admin/src/components/PortableTextEditor.tsx:1134
 msgid "esc"
 msgstr "esc"
 
@@ -7810,16 +7810,16 @@ msgstr "Không thể đổi tên tệp sau khi tải lên"
 msgid "Files upload as soon as you add them."
 msgstr "Tệp sẽ tải lên ngay khi bạn thêm."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2481
+#: packages/admin/src/components/PortableTextEditor.tsx:2500
 msgctxt "button style"
 msgid "Fill"
 msgstr "Tô nền"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1215
+#: packages/admin/src/components/PortableTextEditor.tsx:1216
 msgid "Fill in at least one field."
 msgstr "Hãy điền ít nhất một trường."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1403
+#: packages/admin/src/components/PortableTextEditor.tsx:1404
 msgid "Fill in what this block shows."
 msgstr "Hãy điền nội dung mà khối này hiển thị."
 
@@ -7989,7 +7989,7 @@ msgstr "Để nhập đầy đủ, kể cả bản nháp và toàn bộ nội du
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "Để nhập tốt nhất, hãy cài đặt plugin <0>EmDash Exporter</0> trên trang web WordPress của bạn."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3919
+#: packages/admin/src/components/PortableTextEditor.tsx:3938
 msgid "Format selection"
 msgstr "Định dạng phần chọn"
 
@@ -8037,7 +8037,7 @@ msgstr "Toàn quyền quản trị"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:47
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:235
-#: packages/admin/src/components/PortableTextEditor.tsx:2531
+#: packages/admin/src/components/PortableTextEditor.tsx:2550
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:437
 msgid "Gallery"
 msgstr "Thư viện ảnh"
@@ -8203,37 +8203,37 @@ msgstr "Tiêu đề"
 
 #: packages/admin/src/components/editor/blockTypes.ts:85
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:33
-#: packages/admin/src/components/PortableTextEditor.tsx:544
+#: packages/admin/src/components/PortableTextEditor.tsx:545
 msgid "Heading 1"
 msgstr "Tiêu đề 1"
 
 #: packages/admin/src/components/editor/blockTypes.ts:86
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:34
-#: packages/admin/src/components/PortableTextEditor.tsx:545
+#: packages/admin/src/components/PortableTextEditor.tsx:546
 msgid "Heading 2"
 msgstr "Tiêu đề 2"
 
 #: packages/admin/src/components/editor/blockTypes.ts:87
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:35
-#: packages/admin/src/components/PortableTextEditor.tsx:546
+#: packages/admin/src/components/PortableTextEditor.tsx:547
 msgid "Heading 3"
 msgstr "Tiêu đề 3"
 
 #: packages/admin/src/components/editor/blockTypes.ts:88
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:36
-#: packages/admin/src/components/PortableTextEditor.tsx:615
+#: packages/admin/src/components/PortableTextEditor.tsx:616
 msgid "Heading 4"
 msgstr "Tiêu đề 4"
 
 #: packages/admin/src/components/editor/blockTypes.ts:89
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:37
-#: packages/admin/src/components/PortableTextEditor.tsx:616
+#: packages/admin/src/components/PortableTextEditor.tsx:617
 msgid "Heading 5"
 msgstr "Tiêu đề 5"
 
 #: packages/admin/src/components/editor/blockTypes.ts:90
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:38
-#: packages/admin/src/components/PortableTextEditor.tsx:617
+#: packages/admin/src/components/PortableTextEditor.tsx:618
 msgid "Heading 6"
 msgstr "Tiêu đề 6"
 
@@ -8333,7 +8333,7 @@ msgstr "Trang chủ"
 msgid "Hooks"
 msgstr "Hook"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2462
+#: packages/admin/src/components/PortableTextEditor.tsx:2481
 msgid "Horizontal"
 msgstr "Ngang"
 
@@ -8374,7 +8374,7 @@ msgstr "Cách tạo mật khẩu ứng dụng"
 #: packages/admin/src/components/editor/BlockMenu.tsx:50
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:38
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:51
-#: packages/admin/src/components/PortableTextEditor.tsx:622
+#: packages/admin/src/components/PortableTextEditor.tsx:623
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:502
 msgid "HTML"
 msgstr "HTML"
@@ -8454,7 +8454,7 @@ msgid "If you didn't request this, you can safely ignore this email."
 msgstr "Nếu bạn không yêu cầu việc này, bạn có thể yên tâm bỏ qua email này."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:51
-#: packages/admin/src/components/PortableTextEditor.tsx:632
+#: packages/admin/src/components/PortableTextEditor.tsx:633
 msgid "Iframe"
 msgstr "Iframe"
 
@@ -8470,7 +8470,7 @@ msgstr "Hình ảnh"
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
 #: packages/admin/src/components/FieldEditor.tsx:711
 #: packages/admin/src/components/FieldEditor.tsx:1708
-#: packages/admin/src/components/PortableTextEditor.tsx:2518
+#: packages/admin/src/components/PortableTextEditor.tsx:2537
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
 msgid "Image"
@@ -8492,7 +8492,7 @@ msgstr "Hình ảnh {0}"
 msgid "Image actions"
 msgstr "Thao tác với ảnh"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4692
+#: packages/admin/src/components/PortableTextEditor.tsx:4711
 msgid "Image controls"
 msgstr "Điều khiển ảnh"
 
@@ -8500,7 +8500,7 @@ msgstr "Điều khiển ảnh"
 msgid "Image from media library"
 msgstr "Ảnh từ thư viện"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5260
+#: packages/admin/src/components/PortableTextEditor.tsx:5279
 msgid "Image link"
 msgstr "Liên kết ảnh"
 
@@ -8522,7 +8522,7 @@ msgid "Image replaced."
 msgstr "Đã thay ảnh."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:392
-#: packages/admin/src/components/PortableTextEditor.tsx:4826
+#: packages/admin/src/components/PortableTextEditor.tsx:4845
 msgid "Image settings"
 msgstr "Cài đặt ảnh"
 
@@ -8754,54 +8754,54 @@ msgstr "Nội tuyến"
 msgid "Inline blocks use your site's styles. Your site removes scripts, style tags and style attributes, and empties iframes other than YouTube and Vimeo."
 msgstr "Khối nội tuyến dùng kiểu dáng trang web của bạn. Hệ thống sẽ loại bỏ script, thẻ style, thuộc tính style và các iframe không phải YouTube hay Vimeo."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3707
-#: packages/admin/src/components/PortableTextEditor.tsx:5329
+#: packages/admin/src/components/PortableTextEditor.tsx:3726
+#: packages/admin/src/components/PortableTextEditor.tsx:5348
 msgid "Inline Code"
 msgstr "Mã cùng dòng"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1460
+#: packages/admin/src/components/PortableTextEditor.tsx:1461
 msgid "Insert"
 msgstr "Chèn"
 
 #. placeholder {0}: block?.label || ""
-#: packages/admin/src/components/PortableTextEditor.tsx:1400
+#: packages/admin/src/components/PortableTextEditor.tsx:1401
 msgid "Insert {0}"
 msgstr "Chèn {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:570
+#: packages/admin/src/components/PortableTextEditor.tsx:571
 msgid "Insert a blockquote"
 msgstr "Chèn một đoạn trích dẫn"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:580
+#: packages/admin/src/components/PortableTextEditor.tsx:581
 msgid "Insert a code block"
 msgstr "Chèn một khối mã"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:590
+#: packages/admin/src/components/PortableTextEditor.tsx:591
 msgid "Insert a horizontal rule"
 msgstr "Chèn đường kẻ ngang"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2562
+#: packages/admin/src/components/PortableTextEditor.tsx:2581
 msgid "Insert a reusable section"
 msgstr "Chèn một mẫu dùng lại được"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:608
+#: packages/admin/src/components/PortableTextEditor.tsx:609
 msgid "Insert a table"
 msgstr "Chèn một bảng"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2519
+#: packages/admin/src/components/PortableTextEditor.tsx:2538
 msgid "Insert an image"
 msgstr "Chèn một ảnh"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2532
+#: packages/admin/src/components/PortableTextEditor.tsx:2551
 msgid "Insert an image gallery"
 msgstr "Chèn một thư viện ảnh"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1029
+#: packages/admin/src/components/PortableTextEditor.tsx:1030
 msgid "Insert block"
 msgstr "Chèn khối"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5276
-#: packages/admin/src/components/PortableTextEditor.tsx:5286
+#: packages/admin/src/components/PortableTextEditor.tsx:5295
+#: packages/admin/src/components/PortableTextEditor.tsx:5305
 msgid "Insert block after current block"
 msgstr "Chèn khối sau khối hiện tại"
 
@@ -8809,12 +8809,12 @@ msgstr "Chèn khối sau khối hiện tại"
 msgid "Insert block below"
 msgstr "Chèn khối bên dưới"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5410
+#: packages/admin/src/components/PortableTextEditor.tsx:5429
 msgid "Insert HTML"
 msgstr "Chèn HTML"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3613
-#: packages/admin/src/components/PortableTextEditor.tsx:5403
+#: packages/admin/src/components/PortableTextEditor.tsx:3632
+#: packages/admin/src/components/PortableTextEditor.tsx:5422
 msgid "Insert image"
 msgstr "Chèn ảnh"
 
@@ -8830,7 +8830,7 @@ msgstr "Chèn đoạn văn sau"
 msgid "Insert paragraph before"
 msgstr "Chèn đoạn văn trước"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:623
+#: packages/admin/src/components/PortableTextEditor.tsx:624
 msgid "Insert raw HTML"
 msgstr "Chèn HTML thô"
 
@@ -8843,7 +8843,7 @@ msgstr "Chèn mẫu"
 msgid "Insert table"
 msgstr "Chèn bảng"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3627
+#: packages/admin/src/components/PortableTextEditor.tsx:3646
 msgid "Insert video"
 msgstr "Chèn video"
 
@@ -8951,7 +8951,7 @@ msgstr "Mời thành viên đầu tiên vào nhóm"
 msgid "Invoke MCP tools from all enabled plugins"
 msgstr "Gọi công cụ MCP từ mọi plugin đang bật"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:410
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:498
 msgid "Invoke MCP tools from the {pluginId} plugin"
 msgstr "Gọi các công cụ MCP của plugin {pluginId}"
 
@@ -8983,14 +8983,14 @@ msgstr "Tiến trình này đã được khởi chạy từ một phiên làm vi
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3704
-#: packages/admin/src/components/PortableTextEditor.tsx:5305
+#: packages/admin/src/components/PortableTextEditor.tsx:3723
+#: packages/admin/src/components/PortableTextEditor.tsx:5324
 msgid "Italic"
 msgstr "Nghiêng"
 
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:1822
+#: packages/admin/src/components/PortableTextEditor.tsx:1823
 #: packages/admin/src/components/RepeaterField.tsx:268
 msgid "Item {0}"
 msgstr "Mục {0}"
@@ -9169,7 +9169,7 @@ msgstr "Ngang"
 msgid "Language"
 msgstr "Ngôn ngữ"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:544
+#: packages/admin/src/components/PortableTextEditor.tsx:545
 msgid "Large section heading"
 msgstr "Đề mục lớn"
 
@@ -9220,7 +9220,7 @@ msgstr "Dùng lần cuối {0}"
 msgid "Later entries weren't loaded. The range has more entries than the calendar can show."
 msgstr "Chưa tải các mục tiếp theo. Khoảng thời gian này có quá nhiều mục để hiển thị trên lịch."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2459
+#: packages/admin/src/components/PortableTextEditor.tsx:2478
 msgid "Layout"
 msgstr "Bố cục"
 
@@ -9251,8 +9251,8 @@ msgstr "Rời đi mà không lưu?"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:56
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:276
-#: packages/admin/src/components/PortableTextEditor.tsx:4263
-#: packages/admin/src/components/PortableTextEditor.tsx:4384
+#: packages/admin/src/components/PortableTextEditor.tsx:4282
+#: packages/admin/src/components/PortableTextEditor.tsx:4403
 msgid "Left"
 msgstr "Trái"
 
@@ -9274,7 +9274,7 @@ msgid "Limit"
 msgstr "Giới hạn"
 
 #: packages/admin/src/components/BlocksField.tsx:2345
-#: packages/admin/src/components/PortableTextEditor.tsx:5489
+#: packages/admin/src/components/PortableTextEditor.tsx:5508
 msgid "Link"
 msgstr "Liên kết"
 
@@ -9282,7 +9282,7 @@ msgstr "Liên kết"
 msgid "Link expired"
 msgstr "Liên kết đã hết hạn"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4083
+#: packages/admin/src/components/PortableTextEditor.tsx:4102
 msgid "Link options"
 msgstr "Tuỳ chọn liên kết"
 
@@ -9370,7 +9370,7 @@ msgstr "Liên kết tới"
 msgid "Links to {0}"
 msgstr "Liên kết tới {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2294
+#: packages/admin/src/components/PortableTextEditor.tsx:2313
 msgid "List"
 msgstr "Danh sách"
 
@@ -9468,7 +9468,7 @@ msgstr "Đang tải cấu hình..."
 msgid "Loading content..."
 msgstr "Đang tải nội dung..."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3440
+#: packages/admin/src/components/PortableTextEditor.tsx:3459
 msgid "Loading editor..."
 msgstr "Đang tải trình soạn thảo..."
 
@@ -9571,7 +9571,7 @@ msgstr "Đang tải tiện ích..."
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
 #: packages/admin/src/components/MediaLibrary.tsx:1254
 #: packages/admin/src/components/MediaUsedIn.tsx:245
-#: packages/admin/src/components/PortableTextEditor.tsx:1952
+#: packages/admin/src/components/PortableTextEditor.tsx:1971
 #: packages/admin/src/components/Redirects.tsx:867
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/SandboxedPluginPage.tsx:110
@@ -9817,7 +9817,7 @@ msgstr "Số thẻ tối đa"
 msgid "MDX"
 msgstr "MDX"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:507
+#: packages/admin/src/components/PortableTextEditor.tsx:508
 #: packages/admin/src/components/Settings.tsx:75
 #: packages/admin/src/components/settings/transfer/labels.ts:17
 #: packages/admin/src/components/settings/transfer/labels.ts:84
@@ -9921,7 +9921,7 @@ msgstr "Tính năng theo dõi nơi dùng tệp cần được kiểm tra"
 msgid "Media Write"
 msgstr "Ghi thư viện"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:545
+#: packages/admin/src/components/PortableTextEditor.tsx:546
 msgid "Medium section heading"
 msgstr "Đề mục vừa"
 
@@ -10043,7 +10043,7 @@ msgstr "Số khối tối thiểu"
 msgid "Minimum characters"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:616
+#: packages/admin/src/components/PortableTextEditor.tsx:617
 msgid "Minor section heading"
 msgstr "Đề mục rất nhỏ"
 
@@ -10096,7 +10096,7 @@ msgstr ""
 msgid "More actions for {0}"
 msgstr "Thêm thao tác cho {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4230
+#: packages/admin/src/components/PortableTextEditor.tsx:4249
 msgid "More formatting"
 msgstr "Thêm định dạng"
 
@@ -10660,7 +10660,7 @@ msgstr "Chưa có loại nội dung nào."
 msgid "No custom fields yet"
 msgstr "Chưa có trường tuỳ chỉnh nào"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4788
+#: packages/admin/src/components/PortableTextEditor.tsx:4807
 msgid "No description yet"
 msgstr "Chưa có mô tả"
 
@@ -10761,7 +10761,7 @@ msgid "No invite token provided"
 msgstr "Không tìm thấy mã mời"
 
 #: packages/admin/src/components/BlockListField.tsx:885
-#: packages/admin/src/components/PortableTextEditor.tsx:1745
+#: packages/admin/src/components/PortableTextEditor.tsx:1746
 #: packages/admin/src/components/RepeaterField.tsx:179
 #: packages/admin/src/components/settings/BackupSettings.tsx:298
 msgid "No items yet"
@@ -10917,7 +10917,7 @@ msgstr "Chưa có quan hệ nào"
 msgid "No relations yet."
 msgstr "Chưa có quan hệ nào."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1071
+#: packages/admin/src/components/PortableTextEditor.tsx:1072
 #: packages/admin/src/components/RepeaterField.tsx:434
 msgid "No results"
 msgstr "Không có kết quả"
@@ -10991,7 +10991,7 @@ msgid "Non-guest"
 msgstr "Không phải khách"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:275
-#: packages/admin/src/components/PortableTextEditor.tsx:4383
+#: packages/admin/src/components/PortableTextEditor.tsx:4402
 msgid "None"
 msgstr "Không có"
 
@@ -11080,8 +11080,8 @@ msgid "Number of posts to show per page on list views"
 msgstr "Số bài viết hiển thị trên mỗi trang ở dạng danh sách"
 
 #: packages/admin/src/components/editor/blockTypes.ts:101
-#: packages/admin/src/components/PortableTextEditor.tsx:559
-#: packages/admin/src/components/PortableTextEditor.tsx:5362
+#: packages/admin/src/components/PortableTextEditor.tsx:560
+#: packages/admin/src/components/PortableTextEditor.tsx:5381
 msgid "Numbered List"
 msgstr "Danh sách đánh số"
 
@@ -11138,7 +11138,7 @@ msgstr "Sau khi thiết lập xong, hãy tải lên gói .emdash đã xuất t�
 msgid "One"
 msgstr "Một"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:310
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:398
 msgid "Only authorize codes you recognize."
 msgstr "Chỉ cấp quyền cho mã do chính bạn yêu cầu."
 
@@ -11345,7 +11345,7 @@ msgstr ""
 msgid "Outline"
 msgstr "Dàn ý"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2480
+#: packages/admin/src/components/PortableTextEditor.tsx:2499
 msgctxt "button style"
 msgid "Outline"
 msgstr "Viền"
@@ -11413,7 +11413,7 @@ msgid "Pages"
 msgstr "Trang"
 
 #: packages/admin/src/components/editor/blockTypes.ts:80
-#: packages/admin/src/components/PortableTextEditor.tsx:537
+#: packages/admin/src/components/PortableTextEditor.tsx:538
 msgid "Paragraph"
 msgstr "Đoạn văn"
 
@@ -11532,7 +11532,7 @@ msgstr ""
 msgid "Paste an embed code or an https link…"
 msgstr "Dán mã nhúng hoặc liên kết https…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1403
+#: packages/admin/src/components/PortableTextEditor.tsx:1404
 msgid "Paste the address of what to embed."
 msgstr "Dán địa chỉ của nội dung cần nhúng."
 
@@ -11757,7 +11757,7 @@ msgstr "Cửa hàng plugin"
 msgid "Plugin MCP access updated"
 msgstr "Đã cập nhật quyền truy cập MCP của plugin"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:409
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:497
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:97
 msgid "Plugin MCP Tools"
 msgstr "Gọi công cụ MCP từ plugin"
@@ -12170,9 +12170,9 @@ msgid "Quick create names the relationship after this field and this collection,
 msgstr "Tạo nhanh sẽ tự động đặt tên quan hệ theo trường và bộ sưu tập này, áp dụng giới hạn số lượng từ công tắc phía trên, đồng thời không giới hạn số mục liên kết ngược lại. Bạn có thể <0>tự tạo quan hệ</0> để tuỳ chỉnh slug, tên hiển thị của từng bên và cả hai giới hạn, sau đó chọn lại ở phía trên."
 
 #: packages/admin/src/components/editor/blockTypes.ts:109
-#: packages/admin/src/components/PortableTextEditor.tsx:569
-#: packages/admin/src/components/PortableTextEditor.tsx:2295
-#: packages/admin/src/components/PortableTextEditor.tsx:5388
+#: packages/admin/src/components/PortableTextEditor.tsx:570
+#: packages/admin/src/components/PortableTextEditor.tsx:2314
+#: packages/admin/src/components/PortableTextEditor.tsx:5407
 msgid "Quote"
 msgstr "Trích dẫn"
 
@@ -12330,7 +12330,7 @@ msgstr "Đã gửi liên kết khôi phục tới {0}"
 msgid "Redirect loop detected"
 msgstr "Phát hiện vòng lặp chuyển hướng"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:196
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:273
 msgid "Redirecting to login..."
 msgstr "Đang chuyển đến trang đăng nhập..."
 
@@ -12347,7 +12347,7 @@ msgstr "Chuyển hướng"
 msgid "Redirects that loop will be imported turned off"
 msgstr "Các chuyển hướng bị lặp sẽ được nhập ở trạng thái tắt"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5551
+#: packages/admin/src/components/PortableTextEditor.tsx:5570
 msgid "Redo"
 msgstr "Làm lại"
 
@@ -12479,7 +12479,7 @@ msgstr "Xoá"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:605
 #: packages/admin/src/components/ImageFieldRenderer.tsx:846
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
-#: packages/admin/src/components/PortableTextEditor.tsx:5524
+#: packages/admin/src/components/PortableTextEditor.tsx:5543
 #: packages/admin/src/components/settings/GeneralSettings.tsx:478
 #: packages/admin/src/components/settings/GeneralSettings.tsx:538
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
@@ -12554,14 +12554,14 @@ msgid "Remove image?"
 msgstr "Xoá ảnh?"
 
 #. placeholder {0}: index + 1
-#: packages/admin/src/components/PortableTextEditor.tsx:1861
+#: packages/admin/src/components/PortableTextEditor.tsx:1862
 #: packages/admin/src/components/RepeaterField.tsx:304
 msgid "Remove item {0}"
 msgstr "Xoá mục {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3960
-#: packages/admin/src/components/PortableTextEditor.tsx:4117
-#: packages/admin/src/components/PortableTextEditor.tsx:4760
+#: packages/admin/src/components/PortableTextEditor.tsx:3979
+#: packages/admin/src/components/PortableTextEditor.tsx:4136
+#: packages/admin/src/components/PortableTextEditor.tsx:4779
 msgid "Remove link"
 msgstr "Xoá liên kết"
 
@@ -12753,8 +12753,8 @@ msgstr "Thay thế"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:739
 #: packages/admin/src/components/ImageFieldRenderer.tsx:742
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
-#: packages/admin/src/components/PortableTextEditor.tsx:4782
-#: packages/admin/src/components/PortableTextEditor.tsx:4864
+#: packages/admin/src/components/PortableTextEditor.tsx:4801
+#: packages/admin/src/components/PortableTextEditor.tsx:4883
 #: packages/admin/src/components/SeoImageField.tsx:194
 #: packages/admin/src/components/SeoImageField.tsx:253
 msgid "Replace"
@@ -12782,7 +12782,7 @@ msgstr "Thay biến thể chế độ tối của {label}"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:373
 #: packages/admin/src/components/MediaDetailPanel.tsx:1819
 #: packages/admin/src/components/MediaDetailPanel.tsx:1942
-#: packages/admin/src/components/PortableTextEditor.tsx:4863
+#: packages/admin/src/components/PortableTextEditor.tsx:4882
 msgid "Replace image"
 msgstr "Thay hình ảnh"
 
@@ -13000,7 +13000,7 @@ msgid "Resolving publisher handle..."
 msgstr "Đang phân giải tên định danh của nhà phát hành..."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:209
-#: packages/admin/src/components/PortableTextEditor.tsx:5378
+#: packages/admin/src/components/PortableTextEditor.tsx:5397
 msgid "Restart numbering"
 msgstr "Đánh số lại từ đầu"
 
@@ -13202,14 +13202,14 @@ msgid "Rich text content"
 msgstr "Nội dung văn bản định dạng"
 
 #: packages/admin/src/components/FieldEditor.tsx:706
-#: packages/admin/src/components/PortableTextEditor.tsx:2783
+#: packages/admin/src/components/PortableTextEditor.tsx:2802
 msgid "Rich text editor"
 msgstr "Trình soạn thảo văn bản"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:58
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:278
-#: packages/admin/src/components/PortableTextEditor.tsx:4265
-#: packages/admin/src/components/PortableTextEditor.tsx:4386
+#: packages/admin/src/components/PortableTextEditor.tsx:4284
+#: packages/admin/src/components/PortableTextEditor.tsx:4405
 msgid "Right"
 msgstr "Phải"
 
@@ -13264,7 +13264,7 @@ msgid "Row added above"
 msgstr "Đã thêm hàng phía trên"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4363
+#: packages/admin/src/components/PortableTextEditor.tsx:4382
 msgid "Row added below"
 msgstr "Đã thêm hàng phía dưới"
 
@@ -13313,7 +13313,7 @@ msgstr "Nội dung mẫu"
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PortableTextEditor.tsx:1460
+#: packages/admin/src/components/PortableTextEditor.tsx:1461
 #: packages/admin/src/components/Redirects.tsx:313
 #: packages/admin/src/components/SaveButton.tsx:51
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
@@ -13325,7 +13325,7 @@ msgstr "Lưu"
 msgid "Save (Enter)"
 msgstr "Lưu (Enter)"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4741
+#: packages/admin/src/components/PortableTextEditor.tsx:4760
 msgid "Save alt text"
 msgstr "Lưu văn bản thay thế"
 
@@ -13778,7 +13778,7 @@ msgstr "Có thể tìm kiếm"
 msgid "Searching…"
 msgstr "Đang tìm…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2561
+#: packages/admin/src/components/PortableTextEditor.tsx:2580
 msgid "Section"
 msgstr "Mẫu"
 
@@ -13980,7 +13980,7 @@ msgstr "Chọn favicon"
 msgid "Select file"
 msgstr "Chọn tệp"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3641
+#: packages/admin/src/components/PortableTextEditor.tsx:3660
 msgid "Select gallery images"
 msgstr "Chọn ảnh cho thư viện ảnh"
 
@@ -13988,7 +13988,7 @@ msgstr "Chọn ảnh cho thư viện ảnh"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
 #: packages/admin/src/components/ImageFieldRenderer.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:237
-#: packages/admin/src/components/PortableTextEditor.tsx:3612
+#: packages/admin/src/components/PortableTextEditor.tsx:3631
 msgid "Select image"
 msgstr "Chọn ảnh"
 
@@ -14035,7 +14035,7 @@ msgid "Select up to 50 posts at a time."
 msgstr "Chọn tối đa 50 bài viết mỗi lần."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:237
-#: packages/admin/src/components/PortableTextEditor.tsx:3626
+#: packages/admin/src/components/PortableTextEditor.tsx:3645
 msgid "Select video"
 msgstr "Chọn video"
 
@@ -14044,7 +14044,7 @@ msgid "Select which content types to import."
 msgstr "Chọn các loại nội dung cần nhập."
 
 #: packages/admin/src/components/BlockKitFieldWidget.tsx:111
-#: packages/admin/src/components/PortableTextEditor.tsx:1960
+#: packages/admin/src/components/PortableTextEditor.tsx:1979
 #: packages/admin/src/components/RepeaterField.tsx:432
 msgid "Select..."
 msgstr "Chọn..."
@@ -14053,7 +14053,7 @@ msgstr "Chọn..."
 msgid "Selected {label}"
 msgstr "Đã chọn {label}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1062
+#: packages/admin/src/components/PortableTextEditor.tsx:1063
 msgid "Selected {selectedItemTitle}"
 msgstr "Đã chọn {selectedItemTitle}"
 
@@ -14076,7 +14076,7 @@ msgstr "Bài viết đã chọn"
 msgid "Selection"
 msgstr "Vùng chọn"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3919
+#: packages/admin/src/components/PortableTextEditor.tsx:3938
 msgid "Selection actions"
 msgstr ""
 
@@ -14433,7 +14433,7 @@ msgid "Sign up"
 msgstr "Đăng ký"
 
 #. placeholder {0}: user.email
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:223
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:300
 msgid "Signed in as {0}"
 msgstr "Đã đăng nhập với tên {0}"
 
@@ -14615,15 +14615,15 @@ msgstr "Đã sao chép slug vào bộ nhớ tạm"
 msgid "Slugs cannot be changed after the field is created."
 msgstr "Không thể đổi slug sau khi tạo trường."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:546
+#: packages/admin/src/components/PortableTextEditor.tsx:547
 msgid "Small section heading"
 msgstr "Đề mục nhỏ"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:615
+#: packages/admin/src/components/PortableTextEditor.tsx:616
 msgid "Smaller section heading"
 msgstr "Đề mục nhỏ hơn"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:617
+#: packages/admin/src/components/PortableTextEditor.tsx:618
 msgid "Smallest section heading"
 msgstr "Đề mục nhỏ nhất"
 
@@ -14832,13 +14832,13 @@ msgstr "Tự tạo trang và bài viết theo template, không dùng dữ liệu
 msgid "Start with the template’s example posts and pages. Recommended for new sites."
 msgstr "Bắt đầu với các bài viết và trang mẫu từ template. Khuyên dùng cho trang web mới."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:538
+#: packages/admin/src/components/PortableTextEditor.tsx:539
 msgid "Start writing with plain text"
 msgstr "Bắt đầu viết bằng văn bản thuần"
 
 #: packages/admin/src/components/ContentEditor.tsx:4248
 #: packages/admin/src/components/ContentEditor.tsx:4272
-#: packages/admin/src/components/PortableTextEditor.tsx:2283
+#: packages/admin/src/components/PortableTextEditor.tsx:2302
 msgid "Start writing, or type '/' for commands"
 msgstr "Bắt đầu viết, hoặc gõ '/' để xem lệnh"
 
@@ -14916,8 +14916,8 @@ msgstr "Bản sao lưu đã lưu"
 msgid "Stored per locale — each translation of a byline gets its own value."
 msgstr "Lưu theo từng ngôn ngữ — mỗi bản dịch của một tác giả có giá trị riêng."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3706
-#: packages/admin/src/components/PortableTextEditor.tsx:5321
+#: packages/admin/src/components/PortableTextEditor.tsx:3725
+#: packages/admin/src/components/PortableTextEditor.tsx:5340
 msgid "Strikethrough"
 msgstr "Gạch giữa từ"
 
@@ -14929,7 +14929,7 @@ msgstr "Cấu trúc"
 msgid "Structured"
 msgstr "Có cấu trúc"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2477
+#: packages/admin/src/components/PortableTextEditor.tsx:2496
 msgid "Style"
 msgstr "Kiểu"
 
@@ -14951,11 +14951,11 @@ msgstr "Trường con"
 msgid "Subscriber"
 msgstr "Thành viên đăng ký"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4244
+#: packages/admin/src/components/PortableTextEditor.tsx:4263
 msgid "Subscript"
 msgstr "Chữ nhỏ ở dưới"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4250
+#: packages/admin/src/components/PortableTextEditor.tsx:4269
 msgid "Superscript"
 msgstr "Chữ nhỏ ở trên"
 
@@ -15002,16 +15002,16 @@ msgstr "Trường hệ thống"
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
 #: packages/admin/src/components/editor/TableControls.tsx:31
 #: packages/admin/src/components/editor/TableControls.tsx:368
-#: packages/admin/src/components/PortableTextEditor.tsx:607
+#: packages/admin/src/components/PortableTextEditor.tsx:608
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
 msgstr "Bảng"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3454
+#: packages/admin/src/components/PortableTextEditor.tsx:3473
 msgid "Table cells accept text, links, and formatting only."
 msgstr "Ô trong bảng chỉ nhận văn bản, liên kết và định dạng."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4353
+#: packages/admin/src/components/PortableTextEditor.tsx:4372
 msgid "Table controls"
 msgstr "Điều khiển bảng"
 
@@ -15020,7 +15020,7 @@ msgid "Table deleted"
 msgstr "Đã xoá bảng"
 
 #: packages/admin/src/components/editor/TableControls.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:3342
+#: packages/admin/src/components/PortableTextEditor.tsx:3361
 msgid "Table inserted"
 msgstr "Đã chèn bảng"
 
@@ -15028,7 +15028,7 @@ msgstr "Đã chèn bảng"
 msgid "Table size"
 msgstr "Kích thước bảng"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3451
+#: packages/admin/src/components/PortableTextEditor.tsx:3470
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "Không thể dán bảng vào trong danh sách hoặc trích dẫn. Hãy dán bảng vào một đoạn văn riêng rồi thử lại."
 
@@ -15170,11 +15170,11 @@ msgid "test@example.com"
 msgstr "test@example.com"
 
 #: packages/admin/src/components/BlocksField.tsx:2344
-#: packages/admin/src/components/PortableTextEditor.tsx:2472
+#: packages/admin/src/components/PortableTextEditor.tsx:2491
 msgid "Text"
 msgstr "Văn bản"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5565
+#: packages/admin/src/components/PortableTextEditor.tsx:5584
 msgid "Text formatting"
 msgstr "Định dạng văn bản"
 
@@ -15276,7 +15276,7 @@ msgstr "Khoá truy cập sẽ được lưu trong trình quản lý mật khẩu
 msgid "The cropped image could not be created."
 msgstr "Không thể tạo ảnh đã cắt."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:231
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:308
 msgid "The device will not be granted access."
 msgstr "Thiết bị sẽ không được cấp quyền truy cập."
 
@@ -15733,7 +15733,7 @@ msgstr "Loại khối này không còn thêm được vào trường này, nên 
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr "Khối này thuộc phiên bản cũ và không thể khôi phục sau khi bạn xoá."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3277
+#: packages/admin/src/components/PortableTextEditor.tsx:3296
 msgid "This block was deleted, so your changes can't be saved."
 msgstr ""
 
@@ -15755,11 +15755,11 @@ msgstr "Trình duyệt này lưu toàn bộ gói vào bộ nhớ RAM cho đến 
 msgid "This cannot be undone"
 msgstr "Hành động này không thể hoàn tác"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:350
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:438
 msgid "This code has expired. Start the sign-in again from your terminal to get a new one."
 msgstr "Mã này đã hết hạn. Vui lòng đăng nhập lại từ terminal của bạn để nhận mã mới."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:348
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:436
 msgid "This code is invalid or has already been used."
 msgstr "Mã không hợp lệ hoặc đã được sử dụng."
 
@@ -15767,7 +15767,7 @@ msgstr "Mã không hợp lệ hoặc đã được sử dụng."
 msgid "This collection is defined in code. Some settings cannot be changed here. Edit your live.config.ts file to modify the schema."
 msgstr "Bộ sưu tập này được định nghĩa trong mã nguồn. Một số cài đặt không thể thay đổi tại đây. Hãy chỉnh sửa tệp live.config.ts để thay đổi cấu trúc dữ liệu."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3426
+#: packages/admin/src/components/PortableTextEditor.tsx:3445
 msgid "This content cannot be edited safely"
 msgstr "Không thể sửa nội dung này một cách an toàn"
 
@@ -15783,7 +15783,7 @@ msgstr "Chưa tải ngày này. Khoảng thời gian này có quá nhiều mục
 msgid "This deletes the thread and every reply in it. This action cannot be undone."
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:370
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:458
 msgid "This device is requesting permission to use:"
 msgstr "Thiết bị này đang yêu cầu quyền truy cập:"
 
@@ -15850,11 +15850,11 @@ msgstr "Lần xuất này lớn"
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "Phiên bản EmDash này không thể sửa trường này."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3409
+#: packages/admin/src/components/PortableTextEditor.tsx:3428
 msgid "This field contains table content that the editor cannot preserve. Update it through the API before editing or saving this content."
 msgstr "Trường này chứa nội dung bảng mà trình soạn thảo không thể giữ nguyên. Hãy cập nhật qua API trước khi sửa hoặc lưu nội dung này."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3428
+#: packages/admin/src/components/PortableTextEditor.tsx:3447
 msgid "This field contains unsupported Portable Text marks: <0>{markList}</0>. Remove them through the API before editing or saving this content."
 msgstr "Trường này chứa các mark Portable Text không được hỗ trợ: <0>{markList}</0>. Hãy xoá chúng qua API trước khi sửa hoặc lưu nội dung này."
 
@@ -15987,7 +15987,7 @@ msgstr "Gói này được tạo từ một phiên bản EmDash mới hơn hoặ
 msgid "This passkey is already registered on this device."
 msgstr "Khoá truy cập đã được đăng ký trên thiết bị này."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3447
+#: packages/admin/src/components/PortableTextEditor.tsx:3466
 msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "Dữ liệu dán quá lớn. Hãy dán ít ô hoặc ít văn bản hơn trong mỗi lần."
 
@@ -16064,12 +16064,12 @@ msgstr "Thao tác này huỷ đặt lịch và xuất bản ngay."
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr "Múi giờ đã lưu này không được nhận diện. Hãy chọn một gợi ý để ngày giờ hiển thị chính xác."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3492
+#: packages/admin/src/components/PortableTextEditor.tsx:3511
 msgid "This section contains table content that the editor cannot preserve. Update the section before inserting it."
 msgstr "Mẫu này chứa nội dung bảng mà trình soạn thảo không thể giữ nguyên. Hãy cập nhật mẫu trước khi chèn."
 
 #. placeholder {0}: sectionInsertErrorMarks.join(", ")
-#: packages/admin/src/components/PortableTextEditor.tsx:3494
+#: packages/admin/src/components/PortableTextEditor.tsx:3513
 msgid "This section contains unsupported Portable Text marks: <0>{0}</0>. Update the section before inserting it."
 msgstr "Mẫu này chứa các mark Portable Text không được hỗ trợ: <0>{0}</0>. Hãy cập nhật mẫu trước khi chèn."
 
@@ -16127,15 +16127,15 @@ msgstr "Trang web này được thiết lập kèm nội dung khởi tạo. Nó 
 msgid "This slug is reserved. Enter a different one."
 msgstr "Slug này đã được hệ thống bảo lưu. Vui lòng nhập slug khác."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3449
+#: packages/admin/src/components/PortableTextEditor.tsx:3468
 msgid "This spreadsheet data has invalid quoted cells. Fix the quotes or remove the tab separators and try again."
 msgstr "Dữ liệu bảng tính này có ô trích dẫn không hợp lệ. Hãy sửa dấu nháy hoặc xoá các dấu tab phân tách rồi thử lại."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3407
+#: packages/admin/src/components/PortableTextEditor.tsx:3426
 msgid "This table cannot be edited safely"
 msgstr "Không thể sửa bảng này một cách an toàn"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3453
+#: packages/admin/src/components/PortableTextEditor.tsx:3472
 msgid "This table has unsupported cell formatting, merged cells, or column widths. Paste it as plain text or simplify the table and try again."
 msgstr "Bảng này có định dạng ô, ô đã gộp hoặc độ rộng cột không được hỗ trợ. Hãy dán dưới dạng văn bản thuần hoặc đơn giản hoá bảng rồi thử lại."
 
@@ -16433,7 +16433,7 @@ msgstr "Hãy thử lại."
 msgid "Try again. If it keeps failing, check the server logs."
 msgstr "Hãy thử lại. Nếu vẫn lỗi, hãy kiểm tra nhật ký máy chủ."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:240
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:317
 msgid "Try another code"
 msgstr "Thử mã khác"
 
@@ -16465,9 +16465,9 @@ msgid "TSX"
 msgstr "TSX"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:162
-#: packages/admin/src/components/PortableTextEditor.tsx:4167
-#: packages/admin/src/components/PortableTextEditor.tsx:4169
 #: packages/admin/src/components/PortableTextEditor.tsx:4186
+#: packages/admin/src/components/PortableTextEditor.tsx:4188
+#: packages/admin/src/components/PortableTextEditor.tsx:4205
 msgid "Turn into"
 msgstr "Chuyển thành"
 
@@ -16534,11 +16534,11 @@ msgstr "Nhập chú thích cho video (tuỳ chọn)"
 msgid "Type mismatch ({0})"
 msgstr "Kiểu không khớp ({0})"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1130
+#: packages/admin/src/components/PortableTextEditor.tsx:1131
 msgid "Type to filter"
 msgstr "Gõ để lọc"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3566
+#: packages/admin/src/components/PortableTextEditor.tsx:3585
 msgid "Type to search"
 msgstr "Gõ để tìm"
 
@@ -16560,13 +16560,13 @@ msgstr "Không thể kết nối tới cửa hàng"
 msgid "Unassigned"
 msgstr "Chưa gán"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3705
-#: packages/admin/src/components/PortableTextEditor.tsx:5313
+#: packages/admin/src/components/PortableTextEditor.tsx:3724
+#: packages/admin/src/components/PortableTextEditor.tsx:5332
 msgid "Underline"
 msgstr "Gạch chân"
 
 #: packages/admin/src/components/block-field-undo.tsx:219
-#: packages/admin/src/components/PortableTextEditor.tsx:5544
+#: packages/admin/src/components/PortableTextEditor.tsx:5563
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:68
 msgid "Undo"
 msgstr "Hoàn tác"
@@ -16899,7 +16899,7 @@ msgstr "Tải tệp lên để lưu trữ tập trung các tài nguyên tái s�
 msgid "Upload not finished"
 msgstr "Tải lên chưa hoàn tất"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2548
+#: packages/admin/src/components/PortableTextEditor.tsx:2567
 msgid "Upload or choose a video"
 msgstr "Tải lên hoặc chọn một video"
 
@@ -16958,8 +16958,8 @@ msgstr "Đang tải video lên…"
 #: packages/admin/src/components/FieldEditor.tsx:1707
 #: packages/admin/src/components/MenuEditor.tsx:626
 #: packages/admin/src/components/MenuEditor.tsx:848
-#: packages/admin/src/components/PortableTextEditor.tsx:1442
-#: packages/admin/src/components/PortableTextEditor.tsx:2473
+#: packages/admin/src/components/PortableTextEditor.tsx:1443
+#: packages/admin/src/components/PortableTextEditor.tsx:2492
 msgid "URL"
 msgstr "URL"
 
@@ -17123,7 +17123,7 @@ msgstr "Dùng trong URL và endpoint API"
 msgid "Used to identify this section. Lowercase letters, numbers, and hyphens only."
 msgstr "Dùng để định danh mẫu này. Chỉ dùng chữ thường, số và dấu gạch ngang (-)."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:254
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:331
 #: packages/admin/src/components/Header.tsx:47
 #: packages/admin/src/components/Header.tsx:108
 #: packages/admin/src/components/users/UserList.tsx:97
@@ -17257,7 +17257,7 @@ msgstr "Phiên bản lúc {when}"
 msgid "Version restored"
 msgstr "Đã khôi phục phiên bản"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2463
+#: packages/admin/src/components/PortableTextEditor.tsx:2482
 msgid "Vertical"
 msgstr "Dọc"
 
@@ -17265,7 +17265,7 @@ msgstr "Dọc"
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
 #: packages/admin/src/components/MediaLibrary.tsx:923
 #: packages/admin/src/components/MediaPickerModal.tsx:407
-#: packages/admin/src/components/PortableTextEditor.tsx:2547
+#: packages/admin/src/components/PortableTextEditor.tsx:2566
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
 msgid "Video"
 msgstr "Video"
@@ -17729,7 +17729,7 @@ msgstr "Yoast/RankMath"
 msgid "You"
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:221
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:298
 msgid "You can close this page and return to your terminal."
 msgstr "Bạn có thể đóng trang này và quay lại cửa sổ dòng lệnh."
 
@@ -17740,6 +17740,10 @@ msgstr "Bạn có thể tạo và sửa nội dung của mình."
 #: packages/admin/src/components/WelcomeModal.tsx:49
 msgid "You can manage content, media, menus, and taxonomies."
 msgstr "Bạn có thể quản lý nội dung, thư viện, menu và phân loại."
+
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:384
+msgid "You can now authorize."
+msgstr ""
 
 #: packages/admin/src/components/BylineFormDialog.tsx:525
 msgid "You can still edit the fixed fields above. Saving will not touch any stored custom-field values."
@@ -17980,7 +17984,7 @@ msgstr "Bạn chỉ có quyền chỉnh sửa mục của mình khi còn ở tr�
 msgid "Your role can't edit this entry."
 msgstr "Bạn không có quyền chỉnh sửa mục này."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:375
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:463
 msgid "Your role does not permit any of the permissions this device requested."
 msgstr "Tài khoản của bạn không đủ quyền hạn theo yêu cầu của thiết bị này."
 

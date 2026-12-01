@@ -374,7 +374,7 @@ msgstr "{0, plural, one {# relação da qual este tipo de conteúdo participa} o
 #. placeholder {1}: state.columns
 #: packages/admin/src/components/editor/TableControls.tsx:190
 #: packages/admin/src/components/editor/TableControls.tsx:223
-#: packages/admin/src/components/PortableTextEditor.tsx:4359
+#: packages/admin/src/components/PortableTextEditor.tsx:4378
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# linha} other {# linhas}} × {1, plural, one {# coluna} other {# colunas}} selecionadas"
 
@@ -649,8 +649,8 @@ msgstr "{added} atualizados · {0} com falha"
 msgid "{base} to: {0}"
 msgstr "{base} para: {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2066
-#: packages/admin/src/components/PortableTextEditor.tsx:2078
+#: packages/admin/src/components/PortableTextEditor.tsx:2085
+#: packages/admin/src/components/PortableTextEditor.tsx:2097
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, one {# caractere} other {# caracteres}}"
 
@@ -1015,8 +1015,8 @@ msgstr "{position} de {total}"
 msgid "{previewRows} × {previewColumns} table"
 msgstr "Tabela {previewRows} × {previewColumns}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2068
-#: packages/admin/src/components/PortableTextEditor.tsx:2079
+#: packages/admin/src/components/PortableTextEditor.tsx:2087
+#: packages/admin/src/components/PortableTextEditor.tsx:2098
 msgid "{readingTime, plural, one {# min read} other {# min read}}"
 msgstr "{readingTime, plural, one {# min de leitura} other {# min de leitura}}"
 
@@ -1045,7 +1045,7 @@ msgstr "Tabela {row} × {column}"
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {Linha excluída} other {# linhas excluídas}}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2373
+#: packages/admin/src/components/PortableTextEditor.tsx:2392
 msgid "{rows} × {columns} table pasted"
 msgstr "Tabela {rows} × {columns} colada"
 
@@ -1165,8 +1165,8 @@ msgstr "{when}, Publicado, {author}"
 msgid "{widgetType} in {areaName}"
 msgstr "{widgetType} em {areaName}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2064
-#: packages/admin/src/components/PortableTextEditor.tsx:2077
+#: packages/admin/src/components/PortableTextEditor.tsx:2083
+#: packages/admin/src/components/PortableTextEditor.tsx:2096
 msgid "{words, plural, one {# word} other {# words}}"
 msgstr "{words, plural, one {# palavra} other {# palavras}}"
 
@@ -1585,7 +1585,7 @@ msgstr "Adicionar"
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
 #: packages/admin/src/components/ContentList.tsx:719
-#: packages/admin/src/components/PortableTextEditor.tsx:1660
+#: packages/admin/src/components/PortableTextEditor.tsx:1661
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
 msgid "Add {0}"
@@ -1666,12 +1666,12 @@ msgstr "Adicionar crédito"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4821
+#: packages/admin/src/components/PortableTextEditor.tsx:4840
 msgid "Add caption"
 msgstr ""
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4372
+#: packages/admin/src/components/PortableTextEditor.tsx:4391
 msgid "Add column after"
 msgstr "Adicionar coluna depois"
 
@@ -1734,7 +1734,7 @@ msgid "Add images to gallery"
 msgstr "Adicionar imagens à galeria"
 
 #: packages/admin/src/components/BlockListField.tsx:900
-#: packages/admin/src/components/PortableTextEditor.tsx:1660
+#: packages/admin/src/components/PortableTextEditor.tsx:1661
 msgid "Add item"
 msgstr "Adicionar item"
 
@@ -1754,9 +1754,9 @@ msgstr ""
 msgid "Add item to {label}"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3982
-#: packages/admin/src/components/PortableTextEditor.tsx:4814
-#: packages/admin/src/components/PortableTextEditor.tsx:5263
+#: packages/admin/src/components/PortableTextEditor.tsx:4001
+#: packages/admin/src/components/PortableTextEditor.tsx:4833
+#: packages/admin/src/components/PortableTextEditor.tsx:5282
 msgid "Add link"
 msgstr "Adicionar link"
 
@@ -1782,7 +1782,7 @@ msgstr "Adicionar nova pasta"
 msgid "Add noindex meta tag"
 msgstr "Adicionar meta tag noindex"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2453
+#: packages/admin/src/components/PortableTextEditor.tsx:2472
 msgid "Add one or more link buttons"
 msgstr ""
 
@@ -1804,7 +1804,7 @@ msgid "Add row above"
 msgstr "Adicionar linha acima"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4365
+#: packages/admin/src/components/PortableTextEditor.tsx:4384
 msgid "Add row below"
 msgstr "Adicionar linha abaixo"
 
@@ -1960,7 +1960,7 @@ msgid "Administrator"
 msgstr "Administrador"
 
 #: packages/admin/src/components/BlocksField.tsx:2451
-#: packages/admin/src/components/PortableTextEditor.tsx:508
+#: packages/admin/src/components/PortableTextEditor.tsx:509
 msgid "Advanced"
 msgstr "Avançado"
 
@@ -2003,25 +2003,25 @@ msgid "Agent-callable MCP tools"
 msgstr "Ferramentas MCP acionáveis por agente"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:181
-#: packages/admin/src/components/PortableTextEditor.tsx:4260
+#: packages/admin/src/components/PortableTextEditor.tsx:4279
 msgid "Align"
 msgstr "Alinhar"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5437
+#: packages/admin/src/components/PortableTextEditor.tsx:5456
 msgid "Align center"
 msgstr "Centralizar"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5429
+#: packages/admin/src/components/PortableTextEditor.tsx:5448
 msgid "Align left"
 msgstr "Alinhar à esquerda"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5445
+#: packages/admin/src/components/PortableTextEditor.tsx:5464
 msgid "Align right"
 msgstr "Alinhar à direita"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:726
-#: packages/admin/src/components/PortableTextEditor.tsx:4795
+#: packages/admin/src/components/PortableTextEditor.tsx:4814
 msgid "Alignment"
 msgstr "Alinhamento"
 
@@ -2134,7 +2134,7 @@ msgstr "Excluir também a relação que este campo usa"
 msgid "Also match the byline linked to an entry's author when it has none assigned."
 msgstr "Também corresponder ao crédito vinculado ao autor de uma entrada quando ela não tiver nenhum atribuído."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:381
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:469
 msgid "Also requested, but not available to your role:"
 msgstr "Também solicitadas, mas indisponíveis para a sua função:"
 
@@ -2147,8 +2147,8 @@ msgstr "Texto alternativo"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
 #: packages/admin/src/components/MediaLibrary.tsx:1153
-#: packages/admin/src/components/PortableTextEditor.tsx:4726
-#: packages/admin/src/components/PortableTextEditor.tsx:4792
+#: packages/admin/src/components/PortableTextEditor.tsx:4745
+#: packages/admin/src/components/PortableTextEditor.tsx:4811
 msgid "Alt text"
 msgstr "Texto alternativo"
 
@@ -2354,7 +2354,7 @@ msgid "Applies to every collection. Sections a collection doesn't use are skippe
 msgstr ""
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:611
-#: packages/admin/src/components/PortableTextEditor.tsx:5528
+#: packages/admin/src/components/PortableTextEditor.tsx:5547
 msgid "Apply"
 msgstr "Aplicar"
 
@@ -2362,8 +2362,8 @@ msgstr "Aplicar"
 msgid "Apply changes"
 msgstr "Aplicar alterações"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3956
-#: packages/admin/src/components/PortableTextEditor.tsx:4767
+#: packages/admin/src/components/PortableTextEditor.tsx:3975
+#: packages/admin/src/components/PortableTextEditor.tsx:4786
 msgid "Apply link"
 msgstr "Aplicar link"
 
@@ -2530,15 +2530,15 @@ msgstr "Autor"
 msgid "Author Mapping"
 msgstr "Mapeamento de autores"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:230
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:307
 msgid "Authorization denied"
 msgstr "Autorização negada"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:153
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:230
 msgid "Authorization failed"
 msgstr "Falha na autorização"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:296
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:374
 msgid "Authorize"
 msgstr "Autorizar"
 
@@ -2546,7 +2546,7 @@ msgstr "Autorizar"
 msgid "Authorize device"
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:209
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:286
 msgid "Authorize Device"
 msgstr "Autorizar dispositivo"
 
@@ -2554,7 +2554,7 @@ msgstr "Autorizar dispositivo"
 msgid "Authorized approvers"
 msgstr "Aprovadores autorizados"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:296
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:374
 msgid "Authorizing..."
 msgstr "Autorizando..."
 
@@ -2723,7 +2723,7 @@ msgstr "Backups a manter"
 msgid "Bash"
 msgstr "Bash"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:506
+#: packages/admin/src/components/PortableTextEditor.tsx:507
 msgid "Basic blocks"
 msgstr "Blocos básicos"
 
@@ -2791,8 +2791,8 @@ msgstr "Problemas bloqueantes"
 msgid "Blocks"
 msgstr "Blocos"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3703
-#: packages/admin/src/components/PortableTextEditor.tsx:5297
+#: packages/admin/src/components/PortableTextEditor.tsx:3722
+#: packages/admin/src/components/PortableTextEditor.tsx:5316
 msgid "Bold"
 msgstr "Negrito"
 
@@ -2856,17 +2856,17 @@ msgid "Build provenance verified"
 msgstr "Procedência do build verificada"
 
 #: packages/admin/src/components/editor/blockTypes.ts:93
-#: packages/admin/src/components/PortableTextEditor.tsx:549
-#: packages/admin/src/components/PortableTextEditor.tsx:5354
+#: packages/admin/src/components/PortableTextEditor.tsx:550
+#: packages/admin/src/components/PortableTextEditor.tsx:5373
 msgid "Bullet List"
 msgstr "Lista com marcadores"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2470
+#: packages/admin/src/components/PortableTextEditor.tsx:2489
 msgid "button"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2451
-#: packages/admin/src/components/PortableTextEditor.tsx:2469
+#: packages/admin/src/components/PortableTextEditor.tsx:2470
+#: packages/admin/src/components/PortableTextEditor.tsx:2488
 msgid "Buttons"
 msgstr ""
 
@@ -2996,10 +2996,10 @@ msgstr ""
 #: packages/admin/src/components/MenuEditor.tsx:664
 #: packages/admin/src/components/MenuEditor.tsx:895
 #: packages/admin/src/components/MenuList.tsx:238
-#: packages/admin/src/components/PortableTextEditor.tsx:1458
-#: packages/admin/src/components/PortableTextEditor.tsx:4738
-#: packages/admin/src/components/PortableTextEditor.tsx:4764
-#: packages/admin/src/components/PortableTextEditor.tsx:5512
+#: packages/admin/src/components/PortableTextEditor.tsx:1459
+#: packages/admin/src/components/PortableTextEditor.tsx:4757
+#: packages/admin/src/components/PortableTextEditor.tsx:4783
+#: packages/admin/src/components/PortableTextEditor.tsx:5531
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
 #: packages/admin/src/components/Redirects.tsx:306
 #: packages/admin/src/components/RelationDialog.tsx:72
@@ -3112,8 +3112,8 @@ msgstr "Células mescladas"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:57
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:277
-#: packages/admin/src/components/PortableTextEditor.tsx:4264
-#: packages/admin/src/components/PortableTextEditor.tsx:4385
+#: packages/admin/src/components/PortableTextEditor.tsx:4283
+#: packages/admin/src/components/PortableTextEditor.tsx:4404
 msgid "Center"
 msgstr "Centro"
 
@@ -3311,11 +3311,11 @@ msgstr "Verifique seu e-mail"
 msgid "Checking {urlInput}..."
 msgstr "Verificando {urlInput}..."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:188
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:265
 msgid "Checking authentication..."
 msgstr "Verificando autenticação..."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:340
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:428
 msgid "Checking code..."
 msgstr "Verificando o código..."
 
@@ -3527,7 +3527,7 @@ msgstr "Limpar concluídos"
 msgid "Clear filters"
 msgstr "Limpar filtros"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4274
+#: packages/admin/src/components/PortableTextEditor.tsx:4293
 msgid "Clear formatting"
 msgstr "Limpar formatação"
 
@@ -3640,8 +3640,8 @@ msgid "Code"
 msgstr "Código"
 
 #: packages/admin/src/components/editor/blockTypes.ts:117
-#: packages/admin/src/components/PortableTextEditor.tsx:579
-#: packages/admin/src/components/PortableTextEditor.tsx:5396
+#: packages/admin/src/components/PortableTextEditor.tsx:580
+#: packages/admin/src/components/PortableTextEditor.tsx:5415
 msgid "Code Block"
 msgstr "Bloco de código"
 
@@ -3705,7 +3705,7 @@ msgid "Collections created:"
 msgstr "Coleções criadas:"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4370
+#: packages/admin/src/components/PortableTextEditor.tsx:4389
 msgid "Column added after"
 msgstr "Coluna adicionada depois"
 
@@ -3721,7 +3721,7 @@ msgstr "Largura da coluna reduzida"
 msgid "Column width increased"
 msgstr "Largura da coluna aumentada"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2373
+#: packages/admin/src/components/PortableTextEditor.tsx:2392
 msgid "Column width resized"
 msgstr "Largura da coluna redimensionada"
 
@@ -3758,8 +3758,8 @@ msgstr "Comentário"
 #: packages/admin/src/components/editorial/MarginComments.tsx:660
 #: packages/admin/src/components/editorial/MarginComments.tsx:662
 #: packages/admin/src/components/editorial/MarginComments.tsx:1155
-#: packages/admin/src/components/PortableTextEditor.tsx:3933
-#: packages/admin/src/components/PortableTextEditor.tsx:3995
+#: packages/admin/src/components/PortableTextEditor.tsx:3952
+#: packages/admin/src/components/PortableTextEditor.tsx:4014
 msgctxt "editorial comment"
 msgid "Comment"
 msgstr ""
@@ -4089,7 +4089,7 @@ msgid "Continue Import"
 msgstr "Continuar importação"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:203
-#: packages/admin/src/components/PortableTextEditor.tsx:5371
+#: packages/admin/src/components/PortableTextEditor.tsx:5390
 msgid "Continue numbering"
 msgstr "Continuar numeração"
 
@@ -4192,11 +4192,11 @@ msgstr "Copiando mídia"
 msgid "Could not add {singularLower}"
 msgstr "Não foi possível adicionar {singularLower}"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:112
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:188
 msgid "Could not check this code"
 msgstr "Não foi possível verificar este código"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:346
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:434
 msgid "Could not check this code."
 msgstr "Não foi possível verificar este código."
 
@@ -4208,7 +4208,7 @@ msgstr "Não foi possível copiar automaticamente. Selecione a URL acima e copie
 msgid "Could not create {singularLower}"
 msgstr "Não foi possível criar {singularLower}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3489
+#: packages/admin/src/components/PortableTextEditor.tsx:3508
 msgid "Could not insert section"
 msgstr "Não foi possível inserir a seção"
 
@@ -4428,7 +4428,7 @@ msgstr "Criar {singularLower}"
 msgid "Create a block type before adding a blocks field."
 msgstr "Crie um tipo de bloco antes de adicionar um campo de blocos."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:550
+#: packages/admin/src/components/PortableTextEditor.tsx:551
 msgid "Create a bullet list"
 msgstr "Criar uma lista com marcadores"
 
@@ -4441,7 +4441,7 @@ msgstr "Criar um novo {0}"
 msgid "Create a new {singularLabel}"
 msgstr "Criar {singularLabel}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:560
+#: packages/admin/src/components/PortableTextEditor.tsx:561
 msgid "Create a numbered list"
 msgstr "Criar uma lista numerada"
 
@@ -4799,7 +4799,7 @@ msgstr "Permissões declaradas"
 msgid "Decrease column width"
 msgstr "Diminuir largura da coluna"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2479
+#: packages/admin/src/components/PortableTextEditor.tsx:2498
 msgctxt "button style"
 msgid "Default"
 msgstr ""
@@ -4994,7 +4994,7 @@ msgstr "Excluir pasta"
 msgid "Delete gallery"
 msgstr "Excluir galeria"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4833
+#: packages/admin/src/components/PortableTextEditor.tsx:4852
 msgid "Delete image"
 msgstr "Excluir imagem"
 
@@ -5165,7 +5165,7 @@ msgstr "Rebaixar usuário?"
 msgid "Demoting..."
 msgstr "Rebaixando..."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:304
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:392
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:108
 msgid "Deny"
 msgstr "Negar"
@@ -5180,7 +5180,7 @@ msgid "visualEditing.altTextPlaceholder"
 msgstr "Descreva a imagem"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:523
-#: packages/admin/src/components/PortableTextEditor.tsx:4727
+#: packages/admin/src/components/PortableTextEditor.tsx:4746
 msgid "Describe the image"
 msgstr "Descreva a imagem"
 
@@ -5235,11 +5235,11 @@ msgstr ""
 msgid "Details"
 msgstr "Detalhes"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:219
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:296
 msgid "Device authorized"
 msgstr "Dispositivo autorizado"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:260
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:337
 msgid "Device code"
 msgstr "Código do dispositivo"
 
@@ -5360,11 +5360,11 @@ msgstr "Dispensar sugestão de importação"
 msgid "Dismiss save error"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3510
+#: packages/admin/src/components/PortableTextEditor.tsx:3529
 msgid "Dismiss section error"
 msgstr "Dispensar erro da seção"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3477
+#: packages/admin/src/components/PortableTextEditor.tsx:3496
 msgid "Dismiss table paste error"
 msgstr "Dispensar erro ao colar tabela"
 
@@ -5406,7 +5406,7 @@ msgid "Distribute columns evenly"
 msgstr "Distribuir colunas igualmente"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:49
-#: packages/admin/src/components/PortableTextEditor.tsx:589
+#: packages/admin/src/components/PortableTextEditor.tsx:590
 msgid "Divider"
 msgstr "Divisor"
 
@@ -5572,7 +5572,7 @@ msgstr "Arraste e solte ou clique para navegar (.xml)"
 msgid "Drag here to add"
 msgstr "Arraste aqui para adicionar"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1836
+#: packages/admin/src/components/PortableTextEditor.tsx:1837
 msgid "Drag to reorder"
 msgstr "Arraste para reordenar"
 
@@ -5704,7 +5704,7 @@ msgstr "Editar"
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
 #: packages/admin/src/components/ContentTypeList.tsx:384
-#: packages/admin/src/components/PortableTextEditor.tsx:1400
+#: packages/admin/src/components/PortableTextEditor.tsx:1401
 #: packages/admin/src/components/RelationFormPanel.tsx:128
 #: packages/admin/src/components/RelationList.tsx:183
 #: packages/admin/src/components/RelationsPanel.tsx:203
@@ -5758,7 +5758,7 @@ msgstr "Editar campo do crédito"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4821
+#: packages/admin/src/components/PortableTextEditor.tsx:4840
 msgid "Edit caption"
 msgstr ""
 
@@ -5807,10 +5807,10 @@ msgstr "Editar imagem"
 msgid "Edit image {0}"
 msgstr "Editar imagem {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3982
-#: packages/admin/src/components/PortableTextEditor.tsx:4105
-#: packages/admin/src/components/PortableTextEditor.tsx:4814
-#: packages/admin/src/components/PortableTextEditor.tsx:5262
+#: packages/admin/src/components/PortableTextEditor.tsx:4001
+#: packages/admin/src/components/PortableTextEditor.tsx:4124
+#: packages/admin/src/components/PortableTextEditor.tsx:4833
+#: packages/admin/src/components/PortableTextEditor.tsx:5281
 msgid "Edit link"
 msgstr "Editar link"
 
@@ -6038,11 +6038,11 @@ msgid "Embed"
 msgstr "Incorporação"
 
 #. placeholder {0}: block.label
-#: packages/admin/src/components/PortableTextEditor.tsx:2583
+#: packages/admin/src/components/PortableTextEditor.tsx:2602
 msgid "Embed a {0}"
 msgstr "Incorporar um {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:633
+#: packages/admin/src/components/PortableTextEditor.tsx:634
 msgid "Embed a page from another site"
 msgstr "Incorporar uma página de outro site"
 
@@ -6054,7 +6054,7 @@ msgstr "Código de incorporação"
 msgid "Embedded content"
 msgstr "Conteúdo incorporado"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:509
+#: packages/admin/src/components/PortableTextEditor.tsx:510
 msgid "Embeds"
 msgstr "Incorporações"
 
@@ -6212,7 +6212,7 @@ msgstr ""
 msgid "Enter a full URL that starts with https:// or http://."
 msgstr "Digite uma URL completa que comece com https:// ou http://."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1212
+#: packages/admin/src/components/PortableTextEditor.tsx:1213
 msgid "Enter a full URL, such as https://example.com."
 msgstr ""
 
@@ -6239,15 +6239,15 @@ msgstr ""
 msgid "Enter a name."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1197
+#: packages/admin/src/components/PortableTextEditor.tsx:1198
 msgid "Enter a number between {min} and {max}."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1199
+#: packages/admin/src/components/PortableTextEditor.tsx:1200
 msgid "Enter a number of {max} or less."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1198
+#: packages/admin/src/components/PortableTextEditor.tsx:1199
 msgid "Enter a number of {min} or more."
 msgstr ""
 
@@ -6359,7 +6359,7 @@ msgstr ""
 msgid "Enter text..."
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:210
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:287
 msgid "Enter the code from your terminal"
 msgstr "Digite o código do seu terminal"
 
@@ -6369,7 +6369,7 @@ msgstr "Digite o domínio abaixo. O EmDash verifica se ele aponta para este site
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:127
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:136
-#: packages/admin/src/components/PortableTextEditor.tsx:1443
+#: packages/admin/src/components/PortableTextEditor.tsx:1444
 msgid "Enter URL..."
 msgstr "Digite a URL..."
 
@@ -6432,7 +6432,7 @@ msgstr "Erro ao salvar seção"
 msgid "Error updating widget"
 msgstr "Erro ao atualizar widget"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1133
+#: packages/admin/src/components/PortableTextEditor.tsx:1134
 msgid "esc"
 msgstr "esc"
 
@@ -7810,16 +7810,16 @@ msgstr "O nome do arquivo não pode ser alterado após o envio"
 msgid "Files upload as soon as you add them."
 msgstr "Os arquivos são enviados assim que você os adiciona."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2481
+#: packages/admin/src/components/PortableTextEditor.tsx:2500
 msgctxt "button style"
 msgid "Fill"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1215
+#: packages/admin/src/components/PortableTextEditor.tsx:1216
 msgid "Fill in at least one field."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1403
+#: packages/admin/src/components/PortableTextEditor.tsx:1404
 msgid "Fill in what this block shows."
 msgstr ""
 
@@ -7989,7 +7989,7 @@ msgstr "Para uma importação completa incluindo rascunhos e todo o conteúdo, e
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "Para a melhor experiência de importação, instale o plugin <0>EmDash Exporter</0> no seu site WordPress."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3919
+#: packages/admin/src/components/PortableTextEditor.tsx:3938
 msgid "Format selection"
 msgstr "Formatar seleção"
 
@@ -8037,7 +8037,7 @@ msgstr "Acesso administrativo completo"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:47
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:235
-#: packages/admin/src/components/PortableTextEditor.tsx:2531
+#: packages/admin/src/components/PortableTextEditor.tsx:2550
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:437
 msgid "Gallery"
 msgstr "Galeria"
@@ -8203,37 +8203,37 @@ msgstr "Cabeçalhos"
 
 #: packages/admin/src/components/editor/blockTypes.ts:85
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:33
-#: packages/admin/src/components/PortableTextEditor.tsx:544
+#: packages/admin/src/components/PortableTextEditor.tsx:545
 msgid "Heading 1"
 msgstr "Título 1"
 
 #: packages/admin/src/components/editor/blockTypes.ts:86
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:34
-#: packages/admin/src/components/PortableTextEditor.tsx:545
+#: packages/admin/src/components/PortableTextEditor.tsx:546
 msgid "Heading 2"
 msgstr "Título 2"
 
 #: packages/admin/src/components/editor/blockTypes.ts:87
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:35
-#: packages/admin/src/components/PortableTextEditor.tsx:546
+#: packages/admin/src/components/PortableTextEditor.tsx:547
 msgid "Heading 3"
 msgstr "Título 3"
 
 #: packages/admin/src/components/editor/blockTypes.ts:88
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:36
-#: packages/admin/src/components/PortableTextEditor.tsx:615
+#: packages/admin/src/components/PortableTextEditor.tsx:616
 msgid "Heading 4"
 msgstr "Título 4"
 
 #: packages/admin/src/components/editor/blockTypes.ts:89
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:37
-#: packages/admin/src/components/PortableTextEditor.tsx:616
+#: packages/admin/src/components/PortableTextEditor.tsx:617
 msgid "Heading 5"
 msgstr "Título 5"
 
 #: packages/admin/src/components/editor/blockTypes.ts:90
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:38
-#: packages/admin/src/components/PortableTextEditor.tsx:617
+#: packages/admin/src/components/PortableTextEditor.tsx:618
 msgid "Heading 6"
 msgstr "Título 6"
 
@@ -8333,7 +8333,7 @@ msgstr "Página inicial"
 msgid "Hooks"
 msgstr "Hooks"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2462
+#: packages/admin/src/components/PortableTextEditor.tsx:2481
 msgid "Horizontal"
 msgstr ""
 
@@ -8374,7 +8374,7 @@ msgstr "Como criar uma senha de aplicativo"
 #: packages/admin/src/components/editor/BlockMenu.tsx:50
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:38
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:51
-#: packages/admin/src/components/PortableTextEditor.tsx:622
+#: packages/admin/src/components/PortableTextEditor.tsx:623
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:502
 msgid "HTML"
 msgstr "HTML"
@@ -8454,7 +8454,7 @@ msgid "If you didn't request this, you can safely ignore this email."
 msgstr "Se você não solicitou isso, pode ignorar este e-mail com segurança."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:51
-#: packages/admin/src/components/PortableTextEditor.tsx:632
+#: packages/admin/src/components/PortableTextEditor.tsx:633
 msgid "Iframe"
 msgstr "Iframe"
 
@@ -8470,7 +8470,7 @@ msgstr "Imagem"
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
 #: packages/admin/src/components/FieldEditor.tsx:711
 #: packages/admin/src/components/FieldEditor.tsx:1708
-#: packages/admin/src/components/PortableTextEditor.tsx:2518
+#: packages/admin/src/components/PortableTextEditor.tsx:2537
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
 msgid "Image"
@@ -8492,7 +8492,7 @@ msgstr "Imagem {0}"
 msgid "Image actions"
 msgstr "Ações da imagem"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4692
+#: packages/admin/src/components/PortableTextEditor.tsx:4711
 msgid "Image controls"
 msgstr "Controles da imagem"
 
@@ -8500,7 +8500,7 @@ msgstr "Controles da imagem"
 msgid "Image from media library"
 msgstr "Imagem da biblioteca de mídia"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5260
+#: packages/admin/src/components/PortableTextEditor.tsx:5279
 msgid "Image link"
 msgstr "Link da imagem"
 
@@ -8522,7 +8522,7 @@ msgid "Image replaced."
 msgstr "Imagem substituída."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:392
-#: packages/admin/src/components/PortableTextEditor.tsx:4826
+#: packages/admin/src/components/PortableTextEditor.tsx:4845
 msgid "Image settings"
 msgstr "Configurações de imagem"
 
@@ -8754,54 +8754,54 @@ msgstr "Em linha"
 msgid "Inline blocks use your site's styles. Your site removes scripts, style tags and style attributes, and empties iframes other than YouTube and Vimeo."
 msgstr "Blocos em linha usam os estilos do seu site. Seu site remove scripts, tags e atributos de estilo, e esvazia iframes que não sejam do YouTube ou do Vimeo."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3707
-#: packages/admin/src/components/PortableTextEditor.tsx:5329
+#: packages/admin/src/components/PortableTextEditor.tsx:3726
+#: packages/admin/src/components/PortableTextEditor.tsx:5348
 msgid "Inline Code"
 msgstr "Código inline"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1460
+#: packages/admin/src/components/PortableTextEditor.tsx:1461
 msgid "Insert"
 msgstr ""
 
 #. placeholder {0}: block?.label || ""
-#: packages/admin/src/components/PortableTextEditor.tsx:1400
+#: packages/admin/src/components/PortableTextEditor.tsx:1401
 msgid "Insert {0}"
 msgstr "Inserir {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:570
+#: packages/admin/src/components/PortableTextEditor.tsx:571
 msgid "Insert a blockquote"
 msgstr "Inserir uma citação"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:580
+#: packages/admin/src/components/PortableTextEditor.tsx:581
 msgid "Insert a code block"
 msgstr "Inserir um bloco de código"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:590
+#: packages/admin/src/components/PortableTextEditor.tsx:591
 msgid "Insert a horizontal rule"
 msgstr "Inserir uma linha horizontal"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2562
+#: packages/admin/src/components/PortableTextEditor.tsx:2581
 msgid "Insert a reusable section"
 msgstr "Inserir uma seção reutilizável"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:608
+#: packages/admin/src/components/PortableTextEditor.tsx:609
 msgid "Insert a table"
 msgstr "Inserir uma tabela"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2519
+#: packages/admin/src/components/PortableTextEditor.tsx:2538
 msgid "Insert an image"
 msgstr "Inserir uma imagem"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2532
+#: packages/admin/src/components/PortableTextEditor.tsx:2551
 msgid "Insert an image gallery"
 msgstr "Inserir uma galeria de imagens"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1029
+#: packages/admin/src/components/PortableTextEditor.tsx:1030
 msgid "Insert block"
 msgstr "Inserir bloco"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5276
-#: packages/admin/src/components/PortableTextEditor.tsx:5286
+#: packages/admin/src/components/PortableTextEditor.tsx:5295
+#: packages/admin/src/components/PortableTextEditor.tsx:5305
 msgid "Insert block after current block"
 msgstr "Inserir bloco após o bloco atual"
 
@@ -8809,12 +8809,12 @@ msgstr "Inserir bloco após o bloco atual"
 msgid "Insert block below"
 msgstr "Inserir bloco abaixo"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5410
+#: packages/admin/src/components/PortableTextEditor.tsx:5429
 msgid "Insert HTML"
 msgstr "Inserir HTML"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3613
-#: packages/admin/src/components/PortableTextEditor.tsx:5403
+#: packages/admin/src/components/PortableTextEditor.tsx:3632
+#: packages/admin/src/components/PortableTextEditor.tsx:5422
 msgid "Insert image"
 msgstr "Inserir imagem"
 
@@ -8830,7 +8830,7 @@ msgstr "Inserir parágrafo depois"
 msgid "Insert paragraph before"
 msgstr "Inserir parágrafo antes"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:623
+#: packages/admin/src/components/PortableTextEditor.tsx:624
 msgid "Insert raw HTML"
 msgstr "Inserir HTML bruto"
 
@@ -8843,7 +8843,7 @@ msgstr "Inserir seção"
 msgid "Insert table"
 msgstr "Inserir tabela"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3627
+#: packages/admin/src/components/PortableTextEditor.tsx:3646
 msgid "Insert video"
 msgstr "Inserir vídeo"
 
@@ -8951,7 +8951,7 @@ msgstr "Convidar o primeiro membro da equipe"
 msgid "Invoke MCP tools from all enabled plugins"
 msgstr "Invocar ferramentas MCP de todos os plugins ativados"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:410
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:498
 msgid "Invoke MCP tools from the {pluginId} plugin"
 msgstr "Invocar ferramentas MCP do plugin {pluginId}"
 
@@ -8983,14 +8983,14 @@ msgstr "Ela foi iniciada em outro lugar, então o plano não pode mais ser alter
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3704
-#: packages/admin/src/components/PortableTextEditor.tsx:5305
+#: packages/admin/src/components/PortableTextEditor.tsx:3723
+#: packages/admin/src/components/PortableTextEditor.tsx:5324
 msgid "Italic"
 msgstr "Itálico"
 
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:1822
+#: packages/admin/src/components/PortableTextEditor.tsx:1823
 #: packages/admin/src/components/RepeaterField.tsx:268
 msgid "Item {0}"
 msgstr "Item {0}"
@@ -9169,7 +9169,7 @@ msgstr "Paisagem"
 msgid "Language"
 msgstr "Idioma"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:544
+#: packages/admin/src/components/PortableTextEditor.tsx:545
 msgid "Large section heading"
 msgstr "Título de seção grande"
 
@@ -9220,7 +9220,7 @@ msgstr "Último uso em {0}"
 msgid "Later entries weren't loaded. The range has more entries than the calendar can show."
 msgstr "As entradas posteriores não foram carregadas. O período tem mais entradas do que o calendário consegue exibir."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2459
+#: packages/admin/src/components/PortableTextEditor.tsx:2478
 msgid "Layout"
 msgstr ""
 
@@ -9251,8 +9251,8 @@ msgstr ""
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:56
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:276
-#: packages/admin/src/components/PortableTextEditor.tsx:4263
-#: packages/admin/src/components/PortableTextEditor.tsx:4384
+#: packages/admin/src/components/PortableTextEditor.tsx:4282
+#: packages/admin/src/components/PortableTextEditor.tsx:4403
 msgid "Left"
 msgstr "Esquerda"
 
@@ -9274,7 +9274,7 @@ msgid "Limit"
 msgstr "Limite"
 
 #: packages/admin/src/components/BlocksField.tsx:2345
-#: packages/admin/src/components/PortableTextEditor.tsx:5489
+#: packages/admin/src/components/PortableTextEditor.tsx:5508
 msgid "Link"
 msgstr "Link"
 
@@ -9282,7 +9282,7 @@ msgstr "Link"
 msgid "Link expired"
 msgstr "Link expirado"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4083
+#: packages/admin/src/components/PortableTextEditor.tsx:4102
 msgid "Link options"
 msgstr "Opções do link"
 
@@ -9370,7 +9370,7 @@ msgstr "Tipo referenciado"
 msgid "Links to {0}"
 msgstr "Referencia {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2294
+#: packages/admin/src/components/PortableTextEditor.tsx:2313
 msgid "List"
 msgstr "Lista"
 
@@ -9468,7 +9468,7 @@ msgstr "Carregando configuração..."
 msgid "Loading content..."
 msgstr "Carregando conteúdo..."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3440
+#: packages/admin/src/components/PortableTextEditor.tsx:3459
 msgid "Loading editor..."
 msgstr "Carregando editor..."
 
@@ -9571,7 +9571,7 @@ msgstr "Carregando widgets..."
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
 #: packages/admin/src/components/MediaLibrary.tsx:1254
 #: packages/admin/src/components/MediaUsedIn.tsx:245
-#: packages/admin/src/components/PortableTextEditor.tsx:1952
+#: packages/admin/src/components/PortableTextEditor.tsx:1971
 #: packages/admin/src/components/Redirects.tsx:867
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/SandboxedPluginPage.tsx:110
@@ -9817,7 +9817,7 @@ msgstr "Máximo de tags"
 msgid "MDX"
 msgstr "MDX"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:507
+#: packages/admin/src/components/PortableTextEditor.tsx:508
 #: packages/admin/src/components/Settings.tsx:75
 #: packages/admin/src/components/settings/transfer/labels.ts:17
 #: packages/admin/src/components/settings/transfer/labels.ts:84
@@ -9921,7 +9921,7 @@ msgstr "O índice de uso da mídia precisa de atenção"
 msgid "Media Write"
 msgstr "Escrita de mídia"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:545
+#: packages/admin/src/components/PortableTextEditor.tsx:546
 msgid "Medium section heading"
 msgstr "Título de seção médio"
 
@@ -10043,7 +10043,7 @@ msgstr "Mínimo de blocos"
 msgid "Minimum characters"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:616
+#: packages/admin/src/components/PortableTextEditor.tsx:617
 msgid "Minor section heading"
 msgstr "Título de seção secundário"
 
@@ -10096,7 +10096,7 @@ msgstr ""
 msgid "More actions for {0}"
 msgstr "Mais ações para {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4230
+#: packages/admin/src/components/PortableTextEditor.tsx:4249
 msgid "More formatting"
 msgstr "Mais formatação"
 
@@ -10660,7 +10660,7 @@ msgstr "Nenhum tipo de conteúdo ainda."
 msgid "No custom fields yet"
 msgstr "Nenhum campo personalizado ainda"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4788
+#: packages/admin/src/components/PortableTextEditor.tsx:4807
 msgid "No description yet"
 msgstr "Ainda sem descrição"
 
@@ -10761,7 +10761,7 @@ msgid "No invite token provided"
 msgstr "Nenhum token de convite fornecido"
 
 #: packages/admin/src/components/BlockListField.tsx:885
-#: packages/admin/src/components/PortableTextEditor.tsx:1745
+#: packages/admin/src/components/PortableTextEditor.tsx:1746
 #: packages/admin/src/components/RepeaterField.tsx:179
 #: packages/admin/src/components/settings/BackupSettings.tsx:298
 msgid "No items yet"
@@ -10917,7 +10917,7 @@ msgstr "Nenhuma relação ainda"
 msgid "No relations yet."
 msgstr "Nenhuma relação ainda."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1071
+#: packages/admin/src/components/PortableTextEditor.tsx:1072
 #: packages/admin/src/components/RepeaterField.tsx:434
 msgid "No results"
 msgstr "Nenhum resultado"
@@ -10991,7 +10991,7 @@ msgid "Non-guest"
 msgstr "Não convidado"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:275
-#: packages/admin/src/components/PortableTextEditor.tsx:4383
+#: packages/admin/src/components/PortableTextEditor.tsx:4402
 msgid "None"
 msgstr "Nenhum"
 
@@ -11080,8 +11080,8 @@ msgid "Number of posts to show per page on list views"
 msgstr "Número de posts a exibir por página na visualização em lista"
 
 #: packages/admin/src/components/editor/blockTypes.ts:101
-#: packages/admin/src/components/PortableTextEditor.tsx:559
-#: packages/admin/src/components/PortableTextEditor.tsx:5362
+#: packages/admin/src/components/PortableTextEditor.tsx:560
+#: packages/admin/src/components/PortableTextEditor.tsx:5381
 msgid "Numbered List"
 msgstr "Lista numerada"
 
@@ -11138,7 +11138,7 @@ msgstr "Quando a configuração terminar, envie um pacote .emdash exportado de o
 msgid "One"
 msgstr "Apenas 1"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:310
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:398
 msgid "Only authorize codes you recognize."
 msgstr "Autorize apenas códigos que você reconheça."
 
@@ -11345,7 +11345,7 @@ msgstr ""
 msgid "Outline"
 msgstr "Contorno"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2480
+#: packages/admin/src/components/PortableTextEditor.tsx:2499
 msgctxt "button style"
 msgid "Outline"
 msgstr ""
@@ -11413,7 +11413,7 @@ msgid "Pages"
 msgstr "Páginas"
 
 #: packages/admin/src/components/editor/blockTypes.ts:80
-#: packages/admin/src/components/PortableTextEditor.tsx:537
+#: packages/admin/src/components/PortableTextEditor.tsx:538
 msgid "Paragraph"
 msgstr "Parágrafo"
 
@@ -11532,7 +11532,7 @@ msgstr ""
 msgid "Paste an embed code or an https link…"
 msgstr "Cole um código de incorporação ou um link https…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1403
+#: packages/admin/src/components/PortableTextEditor.tsx:1404
 msgid "Paste the address of what to embed."
 msgstr ""
 
@@ -11757,7 +11757,7 @@ msgstr ""
 msgid "Plugin MCP access updated"
 msgstr "Acesso MCP do plugin atualizado"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:409
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:497
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:97
 msgid "Plugin MCP Tools"
 msgstr "Ferramentas MCP do plugin"
@@ -12170,9 +12170,9 @@ msgid "Quick create names the relationship after this field and this collection,
 msgstr "A criação rápida dá à relação o nome deste campo e desta coleção, define quantas entradas ela comporta pela chave acima e não limita quantas entradas referenciam na direção oposta. <0>Crie a relação manualmente</0> para definir o slug, o nome de cada lado e os dois limites, e depois selecione-a acima."
 
 #: packages/admin/src/components/editor/blockTypes.ts:109
-#: packages/admin/src/components/PortableTextEditor.tsx:569
-#: packages/admin/src/components/PortableTextEditor.tsx:2295
-#: packages/admin/src/components/PortableTextEditor.tsx:5388
+#: packages/admin/src/components/PortableTextEditor.tsx:570
+#: packages/admin/src/components/PortableTextEditor.tsx:2314
+#: packages/admin/src/components/PortableTextEditor.tsx:5407
 msgid "Quote"
 msgstr "Citação"
 
@@ -12330,7 +12330,7 @@ msgstr "Link de recuperação enviado para {0}"
 msgid "Redirect loop detected"
 msgstr "Loop de redirecionamento detectado"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:196
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:273
 msgid "Redirecting to login..."
 msgstr "Redirecionando para o acesso..."
 
@@ -12347,7 +12347,7 @@ msgstr "Redirecionamentos"
 msgid "Redirects that loop will be imported turned off"
 msgstr "Redirecionamentos em loop serão importados desativados"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5551
+#: packages/admin/src/components/PortableTextEditor.tsx:5570
 msgid "Redo"
 msgstr "Refazer"
 
@@ -12479,7 +12479,7 @@ msgstr "Remover"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:605
 #: packages/admin/src/components/ImageFieldRenderer.tsx:846
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
-#: packages/admin/src/components/PortableTextEditor.tsx:5524
+#: packages/admin/src/components/PortableTextEditor.tsx:5543
 #: packages/admin/src/components/settings/GeneralSettings.tsx:478
 #: packages/admin/src/components/settings/GeneralSettings.tsx:538
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
@@ -12554,14 +12554,14 @@ msgid "Remove image?"
 msgstr "Remover imagem?"
 
 #. placeholder {0}: index + 1
-#: packages/admin/src/components/PortableTextEditor.tsx:1861
+#: packages/admin/src/components/PortableTextEditor.tsx:1862
 #: packages/admin/src/components/RepeaterField.tsx:304
 msgid "Remove item {0}"
 msgstr "Remover item {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3960
-#: packages/admin/src/components/PortableTextEditor.tsx:4117
-#: packages/admin/src/components/PortableTextEditor.tsx:4760
+#: packages/admin/src/components/PortableTextEditor.tsx:3979
+#: packages/admin/src/components/PortableTextEditor.tsx:4136
+#: packages/admin/src/components/PortableTextEditor.tsx:4779
 msgid "Remove link"
 msgstr "Remover link"
 
@@ -12753,8 +12753,8 @@ msgstr "Substituir"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:739
 #: packages/admin/src/components/ImageFieldRenderer.tsx:742
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
-#: packages/admin/src/components/PortableTextEditor.tsx:4782
-#: packages/admin/src/components/PortableTextEditor.tsx:4864
+#: packages/admin/src/components/PortableTextEditor.tsx:4801
+#: packages/admin/src/components/PortableTextEditor.tsx:4883
 #: packages/admin/src/components/SeoImageField.tsx:194
 #: packages/admin/src/components/SeoImageField.tsx:253
 msgid "Replace"
@@ -12782,7 +12782,7 @@ msgstr "Substituir variante do modo escuro de {label}"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:373
 #: packages/admin/src/components/MediaDetailPanel.tsx:1819
 #: packages/admin/src/components/MediaDetailPanel.tsx:1942
-#: packages/admin/src/components/PortableTextEditor.tsx:4863
+#: packages/admin/src/components/PortableTextEditor.tsx:4882
 msgid "Replace image"
 msgstr "Substituir imagem"
 
@@ -13000,7 +13000,7 @@ msgid "Resolving publisher handle..."
 msgstr "Resolvendo o handle do publicador..."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:209
-#: packages/admin/src/components/PortableTextEditor.tsx:5378
+#: packages/admin/src/components/PortableTextEditor.tsx:5397
 msgid "Restart numbering"
 msgstr "Reiniciar numeração"
 
@@ -13202,14 +13202,14 @@ msgid "Rich text content"
 msgstr "Conteúdo de texto rico"
 
 #: packages/admin/src/components/FieldEditor.tsx:706
-#: packages/admin/src/components/PortableTextEditor.tsx:2783
+#: packages/admin/src/components/PortableTextEditor.tsx:2802
 msgid "Rich text editor"
 msgstr "Editor de texto rico"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:58
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:278
-#: packages/admin/src/components/PortableTextEditor.tsx:4265
-#: packages/admin/src/components/PortableTextEditor.tsx:4386
+#: packages/admin/src/components/PortableTextEditor.tsx:4284
+#: packages/admin/src/components/PortableTextEditor.tsx:4405
 msgid "Right"
 msgstr "Direita"
 
@@ -13264,7 +13264,7 @@ msgid "Row added above"
 msgstr "Linha adicionada acima"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4363
+#: packages/admin/src/components/PortableTextEditor.tsx:4382
 msgid "Row added below"
 msgstr "Linha adicionada abaixo"
 
@@ -13313,7 +13313,7 @@ msgstr "Conteúdo de exemplo"
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PortableTextEditor.tsx:1460
+#: packages/admin/src/components/PortableTextEditor.tsx:1461
 #: packages/admin/src/components/Redirects.tsx:313
 #: packages/admin/src/components/SaveButton.tsx:51
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
@@ -13325,7 +13325,7 @@ msgstr "Salvar"
 msgid "Save (Enter)"
 msgstr "Salvar (Enter)"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4741
+#: packages/admin/src/components/PortableTextEditor.tsx:4760
 msgid "Save alt text"
 msgstr "Salvar texto alternativo"
 
@@ -13778,7 +13778,7 @@ msgstr "Pesquisável"
 msgid "Searching…"
 msgstr "Pesquisando…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2561
+#: packages/admin/src/components/PortableTextEditor.tsx:2580
 msgid "Section"
 msgstr "Seção"
 
@@ -13980,7 +13980,7 @@ msgstr "Selecionar favicon"
 msgid "Select file"
 msgstr "Selecionar arquivo"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3641
+#: packages/admin/src/components/PortableTextEditor.tsx:3660
 msgid "Select gallery images"
 msgstr "Selecionar imagens da galeria"
 
@@ -13988,7 +13988,7 @@ msgstr "Selecionar imagens da galeria"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
 #: packages/admin/src/components/ImageFieldRenderer.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:237
-#: packages/admin/src/components/PortableTextEditor.tsx:3612
+#: packages/admin/src/components/PortableTextEditor.tsx:3631
 msgid "Select image"
 msgstr "Selecionar imagem"
 
@@ -14035,7 +14035,7 @@ msgid "Select up to 50 posts at a time."
 msgstr "Selecione até 50 posts por vez."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:237
-#: packages/admin/src/components/PortableTextEditor.tsx:3626
+#: packages/admin/src/components/PortableTextEditor.tsx:3645
 msgid "Select video"
 msgstr "Selecionar vídeo"
 
@@ -14044,7 +14044,7 @@ msgid "Select which content types to import."
 msgstr "Selecione quais tipos de conteúdo importar."
 
 #: packages/admin/src/components/BlockKitFieldWidget.tsx:111
-#: packages/admin/src/components/PortableTextEditor.tsx:1960
+#: packages/admin/src/components/PortableTextEditor.tsx:1979
 #: packages/admin/src/components/RepeaterField.tsx:432
 msgid "Select..."
 msgstr "Selecionar..."
@@ -14053,7 +14053,7 @@ msgstr "Selecionar..."
 msgid "Selected {label}"
 msgstr "Seleção de {label}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1062
+#: packages/admin/src/components/PortableTextEditor.tsx:1063
 msgid "Selected {selectedItemTitle}"
 msgstr "Selecionado: {selectedItemTitle}"
 
@@ -14076,7 +14076,7 @@ msgstr "Posts selecionados"
 msgid "Selection"
 msgstr "Seleção"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3919
+#: packages/admin/src/components/PortableTextEditor.tsx:3938
 msgid "Selection actions"
 msgstr ""
 
@@ -14433,7 +14433,7 @@ msgid "Sign up"
 msgstr ""
 
 #. placeholder {0}: user.email
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:223
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:300
 msgid "Signed in as {0}"
 msgstr "Conectado como {0}"
 
@@ -14615,15 +14615,15 @@ msgstr "Slug copiado para a área de transferência"
 msgid "Slugs cannot be changed after the field is created."
 msgstr "Os slugs não podem ser alterados depois que o campo é criado."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:546
+#: packages/admin/src/components/PortableTextEditor.tsx:547
 msgid "Small section heading"
 msgstr "Título de seção pequeno"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:615
+#: packages/admin/src/components/PortableTextEditor.tsx:616
 msgid "Smaller section heading"
 msgstr "Título de seção menor"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:617
+#: packages/admin/src/components/PortableTextEditor.tsx:618
 msgid "Smallest section heading"
 msgstr "Título de seção mínimo"
 
@@ -14832,13 +14832,13 @@ msgstr "Começar com os tipos de conteúdo do modelo, sem conteúdo."
 msgid "Start with the template’s example posts and pages. Recommended for new sites."
 msgstr "Começar com os posts e páginas de exemplo do modelo. Recomendado para sites novos."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:538
+#: packages/admin/src/components/PortableTextEditor.tsx:539
 msgid "Start writing with plain text"
 msgstr "Comece a escrever com texto simples"
 
 #: packages/admin/src/components/ContentEditor.tsx:4248
 #: packages/admin/src/components/ContentEditor.tsx:4272
-#: packages/admin/src/components/PortableTextEditor.tsx:2283
+#: packages/admin/src/components/PortableTextEditor.tsx:2302
 msgid "Start writing, or type '/' for commands"
 msgstr "Comece a escrever ou digite '/' para ver os comandos"
 
@@ -14916,8 +14916,8 @@ msgstr "Backups armazenados"
 msgid "Stored per locale — each translation of a byline gets its own value."
 msgstr "Armazenado por idioma do conteúdo: cada tradução de um crédito recebe seu próprio valor."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3706
-#: packages/admin/src/components/PortableTextEditor.tsx:5321
+#: packages/admin/src/components/PortableTextEditor.tsx:3725
+#: packages/admin/src/components/PortableTextEditor.tsx:5340
 msgid "Strikethrough"
 msgstr "Tachado"
 
@@ -14929,7 +14929,7 @@ msgstr "Estrutura"
 msgid "Structured"
 msgstr "Estruturado"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2477
+#: packages/admin/src/components/PortableTextEditor.tsx:2496
 msgid "Style"
 msgstr ""
 
@@ -14951,11 +14951,11 @@ msgstr "Subcampos"
 msgid "Subscriber"
 msgstr "Assinante"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4244
+#: packages/admin/src/components/PortableTextEditor.tsx:4263
 msgid "Subscript"
 msgstr "Subscrito"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4250
+#: packages/admin/src/components/PortableTextEditor.tsx:4269
 msgid "Superscript"
 msgstr "Sobrescrito"
 
@@ -15002,16 +15002,16 @@ msgstr "Campos do sistema"
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
 #: packages/admin/src/components/editor/TableControls.tsx:31
 #: packages/admin/src/components/editor/TableControls.tsx:368
-#: packages/admin/src/components/PortableTextEditor.tsx:607
+#: packages/admin/src/components/PortableTextEditor.tsx:608
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
 msgstr "Tabela"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3454
+#: packages/admin/src/components/PortableTextEditor.tsx:3473
 msgid "Table cells accept text, links, and formatting only."
 msgstr "As células da tabela aceitam apenas texto, links e formatação."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4353
+#: packages/admin/src/components/PortableTextEditor.tsx:4372
 msgid "Table controls"
 msgstr "Controles da tabela"
 
@@ -15020,7 +15020,7 @@ msgid "Table deleted"
 msgstr "Tabela excluída"
 
 #: packages/admin/src/components/editor/TableControls.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:3342
+#: packages/admin/src/components/PortableTextEditor.tsx:3361
 msgid "Table inserted"
 msgstr "Tabela inserida"
 
@@ -15028,7 +15028,7 @@ msgstr "Tabela inserida"
 msgid "Table size"
 msgstr "Tamanho da tabela"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3451
+#: packages/admin/src/components/PortableTextEditor.tsx:3470
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "Não é possível colar tabelas dentro de listas ou citações. Cole a tabela em um parágrafo próprio e tente novamente."
 
@@ -15170,11 +15170,11 @@ msgid "test@example.com"
 msgstr "test@example.com"
 
 #: packages/admin/src/components/BlocksField.tsx:2344
-#: packages/admin/src/components/PortableTextEditor.tsx:2472
+#: packages/admin/src/components/PortableTextEditor.tsx:2491
 msgid "Text"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5565
+#: packages/admin/src/components/PortableTextEditor.tsx:5584
 msgid "Text formatting"
 msgstr "Formatação de texto"
 
@@ -15276,7 +15276,7 @@ msgstr "O gerenciador de credenciais do celular ou tablet que você escolher sal
 msgid "The cropped image could not be created."
 msgstr "Não foi possível criar a imagem recortada."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:231
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:308
 msgid "The device will not be granted access."
 msgstr "O dispositivo não receberá acesso."
 
@@ -15733,7 +15733,7 @@ msgstr ""
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3277
+#: packages/admin/src/components/PortableTextEditor.tsx:3296
 msgid "This block was deleted, so your changes can't be saved."
 msgstr ""
 
@@ -15755,11 +15755,11 @@ msgstr "Este navegador mantém o pacote inteiro na memória até o download term
 msgid "This cannot be undone"
 msgstr "Isso não pode ser desfeito"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:350
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:438
 msgid "This code has expired. Start the sign-in again from your terminal to get a new one."
 msgstr "Este código expirou. Inicie o acesso novamente pelo terminal para obter um novo."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:348
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:436
 msgid "This code is invalid or has already been used."
 msgstr "Este código é inválido ou já foi usado."
 
@@ -15767,7 +15767,7 @@ msgstr "Este código é inválido ou já foi usado."
 msgid "This collection is defined in code. Some settings cannot be changed here. Edit your live.config.ts file to modify the schema."
 msgstr "Esta coleção é definida em código. Algumas configurações não podem ser alteradas aqui. Edite o arquivo live.config.ts para modificar o esquema."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3426
+#: packages/admin/src/components/PortableTextEditor.tsx:3445
 msgid "This content cannot be edited safely"
 msgstr "Este conteúdo não pode ser editado com segurança"
 
@@ -15783,7 +15783,7 @@ msgstr "Este dia não foi carregado. O período tem mais entradas do que o calen
 msgid "This deletes the thread and every reply in it. This action cannot be undone."
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:370
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:458
 msgid "This device is requesting permission to use:"
 msgstr "Este dispositivo está pedindo permissão para usar:"
 
@@ -15850,11 +15850,11 @@ msgstr "Esta exportação é grande"
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "Este campo não pode ser editado por esta versão do EmDash."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3409
+#: packages/admin/src/components/PortableTextEditor.tsx:3428
 msgid "This field contains table content that the editor cannot preserve. Update it through the API before editing or saving this content."
 msgstr "Este campo contém conteúdo de tabela que o editor não consegue preservar. Atualize-o pela API antes de editar ou salvar este conteúdo."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3428
+#: packages/admin/src/components/PortableTextEditor.tsx:3447
 msgid "This field contains unsupported Portable Text marks: <0>{markList}</0>. Remove them through the API before editing or saving this content."
 msgstr "Este campo contém marcações de Portable Text não suportadas: <0>{markList}</0>. Remova-as pela API antes de editar ou salvar este conteúdo."
 
@@ -15987,7 +15987,7 @@ msgstr "Este pacote foi criado por uma versão mais nova ou diferente do EmDash.
 msgid "This passkey is already registered on this device."
 msgstr "Esta chave de acesso já está registrada neste dispositivo."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3447
+#: packages/admin/src/components/PortableTextEditor.tsx:3466
 msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "Esta colagem é grande demais. Cole menos células ou menos texto por vez."
 
@@ -16064,12 +16064,12 @@ msgstr "Isso remove o agendamento e publica imediatamente."
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr "Este fuso horário salvo não é reconhecido. Escolha uma sugestão para que as datas sejam exibidas corretamente."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3492
+#: packages/admin/src/components/PortableTextEditor.tsx:3511
 msgid "This section contains table content that the editor cannot preserve. Update the section before inserting it."
 msgstr "Esta seção contém conteúdo de tabela que o editor não consegue preservar. Atualize a seção antes de inseri-la."
 
 #. placeholder {0}: sectionInsertErrorMarks.join(", ")
-#: packages/admin/src/components/PortableTextEditor.tsx:3494
+#: packages/admin/src/components/PortableTextEditor.tsx:3513
 msgid "This section contains unsupported Portable Text marks: <0>{0}</0>. Update the section before inserting it."
 msgstr "Esta seção contém marcações de Portable Text não suportadas: <0>{0}</0>. Atualize a seção antes de inseri-la."
 
@@ -16127,15 +16127,15 @@ msgstr "Este site foi configurado com conteúdo inicial. Ele não tem entradas p
 msgid "This slug is reserved. Enter a different one."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3449
+#: packages/admin/src/components/PortableTextEditor.tsx:3468
 msgid "This spreadsheet data has invalid quoted cells. Fix the quotes or remove the tab separators and try again."
 msgstr "Estes dados de planilha têm células entre aspas inválidas. Corrija as aspas ou remova os separadores de tabulação e tente novamente."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3407
+#: packages/admin/src/components/PortableTextEditor.tsx:3426
 msgid "This table cannot be edited safely"
 msgstr "Esta tabela não pode ser editada com segurança"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3453
+#: packages/admin/src/components/PortableTextEditor.tsx:3472
 msgid "This table has unsupported cell formatting, merged cells, or column widths. Paste it as plain text or simplify the table and try again."
 msgstr "Esta tabela tem formatação de célula, células mescladas ou larguras de coluna sem suporte. Cole-a como texto simples ou simplifique a tabela e tente novamente."
 
@@ -16433,7 +16433,7 @@ msgstr "Tente novamente."
 msgid "Try again. If it keeps failing, check the server logs."
 msgstr "Tente novamente. Se continuar falhando, verifique os logs do servidor."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:240
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:317
 msgid "Try another code"
 msgstr "Tente outro código"
 
@@ -16465,9 +16465,9 @@ msgid "TSX"
 msgstr "TSX"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:162
-#: packages/admin/src/components/PortableTextEditor.tsx:4167
-#: packages/admin/src/components/PortableTextEditor.tsx:4169
 #: packages/admin/src/components/PortableTextEditor.tsx:4186
+#: packages/admin/src/components/PortableTextEditor.tsx:4188
+#: packages/admin/src/components/PortableTextEditor.tsx:4205
 msgid "Turn into"
 msgstr "Transformar em"
 
@@ -16534,11 +16534,11 @@ msgstr "Digite uma legenda para o vídeo (opcional)"
 msgid "Type mismatch ({0})"
 msgstr "Incompatibilidade de tipo ({0})"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1130
+#: packages/admin/src/components/PortableTextEditor.tsx:1131
 msgid "Type to filter"
 msgstr "Digite para filtrar"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3566
+#: packages/admin/src/components/PortableTextEditor.tsx:3585
 msgid "Type to search"
 msgstr "Digite para pesquisar"
 
@@ -16560,13 +16560,13 @@ msgstr "Não foi possível acessar o marketplace"
 msgid "Unassigned"
 msgstr "Não atribuído"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3705
-#: packages/admin/src/components/PortableTextEditor.tsx:5313
+#: packages/admin/src/components/PortableTextEditor.tsx:3724
+#: packages/admin/src/components/PortableTextEditor.tsx:5332
 msgid "Underline"
 msgstr "Sublinhado"
 
 #: packages/admin/src/components/block-field-undo.tsx:219
-#: packages/admin/src/components/PortableTextEditor.tsx:5544
+#: packages/admin/src/components/PortableTextEditor.tsx:5563
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:68
 msgid "Undo"
 msgstr "Desfazer"
@@ -16899,7 +16899,7 @@ msgstr "Envie mídia para manter os arquivos reutilizáveis em um só lugar."
 msgid "Upload not finished"
 msgstr "Envio não concluído"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2548
+#: packages/admin/src/components/PortableTextEditor.tsx:2567
 msgid "Upload or choose a video"
 msgstr "Envie ou escolha um vídeo"
 
@@ -16958,8 +16958,8 @@ msgstr "Enviando vídeo…"
 #: packages/admin/src/components/FieldEditor.tsx:1707
 #: packages/admin/src/components/MenuEditor.tsx:626
 #: packages/admin/src/components/MenuEditor.tsx:848
-#: packages/admin/src/components/PortableTextEditor.tsx:1442
-#: packages/admin/src/components/PortableTextEditor.tsx:2473
+#: packages/admin/src/components/PortableTextEditor.tsx:1443
+#: packages/admin/src/components/PortableTextEditor.tsx:2492
 msgid "URL"
 msgstr "URL"
 
@@ -17123,7 +17123,7 @@ msgstr "Usado em URLs e endpoints de API"
 msgid "Used to identify this section. Lowercase letters, numbers, and hyphens only."
 msgstr "Usado para identificar esta seção. Apenas letras minúsculas, números e hífens."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:254
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:331
 #: packages/admin/src/components/Header.tsx:47
 #: packages/admin/src/components/Header.tsx:108
 #: packages/admin/src/components/users/UserList.tsx:97
@@ -17257,7 +17257,7 @@ msgstr "Versão de {when}"
 msgid "Version restored"
 msgstr "Versão restaurada"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2463
+#: packages/admin/src/components/PortableTextEditor.tsx:2482
 msgid "Vertical"
 msgstr ""
 
@@ -17265,7 +17265,7 @@ msgstr ""
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
 #: packages/admin/src/components/MediaLibrary.tsx:923
 #: packages/admin/src/components/MediaPickerModal.tsx:407
-#: packages/admin/src/components/PortableTextEditor.tsx:2547
+#: packages/admin/src/components/PortableTextEditor.tsx:2566
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
 msgid "Video"
 msgstr "Vídeo"
@@ -17729,7 +17729,7 @@ msgstr "Yoast/RankMath"
 msgid "You"
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:221
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:298
 msgid "You can close this page and return to your terminal."
 msgstr "Você pode fechar esta página e retornar ao seu terminal."
 
@@ -17740,6 +17740,10 @@ msgstr "Você pode criar e editar seu próprio conteúdo."
 #: packages/admin/src/components/WelcomeModal.tsx:49
 msgid "You can manage content, media, menus, and taxonomies."
 msgstr "Você pode gerenciar conteúdo, mídia, menus e taxonomias."
+
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:384
+msgid "You can now authorize."
+msgstr ""
 
 #: packages/admin/src/components/BylineFormDialog.tsx:525
 msgid "You can still edit the fixed fields above. Saving will not touch any stored custom-field values."
@@ -17980,7 +17984,7 @@ msgstr ""
 msgid "Your role can't edit this entry."
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:375
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:463
 msgid "Your role does not permit any of the permissions this device requested."
 msgstr "Sua função não permite nenhuma das permissões que este dispositivo solicitou."
 
