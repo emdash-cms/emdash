@@ -112,6 +112,115 @@ export function chunkJsonRows<T>(rows: readonly T[]): T[][] {
 	return batches;
 }
 
+/** Content tables counted per statement. Each adds at most one bound value, far below D1's limit. */
+const COLLECTION_COUNT_CHUNK = 40;
+
+/** Why a collection needs attention, from the most specific stored failure. */
+function collectionStatusError(row: {
+	failed_work_code: string | null;
+	failed_work_at: string | null;
+	run_state: string | null;
+	run_error_code: string | null;
+	run_updated_at: string | null;
+	capture_state: string | null;
+	status_error_code: string | null;
+	status_updated_at: string | null;
+}): NonNullable<MediaUsageCollectionStatusRecord["error"]> {
+	const observedAt = row.status_updated_at ?? new Date().toISOString();
+	if (row.failed_work_at !== null) {
+		return {
+			code: row.failed_work_code ?? "MEDIA_USAGE_WORK_FAILED",
+			occurredAt: row.failed_work_at,
+			retryAt: null,
+			requestId: null,
+		};
+	}
+	if (row.run_state === "failed") {
+		return {
+			code: row.run_error_code ?? "MEDIA_USAGE_RECONCILIATION_FAILED",
+			occurredAt: row.run_updated_at ?? observedAt,
+			retryAt: null,
+			requestId: null,
+		};
+	}
+	return {
+		code:
+			row.capture_state === "active"
+				? (row.status_error_code ?? "MEDIA_USAGE_INDEX_FAILED")
+				: "MEDIA_USAGE_CAPTURE_INACTIVE",
+		occurredAt: observedAt,
+		retryAt: null,
+		requestId: null,
+	};
+}
+
+/**
+ * One row per current collection with `is_ready` and `needs_attention`, shared by the aggregate
+ * progress and the per-collection status so the two can't disagree.
+ */
+function collectionReadinessSelect(): RawBuilder<unknown> {
+	return sql`
+		SELECT
+			collection.id AS collection_id,
+			collection.slug AS collection_slug,
+			CASE WHEN status.status = 'complete'
+				AND status.schema_version = ${CONTENT_SOURCE_SCHEMA_VERSION}
+				AND status.reconciliation_required = 0
+				AND status.capture_state = 'active'
+				AND NOT EXISTS (
+					SELECT 1 FROM _emdash_media_usage_work AS work
+					WHERE work.collection_id = collection.id
+						AND work.collection_slug = collection.slug
+				)
+			THEN 1 ELSE 0 END AS is_ready,
+			CASE WHEN status.collection_id IS NULL
+				OR COALESCE(status.capture_state, '') <> 'active'
+				OR status.status NOT IN ('complete', 'never', 'running', 'partial', 'failed', 'stale')
+				OR status.status = 'failed'
+				OR (
+					status.reconciliation_required = 0
+					AND (
+						status.status <> 'complete'
+						OR COALESCE(status.schema_version, -1) <> ${CONTENT_SOURCE_SCHEMA_VERSION}
+					)
+					AND NOT EXISTS (
+						SELECT 1 FROM _emdash_media_usage_work AS work
+						WHERE work.collection_id = collection.id
+							AND work.collection_slug = collection.slug
+					)
+				)
+				OR EXISTS (
+					SELECT 1 FROM _emdash_media_usage_work AS work
+					WHERE work.collection_id = collection.id
+						AND work.collection_slug = collection.slug
+						AND work.state = 'failed'
+				)
+				OR EXISTS (
+					SELECT 1 FROM _emdash_media_usage_reconciliations AS reconciliation
+					WHERE reconciliation.collection_id = collection.id
+						AND reconciliation.collection_slug = collection.slug
+						AND reconciliation.state = 'failed'
+						AND status.reconciliation_required = 1
+						AND (
+							reconciliation.target_epoch IS NULL
+							OR reconciliation.target_epoch >= status.change_epoch
+						)
+				)
+			THEN 1 ELSE 0 END AS needs_attention
+		FROM _emdash_collections AS collection
+		LEFT JOIN _emdash_media_usage_index_status AS status
+			ON status.adapter_id = 'content-media'
+			AND status.scope_type = 'collection'
+			AND status.collection_id = collection.id
+			AND status.scope_key = collection.slug
+		WHERE NOT EXISTS (
+			SELECT 1 FROM _emdash_media_usage_collection_deletions AS deletion
+			WHERE deletion.collection_id = collection.id
+				AND deletion.collection_slug = collection.slug
+		)
+	`;
+}
+
 function mediaUsageQueryBudgetAllows(queries: number): boolean {
 	const metrics = getRequestContext()?.metrics;
 	return (
@@ -466,6 +575,22 @@ export interface MediaUsageCollectionProgress {
 	status: "indexing" | "ready" | "needs_attention";
 	readyCollections: number;
 	totalCollections: number;
+}
+
+export interface MediaUsageCollectionStatusRecord {
+	slug: string;
+	/** Entries in the collection, including trashed ones. */
+	entries: number;
+	/** Entries whose usage is current, estimated while a collection is re-checked. */
+	indexed: number;
+	state: "ready" | "indexing" | "waiting" | "failed";
+	completedAt: string | null;
+	error: {
+		code: string;
+		occurredAt: string;
+		retryAt: string | null;
+		requestId: string | null;
+	} | null;
 }
 
 export interface MediaUsageEntrySource {
@@ -1360,62 +1485,7 @@ export class MediaUsageRepository {
 			cleanup_pending: boolean | number;
 		}>`
 			WITH collection_progress AS (
-				SELECT
-					CASE WHEN status.status = 'complete'
-						AND status.schema_version = ${CONTENT_SOURCE_SCHEMA_VERSION}
-						AND status.reconciliation_required = 0
-						AND status.capture_state = 'active'
-						AND NOT EXISTS (
-							SELECT 1 FROM _emdash_media_usage_work AS work
-							WHERE work.collection_id = collection.id
-								AND work.collection_slug = collection.slug
-						)
-					THEN 1 ELSE 0 END AS is_ready,
-					CASE WHEN status.collection_id IS NULL
-						OR COALESCE(status.capture_state, '') <> 'active'
-						OR status.status NOT IN ('complete', 'never', 'running', 'partial', 'failed', 'stale')
-						OR status.status = 'failed'
-						OR (
-							status.reconciliation_required = 0
-							AND (
-								status.status <> 'complete'
-								OR COALESCE(status.schema_version, -1) <> ${CONTENT_SOURCE_SCHEMA_VERSION}
-							)
-							AND NOT EXISTS (
-								SELECT 1 FROM _emdash_media_usage_work AS work
-								WHERE work.collection_id = collection.id
-									AND work.collection_slug = collection.slug
-							)
-						)
-						OR EXISTS (
-							SELECT 1 FROM _emdash_media_usage_work AS work
-							WHERE work.collection_id = collection.id
-								AND work.collection_slug = collection.slug
-								AND work.state = 'failed'
-						)
-						OR EXISTS (
-							SELECT 1 FROM _emdash_media_usage_reconciliations AS reconciliation
-							WHERE reconciliation.collection_id = collection.id
-								AND reconciliation.collection_slug = collection.slug
-								AND reconciliation.state = 'failed'
-								AND status.reconciliation_required = 1
-								AND (
-									reconciliation.target_epoch IS NULL
-									OR reconciliation.target_epoch >= status.change_epoch
-								)
-						)
-					THEN 1 ELSE 0 END AS needs_attention
-				FROM _emdash_collections AS collection
-				LEFT JOIN _emdash_media_usage_index_status AS status
-					ON status.adapter_id = 'content-media'
-					AND status.scope_type = 'collection'
-					AND status.collection_id = collection.id
-					AND status.scope_key = collection.slug
-				WHERE NOT EXISTS (
-					SELECT 1 FROM _emdash_media_usage_collection_deletions AS deletion
-					WHERE deletion.collection_id = collection.id
-						AND deletion.collection_slug = collection.slug
-				)
+				${collectionReadinessSelect()}
 			)
 			SELECT
 				(
@@ -1471,6 +1541,149 @@ export class MediaUsageRepository {
 			readyCollections,
 			totalCollections,
 		};
+	}
+
+	/**
+	 * Each current collection's indexing state with entry counts, in slug order. A collection is
+	 * ready or needs attention under the same rules as `findCollectionProgress`.
+	 */
+	async findCollectionStatuses(): Promise<MediaUsageCollectionStatusRecord[]> {
+		const result = await sql<{
+			collection_slug: string;
+			is_ready: boolean | number;
+			needs_attention: boolean | number;
+			capture_state: string | null;
+			status_error_code: string | null;
+			reconciliation_required: number | string | null;
+			completed_at: string | null;
+			status_updated_at: string | null;
+			pending_work: number | string;
+			failed_work_code: string | null;
+			failed_work_at: string | null;
+			run_state: string | null;
+			run_phase: string | null;
+			scan_cursor: string | null;
+			run_error_code: string | null;
+			run_updated_at: string | null;
+		}>`
+			WITH collection_progress AS (
+				${collectionReadinessSelect()}
+			)
+			SELECT
+				progress.collection_slug,
+				progress.is_ready,
+				progress.needs_attention,
+				status.capture_state,
+				status.last_error_code AS status_error_code,
+				status.reconciliation_required,
+				status.completed_at,
+				status.updated_at AS status_updated_at,
+				(
+					SELECT COUNT(*) FROM _emdash_media_usage_work AS work
+					WHERE work.collection_id = progress.collection_id
+						AND work.collection_slug = progress.collection_slug
+						AND work.state <> 'failed'
+				) AS pending_work,
+				(
+					SELECT work.last_error_code FROM _emdash_media_usage_work AS work
+					WHERE work.collection_id = progress.collection_id
+						AND work.collection_slug = progress.collection_slug
+						AND work.state = 'failed'
+					ORDER BY work.updated_at DESC, work.content_id DESC
+					LIMIT 1
+				) AS failed_work_code,
+				(
+					SELECT MAX(work.updated_at) FROM _emdash_media_usage_work AS work
+					WHERE work.collection_id = progress.collection_id
+						AND work.collection_slug = progress.collection_slug
+						AND work.state = 'failed'
+				) AS failed_work_at,
+				reconciliation.state AS run_state,
+				reconciliation.phase AS run_phase,
+				reconciliation.scan_cursor,
+				reconciliation.last_error_code AS run_error_code,
+				reconciliation.updated_at AS run_updated_at
+			FROM collection_progress AS progress
+			LEFT JOIN _emdash_media_usage_index_status AS status
+				ON status.adapter_id = 'content-media'
+				AND status.scope_type = 'collection'
+				AND status.collection_id = progress.collection_id
+				AND status.scope_key = progress.collection_slug
+			LEFT JOIN _emdash_media_usage_reconciliations AS reconciliation
+				ON reconciliation.collection_id = progress.collection_id
+				AND reconciliation.collection_slug = progress.collection_slug
+			ORDER BY progress.collection_slug
+		`.execute(this.db);
+
+		const counts = await this.countCollectionEntries(
+			result.rows.map((row) => ({
+				slug: row.collection_slug,
+				scanCursor: row.run_phase === "scan" ? row.scan_cursor : null,
+			})),
+		);
+
+		return result.rows.map((row) => {
+			const entries = counts.get(row.collection_slug)?.entries ?? 0;
+			const scanned = counts.get(row.collection_slug)?.scanned ?? null;
+			const pending = Number(row.pending_work);
+			const rescanning = Number(row.reconciliation_required ?? 0) === 1;
+			const scanning =
+				row.run_state === "leased" ||
+				row.run_phase === "sources" ||
+				(row.run_phase === "scan" && row.scan_cursor !== null);
+			const state: MediaUsageCollectionStatusRecord["state"] = Number(row.is_ready)
+				? "ready"
+				: Number(row.needs_attention)
+					? "failed"
+					: rescanning && !scanning && pending === 0
+						? "waiting"
+						: "indexing";
+			const covered = !rescanning
+				? entries
+				: row.run_phase === "sources"
+					? entries
+					: (scanned ?? 0);
+			const indexed =
+				state === "ready" ? entries : Math.min(entries, Math.max(0, covered - pending));
+			return {
+				slug: row.collection_slug,
+				entries,
+				indexed,
+				state,
+				completedAt: row.completed_at,
+				error: state === "failed" ? collectionStatusError(row) : null,
+			};
+		});
+	}
+
+	/** Count each collection's entries, and those at or before its re-check cursor, in few queries. */
+	private async countCollectionEntries(
+		targets: Array<{ slug: string; scanCursor: string | null }>,
+	): Promise<Map<string, { entries: number; scanned: number | null }>> {
+		const counts = new Map<string, { entries: number; scanned: number | null }>();
+		for (const chunk of chunks(targets, COLLECTION_COUNT_CHUNK)) {
+			const columns = chunk.flatMap((target, index) => {
+				const table = `ec_${target.slug}`;
+				validateIdentifier(table, "content table");
+				const entries = sql`(SELECT COUNT(*) FROM ${sql.ref(table)}) AS ${sql.ref(`entries_${index}`)}`;
+				if (target.scanCursor === null) return [entries];
+				return [
+					entries,
+					sql`(SELECT COUNT(*) FROM ${sql.ref(table)} WHERE id <= ${target.scanCursor}) AS ${sql.ref(`scanned_${index}`)}`,
+				];
+			});
+			const result = await sql<Record<string, number | string | null>>`
+				SELECT ${sql.join(columns)}
+			`.execute(this.db);
+			const row = result.rows[0] ?? {};
+			chunk.forEach((target, index) => {
+				counts.set(target.slug, {
+					entries: Number(row[`entries_${index}`] ?? 0),
+					scanned: target.scanCursor === null ? null : Number(row[`scanned_${index}`] ?? 0),
+				});
+			});
+		}
+		return counts;
 	}
 
 	async findCurrentEntryUsagePageByMediaId(

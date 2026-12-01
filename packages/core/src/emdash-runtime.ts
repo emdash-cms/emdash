@@ -108,6 +108,7 @@ import {
 	markContentMediaUsageCollectionStale,
 	refreshContentMediaUsageAfterWrite,
 } from "./media/usage/content-refresh.js";
+import { runScheduledMediaUsageMaintenance } from "./media/usage/scheduled-maintenance.js";
 import { processMediaUsageWorkAfterWrite } from "./media/usage/work-processor.js";
 import {
 	scheduledPolicyRejectionKey,
@@ -326,7 +327,7 @@ import {
 } from "./plugins/storage-indexes.js";
 import { getRegistryConfigInput, resolveManifestRegistryConfig } from "./registry/config.js";
 import { requestCached } from "./request-cache.js";
-import { getRequestContext } from "./request-context.js";
+import { getRequestContext, runInFreshRequestContext } from "./request-context.js";
 import { notifyRoom } from "./rooms/notifications.js";
 import { roomId, RoomSaveError, type EntryRef, type RuntimeRoomHost } from "./rooms/types.js";
 import {
@@ -1275,6 +1276,8 @@ export class EmDashRuntime {
 
 		const published = [...sweep.published];
 		if (upcoming) published.push(...(await upcoming));
+		// Last, so it never holds up publishing. Never throws.
+		await runScheduledMediaUsageMaintenance(this.db);
 		return { published };
 	}
 
@@ -3193,7 +3196,11 @@ export class EmDashRuntime {
 						if (!runtime) return;
 						const currentTime = deps.now?.() ?? new Date();
 						try {
-							await runtime.runScheduledMaintenanceTick({}, currentTime);
+							// Timers would otherwise run in the request that started the scheduler, whose
+							// query count only grows and eventually halts metered work like media usage.
+							await runInFreshRequestContext(() =>
+								runtime.runScheduledMaintenanceTick({}, currentTime),
+							);
 						} catch (error) {
 							console.error("[scheduled] Maintenance tick failed:", error);
 						}

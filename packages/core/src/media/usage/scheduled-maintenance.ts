@@ -1,0 +1,85 @@
+import { sql, type Kysely } from "kysely";
+
+import type { Database } from "../../database/types.js";
+import { getRequestContext } from "../../request-context.js";
+import { readSiteWriteFence, recordSiteWrite } from "../../transfer/fence.js";
+import { isMissingTableError } from "../../utils/db-errors.js";
+import { runMediaUsageMaintenanceStep } from "./maintenance-engine.js";
+import { clearMediaUsageStepFailure, recordMediaUsageStepFailure } from "./step-failure.js";
+
+export const MEDIA_USAGE_SCHEDULED_LIMITS = Object.freeze({
+	/** Wall-clock time one scheduled run may spend advancing media usage. */
+	budgetMs: 10_000,
+	/**
+	 * Stop before the run's queries reach this, leaving room under D1's per-invocation limit for
+	 * the rest of the scheduled run and plugin cron jobs, which run alongside it.
+	 */
+	queryCeiling: 600,
+});
+
+/**
+ * Advance media usage from the site's scheduled run, so setup, indexing and cleanup continue
+ * without the settings page open. Never throws; a failure is stored for the settings page.
+ */
+export async function runScheduledMediaUsageMaintenance(db: Kysely<Database>): Promise<void> {
+	try {
+		if (!(await hasDueMediaUsageMaintenance(db))) return;
+		const fence = await readSiteWriteFence(db, { mediaUsage: false });
+		if (fence.error) return;
+		const deadline = Date.now() + MEDIA_USAGE_SCHEDULED_LIMITS.budgetMs;
+		const metrics = getRequestContext()?.metrics;
+		let advanced = false;
+		while (Date.now() < deadline) {
+			if (metrics && metrics.dbCount >= MEDIA_USAGE_SCHEDULED_LIMITS.queryCeiling) break;
+			const step = await runMediaUsageMaintenanceStep(db);
+			if (step.state !== "progress") break;
+			advanced = true;
+		}
+		await clearMediaUsageStepFailure(db);
+		if (advanced && fence.exportRunning) await recordSiteWrite(db);
+	} catch (error) {
+		if (isMissingTableError(error)) return;
+		const errorId = await recordMediaUsageStepFailure(db, "MEDIA_USAGE_SCHEDULED_STEP_FAILED");
+		console.error(`[media-usage] Scheduled maintenance failed (error ${errorId}):`, error);
+	}
+}
+
+/** Whether setup, indexing or cleanup has anything left to do, in one query. */
+async function hasDueMediaUsageMaintenance(db: Kysely<Database>): Promise<boolean> {
+	const result = await sql<{ due: number | boolean }>`
+		SELECT CASE WHEN
+			EXISTS (
+				SELECT 1 FROM _emdash_media_usage_activation
+				WHERE task_key = 'incremental_capture'
+					AND (
+						state = 'deactivating'
+						OR (
+							state = 'activating'
+							AND drain_confirmed_at IS NOT NULL
+							AND last_error_code IS NULL
+						)
+					)
+			)
+			OR (
+				EXISTS (
+					SELECT 1 FROM _emdash_media_usage_activation
+					WHERE task_key = 'incremental_capture' AND state = 'active'
+				)
+				AND (
+					EXISTS (SELECT 1 FROM _emdash_media_usage_work WHERE state <> 'failed')
+					OR EXISTS (
+						SELECT 1 FROM _emdash_media_usage_index_status
+						WHERE adapter_id = 'content-media'
+							AND scope_type = 'collection'
+							AND reconciliation_required = 1
+					)
+					OR EXISTS (
+						SELECT 1 FROM _emdash_media_usage_collection_deletions
+						WHERE state IN ('pending', 'retry', 'leased')
+					)
+				)
+			)
+		THEN 1 ELSE 0 END AS due
+	`.execute(db);
+	return Number(result.rows[0]?.due ?? 0) === 1;
+}

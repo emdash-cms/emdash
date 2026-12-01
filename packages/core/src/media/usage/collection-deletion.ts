@@ -106,10 +106,15 @@ export class MediaUsageCollectionDeletionRepository {
 		return rowToRecord(row);
 	}
 
+	/**
+	 * Lease a deletion phase. Taking over an expired lease counts as an attempt; once `maxAttempts`
+	 * run out, the deletion fails with `MEDIA_USAGE_LEASE_EXPIRED` and nothing is returned.
+	 */
 	async claim(input: {
 		collectionId: string;
 		phase: MediaUsageCollectionDeletionPhase;
 		leaseDurationSeconds: number;
+		maxAttempts?: number;
 	}): Promise<(MediaUsageCollectionDeletionRecord & { leaseToken: string }) | null> {
 		if (!input.collectionId || !isPhase(input.phase)) {
 			throw new Error("Collection deletion claim requires an exact identity and phase");
@@ -118,12 +123,22 @@ export class MediaUsageCollectionDeletionRepository {
 			throw new Error("Collection deletion lease duration must be a positive whole number");
 		}
 		const leaseToken = ulid();
+		const exhausted =
+			input.maxAttempts === undefined
+				? sql<boolean>`1 = 0`
+				: sql<boolean>`state = 'leased' AND attempt_count + 1 >= ${input.maxAttempts}`;
 		const row = await this.db
 			.updateTable("_emdash_media_usage_collection_deletions")
 			.set({
-				state: "leased",
-				lease_token: leaseToken,
-				lease_expires_at: timestampOffset(this.db, input.leaseDurationSeconds),
+				state: sql<string>`CASE WHEN ${exhausted} THEN 'failed' ELSE 'leased' END`,
+				lease_token: sql<string | null>`CASE WHEN ${exhausted} THEN NULL ELSE ${leaseToken} END`,
+				lease_expires_at: sql<
+					string | null
+				>`CASE WHEN ${exhausted} THEN NULL ELSE ${timestampOffset(this.db, input.leaseDurationSeconds)} END`,
+				attempt_count: sql<number>`CASE WHEN state = 'leased' THEN attempt_count + 1 ELSE attempt_count END`,
+				last_error_code: sql<
+					string | null
+				>`CASE WHEN ${exhausted} THEN 'MEDIA_USAGE_LEASE_EXPIRED' ELSE last_error_code END`,
 				updated_at: timestampOffset(this.db, 0),
 			})
 			.where("collection_id", "=", input.collectionId)
@@ -139,7 +154,7 @@ export class MediaUsageCollectionDeletionRepository {
 			)
 			.returningAll()
 			.executeTakeFirst();
-		if (!row) return null;
+		if (!row || row.state === "failed") return null;
 		return { ...rowToRecord(row), leaseToken };
 	}
 
@@ -192,6 +207,21 @@ export class MediaUsageCollectionDeletionRepository {
 			LIMIT ${limit}
 		`.execute(this.db);
 		return result.rows.map(rowToRecord);
+	}
+
+	/** Deletions still cleaning up or waiting for an operator, most recently updated first. */
+	async findRecent(limit: number): Promise<MediaUsageCollectionDeletionRecord[]> {
+		if (!Number.isSafeInteger(limit) || limit < 1 || limit > 100) {
+			throw new Error("Collection deletion limit must be from 1 to 100");
+		}
+		const rows = await this.db
+			.selectFrom("_emdash_media_usage_collection_deletions")
+			.selectAll()
+			.orderBy("updated_at", "desc")
+			.orderBy("collection_id", "desc")
+			.limit(limit)
+			.execute();
+		return rows.map(rowToRecord);
 	}
 
 	async hasNonterminal(): Promise<boolean> {
@@ -479,6 +509,7 @@ export async function deleteActivatedMediaUsageCollection(
 			collectionId: deletion.collectionId,
 			phase: deletion.phase,
 			leaseDurationSeconds: 5 * 60,
+			maxAttempts: 5,
 		}));
 	if (!claim) return "in_progress";
 	if (claim.collectionId !== deletion.collectionId || claim.phase !== deletion.phase) {

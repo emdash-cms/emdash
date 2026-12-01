@@ -1,9 +1,18 @@
+import { Toasty } from "@cloudflare/kumo";
 import { i18n } from "@lingui/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as React from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
 import { userEvent } from "vitest/browser";
 
+import type {
+	MediaUsageCollectionError,
+	MediaUsageCollectionState,
+	MediaUsageCollectionStatus,
+	MediaUsageProgress,
+	MediaUsageProgressAdvanceResponse,
+	MediaUsageStatus,
+} from "../../../src/lib/api/media-usage-activation.js";
 import { render } from "../../utils/render.tsx";
 
 const activationMocks = vi.hoisted(() => ({
@@ -11,8 +20,14 @@ const activationMocks = vi.hoisted(() => ({
 	fetchProgress: vi.fn(),
 	advance: vi.fn(),
 	advanceProgress: vi.fn(),
+	fetchUsageStatus: vi.fn(),
+	reindex: vi.fn(),
+	retryCollection: vi.fn(),
+	retryDeletion: vi.fn(),
+	turnOff: vi.fn(),
 }));
 const currentUserMock = vi.hoisted(() => vi.fn());
+const manifestMock = vi.hoisted(() => vi.fn());
 
 vi.mock("../../../src/lib/api/media-usage-activation.js", async () => {
 	const actual = await vi.importActual<
@@ -24,8 +39,18 @@ vi.mock("../../../src/lib/api/media-usage-activation.js", async () => {
 		fetchMediaUsageProgress: activationMocks.fetchProgress,
 		advanceMediaUsageActivation: activationMocks.advance,
 		advanceMediaUsageProgress: activationMocks.advanceProgress,
+		fetchMediaUsageStatus: activationMocks.fetchUsageStatus,
+		reindexMediaUsageCollection: activationMocks.reindex,
+		retryMediaUsageCollection: activationMocks.retryCollection,
+		retryMediaUsageDeletion: activationMocks.retryDeletion,
+		turnOffMediaUsage: activationMocks.turnOff,
 	};
 });
+
+vi.mock("../../../src/lib/api/client.js", async (importOriginal) => ({
+	...(await importOriginal<typeof import("../../../src/lib/api/client.js")>()),
+	fetchManifest: manifestMock,
+}));
 
 vi.mock("../../../src/lib/api/current-user.js", () => ({
 	useCurrentUser: currentUserMock,
@@ -39,9 +64,26 @@ const {
 const { MediaUsageSettings } =
 	await import("../../../src/components/settings/MediaUsageSettings.js");
 
-type ActivationState = "expanded" | "activating" | "active";
-const DRAIN_ACKNOWLEDGEMENT =
-	"I’ve completed these steps and understand tracking can’t be turned off.";
+type ActivationState = "expanded" | "activating" | "active" | "deactivating";
+
+const MANIFEST = {
+	collections: {
+		posts: { label: "Blog posts" },
+		pages: { label: "Pages" },
+		products: { label: "Products" },
+		events: { label: "Events" },
+	},
+};
+const COLLECTION_ENTRIES = [
+	["posts", 40],
+	["pages", 10],
+] as const;
+const MEMORY_LIMIT: MediaUsageCollectionError = {
+	code: "MEDIA_USAGE_MEMORY_LIMIT",
+	occurredAt: "2026-08-16T09:05:00.000Z",
+	retryAt: null,
+	requestId: "req-memory-limit",
+};
 
 function status(state: ActivationState, options: { failed?: boolean } = {}) {
 	return {
@@ -55,6 +97,60 @@ function status(state: ActivationState, options: { failed?: boolean } = {}) {
 		activatedAt: state === "active" ? "2026-08-16T09:00:01.000Z" : null,
 		updatedAt: "2026-08-16T09:00:01.000Z",
 	};
+}
+
+function collection(
+	slug: string,
+	entries: number,
+	state: MediaUsageCollectionState,
+): MediaUsageCollectionStatus {
+	return {
+		slug,
+		entries,
+		indexed: state === "ready" ? entries : Math.floor(entries * 0.4),
+		state,
+		completedAt: state === "ready" ? "2026-08-16T09:00:01.000Z" : null,
+		error: state === "failed" ? MEMORY_LIMIT : null,
+	};
+}
+
+/** Per-collection status that agrees with a progress response, as the server's does. */
+function usageStatus(progress: MediaUsageProgress | null): MediaUsageStatus {
+	const collections = progress
+		? COLLECTION_ENTRIES.slice(0, progress.totalCollections).map(([slug, entries], index) =>
+				collection(
+					slug,
+					entries,
+					index < progress.readyCollections
+						? "ready"
+						: progress.status === "needs_attention"
+							? "failed"
+							: "indexing",
+				),
+			)
+		: [];
+	return { collections, deletedCollections: [], lastFailure: null };
+}
+
+/** The progress the page last received from either progress request. */
+function lastProgress(): MediaUsageProgress | null {
+	const received = [
+		...receivedProgress(activationMocks.fetchProgress, (progress: MediaUsageProgress) => progress),
+		...receivedProgress(
+			activationMocks.advanceProgress,
+			(response: MediaUsageProgressAdvanceResponse) => response.progress,
+		),
+	];
+	return received.toSorted((a, b) => a.order - b.order).at(-1)?.progress ?? null;
+}
+
+function receivedProgress<T>(fn: Mock, progressOf: (value: T) => MediaUsageProgress | null) {
+	const { settledResults, invocationCallOrder } = fn.mock;
+	return settledResults.flatMap((result, index) =>
+		result.type === "fulfilled"
+			? [{ order: invocationCallOrder[index] ?? 0, progress: progressOf(result.value as T) }]
+			: [],
+	);
 }
 
 function setCurrentUser(role: number | null, isLoading = false) {
@@ -73,47 +169,53 @@ function createQueryClient() {
 async function renderPage(queryClient = createQueryClient()) {
 	const screen = await render(
 		<QueryClientProvider client={queryClient}>
-			<MediaUsageSettings />
+			<Toasty>
+				<MediaUsageSettings />
+			</Toasty>
 		</QueryClientProvider>,
 	);
 	return { queryClient, screen };
 }
 
-async function openConfirmation(screen: Awaited<ReturnType<typeof renderPage>>["screen"]) {
-	await userEvent.click(screen.getByRole("button", { name: "Enable tracking" }));
+type Screen = Awaited<ReturnType<typeof renderPage>>["screen"];
+
+async function openConfirmation(screen: Screen) {
+	await userEvent.click(screen.getByRole("switch", { name: "Tracking" }));
 	await expect
 		.element(screen.getByRole("dialog", { name: "Turn on media usage tracking?" }))
 		.toBeVisible();
 	const dialog = screen.getByRole("dialog", { name: "Turn on media usage tracking?" });
 	await expect
-		.element(dialog.getByText("EmDash will scan existing content to show where media is used."))
+		.element(dialog.getByText("See where every file is used before you change or delete it."))
 		.toBeVisible();
-	await expect.element(dialog.getByText("Before you continue:")).toBeVisible();
 	await expect.element(dialog.getByRole("list")).toBeVisible();
-	for (const step of [
-		"Finish any current edits.",
-		"Pause other tools that update content.",
-		"Wait for updates already in progress to finish.",
+	for (const fact of [
+		"Indexes existing content in the background",
+		"Pauses saves for a few seconds",
+		"You can turn it off any time",
 	]) {
-		await expect.element(dialog.getByText(step)).toBeVisible();
+		await expect.element(dialog.getByText(fact)).toBeVisible();
 	}
-	await expect
-		.element(
-			dialog.getByText(
-				"Keep this page open until setup finishes. If you leave, return to continue where it stopped.",
-			),
-		)
-		.toBeVisible();
 }
 
-async function submitConfirmation(screen: Awaited<ReturnType<typeof renderPage>>["screen"]) {
+async function submitConfirmation(screen: Screen) {
 	const dialog = screen.getByRole("dialog", { name: "Turn on media usage tracking?" });
-	const acknowledgement = dialog.getByRole("checkbox", { name: DRAIN_ACKNOWLEDGEMENT });
-	acknowledgement.element().focus();
-	await userEvent.keyboard(" ");
 	const confirm = dialog.getByRole("button", { name: "Turn on" });
 	confirm.element().focus();
 	await userEvent.keyboard("{Enter}");
+}
+
+function retryButton(screen: Screen) {
+	return screen.getByRole("button", { name: "Retry", exact: true });
+}
+
+function collectionRow(screen: Screen, label: string) {
+	return screen.getByRole("row").filter({ hasText: label });
+}
+
+/** The value of a status card stat, read from the definition after its term. */
+function statValue(screen: Screen, label: string) {
+	return screen.getByText(label, { exact: true }).query()?.nextElementSibling?.textContent;
 }
 
 describe("MediaUsageSettings", () => {
@@ -135,6 +237,12 @@ describe("MediaUsageSettings", () => {
 			},
 			nextRequestInMs: null,
 		});
+		activationMocks.fetchUsageStatus.mockImplementation(async () => usageStatus(lastProgress()));
+		activationMocks.reindex.mockResolvedValue(undefined);
+		activationMocks.retryCollection.mockResolvedValue(undefined);
+		activationMocks.retryDeletion.mockResolvedValue(undefined);
+		activationMocks.turnOff.mockResolvedValue(status("expanded"));
+		manifestMock.mockResolvedValue(MANIFEST);
 	});
 
 	afterEach(() => {
@@ -151,10 +259,12 @@ describe("MediaUsageSettings", () => {
 			.element(screen.getByRole("heading", { name: "Access denied" }))
 			.toBeInTheDocument();
 		expect(activationMocks.fetchStatus).not.toHaveBeenCalled();
-		expect(screen.getByRole("button", { name: "Enable tracking" }).query()).toBeNull();
+		expect(activationMocks.fetchUsageStatus).not.toHaveBeenCalled();
+		expect(manifestMock).not.toHaveBeenCalled();
+		expect(screen.getByRole("switch", { name: "Tracking" }).query()).toBeNull();
 	});
 
-	it("requires writer-drain acknowledgement before enabling tracking", async () => {
+	it("turns tracking on from the switch with one confirmation", async () => {
 		const activating = status("activating");
 		activationMocks.advance.mockResolvedValue({
 			outcome: "activating",
@@ -163,31 +273,24 @@ describe("MediaUsageSettings", () => {
 		});
 		const { screen } = await renderPage();
 
-		await expect.element(screen.getByText("Media usage tracking is off")).toBeInTheDocument();
-		expect(screen.getByRole("checkbox").query()).toBeNull();
+		await expect.element(screen.getByRole("heading", { name: "Tracking is off" })).toBeVisible();
+		await expect.element(screen.getByRole("switch", { name: "Tracking" })).not.toBeChecked();
 		await openConfirmation(screen);
 		const dialog = screen.getByRole("dialog", { name: "Turn on media usage tracking?" });
-		const acknowledgement = dialog.getByRole("checkbox", { name: DRAIN_ACKNOWLEDGEMENT });
 		const confirm = dialog.getByRole("button", { name: "Turn on" });
-		await expect.element(acknowledgement).not.toBeChecked();
-		await expect.element(confirm).toBeDisabled();
-		expect(activationMocks.advance).not.toHaveBeenCalled();
-		acknowledgement.element().focus();
-		await userEvent.keyboard(" ");
-		await expect.element(acknowledgement).toBeChecked();
 		await expect.element(confirm).toBeEnabled();
+		expect(activationMocks.advance).not.toHaveBeenCalled();
 		confirm.element().focus();
 		await userEvent.keyboard("{Enter}");
 
 		await expect
-			.element(screen.getByRole("heading", { name: "Indexing existing content" }))
+			.element(screen.getByRole("heading", { name: "Indexing", exact: true }))
 			.toBeInTheDocument();
-		expect(screen.getByRole("button", { name: /setup/i }).query()).toBeNull();
+		expect(retryButton(screen).query()).toBeNull();
 		expect(screen.getByRole("dialog").query()).toBeNull();
 		expect(activationMocks.advance).toHaveBeenCalledOnce();
-		expect(activationMocks.advance).toHaveBeenCalledWith({
-			writersDrained: true,
-		});
+		// No drain confirmation: the server pauses saves and waits for saves under way.
+		expect(activationMocks.advance).toHaveBeenCalledWith();
 		expect(activationMocks.fetchStatus).toHaveBeenCalledOnce();
 		await vi.waitFor(() => expect(activationMocks.advanceProgress).toHaveBeenCalledOnce());
 	});
@@ -211,10 +314,8 @@ describe("MediaUsageSettings", () => {
 
 		const { queryClient, screen } = await renderPage();
 
-		await expect.element(screen.getByRole("heading", { name: "Status" })).toBeVisible();
-		await expect
-			.element(screen.getByRole("heading", { name: "Media usage tracking is ready" }))
-			.toBeVisible();
+		await expect.element(screen.getByRole("heading", { name: "Up to date" })).toBeVisible();
+		await expect.poll(() => statValue(screen, "Collections ready")).toBe("2 / 2");
 		expect(activationMocks.fetchProgress).toHaveBeenCalledOnce();
 		expect(activationMocks.advanceProgress).not.toHaveBeenCalled();
 		expect(queryClient.getQueryData(MEDIA_USAGE_PROGRESS_QUERY_KEY)).toEqual(
@@ -242,17 +343,13 @@ describe("MediaUsageSettings", () => {
 
 		const { screen } = await renderPage(queryClient);
 
-		await expect
-			.element(screen.getByRole("heading", { name: "Media usage tracking is ready" }))
-			.toBeVisible();
-		expect(screen.getByRole("heading", { name: "Indexing existing content" }).query()).toBeNull();
+		await expect.element(screen.getByRole("heading", { name: "Up to date" })).toBeVisible();
+		expect(screen.getByRole("heading", { name: "Indexing", exact: true }).query()).toBeNull();
 		expect(activationMocks.advanceProgress).not.toHaveBeenCalled();
 
 		finishStatus(status("active"));
 		await vi.waitFor(() => expect(activationMocks.fetchProgress).toHaveBeenCalledOnce());
-		await expect
-			.element(screen.getByRole("heading", { name: "Media usage tracking is ready" }))
-			.toBeVisible();
+		await expect.element(screen.getByRole("heading", { name: "Up to date" })).toBeVisible();
 		expect(activationMocks.advanceProgress).not.toHaveBeenCalled();
 	});
 
@@ -271,7 +368,7 @@ describe("MediaUsageSettings", () => {
 
 		await vi.waitFor(() => expect(activationMocks.fetchProgress).toHaveBeenCalledOnce());
 		await expect.element(screen.getByText("Loading media usage tracking settings…")).toBeVisible();
-		expect(screen.getByRole("heading", { name: "Indexing existing content" }).query()).toBeNull();
+		expect(screen.getByRole("heading", { name: "Indexing", exact: true }).query()).toBeNull();
 		expect(activationMocks.advanceProgress).not.toHaveBeenCalled();
 
 		finishProgress({
@@ -279,9 +376,7 @@ describe("MediaUsageSettings", () => {
 			readyCollections: 2,
 			totalCollections: 2,
 		});
-		await expect
-			.element(screen.getByRole("heading", { name: "Media usage tracking is ready" }))
-			.toBeVisible();
+		await expect.element(screen.getByRole("heading", { name: "Up to date" })).toBeVisible();
 	});
 
 	it("follows an existing continuation even when the page already shows Ready", async () => {
@@ -332,12 +427,12 @@ describe("MediaUsageSettings", () => {
 
 		resolveAdvance({ outcome: "active", processedCollections: 1, activation: status("active") });
 		await expect
-			.element(screen.getByRole("heading", { name: "Indexing existing content" }))
+			.element(screen.getByRole("heading", { name: "Indexing", exact: true }))
 			.toBeInTheDocument();
-		expect(screen.getByRole("button", { name: /setup/i }).query()).toBeNull();
+		expect(retryButton(screen).query()).toBeNull();
 	});
 
-	it("keeps the irreversible confirmation open while activation is pending", async () => {
+	it("keeps the confirmation open while activation is pending", async () => {
 		activationMocks.advance.mockImplementation(() => new Promise(() => {}));
 		const { screen } = await renderPage();
 		await openConfirmation(screen);
@@ -351,9 +446,9 @@ describe("MediaUsageSettings", () => {
 		expect(activationMocks.advance).toHaveBeenCalledOnce();
 	});
 
-	it("returns focus to the enable action when the dialog is cancelled", async () => {
+	it("returns focus to the tracking switch when the dialog is cancelled", async () => {
 		const { screen } = await renderPage();
-		const trigger = screen.getByRole("button", { name: "Enable tracking" });
+		const trigger = screen.getByRole("switch", { name: "Tracking" });
 		await expect.element(trigger).toBeVisible();
 		trigger.element().focus();
 		await userEvent.keyboard("{Enter}");
@@ -366,10 +461,11 @@ describe("MediaUsageSettings", () => {
 
 		await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
 		expect(document.activeElement).toBe(trigger.element());
+		await expect.element(trigger).not.toBeChecked();
 		await userEvent.keyboard("{Enter}");
 		const reopened = screen.getByRole("dialog", { name: "Turn on media usage tracking?" });
-		await expect.element(reopened.getByRole("checkbox")).not.toBeChecked();
-		await expect.element(reopened.getByRole("button", { name: "Turn on" })).toBeDisabled();
+		await expect.element(reopened.getByRole("button", { name: "Turn on" })).toBeEnabled();
+		expect(activationMocks.advance).not.toHaveBeenCalled();
 	});
 
 	it("closes the confirmation when the page is hidden", async () => {
@@ -418,7 +514,7 @@ describe("MediaUsageSettings", () => {
 		await submitConfirmation(screen);
 
 		await expect
-			.element(screen.getByRole("heading", { name: "Indexing existing content" }))
+			.element(screen.getByRole("heading", { name: "Indexing", exact: true }))
 			.toBeInTheDocument();
 		expect(activationMocks.fetchStatus).toHaveBeenCalledTimes(2);
 		expect(activationMocks.advance).toHaveBeenCalledOnce();
@@ -471,51 +567,41 @@ describe("MediaUsageSettings", () => {
 		activationMocks.fetchStatus.mockResolvedValue(status("active"));
 
 		const { screen } = await renderPage();
-		const heading = screen.getByRole("heading", { name: "Indexing existing content" });
+		const heading = screen.getByRole("heading", { name: "Indexing", exact: true });
 		await expect.element(heading).toBeInTheDocument();
 		expect(document.activeElement).not.toBe(heading.element());
 	});
 
 	it.each([
-		["indexing", "Indexing existing content", "Ready: 1 / 2"],
-		[
-			"ready",
-			"Media usage tracking is ready",
-			"Existing content is indexed. New changes are tracked automatically.",
-		],
-		[
-			"needs_attention",
-			"Needs attention",
-			"Check the server logs, then use the media usage recovery API for the failed work.",
-		],
-	] as const)("shows %s progress after activation", async (progressStatus, heading, summary) => {
-		activationMocks.fetchStatus.mockResolvedValue(status("active"));
-		activationMocks.advanceProgress.mockResolvedValue({
-			activation: status("active"),
-			progress: {
-				status: progressStatus,
-				readyCollections: progressStatus === "ready" ? 2 : 1,
-				totalCollections: 2,
-			},
-			nextRequestInMs: progressStatus === "needs_attention" ? 0 : null,
-		});
+		["indexing", "Indexing", "1 / 2"],
+		["ready", "Up to date", "2 / 2"],
+		["needs_attention", "Needs attention", "1 / 2"],
+	] as const)(
+		"shows %s progress after activation",
+		async (progressStatus, heading, readyCollections) => {
+			activationMocks.fetchStatus.mockResolvedValue(status("active"));
+			activationMocks.advanceProgress.mockResolvedValue({
+				activation: status("active"),
+				progress: {
+					status: progressStatus,
+					readyCollections: progressStatus === "ready" ? 2 : 1,
+					totalCollections: 2,
+				},
+				nextRequestInMs: progressStatus === "needs_attention" ? 0 : null,
+			});
 
-		const { screen } = await renderPage();
+			const { screen } = await renderPage();
 
-		await expect.element(screen.getByRole("heading", { name: heading })).toBeInTheDocument();
-		await expect.element(screen.getByText(summary)).toBeInTheDocument();
-		expect(activationMocks.advanceProgress).toHaveBeenCalledOnce();
-		if (progressStatus === "indexing") {
-			await expect.element(screen.getByText("Indexing", { exact: true })).toBeVisible();
-		}
-		if (progressStatus === "ready") {
-			expect(screen.getByText("Ready: 2 / 2").query()).toBeNull();
-		}
-		if (progressStatus === "needs_attention") {
-			expect(screen.getByRole("button", { name: "Retry setup" }).query()).toBeNull();
-			expect(screen.getByRole("button", { name: "Try again" }).query()).toBeNull();
-		}
-	});
+			await expect
+				.element(screen.getByRole("heading", { name: heading, exact: true }))
+				.toBeInTheDocument();
+			await expect.poll(() => statValue(screen, "Collections ready")).toBe(readyCollections);
+			expect(activationMocks.advanceProgress).toHaveBeenCalledOnce();
+			if (progressStatus === "needs_attention") {
+				await expect.element(screen.getByText("Pages couldn’t finish indexing.")).toBeVisible();
+			}
+		},
+	);
 
 	it("renders progress counts with an incomplete RTL catalog", async () => {
 		activationMocks.fetchStatus.mockResolvedValue(status("active"));
@@ -533,7 +619,7 @@ describe("MediaUsageSettings", () => {
 		try {
 			const { screen } = await renderPage();
 
-			await expect.element(screen.getByText("Ready: 1 / 2")).toBeVisible();
+			await expect.element(screen.getByText("Collections ready")).toBeVisible();
 			await expect.element(screen.getByText("1 / 2")).toHaveAttribute("dir", "ltr");
 		} finally {
 			i18n.loadAndActivate({ locale: "en", messages: {} });
@@ -546,14 +632,25 @@ describe("MediaUsageSettings", () => {
 		const { screen } = await renderPage();
 
 		await expect.element(screen.getByRole("heading", { name: "Needs attention" })).toBeVisible();
-		await userEvent.click(screen.getByRole("button", { name: "Retry setup" }));
+		await expect.element(screen.getByText("Setup couldn’t finish.")).toBeVisible();
+		await userEvent.click(retryButton(screen));
 		const dialog = screen.getByRole("dialog", { name: "Retry setup?" });
 		await expect.element(dialog).toBeVisible();
-		await expect.element(dialog.getByRole("button", { name: "Retry setup" })).toBeDisabled();
-		await expect
-			.element(dialog.getByRole("checkbox", { name: DRAIN_ACKNOWLEDGEMENT }))
-			.not.toBeChecked();
+		await expect.element(dialog.getByRole("button", { name: "Retry setup" })).toBeEnabled();
+		expect(activationMocks.advance).not.toHaveBeenCalled();
 		expect(activationMocks.advanceProgress).not.toHaveBeenCalled();
+	});
+
+	it("opens Retry setup from the switch after a stored activation failure", async () => {
+		activationMocks.fetchStatus.mockResolvedValue(status("activating", { failed: true }));
+
+		const { screen } = await renderPage();
+		await expect.element(screen.getByRole("heading", { name: "Needs attention" })).toBeVisible();
+		await userEvent.click(screen.getByRole("switch", { name: "Tracking" }));
+
+		await expect.element(screen.getByRole("dialog", { name: "Retry setup?" })).toBeVisible();
+		expect(screen.getByRole("alertdialog").query()).toBeNull();
+		expect(activationMocks.advance).not.toHaveBeenCalled();
 	});
 
 	it("restarts progress after retrying a failure discovered by the page loop", async () => {
@@ -577,20 +674,15 @@ describe("MediaUsageSettings", () => {
 			activation: status("activating"),
 		});
 		const { screen } = await renderPage();
-		await expect.element(screen.getByRole("button", { name: "Retry setup" })).toBeVisible();
+		await expect.element(screen.getByText("Setup couldn’t finish.")).toBeVisible();
 
-		await userEvent.click(screen.getByRole("button", { name: "Retry setup" }));
+		await userEvent.click(retryButton(screen));
 		const dialog = screen.getByRole("dialog", { name: "Retry setup?" });
-		const acknowledgement = dialog.getByRole("checkbox", { name: DRAIN_ACKNOWLEDGEMENT });
-		acknowledgement.element().focus();
-		await userEvent.keyboard(" ");
 		const confirm = dialog.getByRole("button", { name: "Retry setup" });
 		confirm.element().focus();
 		await userEvent.keyboard("{Enter}");
 
-		await expect
-			.element(screen.getByRole("heading", { name: "Media usage tracking is ready" }))
-			.toBeVisible();
+		await expect.element(screen.getByRole("heading", { name: "Up to date" })).toBeVisible();
 		expect(activationMocks.advanceProgress).toHaveBeenCalledTimes(2);
 	});
 
@@ -605,7 +697,8 @@ describe("MediaUsageSettings", () => {
 		const { screen } = await renderPage();
 
 		await expect.element(screen.getByRole("heading", { name: "Setting up" })).toBeVisible();
-		expect(screen.getByRole("button", { name: /setup/i }).query()).toBeNull();
+		await expect.element(screen.getByRole("switch", { name: "Tracking" })).toBeDisabled();
+		expect(retryButton(screen).query()).toBeNull();
 	});
 
 	it("keeps active setup visible when progress cannot be loaded", async () => {
@@ -620,8 +713,9 @@ describe("MediaUsageSettings", () => {
 		const { screen } = await renderPage();
 
 		await expect.element(screen.getByRole("heading", { name: "Needs attention" })).toBeVisible();
-		await expect.element(screen.getByRole("button", { name: "Try again" })).toBeInTheDocument();
-		expect(screen.getByRole("button", { name: /setup/i }).query()).toBeNull();
+		await expect.element(screen.getByText("The last step couldn’t finish.")).toBeVisible();
+		await expect.element(retryButton(screen)).toBeInTheDocument();
+		await expect.element(screen.getByRole("switch", { name: "Tracking" })).toBeChecked();
 	});
 
 	it("reconciles durable progress before offering a transient retry", async () => {
@@ -645,13 +739,11 @@ describe("MediaUsageSettings", () => {
 
 		const { screen } = await renderPage();
 
-		await expect.element(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+		await expect.element(retryButton(screen)).toBeVisible();
 		expect(activationMocks.fetchStatus).toHaveBeenCalledTimes(2);
 		expect(activationMocks.fetchProgress).toHaveBeenCalledTimes(2);
-		await userEvent.click(screen.getByRole("button", { name: "Try again" }));
-		await expect
-			.element(screen.getByRole("heading", { name: "Media usage tracking is ready" }))
-			.toBeVisible();
+		await userEvent.click(retryButton(screen));
+		await expect.element(screen.getByRole("heading", { name: "Up to date" })).toBeVisible();
 		expect(activationMocks.advanceProgress).toHaveBeenCalledTimes(2);
 		expect(activationMocks.advance).not.toHaveBeenCalled();
 	});
@@ -669,10 +761,8 @@ describe("MediaUsageSettings", () => {
 
 		const { screen } = await renderPage();
 
-		await expect
-			.element(screen.getByRole("heading", { name: "Media usage tracking is ready" }))
-			.toBeVisible();
-		expect(screen.getByRole("button", { name: "Try again" }).query()).toBeNull();
+		await expect.element(screen.getByRole("heading", { name: "Up to date" })).toBeVisible();
+		expect(retryButton(screen).query()).toBeNull();
 		expect(activationMocks.fetchProgress).toHaveBeenCalledOnce();
 	});
 
@@ -691,7 +781,7 @@ describe("MediaUsageSettings", () => {
 		await submitConfirmation(screen);
 
 		await expect.element(screen.getByRole("heading", { name: "Setting up" })).toBeVisible();
-		expect(screen.getByRole("button", { name: "Retry setup" }).query()).toBeNull();
+		expect(retryButton(screen).query()).toBeNull();
 		expect(activationMocks.fetchStatus).toHaveBeenCalledTimes(2);
 		expect(activationMocks.advance).toHaveBeenCalledOnce();
 	});
@@ -744,9 +834,7 @@ describe("MediaUsageSettings", () => {
 
 		await vi.advanceTimersByTimeAsync(0);
 		await vi.waitFor(() => expect(activationMocks.advanceProgress).toHaveBeenCalledTimes(2));
-		await expect
-			.element(screen.getByRole("heading", { name: "Media usage tracking is ready" }))
-			.toBeVisible();
+		await expect.element(screen.getByRole("heading", { name: "Up to date" })).toBeVisible();
 	});
 
 	it("waits for the server-provided delayed continuation", async () => {
@@ -924,5 +1012,212 @@ describe("MediaUsageSettings", () => {
 				expect.objectContaining({ status: "ready" }),
 			),
 		);
+	});
+
+	it("lists each collection under its manifest label with its indexing state", async () => {
+		activationMocks.fetchStatus.mockResolvedValue(status("active"));
+		activationMocks.fetchProgress.mockResolvedValue({
+			status: "needs_attention",
+			readyCollections: 1,
+			totalCollections: 4,
+		});
+		activationMocks.fetchUsageStatus.mockResolvedValue({
+			collections: [
+				collection("events", 8, "failed"),
+				collection("pages", 10, "indexing"),
+				collection("posts", 40, "ready"),
+				collection("products", 6, "waiting"),
+			],
+			deletedCollections: [],
+			lastFailure: null,
+		});
+
+		const { screen } = await renderPage();
+
+		for (const [label, state] of [
+			["Blog posts", "Ready"],
+			["Pages", "Indexing"],
+			["Products", "Waiting"],
+			["Events", "Failed"],
+		] as const) {
+			await expect.element(collectionRow(screen, label)).toHaveTextContent(state);
+		}
+	});
+
+	it("explains a failed collection and retries it from the error details", async () => {
+		activationMocks.fetchStatus.mockResolvedValue(status("active"));
+		activationMocks.fetchProgress
+			.mockResolvedValueOnce({
+				status: "needs_attention",
+				readyCollections: 1,
+				totalCollections: 2,
+			})
+			.mockResolvedValue({ status: "indexing", readyCollections: 1, totalCollections: 2 });
+		activationMocks.advanceProgress.mockResolvedValue({
+			activation: status("active"),
+			progress: { status: "ready", readyCollections: 2, totalCollections: 2 },
+			nextRequestInMs: null,
+		});
+		const { screen } = await renderPage();
+
+		await expect.element(screen.getByRole("heading", { name: "Needs attention" })).toBeVisible();
+		await expect.element(screen.getByText("Pages couldn’t finish indexing.")).toBeVisible();
+		await userEvent.click(screen.getByRole("button", { name: "Details", exact: true }));
+		const dialog = screen.getByRole("dialog", { name: "Pages couldn’t finish indexing" });
+		await expect.element(dialog.getByText("Ran out of memory")).toBeVisible();
+		await expect.element(dialog.getByText("MEDIA_USAGE_MEMORY_LIMIT")).toBeVisible();
+		expect(activationMocks.advanceProgress).not.toHaveBeenCalled();
+
+		const retryNow = dialog.getByRole("button", { name: "Retry now" });
+		retryNow.element().focus();
+		await userEvent.keyboard("{Enter}");
+
+		await expect.element(screen.getByRole("heading", { name: "Up to date" })).toBeVisible();
+		expect(dialog.query()).toBeNull();
+		expect(activationMocks.retryCollection).toHaveBeenCalledOnce();
+		expect(activationMocks.retryCollection).toHaveBeenCalledWith("pages");
+		expect(activationMocks.advanceProgress).toHaveBeenCalledOnce();
+		expect(activationMocks.advance).not.toHaveBeenCalled();
+	});
+
+	it("re-indexes a collection from its row menu and resumes progress", async () => {
+		activationMocks.fetchStatus.mockResolvedValue(status("active"));
+		activationMocks.fetchProgress
+			.mockResolvedValueOnce({ status: "ready", readyCollections: 2, totalCollections: 2 })
+			.mockResolvedValue({ status: "indexing", readyCollections: 1, totalCollections: 2 });
+		activationMocks.advanceProgress.mockResolvedValue({
+			activation: status("active"),
+			progress: { status: "ready", readyCollections: 2, totalCollections: 2 },
+			nextRequestInMs: null,
+		});
+		const { screen } = await renderPage();
+		await expect.element(screen.getByRole("heading", { name: "Up to date" })).toBeVisible();
+
+		await screen.getByRole("button", { name: "Actions for Blog posts" }).click();
+		await screen.getByRole("menuitem", { name: "Re-index" }).click();
+
+		await expect.element(screen.getByText("Re-indexing Blog posts")).toBeVisible();
+		expect(activationMocks.reindex).toHaveBeenCalledOnce();
+		expect(activationMocks.reindex).toHaveBeenCalledWith("posts");
+		await vi.waitFor(() => expect(activationMocks.advanceProgress).toHaveBeenCalledOnce());
+	});
+
+	it("retries cleanup when a deleted collection's cleanup failed", async () => {
+		activationMocks.fetchStatus.mockResolvedValue(status("active"));
+		activationMocks.fetchProgress.mockResolvedValue({
+			status: "needs_attention",
+			readyCollections: 2,
+			totalCollections: 2,
+		});
+		activationMocks.fetchUsageStatus.mockImplementation(async () => ({
+			...usageStatus(lastProgress()),
+			deletedCollections: [
+				{
+					collectionId: "01JDELETEDCOLLECTION",
+					slug: "old_news",
+					state: "failed",
+					error: {
+						code: "MEDIA_USAGE_COLLECTION_DELETION_FAILED",
+						occurredAt: "2026-08-16T09:05:00.000Z",
+						retryAt: null,
+						requestId: null,
+					},
+				},
+			],
+		}));
+		const { screen } = await renderPage();
+
+		await expect
+			.element(screen.getByText("Cleanup after deleting old_news couldn’t finish."))
+			.toBeVisible();
+		await expect.element(collectionRow(screen, "old_news")).toHaveTextContent("Deleted");
+		await screen.getByRole("button", { name: "Actions for old_news" }).click();
+		await screen.getByRole("menuitem", { name: "Retry cleanup" }).click();
+
+		await vi.waitFor(() => expect(activationMocks.retryDeletion).toHaveBeenCalledOnce());
+		expect(activationMocks.retryDeletion).toHaveBeenCalledWith("01JDELETEDCOLLECTION");
+		expect(activationMocks.retryCollection).not.toHaveBeenCalled();
+	});
+
+	it("shows a stored step failure with its error ID", async () => {
+		activationMocks.fetchStatus.mockResolvedValue(status("active"));
+		activationMocks.fetchUsageStatus.mockImplementation(async () => ({
+			...usageStatus(lastProgress()),
+			lastFailure: {
+				code: "MEDIA_USAGE_PROGRESS_ADVANCE_ERROR",
+				occurredAt: "2026-08-16T09:10:00.000Z",
+				errorId: "01JSTEPFAILURE",
+			},
+		}));
+		const { screen } = await renderPage();
+
+		await expect.element(screen.getByRole("heading", { name: "Needs attention" })).toBeVisible();
+		await expect.element(screen.getByText("The last step couldn’t finish.")).toBeVisible();
+		await userEvent.click(screen.getByRole("button", { name: "Details", exact: true }));
+
+		const dialog = screen.getByRole("dialog", { name: "The last step couldn’t finish" });
+		await expect.element(dialog.getByText("The server couldn’t continue")).toBeVisible();
+		await expect.element(dialog.getByText("01JSTEPFAILURE")).toBeVisible();
+	});
+
+	it("turns tracking off after confirmation", async () => {
+		activationMocks.fetchStatus.mockResolvedValue(status("active"));
+		activationMocks.fetchProgress.mockResolvedValue({
+			status: "ready",
+			readyCollections: 2,
+			totalCollections: 2,
+		});
+		const { screen } = await renderPage();
+		const trackingSwitch = screen.getByRole("switch", { name: "Tracking" });
+		await expect.element(screen.getByRole("heading", { name: "Up to date" })).toBeVisible();
+		await expect.element(trackingSwitch).toBeChecked();
+
+		await userEvent.click(trackingSwitch);
+		const dialog = screen.getByRole("alertdialog", { name: "Turn off media usage tracking?" });
+		await expect.element(dialog).toBeVisible();
+		expect(activationMocks.turnOff).not.toHaveBeenCalled();
+		const confirm = dialog.getByRole("button", { name: "Turn off" });
+		confirm.element().focus();
+		await userEvent.keyboard("{Enter}");
+
+		await expect.element(screen.getByRole("heading", { name: "Tracking is off" })).toBeVisible();
+		await expect.element(trackingSwitch).not.toBeChecked();
+		expect(activationMocks.turnOff).toHaveBeenCalledOnce();
+		expect(screen.getByRole("heading", { name: "Collections" }).query()).toBeNull();
+		expect(activationMocks.advance).not.toHaveBeenCalled();
+	});
+
+	it("shows turning off until the server finishes removing records", async () => {
+		activationMocks.fetchStatus.mockResolvedValue(status("active"));
+		activationMocks.fetchProgress.mockResolvedValue({
+			status: "ready",
+			readyCollections: 2,
+			totalCollections: 2,
+		});
+		activationMocks.turnOff.mockResolvedValue(status("deactivating"));
+		let finish!: () => void;
+		activationMocks.advanceProgress.mockImplementation(
+			() =>
+				new Promise((resolve) => {
+					finish = () =>
+						resolve({ activation: status("expanded"), progress: null, nextRequestInMs: null });
+				}),
+		);
+		const { screen } = await renderPage();
+		const trackingSwitch = screen.getByRole("switch", { name: "Tracking" });
+		await expect.element(screen.getByRole("heading", { name: "Up to date" })).toBeVisible();
+
+		await userEvent.click(trackingSwitch);
+		const confirm = screen
+			.getByRole("alertdialog", { name: "Turn off media usage tracking?" })
+			.getByRole("button", { name: "Turn off" });
+		confirm.element().focus();
+		await userEvent.keyboard("{Enter}");
+
+		await expect.element(screen.getByRole("heading", { name: "Turning off" })).toBeVisible();
+		await expect.element(trackingSwitch).toBeDisabled();
+		await vi.waitFor(() => expect(activationMocks.advanceProgress).toHaveBeenCalled());
+		finish();
+		await expect.element(screen.getByRole("heading", { name: "Tracking is off" })).toBeVisible();
 	});
 });

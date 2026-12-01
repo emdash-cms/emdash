@@ -1,5 +1,6 @@
 import type { Kysely } from "kysely";
 
+import { MediaUsageWorkRepository } from "../../database/repositories/media-usage-work.js";
 import {
 	MediaUsageRepository,
 	type MediaUsageCollectionIndexStatusScope,
@@ -12,6 +13,7 @@ import {
 	getMediaUsageActivationStatus,
 	MediaUsageActivationVersionMismatchError,
 } from "../../media/usage/activation.js";
+import { MediaUsageCollectionDeletionRepository } from "../../media/usage/collection-deletion.js";
 import {
 	CONTENT_MEDIA_USAGE_ADAPTER_ID,
 	CONTENT_MEDIA_USAGE_COLLECTION_SCOPE,
@@ -27,11 +29,17 @@ import {
 	runMediaUsageMaintenanceStep,
 	type MediaUsageMaintenanceContinuation,
 } from "../../media/usage/maintenance-engine.js";
+import { invalidateContentMediaUsageSchemaChange } from "../../media/usage/schema-invalidation.js";
 import {
 	groupSiteSettingMediaUsage,
 	MEDIA_USAGE_SITE_SETTING_OPTIONS,
 	type MediaUsageSiteSetting,
 } from "../../media/usage/site-settings.js";
+import {
+	clearMediaUsageStepFailure,
+	readMediaUsageStepFailure,
+	recordMediaUsageStepFailure,
+} from "../../media/usage/step-failure.js";
 import { ErrorCode } from "../errors.js";
 import type {
 	MediaUsageCoverage,
@@ -41,9 +49,11 @@ import type {
 	MediaUsageOccurrenceDetail,
 	MediaUsageProgress,
 	MediaUsageProgressAdvanceResponse,
+	MediaUsageCollectionActionResponse,
 	MediaUsageRepairRequest,
 	MediaUsageRepairResponse,
 	MediaUsageSiteSettingDetail,
+	MediaUsageStatusResponse,
 	MediaUsageSummary,
 } from "../schemas/media-usage.js";
 import type { ApiResult } from "../types.js";
@@ -108,6 +118,7 @@ export async function handleMediaUsageProgressAdvance(
 ): Promise<ApiResult<MediaUsageProgressAdvanceResponse>> {
 	try {
 		const step = await runMediaUsageMaintenanceStep(db);
+		await clearMediaUsageStepFailure(db);
 		const activation = await getMediaUsageActivationStatus(db);
 		if (activation.state === "expanded") {
 			return {
@@ -141,12 +152,17 @@ export async function handleMediaUsageProgressAdvance(
 				},
 			};
 		}
-		console.error("[media-usage] progress advance failed:", error);
+		const errorId = await recordMediaUsageStepFailure(
+			db,
+			ErrorCode.MEDIA_USAGE_PROGRESS_ADVANCE_ERROR,
+		);
+		console.error(`[media-usage] progress advance failed (error ${errorId}):`, error);
 		return {
 			success: false,
 			error: {
 				code: ErrorCode.MEDIA_USAGE_PROGRESS_ADVANCE_ERROR,
 				message: "Failed to advance media usage progress",
+				details: { errorId },
 			},
 		};
 	}
@@ -161,6 +177,162 @@ function continuationDelayMs(
 	if (continuation.kind === "delayed") return 30_000;
 	if (progress?.status === "indexing") return 0;
 	return null;
+}
+
+const DELETED_COLLECTION_LIMIT = 20;
+
+export async function handleMediaUsageStatus(
+	db: Kysely<Database>,
+): Promise<ApiResult<MediaUsageStatusResponse>> {
+	try {
+		const activation = await getMediaUsageActivationStatus(db);
+		if (activation.state !== "active") {
+			return {
+				success: false,
+				error: {
+					code: ErrorCode.MEDIA_USAGE_PROGRESS_NOT_ACTIVE,
+					message: "Media Usage is not active",
+				},
+			};
+		}
+		const collections = await new MediaUsageRepository(db).findCollectionStatuses();
+		const deletions = await new MediaUsageCollectionDeletionRepository(db).findRecent(
+			DELETED_COLLECTION_LIMIT,
+		);
+		const lastFailure = await readMediaUsageStepFailure(db);
+		return {
+			success: true,
+			data: {
+				collections,
+				deletedCollections: deletions.map((deletion) => ({
+					collectionId: deletion.collectionId,
+					slug: deletion.collectionSlug,
+					state: deletion.state === "failed" ? "failed" : "cleaning",
+					error:
+						deletion.state === "failed" || deletion.state === "retry"
+							? {
+									code: deletion.lastErrorCode ?? "MEDIA_USAGE_COLLECTION_DELETION_FAILED",
+									occurredAt: deletion.updatedAt,
+									retryAt: deletion.state === "retry" ? deletion.nextAttemptAt : null,
+									requestId: null,
+								}
+							: null,
+				})),
+				lastFailure,
+			},
+		};
+	} catch (error) {
+		if (error instanceof MediaUsageActivationVersionMismatchError) {
+			return {
+				success: false,
+				error: {
+					code: ErrorCode.MEDIA_USAGE_ACTIVATION_VERSION_MISMATCH,
+					message: "Media Usage activation version does not match this runtime",
+				},
+			};
+		}
+		console.error("[media-usage] status read failed:", error);
+		return {
+			success: false,
+			error: {
+				code: ErrorCode.MEDIA_USAGE_STATUS_READ_ERROR,
+				message: "Failed to read media usage status",
+			},
+		};
+	}
+}
+
+type CollectionActionTarget =
+	| { outcome: "found"; collectionId: string }
+	| { outcome: "not_found" }
+	| { outcome: "inactive" };
+
+async function findCollectionActionTarget(
+	db: Kysely<Database>,
+	slug: string,
+): Promise<CollectionActionTarget> {
+	const row = await db
+		.selectFrom("_emdash_collections as collection")
+		.leftJoin("_emdash_media_usage_index_status as status", (join) =>
+			join
+				.onRef("status.collection_id", "=", "collection.id")
+				.onRef("status.scope_key", "=", "collection.slug")
+				.on("status.adapter_id", "=", CONTENT_MEDIA_USAGE_ADAPTER_ID)
+				.on("status.scope_type", "=", CONTENT_MEDIA_USAGE_COLLECTION_SCOPE),
+		)
+		.select(["collection.id as collection_id", "status.capture_state as capture_state"])
+		.where("collection.slug", "=", slug)
+		.executeTakeFirst();
+	if (!row) return { outcome: "not_found" };
+	if (row.capture_state !== "active") return { outcome: "inactive" };
+	return { outcome: "found", collectionId: row.collection_id };
+}
+
+function collectionActionRefusal(
+	target: Exclude<CollectionActionTarget, { outcome: "found" }>,
+): ApiResult<never> {
+	return target.outcome === "not_found"
+		? { success: false, error: { code: ErrorCode.NOT_FOUND, message: "Collection not found" } }
+		: {
+				success: false,
+				error: {
+					code: ErrorCode.MEDIA_USAGE_PROGRESS_NOT_ACTIVE,
+					message: "Media Usage capture is not active for this collection",
+				},
+			};
+}
+
+/** Queue a full re-check of every entry in a collection, as a schema change does. */
+export async function handleMediaUsageCollectionReindex(
+	db: Kysely<Database>,
+	slug: string,
+): Promise<ApiResult<MediaUsageCollectionActionResponse>> {
+	try {
+		const target = await findCollectionActionTarget(db, slug);
+		if (target.outcome !== "found") return collectionActionRefusal(target);
+		if (!(await invalidateContentMediaUsageSchemaChange(db, slug))) {
+			return collectionActionRefusal({ outcome: "inactive" });
+		}
+		return { success: true, data: { slug } };
+	} catch (error) {
+		console.error(`[media-usage] re-index of ${slug} failed:`, error);
+		return {
+			success: false,
+			error: {
+				code: ErrorCode.MEDIA_USAGE_COLLECTION_RETRY_ERROR,
+				message: "Failed to re-index the collection",
+			},
+		};
+	}
+}
+
+/**
+ * Retry a collection that needs attention: queue a full re-check, which picks up every entry
+ * again, then clear the entries that ran out of attempts so they don't block it.
+ */
+export async function handleMediaUsageCollectionRetry(
+	db: Kysely<Database>,
+	slug: string,
+): Promise<ApiResult<MediaUsageCollectionActionResponse>> {
+	try {
+		const target = await findCollectionActionTarget(db, slug);
+		if (target.outcome !== "found") return collectionActionRefusal(target);
+		if (!(await invalidateContentMediaUsageSchemaChange(db, slug))) {
+			return collectionActionRefusal({ outcome: "inactive" });
+		}
+		await new MediaUsageWorkRepository(db).deleteFailedForCollection(target.collectionId);
+		await clearMediaUsageStepFailure(db);
+		return { success: true, data: { slug } };
+	} catch (error) {
+		console.error(`[media-usage] retry of ${slug} failed:`, error);
+		return {
+			success: false,
+			error: {
+				code: ErrorCode.MEDIA_USAGE_COLLECTION_RETRY_ERROR,
+				message: "Failed to retry the collection",
+			},
+		};
+	}
 }
 
 export function aggregateMediaUsageCoverageStatus(

@@ -283,29 +283,37 @@ found**. Follow the [media URL link upgrade instructions](/deployment/updating/#
 before relying on the list when reviewing files for deletion.
 
 Media usage tracking must be active before the content results can be complete. Site settings are
-listed whether or not tracking is active. An administrator turns tracking on once for the site:
+listed whether or not tracking is active. An administrator turns tracking on for the site:
 
 <Steps>
-1. Finish current content edits. Pause scripts, imports, and other tools that write to content, then
-   wait for their in-progress writes to finish.
+1. Open **Settings**, then **Media usage tracking**.
 
-2. Open **Settings**, then **Media usage tracking**, select **Enable tracking**, and acknowledge the
-   preparation steps.
+2. Turn on **Tracking** and confirm.
 
-3. Keep editing paused while the status says **Setting up**. EmDash prepares each collection so
-   future saves can update its usage records. It temporarily refuses content, schema, revision,
-   import, and MCP writes so no change can occur between that preparation and tracking becoming
-   active.
+   EmDash pauses content, schema, revision, import, and MCP writes for about 30 seconds so that saves
+   already in progress can finish. It then prepares each collection so future saves update its usage
+   records. A save made during the pause is refused; save it again when the status changes to
+   **Indexing**.
 
-4. When the status changes to **Indexing existing content**, normal editing can resume. Keep the
-   settings page open while EmDash scans existing entries.
-
-5. Wait for **Ready**. If you leave the page, return later and the scan continues from its saved
-   progress.
+3. Wait for **Up to date**. The **Collections** table shows how far each collection has indexed.
 </Steps>
 
-Once enabled, media usage tracking cannot be turned off. New content changes are tracked after
-capture becomes active; the background scan adds references from entries that already existed.
+EmDash indexes existing entries during the site's scheduled task, which runs every minute: the Cron
+Trigger on Cloudflare and the built-in scheduler on Node.js. Indexing also advances while the
+settings page is open. On a Worker without a Cron Trigger, it advances only while the page is open.
+
+After a schema or block type change, EmDash checks the affected collections again in the same way.
+To check a collection again yourself, open its menu in the **Collections** table and select
+**Re-index**.
+
+If a collection needs attention, the status shows which one. Select **Details** for the error code,
+when it happened, and an error ID that is also written to the server logs, or select **Retry** to
+check the collection again. A collection deleted while tracking is on stays in the table until its
+usage records are removed; if that cleanup fails, select **Retry cleanup** in its menu.
+
+To turn tracking off, turn off **Tracking** and confirm. Content keeps saving while EmDash removes the
+usage records, and **Used in** results stop updating until tracking is turned on again. Tracking
+can't be turned off during setup or while a deleted collection is being cleaned up.
 
 <Aside type="caution">
 	**Used in** checks only the references listed above. It does not inspect custom Portable Text

@@ -178,6 +178,32 @@ describeEachDialect("media usage collection deletion processor", (dialect) => {
 		error.mockRestore();
 	});
 
+	it("fails a deletion whose lease keeps expiring", async () => {
+		await insertDeletion("crashing-id", "crashing", "work");
+		await ctx.db
+			.updateTable("_emdash_media_usage_collection_deletions")
+			.set({
+				state: "leased",
+				lease_token: "crashed-worker",
+				lease_expires_at: "2000-01-01T00:00:00.000Z",
+				attempt_count: 4,
+			})
+			.where("collection_id", "=", "crashing-id")
+			.execute();
+
+		const result = await runTick();
+
+		expect(result.claimedCount).toBe(0);
+		expect(await deletionState("crashing-id")).toEqual(
+			expect.objectContaining({
+				state: "failed",
+				attempt_count: 5,
+				lease_token: null,
+				last_error_code: "MEDIA_USAGE_LEASE_EXPIRED",
+			}),
+		);
+	});
+
 	it("inspects at most four candidates and claims at most one deletion", async () => {
 		for (let index = 0; index < 5; index++) {
 			await insertDeletion(`collection-${index}`, `collection_${index}`, "work");

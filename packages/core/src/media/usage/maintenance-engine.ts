@@ -12,6 +12,7 @@ import {
 	processMediaUsageCollectionDeletion,
 } from "./collection-deletion-processor.js";
 import { MediaUsageCollectionDeletionRepository } from "./collection-deletion.js";
+import { continueMediaUsageDeactivation } from "./deactivation.js";
 import { processDueMediaUsageReconciliationDetailed } from "./reconciliation-processor.js";
 import { MediaUsageReconciliationRepository } from "./reconciliation.js";
 import { processDueMediaUsageWork } from "./work-processor.js";
@@ -47,6 +48,12 @@ export async function runMediaUsageMaintenanceStep(
 		.select(["state", "runtime_generation"])
 		.where("task_key", "=", "incremental_capture")
 		.executeTakeFirst();
+	if (
+		activation?.state === "deactivating" &&
+		activation.runtime_generation === MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION
+	) {
+		return runDeactivationStep(db);
+	}
 	if (
 		activation?.state !== "active" ||
 		activation.runtime_generation !== MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION
@@ -170,6 +177,15 @@ async function runActivationStep(db: Kysely<Database>): Promise<MediaUsageMainte
 		if (error instanceof MediaUsageActivationVersionMismatchError) return inactiveResult();
 		throw error;
 	}
+}
+
+async function runDeactivationStep(db: Kysely<Database>): Promise<MediaUsageMaintenanceStepResult> {
+	const step = await continueMediaUsageDeactivation(db);
+	if (step === "progress") return { state: "progress", continuation: { kind: "immediate" } };
+	if (step === "blocked") {
+		return { state: "blocked", continuation: { kind: "delayed", delaySeconds: 30 } };
+	}
+	return inactiveResult();
 }
 
 async function runTaskClass(
