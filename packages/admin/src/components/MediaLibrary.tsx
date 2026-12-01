@@ -808,6 +808,7 @@ export function MediaLibrary({
 												icon={<WarningCircle aria-hidden="true" />}
 												aria-label={setupNoticeTitle}
 												title={setupNoticeTitle}
+												className="bg-kumo-warning-tint text-kumo-warning ring-kumo-warning/50 hover:bg-kumo-warning/10 hover:text-kumo-warning hover:ring-kumo-warning/50"
 											/>
 										}
 									/>
