@@ -936,7 +936,9 @@ const COMMENTS_STYLES = `
 	}
 	.emdash-inline-ui .emdash-comments-button:focus-visible,
 	.emdash-inline-ui .emdash-comments-icon-button:focus-visible {
-		box-shadow: 0 0 0 2px var(--emdash-ui-brand);
+		box-shadow:
+			0 0 0 2px var(--emdash-ui-surface),
+			0 0 0 4px var(--emdash-ui-brand);
 	}
 	.emdash-inline-ui .emdash-comments-admin {
 		align-self: flex-start;
