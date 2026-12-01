@@ -245,6 +245,23 @@ describe("editorial comments popover", () => {
 		}
 	});
 
+	it("keeps a thread started in this popover in full when it grows long", async () => {
+		const created = thread("t-new");
+		for (const n of [2, 3, 4, 5]) {
+			created.comments.push({ ...created.comments[0]!, id: `t-new-c${n}`, body: `Reply ${n}` });
+		}
+		await open({ request: vi.fn(async () => created) });
+
+		const textarea = dialog().querySelector<HTMLTextAreaElement>(
+			".emdash-comments-body > form textarea",
+		)!;
+		await type(textarea, "Needs work");
+		await act(async () => button("Comment").click());
+
+		expect(dialog().querySelectorAll(".emdash-comments-comment")).toHaveLength(5);
+		expect(dialog().querySelector(".emdash-comments-more")).toBeNull();
+	});
+
 	it("keeps the text and says so when a comment can't be saved", async () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		await open({ request: vi.fn(async () => Promise.reject(new Error("500"))) });

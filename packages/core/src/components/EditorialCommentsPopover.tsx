@@ -706,6 +706,9 @@ function CommentsPopover({
 			if (index === -1) return [...current, thread];
 			return current.map((existing) => (existing.id === thread.id ? thread : existing));
 		});
+		if (!threads.some((existing) => existing.id === thread.id)) {
+			setExpanded((ids) => new Set(ids).add(thread.id));
+		}
 		options.onThreadChange(thread);
 		if (thread.status !== "open") {
 			openShown.delete(thread.id);
