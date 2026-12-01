@@ -957,6 +957,25 @@ describe("ContentEditor", () => {
 			}
 		});
 
+		it("keeps slug fields left-to-right with no placeholder", async () => {
+			const previousDir = document.documentElement.dir;
+			document.documentElement.dir = "rtl";
+			try {
+				const screen = await renderEditor({
+					fields: {
+						title: { kind: "string", label: "Title" },
+						handle: { kind: "string", type: "slug", label: "Handle" },
+					},
+				});
+				const handle = screen.getByLabelText("Handle", { exact: true });
+				await expect.element(handle).toBeInTheDocument();
+				expect(handle.element().matches(":dir(ltr)")).toBe(true);
+				expect(handle.element().getAttribute("placeholder")).toBeNull();
+			} finally {
+				document.documentElement.dir = previousDir;
+			}
+		});
+
 		it("renders boolean fields as switches", async () => {
 			const screen = await renderEditor({
 				fields: { featured: { kind: "boolean", label: "Featured" } },
