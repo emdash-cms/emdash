@@ -189,6 +189,7 @@ async function runtimeConfigFor(
 	const source = String(virtualModules.load(RESOLVED_VIRTUAL_CONFIG_ID));
 	return JSON.parse(source.replace(/^export default /, "").replace(/;$/, "")) as {
 		imageEndpointRoute?: string;
+		imageRoute?: string;
 	};
 }
 
@@ -242,6 +243,18 @@ describe("image endpoint route in the runtime config", () => {
 		expect((await runtimeConfigFor({})).imageEndpointRoute).toBe("/_image");
 		expect(
 			(await runtimeConfigFor({}, { endpoint: { route: "/media-transform/" } })).imageEndpointRoute,
+		).toBe("/media-transform");
+	});
+
+	it("records the image route whichever endpoint serves it", async () => {
+		expect((await runtimeConfigFor({ images: false })).imageRoute).toBe("/_image");
+		expect(
+			(
+				await runtimeConfigFor(
+					{},
+					{ endpoint: { entrypoint: "./src/my-endpoint.ts", route: "/media-transform/" } },
+				)
+			).imageRoute,
 		).toBe("/media-transform");
 	});
 

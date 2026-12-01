@@ -743,6 +743,9 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 
 				const imageConfig: Record<string, unknown> = {};
 				if (imageRemotePatterns.length) imageConfig.remotePatterns = imageRemotePatterns;
+				serializableConfig.imageRoute = imageEndpointRoutePattern(
+					astroConfig.image?.endpoint?.route,
+				);
 				if (imageEndpoint) {
 					imageConfig.endpoint = { entrypoint: imageEndpoint };
 					serializableConfig.imageEndpointRoute = imageEndpointRoutePattern(

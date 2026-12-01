@@ -35,6 +35,8 @@ declare module "virtual:emdash/config" {
 		sessionCookieName?: string;
 		/** `routePattern` of the image endpoint EmDash installed; absent when it installed none. */
 		imageEndpointRoute?: string;
+		/** `routePattern` of Astro's image endpoint, whichever endpoint serves it. */
+		imageRoute?: string;
 	}
 
 	const config: VirtualConfig;

@@ -629,6 +629,11 @@ function isImageEndpointRequest(context: APIContext): boolean {
 	return typeof route === "string" && context.routePattern === route;
 }
 
+function isImageRouteRequest(context: APIContext): boolean {
+	const route = virtualConfig?.imageRoute;
+	return typeof route === "string" && context.routePattern === route;
+}
+
 /** The runtime's storage adapter, or null when none is configured or it cannot be created. */
 function tryGetStorage(config: EmDashConfig, migrationMode: RuntimeMigrationMode): Storage | null {
 	try {
@@ -750,6 +755,12 @@ const UNSHARED_CACHE_CONTROL_RE = /\b(?:private|no-store)\b/i;
  * signed-in user or marked private by the route itself. Opting them out of the
  * route cache keeps the shared edge cache from serving them to anyone else.
  *
+ * The route cache keys entries by URL alone and ignores request headers, so a
+ * 304, which answers the validator one request sent, would be replayed to
+ * visitors who hold no copy. The image endpoint's other non-200 answers (a
+ * missing source, a failed or refused transform) are not cached either,
+ * whichever endpoint serves the route.
+ *
  * Must run after next(): the route and its layout call `cache.set()` while
  * rendering, which turns caching back on.
  */
@@ -757,6 +768,8 @@ function keepUnsharedResponsesOutOfRouteCache(context: APIContext, response: Res
 	if (!context.cache?.enabled) return;
 	if (
 		context.locals.user ||
+		response.status === 304 ||
+		(response.status !== 200 && isImageRouteRequest(context)) ||
 		UNSHARED_CACHE_CONTROL_RE.test(response.headers.get("Cache-Control") ?? "")
 	) {
 		context.cache.set(false);
