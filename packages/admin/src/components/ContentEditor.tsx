@@ -4104,6 +4104,9 @@ function FieldRenderer({
 			const hint = hasBounds(length) ? (
 				<LengthHint count={text.length} bounds={length} />
 			) : undefined;
+			const isSlug = field.type === "slug";
+			const boxDir = isSlug ? "ltr" : text ? "auto" : undefined;
+			const boxPlaceholder = isSlug ? undefined : t`Enter text...`;
 			if (quiet) {
 				return (
 					<QuietControl meta={hint} slotId={chrome?.countSlotId}>
@@ -4145,7 +4148,8 @@ function FieldRenderer({
 						aria-invalid={tooLong || undefined}
 						description={hint}
 						error={boundsError(hint, tooLong)}
-						dir="auto"
+						dir={boxDir}
+						placeholder={boxPlaceholder}
 						className="text-lg!"
 					/>
 				);
@@ -4161,7 +4165,8 @@ function FieldRenderer({
 					aria-invalid={tooLong || undefined}
 					description={hint}
 					error={boundsError(hint, tooLong)}
-					dir="auto"
+					dir={boxDir}
+					placeholder={boxPlaceholder}
 					className={
 						minimal
 							? "border-0 bg-transparent px-0 text-lg font-medium focus-visible:ring-0 focus-visible:ring-offset-0"
@@ -4319,8 +4324,8 @@ function FieldRenderer({
 					aria-invalid={tooLong || undefined}
 					description={hint}
 					error={boundsError(hint, tooLong)}
-					dir="auto"
-					placeholder={t`Enter markdown content...`}
+					dir={text ? "auto" : undefined}
+					placeholder={t`Enter plain text...`}
 				/>
 			);
 		}
