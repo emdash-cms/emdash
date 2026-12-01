@@ -86,9 +86,10 @@ function failure(code: string, message: string): ContentSaveResult {
  * - Send `data` with every save, `{}` when only the slug changes. A body
  *   without `data` or `references` skips draft staging and writes the live
  *   slug.
- * - `saved` is present only when the save staged a draft revision and wrote no
- *   live metadata. Take the write's `_rev` and stored values from it: reading
- *   the entry again can pick up another write.
+ * - `saved` is present when the save went through the draft path (staging a
+ *   revision, or matching the current draft) and wrote no live metadata. Take
+ *   the write's `_rev` and stored values from it: reading the entry again can
+ *   pick up another write.
  * - Nothing here purges route caches. `liveContentChanged: false` means the
  *   save changed no live content.
  */

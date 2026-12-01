@@ -394,6 +394,7 @@ function normalizeDraftFieldValue(value: unknown, fieldType: string | undefined)
 function hasDraftDataChanged(params: {
 	baseData: Record<string, unknown>;
 	mergedData: Record<string, unknown>;
+	existingData: Record<string, unknown>;
 	existingSlug: string | null;
 	fieldTypes: ReadonlyMap<string, string>;
 	knownFieldSlugs: ReadonlySet<string> | null;
@@ -403,6 +404,7 @@ function hasDraftDataChanged(params: {
 	const {
 		baseData,
 		mergedData,
+		existingData,
 		existingSlug,
 		fieldTypes,
 		knownFieldSlugs,
@@ -425,10 +427,12 @@ function hasDraftDataChanged(params: {
 	}
 	for (const key of keys) {
 		const fieldType = fieldTypes.get(key);
+		const baseValue = Object.hasOwn(baseData, key) ? baseData[key] : existingData[key];
+		const nextValue = Object.hasOwn(mergedData, key) ? mergedData[key] : existingData[key];
 		if (
 			!sameJsonValue(
-				normalizeDraftFieldValue(baseData[key], fieldType),
-				normalizeDraftFieldValue(mergedData[key], fieldType),
+				normalizeDraftFieldValue(baseValue, fieldType),
+				normalizeDraftFieldValue(nextValue, fieldType),
 			)
 		) {
 			return true;
@@ -4996,6 +5000,7 @@ export class EmDashRuntime {
 						!hasDraftDataChanged({
 							baseData,
 							mergedData,
+							existingData: existing.data,
 							existingSlug: existing.slug,
 							fieldTypes,
 							knownFieldSlugs: collectionInfo?.fields ? knownFieldSlugs : null,

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import { saveContent } from "../../../src/api/content-save.js";
 import { ContentRepository } from "../../../src/database/repositories/content.js";
 import { RelationRepository } from "../../../src/database/repositories/relation.js";
+import { RevisionRepository } from "../../../src/database/repositories/revision.js";
 import type { EmDashRuntime } from "../../../src/emdash-runtime.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import { createTestRuntime } from "../../utils/mcp-runtime.js";
@@ -237,7 +238,47 @@ describeEachDialect("no-op saves on revision-enabled collections", (dialect) => 
 		expect(await listRevisions(id)).toHaveLength(0);
 	});
 
-	it("stages revisions when values, slugs, or reference selections actually change", async () => {
+	it("stages an explicit null that clears a live-inherited field omitted from an older draft", async () => {
+		const created = await runtime.handleContentCreate("posts", {
+			slug: "inherited-field",
+			status: "published",
+			data: { title: "Live", excerpt: "Live summary" },
+		});
+		if (!created.success) throw new Error(created.error.message);
+		const id = created.data.item.id;
+
+		const olderDraft = await new RevisionRepository(ctx.db).create({
+			collection: "posts",
+			entryId: id,
+			data: { title: "Older draft" },
+			authorId: EDITOR.id,
+		});
+		await new ContentRepository(ctx.db).setDraftRevision("posts", id, olderDraft.id);
+
+		const beforeClear = await runtime.handleContentGet("posts", id);
+		expect(beforeClear.success).toBe(true);
+		if (!beforeClear.success) return;
+		expect(beforeClear.data.item.data).toMatchObject({
+			title: "Older draft",
+			excerpt: "Live summary",
+		});
+
+		const cleared = await runtime.handleContentUpdate("posts", id, {
+			data: { excerpt: null },
+			actor: EDITOR,
+		});
+		expect(cleared.success).toBe(true);
+		if (!cleared.success) return;
+		expect(cleared.data.item.draftRevisionId).not.toBe(olderDraft.id);
+		expect(cleared.data.item.data.excerpt).toBeNull();
+
+		const published = await runtime.handleContentPublish("posts", id, { actor: EDITOR });
+		expect(published.success).toBe(true);
+		if (!published.success) return;
+		expect(published.data.item.data.excerpt).toBeUndefined();
+	});
+
+	it("skips unchanged reference selections and stages additions or order changes", async () => {
 		const authorA = await runtime.handleContentCreate("authors", {
 			slug: "alice",
 			data: { name: "Alice" },
@@ -249,14 +290,13 @@ describeEachDialect("no-op saves on revision-enabled collections", (dialect) => 
 		if (!authorA.success || !authorB.success) throw new Error("author create failed");
 
 		const created = await runtime.handleContentCreate("posts", {
-			slug: "changing-post",
+			slug: "reference-post",
 			status: "draft",
-			data: { title: "Start", featured: false },
+			data: { title: "Start" },
 		});
 		if (!created.success) throw new Error(created.error.message);
 		const id = created.data.item.id;
 
-		// No-op empty reference selection matches live empty baseline
 		const noopRefs = await runtime.handleContentUpdate("posts", id, {
 			references: { contributors: [] },
 			actor: EDITOR,
@@ -264,7 +304,6 @@ describeEachDialect("no-op saves on revision-enabled collections", (dialect) => 
 		expect(noopRefs.success).toBe(true);
 		expect(await listRevisions(id)).toHaveLength(0);
 
-		// Adding references stages a draft (starting + draft = 2)
 		const addRefs = await runtime.handleContentUpdate("posts", id, {
 			references: { contributors: [authorA.data.item.id, authorB.data.item.id] },
 			actor: EDITOR,
@@ -272,7 +311,6 @@ describeEachDialect("no-op saves on revision-enabled collections", (dialect) => 
 		expect(addRefs.success).toBe(true);
 		expect(await listRevisions(id)).toHaveLength(2);
 
-		// Saving the same reference order again is a no-op
 		const sameRefs = await runtime.handleContentUpdate("posts", id, {
 			references: { contributors: [authorA.data.item.id, authorB.data.item.id] },
 			actor: EDITOR,
@@ -280,31 +318,38 @@ describeEachDialect("no-op saves on revision-enabled collections", (dialect) => 
 		expect(sameRefs.success).toBe(true);
 		expect(await listRevisions(id)).toHaveLength(2);
 
-		// Reordering references is a real change
 		const reordered = await runtime.handleContentUpdate("posts", id, {
 			references: { contributors: [authorB.data.item.id, authorA.data.item.id] },
 			actor: EDITOR,
 		});
 		expect(reordered.success).toBe(true);
 		expect(await listRevisions(id)).toHaveLength(3);
+	});
 
-		// Changing boolean false -> true and slug is a real change
+	it("stages revisions when a boolean field or staged slug changes or reverts", async () => {
+		const created = await runtime.handleContentCreate("posts", {
+			slug: "changing-post",
+			status: "draft",
+			data: { title: "Start", featured: false },
+		});
+		if (!created.success) throw new Error(created.error.message);
+		const id = created.data.item.id;
+
 		const flipped = await runtime.handleContentUpdate("posts", id, {
 			slug: "renamed-post",
 			data: { featured: true },
 			actor: EDITOR,
 		});
 		expect(flipped.success).toBe(true);
-		expect(await listRevisions(id)).toHaveLength(4);
+		expect(await listRevisions(id)).toHaveLength(2);
 
-		// Reverting staged slug back to the live slug is a real change
 		const revertedSlug = await runtime.handleContentUpdate("posts", id, {
 			slug: "changing-post",
 			data: { featured: true },
 			actor: EDITOR,
 		});
 		expect(revertedSlug.success).toBe(true);
-		expect(await listRevisions(id)).toHaveLength(5);
+		expect(await listRevisions(id)).toHaveLength(3);
 
 		const stored = await new ContentRepository(ctx.db).findById("posts", id);
 		expect(stored?.draftRevisionId).toBeTruthy();

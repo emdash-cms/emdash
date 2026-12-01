@@ -416,7 +416,6 @@ describe("ContentEditPage revision token handling", () => {
 			]);
 		});
 		const mutations = contentMutations(server.requests);
-		// With no pending edits, publish sends the token returned by unpublish directly.
 		expect(mutations[1]?.body).toMatchObject({ _rev: "rev-unpublish-1" });
 	});
 
