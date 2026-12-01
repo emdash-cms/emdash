@@ -439,12 +439,12 @@ msgid "{0, plural, one {field} other {fields}}"
 msgstr "{0, plural, one {mező} other {mező}}"
 
 #. placeholder {0}: stats.mediaCount
-#: packages/admin/src/components/Dashboard.tsx:420
+#: packages/admin/src/components/Dashboard.tsx:524
 msgid "{0, plural, one {Media file} other {Media files}}"
 msgstr "{0, plural, one {Médiafájl} other {Médiafájlok}}"
 
 #. placeholder {0}: policyRejected - policyRejections.length
-#: packages/admin/src/components/Dashboard.tsx:218
+#: packages/admin/src/components/Dashboard.tsx:300
 msgid "{0, plural, one {One more entry is not shown.} other {# more entries are not shown.}}"
 msgstr "{0, plural, one {Még egy bejegyzés nem látható.} other {Még # bejegyzés nem látható.}}"
 
@@ -469,7 +469,7 @@ msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
 msgstr "{0, plural, one {Az itt lévő # ember megjelenítése} other {Az itt lévő # ember megjelenítése}}"
 
 #. placeholder {0}: stats.userCount
-#: packages/admin/src/components/Dashboard.tsx:428
+#: packages/admin/src/components/Dashboard.tsx:532
 msgid "{0, plural, one {User} other {Users}}"
 msgstr "{0, plural, one {Felhasználó} other {Felhasználók}}"
 
@@ -736,9 +736,17 @@ msgstr "{hidden, plural, one {További # bejegyzés ekkor: {date}} other {Továb
 msgid "{hidden, plural, one {+# more} other {+# more}}"
 msgstr "{hidden, plural, one {+# további} other {+# további}}"
 
+#: packages/admin/src/components/Dashboard.tsx:677
+msgid "{hiddenCount, plural, one {Show # more collection} other {Show # more collections}}"
+msgstr ""
+
 #: packages/admin/src/components/revisions/RevisionList.tsx:392
 msgid "{hiddenCount, plural, one {Show # more} other {Show # more}}"
 msgstr "{hiddenCount, plural, one {További # megjelenítése} other {További # megjelenítése}}"
+
+#: packages/admin/src/components/Dashboard.tsx:287
+msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
+msgstr ""
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:890
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
@@ -960,11 +968,11 @@ msgstr "A(z) {origin} ide irányít át: {target}. Inkább azt a címet add meg.
 msgid "{others, plural, one {# other person} other {# other people}}"
 msgstr "{others, plural, one {még # ember} other {még # ember}}"
 
-#: packages/admin/src/components/Dashboard.tsx:158
+#: packages/admin/src/components/Dashboard.tsx:221
 msgid "{overdueCount, plural, one {One scheduled item is overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {Egy ütemezett elem közzététele késik, és az ütemező életjele elavult. Futtasd az `npx emdash doctor` parancsot, és ellenőrizd a telepített Cron Triggert.} other {# ütemezett elem közzététele késik, és az ütemező életjele elavult. Futtasd az `npx emdash doctor` parancsot, és ellenőrizd a telepített Cron Triggert.}}"
 
-#: packages/admin/src/components/Dashboard.tsx:153
+#: packages/admin/src/components/Dashboard.tsx:216
 msgid "{overdueCount, plural, one {One scheduled item is overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {Egy ütemezett elem közzététele késik, de az ütemező még egyszer sem futott le. Futtasd az `npx emdash doctor` parancsot, és ellenőrizd a telepített Cron Triggert.} other {# ütemezett elem közzététele késik, de az ütemező még egyszer sem futott le. Futtasd az `npx emdash doctor` parancsot, és ellenőrizd a telepített Cron Triggert.}}"
 
@@ -990,7 +998,7 @@ msgstr "{pluginName} beállításai"
 msgid "{plural} go live now; draft edits stay unpublished."
 msgstr "{plural} azonnal megjelennek; a vázlat módosításai nem lesznek publikálva."
 
-#: packages/admin/src/components/Dashboard.tsx:172
+#: packages/admin/src/components/Dashboard.tsx:235
 msgid "{policyRejected, plural, one {Open the affected entry, fix the reason shown, and schedule it again. A successful schedule or publish clears this notice.} other {Open the affected entries, fix the reasons shown, and schedule them again. A successful schedule or publish clears each notice.}}"
 msgstr "{policyRejected, plural, one {Nyisd meg az érintett bejegyzést, javítsd a jelzett hibát, majd ütemezd újra. Sikeres ütemezés vagy publikálás után ez az értesítés eltűnik.} other {Nyisd meg az érintett bejegyzéseket, javítsd a jelzett hibákat, majd ütemezd újra őket. A bejegyzések sikeres ütemezése vagy publikálása után eltűnnek a hozzájuk tartozó értesítések.}}"
 
@@ -1124,11 +1132,11 @@ msgstr "{toFix, plural, one {# javítandó mező} other {# javítandó mező}}"
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# elem} other {# elem}}"
 
-#: packages/admin/src/components/Dashboard.tsx:404
+#: packages/admin/src/components/Dashboard.tsx:508
 msgid "{totalDrafts, plural, one {Draft} other {Drafts}}"
 msgstr "{totalDrafts, plural, one {Vázlat} other {Vázlatok}}"
 
-#: packages/admin/src/components/Dashboard.tsx:410
+#: packages/admin/src/components/Dashboard.tsx:514
 msgid "{totalScheduled, plural, one {Scheduled} other {Scheduled}}"
 msgstr "{totalScheduled, plural, one {Ütemezett} other {Ütemezett}}"
 
@@ -3952,7 +3960,7 @@ msgstr "tartalom"
 #: packages/admin/src/components/AdminCommandPalette.tsx:402
 #: packages/admin/src/components/comments/CommentDetail.tsx:106
 #: packages/admin/src/components/comments/CommentInbox.tsx:359
-#: packages/admin/src/components/Dashboard.tsx:499
+#: packages/admin/src/components/Dashboard.tsx:634
 #: packages/admin/src/components/SectionEditor.tsx:197
 #: packages/admin/src/components/Sidebar.tsx:459
 #: packages/admin/src/components/Widgets.tsx:986
@@ -4204,7 +4212,7 @@ msgstr "Nem sikerült beszúrni a szakaszt"
 msgid "Could not load {pluralLower}."
 msgstr "Nem sikerült betölteni: {pluralLower}."
 
-#: packages/admin/src/components/Dashboard.tsx:314
+#: packages/admin/src/components/Dashboard.tsx:396
 msgid "Could not load dashboard data"
 msgstr "Nem sikerült betölteni a vezérlőpult adatait"
 
@@ -4733,7 +4741,7 @@ msgstr "Sötét módú változat"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:135
 #: packages/admin/src/components/ContentTypeList.tsx:408
-#: packages/admin/src/components/Dashboard.tsx:75
+#: packages/admin/src/components/Dashboard.tsx:81
 #: packages/admin/src/components/Shell.tsx:91
 #: packages/admin/src/components/Sidebar.tsx:476
 #: packages/admin/src/router.tsx:592
@@ -5328,7 +5336,7 @@ msgid "Discarding..."
 msgstr "Elvetés..."
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:76
-#: packages/admin/src/components/Dashboard.tsx:208
+#: packages/admin/src/components/Dashboard.tsx:279
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:541
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:282
@@ -5340,7 +5348,7 @@ msgstr "Bezárás"
 msgid "Dismiss completed {0}"
 msgstr "Befejezett {0} bezárása"
 
-#: packages/admin/src/components/Dashboard.tsx:298
+#: packages/admin/src/components/Dashboard.tsx:380
 msgid "Dismiss import suggestion"
 msgstr "Importálási javaslat elvetése"
 
@@ -5540,7 +5548,7 @@ msgid "draft, published, or archived"
 msgstr "vázlat, publikált vagy archivált"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:93
-#: packages/admin/src/components/Dashboard.tsx:533
+#: packages/admin/src/components/Dashboard.tsx:666
 msgid "Drafts"
 msgstr "Vázlatok"
 
@@ -6861,7 +6869,7 @@ msgstr "Nem sikerült felhasználót letiltani"
 msgid "Failed to discard draft"
 msgstr "Nem sikerült elvetni a vázlatot"
 
-#: packages/admin/src/components/Dashboard.tsx:227
+#: packages/admin/src/components/Dashboard.tsx:309
 #: packages/admin/src/lib/api/dashboard.ts:76
 msgid "Failed to dismiss scheduled publication rejection"
 msgstr "Nem sikerült elrejteni az ütemezett publikálás elutasítását"
@@ -8551,7 +8559,7 @@ msgstr "Importálás"
 msgid "Import {0}"
 msgstr "{0} importálása"
 
-#: packages/admin/src/components/Dashboard.tsx:290
+#: packages/admin/src/components/Dashboard.tsx:372
 msgid "Import a site package"
 msgstr "Weboldalcsomag importálása"
 
@@ -10063,6 +10071,10 @@ msgstr "Havonta"
 msgid "Monthly/yearly archives"
 msgstr "Havi/éves archívum"
 
+#: packages/admin/src/components/Dashboard.tsx:442
+msgid "More"
+msgstr ""
+
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: section.title
 #. placeholder {0}: taxonomyDef.label
@@ -10291,7 +10303,7 @@ msgstr "{label} mozgatása a(z) {0}. helyre, összesen {1} elemből."
 msgid "Moving {label} was cancelled."
 msgstr "{label} mozgatása megszakítva."
 
-#: packages/admin/src/components/Dashboard.tsx:280
+#: packages/admin/src/components/Dashboard.tsx:362
 msgid "Moving from another EmDash site?"
 msgstr "Másik EmDash-weboldalról költözöl?"
 
@@ -10418,6 +10430,10 @@ msgstr "Új tartalomtípus"
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:162
 msgid "New domain"
 msgstr "Új domain"
+
+#: packages/admin/src/components/Dashboard.tsx:450
+msgid "New entry"
+msgstr ""
 
 #: packages/admin/src/routes/byline-schema.tsx:216
 msgid "New field"
@@ -10600,7 +10616,7 @@ msgstr "Még nincsenek szerzők"
 msgid "No changes"
 msgstr "Nincs módosítás"
 
-#: packages/admin/src/components/Dashboard.tsx:505
+#: packages/admin/src/components/Dashboard.tsx:639
 msgid "No collections configured"
 msgstr "Nincs beállított gyűjtemény"
 
@@ -10663,6 +10679,10 @@ msgstr "Nincs beállított e-mail szolgáltató. Oszd meg ezt a linket kézzel."
 #: packages/admin/src/components/WordPressImport.tsx:2625
 msgid "No EmDash users found"
 msgstr "Nem találhatók EmDash-felhasználók"
+
+#: packages/admin/src/components/Dashboard.tsx:658
+msgid "No entries"
+msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:66
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:85
@@ -10861,7 +10881,7 @@ msgstr "Nincs \"{debouncedQuery}\" keresésnek megfelelő plugin."
 msgid "No public URL available"
 msgstr "Nincs elérhető nyilvános URL-cím"
 
-#: packages/admin/src/components/Dashboard.tsx:584
+#: packages/admin/src/components/Dashboard.tsx:733
 msgid "No recent activity"
 msgstr "Nincs friss tevékenység"
 
@@ -11338,6 +11358,10 @@ msgstr "Késésben · {lateness}"
 #: packages/admin/src/components/SeoPanel.tsx:295
 msgid "Overrides the page title in search engine results"
 msgstr "Felülírja az oldal címét a keresési találatokban"
+
+#: packages/admin/src/components/Dashboard.tsx:541
+msgid "Overview"
+msgstr ""
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1201
 #: packages/admin/src/lib/editor-sections.ts:33
@@ -12061,7 +12085,7 @@ msgstr "Publikálva"
 #: packages/admin/src/components/ContentList.tsx:1087
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
-#: packages/admin/src/components/Dashboard.tsx:527
+#: packages/admin/src/components/Dashboard.tsx:664
 #: packages/admin/src/components/revisions/RevisionList.tsx:268
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1991
@@ -12253,7 +12277,7 @@ msgstr "Keresőindex és gyorsítótárak újraépítése"
 msgid "Receipt digest"
 msgstr "Bizonylat ellenőrzőösszege"
 
-#: packages/admin/src/components/Dashboard.tsx:578
+#: packages/admin/src/components/Dashboard.tsx:728
 msgid "Recent Activity"
 msgstr "Legutóbbi tevékenység"
 
@@ -12351,7 +12375,7 @@ msgstr "Állapot frissítése"
 msgid "Refresh status before continuing."
 msgstr "A folytatás előtt frissítsd az állapotot."
 
-#: packages/admin/src/components/Dashboard.tsx:315
+#: packages/admin/src/components/Dashboard.tsx:397
 msgid "Refresh the page or try again."
 msgstr "Frissítsd az oldalt, vagy próbáld újra."
 
@@ -13465,7 +13489,7 @@ msgstr "Ütemezve"
 msgid "Scheduled changes"
 msgstr "Ütemezett módosítások"
 
-#: packages/admin/src/components/Dashboard.tsx:171
+#: packages/admin/src/components/Dashboard.tsx:234
 msgid "Scheduled content was not published"
 msgstr "Az ütemezett tartalom nem jelent meg"
 
@@ -13483,7 +13507,7 @@ msgstr "Ütemezve: {0}"
 msgid "Scheduled publication"
 msgstr "Ütemezett publikálás"
 
-#: packages/admin/src/components/Dashboard.tsx:235
+#: packages/admin/src/components/Dashboard.tsx:317
 msgid "Scheduled publishing needs attention"
 msgstr "Az ütemezett publikálás beavatkozást igényel"
 
@@ -14857,7 +14881,7 @@ msgstr "Állapot"
 msgid "Status code"
 msgstr "Állapotkód"
 
-#: packages/admin/src/components/Dashboard.tsx:631
+#: packages/admin/src/components/Dashboard.tsx:800
 msgid "Status: {status}"
 msgstr "Állapot: {status}"
 
@@ -16076,7 +16100,7 @@ msgstr "Ez a weboldal nem fogadhat importot"
 msgid "This site has no content yet, so it can receive an import. Choose a .emdash package file. It is checked in your browser and uploaded in parts; nothing on this site changes until you review and confirm the import."
 msgstr "Ezen a weboldalon még nincs tartalom, ezért fogadhat importot. Válassz egy .emdash csomagfájlt. A böngésző ellenőrzi, és részletekben feltölti; a weboldalon semmi sem változik, amíg át nem tekinted és jóvá nem hagyod az importálást."
 
-#: packages/admin/src/components/Dashboard.tsx:281
+#: packages/admin/src/components/Dashboard.tsx:363
 msgid "This site has no content yet, so you can import a .emdash package exported from another EmDash site."
 msgstr "Ezen a weboldalon még nincs tartalom, ezért importálhatsz egy másik EmDash-weboldalról exportált .emdash csomagot."
 
@@ -16685,7 +16709,7 @@ msgid "Until {0}"
 msgstr "Eddig: {0}"
 
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/Dashboard.tsx:598
+#: packages/admin/src/components/Dashboard.tsx:742
 #: packages/admin/src/components/MediaUsedIn.tsx:320
 msgid "Untitled"
 msgstr "Cím nélküli"
@@ -16857,7 +16881,7 @@ msgstr "Tölts fel ide fájlokat, vagy helyezz át ide médiát a Média részle
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "Tölts fel képeket, videókat és dokumentumokat, hogy az újrafelhasználható médiaelemek egy helyen legyenek."
 
-#: packages/admin/src/components/Dashboard.tsx:356
+#: packages/admin/src/components/Dashboard.tsx:479
 msgid "Upload Media"
 msgstr "Média feltöltése"
 

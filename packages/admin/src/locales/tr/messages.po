@@ -439,12 +439,12 @@ msgid "{0, plural, one {field} other {fields}}"
 msgstr "{0, plural, one {alan} other {alan}}"
 
 #. placeholder {0}: stats.mediaCount
-#: packages/admin/src/components/Dashboard.tsx:420
+#: packages/admin/src/components/Dashboard.tsx:524
 msgid "{0, plural, one {Media file} other {Media files}}"
 msgstr "{0, plural, one {Medya dosyası} other {Medya dosyası}}"
 
 #. placeholder {0}: policyRejected - policyRejections.length
-#: packages/admin/src/components/Dashboard.tsx:218
+#: packages/admin/src/components/Dashboard.tsx:300
 msgid "{0, plural, one {One more entry is not shown.} other {# more entries are not shown.}}"
 msgstr ""
 
@@ -469,7 +469,7 @@ msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
 msgstr ""
 
 #. placeholder {0}: stats.userCount
-#: packages/admin/src/components/Dashboard.tsx:428
+#: packages/admin/src/components/Dashboard.tsx:532
 msgid "{0, plural, one {User} other {Users}}"
 msgstr "{0, plural, one {Kullanıcı} other {Kullanıcı}}"
 
@@ -736,9 +736,17 @@ msgstr "{hidden, plural, one {{date} tarihinde # kayıt daha} other {{date} tari
 msgid "{hidden, plural, one {+# more} other {+# more}}"
 msgstr "{hidden, plural, one {+# daha} other {+# daha}}"
 
+#: packages/admin/src/components/Dashboard.tsx:677
+msgid "{hiddenCount, plural, one {Show # more collection} other {Show # more collections}}"
+msgstr ""
+
 #: packages/admin/src/components/revisions/RevisionList.tsx:392
 msgid "{hiddenCount, plural, one {Show # more} other {Show # more}}"
 msgstr "{hiddenCount, plural, one {# tane daha göster} other {# tane daha göster}}"
+
+#: packages/admin/src/components/Dashboard.tsx:287
+msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
+msgstr ""
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:890
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
@@ -960,11 +968,11 @@ msgstr "{origin}, {target} adresine yönlendiriyor. Bunun yerine o adresi girin.
 msgid "{others, plural, one {# other person} other {# other people}}"
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:158
+#: packages/admin/src/components/Dashboard.tsx:221
 msgid "{overdueCount, plural, one {One scheduled item is overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {Zamanlanan bir öğenin yayın zamanı geçti ve zamanlayıcının son çalışma sinyali güncel değil. `npx emdash doctor` komutunu çalıştırın ve dağıtılmış Cron Trigger yapılandırmasını doğrulayın.} other {Zamanlanan # öğenin yayın zamanı geçti ve zamanlayıcının son çalışma sinyali güncel değil. `npx emdash doctor` komutunu çalıştırın ve dağıtılmış Cron Trigger yapılandırmasını doğrulayın.}}"
 
-#: packages/admin/src/components/Dashboard.tsx:153
+#: packages/admin/src/components/Dashboard.tsx:216
 msgid "{overdueCount, plural, one {One scheduled item is overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {Zamanlanan bir öğenin yayın zamanı geçti, ancak zamanlayıcının hiçbir çalışması tamamlanmadı. `npx emdash doctor` komutunu çalıştırın ve dağıtılmış Cron Trigger yapılandırmasını doğrulayın.} other {Zamanlanan # öğenin yayın zamanı geçti, ancak zamanlayıcının hiçbir çalışması tamamlanmadı. `npx emdash doctor` komutunu çalıştırın ve dağıtılmış Cron Trigger yapılandırmasını doğrulayın.}}"
 
@@ -990,7 +998,7 @@ msgstr "{pluginName} Ayarları"
 msgid "{plural} go live now; draft edits stay unpublished."
 msgstr "{plural} şimdi yayımlanır; taslak düzenlemeler yayımlanmaz."
 
-#: packages/admin/src/components/Dashboard.tsx:172
+#: packages/admin/src/components/Dashboard.tsx:235
 msgid "{policyRejected, plural, one {Open the affected entry, fix the reason shown, and schedule it again. A successful schedule or publish clears this notice.} other {Open the affected entries, fix the reasons shown, and schedule them again. A successful schedule or publish clears each notice.}}"
 msgstr ""
 
@@ -1124,11 +1132,11 @@ msgstr ""
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# öğe} other {# öğe}}"
 
-#: packages/admin/src/components/Dashboard.tsx:404
+#: packages/admin/src/components/Dashboard.tsx:508
 msgid "{totalDrafts, plural, one {Draft} other {Drafts}}"
 msgstr "{totalDrafts, plural, one {Taslak} other {Taslaklar}}"
 
-#: packages/admin/src/components/Dashboard.tsx:410
+#: packages/admin/src/components/Dashboard.tsx:514
 msgid "{totalScheduled, plural, one {Scheduled} other {Scheduled}}"
 msgstr "{totalScheduled, plural, one {Zamanlandı} other {Zamanlandı}}"
 
@@ -3952,7 +3960,7 @@ msgstr "içerik"
 #: packages/admin/src/components/AdminCommandPalette.tsx:402
 #: packages/admin/src/components/comments/CommentDetail.tsx:106
 #: packages/admin/src/components/comments/CommentInbox.tsx:359
-#: packages/admin/src/components/Dashboard.tsx:499
+#: packages/admin/src/components/Dashboard.tsx:634
 #: packages/admin/src/components/SectionEditor.tsx:197
 #: packages/admin/src/components/Sidebar.tsx:459
 #: packages/admin/src/components/Widgets.tsx:986
@@ -4204,7 +4212,7 @@ msgstr "Bölüm eklenemedi"
 msgid "Could not load {pluralLower}."
 msgstr "{pluralLower} yüklenemedi."
 
-#: packages/admin/src/components/Dashboard.tsx:314
+#: packages/admin/src/components/Dashboard.tsx:396
 msgid "Could not load dashboard data"
 msgstr "Pano verileri yüklenemedi"
 
@@ -4733,7 +4741,7 @@ msgstr "Koyu mod varyantı"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:135
 #: packages/admin/src/components/ContentTypeList.tsx:408
-#: packages/admin/src/components/Dashboard.tsx:75
+#: packages/admin/src/components/Dashboard.tsx:81
 #: packages/admin/src/components/Shell.tsx:91
 #: packages/admin/src/components/Sidebar.tsx:476
 #: packages/admin/src/router.tsx:592
@@ -5328,7 +5336,7 @@ msgid "Discarding..."
 msgstr "Değişikliklerden vazgeçiliyor..."
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:76
-#: packages/admin/src/components/Dashboard.tsx:208
+#: packages/admin/src/components/Dashboard.tsx:279
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:541
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:282
@@ -5340,7 +5348,7 @@ msgstr "Kapat"
 msgid "Dismiss completed {0}"
 msgstr "Tamamlanan {0} yüklemesini kapat"
 
-#: packages/admin/src/components/Dashboard.tsx:298
+#: packages/admin/src/components/Dashboard.tsx:380
 msgid "Dismiss import suggestion"
 msgstr "İçe aktarma önerisini kapat"
 
@@ -5540,7 +5548,7 @@ msgid "draft, published, or archived"
 msgstr "taslak, yayınlanmış veya arşivlenmiş"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:93
-#: packages/admin/src/components/Dashboard.tsx:533
+#: packages/admin/src/components/Dashboard.tsx:666
 msgid "Drafts"
 msgstr "Taslaklar"
 
@@ -6861,7 +6869,7 @@ msgstr "Kullanıcı devre dışı bırakılamadı"
 msgid "Failed to discard draft"
 msgstr "Taslak değişikliklerinden vazgeçilemedi"
 
-#: packages/admin/src/components/Dashboard.tsx:227
+#: packages/admin/src/components/Dashboard.tsx:309
 #: packages/admin/src/lib/api/dashboard.ts:76
 msgid "Failed to dismiss scheduled publication rejection"
 msgstr "Zamanlanmış yayın engeli bildirimi kapatılamadı"
@@ -8551,7 +8559,7 @@ msgstr "İçe aktar"
 msgid "Import {0}"
 msgstr "{0}'i içe aktar"
 
-#: packages/admin/src/components/Dashboard.tsx:290
+#: packages/admin/src/components/Dashboard.tsx:372
 msgid "Import a site package"
 msgstr "Site paketi içe aktar"
 
@@ -10063,6 +10071,10 @@ msgstr "Aylık"
 msgid "Monthly/yearly archives"
 msgstr "Aylık/yıllık arşivler"
 
+#: packages/admin/src/components/Dashboard.tsx:442
+msgid "More"
+msgstr ""
+
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: section.title
 #. placeholder {0}: taxonomyDef.label
@@ -10291,7 +10303,7 @@ msgstr "{label}, {1} görsel arasında {0}. konuma taşınıyor."
 msgid "Moving {label} was cancelled."
 msgstr "{label} için taşıma işlemi iptal edildi."
 
-#: packages/admin/src/components/Dashboard.tsx:280
+#: packages/admin/src/components/Dashboard.tsx:362
 msgid "Moving from another EmDash site?"
 msgstr "Başka bir EmDash sitesinden mi taşınıyorsunuz?"
 
@@ -10418,6 +10430,10 @@ msgstr "Yeni İçerik Türü"
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:162
 msgid "New domain"
 msgstr "Yeni alan adı"
+
+#: packages/admin/src/components/Dashboard.tsx:450
+msgid "New entry"
+msgstr ""
 
 #: packages/admin/src/routes/byline-schema.tsx:216
 msgid "New field"
@@ -10600,7 +10616,7 @@ msgstr "Henüz yazar bilgisi yok"
 msgid "No changes"
 msgstr "Değişiklik yok"
 
-#: packages/admin/src/components/Dashboard.tsx:505
+#: packages/admin/src/components/Dashboard.tsx:639
 msgid "No collections configured"
 msgstr "Yapılandırılmış koleksiyon yok"
 
@@ -10663,6 +10679,10 @@ msgstr "Hiçbir e-posta sağlayıcısı yapılandırılmadı. Bu bağlantıyı m
 #: packages/admin/src/components/WordPressImport.tsx:2625
 msgid "No EmDash users found"
 msgstr "EmDash kullanıcısı bulunamadı"
+
+#: packages/admin/src/components/Dashboard.tsx:658
+msgid "No entries"
+msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:66
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:85
@@ -10861,7 +10881,7 @@ msgstr "\"{debouncedQuery}\" ile eşleşen eklenti yok."
 msgid "No public URL available"
 msgstr "Herkese açık URL yok"
 
-#: packages/admin/src/components/Dashboard.tsx:584
+#: packages/admin/src/components/Dashboard.tsx:733
 msgid "No recent activity"
 msgstr "Yakın zamanda etkinlik yok"
 
@@ -11338,6 +11358,10 @@ msgstr "Gecikmiş · {lateness}"
 #: packages/admin/src/components/SeoPanel.tsx:295
 msgid "Overrides the page title in search engine results"
 msgstr "Arama motoru sonuçlarındaki sayfa başlığını geçersiz kılar"
+
+#: packages/admin/src/components/Dashboard.tsx:541
+msgid "Overview"
+msgstr ""
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1201
 #: packages/admin/src/lib/editor-sections.ts:33
@@ -12061,7 +12085,7 @@ msgstr "Yayınlandı"
 #: packages/admin/src/components/ContentList.tsx:1087
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
-#: packages/admin/src/components/Dashboard.tsx:527
+#: packages/admin/src/components/Dashboard.tsx:664
 #: packages/admin/src/components/revisions/RevisionList.tsx:268
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1991
@@ -12253,7 +12277,7 @@ msgstr "Arama ve önbellekler yeniden oluşturuluyor"
 msgid "Receipt digest"
 msgstr "Doğrulama kaydının karma değeri"
 
-#: packages/admin/src/components/Dashboard.tsx:578
+#: packages/admin/src/components/Dashboard.tsx:728
 msgid "Recent Activity"
 msgstr "Son Etkinlik"
 
@@ -12351,7 +12375,7 @@ msgstr "Durumu yenile"
 msgid "Refresh status before continuing."
 msgstr "Devam etmeden önce durumu yenileyin."
 
-#: packages/admin/src/components/Dashboard.tsx:315
+#: packages/admin/src/components/Dashboard.tsx:397
 msgid "Refresh the page or try again."
 msgstr "Sayfayı yenileyin veya yeniden deneyin."
 
@@ -13465,7 +13489,7 @@ msgstr "Zamanlandı"
 msgid "Scheduled changes"
 msgstr "Zamanlanmış değişiklikler"
 
-#: packages/admin/src/components/Dashboard.tsx:171
+#: packages/admin/src/components/Dashboard.tsx:234
 msgid "Scheduled content was not published"
 msgstr ""
 
@@ -13483,7 +13507,7 @@ msgstr "Zamanlanan yayın: {0}"
 msgid "Scheduled publication"
 msgstr "Zamanlanmış yayın"
 
-#: packages/admin/src/components/Dashboard.tsx:235
+#: packages/admin/src/components/Dashboard.tsx:317
 msgid "Scheduled publishing needs attention"
 msgstr "Zamanlanmış yayınlarla ilgilenmeniz gerekiyor"
 
@@ -14857,7 +14881,7 @@ msgstr "Durum"
 msgid "Status code"
 msgstr "Durum kodu"
 
-#: packages/admin/src/components/Dashboard.tsx:631
+#: packages/admin/src/components/Dashboard.tsx:800
 msgid "Status: {status}"
 msgstr "Durum: {status}"
 
@@ -16076,7 +16100,7 @@ msgstr "Bu siteye içe aktarma yapılamaz"
 msgid "This site has no content yet, so it can receive an import. Choose a .emdash package file. It is checked in your browser and uploaded in parts; nothing on this site changes until you review and confirm the import."
 msgstr "Bu sitede henüz içerik yok, bu nedenle siteye içe aktarma yapılabilir. Bir .emdash paket dosyası seçin. Dosya tarayıcınızda kontrol edilir ve parçalar halinde yüklenir; siz içe aktarmayı inceleyip onaylayana kadar bu sitede hiçbir şey değişmez."
 
-#: packages/admin/src/components/Dashboard.tsx:281
+#: packages/admin/src/components/Dashboard.tsx:363
 msgid "This site has no content yet, so you can import a .emdash package exported from another EmDash site."
 msgstr "Bu sitede henüz içerik yok. Bu nedenle başka bir EmDash sitesinden dışa aktarılan bir .emdash paketini içe aktarabilirsiniz."
 
@@ -16685,7 +16709,7 @@ msgid "Until {0}"
 msgstr "{0} tarihine kadar"
 
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/Dashboard.tsx:598
+#: packages/admin/src/components/Dashboard.tsx:742
 #: packages/admin/src/components/MediaUsedIn.tsx:320
 msgid "Untitled"
 msgstr "İsimsiz"
@@ -16857,7 +16881,7 @@ msgstr ""
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "Yeniden kullanılabilir varlıkları tek bir yerde tutmak için görsel, video ve belge yükleyin."
 
-#: packages/admin/src/components/Dashboard.tsx:356
+#: packages/admin/src/components/Dashboard.tsx:479
 msgid "Upload Media"
 msgstr "Medya Yükle"
 

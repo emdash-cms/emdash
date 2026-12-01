@@ -439,12 +439,12 @@ msgid "{0, plural, one {field} other {fields}}"
 msgstr "{0, plural, one {veld} other {velden}}"
 
 #. placeholder {0}: stats.mediaCount
-#: packages/admin/src/components/Dashboard.tsx:420
+#: packages/admin/src/components/Dashboard.tsx:524
 msgid "{0, plural, one {Media file} other {Media files}}"
 msgstr "{0, plural, one {Mediabestand} other {Mediabestanden}}"
 
 #. placeholder {0}: policyRejected - policyRejections.length
-#: packages/admin/src/components/Dashboard.tsx:218
+#: packages/admin/src/components/Dashboard.tsx:300
 msgid "{0, plural, one {One more entry is not shown.} other {# more entries are not shown.}}"
 msgstr ""
 
@@ -469,7 +469,7 @@ msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
 msgstr ""
 
 #. placeholder {0}: stats.userCount
-#: packages/admin/src/components/Dashboard.tsx:428
+#: packages/admin/src/components/Dashboard.tsx:532
 msgid "{0, plural, one {User} other {Users}}"
 msgstr "{0, plural, one {Gebruiker} other {Gebruikers}}"
 
@@ -736,9 +736,17 @@ msgstr "{hidden, plural, one {Nog # item op {date}} other {Nog # items op {date}
 msgid "{hidden, plural, one {+# more} other {+# more}}"
 msgstr "{hidden, plural, one {+# meer} other {+# meer}}"
 
+#: packages/admin/src/components/Dashboard.tsx:677
+msgid "{hiddenCount, plural, one {Show # more collection} other {Show # more collections}}"
+msgstr ""
+
 #: packages/admin/src/components/revisions/RevisionList.tsx:392
 msgid "{hiddenCount, plural, one {Show # more} other {Show # more}}"
 msgstr "{hiddenCount, plural, one {Nog # tonen} other {Nog # tonen}}"
+
+#: packages/admin/src/components/Dashboard.tsx:287
+msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
+msgstr ""
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:890
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
@@ -960,11 +968,11 @@ msgstr "{origin} verwijst door naar {target}. Voer dat adres in."
 msgid "{others, plural, one {# other person} other {# other people}}"
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:158
+#: packages/admin/src/components/Dashboard.tsx:221
 msgid "{overdueCount, plural, one {One scheduled item is overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {Eén ingepland item is over tijd en het laatste levenssignaal van de planner is verouderd. Voer `npx emdash doctor` uit en controleer de ingestelde Cron Trigger.} other {# ingeplande items zijn over tijd en het laatste levenssignaal van de planner is verouderd. Voer `npx emdash doctor` uit en controleer de ingestelde Cron Trigger.}}"
 
-#: packages/admin/src/components/Dashboard.tsx:153
+#: packages/admin/src/components/Dashboard.tsx:216
 msgid "{overdueCount, plural, one {One scheduled item is overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {Eén ingepland item is over tijd, maar er is nog geen plannertaak voltooid. Voer `npx emdash doctor` uit en controleer de ingestelde Cron Trigger.} other {# ingeplande items zijn over tijd, maar er is nog geen plannertaak voltooid. Voer `npx emdash doctor` uit en controleer de ingestelde Cron Trigger.}}"
 
@@ -990,7 +998,7 @@ msgstr "Instellingen voor {pluginName}"
 msgid "{plural} go live now; draft edits stay unpublished."
 msgstr "{plural} worden nu zichtbaar; conceptwijzigingen blijven ongepubliceerd."
 
-#: packages/admin/src/components/Dashboard.tsx:172
+#: packages/admin/src/components/Dashboard.tsx:235
 msgid "{policyRejected, plural, one {Open the affected entry, fix the reason shown, and schedule it again. A successful schedule or publish clears this notice.} other {Open the affected entries, fix the reasons shown, and schedule them again. A successful schedule or publish clears each notice.}}"
 msgstr ""
 
@@ -1124,11 +1132,11 @@ msgstr ""
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# item} other {# items}}"
 
-#: packages/admin/src/components/Dashboard.tsx:404
+#: packages/admin/src/components/Dashboard.tsx:508
 msgid "{totalDrafts, plural, one {Draft} other {Drafts}}"
 msgstr "{totalDrafts, plural, one {Concept} other {Concepten}}"
 
-#: packages/admin/src/components/Dashboard.tsx:410
+#: packages/admin/src/components/Dashboard.tsx:514
 msgid "{totalScheduled, plural, one {Scheduled} other {Scheduled}}"
 msgstr "{totalScheduled, plural, one {Ingepland} other {Ingepland}}"
 
@@ -3952,7 +3960,7 @@ msgstr "content"
 #: packages/admin/src/components/AdminCommandPalette.tsx:402
 #: packages/admin/src/components/comments/CommentDetail.tsx:106
 #: packages/admin/src/components/comments/CommentInbox.tsx:359
-#: packages/admin/src/components/Dashboard.tsx:499
+#: packages/admin/src/components/Dashboard.tsx:634
 #: packages/admin/src/components/SectionEditor.tsx:197
 #: packages/admin/src/components/Sidebar.tsx:459
 #: packages/admin/src/components/Widgets.tsx:986
@@ -4204,7 +4212,7 @@ msgstr "Kan sectie niet invoegen"
 msgid "Could not load {pluralLower}."
 msgstr "Laden van {pluralLower} mislukt."
 
-#: packages/admin/src/components/Dashboard.tsx:314
+#: packages/admin/src/components/Dashboard.tsx:396
 msgid "Could not load dashboard data"
 msgstr "Kan dashboardgegevens niet laden"
 
@@ -4733,7 +4741,7 @@ msgstr "Variant voor donkere modus"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:135
 #: packages/admin/src/components/ContentTypeList.tsx:408
-#: packages/admin/src/components/Dashboard.tsx:75
+#: packages/admin/src/components/Dashboard.tsx:81
 #: packages/admin/src/components/Shell.tsx:91
 #: packages/admin/src/components/Sidebar.tsx:476
 #: packages/admin/src/router.tsx:592
@@ -5328,7 +5336,7 @@ msgid "Discarding..."
 msgstr "Verwerpen..."
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:76
-#: packages/admin/src/components/Dashboard.tsx:208
+#: packages/admin/src/components/Dashboard.tsx:279
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:541
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:282
@@ -5340,7 +5348,7 @@ msgstr "Sluiten"
 msgid "Dismiss completed {0}"
 msgstr "Voltooid bestand {0} verbergen"
 
-#: packages/admin/src/components/Dashboard.tsx:298
+#: packages/admin/src/components/Dashboard.tsx:380
 msgid "Dismiss import suggestion"
 msgstr "Importsuggestie sluiten"
 
@@ -5540,7 +5548,7 @@ msgid "draft, published, or archived"
 msgstr "concept, gepubliceerd of gearchiveerd"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:93
-#: packages/admin/src/components/Dashboard.tsx:533
+#: packages/admin/src/components/Dashboard.tsx:666
 msgid "Drafts"
 msgstr "Concepten"
 
@@ -6861,7 +6869,7 @@ msgstr "Uitschakelen van gebruiker mislukt"
 msgid "Failed to discard draft"
 msgstr "Verwerpen van concept mislukt"
 
-#: packages/admin/src/components/Dashboard.tsx:227
+#: packages/admin/src/components/Dashboard.tsx:309
 #: packages/admin/src/lib/api/dashboard.ts:76
 msgid "Failed to dismiss scheduled publication rejection"
 msgstr "Melding over geblokkeerde ingeplande publicatie kon niet worden gesloten"
@@ -8551,7 +8559,7 @@ msgstr "Importeren"
 msgid "Import {0}"
 msgstr "{0} importeren"
 
-#: packages/admin/src/components/Dashboard.tsx:290
+#: packages/admin/src/components/Dashboard.tsx:372
 msgid "Import a site package"
 msgstr "Sitepakket importeren"
 
@@ -10063,6 +10071,10 @@ msgstr "Maandelijks"
 msgid "Monthly/yearly archives"
 msgstr "Maandelijkse/jaarlijkse archieven"
 
+#: packages/admin/src/components/Dashboard.tsx:442
+msgid "More"
+msgstr ""
+
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: section.title
 #. placeholder {0}: taxonomyDef.label
@@ -10291,7 +10303,7 @@ msgstr "{label} wordt verplaatst naar positie {0} van {1}."
 msgid "Moving {label} was cancelled."
 msgstr "Verplaatsen van {label} is geannuleerd."
 
-#: packages/admin/src/components/Dashboard.tsx:280
+#: packages/admin/src/components/Dashboard.tsx:362
 msgid "Moving from another EmDash site?"
 msgstr "Verhuis je vanaf een andere EmDash-site?"
 
@@ -10418,6 +10430,10 @@ msgstr "Nieuw contenttype"
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:162
 msgid "New domain"
 msgstr "Nieuw domein"
+
+#: packages/admin/src/components/Dashboard.tsx:450
+msgid "New entry"
+msgstr ""
 
 #: packages/admin/src/routes/byline-schema.tsx:216
 msgid "New field"
@@ -10600,7 +10616,7 @@ msgstr "Nog geen auteursvermeldingen"
 msgid "No changes"
 msgstr "Geen wijzigingen"
 
-#: packages/admin/src/components/Dashboard.tsx:505
+#: packages/admin/src/components/Dashboard.tsx:639
 msgid "No collections configured"
 msgstr "Geen collecties geconfigureerd"
 
@@ -10663,6 +10679,10 @@ msgstr "Geen e-mailprovider geconfigureerd. Deel deze link handmatig."
 #: packages/admin/src/components/WordPressImport.tsx:2625
 msgid "No EmDash users found"
 msgstr "Geen EmDash-gebruikers gevonden"
+
+#: packages/admin/src/components/Dashboard.tsx:658
+msgid "No entries"
+msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:66
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:85
@@ -10861,7 +10881,7 @@ msgstr "Geen plugins komen overeen met \"{debouncedQuery}\"."
 msgid "No public URL available"
 msgstr "Geen openbare URL beschikbaar"
 
-#: packages/admin/src/components/Dashboard.tsx:584
+#: packages/admin/src/components/Dashboard.tsx:733
 msgid "No recent activity"
 msgstr "Geen recente activiteit"
 
@@ -11338,6 +11358,10 @@ msgstr "Te laat · {lateness}"
 #: packages/admin/src/components/SeoPanel.tsx:295
 msgid "Overrides the page title in search engine results"
 msgstr "Overschrijft de paginatitel in zoekmachineresultaten"
+
+#: packages/admin/src/components/Dashboard.tsx:541
+msgid "Overview"
+msgstr ""
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1201
 #: packages/admin/src/lib/editor-sections.ts:33
@@ -12061,7 +12085,7 @@ msgstr "Gepubliceerd"
 #: packages/admin/src/components/ContentList.tsx:1087
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
-#: packages/admin/src/components/Dashboard.tsx:527
+#: packages/admin/src/components/Dashboard.tsx:664
 #: packages/admin/src/components/revisions/RevisionList.tsx:268
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1991
@@ -12253,7 +12277,7 @@ msgstr "Zoeken en caches opnieuw opbouwen"
 msgid "Receipt digest"
 msgstr "Hashwaarde van het importbewijs"
 
-#: packages/admin/src/components/Dashboard.tsx:578
+#: packages/admin/src/components/Dashboard.tsx:728
 msgid "Recent Activity"
 msgstr "Recente activiteit"
 
@@ -12351,7 +12375,7 @@ msgstr "Status vernieuwen"
 msgid "Refresh status before continuing."
 msgstr "Vernieuw de status voordat je doorgaat."
 
-#: packages/admin/src/components/Dashboard.tsx:315
+#: packages/admin/src/components/Dashboard.tsx:397
 msgid "Refresh the page or try again."
 msgstr "Vernieuw de pagina of probeer het opnieuw."
 
@@ -13465,7 +13489,7 @@ msgstr "Ingepland"
 msgid "Scheduled changes"
 msgstr "Ingeplande wijzigingen"
 
-#: packages/admin/src/components/Dashboard.tsx:171
+#: packages/admin/src/components/Dashboard.tsx:234
 msgid "Scheduled content was not published"
 msgstr ""
 
@@ -13483,7 +13507,7 @@ msgstr "Ingepland voor {0}"
 msgid "Scheduled publication"
 msgstr "Geplande publicatie"
 
-#: packages/admin/src/components/Dashboard.tsx:235
+#: packages/admin/src/components/Dashboard.tsx:317
 msgid "Scheduled publishing needs attention"
 msgstr "Ingeplande publicaties vereisen aandacht"
 
@@ -14857,7 +14881,7 @@ msgstr "Status"
 msgid "Status code"
 msgstr "Statuscode"
 
-#: packages/admin/src/components/Dashboard.tsx:631
+#: packages/admin/src/components/Dashboard.tsx:800
 msgid "Status: {status}"
 msgstr "Status: {status}"
 
@@ -16076,7 +16100,7 @@ msgstr "Deze site kan geen import ontvangen"
 msgid "This site has no content yet, so it can receive an import. Choose a .emdash package file. It is checked in your browser and uploaded in parts; nothing on this site changes until you review and confirm the import."
 msgstr "Deze site bevat nog geen content en kan dus een import ontvangen. Kies een .emdash-pakketbestand. Het wordt in je browser gecontroleerd en in delen geüpload; er verandert niets op deze site totdat je de import hebt bekeken en bevestigd."
 
-#: packages/admin/src/components/Dashboard.tsx:281
+#: packages/admin/src/components/Dashboard.tsx:363
 msgid "This site has no content yet, so you can import a .emdash package exported from another EmDash site."
 msgstr "Deze site heeft nog geen content. Je kunt een .emdash-pakket importeren dat vanaf een andere EmDash-site is geëxporteerd."
 
@@ -16685,7 +16709,7 @@ msgid "Until {0}"
 msgstr "Tot {0}"
 
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/Dashboard.tsx:598
+#: packages/admin/src/components/Dashboard.tsx:742
 #: packages/admin/src/components/MediaUsedIn.tsx:320
 msgid "Untitled"
 msgstr "Zonder titel"
@@ -16857,7 +16881,7 @@ msgstr ""
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "Upload afbeeldingen, video's en documenten om herbruikbare assets op één plek te bewaren."
 
-#: packages/admin/src/components/Dashboard.tsx:356
+#: packages/admin/src/components/Dashboard.tsx:479
 msgid "Upload Media"
 msgstr "Media uploaden"
 

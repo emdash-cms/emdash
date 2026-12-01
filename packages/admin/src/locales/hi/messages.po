@@ -439,12 +439,12 @@ msgid "{0, plural, one {field} other {fields}}"
 msgstr "{0, plural, one {फ़ील्ड} other {फ़ील्ड}}"
 
 #. placeholder {0}: stats.mediaCount
-#: packages/admin/src/components/Dashboard.tsx:420
+#: packages/admin/src/components/Dashboard.tsx:524
 msgid "{0, plural, one {Media file} other {Media files}}"
 msgstr "{0, plural, one {मीडिया फ़ाइल} other {मीडिया फ़ाइलें}}"
 
 #. placeholder {0}: policyRejected - policyRejections.length
-#: packages/admin/src/components/Dashboard.tsx:218
+#: packages/admin/src/components/Dashboard.tsx:300
 msgid "{0, plural, one {One more entry is not shown.} other {# more entries are not shown.}}"
 msgstr "{0, plural, one {एक और एंट्री नहीं दिखाई गई है।} other {# और एंट्रीज़ नहीं दिखाई गई हैं।}}"
 
@@ -469,7 +469,7 @@ msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
 msgstr "{0, plural, one {यहाँ मौजूद # व्यक्ति को दिखाएँ} other {यहाँ मौजूद # लोगों को दिखाएँ}}"
 
 #. placeholder {0}: stats.userCount
-#: packages/admin/src/components/Dashboard.tsx:428
+#: packages/admin/src/components/Dashboard.tsx:532
 msgid "{0, plural, one {User} other {Users}}"
 msgstr "{0, plural, one {उपयोगकर्ता} other {उपयोगकर्ताओं}}"
 
@@ -736,9 +736,17 @@ msgstr "{hidden, plural, one {{date} पर # और एंट्री} other {
 msgid "{hidden, plural, one {+# more} other {+# more}}"
 msgstr "{hidden, plural, one {+# और} other {+# और}}"
 
+#: packages/admin/src/components/Dashboard.tsx:677
+msgid "{hiddenCount, plural, one {Show # more collection} other {Show # more collections}}"
+msgstr ""
+
 #: packages/admin/src/components/revisions/RevisionList.tsx:392
 msgid "{hiddenCount, plural, one {Show # more} other {Show # more}}"
 msgstr "{hiddenCount, plural, one {# और दिखाएँ} other {# और दिखाएँ}}"
+
+#: packages/admin/src/components/Dashboard.tsx:287
+msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
+msgstr ""
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:890
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
@@ -960,11 +968,11 @@ msgstr "{origin}, {target} पर रीडायरेक्ट करता �
 msgid "{others, plural, one {# other person} other {# other people}}"
 msgstr "{others, plural, one {# अन्य व्यक्ति} other {# अन्य लोग}}"
 
-#: packages/admin/src/components/Dashboard.tsx:158
+#: packages/admin/src/components/Dashboard.tsx:221
 msgid "{overdueCount, plural, one {One scheduled item is overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {एक निर्धारित आइटम का समय बीत चुका है और शेड्यूलर हार्टबीट पुरानी हो गई है। `npx emdash doctor` चलाएँ और Cron Trigger की जाँच करें।} other {# निर्धारित आइटम का समय बीत चुका है और शेड्यूलर हार्टबीट पुरानी हो गई है। `npx emdash doctor` चलाएँ और Cron Trigger की जाँच करें।}}"
 
-#: packages/admin/src/components/Dashboard.tsx:153
+#: packages/admin/src/components/Dashboard.tsx:216
 msgid "{overdueCount, plural, one {One scheduled item is overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {एक निर्धारित आइटम का समय बीत चुका है, लेकिन शेड्यूलर का कोई रन पूरा नहीं हुआ है। `npx emdash doctor` चलाएँ और Cron Trigger की जाँच करें।} other {# निर्धारित आइटम का समय बीत चुका है, लेकिन शेड्यूलर का कोई रन पूरा नहीं हुआ है। `npx emdash doctor` चलाएँ और Cron Trigger की जाँच करें।}}"
 
@@ -990,7 +998,7 @@ msgstr "{pluginName} सेटिंग्स"
 msgid "{plural} go live now; draft edits stay unpublished."
 msgstr "{plural} अभी लाइव हों; ड्राफ़्ट में किए गए बदलाव प्रकाशित नहीं होंगे।"
 
-#: packages/admin/src/components/Dashboard.tsx:172
+#: packages/admin/src/components/Dashboard.tsx:235
 msgid "{policyRejected, plural, one {Open the affected entry, fix the reason shown, and schedule it again. A successful schedule or publish clears this notice.} other {Open the affected entries, fix the reasons shown, and schedule them again. A successful schedule or publish clears each notice.}}"
 msgstr "{policyRejected, plural, one {प्रभावित एंट्री खोलें, दिखाया गया कारण ठीक करें और इसे फिर से शेड्यूल करें। सफलतापूर्वक शेड्यूल या प्रकाशित करने पर यह सूचना हट जाती है।} other {प्रभावित एंट्रीज़ खोलें, दिखाए गए कारण ठीक करें और उन्हें फिर से शेड्यूल करें। सफलतापूर्वक शेड्यूल या प्रकाशित करने पर हर सूचना हट जाती है।}}"
 
@@ -1124,11 +1132,11 @@ msgstr "{toFix, plural, one {# ठीक करना है} other {# ठीक
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# वस्तु} other {# सामान}}"
 
-#: packages/admin/src/components/Dashboard.tsx:404
+#: packages/admin/src/components/Dashboard.tsx:508
 msgid "{totalDrafts, plural, one {Draft} other {Drafts}}"
 msgstr "{totalDrafts, plural, one {मसौदा} other {ड्राफ्ट}}"
 
-#: packages/admin/src/components/Dashboard.tsx:410
+#: packages/admin/src/components/Dashboard.tsx:514
 msgid "{totalScheduled, plural, one {Scheduled} other {Scheduled}}"
 msgstr "{totalScheduled, plural, one {अनुसूचित} other {अनुसूचित}}"
 
@@ -3952,7 +3960,7 @@ msgstr "कंटेंट"
 #: packages/admin/src/components/AdminCommandPalette.tsx:402
 #: packages/admin/src/components/comments/CommentDetail.tsx:106
 #: packages/admin/src/components/comments/CommentInbox.tsx:359
-#: packages/admin/src/components/Dashboard.tsx:499
+#: packages/admin/src/components/Dashboard.tsx:634
 #: packages/admin/src/components/SectionEditor.tsx:197
 #: packages/admin/src/components/Sidebar.tsx:459
 #: packages/admin/src/components/Widgets.tsx:986
@@ -4204,7 +4212,7 @@ msgstr "अनुभाग इन्सर्ट नहीं किया ज�
 msgid "Could not load {pluralLower}."
 msgstr "{pluralLower} लोड नहीं किए जा सके।"
 
-#: packages/admin/src/components/Dashboard.tsx:314
+#: packages/admin/src/components/Dashboard.tsx:396
 msgid "Could not load dashboard data"
 msgstr "डैशबोर्ड डेटा लोड नहीं किया जा सका"
 
@@ -4733,7 +4741,7 @@ msgstr "डार्क मोड वेरिएंट"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:135
 #: packages/admin/src/components/ContentTypeList.tsx:408
-#: packages/admin/src/components/Dashboard.tsx:75
+#: packages/admin/src/components/Dashboard.tsx:81
 #: packages/admin/src/components/Shell.tsx:91
 #: packages/admin/src/components/Sidebar.tsx:476
 #: packages/admin/src/router.tsx:592
@@ -5328,7 +5336,7 @@ msgid "Discarding..."
 msgstr "त्याग रहा हूँ..."
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:76
-#: packages/admin/src/components/Dashboard.tsx:208
+#: packages/admin/src/components/Dashboard.tsx:279
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:541
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:282
@@ -5340,7 +5348,7 @@ msgstr "नकार देना"
 msgid "Dismiss completed {0}"
 msgstr "पूरा हुआ {0} ख़ारिज करें"
 
-#: packages/admin/src/components/Dashboard.tsx:298
+#: packages/admin/src/components/Dashboard.tsx:380
 msgid "Dismiss import suggestion"
 msgstr "आयात सुझाव ख़ारिज करें"
 
@@ -5540,7 +5548,7 @@ msgid "draft, published, or archived"
 msgstr "ड्राफ़्ट, प्रकाशित, या संग्रहीत"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:93
-#: packages/admin/src/components/Dashboard.tsx:533
+#: packages/admin/src/components/Dashboard.tsx:666
 msgid "Drafts"
 msgstr "ड्राफ्ट"
 
@@ -6861,7 +6869,7 @@ msgstr "उपयोगकर्ता अकाउंट बंद करने
 msgid "Failed to discard draft"
 msgstr "ड्राफ़्ट हटाने में असफल"
 
-#: packages/admin/src/components/Dashboard.tsx:227
+#: packages/admin/src/components/Dashboard.tsx:309
 #: packages/admin/src/lib/api/dashboard.ts:76
 msgid "Failed to dismiss scheduled publication rejection"
 msgstr "शेड्यूल की गई पब्लिशिंग नामंज़ूर होने की सूचना हटाने में असफल"
@@ -8551,7 +8559,7 @@ msgstr "आयात"
 msgid "Import {0}"
 msgstr "आयात {0}"
 
-#: packages/admin/src/components/Dashboard.tsx:290
+#: packages/admin/src/components/Dashboard.tsx:372
 msgid "Import a site package"
 msgstr ""
 
@@ -10063,6 +10071,10 @@ msgstr "महीने के"
 msgid "Monthly/yearly archives"
 msgstr "मासिक/वार्षिक अभिलेख"
 
+#: packages/admin/src/components/Dashboard.tsx:442
+msgid "More"
+msgstr ""
+
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: section.title
 #. placeholder {0}: taxonomyDef.label
@@ -10291,7 +10303,7 @@ msgstr ""
 msgid "Moving {label} was cancelled."
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:280
+#: packages/admin/src/components/Dashboard.tsx:362
 msgid "Moving from another EmDash site?"
 msgstr ""
 
@@ -10418,6 +10430,10 @@ msgstr "नया कंटेंट टाइप"
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:162
 msgid "New domain"
 msgstr "नया डोमेन"
+
+#: packages/admin/src/components/Dashboard.tsx:450
+msgid "New entry"
+msgstr ""
 
 #: packages/admin/src/routes/byline-schema.tsx:216
 msgid "New field"
@@ -10600,7 +10616,7 @@ msgstr ""
 msgid "No changes"
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:505
+#: packages/admin/src/components/Dashboard.tsx:639
 msgid "No collections configured"
 msgstr "कोई कलेक्शन कॉन्फ़िगर नहीं किया गया"
 
@@ -10663,6 +10679,10 @@ msgstr "कोई ईमेल प्रदाता कॉन्फ़िगर
 #: packages/admin/src/components/WordPressImport.tsx:2625
 msgid "No EmDash users found"
 msgstr "कोई EmDash उपयोगकर्ता नहीं मिला"
+
+#: packages/admin/src/components/Dashboard.tsx:658
+msgid "No entries"
+msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:66
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:85
@@ -10861,7 +10881,7 @@ msgstr "कोई प्लगइन्स \"{debouncedQuery}\" से मेल
 msgid "No public URL available"
 msgstr "कोई सार्वजनिक URL उपलब्ध नहीं है"
 
-#: packages/admin/src/components/Dashboard.tsx:584
+#: packages/admin/src/components/Dashboard.tsx:733
 msgid "No recent activity"
 msgstr "कोई हालिया गतिविधि नहीं"
 
@@ -11338,6 +11358,10 @@ msgstr ""
 #: packages/admin/src/components/SeoPanel.tsx:295
 msgid "Overrides the page title in search engine results"
 msgstr "खोज इंजन परिणामों में पृष्ठ शीर्षक को ओवरराइड करता है"
+
+#: packages/admin/src/components/Dashboard.tsx:541
+msgid "Overview"
+msgstr ""
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1201
 #: packages/admin/src/lib/editor-sections.ts:33
@@ -12061,7 +12085,7 @@ msgstr ""
 #: packages/admin/src/components/ContentList.tsx:1087
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
-#: packages/admin/src/components/Dashboard.tsx:527
+#: packages/admin/src/components/Dashboard.tsx:664
 #: packages/admin/src/components/revisions/RevisionList.tsx:268
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1991
@@ -12253,7 +12277,7 @@ msgstr ""
 msgid "Receipt digest"
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:578
+#: packages/admin/src/components/Dashboard.tsx:728
 msgid "Recent Activity"
 msgstr "हाल की गतिविधि"
 
@@ -12351,7 +12375,7 @@ msgstr ""
 msgid "Refresh status before continuing."
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:315
+#: packages/admin/src/components/Dashboard.tsx:397
 msgid "Refresh the page or try again."
 msgstr "पृष्ठ को ताज़ा करें या पुनः प्रयास करें।"
 
@@ -13465,7 +13489,7 @@ msgstr "अनुसूचित"
 msgid "Scheduled changes"
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:171
+#: packages/admin/src/components/Dashboard.tsx:234
 msgid "Scheduled content was not published"
 msgstr ""
 
@@ -13483,7 +13507,7 @@ msgstr ""
 msgid "Scheduled publication"
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:235
+#: packages/admin/src/components/Dashboard.tsx:317
 msgid "Scheduled publishing needs attention"
 msgstr ""
 
@@ -14857,7 +14881,7 @@ msgstr "स्थिति"
 msgid "Status code"
 msgstr "स्थिति कोड"
 
-#: packages/admin/src/components/Dashboard.tsx:631
+#: packages/admin/src/components/Dashboard.tsx:800
 msgid "Status: {status}"
 msgstr "स्थिति: {status}"
 
@@ -16076,7 +16100,7 @@ msgstr ""
 msgid "This site has no content yet, so it can receive an import. Choose a .emdash package file. It is checked in your browser and uploaded in parts; nothing on this site changes until you review and confirm the import."
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:281
+#: packages/admin/src/components/Dashboard.tsx:363
 msgid "This site has no content yet, so you can import a .emdash package exported from another EmDash site."
 msgstr ""
 
@@ -16685,7 +16709,7 @@ msgid "Until {0}"
 msgstr ""
 
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/Dashboard.tsx:598
+#: packages/admin/src/components/Dashboard.tsx:742
 #: packages/admin/src/components/MediaUsedIn.tsx:320
 msgid "Untitled"
 msgstr "शीर्षकहीन"
@@ -16857,7 +16881,7 @@ msgstr ""
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "पुन: प्रयोज्य संपत्तियों को एक ही स्थान पर रखने के लिए चित्र, वीडियो और दस्तावेज़ अपलोड करें।"
 
-#: packages/admin/src/components/Dashboard.tsx:356
+#: packages/admin/src/components/Dashboard.tsx:479
 msgid "Upload Media"
 msgstr "मीडिया अपलोड करें"
 
