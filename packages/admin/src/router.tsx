@@ -2335,24 +2335,23 @@ function ContentEditPage() {
 			if (publishRequestRef.current) return publishRequestRef.current;
 
 			const request = (async () => {
-				// Only a room publishes without a payload: it saves the edits, and the route publishes
-				// that save.
-				if (!payload) {
+				if (roomRef.current) {
 					await prepareRoomOperation({ draft: true }).catch(failWithToast(t`Failed to publish`));
 					await publishMutation.mutateAsync({ revision: undefined, savedReferences: false });
 					return;
 				}
-				const savedItem = await serializeEditorSave(() =>
-					updateMutation.mutateAsync({
+				const savedItem = await serializeEditorSave(async () => {
+					if (!payload) return;
+					return updateMutation.mutateAsync({
 						targetId: id,
 						targetLocale: rawItem?.locale ?? activeLocale,
 						source: "editor",
 						changes: payload,
-					}),
-				);
+					});
+				});
 				await publishMutation.mutateAsync({
-					revision: savedItem._rev,
-					savedReferences: Boolean(payload.references),
+					revision: savedItem?._rev ?? revisionTokensRef.current.get(id),
+					savedReferences: Boolean(payload?.references),
 				});
 			})();
 			publishRequestRef.current = request;

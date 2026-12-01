@@ -36,6 +36,7 @@ import {
 	liveReferenceSelection,
 	mergeStagedReferenceBaselines,
 	mergeStagedReferences,
+	readStagedReferences,
 	STAGED_REFERENCES_BASELINE_KEY,
 	STAGED_REFERENCES_KEY,
 	type StagedReferenceBaselines,
@@ -350,6 +351,109 @@ const DRAFT_ONLY_UPDATE_KEYS = new Set([
 	"migrateBlocks",
 	"replaceBlocks",
 ]);
+
+function sameJsonValue(left: unknown, right: unknown): boolean {
+	if (left === right) return true;
+	if (
+		typeof left === "number" &&
+		typeof right === "number" &&
+		Number.isNaN(left) &&
+		Number.isNaN(right)
+	) {
+		return true;
+	}
+	if (left instanceof Date || right instanceof Date) {
+		return left instanceof Date && right instanceof Date && left.getTime() === right.getTime();
+	}
+	if (left === null || right === null || typeof left !== "object" || typeof right !== "object") {
+		return false;
+	}
+	if (Array.isArray(left) || Array.isArray(right)) {
+		if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) {
+			return false;
+		}
+		return left.every((item, index) => sameJsonValue(item, right[index]));
+	}
+	const leftEntries = Object.entries(left).filter(([, value]) => value !== undefined);
+	const rightEntries = new Map(Object.entries(right).filter(([, value]) => value !== undefined));
+	if (leftEntries.length !== rightEntries.size) return false;
+	return leftEntries.every(
+		([key, value]) => rightEntries.has(key) && sameJsonValue(value, rightEntries.get(key)),
+	);
+}
+
+function normalizeDraftFieldValue(value: unknown, fieldType: string | undefined): unknown {
+	if (value === undefined || value === null) return null;
+	if (fieldType === "boolean") {
+		if (value === true || value === 1) return true;
+		if (value === false || value === 0) return false;
+	}
+	return value;
+}
+
+function hasDraftDataChanged(params: {
+	baseData: Record<string, unknown>;
+	mergedData: Record<string, unknown>;
+	existingSlug: string | null;
+	fieldTypes: ReadonlyMap<string, string>;
+	knownFieldSlugs: ReadonlySet<string> | null;
+	stagedReferences: StagedReferences | undefined;
+	stagedReferenceBaselines: StagedReferenceBaselines | undefined;
+}): boolean {
+	const {
+		baseData,
+		mergedData,
+		existingSlug,
+		fieldTypes,
+		knownFieldSlugs,
+		stagedReferences,
+		stagedReferenceBaselines,
+	} = params;
+
+	if (knownFieldSlugs) {
+		for (const key of Object.keys(baseData)) {
+			if (!key.startsWith("_") && !knownFieldSlugs.has(key)) return true;
+		}
+	}
+
+	const keys = new Set<string>();
+	for (const key of Object.keys(baseData)) {
+		if (!key.startsWith("_")) keys.add(key);
+	}
+	for (const key of Object.keys(mergedData)) {
+		if (!key.startsWith("_")) keys.add(key);
+	}
+	for (const key of keys) {
+		const fieldType = fieldTypes.get(key);
+		if (
+			!sameJsonValue(
+				normalizeDraftFieldValue(baseData[key], fieldType),
+				normalizeDraftFieldValue(mergedData[key], fieldType),
+			)
+		) {
+			return true;
+		}
+	}
+
+	const baseSlug = Object.hasOwn(baseData, "_slug") ? baseData._slug : existingSlug;
+	const nextSlug = Object.hasOwn(mergedData, "_slug") ? mergedData._slug : existingSlug;
+	if (!sameJsonValue(baseSlug ?? null, nextSlug ?? null)) return true;
+
+	if (stagedReferences) {
+		const prevStaged = readStagedReferences(baseData);
+		for (const [fieldSlug, nextGroups] of Object.entries(stagedReferences)) {
+			const prevGroups = prevStaged?.[fieldSlug] ?? stagedReferenceBaselines?.[fieldSlug] ?? [];
+			if (
+				prevGroups.length !== nextGroups.length ||
+				prevGroups.some((group, index) => group !== nextGroups[index])
+			) {
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
 
 /** Field types whose schema is an array, so a stored blank string can never validate. */
 const ARRAY_FIELD_TYPES = new Set<string>(["portableText", "multiSelect", "repeater"]);
@@ -4814,6 +4918,9 @@ export class EmDashRuntime {
 					}
 				}
 
+				const fieldTypes = new Map(
+					(collectionInfo?.fields ?? []).map((field) => [field.slug, field.type]),
+				);
 				const revisionRepo = new RevisionRepository(this.db);
 				let existing = await repo.findById(collection, resolvedId);
 				if (revGuard && existing) {
@@ -4883,6 +4990,54 @@ export class EmDashRuntime {
 							baseData,
 							stagedReferenceBaselines,
 						);
+					}
+
+					if (
+						!hasDraftDataChanged({
+							baseData,
+							mergedData,
+							existingSlug: existing.slug,
+							fieldTypes,
+							knownFieldSlugs: collectionInfo?.fields ? knownFieldSlugs : null,
+							stagedReferences,
+							stagedReferenceBaselines,
+						})
+					) {
+						if (
+							draftBase?.kind === "autosave" &&
+							existing.draftRevisionId !== existing.liveRevisionId &&
+							bodyWithoutRev.skipRevision !== true
+						) {
+							const marked = await repo.markDraftRevisionKept(collection, resolvedId, existing);
+							if (!marked) {
+								const current = await repo.findById(collection, resolvedId);
+								if (!current) {
+									existing = null;
+									break;
+								}
+								if (
+									current.version !== existing.version ||
+									current.updatedAt !== existing.updatedAt
+								) {
+									if (checksLists) return listConflict();
+									if (body._rev || attempt === MAX_DRAFT_STAGE_ATTEMPTS - 1) {
+										const error = new ContentMutationConflictError();
+										return {
+											success: false as const,
+											error: { code: "CONFLICT", message: error.message },
+										};
+									}
+									existing = current;
+									continue;
+								}
+							}
+						}
+						processedData = attemptData;
+						stagedWrite = {
+							rev: encodeRev(existing),
+							...overlayDraft(existing, draftBase?.data),
+						};
+						break;
 					}
 
 					const entryGroup = existing.translationGroup;
