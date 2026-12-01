@@ -2130,7 +2130,7 @@ msgid "Also requested, but not available to your role:"
 msgstr "Juga diminta, tetapi tidak tersedia untuk peran Anda:"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:87
+#: packages/admin/src/locales/server.ts:92
 msgid "visualEditing.altText"
 msgstr "Teks alternatif"
 
@@ -2628,7 +2628,7 @@ msgid "Avatar"
 msgstr "Avatar"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:96
+#: packages/admin/src/locales/server.ts:101
 msgid "visualEditing.back"
 msgstr "Kembali"
 
@@ -3566,7 +3566,7 @@ msgid "Click to copy"
 msgstr "Klik untuk menyalin"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/locales/server.ts:124
 msgid "visualEditing.close"
 msgstr "Tutup"
 
@@ -3732,7 +3732,7 @@ msgid "Comma-separated keywords for search."
 msgstr "Kata kunci yang dipisahkan koma untuk pencarian."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:120
 msgid "visualEditing.comment"
 msgstr "Komentar"
 
@@ -3757,7 +3757,7 @@ msgid "Comment actions"
 msgstr "Tindakan komentar"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:125
 msgid "visualEditing.commentDeleted"
 msgstr "Komentar dihapus"
 
@@ -3780,7 +3780,7 @@ msgid "Comment not saved"
 msgstr "Komentar tidak disimpan"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:102
+#: packages/admin/src/locales/server.ts:107
 msgid "visualEditing.commentOnField"
 msgstr "Komentari {field}"
 
@@ -3789,12 +3789,17 @@ msgstr "Komentari {field}"
 msgid "Comment on {label}"
 msgstr "Komentari {label}"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:140
+msgid "visualEditing.commentOnSelection"
+msgstr ""
+
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
 msgstr "Komentari seluruh kolom sebagai gantinya."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:101
+#: packages/admin/src/locales/server.ts:106
 msgid "visualEditing.commentOnEntry"
 msgstr "Komentari entri ini"
 
@@ -3831,22 +3836,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "Komentar dari pengguna CMS yang masuk disetujui secara otomatis"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:112
+#: packages/admin/src/locales/server.ts:117
 msgid "visualEditing.commentsOnField"
 msgstr "Komentar di {field}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:107
+#: packages/admin/src/locales/server.ts:112
 msgid "visualEditing.commentsOnFieldCount"
 msgstr "Komentar di {field}: {count} terbuka"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:111
+#: packages/admin/src/locales/server.ts:116
 msgid "visualEditing.commentsOnEntry"
 msgstr "Komentar di entri ini"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:103
+#: packages/admin/src/locales/server.ts:108
 msgid "visualEditing.commentsOnEntryCount"
 msgstr "Komentar di entri ini: {count} terbuka"
 
@@ -4276,7 +4281,7 @@ msgid "Couldn't load byline fields."
 msgstr "Tidak dapat memuat kolom byline."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:132
 msgid "visualEditing.commentsLoadFailed"
 msgstr "Tidak dapat memuat komentar"
 
@@ -4341,7 +4346,7 @@ msgid "Couldn't save your sidebars"
 msgstr "Tidak dapat menyimpan bilah samping Anda"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:131
+#: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.commentActionFailed"
 msgstr "Tidak dapat menyimpan. Coba lagi."
 
@@ -5073,7 +5078,7 @@ msgid "Deleted {name}"
 msgstr "{name} dihapus"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:121
+#: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.deletedUser"
 msgstr "Pengguna terhapus"
 
@@ -5158,7 +5163,7 @@ msgid "Descending"
 msgstr "Turun"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:88
+#: packages/admin/src/locales/server.ts:93
 msgid "visualEditing.altTextPlaceholder"
 msgstr "Deskripsikan gambar"
 
@@ -5511,7 +5516,7 @@ msgid "Downloading the package"
 msgstr "Mengunduh paket"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:75
+#: packages/admin/src/locales/server.ts:80
 msgid "visualEditing.draft"
 msgstr "Draf"
 
@@ -5815,7 +5820,7 @@ msgid "Edit menu items"
 msgstr "Sunting item menu"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:72
+#: packages/admin/src/locales/server.ts:77
 msgid "visualEditing.editMode"
 msgstr "Mode sunting"
 
@@ -5907,7 +5912,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "Menyunting di situs ini dijeda hingga impor selesai."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:63
+#: packages/admin/src/locales/server.ts:68
 msgid "visualEditing.sessionExpired"
 msgstr "Sesi penyuntingan kedaluwarsa. Muat ulang halaman untuk melanjutkan."
 
@@ -7277,7 +7282,7 @@ msgid "Failed to load imports"
 msgstr "Gagal memuat impor"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:99
+#: packages/admin/src/locales/server.ts:104
 msgid "visualEditing.mediaLoadFailed"
 msgstr "Gagal memuat media"
 
@@ -8271,7 +8276,7 @@ msgid "Hide token"
 msgstr "Sembunyikan token"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:74
+#: packages/admin/src/locales/server.ts:79
 msgid "visualEditing.hideToolbar"
 msgstr "Sembunyikan toolbar"
 
@@ -8438,7 +8443,7 @@ msgid "Iframe block options"
 msgstr "Opsi blok iframe"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:85
+#: packages/admin/src/locales/server.ts:90
 msgid "visualEditing.image"
 msgstr "Gambar"
 
@@ -9566,7 +9571,7 @@ msgid "Loading..."
 msgstr "Memuat..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:97
+#: packages/admin/src/locales/server.ts:102
 msgid "visualEditing.loading"
 msgstr "Memuat…"
 
@@ -9836,7 +9841,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "Media di map ini akan kembali ke Pustaka Utama. Tidak ada berkas yang akan dihapus."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:95
+#: packages/admin/src/locales/server.ts:100
 msgid "visualEditing.mediaLibrary"
 msgstr "Pustaka Media"
 
@@ -10702,12 +10707,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "Tidak ada iframe ditemukan dalam kode ini. Untuk sematan yang menjalankan skrip, gunakan blok HTML."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:86
+#: packages/admin/src/locales/server.ts:91
 msgid "visualEditing.noImageSelected"
 msgstr "Tidak ada gambar dipilih"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:98
+#: packages/admin/src/locales/server.ts:103
 msgid "visualEditing.noImagesFound"
 msgstr "Tidak ada gambar ditemukan"
 
@@ -10816,7 +10821,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "Tidak ada moderasi (setujui otomatis semua)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:118
 msgid "visualEditing.noOpenComments"
 msgstr "Tidak ada komentar terbuka"
 
@@ -11075,17 +11080,17 @@ msgid "On"
 msgstr "Nyala"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.onQuote"
 msgstr "Pada “{quote}”"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.onField"
 msgstr "Pada {field}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:131
 msgid "visualEditing.onBlock"
 msgstr "Pada blok"
 
@@ -11156,7 +11161,7 @@ msgid "Open folder {0}"
 msgstr "Buka map {0}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:73
+#: packages/admin/src/locales/server.ts:78
 msgid "visualEditing.openInAdmin"
 msgstr "Buka di admin"
 
@@ -12006,7 +12011,7 @@ msgid "Publication date"
 msgstr "Tanggal publikasi"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:61
+#: packages/admin/src/locales/server.ts:66
 msgid "visualEditing.publish"
 msgstr "Publikasikan"
 
@@ -12028,7 +12033,7 @@ msgid "Publish changes?"
 msgstr "Publikasikan perubahan?"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:68
+#: packages/admin/src/locales/server.ts:73
 msgid "visualEditing.publishFailed"
 msgstr "Publikasi gagal. Periksa izin Anda dan coba lagi."
 
@@ -12046,7 +12051,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Publikasikan, batalkan publikasi, jadwalkan, dan hapus jadwal konten"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:76
+#: packages/admin/src/locales/server.ts:81
 msgid "visualEditing.published"
 msgstr "Dipublikasikan"
 
@@ -12109,7 +12114,7 @@ msgid "Publishing summary"
 msgstr "Ringkasan publikasi"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:62
+#: packages/admin/src/locales/server.ts:67
 msgid "visualEditing.publishing"
 msgstr "Memublikasikan…"
 
@@ -12334,7 +12339,7 @@ msgid "Referenced favicon unavailable."
 msgstr "Favicon yang dirujuk tidak tersedia."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:67
+#: packages/admin/src/locales/server.ts:72
 msgid "visualEditing.refreshPage"
 msgstr "Muat ulang halaman"
 
@@ -12428,7 +12433,7 @@ msgid "Reloading the plan…"
 msgstr "Memuat ulang rencana…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:94
+#: packages/admin/src/locales/server.ts:99
 msgid "visualEditing.removeImage"
 msgstr "Hapus"
 
@@ -12696,7 +12701,7 @@ msgid "Repeating group of fields"
 msgstr "Grup kolom berulang"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:92
+#: packages/admin/src/locales/server.ts:97
 msgid "visualEditing.replaceImage"
 msgstr "Ganti"
 
@@ -12798,7 +12803,7 @@ msgid "Replacing original..."
 msgstr "Mengganti asli..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:117
+#: packages/admin/src/locales/server.ts:122
 msgid "visualEditing.reply"
 msgstr "Balas"
 
@@ -12943,7 +12948,7 @@ msgid "Resize settings panel"
 msgstr "Ubah ukuran panel pengaturan"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:118
+#: packages/admin/src/locales/server.ts:123
 msgid "visualEditing.resolve"
 msgstr "Selesaikan"
 
@@ -13325,7 +13330,7 @@ msgid "Save draft"
 msgstr "Simpan draf"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:84
+#: packages/admin/src/locales/server.ts:89
 msgid "visualEditing.saveFailed"
 msgstr "Gagal menyimpan"
 
@@ -13356,7 +13361,7 @@ msgid "Save Settings"
 msgstr "Simpan Pengaturan"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:83
+#: packages/admin/src/locales/server.ts:88
 msgid "visualEditing.saved"
 msgstr "Disimpan"
 
@@ -13405,7 +13410,7 @@ msgid "Saving..."
 msgstr "Menyimpan..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:82
+#: packages/admin/src/locales/server.ts:87
 msgid "visualEditing.saving"
 msgstr "Menyimpan…"
 
@@ -13984,6 +13989,11 @@ msgstr "Pilih tabel"
 #: packages/admin/src/components/editorial/MarginComments.tsx:560
 msgid "Select text and press Comment, or comment on the whole entry."
 msgstr "Pilih teks dan tekan Komentar, atau komentari seluruh entri."
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:148
+msgid "visualEditing.selectionOneParagraph"
+msgstr ""
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
 #: packages/admin/src/components/editorial/useEditorialComments.ts:567
@@ -15142,6 +15152,16 @@ msgstr "Pemformatan teks"
 msgid "Text here can’t take a comment"
 msgstr "Teks di sini tidak dapat dikomentari"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:152
+msgid "visualEditing.selectionUnsupported"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:144
+msgid "visualEditing.selectionTooLong"
+msgstr ""
+
 #: packages/admin/src/components/editorial/useEditorialComments.ts:561
 msgid "That selection is too long to comment on"
 msgstr "Pilihan itu terlalu panjang untuk dikomentari"
@@ -15652,6 +15672,11 @@ msgstr "Ini juga menghapus:"
 #: packages/admin/src/components/editorial/useEditorialComments.ts:563
 msgid "This block can’t take a comment yet"
 msgstr "Blok ini belum dapat dikomentari"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:156
+msgid "visualEditing.selectionUnkeyed"
+msgstr ""
 
 #: packages/admin/src/components/BlocksField.tsx:1784
 msgid "This block cannot be edited because its stored definition is unavailable."
@@ -16557,7 +16582,7 @@ msgid "Unknown role"
 msgstr "Peran tidak diketahui"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:122
+#: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.unknownUser"
 msgstr "Pengguna tidak diketahui"
 
@@ -16581,7 +16606,7 @@ msgid "Unnamed passkey"
 msgstr "Kunci sandi tanpa nama"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:123
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.unnamedUser"
 msgstr "Pengguna tanpa nama"
 
@@ -16614,7 +16639,7 @@ msgid "Unpublished"
 msgstr "Tidak diterbitkan"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:77
+#: packages/admin/src/locales/server.ts:82
 msgid "visualEditing.unpublishedChanges"
 msgstr "Perubahan belum dipublikasikan"
 
@@ -16627,7 +16652,7 @@ msgid "Unresolved assignment"
 msgstr "Penetapan belum terselesaikan"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:81
+#: packages/admin/src/locales/server.ts:86
 msgid "visualEditing.unsaved"
 msgstr "Belum disimpan"
 
@@ -16770,7 +16795,7 @@ msgid "Updating..."
 msgstr "Memperbarui..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:93
+#: packages/admin/src/locales/server.ts:98
 msgid "visualEditing.uploadImage"
 msgstr "Unggah"
 
@@ -16880,7 +16905,7 @@ msgid "Uploading"
 msgstr "Mengunggah"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:100
+#: packages/admin/src/locales/server.ts:105
 msgid "visualEditing.uploadingFile"
 msgstr "Mengunggah {filename}…"
 
@@ -17600,12 +17625,12 @@ msgid "Working…"
 msgstr "Mengerjakan…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:119
 msgid "visualEditing.newComment"
 msgstr "Tulis komentar"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:116
+#: packages/admin/src/locales/server.ts:121
 msgid "visualEditing.writeReply"
 msgstr "Tulis balasan"
 

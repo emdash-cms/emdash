@@ -2130,7 +2130,7 @@ msgid "Also requested, but not available to your role:"
 msgstr "Bạn không thể cấp quyền cho những mục này:"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:87
+#: packages/admin/src/locales/server.ts:92
 msgid "visualEditing.altText"
 msgstr "Văn bản thay thế"
 
@@ -2628,7 +2628,7 @@ msgid "Avatar"
 msgstr "Ảnh đại diện"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:96
+#: packages/admin/src/locales/server.ts:101
 msgid "visualEditing.back"
 msgstr "Quay lại"
 
@@ -3566,7 +3566,7 @@ msgid "Click to copy"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/locales/server.ts:124
 msgid "visualEditing.close"
 msgstr ""
 
@@ -3732,7 +3732,7 @@ msgid "Comma-separated keywords for search."
 msgstr "Các từ khoá cách nhau bằng dấu phẩy, dùng để tìm kiếm."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:120
 msgid "visualEditing.comment"
 msgstr ""
 
@@ -3757,7 +3757,7 @@ msgid "Comment actions"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:125
 msgid "visualEditing.commentDeleted"
 msgstr ""
 
@@ -3780,7 +3780,7 @@ msgid "Comment not saved"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:102
+#: packages/admin/src/locales/server.ts:107
 msgid "visualEditing.commentOnField"
 msgstr ""
 
@@ -3789,12 +3789,17 @@ msgstr ""
 msgid "Comment on {label}"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:140
+msgid "visualEditing.commentOnSelection"
+msgstr ""
+
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:101
+#: packages/admin/src/locales/server.ts:106
 msgid "visualEditing.commentOnEntry"
 msgstr ""
 
@@ -3831,22 +3836,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "Bình luận từ tài khoản CMS đã đăng nhập được duyệt tự động"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:112
+#: packages/admin/src/locales/server.ts:117
 msgid "visualEditing.commentsOnField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:107
+#: packages/admin/src/locales/server.ts:112
 msgid "visualEditing.commentsOnFieldCount"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:111
+#: packages/admin/src/locales/server.ts:116
 msgid "visualEditing.commentsOnEntry"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:103
+#: packages/admin/src/locales/server.ts:108
 msgid "visualEditing.commentsOnEntryCount"
 msgstr ""
 
@@ -4276,7 +4281,7 @@ msgid "Couldn't load byline fields."
 msgstr "Không thể tải các trường tác giả."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:132
 msgid "visualEditing.commentsLoadFailed"
 msgstr ""
 
@@ -4341,7 +4346,7 @@ msgid "Couldn't save your sidebars"
 msgstr "Không lưu được các thanh bên của bạn"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:131
+#: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.commentActionFailed"
 msgstr ""
 
@@ -5073,7 +5078,7 @@ msgid "Deleted {name}"
 msgstr "Đã xoá {name}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:121
+#: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.deletedUser"
 msgstr ""
 
@@ -5158,7 +5163,7 @@ msgid "Descending"
 msgstr "Giảm dần"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:88
+#: packages/admin/src/locales/server.ts:93
 msgid "visualEditing.altTextPlaceholder"
 msgstr "Mô tả hình ảnh"
 
@@ -5511,7 +5516,7 @@ msgid "Downloading the package"
 msgstr "Đang tải gói về"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:75
+#: packages/admin/src/locales/server.ts:80
 msgid "visualEditing.draft"
 msgstr "Nháp"
 
@@ -5815,7 +5820,7 @@ msgid "Edit menu items"
 msgstr "Sửa các mục trong menu"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:72
+#: packages/admin/src/locales/server.ts:77
 msgid "visualEditing.editMode"
 msgstr "Chế độ sửa"
 
@@ -5907,7 +5912,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "Tính năng chỉnh sửa trên trang web này tạm thời bị khoá cho đến khi quá trình nhập hoàn tất."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:63
+#: packages/admin/src/locales/server.ts:68
 msgid "visualEditing.sessionExpired"
 msgstr "Phiên chỉnh sửa đã hết hạn. Hãy tải lại trang để tiếp tục."
 
@@ -7277,7 +7282,7 @@ msgid "Failed to load imports"
 msgstr "Không thể tải các lần nhập"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:99
+#: packages/admin/src/locales/server.ts:104
 msgid "visualEditing.mediaLoadFailed"
 msgstr "Không thể tải thư viện"
 
@@ -8271,7 +8276,7 @@ msgid "Hide token"
 msgstr "Ẩn token"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:74
+#: packages/admin/src/locales/server.ts:79
 msgid "visualEditing.hideToolbar"
 msgstr "Ẩn thanh công cụ"
 
@@ -8438,7 +8443,7 @@ msgid "Iframe block options"
 msgstr "Tuỳ chọn khối Iframe"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:85
+#: packages/admin/src/locales/server.ts:90
 msgid "visualEditing.image"
 msgstr "Hình ảnh"
 
@@ -9566,7 +9571,7 @@ msgid "Loading..."
 msgstr "Đang tải..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:97
+#: packages/admin/src/locales/server.ts:102
 msgid "visualEditing.loading"
 msgstr "Đang tải…"
 
@@ -9836,7 +9841,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "Các tệp trong thư mục này sẽ chuyển về Thư viện chính. Sẽ không có tệp nào bị xoá."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:95
+#: packages/admin/src/locales/server.ts:100
 msgid "visualEditing.mediaLibrary"
 msgstr "Thư viện"
 
@@ -10702,12 +10707,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "Không tìm thấy thẻ iframe trong đoạn mã này. Nếu muốn nhúng mã có chứa script, vui lòng sử dụng khối HTML."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:86
+#: packages/admin/src/locales/server.ts:91
 msgid "visualEditing.noImageSelected"
 msgstr "Chưa chọn ảnh"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:98
+#: packages/admin/src/locales/server.ts:103
 msgid "visualEditing.noImagesFound"
 msgstr "Không tìm thấy ảnh nào"
 
@@ -10816,7 +10821,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "Không kiểm duyệt (tự động duyệt tất cả)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:118
 msgid "visualEditing.noOpenComments"
 msgstr ""
 
@@ -11075,17 +11080,17 @@ msgid "On"
 msgstr "Bật"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.onQuote"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.onField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:131
 msgid "visualEditing.onBlock"
 msgstr ""
 
@@ -11156,7 +11161,7 @@ msgid "Open folder {0}"
 msgstr "Mở thư mục {0}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:73
+#: packages/admin/src/locales/server.ts:78
 msgid "visualEditing.openInAdmin"
 msgstr "Mở trong trang quản trị"
 
@@ -12006,7 +12011,7 @@ msgid "Publication date"
 msgstr "Ngày xuất bản"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:61
+#: packages/admin/src/locales/server.ts:66
 msgid "visualEditing.publish"
 msgstr "Xuất bản"
 
@@ -12028,7 +12033,7 @@ msgid "Publish changes?"
 msgstr "Xuất bản thay đổi?"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:68
+#: packages/admin/src/locales/server.ts:73
 msgid "visualEditing.publishFailed"
 msgstr "Xuất bản thất bại. Hãy kiểm tra quyền của bạn rồi thử lại."
 
@@ -12046,7 +12051,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Xuất bản, huỷ xuất bản, đặt lịch và huỷ đặt lịch nội dung"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:76
+#: packages/admin/src/locales/server.ts:81
 msgid "visualEditing.published"
 msgstr "Đã xuất bản"
 
@@ -12109,7 +12114,7 @@ msgid "Publishing summary"
 msgstr "Tóm tắt xuất bản"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:62
+#: packages/admin/src/locales/server.ts:67
 msgid "visualEditing.publishing"
 msgstr "Đang xuất bản…"
 
@@ -12334,7 +12339,7 @@ msgid "Referenced favicon unavailable."
 msgstr "Favicon được tham chiếu không còn khả dụng."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:67
+#: packages/admin/src/locales/server.ts:72
 msgid "visualEditing.refreshPage"
 msgstr "Tải lại trang"
 
@@ -12428,7 +12433,7 @@ msgid "Reloading the plan…"
 msgstr "Đang tải lại kế hoạch…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:94
+#: packages/admin/src/locales/server.ts:99
 msgid "visualEditing.removeImage"
 msgstr "Xoá"
 
@@ -12696,7 +12701,7 @@ msgid "Repeating group of fields"
 msgstr "Nhóm trường lặp lại"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:92
+#: packages/admin/src/locales/server.ts:97
 msgid "visualEditing.replaceImage"
 msgstr "Thay thế"
 
@@ -12798,7 +12803,7 @@ msgid "Replacing original..."
 msgstr "Đang thay ảnh gốc..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:117
+#: packages/admin/src/locales/server.ts:122
 msgid "visualEditing.reply"
 msgstr ""
 
@@ -12943,7 +12948,7 @@ msgid "Resize settings panel"
 msgstr "Đổi kích thước bảng cài đặt"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:118
+#: packages/admin/src/locales/server.ts:123
 msgid "visualEditing.resolve"
 msgstr ""
 
@@ -13325,7 +13330,7 @@ msgid "Save draft"
 msgstr "Lưu nháp"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:84
+#: packages/admin/src/locales/server.ts:89
 msgid "visualEditing.saveFailed"
 msgstr "Lưu thất bại"
 
@@ -13356,7 +13361,7 @@ msgid "Save Settings"
 msgstr "Lưu cài đặt"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:83
+#: packages/admin/src/locales/server.ts:88
 msgid "visualEditing.saved"
 msgstr "Đã lưu"
 
@@ -13405,7 +13410,7 @@ msgid "Saving..."
 msgstr "Đang lưu..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:82
+#: packages/admin/src/locales/server.ts:87
 msgid "visualEditing.saving"
 msgstr "Đang lưu…"
 
@@ -13983,6 +13988,11 @@ msgstr "Chọn bảng"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:560
 msgid "Select text and press Comment, or comment on the whole entry."
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:148
+msgid "visualEditing.selectionOneParagraph"
 msgstr ""
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
@@ -15142,6 +15152,16 @@ msgstr "Định dạng văn bản"
 msgid "Text here can’t take a comment"
 msgstr ""
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:152
+msgid "visualEditing.selectionUnsupported"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:144
+msgid "visualEditing.selectionTooLong"
+msgstr ""
+
 #: packages/admin/src/components/editorial/useEditorialComments.ts:561
 msgid "That selection is too long to comment on"
 msgstr ""
@@ -15651,6 +15671,11 @@ msgstr "Thao tác này cũng xoá:"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:563
 msgid "This block can’t take a comment yet"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:156
+msgid "visualEditing.selectionUnkeyed"
 msgstr ""
 
 #: packages/admin/src/components/BlocksField.tsx:1784
@@ -16557,7 +16582,7 @@ msgid "Unknown role"
 msgstr "Vai trò không rõ"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:122
+#: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.unknownUser"
 msgstr ""
 
@@ -16581,7 +16606,7 @@ msgid "Unnamed passkey"
 msgstr "Khoá truy cập chưa đặt tên"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:123
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
@@ -16614,7 +16639,7 @@ msgid "Unpublished"
 msgstr "Đã huỷ xuất bản"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:77
+#: packages/admin/src/locales/server.ts:82
 msgid "visualEditing.unpublishedChanges"
 msgstr "Thay đổi chưa xuất bản"
 
@@ -16627,7 +16652,7 @@ msgid "Unresolved assignment"
 msgstr "Phần gán chưa xử lý"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:81
+#: packages/admin/src/locales/server.ts:86
 msgid "visualEditing.unsaved"
 msgstr "Chưa lưu"
 
@@ -16770,7 +16795,7 @@ msgid "Updating..."
 msgstr "Đang cập nhật..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:93
+#: packages/admin/src/locales/server.ts:98
 msgid "visualEditing.uploadImage"
 msgstr "Tải lên"
 
@@ -16880,7 +16905,7 @@ msgid "Uploading"
 msgstr "Đang tải lên"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:100
+#: packages/admin/src/locales/server.ts:105
 msgid "visualEditing.uploadingFile"
 msgstr "Đang tải lên {filename}…"
 
@@ -17600,12 +17625,12 @@ msgid "Working…"
 msgstr "Đang xử lý…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:119
 msgid "visualEditing.newComment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:116
+#: packages/admin/src/locales/server.ts:121
 msgid "visualEditing.writeReply"
 msgstr ""
 

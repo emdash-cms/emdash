@@ -2130,7 +2130,7 @@ msgid "Also requested, but not available to your role:"
 msgstr "次の権限も要求されていますが、現在のロールでは利用できません："
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:87
+#: packages/admin/src/locales/server.ts:92
 msgid "visualEditing.altText"
 msgstr "代替テキスト"
 
@@ -2628,7 +2628,7 @@ msgid "Avatar"
 msgstr "アバター"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:96
+#: packages/admin/src/locales/server.ts:101
 msgid "visualEditing.back"
 msgstr "戻る"
 
@@ -3566,7 +3566,7 @@ msgid "Click to copy"
 msgstr "クリックしてコピー"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/locales/server.ts:124
 msgid "visualEditing.close"
 msgstr "閉じる"
 
@@ -3732,7 +3732,7 @@ msgid "Comma-separated keywords for search."
 msgstr "検索に使用するキーワードをカンマで区切って入力"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:120
 msgid "visualEditing.comment"
 msgstr "コメント"
 
@@ -3757,7 +3757,7 @@ msgid "Comment actions"
 msgstr "コメントの操作"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:125
 msgid "visualEditing.commentDeleted"
 msgstr "コメントは削除されました"
 
@@ -3780,7 +3780,7 @@ msgid "Comment not saved"
 msgstr "コメントを保存できませんでした"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:102
+#: packages/admin/src/locales/server.ts:107
 msgid "visualEditing.commentOnField"
 msgstr "{field}にコメント"
 
@@ -3789,12 +3789,17 @@ msgstr "{field}にコメント"
 msgid "Comment on {label}"
 msgstr "{label}にコメント"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:140
+msgid "visualEditing.commentOnSelection"
+msgstr ""
+
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
 msgstr "代わりにフィールド全体にコメントしてください。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:101
+#: packages/admin/src/locales/server.ts:106
 msgid "visualEditing.commentOnEntry"
 msgstr "このコンテンツにコメント"
 
@@ -3831,22 +3836,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "ログイン済みCMSユーザーのコメントを自動承認します"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:112
+#: packages/admin/src/locales/server.ts:117
 msgid "visualEditing.commentsOnField"
 msgstr "{field}のコメント"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:107
+#: packages/admin/src/locales/server.ts:112
 msgid "visualEditing.commentsOnFieldCount"
 msgstr "{field}のコメント：未解決{count}件"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:111
+#: packages/admin/src/locales/server.ts:116
 msgid "visualEditing.commentsOnEntry"
 msgstr "このコンテンツのコメント"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:103
+#: packages/admin/src/locales/server.ts:108
 msgid "visualEditing.commentsOnEntryCount"
 msgstr "このコンテンツのコメント：未解決{count}件"
 
@@ -4276,7 +4281,7 @@ msgid "Couldn't load byline fields."
 msgstr "執筆者情報の項目を読み込めませんでした。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:132
 msgid "visualEditing.commentsLoadFailed"
 msgstr "コメントを読み込めませんでした"
 
@@ -4341,7 +4346,7 @@ msgid "Couldn't save your sidebars"
 msgstr "サイドバーを保存できませんでした"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:131
+#: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.commentActionFailed"
 msgstr "保存できませんでした。もう一度お試しください。"
 
@@ -5073,7 +5078,7 @@ msgid "Deleted {name}"
 msgstr "{name}を削除しました"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:121
+#: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.deletedUser"
 msgstr "削除されたユーザー"
 
@@ -5158,7 +5163,7 @@ msgid "Descending"
 msgstr "降順"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:88
+#: packages/admin/src/locales/server.ts:93
 msgid "visualEditing.altTextPlaceholder"
 msgstr "画像の内容を説明"
 
@@ -5511,7 +5516,7 @@ msgid "Downloading the package"
 msgstr "パッケージをダウンロード中"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:75
+#: packages/admin/src/locales/server.ts:80
 msgid "visualEditing.draft"
 msgstr "下書き"
 
@@ -5815,7 +5820,7 @@ msgid "Edit menu items"
 msgstr "メニュー項目を編集"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:72
+#: packages/admin/src/locales/server.ts:77
 msgid "visualEditing.editMode"
 msgstr "編集モード"
 
@@ -5907,7 +5912,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "インポートが完了するまで、このサイトは編集できません。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:63
+#: packages/admin/src/locales/server.ts:68
 msgid "visualEditing.sessionExpired"
 msgstr "編集セッションの有効期限が切れました。ページを再読み込みしてください。"
 
@@ -7277,7 +7282,7 @@ msgid "Failed to load imports"
 msgstr "インポートの読み込みに失敗しました"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:99
+#: packages/admin/src/locales/server.ts:104
 msgid "visualEditing.mediaLoadFailed"
 msgstr "メディアの読み込みに失敗しました"
 
@@ -8271,7 +8276,7 @@ msgid "Hide token"
 msgstr "トークンを非表示"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:74
+#: packages/admin/src/locales/server.ts:79
 msgid "visualEditing.hideToolbar"
 msgstr "ツールバーを隠す"
 
@@ -8438,7 +8443,7 @@ msgid "Iframe block options"
 msgstr "iframeブロックのオプション"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:85
+#: packages/admin/src/locales/server.ts:90
 msgid "visualEditing.image"
 msgstr "画像"
 
@@ -9566,7 +9571,7 @@ msgid "Loading..."
 msgstr "読み込み中…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:97
+#: packages/admin/src/locales/server.ts:102
 msgid "visualEditing.loading"
 msgstr "読み込み中…"
 
@@ -9836,7 +9841,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "このフォルダー内のメディアはメインライブラリに戻ります。ファイルは削除されません。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:95
+#: packages/admin/src/locales/server.ts:100
 msgid "visualEditing.mediaLibrary"
 msgstr "メディアライブラリ"
 
@@ -10702,12 +10707,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "このコードにはiframeがありません。スクリプトを実行する埋め込みには、HTMLブロックを使用してください。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:86
+#: packages/admin/src/locales/server.ts:91
 msgid "visualEditing.noImageSelected"
 msgstr "画像が選択されていません"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:98
+#: packages/admin/src/locales/server.ts:103
 msgid "visualEditing.noImagesFound"
 msgstr "画像が見つかりません"
 
@@ -10816,7 +10821,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "承認不要（すべて自動承認）"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:118
 msgid "visualEditing.noOpenComments"
 msgstr "未解決のコメントはありません"
 
@@ -11075,17 +11080,17 @@ msgid "On"
 msgstr "有効"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.onQuote"
 msgstr "対象：「{quote}」"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.onField"
 msgstr "対象：{field}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:131
 msgid "visualEditing.onBlock"
 msgstr "対象：ブロック"
 
@@ -11156,7 +11161,7 @@ msgid "Open folder {0}"
 msgstr "フォルダー「{0}」を開く"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:73
+#: packages/admin/src/locales/server.ts:78
 msgid "visualEditing.openInAdmin"
 msgstr "管理画面で開く"
 
@@ -12006,7 +12011,7 @@ msgid "Publication date"
 msgstr "公開日時"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:61
+#: packages/admin/src/locales/server.ts:66
 msgid "visualEditing.publish"
 msgstr "公開"
 
@@ -12028,7 +12033,7 @@ msgid "Publish changes?"
 msgstr "変更を公開しますか？"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:68
+#: packages/admin/src/locales/server.ts:73
 msgid "visualEditing.publishFailed"
 msgstr "公開できませんでした。権限を確認して、もう一度お試しください。"
 
@@ -12046,7 +12051,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "コンテンツの公開、非公開化、公開予約、予約取り消し"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:76
+#: packages/admin/src/locales/server.ts:81
 msgid "visualEditing.published"
 msgstr "公開済み"
 
@@ -12109,7 +12114,7 @@ msgid "Publishing summary"
 msgstr "公開状況"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:62
+#: packages/admin/src/locales/server.ts:67
 msgid "visualEditing.publishing"
 msgstr "公開処理中…"
 
@@ -12334,7 +12339,7 @@ msgid "Referenced favicon unavailable."
 msgstr "参照先のファビコンを利用できません。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:67
+#: packages/admin/src/locales/server.ts:72
 msgid "visualEditing.refreshPage"
 msgstr "ページを再読み込み"
 
@@ -12428,7 +12433,7 @@ msgid "Reloading the plan…"
 msgstr "計画を再読み込み中…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:94
+#: packages/admin/src/locales/server.ts:99
 msgid "visualEditing.removeImage"
 msgstr "削除"
 
@@ -12696,7 +12701,7 @@ msgid "Repeating group of fields"
 msgstr "繰り返しフィールドグループ"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:92
+#: packages/admin/src/locales/server.ts:97
 msgid "visualEditing.replaceImage"
 msgstr "置き換え"
 
@@ -12798,7 +12803,7 @@ msgid "Replacing original..."
 msgstr "元の画像を置き換え中…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:117
+#: packages/admin/src/locales/server.ts:122
 msgid "visualEditing.reply"
 msgstr "返信"
 
@@ -12943,7 +12948,7 @@ msgid "Resize settings panel"
 msgstr "設定パネルのサイズを変更"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:118
+#: packages/admin/src/locales/server.ts:123
 msgid "visualEditing.resolve"
 msgstr "解決済みにする"
 
@@ -13325,7 +13330,7 @@ msgid "Save draft"
 msgstr "下書きを保存"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:84
+#: packages/admin/src/locales/server.ts:89
 msgid "visualEditing.saveFailed"
 msgstr "保存できませんでした"
 
@@ -13356,7 +13361,7 @@ msgid "Save Settings"
 msgstr "設定を保存"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:83
+#: packages/admin/src/locales/server.ts:88
 msgid "visualEditing.saved"
 msgstr "保存済み"
 
@@ -13405,7 +13410,7 @@ msgid "Saving..."
 msgstr "保存中…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:82
+#: packages/admin/src/locales/server.ts:87
 msgid "visualEditing.saving"
 msgstr "保存中…"
 
@@ -13984,6 +13989,11 @@ msgstr "テーブルを選択"
 #: packages/admin/src/components/editorial/MarginComments.tsx:560
 msgid "Select text and press Comment, or comment on the whole entry."
 msgstr "テキストを選択して「コメント」を押すか、コンテンツ全体にコメントしてください。"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:148
+msgid "visualEditing.selectionOneParagraph"
+msgstr ""
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
 #: packages/admin/src/components/editorial/useEditorialComments.ts:567
@@ -15142,6 +15152,16 @@ msgstr "テキスト書式"
 msgid "Text here can’t take a comment"
 msgstr "この部分のテキストにはコメントできません"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:152
+msgid "visualEditing.selectionUnsupported"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:144
+msgid "visualEditing.selectionTooLong"
+msgstr ""
+
 #: packages/admin/src/components/editorial/useEditorialComments.ts:561
 msgid "That selection is too long to comment on"
 msgstr "選択範囲が長すぎるためコメントできません"
@@ -15652,6 +15672,11 @@ msgstr "次の項目も削除されます："
 #: packages/admin/src/components/editorial/useEditorialComments.ts:563
 msgid "This block can’t take a comment yet"
 msgstr "このブロックにはまだコメントできません"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:156
+msgid "visualEditing.selectionUnkeyed"
+msgstr ""
 
 #: packages/admin/src/components/BlocksField.tsx:1784
 msgid "This block cannot be edited because its stored definition is unavailable."
@@ -16557,7 +16582,7 @@ msgid "Unknown role"
 msgstr "不明なユーザー権限"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:122
+#: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.unknownUser"
 msgstr "不明なユーザー"
 
@@ -16581,7 +16606,7 @@ msgid "Unnamed passkey"
 msgstr "名前のないパスキー"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:123
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.unnamedUser"
 msgstr "名前未設定のユーザー"
 
@@ -16614,7 +16639,7 @@ msgid "Unpublished"
 msgstr "非公開"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:77
+#: packages/admin/src/locales/server.ts:82
 msgid "visualEditing.unpublishedChanges"
 msgstr "未公開の変更"
 
@@ -16627,7 +16652,7 @@ msgid "Unresolved assignment"
 msgstr "未解決の割り当て"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:81
+#: packages/admin/src/locales/server.ts:86
 msgid "visualEditing.unsaved"
 msgstr "未保存"
 
@@ -16770,7 +16795,7 @@ msgid "Updating..."
 msgstr "更新中…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:93
+#: packages/admin/src/locales/server.ts:98
 msgid "visualEditing.uploadImage"
 msgstr "アップロード"
 
@@ -16880,7 +16905,7 @@ msgid "Uploading"
 msgstr "アップロード中"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:100
+#: packages/admin/src/locales/server.ts:105
 msgid "visualEditing.uploadingFile"
 msgstr "{filename}をアップロード中…"
 
@@ -17600,12 +17625,12 @@ msgid "Working…"
 msgstr "処理中…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:119
 msgid "visualEditing.newComment"
 msgstr "コメントを入力"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:116
+#: packages/admin/src/locales/server.ts:121
 msgid "visualEditing.writeReply"
 msgstr "返信を入力"
 

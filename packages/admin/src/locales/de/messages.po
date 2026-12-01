@@ -2130,7 +2130,7 @@ msgid "Also requested, but not available to your role:"
 msgstr "Ebenfalls angefordert, für deine Rolle aber nicht verfügbar:"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:87
+#: packages/admin/src/locales/server.ts:92
 msgid "visualEditing.altText"
 msgstr "Alt-Text"
 
@@ -2628,7 +2628,7 @@ msgid "Avatar"
 msgstr "Avatar"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:96
+#: packages/admin/src/locales/server.ts:101
 msgid "visualEditing.back"
 msgstr "Zurück"
 
@@ -3566,7 +3566,7 @@ msgid "Click to copy"
 msgstr "Zum Kopieren klicken"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/locales/server.ts:124
 msgid "visualEditing.close"
 msgstr "Schließen"
 
@@ -3732,7 +3732,7 @@ msgid "Comma-separated keywords for search."
 msgstr "Durch Kommas getrennte Suchbegriffe."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:120
 msgid "visualEditing.comment"
 msgstr "Kommentieren"
 
@@ -3757,7 +3757,7 @@ msgid "Comment actions"
 msgstr "Kommentaraktionen"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:125
 msgid "visualEditing.commentDeleted"
 msgstr "Kommentar gelöscht"
 
@@ -3780,7 +3780,7 @@ msgid "Comment not saved"
 msgstr "Kommentar nicht gespeichert"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:102
+#: packages/admin/src/locales/server.ts:107
 msgid "visualEditing.commentOnField"
 msgstr "{field} kommentieren"
 
@@ -3789,12 +3789,17 @@ msgstr "{field} kommentieren"
 msgid "Comment on {label}"
 msgstr "{label} kommentieren"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:140
+msgid "visualEditing.commentOnSelection"
+msgstr ""
+
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
 msgstr "Kommentiere stattdessen das ganze Feld."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:101
+#: packages/admin/src/locales/server.ts:106
 msgid "visualEditing.commentOnEntry"
 msgstr "Diesen Eintrag kommentieren"
 
@@ -3831,22 +3836,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "Kommentare von angemeldeten CMS-Benutzern werden automatisch freigegeben"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:112
+#: packages/admin/src/locales/server.ts:117
 msgid "visualEditing.commentsOnField"
 msgstr "Kommentare zu {field}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:107
+#: packages/admin/src/locales/server.ts:112
 msgid "visualEditing.commentsOnFieldCount"
 msgstr "Kommentare zu {field}: {count} offen"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:111
+#: packages/admin/src/locales/server.ts:116
 msgid "visualEditing.commentsOnEntry"
 msgstr "Kommentare zu diesem Eintrag"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:103
+#: packages/admin/src/locales/server.ts:108
 msgid "visualEditing.commentsOnEntryCount"
 msgstr "Kommentare zu diesem Eintrag: {count} offen"
 
@@ -4276,7 +4281,7 @@ msgid "Couldn't load byline fields."
 msgstr "Autorenangaben-Felder konnten nicht geladen werden."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:132
 msgid "visualEditing.commentsLoadFailed"
 msgstr "Kommentare konnten nicht geladen werden"
 
@@ -4341,7 +4346,7 @@ msgid "Couldn't save your sidebars"
 msgstr "Deine Seitenleisten konnten nicht gespeichert werden"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:131
+#: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.commentActionFailed"
 msgstr "Speichern fehlgeschlagen. Versuche es erneut."
 
@@ -5073,7 +5078,7 @@ msgid "Deleted {name}"
 msgstr "{name} gelöscht"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:121
+#: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.deletedUser"
 msgstr "Gelöschter Benutzer"
 
@@ -5158,7 +5163,7 @@ msgid "Descending"
 msgstr "Absteigend"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:88
+#: packages/admin/src/locales/server.ts:93
 msgid "visualEditing.altTextPlaceholder"
 msgstr "Beschreibe das Bild"
 
@@ -5511,7 +5516,7 @@ msgid "Downloading the package"
 msgstr "Paket wird heruntergeladen"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:75
+#: packages/admin/src/locales/server.ts:80
 msgid "visualEditing.draft"
 msgstr "Entwurf"
 
@@ -5815,7 +5820,7 @@ msgid "Edit menu items"
 msgstr "Menüpunkte bearbeiten"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:72
+#: packages/admin/src/locales/server.ts:77
 msgid "visualEditing.editMode"
 msgstr "Bearbeitungsmodus"
 
@@ -5907,7 +5912,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "Während des Imports ist die Bearbeitung auf dieser Website gesperrt."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:63
+#: packages/admin/src/locales/server.ts:68
 msgid "visualEditing.sessionExpired"
 msgstr "Die Bearbeitungssitzung ist abgelaufen. Lade die Seite neu, um fortzufahren."
 
@@ -7277,7 +7282,7 @@ msgid "Failed to load imports"
 msgstr "Laden der Importe fehlgeschlagen"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:99
+#: packages/admin/src/locales/server.ts:104
 msgid "visualEditing.mediaLoadFailed"
 msgstr "Laden der Medien fehlgeschlagen"
 
@@ -8271,7 +8276,7 @@ msgid "Hide token"
 msgstr "Token ausblenden"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:74
+#: packages/admin/src/locales/server.ts:79
 msgid "visualEditing.hideToolbar"
 msgstr "Symbolleiste ausblenden"
 
@@ -8438,7 +8443,7 @@ msgid "Iframe block options"
 msgstr "Inlineframe-Blockoptionen"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:85
+#: packages/admin/src/locales/server.ts:90
 msgid "visualEditing.image"
 msgstr "Bild"
 
@@ -9566,7 +9571,7 @@ msgid "Loading..."
 msgstr "Wird geladen..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:97
+#: packages/admin/src/locales/server.ts:102
 msgid "visualEditing.loading"
 msgstr "Wird geladen…"
 
@@ -9836,7 +9841,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "Medien in diesem Ordner kehren in die Hauptbibliothek zurück. Es werden keine Dateien gelöscht."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:95
+#: packages/admin/src/locales/server.ts:100
 msgid "visualEditing.mediaLibrary"
 msgstr "Medienbibliothek"
 
@@ -10702,12 +10707,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "In diesem Code wurde kein Inlineframe gefunden. Verwende einen HTML-Block für eine Einbettung, die ein Skript ausführt."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:86
+#: packages/admin/src/locales/server.ts:91
 msgid "visualEditing.noImageSelected"
 msgstr "Kein Bild ausgewählt"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:98
+#: packages/admin/src/locales/server.ts:103
 msgid "visualEditing.noImagesFound"
 msgstr "Keine Bilder gefunden"
 
@@ -10816,7 +10821,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "Keine Moderation (alle automatisch freigeben)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:118
 msgid "visualEditing.noOpenComments"
 msgstr "Keine offenen Kommentare"
 
@@ -11075,17 +11080,17 @@ msgid "On"
 msgstr "An"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.onQuote"
 msgstr "Zu „{quote}“"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.onField"
 msgstr "Zu {field}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:131
 msgid "visualEditing.onBlock"
 msgstr "Zu einem Block"
 
@@ -11156,7 +11161,7 @@ msgid "Open folder {0}"
 msgstr "Ordner {0} öffnen"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:73
+#: packages/admin/src/locales/server.ts:78
 msgid "visualEditing.openInAdmin"
 msgstr "Im Adminbereich öffnen"
 
@@ -12006,7 +12011,7 @@ msgid "Publication date"
 msgstr "Veröffentlichungsdatum"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:61
+#: packages/admin/src/locales/server.ts:66
 msgid "visualEditing.publish"
 msgstr "Veröffentlichen"
 
@@ -12028,7 +12033,7 @@ msgid "Publish changes?"
 msgstr "Änderungen veröffentlichen?"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:68
+#: packages/admin/src/locales/server.ts:73
 msgid "visualEditing.publishFailed"
 msgstr "Veröffentlichen fehlgeschlagen. Prüfe deine Berechtigungen und versuche es erneut."
 
@@ -12046,7 +12051,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Inhalte veröffentlichen und zurückziehen, planen und die Planung aufheben"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:76
+#: packages/admin/src/locales/server.ts:81
 msgid "visualEditing.published"
 msgstr "Veröffentlicht"
 
@@ -12109,7 +12114,7 @@ msgid "Publishing summary"
 msgstr "Übersicht zur Veröffentlichung"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:62
+#: packages/admin/src/locales/server.ts:67
 msgid "visualEditing.publishing"
 msgstr "Wird veröffentlicht…"
 
@@ -12334,7 +12339,7 @@ msgid "Referenced favicon unavailable."
 msgstr "Das angegebene Favicon ist nicht verfügbar."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:67
+#: packages/admin/src/locales/server.ts:72
 msgid "visualEditing.refreshPage"
 msgstr "Seite neu laden"
 
@@ -12428,7 +12433,7 @@ msgid "Reloading the plan…"
 msgstr "Plan wird neu geladen…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:94
+#: packages/admin/src/locales/server.ts:99
 msgid "visualEditing.removeImage"
 msgstr "Entfernen"
 
@@ -12696,7 +12701,7 @@ msgid "Repeating group of fields"
 msgstr "Wiederholbare Gruppe von Feldern"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:92
+#: packages/admin/src/locales/server.ts:97
 msgid "visualEditing.replaceImage"
 msgstr "Ersetzen"
 
@@ -12798,7 +12803,7 @@ msgid "Replacing original..."
 msgstr "Original wird ersetzt..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:117
+#: packages/admin/src/locales/server.ts:122
 msgid "visualEditing.reply"
 msgstr "Antworten"
 
@@ -12943,7 +12948,7 @@ msgid "Resize settings panel"
 msgstr "Größe des Einstellungsbereichs ändern"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:118
+#: packages/admin/src/locales/server.ts:123
 msgid "visualEditing.resolve"
 msgstr "Als erledigt markieren"
 
@@ -13325,7 +13330,7 @@ msgid "Save draft"
 msgstr "Entwurf speichern"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:84
+#: packages/admin/src/locales/server.ts:89
 msgid "visualEditing.saveFailed"
 msgstr "Speichern fehlgeschlagen"
 
@@ -13356,7 +13361,7 @@ msgid "Save Settings"
 msgstr "Einstellungen speichern"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:83
+#: packages/admin/src/locales/server.ts:88
 msgid "visualEditing.saved"
 msgstr "Gespeichert"
 
@@ -13405,7 +13410,7 @@ msgid "Saving..."
 msgstr "Wird gespeichert..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:82
+#: packages/admin/src/locales/server.ts:87
 msgid "visualEditing.saving"
 msgstr "Wird gespeichert…"
 
@@ -13984,6 +13989,11 @@ msgstr "Tabelle auswählen"
 #: packages/admin/src/components/editorial/MarginComments.tsx:560
 msgid "Select text and press Comment, or comment on the whole entry."
 msgstr "Markiere Text und klicke auf „Kommentar“ oder kommentiere den ganzen Eintrag."
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:148
+msgid "visualEditing.selectionOneParagraph"
+msgstr ""
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
 #: packages/admin/src/components/editorial/useEditorialComments.ts:567
@@ -15142,6 +15152,16 @@ msgstr "Textformatierung"
 msgid "Text here can’t take a comment"
 msgstr "Text an dieser Stelle kann nicht kommentiert werden"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:152
+msgid "visualEditing.selectionUnsupported"
+msgstr ""
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:144
+msgid "visualEditing.selectionTooLong"
+msgstr ""
+
 #: packages/admin/src/components/editorial/useEditorialComments.ts:561
 msgid "That selection is too long to comment on"
 msgstr "Diese Auswahl ist zu lang, um sie zu kommentieren"
@@ -15652,6 +15672,11 @@ msgstr "Dadurch wird außerdem Folgendes entfernt:"
 #: packages/admin/src/components/editorial/useEditorialComments.ts:563
 msgid "This block can’t take a comment yet"
 msgstr "Dieser Block kann noch nicht kommentiert werden"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:156
+msgid "visualEditing.selectionUnkeyed"
+msgstr ""
 
 #: packages/admin/src/components/BlocksField.tsx:1784
 msgid "This block cannot be edited because its stored definition is unavailable."
@@ -16557,7 +16582,7 @@ msgid "Unknown role"
 msgstr "Unbekannte Rolle"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:122
+#: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.unknownUser"
 msgstr "Unbekannter Benutzer"
 
@@ -16581,7 +16606,7 @@ msgid "Unnamed passkey"
 msgstr "Unbenannter Passkey"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:123
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.unnamedUser"
 msgstr "Unbenannter Benutzer"
 
@@ -16614,7 +16639,7 @@ msgid "Unpublished"
 msgstr "Veröffentlichung zurückgezogen"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:77
+#: packages/admin/src/locales/server.ts:82
 msgid "visualEditing.unpublishedChanges"
 msgstr "Unveröffentlichte Änderungen"
 
@@ -16627,7 +16652,7 @@ msgid "Unresolved assignment"
 msgstr "Ungeklärte Zuweisung"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:81
+#: packages/admin/src/locales/server.ts:86
 msgid "visualEditing.unsaved"
 msgstr "Nicht gespeichert"
 
@@ -16770,7 +16795,7 @@ msgid "Updating..."
 msgstr "Wird aktualisiert..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:93
+#: packages/admin/src/locales/server.ts:98
 msgid "visualEditing.uploadImage"
 msgstr "Hochladen"
 
@@ -16880,7 +16905,7 @@ msgid "Uploading"
 msgstr "Wird hochgeladen"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:100
+#: packages/admin/src/locales/server.ts:105
 msgid "visualEditing.uploadingFile"
 msgstr "{filename} wird hochgeladen…"
 
@@ -17600,12 +17625,12 @@ msgid "Working…"
 msgstr "Wird ausgeführt…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:119
 msgid "visualEditing.newComment"
 msgstr "Kommentar schreiben"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:116
+#: packages/admin/src/locales/server.ts:121
 msgid "visualEditing.writeReply"
 msgstr "Antwort schreiben"
 
