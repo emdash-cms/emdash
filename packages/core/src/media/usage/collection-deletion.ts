@@ -154,7 +154,13 @@ export class MediaUsageCollectionDeletionRepository {
 			)
 			.returningAll()
 			.executeTakeFirst();
-		if (!row || row.state === "failed") return null;
+		if (!row) return null;
+		if (row.state === "failed") {
+			console.warn(
+				`[media-usage] Cleanup after deleting ${row.collection_slug} kept stopping before it finished (MEDIA_USAGE_LEASE_EXPIRED)`,
+			);
+			return null;
+		}
 		return { ...rowToRecord(row), leaseToken };
 	}
 
@@ -484,7 +490,11 @@ export async function deleteActivatedMediaUsageCollection(
 		} catch (error) {
 			if (!isMissingTableError(error)) throw error;
 		}
-		if (!activation || activation.state === "expanded") return "inactive";
+		// Turning off removes every content usage record, so delete the collection as if tracking
+		// were already off; dropping its table drops any capture triggers it still has.
+		if (!activation || activation.state === "expanded" || activation.state === "deactivating") {
+			return "inactive";
+		}
 		if (activation.state !== "active") {
 			throw new Error("Media usage activation must be active before collection deletion");
 		}

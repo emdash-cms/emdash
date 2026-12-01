@@ -8,15 +8,18 @@ import { NodeSqliteCompatDatabase as Database } from "#node-sqlite";
 import { MediaUsageWorkRepository } from "../../../src/database/repositories/media-usage-work.js";
 import { MediaUsageRepository } from "../../../src/database/repositories/media-usage.js";
 import { OptionsRepository } from "../../../src/database/repositories/options.js";
+import { createDeferredTaskTracker } from "../../../src/deferred-tasks.js";
 import { EmDashRuntime, type RuntimeDependencies } from "../../../src/emdash-runtime.js";
 import { activateMediaUsageCapture } from "../../../src/media/usage/activation.js";
 import { installMediaUsageCaptureTriggers } from "../../../src/media/usage/capture-triggers.js";
 import * as maintenanceEngine from "../../../src/media/usage/maintenance-engine.js";
 import { runMediaUsageMaintenanceStep } from "../../../src/media/usage/maintenance-engine.js";
 import { processDueMediaUsageReconciliation } from "../../../src/media/usage/reconciliation-processor.js";
+import { runScheduledMediaUsageMaintenance } from "../../../src/media/usage/scheduled-maintenance.js";
 import { readMediaUsageStepFailure } from "../../../src/media/usage/step-failure.js";
 import { processDueMediaUsageWork } from "../../../src/media/usage/work-processor.js";
 import type { CronScheduler, SystemCleanupFn } from "../../../src/plugins/scheduler/types.js";
+import { createRequestMetrics, runWithContext } from "../../../src/request-context.js";
 import { SCHEDULER_HEARTBEAT_OPTION } from "../../../src/scheduler-health.js";
 
 describe("media usage maintenance engine and Node heartbeat", () => {
@@ -264,6 +267,37 @@ describe("media usage maintenance engine and Node heartbeat", () => {
 		await scheduler.runMaintenance();
 
 		expect(await countWork(runtime)).toBe(0);
+	});
+
+	it("indexes queued entries from a Cloudflare scheduled run", async () => {
+		runtime = await EmDashRuntime.create(createDeps(null));
+		const fixture = await activateCollection(runtime, "cron_trigger_posts");
+		await insertEntry(runtime, fixture.tableName, "entry-1");
+		expect(await countWork(runtime)).toBe(1);
+
+		await runtime.runScheduledTasks();
+
+		expect(await countWork(runtime)).toBe(0);
+	});
+
+	it("doesn't start a scheduled step without queries left in the run", async () => {
+		runtime = await EmDashRuntime.create(createDeps(null));
+		const fixture = await activateCollection(runtime, "busy_run_posts");
+		await insertEntry(runtime, fixture.tableName, "entry-1");
+		const step = vi.spyOn(maintenanceEngine, "runMediaUsageMaintenanceStep");
+		const metrics = createRequestMetrics(performance.now());
+		metrics.dbCount = 800;
+		const context = {
+			editMode: false,
+			metrics,
+			deferredTasks: createDeferredTaskTracker(() => {}),
+		};
+
+		await runWithContext(context, () => runScheduledMediaUsageMaintenance(runtime!.db));
+
+		expect(step).not.toHaveBeenCalled();
+		step.mockRestore();
+		expect(await countWork(runtime)).toBe(1);
 	});
 
 	it("finishes setup from the scheduled run after the settings page closes", async () => {

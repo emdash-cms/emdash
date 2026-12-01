@@ -118,9 +118,11 @@ export async function handleMediaUsageProgressAdvance(
 ): Promise<ApiResult<MediaUsageProgressAdvanceResponse>> {
 	try {
 		const step = await runMediaUsageMaintenanceStep(db);
-		await clearMediaUsageStepFailure(db);
+		// Only a step that ran shows an earlier failure is resolved; keep it on the settings page.
+		if (step.state === "progress" || step.state === "idle") await clearMediaUsageStepFailure(db);
 		const activation = await getMediaUsageActivationStatus(db);
-		if (activation.state === "expanded") {
+		// An idle step that leaves tracking off is the one that finished turning it off.
+		if (activation.state === "expanded" && step.state !== "idle") {
 			return {
 				success: false,
 				error: {
@@ -181,6 +183,10 @@ function continuationDelayMs(
 
 const DELETED_COLLECTION_LIMIT = 20;
 
+/**
+ * Each collection's indexing state and deleted collections still being cleaned up, both empty
+ * unless tracking is on, and the last failed step in any state.
+ */
 export async function handleMediaUsageStatus(
 	db: Kysely<Database>,
 ): Promise<ApiResult<MediaUsageStatusResponse>> {
@@ -188,10 +194,11 @@ export async function handleMediaUsageStatus(
 		const activation = await getMediaUsageActivationStatus(db);
 		if (activation.state !== "active") {
 			return {
-				success: false,
-				error: {
-					code: ErrorCode.MEDIA_USAGE_PROGRESS_NOT_ACTIVE,
-					message: "Media Usage is not active",
+				success: true,
+				data: {
+					collections: [],
+					deletedCollections: [],
+					lastFailure: await readMediaUsageStepFailure(db),
 				},
 			};
 		}
@@ -214,7 +221,6 @@ export async function handleMediaUsageStatus(
 									code: deletion.lastErrorCode ?? "MEDIA_USAGE_COLLECTION_DELETION_FAILED",
 									occurredAt: deletion.updatedAt,
 									retryAt: deletion.state === "retry" ? deletion.nextAttemptAt : null,
-									requestId: null,
 								}
 							: null,
 				})),
@@ -282,45 +288,38 @@ function collectionActionRefusal(
 			};
 }
 
-/** Queue a full re-check of every entry in a collection, as a schema change does. */
+/**
+ * Queue a full re-check of every entry in a collection, as a schema change does, and clear the
+ * entries that ran out of attempts so they don't keep it failed; the re-check picks them up again.
+ */
 export async function handleMediaUsageCollectionReindex(
 	db: Kysely<Database>,
 	slug: string,
 ): Promise<ApiResult<MediaUsageCollectionActionResponse>> {
 	try {
-		const target = await findCollectionActionTarget(db, slug);
-		if (target.outcome !== "found") return collectionActionRefusal(target);
-		if (!(await invalidateContentMediaUsageSchemaChange(db, slug))) {
-			return collectionActionRefusal({ outcome: "inactive" });
-		}
+		const refusal = await recheckCollection(db, slug);
+		if (refusal) return refusal;
 		return { success: true, data: { slug } };
 	} catch (error) {
 		console.error(`[media-usage] re-index of ${slug} failed:`, error);
 		return {
 			success: false,
 			error: {
-				code: ErrorCode.MEDIA_USAGE_COLLECTION_RETRY_ERROR,
+				code: ErrorCode.MEDIA_USAGE_COLLECTION_REINDEX_ERROR,
 				message: "Failed to re-index the collection",
 			},
 		};
 	}
 }
 
-/**
- * Retry a collection that needs attention: queue a full re-check, which picks up every entry
- * again, then clear the entries that ran out of attempts so they don't block it.
- */
+/** Re-check a collection that needs attention, as re-indexing does, and clear the failed step. */
 export async function handleMediaUsageCollectionRetry(
 	db: Kysely<Database>,
 	slug: string,
 ): Promise<ApiResult<MediaUsageCollectionActionResponse>> {
 	try {
-		const target = await findCollectionActionTarget(db, slug);
-		if (target.outcome !== "found") return collectionActionRefusal(target);
-		if (!(await invalidateContentMediaUsageSchemaChange(db, slug))) {
-			return collectionActionRefusal({ outcome: "inactive" });
-		}
-		await new MediaUsageWorkRepository(db).deleteFailedForCollection(target.collectionId);
+		const refusal = await recheckCollection(db, slug);
+		if (refusal) return refusal;
 		await clearMediaUsageStepFailure(db);
 		return { success: true, data: { slug } };
 	} catch (error) {
@@ -333,6 +332,19 @@ export async function handleMediaUsageCollectionRetry(
 			},
 		};
 	}
+}
+
+async function recheckCollection(
+	db: Kysely<Database>,
+	slug: string,
+): Promise<ApiResult<never> | null> {
+	const target = await findCollectionActionTarget(db, slug);
+	if (target.outcome !== "found") return collectionActionRefusal(target);
+	if (!(await invalidateContentMediaUsageSchemaChange(db, slug))) {
+		return collectionActionRefusal({ outcome: "inactive" });
+	}
+	await new MediaUsageWorkRepository(db).deleteFailedForCollection(target.collectionId);
+	return null;
 }
 
 export function aggregateMediaUsageCoverageStatus(

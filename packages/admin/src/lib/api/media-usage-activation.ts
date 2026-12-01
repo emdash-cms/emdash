@@ -43,7 +43,6 @@ export interface MediaUsageCollectionError {
 	code: string;
 	occurredAt: string;
 	retryAt: string | null;
-	requestId: string | null;
 }
 
 export interface MediaUsageCollectionStatus {
@@ -92,6 +91,10 @@ export class MediaUsageActivationRequestError extends Error {
 	constructor(
 		readonly kind: MediaUsageActivationErrorKind,
 		readonly status: number | null,
+		/** Why the server refused, when it says. */
+		readonly reason: string | null = null,
+		/** Logged with the server error, so support can find it. */
+		readonly errorId: string | null = null,
 	) {
 		super("Media usage activation request failed");
 		this.name = "MediaUsageActivationRequestError";
@@ -208,11 +211,14 @@ async function parseActivationError(response: Response): Promise<MediaUsageActiv
 	const body = await readJson(response);
 	const error = isRecord(body) && isRecord(body.error) ? body.error : null;
 	const code = error && typeof error.code === "string" ? error.code : null;
+	const details = error && isRecord(error.details) ? error.details : null;
+	const reason = details && typeof details.reason === "string" ? details.reason : null;
+	const errorId = details && typeof details.errorId === "string" ? details.errorId : null;
 
 	switch (code) {
 		case "MEDIA_USAGE_ACTIVATION_BUSY":
 		case "MEDIA_USAGE_DEACTIVATION_BUSY":
-			return new MediaUsageActivationRequestError("busy", response.status);
+			return new MediaUsageActivationRequestError("busy", response.status, reason);
 		case "MEDIA_USAGE_ACTIVATION_CONFLICT":
 			return new MediaUsageActivationRequestError("ownership_conflict", response.status);
 		case "MEDIA_USAGE_ACTIVATION_VERSION_MISMATCH":
@@ -227,7 +233,12 @@ async function parseActivationError(response: Response): Promise<MediaUsageActiv
 			return new MediaUsageActivationRequestError("read_failure", response.status);
 		case "MEDIA_USAGE_ACTIVATION_ADVANCE_ERROR":
 		case "MEDIA_USAGE_PROGRESS_ADVANCE_ERROR":
-			return new MediaUsageActivationRequestError("advance_failure", response.status);
+			return new MediaUsageActivationRequestError(
+				"advance_failure",
+				response.status,
+				null,
+				errorId,
+			);
 		default:
 			return unknownResponse(response.status);
 	}
@@ -334,8 +345,7 @@ function isCollectionError(value: unknown): value is MediaUsageCollectionError {
 		isRecord(value) &&
 		typeof value.code === "string" &&
 		typeof value.occurredAt === "string" &&
-		isNullableString(value.retryAt) &&
-		isNullableString(value.requestId)
+		isNullableString(value.retryAt)
 	);
 }
 

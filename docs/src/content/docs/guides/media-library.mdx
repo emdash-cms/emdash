@@ -306,14 +306,16 @@ After a schema or block type change, EmDash checks the affected collections agai
 To check a collection again yourself, open its menu in the **Collections** table and select
 **Re-index**.
 
-If a collection needs attention, the status shows which one. Select **Details** for the error code,
-when it happened, and an error ID that is also written to the server logs, or select **Retry** to
-check the collection again. A collection deleted while tracking is on stays in the table until its
-usage records are removed; if that cleanup fails, select **Retry cleanup** in its menu.
+If a collection or a step needs attention, the status shows it. Select **Details** for the error
+code, when it happened, and an error ID that is also written to the server logs, or select **Retry**
+to try again now. A failed step is also tried again on the next scheduled run, and every 30 seconds
+while the settings page is open. A collection deleted while tracking is on stays in the table until
+its usage records are removed; if that cleanup fails, select **Retry cleanup** in its menu.
 
 To turn tracking off, turn off **Tracking** and confirm. Content keeps saving while EmDash removes the
-usage records, and **Used in** results stop updating until tracking is turned on again. Tracking
-can't be turned off during setup or while a deleted collection is being cleaned up.
+usage records. Until tracking is turned on again, **Used in** results are incomplete. Tracking can't
+be turned off during setup or while a deleted collection's table is still being removed. If that
+removal failed, retry its cleanup first.
 
 <Aside type="caution">
 	**Used in** checks only the references listed above. It does not inspect custom Portable Text

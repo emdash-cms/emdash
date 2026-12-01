@@ -78,11 +78,10 @@ const COLLECTION_ENTRIES = [
 	["posts", 40],
 	["pages", 10],
 ] as const;
-const MEMORY_LIMIT: MediaUsageCollectionError = {
-	code: "MEDIA_USAGE_MEMORY_LIMIT",
+const RESOURCE_LIMIT: MediaUsageCollectionError = {
+	code: "MEDIA_USAGE_RESOURCE_LIMIT",
 	occurredAt: "2026-08-16T09:05:00.000Z",
 	retryAt: null,
-	requestId: "req-memory-limit",
 };
 
 function status(state: ActivationState, options: { failed?: boolean } = {}) {
@@ -110,7 +109,7 @@ function collection(
 		indexed: state === "ready" ? entries : Math.floor(entries * 0.4),
 		state,
 		completedAt: state === "ready" ? "2026-08-16T09:00:01.000Z" : null,
-		error: state === "failed" ? MEMORY_LIMIT : null,
+		error: state === "failed" ? RESOURCE_LIMIT : null,
 	};
 }
 
@@ -191,7 +190,7 @@ async function openConfirmation(screen: Screen) {
 	await expect.element(dialog.getByRole("list")).toBeVisible();
 	for (const fact of [
 		"Indexes existing content in the background",
-		"Pauses saves for a few seconds",
+		"Pauses saves for about 30 seconds",
 		"You can turn it off any time",
 	]) {
 		await expect.element(dialog.getByText(fact)).toBeVisible();
@@ -1064,8 +1063,8 @@ describe("MediaUsageSettings", () => {
 		await expect.element(screen.getByText("Pages couldn’t finish indexing.")).toBeVisible();
 		await userEvent.click(screen.getByRole("button", { name: "Details", exact: true }));
 		const dialog = screen.getByRole("dialog", { name: "Pages couldn’t finish indexing" });
-		await expect.element(dialog.getByText("Ran out of memory")).toBeVisible();
-		await expect.element(dialog.getByText("MEDIA_USAGE_MEMORY_LIMIT")).toBeVisible();
+		await expect.element(dialog.getByText("Ran into a server limit")).toBeVisible();
+		await expect.element(dialog.getByText("MEDIA_USAGE_RESOURCE_LIMIT")).toBeVisible();
 		expect(activationMocks.advanceProgress).not.toHaveBeenCalled();
 
 		const retryNow = dialog.getByRole("button", { name: "Retry now" });
@@ -1120,7 +1119,6 @@ describe("MediaUsageSettings", () => {
 						code: "MEDIA_USAGE_COLLECTION_DELETION_FAILED",
 						occurredAt: "2026-08-16T09:05:00.000Z",
 						retryAt: null,
-						requestId: null,
 					},
 				},
 			],
@@ -1158,6 +1156,59 @@ describe("MediaUsageSettings", () => {
 		const dialog = screen.getByRole("dialog", { name: "The last step couldn’t finish" });
 		await expect.element(dialog.getByText("The server couldn’t continue")).toBeVisible();
 		await expect.element(dialog.getByText("01JSTEPFAILURE")).toBeVisible();
+	});
+
+	it("runs a step to clear a stored failure even when indexing is done", async () => {
+		activationMocks.fetchStatus.mockResolvedValue(status("active"));
+		activationMocks.fetchProgress.mockResolvedValue({
+			status: "ready",
+			readyCollections: 2,
+			totalCollections: 2,
+		});
+		activationMocks.advanceProgress.mockResolvedValue({
+			activation: status("active"),
+			progress: { status: "ready", readyCollections: 2, totalCollections: 2 },
+			nextRequestInMs: null,
+		});
+		activationMocks.fetchUsageStatus.mockImplementation(async () => ({
+			...usageStatus(lastProgress()),
+			lastFailure: activationMocks.advanceProgress.mock.calls.length
+				? null
+				: {
+						code: "MEDIA_USAGE_SCHEDULED_STEP_FAILED",
+						occurredAt: "2026-08-16T09:10:00.000Z",
+						errorId: "01JSCHEDULED",
+					},
+		}));
+		const { screen } = await renderPage();
+		await expect.element(screen.getByRole("heading", { name: "Needs attention" })).toBeVisible();
+		expect(activationMocks.advanceProgress).not.toHaveBeenCalled();
+
+		await userEvent.click(retryButton(screen));
+
+		await expect.element(screen.getByRole("heading", { name: "Up to date" })).toBeVisible();
+		expect(activationMocks.advanceProgress).toHaveBeenCalledOnce();
+	});
+
+	it("shows the error ID of a failed setup", async () => {
+		activationMocks.fetchStatus.mockResolvedValue(status("activating", { failed: true }));
+		activationMocks.fetchUsageStatus.mockResolvedValue({
+			collections: [],
+			deletedCollections: [],
+			lastFailure: {
+				code: "MEDIA_USAGE_SCHEDULED_STEP_FAILED",
+				occurredAt: "2026-08-16T09:10:00.000Z",
+				errorId: "01JSETUPFAILURE",
+			},
+		});
+		const { screen } = await renderPage();
+
+		await expect.element(screen.getByText("Setup couldn’t finish.")).toBeVisible();
+		await userEvent.click(screen.getByRole("button", { name: "Details", exact: true }));
+
+		const dialog = screen.getByRole("dialog", { name: "Setup couldn’t finish" });
+		await expect.element(dialog.getByText("MEDIA_USAGE_ACTIVATION_FAILED")).toBeVisible();
+		await expect.element(dialog.getByText("01JSETUPFAILURE")).toBeVisible();
 	});
 
 	it("turns tracking off after confirmation", async () => {
@@ -1219,5 +1270,90 @@ describe("MediaUsageSettings", () => {
 		await vi.waitFor(() => expect(activationMocks.advanceProgress).toHaveBeenCalled());
 		finish();
 		await expect.element(screen.getByRole("heading", { name: "Tracking is off" })).toBeVisible();
+	});
+
+	it("shows a failed turn-off step with its error ID and retries it", async () => {
+		activationMocks.fetchStatus
+			.mockResolvedValueOnce(status("active"))
+			.mockResolvedValue(status("deactivating"));
+		activationMocks.fetchProgress.mockResolvedValue({
+			status: "ready",
+			readyCollections: 2,
+			totalCollections: 2,
+		});
+		activationMocks.turnOff.mockResolvedValue(status("deactivating"));
+		activationMocks.advanceProgress
+			.mockRejectedValueOnce(
+				new MediaUsageActivationRequestError("advance_failure", 500, null, "01JTURNOFF"),
+			)
+			.mockResolvedValue({ activation: status("expanded"), progress: null, nextRequestInMs: null });
+		const { screen } = await renderPage();
+		await expect.element(screen.getByRole("heading", { name: "Up to date" })).toBeVisible();
+
+		await userEvent.click(screen.getByRole("switch", { name: "Tracking" }));
+		const confirm = screen
+			.getByRole("alertdialog", { name: "Turn off media usage tracking?" })
+			.getByRole("button", { name: "Turn off" });
+		confirm.element().focus();
+		await userEvent.keyboard("{Enter}");
+
+		await expect.element(screen.getByRole("heading", { name: "Needs attention" })).toBeVisible();
+		await expect.element(screen.getByText("Turning off couldn’t finish.")).toBeVisible();
+		await userEvent.click(screen.getByRole("button", { name: "Details", exact: true }));
+		const dialog = screen.getByRole("dialog", { name: "Turning off couldn’t finish" });
+		await expect.element(dialog.getByText("01JTURNOFF")).toBeVisible();
+
+		const retryNow = dialog.getByRole("button", { name: "Retry now" });
+		retryNow.element().focus();
+		await userEvent.keyboard("{Enter}");
+
+		await expect.element(screen.getByRole("heading", { name: "Tracking is off" })).toBeVisible();
+		expect(activationMocks.advanceProgress).toHaveBeenCalledTimes(2);
+	});
+
+	it("tries a failed turn-off step again after 30 seconds", async () => {
+		vi.useFakeTimers();
+		activationMocks.fetchStatus.mockResolvedValue(status("deactivating"));
+		activationMocks.advanceProgress
+			.mockRejectedValueOnce(new MediaUsageActivationRequestError("advance_failure", 500))
+			.mockResolvedValue({ activation: status("expanded"), progress: null, nextRequestInMs: null });
+		const { screen } = await renderPage();
+		await vi.waitFor(() => expect(activationMocks.fetchStatus).toHaveBeenCalledTimes(2));
+		await vi.advanceTimersByTimeAsync(0);
+
+		await vi.advanceTimersByTimeAsync(29_000);
+		expect(activationMocks.advanceProgress).toHaveBeenCalledOnce();
+		await vi.advanceTimersByTimeAsync(1_000);
+		expect(activationMocks.advanceProgress).toHaveBeenCalledTimes(2);
+		vi.useRealTimers();
+		await expect.element(screen.getByRole("heading", { name: "Tracking is off" })).toBeVisible();
+	});
+
+	it("explains that a failed cleanup must be retried before turning off", async () => {
+		activationMocks.fetchStatus.mockResolvedValue(status("active"));
+		activationMocks.fetchProgress.mockResolvedValue({
+			status: "ready",
+			readyCollections: 2,
+			totalCollections: 2,
+		});
+		activationMocks.turnOff.mockRejectedValue(
+			new MediaUsageActivationRequestError("busy", 409, "collection_cleanup_failed"),
+		);
+		const { screen } = await renderPage();
+		await expect.element(screen.getByRole("heading", { name: "Up to date" })).toBeVisible();
+
+		await userEvent.click(screen.getByRole("switch", { name: "Tracking" }));
+		const dialog = screen.getByRole("alertdialog", { name: "Turn off media usage tracking?" });
+		const confirm = dialog.getByRole("button", { name: "Turn off" });
+		confirm.element().focus();
+		await userEvent.keyboard("{Enter}");
+
+		await expect
+			.element(
+				dialog.getByText(
+					"Cleanup after deleting a collection couldn’t finish. Retry it, then turn tracking off.",
+				),
+			)
+			.toBeVisible();
 	});
 });

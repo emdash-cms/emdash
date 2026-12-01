@@ -1,3 +1,4 @@
+import { sql } from "kysely";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import {
@@ -165,7 +166,6 @@ describeEachDialect("media usage status", (dialect) => {
 					code: "MEDIA_USAGE_COLLECTION_DELETION_FAILED",
 					occurredAt: NOW,
 					retryAt: null,
-					requestId: null,
 				},
 			},
 		]);
@@ -234,16 +234,49 @@ describeEachDialect("media usage status", (dialect) => {
 		});
 	});
 
-	it("refuses status before tracking is active", async () => {
+	it("reports only the last failed step while tracking is not on", async () => {
 		await ctx!.db
 			.updateTable("_emdash_media_usage_activation")
-			.set({ state: "expanded" })
+			.set({ state: "deactivating" })
 			.where("task_key", "=", "incremental_capture")
 			.execute();
-		const result = await handleMediaUsageStatus(ctx!.db);
-		expect(result).toMatchObject({
-			success: false,
-			error: { code: "MEDIA_USAGE_PROGRESS_NOT_ACTIVE" },
+		const errorId = await recordMediaUsageStepFailure(
+			ctx!.db,
+			"MEDIA_USAGE_PROGRESS_ADVANCE_ERROR",
+		);
+
+		expect(await readStatus()).toEqual({
+			collections: [],
+			deletedCollections: [],
+			lastFailure: {
+				code: "MEDIA_USAGE_PROGRESS_ADVANCE_ERROR",
+				occurredAt: expect.any(String),
+				errorId,
+			},
 		});
+	});
+
+	it("re-indexes a failed collection and clears its failed entries", async () => {
+		await queueWork(postIds[0]!, "failed", "MEDIA_USAGE_PROCESSING_FAILED");
+
+		expect(await handleMediaUsageCollectionReindex(ctx!.db, "post")).toEqual({
+			success: true,
+			data: { slug: "post" },
+		});
+
+		expect(
+			await ctx!.db.selectFrom("_emdash_media_usage_work").select("content_id").execute(),
+		).toEqual([]);
+		const post = (await readStatus()).collections.find(({ slug }) => slug === "post");
+		expect(post?.state).not.toBe("failed");
+	});
+
+	it("still reports other collections when one collection's table is missing", async () => {
+		await sql`DROP TABLE ec_page`.execute(ctx!.db);
+
+		const collections = (await readStatus()).collections;
+
+		expect(collections.find(({ slug }) => slug === "post")).toMatchObject({ entries: 4 });
+		expect(collections.find(({ slug }) => slug === "page")).toMatchObject({ entries: 0 });
 	});
 });

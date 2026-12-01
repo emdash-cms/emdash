@@ -256,7 +256,6 @@ const mediaUsageStoredErrorSchema = z
 		code: z.string(),
 		occurredAt: z.string(),
 		retryAt: z.string().nullable(),
-		requestId: z.string().nullable(),
 	})
 	.meta({ id: "MediaUsageStoredError" });
 

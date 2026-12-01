@@ -185,6 +185,8 @@ async function runDeactivationStep(db: Kysely<Database>): Promise<MediaUsageMain
 	if (step === "blocked") {
 		return { state: "blocked", continuation: { kind: "delayed", delaySeconds: 30 } };
 	}
+	// Idle rather than inactive, so a caller can tell this step finished turning tracking off.
+	if (step === "finished") return { state: "idle", continuation: { kind: "none" } };
 	return inactiveResult();
 }
 
@@ -218,6 +220,12 @@ function inactiveResult(): MediaUsageMaintenanceStepResult {
 		state: "inactive",
 		continuation: { kind: "none" },
 	};
+}
+
+/** Whether the current request or scheduled run has queries left for another maintenance step. */
+export function hasMediaUsageMaintenanceStepBudget(): boolean {
+	const metrics = getRequestContext()?.metrics;
+	return !metrics || canStartMediaUsageMaintenanceStep(metrics);
 }
 
 function canStartMediaUsageMaintenanceStep(metrics: { dbCount: number }): boolean {

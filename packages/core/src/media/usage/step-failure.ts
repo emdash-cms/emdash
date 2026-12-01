@@ -4,7 +4,7 @@ import { ulid } from "ulidx";
 import { OptionsRepository } from "../../database/repositories/options.js";
 import type { Database } from "../../database/types.js";
 
-const MEDIA_USAGE_STEP_FAILURE_OPTION = "emdash:media_usage_step_failure";
+export const MEDIA_USAGE_STEP_FAILURE_OPTION = "emdash:media_usage_step_failure";
 
 export interface MediaUsageStepFailure {
 	code: string;
@@ -34,8 +34,13 @@ export async function recordMediaUsageStepFailure(
 	return errorId;
 }
 
+/** Clear the stored failure once a later step succeeds. A failure to clear it is only logged. */
 export async function clearMediaUsageStepFailure(db: Kysely<Database>): Promise<void> {
-	await new OptionsRepository(db).delete(MEDIA_USAGE_STEP_FAILURE_OPTION);
+	try {
+		await new OptionsRepository(db).delete(MEDIA_USAGE_STEP_FAILURE_OPTION);
+	} catch (error) {
+		console.error("[media-usage] Failed to clear the stored step failure:", error);
+	}
 }
 
 export async function readMediaUsageStepFailure(

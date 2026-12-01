@@ -1200,6 +1200,8 @@ export class EmDashRuntime {
 				currentTime,
 			),
 		]);
+		// After plugin cron, whose queries count toward the same per-invocation limit.
+		await runScheduledMediaUsageMaintenance(this.db);
 
 		return { processed, published };
 	}
@@ -1276,8 +1278,6 @@ export class EmDashRuntime {
 
 		const published = [...sweep.published];
 		if (upcoming) published.push(...(await upcoming));
-		// Last, so it never holds up publishing. Never throws.
-		await runScheduledMediaUsageMaintenance(this.db);
 		return { published };
 	}
 
@@ -3198,9 +3198,10 @@ export class EmDashRuntime {
 						try {
 							// Timers would otherwise run in the request that started the scheduler, whose
 							// query count only grows and eventually halts metered work like media usage.
-							await runInFreshRequestContext(() =>
-								runtime.runScheduledMaintenanceTick({}, currentTime),
-							);
+							await runInFreshRequestContext(async () => {
+								await runtime.runScheduledMaintenanceTick({}, currentTime);
+								await runScheduledMediaUsageMaintenance(runtime.db);
+							});
 						} catch (error) {
 							console.error("[scheduled] Maintenance tick failed:", error);
 						}

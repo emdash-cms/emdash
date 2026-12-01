@@ -16,14 +16,18 @@ import { formatDate, formatRelativeTime } from "../../../lib/utils.js";
 import { ConfirmDialog } from "../../ConfirmDialog.js";
 
 const ERROR_MESSAGES: Record<string, MessageDescriptor> = {
-	MEDIA_USAGE_MEMORY_LIMIT: msg`Ran out of memory`,
-	MEDIA_USAGE_DATABASE_BUSY: msg`The database was busy`,
-	MEDIA_USAGE_ENTRY_UNREADABLE: msg`An entry couldn’t be read`,
-	MEDIA_USAGE_TIMEOUT: msg`Took too long`,
-	MEDIA_USAGE_PROGRESS_ADVANCE_ERROR: msg`The server couldn’t continue`,
-	MEDIA_USAGE_ACTIVATION_FAILED: msg`Setup couldn’t finish`,
+	MEDIA_USAGE_RESOURCE_LIMIT: msg`Ran into a server limit`,
 	MEDIA_USAGE_LEASE_EXPIRED: msg`Kept stopping before it could finish`,
-	MEDIA_USAGE_SCHEDULED_STEP_FAILED: msg`Background indexing stopped`,
+	MEDIA_USAGE_SNAPSHOT_FAILED: msg`An entry’s draft couldn’t be read`,
+	MEDIA_USAGE_GENERATION_CONFLICT: msg`An entry changed while it was being indexed`,
+	MEDIA_USAGE_RECONCILIATION_ENTRY_FAILED: msg`An entry couldn’t be checked`,
+	MEDIA_USAGE_RECONCILIATION_INVALID_SOURCE: msg`An entry’s content couldn’t be read`,
+	MEDIA_USAGE_CAPTURE_INACTIVE: msg`Saves to this collection aren’t being tracked`,
+	MEDIA_USAGE_COLLECTION_DELETION_FAILED: msg`Its usage records couldn’t be removed`,
+	MEDIA_USAGE_PROGRESS_ADVANCE_ERROR: msg`The server couldn’t continue`,
+	MEDIA_USAGE_ACTIVATION_ADVANCE_ERROR: msg`The server couldn’t continue`,
+	MEDIA_USAGE_ACTIVATION_FAILED: msg`Setup couldn’t finish`,
+	MEDIA_USAGE_SCHEDULED_STEP_FAILED: msg`The scheduled run couldn’t continue`,
 };
 const FALLBACK_ERROR_MESSAGE = msg`Indexing stopped`;
 
@@ -71,7 +75,7 @@ export function TrackingDialog({
 				onClose={onClose}
 				role="alertdialog"
 				title={t`Turn off media usage tracking?`}
-				description={t`Used in lists stop updating.`}
+				description={t`Used in lists will be incomplete.`}
 				confirmLabel={t`Turn off`}
 				pendingLabel={t`Turning off…`}
 				variant="destructive"
@@ -109,7 +113,7 @@ export function TrackingDialog({
 			<FactList
 				facts={[
 					{ icon: MagnifyingGlass, label: t`Indexes existing content in the background` },
-					{ icon: PauseCircle, label: t`Pauses saves for a few seconds` },
+					{ icon: PauseCircle, label: t`Pauses saves for about 30 seconds` },
 					{ icon: ArrowCounterClockwise, label: t`You can turn it off any time` },
 				]}
 			/>
@@ -117,9 +121,14 @@ export function TrackingDialog({
 	);
 }
 
+/** A stored error, with the ID logged alongside it when there is one. */
+export interface MediaUsageDisplayError extends MediaUsageCollectionError {
+	errorId: string | null;
+}
+
 export interface MediaUsageErrorDetails {
 	title: string;
-	error: MediaUsageCollectionError;
+	error: MediaUsageDisplayError;
 	/** Plain text for support, copied as one block. */
 	report: string;
 }
@@ -173,15 +182,15 @@ export function ErrorDetailsDialog({
 						</dd>
 						<dt className="text-kumo-subtle">{t`Code`}</dt>
 						<dd className="font-mono text-xs leading-5 wrap-anywhere">{error.code}</dd>
-						{error.requestId ? (
+						{error.errorId ? (
 							<>
-								<dt className="self-center text-kumo-subtle">{t`Request ID`}</dt>
+								<dt className="self-center text-kumo-subtle">{t`Error ID`}</dt>
 								<dd className="min-w-0">
 									<ClipboardText
-										text={error.requestId}
+										text={error.errorId}
 										size="sm"
 										className="w-full max-w-none"
-										labels={{ copyAction: t`Copy request ID` }}
+										labels={{ copyAction: t`Copy error ID` }}
 									/>
 								</dd>
 							</>

@@ -1,6 +1,8 @@
 import { sql, type Kysely } from "kysely";
 import { afterEach, beforeEach, expect, it } from "vitest";
 
+import { handleMediaUsageDeactivation } from "../../../src/api/handlers/media-usage-activation.js";
+import { handleMediaUsageProgressAdvance } from "../../../src/api/handlers/media-usage.js";
 import type { Database } from "../../../src/database/types.js";
 import {
 	activateMediaUsageCapture,
@@ -11,6 +13,10 @@ import {
 	continueMediaUsageDeactivation,
 } from "../../../src/media/usage/deactivation.js";
 import { runMediaUsageMaintenanceStep } from "../../../src/media/usage/maintenance-engine.js";
+import {
+	readMediaUsageStepFailure,
+	recordMediaUsageStepFailure,
+} from "../../../src/media/usage/step-failure.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import {
 	describeEachDialect,
@@ -106,25 +112,135 @@ describeEachDialect("turning media usage tracking off and on", (dialect) => {
 		expect(await countRows(ctx.db, "_emdash_media_usage_work")).toBe(1);
 	});
 
-	it("waits for a deleted collection's cleanup before turning off", async () => {
-		await turnOn();
+	async function insertDeletion(state: "pending" | "failed", phase: "fence" | "table" | "work") {
 		await ctx.db
 			.insertInto("_emdash_media_usage_collection_deletions")
 			.values({
 				collection_id: "deleted-collection",
 				collection_slug: "deleted",
 				force_delete: 1,
-				state: "pending",
-				phase: "work",
+				state,
+				phase,
 				next_attempt_at: "2000-01-01T00:00:00.000Z",
 			})
 			.execute();
+	}
+
+	it("waits for a deletion that is still changing a collection's table", async () => {
+		await turnOn();
+		await insertDeletion("pending", "table");
 
 		await expect(beginMediaUsageDeactivation(ctx.db)).resolves.toEqual({
 			outcome: "busy",
 			reason: "collection_cleanup",
 		});
 		expect(await activationState(ctx.db)).toBe("active");
+	});
+
+	it("asks for a failed deletion that still changes a table to be retried first", async () => {
+		await turnOn();
+		await insertDeletion("failed", "fence");
+
+		await expect(beginMediaUsageDeactivation(ctx.db)).resolves.toEqual({
+			outcome: "busy",
+			reason: "collection_cleanup_failed",
+		});
+	});
+
+	it("finishes a failed deletion's record cleanup while turning off", async () => {
+		await turnOn();
+		await new SchemaRegistry(ctx.db).deleteCollection("pages", { force: true });
+		await ctx.db
+			.updateTable("_emdash_media_usage_collection_deletions")
+			.set({ state: "failed" })
+			.execute();
+		expect(await countRows(ctx.db, "_emdash_media_usage_collection_deletions")).toBe(1);
+
+		await expect(beginMediaUsageDeactivation(ctx.db)).resolves.toEqual({ outcome: "deactivating" });
+		await drainMaintenance(ctx.db);
+
+		expect(await activationState(ctx.db)).toBe("expanded");
+		expect(await countRows(ctx.db, "_emdash_media_usage_collection_deletions")).toBe(0);
+		const pages = await ctx.db
+			.selectFrom("_emdash_media_usage_index_status")
+			.select("scope_key")
+			.where("scope_key", "=", "pages")
+			.execute();
+		expect(pages).toEqual([]);
+	});
+
+	it("deletes a collection while tracking is turning off", async () => {
+		await turnOn();
+		await beginMediaUsageDeactivation(ctx.db);
+
+		await new SchemaRegistry(ctx.db).deleteCollection("pages", { force: true });
+		await drainMaintenance(ctx.db);
+
+		expect(await activationState(ctx.db)).toBe("expanded");
+		expect(await countCaptureTriggers(ctx.db)).toBe(0);
+		expect(await countRows(ctx.db, "_emdash_media_usage_collection_deletions")).toBe(0);
+	});
+
+	it("keeps site setting writes in progress while removing content records", async () => {
+		await turnOn();
+		await ctx.db
+			.insertInto("_emdash_media_usage_generation_writes")
+			.values([
+				{
+					source_key: "site_setting:logo",
+					generation: "1",
+					lease_token: "site-setting-lease",
+					expires_at: "2999-01-01T00:00:00.000Z",
+				},
+				{
+					source_key: "content:collection:entry:columns",
+					generation: "1",
+					lease_token: "content-lease",
+					expires_at: "2999-01-01T00:00:00.000Z",
+				},
+			])
+			.execute();
+
+		await beginMediaUsageDeactivation(ctx.db);
+		await drainMaintenance(ctx.db);
+
+		const leases = await ctx.db
+			.selectFrom("_emdash_media_usage_generation_writes")
+			.select("lease_token")
+			.execute();
+		expect(leases).toEqual([{ lease_token: "site-setting-lease" }]);
+	});
+
+	it("clears an earlier failure once tracking starts turning off", async () => {
+		await turnOn();
+		await recordMediaUsageStepFailure(ctx.db, "MEDIA_USAGE_PROGRESS_ADVANCE_ERROR");
+
+		await expect(handleMediaUsageDeactivation(ctx.db)).resolves.toMatchObject({
+			success: true,
+			data: { state: "deactivating" },
+		});
+
+		expect(await readMediaUsageStepFailure(ctx.db)).toBeNull();
+	});
+
+	it("reports the step that finishes turning off as a success", async () => {
+		await turnOn();
+		await beginMediaUsageDeactivation(ctx.db);
+
+		let last: Awaited<ReturnType<typeof handleMediaUsageProgressAdvance>> | undefined;
+		for (let step = 0; step < 20; step++) {
+			last = await handleMediaUsageProgressAdvance(ctx.db);
+			if (!last.success || last.data.activation.state === "expanded") break;
+		}
+
+		expect(last).toMatchObject({
+			success: true,
+			data: { activation: { state: "expanded" }, progress: null, nextRequestInMs: null },
+		});
+		await expect(handleMediaUsageProgressAdvance(ctx.db)).resolves.toMatchObject({
+			success: false,
+			error: { code: "MEDIA_USAGE_PROGRESS_NOT_ACTIVE" },
+		});
 	});
 
 	it("refuses to turn off during setup", async () => {

@@ -8,6 +8,10 @@ import {
 	MediaUsageActivationVersionMismatchError,
 } from "../../media/usage/activation.js";
 import { beginMediaUsageDeactivation } from "../../media/usage/deactivation.js";
+import {
+	clearMediaUsageStepFailure,
+	recordMediaUsageStepFailure,
+} from "../../media/usage/step-failure.js";
 import { ErrorCode } from "../errors.js";
 import type {
 	MediaUsageActivationAdvanceRequest,
@@ -85,6 +89,8 @@ export async function handleMediaUsageActivationAdvance(
 		if (activation.state === "expanded" || activation.state === "deactivating") {
 			throw new Error("Media usage activation did not advance");
 		}
+		// A new start resolves any earlier failure.
+		await clearMediaUsageStepFailure(db);
 		return {
 			success: true,
 			data: {
@@ -103,12 +109,17 @@ export async function handleMediaUsageActivationAdvance(
 				},
 			};
 		}
-		console.error("[media-usage:activation] advance failed:", error);
+		const errorId = await recordMediaUsageStepFailure(
+			db,
+			ErrorCode.MEDIA_USAGE_ACTIVATION_ADVANCE_ERROR,
+		);
+		console.error(`[media-usage:activation] advance failed (error ${errorId}):`, error);
 		return {
 			success: false,
 			error: {
 				code: ErrorCode.MEDIA_USAGE_ACTIVATION_ADVANCE_ERROR,
 				message: "Failed to advance media usage activation",
+				details: { errorId },
 			},
 		};
 	}
@@ -117,6 +128,7 @@ export async function handleMediaUsageActivationAdvance(
 const DEACTIVATION_BUSY_MESSAGES = {
 	activating: "Media usage tracking is still being set up",
 	collection_cleanup: "A deleted collection is still being cleaned up",
+	collection_cleanup_failed: "Cleanup after deleting a collection failed; retry it first",
 	transfer_import: "A site import is in progress",
 } as const;
 
@@ -136,6 +148,7 @@ export async function handleMediaUsageDeactivation(
 				},
 			};
 		}
+		await clearMediaUsageStepFailure(db);
 		return { success: true, data: await getMediaUsageActivationStatus(db) };
 	} catch (error) {
 		if (error instanceof MediaUsageActivationVersionMismatchError) {

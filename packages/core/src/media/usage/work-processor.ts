@@ -85,6 +85,9 @@ export async function processMediaUsageWorkAfterWrite(
 	});
 	if (!claimed) return { outcome: "claim_lost", claimed: false };
 	if (claimed.state === "failed") {
+		console.warn(
+			`[media-usage] Indexing ${claimed.collectionSlug}/${claimed.contentId} kept stopping before it finished (${LEASE_EXPIRED_ERROR_CODE})`,
+		);
 		await new MediaUsageRepository(db).recordIncrementalFailure({
 			collectionId: claimed.collectionId,
 			collectionSlug: claimed.collectionSlug,
@@ -152,6 +155,9 @@ export async function processDueMediaUsageWork(
 
 	const expired = claimed.filter((candidate) => candidate.state === "failed");
 	if (expired.length > 0) {
+		console.warn(
+			`[media-usage] Indexing ${expired.length} entries kept stopping before it finished (${LEASE_EXPIRED_ERROR_CODE})`,
+		);
 		await new MediaUsageRepository(db).recordIncrementalFailuresByCollection({
 			collectionIds: [...new Set(expired.map((candidate) => candidate.collectionId))],
 			errorCode: LEASE_EXPIRED_ERROR_CODE,

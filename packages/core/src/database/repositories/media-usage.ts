@@ -22,6 +22,7 @@ import {
 } from "../../media/usage/types.js";
 import { getRequestContext } from "../../request-context.js";
 import { chunks, SQL_BATCH_SIZE } from "../../utils/chunks.js";
+import { isMissingTableError } from "../../utils/db-errors.js";
 import { isPostgres } from "../dialect-helpers.js";
 import { jsonTextValues } from "../json-recordset.js";
 import { withTransaction } from "../transaction.js";
@@ -132,7 +133,6 @@ function collectionStatusError(row: {
 			code: row.failed_work_code ?? "MEDIA_USAGE_WORK_FAILED",
 			occurredAt: row.failed_work_at,
 			retryAt: null,
-			requestId: null,
 		};
 	}
 	if (row.run_state === "failed") {
@@ -140,7 +140,6 @@ function collectionStatusError(row: {
 			code: row.run_error_code ?? "MEDIA_USAGE_RECONCILIATION_FAILED",
 			occurredAt: row.run_updated_at ?? observedAt,
 			retryAt: null,
-			requestId: null,
 		};
 	}
 	return {
@@ -150,7 +149,6 @@ function collectionStatusError(row: {
 				: "MEDIA_USAGE_CAPTURE_INACTIVE",
 		occurredAt: observedAt,
 		retryAt: null,
-		requestId: null,
 	};
 }
 
@@ -589,7 +587,6 @@ export interface MediaUsageCollectionStatusRecord {
 		code: string;
 		occurredAt: string;
 		retryAt: string | null;
-		requestId: string | null;
 	} | null;
 }
 
@@ -1656,34 +1653,58 @@ export class MediaUsageRepository {
 		});
 	}
 
-	/** Count each collection's entries, and those at or before its re-check cursor, in few queries. */
+	/**
+	 * Count each collection's entries, and those at or before its re-check cursor, in few queries.
+	 * A collection whose content table is missing counts as empty.
+	 */
 	private async countCollectionEntries(
 		targets: Array<{ slug: string; scanCursor: string | null }>,
 	): Promise<Map<string, { entries: number; scanned: number | null }>> {
 		const counts = new Map<string, { entries: number; scanned: number | null }>();
 		for (const chunk of chunks(targets, COLLECTION_COUNT_CHUNK)) {
-			const columns = chunk.flatMap((target, index) => {
-				const table = `ec_${target.slug}`;
-				validateIdentifier(table, "content table");
-				const entries = sql`(SELECT COUNT(*) FROM ${sql.ref(table)}) AS ${sql.ref(`entries_${index}`)}`;
-				if (target.scanCursor === null) return [entries];
-				return [
-					entries,
-					sql`(SELECT COUNT(*) FROM ${sql.ref(table)} WHERE id <= ${target.scanCursor}) AS ${sql.ref(`scanned_${index}`)}`,
-				];
-			});
-			const result = await sql<Record<string, number | string | null>>`
-				SELECT ${sql.join(columns)}
-			`.execute(this.db);
-			const row = result.rows[0] ?? {};
+			let chunkCounts: Array<{ entries: number; scanned: number | null }>;
+			try {
+				chunkCounts = await this.selectCollectionEntryCounts(chunk);
+			} catch (error) {
+				if (!isMissingTableError(error)) throw error;
+				chunkCounts = [];
+				for (const target of chunk) {
+					try {
+						chunkCounts.push(...(await this.selectCollectionEntryCounts([target])));
+					} catch (targetError) {
+						if (!isMissingTableError(targetError)) throw targetError;
+						chunkCounts.push({ entries: 0, scanned: target.scanCursor === null ? null : 0 });
+					}
+				}
+			}
 			chunk.forEach((target, index) => {
-				counts.set(target.slug, {
-					entries: Number(row[`entries_${index}`] ?? 0),
-					scanned: target.scanCursor === null ? null : Number(row[`scanned_${index}`] ?? 0),
-				});
+				counts.set(target.slug, chunkCounts[index] ?? { entries: 0, scanned: null });
 			});
 		}
 		return counts;
+	}
+
+	private async selectCollectionEntryCounts(
+		targets: Array<{ slug: string; scanCursor: string | null }>,
+	): Promise<Array<{ entries: number; scanned: number | null }>> {
+		const columns = targets.flatMap((target, index) => {
+			const table = `ec_${target.slug}`;
+			validateIdentifier(table, "content table");
+			const entries = sql`(SELECT COUNT(*) FROM ${sql.ref(table)}) AS ${sql.ref(`entries_${index}`)}`;
+			if (target.scanCursor === null) return [entries];
+			return [
+				entries,
+				sql`(SELECT COUNT(*) FROM ${sql.ref(table)} WHERE id <= ${target.scanCursor}) AS ${sql.ref(`scanned_${index}`)}`,
+			];
+		});
+		const result = await sql<Record<string, number | string | null>>`
+			SELECT ${sql.join(columns)}
+		`.execute(this.db);
+		const row = result.rows[0] ?? {};
+		return targets.map((target, index) => ({
+			entries: Number(row[`entries_${index}`] ?? 0),
+			scanned: target.scanCursor === null ? null : Number(row[`scanned_${index}`] ?? 0),
+		}));
 	}
 
 	async findCurrentEntryUsagePageByMediaId(

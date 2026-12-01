@@ -1,4 +1,4 @@
-import { sql, type Kysely, type RawBuilder } from "kysely";
+import { sql, type ExpressionBuilder, type Kysely, type RawBuilder } from "kysely";
 import { ulid } from "ulidx";
 
 import { isPostgres } from "../../database/dialect-helpers.js";
@@ -23,12 +23,23 @@ export const MEDIA_USAGE_DEACTIVATION_LIMITS = Object.freeze({
 	deletesPerStep: 20,
 });
 
+export type MediaUsageDeactivationBusyReason =
+	| "activating"
+	| "collection_cleanup"
+	| "collection_cleanup_failed"
+	| "transfer_import";
+
 export type MediaUsageDeactivationStart =
 	| { outcome: "deactivating" }
 	| { outcome: "inactive" }
-	| { outcome: "busy"; reason: "activating" | "collection_cleanup" | "transfer_import" };
+	| { outcome: "busy"; reason: MediaUsageDeactivationBusyReason };
 
 export type MediaUsageDeactivationStep = "progress" | "finished" | "blocked" | "inactive";
+
+/** Deletion phases that still change the collection's registry or content table. */
+const STRUCTURAL_DELETION_PHASES = ["fence", "registry", "table"] as const;
+/** Deletion phases that only remove usage records, which turning off removes anyway. */
+const RECORD_DELETION_PHASES = ["work", "sources", "status", "finalize"] as const;
 
 /**
  * Start turning media usage tracking off. Content keeps saving throughout: each table's capture
@@ -60,24 +71,40 @@ export async function beginMediaUsageDeactivation(
 		.where("task_key", "=", ACTIVATION_KEY)
 		.where("runtime_generation", "=", MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION)
 		.where("state", "=", "active")
-		// A collection deletion still needs the capture triggers it finds; let it finish first.
-		.where((eb) =>
-			eb.not(
-				eb.exists(
-					eb.selectFrom("_emdash_media_usage_collection_deletions").select("collection_id"),
-				),
-			),
-		)
+		// A deletion still changing a collection's table relies on the capture triggers it finds,
+		// and one holding a lease is mid-batch; let them finish first.
+		.where((eb) => eb.not(eb.exists(blockingCollectionDeletions(eb))))
 		.executeTakeFirst();
 	if (Number(result.numUpdatedRows ?? 0) === 1) return { outcome: "deactivating" };
 
 	const current = await findActivationState(db);
 	if (current.state === "deactivating") return { outcome: "deactivating" };
 	if (current.state === "expanded") return { outcome: "inactive" };
-	return {
-		outcome: "busy",
-		reason: current.state === "activating" ? "activating" : "collection_cleanup",
-	};
+	if (current.state === "activating") return { outcome: "busy", reason: "activating" };
+	const blocking = await db
+		.selectFrom("_emdash_media_usage_collection_deletions")
+		.select("state")
+		.where((eb) =>
+			eb.or([eb("phase", "in", STRUCTURAL_DELETION_PHASES), eb("state", "=", "leased")]),
+		)
+		.limit(100)
+		.execute();
+	const stuck = blocking.length > 0 && blocking.every((deletion) => deletion.state === "failed");
+	return { outcome: "busy", reason: stuck ? "collection_cleanup_failed" : "collection_cleanup" };
+}
+
+function blockingCollectionDeletions(
+	eb: ExpressionBuilder<Database, "_emdash_media_usage_activation">,
+) {
+	return eb
+		.selectFrom("_emdash_media_usage_collection_deletions")
+		.select("collection_id")
+		.where((deletion) =>
+			deletion.or([
+				deletion("phase", "in", STRUCTURAL_DELETION_PHASES),
+				deletion("state", "=", "leased"),
+			]),
+		);
 }
 
 /** Advance turning tracking off by one bounded step. */
@@ -146,6 +173,12 @@ export async function continueMediaUsageDeactivation(
 			}
 		}
 
+		// A collection created while turning off began may have installed triggers since.
+		if ((await findTablesWithMediaUsageCaptureTriggers(db, 1)).length > 0) {
+			await releaseLease(db, leaseToken);
+			return "progress";
+		}
+
 		const finished = await db
 			.updateTable("_emdash_media_usage_activation")
 			.set({
@@ -176,15 +209,19 @@ export async function continueMediaUsageDeactivation(
 
 async function dropTriggers(db: Kysely<Database>, tableName: string): Promise<void> {
 	await withTransaction(db, async (trx) => {
-		// DROP TRIGGER waits for writes in progress on the table, and new writes queue behind it.
-		if (isPostgres(trx)) await sql`SET LOCAL lock_timeout = '5s'`.execute(trx);
+		// While DROP TRIGGER waits for the table's lock, later queries on the table wait behind it.
+		if (isPostgres(trx)) await sql`SET LOCAL lock_timeout = '1s'`.execute(trx);
 		await dropMediaUsageCaptureTriggersOnTable(trx, tableName);
 	});
 }
 
 type Purge = (db: Kysely<Database>, limit: number) => Promise<number>;
 
-/** Tracking data in deletion order: queues first, then occurrences before their sources. */
+/**
+ * Tracking data in deletion order: queues first, then occurrences before their sources, then what
+ * is left of deleted collections' cleanup. Site setting records are kept; they don't depend on
+ * tracking being on.
+ */
 const PURGES: readonly Purge[] = [
 	(db, limit) =>
 		deleted(
@@ -209,7 +246,9 @@ const PURGES: readonly Purge[] = [
 			sql`
 			DELETE FROM _emdash_media_usage_generation_writes
 			WHERE lease_token IN (
-				SELECT lease_token FROM _emdash_media_usage_generation_writes LIMIT ${limit}
+				SELECT lease_token FROM _emdash_media_usage_generation_writes
+				WHERE source_key >= 'content:' AND source_key < 'content;'
+				LIMIT ${limit}
 			)
 		`.execute(db),
 		),
@@ -234,6 +273,31 @@ const PURGES: readonly Purge[] = [
 			WHERE source_key IN (
 				SELECT source_key FROM _emdash_media_usage_sources
 				WHERE source_type = 'content'
+				LIMIT ${limit}
+			)
+		`.execute(db),
+		),
+	(db) =>
+		deleted(
+			sql`
+			DELETE FROM _emdash_media_usage_index_status
+			WHERE adapter_id = 'content-media'
+				AND scope_type = 'collection'
+				AND EXISTS (
+					SELECT 1 FROM _emdash_media_usage_collection_deletions AS deletion
+					WHERE deletion.collection_id = _emdash_media_usage_index_status.collection_id
+						AND deletion.collection_slug = _emdash_media_usage_index_status.scope_key
+						AND deletion.phase IN (${sql.join(RECORD_DELETION_PHASES)})
+				)
+		`.execute(db),
+		),
+	(db, limit) =>
+		deleted(
+			sql`
+			DELETE FROM _emdash_media_usage_collection_deletions
+			WHERE collection_id IN (
+				SELECT collection_id FROM _emdash_media_usage_collection_deletions
+				WHERE phase IN (${sql.join(RECORD_DELETION_PHASES)})
 				LIMIT ${limit}
 			)
 		`.execute(db),
