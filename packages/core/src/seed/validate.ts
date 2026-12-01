@@ -8,6 +8,7 @@ import { getI18nConfig, resolveConfiguredLocale } from "../i18n/config.js";
 import { isSiteRelativeDestination } from "../redirects/destination.js";
 import { isPattern, validateDestinationParams, validatePattern } from "../redirects/patterns.js";
 import { validateBlockFields } from "../schema/block-type-contract.js";
+import type { ContentFieldDefinition } from "../schema/content-validation.js";
 import {
 	FIELD_TYPES,
 	isIndexableFieldType,
@@ -19,7 +20,14 @@ import {
 	RESERVED_FIELD_SLUGS,
 } from "../schema/types.js";
 import { compileUrlPattern } from "../schema/url-pattern.js";
-import type { SeedFile, SeedMenuItem, SeedTaxonomy, ValidationResult } from "./types.js";
+import { seedContentFields, validateSeedContentData } from "./content-validation.js";
+import type {
+	SeedFile,
+	SeedMenuItem,
+	SeedTaxonomy,
+	SeedContentEntry,
+	ValidationResult,
+} from "./types.js";
 
 const COLLECTION_FIELD_SLUG_PATTERN = /^[a-z][a-z0-9_]*$/;
 /** Matches `SchemaRegistry.validateSlug`, which collection and field slugs go through. */
@@ -86,7 +94,16 @@ function declaresDifferentStructure(a: SeedTaxonomy, b: SeedTaxonomy): boolean {
  * @param data - Unknown data to validate as a seed file
  * @returns Validation result with errors and warnings
  */
-export function validateSeed(data: unknown): ValidationResult {
+export function validateSeed(
+	data: unknown,
+	options: {
+		validateContent?: boolean;
+		contentFields?: ReadonlyMap<string, readonly ContentFieldDefinition[]>;
+		timezone?: string;
+		partialEntries?: ReadonlySet<SeedContentEntry>;
+	} = {},
+): ValidationResult {
+	const { validateContent = true, contentFields, timezone, partialEntries } = options;
 	const errors: string[] = [];
 	const warnings: string[] = [];
 
@@ -902,9 +919,15 @@ export function validateSeed(data: unknown): ValidationResult {
 					errors.push(`content.${collectionSlug}: must be an array`);
 					continue;
 				}
-				const collectionRoutable =
-					seed.collections?.find((collection) => collection.slug === collectionSlug)?.routable !==
-					false;
+				const collection = Array.isArray(seed.collections)
+					? seed.collections.find((candidate) => candidate.slug === collectionSlug)
+					: undefined;
+				const collectionRoutable = collection?.routable !== false;
+				const fields = contentFields
+					? contentFields.get(collectionSlug)
+					: Array.isArray(collection?.fields)
+						? seedContentFields(collection.fields)
+						: undefined;
 
 				const entryIds = new Set<string>();
 
@@ -932,8 +955,19 @@ export function validateSeed(data: unknown): ValidationResult {
 						errors.push(`${prefix}: slug is required`);
 					}
 
-					if (!entry.data || typeof entry.data !== "object") {
+					if (!isRecord(entry.data)) {
 						errors.push(`${prefix}: data must be an object`);
+					} else if (validateContent && fields) {
+						errors.push(
+							...validateSeedContentData(
+								collectionSlug,
+								fields,
+								entry.data,
+								`${prefix}.data`,
+								timezone ?? seed.settings?.timezone ?? "UTC",
+								partialEntries?.has(entry) ?? false,
+							),
+						);
 					}
 
 					// Validate i18n fields

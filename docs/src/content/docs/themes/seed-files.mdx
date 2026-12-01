@@ -689,7 +689,13 @@ The validator checks the structural rules required by the apply engine, includin
 
 Some conditions are warnings rather than errors. Examples include a taxonomy with no collections, a parent on a flat taxonomy, or a menu content reference that is absent from the seed.
 
-The validator does not prove that all `data` values conform to their collection fields. It also does not deeply validate site settings, field `validation`, field `options`, arbitrary Portable Text blocks, component widget props, `$ref:` targets in content data, or remote `$media` availability. A valid seed can still fail during schema creation, content validation, network download, or storage upload.
+For collections declared in the seed, `validateSeed()` also checks content `data` against the same field rules as the content API: required values, types, numeric and string bounds, select options, and unknown fields. Errors identify the entry and field, such as `content.items[0].data.year`. Content-only seeds have no field definitions to check during standalone validation.
+
+When `includeContent: true`, `applySeed()` checks all supplied content entries against the effective collection fields, including existing database fields, before writing seed data. With `onConflict: "skip"`, existing collection definitions take precedence; with `"update"`, declared fields override existing fields and omitted fields remain. Updates to existing entries may omit required fields that are not being changed, like content API updates; new entries must supply required values. Field validation failures reject the seed before settings, schema, media, or content writes. Correct invalid values in existing seeds before reapplying them.
+
+`emdash seed` uses this database-aware validation when applying content. `--validate` does not open a database, so it checks the declared schema and requires complete entries. Schema-only application skips content field checks. Call `validateSeed(seed, { validateContent: false })` to perform structural validation without checking content field values.
+
+Validation does not deeply check site settings, field `validation`, field `options`, arbitrary Portable Text blocks, component widget props, `$ref:` targets in content data, or remote `$media` availability. A valid seed can still fail during schema creation, block normalization, reference resolution, network download, or storage upload.
 
 Use the `$schema` URL for editor assistance and run the executable validator before applying:
 

@@ -93,7 +93,7 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
 		};
 
 		// Apply seed
-		const validation = validateSeed(seed);
+		const validation = validateSeed(seed, { validateContent: body.includeContent });
 		if (!validation.valid) {
 			return apiError("INVALID_SEED", `Invalid seed file: ${validation.errors.join(", ")}`, 400);
 		}

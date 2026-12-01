@@ -51,14 +51,16 @@ import {
 } from "../object-cache/index.js";
 import { BlockTypeRegistry } from "../schema/block-type-registry.js";
 import { normalizeBlocksData, resolveBlockTypes } from "../schema/block-values.js";
+import type { ContentFieldDefinition } from "../schema/content-validation.js";
 import { SchemaError, SchemaRegistry } from "../schema/registry.js";
-import type { CollectionWithFields, Field } from "../schema/types.js";
+import { FIELD_TYPE_TO_COLUMN, type CollectionWithFields, type Field } from "../schema/types.js";
 import { FTSManager } from "../search/fts-manager.js";
 import { invalidateSiteSettingsCache, setSiteSettings } from "../settings/index.js";
 import type { SiteSettings } from "../settings/types.js";
 import type { Storage } from "../storage/types.js";
 import { chunks, SQL_BATCH_SIZE } from "../utils/chunks.js";
 import { computeContentHash } from "../utils/hash.js";
+import { seedContentFields } from "./content-validation.js";
 import type {
 	SeedFile,
 	SeedField,
@@ -305,7 +307,7 @@ async function applySeedWrites(
 	budget: SeedBudget | null,
 ): Promise<{ result: SeedApplyResult; complete: boolean; progress: SeedApplyProgress }> {
 	// Validate seed first
-	const validation = validateSeed(seed);
+	const validation = validateSeed(seed, { validateContent: false });
 	if (!validation.valid) {
 		throw new Error(`Invalid seed file:\n${validation.errors.join("\n")}`);
 	}
@@ -319,6 +321,86 @@ async function applySeedWrites(
 
 	if (budget && onConflict !== "skip") {
 		throw new Error('A seed budget requires onConflict: "skip"');
+	}
+
+	const contentFields = new Map<string, readonly ContentFieldDefinition[]>();
+	const validationRegistry = new SchemaRegistry(db);
+	const partialEntries = new Set<SeedContentEntry>();
+	for (const slug of includeContent ? Object.keys(seed.content ?? {}) : []) {
+		const existing = await validationRegistry.getCollectionWithFields(slug);
+		const declared = seed.collections?.find((collection) => collection.slug === slug);
+		if (!existing && !declared) {
+			throw new Error(`Invalid seed file: collection "${slug}" not found`);
+		}
+		let fields: readonly ContentFieldDefinition[] = existing?.fields ?? [];
+		if (declared && (!existing || onConflict === "update")) {
+			for (const field of declared.fields) {
+				const previous = existing?.fields.find((candidate) => candidate.slug === field.slug);
+				if (previous && FIELD_TYPE_TO_COLUMN[field.type] !== previous.columnType) {
+					throw new Error(
+						`Cannot change field "${field.slug}": the underlying column type would change`,
+					);
+				}
+			}
+			const merged = new Map(fields.map((field) => [field.slug, field]));
+			for (const field of seedContentFields(declared.fields)) {
+				const previous = merged.get(field.slug);
+				if (field.validation === undefined) field.validation = previous?.validation;
+				if (field.defaultValue === undefined) field.defaultValue = previous?.defaultValue;
+				if (
+					field.type === "reference" &&
+					previous?.validation?.relation &&
+					!field.validation?.relation
+				) {
+					field.validation = {
+						...field.validation,
+						relation: previous.validation.relation,
+						relationSide: previous.validation.relationSide,
+						targetCollection: previous.validation.targetCollection,
+					};
+				}
+				merged.set(field.slug, field);
+			}
+			fields = [...merged.values()];
+		}
+		if (existing && onConflict === "update") {
+			const entries = seed.content?.[slug] ?? [];
+			const defaultLocale = getI18nConfig()?.defaultLocale ?? seed.defaultLocale ?? "en";
+			const matches = await findExistingSeedEntries(
+				new ContentRepository(db),
+				slug,
+				entries,
+				defaultLocale,
+			);
+			for (const entry of entries) {
+				const { slug: entrySlug, locale } = seedEntryIdentity(entry, defaultLocale);
+				if (matches.has(seedEntryKey(entry, entrySlug, locale))) partialEntries.add(entry);
+			}
+		}
+		contentFields.set(slug, fields);
+	}
+	let timezone = seed.settings?.timezone ?? "UTC";
+	if (
+		[...contentFields.values()].some((fields) =>
+			fields.some(
+				(field) =>
+					field.type === "datetime" ||
+					field.validation?.subFields?.some((subField) => subField.type === "datetime"),
+			),
+		)
+	) {
+		const storedTimezone = await new OptionsRepository(db).get<string>("site:timezone");
+		if (storedTimezone && (onConflict !== "update" || !seed.settings?.timezone))
+			timezone = storedTimezone;
+	}
+	const contentValidation = validateSeed(seed, {
+		validateContent: includeContent,
+		contentFields,
+		timezone,
+		partialEntries,
+	});
+	if (!contentValidation.valid) {
+		throw new Error(`Invalid seed file:\n${contentValidation.errors.join("\n")}`);
 	}
 
 	// Result counters

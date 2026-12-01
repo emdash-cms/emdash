@@ -245,6 +245,27 @@ describe("setup dev-bypass seed gating", () => {
 		expect(await countPosts(db)).toBe(0);
 	});
 
+	it("creates schema without validating excluded seed content", async () => {
+		const post = fixtureSeed.content!.posts![0]!;
+		const originalTitle = post.data.title;
+		post.data.title = 123;
+
+		try {
+			const response = await SETUP_POST(makeSetupContext(db));
+			expect(response.status).toBe(200);
+			expect(await countPosts(db)).toBe(0);
+
+			const collections = await db
+				.selectFrom("_emdash_collections")
+				.select("slug")
+				.where("slug", "=", "posts")
+				.execute();
+			expect(collections).toHaveLength(1);
+		} finally {
+			post.data.title = originalTitle;
+		}
+	});
+
 	it.each([
 		["setup dev bypass", (database: Kysely<Database>) => GET(makeContext(database, "?content=0"))],
 		["auth dev bypass", (database: Kysely<Database>) => AUTH_GET(makeContext(database))],
