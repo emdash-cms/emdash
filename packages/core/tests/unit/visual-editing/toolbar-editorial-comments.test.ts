@@ -539,6 +539,37 @@ describe("editorial comments in the toolbar", () => {
 			expect(reopened.returnFocus === editor).toBe(true);
 		});
 
+		it("switches a popover showing one text's threads to the field's whole list from the badge", async () => {
+			const { popover } = stubPopover();
+			stubApi(() => listOf([TEXT_THREAD]));
+			mountPage(`<div id="editor">One fish</div>`);
+			announce(document.getElementById("editor")!);
+			const badge = await waitForTrigger("Comments on Body: 1 open");
+			document.dispatchEvent(
+				new CustomEvent("emdash:editorial-open", {
+					detail: {
+						collection: "posts",
+						id: "post-1",
+						field: "body",
+						threadId: "t-text",
+						threadIds: ["t-text"],
+					},
+				}),
+			);
+			await vi.waitFor(() => expect(popover.open).toHaveBeenCalledTimes(1));
+			const scoped = popover.open.mock.calls[0]![0] as OpenOptions & { threadIds?: string[] };
+			expect(scoped.threadIds).toEqual(["t-text"]);
+
+			badge.click();
+			await vi.waitFor(() => expect(popover.open).toHaveBeenCalledTimes(2));
+			const whole = popover.open.mock.calls[1]![0] as OpenOptions & { focusThreadId?: string };
+			expect(whole.focusThreadId).toBeNull();
+			expect(popover.close).not.toHaveBeenCalled();
+
+			badge.click();
+			await vi.waitFor(() => expect(popover.close).toHaveBeenCalledTimes(1));
+		});
+
 		it("doesn't load an entry again when its editor announces itself while the entry waits", async () => {
 			const pending: Array<() => void> = [];
 			const fetchMock = stubApi(

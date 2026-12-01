@@ -1725,6 +1725,8 @@ export function renderToolbar(config: ToolbarConfig): string {
   var commentLayer = null;
   var openCommentTarget = null;
   var openCommentThreadId = null;
+  // Whether the open popover shows only one text's threads or a draft, not the whole list.
+  var openCommentScoped = false;
   var openCommentToken = 0;
   var commentOpenCount = 0;
   var hoveredCommentTarget = null;
@@ -2133,7 +2135,8 @@ export function renderToolbar(config: ToolbarConfig): string {
     }
     loadCommentsPopover().then(
       function(popover) {
-        if (openCommentTarget === target) popover.close();
+        // A badge clicked while its popover shows one text's threads switches to the whole list.
+        if (openCommentTarget === target && !openCommentScoped) popover.close();
         else showComments(popover, target, null);
       },
       function() { openComments(target, null); }
@@ -2147,8 +2150,9 @@ export function renderToolbar(config: ToolbarConfig): string {
     }));
   }
 
-  // request: null for the badge, { threadId } to show one thread, or
-  // { draft: { anchor } } to start a thread on text in an inline editor.
+  // request: null for the badge, { threadId, threadIds } to show the threads on
+  // one text, marking threadId, or { draft: { anchor } } to start a thread on
+  // text in an inline editor.
   // Requests from an inline editor can add the text's position and, when
   // focus should move into the popover, the element to give it back to.
   function openComments(target, request) {
@@ -2174,6 +2178,7 @@ export function renderToolbar(config: ToolbarConfig): string {
     openCommentToken = token;
     openCommentTarget = target;
     openCommentThreadId = threadId;
+    openCommentScoped = Boolean(threadId || (request && request.draft));
     target.button.setAttribute("aria-expanded", "true");
     var annotation = target.annotation;
     var threads = threadsFor(annotation);
@@ -2197,6 +2202,7 @@ export function renderToolbar(config: ToolbarConfig): string {
       adminTarget: adminWindowName(annotation.collection, annotation.id),
       draft: request && request.draft ? request.draft : null,
       focusThreadId: threadId,
+      threadIds: threadId && request.threadIds ? request.threadIds : null,
       request: sendThreadRequest,
       onThreadChange: function(thread) { storeThread(annotation, thread); },
       onClose: function() {
@@ -2207,6 +2213,7 @@ export function renderToolbar(config: ToolbarConfig): string {
           openCommentToken = 0;
           openCommentTarget = null;
           openCommentThreadId = null;
+          openCommentScoped = false;
         }
         dispatchCommentsClosed(target);
       },
@@ -2328,6 +2335,9 @@ export function renderToolbar(config: ToolbarConfig): string {
       var request = detail.draft && detail.draft.anchor ? { draft: { anchor: detail.draft.anchor } } : { threadId: detail.threadId };
       if (detail.position && typeof detail.position.getBoundingClientRect === "function") request.position = detail.position;
       if (detail.returnFocus instanceof HTMLElement) request.returnFocus = detail.returnFocus;
+      if (Array.isArray(detail.threadIds)) {
+        request.threadIds = detail.threadIds.filter(function(id) { return typeof id === "string"; });
+      }
       openComments(target, request);
     });
     document.addEventListener("emdash:editorial-anchors-changed", function(e) {

@@ -94,6 +94,8 @@ export interface CommentsPopoverOptions {
 	draft?: { anchor: { type: string; field?: string; quote?: string } } | null;
 	/** A thread to scroll to and mark, opened from its highlight. Focus stays in the editor unless `returnFocus` is set. */
 	focusThreadId?: string | null;
+	/** Every thread on the same text as `focusThreadId`; the popover shows only these. */
+	threadIds?: string[] | null;
 	/** Sends a thread write and resolves to the thread it returns. */
 	request: (url: string, method: "POST" | "PATCH", payload: unknown) => Promise<CommentsThreadView>;
 	onThreadChange: (thread: CommentsThreadView) => void;
@@ -438,11 +440,14 @@ function CommentsPopover({
 	const [threads, setThreads] = React.useState(options.threads);
 	// Cleared once its thread is saved.
 	const [draft, setDraft] = React.useState(options.draft ?? null);
-	// Opened from text in an inline editor, the popover shows only that text's thread.
+	// Opened from text in an inline editor, the popover shows only that text's threads.
 	const scoped = Boolean(options.focusThreadId || options.draft);
-	const [shownIds, setShownIds] = React.useState<string[]>(() =>
-		options.focusThreadId ? [options.focusThreadId] : [],
-	);
+	const [shownIds, setShownIds] = React.useState<string[]>(() => {
+		if (!options.focusThreadId) return [];
+		const ids = new Set(options.threadIds ?? []);
+		ids.add(options.focusThreadId);
+		return [...ids];
+	});
 	const shownThreads = scoped ? threads.filter((thread) => shownIds.includes(thread.id)) : threads;
 	const draftQuote = draft?.anchor.type === "text" ? (draft.anchor.quote ?? "") : null;
 	const newCommentKey = `${options.threadsUrl} new ${options.field ?? ""}${draft ? ` ${JSON.stringify(draft.anchor)}` : ""}`;
@@ -504,8 +509,12 @@ function CommentsPopover({
 			return current.map((existing) => (existing.id === thread.id ? thread : existing));
 		});
 		options.onThreadChange(thread);
-		// Resolving the only thread shown leaves nothing to show.
-		if (scoped && thread.status !== "open") {
+		// Resolving the last thread shown leaves nothing to show.
+		if (
+			scoped &&
+			thread.status !== "open" &&
+			!shownThreads.some((shown) => shown.id !== thread.id)
+		) {
 			onDismiss();
 			return;
 		}
