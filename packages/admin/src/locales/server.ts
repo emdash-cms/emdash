@@ -209,24 +209,39 @@ function icuCountForms(message: string): Record<string, string> {
 
 /** The forms of a compiled plural message, or `null` if it has anything the toolbar can't fill in. */
 function compiledCountForms(message: unknown): Record<string, string> | null {
-	const plural: unknown = Array.isArray(message) && message.length === 1 ? message[0] : null;
-	if (!Array.isArray(plural)) return null;
-	const [count, type, cases]: unknown[] = plural;
-	if (type !== "plural" || typeof cases !== "object" || cases === null) return null;
+	if (!Array.isArray(message)) return null;
+	const parts: unknown[] = message;
+	const at = parts.findIndex((part) => Array.isArray(part) && part[1] === "plural");
+	const plural = parts[at];
+	if (
+		!Array.isArray(plural) ||
+		parts.some((part, index) => index !== at && typeof part !== "string")
+	) {
+		return null;
+	}
+	const before = parts.slice(0, at).join("");
+	const after = parts.slice(at + 1).join("");
+	const [count, , cases]: unknown[] = plural;
+	if (typeof cases !== "object" || cases === null) return null;
 	const forms: Record<string, string> = {};
 	for (const [key, tokens] of Object.entries(cases)) {
 		// Skips `offset`, the only entry that isn't a form.
 		if (!Array.isArray(tokens)) continue;
-		let text = "";
+		let text = before;
 		for (const token of tokens) {
 			if (typeof token === "string") text += token === "#" ? "{count}" : token;
 			else if (Array.isArray(token) && token.length === 1 && typeof token[0] === "string") {
 				text += token[0] === count ? "{count}" : `{${token[0]}}`;
 			} else return null;
 		}
-		forms[EXACT_COUNT_RE.test(key) ? `=${key}` : key] = text;
+		forms[EXACT_COUNT_RE.test(key) ? `=${key}` : key] = text + after;
 	}
 	return forms;
+}
+
+function sameForms(a: Record<string, string>, b: Record<string, string>): boolean {
+	const keys = Object.keys(a);
+	return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
 }
 
 function resolveToolbarCountMessage(
@@ -234,11 +249,15 @@ function resolveToolbarCountMessage(
 	descriptor: MessageDescriptor,
 	locale: string,
 ): VisualEditingCountLabel {
+	const source = icuCountForms(descriptor.message ?? "");
 	const translated = descriptor.id ? messages[descriptor.id] : undefined;
 	const forms =
 		typeof translated === "string" ? icuCountForms(translated) : compiledCountForms(translated);
-	if (forms?.other !== undefined) return { locale, forms };
-	return { locale: DEFAULT_LOCALE, forms: icuCountForms(descriptor.message ?? "") };
+	// An untranslated message compiles to the English source, whose forms follow English plural rules.
+	if (forms?.other === undefined || sameForms(forms, source)) {
+		return { locale: DEFAULT_LOCALE, forms: source };
+	}
+	return { locale, forms };
 }
 
 export function translateVisualEditingToolbarLabels(

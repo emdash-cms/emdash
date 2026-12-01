@@ -201,6 +201,46 @@ describe("visual editing toolbar localization", () => {
 		});
 	});
 
+	it("counts in English while the catalog holds the untranslated English source", () => {
+		const english = [
+			[
+				"count",
+				"plural",
+				{
+					offset: undefined,
+					one: ["Show ", "#", " more reply"],
+					other: ["Show ", "#", " more replies"],
+				},
+			],
+		];
+		expect(
+			translateVisualEditingToolbarLabels({ "visualEditing.showMoreReplies": english }, "ru")
+				.showMoreReplies,
+		).toEqual({
+			locale: "en",
+			forms: { one: "Show {count} more reply", other: "Show {count} more replies" },
+		});
+	});
+
+	it("keeps the text a translation puts around its plural", () => {
+		const around = [
+			"Mostrar ",
+			[
+				"count",
+				"plural",
+				{ offset: undefined, one: ["#", " respuesta"], other: ["#", " respuestas"] },
+			],
+			" más",
+		];
+		expect(
+			translateVisualEditingToolbarLabels({ "visualEditing.showMoreReplies": around }, "es")
+				.showMoreReplies,
+		).toEqual({
+			locale: "es",
+			forms: { one: "Mostrar {count} respuesta más", other: "Mostrar {count} respuestas más" },
+		});
+	});
+
 	it("reads a count label kept as ICU text, and counts in English when it holds more than text", () => {
 		const text = "{count, plural, =0 {Nada} one {Ver # respuesta} other {Ver # respuestas}}";
 		expect(
