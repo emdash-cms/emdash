@@ -31,7 +31,10 @@ export const EDITORIAL_EVENTS = {
 	start: "emdash:editorial-comments-start",
 	/** Toolbar → editor: `{ collection, id, field, threads, labels }`, the field's open threads. */
 	threads: "emdash:editorial-threads",
-	/** Editor → toolbar: `{ collection, id, field, threadId }` or `{ ..., draft: { anchor } }`. */
+	/**
+	 * Editor → toolbar: `{ collection, id, field, threadId, threadIds }`, where `threadIds`
+	 * holds every thread on the same text, or `{ ..., draft: { anchor } }`.
+	 */
 	open: "emdash:editorial-open",
 	/** Toolbar → editor: `{ collection, id, field }` when its popover closes. */
 	closed: "emdash:editorial-closed",
@@ -175,7 +178,7 @@ export function useInlineEditorialComments({
 
 	const dispatchOpen = React.useCallback(
 		(
-			request: { threadId: string } | { draft: { anchor: EditorialAnchor } },
+			request: { threadId: string; threadIds: string[] } | { draft: { anchor: EditorialAnchor } },
 			range: { from: number; to: number },
 			takeFocus: boolean,
 		) => {
@@ -212,14 +215,24 @@ export function useInlineEditorialComments({
 	const openThread = React.useCallback(
 		(threadId: string, takeFocus: boolean) => {
 			if (!editor || editor.isDestroyed) return;
-			const highlight = getEditorialHighlights(editor.state).find(
-				(candidate) => candidate.threadId === threadId,
-			);
+			const highlights = getEditorialHighlights(editor.state);
+			const highlight = highlights.find((candidate) => candidate.threadId === threadId);
+			// Threads on the same text share one highlight, so the popover shows them all.
+			const threadIds = highlight
+				? highlights
+						.filter(
+							(candidate) =>
+								candidate.kind === highlight.kind &&
+								candidate.from === highlight.from &&
+								candidate.to === highlight.to,
+						)
+						.map((candidate) => candidate.threadId)
+				: [threadId];
 			setEditorialHighlights(editor.state, editor.view.dispatch, {
 				activeThreadId: threadId,
 				pending: null,
 			});
-			dispatchOpen({ threadId }, highlight ?? editor.state.selection, takeFocus);
+			dispatchOpen({ threadId, threadIds }, highlight ?? editor.state.selection, takeFocus);
 		},
 		[dispatchOpen, editor],
 	);
@@ -229,9 +242,14 @@ export function useInlineEditorialComments({
 		const { selection } = editor.state;
 		if (selection.empty) {
 			const caret = selection.from;
-			const highlight = getEditorialHighlights(editor.state).find(
-				(candidate) => caret > candidate.from && caret < candidate.to,
-			);
+			// The shortest highlight under the caret, as a click picks, so nested text wins.
+			let highlight: EditorialHighlight | null = null;
+			for (const candidate of getEditorialHighlights(editor.state)) {
+				if (caret <= candidate.from || caret >= candidate.to) continue;
+				if (!highlight || candidate.to - candidate.from < highlight.to - highlight.from) {
+					highlight = candidate;
+				}
+			}
 			if (highlight) {
 				setNotice(null);
 				openThread(highlight.threadId, true);

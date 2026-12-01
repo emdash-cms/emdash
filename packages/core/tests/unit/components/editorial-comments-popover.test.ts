@@ -535,6 +535,57 @@ describe("editorial comments popover", () => {
 		expect(request).not.toHaveBeenCalled();
 	});
 
+	it("shows every thread on the text it was opened from, and stays open until the last is resolved", async () => {
+		Element.prototype.scrollIntoView = () => {};
+		const onClose = vi.fn();
+		const request = vi.fn(async (url: string) =>
+			url.endsWith("/t-2")
+				? thread("t-2", { anchor: TEXT_ANCHOR, status: "resolved" })
+				: thread("t-3", { anchor: TEXT_ANCHOR, status: "resolved" }),
+		);
+		await act(async () =>
+			handle.open({
+				anchor,
+				title: "Comments on Body",
+				field: "body",
+				threads: [
+					thread("t-1"),
+					thread("t-2", { anchor: TEXT_ANCHOR }),
+					thread("t-3", { anchor: TEXT_ANCHOR }),
+				],
+				loadFailed: false,
+				labels: LABELS,
+				threadsUrl: THREADS_URL,
+				adminUrl: "/_emdash/admin/content/posts/post-1",
+				adminTarget: "emdash-admin-posts/post-1",
+				focusThreadId: "t-2",
+				threadIds: ["t-2", "t-3"],
+				request,
+				onThreadChange: vi.fn(),
+				onClose,
+			}),
+		);
+		await vi.waitFor(() => expect(dialog()).toBeTruthy());
+		const shown = () =>
+			Array.from(dialog().querySelectorAll(".emdash-comments-thread"), (item) =>
+				item.querySelector("a")!.getAttribute("href"),
+			);
+		expect(shown()).toEqual([
+			"/_emdash/admin/content/posts/post-1?thread=t-2",
+			"/_emdash/admin/content/posts/post-1?thread=t-3",
+		]);
+
+		const first = dialog().querySelector<HTMLElement>(".emdash-comments-thread")!;
+		await act(async () => button("Resolve", first).click());
+		expect(shown()).toEqual(["/_emdash/admin/content/posts/post-1?thread=t-3"]);
+		expect(onClose).not.toHaveBeenCalled();
+
+		await act(async () => button("Resolve").click());
+		expect(document.querySelector('[role="dialog"]')).toBeNull();
+		expect(onClose).toHaveBeenCalledTimes(1);
+		delete (Element.prototype as Partial<Element>).scrollIntoView;
+	});
+
 	it("shows only the thread opened from its highlight, and leaves focus where it was", async () => {
 		const scrolled: Element[] = [];
 		Element.prototype.scrollIntoView = function (this: Element) {

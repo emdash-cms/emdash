@@ -93,7 +93,7 @@ describe("inline editor comments", () => {
 		vi.unstubAllGlobals();
 	});
 
-	async function mount() {
+	async function mount(threads: unknown[] = [fishThread]) {
 		await act(async () => {
 			root.render(
 				React.createElement(InlinePortableTextEditor, {
@@ -112,7 +112,7 @@ describe("inline editor comments", () => {
 						collection: "posts",
 						id: "post-1",
 						field: "body",
-						threads: [fishThread],
+						threads,
 						labels: LABELS,
 					},
 				}),
@@ -222,5 +222,56 @@ describe("inline editor comments", () => {
 		expect((detail.position as { contextElement?: Element }).contextElement === editable).toBe(
 			true,
 		);
+	});
+
+	async function pressShortcut(editable: HTMLElement, editor: TestEditor, caret: number) {
+		const opened: Array<Record<string, unknown>> = [];
+		const onOpen = (event: Event) => opened.push((event as CustomEvent).detail);
+		document.addEventListener("emdash:editorial-open", onOpen);
+		await act(async () => editor.commands.setTextSelection(caret));
+		await act(async () => {
+			editable.dispatchEvent(
+				new KeyboardEvent("keydown", {
+					key: "m",
+					code: "KeyM",
+					ctrlKey: true,
+					altKey: true,
+					bubbles: true,
+					cancelable: true,
+				}),
+			);
+		});
+		document.removeEventListener("emdash:editorial-open", onOpen);
+		return opened;
+	}
+
+	it("opens the inner thread from the shortcut when one thread's text is inside another's", async () => {
+		const sentence = {
+			...fishThread,
+			id: "t-sentence",
+			anchor: {
+				...fishThread.anchor,
+				start: 0,
+				end: 9,
+				quote: "One fish.",
+				prefix: "",
+				suffix: "",
+			},
+		};
+		const { editable, editor } = await mount([sentence, fishThread]);
+
+		const opened = await pressShortcut(editable, editor, 6);
+
+		expect(opened.map((detail) => detail.threadId)).toEqual(["t-fish"]);
+	});
+
+	it("opens every thread on the same text together", async () => {
+		const second = { ...fishThread, id: "t-fish-2" };
+		const { editable, editor } = await mount([fishThread, second]);
+
+		const opened = await pressShortcut(editable, editor, 6);
+
+		expect(opened).toHaveLength(1);
+		expect(opened[0]!.threadIds).toEqual(["t-fish", "t-fish-2"]);
 	});
 });
