@@ -240,6 +240,7 @@ async function getRuntime(
 	config: EmDashConfig,
 	migrationMode: RuntimeMigrationMode,
 	initTimings?: Array<{ name: string; dur: number; desc?: string }>,
+	cache?: APIContext["cache"],
 ): Promise<EmDashRuntime> {
 	// Waiters poll rather than awaiting the initializing request's promise —
 	// workerd flags cross-request promise resolution (warnings + potential
@@ -249,7 +250,7 @@ async function getRuntime(
 	// failing that, the stale lock is reclaimed after a deadline instead of
 	// hanging every subsequent request in the isolate until eviction.
 	const holder = getRuntimeHolder();
-	return initWithLock(
+	const instance = await initWithLock(
 		holder.lock,
 		() => {
 			if (holder.closed) throw new Error("EmDash dev server has closed");
@@ -288,6 +289,11 @@ async function getRuntime(
 			anchor: (promise) => after(() => promise),
 		},
 	);
+	if (virtualCreateScheduler && cache?.enabled) {
+		// The timer scheduler needs the active provider's cache handle outside requests.
+		instance.setPluginContentCacheInvalidator((tags) => cache.invalidate({ tags }));
+	}
+	return instance;
 }
 
 /**
@@ -819,6 +825,25 @@ function canReuseAnonymousRender(context: APIContext): boolean {
 	return true;
 }
 
+interface HostLocals {
+	netlify?: { context?: { waitUntil?: unknown } };
+	waitUntil?: unknown;
+}
+
+/**
+ * The per-request lifetime extender on `locals`: Netlify's
+ * `locals.netlify.context`, or `locals.waitUntil` set by a site's own
+ * middleware.
+ */
+function localsWaitUntil(locals: object): ((promise: Promise<unknown>) => void) | undefined {
+	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- host-specific fields that App.Locals does not declare
+	const host = locals as HostLocals;
+	const netlify = host.netlify?.context;
+	if (typeof netlify?.waitUntil === "function") return netlify.waitUntil.bind(netlify);
+	if (typeof host.waitUntil === "function") return host.waitUntil.bind(locals);
+	return undefined;
+}
+
 export const onRequest = defineMiddleware(async (context, next) => {
 	const { request, locals, cookies } = context;
 	const url = context.url;
@@ -898,7 +923,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			(request.headers.get("authorization") ?? "").toLowerCase().startsWith("bearer ");
 		const isWrite = request.method !== "GET" && request.method !== "HEAD";
 		const isAuthenticated = !!sessionUser || hasBearerAuth;
-		const endedAuthenticated = () => requestEndedAuthenticated(isAuthenticated, cookies);
+		// The Bearer header is unverified here and only steers connection
+		// routing. Per-request state that commit() returns to the client is
+		// only for callers the auth middleware resolved into `locals.user`.
+		const endedAuthenticated = () =>
+			requestEndedAuthenticated(!!sessionUser || !!locals.user, cookies);
 		const canUseCachedBinding =
 			!isAuthenticated &&
 			!isWrite &&
@@ -927,7 +956,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			// requests hit the cached runtime and leave this empty.
 			const initSubTimings: Array<{ name: string; dur: number; desc?: string }> = [];
 			const runtimeInitStart = performance.now();
-			const runtimeInit = config ? getRuntime(config, migrationMode, initSubTimings) : undefined;
+			const runtimeInit = config
+				? getRuntime(
+						config,
+						migrationMode,
+						initSubTimings,
+						context.isPrerendered ? undefined : context.cache,
+					)
+				: undefined;
 			// Awaited below unless the probe fails; then it settles in the background.
 			runtimeInit?.catch(() => {});
 
@@ -1119,7 +1155,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				// instance and `initSubTimings` stays empty.
 				const initSubTimings: Array<{ name: string; dur: number; desc?: string }> = [];
 				let t0 = performance.now();
-				const runtime = await getRuntime(config, migrationMode, initSubTimings);
+				const runtime = await getRuntime(
+					config,
+					migrationMode,
+					initSubTimings,
+					context.isPrerendered ? undefined : context.cache,
+				);
 				const installedPluginId = publicPath.startsWith("/_emdash/api/plugins/")
 					? publicPath.slice("/_emdash/api/plugins/".length).split("/")[0]
 					: undefined;
@@ -1157,6 +1198,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 					handleContentPermanentDelete: runtime.handleContentPermanentDelete.bind(runtime),
 					handleContentCountTrashed: runtime.handleContentCountTrashed.bind(runtime),
 					handleContentGetIncludingTrashed: runtime.handleContentGetIncludingTrashed.bind(runtime),
+					handleContentGetForWrite: runtime.handleContentGetForWrite.bind(runtime),
+					handleContentGetById: runtime.handleContentGetById.bind(runtime),
 
 					// Duplicate handler
 					handleContentDuplicate: runtime.handleContentDuplicate.bind(runtime),
@@ -1325,10 +1368,15 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				timings.push({ name: "render", dur: performance.now() - t0, desc: "Page render" });
 				timings.push({ name: "mw", dur: performance.now() - mwStart, desc: "Total middleware" });
 				pushMetricsTimings(timings, metrics);
+				// Some API routes give the same answer whether or not a record
+				// exists; query counts and durations would differ, so API
+				// responses only carry timings in dev.
+				const isApiRoute = publicPath.startsWith("/_emdash/api");
+				const exposedTimings = import.meta.env.DEV || !isApiRoute ? timings : undefined;
 				// Server-Timing only sees pre-stream queries; the stream-end
 				// wrapper (instrumentation-gated, no-op otherwise) emits the
 				// final counters once the body finishes streaming.
-				return wrapBodyForStreamMetrics(finalizeResponse(response, timings));
+				return wrapBodyForStreamMetrics(finalizeResponse(response, exposedTimings));
 			};
 
 			if (scoped) {
@@ -1365,7 +1413,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	};
 
 	try {
-		const response = await runWithContext({ editMode: false, queryRecorder, metrics }, run);
+		const response = await runWithContext(
+			{ editMode: false, queryRecorder, metrics, hostWaitUntil: () => localsWaitUntil(locals) },
+			run,
+		);
 		applyBuildValidator(context);
 		keepUnsharedResponsesOutOfRouteCache(context, response);
 		return response;
