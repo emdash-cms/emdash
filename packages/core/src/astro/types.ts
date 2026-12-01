@@ -189,6 +189,8 @@ export interface EmDashManifest {
 	signupEnabled?: boolean;
 	/** Whether the site is in staging (hidden from search engines). */
 	staging?: boolean;
+	/** Astro's `base` without its trailing slash, `""` at the root. Public site links start with it. */
+	basePath?: string;
 	/** Whether this host runs co-editing rooms. When false, the editor doesn't ask to join one. */
 	coEditing?: boolean;
 	/**
@@ -354,7 +356,10 @@ export interface EmDashHandlers {
 		},
 	) => Promise<HandlerResponse>;
 
-	handleContentAuthors: (collection: string) => Promise<HandlerResponse>;
+	handleContentAuthors: (
+		collection: string,
+		options?: { includeEmail?: boolean },
+	) => Promise<HandlerResponse>;
 
 	handleContentGet: (
 		collection: string,
@@ -441,6 +446,19 @@ export interface EmDashHandlers {
 	) => Promise<HandlerResponse>;
 
 	handleContentGetIncludingTrashed: (collection: string, id: string) => Promise<HandlerResponse>;
+
+	handleContentGetForWrite: (
+		collection: string,
+		id: string,
+		locale?: string,
+		options?: { includeTrashed?: boolean },
+	) => Promise<HandlerResponse<ContentResponse & { item: Record<string, unknown> }>>;
+
+	/** Looks up by id only, never by slug. */
+	handleContentGetById: (
+		collection: string,
+		id: string,
+	) => Promise<HandlerResponse<{ item: { id: string; authorId: string | null } }>>;
 
 	handleContentDuplicate: (
 		collection: string,
