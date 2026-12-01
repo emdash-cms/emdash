@@ -55,8 +55,14 @@ export function isHeadingUrl(url: string | null | undefined): boolean {
 	return trimmed === "" || trimmed === "#";
 }
 
+/** The fields of a menu item that decide what it links to. */
+export type MenuItemLinkFields = Pick<
+	MenuItem,
+	"type" | "referenceCollection" | "referenceId" | "customUrl" | "target"
+>;
+
 /** The collection and id a content menu item points at, if it points at one. */
-function getContentReference(item: MenuItem): { collection: string; id: string } | null {
+function getContentReference(item: MenuItemLinkFields): { collection: string; id: string } | null {
 	if (!item.referenceId) return null;
 	if (item.type === "page" || item.type === "post") {
 		return { collection: item.referenceCollection || `${item.type}s`, id: item.referenceId };
@@ -67,7 +73,7 @@ function getContentReference(item: MenuItem): { collection: string; id: string }
 	return null;
 }
 
-export function getMenuItemKind(item: MenuItem): MenuItemKind {
+export function getMenuItemKind(item: MenuItemLinkFields): MenuItemKind {
 	if (item.type === "custom") return isHeadingUrl(item.customUrl) ? "heading" : "link";
 	if (item.type === "taxonomy") return "term";
 	if (item.type === "collection" && !item.referenceId) return "archive";
@@ -150,7 +156,7 @@ interface TermMatch {
 }
 
 /** Finds the term a taxonomy item points at. Older items don't record their taxonomy. */
-function useTermMatch(item: MenuItem, locale?: string) {
+function useTermMatch(item: MenuItemLinkFields, locale?: string) {
 	const defs = useTaxonomyDefs(locale);
 	const enabled = item.type === "taxonomy" && !!item.referenceId && defs.length > 0;
 	const candidates = item.referenceCollection
@@ -200,7 +206,7 @@ async function fetchTrashedIds(collection: string, locale?: string) {
 	return ids;
 }
 
-function useContentMatch(item: MenuItem, locale?: string) {
+function useContentMatch(item: MenuItemLinkFields, locale?: string) {
 	const reference = getContentReference(item);
 	const entry = useQuery({
 		queryKey: ["menu-item-entry", reference?.collection, reference?.id, locale],
@@ -246,7 +252,7 @@ export interface MenuItemTarget {
 }
 
 /** Resolves what a raw menu item row links to, for display in the admin only. */
-export function useMenuItemTarget(item: MenuItem, locale?: string): MenuItemTarget {
+export function useMenuItemTarget(item: MenuItemLinkFields, locale?: string): MenuItemTarget {
 	const { t } = useLingui();
 	const manifest = useManifest();
 	const kind = getMenuItemKind(item);

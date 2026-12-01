@@ -99,6 +99,20 @@ describe("menu schemas", () => {
 			const result = updateMenuItemBody.safeParse({ custom_url: "/x" });
 			expect(result.success).toBe(false);
 		});
+
+		it("accepts a new link target and a cleared URL", () => {
+			const result = updateMenuItemBody.safeParse({
+				type: "page",
+				referenceCollection: "pages",
+				referenceId: "01PAGE",
+				customUrl: null,
+			});
+			expect(result.success).toBe(true);
+		});
+
+		it("rejects an unknown type on update", () => {
+			expect(updateMenuItemBody.safeParse({ type: "link" }).success).toBe(false);
+		});
 	});
 });
 

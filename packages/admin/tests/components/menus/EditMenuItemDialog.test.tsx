@@ -80,7 +80,7 @@ describe("EditMenuItemDialog", () => {
 	it("turns a heading into a link when a URL is entered", async () => {
 		const { dialog, onClose } = await renderDialog(heading);
 
-		const url = dialog.getByRole("textbox", { name: "URL" });
+		const url = dialog.getByRole("combobox", { name: "Link" });
 		await expect.element(url).toHaveValue("");
 		await url.fill(" /resources ");
 		await dialog.getByRole("button", { name: "Save" }).click();
@@ -109,7 +109,7 @@ describe("EditMenuItemDialog", () => {
 	it("refuses an unsafe URL on a heading", async () => {
 		const { dialog } = await renderDialog(heading);
 
-		const url = dialog.getByRole("textbox", { name: "URL" });
+		const url = dialog.getByRole("combobox", { name: "Link" });
 		await url.fill("javascript:alert(1)");
 		await dialog.getByRole("button", { name: "Save" }).click();
 
@@ -121,7 +121,7 @@ describe("EditMenuItemDialog", () => {
 	it("still requires a URL on a link", async () => {
 		const { dialog } = await renderDialog(link);
 
-		const url = dialog.getByRole("textbox", { name: "URL", exact: true });
+		const url = dialog.getByRole("combobox", { name: "Link" });
 		await url.fill("");
 		await dialog.getByRole("button", { name: "Save" }).click();
 

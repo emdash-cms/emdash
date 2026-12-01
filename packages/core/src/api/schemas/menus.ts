@@ -59,7 +59,11 @@ export const createMenuItemBody = z
 export const updateMenuItemBody = z
 	.object({
 		label: z.string().min(1).optional(),
-		customUrl: safeHref.optional(),
+		/** Changes what the item links to, together with the reference and URL fields. */
+		type: menuItemTypeEnum.optional(),
+		referenceCollection: z.string().min(1).nullish(),
+		referenceId: z.string().min(1).nullish(),
+		customUrl: safeHref.nullish(),
 		target: z.string().optional(),
 		titleAttr: z.string().optional(),
 		cssClasses: z.string().optional(),

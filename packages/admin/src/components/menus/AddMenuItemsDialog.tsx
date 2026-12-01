@@ -30,6 +30,7 @@ import { useDebouncedValue } from "../../lib/hooks.js";
 import { cn } from "../../lib/utils.js";
 import { ContentStatusLabel } from "../ContentStatusBadge.js";
 import { DialogError, getMutationError } from "../DialogError.js";
+import { LinkField } from "./LinkField.js";
 import { labelProblem, urlProblem } from "./menu-item-form.js";
 import {
 	entryPath,
@@ -40,6 +41,7 @@ import {
 	useManifest,
 	useTaxonomyDefs,
 } from "./menu-item-target.js";
+import { contentItemType, type MenuLink } from "./menu-link.js";
 import { flattenMenu, INDENT_WIDTH, MAX_DEPTH } from "./menu-tree.js";
 
 const SOURCE_STORAGE_KEY = "emdash:menus:add-source";
@@ -55,7 +57,7 @@ interface Row {
 }
 
 /** An item waiting in the dialog to be created. */
-type Staged = Pick<Row, "key" | "title" | "input">;
+type Staged = Pick<Row, "key" | "title" | "detail" | "input">;
 
 function readStoredSource(): string | null {
 	try {
@@ -71,10 +73,6 @@ function storeSource(source: string) {
 	} catch {
 		// Private browsing can refuse storage; the source just isn't remembered.
 	}
-}
-
-function contentItemType(collection: string) {
-	return collection === "pages" ? "page" : collection === "posts" ? "post" : "collection";
 }
 
 /** Keys for what the menu already links to, matched against the picker's rows. */
@@ -234,7 +232,7 @@ export function AddMenuItemsDialog({
 	const [staged, setStaged] = React.useState<Staged[]>([]);
 	const [parentId, setParentId] = React.useState(initialParentId ?? TOP_LEVEL);
 	const [customLabel, setCustomLabel] = React.useState("");
-	const [customUrl, setCustomUrl] = React.useState("");
+	const [customLink, setCustomLink] = React.useState<MenuLink>({ kind: "url", url: "" });
 	const [customSubmitted, setCustomSubmitted] = React.useState(false);
 	const customCounter = React.useRef(0);
 	const [focusOnOpen, setFocusOnOpen] = React.useState(focusesFieldOnOpen);
@@ -357,29 +355,40 @@ export function AddMenuItemsDialog({
 	const isCustomSource = sourceKind === "custom" || sourceKind === "heading";
 	const customProblems = {
 		label: labelProblem(customLabel),
-		url: sourceKind === "custom" ? urlProblem(customUrl) : undefined,
+		url:
+			sourceKind === "custom" && customLink.kind === "url" ? urlProblem(customLink.url) : undefined,
 	};
 	const customErrors: Partial<typeof customProblems> = customSubmitted ? customProblems : {};
 	/** A link or heading typed into the fields but not yet added to the list. */
+	const typedLink = customLink.kind === "target" || customLink.url.trim() !== "";
 	const typedCustom =
-		isCustomSource &&
-		(customLabel.trim() !== "" || (sourceKind === "custom" && customUrl.trim() !== ""));
+		isCustomSource && (customLabel.trim() !== "" || (sourceKind === "custom" && typedLink));
 
 	/** Clears the typed fields into an item to stage. */
 	const clearCustom = (): Staged => {
 		customCounter.current += 1;
 		const label = customLabel.trim();
-		const url = customUrl.trim();
+		const link = customLink;
 		setCustomLabel("");
-		setCustomUrl("");
+		setCustomLink({ kind: "url", url: "" });
 		setCustomSubmitted(false);
+		const key = `${sourceKind}:${customCounter.current}`;
+		if (sourceKind !== "custom") return { key, title: label, input: { type: "custom", label } };
+		if (link.kind === "url") {
+			const url = link.url.trim();
+			return { key, title: label, detail: url, input: { type: "custom", label, customUrl: url } };
+		}
+		const { type, referenceCollection, referenceId, detail } = link.target;
 		return {
-			key: `${sourceKind}:${customCounter.current}`,
+			key,
 			title: label,
-			input:
-				sourceKind === "custom"
-					? { type: "custom", label, customUrl: url }
-					: { type: "custom", label },
+			detail,
+			input: {
+				type,
+				label,
+				referenceCollection: referenceCollection ?? undefined,
+				referenceId: referenceId ?? undefined,
+			},
 		};
 	};
 
@@ -472,7 +481,7 @@ export function AddMenuItemsDialog({
 
 	const saving = addMutation.isPending;
 	const count = staged.length + (typedCustom ? 1 : 0);
-	const unsaved = staged.length > 0 || customLabel !== "" || customUrl !== "";
+	const unsaved = staged.length > 0 || customLabel !== "" || typedLink;
 	const stagedHere = staged.filter((entry) => entry.key.startsWith(`${sourceKind}:`));
 
 	return (
@@ -525,35 +534,32 @@ export function AddMenuItemsDialog({
 										onSubmit={stageCustom}
 										className="grid gap-4"
 									>
-										<div
-											className={cn(
-												"grid items-start gap-3",
-												sourceKind === "custom" && "sm:grid-cols-2",
-											)}
-										>
-											<Input
-												ref={labelRef}
-												label={t`Label`}
-												autoFocus={focusOnOpen}
-												value={customLabel}
+										<Input
+											ref={labelRef}
+											label={t`Label`}
+											autoFocus={focusOnOpen}
+											value={customLabel}
+											disabled={saving}
+											onChange={(event) => setCustomLabel(event.target.value)}
+											error={customErrors.label && t(customErrors.label)}
+											aria-invalid={customErrors.label ? true : undefined}
+										/>
+										{sourceKind === "custom" && (
+											<LinkField
+												label={t`Link`}
+												link={customLink}
+												onChange={(link) => {
+													if (link.kind === "target" && customLabel.trim() === "") {
+														setCustomLabel(link.target.title);
+													}
+													setCustomLink(link);
+												}}
+												locale={menuLocale}
 												disabled={saving}
-												onChange={(event) => setCustomLabel(event.target.value)}
-												error={customErrors.label && t(customErrors.label)}
-												aria-invalid={customErrors.label ? true : undefined}
+												openable={false}
+												error={customErrors.url && t(customErrors.url)}
 											/>
-											{sourceKind === "custom" && (
-												<Input
-													dir="ltr"
-													label={t`URL`}
-													placeholder={t`https://example.com or /about`}
-													value={customUrl}
-													disabled={saving}
-													onChange={(event) => setCustomUrl(event.target.value)}
-													error={customErrors.url && t(customErrors.url)}
-													aria-invalid={customErrors.url ? true : undefined}
-												/>
-											)}
-										</div>
+										)}
 										<div>
 											<Button
 												type="submit"
@@ -570,11 +576,7 @@ export function AddMenuItemsDialog({
 											{stagedHere.map((entry) => (
 												<PickRow
 													key={entry.key}
-													row={{
-														key: entry.key,
-														title: entry.title,
-														detail: entry.input.customUrl,
-													}}
+													row={{ key: entry.key, title: entry.title, detail: entry.detail }}
 													checked
 													disabled={saving}
 													onToggle={() => toggle(entry)}

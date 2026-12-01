@@ -58,6 +58,7 @@ vi.mock("../../src/lib/api", async () => {
 		fetchTrashedContent: vi.fn(),
 		fetchTaxonomyDefs: vi.fn(),
 		fetchTerms: vi.fn(),
+		fetchRedirects: vi.fn(),
 		createMenuItem: vi.fn(),
 		updateMenuItem: vi.fn().mockResolvedValue({}),
 		deleteMenuItem: vi.fn().mockResolvedValue(undefined),
@@ -229,6 +230,7 @@ describe("MenuEditor rows", () => {
 			},
 		]);
 		vi.mocked(api.fetchContentList).mockResolvedValue({ items: [entries.pricing!] });
+		vi.mocked(api.fetchRedirects).mockResolvedValue({ items: [] });
 		vi.mocked(api.createMenuItem).mockResolvedValue(rows[0]!);
 	});
 
@@ -314,11 +316,11 @@ describe("MenuEditor rows", () => {
 
 		await screen.getByRole("button", { name: "WIP", exact: true }).click();
 		const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
-		await expect.element(dialog.getByText("Links to")).toBeVisible();
+		await expect.element(dialog.getByRole("group", { name: "Link" })).toBeVisible();
 		await expect.element(dialog.getByText("Work in progress")).toBeVisible();
 		await expect.element(dialog.getByText("/blog/work-in-progress")).toBeVisible();
 		await expect.element(dialog.getByText("Draft", { exact: true })).toBeVisible();
-		expect(dialog.getByRole("textbox", { name: "URL" }).query()).toBeNull();
+		expect(dialog.getByRole("combobox", { name: "Link" }).query()).toBeNull();
 		await expect.element(dialog.getByRole("switch", { name: "Open in new tab" })).toBeVisible();
 		await expect.element(dialog.getByRole("textbox", { name: "Label" })).toHaveFocus();
 		await expect
@@ -403,7 +405,7 @@ describe("MenuEditor rows", () => {
 
 		await screen.getByRole("button", { name: "Resources", exact: true }).click();
 		const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
-		await expect.element(dialog.getByRole("textbox", { name: "URL" })).toHaveValue("");
+		await expect.element(dialog.getByRole("combobox", { name: "Link" })).toHaveValue("");
 		expect(dialog.getByRole("switch", { name: "Open in new tab" }).query()).toBeNull();
 	});
 
@@ -425,6 +427,163 @@ describe("MenuEditor rows", () => {
 				{ locale: "en" },
 			),
 		);
+	});
+
+	function withLinks(...links: Array<[id: string, label: string, url: string]>) {
+		vi.mocked(api.fetchMenu).mockResolvedValue({
+			...menu,
+			items: [
+				...menu.items,
+				...links.map(([id, label, url], index) =>
+					menuItem(id, label, { customUrl: url, sortOrder: menu.items.length + index }),
+				),
+			],
+		});
+	}
+
+	it("offers to link a typed URL to the page it already goes to", async () => {
+		withLinks(["20", "Our pricing", "/pricing/"]);
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Our pricing", exact: true }).click();
+		const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
+		await expect
+			.element(dialog.getByText("This URL goes to Pricing.", { exact: false }))
+			.toBeVisible();
+		await dialog.getByRole("button", { name: "Link to it" }).click();
+		await expect.element(dialog.getByRole("group", { name: "Link" })).toHaveTextContent(/Pricing/);
+		await dialog.getByRole("button", { name: "Save" }).click();
+
+		await vi.waitFor(() =>
+			expect(api.updateMenuItem).toHaveBeenCalledWith(
+				"main-menu",
+				"20",
+				expect.objectContaining({
+					label: "Our pricing",
+					type: "page",
+					referenceCollection: "pages",
+					referenceId: "pricing",
+					customUrl: null,
+				}),
+				{ locale: "en" },
+			),
+		);
+	});
+
+	it("follows a redirect to find what a typed URL goes to", async () => {
+		withLinks(["20", "Plans", "/plans"]);
+		vi.mocked(api.fetchRedirects).mockResolvedValue({
+			items: [
+				{
+					id: "r1",
+					source: "/plans",
+					destination: "/pricing",
+					type: 301,
+					isPattern: false,
+					enabled: true,
+				} as Awaited<ReturnType<typeof api.fetchRedirects>>["items"][number],
+			],
+		});
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Plans", exact: true }).click();
+		const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
+		await expect
+			.element(dialog.getByText("This URL goes to Pricing.", { exact: false }))
+			.toBeVisible();
+	});
+
+	it("offers nothing for a URL with a query, or one on another site", async () => {
+		withLinks(["20", "Sale", "/pricing?sale=1"]);
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Sale", exact: true }).click();
+		let dialog = screen.getByRole("dialog", { name: "Edit menu item" });
+		await expect
+			.element(dialog.getByRole("combobox", { name: "Link" }))
+			.toHaveValue("/pricing?sale=1");
+		await new Promise((resolve) => setTimeout(resolve, 400));
+		expect(dialog.getByRole("button", { name: "Link to it" }).query()).toBeNull();
+		await dialog.getByRole("button", { name: "Cancel" }).click();
+
+		await screen.getByRole("button", { name: "Docs", exact: true }).click();
+		dialog = screen.getByRole("dialog", { name: "Edit menu item" });
+		await new Promise((resolve) => setTimeout(resolve, 400));
+		expect(dialog.getByRole("button", { name: "Link to it" }).query()).toBeNull();
+		expect(api.fetchContent).not.toHaveBeenCalledWith("pages", "sale=1", expect.anything());
+	});
+
+	it("searches the site from the link field and links to the pick", async () => {
+		vi.mocked(api.fetchContentList).mockImplementation(async (slug, options) => ({
+			items: slug === "docs" && options?.search === "setup" ? [entries.guide!] : [],
+		}));
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Docs", exact: true }).click();
+		const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
+		const link = dialog.getByRole("combobox", { name: "Link" });
+		await link.clear();
+		await userEvent.type(link, "setup");
+		await screen.getByRole("option", { name: /Setup guide/ }).click();
+		await expect
+			.element(dialog.getByRole("group", { name: "Link" }))
+			.toHaveTextContent(/Setup guide/);
+		await dialog.getByRole("button", { name: "Save" }).click();
+
+		await vi.waitFor(() =>
+			expect(api.updateMenuItem).toHaveBeenCalledWith(
+				"main-menu",
+				"6",
+				expect.objectContaining({
+					type: "collection",
+					referenceCollection: "docs",
+					referenceId: "guide",
+					customUrl: null,
+				}),
+				{ locale: "en" },
+			),
+		);
+	});
+
+	it("turns an entry link into a typed URL with Change", async () => {
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Pricing", exact: true }).click();
+		const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
+		await dialog.getByRole("button", { name: "Change link" }).click();
+		const link = dialog.getByRole("combobox", { name: "Link" });
+		await expect.element(link).toHaveFocus();
+		await userEvent.type(link, "https://example.com/pricing");
+		await dialog.getByRole("button", { name: "Save" }).click();
+
+		await vi.waitFor(() =>
+			expect(api.updateMenuItem).toHaveBeenCalledWith(
+				"main-menu",
+				"1",
+				expect.objectContaining({
+					type: "custom",
+					referenceCollection: null,
+					referenceId: null,
+					customUrl: "https://example.com/pricing",
+				}),
+				{ locale: "en" },
+			),
+		);
+	});
+
+	it("leaves the link alone when only the label changes", async () => {
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Pricing", exact: true }).click();
+		const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
+		await dialog.getByRole("textbox", { name: "Label" }).fill("Plans");
+		await dialog.getByRole("button", { name: "Save" }).click();
+
+		await vi.waitFor(() => expect(api.updateMenuItem).toHaveBeenCalled());
+		const input = vi.mocked(api.updateMenuItem).mock.calls[0]![2];
+		expect(input.label).toBe("Plans");
+		expect(input).not.toHaveProperty("type");
+		expect(input).not.toHaveProperty("customUrl");
 	});
 
 	it("lists visible collections, taxonomies, archives, links and headings as sources", async () => {
@@ -539,7 +698,7 @@ describe("MenuEditor Add items", () => {
 		await dialog.getByRole("checkbox", { name: "Pricing" }).click();
 		await chooseSource(screen, dialog, "Custom link");
 		await dialog.getByRole("textbox", { name: "Label" }).fill("Docs");
-		await dialog.getByRole("textbox", { name: "URL" }).fill("/docs");
+		await dialog.getByRole("combobox", { name: "Link" }).fill("/docs");
 		await expect.element(dialog.getByText("2 selected")).toBeVisible();
 		await dialog.getByRole("button", { name: "Add 2 items" }).click();
 
@@ -547,6 +706,29 @@ describe("MenuEditor Add items", () => {
 		expect(vi.mocked(api.createMenuItem).mock.calls.map((call) => call[1])).toEqual([
 			{ type: "page", label: "Pricing", referenceCollection: "pages", referenceId: "pricing" },
 			{ type: "custom", label: "Docs", customUrl: "/docs" },
+		]);
+	});
+
+	it("links a typed URL to the page it goes to, and takes the page's title", async () => {
+		vi.mocked(api.fetchRedirects).mockResolvedValue({ items: [] });
+		vi.mocked(api.fetchContentList).mockResolvedValue({ items: [] });
+		vi.mocked(api.fetchContent).mockImplementation(async (slug, id) => {
+			if (slug === "pages" && id === "pricing") return entries.pricing!;
+			throw new ApiResponseError(404, "NOT_FOUND", "Content not found");
+		});
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Add items" }).first().click();
+		const dialog = screen.getByRole("dialog", { name: "Add items" });
+		await chooseSource(screen, dialog, "Custom link");
+		await dialog.getByRole("combobox", { name: "Link" }).fill("/pricing");
+		await dialog.getByRole("button", { name: "Link to it" }).click();
+		await expect.element(dialog.getByRole("textbox", { name: "Label" })).toHaveValue("Pricing");
+		await dialog.getByRole("button", { name: "Add 1 item" }).click();
+
+		await expect.element(screen.getByText("Added 1 item")).toBeVisible();
+		expect(vi.mocked(api.createMenuItem).mock.calls.map((call) => call[1])).toEqual([
+			{ type: "page", label: "Pricing", referenceCollection: "pages", referenceId: "pricing" },
 		]);
 	});
 
@@ -573,7 +755,7 @@ describe("MenuEditor Add items", () => {
 		const dialog = screen.getByRole("dialog", { name: "Add items" });
 		await chooseSource(screen, dialog, "Custom link");
 		await dialog.getByRole("textbox", { name: "Label" }).fill("Docs");
-		await dialog.getByRole("textbox", { name: "URL" }).fill("/docs");
+		await dialog.getByRole("combobox", { name: "Link" }).fill("/docs");
 		await chooseSource(screen, dialog, "Heading");
 		await expect.element(dialog.getByText("1 selected")).toBeVisible();
 		await expect.element(dialog.getByRole("textbox", { name: "Label" })).toHaveValue("");
@@ -595,7 +777,7 @@ describe("MenuEditor Add items", () => {
 		await dialog.getByRole("button", { name: "Add 1 item" }).click();
 
 		await expect.element(dialog.getByText("Enter a URL.")).toBeVisible();
-		await expect.element(dialog.getByRole("textbox", { name: "URL" })).toHaveFocus();
+		await expect.element(dialog.getByRole("combobox", { name: "Link" })).toHaveFocus();
 		expect(api.createMenuItem).not.toHaveBeenCalled();
 	});
 
@@ -626,7 +808,7 @@ describe("MenuEditor Add items", () => {
 			const dialog = screen.getByRole("dialog", { name: "Add items" });
 			await chooseSource(screen, dialog, "Custom link");
 			await dialog.getByRole("textbox", { name: "Label" }).fill("Docs");
-			await dialog.getByRole("textbox", { name: "URL" }).fill("/docs");
+			await dialog.getByRole("combobox", { name: "Link" }).fill("/docs");
 			await dialog.getByRole("button", { name: "Add 1 item" }).click();
 
 			await vi.waitFor(() => expect(scrolled.at(-1)).toBe(row("new").firstElementChild));
@@ -679,7 +861,7 @@ describe("MenuEditor Add items", () => {
 		await dialog.getByRole("checkbox", { name: "Pricing" }).click();
 		await chooseSource(screen, dialog, "Custom link");
 		await dialog.getByRole("textbox", { name: "Label" }).fill("Docs");
-		await dialog.getByRole("textbox", { name: "URL" }).fill("/docs");
+		await dialog.getByRole("combobox", { name: "Link" }).fill("/docs");
 		await dialog.getByRole("button", { name: "Add to list" }).click();
 		await dialog.getByRole("button", { name: "Add 2 items" }).click();
 

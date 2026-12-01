@@ -192,7 +192,7 @@ describe("MenuEditor", () => {
 			.element(dialog)
 			.toHaveAccessibleDescription("Pick from any source, then add them all at once.");
 		await expect.element(dialog.getByLabelText("Label")).toBeInTheDocument();
-		await expect.element(dialog.getByLabelText("URL")).toBeInTheDocument();
+		await expect.element(dialog.getByRole("combobox", { name: "Link" })).toBeInTheDocument();
 	});
 
 	it("opens Edit when a row is pressed", async () => {
@@ -430,7 +430,7 @@ describe("MenuEditor", () => {
 
 		const dialog = await openAddCustomLink(screen);
 		await dialog.getByLabelText("Label").fill("Book a demo");
-		await dialog.getByLabelText("URL").fill(" /contact ");
+		await dialog.getByRole("combobox", { name: "Link" }).fill(" /contact ");
 		await dialog.getByRole("button", { name: "Add to list" }).click();
 		dialog.getByRole("combobox", { name: "Source" }).element().click();
 		await screen.getByRole("option", { name: "Heading" }).click();
@@ -513,7 +513,7 @@ describe("MenuEditor", () => {
 		await expect.element(dialog.getByText("Enter a URL.")).toBeVisible();
 		await expect.element(label).toHaveAttribute("aria-invalid", "true");
 		await expect
-			.element(dialog.getByRole("textbox", { name: "URL", exact: true }))
+			.element(dialog.getByRole("combobox", { name: "Link" }))
 			.toHaveAttribute("aria-invalid", "true");
 		await expect.element(label).toHaveFocus();
 		await expect.element(dialog.getByText("0 selected")).toBeVisible();
@@ -526,7 +526,7 @@ describe("MenuEditor", () => {
 		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
 
 		const dialog = await openAddCustomLink(screen);
-		const url = dialog.getByRole("textbox", { name: "URL", exact: true });
+		const url = dialog.getByRole("combobox", { name: "Link" });
 		await dialog.getByRole("textbox", { name: "Label", exact: true }).fill("Partner");
 		for (const [value, message] of [
 			["example.com", BAD_URL],
@@ -553,7 +553,7 @@ describe("MenuEditor", () => {
 
 		const dialog = await openAddCustomLink(screen);
 		await dialog.getByRole("textbox", { name: "Label", exact: true }).fill("Link");
-		await dialog.getByRole("textbox", { name: "URL", exact: true }).fill(` ${value} `);
+		await dialog.getByRole("combobox", { name: "Link" }).fill(` ${value} `);
 		await dialog.getByRole("button", { name: "Add to list" }).click();
 		await dialog.getByRole("button", { name: "Add 1 item" }).click();
 
@@ -587,7 +587,7 @@ describe("MenuEditor", () => {
 		const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
 		const label = dialog.getByRole("textbox", { name: "Label", exact: true });
 		await label.fill("");
-		await dialog.getByRole("textbox", { name: "URL", exact: true }).fill("//partner.example");
+		await dialog.getByRole("combobox", { name: "Link" }).fill("//partner.example");
 		await dialog.getByRole("button", { name: "Save" }).click();
 
 		await expect.element(dialog.getByText("Enter a label.")).toBeVisible();
@@ -626,7 +626,7 @@ describe("MenuEditor", () => {
 
 		const dialog = await openAddCustomLink(screen);
 		await dialog.getByLabelText("Label").fill("Pricing");
-		await dialog.getByLabelText("URL").fill("/pricing");
+		await dialog.getByRole("combobox", { name: "Link" }).fill("/pricing");
 		await dialog.getByRole("button", { name: "Add to list" }).click();
 		await dialog.getByRole("button", { name: "Add 1 item" }).click();
 
@@ -638,13 +638,11 @@ describe("MenuEditor", () => {
 		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
 
 		const dialog = await openAddCustomLink(screen);
-		await dialog.getByRole("textbox", { name: "URL", exact: true }).fill("/pricing");
+		await dialog.getByRole("combobox", { name: "Link" }).fill("/pricing");
 
 		await pressOutside();
 		await expect.element(dialog).toBeVisible();
-		await expect
-			.element(dialog.getByRole("textbox", { name: "URL", exact: true }))
-			.toHaveValue("/pricing");
+		await expect.element(dialog.getByRole("combobox", { name: "Link" })).toHaveValue("/pricing");
 
 		await dialog.getByRole("button", { name: "Cancel" }).click();
 		await expect.element(dialog).not.toBeInTheDocument();

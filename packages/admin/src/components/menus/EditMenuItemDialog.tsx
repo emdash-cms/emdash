@@ -10,23 +10,17 @@ import {
 	revealErrors,
 	useSingleFlight,
 } from "../../lib/dialog-form.js";
-import { cn } from "../../lib/utils.js";
 import { DialogError, getMutationError } from "../DialogError.js";
 import { HelpLabel } from "../FieldHelpLabel.js";
-import { RouterLinkButton } from "../RouterLinkButton.js";
 import { UnsavedChangesGuard } from "../UnsavedChangesGuard.js";
+import { LinkField } from "./LinkField.js";
 import { labelProblem, urlProblem } from "./menu-item-form.js";
-import {
-	getMenuItemKind,
-	isHeadingUrl,
-	useMenuItemTarget,
-	type MenuItemSource,
-} from "./menu-item-target.js";
-import { MenuItemKindIcon, ProblemBadge } from "./MenuItemRow.js";
+import { getMenuItemKind } from "./menu-item-target.js";
+import { linkFromItem, linkUpdate, sameLink, type MenuLink } from "./menu-link.js";
 
 interface EditValues {
 	label: string;
-	url: string;
+	link: MenuLink;
 	newTab: boolean;
 	cssClasses: string;
 }
@@ -34,7 +28,7 @@ interface EditValues {
 function toEditValues(item: MenuItem | null): EditValues {
 	return {
 		label: item?.label ?? "",
-		url: isHeadingUrl(item?.customUrl) ? "" : (item?.customUrl ?? ""),
+		link: item ? linkFromItem(item) : { kind: "url", url: "" },
 		newTab: item?.target === "_blank",
 		cssClasses: item?.cssClasses ?? "",
 	};
@@ -42,67 +36,10 @@ function toEditValues(item: MenuItem | null): EditValues {
 
 function sameValues(a: EditValues, b: EditValues) {
 	return (
-		a.label === b.label && a.url === b.url && a.newTab === b.newTab && a.cssClasses === b.cssClasses
-	);
-}
-
-/** Opens the entry or taxonomy an item links to, where a draft can be published or a term edited. */
-function SourceLink({ source, name }: { source: MenuItemSource; name: string }) {
-	const { t } = useLingui();
-	const style = {
-		variant: "ghost",
-		size: "sm",
-		className: "-me-1.5 shrink-0",
-		"aria-label": t`Open ${name}`,
-	} as const;
-	return source.type === "entry" ? (
-		<RouterLinkButton
-			to="/content/$collection/$id"
-			params={{ collection: source.collection, id: source.id }}
-			search={{ locale: source.locale }}
-			{...style}
-		>
-			{t`Open`}
-		</RouterLinkButton>
-	) : (
-		<RouterLinkButton to="/taxonomies/$taxonomy" params={{ taxonomy: source.taxonomy }} {...style}>
-			{t`Open`}
-		</RouterLinkButton>
-	);
-}
-
-/** Read-only summary of what a referenced item links to. */
-function LinksTo({ item, locale }: { item: MenuItem; locale?: string }) {
-	const { t } = useLingui();
-	const target = useMenuItemTarget(item, locale);
-	const primary = target.title ?? target.destination;
-	const secondary = target.title && target.destination !== target.title ? target.destination : "";
-	return (
-		<div className="grid gap-1.5">
-			<span className="text-base font-medium">{t`Links to`}</span>
-			<div className="@container/menu-items flex min-h-10 items-center gap-2.5 rounded-lg px-3 py-2 ring ring-kumo-line">
-				<MenuItemKindIcon target={target} />
-				<span className="min-w-0 truncate text-base">{primary || " "}</span>
-				{secondary &&
-					(target.destinationIsUrl ? (
-						<bdi dir="ltr" className="min-w-0 flex-1 truncate text-base text-kumo-subtle">
-							{secondary}
-						</bdi>
-					) : (
-						<span className="min-w-0 flex-1 truncate text-base text-kumo-subtle">{secondary}</span>
-					))}
-				{target.problem && (
-					<span className="ms-auto shrink-0">
-						<ProblemBadge problem={target.problem} />
-					</span>
-				)}
-				{target.source && (
-					<span className={cn("shrink-0", !target.problem && "ms-auto")}>
-						<SourceLink source={target.source} name={primary} />
-					</span>
-				)}
-			</div>
-		</div>
+		a.label === b.label &&
+		sameLink(a.link, b.link) &&
+		a.newTab === b.newTab &&
+		a.cssClasses === b.cssClasses
 	);
 }
 
@@ -145,17 +82,15 @@ export function EditMenuItemDialog({
 	);
 
 	const current = lastItem.current;
-	const kind = current ? getMenuItemKind(current) : "link";
-	const isLink = kind === "link";
-	const isHeading = kind === "heading";
-	const url = values.url.trim();
-	const setsUrl = isLink || (isHeading && !isHeadingUrl(url));
+	const isHeading = current ? getMenuItemKind(current) === "heading" : false;
+	const url = values.link.kind === "url" ? values.link.url.trim() : "";
 	const problems = {
 		label: labelProblem(values.label),
-		url: setsUrl ? urlProblem(url) : undefined,
+		url: values.link.kind === "url" && (url || !isHeading) ? urlProblem(url) : undefined,
 	};
 	const errors: Partial<typeof problems> = submitted ? problems : {};
-	const dirty = !!current && !sameValues(values, toEditValues(current));
+	const initial = toEditValues(current);
+	const dirty = !!current && !sameValues(values, initial);
 	const setField = <K extends keyof EditValues>(field: K, value: EditValues[K]) =>
 		setValues((previous) => ({ ...previous, [field]: value }));
 
@@ -166,13 +101,12 @@ export function EditMenuItemDialog({
 			revealErrors(event.currentTarget, () => setSubmitted(true));
 			return;
 		}
-		const initial = toEditValues(current);
 		const cssClasses = values.cssClasses.trim();
 		submit({
 			itemId: current.id,
 			input: {
 				label: values.label,
-				customUrl: setsUrl ? url : undefined,
+				...(sameLink(values.link, initial.link) ? {} : linkUpdate(values.link)),
 				target: values.newTab === initial.newTab ? undefined : values.newTab ? "_blank" : "",
 				cssClasses: cssClasses === initial.cssClasses ? undefined : cssClasses,
 			},
@@ -203,24 +137,19 @@ export function EditMenuItemDialog({
 								error={errors.label && t(errors.label)}
 								aria-invalid={errors.label ? true : undefined}
 							/>
-							{isLink || isHeading ? (
-								<Input
-									dir="ltr"
-									label={t`URL`}
-									description={
-										isHeading ? t`Add a URL to turn this heading into a link.` : undefined
-									}
-									name="url"
-									type="text"
-									required={isLink}
-									value={values.url}
-									onChange={(event) => setField("url", event.target.value)}
-									error={errors.url && t(errors.url)}
-									aria-invalid={errors.url ? true : undefined}
-								/>
-							) : (
-								<LinksTo item={current} locale={menuLocale} />
-							)}
+							<LinkField
+								label={t`Link`}
+								link={values.link}
+								onChange={(link) => setField("link", link)}
+								locale={menuLocale}
+								required={!isHeading}
+								description={
+									isHeading && values.link.kind === "url"
+										? t`Add a URL or pick a page to turn this heading into a link.`
+										: undefined
+								}
+								error={errors.url && t(errors.url)}
+							/>
 							{!isHeading && (
 								<Switch
 									label={t`Open in new tab`}
