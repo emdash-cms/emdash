@@ -49,12 +49,21 @@ import { exportPartsPath, exportSidecarPath, runSiteExport } from "../../../src/
 import {
 	analyzePackage,
 	confirmPackage,
+	driveExecution,
 	resumeImport,
 	type AnalyzeOutcome,
 	type CompletedImport,
 } from "../../../src/cli/site/import.js";
-import { describeError, type TransferRuntime } from "../../../src/cli/site/shared.js";
-import { EmDashClient, type Interceptor } from "../../../src/client/index.js";
+import {
+	describeError,
+	SiteTransferCliError,
+	type TransferRuntime,
+} from "../../../src/cli/site/shared.js";
+import {
+	EmDashClient,
+	type Interceptor,
+	type TransferOperation,
+} from "../../../src/client/index.js";
 import type { Database } from "../../../src/database/types.js";
 import { setI18nConfig } from "../../../src/i18n/config.js";
 import { applySeed } from "../../../src/seed/apply.js";
@@ -784,9 +793,7 @@ describe("emdash site", () => {
 
 			const status = await runCli(["import", "status", plan.operationId, ...cliTarget]);
 			expect(status.exitCode).toBe(0);
-			const statusBody = JSON.parse(status.stdout) as {
-				operation: { state: string; stage: string };
-			};
+			const statusBody = JSON.parse(status.stdout) as { operation: TransferOperation };
 			expect(statusBody.operation).toMatchObject({ state: "planned", stage: "reserve" });
 
 			target.rejectImportAdvance = true;
@@ -807,7 +814,9 @@ describe("emdash site", () => {
 				(error: { code?: number; stdout?: string }) => error,
 			);
 			expect(failedResume.code).toBe(1);
-			expect(JSON.parse(failedResume.stdout ?? "").error.message).toContain("emdash login");
+			expect(JSON.parse(failedResume.stdout ?? "").error.message).toContain(
+				"If using --token or EMDASH_TOKEN, supply a valid token; otherwise run emdash login.",
+			);
 			expect(JSON.parse(failedResume.stdout ?? "")).toMatchObject({
 				error: {
 					code: "INVALID_TOKEN",
@@ -815,6 +824,27 @@ describe("emdash site", () => {
 				},
 			});
 			target.rejectImportAdvance = false;
+
+			let unavailableAttempts = 0;
+			const unavailable = await driveExecution(
+				clientFor(target, [
+					async () => {
+						unavailableAttempts++;
+						return Response.json(
+							{ error: { code: "UNAVAILABLE", message: "Temporarily unavailable" } },
+							{ status: 503 },
+						);
+					},
+				]),
+				statusBody.operation,
+				silentRuntime(),
+			).catch((error: unknown) => error);
+			expect(unavailableAttempts).toBe(3);
+			expect(unavailable).toBeInstanceOf(SiteTransferCliError);
+			expect(unavailable).toMatchObject({
+				code: "UNAVAILABLE",
+				message: `Temporarily unavailable\nContinue it with: emdash site import resume ${plan.operationId}`,
+			});
 
 			const resumed = await runCli(["import", "resume", plan.operationId, ...cliTarget]);
 			expect(resumed.exitCode).toBe(0);

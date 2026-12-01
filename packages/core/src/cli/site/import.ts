@@ -524,10 +524,12 @@ export async function driveExecution(
 		const step = await withRetry(runtime, "Import step", () =>
 			client.transferImportAdvance(current.id),
 		).catch((error: unknown) => {
-			const needsLogin = error instanceof EmDashApiError && error.status === 401;
-			if (!needsLogin && !isTransient(error)) throw error;
+			const authenticationFailed = error instanceof EmDashApiError && error.status === 401;
+			if (!authenticationFailed && !isTransient(error)) throw error;
 			const info = describeError(error);
-			const recovery = needsLogin ? "Log in again with emdash login, then continue" : "Continue";
+			const recovery = authenticationFailed
+				? "If using --token or EMDASH_TOKEN, supply a valid token; otherwise run emdash login. Then continue"
+				: "Continue";
 			throw new SiteTransferCliError(
 				info.code,
 				`${info.message}\n${recovery} it with: emdash site import resume ${current.id}`,
