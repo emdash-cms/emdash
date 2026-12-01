@@ -175,7 +175,7 @@ msgstr ""
 msgid "(optional)"
 msgstr "(необязательно)"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:613
+#: packages/admin/src/components/RegistryPluginDetail.tsx:618
 msgid "(pre-release)"
 msgstr "(предварительный выпуск)"
 
@@ -183,7 +183,7 @@ msgstr "(предварительный выпуск)"
 msgid "(synced)"
 msgstr "(синхронизировано)"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:616
+#: packages/admin/src/components/RegistryPluginDetail.tsx:621
 msgid "(too new)"
 msgstr "(слишком новый)"
 
@@ -298,7 +298,7 @@ msgid "{0, plural, one {# matching tag} other {# matching tags}}"
 msgstr "{0, plural, one {# подходящая метка} few {# подходящие метки} many {# подходящих меток} other {# подходящей метки}}"
 
 #. placeholder {0}: mcpTools.length
-#: packages/admin/src/components/PluginManager.tsx:506
+#: packages/admin/src/components/PluginManager.tsx:520
 msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
 msgstr "{0, plural, one {# инструмент MCP} few {# инструмента MCP} many {# инструментов MCP} other {# инструментов MCP}}"
 
@@ -339,12 +339,12 @@ msgstr "{0, plural, one {Запрошено # разрешение} few {Зап�
 
 #. placeholder {0}: plugin.capabilities.length
 #: packages/admin/src/components/MarketplaceBrowse.tsx:290
-#: packages/admin/src/components/PluginManager.tsx:520
+#: packages/admin/src/components/PluginManager.tsx:534
 msgid "{0, plural, one {# permission} other {# permissions}}"
 msgstr "{0, plural, one {# право доступа} few {# права доступа} many {# прав доступа} other {# прав доступа}}"
 
 #. placeholder {0}: plugins?.length ?? 0
-#: packages/admin/src/components/PluginManager.tsx:222
+#: packages/admin/src/components/PluginManager.tsx:227
 msgid "{0, plural, one {# plugin} other {# plugins}}"
 msgstr ""
 
@@ -476,7 +476,7 @@ msgstr "{0, plural, one {Пользователь} few {Пользователя
 #. placeholder {0}: envLabel(m.key)
 #. placeholder {1}: m.required
 #. placeholder {2}: m.host
-#: packages/admin/src/components/RegistryPluginDetail.tsx:720
+#: packages/admin/src/components/RegistryPluginDetail.tsx:725
 msgid "{0} {1} required — you have {2}."
 msgstr "Нужно {0} {1} — у вас {2}."
 
@@ -486,7 +486,7 @@ msgid "{0} added to this post."
 msgstr "{0} добавлен к этой записи."
 
 #. placeholder {0}: displayName ?? slug
-#: packages/admin/src/components/RegistryPluginDetail.tsx:519
+#: packages/admin/src/components/RegistryPluginDetail.tsx:524
 msgid "{0} banner"
 msgstr "Баннер {0}"
 
@@ -506,17 +506,17 @@ msgid "{0} fallback"
 msgstr "Запасной вариант: {0}"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:157
+#: packages/admin/src/components/PluginManager.tsx:162
 msgid "{0} has been deactivated"
 msgstr "{0} деактивирован"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:401
+#: packages/admin/src/components/PluginManager.tsx:415
 msgid "{0} has been removed"
 msgstr "{0} удалён"
 
 #. placeholder {0}: displayName ?? slug
-#: packages/admin/src/components/RegistryPluginDetail.tsx:531
+#: packages/admin/src/components/RegistryPluginDetail.tsx:536
 msgid "{0} icon"
 msgstr "Значок {0}"
 
@@ -526,7 +526,7 @@ msgid "{0} installs"
 msgstr "Установок: {0}"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:138
+#: packages/admin/src/components/PluginManager.tsx:143
 msgid "{0} is now active"
 msgstr "{0} теперь активен"
 
@@ -626,7 +626,7 @@ msgid "{0} updated everywhere it appears."
 msgstr "{0} обновлён везде, где встречается."
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:310
+#: packages/admin/src/components/PluginManager.tsx:324
 msgid "{0} updated to v{installedVersion}"
 msgstr "{0} обновлён до версии {installedVersion}"
 
@@ -1988,12 +1988,12 @@ msgstr "После того как вы явно вызовете этот пл�
 msgid "Agenda"
 msgstr "Повестка"
 
-#: packages/admin/src/components/PluginManager.tsx:615
+#: packages/admin/src/components/PluginManager.tsx:631
 msgid "Agent access"
 msgstr "Доступ агента"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:412
+#: packages/admin/src/components/PluginManager.tsx:426
 msgid "Agent access for {0} has been updated"
 msgstr "Доступ агента для {0} обновлён"
 
@@ -2082,7 +2082,7 @@ msgstr "Все типы"
 msgid "All uploads finished"
 msgstr "Все загрузки завершены"
 
-#: packages/admin/src/components/PluginManager.tsx:617
+#: packages/admin/src/components/PluginManager.tsx:633
 msgid "Allow MCP tokens with plugin-tool scope to invoke these routes."
 msgstr "Разрешить токенам MCP с областью plugin-tool вызывать эти маршруты."
 
@@ -2121,7 +2121,7 @@ msgstr "Уже назначено или дубликат"
 msgid "Already have an account?"
 msgstr "Уже есть учётная запись?"
 
-#: packages/admin/src/components/PluginManager.tsx:812
+#: packages/admin/src/components/PluginManager.tsx:828
 msgid "Also delete plugin storage data"
 msgstr "Также удалить данные хранилища плагина"
 
@@ -2187,9 +2187,9 @@ msgstr "Зашифрованный цифровой ключ, который в�
 
 #: packages/admin/src/components/DialogError.tsx:15
 #: packages/admin/src/components/MarketplaceBrowse.tsx:135
-#: packages/admin/src/components/PluginManager.tsx:144
-#: packages/admin/src/components/PluginManager.tsx:163
-#: packages/admin/src/components/PluginManager.tsx:343
+#: packages/admin/src/components/PluginManager.tsx:149
+#: packages/admin/src/components/PluginManager.tsx:168
+#: packages/admin/src/components/PluginManager.tsx:357
 #: packages/admin/src/components/PluginSettings.tsx:75
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:161
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:191
@@ -2557,7 +2557,7 @@ msgstr "Уполномоченные согласующие"
 msgid "Authorizing..."
 msgstr "Авторизация..."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:769
+#: packages/admin/src/components/RegistryPluginDetail.tsx:774
 #: packages/admin/src/components/RelationForm.tsx:386
 msgid "Authors"
 msgstr "Авторы"
@@ -2842,7 +2842,7 @@ msgstr "Выбрать файлы"
 msgid "Browse files to upload"
 msgstr "Выберите файлы для загрузки"
 
-#: packages/admin/src/components/PluginManager.tsx:75
+#: packages/admin/src/components/PluginManager.tsx:76
 msgid "Browse the <0>registry</0> to install plugins."
 msgstr "Откройте <0>реестр</0>, чтобы установить плагины."
 
@@ -3059,7 +3059,7 @@ msgstr "Разделы темы удалить нельзя"
 msgid "Canonical URL"
 msgstr "Канонический URL"
 
-#: packages/admin/src/components/PluginManager.tsx:591
+#: packages/admin/src/components/PluginManager.tsx:607
 msgid "Capabilities"
 msgstr "Возможности"
 
@@ -3233,7 +3233,7 @@ msgstr ""
 msgid "Changed:"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:912
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Changelog"
 msgstr "История изменений"
 
@@ -3261,7 +3261,7 @@ msgstr "Символ между заголовком страницы и наз�
 msgid "Check and switch"
 msgstr "Проверить и переключить"
 
-#: packages/admin/src/components/PluginManager.tsx:213
+#: packages/admin/src/components/PluginManager.tsx:218
 msgid "Check for updates"
 msgstr "Проверить обновления"
 
@@ -3649,8 +3649,8 @@ msgstr "Действия с блоком кода"
 msgid "Collapse all"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:574
-#: packages/admin/src/components/PluginManager.tsx:579
+#: packages/admin/src/components/PluginManager.tsx:590
+#: packages/admin/src/components/PluginManager.tsx:595
 msgid "Collapse details"
 msgstr "Свернуть подробности"
 
@@ -4787,7 +4787,7 @@ msgstr "Диапазон дат"
 msgid "Decimal number"
 msgstr "Десятичное число"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:843
+#: packages/admin/src/components/RegistryPluginDetail.tsx:848
 msgid "Declared permissions"
 msgstr "Заявленные права"
 
@@ -5198,7 +5198,7 @@ msgid "Describe what this section is for..."
 msgstr "Опишите, для чего этот раздел..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:909
+#: packages/admin/src/components/RegistryPluginDetail.tsx:914
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:511
@@ -5218,7 +5218,7 @@ msgid "Destination path"
 msgstr "Путь назначения"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:309
-#: packages/admin/src/components/PluginManager.tsx:636
+#: packages/admin/src/components/PluginManager.tsx:652
 msgid "Destructive"
 msgstr "Опасное"
 
@@ -5267,11 +5267,11 @@ msgstr "Размеры:"
 msgid "Disable"
 msgstr "Отключить"
 
-#: packages/admin/src/components/PluginManager.tsx:568
+#: packages/admin/src/components/PluginManager.tsx:583
 msgid "Disable plugin"
 msgstr "Отключить плагин"
 
-#: packages/admin/src/components/PluginManager.tsx:626
+#: packages/admin/src/components/PluginManager.tsx:642
 msgid "Disable plugin MCP tools"
 msgstr "Отключить инструменты MCP плагина"
 
@@ -5288,14 +5288,14 @@ msgstr "Отключить пользователя"
 msgid "Disable User?"
 msgstr "Отключить пользователя?"
 
-#: packages/admin/src/components/PluginManager.tsx:461
+#: packages/admin/src/components/PluginManager.tsx:475
 #: packages/admin/src/components/Redirects.tsx:722
 #: packages/admin/src/components/users/UserDetail.tsx:205
 #: packages/admin/src/components/users/UserList.tsx:179
 msgid "Disabled"
 msgstr "Отключено"
 
-#: packages/admin/src/components/PluginManager.tsx:688
+#: packages/admin/src/components/PluginManager.tsx:704
 msgid "Disabled:"
 msgstr "Отключено:"
 
@@ -5503,7 +5503,7 @@ msgstr "Скачать пакет"
 msgid "Download package fetches the export file by file and checks each one, so it works for sites of any size. Download as one file asks the server for a single archive, which is quicker for small sites but can fail for large sites on Cloudflare Workers."
 msgstr "«Скачать пакет» загружает экспорт пофайлово и проверяет каждый файл, поэтому подходит для сайтов любого размера. «Скачать одним файлом» запрашивает у сервера единый архив: для небольших сайтов это быстрее, но для крупных сайтов на Cloudflare Workers может завершиться ошибкой."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:572
+#: packages/admin/src/components/RegistryPluginDetail.tsx:577
 msgid "Download SBOM"
 msgstr "Скачать SBOM"
 
@@ -6134,11 +6134,11 @@ msgstr "Включить комментарии"
 msgid "Enable full-text search on this collection"
 msgstr "Включить полнотекстовый поиск по этой коллекции"
 
-#: packages/admin/src/components/PluginManager.tsx:568
+#: packages/admin/src/components/PluginManager.tsx:583
 msgid "Enable plugin"
 msgstr "Включить плагин"
 
-#: packages/admin/src/components/PluginManager.tsx:627
+#: packages/admin/src/components/PluginManager.tsx:643
 msgid "Enable plugin MCP tools"
 msgstr "Включить инструменты MCP плагина"
 
@@ -6444,7 +6444,7 @@ msgstr "Везде, где используется это изображени�
 msgid "Every place using this image will update to the selected version."
 msgstr "Везде, где используется это изображение, появится выбранная версия."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:680
+#: packages/admin/src/components/RegistryPluginDetail.tsx:685
 msgid "Every published release of this plugin has been withdrawn or could not be verified. Check back later, or contact the publisher."
 msgstr "Все опубликованные выпуски этого плагина отозваны или не прошли проверку. Загляните позже или свяжитесь с издателем."
 
@@ -6485,8 +6485,8 @@ msgstr "Существует"
 msgid "Expand all"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:574
-#: packages/admin/src/components/PluginManager.tsx:579
+#: packages/admin/src/components/PluginManager.tsx:590
+#: packages/admin/src/components/PluginManager.tsx:595
 msgid "Expand details"
 msgstr "Развернуть подробности"
 
@@ -6852,7 +6852,7 @@ msgstr "Не удалось удалить область виджетов"
 msgid "Failed to deny request"
 msgstr "Не удалось отклонить запрос"
 
-#: packages/admin/src/components/PluginManager.tsx:162
+#: packages/admin/src/components/PluginManager.tsx:167
 #: packages/admin/src/lib/api/plugins.ts:161
 msgid "Failed to disable plugin"
 msgstr "Не удалось отключить плагин"
@@ -6898,7 +6898,7 @@ msgstr ""
 msgid "Failed to email users"
 msgstr "Не удалось написать пользователям"
 
-#: packages/admin/src/components/PluginManager.tsx:143
+#: packages/admin/src/components/PluginManager.tsx:148
 #: packages/admin/src/lib/api/plugins.ts:147
 msgid "Failed to enable plugin"
 msgstr "Не удалось включить плагин"
@@ -7307,7 +7307,7 @@ msgid "Failed to load plugin settings"
 msgstr "Не удалось загрузить настройки плагина"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/PluginManager.tsx:191
+#: packages/admin/src/components/PluginManager.tsx:196
 msgid "Failed to load plugins: {0}"
 msgstr "Не удалось загрузить плагины: {0}"
 
@@ -7624,7 +7624,7 @@ msgstr "Не удалось обновить меню"
 msgid "Failed to update menu item"
 msgstr "Не удалось обновить пункт меню"
 
-#: packages/admin/src/components/PluginManager.tsx:342
+#: packages/admin/src/components/PluginManager.tsx:356
 #: packages/admin/src/lib/api/marketplace.ts:373
 #: packages/admin/src/lib/api/registry.ts:878
 msgid "Failed to update plugin"
@@ -7702,7 +7702,7 @@ msgstr "Не удалось проверить плагин"
 msgid "Failed to verify registration"
 msgstr "Не удалось проверить регистрацию"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:911
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 msgid "FAQ"
 msgstr "Вопросы и ответы"
 
@@ -8317,7 +8317,7 @@ msgstr "Главная"
 msgid "Homepage"
 msgstr "Главная страница"
 
-#: packages/admin/src/components/PluginManager.tsx:500
+#: packages/admin/src/components/PluginManager.tsx:514
 msgid "Hooks"
 msgstr "Хуки"
 
@@ -8722,7 +8722,7 @@ msgid "Index existing content and keep Used in results up to date."
 msgstr "Индексировать существующие материалы и поддерживать «Используется в» в актуальном состоянии."
 
 #: packages/admin/src/components/FieldEditor.tsx:1215
-#: packages/admin/src/components/RegistryPluginDetail.tsx:588
+#: packages/admin/src/components/RegistryPluginDetail.tsx:593
 msgid "Indexed"
 msgstr "Проиндексировано"
 
@@ -8840,7 +8840,7 @@ msgid "Instagram"
 msgstr "Instagram"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:214
-#: packages/admin/src/components/RegistryPluginDetail.tsx:641
+#: packages/admin/src/components/RegistryPluginDetail.tsx:646
 msgid "Install"
 msgstr "Установить"
 
@@ -8852,7 +8852,7 @@ msgstr "Установка заблокирована"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "Установите на сайт WordPress плагин EmDash Exporter и создайте ключ в разделе Инструменты → EmDash Migration."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:910
+#: packages/admin/src/components/RegistryPluginDetail.tsx:915
 msgid "Installation"
 msgstr "Установка"
 
@@ -8863,16 +8863,16 @@ msgstr "Установка недоступна."
 #: packages/admin/src/components/MarketplaceBrowse.tsx:263
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:195
 #: packages/admin/src/components/RegistryBrowse.tsx:234
-#: packages/admin/src/components/RegistryPluginDetail.tsx:626
+#: packages/admin/src/components/RegistryPluginDetail.tsx:631
 msgid "Installed"
 msgstr "Установлено"
 
 #. placeholder {0}: plugin.marketplaceVersion || plugin.version
-#: packages/admin/src/components/PluginManager.tsx:655
+#: packages/admin/src/components/PluginManager.tsx:671
 msgid "Installed from marketplace (v{0})"
 msgstr "Установлено из каталога (v{0})"
 
-#: packages/admin/src/components/PluginManager.tsx:676
+#: packages/admin/src/components/PluginManager.tsx:692
 msgid "Installed:"
 msgstr "Установлено:"
 
@@ -8996,7 +8996,7 @@ msgstr "Элемент удалён"
 msgid "Item updated"
 msgstr "Элемент обновлён"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:493
+#: packages/admin/src/components/RegistryPluginDetail.tsx:498
 msgid "Its listing has not been approved for display. Check back later."
 msgstr "Его карточка ещё не одобрена для показа. Загляните позже."
 
@@ -9165,7 +9165,7 @@ msgstr "Крупный заголовок раздела"
 msgid "Last edited"
 msgstr "Последнее изменение"
 
-#: packages/admin/src/components/PluginManager.tsx:682
+#: packages/admin/src/components/PluginManager.tsx:698
 msgid "Last enabled:"
 msgstr "Последнее включение:"
 
@@ -9212,7 +9212,7 @@ msgstr "Более поздние записи не загружены. В ди�
 msgid "Layout"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:89
+#: packages/admin/src/components/PluginManager.tsx:92
 msgid "Learn how to install plugins in the <0>documentation<1/></0>."
 msgstr "Как устанавливать плагины, читайте в <0>документации<1/></0>."
 
@@ -9498,7 +9498,7 @@ msgstr "Загрузка меню..."
 msgid "Loading plugin panel"
 msgstr "Загрузка панели плагина"
 
-#: packages/admin/src/components/PluginManager.tsx:182
+#: packages/admin/src/components/PluginManager.tsx:187
 msgid "Loading plugins..."
 msgstr "Загрузка плагинов..."
 
@@ -9689,7 +9689,7 @@ msgstr "Управление подписями на языке {entryLocale}"
 msgid "Manage content widgets in your widget areas"
 msgstr "Управляйте виджетами материалов в областях виджетов"
 
-#: packages/admin/src/components/PluginManager.tsx:202
+#: packages/admin/src/components/PluginManager.tsx:207
 msgid "Manage installed plugins. Enable or disable plugins to control their functionality."
 msgstr "Управляйте установленными плагинами. Включайте и отключайте их, чтобы управлять возможностями."
 
@@ -9753,7 +9753,7 @@ msgid "Markdown"
 msgstr "Markdown"
 
 #: packages/admin/src/components/MarketplaceBrowse.tsx:87
-#: packages/admin/src/components/PluginManager.tsx:462
+#: packages/admin/src/components/PluginManager.tsx:476
 msgid "Marketplace"
 msgstr "Каталог"
 
@@ -10740,7 +10740,7 @@ msgstr "Изображения не найдены"
 msgid "No images in this gallery yet."
 msgstr "В этой галерее пока нет изображений."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:678
+#: packages/admin/src/components/RegistryPluginDetail.tsx:683
 msgid "No installable releases"
 msgstr "Нет выпусков, которые можно установить"
 
@@ -10861,7 +10861,7 @@ msgstr "Ключи доступа ещё не зарегистрированы."
 msgid "No pending requests"
 msgstr "Нет ожидающих запросов"
 
-#: packages/admin/src/components/PluginManager.tsx:243
+#: packages/admin/src/components/PluginManager.tsx:249
 msgid "No plugins configured"
 msgstr "Плагины не настроены"
 
@@ -10992,7 +10992,7 @@ msgstr "Нет (верхний уровень)"
 msgid "noreply@example.com"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:713
+#: packages/admin/src/components/RegistryPluginDetail.tsx:718
 msgid "Not compatible with this environment"
 msgstr "Несовместимо с этой средой"
 
@@ -11368,7 +11368,7 @@ msgstr ""
 msgid "Ownership"
 msgstr "Владение"
 
-#: packages/admin/src/components/PluginManager.tsx:664
+#: packages/admin/src/components/PluginManager.tsx:680
 msgid "Package"
 msgstr "Пакет"
 
@@ -11400,7 +11400,7 @@ msgstr "Номер страницы"
 msgid "Page size"
 msgstr "Размер страницы"
 
-#: packages/admin/src/components/PluginManager.tsx:488
+#: packages/admin/src/components/PluginManager.tsx:502
 #: packages/admin/src/components/WordPressImport.tsx:1401
 msgid "Pages"
 msgstr "Страницы"
@@ -11711,21 +11711,21 @@ msgstr "Изменения плагина не применены"
 msgid "Plugin column unavailable"
 msgstr "Столбец плагина недоступен"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:855
+#: packages/admin/src/components/RegistryPluginDetail.tsx:860
 msgid "Plugin details"
 msgstr "Сведения о плагине"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:461
+#: packages/admin/src/components/RegistryPluginDetail.tsx:466
 #: packages/admin/src/router.tsx:3451
 #: packages/admin/src/router.tsx:3459
 msgid "Plugin Details"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:156
+#: packages/admin/src/components/PluginManager.tsx:161
 msgid "Plugin disabled"
 msgstr "Плагин отключён"
 
-#: packages/admin/src/components/PluginManager.tsx:137
+#: packages/admin/src/components/PluginManager.tsx:142
 msgid "Plugin enabled"
 msgstr "Плагин включён"
 
@@ -11746,7 +11746,7 @@ msgstr "Для установки плагина нужно явное согл�
 msgid "Plugin Marketplace"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:411
+#: packages/admin/src/components/PluginManager.tsx:425
 msgid "Plugin MCP access updated"
 msgstr "Доступ MCP плагина обновлён"
 
@@ -11763,11 +11763,11 @@ msgstr "Для инструментов MCP плагина нужно явное
 msgid "Plugin not found"
 msgstr "Плагин не найден"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:507
+#: packages/admin/src/components/RegistryPluginDetail.tsx:512
 msgid "Plugin not found. The publisher or slug may be incorrect."
 msgstr "Плагин не найден. Издатель или ярлык могут быть неверными."
 
-#: packages/admin/src/components/PluginManager.tsx:557
+#: packages/admin/src/components/PluginManager.tsx:571
 msgid "Plugin pages"
 msgstr "Страницы плагина"
 
@@ -11812,7 +11812,7 @@ msgstr ""
 msgid "Plugin tools: {0}"
 msgstr "Инструменты плагина: {0}"
 
-#: packages/admin/src/components/PluginManager.tsx:400
+#: packages/admin/src/components/PluginManager.tsx:414
 msgid "Plugin uninstalled"
 msgstr "Плагин удалён"
 
@@ -11821,7 +11821,7 @@ msgstr "Плагин удалён"
 msgid "Plugin update requires re-consent"
 msgstr "Для обновления плагина нужно согласие заново"
 
-#: packages/admin/src/components/PluginManager.tsx:309
+#: packages/admin/src/components/PluginManager.tsx:323
 msgid "Plugin updated"
 msgstr "Плагин обновлён"
 
@@ -11830,9 +11830,9 @@ msgid "Plugin widget error"
 msgstr "Ошибка виджета плагина"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:231
-#: packages/admin/src/components/PluginManager.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:190
-#: packages/admin/src/components/PluginManager.tsx:200
+#: packages/admin/src/components/PluginManager.tsx:186
+#: packages/admin/src/components/PluginManager.tsx:195
+#: packages/admin/src/components/PluginManager.tsx:205
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
 #: packages/admin/src/router.tsx:3385
@@ -11891,7 +11891,7 @@ msgstr "Записи и страницы"
 msgid "Posts Per Page"
 msgstr "Записей на странице"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:558
+#: packages/admin/src/components/RegistryPluginDetail.tsx:563
 msgid "Pre-release"
 msgstr "Предварительный выпуск"
 
@@ -12109,7 +12109,7 @@ msgstr "Опубликовано элементов: {total}"
 msgid "Published At"
 msgstr "Опубликовано"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:550
+#: packages/admin/src/components/RegistryPluginDetail.tsx:555
 msgid "Published by <0/>"
 msgstr "Опубликовал <0/>"
 
@@ -12121,7 +12121,7 @@ msgstr "Одобрение издателя нужно для каждого д�
 msgid "Publisher approval required only for permission escalation"
 msgstr "Одобрение издателя нужно только при расширении прав"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:663
+#: packages/admin/src/components/RegistryPluginDetail.tsx:668
 msgid "Publisher handle verification failed"
 msgstr "Не удалось проверить имя издателя"
 
@@ -12400,8 +12400,8 @@ msgstr "Регистрация не удалась"
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "Регистрация отменена или истекло время ожидания. Попробуйте снова."
 
-#: packages/admin/src/components/PluginManager.tsx:218
-#: packages/admin/src/components/PluginManager.tsx:463
+#: packages/admin/src/components/PluginManager.tsx:223
+#: packages/admin/src/components/PluginManager.tsx:477
 #: packages/admin/src/components/Sidebar.tsx:597
 #: packages/admin/src/router.tsx:3400
 msgid "Registry"
@@ -12427,7 +12427,7 @@ msgstr "Связь"
 msgid "Release CID"
 msgstr "CID выпуска"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:694
+#: packages/admin/src/components/RegistryPluginDetail.tsx:699
 msgid "Release is too new to install"
 msgstr "Выпуск слишком новый для установки"
 
@@ -13249,7 +13249,7 @@ msgstr "С маршрутом"
 #. placeholder {0}: tool.route
 #. placeholder {1}: tool.permission
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:305
-#: packages/admin/src/components/PluginManager.tsx:640
+#: packages/admin/src/components/PluginManager.tsx:656
 msgid "Route: {0} · Permission: {1}"
 msgstr "Маршрут: {0} · Право: {1}"
 
@@ -13442,12 +13442,12 @@ msgstr "Сохранение…"
 msgid "Saving…"
 msgstr "Сохранение…"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:562
+#: packages/admin/src/components/RegistryPluginDetail.tsx:567
 msgid "SBOM"
 msgstr "SBOM"
 
 #. placeholder {0}: sbom.format
-#: packages/admin/src/components/RegistryPluginDetail.tsx:560
+#: packages/admin/src/components/RegistryPluginDetail.tsx:565
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
@@ -13535,7 +13535,7 @@ msgstr "Области"
 #. placeholder {0}: i + 1
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:265
-#: packages/admin/src/components/RegistryPluginDetail.tsx:739
+#: packages/admin/src/components/RegistryPluginDetail.tsx:744
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:174
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:293
 msgid "Screenshot {0}"
@@ -13556,7 +13556,7 @@ msgid "Screenshot viewer"
 msgstr "Просмотр снимка"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:255
-#: packages/admin/src/components/RegistryPluginDetail.tsx:733
+#: packages/admin/src/components/RegistryPluginDetail.tsx:738
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:164
 msgid "Screenshots"
 msgstr "Снимки"
@@ -13817,7 +13817,7 @@ msgstr "Не удалось загрузить разделы."
 msgid "Secure your account"
 msgstr "Защитите учётную запись"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:913
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 #: packages/admin/src/components/Settings.tsx:90
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -13849,7 +13849,7 @@ msgstr "Проверка безопасности сочла этот плаги
 msgid "Security audit passed"
 msgstr "Проверка безопасности пройдена"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:806
+#: packages/admin/src/components/RegistryPluginDetail.tsx:811
 msgid "Security contacts"
 msgstr "Контакты по безопасности"
 
@@ -13922,7 +13922,7 @@ msgstr "Выберите меню..."
 msgid "Select a relationship"
 msgstr "Выберите связь"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:400
+#: packages/admin/src/components/RegistryPluginDetail.tsx:405
 msgid "Select a release before verifying it"
 msgstr "Выберите выпуск, прежде чем проверять его"
 
@@ -14233,7 +14233,7 @@ msgstr "Настройка..."
 #: packages/admin/src/components/ContentEditor.tsx:3394
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:128
-#: packages/admin/src/components/PluginManager.tsx:546
+#: packages/admin/src/components/PluginManager.tsx:560
 #: packages/admin/src/components/Settings.tsx:47
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1878
@@ -14752,7 +14752,7 @@ msgstr ""
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:569
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
-#: packages/admin/src/components/PluginManager.tsx:652
+#: packages/admin/src/components/PluginManager.tsx:668
 #: packages/admin/src/components/Redirects.tsx:824
 #: packages/admin/src/components/SectionEditor.tsx:298
 msgid "Source"
@@ -15519,7 +15519,7 @@ msgid "The public address of your site, used for links in emails and plugins, si
 msgstr "Публичный адрес сайта: используется для ссылок в письмах и плагинах, карт сайта и абсолютных URL в метаданных для поиска и соцсетей"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:219
-#: packages/admin/src/components/RegistryPluginDetail.tsx:544
+#: packages/admin/src/components/RegistryPluginDetail.tsx:549
 msgid "The publisher identity cannot be verified."
 msgstr "Личность издателя нельзя проверить."
 
@@ -16010,7 +16010,7 @@ msgstr "Этот плагин открывает следующие маршру
 msgid "This plugin has no configurable settings."
 msgstr "У этого плагина нет настраиваемых параметров."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:491
+#: packages/admin/src/components/RegistryPluginDetail.tsx:496
 msgid "This plugin is not available yet"
 msgstr "Этот плагин ещё недоступен"
 
@@ -16018,11 +16018,11 @@ msgstr "Этот плагин ещё недоступен"
 msgid "This plugin requires no special permissions."
 msgstr "Этому плагину не нужны особые права."
 
-#: packages/admin/src/components/PluginManager.tsx:473
+#: packages/admin/src/components/PluginManager.tsx:487
 msgid "This publisher identity no longer resolves."
 msgstr "Эта личность издателя больше не определяется."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:665
+#: packages/admin/src/components/RegistryPluginDetail.tsx:670
 msgid "This publisher's handle does not resolve back to its identity. Installation is disabled until the publisher fixes their handle."
 msgstr "Имя этого издателя не указывает обратно на его личность. Установка отключена, пока издатель не исправит имя."
 
@@ -16038,7 +16038,7 @@ msgstr "Это правило перенаправления будет удал
 msgid "This redirect was already deleted."
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:715
+#: packages/admin/src/components/RegistryPluginDetail.tsx:720
 msgid "This release requires a newer environment than your site currently runs. Upgrade before installing."
 msgstr "Этому выпуску нужна более новая среда, чем сейчас на сайте. Обновитесь перед установкой."
 
@@ -16171,7 +16171,7 @@ msgstr "«{0}» будет удалён навсегда. Это нельзя о
 msgid "This will permanently delete this comment. This action cannot be undone."
 msgstr "Этот комментарий будет удалён навсегда. Это нельзя отменить."
 
-#: packages/admin/src/components/PluginManager.tsx:802
+#: packages/admin/src/components/PluginManager.tsx:818
 msgid "This will remove the plugin and its bundle from your site."
 msgstr "Плагин и его пакет будут удалены с сайта."
 
@@ -16570,16 +16570,16 @@ msgid "Unfinished media uploads were left out"
 msgstr "Незавершённые загрузки медиа пропущены"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:202
-#: packages/admin/src/components/PluginManager.tsx:704
-#: packages/admin/src/components/PluginManager.tsx:803
+#: packages/admin/src/components/PluginManager.tsx:720
+#: packages/admin/src/components/PluginManager.tsx:819
 msgid "Uninstall"
 msgstr "Удалить"
 
-#: packages/admin/src/components/PluginManager.tsx:801
+#: packages/admin/src/components/PluginManager.tsx:817
 msgid "Uninstall {pluginName}?"
 msgstr "Удалить {pluginName}?"
 
-#: packages/admin/src/components/PluginManager.tsx:804
+#: packages/admin/src/components/PluginManager.tsx:820
 msgid "Uninstalling..."
 msgstr "Удаление..."
 
@@ -16782,14 +16782,14 @@ msgid "Update this redirect rule."
 msgstr "Обновить это правило перенаправления."
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:538
+#: packages/admin/src/components/PluginManager.tsx:552
 msgid "Update to v{0}"
 msgstr "Обновить до v{0}"
 
 #: packages/admin/src/components/ContentList.tsx:1086
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
-#: packages/admin/src/components/RegistryPluginDetail.tsx:581
+#: packages/admin/src/components/RegistryPluginDetail.tsx:586
 msgid "Updated"
 msgstr "Обновлено"
 
@@ -16810,7 +16810,7 @@ msgid "Updating usage"
 msgstr "Обновление использования"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
-#: packages/admin/src/components/PluginManager.tsx:538
+#: packages/admin/src/components/PluginManager.tsx:552
 #: packages/admin/src/components/SandboxedPluginPage.tsx:161
 #: packages/admin/src/components/SandboxedPluginPage.tsx:165
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:122
@@ -17179,7 +17179,7 @@ msgid "v{0}"
 msgstr "v{0}"
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:466
+#: packages/admin/src/components/PluginManager.tsx:480
 msgid "v{0} available"
 msgstr "Доступна v{0}"
 
@@ -17200,7 +17200,7 @@ msgstr "Проверено"
 msgid "Verified publisher"
 msgstr "Проверенный издатель"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:417
+#: packages/admin/src/components/RegistryPluginDetail.tsx:422
 msgid "Verify the plugin before installing it"
 msgstr "Проверьте плагин перед установкой"
 
@@ -17218,14 +17218,14 @@ msgstr "Проверка ссылки..."
 
 #: packages/admin/src/components/auth/PasskeyLogin.tsx:208
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:372
-#: packages/admin/src/components/RegistryPluginDetail.tsx:641
+#: packages/admin/src/components/RegistryPluginDetail.tsx:646
 msgid "Verifying..."
 msgstr "Проверка..."
 
 #: packages/admin/src/components/BlockTypeList.tsx:42
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:116
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:342
-#: packages/admin/src/components/RegistryPluginDetail.tsx:599
+#: packages/admin/src/components/RegistryPluginDetail.tsx:604
 msgid "Version"
 msgstr "Версия"
 
@@ -17234,7 +17234,7 @@ msgstr "Версия"
 #. placeholder {0}: version.version
 #: packages/admin/src/components/BlocksField.tsx:1765
 #: packages/admin/src/components/BlockTypeList.tsx:89
-#: packages/admin/src/components/RegistryPluginDetail.tsx:557
+#: packages/admin/src/components/RegistryPluginDetail.tsx:562
 msgid "Version {0}"
 msgstr "Версия {0}"
 
@@ -17303,11 +17303,11 @@ msgstr "Открыть настройку"
 msgid "View Site"
 msgstr "Открыть сайт"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:760
+#: packages/admin/src/components/RegistryPluginDetail.tsx:765
 msgid "View source"
 msgstr "Показать исходный код"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1004
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1009
 msgid "View the {license} license on spdx.org"
 msgstr "Открыть лицензию {license} на spdx.org"
 
@@ -17413,7 +17413,7 @@ msgid "WebAuthn is not supported in this browser"
 msgstr "Этот браузер не поддерживает WebAuthn"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:247
-#: packages/admin/src/components/RegistryPluginDetail.tsx:785
+#: packages/admin/src/components/RegistryPluginDetail.tsx:790
 #: packages/admin/src/routes/bylines.tsx:362
 msgid "Website"
 msgstr "Сайт"
@@ -17589,7 +17589,7 @@ msgid "Widget updated"
 msgstr "Виджет обновлён"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:494
+#: packages/admin/src/components/PluginManager.tsx:508
 #: packages/admin/src/components/settings/transfer/labels.ts:31
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
@@ -17985,7 +17985,7 @@ msgid "Your site is live"
 msgstr ""
 
 #. placeholder {0}: formatHoldback(config.policy?.minimumReleaseAgeSeconds ?? 0)
-#: packages/admin/src/components/RegistryPluginDetail.tsx:696
+#: packages/admin/src/components/RegistryPluginDetail.tsx:701
 msgid "Your site requires releases to be at least {0} old before they can be installed. This release will become installable later."
 msgstr "Сайт требует, чтобы выпуску было не меньше {0}, прежде чем его можно установить. Этот выпуск станет доступен позже."
 

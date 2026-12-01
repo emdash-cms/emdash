@@ -175,7 +175,7 @@ msgstr ""
 msgid "(optional)"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:613
+#: packages/admin/src/components/RegistryPluginDetail.tsx:618
 msgid "(pre-release)"
 msgstr ""
 
@@ -183,7 +183,7 @@ msgstr ""
 msgid "(synced)"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:616
+#: packages/admin/src/components/RegistryPluginDetail.tsx:621
 msgid "(too new)"
 msgstr ""
 
@@ -298,7 +298,7 @@ msgid "{0, plural, one {# matching tag} other {# matching tags}}"
 msgstr ""
 
 #. placeholder {0}: mcpTools.length
-#: packages/admin/src/components/PluginManager.tsx:506
+#: packages/admin/src/components/PluginManager.tsx:520
 msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
 msgstr ""
 
@@ -339,12 +339,12 @@ msgstr ""
 
 #. placeholder {0}: plugin.capabilities.length
 #: packages/admin/src/components/MarketplaceBrowse.tsx:290
-#: packages/admin/src/components/PluginManager.tsx:520
+#: packages/admin/src/components/PluginManager.tsx:534
 msgid "{0, plural, one {# permission} other {# permissions}}"
 msgstr ""
 
 #. placeholder {0}: plugins?.length ?? 0
-#: packages/admin/src/components/PluginManager.tsx:222
+#: packages/admin/src/components/PluginManager.tsx:227
 msgid "{0, plural, one {# plugin} other {# plugins}}"
 msgstr ""
 
@@ -476,7 +476,7 @@ msgstr ""
 #. placeholder {0}: envLabel(m.key)
 #. placeholder {1}: m.required
 #. placeholder {2}: m.host
-#: packages/admin/src/components/RegistryPluginDetail.tsx:720
+#: packages/admin/src/components/RegistryPluginDetail.tsx:725
 msgid "{0} {1} required — you have {2}."
 msgstr ""
 
@@ -486,7 +486,7 @@ msgid "{0} added to this post."
 msgstr ""
 
 #. placeholder {0}: displayName ?? slug
-#: packages/admin/src/components/RegistryPluginDetail.tsx:519
+#: packages/admin/src/components/RegistryPluginDetail.tsx:524
 msgid "{0} banner"
 msgstr ""
 
@@ -506,17 +506,17 @@ msgid "{0} fallback"
 msgstr ""
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:157
+#: packages/admin/src/components/PluginManager.tsx:162
 msgid "{0} has been deactivated"
 msgstr ""
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:401
+#: packages/admin/src/components/PluginManager.tsx:415
 msgid "{0} has been removed"
 msgstr ""
 
 #. placeholder {0}: displayName ?? slug
-#: packages/admin/src/components/RegistryPluginDetail.tsx:531
+#: packages/admin/src/components/RegistryPluginDetail.tsx:536
 msgid "{0} icon"
 msgstr ""
 
@@ -526,7 +526,7 @@ msgid "{0} installs"
 msgstr ""
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:138
+#: packages/admin/src/components/PluginManager.tsx:143
 msgid "{0} is now active"
 msgstr ""
 
@@ -626,7 +626,7 @@ msgid "{0} updated everywhere it appears."
 msgstr ""
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:310
+#: packages/admin/src/components/PluginManager.tsx:324
 msgid "{0} updated to v{installedVersion}"
 msgstr ""
 
@@ -1988,12 +1988,12 @@ msgstr ""
 msgid "Agenda"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:615
+#: packages/admin/src/components/PluginManager.tsx:631
 msgid "Agent access"
 msgstr ""
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:412
+#: packages/admin/src/components/PluginManager.tsx:426
 msgid "Agent access for {0} has been updated"
 msgstr ""
 
@@ -2082,7 +2082,7 @@ msgstr ""
 msgid "All uploads finished"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:617
+#: packages/admin/src/components/PluginManager.tsx:633
 msgid "Allow MCP tokens with plugin-tool scope to invoke these routes."
 msgstr ""
 
@@ -2121,7 +2121,7 @@ msgstr ""
 msgid "Already have an account?"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:812
+#: packages/admin/src/components/PluginManager.tsx:828
 msgid "Also delete plugin storage data"
 msgstr ""
 
@@ -2187,9 +2187,9 @@ msgstr ""
 
 #: packages/admin/src/components/DialogError.tsx:15
 #: packages/admin/src/components/MarketplaceBrowse.tsx:135
-#: packages/admin/src/components/PluginManager.tsx:144
-#: packages/admin/src/components/PluginManager.tsx:163
-#: packages/admin/src/components/PluginManager.tsx:343
+#: packages/admin/src/components/PluginManager.tsx:149
+#: packages/admin/src/components/PluginManager.tsx:168
+#: packages/admin/src/components/PluginManager.tsx:357
 #: packages/admin/src/components/PluginSettings.tsx:75
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:161
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:191
@@ -2557,7 +2557,7 @@ msgstr ""
 msgid "Authorizing..."
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:769
+#: packages/admin/src/components/RegistryPluginDetail.tsx:774
 #: packages/admin/src/components/RelationForm.tsx:386
 msgid "Authors"
 msgstr ""
@@ -2842,7 +2842,7 @@ msgstr ""
 msgid "Browse files to upload"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:75
+#: packages/admin/src/components/PluginManager.tsx:76
 msgid "Browse the <0>registry</0> to install plugins."
 msgstr ""
 
@@ -3059,7 +3059,7 @@ msgstr ""
 msgid "Canonical URL"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:591
+#: packages/admin/src/components/PluginManager.tsx:607
 msgid "Capabilities"
 msgstr ""
 
@@ -3233,7 +3233,7 @@ msgstr ""
 msgid "Changed:"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:912
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Changelog"
 msgstr ""
 
@@ -3261,7 +3261,7 @@ msgstr ""
 msgid "Check and switch"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:213
+#: packages/admin/src/components/PluginManager.tsx:218
 msgid "Check for updates"
 msgstr ""
 
@@ -3649,8 +3649,8 @@ msgstr ""
 msgid "Collapse all"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:574
-#: packages/admin/src/components/PluginManager.tsx:579
+#: packages/admin/src/components/PluginManager.tsx:590
+#: packages/admin/src/components/PluginManager.tsx:595
 msgid "Collapse details"
 msgstr ""
 
@@ -4787,7 +4787,7 @@ msgstr ""
 msgid "Decimal number"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:843
+#: packages/admin/src/components/RegistryPluginDetail.tsx:848
 msgid "Declared permissions"
 msgstr ""
 
@@ -5198,7 +5198,7 @@ msgid "Describe what this section is for..."
 msgstr ""
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:909
+#: packages/admin/src/components/RegistryPluginDetail.tsx:914
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:511
@@ -5218,7 +5218,7 @@ msgid "Destination path"
 msgstr ""
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:309
-#: packages/admin/src/components/PluginManager.tsx:636
+#: packages/admin/src/components/PluginManager.tsx:652
 msgid "Destructive"
 msgstr ""
 
@@ -5267,11 +5267,11 @@ msgstr ""
 msgid "Disable"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:568
+#: packages/admin/src/components/PluginManager.tsx:583
 msgid "Disable plugin"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:626
+#: packages/admin/src/components/PluginManager.tsx:642
 msgid "Disable plugin MCP tools"
 msgstr ""
 
@@ -5288,14 +5288,14 @@ msgstr ""
 msgid "Disable User?"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:461
+#: packages/admin/src/components/PluginManager.tsx:475
 #: packages/admin/src/components/Redirects.tsx:722
 #: packages/admin/src/components/users/UserDetail.tsx:205
 #: packages/admin/src/components/users/UserList.tsx:179
 msgid "Disabled"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:688
+#: packages/admin/src/components/PluginManager.tsx:704
 msgid "Disabled:"
 msgstr ""
 
@@ -5503,7 +5503,7 @@ msgstr ""
 msgid "Download package fetches the export file by file and checks each one, so it works for sites of any size. Download as one file asks the server for a single archive, which is quicker for small sites but can fail for large sites on Cloudflare Workers."
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:572
+#: packages/admin/src/components/RegistryPluginDetail.tsx:577
 msgid "Download SBOM"
 msgstr ""
 
@@ -6131,11 +6131,11 @@ msgstr ""
 msgid "Enable full-text search on this collection"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:568
+#: packages/admin/src/components/PluginManager.tsx:583
 msgid "Enable plugin"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:627
+#: packages/admin/src/components/PluginManager.tsx:643
 msgid "Enable plugin MCP tools"
 msgstr ""
 
@@ -6441,7 +6441,7 @@ msgstr ""
 msgid "Every place using this image will update to the selected version."
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:680
+#: packages/admin/src/components/RegistryPluginDetail.tsx:685
 msgid "Every published release of this plugin has been withdrawn or could not be verified. Check back later, or contact the publisher."
 msgstr ""
 
@@ -6482,8 +6482,8 @@ msgstr ""
 msgid "Expand all"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:574
-#: packages/admin/src/components/PluginManager.tsx:579
+#: packages/admin/src/components/PluginManager.tsx:590
+#: packages/admin/src/components/PluginManager.tsx:595
 msgid "Expand details"
 msgstr ""
 
@@ -6849,7 +6849,7 @@ msgstr ""
 msgid "Failed to deny request"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:162
+#: packages/admin/src/components/PluginManager.tsx:167
 #: packages/admin/src/lib/api/plugins.ts:161
 msgid "Failed to disable plugin"
 msgstr ""
@@ -6895,7 +6895,7 @@ msgstr ""
 msgid "Failed to email users"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:143
+#: packages/admin/src/components/PluginManager.tsx:148
 #: packages/admin/src/lib/api/plugins.ts:147
 msgid "Failed to enable plugin"
 msgstr ""
@@ -7304,7 +7304,7 @@ msgid "Failed to load plugin settings"
 msgstr ""
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/PluginManager.tsx:191
+#: packages/admin/src/components/PluginManager.tsx:196
 msgid "Failed to load plugins: {0}"
 msgstr ""
 
@@ -7621,7 +7621,7 @@ msgstr ""
 msgid "Failed to update menu item"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:342
+#: packages/admin/src/components/PluginManager.tsx:356
 #: packages/admin/src/lib/api/marketplace.ts:373
 #: packages/admin/src/lib/api/registry.ts:878
 msgid "Failed to update plugin"
@@ -7699,7 +7699,7 @@ msgstr ""
 msgid "Failed to verify registration"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:911
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 msgid "FAQ"
 msgstr ""
 
@@ -8314,7 +8314,7 @@ msgstr ""
 msgid "Homepage"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:500
+#: packages/admin/src/components/PluginManager.tsx:514
 msgid "Hooks"
 msgstr ""
 
@@ -8719,7 +8719,7 @@ msgid "Index existing content and keep Used in results up to date."
 msgstr ""
 
 #: packages/admin/src/components/FieldEditor.tsx:1215
-#: packages/admin/src/components/RegistryPluginDetail.tsx:588
+#: packages/admin/src/components/RegistryPluginDetail.tsx:593
 msgid "Indexed"
 msgstr ""
 
@@ -8837,7 +8837,7 @@ msgid "Instagram"
 msgstr ""
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:214
-#: packages/admin/src/components/RegistryPluginDetail.tsx:641
+#: packages/admin/src/components/RegistryPluginDetail.tsx:646
 msgid "Install"
 msgstr ""
 
@@ -8849,7 +8849,7 @@ msgstr ""
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:910
+#: packages/admin/src/components/RegistryPluginDetail.tsx:915
 msgid "Installation"
 msgstr ""
 
@@ -8860,16 +8860,16 @@ msgstr ""
 #: packages/admin/src/components/MarketplaceBrowse.tsx:263
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:195
 #: packages/admin/src/components/RegistryBrowse.tsx:234
-#: packages/admin/src/components/RegistryPluginDetail.tsx:626
+#: packages/admin/src/components/RegistryPluginDetail.tsx:631
 msgid "Installed"
 msgstr ""
 
 #. placeholder {0}: plugin.marketplaceVersion || plugin.version
-#: packages/admin/src/components/PluginManager.tsx:655
+#: packages/admin/src/components/PluginManager.tsx:671
 msgid "Installed from marketplace (v{0})"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:676
+#: packages/admin/src/components/PluginManager.tsx:692
 msgid "Installed:"
 msgstr ""
 
@@ -8993,7 +8993,7 @@ msgstr ""
 msgid "Item updated"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:493
+#: packages/admin/src/components/RegistryPluginDetail.tsx:498
 msgid "Its listing has not been approved for display. Check back later."
 msgstr ""
 
@@ -9162,7 +9162,7 @@ msgstr ""
 msgid "Last edited"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:682
+#: packages/admin/src/components/PluginManager.tsx:698
 msgid "Last enabled:"
 msgstr ""
 
@@ -9209,7 +9209,7 @@ msgstr ""
 msgid "Layout"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:89
+#: packages/admin/src/components/PluginManager.tsx:92
 msgid "Learn how to install plugins in the <0>documentation<1/></0>."
 msgstr ""
 
@@ -9495,7 +9495,7 @@ msgstr ""
 msgid "Loading plugin panel"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:182
+#: packages/admin/src/components/PluginManager.tsx:187
 msgid "Loading plugins..."
 msgstr ""
 
@@ -9686,7 +9686,7 @@ msgstr ""
 msgid "Manage content widgets in your widget areas"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:202
+#: packages/admin/src/components/PluginManager.tsx:207
 msgid "Manage installed plugins. Enable or disable plugins to control their functionality."
 msgstr ""
 
@@ -9750,7 +9750,7 @@ msgid "Markdown"
 msgstr ""
 
 #: packages/admin/src/components/MarketplaceBrowse.tsx:87
-#: packages/admin/src/components/PluginManager.tsx:462
+#: packages/admin/src/components/PluginManager.tsx:476
 msgid "Marketplace"
 msgstr ""
 
@@ -10737,7 +10737,7 @@ msgstr ""
 msgid "No images in this gallery yet."
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:678
+#: packages/admin/src/components/RegistryPluginDetail.tsx:683
 msgid "No installable releases"
 msgstr ""
 
@@ -10858,7 +10858,7 @@ msgstr ""
 msgid "No pending requests"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:243
+#: packages/admin/src/components/PluginManager.tsx:249
 msgid "No plugins configured"
 msgstr ""
 
@@ -10989,7 +10989,7 @@ msgstr ""
 msgid "noreply@example.com"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:713
+#: packages/admin/src/components/RegistryPluginDetail.tsx:718
 msgid "Not compatible with this environment"
 msgstr ""
 
@@ -11362,7 +11362,7 @@ msgstr ""
 msgid "Ownership"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:664
+#: packages/admin/src/components/PluginManager.tsx:680
 msgid "Package"
 msgstr ""
 
@@ -11394,7 +11394,7 @@ msgstr ""
 msgid "Page size"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:488
+#: packages/admin/src/components/PluginManager.tsx:502
 #: packages/admin/src/components/WordPressImport.tsx:1401
 msgid "Pages"
 msgstr ""
@@ -11705,21 +11705,21 @@ msgstr ""
 msgid "Plugin column unavailable"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:855
+#: packages/admin/src/components/RegistryPluginDetail.tsx:860
 msgid "Plugin details"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:461
+#: packages/admin/src/components/RegistryPluginDetail.tsx:466
 #: packages/admin/src/router.tsx:3451
 #: packages/admin/src/router.tsx:3459
 msgid "Plugin Details"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:156
+#: packages/admin/src/components/PluginManager.tsx:161
 msgid "Plugin disabled"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:137
+#: packages/admin/src/components/PluginManager.tsx:142
 msgid "Plugin enabled"
 msgstr ""
 
@@ -11740,7 +11740,7 @@ msgstr ""
 msgid "Plugin Marketplace"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:411
+#: packages/admin/src/components/PluginManager.tsx:425
 msgid "Plugin MCP access updated"
 msgstr ""
 
@@ -11757,11 +11757,11 @@ msgstr ""
 msgid "Plugin not found"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:507
+#: packages/admin/src/components/RegistryPluginDetail.tsx:512
 msgid "Plugin not found. The publisher or slug may be incorrect."
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:557
+#: packages/admin/src/components/PluginManager.tsx:571
 msgid "Plugin pages"
 msgstr ""
 
@@ -11806,7 +11806,7 @@ msgstr ""
 msgid "Plugin tools: {0}"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:400
+#: packages/admin/src/components/PluginManager.tsx:414
 msgid "Plugin uninstalled"
 msgstr ""
 
@@ -11815,7 +11815,7 @@ msgstr ""
 msgid "Plugin update requires re-consent"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:309
+#: packages/admin/src/components/PluginManager.tsx:323
 msgid "Plugin updated"
 msgstr ""
 
@@ -11824,9 +11824,9 @@ msgid "Plugin widget error"
 msgstr ""
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:231
-#: packages/admin/src/components/PluginManager.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:190
-#: packages/admin/src/components/PluginManager.tsx:200
+#: packages/admin/src/components/PluginManager.tsx:186
+#: packages/admin/src/components/PluginManager.tsx:195
+#: packages/admin/src/components/PluginManager.tsx:205
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
 #: packages/admin/src/router.tsx:3385
@@ -11885,7 +11885,7 @@ msgstr ""
 msgid "Posts Per Page"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:558
+#: packages/admin/src/components/RegistryPluginDetail.tsx:563
 msgid "Pre-release"
 msgstr ""
 
@@ -12103,7 +12103,7 @@ msgstr ""
 msgid "Published At"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:550
+#: packages/admin/src/components/RegistryPluginDetail.tsx:555
 msgid "Published by <0/>"
 msgstr ""
 
@@ -12115,7 +12115,7 @@ msgstr ""
 msgid "Publisher approval required only for permission escalation"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:663
+#: packages/admin/src/components/RegistryPluginDetail.tsx:668
 msgid "Publisher handle verification failed"
 msgstr ""
 
@@ -12394,8 +12394,8 @@ msgstr ""
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:218
-#: packages/admin/src/components/PluginManager.tsx:463
+#: packages/admin/src/components/PluginManager.tsx:223
+#: packages/admin/src/components/PluginManager.tsx:477
 #: packages/admin/src/components/Sidebar.tsx:597
 #: packages/admin/src/router.tsx:3400
 msgid "Registry"
@@ -12421,7 +12421,7 @@ msgstr ""
 msgid "Release CID"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:694
+#: packages/admin/src/components/RegistryPluginDetail.tsx:699
 msgid "Release is too new to install"
 msgstr ""
 
@@ -13243,7 +13243,7 @@ msgstr ""
 #. placeholder {0}: tool.route
 #. placeholder {1}: tool.permission
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:305
-#: packages/admin/src/components/PluginManager.tsx:640
+#: packages/admin/src/components/PluginManager.tsx:656
 msgid "Route: {0} · Permission: {1}"
 msgstr ""
 
@@ -13436,12 +13436,12 @@ msgstr ""
 msgid "Saving…"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:562
+#: packages/admin/src/components/RegistryPluginDetail.tsx:567
 msgid "SBOM"
 msgstr ""
 
 #. placeholder {0}: sbom.format
-#: packages/admin/src/components/RegistryPluginDetail.tsx:560
+#: packages/admin/src/components/RegistryPluginDetail.tsx:565
 msgid "SBOM · {0}"
 msgstr ""
 
@@ -13529,7 +13529,7 @@ msgstr ""
 #. placeholder {0}: i + 1
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:265
-#: packages/admin/src/components/RegistryPluginDetail.tsx:739
+#: packages/admin/src/components/RegistryPluginDetail.tsx:744
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:174
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:293
 msgid "Screenshot {0}"
@@ -13550,7 +13550,7 @@ msgid "Screenshot viewer"
 msgstr ""
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:255
-#: packages/admin/src/components/RegistryPluginDetail.tsx:733
+#: packages/admin/src/components/RegistryPluginDetail.tsx:738
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:164
 msgid "Screenshots"
 msgstr ""
@@ -13811,7 +13811,7 @@ msgstr ""
 msgid "Secure your account"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:913
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 #: packages/admin/src/components/Settings.tsx:90
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -13843,7 +13843,7 @@ msgstr ""
 msgid "Security audit passed"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:806
+#: packages/admin/src/components/RegistryPluginDetail.tsx:811
 msgid "Security contacts"
 msgstr ""
 
@@ -13916,7 +13916,7 @@ msgstr ""
 msgid "Select a relationship"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:400
+#: packages/admin/src/components/RegistryPluginDetail.tsx:405
 msgid "Select a release before verifying it"
 msgstr ""
 
@@ -14227,7 +14227,7 @@ msgstr ""
 #: packages/admin/src/components/ContentEditor.tsx:3394
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:128
-#: packages/admin/src/components/PluginManager.tsx:546
+#: packages/admin/src/components/PluginManager.tsx:560
 #: packages/admin/src/components/Settings.tsx:47
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1878
@@ -14746,7 +14746,7 @@ msgstr ""
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:569
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
-#: packages/admin/src/components/PluginManager.tsx:652
+#: packages/admin/src/components/PluginManager.tsx:668
 #: packages/admin/src/components/Redirects.tsx:824
 #: packages/admin/src/components/SectionEditor.tsx:298
 msgid "Source"
@@ -15513,7 +15513,7 @@ msgid "The public address of your site, used for links in emails and plugins, si
 msgstr ""
 
 #: packages/admin/src/components/RegistryBrowse.tsx:219
-#: packages/admin/src/components/RegistryPluginDetail.tsx:544
+#: packages/admin/src/components/RegistryPluginDetail.tsx:549
 msgid "The publisher identity cannot be verified."
 msgstr ""
 
@@ -16004,7 +16004,7 @@ msgstr ""
 msgid "This plugin has no configurable settings."
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:491
+#: packages/admin/src/components/RegistryPluginDetail.tsx:496
 msgid "This plugin is not available yet"
 msgstr ""
 
@@ -16012,11 +16012,11 @@ msgstr ""
 msgid "This plugin requires no special permissions."
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:473
+#: packages/admin/src/components/PluginManager.tsx:487
 msgid "This publisher identity no longer resolves."
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:665
+#: packages/admin/src/components/RegistryPluginDetail.tsx:670
 msgid "This publisher's handle does not resolve back to its identity. Installation is disabled until the publisher fixes their handle."
 msgstr ""
 
@@ -16032,7 +16032,7 @@ msgstr ""
 msgid "This redirect was already deleted."
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:715
+#: packages/admin/src/components/RegistryPluginDetail.tsx:720
 msgid "This release requires a newer environment than your site currently runs. Upgrade before installing."
 msgstr ""
 
@@ -16165,7 +16165,7 @@ msgstr ""
 msgid "This will permanently delete this comment. This action cannot be undone."
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:802
+#: packages/admin/src/components/PluginManager.tsx:818
 msgid "This will remove the plugin and its bundle from your site."
 msgstr ""
 
@@ -16564,16 +16564,16 @@ msgid "Unfinished media uploads were left out"
 msgstr ""
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:202
-#: packages/admin/src/components/PluginManager.tsx:704
-#: packages/admin/src/components/PluginManager.tsx:803
+#: packages/admin/src/components/PluginManager.tsx:720
+#: packages/admin/src/components/PluginManager.tsx:819
 msgid "Uninstall"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:801
+#: packages/admin/src/components/PluginManager.tsx:817
 msgid "Uninstall {pluginName}?"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:804
+#: packages/admin/src/components/PluginManager.tsx:820
 msgid "Uninstalling..."
 msgstr ""
 
@@ -16776,14 +16776,14 @@ msgid "Update this redirect rule."
 msgstr ""
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:538
+#: packages/admin/src/components/PluginManager.tsx:552
 msgid "Update to v{0}"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1086
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
-#: packages/admin/src/components/RegistryPluginDetail.tsx:581
+#: packages/admin/src/components/RegistryPluginDetail.tsx:586
 msgid "Updated"
 msgstr ""
 
@@ -16804,7 +16804,7 @@ msgid "Updating usage"
 msgstr ""
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
-#: packages/admin/src/components/PluginManager.tsx:538
+#: packages/admin/src/components/PluginManager.tsx:552
 #: packages/admin/src/components/SandboxedPluginPage.tsx:161
 #: packages/admin/src/components/SandboxedPluginPage.tsx:165
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:122
@@ -17173,7 +17173,7 @@ msgid "v{0}"
 msgstr ""
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:466
+#: packages/admin/src/components/PluginManager.tsx:480
 msgid "v{0} available"
 msgstr ""
 
@@ -17194,7 +17194,7 @@ msgstr ""
 msgid "Verified publisher"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:417
+#: packages/admin/src/components/RegistryPluginDetail.tsx:422
 msgid "Verify the plugin before installing it"
 msgstr ""
 
@@ -17212,14 +17212,14 @@ msgstr ""
 
 #: packages/admin/src/components/auth/PasskeyLogin.tsx:208
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:372
-#: packages/admin/src/components/RegistryPluginDetail.tsx:641
+#: packages/admin/src/components/RegistryPluginDetail.tsx:646
 msgid "Verifying..."
 msgstr ""
 
 #: packages/admin/src/components/BlockTypeList.tsx:42
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:116
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:342
-#: packages/admin/src/components/RegistryPluginDetail.tsx:599
+#: packages/admin/src/components/RegistryPluginDetail.tsx:604
 msgid "Version"
 msgstr ""
 
@@ -17228,7 +17228,7 @@ msgstr ""
 #. placeholder {0}: version.version
 #: packages/admin/src/components/BlocksField.tsx:1765
 #: packages/admin/src/components/BlockTypeList.tsx:89
-#: packages/admin/src/components/RegistryPluginDetail.tsx:557
+#: packages/admin/src/components/RegistryPluginDetail.tsx:562
 msgid "Version {0}"
 msgstr ""
 
@@ -17297,11 +17297,11 @@ msgstr ""
 msgid "View Site"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:760
+#: packages/admin/src/components/RegistryPluginDetail.tsx:765
 msgid "View source"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1004
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1009
 msgid "View the {license} license on spdx.org"
 msgstr ""
 
@@ -17407,7 +17407,7 @@ msgid "WebAuthn is not supported in this browser"
 msgstr ""
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:247
-#: packages/admin/src/components/RegistryPluginDetail.tsx:785
+#: packages/admin/src/components/RegistryPluginDetail.tsx:790
 #: packages/admin/src/routes/bylines.tsx:362
 msgid "Website"
 msgstr ""
@@ -17583,7 +17583,7 @@ msgid "Widget updated"
 msgstr ""
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:494
+#: packages/admin/src/components/PluginManager.tsx:508
 #: packages/admin/src/components/settings/transfer/labels.ts:31
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
@@ -17979,7 +17979,7 @@ msgid "Your site is live"
 msgstr ""
 
 #. placeholder {0}: formatHoldback(config.policy?.minimumReleaseAgeSeconds ?? 0)
-#: packages/admin/src/components/RegistryPluginDetail.tsx:696
+#: packages/admin/src/components/RegistryPluginDetail.tsx:701
 msgid "Your site requires releases to be at least {0} old before they can be installed. This release will become installable later."
 msgstr ""
 

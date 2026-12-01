@@ -175,7 +175,7 @@ msgstr ""
 msgid "(optional)"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:613
+#: packages/admin/src/components/RegistryPluginDetail.tsx:618
 msgid "(pre-release)"
 msgstr "(preversió)"
 
@@ -183,7 +183,7 @@ msgstr "(preversió)"
 msgid "(synced)"
 msgstr "(sincronitzat)"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:616
+#: packages/admin/src/components/RegistryPluginDetail.tsx:621
 msgid "(too new)"
 msgstr "(massa nou)"
 
@@ -298,7 +298,7 @@ msgid "{0, plural, one {# matching tag} other {# matching tags}}"
 msgstr "{0, plural, one {# etiqueta coincident} other {# etiquetes coincidents}}"
 
 #. placeholder {0}: mcpTools.length
-#: packages/admin/src/components/PluginManager.tsx:506
+#: packages/admin/src/components/PluginManager.tsx:520
 msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
 msgstr "{0, plural, one {# eina MCP} other {# eines MCP}}"
 
@@ -339,12 +339,12 @@ msgstr "{0, plural, one {# permís sol·licitat} other {# permisos sol·licitats
 
 #. placeholder {0}: plugin.capabilities.length
 #: packages/admin/src/components/MarketplaceBrowse.tsx:290
-#: packages/admin/src/components/PluginManager.tsx:520
+#: packages/admin/src/components/PluginManager.tsx:534
 msgid "{0, plural, one {# permission} other {# permissions}}"
 msgstr "{0, plural, one {# permís} other {# permisos}}"
 
 #. placeholder {0}: plugins?.length ?? 0
-#: packages/admin/src/components/PluginManager.tsx:222
+#: packages/admin/src/components/PluginManager.tsx:227
 msgid "{0, plural, one {# plugin} other {# plugins}}"
 msgstr ""
 
@@ -476,7 +476,7 @@ msgstr "{0, plural, one {Usuari} other {Usuaris}}"
 #. placeholder {0}: envLabel(m.key)
 #. placeholder {1}: m.required
 #. placeholder {2}: m.host
-#: packages/admin/src/components/RegistryPluginDetail.tsx:720
+#: packages/admin/src/components/RegistryPluginDetail.tsx:725
 msgid "{0} {1} required — you have {2}."
 msgstr "Cal {0} {1} — tens {2}."
 
@@ -486,7 +486,7 @@ msgid "{0} added to this post."
 msgstr "{0} s'ha afegit a aquesta entrada."
 
 #. placeholder {0}: displayName ?? slug
-#: packages/admin/src/components/RegistryPluginDetail.tsx:519
+#: packages/admin/src/components/RegistryPluginDetail.tsx:524
 msgid "{0} banner"
 msgstr "Bàner {0}"
 
@@ -506,17 +506,17 @@ msgid "{0} fallback"
 msgstr "{0} alternatiu"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:157
+#: packages/admin/src/components/PluginManager.tsx:162
 msgid "{0} has been deactivated"
 msgstr "S'ha desactivat {0}"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:401
+#: packages/admin/src/components/PluginManager.tsx:415
 msgid "{0} has been removed"
 msgstr "S'ha eliminat {0}"
 
 #. placeholder {0}: displayName ?? slug
-#: packages/admin/src/components/RegistryPluginDetail.tsx:531
+#: packages/admin/src/components/RegistryPluginDetail.tsx:536
 msgid "{0} icon"
 msgstr "Icona {0}"
 
@@ -526,7 +526,7 @@ msgid "{0} installs"
 msgstr "{0} instal·lacions"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:138
+#: packages/admin/src/components/PluginManager.tsx:143
 msgid "{0} is now active"
 msgstr "{0} ja és actiu"
 
@@ -626,7 +626,7 @@ msgid "{0} updated everywhere it appears."
 msgstr "{0} s'ha actualitzat a tots els llocs on apareix."
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:310
+#: packages/admin/src/components/PluginManager.tsx:324
 msgid "{0} updated to v{installedVersion}"
 msgstr "{0} s'ha actualitzat a la v{installedVersion}"
 
@@ -1988,12 +1988,12 @@ msgstr "Després d'invocar explícitament aquest connector, pot enviar contingut
 msgid "Agenda"
 msgstr "Agenda"
 
-#: packages/admin/src/components/PluginManager.tsx:615
+#: packages/admin/src/components/PluginManager.tsx:631
 msgid "Agent access"
 msgstr "Accés per a agents"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:412
+#: packages/admin/src/components/PluginManager.tsx:426
 msgid "Agent access for {0} has been updated"
 msgstr "L'accés per a agents de {0} s'ha actualitzat"
 
@@ -2082,7 +2082,7 @@ msgstr "Tots els tipus"
 msgid "All uploads finished"
 msgstr "Totes les pujades han acabat"
 
-#: packages/admin/src/components/PluginManager.tsx:617
+#: packages/admin/src/components/PluginManager.tsx:633
 msgid "Allow MCP tokens with plugin-tool scope to invoke these routes."
 msgstr "Permet que els tokens MCP amb abast d'eines de connectors invoquin aquestes rutes."
 
@@ -2121,7 +2121,7 @@ msgstr "Ja assignat o duplicat"
 msgid "Already have an account?"
 msgstr "Ja tens un compte?"
 
-#: packages/admin/src/components/PluginManager.tsx:812
+#: packages/admin/src/components/PluginManager.tsx:828
 msgid "Also delete plugin storage data"
 msgstr "Elimina també les dades d'emmagatzematge del connector"
 
@@ -2187,9 +2187,9 @@ msgstr "Una clau digital xifrada que desbloquegen amb la teva empremta, la cara,
 
 #: packages/admin/src/components/DialogError.tsx:15
 #: packages/admin/src/components/MarketplaceBrowse.tsx:135
-#: packages/admin/src/components/PluginManager.tsx:144
-#: packages/admin/src/components/PluginManager.tsx:163
-#: packages/admin/src/components/PluginManager.tsx:343
+#: packages/admin/src/components/PluginManager.tsx:149
+#: packages/admin/src/components/PluginManager.tsx:168
+#: packages/admin/src/components/PluginManager.tsx:357
 #: packages/admin/src/components/PluginSettings.tsx:75
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:161
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:191
@@ -2557,7 +2557,7 @@ msgstr "Aprovadors autoritzats"
 msgid "Authorizing..."
 msgstr "S'està autoritzant..."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:769
+#: packages/admin/src/components/RegistryPluginDetail.tsx:774
 #: packages/admin/src/components/RelationForm.tsx:386
 msgid "Authors"
 msgstr "Autors"
@@ -2842,7 +2842,7 @@ msgstr "Explora els fitxers"
 msgid "Browse files to upload"
 msgstr "Explora fitxers per pujar"
 
-#: packages/admin/src/components/PluginManager.tsx:75
+#: packages/admin/src/components/PluginManager.tsx:76
 msgid "Browse the <0>registry</0> to install plugins."
 msgstr "Explora el <0>registre</0> per instal·lar connectors."
 
@@ -3059,7 +3059,7 @@ msgstr "No es poden eliminar les seccions del tema"
 msgid "Canonical URL"
 msgstr "URL canònic"
 
-#: packages/admin/src/components/PluginManager.tsx:591
+#: packages/admin/src/components/PluginManager.tsx:607
 msgid "Capabilities"
 msgstr "Capacitats"
 
@@ -3233,7 +3233,7 @@ msgstr ""
 msgid "Changed:"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:912
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Changelog"
 msgstr "Registre de canvis"
 
@@ -3261,7 +3261,7 @@ msgstr "Caràcter entre el títol de la pàgina i el nom del lloc (p. ex. \"La m
 msgid "Check and switch"
 msgstr "Comprova i canvia"
 
-#: packages/admin/src/components/PluginManager.tsx:213
+#: packages/admin/src/components/PluginManager.tsx:218
 msgid "Check for updates"
 msgstr "Comprova si hi ha actualitzacions"
 
@@ -3649,8 +3649,8 @@ msgstr "Accions del bloc de codi"
 msgid "Collapse all"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:574
-#: packages/admin/src/components/PluginManager.tsx:579
+#: packages/admin/src/components/PluginManager.tsx:590
+#: packages/admin/src/components/PluginManager.tsx:595
 msgid "Collapse details"
 msgstr "Replega els detalls"
 
@@ -4787,7 +4787,7 @@ msgstr "Interval de dates"
 msgid "Decimal number"
 msgstr "Nombre decimal"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:843
+#: packages/admin/src/components/RegistryPluginDetail.tsx:848
 msgid "Declared permissions"
 msgstr "Permisos declarats"
 
@@ -5198,7 +5198,7 @@ msgid "Describe what this section is for..."
 msgstr "Descriu per a què serveix aquesta secció..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:909
+#: packages/admin/src/components/RegistryPluginDetail.tsx:914
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:511
@@ -5218,7 +5218,7 @@ msgid "Destination path"
 msgstr "Ruta de destinació"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:309
-#: packages/admin/src/components/PluginManager.tsx:636
+#: packages/admin/src/components/PluginManager.tsx:652
 msgid "Destructive"
 msgstr "Destructiu"
 
@@ -5267,11 +5267,11 @@ msgstr "Dimensions:"
 msgid "Disable"
 msgstr "Desactiva"
 
-#: packages/admin/src/components/PluginManager.tsx:568
+#: packages/admin/src/components/PluginManager.tsx:583
 msgid "Disable plugin"
 msgstr "Desactiva el connector"
 
-#: packages/admin/src/components/PluginManager.tsx:626
+#: packages/admin/src/components/PluginManager.tsx:642
 msgid "Disable plugin MCP tools"
 msgstr "Desactiva les eines MCP del connector"
 
@@ -5288,14 +5288,14 @@ msgstr "Desactiva l'usuari"
 msgid "Disable User?"
 msgstr "Vols desactivar l'usuari?"
 
-#: packages/admin/src/components/PluginManager.tsx:461
+#: packages/admin/src/components/PluginManager.tsx:475
 #: packages/admin/src/components/Redirects.tsx:722
 #: packages/admin/src/components/users/UserDetail.tsx:205
 #: packages/admin/src/components/users/UserList.tsx:179
 msgid "Disabled"
 msgstr "Desactivat"
 
-#: packages/admin/src/components/PluginManager.tsx:688
+#: packages/admin/src/components/PluginManager.tsx:704
 msgid "Disabled:"
 msgstr "Desactivat:"
 
@@ -5503,7 +5503,7 @@ msgstr "Baixa el paquet"
 msgid "Download package fetches the export file by file and checks each one, so it works for sites of any size. Download as one file asks the server for a single archive, which is quicker for small sites but can fail for large sites on Cloudflare Workers."
 msgstr "Baixa el paquet obté el fitxer d'exportació fitxer a fitxer i comprova cada un, així que funciona per a llocs de qualsevol mida. Baixa com un sol fitxer demana al servidor un únic arxiu, cosa que és més ràpida per a llocs petits però pot fallar per a llocs grans a Cloudflare Workers."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:572
+#: packages/admin/src/components/RegistryPluginDetail.tsx:577
 msgid "Download SBOM"
 msgstr "Baixa l'SBOM"
 
@@ -6134,11 +6134,11 @@ msgstr "Activa els comentaris"
 msgid "Enable full-text search on this collection"
 msgstr "Activa la cerca de text complet en aquesta col·lecció"
 
-#: packages/admin/src/components/PluginManager.tsx:568
+#: packages/admin/src/components/PluginManager.tsx:583
 msgid "Enable plugin"
 msgstr "Activa el connector"
 
-#: packages/admin/src/components/PluginManager.tsx:627
+#: packages/admin/src/components/PluginManager.tsx:643
 msgid "Enable plugin MCP tools"
 msgstr "Activa les eines MCP del connector"
 
@@ -6444,7 +6444,7 @@ msgstr "Tots els llocs que utilitzen aquesta imatge s'actualitzaran a la versió
 msgid "Every place using this image will update to the selected version."
 msgstr "Tots els llocs que utilitzen aquesta imatge s'actualitzaran a la versió seleccionada."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:680
+#: packages/admin/src/components/RegistryPluginDetail.tsx:685
 msgid "Every published release of this plugin has been withdrawn or could not be verified. Check back later, or contact the publisher."
 msgstr "Totes les versions publicades d'aquest connector s'han retirat o no s'han pogut verificar. Torna-ho a comprovar més tard o contacta amb l'editor."
 
@@ -6485,8 +6485,8 @@ msgstr "Existeix"
 msgid "Expand all"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:574
-#: packages/admin/src/components/PluginManager.tsx:579
+#: packages/admin/src/components/PluginManager.tsx:590
+#: packages/admin/src/components/PluginManager.tsx:595
 msgid "Expand details"
 msgstr "Desplega els detalls"
 
@@ -6852,7 +6852,7 @@ msgstr "No s'ha pogut eliminar l'àrea de ginys"
 msgid "Failed to deny request"
 msgstr "No s'ha pogut denegar la sol·licitud"
 
-#: packages/admin/src/components/PluginManager.tsx:162
+#: packages/admin/src/components/PluginManager.tsx:167
 #: packages/admin/src/lib/api/plugins.ts:161
 msgid "Failed to disable plugin"
 msgstr "No s'ha pogut desactivar el connector"
@@ -6898,7 +6898,7 @@ msgstr ""
 msgid "Failed to email users"
 msgstr "No s'ha pogut enviar el correu als usuaris"
 
-#: packages/admin/src/components/PluginManager.tsx:143
+#: packages/admin/src/components/PluginManager.tsx:148
 #: packages/admin/src/lib/api/plugins.ts:147
 msgid "Failed to enable plugin"
 msgstr "No s'ha pogut activar el connector"
@@ -7307,7 +7307,7 @@ msgid "Failed to load plugin settings"
 msgstr "No s'ha pogut carregar la configuració del connector"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/PluginManager.tsx:191
+#: packages/admin/src/components/PluginManager.tsx:196
 msgid "Failed to load plugins: {0}"
 msgstr "No s'han pogut carregar els connectors: {0}"
 
@@ -7624,7 +7624,7 @@ msgstr ""
 msgid "Failed to update menu item"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:342
+#: packages/admin/src/components/PluginManager.tsx:356
 #: packages/admin/src/lib/api/marketplace.ts:373
 #: packages/admin/src/lib/api/registry.ts:878
 msgid "Failed to update plugin"
@@ -7702,7 +7702,7 @@ msgstr "No s'ha pogut verificar el connector"
 msgid "Failed to verify registration"
 msgstr "No s'ha pogut verificar el registre"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:911
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 msgid "FAQ"
 msgstr "PMF"
 
@@ -8317,7 +8317,7 @@ msgstr "Inici"
 msgid "Homepage"
 msgstr "Pàgina d'inici"
 
-#: packages/admin/src/components/PluginManager.tsx:500
+#: packages/admin/src/components/PluginManager.tsx:514
 msgid "Hooks"
 msgstr "Ganxos"
 
@@ -8722,7 +8722,7 @@ msgid "Index existing content and keep Used in results up to date."
 msgstr "Indexa el contingut existent i mantén al dia els resultats d'Utilitzat a."
 
 #: packages/admin/src/components/FieldEditor.tsx:1215
-#: packages/admin/src/components/RegistryPluginDetail.tsx:588
+#: packages/admin/src/components/RegistryPluginDetail.tsx:593
 msgid "Indexed"
 msgstr "Indexat"
 
@@ -8840,7 +8840,7 @@ msgid "Instagram"
 msgstr "Instagram"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:214
-#: packages/admin/src/components/RegistryPluginDetail.tsx:641
+#: packages/admin/src/components/RegistryPluginDetail.tsx:646
 msgid "Install"
 msgstr "Instal·la"
 
@@ -8852,7 +8852,7 @@ msgstr "Instal·lació bloquejada"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "Instal·la el connector EmDash Exporter al teu lloc de WordPress i genera una clau a Eines → Migració d'EmDash."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:910
+#: packages/admin/src/components/RegistryPluginDetail.tsx:915
 msgid "Installation"
 msgstr "Instal·lació"
 
@@ -8863,16 +8863,16 @@ msgstr "La instal·lació no està disponible."
 #: packages/admin/src/components/MarketplaceBrowse.tsx:263
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:195
 #: packages/admin/src/components/RegistryBrowse.tsx:234
-#: packages/admin/src/components/RegistryPluginDetail.tsx:626
+#: packages/admin/src/components/RegistryPluginDetail.tsx:631
 msgid "Installed"
 msgstr "Instal·lat"
 
 #. placeholder {0}: plugin.marketplaceVersion || plugin.version
-#: packages/admin/src/components/PluginManager.tsx:655
+#: packages/admin/src/components/PluginManager.tsx:671
 msgid "Installed from marketplace (v{0})"
 msgstr "Instal·lat des del mercat (v{0})"
 
-#: packages/admin/src/components/PluginManager.tsx:676
+#: packages/admin/src/components/PluginManager.tsx:692
 msgid "Installed:"
 msgstr "Instal·lat:"
 
@@ -8996,7 +8996,7 @@ msgstr "S'ha eliminat l'element"
 msgid "Item updated"
 msgstr "S'ha actualitzat l'element"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:493
+#: packages/admin/src/components/RegistryPluginDetail.tsx:498
 msgid "Its listing has not been approved for display. Check back later."
 msgstr "La seva fitxa no s'ha aprovat per mostrar-se. Torna-ho a comprovar més tard."
 
@@ -9165,7 +9165,7 @@ msgstr "Encapçalament de secció gran"
 msgid "Last edited"
 msgstr "Darrera edició"
 
-#: packages/admin/src/components/PluginManager.tsx:682
+#: packages/admin/src/components/PluginManager.tsx:698
 msgid "Last enabled:"
 msgstr "Última activació:"
 
@@ -9212,7 +9212,7 @@ msgstr "No s'han carregat les entrades posteriors. L'interval té més entrades 
 msgid "Layout"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:89
+#: packages/admin/src/components/PluginManager.tsx:92
 msgid "Learn how to install plugins in the <0>documentation<1/></0>."
 msgstr "Aprèn com instal·lar connectors a la <0>documentació<1/></0>."
 
@@ -9498,7 +9498,7 @@ msgstr "S'estan carregant els menús..."
 msgid "Loading plugin panel"
 msgstr "S'està carregant el tauler del connector"
 
-#: packages/admin/src/components/PluginManager.tsx:182
+#: packages/admin/src/components/PluginManager.tsx:187
 msgid "Loading plugins..."
 msgstr "S'estan carregant els connectors..."
 
@@ -9689,7 +9689,7 @@ msgstr "Gestiona les signatures en {entryLocale}"
 msgid "Manage content widgets in your widget areas"
 msgstr "Gestiona els ginys de contingut de les teves àrees de ginys"
 
-#: packages/admin/src/components/PluginManager.tsx:202
+#: packages/admin/src/components/PluginManager.tsx:207
 msgid "Manage installed plugins. Enable or disable plugins to control their functionality."
 msgstr "Gestiona els connectors instal·lats. Activa o desactiva connectors per controlar-ne les funcions."
 
@@ -9753,7 +9753,7 @@ msgid "Markdown"
 msgstr "Markdown"
 
 #: packages/admin/src/components/MarketplaceBrowse.tsx:87
-#: packages/admin/src/components/PluginManager.tsx:462
+#: packages/admin/src/components/PluginManager.tsx:476
 msgid "Marketplace"
 msgstr "Mercat"
 
@@ -10740,7 +10740,7 @@ msgstr "visualEditing.noImagesFound"
 msgid "No images in this gallery yet."
 msgstr "Encara no hi ha imatges en aquesta galeria."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:678
+#: packages/admin/src/components/RegistryPluginDetail.tsx:683
 msgid "No installable releases"
 msgstr "No hi ha versions instal·lables"
 
@@ -10861,7 +10861,7 @@ msgstr "Encara no hi ha cap clau d'accés registrada."
 msgid "No pending requests"
 msgstr "No hi ha sol·licituds pendents"
 
-#: packages/admin/src/components/PluginManager.tsx:243
+#: packages/admin/src/components/PluginManager.tsx:249
 msgid "No plugins configured"
 msgstr "No hi ha cap connector configurat"
 
@@ -10992,7 +10992,7 @@ msgstr "Cap (nivell superior)"
 msgid "noreply@example.com"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:713
+#: packages/admin/src/components/RegistryPluginDetail.tsx:718
 msgid "Not compatible with this environment"
 msgstr "No és compatible amb aquest entorn"
 
@@ -11368,7 +11368,7 @@ msgstr ""
 msgid "Ownership"
 msgstr "Propietat"
 
-#: packages/admin/src/components/PluginManager.tsx:664
+#: packages/admin/src/components/PluginManager.tsx:680
 msgid "Package"
 msgstr "Paquet"
 
@@ -11400,7 +11400,7 @@ msgstr "Número de pàgina"
 msgid "Page size"
 msgstr "Mida de pàgina"
 
-#: packages/admin/src/components/PluginManager.tsx:488
+#: packages/admin/src/components/PluginManager.tsx:502
 #: packages/admin/src/components/WordPressImport.tsx:1401
 msgid "Pages"
 msgstr "Pàgines"
@@ -11711,21 +11711,21 @@ msgstr "Els canvis del connector no s'han aplicat"
 msgid "Plugin column unavailable"
 msgstr "Columna del connector no disponible"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:855
+#: packages/admin/src/components/RegistryPluginDetail.tsx:860
 msgid "Plugin details"
 msgstr "Detalls del connector"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:461
+#: packages/admin/src/components/RegistryPluginDetail.tsx:466
 #: packages/admin/src/router.tsx:3451
 #: packages/admin/src/router.tsx:3459
 msgid "Plugin Details"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:156
+#: packages/admin/src/components/PluginManager.tsx:161
 msgid "Plugin disabled"
 msgstr "S'ha desactivat el connector"
 
-#: packages/admin/src/components/PluginManager.tsx:137
+#: packages/admin/src/components/PluginManager.tsx:142
 msgid "Plugin enabled"
 msgstr "S'ha activat el connector"
 
@@ -11746,7 +11746,7 @@ msgstr "La instal·lació de connectors requereix consentiment explícit"
 msgid "Plugin Marketplace"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:411
+#: packages/admin/src/components/PluginManager.tsx:425
 msgid "Plugin MCP access updated"
 msgstr "Accés MCP del connector actualitzat"
 
@@ -11763,11 +11763,11 @@ msgstr "Les eines MCP del connector requereixen consentiment explícit"
 msgid "Plugin not found"
 msgstr "No s'ha trobat el connector"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:507
+#: packages/admin/src/components/RegistryPluginDetail.tsx:512
 msgid "Plugin not found. The publisher or slug may be incorrect."
 msgstr "No s'ha trobat el connector. L'editor o el slug poden ser incorrectes."
 
-#: packages/admin/src/components/PluginManager.tsx:557
+#: packages/admin/src/components/PluginManager.tsx:571
 msgid "Plugin pages"
 msgstr "Pàgines del connector"
 
@@ -11812,7 +11812,7 @@ msgstr ""
 msgid "Plugin tools: {0}"
 msgstr "Eines del connector: {0}"
 
-#: packages/admin/src/components/PluginManager.tsx:400
+#: packages/admin/src/components/PluginManager.tsx:414
 msgid "Plugin uninstalled"
 msgstr "S'ha desinstal·lat el connector"
 
@@ -11821,7 +11821,7 @@ msgstr "S'ha desinstal·lat el connector"
 msgid "Plugin update requires re-consent"
 msgstr "L'actualització del connector requereix tornar a donar consentiment"
 
-#: packages/admin/src/components/PluginManager.tsx:309
+#: packages/admin/src/components/PluginManager.tsx:323
 msgid "Plugin updated"
 msgstr "S'ha actualitzat el connector"
 
@@ -11830,9 +11830,9 @@ msgid "Plugin widget error"
 msgstr "Error del giny del connector"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:231
-#: packages/admin/src/components/PluginManager.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:190
-#: packages/admin/src/components/PluginManager.tsx:200
+#: packages/admin/src/components/PluginManager.tsx:186
+#: packages/admin/src/components/PluginManager.tsx:195
+#: packages/admin/src/components/PluginManager.tsx:205
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
 #: packages/admin/src/router.tsx:3385
@@ -11891,7 +11891,7 @@ msgstr "Entrades i pàgines"
 msgid "Posts Per Page"
 msgstr "Entrades per pàgina"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:558
+#: packages/admin/src/components/RegistryPluginDetail.tsx:563
 msgid "Pre-release"
 msgstr "Preversió"
 
@@ -12109,7 +12109,7 @@ msgstr "S'han publicat {total} elements"
 msgid "Published At"
 msgstr "Data de publicació"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:550
+#: packages/admin/src/components/RegistryPluginDetail.tsx:555
 msgid "Published by <0/>"
 msgstr "Publicat per <0/>"
 
@@ -12121,7 +12121,7 @@ msgstr "Aprovació de l'editor necessària per a cada versió delegada"
 msgid "Publisher approval required only for permission escalation"
 msgstr "Aprovació de l'editor necessària només per a l'escalada de permisos"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:663
+#: packages/admin/src/components/RegistryPluginDetail.tsx:668
 msgid "Publisher handle verification failed"
 msgstr "La verificació de l'identificador de l'editor ha fallat"
 
@@ -12400,8 +12400,8 @@ msgstr "Ha fallat el registre"
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "El registre s'ha cancel·lat o ha excedit el temps d'espera. Torna-ho a provar."
 
-#: packages/admin/src/components/PluginManager.tsx:218
-#: packages/admin/src/components/PluginManager.tsx:463
+#: packages/admin/src/components/PluginManager.tsx:223
+#: packages/admin/src/components/PluginManager.tsx:477
 #: packages/admin/src/components/Sidebar.tsx:597
 #: packages/admin/src/router.tsx:3400
 msgid "Registry"
@@ -12427,7 +12427,7 @@ msgstr "Relació"
 msgid "Release CID"
 msgstr "CID de la versió"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:694
+#: packages/admin/src/components/RegistryPluginDetail.tsx:699
 msgid "Release is too new to install"
 msgstr "La versió és massa nova per instal·lar-la"
 
@@ -13249,7 +13249,7 @@ msgstr "Enroutable"
 #. placeholder {0}: tool.route
 #. placeholder {1}: tool.permission
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:305
-#: packages/admin/src/components/PluginManager.tsx:640
+#: packages/admin/src/components/PluginManager.tsx:656
 msgid "Route: {0} · Permission: {1}"
 msgstr "Ruta: {0} · Permís: {1}"
 
@@ -13442,12 +13442,12 @@ msgstr "visualEditing.saving"
 msgid "Saving…"
 msgstr "S'està desant…"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:562
+#: packages/admin/src/components/RegistryPluginDetail.tsx:567
 msgid "SBOM"
 msgstr "SBOM"
 
 #. placeholder {0}: sbom.format
-#: packages/admin/src/components/RegistryPluginDetail.tsx:560
+#: packages/admin/src/components/RegistryPluginDetail.tsx:565
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
@@ -13535,7 +13535,7 @@ msgstr "Àmbits"
 #. placeholder {0}: i + 1
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:265
-#: packages/admin/src/components/RegistryPluginDetail.tsx:739
+#: packages/admin/src/components/RegistryPluginDetail.tsx:744
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:174
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:293
 msgid "Screenshot {0}"
@@ -13556,7 +13556,7 @@ msgid "Screenshot viewer"
 msgstr "Visualitzador de captures de pantalla"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:255
-#: packages/admin/src/components/RegistryPluginDetail.tsx:733
+#: packages/admin/src/components/RegistryPluginDetail.tsx:738
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:164
 msgid "Screenshots"
 msgstr "Captures de pantalla"
@@ -13817,7 +13817,7 @@ msgstr "No s'han pogut carregar les seccions."
 msgid "Secure your account"
 msgstr "Assegura el teu compte"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:913
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 #: packages/admin/src/components/Settings.tsx:90
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -13849,7 +13849,7 @@ msgstr "L'auditoria de seguretat ha marcat aquest connector com a potencialment 
 msgid "Security audit passed"
 msgstr "S'ha superat l'auditoria de seguretat"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:806
+#: packages/admin/src/components/RegistryPluginDetail.tsx:811
 msgid "Security contacts"
 msgstr "Contactes de seguretat"
 
@@ -13922,7 +13922,7 @@ msgstr "Selecciona un menú..."
 msgid "Select a relationship"
 msgstr "Selecciona una relació"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:400
+#: packages/admin/src/components/RegistryPluginDetail.tsx:405
 msgid "Select a release before verifying it"
 msgstr "Selecciona una versió abans de verificar-la"
 
@@ -14233,7 +14233,7 @@ msgstr "S'està configurant..."
 #: packages/admin/src/components/ContentEditor.tsx:3394
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:128
-#: packages/admin/src/components/PluginManager.tsx:546
+#: packages/admin/src/components/PluginManager.tsx:560
 #: packages/admin/src/components/Settings.tsx:47
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1878
@@ -14752,7 +14752,7 @@ msgstr ""
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:569
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
-#: packages/admin/src/components/PluginManager.tsx:652
+#: packages/admin/src/components/PluginManager.tsx:668
 #: packages/admin/src/components/Redirects.tsx:824
 #: packages/admin/src/components/SectionEditor.tsx:298
 msgid "Source"
@@ -15519,7 +15519,7 @@ msgid "The public address of your site, used for links in emails and plugins, si
 msgstr "L'adreça pública del teu lloc, utilitzada per als enllaços en correus i connectors, mapes del lloc i URL absolutes a les metadades de cerca i socials"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:219
-#: packages/admin/src/components/RegistryPluginDetail.tsx:544
+#: packages/admin/src/components/RegistryPluginDetail.tsx:549
 msgid "The publisher identity cannot be verified."
 msgstr "No es pot verificar la identitat de l'editor."
 
@@ -16010,7 +16010,7 @@ msgstr "Aquest connector exposa les rutes següents sense autenticació:"
 msgid "This plugin has no configurable settings."
 msgstr "Aquest connector no té configuració ajustable."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:491
+#: packages/admin/src/components/RegistryPluginDetail.tsx:496
 msgid "This plugin is not available yet"
 msgstr "Aquest connector encara no està disponible"
 
@@ -16018,11 +16018,11 @@ msgstr "Aquest connector encara no està disponible"
 msgid "This plugin requires no special permissions."
 msgstr "Aquest connector no requereix cap permís especial."
 
-#: packages/admin/src/components/PluginManager.tsx:473
+#: packages/admin/src/components/PluginManager.tsx:487
 msgid "This publisher identity no longer resolves."
 msgstr "Aquesta identitat d'editor ja no es resol."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:665
+#: packages/admin/src/components/RegistryPluginDetail.tsx:670
 msgid "This publisher's handle does not resolve back to its identity. Installation is disabled until the publisher fixes their handle."
 msgstr "L'identificador d'aquest editor no es resol cap a la seva identitat. La instal·lació està desactivada fins que l'editor corregeixi el seu identificador."
 
@@ -16038,7 +16038,7 @@ msgstr "Aquesta regla de redirecció s'eliminarà permanentment."
 msgid "This redirect was already deleted."
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:715
+#: packages/admin/src/components/RegistryPluginDetail.tsx:720
 msgid "This release requires a newer environment than your site currently runs. Upgrade before installing."
 msgstr "Aquesta versió requereix un entorn més nou del que executa actualment el teu lloc. Actualitza'l abans d'instal·lar-la."
 
@@ -16171,7 +16171,7 @@ msgstr "Això eliminarà permanentment \"{0}\". Aquesta acció no es pot desfer.
 msgid "This will permanently delete this comment. This action cannot be undone."
 msgstr "Això eliminarà permanentment aquest comentari. Aquesta acció no es pot desfer."
 
-#: packages/admin/src/components/PluginManager.tsx:802
+#: packages/admin/src/components/PluginManager.tsx:818
 msgid "This will remove the plugin and its bundle from your site."
 msgstr "Això traurà el connector i el seu paquet del teu lloc."
 
@@ -16570,16 +16570,16 @@ msgid "Unfinished media uploads were left out"
 msgstr "S'han omès les pujades de multimèdia no acabades"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:202
-#: packages/admin/src/components/PluginManager.tsx:704
-#: packages/admin/src/components/PluginManager.tsx:803
+#: packages/admin/src/components/PluginManager.tsx:720
+#: packages/admin/src/components/PluginManager.tsx:819
 msgid "Uninstall"
 msgstr "Desinstal·la"
 
-#: packages/admin/src/components/PluginManager.tsx:801
+#: packages/admin/src/components/PluginManager.tsx:817
 msgid "Uninstall {pluginName}?"
 msgstr "Vols desinstal·lar {pluginName}?"
 
-#: packages/admin/src/components/PluginManager.tsx:804
+#: packages/admin/src/components/PluginManager.tsx:820
 msgid "Uninstalling..."
 msgstr "S'està desinstal·lant..."
 
@@ -16782,14 +16782,14 @@ msgid "Update this redirect rule."
 msgstr "Actualitza aquesta regla de redirecció."
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:538
+#: packages/admin/src/components/PluginManager.tsx:552
 msgid "Update to v{0}"
 msgstr "Actualitza a la v{0}"
 
 #: packages/admin/src/components/ContentList.tsx:1086
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
-#: packages/admin/src/components/RegistryPluginDetail.tsx:581
+#: packages/admin/src/components/RegistryPluginDetail.tsx:586
 msgid "Updated"
 msgstr "Actualitzat"
 
@@ -16810,7 +16810,7 @@ msgid "Updating usage"
 msgstr "S'està actualitzant l'ús"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
-#: packages/admin/src/components/PluginManager.tsx:538
+#: packages/admin/src/components/PluginManager.tsx:552
 #: packages/admin/src/components/SandboxedPluginPage.tsx:161
 #: packages/admin/src/components/SandboxedPluginPage.tsx:165
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:122
@@ -17179,7 +17179,7 @@ msgid "v{0}"
 msgstr "v{0}"
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:466
+#: packages/admin/src/components/PluginManager.tsx:480
 msgid "v{0} available"
 msgstr "v{0} disponible"
 
@@ -17200,7 +17200,7 @@ msgstr "Verificat"
 msgid "Verified publisher"
 msgstr "Editor verificat"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:417
+#: packages/admin/src/components/RegistryPluginDetail.tsx:422
 msgid "Verify the plugin before installing it"
 msgstr "Verifica el connector abans d'instal·lar-lo"
 
@@ -17218,14 +17218,14 @@ msgstr "S'està verificant el teu enllaç..."
 
 #: packages/admin/src/components/auth/PasskeyLogin.tsx:208
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:372
-#: packages/admin/src/components/RegistryPluginDetail.tsx:641
+#: packages/admin/src/components/RegistryPluginDetail.tsx:646
 msgid "Verifying..."
 msgstr "S'està verificant..."
 
 #: packages/admin/src/components/BlockTypeList.tsx:42
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:116
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:342
-#: packages/admin/src/components/RegistryPluginDetail.tsx:599
+#: packages/admin/src/components/RegistryPluginDetail.tsx:604
 msgid "Version"
 msgstr "Versió"
 
@@ -17234,7 +17234,7 @@ msgstr "Versió"
 #. placeholder {0}: version.version
 #: packages/admin/src/components/BlocksField.tsx:1765
 #: packages/admin/src/components/BlockTypeList.tsx:89
-#: packages/admin/src/components/RegistryPluginDetail.tsx:557
+#: packages/admin/src/components/RegistryPluginDetail.tsx:562
 msgid "Version {0}"
 msgstr "Versió {0}"
 
@@ -17303,11 +17303,11 @@ msgstr "Mostra la configuració"
 msgid "View Site"
 msgstr "Mostra el lloc"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:760
+#: packages/admin/src/components/RegistryPluginDetail.tsx:765
 msgid "View source"
 msgstr "Mostra el codi font"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1004
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1009
 msgid "View the {license} license on spdx.org"
 msgstr "Mostra la llicència {license} a spdx.org"
 
@@ -17413,7 +17413,7 @@ msgid "WebAuthn is not supported in this browser"
 msgstr "Aquest navegador no admet WebAuthn"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:247
-#: packages/admin/src/components/RegistryPluginDetail.tsx:785
+#: packages/admin/src/components/RegistryPluginDetail.tsx:790
 #: packages/admin/src/routes/bylines.tsx:362
 msgid "Website"
 msgstr "Lloc web"
@@ -17589,7 +17589,7 @@ msgid "Widget updated"
 msgstr "S'ha actualitzat el giny"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:494
+#: packages/admin/src/components/PluginManager.tsx:508
 #: packages/admin/src/components/settings/transfer/labels.ts:31
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
@@ -17985,7 +17985,7 @@ msgid "Your site is live"
 msgstr ""
 
 #. placeholder {0}: formatHoldback(config.policy?.minimumReleaseAgeSeconds ?? 0)
-#: packages/admin/src/components/RegistryPluginDetail.tsx:696
+#: packages/admin/src/components/RegistryPluginDetail.tsx:701
 msgid "Your site requires releases to be at least {0} old before they can be installed. This release will become installable later."
 msgstr "El teu lloc requereix que les versions tinguin com a mínim {0} d'antiguitat abans de poder-se instal·lar. Aquesta versió es podrà instal·lar més tard."
 

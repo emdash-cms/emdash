@@ -175,7 +175,7 @@ msgstr ""
 msgid "(optional)"
 msgstr "(選填)"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:613
+#: packages/admin/src/components/RegistryPluginDetail.tsx:618
 msgid "(pre-release)"
 msgstr "(發佈前版本)"
 
@@ -183,7 +183,7 @@ msgstr "(發佈前版本)"
 msgid "(synced)"
 msgstr "(已同步)"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:616
+#: packages/admin/src/components/RegistryPluginDetail.tsx:621
 msgid "(too new)"
 msgstr "(太新)"
 
@@ -298,7 +298,7 @@ msgid "{0, plural, one {# matching tag} other {# matching tags}}"
 msgstr "{0, plural, one {# 個符合的標籤} other {# 個符合的標籤}}"
 
 #. placeholder {0}: mcpTools.length
-#: packages/admin/src/components/PluginManager.tsx:506
+#: packages/admin/src/components/PluginManager.tsx:520
 msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
 msgstr "{0, plural, one {# 個 MCP 工具} other {# 個 MCP 工具}}"
 
@@ -339,12 +339,12 @@ msgstr "{0, plural, one {要求 # 項權限} other {要求 # 項權限}}"
 
 #. placeholder {0}: plugin.capabilities.length
 #: packages/admin/src/components/MarketplaceBrowse.tsx:290
-#: packages/admin/src/components/PluginManager.tsx:520
+#: packages/admin/src/components/PluginManager.tsx:534
 msgid "{0, plural, one {# permission} other {# permissions}}"
 msgstr "{0, plural, one {# 項權限} other {# 項權限}}"
 
 #. placeholder {0}: plugins?.length ?? 0
-#: packages/admin/src/components/PluginManager.tsx:222
+#: packages/admin/src/components/PluginManager.tsx:227
 msgid "{0, plural, one {# plugin} other {# plugins}}"
 msgstr "{0, plural, one {# 個外掛} other {# 個外掛}}"
 
@@ -476,7 +476,7 @@ msgstr "{0, plural, one {使用者} other {使用者}}"
 #. placeholder {0}: envLabel(m.key)
 #. placeholder {1}: m.required
 #. placeholder {2}: m.host
-#: packages/admin/src/components/RegistryPluginDetail.tsx:720
+#: packages/admin/src/components/RegistryPluginDetail.tsx:725
 msgid "{0} {1} required — you have {2}."
 msgstr "需要 {0} {1} — 您有 {2}。"
 
@@ -486,7 +486,7 @@ msgid "{0} added to this post."
 msgstr "已將 {0} 加入這篇文章。"
 
 #. placeholder {0}: displayName ?? slug
-#: packages/admin/src/components/RegistryPluginDetail.tsx:519
+#: packages/admin/src/components/RegistryPluginDetail.tsx:524
 msgid "{0} banner"
 msgstr "{0} 橫幅"
 
@@ -506,17 +506,17 @@ msgid "{0} fallback"
 msgstr "{0} 備用版本"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:157
+#: packages/admin/src/components/PluginManager.tsx:162
 msgid "{0} has been deactivated"
 msgstr "{0} 已停用"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:401
+#: packages/admin/src/components/PluginManager.tsx:415
 msgid "{0} has been removed"
 msgstr "{0} 已移除"
 
 #. placeholder {0}: displayName ?? slug
-#: packages/admin/src/components/RegistryPluginDetail.tsx:531
+#: packages/admin/src/components/RegistryPluginDetail.tsx:536
 msgid "{0} icon"
 msgstr "{0} 圖示"
 
@@ -526,7 +526,7 @@ msgid "{0} installs"
 msgstr "{0} 次安裝"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:138
+#: packages/admin/src/components/PluginManager.tsx:143
 msgid "{0} is now active"
 msgstr "{0} 現已啟用"
 
@@ -626,7 +626,7 @@ msgid "{0} updated everywhere it appears."
 msgstr "所有使用 {0} 的地方都已更新。"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:310
+#: packages/admin/src/components/PluginManager.tsx:324
 msgid "{0} updated to v{installedVersion}"
 msgstr "{0} 已更新至 v{installedVersion}"
 
@@ -1988,12 +1988,12 @@ msgstr "明確呼叫這個外掛後，它可以將選取的未儲存編輯器內
 msgid "Agenda"
 msgstr "行程清單"
 
-#: packages/admin/src/components/PluginManager.tsx:615
+#: packages/admin/src/components/PluginManager.tsx:631
 msgid "Agent access"
 msgstr "Agent 存取權"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:412
+#: packages/admin/src/components/PluginManager.tsx:426
 msgid "Agent access for {0} has been updated"
 msgstr "已更新 {0} 的代理程式存取權"
 
@@ -2082,7 +2082,7 @@ msgstr "所有類型"
 msgid "All uploads finished"
 msgstr "所有上傳都已完成"
 
-#: packages/admin/src/components/PluginManager.tsx:617
+#: packages/admin/src/components/PluginManager.tsx:633
 msgid "Allow MCP tokens with plugin-tool scope to invoke these routes."
 msgstr "允許具有 plugin-tool 權限範圍的 MCP 權杖呼叫這些路由。"
 
@@ -2121,7 +2121,7 @@ msgstr "已指派或重複"
 msgid "Already have an account?"
 msgstr "已經有帳號了嗎？"
 
-#: packages/admin/src/components/PluginManager.tsx:812
+#: packages/admin/src/components/PluginManager.tsx:828
 msgid "Also delete plugin storage data"
 msgstr "同時刪除外掛儲存資料"
 
@@ -2187,9 +2187,9 @@ msgstr "使用指紋、臉部辨識、PIN 碼或裝置密碼解鎖的加密數�
 
 #: packages/admin/src/components/DialogError.tsx:15
 #: packages/admin/src/components/MarketplaceBrowse.tsx:135
-#: packages/admin/src/components/PluginManager.tsx:144
-#: packages/admin/src/components/PluginManager.tsx:163
-#: packages/admin/src/components/PluginManager.tsx:343
+#: packages/admin/src/components/PluginManager.tsx:149
+#: packages/admin/src/components/PluginManager.tsx:168
+#: packages/admin/src/components/PluginManager.tsx:357
 #: packages/admin/src/components/PluginSettings.tsx:75
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:161
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:191
@@ -2557,7 +2557,7 @@ msgstr "有權核准的人員"
 msgid "Authorizing..."
 msgstr "正在授權…"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:769
+#: packages/admin/src/components/RegistryPluginDetail.tsx:774
 #: packages/admin/src/components/RelationForm.tsx:386
 msgid "Authors"
 msgstr "作者"
@@ -2842,7 +2842,7 @@ msgstr "瀏覽檔案"
 msgid "Browse files to upload"
 msgstr "瀏覽要上傳的檔案"
 
-#: packages/admin/src/components/PluginManager.tsx:75
+#: packages/admin/src/components/PluginManager.tsx:76
 msgid "Browse the <0>registry</0> to install plugins."
 msgstr "瀏覽<0>外掛庫</0>以安裝外掛。"
 
@@ -3059,7 +3059,7 @@ msgstr "無法刪除佈景主題區段"
 msgid "Canonical URL"
 msgstr "標準網址"
 
-#: packages/admin/src/components/PluginManager.tsx:591
+#: packages/admin/src/components/PluginManager.tsx:607
 msgid "Capabilities"
 msgstr "權限"
 
@@ -3233,7 +3233,7 @@ msgstr "已變更標題"
 msgid "Changed:"
 msgstr "已變更："
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:912
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Changelog"
 msgstr "變更記錄"
 
@@ -3261,7 +3261,7 @@ msgstr "頁面標題與網站名稱之間的字元 (例如「我的文章 | 我�
 msgid "Check and switch"
 msgstr "檢查並切換"
 
-#: packages/admin/src/components/PluginManager.tsx:213
+#: packages/admin/src/components/PluginManager.tsx:218
 msgid "Check for updates"
 msgstr "檢查更新"
 
@@ -3649,8 +3649,8 @@ msgstr "程式碼區塊操作"
 msgid "Collapse all"
 msgstr "全部收合"
 
-#: packages/admin/src/components/PluginManager.tsx:574
-#: packages/admin/src/components/PluginManager.tsx:579
+#: packages/admin/src/components/PluginManager.tsx:590
+#: packages/admin/src/components/PluginManager.tsx:595
 msgid "Collapse details"
 msgstr "收合詳細資料"
 
@@ -4787,7 +4787,7 @@ msgstr "日期範圍"
 msgid "Decimal number"
 msgstr "小數"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:843
+#: packages/admin/src/components/RegistryPluginDetail.tsx:848
 msgid "Declared permissions"
 msgstr "宣告的權限"
 
@@ -5198,7 +5198,7 @@ msgid "Describe what this section is for..."
 msgstr "說明此區段的用途…"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:909
+#: packages/admin/src/components/RegistryPluginDetail.tsx:914
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:511
@@ -5218,7 +5218,7 @@ msgid "Destination path"
 msgstr "目的地路徑"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:309
-#: packages/admin/src/components/PluginManager.tsx:636
+#: packages/admin/src/components/PluginManager.tsx:652
 msgid "Destructive"
 msgstr "破壞性操作"
 
@@ -5267,11 +5267,11 @@ msgstr "尺寸:"
 msgid "Disable"
 msgstr "停用"
 
-#: packages/admin/src/components/PluginManager.tsx:568
+#: packages/admin/src/components/PluginManager.tsx:583
 msgid "Disable plugin"
 msgstr "停用外掛"
 
-#: packages/admin/src/components/PluginManager.tsx:626
+#: packages/admin/src/components/PluginManager.tsx:642
 msgid "Disable plugin MCP tools"
 msgstr "停用外掛 MCP 工具"
 
@@ -5288,14 +5288,14 @@ msgstr "停用使用者"
 msgid "Disable User?"
 msgstr "要停用使用者嗎？"
 
-#: packages/admin/src/components/PluginManager.tsx:461
+#: packages/admin/src/components/PluginManager.tsx:475
 #: packages/admin/src/components/Redirects.tsx:722
 #: packages/admin/src/components/users/UserDetail.tsx:205
 #: packages/admin/src/components/users/UserList.tsx:179
 msgid "Disabled"
 msgstr "已停用"
 
-#: packages/admin/src/components/PluginManager.tsx:688
+#: packages/admin/src/components/PluginManager.tsx:704
 msgid "Disabled:"
 msgstr "已停用:"
 
@@ -5503,7 +5503,7 @@ msgstr "下載套件"
 msgid "Download package fetches the export file by file and checks each one, so it works for sites of any size. Download as one file asks the server for a single archive, which is quicker for small sites but can fail for large sites on Cloudflare Workers."
 msgstr "[下載套件] 會逐一取得匯出檔案並檢查，因此適用於任何大小的網站。[下載為單一檔案] 會要求伺服器提供單一壓縮檔，對小型網站而言較快，但大型網站在 Cloudflare Workers 上可能失敗。"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:572
+#: packages/admin/src/components/RegistryPluginDetail.tsx:577
 msgid "Download SBOM"
 msgstr "下載 SBOM"
 
@@ -6134,11 +6134,11 @@ msgstr "啟用留言"
 msgid "Enable full-text search on this collection"
 msgstr "啟用此內容集合的全文搜尋"
 
-#: packages/admin/src/components/PluginManager.tsx:568
+#: packages/admin/src/components/PluginManager.tsx:583
 msgid "Enable plugin"
 msgstr "啟用外掛"
 
-#: packages/admin/src/components/PluginManager.tsx:627
+#: packages/admin/src/components/PluginManager.tsx:643
 msgid "Enable plugin MCP tools"
 msgstr "啟用外掛 MCP 工具"
 
@@ -6444,7 +6444,7 @@ msgstr "所有使用這張圖片的地方都會更新為裁切後的版本。"
 msgid "Every place using this image will update to the selected version."
 msgstr "所有使用這張圖片的地方都會更新為選取的版本。"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:680
+#: packages/admin/src/components/RegistryPluginDetail.tsx:685
 msgid "Every published release of this plugin has been withdrawn or could not be verified. Check back later, or contact the publisher."
 msgstr "此外掛所有已發佈版本都已撤回或無法驗證。請稍後再回來查看，或聯絡發佈者。"
 
@@ -6485,8 +6485,8 @@ msgstr "已存在"
 msgid "Expand all"
 msgstr "全部展開"
 
-#: packages/admin/src/components/PluginManager.tsx:574
-#: packages/admin/src/components/PluginManager.tsx:579
+#: packages/admin/src/components/PluginManager.tsx:590
+#: packages/admin/src/components/PluginManager.tsx:595
 msgid "Expand details"
 msgstr "展開詳細資料"
 
@@ -6852,7 +6852,7 @@ msgstr "無法刪除小工具區域"
 msgid "Failed to deny request"
 msgstr "無法拒絕申請"
 
-#: packages/admin/src/components/PluginManager.tsx:162
+#: packages/admin/src/components/PluginManager.tsx:167
 #: packages/admin/src/lib/api/plugins.ts:161
 msgid "Failed to disable plugin"
 msgstr "無法停用外掛"
@@ -6898,7 +6898,7 @@ msgstr ""
 msgid "Failed to email users"
 msgstr "無法傳送電子郵件給使用者"
 
-#: packages/admin/src/components/PluginManager.tsx:143
+#: packages/admin/src/components/PluginManager.tsx:148
 #: packages/admin/src/lib/api/plugins.ts:147
 msgid "Failed to enable plugin"
 msgstr "無法啟用外掛"
@@ -7307,7 +7307,7 @@ msgid "Failed to load plugin settings"
 msgstr "無法載入外掛設定"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/PluginManager.tsx:191
+#: packages/admin/src/components/PluginManager.tsx:196
 msgid "Failed to load plugins: {0}"
 msgstr "無法載入外掛: {0}"
 
@@ -7624,7 +7624,7 @@ msgstr "無法更新選單"
 msgid "Failed to update menu item"
 msgstr "無法更新選單項目"
 
-#: packages/admin/src/components/PluginManager.tsx:342
+#: packages/admin/src/components/PluginManager.tsx:356
 #: packages/admin/src/lib/api/marketplace.ts:373
 #: packages/admin/src/lib/api/registry.ts:878
 msgid "Failed to update plugin"
@@ -7702,7 +7702,7 @@ msgstr "無法驗證外掛"
 msgid "Failed to verify registration"
 msgstr "無法驗證註冊"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:911
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 msgid "FAQ"
 msgstr "常見問題"
 
@@ -8317,7 +8317,7 @@ msgstr "首頁"
 msgid "Homepage"
 msgstr "首頁"
 
-#: packages/admin/src/components/PluginManager.tsx:500
+#: packages/admin/src/components/PluginManager.tsx:514
 msgid "Hooks"
 msgstr "Hooks"
 
@@ -8722,7 +8722,7 @@ msgid "Index existing content and keep Used in results up to date."
 msgstr "為現有內容建立索引，並持續更新 [使用位置] 的結果。"
 
 #: packages/admin/src/components/FieldEditor.tsx:1215
-#: packages/admin/src/components/RegistryPluginDetail.tsx:588
+#: packages/admin/src/components/RegistryPluginDetail.tsx:593
 msgid "Indexed"
 msgstr "已建立索引"
 
@@ -8840,7 +8840,7 @@ msgid "Instagram"
 msgstr "Instagram"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:214
-#: packages/admin/src/components/RegistryPluginDetail.tsx:641
+#: packages/admin/src/components/RegistryPluginDetail.tsx:646
 msgid "Install"
 msgstr "安裝"
 
@@ -8852,7 +8852,7 @@ msgstr "安裝遭到封鎖"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "在您的 WordPress 網站安裝 EmDash Exporter 外掛，然後前往 [工具] → [EmDash Migration] 產生金鑰。"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:910
+#: packages/admin/src/components/RegistryPluginDetail.tsx:915
 msgid "Installation"
 msgstr "安裝"
 
@@ -8863,16 +8863,16 @@ msgstr "無法安裝。"
 #: packages/admin/src/components/MarketplaceBrowse.tsx:263
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:195
 #: packages/admin/src/components/RegistryBrowse.tsx:234
-#: packages/admin/src/components/RegistryPluginDetail.tsx:626
+#: packages/admin/src/components/RegistryPluginDetail.tsx:631
 msgid "Installed"
 msgstr "已安裝"
 
 #. placeholder {0}: plugin.marketplaceVersion || plugin.version
-#: packages/admin/src/components/PluginManager.tsx:655
+#: packages/admin/src/components/PluginManager.tsx:671
 msgid "Installed from marketplace (v{0})"
 msgstr "已從市集安裝 (v{0})"
 
-#: packages/admin/src/components/PluginManager.tsx:676
+#: packages/admin/src/components/PluginManager.tsx:692
 msgid "Installed:"
 msgstr "已安裝:"
 
@@ -8996,7 +8996,7 @@ msgstr "項目已刪除"
 msgid "Item updated"
 msgstr "項目已更新"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:493
+#: packages/admin/src/components/RegistryPluginDetail.tsx:498
 msgid "Its listing has not been approved for display. Check back later."
 msgstr "此外掛的上架資訊尚未獲准顯示。請稍後再查看。"
 
@@ -9165,7 +9165,7 @@ msgstr "大型區段標題"
 msgid "Last edited"
 msgstr "上次編輯"
 
-#: packages/admin/src/components/PluginManager.tsx:682
+#: packages/admin/src/components/PluginManager.tsx:698
 msgid "Last enabled:"
 msgstr "上次啟用時間:"
 
@@ -9212,7 +9212,7 @@ msgstr "未載入較晚的內容項目。這個範圍的內容項目數量超過
 msgid "Layout"
 msgstr "版面配置"
 
-#: packages/admin/src/components/PluginManager.tsx:89
+#: packages/admin/src/components/PluginManager.tsx:92
 msgid "Learn how to install plugins in the <0>documentation<1/></0>."
 msgstr "請參閱<0>說明文件<1/></0>，了解如何安裝外掛。"
 
@@ -9498,7 +9498,7 @@ msgstr "正在載入選單..."
 msgid "Loading plugin panel"
 msgstr "正在載入外掛面板"
 
-#: packages/admin/src/components/PluginManager.tsx:182
+#: packages/admin/src/components/PluginManager.tsx:187
 msgid "Loading plugins..."
 msgstr "正在載入外掛…"
 
@@ -9689,7 +9689,7 @@ msgstr "管理 {entryLocale} 的署名"
 msgid "Manage content widgets in your widget areas"
 msgstr "管理小工具區域中的內容小工具"
 
-#: packages/admin/src/components/PluginManager.tsx:202
+#: packages/admin/src/components/PluginManager.tsx:207
 msgid "Manage installed plugins. Enable or disable plugins to control their functionality."
 msgstr "管理已安裝的外掛。啟用或停用外掛以控制其功能。"
 
@@ -9753,7 +9753,7 @@ msgid "Markdown"
 msgstr "Markdown"
 
 #: packages/admin/src/components/MarketplaceBrowse.tsx:87
-#: packages/admin/src/components/PluginManager.tsx:462
+#: packages/admin/src/components/PluginManager.tsx:476
 msgid "Marketplace"
 msgstr "市集"
 
@@ -10740,7 +10740,7 @@ msgstr "找不到圖片"
 msgid "No images in this gallery yet."
 msgstr "此圖庫中尚無圖片。"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:678
+#: packages/admin/src/components/RegistryPluginDetail.tsx:683
 msgid "No installable releases"
 msgstr "沒有可安裝的發行版本"
 
@@ -10861,7 +10861,7 @@ msgstr "尚未註冊任何通行密鑰。"
 msgid "No pending requests"
 msgstr "沒有待處理的申請"
 
-#: packages/admin/src/components/PluginManager.tsx:243
+#: packages/admin/src/components/PluginManager.tsx:249
 msgid "No plugins configured"
 msgstr "尚未設定任何外掛"
 
@@ -10992,7 +10992,7 @@ msgstr "無 (最上層)"
 msgid "noreply@example.com"
 msgstr "noreply@example.com"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:713
+#: packages/admin/src/components/RegistryPluginDetail.tsx:718
 msgid "Not compatible with this environment"
 msgstr "與這個環境不相容"
 
@@ -11368,7 +11368,7 @@ msgstr ""
 msgid "Ownership"
 msgstr "所有權"
 
-#: packages/admin/src/components/PluginManager.tsx:664
+#: packages/admin/src/components/PluginManager.tsx:680
 msgid "Package"
 msgstr "套件"
 
@@ -11400,7 +11400,7 @@ msgstr "頁碼"
 msgid "Page size"
 msgstr "每頁項目數"
 
-#: packages/admin/src/components/PluginManager.tsx:488
+#: packages/admin/src/components/PluginManager.tsx:502
 #: packages/admin/src/components/WordPressImport.tsx:1401
 msgid "Pages"
 msgstr "頁面"
@@ -11711,21 +11711,21 @@ msgstr "未套用外掛的變更"
 msgid "Plugin column unavailable"
 msgstr "無法使用外掛欄"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:855
+#: packages/admin/src/components/RegistryPluginDetail.tsx:860
 msgid "Plugin details"
 msgstr "外掛詳細資料"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:461
+#: packages/admin/src/components/RegistryPluginDetail.tsx:466
 #: packages/admin/src/router.tsx:3451
 #: packages/admin/src/router.tsx:3459
 msgid "Plugin Details"
 msgstr "外掛詳細資料"
 
-#: packages/admin/src/components/PluginManager.tsx:156
+#: packages/admin/src/components/PluginManager.tsx:161
 msgid "Plugin disabled"
 msgstr "外掛已停用"
 
-#: packages/admin/src/components/PluginManager.tsx:137
+#: packages/admin/src/components/PluginManager.tsx:142
 msgid "Plugin enabled"
 msgstr "外掛已啟用"
 
@@ -11746,7 +11746,7 @@ msgstr "安裝外掛需要明確同意"
 msgid "Plugin Marketplace"
 msgstr "外掛市集"
 
-#: packages/admin/src/components/PluginManager.tsx:411
+#: packages/admin/src/components/PluginManager.tsx:425
 msgid "Plugin MCP access updated"
 msgstr "外掛 MCP 存取權已更新"
 
@@ -11763,11 +11763,11 @@ msgstr "外掛 MCP 工具需要明確同意"
 msgid "Plugin not found"
 msgstr "找不到外掛"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:507
+#: packages/admin/src/components/RegistryPluginDetail.tsx:512
 msgid "Plugin not found. The publisher or slug may be incorrect."
 msgstr "找不到外掛。發行者或代稱可能不正確。"
 
-#: packages/admin/src/components/PluginManager.tsx:557
+#: packages/admin/src/components/PluginManager.tsx:571
 msgid "Plugin pages"
 msgstr "外掛頁面"
 
@@ -11812,7 +11812,7 @@ msgstr "外掛設定"
 msgid "Plugin tools: {0}"
 msgstr "外掛工具: {0}"
 
-#: packages/admin/src/components/PluginManager.tsx:400
+#: packages/admin/src/components/PluginManager.tsx:414
 msgid "Plugin uninstalled"
 msgstr "已解除安裝外掛"
 
@@ -11821,7 +11821,7 @@ msgstr "已解除安裝外掛"
 msgid "Plugin update requires re-consent"
 msgstr "外掛更新需要重新同意授權"
 
-#: packages/admin/src/components/PluginManager.tsx:309
+#: packages/admin/src/components/PluginManager.tsx:323
 msgid "Plugin updated"
 msgstr "外掛已更新"
 
@@ -11830,9 +11830,9 @@ msgid "Plugin widget error"
 msgstr "外掛小工具錯誤"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:231
-#: packages/admin/src/components/PluginManager.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:190
-#: packages/admin/src/components/PluginManager.tsx:200
+#: packages/admin/src/components/PluginManager.tsx:186
+#: packages/admin/src/components/PluginManager.tsx:195
+#: packages/admin/src/components/PluginManager.tsx:205
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
 #: packages/admin/src/router.tsx:3385
@@ -11891,7 +11891,7 @@ msgstr "文章與頁面"
 msgid "Posts Per Page"
 msgstr "每頁文章數"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:558
+#: packages/admin/src/components/RegistryPluginDetail.tsx:563
 msgid "Pre-release"
 msgstr "發行前版本"
 
@@ -12109,7 +12109,7 @@ msgstr "已發佈 {total} 個項目"
 msgid "Published At"
 msgstr "發佈時間"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:550
+#: packages/admin/src/components/RegistryPluginDetail.tsx:555
 msgid "Published by <0/>"
 msgstr "由 <0/> 發佈"
 
@@ -12121,7 +12121,7 @@ msgstr "每次委派發行都需要發行者核准"
 msgid "Publisher approval required only for permission escalation"
 msgstr "僅在提升權限時需要發行者核准"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:663
+#: packages/admin/src/components/RegistryPluginDetail.tsx:668
 msgid "Publisher handle verification failed"
 msgstr "發行者的帳號代稱驗證失敗"
 
@@ -12400,8 +12400,8 @@ msgstr "註冊失敗"
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "註冊已取消或逾時。請再試一次。"
 
-#: packages/admin/src/components/PluginManager.tsx:218
-#: packages/admin/src/components/PluginManager.tsx:463
+#: packages/admin/src/components/PluginManager.tsx:223
+#: packages/admin/src/components/PluginManager.tsx:477
 #: packages/admin/src/components/Sidebar.tsx:597
 #: packages/admin/src/router.tsx:3400
 msgid "Registry"
@@ -12427,7 +12427,7 @@ msgstr "關聯"
 msgid "Release CID"
 msgstr "發行版本 CID"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:694
+#: packages/admin/src/components/RegistryPluginDetail.tsx:699
 msgid "Release is too new to install"
 msgstr "版本太新，無法安裝"
 
@@ -13249,7 +13249,7 @@ msgstr "可透過網址存取"
 #. placeholder {0}: tool.route
 #. placeholder {1}: tool.permission
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:305
-#: packages/admin/src/components/PluginManager.tsx:640
+#: packages/admin/src/components/PluginManager.tsx:656
 msgid "Route: {0} · Permission: {1}"
 msgstr "路由: {0} · 權限: {1}"
 
@@ -13442,12 +13442,12 @@ msgstr "正在儲存…"
 msgid "Saving…"
 msgstr "正在儲存…"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:562
+#: packages/admin/src/components/RegistryPluginDetail.tsx:567
 msgid "SBOM"
 msgstr "SBOM"
 
 #. placeholder {0}: sbom.format
-#: packages/admin/src/components/RegistryPluginDetail.tsx:560
+#: packages/admin/src/components/RegistryPluginDetail.tsx:565
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
@@ -13535,7 +13535,7 @@ msgstr "權限範圍"
 #. placeholder {0}: i + 1
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:265
-#: packages/admin/src/components/RegistryPluginDetail.tsx:739
+#: packages/admin/src/components/RegistryPluginDetail.tsx:744
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:174
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:293
 msgid "Screenshot {0}"
@@ -13556,7 +13556,7 @@ msgid "Screenshot viewer"
 msgstr "螢幕擷取畫面檢視器"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:255
-#: packages/admin/src/components/RegistryPluginDetail.tsx:733
+#: packages/admin/src/components/RegistryPluginDetail.tsx:738
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:164
 msgid "Screenshots"
 msgstr "螢幕擷取畫面"
@@ -13817,7 +13817,7 @@ msgstr "無法載入區段。"
 msgid "Secure your account"
 msgstr "保護您的帳號"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:913
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 #: packages/admin/src/components/Settings.tsx:90
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -13849,7 +13849,7 @@ msgstr "安全性稽核將此外掛標示為可能不安全。"
 msgid "Security audit passed"
 msgstr "通過安全稽核"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:806
+#: packages/admin/src/components/RegistryPluginDetail.tsx:811
 msgid "Security contacts"
 msgstr "安全性聯絡人"
 
@@ -13922,7 +13922,7 @@ msgstr "選取選單…"
 msgid "Select a relationship"
 msgstr "選取關聯"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:400
+#: packages/admin/src/components/RegistryPluginDetail.tsx:405
 msgid "Select a release before verifying it"
 msgstr "驗證前請先選取版本"
 
@@ -14233,7 +14233,7 @@ msgstr "正在設定…"
 #: packages/admin/src/components/ContentEditor.tsx:3394
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:128
-#: packages/admin/src/components/PluginManager.tsx:546
+#: packages/admin/src/components/PluginManager.tsx:560
 #: packages/admin/src/components/Settings.tsx:47
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1878
@@ -14752,7 +14752,7 @@ msgstr "可排序項目"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:569
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
-#: packages/admin/src/components/PluginManager.tsx:652
+#: packages/admin/src/components/PluginManager.tsx:668
 #: packages/admin/src/components/Redirects.tsx:824
 #: packages/admin/src/components/SectionEditor.tsx:298
 msgid "Source"
@@ -15519,7 +15519,7 @@ msgid "The public address of your site, used for links in emails and plugins, si
 msgstr "網站的公開網址，用於電子郵件與外掛中的連結、網站地圖，以及搜尋和社群中繼資料中的絕對網址"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:219
-#: packages/admin/src/components/RegistryPluginDetail.tsx:544
+#: packages/admin/src/components/RegistryPluginDetail.tsx:549
 msgid "The publisher identity cannot be verified."
 msgstr "無法驗證發佈者身分。"
 
@@ -16010,7 +16010,7 @@ msgstr "這個外掛提供下列不需驗證身分的路由："
 msgid "This plugin has no configurable settings."
 msgstr "此外掛不提供可調整的設定。"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:491
+#: packages/admin/src/components/RegistryPluginDetail.tsx:496
 msgid "This plugin is not available yet"
 msgstr "這個外掛尚未開放使用"
 
@@ -16018,11 +16018,11 @@ msgstr "這個外掛尚未開放使用"
 msgid "This plugin requires no special permissions."
 msgstr "此外掛不需要特殊權限。"
 
-#: packages/admin/src/components/PluginManager.tsx:473
+#: packages/admin/src/components/PluginManager.tsx:487
 msgid "This publisher identity no longer resolves."
 msgstr "這個發佈者身分已無法解析。"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:665
+#: packages/admin/src/components/RegistryPluginDetail.tsx:670
 msgid "This publisher's handle does not resolve back to its identity. Installation is disabled until the publisher fixes their handle."
 msgstr "這個發佈者的帳號代稱無法解析回對應身分。發佈者修正帳號代稱前，將停用安裝功能。"
 
@@ -16038,7 +16038,7 @@ msgstr "此重新導向規則將永久移除。"
 msgid "This redirect was already deleted."
 msgstr "這項重新導向已刪除。"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:715
+#: packages/admin/src/components/RegistryPluginDetail.tsx:720
 msgid "This release requires a newer environment than your site currently runs. Upgrade before installing."
 msgstr "此版本需要比網站目前執行環境更新的環境。請先升級再安裝。"
 
@@ -16171,7 +16171,7 @@ msgstr "這會永久刪除「{0}」。此動作無法復原。"
 msgid "This will permanently delete this comment. This action cannot be undone."
 msgstr "這會永久刪除這則留言。此動作無法復原。"
 
-#: packages/admin/src/components/PluginManager.tsx:802
+#: packages/admin/src/components/PluginManager.tsx:818
 msgid "This will remove the plugin and its bundle from your site."
 msgstr "這會從您的網站移除此外掛及其套件組合。"
 
@@ -16570,16 +16570,16 @@ msgid "Unfinished media uploads were left out"
 msgstr "未完成的媒體上傳未納入"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:202
-#: packages/admin/src/components/PluginManager.tsx:704
-#: packages/admin/src/components/PluginManager.tsx:803
+#: packages/admin/src/components/PluginManager.tsx:720
+#: packages/admin/src/components/PluginManager.tsx:819
 msgid "Uninstall"
 msgstr "解除安裝"
 
-#: packages/admin/src/components/PluginManager.tsx:801
+#: packages/admin/src/components/PluginManager.tsx:817
 msgid "Uninstall {pluginName}?"
 msgstr "要解除安裝 {pluginName} 嗎？"
 
-#: packages/admin/src/components/PluginManager.tsx:804
+#: packages/admin/src/components/PluginManager.tsx:820
 msgid "Uninstalling..."
 msgstr "正在解除安裝…"
 
@@ -16782,14 +16782,14 @@ msgid "Update this redirect rule."
 msgstr "更新此重新導向規則。"
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:538
+#: packages/admin/src/components/PluginManager.tsx:552
 msgid "Update to v{0}"
 msgstr "更新至 v{0}"
 
 #: packages/admin/src/components/ContentList.tsx:1086
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
-#: packages/admin/src/components/RegistryPluginDetail.tsx:581
+#: packages/admin/src/components/RegistryPluginDetail.tsx:586
 msgid "Updated"
 msgstr "已更新"
 
@@ -16810,7 +16810,7 @@ msgid "Updating usage"
 msgstr "正在更新使用情況"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
-#: packages/admin/src/components/PluginManager.tsx:538
+#: packages/admin/src/components/PluginManager.tsx:552
 #: packages/admin/src/components/SandboxedPluginPage.tsx:161
 #: packages/admin/src/components/SandboxedPluginPage.tsx:165
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:122
@@ -17179,7 +17179,7 @@ msgid "v{0}"
 msgstr "v{0}"
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:466
+#: packages/admin/src/components/PluginManager.tsx:480
 msgid "v{0} available"
 msgstr "已有 v{0} 可用"
 
@@ -17200,7 +17200,7 @@ msgstr "已驗證"
 msgid "Verified publisher"
 msgstr "已驗證的發佈者"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:417
+#: packages/admin/src/components/RegistryPluginDetail.tsx:422
 msgid "Verify the plugin before installing it"
 msgstr "安裝前請先驗證外掛"
 
@@ -17218,14 +17218,14 @@ msgstr "正在驗證您的連結…"
 
 #: packages/admin/src/components/auth/PasskeyLogin.tsx:208
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:372
-#: packages/admin/src/components/RegistryPluginDetail.tsx:641
+#: packages/admin/src/components/RegistryPluginDetail.tsx:646
 msgid "Verifying..."
 msgstr "正在驗證..."
 
 #: packages/admin/src/components/BlockTypeList.tsx:42
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:116
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:342
-#: packages/admin/src/components/RegistryPluginDetail.tsx:599
+#: packages/admin/src/components/RegistryPluginDetail.tsx:604
 msgid "Version"
 msgstr "版本"
 
@@ -17234,7 +17234,7 @@ msgstr "版本"
 #. placeholder {0}: version.version
 #: packages/admin/src/components/BlocksField.tsx:1765
 #: packages/admin/src/components/BlockTypeList.tsx:89
-#: packages/admin/src/components/RegistryPluginDetail.tsx:557
+#: packages/admin/src/components/RegistryPluginDetail.tsx:562
 msgid "Version {0}"
 msgstr "版本 {0}"
 
@@ -17303,11 +17303,11 @@ msgstr "查看設定"
 msgid "View Site"
 msgstr "檢視網站"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:760
+#: packages/admin/src/components/RegistryPluginDetail.tsx:765
 msgid "View source"
 msgstr "檢視原始碼"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1004
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1009
 msgid "View the {license} license on spdx.org"
 msgstr "在 spdx.org 檢視 {license} 授權條款"
 
@@ -17413,7 +17413,7 @@ msgid "WebAuthn is not supported in this browser"
 msgstr "此瀏覽器不支援 WebAuthn"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:247
-#: packages/admin/src/components/RegistryPluginDetail.tsx:785
+#: packages/admin/src/components/RegistryPluginDetail.tsx:790
 #: packages/admin/src/routes/bylines.tsx:362
 msgid "Website"
 msgstr "網站"
@@ -17589,7 +17589,7 @@ msgid "Widget updated"
 msgstr "已更新小工具"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:494
+#: packages/admin/src/components/PluginManager.tsx:508
 #: packages/admin/src/components/settings/transfer/labels.ts:31
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
@@ -17985,7 +17985,7 @@ msgid "Your site is live"
 msgstr "您的網站已正式上線"
 
 #. placeholder {0}: formatHoldback(config.policy?.minimumReleaseAgeSeconds ?? 0)
-#: packages/admin/src/components/RegistryPluginDetail.tsx:696
+#: packages/admin/src/components/RegistryPluginDetail.tsx:701
 msgid "Your site requires releases to be at least {0} old before they can be installed. This release will become installable later."
 msgstr "您的網站要求發行版本至少已有 {0} 的時間才能安裝。這個版本稍後才能安裝。"
 

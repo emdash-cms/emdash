@@ -175,7 +175,7 @@ msgstr ""
 msgid "(optional)"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:613
+#: packages/admin/src/components/RegistryPluginDetail.tsx:618
 msgid "(pre-release)"
 msgstr "(predizdanje)"
 
@@ -183,7 +183,7 @@ msgstr "(predizdanje)"
 msgid "(synced)"
 msgstr "(sinhronizovano)"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:616
+#: packages/admin/src/components/RegistryPluginDetail.tsx:621
 msgid "(too new)"
 msgstr "(previše novo)"
 
@@ -298,7 +298,7 @@ msgid "{0, plural, one {# matching tag} other {# matching tags}}"
 msgstr "{0, plural, one {# odgovarajuća oznaka} few {# odgovarajuće oznake} other {# odgovarajućih oznaka}}"
 
 #. placeholder {0}: mcpTools.length
-#: packages/admin/src/components/PluginManager.tsx:506
+#: packages/admin/src/components/PluginManager.tsx:520
 msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
 msgstr "{0, plural, one {# MCP alat} few {# MCP alata} other {# MCP alata}}"
 
@@ -339,12 +339,12 @@ msgstr "{0, plural, one {# zatražena dozvola} few {# zatražene dozvole} other 
 
 #. placeholder {0}: plugin.capabilities.length
 #: packages/admin/src/components/MarketplaceBrowse.tsx:290
-#: packages/admin/src/components/PluginManager.tsx:520
+#: packages/admin/src/components/PluginManager.tsx:534
 msgid "{0, plural, one {# permission} other {# permissions}}"
 msgstr "{0, plural, one {# dozvola} few {# dozvole} other {# dozvola}}"
 
 #. placeholder {0}: plugins?.length ?? 0
-#: packages/admin/src/components/PluginManager.tsx:222
+#: packages/admin/src/components/PluginManager.tsx:227
 msgid "{0, plural, one {# plugin} other {# plugins}}"
 msgstr ""
 
@@ -476,7 +476,7 @@ msgstr "{0, plural, one {Korisnik} few {Korisnika} other {Korisnika}}"
 #. placeholder {0}: envLabel(m.key)
 #. placeholder {1}: m.required
 #. placeholder {2}: m.host
-#: packages/admin/src/components/RegistryPluginDetail.tsx:720
+#: packages/admin/src/components/RegistryPluginDetail.tsx:725
 msgid "{0} {1} required — you have {2}."
 msgstr "{0} {1} obavezno — imaš {2}."
 
@@ -486,7 +486,7 @@ msgid "{0} added to this post."
 msgstr "{0} je dodat na ovu objavu."
 
 #. placeholder {0}: displayName ?? slug
-#: packages/admin/src/components/RegistryPluginDetail.tsx:519
+#: packages/admin/src/components/RegistryPluginDetail.tsx:524
 msgid "{0} banner"
 msgstr "{0} baner"
 
@@ -506,17 +506,17 @@ msgid "{0} fallback"
 msgstr "{0} rezervni prevod"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:157
+#: packages/admin/src/components/PluginManager.tsx:162
 msgid "{0} has been deactivated"
 msgstr "{0} je deaktiviran"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:401
+#: packages/admin/src/components/PluginManager.tsx:415
 msgid "{0} has been removed"
 msgstr "{0} je uklonjen"
 
 #. placeholder {0}: displayName ?? slug
-#: packages/admin/src/components/RegistryPluginDetail.tsx:531
+#: packages/admin/src/components/RegistryPluginDetail.tsx:536
 msgid "{0} icon"
 msgstr "{0} ikona"
 
@@ -526,7 +526,7 @@ msgid "{0} installs"
 msgstr "{0} instalacija"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:138
+#: packages/admin/src/components/PluginManager.tsx:143
 msgid "{0} is now active"
 msgstr "{0} je sada aktivan"
 
@@ -626,7 +626,7 @@ msgid "{0} updated everywhere it appears."
 msgstr "{0} je ažuriran svuda gde se pojavljuje."
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:310
+#: packages/admin/src/components/PluginManager.tsx:324
 msgid "{0} updated to v{installedVersion}"
 msgstr "{0} je ažuriran na v{installedVersion}"
 
@@ -1988,12 +1988,12 @@ msgstr "Nakon što izričito pokreneš ovaj dodatak, on može da šalje izabrani
 msgid "Agenda"
 msgstr "Agenda"
 
-#: packages/admin/src/components/PluginManager.tsx:615
+#: packages/admin/src/components/PluginManager.tsx:631
 msgid "Agent access"
 msgstr "Pristup agenta"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:412
+#: packages/admin/src/components/PluginManager.tsx:426
 msgid "Agent access for {0} has been updated"
 msgstr "Ažuriran je pristup agenta za {0}"
 
@@ -2082,7 +2082,7 @@ msgstr "Svi tipovi"
 msgid "All uploads finished"
 msgstr "Sva otpremanja su završena"
 
-#: packages/admin/src/components/PluginManager.tsx:617
+#: packages/admin/src/components/PluginManager.tsx:633
 msgid "Allow MCP tokens with plugin-tool scope to invoke these routes."
 msgstr "Dozvoli MCP tokenima sa opsegom alata dodatka da pozivaju ove rute."
 
@@ -2121,7 +2121,7 @@ msgstr "Već dodeljeno ili duplikat"
 msgid "Already have an account?"
 msgstr "Već imaš nalog?"
 
-#: packages/admin/src/components/PluginManager.tsx:812
+#: packages/admin/src/components/PluginManager.tsx:828
 msgid "Also delete plugin storage data"
 msgstr "Obriši i podatke skladišta dodatka"
 
@@ -2187,9 +2187,9 @@ msgstr "Šifrovani digitalni ključ koji otključavaš pomoću otiska prsta, lic
 
 #: packages/admin/src/components/DialogError.tsx:15
 #: packages/admin/src/components/MarketplaceBrowse.tsx:135
-#: packages/admin/src/components/PluginManager.tsx:144
-#: packages/admin/src/components/PluginManager.tsx:163
-#: packages/admin/src/components/PluginManager.tsx:343
+#: packages/admin/src/components/PluginManager.tsx:149
+#: packages/admin/src/components/PluginManager.tsx:168
+#: packages/admin/src/components/PluginManager.tsx:357
 #: packages/admin/src/components/PluginSettings.tsx:75
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:161
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:191
@@ -2557,7 +2557,7 @@ msgstr "Ovlašćeni odobravaoci"
 msgid "Authorizing..."
 msgstr "Autorizacija..."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:769
+#: packages/admin/src/components/RegistryPluginDetail.tsx:774
 #: packages/admin/src/components/RelationForm.tsx:386
 msgid "Authors"
 msgstr "Autori"
@@ -2842,7 +2842,7 @@ msgstr "Pregledaj fajlove"
 msgid "Browse files to upload"
 msgstr "Pregledaj fajlove za otpremanje"
 
-#: packages/admin/src/components/PluginManager.tsx:75
+#: packages/admin/src/components/PluginManager.tsx:76
 msgid "Browse the <0>registry</0> to install plugins."
 msgstr "Pregledaj <0>registar</0> da instaliraš dodatke."
 
@@ -3059,7 +3059,7 @@ msgstr "Nije moguće obrisati sekcije teme"
 msgid "Canonical URL"
 msgstr "Kanonijski URL"
 
-#: packages/admin/src/components/PluginManager.tsx:591
+#: packages/admin/src/components/PluginManager.tsx:607
 msgid "Capabilities"
 msgstr "Mogućnosti"
 
@@ -3233,7 +3233,7 @@ msgstr ""
 msgid "Changed:"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:912
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Changelog"
 msgstr "Dnevnik promena"
 
@@ -3261,7 +3261,7 @@ msgstr "Karakter između naslova stranice i imena sajta (npr. \"Moja objava | Mo
 msgid "Check and switch"
 msgstr "Proveri i prebaci"
 
-#: packages/admin/src/components/PluginManager.tsx:213
+#: packages/admin/src/components/PluginManager.tsx:218
 msgid "Check for updates"
 msgstr "Proveri ažuriranja"
 
@@ -3649,8 +3649,8 @@ msgstr "Radnje bloka koda"
 msgid "Collapse all"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:574
-#: packages/admin/src/components/PluginManager.tsx:579
+#: packages/admin/src/components/PluginManager.tsx:590
+#: packages/admin/src/components/PluginManager.tsx:595
 msgid "Collapse details"
 msgstr "Skupi detalje"
 
@@ -4787,7 +4787,7 @@ msgstr "Opseg datuma"
 msgid "Decimal number"
 msgstr "Decimalni broj"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:843
+#: packages/admin/src/components/RegistryPluginDetail.tsx:848
 msgid "Declared permissions"
 msgstr "Deklarisane dozvole"
 
@@ -5198,7 +5198,7 @@ msgid "Describe what this section is for..."
 msgstr "Opiši čemu ova sekcija služi..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:909
+#: packages/admin/src/components/RegistryPluginDetail.tsx:914
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:511
@@ -5218,7 +5218,7 @@ msgid "Destination path"
 msgstr "Putanja odredišta"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:309
-#: packages/admin/src/components/PluginManager.tsx:636
+#: packages/admin/src/components/PluginManager.tsx:652
 msgid "Destructive"
 msgstr "Razarajuće"
 
@@ -5267,11 +5267,11 @@ msgstr "Dimenzije:"
 msgid "Disable"
 msgstr "Onemogući"
 
-#: packages/admin/src/components/PluginManager.tsx:568
+#: packages/admin/src/components/PluginManager.tsx:583
 msgid "Disable plugin"
 msgstr "Onemogući dodatak"
 
-#: packages/admin/src/components/PluginManager.tsx:626
+#: packages/admin/src/components/PluginManager.tsx:642
 msgid "Disable plugin MCP tools"
 msgstr "Onemogući MCP alate dodatka"
 
@@ -5288,14 +5288,14 @@ msgstr "Onemogući korisnika"
 msgid "Disable User?"
 msgstr "Onemogućiti korisnika?"
 
-#: packages/admin/src/components/PluginManager.tsx:461
+#: packages/admin/src/components/PluginManager.tsx:475
 #: packages/admin/src/components/Redirects.tsx:722
 #: packages/admin/src/components/users/UserDetail.tsx:205
 #: packages/admin/src/components/users/UserList.tsx:179
 msgid "Disabled"
 msgstr "Onemogućeno"
 
-#: packages/admin/src/components/PluginManager.tsx:688
+#: packages/admin/src/components/PluginManager.tsx:704
 msgid "Disabled:"
 msgstr "Onemogućeno:"
 
@@ -5503,7 +5503,7 @@ msgstr "Preuzmi paket"
 msgid "Download package fetches the export file by file and checks each one, so it works for sites of any size. Download as one file asks the server for a single archive, which is quicker for small sites but can fail for large sites on Cloudflare Workers."
 msgstr "Opcija „Preuzmi paket“ dohvata fajlove izvoza jedan po jedan i proverava svaki, pa radi za sajtove svake veličine. Opcija „Preuzmi kao jedan fajl“ traži od servera jedan arhiv; brža je za male sajtove, ali može da ne uspe na velikim sajtovima na Cloudflare Workers."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:572
+#: packages/admin/src/components/RegistryPluginDetail.tsx:577
 msgid "Download SBOM"
 msgstr "Preuzmi SBOM"
 
@@ -6134,11 +6134,11 @@ msgstr "Omogući komentare"
 msgid "Enable full-text search on this collection"
 msgstr "Omogući pretragu punog teksta na ovoj kolekciji"
 
-#: packages/admin/src/components/PluginManager.tsx:568
+#: packages/admin/src/components/PluginManager.tsx:583
 msgid "Enable plugin"
 msgstr "Omogući dodatak"
 
-#: packages/admin/src/components/PluginManager.tsx:627
+#: packages/admin/src/components/PluginManager.tsx:643
 msgid "Enable plugin MCP tools"
 msgstr "Omogući MCP alate dodatka"
 
@@ -6444,7 +6444,7 @@ msgstr "Svako mesto koje koristi ovu sliku ažuriraće se na isečenu verziju."
 msgid "Every place using this image will update to the selected version."
 msgstr "Svako mesto koje koristi ovu sliku ažuriraće se na izabranu verziju."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:680
+#: packages/admin/src/components/RegistryPluginDetail.tsx:685
 msgid "Every published release of this plugin has been withdrawn or could not be verified. Check back later, or contact the publisher."
 msgstr "Svako objavljeno izdanje ovog dodatka je povučeno ili nije verifikovano. Proveri kasnije ili kontaktiraj izdavača."
 
@@ -6485,8 +6485,8 @@ msgstr "Postoji"
 msgid "Expand all"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:574
-#: packages/admin/src/components/PluginManager.tsx:579
+#: packages/admin/src/components/PluginManager.tsx:590
+#: packages/admin/src/components/PluginManager.tsx:595
 msgid "Expand details"
 msgstr "Proširi detalje"
 
@@ -6852,7 +6852,7 @@ msgstr "Brisanje oblasti vidžeta nije uspelo"
 msgid "Failed to deny request"
 msgstr "Odbijanje zahteva nije uspelo"
 
-#: packages/admin/src/components/PluginManager.tsx:162
+#: packages/admin/src/components/PluginManager.tsx:167
 #: packages/admin/src/lib/api/plugins.ts:161
 msgid "Failed to disable plugin"
 msgstr "Onemogućavanje dodatka nije uspelo"
@@ -6898,7 +6898,7 @@ msgstr ""
 msgid "Failed to email users"
 msgstr "Slanje e-pošte korisnicima nije uspelo"
 
-#: packages/admin/src/components/PluginManager.tsx:143
+#: packages/admin/src/components/PluginManager.tsx:148
 #: packages/admin/src/lib/api/plugins.ts:147
 msgid "Failed to enable plugin"
 msgstr "Omogućavanje dodatka nije uspelo"
@@ -7307,7 +7307,7 @@ msgid "Failed to load plugin settings"
 msgstr "Učitavanje podešavanja dodatka nije uspelo"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/PluginManager.tsx:191
+#: packages/admin/src/components/PluginManager.tsx:196
 msgid "Failed to load plugins: {0}"
 msgstr "Učitavanje dodataka nije uspelo: {0}"
 
@@ -7624,7 +7624,7 @@ msgstr ""
 msgid "Failed to update menu item"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:342
+#: packages/admin/src/components/PluginManager.tsx:356
 #: packages/admin/src/lib/api/marketplace.ts:373
 #: packages/admin/src/lib/api/registry.ts:878
 msgid "Failed to update plugin"
@@ -7702,7 +7702,7 @@ msgstr "Verifikacija dodatka nije uspela"
 msgid "Failed to verify registration"
 msgstr "Verifikacija registracije nije uspela"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:911
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 msgid "FAQ"
 msgstr "FAQ"
 
@@ -8317,7 +8317,7 @@ msgstr "Početna"
 msgid "Homepage"
 msgstr "Početna stranica"
 
-#: packages/admin/src/components/PluginManager.tsx:500
+#: packages/admin/src/components/PluginManager.tsx:514
 msgid "Hooks"
 msgstr "Kuke"
 
@@ -8722,7 +8722,7 @@ msgid "Index existing content and keep Used in results up to date."
 msgstr "Indeksiraj postojeći sadržaj i održavaj prikaz „Koristi se u“ ažurnim."
 
 #: packages/admin/src/components/FieldEditor.tsx:1215
-#: packages/admin/src/components/RegistryPluginDetail.tsx:588
+#: packages/admin/src/components/RegistryPluginDetail.tsx:593
 msgid "Indexed"
 msgstr "Indeksirano"
 
@@ -8840,7 +8840,7 @@ msgid "Instagram"
 msgstr "Instagram"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:214
-#: packages/admin/src/components/RegistryPluginDetail.tsx:641
+#: packages/admin/src/components/RegistryPluginDetail.tsx:646
 msgid "Install"
 msgstr "Instaliraj"
 
@@ -8852,7 +8852,7 @@ msgstr "Instalacija blokirana"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "Instaliraj EmDash Exporter dodatak na WordPress sajtu i generiši ključ pod Alati → EmDash Migration."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:910
+#: packages/admin/src/components/RegistryPluginDetail.tsx:915
 msgid "Installation"
 msgstr "Instalacija"
 
@@ -8863,16 +8863,16 @@ msgstr "Instalacija nije dostupna."
 #: packages/admin/src/components/MarketplaceBrowse.tsx:263
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:195
 #: packages/admin/src/components/RegistryBrowse.tsx:234
-#: packages/admin/src/components/RegistryPluginDetail.tsx:626
+#: packages/admin/src/components/RegistryPluginDetail.tsx:631
 msgid "Installed"
 msgstr "Instalirano"
 
 #. placeholder {0}: plugin.marketplaceVersion || plugin.version
-#: packages/admin/src/components/PluginManager.tsx:655
+#: packages/admin/src/components/PluginManager.tsx:671
 msgid "Installed from marketplace (v{0})"
 msgstr "Instalirano sa marketplace-a (v{0})"
 
-#: packages/admin/src/components/PluginManager.tsx:676
+#: packages/admin/src/components/PluginManager.tsx:692
 msgid "Installed:"
 msgstr "Instalirano:"
 
@@ -8996,7 +8996,7 @@ msgstr "Stavka obrisana"
 msgid "Item updated"
 msgstr "Stavka ažurirana"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:493
+#: packages/admin/src/components/RegistryPluginDetail.tsx:498
 msgid "Its listing has not been approved for display. Check back later."
 msgstr "Njegov oglas još nije odobren za prikaz. Proveri ponovo kasnije."
 
@@ -9165,7 +9165,7 @@ msgstr "Veliki naslov sekcije"
 msgid "Last edited"
 msgstr "Poslednja izmena"
 
-#: packages/admin/src/components/PluginManager.tsx:682
+#: packages/admin/src/components/PluginManager.tsx:698
 msgid "Last enabled:"
 msgstr "Poslednje omogućeno:"
 
@@ -9212,7 +9212,7 @@ msgstr "Kasniji unosi nisu učitani. Opseg ima više unosa nego što kalendar mo
 msgid "Layout"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:89
+#: packages/admin/src/components/PluginManager.tsx:92
 msgid "Learn how to install plugins in the <0>documentation<1/></0>."
 msgstr "Saznaj kako da instaliraš dodatke u <0>dokumentaciji<1/></0>."
 
@@ -9498,7 +9498,7 @@ msgstr "Učitavanje menija..."
 msgid "Loading plugin panel"
 msgstr "Učitavanje panela dodatka"
 
-#: packages/admin/src/components/PluginManager.tsx:182
+#: packages/admin/src/components/PluginManager.tsx:187
 msgid "Loading plugins..."
 msgstr "Učitavanje dodataka..."
 
@@ -9689,7 +9689,7 @@ msgstr "Upravljaj potpisima autora na {entryLocale}"
 msgid "Manage content widgets in your widget areas"
 msgstr "Upravljaj vidžetima sadržaja u oblastima za vidžete"
 
-#: packages/admin/src/components/PluginManager.tsx:202
+#: packages/admin/src/components/PluginManager.tsx:207
 msgid "Manage installed plugins. Enable or disable plugins to control their functionality."
 msgstr "Upravljaj instaliranim dodacima. Uključi ili isključi dodatke da kontrolišeš njihovu funkcionalnost."
 
@@ -9753,7 +9753,7 @@ msgid "Markdown"
 msgstr "Markdown"
 
 #: packages/admin/src/components/MarketplaceBrowse.tsx:87
-#: packages/admin/src/components/PluginManager.tsx:462
+#: packages/admin/src/components/PluginManager.tsx:476
 msgid "Marketplace"
 msgstr "Prodavnica"
 
@@ -10740,7 +10740,7 @@ msgstr "visualEditing.noImagesFound"
 msgid "No images in this gallery yet."
 msgstr "Još nema slika u ovoj galeriji."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:678
+#: packages/admin/src/components/RegistryPluginDetail.tsx:683
 msgid "No installable releases"
 msgstr "Nema verzija za instalaciju"
 
@@ -10861,7 +10861,7 @@ msgstr "Još nema registrovanih pristupnih ključeva (passkeys)."
 msgid "No pending requests"
 msgstr "Nema zahteva na čekanju"
 
-#: packages/admin/src/components/PluginManager.tsx:243
+#: packages/admin/src/components/PluginManager.tsx:249
 msgid "No plugins configured"
 msgstr "Nema konfigurisanih dodataka"
 
@@ -10992,7 +10992,7 @@ msgstr "Nijedan (najviši nivo)"
 msgid "noreply@example.com"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:713
+#: packages/admin/src/components/RegistryPluginDetail.tsx:718
 msgid "Not compatible with this environment"
 msgstr "Nije kompatibilno sa ovim okruženjem"
 
@@ -11368,7 +11368,7 @@ msgstr ""
 msgid "Ownership"
 msgstr "Vlasništvo"
 
-#: packages/admin/src/components/PluginManager.tsx:664
+#: packages/admin/src/components/PluginManager.tsx:680
 msgid "Package"
 msgstr "Paket"
 
@@ -11400,7 +11400,7 @@ msgstr "Broj stranice"
 msgid "Page size"
 msgstr "Veličina stranice"
 
-#: packages/admin/src/components/PluginManager.tsx:488
+#: packages/admin/src/components/PluginManager.tsx:502
 #: packages/admin/src/components/WordPressImport.tsx:1401
 msgid "Pages"
 msgstr "Stranice"
@@ -11711,21 +11711,21 @@ msgstr "Promene dodatka nisu primenjene"
 msgid "Plugin column unavailable"
 msgstr "Kolona dodatka nije dostupna"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:855
+#: packages/admin/src/components/RegistryPluginDetail.tsx:860
 msgid "Plugin details"
 msgstr "Detalji dodatka"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:461
+#: packages/admin/src/components/RegistryPluginDetail.tsx:466
 #: packages/admin/src/router.tsx:3451
 #: packages/admin/src/router.tsx:3459
 msgid "Plugin Details"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:156
+#: packages/admin/src/components/PluginManager.tsx:161
 msgid "Plugin disabled"
 msgstr "Dodatak onemogućen"
 
-#: packages/admin/src/components/PluginManager.tsx:137
+#: packages/admin/src/components/PluginManager.tsx:142
 msgid "Plugin enabled"
 msgstr "Dodatak omogućen"
 
@@ -11746,7 +11746,7 @@ msgstr "Instalacija dodatka zahteva izričitu saglasnost"
 msgid "Plugin Marketplace"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:411
+#: packages/admin/src/components/PluginManager.tsx:425
 msgid "Plugin MCP access updated"
 msgstr "Ažuriran je MCP pristup dodatka"
 
@@ -11763,11 +11763,11 @@ msgstr "MCP alati dodatka zahtevaju izričitu saglasnost"
 msgid "Plugin not found"
 msgstr "Dodatak nije pronađen"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:507
+#: packages/admin/src/components/RegistryPluginDetail.tsx:512
 msgid "Plugin not found. The publisher or slug may be incorrect."
 msgstr "Dodatak nije pronađen. Izdavač ili slug možda nisu tačni."
 
-#: packages/admin/src/components/PluginManager.tsx:557
+#: packages/admin/src/components/PluginManager.tsx:571
 msgid "Plugin pages"
 msgstr "Stranice dodatka"
 
@@ -11812,7 +11812,7 @@ msgstr ""
 msgid "Plugin tools: {0}"
 msgstr "Alati dodatka: {0}"
 
-#: packages/admin/src/components/PluginManager.tsx:400
+#: packages/admin/src/components/PluginManager.tsx:414
 msgid "Plugin uninstalled"
 msgstr "Dodatak deinstaliran"
 
@@ -11821,7 +11821,7 @@ msgstr "Dodatak deinstaliran"
 msgid "Plugin update requires re-consent"
 msgstr "Ažuriranje dodatka zahteva ponovnu saglasnost"
 
-#: packages/admin/src/components/PluginManager.tsx:309
+#: packages/admin/src/components/PluginManager.tsx:323
 msgid "Plugin updated"
 msgstr "Dodatak ažuriran"
 
@@ -11830,9 +11830,9 @@ msgid "Plugin widget error"
 msgstr "Greška vidžeta dodatka"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:231
-#: packages/admin/src/components/PluginManager.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:190
-#: packages/admin/src/components/PluginManager.tsx:200
+#: packages/admin/src/components/PluginManager.tsx:186
+#: packages/admin/src/components/PluginManager.tsx:195
+#: packages/admin/src/components/PluginManager.tsx:205
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
 #: packages/admin/src/router.tsx:3385
@@ -11891,7 +11891,7 @@ msgstr "Objave i stranice"
 msgid "Posts Per Page"
 msgstr "Objava po stranici"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:558
+#: packages/admin/src/components/RegistryPluginDetail.tsx:563
 msgid "Pre-release"
 msgstr "Predizdanje"
 
@@ -12109,7 +12109,7 @@ msgstr "Objavljeno {total} stavki"
 msgid "Published At"
 msgstr "Datum objavljivanja"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:550
+#: packages/admin/src/components/RegistryPluginDetail.tsx:555
 msgid "Published by <0/>"
 msgstr "Objavljuje <0/>"
 
@@ -12121,7 +12121,7 @@ msgstr "Odobrenje izdavača potrebno je za svako delegirano izdanje"
 msgid "Publisher approval required only for permission escalation"
 msgstr "Odobrenje izdavača potrebno je samo za eskalaciju dozvola"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:663
+#: packages/admin/src/components/RegistryPluginDetail.tsx:668
 msgid "Publisher handle verification failed"
 msgstr "Verifikacija handle-a izdavača nije uspela"
 
@@ -12400,8 +12400,8 @@ msgstr "Registracija nije uspela"
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "Registracija je otkazana ili je isteklo vreme. Pokušaj ponovo."
 
-#: packages/admin/src/components/PluginManager.tsx:218
-#: packages/admin/src/components/PluginManager.tsx:463
+#: packages/admin/src/components/PluginManager.tsx:223
+#: packages/admin/src/components/PluginManager.tsx:477
 #: packages/admin/src/components/Sidebar.tsx:597
 #: packages/admin/src/router.tsx:3400
 msgid "Registry"
@@ -12427,7 +12427,7 @@ msgstr "Relacija"
 msgid "Release CID"
 msgstr "CID izdanja"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:694
+#: packages/admin/src/components/RegistryPluginDetail.tsx:699
 msgid "Release is too new to install"
 msgstr "Verzija je previše nova za instalaciju"
 
@@ -13249,7 +13249,7 @@ msgstr "Rutabilno"
 #. placeholder {0}: tool.route
 #. placeholder {1}: tool.permission
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:305
-#: packages/admin/src/components/PluginManager.tsx:640
+#: packages/admin/src/components/PluginManager.tsx:656
 msgid "Route: {0} · Permission: {1}"
 msgstr "Ruta: {0} · Dozvola: {1}"
 
@@ -13442,12 +13442,12 @@ msgstr "visualEditing.saving"
 msgid "Saving…"
 msgstr "Čuvanje…"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:562
+#: packages/admin/src/components/RegistryPluginDetail.tsx:567
 msgid "SBOM"
 msgstr "SBOM"
 
 #. placeholder {0}: sbom.format
-#: packages/admin/src/components/RegistryPluginDetail.tsx:560
+#: packages/admin/src/components/RegistryPluginDetail.tsx:565
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
@@ -13535,7 +13535,7 @@ msgstr "Opsezi"
 #. placeholder {0}: i + 1
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:265
-#: packages/admin/src/components/RegistryPluginDetail.tsx:739
+#: packages/admin/src/components/RegistryPluginDetail.tsx:744
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:174
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:293
 msgid "Screenshot {0}"
@@ -13556,7 +13556,7 @@ msgid "Screenshot viewer"
 msgstr "Pregledač snimaka ekrana"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:255
-#: packages/admin/src/components/RegistryPluginDetail.tsx:733
+#: packages/admin/src/components/RegistryPluginDetail.tsx:738
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:164
 msgid "Screenshots"
 msgstr "Snimci ekrana"
@@ -13817,7 +13817,7 @@ msgstr "Sekcije nisu mogle da se učitaju."
 msgid "Secure your account"
 msgstr "Obezbedi svoj nalog"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:913
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 #: packages/admin/src/components/Settings.tsx:90
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -13849,7 +13849,7 @@ msgstr "Bezbednosna provera je označila ovaj dodatak kao potencijalno nesiguran
 msgid "Security audit passed"
 msgstr "Bezbednosna provera je prošla"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:806
+#: packages/admin/src/components/RegistryPluginDetail.tsx:811
 msgid "Security contacts"
 msgstr "Bezbednosni kontakti"
 
@@ -13922,7 +13922,7 @@ msgstr "Izaberi meni..."
 msgid "Select a relationship"
 msgstr "Izaberi relaciju"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:400
+#: packages/admin/src/components/RegistryPluginDetail.tsx:405
 msgid "Select a release before verifying it"
 msgstr "Izaberi izdanje pre verifikacije"
 
@@ -14233,7 +14233,7 @@ msgstr "Podešava se..."
 #: packages/admin/src/components/ContentEditor.tsx:3394
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:128
-#: packages/admin/src/components/PluginManager.tsx:546
+#: packages/admin/src/components/PluginManager.tsx:560
 #: packages/admin/src/components/Settings.tsx:47
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1878
@@ -14752,7 +14752,7 @@ msgstr ""
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:569
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
-#: packages/admin/src/components/PluginManager.tsx:652
+#: packages/admin/src/components/PluginManager.tsx:668
 #: packages/admin/src/components/Redirects.tsx:824
 #: packages/admin/src/components/SectionEditor.tsx:298
 msgid "Source"
@@ -15519,7 +15519,7 @@ msgid "The public address of your site, used for links in emails and plugins, si
 msgstr "Javna adresa sajta, koja se koristi za linkove u e-pošti i dodacima, mape sajta i apsolutne URL-ove u metapodacima za pretragu i društvene mreže"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:219
-#: packages/admin/src/components/RegistryPluginDetail.tsx:544
+#: packages/admin/src/components/RegistryPluginDetail.tsx:549
 msgid "The publisher identity cannot be verified."
 msgstr "Identitet izdavača ne može da se verifikuje."
 
@@ -16010,7 +16010,7 @@ msgstr "Ovaj dodatak izlaže sledeće rute bez autentifikacije:"
 msgid "This plugin has no configurable settings."
 msgstr "Ovaj dodatak nema podešavanja."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:491
+#: packages/admin/src/components/RegistryPluginDetail.tsx:496
 msgid "This plugin is not available yet"
 msgstr "Ovaj dodatak još nije dostupan"
 
@@ -16018,11 +16018,11 @@ msgstr "Ovaj dodatak još nije dostupan"
 msgid "This plugin requires no special permissions."
 msgstr "Ovaj dodatak ne zahteva posebna dozvoljenja."
 
-#: packages/admin/src/components/PluginManager.tsx:473
+#: packages/admin/src/components/PluginManager.tsx:487
 msgid "This publisher identity no longer resolves."
 msgstr "Identitet ovog izdavača se više ne razrešava."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:665
+#: packages/admin/src/components/RegistryPluginDetail.tsx:670
 msgid "This publisher's handle does not resolve back to its identity. Installation is disabled until the publisher fixes their handle."
 msgstr "Handle ovog izdavača ne vodi nazad do njegovog identiteta. Instalacija je onemogućena dok izdavač ne ispravi svoj handle."
 
@@ -16038,7 +16038,7 @@ msgstr "Ovo pravilo preusmeravanja će se trajno ukloniti."
 msgid "This redirect was already deleted."
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:715
+#: packages/admin/src/components/RegistryPluginDetail.tsx:720
 msgid "This release requires a newer environment than your site currently runs. Upgrade before installing."
 msgstr "Ovo izdanje zahteva novije okruženje nego što ga sajt trenutno koristi. Ažuriraj pre instalacije."
 
@@ -16171,7 +16171,7 @@ msgstr "Ovo će trajno obrisati \"{0}\". Ova radnja se ne može poništiti."
 msgid "This will permanently delete this comment. This action cannot be undone."
 msgstr "Ovo će trajno obrisati ovaj komentar. Ova radnja se ne može poništiti."
 
-#: packages/admin/src/components/PluginManager.tsx:802
+#: packages/admin/src/components/PluginManager.tsx:818
 msgid "This will remove the plugin and its bundle from your site."
 msgstr "Ovo će ukloniti dodatak i njegov paket sa tvog sajta."
 
@@ -16570,16 +16570,16 @@ msgid "Unfinished media uploads were left out"
 msgstr "Izostavljena su nedovršena otpremanja medija"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:202
-#: packages/admin/src/components/PluginManager.tsx:704
-#: packages/admin/src/components/PluginManager.tsx:803
+#: packages/admin/src/components/PluginManager.tsx:720
+#: packages/admin/src/components/PluginManager.tsx:819
 msgid "Uninstall"
 msgstr "Deinstaliraj"
 
-#: packages/admin/src/components/PluginManager.tsx:801
+#: packages/admin/src/components/PluginManager.tsx:817
 msgid "Uninstall {pluginName}?"
 msgstr "Deinstalirati {pluginName}?"
 
-#: packages/admin/src/components/PluginManager.tsx:804
+#: packages/admin/src/components/PluginManager.tsx:820
 msgid "Uninstalling..."
 msgstr "Deinstalira se..."
 
@@ -16782,14 +16782,14 @@ msgid "Update this redirect rule."
 msgstr "Ažuriraj ovo pravilo preusmeravanja."
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:538
+#: packages/admin/src/components/PluginManager.tsx:552
 msgid "Update to v{0}"
 msgstr "Ažuriraj na v{0}"
 
 #: packages/admin/src/components/ContentList.tsx:1086
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
-#: packages/admin/src/components/RegistryPluginDetail.tsx:581
+#: packages/admin/src/components/RegistryPluginDetail.tsx:586
 msgid "Updated"
 msgstr "Ažurirano"
 
@@ -16810,7 +16810,7 @@ msgid "Updating usage"
 msgstr "Ažuriranje korišćenja"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
-#: packages/admin/src/components/PluginManager.tsx:538
+#: packages/admin/src/components/PluginManager.tsx:552
 #: packages/admin/src/components/SandboxedPluginPage.tsx:161
 #: packages/admin/src/components/SandboxedPluginPage.tsx:165
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:122
@@ -17179,7 +17179,7 @@ msgid "v{0}"
 msgstr "v{0}"
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:466
+#: packages/admin/src/components/PluginManager.tsx:480
 msgid "v{0} available"
 msgstr "v{0} dostupno"
 
@@ -17200,7 +17200,7 @@ msgstr "Verifikovano"
 msgid "Verified publisher"
 msgstr "Verifikovani izdavač"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:417
+#: packages/admin/src/components/RegistryPluginDetail.tsx:422
 msgid "Verify the plugin before installing it"
 msgstr "Verifikuj dodatak pre instaliranja"
 
@@ -17218,14 +17218,14 @@ msgstr "Proverava se link..."
 
 #: packages/admin/src/components/auth/PasskeyLogin.tsx:208
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:372
-#: packages/admin/src/components/RegistryPluginDetail.tsx:641
+#: packages/admin/src/components/RegistryPluginDetail.tsx:646
 msgid "Verifying..."
 msgstr "Proverava se..."
 
 #: packages/admin/src/components/BlockTypeList.tsx:42
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:116
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:342
-#: packages/admin/src/components/RegistryPluginDetail.tsx:599
+#: packages/admin/src/components/RegistryPluginDetail.tsx:604
 msgid "Version"
 msgstr "Verzija"
 
@@ -17234,7 +17234,7 @@ msgstr "Verzija"
 #. placeholder {0}: version.version
 #: packages/admin/src/components/BlocksField.tsx:1765
 #: packages/admin/src/components/BlockTypeList.tsx:89
-#: packages/admin/src/components/RegistryPluginDetail.tsx:557
+#: packages/admin/src/components/RegistryPluginDetail.tsx:562
 msgid "Version {0}"
 msgstr "Verzija {0}"
 
@@ -17303,11 +17303,11 @@ msgstr "Prikaži podešavanje"
 msgid "View Site"
 msgstr "Pogledaj sajt"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:760
+#: packages/admin/src/components/RegistryPluginDetail.tsx:765
 msgid "View source"
 msgstr "Pogledaj izvor"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1004
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1009
 msgid "View the {license} license on spdx.org"
 msgstr "Pogledaj {license} licencu na spdx.org"
 
@@ -17413,7 +17413,7 @@ msgid "WebAuthn is not supported in this browser"
 msgstr "WebAuthn nije podržan u ovom pregledaču"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:247
-#: packages/admin/src/components/RegistryPluginDetail.tsx:785
+#: packages/admin/src/components/RegistryPluginDetail.tsx:790
 #: packages/admin/src/routes/bylines.tsx:362
 msgid "Website"
 msgstr "Sajt"
@@ -17589,7 +17589,7 @@ msgid "Widget updated"
 msgstr "Vidžet ažuriran"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:494
+#: packages/admin/src/components/PluginManager.tsx:508
 #: packages/admin/src/components/settings/transfer/labels.ts:31
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
@@ -17985,7 +17985,7 @@ msgid "Your site is live"
 msgstr ""
 
 #. placeholder {0}: formatHoldback(config.policy?.minimumReleaseAgeSeconds ?? 0)
-#: packages/admin/src/components/RegistryPluginDetail.tsx:696
+#: packages/admin/src/components/RegistryPluginDetail.tsx:701
 msgid "Your site requires releases to be at least {0} old before they can be installed. This release will become installable later."
 msgstr "Sajt zahteva da izdanja budu stara najmanje {0} pre instalacije. Ovo izdanje će postati dostupno za instalaciju kasnije."
 
