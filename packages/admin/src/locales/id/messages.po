@@ -697,7 +697,7 @@ msgstr "{count, plural, other {# item}}"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:149
 msgid "visualEditing.showMoreReplies"
-msgstr ""
+msgstr "{count, plural, other {Tampilkan # balasan lainnya}}"
 
 #: packages/admin/src/components/WordPressImport.tsx:2210
 msgid "{current} of {total}"
@@ -743,7 +743,7 @@ msgstr "{hidden, plural, other {+# lainnya}}"
 
 #: packages/admin/src/components/Dashboard.tsx:677
 msgid "{hiddenCount, plural, one {Show # more collection} other {Show # more collections}}"
-msgstr ""
+msgstr "{hiddenCount, plural, other {Tampilkan # koleksi lainnya}}"
 
 #: packages/admin/src/components/revisions/RevisionList.tsx:392
 msgid "{hiddenCount, plural, one {Show # more} other {Show # more}}"
@@ -751,7 +751,7 @@ msgstr "{hiddenCount, plural, other {Tampilkan # lainnya}}"
 
 #: packages/admin/src/components/Dashboard.tsx:287
 msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
-msgstr ""
+msgstr "{hiddenRejectionCount, plural, other {Tampilkan # entri lainnya}}"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:950
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
@@ -3804,7 +3804,7 @@ msgstr "Komentari {label}"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.commentOnSelection"
-msgstr ""
+msgstr "Komentari pilihan"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
@@ -4295,7 +4295,7 @@ msgstr "Tidak dapat memuat kolom byline."
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:141
 msgid "visualEditing.commentsLoadFailedReload"
-msgstr ""
+msgstr "Tidak dapat memuat komentar. Muat ulang halaman untuk mencoba lagi."
 
 #: packages/admin/src/components/ContentPickerModal.tsx:280
 msgid "Couldn't load content."
@@ -5585,7 +5585,7 @@ msgstr "Seret untuk mengurutkan {0}"
 
 #: packages/admin/src/components/ContentTypeList.tsx:258
 msgid "Drag to set the default order in the sidebar."
-msgstr ""
+msgstr "Seret untuk mengatur urutan bawaan di bilah samping."
 
 #: packages/admin/src/components/Widgets.tsx:781
 msgid "Drag widgets here to add them"
@@ -6349,7 +6349,7 @@ msgstr "Masukkan nama"
 
 #: packages/admin/src/components/ContentEditor.tsx:4328
 msgid "Enter plain text..."
-msgstr ""
+msgstr "Masukkan teks biasa..."
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:287
 msgid "Enter SMTP password"
@@ -6357,7 +6357,7 @@ msgstr "Masukkan kata sandi SMTP"
 
 #: packages/admin/src/components/ContentEditor.tsx:4109
 msgid "Enter text..."
-msgstr ""
+msgstr "Masukkan teks..."
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:287
 msgid "Enter the code from your terminal"
@@ -9807,7 +9807,7 @@ msgstr "Blok maksimum"
 
 #: packages/admin/src/components/FieldEditor.tsx:1239
 msgid "Maximum characters"
-msgstr ""
+msgstr "Karakter maksimum"
 
 #: packages/admin/src/components/Widgets.tsx:163
 msgid "Maximum tags"
@@ -10041,7 +10041,7 @@ msgstr "Blok minimum"
 
 #: packages/admin/src/components/FieldEditor.tsx:1229
 msgid "Minimum characters"
-msgstr ""
+msgstr "Karakter minimum"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:617
 msgid "Minor section heading"
@@ -10085,7 +10085,7 @@ msgstr "Arsip bulanan/tahunan"
 
 #: packages/admin/src/components/Dashboard.tsx:442
 msgid "More"
-msgstr ""
+msgstr "Lainnya"
 
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: section.title
@@ -10445,7 +10445,7 @@ msgstr "Domain baru"
 
 #: packages/admin/src/components/Dashboard.tsx:450
 msgid "New entry"
-msgstr ""
+msgstr "Entri baru"
 
 #: packages/admin/src/routes/byline-schema.tsx:216
 msgid "New field"
@@ -10694,7 +10694,7 @@ msgstr "Tidak ada pengguna EmDash yang ditemukan"
 
 #: packages/admin/src/components/Dashboard.tsx:658
 msgid "No entries"
-msgstr ""
+msgstr "Tidak ada entri"
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:66
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:85
@@ -11368,7 +11368,7 @@ msgstr "Menimpa judul halaman di hasil mesin pencarian"
 
 #: packages/admin/src/components/Dashboard.tsx:541
 msgid "Overview"
-msgstr ""
+msgstr "Ikhtisar"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1201
 #: packages/admin/src/lib/editor-sections.ts:33
@@ -14023,7 +14023,7 @@ msgstr "Pilih teks dan tekan Komentar, atau komentari seluruh entri."
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:161
 msgid "visualEditing.selectionOneParagraph"
-msgstr ""
+msgstr "Pilih teks dalam satu paragraf untuk mengomentarinya"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
 #: packages/admin/src/components/editorial/useEditorialComments.ts:567
@@ -15185,12 +15185,12 @@ msgstr "Teks di sini tidak dapat dikomentari"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.selectionUnsupported"
-msgstr ""
+msgstr "Teks di sini tidak dapat dikomentari. Komentari seluruh kolom sebagai gantinya."
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:157
 msgid "visualEditing.selectionTooLong"
-msgstr ""
+msgstr "Pilihan itu terlalu panjang untuk dikomentari"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:561
 msgid "That selection is too long to comment on"
@@ -15706,7 +15706,7 @@ msgstr "Blok ini belum dapat dikomentari"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.selectionUnkeyed"
-msgstr ""
+msgstr "Blok ini belum dapat dikomentari. Simpan entri, lalu coba lagi."
 
 #: packages/admin/src/components/BlocksField.tsx:1784
 msgid "This block cannot be edited because its stored definition is unavailable."
@@ -17743,7 +17743,7 @@ msgstr "Anda dapat mengelola konten, media, menu, dan taksonomi."
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:384
 msgid "You can now authorize."
-msgstr ""
+msgstr "Anda sekarang dapat mengotorisasikan."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:525
 msgid "You can still edit the fixed fields above. Saving will not touch any stored custom-field values."
