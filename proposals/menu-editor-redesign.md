@@ -63,7 +63,7 @@ The site also leaves out everything nested under a hidden item. Only the hidden 
 - A **Source** select lists each collection that isn't marked hidden, each taxonomy, **Listing pages** (such as "All Posts"), **Custom link** and **Heading**. The dialog opens on the last source used in this browser.
 - A search field searches the collection on the server, or filters terms and listing pages in the browser. A collection lists 50 entries at a time, with **Load more** at the end of the list. Results load with skeleton rows.
 - Each result has a checkbox, its title, the path the site will link to, a Draft or Scheduled label when it isn't published, and **In menu** when the menu already links to it. Picks stay checked while the editor switches sources.
-- **Custom link** shows Label and URL fields and **Add to list**, which adds the link to the picks. **Heading** shows a Label field and adds a custom item without a URL. A link or heading typed into the fields counts as a pick even before **Add to list**: the footer button adds it, or points at the missing field. Switching to another source keeps a complete one in the picks.
+- **Custom link** shows a Label field, a **Link** field and **Add to list**, which adds the link to the picks. The Link field works as it does in the Edit dialog, and picking something on the site fills an empty Label with its title. **Heading** shows a Label field and adds a custom item without a URL. A link or heading typed into the fields counts as a pick even before **Add to list**: the footer button adds it, or points at the missing field. Switching to another source keeps a complete one in the picks.
 - The footer has an **Add to** select, with **Top level** and then every item that can take children, indented by depth. **Add item inside** opens the dialog with that item already chosen. The footer also shows "3 selected" and the **Add 3 items** button.
 
 Confirming creates the items in the order they were picked, under the chosen parent. The picks and fields lock until it finishes. It shows one toast, "Added 3 items", and the editor scrolls to the new rows and briefly highlights them.
@@ -71,8 +71,8 @@ Confirming creates the items in the order they were picked, under the chosen par
 **Editing an item.** The Edit dialog has these fields:
 
 - **Label**, which has focus when the dialog opens, except on touch screens.
-- **URL**, for a custom link or a heading. A heading's URL is empty, and entering one turns the heading into a link.
-- **Links to**, a summary for an entry, listing page or term, with its icon, title, path and status badge, and **Open**, which goes to the entry's editor or the taxonomy's page so a draft can be published there. If the dialog has unsaved changes, it asks before leaving.
+- **Link**. For an entry, listing page or term it's a summary with the item's icon, title, path and status badge, **Open**, which goes to the entry's editor or the taxonomy's page so a draft can be published there (if the dialog has unsaved changes, it asks before leaving), and **Change**, which empties the field to pick something else or type a URL. For a custom link it's a text field. Typing searches the site: up to five entries per visible collection, matching terms and matching listing pages, grouped by source with each result's path and a Draft or Scheduled label. Picking one links the item to it, so the link follows the entry's slug and URL pattern. Anything else typed stays a URL. A heading's Link is empty, and entering a URL or picking something turns the heading into a link.
+- When a typed site path already goes to an entry, a listing page or a term, the field says "This URL goes to About. Link to it instead, and the menu keeps working when its URL changes." with **Link to it**. The match reads the path back through each collection's URL pattern (or `/{collection}/{slug}`), `/{collection}` for a listing page and `/{taxonomy}/{slug}` for a term, and only counts an entry whose own path, built as in the row, is the typed path with or without the menu's locale prefix. When nothing matches, it follows one enabled, non-pattern redirect from that path, so a link typed before a slug change still finds the entry. A URL with a query or fragment, or one on another site, gets no suggestion.
 - **Open in new tab**, except on headings. Turning it off clears the item's target.
 - **CSS classes**.
 
@@ -109,13 +109,14 @@ With no menus, the page shows the same empty-slot drawing, "No menus yet", "Menu
 - Add entries, terms, listing pages, custom links and headings from one dialog, several at a time, under a chosen parent.
 - Reorder and nest items by dragging, by keyboard, and from each row's menu.
 - Show where every item goes, and flag items the site leaves out.
+- Keep links to the site's own pages connected to those pages, so slug and URL pattern changes don't break the menu.
 - Make menus on the Menus list recognizable by their contents.
 - Support phone widths, right-to-left languages, screen readers and keyboard users.
 
 ## Non-goals
 
-- Changes to the REST API, the MCP server, stored data or how the site renders menus.
-- Changing an existing item's target, or turning a link into a heading. The update API doesn't accept `type`, `referenceCollection` or `referenceId`, and can't clear `customUrl`. Editors delete the item and add a new one.
+- Changes to the MCP server, stored data or how the site renders menus. The REST API gains one additive change, under Interfaces.
+- Turning a link into a heading from the Edit dialog. An empty Link is refused on a link, as before, so a stray clear can't silently change the item. Editors delete the link and add a heading.
 - Resolving item targets on the server. The admin resolves them in the browser. See Open questions.
 - A depth limit stored on the menu or set by the theme.
 - Staged edits with one Save button. Each add, edit, delete and reorder saves at once, as it does today.
@@ -123,13 +124,15 @@ With no menus, the page shows the same empty-slot drawing, "No menus yet", "Menu
 
 ## Interfaces and compatibility
 
-- **Public interfaces.** None. There's no new configuration, API route, stored data or exported component. The editor uses the existing create, update, delete and reorder item routes.
+- **Public interfaces.** `PUT /_emdash/api/menus/{name}/items/{id}` accepts `type`, `referenceCollection` and `referenceId`, and accepts `null` for `referenceCollection`, `referenceId` and `customUrl`, so an item can switch between a custom link and an entry, term or listing page. A `type` other than `custom` must come with the reference it links through: `referenceId` for `page`, `post` and `taxonomy`, `referenceCollection` for `collection`. Updates that leave these fields out behave as before. There's no new configuration, route, stored data or exported component.
 - **Requests.** Resolving targets adds admin requests, all on logged-in admin routes:
   - one `GET /_emdash/api/content/{collection}/{id}` per item that links to an entry, cached for a minute, shared between rows, and rechecked each time the editor opens;
   - when that returns 404, trash list requests for the collection, 100 entries at a time through the whole trash, to tell "In trash" from "Not found";
   - one taxonomy definitions request on every editor load, which the rows and the **Add items** dialog share;
   - one terms request per taxonomy that the menu's term items use, or for every taxonomy when a term item was saved without its taxonomy name;
   - in **Add items**, one content list request per 50 entries of a collection, and one per search;
+  - in the Link field, once it's typed into or opened, one content list request per visible collection per search (five results each), sent 250 ms after typing stops, with terms filtered from the cached terms lists;
+  - for a typed site path, one content `GET` by slug or id per collection whose URL pattern matches it, and one redirects list request when none does;
   - on the Menus list, one `GET /_emdash/api/menus/{name}` per card as it nears the viewport.
 
   Anonymous page renders don't change, so the logged-out query count doesn't change.
@@ -137,6 +140,7 @@ With no menus, the page shows the same empty-slot drawing, "No menus yet", "Menu
 - **Depth.** The API accepts any depth, and menus created through the API or MCP can be deeper than three levels. The editor shows those items at their depth but never moves an item below the third level. Lifting an item that sits deeper and dropping it in place moves it up to the third level, unless the row below it is as deep, because no spot may leave a row deeper than three levels. A parent whose own subtree is already three or more levels deep can only be dropped at the top level.
 - **Custom link fields at creation.** The old custom link dialog set the link's target and CSS classes when it was created. The new dialog takes a label and URL, and **Open in new tab** and **CSS classes** are set from the Edit dialog afterwards.
 - **Opening in a new tab.** Choosing "Same window" in the old Edit dialog sent no target, so a link that opened in a new tab couldn't be switched back. Turning **Open in new tab** off clears the target.
+- **The playground's starter menu.** About is now a page link and Posts a listing-page link, so the preview shows links that follow their pages. Templates keep their typed links.
 - **Translations.** New strings come from the rows, the two dialogs, the empty states, the status badges and the drag announcements. These strings become unused in the catalogs: "Add Content", "Add Custom Link", "Edit Menu Item", "Edit menu items", "No parent (top level)", "Target", "Same window", "New window", "CSS classes:", " (opens in new window)", "Order saved", "Menu order has been updated.", "Item added", "Menu item has been added.", "Couldn’t add the menu item", "Change this item's label, link and place in the menu.", "Link to any page by its address, on this site or another.", "Add links to build your navigation menu", "Create your first navigation menu to get started" and "Delete {0} menu". "Parent" stays, because the taxonomy term editor uses it.
 - **Tests and baselines.** The Menus browser tests and the menu helpers in `e2e/fixtures/admin.ts` find controls the redesign removes: **Add Custom Link**, the card's "Delete {name} menu" button, the bordered item rows and their buttons, and the card's trash icon. They move to the new controls. The visual regression tests for the Menus page need new left-to-right and right-to-left baselines.
 
@@ -159,8 +163,9 @@ With no menus, the page shows the same empty-slot drawing, "No menus yet", "Menu
 
 ## Verification
 
-- Component tests for the editor cover each row kind and its destination, the status badges, the "⋯" menu's moves and their disabled states, adding several items from mixed sources under a parent, a partial add failure, a failed reorder, dragging a parent to the top of the list, a typed custom link added without **Add to list**, picks already in the menu, **Load more**, a scheduled entry, editing each item kind, turning a heading into a link, deleting a parent, and the empty state.
+- Component tests for the editor cover each row kind and its destination, the status badges, the "⋯" menu's moves and their disabled states, adding several items from mixed sources under a parent, a partial add failure, a failed reorder, dragging a parent to the top of the list, a typed custom link added without **Add to list**, picks already in the menu, **Load more**, a scheduled entry, editing each item kind, turning a heading into a link, the Link field's search and pick, **Link to it** for a typed path and through a redirect, no suggestion for a query string or another site, **Change** back to a typed URL, an unchanged link left out of the update, deleting a parent, and the empty state.
 - Unit tests for the tree helpers cover the reorder payload after a drop, sideways depth changes clamped to three levels, children moving with their parent, items deeper than three levels, and orphaned and cyclic data.
+- Core tests save a custom link as an entry link, change the entry's slug, and check that the rendered menu follows, then switch it back to a URL.
 - A keyboard test lifts a row, moves and nests it with the arrow keys, drops it, and checks the request and the announcement. The same test runs in a right-to-left layout with the left and right keys swapped.
 - Component tests for the Menus list cover the preview's top-level items, a missing item count, the "⋯" menu's Delete confirmation and the empty state.
 - Browser tests add, nest, reorder and delete items through the new controls, reload, and check that the order persisted.
@@ -171,4 +176,3 @@ With no menus, the page shows the same empty-slot drawing, "No menus yet", "Menu
 
 - **Server-resolved targets.** The admin menu GET could return each item's resolved title, URL and visibility, resolved the way the site resolves them, in one batched query per type. The menu list could return each menu's top-level labels. Both are additive and logged-in only. They would replace the per-row and per-card requests and the multilingual differences above. Should they be part of this plan or a follow-up?
 - **Depth limit.** Is three levels the right fixed limit for the editor, or should a theme or the menu set it?
-- **Retargeting items.** Should a follow-up let the update API change an item's target and clear `customUrl`, so the Edit dialog can offer **Change…** instead of delete and re-add?
