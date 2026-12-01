@@ -64,8 +64,21 @@ describe("visual editing toolbar localization", () => {
 			"visualEditing.onField": ["En ", ["field"]],
 			"visualEditing.onQuote": ["Sobre «", ["quote"], "»"],
 			"visualEditing.onBlock": ["Sobre un bloque"],
-			"visualEditing.commentsLoadFailed": ["No se pudieron cargar los comentarios"],
+			"visualEditing.commentsLoadFailedReload": [
+				"No se pudieron cargar los comentarios. Recarga la página para volver a intentarlo.",
+			],
 			"visualEditing.commentActionFailed": ["No se pudo guardar. Inténtalo de nuevo."],
+			"visualEditing.showMoreReplies": [
+				[
+					"count",
+					"plural",
+					{
+						offset: undefined,
+						one: ["Mostrar ", "#", " respuesta más"],
+						other: ["Mostrar ", "#", " respuestas más"],
+					},
+				],
+			],
 			"visualEditing.commentOnSelection": ["Comentar la selección"],
 			"visualEditing.selectionTooLong": ["La selección es demasiado larga para comentarla"],
 			"visualEditing.selectionOneParagraph": [
@@ -79,7 +92,7 @@ describe("visual editing toolbar localization", () => {
 			],
 		};
 
-		expect(translateVisualEditingToolbarLabels(messages)).toEqual({
+		expect(translateVisualEditingToolbarLabels(messages, "es-ES")).toEqual({
 			publish: "Publicar",
 			publishing: "Publicando…",
 			sessionExpired: "La sesión de edición ha caducado.",
@@ -128,8 +141,13 @@ describe("visual editing toolbar localization", () => {
 			onField: "En {field}",
 			onQuote: "Sobre «{quote}»",
 			onBlock: "Sobre un bloque",
-			commentsLoadFailed: "No se pudieron cargar los comentarios",
+			commentsLoadFailed:
+				"No se pudieron cargar los comentarios. Recarga la página para volver a intentarlo.",
 			commentActionFailed: "No se pudo guardar. Inténtalo de nuevo.",
+			showMoreReplies: {
+				locale: "es-ES",
+				forms: { one: "Mostrar {count} respuesta más", other: "Mostrar {count} respuestas más" },
+			},
 			commentOnSelection: "Comentar la selección",
 			selectionTooLong: "La selección es demasiado larga para comentarla",
 			selectionOneParagraph: "Selecciona texto de un solo párrafo para comentarlo",
@@ -145,5 +163,43 @@ describe("visual editing toolbar localization", () => {
 		});
 
 		expect(labels.uploadingFile).toBe("{filename} wird hochgeladen…");
+	});
+
+	it("keeps every plural form of a translated count label, exact counts included", () => {
+		const labels = translateVisualEditingToolbarLabels(
+			{
+				"visualEditing.showMoreReplies": [
+					[
+						"count",
+						"plural",
+						{
+							offset: undefined,
+							2: ["Pokaż jeszcze dwie odpowiedzi"],
+							few: ["Pokaż ", "#", " kolejne odpowiedzi"],
+							many: ["Pokaż ", ["count"], " kolejnych odpowiedzi"],
+							other: ["Pokaż ", "#", " kolejnej odpowiedzi"],
+						},
+					],
+				],
+			},
+			"pl",
+		);
+
+		expect(labels.showMoreReplies).toEqual({
+			locale: "pl",
+			forms: {
+				"=2": "Pokaż jeszcze dwie odpowiedzi",
+				few: "Pokaż {count} kolejne odpowiedzi",
+				many: "Pokaż {count} kolejnych odpowiedzi",
+				other: "Pokaż {count} kolejnej odpowiedzi",
+			},
+		});
+	});
+
+	it("counts in English until the catalog has the count label", () => {
+		expect(translateVisualEditingToolbarLabels({}, "pl").showMoreReplies).toEqual({
+			locale: "en",
+			forms: { one: "Show {count} more reply", other: "Show {count} more replies" },
+		});
 	});
 });

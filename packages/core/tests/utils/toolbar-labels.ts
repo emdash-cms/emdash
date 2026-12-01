@@ -51,6 +51,13 @@ export const GERMAN_TOOLBAR_LABELS: ToolbarLabels = {
 	onBlock: "Zu einem Block",
 	commentsLoadFailed: "Kommentare konnten nicht geladen werden",
 	commentActionFailed: "Speichern fehlgeschlagen. Versuche es erneut.",
+	showMoreReplies: {
+		locale: "de",
+		forms: {
+			one: "{count} weitere Antwort anzeigen",
+			other: "{count} weitere Antworten anzeigen",
+		},
+	},
 	commentOnSelection: "Auswahl kommentieren",
 	selectionTooLong: "Die Auswahl ist zu lang für einen Kommentar",
 	selectionOneParagraph: "Wähle Text in einem Absatz aus, um ihn zu kommentieren",
@@ -81,8 +88,12 @@ export const EDITORIAL_TOOLBAR_LABELS = {
 	onField: "On {field}",
 	onQuote: "On “{quote}”",
 	onBlock: "On a block",
-	commentsLoadFailed: "Couldn't load comments",
+	commentsLoadFailed: "Couldn’t load comments. Reload the page to try again.",
 	commentActionFailed: "Couldn't save. Try again.",
+	showMoreReplies: {
+		locale: "en",
+		forms: { one: "Show {count} more reply", other: "Show {count} more replies" },
+	},
 	commentOnSelection: "Comment on the selection",
 	selectionTooLong: "That selection is too long to comment on",
 	selectionOneParagraph: "Select text within one paragraph to comment on it",

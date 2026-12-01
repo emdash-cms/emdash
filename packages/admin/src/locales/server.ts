@@ -1,8 +1,18 @@
 import type { MessageDescriptor, Messages } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { resolveLocale } from "./config.js";
+import { DEFAULT_LOCALE, resolveLocale } from "./config.js";
 import { loadMessages } from "./loadMessages.js";
+
+/**
+ * A label with a count in it: its text for each plural category, or for an
+ * exact count such as `=0`, with `{count}` where the number goes. `locale`
+ * chooses the category, and is English when the label fell back to English.
+ */
+export interface VisualEditingCountLabel {
+	locale: string;
+	forms: Record<string, string>;
+}
 
 export interface VisualEditingToolbarLabels {
 	publish: string;
@@ -55,6 +65,7 @@ export interface VisualEditingToolbarLabels {
 	onBlock: string;
 	commentsLoadFailed: string;
 	commentActionFailed: string;
+	showMoreReplies: VisualEditingCountLabel;
 	commentOnSelection: string;
 	selectionTooLong: string;
 	selectionOneParagraph: string;
@@ -130,12 +141,16 @@ const TOOLBAR_MESSAGES = {
 	onQuote: msg({ id: "visualEditing.onQuote", message: "On “{quote}”" }),
 	onBlock: msg({ id: "visualEditing.onBlock", message: "On a block" }),
 	commentsLoadFailed: msg({
-		id: "visualEditing.commentsLoadFailed",
-		message: "Couldn't load comments",
+		id: "visualEditing.commentsLoadFailedReload",
+		message: "Couldn’t load comments. Reload the page to try again.",
 	}),
 	commentActionFailed: msg({
 		id: "visualEditing.commentActionFailed",
 		message: "Couldn't save. Try again.",
+	}),
+	showMoreReplies: msg({
+		id: "visualEditing.showMoreReplies",
+		message: "{count, plural, one {Show # more reply} other {Show # more replies}}",
 	}),
 	commentOnSelection: msg({
 		id: "visualEditing.commentOnSelection",
@@ -174,8 +189,57 @@ function resolveToolbarMessage(messages: Messages, descriptor: MessageDescriptor
 	return descriptor.message ?? "";
 }
 
+const ICU_PLURAL_RE = /^\{\s*\w+\s*,\s*plural\s*,(.*)\}$/s;
+const ICU_PLURAL_FORM_RE = /\s*(=\d+|[a-z]+)\s*\{([^{}]*)\}/gy;
+const EXACT_COUNT_RE = /^\d+$/;
+
+/** The forms of an ICU plural message whose forms hold only text and `#`. */
+function icuCountForms(message: string): Record<string, string> {
+	const [, cases = ""] = ICU_PLURAL_RE.exec(message) ?? [];
+	const forms: Record<string, string> = {};
+	for (const [, key = "", text = ""] of cases.matchAll(ICU_PLURAL_FORM_RE)) {
+		forms[key] = text.replaceAll("#", "{count}");
+	}
+	return forms;
+}
+
+/** The forms of a compiled plural message, or `null` if it has anything the toolbar can't fill in. */
+function compiledCountForms(message: unknown): Record<string, string> | null {
+	const plural: unknown = Array.isArray(message) && message.length === 1 ? message[0] : null;
+	if (!Array.isArray(plural)) return null;
+	const [count, type, cases]: unknown[] = plural;
+	if (type !== "plural" || typeof cases !== "object" || cases === null) return null;
+	const forms: Record<string, string> = {};
+	for (const [key, tokens] of Object.entries(cases)) {
+		// Skips `offset`, the only entry that isn't a form.
+		if (!Array.isArray(tokens)) continue;
+		let text = "";
+		for (const token of tokens) {
+			if (typeof token === "string") text += token === "#" ? "{count}" : token;
+			else if (Array.isArray(token) && token.length === 1 && typeof token[0] === "string") {
+				text += token[0] === count ? "{count}" : `{${token[0]}}`;
+			} else return null;
+		}
+		forms[EXACT_COUNT_RE.test(key) ? `=${key}` : key] = text;
+	}
+	return forms;
+}
+
+function resolveToolbarCountMessage(
+	messages: Messages,
+	descriptor: MessageDescriptor,
+	locale: string,
+): VisualEditingCountLabel {
+	const translated = descriptor.id ? messages[descriptor.id] : undefined;
+	const forms =
+		typeof translated === "string" ? icuCountForms(translated) : compiledCountForms(translated);
+	if (forms?.other !== undefined) return { locale, forms };
+	return { locale: DEFAULT_LOCALE, forms: icuCountForms(descriptor.message ?? "") };
+}
+
 export function translateVisualEditingToolbarLabels(
 	messages: Messages,
+	locale: string = DEFAULT_LOCALE,
 ): VisualEditingToolbarLabels {
 	return {
 		publish: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.publish),
@@ -228,6 +292,7 @@ export function translateVisualEditingToolbarLabels(
 		onBlock: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.onBlock),
 		commentsLoadFailed: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.commentsLoadFailed),
 		commentActionFailed: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.commentActionFailed),
+		showMoreReplies: resolveToolbarCountMessage(messages, TOOLBAR_MESSAGES.showMoreReplies, locale),
 		commentOnSelection: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.commentOnSelection),
 		selectionTooLong: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.selectionTooLong),
 		selectionOneParagraph: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.selectionOneParagraph),
@@ -241,5 +306,5 @@ export async function loadVisualEditingToolbarLabels(
 ): Promise<VisualEditingToolbarLabels> {
 	const locale = resolveLocale(request);
 	const messages: Messages = await loadMessages(locale);
-	return translateVisualEditingToolbarLabels(messages);
+	return translateVisualEditingToolbarLabels(messages, locale);
 }

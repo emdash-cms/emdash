@@ -18,6 +18,15 @@ interface ToolbarConfig {
 	hidden?: boolean;
 }
 
+/**
+ * A label with a count in it: its text for each plural category of `locale`,
+ * or for an exact count such as `=0`, with `{count}` where the number goes.
+ */
+export interface ToolbarCountLabel {
+	locale: string;
+	forms: Record<string, string>;
+}
+
 export interface ToolbarLabels {
 	publish: string;
 	publishing: string;
@@ -69,6 +78,7 @@ export interface ToolbarLabels {
 	onBlock: string;
 	commentsLoadFailed: string;
 	commentActionFailed: string;
+	showMoreReplies: ToolbarCountLabel;
 	commentOnSelection: string;
 	selectionTooLong: string;
 	selectionOneParagraph: string;
@@ -626,10 +636,12 @@ export function renderToolbar(config: ToolbarConfig): string {
     padding: 0 6px;
     border: none;
     border-radius: 999px;
-    background: #1a1a1a;
-    color: #e0e0e0;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.12);
+    /* The comment popover's dark surface, text and line. */
+    background: oklch(20.5% 0 0);
+    color: oklch(97% 0 0);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3), 0 0 0 1px oklch(32% 0 0);
     font: 600 11px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-variant-numeric: tabular-nums;
     cursor: pointer;
     opacity: 0;
     pointer-events: none;
@@ -642,7 +654,8 @@ export function renderToolbar(config: ToolbarConfig): string {
 
   .emdash-cm-trigger--has-threads {
     background: #f59e0b;
-    color: #1a1a1a;
+    color: oklch(20.5% 0 0);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
   }
 
   .emdash-cm-trigger--has-threads,
@@ -654,9 +667,10 @@ export function renderToolbar(config: ToolbarConfig): string {
     pointer-events: auto;
   }
 
+  /* The comment popover's focus ring, light or dark with the page. */
   .emdash-cm-trigger:focus-visible {
-    outline: 2px solid #3b82f6;
-    outline-offset: 2px;
+    outline: 2px solid light-dark(oklch(57.72% 0.2324 260), oklch(70.7% 0.165 254.624));
+    outline-offset: 1px;
   }
 </style>
 
@@ -1950,8 +1964,10 @@ export function renderToolbar(config: ToolbarConfig): string {
     return getComputedStyle(element).direction === "rtl";
   }
 
+  var COMMENT_BADGE_EDGE = 8;
+
   function clampX(x, width) {
-    return Math.max(8, Math.min(x, document.documentElement.clientWidth - width - 8));
+    return Math.max(COMMENT_BADGE_EDGE, Math.min(x, document.documentElement.clientWidth - width - COMMENT_BADGE_EDGE));
   }
 
   var COMMENT_BADGE_GAP = 4;
@@ -1985,11 +2001,12 @@ export function renderToolbar(config: ToolbarConfig): string {
     return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
   }
 
-  // Each badge sits on its element's top end corner. A badge that would cover
-  // one already placed, such as a field's on its entry's shared corner, moves
-  // towards the start of the line until it is clear, or to a row below when
-  // that would take it off screen. Layout is read in passes between the
-  // writes, so a scroll frame forces at most one reflow.
+  // Each badge sits on its element's top end corner, kept inside the page's
+  // edges. A badge that would cover one already placed, such as a field's on
+  // its entry's shared corner, moves towards the start of the line until it is
+  // clear, or to a row below when that would take it off screen. Layout is
+  // read in passes between the writes, so a scroll frame forces at most one
+  // reflow.
   function layoutComments() {
     if (!commentLayer) return;
     var origin = commentLayer.getBoundingClientRect();
@@ -2029,7 +2046,8 @@ export function renderToolbar(config: ToolbarConfig): string {
       var rect = item.rect;
       var rtl = item.rtl;
       var startX = clampX(rtl ? rect.left - item.width / 2 : rect.right - item.width / 2, item.width);
-      var box = { x: startX, y: rect.top - item.height / 2, width: item.width, height: item.height };
+      var startY = Math.max(origin.top + COMMENT_BADGE_EDGE, rect.top - item.height / 2);
+      var box = { x: startX, y: startY, width: item.width, height: item.height };
       for (var i = 0; i < placed.length; i++) {
         if (!overlaps(box, placed[i])) continue;
         var x = rtl ? placed[i].x + placed[i].width + COMMENT_BADGE_GAP : placed[i].x - box.width - COMMENT_BADGE_GAP;
