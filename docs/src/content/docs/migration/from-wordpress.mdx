@@ -118,6 +118,9 @@ The importer maps WordPress statuses as follows:
 | `private` | `draft` |
 | `future` with a date later than the import | `scheduled` |
 | `future` with a past or missing date, `trash`, or an unknown status | `draft` |
+| Any status on a password-protected post (WXR import) | `draft` |
+
+EmDash has no per-entry passwords. A WXR import brings in a password-protected post as a draft whatever its WordPress status, and the **Import Complete** screen lists each one. A password-protected `future` post with a date later than the import is not scheduled and has no publication date, so publishing it sets the current time. The EmDash Exporter does not send post passwords, so an exporter import maps a password-protected post by its status alone, and a published one arrives published.
 
 WordPress visibility rules are not reconstructed from these statuses. Review every imported draft before publication.
 
@@ -168,9 +171,13 @@ A mapped WordPress author becomes the entry owner. Presentation credits use byli
 
 Categories and tags are imported into the matching EmDash taxonomy definitions. The exporter path can create definitions for custom taxonomies. A WXR custom taxonomy without a matching EmDash definition is reported as missing and its assignments are skipped.
 
+When the EmDash taxonomy is hierarchical, a category or term keeps its WordPress parent. A term that already exists in EmDash keeps its current parent, so importing again does not move it.
+
 ### Media
 
 Media deduplication compares a SHA-1 hash of the downloaded bytes. An existing media row with the same hash is reused. Filenames and WordPress IDs are not the deduplication key.
+
+Each new media item gets the alt text and caption from the WordPress media library. A reused media item keeps its own alt text and caption, so rerunning the media step does not change them. Edit them in the media library instead.
 
 The source site must remain reachable at a public address while EmDash downloads attachments. For a site on your computer, see [Import from a local WordPress site](#import-from-a-local-wordpress-site). Redirects from an attachment URL are validated before they are followed.
 
@@ -246,7 +253,7 @@ const slug = decodeSlug(Astro.params.slug);
 if (!slug) return Astro.rewrite("/404");
 
 const { entry: post, error } = await getEmDashEntry("posts", slug);
-if (error) return new Response("Could not load the post", { status: 500 });
+if (error) throw error;
 if (!post) return Astro.rewrite("/404");
 ---
 

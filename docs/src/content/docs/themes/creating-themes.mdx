@@ -197,7 +197,7 @@ const { entries: posts, error, cacheHint } = await getEmDashCollection("posts", 
   orderBy: { published_at: "desc" },
 });
 
-if (error) return new Response("Could not load posts", { status: 500 });
+if (error) throw error;
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 ---
 
@@ -225,9 +225,9 @@ const slug = decodeSlug(Astro.params.slug);
 if (!slug) return Astro.rewrite("/404");
 
 const { entry: post, error, cacheHint } = await getEmDashEntry("posts", slug);
-if (error) return new Response("Could not load the post", { status: 500 });
-if (!post) return Astro.rewrite("/404");
+if (error) throw error;
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
+if (!post) return Astro.rewrite("/404");
 ---
 
 <Base title={post.data.title} content={{ collection: "posts", id: post.data.id, slug }}>
@@ -322,7 +322,8 @@ import PageLanding from "../../layouts/PageLanding.astro";
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) return Astro.rewrite("/404");
 
-const { entry: page } = await getEmDashEntry("pages", slug);
+const { entry: page, error } = await getEmDashEntry("pages", slug);
+if (error) throw error;
 if (!page) return Astro.rewrite("/404");
 
 const layouts = {
@@ -353,6 +354,10 @@ import Base from "../layouts/Base.astro";
   <LiveSearch placeholder="Search posts and pages" collections={["posts", "pages"]} />
 </Base>
 ```
+
+Result links follow each collection's `urlPattern` by default, including date tokens and locale prefixes. For example, a pages collection with `urlPattern: "/{slug}"` links directly to `/my-page`, not `/pages/my-page`. A `routeMap` entry overrides the URL for that collection; collections without an override keep their resolved URLs. If no URL pattern is configured, links fall back to `/{collection}/{slug}` (or the entry ID when there is no slug).
+
+The public search and suggestions APIs return this resolved path in each result's optional `url` field. Use it when rendering your own search results. The field is omitted for entries whose locale is not served by the site. LiveSearch retains the legacy `/{collection}/{slug}` fallback when a response has no `url`, including responses from older EmDash versions.
 
 On an Astro i18n site, `LiveSearch` uses `Astro.currentLocale`. Pass `locale={null}` only when the page intentionally searches every locale.
 

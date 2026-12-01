@@ -92,6 +92,8 @@ export interface ImportResult {
 	skipped: number;
 	errors: Array<{ title: string; error: string }>;
 	byCollection: Record<string, number>;
+	/** Entries imported as drafts because they had a password in WordPress */
+	passwordProtected?: Array<{ id: string; collection: string; title: string }>;
 	/** Sections import results (if enabled) */
 	sections?: {
 		created: number;
@@ -244,16 +246,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			if (cursor || incomingChunk) {
 				return apiError("VALIDATION_ERROR", "Taxonomy preparation cannot be resumed", 400);
 			}
-			let taxonomyPlan: TaxonomyImportPlan;
-			try {
-				taxonomyPlan = await prepareTaxonomies(wxr, emdash, config.locale);
-			} catch (error) {
-				if (isWxrTaxonomyConflictError(error)) {
-					console.error("[WXR_IMPORT_TAXONOMY_CONFLICT]", error);
-					return apiError("WXR_IMPORT_TAXONOMY_CONFLICT", error.publicMessage, 409);
-				}
-				throw error;
-			}
+			const taxonomyPlan = await prepareTaxonomies(wxr, emdash, config.locale);
+			if (taxonomyPlan instanceof Response) return taxonomyPlan;
 			const result = emptyImportResult();
 			result.taxonomies = {
 				termsCreated: taxonomyPlan.termsCreated,
@@ -297,48 +291,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			);
 		}
 
-		// Pre-create taxonomy terms (categories, tags, custom taxonomies) so
-		// per-post assignments can resolve to existing rows. Done before any
-		// content insert because WXR exports list terms at the top of the
-		// file but per-item assignments only reference them by slug.
-		const taxonomyPlan = await preImportWxrTaxonomies(
-			emdash.db,
-			wxr.posts,
-			wxr.categories,
-			wxr.tags,
-			wxr.terms,
-			config.locale,
-		);
-
-		// Multilingual imports (WPML / Polylang -- see #1080) need a term
-		// row at each per-post locale, all sharing the canonical term's
-		// `translation_group`. Without this, `getTermsForEntry(..., locale)`
-		// on non-canonical translations comes back empty.
-		//
-		// The mirror raises `WxrTaxonomyConflictError` with an operator-
-		// actionable message when an existing locale row has an
-		// incompatible group. Surface its `publicMessage` directly so the
-		// admin UI can tell the user which (taxonomy, slug, locale) needs
-		// reconciliation. Other errors (DB connectivity, unexpected
-		// repository failures) re-throw to the outer catch where
-		// `handleError` masks them with the generic "Failed to import
-		// content" -- exposing raw DB errors to clients would leak schema
-		// names and bypass the AGENTS.md "never expose error.message" rule.
-		const postLocales = new Set<string>();
-		for (const post of wxr.posts) {
-			if (post.locale) postLocales.add(post.locale);
-		}
-		if (postLocales.size > 0) {
-			try {
-				await mirrorTermsToLocales(emdash.db, taxonomyPlan, postLocales, config.locale);
-			} catch (mirrorError) {
-				if (isWxrTaxonomyConflictError(mirrorError)) {
-					console.error("[WXR_IMPORT_TAXONOMY_CONFLICT]", mirrorError);
-					return apiError("WXR_IMPORT_TAXONOMY_CONFLICT", mirrorError.publicMessage, 409);
-				}
-				throw mirrorError;
-			}
-		}
+		const taxonomyPlan = await prepareTaxonomies(wxr, emdash, config.locale);
+		if (taxonomyPlan instanceof Response) return taxonomyPlan;
 
 		// Import content (locale from config scopes all items)
 		const result = await importContent(
@@ -460,27 +414,42 @@ async function runContentChunk(
 	};
 }
 
+/**
+ * Create the export's terms before any entry, since entries reference them by
+ * slug only, and mirror them into the locales the entries use. A taxonomy
+ * conflict comes back as a 409 carrying its operator-facing message; any
+ * other error reaches the route's generic import error, which keeps database
+ * details out of the response.
+ */
 async function prepareTaxonomies(
 	wxr: Awaited<ReturnType<typeof parseWxrString>>,
 	emdash: EmDashHandlers,
 	locale: string | undefined,
-): Promise<TaxonomyImportPlan> {
-	const taxonomyPlan = await preImportWxrTaxonomies(
-		emdash.db,
-		wxr.posts,
-		wxr.categories,
-		wxr.tags,
-		wxr.terms,
-		locale,
-	);
-	const postLocales = new Set<string>();
-	for (const post of wxr.posts) {
-		if (post.locale) postLocales.add(post.locale);
+): Promise<TaxonomyImportPlan | Response> {
+	try {
+		const taxonomyPlan = await preImportWxrTaxonomies(
+			emdash.db,
+			wxr.posts,
+			wxr.categories,
+			wxr.tags,
+			wxr.terms,
+			locale,
+		);
+		const postLocales = new Set<string>();
+		for (const post of wxr.posts) {
+			if (post.locale) postLocales.add(post.locale);
+		}
+		if (postLocales.size > 0) {
+			await mirrorTermsToLocales(emdash.db, taxonomyPlan, postLocales, locale);
+		}
+		return taxonomyPlan;
+	} catch (error) {
+		if (isWxrTaxonomyConflictError(error)) {
+			console.error("[WXR_IMPORT_TAXONOMY_CONFLICT]", error);
+			return apiError("WXR_IMPORT_TAXONOMY_CONFLICT", error.publicMessage, 409);
+		}
+		throw error;
 	}
-	if (postLocales.size > 0) {
-		await mirrorTermsToLocales(emdash.db, taxonomyPlan, postLocales, locale);
-	}
-	return taxonomyPlan;
 }
 
 export async function importContent(
@@ -582,8 +551,8 @@ export async function importContent(
 				translationOf = translationGroupMap.get(post.translationGroup);
 			}
 
-			// Map WordPress status to EmDash status
-			const status = mapStatus(post.status);
+			const passwordProtected = Boolean(post.postPassword);
+			const status = passwordProtected ? "draft" : mapStatus(post.status);
 
 			// Build data object with required fields
 			const data: Record<string, unknown> = {
@@ -626,10 +595,9 @@ export async function importContent(
 			// Fallback chain: postDateGmt (UTC) → pubDate (RFC 2822) → postDate (site-local).
 			const parsedDate = parseWxrDate(post.postDateGmt, post.pubDate, post.postDate);
 			const createdAt = parsedDate ? parsedDate.toISOString() : undefined;
-			const scheduledAt =
-				post.status === "future" && createdAt && Date.parse(createdAt) > Date.now()
-					? createdAt
-					: undefined;
+			const futureDated =
+				post.status === "future" && createdAt !== undefined && Date.parse(createdAt) > Date.now();
+			const scheduledAt = futureDated && !passwordProtected ? createdAt : undefined;
 
 			// Create the content item
 			const createResult = await emdash.handleContentCreate(collection, {
@@ -641,8 +609,8 @@ export async function importContent(
 				locale: postLocale,
 				translationOf,
 				createdAt,
-				// Scheduled posts get their publication date from the final schedule.
-				publishedAt: scheduledAt ? undefined : createdAt,
+				// Future-dated posts get their publication date when they are published.
+				publishedAt: futureDated ? undefined : createdAt,
 			});
 
 			if (createResult.success) {
@@ -665,6 +633,14 @@ export async function importContent(
 					!translationGroupMap.has(post.translationGroup)
 				) {
 					translationGroupMap.set(post.translationGroup, createdItem.id);
+				}
+
+				if (createdItem && passwordProtected) {
+					(result.passwordProtected ??= []).push({
+						id: createdItem.id,
+						collection,
+						title: post.title || "Untitled",
+					});
 				}
 
 				// Attach taxonomy assignments parsed from the WXR's per-item
@@ -727,10 +703,7 @@ export async function importContent(
 			} else {
 				result.errors.push({
 					title: post.title || "Untitled",
-					error:
-						typeof createResult.error === "object" && createResult.error !== null
-							? (createResult.error as { message?: string }).message || "Unknown error"
-							: String(createResult.error),
+					error: createResult.error.message || "Unknown error",
 				});
 			}
 		} catch (error) {

@@ -76,6 +76,15 @@ export const RESOLVED_VIRTUAL_ENV_ID = "\0" + VIRTUAL_ENV_ID;
 export const VIRTUAL_BUILD_ID = "virtual:emdash/build";
 export const RESOLVED_VIRTUAL_BUILD_ID = "\0" + VIRTUAL_BUILD_ID;
 
+export const VIRTUAL_ROOMS_ID = "virtual:emdash/rooms";
+export const RESOLVED_VIRTUAL_ROOMS_ID = "\0" + VIRTUAL_ROOMS_ID;
+
+export const VIRTUAL_ROOM_ENGINE_ID = "virtual:emdash/room-engine";
+export const RESOLVED_VIRTUAL_ROOM_ENGINE_ID = "\0" + VIRTUAL_ROOM_ENGINE_ID;
+
+export const VIRTUAL_STOCK_IMAGE_ENDPOINT_ID = "virtual:emdash/stock-image-endpoint";
+export const RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID = "\0" + VIRTUAL_STOCK_IMAGE_ENDPOINT_ID;
+
 /**
  * Generates the config virtual module.
  */
@@ -489,18 +498,18 @@ export function generateBlockComponentsModule(descriptors: PluginDescriptor[]): 
  *
  * Under @astrojs/cloudflare, re-exports `waitUntil` from `cloudflare:workers`
  * so `after(fn)` in core can extend the worker's lifetime past the response
- * for deferred bookkeeping. For any other adapter, exports `undefined` —
- * Node's long-lived event loop keeps deferred promises running without a
- * lifetime extender.
+ * for deferred bookkeeping. For any other adapter, exports `undefined` so
+ * core can probe for workerd at runtime.
  *
- * Keeping the adapter check here — rather than in core — means core itself
- * has no Cloudflare-specific imports or code paths.
+ * `longLivedProcess` is true under @astrojs/node, whose event loop keeps
+ * deferred promises running without a lifetime extender.
  */
 export function generateWaitUntilModule(adapterName: string | undefined): string {
+	const longLived = `export const longLivedProcess = ${adapterName === "@astrojs/node"};`;
 	if (adapterName === "@astrojs/cloudflare") {
-		return `export { waitUntil } from "cloudflare:workers";`;
+		return `export { waitUntil } from "cloudflare:workers";\n${longLived}`;
 	}
-	return `export const waitUntil = undefined;`;
+	return `export const waitUntil = undefined;\n${longLived}`;
 }
 
 /**
@@ -531,10 +540,41 @@ export function generateEnvModule(adapterName: string | undefined): string {
  * that dimension into the cache validator, so a code-only deploy stops
  * answering conditional requests with 304 while the assets the cached HTML
  * references are already gone.
+ *
+ * `devServer` tells dev-only endpoints whether they are running under
+ * `astro dev`. `import.meta.env.DEV` cannot answer that: Vite derives it from
+ * the build process's `NODE_ENV`, so `NODE_ENV=test astro build` emits
+ * deployable output in which it is still `true`.
  */
-export function generateBuildModule(buildTime: number): string {
-	return `export const buildTime = ${buildTime};`;
+export function generateBuildModule(buildTime: number, devServer: boolean): string {
+	return `export const buildTime = ${buildTime};\nexport const devServer = ${devServer};`;
 }
+
+/**
+ * Generates the stock image endpoint virtual module.
+ *
+ * Re-exports the image endpoint that EmDash's Node wrapper
+ * (`emdash/internal/image-endpoint`) replaced, so the wrapper hands every
+ * non-EmDash image back to the endpoint the adapter chose. The stock endpoints
+ * load a relative `href` differently (`node` from the build output on disk,
+ * `generic` over HTTP), so they are not interchangeable.
+ *
+ * With no endpoint configured, mirrors Astro's own default: `dev` under
+ * `astro dev`, `generic` otherwise. `localImagesFromDisk` tells the wrapper
+ * whether the endpoint reads a relative `href` from disk; one that would fetch
+ * it from the request's origin is never given one.
+ */
+export function generateStockImageEndpointModule(
+	replacedEntrypoint: string | undefined,
+	isDev: boolean,
+): string {
+	const entrypoint =
+		replacedEntrypoint ?? (isDev ? "astro/assets/endpoint/dev" : "astro/assets/endpoint/generic");
+	const fromDisk = DISK_IMAGE_ENDPOINTS.has(entrypoint);
+	return `export { GET } from ${JSON.stringify(entrypoint)};\nexport const localImagesFromDisk = ${fromDisk};`;
+}
+
+const DISK_IMAGE_ENDPOINTS = new Set(["astro/assets/endpoint/node", "astro/assets/endpoint/dev"]);
 
 /**
  * Generates the scheduler virtual module.
@@ -563,6 +603,40 @@ export function createScheduler(executor) {
 	return new NodeCronScheduler(executor);
 }
 `;
+}
+
+/**
+ * Generates the rooms virtual module: with co-editing on, the in-process room
+ * host on `@astrojs/node` and the Durable Object host on `@astrojs/cloudflare`,
+ * and `null` otherwise, which gives every join single-editor mode. Only this
+ * module imports either host, so the Node.js host's code never reaches a
+ * Workers bundle.
+ *
+ * `@emdash-cms/cloudflare` isn't a dependency of `emdash`, so a Cloudflare site
+ * without it gets no room host rather than a failed build.
+ */
+export function generateRoomsModule(
+	adapterName: string | undefined,
+	coEditing: boolean,
+	cloudflareRoomsResolves: boolean,
+): string {
+	if (coEditing && adapterName === "@astrojs/node") {
+		return `export { createRoomHost } from "emdash/internal/co-editing/node";\n`;
+	}
+	if (coEditing && adapterName === "@astrojs/cloudflare" && cloudflareRoomsResolves) {
+		return `export { createRoomHost } from "@emdash-cms/cloudflare/internal/rooms";\n`;
+	}
+	return `export const createRoomHost = null;\n`;
+}
+
+/**
+ * Generates the module `EmDashRoom` imports the room engine through. With co-editing off it
+ * exports null, so the engine stays out of a Cloudflare site's upload.
+ */
+export function generateRoomEngineModule(coEditing: boolean): string {
+	return coEditing
+		? `export const loadRoomEngine = () => import("emdash/internal/co-editing/room");\n`
+		: `export const loadRoomEngine = null;\n`;
 }
 
 /**
