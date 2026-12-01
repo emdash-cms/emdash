@@ -2776,7 +2776,7 @@ export class EmDashRuntime {
 						const { validateSeed } = await import("./seed/validate.js");
 
 						const seed = await loadSeed();
-						const validation = validateSeed(seed);
+						const validation = validateSeed(seed, { validateContent: false });
 						if (!validation.valid) return false;
 
 						const seedResult = await applySeed(db, seed, { onConflict: "skip" });

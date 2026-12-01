@@ -15,6 +15,7 @@ import { setupBody } from "#api/schemas.js";
 import { getAuthMode } from "#auth/mode.js";
 import { OptionsRepository } from "#db/repositories/options.js";
 import { applySeedWithinBudget, type SeedApplyBudget } from "#seed/apply.js";
+import { SeedValidationError } from "#seed/errors.js";
 import { loadSeed, loadSeedMediaBasePath } from "#seed/load.js";
 import { validateSeed } from "#seed/validate.js";
 import { invalidateSiteSettingsCache, setSiteSettings } from "#settings/index.js";
@@ -93,7 +94,7 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
 		};
 
 		// Apply seed
-		const validation = validateSeed(seed);
+		const validation = validateSeed(seed, { validateContent: false });
 		if (!validation.valid) {
 			return apiError("INVALID_SEED", `Invalid seed file: ${validation.errors.join(", ")}`, 400);
 		}
@@ -112,6 +113,7 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
 				SEED_BUDGET_PER_REQUEST,
 			);
 		} catch (error) {
+			if (error instanceof SeedValidationError) return apiError("INVALID_SEED", error.message, 400);
 			return handleError(error, "Failed to apply seed", "SEED_ERROR");
 		}
 		const { result, complete: seedComplete, progress: seedProgress } = seeded;
