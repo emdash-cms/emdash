@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# objekt)} other {(# objekt)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5091
+#: packages/admin/src/components/ContentEditor.tsx:5096
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} av # tecken, minst {min}} other {{counted} av # tecken, minst {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5096
+#: packages/admin/src/components/ContentEditor.tsx:5101
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} av # tecken} other {{counted} av # tecken}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {Lägg till # video} other {Lägg till # videor}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5101
+#: packages/admin/src/components/ContentEditor.tsx:5106
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Minst # tecken} other {Minst # tecken}}"
 
@@ -1536,7 +1536,7 @@ msgstr "Åtgärder"
 #. placeholder {0}: collection.label
 #. placeholder {0}: field.label
 #. placeholder {0}: item.displayName
-#: packages/admin/src/components/ContentTypeList.tsx:375
+#: packages/admin/src/components/ContentTypeList.tsx:380
 #: packages/admin/src/components/RelationList.tsx:225
 #: packages/admin/src/components/TaxonomyManager.tsx:398
 #: packages/admin/src/routes/byline-schema.tsx:422
@@ -1790,8 +1790,8 @@ msgstr "Lägg till en eller flera länkknappar"
 msgid "Add Passkey"
 msgstr "Lägg till passkey"
 
-#: packages/admin/src/components/ContentEditor.tsx:5005
-#: packages/admin/src/components/ContentEditor.tsx:5005
+#: packages/admin/src/components/ContentEditor.tsx:5010
+#: packages/admin/src/components/ContentEditor.tsx:5010
 msgid "Add reference"
 msgstr "Lägg till referens"
 
@@ -2427,7 +2427,7 @@ msgid "Are you sure you want to delete \"{0}\"? No stored values reference this 
 msgstr "Är du säker på att du vill ta bort ”{0}”? Inga lagrade värden refererar till det här fältet."
 
 #. placeholder {0}: deleteTarget.label
-#: packages/admin/src/components/ContentTypeList.tsx:263
+#: packages/admin/src/components/ContentTypeList.tsx:268
 msgid "Are you sure you want to delete \"{0}\"? This will also delete all content in this collection."
 msgstr "Är du säker på att du vill ta bort ”{0}”? Då tas även allt innehåll i samlingen bort."
 
@@ -2468,11 +2468,11 @@ msgstr "Assistenter som är anslutna via MCP behöver godkännande från en admi
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5124
+#: packages/admin/src/components/ContentEditor.tsx:5129
 msgid "At least {min}"
 msgstr "Minst {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5121
+#: packages/admin/src/components/ContentEditor.tsx:5126
 msgid "At most {max}"
 msgstr "Högst {max}"
 
@@ -2739,7 +2739,7 @@ msgstr "Före sändning:"
 msgid "Before you continue:"
 msgstr "Innan du fortsätter:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5118
+#: packages/admin/src/components/ContentEditor.tsx:5123
 msgid "Between {min} and {max}"
 msgstr "Mellan {min} och {max}"
 
@@ -3633,7 +3633,7 @@ msgstr "Stäng inställningar"
 msgid "Cloudflare's bot protection answered with a challenge page, so EmDash can't reach the EmDash Exporter API. Allow requests to /wp-json/emdash/v1/ (and ?rest_route=/emdash/v1/ on sites without pretty permalinks), for example with a WAF custom rule that skips bot protection, or pause bot protection during the migration, then try again."
 msgstr "Cloudflares botskydd svarade med en utmaningssida, så EmDash kan inte nå EmDash Exporter-API:t. Tillåt förfrågningar till /wp-json/emdash/v1/ (och ?rest_route=/emdash/v1/ på webbplatser utan snygga permalänkar), till exempel med en anpassad WAF-regel som hoppar över botskyddet. Du kan också pausa botskyddet under migreringen. Försök sedan igen."
 
-#: packages/admin/src/components/ContentTypeList.tsx:406
+#: packages/admin/src/components/ContentTypeList.tsx:411
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:41
 #: packages/admin/src/components/Redirects.tsx:836
 msgid "Code"
@@ -4280,7 +4280,7 @@ msgstr "Kunde inte identifiera WordPress"
 msgid "Couldn’t join. Try again."
 msgstr "Kunde inte gå med. Försök igen."
 
-#: packages/admin/src/components/ContentEditor.tsx:4982
+#: packages/admin/src/components/ContentEditor.tsx:4987
 msgid "Couldn't load all references."
 msgstr "Kunde inte läsa in alla referenser."
 
@@ -4744,7 +4744,7 @@ msgid "Dark mode variant"
 msgstr "Variant för mörkt läge"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:135
-#: packages/admin/src/components/ContentTypeList.tsx:408
+#: packages/admin/src/components/ContentTypeList.tsx:413
 #: packages/admin/src/components/Dashboard.tsx:81
 #: packages/admin/src/components/Shell.tsx:91
 #: packages/admin/src/components/Sidebar.tsx:476
@@ -4848,8 +4848,8 @@ msgstr "Definierad i kod"
 #: packages/admin/src/components/comments/CommentInbox.tsx:463
 #: packages/admin/src/components/comments/CommentInbox.tsx:489
 #: packages/admin/src/components/ContentTypeEditor.tsx:908
-#: packages/admin/src/components/ContentTypeList.tsx:266
-#: packages/admin/src/components/ContentTypeList.tsx:393
+#: packages/admin/src/components/ContentTypeList.tsx:271
+#: packages/admin/src/components/ContentTypeList.tsx:398
 #: packages/admin/src/components/editor/BlockMenu.tsx:244
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:392
 #: packages/admin/src/components/editorial/MarginComments.tsx:988
@@ -4891,7 +4891,7 @@ msgstr "Ta bort ”{0}”?"
 #. placeholder {0}: archive.name
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
-#: packages/admin/src/components/ContentTypeList.tsx:390
+#: packages/admin/src/components/ContentTypeList.tsx:395
 #: packages/admin/src/components/RelationList.tsx:236
 #: packages/admin/src/components/RelationsPanel.tsx:212
 #: packages/admin/src/components/Sections.tsx:539
@@ -4970,7 +4970,7 @@ msgstr ""
 msgid "Delete Comment?"
 msgstr "Ta bort kommentar?"
 
-#: packages/admin/src/components/ContentTypeList.tsx:260
+#: packages/admin/src/components/ContentTypeList.tsx:265
 msgid "Delete Content Type?"
 msgstr "Ta bort innehållstyp?"
 
@@ -5114,7 +5114,7 @@ msgstr "Om du tar bort ”{0}” försvinner även {1, plural, one {# sparat vä
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
 #: packages/admin/src/components/ContentList.tsx:1860
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
-#: packages/admin/src/components/ContentTypeList.tsx:267
+#: packages/admin/src/components/ContentTypeList.tsx:272
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
 #: packages/admin/src/components/editorial/MarginComments.tsx:1006
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
@@ -5583,6 +5583,10 @@ msgstr "Dra för att ändra ordning"
 msgid "Drag to reorder {0}"
 msgstr "Dra för att ändra ordning på {0}"
 
+#: packages/admin/src/components/ContentTypeList.tsx:258
+msgid "Drag to set the default order in the sidebar."
+msgstr ""
+
 #: packages/admin/src/components/Widgets.tsx:781
 msgid "Drag widgets here to add them"
 msgstr "Dra widgetar hit för att lägga till dem"
@@ -5679,7 +5683,7 @@ msgid "Earliest saved version"
 msgstr "Äldsta sparade versionen"
 
 #: packages/admin/src/components/ContentList.tsx:1656
-#: packages/admin/src/components/ContentTypeList.tsx:382
+#: packages/admin/src/components/ContentTypeList.tsx:387
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
 #: packages/admin/src/components/editorial/MarginComments.tsx:1119
@@ -5699,7 +5703,7 @@ msgstr "Redigera"
 #. placeholder {0}: block?.label || ""
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
-#: packages/admin/src/components/ContentTypeList.tsx:379
+#: packages/admin/src/components/ContentTypeList.tsx:384
 #: packages/admin/src/components/PortableTextEditor.tsx:1400
 #: packages/admin/src/components/RelationFormPanel.tsx:128
 #: packages/admin/src/components/RelationList.tsx:183
@@ -6306,7 +6310,7 @@ msgid "Enter a valid time"
 msgstr "Ange en giltig tid"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5172
+#: packages/admin/src/components/ContentEditor.tsx:5177
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Ange en giltig URL (t.ex. https://example.com)"
 
@@ -6339,17 +6343,21 @@ msgstr "Ange inloggningsuppgifter manuellt"
 msgid "Enter email"
 msgstr "Ange e-post"
 
-#: packages/admin/src/components/ContentEditor.tsx:4323
-msgid "Enter markdown content..."
-msgstr "Ange markdown-innehåll …"
-
 #: packages/admin/src/components/users/UserDetail.tsx:153
 msgid "Enter name"
 msgstr "Ange namn"
 
+#: packages/admin/src/components/ContentEditor.tsx:4328
+msgid "Enter plain text..."
+msgstr ""
+
 #: packages/admin/src/components/settings/EmailSettings.tsx:287
 msgid "Enter SMTP password"
 msgstr "Ange SMTP-lösenord"
+
+#: packages/admin/src/components/ContentEditor.tsx:4109
+msgid "Enter text..."
+msgstr ""
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:210
 msgid "Enter the code from your terminal"
@@ -6452,7 +6460,7 @@ msgstr "Alla ställen som använder bilden uppdateras till den valda versionen."
 msgid "Every published release of this plugin has been withdrawn or could not be verified. Check back later, or contact the publisher."
 msgstr "Alla publicerade versioner av det här tillägget har återkallats eller kunde inte verifieras. Försök igen senare eller kontakta utgivaren."
 
-#: packages/admin/src/components/ContentTypeList.tsx:281
+#: packages/admin/src/components/ContentTypeList.tsx:286
 msgid "Every relationship this content type takes part in goes too:"
 msgstr "Alla relationer som innehållstypen ingår i tas också bort:"
 
@@ -8309,7 +8317,7 @@ msgstr "Träffar"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Lås en post medan någon redigerar den och hindra andra från att spara i den"
 
-#: packages/admin/src/components/ContentEditor.tsx:4556
+#: packages/admin/src/components/ContentEditor.tsx:4561
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Innehåller ett post-ID. Ange en målsamling under Innehållstyper om du vill välja poster i stället."
 
@@ -8897,7 +8905,7 @@ msgstr "OGILTIGT ANVÄNDARNAMN"
 msgid "Invalid invite link"
 msgstr "Ogiltig inbjudningslänk"
 
-#: packages/admin/src/components/ContentEditor.tsx:5265
+#: packages/admin/src/components/ContentEditor.tsx:5270
 msgid "Invalid JSON"
 msgstr "Ogiltig JSON"
 
@@ -9510,7 +9518,7 @@ msgstr "Läser in tillägg …"
 msgid "Loading redirects..."
 msgstr "Läser in omdirigeringar …"
 
-#: packages/admin/src/components/ContentEditor.tsx:4990
+#: packages/admin/src/components/ContentEditor.tsx:4995
 msgid "Loading references..."
 msgstr "Läser in referenser …"
 
@@ -9785,10 +9793,6 @@ msgstr "Matchad via e-post"
 msgid "Max Items"
 msgstr "Max antal"
 
-#: packages/admin/src/components/FieldEditor.tsx:1239
-msgid "Max Length"
-msgstr "Maxlängd"
-
 #: packages/admin/src/components/FieldEditor.tsx:1277
 msgid "Max Value"
 msgstr "Maxvärde"
@@ -9800,6 +9804,10 @@ msgstr "Maxantal"
 #: packages/admin/src/components/FieldEditor.tsx:1567
 msgid "Maximum blocks"
 msgstr "Högsta antal block"
+
+#: packages/admin/src/components/FieldEditor.tsx:1239
+msgid "Maximum characters"
+msgstr ""
 
 #: packages/admin/src/components/Widgets.tsx:163
 msgid "Maximum tags"
@@ -10023,10 +10031,6 @@ msgstr "Migreringsnyckel"
 msgid "Min Items"
 msgstr "Min antal"
 
-#: packages/admin/src/components/FieldEditor.tsx:1229
-msgid "Min Length"
-msgstr "Minlängd"
-
 #: packages/admin/src/components/FieldEditor.tsx:1267
 msgid "Min Value"
 msgstr "Minvärde"
@@ -10034,6 +10038,10 @@ msgstr "Minvärde"
 #: packages/admin/src/components/FieldEditor.tsx:1556
 msgid "Minimum blocks"
 msgstr "Minsta antal block"
+
+#: packages/admin/src/components/FieldEditor.tsx:1229
+msgid "Minimum characters"
+msgstr ""
 
 #: packages/admin/src/components/PortableTextEditor.tsx:616
 msgid "Minor section heading"
@@ -10132,7 +10140,7 @@ msgstr "Flytta ”{title}” till papperskorgen? Du kan återställa det senare.
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4957
+#: packages/admin/src/components/ContentEditor.tsx:4962
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "Flytta ned {0}"
@@ -10149,7 +10157,7 @@ msgstr "Flytta ned {0}"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4946
+#: packages/admin/src/components/ContentEditor.tsx:4951
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "Flytta upp {0}"
@@ -10897,7 +10905,7 @@ msgstr "Inga omdirigeringar matchar filtren"
 msgid "No redirects yet"
 msgstr "Inga omdirigeringar ännu"
 
-#: packages/admin/src/components/ContentEditor.tsx:4900
+#: packages/admin/src/components/ContentEditor.tsx:4905
 msgid "No references selected."
 msgstr "Inga referenser valda."
 
@@ -11168,7 +11176,7 @@ msgid "Open"
 msgstr "Öppna"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4935
+#: packages/admin/src/components/ContentEditor.tsx:4940
 msgid "Open {0} in a new tab"
 msgstr "Öppna {0} i en ny flik"
 
@@ -12461,8 +12469,8 @@ msgid "visualEditing.removeImage"
 msgstr "Ta bort"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5458
-#: packages/admin/src/components/ContentEditor.tsx:5524
+#: packages/admin/src/components/ContentEditor.tsx:5463
+#: packages/admin/src/components/ContentEditor.tsx:5529
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12483,7 +12491,7 @@ msgstr "Ta bort"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4970
+#: packages/admin/src/components/ContentEditor.tsx:4975
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12501,8 +12509,8 @@ msgid "Remove {entry}"
 msgstr "Ta bort {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5456
-#: packages/admin/src/components/ContentEditor.tsx:5522
+#: packages/admin/src/components/ContentEditor.tsx:5461
+#: packages/admin/src/components/ContentEditor.tsx:5527
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12707,7 +12715,7 @@ msgstr "Ändra ordning"
 #. placeholder {0}: collection.label
 #: packages/admin/src/components/BlocksField.tsx:1574
 #: packages/admin/src/components/BylineCreditsEditor.tsx:693
-#: packages/admin/src/components/ContentTypeList.tsx:323
+#: packages/admin/src/components/ContentTypeList.tsx:328
 msgid "Reorder {0}"
 msgstr "Ändra ordning på {0}"
 
@@ -12730,9 +12738,9 @@ msgstr "Ersätt"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5413
-#: packages/admin/src/components/ContentEditor.tsx:5448
-#: packages/admin/src/components/ContentEditor.tsx:5514
+#: packages/admin/src/components/ContentEditor.tsx:5418
+#: packages/admin/src/components/ContentEditor.tsx:5453
+#: packages/admin/src/components/ContentEditor.tsx:5519
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12754,7 +12762,7 @@ msgstr "Ersätt"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5412
+#: packages/admin/src/components/ContentEditor.tsx:5417
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12792,7 +12800,7 @@ msgstr "Ersätt originalbilden?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Ersätt original går att använda med bildförhållandet Original."
 
-#: packages/admin/src/components/ContentEditor.tsx:5005
+#: packages/admin/src/components/ContentEditor.tsx:5010
 msgid "Replace reference"
 msgstr "Ersätt referens"
 
@@ -13036,7 +13044,7 @@ msgid "Retired"
 msgstr "Utfasad"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:4984
+#: packages/admin/src/components/ContentEditor.tsx:4989
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13882,9 +13890,9 @@ msgid "Select"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5412
-#: packages/admin/src/components/ContentEditor.tsx:5473
-#: packages/admin/src/components/ContentEditor.tsx:5534
+#: packages/admin/src/components/ContentEditor.tsx:5417
+#: packages/admin/src/components/ContentEditor.tsx:5478
+#: packages/admin/src/components/ContentEditor.tsx:5539
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13933,7 +13941,7 @@ msgstr "Markera alla på den här sidan"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "Välj och konfigurera leverantören som skickar all utgående e-post."
 
-#: packages/admin/src/components/ContentEditor.tsx:5008
+#: packages/admin/src/components/ContentEditor.tsx:5013
 msgid "Select at least one entry."
 msgstr "Välj minst en post."
 
@@ -13966,8 +13974,8 @@ msgstr "Välj favicon"
 msgid "Select Favicon"
 msgstr "Välj favicon"
 
-#: packages/admin/src/components/ContentEditor.tsx:5475
-#: packages/admin/src/components/ContentEditor.tsx:5540
+#: packages/admin/src/components/ContentEditor.tsx:5480
+#: packages/admin/src/components/ContentEditor.tsx:5545
 #: packages/admin/src/components/MediaPickerModal.tsx:237
 msgid "Select file"
 msgstr "Välj fil"
@@ -14828,8 +14836,8 @@ msgstr "Börja med mallens exempelinlägg och exempelsidor. Rekommenderas för n
 msgid "Start writing with plain text"
 msgstr "Börja skriva med vanlig text"
 
-#: packages/admin/src/components/ContentEditor.tsx:4243
-#: packages/admin/src/components/ContentEditor.tsx:4267
+#: packages/admin/src/components/ContentEditor.tsx:4248
+#: packages/admin/src/components/ContentEditor.tsx:4272
 #: packages/admin/src/components/PortableTextEditor.tsx:2283
 msgid "Start writing, or type '/' for commands"
 msgstr "Börja skriva eller skriv ”/” för kommandon"
@@ -15863,7 +15871,7 @@ msgstr "Fältet tar inte emot filer av typen {mimeType}."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Fältet förväntar sig en lista. Det lagrade värdet ändras inte förrän du ersätter det med en tom lista, vilket tar bort det. Kopiera först det du behöver ur värdet."
 
-#: packages/admin/src/components/ContentEditor.tsx:5546
+#: packages/admin/src/components/ContentEditor.tsx:5551
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "Fältet är obligatoriskt"
@@ -16712,7 +16720,7 @@ msgstr "Till {0}"
 msgid "Untitled"
 msgstr "Utan titel"
 
-#: packages/admin/src/components/ContentEditor.tsx:5372
+#: packages/admin/src/components/ContentEditor.tsx:5377
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Fil utan namn"
@@ -17093,7 +17101,7 @@ msgstr "Används som reservbild för Open Graph när en sida saknar bild. Rekomm
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Används som identifierare. Endast gemener, siffror och understreck."
 
-#: packages/admin/src/components/ContentEditor.tsx:4457
+#: packages/admin/src/components/ContentEditor.tsx:4462
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "Används som huvudbild för inlägget på listsidor och högst upp i inlägget"
 

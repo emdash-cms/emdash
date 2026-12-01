@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# στοιχείο)} other {(# στοιχεία)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5091
+#: packages/admin/src/components/ContentEditor.tsx:5096
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} από # χαρακτήρα, με ελάχιστο όριο {min}} other {{counted} από # χαρακτήρες, με ελάχιστο όριο {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5096
+#: packages/admin/src/components/ContentEditor.tsx:5101
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} από # χαρακτήρα} other {{counted} από # χαρακτήρες}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {Προσθήκη # βίντεο} other {Προσθήκη # βίντεο}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5101
+#: packages/admin/src/components/ContentEditor.tsx:5106
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Τουλάχιστον # χαρακτήρας} other {Τουλάχιστον # χαρακτήρες}}"
 
@@ -1536,7 +1536,7 @@ msgstr "Ενέργειες"
 #. placeholder {0}: collection.label
 #. placeholder {0}: field.label
 #. placeholder {0}: item.displayName
-#: packages/admin/src/components/ContentTypeList.tsx:375
+#: packages/admin/src/components/ContentTypeList.tsx:380
 #: packages/admin/src/components/RelationList.tsx:225
 #: packages/admin/src/components/TaxonomyManager.tsx:398
 #: packages/admin/src/routes/byline-schema.tsx:422
@@ -1790,8 +1790,8 @@ msgstr "Προσθέστε ένα ή περισσότερα κουμπιά σύ�
 msgid "Add Passkey"
 msgstr "Προσθήκη κλειδιού πρόσβασης"
 
-#: packages/admin/src/components/ContentEditor.tsx:5005
-#: packages/admin/src/components/ContentEditor.tsx:5005
+#: packages/admin/src/components/ContentEditor.tsx:5010
+#: packages/admin/src/components/ContentEditor.tsx:5010
 msgid "Add reference"
 msgstr "Προσθήκη αναφοράς"
 
@@ -2427,7 +2427,7 @@ msgid "Are you sure you want to delete \"{0}\"? No stored values reference this 
 msgstr "Είστε σίγουροι ότι θέλετε να διαγράψετε το \"{0}\"; Δεν υπάρχουν αποθηκευμένες τιμές που αναφέρονται σε αυτό το πεδίο."
 
 #. placeholder {0}: deleteTarget.label
-#: packages/admin/src/components/ContentTypeList.tsx:263
+#: packages/admin/src/components/ContentTypeList.tsx:268
 msgid "Are you sure you want to delete \"{0}\"? This will also delete all content in this collection."
 msgstr "Είστε σίγουροι ότι θέλετε να διαγράψετε το \"{0}\"; Αυτό θα διαγράψει επίσης όλο το περιεχόμενο σε αυτή τη συλλογή."
 
@@ -2468,11 +2468,11 @@ msgstr "Οι βοηθοί που συνδέονται μέσω MCP χρειάζ�
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5124
+#: packages/admin/src/components/ContentEditor.tsx:5129
 msgid "At least {min}"
 msgstr "Τουλάχιστον {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5121
+#: packages/admin/src/components/ContentEditor.tsx:5126
 msgid "At most {max}"
 msgstr "Μέχρι {max}"
 
@@ -2739,7 +2739,7 @@ msgstr "Πριν την αποστολή:"
 msgid "Before you continue:"
 msgstr "Πριν συνεχίσετε:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5118
+#: packages/admin/src/components/ContentEditor.tsx:5123
 msgid "Between {min} and {max}"
 msgstr "Μεταξύ {min} και {max}"
 
@@ -3633,7 +3633,7 @@ msgstr "Κλείσιμο ρυθμίσεων"
 msgid "Cloudflare's bot protection answered with a challenge page, so EmDash can't reach the EmDash Exporter API. Allow requests to /wp-json/emdash/v1/ (and ?rest_route=/emdash/v1/ on sites without pretty permalinks), for example with a WAF custom rule that skips bot protection, or pause bot protection during the migration, then try again."
 msgstr "Η προστασία από bots της Cloudflare απάντησε με μια σελίδα προκλήσεων, οπότε το EmDash δεν μπορεί να επικοινωνήσει με την API του EmDash Exporter. Επιτρέψτε αιτήσεις προς το /wp-json/emdash/v1/ (και το ?rest_route=/emdash/v1/ σε ιστοσελίδες χωρίς προσαρμοσμένους μόνιμους συνδέσμους), για παράδειγμα, με ένα προσαρμοσμένο κανόνα WAF που παρακάμπτει την προστασία από bots, ή παύστε την προστασία από bots κατά τη μεταφορά, και δοκιμάστε ξανά."
 
-#: packages/admin/src/components/ContentTypeList.tsx:406
+#: packages/admin/src/components/ContentTypeList.tsx:411
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:41
 #: packages/admin/src/components/Redirects.tsx:836
 msgid "Code"
@@ -4280,7 +4280,7 @@ msgstr "Δεν εντοπίστηκε εγκατάσταση WordPress."
 msgid "Couldn’t join. Try again."
 msgstr "Δεν ήταν δυνατή η συμμετοχή στην επεξεργασία. Δοκιμάστε ξανά."
 
-#: packages/admin/src/components/ContentEditor.tsx:4982
+#: packages/admin/src/components/ContentEditor.tsx:4987
 msgid "Couldn't load all references."
 msgstr "Δεν ήταν δυνατή η φόρτωση όλων των αναφορών."
 
@@ -4744,7 +4744,7 @@ msgid "Dark mode variant"
 msgstr "Έκδοση με σκοτεινό θέμα"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:135
-#: packages/admin/src/components/ContentTypeList.tsx:408
+#: packages/admin/src/components/ContentTypeList.tsx:413
 #: packages/admin/src/components/Dashboard.tsx:81
 #: packages/admin/src/components/Shell.tsx:91
 #: packages/admin/src/components/Sidebar.tsx:476
@@ -4848,8 +4848,8 @@ msgstr "Ορισμένο στον κώδικα"
 #: packages/admin/src/components/comments/CommentInbox.tsx:463
 #: packages/admin/src/components/comments/CommentInbox.tsx:489
 #: packages/admin/src/components/ContentTypeEditor.tsx:908
-#: packages/admin/src/components/ContentTypeList.tsx:266
-#: packages/admin/src/components/ContentTypeList.tsx:393
+#: packages/admin/src/components/ContentTypeList.tsx:271
+#: packages/admin/src/components/ContentTypeList.tsx:398
 #: packages/admin/src/components/editor/BlockMenu.tsx:244
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:392
 #: packages/admin/src/components/editorial/MarginComments.tsx:988
@@ -4891,7 +4891,7 @@ msgstr "Να διαγραφεί το «{0}»;"
 #. placeholder {0}: archive.name
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
-#: packages/admin/src/components/ContentTypeList.tsx:390
+#: packages/admin/src/components/ContentTypeList.tsx:395
 #: packages/admin/src/components/RelationList.tsx:236
 #: packages/admin/src/components/RelationsPanel.tsx:212
 #: packages/admin/src/components/Sections.tsx:539
@@ -4970,7 +4970,7 @@ msgstr ""
 msgid "Delete Comment?"
 msgstr "Διαγραφή σχολίου;"
 
-#: packages/admin/src/components/ContentTypeList.tsx:260
+#: packages/admin/src/components/ContentTypeList.tsx:265
 msgid "Delete Content Type?"
 msgstr "Διαγραφή τύπου περιεχομένου;"
 
@@ -5114,7 +5114,7 @@ msgstr "Αν διαγράψετε το «{0}», θα διαγραφούν επί
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
 #: packages/admin/src/components/ContentList.tsx:1860
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
-#: packages/admin/src/components/ContentTypeList.tsx:267
+#: packages/admin/src/components/ContentTypeList.tsx:272
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
 #: packages/admin/src/components/editorial/MarginComments.tsx:1006
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
@@ -5583,6 +5583,10 @@ msgstr "Μετακινήστε για να αλλάξετε τη σειρά"
 msgid "Drag to reorder {0}"
 msgstr "Σύρετε για να αλλάξετε τη σειρά {0}"
 
+#: packages/admin/src/components/ContentTypeList.tsx:258
+msgid "Drag to set the default order in the sidebar."
+msgstr ""
+
 #: packages/admin/src/components/Widgets.tsx:781
 msgid "Drag widgets here to add them"
 msgstr "Σύρετε εδώ μικροεφαρμογές για να τις προσθέσετε."
@@ -5679,7 +5683,7 @@ msgid "Earliest saved version"
 msgstr "Πρώτη αποθηκευμένη έκδοση"
 
 #: packages/admin/src/components/ContentList.tsx:1656
-#: packages/admin/src/components/ContentTypeList.tsx:382
+#: packages/admin/src/components/ContentTypeList.tsx:387
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
 #: packages/admin/src/components/editorial/MarginComments.tsx:1119
@@ -5699,7 +5703,7 @@ msgstr "Επεξεργασία"
 #. placeholder {0}: block?.label || ""
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
-#: packages/admin/src/components/ContentTypeList.tsx:379
+#: packages/admin/src/components/ContentTypeList.tsx:384
 #: packages/admin/src/components/PortableTextEditor.tsx:1400
 #: packages/admin/src/components/RelationFormPanel.tsx:128
 #: packages/admin/src/components/RelationList.tsx:183
@@ -6306,7 +6310,7 @@ msgid "Enter a valid time"
 msgstr "Εισαγάγετε μια έγκυρη ώρα"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5172
+#: packages/admin/src/components/ContentEditor.tsx:5177
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Πληκτρολογήστε ένα έγκυρο URL (π.χ. https://example.com)"
 
@@ -6339,17 +6343,21 @@ msgstr "Εισαγάγετε τα στοιχεία σύνδεσης χειροκ
 msgid "Enter email"
 msgstr "Εισαγάγετε τη διεύθυνση ηλεκτρονικού ταχυδρομείου"
 
-#: packages/admin/src/components/ContentEditor.tsx:4323
-msgid "Enter markdown content..."
-msgstr "Εισαγάγετε περιεχόμενο σε μορφή Markdown..."
-
 #: packages/admin/src/components/users/UserDetail.tsx:153
 msgid "Enter name"
 msgstr "Εισαγάγετε όνομα"
 
+#: packages/admin/src/components/ContentEditor.tsx:4328
+msgid "Enter plain text..."
+msgstr ""
+
 #: packages/admin/src/components/settings/EmailSettings.tsx:287
 msgid "Enter SMTP password"
 msgstr "Εισαγάγετε τον κωδικό πρόσβασης SMTP"
+
+#: packages/admin/src/components/ContentEditor.tsx:4109
+msgid "Enter text..."
+msgstr ""
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:210
 msgid "Enter the code from your terminal"
@@ -6452,7 +6460,7 @@ msgstr "Η επιλεγμένη έκδοση θα εμφανίζεται παν�
 msgid "Every published release of this plugin has been withdrawn or could not be verified. Check back later, or contact the publisher."
 msgstr "Κάθε δημοσιευμένη έκδοση αυτού του πρόσθετου έχει καταργηθεί ή δεν μπορεί να επαληθευτεί. Παρακαλούμε επιστρέψτε αργότερα ή επικοινωνήστε με τον εκδότη."
 
-#: packages/admin/src/components/ContentTypeList.tsx:281
+#: packages/admin/src/components/ContentTypeList.tsx:286
 msgid "Every relationship this content type takes part in goes too:"
 msgstr "Θα διαγραφούν επίσης όλες οι σχέσεις στις οποίες συμμετέχει αυτός ο τύπος περιεχομένου:"
 
@@ -8309,7 +8317,7 @@ msgstr "Επισκέψεις"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Κλείδωμα της καταχώρισης όσο την επεξεργάζεται κάποιος, ώστε να μη γράφουν ταυτόχρονα άλλοι συντάκτες"
 
-#: packages/admin/src/components/ContentEditor.tsx:4556
+#: packages/admin/src/components/ContentEditor.tsx:4561
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Δέχεται το αναγνωριστικό μιας καταχώρισης. Για να μπορείτε να επιλέγετε καταχωρίσεις από λίστα, ορίστε συλλογή προορισμού στους «Τύπους περιεχομένου»."
 
@@ -8897,7 +8905,7 @@ msgstr "ΜΗ ΕΓΚΥΡΟ ΟΝΟΜΑ ΧΡΗΣΤΗ"
 msgid "Invalid invite link"
 msgstr "Μη έγκυρος σύνδεσμος πρόσκλησης"
 
-#: packages/admin/src/components/ContentEditor.tsx:5265
+#: packages/admin/src/components/ContentEditor.tsx:5270
 msgid "Invalid JSON"
 msgstr "Μη έγκυρο JSON"
 
@@ -9510,7 +9518,7 @@ msgstr "Φόρτωση πρόσθετων..."
 msgid "Loading redirects..."
 msgstr "Φόρτωση ανακατευθύνσεων..."
 
-#: packages/admin/src/components/ContentEditor.tsx:4990
+#: packages/admin/src/components/ContentEditor.tsx:4995
 msgid "Loading references..."
 msgstr "Φόρτωση αναφορών..."
 
@@ -9785,10 +9793,6 @@ msgstr "Αντιστοιχίστηκε βάσει email"
 msgid "Max Items"
 msgstr "Μέγιστος αριθμός"
 
-#: packages/admin/src/components/FieldEditor.tsx:1239
-msgid "Max Length"
-msgstr "Μέγιστο μήκος"
-
 #: packages/admin/src/components/FieldEditor.tsx:1277
 msgid "Max Value"
 msgstr "Μέγιστη Τιμή"
@@ -9800,6 +9804,10 @@ msgstr "Μέγιστο"
 #: packages/admin/src/components/FieldEditor.tsx:1567
 msgid "Maximum blocks"
 msgstr "Μέγιστος αριθμός μπλοκ"
+
+#: packages/admin/src/components/FieldEditor.tsx:1239
+msgid "Maximum characters"
+msgstr ""
 
 #: packages/admin/src/components/Widgets.tsx:163
 msgid "Maximum tags"
@@ -10023,10 +10031,6 @@ msgstr "Κλειδί μεταφοράς"
 msgid "Min Items"
 msgstr "Ελάχιστος αριθμός"
 
-#: packages/admin/src/components/FieldEditor.tsx:1229
-msgid "Min Length"
-msgstr "Ελάχιστο μήκος"
-
 #: packages/admin/src/components/FieldEditor.tsx:1267
 msgid "Min Value"
 msgstr "Ελάχιστη τιμή"
@@ -10034,6 +10038,10 @@ msgstr "Ελάχιστη τιμή"
 #: packages/admin/src/components/FieldEditor.tsx:1556
 msgid "Minimum blocks"
 msgstr "Ελάχιστος αριθμός μπλοκ"
+
+#: packages/admin/src/components/FieldEditor.tsx:1229
+msgid "Minimum characters"
+msgstr ""
 
 #: packages/admin/src/components/PortableTextEditor.tsx:616
 msgid "Minor section heading"
@@ -10132,7 +10140,7 @@ msgstr "Να μεταφερθεί το «{title}» στον κάδο; Μπορε
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4957
+#: packages/admin/src/components/ContentEditor.tsx:4962
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "Μετακινήστε το {0} προς τα κάτω"
@@ -10149,7 +10157,7 @@ msgstr "Μετακινήστε το {0} αργότερα"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4946
+#: packages/admin/src/components/ContentEditor.tsx:4951
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "Μετακινήστε το {0} προς τα πάνω"
@@ -10897,7 +10905,7 @@ msgstr "Δεν υπάρχουν ανακατευθύνσεις που ταιρι
 msgid "No redirects yet"
 msgstr "Δεν υπάρχουν ακόμη ανακατευθύνσεις."
 
-#: packages/admin/src/components/ContentEditor.tsx:4900
+#: packages/admin/src/components/ContentEditor.tsx:4905
 msgid "No references selected."
 msgstr "Δεν έχουν επιλεγεί αναφορές."
 
@@ -11168,7 +11176,7 @@ msgid "Open"
 msgstr "Άνοιγμα"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4935
+#: packages/admin/src/components/ContentEditor.tsx:4940
 msgid "Open {0} in a new tab"
 msgstr "Ανοίξτε το {0} σε μια νέα καρτέλα"
 
@@ -12461,8 +12469,8 @@ msgid "visualEditing.removeImage"
 msgstr "Αφαίρεση"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5458
-#: packages/admin/src/components/ContentEditor.tsx:5524
+#: packages/admin/src/components/ContentEditor.tsx:5463
+#: packages/admin/src/components/ContentEditor.tsx:5529
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12483,7 +12491,7 @@ msgstr "Αφαίρεση"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4970
+#: packages/admin/src/components/ContentEditor.tsx:4975
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12501,8 +12509,8 @@ msgid "Remove {entry}"
 msgstr "Αφαίρεση καταχώρισης {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5456
-#: packages/admin/src/components/ContentEditor.tsx:5522
+#: packages/admin/src/components/ContentEditor.tsx:5461
+#: packages/admin/src/components/ContentEditor.tsx:5527
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12707,7 +12715,7 @@ msgstr "Αλλαγή σειράς"
 #. placeholder {0}: collection.label
 #: packages/admin/src/components/BlocksField.tsx:1574
 #: packages/admin/src/components/BylineCreditsEditor.tsx:693
-#: packages/admin/src/components/ContentTypeList.tsx:323
+#: packages/admin/src/components/ContentTypeList.tsx:328
 msgid "Reorder {0}"
 msgstr "Επαναταξινόμηση {0}"
 
@@ -12730,9 +12738,9 @@ msgstr "Αντικατάσταση"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5413
-#: packages/admin/src/components/ContentEditor.tsx:5448
-#: packages/admin/src/components/ContentEditor.tsx:5514
+#: packages/admin/src/components/ContentEditor.tsx:5418
+#: packages/admin/src/components/ContentEditor.tsx:5453
+#: packages/admin/src/components/ContentEditor.tsx:5519
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12754,7 +12762,7 @@ msgstr "Αντικατάσταση"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5412
+#: packages/admin/src/components/ContentEditor.tsx:5417
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12792,7 +12800,7 @@ msgstr "Αντικαταστήστε την αρχική εικόνα;"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Η επιλογή «Αντικατάσταση πρωτοτύπου» είναι διαθέσιμη όταν επιλέξετε την αρχική αναλογία διαστάσεων."
 
-#: packages/admin/src/components/ContentEditor.tsx:5005
+#: packages/admin/src/components/ContentEditor.tsx:5010
 msgid "Replace reference"
 msgstr "Αντικατάσταση αναφοράς"
 
@@ -13036,7 +13044,7 @@ msgid "Retired"
 msgstr "Αποσύρθηκε"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:4984
+#: packages/admin/src/components/ContentEditor.tsx:4989
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13882,9 +13890,9 @@ msgid "Select"
 msgstr "Λίστα επιλογών"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5412
-#: packages/admin/src/components/ContentEditor.tsx:5473
-#: packages/admin/src/components/ContentEditor.tsx:5534
+#: packages/admin/src/components/ContentEditor.tsx:5417
+#: packages/admin/src/components/ContentEditor.tsx:5478
+#: packages/admin/src/components/ContentEditor.tsx:5539
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13933,7 +13941,7 @@ msgstr "Επιλέξτε όλα τα στοιχεία σε αυτή τη σελ�
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "Επιλέξτε και ρυθμίστε τον πάροχο για όλα τα εξερχόμενα email."
 
-#: packages/admin/src/components/ContentEditor.tsx:5008
+#: packages/admin/src/components/ContentEditor.tsx:5013
 msgid "Select at least one entry."
 msgstr "Επιλέξτε τουλάχιστον μία καταχώριση."
 
@@ -13966,8 +13974,8 @@ msgstr "Επιλογή εικονιδίου καρτέλας"
 msgid "Select Favicon"
 msgstr "Επιλογή εικονιδίου καρτέλας"
 
-#: packages/admin/src/components/ContentEditor.tsx:5475
-#: packages/admin/src/components/ContentEditor.tsx:5540
+#: packages/admin/src/components/ContentEditor.tsx:5480
+#: packages/admin/src/components/ContentEditor.tsx:5545
 #: packages/admin/src/components/MediaPickerModal.tsx:237
 msgid "Select file"
 msgstr "Επιλέξτε αρχείο"
@@ -14828,8 +14836,8 @@ msgstr "Ξεκινήστε με τα παραδείγματα άρθρων κα�
 msgid "Start writing with plain text"
 msgstr "Ξεκινήστε να γράφετε χρησιμοποιώντας απλό κείμενο"
 
-#: packages/admin/src/components/ContentEditor.tsx:4243
-#: packages/admin/src/components/ContentEditor.tsx:4267
+#: packages/admin/src/components/ContentEditor.tsx:4248
+#: packages/admin/src/components/ContentEditor.tsx:4272
 #: packages/admin/src/components/PortableTextEditor.tsx:2283
 msgid "Start writing, or type '/' for commands"
 msgstr "Ξεκινήστε να γράφετε, ή πληκτρολογήστε '/' για εντολές."
@@ -15863,7 +15871,7 @@ msgstr "Το πεδίο αυτό δεν δέχεται αρχεία με τύπ�
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Αυτό το πεδίο περιμένει μια λίστα. Η αποθηκευμένη τιμή παραμένει αμετάβλητη μέχρι να την αντικαταστήσετε με μια άδεια λίστα, η οποία την διαγράφει. Πρώτα, αντιγράψτε ό,τι χρειάζεστε από αυτήν."
 
-#: packages/admin/src/components/ContentEditor.tsx:5546
+#: packages/admin/src/components/ContentEditor.tsx:5551
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "Το πεδίο αυτό είναι υποχρεωτικό."
@@ -16712,7 +16720,7 @@ msgstr "Μέχρι {0}"
 msgid "Untitled"
 msgstr "Χωρίς τίτλο"
 
-#: packages/admin/src/components/ContentEditor.tsx:5372
+#: packages/admin/src/components/ContentEditor.tsx:5377
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Αρχείο χωρίς τίτλο"
@@ -17093,7 +17101,7 @@ msgstr "Χρησιμοποιείται ως εναλλακτική εικόνα 
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Χρησιμοποιείται ως αναγνωριστικό. Επιτρέπονται μόνο πεζά γράμματα, αριθμοί και κάτω παύλα."
 
-#: packages/admin/src/components/ContentEditor.tsx:4457
+#: packages/admin/src/components/ContentEditor.tsx:4462
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "Χρησιμοποιείται ως κύρια οπτική απεικόνιση σε αυτές τις σελίδες καταγραφής και στην κορυφή του άρθρου."
 
