@@ -81,7 +81,8 @@ describeEachDialect("site import analysis", (dialect) => {
 				db: ctx.db,
 				storage,
 				operationId,
-				budget: options.budget?.() ?? new TransferStepBudget(),
+				budget:
+					options.budget?.() ?? new TransferStepBudget({ durationMs: Number.POSITIVE_INFINITY }),
 				targetContext: options.target ?? TARGET,
 			});
 			if (result.done) return { ...result, steps };

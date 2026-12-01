@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { createExport } from "../../../../src/transfer/export/exporter.js";
 import { MANIFEST_PATH } from "../../../../src/transfer/format/paths.js";
@@ -74,7 +74,9 @@ describeEachDialect("site export stepping", (dialect) => {
 	it(
 		"produces the same package in many small steps as in one large step",
 		async () => {
-			const large = await runExport(ctx.db, storage);
+			const large = await runExport(ctx.db, storage, {
+				budget: () => new TransferStepBudget({ durationMs: Number.POSITIVE_INFINITY }),
+			});
 			const small = await runExport(ctx.db, storage, { budget: tinyBudget });
 			expect(large.steps).toBe(2);
 			expect(small.steps).toBeGreaterThan(20);
@@ -225,6 +227,44 @@ describeEachDialect("site export stepping", (dialect) => {
 		STEPPED_TIMEOUT,
 	);
 
+	it("stops after one slow original media blob with the default time budget", async () => {
+		const clean = await runExport(ctx.db, storage);
+		const cleanFiles = comparable(await packageFiles(clean.reader));
+		const expectedMedia = site.media.filter((item) => item.status === "ready").length;
+		let now = 0;
+		const clock = vi.spyOn(performance, "now").mockImplementation(() => now);
+		try {
+			const originalKeys = new Set(site.media.map((item) => item.storageKey));
+			const download = storage.download.bind(storage);
+			const downloads: number[] = [];
+			let stepDownloads = 0;
+			storage.download = async (key) => {
+				const result = await download(key);
+				if (originalKeys.has(key)) {
+					stepDownloads++;
+					now += 6000;
+				}
+				return result;
+			};
+			const { operation } = await createExport({ db: ctx.db, createdBy: "exporter" });
+			const run = await driveExport(ctx.db, storage, operation.id, {
+				beforeStep: async (step) => {
+					if (step > 0) downloads.push(stepDownloads);
+					stepDownloads = 0;
+					const current = await new TransferOperationRepository(ctx.db).require(operation.id);
+					expect(current.leaseToken).toBeNull();
+				},
+			});
+			downloads.push(stepDownloads);
+			expect(run.result.outcome).toBe("complete");
+			expect(downloads.filter((count) => count > 0).length).toBe(expectedMedia);
+			expect(downloads.filter((count) => count > 0).every((count) => count === 1)).toBe(true);
+			expect(comparable(await packageFiles(run.reader))).toEqual(cleanFiles);
+		} finally {
+			clock.mockRestore();
+		}
+	});
+
 	it("bounds media hashing by the bytes streamed, not the size column", async () => {
 		await ctx.db.updateTable("media").set({ size: 1 }).execute();
 		const completed: number[][] = [];
@@ -267,6 +307,7 @@ describeEachDialect("site export stepping", (dialect) => {
 	it("runs the package validator in its own steps until it is done", async () => {
 		const calls: Array<{ state: unknown; units: number; manifestRead: boolean }> = [];
 		const run = await runExport(ctx.db, storage, {
+			budget: () => new TransferStepBudget({ durationMs: Number.POSITIVE_INFINITY }),
 			extra: {
 				validatePackage: async ({ reader, state, budget }) => {
 					const manifest = await reader.manifest();

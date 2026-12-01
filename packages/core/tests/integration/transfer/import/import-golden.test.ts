@@ -1,5 +1,5 @@
 import { sql } from "kysely";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { BylineRepository } from "../../../../src/database/repositories/byline.js";
 import { ContentRepository } from "../../../../src/database/repositories/content.js";
@@ -81,6 +81,62 @@ describeEachDialect("site import of the golden package", (dialect) => {
 			inferred.map((row) => String(row.id)).toSorted(),
 		);
 	});
+
+	it("yields slow media work within the default time budget", async () => {
+		const staged = await stageGoldenImport(ctx.db, storage, dialect);
+		let now = 0;
+		vi.spyOn(performance, "now").mockImplementation(() => now);
+		let slowDownloads = 0;
+		let slowUploads = 0;
+		const upload = storage.upload.bind(storage);
+		vi.spyOn(storage, "upload").mockImplementation(async (options) => {
+			const result = await upload(options);
+			if (!options.key.startsWith("transfers/")) {
+				slowUploads++;
+				now += 6000;
+			}
+			return result;
+		});
+		const download = storage.download.bind(storage);
+		vi.spyOn(storage, "download").mockImplementation(async (key) => {
+			const result = await download(key);
+			if (!key.startsWith("transfers/")) {
+				slowDownloads++;
+				now += 6000;
+			}
+			return result;
+		});
+		try {
+			const results = [];
+			for (let step = 0; step < 10_000; step++) {
+				const before = slowDownloads + slowUploads;
+				const result = await advanceImport({
+					db: ctx.db,
+					storage,
+					operationId: staged.operationId,
+					verify: verifyImportStep,
+				});
+				expect(slowDownloads + slowUploads - before).toBeLessThanOrEqual(1);
+				results.push(result);
+				expect(result.operation.leaseToken).toBeNull();
+				if (result.nextRequestInMs === null) break;
+			}
+			const yieldedVerify = results.filter(
+				(result) => result.operation.stage === "verify" && result.nextRequestInMs !== null,
+			);
+			expect(yieldedVerify.length).toBeGreaterThan(0);
+			expect(yieldedVerify.some((result) => result.operation.cursor !== null)).toBe(true);
+			expect(slowDownloads).toBeGreaterThan(0);
+			expect(slowUploads).toBeGreaterThan(0);
+			expect(results.some((result) => result.operation.stage === "media")).toBe(true);
+			const final = results.at(-1)!.operation;
+			expect(final.state).toBe("complete");
+			expect(final.receipt).toMatchObject({ verification: "verified" });
+			await expectTargetMatchesGolden(ctx.db, staged.golden, staged.plan);
+		} finally {
+			vi.restoreAllMocks();
+		}
+	}, 300_000);
 
 	it("passes the real verifier", async () => {
 		const staged = await stageGoldenImport(ctx.db, storage, dialect);
