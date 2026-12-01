@@ -201,7 +201,7 @@ describe("Dashboard", () => {
 		await expect.element(screen.getByRole("link", { name: "Scheduled" })).not.toBeInTheDocument();
 	});
 
-	it("omits scheduled summary when only residual non-scheduled statuses exist", async () => {
+	it("shows zero scheduled entries without linking to the calendar", async () => {
 		mockFetchDashboardStats.mockResolvedValue(
 			makeStats([
 				{ slug: "pages", label: "Pages", total: 6, published: 2, draft: 3, scheduled: 0 },
@@ -211,7 +211,9 @@ describe("Dashboard", () => {
 		const screen = await render(<Dashboard manifest={manifest} />);
 
 		await expect.element(screen.getByText("Media files")).toBeInTheDocument();
-		await expect.element(screen.getByText("Scheduled")).not.toBeInTheDocument();
+		const metric = screen.getByTestId("dashboard-metric").filter({ hasText: "Scheduled" });
+		await expect.element(metric.getByTestId("dashboard-metric-value")).toHaveTextContent("0");
+		await expect.element(metric.getByRole("link")).not.toBeInTheDocument();
 	});
 
 	it("omits the users summary when the server leaves out the user count", async () => {
