@@ -61,7 +61,7 @@ export function Dashboard({ manifest }: DashboardProps) {
 	const { data: user } = useCurrentUser();
 	const {
 		data: stats,
-		isLoading,
+		isPending,
 		isError,
 	} = useQuery({
 		queryKey: ["dashboard-stats"],
@@ -103,7 +103,8 @@ export function Dashboard({ manifest }: DashboardProps) {
 					<div className="min-w-0 space-y-6 xl:col-span-2">
 						<SummaryMetrics
 							stats={stats}
-							loading={isLoading}
+							loading={isPending}
+							role={user?.role ?? 0}
 							linkCalendar={
 								(user?.role ?? 0) >= ROLE_CONTRIBUTOR &&
 								!manifest.admin?.hiddenNavItems?.includes("calendar")
@@ -111,7 +112,7 @@ export function Dashboard({ manifest }: DashboardProps) {
 						/>
 						<RecentActivity
 							items={stats?.recentItems ?? []}
-							loading={isLoading}
+							loading={isPending}
 							multipleCollections={visibleCollectionEntries(manifest.collections).length > 1}
 						/>
 					</div>
@@ -124,17 +125,28 @@ export function Dashboard({ manifest }: DashboardProps) {
 						)}
 					>
 						{showDashboardData && (
-							<CollectionList
-								collections={stats?.collections ?? []}
-								manifest={manifest}
-								loading={isLoading}
-							/>
+							<div className={cn(isPending && "hidden xl:block")}>
+								<CollectionList
+									collections={stats?.collections ?? []}
+									manifest={manifest}
+									loading={isPending}
+								/>
+							</div>
 						)}
-						<PluginWidgetCards widgets={sideWidgets} />
+						{sideWidgets.length > 0 && (
+							<div className={cn("space-y-6", isPending && "invisible xl:visible")}>
+								<PluginWidgetCards widgets={sideWidgets} />
+							</div>
+						)}
 					</div>
 				)}
 				{mainWidgets.length > 0 && (
-					<div className="min-w-0 space-y-6 xl:col-span-2 xl:col-start-1">
+					<div
+						className={cn(
+							"min-w-0 space-y-6 xl:col-span-2 xl:col-start-1",
+							isPending && "invisible xl:visible",
+						)}
+					>
 						<PluginWidgetCards widgets={mainWidgets} />
 					</div>
 				)}
@@ -488,10 +500,12 @@ function QuickActions({ manifest }: { manifest: AdminManifest }) {
 function SummaryMetrics({
 	stats,
 	loading,
+	role,
 	linkCalendar,
 }: {
 	stats?: DashboardStats;
 	loading: boolean;
+	role: number;
 	/** Link the Scheduled count to the calendar, for roles that can open it. */
 	linkCalendar: boolean;
 }) {
@@ -499,6 +513,9 @@ function SummaryMetrics({
 
 	if (!loading && !stats) return null;
 
+	const canSeeScheduled = role >= ROLE_CONTRIBUTOR;
+	// Drafts and media have slots for every role that can load the dashboard.
+	const loadingMetricCount = 2 + Number(canSeeScheduled) + Number(role >= ROLE_ADMIN);
 	let metrics: Array<{ label: string; value: number; calendar?: boolean }> = [];
 	if (stats) {
 		const totalDrafts = stats.collections.reduce((sum, c) => sum + c.draft, 0);
@@ -508,12 +525,12 @@ function SummaryMetrics({
 				label: plural(totalDrafts, { one: "Draft", other: "Drafts" }),
 				value: totalDrafts,
 			},
-			...(totalScheduled > 0
+			...(canSeeScheduled || totalScheduled > 0
 				? [
 						{
-							label: plural(totalScheduled, { one: "Scheduled", other: "Scheduled" }),
+							label: t`Scheduled`,
 							value: totalScheduled,
-							calendar: linkCalendar,
+							calendar: linkCalendar && totalScheduled > 0,
 						},
 					]
 				: []),
@@ -536,53 +553,54 @@ function SummaryMetrics({
 		];
 	}
 
+	// Keep the reserved footprint if an older response omits a count.
+	const placeholderCount = Math.max(loadingMetricCount - metrics.length, 0);
 	return (
 		<LayerCard>
 			<DashboardCardHeading>{t`Overview`}</DashboardCardHeading>
 			<LayerCard.Primary className="p-0">
-				{loading ? (
-					<div className={METRIC_GRID_CLASSES}>
-						{[1, 2, 3].map((i) => (
-							<div key={i} className={METRIC_CELL_CLASSES}>
-								<SkeletonLine className="h-lh" minWidth={45} maxWidth={70} />
-								<SkeletonLine className="h-6" minWidth={20} maxWidth={35} />
-							</div>
-						))}
-					</div>
-				) : (
-					<dl className={METRIC_GRID_CLASSES}>
-						{metrics.map((metric) => (
-							<div
-								key={metric.label}
-								data-testid="dashboard-metric"
-								className={METRIC_CELL_CLASSES}
+				<dl className={METRIC_GRID_CLASSES} aria-busy={loading}>
+					{metrics.map((metric) => (
+						<div key={metric.label} data-testid="dashboard-metric" className={METRIC_CELL_CLASSES}>
+							<dt className="text-kumo-subtle">
+								{metric.calendar ? (
+									<Link
+										to="/calendar"
+										className="group inline-flex items-center gap-1 rounded-sm hover:text-kumo-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kumo-brand"
+									>
+										{metric.label}
+										<ArrowNext
+											aria-hidden="true"
+											className="size-3.5 opacity-60 transition-opacity group-hover:opacity-100 motion-reduce:transition-none"
+										/>
+									</Link>
+								) : (
+									metric.label
+								)}
+							</dt>
+							<dd
+								data-testid="dashboard-metric-value"
+								className="text-2xl leading-none font-semibold tabular-nums"
 							>
-								<dt className="text-kumo-subtle">
-									{metric.calendar ? (
-										<Link
-											to="/calendar"
-											className="group inline-flex items-center gap-1 rounded-sm hover:text-kumo-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-kumo-brand"
-										>
-											{metric.label}
-											<ArrowNext
-												aria-hidden="true"
-												className="size-3.5 opacity-60 transition-opacity group-hover:opacity-100 motion-reduce:transition-none"
-											/>
-										</Link>
-									) : (
-										metric.label
-									)}
-								</dt>
-								<dd
-									data-testid="dashboard-metric-value"
-									className="text-2xl leading-none font-semibold tabular-nums"
-								>
-									{i18n.number(metric.value)}
-								</dd>
-							</div>
-						))}
-					</dl>
-				)}
+								{i18n.number(metric.value)}
+							</dd>
+						</div>
+					))}
+					{Array.from({ length: placeholderCount }, (_, i) => (
+						<div
+							key={i}
+							aria-hidden="true"
+							className={cn(METRIC_CELL_CLASSES, !loading && "invisible")}
+						>
+							<dt className="contents">
+								<SkeletonLine className="h-lh" minWidth={45} maxWidth={70} />
+							</dt>
+							<dd className="contents">
+								<SkeletonLine className="h-6" minWidth={20} maxWidth={35} />
+							</dd>
+						</div>
+					))}
+				</dl>
 			</LayerCard.Primary>
 		</LayerCard>
 	);
