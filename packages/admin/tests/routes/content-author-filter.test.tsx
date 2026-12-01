@@ -6,10 +6,10 @@ import { RouterProvider } from "@tanstack/react-router";
 import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { AdminManifest } from "../../src/lib/api";
-import { createAdminRouter } from "../../src/router";
-import { render } from "../utils/render.tsx";
-import { createTestQueryClient } from "../utils/test-helpers";
+import type { AdminManifest } from "../../src/lib/api.js";
+import { createAdminRouter } from "../../src/router.js";
+import { render } from "../utils/render.js";
+import { createTestQueryClient } from "../utils/test-helpers.js";
 
 vi.mock("../../src/components/Shell", () => ({
 	Shell: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
