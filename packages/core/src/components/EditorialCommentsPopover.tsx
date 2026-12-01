@@ -449,6 +449,8 @@ function CommentsPopover({
 		return [...ids];
 	});
 	const shownThreads = scoped ? threads.filter((thread) => shownIds.includes(thread.id)) : threads;
+	// Kept apart from state because resolves can finish together, before the popover renders again.
+	const [openShown] = React.useState(() => new Set(shownThreads.map((thread) => thread.id)));
 	const draftQuote = draft?.anchor.type === "text" ? (draft.anchor.quote ?? "") : null;
 	const newCommentKey = `${options.threadsUrl} new ${options.field ?? ""}${draft ? ` ${JSON.stringify(draft.anchor)}` : ""}`;
 	const [focus, setFocus] = React.useState<string | null>(null);
@@ -509,14 +511,13 @@ function CommentsPopover({
 			return current.map((existing) => (existing.id === thread.id ? thread : existing));
 		});
 		options.onThreadChange(thread);
-		// Resolving the last thread shown leaves nothing to show.
-		if (
-			scoped &&
-			thread.status !== "open" &&
-			!shownThreads.some((shown) => shown.id !== thread.id)
-		) {
-			onDismiss();
-			return;
+		if (thread.status !== "open") {
+			openShown.delete(thread.id);
+			// Resolving the last thread shown leaves nothing to show.
+			if (scoped && openShown.size === 0) {
+				onDismiss();
+				return;
+			}
 		}
 		setFocus(nextFocus);
 	}
@@ -613,7 +614,10 @@ function CommentsPopover({
 									anchor: anchorValue,
 									body,
 								});
-								if (scoped) setShownIds((ids) => [...ids, created.id]);
+								if (scoped) {
+									openShown.add(created.id);
+									setShownIds((ids) => [...ids, created.id]);
+								}
 								change(created, scoped ? created.id : "new");
 								setDraft(null);
 							}}

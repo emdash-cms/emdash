@@ -586,6 +586,52 @@ describe("editorial comments popover", () => {
 		delete (Element.prototype as Partial<Element>).scrollIntoView;
 	});
 
+	it("closes once every thread shown is resolved, even when the resolves finish together", async () => {
+		Element.prototype.scrollIntoView = () => {};
+		const onClose = vi.fn();
+		const finish = new Map<string, () => void>();
+		const request = vi.fn(
+			(url: string) =>
+				new Promise<ReturnType<typeof thread>>((resolve) => {
+					const id = url.endsWith("/t-2") ? "t-2" : "t-3";
+					finish.set(id, () => resolve(thread(id, { anchor: TEXT_ANCHOR, status: "resolved" })));
+				}),
+		);
+		await act(async () =>
+			handle.open({
+				anchor,
+				title: "Comments on Body",
+				field: "body",
+				threads: [thread("t-2", { anchor: TEXT_ANCHOR }), thread("t-3", { anchor: TEXT_ANCHOR })],
+				loadFailed: false,
+				labels: LABELS,
+				threadsUrl: THREADS_URL,
+				adminUrl: "/_emdash/admin/content/posts/post-1",
+				adminTarget: "emdash-admin-posts/post-1",
+				focusThreadId: "t-2",
+				threadIds: ["t-2", "t-3"],
+				request,
+				onThreadChange: vi.fn(),
+				onClose,
+			}),
+		);
+		await vi.waitFor(() => expect(dialog()).toBeTruthy());
+		const [first, second] = dialog().querySelectorAll<HTMLElement>(".emdash-comments-thread");
+		await act(async () => {
+			button("Resolve", first).click();
+			button("Resolve", second).click();
+		});
+
+		await act(async () => {
+			finish.get("t-2")!();
+			finish.get("t-3")!();
+		});
+
+		expect(document.querySelector('[role="dialog"]')).toBeNull();
+		expect(onClose).toHaveBeenCalledTimes(1);
+		delete (Element.prototype as Partial<Element>).scrollIntoView;
+	});
+
 	it("shows only the thread opened from its highlight, and leaves focus where it was", async () => {
 		const scrolled: Element[] = [];
 		Element.prototype.scrollIntoView = function (this: Element) {
