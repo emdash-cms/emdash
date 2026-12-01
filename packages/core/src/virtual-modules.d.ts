@@ -217,6 +217,19 @@ declare module "virtual:emdash/build" {
 	export const buildTime: number;
 }
 
+declare module "virtual:emdash/stock-image-endpoint" {
+	import type { APIRoute } from "astro";
+	/**
+	 * The image endpoint EmDash's Node wrapper (`emdash/internal/image-endpoint`)
+	 * replaced: `astro/assets/endpoint/node` under @astrojs/node, Astro's
+	 * default when the adapter configures none. The wrapper delegates every
+	 * non-EmDash image to it.
+	 */
+	export const GET: APIRoute;
+	/** Whether `GET` reads a relative `href` from disk rather than over HTTP. */
+	export const localImagesFromDisk: boolean;
+}
+
 declare module "virtual:emdash/scheduler" {
 	import type { CreateSchedulerFn } from "./emdash-runtime.js";
 	/**

@@ -56,6 +56,8 @@ import {
 	RESOLVED_VIRTUAL_ROOMS_ID,
 	VIRTUAL_ROOM_ENGINE_ID,
 	RESOLVED_VIRTUAL_ROOM_ENGINE_ID,
+	VIRTUAL_STOCK_IMAGE_ENDPOINT_ID,
+	RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID,
 	generateSeedModule,
 	generateWaitUntilModule,
 	generateSchedulerModule,
@@ -63,6 +65,7 @@ import {
 	generateRoomEngineModule,
 	generateEnvModule,
 	generateBuildModule,
+	generateStockImageEndpointModule,
 	generateConfigModule,
 	generateDialectModule,
 	generateStorageModule,
@@ -298,6 +301,9 @@ export function createVirtualModulesPlugin(options: VitePluginOptions): Plugin {
 			if (id === VIRTUAL_ROOM_ENGINE_ID) {
 				return RESOLVED_VIRTUAL_ROOM_ENGINE_ID;
 			}
+			if (id === VIRTUAL_STOCK_IMAGE_ENDPOINT_ID) {
+				return RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID;
+			}
 		},
 		load(id: string) {
 			if (id === RESOLVED_ADMIN_ENTRY_ID) {
@@ -436,6 +442,12 @@ export function createVirtualModulesPlugin(options: VitePluginOptions): Plugin {
 			}
 			if (id === RESOLVED_VIRTUAL_ROOM_ENGINE_ID) {
 				return generateRoomEngineModule(resolvedConfig.coEditing === true);
+			}
+			if (id === RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID) {
+				return generateStockImageEndpointModule(
+					astroConfig.image?.endpoint?.entrypoint,
+					viteCommand === "serve",
+				);
 			}
 		},
 	};
