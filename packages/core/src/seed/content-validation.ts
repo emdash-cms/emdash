@@ -32,7 +32,13 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function normalizeMediaValue(value: unknown, fieldType: string): unknown {
-	if (!isRecord(value) || !isRecord(value.$media)) return value;
+	if (!isRecord(value)) return value;
+	if (!isRecord(value.$media)) {
+		if (fieldType === "image" && Object.hasOwn(value, "darkVariant")) {
+			return { ...value, darkVariant: normalizeMediaValue(value.darkVariant, "image") };
+		}
+		return value;
+	}
 
 	const media = value.$media;
 	const hasUrl = typeof media.url === "string" && media.url.length > 0;

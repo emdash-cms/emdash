@@ -254,6 +254,76 @@ describe("seed content field validation", () => {
 			expect(await db.selectFrom("_emdash_collections").selectAll().execute()).toHaveLength(0);
 		});
 
+		it("normalizes external dark variants recursively without mutating the seed", async () => {
+			const image = { $media: { url: "https://example.com/dark.jpg", alt: "Dark" } };
+			const input = {
+				version: "1",
+				collections: [
+					{
+						slug: "gallery",
+						label: "Gallery",
+						fields: [
+							{ slug: "hero", label: "Hero", type: "image" as const },
+							{
+								slug: "rows",
+								label: "Rows",
+								type: "repeater" as const,
+								validation: {
+									subFields: [{ slug: "image", label: "Image", type: "image" as const }],
+								},
+							},
+						],
+					},
+				],
+				content: {
+					gallery: [
+						{
+							id: "gallery-1",
+							slug: "gallery-1",
+							data: {
+								hero: { id: "light-image", darkVariant: image },
+								rows: [{ image: { id: "light-image", darkVariant: image } }],
+							},
+						},
+					],
+				},
+			} satisfies SeedFile;
+			const original = structuredClone(input);
+
+			expect(validateSeed(input)).toMatchObject({ valid: true, errors: [] });
+			expect(input).toEqual(original);
+			await applySeed(db, input, {
+				includeContent: true,
+				skipMediaDownload: true,
+			});
+
+			const saved = await new ContentRepository(db).findBySlug("gallery", "gallery-1");
+			const data = saved?.data as Record<string, unknown>;
+			const hero = data.hero as Record<string, unknown>;
+			const heroDarkVariant = hero.darkVariant as Record<string, unknown>;
+			expect(hero).toMatchObject({
+				id: "light-image",
+				darkVariant: {
+					src: "https://example.com/dark.jpg",
+					alt: "Dark",
+					provider: "external",
+				},
+			});
+			expect(heroDarkVariant.id).toEqual(expect.any(String));
+			expect(heroDarkVariant.id).not.toBe("");
+			const rowImage = (data.rows as Array<Record<string, unknown>>)[0]?.image as Record<
+				string,
+				unknown
+			>;
+			const rowDarkVariant = rowImage.darkVariant as Record<string, unknown>;
+			expect(rowImage).toMatchObject({
+				id: "light-image",
+				darkVariant: { src: "https://example.com/dark.jpg", provider: "external" },
+			});
+			expect(rowDarkVariant.id).toEqual(expect.any(String));
+			expect(input).toEqual(original);
+		});
+
 		it("validates content-only seeds against an existing schema", async () => {
 			await applySeed(db, { version: "1", collections: [collection] });
 			await expect(
@@ -319,6 +389,18 @@ describe("seed content field validation", () => {
 				},
 				{ includeContent: true },
 			);
+		});
+
+		it("rejects invalid supplied entries even when skip would leave existing content untouched", async () => {
+			await applySeed(db, seed({ year: 2000, required_text: "present" }), { includeContent: true });
+			await expect(
+				applySeed(db, seed({ year: 1900, required_text: "present" }), {
+					includeContent: true,
+					onConflict: "skip",
+				}),
+			).rejects.toThrow("content.items[0].data.year");
+			const saved = await new ContentRepository(db).findBySlug("items", "item-1");
+			expect(saved?.data.year).toBe(2000);
 		});
 
 		it("validates updates against the effective overlaid fields", async () => {

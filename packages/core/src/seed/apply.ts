@@ -60,7 +60,9 @@ import type { SiteSettings } from "../settings/types.js";
 import type { Storage } from "../storage/types.js";
 import { chunks, SQL_BATCH_SIZE } from "../utils/chunks.js";
 import { computeContentHash } from "../utils/hash.js";
-import { seedContentFields } from "./content-validation.js";
+import { seedContentFields, validateSeedContentData } from "./content-validation.js";
+import { SeedValidationError } from "./errors.js";
+import { claimExplicitSeedOwnership } from "./ownership.js";
 import type {
 	SeedFile,
 	SeedField,
@@ -227,6 +229,18 @@ export async function applySeed(
 	return result;
 }
 
+/** CLI application claims ownership after preflight, before any seed writes. */
+export async function applyExplicitSeed(
+	db: Kysely<Database>,
+	seed: SeedFile,
+	options: SeedApplyOptions,
+): Promise<SeedApplyResult> {
+	const { result } = await coalesceObjectCacheWrites(() =>
+		applySeedWrites(db, seed, options, null, () => claimExplicitSeedOwnership(db, seed)),
+	);
+	return result;
+}
+
 /** Per-call limits for `applySeedWithinBudget`. A limit that is left out is not checked. */
 export interface SeedApplyBudget {
 	queries?: number;
@@ -305,11 +319,12 @@ async function applySeedWrites(
 	seed: SeedFile,
 	options: SeedApplyOptions,
 	budget: SeedBudget | null,
+	beforeWrites?: () => Promise<void>,
 ): Promise<{ result: SeedApplyResult; complete: boolean; progress: SeedApplyProgress }> {
 	// Validate seed first
 	const validation = validateSeed(seed, { validateContent: false });
 	if (!validation.valid) {
-		throw new Error(`Invalid seed file:\n${validation.errors.join("\n")}`);
+		throw new SeedValidationError(validation.errors);
 	}
 
 	const {
@@ -330,7 +345,7 @@ async function applySeedWrites(
 		const existing = await validationRegistry.getCollectionWithFields(slug);
 		const declared = seed.collections?.find((collection) => collection.slug === slug);
 		if (!existing && !declared) {
-			throw new Error(`Invalid seed file: collection "${slug}" not found`);
+			throw new SeedValidationError([`collection "${slug}" not found`]);
 		}
 		let fields: readonly ContentFieldDefinition[] = existing?.fields ?? [];
 		if (declared && (!existing || onConflict === "update")) {
@@ -393,15 +408,26 @@ async function applySeedWrites(
 		if (storedTimezone && (onConflict !== "update" || !seed.settings?.timezone))
 			timezone = storedTimezone;
 	}
-	const contentValidation = validateSeed(seed, {
-		validateContent: includeContent,
-		contentFields,
-		timezone,
-		partialEntries,
-	});
-	if (!contentValidation.valid) {
-		throw new Error(`Invalid seed file:\n${contentValidation.errors.join("\n")}`);
+	const contentErrors: string[] = [];
+	for (const [slug, fields] of contentFields) {
+		for (const [index, entry] of (seed.content?.[slug] ?? []).entries()) {
+			contentErrors.push(
+				...validateSeedContentData(
+					slug,
+					fields,
+					entry.data,
+					`content.${slug}[${index}].data`,
+					timezone,
+					partialEntries.has(entry),
+				),
+			);
+		}
 	}
+	if (contentErrors.length > 0) {
+		throw new SeedValidationError(contentErrors);
+	}
+
+	await beforeWrites?.();
 
 	// Result counters
 	const result: SeedApplyResult = {

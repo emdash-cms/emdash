@@ -8,7 +8,6 @@ import { getI18nConfig, resolveConfiguredLocale } from "../i18n/config.js";
 import { isSiteRelativeDestination } from "../redirects/destination.js";
 import { isPattern, validateDestinationParams, validatePattern } from "../redirects/patterns.js";
 import { validateBlockFields } from "../schema/block-type-contract.js";
-import type { ContentFieldDefinition } from "../schema/content-validation.js";
 import {
 	FIELD_TYPES,
 	isIndexableFieldType,
@@ -21,13 +20,7 @@ import {
 } from "../schema/types.js";
 import { compileUrlPattern } from "../schema/url-pattern.js";
 import { seedContentFields, validateSeedContentData } from "./content-validation.js";
-import type {
-	SeedFile,
-	SeedMenuItem,
-	SeedTaxonomy,
-	SeedContentEntry,
-	ValidationResult,
-} from "./types.js";
+import type { SeedFile, SeedMenuItem, SeedTaxonomy, ValidationResult } from "./types.js";
 
 const COLLECTION_FIELD_SLUG_PATTERN = /^[a-z][a-z0-9_]*$/;
 /** Matches `SchemaRegistry.validateSlug`, which collection and field slugs go through. */
@@ -98,12 +91,9 @@ export function validateSeed(
 	data: unknown,
 	options: {
 		validateContent?: boolean;
-		contentFields?: ReadonlyMap<string, readonly ContentFieldDefinition[]>;
-		timezone?: string;
-		partialEntries?: ReadonlySet<SeedContentEntry>;
 	} = {},
 ): ValidationResult {
-	const { validateContent = true, contentFields, timezone, partialEntries } = options;
+	const { validateContent = true } = options;
 	const errors: string[] = [];
 	const warnings: string[] = [];
 
@@ -923,9 +913,8 @@ export function validateSeed(
 					? seed.collections.find((candidate) => candidate.slug === collectionSlug)
 					: undefined;
 				const collectionRoutable = collection?.routable !== false;
-				const fields = contentFields
-					? contentFields.get(collectionSlug)
-					: Array.isArray(collection?.fields)
+				const fields =
+					validateContent && Array.isArray(collection?.fields)
 						? seedContentFields(collection.fields)
 						: undefined;
 
@@ -964,8 +953,7 @@ export function validateSeed(
 								fields,
 								entry.data,
 								`${prefix}.data`,
-								timezone ?? seed.settings?.timezone ?? "UTC",
-								partialEntries?.has(entry) ?? false,
+								seed.settings?.timezone ?? "UTC",
 							),
 						);
 					}
