@@ -19,7 +19,7 @@ import {
 	useMergeRefs,
 	useRole,
 } from "@floating-ui/react";
-import { X } from "@phosphor-icons/react";
+import { Check, X } from "@phosphor-icons/react";
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 
@@ -108,6 +108,7 @@ export interface CommentsPopoverHandle {
 const MENTION_RE = /<@([^<>\s]{1,64})>/g;
 const TYPED_TOKEN_START_RE = /<@/g;
 const PLACEHOLDER_RE = /\{(\w+)\}/g;
+const WHITESPACE_RE = /\s+/;
 
 /**
  * Kept by thread while the popover is closed: unsent text, and sends still in
@@ -164,7 +165,28 @@ function CommentText({
 function formatTime(value: string): string {
 	const date = new Date(value);
 	if (Number.isNaN(date.getTime())) return "";
-	return date.toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+	const now = new Date();
+	const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+	const relative = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+	if (seconds < 60) return relative.format(0, "second");
+	if (seconds < 3600) return relative.format(-Math.floor(seconds / 60), "minute");
+	if (seconds < 86_400) return relative.format(-Math.floor(seconds / 3600), "hour");
+	if (seconds < 604_800) return relative.format(-Math.floor(seconds / 86_400), "day");
+	return date.toLocaleDateString(undefined, {
+		month: "short",
+		day: "numeric",
+		year: date.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
+	});
+}
+
+function initials(name: string | null | undefined): string {
+	const trimmed = name?.trim();
+	if (!trimmed) return "?";
+	return trimmed
+		.split(WHITESPACE_RE)
+		.slice(0, 2)
+		.map((part) => part[0]?.toUpperCase() ?? "")
+		.join("");
 }
 
 function CommentForm({
@@ -173,16 +195,17 @@ function CommentForm({
 	failedLabel,
 	draftKey,
 	textareaRef,
+	compact,
 	onSubmit,
-	children,
 }: {
 	label: string;
 	submitLabel: string;
 	failedLabel: string;
 	draftKey: string;
 	textareaRef?: React.Ref<HTMLTextAreaElement>;
+	/** One line that grows with the text, with its button shown once there is something to send. */
+	compact?: boolean;
 	onSubmit: (body: string) => Promise<void>;
-	children?: (setError: (message: string) => void) => React.ReactNode;
 }) {
 	const id = React.useId();
 	const drafts = React.useContext(DraftsContext);
@@ -252,6 +275,7 @@ function CommentForm({
 				placeholder={label}
 				required
 				readOnly={busy}
+				rows={compact ? 1 : 2}
 				dir="auto"
 				value={value}
 				onChange={(event) => change(event.target.value)}
@@ -262,12 +286,13 @@ function CommentForm({
 					}
 				}}
 			/>
-			<div className="emdash-comments-actions">
-				<button type="submit" className="emdash-comments-button" data-primary="" disabled={busy}>
-					{submitLabel}
-				</button>
-				{children?.(setError)}
-			</div>
+			{(!compact || busy || value.trim()) && (
+				<div className="emdash-comments-actions">
+					<button type="submit" className="emdash-comments-button" data-primary="" disabled={busy}>
+						{submitLabel}
+					</button>
+				</div>
+			)}
 			<p className="emdash-inline-ui-field-error" role="alert">
 				{error}
 			</p>
@@ -298,6 +323,7 @@ function Thread({
 	}
 	const threadUrl = `${options.threadsUrl}/${encodeURIComponent(thread.id)}`;
 	const [resolving, setResolving] = React.useState(false);
+	const [resolveError, setResolveError] = React.useState("");
 	const itemRef = React.useRef<HTMLLIElement>(null);
 	const otherField = options.field === null ? thread.anchor.field : undefined;
 
@@ -305,83 +331,98 @@ function Thread({
 		if (marked && positioned) itemRef.current?.scrollIntoView({ block: "nearest" });
 	}, [marked, positioned]);
 
+	async function resolve() {
+		setResolving(true);
+		setResolveError("");
+		try {
+			onChange(await options.request(threadUrl, "PATCH", { status: "resolved" }), "dialog");
+		} catch (err) {
+			console.error("[emdash] Resolve failed:", err);
+			setResolving(false);
+			setResolveError(labels.commentActionFailed);
+		}
+	}
+
 	return (
 		<li ref={itemRef} className="emdash-comments-thread" data-marked={marked ? "" : undefined}>
 			{otherField && (
-				<p className="emdash-comments-quote">
+				<p className="emdash-comments-heading">
 					{fillLabel(labels.onField, { field: options.fieldLabels?.[otherField] ?? otherField })}
 				</p>
+			)}
+			{thread.anchor.type === "block" && (
+				<p className="emdash-comments-heading">{labels.onBlock}</p>
 			)}
 			{thread.anchor.type === "text" && (
 				<p className="emdash-comments-quote" dir="auto" title={thread.anchor.quote}>
 					{fillLabel(labels.onQuote, { quote: thread.anchor.quote ?? "" })}
 				</p>
 			)}
-			{thread.anchor.type === "block" && <p className="emdash-comments-quote">{labels.onBlock}</p>}
-			{thread.comments.map((comment) => (
-				<div key={comment.id}>
-					<div className="emdash-comments-meta">
-						<span className="emdash-comments-author">
-							{comment.author ? personName(comment.author, labels.unnamedUser) : labels.deletedUser}
-						</span>
-						<time dateTime={comment.createdAt}>{formatTime(comment.createdAt)}</time>
-					</div>
-					{comment.deletedAt ? (
-						<p className="emdash-comments-text" data-deleted="">
-							{labels.commentDeleted}
-						</p>
-					) : (
-						<p className="emdash-comments-text" dir="auto">
-							<CommentText text={comment.body} names={names} unknown={labels.unknownUser} />
-						</p>
-					)}
-				</div>
-			))}
+			<ol className="emdash-comments-list">
+				{thread.comments.map((comment, index) => (
+					<li key={comment.id} className="emdash-comments-comment">
+						<div className="emdash-comments-meta">
+							<span className="emdash-comments-avatar" aria-hidden="true">
+								{initials(comment.author?.name)}
+							</span>
+							<span className="emdash-comments-byline">
+								<span className="emdash-comments-author">
+									{comment.author
+										? personName(comment.author, labels.unnamedUser)
+										: labels.deletedUser}
+								</span>
+								<time dateTime={comment.createdAt}>
+									<bdi>{formatTime(comment.createdAt)}</bdi>
+								</time>
+							</span>
+							{index === 0 && thread.can?.resolve && (
+								<button
+									type="button"
+									className="emdash-comments-icon-button"
+									aria-label={labels.resolve}
+									title={labels.resolve}
+									disabled={resolving}
+									onClick={resolve}
+								>
+									<Check aria-hidden="true" />
+								</button>
+							)}
+						</div>
+						{comment.deletedAt ? (
+							<p className="emdash-comments-text" data-deleted="">
+								{labels.commentDeleted}
+							</p>
+						) : (
+							<p className="emdash-comments-text" dir="auto">
+								<CommentText text={comment.body} names={names} unknown={labels.unknownUser} />
+							</p>
+						)}
+					</li>
+				))}
+			</ol>
+			<a
+				className="emdash-comments-button emdash-comments-admin"
+				href={`${options.adminUrl}?thread=${encodeURIComponent(thread.id)}`}
+				target={options.adminTarget}
+			>
+				{labels.openInAdmin}
+			</a>
+			{resolveError && (
+				<p className="emdash-inline-ui-field-error" role="alert">
+					{resolveError}
+				</p>
+			)}
 			<CommentForm
 				label={labels.writeReply}
 				submitLabel={labels.reply}
 				failedLabel={labels.commentActionFailed}
 				draftKey={`${threadUrl} reply`}
 				textareaRef={textareaRef}
+				compact
 				onSubmit={async (body) => {
 					onChange(await options.request(`${threadUrl}/comments`, "POST", { body }), thread.id);
 				}}
-			>
-				{(setError) => (
-					<>
-						{thread.can?.resolve && (
-							<button
-								type="button"
-								className="emdash-comments-button"
-								disabled={resolving}
-								onClick={async () => {
-									setResolving(true);
-									setError("");
-									try {
-										onChange(
-											await options.request(threadUrl, "PATCH", { status: "resolved" }),
-											"dialog",
-										);
-									} catch (err) {
-										console.error("[emdash] Resolve failed:", err);
-										setResolving(false);
-										setError(labels.commentActionFailed);
-									}
-								}}
-							>
-								{labels.resolve}
-							</button>
-						)}
-						<a
-							className="emdash-comments-admin"
-							href={`${options.adminUrl}?thread=${encodeURIComponent(thread.id)}`}
-							target={options.adminTarget}
-						>
-							{labels.openInAdmin}
-						</a>
-					</>
-				)}
-			</CommentForm>
+			/>
 		</li>
 	);
 }
@@ -702,12 +743,27 @@ const COMMENTS_STYLES = `
 		display: flex;
 		flex-direction: column;
 		gap: 8px;
-		padding: 10px;
-		border-radius: 8px;
-		background: var(--emdash-ui-tint);
+		padding: 12px;
+		border-radius: 12px;
+		background: var(--emdash-ui-surface);
+		box-shadow: 0 0 0 1px var(--emdash-ui-line);
+		font-size: 13px;
+		line-height: 18px;
 	}
 	.emdash-comments-thread[data-marked] {
-		box-shadow: inset 0 0 0 2px var(--emdash-ui-brand);
+		box-shadow:
+			0 0 0 1px var(--emdash-ui-brand),
+			0 4px 6px -1px rgb(0 0 0 / 0.1),
+			0 2px 4px -2px rgb(0 0 0 / 0.1);
+	}
+	.emdash-comments-heading {
+		margin: 0;
+		overflow: hidden;
+		color: var(--emdash-ui-subtle);
+		font-size: 12px;
+		line-height: 16px;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	.emdash-comments-quote {
 		display: -webkit-box;
@@ -720,24 +776,63 @@ const COMMENTS_STYLES = `
 		line-height: 16px;
 		overflow-wrap: anywhere;
 		-webkit-box-orient: vertical;
-		-webkit-line-clamp: 3;
-		line-clamp: 3;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+	}
+	.emdash-comments-list {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.emdash-comments-comment {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
 	}
 	.emdash-comments-meta {
 		display: flex;
-		flex-wrap: wrap;
+		min-height: 28px;
+		align-items: center;
+		gap: 8px;
+	}
+	.emdash-comments-avatar {
+		display: flex;
+		flex: none;
+		width: 24px;
+		height: 24px;
+		align-items: center;
+		justify-content: center;
+		border-radius: 50%;
+		background: color-mix(in oklab, var(--emdash-ui-brand) 10%, transparent);
+		font-size: 10px;
+		font-weight: 500;
+		line-height: 1;
+	}
+	.emdash-comments-byline {
+		display: flex;
+		min-width: 0;
+		flex: 1;
 		align-items: baseline;
 		gap: 6px;
+	}
+	.emdash-comments-author {
+		overflow: hidden;
+		font-weight: 500;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.emdash-comments-byline time {
+		flex: none;
 		color: var(--emdash-ui-subtle);
 		font-size: 12px;
 		line-height: 16px;
 	}
-	.emdash-comments-author {
-		color: var(--emdash-ui-text);
-		font-weight: 600;
-	}
 	.emdash-comments-text {
 		margin: 0;
+		padding-inline-start: 32px;
 		white-space: pre-wrap;
 		overflow-wrap: anywhere;
 	}
@@ -746,8 +841,8 @@ const COMMENTS_STYLES = `
 		font-style: italic;
 	}
 	.emdash-comments-mention {
-		color: var(--emdash-ui-link);
-		font-weight: 600;
+		color: var(--emdash-ui-brand);
+		font-weight: 500;
 	}
 	.emdash-comments-empty {
 		margin: 0;
@@ -756,55 +851,82 @@ const COMMENTS_STYLES = `
 	.emdash-comments-form {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: 8px;
 		margin: 0;
 	}
 	.emdash-inline-ui .emdash-comments-textarea {
 		width: 100%;
 		height: auto;
-		min-height: 56px;
-		padding-block: 6px;
+		min-height: 0;
+		max-height: 240px;
+		padding: 8px 12px;
 		font: inherit;
-		resize: vertical;
+		font-size: 14px;
+		line-height: 20px;
+		field-sizing: content;
+		resize: none;
+	}
+	.emdash-inline-ui .emdash-comments-textarea:focus {
+		box-shadow: 0 0 0 1.5px color-mix(in oklch, var(--emdash-ui-focus) 50%, transparent);
 	}
 	.emdash-comments-actions {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		gap: 6px;
+		justify-content: flex-end;
+		gap: 8px;
 	}
-	.emdash-inline-ui .emdash-comments-button {
-		height: 28px;
-		padding: 0 10px;
+	.emdash-inline-ui .emdash-comments-button,
+	.emdash-inline-ui .emdash-comments-icon-button {
+		display: inline-flex;
+		height: 26px;
+		align-items: center;
+		justify-content: center;
+		gap: 4px;
+		padding: 0 8px;
 		border: 0;
 		border-radius: 6px;
-		background: var(--emdash-ui-surface);
-		box-shadow: 0 0 0 1px var(--emdash-ui-line);
-		font-size: 13px;
+		background: transparent;
+		color: var(--emdash-ui-text);
+		font-size: 12px;
+		font-weight: 500;
+		line-height: 16px;
 		cursor: pointer;
+		outline: none;
 	}
-	.emdash-inline-ui .emdash-comments-button:hover {
-		background: var(--emdash-ui-fill);
+	.emdash-inline-ui .emdash-comments-icon-button {
+		flex: none;
+		width: 26px;
+		margin-block: -4px;
+		margin-inline-end: -6px;
+		padding: 0;
+	}
+	.emdash-comments-icon-button svg {
+		width: 16px;
+		height: 16px;
+	}
+	.emdash-inline-ui .emdash-comments-button:hover,
+	.emdash-inline-ui .emdash-comments-icon-button:hover {
+		background: var(--emdash-ui-tint);
 	}
 	.emdash-inline-ui .emdash-comments-button[data-primary] {
 		background: var(--emdash-ui-brand);
-		box-shadow: none;
+		box-shadow:
+			0 0 0 1px color-mix(in oklch, var(--emdash-ui-brand), black 15%),
+			0 1px 2px rgb(0 0 0 / 0.05);
 		color: #fff;
 	}
-	.emdash-inline-ui .emdash-comments-button:disabled {
+	.emdash-inline-ui .emdash-comments-button:disabled,
+	.emdash-inline-ui .emdash-comments-icon-button:disabled {
 		opacity: 0.5;
 		cursor: not-allowed;
 	}
 	.emdash-inline-ui .emdash-comments-button:focus-visible,
-	.emdash-inline-ui .emdash-comments-admin:focus-visible {
-		outline: 2px solid var(--emdash-ui-brand);
-		outline-offset: 2px;
+	.emdash-inline-ui .emdash-comments-icon-button:focus-visible {
+		box-shadow: 0 0 0 2px var(--emdash-ui-brand);
 	}
 	.emdash-inline-ui .emdash-comments-admin {
-		margin-inline-start: auto;
-		color: var(--emdash-ui-link);
-		font-size: 13px;
-		text-decoration: underline;
+		align-self: flex-start;
 	}
 	.emdash-comments .emdash-inline-ui-field-error:empty {
 		display: none;

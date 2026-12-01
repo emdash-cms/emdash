@@ -132,13 +132,27 @@ describe("editorial comments popover", () => {
 		const threads = [...dialog().querySelectorAll(".emdash-comments-thread")];
 		expect(
 			threads.map((item) =>
-				Array.from(item.querySelectorAll("button"), (control) => control.textContent),
+				Array.from(item.querySelectorAll("button"), (control) =>
+					control.getAttribute("aria-label"),
+				),
 			),
-		).toEqual([["Reply", "Resolve"], ["Reply"]]);
+		).toEqual([["Resolve"], []]);
 		expect(threads.map((item) => item.querySelector("a")!.getAttribute("href"))).toEqual([
 			"/_emdash/admin/content/posts/post-1?thread=t-mine",
 			"/_emdash/admin/content/posts/post-1?thread=t-theirs",
 		]);
+	});
+
+	it("shows a thread's Reply button once the reply has text", async () => {
+		await open({ threads: [thread("t-1")] });
+		const item = dialog().querySelector<HTMLElement>(".emdash-comments-thread")!;
+		expect(() => button("Reply", item)).toThrow();
+
+		await type(item.querySelector("textarea")!, "On it");
+		expect(button("Reply", item).disabled).toBe(false);
+
+		await type(item.querySelector("textarea")!, "  ");
+		expect(() => button("Reply", item)).toThrow();
 	});
 
 	it("posts a reply, shows it and keeps focus in that thread's reply box", async () => {
@@ -338,7 +352,7 @@ describe("editorial comments popover", () => {
 			fieldLabels: { theme_color: "Theme colour" },
 		});
 
-		expect(dialog().querySelector(".emdash-comments-quote")!.textContent).toBe("On Theme colour");
+		expect(dialog().querySelector(".emdash-comments-heading")!.textContent).toBe("On Theme colour");
 	});
 
 	const TEXT_ANCHOR = {
