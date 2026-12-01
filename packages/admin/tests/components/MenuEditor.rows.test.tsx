@@ -260,6 +260,28 @@ describe("MenuEditor rows", () => {
 		expect(row("1").querySelector('[aria-label="Opens in a new tab"]')).toBeNull();
 	});
 
+	it("rechecks an entry published elsewhere since the editor last showed it", async () => {
+		vi.mocked(api.fetchContent).mockImplementation(async (_collection, id) => {
+			if (id === "wip") return { ...entries.wip!, status: "published" };
+			const found = entries[id];
+			if (found) return found;
+			throw new ApiResponseError(404, "NOT_FOUND", "Content not found");
+		});
+		const qc = new QueryClient({
+			defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
+		});
+		qc.setQueryData(["menu-item-entry", "posts", "wip", "en"], entries.wip);
+		await render(<MenuEditor />, {
+			wrapper: ({ children }) => (
+				<Toasty>
+					<QueryClientProvider client={qc}>{children}</QueryClientProvider>
+				</Toasty>
+			),
+		});
+
+		await vi.waitFor(() => expect(visibleText(row("5"))).toBe("WIP /blog/work-in-progress"));
+	});
+
 	it("finds a trashed entry past the first page of the trash", async () => {
 		vi.mocked(api.fetchTrashedContent).mockImplementation(async (_collection, options) =>
 			options?.cursor === "page-2"

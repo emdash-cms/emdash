@@ -23,7 +23,7 @@ import { HelpLabel } from "./FieldHelpLabel.js";
 import { useI18nConfig } from "./LocaleSwitcher.js";
 import { AddMenuItemsDialog } from "./menus/AddMenuItemsDialog.js";
 import { EditMenuItemDialog } from "./menus/EditMenuItemDialog.js";
-import { useManifest } from "./menus/menu-item-target.js";
+import { useFreshMenuTargets, useManifest } from "./menus/menu-item-target.js";
 import { getDescendantIds, toReorderInput } from "./menus/menu-tree.js";
 import { MenuNavPreview } from "./menus/MenuNavPreview.js";
 import { MenuTree } from "./menus/MenuTree.js";
@@ -68,6 +68,7 @@ export function MenuEditor() {
 	const closeDelete = () => setDeleting((previous) => ({ ...previous, open: false }));
 
 	const i18n = useI18nConfig(useManifest());
+	useFreshMenuTargets();
 
 	const menuKey = ["menu", name, routeLocale ?? null];
 	const { data: menu, isLoading } = useQuery({

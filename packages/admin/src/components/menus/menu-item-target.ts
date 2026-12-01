@@ -9,7 +9,8 @@ import {
 	Tag,
 	TextT,
 } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import * as React from "react";
 
 import {
 	ApiResponseError,
@@ -92,6 +93,20 @@ export function entryPath(
 /** The path the site links a taxonomy term to. */
 export function termPath(taxonomy: string, termSlug: string): string {
 	return `/${taxonomy}/${termSlug}`;
+}
+
+/**
+ * Rechecks what menu items link to when the editor opens. Entries and terms can
+ * be published, trashed or renamed elsewhere in the admin while the editor is
+ * closed, and their cached state would otherwise show for up to a minute.
+ */
+export function useFreshMenuTargets() {
+	const queryClient = useQueryClient();
+	React.useEffect(() => {
+		for (const key of ["menu-item-entry", "menu-item-trash", "menu-term-index"]) {
+			void queryClient.invalidateQueries({ queryKey: [key] });
+		}
+	}, [queryClient]);
 }
 
 export function useManifest() {
