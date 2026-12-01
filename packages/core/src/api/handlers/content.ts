@@ -16,6 +16,7 @@ import {
 	isSystemOrderField,
 	type ContentRevisionPrecondition,
 } from "../../database/repositories/content.js";
+import { EditorialThreadRepository } from "../../database/repositories/editorial-threads.js";
 import { EntryLockRepository } from "../../database/repositories/entry-locks.js";
 import { OptionsRepository } from "../../database/repositories/options.js";
 import { RedirectRepository, redirectPathVariants } from "../../database/repositories/redirect.js";
@@ -768,12 +769,12 @@ export function changedStoragelessDataKeys(
 
 /**
  * Decide whether the content-list `q` filter can be served from the
- * collection's FTS5 index instead of a full-scan substring LIKE (#1517).
+ * collection's FTS5 index instead of a full-scan substring comparison.
  *
  * Requires SQLite (FTS5 is SQLite-only), search enabled on the collection,
  * every non-slug display column present in the searchable-field set (or the
- * index would miss matches the LIKE finds), and the index table actually
- * existing.
+ * index would miss matches the substring comparison finds), and the index
+ * table actually existing.
  */
 async function canUseFtsForListFilter(
 	db: Kysely<Database>,
@@ -2250,6 +2251,7 @@ export async function handleContentPermanentDelete(
 				const revisionRepo = new RevisionRepository(trx);
 				await revisionRepo.deleteByEntry(collection, resolvedId);
 				await new EntryLockRepository(trx).releaseEntry(collection, resolvedId);
+				await new EditorialThreadRepository(trx).deleteForEntry(collection, resolvedId);
 				// Credits belong to this row alone — no other row reads them, so they
 				// go with it whether or not the group survives.
 				await new BylineRepository(trx).deleteContentBylines(collection, resolvedId);
