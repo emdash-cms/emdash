@@ -396,7 +396,8 @@ export function parseTransformParams(params: URLSearchParams): ParsedTransformPa
 	const height = parseDimension(params.get("h"));
 	if (height === null) return { ok: false, message: "Invalid 'h' (height)" };
 
-	const formatRaw = params.get("f");
+	const requestedFormat = params.get("f");
+	const formatRaw = requestedFormat === "jpg" ? "jpeg" : requestedFormat;
 	let format: ImageTransformFormat = DEFAULT_TRANSFORM_FORMAT;
 	if (formatRaw !== null) {
 		if (!isTransformFormat(formatRaw)) {
