@@ -167,7 +167,7 @@ msgstr ""
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1103
+#: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
 msgstr ""
 
@@ -176,7 +176,7 @@ msgstr ""
 msgid "(optional)"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:613
+#: packages/admin/src/components/RegistryPluginDetail.tsx:618
 msgid "(pre-release)"
 msgstr "(קדם-הפצה)"
 
@@ -184,7 +184,7 @@ msgstr "(קדם-הפצה)"
 msgid "(synced)"
 msgstr "(מסונכרן)"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:616
+#: packages/admin/src/components/RegistryPluginDetail.tsx:621
 msgid "(too new)"
 msgstr "(חדש מדי)"
 
@@ -196,12 +196,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(פריט אחד)} two {(שני פריטים)} other {(# פריטים)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5091
+#: packages/admin/src/components/ContentEditor.tsx:5096
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} מתוך תו אחד, לפחות {min}} two {{counted} מתוך שני תווים, לפחות {min}} other {{counted} מתוך # תווים, לפחות {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5096
+#: packages/admin/src/components/ContentEditor.tsx:5101
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} מתוך תו אחד} two {{counted} מתוך שני תווים} other {{counted} מתוך # תווים}}"
 
@@ -299,7 +299,7 @@ msgid "{0, plural, one {# matching tag} other {# matching tags}}"
 msgstr "{0, plural, one {תגית תואמת אחת} two {שתי תגיות תואמות} other {# תגיות תואמות}}"
 
 #. placeholder {0}: mcpTools.length
-#: packages/admin/src/components/PluginManager.tsx:506
+#: packages/admin/src/components/PluginManager.tsx:520
 msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
 msgstr "{0, plural, one {כלי MCP אחד} two {שני כלי MCP} other {# כלי MCP}}"
 
@@ -340,12 +340,12 @@ msgstr "{0, plural, one {הרשאה אחת מבוקשת} two {שתי הרשאו�
 
 #. placeholder {0}: plugin.capabilities.length
 #: packages/admin/src/components/MarketplaceBrowse.tsx:290
-#: packages/admin/src/components/PluginManager.tsx:520
+#: packages/admin/src/components/PluginManager.tsx:534
 msgid "{0, plural, one {# permission} other {# permissions}}"
 msgstr "{0, plural, one {הרשאה אחת} two {שתי הרשאות} other {# הרשאות}}"
 
 #. placeholder {0}: plugins?.length ?? 0
-#: packages/admin/src/components/PluginManager.tsx:222
+#: packages/admin/src/components/PluginManager.tsx:227
 msgid "{0, plural, one {# plugin} other {# plugins}}"
 msgstr ""
 
@@ -375,7 +375,7 @@ msgstr "{0, plural, one {קשר אחד שסוג התוכן הזה משתתף ב�
 #. placeholder {1}: state.columns
 #: packages/admin/src/components/editor/TableControls.tsx:190
 #: packages/admin/src/components/editor/TableControls.tsx:223
-#: packages/admin/src/components/PortableTextEditor.tsx:4359
+#: packages/admin/src/components/PortableTextEditor.tsx:4378
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "נבחרו {0, plural, one {שורה אחת} two {שתי שורות} other {# שורות}} × {1, plural, one {עמודה אחת} two {שתי עמודות} other {# עמודות}}"
 
@@ -425,7 +425,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr ""
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5101
+#: packages/admin/src/components/ContentEditor.tsx:5106
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {תו אחד לפחות} two {שני תווים לפחות} other {# תווים לפחות}}"
 
@@ -477,7 +477,7 @@ msgstr "{0, plural, one {משתמש} two {שני משתמשים} other {משתמ
 #. placeholder {0}: envLabel(m.key)
 #. placeholder {1}: m.required
 #. placeholder {2}: m.host
-#: packages/admin/src/components/RegistryPluginDetail.tsx:720
+#: packages/admin/src/components/RegistryPluginDetail.tsx:725
 msgid "{0} {1} required — you have {2}."
 msgstr "נדרשים {0} {1} — יש לכם {2}."
 
@@ -487,7 +487,7 @@ msgid "{0} added to this post."
 msgstr "{0} נוסף לפוסט הזה."
 
 #. placeholder {0}: displayName ?? slug
-#: packages/admin/src/components/RegistryPluginDetail.tsx:519
+#: packages/admin/src/components/RegistryPluginDetail.tsx:524
 msgid "{0} banner"
 msgstr "באנר {0}"
 
@@ -507,17 +507,17 @@ msgid "{0} fallback"
 msgstr "חלופה עבור {0}"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:157
+#: packages/admin/src/components/PluginManager.tsx:162
 msgid "{0} has been deactivated"
 msgstr "{0} הושבת"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:401
+#: packages/admin/src/components/PluginManager.tsx:415
 msgid "{0} has been removed"
 msgstr "{0} הוסר"
 
 #. placeholder {0}: displayName ?? slug
-#: packages/admin/src/components/RegistryPluginDetail.tsx:531
+#: packages/admin/src/components/RegistryPluginDetail.tsx:536
 msgid "{0} icon"
 msgstr "סמל {0}"
 
@@ -527,7 +527,7 @@ msgid "{0} installs"
 msgstr "{0} התקנות"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:138
+#: packages/admin/src/components/PluginManager.tsx:143
 msgid "{0} is now active"
 msgstr "{0} פעיל כעת"
 
@@ -627,7 +627,7 @@ msgid "{0} updated everywhere it appears."
 msgstr "{0} עודכן בכל מקום שבו הוא מופיע."
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:310
+#: packages/admin/src/components/PluginManager.tsx:324
 msgid "{0} updated to v{installedVersion}"
 msgstr "{0} עודכן לגרסה v{installedVersion}"
 
@@ -650,8 +650,8 @@ msgstr "{added} עודכנו · {0} נכשלו"
 msgid "{base} to: {0}"
 msgstr "מ-{base} אל: {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2066
-#: packages/admin/src/components/PortableTextEditor.tsx:2078
+#: packages/admin/src/components/PortableTextEditor.tsx:2085
+#: packages/admin/src/components/PortableTextEditor.tsx:2097
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, one {תו אחד} two {שני תווים} other {# תווים}}"
 
@@ -694,6 +694,11 @@ msgstr "{count, plural, one {קובץ אחד} two {שני קבצים} other {# �
 #: packages/admin/src/components/WordPressImport.tsx:2428
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {פריט אחד} two {שני פריטים} other {# פריטים}}"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:149
+msgid "visualEditing.showMoreReplies"
+msgstr ""
 
 #: packages/admin/src/components/WordPressImport.tsx:2210
 msgid "{current} of {total}"
@@ -749,7 +754,7 @@ msgstr ""
 msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:890
+#: packages/admin/src/components/editorial/MarginComments.tsx:950
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
 msgstr ""
 
@@ -1011,8 +1016,8 @@ msgstr "{position} מתוך {total}"
 msgid "{previewRows} × {previewColumns} table"
 msgstr "טבלה {previewRows} × {previewColumns}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2068
-#: packages/admin/src/components/PortableTextEditor.tsx:2079
+#: packages/admin/src/components/PortableTextEditor.tsx:2087
+#: packages/admin/src/components/PortableTextEditor.tsx:2098
 msgid "{readingTime, plural, one {# min read} other {# min read}}"
 msgstr "{readingTime, plural, one {דקת קריאה אחת} two {שתי דקות קריאה} other {# דקות קריאה}}"
 
@@ -1041,7 +1046,7 @@ msgstr "טבלה {row} × {column}"
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {שורה נמחקה} two {שתי שורות נמחקו} other {# שורות נמחקו}}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2373
+#: packages/admin/src/components/PortableTextEditor.tsx:2392
 msgid "{rows} × {columns} table pasted"
 msgstr "הודבקה טבלה בגודל {rows} × {columns}"
 
@@ -1161,8 +1166,8 @@ msgstr ""
 msgid "{widgetType} in {areaName}"
 msgstr "{widgetType} באזור {areaName}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2064
-#: packages/admin/src/components/PortableTextEditor.tsx:2077
+#: packages/admin/src/components/PortableTextEditor.tsx:2083
+#: packages/admin/src/components/PortableTextEditor.tsx:2096
 msgid "{words, plural, one {# word} other {# words}}"
 msgstr "{words, plural, one {מילה אחת} two {שתי מילים} other {# מילים}}"
 
@@ -1532,7 +1537,7 @@ msgstr "פעולות"
 #. placeholder {0}: collection.label
 #. placeholder {0}: field.label
 #. placeholder {0}: item.displayName
-#: packages/admin/src/components/ContentTypeList.tsx:375
+#: packages/admin/src/components/ContentTypeList.tsx:380
 #: packages/admin/src/components/RelationList.tsx:225
 #: packages/admin/src/components/TaxonomyManager.tsx:398
 #: packages/admin/src/routes/byline-schema.tsx:422
@@ -1581,7 +1586,7 @@ msgstr "הוספה"
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
 #: packages/admin/src/components/ContentList.tsx:719
-#: packages/admin/src/components/PortableTextEditor.tsx:1660
+#: packages/admin/src/components/PortableTextEditor.tsx:1661
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
 msgid "Add {0}"
@@ -1601,10 +1606,6 @@ msgstr "הוספת {singularLower} לפוסטים"
 
 #: packages/admin/src/components/BlocksField.tsx:2329
 msgid "Add a caption"
-msgstr ""
-
-#: packages/admin/src/components/editorial/MarginComments.tsx:651
-msgid "Add a comment. Type @ to mention someone."
 msgstr ""
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:334
@@ -1666,12 +1667,12 @@ msgstr "הוספת קרדיט"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4821
+#: packages/admin/src/components/PortableTextEditor.tsx:4840
 msgid "Add caption"
 msgstr ""
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4372
+#: packages/admin/src/components/PortableTextEditor.tsx:4391
 msgid "Add column after"
 msgstr "הוספת עמודה אחרי"
 
@@ -1734,7 +1735,7 @@ msgid "Add images to gallery"
 msgstr "הוספת תמונות לגלריה"
 
 #: packages/admin/src/components/BlockListField.tsx:900
-#: packages/admin/src/components/PortableTextEditor.tsx:1660
+#: packages/admin/src/components/PortableTextEditor.tsx:1661
 msgid "Add item"
 msgstr "הוספת פריט"
 
@@ -1754,9 +1755,9 @@ msgstr ""
 msgid "Add item to {label}"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3982
-#: packages/admin/src/components/PortableTextEditor.tsx:4814
-#: packages/admin/src/components/PortableTextEditor.tsx:5263
+#: packages/admin/src/components/PortableTextEditor.tsx:4001
+#: packages/admin/src/components/PortableTextEditor.tsx:4833
+#: packages/admin/src/components/PortableTextEditor.tsx:5282
 msgid "Add link"
 msgstr "הוספת קישור"
 
@@ -1782,7 +1783,7 @@ msgstr "הוספת תיקייה חדשה"
 msgid "Add noindex meta tag"
 msgstr "הוספת תגית meta מסוג noindex"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2453
+#: packages/admin/src/components/PortableTextEditor.tsx:2472
 msgid "Add one or more link buttons"
 msgstr ""
 
@@ -1790,8 +1791,8 @@ msgstr ""
 msgid "Add Passkey"
 msgstr "הוספת מפתח גישה"
 
-#: packages/admin/src/components/ContentEditor.tsx:5005
-#: packages/admin/src/components/ContentEditor.tsx:5005
+#: packages/admin/src/components/ContentEditor.tsx:5010
+#: packages/admin/src/components/ContentEditor.tsx:5010
 msgid "Add reference"
 msgstr "הוספת קישור"
 
@@ -1804,7 +1805,7 @@ msgid "Add row above"
 msgstr "הוספת שורה מעל"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4365
+#: packages/admin/src/components/PortableTextEditor.tsx:4384
 msgid "Add row below"
 msgstr "הוספת שורה מתחת"
 
@@ -1960,7 +1961,7 @@ msgid "Administrator"
 msgstr "מנהל/ת"
 
 #: packages/admin/src/components/BlocksField.tsx:2451
-#: packages/admin/src/components/PortableTextEditor.tsx:508
+#: packages/admin/src/components/PortableTextEditor.tsx:509
 msgid "Advanced"
 msgstr "מתקדם"
 
@@ -1989,12 +1990,12 @@ msgstr "אחרי הפעלה מפורשת של התוסף, הוא יכול לשל
 msgid "Agenda"
 msgstr "סדר יום"
 
-#: packages/admin/src/components/PluginManager.tsx:615
+#: packages/admin/src/components/PluginManager.tsx:631
 msgid "Agent access"
 msgstr "גישת סוכן"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:412
+#: packages/admin/src/components/PluginManager.tsx:426
 msgid "Agent access for {0} has been updated"
 msgstr "גישת הסוכן עבור {0} עודכנה"
 
@@ -2003,25 +2004,25 @@ msgid "Agent-callable MCP tools"
 msgstr "כלי MCP שניתן לקרוא להם מסוכן"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:181
-#: packages/admin/src/components/PortableTextEditor.tsx:4260
+#: packages/admin/src/components/PortableTextEditor.tsx:4279
 msgid "Align"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5437
+#: packages/admin/src/components/PortableTextEditor.tsx:5456
 msgid "Align center"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5429
+#: packages/admin/src/components/PortableTextEditor.tsx:5448
 msgid "Align left"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5445
+#: packages/admin/src/components/PortableTextEditor.tsx:5464
 msgid "Align right"
 msgstr ""
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:726
-#: packages/admin/src/components/PortableTextEditor.tsx:4795
+#: packages/admin/src/components/PortableTextEditor.tsx:4814
 msgid "Alignment"
 msgstr "יישור"
 
@@ -2083,7 +2084,7 @@ msgstr "כל הסוגים"
 msgid "All uploads finished"
 msgstr "כל ההעלאות הסתיימו"
 
-#: packages/admin/src/components/PluginManager.tsx:617
+#: packages/admin/src/components/PluginManager.tsx:633
 msgid "Allow MCP tokens with plugin-tool scope to invoke these routes."
 msgstr "אפשרו לאסימוני MCP בהיקף plugin-tool לקרוא לנתיבים אלה."
 
@@ -2122,7 +2123,7 @@ msgstr "כבר משויך או כפול"
 msgid "Already have an account?"
 msgstr "כבר יש לכם חשבון?"
 
-#: packages/admin/src/components/PluginManager.tsx:812
+#: packages/admin/src/components/PluginManager.tsx:828
 msgid "Also delete plugin storage data"
 msgstr "מחיקת נתוני אחסון התוסף גם כן"
 
@@ -2134,12 +2135,12 @@ msgstr "מחיקה גם של הקשר שהשדה הזה משתמש בו"
 msgid "Also match the byline linked to an entry's author when it has none assigned."
 msgstr "התאימו גם את הקרדיט המקושר לכותב/ת של פריט כשלא משויך לו קרדיט."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:381
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:469
 msgid "Also requested, but not available to your role:"
 msgstr "התבקשו גם, אבל אינם זמינים לתפקיד שלכם:"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:92
+#: packages/admin/src/locales/server.ts:102
 msgid "visualEditing.altText"
 msgstr "טקסט חלופי"
 
@@ -2147,8 +2148,8 @@ msgstr "טקסט חלופי"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
 #: packages/admin/src/components/MediaLibrary.tsx:1153
-#: packages/admin/src/components/PortableTextEditor.tsx:4726
-#: packages/admin/src/components/PortableTextEditor.tsx:4792
+#: packages/admin/src/components/PortableTextEditor.tsx:4745
+#: packages/admin/src/components/PortableTextEditor.tsx:4811
 msgid "Alt text"
 msgstr "טקסט חלופי"
 
@@ -2188,9 +2189,9 @@ msgstr "מפתח דיגיטלי מוצפן שנפתח באמצעות טביעת 
 
 #: packages/admin/src/components/DialogError.tsx:15
 #: packages/admin/src/components/MarketplaceBrowse.tsx:135
-#: packages/admin/src/components/PluginManager.tsx:144
-#: packages/admin/src/components/PluginManager.tsx:163
-#: packages/admin/src/components/PluginManager.tsx:343
+#: packages/admin/src/components/PluginManager.tsx:149
+#: packages/admin/src/components/PluginManager.tsx:168
+#: packages/admin/src/components/PluginManager.tsx:357
 #: packages/admin/src/components/PluginSettings.tsx:75
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:161
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:191
@@ -2354,7 +2355,7 @@ msgid "Applies to every collection. Sections a collection doesn't use are skippe
 msgstr ""
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:611
-#: packages/admin/src/components/PortableTextEditor.tsx:5528
+#: packages/admin/src/components/PortableTextEditor.tsx:5547
 msgid "Apply"
 msgstr "החלה"
 
@@ -2362,8 +2363,8 @@ msgstr "החלה"
 msgid "Apply changes"
 msgstr "החלת השינויים"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3956
-#: packages/admin/src/components/PortableTextEditor.tsx:4767
+#: packages/admin/src/components/PortableTextEditor.tsx:3975
+#: packages/admin/src/components/PortableTextEditor.tsx:4786
 msgid "Apply link"
 msgstr "החלת קישור"
 
@@ -2427,7 +2428,7 @@ msgid "Are you sure you want to delete \"{0}\"? No stored values reference this 
 msgstr "האם למחוק את \"{0}\"? אין ערכים שמורים שמפנים לשדה הזה."
 
 #. placeholder {0}: deleteTarget.label
-#: packages/admin/src/components/ContentTypeList.tsx:263
+#: packages/admin/src/components/ContentTypeList.tsx:268
 msgid "Are you sure you want to delete \"{0}\"? This will also delete all content in this collection."
 msgstr "האם למחוק את \"{0}\"? פעולה זו תמחק גם את כל התוכן באוסף הזה."
 
@@ -2468,11 +2469,11 @@ msgstr "עוזרים שמחוברים דרך MCP צריכים אישור של מ
 msgid "Astro"
 msgstr "מסגרת Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5124
+#: packages/admin/src/components/ContentEditor.tsx:5129
 msgid "At least {min}"
 msgstr "לפחות {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5121
+#: packages/admin/src/components/ContentEditor.tsx:5126
 msgid "At most {max}"
 msgstr "לכל היותר {max}"
 
@@ -2530,15 +2531,15 @@ msgstr "כותב/ת"
 msgid "Author Mapping"
 msgstr "מיפוי כותבים/ות"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:230
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:307
 msgid "Authorization denied"
 msgstr "ההרשאה נדחתה"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:153
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:230
 msgid "Authorization failed"
 msgstr "ההרשאה נכשלה"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:296
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:374
 msgid "Authorize"
 msgstr "מתן הרשאה"
 
@@ -2546,7 +2547,7 @@ msgstr "מתן הרשאה"
 msgid "Authorize device"
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:209
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:286
 msgid "Authorize Device"
 msgstr "מתן הרשאה למכשיר"
 
@@ -2554,11 +2555,11 @@ msgstr "מתן הרשאה למכשיר"
 msgid "Authorized approvers"
 msgstr "מאשרים מורשים"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:296
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:374
 msgid "Authorizing..."
 msgstr "מתבצע אישור..."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:769
+#: packages/admin/src/components/RegistryPluginDetail.tsx:774
 #: packages/admin/src/components/RelationForm.tsx:386
 msgid "Authors"
 msgstr "כותבים/ות"
@@ -2637,7 +2638,7 @@ msgid "Avatar"
 msgstr "אווטאר"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:101
+#: packages/admin/src/locales/server.ts:111
 msgid "visualEditing.back"
 msgstr "חזרה"
 
@@ -2723,7 +2724,7 @@ msgstr "מספר גיבויים לשמירה"
 msgid "Bash"
 msgstr "שפת Bash"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:506
+#: packages/admin/src/components/PortableTextEditor.tsx:507
 msgid "Basic blocks"
 msgstr ""
 
@@ -2739,7 +2740,7 @@ msgstr "לפני שליחה:"
 msgid "Before you continue:"
 msgstr "לפני שתמשיכו:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5118
+#: packages/admin/src/components/ContentEditor.tsx:5123
 msgid "Between {min} and {max}"
 msgstr "בין {min} ל-{max}"
 
@@ -2791,8 +2792,8 @@ msgstr "חסמים"
 msgid "Blocks"
 msgstr "בלוקים"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3703
-#: packages/admin/src/components/PortableTextEditor.tsx:5297
+#: packages/admin/src/components/PortableTextEditor.tsx:3722
+#: packages/admin/src/components/PortableTextEditor.tsx:5316
 msgid "Bold"
 msgstr "מודגש"
 
@@ -2843,7 +2844,7 @@ msgstr "עיון בקבצים"
 msgid "Browse files to upload"
 msgstr "עיון בקבצים להעלאה"
 
-#: packages/admin/src/components/PluginManager.tsx:75
+#: packages/admin/src/components/PluginManager.tsx:76
 msgid "Browse the <0>registry</0> to install plugins."
 msgstr "עיינו ב<0>מאגר</0> כדי להתקין תוספים."
 
@@ -2856,17 +2857,17 @@ msgid "Build provenance verified"
 msgstr "מקור הבנייה אומת"
 
 #: packages/admin/src/components/editor/blockTypes.ts:93
-#: packages/admin/src/components/PortableTextEditor.tsx:549
-#: packages/admin/src/components/PortableTextEditor.tsx:5354
+#: packages/admin/src/components/PortableTextEditor.tsx:550
+#: packages/admin/src/components/PortableTextEditor.tsx:5373
 msgid "Bullet List"
 msgstr "רשימת תבליטים"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2470
+#: packages/admin/src/components/PortableTextEditor.tsx:2489
 msgid "button"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2451
-#: packages/admin/src/components/PortableTextEditor.tsx:2469
+#: packages/admin/src/components/PortableTextEditor.tsx:2470
+#: packages/admin/src/components/PortableTextEditor.tsx:2488
 msgid "Buttons"
 msgstr ""
 
@@ -2984,7 +2985,10 @@ msgstr ""
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:827
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:421
 #: packages/admin/src/components/EditorDraftPatchPreview.tsx:128
-#: packages/admin/src/components/editorial/MarginComments.tsx:738
+#: packages/admin/src/components/editorial/MarginComments.tsx:647
+#: packages/admin/src/components/editorial/MarginComments.tsx:648
+#: packages/admin/src/components/editorial/MarginComments.tsx:1087
+#: packages/admin/src/components/editorial/MarginComments.tsx:1088
 #: packages/admin/src/components/FieldEditor.tsx:1825
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
@@ -2993,10 +2997,10 @@ msgstr ""
 #: packages/admin/src/components/MenuEditor.tsx:664
 #: packages/admin/src/components/MenuEditor.tsx:895
 #: packages/admin/src/components/MenuList.tsx:238
-#: packages/admin/src/components/PortableTextEditor.tsx:1458
-#: packages/admin/src/components/PortableTextEditor.tsx:4738
-#: packages/admin/src/components/PortableTextEditor.tsx:4764
-#: packages/admin/src/components/PortableTextEditor.tsx:5512
+#: packages/admin/src/components/PortableTextEditor.tsx:1459
+#: packages/admin/src/components/PortableTextEditor.tsx:4757
+#: packages/admin/src/components/PortableTextEditor.tsx:4783
+#: packages/admin/src/components/PortableTextEditor.tsx:5531
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
 #: packages/admin/src/components/Redirects.tsx:306
 #: packages/admin/src/components/RelationDialog.tsx:72
@@ -3060,7 +3064,7 @@ msgstr "לא ניתן למחוק מקטעי ערכת עיצוב"
 msgid "Canonical URL"
 msgstr "URL קנוני"
 
-#: packages/admin/src/components/PluginManager.tsx:591
+#: packages/admin/src/components/PluginManager.tsx:607
 msgid "Capabilities"
 msgstr "הרשאות"
 
@@ -3109,8 +3113,8 @@ msgstr "התאים מוזגו"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:57
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:277
-#: packages/admin/src/components/PortableTextEditor.tsx:4264
-#: packages/admin/src/components/PortableTextEditor.tsx:4385
+#: packages/admin/src/components/PortableTextEditor.tsx:4283
+#: packages/admin/src/components/PortableTextEditor.tsx:4404
 msgid "Center"
 msgstr "מרכז"
 
@@ -3234,7 +3238,7 @@ msgstr ""
 msgid "Changed:"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:912
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Changelog"
 msgstr "יומן שינויים"
 
@@ -3262,7 +3266,7 @@ msgstr "תו בין כותרת העמוד לשם האתר (למשל, \"הפוס�
 msgid "Check and switch"
 msgstr "בדיקה ומעבר"
 
-#: packages/admin/src/components/PluginManager.tsx:213
+#: packages/admin/src/components/PluginManager.tsx:218
 msgid "Check for updates"
 msgstr "בדיקה אחר עדכונים"
 
@@ -3308,11 +3312,11 @@ msgstr "בדקו את האימייל שלכם"
 msgid "Checking {urlInput}..."
 msgstr "מתבצעת בדיקה של {urlInput}..."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:188
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:265
 msgid "Checking authentication..."
 msgstr "בדיקת אימות..."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:340
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:428
 msgid "Checking code..."
 msgstr "בדיקת הקוד..."
 
@@ -3524,7 +3528,7 @@ msgstr "ניקוי שהושלמו"
 msgid "Clear filters"
 msgstr "ניקוי מסננים"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4274
+#: packages/admin/src/components/PortableTextEditor.tsx:4293
 msgid "Clear formatting"
 msgstr ""
 
@@ -3575,7 +3579,7 @@ msgid "Click to copy"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:134
 msgid "visualEditing.close"
 msgstr ""
 
@@ -3630,15 +3634,15 @@ msgstr "סגירת הגדרות"
 msgid "Cloudflare's bot protection answered with a challenge page, so EmDash can't reach the EmDash Exporter API. Allow requests to /wp-json/emdash/v1/ (and ?rest_route=/emdash/v1/ on sites without pretty permalinks), for example with a WAF custom rule that skips bot protection, or pause bot protection during the migration, then try again."
 msgstr ""
 
-#: packages/admin/src/components/ContentTypeList.tsx:406
+#: packages/admin/src/components/ContentTypeList.tsx:411
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:41
 #: packages/admin/src/components/Redirects.tsx:836
 msgid "Code"
 msgstr "קוד"
 
 #: packages/admin/src/components/editor/blockTypes.ts:117
-#: packages/admin/src/components/PortableTextEditor.tsx:579
-#: packages/admin/src/components/PortableTextEditor.tsx:5396
+#: packages/admin/src/components/PortableTextEditor.tsx:580
+#: packages/admin/src/components/PortableTextEditor.tsx:5415
 msgid "Code Block"
 msgstr "בלוק קוד"
 
@@ -3650,8 +3654,8 @@ msgstr "פעולות בלוק קוד"
 msgid "Collapse all"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:574
-#: packages/admin/src/components/PluginManager.tsx:579
+#: packages/admin/src/components/PluginManager.tsx:590
+#: packages/admin/src/components/PluginManager.tsx:595
 msgid "Collapse details"
 msgstr "כיווץ פרטים"
 
@@ -3702,7 +3706,7 @@ msgid "Collections created:"
 msgstr "אוספים שנוצרו:"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4370
+#: packages/admin/src/components/PortableTextEditor.tsx:4389
 msgid "Column added after"
 msgstr "עמודה נוספה אחרי"
 
@@ -3718,7 +3722,7 @@ msgstr "רוחב העמודה הוקטן"
 msgid "Column width increased"
 msgstr "רוחב העמודה הוגדל"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2373
+#: packages/admin/src/components/PortableTextEditor.tsx:2392
 msgid "Column width resized"
 msgstr "רוחב העמודה שונה"
 
@@ -3741,7 +3745,7 @@ msgid "Comma-separated keywords for search."
 msgstr "מילות מפתח מופרדות בפסיקים לחיפוש."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.comment"
 msgstr ""
 
@@ -3751,26 +3755,26 @@ msgid "Comment"
 msgstr "תגובה"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:218
-#: packages/admin/src/components/editorial/MarginComments.tsx:498
-#: packages/admin/src/components/editorial/MarginComments.tsx:650
-#: packages/admin/src/components/editorial/MarginComments.tsx:652
-#: packages/admin/src/components/editorial/MarginComments.tsx:1091
-#: packages/admin/src/components/PortableTextEditor.tsx:3933
-#: packages/admin/src/components/PortableTextEditor.tsx:3995
+#: packages/admin/src/components/editorial/MarginComments.tsx:500
+#: packages/admin/src/components/editorial/MarginComments.tsx:660
+#: packages/admin/src/components/editorial/MarginComments.tsx:662
+#: packages/admin/src/components/editorial/MarginComments.tsx:1155
+#: packages/admin/src/components/PortableTextEditor.tsx:3952
+#: packages/admin/src/components/PortableTextEditor.tsx:4014
 msgctxt "editorial comment"
 msgid "Comment"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1044
+#: packages/admin/src/components/editorial/MarginComments.tsx:1107
 msgid "Comment actions"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:135
 msgid "visualEditing.commentDeleted"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1099
+#: packages/admin/src/components/editorial/MarginComments.tsx:1163
 msgid "Comment deleted"
 msgstr ""
 
@@ -3789,7 +3793,7 @@ msgid "Comment not saved"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:107
+#: packages/admin/src/locales/server.ts:117
 msgid "visualEditing.commentOnField"
 msgstr ""
 
@@ -3799,7 +3803,7 @@ msgid "Comment on {label}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:140
+#: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.commentOnSelection"
 msgstr ""
 
@@ -3808,7 +3812,7 @@ msgid "Comment on the whole field instead."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:106
+#: packages/admin/src/locales/server.ts:116
 msgid "visualEditing.commentOnEntry"
 msgstr ""
 
@@ -3817,14 +3821,14 @@ msgstr ""
 msgid "Comment reactions"
 msgstr "תגובות רגשיות לתגובות"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:802
+#: packages/admin/src/components/editorial/MarginComments.tsx:842
 msgid "Comment thread"
 msgstr ""
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:194
 #: packages/admin/src/components/ContentTypeEditor.tsx:702
-#: packages/admin/src/components/editorial/MarginComments.tsx:475
 #: packages/admin/src/components/editorial/MarginComments.tsx:477
+#: packages/admin/src/components/editorial/MarginComments.tsx:479
 #: packages/admin/src/components/settings/transfer/labels.ts:34
 #: packages/admin/src/components/settings/transfer/labels.ts:88
 #: packages/admin/src/components/Sidebar.tsx:514
@@ -3832,11 +3836,11 @@ msgstr ""
 msgid "Comments"
 msgstr "תגובות"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:511
+#: packages/admin/src/components/editorial/MarginComments.tsx:513
 msgid "Comments couldn’t be loaded"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:512
+#: packages/admin/src/components/editorial/MarginComments.tsx:514
 msgid "Comments couldn’t be refreshed"
 msgstr ""
 
@@ -3845,22 +3849,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "תגובות ממשתמשי CMS מחוברים מאושרות אוטומטית"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:117
+#: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.commentsOnField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:112
+#: packages/admin/src/locales/server.ts:122
 msgid "visualEditing.commentsOnFieldCount"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:116
+#: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.commentsOnEntry"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:108
+#: packages/admin/src/locales/server.ts:118
 msgid "visualEditing.commentsOnEntryCount"
 msgstr ""
 
@@ -4086,7 +4090,7 @@ msgid "Continue Import"
 msgstr "המשך ייבוא"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:203
-#: packages/admin/src/components/PortableTextEditor.tsx:5371
+#: packages/admin/src/components/PortableTextEditor.tsx:5390
 msgid "Continue numbering"
 msgstr "המשך מספור"
 
@@ -4189,11 +4193,11 @@ msgstr "העתקת מדיה"
 msgid "Could not add {singularLower}"
 msgstr "לא ניתן להוסיף {singularLower}"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:112
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:188
 msgid "Could not check this code"
 msgstr "לא ניתן לבדוק את הקוד הזה"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:346
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:434
 msgid "Could not check this code."
 msgstr "לא ניתן לבדוק את הקוד הזה."
 
@@ -4205,7 +4209,7 @@ msgstr "לא ניתן להעתיק אוטומטית. בחרו את ה-URL למע
 msgid "Could not create {singularLower}"
 msgstr "לא ניתן ליצור {singularLower}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3489
+#: packages/admin/src/components/PortableTextEditor.tsx:3508
 msgid "Could not insert section"
 msgstr "לא ניתן להוסיף מקטע"
 
@@ -4277,7 +4281,7 @@ msgstr "לא ניתן לזהות WordPress"
 msgid "Couldn’t join. Try again."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:4982
+#: packages/admin/src/components/ContentEditor.tsx:4987
 msgid "Couldn't load all references."
 msgstr "לא ניתן לטעון את כל הקישורים."
 
@@ -4290,8 +4294,8 @@ msgid "Couldn't load byline fields."
 msgstr "לא ניתן לטעון שדות קרדיט."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:132
-msgid "visualEditing.commentsLoadFailed"
+#: packages/admin/src/locales/server.ts:141
+msgid "visualEditing.commentsLoadFailedReload"
 msgstr ""
 
 #: packages/admin/src/components/ContentPickerModal.tsx:280
@@ -4355,7 +4359,7 @@ msgid "Couldn't save your sidebars"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:136
+#: packages/admin/src/locales/server.ts:145
 msgid "visualEditing.commentActionFailed"
 msgstr ""
 
@@ -4425,7 +4429,7 @@ msgstr "יצירת {singularLower}"
 msgid "Create a block type before adding a blocks field."
 msgstr "צרו סוג בלוק לפני הוספת שדה בלוקים."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:550
+#: packages/admin/src/components/PortableTextEditor.tsx:551
 msgid "Create a bullet list"
 msgstr "יצירת רשימת תבליטים"
 
@@ -4438,7 +4442,7 @@ msgstr "יצירת {0} חדש"
 msgid "Create a new {singularLabel}"
 msgstr "יצירת {singularLabel} חדש"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:560
+#: packages/admin/src/components/PortableTextEditor.tsx:561
 msgid "Create a numbered list"
 msgstr "יצירת רשימה ממוספרת"
 
@@ -4741,7 +4745,7 @@ msgid "Dark mode variant"
 msgstr "גרסה למצב כהה"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:135
-#: packages/admin/src/components/ContentTypeList.tsx:408
+#: packages/admin/src/components/ContentTypeList.tsx:413
 #: packages/admin/src/components/Dashboard.tsx:81
 #: packages/admin/src/components/Shell.tsx:91
 #: packages/admin/src/components/Sidebar.tsx:476
@@ -4788,7 +4792,7 @@ msgstr "טווח תאריכים"
 msgid "Decimal number"
 msgstr "מספר עשרוני"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:843
+#: packages/admin/src/components/RegistryPluginDetail.tsx:848
 msgid "Declared permissions"
 msgstr "הרשאות מוצהרות"
 
@@ -4796,7 +4800,7 @@ msgstr "הרשאות מוצהרות"
 msgid "Decrease column width"
 msgstr "הקטנת רוחב עמודה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2479
+#: packages/admin/src/components/PortableTextEditor.tsx:2498
 msgctxt "button style"
 msgid "Default"
 msgstr ""
@@ -4845,13 +4849,13 @@ msgstr "מוגדר בקוד"
 #: packages/admin/src/components/comments/CommentInbox.tsx:463
 #: packages/admin/src/components/comments/CommentInbox.tsx:489
 #: packages/admin/src/components/ContentTypeEditor.tsx:908
-#: packages/admin/src/components/ContentTypeList.tsx:266
-#: packages/admin/src/components/ContentTypeList.tsx:393
+#: packages/admin/src/components/ContentTypeList.tsx:271
+#: packages/admin/src/components/ContentTypeList.tsx:398
 #: packages/admin/src/components/editor/BlockMenu.tsx:244
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:392
-#: packages/admin/src/components/editorial/MarginComments.tsx:940
-#: packages/admin/src/components/editorial/MarginComments.tsx:957
-#: packages/admin/src/components/editorial/MarginComments.tsx:1065
+#: packages/admin/src/components/editorial/MarginComments.tsx:988
+#: packages/admin/src/components/editorial/MarginComments.tsx:1005
+#: packages/admin/src/components/editorial/MarginComments.tsx:1128
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1910
 #: packages/admin/src/components/MediaFolderDialog.tsx:198
@@ -4888,7 +4892,7 @@ msgstr "למחוק את „{0}“?"
 #. placeholder {0}: archive.name
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
-#: packages/admin/src/components/ContentTypeList.tsx:390
+#: packages/admin/src/components/ContentTypeList.tsx:395
 #: packages/admin/src/components/RelationList.tsx:236
 #: packages/admin/src/components/RelationsPanel.tsx:212
 #: packages/admin/src/components/Sections.tsx:539
@@ -4958,8 +4962,8 @@ msgstr "מחיקת עמודה"
 msgid "Delete columns"
 msgstr "מחיקת עמודות"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:955
-#: packages/admin/src/components/editorial/MarginComments.tsx:1065
+#: packages/admin/src/components/editorial/MarginComments.tsx:1003
+#: packages/admin/src/components/editorial/MarginComments.tsx:1128
 msgid "Delete comment"
 msgstr ""
 
@@ -4967,7 +4971,7 @@ msgstr ""
 msgid "Delete Comment?"
 msgstr "למחוק תגובה?"
 
-#: packages/admin/src/components/ContentTypeList.tsx:260
+#: packages/admin/src/components/ContentTypeList.tsx:265
 msgid "Delete Content Type?"
 msgstr "למחוק סוג תוכן?"
 
@@ -4991,7 +4995,7 @@ msgstr "מחיקת תיקייה"
 msgid "Delete gallery"
 msgstr "מחיקת גלריה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4833
+#: packages/admin/src/components/PortableTextEditor.tsx:4852
 msgid "Delete image"
 msgstr "מחיקת תמונה"
 
@@ -5059,8 +5063,8 @@ msgstr "מחיקת טקסונומיה"
 msgid "Delete Taxonomy"
 msgstr "מחיקת טקסונומיה"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:938
-#: packages/admin/src/components/editorial/MarginComments.tsx:1074
+#: packages/admin/src/components/editorial/MarginComments.tsx:986
+#: packages/admin/src/components/editorial/MarginComments.tsx:1137
 msgid "Delete thread"
 msgstr ""
 
@@ -5087,11 +5091,11 @@ msgid "Deleted {name}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.deletedUser"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1011
+#: packages/admin/src/components/editorial/MarginComments.tsx:1059
 msgid "Deleted user"
 msgstr ""
 
@@ -5111,9 +5115,9 @@ msgstr "מחיקת \"{0}\" תסיר גם {1, plural, one {ערך שמור אחד
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
 #: packages/admin/src/components/ContentList.tsx:1860
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
-#: packages/admin/src/components/ContentTypeList.tsx:267
-#: packages/admin/src/components/editorial/MarginComments.tsx:941
-#: packages/admin/src/components/editorial/MarginComments.tsx:958
+#: packages/admin/src/components/ContentTypeList.tsx:272
+#: packages/admin/src/components/editorial/MarginComments.tsx:989
+#: packages/admin/src/components/editorial/MarginComments.tsx:1006
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1911
 #: packages/admin/src/components/MediaFolderDialog.tsx:219
@@ -5162,7 +5166,7 @@ msgstr "להוריד הרשאת משתמש?"
 msgid "Demoting..."
 msgstr "בהורדת הרשאה..."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:304
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:392
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:108
 msgid "Deny"
 msgstr "דחייה"
@@ -5172,12 +5176,12 @@ msgid "Descending"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:93
+#: packages/admin/src/locales/server.ts:103
 msgid "visualEditing.altTextPlaceholder"
 msgstr "תיאור התמונה"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:523
-#: packages/admin/src/components/PortableTextEditor.tsx:4727
+#: packages/admin/src/components/PortableTextEditor.tsx:4746
 msgid "Describe the image"
 msgstr "תיאור התמונה"
 
@@ -5199,7 +5203,7 @@ msgid "Describe what this section is for..."
 msgstr "תארו למה משמש המקטע הזה..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:909
+#: packages/admin/src/components/RegistryPluginDetail.tsx:914
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:511
@@ -5219,11 +5223,11 @@ msgid "Destination path"
 msgstr "נתיב יעד"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:309
-#: packages/admin/src/components/PluginManager.tsx:636
+#: packages/admin/src/components/PluginManager.tsx:652
 msgid "Destructive"
 msgstr "הרסנית"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:825
+#: packages/admin/src/components/editorial/MarginComments.tsx:865
 msgid "Detached"
 msgstr ""
 
@@ -5232,11 +5236,11 @@ msgstr ""
 msgid "Details"
 msgstr "פרטים"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:219
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:296
 msgid "Device authorized"
 msgstr "המכשיר מורשה"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:260
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:337
 msgid "Device code"
 msgstr "קוד מכשיר"
 
@@ -5268,11 +5272,11 @@ msgstr "ממדים:"
 msgid "Disable"
 msgstr "השבתה"
 
-#: packages/admin/src/components/PluginManager.tsx:568
+#: packages/admin/src/components/PluginManager.tsx:583
 msgid "Disable plugin"
 msgstr "השבתת תוסף"
 
-#: packages/admin/src/components/PluginManager.tsx:626
+#: packages/admin/src/components/PluginManager.tsx:642
 msgid "Disable plugin MCP tools"
 msgstr "השבתת כלי MCP של תוסף"
 
@@ -5289,14 +5293,14 @@ msgstr "השבתת משתמש"
 msgid "Disable User?"
 msgstr "להשבית משתמש?"
 
-#: packages/admin/src/components/PluginManager.tsx:461
+#: packages/admin/src/components/PluginManager.tsx:475
 #: packages/admin/src/components/Redirects.tsx:722
 #: packages/admin/src/components/users/UserDetail.tsx:205
 #: packages/admin/src/components/users/UserList.tsx:179
 msgid "Disabled"
 msgstr "מושבת"
 
-#: packages/admin/src/components/PluginManager.tsx:688
+#: packages/admin/src/components/PluginManager.tsx:704
 msgid "Disabled:"
 msgstr "מושבת:"
 
@@ -5339,7 +5343,7 @@ msgstr "בביטול..."
 #: packages/admin/src/components/CoreUpdateBanner.tsx:76
 #: packages/admin/src/components/Dashboard.tsx:279
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
-#: packages/admin/src/components/editorial/MarginComments.tsx:541
+#: packages/admin/src/components/editorial/MarginComments.tsx:543
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:282
 msgid "Dismiss"
 msgstr "סגירה"
@@ -5357,11 +5361,11 @@ msgstr "סגירת הצעת הייבוא"
 msgid "Dismiss save error"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3510
+#: packages/admin/src/components/PortableTextEditor.tsx:3529
 msgid "Dismiss section error"
 msgstr "סגירת שגיאת מקטע"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3477
+#: packages/admin/src/components/PortableTextEditor.tsx:3496
 msgid "Dismiss table paste error"
 msgstr "סגירת שגיאת הדבקת טבלה"
 
@@ -5403,7 +5407,7 @@ msgid "Distribute columns evenly"
 msgstr "חלוקת עמודות באופן שווה"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:49
-#: packages/admin/src/components/PortableTextEditor.tsx:589
+#: packages/admin/src/components/PortableTextEditor.tsx:590
 msgid "Divider"
 msgstr "מפריד"
 
@@ -5504,7 +5508,7 @@ msgstr "הורדת חבילה"
 msgid "Download package fetches the export file by file and checks each one, so it works for sites of any size. Download as one file asks the server for a single archive, which is quicker for small sites but can fail for large sites on Cloudflare Workers."
 msgstr "הורדת חבילה מורידה את הייצוא קובץ אחר קובץ ובודקת כל אחד מהם, כך שהיא עובדת באתרים בכל גודל. הורדה כקובץ אחד מבקשת מהשרת ארכיון יחיד, מה שמהיר יותר באתרים קטנים אבל עלול להיכשל באתרים גדולים ב-Cloudflare Workers."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:572
+#: packages/admin/src/components/RegistryPluginDetail.tsx:577
 msgid "Download SBOM"
 msgstr "הורדת SBOM"
 
@@ -5525,7 +5529,7 @@ msgid "Downloading the package"
 msgstr "מתבצעת הורדת החבילה"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:80
+#: packages/admin/src/locales/server.ts:90
 msgid "visualEditing.draft"
 msgstr "טיוטה"
 
@@ -5569,7 +5573,7 @@ msgstr "גררו ושחררו או לחצו לעיון (.xml)"
 msgid "Drag here to add"
 msgstr "גררו לכאן להוספה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1836
+#: packages/admin/src/components/PortableTextEditor.tsx:1837
 msgid "Drag to reorder"
 msgstr "גררו לשינוי סדר"
 
@@ -5579,6 +5583,10 @@ msgstr "גררו לשינוי סדר"
 #: packages/admin/src/components/Widgets.tsx:874
 msgid "Drag to reorder {0}"
 msgstr "גררו לשינוי סדר של {0}"
+
+#: packages/admin/src/components/ContentTypeList.tsx:258
+msgid "Drag to set the default order in the sidebar."
+msgstr ""
 
 #: packages/admin/src/components/Widgets.tsx:781
 msgid "Drag widgets here to add them"
@@ -5676,10 +5684,10 @@ msgid "Earliest saved version"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1656
-#: packages/admin/src/components/ContentTypeList.tsx:382
+#: packages/admin/src/components/ContentTypeList.tsx:387
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
-#: packages/admin/src/components/editorial/MarginComments.tsx:1056
+#: packages/admin/src/components/editorial/MarginComments.tsx:1119
 #: packages/admin/src/components/MenuCard.tsx:59
 #: packages/admin/src/components/MenuEditor.tsx:786
 #: packages/admin/src/components/Redirects.tsx:530
@@ -5696,8 +5704,8 @@ msgstr "עריכה"
 #. placeholder {0}: block?.label || ""
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
-#: packages/admin/src/components/ContentTypeList.tsx:379
-#: packages/admin/src/components/PortableTextEditor.tsx:1400
+#: packages/admin/src/components/ContentTypeList.tsx:384
+#: packages/admin/src/components/PortableTextEditor.tsx:1401
 #: packages/admin/src/components/RelationFormPanel.tsx:128
 #: packages/admin/src/components/RelationList.tsx:183
 #: packages/admin/src/components/RelationsPanel.tsx:203
@@ -5751,11 +5759,11 @@ msgstr "עריכת שדה קרדיט"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4821
+#: packages/admin/src/components/PortableTextEditor.tsx:4840
 msgid "Edit caption"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1090
+#: packages/admin/src/components/editorial/MarginComments.tsx:1154
 msgid "Edit comment"
 msgstr ""
 
@@ -5800,10 +5808,10 @@ msgstr "עריכת תמונה"
 msgid "Edit image {0}"
 msgstr "עריכת תמונה {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3982
-#: packages/admin/src/components/PortableTextEditor.tsx:4105
-#: packages/admin/src/components/PortableTextEditor.tsx:4814
-#: packages/admin/src/components/PortableTextEditor.tsx:5262
+#: packages/admin/src/components/PortableTextEditor.tsx:4001
+#: packages/admin/src/components/PortableTextEditor.tsx:4124
+#: packages/admin/src/components/PortableTextEditor.tsx:4833
+#: packages/admin/src/components/PortableTextEditor.tsx:5281
 msgid "Edit link"
 msgstr "עריכת קישור"
 
@@ -5829,7 +5837,7 @@ msgid "Edit menu items"
 msgstr "עריכת פריטי תפריט"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:77
+#: packages/admin/src/locales/server.ts:87
 msgid "visualEditing.editMode"
 msgstr "מצב עריכה חזותית"
 
@@ -5921,7 +5929,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "העריכה באתר הזה מושהית עד שהייבוא יסתיים."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:68
+#: packages/admin/src/locales/server.ts:78
 msgid "visualEditing.sessionExpired"
 msgstr "פג תוקף הפעלת העריכה החזותית"
 
@@ -6031,11 +6039,11 @@ msgid "Embed"
 msgstr ""
 
 #. placeholder {0}: block.label
-#: packages/admin/src/components/PortableTextEditor.tsx:2583
+#: packages/admin/src/components/PortableTextEditor.tsx:2602
 msgid "Embed a {0}"
 msgstr "הטמעת {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:633
+#: packages/admin/src/components/PortableTextEditor.tsx:634
 msgid "Embed a page from another site"
 msgstr "הטמעת דף מאתר אחר"
 
@@ -6047,7 +6055,7 @@ msgstr "קוד הטמעה"
 msgid "Embedded content"
 msgstr "תוכן מוטמע"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:509
+#: packages/admin/src/components/PortableTextEditor.tsx:510
 msgid "Embeds"
 msgstr "הטמעות"
 
@@ -6135,11 +6143,11 @@ msgstr "הפעלת תגובות"
 msgid "Enable full-text search on this collection"
 msgstr "הפעלת חיפוש טקסט מלא באוסף זה"
 
-#: packages/admin/src/components/PluginManager.tsx:568
+#: packages/admin/src/components/PluginManager.tsx:583
 msgid "Enable plugin"
 msgstr "הפעלת תוסף"
 
-#: packages/admin/src/components/PluginManager.tsx:627
+#: packages/admin/src/components/PluginManager.tsx:643
 msgid "Enable plugin MCP tools"
 msgstr "הפעלת כלי MCP של תוסף"
 
@@ -6205,7 +6213,7 @@ msgstr ""
 msgid "Enter a full URL that starts with https:// or http://."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1212
+#: packages/admin/src/components/PortableTextEditor.tsx:1213
 msgid "Enter a full URL, such as https://example.com."
 msgstr ""
 
@@ -6232,15 +6240,15 @@ msgstr ""
 msgid "Enter a name."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1197
+#: packages/admin/src/components/PortableTextEditor.tsx:1198
 msgid "Enter a number between {min} and {max}."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1199
+#: packages/admin/src/components/PortableTextEditor.tsx:1200
 msgid "Enter a number of {max} or less."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1198
+#: packages/admin/src/components/PortableTextEditor.tsx:1199
 msgid "Enter a number of {min} or more."
 msgstr ""
 
@@ -6303,7 +6311,7 @@ msgid "Enter a valid time"
 msgstr ""
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5172
+#: packages/admin/src/components/ContentEditor.tsx:5177
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "הזינו URL תקין (למשל, https://example.com)"
 
@@ -6336,19 +6344,23 @@ msgstr "הזינו אישורים ידנית"
 msgid "Enter email"
 msgstr "הזנת אימייל"
 
-#: packages/admin/src/components/ContentEditor.tsx:4323
-msgid "Enter markdown content..."
-msgstr "הזינו תוכן markdown..."
-
 #: packages/admin/src/components/users/UserDetail.tsx:153
 msgid "Enter name"
 msgstr "הזנת שם"
+
+#: packages/admin/src/components/ContentEditor.tsx:4328
+msgid "Enter plain text..."
+msgstr ""
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:287
 msgid "Enter SMTP password"
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:210
+#: packages/admin/src/components/ContentEditor.tsx:4109
+msgid "Enter text..."
+msgstr ""
+
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:287
 msgid "Enter the code from your terminal"
 msgstr "הזינו את הקוד מהמסוף שלכם"
 
@@ -6358,7 +6370,7 @@ msgstr "הזינו את הדומיין למטה. EmDash בודק שהוא מגי
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:127
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:136
-#: packages/admin/src/components/PortableTextEditor.tsx:1443
+#: packages/admin/src/components/PortableTextEditor.tsx:1444
 msgid "Enter URL..."
 msgstr "הזינו URL..."
 
@@ -6421,7 +6433,7 @@ msgstr "שגיאה בשמירת מקטע"
 msgid "Error updating widget"
 msgstr "שגיאה בעדכון וידג׳ט"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1133
+#: packages/admin/src/components/PortableTextEditor.tsx:1134
 msgid "esc"
 msgstr ""
 
@@ -6445,11 +6457,11 @@ msgstr "כל מקום שמשתמש בתמונה זו יתעדכן לגרסה ה�
 msgid "Every place using this image will update to the selected version."
 msgstr "כל מקום שמשתמש בתמונה זו יתעדכן לגרסה שנבחרה."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:680
+#: packages/admin/src/components/RegistryPluginDetail.tsx:685
 msgid "Every published release of this plugin has been withdrawn or could not be verified. Check back later, or contact the publisher."
 msgstr "כל גרסה שפורסמה של תוסף זה הוסרה או שלא ניתן לאמת אותה. בדקו שוב מאוחר יותר או צרו קשר עם המפרסם."
 
-#: packages/admin/src/components/ContentTypeList.tsx:281
+#: packages/admin/src/components/ContentTypeList.tsx:286
 msgid "Every relationship this content type takes part in goes too:"
 msgstr "כל קשר שסוג התוכן הזה משתתף בו יימחק גם הוא:"
 
@@ -6486,8 +6498,8 @@ msgstr "קיים"
 msgid "Expand all"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:574
-#: packages/admin/src/components/PluginManager.tsx:579
+#: packages/admin/src/components/PluginManager.tsx:590
+#: packages/admin/src/components/PluginManager.tsx:595
 msgid "Expand details"
 msgstr "הרחבת פרטים"
 
@@ -6853,7 +6865,7 @@ msgstr "מחיקת אזור וידג׳טים נכשלה"
 msgid "Failed to deny request"
 msgstr "דחיית הבקשה נכשלה"
 
-#: packages/admin/src/components/PluginManager.tsx:162
+#: packages/admin/src/components/PluginManager.tsx:167
 #: packages/admin/src/lib/api/plugins.ts:161
 msgid "Failed to disable plugin"
 msgstr "השבתת תוסף נכשלה"
@@ -6899,7 +6911,7 @@ msgstr ""
 msgid "Failed to email users"
 msgstr "שליחת האימייל למשתמשים נכשלה"
 
-#: packages/admin/src/components/PluginManager.tsx:143
+#: packages/admin/src/components/PluginManager.tsx:148
 #: packages/admin/src/lib/api/plugins.ts:147
 msgid "Failed to enable plugin"
 msgstr "הפעלת תוסף נכשלה"
@@ -7291,7 +7303,7 @@ msgid "Failed to load imports"
 msgstr "טעינת הייבואים נכשלה"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:104
+#: packages/admin/src/locales/server.ts:114
 msgid "visualEditing.mediaLoadFailed"
 msgstr "טעינת המדיה נכשלה"
 
@@ -7308,7 +7320,7 @@ msgid "Failed to load plugin settings"
 msgstr "טעינת הגדרות תוסף נכשלה"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/PluginManager.tsx:191
+#: packages/admin/src/components/PluginManager.tsx:196
 msgid "Failed to load plugins: {0}"
 msgstr "טעינת תוספים נכשלה: {0}"
 
@@ -7625,7 +7637,7 @@ msgstr ""
 msgid "Failed to update menu item"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:342
+#: packages/admin/src/components/PluginManager.tsx:356
 #: packages/admin/src/lib/api/marketplace.ts:373
 #: packages/admin/src/lib/api/registry.ts:878
 msgid "Failed to update plugin"
@@ -7703,7 +7715,7 @@ msgstr "אימות תוסף נכשל"
 msgid "Failed to verify registration"
 msgstr "אימות ההרשמה נכשל"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:911
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 msgid "FAQ"
 msgstr "שאלות נפוצות"
 
@@ -7799,16 +7811,16 @@ msgstr "לא ניתן לשנות את שם הקובץ לאחר ההעלאה"
 msgid "Files upload as soon as you add them."
 msgstr "הקבצים מועלים מיד לאחר הוספתם."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2481
+#: packages/admin/src/components/PortableTextEditor.tsx:2500
 msgctxt "button style"
 msgid "Fill"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1215
+#: packages/admin/src/components/PortableTextEditor.tsx:1216
 msgid "Fill in at least one field."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1403
+#: packages/admin/src/components/PortableTextEditor.tsx:1404
 msgid "Fill in what this block shows."
 msgstr ""
 
@@ -7978,7 +7990,7 @@ msgstr "לייבוא מלא הכולל טיוטות וכל התוכן, ייצא�
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "לחוויית הייבוא הטובה ביותר, התקינו את תוסף <0>EmDash Exporter</0> באתר ה-WordPress שלכם."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3919
+#: packages/admin/src/components/PortableTextEditor.tsx:3938
 msgid "Format selection"
 msgstr ""
 
@@ -8026,7 +8038,7 @@ msgstr "גישת ניהול מלאה"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:47
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:235
-#: packages/admin/src/components/PortableTextEditor.tsx:2531
+#: packages/admin/src/components/PortableTextEditor.tsx:2550
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:437
 msgid "Gallery"
 msgstr "גלריה"
@@ -8086,7 +8098,7 @@ msgstr ""
 msgid "Go live {countdown}"
 msgstr "יתפרסמו {countdown}"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:905
+#: packages/admin/src/components/editorial/MarginComments.tsx:833
 msgid "Go to block"
 msgstr ""
 
@@ -8099,7 +8111,7 @@ msgstr "מעבר ללוח הבקרה"
 msgid "Go to sign-in"
 msgstr "מעבר להתחברות"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:905
+#: packages/admin/src/components/editorial/MarginComments.tsx:834
 msgid "Go to text"
 msgstr ""
 
@@ -8192,37 +8204,37 @@ msgstr "כותרות"
 
 #: packages/admin/src/components/editor/blockTypes.ts:85
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:33
-#: packages/admin/src/components/PortableTextEditor.tsx:544
+#: packages/admin/src/components/PortableTextEditor.tsx:545
 msgid "Heading 1"
 msgstr "כותרת 1"
 
 #: packages/admin/src/components/editor/blockTypes.ts:86
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:34
-#: packages/admin/src/components/PortableTextEditor.tsx:545
+#: packages/admin/src/components/PortableTextEditor.tsx:546
 msgid "Heading 2"
 msgstr "כותרת 2"
 
 #: packages/admin/src/components/editor/blockTypes.ts:87
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:35
-#: packages/admin/src/components/PortableTextEditor.tsx:546
+#: packages/admin/src/components/PortableTextEditor.tsx:547
 msgid "Heading 3"
 msgstr "כותרת 3"
 
 #: packages/admin/src/components/editor/blockTypes.ts:88
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:36
-#: packages/admin/src/components/PortableTextEditor.tsx:615
+#: packages/admin/src/components/PortableTextEditor.tsx:616
 msgid "Heading 4"
 msgstr "כותרת 4"
 
 #: packages/admin/src/components/editor/blockTypes.ts:89
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:37
-#: packages/admin/src/components/PortableTextEditor.tsx:616
+#: packages/admin/src/components/PortableTextEditor.tsx:617
 msgid "Heading 5"
 msgstr "כותרת 5"
 
 #: packages/admin/src/components/editor/blockTypes.ts:90
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:38
-#: packages/admin/src/components/PortableTextEditor.tsx:617
+#: packages/admin/src/components/PortableTextEditor.tsx:618
 msgid "Heading 6"
 msgstr "כותרת 6"
 
@@ -8271,7 +8283,7 @@ msgstr "הסתרה מהניווט"
 msgid "Hide from search engines"
 msgstr "הסתרה ממנועי חיפוש"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:487
+#: packages/admin/src/components/editorial/MarginComments.tsx:489
 msgid "Hide resolved"
 msgstr ""
 
@@ -8285,7 +8297,7 @@ msgid "Hide token"
 msgstr "הסתרת אסימון"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:79
+#: packages/admin/src/locales/server.ts:89
 msgid "visualEditing.hideToolbar"
 msgstr "הסתרת סרגל עריכה חזותית"
 
@@ -8306,7 +8318,7 @@ msgstr "כניסות"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "החזיקו פריט בזמן שמישהו עורך אותו ודחו כותבים/ות אחרים"
 
-#: packages/admin/src/components/ContentEditor.tsx:4556
+#: packages/admin/src/components/ContentEditor.tsx:4561
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "מכיל מזהה פריט. הגדירו אוסף יעד תחת סוגי תוכן כדי לבחור פריטים במקום זאת."
 
@@ -8318,11 +8330,11 @@ msgstr "בית"
 msgid "Homepage"
 msgstr "דף הבית"
 
-#: packages/admin/src/components/PluginManager.tsx:500
+#: packages/admin/src/components/PluginManager.tsx:514
 msgid "Hooks"
 msgstr "Hooks של תוסף"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2462
+#: packages/admin/src/components/PortableTextEditor.tsx:2481
 msgid "Horizontal"
 msgstr ""
 
@@ -8363,7 +8375,7 @@ msgstr "כיצד ליצור סיסמת יישום"
 #: packages/admin/src/components/editor/BlockMenu.tsx:50
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:38
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:51
-#: packages/admin/src/components/PortableTextEditor.tsx:622
+#: packages/admin/src/components/PortableTextEditor.tsx:623
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:502
 msgid "HTML"
 msgstr "HTML"
@@ -8443,7 +8455,7 @@ msgid "If you didn't request this, you can safely ignore this email."
 msgstr "אם לא ביקשתם זאת, אפשר פשוט להתעלם מהאימייל הזה."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:51
-#: packages/admin/src/components/PortableTextEditor.tsx:632
+#: packages/admin/src/components/PortableTextEditor.tsx:633
 msgid "Iframe"
 msgstr "Iframe"
 
@@ -8452,14 +8464,14 @@ msgid "Iframe block options"
 msgstr "אפשרויות בלוק Iframe"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:90
+#: packages/admin/src/locales/server.ts:100
 msgid "visualEditing.image"
 msgstr "תמונה"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
 #: packages/admin/src/components/FieldEditor.tsx:711
 #: packages/admin/src/components/FieldEditor.tsx:1708
-#: packages/admin/src/components/PortableTextEditor.tsx:2518
+#: packages/admin/src/components/PortableTextEditor.tsx:2537
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
 msgid "Image"
@@ -8481,7 +8493,7 @@ msgstr "תמונה {0}"
 msgid "Image actions"
 msgstr "פעולות תמונה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4692
+#: packages/admin/src/components/PortableTextEditor.tsx:4711
 msgid "Image controls"
 msgstr "פקדי תמונה"
 
@@ -8489,7 +8501,7 @@ msgstr "פקדי תמונה"
 msgid "Image from media library"
 msgstr "תמונה מספריית המדיה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5260
+#: packages/admin/src/components/PortableTextEditor.tsx:5279
 msgid "Image link"
 msgstr "קישור התמונה"
 
@@ -8511,7 +8523,7 @@ msgid "Image replaced."
 msgstr "התמונה הוחלפה."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:392
-#: packages/admin/src/components/PortableTextEditor.tsx:4826
+#: packages/admin/src/components/PortableTextEditor.tsx:4845
 msgid "Image settings"
 msgstr "הגדרות תמונה"
 
@@ -8723,7 +8735,7 @@ msgid "Index existing content and keep Used in results up to date."
 msgstr "אנדקסו תוכן קיים ושמרו את תוצאות השימוש במדיה מעודכנות."
 
 #: packages/admin/src/components/FieldEditor.tsx:1215
-#: packages/admin/src/components/RegistryPluginDetail.tsx:588
+#: packages/admin/src/components/RegistryPluginDetail.tsx:593
 msgid "Indexed"
 msgstr "מאונדקס"
 
@@ -8743,54 +8755,54 @@ msgstr "בתוך הדף"
 msgid "Inline blocks use your site's styles. Your site removes scripts, style tags and style attributes, and empties iframes other than YouTube and Vimeo."
 msgstr "בלוקים בתוך הדף מקבלים את העיצוב של האתר. האתר מסיר סקריפטים, תגי style ומאפייני style, ומרוקן כל iframe שאינו של YouTube או Vimeo."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3707
-#: packages/admin/src/components/PortableTextEditor.tsx:5329
+#: packages/admin/src/components/PortableTextEditor.tsx:3726
+#: packages/admin/src/components/PortableTextEditor.tsx:5348
 msgid "Inline Code"
 msgstr "קוד בתוך שורה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1460
+#: packages/admin/src/components/PortableTextEditor.tsx:1461
 msgid "Insert"
 msgstr ""
 
 #. placeholder {0}: block?.label || ""
-#: packages/admin/src/components/PortableTextEditor.tsx:1400
+#: packages/admin/src/components/PortableTextEditor.tsx:1401
 msgid "Insert {0}"
 msgstr "הוספת {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:570
+#: packages/admin/src/components/PortableTextEditor.tsx:571
 msgid "Insert a blockquote"
 msgstr "הוספת ציטוט בלוק"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:580
+#: packages/admin/src/components/PortableTextEditor.tsx:581
 msgid "Insert a code block"
 msgstr "הוספת בלוק קוד"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:590
+#: packages/admin/src/components/PortableTextEditor.tsx:591
 msgid "Insert a horizontal rule"
 msgstr "הוספת קו אופקי"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2562
+#: packages/admin/src/components/PortableTextEditor.tsx:2581
 msgid "Insert a reusable section"
 msgstr "הוספת מקטע לשימוש חוזר"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:608
+#: packages/admin/src/components/PortableTextEditor.tsx:609
 msgid "Insert a table"
 msgstr "הוספת טבלה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2519
+#: packages/admin/src/components/PortableTextEditor.tsx:2538
 msgid "Insert an image"
 msgstr "הוספת תמונה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2532
+#: packages/admin/src/components/PortableTextEditor.tsx:2551
 msgid "Insert an image gallery"
 msgstr "הוספת גלריית תמונות"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1029
+#: packages/admin/src/components/PortableTextEditor.tsx:1030
 msgid "Insert block"
 msgstr "הוספת בלוק"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5276
-#: packages/admin/src/components/PortableTextEditor.tsx:5286
+#: packages/admin/src/components/PortableTextEditor.tsx:5295
+#: packages/admin/src/components/PortableTextEditor.tsx:5305
 msgid "Insert block after current block"
 msgstr "הוספת בלוק אחרי הבלוק הנוכחי"
 
@@ -8798,12 +8810,12 @@ msgstr "הוספת בלוק אחרי הבלוק הנוכחי"
 msgid "Insert block below"
 msgstr "הוספת בלוק מתחת"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5410
+#: packages/admin/src/components/PortableTextEditor.tsx:5429
 msgid "Insert HTML"
 msgstr "הוספת HTML"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3613
-#: packages/admin/src/components/PortableTextEditor.tsx:5403
+#: packages/admin/src/components/PortableTextEditor.tsx:3632
+#: packages/admin/src/components/PortableTextEditor.tsx:5422
 msgid "Insert image"
 msgstr "הוספת תמונה"
 
@@ -8819,7 +8831,7 @@ msgstr "הוספת פסקה אחרי"
 msgid "Insert paragraph before"
 msgstr "הוספת פסקה לפני"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:623
+#: packages/admin/src/components/PortableTextEditor.tsx:624
 msgid "Insert raw HTML"
 msgstr "הוספת HTML גולמי"
 
@@ -8832,7 +8844,7 @@ msgstr "הוספת מקטע"
 msgid "Insert table"
 msgstr "הוספת טבלה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3627
+#: packages/admin/src/components/PortableTextEditor.tsx:3646
 msgid "Insert video"
 msgstr ""
 
@@ -8841,7 +8853,7 @@ msgid "Instagram"
 msgstr "אינסטגרם"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:214
-#: packages/admin/src/components/RegistryPluginDetail.tsx:641
+#: packages/admin/src/components/RegistryPluginDetail.tsx:646
 msgid "Install"
 msgstr "התקנה"
 
@@ -8853,7 +8865,7 @@ msgstr "ההתקנה נחסמה"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "התקינו את תוסף EmDash Exporter באתר ה-WordPress שלכם וצרו מפתח תחת כלים ← EmDash Migration."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:910
+#: packages/admin/src/components/RegistryPluginDetail.tsx:915
 msgid "Installation"
 msgstr "התקנה"
 
@@ -8864,16 +8876,16 @@ msgstr "ההתקנה אינה זמינה."
 #: packages/admin/src/components/MarketplaceBrowse.tsx:263
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:195
 #: packages/admin/src/components/RegistryBrowse.tsx:234
-#: packages/admin/src/components/RegistryPluginDetail.tsx:626
+#: packages/admin/src/components/RegistryPluginDetail.tsx:631
 msgid "Installed"
 msgstr "מותקן"
 
 #. placeholder {0}: plugin.marketplaceVersion || plugin.version
-#: packages/admin/src/components/PluginManager.tsx:655
+#: packages/admin/src/components/PluginManager.tsx:671
 msgid "Installed from marketplace (v{0})"
 msgstr "הותקן מחנות התוספים (v{0})"
 
-#: packages/admin/src/components/PluginManager.tsx:676
+#: packages/admin/src/components/PluginManager.tsx:692
 msgid "Installed:"
 msgstr "מותקן:"
 
@@ -8894,7 +8906,7 @@ msgstr "כינוי לא תקין"
 msgid "Invalid invite link"
 msgstr "קישור הזמנה לא תקין"
 
-#: packages/admin/src/components/ContentEditor.tsx:5265
+#: packages/admin/src/components/ContentEditor.tsx:5270
 msgid "Invalid JSON"
 msgstr "JSON לא תקין"
 
@@ -8940,7 +8952,7 @@ msgstr "הזמנת חבר/ת הצוות הראשון שלכם"
 msgid "Invoke MCP tools from all enabled plugins"
 msgstr "הפעלת כלי MCP מכל התוספים המופעלים"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:410
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:498
 msgid "Invoke MCP tools from the {pluginId} plugin"
 msgstr "הפעלת כלי MCP מהתוסף {pluginId}"
 
@@ -8972,14 +8984,14 @@ msgstr "הוא הופעל ממקום אחר, כך שכבר לא ניתן לשנ�
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3704
-#: packages/admin/src/components/PortableTextEditor.tsx:5305
+#: packages/admin/src/components/PortableTextEditor.tsx:3723
+#: packages/admin/src/components/PortableTextEditor.tsx:5324
 msgid "Italic"
 msgstr "נטוי"
 
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:1822
+#: packages/admin/src/components/PortableTextEditor.tsx:1823
 #: packages/admin/src/components/RepeaterField.tsx:268
 msgid "Item {0}"
 msgstr "פריט {0}"
@@ -8997,7 +9009,7 @@ msgstr "הפריט נמחק"
 msgid "Item updated"
 msgstr "הפריט עודכן"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:493
+#: packages/admin/src/components/RegistryPluginDetail.tsx:498
 msgid "Its listing has not been approved for display. Check back later."
 msgstr "הרישום שלו לא אושר להצגה. בדקו שוב מאוחר יותר."
 
@@ -9158,7 +9170,7 @@ msgstr "לרוחב"
 msgid "Language"
 msgstr "שפה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:544
+#: packages/admin/src/components/PortableTextEditor.tsx:545
 msgid "Large section heading"
 msgstr "כותרת מקטע גדולה"
 
@@ -9166,7 +9178,7 @@ msgstr "כותרת מקטע גדולה"
 msgid "Last edited"
 msgstr "נערך לאחרונה"
 
-#: packages/admin/src/components/PluginManager.tsx:682
+#: packages/admin/src/components/PluginManager.tsx:698
 msgid "Last enabled:"
 msgstr "הופעל לאחרונה:"
 
@@ -9209,11 +9221,11 @@ msgstr "נעשה בו שימוש לאחרונה {0}"
 msgid "Later entries weren't loaded. The range has more entries than the calendar can show."
 msgstr "פריטים מאוחרים יותר לא נטענו. בטווח יש יותר פריטים ממה שלוח השנה יכול להציג."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2459
+#: packages/admin/src/components/PortableTextEditor.tsx:2478
 msgid "Layout"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:89
+#: packages/admin/src/components/PluginManager.tsx:92
 msgid "Learn how to install plugins in the <0>documentation<1/></0>."
 msgstr "למדו איך להתקין תוספים ב<0>תיעוד<1/></0>."
 
@@ -9240,8 +9252,8 @@ msgstr ""
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:56
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:276
-#: packages/admin/src/components/PortableTextEditor.tsx:4263
-#: packages/admin/src/components/PortableTextEditor.tsx:4384
+#: packages/admin/src/components/PortableTextEditor.tsx:4282
+#: packages/admin/src/components/PortableTextEditor.tsx:4403
 msgid "Left"
 msgstr "שמאל"
 
@@ -9263,7 +9275,7 @@ msgid "Limit"
 msgstr "מגבלה"
 
 #: packages/admin/src/components/BlocksField.tsx:2345
-#: packages/admin/src/components/PortableTextEditor.tsx:5489
+#: packages/admin/src/components/PortableTextEditor.tsx:5508
 msgid "Link"
 msgstr "קישור"
 
@@ -9271,7 +9283,7 @@ msgstr "קישור"
 msgid "Link expired"
 msgstr "תוקף הקישור פג"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4083
+#: packages/admin/src/components/PortableTextEditor.tsx:4102
 msgid "Link options"
 msgstr ""
 
@@ -9359,7 +9371,7 @@ msgstr "יעד הקישור"
 msgid "Links to {0}"
 msgstr "מקשר אל {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2294
+#: packages/admin/src/components/PortableTextEditor.tsx:2313
 msgid "List"
 msgstr ""
 
@@ -9457,7 +9469,7 @@ msgstr "מתבצעת טעינת תצורה..."
 msgid "Loading content..."
 msgstr "מתבצעת טעינת תוכן..."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3440
+#: packages/admin/src/components/PortableTextEditor.tsx:3459
 msgid "Loading editor..."
 msgstr "מתבצעת טעינת עורך..."
 
@@ -9499,7 +9511,7 @@ msgstr "מתבצעת טעינת תפריטים..."
 msgid "Loading plugin panel"
 msgstr "מתבצעת טעינת חלונית תוסף"
 
-#: packages/admin/src/components/PluginManager.tsx:182
+#: packages/admin/src/components/PluginManager.tsx:187
 msgid "Loading plugins..."
 msgstr "מתבצעת טעינת תוספים..."
 
@@ -9507,7 +9519,7 @@ msgstr "מתבצעת טעינת תוספים..."
 msgid "Loading redirects..."
 msgstr "מתבצעת טעינת הפניות..."
 
-#: packages/admin/src/components/ContentEditor.tsx:4990
+#: packages/admin/src/components/ContentEditor.tsx:4995
 msgid "Loading references..."
 msgstr "מתבצעת טעינת קישורים..."
 
@@ -9560,7 +9572,7 @@ msgstr "מתבצעת טעינת וידג׳טים..."
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
 #: packages/admin/src/components/MediaLibrary.tsx:1254
 #: packages/admin/src/components/MediaUsedIn.tsx:245
-#: packages/admin/src/components/PortableTextEditor.tsx:1952
+#: packages/admin/src/components/PortableTextEditor.tsx:1971
 #: packages/admin/src/components/Redirects.tsx:867
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/SandboxedPluginPage.tsx:110
@@ -9580,7 +9592,7 @@ msgid "Loading..."
 msgstr "בטעינה..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:102
+#: packages/admin/src/locales/server.ts:112
 msgid "visualEditing.loading"
 msgstr "בטעינה…"
 
@@ -9690,7 +9702,7 @@ msgstr "ניהול קרדיטים ב-{entryLocale}"
 msgid "Manage content widgets in your widget areas"
 msgstr "ניהול וידג׳טי תוכן באזורי הווידג׳טים שלכם"
 
-#: packages/admin/src/components/PluginManager.tsx:202
+#: packages/admin/src/components/PluginManager.tsx:207
 msgid "Manage installed plugins. Enable or disable plugins to control their functionality."
 msgstr "נהלו תוספים מותקנים. הפעילו או השביתו תוספים כדי לשלוט בפונקציונליות שלהם."
 
@@ -9754,7 +9766,7 @@ msgid "Markdown"
 msgstr "תחביר Markdown"
 
 #: packages/admin/src/components/MarketplaceBrowse.tsx:87
-#: packages/admin/src/components/PluginManager.tsx:462
+#: packages/admin/src/components/PluginManager.tsx:476
 msgid "Marketplace"
 msgstr "חנות התוספים"
 
@@ -9782,10 +9794,6 @@ msgstr "הותאם לפי אימייל"
 msgid "Max Items"
 msgstr "מספר פריטים מרבי"
 
-#: packages/admin/src/components/FieldEditor.tsx:1239
-msgid "Max Length"
-msgstr "אורך מרבי"
-
 #: packages/admin/src/components/FieldEditor.tsx:1277
 msgid "Max Value"
 msgstr "ערך מרבי"
@@ -9798,6 +9806,10 @@ msgstr "מקסימום"
 msgid "Maximum blocks"
 msgstr "מקסימום בלוקים"
 
+#: packages/admin/src/components/FieldEditor.tsx:1239
+msgid "Maximum characters"
+msgstr ""
+
 #: packages/admin/src/components/Widgets.tsx:163
 msgid "Maximum tags"
 msgstr "מספר תגיות מרבי"
@@ -9806,7 +9818,7 @@ msgstr "מספר תגיות מרבי"
 msgid "MDX"
 msgstr "תחביר MDX"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:507
+#: packages/admin/src/components/PortableTextEditor.tsx:508
 #: packages/admin/src/components/Settings.tsx:75
 #: packages/admin/src/components/settings/transfer/labels.ts:17
 #: packages/admin/src/components/settings/transfer/labels.ts:84
@@ -9850,7 +9862,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "המדיה בתיקייה זו תחזור לספרייה הראשית. לא יימחקו קבצים."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:100
+#: packages/admin/src/locales/server.ts:110
 msgid "visualEditing.mediaLibrary"
 msgstr "ספריית המדיה"
 
@@ -9910,7 +9922,7 @@ msgstr "מעקב השימוש במדיה דורש תשומת לב"
 msgid "Media Write"
 msgstr "כתיבת מדיה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:545
+#: packages/admin/src/components/PortableTextEditor.tsx:546
 msgid "Medium section heading"
 msgstr "כותרת מקטע בינונית"
 
@@ -10020,10 +10032,6 @@ msgstr "מפתח העברה"
 msgid "Min Items"
 msgstr "מספר פריטים מזערי"
 
-#: packages/admin/src/components/FieldEditor.tsx:1229
-msgid "Min Length"
-msgstr "אורך מזערי"
-
 #: packages/admin/src/components/FieldEditor.tsx:1267
 msgid "Min Value"
 msgstr "ערך מזערי"
@@ -10032,7 +10040,11 @@ msgstr "ערך מזערי"
 msgid "Minimum blocks"
 msgstr "מינימום בלוקים"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:616
+#: packages/admin/src/components/FieldEditor.tsx:1229
+msgid "Minimum characters"
+msgstr ""
+
+#: packages/admin/src/components/PortableTextEditor.tsx:617
 msgid "Minor section heading"
 msgstr "כותרת מקטע קטנה"
 
@@ -10085,7 +10097,7 @@ msgstr ""
 msgid "More actions for {0}"
 msgstr "פעולות נוספות עבור {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4230
+#: packages/admin/src/components/PortableTextEditor.tsx:4249
 msgid "More formatting"
 msgstr ""
 
@@ -10129,7 +10141,7 @@ msgstr "להעביר את \"{title}\" לפח? אפשר לשחזר אותו מא�
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4957
+#: packages/admin/src/components/ContentEditor.tsx:4962
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "העברת {0} למטה"
@@ -10146,7 +10158,7 @@ msgstr "העברת {0} מאוחר יותר"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4946
+#: packages/admin/src/components/ContentEditor.tsx:4951
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "העברת {0} למעלה"
@@ -10649,7 +10661,7 @@ msgstr "עדיין אין סוגי תוכן."
 msgid "No custom fields yet"
 msgstr "עדיין אין שדות מותאמים אישית"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4788
+#: packages/admin/src/components/PortableTextEditor.tsx:4807
 msgid "No description yet"
 msgstr "אין עדיין תיאור"
 
@@ -10728,12 +10740,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "לא נמצא iframe בקוד הזה. להטמעה שמריצה סקריפט, השתמשו בבלוק HTML."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
+#: packages/admin/src/locales/server.ts:101
 msgid "visualEditing.noImageSelected"
 msgstr "לא נבחרה תמונה"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:103
+#: packages/admin/src/locales/server.ts:113
 msgid "visualEditing.noImagesFound"
 msgstr "לא נמצאו תמונות"
 
@@ -10741,7 +10753,7 @@ msgstr "לא נמצאו תמונות"
 msgid "No images in this gallery yet."
 msgstr "עדיין אין תמונות בגלריה זו."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:678
+#: packages/admin/src/components/RegistryPluginDetail.tsx:683
 msgid "No installable releases"
 msgstr "אין גרסאות שניתן להתקין"
 
@@ -10750,7 +10762,7 @@ msgid "No invite token provided"
 msgstr "לא סופק אסימון הזמנה"
 
 #: packages/admin/src/components/BlockListField.tsx:885
-#: packages/admin/src/components/PortableTextEditor.tsx:1745
+#: packages/admin/src/components/PortableTextEditor.tsx:1746
 #: packages/admin/src/components/RepeaterField.tsx:179
 #: packages/admin/src/components/settings/BackupSettings.tsx:298
 msgid "No items yet"
@@ -10842,7 +10854,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "ללא ניהול תגובות (אישור אוטומטי של הכול)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:118
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.noOpenComments"
 msgstr ""
 
@@ -10862,7 +10874,7 @@ msgstr "עדיין לא נרשמו מפתחות גישה."
 msgid "No pending requests"
 msgstr "אין בקשות ממתינות"
 
-#: packages/admin/src/components/PluginManager.tsx:243
+#: packages/admin/src/components/PluginManager.tsx:249
 msgid "No plugins configured"
 msgstr "לא הוגדרו תוספים"
 
@@ -10894,7 +10906,7 @@ msgstr ""
 msgid "No redirects yet"
 msgstr "עדיין אין הפניות"
 
-#: packages/admin/src/components/ContentEditor.tsx:4900
+#: packages/admin/src/components/ContentEditor.tsx:4905
 msgid "No references selected."
 msgstr "לא נבחרו קישורים."
 
@@ -10906,7 +10918,7 @@ msgstr "עדיין אין קשרים"
 msgid "No relations yet."
 msgstr "עדיין אין קשרים."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1071
+#: packages/admin/src/components/PortableTextEditor.tsx:1072
 #: packages/admin/src/components/RepeaterField.tsx:434
 msgid "No results"
 msgstr "אין תוצאות"
@@ -10980,7 +10992,7 @@ msgid "Non-guest"
 msgstr "לא אורחים"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:275
-#: packages/admin/src/components/PortableTextEditor.tsx:4383
+#: packages/admin/src/components/PortableTextEditor.tsx:4402
 msgid "None"
 msgstr "ללא"
 
@@ -10993,7 +11005,7 @@ msgstr "ללא (רמה עליונה)"
 msgid "noreply@example.com"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:713
+#: packages/admin/src/components/RegistryPluginDetail.tsx:718
 msgid "Not compatible with this environment"
 msgstr "לא תואם לסביבה זו"
 
@@ -11069,8 +11081,8 @@ msgid "Number of posts to show per page on list views"
 msgstr "מספר הפוסטים להצגה בכל עמוד בתצוגות רשימה"
 
 #: packages/admin/src/components/editor/blockTypes.ts:101
-#: packages/admin/src/components/PortableTextEditor.tsx:559
-#: packages/admin/src/components/PortableTextEditor.tsx:5362
+#: packages/admin/src/components/PortableTextEditor.tsx:560
+#: packages/admin/src/components/PortableTextEditor.tsx:5381
 msgid "Numbered List"
 msgstr "רשימה ממוספרת"
 
@@ -11101,17 +11113,12 @@ msgid "On"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:130
-msgid "visualEditing.onQuote"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:129
+#: packages/admin/src/locales/server.ts:139
 msgid "visualEditing.onField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:131
+#: packages/admin/src/locales/server.ts:140
 msgid "visualEditing.onBlock"
 msgstr ""
 
@@ -11132,7 +11139,7 @@ msgstr "בסיום ההגדרה, העלו חבילת .emdash שיוצאה מאת
 msgid "One"
 msgstr "אחד"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:310
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:398
 msgid "Only authorize codes you recognize."
 msgstr "אשרו רק קודים שאתם מזהים."
 
@@ -11170,7 +11177,7 @@ msgid "Open"
 msgstr "פתיחה"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4935
+#: packages/admin/src/components/ContentEditor.tsx:4940
 msgid "Open {0} in a new tab"
 msgstr "פתיחת {0} בכרטיסייה חדשה"
 
@@ -11182,7 +11189,7 @@ msgid "Open folder {0}"
 msgstr "פתיחת תיקייה {0}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:78
+#: packages/admin/src/locales/server.ts:88
 msgid "visualEditing.openInAdmin"
 msgstr "פתיחה בניהול העריכה החזותית"
 
@@ -11339,7 +11346,7 @@ msgstr ""
 msgid "Outline"
 msgstr "קו מתאר"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2480
+#: packages/admin/src/components/PortableTextEditor.tsx:2499
 msgctxt "button style"
 msgid "Outline"
 msgstr ""
@@ -11369,7 +11376,7 @@ msgstr ""
 msgid "Ownership"
 msgstr "בעלות"
 
-#: packages/admin/src/components/PluginManager.tsx:664
+#: packages/admin/src/components/PluginManager.tsx:680
 msgid "Package"
 msgstr "חבילה"
 
@@ -11401,13 +11408,13 @@ msgstr "מספר עמוד"
 msgid "Page size"
 msgstr "גודל עמוד"
 
-#: packages/admin/src/components/PluginManager.tsx:488
+#: packages/admin/src/components/PluginManager.tsx:502
 #: packages/admin/src/components/WordPressImport.tsx:1401
 msgid "Pages"
 msgstr "עמודים"
 
 #: packages/admin/src/components/editor/blockTypes.ts:80
-#: packages/admin/src/components/PortableTextEditor.tsx:537
+#: packages/admin/src/components/PortableTextEditor.tsx:538
 msgid "Paragraph"
 msgstr "פסקה"
 
@@ -11526,7 +11533,7 @@ msgstr ""
 msgid "Paste an embed code or an https link…"
 msgstr "הדביקו קוד הטמעה או קישור https…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1403
+#: packages/admin/src/components/PortableTextEditor.tsx:1404
 msgid "Paste the address of what to embed."
 msgstr ""
 
@@ -11594,7 +11601,7 @@ msgstr ""
 msgid "People shown publicly on this post."
 msgstr "אנשים המוצגים בפומבי בפוסט זה."
 
-#: packages/admin/src/components/editorial/mentions.tsx:308
+#: packages/admin/src/components/editorial/mentions.tsx:313
 msgid "People to mention"
 msgstr ""
 
@@ -11712,21 +11719,21 @@ msgstr "השינויים של התוסף לא הוחלו"
 msgid "Plugin column unavailable"
 msgstr "עמודת תוסף אינה זמינה"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:855
+#: packages/admin/src/components/RegistryPluginDetail.tsx:860
 msgid "Plugin details"
 msgstr "פרטי תוסף"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:461
+#: packages/admin/src/components/RegistryPluginDetail.tsx:466
 #: packages/admin/src/router.tsx:3451
 #: packages/admin/src/router.tsx:3459
 msgid "Plugin Details"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:156
+#: packages/admin/src/components/PluginManager.tsx:161
 msgid "Plugin disabled"
 msgstr "התוסף מושבת"
 
-#: packages/admin/src/components/PluginManager.tsx:137
+#: packages/admin/src/components/PluginManager.tsx:142
 msgid "Plugin enabled"
 msgstr "התוסף מופעל"
 
@@ -11747,11 +11754,11 @@ msgstr "התקנת תוסף דורשת הסכמה מפורשת"
 msgid "Plugin Marketplace"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:411
+#: packages/admin/src/components/PluginManager.tsx:425
 msgid "Plugin MCP access updated"
 msgstr "גישת MCP של תוסף עודכנה"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:409
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:497
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:97
 msgid "Plugin MCP Tools"
 msgstr "כלי MCP של תוסף"
@@ -11764,11 +11771,11 @@ msgstr "כלי MCP של תוסף דורשים הסכמה מפורשת"
 msgid "Plugin not found"
 msgstr "התוסף לא נמצא"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:507
+#: packages/admin/src/components/RegistryPluginDetail.tsx:512
 msgid "Plugin not found. The publisher or slug may be incorrect."
 msgstr "התוסף לא נמצא. ייתכן שהמפרסם או ה-slug אינם תקינים."
 
-#: packages/admin/src/components/PluginManager.tsx:557
+#: packages/admin/src/components/PluginManager.tsx:571
 msgid "Plugin pages"
 msgstr "עמודי תוסף"
 
@@ -11813,7 +11820,7 @@ msgstr ""
 msgid "Plugin tools: {0}"
 msgstr "כלי תוסף: {0}"
 
-#: packages/admin/src/components/PluginManager.tsx:400
+#: packages/admin/src/components/PluginManager.tsx:414
 msgid "Plugin uninstalled"
 msgstr "התוסף הוסר"
 
@@ -11822,7 +11829,7 @@ msgstr "התוסף הוסר"
 msgid "Plugin update requires re-consent"
 msgstr "עדכון תוסף דורש הסכמה מחדש"
 
-#: packages/admin/src/components/PluginManager.tsx:309
+#: packages/admin/src/components/PluginManager.tsx:323
 msgid "Plugin updated"
 msgstr "התוסף עודכן"
 
@@ -11831,9 +11838,9 @@ msgid "Plugin widget error"
 msgstr "שגיאת וידג׳ט של תוסף"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:231
-#: packages/admin/src/components/PluginManager.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:190
-#: packages/admin/src/components/PluginManager.tsx:200
+#: packages/admin/src/components/PluginManager.tsx:186
+#: packages/admin/src/components/PluginManager.tsx:195
+#: packages/admin/src/components/PluginManager.tsx:205
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
 #: packages/admin/src/router.tsx:3385
@@ -11892,7 +11899,7 @@ msgstr "פוסטים ועמודים"
 msgid "Posts Per Page"
 msgstr "פוסטים בכל עמוד"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:558
+#: packages/admin/src/components/RegistryPluginDetail.tsx:563
 msgid "Pre-release"
 msgstr "קדם-הפצה"
 
@@ -12036,7 +12043,7 @@ msgid "Publication date"
 msgstr "תאריך פרסום"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:66
+#: packages/admin/src/locales/server.ts:76
 msgid "visualEditing.publish"
 msgstr "פרסום בעריכה חזותית"
 
@@ -12058,7 +12065,7 @@ msgid "Publish changes?"
 msgstr "לפרסם שינויים?"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:73
+#: packages/admin/src/locales/server.ts:83
 msgid "visualEditing.publishFailed"
 msgstr "פרסום בעריכה חזותית נכשל"
 
@@ -12076,7 +12083,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "פרסום, ביטול פרסום, תזמון וביטול תזמון של תוכן"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:81
+#: packages/admin/src/locales/server.ts:91
 msgid "visualEditing.published"
 msgstr "פורסם"
 
@@ -12110,7 +12117,7 @@ msgstr "פורסמו {total} פריטים"
 msgid "Published At"
 msgstr "פורסם בתאריך"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:550
+#: packages/admin/src/components/RegistryPluginDetail.tsx:555
 msgid "Published by <0/>"
 msgstr "פורסם על ידי <0/>"
 
@@ -12122,7 +12129,7 @@ msgstr "נדרש אישור מפרסם לכל גרסה מואצלת"
 msgid "Publisher approval required only for permission escalation"
 msgstr "נדרש אישור מפרסם רק להסלמת הרשאות"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:663
+#: packages/admin/src/components/RegistryPluginDetail.tsx:668
 msgid "Publisher handle verification failed"
 msgstr "אימות כינוי המפרסם נכשל"
 
@@ -12139,7 +12146,7 @@ msgid "Publishing summary"
 msgstr "סיכום פרסום"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:67
+#: packages/admin/src/locales/server.ts:77
 msgid "visualEditing.publishing"
 msgstr "מתבצע פרסום בעריכה חזותית"
 
@@ -12164,9 +12171,9 @@ msgid "Quick create names the relationship after this field and this collection,
 msgstr "יצירה מהירה נותנת לקשר שם לפי השדה הזה והאוסף הזה, קובעת כמה פריטים הוא מכיל לפי המתג שלמעלה, ולא מגבילה כמה פריטים יקשרו בחזרה מהכיוון השני. <0>צרו את הקשר בעצמכם</0> כדי לקבוע את ה-slug שלו, את השם של כל צד ואת שתי המגבלות, ואז בחרו אותו למעלה."
 
 #: packages/admin/src/components/editor/blockTypes.ts:109
-#: packages/admin/src/components/PortableTextEditor.tsx:569
-#: packages/admin/src/components/PortableTextEditor.tsx:2295
-#: packages/admin/src/components/PortableTextEditor.tsx:5388
+#: packages/admin/src/components/PortableTextEditor.tsx:570
+#: packages/admin/src/components/PortableTextEditor.tsx:2314
+#: packages/admin/src/components/PortableTextEditor.tsx:5407
 msgid "Quote"
 msgstr "ציטוט"
 
@@ -12324,7 +12331,7 @@ msgstr "קישור שחזור נשלח אל {0}"
 msgid "Redirect loop detected"
 msgstr "זוהתה לולאת הפניות"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:196
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:273
 msgid "Redirecting to login..."
 msgstr "מתבצעת הפניה להתחברות..."
 
@@ -12341,7 +12348,7 @@ msgstr "הפניות"
 msgid "Redirects that loop will be imported turned off"
 msgstr "הפניות שיוצרות לולאה ייובאו כשהן מושבתות"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5551
+#: packages/admin/src/components/PortableTextEditor.tsx:5570
 msgid "Redo"
 msgstr "ביצוע מחדש"
 
@@ -12364,7 +12371,7 @@ msgid "Referenced favicon unavailable."
 msgstr "סמל האתר המקושר אינו זמין."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:72
+#: packages/admin/src/locales/server.ts:82
 msgid "visualEditing.refreshPage"
 msgstr "רענון עמוד העריכה החזותית"
 
@@ -12401,8 +12408,8 @@ msgstr "ההרשמה נכשלה"
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "ההרשמה בוטלה או שתם זמנה. נסו שוב."
 
-#: packages/admin/src/components/PluginManager.tsx:218
-#: packages/admin/src/components/PluginManager.tsx:463
+#: packages/admin/src/components/PluginManager.tsx:223
+#: packages/admin/src/components/PluginManager.tsx:477
 #: packages/admin/src/components/Sidebar.tsx:597
 #: packages/admin/src/router.tsx:3400
 msgid "Registry"
@@ -12428,7 +12435,7 @@ msgstr "קשר"
 msgid "Release CID"
 msgstr "CID של גרסה"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:694
+#: packages/admin/src/components/RegistryPluginDetail.tsx:699
 msgid "Release is too new to install"
 msgstr "הגרסה חדשה מדי להתקנה"
 
@@ -12458,13 +12465,13 @@ msgid "Reloading the plan…"
 msgstr "מתבצעת טעינה מחדש של התוכנית…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:99
+#: packages/admin/src/locales/server.ts:109
 msgid "visualEditing.removeImage"
 msgstr "הסרה"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5458
-#: packages/admin/src/components/ContentEditor.tsx:5524
+#: packages/admin/src/components/ContentEditor.tsx:5463
+#: packages/admin/src/components/ContentEditor.tsx:5529
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12473,7 +12480,7 @@ msgstr "הסרה"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:605
 #: packages/admin/src/components/ImageFieldRenderer.tsx:846
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
-#: packages/admin/src/components/PortableTextEditor.tsx:5524
+#: packages/admin/src/components/PortableTextEditor.tsx:5543
 #: packages/admin/src/components/settings/GeneralSettings.tsx:478
 #: packages/admin/src/components/settings/GeneralSettings.tsx:538
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
@@ -12485,7 +12492,7 @@ msgstr "הסרה"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4970
+#: packages/admin/src/components/ContentEditor.tsx:4975
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12503,8 +12510,8 @@ msgid "Remove {entry}"
 msgstr "הסרת {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5456
-#: packages/admin/src/components/ContentEditor.tsx:5522
+#: packages/admin/src/components/ContentEditor.tsx:5461
+#: packages/admin/src/components/ContentEditor.tsx:5527
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12548,14 +12555,14 @@ msgid "Remove image?"
 msgstr "להסיר תמונה?"
 
 #. placeholder {0}: index + 1
-#: packages/admin/src/components/PortableTextEditor.tsx:1861
+#: packages/admin/src/components/PortableTextEditor.tsx:1862
 #: packages/admin/src/components/RepeaterField.tsx:304
 msgid "Remove item {0}"
 msgstr "הסרת פריט {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3960
-#: packages/admin/src/components/PortableTextEditor.tsx:4117
-#: packages/admin/src/components/PortableTextEditor.tsx:4760
+#: packages/admin/src/components/PortableTextEditor.tsx:3979
+#: packages/admin/src/components/PortableTextEditor.tsx:4136
+#: packages/admin/src/components/PortableTextEditor.tsx:4779
 msgid "Remove link"
 msgstr "הסרת קישור"
 
@@ -12695,8 +12702,8 @@ msgstr "שינוי שם מפתח גישה"
 msgid "Rename this folder, or delete it."
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:847
-#: packages/admin/src/components/editorial/MarginComments.tsx:848
+#: packages/admin/src/components/editorial/MarginComments.tsx:905
+#: packages/admin/src/components/editorial/MarginComments.tsx:906
 msgid "Reopen"
 msgstr ""
 
@@ -12709,7 +12716,7 @@ msgstr "שינוי סדר"
 #. placeholder {0}: collection.label
 #: packages/admin/src/components/BlocksField.tsx:1574
 #: packages/admin/src/components/BylineCreditsEditor.tsx:693
-#: packages/admin/src/components/ContentTypeList.tsx:323
+#: packages/admin/src/components/ContentTypeList.tsx:328
 msgid "Reorder {0}"
 msgstr "שינוי סדר {0}"
 
@@ -12726,15 +12733,15 @@ msgid "Repeating group of fields"
 msgstr "קבוצת שדות חוזרת"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:97
+#: packages/admin/src/locales/server.ts:107
 msgid "visualEditing.replaceImage"
 msgstr "החלפה"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5413
-#: packages/admin/src/components/ContentEditor.tsx:5448
-#: packages/admin/src/components/ContentEditor.tsx:5514
+#: packages/admin/src/components/ContentEditor.tsx:5418
+#: packages/admin/src/components/ContentEditor.tsx:5453
+#: packages/admin/src/components/ContentEditor.tsx:5519
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12747,8 +12754,8 @@ msgstr "החלפה"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:739
 #: packages/admin/src/components/ImageFieldRenderer.tsx:742
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
-#: packages/admin/src/components/PortableTextEditor.tsx:4782
-#: packages/admin/src/components/PortableTextEditor.tsx:4864
+#: packages/admin/src/components/PortableTextEditor.tsx:4801
+#: packages/admin/src/components/PortableTextEditor.tsx:4883
 #: packages/admin/src/components/SeoImageField.tsx:194
 #: packages/admin/src/components/SeoImageField.tsx:253
 msgid "Replace"
@@ -12756,7 +12763,7 @@ msgstr "החלפה"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5412
+#: packages/admin/src/components/ContentEditor.tsx:5417
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12776,7 +12783,7 @@ msgstr "החלפת גרסה למצב כהה עבור {label}"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:373
 #: packages/admin/src/components/MediaDetailPanel.tsx:1819
 #: packages/admin/src/components/MediaDetailPanel.tsx:1942
-#: packages/admin/src/components/PortableTextEditor.tsx:4863
+#: packages/admin/src/components/PortableTextEditor.tsx:4882
 msgid "Replace image"
 msgstr "החלפת תמונה"
 
@@ -12794,7 +12801,7 @@ msgstr "להחליף את התמונה המקורית?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "החלפת המקור זמינה ביחס הממדים המקורי."
 
-#: packages/admin/src/components/ContentEditor.tsx:5005
+#: packages/admin/src/components/ContentEditor.tsx:5010
 msgid "Replace reference"
 msgstr "החלפת קישור"
 
@@ -12828,17 +12835,16 @@ msgid "Replacing original..."
 msgstr "מתבצעת החלפת המקור..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:122
+#: packages/admin/src/locales/server.ts:132
 msgid "visualEditing.reply"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:916
-#: packages/admin/src/components/editorial/MarginComments.tsx:917
-#: packages/admin/src/components/editorial/MarginComments.tsx:918
+#: packages/admin/src/components/editorial/MarginComments.tsx:960
+#: packages/admin/src/components/editorial/MarginComments.tsx:966
 msgid "Reply"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:917
+#: packages/admin/src/components/editorial/MarginComments.tsx:963
 msgid "Reply to reopen"
 msgstr ""
 
@@ -12973,12 +12979,12 @@ msgid "Resize settings panel"
 msgstr "שינוי גודל חלונית הגדרות"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:123
+#: packages/admin/src/locales/server.ts:133
 msgid "visualEditing.resolve"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:847
-#: packages/admin/src/components/editorial/MarginComments.tsx:848
+#: packages/admin/src/components/editorial/MarginComments.tsx:905
+#: packages/admin/src/components/editorial/MarginComments.tsx:906
 msgid "Resolve"
 msgstr ""
 
@@ -12986,7 +12992,7 @@ msgstr ""
 msgid "Resolve the blockers to continue."
 msgstr "פתרו את החסמים כדי להמשיך."
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:826
+#: packages/admin/src/components/editorial/MarginComments.tsx:866
 msgid "Resolved"
 msgstr ""
 
@@ -12995,7 +13001,7 @@ msgid "Resolving publisher handle..."
 msgstr "מתבצע פענוח כינוי המפרסם..."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:209
-#: packages/admin/src/components/PortableTextEditor.tsx:5378
+#: packages/admin/src/components/PortableTextEditor.tsx:5397
 msgid "Restart numbering"
 msgstr "התחלת מספור מחדש"
 
@@ -13039,7 +13045,7 @@ msgid "Retired"
 msgstr "הוצא משימוש"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:4984
+#: packages/admin/src/components/ContentEditor.tsx:4989
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13197,14 +13203,14 @@ msgid "Rich text content"
 msgstr "תוכן טקסט עשיר"
 
 #: packages/admin/src/components/FieldEditor.tsx:706
-#: packages/admin/src/components/PortableTextEditor.tsx:2783
+#: packages/admin/src/components/PortableTextEditor.tsx:2802
 msgid "Rich text editor"
 msgstr "עורך טקסט עשיר"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:58
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:278
-#: packages/admin/src/components/PortableTextEditor.tsx:4265
-#: packages/admin/src/components/PortableTextEditor.tsx:4386
+#: packages/admin/src/components/PortableTextEditor.tsx:4284
+#: packages/admin/src/components/PortableTextEditor.tsx:4405
 msgid "Right"
 msgstr "ימין"
 
@@ -13250,7 +13256,7 @@ msgstr "ניתן לניתוב"
 #. placeholder {0}: tool.route
 #. placeholder {1}: tool.permission
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:305
-#: packages/admin/src/components/PluginManager.tsx:640
+#: packages/admin/src/components/PluginManager.tsx:656
 msgid "Route: {0} · Permission: {1}"
 msgstr "נתיב: {0} · הרשאה: {1}"
 
@@ -13259,7 +13265,7 @@ msgid "Row added above"
 msgstr "שורה נוספה מעל"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4363
+#: packages/admin/src/components/PortableTextEditor.tsx:4382
 msgid "Row added below"
 msgstr "שורה נוספה מתחת"
 
@@ -13303,12 +13309,12 @@ msgstr "תוכן לדוגמה"
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:830
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:432
-#: packages/admin/src/components/editorial/MarginComments.tsx:1092
+#: packages/admin/src/components/editorial/MarginComments.tsx:1156
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PortableTextEditor.tsx:1460
+#: packages/admin/src/components/PortableTextEditor.tsx:1461
 #: packages/admin/src/components/Redirects.tsx:313
 #: packages/admin/src/components/SaveButton.tsx:51
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
@@ -13320,7 +13326,7 @@ msgstr "שמירה"
 msgid "Save (Enter)"
 msgstr "שמירה (Enter)"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4741
+#: packages/admin/src/components/PortableTextEditor.tsx:4760
 msgid "Save alt text"
 msgstr "שמירת טקסט חלופי"
 
@@ -13355,7 +13361,7 @@ msgid "Save draft"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:89
+#: packages/admin/src/locales/server.ts:99
 msgid "visualEditing.saveFailed"
 msgstr "השמירה נכשלה"
 
@@ -13386,7 +13392,7 @@ msgid "Save Settings"
 msgstr "שמירת הגדרות"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:88
+#: packages/admin/src/locales/server.ts:98
 msgid "visualEditing.saved"
 msgstr "נשמר"
 
@@ -13435,7 +13441,7 @@ msgid "Saving..."
 msgstr "בשמירה..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:87
+#: packages/admin/src/locales/server.ts:97
 msgid "visualEditing.saving"
 msgstr "בשמירה…"
 
@@ -13443,12 +13449,12 @@ msgstr "בשמירה…"
 msgid "Saving…"
 msgstr "בשמירה…"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:562
+#: packages/admin/src/components/RegistryPluginDetail.tsx:567
 msgid "SBOM"
 msgstr "מסמך SBOM"
 
 #. placeholder {0}: sbom.format
-#: packages/admin/src/components/RegistryPluginDetail.tsx:560
+#: packages/admin/src/components/RegistryPluginDetail.tsx:565
 msgid "SBOM · {0}"
 msgstr "מסמך SBOM · {0}"
 
@@ -13536,7 +13542,7 @@ msgstr "היקפים"
 #. placeholder {0}: i + 1
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:265
-#: packages/admin/src/components/RegistryPluginDetail.tsx:739
+#: packages/admin/src/components/RegistryPluginDetail.tsx:744
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:174
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:293
 msgid "Screenshot {0}"
@@ -13557,7 +13563,7 @@ msgid "Screenshot viewer"
 msgstr "מציג צילומי מסך"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:255
-#: packages/admin/src/components/RegistryPluginDetail.tsx:733
+#: packages/admin/src/components/RegistryPluginDetail.tsx:738
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:164
 msgid "Screenshots"
 msgstr "צילומי מסך"
@@ -13773,7 +13779,7 @@ msgstr "ניתן לחיפוש"
 msgid "Searching…"
 msgstr "בחיפוש…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2561
+#: packages/admin/src/components/PortableTextEditor.tsx:2580
 msgid "Section"
 msgstr "מקטע"
 
@@ -13818,7 +13824,7 @@ msgstr "לא ניתן לטעון את המקטעים."
 msgid "Secure your account"
 msgstr "אבטחו את החשבון שלכם"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:913
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 #: packages/admin/src/components/Settings.tsx:90
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -13850,7 +13856,7 @@ msgstr "בדיקת האבטחה סימנה תוסף זה כמסוכן פוטנצ
 msgid "Security audit passed"
 msgstr "בדיקת האבטחה עברה"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:806
+#: packages/admin/src/components/RegistryPluginDetail.tsx:811
 msgid "Security contacts"
 msgstr "אנשי קשר לאבטחה"
 
@@ -13885,9 +13891,9 @@ msgid "Select"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5412
-#: packages/admin/src/components/ContentEditor.tsx:5473
-#: packages/admin/src/components/ContentEditor.tsx:5534
+#: packages/admin/src/components/ContentEditor.tsx:5417
+#: packages/admin/src/components/ContentEditor.tsx:5478
+#: packages/admin/src/components/ContentEditor.tsx:5539
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13923,7 +13929,7 @@ msgstr "בחרו תפריט..."
 msgid "Select a relationship"
 msgstr "בחרו קשר"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:400
+#: packages/admin/src/components/RegistryPluginDetail.tsx:405
 msgid "Select a release before verifying it"
 msgstr "בחרו גרסה לפני אימותה"
 
@@ -13936,7 +13942,7 @@ msgstr "בחירת הכול בעמוד זה"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:5008
+#: packages/admin/src/components/ContentEditor.tsx:5013
 msgid "Select at least one entry."
 msgstr "בחרו פריט אחד לפחות."
 
@@ -13969,13 +13975,13 @@ msgstr "בחירת סמל אתר"
 msgid "Select Favicon"
 msgstr "בחירת סמל אתר"
 
-#: packages/admin/src/components/ContentEditor.tsx:5475
-#: packages/admin/src/components/ContentEditor.tsx:5540
+#: packages/admin/src/components/ContentEditor.tsx:5480
+#: packages/admin/src/components/ContentEditor.tsx:5545
 #: packages/admin/src/components/MediaPickerModal.tsx:237
 msgid "Select file"
 msgstr "בחירת קובץ"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3641
+#: packages/admin/src/components/PortableTextEditor.tsx:3660
 msgid "Select gallery images"
 msgstr "בחירת תמונות גלריה"
 
@@ -13983,7 +13989,7 @@ msgstr "בחירת תמונות גלריה"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
 #: packages/admin/src/components/ImageFieldRenderer.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:237
-#: packages/admin/src/components/PortableTextEditor.tsx:3612
+#: packages/admin/src/components/PortableTextEditor.tsx:3631
 msgid "Select image"
 msgstr "בחירת תמונה"
 
@@ -14011,12 +14017,12 @@ msgstr "בחירת שורה"
 msgid "Select table"
 msgstr "בחירת טבלה"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:560
+#: packages/admin/src/components/editorial/MarginComments.tsx:562
 msgid "Select text and press Comment, or comment on the whole entry."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:148
+#: packages/admin/src/locales/server.ts:161
 msgid "visualEditing.selectionOneParagraph"
 msgstr ""
 
@@ -14030,7 +14036,7 @@ msgid "Select up to 50 posts at a time."
 msgstr "ניתן לבחור עד 50 פוסטים בכל פעם."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:237
-#: packages/admin/src/components/PortableTextEditor.tsx:3626
+#: packages/admin/src/components/PortableTextEditor.tsx:3645
 msgid "Select video"
 msgstr ""
 
@@ -14039,7 +14045,7 @@ msgid "Select which content types to import."
 msgstr "בחרו אילו סוגי תוכן לייבא."
 
 #: packages/admin/src/components/BlockKitFieldWidget.tsx:111
-#: packages/admin/src/components/PortableTextEditor.tsx:1960
+#: packages/admin/src/components/PortableTextEditor.tsx:1979
 #: packages/admin/src/components/RepeaterField.tsx:432
 msgid "Select..."
 msgstr "בחירה..."
@@ -14048,7 +14054,7 @@ msgstr "בחירה..."
 msgid "Selected {label}"
 msgstr "{label} שנבחרו"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1062
+#: packages/admin/src/components/PortableTextEditor.tsx:1063
 msgid "Selected {selectedItemTitle}"
 msgstr "נבחר {selectedItemTitle}"
 
@@ -14071,7 +14077,7 @@ msgstr "פוסטים שנבחרו"
 msgid "Selection"
 msgstr "בחירה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3919
+#: packages/admin/src/components/PortableTextEditor.tsx:3938
 msgid "Selection actions"
 msgstr ""
 
@@ -14234,7 +14240,7 @@ msgstr "בהגדרה..."
 #: packages/admin/src/components/ContentEditor.tsx:3394
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:128
-#: packages/admin/src/components/PluginManager.tsx:546
+#: packages/admin/src/components/PluginManager.tsx:560
 #: packages/admin/src/components/Settings.tsx:47
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1878
@@ -14327,7 +14333,7 @@ msgstr ""
 msgid "Show post count"
 msgstr "הצגת מספר פוסטים"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:487
+#: packages/admin/src/components/editorial/MarginComments.tsx:489
 msgid "Show resolved"
 msgstr ""
 
@@ -14428,7 +14434,7 @@ msgid "Sign up"
 msgstr ""
 
 #. placeholder {0}: user.email
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:223
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:300
 msgid "Signed in as {0}"
 msgstr "מחוברים בתור {0}"
 
@@ -14610,15 +14616,15 @@ msgstr "ה-slug הועתק ללוח"
 msgid "Slugs cannot be changed after the field is created."
 msgstr "לא ניתן לשנות slugs לאחר יצירת השדה."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:546
+#: packages/admin/src/components/PortableTextEditor.tsx:547
 msgid "Small section heading"
 msgstr "כותרת מקטע קטנה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:615
+#: packages/admin/src/components/PortableTextEditor.tsx:616
 msgid "Smaller section heading"
 msgstr "כותרת מקטע קטנה יותר"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:617
+#: packages/admin/src/components/PortableTextEditor.tsx:618
 msgid "Smallest section heading"
 msgstr "כותרת מקטע הקטנה ביותר"
 
@@ -14753,7 +14759,7 @@ msgstr ""
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:569
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
-#: packages/admin/src/components/PluginManager.tsx:652
+#: packages/admin/src/components/PluginManager.tsx:668
 #: packages/admin/src/components/Redirects.tsx:824
 #: packages/admin/src/components/SectionEditor.tsx:298
 msgid "Source"
@@ -14827,13 +14833,13 @@ msgstr "התחילו עם סוגי התוכן של התבנית וללא תוכ�
 msgid "Start with the template’s example posts and pages. Recommended for new sites."
 msgstr "התחילו עם הפוסטים והעמודים לדוגמה של התבנית. מומלץ לאתרים חדשים."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:538
+#: packages/admin/src/components/PortableTextEditor.tsx:539
 msgid "Start writing with plain text"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:4243
-#: packages/admin/src/components/ContentEditor.tsx:4267
-#: packages/admin/src/components/PortableTextEditor.tsx:2283
+#: packages/admin/src/components/ContentEditor.tsx:4248
+#: packages/admin/src/components/ContentEditor.tsx:4272
+#: packages/admin/src/components/PortableTextEditor.tsx:2302
 msgid "Start writing, or type '/' for commands"
 msgstr "התחילו לכתוב, או הקלידו '/' לפקודות"
 
@@ -14911,8 +14917,8 @@ msgstr "גיבויים שמורים"
 msgid "Stored per locale — each translation of a byline gets its own value."
 msgstr "נשמר לפי שפה — כל תרגום של קרדיט מקבל ערך משלו."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3706
-#: packages/admin/src/components/PortableTextEditor.tsx:5321
+#: packages/admin/src/components/PortableTextEditor.tsx:3725
+#: packages/admin/src/components/PortableTextEditor.tsx:5340
 msgid "Strikethrough"
 msgstr "קו חוצה"
 
@@ -14924,7 +14930,7 @@ msgstr "מבנה"
 msgid "Structured"
 msgstr "מובנה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2477
+#: packages/admin/src/components/PortableTextEditor.tsx:2496
 msgid "Style"
 msgstr ""
 
@@ -14946,11 +14952,11 @@ msgstr "שדות משנה"
 msgid "Subscriber"
 msgstr "מנוי/ה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4244
+#: packages/admin/src/components/PortableTextEditor.tsx:4263
 msgid "Subscript"
 msgstr "כתב תחתי"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4250
+#: packages/admin/src/components/PortableTextEditor.tsx:4269
 msgid "Superscript"
 msgstr "כתב עילי"
 
@@ -14997,16 +15003,16 @@ msgstr "שדות מערכת"
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
 #: packages/admin/src/components/editor/TableControls.tsx:31
 #: packages/admin/src/components/editor/TableControls.tsx:368
-#: packages/admin/src/components/PortableTextEditor.tsx:607
+#: packages/admin/src/components/PortableTextEditor.tsx:608
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
 msgstr "טבלה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3454
+#: packages/admin/src/components/PortableTextEditor.tsx:3473
 msgid "Table cells accept text, links, and formatting only."
 msgstr "תאי טבלה מקבלים טקסט, קישורים ועיצוב בלבד."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4353
+#: packages/admin/src/components/PortableTextEditor.tsx:4372
 msgid "Table controls"
 msgstr "פקדי טבלה"
 
@@ -15015,7 +15021,7 @@ msgid "Table deleted"
 msgstr "הטבלה נמחקה"
 
 #: packages/admin/src/components/editor/TableControls.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:3342
+#: packages/admin/src/components/PortableTextEditor.tsx:3361
 msgid "Table inserted"
 msgstr "הטבלה נוספה"
 
@@ -15023,7 +15029,7 @@ msgstr "הטבלה נוספה"
 msgid "Table size"
 msgstr "גודל טבלה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3451
+#: packages/admin/src/components/PortableTextEditor.tsx:3470
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "לא ניתן להדביק טבלאות בתוך רשימות או ציטוטים. הדביקו את הטבלה בפסקה נפרדת ונסו שוב."
 
@@ -15165,11 +15171,11 @@ msgid "test@example.com"
 msgstr "בדיקה: test@example.com"
 
 #: packages/admin/src/components/BlocksField.tsx:2344
-#: packages/admin/src/components/PortableTextEditor.tsx:2472
+#: packages/admin/src/components/PortableTextEditor.tsx:2491
 msgid "Text"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5565
+#: packages/admin/src/components/PortableTextEditor.tsx:5584
 msgid "Text formatting"
 msgstr "עיצוב טקסט"
 
@@ -15178,12 +15184,12 @@ msgid "Text here can’t take a comment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:152
+#: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.selectionUnsupported"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:144
+#: packages/admin/src/locales/server.ts:157
 msgid "visualEditing.selectionTooLong"
 msgstr ""
 
@@ -15271,7 +15277,7 @@ msgstr "מנהל האישורים בטלפון או בטאבלט שתבחרו ש
 msgid "The cropped image could not be created."
 msgstr "לא ניתן ליצור את התמונה החתוכה."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:231
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:308
 msgid "The device will not be granted access."
 msgstr "למכשיר לא תינתן גישה."
 
@@ -15520,7 +15526,7 @@ msgid "The public address of your site, used for links in emails and plugins, si
 msgstr "הכתובת הציבורית של האתר, המשמשת לקישורים באימיילים ובתוספים, למפות אתר ולכתובות URL מלאות במטא-דאטה לחיפוש ולרשתות חברתיות"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:219
-#: packages/admin/src/components/RegistryPluginDetail.tsx:544
+#: packages/admin/src/components/RegistryPluginDetail.tsx:549
 msgid "The publisher identity cannot be verified."
 msgstr "לא ניתן לאמת את זהות המפרסם."
 
@@ -15678,7 +15684,7 @@ msgstr "יש יותר מדי הפניות כדי לבדוק אם יש בהן ל�
 msgid "These entries are password-protected in WordPress. EmDash has no per-entry passwords, so they were imported as drafts. Review each one before you publish it."
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:516
+#: packages/admin/src/components/editorial/MarginComments.tsx:518
 msgid "These may not be the latest comments."
 msgstr ""
 
@@ -15699,7 +15705,7 @@ msgid "This block can’t take a comment yet"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:156
+#: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.selectionUnkeyed"
 msgstr ""
 
@@ -15728,7 +15734,7 @@ msgstr ""
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3277
+#: packages/admin/src/components/PortableTextEditor.tsx:3296
 msgid "This block was deleted, so your changes can't be saved."
 msgstr ""
 
@@ -15750,11 +15756,11 @@ msgstr "דפדפן זה שומר את כל החבילה בזיכרון עד שה
 msgid "This cannot be undone"
 msgstr "לא ניתן לבטל פעולה זו"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:350
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:438
 msgid "This code has expired. Start the sign-in again from your terminal to get a new one."
 msgstr "תוקף הקוד הזה פג. התחילו שוב את ההתחברות מהמסוף כדי לקבל קוד חדש."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:348
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:436
 msgid "This code is invalid or has already been used."
 msgstr "הקוד הזה אינו תקין או שכבר נעשה בו שימוש."
 
@@ -15762,7 +15768,7 @@ msgstr "הקוד הזה אינו תקין או שכבר נעשה בו שימוש
 msgid "This collection is defined in code. Some settings cannot be changed here. Edit your live.config.ts file to modify the schema."
 msgstr "אוסף זה מוגדר בקוד. לא ניתן לשנות כאן חלק מההגדרות. ערכו את הקובץ live.config.ts שלכם כדי לשנות את הסכמה."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3426
+#: packages/admin/src/components/PortableTextEditor.tsx:3445
 msgid "This content cannot be edited safely"
 msgstr "לא ניתן לערוך תוכן זה בבטחה"
 
@@ -15774,11 +15780,11 @@ msgstr "תוכן זה יהיה גלוי באתר מיד."
 msgid "This day wasn't loaded. The range has more entries than the calendar can show."
 msgstr "היום הזה לא נטען. בטווח יש יותר פריטים ממה שלוח השנה יכול להציג."
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:939
+#: packages/admin/src/components/editorial/MarginComments.tsx:987
 msgid "This deletes the thread and every reply in it. This action cannot be undone."
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:370
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:458
 msgid "This device is requesting permission to use:"
 msgstr "המכשיר הזה מבקש הרשאה להשתמש ב:"
 
@@ -15845,11 +15851,11 @@ msgstr "הייצוא הזה גדול"
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "לא ניתן לערוך שדה זה באמצעות גרסה זו של EmDash."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3409
+#: packages/admin/src/components/PortableTextEditor.tsx:3428
 msgid "This field contains table content that the editor cannot preserve. Update it through the API before editing or saving this content."
 msgstr "שדה זה מכיל תוכן טבלה שהעורך אינו יכול לשמר. עדכנו אותו באמצעות ה-API לפני עריכה או שמירה של תוכן זה."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3428
+#: packages/admin/src/components/PortableTextEditor.tsx:3447
 msgid "This field contains unsupported Portable Text marks: <0>{markList}</0>. Remove them through the API before editing or saving this content."
 msgstr "שדה זה מכיל סימוני Portable Text שאינם נתמכים: <0>{markList}</0>. הסירו אותם באמצעות ה-API לפני עריכה או שמירה של תוכן זה."
 
@@ -15866,7 +15872,7 @@ msgstr "שדה זה אינו מקבל קובצי {mimeType}."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "השדה הזה מצפה לרשימה. הערך השמור יישאר ללא שינוי עד שתחליפו אותו ברשימה ריקה, מה שימחק אותו. העתיקו ממנו קודם כל מה שאתם צריכים."
 
-#: packages/admin/src/components/ContentEditor.tsx:5546
+#: packages/admin/src/components/ContentEditor.tsx:5551
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "שדה זה נדרש"
@@ -15929,7 +15935,7 @@ msgstr "זהו אתר WordPress."
 msgid "This is not the package the import was started with. Choose the same file again."
 msgstr "זו לא החבילה שאיתה הייבוא התחיל. בחרו שוב את אותו קובץ."
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:956
+#: packages/admin/src/components/editorial/MarginComments.tsx:1004
 msgid "This is the thread's only comment, so deleting it deletes the thread too. This action cannot be undone."
 msgstr ""
 
@@ -15982,7 +15988,7 @@ msgstr "החבילה הזו נוצרה בגרסה חדשה יותר או שונ�
 msgid "This passkey is already registered on this device."
 msgstr "מפתח גישה זה כבר רשום במכשיר זה."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3447
+#: packages/admin/src/components/PortableTextEditor.tsx:3466
 msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "ההדבקה גדולה מדי. הדביקו פחות תאים או פחות טקסט בכל פעם."
 
@@ -16011,7 +16017,7 @@ msgstr "תוסף זה חושף את הנתיבים הבאים ללא אימות:
 msgid "This plugin has no configurable settings."
 msgstr "לתוסף זה אין הגדרות שניתן להגדיר."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:491
+#: packages/admin/src/components/RegistryPluginDetail.tsx:496
 msgid "This plugin is not available yet"
 msgstr "תוסף זה עדיין אינו זמין"
 
@@ -16019,11 +16025,11 @@ msgstr "תוסף זה עדיין אינו זמין"
 msgid "This plugin requires no special permissions."
 msgstr "תוסף זה אינו דורש הרשאות מיוחדות."
 
-#: packages/admin/src/components/PluginManager.tsx:473
+#: packages/admin/src/components/PluginManager.tsx:487
 msgid "This publisher identity no longer resolves."
 msgstr "זהות מפרסם זו אינה נפתרת עוד."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:665
+#: packages/admin/src/components/RegistryPluginDetail.tsx:670
 msgid "This publisher's handle does not resolve back to its identity. Installation is disabled until the publisher fixes their handle."
 msgstr "הכינוי של מפרסם זה אינו נפתר בחזרה לזהותו. ההתקנה מושבתת עד שהמפרסם יתקן את הכינוי שלו."
 
@@ -16039,7 +16045,7 @@ msgstr "כלל הפניה זה יוסר לצמיתות."
 msgid "This redirect was already deleted."
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:715
+#: packages/admin/src/components/RegistryPluginDetail.tsx:720
 msgid "This release requires a newer environment than your site currently runs. Upgrade before installing."
 msgstr "גרסה זו דורשת סביבה חדשה יותר מזו שהאתר שלכם מפעיל כעת. שדרגו לפני ההתקנה."
 
@@ -16059,12 +16065,12 @@ msgstr "פעולה זו מסירה את התזמון ומפרסמת מיד."
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr "אזור הזמן השמור אינו מוכר. בחרו אחת מההצעות כדי שהתאריכים יוצגו נכון."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3492
+#: packages/admin/src/components/PortableTextEditor.tsx:3511
 msgid "This section contains table content that the editor cannot preserve. Update the section before inserting it."
 msgstr "מקטע זה מכיל תוכן טבלה שהעורך אינו יכול לשמר. עדכנו את המקטע לפני הוספתו."
 
 #. placeholder {0}: sectionInsertErrorMarks.join(", ")
-#: packages/admin/src/components/PortableTextEditor.tsx:3494
+#: packages/admin/src/components/PortableTextEditor.tsx:3513
 msgid "This section contains unsupported Portable Text marks: <0>{0}</0>. Update the section before inserting it."
 msgstr "מקטע זה מכיל סימוני Portable Text שאינם נתמכים: <0>{0}</0>. עדכנו את המקטע לפני הוספתו."
 
@@ -16122,15 +16128,15 @@ msgstr "אתר זה הוקם עם תוכן התחלה. אין בו פריטים 
 msgid "This slug is reserved. Enter a different one."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3449
+#: packages/admin/src/components/PortableTextEditor.tsx:3468
 msgid "This spreadsheet data has invalid quoted cells. Fix the quotes or remove the tab separators and try again."
 msgstr "נתוני הגיליון האלקטרוני כוללים תאים מצוטטים לא תקינים. תקנו את המירכאות או הסירו את מפרידי הטאבים ונסו שוב."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3407
+#: packages/admin/src/components/PortableTextEditor.tsx:3426
 msgid "This table cannot be edited safely"
 msgstr "לא ניתן לערוך טבלה זו בבטחה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3453
+#: packages/admin/src/components/PortableTextEditor.tsx:3472
 msgid "This table has unsupported cell formatting, merged cells, or column widths. Paste it as plain text or simplify the table and try again."
 msgstr "לטבלה זו יש עיצוב תאים שאינו נתמך, תאים ממוזגים או רוחבי עמודות. הדביקו אותה כטקסט פשוט או פשטו את הטבלה ונסו שוב."
 
@@ -16172,7 +16178,7 @@ msgstr "פעולה זו תמחק לצמיתות את \"{0}\". לא ניתן לב
 msgid "This will permanently delete this comment. This action cannot be undone."
 msgstr "פעולה זו תמחק תגובה זו לצמיתות. לא ניתן לבטל פעולה זו."
 
-#: packages/admin/src/components/PluginManager.tsx:802
+#: packages/admin/src/components/PluginManager.tsx:818
 msgid "This will remove the plugin and its bundle from your site."
 msgstr "פעולה זו תסיר את התוסף ואת החבילה שלו מהאתר שלכם."
 
@@ -16398,7 +16404,7 @@ msgid "Try adjusting your search or filters."
 msgstr "נסו לשנות את החיפוש או את המסננים שלכם."
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:122
-#: packages/admin/src/components/editorial/MarginComments.tsx:527
+#: packages/admin/src/components/editorial/MarginComments.tsx:529
 #: packages/admin/src/components/MediaUsedIn.tsx:247
 #: packages/admin/src/components/MediaUsedIn.tsx:277
 #: packages/admin/src/components/RevisionHistory.tsx:86
@@ -16428,7 +16434,7 @@ msgstr "נסו שוב."
 msgid "Try again. If it keeps failing, check the server logs."
 msgstr "נסו שוב. אם הבעיה נמשכת, בדקו את יומני השרת."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:240
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:317
 msgid "Try another code"
 msgstr "נסו קוד אחר"
 
@@ -16460,9 +16466,9 @@ msgid "TSX"
 msgstr "קובץ TSX"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:162
-#: packages/admin/src/components/PortableTextEditor.tsx:4167
-#: packages/admin/src/components/PortableTextEditor.tsx:4169
 #: packages/admin/src/components/PortableTextEditor.tsx:4186
+#: packages/admin/src/components/PortableTextEditor.tsx:4188
+#: packages/admin/src/components/PortableTextEditor.tsx:4205
 msgid "Turn into"
 msgstr "המרה ל"
 
@@ -16529,11 +16535,11 @@ msgstr ""
 msgid "Type mismatch ({0})"
 msgstr "אי-התאמת סוג ({0})"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1130
+#: packages/admin/src/components/PortableTextEditor.tsx:1131
 msgid "Type to filter"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3566
+#: packages/admin/src/components/PortableTextEditor.tsx:3585
 msgid "Type to search"
 msgstr ""
 
@@ -16555,13 +16561,13 @@ msgstr "לא ניתן להגיע לחנות התוספים"
 msgid "Unassigned"
 msgstr "לא משויך"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3705
-#: packages/admin/src/components/PortableTextEditor.tsx:5313
+#: packages/admin/src/components/PortableTextEditor.tsx:3724
+#: packages/admin/src/components/PortableTextEditor.tsx:5332
 msgid "Underline"
 msgstr "קו תחתון"
 
 #: packages/admin/src/components/block-field-undo.tsx:219
-#: packages/admin/src/components/PortableTextEditor.tsx:5544
+#: packages/admin/src/components/PortableTextEditor.tsx:5563
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:68
 msgid "Undo"
 msgstr "ביטול פעולה"
@@ -16571,16 +16577,16 @@ msgid "Unfinished media uploads were left out"
 msgstr "העלאות מדיה שלא הסתיימו הושמטו"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:202
-#: packages/admin/src/components/PluginManager.tsx:704
-#: packages/admin/src/components/PluginManager.tsx:803
+#: packages/admin/src/components/PluginManager.tsx:720
+#: packages/admin/src/components/PluginManager.tsx:819
 msgid "Uninstall"
 msgstr "הסרה"
 
-#: packages/admin/src/components/PluginManager.tsx:801
+#: packages/admin/src/components/PluginManager.tsx:817
 msgid "Uninstall {pluginName}?"
 msgstr "להסיר את {pluginName}?"
 
-#: packages/admin/src/components/PluginManager.tsx:804
+#: packages/admin/src/components/PluginManager.tsx:820
 msgid "Uninstalling..."
 msgstr "בהסרה..."
 
@@ -16607,12 +16613,12 @@ msgid "Unknown role"
 msgstr "תפקיד לא ידוע"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:137
 msgid "visualEditing.unknownUser"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1007
-#: packages/admin/src/components/editorial/mentions.tsx:135
+#: packages/admin/src/components/editorial/MarginComments.tsx:1055
+#: packages/admin/src/components/editorial/mentions.tsx:140
 msgid "Unknown user"
 msgstr ""
 
@@ -16631,17 +16637,17 @@ msgid "Unnamed passkey"
 msgstr "מפתח גישה ללא שם"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
+#: packages/admin/src/locales/server.ts:138
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1137
 #: packages/admin/src/components/ContentList.tsx:1143
-#: packages/admin/src/components/editorial/MarginComments.tsx:1007
-#: packages/admin/src/components/editorial/MarginComments.tsx:1011
-#: packages/admin/src/components/editorial/mentions.tsx:135
-#: packages/admin/src/components/editorial/mentions.tsx:215
-#: packages/admin/src/components/editorial/mentions.tsx:332
+#: packages/admin/src/components/editorial/MarginComments.tsx:1055
+#: packages/admin/src/components/editorial/MarginComments.tsx:1059
+#: packages/admin/src/components/editorial/mentions.tsx:140
+#: packages/admin/src/components/editorial/mentions.tsx:220
+#: packages/admin/src/components/editorial/mentions.tsx:336
 #: packages/admin/src/components/revisions/revision-format.ts:103
 msgid "Unnamed user"
 msgstr ""
@@ -16664,7 +16670,7 @@ msgid "Unpublished"
 msgstr "לא פורסם"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:82
+#: packages/admin/src/locales/server.ts:92
 msgid "visualEditing.unpublishedChanges"
 msgstr "שינויים שלא פורסמו"
 
@@ -16677,7 +16683,7 @@ msgid "Unresolved assignment"
 msgstr "שיוך שלא נפתר"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:86
+#: packages/admin/src/locales/server.ts:96
 msgid "visualEditing.unsaved"
 msgstr "לא נשמר"
 
@@ -16715,7 +16721,7 @@ msgstr "עד {0}"
 msgid "Untitled"
 msgstr "ללא כותרת"
 
-#: packages/admin/src/components/ContentEditor.tsx:5372
+#: packages/admin/src/components/ContentEditor.tsx:5377
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "קובץ ללא שם"
@@ -16783,14 +16789,14 @@ msgid "Update this redirect rule."
 msgstr "עדכנו כלל הפניה זה."
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:538
+#: packages/admin/src/components/PluginManager.tsx:552
 msgid "Update to v{0}"
 msgstr "עדכון לגרסה v{0}"
 
 #: packages/admin/src/components/ContentList.tsx:1086
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
-#: packages/admin/src/components/RegistryPluginDetail.tsx:581
+#: packages/admin/src/components/RegistryPluginDetail.tsx:586
 msgid "Updated"
 msgstr "עודכן"
 
@@ -16811,7 +16817,7 @@ msgid "Updating usage"
 msgstr "מתבצע עדכון שימוש"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
-#: packages/admin/src/components/PluginManager.tsx:538
+#: packages/admin/src/components/PluginManager.tsx:552
 #: packages/admin/src/components/SandboxedPluginPage.tsx:161
 #: packages/admin/src/components/SandboxedPluginPage.tsx:165
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:122
@@ -16820,7 +16826,7 @@ msgid "Updating..."
 msgstr "בעדכון..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:98
+#: packages/admin/src/locales/server.ts:108
 msgid "visualEditing.uploadImage"
 msgstr "העלאה"
 
@@ -16894,7 +16900,7 @@ msgstr "העלו מדיה כדי לשמור נכסים לשימוש חוזר ב�
 msgid "Upload not finished"
 msgstr "ההעלאה לא הסתיימה"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2548
+#: packages/admin/src/components/PortableTextEditor.tsx:2567
 msgid "Upload or choose a video"
 msgstr ""
 
@@ -16930,7 +16936,7 @@ msgid "Uploading"
 msgstr "בהעלאה"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:105
+#: packages/admin/src/locales/server.ts:115
 msgid "visualEditing.uploadingFile"
 msgstr "מתבצעת העלאה של {filename}…"
 
@@ -16953,8 +16959,8 @@ msgstr ""
 #: packages/admin/src/components/FieldEditor.tsx:1707
 #: packages/admin/src/components/MenuEditor.tsx:626
 #: packages/admin/src/components/MenuEditor.tsx:848
-#: packages/admin/src/components/PortableTextEditor.tsx:1442
-#: packages/admin/src/components/PortableTextEditor.tsx:2473
+#: packages/admin/src/components/PortableTextEditor.tsx:1443
+#: packages/admin/src/components/PortableTextEditor.tsx:2492
 msgid "URL"
 msgstr "URL"
 
@@ -17096,7 +17102,7 @@ msgstr "משמש כתמונת Open Graph חלופית כשלעמוד אין תמ
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "משמש כמזהה. אותיות קטנות, מספרים וקווים תחתיים בלבד."
 
-#: packages/admin/src/components/ContentEditor.tsx:4457
+#: packages/admin/src/components/ContentEditor.tsx:4462
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "משמש כחזות הראשית של פוסט זה בעמודי רשימה ובראש הפוסט"
 
@@ -17118,7 +17124,7 @@ msgstr "בשימוש בכתובות URL ובנקודות קצה של API"
 msgid "Used to identify this section. Lowercase letters, numbers, and hyphens only."
 msgstr "משמש לזיהוי מקטע זה. אותיות קטנות, מספרים ומקפים בלבד."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:254
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:331
 #: packages/admin/src/components/Header.tsx:47
 #: packages/admin/src/components/Header.tsx:108
 #: packages/admin/src/components/users/UserList.tsx:97
@@ -17180,7 +17186,7 @@ msgid "v{0}"
 msgstr "גרסה {0}"
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:466
+#: packages/admin/src/components/PluginManager.tsx:480
 msgid "v{0} available"
 msgstr "גרסה v{0} זמינה"
 
@@ -17201,7 +17207,7 @@ msgstr "אומת"
 msgid "Verified publisher"
 msgstr "מפרסם מאומת"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:417
+#: packages/admin/src/components/RegistryPluginDetail.tsx:422
 msgid "Verify the plugin before installing it"
 msgstr "אמתו את התוסף לפני התקנתו"
 
@@ -17219,14 +17225,14 @@ msgstr "מתבצע אימות הקישור שלכם..."
 
 #: packages/admin/src/components/auth/PasskeyLogin.tsx:208
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:372
-#: packages/admin/src/components/RegistryPluginDetail.tsx:641
+#: packages/admin/src/components/RegistryPluginDetail.tsx:646
 msgid "Verifying..."
 msgstr "באימות..."
 
 #: packages/admin/src/components/BlockTypeList.tsx:42
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:116
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:342
-#: packages/admin/src/components/RegistryPluginDetail.tsx:599
+#: packages/admin/src/components/RegistryPluginDetail.tsx:604
 msgid "Version"
 msgstr "גרסה"
 
@@ -17235,7 +17241,7 @@ msgstr "גרסה"
 #. placeholder {0}: version.version
 #: packages/admin/src/components/BlocksField.tsx:1765
 #: packages/admin/src/components/BlockTypeList.tsx:89
-#: packages/admin/src/components/RegistryPluginDetail.tsx:557
+#: packages/admin/src/components/RegistryPluginDetail.tsx:562
 msgid "Version {0}"
 msgstr "גרסה {0}"
 
@@ -17252,7 +17258,7 @@ msgstr ""
 msgid "Version restored"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2463
+#: packages/admin/src/components/PortableTextEditor.tsx:2482
 msgid "Vertical"
 msgstr ""
 
@@ -17260,7 +17266,7 @@ msgstr ""
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
 #: packages/admin/src/components/MediaLibrary.tsx:923
 #: packages/admin/src/components/MediaPickerModal.tsx:407
-#: packages/admin/src/components/PortableTextEditor.tsx:2547
+#: packages/admin/src/components/PortableTextEditor.tsx:2566
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
 msgid "Video"
 msgstr "סרטון"
@@ -17304,11 +17310,11 @@ msgstr "הצגת הגדרה"
 msgid "View Site"
 msgstr "הצגת אתר"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:760
+#: packages/admin/src/components/RegistryPluginDetail.tsx:765
 msgid "View source"
 msgstr "הצגת מקור"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1004
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1009
 msgid "View the {license} license on spdx.org"
 msgstr "הצגת רישיון {license} ב-spdx.org"
 
@@ -17414,7 +17420,7 @@ msgid "WebAuthn is not supported in this browser"
 msgstr "WebAuthn אינו נתמך בדפדפן זה"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:247
-#: packages/admin/src/components/RegistryPluginDetail.tsx:785
+#: packages/admin/src/components/RegistryPluginDetail.tsx:790
 #: packages/admin/src/routes/bylines.tsx:362
 msgid "Website"
 msgstr "אתר אינטרנט"
@@ -17508,7 +17514,7 @@ msgstr "היכן הוא נשמר?"
 msgid "Which content types can use this taxonomy"
 msgstr "אילו סוגי תוכן יכולים להשתמש בטקסונומיה זו"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:116
+#: packages/admin/src/components/editorial/MarginComments.tsx:106
 msgid "Whole entry"
 msgstr ""
 
@@ -17590,7 +17596,7 @@ msgid "Widget updated"
 msgstr "הווידג׳ט עודכן"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:494
+#: packages/admin/src/components/PluginManager.tsx:508
 #: packages/admin/src/components/settings/transfer/labels.ts:31
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
@@ -17650,12 +17656,14 @@ msgid "Working…"
 msgstr "בעבודה…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/components/editorial/MarginComments.tsx:661
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.newComment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:121
+#: packages/admin/src/components/editorial/MarginComments.tsx:964
+#: packages/admin/src/locales/server.ts:131
 msgid "visualEditing.writeReply"
 msgstr ""
 
@@ -17718,11 +17726,11 @@ msgstr ""
 msgid "Yoast/RankMath"
 msgstr "תוספי Yoast/RankMath"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:643
+#: packages/admin/src/components/editorial/MarginComments.tsx:640
 msgid "You"
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:221
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:298
 msgid "You can close this page and return to your terminal."
 msgstr "תוכלו לסגור עמוד זה ולחזור למסוף שלכם."
 
@@ -17733,6 +17741,10 @@ msgstr "תוכלו ליצור ולערוך את התוכן שלכם."
 #: packages/admin/src/components/WelcomeModal.tsx:49
 msgid "You can manage content, media, menus, and taxonomies."
 msgstr "תוכלו לנהל תוכן, מדיה, תפריטים וטקסונומיות."
+
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:384
+msgid "You can now authorize."
+msgstr ""
 
 #: packages/admin/src/components/BylineFormDialog.tsx:525
 msgid "You can still edit the fixed fields above. Saving will not touch any stored custom-field values."
@@ -17973,7 +17985,7 @@ msgstr ""
 msgid "Your role can't edit this entry."
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:375
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:463
 msgid "Your role does not permit any of the permissions this device requested."
 msgstr "התפקיד שלכם אינו מאפשר אף אחת מההרשאות שהמכשיר הזה ביקש."
 
@@ -17986,7 +17998,7 @@ msgid "Your site is live"
 msgstr ""
 
 #. placeholder {0}: formatHoldback(config.policy?.minimumReleaseAgeSeconds ?? 0)
-#: packages/admin/src/components/RegistryPluginDetail.tsx:696
+#: packages/admin/src/components/RegistryPluginDetail.tsx:701
 msgid "Your site requires releases to be at least {0} old before they can be installed. This release will become installable later."
 msgstr "האתר שלכם דורש שגיל הגרסאות יהיה לפחות {0} לפני שניתן להתקינן. ניתן יהיה להתקין גרסה זו מאוחר יותר."
 

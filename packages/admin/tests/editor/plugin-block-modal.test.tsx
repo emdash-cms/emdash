@@ -104,7 +104,90 @@ function lastSavedCardsBlock(onChange: ReturnType<typeof vi.fn>) {
 	return blocks?.find((block) => block._type === "test.cards");
 }
 
+async function openOptionsBlock(optionsRoute: string, pluginId = "test-blocks") {
+	const screen = await render(
+		<PortableTextEditor
+			value={[{ _type: "test.options", _key: "options-1", choice: "" }]}
+			onChange={vi.fn()}
+			pluginBlocks={[
+				{
+					type: "test.options",
+					pluginId,
+					label: "Options test",
+					fields: [
+						{
+							type: "select",
+							action_id: "choice",
+							label: "Choice",
+							options: [{ label: "Static", value: "static" }],
+							optionsRoute,
+						},
+					],
+				},
+			]}
+		/>,
+	);
+	await screen.getByRole("button", { name: "Edit" }).click();
+	const dialog = screen.getByRole("dialog");
+	await expect.element(dialog).toBeVisible();
+	return dialog;
+}
+
 describe("plugin block modal", () => {
+	it.each([
+		["a parent segment", "../../settings"],
+		["encoded dots", "%2e%2e/%2e%2e/settings"],
+		["backslashes", "..\\..\\settings"],
+		["a protocol-relative URL", "//example.com/options"],
+		["an absolute URL", "https://example.com/options"],
+		["an absolute path", "/_emdash/api/settings"],
+	])("does not request options from a route with %s", async (_, optionsRoute) => {
+		const fetchSpy = vi.spyOn(globalThis, "fetch");
+		try {
+			const dialog = await openOptionsBlock(optionsRoute);
+			await expect.element(dialog.getByRole("combobox")).toBeVisible();
+			expect(fetchSpy).not.toHaveBeenCalled();
+		} finally {
+			fetchSpy.mockRestore();
+		}
+	});
+
+	it.each([
+		["a parent segment", ".."],
+		["a current segment", "."],
+		["a slash and parent segments", "a/../.."],
+		["encoded dots", "%2e%2e"],
+		["a slash", "scope/name"],
+	])("does not request options for a plugin ID with %s", async (_, pluginId) => {
+		const fetchSpy = vi.spyOn(globalThis, "fetch");
+		try {
+			const dialog = await openOptionsBlock("options", pluginId);
+			await expect.element(dialog.getByRole("combobox")).toBeVisible();
+			expect(fetchSpy).not.toHaveBeenCalled();
+		} finally {
+			fetchSpy.mockRestore();
+		}
+	});
+
+	it("requests options from a nested route in the plugin's namespace", async () => {
+		const fetchSpy = vi
+			.spyOn(globalThis, "fetch")
+			.mockResolvedValue(Response.json({ data: { items: [{ id: "one", name: "One" }] } }));
+		try {
+			const dialog = await openOptionsBlock("options/list");
+			await expect.element(dialog.getByRole("combobox")).toBeVisible();
+			expect(fetchSpy).toHaveBeenCalledTimes(1);
+			const requested = fetchSpy.mock.calls[0]?.[0];
+			expect(typeof requested).toBe("string");
+			expect(new URL(requested as string, window.location.origin).href).toBe(
+				`${window.location.origin}/_emdash/api/plugins/test-blocks/options/list`,
+			);
+			expect(fetchSpy.mock.calls[0]?.[1]).toMatchObject({ method: "POST" });
+		} finally {
+			fetchSpy.mockRestore();
+		}
+	});
+
 	it.each([
 		["text input", [{ type: "text_input", action_id: "heading", label: "Heading" }], "textbox"],
 		[

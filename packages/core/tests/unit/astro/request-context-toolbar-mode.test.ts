@@ -61,6 +61,23 @@ const EDITOR = { id: "u1", role: 30 };
 const HIDDEN_EDIT_TOOLBAR = /<div id="emdash-toolbar" data-edit-mode="true"[^>]* hidden>/;
 
 describe("toolbar: server (default)", () => {
+	it.each([
+		{ base: "/", pathname: "/_emdash/admin" },
+		{ base: "/cms/", pathname: "/cms/_emdash/admin" },
+	])("leaves $pathname to the admin", async ({ base, pathname }) => {
+		vi.stubEnv("BASE_URL", base);
+		const onRequest = await loadMiddleware(undefined);
+
+		const res = await onRequest(
+			buildContext({ pathname, user: EDITOR, editCookie: true }),
+			async () => htmlResponse(),
+		);
+
+		vi.unstubAllEnvs();
+		expect(await res.text()).not.toContain("emdash-toolbar");
+		expect(res.headers.get("Cache-Control")).toBeNull();
+	});
+
 	it("injects the toolbar for editors and leaves anonymous HTML untouched", async () => {
 		const onRequest = await loadMiddleware(undefined);
 

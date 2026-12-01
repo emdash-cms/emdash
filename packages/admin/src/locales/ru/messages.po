@@ -166,7 +166,7 @@ msgstr ""
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1103
+#: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
 msgstr ""
 
@@ -175,7 +175,7 @@ msgstr ""
 msgid "(optional)"
 msgstr "(необязательно)"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:613
+#: packages/admin/src/components/RegistryPluginDetail.tsx:618
 msgid "(pre-release)"
 msgstr "(предварительный выпуск)"
 
@@ -183,7 +183,7 @@ msgstr "(предварительный выпуск)"
 msgid "(synced)"
 msgstr "(синхронизировано)"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:616
+#: packages/admin/src/components/RegistryPluginDetail.tsx:621
 msgid "(too new)"
 msgstr "(слишком новый)"
 
@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# элемент)} few {(# элемента)} many {(# элементов)} other {(# элементов)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5091
+#: packages/admin/src/components/ContentEditor.tsx:5096
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} из # символа, не меньше {min}} few {{counted} из # символов, не меньше {min}} many {{counted} из # символов, не меньше {min}} other {{counted} из # символов, не меньше {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5096
+#: packages/admin/src/components/ContentEditor.tsx:5101
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} из # символа} few {{counted} из # символов} many {{counted} из # символов} other {{counted} из # символов}}"
 
@@ -298,7 +298,7 @@ msgid "{0, plural, one {# matching tag} other {# matching tags}}"
 msgstr "{0, plural, one {# подходящая метка} few {# подходящие метки} many {# подходящих меток} other {# подходящей метки}}"
 
 #. placeholder {0}: mcpTools.length
-#: packages/admin/src/components/PluginManager.tsx:506
+#: packages/admin/src/components/PluginManager.tsx:520
 msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
 msgstr "{0, plural, one {# инструмент MCP} few {# инструмента MCP} many {# инструментов MCP} other {# инструментов MCP}}"
 
@@ -339,12 +339,12 @@ msgstr "{0, plural, one {Запрошено # разрешение} few {Зап�
 
 #. placeholder {0}: plugin.capabilities.length
 #: packages/admin/src/components/MarketplaceBrowse.tsx:290
-#: packages/admin/src/components/PluginManager.tsx:520
+#: packages/admin/src/components/PluginManager.tsx:534
 msgid "{0, plural, one {# permission} other {# permissions}}"
 msgstr "{0, plural, one {# право доступа} few {# права доступа} many {# прав доступа} other {# прав доступа}}"
 
 #. placeholder {0}: plugins?.length ?? 0
-#: packages/admin/src/components/PluginManager.tsx:222
+#: packages/admin/src/components/PluginManager.tsx:227
 msgid "{0, plural, one {# plugin} other {# plugins}}"
 msgstr ""
 
@@ -374,7 +374,7 @@ msgstr "{0, plural, one {# связь с участием этого типа м
 #. placeholder {1}: state.columns
 #: packages/admin/src/components/editor/TableControls.tsx:190
 #: packages/admin/src/components/editor/TableControls.tsx:223
-#: packages/admin/src/components/PortableTextEditor.tsx:4359
+#: packages/admin/src/components/PortableTextEditor.tsx:4378
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# строка} few {# строки} many {# строк} other {# строк}} × {1, plural, one {# столбец} few {# столбца} many {# столбцов} other {# столбцов}} выбрано"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {Добавить # видео} few {Добавить # видео} many {Добавить # видео} other {Добавить # видео}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5101
+#: packages/admin/src/components/ContentEditor.tsx:5106
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Не меньше # символа} few {Не меньше # символов} many {Не меньше # символов} other {Не меньше # символов}}"
 
@@ -476,7 +476,7 @@ msgstr "{0, plural, one {Пользователь} few {Пользователя
 #. placeholder {0}: envLabel(m.key)
 #. placeholder {1}: m.required
 #. placeholder {2}: m.host
-#: packages/admin/src/components/RegistryPluginDetail.tsx:720
+#: packages/admin/src/components/RegistryPluginDetail.tsx:725
 msgid "{0} {1} required — you have {2}."
 msgstr "Нужно {0} {1} — у вас {2}."
 
@@ -486,7 +486,7 @@ msgid "{0} added to this post."
 msgstr "{0} добавлен к этой записи."
 
 #. placeholder {0}: displayName ?? slug
-#: packages/admin/src/components/RegistryPluginDetail.tsx:519
+#: packages/admin/src/components/RegistryPluginDetail.tsx:524
 msgid "{0} banner"
 msgstr "Баннер {0}"
 
@@ -506,17 +506,17 @@ msgid "{0} fallback"
 msgstr "Запасной вариант: {0}"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:157
+#: packages/admin/src/components/PluginManager.tsx:162
 msgid "{0} has been deactivated"
 msgstr "{0} деактивирован"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:401
+#: packages/admin/src/components/PluginManager.tsx:415
 msgid "{0} has been removed"
 msgstr "{0} удалён"
 
 #. placeholder {0}: displayName ?? slug
-#: packages/admin/src/components/RegistryPluginDetail.tsx:531
+#: packages/admin/src/components/RegistryPluginDetail.tsx:536
 msgid "{0} icon"
 msgstr "Значок {0}"
 
@@ -526,7 +526,7 @@ msgid "{0} installs"
 msgstr "Установок: {0}"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:138
+#: packages/admin/src/components/PluginManager.tsx:143
 msgid "{0} is now active"
 msgstr "{0} теперь активен"
 
@@ -626,7 +626,7 @@ msgid "{0} updated everywhere it appears."
 msgstr "{0} обновлён везде, где встречается."
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:310
+#: packages/admin/src/components/PluginManager.tsx:324
 msgid "{0} updated to v{installedVersion}"
 msgstr "{0} обновлён до версии {installedVersion}"
 
@@ -649,8 +649,8 @@ msgstr "Обновлено: {added} · ошибок: {0}"
 msgid "{base} to: {0}"
 msgstr "{base} на: {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2066
-#: packages/admin/src/components/PortableTextEditor.tsx:2078
+#: packages/admin/src/components/PortableTextEditor.tsx:2085
+#: packages/admin/src/components/PortableTextEditor.tsx:2097
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, one {# символ} few {# символа} many {# символов} other {# символов}}"
 
@@ -693,6 +693,11 @@ msgstr "{count, plural, one {# файл} few {# файла} many {# файлов
 #: packages/admin/src/components/WordPressImport.tsx:2428
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# элемент} few {# элемента} many {# элементов} other {# элементов}}"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:149
+msgid "visualEditing.showMoreReplies"
+msgstr ""
 
 #: packages/admin/src/components/WordPressImport.tsx:2210
 msgid "{current} of {total}"
@@ -748,7 +753,7 @@ msgstr ""
 msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:890
+#: packages/admin/src/components/editorial/MarginComments.tsx:950
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
 msgstr ""
 
@@ -1010,8 +1015,8 @@ msgstr "{position} из {total}"
 msgid "{previewRows} × {previewColumns} table"
 msgstr "Таблица {previewRows} × {previewColumns}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2068
-#: packages/admin/src/components/PortableTextEditor.tsx:2079
+#: packages/admin/src/components/PortableTextEditor.tsx:2087
+#: packages/admin/src/components/PortableTextEditor.tsx:2098
 msgid "{readingTime, plural, one {# min read} other {# min read}}"
 msgstr "{readingTime, plural, one {# мин чтения} few {# мин чтения} many {# мин чтения} other {# мин чтения}}"
 
@@ -1040,7 +1045,7 @@ msgstr "Таблица {row} × {column}"
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, =1 {Строка удалена} one {# строка удалена} few {# строки удалено} many {# строк удалено} other {# строк удалено}}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2373
+#: packages/admin/src/components/PortableTextEditor.tsx:2392
 msgid "{rows} × {columns} table pasted"
 msgstr "Вставлена таблица {rows} × {columns}"
 
@@ -1160,8 +1165,8 @@ msgstr ""
 msgid "{widgetType} in {areaName}"
 msgstr "{widgetType} в области «{areaName}»"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2064
-#: packages/admin/src/components/PortableTextEditor.tsx:2077
+#: packages/admin/src/components/PortableTextEditor.tsx:2083
+#: packages/admin/src/components/PortableTextEditor.tsx:2096
 msgid "{words, plural, one {# word} other {# words}}"
 msgstr "{words, plural, one {# слово} few {# слова} many {# слов} other {# слов}}"
 
@@ -1531,7 +1536,7 @@ msgstr "Действия"
 #. placeholder {0}: collection.label
 #. placeholder {0}: field.label
 #. placeholder {0}: item.displayName
-#: packages/admin/src/components/ContentTypeList.tsx:375
+#: packages/admin/src/components/ContentTypeList.tsx:380
 #: packages/admin/src/components/RelationList.tsx:225
 #: packages/admin/src/components/TaxonomyManager.tsx:398
 #: packages/admin/src/routes/byline-schema.tsx:422
@@ -1580,7 +1585,7 @@ msgstr "Добавить"
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
 #: packages/admin/src/components/ContentList.tsx:719
-#: packages/admin/src/components/PortableTextEditor.tsx:1660
+#: packages/admin/src/components/PortableTextEditor.tsx:1661
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
 msgid "Add {0}"
@@ -1600,10 +1605,6 @@ msgstr "Добавить {singularLower} к записям"
 
 #: packages/admin/src/components/BlocksField.tsx:2329
 msgid "Add a caption"
-msgstr ""
-
-#: packages/admin/src/components/editorial/MarginComments.tsx:651
-msgid "Add a comment. Type @ to mention someone."
 msgstr ""
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:334
@@ -1665,12 +1666,12 @@ msgstr "Добавить подпись"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4821
+#: packages/admin/src/components/PortableTextEditor.tsx:4840
 msgid "Add caption"
 msgstr ""
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4372
+#: packages/admin/src/components/PortableTextEditor.tsx:4391
 msgid "Add column after"
 msgstr "Добавить столбец после"
 
@@ -1733,7 +1734,7 @@ msgid "Add images to gallery"
 msgstr "Добавить изображения в галерею"
 
 #: packages/admin/src/components/BlockListField.tsx:900
-#: packages/admin/src/components/PortableTextEditor.tsx:1660
+#: packages/admin/src/components/PortableTextEditor.tsx:1661
 msgid "Add item"
 msgstr "Добавить элемент"
 
@@ -1753,9 +1754,9 @@ msgstr ""
 msgid "Add item to {label}"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3982
-#: packages/admin/src/components/PortableTextEditor.tsx:4814
-#: packages/admin/src/components/PortableTextEditor.tsx:5263
+#: packages/admin/src/components/PortableTextEditor.tsx:4001
+#: packages/admin/src/components/PortableTextEditor.tsx:4833
+#: packages/admin/src/components/PortableTextEditor.tsx:5282
 msgid "Add link"
 msgstr "Добавить ссылку"
 
@@ -1781,7 +1782,7 @@ msgstr "Добавить папку"
 msgid "Add noindex meta tag"
 msgstr "Добавить метатег noindex"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2453
+#: packages/admin/src/components/PortableTextEditor.tsx:2472
 msgid "Add one or more link buttons"
 msgstr ""
 
@@ -1789,8 +1790,8 @@ msgstr ""
 msgid "Add Passkey"
 msgstr "Добавить ключ доступа"
 
-#: packages/admin/src/components/ContentEditor.tsx:5005
-#: packages/admin/src/components/ContentEditor.tsx:5005
+#: packages/admin/src/components/ContentEditor.tsx:5010
+#: packages/admin/src/components/ContentEditor.tsx:5010
 msgid "Add reference"
 msgstr "Добавить ссылку"
 
@@ -1803,7 +1804,7 @@ msgid "Add row above"
 msgstr "Добавить строку выше"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4365
+#: packages/admin/src/components/PortableTextEditor.tsx:4384
 msgid "Add row below"
 msgstr "Добавить строку ниже"
 
@@ -1959,7 +1960,7 @@ msgid "Administrator"
 msgstr "Администратор"
 
 #: packages/admin/src/components/BlocksField.tsx:2451
-#: packages/admin/src/components/PortableTextEditor.tsx:508
+#: packages/admin/src/components/PortableTextEditor.tsx:509
 msgid "Advanced"
 msgstr "Дополнительно"
 
@@ -1988,12 +1989,12 @@ msgstr "После того как вы явно вызовете этот пл�
 msgid "Agenda"
 msgstr "Повестка"
 
-#: packages/admin/src/components/PluginManager.tsx:615
+#: packages/admin/src/components/PluginManager.tsx:631
 msgid "Agent access"
 msgstr "Доступ агента"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:412
+#: packages/admin/src/components/PluginManager.tsx:426
 msgid "Agent access for {0} has been updated"
 msgstr "Доступ агента для {0} обновлён"
 
@@ -2002,25 +2003,25 @@ msgid "Agent-callable MCP tools"
 msgstr "Инструменты MCP, доступные агенту"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:181
-#: packages/admin/src/components/PortableTextEditor.tsx:4260
+#: packages/admin/src/components/PortableTextEditor.tsx:4279
 msgid "Align"
 msgstr "Выравнивание"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5437
+#: packages/admin/src/components/PortableTextEditor.tsx:5456
 msgid "Align center"
 msgstr "По центру"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5429
+#: packages/admin/src/components/PortableTextEditor.tsx:5448
 msgid "Align left"
 msgstr "По левому краю"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5445
+#: packages/admin/src/components/PortableTextEditor.tsx:5464
 msgid "Align right"
 msgstr "По правому краю"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:726
-#: packages/admin/src/components/PortableTextEditor.tsx:4795
+#: packages/admin/src/components/PortableTextEditor.tsx:4814
 msgid "Alignment"
 msgstr "Выравнивание"
 
@@ -2082,7 +2083,7 @@ msgstr "Все типы"
 msgid "All uploads finished"
 msgstr "Все загрузки завершены"
 
-#: packages/admin/src/components/PluginManager.tsx:617
+#: packages/admin/src/components/PluginManager.tsx:633
 msgid "Allow MCP tokens with plugin-tool scope to invoke these routes."
 msgstr "Разрешить токенам MCP с областью plugin-tool вызывать эти маршруты."
 
@@ -2121,7 +2122,7 @@ msgstr "Уже назначено или дубликат"
 msgid "Already have an account?"
 msgstr "Уже есть учётная запись?"
 
-#: packages/admin/src/components/PluginManager.tsx:812
+#: packages/admin/src/components/PluginManager.tsx:828
 msgid "Also delete plugin storage data"
 msgstr "Также удалить данные хранилища плагина"
 
@@ -2133,12 +2134,12 @@ msgstr "Также удалить связь, которую используе�
 msgid "Also match the byline linked to an entry's author when it has none assigned."
 msgstr "Также учитывать подпись, связанную с автором записи, если подпись не назначена."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:381
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:469
 msgid "Also requested, but not available to your role:"
 msgstr "Также запрошено, но недоступно для вашей роли:"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:92
+#: packages/admin/src/locales/server.ts:102
 msgid "visualEditing.altText"
 msgstr "Альтернативный текст"
 
@@ -2146,8 +2147,8 @@ msgstr "Альтернативный текст"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
 #: packages/admin/src/components/MediaLibrary.tsx:1153
-#: packages/admin/src/components/PortableTextEditor.tsx:4726
-#: packages/admin/src/components/PortableTextEditor.tsx:4792
+#: packages/admin/src/components/PortableTextEditor.tsx:4745
+#: packages/admin/src/components/PortableTextEditor.tsx:4811
 msgid "Alt text"
 msgstr "Альтернативный текст"
 
@@ -2187,9 +2188,9 @@ msgstr "Зашифрованный цифровой ключ, который в�
 
 #: packages/admin/src/components/DialogError.tsx:15
 #: packages/admin/src/components/MarketplaceBrowse.tsx:135
-#: packages/admin/src/components/PluginManager.tsx:144
-#: packages/admin/src/components/PluginManager.tsx:163
-#: packages/admin/src/components/PluginManager.tsx:343
+#: packages/admin/src/components/PluginManager.tsx:149
+#: packages/admin/src/components/PluginManager.tsx:168
+#: packages/admin/src/components/PluginManager.tsx:357
 #: packages/admin/src/components/PluginSettings.tsx:75
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:161
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:191
@@ -2353,7 +2354,7 @@ msgid "Applies to every collection. Sections a collection doesn't use are skippe
 msgstr ""
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:611
-#: packages/admin/src/components/PortableTextEditor.tsx:5528
+#: packages/admin/src/components/PortableTextEditor.tsx:5547
 msgid "Apply"
 msgstr "Применить"
 
@@ -2361,8 +2362,8 @@ msgstr "Применить"
 msgid "Apply changes"
 msgstr "Применить изменения"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3956
-#: packages/admin/src/components/PortableTextEditor.tsx:4767
+#: packages/admin/src/components/PortableTextEditor.tsx:3975
+#: packages/admin/src/components/PortableTextEditor.tsx:4786
 msgid "Apply link"
 msgstr "Применить ссылку"
 
@@ -2426,7 +2427,7 @@ msgid "Are you sure you want to delete \"{0}\"? No stored values reference this 
 msgstr "Удалить «{0}»? На это поле не ссылается ни одно сохранённое значение."
 
 #. placeholder {0}: deleteTarget.label
-#: packages/admin/src/components/ContentTypeList.tsx:263
+#: packages/admin/src/components/ContentTypeList.tsx:268
 msgid "Are you sure you want to delete \"{0}\"? This will also delete all content in this collection."
 msgstr "Удалить «{0}»? Вместе с коллекцией будут удалены все её материалы."
 
@@ -2467,11 +2468,11 @@ msgstr "Ассистентам, подключённым через MCP, нуж�
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5124
+#: packages/admin/src/components/ContentEditor.tsx:5129
 msgid "At least {min}"
 msgstr "Не меньше {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5121
+#: packages/admin/src/components/ContentEditor.tsx:5126
 msgid "At most {max}"
 msgstr "Не больше {max}"
 
@@ -2529,15 +2530,15 @@ msgstr "Автор"
 msgid "Author Mapping"
 msgstr "Сопоставление авторов"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:230
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:307
 msgid "Authorization denied"
 msgstr "Авторизация отклонена"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:153
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:230
 msgid "Authorization failed"
 msgstr "Не удалось авторизовать"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:296
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:374
 msgid "Authorize"
 msgstr "Авторизовать"
 
@@ -2545,7 +2546,7 @@ msgstr "Авторизовать"
 msgid "Authorize device"
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:209
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:286
 msgid "Authorize Device"
 msgstr "Авторизовать устройство"
 
@@ -2553,11 +2554,11 @@ msgstr "Авторизовать устройство"
 msgid "Authorized approvers"
 msgstr "Уполномоченные согласующие"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:296
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:374
 msgid "Authorizing..."
 msgstr "Авторизация..."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:769
+#: packages/admin/src/components/RegistryPluginDetail.tsx:774
 #: packages/admin/src/components/RelationForm.tsx:386
 msgid "Authors"
 msgstr "Авторы"
@@ -2636,7 +2637,7 @@ msgid "Avatar"
 msgstr "Аватар"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:101
+#: packages/admin/src/locales/server.ts:111
 msgid "visualEditing.back"
 msgstr "Назад"
 
@@ -2722,7 +2723,7 @@ msgstr "Сколько копий хранить"
 msgid "Bash"
 msgstr "Bash"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:506
+#: packages/admin/src/components/PortableTextEditor.tsx:507
 msgid "Basic blocks"
 msgstr "Основные блоки"
 
@@ -2738,7 +2739,7 @@ msgstr "Перед отправкой:"
 msgid "Before you continue:"
 msgstr "Прежде чем продолжить:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5118
+#: packages/admin/src/components/ContentEditor.tsx:5123
 msgid "Between {min} and {max}"
 msgstr "От {min} до {max}"
 
@@ -2790,8 +2791,8 @@ msgstr "Блокирующие проблемы"
 msgid "Blocks"
 msgstr "Блоки"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3703
-#: packages/admin/src/components/PortableTextEditor.tsx:5297
+#: packages/admin/src/components/PortableTextEditor.tsx:3722
+#: packages/admin/src/components/PortableTextEditor.tsx:5316
 msgid "Bold"
 msgstr "Полужирный"
 
@@ -2842,7 +2843,7 @@ msgstr "Выбрать файлы"
 msgid "Browse files to upload"
 msgstr "Выберите файлы для загрузки"
 
-#: packages/admin/src/components/PluginManager.tsx:75
+#: packages/admin/src/components/PluginManager.tsx:76
 msgid "Browse the <0>registry</0> to install plugins."
 msgstr "Откройте <0>реестр</0>, чтобы установить плагины."
 
@@ -2855,17 +2856,17 @@ msgid "Build provenance verified"
 msgstr "Происхождение сборки подтверждено"
 
 #: packages/admin/src/components/editor/blockTypes.ts:93
-#: packages/admin/src/components/PortableTextEditor.tsx:549
-#: packages/admin/src/components/PortableTextEditor.tsx:5354
+#: packages/admin/src/components/PortableTextEditor.tsx:550
+#: packages/admin/src/components/PortableTextEditor.tsx:5373
 msgid "Bullet List"
 msgstr "Маркированный список"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2470
+#: packages/admin/src/components/PortableTextEditor.tsx:2489
 msgid "button"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2451
-#: packages/admin/src/components/PortableTextEditor.tsx:2469
+#: packages/admin/src/components/PortableTextEditor.tsx:2470
+#: packages/admin/src/components/PortableTextEditor.tsx:2488
 msgid "Buttons"
 msgstr ""
 
@@ -2983,7 +2984,10 @@ msgstr ""
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:827
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:421
 #: packages/admin/src/components/EditorDraftPatchPreview.tsx:128
-#: packages/admin/src/components/editorial/MarginComments.tsx:738
+#: packages/admin/src/components/editorial/MarginComments.tsx:647
+#: packages/admin/src/components/editorial/MarginComments.tsx:648
+#: packages/admin/src/components/editorial/MarginComments.tsx:1087
+#: packages/admin/src/components/editorial/MarginComments.tsx:1088
 #: packages/admin/src/components/FieldEditor.tsx:1825
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
@@ -2992,10 +2996,10 @@ msgstr ""
 #: packages/admin/src/components/MenuEditor.tsx:664
 #: packages/admin/src/components/MenuEditor.tsx:895
 #: packages/admin/src/components/MenuList.tsx:238
-#: packages/admin/src/components/PortableTextEditor.tsx:1458
-#: packages/admin/src/components/PortableTextEditor.tsx:4738
-#: packages/admin/src/components/PortableTextEditor.tsx:4764
-#: packages/admin/src/components/PortableTextEditor.tsx:5512
+#: packages/admin/src/components/PortableTextEditor.tsx:1459
+#: packages/admin/src/components/PortableTextEditor.tsx:4757
+#: packages/admin/src/components/PortableTextEditor.tsx:4783
+#: packages/admin/src/components/PortableTextEditor.tsx:5531
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
 #: packages/admin/src/components/Redirects.tsx:306
 #: packages/admin/src/components/RelationDialog.tsx:72
@@ -3059,7 +3063,7 @@ msgstr "Разделы темы удалить нельзя"
 msgid "Canonical URL"
 msgstr "Канонический URL"
 
-#: packages/admin/src/components/PluginManager.tsx:591
+#: packages/admin/src/components/PluginManager.tsx:607
 msgid "Capabilities"
 msgstr "Возможности"
 
@@ -3108,8 +3112,8 @@ msgstr "Ячейки объединены"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:57
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:277
-#: packages/admin/src/components/PortableTextEditor.tsx:4264
-#: packages/admin/src/components/PortableTextEditor.tsx:4385
+#: packages/admin/src/components/PortableTextEditor.tsx:4283
+#: packages/admin/src/components/PortableTextEditor.tsx:4404
 msgid "Center"
 msgstr "По центру"
 
@@ -3233,7 +3237,7 @@ msgstr ""
 msgid "Changed:"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:912
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Changelog"
 msgstr "История изменений"
 
@@ -3261,7 +3265,7 @@ msgstr "Символ между заголовком страницы и наз�
 msgid "Check and switch"
 msgstr "Проверить и переключить"
 
-#: packages/admin/src/components/PluginManager.tsx:213
+#: packages/admin/src/components/PluginManager.tsx:218
 msgid "Check for updates"
 msgstr "Проверить обновления"
 
@@ -3307,11 +3311,11 @@ msgstr "Проверьте почту"
 msgid "Checking {urlInput}..."
 msgstr "Проверка {urlInput}..."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:188
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:265
 msgid "Checking authentication..."
 msgstr "Проверка входа..."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:340
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:428
 msgid "Checking code..."
 msgstr "Проверка кода..."
 
@@ -3523,7 +3527,7 @@ msgstr "Убрать завершённые"
 msgid "Clear filters"
 msgstr "Сбросить фильтры"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4274
+#: packages/admin/src/components/PortableTextEditor.tsx:4293
 msgid "Clear formatting"
 msgstr "Очистить форматирование"
 
@@ -3574,7 +3578,7 @@ msgid "Click to copy"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:134
 msgid "visualEditing.close"
 msgstr ""
 
@@ -3629,15 +3633,15 @@ msgstr "Закрыть настройки"
 msgid "Cloudflare's bot protection answered with a challenge page, so EmDash can't reach the EmDash Exporter API. Allow requests to /wp-json/emdash/v1/ (and ?rest_route=/emdash/v1/ on sites without pretty permalinks), for example with a WAF custom rule that skips bot protection, or pause bot protection during the migration, then try again."
 msgstr ""
 
-#: packages/admin/src/components/ContentTypeList.tsx:406
+#: packages/admin/src/components/ContentTypeList.tsx:411
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:41
 #: packages/admin/src/components/Redirects.tsx:836
 msgid "Code"
 msgstr "Код"
 
 #: packages/admin/src/components/editor/blockTypes.ts:117
-#: packages/admin/src/components/PortableTextEditor.tsx:579
-#: packages/admin/src/components/PortableTextEditor.tsx:5396
+#: packages/admin/src/components/PortableTextEditor.tsx:580
+#: packages/admin/src/components/PortableTextEditor.tsx:5415
 msgid "Code Block"
 msgstr "Блок кода"
 
@@ -3649,8 +3653,8 @@ msgstr "Действия с блоком кода"
 msgid "Collapse all"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:574
-#: packages/admin/src/components/PluginManager.tsx:579
+#: packages/admin/src/components/PluginManager.tsx:590
+#: packages/admin/src/components/PluginManager.tsx:595
 msgid "Collapse details"
 msgstr "Свернуть подробности"
 
@@ -3701,7 +3705,7 @@ msgid "Collections created:"
 msgstr "Создано коллекций:"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4370
+#: packages/admin/src/components/PortableTextEditor.tsx:4389
 msgid "Column added after"
 msgstr "Столбец добавлен после"
 
@@ -3717,7 +3721,7 @@ msgstr "Ширина столбца уменьшена"
 msgid "Column width increased"
 msgstr "Ширина столбца увеличена"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2373
+#: packages/admin/src/components/PortableTextEditor.tsx:2392
 msgid "Column width resized"
 msgstr "Ширина столбца изменена"
 
@@ -3740,7 +3744,7 @@ msgid "Comma-separated keywords for search."
 msgstr "Ключевые слова для поиска через запятую."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.comment"
 msgstr ""
 
@@ -3750,26 +3754,26 @@ msgid "Comment"
 msgstr "Комментарий"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:218
-#: packages/admin/src/components/editorial/MarginComments.tsx:498
-#: packages/admin/src/components/editorial/MarginComments.tsx:650
-#: packages/admin/src/components/editorial/MarginComments.tsx:652
-#: packages/admin/src/components/editorial/MarginComments.tsx:1091
-#: packages/admin/src/components/PortableTextEditor.tsx:3933
-#: packages/admin/src/components/PortableTextEditor.tsx:3995
+#: packages/admin/src/components/editorial/MarginComments.tsx:500
+#: packages/admin/src/components/editorial/MarginComments.tsx:660
+#: packages/admin/src/components/editorial/MarginComments.tsx:662
+#: packages/admin/src/components/editorial/MarginComments.tsx:1155
+#: packages/admin/src/components/PortableTextEditor.tsx:3952
+#: packages/admin/src/components/PortableTextEditor.tsx:4014
 msgctxt "editorial comment"
 msgid "Comment"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1044
+#: packages/admin/src/components/editorial/MarginComments.tsx:1107
 msgid "Comment actions"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:135
 msgid "visualEditing.commentDeleted"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1099
+#: packages/admin/src/components/editorial/MarginComments.tsx:1163
 msgid "Comment deleted"
 msgstr ""
 
@@ -3788,7 +3792,7 @@ msgid "Comment not saved"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:107
+#: packages/admin/src/locales/server.ts:117
 msgid "visualEditing.commentOnField"
 msgstr ""
 
@@ -3798,7 +3802,7 @@ msgid "Comment on {label}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:140
+#: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.commentOnSelection"
 msgstr ""
 
@@ -3807,7 +3811,7 @@ msgid "Comment on the whole field instead."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:106
+#: packages/admin/src/locales/server.ts:116
 msgid "visualEditing.commentOnEntry"
 msgstr ""
 
@@ -3816,14 +3820,14 @@ msgstr ""
 msgid "Comment reactions"
 msgstr "Реакции на комментарии"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:802
+#: packages/admin/src/components/editorial/MarginComments.tsx:842
 msgid "Comment thread"
 msgstr ""
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:194
 #: packages/admin/src/components/ContentTypeEditor.tsx:702
-#: packages/admin/src/components/editorial/MarginComments.tsx:475
 #: packages/admin/src/components/editorial/MarginComments.tsx:477
+#: packages/admin/src/components/editorial/MarginComments.tsx:479
 #: packages/admin/src/components/settings/transfer/labels.ts:34
 #: packages/admin/src/components/settings/transfer/labels.ts:88
 #: packages/admin/src/components/Sidebar.tsx:514
@@ -3831,11 +3835,11 @@ msgstr ""
 msgid "Comments"
 msgstr "Комментарии"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:511
+#: packages/admin/src/components/editorial/MarginComments.tsx:513
 msgid "Comments couldn’t be loaded"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:512
+#: packages/admin/src/components/editorial/MarginComments.tsx:514
 msgid "Comments couldn’t be refreshed"
 msgstr ""
 
@@ -3844,22 +3848,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "Комментарии вошедших пользователей CMS одобряются автоматически"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:117
+#: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.commentsOnField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:112
+#: packages/admin/src/locales/server.ts:122
 msgid "visualEditing.commentsOnFieldCount"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:116
+#: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.commentsOnEntry"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:108
+#: packages/admin/src/locales/server.ts:118
 msgid "visualEditing.commentsOnEntryCount"
 msgstr ""
 
@@ -4085,7 +4089,7 @@ msgid "Continue Import"
 msgstr "Продолжить импорт"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:203
-#: packages/admin/src/components/PortableTextEditor.tsx:5371
+#: packages/admin/src/components/PortableTextEditor.tsx:5390
 msgid "Continue numbering"
 msgstr "Продолжить нумерацию"
 
@@ -4188,11 +4192,11 @@ msgstr "Копирование медиа"
 msgid "Could not add {singularLower}"
 msgstr "Не удалось добавить: {singularLower}"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:112
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:188
 msgid "Could not check this code"
 msgstr "Не удалось проверить этот код"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:346
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:434
 msgid "Could not check this code."
 msgstr "Не удалось проверить этот код."
 
@@ -4204,7 +4208,7 @@ msgstr "Не удалось скопировать автоматически. �
 msgid "Could not create {singularLower}"
 msgstr "Не удалось создать: {singularLower}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3489
+#: packages/admin/src/components/PortableTextEditor.tsx:3508
 msgid "Could not insert section"
 msgstr "Не удалось вставить раздел"
 
@@ -4276,7 +4280,7 @@ msgstr "Не удалось обнаружить WordPress"
 msgid "Couldn’t join. Try again."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:4982
+#: packages/admin/src/components/ContentEditor.tsx:4987
 msgid "Couldn't load all references."
 msgstr "Не удалось загрузить все ссылки."
 
@@ -4289,8 +4293,8 @@ msgid "Couldn't load byline fields."
 msgstr "Не удалось загрузить поля подписи."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:132
-msgid "visualEditing.commentsLoadFailed"
+#: packages/admin/src/locales/server.ts:141
+msgid "visualEditing.commentsLoadFailedReload"
 msgstr ""
 
 #: packages/admin/src/components/ContentPickerModal.tsx:280
@@ -4354,7 +4358,7 @@ msgid "Couldn't save your sidebars"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:136
+#: packages/admin/src/locales/server.ts:145
 msgid "visualEditing.commentActionFailed"
 msgstr ""
 
@@ -4424,7 +4428,7 @@ msgstr "Создать: {singularLower}"
 msgid "Create a block type before adding a blocks field."
 msgstr "Создайте тип блока, прежде чем добавлять поле блоков."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:550
+#: packages/admin/src/components/PortableTextEditor.tsx:551
 msgid "Create a bullet list"
 msgstr "Создать маркированный список"
 
@@ -4437,7 +4441,7 @@ msgstr "Создать {0}"
 msgid "Create a new {singularLabel}"
 msgstr "Создать: {singularLabel}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:560
+#: packages/admin/src/components/PortableTextEditor.tsx:561
 msgid "Create a numbered list"
 msgstr "Создать нумерованный список"
 
@@ -4740,7 +4744,7 @@ msgid "Dark mode variant"
 msgstr "Вариант для тёмной темы"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:135
-#: packages/admin/src/components/ContentTypeList.tsx:408
+#: packages/admin/src/components/ContentTypeList.tsx:413
 #: packages/admin/src/components/Dashboard.tsx:81
 #: packages/admin/src/components/Shell.tsx:91
 #: packages/admin/src/components/Sidebar.tsx:476
@@ -4787,7 +4791,7 @@ msgstr "Диапазон дат"
 msgid "Decimal number"
 msgstr "Десятичное число"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:843
+#: packages/admin/src/components/RegistryPluginDetail.tsx:848
 msgid "Declared permissions"
 msgstr "Заявленные права"
 
@@ -4795,7 +4799,7 @@ msgstr "Заявленные права"
 msgid "Decrease column width"
 msgstr "Уменьшить ширину столбца"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2479
+#: packages/admin/src/components/PortableTextEditor.tsx:2498
 msgctxt "button style"
 msgid "Default"
 msgstr ""
@@ -4844,13 +4848,13 @@ msgstr "Задано в коде"
 #: packages/admin/src/components/comments/CommentInbox.tsx:463
 #: packages/admin/src/components/comments/CommentInbox.tsx:489
 #: packages/admin/src/components/ContentTypeEditor.tsx:908
-#: packages/admin/src/components/ContentTypeList.tsx:266
-#: packages/admin/src/components/ContentTypeList.tsx:393
+#: packages/admin/src/components/ContentTypeList.tsx:271
+#: packages/admin/src/components/ContentTypeList.tsx:398
 #: packages/admin/src/components/editor/BlockMenu.tsx:244
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:392
-#: packages/admin/src/components/editorial/MarginComments.tsx:940
-#: packages/admin/src/components/editorial/MarginComments.tsx:957
-#: packages/admin/src/components/editorial/MarginComments.tsx:1065
+#: packages/admin/src/components/editorial/MarginComments.tsx:988
+#: packages/admin/src/components/editorial/MarginComments.tsx:1005
+#: packages/admin/src/components/editorial/MarginComments.tsx:1128
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1910
 #: packages/admin/src/components/MediaFolderDialog.tsx:198
@@ -4887,7 +4891,7 @@ msgstr "Удалить «{0}»?"
 #. placeholder {0}: archive.name
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
-#: packages/admin/src/components/ContentTypeList.tsx:390
+#: packages/admin/src/components/ContentTypeList.tsx:395
 #: packages/admin/src/components/RelationList.tsx:236
 #: packages/admin/src/components/RelationsPanel.tsx:212
 #: packages/admin/src/components/Sections.tsx:539
@@ -4957,8 +4961,8 @@ msgstr "Удалить столбец"
 msgid "Delete columns"
 msgstr "Удалить столбцы"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:955
-#: packages/admin/src/components/editorial/MarginComments.tsx:1065
+#: packages/admin/src/components/editorial/MarginComments.tsx:1003
+#: packages/admin/src/components/editorial/MarginComments.tsx:1128
 msgid "Delete comment"
 msgstr ""
 
@@ -4966,7 +4970,7 @@ msgstr ""
 msgid "Delete Comment?"
 msgstr "Удалить комментарий?"
 
-#: packages/admin/src/components/ContentTypeList.tsx:260
+#: packages/admin/src/components/ContentTypeList.tsx:265
 msgid "Delete Content Type?"
 msgstr "Удалить тип материала?"
 
@@ -4990,7 +4994,7 @@ msgstr "Удалить папку"
 msgid "Delete gallery"
 msgstr "Удалить галерею"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4833
+#: packages/admin/src/components/PortableTextEditor.tsx:4852
 msgid "Delete image"
 msgstr "Удалить изображение"
 
@@ -5058,8 +5062,8 @@ msgstr "Удалить таксономию"
 msgid "Delete Taxonomy"
 msgstr "Удалить таксономию"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:938
-#: packages/admin/src/components/editorial/MarginComments.tsx:1074
+#: packages/admin/src/components/editorial/MarginComments.tsx:986
+#: packages/admin/src/components/editorial/MarginComments.tsx:1137
 msgid "Delete thread"
 msgstr ""
 
@@ -5086,11 +5090,11 @@ msgid "Deleted {name}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.deletedUser"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1011
+#: packages/admin/src/components/editorial/MarginComments.tsx:1059
 msgid "Deleted user"
 msgstr ""
 
@@ -5110,9 +5114,9 @@ msgstr "Удаление «{0}» также уберёт {1, plural, one {# со
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
 #: packages/admin/src/components/ContentList.tsx:1860
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
-#: packages/admin/src/components/ContentTypeList.tsx:267
-#: packages/admin/src/components/editorial/MarginComments.tsx:941
-#: packages/admin/src/components/editorial/MarginComments.tsx:958
+#: packages/admin/src/components/ContentTypeList.tsx:272
+#: packages/admin/src/components/editorial/MarginComments.tsx:989
+#: packages/admin/src/components/editorial/MarginComments.tsx:1006
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1911
 #: packages/admin/src/components/MediaFolderDialog.tsx:219
@@ -5161,7 +5165,7 @@ msgstr "Понизить пользователя?"
 msgid "Demoting..."
 msgstr "Понижение..."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:304
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:392
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:108
 msgid "Deny"
 msgstr "Запретить"
@@ -5171,12 +5175,12 @@ msgid "Descending"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:93
+#: packages/admin/src/locales/server.ts:103
 msgid "visualEditing.altTextPlaceholder"
 msgstr "Опишите изображение"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:523
-#: packages/admin/src/components/PortableTextEditor.tsx:4727
+#: packages/admin/src/components/PortableTextEditor.tsx:4746
 msgid "Describe the image"
 msgstr "Опишите изображение"
 
@@ -5198,7 +5202,7 @@ msgid "Describe what this section is for..."
 msgstr "Опишите, для чего этот раздел..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:909
+#: packages/admin/src/components/RegistryPluginDetail.tsx:914
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:511
@@ -5218,11 +5222,11 @@ msgid "Destination path"
 msgstr "Путь назначения"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:309
-#: packages/admin/src/components/PluginManager.tsx:636
+#: packages/admin/src/components/PluginManager.tsx:652
 msgid "Destructive"
 msgstr "Опасное"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:825
+#: packages/admin/src/components/editorial/MarginComments.tsx:865
 msgid "Detached"
 msgstr ""
 
@@ -5231,11 +5235,11 @@ msgstr ""
 msgid "Details"
 msgstr "Подробности"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:219
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:296
 msgid "Device authorized"
 msgstr "Устройство авторизовано"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:260
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:337
 msgid "Device code"
 msgstr "Код устройства"
 
@@ -5267,11 +5271,11 @@ msgstr "Размеры:"
 msgid "Disable"
 msgstr "Отключить"
 
-#: packages/admin/src/components/PluginManager.tsx:568
+#: packages/admin/src/components/PluginManager.tsx:583
 msgid "Disable plugin"
 msgstr "Отключить плагин"
 
-#: packages/admin/src/components/PluginManager.tsx:626
+#: packages/admin/src/components/PluginManager.tsx:642
 msgid "Disable plugin MCP tools"
 msgstr "Отключить инструменты MCP плагина"
 
@@ -5288,14 +5292,14 @@ msgstr "Отключить пользователя"
 msgid "Disable User?"
 msgstr "Отключить пользователя?"
 
-#: packages/admin/src/components/PluginManager.tsx:461
+#: packages/admin/src/components/PluginManager.tsx:475
 #: packages/admin/src/components/Redirects.tsx:722
 #: packages/admin/src/components/users/UserDetail.tsx:205
 #: packages/admin/src/components/users/UserList.tsx:179
 msgid "Disabled"
 msgstr "Отключено"
 
-#: packages/admin/src/components/PluginManager.tsx:688
+#: packages/admin/src/components/PluginManager.tsx:704
 msgid "Disabled:"
 msgstr "Отключено:"
 
@@ -5338,7 +5342,7 @@ msgstr "Отмена..."
 #: packages/admin/src/components/CoreUpdateBanner.tsx:76
 #: packages/admin/src/components/Dashboard.tsx:279
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
-#: packages/admin/src/components/editorial/MarginComments.tsx:541
+#: packages/admin/src/components/editorial/MarginComments.tsx:543
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:282
 msgid "Dismiss"
 msgstr "Скрыть"
@@ -5356,11 +5360,11 @@ msgstr "Скрыть предложение импорта"
 msgid "Dismiss save error"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3510
+#: packages/admin/src/components/PortableTextEditor.tsx:3529
 msgid "Dismiss section error"
 msgstr "Скрыть ошибку раздела"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3477
+#: packages/admin/src/components/PortableTextEditor.tsx:3496
 msgid "Dismiss table paste error"
 msgstr "Скрыть ошибку вставки таблицы"
 
@@ -5402,7 +5406,7 @@ msgid "Distribute columns evenly"
 msgstr "Распределить столбцы равномерно"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:49
-#: packages/admin/src/components/PortableTextEditor.tsx:589
+#: packages/admin/src/components/PortableTextEditor.tsx:590
 msgid "Divider"
 msgstr "Разделитель"
 
@@ -5503,7 +5507,7 @@ msgstr "Скачать пакет"
 msgid "Download package fetches the export file by file and checks each one, so it works for sites of any size. Download as one file asks the server for a single archive, which is quicker for small sites but can fail for large sites on Cloudflare Workers."
 msgstr "«Скачать пакет» загружает экспорт пофайлово и проверяет каждый файл, поэтому подходит для сайтов любого размера. «Скачать одним файлом» запрашивает у сервера единый архив: для небольших сайтов это быстрее, но для крупных сайтов на Cloudflare Workers может завершиться ошибкой."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:572
+#: packages/admin/src/components/RegistryPluginDetail.tsx:577
 msgid "Download SBOM"
 msgstr "Скачать SBOM"
 
@@ -5524,7 +5528,7 @@ msgid "Downloading the package"
 msgstr "Скачивание пакета"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:80
+#: packages/admin/src/locales/server.ts:90
 msgid "visualEditing.draft"
 msgstr "Черновик"
 
@@ -5568,7 +5572,7 @@ msgstr "Перетащите файл или нажмите, чтобы выбр
 msgid "Drag here to add"
 msgstr "Перетащите сюда, чтобы добавить"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1836
+#: packages/admin/src/components/PortableTextEditor.tsx:1837
 msgid "Drag to reorder"
 msgstr "Перетащите, чтобы изменить порядок"
 
@@ -5578,6 +5582,10 @@ msgstr "Перетащите, чтобы изменить порядок"
 #: packages/admin/src/components/Widgets.tsx:874
 msgid "Drag to reorder {0}"
 msgstr "Перетащите, чтобы изменить порядок: {0}"
+
+#: packages/admin/src/components/ContentTypeList.tsx:258
+msgid "Drag to set the default order in the sidebar."
+msgstr ""
 
 #: packages/admin/src/components/Widgets.tsx:781
 msgid "Drag widgets here to add them"
@@ -5675,10 +5683,10 @@ msgid "Earliest saved version"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1656
-#: packages/admin/src/components/ContentTypeList.tsx:382
+#: packages/admin/src/components/ContentTypeList.tsx:387
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
-#: packages/admin/src/components/editorial/MarginComments.tsx:1056
+#: packages/admin/src/components/editorial/MarginComments.tsx:1119
 #: packages/admin/src/components/MenuCard.tsx:59
 #: packages/admin/src/components/MenuEditor.tsx:786
 #: packages/admin/src/components/Redirects.tsx:530
@@ -5695,8 +5703,8 @@ msgstr "Изменить"
 #. placeholder {0}: block?.label || ""
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
-#: packages/admin/src/components/ContentTypeList.tsx:379
-#: packages/admin/src/components/PortableTextEditor.tsx:1400
+#: packages/admin/src/components/ContentTypeList.tsx:384
+#: packages/admin/src/components/PortableTextEditor.tsx:1401
 #: packages/admin/src/components/RelationFormPanel.tsx:128
 #: packages/admin/src/components/RelationList.tsx:183
 #: packages/admin/src/components/RelationsPanel.tsx:203
@@ -5750,11 +5758,11 @@ msgstr "Изменить поле подписи"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4821
+#: packages/admin/src/components/PortableTextEditor.tsx:4840
 msgid "Edit caption"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1090
+#: packages/admin/src/components/editorial/MarginComments.tsx:1154
 msgid "Edit comment"
 msgstr ""
 
@@ -5799,10 +5807,10 @@ msgstr "Изменить изображение"
 msgid "Edit image {0}"
 msgstr "Изменить изображение {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3982
-#: packages/admin/src/components/PortableTextEditor.tsx:4105
-#: packages/admin/src/components/PortableTextEditor.tsx:4814
-#: packages/admin/src/components/PortableTextEditor.tsx:5262
+#: packages/admin/src/components/PortableTextEditor.tsx:4001
+#: packages/admin/src/components/PortableTextEditor.tsx:4124
+#: packages/admin/src/components/PortableTextEditor.tsx:4833
+#: packages/admin/src/components/PortableTextEditor.tsx:5281
 msgid "Edit link"
 msgstr "Изменить ссылку"
 
@@ -5828,7 +5836,7 @@ msgid "Edit menu items"
 msgstr "Изменить пункты меню"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:77
+#: packages/admin/src/locales/server.ts:87
 msgid "visualEditing.editMode"
 msgstr "Режим правки"
 
@@ -5920,7 +5928,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "Редактирование на этом сайте приостановлено до завершения импорта."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:68
+#: packages/admin/src/locales/server.ts:78
 msgid "visualEditing.sessionExpired"
 msgstr "Сеанс редактирования истёк. Обновите страницу, чтобы продолжить."
 
@@ -6030,11 +6038,11 @@ msgid "Embed"
 msgstr "Вставка"
 
 #. placeholder {0}: block.label
-#: packages/admin/src/components/PortableTextEditor.tsx:2583
+#: packages/admin/src/components/PortableTextEditor.tsx:2602
 msgid "Embed a {0}"
 msgstr "Вставить {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:633
+#: packages/admin/src/components/PortableTextEditor.tsx:634
 msgid "Embed a page from another site"
 msgstr "Встроить страницу с другого сайта"
 
@@ -6046,7 +6054,7 @@ msgstr "Код вставки"
 msgid "Embedded content"
 msgstr "Встроенное содержимое"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:509
+#: packages/admin/src/components/PortableTextEditor.tsx:510
 msgid "Embeds"
 msgstr "Вставки"
 
@@ -6134,11 +6142,11 @@ msgstr "Включить комментарии"
 msgid "Enable full-text search on this collection"
 msgstr "Включить полнотекстовый поиск по этой коллекции"
 
-#: packages/admin/src/components/PluginManager.tsx:568
+#: packages/admin/src/components/PluginManager.tsx:583
 msgid "Enable plugin"
 msgstr "Включить плагин"
 
-#: packages/admin/src/components/PluginManager.tsx:627
+#: packages/admin/src/components/PluginManager.tsx:643
 msgid "Enable plugin MCP tools"
 msgstr "Включить инструменты MCP плагина"
 
@@ -6204,7 +6212,7 @@ msgstr ""
 msgid "Enter a full URL that starts with https:// or http://."
 msgstr "Введите полный URL, начинающийся с https:// или http://."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1212
+#: packages/admin/src/components/PortableTextEditor.tsx:1213
 msgid "Enter a full URL, such as https://example.com."
 msgstr ""
 
@@ -6231,15 +6239,15 @@ msgstr ""
 msgid "Enter a name."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1197
+#: packages/admin/src/components/PortableTextEditor.tsx:1198
 msgid "Enter a number between {min} and {max}."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1199
+#: packages/admin/src/components/PortableTextEditor.tsx:1200
 msgid "Enter a number of {max} or less."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1198
+#: packages/admin/src/components/PortableTextEditor.tsx:1199
 msgid "Enter a number of {min} or more."
 msgstr ""
 
@@ -6302,7 +6310,7 @@ msgid "Enter a valid time"
 msgstr ""
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5172
+#: packages/admin/src/components/ContentEditor.tsx:5177
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Введите корректный URL (например, https://example.com)"
 
@@ -6335,19 +6343,23 @@ msgstr "Ввести учётные данные вручную"
 msgid "Enter email"
 msgstr "Введите почту"
 
-#: packages/admin/src/components/ContentEditor.tsx:4323
-msgid "Enter markdown content..."
-msgstr "Введите содержимое Markdown..."
-
 #: packages/admin/src/components/users/UserDetail.tsx:153
 msgid "Enter name"
 msgstr "Введите имя"
+
+#: packages/admin/src/components/ContentEditor.tsx:4328
+msgid "Enter plain text..."
+msgstr ""
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:287
 msgid "Enter SMTP password"
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:210
+#: packages/admin/src/components/ContentEditor.tsx:4109
+msgid "Enter text..."
+msgstr ""
+
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:287
 msgid "Enter the code from your terminal"
 msgstr "Введите код из терминала"
 
@@ -6357,7 +6369,7 @@ msgstr "Введите домен ниже. Перед переключение�
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:127
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:136
-#: packages/admin/src/components/PortableTextEditor.tsx:1443
+#: packages/admin/src/components/PortableTextEditor.tsx:1444
 msgid "Enter URL..."
 msgstr "Введите URL..."
 
@@ -6420,7 +6432,7 @@ msgstr "Ошибка при сохранении раздела"
 msgid "Error updating widget"
 msgstr "Ошибка при обновлении виджета"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1133
+#: packages/admin/src/components/PortableTextEditor.tsx:1134
 msgid "esc"
 msgstr "esc"
 
@@ -6444,11 +6456,11 @@ msgstr "Везде, где используется это изображени�
 msgid "Every place using this image will update to the selected version."
 msgstr "Везде, где используется это изображение, появится выбранная версия."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:680
+#: packages/admin/src/components/RegistryPluginDetail.tsx:685
 msgid "Every published release of this plugin has been withdrawn or could not be verified. Check back later, or contact the publisher."
 msgstr "Все опубликованные выпуски этого плагина отозваны или не прошли проверку. Загляните позже или свяжитесь с издателем."
 
-#: packages/admin/src/components/ContentTypeList.tsx:281
+#: packages/admin/src/components/ContentTypeList.tsx:286
 msgid "Every relationship this content type takes part in goes too:"
 msgstr "Также будут удалены все связи, в которых участвует этот тип материала:"
 
@@ -6485,8 +6497,8 @@ msgstr "Существует"
 msgid "Expand all"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:574
-#: packages/admin/src/components/PluginManager.tsx:579
+#: packages/admin/src/components/PluginManager.tsx:590
+#: packages/admin/src/components/PluginManager.tsx:595
 msgid "Expand details"
 msgstr "Развернуть подробности"
 
@@ -6852,7 +6864,7 @@ msgstr "Не удалось удалить область виджетов"
 msgid "Failed to deny request"
 msgstr "Не удалось отклонить запрос"
 
-#: packages/admin/src/components/PluginManager.tsx:162
+#: packages/admin/src/components/PluginManager.tsx:167
 #: packages/admin/src/lib/api/plugins.ts:161
 msgid "Failed to disable plugin"
 msgstr "Не удалось отключить плагин"
@@ -6898,7 +6910,7 @@ msgstr ""
 msgid "Failed to email users"
 msgstr "Не удалось написать пользователям"
 
-#: packages/admin/src/components/PluginManager.tsx:143
+#: packages/admin/src/components/PluginManager.tsx:148
 #: packages/admin/src/lib/api/plugins.ts:147
 msgid "Failed to enable plugin"
 msgstr "Не удалось включить плагин"
@@ -7290,7 +7302,7 @@ msgid "Failed to load imports"
 msgstr "Не удалось загрузить импорты"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:104
+#: packages/admin/src/locales/server.ts:114
 msgid "visualEditing.mediaLoadFailed"
 msgstr "Не удалось загрузить медиа"
 
@@ -7307,7 +7319,7 @@ msgid "Failed to load plugin settings"
 msgstr "Не удалось загрузить настройки плагина"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/PluginManager.tsx:191
+#: packages/admin/src/components/PluginManager.tsx:196
 msgid "Failed to load plugins: {0}"
 msgstr "Не удалось загрузить плагины: {0}"
 
@@ -7624,7 +7636,7 @@ msgstr "Не удалось обновить меню"
 msgid "Failed to update menu item"
 msgstr "Не удалось обновить пункт меню"
 
-#: packages/admin/src/components/PluginManager.tsx:342
+#: packages/admin/src/components/PluginManager.tsx:356
 #: packages/admin/src/lib/api/marketplace.ts:373
 #: packages/admin/src/lib/api/registry.ts:878
 msgid "Failed to update plugin"
@@ -7702,7 +7714,7 @@ msgstr "Не удалось проверить плагин"
 msgid "Failed to verify registration"
 msgstr "Не удалось проверить регистрацию"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:911
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 msgid "FAQ"
 msgstr "Вопросы и ответы"
 
@@ -7798,16 +7810,16 @@ msgstr "Имя файла нельзя изменить после загруз�
 msgid "Files upload as soon as you add them."
 msgstr "Файлы загружаются сразу после добавления."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2481
+#: packages/admin/src/components/PortableTextEditor.tsx:2500
 msgctxt "button style"
 msgid "Fill"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1215
+#: packages/admin/src/components/PortableTextEditor.tsx:1216
 msgid "Fill in at least one field."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1403
+#: packages/admin/src/components/PortableTextEditor.tsx:1404
 msgid "Fill in what this block shows."
 msgstr ""
 
@@ -7977,7 +7989,7 @@ msgstr "Для полного импорта, включая черновики 
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "Для лучшего импорта установите на сайт WordPress плагин <0>EmDash Exporter</0>."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3919
+#: packages/admin/src/components/PortableTextEditor.tsx:3938
 msgid "Format selection"
 msgstr "Форматировать выделение"
 
@@ -8025,7 +8037,7 @@ msgstr "Полный доступ к админке"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:47
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:235
-#: packages/admin/src/components/PortableTextEditor.tsx:2531
+#: packages/admin/src/components/PortableTextEditor.tsx:2550
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:437
 msgid "Gallery"
 msgstr "Галерея"
@@ -8085,7 +8097,7 @@ msgstr ""
 msgid "Go live {countdown}"
 msgstr "Выйдет {countdown}"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:905
+#: packages/admin/src/components/editorial/MarginComments.tsx:833
 msgid "Go to block"
 msgstr ""
 
@@ -8098,7 +8110,7 @@ msgstr "К обзору"
 msgid "Go to sign-in"
 msgstr "Перейти ко входу"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:905
+#: packages/admin/src/components/editorial/MarginComments.tsx:834
 msgid "Go to text"
 msgstr ""
 
@@ -8191,37 +8203,37 @@ msgstr "Заголовки"
 
 #: packages/admin/src/components/editor/blockTypes.ts:85
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:33
-#: packages/admin/src/components/PortableTextEditor.tsx:544
+#: packages/admin/src/components/PortableTextEditor.tsx:545
 msgid "Heading 1"
 msgstr "Заголовок 1"
 
 #: packages/admin/src/components/editor/blockTypes.ts:86
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:34
-#: packages/admin/src/components/PortableTextEditor.tsx:545
+#: packages/admin/src/components/PortableTextEditor.tsx:546
 msgid "Heading 2"
 msgstr "Заголовок 2"
 
 #: packages/admin/src/components/editor/blockTypes.ts:87
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:35
-#: packages/admin/src/components/PortableTextEditor.tsx:546
+#: packages/admin/src/components/PortableTextEditor.tsx:547
 msgid "Heading 3"
 msgstr "Заголовок 3"
 
 #: packages/admin/src/components/editor/blockTypes.ts:88
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:36
-#: packages/admin/src/components/PortableTextEditor.tsx:615
+#: packages/admin/src/components/PortableTextEditor.tsx:616
 msgid "Heading 4"
 msgstr "Заголовок 4"
 
 #: packages/admin/src/components/editor/blockTypes.ts:89
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:37
-#: packages/admin/src/components/PortableTextEditor.tsx:616
+#: packages/admin/src/components/PortableTextEditor.tsx:617
 msgid "Heading 5"
 msgstr "Заголовок 5"
 
 #: packages/admin/src/components/editor/blockTypes.ts:90
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:38
-#: packages/admin/src/components/PortableTextEditor.tsx:617
+#: packages/admin/src/components/PortableTextEditor.tsx:618
 msgid "Heading 6"
 msgstr "Заголовок 6"
 
@@ -8270,7 +8282,7 @@ msgstr "Скрыть из навигации"
 msgid "Hide from search engines"
 msgstr "Скрыть от поисковых систем"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:487
+#: packages/admin/src/components/editorial/MarginComments.tsx:489
 msgid "Hide resolved"
 msgstr ""
 
@@ -8284,7 +8296,7 @@ msgid "Hide token"
 msgstr "Скрыть токен"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:79
+#: packages/admin/src/locales/server.ts:89
 msgid "visualEditing.hideToolbar"
 msgstr "Скрыть панель"
 
@@ -8305,7 +8317,7 @@ msgstr "Переходы"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Удерживать запись, пока её редактируют, и не пускать других"
 
-#: packages/admin/src/components/ContentEditor.tsx:4556
+#: packages/admin/src/components/ContentEditor.tsx:4561
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Хранит ID записи. Чтобы выбирать записи из списка, укажите целевую коллекцию в разделе «Типы материалов»."
 
@@ -8317,11 +8329,11 @@ msgstr "Главная"
 msgid "Homepage"
 msgstr "Главная страница"
 
-#: packages/admin/src/components/PluginManager.tsx:500
+#: packages/admin/src/components/PluginManager.tsx:514
 msgid "Hooks"
 msgstr "Хуки"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2462
+#: packages/admin/src/components/PortableTextEditor.tsx:2481
 msgid "Horizontal"
 msgstr ""
 
@@ -8362,7 +8374,7 @@ msgstr "Как создать пароль приложения"
 #: packages/admin/src/components/editor/BlockMenu.tsx:50
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:38
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:51
-#: packages/admin/src/components/PortableTextEditor.tsx:622
+#: packages/admin/src/components/PortableTextEditor.tsx:623
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:502
 msgid "HTML"
 msgstr "HTML"
@@ -8442,7 +8454,7 @@ msgid "If you didn't request this, you can safely ignore this email."
 msgstr "Если вы не запрашивали это, просто проигнорируйте письмо."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:51
-#: packages/admin/src/components/PortableTextEditor.tsx:632
+#: packages/admin/src/components/PortableTextEditor.tsx:633
 msgid "Iframe"
 msgstr "Iframe"
 
@@ -8451,14 +8463,14 @@ msgid "Iframe block options"
 msgstr "Параметры блока iframe"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:90
+#: packages/admin/src/locales/server.ts:100
 msgid "visualEditing.image"
 msgstr "Изображение"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
 #: packages/admin/src/components/FieldEditor.tsx:711
 #: packages/admin/src/components/FieldEditor.tsx:1708
-#: packages/admin/src/components/PortableTextEditor.tsx:2518
+#: packages/admin/src/components/PortableTextEditor.tsx:2537
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
 msgid "Image"
@@ -8480,7 +8492,7 @@ msgstr "Изображение {0}"
 msgid "Image actions"
 msgstr "Действия с изображением"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4692
+#: packages/admin/src/components/PortableTextEditor.tsx:4711
 msgid "Image controls"
 msgstr "Управление изображением"
 
@@ -8488,7 +8500,7 @@ msgstr "Управление изображением"
 msgid "Image from media library"
 msgstr "Изображение из медиатеки"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5260
+#: packages/admin/src/components/PortableTextEditor.tsx:5279
 msgid "Image link"
 msgstr "Ссылка изображения"
 
@@ -8510,7 +8522,7 @@ msgid "Image replaced."
 msgstr "Изображение заменено."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:392
-#: packages/admin/src/components/PortableTextEditor.tsx:4826
+#: packages/admin/src/components/PortableTextEditor.tsx:4845
 msgid "Image settings"
 msgstr "Настройки изображения"
 
@@ -8722,7 +8734,7 @@ msgid "Index existing content and keep Used in results up to date."
 msgstr "Индексировать существующие материалы и поддерживать «Используется в» в актуальном состоянии."
 
 #: packages/admin/src/components/FieldEditor.tsx:1215
-#: packages/admin/src/components/RegistryPluginDetail.tsx:588
+#: packages/admin/src/components/RegistryPluginDetail.tsx:593
 msgid "Indexed"
 msgstr "Проиндексировано"
 
@@ -8742,54 +8754,54 @@ msgstr "Встроенный"
 msgid "Inline blocks use your site's styles. Your site removes scripts, style tags and style attributes, and empties iframes other than YouTube and Vimeo."
 msgstr "Встроенные блоки используют стили вашего сайта. Сайт удаляет скрипты, теги style и атрибуты style и очищает все iframe, кроме YouTube и Vimeo."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3707
-#: packages/admin/src/components/PortableTextEditor.tsx:5329
+#: packages/admin/src/components/PortableTextEditor.tsx:3726
+#: packages/admin/src/components/PortableTextEditor.tsx:5348
 msgid "Inline Code"
 msgstr "Код в строке"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1460
+#: packages/admin/src/components/PortableTextEditor.tsx:1461
 msgid "Insert"
 msgstr ""
 
 #. placeholder {0}: block?.label || ""
-#: packages/admin/src/components/PortableTextEditor.tsx:1400
+#: packages/admin/src/components/PortableTextEditor.tsx:1401
 msgid "Insert {0}"
 msgstr "Вставить {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:570
+#: packages/admin/src/components/PortableTextEditor.tsx:571
 msgid "Insert a blockquote"
 msgstr "Вставить цитату"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:580
+#: packages/admin/src/components/PortableTextEditor.tsx:581
 msgid "Insert a code block"
 msgstr "Вставить блок кода"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:590
+#: packages/admin/src/components/PortableTextEditor.tsx:591
 msgid "Insert a horizontal rule"
 msgstr "Вставить горизонтальную линию"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2562
+#: packages/admin/src/components/PortableTextEditor.tsx:2581
 msgid "Insert a reusable section"
 msgstr "Вставить переиспользуемый раздел"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:608
+#: packages/admin/src/components/PortableTextEditor.tsx:609
 msgid "Insert a table"
 msgstr "Вставить таблицу"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2519
+#: packages/admin/src/components/PortableTextEditor.tsx:2538
 msgid "Insert an image"
 msgstr "Вставить изображение"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2532
+#: packages/admin/src/components/PortableTextEditor.tsx:2551
 msgid "Insert an image gallery"
 msgstr "Вставить галерею изображений"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1029
+#: packages/admin/src/components/PortableTextEditor.tsx:1030
 msgid "Insert block"
 msgstr "Вставить блок"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5276
-#: packages/admin/src/components/PortableTextEditor.tsx:5286
+#: packages/admin/src/components/PortableTextEditor.tsx:5295
+#: packages/admin/src/components/PortableTextEditor.tsx:5305
 msgid "Insert block after current block"
 msgstr "Вставить блок после текущего"
 
@@ -8797,12 +8809,12 @@ msgstr "Вставить блок после текущего"
 msgid "Insert block below"
 msgstr "Вставить блок ниже"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5410
+#: packages/admin/src/components/PortableTextEditor.tsx:5429
 msgid "Insert HTML"
 msgstr "Вставить HTML"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3613
-#: packages/admin/src/components/PortableTextEditor.tsx:5403
+#: packages/admin/src/components/PortableTextEditor.tsx:3632
+#: packages/admin/src/components/PortableTextEditor.tsx:5422
 msgid "Insert image"
 msgstr "Вставить изображение"
 
@@ -8818,7 +8830,7 @@ msgstr "Вставить абзац после"
 msgid "Insert paragraph before"
 msgstr "Вставить абзац до"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:623
+#: packages/admin/src/components/PortableTextEditor.tsx:624
 msgid "Insert raw HTML"
 msgstr "Вставить исходный HTML"
 
@@ -8831,7 +8843,7 @@ msgstr "Вставить раздел"
 msgid "Insert table"
 msgstr "Вставить таблицу"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3627
+#: packages/admin/src/components/PortableTextEditor.tsx:3646
 msgid "Insert video"
 msgstr "Вставить видео"
 
@@ -8840,7 +8852,7 @@ msgid "Instagram"
 msgstr "Instagram"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:214
-#: packages/admin/src/components/RegistryPluginDetail.tsx:641
+#: packages/admin/src/components/RegistryPluginDetail.tsx:646
 msgid "Install"
 msgstr "Установить"
 
@@ -8852,7 +8864,7 @@ msgstr "Установка заблокирована"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "Установите на сайт WordPress плагин EmDash Exporter и создайте ключ в разделе Инструменты → EmDash Migration."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:910
+#: packages/admin/src/components/RegistryPluginDetail.tsx:915
 msgid "Installation"
 msgstr "Установка"
 
@@ -8863,16 +8875,16 @@ msgstr "Установка недоступна."
 #: packages/admin/src/components/MarketplaceBrowse.tsx:263
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:195
 #: packages/admin/src/components/RegistryBrowse.tsx:234
-#: packages/admin/src/components/RegistryPluginDetail.tsx:626
+#: packages/admin/src/components/RegistryPluginDetail.tsx:631
 msgid "Installed"
 msgstr "Установлено"
 
 #. placeholder {0}: plugin.marketplaceVersion || plugin.version
-#: packages/admin/src/components/PluginManager.tsx:655
+#: packages/admin/src/components/PluginManager.tsx:671
 msgid "Installed from marketplace (v{0})"
 msgstr "Установлено из каталога (v{0})"
 
-#: packages/admin/src/components/PluginManager.tsx:676
+#: packages/admin/src/components/PluginManager.tsx:692
 msgid "Installed:"
 msgstr "Установлено:"
 
@@ -8893,7 +8905,7 @@ msgstr "НЕДОПУСТИМОЕ ИМЯ"
 msgid "Invalid invite link"
 msgstr "Недействительная ссылка-приглашение"
 
-#: packages/admin/src/components/ContentEditor.tsx:5265
+#: packages/admin/src/components/ContentEditor.tsx:5270
 msgid "Invalid JSON"
 msgstr "Недопустимый JSON"
 
@@ -8939,7 +8951,7 @@ msgstr "Пригласите первого участника команды"
 msgid "Invoke MCP tools from all enabled plugins"
 msgstr "Вызывать инструменты MCP всех включённых плагинов"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:410
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:498
 msgid "Invoke MCP tools from the {pluginId} plugin"
 msgstr "Вызывать MCP-инструменты плагина {pluginId}"
 
@@ -8971,14 +8983,14 @@ msgstr "Он был запущен в другом месте, поэтому е
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3704
-#: packages/admin/src/components/PortableTextEditor.tsx:5305
+#: packages/admin/src/components/PortableTextEditor.tsx:3723
+#: packages/admin/src/components/PortableTextEditor.tsx:5324
 msgid "Italic"
 msgstr "Курсив"
 
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:1822
+#: packages/admin/src/components/PortableTextEditor.tsx:1823
 #: packages/admin/src/components/RepeaterField.tsx:268
 msgid "Item {0}"
 msgstr "Элемент {0}"
@@ -8996,7 +9008,7 @@ msgstr "Элемент удалён"
 msgid "Item updated"
 msgstr "Элемент обновлён"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:493
+#: packages/admin/src/components/RegistryPluginDetail.tsx:498
 msgid "Its listing has not been approved for display. Check back later."
 msgstr "Его карточка ещё не одобрена для показа. Загляните позже."
 
@@ -9157,7 +9169,7 @@ msgstr "Альбомная"
 msgid "Language"
 msgstr "Язык"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:544
+#: packages/admin/src/components/PortableTextEditor.tsx:545
 msgid "Large section heading"
 msgstr "Крупный заголовок раздела"
 
@@ -9165,7 +9177,7 @@ msgstr "Крупный заголовок раздела"
 msgid "Last edited"
 msgstr "Последнее изменение"
 
-#: packages/admin/src/components/PluginManager.tsx:682
+#: packages/admin/src/components/PluginManager.tsx:698
 msgid "Last enabled:"
 msgstr "Последнее включение:"
 
@@ -9208,11 +9220,11 @@ msgstr "Использовался {0}"
 msgid "Later entries weren't loaded. The range has more entries than the calendar can show."
 msgstr "Более поздние записи не загружены. В диапазоне больше записей, чем может показать календарь."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2459
+#: packages/admin/src/components/PortableTextEditor.tsx:2478
 msgid "Layout"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:89
+#: packages/admin/src/components/PluginManager.tsx:92
 msgid "Learn how to install plugins in the <0>documentation<1/></0>."
 msgstr "Как устанавливать плагины, читайте в <0>документации<1/></0>."
 
@@ -9239,8 +9251,8 @@ msgstr ""
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:56
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:276
-#: packages/admin/src/components/PortableTextEditor.tsx:4263
-#: packages/admin/src/components/PortableTextEditor.tsx:4384
+#: packages/admin/src/components/PortableTextEditor.tsx:4282
+#: packages/admin/src/components/PortableTextEditor.tsx:4403
 msgid "Left"
 msgstr "Слева"
 
@@ -9262,7 +9274,7 @@ msgid "Limit"
 msgstr "Предел"
 
 #: packages/admin/src/components/BlocksField.tsx:2345
-#: packages/admin/src/components/PortableTextEditor.tsx:5489
+#: packages/admin/src/components/PortableTextEditor.tsx:5508
 msgid "Link"
 msgstr "Ссылка"
 
@@ -9270,7 +9282,7 @@ msgstr "Ссылка"
 msgid "Link expired"
 msgstr "Срок ссылки истёк"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4083
+#: packages/admin/src/components/PortableTextEditor.tsx:4102
 msgid "Link options"
 msgstr "Параметры ссылки"
 
@@ -9358,7 +9370,7 @@ msgstr "Ссылки на"
 msgid "Links to {0}"
 msgstr "Ссылается на: {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2294
+#: packages/admin/src/components/PortableTextEditor.tsx:2313
 msgid "List"
 msgstr "Список"
 
@@ -9456,7 +9468,7 @@ msgstr "Загрузка конфигурации..."
 msgid "Loading content..."
 msgstr "Загрузка материалов..."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3440
+#: packages/admin/src/components/PortableTextEditor.tsx:3459
 msgid "Loading editor..."
 msgstr "Загрузка редактора..."
 
@@ -9498,7 +9510,7 @@ msgstr "Загрузка меню..."
 msgid "Loading plugin panel"
 msgstr "Загрузка панели плагина"
 
-#: packages/admin/src/components/PluginManager.tsx:182
+#: packages/admin/src/components/PluginManager.tsx:187
 msgid "Loading plugins..."
 msgstr "Загрузка плагинов..."
 
@@ -9506,7 +9518,7 @@ msgstr "Загрузка плагинов..."
 msgid "Loading redirects..."
 msgstr "Загрузка перенаправлений..."
 
-#: packages/admin/src/components/ContentEditor.tsx:4990
+#: packages/admin/src/components/ContentEditor.tsx:4995
 msgid "Loading references..."
 msgstr "Загрузка ссылок..."
 
@@ -9559,7 +9571,7 @@ msgstr "Загрузка виджетов..."
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
 #: packages/admin/src/components/MediaLibrary.tsx:1254
 #: packages/admin/src/components/MediaUsedIn.tsx:245
-#: packages/admin/src/components/PortableTextEditor.tsx:1952
+#: packages/admin/src/components/PortableTextEditor.tsx:1971
 #: packages/admin/src/components/Redirects.tsx:867
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/SandboxedPluginPage.tsx:110
@@ -9579,7 +9591,7 @@ msgid "Loading..."
 msgstr "Загрузка..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:102
+#: packages/admin/src/locales/server.ts:112
 msgid "visualEditing.loading"
 msgstr "Загрузка…"
 
@@ -9689,7 +9701,7 @@ msgstr "Управление подписями на языке {entryLocale}"
 msgid "Manage content widgets in your widget areas"
 msgstr "Управляйте виджетами материалов в областях виджетов"
 
-#: packages/admin/src/components/PluginManager.tsx:202
+#: packages/admin/src/components/PluginManager.tsx:207
 msgid "Manage installed plugins. Enable or disable plugins to control their functionality."
 msgstr "Управляйте установленными плагинами. Включайте и отключайте их, чтобы управлять возможностями."
 
@@ -9753,7 +9765,7 @@ msgid "Markdown"
 msgstr "Markdown"
 
 #: packages/admin/src/components/MarketplaceBrowse.tsx:87
-#: packages/admin/src/components/PluginManager.tsx:462
+#: packages/admin/src/components/PluginManager.tsx:476
 msgid "Marketplace"
 msgstr "Каталог"
 
@@ -9781,10 +9793,6 @@ msgstr "Сопоставлено по email"
 msgid "Max Items"
 msgstr "Максимум элементов"
 
-#: packages/admin/src/components/FieldEditor.tsx:1239
-msgid "Max Length"
-msgstr "Максимальная длина"
-
 #: packages/admin/src/components/FieldEditor.tsx:1277
 msgid "Max Value"
 msgstr "Максимальное значение"
@@ -9797,6 +9805,10 @@ msgstr "Максимум"
 msgid "Maximum blocks"
 msgstr "Максимум блоков"
 
+#: packages/admin/src/components/FieldEditor.tsx:1239
+msgid "Maximum characters"
+msgstr ""
+
 #: packages/admin/src/components/Widgets.tsx:163
 msgid "Maximum tags"
 msgstr "Максимум меток"
@@ -9805,7 +9817,7 @@ msgstr "Максимум меток"
 msgid "MDX"
 msgstr "MDX"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:507
+#: packages/admin/src/components/PortableTextEditor.tsx:508
 #: packages/admin/src/components/Settings.tsx:75
 #: packages/admin/src/components/settings/transfer/labels.ts:17
 #: packages/admin/src/components/settings/transfer/labels.ts:84
@@ -9849,7 +9861,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "Медиа из этой папки вернётся в основную библиотеку. Файлы не удаляются."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:100
+#: packages/admin/src/locales/server.ts:110
 msgid "visualEditing.mediaLibrary"
 msgstr "Медиатека"
 
@@ -9909,7 +9921,7 @@ msgstr "Учёту использования медиа нужно вниман
 msgid "Media Write"
 msgstr "Запись медиа"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:545
+#: packages/admin/src/components/PortableTextEditor.tsx:546
 msgid "Medium section heading"
 msgstr "Средний заголовок раздела"
 
@@ -10019,10 +10031,6 @@ msgstr "Ключ переноса"
 msgid "Min Items"
 msgstr "Минимум элементов"
 
-#: packages/admin/src/components/FieldEditor.tsx:1229
-msgid "Min Length"
-msgstr "Минимальная длина"
-
 #: packages/admin/src/components/FieldEditor.tsx:1267
 msgid "Min Value"
 msgstr "Минимальное значение"
@@ -10031,7 +10039,11 @@ msgstr "Минимальное значение"
 msgid "Minimum blocks"
 msgstr "Минимум блоков"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:616
+#: packages/admin/src/components/FieldEditor.tsx:1229
+msgid "Minimum characters"
+msgstr ""
+
+#: packages/admin/src/components/PortableTextEditor.tsx:617
 msgid "Minor section heading"
 msgstr "Небольшой заголовок раздела"
 
@@ -10084,7 +10096,7 @@ msgstr ""
 msgid "More actions for {0}"
 msgstr "Другие действия для {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4230
+#: packages/admin/src/components/PortableTextEditor.tsx:4249
 msgid "More formatting"
 msgstr "Ещё форматирование"
 
@@ -10128,7 +10140,7 @@ msgstr "Переместить «{title}» в корзину? Позже мож�
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4957
+#: packages/admin/src/components/ContentEditor.tsx:4962
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "Переместить {0} вниз"
@@ -10145,7 +10157,7 @@ msgstr "Переместить {0} позже"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4946
+#: packages/admin/src/components/ContentEditor.tsx:4951
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "Переместить {0} вверх"
@@ -10648,7 +10660,7 @@ msgstr "Типов материалов пока нет."
 msgid "No custom fields yet"
 msgstr "Дополнительных полей пока нет"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4788
+#: packages/admin/src/components/PortableTextEditor.tsx:4807
 msgid "No description yet"
 msgstr "Описания пока нет"
 
@@ -10727,12 +10739,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "В этом коде нет iframe. Для вставки, которая запускает скрипт, используйте HTML-блок."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
+#: packages/admin/src/locales/server.ts:101
 msgid "visualEditing.noImageSelected"
 msgstr "Изображение не выбрано"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:103
+#: packages/admin/src/locales/server.ts:113
 msgid "visualEditing.noImagesFound"
 msgstr "Изображения не найдены"
 
@@ -10740,7 +10752,7 @@ msgstr "Изображения не найдены"
 msgid "No images in this gallery yet."
 msgstr "В этой галерее пока нет изображений."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:678
+#: packages/admin/src/components/RegistryPluginDetail.tsx:683
 msgid "No installable releases"
 msgstr "Нет выпусков, которые можно установить"
 
@@ -10749,7 +10761,7 @@ msgid "No invite token provided"
 msgstr "Токен приглашения не указан"
 
 #: packages/admin/src/components/BlockListField.tsx:885
-#: packages/admin/src/components/PortableTextEditor.tsx:1745
+#: packages/admin/src/components/PortableTextEditor.tsx:1746
 #: packages/admin/src/components/RepeaterField.tsx:179
 #: packages/admin/src/components/settings/BackupSettings.tsx:298
 msgid "No items yet"
@@ -10841,7 +10853,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "Без модерации (одобрять все)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:118
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.noOpenComments"
 msgstr ""
 
@@ -10861,7 +10873,7 @@ msgstr "Ключи доступа ещё не зарегистрированы."
 msgid "No pending requests"
 msgstr "Нет ожидающих запросов"
 
-#: packages/admin/src/components/PluginManager.tsx:243
+#: packages/admin/src/components/PluginManager.tsx:249
 msgid "No plugins configured"
 msgstr "Плагины не настроены"
 
@@ -10893,7 +10905,7 @@ msgstr ""
 msgid "No redirects yet"
 msgstr "Перенаправлений пока нет"
 
-#: packages/admin/src/components/ContentEditor.tsx:4900
+#: packages/admin/src/components/ContentEditor.tsx:4905
 msgid "No references selected."
 msgstr "Ссылки не выбраны."
 
@@ -10905,7 +10917,7 @@ msgstr "Связей пока нет"
 msgid "No relations yet."
 msgstr "Связей пока нет."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1071
+#: packages/admin/src/components/PortableTextEditor.tsx:1072
 #: packages/admin/src/components/RepeaterField.tsx:434
 msgid "No results"
 msgstr "Нет результатов"
@@ -10979,7 +10991,7 @@ msgid "Non-guest"
 msgstr "Не гостевые"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:275
-#: packages/admin/src/components/PortableTextEditor.tsx:4383
+#: packages/admin/src/components/PortableTextEditor.tsx:4402
 msgid "None"
 msgstr "Нет"
 
@@ -10992,7 +11004,7 @@ msgstr "Нет (верхний уровень)"
 msgid "noreply@example.com"
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:713
+#: packages/admin/src/components/RegistryPluginDetail.tsx:718
 msgid "Not compatible with this environment"
 msgstr "Несовместимо с этой средой"
 
@@ -11068,8 +11080,8 @@ msgid "Number of posts to show per page on list views"
 msgstr "Сколько записей показывать на странице списков"
 
 #: packages/admin/src/components/editor/blockTypes.ts:101
-#: packages/admin/src/components/PortableTextEditor.tsx:559
-#: packages/admin/src/components/PortableTextEditor.tsx:5362
+#: packages/admin/src/components/PortableTextEditor.tsx:560
+#: packages/admin/src/components/PortableTextEditor.tsx:5381
 msgid "Numbered List"
 msgstr "Нумерованный список"
 
@@ -11100,17 +11112,12 @@ msgid "On"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:130
-msgid "visualEditing.onQuote"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:129
+#: packages/admin/src/locales/server.ts:139
 msgid "visualEditing.onField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:131
+#: packages/admin/src/locales/server.ts:140
 msgid "visualEditing.onBlock"
 msgstr ""
 
@@ -11131,7 +11138,7 @@ msgstr "После завершения настройки загрузите п
 msgid "One"
 msgstr "Одна"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:310
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:398
 msgid "Only authorize codes you recognize."
 msgstr "Авторизуйте только те коды, которые узнаёте."
 
@@ -11169,7 +11176,7 @@ msgid "Open"
 msgstr "Открыть"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4935
+#: packages/admin/src/components/ContentEditor.tsx:4940
 msgid "Open {0} in a new tab"
 msgstr "Открыть {0} в новой вкладке"
 
@@ -11181,7 +11188,7 @@ msgid "Open folder {0}"
 msgstr "Открыть папку {0}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:78
+#: packages/admin/src/locales/server.ts:88
 msgid "visualEditing.openInAdmin"
 msgstr "Открыть в админке"
 
@@ -11338,7 +11345,7 @@ msgstr ""
 msgid "Outline"
 msgstr "Контур"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2480
+#: packages/admin/src/components/PortableTextEditor.tsx:2499
 msgctxt "button style"
 msgid "Outline"
 msgstr ""
@@ -11368,7 +11375,7 @@ msgstr ""
 msgid "Ownership"
 msgstr "Владение"
 
-#: packages/admin/src/components/PluginManager.tsx:664
+#: packages/admin/src/components/PluginManager.tsx:680
 msgid "Package"
 msgstr "Пакет"
 
@@ -11400,13 +11407,13 @@ msgstr "Номер страницы"
 msgid "Page size"
 msgstr "Размер страницы"
 
-#: packages/admin/src/components/PluginManager.tsx:488
+#: packages/admin/src/components/PluginManager.tsx:502
 #: packages/admin/src/components/WordPressImport.tsx:1401
 msgid "Pages"
 msgstr "Страницы"
 
 #: packages/admin/src/components/editor/blockTypes.ts:80
-#: packages/admin/src/components/PortableTextEditor.tsx:537
+#: packages/admin/src/components/PortableTextEditor.tsx:538
 msgid "Paragraph"
 msgstr "Абзац"
 
@@ -11525,7 +11532,7 @@ msgstr ""
 msgid "Paste an embed code or an https link…"
 msgstr "Вставьте код вставки или ссылку https…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1403
+#: packages/admin/src/components/PortableTextEditor.tsx:1404
 msgid "Paste the address of what to embed."
 msgstr ""
 
@@ -11593,7 +11600,7 @@ msgstr ""
 msgid "People shown publicly on this post."
 msgstr "Люди, которых видно на этой записи."
 
-#: packages/admin/src/components/editorial/mentions.tsx:308
+#: packages/admin/src/components/editorial/mentions.tsx:313
 msgid "People to mention"
 msgstr ""
 
@@ -11711,21 +11718,21 @@ msgstr "Изменения плагина не применены"
 msgid "Plugin column unavailable"
 msgstr "Столбец плагина недоступен"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:855
+#: packages/admin/src/components/RegistryPluginDetail.tsx:860
 msgid "Plugin details"
 msgstr "Сведения о плагине"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:461
+#: packages/admin/src/components/RegistryPluginDetail.tsx:466
 #: packages/admin/src/router.tsx:3451
 #: packages/admin/src/router.tsx:3459
 msgid "Plugin Details"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:156
+#: packages/admin/src/components/PluginManager.tsx:161
 msgid "Plugin disabled"
 msgstr "Плагин отключён"
 
-#: packages/admin/src/components/PluginManager.tsx:137
+#: packages/admin/src/components/PluginManager.tsx:142
 msgid "Plugin enabled"
 msgstr "Плагин включён"
 
@@ -11746,11 +11753,11 @@ msgstr "Для установки плагина нужно явное согл�
 msgid "Plugin Marketplace"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:411
+#: packages/admin/src/components/PluginManager.tsx:425
 msgid "Plugin MCP access updated"
 msgstr "Доступ MCP плагина обновлён"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:409
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:497
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:97
 msgid "Plugin MCP Tools"
 msgstr "Инструменты MCP плагина"
@@ -11763,11 +11770,11 @@ msgstr "Для инструментов MCP плагина нужно явное
 msgid "Plugin not found"
 msgstr "Плагин не найден"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:507
+#: packages/admin/src/components/RegistryPluginDetail.tsx:512
 msgid "Plugin not found. The publisher or slug may be incorrect."
 msgstr "Плагин не найден. Издатель или ярлык могут быть неверными."
 
-#: packages/admin/src/components/PluginManager.tsx:557
+#: packages/admin/src/components/PluginManager.tsx:571
 msgid "Plugin pages"
 msgstr "Страницы плагина"
 
@@ -11812,7 +11819,7 @@ msgstr ""
 msgid "Plugin tools: {0}"
 msgstr "Инструменты плагина: {0}"
 
-#: packages/admin/src/components/PluginManager.tsx:400
+#: packages/admin/src/components/PluginManager.tsx:414
 msgid "Plugin uninstalled"
 msgstr "Плагин удалён"
 
@@ -11821,7 +11828,7 @@ msgstr "Плагин удалён"
 msgid "Plugin update requires re-consent"
 msgstr "Для обновления плагина нужно согласие заново"
 
-#: packages/admin/src/components/PluginManager.tsx:309
+#: packages/admin/src/components/PluginManager.tsx:323
 msgid "Plugin updated"
 msgstr "Плагин обновлён"
 
@@ -11830,9 +11837,9 @@ msgid "Plugin widget error"
 msgstr "Ошибка виджета плагина"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:231
-#: packages/admin/src/components/PluginManager.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:190
-#: packages/admin/src/components/PluginManager.tsx:200
+#: packages/admin/src/components/PluginManager.tsx:186
+#: packages/admin/src/components/PluginManager.tsx:195
+#: packages/admin/src/components/PluginManager.tsx:205
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
 #: packages/admin/src/router.tsx:3385
@@ -11891,7 +11898,7 @@ msgstr "Записи и страницы"
 msgid "Posts Per Page"
 msgstr "Записей на странице"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:558
+#: packages/admin/src/components/RegistryPluginDetail.tsx:563
 msgid "Pre-release"
 msgstr "Предварительный выпуск"
 
@@ -12035,7 +12042,7 @@ msgid "Publication date"
 msgstr "Дата публикации"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:66
+#: packages/admin/src/locales/server.ts:76
 msgid "visualEditing.publish"
 msgstr "Опубликовать"
 
@@ -12057,7 +12064,7 @@ msgid "Publish changes?"
 msgstr "Опубликовать изменения?"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:73
+#: packages/admin/src/locales/server.ts:83
 msgid "visualEditing.publishFailed"
 msgstr "Не удалось опубликовать. Проверьте права и попробуйте снова."
 
@@ -12075,7 +12082,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Публиковать, снимать с публикации, планировать и отменять расписание материалов"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:81
+#: packages/admin/src/locales/server.ts:91
 msgid "visualEditing.published"
 msgstr "Опубликовано"
 
@@ -12109,7 +12116,7 @@ msgstr "Опубликовано элементов: {total}"
 msgid "Published At"
 msgstr "Опубликовано"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:550
+#: packages/admin/src/components/RegistryPluginDetail.tsx:555
 msgid "Published by <0/>"
 msgstr "Опубликовал <0/>"
 
@@ -12121,7 +12128,7 @@ msgstr "Одобрение издателя нужно для каждого д�
 msgid "Publisher approval required only for permission escalation"
 msgstr "Одобрение издателя нужно только при расширении прав"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:663
+#: packages/admin/src/components/RegistryPluginDetail.tsx:668
 msgid "Publisher handle verification failed"
 msgstr "Не удалось проверить имя издателя"
 
@@ -12138,7 +12145,7 @@ msgid "Publishing summary"
 msgstr "Сводка публикации"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:67
+#: packages/admin/src/locales/server.ts:77
 msgid "visualEditing.publishing"
 msgstr "Публикация…"
 
@@ -12163,9 +12170,9 @@ msgid "Quick create names the relationship after this field and this collection,
 msgstr "При быстром создании связь называется по этому полю и этой коллекции, количество записей в ней берётся из переключателя выше, а число записей, ссылающихся в обратном направлении, не ограничивается. <0>Создайте связь вручную</0>, чтобы задать её ярлык, названия обеих сторон и оба ограничения, а затем выберите её выше."
 
 #: packages/admin/src/components/editor/blockTypes.ts:109
-#: packages/admin/src/components/PortableTextEditor.tsx:569
-#: packages/admin/src/components/PortableTextEditor.tsx:2295
-#: packages/admin/src/components/PortableTextEditor.tsx:5388
+#: packages/admin/src/components/PortableTextEditor.tsx:570
+#: packages/admin/src/components/PortableTextEditor.tsx:2314
+#: packages/admin/src/components/PortableTextEditor.tsx:5407
 msgid "Quote"
 msgstr "Цитата"
 
@@ -12323,7 +12330,7 @@ msgstr "Ссылка восстановления отправлена на {0}"
 msgid "Redirect loop detected"
 msgstr "Обнаружен цикл перенаправлений"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:196
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:273
 msgid "Redirecting to login..."
 msgstr "Переход ко входу..."
 
@@ -12340,7 +12347,7 @@ msgstr "Перенаправления"
 msgid "Redirects that loop will be imported turned off"
 msgstr "Зацикленные перенаправления будут импортированы в отключённом виде"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5551
+#: packages/admin/src/components/PortableTextEditor.tsx:5570
 msgid "Redo"
 msgstr "Повторить"
 
@@ -12363,7 +12370,7 @@ msgid "Referenced favicon unavailable."
 msgstr "Указанный значок сайта недоступен."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:72
+#: packages/admin/src/locales/server.ts:82
 msgid "visualEditing.refreshPage"
 msgstr "Обновить страницу"
 
@@ -12400,8 +12407,8 @@ msgstr "Регистрация не удалась"
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "Регистрация отменена или истекло время ожидания. Попробуйте снова."
 
-#: packages/admin/src/components/PluginManager.tsx:218
-#: packages/admin/src/components/PluginManager.tsx:463
+#: packages/admin/src/components/PluginManager.tsx:223
+#: packages/admin/src/components/PluginManager.tsx:477
 #: packages/admin/src/components/Sidebar.tsx:597
 #: packages/admin/src/router.tsx:3400
 msgid "Registry"
@@ -12427,7 +12434,7 @@ msgstr "Связь"
 msgid "Release CID"
 msgstr "CID выпуска"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:694
+#: packages/admin/src/components/RegistryPluginDetail.tsx:699
 msgid "Release is too new to install"
 msgstr "Выпуск слишком новый для установки"
 
@@ -12457,13 +12464,13 @@ msgid "Reloading the plan…"
 msgstr "Перезагрузка плана…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:99
+#: packages/admin/src/locales/server.ts:109
 msgid "visualEditing.removeImage"
 msgstr "Убрать"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5458
-#: packages/admin/src/components/ContentEditor.tsx:5524
+#: packages/admin/src/components/ContentEditor.tsx:5463
+#: packages/admin/src/components/ContentEditor.tsx:5529
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12472,7 +12479,7 @@ msgstr "Убрать"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:605
 #: packages/admin/src/components/ImageFieldRenderer.tsx:846
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
-#: packages/admin/src/components/PortableTextEditor.tsx:5524
+#: packages/admin/src/components/PortableTextEditor.tsx:5543
 #: packages/admin/src/components/settings/GeneralSettings.tsx:478
 #: packages/admin/src/components/settings/GeneralSettings.tsx:538
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
@@ -12484,7 +12491,7 @@ msgstr "Убрать"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4970
+#: packages/admin/src/components/ContentEditor.tsx:4975
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12502,8 +12509,8 @@ msgid "Remove {entry}"
 msgstr "Убрать {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5456
-#: packages/admin/src/components/ContentEditor.tsx:5522
+#: packages/admin/src/components/ContentEditor.tsx:5461
+#: packages/admin/src/components/ContentEditor.tsx:5527
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12547,14 +12554,14 @@ msgid "Remove image?"
 msgstr "Убрать изображение?"
 
 #. placeholder {0}: index + 1
-#: packages/admin/src/components/PortableTextEditor.tsx:1861
+#: packages/admin/src/components/PortableTextEditor.tsx:1862
 #: packages/admin/src/components/RepeaterField.tsx:304
 msgid "Remove item {0}"
 msgstr "Убрать элемент {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3960
-#: packages/admin/src/components/PortableTextEditor.tsx:4117
-#: packages/admin/src/components/PortableTextEditor.tsx:4760
+#: packages/admin/src/components/PortableTextEditor.tsx:3979
+#: packages/admin/src/components/PortableTextEditor.tsx:4136
+#: packages/admin/src/components/PortableTextEditor.tsx:4779
 msgid "Remove link"
 msgstr "Убрать ссылку"
 
@@ -12694,8 +12701,8 @@ msgstr "Переименовать ключ доступа"
 msgid "Rename this folder, or delete it."
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:847
-#: packages/admin/src/components/editorial/MarginComments.tsx:848
+#: packages/admin/src/components/editorial/MarginComments.tsx:905
+#: packages/admin/src/components/editorial/MarginComments.tsx:906
 msgid "Reopen"
 msgstr ""
 
@@ -12708,7 +12715,7 @@ msgstr "Изменить порядок"
 #. placeholder {0}: collection.label
 #: packages/admin/src/components/BlocksField.tsx:1574
 #: packages/admin/src/components/BylineCreditsEditor.tsx:693
-#: packages/admin/src/components/ContentTypeList.tsx:323
+#: packages/admin/src/components/ContentTypeList.tsx:328
 msgid "Reorder {0}"
 msgstr "Изменить порядок: {0}"
 
@@ -12725,15 +12732,15 @@ msgid "Repeating group of fields"
 msgstr "Повторяющаяся группа полей"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:97
+#: packages/admin/src/locales/server.ts:107
 msgid "visualEditing.replaceImage"
 msgstr "Заменить"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5413
-#: packages/admin/src/components/ContentEditor.tsx:5448
-#: packages/admin/src/components/ContentEditor.tsx:5514
+#: packages/admin/src/components/ContentEditor.tsx:5418
+#: packages/admin/src/components/ContentEditor.tsx:5453
+#: packages/admin/src/components/ContentEditor.tsx:5519
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12746,8 +12753,8 @@ msgstr "Заменить"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:739
 #: packages/admin/src/components/ImageFieldRenderer.tsx:742
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
-#: packages/admin/src/components/PortableTextEditor.tsx:4782
-#: packages/admin/src/components/PortableTextEditor.tsx:4864
+#: packages/admin/src/components/PortableTextEditor.tsx:4801
+#: packages/admin/src/components/PortableTextEditor.tsx:4883
 #: packages/admin/src/components/SeoImageField.tsx:194
 #: packages/admin/src/components/SeoImageField.tsx:253
 msgid "Replace"
@@ -12755,7 +12762,7 @@ msgstr "Заменить"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5412
+#: packages/admin/src/components/ContentEditor.tsx:5417
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12775,7 +12782,7 @@ msgstr "Заменить вариант тёмной темы для {label}"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:373
 #: packages/admin/src/components/MediaDetailPanel.tsx:1819
 #: packages/admin/src/components/MediaDetailPanel.tsx:1942
-#: packages/admin/src/components/PortableTextEditor.tsx:4863
+#: packages/admin/src/components/PortableTextEditor.tsx:4882
 msgid "Replace image"
 msgstr "Заменить изображение"
 
@@ -12793,7 +12800,7 @@ msgstr "Заменить исходное изображение?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Замена оригинала доступна при соотношении сторон «Оригинал»."
 
-#: packages/admin/src/components/ContentEditor.tsx:5005
+#: packages/admin/src/components/ContentEditor.tsx:5010
 msgid "Replace reference"
 msgstr "Заменить ссылку"
 
@@ -12827,17 +12834,16 @@ msgid "Replacing original..."
 msgstr "Замена оригинала..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:122
+#: packages/admin/src/locales/server.ts:132
 msgid "visualEditing.reply"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:916
-#: packages/admin/src/components/editorial/MarginComments.tsx:917
-#: packages/admin/src/components/editorial/MarginComments.tsx:918
+#: packages/admin/src/components/editorial/MarginComments.tsx:960
+#: packages/admin/src/components/editorial/MarginComments.tsx:966
 msgid "Reply"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:917
+#: packages/admin/src/components/editorial/MarginComments.tsx:963
 msgid "Reply to reopen"
 msgstr ""
 
@@ -12972,12 +12978,12 @@ msgid "Resize settings panel"
 msgstr "Изменить размер панели настроек"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:123
+#: packages/admin/src/locales/server.ts:133
 msgid "visualEditing.resolve"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:847
-#: packages/admin/src/components/editorial/MarginComments.tsx:848
+#: packages/admin/src/components/editorial/MarginComments.tsx:905
+#: packages/admin/src/components/editorial/MarginComments.tsx:906
 msgid "Resolve"
 msgstr ""
 
@@ -12985,7 +12991,7 @@ msgstr ""
 msgid "Resolve the blockers to continue."
 msgstr "Чтобы продолжить, устраните блокирующие проблемы."
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:826
+#: packages/admin/src/components/editorial/MarginComments.tsx:866
 msgid "Resolved"
 msgstr ""
 
@@ -12994,7 +13000,7 @@ msgid "Resolving publisher handle..."
 msgstr "Определение имени издателя..."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:209
-#: packages/admin/src/components/PortableTextEditor.tsx:5378
+#: packages/admin/src/components/PortableTextEditor.tsx:5397
 msgid "Restart numbering"
 msgstr "Начать нумерацию заново"
 
@@ -13038,7 +13044,7 @@ msgid "Retired"
 msgstr "Выведен из использования"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:4984
+#: packages/admin/src/components/ContentEditor.tsx:4989
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13196,14 +13202,14 @@ msgid "Rich text content"
 msgstr "Форматированное содержимое"
 
 #: packages/admin/src/components/FieldEditor.tsx:706
-#: packages/admin/src/components/PortableTextEditor.tsx:2783
+#: packages/admin/src/components/PortableTextEditor.tsx:2802
 msgid "Rich text editor"
 msgstr "Редактор форматированного текста"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:58
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:278
-#: packages/admin/src/components/PortableTextEditor.tsx:4265
-#: packages/admin/src/components/PortableTextEditor.tsx:4386
+#: packages/admin/src/components/PortableTextEditor.tsx:4284
+#: packages/admin/src/components/PortableTextEditor.tsx:4405
 msgid "Right"
 msgstr "Справа"
 
@@ -13249,7 +13255,7 @@ msgstr "С маршрутом"
 #. placeholder {0}: tool.route
 #. placeholder {1}: tool.permission
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:305
-#: packages/admin/src/components/PluginManager.tsx:640
+#: packages/admin/src/components/PluginManager.tsx:656
 msgid "Route: {0} · Permission: {1}"
 msgstr "Маршрут: {0} · Право: {1}"
 
@@ -13258,7 +13264,7 @@ msgid "Row added above"
 msgstr "Строка добавлена выше"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4363
+#: packages/admin/src/components/PortableTextEditor.tsx:4382
 msgid "Row added below"
 msgstr "Строка добавлена ниже"
 
@@ -13302,12 +13308,12 @@ msgstr "Демо-материалы"
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:830
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:432
-#: packages/admin/src/components/editorial/MarginComments.tsx:1092
+#: packages/admin/src/components/editorial/MarginComments.tsx:1156
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PortableTextEditor.tsx:1460
+#: packages/admin/src/components/PortableTextEditor.tsx:1461
 #: packages/admin/src/components/Redirects.tsx:313
 #: packages/admin/src/components/SaveButton.tsx:51
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
@@ -13319,7 +13325,7 @@ msgstr "Сохранить"
 msgid "Save (Enter)"
 msgstr "Сохранить (Enter)"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4741
+#: packages/admin/src/components/PortableTextEditor.tsx:4760
 msgid "Save alt text"
 msgstr "Сохранить альтернативный текст"
 
@@ -13354,7 +13360,7 @@ msgid "Save draft"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:89
+#: packages/admin/src/locales/server.ts:99
 msgid "visualEditing.saveFailed"
 msgstr "Не удалось сохранить"
 
@@ -13385,7 +13391,7 @@ msgid "Save Settings"
 msgstr "Сохранить настройки"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:88
+#: packages/admin/src/locales/server.ts:98
 msgid "visualEditing.saved"
 msgstr "Сохранено"
 
@@ -13434,7 +13440,7 @@ msgid "Saving..."
 msgstr "Сохранение..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:87
+#: packages/admin/src/locales/server.ts:97
 msgid "visualEditing.saving"
 msgstr "Сохранение…"
 
@@ -13442,12 +13448,12 @@ msgstr "Сохранение…"
 msgid "Saving…"
 msgstr "Сохранение…"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:562
+#: packages/admin/src/components/RegistryPluginDetail.tsx:567
 msgid "SBOM"
 msgstr "SBOM"
 
 #. placeholder {0}: sbom.format
-#: packages/admin/src/components/RegistryPluginDetail.tsx:560
+#: packages/admin/src/components/RegistryPluginDetail.tsx:565
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
@@ -13535,7 +13541,7 @@ msgstr "Области"
 #. placeholder {0}: i + 1
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:265
-#: packages/admin/src/components/RegistryPluginDetail.tsx:739
+#: packages/admin/src/components/RegistryPluginDetail.tsx:744
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:174
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:293
 msgid "Screenshot {0}"
@@ -13556,7 +13562,7 @@ msgid "Screenshot viewer"
 msgstr "Просмотр снимка"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:255
-#: packages/admin/src/components/RegistryPluginDetail.tsx:733
+#: packages/admin/src/components/RegistryPluginDetail.tsx:738
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:164
 msgid "Screenshots"
 msgstr "Снимки"
@@ -13772,7 +13778,7 @@ msgstr "Доступно для поиска"
 msgid "Searching…"
 msgstr "Поиск…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2561
+#: packages/admin/src/components/PortableTextEditor.tsx:2580
 msgid "Section"
 msgstr "Раздел"
 
@@ -13817,7 +13823,7 @@ msgstr "Не удалось загрузить разделы."
 msgid "Secure your account"
 msgstr "Защитите учётную запись"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:913
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 #: packages/admin/src/components/Settings.tsx:90
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -13849,7 +13855,7 @@ msgstr "Проверка безопасности сочла этот плаги
 msgid "Security audit passed"
 msgstr "Проверка безопасности пройдена"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:806
+#: packages/admin/src/components/RegistryPluginDetail.tsx:811
 msgid "Security contacts"
 msgstr "Контакты по безопасности"
 
@@ -13884,9 +13890,9 @@ msgid "Select"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5412
-#: packages/admin/src/components/ContentEditor.tsx:5473
-#: packages/admin/src/components/ContentEditor.tsx:5534
+#: packages/admin/src/components/ContentEditor.tsx:5417
+#: packages/admin/src/components/ContentEditor.tsx:5478
+#: packages/admin/src/components/ContentEditor.tsx:5539
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13922,7 +13928,7 @@ msgstr "Выберите меню..."
 msgid "Select a relationship"
 msgstr "Выберите связь"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:400
+#: packages/admin/src/components/RegistryPluginDetail.tsx:405
 msgid "Select a release before verifying it"
 msgstr "Выберите выпуск, прежде чем проверять его"
 
@@ -13935,7 +13941,7 @@ msgstr "Выбрать все на этой странице"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:5008
+#: packages/admin/src/components/ContentEditor.tsx:5013
 msgid "Select at least one entry."
 msgstr "Выберите хотя бы одну запись."
 
@@ -13968,13 +13974,13 @@ msgstr "Выбрать значок сайта"
 msgid "Select Favicon"
 msgstr "Выбрать значок сайта"
 
-#: packages/admin/src/components/ContentEditor.tsx:5475
-#: packages/admin/src/components/ContentEditor.tsx:5540
+#: packages/admin/src/components/ContentEditor.tsx:5480
+#: packages/admin/src/components/ContentEditor.tsx:5545
 #: packages/admin/src/components/MediaPickerModal.tsx:237
 msgid "Select file"
 msgstr "Выбрать файл"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3641
+#: packages/admin/src/components/PortableTextEditor.tsx:3660
 msgid "Select gallery images"
 msgstr "Выбрать изображения галереи"
 
@@ -13982,7 +13988,7 @@ msgstr "Выбрать изображения галереи"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
 #: packages/admin/src/components/ImageFieldRenderer.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:237
-#: packages/admin/src/components/PortableTextEditor.tsx:3612
+#: packages/admin/src/components/PortableTextEditor.tsx:3631
 msgid "Select image"
 msgstr "Выбрать изображение"
 
@@ -14010,12 +14016,12 @@ msgstr "Выбрать строку"
 msgid "Select table"
 msgstr "Выбрать таблицу"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:560
+#: packages/admin/src/components/editorial/MarginComments.tsx:562
 msgid "Select text and press Comment, or comment on the whole entry."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:148
+#: packages/admin/src/locales/server.ts:161
 msgid "visualEditing.selectionOneParagraph"
 msgstr ""
 
@@ -14029,7 +14035,7 @@ msgid "Select up to 50 posts at a time."
 msgstr "Можно выбрать не более 50 записей за раз."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:237
-#: packages/admin/src/components/PortableTextEditor.tsx:3626
+#: packages/admin/src/components/PortableTextEditor.tsx:3645
 msgid "Select video"
 msgstr "Выбрать видео"
 
@@ -14038,7 +14044,7 @@ msgid "Select which content types to import."
 msgstr "Выберите, какие типы материалов импортировать."
 
 #: packages/admin/src/components/BlockKitFieldWidget.tsx:111
-#: packages/admin/src/components/PortableTextEditor.tsx:1960
+#: packages/admin/src/components/PortableTextEditor.tsx:1979
 #: packages/admin/src/components/RepeaterField.tsx:432
 msgid "Select..."
 msgstr "Выберите..."
@@ -14047,7 +14053,7 @@ msgstr "Выберите..."
 msgid "Selected {label}"
 msgstr "Выбрано: {label}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1062
+#: packages/admin/src/components/PortableTextEditor.tsx:1063
 msgid "Selected {selectedItemTitle}"
 msgstr "Выбрано: {selectedItemTitle}"
 
@@ -14070,7 +14076,7 @@ msgstr "Выбранные записи"
 msgid "Selection"
 msgstr "Выбор"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3919
+#: packages/admin/src/components/PortableTextEditor.tsx:3938
 msgid "Selection actions"
 msgstr ""
 
@@ -14233,7 +14239,7 @@ msgstr "Настройка..."
 #: packages/admin/src/components/ContentEditor.tsx:3394
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:128
-#: packages/admin/src/components/PluginManager.tsx:546
+#: packages/admin/src/components/PluginManager.tsx:560
 #: packages/admin/src/components/Settings.tsx:47
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1878
@@ -14326,7 +14332,7 @@ msgstr ""
 msgid "Show post count"
 msgstr "Показывать число записей"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:487
+#: packages/admin/src/components/editorial/MarginComments.tsx:489
 msgid "Show resolved"
 msgstr ""
 
@@ -14427,7 +14433,7 @@ msgid "Sign up"
 msgstr ""
 
 #. placeholder {0}: user.email
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:223
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:300
 msgid "Signed in as {0}"
 msgstr "Вы вошли как {0}"
 
@@ -14609,15 +14615,15 @@ msgstr "Ярлык скопирован"
 msgid "Slugs cannot be changed after the field is created."
 msgstr "Ярлык нельзя изменить после создания поля."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:546
+#: packages/admin/src/components/PortableTextEditor.tsx:547
 msgid "Small section heading"
 msgstr "Малый заголовок раздела"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:615
+#: packages/admin/src/components/PortableTextEditor.tsx:616
 msgid "Smaller section heading"
 msgstr "Меньший заголовок раздела"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:617
+#: packages/admin/src/components/PortableTextEditor.tsx:618
 msgid "Smallest section heading"
 msgstr "Самый малый заголовок раздела"
 
@@ -14752,7 +14758,7 @@ msgstr ""
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:569
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
-#: packages/admin/src/components/PluginManager.tsx:652
+#: packages/admin/src/components/PluginManager.tsx:668
 #: packages/admin/src/components/Redirects.tsx:824
 #: packages/admin/src/components/SectionEditor.tsx:298
 msgid "Source"
@@ -14826,13 +14832,13 @@ msgstr "Начать с типами материалов из шаблона, �
 msgid "Start with the template’s example posts and pages. Recommended for new sites."
 msgstr "Начать с примерами записей и страниц из шаблона. Рекомендуется для новых сайтов."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:538
+#: packages/admin/src/components/PortableTextEditor.tsx:539
 msgid "Start writing with plain text"
 msgstr "Начните писать обычным текстом"
 
-#: packages/admin/src/components/ContentEditor.tsx:4243
-#: packages/admin/src/components/ContentEditor.tsx:4267
-#: packages/admin/src/components/PortableTextEditor.tsx:2283
+#: packages/admin/src/components/ContentEditor.tsx:4248
+#: packages/admin/src/components/ContentEditor.tsx:4272
+#: packages/admin/src/components/PortableTextEditor.tsx:2302
 msgid "Start writing, or type '/' for commands"
 msgstr "Начните писать или введите «/» для команд"
 
@@ -14910,8 +14916,8 @@ msgstr "Сохранённые копии"
 msgid "Stored per locale — each translation of a byline gets its own value."
 msgstr "Хранится отдельно для каждого языка — у каждого перевода подписи своё значение."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3706
-#: packages/admin/src/components/PortableTextEditor.tsx:5321
+#: packages/admin/src/components/PortableTextEditor.tsx:3725
+#: packages/admin/src/components/PortableTextEditor.tsx:5340
 msgid "Strikethrough"
 msgstr "Зачёркнутый"
 
@@ -14923,7 +14929,7 @@ msgstr "Структура"
 msgid "Structured"
 msgstr "Структурированное"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2477
+#: packages/admin/src/components/PortableTextEditor.tsx:2496
 msgid "Style"
 msgstr ""
 
@@ -14945,11 +14951,11 @@ msgstr "Вложенные поля"
 msgid "Subscriber"
 msgstr "Подписчик"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4244
+#: packages/admin/src/components/PortableTextEditor.tsx:4263
 msgid "Subscript"
 msgstr "Нижний индекс"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4250
+#: packages/admin/src/components/PortableTextEditor.tsx:4269
 msgid "Superscript"
 msgstr "Верхний индекс"
 
@@ -14996,16 +15002,16 @@ msgstr "Системные поля"
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
 #: packages/admin/src/components/editor/TableControls.tsx:31
 #: packages/admin/src/components/editor/TableControls.tsx:368
-#: packages/admin/src/components/PortableTextEditor.tsx:607
+#: packages/admin/src/components/PortableTextEditor.tsx:608
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
 msgstr "Таблица"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3454
+#: packages/admin/src/components/PortableTextEditor.tsx:3473
 msgid "Table cells accept text, links, and formatting only."
 msgstr "В ячейках таблицы допустимы только текст, ссылки и оформление."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4353
+#: packages/admin/src/components/PortableTextEditor.tsx:4372
 msgid "Table controls"
 msgstr "Управление таблицей"
 
@@ -15014,7 +15020,7 @@ msgid "Table deleted"
 msgstr "Таблица удалена"
 
 #: packages/admin/src/components/editor/TableControls.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:3342
+#: packages/admin/src/components/PortableTextEditor.tsx:3361
 msgid "Table inserted"
 msgstr "Таблица вставлена"
 
@@ -15022,7 +15028,7 @@ msgstr "Таблица вставлена"
 msgid "Table size"
 msgstr "Размер таблицы"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3451
+#: packages/admin/src/components/PortableTextEditor.tsx:3470
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "Таблицу нельзя вставить внутрь списка или цитаты. Вставьте её отдельным абзацем и попробуйте снова."
 
@@ -15164,11 +15170,11 @@ msgid "test@example.com"
 msgstr "test@example.com"
 
 #: packages/admin/src/components/BlocksField.tsx:2344
-#: packages/admin/src/components/PortableTextEditor.tsx:2472
+#: packages/admin/src/components/PortableTextEditor.tsx:2491
 msgid "Text"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5565
+#: packages/admin/src/components/PortableTextEditor.tsx:5584
 msgid "Text formatting"
 msgstr "Оформление текста"
 
@@ -15177,12 +15183,12 @@ msgid "Text here can’t take a comment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:152
+#: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.selectionUnsupported"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:144
+#: packages/admin/src/locales/server.ts:157
 msgid "visualEditing.selectionTooLong"
 msgstr ""
 
@@ -15270,7 +15276,7 @@ msgstr "Его сохраняет менеджер учётных данных �
 msgid "The cropped image could not be created."
 msgstr "Не удалось создать обрезанное изображение."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:231
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:308
 msgid "The device will not be granted access."
 msgstr "Устройству не будет дан доступ."
 
@@ -15519,7 +15525,7 @@ msgid "The public address of your site, used for links in emails and plugins, si
 msgstr "Публичный адрес сайта: используется для ссылок в письмах и плагинах, карт сайта и абсолютных URL в метаданных для поиска и соцсетей"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:219
-#: packages/admin/src/components/RegistryPluginDetail.tsx:544
+#: packages/admin/src/components/RegistryPluginDetail.tsx:549
 msgid "The publisher identity cannot be verified."
 msgstr "Личность издателя нельзя проверить."
 
@@ -15677,7 +15683,7 @@ msgstr "Слишком много перенаправлений, чтобы п�
 msgid "These entries are password-protected in WordPress. EmDash has no per-entry passwords, so they were imported as drafts. Review each one before you publish it."
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:516
+#: packages/admin/src/components/editorial/MarginComments.tsx:518
 msgid "These may not be the latest comments."
 msgstr ""
 
@@ -15698,7 +15704,7 @@ msgid "This block can’t take a comment yet"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:156
+#: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.selectionUnkeyed"
 msgstr ""
 
@@ -15727,7 +15733,7 @@ msgstr ""
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3277
+#: packages/admin/src/components/PortableTextEditor.tsx:3296
 msgid "This block was deleted, so your changes can't be saved."
 msgstr ""
 
@@ -15749,11 +15755,11 @@ msgstr "Этот браузер держит весь пакет в памяти
 msgid "This cannot be undone"
 msgstr "Это нельзя отменить"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:350
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:438
 msgid "This code has expired. Start the sign-in again from your terminal to get a new one."
 msgstr "Срок действия кода истёк. Начните вход заново в терминале, чтобы получить новый код."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:348
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:436
 msgid "This code is invalid or has already been used."
 msgstr "Код недействителен или уже использован."
 
@@ -15761,7 +15767,7 @@ msgstr "Код недействителен или уже использован
 msgid "This collection is defined in code. Some settings cannot be changed here. Edit your live.config.ts file to modify the schema."
 msgstr "Эта коллекция задана в коде. Часть настроек здесь изменить нельзя. Чтобы изменить схему, отредактируйте live.config.ts."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3426
+#: packages/admin/src/components/PortableTextEditor.tsx:3445
 msgid "This content cannot be edited safely"
 msgstr "Этот материал нельзя безопасно редактировать"
 
@@ -15773,11 +15779,11 @@ msgstr "Этот материал сразу появится на сайте."
 msgid "This day wasn't loaded. The range has more entries than the calendar can show."
 msgstr "Этот день не загружен. В диапазоне больше записей, чем может показать календарь."
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:939
+#: packages/admin/src/components/editorial/MarginComments.tsx:987
 msgid "This deletes the thread and every reply in it. This action cannot be undone."
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:370
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:458
 msgid "This device is requesting permission to use:"
 msgstr "Это устройство запрашивает разрешение на:"
 
@@ -15844,11 +15850,11 @@ msgstr "Большой объём экспорта"
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "Эту версию EmDash это поле не умеет редактировать."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3409
+#: packages/admin/src/components/PortableTextEditor.tsx:3428
 msgid "This field contains table content that the editor cannot preserve. Update it through the API before editing or saving this content."
 msgstr "В поле есть таблица, которую редактор не может сохранить. Обновите её через API, прежде чем редактировать или сохранять материал."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3428
+#: packages/admin/src/components/PortableTextEditor.tsx:3447
 msgid "This field contains unsupported Portable Text marks: <0>{markList}</0>. Remove them through the API before editing or saving this content."
 msgstr "В поле есть неподдерживаемые пометки Portable Text: <0>{markList}</0>. Уберите их через API, прежде чем редактировать или сохранять материал."
 
@@ -15865,7 +15871,7 @@ msgstr "Это поле не принимает файлы {mimeType}."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Это поле ожидает список. Сохранённое значение не изменится, пока вы не замените его пустым списком — при этом оно будет удалено. Сначала скопируйте из него всё нужное."
 
-#: packages/admin/src/components/ContentEditor.tsx:5546
+#: packages/admin/src/components/ContentEditor.tsx:5551
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "Это поле обязательно"
@@ -15928,7 +15934,7 @@ msgstr "Это сайт WordPress."
 msgid "This is not the package the import was started with. Choose the same file again."
 msgstr "Это не тот пакет, с которым был начат импорт. Выберите тот же файл ещё раз."
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:956
+#: packages/admin/src/components/editorial/MarginComments.tsx:1004
 msgid "This is the thread's only comment, so deleting it deletes the thread too. This action cannot be undone."
 msgstr ""
 
@@ -15981,7 +15987,7 @@ msgstr "Этот пакет создан более новой или друго
 msgid "This passkey is already registered on this device."
 msgstr "Этот ключ доступа уже зарегистрирован на устройстве."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3447
+#: packages/admin/src/components/PortableTextEditor.tsx:3466
 msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "Вставка слишком большая. Вставляйте меньше ячеек или текста за раз."
 
@@ -16010,7 +16016,7 @@ msgstr "Этот плагин открывает следующие маршру
 msgid "This plugin has no configurable settings."
 msgstr "У этого плагина нет настраиваемых параметров."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:491
+#: packages/admin/src/components/RegistryPluginDetail.tsx:496
 msgid "This plugin is not available yet"
 msgstr "Этот плагин ещё недоступен"
 
@@ -16018,11 +16024,11 @@ msgstr "Этот плагин ещё недоступен"
 msgid "This plugin requires no special permissions."
 msgstr "Этому плагину не нужны особые права."
 
-#: packages/admin/src/components/PluginManager.tsx:473
+#: packages/admin/src/components/PluginManager.tsx:487
 msgid "This publisher identity no longer resolves."
 msgstr "Эта личность издателя больше не определяется."
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:665
+#: packages/admin/src/components/RegistryPluginDetail.tsx:670
 msgid "This publisher's handle does not resolve back to its identity. Installation is disabled until the publisher fixes their handle."
 msgstr "Имя этого издателя не указывает обратно на его личность. Установка отключена, пока издатель не исправит имя."
 
@@ -16038,7 +16044,7 @@ msgstr "Это правило перенаправления будет удал
 msgid "This redirect was already deleted."
 msgstr ""
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:715
+#: packages/admin/src/components/RegistryPluginDetail.tsx:720
 msgid "This release requires a newer environment than your site currently runs. Upgrade before installing."
 msgstr "Этому выпуску нужна более новая среда, чем сейчас на сайте. Обновитесь перед установкой."
 
@@ -16058,12 +16064,12 @@ msgstr "Расписание будет снято, и материал опуб
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr "Сохранённый часовой пояс не распознан. Выберите вариант из подсказок, чтобы даты отображались верно."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3492
+#: packages/admin/src/components/PortableTextEditor.tsx:3511
 msgid "This section contains table content that the editor cannot preserve. Update the section before inserting it."
 msgstr "В разделе есть таблица, которую редактор не может сохранить. Обновите раздел, прежде чем вставлять его."
 
 #. placeholder {0}: sectionInsertErrorMarks.join(", ")
-#: packages/admin/src/components/PortableTextEditor.tsx:3494
+#: packages/admin/src/components/PortableTextEditor.tsx:3513
 msgid "This section contains unsupported Portable Text marks: <0>{0}</0>. Update the section before inserting it."
 msgstr "В разделе есть неподдерживаемые пометки Portable Text: <0>{0}</0>. Обновите раздел, прежде чем вставлять его."
 
@@ -16121,15 +16127,15 @@ msgstr "Сайт был создан со стартовыми материал�
 msgid "This slug is reserved. Enter a different one."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3449
+#: packages/admin/src/components/PortableTextEditor.tsx:3468
 msgid "This spreadsheet data has invalid quoted cells. Fix the quotes or remove the tab separators and try again."
 msgstr "В данных таблицы есть ячейки с неверными кавычками. Исправьте кавычки или уберите разделители табуляции и попробуйте снова."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3407
+#: packages/admin/src/components/PortableTextEditor.tsx:3426
 msgid "This table cannot be edited safely"
 msgstr "Эту таблицу нельзя безопасно редактировать"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3453
+#: packages/admin/src/components/PortableTextEditor.tsx:3472
 msgid "This table has unsupported cell formatting, merged cells, or column widths. Paste it as plain text or simplify the table and try again."
 msgstr "В таблице неподдерживаемое оформление ячеек, объединения или ширина столбцов. Вставьте её как простой текст или упростите и попробуйте снова."
 
@@ -16171,7 +16177,7 @@ msgstr "«{0}» будет удалён навсегда. Это нельзя о
 msgid "This will permanently delete this comment. This action cannot be undone."
 msgstr "Этот комментарий будет удалён навсегда. Это нельзя отменить."
 
-#: packages/admin/src/components/PluginManager.tsx:802
+#: packages/admin/src/components/PluginManager.tsx:818
 msgid "This will remove the plugin and its bundle from your site."
 msgstr "Плагин и его пакет будут удалены с сайта."
 
@@ -16397,7 +16403,7 @@ msgid "Try adjusting your search or filters."
 msgstr "Измените запрос или фильтры."
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:122
-#: packages/admin/src/components/editorial/MarginComments.tsx:527
+#: packages/admin/src/components/editorial/MarginComments.tsx:529
 #: packages/admin/src/components/MediaUsedIn.tsx:247
 #: packages/admin/src/components/MediaUsedIn.tsx:277
 #: packages/admin/src/components/RevisionHistory.tsx:86
@@ -16427,7 +16433,7 @@ msgstr "Попробуйте снова."
 msgid "Try again. If it keeps failing, check the server logs."
 msgstr "Попробуйте снова. Если ошибка повторяется, проверьте журналы сервера."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:240
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:317
 msgid "Try another code"
 msgstr "Попробовать другой код"
 
@@ -16459,9 +16465,9 @@ msgid "TSX"
 msgstr "TSX"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:162
-#: packages/admin/src/components/PortableTextEditor.tsx:4167
-#: packages/admin/src/components/PortableTextEditor.tsx:4169
 #: packages/admin/src/components/PortableTextEditor.tsx:4186
+#: packages/admin/src/components/PortableTextEditor.tsx:4188
+#: packages/admin/src/components/PortableTextEditor.tsx:4205
 msgid "Turn into"
 msgstr "Превратить в"
 
@@ -16528,11 +16534,11 @@ msgstr "Введите подпись к видео (необязательно)
 msgid "Type mismatch ({0})"
 msgstr "Несовпадение типа ({0})"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1130
+#: packages/admin/src/components/PortableTextEditor.tsx:1131
 msgid "Type to filter"
 msgstr "Введите текст для фильтра"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3566
+#: packages/admin/src/components/PortableTextEditor.tsx:3585
 msgid "Type to search"
 msgstr "Введите текст для поиска"
 
@@ -16554,13 +16560,13 @@ msgstr "Не удалось связаться с каталогом"
 msgid "Unassigned"
 msgstr "Не назначено"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3705
-#: packages/admin/src/components/PortableTextEditor.tsx:5313
+#: packages/admin/src/components/PortableTextEditor.tsx:3724
+#: packages/admin/src/components/PortableTextEditor.tsx:5332
 msgid "Underline"
 msgstr "Подчёркнутый"
 
 #: packages/admin/src/components/block-field-undo.tsx:219
-#: packages/admin/src/components/PortableTextEditor.tsx:5544
+#: packages/admin/src/components/PortableTextEditor.tsx:5563
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:68
 msgid "Undo"
 msgstr "Отменить"
@@ -16570,16 +16576,16 @@ msgid "Unfinished media uploads were left out"
 msgstr "Незавершённые загрузки медиа пропущены"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:202
-#: packages/admin/src/components/PluginManager.tsx:704
-#: packages/admin/src/components/PluginManager.tsx:803
+#: packages/admin/src/components/PluginManager.tsx:720
+#: packages/admin/src/components/PluginManager.tsx:819
 msgid "Uninstall"
 msgstr "Удалить"
 
-#: packages/admin/src/components/PluginManager.tsx:801
+#: packages/admin/src/components/PluginManager.tsx:817
 msgid "Uninstall {pluginName}?"
 msgstr "Удалить {pluginName}?"
 
-#: packages/admin/src/components/PluginManager.tsx:804
+#: packages/admin/src/components/PluginManager.tsx:820
 msgid "Uninstalling..."
 msgstr "Удаление..."
 
@@ -16606,12 +16612,12 @@ msgid "Unknown role"
 msgstr "Неизвестная роль"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:137
 msgid "visualEditing.unknownUser"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1007
-#: packages/admin/src/components/editorial/mentions.tsx:135
+#: packages/admin/src/components/editorial/MarginComments.tsx:1055
+#: packages/admin/src/components/editorial/mentions.tsx:140
 msgid "Unknown user"
 msgstr ""
 
@@ -16630,17 +16636,17 @@ msgid "Unnamed passkey"
 msgstr "Ключ доступа без имени"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
+#: packages/admin/src/locales/server.ts:138
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1137
 #: packages/admin/src/components/ContentList.tsx:1143
-#: packages/admin/src/components/editorial/MarginComments.tsx:1007
-#: packages/admin/src/components/editorial/MarginComments.tsx:1011
-#: packages/admin/src/components/editorial/mentions.tsx:135
-#: packages/admin/src/components/editorial/mentions.tsx:215
-#: packages/admin/src/components/editorial/mentions.tsx:332
+#: packages/admin/src/components/editorial/MarginComments.tsx:1055
+#: packages/admin/src/components/editorial/MarginComments.tsx:1059
+#: packages/admin/src/components/editorial/mentions.tsx:140
+#: packages/admin/src/components/editorial/mentions.tsx:220
+#: packages/admin/src/components/editorial/mentions.tsx:336
 #: packages/admin/src/components/revisions/revision-format.ts:103
 msgid "Unnamed user"
 msgstr ""
@@ -16663,7 +16669,7 @@ msgid "Unpublished"
 msgstr "Снято с публикации"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:82
+#: packages/admin/src/locales/server.ts:92
 msgid "visualEditing.unpublishedChanges"
 msgstr "Неопубликованные изменения"
 
@@ -16676,7 +16682,7 @@ msgid "Unresolved assignment"
 msgstr "Назначение не определено"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:86
+#: packages/admin/src/locales/server.ts:96
 msgid "visualEditing.unsaved"
 msgstr "Не сохранено"
 
@@ -16714,7 +16720,7 @@ msgstr "До {0}"
 msgid "Untitled"
 msgstr "Без названия"
 
-#: packages/admin/src/components/ContentEditor.tsx:5372
+#: packages/admin/src/components/ContentEditor.tsx:5377
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Файл без названия"
@@ -16782,14 +16788,14 @@ msgid "Update this redirect rule."
 msgstr "Обновить это правило перенаправления."
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:538
+#: packages/admin/src/components/PluginManager.tsx:552
 msgid "Update to v{0}"
 msgstr "Обновить до v{0}"
 
 #: packages/admin/src/components/ContentList.tsx:1086
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
-#: packages/admin/src/components/RegistryPluginDetail.tsx:581
+#: packages/admin/src/components/RegistryPluginDetail.tsx:586
 msgid "Updated"
 msgstr "Обновлено"
 
@@ -16810,7 +16816,7 @@ msgid "Updating usage"
 msgstr "Обновление использования"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
-#: packages/admin/src/components/PluginManager.tsx:538
+#: packages/admin/src/components/PluginManager.tsx:552
 #: packages/admin/src/components/SandboxedPluginPage.tsx:161
 #: packages/admin/src/components/SandboxedPluginPage.tsx:165
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:122
@@ -16819,7 +16825,7 @@ msgid "Updating..."
 msgstr "Обновление..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:98
+#: packages/admin/src/locales/server.ts:108
 msgid "visualEditing.uploadImage"
 msgstr "Загрузить"
 
@@ -16893,7 +16899,7 @@ msgstr "Загружайте медиа, чтобы хранить переис�
 msgid "Upload not finished"
 msgstr "Загрузка не завершена"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2548
+#: packages/admin/src/components/PortableTextEditor.tsx:2567
 msgid "Upload or choose a video"
 msgstr "Загрузите или выберите видео"
 
@@ -16929,7 +16935,7 @@ msgid "Uploading"
 msgstr "Загрузка"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:105
+#: packages/admin/src/locales/server.ts:115
 msgid "visualEditing.uploadingFile"
 msgstr "Загрузка {filename}…"
 
@@ -16952,8 +16958,8 @@ msgstr "Загрузка видео…"
 #: packages/admin/src/components/FieldEditor.tsx:1707
 #: packages/admin/src/components/MenuEditor.tsx:626
 #: packages/admin/src/components/MenuEditor.tsx:848
-#: packages/admin/src/components/PortableTextEditor.tsx:1442
-#: packages/admin/src/components/PortableTextEditor.tsx:2473
+#: packages/admin/src/components/PortableTextEditor.tsx:1443
+#: packages/admin/src/components/PortableTextEditor.tsx:2492
 msgid "URL"
 msgstr "URL"
 
@@ -17095,7 +17101,7 @@ msgstr "Запасное изображение Open Graph, если у стра
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Используется как идентификатор. Только строчные буквы, цифры и подчёркивания."
 
-#: packages/admin/src/components/ContentEditor.tsx:4457
+#: packages/admin/src/components/ContentEditor.tsx:4462
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "Главное изображение записи в списках и в начале записи"
 
@@ -17117,7 +17123,7 @@ msgstr "Используется в URL и конечных точках API"
 msgid "Used to identify this section. Lowercase letters, numbers, and hyphens only."
 msgstr "Идентифицирует этот раздел. Только строчные буквы, цифры и дефисы."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:254
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:331
 #: packages/admin/src/components/Header.tsx:47
 #: packages/admin/src/components/Header.tsx:108
 #: packages/admin/src/components/users/UserList.tsx:97
@@ -17179,7 +17185,7 @@ msgid "v{0}"
 msgstr "v{0}"
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:466
+#: packages/admin/src/components/PluginManager.tsx:480
 msgid "v{0} available"
 msgstr "Доступна v{0}"
 
@@ -17200,7 +17206,7 @@ msgstr "Проверено"
 msgid "Verified publisher"
 msgstr "Проверенный издатель"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:417
+#: packages/admin/src/components/RegistryPluginDetail.tsx:422
 msgid "Verify the plugin before installing it"
 msgstr "Проверьте плагин перед установкой"
 
@@ -17218,14 +17224,14 @@ msgstr "Проверка ссылки..."
 
 #: packages/admin/src/components/auth/PasskeyLogin.tsx:208
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:372
-#: packages/admin/src/components/RegistryPluginDetail.tsx:641
+#: packages/admin/src/components/RegistryPluginDetail.tsx:646
 msgid "Verifying..."
 msgstr "Проверка..."
 
 #: packages/admin/src/components/BlockTypeList.tsx:42
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:116
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:342
-#: packages/admin/src/components/RegistryPluginDetail.tsx:599
+#: packages/admin/src/components/RegistryPluginDetail.tsx:604
 msgid "Version"
 msgstr "Версия"
 
@@ -17234,7 +17240,7 @@ msgstr "Версия"
 #. placeholder {0}: version.version
 #: packages/admin/src/components/BlocksField.tsx:1765
 #: packages/admin/src/components/BlockTypeList.tsx:89
-#: packages/admin/src/components/RegistryPluginDetail.tsx:557
+#: packages/admin/src/components/RegistryPluginDetail.tsx:562
 msgid "Version {0}"
 msgstr "Версия {0}"
 
@@ -17251,7 +17257,7 @@ msgstr ""
 msgid "Version restored"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2463
+#: packages/admin/src/components/PortableTextEditor.tsx:2482
 msgid "Vertical"
 msgstr ""
 
@@ -17259,7 +17265,7 @@ msgstr ""
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
 #: packages/admin/src/components/MediaLibrary.tsx:923
 #: packages/admin/src/components/MediaPickerModal.tsx:407
-#: packages/admin/src/components/PortableTextEditor.tsx:2547
+#: packages/admin/src/components/PortableTextEditor.tsx:2566
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
 msgid "Video"
 msgstr "Видео"
@@ -17303,11 +17309,11 @@ msgstr "Открыть настройку"
 msgid "View Site"
 msgstr "Открыть сайт"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:760
+#: packages/admin/src/components/RegistryPluginDetail.tsx:765
 msgid "View source"
 msgstr "Показать исходный код"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1004
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1009
 msgid "View the {license} license on spdx.org"
 msgstr "Открыть лицензию {license} на spdx.org"
 
@@ -17413,7 +17419,7 @@ msgid "WebAuthn is not supported in this browser"
 msgstr "Этот браузер не поддерживает WebAuthn"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:247
-#: packages/admin/src/components/RegistryPluginDetail.tsx:785
+#: packages/admin/src/components/RegistryPluginDetail.tsx:790
 #: packages/admin/src/routes/bylines.tsx:362
 msgid "Website"
 msgstr "Сайт"
@@ -17507,7 +17513,7 @@ msgstr "Где он хранится?"
 msgid "Which content types can use this taxonomy"
 msgstr "Какие типы материалов могут использовать эту таксономию"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:116
+#: packages/admin/src/components/editorial/MarginComments.tsx:106
 msgid "Whole entry"
 msgstr ""
 
@@ -17589,7 +17595,7 @@ msgid "Widget updated"
 msgstr "Виджет обновлён"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:494
+#: packages/admin/src/components/PluginManager.tsx:508
 #: packages/admin/src/components/settings/transfer/labels.ts:31
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
@@ -17649,12 +17655,14 @@ msgid "Working…"
 msgstr "Работа…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/components/editorial/MarginComments.tsx:661
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.newComment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:121
+#: packages/admin/src/components/editorial/MarginComments.tsx:964
+#: packages/admin/src/locales/server.ts:131
 msgid "visualEditing.writeReply"
 msgstr ""
 
@@ -17717,11 +17725,11 @@ msgstr ""
 msgid "Yoast/RankMath"
 msgstr "Yoast/RankMath"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:643
+#: packages/admin/src/components/editorial/MarginComments.tsx:640
 msgid "You"
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:221
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:298
 msgid "You can close this page and return to your terminal."
 msgstr "Можно закрыть страницу и вернуться в терминал."
 
@@ -17732,6 +17740,10 @@ msgstr "Вы можете создавать и редактировать св�
 #: packages/admin/src/components/WelcomeModal.tsx:49
 msgid "You can manage content, media, menus, and taxonomies."
 msgstr "Вы можете управлять материалами, медиа, меню и таксономиями."
+
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:384
+msgid "You can now authorize."
+msgstr ""
 
 #: packages/admin/src/components/BylineFormDialog.tsx:525
 msgid "You can still edit the fixed fields above. Saving will not touch any stored custom-field values."
@@ -17972,7 +17984,7 @@ msgstr ""
 msgid "Your role can't edit this entry."
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:375
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:463
 msgid "Your role does not permit any of the permissions this device requested."
 msgstr "Ваша роль не даёт ни одного из разрешений, запрошенных этим устройством."
 
@@ -17985,7 +17997,7 @@ msgid "Your site is live"
 msgstr ""
 
 #. placeholder {0}: formatHoldback(config.policy?.minimumReleaseAgeSeconds ?? 0)
-#: packages/admin/src/components/RegistryPluginDetail.tsx:696
+#: packages/admin/src/components/RegistryPluginDetail.tsx:701
 msgid "Your site requires releases to be at least {0} old before they can be installed. This release will become installable later."
 msgstr "Сайт требует, чтобы выпуску было не меньше {0}, прежде чем его можно установить. Этот выпуск станет доступен позже."
 

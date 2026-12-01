@@ -9,12 +9,15 @@
  * POST: Processes the user's decision (approve/deny) and redirects
  *       to the client's redirect_uri with an authorization code or error.
  *
- * Requires an authenticated session (not token auth). If unauthenticated,
- * redirects to login with a return URL.
+ * Requires an authenticated user (not token auth). With an external auth
+ * provider, the middleware verifies the provider and answers 401 when it
+ * fails. Otherwise the user comes from the session, and an unauthenticated
+ * GET redirects to login with a return URL.
  */
 
 import type { APIRoute } from "astro";
 
+import { isSameOriginFormPost } from "#api/csrf.js";
 import { escapeHtml } from "#api/escape.js";
 import {
 	buildDeniedRedirect,
@@ -22,45 +25,30 @@ import {
 	validateRedirectUri,
 } from "#api/handlers/oauth-authorization.js";
 import { lookupOAuthClient, validateClientRedirectUri } from "#api/handlers/oauth-clients.js";
-import { getPublicOrigin } from "#api/public-url.js";
+import {
+	APPROVE_GUARD_MS,
+	APPROVE_GUARD_PATH,
+	getApproveGuardVersion,
+} from "#api/oauth-approve-guard.js";
+import { getPublicOrigin, withBase } from "#api/public-url.js";
 import { isValidScope } from "#auth/api-tokens.js";
 
 export const prerender = false;
 
 // ---------------------------------------------------------------------------
-// CSRF (SEC-18): Double-submit cookie pattern
+// CSRF (SEC-18): Synchronizer token kept in the session
 // ---------------------------------------------------------------------------
 
-const CSRF_COOKIE_NAME = "emdash_oauth_csrf";
+// The token lives in the server-side session rather than in a cookie of its
+// own: a same-site origin (sibling subdomain, another port on the host) can set
+// cookies for this site, so a cookie that matches the form field proves nothing.
+const CSRF_SESSION_KEY = "oauthConsentCsrf";
 
 /** Generate a 32-byte random token as hex. */
 function generateCsrfToken(): string {
 	const bytes = new Uint8Array(32);
 	crypto.getRandomValues(bytes);
 	return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-/** Build the Set-Cookie header value for the CSRF token. */
-function csrfCookieHeader(token: string, request: Request, siteUrl?: string): string {
-	// SameSite=Strict prevents cross-site form submission.
-	// HttpOnly: the token value is embedded in the form hidden field server-side,
-	// so JS never needs to read the cookie. HttpOnly adds defense-in-depth.
-	// Secure is set when:
-	//   - siteUrl is configured and uses https (proxy case — request may be http internally), OR
-	//   - the actual request is over https (non-proxy case, preserve existing behaviour)
-	const isSecure = siteUrl
-		? siteUrl.startsWith("https:")
-		: new URL(request.url).protocol === "https:";
-	const secure = isSecure ? "; Secure" : "";
-	return `${CSRF_COOKIE_NAME}=${token}; Path=/_emdash/oauth/authorize; HttpOnly; SameSite=Strict${secure}`;
-}
-
-/** Extract the CSRF token from the request's cookies. */
-function getCsrfCookie(request: Request): string | null {
-	const cookieHeader = request.headers.get("Cookie");
-	if (!cookieHeader) return null;
-	const match = cookieHeader.match(new RegExp(`(?:^|;\\s*)${CSRF_COOKIE_NAME}=([^;]+)`));
-	return match?.[1] ?? null;
 }
 
 // ---------------------------------------------------------------------------
@@ -90,7 +78,7 @@ const SCOPE_LABELS: Record<string, string> = {
 // GET: Render consent page
 // ---------------------------------------------------------------------------
 
-export const GET: APIRoute = async ({ url, request, locals }) => {
+export const GET: APIRoute = async ({ url, locals, session }) => {
 	const { emdash, user } = locals;
 
 	// Validate required OAuth params before rendering
@@ -161,8 +149,16 @@ export const GET: APIRoute = async ({ url, request, locals }) => {
 		});
 	}
 
-	// SEC-18: Generate CSRF token for the consent form (double-submit cookie pattern)
-	const csrfToken = generateCsrfToken();
+	// SEC-18: CSRF token for the consent form. One token per session and user, so
+	// consent pages open in several tabs stay valid and rendering one costs a
+	// single session-store write. Astro keeps session data when the session is
+	// regenerated, so a token issued to another user is replaced, not reused.
+	const stored = await session?.get(CSRF_SESSION_KEY);
+	let csrfToken = stored?.userId === user.id ? stored.token : undefined;
+	if (!csrfToken) {
+		csrfToken = generateCsrfToken();
+		session?.set(CSRF_SESSION_KEY, { token: csrfToken, userId: user.id });
+	}
 
 	// Render the consent page
 	const html = renderConsentPage({
@@ -176,12 +172,16 @@ export const GET: APIRoute = async ({ url, request, locals }) => {
 		resource: url.searchParams.get("resource") ?? "",
 		userName: user.name ?? user.email,
 		csrfToken,
+		guardSrc: `${withBase(APPROVE_GUARD_PATH)}?v=${await getApproveGuardVersion()}`,
 	});
 
 	return new Response(html, {
 		headers: {
 			"Content-Type": "text/html; charset=utf-8",
-			"Set-Cookie": csrfCookieHeader(csrfToken, request, getPublicOrigin(url, emdash?.config)),
+			// The auth middleware's CSP doesn't cover this path, and its
+			// `form-action 'self'` would block the redirect to the client.
+			"Content-Security-Policy": "frame-ancestors 'none'; script-src 'self'",
+			"X-Frame-Options": "DENY",
 		},
 	});
 };
@@ -190,7 +190,7 @@ export const GET: APIRoute = async ({ url, request, locals }) => {
 // POST: Process consent
 // ---------------------------------------------------------------------------
 
-export const POST: APIRoute = async ({ request, locals }) => {
+export const POST: APIRoute = async ({ request, locals, session }) => {
 	const { emdash, user } = locals;
 
 	if (!emdash?.db) {
@@ -207,16 +207,23 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		});
 	}
 
+	// Only the consent page this route rendered may submit the form. A form
+	// cannot send X-EmDash-Request, so its Origin header is checked instead.
+	const requestUrl = new URL(request.url);
+	if (!isSameOriginFormPost(request, requestUrl, getPublicOrigin(requestUrl, emdash.config))) {
+		return new Response(renderErrorPage("Cross-origin request blocked."), {
+			status: 403,
+			headers: { "Content-Type": "text/html; charset=utf-8" },
+		});
+	}
+
 	const formData = await request.formData();
 	const field = (name: string, fallback = ""): string => {
 		const v = formData.get(name);
 		return typeof v === "string" ? v : fallback;
 	};
 	const requestedScopes = new Set(
-		(new URL(request.url).searchParams.get("scope") ?? "")
-			.split(" ")
-			.filter(Boolean)
-			.filter(isValidScope),
+		(requestUrl.searchParams.get("scope") ?? "").split(" ").filter(Boolean).filter(isValidScope),
 	);
 	const selectedScopes = [
 		...new Set(
@@ -228,16 +235,17 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		),
 	];
 
-	// SEC-18: Validate CSRF token (double-submit cookie pattern).
-	// The form includes a hidden csrf_token field; the cookie has the same value.
-	// An attacker cannot read the cookie to forge the form field (HttpOnly + SameSite=Strict).
+	// SEC-18: Validate CSRF token. The form's hidden csrf_token field must carry
+	// the token this session was given when the consent page was rendered for
+	// the user now signed in.
 	const formCsrf = field("csrf_token");
-	const cookieCsrf = getCsrfCookie(request);
+	const stored = await session?.get(CSRF_SESSION_KEY);
+	const sessionCsrf = stored?.userId === user.id ? stored.token : undefined;
 	const csrfError = new Response(
 		renderErrorPage("Invalid or missing CSRF token. Please try again."),
 		{ status: 403, headers: { "Content-Type": "text/html; charset=utf-8" } },
 	);
-	if (!formCsrf || !cookieCsrf) return csrfError;
+	if (!formCsrf || !sessionCsrf) return csrfError;
 
 	// Constant-time comparison: hash both values to fixed-length 32-byte digests,
 	// then XOR every byte pair. This avoids crypto.subtle.timingSafeEqual which is
@@ -246,7 +254,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	const csrfEncoder = new TextEncoder();
 	const [csrfHashA, csrfHashB] = await Promise.all([
 		crypto.subtle.digest("SHA-256", csrfEncoder.encode(formCsrf)),
-		crypto.subtle.digest("SHA-256", csrfEncoder.encode(cookieCsrf)),
+		crypto.subtle.digest("SHA-256", csrfEncoder.encode(sessionCsrf)),
 	]);
 	const a = new Uint8Array(csrfHashA);
 	const b = new Uint8Array(csrfHashB);
@@ -358,6 +366,7 @@ function renderConsentPage(params: {
 	resource: string;
 	userName: string;
 	csrfToken: string;
+	guardSrc: string;
 }): string {
 	const scopeList = params.scopes
 		.map((s) => {
@@ -366,11 +375,15 @@ function renderConsentPage(params: {
 		})
 		.join("\n");
 
+	// The referrer policy is set in the page because the POST handler requires the
+	// form's Origin header, and under a site-wide `Referrer-Policy: no-referrer`
+	// browsers send `Origin: null` even to the same origin.
 	return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
 <title>Authorize Application — EmDash</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -389,6 +402,14 @@ function renderConsentPage(params: {
   button { flex: 1; padding: 0.625rem 1rem; border-radius: 8px; border: none; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
   .approve { background: #2563eb; color: white; }
   .approve:hover { background: #1d4ed8; }
+  .approve { position: relative; overflow: hidden; }
+  .approve::after { content: ""; position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: 0; background: rgba(0, 0, 0, 0.5); }
+  .approve[aria-disabled="true"] { cursor: default; }
+  .approve[aria-disabled="true"]::after { inline-size: 100%; }
+  .approve[data-filling]::after { inline-size: 0; transition: inline-size ${APPROVE_GUARD_MS}ms linear; }
+  @media (prefers-reduced-motion: reduce) { .approve[data-filling]::after { inline-size: 100%; transition: none; } }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .help { color: #a3a3a3; font-size: 0.875rem; margin-top: 0.75rem; }
   .deny { background: #262626; color: #e5e5e5; }
   .deny:hover { background: #333; }
 </style>
@@ -411,10 +432,13 @@ function renderConsentPage(params: {
     <input type="hidden" name="resource" value="${escapeHtml(params.resource)}">
     <div class="actions">
       <button type="submit" name="action" value="deny" class="deny">Deny</button>
-      <button type="submit" name="action" value="approve" class="approve">Approve</button>
+      <button type="submit" name="action" value="approve" class="approve" disabled aria-disabled="true">Approve</button>
+      <span id="approve-status" class="sr-only" role="status"></span>
     </div>
+    <p id="approve-help" class="help">Approve is available once this page's script runs.</p>
   </form>
 </div>
+<script src="${escapeHtml(params.guardSrc)}"></script>
 </body>
 </html>`;
 }

@@ -74,6 +74,7 @@ export default defineConfig({
 		"src/internal/video-block.ts",
 		"src/internal/editorial-anchors.ts",
 		"src/internal/editorial-editor.ts",
+		"src/internal/user-avatar.ts",
 		"src/slugify.ts",
 	],
 	format: ["esm"],

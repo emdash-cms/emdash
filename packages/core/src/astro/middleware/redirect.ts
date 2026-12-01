@@ -19,6 +19,7 @@ import type { APIContext } from "astro";
 import { defineMiddleware } from "astro:middleware";
 
 import { after } from "../../after.js";
+import { stripBasePath } from "../../api/public-url.js";
 import { RedirectRepository } from "../../database/repositories/redirect.js";
 import { getDb } from "../../loader.js";
 import { createRedirectSource } from "../../redirects/artifacts.js";
@@ -123,7 +124,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	const { pathname } = context.url;
 
 	// Skip internal paths before loading redirect rules.
-	if (SKIP_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+	const skipPath = stripBasePath(pathname);
+	if (SKIP_PREFIXES.some((prefix) => skipPath.startsWith(prefix))) {
 		return next();
 	}
 	const isFilePath = FILE_EXTENSION.test(pathname);

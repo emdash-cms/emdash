@@ -1,6 +1,7 @@
 import { defineMiddleware } from "astro:middleware";
 
 import { apiError } from "#api/error.js";
+import { stripBasePath } from "#api/public-url.js";
 
 import { readSiteWriteFence, recordSiteWrite } from "../../transfer/fence.js";
 
@@ -111,7 +112,7 @@ export function siteWriteFenceScope(
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
-	const scope = siteWriteFenceScope(context.request.method, context.url.pathname);
+	const scope = siteWriteFenceScope(context.request.method, stripBasePath(context.url.pathname));
 	if (!scope) return next();
 	const db = context.locals.emdash?.db;
 	if (!db) return next();

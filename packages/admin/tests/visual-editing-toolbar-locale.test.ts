@@ -62,10 +62,22 @@ describe("visual editing toolbar localization", () => {
 			"visualEditing.unknownUser": ["Usuario desconocido"],
 			"visualEditing.unnamedUser": ["Usuario sin nombre"],
 			"visualEditing.onField": ["En ", ["field"]],
-			"visualEditing.onQuote": ["Sobre «", ["quote"], "»"],
 			"visualEditing.onBlock": ["Sobre un bloque"],
-			"visualEditing.commentsLoadFailed": ["No se pudieron cargar los comentarios"],
+			"visualEditing.commentsLoadFailedReload": [
+				"No se pudieron cargar los comentarios. Recarga la página para volver a intentarlo.",
+			],
 			"visualEditing.commentActionFailed": ["No se pudo guardar. Inténtalo de nuevo."],
+			"visualEditing.showMoreReplies": [
+				[
+					"count",
+					"plural",
+					{
+						offset: undefined,
+						one: ["Mostrar ", "#", " respuesta más"],
+						other: ["Mostrar ", "#", " respuestas más"],
+					},
+				],
+			],
 			"visualEditing.commentOnSelection": ["Comentar la selección"],
 			"visualEditing.selectionTooLong": ["La selección es demasiado larga para comentarla"],
 			"visualEditing.selectionOneParagraph": [
@@ -79,7 +91,7 @@ describe("visual editing toolbar localization", () => {
 			],
 		};
 
-		expect(translateVisualEditingToolbarLabels(messages)).toEqual({
+		expect(translateVisualEditingToolbarLabels(messages, "es-ES")).toEqual({
 			publish: "Publicar",
 			publishing: "Publicando…",
 			sessionExpired: "La sesión de edición ha caducado.",
@@ -126,10 +138,14 @@ describe("visual editing toolbar localization", () => {
 			unknownUser: "Usuario desconocido",
 			unnamedUser: "Usuario sin nombre",
 			onField: "En {field}",
-			onQuote: "Sobre «{quote}»",
 			onBlock: "Sobre un bloque",
-			commentsLoadFailed: "No se pudieron cargar los comentarios",
+			commentsLoadFailed:
+				"No se pudieron cargar los comentarios. Recarga la página para volver a intentarlo.",
 			commentActionFailed: "No se pudo guardar. Inténtalo de nuevo.",
+			showMoreReplies: {
+				locale: "es-ES",
+				forms: { one: "Mostrar {count} respuesta más", other: "Mostrar {count} respuestas más" },
+			},
 			commentOnSelection: "Comentar la selección",
 			selectionTooLong: "La selección es demasiado larga para comentarla",
 			selectionOneParagraph: "Selecciona texto de un solo párrafo para comentarlo",
@@ -145,5 +161,99 @@ describe("visual editing toolbar localization", () => {
 		});
 
 		expect(labels.uploadingFile).toBe("{filename} wird hochgeladen…");
+	});
+
+	it("keeps every plural form of a translated count label, exact counts included", () => {
+		const labels = translateVisualEditingToolbarLabels(
+			{
+				"visualEditing.showMoreReplies": [
+					[
+						"count",
+						"plural",
+						{
+							offset: undefined,
+							2: ["Pokaż jeszcze dwie odpowiedzi"],
+							few: ["Pokaż ", "#", " kolejne odpowiedzi"],
+							many: ["Pokaż ", ["count"], " kolejnych odpowiedzi"],
+							other: ["Pokaż ", "#", " kolejnej odpowiedzi"],
+						},
+					],
+				],
+			},
+			"pl",
+		);
+
+		expect(labels.showMoreReplies).toEqual({
+			locale: "pl",
+			forms: {
+				"=2": "Pokaż jeszcze dwie odpowiedzi",
+				few: "Pokaż {count} kolejne odpowiedzi",
+				many: "Pokaż {count} kolejnych odpowiedzi",
+				other: "Pokaż {count} kolejnej odpowiedzi",
+			},
+		});
+	});
+
+	it("counts in English until the catalog has the count label", () => {
+		expect(translateVisualEditingToolbarLabels({}, "pl").showMoreReplies).toEqual({
+			locale: "en",
+			forms: { one: "Show {count} more reply", other: "Show {count} more replies" },
+		});
+	});
+
+	it("counts in English while the catalog holds the untranslated English source", () => {
+		const english = [
+			[
+				"count",
+				"plural",
+				{
+					offset: undefined,
+					one: ["Show ", "#", " more reply"],
+					other: ["Show ", "#", " more replies"],
+				},
+			],
+		];
+		expect(
+			translateVisualEditingToolbarLabels({ "visualEditing.showMoreReplies": english }, "ru")
+				.showMoreReplies,
+		).toEqual({
+			locale: "en",
+			forms: { one: "Show {count} more reply", other: "Show {count} more replies" },
+		});
+	});
+
+	it("keeps the text a translation puts around its plural", () => {
+		const around = [
+			"Mostrar ",
+			[
+				"count",
+				"plural",
+				{ offset: undefined, one: ["#", " respuesta"], other: ["#", " respuestas"] },
+			],
+			" más",
+		];
+		expect(
+			translateVisualEditingToolbarLabels({ "visualEditing.showMoreReplies": around }, "es")
+				.showMoreReplies,
+		).toEqual({
+			locale: "es",
+			forms: { one: "Mostrar {count} respuesta más", other: "Mostrar {count} respuestas más" },
+		});
+	});
+
+	it("reads a count label kept as ICU text, and counts in English when it holds more than text", () => {
+		const text = "{count, plural, =0 {Nada} one {Ver # respuesta} other {Ver # respuestas}}";
+		expect(
+			translateVisualEditingToolbarLabels({ "visualEditing.showMoreReplies": text }, "es")
+				.showMoreReplies,
+		).toEqual({
+			locale: "es",
+			forms: { "=0": "Nada", one: "Ver {count} respuesta", other: "Ver {count} respuestas" },
+		});
+		const nested = "{count, plural, one {{who} #} other {# {who}}}";
+		expect(
+			translateVisualEditingToolbarLabels({ "visualEditing.showMoreReplies": nested }, "es")
+				.showMoreReplies.locale,
+		).toBe("en");
 	});
 });

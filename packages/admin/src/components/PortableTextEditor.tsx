@@ -42,6 +42,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { Element } from "@emdash-cms/blocks";
+import { routeNameSchema } from "@emdash-cms/plugin-types";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, plural } from "@lingui/core/macro";
 import { useLingui as useLinguiContext } from "@lingui/react";
@@ -632,7 +633,7 @@ const iframeSlashCommand: SlashCommandItem = {
 	title: msg`Iframe`,
 	description: msg`Embed a page from another site`,
 	icon: FrameCorners,
-	aliases: ["embed", "youtube", "vimeo", "map"],
+	aliases: ["iframe", "embed", "youtube", "vimeo", "map"],
 	category: EMBEDS_CATEGORY,
 	command: ({ editor, range }) => insertIframeBlock(editor, range),
 };
@@ -1882,6 +1883,21 @@ function BlockKitRepeaterItem({
 	);
 }
 
+/** Every unscoped plugin ID the runtime accepts: lowercase letters, digits, `_` and `-`. */
+const PLUGIN_ID_PATTERN = /^[a-z0-9_-]+$/;
+
+/**
+ * URL of a plugin's options route, or null when the plugin ID or route name is
+ * not valid or the route would resolve outside that plugin's route namespace.
+ */
+function pluginOptionsRouteUrl(pluginId: string, route: string): string | null {
+	if (!PLUGIN_ID_PATTERN.test(pluginId) || !routeNameSchema.safeParse(route).success) return null;
+	const prefix = `/_emdash/api/plugins/${encodeURIComponent(pluginId)}/`;
+	const url = new URL(route, new URL(prefix, window.location.origin));
+	if (url.origin !== window.location.origin || !url.pathname.startsWith(prefix)) return null;
+	return url.href;
+}
+
 /**
  * Select field that supports loading options dynamically via `optionsRoute`.
  * When `optionsRoute` is set, fetches `{ items: [{ id, name }] }` from the plugin route.
@@ -1907,17 +1923,20 @@ function DynamicSelect({
 
 	React.useEffect(() => {
 		if (!field.optionsRoute || !pluginId) return;
+		const url = pluginOptionsRouteUrl(pluginId, field.optionsRoute);
+		if (!url) return;
 		const controller = new AbortController();
 		setLoading(true);
 		void (async () => {
 			try {
-				const res = await fetch(`/_emdash/api/plugins/${pluginId}/${field.optionsRoute}`, {
+				const res = await fetch(url, {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
 						"X-EmDash-Request": "1",
 					},
 					body: JSON.stringify({}),
+					redirect: "error",
 					signal: controller.signal,
 				});
 				if (res.ok) {
@@ -2547,7 +2566,7 @@ export function PortableTextEditor({
 				title: msg`Video`,
 				description: msg`Upload or choose a video`,
 				icon: VideoCamera,
-				aliases: ["movie", "clip", "mp4", "film"],
+				aliases: ["video", "movie", "clip", "mp4", "film"],
 				category: MEDIA_CATEGORY,
 				deferInsertion: true,
 				command: ({ editor, range }) => {
@@ -2561,7 +2580,7 @@ export function PortableTextEditor({
 			title: msg`Section`,
 			description: msg`Insert a reusable section`,
 			icon: Stack,
-			aliases: ["pattern", "block", "template"],
+			aliases: ["section", "pattern", "block", "template"],
 			category: ADVANCED_CATEGORY,
 			deferInsertion: true,
 			command: ({ editor, range }) => {

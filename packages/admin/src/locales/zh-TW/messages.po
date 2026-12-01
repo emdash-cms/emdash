@@ -166,7 +166,7 @@ msgstr "將從這個選單移除「{0}」。這個操作無法復原。"
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
 msgstr "將從這個小工具區域移除「{0}」。這個操作無法復原。"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1103
+#: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
 msgstr ""
 
@@ -175,7 +175,7 @@ msgstr ""
 msgid "(optional)"
 msgstr "(選填)"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:613
+#: packages/admin/src/components/RegistryPluginDetail.tsx:618
 msgid "(pre-release)"
 msgstr "(發佈前版本)"
 
@@ -183,7 +183,7 @@ msgstr "(發佈前版本)"
 msgid "(synced)"
 msgstr "(已同步)"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:616
+#: packages/admin/src/components/RegistryPluginDetail.tsx:621
 msgid "(too new)"
 msgstr "(太新)"
 
@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# 個項目)} other {(# 個項目)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5091
+#: packages/admin/src/components/ContentEditor.tsx:5096
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {已輸入 {counted} 個字元，上限 # 個，至少 {min} 個} other {已輸入 {counted} 個字元，上限 # 個，至少 {min} 個}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5096
+#: packages/admin/src/components/ContentEditor.tsx:5101
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {已輸入 {counted} 個字元，上限 # 個} other {已輸入 {counted} 個字元，上限 # 個}}"
 
@@ -298,7 +298,7 @@ msgid "{0, plural, one {# matching tag} other {# matching tags}}"
 msgstr "{0, plural, one {# 個符合的標籤} other {# 個符合的標籤}}"
 
 #. placeholder {0}: mcpTools.length
-#: packages/admin/src/components/PluginManager.tsx:506
+#: packages/admin/src/components/PluginManager.tsx:520
 msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
 msgstr "{0, plural, one {# 個 MCP 工具} other {# 個 MCP 工具}}"
 
@@ -339,12 +339,12 @@ msgstr "{0, plural, one {要求 # 項權限} other {要求 # 項權限}}"
 
 #. placeholder {0}: plugin.capabilities.length
 #: packages/admin/src/components/MarketplaceBrowse.tsx:290
-#: packages/admin/src/components/PluginManager.tsx:520
+#: packages/admin/src/components/PluginManager.tsx:534
 msgid "{0, plural, one {# permission} other {# permissions}}"
 msgstr "{0, plural, one {# 項權限} other {# 項權限}}"
 
 #. placeholder {0}: plugins?.length ?? 0
-#: packages/admin/src/components/PluginManager.tsx:222
+#: packages/admin/src/components/PluginManager.tsx:227
 msgid "{0, plural, one {# plugin} other {# plugins}}"
 msgstr "{0, plural, one {# 個外掛} other {# 個外掛}}"
 
@@ -374,7 +374,7 @@ msgstr "{0, plural, one {此內容類型參與 # 項關聯} other {此內容類�
 #. placeholder {1}: state.columns
 #: packages/admin/src/components/editor/TableControls.tsx:190
 #: packages/admin/src/components/editor/TableControls.tsx:223
-#: packages/admin/src/components/PortableTextEditor.tsx:4359
+#: packages/admin/src/components/PortableTextEditor.tsx:4378
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "已選取 {0, plural, one {# 列} other {# 列}} × {1, plural, one {# 欄} other {# 欄}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {新增 # 部影片} other {新增 # 部影片}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5101
+#: packages/admin/src/components/ContentEditor.tsx:5106
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {至少 # 個字元} other {至少 # 個字元}}"
 
@@ -476,7 +476,7 @@ msgstr "{0, plural, one {使用者} other {使用者}}"
 #. placeholder {0}: envLabel(m.key)
 #. placeholder {1}: m.required
 #. placeholder {2}: m.host
-#: packages/admin/src/components/RegistryPluginDetail.tsx:720
+#: packages/admin/src/components/RegistryPluginDetail.tsx:725
 msgid "{0} {1} required — you have {2}."
 msgstr "需要 {0} {1} — 您有 {2}。"
 
@@ -486,7 +486,7 @@ msgid "{0} added to this post."
 msgstr "已將 {0} 加入這篇文章。"
 
 #. placeholder {0}: displayName ?? slug
-#: packages/admin/src/components/RegistryPluginDetail.tsx:519
+#: packages/admin/src/components/RegistryPluginDetail.tsx:524
 msgid "{0} banner"
 msgstr "{0} 橫幅"
 
@@ -506,17 +506,17 @@ msgid "{0} fallback"
 msgstr "{0} 備用版本"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:157
+#: packages/admin/src/components/PluginManager.tsx:162
 msgid "{0} has been deactivated"
 msgstr "{0} 已停用"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:401
+#: packages/admin/src/components/PluginManager.tsx:415
 msgid "{0} has been removed"
 msgstr "{0} 已移除"
 
 #. placeholder {0}: displayName ?? slug
-#: packages/admin/src/components/RegistryPluginDetail.tsx:531
+#: packages/admin/src/components/RegistryPluginDetail.tsx:536
 msgid "{0} icon"
 msgstr "{0} 圖示"
 
@@ -526,7 +526,7 @@ msgid "{0} installs"
 msgstr "{0} 次安裝"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:138
+#: packages/admin/src/components/PluginManager.tsx:143
 msgid "{0} is now active"
 msgstr "{0} 現已啟用"
 
@@ -626,7 +626,7 @@ msgid "{0} updated everywhere it appears."
 msgstr "所有使用 {0} 的地方都已更新。"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:310
+#: packages/admin/src/components/PluginManager.tsx:324
 msgid "{0} updated to v{installedVersion}"
 msgstr "{0} 已更新至 v{installedVersion}"
 
@@ -649,8 +649,8 @@ msgstr "已更新 {added} 篇 · {0} 篇失敗"
 msgid "{base} to: {0}"
 msgstr "{base} 至: {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2066
-#: packages/admin/src/components/PortableTextEditor.tsx:2078
+#: packages/admin/src/components/PortableTextEditor.tsx:2085
+#: packages/admin/src/components/PortableTextEditor.tsx:2097
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, one {# 個字元} other {# 個字元}}"
 
@@ -693,6 +693,11 @@ msgstr "{count, plural, one {# 個檔案} other {# 個檔案}}"
 #: packages/admin/src/components/WordPressImport.tsx:2428
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# 個項目} other {# 個項目}}"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:149
+msgid "visualEditing.showMoreReplies"
+msgstr ""
 
 #: packages/admin/src/components/WordPressImport.tsx:2210
 msgid "{current} of {total}"
@@ -748,7 +753,7 @@ msgstr "{hiddenCount, plural, one {再顯示 # 個} other {再顯示 # 個}}"
 msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:890
+#: packages/admin/src/components/editorial/MarginComments.tsx:950
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
 msgstr ""
 
@@ -1010,8 +1015,8 @@ msgstr "第 {position} / {total} 個"
 msgid "{previewRows} × {previewColumns} table"
 msgstr "{previewRows} × {previewColumns} 表格"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2068
-#: packages/admin/src/components/PortableTextEditor.tsx:2079
+#: packages/admin/src/components/PortableTextEditor.tsx:2087
+#: packages/admin/src/components/PortableTextEditor.tsx:2098
 msgid "{readingTime, plural, one {# min read} other {# min read}}"
 msgstr "{readingTime, plural, one {閱讀時間 # 分鐘} other {閱讀時間 # 分鐘}}"
 
@@ -1040,7 +1045,7 @@ msgstr "{row} × {column} 表格"
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {已刪除列} other {已刪除 # 列}}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2373
+#: packages/admin/src/components/PortableTextEditor.tsx:2392
 msgid "{rows} × {columns} table pasted"
 msgstr "已貼上 {rows} × {columns} 表格"
 
@@ -1160,8 +1165,8 @@ msgstr "{when}，已發佈，{author}"
 msgid "{widgetType} in {areaName}"
 msgstr "{areaName} 中的 {widgetType}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2064
-#: packages/admin/src/components/PortableTextEditor.tsx:2077
+#: packages/admin/src/components/PortableTextEditor.tsx:2083
+#: packages/admin/src/components/PortableTextEditor.tsx:2096
 msgid "{words, plural, one {# word} other {# words}}"
 msgstr "{words, plural, one {# 個字詞} other {# 個字詞}}"
 
@@ -1531,7 +1536,7 @@ msgstr "操作"
 #. placeholder {0}: collection.label
 #. placeholder {0}: field.label
 #. placeholder {0}: item.displayName
-#: packages/admin/src/components/ContentTypeList.tsx:375
+#: packages/admin/src/components/ContentTypeList.tsx:380
 #: packages/admin/src/components/RelationList.tsx:225
 #: packages/admin/src/components/TaxonomyManager.tsx:398
 #: packages/admin/src/routes/byline-schema.tsx:422
@@ -1580,7 +1585,7 @@ msgstr "新增"
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
 #: packages/admin/src/components/ContentList.tsx:719
-#: packages/admin/src/components/PortableTextEditor.tsx:1660
+#: packages/admin/src/components/PortableTextEditor.tsx:1661
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
 msgid "Add {0}"
@@ -1601,10 +1606,6 @@ msgstr "將 {singularLower} 加入文章"
 #: packages/admin/src/components/BlocksField.tsx:2329
 msgid "Add a caption"
 msgstr "新增圖片說明"
-
-#: packages/admin/src/components/editorial/MarginComments.tsx:651
-msgid "Add a comment. Type @ to mention someone."
-msgstr ""
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:334
 msgid "Add a detail every byline can fill in, such as a job title."
@@ -1665,12 +1666,12 @@ msgstr "新增署名"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4821
+#: packages/admin/src/components/PortableTextEditor.tsx:4840
 msgid "Add caption"
 msgstr "新增說明文字"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4372
+#: packages/admin/src/components/PortableTextEditor.tsx:4391
 msgid "Add column after"
 msgstr "在後方新增欄"
 
@@ -1733,7 +1734,7 @@ msgid "Add images to gallery"
 msgstr "將圖片加入圖庫"
 
 #: packages/admin/src/components/BlockListField.tsx:900
-#: packages/admin/src/components/PortableTextEditor.tsx:1660
+#: packages/admin/src/components/PortableTextEditor.tsx:1661
 msgid "Add item"
 msgstr "新增項目"
 
@@ -1753,9 +1754,9 @@ msgstr "在下方新增項目"
 msgid "Add item to {label}"
 msgstr "新增項目至 {label}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3982
-#: packages/admin/src/components/PortableTextEditor.tsx:4814
-#: packages/admin/src/components/PortableTextEditor.tsx:5263
+#: packages/admin/src/components/PortableTextEditor.tsx:4001
+#: packages/admin/src/components/PortableTextEditor.tsx:4833
+#: packages/admin/src/components/PortableTextEditor.tsx:5282
 msgid "Add link"
 msgstr "新增連結"
 
@@ -1781,7 +1782,7 @@ msgstr "新增資料夾"
 msgid "Add noindex meta tag"
 msgstr "新增 noindex 中繼標籤"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2453
+#: packages/admin/src/components/PortableTextEditor.tsx:2472
 msgid "Add one or more link buttons"
 msgstr "新增一或多個連結按鈕"
 
@@ -1789,8 +1790,8 @@ msgstr "新增一或多個連結按鈕"
 msgid "Add Passkey"
 msgstr "新增通行密鑰"
 
-#: packages/admin/src/components/ContentEditor.tsx:5005
-#: packages/admin/src/components/ContentEditor.tsx:5005
+#: packages/admin/src/components/ContentEditor.tsx:5010
+#: packages/admin/src/components/ContentEditor.tsx:5010
 msgid "Add reference"
 msgstr "新增參照"
 
@@ -1803,7 +1804,7 @@ msgid "Add row above"
 msgstr "在上方新增列"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4365
+#: packages/admin/src/components/PortableTextEditor.tsx:4384
 msgid "Add row below"
 msgstr "在下方新增列"
 
@@ -1959,7 +1960,7 @@ msgid "Administrator"
 msgstr "管理員"
 
 #: packages/admin/src/components/BlocksField.tsx:2451
-#: packages/admin/src/components/PortableTextEditor.tsx:508
+#: packages/admin/src/components/PortableTextEditor.tsx:509
 msgid "Advanced"
 msgstr "進階"
 
@@ -1988,12 +1989,12 @@ msgstr "明確呼叫這個外掛後，它可以將選取的未儲存編輯器內
 msgid "Agenda"
 msgstr "行程清單"
 
-#: packages/admin/src/components/PluginManager.tsx:615
+#: packages/admin/src/components/PluginManager.tsx:631
 msgid "Agent access"
 msgstr "Agent 存取權"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:412
+#: packages/admin/src/components/PluginManager.tsx:426
 msgid "Agent access for {0} has been updated"
 msgstr "已更新 {0} 的代理程式存取權"
 
@@ -2002,25 +2003,25 @@ msgid "Agent-callable MCP tools"
 msgstr "Agent 可呼叫的 MCP 工具"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:181
-#: packages/admin/src/components/PortableTextEditor.tsx:4260
+#: packages/admin/src/components/PortableTextEditor.tsx:4279
 msgid "Align"
 msgstr "對齊方式"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5437
+#: packages/admin/src/components/PortableTextEditor.tsx:5456
 msgid "Align center"
 msgstr "置中對齊"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5429
+#: packages/admin/src/components/PortableTextEditor.tsx:5448
 msgid "Align left"
 msgstr "靠左對齊"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5445
+#: packages/admin/src/components/PortableTextEditor.tsx:5464
 msgid "Align right"
 msgstr "靠右對齊"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:726
-#: packages/admin/src/components/PortableTextEditor.tsx:4795
+#: packages/admin/src/components/PortableTextEditor.tsx:4814
 msgid "Alignment"
 msgstr "對齊"
 
@@ -2082,7 +2083,7 @@ msgstr "所有類型"
 msgid "All uploads finished"
 msgstr "所有上傳都已完成"
 
-#: packages/admin/src/components/PluginManager.tsx:617
+#: packages/admin/src/components/PluginManager.tsx:633
 msgid "Allow MCP tokens with plugin-tool scope to invoke these routes."
 msgstr "允許具有 plugin-tool 權限範圍的 MCP 權杖呼叫這些路由。"
 
@@ -2121,7 +2122,7 @@ msgstr "已指派或重複"
 msgid "Already have an account?"
 msgstr "已經有帳號了嗎？"
 
-#: packages/admin/src/components/PluginManager.tsx:812
+#: packages/admin/src/components/PluginManager.tsx:828
 msgid "Also delete plugin storage data"
 msgstr "同時刪除外掛儲存資料"
 
@@ -2133,12 +2134,12 @@ msgstr "一併刪除此欄位使用的關聯"
 msgid "Also match the byline linked to an entry's author when it has none assigned."
 msgstr "內容未指定署名時，也比對與其作者連結的署名。"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:381
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:469
 msgid "Also requested, but not available to your role:"
 msgstr "也要求了以下權限，但你的角色無法使用："
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:92
+#: packages/admin/src/locales/server.ts:102
 msgid "visualEditing.altText"
 msgstr "替代文字"
 
@@ -2146,8 +2147,8 @@ msgstr "替代文字"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
 #: packages/admin/src/components/MediaLibrary.tsx:1153
-#: packages/admin/src/components/PortableTextEditor.tsx:4726
-#: packages/admin/src/components/PortableTextEditor.tsx:4792
+#: packages/admin/src/components/PortableTextEditor.tsx:4745
+#: packages/admin/src/components/PortableTextEditor.tsx:4811
 msgid "Alt text"
 msgstr "替代文字"
 
@@ -2187,9 +2188,9 @@ msgstr "使用指紋、臉部辨識、PIN 碼或裝置密碼解鎖的加密數�
 
 #: packages/admin/src/components/DialogError.tsx:15
 #: packages/admin/src/components/MarketplaceBrowse.tsx:135
-#: packages/admin/src/components/PluginManager.tsx:144
-#: packages/admin/src/components/PluginManager.tsx:163
-#: packages/admin/src/components/PluginManager.tsx:343
+#: packages/admin/src/components/PluginManager.tsx:149
+#: packages/admin/src/components/PluginManager.tsx:168
+#: packages/admin/src/components/PluginManager.tsx:357
 #: packages/admin/src/components/PluginSettings.tsx:75
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:161
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:191
@@ -2353,7 +2354,7 @@ msgid "Applies to every collection. Sections a collection doesn't use are skippe
 msgstr "套用至所有內容集合。內容集合未使用的區段會略過。"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:611
-#: packages/admin/src/components/PortableTextEditor.tsx:5528
+#: packages/admin/src/components/PortableTextEditor.tsx:5547
 msgid "Apply"
 msgstr "套用"
 
@@ -2361,8 +2362,8 @@ msgstr "套用"
 msgid "Apply changes"
 msgstr "套用變更"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3956
-#: packages/admin/src/components/PortableTextEditor.tsx:4767
+#: packages/admin/src/components/PortableTextEditor.tsx:3975
+#: packages/admin/src/components/PortableTextEditor.tsx:4786
 msgid "Apply link"
 msgstr "套用連結"
 
@@ -2426,7 +2427,7 @@ msgid "Are you sure you want to delete \"{0}\"? No stored values reference this 
 msgstr "您確定要刪除「{0}」嗎？沒有任何已儲存的值參照這個欄位。"
 
 #. placeholder {0}: deleteTarget.label
-#: packages/admin/src/components/ContentTypeList.tsx:263
+#: packages/admin/src/components/ContentTypeList.tsx:268
 msgid "Are you sure you want to delete \"{0}\"? This will also delete all content in this collection."
 msgstr "您確定要刪除「{0}」嗎？這也會刪除這個內容集合中的所有內容。"
 
@@ -2467,11 +2468,11 @@ msgstr "透過 MCP 連線的助理需要管理員核准才能開始匯出或匯�
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5124
+#: packages/admin/src/components/ContentEditor.tsx:5129
 msgid "At least {min}"
 msgstr "至少 {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5121
+#: packages/admin/src/components/ContentEditor.tsx:5126
 msgid "At most {max}"
 msgstr "最多 {max}"
 
@@ -2529,15 +2530,15 @@ msgstr "作者"
 msgid "Author Mapping"
 msgstr "作者對應"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:230
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:307
 msgid "Authorization denied"
 msgstr "授權遭拒"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:153
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:230
 msgid "Authorization failed"
 msgstr "授權失敗"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:296
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:374
 msgid "Authorize"
 msgstr "授權"
 
@@ -2545,7 +2546,7 @@ msgstr "授權"
 msgid "Authorize device"
 msgstr "授權裝置"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:209
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:286
 msgid "Authorize Device"
 msgstr "授權裝置"
 
@@ -2553,11 +2554,11 @@ msgstr "授權裝置"
 msgid "Authorized approvers"
 msgstr "有權核准的人員"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:296
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:374
 msgid "Authorizing..."
 msgstr "正在授權…"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:769
+#: packages/admin/src/components/RegistryPluginDetail.tsx:774
 #: packages/admin/src/components/RelationForm.tsx:386
 msgid "Authors"
 msgstr "作者"
@@ -2636,7 +2637,7 @@ msgid "Avatar"
 msgstr "個人頭像"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:101
+#: packages/admin/src/locales/server.ts:111
 msgid "visualEditing.back"
 msgstr "返回"
 
@@ -2722,7 +2723,7 @@ msgstr "保留的備份數量"
 msgid "Bash"
 msgstr "Bash"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:506
+#: packages/admin/src/components/PortableTextEditor.tsx:507
 msgid "Basic blocks"
 msgstr "基本區塊"
 
@@ -2738,7 +2739,7 @@ msgstr "傳送前:"
 msgid "Before you continue:"
 msgstr "繼續之前："
 
-#: packages/admin/src/components/ContentEditor.tsx:5118
+#: packages/admin/src/components/ContentEditor.tsx:5123
 msgid "Between {min} and {max}"
 msgstr "介於 {min} 與 {max} 之間"
 
@@ -2790,8 +2791,8 @@ msgstr "阻擋匯入的問題"
 msgid "Blocks"
 msgstr "區塊"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3703
-#: packages/admin/src/components/PortableTextEditor.tsx:5297
+#: packages/admin/src/components/PortableTextEditor.tsx:3722
+#: packages/admin/src/components/PortableTextEditor.tsx:5316
 msgid "Bold"
 msgstr "粗體"
 
@@ -2842,7 +2843,7 @@ msgstr "瀏覽檔案"
 msgid "Browse files to upload"
 msgstr "瀏覽要上傳的檔案"
 
-#: packages/admin/src/components/PluginManager.tsx:75
+#: packages/admin/src/components/PluginManager.tsx:76
 msgid "Browse the <0>registry</0> to install plugins."
 msgstr "瀏覽<0>外掛庫</0>以安裝外掛。"
 
@@ -2855,17 +2856,17 @@ msgid "Build provenance verified"
 msgstr "已驗證建置來源"
 
 #: packages/admin/src/components/editor/blockTypes.ts:93
-#: packages/admin/src/components/PortableTextEditor.tsx:549
-#: packages/admin/src/components/PortableTextEditor.tsx:5354
+#: packages/admin/src/components/PortableTextEditor.tsx:550
+#: packages/admin/src/components/PortableTextEditor.tsx:5373
 msgid "Bullet List"
 msgstr "項目符號清單"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2470
+#: packages/admin/src/components/PortableTextEditor.tsx:2489
 msgid "button"
 msgstr "按鈕"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2451
-#: packages/admin/src/components/PortableTextEditor.tsx:2469
+#: packages/admin/src/components/PortableTextEditor.tsx:2470
+#: packages/admin/src/components/PortableTextEditor.tsx:2488
 msgid "Buttons"
 msgstr "按鈕"
 
@@ -2983,7 +2984,10 @@ msgstr "無法連線至 EmDash"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:827
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:421
 #: packages/admin/src/components/EditorDraftPatchPreview.tsx:128
-#: packages/admin/src/components/editorial/MarginComments.tsx:738
+#: packages/admin/src/components/editorial/MarginComments.tsx:647
+#: packages/admin/src/components/editorial/MarginComments.tsx:648
+#: packages/admin/src/components/editorial/MarginComments.tsx:1087
+#: packages/admin/src/components/editorial/MarginComments.tsx:1088
 #: packages/admin/src/components/FieldEditor.tsx:1825
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
@@ -2992,10 +2996,10 @@ msgstr "無法連線至 EmDash"
 #: packages/admin/src/components/MenuEditor.tsx:664
 #: packages/admin/src/components/MenuEditor.tsx:895
 #: packages/admin/src/components/MenuList.tsx:238
-#: packages/admin/src/components/PortableTextEditor.tsx:1458
-#: packages/admin/src/components/PortableTextEditor.tsx:4738
-#: packages/admin/src/components/PortableTextEditor.tsx:4764
-#: packages/admin/src/components/PortableTextEditor.tsx:5512
+#: packages/admin/src/components/PortableTextEditor.tsx:1459
+#: packages/admin/src/components/PortableTextEditor.tsx:4757
+#: packages/admin/src/components/PortableTextEditor.tsx:4783
+#: packages/admin/src/components/PortableTextEditor.tsx:5531
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
 #: packages/admin/src/components/Redirects.tsx:306
 #: packages/admin/src/components/RelationDialog.tsx:72
@@ -3059,7 +3063,7 @@ msgstr "無法刪除佈景主題區段"
 msgid "Canonical URL"
 msgstr "標準網址"
 
-#: packages/admin/src/components/PluginManager.tsx:591
+#: packages/admin/src/components/PluginManager.tsx:607
 msgid "Capabilities"
 msgstr "權限"
 
@@ -3108,8 +3112,8 @@ msgstr "已合併儲存格"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:57
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:277
-#: packages/admin/src/components/PortableTextEditor.tsx:4264
-#: packages/admin/src/components/PortableTextEditor.tsx:4385
+#: packages/admin/src/components/PortableTextEditor.tsx:4283
+#: packages/admin/src/components/PortableTextEditor.tsx:4404
 msgid "Center"
 msgstr "置中"
 
@@ -3233,7 +3237,7 @@ msgstr "已變更標題"
 msgid "Changed:"
 msgstr "已變更："
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:912
+#: packages/admin/src/components/RegistryPluginDetail.tsx:917
 msgid "Changelog"
 msgstr "變更記錄"
 
@@ -3261,7 +3265,7 @@ msgstr "頁面標題與網站名稱之間的字元 (例如「我的文章 | 我�
 msgid "Check and switch"
 msgstr "檢查並切換"
 
-#: packages/admin/src/components/PluginManager.tsx:213
+#: packages/admin/src/components/PluginManager.tsx:218
 msgid "Check for updates"
 msgstr "檢查更新"
 
@@ -3307,11 +3311,11 @@ msgstr "請查看您的電子郵件"
 msgid "Checking {urlInput}..."
 msgstr "正在檢查 {urlInput}..."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:188
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:265
 msgid "Checking authentication..."
 msgstr "正在檢查驗證狀態..."
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:340
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:428
 msgid "Checking code..."
 msgstr "正在檢查代碼..."
 
@@ -3523,7 +3527,7 @@ msgstr "清除已完成項目"
 msgid "Clear filters"
 msgstr "清除篩選條件"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4274
+#: packages/admin/src/components/PortableTextEditor.tsx:4293
 msgid "Clear formatting"
 msgstr "清除格式"
 
@@ -3574,7 +3578,7 @@ msgid "Click to copy"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:124
+#: packages/admin/src/locales/server.ts:134
 msgid "visualEditing.close"
 msgstr ""
 
@@ -3629,15 +3633,15 @@ msgstr "關閉設定"
 msgid "Cloudflare's bot protection answered with a challenge page, so EmDash can't reach the EmDash Exporter API. Allow requests to /wp-json/emdash/v1/ (and ?rest_route=/emdash/v1/ on sites without pretty permalinks), for example with a WAF custom rule that skips bot protection, or pause bot protection during the migration, then try again."
 msgstr "Cloudflare 的機器人防護回傳了驗證頁面，因此 EmDash 無法存取 EmDash Exporter API。請允許傳送至 /wp-json/emdash/v1/ 的請求 (未使用易讀永久連結的網站還需允許 ?rest_route=/emdash/v1/)，例如建立略過機器人防護的 WAF 自訂規則，或在移轉期間暫停機器人防護，然後再試一次。"
 
-#: packages/admin/src/components/ContentTypeList.tsx:406
+#: packages/admin/src/components/ContentTypeList.tsx:411
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:41
 #: packages/admin/src/components/Redirects.tsx:836
 msgid "Code"
 msgstr "代碼"
 
 #: packages/admin/src/components/editor/blockTypes.ts:117
-#: packages/admin/src/components/PortableTextEditor.tsx:579
-#: packages/admin/src/components/PortableTextEditor.tsx:5396
+#: packages/admin/src/components/PortableTextEditor.tsx:580
+#: packages/admin/src/components/PortableTextEditor.tsx:5415
 msgid "Code Block"
 msgstr "程式碼區塊"
 
@@ -3649,8 +3653,8 @@ msgstr "程式碼區塊操作"
 msgid "Collapse all"
 msgstr "全部收合"
 
-#: packages/admin/src/components/PluginManager.tsx:574
-#: packages/admin/src/components/PluginManager.tsx:579
+#: packages/admin/src/components/PluginManager.tsx:590
+#: packages/admin/src/components/PluginManager.tsx:595
 msgid "Collapse details"
 msgstr "收合詳細資料"
 
@@ -3701,7 +3705,7 @@ msgid "Collections created:"
 msgstr "已建立的內容集合:"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4370
+#: packages/admin/src/components/PortableTextEditor.tsx:4389
 msgid "Column added after"
 msgstr "已在後方新增欄"
 
@@ -3717,7 +3721,7 @@ msgstr "已縮小欄寬"
 msgid "Column width increased"
 msgstr "已加大欄寬"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2373
+#: packages/admin/src/components/PortableTextEditor.tsx:2392
 msgid "Column width resized"
 msgstr "已調整欄寬"
 
@@ -3740,7 +3744,7 @@ msgid "Comma-separated keywords for search."
 msgstr "以半形逗號分隔的搜尋關鍵字。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:120
+#: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.comment"
 msgstr ""
 
@@ -3750,26 +3754,26 @@ msgid "Comment"
 msgstr "留言"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:218
-#: packages/admin/src/components/editorial/MarginComments.tsx:498
-#: packages/admin/src/components/editorial/MarginComments.tsx:650
-#: packages/admin/src/components/editorial/MarginComments.tsx:652
-#: packages/admin/src/components/editorial/MarginComments.tsx:1091
-#: packages/admin/src/components/PortableTextEditor.tsx:3933
-#: packages/admin/src/components/PortableTextEditor.tsx:3995
+#: packages/admin/src/components/editorial/MarginComments.tsx:500
+#: packages/admin/src/components/editorial/MarginComments.tsx:660
+#: packages/admin/src/components/editorial/MarginComments.tsx:662
+#: packages/admin/src/components/editorial/MarginComments.tsx:1155
+#: packages/admin/src/components/PortableTextEditor.tsx:3952
+#: packages/admin/src/components/PortableTextEditor.tsx:4014
 msgctxt "editorial comment"
 msgid "Comment"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1044
+#: packages/admin/src/components/editorial/MarginComments.tsx:1107
 msgid "Comment actions"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:125
+#: packages/admin/src/locales/server.ts:135
 msgid "visualEditing.commentDeleted"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1099
+#: packages/admin/src/components/editorial/MarginComments.tsx:1163
 msgid "Comment deleted"
 msgstr ""
 
@@ -3788,7 +3792,7 @@ msgid "Comment not saved"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:107
+#: packages/admin/src/locales/server.ts:117
 msgid "visualEditing.commentOnField"
 msgstr ""
 
@@ -3798,7 +3802,7 @@ msgid "Comment on {label}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:140
+#: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.commentOnSelection"
 msgstr ""
 
@@ -3807,7 +3811,7 @@ msgid "Comment on the whole field instead."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:106
+#: packages/admin/src/locales/server.ts:116
 msgid "visualEditing.commentOnEntry"
 msgstr ""
 
@@ -3816,14 +3820,14 @@ msgstr ""
 msgid "Comment reactions"
 msgstr "留言反應"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:802
+#: packages/admin/src/components/editorial/MarginComments.tsx:842
 msgid "Comment thread"
 msgstr ""
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:194
 #: packages/admin/src/components/ContentTypeEditor.tsx:702
-#: packages/admin/src/components/editorial/MarginComments.tsx:475
 #: packages/admin/src/components/editorial/MarginComments.tsx:477
+#: packages/admin/src/components/editorial/MarginComments.tsx:479
 #: packages/admin/src/components/settings/transfer/labels.ts:34
 #: packages/admin/src/components/settings/transfer/labels.ts:88
 #: packages/admin/src/components/Sidebar.tsx:514
@@ -3831,11 +3835,11 @@ msgstr ""
 msgid "Comments"
 msgstr "留言"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:511
+#: packages/admin/src/components/editorial/MarginComments.tsx:513
 msgid "Comments couldn’t be loaded"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:512
+#: packages/admin/src/components/editorial/MarginComments.tsx:514
 msgid "Comments couldn’t be refreshed"
 msgstr ""
 
@@ -3844,22 +3848,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "已登入的 CMS 使用者所發表的留言會自動核准"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:117
+#: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.commentsOnField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:112
+#: packages/admin/src/locales/server.ts:122
 msgid "visualEditing.commentsOnFieldCount"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:116
+#: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.commentsOnEntry"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:108
+#: packages/admin/src/locales/server.ts:118
 msgid "visualEditing.commentsOnEntryCount"
 msgstr ""
 
@@ -4085,7 +4089,7 @@ msgid "Continue Import"
 msgstr "繼續匯入"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:203
-#: packages/admin/src/components/PortableTextEditor.tsx:5371
+#: packages/admin/src/components/PortableTextEditor.tsx:5390
 msgid "Continue numbering"
 msgstr "接續編號"
 
@@ -4188,11 +4192,11 @@ msgstr "正在複製媒體"
 msgid "Could not add {singularLower}"
 msgstr "無法加入 {singularLower}"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:112
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:188
 msgid "Could not check this code"
 msgstr "無法檢查這個代碼"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:346
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:434
 msgid "Could not check this code."
 msgstr "無法檢查這個代碼。"
 
@@ -4204,7 +4208,7 @@ msgstr "無法自動複製。請選取上方網址並手動複製。"
 msgid "Could not create {singularLower}"
 msgstr "無法建立 {singularLower}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3489
+#: packages/admin/src/components/PortableTextEditor.tsx:3508
 msgid "Could not insert section"
 msgstr "無法插入區段"
 
@@ -4276,7 +4280,7 @@ msgstr "無法偵測 WordPress"
 msgid "Couldn’t join. Try again."
 msgstr "無法加入共同編輯。請再試一次。"
 
-#: packages/admin/src/components/ContentEditor.tsx:4982
+#: packages/admin/src/components/ContentEditor.tsx:4987
 msgid "Couldn't load all references."
 msgstr "無法載入所有參照。"
 
@@ -4289,8 +4293,8 @@ msgid "Couldn't load byline fields."
 msgstr "無法載入署名欄位。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:132
-msgid "visualEditing.commentsLoadFailed"
+#: packages/admin/src/locales/server.ts:141
+msgid "visualEditing.commentsLoadFailedReload"
 msgstr ""
 
 #: packages/admin/src/components/ContentPickerModal.tsx:280
@@ -4354,7 +4358,7 @@ msgid "Couldn't save your sidebars"
 msgstr "無法儲存您的側邊欄"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:136
+#: packages/admin/src/locales/server.ts:145
 msgid "visualEditing.commentActionFailed"
 msgstr ""
 
@@ -4424,7 +4428,7 @@ msgstr "建立 {singularLower}"
 msgid "Create a block type before adding a blocks field."
 msgstr "請先建立區塊類型，再新增區塊欄位。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:550
+#: packages/admin/src/components/PortableTextEditor.tsx:551
 msgid "Create a bullet list"
 msgstr "建立項目符號清單"
 
@@ -4437,7 +4441,7 @@ msgstr "建立新的 {0}"
 msgid "Create a new {singularLabel}"
 msgstr "建立新的 {singularLabel}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:560
+#: packages/admin/src/components/PortableTextEditor.tsx:561
 msgid "Create a numbered list"
 msgstr "建立編號清單"
 
@@ -4740,7 +4744,7 @@ msgid "Dark mode variant"
 msgstr "深色模式版本"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:135
-#: packages/admin/src/components/ContentTypeList.tsx:408
+#: packages/admin/src/components/ContentTypeList.tsx:413
 #: packages/admin/src/components/Dashboard.tsx:81
 #: packages/admin/src/components/Shell.tsx:91
 #: packages/admin/src/components/Sidebar.tsx:476
@@ -4787,7 +4791,7 @@ msgstr "日期範圍"
 msgid "Decimal number"
 msgstr "小數"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:843
+#: packages/admin/src/components/RegistryPluginDetail.tsx:848
 msgid "Declared permissions"
 msgstr "宣告的權限"
 
@@ -4795,7 +4799,7 @@ msgstr "宣告的權限"
 msgid "Decrease column width"
 msgstr "縮小欄寬"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2479
+#: packages/admin/src/components/PortableTextEditor.tsx:2498
 msgctxt "button style"
 msgid "Default"
 msgstr "預設"
@@ -4844,13 +4848,13 @@ msgstr "在程式碼中定義"
 #: packages/admin/src/components/comments/CommentInbox.tsx:463
 #: packages/admin/src/components/comments/CommentInbox.tsx:489
 #: packages/admin/src/components/ContentTypeEditor.tsx:908
-#: packages/admin/src/components/ContentTypeList.tsx:266
-#: packages/admin/src/components/ContentTypeList.tsx:393
+#: packages/admin/src/components/ContentTypeList.tsx:271
+#: packages/admin/src/components/ContentTypeList.tsx:398
 #: packages/admin/src/components/editor/BlockMenu.tsx:244
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:392
-#: packages/admin/src/components/editorial/MarginComments.tsx:940
-#: packages/admin/src/components/editorial/MarginComments.tsx:957
-#: packages/admin/src/components/editorial/MarginComments.tsx:1065
+#: packages/admin/src/components/editorial/MarginComments.tsx:988
+#: packages/admin/src/components/editorial/MarginComments.tsx:1005
+#: packages/admin/src/components/editorial/MarginComments.tsx:1128
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1910
 #: packages/admin/src/components/MediaFolderDialog.tsx:198
@@ -4887,7 +4891,7 @@ msgstr "要刪除「{0}」嗎？"
 #. placeholder {0}: archive.name
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
-#: packages/admin/src/components/ContentTypeList.tsx:390
+#: packages/admin/src/components/ContentTypeList.tsx:395
 #: packages/admin/src/components/RelationList.tsx:236
 #: packages/admin/src/components/RelationsPanel.tsx:212
 #: packages/admin/src/components/Sections.tsx:539
@@ -4957,8 +4961,8 @@ msgstr "刪除欄"
 msgid "Delete columns"
 msgstr "刪除欄"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:955
-#: packages/admin/src/components/editorial/MarginComments.tsx:1065
+#: packages/admin/src/components/editorial/MarginComments.tsx:1003
+#: packages/admin/src/components/editorial/MarginComments.tsx:1128
 msgid "Delete comment"
 msgstr ""
 
@@ -4966,7 +4970,7 @@ msgstr ""
 msgid "Delete Comment?"
 msgstr "要刪除留言嗎？"
 
-#: packages/admin/src/components/ContentTypeList.tsx:260
+#: packages/admin/src/components/ContentTypeList.tsx:265
 msgid "Delete Content Type?"
 msgstr "要刪除內容類型嗎？"
 
@@ -4990,7 +4994,7 @@ msgstr "刪除資料夾"
 msgid "Delete gallery"
 msgstr "刪除圖庫"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4833
+#: packages/admin/src/components/PortableTextEditor.tsx:4852
 msgid "Delete image"
 msgstr "刪除圖片"
 
@@ -5058,8 +5062,8 @@ msgstr "刪除分類法"
 msgid "Delete Taxonomy"
 msgstr "刪除分類法"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:938
-#: packages/admin/src/components/editorial/MarginComments.tsx:1074
+#: packages/admin/src/components/editorial/MarginComments.tsx:986
+#: packages/admin/src/components/editorial/MarginComments.tsx:1137
 msgid "Delete thread"
 msgstr ""
 
@@ -5086,11 +5090,11 @@ msgid "Deleted {name}"
 msgstr "已刪除 {name}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.deletedUser"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1011
+#: packages/admin/src/components/editorial/MarginComments.tsx:1059
 msgid "Deleted user"
 msgstr ""
 
@@ -5110,9 +5114,9 @@ msgstr "刪除「{0}」也會移除所有署名資料中的 {1, plural, one {# �
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
 #: packages/admin/src/components/ContentList.tsx:1860
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
-#: packages/admin/src/components/ContentTypeList.tsx:267
-#: packages/admin/src/components/editorial/MarginComments.tsx:941
-#: packages/admin/src/components/editorial/MarginComments.tsx:958
+#: packages/admin/src/components/ContentTypeList.tsx:272
+#: packages/admin/src/components/editorial/MarginComments.tsx:989
+#: packages/admin/src/components/editorial/MarginComments.tsx:1006
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
 #: packages/admin/src/components/MediaDetailPanel.tsx:1911
 #: packages/admin/src/components/MediaFolderDialog.tsx:219
@@ -5161,7 +5165,7 @@ msgstr "要調降使用者權限嗎？"
 msgid "Demoting..."
 msgstr "正在降低角色…"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:304
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:392
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:108
 msgid "Deny"
 msgstr "拒絕"
@@ -5171,12 +5175,12 @@ msgid "Descending"
 msgstr "遞減"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:93
+#: packages/admin/src/locales/server.ts:103
 msgid "visualEditing.altTextPlaceholder"
 msgstr "描述圖片"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:523
-#: packages/admin/src/components/PortableTextEditor.tsx:4727
+#: packages/admin/src/components/PortableTextEditor.tsx:4746
 msgid "Describe the image"
 msgstr "描述圖片"
 
@@ -5198,7 +5202,7 @@ msgid "Describe what this section is for..."
 msgstr "說明此區段的用途…"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:519
-#: packages/admin/src/components/RegistryPluginDetail.tsx:909
+#: packages/admin/src/components/RegistryPluginDetail.tsx:914
 #: packages/admin/src/components/SectionEditor.tsx:278
 #: packages/admin/src/components/Sections.tsx:289
 #: packages/admin/src/components/Widgets.tsx:511
@@ -5218,11 +5222,11 @@ msgid "Destination path"
 msgstr "目的地路徑"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:309
-#: packages/admin/src/components/PluginManager.tsx:636
+#: packages/admin/src/components/PluginManager.tsx:652
 msgid "Destructive"
 msgstr "破壞性操作"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:825
+#: packages/admin/src/components/editorial/MarginComments.tsx:865
 msgid "Detached"
 msgstr ""
 
@@ -5231,11 +5235,11 @@ msgstr ""
 msgid "Details"
 msgstr "詳細資料"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:219
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:296
 msgid "Device authorized"
 msgstr "已授權裝置"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:260
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:337
 msgid "Device code"
 msgstr "裝置代碼"
 
@@ -5267,11 +5271,11 @@ msgstr "尺寸:"
 msgid "Disable"
 msgstr "停用"
 
-#: packages/admin/src/components/PluginManager.tsx:568
+#: packages/admin/src/components/PluginManager.tsx:583
 msgid "Disable plugin"
 msgstr "停用外掛"
 
-#: packages/admin/src/components/PluginManager.tsx:626
+#: packages/admin/src/components/PluginManager.tsx:642
 msgid "Disable plugin MCP tools"
 msgstr "停用外掛 MCP 工具"
 
@@ -5288,14 +5292,14 @@ msgstr "停用使用者"
 msgid "Disable User?"
 msgstr "要停用使用者嗎？"
 
-#: packages/admin/src/components/PluginManager.tsx:461
+#: packages/admin/src/components/PluginManager.tsx:475
 #: packages/admin/src/components/Redirects.tsx:722
 #: packages/admin/src/components/users/UserDetail.tsx:205
 #: packages/admin/src/components/users/UserList.tsx:179
 msgid "Disabled"
 msgstr "已停用"
 
-#: packages/admin/src/components/PluginManager.tsx:688
+#: packages/admin/src/components/PluginManager.tsx:704
 msgid "Disabled:"
 msgstr "已停用:"
 
@@ -5338,7 +5342,7 @@ msgstr "正在捨棄變更…"
 #: packages/admin/src/components/CoreUpdateBanner.tsx:76
 #: packages/admin/src/components/Dashboard.tsx:279
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
-#: packages/admin/src/components/editorial/MarginComments.tsx:541
+#: packages/admin/src/components/editorial/MarginComments.tsx:543
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:282
 msgid "Dismiss"
 msgstr "關閉"
@@ -5356,11 +5360,11 @@ msgstr "關閉匯入建議"
 msgid "Dismiss save error"
 msgstr "關閉儲存錯誤通知"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3510
+#: packages/admin/src/components/PortableTextEditor.tsx:3529
 msgid "Dismiss section error"
 msgstr "關閉區段錯誤訊息"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3477
+#: packages/admin/src/components/PortableTextEditor.tsx:3496
 msgid "Dismiss table paste error"
 msgstr "關閉貼上表格的錯誤訊息"
 
@@ -5402,7 +5406,7 @@ msgid "Distribute columns evenly"
 msgstr "平均分配欄寬"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:49
-#: packages/admin/src/components/PortableTextEditor.tsx:589
+#: packages/admin/src/components/PortableTextEditor.tsx:590
 msgid "Divider"
 msgstr "分隔線"
 
@@ -5503,7 +5507,7 @@ msgstr "下載套件"
 msgid "Download package fetches the export file by file and checks each one, so it works for sites of any size. Download as one file asks the server for a single archive, which is quicker for small sites but can fail for large sites on Cloudflare Workers."
 msgstr "[下載套件] 會逐一取得匯出檔案並檢查，因此適用於任何大小的網站。[下載為單一檔案] 會要求伺服器提供單一壓縮檔，對小型網站而言較快，但大型網站在 Cloudflare Workers 上可能失敗。"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:572
+#: packages/admin/src/components/RegistryPluginDetail.tsx:577
 msgid "Download SBOM"
 msgstr "下載 SBOM"
 
@@ -5524,7 +5528,7 @@ msgid "Downloading the package"
 msgstr "正在下載套件"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:80
+#: packages/admin/src/locales/server.ts:90
 msgid "visualEditing.draft"
 msgstr "草稿"
 
@@ -5568,7 +5572,7 @@ msgstr "拖放或按一下以瀏覽 (.xml)"
 msgid "Drag here to add"
 msgstr "拖曳至此處以新增"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1836
+#: packages/admin/src/components/PortableTextEditor.tsx:1837
 msgid "Drag to reorder"
 msgstr "拖曳以重新排序"
 
@@ -5578,6 +5582,10 @@ msgstr "拖曳以重新排序"
 #: packages/admin/src/components/Widgets.tsx:874
 msgid "Drag to reorder {0}"
 msgstr "拖曳以重新排序 {0}"
+
+#: packages/admin/src/components/ContentTypeList.tsx:258
+msgid "Drag to set the default order in the sidebar."
+msgstr ""
 
 #: packages/admin/src/components/Widgets.tsx:781
 msgid "Drag widgets here to add them"
@@ -5675,10 +5683,10 @@ msgid "Earliest saved version"
 msgstr "最早儲存的版本"
 
 #: packages/admin/src/components/ContentList.tsx:1656
-#: packages/admin/src/components/ContentTypeList.tsx:382
+#: packages/admin/src/components/ContentTypeList.tsx:387
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
-#: packages/admin/src/components/editorial/MarginComments.tsx:1056
+#: packages/admin/src/components/editorial/MarginComments.tsx:1119
 #: packages/admin/src/components/MenuCard.tsx:59
 #: packages/admin/src/components/MenuEditor.tsx:786
 #: packages/admin/src/components/Redirects.tsx:530
@@ -5695,8 +5703,8 @@ msgstr "編輯"
 #. placeholder {0}: block?.label || ""
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
-#: packages/admin/src/components/ContentTypeList.tsx:379
-#: packages/admin/src/components/PortableTextEditor.tsx:1400
+#: packages/admin/src/components/ContentTypeList.tsx:384
+#: packages/admin/src/components/PortableTextEditor.tsx:1401
 #: packages/admin/src/components/RelationFormPanel.tsx:128
 #: packages/admin/src/components/RelationList.tsx:183
 #: packages/admin/src/components/RelationsPanel.tsx:203
@@ -5750,11 +5758,11 @@ msgstr "編輯署名欄位"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4821
+#: packages/admin/src/components/PortableTextEditor.tsx:4840
 msgid "Edit caption"
 msgstr "編輯說明文字"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1090
+#: packages/admin/src/components/editorial/MarginComments.tsx:1154
 msgid "Edit comment"
 msgstr ""
 
@@ -5799,10 +5807,10 @@ msgstr "編輯圖片"
 msgid "Edit image {0}"
 msgstr "編輯圖片 {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3982
-#: packages/admin/src/components/PortableTextEditor.tsx:4105
-#: packages/admin/src/components/PortableTextEditor.tsx:4814
-#: packages/admin/src/components/PortableTextEditor.tsx:5262
+#: packages/admin/src/components/PortableTextEditor.tsx:4001
+#: packages/admin/src/components/PortableTextEditor.tsx:4124
+#: packages/admin/src/components/PortableTextEditor.tsx:4833
+#: packages/admin/src/components/PortableTextEditor.tsx:5281
 msgid "Edit link"
 msgstr "編輯連結"
 
@@ -5828,7 +5836,7 @@ msgid "Edit menu items"
 msgstr "編輯選單項目"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:77
+#: packages/admin/src/locales/server.ts:87
 msgid "visualEditing.editMode"
 msgstr "編輯模式"
 
@@ -5920,7 +5928,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "這個網站的編輯功能已暫停，直到匯入完成。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:68
+#: packages/admin/src/locales/server.ts:78
 msgid "visualEditing.sessionExpired"
 msgstr "編輯工作階段已過期。請重新整理頁面以繼續。"
 
@@ -6030,11 +6038,11 @@ msgid "Embed"
 msgstr "嵌入內容"
 
 #. placeholder {0}: block.label
-#: packages/admin/src/components/PortableTextEditor.tsx:2583
+#: packages/admin/src/components/PortableTextEditor.tsx:2602
 msgid "Embed a {0}"
 msgstr "嵌入 {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:633
+#: packages/admin/src/components/PortableTextEditor.tsx:634
 msgid "Embed a page from another site"
 msgstr "嵌入其他網站的頁面"
 
@@ -6046,7 +6054,7 @@ msgstr "嵌入程式碼"
 msgid "Embedded content"
 msgstr "嵌入內容"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:509
+#: packages/admin/src/components/PortableTextEditor.tsx:510
 msgid "Embeds"
 msgstr "嵌入內容"
 
@@ -6134,11 +6142,11 @@ msgstr "啟用留言"
 msgid "Enable full-text search on this collection"
 msgstr "啟用此內容集合的全文搜尋"
 
-#: packages/admin/src/components/PluginManager.tsx:568
+#: packages/admin/src/components/PluginManager.tsx:583
 msgid "Enable plugin"
 msgstr "啟用外掛"
 
-#: packages/admin/src/components/PluginManager.tsx:627
+#: packages/admin/src/components/PluginManager.tsx:643
 msgid "Enable plugin MCP tools"
 msgstr "啟用外掛 MCP 工具"
 
@@ -6204,7 +6212,7 @@ msgstr "請輸入資料夾名稱。"
 msgid "Enter a full URL that starts with https:// or http://."
 msgstr "請輸入以 https:// 或 http:// 開頭的完整網址。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1212
+#: packages/admin/src/components/PortableTextEditor.tsx:1213
 msgid "Enter a full URL, such as https://example.com."
 msgstr "請輸入完整網址，例如 https://example.com。"
 
@@ -6231,15 +6239,15 @@ msgstr "請輸入大於或等於最小值的最大值。"
 msgid "Enter a name."
 msgstr "請輸入名稱。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1197
+#: packages/admin/src/components/PortableTextEditor.tsx:1198
 msgid "Enter a number between {min} and {max}."
 msgstr "請輸入介於 {min} 和 {max} 之間的數字。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1199
+#: packages/admin/src/components/PortableTextEditor.tsx:1200
 msgid "Enter a number of {max} or less."
 msgstr "請輸入小於或等於 {max} 的數字。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1198
+#: packages/admin/src/components/PortableTextEditor.tsx:1199
 msgid "Enter a number of {min} or more."
 msgstr "請輸入大於或等於 {min} 的數字。"
 
@@ -6302,7 +6310,7 @@ msgid "Enter a valid time"
 msgstr "請輸入有效的時間"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5172
+#: packages/admin/src/components/ContentEditor.tsx:5177
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "輸入有效的網址 (例如 https://example.com)"
 
@@ -6335,19 +6343,23 @@ msgstr "手動輸入認證資訊"
 msgid "Enter email"
 msgstr "輸入電子郵件地址"
 
-#: packages/admin/src/components/ContentEditor.tsx:4323
-msgid "Enter markdown content..."
-msgstr "輸入 Markdown 內容..."
-
 #: packages/admin/src/components/users/UserDetail.tsx:153
 msgid "Enter name"
 msgstr "輸入名稱"
+
+#: packages/admin/src/components/ContentEditor.tsx:4328
+msgid "Enter plain text..."
+msgstr ""
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:287
 msgid "Enter SMTP password"
 msgstr "請輸入 SMTP 密碼"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:210
+#: packages/admin/src/components/ContentEditor.tsx:4109
+msgid "Enter text..."
+msgstr ""
+
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:287
 msgid "Enter the code from your terminal"
 msgstr "輸入終端機顯示的代碼"
 
@@ -6357,7 +6369,7 @@ msgstr "請在下方輸入網域。EmDash 會先確認該網域提供的是這�
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:127
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:136
-#: packages/admin/src/components/PortableTextEditor.tsx:1443
+#: packages/admin/src/components/PortableTextEditor.tsx:1444
 msgid "Enter URL..."
 msgstr "輸入 URL…"
 
@@ -6420,7 +6432,7 @@ msgstr "儲存區段時發生錯誤"
 msgid "Error updating widget"
 msgstr "更新小工具時發生錯誤"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1133
+#: packages/admin/src/components/PortableTextEditor.tsx:1134
 msgid "esc"
 msgstr "esc"
 
@@ -6444,11 +6456,11 @@ msgstr "所有使用這張圖片的地方都會更新為裁切後的版本。"
 msgid "Every place using this image will update to the selected version."
 msgstr "所有使用這張圖片的地方都會更新為選取的版本。"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:680
+#: packages/admin/src/components/RegistryPluginDetail.tsx:685
 msgid "Every published release of this plugin has been withdrawn or could not be verified. Check back later, or contact the publisher."
 msgstr "此外掛所有已發佈版本都已撤回或無法驗證。請稍後再回來查看，或聯絡發佈者。"
 
-#: packages/admin/src/components/ContentTypeList.tsx:281
+#: packages/admin/src/components/ContentTypeList.tsx:286
 msgid "Every relationship this content type takes part in goes too:"
 msgstr "這個內容類型參與的所有關聯也都會刪除："
 
@@ -6485,8 +6497,8 @@ msgstr "已存在"
 msgid "Expand all"
 msgstr "全部展開"
 
-#: packages/admin/src/components/PluginManager.tsx:574
-#: packages/admin/src/components/PluginManager.tsx:579
+#: packages/admin/src/components/PluginManager.tsx:590
+#: packages/admin/src/components/PluginManager.tsx:595
 msgid "Expand details"
 msgstr "展開詳細資料"
 
@@ -6852,7 +6864,7 @@ msgstr "無法刪除小工具區域"
 msgid "Failed to deny request"
 msgstr "無法拒絕申請"
 
-#: packages/admin/src/components/PluginManager.tsx:162
+#: packages/admin/src/components/PluginManager.tsx:167
 #: packages/admin/src/lib/api/plugins.ts:161
 msgid "Failed to disable plugin"
 msgstr "無法停用外掛"
@@ -6898,7 +6910,7 @@ msgstr ""
 msgid "Failed to email users"
 msgstr "無法傳送電子郵件給使用者"
 
-#: packages/admin/src/components/PluginManager.tsx:143
+#: packages/admin/src/components/PluginManager.tsx:148
 #: packages/admin/src/lib/api/plugins.ts:147
 msgid "Failed to enable plugin"
 msgstr "無法啟用外掛"
@@ -7290,7 +7302,7 @@ msgid "Failed to load imports"
 msgstr "無法載入匯入記錄"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:104
+#: packages/admin/src/locales/server.ts:114
 msgid "visualEditing.mediaLoadFailed"
 msgstr "無法載入媒體"
 
@@ -7307,7 +7319,7 @@ msgid "Failed to load plugin settings"
 msgstr "無法載入外掛設定"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/PluginManager.tsx:191
+#: packages/admin/src/components/PluginManager.tsx:196
 msgid "Failed to load plugins: {0}"
 msgstr "無法載入外掛: {0}"
 
@@ -7624,7 +7636,7 @@ msgstr "無法更新選單"
 msgid "Failed to update menu item"
 msgstr "無法更新選單項目"
 
-#: packages/admin/src/components/PluginManager.tsx:342
+#: packages/admin/src/components/PluginManager.tsx:356
 #: packages/admin/src/lib/api/marketplace.ts:373
 #: packages/admin/src/lib/api/registry.ts:878
 msgid "Failed to update plugin"
@@ -7702,7 +7714,7 @@ msgstr "無法驗證外掛"
 msgid "Failed to verify registration"
 msgstr "無法驗證註冊"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:911
+#: packages/admin/src/components/RegistryPluginDetail.tsx:916
 msgid "FAQ"
 msgstr "常見問題"
 
@@ -7798,16 +7810,16 @@ msgstr "檔案名稱在上傳後無法變更"
 msgid "Files upload as soon as you add them."
 msgstr "加入檔案後就會立即上傳。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2481
+#: packages/admin/src/components/PortableTextEditor.tsx:2500
 msgctxt "button style"
 msgid "Fill"
 msgstr "填滿"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1215
+#: packages/admin/src/components/PortableTextEditor.tsx:1216
 msgid "Fill in at least one field."
 msgstr "請至少填寫一個欄位。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1403
+#: packages/admin/src/components/PortableTextEditor.tsx:1404
 msgid "Fill in what this block shows."
 msgstr "請填寫這個區塊要顯示的內容。"
 
@@ -7977,7 +7989,7 @@ msgstr "若要完整匯入草稿及所有內容，請從 WordPress 匯出。"
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "若要獲得最佳匯入體驗，請在 WordPress 網站安裝 <0>EmDash Exporter</0> 外掛。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3919
+#: packages/admin/src/components/PortableTextEditor.tsx:3938
 msgid "Format selection"
 msgstr "設定選取內容的格式"
 
@@ -8025,7 +8037,7 @@ msgstr "完整管理員存取權"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:47
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:235
-#: packages/admin/src/components/PortableTextEditor.tsx:2531
+#: packages/admin/src/components/PortableTextEditor.tsx:2550
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:437
 msgid "Gallery"
 msgstr "圖庫"
@@ -8085,7 +8097,7 @@ msgstr "正式上線"
 msgid "Go live {countdown}"
 msgstr "{countdown} 上線"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:905
+#: packages/admin/src/components/editorial/MarginComments.tsx:833
 msgid "Go to block"
 msgstr ""
 
@@ -8098,7 +8110,7 @@ msgstr "前往控制台"
 msgid "Go to sign-in"
 msgstr "前往登入"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:905
+#: packages/admin/src/components/editorial/MarginComments.tsx:834
 msgid "Go to text"
 msgstr ""
 
@@ -8191,37 +8203,37 @@ msgstr "標題"
 
 #: packages/admin/src/components/editor/blockTypes.ts:85
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:33
-#: packages/admin/src/components/PortableTextEditor.tsx:544
+#: packages/admin/src/components/PortableTextEditor.tsx:545
 msgid "Heading 1"
 msgstr "標題 1"
 
 #: packages/admin/src/components/editor/blockTypes.ts:86
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:34
-#: packages/admin/src/components/PortableTextEditor.tsx:545
+#: packages/admin/src/components/PortableTextEditor.tsx:546
 msgid "Heading 2"
 msgstr "標題 2"
 
 #: packages/admin/src/components/editor/blockTypes.ts:87
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:35
-#: packages/admin/src/components/PortableTextEditor.tsx:546
+#: packages/admin/src/components/PortableTextEditor.tsx:547
 msgid "Heading 3"
 msgstr "標題 3"
 
 #: packages/admin/src/components/editor/blockTypes.ts:88
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:36
-#: packages/admin/src/components/PortableTextEditor.tsx:615
+#: packages/admin/src/components/PortableTextEditor.tsx:616
 msgid "Heading 4"
 msgstr "標題 4"
 
 #: packages/admin/src/components/editor/blockTypes.ts:89
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:37
-#: packages/admin/src/components/PortableTextEditor.tsx:616
+#: packages/admin/src/components/PortableTextEditor.tsx:617
 msgid "Heading 5"
 msgstr "標題 5"
 
 #: packages/admin/src/components/editor/blockTypes.ts:90
 #: packages/admin/src/components/editor/HeadingDropdownMenu.tsx:38
-#: packages/admin/src/components/PortableTextEditor.tsx:617
+#: packages/admin/src/components/PortableTextEditor.tsx:618
 msgid "Heading 6"
 msgstr "標題 6"
 
@@ -8270,7 +8282,7 @@ msgstr "在導覽中隱藏"
 msgid "Hide from search engines"
 msgstr "對搜尋引擎隱藏"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:487
+#: packages/admin/src/components/editorial/MarginComments.tsx:489
 msgid "Hide resolved"
 msgstr ""
 
@@ -8284,7 +8296,7 @@ msgid "Hide token"
 msgstr "隱藏權杖"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:79
+#: packages/admin/src/locales/server.ts:89
 msgid "visualEditing.hideToolbar"
 msgstr "隱藏工具列"
 
@@ -8305,7 +8317,7 @@ msgstr "命中次數"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "有人編輯內容項目時將其鎖定，並拒絕其他人寫入"
 
-#: packages/admin/src/components/ContentEditor.tsx:4556
+#: packages/admin/src/components/ContentEditor.tsx:4561
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "儲存內容項目 ID。如要改為選取內容項目，請在 [內容類型] 中設定目標集合。"
 
@@ -8317,11 +8329,11 @@ msgstr "首頁"
 msgid "Homepage"
 msgstr "首頁"
 
-#: packages/admin/src/components/PluginManager.tsx:500
+#: packages/admin/src/components/PluginManager.tsx:514
 msgid "Hooks"
 msgstr "Hooks"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2462
+#: packages/admin/src/components/PortableTextEditor.tsx:2481
 msgid "Horizontal"
 msgstr "水平"
 
@@ -8362,7 +8374,7 @@ msgstr "如何建立應用程式密碼"
 #: packages/admin/src/components/editor/BlockMenu.tsx:50
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:38
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:51
-#: packages/admin/src/components/PortableTextEditor.tsx:622
+#: packages/admin/src/components/PortableTextEditor.tsx:623
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:502
 msgid "HTML"
 msgstr "HTML"
@@ -8442,7 +8454,7 @@ msgid "If you didn't request this, you can safely ignore this email."
 msgstr "如果你沒有提出這項要求，可以安心忽略這封電子郵件。"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:51
-#: packages/admin/src/components/PortableTextEditor.tsx:632
+#: packages/admin/src/components/PortableTextEditor.tsx:633
 msgid "Iframe"
 msgstr "Iframe"
 
@@ -8451,14 +8463,14 @@ msgid "Iframe block options"
 msgstr "Iframe 區塊選項"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:90
+#: packages/admin/src/locales/server.ts:100
 msgid "visualEditing.image"
 msgstr "圖片"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
 #: packages/admin/src/components/FieldEditor.tsx:711
 #: packages/admin/src/components/FieldEditor.tsx:1708
-#: packages/admin/src/components/PortableTextEditor.tsx:2518
+#: packages/admin/src/components/PortableTextEditor.tsx:2537
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
 msgid "Image"
@@ -8480,7 +8492,7 @@ msgstr "圖片 {0}"
 msgid "Image actions"
 msgstr "圖片操作"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4692
+#: packages/admin/src/components/PortableTextEditor.tsx:4711
 msgid "Image controls"
 msgstr "圖片控制項"
 
@@ -8488,7 +8500,7 @@ msgstr "圖片控制項"
 msgid "Image from media library"
 msgstr "來自媒體庫的圖片"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5260
+#: packages/admin/src/components/PortableTextEditor.tsx:5279
 msgid "Image link"
 msgstr "圖片連結"
 
@@ -8510,7 +8522,7 @@ msgid "Image replaced."
 msgstr "已取代圖片。"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:392
-#: packages/admin/src/components/PortableTextEditor.tsx:4826
+#: packages/admin/src/components/PortableTextEditor.tsx:4845
 msgid "Image settings"
 msgstr "圖片設定"
 
@@ -8722,7 +8734,7 @@ msgid "Index existing content and keep Used in results up to date."
 msgstr "為現有內容建立索引，並持續更新 [使用位置] 的結果。"
 
 #: packages/admin/src/components/FieldEditor.tsx:1215
-#: packages/admin/src/components/RegistryPluginDetail.tsx:588
+#: packages/admin/src/components/RegistryPluginDetail.tsx:593
 msgid "Indexed"
 msgstr "已建立索引"
 
@@ -8742,54 +8754,54 @@ msgstr "直接嵌入"
 msgid "Inline blocks use your site's styles. Your site removes scripts, style tags and style attributes, and empties iframes other than YouTube and Vimeo."
 msgstr "直接嵌入的區塊會使用網站的樣式。網站會移除指令碼、style 標籤及 style 屬性，並清空 YouTube 和 Vimeo 以外的 iframe。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3707
-#: packages/admin/src/components/PortableTextEditor.tsx:5329
+#: packages/admin/src/components/PortableTextEditor.tsx:3726
+#: packages/admin/src/components/PortableTextEditor.tsx:5348
 msgid "Inline Code"
 msgstr "行內程式碼"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1460
+#: packages/admin/src/components/PortableTextEditor.tsx:1461
 msgid "Insert"
 msgstr "插入"
 
 #. placeholder {0}: block?.label || ""
-#: packages/admin/src/components/PortableTextEditor.tsx:1400
+#: packages/admin/src/components/PortableTextEditor.tsx:1401
 msgid "Insert {0}"
 msgstr "插入 {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:570
+#: packages/admin/src/components/PortableTextEditor.tsx:571
 msgid "Insert a blockquote"
 msgstr "插入引用區塊"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:580
+#: packages/admin/src/components/PortableTextEditor.tsx:581
 msgid "Insert a code block"
 msgstr "插入程式碼區塊"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:590
+#: packages/admin/src/components/PortableTextEditor.tsx:591
 msgid "Insert a horizontal rule"
 msgstr "插入水平分隔線"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2562
+#: packages/admin/src/components/PortableTextEditor.tsx:2581
 msgid "Insert a reusable section"
 msgstr "插入可重複使用的區段"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:608
+#: packages/admin/src/components/PortableTextEditor.tsx:609
 msgid "Insert a table"
 msgstr "插入表格"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2519
+#: packages/admin/src/components/PortableTextEditor.tsx:2538
 msgid "Insert an image"
 msgstr "插入圖片"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2532
+#: packages/admin/src/components/PortableTextEditor.tsx:2551
 msgid "Insert an image gallery"
 msgstr "插入圖片圖庫"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1029
+#: packages/admin/src/components/PortableTextEditor.tsx:1030
 msgid "Insert block"
 msgstr "插入區塊"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5276
-#: packages/admin/src/components/PortableTextEditor.tsx:5286
+#: packages/admin/src/components/PortableTextEditor.tsx:5295
+#: packages/admin/src/components/PortableTextEditor.tsx:5305
 msgid "Insert block after current block"
 msgstr "在目前區塊後方插入區塊"
 
@@ -8797,12 +8809,12 @@ msgstr "在目前區塊後方插入區塊"
 msgid "Insert block below"
 msgstr "在下方插入區塊"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5410
+#: packages/admin/src/components/PortableTextEditor.tsx:5429
 msgid "Insert HTML"
 msgstr "插入 HTML"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3613
-#: packages/admin/src/components/PortableTextEditor.tsx:5403
+#: packages/admin/src/components/PortableTextEditor.tsx:3632
+#: packages/admin/src/components/PortableTextEditor.tsx:5422
 msgid "Insert image"
 msgstr "插入圖片"
 
@@ -8818,7 +8830,7 @@ msgstr "在後方插入段落"
 msgid "Insert paragraph before"
 msgstr "在前方插入段落"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:623
+#: packages/admin/src/components/PortableTextEditor.tsx:624
 msgid "Insert raw HTML"
 msgstr "插入原始 HTML"
 
@@ -8831,7 +8843,7 @@ msgstr "插入區段"
 msgid "Insert table"
 msgstr "插入表格"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3627
+#: packages/admin/src/components/PortableTextEditor.tsx:3646
 msgid "Insert video"
 msgstr "插入影片"
 
@@ -8840,7 +8852,7 @@ msgid "Instagram"
 msgstr "Instagram"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:214
-#: packages/admin/src/components/RegistryPluginDetail.tsx:641
+#: packages/admin/src/components/RegistryPluginDetail.tsx:646
 msgid "Install"
 msgstr "安裝"
 
@@ -8852,7 +8864,7 @@ msgstr "安裝遭到封鎖"
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
 msgstr "在您的 WordPress 網站安裝 EmDash Exporter 外掛，然後前往 [工具] → [EmDash Migration] 產生金鑰。"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:910
+#: packages/admin/src/components/RegistryPluginDetail.tsx:915
 msgid "Installation"
 msgstr "安裝"
 
@@ -8863,16 +8875,16 @@ msgstr "無法安裝。"
 #: packages/admin/src/components/MarketplaceBrowse.tsx:263
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:195
 #: packages/admin/src/components/RegistryBrowse.tsx:234
-#: packages/admin/src/components/RegistryPluginDetail.tsx:626
+#: packages/admin/src/components/RegistryPluginDetail.tsx:631
 msgid "Installed"
 msgstr "已安裝"
 
 #. placeholder {0}: plugin.marketplaceVersion || plugin.version
-#: packages/admin/src/components/PluginManager.tsx:655
+#: packages/admin/src/components/PluginManager.tsx:671
 msgid "Installed from marketplace (v{0})"
 msgstr "已從市集安裝 (v{0})"
 
-#: packages/admin/src/components/PluginManager.tsx:676
+#: packages/admin/src/components/PluginManager.tsx:692
 msgid "Installed:"
 msgstr "已安裝:"
 
@@ -8893,7 +8905,7 @@ msgstr "帳號代稱無效"
 msgid "Invalid invite link"
 msgstr "無效的邀請連結"
 
-#: packages/admin/src/components/ContentEditor.tsx:5265
+#: packages/admin/src/components/ContentEditor.tsx:5270
 msgid "Invalid JSON"
 msgstr "無效的 JSON"
 
@@ -8939,7 +8951,7 @@ msgstr "邀請第一位團隊成員"
 msgid "Invoke MCP tools from all enabled plugins"
 msgstr "呼叫所有已啟用外掛的 MCP 工具"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:410
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:498
 msgid "Invoke MCP tools from the {pluginId} plugin"
 msgstr "呼叫 {pluginId} 外掛的 MCP 工具"
 
@@ -8971,14 +8983,14 @@ msgstr "匯入已從其他地方開始，因此無法再變更計畫。進度會
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr "目前以唯讀模式顯示。若這筆內容在回收桶中，可前往回收桶還原。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3704
-#: packages/admin/src/components/PortableTextEditor.tsx:5305
+#: packages/admin/src/components/PortableTextEditor.tsx:3723
+#: packages/admin/src/components/PortableTextEditor.tsx:5324
 msgid "Italic"
 msgstr "斜體"
 
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:1822
+#: packages/admin/src/components/PortableTextEditor.tsx:1823
 #: packages/admin/src/components/RepeaterField.tsx:268
 msgid "Item {0}"
 msgstr "項目 {0}"
@@ -8996,7 +9008,7 @@ msgstr "項目已刪除"
 msgid "Item updated"
 msgstr "項目已更新"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:493
+#: packages/admin/src/components/RegistryPluginDetail.tsx:498
 msgid "Its listing has not been approved for display. Check back later."
 msgstr "此外掛的上架資訊尚未獲准顯示。請稍後再查看。"
 
@@ -9157,7 +9169,7 @@ msgstr "橫向"
 msgid "Language"
 msgstr "語言"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:544
+#: packages/admin/src/components/PortableTextEditor.tsx:545
 msgid "Large section heading"
 msgstr "大型區段標題"
 
@@ -9165,7 +9177,7 @@ msgstr "大型區段標題"
 msgid "Last edited"
 msgstr "上次編輯"
 
-#: packages/admin/src/components/PluginManager.tsx:682
+#: packages/admin/src/components/PluginManager.tsx:698
 msgid "Last enabled:"
 msgstr "上次啟用時間:"
 
@@ -9208,11 +9220,11 @@ msgstr "上次使用時間為 {0}"
 msgid "Later entries weren't loaded. The range has more entries than the calendar can show."
 msgstr "未載入較晚的內容項目。這個範圍的內容項目數量超過行事曆可顯示的上限。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2459
+#: packages/admin/src/components/PortableTextEditor.tsx:2478
 msgid "Layout"
 msgstr "版面配置"
 
-#: packages/admin/src/components/PluginManager.tsx:89
+#: packages/admin/src/components/PluginManager.tsx:92
 msgid "Learn how to install plugins in the <0>documentation<1/></0>."
 msgstr "請參閱<0>說明文件<1/></0>，了解如何安裝外掛。"
 
@@ -9239,8 +9251,8 @@ msgstr "要離開而不儲存嗎？"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:56
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:276
-#: packages/admin/src/components/PortableTextEditor.tsx:4263
-#: packages/admin/src/components/PortableTextEditor.tsx:4384
+#: packages/admin/src/components/PortableTextEditor.tsx:4282
+#: packages/admin/src/components/PortableTextEditor.tsx:4403
 msgid "Left"
 msgstr "靠左"
 
@@ -9262,7 +9274,7 @@ msgid "Limit"
 msgstr "限制"
 
 #: packages/admin/src/components/BlocksField.tsx:2345
-#: packages/admin/src/components/PortableTextEditor.tsx:5489
+#: packages/admin/src/components/PortableTextEditor.tsx:5508
 msgid "Link"
 msgstr "連結"
 
@@ -9270,7 +9282,7 @@ msgstr "連結"
 msgid "Link expired"
 msgstr "連結已過期"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4083
+#: packages/admin/src/components/PortableTextEditor.tsx:4102
 msgid "Link options"
 msgstr "連結選項"
 
@@ -9358,7 +9370,7 @@ msgstr "連結目標"
 msgid "Links to {0}"
 msgstr "連結到 {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2294
+#: packages/admin/src/components/PortableTextEditor.tsx:2313
 msgid "List"
 msgstr "清單"
 
@@ -9456,7 +9468,7 @@ msgstr "正在載入設定..."
 msgid "Loading content..."
 msgstr "正在載入內容…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3440
+#: packages/admin/src/components/PortableTextEditor.tsx:3459
 msgid "Loading editor..."
 msgstr "正在載入編輯器..."
 
@@ -9498,7 +9510,7 @@ msgstr "正在載入選單..."
 msgid "Loading plugin panel"
 msgstr "正在載入外掛面板"
 
-#: packages/admin/src/components/PluginManager.tsx:182
+#: packages/admin/src/components/PluginManager.tsx:187
 msgid "Loading plugins..."
 msgstr "正在載入外掛…"
 
@@ -9506,7 +9518,7 @@ msgstr "正在載入外掛…"
 msgid "Loading redirects..."
 msgstr "正在載入重新導向…"
 
-#: packages/admin/src/components/ContentEditor.tsx:4990
+#: packages/admin/src/components/ContentEditor.tsx:4995
 msgid "Loading references..."
 msgstr "正在載入參照項目..."
 
@@ -9559,7 +9571,7 @@ msgstr "正在載入小工具…"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
 #: packages/admin/src/components/MediaLibrary.tsx:1254
 #: packages/admin/src/components/MediaUsedIn.tsx:245
-#: packages/admin/src/components/PortableTextEditor.tsx:1952
+#: packages/admin/src/components/PortableTextEditor.tsx:1971
 #: packages/admin/src/components/Redirects.tsx:867
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/SandboxedPluginPage.tsx:110
@@ -9579,7 +9591,7 @@ msgid "Loading..."
 msgstr "正在載入…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:102
+#: packages/admin/src/locales/server.ts:112
 msgid "visualEditing.loading"
 msgstr "載入中…"
 
@@ -9689,7 +9701,7 @@ msgstr "管理 {entryLocale} 的署名"
 msgid "Manage content widgets in your widget areas"
 msgstr "管理小工具區域中的內容小工具"
 
-#: packages/admin/src/components/PluginManager.tsx:202
+#: packages/admin/src/components/PluginManager.tsx:207
 msgid "Manage installed plugins. Enable or disable plugins to control their functionality."
 msgstr "管理已安裝的外掛。啟用或停用外掛以控制其功能。"
 
@@ -9753,7 +9765,7 @@ msgid "Markdown"
 msgstr "Markdown"
 
 #: packages/admin/src/components/MarketplaceBrowse.tsx:87
-#: packages/admin/src/components/PluginManager.tsx:462
+#: packages/admin/src/components/PluginManager.tsx:476
 msgid "Marketplace"
 msgstr "市集"
 
@@ -9781,10 +9793,6 @@ msgstr "依電子郵件地址比對成功"
 msgid "Max Items"
 msgstr "項目數上限"
 
-#: packages/admin/src/components/FieldEditor.tsx:1239
-msgid "Max Length"
-msgstr "最大長度"
-
 #: packages/admin/src/components/FieldEditor.tsx:1277
 msgid "Max Value"
 msgstr "最大值"
@@ -9797,6 +9805,10 @@ msgstr "上限"
 msgid "Maximum blocks"
 msgstr "區塊數量上限"
 
+#: packages/admin/src/components/FieldEditor.tsx:1239
+msgid "Maximum characters"
+msgstr ""
+
 #: packages/admin/src/components/Widgets.tsx:163
 msgid "Maximum tags"
 msgstr "標籤數上限"
@@ -9805,7 +9817,7 @@ msgstr "標籤數上限"
 msgid "MDX"
 msgstr "MDX"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:507
+#: packages/admin/src/components/PortableTextEditor.tsx:508
 #: packages/admin/src/components/Settings.tsx:75
 #: packages/admin/src/components/settings/transfer/labels.ts:17
 #: packages/admin/src/components/settings/transfer/labels.ts:84
@@ -9849,7 +9861,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "這個資料夾中的媒體會移回主要媒體庫。不會刪除任何檔案。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:100
+#: packages/admin/src/locales/server.ts:110
 msgid "visualEditing.mediaLibrary"
 msgstr "媒體庫"
 
@@ -9909,7 +9921,7 @@ msgstr "媒體使用追蹤需要處理"
 msgid "Media Write"
 msgstr "寫入媒體"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:545
+#: packages/admin/src/components/PortableTextEditor.tsx:546
 msgid "Medium section heading"
 msgstr "中型區段標題"
 
@@ -10019,10 +10031,6 @@ msgstr "移轉金鑰"
 msgid "Min Items"
 msgstr "最少項目數"
 
-#: packages/admin/src/components/FieldEditor.tsx:1229
-msgid "Min Length"
-msgstr "最短長度"
-
 #: packages/admin/src/components/FieldEditor.tsx:1267
 msgid "Min Value"
 msgstr "最小值"
@@ -10031,7 +10039,11 @@ msgstr "最小值"
 msgid "Minimum blocks"
 msgstr "區塊數量下限"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:616
+#: packages/admin/src/components/FieldEditor.tsx:1229
+msgid "Minimum characters"
+msgstr ""
+
+#: packages/admin/src/components/PortableTextEditor.tsx:617
 msgid "Minor section heading"
 msgstr "小節標題"
 
@@ -10084,7 +10096,7 @@ msgstr ""
 msgid "More actions for {0}"
 msgstr "{0} 的更多操作"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4230
+#: packages/admin/src/components/PortableTextEditor.tsx:4249
 msgid "More formatting"
 msgstr "更多格式選項"
 
@@ -10128,7 +10140,7 @@ msgstr "要將「{title}」移至回收桶嗎？之後仍可還原。"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4957
+#: packages/admin/src/components/ContentEditor.tsx:4962
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "將 {0} 下移"
@@ -10145,7 +10157,7 @@ msgstr "將 {0} 往後移"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4946
+#: packages/admin/src/components/ContentEditor.tsx:4951
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "將 {0} 上移"
@@ -10648,7 +10660,7 @@ msgstr "尚無內容類型。"
 msgid "No custom fields yet"
 msgstr "尚無自訂欄位"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4788
+#: packages/admin/src/components/PortableTextEditor.tsx:4807
 msgid "No description yet"
 msgstr "尚無說明"
 
@@ -10727,12 +10739,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "這段程式碼中找不到 iframe。若嵌入內容需要執行指令碼，請使用 HTML 區塊。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
+#: packages/admin/src/locales/server.ts:101
 msgid "visualEditing.noImageSelected"
 msgstr "尚未選取圖片"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:103
+#: packages/admin/src/locales/server.ts:113
 msgid "visualEditing.noImagesFound"
 msgstr "找不到圖片"
 
@@ -10740,7 +10752,7 @@ msgstr "找不到圖片"
 msgid "No images in this gallery yet."
 msgstr "此圖庫中尚無圖片。"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:678
+#: packages/admin/src/components/RegistryPluginDetail.tsx:683
 msgid "No installable releases"
 msgstr "沒有可安裝的發行版本"
 
@@ -10749,7 +10761,7 @@ msgid "No invite token provided"
 msgstr "未提供邀請權杖"
 
 #: packages/admin/src/components/BlockListField.tsx:885
-#: packages/admin/src/components/PortableTextEditor.tsx:1745
+#: packages/admin/src/components/PortableTextEditor.tsx:1746
 #: packages/admin/src/components/RepeaterField.tsx:179
 #: packages/admin/src/components/settings/BackupSettings.tsx:298
 msgid "No items yet"
@@ -10841,7 +10853,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "不進行審核 (全部自動核准)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:118
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.noOpenComments"
 msgstr ""
 
@@ -10861,7 +10873,7 @@ msgstr "尚未註冊任何通行密鑰。"
 msgid "No pending requests"
 msgstr "沒有待處理的申請"
 
-#: packages/admin/src/components/PluginManager.tsx:243
+#: packages/admin/src/components/PluginManager.tsx:249
 msgid "No plugins configured"
 msgstr "尚未設定任何外掛"
 
@@ -10893,7 +10905,7 @@ msgstr "沒有符合這些篩選條件的重新導向"
 msgid "No redirects yet"
 msgstr "目前沒有重新導向"
 
-#: packages/admin/src/components/ContentEditor.tsx:4900
+#: packages/admin/src/components/ContentEditor.tsx:4905
 msgid "No references selected."
 msgstr "尚未選取參照項目。"
 
@@ -10905,7 +10917,7 @@ msgstr "尚無關聯"
 msgid "No relations yet."
 msgstr "尚無關聯。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1071
+#: packages/admin/src/components/PortableTextEditor.tsx:1072
 #: packages/admin/src/components/RepeaterField.tsx:434
 msgid "No results"
 msgstr "沒有結果"
@@ -10979,7 +10991,7 @@ msgid "Non-guest"
 msgstr "非訪客"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:275
-#: packages/admin/src/components/PortableTextEditor.tsx:4383
+#: packages/admin/src/components/PortableTextEditor.tsx:4402
 msgid "None"
 msgstr "無"
 
@@ -10992,7 +11004,7 @@ msgstr "無 (最上層)"
 msgid "noreply@example.com"
 msgstr "noreply@example.com"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:713
+#: packages/admin/src/components/RegistryPluginDetail.tsx:718
 msgid "Not compatible with this environment"
 msgstr "與這個環境不相容"
 
@@ -11068,8 +11080,8 @@ msgid "Number of posts to show per page on list views"
 msgstr "清單檢視中每頁顯示的文章數"
 
 #: packages/admin/src/components/editor/blockTypes.ts:101
-#: packages/admin/src/components/PortableTextEditor.tsx:559
-#: packages/admin/src/components/PortableTextEditor.tsx:5362
+#: packages/admin/src/components/PortableTextEditor.tsx:560
+#: packages/admin/src/components/PortableTextEditor.tsx:5381
 msgid "Numbered List"
 msgstr "編號清單"
 
@@ -11100,17 +11112,12 @@ msgid "On"
 msgstr "開啟"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:130
-msgid "visualEditing.onQuote"
-msgstr ""
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:129
+#: packages/admin/src/locales/server.ts:139
 msgid "visualEditing.onField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:131
+#: packages/admin/src/locales/server.ts:140
 msgid "visualEditing.onBlock"
 msgstr ""
 
@@ -11131,7 +11138,7 @@ msgstr "設定完成後，請上傳從另一個 EmDash 網站匯出的 .emdash �
 msgid "One"
 msgstr "1 個"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:310
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:398
 msgid "Only authorize codes you recognize."
 msgstr "只授權您能辨識的代碼。"
 
@@ -11169,7 +11176,7 @@ msgid "Open"
 msgstr "開啟"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4935
+#: packages/admin/src/components/ContentEditor.tsx:4940
 msgid "Open {0} in a new tab"
 msgstr "在新分頁開啟 {0}"
 
@@ -11181,7 +11188,7 @@ msgid "Open folder {0}"
 msgstr "開啟資料夾 {0}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:78
+#: packages/admin/src/locales/server.ts:88
 msgid "visualEditing.openInAdmin"
 msgstr "在管理介面開啟"
 
@@ -11338,7 +11345,7 @@ msgstr "重新連上網路後，這裡就會繼續顯示其他人的編輯內容
 msgid "Outline"
 msgstr "大綱"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2480
+#: packages/admin/src/components/PortableTextEditor.tsx:2499
 msgctxt "button style"
 msgid "Outline"
 msgstr "外框"
@@ -11368,7 +11375,7 @@ msgstr ""
 msgid "Ownership"
 msgstr "所有權"
 
-#: packages/admin/src/components/PluginManager.tsx:664
+#: packages/admin/src/components/PluginManager.tsx:680
 msgid "Package"
 msgstr "套件"
 
@@ -11400,13 +11407,13 @@ msgstr "頁碼"
 msgid "Page size"
 msgstr "每頁項目數"
 
-#: packages/admin/src/components/PluginManager.tsx:488
+#: packages/admin/src/components/PluginManager.tsx:502
 #: packages/admin/src/components/WordPressImport.tsx:1401
 msgid "Pages"
 msgstr "頁面"
 
 #: packages/admin/src/components/editor/blockTypes.ts:80
-#: packages/admin/src/components/PortableTextEditor.tsx:537
+#: packages/admin/src/components/PortableTextEditor.tsx:538
 msgid "Paragraph"
 msgstr "段落"
 
@@ -11525,7 +11532,7 @@ msgstr "受密碼保護的內容 ({0})"
 msgid "Paste an embed code or an https link…"
 msgstr "貼上嵌入程式碼或 https 連結…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1403
+#: packages/admin/src/components/PortableTextEditor.tsx:1404
 msgid "Paste the address of what to embed."
 msgstr "請貼上要嵌入內容的網址。"
 
@@ -11593,7 +11600,7 @@ msgstr "這筆內容的參與者"
 msgid "People shown publicly on this post."
 msgstr "這篇文章中公開顯示的人員。"
 
-#: packages/admin/src/components/editorial/mentions.tsx:308
+#: packages/admin/src/components/editorial/mentions.tsx:313
 msgid "People to mention"
 msgstr ""
 
@@ -11711,21 +11718,21 @@ msgstr "未套用外掛的變更"
 msgid "Plugin column unavailable"
 msgstr "無法使用外掛欄"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:855
+#: packages/admin/src/components/RegistryPluginDetail.tsx:860
 msgid "Plugin details"
 msgstr "外掛詳細資料"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:461
+#: packages/admin/src/components/RegistryPluginDetail.tsx:466
 #: packages/admin/src/router.tsx:3451
 #: packages/admin/src/router.tsx:3459
 msgid "Plugin Details"
 msgstr "外掛詳細資料"
 
-#: packages/admin/src/components/PluginManager.tsx:156
+#: packages/admin/src/components/PluginManager.tsx:161
 msgid "Plugin disabled"
 msgstr "外掛已停用"
 
-#: packages/admin/src/components/PluginManager.tsx:137
+#: packages/admin/src/components/PluginManager.tsx:142
 msgid "Plugin enabled"
 msgstr "外掛已啟用"
 
@@ -11746,11 +11753,11 @@ msgstr "安裝外掛需要明確同意"
 msgid "Plugin Marketplace"
 msgstr "外掛市集"
 
-#: packages/admin/src/components/PluginManager.tsx:411
+#: packages/admin/src/components/PluginManager.tsx:425
 msgid "Plugin MCP access updated"
 msgstr "外掛 MCP 存取權已更新"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:409
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:497
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:97
 msgid "Plugin MCP Tools"
 msgstr "外掛 MCP 工具"
@@ -11763,11 +11770,11 @@ msgstr "外掛 MCP 工具需要明確同意"
 msgid "Plugin not found"
 msgstr "找不到外掛"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:507
+#: packages/admin/src/components/RegistryPluginDetail.tsx:512
 msgid "Plugin not found. The publisher or slug may be incorrect."
 msgstr "找不到外掛。發行者或代稱可能不正確。"
 
-#: packages/admin/src/components/PluginManager.tsx:557
+#: packages/admin/src/components/PluginManager.tsx:571
 msgid "Plugin pages"
 msgstr "外掛頁面"
 
@@ -11812,7 +11819,7 @@ msgstr "外掛設定"
 msgid "Plugin tools: {0}"
 msgstr "外掛工具: {0}"
 
-#: packages/admin/src/components/PluginManager.tsx:400
+#: packages/admin/src/components/PluginManager.tsx:414
 msgid "Plugin uninstalled"
 msgstr "已解除安裝外掛"
 
@@ -11821,7 +11828,7 @@ msgstr "已解除安裝外掛"
 msgid "Plugin update requires re-consent"
 msgstr "外掛更新需要重新同意授權"
 
-#: packages/admin/src/components/PluginManager.tsx:309
+#: packages/admin/src/components/PluginManager.tsx:323
 msgid "Plugin updated"
 msgstr "外掛已更新"
 
@@ -11830,9 +11837,9 @@ msgid "Plugin widget error"
 msgstr "外掛小工具錯誤"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:231
-#: packages/admin/src/components/PluginManager.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:190
-#: packages/admin/src/components/PluginManager.tsx:200
+#: packages/admin/src/components/PluginManager.tsx:186
+#: packages/admin/src/components/PluginManager.tsx:195
+#: packages/admin/src/components/PluginManager.tsx:205
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
 #: packages/admin/src/router.tsx:3385
@@ -11891,7 +11898,7 @@ msgstr "文章與頁面"
 msgid "Posts Per Page"
 msgstr "每頁文章數"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:558
+#: packages/admin/src/components/RegistryPluginDetail.tsx:563
 msgid "Pre-release"
 msgstr "發行前版本"
 
@@ -12035,7 +12042,7 @@ msgid "Publication date"
 msgstr "發佈日期"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:66
+#: packages/admin/src/locales/server.ts:76
 msgid "visualEditing.publish"
 msgstr "發佈"
 
@@ -12057,7 +12064,7 @@ msgid "Publish changes?"
 msgstr "要發佈變更嗎？"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:73
+#: packages/admin/src/locales/server.ts:83
 msgid "visualEditing.publishFailed"
 msgstr "發佈失敗。請檢查權限後再試一次。"
 
@@ -12075,7 +12082,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "發佈、取消發佈、排程及取消排程內容"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:81
+#: packages/admin/src/locales/server.ts:91
 msgid "visualEditing.published"
 msgstr "已發佈"
 
@@ -12109,7 +12116,7 @@ msgstr "已發佈 {total} 個項目"
 msgid "Published At"
 msgstr "發佈時間"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:550
+#: packages/admin/src/components/RegistryPluginDetail.tsx:555
 msgid "Published by <0/>"
 msgstr "由 <0/> 發佈"
 
@@ -12121,7 +12128,7 @@ msgstr "每次委派發行都需要發行者核准"
 msgid "Publisher approval required only for permission escalation"
 msgstr "僅在提升權限時需要發行者核准"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:663
+#: packages/admin/src/components/RegistryPluginDetail.tsx:668
 msgid "Publisher handle verification failed"
 msgstr "發行者的帳號代稱驗證失敗"
 
@@ -12138,7 +12145,7 @@ msgid "Publishing summary"
 msgstr "發佈摘要"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:67
+#: packages/admin/src/locales/server.ts:77
 msgid "visualEditing.publishing"
 msgstr "發佈中…"
 
@@ -12163,9 +12170,9 @@ msgid "Quick create names the relationship after this field and this collection,
 msgstr "快速建立會以這個欄位及集合命名關聯，依上方開關決定可包含的內容項目數量，並且不限制另一個方向連回來的項目數量。若要設定代稱、兩端的名稱及數量限制，請<0>自行建立關聯</0>，再從上方選取。"
 
 #: packages/admin/src/components/editor/blockTypes.ts:109
-#: packages/admin/src/components/PortableTextEditor.tsx:569
-#: packages/admin/src/components/PortableTextEditor.tsx:2295
-#: packages/admin/src/components/PortableTextEditor.tsx:5388
+#: packages/admin/src/components/PortableTextEditor.tsx:570
+#: packages/admin/src/components/PortableTextEditor.tsx:2314
+#: packages/admin/src/components/PortableTextEditor.tsx:5407
 msgid "Quote"
 msgstr "引用"
 
@@ -12323,7 +12330,7 @@ msgstr "復原連結已傳送至 {0}"
 msgid "Redirect loop detected"
 msgstr "偵測到重新導向迴圈"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:196
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:273
 msgid "Redirecting to login..."
 msgstr "正在重新導向至登入頁面..."
 
@@ -12340,7 +12347,7 @@ msgstr "重新導向"
 msgid "Redirects that loop will be imported turned off"
 msgstr "形成迴圈的重新導向會以停用狀態匯入"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5551
+#: packages/admin/src/components/PortableTextEditor.tsx:5570
 msgid "Redo"
 msgstr "重做"
 
@@ -12363,7 +12370,7 @@ msgid "Referenced favicon unavailable."
 msgstr "參照的網站圖示無法使用。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:72
+#: packages/admin/src/locales/server.ts:82
 msgid "visualEditing.refreshPage"
 msgstr "重新整理頁面"
 
@@ -12400,8 +12407,8 @@ msgstr "註冊失敗"
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "註冊已取消或逾時。請再試一次。"
 
-#: packages/admin/src/components/PluginManager.tsx:218
-#: packages/admin/src/components/PluginManager.tsx:463
+#: packages/admin/src/components/PluginManager.tsx:223
+#: packages/admin/src/components/PluginManager.tsx:477
 #: packages/admin/src/components/Sidebar.tsx:597
 #: packages/admin/src/router.tsx:3400
 msgid "Registry"
@@ -12427,7 +12434,7 @@ msgstr "關聯"
 msgid "Release CID"
 msgstr "發行版本 CID"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:694
+#: packages/admin/src/components/RegistryPluginDetail.tsx:699
 msgid "Release is too new to install"
 msgstr "版本太新，無法安裝"
 
@@ -12457,13 +12464,13 @@ msgid "Reloading the plan…"
 msgstr "正在重新載入計畫…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:99
+#: packages/admin/src/locales/server.ts:109
 msgid "visualEditing.removeImage"
 msgstr "移除"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5458
-#: packages/admin/src/components/ContentEditor.tsx:5524
+#: packages/admin/src/components/ContentEditor.tsx:5463
+#: packages/admin/src/components/ContentEditor.tsx:5529
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12472,7 +12479,7 @@ msgstr "移除"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:605
 #: packages/admin/src/components/ImageFieldRenderer.tsx:846
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
-#: packages/admin/src/components/PortableTextEditor.tsx:5524
+#: packages/admin/src/components/PortableTextEditor.tsx:5543
 #: packages/admin/src/components/settings/GeneralSettings.tsx:478
 #: packages/admin/src/components/settings/GeneralSettings.tsx:538
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
@@ -12484,7 +12491,7 @@ msgstr "移除"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4970
+#: packages/admin/src/components/ContentEditor.tsx:4975
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12502,8 +12509,8 @@ msgid "Remove {entry}"
 msgstr "移除 {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5456
-#: packages/admin/src/components/ContentEditor.tsx:5522
+#: packages/admin/src/components/ContentEditor.tsx:5461
+#: packages/admin/src/components/ContentEditor.tsx:5527
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12547,14 +12554,14 @@ msgid "Remove image?"
 msgstr "要移除圖片嗎？"
 
 #. placeholder {0}: index + 1
-#: packages/admin/src/components/PortableTextEditor.tsx:1861
+#: packages/admin/src/components/PortableTextEditor.tsx:1862
 #: packages/admin/src/components/RepeaterField.tsx:304
 msgid "Remove item {0}"
 msgstr "移除項目 {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3960
-#: packages/admin/src/components/PortableTextEditor.tsx:4117
-#: packages/admin/src/components/PortableTextEditor.tsx:4760
+#: packages/admin/src/components/PortableTextEditor.tsx:3979
+#: packages/admin/src/components/PortableTextEditor.tsx:4136
+#: packages/admin/src/components/PortableTextEditor.tsx:4779
 msgid "Remove link"
 msgstr "移除連結"
 
@@ -12694,8 +12701,8 @@ msgstr "重新命名通行密鑰"
 msgid "Rename this folder, or delete it."
 msgstr "重新命名或刪除這個資料夾。"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:847
-#: packages/admin/src/components/editorial/MarginComments.tsx:848
+#: packages/admin/src/components/editorial/MarginComments.tsx:905
+#: packages/admin/src/components/editorial/MarginComments.tsx:906
 msgid "Reopen"
 msgstr ""
 
@@ -12708,7 +12715,7 @@ msgstr "調整順序"
 #. placeholder {0}: collection.label
 #: packages/admin/src/components/BlocksField.tsx:1574
 #: packages/admin/src/components/BylineCreditsEditor.tsx:693
-#: packages/admin/src/components/ContentTypeList.tsx:323
+#: packages/admin/src/components/ContentTypeList.tsx:328
 msgid "Reorder {0}"
 msgstr "調整 {0} 的順序"
 
@@ -12725,15 +12732,15 @@ msgid "Repeating group of fields"
 msgstr "重複欄位群組"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:97
+#: packages/admin/src/locales/server.ts:107
 msgid "visualEditing.replaceImage"
 msgstr "取代"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5413
-#: packages/admin/src/components/ContentEditor.tsx:5448
-#: packages/admin/src/components/ContentEditor.tsx:5514
+#: packages/admin/src/components/ContentEditor.tsx:5418
+#: packages/admin/src/components/ContentEditor.tsx:5453
+#: packages/admin/src/components/ContentEditor.tsx:5519
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12746,8 +12753,8 @@ msgstr "取代"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:739
 #: packages/admin/src/components/ImageFieldRenderer.tsx:742
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
-#: packages/admin/src/components/PortableTextEditor.tsx:4782
-#: packages/admin/src/components/PortableTextEditor.tsx:4864
+#: packages/admin/src/components/PortableTextEditor.tsx:4801
+#: packages/admin/src/components/PortableTextEditor.tsx:4883
 #: packages/admin/src/components/SeoImageField.tsx:194
 #: packages/admin/src/components/SeoImageField.tsx:253
 msgid "Replace"
@@ -12755,7 +12762,7 @@ msgstr "取代"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5412
+#: packages/admin/src/components/ContentEditor.tsx:5417
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12775,7 +12782,7 @@ msgstr "取代 {label} 的深色模式版本"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:373
 #: packages/admin/src/components/MediaDetailPanel.tsx:1819
 #: packages/admin/src/components/MediaDetailPanel.tsx:1942
-#: packages/admin/src/components/PortableTextEditor.tsx:4863
+#: packages/admin/src/components/PortableTextEditor.tsx:4882
 msgid "Replace image"
 msgstr "取代圖片"
 
@@ -12793,7 +12800,7 @@ msgstr "要取代原始圖片嗎？"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "使用原始比例時，才能取代原始圖片。"
 
-#: packages/admin/src/components/ContentEditor.tsx:5005
+#: packages/admin/src/components/ContentEditor.tsx:5010
 msgid "Replace reference"
 msgstr "取代參照項目"
 
@@ -12827,17 +12834,16 @@ msgid "Replacing original..."
 msgstr "正在取代原始圖片..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:122
+#: packages/admin/src/locales/server.ts:132
 msgid "visualEditing.reply"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:916
-#: packages/admin/src/components/editorial/MarginComments.tsx:917
-#: packages/admin/src/components/editorial/MarginComments.tsx:918
+#: packages/admin/src/components/editorial/MarginComments.tsx:960
+#: packages/admin/src/components/editorial/MarginComments.tsx:966
 msgid "Reply"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:917
+#: packages/admin/src/components/editorial/MarginComments.tsx:963
 msgid "Reply to reopen"
 msgstr ""
 
@@ -12972,12 +12978,12 @@ msgid "Resize settings panel"
 msgstr "調整設定面板大小"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:123
+#: packages/admin/src/locales/server.ts:133
 msgid "visualEditing.resolve"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:847
-#: packages/admin/src/components/editorial/MarginComments.tsx:848
+#: packages/admin/src/components/editorial/MarginComments.tsx:905
+#: packages/admin/src/components/editorial/MarginComments.tsx:906
 msgid "Resolve"
 msgstr ""
 
@@ -12985,7 +12991,7 @@ msgstr ""
 msgid "Resolve the blockers to continue."
 msgstr "請先解決阻擋問題才能繼續。"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:826
+#: packages/admin/src/components/editorial/MarginComments.tsx:866
 msgid "Resolved"
 msgstr ""
 
@@ -12994,7 +13000,7 @@ msgid "Resolving publisher handle..."
 msgstr "正在解析發佈者的帳號代稱..."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:209
-#: packages/admin/src/components/PortableTextEditor.tsx:5378
+#: packages/admin/src/components/PortableTextEditor.tsx:5397
 msgid "Restart numbering"
 msgstr "重新開始編號"
 
@@ -13038,7 +13044,7 @@ msgid "Retired"
 msgstr "已淘汰"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:4984
+#: packages/admin/src/components/ContentEditor.tsx:4989
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13196,14 +13202,14 @@ msgid "Rich text content"
 msgstr "多格式文字內容"
 
 #: packages/admin/src/components/FieldEditor.tsx:706
-#: packages/admin/src/components/PortableTextEditor.tsx:2783
+#: packages/admin/src/components/PortableTextEditor.tsx:2802
 msgid "Rich text editor"
 msgstr "多格式文字編輯器"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:58
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:278
-#: packages/admin/src/components/PortableTextEditor.tsx:4265
-#: packages/admin/src/components/PortableTextEditor.tsx:4386
+#: packages/admin/src/components/PortableTextEditor.tsx:4284
+#: packages/admin/src/components/PortableTextEditor.tsx:4405
 msgid "Right"
 msgstr "靠右"
 
@@ -13249,7 +13255,7 @@ msgstr "可透過網址存取"
 #. placeholder {0}: tool.route
 #. placeholder {1}: tool.permission
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:305
-#: packages/admin/src/components/PluginManager.tsx:640
+#: packages/admin/src/components/PluginManager.tsx:656
 msgid "Route: {0} · Permission: {1}"
 msgstr "路由: {0} · 權限: {1}"
 
@@ -13258,7 +13264,7 @@ msgid "Row added above"
 msgstr "已在上方新增列"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4363
+#: packages/admin/src/components/PortableTextEditor.tsx:4382
 msgid "Row added below"
 msgstr "已在下方新增列"
 
@@ -13302,12 +13308,12 @@ msgstr "範例內容"
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:830
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:432
-#: packages/admin/src/components/editorial/MarginComments.tsx:1092
+#: packages/admin/src/components/editorial/MarginComments.tsx:1156
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PortableTextEditor.tsx:1460
+#: packages/admin/src/components/PortableTextEditor.tsx:1461
 #: packages/admin/src/components/Redirects.tsx:313
 #: packages/admin/src/components/SaveButton.tsx:51
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
@@ -13319,7 +13325,7 @@ msgstr "儲存"
 msgid "Save (Enter)"
 msgstr "儲存 (Enter)"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4741
+#: packages/admin/src/components/PortableTextEditor.tsx:4760
 msgid "Save alt text"
 msgstr "儲存替代文字"
 
@@ -13354,7 +13360,7 @@ msgid "Save draft"
 msgstr "儲存草稿"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:89
+#: packages/admin/src/locales/server.ts:99
 msgid "visualEditing.saveFailed"
 msgstr "儲存失敗"
 
@@ -13385,7 +13391,7 @@ msgid "Save Settings"
 msgstr "儲存設定"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:88
+#: packages/admin/src/locales/server.ts:98
 msgid "visualEditing.saved"
 msgstr "已儲存"
 
@@ -13434,7 +13440,7 @@ msgid "Saving..."
 msgstr "正在儲存…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:87
+#: packages/admin/src/locales/server.ts:97
 msgid "visualEditing.saving"
 msgstr "正在儲存…"
 
@@ -13442,12 +13448,12 @@ msgstr "正在儲存…"
 msgid "Saving…"
 msgstr "正在儲存…"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:562
+#: packages/admin/src/components/RegistryPluginDetail.tsx:567
 msgid "SBOM"
 msgstr "SBOM"
 
 #. placeholder {0}: sbom.format
-#: packages/admin/src/components/RegistryPluginDetail.tsx:560
+#: packages/admin/src/components/RegistryPluginDetail.tsx:565
 msgid "SBOM · {0}"
 msgstr "SBOM · {0}"
 
@@ -13535,7 +13541,7 @@ msgstr "權限範圍"
 #. placeholder {0}: i + 1
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:265
-#: packages/admin/src/components/RegistryPluginDetail.tsx:739
+#: packages/admin/src/components/RegistryPluginDetail.tsx:744
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:174
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:293
 msgid "Screenshot {0}"
@@ -13556,7 +13562,7 @@ msgid "Screenshot viewer"
 msgstr "螢幕擷取畫面檢視器"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:255
-#: packages/admin/src/components/RegistryPluginDetail.tsx:733
+#: packages/admin/src/components/RegistryPluginDetail.tsx:738
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:164
 msgid "Screenshots"
 msgstr "螢幕擷取畫面"
@@ -13772,7 +13778,7 @@ msgstr "可搜尋"
 msgid "Searching…"
 msgstr "正在搜尋…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2561
+#: packages/admin/src/components/PortableTextEditor.tsx:2580
 msgid "Section"
 msgstr "區段"
 
@@ -13817,7 +13823,7 @@ msgstr "無法載入區段。"
 msgid "Secure your account"
 msgstr "保護您的帳號"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:913
+#: packages/admin/src/components/RegistryPluginDetail.tsx:918
 #: packages/admin/src/components/Settings.tsx:90
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
@@ -13849,7 +13855,7 @@ msgstr "安全性稽核將此外掛標示為可能不安全。"
 msgid "Security audit passed"
 msgstr "通過安全稽核"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:806
+#: packages/admin/src/components/RegistryPluginDetail.tsx:811
 msgid "Security contacts"
 msgstr "安全性聯絡人"
 
@@ -13884,9 +13890,9 @@ msgid "Select"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5412
-#: packages/admin/src/components/ContentEditor.tsx:5473
-#: packages/admin/src/components/ContentEditor.tsx:5534
+#: packages/admin/src/components/ContentEditor.tsx:5417
+#: packages/admin/src/components/ContentEditor.tsx:5478
+#: packages/admin/src/components/ContentEditor.tsx:5539
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13922,7 +13928,7 @@ msgstr "選取選單…"
 msgid "Select a relationship"
 msgstr "選取關聯"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:400
+#: packages/admin/src/components/RegistryPluginDetail.tsx:405
 msgid "Select a release before verifying it"
 msgstr "驗證前請先選取版本"
 
@@ -13935,7 +13941,7 @@ msgstr "選取這個頁面上的全部項目"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "選取並設定寄送所有外寄郵件的服務供應商。"
 
-#: packages/admin/src/components/ContentEditor.tsx:5008
+#: packages/admin/src/components/ContentEditor.tsx:5013
 msgid "Select at least one entry."
 msgstr "請至少選取一個內容項目。"
 
@@ -13968,13 +13974,13 @@ msgstr "選取網站圖示"
 msgid "Select Favicon"
 msgstr "選取網站圖示"
 
-#: packages/admin/src/components/ContentEditor.tsx:5475
-#: packages/admin/src/components/ContentEditor.tsx:5540
+#: packages/admin/src/components/ContentEditor.tsx:5480
+#: packages/admin/src/components/ContentEditor.tsx:5545
 #: packages/admin/src/components/MediaPickerModal.tsx:237
 msgid "Select file"
 msgstr "選取檔案"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3641
+#: packages/admin/src/components/PortableTextEditor.tsx:3660
 msgid "Select gallery images"
 msgstr "選取圖庫圖片"
 
@@ -13982,7 +13988,7 @@ msgstr "選取圖庫圖片"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
 #: packages/admin/src/components/ImageFieldRenderer.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:237
-#: packages/admin/src/components/PortableTextEditor.tsx:3612
+#: packages/admin/src/components/PortableTextEditor.tsx:3631
 msgid "Select image"
 msgstr "選取圖片"
 
@@ -14010,12 +14016,12 @@ msgstr "選取列"
 msgid "Select table"
 msgstr "選取表格"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:560
+#: packages/admin/src/components/editorial/MarginComments.tsx:562
 msgid "Select text and press Comment, or comment on the whole entry."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:148
+#: packages/admin/src/locales/server.ts:161
 msgid "visualEditing.selectionOneParagraph"
 msgstr ""
 
@@ -14029,7 +14035,7 @@ msgid "Select up to 50 posts at a time."
 msgstr "每次最多可選取 50 篇文章。"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:237
-#: packages/admin/src/components/PortableTextEditor.tsx:3626
+#: packages/admin/src/components/PortableTextEditor.tsx:3645
 msgid "Select video"
 msgstr "選取影片"
 
@@ -14038,7 +14044,7 @@ msgid "Select which content types to import."
 msgstr "選取要匯入的內容類型。"
 
 #: packages/admin/src/components/BlockKitFieldWidget.tsx:111
-#: packages/admin/src/components/PortableTextEditor.tsx:1960
+#: packages/admin/src/components/PortableTextEditor.tsx:1979
 #: packages/admin/src/components/RepeaterField.tsx:432
 msgid "Select..."
 msgstr "選取..."
@@ -14047,7 +14053,7 @@ msgstr "選取..."
 msgid "Selected {label}"
 msgstr "已選取 {label}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1062
+#: packages/admin/src/components/PortableTextEditor.tsx:1063
 msgid "Selected {selectedItemTitle}"
 msgstr "已選取 {selectedItemTitle}"
 
@@ -14070,7 +14076,7 @@ msgstr "已選取的文章"
 msgid "Selection"
 msgstr "選取"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3919
+#: packages/admin/src/components/PortableTextEditor.tsx:3938
 msgid "Selection actions"
 msgstr ""
 
@@ -14233,7 +14239,7 @@ msgstr "正在設定…"
 #: packages/admin/src/components/ContentEditor.tsx:3394
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:128
-#: packages/admin/src/components/PluginManager.tsx:546
+#: packages/admin/src/components/PluginManager.tsx:560
 #: packages/admin/src/components/Settings.tsx:47
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1878
@@ -14326,7 +14332,7 @@ msgstr "顯示更早的版本"
 msgid "Show post count"
 msgstr "顯示文章數量"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:487
+#: packages/admin/src/components/editorial/MarginComments.tsx:489
 msgid "Show resolved"
 msgstr ""
 
@@ -14427,7 +14433,7 @@ msgid "Sign up"
 msgstr "註冊"
 
 #. placeholder {0}: user.email
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:223
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:300
 msgid "Signed in as {0}"
 msgstr "已以 {0} 的身分登入"
 
@@ -14609,15 +14615,15 @@ msgstr "代稱已複製至剪貼簿"
 msgid "Slugs cannot be changed after the field is created."
 msgstr "欄位建立後便無法變更代稱。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:546
+#: packages/admin/src/components/PortableTextEditor.tsx:547
 msgid "Small section heading"
 msgstr "小型區段標題"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:615
+#: packages/admin/src/components/PortableTextEditor.tsx:616
 msgid "Smaller section heading"
 msgstr "較小的區段標題"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:617
+#: packages/admin/src/components/PortableTextEditor.tsx:618
 msgid "Smallest section heading"
 msgstr "最小的區段標題"
 
@@ -14752,7 +14758,7 @@ msgstr "可排序項目"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:569
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
-#: packages/admin/src/components/PluginManager.tsx:652
+#: packages/admin/src/components/PluginManager.tsx:668
 #: packages/admin/src/components/Redirects.tsx:824
 #: packages/admin/src/components/SectionEditor.tsx:298
 msgid "Source"
@@ -14826,13 +14832,13 @@ msgstr "使用範本的內容類型，但不加入內容。"
 msgid "Start with the template’s example posts and pages. Recommended for new sites."
 msgstr "使用範本的範例文章與頁面。建議新網站選用。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:538
+#: packages/admin/src/components/PortableTextEditor.tsx:539
 msgid "Start writing with plain text"
 msgstr "以純文字開始撰寫"
 
-#: packages/admin/src/components/ContentEditor.tsx:4243
-#: packages/admin/src/components/ContentEditor.tsx:4267
-#: packages/admin/src/components/PortableTextEditor.tsx:2283
+#: packages/admin/src/components/ContentEditor.tsx:4248
+#: packages/admin/src/components/ContentEditor.tsx:4272
+#: packages/admin/src/components/PortableTextEditor.tsx:2302
 msgid "Start writing, or type '/' for commands"
 msgstr "開始撰寫，或輸入「/」使用命令"
 
@@ -14910,8 +14916,8 @@ msgstr "已儲存的備份"
 msgid "Stored per locale — each translation of a byline gets its own value."
 msgstr "依語言地區分別儲存 — 每個署名翻譯都有自己的值。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3706
-#: packages/admin/src/components/PortableTextEditor.tsx:5321
+#: packages/admin/src/components/PortableTextEditor.tsx:3725
+#: packages/admin/src/components/PortableTextEditor.tsx:5340
 msgid "Strikethrough"
 msgstr "刪除線"
 
@@ -14923,7 +14929,7 @@ msgstr "結構"
 msgid "Structured"
 msgstr "結構化"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2477
+#: packages/admin/src/components/PortableTextEditor.tsx:2496
 msgid "Style"
 msgstr "樣式"
 
@@ -14945,11 +14951,11 @@ msgstr "子欄位"
 msgid "Subscriber"
 msgstr "訂閱者"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4244
+#: packages/admin/src/components/PortableTextEditor.tsx:4263
 msgid "Subscript"
 msgstr "下標"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4250
+#: packages/admin/src/components/PortableTextEditor.tsx:4269
 msgid "Superscript"
 msgstr "上標"
 
@@ -14996,16 +15002,16 @@ msgstr "系統欄位"
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
 #: packages/admin/src/components/editor/TableControls.tsx:31
 #: packages/admin/src/components/editor/TableControls.tsx:368
-#: packages/admin/src/components/PortableTextEditor.tsx:607
+#: packages/admin/src/components/PortableTextEditor.tsx:608
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
 msgstr "表格"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3454
+#: packages/admin/src/components/PortableTextEditor.tsx:3473
 msgid "Table cells accept text, links, and formatting only."
 msgstr "表格儲存格僅接受文字、連結與格式設定。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4353
+#: packages/admin/src/components/PortableTextEditor.tsx:4372
 msgid "Table controls"
 msgstr "表格控制項"
 
@@ -15014,7 +15020,7 @@ msgid "Table deleted"
 msgstr "已刪除表格"
 
 #: packages/admin/src/components/editor/TableControls.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:3342
+#: packages/admin/src/components/PortableTextEditor.tsx:3361
 msgid "Table inserted"
 msgstr "已插入表格"
 
@@ -15022,7 +15028,7 @@ msgstr "已插入表格"
 msgid "Table size"
 msgstr "表格大小"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3451
+#: packages/admin/src/components/PortableTextEditor.tsx:3470
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "無法將表格貼在清單或引文中。請將表格貼到獨立的段落後再試一次。"
 
@@ -15164,11 +15170,11 @@ msgid "test@example.com"
 msgstr "test@example.com"
 
 #: packages/admin/src/components/BlocksField.tsx:2344
-#: packages/admin/src/components/PortableTextEditor.tsx:2472
+#: packages/admin/src/components/PortableTextEditor.tsx:2491
 msgid "Text"
 msgstr "文字"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5565
+#: packages/admin/src/components/PortableTextEditor.tsx:5584
 msgid "Text formatting"
 msgstr "文字格式"
 
@@ -15177,12 +15183,12 @@ msgid "Text here can’t take a comment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:152
+#: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.selectionUnsupported"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:144
+#: packages/admin/src/locales/server.ts:157
 msgid "visualEditing.selectionTooLong"
 msgstr ""
 
@@ -15270,7 +15276,7 @@ msgstr "你所選手機或平板上的憑證管理程式會儲存通行密鑰。
 msgid "The cropped image could not be created."
 msgstr "無法建立裁切後的圖片。"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:231
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:308
 msgid "The device will not be granted access."
 msgstr "不會授予此裝置存取權。"
 
@@ -15519,7 +15525,7 @@ msgid "The public address of your site, used for links in emails and plugins, si
 msgstr "網站的公開網址，用於電子郵件與外掛中的連結、網站地圖，以及搜尋和社群中繼資料中的絕對網址"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:219
-#: packages/admin/src/components/RegistryPluginDetail.tsx:544
+#: packages/admin/src/components/RegistryPluginDetail.tsx:549
 msgid "The publisher identity cannot be verified."
 msgstr "無法驗證發佈者身分。"
 
@@ -15677,7 +15683,7 @@ msgstr "重新導向的數量太多，無法在匯入前檢查是否形成循環
 msgid "These entries are password-protected in WordPress. EmDash has no per-entry passwords, so they were imported as drafts. Review each one before you publish it."
 msgstr "這些內容在 WordPress 中受到密碼保護。EmDash 不支援為個別內容設定密碼，因此已將它們匯入為草稿。請逐筆檢查後再發佈。"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:516
+#: packages/admin/src/components/editorial/MarginComments.tsx:518
 msgid "These may not be the latest comments."
 msgstr ""
 
@@ -15698,7 +15704,7 @@ msgid "This block can’t take a comment yet"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:156
+#: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.selectionUnkeyed"
 msgstr ""
 
@@ -15727,7 +15733,7 @@ msgstr "這個區塊類型已無法新增至此欄位，因此刪除區塊後便
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr "這個區塊使用舊版的區塊類型，因此刪除後便無法還原。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3277
+#: packages/admin/src/components/PortableTextEditor.tsx:3296
 msgid "This block was deleted, so your changes can't be saved."
 msgstr "這個區塊已刪除，因此無法儲存您的變更。"
 
@@ -15749,11 +15755,11 @@ msgstr "這個瀏覽器會將整個套件保留在記憶體中，直到下載完
 msgid "This cannot be undone"
 msgstr "此操作無法復原"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:350
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:438
 msgid "This code has expired. Start the sign-in again from your terminal to get a new one."
 msgstr "這個驗證碼已過期。請從終端機重新登入，以取得新的驗證碼。"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:348
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:436
 msgid "This code is invalid or has already been used."
 msgstr "這個驗證碼無效或已使用過。"
 
@@ -15761,7 +15767,7 @@ msgstr "這個驗證碼無效或已使用過。"
 msgid "This collection is defined in code. Some settings cannot be changed here. Edit your live.config.ts file to modify the schema."
 msgstr "這個內容集合是在程式碼中定義的。部分設定無法在此變更。請編輯 live.config.ts 檔案以修改結構描述。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3426
+#: packages/admin/src/components/PortableTextEditor.tsx:3445
 msgid "This content cannot be edited safely"
 msgstr "無法安全編輯這份內容"
 
@@ -15773,11 +15779,11 @@ msgstr "這份內容會立即顯示在網站上。"
 msgid "This day wasn't loaded. The range has more entries than the calendar can show."
 msgstr "這一天尚未載入。這個範圍的內容項目數量超過行事曆可顯示的上限。"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:939
+#: packages/admin/src/components/editorial/MarginComments.tsx:987
 msgid "This deletes the thread and every reply in it. This action cannot be undone."
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:370
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:458
 msgid "This device is requesting permission to use:"
 msgstr "這個裝置要求使用下列權限："
 
@@ -15844,11 +15850,11 @@ msgstr "這次匯出的套件很大"
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "這個版本的 EmDash 無法編輯此欄位。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3409
+#: packages/admin/src/components/PortableTextEditor.tsx:3428
 msgid "This field contains table content that the editor cannot preserve. Update it through the API before editing or saving this content."
 msgstr "這個欄位包含編輯器無法保留的表格內容。編輯或儲存這份內容前，請先透過 API 更新欄位。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3428
+#: packages/admin/src/components/PortableTextEditor.tsx:3447
 msgid "This field contains unsupported Portable Text marks: <0>{markList}</0>. Remove them through the API before editing or saving this content."
 msgstr "這個欄位包含不支援的 Portable Text 標記：<0>{markList}</0>。編輯或儲存這份內容前，請先透過 API 移除這些標記。"
 
@@ -15865,7 +15871,7 @@ msgstr "這個欄位不接受 {mimeType} 檔案。"
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "這個欄位需要清單。儲存的值會保持不變，直到你用空白清單取代它，這會刪除原本的值。請先複製需要保留的內容。"
 
-#: packages/admin/src/components/ContentEditor.tsx:5546
+#: packages/admin/src/components/ContentEditor.tsx:5551
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "此欄位為必填"
@@ -15928,7 +15934,7 @@ msgstr "這是 WordPress 網站。"
 msgid "This is not the package the import was started with. Choose the same file again."
 msgstr "這不是開始匯入時使用的套件。請重新選取同一個檔案。"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:956
+#: packages/admin/src/components/editorial/MarginComments.tsx:1004
 msgid "This is the thread's only comment, so deleting it deletes the thread too. This action cannot be undone."
 msgstr ""
 
@@ -15981,7 +15987,7 @@ msgstr "這個套件由較新或不同版本的 EmDash 建立。"
 msgid "This passkey is already registered on this device."
 msgstr "此通行密鑰已在這個裝置上註冊。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3447
+#: packages/admin/src/components/PortableTextEditor.tsx:3466
 msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "這次貼上的內容太多。請減少每次貼上的儲存格或文字數量。"
 
@@ -16010,7 +16016,7 @@ msgstr "這個外掛提供下列不需驗證身分的路由："
 msgid "This plugin has no configurable settings."
 msgstr "此外掛不提供可調整的設定。"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:491
+#: packages/admin/src/components/RegistryPluginDetail.tsx:496
 msgid "This plugin is not available yet"
 msgstr "這個外掛尚未開放使用"
 
@@ -16018,11 +16024,11 @@ msgstr "這個外掛尚未開放使用"
 msgid "This plugin requires no special permissions."
 msgstr "此外掛不需要特殊權限。"
 
-#: packages/admin/src/components/PluginManager.tsx:473
+#: packages/admin/src/components/PluginManager.tsx:487
 msgid "This publisher identity no longer resolves."
 msgstr "這個發佈者身分已無法解析。"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:665
+#: packages/admin/src/components/RegistryPluginDetail.tsx:670
 msgid "This publisher's handle does not resolve back to its identity. Installation is disabled until the publisher fixes their handle."
 msgstr "這個發佈者的帳號代稱無法解析回對應身分。發佈者修正帳號代稱前，將停用安裝功能。"
 
@@ -16038,7 +16044,7 @@ msgstr "此重新導向規則將永久移除。"
 msgid "This redirect was already deleted."
 msgstr "這項重新導向已刪除。"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:715
+#: packages/admin/src/components/RegistryPluginDetail.tsx:720
 msgid "This release requires a newer environment than your site currently runs. Upgrade before installing."
 msgstr "此版本需要比網站目前執行環境更新的環境。請先升級再安裝。"
 
@@ -16058,12 +16064,12 @@ msgstr "這會移除排程並立即發佈。"
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr "無法辨識儲存的時區。請選取建議的時區，確保日期顯示正確。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3492
+#: packages/admin/src/components/PortableTextEditor.tsx:3511
 msgid "This section contains table content that the editor cannot preserve. Update the section before inserting it."
 msgstr "這個區段包含編輯器無法保留的表格內容。插入前請先更新區段。"
 
 #. placeholder {0}: sectionInsertErrorMarks.join(", ")
-#: packages/admin/src/components/PortableTextEditor.tsx:3494
+#: packages/admin/src/components/PortableTextEditor.tsx:3513
 msgid "This section contains unsupported Portable Text marks: <0>{0}</0>. Update the section before inserting it."
 msgstr "這個區段包含不支援的 Portable Text 標記：<0>{0}</0>。插入前請先更新區段。"
 
@@ -16121,15 +16127,15 @@ msgstr "這個網站建置時加入了初始內容。它尚無自行建立的內
 msgid "This slug is reserved. Enter a different one."
 msgstr "這個代稱是保留字，請輸入其他代稱。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3449
+#: packages/admin/src/components/PortableTextEditor.tsx:3468
 msgid "This spreadsheet data has invalid quoted cells. Fix the quotes or remove the tab separators and try again."
 msgstr "這份試算表資料中，儲存格的引號格式無效。請修正引號或移除 Tab 分隔字元後再試一次。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3407
+#: packages/admin/src/components/PortableTextEditor.tsx:3426
 msgid "This table cannot be edited safely"
 msgstr "無法安全編輯這個表格"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3453
+#: packages/admin/src/components/PortableTextEditor.tsx:3472
 msgid "This table has unsupported cell formatting, merged cells, or column widths. Paste it as plain text or simplify the table and try again."
 msgstr "這個表格含有不支援的儲存格格式、合併儲存格或欄寬。請以純文字貼上，或簡化表格後再試一次。"
 
@@ -16171,7 +16177,7 @@ msgstr "這會永久刪除「{0}」。此動作無法復原。"
 msgid "This will permanently delete this comment. This action cannot be undone."
 msgstr "這會永久刪除這則留言。此動作無法復原。"
 
-#: packages/admin/src/components/PluginManager.tsx:802
+#: packages/admin/src/components/PluginManager.tsx:818
 msgid "This will remove the plugin and its bundle from your site."
 msgstr "這會從您的網站移除此外掛及其套件組合。"
 
@@ -16397,7 +16403,7 @@ msgid "Try adjusting your search or filters."
 msgstr "嘗試調整搜尋條件或篩選器。"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:122
-#: packages/admin/src/components/editorial/MarginComments.tsx:527
+#: packages/admin/src/components/editorial/MarginComments.tsx:529
 #: packages/admin/src/components/MediaUsedIn.tsx:247
 #: packages/admin/src/components/MediaUsedIn.tsx:277
 #: packages/admin/src/components/RevisionHistory.tsx:86
@@ -16427,7 +16433,7 @@ msgstr "請再試一次。"
 msgid "Try again. If it keeps failing, check the server logs."
 msgstr "請再試一次。如果持續失敗，請檢查伺服器記錄。"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:240
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:317
 msgid "Try another code"
 msgstr "嘗試其他代碼"
 
@@ -16459,9 +16465,9 @@ msgid "TSX"
 msgstr "TSX"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:162
-#: packages/admin/src/components/PortableTextEditor.tsx:4167
-#: packages/admin/src/components/PortableTextEditor.tsx:4169
 #: packages/admin/src/components/PortableTextEditor.tsx:4186
+#: packages/admin/src/components/PortableTextEditor.tsx:4188
+#: packages/admin/src/components/PortableTextEditor.tsx:4205
 msgid "Turn into"
 msgstr "轉換成"
 
@@ -16528,11 +16534,11 @@ msgstr "輸入影片說明 (選填)"
 msgid "Type mismatch ({0})"
 msgstr "類型不符 ({0})"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1130
+#: packages/admin/src/components/PortableTextEditor.tsx:1131
 msgid "Type to filter"
 msgstr "輸入文字以篩選"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3566
+#: packages/admin/src/components/PortableTextEditor.tsx:3585
 msgid "Type to search"
 msgstr "輸入文字以搜尋"
 
@@ -16554,13 +16560,13 @@ msgstr "無法連上市集"
 msgid "Unassigned"
 msgstr "未指派"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3705
-#: packages/admin/src/components/PortableTextEditor.tsx:5313
+#: packages/admin/src/components/PortableTextEditor.tsx:3724
+#: packages/admin/src/components/PortableTextEditor.tsx:5332
 msgid "Underline"
 msgstr "底線"
 
 #: packages/admin/src/components/block-field-undo.tsx:219
-#: packages/admin/src/components/PortableTextEditor.tsx:5544
+#: packages/admin/src/components/PortableTextEditor.tsx:5563
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:68
 msgid "Undo"
 msgstr "復原"
@@ -16570,16 +16576,16 @@ msgid "Unfinished media uploads were left out"
 msgstr "未完成的媒體上傳未納入"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:202
-#: packages/admin/src/components/PluginManager.tsx:704
-#: packages/admin/src/components/PluginManager.tsx:803
+#: packages/admin/src/components/PluginManager.tsx:720
+#: packages/admin/src/components/PluginManager.tsx:819
 msgid "Uninstall"
 msgstr "解除安裝"
 
-#: packages/admin/src/components/PluginManager.tsx:801
+#: packages/admin/src/components/PluginManager.tsx:817
 msgid "Uninstall {pluginName}?"
 msgstr "要解除安裝 {pluginName} 嗎？"
 
-#: packages/admin/src/components/PluginManager.tsx:804
+#: packages/admin/src/components/PluginManager.tsx:820
 msgid "Uninstalling..."
 msgstr "正在解除安裝…"
 
@@ -16606,12 +16612,12 @@ msgid "Unknown role"
 msgstr "未知角色"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:137
 msgid "visualEditing.unknownUser"
 msgstr ""
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:1007
-#: packages/admin/src/components/editorial/mentions.tsx:135
+#: packages/admin/src/components/editorial/MarginComments.tsx:1055
+#: packages/admin/src/components/editorial/mentions.tsx:140
 msgid "Unknown user"
 msgstr ""
 
@@ -16630,17 +16636,17 @@ msgid "Unnamed passkey"
 msgstr "未命名的通行密鑰"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
+#: packages/admin/src/locales/server.ts:138
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1137
 #: packages/admin/src/components/ContentList.tsx:1143
-#: packages/admin/src/components/editorial/MarginComments.tsx:1007
-#: packages/admin/src/components/editorial/MarginComments.tsx:1011
-#: packages/admin/src/components/editorial/mentions.tsx:135
-#: packages/admin/src/components/editorial/mentions.tsx:215
-#: packages/admin/src/components/editorial/mentions.tsx:332
+#: packages/admin/src/components/editorial/MarginComments.tsx:1055
+#: packages/admin/src/components/editorial/MarginComments.tsx:1059
+#: packages/admin/src/components/editorial/mentions.tsx:140
+#: packages/admin/src/components/editorial/mentions.tsx:220
+#: packages/admin/src/components/editorial/mentions.tsx:336
 #: packages/admin/src/components/revisions/revision-format.ts:103
 msgid "Unnamed user"
 msgstr "未命名的使用者"
@@ -16663,7 +16669,7 @@ msgid "Unpublished"
 msgstr "未發佈"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:82
+#: packages/admin/src/locales/server.ts:92
 msgid "visualEditing.unpublishedChanges"
 msgstr "尚未發佈的變更"
 
@@ -16676,7 +16682,7 @@ msgid "Unresolved assignment"
 msgstr "無法解析的指派"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:86
+#: packages/admin/src/locales/server.ts:96
 msgid "visualEditing.unsaved"
 msgstr "尚未儲存"
 
@@ -16714,7 +16720,7 @@ msgstr "截至 {0}"
 msgid "Untitled"
 msgstr "未命名"
 
-#: packages/admin/src/components/ContentEditor.tsx:5372
+#: packages/admin/src/components/ContentEditor.tsx:5377
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "未命名檔案"
@@ -16782,14 +16788,14 @@ msgid "Update this redirect rule."
 msgstr "更新此重新導向規則。"
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:538
+#: packages/admin/src/components/PluginManager.tsx:552
 msgid "Update to v{0}"
 msgstr "更新至 v{0}"
 
 #: packages/admin/src/components/ContentList.tsx:1086
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
-#: packages/admin/src/components/RegistryPluginDetail.tsx:581
+#: packages/admin/src/components/RegistryPluginDetail.tsx:586
 msgid "Updated"
 msgstr "已更新"
 
@@ -16810,7 +16816,7 @@ msgid "Updating usage"
 msgstr "正在更新使用情況"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
-#: packages/admin/src/components/PluginManager.tsx:538
+#: packages/admin/src/components/PluginManager.tsx:552
 #: packages/admin/src/components/SandboxedPluginPage.tsx:161
 #: packages/admin/src/components/SandboxedPluginPage.tsx:165
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:122
@@ -16819,7 +16825,7 @@ msgid "Updating..."
 msgstr "正在更新..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:98
+#: packages/admin/src/locales/server.ts:108
 msgid "visualEditing.uploadImage"
 msgstr "上傳"
 
@@ -16893,7 +16899,7 @@ msgstr "上傳媒體，將可重複使用的素材集中存放。"
 msgid "Upload not finished"
 msgstr "上傳未完成"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2548
+#: packages/admin/src/components/PortableTextEditor.tsx:2567
 msgid "Upload or choose a video"
 msgstr "上傳或選擇影片"
 
@@ -16929,7 +16935,7 @@ msgid "Uploading"
 msgstr "正在上傳"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:105
+#: packages/admin/src/locales/server.ts:115
 msgid "visualEditing.uploadingFile"
 msgstr "正在上傳 {filename}…"
 
@@ -16952,8 +16958,8 @@ msgstr "正在上傳影片…"
 #: packages/admin/src/components/FieldEditor.tsx:1707
 #: packages/admin/src/components/MenuEditor.tsx:626
 #: packages/admin/src/components/MenuEditor.tsx:848
-#: packages/admin/src/components/PortableTextEditor.tsx:1442
-#: packages/admin/src/components/PortableTextEditor.tsx:2473
+#: packages/admin/src/components/PortableTextEditor.tsx:1443
+#: packages/admin/src/components/PortableTextEditor.tsx:2492
 msgid "URL"
 msgstr "網址"
 
@@ -17095,7 +17101,7 @@ msgstr "當頁面沒有圖片時，用作備用 Open Graph 圖片。建議尺寸
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "用作識別碼。僅限小寫字母、數字及底線。"
 
-#: packages/admin/src/components/ContentEditor.tsx:4457
+#: packages/admin/src/components/ContentEditor.tsx:4462
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "在清單頁面及文章頂端作為這篇文章的主要視覺"
 
@@ -17117,7 +17123,7 @@ msgstr "用於網址與 API 端點"
 msgid "Used to identify this section. Lowercase letters, numbers, and hyphens only."
 msgstr "用來識別這個區段。只能使用小寫字母、數字及連字號。"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:254
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:331
 #: packages/admin/src/components/Header.tsx:47
 #: packages/admin/src/components/Header.tsx:108
 #: packages/admin/src/components/users/UserList.tsx:97
@@ -17179,7 +17185,7 @@ msgid "v{0}"
 msgstr "v{0}"
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:466
+#: packages/admin/src/components/PluginManager.tsx:480
 msgid "v{0} available"
 msgstr "已有 v{0} 可用"
 
@@ -17200,7 +17206,7 @@ msgstr "已驗證"
 msgid "Verified publisher"
 msgstr "已驗證的發佈者"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:417
+#: packages/admin/src/components/RegistryPluginDetail.tsx:422
 msgid "Verify the plugin before installing it"
 msgstr "安裝前請先驗證外掛"
 
@@ -17218,14 +17224,14 @@ msgstr "正在驗證您的連結…"
 
 #: packages/admin/src/components/auth/PasskeyLogin.tsx:208
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:372
-#: packages/admin/src/components/RegistryPluginDetail.tsx:641
+#: packages/admin/src/components/RegistryPluginDetail.tsx:646
 msgid "Verifying..."
 msgstr "正在驗證..."
 
 #: packages/admin/src/components/BlockTypeList.tsx:42
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:116
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:342
-#: packages/admin/src/components/RegistryPluginDetail.tsx:599
+#: packages/admin/src/components/RegistryPluginDetail.tsx:604
 msgid "Version"
 msgstr "版本"
 
@@ -17234,7 +17240,7 @@ msgstr "版本"
 #. placeholder {0}: version.version
 #: packages/admin/src/components/BlocksField.tsx:1765
 #: packages/admin/src/components/BlockTypeList.tsx:89
-#: packages/admin/src/components/RegistryPluginDetail.tsx:557
+#: packages/admin/src/components/RegistryPluginDetail.tsx:562
 msgid "Version {0}"
 msgstr "版本 {0}"
 
@@ -17251,7 +17257,7 @@ msgstr "{when} 的版本"
 msgid "Version restored"
 msgstr "已還原版本"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2463
+#: packages/admin/src/components/PortableTextEditor.tsx:2482
 msgid "Vertical"
 msgstr "垂直"
 
@@ -17259,7 +17265,7 @@ msgstr "垂直"
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
 #: packages/admin/src/components/MediaLibrary.tsx:923
 #: packages/admin/src/components/MediaPickerModal.tsx:407
-#: packages/admin/src/components/PortableTextEditor.tsx:2547
+#: packages/admin/src/components/PortableTextEditor.tsx:2566
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
 msgid "Video"
 msgstr "影片"
@@ -17303,11 +17309,11 @@ msgstr "查看設定"
 msgid "View Site"
 msgstr "檢視網站"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:760
+#: packages/admin/src/components/RegistryPluginDetail.tsx:765
 msgid "View source"
 msgstr "檢視原始碼"
 
-#: packages/admin/src/components/RegistryPluginDetail.tsx:1004
+#: packages/admin/src/components/RegistryPluginDetail.tsx:1009
 msgid "View the {license} license on spdx.org"
 msgstr "在 spdx.org 檢視 {license} 授權條款"
 
@@ -17413,7 +17419,7 @@ msgid "WebAuthn is not supported in this browser"
 msgstr "此瀏覽器不支援 WebAuthn"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:247
-#: packages/admin/src/components/RegistryPluginDetail.tsx:785
+#: packages/admin/src/components/RegistryPluginDetail.tsx:790
 #: packages/admin/src/routes/bylines.tsx:362
 msgid "Website"
 msgstr "網站"
@@ -17507,7 +17513,7 @@ msgstr "儲存在哪裡？"
 msgid "Which content types can use this taxonomy"
 msgstr "可使用此分類法的內容類型"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:116
+#: packages/admin/src/components/editorial/MarginComments.tsx:106
 msgid "Whole entry"
 msgstr ""
 
@@ -17589,7 +17595,7 @@ msgid "Widget updated"
 msgstr "已更新小工具"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:494
+#: packages/admin/src/components/PluginManager.tsx:508
 #: packages/admin/src/components/settings/transfer/labels.ts:31
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
@@ -17649,12 +17655,14 @@ msgid "Working…"
 msgstr "正在處理…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:119
+#: packages/admin/src/components/editorial/MarginComments.tsx:661
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.newComment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:121
+#: packages/admin/src/components/editorial/MarginComments.tsx:964
+#: packages/admin/src/locales/server.ts:131
 msgid "visualEditing.writeReply"
 msgstr ""
 
@@ -17717,11 +17725,11 @@ msgstr "昨天"
 msgid "Yoast/RankMath"
 msgstr "Yoast/RankMath"
 
-#: packages/admin/src/components/editorial/MarginComments.tsx:643
+#: packages/admin/src/components/editorial/MarginComments.tsx:640
 msgid "You"
 msgstr ""
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:221
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:298
 msgid "You can close this page and return to your terminal."
 msgstr "您可以關閉此頁面並返回終端機。"
 
@@ -17732,6 +17740,10 @@ msgstr "您可以建立及編輯自己的內容。"
 #: packages/admin/src/components/WelcomeModal.tsx:49
 msgid "You can manage content, media, menus, and taxonomies."
 msgstr "您可以管理內容、媒體、選單及分類法。"
+
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:384
+msgid "You can now authorize."
+msgstr ""
 
 #: packages/admin/src/components/BylineFormDialog.tsx:525
 msgid "You can still edit the fixed fields above. Saving will not touch any stored custom-field values."
@@ -17972,7 +17984,7 @@ msgstr "您的角色只能在自己的內容仍為草稿時進行編輯。"
 msgid "Your role can't edit this entry."
 msgstr "您的角色無法編輯這筆內容。"
 
-#: packages/admin/src/components/DeviceAuthorizePage.tsx:375
+#: packages/admin/src/components/DeviceAuthorizePage.tsx:463
 msgid "Your role does not permit any of the permissions this device requested."
 msgstr "你的角色不允許使用這個裝置要求的任何權限。"
 
@@ -17985,7 +17997,7 @@ msgid "Your site is live"
 msgstr "您的網站已正式上線"
 
 #. placeholder {0}: formatHoldback(config.policy?.minimumReleaseAgeSeconds ?? 0)
-#: packages/admin/src/components/RegistryPluginDetail.tsx:696
+#: packages/admin/src/components/RegistryPluginDetail.tsx:701
 msgid "Your site requires releases to be at least {0} old before they can be installed. This release will become installable later."
 msgstr "您的網站要求發行版本至少已有 {0} 的時間才能安裝。這個版本稍後才能安裝。"
 

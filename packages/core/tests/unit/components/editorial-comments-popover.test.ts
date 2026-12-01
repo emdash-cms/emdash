@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
 	mountEditorialComments,
+	placeCommentsPopover,
 	type CommentsPopoverHandle,
 	type CommentsPopoverOptions,
 	type CommentsThreadView,
@@ -62,6 +63,13 @@ async function type(textarea: HTMLTextAreaElement, value: string) {
 		setter.call(textarea, value);
 		textarea.dispatchEvent(new Event("input", { bubbles: true }));
 	});
+}
+
+async function openReply(
+	item = dialog().querySelector<HTMLElement>(".emdash-comments-thread")!,
+): Promise<HTMLTextAreaElement> {
+	await act(async () => button("Reply", item).click());
+	return item.querySelector("textarea")!;
 }
 
 async function open(overrides: Partial<CommentsPopoverOptions> = {}) {
@@ -130,29 +138,51 @@ describe("editorial comments popover", () => {
 		await open({ threads: [thread("t-mine"), thread("t-theirs", { can: { resolve: false } })] });
 
 		const threads = [...dialog().querySelectorAll(".emdash-comments-thread")];
-		expect(
-			threads.map((item) =>
-				Array.from(item.querySelectorAll("button"), (control) =>
-					control.getAttribute("aria-label"),
-				),
-			),
-		).toEqual([["Resolve"], []]);
+		expect(threads.map((item) => item.querySelector('[aria-label="Resolve"]') !== null)).toEqual([
+			true,
+			false,
+		]);
 		expect(threads.map((item) => item.querySelector("a")!.getAttribute("href"))).toEqual([
 			"/_emdash/admin/content/posts/post-1?thread=t-mine",
 			"/_emdash/admin/content/posts/post-1?thread=t-theirs",
 		]);
 	});
 
-	it("shows a thread's Reply button once the reply has text", async () => {
-		await open({ threads: [thread("t-1")] });
+	it("opens a listed thread's reply box from Reply, keeps its send button in place, and sends nothing while it's blank", async () => {
+		const options = await open({ threads: [thread("t-1")] });
 		const item = dialog().querySelector<HTMLElement>(".emdash-comments-thread")!;
-		expect(() => button("Reply", item)).toThrow();
+		expect(item.querySelector("textarea")).toBeNull();
 
-		await type(item.querySelector("textarea")!, "On it");
-		expect(button("Reply", item).disabled).toBe(false);
+		const textarea = await openReply(item);
+		expect(document.activeElement).toBe(textarea);
+		const send = button("Reply", item);
+		expect(send.disabled).toBe(true);
+		await act(async () => send.click());
+		await type(textarea, "  ");
+		expect(send.disabled).toBe(true);
+		await act(async () => send.click());
+		expect(options.request).not.toHaveBeenCalled();
 
-		await type(item.querySelector("textarea")!, "  ");
-		expect(() => button("Reply", item)).toThrow();
+		await type(textarea, "On it");
+		expect(button("Reply", item)).toBe(send);
+		expect(send.disabled).toBe(false);
+	});
+
+	it("keeps a thread that opened in full in full when a reply makes it long", async () => {
+		const four = thread("t-1");
+		for (const n of [2, 3, 4]) {
+			four.comments.push({ ...four.comments[0]!, id: `t-1-c${n}`, body: `Reply ${n}` });
+		}
+		const five = structuredClone(four);
+		five.comments.push({ ...four.comments[0]!, id: "t-1-c5", body: "Fifth" });
+		await open({ threads: [four], request: vi.fn(async () => five) });
+
+		await type(await openReply(), "Fifth");
+		await act(async () => button("Reply").click());
+
+		await vi.waitFor(() => expect(dialog().textContent).toContain("Fifth"));
+		expect(dialog().querySelectorAll(".emdash-comments-comment")).toHaveLength(5);
+		expect(dialog().querySelector(".emdash-comments-more")).toBeNull();
 	});
 
 	it("posts a reply, shows it and keeps focus in that thread's reply box", async () => {
@@ -163,8 +193,7 @@ describe("editorial comments popover", () => {
 			request: vi.fn(async () => replied),
 		});
 
-		const reply = dialog().querySelector<HTMLTextAreaElement>(".emdash-comments-thread textarea")!;
-		await type(reply, "Fixed");
+		await type(await openReply(), "Fixed");
 		await act(async () => button("Reply").click());
 
 		expect(options.request).toHaveBeenCalledWith(`${THREADS_URL}/t-1/comments`, "POST", {
@@ -216,6 +245,23 @@ describe("editorial comments popover", () => {
 		}
 	});
 
+	it("keeps a thread started in this popover in full when it grows long", async () => {
+		const created = thread("t-new");
+		for (const n of [2, 3, 4, 5]) {
+			created.comments.push({ ...created.comments[0]!, id: `t-new-c${n}`, body: `Reply ${n}` });
+		}
+		await open({ request: vi.fn(async () => created) });
+
+		const textarea = dialog().querySelector<HTMLTextAreaElement>(
+			".emdash-comments-body > form textarea",
+		)!;
+		await type(textarea, "Needs work");
+		await act(async () => button("Comment").click());
+
+		expect(dialog().querySelectorAll(".emdash-comments-comment")).toHaveLength(5);
+		expect(dialog().querySelector(".emdash-comments-more")).toBeNull();
+	});
+
 	it("keeps the text and says so when a comment can't be saved", async () => {
 		vi.spyOn(console, "error").mockImplementation(() => {});
 		await open({ request: vi.fn(async () => Promise.reject(new Error("500"))) });
@@ -244,7 +290,9 @@ describe("editorial comments popover", () => {
 
 	it("says the comments couldn't load instead of listing none", async () => {
 		await open({ loadFailed: true });
-		expect(dialog().querySelector('[role="alert"]')!.textContent).toBe("Couldn't load comments");
+		expect(dialog().querySelector('[role="alert"]')!.textContent).toBe(
+			"Couldn’t load comments. Reload the page to try again.",
+		);
 		expect(dialog().textContent).not.toContain("No open comments");
 	});
 
@@ -257,12 +305,14 @@ describe("editorial comments popover", () => {
 
 		expect(dialog().querySelectorAll(".emdash-comments-thread")).toHaveLength(1);
 		expect(dialog().textContent).toContain("Needs work");
-		expect(dialog().querySelector('[role="alert"]')!.textContent).toBe("Couldn't load comments");
+		expect(dialog().querySelector('[role="alert"]')!.textContent).toBe(
+			"Couldn’t load comments. Reload the page to try again.",
+		);
 	});
 
 	it("keeps unsent replies and comments when the popover closes and opens again", async () => {
 		await open({ threads: [thread("t-1")] });
-		await type(dialog().querySelector(".emdash-comments-thread textarea")!, "Half a reply");
+		await type(await openReply(), "Half a reply");
 		await type(dialog().querySelector(".emdash-comments-body > form textarea")!, "Half a thread");
 		await act(async () => button("Close").click());
 
@@ -282,7 +332,7 @@ describe("editorial comments popover", () => {
 			threads: [thread("t-1")],
 			request: vi.fn(() => new Promise<CommentsThreadView>((resolve) => (finish = resolve))),
 		});
-		const reply = dialog().querySelector<HTMLTextAreaElement>(".emdash-comments-thread textarea")!;
+		const reply = await openReply();
 		await type(reply, "Fixed");
 		await act(async () => button("Reply").click());
 
@@ -291,9 +341,8 @@ describe("editorial comments popover", () => {
 		expect(reply.readOnly).toBe(false);
 		await act(async () => button("Close").click());
 		await open({ threads: [thread("t-1")] });
-		expect(
-			dialog().querySelector<HTMLTextAreaElement>(".emdash-comments-thread textarea")!.value,
-		).toBe("");
+		expect(dialog().querySelector(".emdash-comments-thread textarea")).toBeNull();
+		expect((await openReply()).value).toBe("");
 	});
 
 	it("keeps a reply sending while the popover closes and opens again, and doesn't let it clear newer text", async () => {
@@ -302,7 +351,7 @@ describe("editorial comments popover", () => {
 		await open({ threads: [thread("t-1")], request });
 		const replyBox = () =>
 			dialog().querySelector<HTMLTextAreaElement>(".emdash-comments-thread textarea")!;
-		await type(replyBox(), "Fixed");
+		await type(await openReply(), "Fixed");
 		await act(async () => button("Reply").click());
 		await act(async () => button("Close").click());
 
@@ -328,12 +377,58 @@ describe("editorial comments popover", () => {
 			request: vi.fn(async () => thread("t-1")),
 		});
 
-		await type(dialog().querySelector(".emdash-comments-thread textarea")!, "use <@user-2> syntax");
+		await type(await openReply(), "use <@user-2> syntax");
 		await act(async () => button("Reply").click());
 
 		expect(options.request).toHaveBeenCalledWith(`${THREADS_URL}/t-1/comments`, "POST", {
 			body: "use <\u200B@user-2> syntax",
 		});
+	});
+
+	it("gives each author the initials the admin gives them", async () => {
+		const authors = [
+			"Ada Lovelace",
+			"\uD83E\uDD8A Fox",
+			"\u0646\u0648\u0631 \u0627\u0644\u0647\u062F\u0649 \u0639\u0628\u062F \u0627\u0644\u0631\u062D\u0645\u0646",
+			" ",
+		];
+		await open({
+			threads: authors.map((name, index) => {
+				const item = thread(`t-${index}`);
+				item.comments[0]!.author = { id: `user-${index}`, name };
+				return item;
+			}),
+		});
+
+		expect(
+			Array.from(
+				dialog().querySelectorAll(".emdash-comments-avatar"),
+				(avatar) => avatar.textContent,
+			),
+		).toEqual(["AL", "F", "\u0646", ""]);
+	});
+
+	it("shows a long thread's first comment and last two, and the rest from its button", async () => {
+		const long = thread("t-long");
+		long.comments = Array.from({ length: 13 }, (_, index) => ({
+			...long.comments[0]!,
+			id: `c-${index + 1}`,
+			body: `Comment ${index + 1}`,
+		}));
+		const short = thread("t-short");
+		short.comments = long.comments.slice(0, 4);
+		await open({ threads: [long, short] });
+		const [longItem, shortItem] = dialog().querySelectorAll<HTMLElement>(".emdash-comments-thread");
+		const texts = (item: HTMLElement) =>
+			Array.from(item.querySelectorAll(".emdash-comments-text"), (text) => text.textContent);
+
+		expect(texts(shortItem!)).toHaveLength(4);
+		expect(texts(longItem!)).toEqual(["Comment 1", "Comment 12", "Comment 13"]);
+		await act(async () => button("Show 10 more replies", longItem).click());
+
+		expect(texts(longItem!)).toEqual(long.comments.map((comment) => comment.body));
+		expect(() => button("Show 10 more replies", longItem)).toThrow();
+		expect(document.activeElement).toBe(longItem!.querySelectorAll(".emdash-comments-comment")[1]);
 	});
 
 	it("names users with a blank name as unnamed, in the author line and in mentions", async () => {
@@ -366,6 +461,22 @@ describe("editorial comments popover", () => {
 		suffix: ".",
 	};
 
+	it("names what each text thread is on when opened from a badge, with the full quote in its title", async () => {
+		const quote = "One fish, two fish, red fish, blue fish, ".repeat(6).trim();
+		await open({
+			title: "Comments on Body",
+			field: "body",
+			threads: [thread("t-field"), thread("t-text", { anchor: { ...TEXT_ANCHOR, quote } })],
+		});
+
+		expect(dialog().querySelector("h2")!.textContent).toBe("Comments on Body");
+		const [fieldThread, textThread] = dialog().querySelectorAll(".emdash-comments-thread");
+		expect(fieldThread!.querySelector(".emdash-comments-quote")).toBeNull();
+		const shown = textThread!.querySelector(".emdash-comments-quote")!;
+		expect(shown.textContent).toBe(quote);
+		expect(shown.getAttribute("title")).toBe(quote);
+	});
+
 	it("starts a thread on an inline editor's selection, showing only that thread", async () => {
 		const created = thread("t-text", { anchor: TEXT_ANCHOR }, "Which fish?");
 		const request = vi.fn(async () => created);
@@ -391,9 +502,10 @@ describe("editorial comments popover", () => {
 		await vi.waitFor(() => expect(document.activeElement).toBe(textarea()));
 		expect(dialog().querySelector(".emdash-comments-thread")).toBeNull();
 		expect(dialog().querySelector(".emdash-comments-empty")).toBeNull();
-		expect(
-			dialog().querySelector(".emdash-comments-body > .emdash-comments-quote")!.textContent,
-		).toBe("On “fish”");
+		expect(dialog().querySelector("h2")).toBeNull();
+		expect(dialog().querySelector(".emdash-comments-quote")).toBeNull();
+		expect(dialog().getAttribute("aria-label")).toBe("Comments on Body");
+		expect(button("Close")).toBeTruthy();
 
 		await type(textarea(), "Which fish?");
 		await act(async () => button("Comment").click());
@@ -404,6 +516,7 @@ describe("editorial comments popover", () => {
 		const shown = dialog().querySelectorAll(".emdash-comments-thread");
 		expect(shown).toHaveLength(1);
 		expect(shown[0]!.textContent).toContain("Which fish?");
+		expect(shown[0]!.querySelector(".emdash-comments-quote")).toBeNull();
 		expect(dialog().querySelector(".emdash-comments-body > form")).toBeNull();
 		await vi.waitFor(() =>
 			expect(document.activeElement).toBe(shown[0]!.querySelector("textarea")),
@@ -664,7 +777,16 @@ describe("editorial comments popover", () => {
 		expect(marked).toHaveLength(1);
 		expect(dialog().querySelectorAll(".emdash-comments-thread")).toHaveLength(1);
 		expect(dialog().querySelector(".emdash-comments-body > form")).toBeNull();
-		expect(marked[0]!.textContent).toContain("On “fish”");
+		expect(marked[0]!.querySelector("a")!.getAttribute("href")).toBe(
+			"/_emdash/admin/content/posts/post-1?thread=t-2",
+		);
+		expect(dialog().querySelector("h2")).toBeNull();
+		expect(marked[0]!.querySelector(".emdash-comments-quote")).toBeNull();
+		expect(marked[0]!.querySelector("textarea")).not.toBeNull();
+		// The close button stays put while the threads scroll.
+		const close = button("Close");
+		expect(close.parentElement).toBe(dialog());
+		expect(dialog().querySelector(".emdash-comments-body")!.contains(close)).toBe(false);
 		expect(scrolled).toEqual([marked[0]]);
 		expect(document.activeElement).toBe(editor);
 		delete (Element.prototype as Partial<Element>).scrollIntoView;
@@ -705,5 +827,78 @@ describe("editorial comments popover", () => {
 		expect(document.querySelector('[role="dialog"]')).toBeNull();
 		expect(document.activeElement).toBe(editor);
 		delete (Element.prototype as Partial<Element>).scrollIntoView;
+	});
+});
+
+describe("comment popover placement", () => {
+	const line = (top: number) => ({ top, bottom: top + 20 });
+
+	it("goes on the side its content fits, and covers its text only when neither side has 240px", () => {
+		expect(placeCommentsPopover(line(100), 800, 300, null)).toEqual({
+			side: "below",
+			maxHeight: 480,
+		});
+		expect(placeCommentsPopover(line(600), 800, 300, null)).toEqual({
+			side: "above",
+			maxHeight: 480,
+		});
+		expect(placeCommentsPopover(line(250), 600, 400, null)).toEqual({
+			side: "below",
+			maxHeight: 316,
+		});
+		// A 640×400 viewport, as at 200% zoom.
+		expect(placeCommentsPopover(line(190), 400, 300, null)).toEqual({
+			side: "cover",
+			maxHeight: 384,
+		});
+		expect(placeCommentsPopover(line(190), 400, 150, null)).toEqual({
+			side: "below",
+			maxHeight: 176,
+		});
+	});
+
+	it("stays on its side while its content grows, as long as that side has room", () => {
+		const text = line(476);
+		expect(placeCommentsPopover(text, 810, 200, null).side).toBe("below");
+		expect(placeCommentsPopover(text, 810, 470, "below")).toEqual({
+			side: "below",
+			maxHeight: 300,
+		});
+		expect(placeCommentsPopover(text, 810, 470, null).side).toBe("above");
+	});
+
+	it("fits the visual viewport, which an on-screen keyboard shrinks", async () => {
+		const root = document.documentElement;
+		Object.defineProperty(root, "clientHeight", { configurable: true, value: 800 });
+		const rect = { top: 100, bottom: 120, left: 0, right: 20, width: 20, height: 20, x: 0, y: 100 };
+		anchor.getBoundingClientRect = () => ({ ...rect, toJSON: () => rect });
+		const keyboardOpen = Object.assign(new EventTarget(), {
+			offsetLeft: 0,
+			offsetTop: 0,
+			width: 1024,
+			height: 300,
+			scale: 1,
+		});
+		Object.defineProperty(window, "visualViewport", { configurable: true, value: keyboardOpen });
+		try {
+			await open();
+			// 300px visible, less the anchor's 120px bottom, the 6px gap and the 8px margin.
+			await vi.waitFor(() =>
+				expect(dialog().style.getPropertyValue("--emdash-comments-room")).toBe("166px"),
+			);
+		} finally {
+			Reflect.deleteProperty(window, "visualViewport");
+			Reflect.deleteProperty(root, "clientHeight");
+		}
+	});
+});
+
+describe("comment author names", () => {
+	it("keeps a long name's full text in its title, since it stops at two lines", async () => {
+		const name = "Aleksandra Wiśniewska-Kowalczyk de la Fontaine-Sørensen Montgomery";
+		const long = thread("t-1");
+		long.comments[0]!.author = { id: "user-2", name };
+		await open({ threads: [long] });
+		expect(dialog().querySelector(".emdash-comments-author")?.getAttribute("title")).toBe(name);
 	});
 });

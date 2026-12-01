@@ -42,7 +42,9 @@ vi.mock(
 	{ virtual: true },
 );
 
-vi.mock("virtual:emdash/build", () => ({ buildTime: undefined }), { virtual: true });
+vi.mock("virtual:emdash/build", () => ({ buildTime: undefined, devServer: true }), {
+	virtual: true,
+});
 vi.mock(
 	"virtual:emdash/config",
 	() => ({
