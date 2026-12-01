@@ -830,4 +830,39 @@ describe("comment popover placement", () => {
 		});
 		expect(placeCommentsPopover(text, 810, 470, null).side).toBe("above");
 	});
+
+	it("fits the visual viewport, which an on-screen keyboard shrinks", async () => {
+		const root = document.documentElement;
+		Object.defineProperty(root, "clientHeight", { configurable: true, value: 800 });
+		const rect = { top: 100, bottom: 120, left: 0, right: 20, width: 20, height: 20, x: 0, y: 100 };
+		anchor.getBoundingClientRect = () => ({ ...rect, toJSON: () => rect });
+		const keyboardOpen = Object.assign(new EventTarget(), {
+			offsetLeft: 0,
+			offsetTop: 0,
+			width: 1024,
+			height: 300,
+			scale: 1,
+		});
+		Object.defineProperty(window, "visualViewport", { configurable: true, value: keyboardOpen });
+		try {
+			await open();
+			// 300px visible, less the anchor's 120px bottom, the 6px gap and the 8px margin.
+			await vi.waitFor(() =>
+				expect(dialog().style.getPropertyValue("--emdash-comments-room")).toBe("166px"),
+			);
+		} finally {
+			Reflect.deleteProperty(window, "visualViewport");
+			Reflect.deleteProperty(root, "clientHeight");
+		}
+	});
+});
+
+describe("comment author names", () => {
+	it("keeps a long name's full text in its title, since it stops at two lines", async () => {
+		const name = "Aleksandra Wiśniewska-Kowalczyk de la Fontaine-Sørensen Montgomery";
+		const long = thread("t-1");
+		long.comments[0]!.author = { id: "user-2", name };
+		await open({ threads: [long] });
+		expect(dialog().querySelector(".emdash-comments-author")?.getAttribute("title")).toBe(name);
+	});
 });

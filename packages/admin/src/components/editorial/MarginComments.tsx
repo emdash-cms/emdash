@@ -671,7 +671,7 @@ function Quote({ text, detached }: { text: string; detached: boolean }) {
 function Byline({ name, children }: { name: string; children?: React.ReactNode }) {
 	return (
 		<div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 py-1">
-			<span dir="auto" className="line-clamp-2 max-w-full font-medium wrap-anywhere">
+			<span dir="auto" title={name} className="line-clamp-2 max-w-full font-medium wrap-anywhere">
 				{name}
 			</span>
 			{children}

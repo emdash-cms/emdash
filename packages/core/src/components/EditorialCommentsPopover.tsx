@@ -77,7 +77,6 @@ export interface CommentsLabels {
 	unknownUser: string;
 	unnamedUser: string;
 	onField: string;
-	onQuote: string;
 	onBlock: string;
 	commentsLoadFailed: string;
 	commentActionFailed: string;
@@ -186,8 +185,12 @@ function commentsPlacement(last: React.RefObject<CommentsPlacement | null>): Mid
 	return {
 		name: "commentsPlacement",
 		fn: ({ placement, rects, elements }) => {
-			const anchor = elements.reference.getBoundingClientRect();
-			const viewportHeight = document.documentElement.clientHeight;
+			const rect = elements.reference.getBoundingClientRect();
+			// An on-screen keyboard shrinks only the visual viewport.
+			const visible = window.visualViewport;
+			const visibleTop = visible?.offsetTop ?? 0;
+			const viewportHeight = visible?.height ?? document.documentElement.clientHeight;
+			const anchor = { top: rect.top - visibleTop, bottom: rect.bottom - visibleTop };
 			const height = unscrolledHeight(elements.floating);
 			const next = placeCommentsPopover(anchor, viewportHeight, height, last.current?.side ?? null);
 			last.current = next;
@@ -500,7 +503,7 @@ function Thread({
 				</span>
 				<div className="emdash-comments-meta">
 					<span className="emdash-comments-byline">
-						<span className="emdash-comments-author" dir="auto">
+						<span className="emdash-comments-author" dir="auto" title={name}>
 							{name}
 						</span>
 						<time dateTime={comment.createdAt} title={formatFullTime(comment.createdAt)}>

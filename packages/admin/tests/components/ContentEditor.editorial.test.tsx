@@ -864,4 +864,26 @@ describe("editorial comment cards", () => {
 			threads.map((thread) => cardOf(thread.id)!.querySelector("svg text")?.textContent ?? ""),
 		).toEqual(["F", "", "E\u0301Z"]);
 	});
+
+	it("stops a long author name at two lines, with all of it in its title", async () => {
+		const name =
+			"Aleksandra Wi\u015bniewska-Kowalczyk de la Fontaine-S\u00f8rensen Montgomery-Hargreaves Ram\u00edrez Okonkwo-Lindqvist";
+		const thread = textThread("thread-name", "content", "", "", { anchor: { type: "entry" } });
+		thread.comments[0]!.author = { id: "u-20", name, avatarUrl: null };
+		const screen = await renderEntry({
+			fields,
+			data: { content: [paragraph("b1", "The quick brown fox")] },
+			threads: [thread],
+		});
+		await screen.getByRole("button", { name: "Show comments" }).click();
+
+		const author = await vi.waitFor(() => {
+			const element = cardOf("thread-name")?.querySelector<HTMLElement>("[title]");
+			expect(element?.title).toBe(name);
+			return element!;
+		});
+		const lineHeight = Number.parseFloat(getComputedStyle(author).lineHeight);
+		expect(author.getBoundingClientRect().height).toBeLessThanOrEqual(2 * lineHeight + 1);
+		expect(author.scrollHeight).toBeGreaterThan(author.clientHeight);
+	});
 });
