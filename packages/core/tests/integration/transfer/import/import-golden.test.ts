@@ -108,7 +108,7 @@ describeEachDialect("site import of the golden package", (dialect) => {
 		});
 		try {
 			const results = [];
-			for (let step = 0; step < 10_000; step++) {
+			for (let step = 0; step < 100; step++) {
 				const before = slowDownloads + slowUploads;
 				const result = await advanceImport({
 					db: ctx.db,
@@ -136,7 +136,7 @@ describeEachDialect("site import of the golden package", (dialect) => {
 		} finally {
 			vi.restoreAllMocks();
 		}
-	}, 300_000);
+	}, 30_000);
 
 	it("passes the real verifier", async () => {
 		const staged = await stageGoldenImport(ctx.db, storage, dialect);

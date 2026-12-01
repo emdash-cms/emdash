@@ -1,3 +1,4 @@
+import type { KyselyPlugin } from "kysely";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { createExport } from "../../../../src/transfer/export/exporter.js";
@@ -227,43 +228,76 @@ describeEachDialect("site export stepping", (dialect) => {
 		STEPPED_TIMEOUT,
 	);
 
-	it("stops after one slow original media blob with the default time budget", async () => {
-		const clean = await runExport(ctx.db, storage);
-		const cleanFiles = comparable(await packageFiles(clean.reader));
-		const expectedMedia = site.media.filter((item) => item.status === "ready").length;
-		let now = 0;
-		const clock = vi.spyOn(performance, "now").mockImplementation(() => now);
-		try {
-			const originalKeys = new Set(site.media.map((item) => item.storageKey));
-			const download = storage.download.bind(storage);
-			const downloads: number[] = [];
-			let stepDownloads = 0;
-			storage.download = async (key) => {
-				const result = await download(key);
-				if (originalKeys.has(key)) {
-					stepDownloads++;
-					now += 6000;
+	it.each([
+		{ name: "nonempty media", emptyMedia: false, slowListing: false },
+		{ name: "empty media", emptyMedia: true, slowListing: false },
+		{ name: "empty after slow setup", emptyMedia: true, slowListing: true },
+	])(
+		"stops after one slow original media blob with the default time budget ($name)",
+		async ({ emptyMedia, slowListing }) => {
+			if (emptyMedia) {
+				for (const item of site.media) {
+					if (item.status !== "ready") continue;
+					storage.files.get(item.storageKey)!.body = new Uint8Array();
 				}
-				return result;
-			};
-			const { operation } = await createExport({ db: ctx.db, createdBy: "exporter" });
-			const run = await driveExport(ctx.db, storage, operation.id, {
-				beforeStep: async (step) => {
-					if (step > 0) downloads.push(stepDownloads);
-					stepDownloads = 0;
-					const current = await new TransferOperationRepository(ctx.db).require(operation.id);
-					expect(current.leaseToken).toBeNull();
-				},
-			});
-			downloads.push(stepDownloads);
-			expect(run.result.outcome).toBe("complete");
-			expect(downloads.filter((count) => count > 0).length).toBe(expectedMedia);
-			expect(downloads.filter((count) => count > 0).every((count) => count === 1)).toBe(true);
-			expect(comparable(await packageFiles(run.reader))).toEqual(cleanFiles);
-		} finally {
-			clock.mockRestore();
-		}
-	});
+				await ctx.db.updateTable("media").set({ size: 0 }).where("status", "=", "ready").execute();
+			}
+			const clean = await runExport(ctx.db, storage);
+			const cleanFiles = comparable(await packageFiles(clean.reader));
+			const expectedMedia = site.media.filter((item) => item.status === "ready").length;
+			let now = 0;
+			const clock = vi.spyOn(performance, "now").mockImplementation(() => now);
+			try {
+				const originalKeys = new Set(site.media.map((item) => item.storageKey));
+				const download = storage.download.bind(storage);
+				const downloads: number[] = [];
+				let stepDownloads = 0;
+				const mediaQueries = new WeakSet<object>();
+				storage.download = async (key) => {
+					const result = await download(key);
+					if (originalKeys.has(key)) {
+						stepDownloads++;
+						now += 6000;
+					}
+					return result;
+				};
+				const db = slowListing
+					? ctx.db.withPlugin({
+							transformQuery({ node, queryId }) {
+								if (
+									node.kind === "SelectQueryNode" &&
+									JSON.stringify(node.from).includes('"media"')
+								) {
+									mediaQueries.add(queryId);
+								}
+								return node;
+							},
+							async transformResult({ queryId, result }) {
+								if (mediaQueries.has(queryId)) now += 6000;
+								return result;
+							},
+						} satisfies KyselyPlugin)
+					: ctx.db;
+				const { operation } = await createExport({ db, createdBy: "exporter" });
+				const run = await driveExport(db, storage, operation.id, {
+					beforeStep: async (step) => {
+						if (step > 0) downloads.push(stepDownloads);
+						stepDownloads = 0;
+						const current = await new TransferOperationRepository(ctx.db).require(operation.id);
+						expect(current.leaseToken).toBeNull();
+					},
+				});
+				downloads.push(stepDownloads);
+				expect(run.result.outcome).toBe("complete");
+				expect(downloads.filter((count) => count > 0).length).toBe(expectedMedia);
+				expect(downloads.filter((count) => count > 0).every((count) => count === 1)).toBe(true);
+				expect(comparable(await packageFiles(run.reader))).toEqual(cleanFiles);
+			} finally {
+				clock.mockRestore();
+			}
+		},
+		STEPPED_TIMEOUT,
+	);
 
 	it("bounds media hashing by the bytes streamed, not the size column", async () => {
 		await ctx.db.updateTable("media").set({ size: 1 }).execute();
