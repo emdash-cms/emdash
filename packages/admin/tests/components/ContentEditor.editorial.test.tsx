@@ -818,6 +818,23 @@ describe("editorial comment cards", () => {
 		});
 	});
 
+	it("quotes the text on a card that other cards pushed away from it", async () => {
+		const screen = await renderEntry({
+			fields,
+			data: { content: [paragraph("b1", "The quick brown fox")] },
+			threads: [
+				textThread("thread-first", "content", "quick", "The "),
+				textThread("thread-pushed", "content", "fox", "The quick brown "),
+			],
+		});
+		await screen.getByRole("button", { name: "Show comments" }).click();
+
+		await vi.waitFor(() => {
+			expect(cardOf("thread-first")?.querySelector("mark")).toBeNull();
+			expect(cardOf("thread-pushed")?.querySelector("mark")?.textContent).toBe("fox");
+		});
+	});
+
 	it("stops a long quote in the list at two lines, with all of it in its title", async () => {
 		await page.viewport(390, 844);
 		try {

@@ -43,6 +43,8 @@ import {
 import { isEditorAnchor, type EditorialCommentsState } from "./useEditorialComments.js";
 
 const CARD_GAP_PX = 8;
+/** A card pushed further than this below its text no longer sits beside it, so it shows the text it's on. */
+const PUSHED_PX = 24;
 const EMPTY_DRAFT: MentionDraft = { text: "", mentions: [] };
 
 export interface EditorialCommentsUser {
@@ -165,6 +167,7 @@ function useCardLayout(
 ) {
 	const cardRefs = React.useRef(new Map<string, HTMLElement>());
 	const [tops, setTops] = React.useState<Record<string, number>>({});
+	const [pushed, setPushed] = React.useState<ReadonlySet<string>>(() => new Set());
 	const [version, setVersion] = React.useState(0);
 	const frameRef = React.useRef(0);
 	const bump = React.useCallback(() => {
@@ -222,13 +225,20 @@ function useCardLayout(
 			.toSorted((a, b) => a.top - b.top);
 
 		const next: Record<string, number> = {};
+		const nextPushed: string[] = [];
 		let floor = 0;
 		for (const item of wanted) {
 			const top = Math.max(item.top, floor);
 			next[item.id] = top;
+			if (top - item.top > PUSHED_PX) nextPushed.push(item.id);
 			floor = top + (cardRefs.current.get(item.id)?.offsetHeight ?? 0) + CARD_GAP_PX;
 		}
 		setTops((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
+		setPushed((current) =>
+			current.size === nextPushed.length && nextPushed.every((id) => current.has(id))
+				? current
+				: new Set(nextPushed),
+		);
 	}, [editors, gutterRef, positionedIds, fieldThreads, editorFields, draftField, enabled, version]);
 
 	// One callback per card, so re-rendering doesn't detach and observe it again.
@@ -255,7 +265,7 @@ function useCardLayout(
 		[cardObserver],
 	);
 
-	return { tops, register };
+	return { tops, pushed, register };
 }
 
 /**
@@ -428,7 +438,7 @@ export function MarginComments({
 		() => (editorFieldsKey ? editorFieldsKey.split("\u0000") : []),
 		[editorFieldsKey],
 	);
-	const { tops, register } = useCardLayout(
+	const { tops, pushed, register } = useCardLayout(
 		editors,
 		gutterRef,
 		fieldsRef,
@@ -449,7 +459,11 @@ export function MarginComments({
 			detached={draftLost}
 			body={draftText}
 			onBodyChange={(value) => setDraftBody({ draft, body: value })}
-			quote={draft.anchor.type === "text" && !draftInPlace ? draft.anchor.quote : null}
+			quote={
+				draft.anchor.type === "text" && (!draftInPlace || pushed.has("draft"))
+					? draft.anchor.quote
+					: null
+			}
 			entry={comments.entry}
 			currentUser={currentUser}
 			pending={comments.actions.createThread.isPending}
@@ -565,6 +579,7 @@ export function MarginComments({
 									thread={thread}
 									comments={comments}
 									inPlace
+									pushed={pushed.has(thread.id)}
 									fieldLabels={fieldLabels}
 									detached={false}
 									canComment={canComment}
@@ -774,6 +789,7 @@ function ThreadCard({
 	thread,
 	comments,
 	inPlace,
+	pushed = false,
 	fieldLabels,
 	detached,
 	canComment,
@@ -781,6 +797,8 @@ function ThreadCard({
 	thread: EditorialThread;
 	comments: EditorialCommentsState;
 	inPlace: boolean;
+	/** An in-place card that other cards pushed away from its text. */
+	pushed?: boolean;
 	fieldLabels: Record<string, string>;
 	detached: boolean;
 	canComment: boolean;
@@ -849,7 +867,7 @@ function ThreadCard({
 					</div>
 				)}
 
-				{thread.anchor.type === "text" && !inPlace && (
+				{thread.anchor.type === "text" && (!inPlace || pushed) && (
 					<Quote text={thread.anchor.quote} detached={detached} />
 				)}
 
