@@ -10,7 +10,7 @@ import { defineMiddleware } from "astro:middleware";
 import type { Kysely } from "kysely";
 // Import from virtual modules (populated by integration at build time)
 // @ts-ignore - virtual module
-import { buildTime as virtualBuildTime } from "virtual:emdash/build";
+import { devServer, buildTime as virtualBuildTime } from "virtual:emdash/build";
 // @ts-ignore - virtual module
 import virtualConfig from "virtual:emdash/config";
 // @ts-ignore - virtual module
@@ -1370,9 +1370,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				pushMetricsTimings(timings, metrics);
 				// Some API routes give the same answer whether or not a record
 				// exists; query counts and durations would differ, so API
-				// responses only carry timings in dev.
+				// responses only carry timings under `astro dev`.
 				const isApiRoute = publicPath.startsWith("/_emdash/api");
-				const exposedTimings = import.meta.env.DEV || !isApiRoute ? timings : undefined;
+				const exposedTimings =
+					(import.meta.env.DEV && devServer) || !isApiRoute ? timings : undefined;
 				// Server-Timing only sees pre-stream queries; the stream-end
 				// wrapper (instrumentation-gated, no-op otherwise) emits the
 				// final counters once the body finishes streaming.

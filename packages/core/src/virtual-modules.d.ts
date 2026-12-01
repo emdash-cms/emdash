@@ -215,6 +215,14 @@ declare module "virtual:emdash/build" {
 	 * browser cached from an earlier deployment.
 	 */
 	export const buildTime: number;
+	/**
+	 * `true` only when the Astro command is `astro dev`; always `false` in
+	 * `astro build` output.
+	 * Dev-only endpoints gate on this in addition to `import.meta.env.DEV`,
+	 * which follows the build process's `NODE_ENV` and so stays `true` in a
+	 * build made with `NODE_ENV` set to anything but `production`.
+	 */
+	export const devServer: boolean;
 }
 
 declare module "virtual:emdash/stock-image-endpoint" {

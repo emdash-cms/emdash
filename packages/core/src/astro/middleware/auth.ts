@@ -18,6 +18,8 @@ import { ulid } from "ulidx";
 // This avoids dynamic import issues in Cloudflare Workers
 import { authenticate as virtualAuthenticate } from "virtual:emdash/auth";
 // @ts-ignore - virtual module
+import { devServer } from "virtual:emdash/build";
+// @ts-ignore - virtual module
 import virtualConfig from "virtual:emdash/config";
 
 import { checkPublicCsrf } from "../../api/csrf.js";
@@ -185,7 +187,7 @@ function isPublicEmDashRoute(pathname: string): boolean {
 	if (PUBLIC_API_PREFIXES.some((p) => pathname.startsWith(p))) return true;
 	if (_providerExactRoutes.has(exactPathname)) return true;
 	if (_providerPrefixRoutes.some((p) => pathname.startsWith(p))) return true;
-	if (import.meta.env.DEV && DEV_PUBLIC_API_EXACT.has(exactPathname)) return true;
+	if (import.meta.env.DEV && devServer && DEV_PUBLIC_API_EXACT.has(exactPathname)) return true;
 	return false;
 }
 
@@ -255,7 +257,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			}
 		}
 		const response = await next();
-		if (!import.meta.env.DEV) {
+		if (!(import.meta.env.DEV && devServer)) {
 			response.headers.set(
 				"Content-Security-Policy",
 				buildEmDashCsp(
@@ -331,7 +333,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		if (scopeError) return scopeError;
 
 		const response = await next();
-		if (!import.meta.env.DEV) {
+		if (!(import.meta.env.DEV && devServer)) {
 			response.headers.set(
 				"Content-Security-Policy",
 				buildEmDashCsp(
@@ -348,8 +350,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	const response = await handleEmDashAuth(context, next);
 
-	// Set strict CSP on all /_emdash responses (prod only)
-	if (!import.meta.env.DEV) {
+	// Set strict CSP on all /_emdash responses, except under `astro dev`
+	if (!(import.meta.env.DEV && devServer)) {
 		response.headers.set(
 			"Content-Security-Policy",
 			buildEmDashCsp(
@@ -393,8 +395,8 @@ async function handleEmDashAuth(
 	const authMode = getAuthMode(emdash.config);
 
 	if (authMode.type === "external") {
-		// In dev mode, fall back to passkey auth since external JWT won't be present
-		if (import.meta.env.DEV) {
+		// Under `astro dev`, fall back to passkey auth since external JWT won't be present
+		if (import.meta.env.DEV && devServer) {
 			if (isPublicAdminRoute) {
 				return next();
 			}
@@ -460,7 +462,7 @@ async function handlePluginRouteAuth(
 	if (
 		emdash &&
 		authMode.type === "external" &&
-		!import.meta.env.DEV &&
+		!(import.meta.env.DEV && devServer) &&
 		!isPublicPluginApiRoute(url.pathname, emdash)
 	) {
 		return handleExternalAuth(context, next, emdash, authMode, true);

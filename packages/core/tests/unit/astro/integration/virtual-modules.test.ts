@@ -254,6 +254,28 @@ describe("createVirtualModulesPlugin scheduler wiring", () => {
 		expect(Number(/buildTime = (\d+)/.exec(first)?.[1])).toBeGreaterThan(0);
 	});
 
+	it("marks the build module as `devServer` from the Astro command, whatever Vite resolves", () => {
+		const options = {
+			serializableConfig: {},
+			resolvedConfig: {},
+			pluginDescriptors: [],
+			astroConfig: {},
+		} as unknown as VitePluginOptions;
+
+		// `astro build` starts a temporary Vite dev server with the same plugins.
+		const build = createVirtualModulesPlugin(options, false);
+		callHook(build.configResolved, { command: "serve" });
+		expect(callHook<string>(build.load, RESOLVED_VIRTUAL_BUILD_ID)).toContain(
+			"export const devServer = false;",
+		);
+
+		const dev = createVirtualModulesPlugin(options, true);
+		callHook(dev.configResolved, { command: "serve" });
+		expect(callHook<string>(dev.load, RESOLVED_VIRTUAL_BUILD_ID)).toContain(
+			"export const devServer = true;",
+		);
+	});
+
 	it("re-exports the image endpoint the adapter configured before EmDash wrapped it", () => {
 		const plugin = createVirtualModulesPlugin({
 			serializableConfig: {},

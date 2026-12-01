@@ -31,7 +31,9 @@ const virtualStubs: Record<string, string> = {
 	"virtual:emdash/env": "export const env = undefined;",
 	// Nothing was built under test, so there is no build dimension to fold
 	// into cache validators. Tests that need one still `vi.mock(...)`.
-	"virtual:emdash/build": "export const buildTime = 0;",
+	// `devServer` is true so dev-only route handlers stay reachable, matching
+	// Vitest's default `import.meta.env.DEV`.
+	"virtual:emdash/build": "export const buildTime = 0; export const devServer = true;",
 };
 
 export default defineConfig({

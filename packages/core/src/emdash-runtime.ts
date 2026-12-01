@@ -19,6 +19,7 @@ import {
 } from "@emdash-cms/blocks/server";
 import { isJsonPostRouteContract } from "@emdash-cms/plugin-types";
 import { Kysely, type Dialect } from "kysely";
+import { devServer } from "virtual:emdash/build";
 import virtualConfig from "virtual:emdash/config";
 import { z } from "zod";
 
@@ -2826,11 +2827,12 @@ export class EmDashRuntime {
 		// configuredPlugins list (for route dispatch).
 		const bypassedPluginsList: ResolvedPlugin[] = [];
 
-		// In dev mode, register a built-in console email provider.
+		// Under `astro dev`, register a built-in console email provider.
 		// It participates in exclusive hook resolution like any other plugin —
 		// auto-selected when it's the sole provider, overridden when a real one is configured.
-		// Gated by import.meta.env.DEV to prevent silent email loss in production.
-		if (import.meta.env.DEV) {
+		// Built output never registers it, whatever NODE_ENV the build had, so
+		// email is not silently dropped in a deployment.
+		if (import.meta.env.DEV && devServer) {
 			try {
 				const devConsolePlugin = definePlugin({
 					id: DEV_CONSOLE_EMAIL_PLUGIN_ID,
