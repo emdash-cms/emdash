@@ -188,15 +188,21 @@ function resolveToolbarMessage(messages: Messages, descriptor: MessageDescriptor
 }
 
 const ICU_PLURAL_RE = /^\{\s*\w+\s*,\s*plural\s*,(.*)\}$/s;
-const ICU_PLURAL_FORM_RE = /\s*(=\d+|[a-z]+)\s*\{([^{}]*)\}/gy;
 const EXACT_COUNT_RE = /^\d+$/;
 
 /** The forms of an ICU plural message whose forms hold only text and `#`. */
 function icuCountForms(message: string): Record<string, string> {
 	const [, cases = ""] = ICU_PLURAL_RE.exec(message) ?? [];
 	const forms: Record<string, string> = {};
-	for (const [, key = "", text = ""] of cases.matchAll(ICU_PLURAL_FORM_RE)) {
+	let at = 0;
+	while (cases.slice(at).trim()) {
+		const open = cases.indexOf("{", at);
+		const close = cases.indexOf("}", open);
+		const key = cases.slice(at, open).trim();
+		const text = cases.slice(open + 1, close);
+		if (open === -1 || close === -1 || !key || text.includes("{")) return {};
 		forms[key] = text.replaceAll("#", "{count}");
+		at = close + 1;
 	}
 	return forms;
 }

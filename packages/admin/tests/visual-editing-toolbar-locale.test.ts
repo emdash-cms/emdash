@@ -200,4 +200,20 @@ describe("visual editing toolbar localization", () => {
 			forms: { one: "Show {count} more reply", other: "Show {count} more replies" },
 		});
 	});
+
+	it("reads a count label kept as ICU text, and counts in English when it holds more than text", () => {
+		const text = "{count, plural, =0 {Nada} one {Ver # respuesta} other {Ver # respuestas}}";
+		expect(
+			translateVisualEditingToolbarLabels({ "visualEditing.showMoreReplies": text }, "es")
+				.showMoreReplies,
+		).toEqual({
+			locale: "es",
+			forms: { "=0": "Nada", one: "Ver {count} respuesta", other: "Ver {count} respuestas" },
+		});
+		const nested = "{count, plural, one {{who} #} other {# {who}}}";
+		expect(
+			translateVisualEditingToolbarLabels({ "visualEditing.showMoreReplies": nested }, "es")
+				.showMoreReplies.locale,
+		).toBe("en");
+	});
 });
