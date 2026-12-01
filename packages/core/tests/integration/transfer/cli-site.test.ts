@@ -5,12 +5,14 @@
  * site.
  */
 
+import { execFile } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve as resolvePath } from "node:path";
 import { Readable, Writable } from "node:stream";
+import { promisify } from "node:util";
 
 import { Role } from "@emdash-cms/auth";
 import { runCommand } from "citty";
@@ -115,6 +117,7 @@ interface Site {
 	db: Kysely<Database>;
 	storage: MemoryStorage;
 	tokenScopes: string[];
+	rejectImportAdvance?: boolean;
 	server: Server;
 	url: string;
 	requests: Array<{ method: string; path: string; status: number }>;
@@ -139,6 +142,17 @@ async function serve(db: Kysely<Database>, storage: MemoryStorage): Promise<Site
 			response = Response.json(
 				{ error: { code: "NOT_FOUND", message: "Not found" } },
 				{ status: 404 },
+			);
+		} else if (
+			site.rejectImportAdvance &&
+			method === "POST" &&
+			url.pathname.includes("/imports/") &&
+			url.pathname.endsWith("/advance")
+		) {
+			req.resume();
+			response = Response.json(
+				{ error: { code: "INVALID_TOKEN", message: "Invalid access token" } },
+				{ status: 401 },
 			);
 		} else {
 			const params = Object.fromEntries(
@@ -774,6 +788,33 @@ describe("emdash site", () => {
 				operation: { state: string; stage: string };
 			};
 			expect(statusBody.operation).toMatchObject({ state: "planned", stage: "reserve" });
+
+			target.rejectImportAdvance = true;
+			const builtCli = promisify(execFile);
+			const failedResume = await builtCli(
+				process.execPath,
+				[
+					resolvePath(import.meta.dirname, "../../../dist/cli/index.mjs"),
+					"site",
+					"import",
+					"resume",
+					plan.operationId,
+					...cliTarget,
+				],
+				{ encoding: "utf8" },
+			).then(
+				(result) => ({ code: 0, stdout: result.stdout }),
+				(error: { code?: number; stdout?: string }) => error,
+			);
+			expect(failedResume.code).toBe(1);
+			expect(JSON.parse(failedResume.stdout ?? "").error.message).toContain("emdash login");
+			expect(JSON.parse(failedResume.stdout ?? "")).toMatchObject({
+				error: {
+					code: "INVALID_TOKEN",
+					message: expect.stringContaining(`emdash site import resume ${plan.operationId}`),
+				},
+			});
+			target.rejectImportAdvance = false;
 
 			const resumed = await runCli(["import", "resume", plan.operationId, ...cliTarget]);
 			expect(resumed.exitCode).toBe(0);
