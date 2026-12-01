@@ -61,7 +61,6 @@ export interface VisualEditingToolbarLabels {
 	unknownUser: string;
 	unnamedUser: string;
 	onField: string;
-	onQuote: string;
 	onBlock: string;
 	commentsLoadFailed: string;
 	commentActionFailed: string;
@@ -138,7 +137,6 @@ const TOOLBAR_MESSAGES = {
 	unknownUser: msg({ id: "visualEditing.unknownUser", message: "Unknown user" }),
 	unnamedUser: msg({ id: "visualEditing.unnamedUser", message: "Unnamed user" }),
 	onField: msg({ id: "visualEditing.onField", message: "On {field}" }),
-	onQuote: msg({ id: "visualEditing.onQuote", message: "On “{quote}”" }),
 	onBlock: msg({ id: "visualEditing.onBlock", message: "On a block" }),
 	commentsLoadFailed: msg({
 		id: "visualEditing.commentsLoadFailedReload",
@@ -288,7 +286,6 @@ export function translateVisualEditingToolbarLabels(
 		unknownUser: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.unknownUser),
 		unnamedUser: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.unnamedUser),
 		onField: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.onField),
-		onQuote: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.onQuote),
 		onBlock: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.onBlock),
 		commentsLoadFailed: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.commentsLoadFailed),
 		commentActionFailed: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.commentActionFailed),

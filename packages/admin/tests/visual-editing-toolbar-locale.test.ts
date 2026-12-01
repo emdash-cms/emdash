@@ -62,7 +62,6 @@ describe("visual editing toolbar localization", () => {
 			"visualEditing.unknownUser": ["Usuario desconocido"],
 			"visualEditing.unnamedUser": ["Usuario sin nombre"],
 			"visualEditing.onField": ["En ", ["field"]],
-			"visualEditing.onQuote": ["Sobre «", ["quote"], "»"],
 			"visualEditing.onBlock": ["Sobre un bloque"],
 			"visualEditing.commentsLoadFailedReload": [
 				"No se pudieron cargar los comentarios. Recarga la página para volver a intentarlo.",
@@ -139,7 +138,6 @@ describe("visual editing toolbar localization", () => {
 			unknownUser: "Usuario desconocido",
 			unnamedUser: "Usuario sin nombre",
 			onField: "En {field}",
-			onQuote: "Sobre «{quote}»",
 			onBlock: "Sobre un bloque",
 			commentsLoadFailed:
 				"No se pudieron cargar los comentarios. Recarga la página para volver a intentarlo.",

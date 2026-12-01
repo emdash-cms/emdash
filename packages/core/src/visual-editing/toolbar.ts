@@ -74,7 +74,6 @@ export interface ToolbarLabels {
 	unknownUser: string;
 	unnamedUser: string;
 	onField: string;
-	onQuote: string;
 	onBlock: string;
 	commentsLoadFailed: string;
 	commentActionFailed: string;
