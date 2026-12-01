@@ -62,6 +62,7 @@ import type {
 	TaxonomyAccessWithWrite,
 } from "emdash";
 import { createKVAccess, withTransaction } from "emdash/internal/plugins/host";
+import { isRouteCachedMedia } from "emdash/media/image-endpoint";
 import type { Kysely } from "kysely";
 
 const CONTENT_CREATE_ERROR_CODES = new Set([
@@ -182,6 +183,7 @@ export interface BridgeHandlerOptions {
 	secretRedactor?: PluginSecretRedactor;
 	i18nConfig?: I18nConfig | null;
 	siteInfo?: SiteInfo;
+	basePath?: string;
 	db: Kysely<Database>;
 	/**
 	 * Called immediately before a content write; it throws to refuse the
@@ -818,7 +820,9 @@ async function dispatch(
 			);
 		case "media/delete":
 			requireCapability(opts, "media:write");
-			return mediaDelete(db, requireString(body, "id"), opts.storage);
+			return mediaDelete(db, requireString(body, "id"), opts.storage, (storageKey) =>
+				invalidateMediaCache(opts, pluginId, storageKey, optionalString(body, "invocationId")),
+			);
 
 		// ── HTTP ────────────────────────────────────────────────────────
 		case "http/fetch":
@@ -1320,6 +1324,15 @@ async function guardedContentWrite<T>(
 	return result;
 }
 
+async function invalidateMediaCache(
+	opts: BridgeHandlerOptions,
+	pluginId: string,
+	storageKey: string,
+	invocationId: string | undefined,
+): Promise<void> {
+	await opts.contentActions?.()?.invalidateMedia?.(pluginId, storageKey, invocationId);
+}
+
 function requireContentActions(opts: BridgeHandlerOptions): ContentActionCallbacks {
 	const actions = opts.contentActions?.();
 	if (!actions) throw new Error("Content actions are not configured");
@@ -1697,6 +1710,7 @@ async function contentList(
 function contentAccess(opts: BridgeHandlerOptions) {
 	return createContentAccess(opts.db, {
 		site: opts.siteInfo,
+		basePath: opts.basePath,
 		revisions: opts.capabilities.includes("content:revisions:read"),
 	});
 }
@@ -2074,12 +2088,13 @@ async function mediaDelete(
 	db: Kysely<Database>,
 	id: string,
 	storage?: BridgeStorage | null,
+	invalidateMedia?: (storageKey: string) => Promise<void>,
 ): Promise<boolean> {
 	// Look up storage key before deleting
 	const media = await db
 		.selectFrom("media")
 		.where("id", "=", id)
-		.select("storage_key")
+		.select(["storage_key", "mime_type"])
 		.executeTakeFirst();
 
 	if (!media) return false;
@@ -2091,10 +2106,15 @@ async function mediaDelete(
 	// the DB row is already deleted and the orphan cleanup cron will
 	// catch it. Matches the Cloudflare bridge's behavior.
 	if (storage && media.storage_key) {
+		let storageDeleted = false;
 		try {
 			await storage.delete(media.storage_key);
+			storageDeleted = true;
 		} catch (error) {
 			console.warn(`[bridge] Failed to delete storage object ${media.storage_key}:`, error);
+		}
+		if (storageDeleted && isRouteCachedMedia(media.storage_key, media.mime_type)) {
+			await invalidateMedia?.(media.storage_key);
 		}
 	}
 
