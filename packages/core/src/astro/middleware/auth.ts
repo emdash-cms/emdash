@@ -60,6 +60,8 @@ declare global {
 		interface SessionData {
 			user: { id: string };
 			hasSeenWelcome: boolean;
+			/** CSRF token for the OAuth consent form at /_emdash/oauth/authorize, and the user it was issued to. */
+			oauthConsentCsrf: { token: string; userId: string };
 		}
 	}
 }
@@ -329,7 +331,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	// Skip for token-authenticated requests (tokens aren't ambient credentials).
 	// Browsers block cross-origin custom headers, so this prevents CSRF without tokens.
 	// OAuth authorize consent is exempt: it's a standard HTML form POST that can't
-	// include custom headers. The consent flow is protected by session + single-use codes.
+	// include custom headers. The route checks the form's Origin header instead.
 	const isOAuthConsent = url.pathname.startsWith("/_emdash/oauth/authorize");
 	if (
 		isApiRoute &&
