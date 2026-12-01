@@ -610,6 +610,7 @@ export function MediaUsageSettings() {
 				occurredAt: lastFailure.occurredAt,
 				retryAt: null,
 				errorId: lastFailure.errorId,
+				retriesAutomatically: progressRequestError,
 			}
 		: progressErrorAt
 			? {
@@ -617,6 +618,7 @@ export function MediaUsageSettings() {
 					occurredAt: progressErrorAt,
 					retryAt: null,
 					errorId: progressErrorId,
+					retriesAutomatically: true,
 				}
 			: storedFailure
 				? {
@@ -703,6 +705,7 @@ export function MediaUsageSettings() {
 				totalCollections={totalCollections}
 				lastCompletedAt={lastCompletedAt}
 				attentionDetail={attentionDetail}
+				showStats={activation.state === "active"}
 				tracking={activation.state !== "expanded" && activation.state !== "deactivating"}
 				trackingDisabled={
 					activationReadError ||

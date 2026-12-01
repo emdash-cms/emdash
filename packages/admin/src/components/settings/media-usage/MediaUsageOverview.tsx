@@ -87,6 +87,8 @@ export interface MediaUsageOverviewProps {
 	lastCompletedAt: string | null;
 	/** What needs attention, such as the collection that couldn't finish. */
 	attentionDetail: string | null;
+	/** Counts only mean something while tracking is on. */
+	showStats: boolean;
 	tracking: boolean;
 	trackingDisabled: boolean;
 	onTrackingChange: (checked: boolean) => void;
@@ -103,6 +105,7 @@ export function MediaUsageOverview({
 	totalCollections,
 	lastCompletedAt,
 	attentionDetail,
+	showStats,
 	tracking,
 	trackingDisabled,
 	onTrackingChange,
@@ -201,7 +204,7 @@ export function MediaUsageOverview({
 					</div>
 				</div>
 			</div>
-			{state === "off" || state === "turning_off" || state === "setting_up" ? null : (
+			{!showStats ? null : (
 				<dl className="grid grid-cols-3 divide-x divide-kumo-line border-t border-kumo-line">
 					<Stat label={t`Entries indexed`}>
 						{entries === null || indexed === null ? (

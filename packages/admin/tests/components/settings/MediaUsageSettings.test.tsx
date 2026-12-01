@@ -1299,9 +1299,11 @@ describe("MediaUsageSettings", () => {
 
 		await expect.element(screen.getByRole("heading", { name: "Needs attention" })).toBeVisible();
 		await expect.element(screen.getByText("Turning off couldn’t finish.")).toBeVisible();
+		expect(screen.getByText("Entries indexed", { exact: true }).query()).toBeNull();
 		await userEvent.click(screen.getByRole("button", { name: "Details", exact: true }));
 		const dialog = screen.getByRole("dialog", { name: "Turning off couldn’t finish" });
 		await expect.element(dialog.getByText("01JTURNOFF")).toBeVisible();
+		await expect.element(dialog.getByText("Within a minute")).toBeVisible();
 
 		const retryNow = dialog.getByRole("button", { name: "Retry now" });
 		retryNow.element().focus();

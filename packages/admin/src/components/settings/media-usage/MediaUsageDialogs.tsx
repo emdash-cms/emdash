@@ -124,6 +124,8 @@ export function TrackingDialog({
 /** A stored error, with the ID logged alongside it when there is one. */
 export interface MediaUsageDisplayError extends MediaUsageCollectionError {
 	errorId: string | null;
+	/** The page tries again by itself, so no retry time is stored. */
+	retriesAutomatically?: boolean;
 }
 
 export interface MediaUsageErrorDetails {
@@ -176,6 +178,8 @@ export function ErrorDetailsDialog({
 								<bdi>
 									{formatDate(error.retryAt, i18n.locale, { hour: "numeric", minute: "2-digit" })}
 								</bdi>
+							) : error.retriesAutomatically ? (
+								t`Within a minute`
 							) : (
 								t`When you retry`
 							)}
