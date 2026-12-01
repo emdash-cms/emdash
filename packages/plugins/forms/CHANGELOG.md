@@ -1,5 +1,21 @@
 # @emdash-cms/plugin-forms
 
+## 0.2.15
+
+### Patch Changes
+
+- [#5127](https://github.com/emdash-cms/emdash/pull/5127) [`8c1bf8b`](https://github.com/emdash-cms/emdash/commit/8c1bf8bd1b684d2c83eb42bc5c5ccb1d509dbb9d) Thanks [@ascorbic](https://github.com/ascorbic)! - Fixes form changes and submission counts overwriting each other. Recording a submission, deleting one and the retention cleanup now write only the form's submission counters, so a form paused, edited or deleted while a submission is being processed stays that way. Saving a form now writes only the fields it edits, so it no longer resets the submission count, and it returns not found instead of recreating a form that was deleted while the save was in progress. The submission count is recalculated from the stored submissions each time, which also corrects a count that was already wrong. The plugin now requires `emdash` 0.38.0 or later.
+
+## 0.2.14
+
+### Patch Changes
+
+- [#4940](https://github.com/emdash-cms/emdash/pull/4940) [`a570e5d`](https://github.com/emdash-cms/emdash/commit/a570e5d8b6bcac947483ba01ffa61fbb8c34ebc5) Thanks [@khoinguyenpham04](https://github.com/khoinguyenpham04)! - Updates `@cloudflare/kumo` to 2.19.0. These packages now require exactly `@cloudflare/kumo@2.19.0`, so sites and plugins that install Kumo themselves should upgrade to that version to match the admin's prebuilt styles. Update `emdash` and the Forms, Field Kit, AI Moderation and AI Search plugins together, since their earlier releases require Kumo 2.15.0.
+  
+  In the admin, date pickers use Kumo's refreshed day and month buttons, and button labels are vertically centred.
+  
+  Plugin admin pages built with Kumo may need changes for `Radio.Group` tests, `DatePicker` style overrides and `Dialog` maximum heights. [Upgrade to Kumo 2.19](https://docs.emdashcms.com/plugins/creating-native-plugins/distributing/#upgrade-to-kumo-219) describes each change, and [Match the admin's Kumo version](https://docs.emdashcms.com/plugins/creating-native-plugins/distributing/#match-the-admins-kumo-version) explains how a plugin pins Kumo.
+
 ## 0.2.13
 
 ### Patch Changes

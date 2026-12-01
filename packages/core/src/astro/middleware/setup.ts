@@ -14,12 +14,14 @@
 
 import { defineMiddleware } from "astro:middleware";
 
+import { stripBasePath } from "../../api/public-url.js";
 import { getAuthMode } from "../../auth/mode.js";
 
 export const onRequest = defineMiddleware(async (context, next) => {
 	// Only check setup on admin routes (but not the setup page itself)
-	const isAdminRoute = context.url.pathname.startsWith("/_emdash/admin");
-	const isSetupRoute = context.url.pathname.startsWith("/_emdash/admin/setup");
+	const pathname = stripBasePath(context.url.pathname);
+	const isAdminRoute = pathname.startsWith("/_emdash/admin");
+	const isSetupRoute = pathname.startsWith("/_emdash/admin/setup");
 
 	if (isAdminRoute && !isSetupRoute) {
 		// Check if setup is complete
