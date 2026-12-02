@@ -2188,13 +2188,13 @@ export function ContentEditor({
 			references?: Record<string, string[]>;
 		} = {
 			data: formDataRef.current,
-			slug: slugRef.current || undefined,
+			slug: isNew && !slugTouched ? undefined : slugRef.current || undefined,
 		};
 		if (isNew || bylinesTouched) payload.bylines = activeBylines;
 		const references = buildReferencesPayload(referenceStateRef.current);
 		if (references) payload.references = references;
 		return payload;
-	}, [activeBylines, bylinesTouched, isNew]);
+	}, [activeBylines, bylinesTouched, isNew, slugTouched]);
 	/**
 	 * Records `payload` as the save being sent and returns what `markSaved`
 	 * takes once it succeeds.
