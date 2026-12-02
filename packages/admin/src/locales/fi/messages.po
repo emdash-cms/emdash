@@ -3456,7 +3456,7 @@ msgstr "Valitse päivämäärä, jona tämä kohde näkyy julkaistuna."
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:261
 msgid "Choose the same package file again to finish uploading it."
-msgstr "Valitse sama pakettitiedosto uudelleen, jotta sen lataus valmistuu."
+msgstr "Valitse sama pakettitiedosto uudelleen, jotta sen lähetys valmistuu."
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:187
 msgid "Choose Touch ID or another available credential manager, then confirm with your fingerprint or Mac password."
@@ -11126,7 +11126,7 @@ msgstr "Sivustolla"
 
 #: packages/admin/src/components/SetupWizard.tsx:180
 msgid "Once setup is done, upload a .emdash package exported from another EmDash site."
-msgstr "Kun käyttöönotto on valmis, lataa toisesta EmDash-sivustosta viety .emdash-paketti."
+msgstr "Kun käyttöönotto on valmis, lähetä toisesta EmDash-sivustosta viety .emdash-paketti."
 
 #: packages/admin/src/components/RelationForm.tsx:409
 #: packages/admin/src/components/RelationForm.tsx:419
@@ -11152,11 +11152,11 @@ msgstr "Vain kuva- ja tiedostokentät, muotoillun tekstin kuvat ja sivuston aset
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:246
 #: packages/admin/src/components/media/ImageDropTarget.tsx:60
 msgid "Only image files can be uploaded here."
-msgstr "Tänne voi ladata vain kuvatiedostoja."
+msgstr "Tänne voi lähettää vain kuvatiedostoja."
 
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:245
 msgid "Only images and videos can be uploaded here."
-msgstr "Tänne voi ladata vain kuvia ja videoita."
+msgstr "Tänne voi lähettää vain kuvia ja videoita."
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:139
 msgid "Only the listed MIME types will be accepted for this field."
@@ -16568,7 +16568,7 @@ msgstr "Kumoa"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:164
 msgid "Unfinished media uploads were left out"
-msgstr "Keskeneräiset medialataukset jätettiin pois"
+msgstr "Keskeneräiset medialähetykset jätettiin pois"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:202
 #: packages/admin/src/components/PluginManager.tsx:720
@@ -16846,7 +16846,7 @@ msgstr "Lähetä kuva ja aloita"
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:63
 msgid "Upload and delete media"
-msgstr "Lataa ja poista mediaa"
+msgstr "Lähetä ja poista mediaa"
 
 #: packages/admin/src/lib/api/marketplace.ts:440
 #: packages/admin/src/lib/api/marketplace.ts:452
@@ -16884,7 +16884,7 @@ msgstr "Lähetä kuvia, videoita ja asiakirjoja, jotta uudelleenkäytettävät a
 
 #: packages/admin/src/components/Dashboard.tsx:479
 msgid "Upload Media"
-msgstr "Lataa media"
+msgstr "Lähetä media"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1069
 msgid "Upload media to keep reusable assets in one place."
@@ -16892,15 +16892,15 @@ msgstr "Lähetä mediaa, jotta uudelleenkäytettävät aineistot pysyvät yhdess
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:258
 msgid "Upload not finished"
-msgstr "Lataus kesken"
+msgstr "Lähetys kesken"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:2567
 msgid "Upload or choose a video"
-msgstr "Lataa tai valitse video"
+msgstr "Lähetä tai valitse video"
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:108
 msgid "Upload site packages and check whether they can be imported. Admin includes this; choose it instead of Admin to give an agent narrower access."
-msgstr "Lataa sivustopaketteja ja tarkista, voidaanko ne tuoda. Pääkäyttäjän oikeudet sisältävät tämän. Valitse tämä pääkäyttäjän sijaan, jotta agentille annetaan suppeammat oikeudet."
+msgstr "Lähetä sivustopaketteja ja tarkista, voidaanko ne tuoda. Pääkäyttäjän oikeudet sisältävät tämän. Valitse tämä pääkäyttäjän sijaan, jotta agentille annetaan suppeammat oikeudet."
 
 #. placeholder {0}: activeProviderInfo?.name || t`Library`
 #: packages/admin/src/components/MediaLibrary.tsx:724
@@ -16917,7 +16917,7 @@ msgstr "Lähetä WordPress-vientitiedosto"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:424
 msgid "Uploaded"
-msgstr "Ladattu"
+msgstr "Lähetetty"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1359
 msgid "Uploaded:"
@@ -16938,15 +16938,15 @@ msgstr "Lähetetään {filename}…"
 #: packages/admin/src/components/media/ImageDropTarget.tsx:147
 #: packages/admin/src/components/media/ImageDropTarget.tsx:160
 msgid "Uploading image…"
-msgstr "Kuvaa ladataan…"
+msgstr "Lähetetään kuvaa…"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:416
 msgid "Uploading the package"
-msgstr "Ladataan pakettia"
+msgstr "Lähetetään pakettia"
 
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:125
 msgid "Uploading video…"
-msgstr "Videota ladataan…"
+msgstr "Lähetetään videota…"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:57
 #: packages/admin/src/components/FieldEditor.tsx:741
@@ -17276,7 +17276,7 @@ msgstr "{0}:n videosoitin"
 
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:262
 msgid "Video upload failed. Try again."
-msgstr "Videon lataus epäonnistui. Yritä uudelleen."
+msgstr "Videon lähetys epäonnistui. Yritä uudelleen."
 
 #: packages/admin/src/components/Settings.tsx:121
 msgid "View email provider status and send test emails"
