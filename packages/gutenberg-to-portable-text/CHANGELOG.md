@@ -1,5 +1,15 @@
 # @emdash-cms/gutenberg-to-portable-text
 
+## 1.7.0
+
+### Patch Changes
+
+- [#5211](https://github.com/emdash-cms/emdash/pull/5211) [`acff8d2`](https://github.com/emdash-cms/emdash/commit/acff8d27548aa8179a361506427d1be32a99a01a) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes WordPress imports dropping the summary text from Details blocks with nested content. Summaries now become editable paragraphs before their answers, preserving inline formatting, links, and line breaks. Details blocks without nested Gutenberg blocks remain HTML blocks.
+
+## 1.6.0
+
+No changes in this release.
+
 ## 1.5.0
 
 ### Patch Changes

@@ -238,6 +238,10 @@ interface RunContext {
 	del: Record<DeletionClass, Set<string>>;
 	indirect: Indirect[];
 	kindOf: Map<string, ItemKind>;
+	/** Text nodes y-tiptap deleted while writing, though their elements stayed. */
+	textNodesDeleted: Set<string>;
+	/** Each character y-tiptap copied out of such a text node, to the one it copied. */
+	copiedFrom: Map<string, string>;
 	applies: number;
 	staleAfterApply: number;
 	staleClient: boolean[];
@@ -271,6 +275,8 @@ function createContext(): RunContext {
 		del: { local: new Set(), schema: new Set(), remote: new Set(), other: new Set() },
 		indirect: [],
 		kindOf: new Map(),
+		textNodesDeleted: new Set(),
+		copiedFrom: new Map(),
 		applies: 0,
 		staleAfterApply: 0,
 		staleClient: Array.from<boolean>({ length: CLIENTS }).fill(false),
@@ -379,6 +385,7 @@ function recordDeletions(ctx: RunContext, tr: Y.Transaction, client: number) {
 					: "other";
 	const stale = cls === "local" && ctx.staleClient[client];
 	const { atoms } = sharedState();
+	const textNodes: Y.XmlText[] = [];
 	Y.iterateDeletedStructs(tr, tr.deleteSet, (struct) => {
 		if (!(struct instanceof Y.Item)) return;
 		const content = struct.content;
@@ -396,6 +403,11 @@ function recordDeletions(ctx: RunContext, tr: Y.Transaction, client: number) {
 		} else if (content instanceof Y.ContentType && content.type instanceof Y.XmlText) {
 			kind = "el";
 			keys = [idKey(struct.id)];
+			const parent = struct.parent;
+			if (cls === "local" && parent instanceof Y.XmlElement && !parent._item?.deleted) {
+				ctx.textNodesDeleted.add(keys[0]!);
+				textNodes.push(content.type);
+			}
 		} else {
 			return;
 		}
@@ -416,7 +428,59 @@ function recordDeletions(ctx: RunContext, tr: Y.Transaction, client: number) {
 			ctx.indirect.push({ keys, kind, ancestors, cls, client });
 		}
 	});
+	if (textNodes.length > 0) recordCopies(ctx, tr, textNodes);
 	if (stale) ctx.staleWrites++;
+}
+
+interface Char {
+	key: string;
+	char: string;
+}
+
+function charsOf(text: Y.XmlText, include: (item: Y.Item) => boolean): Char[] {
+	const out: Char[] = [];
+	for (let item = text._start; item; item = item.right) {
+		if (!(item.content instanceof Y.ContentString) || !include(item)) continue;
+		const { str } = item.content;
+		for (let i = 0; i < str.length; i++) {
+			out.push({ key: `${item.id.client}:${item.id.clock + i}`, char: str[i]! });
+		}
+	}
+	return out;
+}
+
+/**
+ * Pairs the characters of each deleted text node with the characters the same
+ * write inserted into the text nodes left in its element, in order, so copies
+ * two clients make of the same text can be found.
+ */
+function recordCopies(ctx: RunContext, tr: Y.Transaction, deleted: Y.XmlText[]) {
+	const { clientID } = tr.doc;
+	const clock = tr.beforeState.get(clientID) ?? 0;
+	const added = (item: Y.Item) =>
+		!item.deleted && item.id.client === clientID && item.id.clock >= clock;
+	for (const parent of new Set(deleted.map((text) => text.parent as Y.XmlElement))) {
+		const inserted: Char[] = [];
+		const removed: Char[][] = [];
+		for (let item = parent._start; item; item = item.right) {
+			const type = item.content instanceof Y.ContentType ? item.content.type : null;
+			if (!(type instanceof Y.XmlText)) continue;
+			if (deleted.includes(type)) {
+				removed.push(charsOf(type, (char) => Y.isDeleted(tr.deleteSet, char.id)));
+			} else if (!item.deleted) {
+				inserted.push(...charsOf(type, added));
+			}
+		}
+		let next = 0;
+		for (const original of removed) {
+			for (const char of original) {
+				while (next < inserted.length && inserted[next]!.char !== char.char) next++;
+				if (next === inserted.length) break;
+				ctx.copiedFrom.set(inserted[next]!.key, char.key);
+				next++;
+			}
+		}
+	}
 }
 
 function attachDetectors(ctx: RunContext, doc: Y.Doc, client: number) {
@@ -1128,8 +1192,19 @@ function runScript(script: readonly ScriptEvent[], outsideWrite?: OutsideWrite):
 	} finally {
 		current = null;
 		for (const client of clients) destroyClient(client);
+		forgetWrappings();
 	}
 	return { ctx, setupDeletions, converged, check };
+}
+
+/**
+ * Every schema's leaf node types share one empty content match, which caches each node type it is
+ * asked to wrap. Joining a block to an atom asks it with the editor's own node types, and those keep
+ * the editor and its document alive, so without this each run would keep its three editors.
+ */
+function forgetWrappings() {
+	const leaf = Object.values(sharedState().schema.nodes).find((type) => type.isLeaf);
+	if (leaf) (leaf.contentMatch as unknown as { wrapCache: unknown[] }).wrapCache.length = 0;
 }
 
 export interface Losses {
@@ -1139,6 +1214,7 @@ export interface Losses {
 	schemaLateAtoms: number;
 	mergeLateChars: number;
 	mergeLateAtoms: number;
+	textNodeLateChars: number;
 	ancestorReplacedChars: number;
 	ancestorReplacedAtoms: number;
 	unexplainedChars: number;
@@ -1152,6 +1228,7 @@ const noLosses = (): Losses => ({
 	schemaLateAtoms: 0,
 	mergeLateChars: 0,
 	mergeLateAtoms: 0,
+	textNodeLateChars: 0,
 	ancestorReplacedChars: 0,
 	ancestorReplacedAtoms: 0,
 	unexplainedChars: 0,
@@ -1166,6 +1243,7 @@ const lostItems = (losses: Losses) =>
 	losses.schemaLateAtoms +
 	losses.mergeLateChars +
 	losses.mergeLateAtoms +
+	losses.textNodeLateChars +
 	losses.unexplainedChars +
 	losses.unexplainedAtoms;
 
@@ -1173,8 +1251,10 @@ const lostItems = (losses: Losses) =>
  * Classifies every character and atom any replica deleted. Deleted directly
  * by y-tiptap for a schema reason, deleted with an element y-tiptap deleted
  * for one (including content another client added to it later), deleted with
- * a text node y-tiptap merged into its neighbor, deleted because a concurrent
- * edit replaced an ancestor (standard Yjs semantics), or unexplained.
+ * a text node y-tiptap merged into its neighbor, deleted with a text node
+ * y-tiptap deleted while writing though its element stayed, deleted because a
+ * concurrent edit replaced an ancestor (standard Yjs semantics), or
+ * unexplained.
  */
 function classify(ctx: RunContext): Losses {
 	const { local, schema, other } = ctx.del;
@@ -1190,11 +1270,16 @@ function classify(ctx: RunContext): Losses {
 	for (const record of ctx.indirect) {
 		if (record.kind === "el") continue;
 		const text = record.kind === "text";
+		const inDeletedTextNode = record.ancestors.some((ancestor) =>
+			ctx.textNodesDeleted.has(ancestor),
+		);
 		for (const key of record.keys) {
 			// y-tiptap copies a text node into its left neighbor before it deletes it.
 			if (local.has(key) || schema.has(key) || seen.has(key) || other.has(key)) continue;
 			seen.add(key);
-			if (record.ancestors.some((ancestor) => local.has(ancestor))) {
+			if (inDeletedTextNode) {
+				out.textNodeLateChars++;
+			} else if (record.ancestors.some((ancestor) => local.has(ancestor))) {
 				if (text) out.ancestorReplacedChars++;
 				else out.ancestorReplacedAtoms++;
 			} else if (record.ancestors.some((ancestor) => schema.has(ancestor))) {
@@ -1212,6 +1297,26 @@ function classify(ctx: RunContext): Losses {
 	return out;
 }
 
+/**
+ * Characters that are in the document more than once because clients each
+ * copied them out of a text node y-tiptap deleted.
+ */
+function countDuplicates(ctx: RunContext): number {
+	const { local, schema, remote, other } = ctx.del;
+	const copies = new Map<string, number>();
+	for (const key of ctx.copiedFrom.keys()) {
+		if (local.has(key) || schema.has(key) || remote.has(key) || other.has(key)) continue;
+		let original = key;
+		for (let source = ctx.copiedFrom.get(original); source; source = ctx.copiedFrom.get(source)) {
+			original = source;
+		}
+		copies.set(original, (copies.get(original) ?? 0) + 1);
+	}
+	let duplicates = 0;
+	for (const count of copies.values()) duplicates += count - 1;
+	return duplicates;
+}
+
 export interface Failure {
 	kind: string;
 	message: string;
@@ -1223,6 +1328,7 @@ export interface RunReport {
 	nonEmptyDeletions: SchemaDeletion[];
 	setupDeletions: number;
 	losses: Losses;
+	duplicatedChars: number;
 	exploded: ExplodedAt | null;
 	appendLoop: AppendLoop | null;
 	converged: boolean | null;
@@ -1267,6 +1373,18 @@ function failuresOf(run: Omit<RunReport, "failures">): Failure[] {
 		failures.push({
 			kind: "text merge loss",
 			message: `text y-tiptap merged away lost ${losses.mergeLateChars} characters and ${losses.mergeLateAtoms} atoms`,
+		});
+	}
+	if (losses.textNodeLateChars > 0) {
+		failures.push({
+			kind: "text node loss",
+			message: `text nodes y-tiptap deleted from elements it kept lost ${losses.textNodeLateChars} characters`,
+		});
+	}
+	if (run.duplicatedChars > 0) {
+		failures.push({
+			kind: "duplicated text",
+			message: `${run.duplicatedChars} characters were copied more than once out of text nodes y-tiptap deleted`,
 		});
 	}
 	if (losses.unexplainedChars + losses.unexplainedAtoms > 0) {
@@ -1336,6 +1454,7 @@ function report(result: RunResult): RunReport {
 		nonEmptyDeletions: schemaDeletions.filter((deletion) => deletion.nonEmpty),
 		setupDeletions: result.setupDeletions.length,
 		losses: classify(ctx),
+		duplicatedChars: countDuplicates(ctx),
 		exploded: ctx.exploded,
 		appendLoop: ctx.appendLoop,
 		converged: ctx.exploded || ctx.appendLoop ? null : result.converged,
@@ -1359,19 +1478,44 @@ function report(result: RunResult): RunReport {
 export const runSeed = (seed: number, edits: number, outsideWrite?: OutsideWrite) =>
 	report(runScript(generateScript(seed, edits), outsideWrite));
 
+/** Watches documents as a run watches its clients' documents, without editors. */
+export function watchDocuments(docs: readonly Y.Doc[]) {
+	const ctx = createContext();
+	docs.forEach((doc, client) => attachDetectors(ctx, doc, client));
+	return {
+		/** Changes a document in a transaction like the ones y-tiptap writes in. */
+		write(doc: Y.Doc, change: () => void) {
+			ctx.local = true;
+			try {
+				doc.transact(change, ySyncPluginKey);
+			} finally {
+				ctx.local = false;
+			}
+		},
+		deliver(from: Y.Doc, to: Y.Doc) {
+			Y.applyUpdate(to, Y.encodeStateAsUpdate(from, Y.encodeStateVector(to)), REMOTE);
+		},
+		report: () => ({ losses: classify(ctx), duplicatedChars: countDuplicates(ctx) }),
+	};
+}
+
+/** Lets the browser run the timers that hold each run's editors, so it can collect them. */
+export const yieldToBrowser = () => new Promise((resolve) => setTimeout(resolve));
+
 /**
  * Drops edits, then deliveries and reconnects, while the run still fails the
  * same way. Ddmin over the edits, then one event at a time.
  */
-export function minimize(
+export async function minimize(
 	script: readonly ScriptEvent[],
 	fails: (run: RunReport) => boolean,
-): { events: ScriptEvent[]; edits: RunReport["editLog"] } {
+): Promise<{ events: ScriptEvent[]; edits: RunReport["editLog"] }> {
 	let cur = [...script];
 	let budget = MINIMIZE_RUNS;
-	const stillFails = (candidate: ScriptEvent[]) => {
+	const stillFails = async (candidate: ScriptEvent[]) => {
 		if (budget <= 0) return false;
 		budget--;
+		await yieldToBrowser();
 		return fails(report(runScript(candidate)));
 	};
 	const editIndexes = () => cur.flatMap((event, index) => (event.t === "edit" ? [index] : []));
@@ -1384,7 +1528,7 @@ export function minimize(
 		for (let start = 0; start < indexes.length; start += chunk) {
 			const drop = new Set(indexes.slice(start, start + chunk));
 			const candidate = cur.filter((_, index) => !drop.has(index));
-			if (stillFails(candidate)) {
+			if (await stillFails(candidate)) {
 				cur = candidate;
 				n = Math.max(n - 1, 2);
 				reduced = true;
@@ -1399,7 +1543,7 @@ export function minimize(
 	for (let i = cur.length - 1; i >= 0; i--) {
 		if (cur[i]!.t === "edit") continue;
 		const candidate = cur.filter((_, index) => index !== i);
-		if (stillFails(candidate)) cur = candidate;
+		if (await stillFails(candidate)) cur = candidate;
 	}
 	return { events: cur, edits: report(runScript(cur)).editLog };
 }
@@ -1418,6 +1562,8 @@ export interface Summary {
 	setupDeletions: number;
 	losses: Losses;
 	runsWithAnyLoss: number;
+	duplicatedChars: number;
+	runsWithDuplicates: number;
 	sizeCapExceeded: number;
 	normalizerLoops: number;
 	notConverged: number;
@@ -1456,6 +1602,8 @@ export function emptySummary(): Summary {
 		setupDeletions: 0,
 		losses: noLosses(),
 		runsWithAnyLoss: 0,
+		duplicatedChars: 0,
+		runsWithDuplicates: 0,
 		sizeCapExceeded: 0,
 		normalizerLoops: 0,
 		notConverged: 0,
@@ -1510,6 +1658,8 @@ export function addToSummary(summary: Summary, seed: number, edits: number, run:
 		summary.losses[name] += run.losses[name];
 	}
 	if (run.nonEmptyDeletions.length > 0 || lostItems(run.losses) > 0) summary.runsWithAnyLoss++;
+	summary.duplicatedChars += run.duplicatedChars;
+	if (run.duplicatedChars > 0) summary.runsWithDuplicates++;
 	if (run.exploded) summary.sizeCapExceeded++;
 	if (run.appendLoop) summary.normalizerLoops++;
 	if (run.converged === false) summary.notConverged++;

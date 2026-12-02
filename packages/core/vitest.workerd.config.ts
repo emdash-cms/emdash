@@ -7,6 +7,7 @@ const virtualStubs: Record<string, string> = {
 	"virtual:emdash/rooms": "export const createRoomHost = null;",
 	"virtual:emdash/room-engine":
 		'export const loadRoomEngine = () => import("emdash/internal/co-editing/room");',
+	"virtual:emdash/build": "export const buildTime = 0; export const devServer = false;",
 	"virtual:emdash/config": "export default {};",
 	"virtual:emdash/env": "export const env = undefined;",
 	"virtual:emdash/object-cache":

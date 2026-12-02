@@ -3,7 +3,7 @@ import { Kysely } from "kysely";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { RawBindingD1Dialect } from "../../../cloudflare/src/db/d1-dialect.js";
-import { down, up } from "../../src/database/migrations/099_options_prefix_index.js";
+import { down, up } from "../../src/database/migrations/100_options_prefix_index.js";
 import { runMigrations } from "../../src/database/migrations/runner.js";
 import { OptionsRepository } from "../../src/database/repositories/options.js";
 import type { Database } from "../../src/database/types.js";

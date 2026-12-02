@@ -1,5 +1,31 @@
 # @emdash-cms/blocks
 
+## 1.7.0
+
+### Patch Changes
+
+- [#5133](https://github.com/emdash-cms/emdash/pull/5133) [`c78e210`](https://github.com/emdash-cms/emdash/commit/c78e210cee2e68b9f7d28fc91cbf58222812af14) Thanks [@justincavery](https://github.com/justincavery)! - Fixes decimal validation for `number_input` in Block Kit forms and sandboxed field widgets. Values such as `5.25` without a minimum and `5.00` with a minimum of `0.01` now save. Sandboxed field widgets also enforce their declared `min` and `max` bounds.
+
+- [`7afb693`](https://github.com/emdash-cms/emdash/commit/7afb6932194b93d54de7fc7ceaa1a467a1e8fea0) Thanks [@ascorbic](https://github.com/ascorbic)! - Updates custom chart blocks (`chart_type: "custom"`) so that tooltips are always drawn on the chart canvas.
+
+- [#4925](https://github.com/emdash-cms/emdash/pull/4925) [`2072b22`](https://github.com/emdash-cms/emdash/commit/2072b2234d37016508ed72b958e07208f4d36775) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes `validateBlocks()` and `validateBlockResponse()` accepting unsupported `repeater` fields inside Block Kit `form` blocks. These validators now return an error at the field's `.type` path. Repeaters in Portable Text block field definitions are unaffected.
+  
+  Plugin authors must remove repeaters from `form` blocks in plugin admin pages, widgets, and content-editor panels, where they never rendered. For sandboxed plugins' admin pages and widgets, and all plugins' content-editor panels (sandboxed or in-process), these invalid forms now cause `INVALID_BLOCK_RESPONSE` for the whole response, with the field path in server logs, instead of a view with missing fields. Affected site operators should update to a corrected plugin version or ask the plugin author to remove the unsupported fields. In-process admin page and widget responses that bypass validation are unchanged.
+
+## 1.6.0
+
+### Patch Changes
+
+- [#4940](https://github.com/emdash-cms/emdash/pull/4940) [`a570e5d`](https://github.com/emdash-cms/emdash/commit/a570e5d8b6bcac947483ba01ffa61fbb8c34ebc5) Thanks [@khoinguyenpham04](https://github.com/khoinguyenpham04)! - Updates `@cloudflare/kumo` to 2.19.0. These packages now require exactly `@cloudflare/kumo@2.19.0`, so sites and plugins that install Kumo themselves should upgrade to that version to match the admin's prebuilt styles. Update `emdash` and the Forms, Field Kit, AI Moderation and AI Search plugins together, since their earlier releases require Kumo 2.15.0.
+  
+  In the admin, date pickers use Kumo's refreshed day and month buttons, and button labels are vertically centred.
+  
+  Plugin admin pages built with Kumo may need changes for `Radio.Group` tests, `DatePicker` style overrides and `Dialog` maximum heights. [Upgrade to Kumo 2.19](https://docs.emdashcms.com/plugins/creating-native-plugins/distributing/#upgrade-to-kumo-219) describes each change, and [Match the admin's Kumo version](https://docs.emdashcms.com/plugins/creating-native-plugins/distributing/#match-the-admins-kumo-version) explains how a plugin pins Kumo.
+
+- [#4440](https://github.com/emdash-cms/emdash/pull/4440) [`c55e559`](https://github.com/emdash-cms/emdash/commit/c55e5595dc15f677ffa1d37620dc33092646aa02) Thanks [@khoinguyenpham04](https://github.com/khoinguyenpham04)! - Fixes `media_picker` subfields in native plugin Portable Text repeaters, so Block Kit types and validation accept the fields that the editor already renders. Each row still stores the selected asset's URL string.
+  
+  Updates `media_picker` in plugin Portable Text block forms and plugin field widgets to show the selected image in a compact card with visible Replace and Remove buttons. The card labels uploaded media, and image-service URLs that end in a variant rather than a filename, as "Selected image" instead of showing a generated storage key or variant name. The picker URL-encodes local storage keys so keys with spaces or reserved URL characters resolve.
+
 ## 1.5.0
 
 ### Patch Changes

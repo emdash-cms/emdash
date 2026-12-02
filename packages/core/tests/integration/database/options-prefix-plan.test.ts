@@ -11,7 +11,7 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 
 import { NodeSqliteCompatDatabase as Database } from "#node-sqlite";
 
-import { up, down } from "../../../src/database/migrations/099_options_prefix_index.js";
+import { up, down } from "../../../src/database/migrations/100_options_prefix_index.js";
 import { runMigrations } from "../../../src/database/migrations/runner.js";
 import { OptionsRepository } from "../../../src/database/repositories/options.js";
 import type { Database as DatabaseSchema } from "../../../src/database/types.js";
