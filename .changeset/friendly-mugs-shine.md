@@ -2,4 +2,4 @@
 "emdash": patch
 ---
 
-Fixes dashboard recent items showing slugs instead of names for collections with a custom `titleField`.
+Fixes dashboard Recent Activity showing an entry's slug instead of its title when the collection's `titleField` is set to a field other than `title`.
