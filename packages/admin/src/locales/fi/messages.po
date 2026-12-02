@@ -120,7 +120,7 @@ msgstr " (oletus)"
 
 #: packages/admin/src/components/MenuEditor.tsx:754
 msgid " (opens in new window)"
-msgstr ""
+msgstr " (avautuu uuteen ikkunaan)"
 
 #: packages/admin/src/components/BylineFormDialog.tsx:631
 msgid "-- Select --"
@@ -134,32 +134,32 @@ msgstr ", "
 #. placeholder {0}: item.label
 #: packages/admin/src/components/MenuEditor.tsx:806
 msgid "\"{0}\" and its nested items will be removed from this menu. This action cannot be undone."
-msgstr ""
+msgstr "\"{0}\" ja sen sisäkkäiset kohteet poistetaan tästä valikosta. Toimintoa ei voi perua."
 
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/MediaDetailPanel.tsx:1905
 msgid "\"{0}\" will be deleted from {providerName}."
-msgstr ""
+msgstr "\"{0}\" poistetaan palvelusta {providerName}."
 
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/MediaDetailPanel.tsx:1906
 msgid "\"{0}\" will be deleted from its media provider."
-msgstr ""
+msgstr "\"{0}\" poistetaan mediapalvelustaan."
 
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/MediaDetailPanel.tsx:1907
 msgid "\"{0}\" will be permanently deleted."
-msgstr ""
+msgstr "\"{0}\" poistetaan pysyvästi."
 
 #. placeholder {0}: item.label
 #: packages/admin/src/components/MenuEditor.tsx:807
 msgid "\"{0}\" will be removed from this menu. This action cannot be undone."
-msgstr ""
+msgstr "\"{0}\" poistetaan tästä valikosta. Toimintoa ei voi perua."
 
 #. placeholder {0}: widget.title || t`Untitled Widget`
 #: packages/admin/src/components/Widgets.tsx:914
 msgid "\"{0}\" will be removed from this widget area. This action cannot be undone."
-msgstr ""
+msgstr "\"{0}\" poistetaan tästä vimpainalueesta. Toimintoa ei voi perua."
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
@@ -254,31 +254,31 @@ msgstr "{0, plural, one {# kenttä} other {# kenttää}}"
 #. placeholder {0}: uploadQueue.jobs.filter( (job) => job.status === "queued" || job.status === "uploading", ).length
 #: packages/admin/src/components/MediaPickerModal.tsx:1666
 msgid "{0, plural, one {# file uploading} other {# files uploading}}"
-msgstr ""
+msgstr "{0, plural, one {# tiedosto lähetyksessä} other {# tiedostoa lähetyksessä}}"
 
 #. placeholder {0}: uploadQueue.overflowCount
 #: packages/admin/src/components/MediaPickerModal.tsx:1346
 msgid "{0, plural, one {# file was not added because the upload list is full.} other {# files were not added because the upload list is full.}}"
-msgstr ""
+msgstr "{0, plural, one {# tiedosto jäi lisäämättä, koska lähetyslista on täynnä.} other {# tiedostoa jäi lisäämättä, koska lähetyslista on täynnä.}}"
 
 #. placeholder {0}: locationFolders.length
 #. placeholder {0}: visibleFolders.length
 #: packages/admin/src/components/MediaDetailPanel.tsx:1525
 #: packages/admin/src/components/MediaLibrary.tsx:939
 msgid "{0, plural, one {# folder loaded} other {# folders loaded}}"
-msgstr ""
+msgstr "{0, plural, one {# kansio ladattu} other {# kansiota ladattu}}"
 
 #. placeholder {0}: item.count
 #. placeholder {0}: redirect.hits
 #: packages/admin/src/components/Redirects.tsx:382
 #: packages/admin/src/components/Redirects.tsx:505
 msgid "{0, plural, one {# hit} other {# hits}}"
-msgstr ""
+msgstr "{0, plural, one {# osuma} other {# osumaa}}"
 
 #. placeholder {0}: menu.itemCount ?? 0
 #: packages/admin/src/components/MenuCard.tsx:46
 msgid "{0, plural, one {# item} other {# items}}"
-msgstr ""
+msgstr "{0, plural, one {# kohde} other {# kohdetta}}"
 
 #. placeholder {0}: relation.linkCount
 #: packages/admin/src/components/RelationImpact.tsx:53
@@ -290,7 +290,7 @@ msgstr "{0, plural, one {# linkki} other {# linkkiä}}"
 #. placeholder {0}: tagMatches?.matchCount ?? 0
 #: packages/admin/src/components/TaxonomyManager.tsx:1309
 msgid "{0, plural, one {# matching tag} other {# matching tags}}"
-msgstr ""
+msgstr "{0, plural, one {# vastaava avainsana} other {# vastaavaa avainsanaa}}"
 
 #. placeholder {0}: mcpTools.length
 #: packages/admin/src/components/PluginManager.tsx:520
@@ -351,7 +351,7 @@ msgstr ""
 #. placeholder {0}: loopRedirectIds.size
 #: packages/admin/src/components/Redirects.tsx:792
 msgid "{0, plural, one {# redirect is part of a loop.} other {# redirects are part of a loop.}}"
-msgstr ""
+msgstr "{0, plural, one {# uudelleenohjaus on osa silmukkaa.} other {# uudelleenohjausta on osa silmukkaa.}}"
 
 #. placeholder {0}: principal.references
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:335
@@ -391,7 +391,7 @@ msgstr ""
 #. placeholder {0}: uploadQueue.failedCount
 #: packages/admin/src/components/MediaPickerModal.tsx:1673
 msgid "{0, plural, one {# upload failed} other {# uploads failed}}"
-msgstr ""
+msgstr "{0, plural, one {# lähetys epäonnistui} other {# lähetystä epäonnistui}}"
 
 #. placeholder {0}: blockType.versions.length
 #: packages/admin/src/components/BlockTypeList.tsx:72
@@ -406,17 +406,17 @@ msgstr ""
 #. placeholder {0}: selectedItems.length
 #: packages/admin/src/components/MediaPickerModal.tsx:887
 msgid "{0, plural, one {Add # file} other {Add # files}}"
-msgstr ""
+msgstr "{0, plural, one {Lisää # tiedosto} other {Lisää # tiedostoa}}"
 
 #. placeholder {0}: selectedItems.length
 #: packages/admin/src/components/MediaPickerModal.tsx:890
 msgid "{0, plural, one {Add # image} other {Add # images}}"
-msgstr ""
+msgstr "{0, plural, one {Lisää # kuva} other {Lisää # kuvaa}}"
 
 #. placeholder {0}: selectedItems.length
 #: packages/admin/src/components/MediaPickerModal.tsx:889
 msgid "{0, plural, one {Add # video} other {Add # videos}}"
-msgstr ""
+msgstr "{0, plural, one {Lisää # video} other {Lisää # videota}}"
 
 #. placeholder {0}: bounds.min
 #: packages/admin/src/components/ContentEditor.tsx:5106
@@ -488,7 +488,7 @@ msgstr ""
 #. placeholder {0}: term.label
 #: packages/admin/src/components/TaxonomyManager.tsx:412
 msgid "{0} can't be moved here — its parent has no translation in this locale, so this list isn't the group it belongs to."
-msgstr ""
+msgstr "{0} ei ole siirrettävissä tähän — sen yläkohteella ei ole käännöstä tässä kieliversiossa, joten tämä luettelo ei ole ryhmä, johon se kuuluu."
 
 #. placeholder {0}: bestMatch?.detected.siteTitle || "WordPress site"
 #: packages/admin/src/components/WordPressImport.tsx:1376
@@ -498,7 +498,7 @@ msgstr ""
 #. placeholder {0}: term.locale.toUpperCase()
 #: packages/admin/src/components/TaxonomySidebar.tsx:650
 msgid "{0} fallback"
-msgstr ""
+msgstr "{0} varalla"
 
 #. placeholder {0}: plugin.name
 #: packages/admin/src/components/PluginManager.tsx:162
@@ -613,7 +613,7 @@ msgstr "{0} järjestelmä + {1} mukautettu {2}"
 #. placeholder {0}: taxonomy.label
 #: packages/admin/src/components/TaxonomySidebar.tsx:713
 msgid "{0} updated"
-msgstr ""
+msgstr "{0} päivitetty"
 
 #. placeholder {0}: saved.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:274
@@ -660,12 +660,12 @@ msgstr "{columns, plural, one {Sarake poistettu} other {# saraketta poistettu}}"
 #. placeholder {0}: rows.length
 #: packages/admin/src/components/MediaUploadDialog.tsx:314
 msgid "{completedCount} of {0} complete"
-msgstr ""
+msgstr "{completedCount} / {0} valmis"
 
 #. placeholder {0}: rows.length
 #: packages/admin/src/components/MediaUploadDialog.tsx:199
 msgid "{completedCount} of {0} uploads complete"
-msgstr ""
+msgstr "{completedCount} / {0} lähetystä valmis"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:419
 msgid "{count, plural, one {# block} other {# blocks}}"
@@ -716,7 +716,7 @@ msgstr "{failed, plural, one {# sähköpostia ei voitu lähettää. Tarkista sä
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:201
 msgid "{failedCount, plural, one {# upload failed} other {# uploads failed}}"
-msgstr ""
+msgstr "{failedCount, plural, one {# lähetys epäonnistui} other {# lähetystä epäonnistui}}"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:262
 msgid "{filesMissing, plural, one {# file still needs to be uploaded. Choose the same package file again to finish; files already uploaded are skipped.} other {# files still need to be uploaded. Choose the same package file again to finish; files already uploaded are skipped.}}"
@@ -758,7 +758,7 @@ msgstr "{host} ei käänny julkiseksi osoitteeksi"
 
 #: packages/admin/src/components/MediaImportSummary.tsx:9
 msgid "{importedFiles, plural, one {<count>#</count> file imported} other {<count>#</count> files imported}}"
-msgstr ""
+msgstr "{importedFiles, plural, one {<count>#</count> tiedosto tuotu} other {<count>#</count> tiedostoa tuotu}}"
 
 #: packages/admin/src/components/LocaleSwitcher.tsx:117
 msgid "{label} — no translation"
@@ -808,7 +808,7 @@ msgstr "{label} siirrettiin sijaintiin {position} / {count}."
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:558
 msgid "{label} options"
-msgstr ""
+msgstr "{label}-valinnat"
 
 #: packages/admin/src/components/revisions/RevisionList.tsx:245
 msgid "{label}, {restored}"
@@ -978,7 +978,7 @@ msgstr "{overdueCount, plural, one {Yksi ajastettu kohde on myöhässä, mutta y
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:290
 msgid "{overflowCount, plural, one {# file was not added because the upload list is full.} other {# files were not added because the upload list is full.}}"
-msgstr ""
+msgstr "{overflowCount, plural, one {# tiedosto jäi lisäämättä, koska lähetyslista on täynnä.} other {# tiedostoa jäi lisäämättä, koska lähetyslista on täynnä.}}"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:112
 msgid "{pluginName} is requesting additional permissions:"
@@ -1004,7 +1004,7 @@ msgstr "{policyRejected, plural, one {Avaa kyseinen kohde, korjaa näytetty syy 
 
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:309
 msgid "{position} of {total}"
-msgstr ""
+msgstr "{position} / {total}"
 
 #: packages/admin/src/components/editor/TableControls.tsx:122
 msgid "{previewRows} × {previewColumns} table"
@@ -1026,11 +1026,11 @@ msgstr "{records, plural, one {# tietue kirjoitettu} other {# tietuetta kirjoite
 
 #: packages/admin/src/components/MediaPickerModal.tsx:975
 msgid "{rejectedCount, plural, one {# file was not added.} other {# files were not added.}}"
-msgstr ""
+msgstr "{rejectedCount, plural, one {# tiedosto jäi lisäämättä.} other {# tiedostoa jäi lisäämättä.}}"
 
 #: packages/admin/src/components/MediaImportSummary.tsx:11
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
-msgstr ""
+msgstr "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> kuvan URL-osoite päivitetty {updatedContentItems, plural, one {<contentCount>#</contentCount> sisältökohteessa} other {<contentCount>#</contentCount> sisältökohteessa}}} other {<rewrittenCount>#</rewrittenCount> kuvan URL-osoitetta päivitetty {updatedContentItems, plural, one {<contentCount>#</contentCount> sisältökohteessa} other {<contentCount>#</contentCount> sisältökohteessa}}}}"
 
 #: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{row} × {column} table"
@@ -1167,11 +1167,11 @@ msgstr "{words, plural, one {# sana} other {# sanaa}}"
 
 #: packages/admin/src/components/Redirects.tsx:266
 msgid "/new-page or /articles/[slug]"
-msgstr ""
+msgstr "/new-page tai /articles/[slug]"
 
 #: packages/admin/src/components/Redirects.tsx:254
 msgid "/old-page or /blog/[slug]"
-msgstr ""
+msgstr "/old-page tai /blog/[slug]"
 
 #: packages/admin/src/components/WordPressImport.tsx:2160
 msgid "• Files are downloaded from your WordPress site"
@@ -1249,7 +1249,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:544
 msgid "16:9"
-msgstr ""
+msgstr "16:9"
 
 #: packages/admin/src/components/WordPressImport.tsx:79
 msgid "2. Go to <0>Tools → Export</0>"
@@ -1261,7 +1261,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:543
 msgid "3:2"
-msgstr ""
+msgstr "3:2"
 
 #: packages/admin/src/components/WordPressImport.tsx:1598
 msgid "3. Scroll to \"Application Passwords\""
@@ -1277,23 +1277,23 @@ msgstr "30 päivää"
 
 #: packages/admin/src/components/Redirects.tsx:284
 msgid "301 Permanent"
-msgstr ""
+msgstr "301 pysyvä"
 
 #: packages/admin/src/components/Redirects.tsx:285
 msgid "302 Temporary"
-msgstr ""
+msgstr "302 tilapäinen"
 
 #: packages/admin/src/components/Redirects.tsx:286
 msgid "307 Temporary (Strict)"
-msgstr ""
+msgstr "307 tilapäinen (tiukka)"
 
 #: packages/admin/src/components/Redirects.tsx:287
 msgid "308 Permanent (Strict)"
-msgstr ""
+msgstr "308 pysyvä (tiukka)"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:542
 msgid "4:3"
-msgstr ""
+msgstr "4:3"
 
 #: packages/admin/src/components/WordPressImport.tsx:1353
 msgid "4. Click \"Download Export File\""
@@ -1305,15 +1305,15 @@ msgstr ""
 
 #: packages/admin/src/components/Redirects.tsx:767
 msgid "404 Errors"
-msgstr ""
+msgstr "404-virheet"
 
 #: packages/admin/src/components/Redirects.tsx:288
 msgid "410 Content Deleted (Gone)"
-msgstr ""
+msgstr "410 sisältö poistettu (poissa)"
 
 #: packages/admin/src/components/Redirects.tsx:289
 msgid "451 Unavailable for legal reasons"
-msgstr ""
+msgstr "451 ei saatavilla oikeudellisista syistä"
 
 #: packages/admin/src/components/WordPressImport.tsx:1600
 msgid "5. Copy the generated password"
@@ -1366,7 +1366,7 @@ msgstr "Paketista puuttuu mediatiedosto"
 #: packages/admin/src/components/TaxonomyManager.tsx:126
 #: packages/admin/src/components/TaxonomyManager.tsx:918
 msgid "A name cannot be generated from this label. Type one manually using lowercase letters, numbers, and underscores."
-msgstr ""
+msgstr "Nimeä ei voi muodostaa tästä nimikkeestä. Kirjoita nimi käsin pienillä kirjaimilla, numeroilla ja alaviivoilla."
 
 #: packages/admin/src/components/settings/transfer/labels.ts:144
 msgid "A number is too large for this site’s database"
@@ -1425,7 +1425,7 @@ msgstr "Polkutunnusta ei voi luoda tästä nimikkeestä. Kirjoita polkutunnus k�
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:854
 msgid "A source and target locale are required"
-msgstr ""
+msgstr "Lähdekieliversio ja kohdekieliversio vaaditaan"
 
 #. placeholder {0}: operation.errorCode
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:485
@@ -1438,7 +1438,7 @@ msgstr "Arvo ei sovi tämän sivuston tietokantaan"
 
 #: packages/admin/src/components/Widgets.tsx:479
 msgid "A widget area is a place in your theme, such as a sidebar, that holds widgets."
-msgstr ""
+msgstr "Vimpainalue on teeman kohta, kuten sivupalkki, joka sisältää vimpaimia."
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:370
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:525
@@ -1455,7 +1455,7 @@ msgstr "Hylätään…"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:536
 msgid "About focal point"
-msgstr ""
+msgstr "Tietoa tarkennuspisteestä"
 
 #: packages/admin/src/components/BylineFilter.tsx:184
 msgid "About inferred bylines"
@@ -1551,7 +1551,7 @@ msgstr ""
 #. placeholder {0}: redirect.source
 #: packages/admin/src/components/Redirects.tsx:525
 msgid "Actions for redirect {0}"
-msgstr ""
+msgstr "Toiminnot uudelleenohjaukselle {0}"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:334
 msgid "Activation cannot be confirmed. Keep editing paused and refresh the status."
@@ -1677,13 +1677,13 @@ msgstr "Lisää sarake eteen"
 #: packages/admin/src/components/MenuEditor.tsx:585
 #: packages/admin/src/components/MenuEditor.tsx:726
 msgid "Add Content"
-msgstr ""
+msgstr "Lisää sisältöä"
 
 #: packages/admin/src/components/MenuEditor.tsx:598
 #: packages/admin/src/components/MenuEditor.tsx:603
 #: packages/admin/src/components/MenuEditor.tsx:729
 msgid "Add Custom Link"
-msgstr ""
+msgstr "Lisää mukautettu linkki"
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:618
 msgid "Add dark mode variant"
@@ -1757,7 +1757,7 @@ msgstr "Lisää linkki"
 
 #: packages/admin/src/components/MenuEditor.tsx:719
 msgid "Add links to build your navigation menu"
-msgstr ""
+msgstr "Lisää linkkejä navigointivalikon rakentamiseksi"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:196
 msgid "Add MIME type or extension"
@@ -1771,7 +1771,7 @@ msgstr "Lisää uusi"
 #: packages/admin/src/components/MediaLibrary.tsx:789
 #: packages/admin/src/components/MediaLibrary.tsx:794
 msgid "Add new folder"
-msgstr ""
+msgstr "Lisää uusi kansio"
 
 #: packages/admin/src/components/SeoPanel.tsx:363
 msgid "Add noindex meta tag"
@@ -1822,7 +1822,7 @@ msgstr "Lisää alakenttä"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1233
 msgid "Add tag"
-msgstr ""
+msgstr "Lisää avainsana"
 
 #: packages/admin/src/components/ContentList.tsx:720
 msgid "Add term"
@@ -1831,11 +1831,11 @@ msgstr "Lisää termi"
 #: packages/admin/src/components/TaxonomyManager.tsx:1240
 #: packages/admin/src/components/TaxonomyManager.tsx:1256
 msgid "Add to posts"
-msgstr ""
+msgstr "Lisää artikkeleihin"
 
 #: packages/admin/src/components/Widgets.tsx:472
 msgid "Add Widget Area"
-msgstr ""
+msgstr "Lisää vimpainalue"
 
 #: packages/admin/src/components/settings/SocialSettings.tsx:135
 msgid "Add your social media profiles. These are available to your site's theme and can be displayed in headers, footers, or author bios."
@@ -2072,11 +2072,11 @@ msgstr "Kaikki tilat"
 #: packages/admin/src/components/MediaPickerModal.tsx:404
 #: packages/admin/src/components/Redirects.tsx:729
 msgid "All types"
-msgstr ""
+msgstr "Kaikki tyypit"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:203
 msgid "All uploads finished"
-msgstr ""
+msgstr "Kaikki lähetykset valmiit"
 
 #: packages/admin/src/components/PluginManager.tsx:633
 msgid "Allow MCP tokens with plugin-tool scope to invoke these routes."
@@ -2155,11 +2155,11 @@ msgstr "Vaihtoehtoinen teksti"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1457
 msgid "Alt text is not applicable to folders"
-msgstr ""
+msgstr "Alt-teksti ei sovellu kansioihin"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1756
 msgid "Alt text set"
-msgstr ""
+msgstr "Alt-teksti asetettu"
 
 #: packages/admin/src/components/WordPressImport.tsx:1468
 msgid "Alternatively, you can export from WordPress (Tools → Export) and upload the file."
@@ -2256,7 +2256,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1753
 msgid "Animated WebP files become still images when cropped."
-msgstr ""
+msgstr "Animoidut WebP-tiedostot muuttuvat liikkumattomiksi kuviksi rajattaessa."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:289
 msgid "Another byline already uses this slug. Enter a different one."
@@ -2273,7 +2273,7 @@ msgstr "Toinen kenttä käyttää jo tätä polkutunnusta. Anna toinen polkutunn
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:105
 msgid "Another folder already uses this name. Enter a different one."
-msgstr ""
+msgstr "Toinen kansio käyttää jo tätä nimeä. Kirjoita toinen nimi."
 
 #: packages/admin/src/components/settings/transfer/labels.ts:199
 msgid "Another import is already using this package."
@@ -2281,11 +2281,11 @@ msgstr "Toinen tuonti käyttää jo tätä pakettia."
 
 #: packages/admin/src/components/MenuList.tsx:133
 msgid "Another menu already uses this name. Enter a different one."
-msgstr ""
+msgstr "Toinen valikko käyttää jo tätä nimeä. Kirjoita toinen nimi."
 
 #: packages/admin/src/components/Redirects.tsx:185
 msgid "Another redirect already uses this source path. Enter a different one."
-msgstr ""
+msgstr "Toinen uudelleenohjaus käyttää jo tätä lähdepolkua. Kirjoita toinen lähdepolku."
 
 #: packages/admin/src/components/RelationFormPanel.tsx:76
 msgid "Another relation already uses this slug. Enter a different one."
@@ -2301,11 +2301,11 @@ msgstr "Toinen alakenttä käyttää jo tätä polkutunnusta. Anna toinen polkut
 
 #: packages/admin/src/components/TaxonomyManager.tsx:912
 msgid "Another taxonomy already uses this name. Enter a different one."
-msgstr ""
+msgstr "Toinen taksonomia käyttää jo tätä nimeä. Kirjoita toinen nimi."
 
 #: packages/admin/src/components/TaxonomyManager.tsx:678
 msgid "Another term already uses this slug. Enter a different one."
-msgstr ""
+msgstr "Toinen termi käyttää jo tätä polkutunnusta. Anna toinen polkutunnus."
 
 #: packages/admin/src/components/users/InviteUserModal.tsx:91
 msgid "Another user already uses this email address. Enter a different one."
@@ -2313,7 +2313,7 @@ msgstr "Toinen käyttäjä käyttää jo tätä sähköpostiosoitetta. Anna toin
 
 #: packages/admin/src/components/Widgets.tsx:307
 msgid "Another widget area already uses this name. Enter a different one."
-msgstr ""
+msgstr "Toinen vimpainalue käyttää jo tätä nimeä. Anna toinen nimi."
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:138
 msgid "Any media type allowed (subject to global limits)."
@@ -2338,7 +2338,7 @@ msgstr "API-tunnisteet"
 
 #: packages/admin/src/components/Widgets.tsx:513
 msgid "Appears on posts and pages"
-msgstr ""
+msgstr "Näkyy artikkeleissa ja sivuilla"
 
 #: packages/admin/src/components/WordPressImport.tsx:1564
 msgid "Application Password"
@@ -2433,7 +2433,7 @@ msgstr "Poistetaanko kenttä \"{0}\"?"
 
 #: packages/admin/src/components/MenuList.tsx:290
 msgid "Are you sure you want to delete this menu? This will also delete all menu items. This action cannot be undone."
-msgstr ""
+msgstr "Poistetaanko tämä valikko? Toiminto poistaa myös kaikki valikkokohteet. Toimintoa ei voi kumota."
 
 #: packages/admin/src/components/WelcomeModal.tsx:60
 msgid "As an administrator, you can invite other users from the Users section."
@@ -2449,7 +2449,7 @@ msgstr "Pyydä pääkäyttäjää viimeistelemään tämä käyttöönotto."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1693
 msgid "Aspect ratio"
-msgstr ""
+msgstr "Kuvasuhde"
 
 #: packages/admin/src/components/WordPressImport.tsx:2565
 msgid "Assign WordPress authors to EmDash users. Posts will be attributed to the selected user."
@@ -2569,11 +2569,11 @@ msgstr "Kirjoittajat liitetään tämän sivuston käyttäjiin"
 
 #: packages/admin/src/components/Redirects.tsx:478
 msgid "auto"
-msgstr ""
+msgstr "Automaattinen"
 
 #: packages/admin/src/components/Redirects.tsx:729
 msgid "Auto (slug change)"
-msgstr ""
+msgstr "Automaattinen (polkutunnuksen muutos)"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:756
 msgid "Auto-approve authenticated users"
@@ -2581,7 +2581,7 @@ msgstr "Hyväksy tunnistautuneet käyttäjät automaattisesti"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:741
 msgid "Auto-generated from name (you can edit)"
-msgstr ""
+msgstr "Luodaan automaattisesti nimestä (muokattavissa)"
 
 #: packages/admin/src/components/Sections.tsx:272
 msgid "Auto-generated from the title. You can change it."
@@ -2616,7 +2616,7 @@ msgstr "Käytettävissä olevat kirjoittajat"
 #. placeholder {0}: assignment.availableLocales.map((locale) => locale.toUpperCase()).join(", ")
 #: packages/admin/src/components/TaxonomySidebar.tsx:937
 msgid "Available in {0}"
-msgstr ""
+msgstr "Käytettävissä kohteessa {0}"
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:496
 msgid "Available Providers"
@@ -2624,7 +2624,7 @@ msgstr "Käytettävissä olevat palveluntarjoajat"
 
 #: packages/admin/src/components/Widgets.tsx:542
 msgid "Available Widgets"
-msgstr ""
+msgstr "Käytettävissä olevat vimpaimet"
 
 #: packages/admin/src/components/BylineAvatarField.tsx:48
 #: packages/admin/src/components/BylineAvatarField.tsx:74
@@ -2675,7 +2675,7 @@ msgstr "Takaisin kirjautumiseen"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1036
 msgid "Back to Main library"
-msgstr ""
+msgstr "Takaisin pääkirjastoon"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:137
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:421
@@ -2827,7 +2827,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:271
 msgid "Browse files"
-msgstr ""
+msgstr "Selaa tiedostoja"
 
 #: packages/admin/src/components/WordPressImport.tsx:1193
 #: packages/admin/src/components/WordPressImport.tsx:1668
@@ -2836,7 +2836,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:280
 msgid "Browse files to upload"
-msgstr ""
+msgstr "Selaa lähetettäviä tiedostoja"
 
 #: packages/admin/src/components/PluginManager.tsx:76
 msgid "Browse the <0>registry</0> to install plugins."
@@ -3022,7 +3022,7 @@ msgstr "Peruuta (Esc)"
 #. placeholder {0}: row.file.name
 #: packages/admin/src/components/MediaUploadDialog.tsx:144
 msgid "Cancel {0}"
-msgstr ""
+msgstr "Peruuta {0}"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:215
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:355
@@ -3031,7 +3031,7 @@ msgstr "Peruuta tuonti"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:334
 msgid "Cancel remaining"
-msgstr ""
+msgstr "Peruuta loput"
 
 #: packages/admin/src/components/settings/PasskeyItem.tsx:121
 msgid "Cancel rename"
@@ -3164,7 +3164,7 @@ msgstr "Muuta kentän nimikettä ja sitä, mitä kenttä hyväksyy."
 
 #: packages/admin/src/components/MenuEditor.tsx:831
 msgid "Change this item's label, link and place in the menu."
-msgstr ""
+msgstr "Muuta tämän kohteen nimikettä, linkkiä ja paikkaa valikossa."
 
 #: packages/admin/src/lib/api/marketplace.ts:436
 msgid "Change where visitors are sent"
@@ -3355,7 +3355,7 @@ msgstr "Tarkistetaan…"
 #: packages/admin/src/components/TaxonomySidebar.tsx:420
 #: packages/admin/src/components/TaxonomySidebar.tsx:513
 msgid "Choose {label}"
-msgstr ""
+msgstr "Valitse {label}"
 
 #: packages/admin/src/components/FieldEditor.tsx:427
 msgid "Choose a collection."
@@ -3381,12 +3381,12 @@ msgstr "Valitse päivämääräväli"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:239
 msgid "Choose a file from the library or upload a new one."
-msgstr ""
+msgstr "Valitse tiedosto mediakirjastosta tai lähetä uusi."
 
 #. placeholder {0}: formatFileFormat(item.mimeType)
 #: packages/admin/src/components/MediaDetailPanel.tsx:927
 msgid "Choose a non-empty {0} image."
-msgstr ""
+msgstr "Valitse {0}-kuva, joka ei ole tyhjä."
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:595
 msgid "Choose a recognized timezone for reliable date display."
@@ -3410,11 +3410,11 @@ msgstr "Valitse kelvollinen päivämäärä"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 msgid "Choose a video from the library or upload a new one."
-msgstr ""
+msgstr "Valitse video mediakirjastosta tai lähetä uusi."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:242
 msgid "Choose an image from the library or upload a new one."
-msgstr ""
+msgstr "Valitse kuva mediakirjastosta tai lähetä uusi."
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:567
 msgid "Choose another option"
@@ -3431,7 +3431,7 @@ msgstr "Valitse kirjoittajat"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1149
 msgid "Choose files to upload"
-msgstr ""
+msgstr "Valitse lähetettävät tiedostot"
 
 #: packages/admin/src/components/block-field-notes.tsx:55
 msgid "Choose one of the options"
@@ -3444,7 +3444,7 @@ msgstr "Valitse pakettitiedosto"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1828
 msgid "Choose replacement image"
-msgstr ""
+msgstr "Valitse korvaava kuva"
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:439
 msgid "Choose SMTP above or install an email provider plugin to enable email features like invitations, magic links, and password recovery."
@@ -3509,7 +3509,7 @@ msgstr "Tyhjennä"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:319
 msgid "Clear completed"
-msgstr ""
+msgstr "Tyhjennä valmiit"
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:79
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
@@ -3530,7 +3530,7 @@ msgstr "Poista muotoilu"
 #: packages/admin/src/components/MediaLibrary.tsx:1061
 #: packages/admin/src/components/TaxonomyManager.tsx:1349
 msgid "Clear search"
-msgstr ""
+msgstr "Tyhjennä haku"
 
 #: packages/admin/src/components/PluginSettings.tsx:339
 msgid "Clear stored value"
@@ -3868,7 +3868,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:68
 msgid "Complete"
-msgstr ""
+msgstr "Valmis"
 
 #: packages/admin/src/components/SignupPage.tsx:428
 msgid "Complete signup"
@@ -3876,7 +3876,7 @@ msgstr "Viimeistele rekisteröityminen"
 
 #: packages/admin/src/components/Widgets.tsx:1018
 msgid "Component"
-msgstr ""
+msgstr "Komponentti"
 
 #: packages/admin/src/components/FieldEditor.tsx:1010
 msgid "Configure Field"
@@ -3969,7 +3969,7 @@ msgstr "Sisältö"
 
 #: packages/admin/src/components/Widgets.tsx:113
 msgid "Content Block"
-msgstr ""
+msgstr "Sisältölohko"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:595
 msgid "Content digest"
@@ -4058,7 +4058,7 @@ msgstr "Saman ryhmän sisältötyypit jakavat supistettavan kansion sivupalkissa
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1923
 msgid "Content using this media item may show a broken reference."
-msgstr ""
+msgstr "Tätä mediakohdetta käyttävä sisältö voi näyttää rikkinäisen viittauksen."
 
 #: packages/admin/src/components/WordPressImport.tsx:2387
 msgid "Content was skipped because it already exists"
@@ -4217,11 +4217,11 @@ msgstr "Ohjausnäkymän tietoja ei voitu ladata"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:691
 msgid "Could not load image from URL"
-msgstr ""
+msgstr "Kuvaa ei voitu ladata URL-osoitteesta"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1446
 msgid "Could not load media."
-msgstr ""
+msgstr "Mediaa ei voitu ladata."
 
 #: packages/admin/src/routes/calendar.tsx:315
 msgid "Could not load the calendar"
@@ -4233,7 +4233,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1257
 msgid "Could not load this folder."
-msgstr ""
+msgstr "Tätä kansiota ei voitu ladata."
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:231
 msgid "Could not publish"
@@ -4257,11 +4257,11 @@ msgstr "Ei voitu varmistaa, että {origin} palvelee tätä sivustoa"
 
 #: packages/admin/src/components/MenuEditor.tsx:306
 msgid "Couldn’t add the menu item"
-msgstr ""
+msgstr "Valikkokohdetta ei voitu lisätä"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:830
 msgid "Couldn’t confirm whether the media item or selected folder still exists. Try again."
-msgstr ""
+msgstr "Ei voitu varmistaa, onko mediakohde tai valittu kansio yhä olemassa. Yritä uudelleen."
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:223
 msgid "Couldn’t copy. Select the text on the page and copy it instead."
@@ -4314,7 +4314,7 @@ msgstr "Median käytön seurannan asetuksia ei voitu ladata."
 
 #: packages/admin/src/components/MediaUsedIn.tsx:236
 msgid "Couldn’t load more usage."
-msgstr ""
+msgstr "Lisää käyttötietoja ei voitu ladata."
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:123
 msgid "Couldn’t load the import plan"
@@ -4326,7 +4326,7 @@ msgstr "Tätä versiota ei voitu ladata. Takaisin muokkaukseen."
 
 #: packages/admin/src/components/MediaUsedIn.tsx:274
 msgid "Couldn’t load usage."
-msgstr ""
+msgstr "Käyttötietoja ei voitu ladata."
 
 #: packages/admin/src/components/RevisionHistory.tsx:84
 msgid "Couldn't load versions"
@@ -4342,7 +4342,7 @@ msgstr "Arvoa \"{draft}\" ei voitu yhdistää MIME-tyyppiin. Kirjoita MIME suora
 
 #: packages/admin/src/components/MediaLibrary.tsx:619
 msgid "Couldn’t move file"
-msgstr ""
+msgstr "Tiedostoa ei voitu siirtää"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:467
 msgid "Couldn’t reload the import plan"
@@ -4384,7 +4384,7 @@ msgstr "Ei voitu varmistaa, kuinka monta arvoa viittaa merkkijonoon \"{0}\". Poi
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1322
 msgid "Count"
-msgstr ""
+msgstr "Määrä"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:426
 #: packages/admin/src/components/BylineFormDialog.tsx:558
@@ -4403,7 +4403,7 @@ msgstr "Luo “{0}”"
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:609
 msgid "Create \"{trimmedInput}\""
-msgstr ""
+msgstr "Luo \"{trimmedInput}\""
 
 #. placeholder {0}: option.label
 #: packages/admin/src/components/BylineCreditsEditor.tsx:423
@@ -4413,7 +4413,7 @@ msgstr "Luo {0}"
 #. placeholder {0}: resolvedEntryLocale.toUpperCase()
 #: packages/admin/src/components/TaxonomySidebar.tsx:948
 msgid "Create {0} translation"
-msgstr ""
+msgstr "Luo {0}-käännös"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:322
 msgid "Create {singularLower}"
@@ -4430,11 +4430,11 @@ msgstr "Luo luettelomerkkilista"
 #. placeholder {0}: inlineLabel(taxonomyDef.labelSingular || t`Term`, lingui.locale)
 #: packages/admin/src/components/TaxonomyManager.tsx:721
 msgid "Create a new {0}"
-msgstr ""
+msgstr "Luo uusi {0}"
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:609
 msgid "Create a new {singularLabel}"
-msgstr ""
+msgstr "Luo uusi {singularLabel}"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:561
 msgid "Create a numbered list"
@@ -4458,7 +4458,7 @@ msgstr "Luo sisältötyyppi"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1860
 msgid "Create cropped copy"
-msgstr ""
+msgstr "Luo rajattu kopio"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:448
 msgid "Create field"
@@ -4466,12 +4466,12 @@ msgstr "Luo kenttä"
 
 #: packages/admin/src/components/MenuList.tsx:186
 msgid "Create menu"
-msgstr ""
+msgstr "Luo valikko"
 
 #: packages/admin/src/components/MenuList.tsx:181
 #: packages/admin/src/components/MenuList.tsx:266
 msgid "Create Menu"
-msgstr ""
+msgstr "Luo valikko"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:356
 msgid "Create new {singularLower}"
@@ -4503,15 +4503,15 @@ msgstr "Luo henkilökohtaisia käyttöoikeustunnisteita ohjelmallista API-käytt
 #. placeholder {0}: item.path
 #: packages/admin/src/components/Redirects.tsx:400
 msgid "Create redirect for {0}"
-msgstr ""
+msgstr "Luo uudelleenohjaus kohteelle {0}"
 
 #: packages/admin/src/components/Redirects.tsx:399
 msgid "Create redirect for this path"
-msgstr ""
+msgstr "Luo uudelleenohjaus tälle polulle"
 
 #: packages/admin/src/components/Redirects.tsx:814
 msgid "Create redirect rules to manage URL changes."
-msgstr ""
+msgstr "Luo uudelleenohjaussääntöjä URL-osoitteiden muutosten hallintaan."
 
 #: packages/admin/src/components/FieldEditor.tsx:1091
 msgid "Create relation"
@@ -4538,7 +4538,7 @@ msgstr "Luo osioita Osiot-kirjastossa, jotta niitä voi käyttää tässä"
 #: packages/admin/src/components/TaxonomyManager.tsx:955
 #: packages/admin/src/components/TaxonomyManager.tsx:1023
 msgid "Create Taxonomy"
-msgstr ""
+msgstr "Luo taksonomia"
 
 #: packages/admin/src/lib/api/marketplace.ts:433
 msgid "Create taxonomy terms and change content classifications"
@@ -4551,7 +4551,7 @@ msgstr "Luo tunniste"
 
 #: packages/admin/src/components/Widgets.tsx:477
 msgid "Create Widget Area"
-msgstr ""
+msgstr "Luo vimpainalue"
 
 #: packages/admin/src/components/SetupWizard.tsx:620
 msgid "Create your account"
@@ -4563,7 +4563,7 @@ msgstr "Luo ensimmäinen sisältötyyppi"
 
 #: packages/admin/src/components/MenuList.tsx:259
 msgid "Create your first navigation menu to get started"
-msgstr ""
+msgstr "Aloita luomalla ensimmäinen navigointivalikko."
 
 #: packages/admin/src/components/ContentList.tsx:877
 msgid "Create your first one"
@@ -4631,7 +4631,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:971
 msgid "Creating cropped copy..."
-msgstr ""
+msgstr "Luodaan rajattua kopiota..."
 
 #: packages/admin/src/components/MenuList.tsx:244
 #: packages/admin/src/components/Redirects.tsx:311
@@ -4645,26 +4645,26 @@ msgstr "Luodaan..."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1633
 msgid "Crop"
-msgstr ""
+msgstr "Rajaa"
 
 #. placeholder {0}: pixels.width
 #. placeholder {1}: pixels.height
 #: packages/admin/src/components/MediaImageCropper.tsx:113
 msgid "Crop area {0} by {1} pixels."
-msgstr ""
+msgstr "Rajausalue {0} × {1} pikseliä."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1726
 msgid "Crop output dimensions"
-msgstr ""
+msgstr "Rajatun kuvan mitat"
 
 #: packages/admin/src/components/MediaImageCropper.tsx:93
 msgid "Crop selection. Use the Arrow keys to move it."
-msgstr ""
+msgstr "Rajausvalinta. Siirrä sitä nuolinäppäimillä."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:773
 #: packages/admin/src/components/MediaLibrary.tsx:1295
 msgid "Cropped copy created."
-msgstr ""
+msgstr "Rajattu kopio luotu."
 
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:32
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:58
@@ -4676,11 +4676,11 @@ msgstr "CSS"
 #: packages/admin/src/components/MenuEditor.tsx:874
 #: packages/admin/src/components/MenuEditor.tsx:877
 msgid "CSS classes"
-msgstr ""
+msgstr "CSS-luokat"
 
 #: packages/admin/src/components/MenuEditor.tsx:758
 msgid "CSS classes:"
-msgstr ""
+msgstr "CSS-luokat:"
 
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:59
 msgid "CSS code"
@@ -4819,7 +4819,7 @@ msgstr "Sosiaalisen median oletuskuva"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:957
 msgid "Define a new taxonomy for classifying content"
-msgstr ""
+msgstr "Määritä uusi taksonomia sisällön luokitteluun."
 
 #: packages/admin/src/routes/byline-schema.tsx:212
 msgid "Define custom fields stored on every byline — job title, pronouns, social handles, and more."
@@ -4881,7 +4881,7 @@ msgstr "Poista \"{0}\"?"
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/MediaFolderDialog.tsx:216
 msgid "Delete “{0}”?"
-msgstr ""
+msgstr "Poistetaanko “{0}”?"
 
 #. placeholder {0}: archive.name
 #. placeholder {0}: collection.label
@@ -4906,12 +4906,12 @@ msgstr "Poista {0}-kenttä"
 #. placeholder {0}: menu.name
 #: packages/admin/src/components/MenuCard.tsx:66
 msgid "Delete {0} menu"
-msgstr ""
+msgstr "Poista valikko {0}"
 
 #. placeholder {0}: area.label
 #: packages/admin/src/components/Widgets.tsx:741
 msgid "Delete {0} widget area"
-msgstr ""
+msgstr "Poista vimpainalue {0}"
 
 #. placeholder {0}: deleteTarget?.displayName ?? t`byline`
 #. placeholder {0}: taxonomyDef.labelSingular || t`Term`
@@ -4981,7 +4981,7 @@ msgstr "Poistetaanko kenttä?"
 #: packages/admin/src/components/MediaFolderDialog.tsx:191
 #: packages/admin/src/components/MediaFolderDialog.tsx:218
 msgid "Delete folder"
-msgstr ""
+msgstr "Poista kansio"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:311
 #: packages/admin/src/components/editor/GalleryNode.tsx:233
@@ -4995,15 +4995,15 @@ msgstr "Poista kuva"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1900
 msgid "Delete media?"
-msgstr ""
+msgstr "Poistetaanko media?"
 
 #: packages/admin/src/components/MenuList.tsx:289
 msgid "Delete menu"
-msgstr ""
+msgstr "Poista valikko"
 
 #: packages/admin/src/components/MenuEditor.tsx:803
 msgid "Delete menu item?"
-msgstr ""
+msgstr "Poistetaanko valikkokohde?"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:612
 #: packages/admin/src/components/ContentList.tsx:1852
@@ -5023,11 +5023,11 @@ msgstr "Poistetaanko pysyvästi?"
 #. placeholder {0}: redirect.source
 #: packages/admin/src/components/Redirects.tsx:536
 msgid "Delete redirect {0}"
-msgstr ""
+msgstr "Poista uudelleenohjaus {0}"
 
 #: packages/admin/src/components/Redirects.tsx:900
 msgid "Delete Redirect?"
-msgstr ""
+msgstr "Poistetaanko uudelleenohjaus?"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
 msgid "Delete row"
@@ -5051,11 +5051,11 @@ msgstr "Poista taulukko"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1289
 msgid "Delete taxonomy"
-msgstr ""
+msgstr "Poista taksonomia"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1428
 msgid "Delete Taxonomy"
-msgstr ""
+msgstr "Poista taksonomia"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:986
 #: packages/admin/src/components/editorial/MarginComments.tsx:1137
@@ -5069,11 +5069,11 @@ msgstr "Poista video"
 
 #: packages/admin/src/components/Widgets.tsx:791
 msgid "Delete Widget Area?"
-msgstr ""
+msgstr "Poistetaanko vimpainalue?"
 
 #: packages/admin/src/components/Widgets.tsx:913
 msgid "Delete widget?"
-msgstr ""
+msgstr "Poistetaanko vimpain?"
 
 #: packages/admin/src/components/ContentList.tsx:981
 msgid "Deleted"
@@ -5096,7 +5096,7 @@ msgstr "Poistettu käyttäjä"
 #. placeholder {0}: taxonomyDef.label
 #: packages/admin/src/components/TaxonomyManager.tsx:1429
 msgid "Deleting \"{0}\" also deletes every term in it, in all languages, and removes those terms from the content filed under them. The entries themselves are kept. This cannot be undone."
-msgstr ""
+msgstr "\"{0}\" poistetaan. Samalla poistetaan kaikki sen termit kaikilla kielillä, ja nämä termit poistetaan sisällöstä, johon ne on luokiteltu. Kohteet säilyvät. Tätä ei voi perua."
 
 #. placeholder {0}: deletingField.label
 #. placeholder {1}: deleteUsageQuery.data.totalAffectedRows
@@ -5206,15 +5206,15 @@ msgstr "Kuvaus"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:790
 msgid "Description (optional)"
-msgstr ""
+msgstr "Kuvaus (valinnainen)"
 
 #: packages/admin/src/components/Redirects.tsx:827
 msgid "Destination"
-msgstr ""
+msgstr "Kohde"
 
 #: packages/admin/src/components/Redirects.tsx:265
 msgid "Destination path"
-msgstr ""
+msgstr "Kohdepolku"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:309
 #: packages/admin/src/components/PluginManager.tsx:652
@@ -5228,7 +5228,7 @@ msgstr "Irrotettu"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1164
 #: packages/admin/src/components/MediaDetailPanel.tsx:1206
 msgid "Details"
-msgstr ""
+msgstr "Tiedot"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:296
 msgid "Device authorized"
@@ -5260,7 +5260,7 @@ msgstr "Erot lähdesivustoon verrattuna"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1343
 msgid "Dimensions:"
-msgstr ""
+msgstr "Mitat:"
 
 #: packages/admin/src/components/users/UserDetail.tsx:329
 msgid "Disable"
@@ -5277,7 +5277,7 @@ msgstr ""
 #. placeholder {0}: redirect.source
 #: packages/admin/src/components/Redirects.tsx:519
 msgid "Disable redirect {0}"
-msgstr ""
+msgstr "Poista uudelleenohjaus {0} käytöstä"
 
 #: packages/admin/src/routes/users.tsx:289
 msgid "Disable User"
@@ -5314,7 +5314,7 @@ msgstr "Estä tekoälyn koulutus"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1886
 msgid "Discard"
-msgstr ""
+msgstr "Hylkää"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:344
 #: packages/admin/src/components/ContentSettingsPanel.tsx:350
@@ -5323,7 +5323,7 @@ msgstr "Hylkää muutokset"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1884
 msgid "Discard changes?"
-msgstr ""
+msgstr "Hylätäänkö muutokset?"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:348
 msgid "Discard draft changes?"
@@ -5345,7 +5345,7 @@ msgstr "Hylkää"
 #. placeholder {0}: row.file.name
 #: packages/admin/src/components/MediaUploadDialog.tsx:146
 msgid "Dismiss completed {0}"
-msgstr ""
+msgstr "Hylkää valmis {0}"
 
 #: packages/admin/src/components/Dashboard.tsx:380
 msgid "Dismiss import suggestion"
@@ -5365,15 +5365,15 @@ msgstr "Sulje taulukon liittämisvirhe"
 
 #: packages/admin/src/components/Widgets.tsx:142
 msgid "Display a list of recent posts"
-msgstr ""
+msgstr "Näytä luettelo uusimmista artikkeleista"
 
 #: packages/admin/src/components/Widgets.tsx:120
 msgid "Display a navigation menu"
-msgstr ""
+msgstr "Näytä navigointivalikko"
 
 #: packages/admin/src/components/Widgets.tsx:152
 msgid "Display category list"
-msgstr ""
+msgstr "Näytä kategorialuettelo"
 
 #: packages/admin/src/components/BylineFormDialog.tsx:394
 msgid "Display name"
@@ -5390,7 +5390,7 @@ msgstr "Näyttökoko"
 
 #: packages/admin/src/components/Widgets.tsx:160
 msgid "Display tag cloud"
-msgstr ""
+msgstr "Näytä avainsanapilvi"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:758
 msgid "Displayed below the image as a visible caption."
@@ -5557,7 +5557,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:259
 msgid "Drag and drop files here"
-msgstr ""
+msgstr "Vedä ja pudota tiedostot tähän"
 
 #: packages/admin/src/components/WordPressImport.tsx:1188
 msgid "Drag and drop or click to browse (.xml)"
@@ -5565,7 +5565,7 @@ msgstr ""
 
 #: packages/admin/src/components/Widgets.tsx:777
 msgid "Drag here to add"
-msgstr ""
+msgstr "Vedä tähän lisäystä varten"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:1837
 msgid "Drag to reorder"
@@ -5584,11 +5584,11 @@ msgstr "Aseta sivupalkin oletusjärjestys vetämällä."
 
 #: packages/admin/src/components/Widgets.tsx:781
 msgid "Drag widgets here to add them"
-msgstr ""
+msgstr "Vedä vimpaimet tähän niiden lisäämiseksi"
 
 #: packages/admin/src/components/Widgets.tsx:543
 msgid "Drag widgets into an area to add them"
-msgstr ""
+msgstr "Vedä vimpaimet alueeseen niiden lisäämiseksi"
 
 #: packages/admin/src/components/settings/LayoutList.tsx:281
 msgid "Drag, or press <0>Alt <1/></0> <2>Alt <3/></2>"
@@ -5596,23 +5596,23 @@ msgstr "Vedä tai paina <0>Alt <1/></0> <2>Alt <3/></2>"
 
 #: packages/admin/src/components/media/ImageDropTarget.tsx:149
 msgid "Drop an image here or <0>browse</0>"
-msgstr ""
+msgstr "Pudota kuva tähän tai <0>selaa</0>"
 
 #: packages/admin/src/components/media/ImageDropTarget.tsx:130
 msgid "Drop an image here or browse for {label}"
-msgstr ""
+msgstr "Pudota kuva tähän tai selaa ({label})"
 
 #: packages/admin/src/components/MediaLibrary.tsx:764
 msgid "Drop files to upload"
-msgstr ""
+msgstr "Pudota tiedostot lähetystä varten"
 
 #: packages/admin/src/components/media/ImageDropTarget.tsx:55
 msgid "Drop one image at a time."
-msgstr ""
+msgstr "Pudota yksi kuva kerrallaan."
 
 #: packages/admin/src/components/Widgets.tsx:777
 msgid "Drop to add widget"
-msgstr ""
+msgstr "Pudota vimpaimen lisäämiseksi"
 
 #: packages/admin/src/components/WordPressImport.tsx:1662
 msgid "Drop your WordPress export file here"
@@ -5650,7 +5650,7 @@ msgstr "esim. application/zip tai .pdf"
 
 #: packages/admin/src/components/Redirects.tsx:295
 msgid "e.g. import, blog"
-msgstr ""
+msgstr "esim. import, blog"
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:505
 msgid "e.g., CI/CD Pipeline"
@@ -5729,7 +5729,7 @@ msgstr "Muokkaa {itemLabel}: {tabEntryTitle}"
 #: packages/admin/src/components/TaxonomySidebar.tsx:439
 #: packages/admin/src/components/TaxonomySidebar.tsx:448
 msgid "Edit {label}"
-msgstr ""
+msgstr "Muokkaa {label}"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:462
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:309
@@ -5784,18 +5784,18 @@ msgstr "Muokkaa kenttää"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:160
 msgid "Edit folder"
-msgstr ""
+msgstr "Muokkaa kansiota"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/MediaLibrary.tsx:1376
 #: packages/admin/src/components/MediaLibrary.tsx:1439
 msgid "Edit folder {0}"
-msgstr ""
+msgstr "Muokkaa kansiota {0}"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1169
 #: packages/admin/src/components/MediaDetailPanel.tsx:1209
 msgid "Edit image"
-msgstr ""
+msgstr "Muokkaa kuvaa"
 
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/editor/GalleryNode.tsx:194
@@ -5824,11 +5824,11 @@ msgstr "Muokkaa valikkoa"
 
 #: packages/admin/src/components/MenuEditor.tsx:829
 msgid "Edit Menu Item"
-msgstr ""
+msgstr "Muokkaa valikkokohdetta"
 
 #: packages/admin/src/components/MenuEditor.tsx:577
 msgid "Edit menu items"
-msgstr ""
+msgstr "Muokkaa valikkokohteita"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:87
@@ -5837,12 +5837,12 @@ msgstr ""
 
 #: packages/admin/src/components/Redirects.tsx:243
 msgid "Edit Redirect"
-msgstr ""
+msgstr "Muokkaa uudelleenohjausta"
 
 #. placeholder {0}: redirect.source
 #: packages/admin/src/components/Redirects.tsx:462
 msgid "Edit redirect {0}"
-msgstr ""
+msgstr "Muokkaa uudelleenohjausta {0}"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:730
 msgid "Edit role"
@@ -6077,11 +6077,11 @@ msgstr "EmDash ei voinut yhdistää muokkauksia eikä säilyttää niitä palaut
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1955
 msgid "EmDash does not keep the previous image."
-msgstr ""
+msgstr "EmDash ei säilytä edellistä kuvaa."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1985
 msgid "EmDash does not keep the uncropped image."
-msgstr ""
+msgstr "EmDash ei säilytä rajaamatonta kuvaa."
 
 #: packages/admin/src/components/WordPressImport.tsx:1380
 msgid "EmDash Exporter plugin detected! You can import directly."
@@ -6148,7 +6148,7 @@ msgstr ""
 #. placeholder {0}: redirect.source
 #: packages/admin/src/components/Redirects.tsx:520
 msgid "Enable redirect {0}"
-msgstr ""
+msgstr "Ota uudelleenohjaus {0} käyttöön"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:417
 msgid "Enable tracking"
@@ -6161,7 +6161,7 @@ msgstr "Ota seuranta käyttöön, jotta nykyinen sisältö indeksoidaan ja viitt
 #: packages/admin/src/components/Redirects.tsx:301
 #: packages/admin/src/components/Redirects.tsx:722
 msgid "Enabled"
-msgstr ""
+msgstr "Käytössä"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1182
 msgid "English is used because no content language is configured. Content language is stored with the entry and is separate from your admin language."
@@ -6177,11 +6177,11 @@ msgstr "Syötä {formatted} tai enemmän"
 
 #: packages/admin/src/components/Redirects.tsx:115
 msgid "Enter a destination different from the source."
-msgstr ""
+msgstr "Syötä kohde, joka eroaa lähteestä."
 
 #: packages/admin/src/components/Redirects.tsx:111
 msgid "Enter a destination path."
-msgstr ""
+msgstr "Syötä kohdepolku."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:315
 msgid "Enter a display name."
@@ -6201,7 +6201,7 @@ msgstr "Anna verkkotunnus."
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:23
 msgid "Enter a folder name."
-msgstr ""
+msgstr "Syötä kansion nimi."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:322
 msgid "Enter a full URL that starts with https:// or http://."
@@ -6257,7 +6257,7 @@ msgstr "Syötä luku."
 #: packages/admin/src/components/MenuEditor.tsx:141
 #: packages/admin/src/components/Redirects.tsx:88
 msgid "Enter a path that starts with a single /."
-msgstr ""
+msgstr "Syötä polku, joka alkaa yhdellä /."
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:599
 msgid "Enter a recognized timezone to save"
@@ -6274,7 +6274,7 @@ msgstr "Syötä polkutunnus."
 
 #: packages/admin/src/components/Redirects.tsx:106
 msgid "Enter a source path."
-msgstr ""
+msgstr "Syötä lähdepolku."
 
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:39
 msgid "Enter a time"
@@ -6286,11 +6286,11 @@ msgstr ""
 
 #: packages/admin/src/components/MenuEditor.tsx:143
 msgid "Enter a URL that starts with https://, http://, mailto:, tel:, /, or #."
-msgstr ""
+msgstr "Syötä URL-osoite, joka alkaa jollakin seuraavista: https://, http://, mailto:, tel:, / tai #."
 
 #: packages/admin/src/components/MenuEditor.tsx:139
 msgid "Enter a URL."
-msgstr ""
+msgstr "Syötä URL-osoite."
 
 #: packages/admin/src/components/users/InviteUserModal.tsx:27
 msgid "Enter a valid email address, such as name@example.com."
@@ -6413,11 +6413,11 @@ msgstr "Virhe"
 
 #: packages/admin/src/components/Widgets.tsx:287
 msgid "Error adding widget"
-msgstr ""
+msgstr "Virhe vimpaimen lisäyksessä"
 
 #: packages/admin/src/components/Widgets.tsx:365
 msgid "Error reordering widgets"
-msgstr ""
+msgstr "Virhe vimpainten uudelleenjärjestämisessä"
 
 #: packages/admin/src/components/SectionEditor.tsx:71
 msgid "Error saving section"
@@ -6425,7 +6425,7 @@ msgstr "Virhe osion tallennuksessa"
 
 #: packages/admin/src/components/Widgets.tsx:856
 msgid "Error updating widget"
-msgstr ""
+msgstr "Virhe vimpaimen päivityksessä"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:1134
 msgid "esc"
@@ -6433,7 +6433,7 @@ msgstr "esc"
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:634
 msgid "Esc"
-msgstr ""
+msgstr "Esc"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:566
 msgid "Every imported record and media file was read back and matched the package. Keep this receipt as a record of the transfer."
@@ -6445,11 +6445,11 @@ msgstr "Jokainen muu käyttäjä, jolla on aktiivinen tili, saa sähköpostin. V
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1970
 msgid "Every place using this image will update to the cropped version."
-msgstr ""
+msgstr "Kaikki paikat, joissa tätä kuvaa käytetään, päivittyvät rajattuun versioon."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1939
 msgid "Every place using this image will update to the selected version."
-msgstr ""
+msgstr "Kaikki paikat, joissa tätä kuvaa käytetään, päivittyvät valittuun versioon."
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:685
 msgid "Every published release of this plugin has been withdrawn or could not be verified. Check back later, or contact the publisher."
@@ -6465,7 +6465,7 @@ msgstr "Kaikki näytetään taas oletusjärjestyksessä."
 
 #: packages/admin/src/components/Redirects.tsx:711
 msgid "Exact group name..."
-msgstr ""
+msgstr "Ryhmän tarkka nimi..."
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:580
 msgid "Example: {pattern} → {preview}"
@@ -6649,7 +6649,7 @@ msgstr ""
 #. placeholder {0}: failedLabels.join(", ")
 #: packages/admin/src/components/TaxonomySidebar.tsx:845
 msgid "Failed to create {0}"
-msgstr ""
+msgstr "Kohteen {0} luominen epäonnistui"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:222
 #: packages/admin/src/lib/api/settings.ts:104
@@ -6740,7 +6740,7 @@ msgstr ""
 #: packages/admin/src/components/TaxonomySidebar.tsx:824
 #: packages/admin/src/lib/api/taxonomies.ts:215
 msgid "Failed to create term"
-msgstr ""
+msgstr "Termin luominen epäonnistui"
 
 #: packages/admin/src/lib/api/taxonomies.ts:314
 msgid "Failed to create term translation"
@@ -7002,7 +7002,7 @@ msgstr ""
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:166
 msgid "Failed to fetch entry terms"
-msgstr ""
+msgstr "Kohteen termien nouto epäonnistui"
 
 #: packages/admin/src/lib/api/schema.ts:417
 msgid "Failed to fetch fields"
@@ -7134,7 +7134,7 @@ msgstr ""
 #: packages/admin/src/components/TaxonomySidebar.tsx:150
 #: packages/admin/src/lib/api/taxonomies.ts:196
 msgid "Failed to fetch terms"
-msgstr ""
+msgstr "Termien nouto epäonnistui"
 
 #: packages/admin/src/lib/api/settings.ts:96
 msgid "Failed to fetch the site domain"
@@ -7278,7 +7278,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:675
 msgid "Failed to load image"
-msgstr ""
+msgstr "Kuvan lataus epäonnistui"
 
 #: packages/admin/src/lib/api/transfer.ts:395
 msgid "Failed to load import"
@@ -7349,7 +7349,7 @@ msgstr "Käyttäjien lataaminen epäonnistui: {0}"
 
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:61
 msgid "Failed to load widget"
-msgstr ""
+msgstr "Vimpaimen lataus epäonnistui"
 
 #: packages/admin/src/lib/api/entry-lock.ts:53
 msgid "Failed to lock the entry"
@@ -7525,7 +7525,7 @@ msgstr "Vahvistussähköpostin lähetys epäonnistui"
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:200
 msgid "Failed to set entry terms"
-msgstr ""
+msgstr "Kohteen termien asetus epäonnistui"
 
 #: packages/auth-atproto/src/admin.tsx:78
 #: packages/auth-atproto/src/admin.tsx:88
@@ -7573,7 +7573,7 @@ msgstr "Päivitys epäonnistui"
 #. placeholder {0}: inlineLabel(taxonomy.label, lingui.locale)
 #: packages/admin/src/components/TaxonomySidebar.tsx:711
 msgid "Failed to update {0}"
-msgstr ""
+msgstr "Päivitys epäonnistui: {0}"
 
 #: packages/admin/src/lib/api/users.ts:335
 msgid "Failed to update allowed domain"
@@ -7795,15 +7795,15 @@ msgstr "Tiedosto mediakirjastosta"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1449
 #: packages/admin/src/components/MediaLibrary.tsx:1145
 msgid "Filename"
-msgstr ""
+msgstr "Tiedostonimi"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:531
 msgid "Filename cannot be changed after upload"
-msgstr ""
+msgstr "Tiedostonimeä ei voi muuttaa lähetyksen jälkeen"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:231
 msgid "Files upload as soon as you add them."
-msgstr ""
+msgstr "Tiedostot lähetetään heti, kun ne lisätään."
 
 #: packages/admin/src/components/PortableTextEditor.tsx:2500
 msgctxt "button style"
@@ -7848,7 +7848,7 @@ msgstr "Suodata päivämäärävälin mukaan: {rangeLabel}"
 
 #: packages/admin/src/components/Redirects.tsx:710
 msgid "Filter by group"
-msgstr ""
+msgstr "Suodata ryhmän mukaan"
 
 #: packages/admin/src/components/users/UserList.tsx:84
 msgid "Filter by role"
@@ -7867,7 +7867,7 @@ msgstr "Suodata tilan mukaan"
 #: packages/admin/src/components/MediaPickerModal.tsx:1332
 #: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by type"
-msgstr ""
+msgstr "Suodata tyypin mukaan"
 
 #: packages/admin/src/routes/bylines.tsx:341
 msgid "Filter byline type"
@@ -7888,7 +7888,7 @@ msgstr "Viimeistele keskeneräiset muokkaukset."
 #: packages/admin/src/components/ListPaginationFooter.tsx:109
 #: packages/admin/src/components/MediaPickerModal.tsx:1603
 msgid "First page"
-msgstr ""
+msgstr "Ensimmäinen sivu"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:190
 msgid "First publication"
@@ -7920,12 +7920,12 @@ msgstr "Korjaa {block}-lohko, jotta tallennus jatkuu."
 
 #: packages/admin/src/components/Redirects.tsx:94
 msgid "Fix the percent-encoding in the path."
-msgstr ""
+msgstr "Korjaa polun prosenttikoodaus."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1638
 #: packages/admin/src/components/MediaDetailPanel.tsx:1649
 msgid "Focal point"
-msgstr ""
+msgstr "Tarkennuspiste"
 
 #: packages/admin/src/components/FocalPointEditor.tsx:205
 msgid "Focal point. Use arrow keys to move it."
@@ -7938,7 +7938,7 @@ msgstr "Kansio"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:89
 msgid "Folder deleted"
-msgstr ""
+msgstr "Kansio poistettu"
 
 #: packages/admin/src/router.tsx:2774
 msgid "Folder no longer exists"
@@ -7946,31 +7946,31 @@ msgstr "Kansiota ei enää ole"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:504
 msgid "Folder no longer exists. Returned to the main library."
-msgstr ""
+msgstr "Kansiota ei ole enää olemassa. Palattiin pääkirjastoon."
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:72
 msgid "Folder successfully created"
-msgstr ""
+msgstr "Kansio luotu onnistuneesti"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:72
 msgid "Folder successfully edited"
-msgstr ""
+msgstr "Kansio muokattu onnistuneesti"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:84
 msgid "Folder unavailable"
-msgstr ""
+msgstr "Kansio ei ole käytettävissä"
 
 #: packages/admin/src/components/MediaLibrary.tsx:954
 #: packages/admin/src/components/MediaPickerModal.tsx:1370
 msgid "Folders"
-msgstr ""
+msgstr "Kansiot"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1552
 #: packages/admin/src/components/MediaLibrary.tsx:964
 #: packages/admin/src/components/MediaLibrary.tsx:1469
 #: packages/admin/src/components/MediaPickerModal.tsx:1375
 msgid "Folders could not be loaded."
-msgstr ""
+msgstr "Kansioita ei voitu ladata."
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:101
 msgid "Fonts"
@@ -7990,11 +7990,11 @@ msgstr "Muotoilun valinta"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1377
 msgid "Format:"
-msgstr ""
+msgstr "Muoto:"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:540
 msgid "Freeform"
-msgstr ""
+msgstr "Vapaamuotoinen"
 
 #. placeholder {0}: formatter.format(from)
 #: packages/admin/src/components/ContentList.tsx:1205
@@ -8015,7 +8015,7 @@ msgstr "Artikkelin omistajalta"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:386
 msgid "From URL"
-msgstr ""
+msgstr "URL-osoitteesta"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:280
 #: packages/admin/src/components/WordPressImport.tsx:1224
@@ -8054,7 +8054,7 @@ msgstr "Yleiset asetukset"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:965
 msgid "Genres"
-msgstr ""
+msgstr "Lajityypit"
 
 #: packages/admin/src/components/WelcomeModal.tsx:150
 msgid "Get Started"
@@ -8066,11 +8066,11 @@ msgstr "GitHub"
 
 #: packages/admin/src/components/MenuEditor.tsx:537
 msgid "Give this menu a new label."
-msgstr ""
+msgstr "Anna tälle valikolle uusi nimike."
 
 #: packages/admin/src/components/MenuList.tsx:188
 msgid "Give this navigation a label and a site identifier."
-msgstr ""
+msgstr "Anna tälle navigaatiolle nimike ja sivuston tunniste."
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:769
 msgid "Give this passkey a name to help you identify it later."
@@ -8132,7 +8132,7 @@ msgstr "GraphQL"
 #: packages/admin/src/components/MediaLibrary.tsx:882
 #: packages/admin/src/components/MediaPickerModal.tsx:1288
 msgid "Grid view"
-msgstr ""
+msgstr "Ruudukkonäkymä"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:583
 #: packages/admin/src/components/Redirects.tsx:495
@@ -8142,15 +8142,15 @@ msgstr "Ryhmä"
 
 #: packages/admin/src/components/Redirects.tsx:294
 msgid "Group (optional)"
-msgstr ""
+msgstr "Ryhmä (valinnainen)"
 
 #: packages/admin/src/components/Widgets.tsx:178
 msgid "Group by"
-msgstr ""
+msgstr "Ryhmittele"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:164
 msgid "Group media into a folder in the library."
-msgstr ""
+msgstr "Ryhmittele media kirjaston kansioon."
 
 #: packages/admin/src/routes/bylines.tsx:93
 msgid "Guest"
@@ -8301,12 +8301,12 @@ msgstr "Piilota työkalupalkki"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:994
 msgid "Hierarchical (like categories, with parent/child relationships)"
-msgstr ""
+msgstr "Hierarkkinen (kuten kategoriat, ylä- ja alakohteineen)"
 
 #: packages/admin/src/components/Redirects.tsx:356
 #: packages/admin/src/components/Redirects.tsx:839
 msgid "Hits"
-msgstr ""
+msgstr "Osumat"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:549
 msgid "Hold an entry while someone is editing it, and refuse other writers"
@@ -8318,7 +8318,7 @@ msgstr "Sisältää kohteen tunnuksen. Aseta kohdekokoelma Sisältötyypit-osios
 
 #: packages/admin/src/components/MenuEditor.tsx:618
 msgid "Home"
-msgstr ""
+msgstr "Etusivu"
 
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:231
 msgid "Homepage"
@@ -8356,7 +8356,7 @@ msgstr "Miten aloitetaan?"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:742
 msgid "How is the slug generated?"
-msgstr ""
+msgstr "Miten polkutunnus luodaan?"
 
 #: packages/admin/src/components/RelationForm.tsx:403
 msgid "How many"
@@ -8396,7 +8396,7 @@ msgstr "https://example.com"
 
 #: packages/admin/src/components/MenuEditor.tsx:630
 msgid "https://example.com or /about"
-msgstr ""
+msgstr "https://example.com tai /about"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:550
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:777
@@ -8409,7 +8409,7 @@ msgstr "https://example.com/blog/my-post"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1176
 msgid "https://example.com/image.jpg"
-msgstr ""
+msgstr "https://example.com/image.jpg"
 
 #: packages/admin/src/components/WordPressImport.tsx:1157
 msgid "https://yoursite.com"
@@ -8514,7 +8514,7 @@ msgstr "Kuva vaihdettu:"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:719
 msgid "Image replaced."
-msgstr ""
+msgstr "Kuva korvattu."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:392
 #: packages/admin/src/components/PortableTextEditor.tsx:4845
@@ -8537,7 +8537,7 @@ msgstr "Kuvan lähetys epäonnistui. Yritä uudelleen."
 #: packages/admin/src/components/MediaPickerModal.tsx:1165
 #: packages/admin/src/components/MediaPickerModal.tsx:1175
 msgid "Image URL"
-msgstr ""
+msgstr "Kuvan URL-osoite"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:93
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:256
@@ -8697,7 +8697,7 @@ msgstr "Tuodaan termejä ja kirjoittajia"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:355
 msgid "In trash"
-msgstr ""
+msgstr "Roskakorissa"
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
@@ -8726,7 +8726,7 @@ msgstr "Levennä saraketta"
 
 #: packages/admin/src/components/MediaLibrary.tsx:823
 msgid "Index existing content and keep Used in results up to date."
-msgstr ""
+msgstr "Indeksoi olemassa oleva sisältö ja pidä Käytössä-tulokset ajan tasalla."
 
 #: packages/admin/src/components/FieldEditor.tsx:1215
 #: packages/admin/src/components/RegistryPluginDetail.tsx:593
@@ -8993,15 +8993,15 @@ msgstr "Kohde {0}"
 #: packages/admin/src/components/MenuEditor.tsx:289
 #: packages/admin/src/components/MenuEditor.tsx:302
 msgid "Item added"
-msgstr ""
+msgstr "Kohde lisätty"
 
 #: packages/admin/src/components/MenuEditor.tsx:319
 msgid "Item deleted"
-msgstr ""
+msgstr "Kohde poistettu"
 
 #: packages/admin/src/components/MenuEditor.tsx:337
 msgid "Item updated"
-msgstr ""
+msgstr "Kohde päivitetty"
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:498
 msgid "Its listing has not been approved for display. Check back later."
@@ -9187,11 +9187,11 @@ msgstr "Viimeisin kirjautuminen"
 #: packages/admin/src/components/ListPaginationFooter.tsx:112
 #: packages/admin/src/components/MediaPickerModal.tsx:1606
 msgid "Last page"
-msgstr ""
+msgstr "Viimeinen sivu"
 
 #: packages/admin/src/components/Redirects.tsx:359
 msgid "Last seen"
-msgstr ""
+msgstr "Viimeksi nähty"
 
 #: packages/admin/src/components/users/UserDetail.tsx:229
 msgid "Last updated"
@@ -9258,7 +9258,7 @@ msgstr "Vasen"
 #: packages/admin/src/components/MediaPickerModal.tsx:381
 #: packages/admin/src/components/MediaPickerModal.tsx:398
 msgid "Library"
-msgstr ""
+msgstr "Kirjasto"
 
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:203
 msgid "License"
@@ -9266,7 +9266,7 @@ msgstr ""
 
 #: packages/admin/src/components/Widgets.tsx:181
 msgid "Limit"
-msgstr ""
+msgstr "Raja"
 
 #: packages/admin/src/components/BlocksField.tsx:2345
 #: packages/admin/src/components/PortableTextEditor.tsx:5508
@@ -9291,7 +9291,7 @@ msgstr "Linkki toiseen sisältökohteeseen"
 
 #: packages/admin/src/components/MenuEditor.tsx:605
 msgid "Link to any page by its address, on this site or another."
-msgstr ""
+msgstr "Linkitä mille tahansa sivulle sen osoitteella, tällä tai toisella sivustolla."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:546
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:773
@@ -9376,7 +9376,7 @@ msgstr "Listaa kukin vaihtoehto vain kerran."
 #: packages/admin/src/components/MediaLibrary.tsx:891
 #: packages/admin/src/components/MediaPickerModal.tsx:1298
 msgid "List view"
-msgstr ""
+msgstr "Listanäkymä"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:114
 msgid "Live"
@@ -9417,7 +9417,7 @@ msgstr "Lataa lisää"
 #: packages/admin/src/components/MediaLibrary.tsx:1194
 #: packages/admin/src/components/MediaPickerModal.tsx:1424
 msgid "Load more folders"
-msgstr ""
+msgstr "Lataa lisää kansioita"
 
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:230
 msgid "Load preview"
@@ -9475,11 +9475,11 @@ msgstr "Ladataan vientejä…"
 #: packages/admin/src/components/MediaLibrary.tsx:1162
 #: packages/admin/src/components/MediaPickerModal.tsx:1393
 msgid "Loading folders"
-msgstr ""
+msgstr "Ladataan kansioita"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1523
 msgid "Loading folders..."
-msgstr ""
+msgstr "Ladataan kansioita..."
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:224
 msgid "Loading imports…"
@@ -9487,7 +9487,7 @@ msgstr "Ladataan tuonteja…"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1441
 msgid "Loading media"
-msgstr ""
+msgstr "Ladataan mediaa"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:617
 msgid "Loading media usage tracking settings…"
@@ -9495,11 +9495,11 @@ msgstr "Ladataan median käytön seurannan asetuksia…"
 
 #: packages/admin/src/components/MenuEditor.tsx:495
 msgid "Loading menu..."
-msgstr ""
+msgstr "Ladataan valikkoa..."
 
 #: packages/admin/src/components/MenuList.tsx:150
 msgid "Loading menus..."
-msgstr ""
+msgstr "Ladataan valikkoja..."
 
 #: packages/admin/src/components/SandboxedContentEditorPanel.tsx:380
 msgid "Loading plugin panel"
@@ -9511,7 +9511,7 @@ msgstr ""
 
 #: packages/admin/src/components/Redirects.tsx:804
 msgid "Loading redirects..."
-msgstr ""
+msgstr "Ladataan uudelleenohjauksia..."
 
 #: packages/admin/src/components/ContentEditor.tsx:4995
 msgid "Loading references..."
@@ -9540,7 +9540,7 @@ msgstr "Ladataan käyttöönottoa..."
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1331
 msgid "Loading terms..."
-msgstr ""
+msgstr "Ladataan termejä..."
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:112
 msgid "Loading the import plan…"
@@ -9548,11 +9548,11 @@ msgstr "Ladataan tuontisuunnitelmaa…"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:137
 msgid "Loading usage"
-msgstr ""
+msgstr "Ladataan käyttöä"
 
 #: packages/admin/src/components/Widgets.tsx:440
 msgid "Loading widgets..."
-msgstr ""
+msgstr "Ladataan vimpaimia..."
 
 #: packages/admin/src/components/ContentList.tsx:861
 #: packages/admin/src/components/ContentList.tsx:954
@@ -9617,12 +9617,12 @@ msgstr "Alueasetukset käyttävät tämän sivuston kirjainkokoa"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1579
 #: packages/admin/src/components/MediaDetailPanel.tsx:1581
 msgid "Location"
-msgstr ""
+msgstr "Sijainti"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:608
 #: packages/admin/src/components/MediaDetailPanel.tsx:625
 msgid "Location unavailable"
-msgstr ""
+msgstr "Sijainti ei ole käytettävissä"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:697
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:698
@@ -9672,11 +9672,11 @@ msgstr "Lua"
 #: packages/admin/src/components/MediaDetailPanel.tsx:576
 #: packages/admin/src/components/MediaPickerModal.tsx:1245
 msgid "Main library"
-msgstr ""
+msgstr "Pääkirjasto"
 
 #: packages/admin/src/components/Widgets.tsx:504
 msgid "Main Sidebar"
-msgstr ""
+msgstr "Pääsivupalkki"
 
 #: packages/admin/src/components/Sidebar.tsx:460
 msgid "Manage"
@@ -9686,7 +9686,7 @@ msgstr "Hallitse"
 #. placeholder {1}: taxonomyDef.collections.join(", ")
 #: packages/admin/src/components/TaxonomyManager.tsx:1214
 msgid "Manage {0} for {1}"
-msgstr ""
+msgstr "Hallitse {0} kohteelle {1}"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:602
 msgid "Manage bylines in {entryLocale}"
@@ -9694,7 +9694,7 @@ msgstr "Hallitse kirjoittajia kieliversiossa {entryLocale}"
 
 #: packages/admin/src/components/Widgets.tsx:458
 msgid "Manage content widgets in your widget areas"
-msgstr ""
+msgstr "Hallitse sisältövimpaimia vimpainalueilla"
 
 #: packages/admin/src/components/PluginManager.tsx:207
 msgid "Manage installed plugins. Enable or disable plugins to control their functionality."
@@ -9702,7 +9702,7 @@ msgstr ""
 
 #: packages/admin/src/components/MenuList.tsx:161
 msgid "Manage navigation menus for your site"
-msgstr ""
+msgstr "Hallitse sivuston navigointivalikkoja"
 
 #: packages/admin/src/routes/bylines.tsx:304
 msgid "Manage the people and teams credited on your content."
@@ -9710,7 +9710,7 @@ msgstr "Hallitse henkilöitä ja tiimejä, jotka merkitään sisällön tekijöi
 
 #: packages/admin/src/components/Redirects.tsx:689
 msgid "Manage URL redirects and view 404 errors."
-msgstr ""
+msgstr "Hallitse URL-uudelleenohjauksia ja näytä 404-virheet."
 
 #: packages/admin/src/components/Settings.tsx:91
 #: packages/admin/src/components/settings/SecuritySettings.tsx:94
@@ -9719,11 +9719,11 @@ msgstr "Hallitse pääsyavaimia ja todennusta"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1430
 msgid "Managed by {providerName}"
-msgstr ""
+msgstr "{providerName} hallinnoi"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1431
 msgid "Managed by an external media provider"
-msgstr ""
+msgstr "Ulkoinen mediapalvelu hallinnoi"
 
 #: packages/admin/src/components/users/UserDetail.tsx:146
 msgid "Managed by your identity provider. Change the name there."
@@ -9731,7 +9731,7 @@ msgstr "Identiteetin tarjoaja hallitsee tätä. Muuta nimi siellä."
 
 #: packages/admin/src/components/Redirects.tsx:729
 msgid "Manual"
-msgstr ""
+msgstr "Manuaalinen"
 
 #: packages/admin/src/components/WordPressImport.tsx:2563
 msgid "Map Authors"
@@ -9745,11 +9745,11 @@ msgstr ""
 #. placeholder {0}: item.path
 #: packages/admin/src/components/Redirects.tsx:409
 msgid "Mark {0} as Gone (410)"
-msgstr ""
+msgstr "Merkitse {0} poistetuksi (410)"
 
 #: packages/admin/src/components/Redirects.tsx:344
 msgid "Mark as Gone (410) — tells search engines it was permanently deleted"
-msgstr ""
+msgstr "Merkitse poistetuksi (410) — ilmoittaa hakukoneille, että sisältö on poistettu pysyvästi"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:591
 msgid "Mark as spam"
@@ -9806,7 +9806,7 @@ msgstr "Merkkien enimmäismäärä"
 
 #: packages/admin/src/components/Widgets.tsx:163
 msgid "Maximum tags"
-msgstr ""
+msgstr "Avainsanojen enimmäismäärä"
 
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:46
 msgid "MDX"
@@ -9826,7 +9826,7 @@ msgstr "Media"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1129
 msgid "Media details"
-msgstr ""
+msgstr "Median tiedot"
 
 #. placeholder {0}: mediaResult.failed.length
 #: packages/admin/src/components/WordPressImport.tsx:2507
@@ -9853,7 +9853,7 @@ msgstr ""
 #: packages/admin/src/components/MediaFolderDialog.tsx:185
 #: packages/admin/src/components/MediaFolderDialog.tsx:217
 msgid "Media in this folder will return to Main library. No files will be deleted."
-msgstr ""
+msgstr "Tämän kansion media palautetaan pääkirjastoon. Tiedostoja ei poisteta."
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:110
@@ -9872,7 +9872,7 @@ msgstr "Medialinkit muutettiin suhteellisiksi"
 #: packages/admin/src/components/MediaLibrary.tsx:1247
 #: packages/admin/src/components/MediaPickerModal.tsx:1602
 msgid "Media pagination"
-msgstr ""
+msgstr "Median sivutus"
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:57
 msgid "Media Read"
@@ -9880,7 +9880,7 @@ msgstr "Median luku"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1432
 msgid "Media results"
-msgstr ""
+msgstr "Mediatulokset"
 
 #: packages/admin/src/router.tsx:3228
 msgid "Media Usage"
@@ -9894,7 +9894,7 @@ msgstr "Median käytön seuranta"
 
 #: packages/admin/src/components/MediaLibrary.tsx:820
 msgid "Media usage tracking is indexing existing content"
-msgstr ""
+msgstr "Median käytön seuranta indeksoi olemassa olevaa sisältöä"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:453
 msgid "Media usage tracking is off"
@@ -9906,11 +9906,11 @@ msgstr "Median käytön seuranta on valmis"
 
 #: packages/admin/src/components/MediaLibrary.tsx:821
 msgid "Media usage tracking is setting up"
-msgstr ""
+msgstr "Median käytön seurantaa valmistellaan"
 
 #: packages/admin/src/components/MediaLibrary.tsx:818
 msgid "Media usage tracking needs attention"
-msgstr ""
+msgstr "Median käytön seuranta vaatii huomiota"
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:62
 msgid "Media Write"
@@ -9923,39 +9923,39 @@ msgstr "Keskikokoinen osion otsikko"
 #: packages/admin/src/components/Widgets.tsx:119
 #: packages/admin/src/components/Widgets.tsx:1001
 msgid "Menu"
-msgstr ""
+msgstr "Valikko"
 
 #. placeholder {0}: translated.label
 #. placeholder {1}: translated.locale.toUpperCase()
 #: packages/admin/src/components/MenuEditor.tsx:212
 msgid "Menu \"{0}\" ({1}) created."
-msgstr ""
+msgstr "Valikko \"{0}\" ({1}) on luotu."
 
 #. placeholder {0}: menu.label
 #: packages/admin/src/components/MenuList.tsx:89
 msgid "Menu \"{0}\" has been created."
-msgstr ""
+msgstr "Valikko \"{0}\" on luotu."
 
 #: packages/admin/src/components/MenuList.tsx:88
 msgid "Menu created"
-msgstr ""
+msgstr "Valikko on luotu"
 
 #: packages/admin/src/components/MenuList.tsx:115
 msgid "Menu deleted"
-msgstr ""
+msgstr "Valikko on poistettu"
 
 #: packages/admin/src/components/MenuEditor.tsx:289
 #: packages/admin/src/components/MenuEditor.tsx:302
 msgid "Menu item has been added."
-msgstr ""
+msgstr "Valikkokohde on lisätty."
 
 #: packages/admin/src/components/MenuEditor.tsx:320
 msgid "Menu item has been deleted."
-msgstr ""
+msgstr "Valikkokohde on poistettu."
 
 #: packages/admin/src/components/MenuEditor.tsx:338
 msgid "Menu item has been updated."
-msgstr ""
+msgstr "Valikkokohde on päivitetty."
 
 #: packages/admin/src/components/settings/transfer/labels.ts:29
 #: packages/admin/src/components/settings/transfer/labels.ts:92
@@ -9964,15 +9964,15 @@ msgstr "Valikkokohteet"
 
 #: packages/admin/src/components/MenuEditor.tsx:503
 msgid "Menu not found"
-msgstr ""
+msgstr "Valikkoa ei löydy"
 
 #: packages/admin/src/components/MenuEditor.tsx:353
 msgid "Menu order has been updated."
-msgstr ""
+msgstr "Valikon järjestys on päivitetty."
 
 #: packages/admin/src/components/MenuEditor.tsx:238
 msgid "Menu renamed"
-msgstr ""
+msgstr "Valikko on nimetty uudelleen"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:173
 #: packages/admin/src/components/MenuList.tsx:159
@@ -10072,11 +10072,11 @@ msgstr ""
 
 #: packages/admin/src/components/Widgets.tsx:179
 msgid "Monthly"
-msgstr ""
+msgstr "Kuukausittain"
 
 #: packages/admin/src/components/Widgets.tsx:175
 msgid "Monthly/yearly archives"
-msgstr ""
+msgstr "Kuukausi- ja vuosiarkistot"
 
 #: packages/admin/src/components/Dashboard.tsx:442
 msgid "More"
@@ -10143,12 +10143,12 @@ msgstr "Siirrä {0} alas"
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:318
 msgid "Move {0} earlier"
-msgstr ""
+msgstr "Siirrä {0} aiemmaksi"
 
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:327
 msgid "Move {0} later"
-msgstr ""
+msgstr "Siirrä {0} myöhemmäksi"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
@@ -10167,7 +10167,7 @@ msgstr "Siirrä alas"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:535
 msgid "Move the focal point to choose what stays visible in cropped images."
-msgstr ""
+msgstr "Siirrä tarkennuspistettä ja valitse, mikä jää näkyviin rajatuissa kuvissa."
 
 #: packages/admin/src/components/Settings.tsx:133
 msgid "Move this site to another EmDash installation, or import a site package"
@@ -10179,11 +10179,11 @@ msgstr "Siirrä tämä sivusto toiseen EmDash-asennukseen tai tuo sivustopaketti
 
 #: packages/admin/src/components/RowMenuItems.tsx:97
 msgid "Move to bottom"
-msgstr ""
+msgstr "Siirrä alimmaksi"
 
 #: packages/admin/src/components/RowMenuItems.tsx:90
 msgid "Move to top"
-msgstr ""
+msgstr "Siirrä ylimmäksi"
 
 #: packages/admin/src/components/ContentList.tsx:740
 #: packages/admin/src/components/ContentList.tsx:1689
@@ -10219,7 +10219,7 @@ msgstr "“{snippet}” siirretty"
 #. placeholder {0}: to + 1
 #: packages/admin/src/components/MediaPickerModal.tsx:722
 msgid "Moved {filename} to position {0}."
-msgstr ""
+msgstr "{filename} on siirretty kohtaan {0}."
 
 #: packages/admin/src/components/BlockListField.tsx:441
 msgid "Moved {moved} to position {position} of {total}"
@@ -10289,7 +10289,7 @@ msgstr "Kuva siirretty"
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/MediaLibrary.tsx:612
 msgid "Moved to {0}"
-msgstr ""
+msgstr "Siirretty kohteeseen {0}"
 
 #: packages/admin/src/components/editor/TableControls.tsx:236
 msgid "Moved to paragraph after table"
@@ -10362,7 +10362,7 @@ msgstr ""
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:624
 msgid "Navigate"
-msgstr ""
+msgstr "Navigoi"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:364
 #: packages/admin/src/components/ContentTypeEditor.tsx:580
@@ -10448,7 +10448,7 @@ msgstr "Uusi kenttä"
 
 #: packages/admin/src/components/MediaLibrary.tsx:793
 msgid "New folder"
-msgstr ""
+msgstr "Uusi kansio"
 
 #: packages/admin/src/components/MarketplaceMigrationBanner.tsx:15
 msgid "New plugin discovery uses the registry. Existing marketplace plugins can still be updated or uninstalled while you switch over."
@@ -10461,7 +10461,7 @@ msgstr ""
 #: packages/admin/src/components/Redirects.tsx:243
 #: packages/admin/src/components/Redirects.tsx:696
 msgid "New Redirect"
-msgstr ""
+msgstr "Uusi uudelleenohjaus"
 
 #: packages/admin/src/components/RelationFormPanel.tsx:128
 #: packages/admin/src/components/RelationList.tsx:75
@@ -10483,18 +10483,18 @@ msgstr "uusi välilehti"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1279
 msgid "New taxonomy"
-msgstr ""
+msgstr "Uusi taksonomia"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1246
 msgid "New Taxonomy"
-msgstr ""
+msgstr "Uusi taksonomia"
 
 #: packages/admin/src/components/MenuEditor.tsx:642
 #: packages/admin/src/components/MenuEditor.tsx:645
 #: packages/admin/src/components/MenuEditor.tsx:864
 #: packages/admin/src/components/MenuEditor.tsx:867
 msgid "New window"
-msgstr ""
+msgstr "Uusi ikkuna"
 
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:191
 msgid "Newer version"
@@ -10507,7 +10507,7 @@ msgstr ""
 
 #: packages/admin/src/components/TaxonomyManager.tsx:729
 msgid "News"
-msgstr ""
+msgstr "Uutiset"
 
 #: packages/admin/src/components/FieldEditor.tsx:1828
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:315
@@ -10557,19 +10557,19 @@ msgstr "Ei vielä {0}."
 #. placeholder {0}: inlineLabel(taxonomyDef.label, lingui.locale)
 #: packages/admin/src/components/TaxonomyManager.tsx:1334
 msgid "No {0} yet. Create one to get started."
-msgstr ""
+msgstr "Ei vielä {0}. Luo ensimmäinen."
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:593
 msgid "No {label} found."
-msgstr ""
+msgstr "Ei löydy: {label}."
 
 #: packages/admin/src/components/Redirects.tsx:340
 msgid "No 404 errors recorded yet."
-msgstr ""
+msgstr "404-virheitä ei ole vielä kirjattu."
 
 #: packages/admin/src/components/MediaLibrary.tsx:1756
 msgid "No alt text"
-msgstr ""
+msgstr "Ei alt-tekstiä"
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:423
 msgid "No API tokens yet. Create one to get started."
@@ -10637,7 +10637,7 @@ msgstr ""
 
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:102
 msgid "No content"
-msgstr ""
+msgstr "Ei sisältöä"
 
 #: packages/admin/src/components/ContentPickerModal.tsx:290
 msgid "No content found"
@@ -10715,15 +10715,15 @@ msgstr "Ei kenttiä"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:314
 msgid "No files added"
-msgstr ""
+msgstr "Tiedostoja ei ole lisätty"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1531
 msgid "No folders found"
-msgstr ""
+msgstr "Kansioita ei löydy"
 
 #: packages/admin/src/components/Redirects.tsx:500
 msgid "No group"
-msgstr ""
+msgstr "Ei ryhmää"
 
 #: packages/admin/src/components/editor/DocumentOutline.tsx:262
 msgid "No headings in document"
@@ -10802,7 +10802,7 @@ msgstr "Vastaavaa sisältöä ei löytynyt."
 #: packages/admin/src/components/MediaLibrary.tsx:1013
 #: packages/admin/src/components/MediaLibrary.tsx:1057
 msgid "No matching media"
-msgstr ""
+msgstr "Ei vastaavaa mediaa"
 
 #: packages/admin/src/components/auth/PasskeyLogin.tsx:261
 msgid "No matching passkey found for this account."
@@ -10810,7 +10810,7 @@ msgstr "Tälle tilille ei löytynyt vastaavaa pääsyavainta."
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1339
 msgid "No matching tags"
-msgstr ""
+msgstr "Ei vastaavia avainsanoja"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:612
 msgid "No matching timezones"
@@ -10823,20 +10823,20 @@ msgstr "Ei enimmäisarvoa"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1080
 msgid "No media available from this provider."
-msgstr ""
+msgstr "Tältä palveluntarjoajalta ei ole mediaa saatavilla."
 
 #: packages/admin/src/components/MediaLibrary.tsx:1079
 #: packages/admin/src/components/MediaPickerModal.tsx:1462
 msgid "No media found"
-msgstr ""
+msgstr "Mediaa ei löydy"
 
 #: packages/admin/src/components/MenuEditor.tsx:718
 msgid "No menu items yet"
-msgstr ""
+msgstr "Ei vielä valikkokohteita"
 
 #: packages/admin/src/components/MenuList.tsx:257
 msgid "No menus yet"
-msgstr ""
+msgstr "Ei vielä valikkoja"
 
 #: packages/admin/src/components/FieldEditor.tsx:1234
 #: packages/admin/src/components/FieldEditor.tsx:1272
@@ -10854,7 +10854,7 @@ msgstr ""
 
 #: packages/admin/src/components/MenuEditor.tsx:482
 msgid "No parent (top level)"
-msgstr ""
+msgstr "Ei yläkohdetta (ylätaso)"
 
 #: packages/admin/src/components/users/UserDetail.tsx:258
 msgid "No passkeys registered"
@@ -10886,7 +10886,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1399
 msgid "No public URL available"
-msgstr ""
+msgstr "Julkista URL-osoitetta ei ole saatavilla"
 
 #: packages/admin/src/components/Dashboard.tsx:733
 msgid "No recent activity"
@@ -10894,11 +10894,11 @@ msgstr "Ei viimeaikaista toimintaa"
 
 #: packages/admin/src/components/Redirects.tsx:809
 msgid "No redirects match these filters"
-msgstr ""
+msgstr "Yksikään uudelleenohjaus ei vastaa näitä suodattimia"
 
 #: packages/admin/src/components/Redirects.tsx:809
 msgid "No redirects yet"
-msgstr ""
+msgstr "Ei vielä uudelleenohjauksia"
 
 #: packages/admin/src/components/ContentEditor.tsx:4905
 msgid "No references selected."
@@ -10955,11 +10955,11 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUsedIn.tsx:212
 msgid "No tracked references found"
-msgstr ""
+msgstr "Seurattuja viittauksia ei löydy"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:212
 msgid "No usage to show yet"
-msgstr ""
+msgstr "Ei vielä näytettävää käyttöä"
 
 #: packages/admin/src/components/users/UserList.tsx:117
 msgid "No users found matching your filters."
@@ -10975,7 +10975,7 @@ msgstr "Ei vielä versioita"
 
 #: packages/admin/src/components/Widgets.tsx:580
 msgid "No widget areas yet. Create one to get started."
-msgstr ""
+msgstr "Ei vielä vimpainalueita. Luo vimpainalue aloitusta varten."
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:584
 msgid "No Windows Hello authenticator found"
@@ -10993,7 +10993,7 @@ msgstr "Ei mitään"
 #: packages/admin/src/components/TaxonomyManager.tsx:768
 #: packages/admin/src/components/TaxonomyManager.tsx:777
 msgid "None (top level)"
-msgstr ""
+msgstr "Ei mitään (ylätaso)"
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:301
 msgid "noreply@example.com"
@@ -11068,7 +11068,7 @@ msgstr "Numero"
 
 #: packages/admin/src/components/Widgets.tsx:144
 msgid "Number of posts"
-msgstr ""
+msgstr "Artikkelien määrä"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:568
 msgid "Number of posts to show per page on list views"
@@ -11147,7 +11147,7 @@ msgstr "Vain https-linkkejä voi upottaa."
 
 #: packages/admin/src/components/MediaUsedIn.tsx:216
 msgid "Only image and file fields, images in rich text, and site settings are tracked. Custom rich text blocks and template code aren’t checked."
-msgstr ""
+msgstr "Vain kuva- ja tiedostokentät, muotoillun tekstin kuvat ja sivuston asetukset ovat seurannassa. Mukautettuja muotoillun tekstin lohkoja ja mallipohjan koodia ei tarkisteta."
 
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:246
 #: packages/admin/src/components/media/ImageDropTarget.tsx:60
@@ -11168,7 +11168,7 @@ msgstr "Oho!"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:388
 msgid "Open"
-msgstr ""
+msgstr "Avaa"
 
 #. placeholder {0}: referenceRowLabel(row)
 #: packages/admin/src/components/ContentEditor.tsx:4940
@@ -11180,7 +11180,7 @@ msgstr "Avaa {0} uuteen välilehteen"
 #: packages/admin/src/components/MediaLibrary.tsx:1360
 #: packages/admin/src/components/MediaLibrary.tsx:1426
 msgid "Open folder {0}"
-msgstr ""
+msgstr "Avaa kansio {0}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:88
@@ -11209,7 +11209,7 @@ msgstr "Avaa vain luettavaksi"
 
 #: packages/admin/src/components/MediaLibrary.tsx:826
 msgid "Open setup"
-msgstr ""
+msgstr "Avaa määritys"
 
 #: packages/admin/src/components/InviteAcceptPage.tsx:89
 #: packages/admin/src/components/SetupWizard.tsx:357
@@ -11251,11 +11251,11 @@ msgstr "Valinnainen kuvateksti kuvan alla"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1611
 msgid "Optional caption for display"
-msgstr ""
+msgstr "Valinnainen kuvateksti näyttöä varten"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:793
 msgid "Optional description"
-msgstr ""
+msgstr "Valinnainen kuvaus"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:540
 msgid "Optional hover text"
@@ -11273,7 +11273,7 @@ msgstr "Vaihtoehdot (yksi riville)"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:261
 msgid "Or browse files from your computer"
-msgstr ""
+msgstr "Tai selaa tiedostoja tietokoneelta"
 
 #: packages/admin/src/components/WordPressImport.tsx:1664
 msgid "Or click to browse. Accepts .xml files exported from WordPress."
@@ -11303,7 +11303,7 @@ msgstr "Järjestys"
 
 #: packages/admin/src/components/MenuEditor.tsx:352
 msgid "Order saved"
-msgstr ""
+msgstr "Järjestys tallennettu"
 
 #: packages/admin/src/components/FieldEditor.tsx:754
 msgid "Ordered page-building blocks"
@@ -11311,11 +11311,11 @@ msgstr "Järjestetyt sivunrakennuslohkot"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:539
 msgid "Original"
-msgstr ""
+msgstr "Alkuperäinen"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:787
 msgid "Original image cropped."
-msgstr ""
+msgstr "Alkuperäinen kuva rajattu."
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:478
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:420
@@ -11347,7 +11347,7 @@ msgstr "Ääriviiva"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1724
 msgid "Output size"
-msgstr ""
+msgstr "Tuloksen koko"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:46
 msgid "Overdue"
@@ -11395,12 +11395,12 @@ msgstr "Sivua ei löydy"
 #: packages/admin/src/components/ListPaginationFooter.tsx:113
 #: packages/admin/src/components/MediaPickerModal.tsx:1607
 msgid "Page number"
-msgstr ""
+msgstr "Sivunumero"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:114
 #: packages/admin/src/components/MediaPickerModal.tsx:1608
 msgid "Page size"
-msgstr ""
+msgstr "Sivukoko"
 
 #: packages/admin/src/components/PluginManager.tsx:502
 #: packages/admin/src/components/WordPressImport.tsx:1401
@@ -11423,12 +11423,12 @@ msgstr "Kappale lisätty taulukon eteen"
 #: packages/admin/src/components/MenuEditor.tsx:884
 #: packages/admin/src/components/TaxonomyManager.tsx:763
 msgid "Parent"
-msgstr ""
+msgstr "Yläkohde"
 
 #: packages/admin/src/components/Redirects.tsx:468
 #: packages/admin/src/components/Redirects.tsx:474
 msgid "Part of a redirect loop"
-msgstr ""
+msgstr "Osa uudelleenohjaussilmukkaa"
 
 #: packages/admin/src/components/WordPressImport.tsx:1222
 msgid "Partial"
@@ -11537,7 +11537,7 @@ msgstr ""
 
 #: packages/admin/src/components/Redirects.tsx:354
 msgid "Path"
-msgstr ""
+msgstr "Polku"
 
 #: packages/admin/src/components/FieldEditor.tsx:1252
 msgid "Pattern (Regex)"
@@ -11652,7 +11652,7 @@ msgstr "valitsee {0}"
 
 #: packages/admin/src/components/Widgets.tsx:170
 msgid "Placeholder text"
-msgstr ""
+msgstr "Paikkamerkkiteksti"
 
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:26
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:122
@@ -11677,7 +11677,7 @@ msgstr "Anna kelvollinen sähköpostiosoite"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:659
 msgid "Please enter a valid URL"
-msgstr ""
+msgstr "Anna kelvollinen URL"
 
 #: packages/admin/src/components/WordPressImport.tsx:1251
 #: packages/admin/src/router.tsx:4039
@@ -11738,7 +11738,7 @@ msgstr ""
 #. placeholder {0}: response.status
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:51
 msgid "Plugin error ({0})"
-msgstr ""
+msgstr "Lisäosan virhe ({0})"
 
 #: packages/admin/src/lib/api/marketplace.ts:120
 msgid "Plugin installation requires explicit consent"
@@ -11982,11 +11982,11 @@ msgstr ""
 
 #: packages/admin/src/components/MenuList.tsx:227
 msgid "primary"
-msgstr ""
+msgstr "primary"
 
 #: packages/admin/src/components/MenuList.tsx:209
 msgid "Primary navigation"
-msgstr ""
+msgstr "Ensisijainen navigointi"
 
 #: packages/admin/src/components/ContentStatusBadge.tsx:69
 msgid "Private"
@@ -12150,7 +12150,7 @@ msgstr "Python"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:80
 msgid "Queued"
-msgstr ""
+msgstr "Jonossa"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:624
 msgid "Quick action on the dashboard"
@@ -12289,7 +12289,7 @@ msgstr "Viimeaikaiset viennit"
 
 #: packages/admin/src/components/Widgets.tsx:141
 msgid "Recent Posts"
-msgstr ""
+msgstr "Viimeisimmät artikkelit"
 
 #: packages/admin/src/components/MarketplaceBrowse.tsx:43
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:35
@@ -12323,7 +12323,7 @@ msgstr "Palautuslinkki lähetettiin osoitteeseen {0}"
 
 #: packages/admin/src/components/Redirects.tsx:790
 msgid "Redirect loop detected"
-msgstr ""
+msgstr "Uudelleenohjaussilmukka havaittu"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:273
 msgid "Redirecting to login..."
@@ -12497,7 +12497,7 @@ msgstr "Poista {0}"
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:335
 msgid "Remove {0} from selection"
-msgstr ""
+msgstr "Poista {0} valinnasta"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:178
 msgid "Remove {entry}"
@@ -12514,7 +12514,7 @@ msgstr "Poista {label}"
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:957
 msgid "Remove assignment"
-msgstr ""
+msgstr "Poista määritys"
 
 #: packages/admin/src/components/ImageFieldRenderer.tsx:603
 msgid "Remove dark mode variant"
@@ -12579,7 +12579,7 @@ msgstr "Poista alakenttä"
 
 #: packages/admin/src/components/Redirects.tsx:96
 msgid "Remove the .. segments from the path."
-msgstr ""
+msgstr "Poista ..-segmentit polusta."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:358
 msgid "Remove this image from the document?"
@@ -12592,7 +12592,7 @@ msgstr "“{snippet}” poistettu"
 #. placeholder {0}: selected.item.filename
 #: packages/admin/src/components/MediaPickerModal.tsx:727
 msgid "Removed {0} from selection."
-msgstr ""
+msgstr "{0} poistettiin valinnasta."
 
 #: packages/admin/src/components/block-field-undo.tsx:302
 msgid "Removed {fieldLabel}"
@@ -12686,7 +12686,7 @@ msgstr "Nimeä {0} uudelleen"
 #: packages/admin/src/components/MenuEditor.tsx:531
 #: packages/admin/src/components/MenuEditor.tsx:536
 msgid "Rename menu"
-msgstr ""
+msgstr "Nimeä valikko uudelleen"
 
 #: packages/admin/src/components/settings/PasskeyItem.tsx:150
 msgid "Rename passkey"
@@ -12694,7 +12694,7 @@ msgstr "Nimeä pääsyavain uudelleen"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:163
 msgid "Rename this folder, or delete it."
-msgstr ""
+msgstr "Nimeä tämä kansio uudelleen tai poista se."
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:905
 #: packages/admin/src/components/editorial/MarginComments.tsx:906
@@ -12784,16 +12784,16 @@ msgstr "Korvaa kuva"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1850
 #: packages/admin/src/components/MediaDetailPanel.tsx:1973
 msgid "Replace original"
-msgstr ""
+msgstr "Korvaa alkuperäinen"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1936
 #: packages/admin/src/components/MediaDetailPanel.tsx:1967
 msgid "Replace original image?"
-msgstr ""
+msgstr "Korvataanko alkuperäinen kuva?"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1736
 msgid "Replace original is available with the Original aspect ratio."
-msgstr ""
+msgstr "Alkuperäisen korvaaminen on käytettävissä kuvasuhteella Alkuperäinen."
 
 #: packages/admin/src/components/ContentEditor.tsx:5010
 msgid "Replace reference"
@@ -12820,13 +12820,13 @@ msgstr "Kuva korvattu"
 #: packages/admin/src/components/MediaDetailPanel.tsx:952
 #: packages/admin/src/components/MediaDetailPanel.tsx:1943
 msgid "Replacing image..."
-msgstr ""
+msgstr "Korvataan kuvaa..."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:971
 #: packages/admin/src/components/MediaDetailPanel.tsx:1974
 #: packages/admin/src/components/MediaDetailPanel.tsx:1992
 msgid "Replacing original..."
-msgstr ""
+msgstr "Korvataan alkuperäistä..."
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:132
@@ -12922,7 +12922,7 @@ msgstr "Nollaa sarakeleveydet"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1705
 msgid "Reset crop"
-msgstr ""
+msgstr "Nollaa rajaus"
 
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:119
 msgid "Reset editor sidebar"
@@ -12938,35 +12938,35 @@ msgstr "Nollaa alkuperäiseen"
 
 #: packages/admin/src/components/MediaImageCropper.tsx:99
 msgid "Resize crop from bottom edge. Use the Arrow keys to resize."
-msgstr ""
+msgstr "Muuta rajausta alareunasta. Käytä nuolinäppäimiä koon muuttamiseen."
 
 #: packages/admin/src/components/MediaImageCropper.tsx:100
 msgid "Resize crop from bottom-left corner. Use the Arrow keys to resize."
-msgstr ""
+msgstr "Muuta rajausta vasemmasta alakulmasta. Käytä nuolinäppäimiä koon muuttamiseen."
 
 #: packages/admin/src/components/MediaImageCropper.tsx:98
 msgid "Resize crop from bottom-right corner. Use the Arrow keys to resize."
-msgstr ""
+msgstr "Muuta rajausta oikeasta alakulmasta. Käytä nuolinäppäimiä koon muuttamiseen."
 
 #: packages/admin/src/components/MediaImageCropper.tsx:101
 msgid "Resize crop from left edge. Use the Arrow keys to resize."
-msgstr ""
+msgstr "Muuta rajausta vasemmasta reunasta. Käytä nuolinäppäimiä koon muuttamiseen."
 
 #: packages/admin/src/components/MediaImageCropper.tsx:97
 msgid "Resize crop from right edge. Use the Arrow keys to resize."
-msgstr ""
+msgstr "Muuta rajausta oikeasta reunasta. Käytä nuolinäppäimiä koon muuttamiseen."
 
 #: packages/admin/src/components/MediaImageCropper.tsx:95
 msgid "Resize crop from top edge. Use the Arrow keys to resize."
-msgstr ""
+msgstr "Muuta rajausta yläreunasta. Käytä nuolinäppäimiä koon muuttamiseen."
 
 #: packages/admin/src/components/MediaImageCropper.tsx:94
 msgid "Resize crop from top-left corner. Use the Arrow keys to resize."
-msgstr ""
+msgstr "Muuta rajausta vasemmasta yläkulmasta. Käytä nuolinäppäimiä koon muuttamiseen."
 
 #: packages/admin/src/components/MediaImageCropper.tsx:96
 msgid "Resize crop from top-right corner. Use the Arrow keys to resize."
-msgstr ""
+msgstr "Muuta rajausta oikeasta yläkulmasta. Käytä nuolinäppäimiä koon muuttamiseen."
 
 #: packages/admin/src/components/ContentEditor.tsx:3617
 msgid "Resize settings panel"
@@ -13067,7 +13067,7 @@ msgstr "Yritä uudelleen"
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:220
 #: packages/admin/src/components/MediaUploadDialog.tsx:133
 msgid "Retry {0}"
-msgstr ""
+msgstr "Yritä {0} uudelleen"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:543
 msgid "Retry cache refresh"
@@ -13080,7 +13080,7 @@ msgstr "Yritä kopiointia uudelleen"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:329
 msgid "Retry failed"
-msgstr ""
+msgstr "Uudelleenyritys epäonnistui"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:524
 msgid "Retry failures"
@@ -13194,7 +13194,7 @@ msgstr "Muotoiltu teksti"
 
 #: packages/admin/src/components/Widgets.tsx:114
 msgid "Rich text content"
-msgstr ""
+msgstr "Muotoillun tekstin sisältö"
 
 #: packages/admin/src/components/FieldEditor.tsx:706
 #: packages/admin/src/components/PortableTextEditor.tsx:2802
@@ -13293,7 +13293,7 @@ msgstr "Sama kuin nykyinen versio"
 #: packages/admin/src/components/MenuEditor.tsx:864
 #: packages/admin/src/components/MenuEditor.tsx:866
 msgid "Same window"
-msgstr ""
+msgstr "Sama ikkuna"
 
 #: packages/admin/src/components/SetupWizard.tsx:168
 #: packages/admin/src/components/SetupWizard.tsx:208
@@ -13369,7 +13369,7 @@ msgstr "Tallenna nimi"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1748
 msgid "Save or discard the other changes before cropping."
-msgstr ""
+msgstr "Tallenna tai hylkää muut muutokset ennen rajaamista."
 
 #: packages/admin/src/components/RelationFormPanel.tsx:152
 msgid "Save Relation"
@@ -13403,7 +13403,7 @@ msgstr "Tallennettu \"{0}\"."
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:714
 msgid "Saved immediately; term changes do not wait for Publish changes."
-msgstr ""
+msgstr "Tallentuu heti; termien muutokset eivät odota julkaistavia muutoksia."
 
 #: packages/admin/src/components/FieldEditor.tsx:1408
 msgid "Saving a collection here turns this field into an entry picker. Its stored entry IDs move to the relationship, and the field can no longer be searched or filtered on."
@@ -13589,11 +13589,11 @@ msgstr "Hae {0}..."
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:524
 msgid "Search {label}"
-msgstr ""
+msgstr "Hae {label}"
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:545
 msgid "Search {label}…"
-msgstr ""
+msgstr "Hae {label}…"
 
 #: packages/admin/src/components/BlockTypePicker.tsx:144
 msgid "Search block types"
@@ -13606,7 +13606,7 @@ msgstr "Hae lohkoja"
 #: packages/admin/src/components/MediaLibrary.tsx:903
 #: packages/admin/src/components/MediaPickerModal.tsx:1311
 msgid "Search by filename..."
-msgstr ""
+msgstr "Hae tiedostonimellä..."
 
 #: packages/admin/src/components/users/UserList.tsx:72
 msgid "Search by name or email..."
@@ -13667,7 +13667,7 @@ msgstr "Haku epäonnistui. Tarkista yhteys ja yritä uudelleen."
 #: packages/admin/src/components/MediaDetailPanel.tsx:1511
 #: packages/admin/src/components/MediaDetailPanel.tsx:1512
 msgid "Search folders"
-msgstr ""
+msgstr "Hae kansioita"
 
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:300
 msgid "Search for a language…"
@@ -13679,20 +13679,20 @@ msgstr "Hae IANA-aikavyöhykettä (esim. Europe/London)"
 
 #: packages/admin/src/components/Widgets.tsx:168
 msgid "Search form"
-msgstr ""
+msgstr "Hakulomake"
 
 #: packages/admin/src/components/MediaLibrary.tsx:904
 #: packages/admin/src/components/MediaPickerModal.tsx:1313
 msgid "Search media"
-msgstr ""
+msgstr "Hae mediaa"
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:524
 msgid "Search or create {label}"
-msgstr ""
+msgstr "Hae tai luo {label}"
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:545
 msgid "Search or create {label}…"
-msgstr ""
+msgstr "Hae tai luo {label}…"
 
 #: packages/admin/src/components/editor/LinkDestinationInput.tsx:284
 #: packages/admin/src/components/editor/LinkDestinationInput.tsx:285
@@ -13724,15 +13724,15 @@ msgstr "Hae osioita..."
 
 #: packages/admin/src/components/Redirects.tsx:683
 msgid "Search source or destination..."
-msgstr ""
+msgstr "Hae lähdettä tai kohdetta..."
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1303
 msgid "Search tags"
-msgstr ""
+msgstr "Hae avainsanoja"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1302
 msgid "Search tags…"
-msgstr ""
+msgstr "Hae avainsanoja…"
 
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:93
 msgid "Search themes"
@@ -13761,7 +13761,7 @@ msgstr "Haku poistetaan käytöstä joistakin kokoelmista"
 #: packages/admin/src/components/MediaLibrary.tsx:903
 #: packages/admin/src/components/MediaPickerModal.tsx:1311
 msgid "Search..."
-msgstr ""
+msgstr "Hae..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:986
 #: packages/admin/src/components/FieldEditor.tsx:1208
@@ -13870,7 +13870,7 @@ msgstr "Tietoturva-asetukset"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:173
 msgid "See where this file is used."
-msgstr ""
+msgstr "Näytä, missä tätä tiedostoa käytetään."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:891
 #: packages/admin/src/components/Settings.tsx:172
@@ -13904,7 +13904,7 @@ msgstr "Valitse kokoelma"
 
 #: packages/admin/src/components/Widgets.tsx:1043
 msgid "Select a component..."
-msgstr ""
+msgstr "Valitse komponentti..."
 
 #: packages/admin/src/components/RelationForm.tsx:338
 #: packages/admin/src/components/RelationForm.tsx:351
@@ -13913,11 +13913,11 @@ msgstr "Valitse sisältötyyppi"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1501
 msgid "Select a location"
-msgstr ""
+msgstr "Valitse sijainti"
 
 #: packages/admin/src/components/Widgets.tsx:1006
 msgid "Select a menu..."
-msgstr ""
+msgstr "Valitse valikko..."
 
 #: packages/admin/src/components/FieldEditor.tsx:1094
 msgid "Select a relationship"
@@ -14046,7 +14046,7 @@ msgstr "Valitse..."
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:453
 msgid "Selected {label}"
-msgstr ""
+msgstr "Valittu {label}"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:1063
 msgid "Selected {selectedItemTitle}"
@@ -14061,7 +14061,7 @@ msgstr "Valittu kuva"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:988
 msgid "Selected media"
-msgstr ""
+msgstr "Valittu media"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:380
 msgid "Selected posts"
@@ -14172,7 +14172,7 @@ msgstr "SEO-otsikko"
 #: packages/admin/src/components/MenuEditor.tsx:650
 #: packages/admin/src/components/MenuEditor.tsx:872
 msgid "Separate class names with spaces. Themes can use them to style the link."
-msgstr ""
+msgstr "Erota luokkanimet välilyönneillä. Teemat voivat käyttää niitä linkin muotoiluun."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:718
 msgid "Set a custom display size for this image instance."
@@ -14210,7 +14210,7 @@ msgstr "Määritä sähköpostipalvelu Sähköposti-asetuksissa, jotta käyttäj
 
 #: packages/admin/src/components/MediaLibrary.tsx:816
 msgid "Set up media usage tracking"
-msgstr ""
+msgstr "Määritä median käytön seuranta"
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:534
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:602
@@ -14309,15 +14309,15 @@ msgstr "Näytä kommentit"
 
 #: packages/admin/src/components/Widgets.tsx:162
 msgid "Show count"
-msgstr ""
+msgstr "Näytä määrä"
 
 #: packages/admin/src/components/Widgets.tsx:146
 msgid "Show date"
-msgstr ""
+msgstr "Näytä päivämäärä"
 
 #: packages/admin/src/components/Widgets.tsx:155
 msgid "Show hierarchy"
-msgstr ""
+msgstr "Näytä hierarkia"
 
 #: packages/admin/src/components/revisions/RevisionList.tsx:191
 msgid "Show older versions"
@@ -14325,7 +14325,7 @@ msgstr "Näytä vanhemmat versiot"
 
 #: packages/admin/src/components/Widgets.tsx:154
 msgid "Show post count"
-msgstr ""
+msgstr "Näytä artikkelien määrä"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:489
 msgid "Show resolved"
@@ -14337,7 +14337,7 @@ msgstr ""
 
 #: packages/admin/src/components/Widgets.tsx:145
 msgid "Show thumbnails"
-msgstr ""
+msgstr "Näytä pienoiskuvat"
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:294
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:301
@@ -14349,12 +14349,12 @@ msgstr "Näytä tunniste"
 #: packages/admin/src/components/ListPaginationFooter.tsx:119
 #: packages/admin/src/components/MediaPickerModal.tsx:1613
 msgid "Showing {pageShowingRange} of {0}"
-msgstr ""
+msgstr "Näytetään {pageShowingRange} / {0}"
 
 #: packages/admin/src/components/MenuEditor.tsx:548
 #: packages/admin/src/components/MenuList.tsx:201
 msgid "Shown in the admin. Some themes also show it on the site."
-msgstr ""
+msgstr "Näkyy hallinnassa. Osa teemoista näyttää sen myös sivustolla."
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1222
 msgid "Shown to readers in this order."
@@ -14556,11 +14556,11 @@ msgstr "Koko"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1453
 msgid "Size is not applicable to folders"
-msgstr ""
+msgstr "Koko ei koske kansioita"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1330
 msgid "Size:"
-msgstr ""
+msgstr "Koko:"
 
 #: packages/admin/src/components/WordPressImport.tsx:2171
 msgid "Skip Media Import"
@@ -14681,7 +14681,7 @@ msgstr "Osa sisällöstä viittaa mediatiedostoihin, joita lähdesivustolla ei o
 #: packages/admin/src/components/MediaUsedIn.tsx:119
 #: packages/admin/src/components/MediaUsedIn.tsx:217
 msgid "Some content may not appear here yet."
-msgstr ""
+msgstr "Osa sisällöstä ei ehkä vielä näy tässä."
 
 #: packages/admin/src/components/WordPressImport.tsx:1927
 msgid "Some content types cannot be imported"
@@ -14761,7 +14761,7 @@ msgstr "Lähde"
 
 #: packages/admin/src/components/Redirects.tsx:253
 msgid "Source path"
-msgstr ""
+msgstr "Lähdepolku"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:272
 msgid "Source site ID"
@@ -14795,11 +14795,11 @@ msgstr "Neliö"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:541
 msgid "Square (1:1)"
-msgstr ""
+msgstr "Neliö (1:1)"
 
 #: packages/admin/src/components/MenuList.tsx:218
 msgid "Stable identifier for your site, such as primary or footer."
-msgstr ""
+msgstr "Sivuston vakaa tunniste, esimerkiksi primary tai footer."
 
 #: packages/admin/src/components/Header.tsx:52
 #: packages/admin/src/components/settings/GeneralSettings.tsx:114
@@ -14880,7 +14880,7 @@ msgstr "Tila"
 
 #: packages/admin/src/components/Redirects.tsx:279
 msgid "Status code"
-msgstr ""
+msgstr "Tilakoodi"
 
 #: packages/admin/src/components/Dashboard.tsx:800
 msgid "Status: {status}"
@@ -15056,11 +15056,11 @@ msgstr "Otetaan haltuun..."
 #: packages/admin/src/components/MenuEditor.tsx:637
 #: packages/admin/src/components/MenuEditor.tsx:859
 msgid "Target"
-msgstr ""
+msgstr "Kohde"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:509
 msgid "Target locale"
-msgstr ""
+msgstr "Kohdelokaali"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:13
 #: packages/admin/src/components/TaxonomySidebar.tsx:989
@@ -15084,15 +15084,15 @@ msgstr "Taksonomia ”{0}” on käytössä tämän sivuston sisällössä"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1442
 msgid "Taxonomy created"
-msgstr ""
+msgstr "Taksonomia luotu"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1114
 msgid "Taxonomy deleted"
-msgstr ""
+msgstr "Taksonomia poistettu"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:77
 msgid "Taxonomy not found: {taxonomyName}"
-msgstr ""
+msgstr "Taksonomiaa ei löydy: {taxonomyName}"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:75
 msgid "Taxonomy terms"
@@ -15100,7 +15100,7 @@ msgstr "Taksonomian termit"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:505
 msgid "Taxonomy: {taxonomyName}"
-msgstr ""
+msgstr "Taksonomia: {taxonomyName}"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:677
 msgid "Technical details"
@@ -15132,7 +15132,7 @@ msgstr "Termi"
 #. placeholder {1}: term.locale.toUpperCase()
 #: packages/admin/src/components/TaxonomyManager.tsx:1174
 msgid "Term \"{0}\" created in {1}."
-msgstr ""
+msgstr "Termi \"{0}\" luotiin taksonomiaan {1}."
 
 #: packages/admin/src/components/settings/transfer/labels.ts:24
 #: packages/admin/src/components/settings/transfer/labels.ts:76
@@ -15141,15 +15141,15 @@ msgstr "Termien kohdistukset"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:592
 msgid "Term created"
-msgstr ""
+msgstr "Termi luotu"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1092
 msgid "Term deleted"
-msgstr ""
+msgstr "Termi poistettu"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:610
 msgid "Term updated"
-msgstr ""
+msgstr "Termi päivitetty"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:112
 #: packages/admin/src/components/settings/transfer/labels.ts:18
@@ -15269,7 +15269,7 @@ msgstr "Valitun puhelimen tai tabletin tunnistetietojen hallinta tallentaa pää
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:836
 msgid "The cropped image could not be created."
-msgstr ""
+msgstr "Rajattua kuvaa ei voitu luoda."
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:308
 msgid "The device will not be granted access."
@@ -15301,7 +15301,7 @@ msgstr "Tiedosto ei ole kelvollinen EmDash-sivustopaketti."
 
 #: packages/admin/src/components/MediaLibrary.tsx:622
 msgid "The file or folder no longer exists."
-msgstr ""
+msgstr "Tiedostoa tai kansiota ei enää ole."
 
 #: packages/admin/src/components/ContentTypeList.tsx:174
 msgid "The following tables contain content but aren't registered as collections. Register them to manage this content in the admin."
@@ -15374,7 +15374,7 @@ msgstr "Viimeisin vienti epäonnistui"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1354
 msgid "The latest media request failed. Showing the previous page."
-msgstr ""
+msgstr "Viimeisin mediapyyntö epäonnistui. Näytetään edellinen sivu."
 
 #: packages/admin/src/components/LoginPage.tsx:116
 #: packages/admin/src/components/SignupPage.tsx:159
@@ -15391,12 +15391,12 @@ msgstr ""
 
 #: packages/admin/src/components/MenuList.tsx:116
 msgid "The menu has been deleted."
-msgstr ""
+msgstr "Valikko on poistettu."
 
 #. placeholder {0}: renamed.label
 #: packages/admin/src/components/MenuEditor.tsx:239
 msgid "The menu is now called \"{0}\"."
-msgstr ""
+msgstr "Valikon nimi on nyt \"{0}\"."
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:359
 msgid "The name of your site, used in the header and metadata"
@@ -15559,11 +15559,11 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:831
 msgid "The selected folder no longer exists. Choose another location and save again."
-msgstr ""
+msgstr "Valittua kansiota ei enää ole. Valitse toinen sijainti ja tallenna uudelleen."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:934
 msgid "The selected image could not be read."
-msgstr ""
+msgstr "Valittua kuvaa ei voitu lukea."
 
 #: packages/admin/src/components/settings/transfer/labels.ts:201
 msgid "The server was updated while this ran. Reload the page and try again."
@@ -15748,7 +15748,7 @@ msgstr "Tämä selain pitää koko paketin muistissa, kunnes lataus valmistuu. T
 #: packages/admin/src/components/MediaDetailPanel.tsx:1952
 #: packages/admin/src/components/MediaDetailPanel.tsx:1982
 msgid "This cannot be undone"
-msgstr ""
+msgstr "Tätä ei voi kumota"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:438
 msgid "This code has expired. Start the sign-in again from your terminal to get a new one."
@@ -15856,11 +15856,11 @@ msgstr "Tämä kenttä sisältää ei-tuettuja Portable Text -merkkejä: <0>{mar
 #. placeholder {0}: file.type
 #: packages/admin/src/components/media/ImageDropTarget.tsx:64
 msgid "This field does not accept {0} files."
-msgstr ""
+msgstr "Tämä kenttä ei hyväksy {0}-tiedostoja."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:672
 msgid "This field does not accept {mimeType} files."
-msgstr ""
+msgstr "Tämä kenttä ei hyväksy {mimeType}-tiedostoja."
 
 #: packages/admin/src/components/NonListFieldValue.tsx:27
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
@@ -15903,15 +15903,15 @@ msgstr "Tämä tiedosto ei ole EmDash-sivustopaketti: sen on alettava tiedostoll
 
 #: packages/admin/src/components/MediaLibrary.tsx:1028
 msgid "This folder is empty"
-msgstr ""
+msgstr "Tämä kansio on tyhjä"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1467
 msgid "This folder is empty."
-msgstr ""
+msgstr "Tämä kansio on tyhjä."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1741
 msgid "This image could not be loaded for cropping."
-msgstr ""
+msgstr "Tätä kuvaa ei voitu ladata rajausta varten."
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:458
 msgid "This import has already started"
@@ -15955,12 +15955,12 @@ msgstr ""
 
 #: packages/admin/src/components/media/useMediaAssetEditor.tsx:86
 msgid "This media item could not be loaded. Try again."
-msgstr ""
+msgstr "Tätä mediakohdetta ei voitu ladata. Yritä uudelleen."
 
 #: packages/admin/src/components/media/useMediaAssetEditor.tsx:84
 #: packages/admin/src/components/MediaDetailPanel.tsx:825
 msgid "This media item no longer exists."
-msgstr ""
+msgstr "Tätä mediakohdetta ei enää ole."
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:64
 msgid "This month wasn't loaded"
@@ -16033,11 +16033,11 @@ msgstr "Tällä välillä on yli {maxEntries} kohdetta"
 
 #: packages/admin/src/components/Redirects.tsx:901
 msgid "This redirect rule will be permanently removed."
-msgstr ""
+msgstr "Tämä uudelleenohjaussääntö poistetaan pysyvästi."
 
 #: packages/admin/src/components/Redirects.tsx:643
 msgid "This redirect was already deleted."
-msgstr ""
+msgstr "Tämä uudelleenohjaus on jo poistettu."
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:720
 msgid "This release requires a newer environment than your site currently runs. Upgrade before installing."
@@ -16152,7 +16152,7 @@ msgstr "Tätä videota ei voi toistaa."
 
 #: packages/admin/src/components/Widgets.tsx:792
 msgid "This will delete the widget area and all its widgets. This action cannot be undone."
-msgstr ""
+msgstr "Tämä poistaa vimpainalueen ja kaikki sen vimpaimet. Tätä toimintoa ei voi kumota."
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1421
 msgid "This will move the item to trash. You can restore it later from the trash."
@@ -16161,7 +16161,7 @@ msgstr "Tämä siirtää kohteen roskakoriin. Sen voi palauttaa myöhemmin roska
 #. placeholder {0}: deleteTarget?.label
 #: packages/admin/src/components/TaxonomyManager.tsx:1412
 msgid "This will permanently delete \"{0}\" and remove it from all content."
-msgstr ""
+msgstr "Tämä poistaa pysyvästi \"{0}\" ja irrottaa sen kaikesta sisällöstä."
 
 #. placeholder {0}: sectionToDelete?.title
 #: packages/admin/src/components/Sections.tsx:419
@@ -16247,7 +16247,7 @@ msgstr "Tänään"
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:630
 msgid "Toggle"
-msgstr ""
+msgstr "Vaihda"
 
 #: packages/admin/src/components/editor/TableControls.tsx:27
 msgid "Toggle header column"
@@ -16325,7 +16325,7 @@ msgstr "Käännä"
 #. placeholder {0}: term.label
 #: packages/admin/src/components/TaxonomyManager.tsx:504
 msgid "Translate \"{0}\""
-msgstr ""
+msgstr "Käännä \"{0}\""
 
 #: packages/admin/src/components/TaxonomyManager.tsx:526
 #: packages/admin/src/components/TranslationsPanel.tsx:106
@@ -16378,7 +16378,7 @@ msgstr "Tosi/epätosi-kytkin"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1017
 msgid "Try a broader media type or clear your filters."
-msgstr ""
+msgstr "Kokeile laajempaa mediatyyppiä tai tyhjennä suodattimet."
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:641
 msgid "Try a different search or collection filter."
@@ -16422,7 +16422,7 @@ msgstr "Yritä hetken kuluttua uudelleen."
 
 #: packages/admin/src/components/MediaLibrary.tsx:629
 msgid "Try again."
-msgstr ""
+msgstr "Yritä uudelleen."
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:182
 msgid "Try again. If it keeps failing, check the server logs."
@@ -16435,11 +16435,11 @@ msgstr "Kokeile toista koodia"
 #: packages/admin/src/components/MediaLibrary.tsx:1058
 #: packages/admin/src/components/MediaPickerModal.tsx:1465
 msgid "Try another filename or clear your search."
-msgstr ""
+msgstr "Kokeile toista tiedostonimeä tai tyhjennä haku."
 
 #: packages/admin/src/components/MediaLibrary.tsx:1016
 msgid "Try another filename, or clear your search and filters."
-msgstr ""
+msgstr "Kokeile toista tiedostonimeä, tai tyhjennä haku ja suodattimet."
 
 #: packages/admin/src/components/WordPressImport.tsx:1359
 #: packages/admin/src/components/WordPressImport.tsx:1481
@@ -16448,7 +16448,7 @@ msgstr ""
 
 #: packages/admin/src/components/Redirects.tsx:813
 msgid "Try changing or clearing your filters."
-msgstr ""
+msgstr "Kokeile muuttaa tai tyhjentää suodattimet."
 
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:244
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:143
@@ -16514,7 +16514,7 @@ msgstr "Tyyppi"
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:613
 msgid "Type a name above to create a new {singularLabel}."
-msgstr ""
+msgstr "Kirjoita nimi yläpuolelle, niin uusi {singularLabel} luodaan."
 
 #: packages/admin/src/components/editor/ImageNode.tsx:312
 msgid "Type caption for image (optional)"
@@ -16539,7 +16539,7 @@ msgstr "Hae kirjoittamalla"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1449
 msgid "Type: Folder"
-msgstr ""
+msgstr "Tyyppi: Kansio"
 
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:57
 msgid "TypeScript"
@@ -16674,7 +16674,7 @@ msgstr "Rekisteröimättömiä sisältötauluja löytyi"
 
 #: packages/admin/src/components/TaxonomySidebar.tsx:935
 msgid "Unresolved assignment"
-msgstr ""
+msgstr "Ratkaisematon määritys"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:96
@@ -16724,7 +16724,7 @@ msgstr "Nimetön tiedosto"
 #: packages/admin/src/components/Widgets.tsx:881
 #: packages/admin/src/components/Widgets.tsx:914
 msgid "Untitled Widget"
-msgstr ""
+msgstr "Nimetön vimpain"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:161
 msgid "Unused references were left out"
@@ -16740,7 +16740,7 @@ msgstr "Enintään {MAX_SELECTED} kirjoittajaa voi valita"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:827
 msgid "Update"
-msgstr ""
+msgstr "Päivitä"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:49
 msgctxt "A published entry's scheduled changes"
@@ -16767,7 +16767,7 @@ msgstr "Päivitä sivuston asetukset"
 #. placeholder {0}: inlineLabel(taxonomyDef.labelSingular || t`Term`, lingui.locale)
 #: packages/admin/src/components/TaxonomyManager.tsx:720
 msgid "Update the {0} details"
-msgstr ""
+msgstr "Päivitä {0}:n tiedot"
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:68
 msgid "Update the emdash package in your project and redeploy to get the latest fixes."
@@ -16780,7 +16780,7 @@ msgstr "Päivitä käyttäjän {0} profiili."
 
 #: packages/admin/src/components/Redirects.tsx:246
 msgid "Update this redirect rule."
-msgstr ""
+msgstr "Päivitä tämä uudelleenohjaussääntö."
 
 #. placeholder {0}: updateInfo.latest
 #: packages/admin/src/components/PluginManager.tsx:552
@@ -16808,7 +16808,7 @@ msgstr "Päivitetään suunnitelmaa…"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:138
 msgid "Updating usage"
-msgstr ""
+msgstr "Käyttöä päivitetään"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
 #: packages/admin/src/components/PluginManager.tsx:552
@@ -16817,7 +16817,7 @@ msgstr ""
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:122
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:126
 msgid "Updating..."
-msgstr ""
+msgstr "Päivitetään..."
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:108
@@ -16826,15 +16826,15 @@ msgstr ""
 
 #: packages/admin/src/components/MediaLibrary.tsx:805
 msgid "Upload"
-msgstr ""
+msgstr "Lähetä"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1469
 msgid "Upload a file to get started"
-msgstr ""
+msgstr "Lähetä tiedosto ja aloita"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1471
 msgid "Upload a video to get started"
-msgstr ""
+msgstr "Lähetä video ja aloita"
 
 #: packages/admin/src/components/WordPressImport.tsx:1464
 msgid "Upload an export file"
@@ -16842,7 +16842,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1472
 msgid "Upload an image to get started"
-msgstr ""
+msgstr "Lähetä kuva ja aloita"
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:63
 msgid "Upload and delete media"
@@ -16861,26 +16861,26 @@ msgstr ""
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:208
 #: packages/admin/src/components/MediaUploadDialog.tsx:76
 msgid "Upload failed"
-msgstr ""
+msgstr "Lähetys epäonnistui"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1130
 msgid "Upload files"
-msgstr ""
+msgstr "Lähetä tiedostoja"
 
 #: packages/admin/src/components/MediaLibrary.tsx:723
 #: packages/admin/src/components/MediaLibrary.tsx:1033
 #: packages/admin/src/components/MediaLibrary.tsx:1048
 #: packages/admin/src/components/MediaLibrary.tsx:1072
 msgid "Upload Files"
-msgstr ""
+msgstr "Lähetä tiedostoja"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1029
 msgid "Upload files here or move media here from Media Details."
-msgstr ""
+msgstr "Lähetä tiedostoja tähän tai siirrä mediaa tähän Median tiedoista."
 
 #: packages/admin/src/components/MediaLibrary.tsx:1045
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
-msgstr ""
+msgstr "Lähetä kuvia, videoita ja asiakirjoja, jotta uudelleenkäytettävät aineistot pysyvät yhdessä paikassa."
 
 #: packages/admin/src/components/Dashboard.tsx:479
 msgid "Upload Media"
@@ -16888,7 +16888,7 @@ msgstr "Lataa media"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1069
 msgid "Upload media to keep reusable assets in one place."
-msgstr ""
+msgstr "Lähetä mediaa, jotta uudelleenkäytettävät aineistot pysyvät yhdessä paikassa."
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:258
 msgid "Upload not finished"
@@ -16905,11 +16905,11 @@ msgstr "Lataa sivustopaketteja ja tarkista, voidaanko ne tuoda. Pääkäyttäjä
 #. placeholder {0}: activeProviderInfo?.name || t`Library`
 #: packages/admin/src/components/MediaLibrary.tsx:724
 msgid "Upload to {0}"
-msgstr ""
+msgstr "Lähetä kohteeseen {0}"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:228
 msgid "Upload to {providerName}"
-msgstr ""
+msgstr "Lähetä palveluun {providerName}"
 
 #: packages/admin/src/components/WordPressImport.tsx:1187
 msgid "Upload WordPress export file"
@@ -16921,13 +16921,13 @@ msgstr "Ladattu"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1359
 msgid "Uploaded:"
-msgstr ""
+msgstr "Lähetetty:"
 
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:208
 #: packages/admin/src/components/MediaUploadDialog.tsx:60
 #: packages/admin/src/components/WordPressImport.tsx:2194
 msgid "Uploading"
-msgstr ""
+msgstr "Lähetetään"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:115
@@ -16969,7 +16969,7 @@ msgstr "URL-malli"
 
 #: packages/admin/src/components/Widgets.tsx:147
 msgid "URL template (e.g. /blog/:slug)"
-msgstr ""
+msgstr "URL-malli (esim. /blog/:slug)"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:135
 #: packages/admin/src/components/FieldEditor.tsx:736
@@ -16978,43 +16978,43 @@ msgstr "URL-kelpoinen tunniste"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1389
 msgid "URL:"
-msgstr ""
+msgstr "URL:"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:129
 msgid "Usage completeness couldn’t be verified."
-msgstr ""
+msgstr "Käytön kattavuutta ei voitu varmistaa."
 
 #: packages/admin/src/components/MediaUsedIn.tsx:181
 msgid "Usage details aren’t available for your account."
-msgstr ""
+msgstr "Käyttötietoja ei ole saatavilla tälle tilille."
 
 #: packages/admin/src/components/MediaUsedIn.tsx:136
 msgid "Usage details unavailable"
-msgstr ""
+msgstr "Käyttötiedot eivät ole saatavilla"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:124
 msgid "Usage indexing couldn’t finish."
-msgstr ""
+msgstr "Käytön indeksointi ei valmistunut."
 
 #: packages/admin/src/components/MediaUsedIn.tsx:109
 msgid "Usage indexing hasn’t started."
-msgstr ""
+msgstr "Käytön indeksointi ei ole alkanut."
 
 #: packages/admin/src/components/MediaUsedIn.tsx:98
 msgid "Usage is updating. Some content may not appear here yet."
-msgstr ""
+msgstr "Käyttöä päivitetään. Osa sisällöstä ei ehkä vielä näy tässä."
 
 #: packages/admin/src/components/MediaUsedIn.tsx:140
 msgid "Usage loaded"
-msgstr ""
+msgstr "Käyttötiedot ladattu"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:114
 msgid "Usage may be out of date."
-msgstr ""
+msgstr "Käyttötiedot voivat olla vanhentuneet."
 
 #: packages/admin/src/components/Redirects.tsx:247
 msgid "Use [param] or [...rest] in paths for pattern matching."
-msgstr ""
+msgstr "Käytä poluissa merkintää [param] tai [...rest] kuvioiden täsmäyttämiseen."
 
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:209
 msgid "Use {fallbackUrl} anyway"
@@ -17048,7 +17048,7 @@ msgstr "Käytä suojausavainta"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:668
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
-msgstr ""
+msgstr "Käytä URL-osoitetta, jonka lopussa on tunnettu kuvatiedostopääte, kuten .jpg tai .png."
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:613
 msgid "Use another device"
@@ -17078,7 +17078,7 @@ msgstr "Käytä pieniä kirjaimia, numeroita ja alaviivoja. Aloita kirjaimella."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1195
 msgid "Use URL"
-msgstr ""
+msgstr "Käytä URL:ää"
 
 #: packages/admin/src/components/auth/PasskeyLogin.tsx:333
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
@@ -17094,7 +17094,7 @@ msgstr "Käytetään Open Graph -varakuvana, kun sivulla ei ole omaa kuvaa. Suos
 
 #: packages/admin/src/components/TaxonomyManager.tsx:975
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
-msgstr ""
+msgstr "Käytetään tunnisteena. Vain pienet kirjaimet, numerot ja alaviivat."
 
 #: packages/admin/src/components/ContentEditor.tsx:4462
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
@@ -17102,13 +17102,13 @@ msgstr "Käytetään tämän julkaisun pääkuvana listaussivuilla ja julkaisun 
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:533
 msgid "Used by screen readers and when image fails to load"
-msgstr ""
+msgstr "Ruudunlukijoita varten ja silloin, kun kuva ei lataudu"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1175
 #: packages/admin/src/components/MediaDetailPanel.tsx:1208
 #: packages/admin/src/components/MediaUsedIn.tsx:152
 msgid "Used in"
-msgstr ""
+msgstr "Käytössä"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:514
 msgid "Used in URLs and API endpoints"
@@ -17272,7 +17272,7 @@ msgstr "Videon toiminnot"
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/MediaDetailPanel.tsx:1278
 msgid "Video player for {0}"
-msgstr ""
+msgstr "{0}:n videosoitin"
 
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:262
 msgid "Video upload failed. Try again."
@@ -17289,7 +17289,7 @@ msgstr ""
 #: packages/admin/src/components/MediaLibrary.tsx:869
 #: packages/admin/src/components/MediaPickerModal.tsx:1271
 msgid "View mode"
-msgstr ""
+msgstr "Näkymätila"
 
 #: packages/admin/src/components/ContentList.tsx:1672
 msgid "View published"
@@ -17297,7 +17297,7 @@ msgstr "Näytä julkaistu"
 
 #: packages/admin/src/components/MediaLibrary.tsx:826
 msgid "View setup"
-msgstr ""
+msgstr "Näytä asetukset"
 
 #: packages/admin/src/components/Header.tsx:83
 #: packages/admin/src/components/Header.tsx:86
@@ -17330,7 +17330,7 @@ msgstr "Kävijät voivat avata sivuston, mutta hakukoneita pyydetään jättäm�
 
 #: packages/admin/src/components/Redirects.tsx:796
 msgid "Visitors hitting these paths will see an error."
-msgstr ""
+msgstr "Näille poluille saapuvat kävijät näkevät virheen."
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:236
 msgid "Visitors see the published version until the scheduled update"
@@ -17481,7 +17481,7 @@ msgstr "Kirjoitettu teksti on yhä tässä. Tallennus korvaa uudemman version."
 
 #: packages/admin/src/components/MediaUsedIn.tsx:226
 msgid "What’s tracked"
-msgstr ""
+msgstr "Mitä seurataan"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:551
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:778
@@ -17506,7 +17506,7 @@ msgstr "Mihin se tallennetaan?"
 
 #: packages/admin/src/components/TaxonomyManager.tsx:1002
 msgid "Which content types can use this taxonomy"
-msgstr ""
+msgstr "Mitkä sisältötyypit voivat käyttää tätä taksonomiaa"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:106
 msgid "Whole entry"
@@ -17522,7 +17522,7 @@ msgstr "Miksi kirjoittajat näytetään tässä järjestyksessä?"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:532
 msgid "Why can't this be changed?"
-msgstr ""
+msgstr "Miksi tätä ei voi muuttaa?"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1183
 msgid "Why English is used"
@@ -17550,7 +17550,7 @@ msgstr "Miksi tämä on tärkeää sosiaalisen jakamisen kannalta?"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:534
 msgid "Why is this important?"
-msgstr ""
+msgstr "Miksi tämä on tärkeää?"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:279
 msgid "Wide"
@@ -17559,19 +17559,19 @@ msgstr "Leveä"
 #: packages/admin/src/components/Widgets.tsx:874
 #: packages/admin/src/components/Widgets.tsx:889
 msgid "widget"
-msgstr ""
+msgstr "vimpain"
 
 #: packages/admin/src/components/Widgets.tsx:283
 msgid "Widget added"
-msgstr ""
+msgstr "Vimpain lisätty"
 
 #: packages/admin/src/components/Widgets.tsx:264
 msgid "Widget area created"
-msgstr ""
+msgstr "Vimpainalue luotu"
 
 #: packages/admin/src/components/Widgets.tsx:722
 msgid "Widget area deleted"
-msgstr ""
+msgstr "Vimpainalue poistettu"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:30
 msgid "Widget areas"
@@ -17579,15 +17579,15 @@ msgstr "Vimpainalueet"
 
 #: packages/admin/src/components/Widgets.tsx:844
 msgid "Widget deleted"
-msgstr ""
+msgstr "Vimpain poistettu"
 
 #: packages/admin/src/components/Widgets.tsx:981
 msgid "Widget title"
-msgstr ""
+msgstr "Vimpaimen otsikko"
 
 #: packages/admin/src/components/Widgets.tsx:852
 msgid "Widget updated"
-msgstr ""
+msgstr "Vimpain päivitetty"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:181
 #: packages/admin/src/components/PluginManager.tsx:508
@@ -17679,7 +17679,7 @@ msgstr "Kirjoita JavaScript…"
 
 #: packages/admin/src/components/Widgets.tsx:991
 msgid "Write widget content..."
-msgstr ""
+msgstr "Kirjoita vimpaimen sisältö..."
 
 #: packages/admin/src/components/settings/transfer/labels.ts:50
 msgid "Writing the file index"
@@ -17703,7 +17703,7 @@ msgstr "YAML"
 
 #: packages/admin/src/components/Widgets.tsx:179
 msgid "Yearly"
-msgstr ""
+msgstr "Vuosittain"
 
 #: packages/admin/src/components/ContentList.tsx:1717
 #: packages/admin/src/components/users/UserDetail.tsx:246
@@ -17759,11 +17759,11 @@ msgstr "Omaa roolia ei voi muuttaa"
 #: packages/admin/src/components/media/useMediaAssetEditor.tsx:73
 #: packages/admin/src/components/media/useMediaAssetEditor.tsx:82
 msgid "You do not have permission to edit this asset."
-msgstr ""
+msgstr "Oikeus tämän aineiston muokkaukseen puuttuu."
 
 #: packages/admin/src/components/MediaLibrary.tsx:627
 msgid "You don’t have permission to move this file."
-msgstr ""
+msgstr "Oikeus tämän tiedoston siirtoon puuttuu."
 
 #: packages/admin/src/routes/calendar.tsx:277
 msgid "You don't have permission to view the calendar."
@@ -17956,7 +17956,7 @@ msgstr "LinkedIn-profiilin käyttäjätunnus"
 #: packages/admin/src/components/MediaLibrary.tsx:1044
 #: packages/admin/src/components/MediaLibrary.tsx:1068
 msgid "Your media library is empty"
-msgstr ""
+msgstr "Mediakirjasto on tyhjä"
 
 #: packages/admin/src/components/SetupWizard.tsx:274
 msgid "Your Name"
@@ -18024,7 +18024,7 @@ msgstr "Tallentamattomia muokkauksia ei voitu säilyttää"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1885
 msgid "Your unsaved media changes will be lost."
-msgstr ""
+msgstr "Median tallentamattomat muutokset menetetään."
 
 #. placeholder {0}: attachments.count
 #: packages/admin/src/components/WordPressImport.tsx:2129
