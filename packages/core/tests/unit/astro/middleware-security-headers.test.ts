@@ -95,6 +95,13 @@ vi.mock(
 	{ virtual: true },
 );
 
+const buildModule = vi.hoisted(() => ({ devServer: true }));
+vi.mock("virtual:emdash/build", () => ({
+	buildTime: 0,
+	get devServer() {
+		return buildModule.devServer;
+	},
+}));
 vi.mock("virtual:emdash/media-providers", () => ({ mediaProviders: [] }), { virtual: true });
 vi.mock("virtual:emdash/plugins", () => ({ plugins: [] }), { virtual: true });
 vi.mock(
@@ -246,6 +253,22 @@ describe("astro middleware Server-Timing exposure", () => {
 		);
 
 		expect(response.headers.get("Server-Timing")).toContain("render");
+	});
+
+	it("omits Server-Timing on API responses in build output with DEV set", async () => {
+		vi.stubEnv("DEV", true);
+		buildModule.devServer = false;
+
+		try {
+			const response = await onRequest(
+				apiContext() as Parameters<typeof onRequest>[0],
+				async () => new Response("{}"),
+			);
+
+			expect(response.headers.get("Server-Timing")).toBeNull();
+		} finally {
+			buildModule.devServer = true;
+		}
 	});
 
 	it("keeps Server-Timing on admin and public pages in production", async () => {

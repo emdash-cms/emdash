@@ -1,5 +1,12 @@
 # @emdash-cms/plugin-embeds
 
+## 0.1.61
+
+### Patch Changes
+
+- Updated dependencies [[`c78e210`](https://github.com/emdash-cms/emdash/commit/c78e210cee2e68b9f7d28fc91cbf58222812af14), [`7afb693`](https://github.com/emdash-cms/emdash/commit/7afb6932194b93d54de7fc7ceaa1a467a1e8fea0), [`2072b22`](https://github.com/emdash-cms/emdash/commit/2072b2234d37016508ed72b958e07208f4d36775)]:
+  - @emdash-cms/blocks@1.7.0
+
 ## 0.1.60
 
 ### Patch Changes

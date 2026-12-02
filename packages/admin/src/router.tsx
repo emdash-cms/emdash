@@ -642,6 +642,7 @@ function ContentListPage() {
 		queryFn: fetchManifest,
 	});
 	const { data: currentUser } = useCurrentUser();
+	const canFilterByAuthor = (currentUser?.role ?? 0) >= ROLE_CONTRIBUTOR;
 
 	const i18n = manifest?.i18n;
 
@@ -700,7 +701,7 @@ function ContentListPage() {
 	const { data: authors } = useQuery({
 		queryKey: ["content", collection, "authors"],
 		queryFn: () => fetchContentAuthors(collection),
-		enabled: !!manifest,
+		enabled: !!manifest && canFilterByAuthor,
 	});
 
 	const contentList = usePagedQuery({
@@ -998,6 +999,7 @@ function ContentListPage() {
 			onDuplicate={(id) => duplicateMutation.mutate(id)}
 			canDuplicate={(item) => !currentUser || canDuplicateEntry(currentUser, item)}
 			i18n={i18n}
+			basePath={manifest.basePath}
 			activeLocale={activeLocale}
 			onLocaleChange={handleLocaleChange}
 			urlPattern={collectionConfig.urlPattern}
@@ -1010,7 +1012,7 @@ function ContentListPage() {
 			onStatusFilterChange={setStatusFilter}
 			authors={authors}
 			authorFilter={authorFilter}
-			onAuthorFilterChange={setAuthorFilter}
+			onAuthorFilterChange={canFilterByAuthor ? setAuthorFilter : undefined}
 			dateFilter={dateFilter}
 			onDateFilterChange={setDateFilter}
 			bylineFilter={bylineFilter}
@@ -2302,7 +2304,7 @@ function ContentEditPage() {
 			keepReplacedRevision?: boolean;
 		}) => {
 			const { referenceRows, keepReplacedRevision, ...changes } = payload;
-			void serializeEditorSave(() =>
+			const saved = serializeEditorSave(() =>
 				autosaveMutation.mutateAsync({
 					targetId: id,
 					targetLocale: rawItem?.locale ?? activeLocale,
@@ -2310,7 +2312,9 @@ function ContentEditPage() {
 					referenceRows,
 					keepReplacedRevision,
 				}),
-			).catch(() => undefined);
+			);
+			void saved.catch(() => undefined);
+			return saved;
 		},
 		[activeLocale, autosaveMutation.mutateAsync, id, rawItem?.locale, serializeEditorSave],
 	);

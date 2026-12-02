@@ -913,6 +913,11 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/oauth/authorize.ts"),
 	});
 
+	injectRoute({
+		pattern: "/_emdash/oauth/authorize-guard",
+		entrypoint: resolveRoute("api/oauth/authorize-guard.ts"),
+	});
+
 	// OAuth discovery endpoints (RFC 9728, RFC 8414)
 	injectRoute({
 		pattern: "/.well-known/oauth-protected-resource",

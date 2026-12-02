@@ -35,6 +35,8 @@ declare module "virtual:emdash/config" {
 		sessionCookieName?: string;
 		/** `routePattern` of the image endpoint EmDash installed; absent when it installed none. */
 		imageEndpointRoute?: string;
+		/** `routePattern` of Astro's image endpoint, whichever endpoint serves it. */
+		imageRoute?: string;
 	}
 
 	const config: VirtualConfig;
@@ -215,6 +217,27 @@ declare module "virtual:emdash/build" {
 	 * browser cached from an earlier deployment.
 	 */
 	export const buildTime: number;
+	/**
+	 * `true` only when the Astro command is `astro dev`; always `false` in
+	 * `astro build` output.
+	 * Dev-only endpoints gate on this in addition to `import.meta.env.DEV`,
+	 * which follows the build process's `NODE_ENV` and so stays `true` in a
+	 * build made with `NODE_ENV` set to anything but `production`.
+	 */
+	export const devServer: boolean;
+}
+
+declare module "virtual:emdash/stock-image-endpoint" {
+	import type { APIRoute } from "astro";
+	/**
+	 * The image endpoint EmDash's Node wrapper (`emdash/internal/image-endpoint`)
+	 * replaced: `astro/assets/endpoint/node` under @astrojs/node, Astro's
+	 * default when the adapter configures none. The wrapper delegates every
+	 * non-EmDash image to it.
+	 */
+	export const GET: APIRoute;
+	/** Whether `GET` reads a relative `href` from disk rather than over HTTP. */
+	export const localImagesFromDisk: boolean;
 }
 
 declare module "virtual:emdash/scheduler" {
