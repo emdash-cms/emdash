@@ -5938,8 +5938,8 @@ msgid ""
 "Reporter\n"
 "Photographer"
 msgstr ""
-"Päätoimittaja"
-"Toimittaja"
+"Päätoimittaja\n"
+"Toimittaja\n"
 "Valokuvaaja"
 
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:110
@@ -11236,8 +11236,8 @@ msgid ""
 "Option 2\n"
 "Option 3"
 msgstr ""
-"Vaihtoehto 1"
-"Vaihtoehto 2"
+"Vaihtoehto 1\n"
+"Vaihtoehto 2\n"
 "Vaihtoehto 3"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:494

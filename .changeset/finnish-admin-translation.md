@@ -2,4 +2,4 @@
 "@emdash-cms/admin": patch
 ---
 
-Adds a Finnish catalog for the admin. The language stays hidden until a maintainer enables it. Strings without a Finnish translation stay in English.
+Adds a Finnish (Suomi) translation catalog for the admin UI. Finnish is not yet selectable in the admin language switcher; it will appear there in a future release.
