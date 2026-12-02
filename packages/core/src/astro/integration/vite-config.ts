@@ -56,6 +56,8 @@ import {
 	RESOLVED_VIRTUAL_ROOMS_ID,
 	VIRTUAL_ROOM_ENGINE_ID,
 	RESOLVED_VIRTUAL_ROOM_ENGINE_ID,
+	VIRTUAL_STOCK_IMAGE_ENDPOINT_ID,
+	RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID,
 	generateSeedModule,
 	generateWaitUntilModule,
 	generateSchedulerModule,
@@ -63,6 +65,7 @@ import {
 	generateRoomEngineModule,
 	generateEnvModule,
 	generateBuildModule,
+	generateStockImageEndpointModule,
 	generateConfigModule,
 	generateDialectModule,
 	generateStorageModule,
@@ -200,7 +203,7 @@ export interface VitePluginOptions {
 /**
  * Creates the EmDash virtual modules Vite plugin.
  */
-export function createVirtualModulesPlugin(options: VitePluginOptions): Plugin {
+export function createVirtualModulesPlugin(options: VitePluginOptions, devServer = false): Plugin {
 	const { serializableConfig, resolvedConfig, pluginDescriptors, astroConfig } = options;
 
 	let viteCommand: "build" | "serve" | undefined;
@@ -297,6 +300,9 @@ export function createVirtualModulesPlugin(options: VitePluginOptions): Plugin {
 			}
 			if (id === VIRTUAL_ROOM_ENGINE_ID) {
 				return RESOLVED_VIRTUAL_ROOM_ENGINE_ID;
+			}
+			if (id === VIRTUAL_STOCK_IMAGE_ENDPOINT_ID) {
+				return RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID;
 			}
 		},
 		load(id: string) {
@@ -420,7 +426,7 @@ export function createVirtualModulesPlugin(options: VitePluginOptions): Plugin {
 				return generateEnvModule(astroConfig.adapter?.name);
 			}
 			if (id === RESOLVED_VIRTUAL_BUILD_ID) {
-				return generateBuildModule(buildTime);
+				return generateBuildModule(buildTime, devServer);
 			}
 			if (id === RESOLVED_VIRTUAL_ROOMS_ID) {
 				const adapterName = astroConfig.adapter?.name;
@@ -436,6 +442,12 @@ export function createVirtualModulesPlugin(options: VitePluginOptions): Plugin {
 			}
 			if (id === RESOLVED_VIRTUAL_ROOM_ENGINE_ID) {
 				return generateRoomEngineModule(resolvedConfig.coEditing === true);
+			}
+			if (id === RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID) {
+				return generateStockImageEndpointModule(
+					astroConfig.image?.endpoint?.entrypoint,
+					viteCommand === "serve",
+				);
 			}
 		},
 	};
@@ -631,7 +643,7 @@ export function createViteConfig(
 		},
 		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- Monorepo has both vite 6 (docs) and vite 7 (core). tsgo resolves correctly.
 		plugins: [
-			createVirtualModulesPlugin(options),
+			createVirtualModulesPlugin(options, isDev),
 			...(isDev && !cloudflare
 				? [{ name: "emdash-runtime-shutdown", apply: "serve", closeBundle: shutdownRuntime }]
 				: []),

@@ -71,7 +71,7 @@ interface TokenResponse {
 // Device Flow polling
 // ---------------------------------------------------------------------------
 
-async function pollForToken(
+export async function pollForToken(
 	tokenEndpoint: string,
 	deviceCode: string,
 	interval: number,
@@ -98,29 +98,44 @@ async function pollForToken(
 			return body.data;
 		}
 
-		const body = (await res.json()) as { error?: string; interval?: number };
+		// Checked before reading the body: a proxy or WAF can answer 429 without JSON.
+		if (res.status === 429) {
+			const retryAfter = Number(res.headers.get("Retry-After"));
+			const waitSeconds =
+				Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : currentInterval;
+			await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000));
+			continue;
+		}
 
-		if (body.error === "authorization_pending") {
+		// RFC 8628 errors are strings; EmDash API errors are { code, message } objects.
+		const body = (await res.json()) as {
+			error?: string | { code?: string; message?: string };
+			interval?: number;
+		};
+		const errorCode = typeof body.error === "string" ? body.error : body.error?.code;
+
+		if (errorCode === "authorization_pending") {
 			// Keep polling
 			continue;
 		}
 
-		if (body.error === "slow_down") {
+		if (errorCode === "slow_down") {
 			// Use server-provided interval, or fall back to incrementing by 5s
 			currentInterval = body.interval ?? currentInterval + 5;
 			continue;
 		}
 
-		if (body.error === "expired_token") {
+		if (errorCode === "expired_token") {
 			throw new Error("Device code expired. Please try again.");
 		}
 
-		if (body.error === "access_denied") {
+		if (errorCode === "access_denied") {
 			throw new Error("Authorization was denied.");
 		}
 
 		// Unknown error
-		throw new Error(`Token exchange failed: ${body.error || res.statusText}`);
+		const detail = typeof body.error === "string" ? body.error : body.error?.message || errorCode;
+		throw new Error(`Token exchange failed: ${detail || res.statusText}`);
 	}
 
 	throw new Error("Device code expired (timeout). Please try again.");

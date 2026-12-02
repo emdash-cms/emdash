@@ -251,11 +251,24 @@ const SAFE_INLINE_IMAGE_TYPES = new Set([
 ]);
 
 /**
- * Headers for streaming **original** stored bytes (the no-transform fallback).
- * Carries the same stored-XSS protections as the media file route: a sandbox
- * CSP, `nosniff`, and `Content-Disposition: attachment` for anything not on the
- * inline raster allowlist (so a stored SVG can't run scripts in the site
- * origin). Transformed output is always generated raster and doesn't need this.
+ * The media file route's stored-XSS protections: a sandbox CSP, `nosniff`, and
+ * `Content-Disposition: attachment` for anything not on the inline raster
+ * allowlist (so a stored SVG can't run scripts in the site origin).
+ */
+export function storedMediaProtectionHeaders(contentType: string): Record<string, string> {
+	return {
+		"X-Content-Type-Options": "nosniff",
+		"Content-Security-Policy":
+			"sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'",
+		"Content-Disposition": SAFE_INLINE_IMAGE_TYPES.has(contentType) ? "inline" : "attachment",
+	};
+}
+
+/**
+ * Headers for streaming **original** stored bytes (the no-transform fallback,
+ * and sources an image service hands back without rasterizing them). Carries
+ * the same stored-XSS protections as the media file route. Output the endpoint
+ * generated as raster doesn't need this.
  */
 export function originalMediaHeaders(
 	contentType: string,
@@ -265,10 +278,7 @@ export function originalMediaHeaders(
 	return {
 		"Content-Type": contentType,
 		"Cache-Control": MUTABLE_MEDIA_CACHE_CONTROL,
-		"X-Content-Type-Options": "nosniff",
-		"Content-Security-Policy":
-			"sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'",
-		"Content-Disposition": SAFE_INLINE_IMAGE_TYPES.has(contentType) ? "inline" : "attachment",
+		...storedMediaProtectionHeaders(contentType),
 		...(size !== undefined ? validatorHeaders(size, lastModified) : {}),
 	};
 }
