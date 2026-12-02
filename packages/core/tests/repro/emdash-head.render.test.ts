@@ -10,6 +10,7 @@ const virtualConfig = vi.hoisted((): Record<string, unknown> => ({}));
 
 vi.mock("../../src/settings/index.js", () => ({ getSiteSettings: vi.fn() }));
 vi.mock("virtual:emdash/config", () => ({ default: virtualConfig }));
+vi.mock("../../src/version.js", () => ({ VERSION: "1.6.2", COMMIT: "dev" }));
 
 const page: PublicPageContext = {
 	url: "https://example.com/",
@@ -78,10 +79,10 @@ describe("EmDashHead", () => {
 	it.each([
 		["without a runtime", undefined],
 		["with a runtime", runtimeWithPluginMetadata([])],
-	])("names EmDash in a generator tag by default %s", async (_, emdash) => {
+	])("names EmDash and its major version in a generator tag by default %s", async (_, emdash) => {
 		const html = await render({}, emdash);
 
-		expect(html).toContain('<meta name="generator" content="EmDash">');
+		expect(html).toContain('<meta name="generator" content="EmDash 1">');
 	});
 
 	it.each([
@@ -101,7 +102,7 @@ describe("EmDashHead", () => {
 			runtimeWithPluginMetadata([{ kind: "meta", name: "generator", content: "Some Plugin" }]),
 		);
 
-		expect(html).toContain('<meta name="generator" content="EmDash">');
+		expect(html).toContain('<meta name="generator" content="EmDash 1">');
 		expect(html).toContain('<meta name="generator" content="Some Plugin">');
 	});
 });
