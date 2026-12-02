@@ -242,6 +242,19 @@ describe("redirect middleware — issue #808", () => {
 		expect(redirect).not.toHaveBeenCalled();
 		expect(next).toHaveBeenCalledTimes(1);
 	});
+
+	it("does not intercept /_emdash routes under an Astro base", async () => {
+		vi.stubEnv("BASE_URL", "/cms/");
+		const { context, redirect } = buildContext({ pathname: "/cms/_emdash/api/missing" });
+
+		const next = vi.fn(async () => new Response("not found", { status: 404 }));
+		await runMiddleware(context, next);
+
+		vi.unstubAllEnvs();
+		expect(getDbMock).not.toHaveBeenCalled();
+		expect(redirect).not.toHaveBeenCalled();
+		expect(next).toHaveBeenCalledTimes(1);
+	});
 });
 
 describe("redirect middleware — 404 logging attributes misses to the requested path", () => {

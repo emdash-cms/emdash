@@ -1,10 +1,11 @@
-import { afterEach, beforeEach, describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 
 import {
 	getPublicOrigin,
 	getPublicSiteUrl,
 	getPublicUrl,
 	getEnvAllowedOrigins,
+	stripBasePath,
 	_resetEnvCache,
 } from "../../../src/api/public-url.js";
 import type { EmDashConfig } from "../../../src/astro/integration/runtime.js";
@@ -192,5 +193,34 @@ describe("getPublicSiteUrl()", () => {
 				"/field-notes/",
 			),
 		).toBe("https://public.example.com/field-notes");
+	});
+});
+
+describe("stripBasePath()", () => {
+	afterEach(() => {
+		vi.unstubAllEnvs();
+	});
+
+	it.each([
+		["/", "/_emdash/api/settings", "/_emdash/api/settings"],
+		["/cms/", "/cms/_emdash/api/settings", "/_emdash/api/settings"],
+		["/cms/", "/_emdash/api/settings", "/_emdash/api/settings"],
+		["/cms/", "/cms__emdash/api/settings", "/cms__emdash/api/settings"],
+		["/cms/", "/cms", "/cms"],
+		["/über/", "/%C3%BCber/_emdash/api/settings", "/_emdash/api/settings"],
+		["/über/", "/%c3%bcber/_emdash/api/settings", "/_emdash/api/settings"],
+		["/über/", "/%C3%BCber/_emdash/api/content/a%2Fb", "/_emdash/api/content/a%2Fb"],
+		["/über/", "/%C3%BCbers/_emdash/api/settings", "/%C3%BCbers/_emdash/api/settings"],
+		["/über/", "/%C3%BCber%2F_emdash/api/settings", "/%C3%BCber%2F_emdash/api/settings"],
+		["/über/", "/%C3%BCber", "/%C3%BCber"],
+		["/über/", "/%C3%BC%ZZber/_emdash/api/settings", "/%C3%BC%ZZber/_emdash/api/settings"],
+		["/über/", "/%C3/_emdash/api/settings", "/%C3/_emdash/api/settings"],
+		["/my blog/", "/my%20blog/_emdash/admin", "/_emdash/admin"],
+		["/my%20blog/", "/my%20blog/_emdash/admin", "/_emdash/admin"],
+		["/sites/über/", "/sites/%C3%BCber/_emdash/admin", "/_emdash/admin"],
+		["/sites/über/", "/sites/_emdash/admin", "/sites/_emdash/admin"],
+	])("with base %s maps %s to %s", (base, pathname, expected) => {
+		vi.stubEnv("BASE_URL", base);
+		expect(stripBasePath(pathname)).toBe(expected);
 	});
 });

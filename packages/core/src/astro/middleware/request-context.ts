@@ -21,6 +21,7 @@ import type { Kysely } from "kysely";
 // @ts-ignore - virtual module
 import virtualConfig from "virtual:emdash/config";
 
+import { stripBasePath } from "#api/public-url.js";
 import { resolveSecretsCached } from "#config/secrets.js";
 
 import type { Database } from "../../database/types.js";
@@ -236,7 +237,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	const { cookies, url } = context;
 
 	// Skip /_emdash routes (admin has its own UI, no rendering context needed)
-	if (url.pathname.startsWith("/_emdash")) {
+	if (stripBasePath(url.pathname).startsWith("/_emdash")) {
 		return next();
 	}
 

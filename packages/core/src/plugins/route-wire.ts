@@ -51,6 +51,19 @@ export interface PluginRouteResponseWire {
 export interface PluginRouteResponseWireOptions {
 	allowExternalLocation?: boolean;
 	publicRequestUrl?: string;
+	requestMethod?: string;
+}
+
+/**
+ * Whether a browser following this redirect repeats the request's method and body.
+ * The repeated request carries the visitor's cookies and custom headers, so it can
+ * act with their session on another route.
+ */
+function redirectRepeatsRequest(status: number, requestMethod: string | undefined): boolean {
+	const method = requestMethod?.toUpperCase();
+	if (method === "GET" || method === "HEAD") return false;
+	if (status === 307 || status === 308) return true;
+	return (status === 301 || status === 302) && method !== "POST";
 }
 
 export class PluginRouteRequestError extends Error {
@@ -244,6 +257,11 @@ export async function pluginRouteResponseToWire(
 			return;
 		}
 		if (name !== "location") return;
+		if (redirectRepeatsRequest(value.status, options.requestMethod)) {
+			throw new TypeError(
+				"Raw plugin route redirects must not repeat a request other than GET or HEAD",
+			);
+		}
 		if (options.allowExternalLocation) {
 			headers.set(name, headerValue);
 			return;
