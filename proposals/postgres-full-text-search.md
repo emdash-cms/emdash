@@ -5,15 +5,13 @@ status: proposed
 authors:
   - Hrishikesh Kokate (@hrishikesh-k)
 champion: Hrishikesh Kokate (@hrishikesh-k)
-sponsor: TBD
+sponsor: Matt Kane (@ascorbic)
 discussions:
   - https://github.com/emdash-cms/emdash/discussions/5138
 created: 2026-11-26
 ---
 
 # Built-in search on PostgreSQL
-
-> **Draft.** This RFC still needs a Maintainer sponsor and an Ideas Discussion. A working prototype is already available; see [Verification](#verification).
 
 ## Summary
 
@@ -78,8 +76,8 @@ const { items } = await search("(apples OR pears) AND orchard", { collections: [
 
 ## Non-goals
 
-- **Hyperdrive.** The Hyperdrive adapter builds its own dialect in `@emdash-cms/cloudflare`. It can adopt `withPostgresSearch()` in a follow-up.
-- **The `trigram` tokenizer on PostgreSQL.** This requires the `pg_trgm` extension; see [Open questions](#open-questions).
+- **Hyperdrive in the first implementation.** The Hyperdrive adapter builds its own dialect in `@emdash-cms/cloudflare`, so it gets search in a follow-up. This RFC fixes the interface and behavior that follow-up must provide; see [Hyperdrive](#hyperdrive).
+- **The `trigram` tokenizer on PostgreSQL.** It would require the `pg_trgm` extension. It stays unsupported; see [Tokenizers](#tokenizers).
 - **Using the PostgreSQL index for the admin content list's `q` filter.** That filter continues to use its existing `LIKE` fallback.
 - **Identical relevance scores across databases.** Search results should rank similarly, but the raw scores aren't comparable between databases.
 
@@ -95,7 +93,10 @@ Search is used across several parts of EmDash, including routes, seeds, imports,
 - `withPostgresSearch(dialect)` will be exported from `emdash/db`. It won't import `pg`, so adapters using other drivers can use it without introducing a dependency on the PostgreSQL package.
 - `PostgresConfig` will gain `search?: boolean`, defaulting to `false`.
 
-Everywhere that currently checks `isSqlite()` to determine search support will use `searchBackend()` instead.
+Checks that decide whether search is available at all will use `searchBackend()` instead of `isSqlite()`. Code that runs FTS5 syntax branches on the backend: it runs only for `"fts5"`, and PostgreSQL gets its own path. Checks that gate FTS5-only behavior with no PostgreSQL equivalent in this RFC keep `isSqlite()`:
+
+- The admin content list's `q` filter (`canUseFtsForListFilter()`), which stays on its `LIKE` fallback for PostgreSQL. See [Non-goals](#non-goals).
+- The FTS5 migrations `039_fix_fts5_triggers` and `064_fts_plain_text`.
 
 If a database doesn't have a search backend, the behavior remains unchanged: search endpoints return `503 SEARCH_UNAVAILABLE`, with an error message explaining how to enable search.
 
@@ -124,7 +125,7 @@ Some details worth calling out:
 |---|---|
 | `porter unicode61` (default) | `english` |
 | `unicode61` | `simple` |
-| `trigram` | Not supported; enabling search fails with a clear error |
+| `trigram` | Not supported; enabling search fails with a clear error, even when `pg_trgm` is installed |
 
 ### Queries
 
@@ -143,6 +144,16 @@ All user input is passed to PostgreSQL as a bound parameter inside quoted lexeme
 Ranking uses `ts_rank` against the stored vector. Field weights map to PostgreSQL's four weight labels: up to four distinct weights are preserved relative to the highest weight, while any additional lower weights share label D at their average.
 
 Title tiers, score normalization across collections, cursors, title scope, and locale filtering continue to work as they do on SQLite. Snippets are generated with `ts_headline` and passed through the existing snippet sanitizer.
+
+Title tiers use the same column as on SQLite: the collection's configured `titleField`, or `title` when no `titleField` is configured. When that column isn't searchable, results get no title tier. PostgreSQL doesn't fall back to a field named `title`, because that field isn't necessarily the entry's title.
+
+### Hyperdrive
+
+A follow-up adds search to the Hyperdrive adapter with the same interface and behavior:
+
+- `HyperdriveConfig` gains `search?: boolean`, defaulting to `false`, and `hyperdrive({ search: true })` wraps its dialect with `withPostgresSearch()`.
+- With the opt-in, `searchBackend()` returns `"postgres"`, and every behavior in this RFC applies unchanged: index layout, tokenizers, query translation, ranking, locking, imports, and errors.
+- Without it, search endpoints return `503 SEARCH_UNAVAILABLE`, as they do today.
 
 ### Concurrent servers
 
@@ -230,7 +241,4 @@ No additional feature flag is needed beyond the database-level opt-in.
 
 ## Open questions
 
-- **Title fallback parity.** PostgreSQL falls back to a `title` field for title tiers when the configured title field isn't searchable, while SQLite doesn't. Should both backends follow the same behavior?
-- **Trigram.** Should `trigram` map to `pg_trgm` when the extension is available, or should it remain unsupported?
-- **Hyperdrive.** Should the Hyperdrive adapter expose the same opt-in in a follow-up?
 - **Content list filter.** Should the admin content list's `q` filter use the PostgreSQL search index, as it currently uses FTS5 on SQLite?
