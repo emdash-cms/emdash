@@ -4,7 +4,7 @@ import { page } from "vitest/browser";
 
 import "../../dist/styles.css";
 import { BlockTypeList } from "../../src/components/BlockTypeList.js";
-import { ContentTypeList } from "../../src/components/ContentTypeList.js";
+import { ContentTypeList, contentTypePlaceholders } from "../../src/components/ContentTypeList.js";
 import type { SchemaCollection } from "../../src/lib/api";
 import type { BlockType } from "../../src/lib/api/schema.js";
 import { render } from "../utils/render.js";
@@ -230,18 +230,28 @@ describe("Content types loading layout", () => {
 		"keeps the columns and the block types below in place on %s when collections load",
 		async (_device, width) => {
 			await page.viewport(width, 900);
-			const loaded = (["posts", "pages"] as const).map((slug, i) => ({
-				...collections[0]!,
-				id: String(i),
-				slug,
-				label: slug === "posts" ? "Posts" : "Pages",
-			}));
+			const loaded = collections.slice(0, 2);
+			const loadingCollections = contentTypePlaceholders(
+				Object.fromEntries(
+					loaded.map(({ slug, label, labelSingular, description, supports, hasSeo }) => [
+						slug,
+						{
+							label,
+							labelSingular: labelSingular ?? label,
+							description,
+							supports,
+							hasSeo,
+							fields: {},
+						},
+					]),
+				),
+			);
 			const list = (isLoading: boolean) => (
 				<div className="space-y-6" style={{ width, padding: 24, boxSizing: "border-box" }}>
 					<ContentTypeList
 						collections={isLoading ? [] : loaded}
 						isLoading={isLoading}
-						loadingCollections={loaded}
+						loadingCollections={loadingCollections}
 						onReorder={vi.fn()}
 					/>
 					<BlockTypeList blockTypes={[]} />
@@ -259,7 +269,9 @@ describe("Content types loading layout", () => {
 			const loadingColumns = columns();
 
 			await screen.rerender(list(false));
-			await expect.element(screen.getByRole("link", { name: "Pages" }).first()).toBeInTheDocument();
+			await expect
+				.element(screen.getByRole("link", { name: "Testimonials" }).first())
+				.toBeInTheDocument();
 
 			expect(blockTypesTop()).toBe(loadingTop);
 			expect(columns()).toEqual(loadingColumns);

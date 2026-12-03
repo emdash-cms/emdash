@@ -177,6 +177,21 @@ describe("generateManifest()", () => {
 		expect(manifest.collections.team).not.toHaveProperty("group");
 	});
 
+	it("publishes the description of database collections that have one", async () => {
+		const registry = new SchemaRegistry(db);
+		await registry.createCollection({
+			slug: "testimonials",
+			label: "Testimonials",
+			description: "Quotes from customers",
+		});
+		await registry.createCollection({ slug: "team", label: "Team" });
+
+		const manifest = await generateManifest({}, {}, { db });
+
+		expect(manifest.collections.testimonials?.description).toBe("Quotes from customers");
+		expect(manifest.collections.team).not.toHaveProperty("description");
+	});
+
 	it("publishes the dashboard quick-action opt-out only when set", async () => {
 		const registry = new SchemaRegistry(db);
 		await registry.createCollection({

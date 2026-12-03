@@ -181,6 +181,7 @@ export async function buildManifestCollections(
 				routable: collection.routable !== false,
 				titleField: collection.titleField,
 				dateField: collection.dateField,
+				...(collection.description ? { description: collection.description } : {}),
 				...(collection.hidden ? { hidden: true } : {}),
 				...(collection.icon ? { icon: collection.icon } : {}),
 				...(collection.group ? { group: collection.group } : {}),

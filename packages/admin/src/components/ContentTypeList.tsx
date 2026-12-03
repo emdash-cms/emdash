@@ -33,7 +33,7 @@ import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
 import { fetchRelations } from "../lib/api";
-import type { SchemaCollection, OrphanedTable } from "../lib/api";
+import type { AdminManifest, SchemaCollection, OrphanedTable } from "../lib/api";
 import { cn } from "../lib/utils";
 import { ConfirmDialog } from "./ConfirmDialog";
 import {
@@ -67,8 +67,21 @@ export function moveCollection(slugs: string[], activeSlug: string, overSlug: st
 export interface ContentTypePlaceholder {
 	slug: string;
 	label: string;
+	description?: string;
 	supports: string[];
 	hasSeo: boolean;
+}
+
+export function contentTypePlaceholders(
+	collections: AdminManifest["collections"] = {},
+): ContentTypePlaceholder[] {
+	return Object.entries(collections).map(([slug, { label, description, supports, hasSeo }]) => ({
+		slug,
+		label,
+		description,
+		supports,
+		hasSeo,
+	}));
 }
 
 export interface ContentTypeListProps {
@@ -441,7 +454,7 @@ function ContentTypeSkeletonRow({
 }) {
 	const { t } = useLingui();
 	const slug = (
-		<code className={cn(cellCodeClassName, "rounded bg-kumo-tint px-1.5 py-0.5 text-sm")}>
+		<code dir="ltr" className={cn(cellCodeClassName, "rounded bg-kumo-tint px-1.5 py-0.5 text-sm")}>
 			<span className="invisible">{collection.slug}</span>
 		</code>
 	);
@@ -465,6 +478,13 @@ function ContentTypeSkeletonRow({
 						<span className="rounded bg-kumo-tint font-medium @max-2xl:wrap-anywhere">
 							<span className="invisible">{collection.label}</span>
 						</span>
+						{collection.description && (
+							<p className="text-xs">
+								<span className="rounded bg-kumo-tint">
+									<span className="invisible">{collection.description}</span>
+								</span>
+							</p>
+						)}
 						<RowMeta priority="tertiary">
 							{slug}
 							{source}
