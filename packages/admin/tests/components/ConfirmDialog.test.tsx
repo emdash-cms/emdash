@@ -400,25 +400,33 @@ describe("ConfirmDialog", () => {
 				pendingLabel: "Eliminazione delle modifiche in corso...",
 			};
 			const screen = await render(<ConfirmDialog {...props(longProps)} />);
-			const confirm = () =>
-				document.querySelector<HTMLElement>("[data-confirm-action]")!.getBoundingClientRect();
-			const footer = () =>
-				document
-					.querySelector<HTMLElement>("[data-confirm-action]")!
-					.parentElement!.getBoundingClientRect();
+			const confirm = (name: string) =>
+				screen.getByRole("button", { name, exact: true }).element() as HTMLElement;
+			const expectInside = (name: string) => {
+				const button = confirm(name);
+				const label = button.querySelector<HTMLElement>(".truncate:not(.invisible)")!;
+				const buttonBox = button.getBoundingClientRect();
+				const labelBox = label.getBoundingClientRect();
+				expect(buttonBox.right).toBeLessThanOrEqual(
+					button.parentElement!.getBoundingClientRect().right,
+				);
+				expect(labelBox.left).toBeGreaterThanOrEqual(buttonBox.left);
+				expect(labelBox.right).toBeLessThanOrEqual(buttonBox.right);
+				return { button: buttonBox, label };
+			};
 			await expect
 				.element(screen.getByRole("button", { name: "Scarta", exact: true }))
 				.toBeVisible();
-			expect(confirm().right).toBeLessThanOrEqual(footer().right);
-			const idle = confirm();
+			const idle = expectInside("Scarta");
 
 			await screen.rerender(<ConfirmDialog {...props({ ...longProps, isPending: true })} />);
 			await expect
 				.element(screen.getByRole("button", { name: longProps.pendingLabel, exact: true }))
 				.toBeDisabled();
 
-			expect(confirm().right).toBeLessThanOrEqual(footer().right);
-			expect(confirm().width).toBe(idle.width);
+			const pending = expectInside(longProps.pendingLabel);
+			expect(pending.button.width).toBe(idle.button.width);
+			expect(pending.label.scrollWidth).toBeGreaterThan(pending.label.clientWidth);
 		} finally {
 			await page.viewport(1280, 800);
 		}

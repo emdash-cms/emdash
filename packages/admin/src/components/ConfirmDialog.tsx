@@ -169,7 +169,7 @@ export function ConfirmDialog({
 						disabled={isPending || confirmDisabled}
 						onClick={() => confirm()}
 					>
-						<span className="inline-grid min-w-0 justify-items-center">
+						<span className="inline-grid min-w-0 grid-cols-[minmax(0,max-content)] justify-items-center">
 							<span
 								aria-hidden={isPending || undefined}
 								className={cn(
