@@ -221,3 +221,48 @@ describe("Block types table", () => {
 		await expect.element(screen.getByText("2 versions")).not.toBeVisible();
 	});
 });
+
+describe("Content types loading layout", () => {
+	it.each([
+		["a phone", 390],
+		["a desktop", 1440],
+	])(
+		"keeps the columns and the block types below in place on %s when collections load",
+		async (_device, width) => {
+			await page.viewport(width, 900);
+			const loaded = (["posts", "pages"] as const).map((slug, i) => ({
+				...collections[0]!,
+				id: String(i),
+				slug,
+				label: slug === "posts" ? "Posts" : "Pages",
+			}));
+			const list = (isLoading: boolean) => (
+				<div className="space-y-6" style={{ width, padding: 24, boxSizing: "border-box" }}>
+					<ContentTypeList
+						collections={isLoading ? [] : loaded}
+						isLoading={isLoading}
+						loadingCollections={loaded}
+						onReorder={vi.fn()}
+					/>
+					<BlockTypeList blockTypes={[]} />
+				</div>
+			);
+			const screen = await render(list(true));
+			await expect.element(screen.getByText("Loading collections...")).toBeInTheDocument();
+			const blockTypesTop = () =>
+				screen.getByRole("heading", { name: "Block Types" }).element().getBoundingClientRect().top;
+			const columns = () =>
+				Array.from(screen.container.querySelector("table")!.querySelectorAll("thead th"), (th) =>
+					Math.round(th.getBoundingClientRect().left),
+				);
+			const loadingTop = blockTypesTop();
+			const loadingColumns = columns();
+
+			await screen.rerender(list(false));
+			await expect.element(screen.getByRole("link", { name: "Pages" }).first()).toBeInTheDocument();
+
+			expect(blockTypesTop()).toBe(loadingTop);
+			expect(columns()).toEqual(loadingColumns);
+		},
+	);
+});

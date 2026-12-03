@@ -3681,6 +3681,7 @@ function ContentTypesListPage() {
 		queryKey: ["schema", "block-types"],
 		queryFn: fetchBlockTypes,
 	});
+	const { data: manifest } = useQuery({ queryKey: ["manifest"], queryFn: fetchManifest });
 
 	const deleteMutation = useMutation({
 		mutationFn: (slug: string) => deleteCollection(slug, true),
@@ -3730,6 +3731,12 @@ function ContentTypesListPage() {
 				collections={collections ?? []}
 				orphanedTables={orphanedTables}
 				isLoading={collectionsLoading || orphansLoading}
+				loadingCollections={Object.entries(manifest?.collections ?? {}).map(
+					([slug, collection]) => ({
+						slug,
+						...collection,
+					}),
+				)}
 				onDelete={(slug) => deleteMutation.mutateAsync(slug)}
 				isDeleting={deleteMutation.isPending}
 				deleteError={deleteMutation.error}

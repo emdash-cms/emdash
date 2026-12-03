@@ -63,10 +63,20 @@ export function moveCollection(slugs: string[], activeSlug: string, overSlug: st
 	return next;
 }
 
+/** What the manifest knows about a collection before the full list loads. */
+export interface ContentTypePlaceholder {
+	slug: string;
+	label: string;
+	supports: string[];
+	hasSeo: boolean;
+}
+
 export interface ContentTypeListProps {
 	collections: SchemaCollection[];
 	orphanedTables?: OrphanedTable[];
 	isLoading?: boolean;
+	/** Collections to hold rows for while the list loads, usually the manifest's. */
+	loadingCollections?: ContentTypePlaceholder[];
 	/** Return the request's promise to keep the confirmation open until it lands. */
 	onDelete?: (slug: string) => Promise<unknown> | void;
 	isDeleting?: boolean;
@@ -83,6 +93,7 @@ export function ContentTypeList({
 	collections,
 	orphanedTables,
 	isLoading,
+	loadingCollections = [],
 	onDelete,
 	isDeleting = false,
 	deleteError,
@@ -119,7 +130,9 @@ export function ContentTypeList({
 		return orderedSlugs.map((slug) => bySlug.get(slug)).filter((c) => c !== undefined);
 	}, [collections, orderedSlugs]);
 
-	const canReorder = !!onReorder && collections.length > 1;
+	const showSkeleton = isLoading && loadingCollections.length > 0;
+	const canReorder =
+		!!onReorder && (showSkeleton ? loadingCollections.length : collections.length) > 1;
 
 	const sensors = useSensors(
 		useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -229,7 +242,17 @@ export function ContentTypeList({
 						</tr>
 					</thead>
 					<tbody>
-						{isLoading ? (
+						{showSkeleton ? (
+							loadingCollections.map((collection, i) => (
+								<ContentTypeSkeletonRow
+									key={collection.slug}
+									collection={collection}
+									canReorder={canReorder}
+								>
+									{i === 0 && <span className="sr-only">{t`Loading collections...`}</span>}
+								</ContentTypeSkeletonRow>
+							))
+						) : isLoading ? (
 							<DataTableMessage colSpan={columnCount}>{t`Loading collections...`}</DataTableMessage>
 						) : collections.length === 0 && !hasOrphans ? (
 							<DataTableMessage colSpan={columnCount}>
@@ -366,10 +389,7 @@ function ContentTypeRow({ collection, canReorder, onRequestDelete }: ContentType
 			</td>
 			<td {...tertiaryColumn}>
 				<div className="flex flex-wrap gap-1">
-					{[
-						...collection.supports.filter((feature) => feature !== "seo"),
-						...(collection.hasSeo ? ["seo"] : []),
-					].map((feature) => (
+					{features(collection).map((feature) => (
 						<Badge key={feature} variant="secondary">
 							{feature}
 						</Badge>
@@ -400,6 +420,71 @@ function ContentTypeRow({ collection, canReorder, onRequestDelete }: ContentType
 						</>
 					)}
 				</RowActionsMenu>
+			</td>
+		</tr>
+	);
+}
+
+function features({ supports, hasSeo }: Pick<ContentTypePlaceholder, "supports" | "hasSeo">) {
+	return [...supports.filter((feature) => feature !== "seo"), ...(hasSeo ? ["seo"] : [])];
+}
+
+/** A loading row sized like the collection's real row, its text hidden. */
+function ContentTypeSkeletonRow({
+	collection,
+	canReorder,
+	children,
+}: {
+	collection: ContentTypePlaceholder;
+	canReorder: boolean;
+	children?: React.ReactNode;
+}) {
+	const { t } = useLingui();
+	const slug = (
+		<code className={cn(cellCodeClassName, "rounded bg-kumo-tint px-1.5 py-0.5 text-sm")}>
+			<span className="invisible">{collection.slug}</span>
+		</code>
+	);
+	const source = (
+		<Badge variant="secondary">
+			<span className="invisible">{t`Dashboard`}</span>
+		</Badge>
+	);
+	return (
+		<tr>
+			{canReorder && (
+				<td {...handleColumn}>
+					<div className="h-8 w-8" />
+				</td>
+			)}
+			<td>
+				<div className="flex items-center gap-3">
+					<div className="h-8 w-8 shrink-0 rounded-lg bg-kumo-tint" />
+					<div className="min-w-0">
+						{children}
+						<span className="rounded bg-kumo-tint font-medium @max-2xl:wrap-anywhere">
+							<span className="invisible">{collection.label}</span>
+						</span>
+						<RowMeta priority="tertiary">
+							{slug}
+							{source}
+						</RowMeta>
+					</div>
+				</div>
+			</td>
+			<td {...tertiaryColumn}>{slug}</td>
+			<td {...tertiaryColumn}>{source}</td>
+			<td {...tertiaryColumn}>
+				<div className="flex flex-wrap gap-1">
+					{features(collection).map((feature) => (
+						<Badge key={feature} variant="secondary">
+							<span className="invisible">{feature}</span>
+						</Badge>
+					))}
+				</div>
+			</td>
+			<td>
+				<div className="size-6.5" />
 			</td>
 		</tr>
 	);
