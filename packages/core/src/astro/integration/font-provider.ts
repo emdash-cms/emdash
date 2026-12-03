@@ -103,6 +103,18 @@ export interface NotoSansProviderOptions {
 // Use ReturnType to get the provider type without importing it directly.
 // The Astro FontProvider type is not part of the public API surface.
 type GoogleProvider = ReturnType<typeof fontProviders.google>;
+type ResolvedFonts = NonNullable<Awaited<ReturnType<GoogleProvider["resolveFont"]>>>["fonts"];
+
+/**
+ * Astro sizes the system-font fallback for the whole family from the first face it is
+ * given, and Google lists the italic Cyrillic faces first. Moving the upright Latin face
+ * to the front sizes the fallback for the text the admin shows while fonts load.
+ */
+function latinUprightFirst(fonts: ResolvedFonts): ResolvedFonts {
+	const index = fonts.findIndex((font) => font.style === "normal" && font.meta?.subset === "latin");
+	if (index <= 0) return fonts;
+	return [fonts[index]!, ...fonts.slice(0, index), ...fonts.slice(index + 1)];
+}
 
 /**
  * Create a font provider that resolves Noto Sans plus additional
@@ -124,7 +136,7 @@ export function notoSans(options?: NotoSansProviderOptions): GoogleProvider {
 			const baseFonts = base?.fonts ?? [];
 
 			if (!options?.scripts?.length) {
-				return base;
+				return base && { ...base, fonts: latinUprightFirst(baseFonts) };
 			}
 
 			// Collect subset names already covered by the base font so we
@@ -166,7 +178,7 @@ export function notoSans(options?: NotoSansProviderOptions): GoogleProvider {
 			);
 
 			return {
-				fonts: [...baseFonts, ...extraFaces],
+				fonts: latinUprightFirst([...baseFonts, ...extraFaces]),
 			};
 		},
 	};
