@@ -42,15 +42,19 @@ async function resolvedFaces(scripts?: string[]) {
 
 describe("notoSans font provider", () => {
 	it.each([
-		["Noto Sans alone", undefined],
-		["extra scripts", ["arabic"]],
+		["Noto Sans alone", undefined, googleFaces["Noto Sans"]!],
+		[
+			"extra scripts",
+			["arabic"],
+			[...googleFaces["Noto Sans"]!, googleFaces["Noto Sans Arabic"]![0]!],
+		],
 	])(
 		"lists the upright Latin face first, which Astro measures for the fallback, with %s",
-		async (_, scripts) => {
-			const faces = await resolvedFaces(scripts);
+		async (_, scripts, faces) => {
+			const resolved = await resolvedFaces(scripts);
 
-			expect(faces[0]).toEqual({ style: "normal", meta: { subset: "latin" } });
-			expect(faces).toHaveLength(scripts ? 11 : 10);
+			expect(resolved[0]).toEqual({ style: "normal", meta: { subset: "latin" } });
+			expect(resolved.slice(1)).toEqual(faces);
 		},
 	);
 });
