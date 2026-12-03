@@ -717,6 +717,53 @@ describe("MediaLibrary", () => {
 			expect(row("photo.jpg")!.closest("table")).not.toHaveAttribute("inert");
 		});
 
+		it("never shows the top-level folders while a search inside a folder starts", async () => {
+			// Inside a folder the parent's folder query is off until a search arrives, so `folders`
+			// still holds the cached top-level list.
+			function Harness() {
+				const [search, setSearch] = React.useState("");
+				return (
+					<MediaLibrary
+						items={[makeMediaItem({ filename: "photo.jpg" })]}
+						isLoading={false}
+						pagination={makePagination()}
+						folderId="folder-1"
+						currentFolder={makeFolder()}
+						folders={[
+							makeFolder({
+								id: search ? "reports" : "archive",
+								name: search ? "Reports" : "Archive",
+							}),
+						]}
+						onLocalSearchChange={setSearch}
+					/>
+				);
+			}
+			const screen = await render(
+				<QueryWrapper>
+					<Harness />
+				</QueryWrapper>,
+			);
+			await expect.element(screen.getByText("photo.jpg")).toBeInTheDocument();
+			const topLevel = screen.getByRole("link", { name: "Open folder Archive" });
+			expect(topLevel.query()).toBeNull();
+
+			let sawTopLevel = false;
+			const observer = new MutationObserver(() => {
+				sawTopLevel ||= topLevel.query() !== null;
+			});
+			observer.observe(document.body, { childList: true, subtree: true });
+			try {
+				await screen.getByRole("searchbox", { name: "Search media" }).fill("report");
+				await expect
+					.element(screen.getByRole("link", { name: "Open folder Reports" }))
+					.toBeInTheDocument();
+			} finally {
+				observer.disconnect();
+			}
+			expect(sawTopLevel).toBe(false);
+		});
+
 		it("waits for the first folder lookup before listing media, then shows its error inside the list table", async () => {
 			const onRetryFolders = vi.fn();
 			const screen = await renderLibrary({

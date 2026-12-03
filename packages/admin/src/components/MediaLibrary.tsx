@@ -265,11 +265,20 @@ export function MediaLibrary({
 	const detailOpenFrameRef = React.useRef<number | null>(null);
 	// Debounced filename search reported up for the local library's server query.
 	const debouncedSearch = useDebouncedValue(searchQuery, 300);
+	// Folder results follow the last reported search, which changes in the same render as `folders`.
+	const [reportedSearch, setReportedSearch] = React.useState("");
+	const reportLocalSearch = React.useCallback(
+		(term: string) => {
+			setReportedSearch(term);
+			onLocalSearchChange?.(term);
+		},
+		[onLocalSearchChange],
+	);
 	React.useEffect(() => {
 		if (activeProvider === "local" && onLocalSearchChange) {
-			onLocalSearchChange(debouncedSearch.trim());
+			reportLocalSearch(debouncedSearch.trim());
 		}
-	}, [debouncedSearch, activeProvider, onLocalSearchChange]);
+	}, [debouncedSearch, activeProvider, onLocalSearchChange, reportLocalSearch]);
 	const [uploadDialogOpen, setUploadDialogOpen] = React.useState(false);
 	const [enqueueRequest, setEnqueueRequest] = React.useState<{
 		id: number;
@@ -511,7 +520,7 @@ export function MediaLibrary({
 		searchQuery.trim() !== "" || (activeProvider === "local" && localTypeFilter !== "all");
 	const clearLocalQuery = () => {
 		setSearchQuery("");
-		onLocalSearchChange?.("");
+		reportLocalSearch("");
 		setLocalTypeFilter("all");
 		onLocalMimeFilterChange?.(mimeForMediaTypeFilter("all"));
 	};
@@ -519,7 +528,7 @@ export function MediaLibrary({
 		const next = e.target.value;
 		setSearchQuery(next);
 		if (activeProvider === "local" && next.trim() === "") {
-			onLocalSearchChange?.("");
+			reportLocalSearch("");
 		}
 	};
 	const showToolbar =
@@ -535,7 +544,7 @@ export function MediaLibrary({
 		activeProvider === "local" &&
 		assetPage === 1 &&
 		localTypeFilter === "all" &&
-		(!folderId || searchQuery.trim() !== "");
+		(!folderId || (searchQuery.trim() !== "" && reportedSearch !== ""));
 	const visibleFolders = showFolderResults ? folders : [];
 	const foldersPending =
 		showFolderResults &&
@@ -727,7 +736,7 @@ export function MediaLibrary({
 	};
 	const openFolder = (folder: MediaFolder) => {
 		setSearchQuery("");
-		onLocalSearchChange?.("");
+		reportLocalSearch("");
 		cancelPendingDetailOpen();
 		setIsDetailOpen(false);
 		setDetailItem(null);
