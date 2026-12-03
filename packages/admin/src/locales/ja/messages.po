@@ -743,7 +743,7 @@ msgstr "{hidden, plural, one {ほか#件} other {ほか#件}}"
 
 #: packages/admin/src/components/Dashboard.tsx:677
 msgid "{hiddenCount, plural, one {Show # more collection} other {Show # more collections}}"
-msgstr "{hiddenCount, plural, one {コンテンツタイプをあと#件表示} other {コンテンツタイプをあと#件表示}}"
+msgstr "{hiddenCount, plural, one {残り#件を表示} other {残り#件を表示}}"
 
 #: packages/admin/src/components/revisions/RevisionList.tsx:392
 msgid "{hiddenCount, plural, one {Show # more} other {Show # more}}"
@@ -10085,7 +10085,7 @@ msgstr "月別・年別のアーカイブを表示"
 
 #: packages/admin/src/components/Dashboard.tsx:442
 msgid "More"
-msgstr "その他"
+msgstr "別タイプで作成"
 
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: section.title
