@@ -144,9 +144,18 @@ export function BackupSettings() {
 	const title = t`Backups`;
 	const description = t`Download backups and schedule automatic backups to storage`;
 
+	const saveButton = (
+		<SaveButton
+			type="submit"
+			form="automatic-backups-form"
+			isDirty={isDirty}
+			isSaving={saveMutation.isPending}
+		/>
+	);
+
 	if (isLoading) {
 		return (
-			<SettingsFrame title={title} description={description}>
+			<SettingsFrame title={title} description={description} actions={saveButton}>
 				<div
 					className="flex items-center gap-2 rounded-xl border border-kumo-line bg-kumo-base px-4 py-4 text-sm text-kumo-subtle"
 					role="status"
@@ -173,14 +182,7 @@ export function BackupSettings() {
 
 	const storageAvailable = overview?.storageAvailable ?? false;
 	const archives = overview?.archives ?? [];
-	const saveAction = storageAvailable ? (
-		<SaveButton
-			type="submit"
-			form="automatic-backups-form"
-			isDirty={isDirty}
-			isSaving={saveMutation.isPending}
-		/>
-	) : undefined;
+	const saveAction = storageAvailable ? saveButton : undefined;
 
 	return (
 		<SettingsFrame title={title} description={description} actions={saveAction}>

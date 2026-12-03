@@ -204,7 +204,7 @@ describe("Disabled redirects", () => {
 	it.each([272, 1024])("fade their contents but not their cells in a %ipx table", async (width) => {
 		const screen = await render(
 			<Toasty>
-				<div style={{ width }}>
+				<div style={{ width, padding: 24, boxSizing: "border-box" }}>
 					<Redirects />
 				</div>
 			</Toasty>,
@@ -222,5 +222,50 @@ describe("Disabled redirects", () => {
 		);
 		for (const part of parts) expect(shownOpacity(part)).toBe(0.5);
 		for (const part of shownParts(enabled)) expect(shownOpacity(part)).toBe(1);
+	});
+});
+
+describe("Redirects loading layout", () => {
+	it.each([
+		["a phone", 390],
+		["a desktop", 1440],
+	])("keeps the tabs in place on %s when the redirect count arrives", async (_device, width) => {
+		await page.viewport(width, 900);
+		let resolveRedirects!: (page: { items: Redirect[]; loopRedirectIds: string[] }) => void;
+		vi.mocked(fetchRedirects).mockReturnValueOnce(
+			new Promise((resolve) => {
+				resolveRedirects = resolve;
+			}),
+		);
+		const screen = await render(
+			<Toasty>
+				<div style={{ width }}>
+					<Redirects />
+				</div>
+			</Toasty>,
+		);
+		const notFoundTab = screen.getByRole("tab", { name: "404 Errors" });
+		await expect.element(notFoundTab).toBeInTheDocument();
+		const redirectsIcon = () =>
+			screen
+				.getByRole("tab", { name: /^Redirects/ })
+				.element()
+				.querySelector("svg")!;
+		const box = () => {
+			const tab = notFoundTab.element().getBoundingClientRect();
+			return [
+				tab.left,
+				tab.top,
+				tab.width,
+				tab.height,
+				redirectsIcon().getBoundingClientRect().left,
+			].map(Math.round);
+		};
+		const loadingBox = box();
+
+		resolveRedirects({ items: redirects, loopRedirectIds: [] });
+		await expect.element(screen.getByRole("tab", { name: "Redirects 6" })).toBeInTheDocument();
+
+		expect(box()).toEqual(loadingBox);
 	});
 });

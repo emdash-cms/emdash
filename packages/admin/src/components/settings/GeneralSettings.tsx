@@ -307,9 +307,18 @@ export function GeneralSettings() {
 	const title = t`General Settings`;
 	const description = t`Site identity, logo, favicon, and reading preferences`;
 
+	const saveAction = (
+		<SaveButton
+			type="submit"
+			form="general-settings-form"
+			isDirty={isDirty}
+			isSaving={saveMutation.isPending}
+		/>
+	);
+
 	if (isLoading) {
 		return (
-			<SettingsFrame title={title} description={description}>
+			<SettingsFrame title={title} description={description} actions={saveAction}>
 				<div
 					className="flex items-center gap-2 rounded-xl border border-kumo-line bg-kumo-base px-4 py-4 text-sm text-kumo-subtle"
 					role="status"
@@ -335,18 +344,7 @@ export function GeneralSettings() {
 	}
 
 	return (
-		<SettingsFrame
-			title={title}
-			description={description}
-			actions={
-				<SaveButton
-					type="submit"
-					form="general-settings-form"
-					isDirty={isDirty}
-					isSaving={saveMutation.isPending}
-				/>
-			}
-		>
+		<SettingsFrame title={title} description={description} actions={saveAction}>
 			<form id="general-settings-form" onSubmit={handleSubmit} className="grid gap-8">
 				<SiteStatusSection />
 

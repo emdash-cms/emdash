@@ -126,9 +126,18 @@ export function SeoSettings() {
 	const title = t`SEO Settings`;
 	const description = t`Search engine optimization and verification`;
 
+	const saveAction = (
+		<SaveButton
+			type="submit"
+			form="seo-settings-form"
+			isDirty={isDirty}
+			isSaving={saveMutation.isPending}
+		/>
+	);
+
 	if (isLoading) {
 		return (
-			<SettingsFrame title={title} description={description}>
+			<SettingsFrame title={title} description={description} actions={saveAction}>
 				<div
 					className="flex items-center gap-2 rounded-xl border border-kumo-line bg-kumo-base px-4 py-4 text-sm text-kumo-subtle"
 					role="status"
@@ -154,18 +163,7 @@ export function SeoSettings() {
 	}
 
 	return (
-		<SettingsFrame
-			title={title}
-			description={description}
-			actions={
-				<SaveButton
-					type="submit"
-					form="seo-settings-form"
-					isDirty={isDirty}
-					isSaving={saveMutation.isPending}
-				/>
-			}
-		>
+		<SettingsFrame title={title} description={description} actions={saveAction}>
 			<form id="seo-settings-form" onSubmit={handleSubmit} className="grid gap-8">
 				<SettingsSection title={t`Search Engine Optimization`}>
 					<SettingRow>

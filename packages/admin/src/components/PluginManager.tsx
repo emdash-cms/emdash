@@ -11,6 +11,7 @@ import {
 	Button,
 	Checkbox,
 	Link as KumoLink,
+	SkeletonLine,
 	Switch,
 	useKumoToastManager,
 } from "@cloudflare/kumo";
@@ -180,10 +181,49 @@ export function PluginManager({ manifest }: PluginManagerProps) {
 		(p) => p.source === "marketplace" || p.source === "registry",
 	);
 
+	const header = (
+		<div className="flex flex-wrap items-start justify-between gap-4">
+			<div className="min-w-0">
+				<h1 className="text-2xl font-semibold leading-tight">{t`Plugins`}</h1>
+				<p className="mt-1 text-sm leading-5 text-pretty text-kumo-subtle">
+					{t`Manage installed plugins. Enable or disable plugins to control their functionality.`}
+				</p>
+			</div>
+			<div className="flex flex-wrap items-center gap-3">
+				{hasUpdatableSources && (
+					<Button
+						variant="ghost"
+						onClick={() => void refetchUpdates()}
+						disabled={isCheckingUpdates}
+						icon={<ArrowsClockwise className={cn(isCheckingUpdates && "animate-spin")} />}
+					>
+						{t`Check for updates`}
+					</Button>
+				)}
+				{hasRegistry && (
+					<RouterLinkButton to="/plugins/registry" variant="ghost" icon={<Storefront />}>
+						{t`Registry`}
+					</RouterLinkButton>
+				)}
+				{isLoading ? (
+					<span aria-hidden="true" className="w-16 text-sm">
+						<SkeletonLine blockHeight="1lh" />
+					</span>
+				) : (
+					plugins && (
+						<span className="text-sm text-kumo-subtle">
+							{plural(plugins.length, { one: "# plugin", other: "# plugins" })}
+						</span>
+					)
+				)}
+			</div>
+		</div>
+	);
+
 	if (isLoading) {
 		return (
 			<div className="space-y-6">
-				<h1 className="text-2xl font-semibold leading-tight">{t`Plugins`}</h1>
+				{header}
 				<div className="text-kumo-subtle">{t`Loading plugins...`}</div>
 			</div>
 		);
@@ -192,7 +232,7 @@ export function PluginManager({ manifest }: PluginManagerProps) {
 	if (error) {
 		return (
 			<div className="space-y-6">
-				<h1 className="text-2xl font-semibold leading-tight">{t`Plugins`}</h1>
+				{header}
 				<div className="text-kumo-danger">{t`Failed to load plugins: ${error.message}`}</div>
 			</div>
 		);
@@ -200,34 +240,7 @@ export function PluginManager({ manifest }: PluginManagerProps) {
 
 	return (
 		<div className="space-y-6">
-			<div className="flex flex-wrap items-start justify-between gap-4">
-				<div className="min-w-0">
-					<h1 className="text-2xl font-semibold leading-tight">{t`Plugins`}</h1>
-					<p className="mt-1 text-sm leading-5 text-pretty text-kumo-subtle">
-						{t`Manage installed plugins. Enable or disable plugins to control their functionality.`}
-					</p>
-				</div>
-				<div className="flex flex-wrap items-center gap-3">
-					{hasUpdatableSources && (
-						<Button
-							variant="ghost"
-							onClick={() => void refetchUpdates()}
-							disabled={isCheckingUpdates}
-							icon={<ArrowsClockwise className={cn(isCheckingUpdates && "animate-spin")} />}
-						>
-							{t`Check for updates`}
-						</Button>
-					)}
-					{hasRegistry && (
-						<RouterLinkButton to="/plugins/registry" variant="ghost" icon={<Storefront />}>
-							{t`Registry`}
-						</RouterLinkButton>
-					)}
-					<span className="text-sm text-kumo-subtle">
-						{plural(plugins?.length ?? 0, { one: "# plugin", other: "# plugins" })}
-					</span>
-				</div>
-			</div>
+			{header}
 
 			<div className="grid gap-4">
 				{plugins?.map((plugin) => (
