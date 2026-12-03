@@ -95,7 +95,10 @@ async function handleSubmit(e: Event) {
 	e.preventDefault();
 
 	// Validate current (or last) page
-	if (!validateVisibleFields(form)) return;
+	if (!validateVisibleFields(form)) {
+		focusFirstInvalid(form);
+		return;
+	}
 
 	const submitBtn = form.querySelector<HTMLButtonElement>(".ec-form-submit");
 	if (submitBtn) {
@@ -130,6 +133,7 @@ async function handleSubmit(e: Event) {
 			}
 		} else if (result.errors) {
 			showErrors(form, result.errors);
+			focusFirstInvalid(form);
 		} else {
 			showStatus(form, "Something went wrong. Please try again.", "error");
 		}
@@ -221,6 +225,8 @@ function handleClick(e: Event) {
 				showPage(form, current + 1);
 				saveState(form);
 				history.pushState({ ecFormPage: current + 1, ecFormId: form.dataset.formId }, "");
+			} else {
+				focusFirstInvalid(form);
 			}
 		}
 		return;
@@ -250,8 +256,7 @@ function handleInput(e: Event) {
 	// Clear field error on input
 	const name = (target as HTMLInputElement).name;
 	if (name) {
-		const errorEl = form.querySelector(`[data-error-for="${name}"]`);
-		if (errorEl) errorEl.textContent = "";
+		clearFieldError(form, name);
 	}
 
 	// Debounced save
@@ -400,6 +405,28 @@ function validateVisibleFields(form: HTMLFormElement): boolean {
 function showFieldError(form: HTMLFormElement, fieldName: string, message: string) {
 	const errorEl = form.querySelector(`[data-error-for="${fieldName}"]`);
 	if (errorEl) errorEl.textContent = message;
+	for (const control of fieldControls(form, fieldName)) {
+		control.setAttribute("aria-invalid", "true");
+	}
+}
+
+function clearFieldError(form: HTMLFormElement, fieldName: string) {
+	const errorEl = form.querySelector(`[data-error-for="${fieldName}"]`);
+	if (errorEl) errorEl.textContent = "";
+	for (const control of fieldControls(form, fieldName)) {
+		control.removeAttribute("aria-invalid");
+	}
+}
+
+/** Every control submitted under a field name: one for most fields, one per option for radios and checkbox groups */
+function fieldControls(form: HTMLFormElement, fieldName: string): Element[] {
+	const item = form.elements.namedItem(fieldName);
+	if (!item) return [];
+	return item instanceof RadioNodeList ? [...item].filter((n) => n instanceof Element) : [item];
+}
+
+function focusFirstInvalid(form: HTMLFormElement) {
+	form.querySelector<HTMLElement>('[aria-invalid="true"]:not([type="hidden"])')?.focus();
 }
 
 function showErrors(form: HTMLFormElement, errors: Array<{ field: string; message: string }>) {
