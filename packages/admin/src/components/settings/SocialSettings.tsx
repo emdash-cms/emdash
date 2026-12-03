@@ -95,6 +95,7 @@ export function SocialSettings() {
 			form="social-settings-form"
 			isDirty={isDirty}
 			isSaving={saveMutation.isPending}
+			announce={!isLoading}
 		/>
 	);
 

@@ -132,6 +132,7 @@ export function SeoSettings() {
 			form="seo-settings-form"
 			isDirty={isDirty}
 			isSaving={saveMutation.isPending}
+			announce={!isLoading}
 		/>
 	);
 

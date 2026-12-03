@@ -204,7 +204,7 @@ describe("Disabled redirects", () => {
 	it.each([272, 1024])("fade their contents but not their cells in a %ipx table", async (width) => {
 		const screen = await render(
 			<Toasty>
-				<div style={{ width, padding: 24, boxSizing: "border-box" }}>
+				<div style={{ width }}>
 					<Redirects />
 				</div>
 			</Toasty>,

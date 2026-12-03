@@ -189,7 +189,7 @@ export function PluginManager({ manifest }: PluginManagerProps) {
 					{t`Manage installed plugins. Enable or disable plugins to control their functionality.`}
 				</p>
 			</div>
-			<div className="flex flex-wrap items-center gap-3">
+			<div className="flex min-h-9 flex-wrap items-center gap-3">
 				{hasUpdatableSources && (
 					<Button
 						variant="ghost"

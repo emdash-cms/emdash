@@ -4,9 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 
 import "../../../dist/styles.css";
-import type { AdminManifest, SiteSettings } from "../../../src/lib/api";
 import type { BackupOverview } from "../../../src/lib/api/backups.js";
-import { render } from "../../utils/render";
+import type { AdminManifest, SiteSettings } from "../../../src/lib/api/index.js";
+import { render } from "../../utils/render.js";
 
 const deferred = vi.hoisted(() => ({
 	settings: undefined as undefined | ((settings: Partial<SiteSettings>) => void),
@@ -22,8 +22,8 @@ vi.mock("@tanstack/react-router", async () => ({
 	),
 }));
 
-vi.mock("../../../src/lib/api", async () => ({
-	...(await vi.importActual("../../../src/lib/api")),
+vi.mock("../../../src/lib/api/index.js", async () => ({
+	...(await vi.importActual("../../../src/lib/api/index.js")),
 	fetchSettings: () =>
 		new Promise((resolve) => {
 			deferred.settings = resolve;
@@ -53,27 +53,28 @@ vi.mock("../../../src/lib/api/current-user.js", () => ({
 	useCurrentUser: () => ({ data: { id: "admin", email: "admin@example.com", role: 50 } }),
 }));
 
-const { GeneralSettings } = await import("../../../src/components/settings/GeneralSettings");
-const { SeoSettings } = await import("../../../src/components/settings/SeoSettings");
+const { GeneralSettings } = await import("../../../src/components/settings/GeneralSettings.js");
+const { SeoSettings } = await import("../../../src/components/settings/SeoSettings.js");
 const { BackupSettings } = await import("../../../src/components/settings/BackupSettings.js");
 
 const settings: Partial<SiteSettings> = { title: "My Blog", url: "https://example.com" };
 const resolveSettings = () => deferred.settings?.(settings);
-const resolveBackups = () =>
+const resolveBackups = (storageAvailable: boolean) => () =>
 	deferred.backups?.({
 		settings: { enabled: true, retention: 7 },
 		archives: [],
-		storageAvailable: true,
+		storageAvailable,
 	});
 
 describe("Settings loading layout", () => {
 	it.each([
-		["General Settings", GeneralSettings, resolveSettings],
-		["SEO Settings", SeoSettings, resolveSettings],
-		["Backups", BackupSettings, resolveBackups],
+		["General Settings", "General Settings", GeneralSettings, resolveSettings],
+		["SEO Settings", "SEO Settings", SeoSettings, resolveSettings],
+		["Backups", "Backups", BackupSettings, resolveBackups(true)],
+		["Backups without storage", "Backups", BackupSettings, resolveBackups(false)],
 	])(
 		"keeps %s content in place on a small phone when the settings load",
-		async (title, Page, load) => {
+		async (_label, title, Page, load) => {
 			await page.viewport(320, 640);
 			const screen = await render(
 				<Toasty>

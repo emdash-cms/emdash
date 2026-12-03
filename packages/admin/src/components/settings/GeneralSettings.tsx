@@ -313,6 +313,7 @@ export function GeneralSettings() {
 			form="general-settings-form"
 			isDirty={isDirty}
 			isSaving={saveMutation.isPending}
+			announce={!isLoading}
 		/>
 	);
 

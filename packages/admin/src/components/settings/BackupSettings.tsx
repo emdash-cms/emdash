@@ -150,6 +150,7 @@ export function BackupSettings() {
 			form="automatic-backups-form"
 			isDirty={isDirty}
 			isSaving={saveMutation.isPending}
+			announce={!isLoading}
 		/>
 	);
 
@@ -182,7 +183,13 @@ export function BackupSettings() {
 
 	const storageAvailable = overview?.storageAvailable ?? false;
 	const archives = overview?.archives ?? [];
-	const saveAction = storageAvailable ? saveButton : undefined;
+	const saveAction = storageAvailable ? (
+		saveButton
+	) : (
+		<span aria-hidden="true" className="invisible">
+			{saveButton}
+		</span>
+	);
 
 	return (
 		<SettingsFrame title={title} description={description} actions={saveAction}>
