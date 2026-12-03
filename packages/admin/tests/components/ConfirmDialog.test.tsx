@@ -360,4 +360,32 @@ describe("ConfirmDialog", () => {
 		expect(content.top - description.bottom).toBeGreaterThanOrEqual(16);
 		expect(actions.top - content.bottom).toBeGreaterThanOrEqual(20);
 	});
+
+	it.each([
+		["a phone", 390],
+		["a desktop", 1280],
+	])("keeps both buttons in place on %s while its request runs", async (_device, width) => {
+		await page.viewport(width, 800);
+		const screen = await render(<ConfirmDialog {...props(undoableProps)} />);
+		const boxes = () =>
+			["Cancel", undoableProps.confirmLabel, undoableProps.pendingLabel]
+				.map((name) => screen.getByRole("button", { name, exact: true }).query())
+				.filter((button) => button !== null)
+				.map((button) => {
+					const box = button.getBoundingClientRect();
+					return { left: box.left, width: box.width };
+				});
+		await expect
+			.element(screen.getByRole("button", { name: undoableProps.confirmLabel, exact: true }))
+			.toBeVisible();
+		const idle = boxes();
+
+		await screen.rerender(<ConfirmDialog {...props({ ...undoableProps, isPending: true })} />);
+		await expect
+			.element(screen.getByRole("button", { name: undoableProps.pendingLabel, exact: true }))
+			.toBeDisabled();
+
+		expect(boxes()).toEqual(idle);
+		await page.viewport(1280, 800);
+	});
 });

@@ -2366,12 +2366,11 @@ describe("ContentEditor", () => {
 			// Dialog should appear with "Move to Trash?" title
 			await expect.element(screen.getByText("Move to Trash?")).toBeInTheDocument();
 
-			// There are multiple "Move to Trash" buttons - click the last one (the dialog confirm)
-			const allBtns = document.querySelectorAll("button");
-			const trashBtns = [...allBtns].filter((b) => b.textContent?.trim() === "Move to Trash");
-			if (trashBtns[1]) {
-				trashBtns[1].click();
-			}
+			screen
+				.getByRole("dialog", { name: "Move to Trash?" })
+				.getByRole("button", { name: "Move to Trash", exact: true })
+				.element()
+				.click();
 
 			await vi.waitFor(() => {
 				expect(onDelete).toHaveBeenCalled();

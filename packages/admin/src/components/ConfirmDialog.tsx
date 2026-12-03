@@ -11,6 +11,7 @@ import * as React from "react";
 
 import { useConfirmPress } from "../lib/dialog-form.js";
 import { useStableCallback } from "../lib/hooks.js";
+import { cn } from "../lib/utils.js";
 import { DialogError, getMutationError } from "./DialogError.js";
 
 export interface ConfirmDialogProps {
@@ -167,7 +168,20 @@ export function ConfirmDialog({
 						disabled={isPending || confirmDisabled}
 						onClick={() => confirm()}
 					>
-						{isPending ? pendingLabel : confirmLabel}
+						<span className="inline-grid justify-items-center">
+							<span
+								aria-hidden={isPending || undefined}
+								className={cn("col-start-1 row-start-1", isPending && "invisible")}
+							>
+								{confirmLabel}
+							</span>
+							<span
+								aria-hidden={!isPending || undefined}
+								className={cn("col-start-1 row-start-1", !isPending && "invisible")}
+							>
+								{pendingLabel}
+							</span>
+						</span>
 					</LayerDialog.Action>
 				</LayerDialog.Actions>
 			</LayerDialog.Content>
