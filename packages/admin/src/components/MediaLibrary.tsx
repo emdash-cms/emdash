@@ -1147,7 +1147,7 @@ export function MediaLibrary({
 				</Grid>
 			) : (
 				<DataTable
-					inert={currentLoading || (showFolderResults && foldersStale) || undefined}
+					inert={currentLoading || undefined}
 					aria-busy={
 						(showFolderResults &&
 							Boolean(foldersLoading || foldersStale || isLoadingMoreFolders)) ||
@@ -1183,6 +1183,7 @@ export function MediaLibrary({
 									canEdit={folderActionsAvailable}
 									canDrop={dragDropAvailable && !moveMutation.isPending}
 									activeDragItem={activeDragItem}
+									stale={foldersStale}
 									onOpen={onOpenFolder ? () => openFolder(folder) : undefined}
 									onEdit={(trigger) => openEditFolder(folder, trigger)}
 								/>
@@ -1397,6 +1398,7 @@ function MediaFolderListItem({
 	canEdit,
 	canDrop,
 	activeDragItem,
+	stale,
 	onOpen,
 	onEdit,
 }: {
@@ -1404,6 +1406,7 @@ function MediaFolderListItem({
 	canEdit: boolean;
 	canDrop: boolean;
 	activeDragItem: LocalMediaItem | null;
+	stale?: boolean;
 	onOpen?: () => void;
 	onEdit: (trigger: HTMLElement) => void;
 }) {
@@ -1417,6 +1420,7 @@ function MediaFolderListItem({
 	return (
 		<tr
 			ref={setNodeRef}
+			inert={stale || undefined}
 			data-media-folder-drop-target={canDrop || undefined}
 			data-drop-active={isValidTarget || undefined}
 		>

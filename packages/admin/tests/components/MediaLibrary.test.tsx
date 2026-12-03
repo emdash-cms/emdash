@@ -708,6 +708,13 @@ describe("MediaLibrary", () => {
 				.element(screen.getByRole("region", { name: "Folders" }))
 				.toHaveAttribute("aria-busy", "true");
 			await expect.element(screen.getByText("Loading folders")).toBeInTheDocument();
+
+			await screen.getByRole("tab", { name: "List view" }).click();
+			const row = (text: string) => screen.getByText(text).element().closest("tr");
+			await expect.element(screen.getByText("photo.jpg")).toBeInTheDocument();
+			expect(row("Product photos")).toHaveAttribute("inert");
+			expect(row("photo.jpg")).not.toHaveAttribute("inert");
+			expect(row("photo.jpg")!.closest("table")).not.toHaveAttribute("inert");
 		});
 
 		it("waits for the first folder lookup before listing media, then shows its error inside the list table", async () => {

@@ -482,7 +482,11 @@ export function MediaPickerModal({
 		initialPageParam: undefined as string | undefined,
 		getNextPageParam: (lastFolderPage) => lastFolderPage.nextCursor,
 		enabled: open && showFolderResults,
-		placeholderData: keepPreviousData,
+		// Inside a folder, folders show only for a search, so an unsearched list was never on screen.
+		placeholderData: (previous, previousQuery) =>
+			folderId && !(previousQuery?.queryKey[2] as { search: string } | undefined)?.search
+				? undefined
+				: previous,
 	});
 	const folders = React.useMemo(
 		() => foldersQuery.data?.pages.flatMap((folderPage) => folderPage.items) ?? [],

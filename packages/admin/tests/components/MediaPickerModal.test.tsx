@@ -752,6 +752,44 @@ describe("MediaPickerModal", () => {
 			resolveRetry({ items: [] });
 		});
 
+		it("waits for a search inside a folder instead of showing the top-level folders", async () => {
+			const api = await import("../../src/lib/api");
+			const screen = await renderModal();
+			await expect
+				.element(screen.getByRole("button", { name: "Open folder Photography" }))
+				.toBeInTheDocument();
+			screen.getByRole("button", { name: "Open folder Photography" }).element().click();
+			await vi.waitFor(() =>
+				expect(api.fetchMediaList).toHaveBeenLastCalledWith(
+					expect.objectContaining({ folderId: "folder-1" }),
+				),
+			);
+			let resolveSearch!: (page: { items: { id: string; name: string }[] }) => void;
+			vi.mocked(api.fetchMediaFolders).mockReturnValueOnce(
+				new Promise((resolve) => {
+					resolveSearch = resolve;
+				}),
+			);
+
+			const search = screen.getByRole("searchbox", { name: "Search media" }).element();
+			const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+			setValue.call(search, "report");
+			search.dispatchEvent(new Event("input", { bubbles: true }));
+			search.dispatchEvent(new Event("change", { bubbles: true }));
+			await vi.waitFor(() =>
+				expect(api.fetchMediaFolders).toHaveBeenLastCalledWith(
+					expect.objectContaining({ search: "report" }),
+				),
+			);
+			await new Promise(requestAnimationFrame);
+
+			expect(screen.getByRole("button", { name: "Open folder Photography" }).query()).toBeNull();
+			resolveSearch({ items: [{ id: "folder-2", name: "Reports" }] });
+			await expect
+				.element(screen.getByRole("button", { name: "Open folder Reports" }))
+				.toBeInTheDocument();
+		});
+
 		it("opens a folder and filters the media query", async () => {
 			const api = await import("../../src/lib/api");
 			const screen = await renderModal();
