@@ -5228,7 +5228,7 @@ msgstr "Destruktiv"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:865
 msgid "Detached"
-msgstr "Texten borttagen"
+msgstr "Hittas inte längre"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1164
 #: packages/admin/src/components/MediaDetailPanel.tsx:1206
