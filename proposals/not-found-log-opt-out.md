@@ -20,7 +20,6 @@ Some sites don't want the log, and today they can't turn it off:
 - **Sites with strict data policies.** Referrer and user-agent strings can count as personal data. A site that has to justify every piece of visitor data it stores has to justify this one too, or remove it by hand.
 - **Sites that hide the Redirects page.** `admin: { hiddenNavItems: ["redirects"] }` removes the page from the sidebar, but the middleware keeps writing a log that nobody reads.
 
-
 ## Proposed behavior
 
 A site turns the log off in its EmDash config:
