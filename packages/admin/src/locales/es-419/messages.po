@@ -144,17 +144,17 @@ msgstr ""
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/MediaDetailPanel.tsx:1905
 msgid "\"{0}\" will be deleted from {providerName}."
-msgstr ""
+msgstr "Se eliminará \"{0}\" de {providerName}."
 
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/MediaDetailPanel.tsx:1906
 msgid "\"{0}\" will be deleted from its media provider."
-msgstr ""
+msgstr "Se eliminará \"{0}\" de su proveedor."
 
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/MediaDetailPanel.tsx:1907
 msgid "\"{0}\" will be permanently deleted."
-msgstr ""
+msgstr "Se eliminará \"{0}\" de forma permanente."
 
 #. placeholder {0}: item.label
 #: packages/admin/src/components/MenuEditor.tsx:807
@@ -259,19 +259,19 @@ msgstr ""
 #. placeholder {0}: uploadQueue.jobs.filter( (job) => job.status === "queued" || job.status === "uploading", ).length
 #: packages/admin/src/components/MediaPickerModal.tsx:1669
 msgid "{0, plural, one {# file uploading} other {# files uploading}}"
-msgstr ""
+msgstr "{0, plural, one {Subiendo # archivo} other {Subiendo # archivos}}"
 
 #. placeholder {0}: uploadQueue.overflowCount
 #: packages/admin/src/components/MediaPickerModal.tsx:1356
 msgid "{0, plural, one {# file was not added because the upload list is full.} other {# files were not added because the upload list is full.}}"
-msgstr ""
+msgstr "{0, plural, one {No se agregó # archivo porque la lista de carga está llena.} other {No se agregaron # archivos porque la lista de carga está llena.}}"
 
 #. placeholder {0}: locationFolders.length
 #. placeholder {0}: visibleFolders.length
 #: packages/admin/src/components/MediaDetailPanel.tsx:1525
 #: packages/admin/src/components/MediaLibrary.tsx:963
 msgid "{0, plural, one {# folder loaded} other {# folders loaded}}"
-msgstr ""
+msgstr "{0, plural, one {Se cargó # carpeta} other {Se cargaron # carpetas}}"
 
 #. placeholder {0}: item.count
 #. placeholder {0}: redirect.hits
@@ -396,7 +396,7 @@ msgstr "{0, plural, one {# taxonomía creada} other {# taxonomías creadas}}"
 #. placeholder {0}: uploadQueue.failedCount
 #: packages/admin/src/components/MediaPickerModal.tsx:1676
 msgid "{0, plural, one {# upload failed} other {# uploads failed}}"
-msgstr ""
+msgstr "{0, plural, one {Falló la subida de # archivo} other {Falló la subida de # archivos}}"
 
 #. placeholder {0}: blockType.versions.length
 #: packages/admin/src/components/BlockTypeList.tsx:72
@@ -411,17 +411,17 @@ msgstr ""
 #. placeholder {0}: selectedItems.length
 #: packages/admin/src/components/MediaPickerModal.tsx:897
 msgid "{0, plural, one {Add # file} other {Add # files}}"
-msgstr ""
+msgstr "{0, plural, one {Agregar # archivo} other {Agregar # archivos}}"
 
 #. placeholder {0}: selectedItems.length
 #: packages/admin/src/components/MediaPickerModal.tsx:900
 msgid "{0, plural, one {Add # image} other {Add # images}}"
-msgstr ""
+msgstr "{0, plural, one {Agregar # imagen} other {Agregar # imágenes}}"
 
 #. placeholder {0}: selectedItems.length
 #: packages/admin/src/components/MediaPickerModal.tsx:899
 msgid "{0, plural, one {Add # video} other {Add # videos}}"
-msgstr ""
+msgstr "{0, plural, one {Agregar # video} other {Agregar # videos}}"
 
 #. placeholder {0}: bounds.min
 #: packages/admin/src/components/ContentEditor.tsx:5110
@@ -1031,7 +1031,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:985
 msgid "{rejectedCount, plural, one {# file was not added.} other {# files were not added.}}"
-msgstr ""
+msgstr "{rejectedCount, plural, one {No se agregó # archivo.} other {No se agregaron # archivos.}}"
 
 #: packages/admin/src/components/MediaImportSummary.tsx:11
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
@@ -1254,7 +1254,7 @@ msgstr "1. Inicia sesión en tu panel de administración de WordPress"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:544
 msgid "16:9"
-msgstr ""
+msgstr "16:9"
 
 #: packages/admin/src/components/WordPressImport.tsx:79
 msgid "2. Go to <0>Tools → Export</0>"
@@ -1266,7 +1266,7 @@ msgstr "2. Ve a Usuarios → Perfil"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:543
 msgid "3:2"
-msgstr ""
+msgstr "3:2"
 
 #: packages/admin/src/components/WordPressImport.tsx:1598
 msgid "3. Scroll to \"Application Passwords\""
@@ -1298,7 +1298,7 @@ msgstr "308 Permanente (Estricto)"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:542
 msgid "4:3"
-msgstr ""
+msgstr "4:3"
 
 #: packages/admin/src/components/WordPressImport.tsx:1353
 msgid "4. Click \"Download Export File\""
@@ -1464,7 +1464,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:536
 msgid "About focal point"
-msgstr ""
+msgstr "Información sobre el punto focal"
 
 #: packages/admin/src/components/BylineFilter.tsx:184
 msgid "About inferred bylines"
@@ -1780,7 +1780,7 @@ msgstr "Agregar nuevo"
 #: packages/admin/src/components/MediaLibrary.tsx:813
 #: packages/admin/src/components/MediaLibrary.tsx:818
 msgid "Add new folder"
-msgstr ""
+msgstr "Agregar carpeta nueva"
 
 #: packages/admin/src/components/SeoPanel.tsx:363
 msgid "Add noindex meta tag"
@@ -2164,7 +2164,7 @@ msgstr "Texto alternativo"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1479
 msgid "Alt text is not applicable to folders"
-msgstr ""
+msgstr "El texto alternativo no es aplicable a las carpetas"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1778
 msgid "Alt text set"
@@ -2265,7 +2265,7 @@ msgstr "Analizando el sitio de WordPress..."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1753
 msgid "Animated WebP files become still images when cropped."
-msgstr ""
+msgstr "Los archivos WebP animados se convierten en imágenes fijas al recortarlos."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:289
 msgid "Another byline already uses this slug. Enter a different one."
@@ -2458,7 +2458,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1693
 msgid "Aspect ratio"
-msgstr ""
+msgstr "Relación de aspecto"
 
 #: packages/admin/src/components/WordPressImport.tsx:2565
 msgid "Assign WordPress authors to EmDash users. Posts will be attributed to the selected user."
@@ -2684,7 +2684,7 @@ msgstr "Volver a iniciar sesión"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1060
 msgid "Back to Main library"
-msgstr ""
+msgstr "Volver a la biblioteca principal"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:137
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:421
@@ -3390,12 +3390,12 @@ msgstr "Elige un rango de fechas"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:239
 msgid "Choose a file from the library or upload a new one."
-msgstr ""
+msgstr "Selecciona un archivo de la biblioteca o sube uno nuevo."
 
 #. placeholder {0}: formatFileFormat(item.mimeType)
 #: packages/admin/src/components/MediaDetailPanel.tsx:927
 msgid "Choose a non-empty {0} image."
-msgstr ""
+msgstr "Selecciona una imagen {0} que no esté vacía."
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:594
 msgid "Choose a recognized timezone for reliable date display."
@@ -3419,11 +3419,11 @@ msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 msgid "Choose a video from the library or upload a new one."
-msgstr ""
+msgstr "Selecciona un video de la biblioteca o sube uno nuevo."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:242
 msgid "Choose an image from the library or upload a new one."
-msgstr ""
+msgstr "Selecciona una imagen de la biblioteca o sube una nueva."
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:567
 msgid "Choose another option"
@@ -3440,7 +3440,7 @@ msgstr "Elegir firmas"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1159
 msgid "Choose files to upload"
-msgstr ""
+msgstr "Seleccionar archivos para subir"
 
 #: packages/admin/src/components/block-field-notes.tsx:55
 msgid "Choose one of the options"
@@ -3453,7 +3453,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1828
 msgid "Choose replacement image"
-msgstr ""
+msgstr "Seleccionar imagen de reemplazo"
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:439
 msgid "Choose SMTP above or install an email provider plugin to enable email features like invitations, magic links, and password recovery."
@@ -4067,7 +4067,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1923
 msgid "Content using this media item may show a broken reference."
-msgstr ""
+msgstr "El contenido que usa este archivo podría mostrar una referencia que ya no funciona."
 
 #: packages/admin/src/components/WordPressImport.tsx:2387
 msgid "Content was skipped because it already exists"
@@ -4230,7 +4230,7 @@ msgstr "No se pudo cargar la imagen desde la URL"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1449
 msgid "Could not load media."
-msgstr ""
+msgstr "No se pudieron cargar los archivos."
 
 #: packages/admin/src/routes/calendar.tsx:315
 msgid "Could not load the calendar"
@@ -4242,7 +4242,7 @@ msgstr "No se pudieron cargar los detalles de esta entrada."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1267
 msgid "Could not load this folder."
-msgstr ""
+msgstr "No se pudo cargar esta carpeta."
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:231
 msgid "Could not publish"
@@ -4270,7 +4270,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:830
 msgid "Couldn’t confirm whether the media item or selected folder still exists. Try again."
-msgstr ""
+msgstr "No se pudo confirmar si el archivo o la carpeta seleccionada aún existen. Vuelve a intentarlo."
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:223
 msgid "Couldn’t copy. Select the text on the page and copy it instead."
@@ -4351,7 +4351,7 @@ msgstr "No se pudo asociar \"{draft}\" a un tipo MIME. Escribe el MIME directame
 
 #: packages/admin/src/components/MediaLibrary.tsx:643
 msgid "Couldn’t move file"
-msgstr ""
+msgstr "No se pudo mover el archivo"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:467
 msgid "Couldn’t reload the import plan"
@@ -4467,7 +4467,7 @@ msgstr "Crear tipo de contenido"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1860
 msgid "Create cropped copy"
-msgstr ""
+msgstr "Crear copia recortada"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:448
 msgid "Create field"
@@ -4640,7 +4640,7 @@ msgstr "Creando colecciones y campos..."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:971
 msgid "Creating cropped copy..."
-msgstr ""
+msgstr "Creando copia recortada..."
 
 #: packages/admin/src/components/MenuList.tsx:244
 #: packages/admin/src/components/Redirects.tsx:312
@@ -4654,7 +4654,7 @@ msgstr "Creando..."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1633
 msgid "Crop"
-msgstr ""
+msgstr "Recortar"
 
 #. placeholder {0}: pixels.width
 #. placeholder {1}: pixels.height
@@ -4664,7 +4664,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1726
 msgid "Crop output dimensions"
-msgstr ""
+msgstr "Dimensiones de la imagen recortada"
 
 #: packages/admin/src/components/MediaImageCropper.tsx:93
 msgid "Crop selection. Use the Arrow keys to move it."
@@ -4673,7 +4673,7 @@ msgstr ""
 #: packages/admin/src/components/MediaDetailPanel.tsx:773
 #: packages/admin/src/components/MediaLibrary.tsx:1314
 msgid "Cropped copy created."
-msgstr ""
+msgstr "Se creó la copia recortada."
 
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:32
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:58
@@ -5005,7 +5005,7 @@ msgstr "Eliminar imagen"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1900
 msgid "Delete media?"
-msgstr ""
+msgstr "¿Eliminar este archivo?"
 
 #: packages/admin/src/components/MenuList.tsx:289
 msgid "Delete menu"
@@ -5238,7 +5238,7 @@ msgstr ""
 #: packages/admin/src/components/MediaDetailPanel.tsx:1164
 #: packages/admin/src/components/MediaDetailPanel.tsx:1206
 msgid "Details"
-msgstr ""
+msgstr "Detalles"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:296
 msgid "Device authorized"
@@ -5614,7 +5614,7 @@ msgstr "Arrastra una imagen aquí o explora para {label}"
 
 #: packages/admin/src/components/MediaLibrary.tsx:788
 msgid "Drop files to upload"
-msgstr ""
+msgstr "Suelta los archivos para subirlos"
 
 #: packages/admin/src/components/media/ImageDropTarget.tsx:55
 msgid "Drop one image at a time."
@@ -5750,7 +5750,7 @@ msgstr ""
 #: packages/admin/src/components/ImageFieldRenderer.tsx:593
 #: packages/admin/src/components/MediaPickerModal.tsx:1646
 msgid "Edit asset"
-msgstr ""
+msgstr "Editar imagen"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:738
 #: packages/admin/src/components/BylineFormDialog.tsx:387
@@ -5800,12 +5800,12 @@ msgstr ""
 #: packages/admin/src/components/MediaLibrary.tsx:1395
 #: packages/admin/src/components/MediaLibrary.tsx:1461
 msgid "Edit folder {0}"
-msgstr ""
+msgstr "Editar carpeta {0}"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1169
 #: packages/admin/src/components/MediaDetailPanel.tsx:1209
 msgid "Edit image"
-msgstr ""
+msgstr "Editar imagen"
 
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/editor/GalleryNode.tsx:194
@@ -6087,11 +6087,11 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1955
 msgid "EmDash does not keep the previous image."
-msgstr ""
+msgstr "EmDash no conserva la imagen anterior."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1985
 msgid "EmDash does not keep the uncropped image."
-msgstr ""
+msgstr "EmDash no conserva la imagen sin recortar."
 
 #: packages/admin/src/components/WordPressImport.tsx:1380
 msgid "EmDash Exporter plugin detected! You can import directly."
@@ -6455,11 +6455,11 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1970
 msgid "Every place using this image will update to the cropped version."
-msgstr ""
+msgstr "La versión recortada se mostrará en todos los lugares donde se usa esta imagen."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1939
 msgid "Every place using this image will update to the selected version."
-msgstr ""
+msgstr "La versión seleccionada se mostrará en todos los lugares donde se usa esta imagen."
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:685
 msgid "Every published release of this plugin has been withdrawn or could not be verified. Check back later, or contact the publisher."
@@ -7898,7 +7898,7 @@ msgstr ""
 #: packages/admin/src/components/ListPaginationFooter.tsx:109
 #: packages/admin/src/components/MediaPickerModal.tsx:1606
 msgid "First page"
-msgstr ""
+msgstr "Primera página"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:190
 msgid "First publication"
@@ -7935,7 +7935,7 @@ msgstr ""
 #: packages/admin/src/components/MediaDetailPanel.tsx:1638
 #: packages/admin/src/components/MediaDetailPanel.tsx:1649
 msgid "Focal point"
-msgstr ""
+msgstr "Punto focal"
 
 #: packages/admin/src/components/FocalPointEditor.tsx:205
 msgid "Focal point. Use arrow keys to move it."
@@ -7944,7 +7944,7 @@ msgstr ""
 #: packages/admin/src/components/MediaPickerModal.tsx:1261
 #: packages/admin/src/router.tsx:2987
 msgid "Folder"
-msgstr ""
+msgstr "Carpeta"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:89
 msgid "Folder deleted"
@@ -7956,7 +7956,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:514
 msgid "Folder no longer exists. Returned to the main library."
-msgstr ""
+msgstr "La carpeta ya no existe. Estás de vuelta en la biblioteca principal."
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:72
 msgid "Folder successfully created"
@@ -7973,14 +7973,14 @@ msgstr ""
 #: packages/admin/src/components/MediaLibrary.tsx:978
 #: packages/admin/src/components/MediaPickerModal.tsx:1383
 msgid "Folders"
-msgstr ""
+msgstr "Carpetas"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1552
 #: packages/admin/src/components/MediaLibrary.tsx:988
 #: packages/admin/src/components/MediaLibrary.tsx:1491
 #: packages/admin/src/components/MediaPickerModal.tsx:1388
 msgid "Folders could not be loaded."
-msgstr ""
+msgstr "No se pudieron cargar las carpetas."
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:101
 msgid "Fonts"
@@ -8000,11 +8000,11 @@ msgstr "Dar formato a la selección"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1377
 msgid "Format:"
-msgstr ""
+msgstr "Formato:"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:540
 msgid "Freeform"
-msgstr ""
+msgstr "Libre"
 
 #. placeholder {0}: formatter.format(from)
 #: packages/admin/src/components/ContentList.tsx:1207
@@ -8025,7 +8025,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:386
 msgid "From URL"
-msgstr ""
+msgstr "Desde una URL"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:280
 #: packages/admin/src/components/WordPressImport.tsx:1224
@@ -8524,7 +8524,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:719
 msgid "Image replaced."
-msgstr ""
+msgstr "Imagen reemplazada."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:392
 #: packages/admin/src/components/PortableTextEditor.tsx:4845
@@ -8736,7 +8736,7 @@ msgstr "Aumentar ancho de columna"
 
 #: packages/admin/src/components/MediaLibrary.tsx:847
 msgid "Index existing content and keep Used in results up to date."
-msgstr ""
+msgstr "Indexa el contenido existente y mantén actualizados los resultados de la pestaña Dónde se usa."
 
 #: packages/admin/src/components/FieldEditor.tsx:1215
 #: packages/admin/src/components/RegistryPluginDetail.tsx:593
@@ -9197,7 +9197,7 @@ msgstr "Último acceso"
 #: packages/admin/src/components/ListPaginationFooter.tsx:112
 #: packages/admin/src/components/MediaPickerModal.tsx:1609
 msgid "Last page"
-msgstr ""
+msgstr "Última página"
 
 #: packages/admin/src/components/Redirects.tsx:360
 msgid "Last seen"
@@ -9427,7 +9427,7 @@ msgstr "Cargar más"
 #: packages/admin/src/components/MediaLibrary.tsx:1213
 #: packages/admin/src/components/MediaPickerModal.tsx:1427
 msgid "Load more folders"
-msgstr ""
+msgstr "Cargar más carpetas"
 
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:230
 msgid "Load preview"
@@ -9484,11 +9484,11 @@ msgstr ""
 
 #: packages/admin/src/components/MediaLibrary.tsx:962
 msgid "Loading folders"
-msgstr ""
+msgstr "Cargando carpetas"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1523
 msgid "Loading folders..."
-msgstr ""
+msgstr "Cargando carpetas..."
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:224
 msgid "Loading imports…"
@@ -9496,7 +9496,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1444
 msgid "Loading media"
-msgstr ""
+msgstr "Cargando archivos"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:617
 msgid "Loading media usage tracking settings…"
@@ -9626,12 +9626,12 @@ msgstr ""
 #: packages/admin/src/components/MediaDetailPanel.tsx:1579
 #: packages/admin/src/components/MediaDetailPanel.tsx:1581
 msgid "Location"
-msgstr ""
+msgstr "Ubicación"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:608
 #: packages/admin/src/components/MediaDetailPanel.tsx:625
 msgid "Location unavailable"
-msgstr ""
+msgstr "Ubicación no disponible"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:697
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:698
@@ -9681,7 +9681,7 @@ msgstr ""
 #: packages/admin/src/components/MediaDetailPanel.tsx:576
 #: packages/admin/src/components/MediaPickerModal.tsx:1255
 msgid "Main library"
-msgstr ""
+msgstr "Biblioteca principal"
 
 #: packages/admin/src/components/Widgets.tsx:504
 msgid "Main Sidebar"
@@ -9835,7 +9835,7 @@ msgstr "Medios"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1129
 msgid "Media details"
-msgstr ""
+msgstr "Detalles del archivo"
 
 #. placeholder {0}: mediaResult.failed.length
 #: packages/admin/src/components/WordPressImport.tsx:2507
@@ -9881,7 +9881,7 @@ msgstr ""
 #: packages/admin/src/components/MediaLibrary.tsx:1266
 #: packages/admin/src/components/MediaPickerModal.tsx:1605
 msgid "Media pagination"
-msgstr ""
+msgstr "Paginación de la lista de archivos"
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:57
 msgid "Media Read"
@@ -9889,7 +9889,7 @@ msgstr "Lectura de medios"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1435
 msgid "Media results"
-msgstr ""
+msgstr "Resultados de archivos"
 
 #: packages/admin/src/router.tsx:3237
 msgid "Media Usage"
@@ -9903,7 +9903,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaLibrary.tsx:844
 msgid "Media usage tracking is indexing existing content"
-msgstr ""
+msgstr "Se está indexando el contenido existente para identificar dónde se usa cada archivo."
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:453
 msgid "Media usage tracking is off"
@@ -9915,11 +9915,11 @@ msgstr ""
 
 #: packages/admin/src/components/MediaLibrary.tsx:845
 msgid "Media usage tracking is setting up"
-msgstr ""
+msgstr "Se está configurando el seguimiento del uso de archivos"
 
 #: packages/admin/src/components/MediaLibrary.tsx:842
 msgid "Media usage tracking needs attention"
-msgstr ""
+msgstr "El seguimiento del uso de archivos requiere atención"
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:62
 msgid "Media Write"
@@ -10176,7 +10176,7 @@ msgstr "Bajar"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:535
 msgid "Move the focal point to choose what stays visible in cropped images."
-msgstr ""
+msgstr "Mueve el punto focal para elegir qué parte queda visible en la imagen recortada."
 
 #: packages/admin/src/components/Settings.tsx:133
 msgid "Move this site to another EmDash installation, or import a site package"
@@ -10228,7 +10228,7 @@ msgstr ""
 #. placeholder {0}: to + 1
 #: packages/admin/src/components/MediaPickerModal.tsx:732
 msgid "Moved {filename} to position {0}."
-msgstr ""
+msgstr "Se movió {filename} a la posición {0}."
 
 #: packages/admin/src/components/BlockListField.tsx:441
 msgid "Moved {moved} to position {position} of {total}"
@@ -10298,7 +10298,7 @@ msgstr ""
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/MediaLibrary.tsx:636
 msgid "Moved to {0}"
-msgstr ""
+msgstr "Se movió a {0}"
 
 #: packages/admin/src/components/editor/TableControls.tsx:236
 msgid "Moved to paragraph after table"
@@ -10461,7 +10461,7 @@ msgstr "Nuevo campo"
 
 #: packages/admin/src/components/MediaLibrary.tsx:817
 msgid "New folder"
-msgstr ""
+msgstr "Nueva carpeta"
 
 #: packages/admin/src/components/MarketplaceMigrationBanner.tsx:15
 msgid "New plugin discovery uses the registry. Existing marketplace plugins can still be updated or uninstalled while you switch over."
@@ -10732,7 +10732,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1531
 msgid "No folders found"
-msgstr ""
+msgstr "No se encontraron carpetas"
 
 #: packages/admin/src/components/Redirects.tsx:501
 msgid "No group"
@@ -11193,7 +11193,7 @@ msgstr "Abrir {0} en una nueva pestaña"
 #: packages/admin/src/components/MediaLibrary.tsx:1379
 #: packages/admin/src/components/MediaLibrary.tsx:1448
 msgid "Open folder {0}"
-msgstr ""
+msgstr "Abrir carpeta {0}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:88
@@ -11222,7 +11222,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaLibrary.tsx:850
 msgid "Open setup"
-msgstr ""
+msgstr "Abrir configuración"
 
 #: packages/admin/src/components/InviteAcceptPage.tsx:89
 #: packages/admin/src/components/SetupWizard.tsx:357
@@ -11324,11 +11324,11 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:539
 msgid "Original"
-msgstr ""
+msgstr "Original"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:787
 msgid "Original image cropped."
-msgstr ""
+msgstr "Imagen original recortada."
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:478
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:420
@@ -11360,7 +11360,7 @@ msgstr "Contorno"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1724
 msgid "Output size"
-msgstr ""
+msgstr "Dimensiones finales"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:46
 msgid "Overdue"
@@ -11408,12 +11408,12 @@ msgstr "Página no encontrada"
 #: packages/admin/src/components/ListPaginationFooter.tsx:113
 #: packages/admin/src/components/MediaPickerModal.tsx:1610
 msgid "Page number"
-msgstr ""
+msgstr "Número de página"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:114
 #: packages/admin/src/components/MediaPickerModal.tsx:1611
 msgid "Page size"
-msgstr ""
+msgstr "Elementos por página"
 
 #: packages/admin/src/components/PluginManager.tsx:515
 #: packages/admin/src/components/WordPressImport.tsx:1401
@@ -12603,7 +12603,7 @@ msgstr ""
 #. placeholder {0}: selected.item.filename
 #: packages/admin/src/components/MediaPickerModal.tsx:737
 msgid "Removed {0} from selection."
-msgstr ""
+msgstr "Se quitó {0} de la selección."
 
 #: packages/admin/src/components/block-field-undo.tsx:302
 msgid "Removed {fieldLabel}"
@@ -12795,16 +12795,16 @@ msgstr "Reemplazar imagen"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1850
 #: packages/admin/src/components/MediaDetailPanel.tsx:1973
 msgid "Replace original"
-msgstr ""
+msgstr "Reemplazar original"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1936
 #: packages/admin/src/components/MediaDetailPanel.tsx:1967
 msgid "Replace original image?"
-msgstr ""
+msgstr "¿Reemplazar la imagen original?"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1736
 msgid "Replace original is available with the Original aspect ratio."
-msgstr ""
+msgstr "Para reemplazar la imagen original, selecciona la opción Original en Relación de aspecto."
 
 #: packages/admin/src/components/ContentEditor.tsx:5014
 msgid "Replace reference"
@@ -12831,13 +12831,13 @@ msgstr ""
 #: packages/admin/src/components/MediaDetailPanel.tsx:952
 #: packages/admin/src/components/MediaDetailPanel.tsx:1943
 msgid "Replacing image..."
-msgstr ""
+msgstr "Reemplazando la imagen..."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:971
 #: packages/admin/src/components/MediaDetailPanel.tsx:1974
 #: packages/admin/src/components/MediaDetailPanel.tsx:1992
 msgid "Replacing original..."
-msgstr ""
+msgstr "Reemplazando la imagen original..."
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:132
@@ -12925,7 +12925,7 @@ msgstr "Reenviar en {resendCooldown}s"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1720
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:121
 msgid "Reset"
-msgstr ""
+msgstr "Restablecer"
 
 #: packages/admin/src/components/editor/TableControls.tsx:29
 msgid "Reset column widths"
@@ -12933,7 +12933,7 @@ msgstr "Restablecer anchos de columna"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1705
 msgid "Reset crop"
-msgstr ""
+msgstr "Restablecer el recorte"
 
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:119
 msgid "Reset editor sidebar"
@@ -13380,7 +13380,7 @@ msgstr "Guardar nombre"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1748
 msgid "Save or discard the other changes before cropping."
-msgstr ""
+msgstr "Guarda o descarta los demás cambios antes de recortar la imagen."
 
 #: packages/admin/src/components/RelationFormPanel.tsx:152
 msgid "Save Relation"
@@ -13678,7 +13678,7 @@ msgstr ""
 #: packages/admin/src/components/MediaDetailPanel.tsx:1511
 #: packages/admin/src/components/MediaDetailPanel.tsx:1512
 msgid "Search folders"
-msgstr ""
+msgstr "Buscar carpetas"
 
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:300
 msgid "Search for a language…"
@@ -13924,7 +13924,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1501
 msgid "Select a location"
-msgstr ""
+msgstr "Seleccionar una ubicación"
 
 #: packages/admin/src/components/Widgets.tsx:1006
 msgid "Select a menu..."
@@ -14072,7 +14072,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:998
 msgid "Selected media"
-msgstr ""
+msgstr "Archivos seleccionados"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:380
 msgid "Selected posts"
@@ -14221,7 +14221,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaLibrary.tsx:840
 msgid "Set up media usage tracking"
-msgstr ""
+msgstr "Configurar el seguimiento del uso de archivos"
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:534
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:602
@@ -14567,7 +14567,7 @@ msgstr "Tamaño"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1475
 msgid "Size is not applicable to folders"
-msgstr ""
+msgstr "El tamaño no es aplicable a las carpetas"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1330
 msgid "Size:"
@@ -14806,7 +14806,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:541
 msgid "Square (1:1)"
-msgstr ""
+msgstr "Cuadrada (1:1)"
 
 #: packages/admin/src/components/MenuList.tsx:218
 msgid "Stable identifier for your site, such as primary or footer."
@@ -15280,7 +15280,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:836
 msgid "The cropped image could not be created."
-msgstr ""
+msgstr "No se pudo crear la imagen recortada."
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:308
 msgid "The device will not be granted access."
@@ -15312,7 +15312,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaLibrary.tsx:646
 msgid "The file or folder no longer exists."
-msgstr ""
+msgstr "El archivo o la carpeta ya no existe."
 
 #: packages/admin/src/components/ContentTypeList.tsx:200
 msgid "The following tables contain content but aren't registered as collections. Register them to manage this content in the admin."
@@ -15385,7 +15385,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1364
 msgid "The latest media request failed. Showing the previous page."
-msgstr ""
+msgstr "Falló la última solicitud para obtener la lista de archivos. Se sigue mostrando la página anterior."
 
 #: packages/admin/src/components/LoginPage.tsx:116
 #: packages/admin/src/components/SignupPage.tsx:159
@@ -15570,11 +15570,11 @@ msgstr "Los cambios programados de {title} quedan como borrador."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:831
 msgid "The selected folder no longer exists. Choose another location and save again."
-msgstr ""
+msgstr "La carpeta seleccionada ya no existe. Selecciona otra ubicación y vuelve a guardar los cambios."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:934
 msgid "The selected image could not be read."
-msgstr ""
+msgstr "No se pudo leer la imagen seleccionada."
 
 #: packages/admin/src/components/settings/transfer/labels.ts:201
 msgid "The server was updated while this ran. Reload the page and try again."
@@ -15759,7 +15759,7 @@ msgstr ""
 #: packages/admin/src/components/MediaDetailPanel.tsx:1952
 #: packages/admin/src/components/MediaDetailPanel.tsx:1982
 msgid "This cannot be undone"
-msgstr ""
+msgstr "Esta acción no se puede deshacer"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:438
 msgid "This code has expired. Start the sign-in again from your terminal to get a new one."
@@ -15871,7 +15871,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:682
 msgid "This field does not accept {mimeType} files."
-msgstr ""
+msgstr "Este campo no admite archivos de tipo {mimeType}."
 
 #: packages/admin/src/components/NonListFieldValue.tsx:27
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
@@ -15914,15 +15914,15 @@ msgstr ""
 
 #: packages/admin/src/components/MediaLibrary.tsx:1052
 msgid "This folder is empty"
-msgstr ""
+msgstr "Esta carpeta está vacía"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1470
 msgid "This folder is empty."
-msgstr ""
+msgstr "Esta carpeta está vacía."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1741
 msgid "This image could not be loaded for cropping."
-msgstr ""
+msgstr "No se pudo cargar esta imagen para recortarla."
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:458
 msgid "This import has already started"
@@ -15971,7 +15971,7 @@ msgstr ""
 #: packages/admin/src/components/media/useMediaAssetEditor.tsx:84
 #: packages/admin/src/components/MediaDetailPanel.tsx:825
 msgid "This media item no longer exists."
-msgstr ""
+msgstr "Este archivo ya no existe."
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:64
 msgid "This month wasn't loaded"
@@ -16433,7 +16433,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaLibrary.tsx:653
 msgid "Try again."
-msgstr ""
+msgstr "Vuelve a intentarlo."
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:182
 msgid "Try again. If it keeps failing, check the server logs."
@@ -16550,7 +16550,7 @@ msgstr "Escribe para buscar"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1471
 msgid "Type: Folder"
-msgstr ""
+msgstr "Tipo: Carpeta"
 
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:57
 msgid "TypeScript"
@@ -16846,7 +16846,7 @@ msgstr "Sube un archivo para comenzar"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1474
 msgid "Upload a video to get started"
-msgstr ""
+msgstr "Sube un video para comenzar"
 
 #: packages/admin/src/components/WordPressImport.tsx:1464
 msgid "Upload an export file"
@@ -16877,7 +16877,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1140
 msgid "Upload files"
-msgstr ""
+msgstr "Subir archivos"
 
 #: packages/admin/src/components/MediaLibrary.tsx:747
 #: packages/admin/src/components/MediaLibrary.tsx:1057
@@ -17060,7 +17060,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:678
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
-msgstr ""
+msgstr "Usa una URL que termine en una extensión de imagen reconocida, como .jpg o .png."
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:613
 msgid "Use another device"
@@ -17090,7 +17090,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1205
 msgid "Use URL"
-msgstr ""
+msgstr "Usar URL"
 
 #: packages/admin/src/components/auth/PasskeyLogin.tsx:333
 msgid "Use your device's biometric authentication, security key, or PIN to sign in."
@@ -17120,7 +17120,7 @@ msgstr "Utilizado por lectores de pantalla y cuando la imagen no se carga"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1208
 #: packages/admin/src/components/MediaUsedIn.tsx:152
 msgid "Used in"
-msgstr ""
+msgstr "Dónde se usa"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:514
 msgid "Used in URLs and API endpoints"
@@ -17284,7 +17284,7 @@ msgstr ""
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/MediaDetailPanel.tsx:1278
 msgid "Video player for {0}"
-msgstr ""
+msgstr "Reproductor de video de {0}"
 
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:262
 msgid "Video upload failed. Try again."
@@ -17309,7 +17309,7 @@ msgstr "Ver publicado"
 
 #: packages/admin/src/components/MediaLibrary.tsx:850
 msgid "View setup"
-msgstr ""
+msgstr "Ver configuración"
 
 #: packages/admin/src/components/Header.tsx:83
 #: packages/admin/src/components/Header.tsx:86
@@ -17775,7 +17775,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaLibrary.tsx:651
 msgid "You don’t have permission to move this file."
-msgstr ""
+msgstr "No tienes permiso para mover este archivo."
 
 #: packages/admin/src/routes/calendar.tsx:277
 msgid "You don't have permission to view the calendar."
