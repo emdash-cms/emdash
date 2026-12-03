@@ -665,12 +665,12 @@ msgstr "{columns, plural, one {Columna eliminada} other {# columnas eliminadas}}
 #. placeholder {0}: rows.length
 #: packages/admin/src/components/MediaUploadDialog.tsx:314
 msgid "{completedCount} of {0} complete"
-msgstr ""
+msgstr "{completedCount} de {0} completadas"
 
 #. placeholder {0}: rows.length
 #: packages/admin/src/components/MediaUploadDialog.tsx:199
 msgid "{completedCount} of {0} uploads complete"
-msgstr ""
+msgstr "{completedCount} de {0} subidas completadas"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:419
 msgid "{count, plural, one {# block} other {# blocks}}"
@@ -721,7 +721,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:201
 msgid "{failedCount, plural, one {# upload failed} other {# uploads failed}}"
-msgstr ""
+msgstr "{failedCount, plural, one {Falló # subida} other {Fallaron # subidas}}"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:262
 msgid "{filesMissing, plural, one {# file still needs to be uploaded. Choose the same package file again to finish; files already uploaded are skipped.} other {# files still need to be uploaded. Choose the same package file again to finish; files already uploaded are skipped.}}"
@@ -983,7 +983,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:290
 msgid "{overflowCount, plural, one {# file was not added because the upload list is full.} other {# files were not added because the upload list is full.}}"
-msgstr ""
+msgstr "{overflowCount, plural, one {No se agregó # archivo porque la lista de carga está llena.} other {No se agregaron # archivos porque la lista de carga está llena.}}"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:112
 msgid "{pluginName} is requesting additional permissions:"
@@ -2085,7 +2085,7 @@ msgstr "Todos los tipos"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:203
 msgid "All uploads finished"
-msgstr ""
+msgstr "Finalizaron todas las subidas"
 
 #: packages/admin/src/components/PluginManager.tsx:646
 msgid "Allow MCP tokens with plugin-tool scope to invoke these routes."
@@ -2282,7 +2282,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:105
 msgid "Another folder already uses this name. Enter a different one."
-msgstr ""
+msgstr "Ya hay una carpeta con ese nombre. Ingresa otro."
 
 #: packages/admin/src/components/settings/transfer/labels.ts:199
 msgid "Another import is already using this package."
@@ -2836,7 +2836,7 @@ msgstr "Explora e instala plugins para ampliar tu sitio."
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:271
 msgid "Browse files"
-msgstr ""
+msgstr "Buscar archivos"
 
 #: packages/admin/src/components/WordPressImport.tsx:1193
 #: packages/admin/src/components/WordPressImport.tsx:1668
@@ -2845,7 +2845,7 @@ msgstr "Explorar archivos"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:280
 msgid "Browse files to upload"
-msgstr ""
+msgstr "Buscar archivos para subir"
 
 #: packages/admin/src/components/PluginManager.tsx:77
 msgid "Browse the <0>registry</0> to install plugins."
@@ -3031,7 +3031,7 @@ msgstr "Cancelar (Esc)"
 #. placeholder {0}: row.file.name
 #: packages/admin/src/components/MediaUploadDialog.tsx:144
 msgid "Cancel {0}"
-msgstr ""
+msgstr "Cancelar {0}"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:215
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:355
@@ -3040,7 +3040,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:334
 msgid "Cancel remaining"
-msgstr ""
+msgstr "Cancelar las restantes"
 
 #: packages/admin/src/components/settings/PasskeyItem.tsx:121
 msgid "Cancel rename"
@@ -3518,7 +3518,7 @@ msgstr "Limpiar"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:319
 msgid "Clear completed"
-msgstr ""
+msgstr "Quitar las completadas"
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:79
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
@@ -3877,7 +3877,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:68
 msgid "Complete"
-msgstr ""
+msgstr "Completada"
 
 #: packages/admin/src/components/SignupPage.tsx:428
 msgid "Complete signup"
@@ -4891,7 +4891,7 @@ msgstr ""
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/MediaFolderDialog.tsx:216
 msgid "Delete “{0}”?"
-msgstr ""
+msgstr "¿Borrar “{0}”?"
 
 #. placeholder {0}: archive.name
 #. placeholder {0}: collection.label
@@ -4991,7 +4991,7 @@ msgstr "¿Eliminar campo?"
 #: packages/admin/src/components/MediaFolderDialog.tsx:191
 #: packages/admin/src/components/MediaFolderDialog.tsx:218
 msgid "Delete folder"
-msgstr ""
+msgstr "Borrar carpeta"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:311
 #: packages/admin/src/components/editor/GalleryNode.tsx:233
@@ -5355,7 +5355,7 @@ msgstr "Descartar"
 #. placeholder {0}: row.file.name
 #: packages/admin/src/components/MediaUploadDialog.tsx:146
 msgid "Dismiss completed {0}"
-msgstr ""
+msgstr "Quitar {0} de la lista"
 
 #: packages/admin/src/components/Dashboard.tsx:385
 msgid "Dismiss import suggestion"
@@ -5567,7 +5567,7 @@ msgstr "Borradores y contenido privado"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:259
 msgid "Drag and drop files here"
-msgstr ""
+msgstr "Arrastra y suelta los archivos aquí"
 
 #: packages/admin/src/components/WordPressImport.tsx:1188
 msgid "Drag and drop or click to browse (.xml)"
@@ -5794,7 +5794,7 @@ msgstr "Editar campo"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:160
 msgid "Edit folder"
-msgstr ""
+msgstr "Editar carpeta"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/MediaLibrary.tsx:1395
@@ -6211,7 +6211,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:23
 msgid "Enter a folder name."
-msgstr ""
+msgstr "Ingresa un nombre para la carpeta."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:322
 msgid "Enter a full URL that starts with https:// or http://."
@@ -7813,7 +7813,7 @@ msgstr "El nombre del archivo no se puede cambiar después de cargarlo"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:231
 msgid "Files upload as soon as you add them."
-msgstr ""
+msgstr "Los archivos se suben en cuanto los agregas."
 
 #: packages/admin/src/components/PortableTextEditor.tsx:2500
 msgctxt "button style"
@@ -7948,7 +7948,7 @@ msgstr "Carpeta"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:89
 msgid "Folder deleted"
-msgstr ""
+msgstr "Carpeta borrada"
 
 #: packages/admin/src/router.tsx:2774
 msgid "Folder no longer exists"
@@ -7960,15 +7960,15 @@ msgstr "La carpeta ya no existe. Estás de vuelta en la biblioteca principal."
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:72
 msgid "Folder successfully created"
-msgstr ""
+msgstr "Carpeta creada exitosamente"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:72
 msgid "Folder successfully edited"
-msgstr ""
+msgstr "Carpeta editada exitosamente"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:84
 msgid "Folder unavailable"
-msgstr ""
+msgstr "Carpeta no disponible"
 
 #: packages/admin/src/components/MediaLibrary.tsx:978
 #: packages/admin/src/components/MediaPickerModal.tsx:1383
@@ -8160,7 +8160,7 @@ msgstr "Agrupar por"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:164
 msgid "Group media into a folder in the library."
-msgstr ""
+msgstr "Agrupa archivos en una carpeta de la biblioteca."
 
 #: packages/admin/src/routes/bylines.tsx:93
 msgid "Guest"
@@ -9862,7 +9862,7 @@ msgstr "Se omitió la importación de medios"
 #: packages/admin/src/components/MediaFolderDialog.tsx:185
 #: packages/admin/src/components/MediaFolderDialog.tsx:217
 msgid "Media in this folder will return to Main library. No files will be deleted."
-msgstr ""
+msgstr "Los archivos de esta carpeta volverán a la Biblioteca principal. No se borrará ningún archivo."
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:110
@@ -10728,7 +10728,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:314
 msgid "No files added"
-msgstr ""
+msgstr "No se agregaron archivos"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1531
 msgid "No folders found"
@@ -11286,7 +11286,7 @@ msgstr "Opciones (una por línea)"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:261
 msgid "Or browse files from your computer"
-msgstr ""
+msgstr "O busca archivos en tu computadora"
 
 #: packages/admin/src/components/WordPressImport.tsx:1664
 msgid "Or click to browse. Accepts .xml files exported from WordPress."
@@ -12161,7 +12161,7 @@ msgstr "Python"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:80
 msgid "Queued"
-msgstr ""
+msgstr "En cola"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:624
 msgid "Quick action on the dashboard"
@@ -12705,7 +12705,7 @@ msgstr "Cambiar nombre de Passkey"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:163
 msgid "Rename this folder, or delete it."
-msgstr ""
+msgstr "Cambia el nombre de esta carpeta o bórrala."
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:905
 #: packages/admin/src/components/editorial/MarginComments.tsx:906
@@ -13078,7 +13078,7 @@ msgstr "Reintentar"
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:220
 #: packages/admin/src/components/MediaUploadDialog.tsx:133
 msgid "Retry {0}"
-msgstr ""
+msgstr "Reintentar {0}"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:543
 msgid "Retry cache refresh"
@@ -13091,7 +13091,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:329
 msgid "Retry failed"
-msgstr ""
+msgstr "Reintentar las fallidas"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:524
 msgid "Retry failures"
@@ -16873,7 +16873,7 @@ msgstr "Cargar archivo de exportación"
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:208
 #: packages/admin/src/components/MediaUploadDialog.tsx:76
 msgid "Upload failed"
-msgstr ""
+msgstr "Falló la subida"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1140
 msgid "Upload files"
@@ -16921,7 +16921,7 @@ msgstr "Subir a {0}"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:228
 msgid "Upload to {providerName}"
-msgstr ""
+msgstr "Subir a {providerName}"
 
 #: packages/admin/src/components/WordPressImport.tsx:1187
 msgid "Upload WordPress export file"
@@ -17037,7 +17037,7 @@ msgstr ""
 #: packages/admin/src/components/RelationForm.tsx:82
 #: packages/admin/src/components/TaxonomyManager.tsx:121
 msgid "Use 200 characters or fewer."
-msgstr ""
+msgstr "Usa 200 caracteres o menos."
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:139
 msgid "Use 200 options or fewer."
