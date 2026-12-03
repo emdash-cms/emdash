@@ -3008,6 +3008,7 @@ function MediaPage() {
 			focusHeadingOnMount={folderChanged}
 			items={isRecoveringPage ? [] : (data?.items ?? [])}
 			isLoading={paginationPending}
+			initialLoading={isLoading}
 			pagination={{
 				page: isRecoveringPage ? lastPage : requestedPage,
 				perPage,
@@ -3023,6 +3024,8 @@ function MediaPage() {
 			onLocalMimeFilterChange={handleMimeFilterChange}
 			folders={folders}
 			foldersLoading={folderListQuery.isLoading}
+			foldersInitialLoading={folderListQuery.isLoading && folderListQuery.errorUpdateCount === 0}
+			foldersStale={folderListQuery.isPlaceholderData}
 			foldersError={folderListQuery.error}
 			hasMoreFolders={folderListQuery.hasNextPage}
 			isLoadingMoreFolders={folderListQuery.isFetchingNextPage}

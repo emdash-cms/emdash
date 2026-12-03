@@ -159,6 +159,7 @@ describe("Media Library folder loading layout", () => {
 			await screen.rerender(library(false));
 			await expect.element(screen.getByText("document-0.txt")).toBeInTheDocument();
 
+			expect(mediaTop()).toBeDefined();
 			expect([undefined, mediaTop()]).toContain(loadingTop);
 		},
 	);

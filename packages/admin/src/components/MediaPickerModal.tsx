@@ -488,7 +488,11 @@ export function MediaPickerModal({
 		() => foldersQuery.data?.pages.flatMap((folderPage) => folderPage.items) ?? [],
 		[foldersQuery.data?.pages],
 	);
-	const foldersPending = showFolderResults && foldersQuery.isPending && folders.length === 0;
+	const foldersPending =
+		showFolderResults &&
+		foldersQuery.isPending &&
+		foldersQuery.errorUpdateCount === 0 &&
+		folders.length === 0;
 	const currentFolderQuery = useQuery({
 		queryKey: ["media-folder", folderId],
 		queryFn: () => fetchMediaFolder(folderId!),
@@ -1365,7 +1369,11 @@ export function MediaPickerModal({
 										)}
 
 										{showFolderResults && (folders.length > 0 || foldersQuery.error) && (
-											<section aria-labelledby="media-picker-folders" className="grid gap-2">
+											<section
+												aria-labelledby="media-picker-folders"
+												aria-busy={foldersQuery.isPlaceholderData || undefined}
+												className="grid gap-2"
+											>
 												<div className="flex items-center justify-between gap-2">
 													<h2 id="media-picker-folders" className="text-sm font-semibold">
 														{t`Folders`}
@@ -1387,7 +1395,9 @@ export function MediaPickerModal({
 												</div>
 												<div
 													className="grid grid-cols-[repeat(auto-fill,minmax(min(12rem,100%),1fr))] gap-2"
-													inert={uploadQueue.hasUnfinished || undefined}
+													inert={
+														uploadQueue.hasUnfinished || foldersQuery.isPlaceholderData || undefined
+													}
 												>
 													{folders.map((folder) => (
 														<MediaBrowserFolder
@@ -1419,7 +1429,7 @@ export function MediaPickerModal({
 										<div
 											role="region"
 											aria-label={t`Media results`}
-											aria-busy={currentFetching || undefined}
+											aria-busy={currentFetching || foldersPending || undefined}
 										>
 											{(currentLoading && !hasVisibleItems) || foldersPending ? (
 												<div

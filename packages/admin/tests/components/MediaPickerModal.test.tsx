@@ -727,6 +727,31 @@ describe("MediaPickerModal", () => {
 			expect([undefined, mediaTop()]).toContain(loadingTop);
 		});
 
+		it("keeps media on screen while a failed folder lookup retries", async () => {
+			const api = await import("../../src/lib/api");
+			let resolveRetry!: (page: { items: [] }) => void;
+			vi.mocked(api.fetchMediaFolders)
+				.mockRejectedValueOnce(new Error("offline"))
+				.mockReturnValueOnce(
+					new Promise((resolve) => {
+						resolveRetry = resolve;
+					}),
+				);
+			const screen = await renderModal();
+			await expect.element(screen.getByText("Folders could not be loaded.")).toBeInTheDocument();
+			await expect.element(screen.getByRole("button", { name: "photo.jpg" })).toBeInTheDocument();
+			const calls = vi.mocked(api.fetchMediaFolders).mock.calls.length;
+
+			screen.getByRole("button", { name: "Retry" }).element().click();
+			await vi.waitFor(() =>
+				expect(vi.mocked(api.fetchMediaFolders).mock.calls.length).toBe(calls + 1),
+			);
+			await new Promise(requestAnimationFrame);
+
+			expect(screen.getByRole("button", { name: "photo.jpg" }).query()).not.toBeNull();
+			resolveRetry({ items: [] });
+		});
+
 		it("opens a folder and filters the media query", async () => {
 			const api = await import("../../src/lib/api");
 			const screen = await renderModal();

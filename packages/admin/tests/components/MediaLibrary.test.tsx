@@ -665,6 +665,51 @@ describe("MediaLibrary", () => {
 			expect(rows[2]?.element()).toHaveTextContent("photo.jpg");
 		});
 
+		it("keeps media on screen while a failed folder lookup retries", async () => {
+			const props = {
+				items: [makeMediaItem({ filename: "photo.jpg" })],
+				pagination: makePagination(),
+			};
+			const screen = await renderLibrary({ ...props, foldersError: new Error("offline") });
+			await expect.element(screen.getByText("photo.jpg")).toBeInTheDocument();
+
+			await screen.rerender(
+				<QueryWrapper>
+					<MediaLibrary {...props} foldersLoading foldersInitialLoading={false} />
+				</QueryWrapper>,
+			);
+
+			await expect.element(screen.getByText("Loading folders")).toBeInTheDocument();
+			expect(screen.getByText("photo.jpg").query()).not.toBeNull();
+		});
+
+		it("keeps the toolbar hidden while an empty library refetches", async () => {
+			const screen = await renderLibrary({
+				isLoading: true,
+				initialLoading: false,
+				pagination: makePagination({ totalCount: 0, isPending: true }),
+			});
+
+			await expect
+				.element(screen.getByRole("heading", { name: "Media Library" }))
+				.toBeInTheDocument();
+			expect(screen.getByPlaceholder("Search by filename...").query()).toBeNull();
+		});
+
+		it("marks the previous search's folders busy while the new search loads", async () => {
+			const screen = await renderLibrary({
+				folders: [makeFolder()],
+				foldersStale: true,
+				items: [makeMediaItem({ filename: "photo.jpg" })],
+				pagination: makePagination(),
+			});
+
+			await expect
+				.element(screen.getByRole("region", { name: "Folders" }))
+				.toHaveAttribute("aria-busy", "true");
+			await expect.element(screen.getByText("Loading folders")).toBeInTheDocument();
+		});
+
 		it("waits for the first folder lookup before listing media, then shows its error inside the list table", async () => {
 			const onRetryFolders = vi.fn();
 			const screen = await renderLibrary({
