@@ -697,7 +697,7 @@ msgstr "{count, plural, one {#件} other {#件}}"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:149
 msgid "visualEditing.showMoreReplies"
-msgstr ""
+msgstr "{count, plural, one {返信をあと#件表示} other {返信をあと#件表示}}"
 
 #: packages/admin/src/components/WordPressImport.tsx:2210
 msgid "{current} of {total}"
@@ -743,7 +743,7 @@ msgstr "{hidden, plural, one {ほか#件} other {ほか#件}}"
 
 #: packages/admin/src/components/Dashboard.tsx:677
 msgid "{hiddenCount, plural, one {Show # more collection} other {Show # more collections}}"
-msgstr ""
+msgstr "{hiddenCount, plural, one {コンテンツタイプをあと#件表示} other {コンテンツタイプをあと#件表示}}"
 
 #: packages/admin/src/components/revisions/RevisionList.tsx:392
 msgid "{hiddenCount, plural, one {Show # more} other {Show # more}}"
@@ -751,7 +751,7 @@ msgstr "{hiddenCount, plural, one {さらに#件を表示} other {さらに#件�
 
 #: packages/admin/src/components/Dashboard.tsx:287
 msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
-msgstr ""
+msgstr "{hiddenRejectionCount, plural, one {コンテンツをあと#件表示} other {コンテンツをあと#件表示}}"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:950
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
@@ -3804,7 +3804,7 @@ msgstr "{label}にコメント"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.commentOnSelection"
-msgstr ""
+msgstr "選択範囲にコメント"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
@@ -4295,7 +4295,7 @@ msgstr "執筆者情報の項目を読み込めませんでした。"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:141
 msgid "visualEditing.commentsLoadFailedReload"
-msgstr ""
+msgstr "コメントを読み込めませんでした。ページを再読み込みして、もう一度お試しください。"
 
 #: packages/admin/src/components/ContentPickerModal.tsx:280
 msgid "Couldn't load content."
@@ -5585,7 +5585,7 @@ msgstr "{0}をドラッグして並べ替え"
 
 #: packages/admin/src/components/ContentTypeList.tsx:258
 msgid "Drag to set the default order in the sidebar."
-msgstr ""
+msgstr "ドラッグして、サイドバーの標準の表示順を設定します。"
 
 #: packages/admin/src/components/Widgets.tsx:781
 msgid "Drag widgets here to add them"
@@ -6349,7 +6349,7 @@ msgstr "名前を入力"
 
 #: packages/admin/src/components/ContentEditor.tsx:4328
 msgid "Enter plain text..."
-msgstr ""
+msgstr "プレーンテキストを入力…"
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:287
 msgid "Enter SMTP password"
@@ -6357,7 +6357,7 @@ msgstr "SMTPパスワードを入力"
 
 #: packages/admin/src/components/ContentEditor.tsx:4109
 msgid "Enter text..."
-msgstr ""
+msgstr "テキストを入力…"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:287
 msgid "Enter the code from your terminal"
@@ -9807,7 +9807,7 @@ msgstr "ブロック数の上限"
 
 #: packages/admin/src/components/FieldEditor.tsx:1239
 msgid "Maximum characters"
-msgstr ""
+msgstr "文字数の上限"
 
 #: packages/admin/src/components/Widgets.tsx:163
 msgid "Maximum tags"
@@ -10041,7 +10041,7 @@ msgstr "ブロック数の下限"
 
 #: packages/admin/src/components/FieldEditor.tsx:1229
 msgid "Minimum characters"
-msgstr ""
+msgstr "文字数の下限"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:617
 msgid "Minor section heading"
@@ -10085,7 +10085,7 @@ msgstr "月別・年別のアーカイブを表示"
 
 #: packages/admin/src/components/Dashboard.tsx:442
 msgid "More"
-msgstr ""
+msgstr "その他"
 
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: section.title
@@ -10445,7 +10445,7 @@ msgstr "新しいドメイン"
 
 #: packages/admin/src/components/Dashboard.tsx:450
 msgid "New entry"
-msgstr ""
+msgstr "新しいコンテンツ"
 
 #: packages/admin/src/routes/byline-schema.tsx:216
 msgid "New field"
@@ -10694,7 +10694,7 @@ msgstr "EmDashユーザーが見つかりません"
 
 #: packages/admin/src/components/Dashboard.tsx:658
 msgid "No entries"
-msgstr ""
+msgstr "コンテンツなし"
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:66
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:85
@@ -11368,7 +11368,7 @@ msgstr "検索エンジンの結果でページタイトルを上書き"
 
 #: packages/admin/src/components/Dashboard.tsx:541
 msgid "Overview"
-msgstr ""
+msgstr "概要"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1201
 #: packages/admin/src/lib/editor-sections.ts:33
@@ -14023,7 +14023,7 @@ msgstr "テキストを選択して「コメント」を押すか、コンテン
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:161
 msgid "visualEditing.selectionOneParagraph"
-msgstr ""
+msgstr "コメントするには、1つの段落内のテキストを選択してください"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
 #: packages/admin/src/components/editorial/useEditorialComments.ts:567
@@ -15185,12 +15185,12 @@ msgstr "この部分のテキストにはコメントできません"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.selectionUnsupported"
-msgstr ""
+msgstr "この部分のテキストにはコメントできません。代わりにフィールド全体にコメントしてください。"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:157
 msgid "visualEditing.selectionTooLong"
-msgstr ""
+msgstr "選択範囲が長すぎるためコメントできません"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:561
 msgid "That selection is too long to comment on"
@@ -15706,7 +15706,7 @@ msgstr "このブロックにはまだコメントできません"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.selectionUnkeyed"
-msgstr ""
+msgstr "このブロックにはまだコメントできません。コンテンツを保存して、もう一度お試しください。"
 
 #: packages/admin/src/components/BlocksField.tsx:1784
 msgid "This block cannot be edited because its stored definition is unavailable."
@@ -17743,7 +17743,7 @@ msgstr "コンテンツ、メディア、メニュー、分類グループを管
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:384
 msgid "You can now authorize."
-msgstr ""
+msgstr "承認できるようになりました。"
 
 #: packages/admin/src/components/BylineFormDialog.tsx:525
 msgid "You can still edit the fixed fields above. Saving will not touch any stored custom-field values."
