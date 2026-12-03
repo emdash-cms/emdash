@@ -164,20 +164,27 @@ export function ConfirmDialog({
 				<LayerDialog.Actions dismissLabel={cancelLabel ?? t`Cancel`}>
 					<LayerDialog.Action
 						data-confirm-action=""
+						style={{ width: "auto", minWidth: 0, flexShrink: 1 }}
 						variant={variant}
 						disabled={isPending || confirmDisabled}
 						onClick={() => confirm()}
 					>
-						<span className="inline-grid justify-items-center">
+						<span className="inline-grid min-w-0 justify-items-center">
 							<span
 								aria-hidden={isPending || undefined}
-								className={cn("col-start-1 row-start-1", isPending && "invisible")}
+								className={cn(
+									"col-start-1 row-start-1 max-w-full truncate",
+									isPending && "invisible",
+								)}
 							>
 								{confirmLabel}
 							</span>
 							<span
 								aria-hidden={!isPending || undefined}
-								className={cn("col-start-1 row-start-1", !isPending && "invisible")}
+								className={cn(
+									"col-start-1 row-start-1 max-w-full truncate",
+									!isPending && "invisible",
+								)}
 							>
 								{pendingLabel}
 							</span>

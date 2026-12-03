@@ -391,4 +391,36 @@ describe("ConfirmDialog", () => {
 			await page.viewport(1280, 800);
 		}
 	});
+
+	it("keeps a long pending label inside a small phone's dialog", async () => {
+		await page.viewport(320, 800);
+		try {
+			const longProps = {
+				confirmLabel: "Scarta",
+				pendingLabel: "Eliminazione delle modifiche in corso...",
+			};
+			const screen = await render(<ConfirmDialog {...props(longProps)} />);
+			const confirm = () =>
+				document.querySelector<HTMLElement>("[data-confirm-action]")!.getBoundingClientRect();
+			const footer = () =>
+				document
+					.querySelector<HTMLElement>("[data-confirm-action]")!
+					.parentElement!.getBoundingClientRect();
+			await expect
+				.element(screen.getByRole("button", { name: "Scarta", exact: true }))
+				.toBeVisible();
+			expect(confirm().right).toBeLessThanOrEqual(footer().right);
+			const idle = confirm();
+
+			await screen.rerender(<ConfirmDialog {...props({ ...longProps, isPending: true })} />);
+			await expect
+				.element(screen.getByRole("button", { name: longProps.pendingLabel, exact: true }))
+				.toBeDisabled();
+
+			expect(confirm().right).toBeLessThanOrEqual(footer().right);
+			expect(confirm().width).toBe(idle.width);
+		} finally {
+			await page.viewport(1280, 800);
+		}
+	});
 });
