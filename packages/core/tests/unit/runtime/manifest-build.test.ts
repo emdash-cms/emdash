@@ -401,6 +401,19 @@ describe("EmDashRuntime.getManifest()", () => {
 		await teardownTestDatabase(db);
 	});
 
+	it("keeps the hash when only a collection's description changes", async () => {
+		const registry = new SchemaRegistry(db);
+		await registry.createCollection({ slug: "posts", label: "Posts", description: "News" });
+		const runtime = buildRuntime(db);
+		const before = await runtime.getManifest();
+
+		await registry.updateCollection("posts", { description: "Articles and news" });
+		const after = await runtime.getManifest();
+
+		expect(after.collections.posts?.description).toBe("Articles and news");
+		expect(after.hash).toBe(before.hash);
+	});
+
 	it("reflects schema mutations immediately, with no cross-runtime cache", async () => {
 		const registry = new SchemaRegistry(db);
 		await registry.createCollection({

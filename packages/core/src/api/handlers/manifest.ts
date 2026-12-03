@@ -97,7 +97,7 @@ export async function generateManifest(
 	const manifestCollections = await buildManifestCollections(collections, options.db);
 
 	// Generate hash from collections (for cache invalidation)
-	const hash = await hashString(JSON.stringify(manifestCollections));
+	const hash = await hashString(JSON.stringify(collectionsForHash(manifestCollections)));
 
 	return {
 		version: "0.1.0",
@@ -105,6 +105,19 @@ export async function generateManifest(
 		collections: manifestCollections,
 		plugins,
 	};
+}
+
+/**
+ * The manifest hash is part of the co-editing fingerprint, so a change to it sends every
+ * open editing session back to rejoin. Descriptions don't affect editing, so they stay out.
+ */
+export function collectionsForHash(collections: ManifestCollectionMap): ManifestCollectionMap {
+	return Object.fromEntries(
+		Object.entries(collections).map(([slug, { description: _description, ...collection }]) => [
+			slug,
+			collection,
+		]),
+	);
 }
 
 /**
