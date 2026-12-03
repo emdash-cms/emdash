@@ -128,6 +128,64 @@ afterEach(async () => {
 	await page.viewport(1280, 800);
 });
 
+describe("Media Library folder loading layout", () => {
+	it.each([
+		["a phone", 390],
+		["a desktop", 1440],
+	])(
+		"keeps media in place on %s when the first folder lookup finds no folders",
+		async (_, width) => {
+			await page.viewport(width, 900);
+			const library = (foldersLoading: boolean) => (
+				<Toasty>
+					<div style={{ width }}>
+						<MediaLibrary
+							items={items.slice(0, 7)}
+							folders={[]}
+							foldersLoading={foldersLoading}
+							canManageFolders
+							onCreateFolder={vi.fn()}
+							onRenameFolder={vi.fn()}
+							onDeleteFolder={vi.fn()}
+						/>
+					</div>
+				</Toasty>
+			);
+			const screen = await render(library(true));
+			const mediaTop = () =>
+				screen.container.querySelector("[data-media-grid]")?.getBoundingClientRect().top;
+			const loadingTop = mediaTop();
+
+			await screen.rerender(library(false));
+			await expect.element(screen.getByText("document-0.txt")).toBeInTheDocument();
+
+			expect([undefined, mediaTop()]).toContain(loadingTop);
+		},
+	);
+});
+
+describe("Media Library initial loading layout", () => {
+	it("keeps the toolbar and loader in place while media loads after an empty folder lookup", async () => {
+		const library = (foldersLoading: boolean) => (
+			<Toasty>
+				<div style={{ width: 1280 }}>
+					<MediaLibrary items={[]} isLoading folders={[]} foldersLoading={foldersLoading} />
+				</div>
+			</Toasty>
+		);
+		const screen = await render(library(true));
+		const loaderTop = () =>
+			screen.container.querySelector('[aria-label="Loading"]')!.getBoundingClientRect().top;
+		await expect.element(screen.getByRole("tab", { name: "Grid view" })).toBeInTheDocument();
+		const foldersLoadingTop = loaderTop();
+
+		await screen.rerender(library(false));
+
+		await expect.element(screen.getByRole("tab", { name: "Grid view" })).toBeInTheDocument();
+		expect(loaderTop()).toBe(foldersLoadingTop);
+	});
+});
+
 describe("Media Library pagination layout", () => {
 	it("aligns a short library with the sidebar footer as the viewport expands and contracts", async () => {
 		const screen = await render(

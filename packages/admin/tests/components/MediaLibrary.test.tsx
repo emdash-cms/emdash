@@ -665,7 +665,7 @@ describe("MediaLibrary", () => {
 			expect(rows[2]?.element()).toHaveTextContent("photo.jpg");
 		});
 
-		it("renders the initial folder loader and error inside the list table", async () => {
+		it("waits for the first folder lookup before listing media, then shows its error inside the list table", async () => {
 			const onRetryFolders = vi.fn();
 			const screen = await renderLibrary({
 				foldersLoading: true,
@@ -675,10 +675,9 @@ describe("MediaLibrary", () => {
 			});
 
 			await screen.getByRole("tab", { name: "List view" }).click();
-			let rows = screen.getByRole("row").all();
-			expect(rows[1]?.element()).toHaveTextContent("Loading folders");
-			expect(rows[1]?.element().querySelector("td")).toHaveAttribute("colspan", "5");
-			expect(rows[2]?.element()).toHaveTextContent("photo.jpg");
+			expect(screen.getByRole("table").query()).toBeNull();
+			expect(screen.getByText("photo.jpg").query()).toBeNull();
+			await expect.element(screen.getByText("Loading folders")).toBeInTheDocument();
 
 			await screen.rerender(
 				<QueryWrapper>
@@ -690,7 +689,7 @@ describe("MediaLibrary", () => {
 					/>
 				</QueryWrapper>,
 			);
-			rows = screen.getByRole("row").all();
+			const rows = screen.getByRole("row").all();
 			expect(rows[1]?.element()).toHaveTextContent("Folders could not be loaded.");
 			expect(rows[1]?.element().querySelector("td")).toHaveAttribute("colspan", "5");
 			await screen.getByRole("button", { name: "Retry" }).click();

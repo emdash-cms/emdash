@@ -76,7 +76,6 @@ import { cn } from "../lib/utils";
 import { NestedBreadcrumb } from "./AdminBreadcrumbs.js";
 import {
 	DataTable,
-	DataTableMessage,
 	RowMeta,
 	RowTitleButton,
 	cellCodeClassName,
@@ -517,6 +516,7 @@ export function MediaLibrary({
 	const showToolbar =
 		resultCount > 0 ||
 		hasActiveQuery ||
+		Boolean(currentLoading) ||
 		(activeProvider === "local" &&
 			(folders.length > 0 || Boolean(foldersLoading) || Boolean(foldersError)));
 	const assetPage = pagination?.page ?? 1;
@@ -526,6 +526,8 @@ export function MediaLibrary({
 		localTypeFilter === "all" &&
 		(!folderId || searchQuery.trim() !== "");
 	const visibleFolders = showFolderResults ? folders : [];
+	const foldersPending =
+		showFolderResults && Boolean(foldersLoading) && visibleFolders.length === 0;
 	const hasFolderSurface =
 		showFolderResults &&
 		(Boolean(foldersLoading) ||
@@ -943,7 +945,7 @@ export function MediaLibrary({
 				</span>
 			)}
 
-			{hasFolderSurface && viewMode === "grid" && (
+			{hasFolderSurface && !foldersPending && viewMode === "grid" && (
 				<section
 					aria-labelledby="media-folders-heading"
 					aria-busy={Boolean(foldersLoading || isLoadingMoreFolders) || undefined}
@@ -964,25 +966,19 @@ export function MediaLibrary({
 							{t`Folders could not be loaded.`}
 						</div>
 					)}
-					{foldersLoading && visibleFolders.length === 0 ? (
-						<div className="flex justify-center py-6">
-							<Loader />
-						</div>
-					) : (
-						<Grid variant="4up" gap="sm" className="2xl:grid-cols-6">
-							{visibleFolders.map((folder) => (
-								<MediaFolderCard
-									key={folder.id}
-									folder={folder}
-									canEdit={folderActionsAvailable}
-									canDrop={dragDropAvailable && !moveMutation.isPending}
-									activeDragItem={activeDragItem}
-									onOpen={onOpenFolder ? () => openFolder(folder) : undefined}
-									onEdit={(trigger) => openEditFolder(folder, trigger)}
-								/>
-							))}
-						</Grid>
-					)}
+					<Grid variant="4up" gap="sm" className="2xl:grid-cols-6">
+						{visibleFolders.map((folder) => (
+							<MediaFolderCard
+								key={folder.id}
+								folder={folder}
+								canEdit={folderActionsAvailable}
+								canDrop={dragDropAvailable && !moveMutation.isPending}
+								activeDragItem={activeDragItem}
+								onOpen={onOpenFolder ? () => openFolder(folder) : undefined}
+								onEdit={(trigger) => openEditFolder(folder, trigger)}
+							/>
+						))}
+					</Grid>
 					{hasMoreFolders && onLoadMoreFolders && (
 						<div className="flex justify-center">
 							<Button
@@ -1002,7 +998,8 @@ export function MediaLibrary({
 			)}
 
 			{/* Content */}
-			{currentLoading && currentItems.length === 0 && currentProviderItems.length === 0 ? (
+			{(currentLoading && currentItems.length === 0 && currentProviderItems.length === 0) ||
+			foldersPending ? (
 				<div className="flex items-center justify-center py-12">
 					<Loader />
 				</div>
@@ -1155,14 +1152,6 @@ export function MediaLibrary({
 						</tr>
 					</thead>
 					<tbody>
-						{showFolderResults && foldersLoading && visibleFolders.length === 0 && (
-							<DataTableMessage colSpan={5}>
-								<span className="inline-flex items-center gap-2">
-									<Loader size="sm" />
-									{t`Loading folders`}
-								</span>
-							</DataTableMessage>
-						)}
 						{showFolderResults && foldersError && visibleFolders.length === 0 && (
 							<MediaFolderErrorRow onRetry={onRetryFolders} />
 						)}

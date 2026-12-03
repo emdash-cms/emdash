@@ -702,6 +702,31 @@ describe("MediaPickerModal", () => {
 			expect(mock.mock.calls[1][0]).toEqual(expect.objectContaining({ page: 2, limit: 12 }));
 		});
 
+		it("keeps media in place when the folder lookup finds no folders", async () => {
+			const api = await import("../../src/lib/api");
+			let resolveFolders!: (page: { items: [] }) => void;
+			vi.mocked(api.fetchMediaFolders).mockReturnValueOnce(
+				new Promise((resolve) => {
+					resolveFolders = resolve;
+				}),
+			);
+			const screen = await renderModal();
+			const mediaTop = () =>
+				screen.getByRole("button", { name: "photo.jpg" }).query()?.getBoundingClientRect().top;
+			await vi.waitFor(() => expect(api.fetchMediaList).toHaveBeenCalled());
+			await vi.mocked(api.fetchMediaList).mock.results[0]!.value;
+			await new Promise(requestAnimationFrame);
+			const loadingTop = mediaTop();
+
+			resolveFolders({ items: [] });
+			await expect
+				.element(screen.getByRole("heading", { name: "Folders" }))
+				.not.toBeInTheDocument();
+			await expect.element(screen.getByRole("button", { name: "photo.jpg" })).toBeInTheDocument();
+
+			expect([undefined, mediaTop()]).toContain(loadingTop);
+		});
+
 		it("opens a folder and filters the media query", async () => {
 			const api = await import("../../src/lib/api");
 			const screen = await renderModal();
