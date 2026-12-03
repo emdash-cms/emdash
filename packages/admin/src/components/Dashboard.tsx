@@ -106,8 +106,9 @@ export function Dashboard({ manifest }: DashboardProps) {
 						<SummaryMetrics
 							stats={stats}
 							loading={isLoading}
-							// Drafts and media files always; the user count needs users:read, which only admins have.
-							loadingCount={(user?.role ?? ROLE_ADMIN) >= ROLE_ADMIN ? 3 : 2}
+							// Drafts and media files always show and users need users:read, which only admins have.
+							// Scheduled shows only while something is scheduled, so it can't be reserved.
+							loadingCount={(user?.role ?? 0) >= ROLE_ADMIN ? 3 : 2}
 							linkCalendar={
 								(user?.role ?? 0) >= ROLE_CONTRIBUTOR &&
 								!manifest.admin?.hiddenNavItems?.includes("calendar")
