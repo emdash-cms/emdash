@@ -1,7 +1,7 @@
 ---
 title: Searchable blocks fields
 type: feature-plan
-status: proposed
+status: implemented
 authors:
   - Adam Lowe (@adamslowe)
 discussion: null
