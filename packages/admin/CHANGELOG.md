@@ -1,5 +1,21 @@
 # @emdash-cms/admin
 
+## 1.7.1
+
+### Patch Changes
+
+- [#5226](https://github.com/emdash-cms/emdash/pull/5226) [`879b55b`](https://github.com/emdash-cms/emdash/commit/879b55b91ff8a2b5da43832599f22ee754c18791) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes collection list controls and results shifting on narrow screens when the author filter loads. The author filter now reserves its space and stays disabled until author choices are available.
+
+- [#5231](https://github.com/emdash-cms/emdash/pull/5231) [`043c7c4`](https://github.com/emdash-cms/emdash/commit/043c7c4c3d8302e735af783d09995c2c847db8c3) Thanks [@SantiagoSM2000](https://github.com/SantiagoSM2000)! - Adds Latin American Spanish (`es-419`) translations for the rich text editor, slash menu, formatting controls, and table controls, and fixes existing mistranslations (`(optional)`, `Twitter`, `Map Authors`, and heading descriptions).
+
+- [#5234](https://github.com/emdash-cms/emdash/pull/5234) [`5f8addc`](https://github.com/emdash-cms/emdash/commit/5f8addc14bb60f786dda729fa4cda5233720825d) Thanks [@otsolap](https://github.com/otsolap)! - Adds a Finnish (Suomi) translation catalog for the admin UI. Finnish is not yet selectable in the admin language switcher; it will appear there in a future release.
+
+- [#5230](https://github.com/emdash-cms/emdash/pull/5230) [`377df25`](https://github.com/emdash-cms/emdash/commit/377df257ac6e1ae376441b95eed9a817a12e8eb3) Thanks [@Zahid09987](https://github.com/Zahid09987)! - Updates Indonesian (`id`) admin translations for dashboard overview labels, content type sidebar ordering, field character limits, device authorization, and visual editing selection comments.
+
+- [#5252](https://github.com/emdash-cms/emdash/pull/5252) [`3586a70`](https://github.com/emdash-cms/emdash/commit/3586a70444452811e6a7c4783e591c1b94078f4e) Thanks [@Yusaku01](https://github.com/Yusaku01)! - Updates Japanese admin translations for the dashboard, content type sidebar ordering, text fields and character limits, device authorization, and visual editing comments.
+- Updated dependencies []:
+  - @emdash-cms/blocks@1.7.1
+
 <!-- emdash-changelog-archive: ./changelog/1.4.0-to-1.5.0.md -->
 
 ## 1.7.0

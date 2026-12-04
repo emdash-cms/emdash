@@ -1,5 +1,18 @@
 # emdash
 
+## 1.7.1
+
+### Patch Changes
+
+- [#5220](https://github.com/emdash-cms/emdash/pull/5220) [`f911ced`](https://github.com/emdash-cms/emdash/commit/f911ced36690c3e1911cc6fa5810e3488b743876) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes long-running CLI commands failing when a stored login token expires. The CLI refreshes the token during the command and reuses it for later requests. If an import execution step still fails, the error includes the `emdash site import resume` command to continue it.
+
+- [#4917](https://github.com/emdash-cms/emdash/pull/4917) [`138d3b6`](https://github.com/emdash-cms/emdash/commit/138d3b67c5088c38236830c66ab9cef6b272013f) Thanks [@swissky](https://github.com/swissky)! - Speeds up content saves, including admin autosave, on collections with revisions. Also fixes a save with a stale `_rev` that could store its draft over a schedule or unschedule landing at the same moment; it now returns `CONFLICT`.
+- Updated dependencies [[`879b55b`](https://github.com/emdash-cms/emdash/commit/879b55b91ff8a2b5da43832599f22ee754c18791), [`043c7c4`](https://github.com/emdash-cms/emdash/commit/043c7c4c3d8302e735af783d09995c2c847db8c3), [`5f8addc`](https://github.com/emdash-cms/emdash/commit/5f8addc14bb60f786dda729fa4cda5233720825d), [`377df25`](https://github.com/emdash-cms/emdash/commit/377df257ac6e1ae376441b95eed9a817a12e8eb3), [`3586a70`](https://github.com/emdash-cms/emdash/commit/3586a70444452811e6a7c4783e591c1b94078f4e)]:
+  - @emdash-cms/admin@1.7.1
+  - @emdash-cms/auth@1.7.1
+  - @emdash-cms/blocks@1.7.1
+  - @emdash-cms/gutenberg-to-portable-text@1.7.1
+
 ## 1.7.0
 
 ### Minor Changes
