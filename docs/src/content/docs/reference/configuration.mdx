@@ -748,6 +748,24 @@ Notes on `"client"` mode:
 
 In every mode, the toolbar can be dismissed in the browser via its × button (per-browser, until the next time an editor opens the admin). Preview and edit-mode responses always render server-side with `Cache-Control: private, no-store`.
 
+### `notFoundLog`
+
+**Optional.** Controls whether EmDash records requests that end in a 404 response. Defaults to `true`.
+
+The log stores each missed path with the request's `Referer` and `User-Agent` headers, and the **404 Errors** tab on the **Redirects** admin page lists it. See [Redirects and the 404 log](/guides/seo/#redirects-and-the-404-log).
+
+Set the option to `false` when the site tracks 404s elsewhere, such as in CDN analytics or host logs, or must not store referrer and user-agent strings:
+
+```js
+emdash({
+	notFoundLog: false,
+});
+```
+
+With logging off, a 404 response writes nothing to the log. Redirect and gone rules still match, and redirect hit counts still update. Paths logged earlier stay in the **404 Errors** tab, which says that logging is turned off. Setting the option back to `true` resumes logging, and paths already in the log keep their hit counts.
+
+The change takes effect when the site is rebuilt and deployed.
+
 ## Database adapters
 
 Import the adapters from `emdash/db`:
