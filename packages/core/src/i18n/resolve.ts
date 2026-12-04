@@ -118,6 +118,17 @@ export interface ContentRoutePathOptions {
 	trailingSlash?: "always" | "never" | "ignore";
 }
 
+export async function getHostTrailingSlash(): Promise<"always" | "never" | "ignore"> {
+	try {
+		const config = (await import("virtual:emdash/config")) as {
+			default?: { trailingSlash?: "always" | "never" | "ignore" };
+		};
+		return config.default?.trailingSlash ?? "ignore";
+	} catch {
+		return "ignore";
+	}
+}
+
 /** Resolve a content row to the route path shared by menus and public URL surfaces. */
 export function resolveContentRoutePath(options: ContentRoutePathOptions): string {
 	const path = interpolateUrlPattern(options);
@@ -171,6 +182,16 @@ export async function localizePath(path: string, locale: string): Promise<string
 	if (segment === undefined) return null;
 	if (segment === null || segment === "") return normalizePath(path);
 	return normalizePath(`/${segment}${path}`);
+}
+
+/**
+ * The path prefix of a locale's pages, such as `/en`. Empty when the locale
+ * is the unprefixed default, isn't configured, or isn't given.
+ */
+export async function localePathPrefix(locale: string | undefined): Promise<string> {
+	if (!locale) return "";
+	const root = await localizePath("/", locale);
+	return root && root !== "/" ? root : "";
 }
 
 /**

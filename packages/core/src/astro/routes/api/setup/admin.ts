@@ -11,12 +11,16 @@ export const prerender = false;
 import { generateToken } from "@emdash-cms/auth";
 import { createKyselyAdapter } from "@emdash-cms/auth/adapters/kysely";
 import { generateRegistrationOptions } from "@emdash-cms/auth/passkey";
+// @ts-ignore - virtual module
+import { devServer } from "virtual:emdash/build";
 
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { getPublicOrigin } from "#api/public-url.js";
 import { setupAdminBody } from "#api/schemas.js";
+import { getSiteTitle } from "#api/site-title.js";
 import { createChallengeStore } from "#auth/challenge-store.js";
+import { getAuthMode } from "#auth/mode.js";
 import { getPasskeyConfig } from "#auth/passkey-config.js";
 import { SETUP_NONCE_COOKIE, SETUP_NONCE_MAX_AGE_SECONDS } from "#auth/setup-nonce.js";
 import { OptionsRepository } from "#db/repositories/options.js";
@@ -26,6 +30,12 @@ export const POST: APIRoute = async ({ cookies, request, locals }) => {
 
 	if (!emdash?.db) {
 		return apiError("NOT_CONFIGURED", "EmDash is not initialized", 500);
+	}
+
+	// With an external auth provider the first identity it verifies becomes
+	// the admin. `astro dev` falls back to passkey auth, so the step stays there.
+	if (!(import.meta.env.DEV && devServer) && getAuthMode(emdash.config).type === "external") {
+		return apiError("NOT_SUPPORTED", "Users sign in through an external provider", 400);
 	}
 
 	try {
@@ -70,7 +80,7 @@ export const POST: APIRoute = async ({ cookies, request, locals }) => {
 
 		// Get passkey config
 		const url = new URL(request.url);
-		const siteName = (await options.get<string>("emdash:site_title")) ?? undefined;
+		const siteName = await getSiteTitle(options);
 		const siteUrl = getPublicOrigin(url, emdash?.config);
 		const passkeyConfig = getPasskeyConfig(url, siteName, siteUrl);
 

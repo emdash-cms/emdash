@@ -1,5 +1,21 @@
 # @emdash-cms/plugin-atproto
 
+## 0.2.6
+
+### Patch Changes
+
+- [#5125](https://github.com/emdash-cms/emdash/pull/5125) [`e031c6b`](https://github.com/emdash-cms/emdash/commit/e031c6b5a2a5a593112b159b498300feedfe2cd8) Thanks [@ascorbic](https://github.com/ascorbic)! - Fixes Unpublish leaving an entry's standard.site document and Bluesky post on the AT Protocol network. The plugin removed them only when the entry was moved to the trash; unpublishing now removes them too, and publishing the entry again creates new ones. If the records can't be removed, the entry shows as an error on the plugin's status page instead of as synced. Entries unpublished before this update keep their records until they are moved to the trash, or published and unpublished again.
+
+## 0.2.5
+
+### Patch Changes
+
+- [#4707](https://github.com/emdash-cms/emdash/pull/4707) [`ecf3013`](https://github.com/emdash-cms/emdash/commit/ecf3013cadfeac5dcd6b292ee1a4d4cc04a361aa) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes missing standard.site cover images and Bluesky link-card thumbnails for posts using `data.featured_image`. Local media is read directly from storage rather than fetched from the site's public URL. The plugin now requests the `media:bytes:read` permission; approve it when updating the plugin.
+  
+  Skipped images now show a warning in Recent Syncs on the AT Protocol settings page without preventing text syndication. Images must be no larger than 1,000,000 bytes; automatic resizing is not available.
+
+- [#4704](https://github.com/emdash-cms/emdash/pull/4704) [`2510461`](https://github.com/emdash-cms/emdash/commit/2510461177f7a8483484fe18629a2725af6f7c6c) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes AT Protocol re-syndication to update or recreate the document before updating its Bluesky cross-post. If the document cannot be saved, the Bluesky post is no longer updated.
+
 ## 0.2.4
 
 ### Patch Changes

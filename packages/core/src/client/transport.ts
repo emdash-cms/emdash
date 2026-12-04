@@ -90,11 +90,15 @@ export function tokenInterceptor(token: string): Interceptor {
  */
 export function devBypassInterceptor(baseUrl: string): Interceptor {
 	let sessionCookie: string | null = null;
-	let initializing: Promise<void> | null = null;
+	let initializing: Promise<Response | null> | null = null;
 
-	async function init(): Promise<void> {
+	async function init(): Promise<Response | null> {
 		const bypassUrl = new URL("/_emdash/api/auth/dev-bypass", baseUrl);
 		const res = await globalThis.fetch(bypassUrl, { redirect: "manual" });
+
+		if (res.status === 409) {
+			return res;
+		}
 
 		// Extract session cookie from Set-Cookie header
 		const setCookie = res.headers.get("set-cookie");
@@ -110,15 +114,21 @@ export function devBypassInterceptor(baseUrl: string): Interceptor {
 		if (res.body) {
 			await res.text().catch(() => {});
 		}
+		return null;
 	}
 
 	return async (request, next) => {
-		// Ensure we've initialized (only once, even with concurrent requests)
+		// Concurrent requests share the same authentication attempt.
 		if (!sessionCookie) {
 			if (!initializing) {
 				initializing = init();
 			}
-			await initializing;
+			const attempt = initializing;
+			const setupRequiredResponse = await attempt;
+			if (setupRequiredResponse) {
+				if (initializing === attempt) initializing = null;
+				return setupRequiredResponse.clone();
+			}
 		}
 
 		if (sessionCookie) {
@@ -144,6 +154,7 @@ export function refreshInterceptor(options: {
 }): Interceptor {
 	const send = options.fetch ?? baseFetch;
 	let refreshing: Promise<string | null> | null = null;
+	let accessToken: string | null = null;
 
 	async function refresh(): Promise<string | null> {
 		const res = await send(
@@ -186,10 +197,16 @@ export function refreshInterceptor(options: {
 			);
 		}
 
-		return tokenData.access_token;
+		accessToken = tokenData.access_token;
+		return accessToken;
 	}
 
 	return async (request, next) => {
+		if (accessToken) {
+			const headers = new Headers(request.headers);
+			headers.set("Authorization", `Bearer ${accessToken}`);
+			request = new Request(request, { headers });
+		}
 		// A request body can only be read once; clone before sending so the
 		// 401 retry has an unconsumed request to rebuild from.
 		const retryTemplate = request.body ? request.clone() : request;
@@ -197,14 +214,16 @@ export function refreshInterceptor(options: {
 		const response = await next(request);
 
 		if (response.status === 401) {
-			// Try to refresh
-			if (!refreshing) {
-				refreshing = refresh().finally(() => {
-					refreshing = null;
-				});
+			let newToken = accessToken;
+			// A delayed 401 may belong to a token another request already refreshed.
+			if (!newToken || request.headers.get("Authorization") === `Bearer ${newToken}`) {
+				if (!refreshing) {
+					refreshing = refresh().finally(() => {
+						refreshing = null;
+					});
+				}
+				newToken = await refreshing;
 			}
-
-			const newToken = await refreshing;
 			if (newToken) {
 				// Retry with new token
 				const headers = new Headers(retryTemplate.headers);

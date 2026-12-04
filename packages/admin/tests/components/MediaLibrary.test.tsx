@@ -2,6 +2,7 @@ import { Toasty } from "@cloudflare/kumo";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { userEvent } from "vitest/browser";
 
 import { MediaLibrary } from "../../src/components/MediaLibrary";
 import type { LocalMediaItem, MediaFolder, MediaItem, MediaProviderItem } from "../../src/lib/api";
@@ -406,7 +407,6 @@ describe("MediaLibrary", () => {
 			);
 			await folderLink.click();
 			expect(onOpenFolder).toHaveBeenCalledWith(folder);
-			await expect.element(screen.getByRole("heading", { name: "Media Library" })).toHaveFocus();
 			const editFolder = screen.getByRole("button", { name: "Edit folder Product photos" });
 			await editFolder.click();
 			await expect
@@ -746,38 +746,43 @@ describe("MediaLibrary", () => {
 			await expect.element(screen.getByText("Loading folders")).toBeInTheDocument();
 		});
 
-		it("shows Back and breadcrumbs inside a folder, hides folder creation, and keeps upload available", async () => {
-			const onBackToMain = vi.fn();
+		it("hides folder creation inside a folder and keeps upload available", async () => {
 			const screen = await renderLibrary({
 				folderId: "folder-1",
 				currentFolder: makeFolder(),
 				canManageFolders: true,
-				onBackToMain,
 			});
 
-			const back = screen.getByRole("link", { name: "Back" });
-			const modifiedClick = new MouseEvent("click", {
-				bubbles: true,
-				cancelable: true,
-				metaKey: true,
-			});
-			back.element().dispatchEvent(modifiedClick);
-			expect(modifiedClick.defaultPrevented).toBe(false);
-			expect(onBackToMain).not.toHaveBeenCalled();
-			back.element().click();
-			expect(onBackToMain).toHaveBeenCalledTimes(1);
-			await expect.element(screen.getByRole("heading", { name: "Media Library" })).toHaveFocus();
-			const currentFolder = screen.getByText("Product photos").first();
-			await expect.element(currentFolder).toBeInTheDocument();
-			expect(currentFolder.element()).toHaveAttribute("dir", "auto");
-			const rootCrumb = screen.getByRole("link", { name: "Media Library" }).first();
-			expect(getComputedStyle(rootCrumb.element()).fontSize).toBe(
-				getComputedStyle(currentFolder.element()).fontSize,
-			);
+			await expect.element(screen.getByRole("heading", { name: "Media Library" })).toBeVisible();
 			expect(screen.getByRole("button", { name: "Add new folder" }).query()).toBeNull();
 			await expect
 				.element(screen.getByRole("button", { name: UPLOAD_FILES_PATTERN }).first())
 				.toBeInTheDocument();
+		});
+
+		it("moves focus to the library heading whenever the open folder changes", async () => {
+			const folder = makeFolder();
+			const library = (folderId?: string) => (
+				<QueryWrapper>
+					<MediaLibrary
+						folders={[folder]}
+						folderId={folderId}
+						currentFolder={folderId ? folder : null}
+						onBackToMain={vi.fn()}
+					/>
+				</QueryWrapper>
+			);
+			const screen = await render(library());
+			const heading = screen.getByRole("heading", { name: "Media Library" });
+			await expect.element(heading).toBeVisible();
+			expect(heading.element()).not.toHaveFocus();
+
+			await screen.rerender(library(folder.id));
+			await expect.element(heading).toHaveFocus();
+
+			screen.getByRole("button", { name: "Back to Main library" }).element().focus();
+			await screen.rerender(library());
+			await expect.element(heading).toHaveFocus();
 		});
 
 		it("keeps browsing available without folder-management permission", async () => {
@@ -1399,8 +1404,37 @@ describe("MediaLibrary", () => {
 			await screen.getByRole("tab", { name: "List view" }).click();
 
 			await expect.element(screen.getByText("document.pdf")).toBeInTheDocument();
-			await expect.element(screen.getByText("application/pdf")).toBeInTheDocument();
-			await expect.element(screen.getByText("1 MB")).toBeInTheDocument();
+			await expect
+				.element(screen.getByRole("cell", { name: "application/pdf", exact: true }))
+				.toBeInTheDocument();
+			await expect
+				.element(screen.getByRole("cell", { name: "1 MB", exact: true }))
+				.toBeInTheDocument();
+		});
+
+		it("opens a file's details from the filename button with the keyboard", async () => {
+			const screen = await renderLibrary({
+				items: [makeMediaItem({ id: "1", filename: "photo.jpg" })],
+			});
+			await screen.getByRole("tab", { name: "List view" }).click();
+			const filename = screen.getByRole("button", { name: "photo.jpg", exact: true });
+
+			await userEvent.tab();
+			await expect.element(filename).toHaveFocus();
+			await userEvent.keyboard("{Enter}");
+
+			await expect.element(screen.getByRole("heading", { name: "Media details" })).toBeVisible();
+		});
+
+		it("opens a file's details from a click elsewhere on its row", async () => {
+			const screen = await renderLibrary({
+				items: [makeMediaItem({ id: "1", filename: "photo.jpg", mimeType: "image/jpeg" })],
+			});
+			await screen.getByRole("tab", { name: "List view" }).click();
+
+			await screen.getByRole("cell", { name: "image/jpeg", exact: true }).click();
+
+			await expect.element(screen.getByRole("heading", { name: "Media details" })).toBeVisible();
 		});
 	});
 
@@ -1704,7 +1738,9 @@ describe("MediaLibrary", () => {
 			const screen = await renderStreamTab();
 			await screen.getByRole("tab", { name: "List view" }).click();
 
-			await expect.element(screen.getByText("71.9 MB")).toBeInTheDocument();
+			await expect
+				.element(screen.getByRole("cell", { name: "71.9 MB", exact: true }))
+				.toBeInTheDocument();
 		});
 	});
 });
