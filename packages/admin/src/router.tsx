@@ -2799,6 +2799,12 @@ function MediaPage() {
 		initialPageParam: undefined as string | undefined,
 		getNextPageParam: (lastPage) => lastPage.nextCursor,
 		enabled: folderListEnabled,
+		// Inside a folder, folders show only for a search, so an unsearched list was never on screen.
+		placeholderData: (previous, previousQuery) =>
+			folder !== undefined &&
+			!(previousQuery?.queryKey[2] as { search: string } | undefined)?.search
+				? undefined
+				: previous,
 	});
 	const folders = React.useMemo(
 		() => folderListQuery.data?.pages.flatMap((folderPage) => folderPage.items) ?? [],
@@ -3007,6 +3013,7 @@ function MediaPage() {
 			focusHeadingOnMount={folderChanged}
 			items={isRecoveringPage ? [] : (data?.items ?? [])}
 			isLoading={paginationPending}
+			initialLoading={isLoading}
 			pagination={{
 				page: isRecoveringPage ? lastPage : requestedPage,
 				perPage,
@@ -3022,6 +3029,8 @@ function MediaPage() {
 			onLocalMimeFilterChange={handleMimeFilterChange}
 			folders={folders}
 			foldersLoading={folderListQuery.isLoading}
+			foldersInitialLoading={folderListQuery.isLoading && folderListQuery.errorUpdateCount === 0}
+			foldersStale={folderListQuery.isPlaceholderData}
 			foldersError={folderListQuery.error}
 			hasMoreFolders={folderListQuery.hasNextPage}
 			isLoadingMoreFolders={folderListQuery.isFetchingNextPage}
