@@ -26,7 +26,8 @@ jobs:
   label:
     if: >-
       github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.conclusion == 'success'
+      github.event.workflow_run.conclusion == 'success' &&
+      contains(fromJSON('["opened","synchronize","reopened","edited"]'), github.event.workflow_run.display_title)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -39,14 +40,14 @@ jobs:
         with:
           actions: opened, synchronize, reopened, edited
       - name: Sync query-count label and diff comment
-        if: steps.event.outputs.pr && fromJSON(steps.event.outputs.pr).base.ref == 'main'
+        if: steps.event.outputs.base-ref == 'main'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          PR_JSON: ${{ steps.event.outputs.pr }}
+          PR_FILE: ${{ steps.event.outputs.pr-file }}
         with:
           script: |
             const { owner, repo } = context.repo;
-            const pr = JSON.parse(process.env.PR_JSON);
+            const pr = JSON.parse(require('node:fs').readFileSync(process.env.PR_FILE, 'utf8'));
             const baseRef = pr.base.sha;
             const headRef = pr.head.sha;
             const label = 'query-count changed';

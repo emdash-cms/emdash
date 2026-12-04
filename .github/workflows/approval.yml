@@ -35,7 +35,8 @@ jobs:
     if: >-
       github.event_name != 'workflow_run' ||
       (github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.conclusion == 'success')
+      github.event.workflow_run.conclusion == 'success' &&
+      contains(fromJSON('["opened","reopened","synchronize","ready_for_review","converted_to_draft","labeled"]'), github.event.workflow_run.display_title))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -58,10 +59,10 @@ jobs:
         with:
           actions: opened, reopened, synchronize, ready_for_review, converted_to_draft, labeled
       - name: Update approval check and review labels
-        if: github.event_name != 'workflow_run' || steps.event.outputs.pr
+        if: github.event_name != 'workflow_run' || steps.event.outputs.number
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          PR_JSON: ${{ steps.event.outputs.pr }}
+          PR_FILE: ${{ steps.event.outputs.pr-file }}
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -568,8 +569,9 @@ jobs:
               core.info(`#${pr.number}: ${label}${met ? '' : ', approval pending'}`);
             }
 
-            if (process.env.PR_JSON) {
-              await evaluate(JSON.parse(process.env.PR_JSON));
+            if (process.env.PR_FILE) {
+              const fs = require('node:fs');
+              await evaluate(JSON.parse(fs.readFileSync(process.env.PR_FILE, 'utf8')));
               return;
             }
 

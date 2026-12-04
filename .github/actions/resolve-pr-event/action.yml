@@ -12,9 +12,18 @@ inputs:
     required: true
 
 outputs:
-  pr:
-    description: The pull request as JSON, or empty when there is nothing to do.
-    value: ${{ steps.resolve.outputs.pr }}
+  pr-file:
+    description: Path to the pull request as JSON, or empty when there is nothing to do.
+    value: ${{ steps.resolve.outputs.pr-file }}
+  number:
+    description: The pull request number, or empty when there is nothing to do.
+    value: ${{ steps.resolve.outputs.number }}
+  author:
+    description: The pull request author's login, or empty when there is nothing to do.
+    value: ${{ steps.resolve.outputs.author }}
+  base-ref:
+    description: The pull request's base branch, or empty when there is nothing to do.
+    value: ${{ steps.resolve.outputs.base-ref }}
   action:
     description: The pull_request event action, or empty when there is nothing to do.
     value: ${{ steps.resolve.outputs.action }}
@@ -71,5 +80,12 @@ runs:
             return;
           }
 
-          core.setOutput('pr', JSON.stringify(pr));
+          // The PR goes in a file rather than an output passed through env: with a
+          // long body it can exceed the 128 KiB limit on one environment string.
+          const prFile = path.join(process.env.RUNNER_TEMP, 'pr.json');
+          fs.writeFileSync(prFile, JSON.stringify(pr));
+          core.setOutput('pr-file', prFile);
+          core.setOutput('number', String(pr.number));
+          core.setOutput('author', pr.user.login);
+          core.setOutput('base-ref', pr.base.ref);
           core.setOutput('action', action);

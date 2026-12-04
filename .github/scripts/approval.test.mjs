@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
-import { basename } from "node:path";
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
 import { describe, it } from "node:test";
 
 const workflow = readFileSync(new URL("../workflows/approval.yml", import.meta.url), "utf8");
@@ -10,7 +12,7 @@ const script = workflow
 	.map((line) => line.slice(12))
 	.join("\n");
 const AsyncFunction = Object.getPrototypeOf(async () => null).constructor;
-const execute = new AsyncFunction("github", "context", "core", script);
+const execute = new AsyncFunction("github", "context", "core", "require", script);
 const rules = await new AsyncFunction(
 	"context",
 	`${script.split("\nlet governanceFile;")[0]}\nreturn { readOnlyWorkflows, readOnlyScripts, privilegedEvents };`,
@@ -161,8 +163,13 @@ function fixture({
 		setFailed: (message) => assert.fail(message),
 	};
 	const run = () => {
-		process.env.PR_JSON = sweep ? "" : JSON.stringify(pr);
-		return execute(github, context, core);
+		if (sweep) {
+			process.env.PR_FILE = "";
+		} else {
+			process.env.PR_FILE = join(mkdtempSync(join(tmpdir(), "approval-")), "pr.json");
+			writeFileSync(process.env.PR_FILE, JSON.stringify(pr));
+		}
+		return execute(github, context, core, createRequire(import.meta.url));
 	};
 	return { state, pr, run };
 }

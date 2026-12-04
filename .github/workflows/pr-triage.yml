@@ -15,7 +15,8 @@ jobs:
     name: Maintain PR
     if: >-
       github.event.workflow_run.event == 'pull_request' &&
-      github.event.workflow_run.conclusion == 'success'
+      github.event.workflow_run.conclusion == 'success' &&
+      contains(fromJSON('["opened","edited","synchronize","reopened"]'), github.event.workflow_run.display_title)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -31,16 +32,16 @@ jobs:
           actions: opened, edited, synchronize, reopened
       - name: Check PR template
         if: >-
-          steps.event.outputs.pr &&
-          fromJSON(steps.event.outputs.pr).user.login != 'dependabot[bot]' &&
-          fromJSON(steps.event.outputs.pr).user.login != 'renovate[bot]' &&
-          fromJSON(steps.event.outputs.pr).user.login != 'emdashbot[bot]'
+          steps.event.outputs.number &&
+          steps.event.outputs.author != 'dependabot[bot]' &&
+          steps.event.outputs.author != 'renovate[bot]' &&
+          steps.event.outputs.author != 'emdashbot[bot]'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          PR_JSON: ${{ steps.event.outputs.pr }}
+          PR_FILE: ${{ steps.event.outputs.pr-file }}
         with:
           script: |
-            const pr = JSON.parse(process.env.PR_JSON);
+            const pr = JSON.parse(require('node:fs').readFileSync(process.env.PR_FILE, 'utf8'));
             const body = pr.body || '';
             const errors = [];
             const isDesign = body.includes('<!-- design-pr -->') || /^design:/i.test(pr.title);
@@ -194,13 +195,13 @@ jobs:
             }
 
       - name: Triage PR
-        if: always() && steps.event.outputs.pr && steps.event.outputs.action != 'edited'
+        if: always() && steps.event.outputs.number && steps.event.outputs.action != 'edited'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          PR_JSON: ${{ steps.event.outputs.pr }}
+          PR_FILE: ${{ steps.event.outputs.pr-file }}
         with:
           script: |
-            const pr = JSON.parse(process.env.PR_JSON);
+            const pr = JSON.parse(require('node:fs').readFileSync(process.env.PR_FILE, 'utf8'));
             const labels = new Set();
             const body = pr.body || '';
             const isDesign = body.includes('<!-- design-pr -->') || /^design:/i.test(pr.title);

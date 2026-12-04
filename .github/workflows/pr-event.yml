@@ -6,8 +6,14 @@ name: PR Event
 # resolve the PR through .github/actions/resolve-pr-event.
 #
 # This runs the PR branch's copy of this file with a read-only token and no
-# secrets, so a fork can change what it uploads. Consumers must treat the
-# artifact as untrusted.
+# secrets, so a fork can change what it uploads or the run name. Consumers must
+# treat the artifact as untrusted, and may use the run name only to skip work.
+#
+# `pull_request` doesn't run while a PR has merge conflicts, so those PRs get
+# no updates here until they're rebased. The scheduled sweeps in pr-sweep.yml
+# (needs-rebase) and approval.yml (review status) still cover them.
+
+run-name: ${{ github.event.action }}
 
 on:
   pull_request:
