@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
-import { basename } from "node:path";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
 import { describe, it } from "node:test";
 
 const workflow = readFileSync(new URL("../workflows/approval.yml", import.meta.url), "utf8");
@@ -10,7 +12,7 @@ const script = workflow
 	.map((line) => line.slice(12))
 	.join("\n");
 const AsyncFunction = Object.getPrototypeOf(async () => null).constructor;
-const execute = new AsyncFunction("github", "context", "core", script);
+const execute = new AsyncFunction("github", "context", "core", "require", script);
 const rules = await new AsyncFunction(
 	"context",
 	`${script.split("\nlet governanceFile;")[0]}\nreturn { readOnlyWorkflows, readOnlyScripts, privilegedEvents };`,
@@ -152,7 +154,7 @@ function fixture({
 		repo: { owner: "emdash-cms", repo: "emdash" },
 		serverUrl: "https://github.com",
 		runId: 123,
-		payload: sweep ? {} : { pull_request: pr },
+		payload: {},
 	};
 	const core = {
 		info: () => null,
@@ -160,7 +162,20 @@ function fixture({
 		warning: (message) => assert.fail(message),
 		setFailed: (message) => assert.fail(message),
 	};
-	return { state, pr, run: () => execute(github, context, core) };
+	const run = async () => {
+		const dir = sweep ? null : mkdtempSync(join(tmpdir(), "approval-"));
+		if (dir) {
+			process.env.PR_FILE = join(dir, "pr.json");
+			writeFileSync(process.env.PR_FILE, JSON.stringify(pr));
+		}
+		try {
+			return await execute(github, context, core, createRequire(import.meta.url));
+		} finally {
+			delete process.env.PR_FILE;
+			if (dir) rmSync(dir, { recursive: true, force: true });
+		}
+	};
+	return { state, pr, run };
 }
 
 function assertStatus(test, conclusion, label) {
