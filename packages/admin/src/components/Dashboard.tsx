@@ -544,8 +544,8 @@ function SummaryMetrics({
 					<div className={METRIC_GRID_CLASSES}>
 						{[1, 2, 3].map((i) => (
 							<div key={i} className={METRIC_CELL_CLASSES}>
-								<SkeletonLine minWidth={45} maxWidth={70} />
-								<SkeletonLine minWidth={20} maxWidth={35} />
+								<SkeletonLine className="h-lh" minWidth={45} maxWidth={70} />
+								<SkeletonLine className="h-6" minWidth={20} maxWidth={35} />
 							</div>
 						))}
 					</div>
