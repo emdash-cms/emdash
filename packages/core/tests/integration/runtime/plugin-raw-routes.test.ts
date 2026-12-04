@@ -160,6 +160,50 @@ describe("trusted raw plugin route runtime", () => {
 		expect(legacyInput).toEqual({ a: "x", b: 1 });
 	});
 
+	it("preserves parsed input and the original request body through the runtime", async () => {
+		const text = '{  "b": 1,\r\n  "a": "x"  }';
+		let legacyInput: unknown;
+		let requestText = "";
+		const response = await invoke(
+			{
+				public: true,
+				handler: async ({ input, request }) => {
+					legacyInput = input;
+					requestText = await request.clone().text();
+					return { ok: true };
+				},
+			},
+			new Request("https://example.com/_emdash/api/plugins/raw-demo/test", {
+				method: "POST",
+				headers: { "content-type": "application/json" },
+				body: text,
+			}),
+		);
+
+		expect(legacyInput).toEqual({ a: "x", b: 1 });
+		expect(requestText).toBe(text);
+		expect(response.status).toBe(200);
+		expect(await response.json()).toEqual({ success: true, data: { ok: true } });
+	});
+
+	it("keeps default native routes JSON-enveloped when a handler returns a Response", async () => {
+		const response = await invoke(
+			{
+				public: true,
+				handler: async () =>
+					new Response("<script>alert(1)</script>", {
+						status: 201,
+						headers: { "content-type": "text/html", "set-cookie": "session=abc" },
+					}),
+			},
+			new Request("https://example.com/_emdash/api/plugins/raw-demo/test"),
+		);
+		expect(response.status).toBe(200);
+		expect(response.headers.get("content-type")).toContain("application/json");
+		expect(response.headers.get("set-cookie")).toBeNull();
+		expect(await response.text()).not.toContain("<script>");
+	});
+
 	it("returns a bounded request error before invoking the handler", async () => {
 		let invoked = false;
 		const response = await invoke(
