@@ -4323,7 +4323,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUsedIn.tsx:236
 msgid "Couldn’t load more usage."
-msgstr ""
+msgstr "No se pudieron cargar más datos de uso."
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:123
 msgid "Couldn’t load the import plan"
@@ -4335,7 +4335,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUsedIn.tsx:274
 msgid "Couldn’t load usage."
-msgstr ""
+msgstr "No se pudieron cargar los datos de uso."
 
 #: packages/admin/src/components/RevisionHistory.tsx:84
 msgid "Couldn't load versions"
@@ -8707,7 +8707,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUsedIn.tsx:355
 msgid "In trash"
-msgstr ""
+msgstr "En la papelera"
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:536
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
@@ -9557,7 +9557,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUsedIn.tsx:137
 msgid "Loading usage"
-msgstr ""
+msgstr "Cargando los datos de uso"
 
 #: packages/admin/src/components/Widgets.tsx:440
 msgid "Loading widgets..."
@@ -10968,11 +10968,11 @@ msgstr "No se encontraron temas"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:212
 msgid "No tracked references found"
-msgstr ""
+msgstr "No hay usos registrados de este archivo"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:212
 msgid "No usage to show yet"
-msgstr ""
+msgstr "Aún no hay datos de uso para mostrar"
 
 #: packages/admin/src/components/users/UserList.tsx:117
 msgid "No users found matching your filters."
@@ -11160,7 +11160,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUsedIn.tsx:216
 msgid "Only image and file fields, images in rich text, and site settings are tracked. Custom rich text blocks and template code aren’t checked."
-msgstr ""
+msgstr "Solo se revisan los campos de imagen y archivo, las imágenes en texto enriquecido y la configuración del sitio. No se revisan los bloques personalizados de texto enriquecido ni el código de las plantillas."
 
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:246
 #: packages/admin/src/components/media/ImageDropTarget.tsx:60
@@ -11181,7 +11181,7 @@ msgstr "¡Ups!"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:388
 msgid "Open"
-msgstr ""
+msgstr "Abrir"
 
 #. placeholder {0}: referenceRowLabel(row)
 #: packages/admin/src/components/ContentEditor.tsx:4944
@@ -13881,7 +13881,7 @@ msgstr "Configuración de seguridad"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:173
 msgid "See where this file is used."
-msgstr ""
+msgstr "Consulta dónde se usa este archivo."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:901
 #: packages/admin/src/components/Settings.tsx:172
@@ -14692,7 +14692,7 @@ msgstr ""
 #: packages/admin/src/components/MediaUsedIn.tsx:119
 #: packages/admin/src/components/MediaUsedIn.tsx:217
 msgid "Some content may not appear here yet."
-msgstr ""
+msgstr "Es posible que parte del contenido aún no aparezca aquí."
 
 #: packages/admin/src/components/WordPressImport.tsx:1927
 msgid "Some content types cannot be imported"
@@ -16820,7 +16820,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUsedIn.tsx:138
 msgid "Updating usage"
-msgstr ""
+msgstr "Actualizando los datos de uso"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
 #: packages/admin/src/components/PluginManager.tsx:565
@@ -16994,35 +16994,35 @@ msgstr "URL:"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:129
 msgid "Usage completeness couldn’t be verified."
-msgstr ""
+msgstr "No se pudo verificar si los datos de uso están completos."
 
 #: packages/admin/src/components/MediaUsedIn.tsx:181
 msgid "Usage details aren’t available for your account."
-msgstr ""
+msgstr "Los detalles de uso no están disponibles para tu cuenta."
 
 #: packages/admin/src/components/MediaUsedIn.tsx:136
 msgid "Usage details unavailable"
-msgstr ""
+msgstr "Detalles de uso no disponibles"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:124
 msgid "Usage indexing couldn’t finish."
-msgstr ""
+msgstr "No se pudo completar la indexación de los datos de uso."
 
 #: packages/admin/src/components/MediaUsedIn.tsx:109
 msgid "Usage indexing hasn’t started."
-msgstr ""
+msgstr "Aún no se ha iniciado la indexación de los datos de uso."
 
 #: packages/admin/src/components/MediaUsedIn.tsx:98
 msgid "Usage is updating. Some content may not appear here yet."
-msgstr ""
+msgstr "Se están actualizando los datos de uso. Es posible que parte del contenido aún no aparezca aquí."
 
 #: packages/admin/src/components/MediaUsedIn.tsx:140
 msgid "Usage loaded"
-msgstr ""
+msgstr "Datos de uso cargados"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:114
 msgid "Usage may be out of date."
-msgstr ""
+msgstr "Es posible que los datos de uso estén desactualizados."
 
 #: packages/admin/src/components/Redirects.tsx:248
 msgid "Use [param] or [...rest] in paths for pattern matching."
@@ -17493,7 +17493,7 @@ msgstr "Lo que escribiste sigue aquí. Al guardar se reemplaza la versión más 
 
 #: packages/admin/src/components/MediaUsedIn.tsx:226
 msgid "What’s tracked"
-msgstr ""
+msgstr "Qué incluye el seguimiento"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:551
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:778
