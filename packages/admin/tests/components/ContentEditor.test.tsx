@@ -1035,7 +1035,7 @@ describe("ContentEditor", () => {
 			await expect.element(select).toBeInTheDocument();
 		});
 
-		it("marks a required select as required, leaving an empty one to the editor's own message", async () => {
+		it("marks a required select as required without the browser holding Save on it", async () => {
 			const onSave = vi.fn();
 			const screen = await renderEditor({
 				onSave,
