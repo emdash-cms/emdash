@@ -6,13 +6,15 @@ name: Approval
 #
 # Do not add a pull_request_review trigger: it would run the PR branch's copy of
 # this workflow. Instead the reviewer re-applies the PR's review label from the
-# review webhook (infra/flue-review/.flue/lib/review-state.ts), and the labeled
-# event runs the default branch's copy. Label changes made here use GITHUB_TOKEN
-# and do not trigger it again.
+# review webhook (infra/flue-review/.flue/lib/review-state.ts). The labeled
+# event runs PR Event, and its workflow_run runs the default branch's copy of
+# this file. Label changes made here use GITHUB_TOKEN and do not trigger it
+# again.
 
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft, labeled]
+  workflow_run:
+    workflows: ["PR Event"]
+    types: [completed]
   push:
     # Re-evaluate every open PR when the rules or the Maintainers list change.
     branches: [main]
@@ -30,18 +32,36 @@ permissions:
 jobs:
   approval:
     name: Update human review status
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read # download the PR Event artifact
       checks: write
       contents: read
       pull-requests: write
     concurrency:
-      group: approval-${{ github.event.pull_request.number || 'sweep' }}
+      group: approval-${{ github.event.workflow_run.head_repository.full_name || 'sweep' }}-${{ github.event.workflow_run.head_branch }}
       cancel-in-progress: false
     steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        if: github.event_name == 'workflow_run'
+        with:
+          sparse-checkout: .github/actions
+          persist-credentials: false
+      - id: event
+        if: github.event_name == 'workflow_run'
+        uses: ./.github/actions/resolve-pr-event
+        with:
+          actions: opened, reopened, synchronize, ready_for_review, converted_to_draft, labeled
       - name: Update approval check and review labels
+        if: github.event_name != 'workflow_run' || steps.event.outputs.pr
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PR_JSON: ${{ steps.event.outputs.pr }}
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -548,8 +568,8 @@ jobs:
               core.info(`#${pr.number}: ${label}${met ? '' : ', approval pending'}`);
             }
 
-            if (context.payload.pull_request) {
-              await evaluate(context.payload.pull_request);
+            if (process.env.PR_JSON) {
+              await evaluate(JSON.parse(process.env.PR_JSON));
               return;
             }
 

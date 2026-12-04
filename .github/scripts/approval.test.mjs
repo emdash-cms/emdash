@@ -152,7 +152,7 @@ function fixture({
 		repo: { owner: "emdash-cms", repo: "emdash" },
 		serverUrl: "https://github.com",
 		runId: 123,
-		payload: sweep ? {} : { pull_request: pr },
+		payload: {},
 	};
 	const core = {
 		info: () => null,
@@ -160,7 +160,11 @@ function fixture({
 		warning: (message) => assert.fail(message),
 		setFailed: (message) => assert.fail(message),
 	};
-	return { state, pr, run: () => execute(github, context, core) };
+	const run = () => {
+		process.env.PR_JSON = sweep ? "" : JSON.stringify(pr);
+		return execute(github, context, core);
+	};
+	return { state, pr, run };
 }
 
 function assertStatus(test, conclusion, label) {

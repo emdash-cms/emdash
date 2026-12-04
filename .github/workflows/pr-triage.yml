@@ -1,33 +1,47 @@
 name: PR Maintenance
 
 on:
-  pull_request_target:
-    types: [opened, edited, synchronize, reopened]
+  workflow_run:
+    workflows: ["PR Event"]
+    types: [completed]
 
 permissions:
+  actions: read
   contents: read
   pull-requests: write
 
 jobs:
   label:
     name: Maintain PR
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
-          sparse-checkout: .github/scripts
+          sparse-checkout: |
+            .github/actions
+            .github/scripts
           persist-credentials: false
+      - id: event
+        uses: ./.github/actions/resolve-pr-event
+        with:
+          actions: opened, edited, synchronize, reopened
       - name: Check PR template
         if: >-
-          github.event.pull_request.user.login != 'dependabot[bot]' &&
-          github.event.pull_request.user.login != 'renovate[bot]' &&
-          github.event.pull_request.user.login != 'emdashbot[bot]'
+          steps.event.outputs.pr &&
+          fromJSON(steps.event.outputs.pr).user.login != 'dependabot[bot]' &&
+          fromJSON(steps.event.outputs.pr).user.login != 'renovate[bot]' &&
+          fromJSON(steps.event.outputs.pr).user.login != 'emdashbot[bot]'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PR_JSON: ${{ steps.event.outputs.pr }}
         with:
           script: |
-            const body = context.payload.pull_request.body || '';
-            const pr = context.payload.pull_request;
+            const pr = JSON.parse(process.env.PR_JSON);
+            const body = pr.body || '';
             const errors = [];
             const isDesign = body.includes('<!-- design-pr -->') || /^design:/i.test(pr.title);
             const hasImplementationTemplate = body.includes('## What does this PR do?') && body.includes('## Type of change');
@@ -180,11 +194,13 @@ jobs:
             }
 
       - name: Triage PR
-        if: always() && github.event.action != 'edited'
+        if: always() && steps.event.outputs.pr && steps.event.outputs.action != 'edited'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PR_JSON: ${{ steps.event.outputs.pr }}
         with:
           script: |
-            const pr = context.payload.pull_request;
+            const pr = JSON.parse(process.env.PR_JSON);
             const labels = new Set();
             const body = pr.body || '';
             const isDesign = body.includes('<!-- design-pr -->') || /^design:/i.test(pr.title);

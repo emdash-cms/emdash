@@ -1,0 +1,75 @@
+name: Resolve PR event
+description: >-
+  Resolves the pull request behind a completed "PR Event" workflow run. The
+  artifact comes from code the PR controls, so only a PR number and an event
+  action are taken from it, both validated. The PR itself is fetched from the
+  API and must still be on the commit the run was for. Needs `actions: read`
+  and `pull-requests: read`.
+
+inputs:
+  actions:
+    description: Comma-separated pull_request event actions to act on. Other actions resolve to nothing.
+    required: true
+
+outputs:
+  pr:
+    description: The pull request as JSON, or empty when there is nothing to do.
+    value: ${{ steps.resolve.outputs.pr }}
+  action:
+    description: The pull_request event action, or empty when there is nothing to do.
+    value: ${{ steps.resolve.outputs.action }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      with:
+        name: pr-event
+        path: ${{ runner.temp }}/pr-event
+        run-id: ${{ github.event.workflow_run.id }}
+        github-token: ${{ github.token }}
+
+    - id: resolve
+      uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+      env:
+        ALLOWED_ACTIONS: ${{ inputs.actions }}
+      with:
+        script: |
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const dir = path.join(process.env.RUNNER_TEMP, 'pr-event');
+
+          function read(name) {
+            const file = path.join(dir, name);
+            const stat = fs.lstatSync(file, { throwIfNoEntry: false });
+            if (!stat?.isFile() || stat.size > 64) return '';
+            return fs.readFileSync(file, 'utf8');
+          }
+
+          const number = read('number');
+          const action = read('action');
+          if (!/^[1-9][0-9]{0,9}$/.test(number) || !/^[a-z_]{1,32}$/.test(action)) {
+            core.setFailed('The pr-event artifact is malformed.');
+            return;
+          }
+
+          const allowed = process.env.ALLOWED_ACTIONS.split(',').map((a) => a.trim());
+          if (!allowed.includes(action)) {
+            core.info(`Nothing to do for a "${action}" event.`);
+            return;
+          }
+
+          const { data: pr } = await github.rest.pulls.get({
+            ...context.repo,
+            pull_number: Number(number),
+          });
+          const headSha = context.payload.workflow_run.head_sha;
+          if (pr.head.sha !== headSha) {
+            core.info(
+              `#${pr.number} has moved on from ${headSha}; the event for its new head handles it.`,
+            );
+            return;
+          }
+
+          core.setOutput('pr', JSON.stringify(pr));
+          core.setOutput('action', action);
