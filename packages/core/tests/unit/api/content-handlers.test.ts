@@ -354,6 +354,67 @@ describe("Content Handlers — auto-slug generation", () => {
 			expect(republished.success).toBe(true);
 			expect(republished.data?.item).toMatchObject({ slug: null, status: "published" });
 		});
+
+		it.each([
+			"/my-entry/",
+			"My Entry",
+			".",
+			"..",
+			"my\\entry",
+			"my?entry",
+			"my#entry",
+			"my\u0001entry",
+		])("rejects creating routable published content with invalid slug %j", async (slug) => {
+			const result = await handleContentCreate(db, "post", { data: {}, slug, status: "published" });
+			expect(result).toMatchObject({
+				success: false,
+				error: { code: "VALIDATION_ERROR", message: expect.stringContaining("single URL segment") },
+			});
+		});
+
+		it("allows Unicode slugs on routable published content", async () => {
+			const result = await handleContentCreate(db, "post", {
+				data: {},
+				slug: "café-éditions_v2!",
+				status: "published",
+			});
+			expect(result.success).toBe(true);
+		});
+
+		it("allows invalid slugs on non-routable published content", async () => {
+			await new SchemaRegistry(db).updateCollection("post", { routable: false });
+			const result = await handleContentCreate(db, "post", {
+				data: {},
+				slug: "My Entry",
+				status: "published",
+			});
+			expect(result.success).toBe(true);
+		});
+
+		it("rejects publishing a draft with an invalid slug", async () => {
+			const created = await handleContentCreate(db, "post", { data: {}, slug: "/my-entry/" });
+			const result = await handleContentUpdate(db, "post", created.data!.item.id, {
+				status: "published",
+			});
+			expect(result.success).toBe(false);
+		});
+
+		it("rejects an invalid slug update without changing live content", async () => {
+			const created = await handleContentCreate(db, "post", {
+				data: {},
+				slug: "published",
+				status: "published",
+			});
+			const result = await handleContentUpdate(db, "post", created.data!.item.id, {
+				slug: "My Entry",
+				status: "published",
+			});
+			expect(result.success).toBe(false);
+			expect((await handleContentGet(db, "post", created.data!.item.id)).data?.item).toMatchObject({
+				slug: "published",
+				status: "published",
+			});
+		});
 	});
 
 	describe("scheduling", () => {
@@ -375,6 +436,18 @@ describe("Content Handlers — auto-slug generation", () => {
 
 			const unchanged = await handleContentGet(db, "post", created.data!.item.id);
 			expect(unchanged.data?.item).toMatchObject({ status: "draft", scheduledAt: null });
+		});
+
+		it("rejects scheduling a draft with an invalid slug", async () => {
+			const created = await handleContentCreate(db, "post", { data: {}, slug: "my\\\\entry" });
+			expect(created.success).toBe(true);
+			const result = await handleContentSchedule(
+				db,
+				"post",
+				created.data!.item.id,
+				new Date(Date.now() + 60_000).toISOString(),
+			);
+			expect(result.success).toBe(false);
 		});
 
 		it("allows scheduling slugless content in a non-routable collection", async () => {
@@ -997,6 +1070,53 @@ describe("Content Handlers — slug-change auto-redirect", () => {
 			WHERE id = ${entryId}
 		`.execute(db);
 	}
+
+	it.each([
+		["/my-entry/", "fixed-entry", true],
+		["valid-entry", "/my-entry/", false],
+	])("schedules using staged slug %s -> %s", async (slug, stagedSlug, accepted) => {
+		const created = await handleContentCreate(db, "post", { data: {}, slug });
+		const id = created.data!.item.id;
+		await stageDraftSlugChange("post", id, {}, stagedSlug);
+
+		const result = await handleContentSchedule(
+			db,
+			"post",
+			id,
+			new Date(Date.now() + 60_000).toISOString(),
+		);
+		expect(result.success).toBe(accepted);
+		if (!result.success) expect(result.error.code).toBe("VALIDATION_ERROR");
+	});
+
+	it("rejects an invalid staged slug without promoting it", async () => {
+		const created = await handleContentCreate(db, "post", {
+			data: { title: "Hello" },
+			slug: "hello",
+			status: "published",
+		});
+		const id = created.data!.item.id;
+		await stageDraftSlugChange("post", id, { title: "Hello" }, "/my-entry/");
+		const before = await db
+			.selectFrom("ec_post")
+			.selectAll()
+			.where("id", "=", id)
+			.executeTakeFirstOrThrow();
+
+		const published = await handleContentPublish(db, "post", id);
+		expect(published.success).toBe(false);
+		const after = await handleContentGet(db, "post", id);
+		expect(after.data?.item).toMatchObject({ slug: "hello", status: "published" });
+		const pointers = await db
+			.selectFrom("ec_post")
+			.select(["live_revision_id", "draft_revision_id"])
+			.where("id", "=", id)
+			.executeTakeFirstOrThrow();
+		expect(pointers).toEqual({
+			live_revision_id: before.live_revision_id,
+			draft_revision_id: before.draft_revision_id,
+		});
+	});
 
 	it("creates a 301 from the old URL when publishing a staged slug change", async () => {
 		const created = await handleContentCreate(db, "post", {

@@ -174,6 +174,35 @@ describeEachDialect("versioned reference selections", (dialect) => {
 		expect(await stagedGroups(id)).toEqual([b.translationGroup]);
 	});
 
+	it("leaves the live selection alone when a staged slug is invalid", async () => {
+		await new SchemaRegistry(ctx.db).updateCollection("posts", { urlPattern: "/posts/{slug}" });
+		const [a, b] = [await createPage("A"), await createPage("B")];
+		const id = await publishedPost("Invalid staged slug", [a.id]);
+		await runtime.handleContentUpdate("posts", id, { references: { related_pages: [b.id] } });
+
+		const post = await new ContentRepository(ctx.db).findById("posts", id);
+		if (!post?.draftRevisionId) throw new Error("Post draft was not created");
+		const revisionRepo = new RevisionRepository(ctx.db);
+		const revision = await revisionRepo.findById(post.draftRevisionId);
+		if (!revision) throw new Error("Post draft revision was not found");
+		await ctx.db
+			.updateTable("revisions")
+			.set({ data: JSON.stringify({ ...revision.data, _slug: "/my-entry/" }) })
+			.where("id", "=", revision.id)
+			.execute();
+
+		const published = await handleContentPublish(asInlineTransaction(ctx.db), "posts", id);
+		expect(published.success).toBe(false);
+		if (published.success) return;
+		expect(published.error.code).toBe("VALIDATION_ERROR");
+		expect(published.error.message).toContain("slug must be a single URL segment");
+		expect(await liveGroups(id)).toEqual([a.translationGroup]);
+		expect(await stagedGroups(id)).toEqual([b.translationGroup]);
+		expect((await new ContentRepository(ctx.db).findById("posts", id))?.draftRevisionId).toBe(
+			revision.id,
+		);
+	});
+
 	it("pages a staged selection the way it pages a live one", async () => {
 		const pages: string[] = [];
 		for (let index = 0; index < REFERENCE_PAGE_LIMIT + 1; index++) {

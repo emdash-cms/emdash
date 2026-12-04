@@ -676,6 +676,37 @@ describe("ContentRepository", () => {
 			await expect(repo.publish("post", post.id)).rejects.toThrow(EmDashValidationError);
 		});
 
+		it("rejects an invalid staged slug without changing live state", async () => {
+			const post = await repo.create(createPostFixture({ slug: "stable", status: "published" }));
+			await stageSlug(post.id, post.data, "/my-entry/");
+			const before = await repo.findById("post", post.id);
+
+			await expect(repo.publish("post", post.id)).rejects.toThrow(EmDashValidationError);
+			const after = await repo.findById("post", post.id);
+			expect(after).toMatchObject({
+				slug: before?.slug,
+				status: before?.status,
+				liveRevisionId: before?.liveRevisionId,
+				draftRevisionId: before?.draftRevisionId,
+			});
+		});
+
+		it("repairs an invalid row slug when a valid slug is staged", async () => {
+			const post = await repo.create(createPostFixture({ slug: "/old-entry/" }));
+			await stageSlug(post.id, post.data, "new-entry");
+
+			const published = await repo.publish("post", post.id);
+			expect(published).toMatchObject({ slug: "new-entry", status: "published" });
+		});
+
+		it("rejects an invalid row slug when publishing without revision promotion", async () => {
+			const post = await repo.create(createPostFixture({ slug: "My Entry" }));
+
+			await expect(
+				repo.publish("post", post.id, undefined, false, undefined, false),
+			).rejects.toThrow(EmDashValidationError);
+		});
+
 		it("allows republishing with the entry's own slug staged", async () => {
 			const post = await repo.create(createPostFixture({ slug: "stable", status: "published" }));
 			await stageSlug(post.id, post.data, "stable");

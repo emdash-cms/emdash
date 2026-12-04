@@ -3,6 +3,7 @@ import { ulid } from "ulidx";
 
 import type { ContentFieldFilterValue, ContentFieldFilters } from "../../content-list-query.js";
 import { keepKnownFields, staleStoredKeys } from "../../content/known-fields.js";
+import { assertPublishSlug } from "../../content/publish-slug.js";
 import { normalizeExplicitDatetime } from "../../datetime-normalization.js";
 import { getLocaleCandidates } from "../../i18n/config.js";
 import {
@@ -2714,9 +2715,7 @@ export class ContentRepository {
 		) {
 			throw new ScheduledNotDueError();
 		}
-		if (!promoteRevision && requireSlug && !existing.slug?.trim()) {
-			throw new EmDashValidationError("Cannot publish routable content without a slug");
-		}
+		if (!promoteRevision && requireSlug) assertPublishSlug(existing.slug);
 
 		if (!promoteRevision) {
 			const revisionRepo = new RevisionRepository(this.db, this.datetimeContexts);
@@ -2841,9 +2840,7 @@ export class ContentRepository {
 
 			const stagedSlug = typeof revision.data._slug === "string" ? revision.data._slug : null;
 			const intendedSlug = stagedSlug ?? existing.slug;
-			if (requireSlug && !intendedSlug?.trim()) {
-				throw new EmDashValidationError("Cannot publish routable content without a slug");
-			}
+			if (requireSlug) assertPublishSlug(intendedSlug);
 			const intendedPublishedAt = requestedPublishedAt ?? currentPublishedAt ?? now;
 			if (stagedSlug !== null && stagedSlug !== existing.slug && existing.locale !== null) {
 				const conflict = await this.findBySlugIncludingTrashed(type, stagedSlug, existing.locale);
