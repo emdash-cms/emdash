@@ -250,6 +250,18 @@ describe("MediaLibrary", () => {
 			await expect.element(screen.getByRole("link", { name: "View setup" })).toBeInTheDocument();
 		});
 
+		it("shows no setup banner while tracking is turning off", async () => {
+			setupMocks.role = 50;
+			setupMocks.fetchStatus.mockResolvedValue({ state: "deactivating" });
+
+			const screen = await renderLibrary();
+
+			await vi.waitFor(() => expect(setupMocks.fetchStatus.mock.settledResults).toHaveLength(1));
+			await new Promise((resolve) => requestAnimationFrame(() => resolve(undefined)));
+			expect(screen.getByRole("link", { name: "View setup" }).query()).toBeNull();
+			expect(screen.getByText("Media usage tracking is setting up").query()).toBeNull();
+		});
+
 		it("keeps the setup link while existing content is indexing", async () => {
 			setupMocks.role = 50;
 			setupMocks.fetchStatus.mockResolvedValue({ state: "active" });

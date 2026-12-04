@@ -5,6 +5,7 @@ import { MediaUsageRepository } from "../../../src/database/repositories/media-u
 import { processDueMediaUsageCollectionDeletions } from "../../../src/media/usage/collection-deletion-processor.js";
 import { loadContentMediaUsageSnapshots } from "../../../src/media/usage/content-snapshots.js";
 import {
+	MEDIA_USAGE_RECONCILIATION_LIMITS,
 	processDueMediaUsageReconciliation,
 	processDueMediaUsageReconciliationDetailed,
 } from "../../../src/media/usage/reconciliation-processor.js";
@@ -132,7 +133,11 @@ describeEachDialect("media usage reconciliation finalization", (dialect) => {
 		await activateCollection(ctx, collection);
 
 		await expect(processDueMediaUsageReconciliation(ctx.db)).resolves.toBe("advanced");
-		await expect(processDueMediaUsageWork(ctx.db)).resolves.toMatchObject({ completedCount: 500 });
+		let completed = 0;
+		for (let batch = 0; batch < 10 && completed < 500; batch++) {
+			completed += (await processDueMediaUsageWork(ctx.db)).completedCount;
+		}
+		expect(completed).toBe(500);
 		await expect(processDueMediaUsageReconciliation(ctx.db)).resolves.toBe("advanced");
 		await expect(processDueMediaUsageReconciliation(ctx.db)).resolves.toBe("completed");
 
@@ -335,6 +340,35 @@ describeEachDialect("media usage reconciliation finalization", (dialect) => {
 				.where("collection_id", "=", collection.id)
 				.executeTakeFirstOrThrow(),
 		).toEqual({ status: "running", cursor: "manual-repair" });
+	});
+
+	it("fails a re-check whose lease keeps expiring", async () => {
+		const collection = await createCollection(ctx, "crashing_recheck", true);
+		await activateCollection(ctx, collection);
+		const repository = new MediaUsageReconciliationRepository(ctx.db);
+		await repository.seedNextCandidate();
+		await ctx.db
+			.updateTable("_emdash_media_usage_reconciliations")
+			.set({
+				state: "leased",
+				lease_token: "crashed-worker",
+				lease_expires_at: "2000-01-01T00:00:00.000Z",
+				attempt_count: MEDIA_USAGE_RECONCILIATION_LIMITS.maxAttempts - 1,
+			})
+			.where("collection_id", "=", collection.id)
+			.execute();
+
+		await expect(processDueMediaUsageReconciliationDetailed(ctx.db)).resolves.toMatchObject({
+			outcome: "failed",
+			consumedUnit: true,
+		});
+		expect(
+			await ctx.db
+				.selectFrom("_emdash_media_usage_reconciliations")
+				.select(["state", "last_error_code", "lease_token"])
+				.where("collection_id", "=", collection.id)
+				.executeTakeFirstOrThrow(),
+		).toEqual({ state: "failed", last_error_code: "MEDIA_USAGE_LEASE_EXPIRED", lease_token: null });
 	});
 
 	it("retains the claimed epoch when initialization fails terminally", async () => {

@@ -103,6 +103,52 @@ export async function removeMediaUsageCaptureTriggers(
 	);
 }
 
+/**
+ * Content tables that still carry media usage capture triggers, including tables whose collection
+ * lost its status row, so turning tracking off can find every one.
+ */
+export async function findTablesWithMediaUsageCaptureTriggers(
+	db: Kysely<Database>,
+	limit: number,
+): Promise<string[]> {
+	if (isPostgres(db)) {
+		const result = await sql<{ name: string }>`
+			SELECT DISTINCT relation.relname AS name
+			FROM pg_trigger AS trigger
+			INNER JOIN pg_class AS relation ON relation.oid = trigger.tgrelid
+			INNER JOIN pg_namespace AS namespace ON namespace.oid = relation.relnamespace
+			WHERE namespace.nspname = current_schema()
+				AND NOT trigger.tgisinternal
+				AND left(trigger.tgname, 10) = ${OWNED_TRIGGER_PREFIX}
+			ORDER BY relation.relname
+			LIMIT ${limit}
+		`.execute(db);
+		return result.rows.map((row) => row.name);
+	}
+	const result = await sql<{ name: string }>`
+		SELECT DISTINCT tbl_name AS name
+		FROM sqlite_master
+		WHERE type = 'trigger' AND substr(name, 1, 10) = ${OWNED_TRIGGER_PREFIX}
+		ORDER BY tbl_name
+		LIMIT ${limit}
+	`.execute(db);
+	return result.rows.map((row) => row.name);
+}
+
+/**
+ * Drop every media usage capture trigger on a content table, whatever its collection's lifecycle.
+ * Clear the collection's capture state only afterwards: a capture trigger aborts writes once that
+ * state is no longer active.
+ */
+export async function dropMediaUsageCaptureTriggersOnTable(
+	db: Kysely<Database>,
+	tableName: string,
+): Promise<void> {
+	validateIdentifier(tableName, "content table");
+	if (!(await tableExists(db, tableName))) return;
+	await removeCaptureTriggers(db, tableName, await listOwnedCaptureTriggers(db, tableName));
+}
+
 const captureOperations: readonly CaptureOperation[] = ["insert", "update", "delete"];
 
 async function captureIdentifiers(identity: MediaUsageCaptureIdentity): Promise<{
