@@ -4749,10 +4749,18 @@ export class EmDashRuntime {
 		// merge below: each of those needs the field list and the registry does not cache.
 		// A save carrying only a reference selection reaches the draft merge without any
 		// data, so it needs the collection loaded just the same.
-		const collectionInfo =
-			bodyWithoutRev.data || bodyWithoutRev.references
-				? await this.schemaRegistry.getCollectionWithFields(collection).catch(() => null)
-				: null;
+		let collectionInfo: CollectionWithFields | null = null;
+		if (bodyWithoutRev.data || bodyWithoutRev.references) {
+			try {
+				collectionInfo = await this.schemaRegistry.getCollectionWithFields(collection);
+			} catch (error) {
+				console.error("Content update error:", error);
+				return {
+					success: false as const,
+					error: { code: "CONTENT_UPDATE_ERROR", message: "Failed to update content" },
+				};
+			}
+		}
 		const knownFieldSlugs = new Set((collectionInfo?.fields ?? []).map((f) => f.slug));
 		// Staging a draft and writing live columns are two writes, so a list conflict between them
 		// would leave the draft staged. A save based on a read of the lists makes only one of them.
