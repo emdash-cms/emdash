@@ -4660,7 +4660,7 @@ msgstr "Recortar"
 #. placeholder {1}: pixels.height
 #: packages/admin/src/components/MediaImageCropper.tsx:113
 msgid "Crop area {0} by {1} pixels."
-msgstr ""
+msgstr "El recorte mide {0} por {1} píxeles."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1726
 msgid "Crop output dimensions"
@@ -4668,7 +4668,7 @@ msgstr "Dimensiones de la imagen recortada"
 
 #: packages/admin/src/components/MediaImageCropper.tsx:93
 msgid "Crop selection. Use the Arrow keys to move it."
-msgstr ""
+msgstr "Área seleccionada para el recorte. Usa las flechas del teclado para moverla."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:773
 #: packages/admin/src/components/MediaLibrary.tsx:1314
@@ -12949,35 +12949,35 @@ msgstr "Restablecer al original"
 
 #: packages/admin/src/components/MediaImageCropper.tsx:99
 msgid "Resize crop from bottom edge. Use the Arrow keys to resize."
-msgstr ""
+msgstr "Ajustar el tamaño del recorte desde el borde inferior. Usa las flechas del teclado."
 
 #: packages/admin/src/components/MediaImageCropper.tsx:100
 msgid "Resize crop from bottom-left corner. Use the Arrow keys to resize."
-msgstr ""
+msgstr "Ajustar el tamaño del recorte desde la esquina inferior izquierda. Usa las flechas del teclado."
 
 #: packages/admin/src/components/MediaImageCropper.tsx:98
 msgid "Resize crop from bottom-right corner. Use the Arrow keys to resize."
-msgstr ""
+msgstr "Ajustar el tamaño del recorte desde la esquina inferior derecha. Usa las flechas del teclado."
 
 #: packages/admin/src/components/MediaImageCropper.tsx:101
 msgid "Resize crop from left edge. Use the Arrow keys to resize."
-msgstr ""
+msgstr "Ajustar el tamaño del recorte desde el borde izquierdo. Usa las flechas del teclado."
 
 #: packages/admin/src/components/MediaImageCropper.tsx:97
 msgid "Resize crop from right edge. Use the Arrow keys to resize."
-msgstr ""
+msgstr "Ajustar el tamaño del recorte desde el borde derecho. Usa las flechas del teclado."
 
 #: packages/admin/src/components/MediaImageCropper.tsx:95
 msgid "Resize crop from top edge. Use the Arrow keys to resize."
-msgstr ""
+msgstr "Ajustar el tamaño del recorte desde el borde superior. Usa las flechas del teclado."
 
 #: packages/admin/src/components/MediaImageCropper.tsx:94
 msgid "Resize crop from top-left corner. Use the Arrow keys to resize."
-msgstr ""
+msgstr "Ajustar el tamaño del recorte desde la esquina superior izquierda. Usa las flechas del teclado."
 
 #: packages/admin/src/components/MediaImageCropper.tsx:96
 msgid "Resize crop from top-right corner. Use the Arrow keys to resize."
-msgstr ""
+msgstr "Ajustar el tamaño del recorte desde la esquina superior derecha. Usa las flechas del teclado."
 
 #: packages/admin/src/components/ContentEditor.tsx:3619
 msgid "Resize settings panel"
