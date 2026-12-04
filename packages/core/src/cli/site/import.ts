@@ -28,8 +28,10 @@ import {
 } from "./archive.js";
 import {
 	createProgressLogger,
+	describeError,
 	formatBytes,
 	formatProgress,
+	isTransient,
 	operationError,
 	SiteTransferCliError,
 	sleepFor,
@@ -521,7 +523,19 @@ export async function driveExecution(
 	while (isExecuting(current)) {
 		const step = await withRetry(runtime, "Import step", () =>
 			client.transferImportAdvance(current.id),
-		);
+		).catch((error: unknown) => {
+			const authenticationFailed = error instanceof EmDashApiError && error.status === 401;
+			if (!authenticationFailed && !isTransient(error)) throw error;
+			const info = describeError(error);
+			const recovery = authenticationFailed
+				? "If using --token or EMDASH_TOKEN, supply a valid token; otherwise run emdash login. Then continue"
+				: "Continue";
+			throw new SiteTransferCliError(
+				info.code,
+				`${info.message}\n${recovery} it with: emdash site import resume ${current.id}`,
+				{ operationId: current.id },
+			);
+		});
 		current = step.operation;
 		progress(`Importing (${current.stage ?? current.state})`, formatProgress(current.progress));
 		if (step.nextRequestInMs === null) break;
