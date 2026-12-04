@@ -5618,7 +5618,7 @@ msgstr "Suelta los archivos para subirlos"
 
 #: packages/admin/src/components/media/ImageDropTarget.tsx:55
 msgid "Drop one image at a time."
-msgstr ""
+msgstr "Suelta una imagen a la vez."
 
 #: packages/admin/src/components/Widgets.tsx:777
 msgid "Drop to add widget"
@@ -8542,7 +8542,7 @@ msgstr "Imagen que se muestra cuando esta página se comparte en las redes socia
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:263
 #: packages/admin/src/components/media/ImageDropTarget.tsx:84
 msgid "Image upload failed. Try again."
-msgstr ""
+msgstr "No se pudo subir la imagen. Vuelve a intentarlo."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1175
 #: packages/admin/src/components/MediaPickerModal.tsx:1185
@@ -11165,7 +11165,7 @@ msgstr "Solo se revisan los campos de imagen y archivo, las imágenes en texto e
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:246
 #: packages/admin/src/components/media/ImageDropTarget.tsx:60
 msgid "Only image files can be uploaded here."
-msgstr ""
+msgstr "Aquí solo puedes subir imágenes."
 
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:245
 msgid "Only images and videos can be uploaded here."
@@ -15867,7 +15867,7 @@ msgstr "Este campo contiene marcas de Portable Text no compatibles: <0>{markList
 #. placeholder {0}: file.type
 #: packages/admin/src/components/media/ImageDropTarget.tsx:64
 msgid "This field does not accept {0} files."
-msgstr ""
+msgstr "Este campo no admite archivos de tipo {0}."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:682
 msgid "This field does not accept {mimeType} files."
@@ -16950,7 +16950,7 @@ msgstr ""
 #: packages/admin/src/components/media/ImageDropTarget.tsx:147
 #: packages/admin/src/components/media/ImageDropTarget.tsx:160
 msgid "Uploading image…"
-msgstr ""
+msgstr "Subiendo la imagen…"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:416
 msgid "Uploading the package"
