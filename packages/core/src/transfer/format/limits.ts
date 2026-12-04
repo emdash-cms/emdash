@@ -49,6 +49,8 @@ export const TRANSFER_LIMITS = Object.freeze({
 	stepClosingQueries: 2,
 	/** Operation step: media bytes copied per step (a larger single blob gets its own step). */
 	stepBytes: 32 * MiB,
+	/** Operation step: stop starting new units after this much elapsed time. */
+	stepDurationMs: 5_000,
 	/** D1 bound parameters per statement. */
 	d1BindParameters: 100,
 

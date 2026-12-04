@@ -114,6 +114,22 @@ Until the setup wizard has been completed, EmDash also applies the schema and st
 
 To change the schema or content model of a site that is already deployed, see [Evolving a Deployed Site](/deployment/schema-evolution/).
 
+## Site import and export
+
+Run site imports and exports on a [Workers Paid plan](https://developers.cloudflare.com/workers/platform/pricing/). The Free plan's 10 ms CPU limit is unsuitable for media hashing and other transfer work. For larger transfers, optionally raise the Worker CPU limit to 300,000 ms:
+
+```jsonc title="wrangler.jsonc"
+{
+	"limits": {
+		"cpu_ms": 300000,
+	},
+}
+```
+
+See Cloudflare's [CPU time limits](https://developers.cloudflare.com/workers/platform/limits/#cpu-time) for plan limits and configuration details. Redeploy after upgrading from Free to Paid or changing `limits.cpu_ms`; the setting applies to the deployed Worker.
+
+If an import retries or appears idle, run `pnpm wrangler tail` while reproducing it and look for `exceededCpu`. A step terminated by the platform cannot release its lease, so later steps can wait up to five minutes for that lease to expire. Do not clear the lease manually; address the CPU limit and redeploy instead.
+
 ## Scheduled publishing
 
 On Cloudflare, EmDash publishes scheduled entries only from the Worker's `scheduled` handler, which Cloudflare calls on the schedule of a [Cron Trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/). The deployed Worker needs both of the following:
