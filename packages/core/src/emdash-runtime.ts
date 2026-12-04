@@ -25,7 +25,7 @@ import { z } from "zod";
 
 import { overlayDraft, saveContent, type ContentWrite } from "./api/content-save.js";
 import { ErrorCode, mapErrorStatus } from "./api/errors.js";
-import { buildManifestCollections } from "./api/handlers/manifest.js";
+import { buildManifestCollections, collectionsForHash } from "./api/handlers/manifest.js";
 import {
 	handleMediaUpload as uploadMedia,
 	type MediaUploadInput,
@@ -4192,7 +4192,7 @@ export class EmDashRuntime {
 
 		// Build manifest hash
 		const manifestHash = await hashString(
-			JSON.stringify(manifestCollections) +
+			JSON.stringify(collectionsForHash(manifestCollections)) +
 				JSON.stringify(manifestPlugins) +
 				JSON.stringify(manifestTaxonomies),
 		);
