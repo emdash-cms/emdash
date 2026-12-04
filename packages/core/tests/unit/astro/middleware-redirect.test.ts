@@ -19,6 +19,10 @@ vi.mock("../../../src/loader.js", () => ({
 	getDb: getDbMock,
 }));
 
+const virtualConfig = vi.hoisted(() => ({}) as { notFoundLog?: boolean });
+
+vi.mock("virtual:emdash/config", () => ({ default: virtualConfig }));
+
 import { onRequest } from "../../../src/astro/middleware/redirect.js";
 import { RedirectRepository } from "../../../src/database/repositories/redirect.js";
 import type { Database } from "../../../src/database/types.js";
@@ -376,6 +380,112 @@ describe("redirect middleware — 404 logging attributes misses to the requested
 		const rows = await db.selectFrom("_emdash_404_log").select("path").execute();
 		expect(rows).toEqual([]);
 		log404.mockRestore();
+	});
+});
+
+describe("redirect middleware — notFoundLog option", () => {
+	let db: Kysely<Database>;
+
+	beforeEach(async () => {
+		invalidateRedirectCache();
+		db = await setupTestDatabase();
+		getDbMock.mockReset();
+		getDbMock.mockResolvedValue(db);
+	});
+
+	afterEach(async () => {
+		delete virtualConfig.notFoundLog;
+		await teardownTestDatabase(db);
+	});
+
+	async function loggedPaths(): Promise<string[]> {
+		await waitForDeferredTasks();
+		const rows = await db.selectFrom("_emdash_404_log").select("path").execute();
+		return rows.map((r) => r.path);
+	}
+
+	it("logs a 404 when the option is left out", async () => {
+		const { context } = buildContext({ pathname: "/no-such-page" });
+		await onRequest(context, async () => new Response("not found", { status: 404 }));
+
+		expect(await loggedPaths()).toEqual(["/no-such-page"]);
+	});
+
+	it("logs a 404 with notFoundLog: true", async () => {
+		virtualConfig.notFoundLog = true;
+		const { context } = buildContext({ pathname: "/no-such-page" });
+		await onRequest(context, async () => new Response("not found", { status: 404 }));
+
+		expect(await loggedPaths()).toEqual(["/no-such-page"]);
+	});
+
+	it("writes no row for a 404 with notFoundLog: false", async () => {
+		virtualConfig.notFoundLog = false;
+		const { context } = buildContext({ pathname: "/no-such-page" });
+		const response = await onRequest(
+			context,
+			async () => new Response("not found", { status: 404 }),
+		);
+
+		expect(response.status).toBe(404);
+		expect(await loggedPaths()).toEqual([]);
+	});
+
+	it("writes no row for a redirect to /404 with notFoundLog: false", async () => {
+		virtualConfig.notFoundLog = false;
+		const { context } = buildContext({ pathname: "/posts/deleted-post" });
+		const response = await onRequest(
+			context,
+			async () => new Response(null, { status: 302, headers: { Location: "/404" } }),
+		);
+
+		expect(response.status).toBe(302);
+		expect(await loggedPaths()).toEqual([]);
+	});
+
+	it("keeps the 60-second cache bound on a 404 with notFoundLog: false", async () => {
+		virtualConfig.notFoundLog = false;
+		const cache = { enabled: true, options: { tags: ["posts"] }, set: vi.fn() };
+		const { context } = buildContext({ pathname: "/posts/deleted-post", cache });
+		await onRequest(context, async () => new Response("not found", { status: 404 }));
+
+		expect(cache.set).toHaveBeenCalledWith({ maxAge: 60, swr: 0 });
+		expect(await loggedPaths()).toEqual([]);
+	});
+
+	it("still matches redirect rules and records their hits with notFoundLog: false", async () => {
+		virtualConfig.notFoundLog = false;
+		const repo = new RedirectRepository(db);
+		const rule = await repo.create({ source: "/old", destination: "/new", type: 301 });
+		const { context, redirect } = buildContext({ pathname: "/old" });
+		const next = vi.fn(async () => new Response("not found", { status: 404 }));
+		const response = await onRequest(context, next);
+
+		expect(redirect).toHaveBeenCalledWith("/new", 301);
+		expect(response).toBeInstanceOf(Response);
+		expect((response as Response).status).toBe(301);
+		expect(next).not.toHaveBeenCalled();
+		await waitForDeferredTasks();
+		expect((await repo.findById(rule.id))?.hits).toBe(1);
+		expect(await loggedPaths()).toEqual([]);
+	});
+
+	it("resumes logging into the same table when turned back on", async () => {
+		const repo = new RedirectRepository(db);
+		await repo.log404({ path: "/seen-before", referrer: null, userAgent: null });
+
+		virtualConfig.notFoundLog = false;
+		const off = buildContext({ pathname: "/seen-before" });
+		await onRequest(off.context, async () => new Response("not found", { status: 404 }));
+		await waitForDeferredTasks();
+
+		virtualConfig.notFoundLog = true;
+		const on = buildContext({ pathname: "/seen-before" });
+		await onRequest(on.context, async () => new Response("not found", { status: 404 }));
+		await waitForDeferredTasks();
+
+		const rows = await db.selectFrom("_emdash_404_log").select(["path", "hits"]).execute();
+		expect(rows).toEqual([{ path: "/seen-before", hits: 2 }]);
 	});
 });
 
