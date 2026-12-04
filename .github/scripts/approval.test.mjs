@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
@@ -162,14 +162,18 @@ function fixture({
 		warning: (message) => assert.fail(message),
 		setFailed: (message) => assert.fail(message),
 	};
-	const run = () => {
-		if (sweep) {
-			process.env.PR_FILE = "";
-		} else {
-			process.env.PR_FILE = join(mkdtempSync(join(tmpdir(), "approval-")), "pr.json");
+	const run = async () => {
+		const dir = sweep ? null : mkdtempSync(join(tmpdir(), "approval-"));
+		if (dir) {
+			process.env.PR_FILE = join(dir, "pr.json");
 			writeFileSync(process.env.PR_FILE, JSON.stringify(pr));
 		}
-		return execute(github, context, core, createRequire(import.meta.url));
+		try {
+			return await execute(github, context, core, createRequire(import.meta.url));
+		} finally {
+			delete process.env.PR_FILE;
+			if (dir) rmSync(dir, { recursive: true, force: true });
+		}
 	};
 	return { state, pr, run };
 }
