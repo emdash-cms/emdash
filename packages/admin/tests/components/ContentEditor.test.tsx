@@ -929,6 +929,53 @@ describe("ContentEditor", () => {
 			await expect.element(screen.getByLabelText("Slug")).toHaveValue("hello-world");
 		});
 
+		it("normalizes a manually entered slug on blur and saves the normalized value", async () => {
+			const onSave = vi.fn();
+			const screen = await renderEditor({ isNew: true, onSave });
+			await screen.getByLabelText("Title").fill("My Entry");
+			const slugInput = screen.getByLabelText("Slug");
+			await slugInput.fill("/My Entry/");
+			await expect.element(slugInput).toHaveValue("/My Entry/");
+
+			await screen.getByLabelText("Title").click();
+			await expect.element(slugInput).toHaveValue("my-entry");
+
+			await screen.getByRole("button", { name: "Save" }).first().click();
+			expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ slug: "my-entry" }));
+		});
+
+		it.each([
+			[" /Café/東京 Guide/ ", "café/東京-guide"],
+			[" //My Entry// ", "my-entry"],
+			["My Entry", "my-entry"],
+			[" / My Entry / ", "my-entry"],
+			["docs/intro", "docs/intro"],
+			["   ", ""],
+			["", ""],
+		])("normalizes slug %j to %j on blur", async (value, normalized) => {
+			const screen = await renderEditor({ isNew: true });
+			const slugInput = screen.getByLabelText("Slug");
+			await slugInput.fill(value);
+			await expect.element(slugInput).toHaveValue(value);
+
+			await screen.getByLabelText("Title").click();
+			await expect.element(slugInput).toHaveValue(normalized);
+		});
+
+		it("preserves an existing slug when blur does not follow a slug edit", async () => {
+			const onSave = vi.fn();
+			const item = makeItem({ slug: "/Legacy Path/" });
+			const screen = await renderEditor({ isNew: false, item, onSave });
+			const slugInput = screen.getByLabelText("Slug");
+			await slugInput.click();
+			await screen.getByLabelText("Title").click();
+			await expect.element(slugInput).toHaveValue("/Legacy Path/");
+
+			await screen.getByLabelText("Title").fill("Changed title");
+			await screen.getByRole("button", { name: "Save" }).first().click();
+			expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ slug: "/Legacy Path/" }));
+		});
+
 		it("slug accepts manual override", async () => {
 			const screen = await renderEditor({ isNew: true });
 			const slugInput = screen.getByLabelText("Slug");

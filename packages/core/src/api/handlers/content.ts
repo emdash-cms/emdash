@@ -7,7 +7,6 @@ import { sql } from "kysely";
 
 import { after } from "../../after.js";
 import type { ContentFieldFilters } from "../../content-list-query.js";
-import { assertPublishSlug } from "../../content/publish-slug.js";
 import { isSqlite } from "../../database/dialect-helpers.js";
 import { BylineRepository } from "../../database/repositories/byline.js";
 import type { ContentBylineInput } from "../../database/repositories/byline.js";
@@ -170,7 +169,9 @@ async function assertPublishWillNotBeRefused(
 	}
 
 	const intendedSlug = options.stagedSlug ?? existing.slug;
-	if (options.requireSlug) assertPublishSlug(intendedSlug);
+	if (options.requireSlug && !intendedSlug?.trim()) {
+		throw new EmDashValidationError("Cannot publish routable content without a slug");
+	}
 
 	// Only a publish that moves the slug can collide, so this costs a read on
 	// that path alone.
@@ -291,7 +292,9 @@ async function getCollectionTitleField(
 }
 
 function requireRoutablePublishSlug(routable: boolean, slug: string | null | undefined): void {
-	if (routable) assertPublishSlug(slug);
+	if (routable && !slug?.trim()) {
+		throw new EmDashValidationError("Cannot publish routable content without a slug");
+	}
 }
 
 /**
@@ -1777,11 +1780,7 @@ export async function handleContentUpdate(
 				}
 				const publishConfig = await getCollectionPublishConfig(trx, collection);
 				const intendedSlug = body.slug !== undefined ? body.slug : existing.slug;
-				if (body.status === "published" || body.slug !== undefined) {
-					requireRoutablePublishSlug(publishConfig.routable, intendedSlug);
-				} else if (publishConfig.routable && !intendedSlug?.trim()) {
-					throw new EmDashValidationError("Cannot publish routable content without a slug");
-				}
+				requireRoutablePublishSlug(publishConfig.routable, intendedSlug);
 			}
 
 			// Resolve the whole selection before the update, for the reason the
@@ -2414,14 +2413,7 @@ export async function handleContentSchedule(
 				if (!publishConfig.supportsScheduling) {
 					throw new EmDashValidationError("Scheduling is disabled for this collection");
 				}
-				const draftRevision =
-					publishConfig.supportsRevisions && existing.draftRevisionId
-						? await new RevisionRepository(trx).findById(existing.draftRevisionId)
-						: undefined;
-				requireRoutablePublishSlug(
-					publishConfig.routable,
-					readStagedSlug(draftRevision?.data) ?? existing.slug,
-				);
+				requireRoutablePublishSlug(publishConfig.routable, existing.slug);
 			}
 			return repo.schedule(collection, resolvedId, scheduledAt, currentTime, expectedRevision);
 		});

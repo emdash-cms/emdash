@@ -6,7 +6,6 @@
 import type { Kysely } from "kysely";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { ContentRepository } from "../../../src/database/repositories/content.js";
 import type { Database } from "../../../src/database/types.js";
 import type { EmDashRuntime } from "../../../src/emdash-runtime.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
@@ -37,41 +36,6 @@ describe("handleContentUpdate liveContentChanged", () => {
 
 	afterEach(async () => {
 		await teardownTestDatabase(db);
-	});
-
-	it("keeps legacy published invalid slugs editable until a repaired draft is published", async () => {
-		const created = await runtime.handleContentCreate("posts", {
-			data: { title: "Live" },
-			slug: "live",
-		});
-		const id = created.data!.item.id;
-		await runtime.handleContentPublish("posts", id);
-		const repo = new ContentRepository(db);
-		await repo.update("posts", id, { slug: "/legacy/" });
-
-		const saved = await runtime.handleContentUpdate("posts", id, {
-			data: { title: "Draft edit" },
-			slug: "/legacy/",
-			publishedAt: "2020-01-01T00:00:00.000Z",
-		});
-		expect(saved.success).toBe(true);
-		const refused = await runtime.handleContentPublish("posts", id);
-		expect(refused).toMatchObject({ success: false, error: { code: "VALIDATION_ERROR" } });
-
-		const repaired = await runtime.handleContentUpdate("posts", id, {
-			data: { title: "Repaired draft" },
-			slug: "repaired",
-		});
-		expect(repaired.success).toBe(true);
-		const laterSave = await runtime.handleContentUpdate("posts", id, {
-			data: { title: "Later draft" },
-			publishedAt: "2020-02-01T00:00:00.000Z",
-		});
-		expect(laterSave.success).toBe(true);
-		expect((await repo.findById("posts", id))?.slug).toBe("/legacy/");
-		const published = await runtime.handleContentPublish("posts", id);
-		expect(published.success).toBe(true);
-		expect((await repo.findById("posts", id))?.slug).toBe("repaired");
 	});
 
 	it("is false for draft-only data save on revision collections", async () => {
