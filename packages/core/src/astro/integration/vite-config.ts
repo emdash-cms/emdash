@@ -407,7 +407,9 @@ export function createVirtualModulesPlugin(options: VitePluginOptions, devServer
 			// Generate seed module — embeds user seed or default at build time
 			if (id === RESOLVED_VIRTUAL_SEED_ID) {
 				const projectRoot = fileURLToPath(astroConfig.root);
-				return generateSeedModule(projectRoot, viteCommand === "serve");
+				return generateSeedModule(projectRoot, viteCommand === "serve", (file) =>
+					this.addWatchFile(file),
+				);
 			}
 			// Generate wait-until module — re-exports cloudflare:workers'
 			// waitUntil under the Cloudflare adapter, undefined otherwise.
