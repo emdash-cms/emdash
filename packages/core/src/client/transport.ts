@@ -154,6 +154,7 @@ export function refreshInterceptor(options: {
 }): Interceptor {
 	const send = options.fetch ?? baseFetch;
 	let refreshing: Promise<string | null> | null = null;
+	let accessToken: string | null = null;
 
 	async function refresh(): Promise<string | null> {
 		const res = await send(
@@ -196,10 +197,16 @@ export function refreshInterceptor(options: {
 			);
 		}
 
-		return tokenData.access_token;
+		accessToken = tokenData.access_token;
+		return accessToken;
 	}
 
 	return async (request, next) => {
+		if (accessToken) {
+			const headers = new Headers(request.headers);
+			headers.set("Authorization", `Bearer ${accessToken}`);
+			request = new Request(request, { headers });
+		}
 		// A request body can only be read once; clone before sending so the
 		// 401 retry has an unconsumed request to rebuild from.
 		const retryTemplate = request.body ? request.clone() : request;
@@ -207,14 +214,16 @@ export function refreshInterceptor(options: {
 		const response = await next(request);
 
 		if (response.status === 401) {
-			// Try to refresh
-			if (!refreshing) {
-				refreshing = refresh().finally(() => {
-					refreshing = null;
-				});
+			let newToken = accessToken;
+			// A delayed 401 may belong to a token another request already refreshed.
+			if (!newToken || request.headers.get("Authorization") === `Bearer ${newToken}`) {
+				if (!refreshing) {
+					refreshing = refresh().finally(() => {
+						refreshing = null;
+					});
+				}
+				newToken = await refreshing;
 			}
-
-			const newToken = await refreshing;
 			if (newToken) {
 				// Retry with new token
 				const headers = new Headers(retryTemplate.headers);
