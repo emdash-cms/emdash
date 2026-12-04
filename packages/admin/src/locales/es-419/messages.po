@@ -144,17 +144,17 @@ msgstr ""
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/MediaDetailPanel.tsx:1905
 msgid "\"{0}\" will be deleted from {providerName}."
-msgstr "Se eliminará \"{0}\" de {providerName}."
+msgstr "Se borrará \"{0}\" de {providerName}."
 
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/MediaDetailPanel.tsx:1906
 msgid "\"{0}\" will be deleted from its media provider."
-msgstr "Se eliminará \"{0}\" de su proveedor."
+msgstr "Se borrará \"{0}\" de su proveedor."
 
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/MediaDetailPanel.tsx:1907
 msgid "\"{0}\" will be permanently deleted."
-msgstr "Se eliminará \"{0}\" de forma permanente."
+msgstr "Se borrará \"{0}\" de forma permanente."
 
 #. placeholder {0}: item.label
 #: packages/admin/src/components/MenuEditor.tsx:807
@@ -396,7 +396,7 @@ msgstr "{0, plural, one {# taxonomía creada} other {# taxonomías creadas}}"
 #. placeholder {0}: uploadQueue.failedCount
 #: packages/admin/src/components/MediaPickerModal.tsx:1676
 msgid "{0, plural, one {# upload failed} other {# uploads failed}}"
-msgstr "{0, plural, one {Falló la subida de # archivo} other {Falló la subida de # archivos}}"
+msgstr "{0, plural, one {Falló # subida} other {Fallaron # subidas}}"
 
 #. placeholder {0}: blockType.versions.length
 #: packages/admin/src/components/BlockTypeList.tsx:72
@@ -665,12 +665,12 @@ msgstr "{columns, plural, one {Columna eliminada} other {# columnas eliminadas}}
 #. placeholder {0}: rows.length
 #: packages/admin/src/components/MediaUploadDialog.tsx:314
 msgid "{completedCount} of {0} complete"
-msgstr "{completedCount} de {0} completadas"
+msgstr "Completadas: {completedCount} de {0}"
 
 #. placeholder {0}: rows.length
 #: packages/admin/src/components/MediaUploadDialog.tsx:199
 msgid "{completedCount} of {0} uploads complete"
-msgstr "{completedCount} de {0} subidas completadas"
+msgstr "Subidas completadas: {completedCount} de {0}"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:419
 msgid "{count, plural, one {# block} other {# blocks}}"
@@ -1564,7 +1564,7 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:334
 msgid "Activation cannot be confirmed. Keep editing paused and refresh the status."
-msgstr ""
+msgstr "No se puede confirmar la activación. Mantén la edición en pausa y actualiza el estado."
 
 #: packages/admin/src/components/users/UserDetail.tsx:210
 #: packages/admin/src/components/users/UserList.tsx:211
@@ -2454,7 +2454,7 @@ msgstr "Ascendente"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:307
 msgid "Ask an administrator to complete this setup."
-msgstr ""
+msgstr "Pídele a un administrador que complete esta configuración."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1693
 msgid "Aspect ratio"
@@ -2684,7 +2684,7 @@ msgstr "Volver a iniciar sesión"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1060
 msgid "Back to Main library"
-msgstr "Volver a la biblioteca principal"
+msgstr "Volver a la Biblioteca principal"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:137
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:421
@@ -2741,7 +2741,7 @@ msgstr "Antes de enviar:"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:588
 msgid "Before you continue:"
-msgstr ""
+msgstr "Antes de continuar:"
 
 #: packages/admin/src/components/ContentEditor.tsx:5127
 msgid "Between {min} and {max}"
@@ -3086,7 +3086,7 @@ msgstr "Subtítulos"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:461
 msgid "Capture is being prepared. Keep editing paused until setup is complete."
-msgstr ""
+msgstr "Se está preparando el seguimiento del uso de archivos. Mantén la edición en pausa hasta que termine la configuración."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:205
 #: packages/admin/src/components/Widgets.tsx:151
@@ -3299,7 +3299,7 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:476
 msgid "Check the server logs, then use the media usage recovery API for the failed work."
-msgstr ""
+msgstr "Revisa los registros del servidor. Luego usa la API de recuperación del seguimiento para reintentar el trabajo fallido."
 
 #: packages/admin/src/routes/calendar.tsx:279
 msgid "Check your connection and try again."
@@ -4319,7 +4319,7 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:349
 msgid "Couldn’t load media usage tracking settings."
-msgstr ""
+msgstr "No se pudieron cargar los ajustes de seguimiento del uso de archivos."
 
 #: packages/admin/src/components/MediaUsedIn.tsx:236
 msgid "Couldn’t load more usage."
@@ -5005,7 +5005,7 @@ msgstr "Eliminar imagen"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1900
 msgid "Delete media?"
-msgstr "¿Eliminar este archivo?"
+msgstr "¿Borrar este archivo?"
 
 #: packages/admin/src/components/MenuList.tsx:289
 msgid "Delete menu"
@@ -6099,7 +6099,7 @@ msgstr "¡Se detectó el plugin EmDash Exporter! Puedes importar directamente."
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:487
 msgid "EmDash is scanning existing content."
-msgstr ""
+msgstr "EmDash está revisando el contenido existente."
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:744
 msgid "EmDash never receives your PIN, password, or biometric information."
@@ -6115,11 +6115,11 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:575
 msgid "EmDash will continue setup and resume scanning existing content."
-msgstr ""
+msgstr "EmDash continuará con la configuración y seguirá revisando el contenido existente."
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:576
 msgid "EmDash will scan existing content to show where media is used."
-msgstr ""
+msgstr "EmDash revisará el contenido existente para mostrar dónde se usan los archivos."
 
 #: packages/admin/src/components/block-field-notes.tsx:159
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:437
@@ -6162,11 +6162,11 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:417
 msgid "Enable tracking"
-msgstr ""
+msgstr "Activar el seguimiento"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:454
 msgid "Enable tracking to index existing content and keep references up to date."
-msgstr ""
+msgstr "Activa el seguimiento para indexar el contenido existente y mantener las referencias actualizadas."
 
 #: packages/admin/src/components/Redirects.tsx:302
 #: packages/admin/src/components/Redirects.tsx:729
@@ -6492,7 +6492,7 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:478
 msgid "Existing content is indexed. New changes are tracked automatically."
-msgstr ""
+msgstr "El contenido existente ya está indexado. El seguimiento se actualiza automáticamente con cada cambio."
 
 #: packages/admin/src/components/WordPressImport.tsx:2077
 msgid "Exists"
@@ -7893,7 +7893,7 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:590
 msgid "Finish any current edits."
-msgstr ""
+msgstr "Termina de editar el contenido en el que estás trabajando."
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:109
 #: packages/admin/src/components/MediaPickerModal.tsx:1606
@@ -7956,7 +7956,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaPickerModal.tsx:514
 msgid "Folder no longer exists. Returned to the main library."
-msgstr "La carpeta ya no existe. Estás de vuelta en la biblioteca principal."
+msgstr "La carpeta ya no existe. Estás de vuelta en la Biblioteca principal."
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:72
 msgid "Folder successfully created"
@@ -8427,7 +8427,7 @@ msgstr "https://tusitio.com"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:602
 msgid "I’ve completed these steps and understand tracking can’t be turned off."
-msgstr ""
+msgstr "Completé estos pasos y entiendo que el seguimiento no se puede desactivar."
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:554
 msgid "I've set it up — check again"
@@ -8745,11 +8745,11 @@ msgstr "Indexado"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:495
 msgid "Indexing"
-msgstr ""
+msgstr "Indexando"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:472
 msgid "Indexing existing content"
-msgstr ""
+msgstr "Indexando el contenido existente"
 
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:200
 msgid "Inline"
@@ -9084,11 +9084,11 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:316
 msgid "Keep editing paused and deploy a compatible EmDash version before continuing."
-msgstr ""
+msgstr "Mantén la edición en pausa y despliega una versión compatible de EmDash antes de continuar."
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:460
 msgid "Keep editing paused, fix the server issue, then retry setup."
-msgstr ""
+msgstr "Mantén la edición en pausa, soluciona el problema del servidor y luego vuelve a intentar la configuración."
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:356
 msgid "Keep importing"
@@ -9096,7 +9096,7 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:596
 msgid "Keep this page open until setup finishes. If you leave, return to continue where it stopped."
-msgstr ""
+msgstr "Mantén esta página abierta hasta que termine la configuración. Si sales, vuelve para continuar donde se interrumpió."
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:431
 msgid "Keep this page open while files upload. If the upload stops, choose the same file again to continue where it left off."
@@ -9500,7 +9500,7 @@ msgstr "Cargando archivos"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:617
 msgid "Loading media usage tracking settings…"
-msgstr ""
+msgstr "Cargando los ajustes de seguimiento del uso de archivos…"
 
 #: packages/admin/src/components/MenuEditor.tsx:495
 msgid "Loading menu..."
@@ -9899,7 +9899,7 @@ msgstr ""
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:299
 #: packages/admin/src/router.tsx:3238
 msgid "Media usage tracking"
-msgstr ""
+msgstr "Seguimiento del uso de archivos"
 
 #: packages/admin/src/components/MediaLibrary.tsx:844
 msgid "Media usage tracking is indexing existing content"
@@ -9907,11 +9907,11 @@ msgstr "Se está indexando el contenido existente para identificar dónde se usa
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:453
 msgid "Media usage tracking is off"
-msgstr ""
+msgstr "El seguimiento del uso de archivos está desactivado"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:469
 msgid "Media usage tracking is ready"
-msgstr ""
+msgstr "El seguimiento del uso de archivos está listo"
 
 #: packages/admin/src/components/MediaLibrary.tsx:845
 msgid "Media usage tracking is setting up"
@@ -10392,7 +10392,7 @@ msgstr ""
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:505
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:507
 msgid "Needs attention"
-msgstr ""
+msgstr "Requiere atención"
 
 #: packages/admin/src/components/users/UserDetail.tsx:240
 #: packages/admin/src/components/users/UserList.tsx:174
@@ -11100,7 +11100,7 @@ msgstr "La autorización OAuth requiere HTTPS. Utiliza credenciales manuales."
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:425
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:455
 msgid "Off"
-msgstr ""
+msgstr "Desactivado"
 
 #: packages/admin/src/components/ContentEditor.tsx:3527
 #: packages/admin/src/components/SaveButton.tsx:55
@@ -11577,7 +11577,7 @@ msgstr "El patrón debe incluir un marcador {0}"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:591
 msgid "Pause other tools that update content."
-msgstr ""
+msgstr "Pausa las demás herramientas que actualizan el contenido."
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:94
 msgid "PDF"
@@ -12382,11 +12382,11 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:337
 msgid "Refresh status"
-msgstr ""
+msgstr "Actualizar estado"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:506
 msgid "Refresh status before continuing."
-msgstr ""
+msgstr "Actualiza el estado antes de continuar."
 
 #: packages/admin/src/components/Dashboard.tsx:402
 msgid "Refresh the page or try again."
@@ -12455,7 +12455,7 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:325
 msgid "Reload after updating EmDash before trying again."
-msgstr ""
+msgstr "Después de actualizar EmDash, vuelve a cargar la página antes de intentarlo de nuevo."
 
 #: packages/admin/src/components/editor/EmbedBlockShell.tsx:107
 msgid "Reload page"
@@ -13104,15 +13104,15 @@ msgstr ""
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:417
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:578
 msgid "Retry setup"
-msgstr ""
+msgstr "Reintentar la configuración"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:572
 msgid "Retry setup?"
-msgstr ""
+msgstr "¿Quieres reintentar la configuración?"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:579
 msgid "Retrying…"
-msgstr ""
+msgstr "Reintentando…"
 
 #: packages/admin/src/components/Sections.tsx:220
 msgid "Reusable content blocks you can insert into any content"
@@ -14235,7 +14235,7 @@ msgstr "Configura tu sitio"
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:458
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:462
 msgid "Setting up"
-msgstr ""
+msgstr "Configurando"
 
 #: packages/admin/src/components/SetupWizard.tsx:202
 msgid "Setting up..."
@@ -14272,7 +14272,7 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:474
 msgid "Setup couldn’t continue. Try again."
-msgstr ""
+msgstr "No se pudo continuar con la configuración. Vuelve a intentarlo."
 
 #: packages/admin/src/components/SetupWizard.tsx:524
 #: packages/admin/src/components/SetupWizard.tsx:527
@@ -16312,7 +16312,7 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:300
 msgid "Track where media is used across your content."
-msgstr ""
+msgstr "Identifica dónde se usan los archivos en tu contenido."
 
 #: packages/admin/src/components/Settings.tsx:132
 #: packages/admin/src/components/settings/TransferSettings.tsx:46
@@ -16483,11 +16483,11 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:578
 msgid "Turn on"
-msgstr ""
+msgstr "Activar el seguimiento"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:572
 msgid "Turn on media usage tracking?"
-msgstr ""
+msgstr "¿Quieres activar el seguimiento del uso de archivos?"
 
 #: packages/admin/src/components/revisions/change-labels.ts:170
 msgid "Turned off {label}"
@@ -16499,7 +16499,7 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:579
 msgid "Turning on…"
-msgstr ""
+msgstr "Activando el seguimiento…"
 
 #: packages/admin/src/components/settings/SocialSettings.tsx:139
 msgid "Twitter"
@@ -16550,7 +16550,7 @@ msgstr "Escribe para buscar"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1471
 msgid "Type: Folder"
-msgstr "Tipo: Carpeta"
+msgstr "Tipo: carpeta"
 
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:57
 msgid "TypeScript"
@@ -17371,7 +17371,7 @@ msgstr "Vue"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:592
 msgid "Wait for updates already in progress to finish."
-msgstr ""
+msgstr "Espera a que terminen las actualizaciones en curso."
 
 #: packages/admin/src/components/auth/PasskeyLogin.tsx:177
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:340
@@ -17791,7 +17791,7 @@ msgstr "Necesitas permisos de administrador para gestionar el esquema de firmas.
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:306
 msgid "You need Admin permissions to manage media usage tracking."
-msgstr ""
+msgstr "Necesitas permisos del rol Admin para gestionar el seguimiento del uso de archivos."
 
 #: packages/admin/src/components/settings/TransferSettings.tsx:70
 msgid "You need Admin permissions to transfer this site."
