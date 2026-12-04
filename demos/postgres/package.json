@@ -17,6 +17,7 @@
 		"@tanstack/react-router": "catalog:",
 		"astro": "catalog:",
 		"emdash": "workspace:*",
+		"htmlparser2": "^8.0.2",
 		"pg": "^8.0.0",
 		"react": "catalog:",
 		"react-dom": "catalog:"

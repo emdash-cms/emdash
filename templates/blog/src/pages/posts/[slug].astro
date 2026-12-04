@@ -12,6 +12,7 @@ import { Comments, CommentForm } from "emdash/ui/comments";
 import Base from "../../layouts/Base.astro";
 import Byline from "../../components/Byline.astro";
 import PostCard from "../../components/PostCard.astro";
+import HeadingAnchors from "../../components/HeadingAnchors.astro";
 import { formatDate } from "../../utils/locale";
 import { getReadingTime } from "../../utils/reading-time";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
@@ -234,7 +235,16 @@ const hasHeadings = (post.data.content ?? []).some(
 
 				<div class="post-main">
 					<div class="prose" data-post-content>
-						<PortableText value={post.data.content} />
+						<HeadingAnchors
+							reservedIds={[
+								"comments-title",
+								"toc-title",
+								"widgets-title",
+								"continue-reading",
+							]}
+						>
+							<PortableText value={post.data.content} />
+						</HeadingAnchors>
 					</div>
 
 					<section class="post-comments" aria-labelledby="comments-title">
@@ -312,17 +322,13 @@ const hasHeadings = (post.data.content ?? []).some(
 			if (!content || !toc || !list) return;
 
 			const headings = [
-				...content.querySelectorAll<HTMLHeadingElement>("h2, h3"),
-			];
+				...content.querySelectorAll<HTMLHeadingElement>("h2[id], h3[id]"),
+			].filter((heading) => heading.id);
 			toc.hidden = headings.length === 0;
 			if (headings.length === 0) return;
 
 			const links = new Map<Element, HTMLAnchorElement>();
-			headings.forEach((heading, index) => {
-				if (!heading.id) {
-					heading.id = `heading-${index}`;
-				}
-
+			headings.forEach((heading) => {
 				const item = document.createElement("li");
 				item.className =
 					heading.tagName === "H3"
@@ -330,7 +336,7 @@ const hasHeadings = (post.data.content ?? []).some(
 						: "toc__item";
 
 				const link = document.createElement("a");
-				link.href = `#${heading.id}`;
+				link.href = `#${encodeURIComponent(heading.id)}`;
 				link.className = "toc__link";
 				link.textContent = heading.textContent;
 
