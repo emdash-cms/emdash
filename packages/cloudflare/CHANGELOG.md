@@ -1,5 +1,13 @@
 # @emdash-cms/cloudflare
 
+## 1.7.1
+
+### Patch Changes
+
+- [#5025](https://github.com/emdash-cms/emdash/pull/5025) [`0757280`](https://github.com/emdash-cms/emdash/commit/0757280db62cea9215ba989c2d8b45f301952c6f) Thanks [@swissky](https://github.com/swissky)! - Fixes the `durableObjects()` database adapter retrying every coalesced read one by one after the Durable Object rejects the batch as overloaded, which added load to an object that was already overloaded. Those reads now fail with the original overload error.
+- Updated dependencies [[`f911ced`](https://github.com/emdash-cms/emdash/commit/f911ced36690c3e1911cc6fa5810e3488b743876), [`138d3b6`](https://github.com/emdash-cms/emdash/commit/138d3b67c5088c38236830c66ab9cef6b272013f)]:
+  - emdash@1.7.1
+
 <!-- emdash-changelog-archive: ./changelog/0.39.0-to-0.39.0.md -->
 
 ## 1.7.0
