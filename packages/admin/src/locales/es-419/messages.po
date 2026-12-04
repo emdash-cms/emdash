@@ -11169,7 +11169,7 @@ msgstr "Aquí solo puedes subir imágenes."
 
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:245
 msgid "Only images and videos can be uploaded here."
-msgstr ""
+msgstr "Aquí solo puedes subir imágenes y videos."
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:139
 msgid "Only the listed MIME types will be accepted for this field."
@@ -15320,7 +15320,7 @@ msgstr "Las siguientes tablas contienen contenido pero no están registradas com
 
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:213
 msgid "The image is in the Media Library, but this entry is now read-only."
-msgstr ""
+msgstr "La imagen está en la Biblioteca multimedia, pero ahora esta entrada es de solo lectura."
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:439
 msgid "The import can go ahead, but check these first."
@@ -15634,7 +15634,7 @@ msgstr ""
 
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:212
 msgid "The video is in the Media Library, but this entry is now read-only."
-msgstr ""
+msgstr "El video está en la Biblioteca multimedia, pero ahora esta entrada es de solo lectura."
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:179
 msgid "the Windows passkey prompt"
@@ -16958,7 +16958,7 @@ msgstr ""
 
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:125
 msgid "Uploading video…"
-msgstr ""
+msgstr "Subiendo el video…"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:57
 #: packages/admin/src/components/FieldEditor.tsx:741
@@ -17288,7 +17288,7 @@ msgstr "Reproductor de video de {0}"
 
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:262
 msgid "Video upload failed. Try again."
-msgstr ""
+msgstr "No se pudo subir el video. Vuelve a intentarlo."
 
 #: packages/admin/src/components/Settings.tsx:121
 msgid "View email provider status and send test emails"
