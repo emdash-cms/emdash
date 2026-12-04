@@ -121,7 +121,10 @@ The host attaches `routeCtx.ui` with a new surface, `core-update-banner`, and th
 	surface: "core-update-banner";
 	locale: string;
 	direction: "ltr" | "rtl";
-	update: { current: string; latest: string };
+	update: {
+		current: string;
+		latest: string;
+	}
 }
 ```
 
