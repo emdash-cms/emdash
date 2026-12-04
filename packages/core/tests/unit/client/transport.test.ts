@@ -294,6 +294,81 @@ describe("refreshInterceptor", () => {
 		}
 	});
 
+	it("shares a refresh when concurrent 401s race with the first retry", async () => {
+		function deferred<T>() {
+			let resolve!: (value: T) => void;
+			const promise = new Promise<T>((res) => {
+				resolve = res;
+			});
+			return { promise, resolve };
+		}
+
+		const firstRetryStarted = deferred<void>();
+		const secondRetryStarted = deferred<void>();
+		let refreshCount = 0;
+		let currentToken = "old";
+		const retryTokens: string[] = [];
+
+		const send = async (request: Request) => {
+			if (!request.url.endsWith("/oauth/token/refresh")) {
+				throw new Error(`Unexpected refresh request: ${request.url}`);
+			}
+
+			refreshCount++;
+			currentToken = `new-${refreshCount}`;
+			return new Response(JSON.stringify({ access_token: currentToken, expires_in: 3600 }), {
+				status: 200,
+				headers: { "Content-Type": "application/json" },
+			});
+		};
+
+		const interceptor = refreshInterceptor({
+			refreshToken: "rt_old",
+			tokenEndpoint: "https://example.com/_emdash/api/oauth/token/refresh",
+			fetch: send,
+		});
+
+		let initialRequests = 0;
+		const backend: Interceptor = async (request) => {
+			const token = request.headers.get("Authorization")?.replace("Bearer ", "");
+			if (token === "old") {
+				initialRequests++;
+				if (initialRequests === 2) {
+					// Do not let the second 401 race ahead of the first refresh and retry.
+					await firstRetryStarted.promise;
+				}
+				return new Response("unauthorized", { status: 401 });
+			}
+
+			retryTokens.push(token ?? "");
+			if (retryTokens.length === 1) {
+				firstRetryStarted.resolve();
+				// The second retry releases this response even if it uses a stale token.
+				await secondRetryStarted.promise;
+			} else {
+				secondRetryStarted.resolve();
+			}
+
+			return new Response(token === currentToken ? "ok" : "stale", {
+				status: token === currentToken ? 200 : 401,
+			});
+		};
+
+		const transport = createTransport({ interceptors: [interceptor, backend] });
+		const request = () =>
+			transport.fetch(
+				new Request("https://example.com/api/test", {
+					headers: { Authorization: "Bearer old" },
+				}),
+			);
+
+		const responses = await Promise.all([request(), request()]);
+
+		expect(responses.map((response) => response.status)).toEqual([200, 200]);
+		expect(retryTokens).toEqual(["new-1", "new-1"]);
+		expect(refreshCount).toBe(1);
+	});
+
 	it("retries a request that has a body, resending the same payload", async () => {
 		const payload = JSON.stringify({ title: "hello" });
 		const seenBodies: string[] = [];
