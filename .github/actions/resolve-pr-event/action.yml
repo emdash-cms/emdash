@@ -3,8 +3,8 @@ description: >-
   Resolves the pull request behind a completed "PR Event" workflow run. The
   artifact comes from code the PR controls, so only a PR number and an event
   action are taken from it, both validated. The PR itself is fetched from the
-  API and must still be on the commit the run was for. Needs `actions: read`
-  and `pull-requests: read`.
+  API and must still be on the commit, repository and branch the run was for.
+  Needs `actions: read` and `pull-requests: read`.
 
 inputs:
   actions:
