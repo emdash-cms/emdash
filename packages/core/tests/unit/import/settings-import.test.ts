@@ -76,4 +76,15 @@ describe("parseSiteSettingsFromPlugin", () => {
 		expect(parsed.logo).toEqual({ url: "https://wp.example/logo.png", id: 12 });
 		expect(parsed.favicon).toBeUndefined();
 	});
+
+	it("decodes HTML entities in blogname and blogdescription without double-decoding", () => {
+		const parsed = parseSiteSettingsFromPlugin({
+			blogname: "Stan&#039;s Blog &amp; Notes",
+			blogdescription:
+				"L&#x27;informatique &quot;libre&quot; &amp;lt;3 &#8212; &#x110000; &#xD800;",
+		});
+
+		expect(parsed.title).toBe("Stan's Blog & Notes");
+		expect(parsed.tagline).toBe('L\'informatique "libre" &lt;3 \u2014 &#x110000; &#xD800;');
+	});
 });

@@ -125,6 +125,36 @@ export async function importSiteSettings(
 	return result;
 }
 
+const WORDPRESS_NAMED_ENTITIES: Record<string, string> = {
+	amp: "&",
+	apos: "'",
+	gt: ">",
+	lt: "<",
+	nbsp: "\u00a0",
+	quot: '"',
+};
+
+function decodeWordPressText(value: string): string {
+	return value.replace(
+		/&(?:#(\d+)|#x([\da-f]+)|([a-z]+));/gi,
+		(
+			match,
+			decimal: string | undefined,
+			hexadecimal: string | undefined,
+			named: string | undefined,
+		) => {
+			if (named) return WORDPRESS_NAMED_ENTITIES[named.toLowerCase()] ?? match;
+			const codePoint = Number.parseInt(decimal ?? hexadecimal ?? "", hexadecimal ? 16 : 10);
+			return Number.isSafeInteger(codePoint) &&
+				codePoint > 0 &&
+				codePoint <= 0x10ffff &&
+				!(codePoint >= 0xd800 && codePoint <= 0xdfff)
+				? String.fromCodePoint(codePoint)
+				: match;
+		},
+	);
+}
+
 /**
  * Parse site settings from WordPress plugin options response
  */
@@ -134,10 +164,10 @@ export function parseSiteSettingsFromPlugin(
 	const settings: SiteSettingsAnalysis = {};
 
 	if (typeof options.blogname === "string" && options.blogname.trim() !== "") {
-		settings.title = options.blogname;
+		settings.title = decodeWordPressText(options.blogname);
 	}
 	if (typeof options.blogdescription === "string" && options.blogdescription.trim() !== "") {
-		settings.tagline = options.blogdescription;
+		settings.tagline = decodeWordPressText(options.blogdescription);
 	}
 
 	if (typeof options.custom_logo_url === "string" && options.custom_logo_url !== "") {
