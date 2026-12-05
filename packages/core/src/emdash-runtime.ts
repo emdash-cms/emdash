@@ -61,6 +61,7 @@ import { getAuthMode } from "./auth/mode.js";
 import { getTrustedProxyHeaders } from "./auth/trusted-proxy.js";
 import { lookupContentAuthor, sendCommentNotification } from "./comments/notifications.js";
 import type { ContentFieldFilters } from "./content-list-query.js";
+import { findUnsupportedPortableTextMarks } from "./content/converters/mark-safety.js";
 import { keepKnownFields, staleStoredKeys } from "./content/known-fields.js";
 import { isSqlite } from "./database/dialect-helpers.js";
 import { kyselyLogOption } from "./database/instrumentation.js";
@@ -5561,9 +5562,6 @@ export class EmDashRuntime {
 		}
 		const id = roomId(entry);
 		if (options.overwrite && (await rooms.isOpen(id))) {
-			// The editor schema loads only where a room is open.
-			const { findUnsupportedPortableTextMarks } =
-				await import("@emdash-cms/admin/internal/portable-text");
 			const values = await options.overwrite();
 			const collection = await this.schemaRegistry.getCollectionWithFields(entry.collection);
 			for (const field of collection?.fields ?? []) {
