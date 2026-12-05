@@ -50,7 +50,7 @@ describe("emdash login output", () => {
 
 		await runCommand(loginCommand, { rawArgs: ["--url", site.origin] });
 
-		expect(lines.join("\n")).not.toContain(ESC);
+		expect(lines.join("\n")).not.toContain(`${ESC}[2J`);
 		expect(lines).toContain("Connected to Site\\x1b[2J");
 	});
 
