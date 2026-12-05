@@ -2823,7 +2823,7 @@ export class EmDashRuntime {
 						}
 					}),
 				);
-				if (getRequestContext()?.dbIsIsolated !== true) {
+				if (readDb === coalescingDb && getRequestContext()?.dbIsIsolated !== true) {
 					coldStartReads.push(
 						phase("rt.bylinefields", "Byline field defs", async () => {
 							try {

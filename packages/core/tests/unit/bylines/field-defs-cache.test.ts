@@ -242,6 +242,19 @@ describe("getBylineFieldDefs — dirty-version bypass (#1174 BUG 1)", () => {
 		expect(snapshot.fields.map((f) => f.slug)).toEqual(["bio_url"]);
 	});
 
+	it("listFieldsWithVersion preserves rows whose timestamps are null", async () => {
+		const registry = new BylineSchemaRegistry(db);
+		await sql`
+			INSERT INTO _emdash_byline_fields
+				(id, slug, label, type, required, translatable, validation, sort_order, created_at, updated_at)
+			VALUES
+				('field-null-ts', 'legacy_bio', 'Legacy Bio', 'string', 0, 1, NULL, 0, NULL, NULL)
+		`.execute(db);
+
+		const snapshot = await registry.listFieldsWithVersion();
+		expect(snapshot.fields.map((f) => f.slug)).toEqual(["legacy_bio"]);
+	});
+
 	it("primeBylineFieldDefs serves cold reads from cache without querying _emdash_byline_fields", async () => {
 		const registry = new BylineSchemaRegistry(db);
 		const snapshot = await registry.listFieldsWithVersion();
