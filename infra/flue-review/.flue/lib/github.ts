@@ -823,15 +823,23 @@ export async function fetchPullRequestRevision(
 
 interface ComparisonCommit {
 	author?: { login?: string; type?: string } | null;
+	committer?: { login?: string; type?: string } | null;
 	commit?: {
 		author?: { name?: string; email?: string } | null;
 		message?: string;
+		verification?: { verified?: boolean } | null;
 	};
 }
 
+// Git author fields and messages can be set by anyone who pushes, so a
+// formatter commit must also carry a signature GitHub verified and be
+// committed by the bot account.
 function isAutoFormatCommit(commit: ComparisonCommit): boolean {
 	return (
-		commit.commit?.message?.split("\n", 1)[0] === AUTO_FORMAT_MESSAGE &&
+		commit.commit?.verification?.verified === true &&
+		commit.committer?.login === EMDASH_BOT_LOGIN &&
+		commit.committer.type === "Bot" &&
+		commit.commit.message?.split("\n", 1)[0] === AUTO_FORMAT_MESSAGE &&
 		commit.author?.login === EMDASH_BOT_LOGIN &&
 		commit.author.type === "Bot" &&
 		commit.commit.author?.name === AUTO_FORMAT_NAME &&

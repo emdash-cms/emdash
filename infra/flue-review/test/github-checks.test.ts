@@ -309,32 +309,65 @@ describe("GitHub review checks", () => {
 		});
 	});
 
-	it("classifies exact EmDash formatter bot commits as formatting-only", async () => {
+	const formatterCommit = {
+		author: { login: "emdashbot[bot]", type: "Bot" },
+		committer: { login: "emdashbot[bot]", type: "Bot" },
+		commit: {
+			author: {
+				name: "emdashbot[bot]",
+				email: "emdashbot[bot]@users.noreply.github.com",
+			},
+			message: "style: format",
+			verification: { verified: true, reason: "valid" },
+		},
+	};
+
+	function stubComparison(commit: unknown) {
 		vi.stubGlobal(
 			"fetch",
-			vi.fn<typeof fetch>().mockResolvedValue(
-				Response.json({
-					status: "ahead",
-					total_commits: 1,
-					commits: [
-						{
-							author: { login: "emdashbot[bot]", type: "Bot" },
-							commit: {
-								author: {
-									name: "emdashbot[bot]",
-									email: "emdashbot[bot]@users.noreply.github.com",
-								},
-								message: "style: format",
-							},
-						},
-					],
-				}),
-			),
+			vi
+				.fn<typeof fetch>()
+				.mockResolvedValue(Response.json({ status: "ahead", total_commits: 1, commits: [commit] })),
 		);
+	}
+
+	it("classifies a verified EmDash formatter bot commit as formatting-only", async () => {
+		stubComparison(formatterCommit);
 
 		await expect(
 			classifyPullRequestHeadMove(TOKEN, "emdash-cms", "emdash", "old-head", "new-head"),
 		).resolves.toBe("format_only");
+	});
+
+	it.each([
+		[
+			"an unverified signature",
+			{
+				...formatterCommit,
+				commit: {
+					...formatterCommit.commit,
+					verification: { verified: false, reason: "unsigned" },
+				},
+			},
+		],
+		[
+			"no verification data",
+			{
+				...formatterCommit,
+				commit: { ...formatterCommit.commit, verification: undefined },
+			},
+		],
+		[
+			"a different committer",
+			{ ...formatterCommit, committer: { login: "contributor", type: "User" } },
+		],
+		["a different author", { ...formatterCommit, author: { login: "contributor", type: "User" } }],
+	])("treats formatter metadata with %s as substantive", async (_case, commit) => {
+		stubComparison(commit);
+
+		await expect(
+			classifyPullRequestHeadMove(TOKEN, "emdash-cms", "emdash", "old-head", "new-head"),
+		).resolves.toBe("substantive");
 	});
 
 	it("treats any non-formatter commit in the head move as substantive", async () => {
