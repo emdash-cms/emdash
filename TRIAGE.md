@@ -156,7 +156,7 @@ Start by identifying what kind of issue it is.
 | ---------------------- | ------------------------------------------------------------------------------------------------------------- |
 | A bug report           | Ask for missing reproduction details, try to reproduce if practical, and add priority if the impact is clear. |
 | A feature request      | Convert it to an Ideas Discussion, or point the author there.                                                 |
-| A docs problem         | Add `documentation`, or comment with the specific page/section that needs work.                               |
+| A docs problem         | Add `area/docs`, or comment with the specific page/section that needs work.                                   |
 | A support question     | Answer if you know, or point to docs, Discussions or Discord then close.                                      |
 | A duplicate            | Link the earlier issue and close as a duplicate if you are confident.                                         |
 | Not enough information | Add `Awaiting author response` and ask one or two specific questions.                                         |
@@ -267,6 +267,7 @@ Almost every label you'll see on a PR is applied and removed automatically. You 
 - `needs-rebase` — the branch has merge conflicts with `main`.
 - `stale` — the PR is waiting on its author (changes requested, merge conflicts, or still a draft) and has had no human activity for two weeks. Implementation PRs are closed a week after the warning unless someone responds; design PRs are warned but never closed for inactivity. A human comment or update keeps a promising PR alive. PRs waiting on a review never go stale.
 - `size/*`, `area/*`, `bot`, and the CLA labels are applied when the PR is opened or updated. A PR whose CLA is still unsigned a day after it opens gets a reminder, and is closed at seven days.
+  For a first-time contributor, everything except the CLA labels waits until their workflow runs are approved: the `size/*`, `area/*` and `review/*` labels, the PR template check and the `Human Maintainer approval` check. A first-time contributor's PR with none of these needs `ci:run`; otherwise the six-hourly sweep catches up with the review status only. The same updates pause while a PR has merge conflicts.
 
 The labels you apply by hand on a PR:
 

@@ -7,6 +7,7 @@ import {
 	getPluginWithAuthor,
 	getThemeWithAuthor,
 } from "../db/queries.js";
+import type { PluginVersionRow } from "../db/types.js";
 
 export const imageRoutes = new Hono<{ Bindings: Env }>();
 
@@ -49,7 +50,7 @@ imageRoutes.get("/plugins/:id/versions/:version/icon", async (c) => {
 		if (!plugin) return c.json({ error: "Plugin not found" }, 404);
 
 		const versionRow = await getPluginVersion(c.env.DB, pluginId, version);
-		if (!versionRow) return c.json({ error: "Version not found" }, 404);
+		if (!isPublicVersion(versionRow)) return c.json({ error: "Version not found" }, 404);
 
 		if (!versionRow.has_icon) {
 			return generateLetterAvatar(plugin.name);
@@ -80,6 +81,9 @@ imageRoutes.get("/plugins/:id/versions/:version/screenshots/:filename", async (c
 	}
 
 	try {
+		const versionRow = await getPluginVersion(c.env.DB, pluginId, version);
+		if (!isPublicVersion(versionRow)) return c.json({ error: "Version not found" }, 404);
+
 		const r2Key = `plugin-bundles/${pluginId}/${version}/screenshots/${filename}`;
 		return serveImage(c, r2Key, { immutable: true });
 	} catch (err) {
@@ -134,6 +138,10 @@ imageRoutes.get("/themes/:id/screenshots/:filename", async (c) => {
 });
 
 // ── Image serving helpers ───────────────────────────────────────
+
+function isPublicVersion(row: PluginVersionRow | null): row is PluginVersionRow {
+	return row?.status === "published" || row?.status === "flagged";
+}
 
 const MAX_WIDTHS = [64, 128, 256] as const;
 

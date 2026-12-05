@@ -27,6 +27,22 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 	return value != null && typeof value === "object" && !Array.isArray(value);
 }
 
+const WATCH_PATH = /\/watch\/?$/;
+
+function toPlayerUrl(preview: string | undefined): string | undefined {
+	if (!preview) return undefined;
+	try {
+		const url = new URL(preview);
+		if (url.protocol !== "https:") return undefined;
+		// Stream's preview page is not embeddable; its player uses /iframe.
+		url.pathname = url.pathname.replace(WATCH_PATH, "/iframe");
+		if (!url.pathname.endsWith("/iframe")) return undefined;
+		return url.href;
+	} catch {
+		return undefined;
+	}
+}
+
 /**
  * Resolve a config value. Falls back to process.env because EmDash also runs
  * on the Node adapter, where there is no Workers binding to read.
@@ -114,22 +130,25 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 			const nextCursor = lastVideo?.uid;
 
 			return {
-				items: data.result.map((video) => ({
-					id: video.uid,
-					filename: toString(video.meta?.name) || video.uid,
-					mimeType: "video/mp4",
-					width: video.input?.width,
-					height: video.input?.height,
-					previewUrl: video.thumbnail,
-					meta: {
-						duration: video.duration,
-						playback: video.playback,
-						status: video.status,
-						created: video.created,
-						modified: video.modified,
-						size: video.size,
-					},
-				})),
+				items: data.result
+					.filter((video) => !video.requireSignedURLs)
+					.map((video) => ({
+						id: video.uid,
+						filename: toString(video.meta?.name) || video.uid,
+						mimeType: "video/mp4",
+						width: video.input?.width,
+						height: video.input?.height,
+						previewUrl: video.thumbnail,
+						playerUrl: toPlayerUrl(video.preview),
+						meta: {
+							duration: video.duration,
+							playback: video.playback,
+							status: video.status,
+							created: video.created,
+							modified: video.modified,
+							size: video.size,
+						},
+					})),
 				nextCursor: data.result.length > 0 ? nextCursor : undefined,
 			};
 		},
@@ -150,6 +169,10 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 			}
 
 			const video = data.result;
+			if (video.requireSignedURLs) {
+				return null;
+			}
+
 			return {
 				id: video.uid,
 				filename: toString(video.meta?.name) || video.uid,
@@ -157,6 +180,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 				width: video.input?.width,
 				height: video.input?.height,
 				previewUrl: video.thumbnail,
+				playerUrl: toPlayerUrl(video.preview),
 				meta: {
 					duration: video.duration,
 					playback: video.playback,
@@ -255,6 +279,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 				width: video.input?.width,
 				height: video.input?.height,
 				previewUrl: video.thumbnail,
+				playerUrl: toPlayerUrl(video.preview),
 				meta: {
 					duration: video.duration,
 					playback: video.playback,

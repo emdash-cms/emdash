@@ -8,6 +8,7 @@
 import { z } from "astro/zod";
 import type { RouteContext, StorageCollection } from "emdash";
 import { after, PluginRouteError } from "emdash";
+import mime from "mime";
 import { ulid } from "ulidx";
 
 import { formatSubmissionText, formatWebhookPayload } from "../format.js";
@@ -16,6 +17,30 @@ import { verifyTurnstile } from "../turnstile.js";
 import type { FormDefinition, Submission, SubmissionFile } from "../types.js";
 import { getFormFields } from "../types.js";
 import { evaluateCondition, validateSubmission } from "../validation.js";
+
+/**
+ * Whether a file satisfies a field's `accept` list. The declared content type is
+ * what the file is stored and served as, so every entry is checked against it:
+ * an extension entry also requires the filename to carry that extension.
+ */
+function fileMatchesAccept(accept: string, filename: string, contentType: string): boolean {
+	const type = contentType.split(";")[0]!.trim().toLowerCase();
+	const dot = filename.lastIndexOf(".");
+	const ext = dot > 0 ? filename.slice(dot + 1).toLowerCase() : "";
+	return accept
+		.split(",")
+		.map((s) => s.trim().toLowerCase())
+		.some((entry) => {
+			if (entry.startsWith(".")) {
+				const entryExt = entry.slice(1);
+				return entryExt === ext && (mime.getAllExtensions(type)?.has(entryExt) ?? false);
+			}
+			if (entry.endsWith("/*")) {
+				return type.startsWith(entry.slice(0, -1));
+			}
+			return entry === type;
+		});
+}
 
 /** Typed access to plugin storage collections */
 function forms(ctx: RouteContext): StorageCollection<FormDefinition> {
@@ -147,15 +172,7 @@ export async function submitHandler(ctx: RouteContext<SubmitInput>) {
 		for (const { field, fileData } of pending) {
 			// Validate file type
 			if (field.validation?.accept) {
-				const allowed = field.validation.accept.split(",").map((s) => s.trim().toLowerCase());
-				const ext = `.${fileData.filename.split(".").pop()?.toLowerCase()}`;
-				const typeMatch = allowed.some(
-					(a) =>
-						a === ext ||
-						a === fileData.contentType ||
-						fileData.contentType.startsWith(a.replace("/*", "/")),
-				);
-				if (!typeMatch) {
+				if (!fileMatchesAccept(field.validation.accept, fileData.filename, fileData.contentType)) {
 					throw PluginRouteError.badRequest(`File type not allowed for ${field.label}`);
 				}
 			}
@@ -212,20 +229,27 @@ export async function submitHandler(ctx: RouteContext<SubmitInput>) {
 
 	await submissions(ctx).put(submissionId, submission);
 
-	// 6. Update form counters (use count() to avoid race conditions
-	// from concurrent submissions doing read-modify-write)
+	// Recount rather than increment, so a count left wrong by an earlier write is corrected. Write
+	// only the counters: `form` was read before the uploads above, and putting it back whole would
+	// undo an edit, pause or delete saved in the meantime.
 	const submissionCount = await submissions(ctx).count({ formId });
-	await forms(ctx).put(formId, {
-		...form,
-		submissionCount,
-		lastSubmissionAt: new Date().toISOString(),
+	await forms(ctx).updateIf(formId, {
+		where: {},
+		set: { submissionCount, lastSubmissionAt: new Date().toISOString() },
 	});
 
-	// The submitter's address, from the form's first email field (already validated): the recipient
-	// of the autoresponder.
-	const emailField = allFields.find((f) => f.type === "email");
-	const emailValue = emailField ? result.data[emailField.name] : undefined;
-	const submitterEmail = typeof emailValue === "string" && emailValue ? emailValue : undefined;
+	// The submitter's address (already validated): the recipient of the autoresponder. A required
+	// email field wins over an optional one before it, such as a business's public address, and an
+	// email field left empty is skipped rather than ending the search.
+	const filledEmail = (f: (typeof allFields)[number]) => {
+		const value = result.data[f.name];
+		return f.type === "email" && typeof value === "string" && value ? value : undefined;
+	};
+	const submitterEmail =
+		allFields
+			.filter((f) => f.required)
+			.map(filledEmail)
+			.find(Boolean) ?? allFields.map(filledEmail).find(Boolean);
 	// The reply address of the notifications, only when it's a plain address. The field's own check
 	// lets through values like `"IT-Support"<someone@example.com>` or `jane@example.com,`, which
 	// would show the team a made-up name or get the notification rejected.

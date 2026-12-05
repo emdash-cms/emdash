@@ -24,6 +24,8 @@ vi.mock("virtual:emdash/seed", () => ({
 		collections: [],
 	},
 	userSeed: null,
+	mediaBasePath: undefined,
+	mediaFiles: {},
 }));
 
 import { POST as postSetup } from "../../../src/astro/routes/api/setup/index.js";

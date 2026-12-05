@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 
 import {
+	canonicalTransformSearch,
 	matchInternalMediaKey,
 	isSafeTransformKey,
 	parseTransformParams,
@@ -98,6 +99,19 @@ describe("parseTransformParams", () => {
 		expect(r).toEqual({
 			ok: true,
 			options: { width: 640, height: 480, format: "avif", quality: 80 },
+		});
+	});
+
+	it.each([
+		["jpg", "jpeg"],
+		["jpeg", "jpeg"],
+		["webp", "webp"],
+		["avif", "avif"],
+		["png", "png"],
+	])("parses output format %s as %s", (requested, format) => {
+		expect(parse(`w=1200&h=630&q=80&f=${requested}`)).toEqual({
+			ok: true,
+			options: { width: 1200, height: 630, quality: 80, format },
 		});
 	});
 
@@ -228,6 +242,10 @@ describe("originalMediaHeaders", () => {
 		expect(h["Content-Disposition"]).toBe("inline");
 		expect(h["X-Content-Type-Options"]).toBe("nosniff");
 		expect(h["Content-Security-Policy"]).toContain("sandbox");
+	});
+
+	it("renders image/bmp inline, same as the other safe raster types", () => {
+		expect(originalMediaHeaders("image/bmp")["Content-Disposition"]).toBe("inline");
 	});
 
 	it("forces attachment + sandbox for SVG and other active types", () => {
@@ -376,5 +394,56 @@ describe("isNotModified", () => {
 			headers: { "If-None-Match": makeWeakEtag(1234, lastModified, suffix) },
 		});
 		expect(isNotModified(request, 1234, lastModified, suffix)).toBe(true);
+	});
+});
+
+describe("canonicalTransformSearch", () => {
+	const href = "https://example.com/_emdash/api/media/file/01ABC.png";
+	const encodedHref = encodeURIComponent(href);
+
+	function canonicalOf(search: string, assetQueryParams?: URLSearchParams): string | null {
+		return canonicalTransformSearch(new URL(`http://localhost/_image?${search}`), assetQueryParams);
+	}
+
+	it("accepts the query Astro's getURL writes for a cover image", () => {
+		const search = `href=${encodedHref}&w=1200&h=536&q=80&f=webp&fit=cover&position=center&background=%23fff`;
+		expect(canonicalOf(search)).toBeNull();
+	});
+
+	it("accepts a query with only some parameters", () => {
+		expect(canonicalOf(`href=${encodedHref}&w=150&f=webp`)).toBeNull();
+	});
+
+	it("reorders parameters into Astro's order", () => {
+		expect(canonicalOf(`f=webp&w=150&href=${encodedHref}`)).toBe(
+			`href=${encodedHref}&w=150&f=webp`,
+		);
+	});
+
+	it("drops unknown parameters", () => {
+		expect(canonicalOf(`href=${encodedHref}&w=150&cachebust=123`)).toBe(
+			`href=${encodedHref}&w=150`,
+		);
+	});
+
+	it("keeps the first value of a repeated parameter", () => {
+		expect(canonicalOf(`href=${encodedHref}&w=150&w=9000`)).toBe(`href=${encodedHref}&w=150`);
+	});
+
+	it("keeps the adapter's asset query parameters after the transform parameters", () => {
+		const assetQueryParams = new URLSearchParams("dpl=abc");
+		expect(canonicalOf(`href=${encodedHref}&w=150&dpl=abc`, assetQueryParams)).toBeNull();
+		expect(canonicalOf(`dpl=abc&href=${encodedHref}&w=150`, assetQueryParams)).toBe(
+			`href=${encodedHref}&w=150&dpl=abc`,
+		);
+	});
+
+	it("re-encodes a query whose values match but whose encoding differs", () => {
+		expect(canonicalOf(`href=${href}&w=150`)).toBe(`href=${encodedHref}&w=150`);
+	});
+
+	it("accepts its own output, so a redirect never loops", () => {
+		const target = canonicalOf(`w=150&href=${href}&x=1`)!;
+		expect(canonicalOf(target)).toBeNull();
 	});
 });

@@ -28,6 +28,7 @@ import { MediaRepository } from "#db/repositories/media.js";
 import { enrichImageMetadata } from "#media/enrich.js";
 import { matchesMimeAllowlist, resolveUploadMimeType } from "#media/mime.js";
 import { computeContentHash } from "#utils/hash.js";
+import { BodyTooLargeError, readFormDataWithLimit } from "#utils/read-limited.js";
 
 import type { MediaItem } from "../../types.js";
 
@@ -138,7 +139,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			return apiError("PAYLOAD_TOO_LARGE", "Upload too large", 413);
 		}
 
-		const formData = await request.formData();
+		const formData = await readFormDataWithLimit(request, maxUploadSize);
 		const fileEntry = formData.get("file");
 		const file = fileEntry instanceof File ? fileEntry : null;
 
@@ -266,11 +267,14 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		// (avoids OOM on large originals on memory-constrained runtimes).
 		const thumbnailEntry = formData.get("thumbnail");
 		const thumbnail = thumbnailEntry instanceof File ? thumbnailEntry : null;
+		const placeholdersEnabled = emdash.config?.imagePlaceholders ?? true;
 		const enriched = await enrichImageMetadata(buffer, mimeType, {
 			knownDimensions: width != null && height != null ? { width, height } : undefined,
-			placeholder: thumbnail
-				? { bytes: new Uint8Array(await thumbnail.arrayBuffer()), contentType: thumbnail.type }
-				: undefined,
+			placeholder:
+				placeholdersEnabled && thumbnail
+					? { bytes: new Uint8Array(await thumbnail.arrayBuffer()), contentType: thumbnail.type }
+					: undefined,
+			placeholders: placeholdersEnabled,
 		});
 
 		// Create media record
@@ -308,6 +312,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
 		return apiSuccess({ item: itemWithUrl }, 201);
 	} catch (error) {
+		if (error instanceof BodyTooLargeError) {
+			return apiError("PAYLOAD_TOO_LARGE", "Upload too large", 413);
+		}
 		return handleError(error, "Upload failed", "UPLOAD_ERROR");
 	}
 };

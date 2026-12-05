@@ -24,6 +24,14 @@ const { adapterGET, transform, images } = vi.hoisted(() => {
 
 vi.mock("@astrojs/cloudflare/image-transform-endpoint", () => ({ GET: adapterGET }));
 vi.mock("cloudflare:workers", () => ({ env: { IMAGES: images } }));
+vi.mock("virtual:emdash/config", () => ({ default: {} }));
+vi.mock("astro:assets", () => ({
+	imageConfig: { service: { entrypoint: "@astrojs/cloudflare/image-service-workerd" } },
+}));
+vi.mock(
+	"emdash/media/image-endpoint",
+	async () => import("../../core/src/media/image-endpoint.js"),
+);
 
 const { GET } = await import("../src/image-endpoint.js");
 
@@ -159,7 +167,7 @@ describe("Cloudflare image endpoint: fit and position", () => {
 		// cannot express, and a compound position names a corner it has no keyword
 		// for. Both are dropped so the rendition still resolves, and neither is
 		// swapped for a fit that would crop.
-		await request("w=64&h=64&fit=outside&position=top%20left");
+		await request("w=64&h=64&fit=outside&position=top+left");
 
 		const options = lastTransform();
 		expect(options.fit).toBeUndefined();

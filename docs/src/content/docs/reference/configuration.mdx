@@ -32,6 +32,10 @@ export default defineConfig({
 
 ## Integration options
 
+`emdash()` checks the type of each option when Astro loads the config, so `astro dev`, `astro build` and `astro sync` stop on a value of the wrong type, such as `mcp: "yes"`. The error lists every invalid option by its path, for example `→ at mcp`. Adapter, plugin and provider descriptors are checked only for their outer shape. `registry`, `migrations`, `middleware`, `admin.locales` and `admin.hiddenNavItems` keep their own, more specific errors.
+
+A top-level option EmDash doesn't recognize is ignored with a warning. When the name is close to a known option, the warning suggests it, so a typo like `sitUrl` points you to `siteUrl`.
+
 ### `database`
 
 **Required.** Database adapter configuration. Choose one adapter:
@@ -105,13 +109,29 @@ See [Storage Options](/deployment/storage/) for details.
 
 **Optional.** Controls whether EmDash integrates stored media with Astro's image optimization. The default is `true`.
 
-When enabled, EmDash wraps Astro's image endpoint so `<Image>` and `getImage()` can read source bytes directly from the configured storage adapter. This also works when the original media URL is behind Cloudflare Access. Requests to the wrapped endpoint skip EmDash's runtime startup, so on them `locals.emdash` holds only `storage`, plus `db` for a signed-in user. `locals.user` is set as on other public routes. Set `images: false` when another image service handles the media or when every image should render without EmDash's endpoint wrapper.
+When enabled, EmDash wraps Astro's image endpoint so `<Image>` and `getImage()` can read source bytes directly from the configured storage adapter. On pages rendered on demand, locally stored media is optimized without `siteUrl` and without `EMDASH_SITE_URL` or `SITE_URL` at build time. To optimize this media on prerendered pages, set one of the three when `astro build` runs. This also works when the original media URL is behind Cloudflare Access. On Node without `sharp` installed, the endpoint serves the original file instead of a resized one. Requests to the wrapped endpoint skip EmDash's runtime startup, so on them `locals.emdash` holds only `storage`, plus `db` for a signed-in user. `locals.user` is set as on other public routes. Set `images: false` when another image service handles the media or when every image should render without EmDash's endpoint wrapper.
 
 ```js
 emdash({
 	images: false,
 });
 ```
+
+### `imagePlaceholders`
+
+**Optional.** Controls whether EmDash generates blurhash and dominant-color placeholders for uploaded images. The default is `true` on every runtime, including Cloudflare Workers.
+
+`imagePlaceholders` is one site-wide switch for every upload and import. Set it to `false` to skip all blurhash and dominant-color generation, including from client thumbnails. Image dimensions, upload validation, content hashing, and responsive image variants remain unchanged.
+
+WordPress imports, MCP uploads, plugin uploads, and custom clients without thumbnails still decode originals when placeholders are enabled. Sites with constrained CPU budgets may choose to turn the switch off to avoid that decoding cost across all uploads and imports.
+
+```js
+emdash({
+	imagePlaceholders: false,
+});
+```
+
+The admin and visual-editing toolbar create a small browser thumbnail for every image the browser can decode and send it with uploads. These thumbnails also enable placeholders for opaque images in formats such as WebP and AVIF. New uploads and imports do not generate placeholders for transparent images, including PNGs, so placeholder backgrounds do not show through transparent areas. Previously stored placeholders are not removed. EmDash uses that thumbnail for placeholder generation instead of decoding the full original when the upload path provides one. A client can also provide a thumbnail in the signed-upload confirmation request; see [`POST /_emdash/api/media/{id}/confirm`](/reference/rest-api/#upload-target-flow).
 
 ### `mediaProviders`
 
@@ -127,7 +147,7 @@ emdash({
 });
 ```
 
-Provider credentials are resolved at runtime. The empty configurations above use the default Cloudflare environment variables described in the [`cloudflareImages(config)`](#cloudflareimagesconfig) and [`cloudflareStream(config)`](#cloudflarestreamconfig) adapter sections. See [Media Library: Media providers](/guides/media-library/#media-providers) for binding and rendering setup.
+Provider credentials are resolved at runtime. The empty configurations above use the default Cloudflare environment variables described in the [`cloudflareImages(config)`](#cloudflareimagesconfig) and [`cloudflareStream(config)`](#cloudflarestreamconfig) adapter sections. See [Media Library: storage and providers](/guides/media-library/#configure-storage-and-providers) for the differences between storage-backed media and media from external providers.
 
 ### `objectCache`
 
@@ -284,7 +304,7 @@ emdash({
 });
 ```
 
-Pass the registry service URL as a string, or use an object when the site needs moderation sources or a release-age policy. The following example uses the object form:
+Pass the registry service URL as a string, or use an object when the site needs moderation sources or a release-age policy. In either form, use the service's final URL. The server does not follow redirects from the registry service, so plugin verification, installs, updates, update checks, and registry images fail when the URL redirects. The following example uses the object form:
 
 ```js title="astro.config.mjs"
 import { sandbox } from "@emdash-cms/cloudflare";
@@ -304,7 +324,7 @@ emdash({
 
 | Option                            | Type                   | Description                                                                                   |
 | --------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------- |
-| `aggregatorUrl`                   | `string`               | Base URL of the registry service. Use HTTPS in production.                                    |
+| `aggregatorUrl`                   | `string`               | Base URL of the registry service. Use HTTPS in production, and a URL that does not redirect.  |
 | `acceptLabelers`                  | `string`               | Optional comma-separated decentralized identifiers (DIDs) for moderation services accepted by the request. A DID is a stable Atmosphere account identifier. This setting cannot override the registry service's policy. |
 | `policy.minimumReleaseAge`        | `string \| number`     | Hold back releases newer than this age. Duration string (`"48h"`, `"7d"`) or seconds.          |
 | `policy.minimumReleaseAgeExclude` | `string[]`             | Publisher DIDs, or `<did>/<plugin-slug>` pairs, exempt from the holdback.                     |
@@ -386,7 +406,8 @@ Options for `access()`:
 | `defaultRole`    | `number`  | `30`                   | Role level for users not matched by `roleMapping` (see [User roles](/guides/authentication/#user-roles)) |
 | `syncRoles`      | `boolean` | `false`                | Re-apply `roleMapping` on every login instead of only at provisioning                        |
 | `syncName`       | `boolean` | `true`                 | Replace the user's name with the IdP name on every authenticated request. Set `false` to make names editable in the admin |
-| `roleMapping`    | `object`  | —                      | Map IdP group names to EmDash role levels; first match wins                                  |
+| `roleMapping`    | `object`  | —                      | Map IdP group names or GitHub `org/team` names to EmDash role levels; [first match wins](/guides/authentication/#role-mapping)                                  |
+| `matchGroupsBy`  | `"name"` \| `"id"` | `"name"`         | Compare `roleMapping` keys with group display names or group IDs. Use `"id"` when directory members can create groups. See [Matching groups by ID](/guides/authentication/#matching-groups-by-id) |
 
 <Aside>
 	When an auth adapter is configured it becomes the only auth method: passkeys are disabled.
@@ -413,7 +434,7 @@ Built-in providers:
 - `microsoft()` — reads `EMDASH_OAUTH_MICROSOFT_CLIENT_ID` / `EMDASH_OAUTH_MICROSOFT_CLIENT_SECRET` / `EMDASH_OAUTH_MICROSOFT_TENANT_ID` (or unprefixed fallbacks). Accepts `{ emailVerified }`. See [Microsoft](/guides/authentication/#microsoft).
 - `atproto()` — Atmosphere account login (Bluesky and the wider AT Protocol network). No env vars needed. Accepts `{ allowedDIDs, allowedHandles, defaultRole }`. See the [Atmosphere login guide](/guides/atmosphere-auth/).
 
-Third-party packages can register their own providers using the same `AuthProviderDescriptor` shape — see [Login Providers](/guides/authentication/#login-providers).
+Third-party packages can register their own providers using the same `AuthProviderDescriptor` shape — see [Build a provider](/guides/authentication/#build-a-provider).
 
 ### `mcp`
 
@@ -428,6 +449,27 @@ emdash({
 ```
 
 See [MCP Server Reference](/reference/mcp-server/) for token creation and client configuration.
+
+### `coEditing`
+
+**Optional.** Lets several people edit an entry in the admin at the same time. The default is `false`. Co-editing applies to collections with revision support, and runs on these hosts:
+
+- Node.js sites that use the `@astrojs/node` adapter, except in `node:cluster` workers. [Co-editing on Node.js](/deployment/nodejs/#co-editing) covers reverse proxies, several processes and shutdown.
+- Cloudflare Workers sites with the `EMDASH_ROOMS` Durable Object binding and the room classes exported from the Worker entry point. The Cloudflare templates include both; [Co-editing on Cloudflare](/deployment/cloudflare/#co-editing) shows the setup for an existing site.
+
+On other hosts, and on a Cloudflare site without the binding, the editor uses single-editor mode, where opening an entry takes an [edit lock](/guides/working-with-content/#edit-locks). [Edit with other people](/guides/working-with-content/#edit-with-other-people) describes what editors see.
+
+Set the option to `true` to turn co-editing on:
+
+```js
+emdash({
+	coEditing: true,
+});
+```
+
+The change takes effect when the site is rebuilt and deployed. Admin tabs opened before then use single-editor mode until they reload.
+
+When co-editing is turned off again, open editors save any unsaved edits as a recovery revision and continue in single-editor mode. On Node.js, EmDash then adds no `upgrade` listener to the site's server and doesn't handle `SIGTERM` or `SIGINT`. Edits that a room still holds unsaved stay in its storage until co-editing is on again, and are saved as a recovery revision when the room next drops its state.
 
 ### `siteUrl`
 
@@ -451,8 +493,6 @@ emdash({
 ```
 
 When `siteUrl` is not set in config, EmDash checks environment variables in order: `EMDASH_SITE_URL`, then `SITE_URL`. This is useful for container deployments where the public URL is set at runtime.
-
-Image optimization reads these environment variables at **build time**, because Astro records the allowed image origins in `image.remotePatterns` when `astro build` runs. If `EMDASH_SITE_URL` or `SITE_URL` is set only in the runtime environment, as on hosts that inject variables when the app starts, locally stored media is served unoptimized. Set the variable in the build environment as well, or set `siteUrl` in config.
 
 Setup fails with `SITE_URL_REQUIRED` on a non-loopback host when neither source is set. This prevents the first unauthenticated setup request from choosing the origin used in later authentication emails. A production build deployed to Cloudflare Workers is the exception: Cloudflare only routes requests for hostnames bound to the Worker, so setup records `https://` and the hostname it runs on. The same build served by `wrangler dev`, `astro preview`, or self-hosted workerd on a reachable address gets no such guarantee; set `siteUrl` or `EMDASH_SITE_URL` there first.
 
@@ -565,7 +605,17 @@ export default defineConfig({
 
 **Optional.** Headers to trust for client-IP resolution when running behind a reverse proxy you control. Used by auth rate limits (magic-link, signup, passkey, OAuth device flow, OAuth client registration) and the public comment endpoint.
 
-On Cloudflare the `cf` object attached to the request is used automatically — you normally do **not** need to set this. On self-hosted deployments behind nginx, Caddy, Traefik, Fly, Railway, or similar, set this to the header your proxy writes so rate limits can count requests per real client IP.
+On self-hosted deployments behind nginx, Caddy, Traefik, Fly, Railway, or similar, set this to the header your proxy writes so rate limits can count requests per real client IP.
+
+On Cloudflare, EmDash reads the client IP from the `CF-Connecting-IP` header, which Cloudflare's edge sets on every request it forwards, so you normally do **not** need to set this option. `CF-Connecting-IP` takes precedence over any trusted header. When a request reaches your Worker without it, for example through another proxy you control, EmDash does not read `X-Forwarded-For` unless you trust it. Without a trusted client IP, the authentication rate limits are skipped, public comment submissions share one rate-limit bucket, and all visitors count as one voter for comment reactions. To use the forwarded IP for those requests, trust the header explicitly:
+
+```js
+emdash({
+	trustedProxyHeaders: ["x-forwarded-for"],
+});
+```
+
+Rate limits and comment reactions count an IPv6 client by its /64 network, because one client can send from any address in that network. IPv4 clients are counted by address.
 
 The following example trusts the `x-real-ip` header set by nginx, Caddy, or Traefik:
 
@@ -615,7 +665,14 @@ emdash({
 | `number` (bytes) | Must be a positive finite integer |
 | omitted | Defaults to 50 MB |
 
-Uploads that exceed the configured limit are rejected with a `413 Payload Too Large` response on the direct upload path, or a `400 Validation Error` on the signed-URL path.
+Uploads that exceed the configured limit are rejected with a `413 Payload Too Large` response on the direct upload path, or a `400 Validation Error` on the signed-URL path. On the direct upload and media replacement paths, the limit covers the whole multipart request body, plus 64 KB for form fields and multipart framing. EmDash stops reading the body once it passes that size, including when the request has no `Content-Length` header.
+
+The same limit applies to files EmDash downloads from other servers:
+
+- **WordPress media import:** an attachment larger than `maxUploadSize` is listed as failed with "File exceeds the upload size limit". See [Media](/migration/from-wordpress/#media) in the WordPress migration guide.
+- **Remote images on Node:** with the [`images`](#images) endpoint on Node, a remote source image larger than `maxUploadSize` is not transformed, and the endpoint responds with `404`.
+
+To accept larger files in either case, raise `maxUploadSize`.
 
 ### `admin`
 
@@ -652,6 +709,8 @@ emdash({
 ```
 
 Hiding an area only removes the links to it. The pages, API routes, and permissions stay unchanged, so anyone with the URL and the required role can still open them.
+
+`hiddenNavItems` applies to every user. Each user can also hide and reorder the entries they see under **Settings > Sidebars**, as the [content guide](/guides/working-with-content/#arrange-the-sidebars) describes. Areas hidden by `hiddenNavItems` do not appear on that page.
 
 ### `updateCheck`
 
@@ -997,7 +1056,7 @@ emdash({
 });
 ```
 
-`teamDomain` is required. The adapter can read the application audience from `audience` or from the variable named by `audienceEnvVar`; it also accepts `autoProvision`, `defaultRole`, `syncRoles`, `syncName`, and `roleMapping`. The [`auth`](#auth) option documents their defaults, role behavior, and name sync.
+`teamDomain` is required. The adapter can read the application audience from `audience` or from the variable named by `audienceEnvVar`; it also accepts `autoProvision`, `defaultRole`, `syncRoles`, `syncName`, `roleMapping`, and `matchGroupsBy`. The [`auth`](#auth) option documents their defaults, role behavior, and name sync.
 
 ### `sandbox()`
 
@@ -1058,7 +1117,7 @@ Adds Cloudflare Stream for browsing, searching, uploading, deleting, and playing
 mediaProviders: [cloudflareStream({ controls: true })];
 ```
 
-See [Media Library: Media providers](/guides/media-library/#media-providers) for the required bindings and rendering components.
+See [Media Library: storage and providers](/guides/media-library/#configure-storage-and-providers) for the differences between storage-backed media and media from external providers.
 
 ## Live collections
 

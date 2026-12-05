@@ -1045,9 +1045,10 @@ function referenceTargets(
  * `$ref` into a collection further down resolves to nothing and is stored
  * verbatim.
  *
- * Depth-first, with the caller's order as the tie-break so an export without
- * references keeps the collection order it had. A cycle has no valid order;
- * the collections on it stay where they were rather than failing the export.
+ * Depth-first post-order, with the caller's order as the tie-break so an
+ * export without references keeps the collection order it had. A cycle has no
+ * valid order; the algorithm still terminates and emits a deterministic order
+ * rather than failing the export.
  */
 function orderByReferenceTargets(slugs: string[], targets: Map<string, Set<string>>): string[] {
 	const exported = new Set(slugs);
@@ -1391,6 +1392,49 @@ function toSeedMedia(
 	};
 }
 
+function exportNestedMedia(
+	value: unknown,
+	mediaMap: Map<string, MediaInfo>,
+	mediaCounter: { count: number },
+	isGalleryImage = false,
+): unknown {
+	if (Array.isArray(value)) {
+		return value.map((item) => exportNestedMedia(item, mediaMap, mediaCounter));
+	}
+	if (!value || typeof value !== "object") return value;
+
+	const record = value as Record<string, unknown>;
+	if (
+		typeof record.provider === "string" &&
+		typeof record.id === "string" &&
+		mediaMap.has(record.id)
+	) {
+		return toSeedMedia(record, mediaMap, mediaCounter);
+	}
+
+	const result: Record<string, unknown> = {};
+	for (const [key, nested] of Object.entries(record)) {
+		result[key] =
+			record._type === "gallery" && key === "images" && Array.isArray(nested)
+				? nested.map((image) => exportNestedMedia(image, mediaMap, mediaCounter, true))
+				: exportNestedMedia(nested, mediaMap, mediaCounter);
+	}
+	const asset = result.asset;
+	// Only image assets have their reference shape restored by the seed importer.
+	if (
+		(record._type === "image" || isGalleryImage) &&
+		asset &&
+		typeof asset === "object" &&
+		"_ref" in asset &&
+		typeof asset._ref === "string"
+	) {
+		result.asset = mediaMap.has(asset._ref)
+			? toSeedMedia({ id: asset._ref }, mediaMap, mediaCounter)
+			: asset;
+	}
+	return result;
+}
+
 /** Slugs of a repeater field's `image` sub-fields. */
 function repeaterImageSubFields(field: SeedField): Set<string> {
 	const subFields = field.validation?.subFields;
@@ -1440,7 +1484,7 @@ function processDataForExport(
 				for (const [subKey, subValue] of Object.entries(row)) {
 					exportedRow[subKey] = imageSubFields.has(subKey)
 						? toSeedMedia(subValue, mediaMap, mediaCounter)
-						: subValue;
+						: exportNestedMedia(subValue, mediaMap, mediaCounter);
 				}
 				return exportedRow;
 			});
@@ -1450,7 +1494,7 @@ function processDataForExport(
 			// against nothing on apply.
 			continue;
 		} else {
-			result[key] = value;
+			result[key] = exportNestedMedia(value, mediaMap, mediaCounter);
 		}
 	}
 

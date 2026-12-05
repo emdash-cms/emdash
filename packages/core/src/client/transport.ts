@@ -22,8 +22,51 @@ export interface TransportOptions {
 	interceptors?: Interceptor[];
 }
 
-function baseFetch(request: Request): Promise<Response> {
-	return globalThis.fetch(request);
+const MAX_REDIRECTS = 20;
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+
+/**
+ * Fetches a request, following redirects only while they stay on the
+ * request's origin. Requests carry credentials in headers and bodies, so a
+ * redirect to another origin, or one that would resend a body (307/308), is
+ * returned to the caller unfollowed.
+ */
+export async function fetchSameOrigin(request: Request): Promise<Response> {
+	let current = request;
+	for (let hops = 0; ; hops++) {
+		const response = await globalThis.fetch(current, { redirect: "manual" });
+		const location = response.headers.get("location");
+		if (!REDIRECT_STATUSES.has(response.status) || !location || hops >= MAX_REDIRECTS) {
+			return response;
+		}
+
+		const target = new URL(location, current.url);
+		if (target.origin !== new URL(current.url).origin) return response;
+
+		const switchToGet =
+			response.status === 303
+				? current.method !== "GET" && current.method !== "HEAD"
+				: (response.status === 301 || response.status === 302) && current.method === "POST";
+		if (!switchToGet && current.body) return response;
+
+		const headers = new Headers(current.headers);
+		if (switchToGet) {
+			for (const name of [
+				"content-type",
+				"content-length",
+				"content-encoding",
+				"content-language",
+			]) {
+				headers.delete(name);
+			}
+		}
+		await response.body?.cancel().catch(() => {});
+		current = new Request(target, {
+			method: switchToGet ? "GET" : current.method,
+			headers,
+			signal: current.signal,
+		});
+	}
 }
 
 /**
@@ -35,7 +78,7 @@ export function createTransport(options: TransportOptions = {}): {
 	const interceptors = options.interceptors ?? [];
 
 	// Build the chain once — interceptors don't change after construction
-	let chain: (request: Request) => Promise<Response> = baseFetch;
+	let chain: (request: Request) => Promise<Response> = fetchSameOrigin;
 	for (let i = interceptors.length - 1; i >= 0; i--) {
 		const interceptor = interceptors[i];
 		const next = chain;
@@ -90,11 +133,15 @@ export function tokenInterceptor(token: string): Interceptor {
  */
 export function devBypassInterceptor(baseUrl: string): Interceptor {
 	let sessionCookie: string | null = null;
-	let initializing: Promise<void> | null = null;
+	let initializing: Promise<Response | null> | null = null;
 
-	async function init(): Promise<void> {
+	async function init(): Promise<Response | null> {
 		const bypassUrl = new URL("/_emdash/api/auth/dev-bypass", baseUrl);
 		const res = await globalThis.fetch(bypassUrl, { redirect: "manual" });
+
+		if (res.status === 409) {
+			return res;
+		}
 
 		// Extract session cookie from Set-Cookie header
 		const setCookie = res.headers.get("set-cookie");
@@ -110,15 +157,21 @@ export function devBypassInterceptor(baseUrl: string): Interceptor {
 		if (res.body) {
 			await res.text().catch(() => {});
 		}
+		return null;
 	}
 
 	return async (request, next) => {
-		// Ensure we've initialized (only once, even with concurrent requests)
+		// Concurrent requests share the same authentication attempt.
 		if (!sessionCookie) {
 			if (!initializing) {
 				initializing = init();
 			}
-			await initializing;
+			const attempt = initializing;
+			const setupRequiredResponse = await attempt;
+			if (setupRequiredResponse) {
+				if (initializing === attempt) initializing = null;
+				return setupRequiredResponse.clone();
+			}
 		}
 
 		if (sessionCookie) {
@@ -142,8 +195,9 @@ export function refreshInterceptor(options: {
 	onTokenRefreshed?: (accessToken: string, refreshToken: string, expiresAt: string) => void;
 	fetch?: (request: Request) => Promise<Response>;
 }): Interceptor {
-	const send = options.fetch ?? baseFetch;
+	const send = options.fetch ?? fetchSameOrigin;
 	let refreshing: Promise<string | null> | null = null;
+	let accessToken: string | null = null;
 
 	async function refresh(): Promise<string | null> {
 		const res = await send(
@@ -186,10 +240,16 @@ export function refreshInterceptor(options: {
 			);
 		}
 
-		return tokenData.access_token;
+		accessToken = tokenData.access_token;
+		return accessToken;
 	}
 
 	return async (request, next) => {
+		if (accessToken) {
+			const headers = new Headers(request.headers);
+			headers.set("Authorization", `Bearer ${accessToken}`);
+			request = new Request(request, { headers });
+		}
 		// A request body can only be read once; clone before sending so the
 		// 401 retry has an unconsumed request to rebuild from.
 		const retryTemplate = request.body ? request.clone() : request;
@@ -197,14 +257,16 @@ export function refreshInterceptor(options: {
 		const response = await next(request);
 
 		if (response.status === 401) {
-			// Try to refresh
-			if (!refreshing) {
-				refreshing = refresh().finally(() => {
-					refreshing = null;
-				});
+			let newToken = accessToken;
+			// A delayed 401 may belong to a token another request already refreshed.
+			if (!newToken || request.headers.get("Authorization") === `Bearer ${newToken}`) {
+				if (!refreshing) {
+					refreshing = refresh().finally(() => {
+						refreshing = null;
+					});
+				}
+				newToken = await refreshing;
 			}
-
-			const newToken = await refreshing;
 			if (newToken) {
 				// Retry with new token
 				const headers = new Headers(retryTemplate.headers);
