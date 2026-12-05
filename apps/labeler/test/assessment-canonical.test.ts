@@ -84,6 +84,39 @@ describe("canonical assessment input", () => {
 		expect(canonical.text.some(({ ref }) => ref === "profile.sections.unrendered")).toBe(false);
 	});
 
+	it("checks anchors written as raw HTML in profile sections", async () => {
+		const verified = await verifyExactRegistryRecord(
+			{
+				async verifyExactRecord() {
+					return {
+						uri: PROFILE_URI,
+						cid: PROFILE_CID,
+						record: {
+							...PROFILE_RECORD,
+							sections: {
+								description:
+									'Read the <a href="https://user:password@example.org/">documentation</a>.',
+								installation:
+									"<div>\n<A title=\">\" HREF='https://user&#58;secret&commat;example.net/'>Install</A>\n</div>",
+							},
+						},
+						verification: "did-mst-signature" as const,
+					};
+				},
+			},
+			{ uri: PROFILE_URI, cid: PROFILE_CID, kind: "profile" },
+		);
+		const canonical = buildCanonicalAssessmentInput(verified);
+		const sectionLinks = checkModerationLinks(canonical.links).filter(({ ref }) =>
+			ref.startsWith("profile.sections."),
+		);
+
+		expect(sectionLinks).toMatchObject([
+			{ ref: "profile.sections.description.links[0]", issues: ["embedded-credentials"] },
+			{ ref: "profile.sections.installation.links[0]", issues: ["embedded-credentials"] },
+		]);
+	});
+
 	it("projects release descriptors without package, SBOM, provenance, or source content", async () => {
 		const checksum = await computeMultihash(PNG_BYTES);
 		if (!checksum.success) throw new Error("test checksum could not be computed");
