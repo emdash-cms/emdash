@@ -127,6 +127,13 @@ export const LOCALES: LocaleDefinition[] = [
 		dir: "rtl",
 		dateLocale: () => import("react-day-picker/locale/fa-IR").then((m) => m.faIR),
 	},
+	// Finnish
+	{
+		code: "fi",
+		label: "Suomi",
+		enabled: false,
+		dateLocale: () => import("react-day-picker/locale/fi").then((m) => m.fi),
+	},
 	// French
 	{
 		code: "fr",

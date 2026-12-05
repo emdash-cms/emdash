@@ -242,6 +242,19 @@ describe("redirect middleware — issue #808", () => {
 		expect(redirect).not.toHaveBeenCalled();
 		expect(next).toHaveBeenCalledTimes(1);
 	});
+
+	it("does not intercept /_emdash routes under an Astro base", async () => {
+		vi.stubEnv("BASE_URL", "/cms/");
+		const { context, redirect } = buildContext({ pathname: "/cms/_emdash/api/missing" });
+
+		const next = vi.fn(async () => new Response("not found", { status: 404 }));
+		await runMiddleware(context, next);
+
+		vi.unstubAllEnvs();
+		expect(getDbMock).not.toHaveBeenCalled();
+		expect(redirect).not.toHaveBeenCalled();
+		expect(next).toHaveBeenCalledTimes(1);
+	});
 });
 
 describe("redirect middleware — 404 logging attributes misses to the requested path", () => {
@@ -856,6 +869,86 @@ describe("redirect middleware — responses the route cache stores", () => {
 
 		expect(response.status).toBe(200);
 		expect(await response.text()).toBe("page");
+	});
+
+	it.each(["/page", "/rss.xml"])(
+		"loads cold redirect and settings state only once before storing %s",
+		async (pathname) => {
+			const cache = storingRouteCache();
+			const { context } = buildContext({ pathname, cache });
+			const response = await runMiddleware(context, storedPage(cache));
+
+			expect(response.status).toBe(200);
+			expect(await response.text()).toBe("page");
+			expect(selects).toBe(1);
+			expect(cache.set).not.toHaveBeenCalledWith(false);
+		},
+	);
+
+	it("does not recheck a cold redirect match before serving a cacheable redirect", async () => {
+		await repo.create({ source: "/page", destination: "/moved", type: 301 });
+		await publishRedirectArtifacts(db);
+		const cache = storingRouteCache({ maxAge: 300 });
+		const { context } = buildContext({ pathname: "/page", cache });
+		const next = vi.fn(async () => new Response("page"));
+
+		const response = await runMiddleware(context, next);
+
+		expect(response.status).toBe(301);
+		expect(response.headers.get("Location")).toBe("/moved");
+		expect(next).not.toHaveBeenCalled();
+		expect(selects).toBe(1);
+	});
+
+	it("does not reload cold fallback rules before storing a page", async () => {
+		await repo.create({ source: "/elsewhere", destination: "/moved", type: 301 });
+		const findAllEnabled = vi.spyOn(RedirectRepository.prototype, "findAllEnabled");
+		try {
+			const cache = storingRouteCache();
+			const { context } = buildContext({ pathname: "/page", cache });
+			const response = await runMiddleware(context, storedPage(cache));
+
+			expect(response.status).toBe(200);
+			expect(findAllEnabled).toHaveBeenCalledTimes(1);
+			expect(cache.set).not.toHaveBeenCalledWith(false);
+		} finally {
+			await waitForDeferredTasks();
+			findAllEnabled.mockRestore();
+		}
+	});
+
+	it("checks settings separately for a request sharing a cold in-flight load", async () => {
+		const firstCache = storingRouteCache();
+		const secondCache = storingRouteCache();
+		const first = buildContext({ pathname: "/first", cache: firstCache });
+		const second = buildContext({ pathname: "/second", cache: secondCache });
+
+		const responses = await Promise.all([
+			runMiddleware(first.context, storedPage(firstCache)),
+			runMiddleware(second.context, storedPage(secondCache)),
+		]);
+
+		expect(responses.map((response) => response.status)).toEqual([200, 200]);
+		expect(selects).toBe(2);
+		expect(firstCache.set).not.toHaveBeenCalledWith(false);
+		expect(secondCache.set).not.toHaveBeenCalledWith(false);
+	});
+
+	it("does not cache a cold page when the settings version is unavailable", async () => {
+		await db.schema.dropTable("_emdash_redirect_generation_artifacts").execute();
+		const findAllEnabled = vi.spyOn(RedirectRepository.prototype, "findAllEnabled");
+		try {
+			const cache = storingRouteCache();
+			const { context } = buildContext({ pathname: "/page", cache });
+			const response = await runMiddleware(context, storedPage(cache));
+
+			expect(response.status).toBe(200);
+			expect(findAllEnabled).toHaveBeenCalledTimes(1);
+			expect(cache.set).toHaveBeenCalledWith(false);
+			expect(cache.options).toEqual({ tags: [] });
+		} finally {
+			findAllEnabled.mockRestore();
+		}
 	});
 
 	it("checks current rules with one read before a render is stored", async () => {

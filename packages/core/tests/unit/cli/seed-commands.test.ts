@@ -306,6 +306,18 @@ describe("CLI Seed Commands", () => {
 			});
 		});
 
+		it("validates structure without checking excluded content", async () => {
+			const input = structuredClone(seed);
+			input.content!.posts![0]!.data.title = 123;
+			const seedPath = join(tempDir, "excluded-content.json");
+			const dbPath = join(tempDir, "excluded-content.db");
+			await writeFile(seedPath, JSON.stringify(input));
+			await runCommand(seedCommand, {
+				rawArgs: [seedPath, "--cwd", tempDir, "--database", dbPath, "--validate", "--no-content"],
+			});
+			await expect(readFile(dbPath)).rejects.toMatchObject({ code: "ENOENT" });
+		});
+
 		it("does not claim ownership or apply schema when content validation fails", async () => {
 			const dbPath = join(tempDir, "invalid.db");
 			const seedPath = join(tempDir, "invalid-seed.json");

@@ -1,3 +1,5 @@
+import { devServer } from "virtual:emdash/build";
+
 /**
  * Choose the env object OAuth provider credentials are read from.
  *
@@ -21,15 +23,15 @@ export function resolveOAuthEnv(
  * Read OAuth credentials for the current adapter.
  *
  * `virtual:emdash/env` is the Worker env on Cloudflare and `undefined` on
- * Node. Production reads `process.env` only. Build-time `import.meta.env`
- * is a dev fallback for values `astro dev` loaded from `.env`.
+ * Node. Built output reads `process.env` only. Build-time `import.meta.env`
+ * is a fallback under `astro dev` for values it loaded from `.env`.
  */
 export async function getOAuthEnv(): Promise<Record<string, unknown>> {
 	const { env: platformEnv } = await import("virtual:emdash/env");
 	return resolveOAuthEnv(
 		platformEnv,
 		typeof process !== "undefined" ? process.env : undefined,
-		import.meta.env.DEV ? import.meta.env : {},
-		import.meta.env.DEV,
+		import.meta.env.DEV && devServer ? import.meta.env : {},
+		import.meta.env.DEV && devServer,
 	);
 }

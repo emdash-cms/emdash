@@ -24,6 +24,8 @@ import type { Editor } from "@tiptap/core";
 import type { Transaction } from "@tiptap/pm/state";
 import * as React from "react";
 
+import { EDITORIAL_HIGHLIGHT } from "./editorial-highlight.js";
+
 export const EDITORIAL_EVENTS = {
 	/** Editor → toolbar: `{ collection, id, field, element }` once the editor is on the page. */
 	ready: "emdash:inline-editor-ready",
@@ -422,7 +424,7 @@ export function useInlineEditorialComments({
 /** The admin editor's highlight rules, scoped to the inline editor and drawn in the site's text colour. */
 export const INLINE_EDITORIAL_STYLES = `
 	.emdash-inline-editor {
-		--emdash-editorial-line: color-mix(in oklab, currentColor 55%, transparent);
+		--emdash-editorial-line: ${EDITORIAL_HIGHLIGHT.line};
 	}
 	.emdash-inline-editor .emdash-editorial-text {
 		text-decoration-line: underline;
@@ -436,11 +438,11 @@ export const INLINE_EDITORIAL_STYLES = `
 	.emdash-inline-editor .emdash-editorial-text:is(.emdash-editorial-hover, .emdash-editorial-active) {
 		text-decoration-style: solid;
 		text-decoration-color: currentColor;
-		background-color: color-mix(in oklab, currentColor 8%, transparent);
-		border-radius: 2px;
+		background-color: ${EDITORIAL_HIGHLIGHT.wash};
+		border-radius: ${EDITORIAL_HIGHLIGHT.radius};
 	}
 	.emdash-inline-editor .emdash-editorial-text.emdash-editorial-active {
-		background-color: color-mix(in oklab, currentColor 15%, transparent);
+		background-color: ${EDITORIAL_HIGHLIGHT.activeWash};
 	}
 	.emdash-inline-editor .emdash-editorial-block {
 		position: relative;
@@ -457,5 +459,15 @@ export const INLINE_EDITORIAL_STYLES = `
 	}
 	.emdash-inline-editor .emdash-editorial-block.emdash-editorial-active::before {
 		background-color: currentColor;
+	}
+	/* Forced colours drop the washes, so the open thread's text takes the system mark colours. */
+	@media (forced-colors: active) {
+		.emdash-inline-editor .emdash-editorial-text.emdash-editorial-active {
+			background-color: Mark;
+			color: MarkText;
+		}
+		.emdash-inline-editor .emdash-editorial-block::before {
+			background-color: CanvasText;
+		}
 	}
 `;

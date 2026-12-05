@@ -19,6 +19,7 @@ import type { APIContext } from "astro";
 import { defineMiddleware } from "astro:middleware";
 
 import { after } from "../../after.js";
+import { stripBasePath } from "../../api/public-url.js";
 import { RedirectRepository } from "../../database/repositories/redirect.js";
 import { getDb } from "../../loader.js";
 import { createRedirectSource } from "../../redirects/artifacts.js";
@@ -123,7 +124,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	const { pathname } = context.url;
 
 	// Skip internal paths before loading redirect rules.
-	if (SKIP_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+	const skipPath = stripBasePath(pathname);
+	if (SKIP_PREFIXES.some((prefix) => skipPath.startsWith(prefix))) {
 		return next();
 	}
 	const isFilePath = FILE_EXTENSION.test(pathname);
@@ -212,8 +214,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			// A response the route cache stores is served to every visitor until it
 			// is purged, so before one is returned the rules are verified current.
 			cached = await loadCachedRedirects(source);
+			// A cold load already observes redirect and settings state. A caller
+			// sharing another request's in-flight load has no settings observation.
+			verified = currentSettingsVersion !== undefined;
 			match = matchRedirect(cached, pathname, !isFilePath);
-			if (match && routeCacheStores(routeCache)) {
+			if (!verified && match && routeCacheStores(routeCache)) {
 				cached = await loadCachedRedirects(source, { verify: true });
 				verified = true;
 				match = matchRedirect(cached, pathname, !isFilePath);

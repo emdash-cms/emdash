@@ -10,7 +10,7 @@ import { defineMiddleware } from "astro:middleware";
 import type { Kysely } from "kysely";
 // Import from virtual modules (populated by integration at build time)
 // @ts-ignore - virtual module
-import { buildTime as virtualBuildTime } from "virtual:emdash/build";
+import { devServer, buildTime as virtualBuildTime } from "virtual:emdash/build";
 // @ts-ignore - virtual module
 import virtualConfig from "virtual:emdash/config";
 // @ts-ignore - virtual module
@@ -37,6 +37,7 @@ import { createStorage as virtualCreateStorage } from "virtual:emdash/storage";
 
 import { after } from "../after.js";
 import { apiError } from "../api/error.js";
+import { stripBasePath } from "../api/public-url.js";
 import { EmDashConfigurationError } from "../config/errors.js";
 import {
 	createRecorder,
@@ -612,8 +613,6 @@ function pushMetricsTimings(
 	}
 }
 
-const TRAILING_SLASH_RE = /\/$/;
-
 /** Public routes that require the runtime (sitemap, robots.txt, etc.) */
 const PUBLIC_RUNTIME_ROUTES = new Set(["/sitemap.xml", "/robots.txt"]);
 const SITEMAP_COLLECTION_RE = /^\/sitemap-([^/]+)\.xml$/;
@@ -626,6 +625,11 @@ function isCollectionSitemapPath(pathname: string): boolean {
 
 function isImageEndpointRequest(context: APIContext): boolean {
 	const route = virtualConfig?.imageEndpointRoute;
+	return typeof route === "string" && context.routePattern === route;
+}
+
+function isImageRouteRequest(context: APIContext): boolean {
+	const route = virtualConfig?.imageRoute;
 	return typeof route === "string" && context.routePattern === route;
 }
 
@@ -750,6 +754,12 @@ const UNSHARED_CACHE_CONTROL_RE = /\b(?:private|no-store)\b/i;
  * signed-in user or marked private by the route itself. Opting them out of the
  * route cache keeps the shared edge cache from serving them to anyone else.
  *
+ * The route cache keys entries by URL alone and ignores request headers, so a
+ * 304, which answers the validator one request sent, would be replayed to
+ * visitors who hold no copy. The image endpoint's other non-200 answers (a
+ * missing source, a failed or refused transform) are not cached either,
+ * whichever endpoint serves the route.
+ *
  * Must run after next(): the route and its layout call `cache.set()` while
  * rendering, which turns caching back on.
  */
@@ -757,6 +767,8 @@ function keepUnsharedResponsesOutOfRouteCache(context: APIContext, response: Res
 	if (!context.cache?.enabled) return;
 	if (
 		context.locals.user ||
+		response.status === 304 ||
+		(response.status !== 200 && isImageRouteRequest(context)) ||
 		UNSHARED_CACHE_CONTROL_RE.test(response.headers.get("Cache-Control") ?? "")
 	) {
 		context.cache.set(false);
@@ -775,12 +787,10 @@ type RenderLocals = App.Locals & {
 
 function getPublicPageSignals(context: APIContext) {
 	const { url, cookies } = context;
-	const base = import.meta.env.BASE_URL.replace(TRAILING_SLASH_RE, "");
-	const publicPath =
-		base && url.pathname.startsWith(`${base}/`) ? url.pathname.slice(base.length) : url.pathname;
+	const publicPath = stripBasePath(url.pathname);
 	return {
 		publicPath,
-		isEmDashRoute: url.pathname.startsWith("/_emdash"),
+		isEmDashRoute: publicPath.startsWith("/_emdash"),
 		isPublicRuntimeRoute:
 			PUBLIC_RUNTIME_ROUTES.has(publicPath) || isCollectionSitemapPath(publicPath),
 		hasEditCookie: !context.isPrerendered && cookies.get("emdash-edit-mode")?.value === "true",
@@ -1098,6 +1108,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				const ctx = parent
 					? { ...parent, db: anonScoped.db, deferredTasks }
 					: { editMode: false, db: anonScoped.db, metrics, deferredTasks };
+				// Establish freshness before prefetch so request-context middleware
+				// reuses this same request-cache scope for the page and its rewrites.
+				if (virtualConfig?.objectCacheEnabled && context.cache?.enabled) {
+					ctx.routeCacheFill = true;
+				}
 				// Eagerly warm site-global layout data (menus, widget areas,
 				// taxonomy terms, settings) concurrently so the layout's
 				// per-component reads overlap into ~one wall-clock round trip and
@@ -1326,7 +1341,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 					return migrationRequiredResponse();
 				}
 				console.error("EmDash middleware error:", error);
-				const configurationError = runtimeConfigurationErrorResponse(error, url.pathname);
+				const configurationError = runtimeConfigurationErrorResponse(error, publicPath);
 				if (configurationError) return configurationError;
 			}
 
@@ -1370,9 +1385,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				pushMetricsTimings(timings, metrics);
 				// Some API routes give the same answer whether or not a record
 				// exists; query counts and durations would differ, so API
-				// responses only carry timings in dev.
+				// responses only carry timings under `astro dev`.
 				const isApiRoute = publicPath.startsWith("/_emdash/api");
-				const exposedTimings = import.meta.env.DEV || !isApiRoute ? timings : undefined;
+				const exposedTimings =
+					(import.meta.env.DEV && devServer) || !isApiRoute ? timings : undefined;
 				// Server-Timing only sees pre-stream queries; the stream-end
 				// wrapper (instrumentation-gated, no-op otherwise) emits the
 				// final counters once the body finishes streaming.

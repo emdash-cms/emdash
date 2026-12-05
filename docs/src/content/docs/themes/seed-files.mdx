@@ -620,12 +620,11 @@ Localized taxonomies, terms, menus, menu items, and content use seed-local `id` 
 
 ## Apply a seed programmatically
 
-`applySeed()` and `validateSeed()` are exported from `emdash/seed`. The following helper validates before applying:
+`applySeed()` and `validateSeed()` are exported from `emdash/seed`. Application already performs structural and database-aware content validation before seed writes, so a helper can call it directly:
 
 ```ts title="src/apply-project-seed.ts"
 import {
   applySeed,
-  validateSeed,
   type SeedApplyOptions,
   type SeedFile,
 } from "emdash/seed";
@@ -637,11 +636,6 @@ export async function applyProjectSeed(
   seed: SeedFile,
   options: SeedApplyOptions,
 ) {
-  const validation = validateSeed(seed);
-  if (!validation.valid) {
-    throw new Error(validation.errors.join("\n"));
-  }
-
   return applySeed(db, seed, options);
 }
 ```
@@ -691,9 +685,9 @@ Some conditions are warnings rather than errors. Examples include a taxonomy wit
 
 For collections declared in the seed, `validateSeed()` also checks content `data` against the same field rules as the content API: required values, types, numeric and string bounds, select options, and unknown fields. Errors identify the entry and field, such as `content.items[0].data.year`. Content-only seeds have no field definitions to check during standalone validation.
 
-When `includeContent: true`, `applySeed()` checks all supplied content entries against the effective collection fields, including existing database fields, before writing seed data. This includes entries that conflict handling would skip; invalid supplied content rejects the entire seed. With `onConflict: "skip"`, existing collection definitions take precedence; with `"update"`, declared fields override existing fields and omitted fields remain. Updates to existing entries may omit required fields that are not being changed, like content API updates; new entries must supply required values. Field validation failures reject the seed before settings, schema, media, or content writes. Setup endpoints return HTTP 400 `INVALID_SEED` with the offending field paths. Correct invalid values in existing seeds before reapplying them.
+When `includeContent: true`, `applySeed()` checks all supplied content entries against the effective collection fields, including existing database fields, before writing seed data. This includes entries that conflict handling would skip, including trashed matches. Skipped entries are checked as complete entries; invalid supplied content rejects the entire seed. With `onConflict: "skip"`, existing collection definitions take precedence; with `"update"`, declared fields override existing fields and omitted fields remain. Updates to existing entries may omit required fields that are not being changed, like content API updates; new entries must supply required values. Field validation failures reject the seed before settings, schema, media, or content writes. Setup endpoints return HTTP 400 `INVALID_SEED` with the offending field paths. Correct invalid values in existing seeds before reapplying them.
 
-`emdash seed` uses this database-aware validation when applying content. `--validate` does not open a database, so it checks the declared schema and requires complete entries. Schema-only application skips content field checks. Call `validateSeed(seed, { validateContent: false })` to perform structural validation without checking content field values.
+`emdash seed` uses this database-aware validation when applying content. `--validate` does not open a database, so it checks the declared schema and requires complete entries. Combine it with `--no-content` to check only seed structure. Schema-only application skips content field checks. Call `validateSeed(seed, { validateContent: false })` to perform structural validation without checking content field values.
 
 Validation does not deeply check site settings, field `validation`, field `options`, arbitrary Portable Text blocks, component widget props, `$ref:` targets in content data, or remote `$media` availability. A valid seed can still fail during schema creation, block normalization, reference resolution, network download, or storage upload.
 

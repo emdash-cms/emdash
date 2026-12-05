@@ -7,11 +7,15 @@ import { memoryMediaRequests } from "../../utils/media-route-cache.js";
 const transform = vi.fn();
 let configuredService: typeof sharpService | undefined;
 const imageConfig = vi.hoisted(() => ({
+	domains: [] as string[],
+	remotePatterns: [{ protocol: "https", hostname: "cdn.example.com" }],
 	dangerouslyProcessSVG: true,
 	assetQueryParams: undefined as URLSearchParams | undefined,
 	service: { entrypoint: "astro/assets/services/sharp", config: {} },
 }));
-const virtualConfig = vi.hoisted(() => ({}) as { routeCacheProvider?: string });
+const virtualConfig = vi.hoisted(
+	() => ({}) as { routeCacheProvider?: string; siteUrl?: string; maxUploadSize?: number },
+);
 
 vi.mock("virtual:emdash/config", () => ({ default: virtualConfig }));
 
@@ -23,6 +27,7 @@ vi.mock("astro:assets", () => ({
 				parseURL: vi.fn((url: URL, _config: unknown) =>
 					url.searchParams.has("w")
 						? {
+								src: url.searchParams.get("href"),
 								width: 150,
 								height: 150,
 								format: "webp",
@@ -35,12 +40,19 @@ vi.mock("astro:assets", () => ({
 	imageConfig,
 }));
 
-vi.mock("astro/assets/endpoint/generic", () => ({
-	GET: vi.fn(() => Promise.resolve(new Response("generic", { status: 200 }))),
+const stockGET = vi.hoisted(() => vi.fn());
+const stockEndpoint = vi.hoisted(() => ({ localImagesFromDisk: true }));
+
+vi.mock("virtual:emdash/stock-image-endpoint", () => ({
+	GET: stockGET,
+	get localImagesFromDisk() {
+		return stockEndpoint.localImagesFromDisk;
+	},
 }));
 
 import { GET } from "../../../src/astro/image-endpoint.js";
 import { MUTABLE_MEDIA_CACHE_CONTROL } from "../../../src/media/image-endpoint.js";
+import { acquireTransformSlot } from "../../../src/media/transform-limiter.js";
 
 function routeCache() {
 	return { enabled: true, set: vi.fn() };
@@ -83,6 +95,8 @@ describe("GET /_image over EmDash media", () => {
 		imageConfig.assetQueryParams = undefined;
 		imageConfig.service.entrypoint = "astro/assets/services/sharp";
 		delete virtualConfig.routeCacheProvider;
+		stockGET.mockReset();
+		stockGET.mockImplementation(() => Promise.resolve(new Response("stock", { status: 200 })));
 	});
 
 	it("serves a transformed image with weak validators", async () => {
@@ -286,13 +300,13 @@ describe("GET /_image over EmDash media", () => {
 		expect(new Uint8Array(await response.arrayBuffer())).toEqual(new Uint8Array([4, 5, 6]));
 	});
 
-	it("leaves non-EmDash images to Astro's endpoint without redirecting", async () => {
+	it("leaves non-EmDash images to the endpoint it replaced without redirecting", async () => {
 		const request = new Request("http://localhost/_image?w=150&href=%2F_astro%2Flogo.png&v=2");
 
 		const response = await GET(buildContext(request, { download: pngDownload() }));
 
 		expect(response.status).toBe(200);
-		expect(await response.text()).toBe("generic");
+		expect(await response.text()).toBe("stock");
 	});
 
 	it("does not cache a failed transform", async () => {
@@ -353,6 +367,21 @@ describe("GET /_image over EmDash media", () => {
 			expect(response.headers.get("X-Astro-Cache")).not.toBe("HIT");
 		},
 	);
+
+	it("labels AVIF output from the image service as AVIF", async () => {
+		configuredService = sharpService;
+		const request = new Request(
+			"http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fred.svg&w=8&f=avif",
+		);
+
+		const response = await GET(buildContext(request, { download: rasterSource() }));
+
+		expect(response.status).toBe(200);
+		expect(response.headers.get("Content-Type")).toBe("image/avif");
+		expect(response.headers.get("Content-Disposition")).toBeNull();
+		const bytes = new Uint8Array(await response.arrayBuffer());
+		expect(new TextDecoder().decode(bytes.subarray(4, 12))).toBe("ftypavif");
+	});
 
 	it("revalidates a transformed image after the first request with the memory provider", async () => {
 		virtualConfig.routeCacheProvider = "memory";
@@ -466,10 +495,328 @@ describe("GET /_image over EmDash media", () => {
 		expect(new Uint8Array(await response.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
 		expect(logger.warn).toHaveBeenCalledWith("could not optimize");
 	});
+
+	it("serves a source the service passes through with the stored-media headers", async () => {
+		const svg = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>');
+		const download = vi.fn().mockResolvedValue({
+			body: new Response(svg).body,
+			contentType: "image/svg+xml",
+			size: svg.length,
+			lastModified: new Date("2026-01-15T12:00:00.000Z"),
+		});
+		transform.mockImplementationOnce((data: Uint8Array) =>
+			Promise.resolve({ data, format: "svg" }),
+		);
+		const request = new Request(
+			"http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.svg&w=150",
+		);
+
+		const response = await GET(buildContext(request, { download }));
+
+		expect(response.status).toBe(200);
+		expect(new Uint8Array(await response.arrayBuffer())).toEqual(svg);
+		expect(response.headers.get("Content-Type")).toBe("image/svg+xml");
+		expect(response.headers.get("Content-Security-Policy")).toContain("sandbox");
+		expect(response.headers.get("Content-Disposition")).toBe("attachment");
+		expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+	});
+	it("does not confirm a cached SVG with the validator a raster transform has", async () => {
+		const source = (contentType: string) =>
+			vi.fn(async () => ({
+				body: new Response(new Uint8Array([1, 2, 3])).body,
+				contentType,
+				size: 3,
+				lastModified: new Date("2026-01-15T12:00:00.000Z"),
+			}));
+		transform.mockImplementation((data: Uint8Array) => Promise.resolve({ data, format: "svg" }));
+		const url = "http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey&w=150";
+		const raster = await GET(buildContext(new Request(url), { download: source("image/png") }));
+		const etag = raster.headers.get("ETag")!;
+
+		const revalidated = await GET(
+			buildContext(new Request(url, { headers: { "If-None-Match": etag } }), {
+				download: source("image/svg+xml"),
+			}),
+		);
+
+		expect(revalidated.status).toBe(200);
+		expect(revalidated.headers.get("Content-Disposition")).toBe("attachment");
+		expect(revalidated.headers.get("ETag")).not.toBe(etag);
+	});
+
+	it("refreshes a cached original SVG revalidated by date with the current headers", async () => {
+		const lastModified = new Date("2026-01-15T12:00:00.000Z");
+		const download = vi.fn(async () => ({
+			body: new Response("<svg/>").body,
+			contentType: "image/svg+xml",
+			size: 6,
+			lastModified,
+		}));
+		const url = "http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.svg";
+		const etag = (await GET(buildContext(new Request(url), { download }))).headers.get("ETag")!;
+
+		const byDate = await GET(
+			buildContext(
+				new Request(url, { headers: { "If-Modified-Since": lastModified.toUTCString() } }),
+				{ download },
+			),
+		);
+		const byEtag = await GET(
+			buildContext(new Request(url, { headers: { "If-None-Match": etag } }), { download }),
+		);
+
+		expect(transform).not.toHaveBeenCalled();
+		expect(byDate.status).toBe(200);
+		expect(await byDate.text()).toBe("<svg/>");
+		expect(byDate.headers.get("Content-Disposition")).toBe("attachment");
+		expect(byDate.headers.get("Content-Security-Policy")).toContain("sandbox");
+		expect(byDate.headers.get("X-Content-Type-Options")).toBe("nosniff");
+		expect(byEtag.status).toBe(304);
+	});
+
+	it("confirms an SVG rendition by its ETag only, not by date", async () => {
+		const lastModified = new Date("2026-01-15T12:00:00.000Z");
+		const download = vi.fn(async () => ({
+			body: new Response("<svg/>").body,
+			contentType: "image/svg+xml",
+			size: 6,
+			lastModified,
+		}));
+		transform.mockImplementation((data: Uint8Array) => Promise.resolve({ data, format: "svg" }));
+		const url = "http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.svg&w=150";
+		const first = await GET(buildContext(new Request(url), { download }));
+		const etag = first.headers.get("ETag")!;
+
+		const byDate = await GET(
+			buildContext(
+				new Request(url, { headers: { "If-Modified-Since": lastModified.toUTCString() } }),
+				{ download },
+			),
+		);
+		const byEtag = await GET(
+			buildContext(new Request(url, { headers: { "If-None-Match": etag } }), { download }),
+		);
+
+		expect(byDate.status).toBe(200);
+		expect(byDate.headers.get("Content-Disposition")).toBe("attachment");
+		expect(byEtag.status).toBe(304);
+	});
+});
+
+describe("GET /_image under load", () => {
+	beforeEach(() => {
+		transform.mockReset();
+		configuredService = undefined;
+	});
+
+	it("serves the original when a requested dimension is out of range", async () => {
+		configuredService = {
+			...sharpService,
+			parseURL: () => ({ src: "key.png", width: 40_000, format: "webp" }),
+			transform,
+		};
+		const request = new Request(
+			"http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.png&w=40000",
+		);
+
+		const response = await GET(buildContext(request, { download: pngDownload() }));
+
+		expect(response.status).toBe(200);
+		expect(new Uint8Array(await response.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+		expect(transform).not.toHaveBeenCalled();
+	});
+
+	it("runs a bounded number of transforms at once and turns away a full queue", async () => {
+		let running = 0;
+		let peak = 0;
+		const finish: Array<() => void> = [];
+		transform.mockImplementation(async () => {
+			running++;
+			peak = Math.max(peak, running);
+			await new Promise<void>((resolve) => finish.push(resolve));
+			running--;
+			return { data: new Uint8Array([4, 5, 6]), format: "webp" };
+		});
+		const send = async (width: number) =>
+			GET(
+				buildContext(
+					new Request(
+						`http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.png&w=${width}`,
+					),
+					{ download: pngDownload() },
+				),
+			);
+
+		const responses = Array.from({ length: 120 }, (_, i) => send(i + 1));
+		const drain = setInterval(() => finish.splice(0).forEach((done) => done()), 1);
+		const statuses = (await Promise.all(responses)).map((response) => response.status);
+		clearInterval(drain);
+
+		expect(peak).toBeGreaterThan(0);
+		expect(peak).toBeLessThan(10);
+		expect(statuses.filter((status) => status === 503).length).toBeGreaterThan(0);
+		expect(statuses.every((status) => status === 200 || status === 503)).toBe(true);
+	});
+	it("opens a storage download only for a request that holds a transform slot", async () => {
+		const finish: Array<() => void> = [];
+		transform.mockImplementation(async () => {
+			await new Promise<void>((resolve) => finish.push(resolve));
+			return { data: new Uint8Array([4, 5, 6]), format: "webp" };
+		});
+		const download = vi.fn(async () => ({
+			body: new Response(new Uint8Array([1, 2, 3])).body,
+			contentType: "image/png",
+			size: 3,
+			lastModified: new Date("2026-01-15T12:00:00.000Z"),
+		}));
+		const responses = Array.from({ length: 20 }, async (_, i) =>
+			GET(
+				buildContext(
+					new Request(
+						`http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.png&w=${i + 1}`,
+					),
+					{ download },
+				),
+			),
+		);
+		await vi.waitFor(() => expect(finish.length).toBeGreaterThan(0));
+		await new Promise((resolve) => setTimeout(resolve, 5));
+		const openedWhileBlocked = download.mock.calls.length;
+
+		const drain = setInterval(() => finish.splice(0).forEach((done) => done()), 1);
+		await Promise.all(responses);
+		clearInterval(drain);
+
+		expect(openedWhileBlocked).toBeLessThan(10);
+		expect(download).toHaveBeenCalledTimes(20);
+	});
+
+	it("answers a revalidation while every slot is taken and the queue is full", async () => {
+		const finish: Array<() => void> = [];
+		transform.mockImplementation(async () => {
+			await new Promise<void>((resolve) => finish.push(resolve));
+			return { data: new Uint8Array([4, 5, 6]), format: "webp" };
+		});
+		const cancelled = vi.fn();
+		const download = vi.fn(async () => ({
+			body: new ReadableStream<Uint8Array>({
+				start(controller) {
+					controller.enqueue(new Uint8Array([1, 2, 3]));
+					controller.close();
+				},
+				cancel: cancelled,
+			}),
+			contentType: "image/png",
+			size: 3,
+			lastModified: new Date("2026-01-15T12:00:00.000Z"),
+		}));
+		const send = async (width: number, headers?: Record<string, string>) =>
+			GET(
+				buildContext(
+					new Request(
+						`http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.png&w=${width}`,
+						{ headers },
+					),
+					{ download },
+				),
+			);
+		const drain = setInterval(() => finish.splice(0).forEach((done) => done()), 1);
+		const etag = (await send(1)).headers.get("ETag")!;
+		clearInterval(drain);
+
+		const busy = Array.from({ length: 120 }, async (_, i) => send(i + 2));
+		await vi.waitFor(() => expect(finish.length).toBeGreaterThan(0));
+		const fresh = await send(1, { "If-None-Match": etag });
+		const downloadsBefore = download.mock.calls.length;
+		cancelled.mockClear();
+		const stale = await send(1, { "If-None-Match": 'W/"made-up"' });
+
+		expect(fresh.status).toBe(304);
+		expect(stale.status).toBe(503);
+		expect(download.mock.calls.length).toBe(downloadsBefore + 1);
+		expect(cancelled).toHaveBeenCalledOnce();
+
+		const drainRest = setInterval(() => finish.splice(0).forEach((done) => done()), 1);
+		await Promise.all(busy);
+		clearInterval(drainRest);
+	});
+
+	it("bounds requests delegated to the replaced endpoint and turns away a full queue", async () => {
+		let running = 0;
+		let peak = 0;
+		const finish: Array<() => void> = [];
+		stockGET.mockImplementation(async () => {
+			running++;
+			peak = Math.max(peak, running);
+			await new Promise<void>((resolve) => finish.push(resolve));
+			running--;
+			return new Response(new Uint8Array([1]), { headers: { "Content-Type": "image/webp" } });
+		});
+		const storage = { download: vi.fn() };
+		const responses = Array.from({ length: 120 }, async (_, i) =>
+			GET(
+				buildContext(
+					new Request(`http://localhost/_image?href=/_astro/logo.abc123.png&w=${i + 1}`),
+					storage,
+				),
+			),
+		);
+		const drain = setInterval(() => finish.splice(0).forEach((done) => done()), 1);
+		const statuses = (await Promise.all(responses)).map((response) => response.status);
+		clearInterval(drain);
+		stockGET.mockReset();
+
+		expect(peak).toBeGreaterThan(0);
+		expect(peak).toBeLessThan(10);
+		expect(statuses.filter((status) => status === 503).length).toBeGreaterThan(0);
+		expect(statuses.every((status) => status === 200 || status === 503)).toBe(true);
+		expect(storage.download).not.toHaveBeenCalled();
+	});
+});
+
+describe("GET /_image delegated to the replaced endpoint", () => {
+	const storage = { download: vi.fn() };
+
+	it("adds the stored-media headers to an SVG the endpoint passes through", async () => {
+		stockGET.mockResolvedValueOnce(
+			new Response("<svg/>", {
+				status: 200,
+				headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=31536000" },
+			}),
+		);
+		const request = new Request("http://localhost/_image?href=%2F_astro%2Ficon.abc123.svg");
+
+		const response = await GET(buildContext(request, storage));
+
+		expect(await response.text()).toBe("<svg/>");
+		expect(response.headers.get("Content-Type")).toBe("image/svg+xml");
+		expect(response.headers.get("Content-Security-Policy")).toContain("sandbox");
+		expect(response.headers.get("Content-Disposition")).toBe("attachment");
+		expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+		expect(response.headers.get("Cache-Control")).toBe("public, max-age=31536000");
+	});
+
+	it("returns raster and error responses unchanged", async () => {
+		const raster = new Response(new Uint8Array([1, 2, 3]), {
+			status: 200,
+			headers: { "Content-Type": "image/webp" },
+		});
+		const failure = new Response("Internal Server Error", { status: 500 });
+		stockGET.mockResolvedValueOnce(raster).mockResolvedValueOnce(failure);
+		const request = new Request("http://localhost/_image?href=/_astro/logo.abc123.png&w=150");
+
+		expect(await GET(buildContext(request, storage))).toBe(raster);
+		expect(await GET(buildContext(request, storage))).toBe(failure);
+	});
 });
 
 describe("GET /_image outside EmDash storage", () => {
 	const download = vi.fn();
+
+	beforeEach(() => {
+		stockGET.mockReset();
+		stockGET.mockImplementation(() => Promise.resolve(new Response("stock", { status: 200 })));
+	});
 
 	it.each([
 		"https://attacker.example/_emdash/api/media/file/nested/key.png",
@@ -484,7 +831,7 @@ describe("GET /_image outside EmDash storage", () => {
 		const response = await GET(buildContext(request, { download }));
 
 		expect(response.status).toBe(404);
-		expect(await response.text()).not.toBe("generic");
+		expect(stockGET).not.toHaveBeenCalled();
 	});
 
 	it.each([
@@ -498,17 +845,17 @@ describe("GET /_image outside EmDash storage", () => {
 		const response = await GET(buildContext(request, { download }));
 
 		expect(response.status).toBe(404);
-		expect(await response.text()).not.toBe("generic");
+		expect(stockGET).not.toHaveBeenCalled();
 	});
 
-	it.each(["https://cdn.example.com/key.png", "/_astro/logo.png"])(
+	it.each(["/_astro/logo.png"])(
 		"delegates other sources to the stock endpoint (%s)",
 		async (href) => {
 			const request = new Request(`http://localhost/_image?href=${encodeURIComponent(href)}&w=150`);
 
 			const response = await GET(buildContext(request, { download }));
 
-			expect(await response.text()).toBe("generic");
+			expect(await response.text()).toBe("stock");
 		},
 	);
 
@@ -522,6 +869,294 @@ describe("GET /_image outside EmDash storage", () => {
 		>[0];
 
 		expect((await GET(ctx)).status).toBe(404);
+	});
+});
+
+describe("GET /_image for an image fetched over the network", () => {
+	const fetchMock = vi.fn();
+	const imageBytes = () => new Response(new Uint8Array([9, 8, 7]), { status: 200 });
+	const send = async (href: string, headers?: HeadersInit, query = "&w=150") =>
+		GET(
+			buildContext(
+				new Request(`http://localhost/_image?href=${encodeURIComponent(href)}${query}`, {
+					headers,
+				}),
+				{ download: vi.fn() },
+			),
+		);
+
+	beforeEach(() => {
+		transform.mockReset();
+		transform.mockImplementation(() =>
+			Promise.resolve({ data: new Uint8Array([1]), format: "webp" }),
+		);
+		configuredService = undefined;
+		stockGET.mockReset();
+		fetchMock.mockReset();
+		vi.stubGlobal("fetch", fetchMock);
+	});
+
+	afterEach(() => {
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
+		stockEndpoint.localImagesFromDisk = true;
+		delete virtualConfig.siteUrl;
+		delete virtualConfig.maxUploadSize;
+		configuredService = undefined;
+	});
+
+	it("fetches an allowed remote image itself, without the request's headers", async () => {
+		fetchMock.mockResolvedValue(imageBytes());
+
+		const response = await send("https://cdn.example.com/photo.png", { Cookie: "session=1" });
+
+		expect(response.status).toBe(200);
+		expect(response.headers.get("Content-Type")).toBe("image/webp");
+		expect(stockGET).not.toHaveBeenCalled();
+		const [target, init] = fetchMock.mock.calls[0]!;
+		expect(String(target)).toBe("https://cdn.example.com/photo.png");
+		expect(init.headers).toBeUndefined();
+		expect(init.redirect).toBe("manual");
+		expect(init.signal).toBeInstanceOf(AbortSignal);
+	});
+
+	it("labels AVIF output for a fetched image as AVIF", async () => {
+		configuredService = sharpService;
+		fetchMock.mockResolvedValue(
+			new Response(
+				'<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="red"/></svg>',
+			),
+		);
+
+		const response = await send("https://cdn.example.com/icon.svg", undefined, "&w=8&f=avif");
+
+		expect(response.status).toBe(200);
+		expect(response.headers.get("Content-Type")).toBe("image/avif");
+		expect(response.headers.get("Content-Disposition")).toBeNull();
+		const bytes = new Uint8Array(await response.arrayBuffer());
+		expect(new TextDecoder().decode(bytes.subarray(4, 12))).toBe("ftypavif");
+	});
+
+	it.each([
+		{ maxUploadSize: 8 * 1024, status: 404 },
+		{ maxUploadSize: 32 * 1024, status: 200 },
+	])(
+		"applies a configured upload size limit of $maxUploadSize bytes to a remote image",
+		async ({ maxUploadSize, status }) => {
+			virtualConfig.maxUploadSize = maxUploadSize;
+			fetchMock.mockResolvedValue(new Response(new Uint8Array(16 * 1024)));
+
+			const response = await send("https://cdn.example.com/photo.png");
+
+			expect(response.status).toBe(status);
+		},
+	);
+
+	it("stops reading a remote image larger than the upload size limit", async () => {
+		const chunk = new Uint8Array(1024 * 1024);
+		let sent = 0;
+		let cancelled = false;
+		fetchMock.mockResolvedValue(
+			new Response(
+				new ReadableStream<Uint8Array>({
+					pull(controller) {
+						if (sent === 60) return controller.close();
+						sent++;
+						controller.enqueue(chunk);
+					},
+					cancel() {
+						cancelled = true;
+					},
+				}),
+			),
+		);
+
+		const response = await send("https://cdn.example.com/huge.png");
+
+		expect(response.status).toBe(404);
+		expect(transform).not.toHaveBeenCalled();
+		expect(cancelled).toBe(true);
+		expect(sent).toBeLessThan(60);
+	});
+
+	it("does not follow a redirect to the media route on another host", async () => {
+		imageConfig.remotePatterns.push({ pathname: "/_emdash/api/media/file/**" } as never);
+		fetchMock.mockResolvedValueOnce(
+			new Response(null, {
+				status: 302,
+				headers: { Location: "https://elsewhere.example/_emdash/api/media/file/private.png" },
+			}),
+		);
+		try {
+			const response = await send("https://cdn.example.com/photo.png");
+
+			expect(response.status).toBe(404);
+			expect(fetchMock).toHaveBeenCalledTimes(1);
+		} finally {
+			imageConfig.remotePatterns.pop();
+		}
+	});
+
+	it("does not follow a redirect to the media route on the site's own origin", async () => {
+		stockEndpoint.localImagesFromDisk = false;
+		virtualConfig.siteUrl = "https://www.example.com";
+		fetchMock.mockResolvedValueOnce(
+			new Response(null, {
+				status: 302,
+				headers: { Location: "https://www.example.com/_emdash/api/media/file/private.png" },
+			}),
+		);
+
+		const response = await send("/_astro/logo.abc123.png");
+
+		expect(response.status).toBe(404);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it("refuses a remote image that is not allowed", async () => {
+		const response = await send("https://elsewhere.example/photo.png");
+
+		expect(response.status).toBe(403);
+		expect(fetchMock).not.toHaveBeenCalled();
+	});
+
+	it("does not follow a redirect to a host that is not allowed", async () => {
+		fetchMock.mockResolvedValueOnce(
+			new Response(null, { status: 302, headers: { Location: "http://169.254.169.254/x.png" } }),
+		);
+
+		const response = await send("https://cdn.example.com/photo.png");
+
+		expect(response.status).toBe(404);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	});
+
+	it("does not fetch a local image from the request's origin", async () => {
+		stockEndpoint.localImagesFromDisk = false;
+
+		const response = await send("/_astro/logo.abc123.png", { Host: "169.254.169.254" });
+
+		expect(response.status).toBe(404);
+		expect(fetchMock).not.toHaveBeenCalled();
+		expect(stockGET).not.toHaveBeenCalled();
+	});
+
+	it("fetches a local image from the configured site origin", async () => {
+		stockEndpoint.localImagesFromDisk = false;
+		virtualConfig.siteUrl = "https://www.example.com";
+		fetchMock.mockResolvedValue(imageBytes());
+
+		const response = await send("/_astro/logo.abc123.png", { Cookie: "session=1" });
+
+		expect(response.status).toBe(200);
+		expect(String(fetchMock.mock.calls[0]![0])).toBe(
+			"https://www.example.com/_astro/logo.abc123.png",
+		);
+		expect(fetchMock.mock.calls[0]![1].headers).toBeUndefined();
+		expect(stockGET).not.toHaveBeenCalled();
+	});
+
+	it("gives up on an image origin that does not answer in time", async () => {
+		const deadline = new AbortController();
+		vi.spyOn(AbortSignal, "timeout").mockReturnValue(deadline.signal);
+		fetchMock.mockImplementation(
+			(_url: URL, init: RequestInit) =>
+				new Promise((_resolve, reject) => {
+					init.signal!.addEventListener("abort", () => reject(init.signal!.reason));
+				}),
+		);
+
+		const pending = send("https://cdn.example.com/slow.png");
+		await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
+		deadline.abort(new DOMException("The operation timed out.", "TimeoutError"));
+
+		expect((await pending).status).toBe(504);
+	});
+
+	it("keeps a stalled image origin from holding up stored media", async () => {
+		const stalled: Array<() => void> = [];
+		fetchMock.mockImplementation(
+			() => new Promise((resolve) => stalled.push(() => resolve(imageBytes()))),
+		);
+		const remote = Array.from({ length: 70 }, (_, i) =>
+			send(`https://cdn.example.com/slow-${i}.png`),
+		);
+		await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+
+		const media = await GET(
+			buildContext(
+				new Request("http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.png&w=150"),
+				{ download: pngDownload() },
+			),
+		);
+
+		expect(media.status).toBe(200);
+		const drain = setInterval(() => stalled.splice(0).forEach((done) => done()), 1);
+		const statuses = (await Promise.all(remote)).map((response) => response.status);
+		clearInterval(drain);
+		expect(statuses.filter((status) => status === 503).length).toBeGreaterThan(0);
+	});
+
+	it("relabels AVIF the stock endpoint reports as HEIF", async () => {
+		stockGET.mockResolvedValue(
+			new Response(new Uint8Array([1]), { headers: { "Content-Type": "image/heif" } }),
+		);
+
+		const response = await send("/_astro/logo.abc123.png", undefined, "&w=150&f=avif");
+
+		expect(response.headers.get("Content-Type")).toBe("image/avif");
+		expect(response.headers.get("Content-Disposition")).toBeNull();
+	});
+
+	it.each(["9000px", "9000.5", " 9000"])(
+		"scales a size the service reads as oversized (%s) before delegating it",
+		async (width) => {
+			configuredService = sharpService;
+			stockGET.mockResolvedValue(
+				new Response(new Uint8Array([1]), { headers: { "Content-Type": "image/webp" } }),
+			);
+
+			await send("/_astro/logo.abc123.png", undefined, `&w=${encodeURIComponent(width)}`);
+
+			const delegated = new URL((stockGET.mock.calls[0]![0] as APIContext).request.url);
+			expect(delegated.searchParams.get("w")).toBe("4000");
+		},
+	);
+
+	it.each([Number.POSITIVE_INFINITY, Number.NaN, 0])(
+		"refuses a size the service parses as %s",
+		async (width) => {
+			configuredService = {
+				...sharpService,
+				parseURL: (url: URL) => ({ src: url.searchParams.get("href")!, width, height: 9000 }),
+			} as typeof sharpService;
+
+			const response = await send("/_astro/logo.abc123.png", undefined, "&w=1&h=9000");
+
+			expect(response.status).toBe(400);
+			expect(stockGET).not.toHaveBeenCalled();
+		},
+	);
+
+	it("refuses a size the service cannot read instead of ignoring it", async () => {
+		configuredService = sharpService;
+		const response = await send("/_astro/logo.abc123.png", undefined, "&w=abc&h=9000");
+
+		expect(response.status).toBe(400);
+		expect(stockGET).not.toHaveBeenCalled();
+	});
+
+	it("scales an oversized request down before delegating it", async () => {
+		configuredService = sharpService;
+		stockGET.mockResolvedValue(
+			new Response(new Uint8Array([1]), { headers: { "Content-Type": "image/webp" } }),
+		);
+
+		await send("/_astro/logo.abc123.png", undefined, "&w=8000&h=6000");
+
+		const delegated = new URL((stockGET.mock.calls[0]![0] as APIContext).request.url);
+		expect(delegated.searchParams.get("w")).toBe("4000");
+		expect(delegated.searchParams.get("h")).toBe("3000");
 	});
 });
 
@@ -599,6 +1234,57 @@ describe("GET /_image when the image service cannot transform", () => {
 		expect(repeat.status).toBe(200);
 		expect(transform).toHaveBeenCalledTimes(1);
 		expect(cache.set).not.toHaveBeenCalled();
+	});
+
+	it("serves the original without waiting for a transform slot once sharp is missing", async () => {
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		transform.mockRejectedValueOnce(missingSharp());
+		await GET(buildContext(request(), { download }));
+
+		const held = [await acquireTransformSlot(), await acquireTransformSlot()];
+		const waiting = Array.from({ length: 64 }, () => acquireTransformSlot());
+		try {
+			const response = await GET(buildContext(request(), { download }));
+
+			expect(response.status).toBe(200);
+			expect(new Uint8Array(await response.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+			expect(transform).toHaveBeenCalledTimes(1);
+		} finally {
+			for (const release of held) release?.();
+			for (const pending of waiting) (await pending)?.();
+		}
+	});
+
+	it("confirms an SVG served in place of a rendition by its ETag only", async () => {
+		(globalThis as Record<symbol, unknown>)[Symbol.for("emdash:image-endpoint:missing-sharp")] =
+			true;
+		const lastModified = new Date("2026-01-15T12:00:00.000Z");
+		const svgDownload = vi.fn(async () => ({
+			body: new Response("<svg/>").body,
+			contentType: "image/svg+xml",
+			size: 6,
+			lastModified,
+		}));
+		const svgRequest = (headers?: HeadersInit) =>
+			new Request("http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.svg&w=150", {
+				headers,
+			});
+		const etag = (await GET(buildContext(svgRequest(), { download: svgDownload }))).headers.get(
+			"ETag",
+		)!;
+
+		const byDate = await GET(
+			buildContext(svgRequest({ "If-Modified-Since": lastModified.toUTCString() }), {
+				download: svgDownload,
+			}),
+		);
+		const byEtag = await GET(
+			buildContext(svgRequest({ "If-None-Match": etag }), { download: svgDownload }),
+		);
+
+		expect(byDate.status).toBe(200);
+		expect(byDate.headers.get("Content-Disposition")).toBe("attachment");
+		expect(byEtag.status).toBe(304);
 	});
 
 	it("fails when the image itself cannot be transformed", async () => {

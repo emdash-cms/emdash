@@ -160,7 +160,7 @@ export const seedCommand = defineCommand({
 
 		// Validate seed
 		consola.start("Validating seed file...");
-		const validation = validateSeed(seed, { validateContent: args.validate });
+		const validation = validateSeed(seed, { validateContent: args.validate && args.content });
 
 		if (validation.warnings.length > 0) {
 			for (const warning of validation.warnings) {

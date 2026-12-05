@@ -169,7 +169,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: ${{ !cancelled() && steps.unit.outcome != 'skipped' }}
         with:
-          name: vitest-timings-${{ matrix.shardIndex }}
+          name: vitest-timings-core-${{ matrix.shardIndex }}
           path: packages/core/vitest-timings/
           retention-days: 14
       # Render tests use the Astro Vite plugin (vitest.repro.config.ts);
@@ -498,8 +498,16 @@ jobs:
         if: needs.change-plan.outputs.browser_release == 'true'
         run: pnpm --filter @emdash-cms/release-service test:browser
       - name: Test admin UI (1/2)
+        id: admin
         if: needs.change-plan.outputs.browser_admin == 'true'
         run: pnpm run --filter @emdash-cms/admin test --shard=1/2
+      # The durations behind packages/admin/tests/shard-times.json; see .github/scripts/vitest-shard.mjs --record.
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && steps.admin.outcome != 'skipped' }}
+        with:
+          name: vitest-timings-admin-1
+          path: packages/admin/vitest-timings/
+          retention-days: 14
       - name: Test embeds in Chromium
         if: needs.change-plan.outputs.browser_embeds == 'true'
         run: pnpm --filter @emdash-cms/plugin-embeds test:browser
@@ -521,15 +529,25 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run --filter "@emdash-cms/admin..." build
+      - name: Name the Playwright browser cache
+        id: playwright-key
+        run: echo "key=playwright-shell-$ImageOS-$(pnpm exec playwright --version | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ hashFiles('pnpm-lock.yaml') }}
-      - run: pnpm exec playwright install --with-deps chromium
+          key: ${{ steps.playwright-key.outputs.key }}
+      - run: pnpm exec playwright install --only-shell chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
       - name: Test admin UI (2/2)
+        id: admin
         run: pnpm run --filter @emdash-cms/admin test --shard=2/2
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && steps.admin.outcome != 'skipped' }}
+        with:
+          name: vitest-timings-admin-2
+          path: packages/admin/vitest-timings/
+          retention-days: 14
 
   test-e2e-playground:
     name: Playground E2E
@@ -548,12 +566,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm run --filter "@emdash-cms/playground^..." build
+      - name: Name the Playwright browser cache
+        id: playwright-key
+        run: echo "key=playwright-shell-$ImageOS-$(pnpm exec playwright --version | cut -d ' ' -f 2)" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ hashFiles('pnpm-lock.yaml') }}
-      - run: pnpm exec playwright install --with-deps chromium
+          key: ${{ steps.playwright-key.outputs.key }}
+      - run: pnpm exec playwright install --only-shell chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
       - run: pnpm run test:e2e:playground
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -603,9 +624,21 @@ jobs:
           key: ${{ steps.playwright-key.outputs.key }}
       - run: pnpm exec playwright install --only-shell chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
+      # Playwright's own --shard splits by test count, so the spec files are
+      # dealt out by their recorded durations instead.
+      - name: Pick this shard's spec files
+        id: specs
+        env:
+          SHARD: ${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+        run: |
+          specs=$(pnpm exec playwright test --list --reporter=json | node .github/scripts/e2e-shard.mjs --shard "$SHARD" --target node)
+          echo "$specs" | tr ' ' '\n'
+          echo "specs=$specs" >> "$GITHUB_OUTPUT"
       - name: Run Node E2E
         id: e2e
-        run: pnpm exec playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+        env:
+          SPECS: ${{ steps.specs.outputs.specs }}
+        run: pnpm exec playwright test $SPECS
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: failure() && steps.e2e.outcome == 'failure'
         with:
@@ -614,6 +647,13 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+      # The durations behind .github/scripts/e2e-shard-times.json; see its --record mode.
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && steps.e2e.outcome != 'skipped' }}
+        with:
+          name: e2e-timings-node-${{ matrix.shardIndex }}
+          path: e2e-timings/
+          retention-days: 14
 
   test-e2e-cloudflare:
     name: Cloudflare E2E shard (${{ matrix.shardIndex }}/${{ matrix.shardTotal }})
@@ -648,11 +688,20 @@ jobs:
           key: ${{ steps.playwright-key.outputs.key }}
       - run: pnpm exec playwright install --only-shell chromium
         if: steps.playwright-cache.outputs.cache-hit != 'true'
+      - name: Pick this shard's spec files
+        id: specs
+        env:
+          SHARD: ${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+        run: |
+          specs=$(pnpm exec playwright test --list --reporter=json | node .github/scripts/e2e-shard.mjs --shard "$SHARD" --target cloudflare)
+          echo "$specs" | tr ' ' '\n'
+          echo "specs=$specs" >> "$GITHUB_OUTPUT"
       - name: Run Cloudflare E2E
         id: e2e
-        run: pnpm exec playwright test --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
         env:
           EMDASH_E2E_TARGET: cloudflare
+          SPECS: ${{ steps.specs.outputs.specs }}
+        run: pnpm exec playwright test $SPECS
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: failure() && steps.e2e.outcome == 'failure'
         with:
@@ -661,6 +710,13 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 7
+      # The durations behind .github/scripts/e2e-shard-times.json; see its --record mode.
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ !cancelled() && steps.e2e.outcome != 'skipped' }}
+        with:
+          name: e2e-timings-cloudflare-${{ matrix.shardIndex }}
+          path: e2e-timings/
+          retention-days: 14
 
   test-e2e-table:
     name: Table E2E

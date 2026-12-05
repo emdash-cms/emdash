@@ -1,4 +1,6 @@
 import type { APIRoute } from "astro";
+// @ts-ignore - virtual module
+import { devServer } from "virtual:emdash/build";
 
 import { apiError } from "#api/error.js";
 
@@ -11,7 +13,7 @@ export const prerender = false;
  * The integration injects this route only during Cloudflare `astro dev`.
  */
 export const POST: APIRoute = async () => {
-	if (!import.meta.env.DEV) {
+	if (!import.meta.env.DEV || !devServer) {
 		return apiError("FORBIDDEN", "Dev maintenance is only available in development mode", 403);
 	}
 

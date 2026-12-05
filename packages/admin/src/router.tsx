@@ -635,6 +635,7 @@ function ContentListPage() {
 		queryFn: fetchManifest,
 	});
 	const { data: currentUser } = useCurrentUser();
+	const canFilterByAuthor = (currentUser?.role ?? 0) >= ROLE_CONTRIBUTOR;
 
 	const i18n = manifest?.i18n;
 
@@ -693,7 +694,7 @@ function ContentListPage() {
 	const { data: authors } = useQuery({
 		queryKey: ["content", collection, "authors"],
 		queryFn: () => fetchContentAuthors(collection),
-		enabled: !!manifest,
+		enabled: !!manifest && canFilterByAuthor,
 	});
 
 	const contentList = usePagedQuery({
@@ -922,7 +923,7 @@ function ContentListPage() {
 			onStatusFilterChange={setStatusFilter}
 			authors={authors}
 			authorFilter={authorFilter}
-			onAuthorFilterChange={setAuthorFilter}
+			onAuthorFilterChange={canFilterByAuthor ? setAuthorFilter : undefined}
 			dateFilter={dateFilter}
 			onDateFilterChange={setDateFilter}
 			bylineFilter={bylineFilter}

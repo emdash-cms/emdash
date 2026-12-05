@@ -13,11 +13,15 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 
 vi.mock("node:fs", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("node:fs")>();
-	return { ...actual, renameSync: vi.fn(actual.renameSync) };
+	return {
+		...actual,
+		readFileSync: vi.fn(actual.readFileSync),
+		renameSync: vi.fn(actual.renameSync),
+	};
 });
 
 import {
@@ -275,6 +279,85 @@ describe("CLI credential store", () => {
 
 		expect(statSync(join(configHome, "emdash")).mode & 0o777).toBe(0o700);
 		expect(statSync(join(configHome, "emdash", "auth.json")).mode & 0o777).toBe(0o600);
+	});
+
+	it("keeps local credentials separate for each origin in a project", async () => {
+		const configHome = await mkdtemp(join(tmpdir(), "emdash-credentials-"));
+		temporaryDirectories.push(configHome);
+		setConfigHome(configHome);
+		const project = await mkdtemp(join(tmpdir(), "emdash-project-"));
+		temporaryDirectories.push(project);
+		writeFileSync(join(project, "astro.config.mjs"), "export default {};");
+		const cwd = vi.spyOn(process, "cwd").mockReturnValue(project);
+		onTestFinished(() => cwd.mockRestore());
+
+		saveCredentials("http://localhost:4321", credential("first"));
+
+		expect(getCredentials("http://localhost:4321")).toEqual(credential("first"));
+		expect(getCredentials("http://localhost:4322")).toBeNull();
+		expect(getCredentials("https://localhost:4321")).toBeNull();
+		expect(getCredentials("http://127.0.0.1:4321")).toBeNull();
+	});
+
+	async function useLegacyProject(): Promise<{
+		configHome: string;
+		storePath: string;
+		legacyKey: string;
+	}> {
+		const configHome = await mkdtemp(join(tmpdir(), "emdash-credentials-"));
+		temporaryDirectories.push(configHome);
+		setConfigHome(configHome);
+		const project = await mkdtemp(join(tmpdir(), "emdash-project-"));
+		temporaryDirectories.push(project);
+		writeFileSync(join(project, "astro.config.mjs"), "export default {};");
+		const cwd = vi.spyOn(process, "cwd").mockReturnValue(project);
+		onTestFinished(() => cwd.mockRestore());
+		mkdirSync(join(configHome, "emdash"), { recursive: true });
+		const storePath = join(configHome, "emdash", "auth.json");
+		const legacyKey = `path:${project}`;
+		writeFileSync(storePath, JSON.stringify({ [legacyKey]: credential("legacy") }));
+		return { configHome, storePath, legacyKey };
+	}
+
+	it("moves a project-only local credential to the first origin it is used with", async () => {
+		const { configHome } = await useLegacyProject();
+
+		expect(getCredentials("http://localhost:4321")).toEqual(credential("legacy"));
+		expect(getCredentials("http://localhost:4322")).toBeNull();
+		expect(getCredentials("http://localhost:4321")).toEqual(credential("legacy"));
+		expect(Object.keys(readStore(configHome))).toEqual([
+			resolveCredentialKey("http://localhost:4321"),
+		]);
+	});
+
+	it("keeps a login saved while a project-only credential is being moved", async () => {
+		const { configHome, storePath, legacyKey } = await useLegacyProject();
+		const key = resolveCredentialKey("http://localhost:4321");
+		vi.mocked(readFileSync).mockImplementationOnce((path, options) => {
+			const text = readFileSync(path, options);
+			writeFileSync(
+				storePath,
+				JSON.stringify({ [legacyKey]: credential("legacy"), [key]: credential("fresh") }),
+			);
+			return text;
+		});
+
+		expect(getCredentials("http://localhost:4321")).toEqual(credential("fresh"));
+		expect(readStore(configHome)).toEqual({ [key]: credential("fresh") });
+	});
+
+	it("drops a project-only credential when a local login is saved or removed", async () => {
+		const { configHome, storePath, legacyKey } = await useLegacyProject();
+
+		saveCredentials("http://localhost:4321", credential("fresh"));
+		expect(getCredentials("http://localhost:4322")).toBeNull();
+		expect(readStore(configHome)).toEqual({
+			[resolveCredentialKey("http://localhost:4321")]: credential("fresh"),
+		});
+
+		writeFileSync(storePath, JSON.stringify({ [legacyKey]: credential("legacy") }));
+		expect(removeCredentials("http://localhost:4321")).toBe(true);
+		expect(readStore(configHome)).toEqual({});
 	});
 
 	it.each([

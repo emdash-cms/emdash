@@ -82,6 +82,9 @@ export const RESOLVED_VIRTUAL_ROOMS_ID = "\0" + VIRTUAL_ROOMS_ID;
 export const VIRTUAL_ROOM_ENGINE_ID = "virtual:emdash/room-engine";
 export const RESOLVED_VIRTUAL_ROOM_ENGINE_ID = "\0" + VIRTUAL_ROOM_ENGINE_ID;
 
+export const VIRTUAL_STOCK_IMAGE_ENDPOINT_ID = "virtual:emdash/stock-image-endpoint";
+export const RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID = "\0" + VIRTUAL_STOCK_IMAGE_ENDPOINT_ID;
+
 /**
  * Generates the config virtual module.
  */
@@ -537,10 +540,41 @@ export function generateEnvModule(adapterName: string | undefined): string {
  * that dimension into the cache validator, so a code-only deploy stops
  * answering conditional requests with 304 while the assets the cached HTML
  * references are already gone.
+ *
+ * `devServer` tells dev-only endpoints whether they are running under
+ * `astro dev`. `import.meta.env.DEV` cannot answer that: Vite derives it from
+ * the build process's `NODE_ENV`, so `NODE_ENV=test astro build` emits
+ * deployable output in which it is still `true`.
  */
-export function generateBuildModule(buildTime: number): string {
-	return `export const buildTime = ${buildTime};`;
+export function generateBuildModule(buildTime: number, devServer: boolean): string {
+	return `export const buildTime = ${buildTime};\nexport const devServer = ${devServer};`;
 }
+
+/**
+ * Generates the stock image endpoint virtual module.
+ *
+ * Re-exports the image endpoint that EmDash's Node wrapper
+ * (`emdash/internal/image-endpoint`) replaced, so the wrapper hands every
+ * non-EmDash image back to the endpoint the adapter chose. The stock endpoints
+ * load a relative `href` differently (`node` from the build output on disk,
+ * `generic` over HTTP), so they are not interchangeable.
+ *
+ * With no endpoint configured, mirrors Astro's own default: `dev` under
+ * `astro dev`, `generic` otherwise. `localImagesFromDisk` tells the wrapper
+ * whether the endpoint reads a relative `href` from disk; one that would fetch
+ * it from the request's origin is never given one.
+ */
+export function generateStockImageEndpointModule(
+	replacedEntrypoint: string | undefined,
+	isDev: boolean,
+): string {
+	const entrypoint =
+		replacedEntrypoint ?? (isDev ? "astro/assets/endpoint/dev" : "astro/assets/endpoint/generic");
+	const fromDisk = DISK_IMAGE_ENDPOINTS.has(entrypoint);
+	return `export { GET } from ${JSON.stringify(entrypoint)};\nexport const localImagesFromDisk = ${fromDisk};`;
+}
+
+const DISK_IMAGE_ENDPOINTS = new Set(["astro/assets/endpoint/node", "astro/assets/endpoint/dev"]);
 
 /**
  * Generates the scheduler virtual module.
