@@ -31,7 +31,7 @@ import {
 	saveCredentials,
 } from "../credentials.js";
 import { openBrowser } from "../open-browser.js";
-import { configureOutputMode } from "../output.js";
+import { configureOutputMode, escapeForTerminal } from "../output.js";
 
 // ---------------------------------------------------------------------------
 // Types for discovery + device flow responses
@@ -320,9 +320,9 @@ export const loginCommand = defineCommand({
 			// Step 3: Display instructions
 			console.log();
 			consola.info(`Open your browser to:`);
-			console.log(`  ${pc.cyan(pc.bold(deviceCode.verification_uri))}`);
+			console.log(`  ${pc.cyan(pc.bold(escapeForTerminal(deviceCode.verification_uri)))}`);
 			console.log();
-			consola.info(`Enter code: ${pc.yellow(pc.bold(deviceCode.user_code))}`);
+			consola.info(`Enter code: ${pc.yellow(pc.bold(escapeForTerminal(deviceCode.user_code)))}`);
 			console.log();
 
 			// Try to open browser (best-effort)
