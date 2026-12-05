@@ -2,8 +2,11 @@ import { transformAsync } from "@babel/core";
 import type { Plugin } from "rolldown";
 import { defineConfig } from "tsdown";
 
+import { LOCALES } from "./src/locales/locales.ts";
+
 const JS_TS_RE = /\.[jt]sx?$/;
 const LOCALE_CATALOG_RE = /[/\\]src[/\\]locales[/\\]([^/\\]+)[/\\]messages\.mjs$/;
+const DATE_LOCALE_IMPORT_RE = /import\(["'](react-day-picker\/locale\/[^"']+)["']\)/;
 
 function linguiMacroPlugin(): Plugin {
 	return {
@@ -42,10 +45,24 @@ function localeManifestPlugin(): Plugin {
 				this.error("No locale catalog chunks were emitted. Run `pnpm locale:compile` first.");
 			}
 			const locales = Object.fromEntries(entries.toSorted(([a], [b]) => a.localeCompare(b)));
+			const dateLocaleEntries: [string, string][] = [];
+			for (const locale of LOCALES) {
+				if (!locale.dateLocale) continue;
+				const specifier = DATE_LOCALE_IMPORT_RE.exec(locale.dateLocale.toString())?.[1];
+				if (!specifier) {
+					this.error(
+						`Could not extract react-day-picker/locale specifier for "${locale.code}" in src/locales/locales.ts.`,
+					);
+				}
+				dateLocaleEntries.push([locale.code, specifier]);
+			}
+			const dateLocales = Object.fromEntries(
+				dateLocaleEntries.toSorted(([a], [b]) => a.localeCompare(b)),
+			);
 			this.emitFile({
 				type: "asset",
 				fileName: "locales-manifest.json",
-				source: `${JSON.stringify({ locales }, null, "\t")}\n`,
+				source: `${JSON.stringify({ locales, dateLocales }, null, "\t")}\n`,
 			});
 		},
 	};
