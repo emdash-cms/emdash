@@ -168,6 +168,7 @@ export interface AdminManifest {
 		{
 			label: string;
 			labelSingular: string;
+			description?: string;
 			supports: string[];
 			hasSeo: boolean;
 			urlPattern?: string;
