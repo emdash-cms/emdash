@@ -136,9 +136,11 @@ export function createDialect(config: D1Config): Dialect {
  * sessions are enabled, opens a bookmark-free session (`first-unconstrained`
  * for `auto`, `first-primary` for `primary-first`) so cold-start reads can hit
  * the nearest read replica instead of always routing to the primary via the
- * raw binding. Each call returns a fresh dialect; this must never back the
- * long-lived singleton, whose coalescing buffer would be shared across
- * requests.
+ * raw binding. Under `auto`, a cold isolate can load init state (plugin status,
+ * hook selections, setup flags) from a lagging replica for the lifetime of the
+ * isolate; use `primary-first` when init state must come from the primary. Each
+ * call returns a fresh dialect; this must never back the long-lived singleton,
+ * whose coalescing buffer would be shared across requests.
  */
 export function createCoalescingDialect(config: D1Config): Dialect {
 	const db = getBinding(config);
