@@ -48,13 +48,61 @@ describe("mergeReviews", () => {
 		const outcome = await mergeReviews([opus, sol], async () => ({
 			verdict: "approve",
 			summary: "Approach is sound; the bypass misses the reporter's setup.",
-			findings: [cacheGate, testGap, changeset],
+			findings: [cacheGate, cacheGateAgain, testGap, changeset],
 		}));
 		expect(outcome.source).toBe("merged");
 		expect(outcome.result.verdict).toBe("comment");
-		expect(outcome.result.findings).toHaveLength(3);
-		// Sol's duplicate of the cache-gate finding was collapsed into Opus's anchor.
-		expect(outcome.uncoveredInputs).toEqual([{ reviewer: "sol", finding: cacheGateAgain }]);
+		expect(outcome.result.findings).toHaveLength(4);
+		expect(outcome.restoredInputs).toBe(0);
+		expect(outcome.uncoveredInputs).toEqual([]);
+	});
+
+	it("collapses findings on overlapping anchors", async () => {
+		const overlapping = { ...cacheGateAgain, line: 276, startLine: 274 };
+		const outcome = await mergeReviews(
+			[opus, { ...sol, result: { ...sol.result, findings: [overlapping, changeset] } }],
+			async () => ({
+				verdict: "comment",
+				summary: "Merged.",
+				findings: [cacheGate, testGap, changeset],
+			}),
+		);
+		expect(outcome.result.findings).toEqual([cacheGate, testGap, changeset]);
+		expect(outcome.restoredInputs).toBe(0);
+	});
+
+	it("restores input findings the merge left out of a first review", async () => {
+		const outcome = await mergeReviews([opus, sol], async () => ({
+			verdict: "approve",
+			summary: "Nothing to fix.",
+			findings: [],
+		}));
+		expect(outcome.source).toBe("merged");
+		expect(outcome.result.summary).toBe("Nothing to fix.");
+		expect(outcome.result.findings).toEqual([cacheGate, testGap, cacheGateAgain, changeset]);
+		expect(outcome.result.verdict).toBe("comment");
+		expect(outcome.restoredInputs).toBe(4);
+		expect(outcome.uncoveredInputs).toEqual([]);
+	});
+
+	it("keeps a needs_fixing input finding blocking when the merge lowers it", async () => {
+		const outcome = await mergeReviews([opus, sol], async () => ({
+			verdict: "approve",
+			summary: "Only suggestions.",
+			findings: [
+				{ ...cacheGate, severity: "suggestion" },
+				cacheGateAgain,
+				testGap,
+				{ ...changeset, severity: "suggestion" },
+			],
+		}));
+		expect(outcome.result.findings.map((f) => f.severity)).toEqual([
+			"needs_fixing",
+			"needs_fixing",
+			"suggestion",
+			"needs_fixing",
+		]);
+		expect(outcome.result.findings[0]?.body).toBe(cacheGate.body);
 	});
 
 	it("requests changes when either reviewer did", async () => {
@@ -126,16 +174,18 @@ describe("mergeReviews", () => {
 			"src/settings.ts:276",
 			"tests/settings.test.ts:608",
 			".changeset/a.md:5",
+			"src/settings.ts:275",
 		]);
 	});
 
-	it("reports an input finding the merge dropped", async () => {
+	it("appends a single input finding the merge dropped", async () => {
 		const outcome = await mergeReviews([opus, sol], async () => ({
 			verdict: "comment",
 			summary: "Merged.",
 			findings: [cacheGate, cacheGateAgain, changeset],
 		}));
-		expect(outcome.uncoveredInputs).toEqual([{ reviewer: "opus", finding: testGap }]);
+		expect(outcome.result.findings).toEqual([cacheGate, cacheGateAgain, changeset, testGap]);
+		expect(outcome.restoredInputs).toBe(1);
 	});
 });
 

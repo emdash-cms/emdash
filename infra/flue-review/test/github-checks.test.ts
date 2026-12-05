@@ -648,6 +648,7 @@ describe("GitHub review checks", () => {
 			.mockResolvedValueOnce(
 				Response.json([
 					{
+						user: { login: "emdashbot[bot]", type: "Bot" },
 						body: "Looks good\n\n<!-- emdash-review-attempt:attempt-1 -->",
 						commit_id: "head-sha",
 					},
@@ -693,6 +694,7 @@ describe("GitHub review checks", () => {
 		const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
 			Response.json([
 				{
+					user: { login: "emdashbot[bot]", type: "Bot" },
 					body: "Looks good\n\n<!-- emdash-review-attempt:attempt-1 -->",
 					commit_id: "head-sha",
 				},
@@ -718,6 +720,39 @@ describe("GitHub review checks", () => {
 		);
 	});
 
+	it("posts a review when only another user's review carries its attempt marker", async () => {
+		const fetchMock = vi
+			.fn<typeof fetch>()
+			.mockResolvedValueOnce(
+				Response.json([
+					{
+						user: { login: "contributor", type: "User" },
+						body: "<!-- emdash-review-attempt:attempt-1 -->",
+						commit_id: "head-sha",
+					},
+				]),
+			)
+			.mockResolvedValueOnce(Response.json({ id: 1 }));
+		vi.stubGlobal("fetch", fetchMock);
+
+		await expect(
+			postReview(
+				TOKEN,
+				"emdash-cms",
+				"emdash",
+				42,
+				{ verdict: "approve", summary: "Looks good", findings: [] },
+				"head-sha",
+				"attempt-1",
+			),
+		).resolves.toBeUndefined();
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+		expect(fetchMock).toHaveBeenLastCalledWith(
+			"https://api.github.com/repos/emdash-cms/emdash/pulls/42/reviews",
+			expect.objectContaining({ method: "POST" }),
+		);
+	});
+
 	it("finds an existing attempt marker on a later reviews page", async () => {
 		const fetchMock = vi
 			.fn<typeof fetch>()
@@ -732,6 +767,7 @@ describe("GitHub review checks", () => {
 			.mockResolvedValueOnce(
 				Response.json([
 					{
+						user: { login: "emdashbot[bot]", type: "Bot" },
 						body: "Looks good\n\n<!-- emdash-review-attempt:attempt-1 -->",
 						commit_id: "head-sha",
 					},
