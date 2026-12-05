@@ -132,11 +132,13 @@ export function createDialect(config: D1Config): Dialect {
 
 /**
  * Coalescing D1 dialect for the runtime's cold-start read phase, where the
- * core runtime batches its init reads into one `batch()` round trip. Carries
- * no Sessions-API bookmark — cold-start reads need no read-your-writes
- * guarantee — so plain coalescing over the raw binding suffices. Each call
- * returns a fresh dialect; this must never back the long-lived singleton,
- * whose coalescing buffer would be shared across requests.
+ * core runtime batches its init reads into one `batch()` round trip. When D1
+ * sessions are enabled, opens a bookmark-free session (`first-unconstrained`
+ * for `auto`, `first-primary` for `primary-first`) so cold-start reads can hit
+ * the nearest read replica instead of always routing to the primary via the
+ * raw binding. Each call returns a fresh dialect; this must never back the
+ * long-lived singleton, whose coalescing buffer would be shared across
+ * requests.
  */
 export function createCoalescingDialect(config: D1Config): Dialect {
 	const db = getBinding(config);
@@ -145,6 +147,17 @@ export function createCoalescingDialect(config: D1Config): Dialect {
 			`D1 binding "${config.binding}" not found in environment.`,
 			"BINDING_NOT_FOUND",
 		);
+	}
+	if (isSessionEnabled(config) && typeof db.withSession === "function") {
+		const sessionGuard = getSessionGuard();
+		if (!sessionGuard.isBroken()) {
+			const constraint =
+				config.session === "primary-first" ? "first-primary" : "first-unconstrained";
+			const session = db.withSession(constraint);
+			// eslint-disable-next-line typescript/no-unsafe-type-assertion -- session is structurally compatible with the subset CoalescingD1Dialect uses
+			const sessionAsDatabase = sessionGuard.wrap(session as unknown as D1Database, db);
+			return new CoalescingD1Dialect({ database: sessionAsDatabase });
+		}
 	}
 	return new CoalescingD1Dialect({ database: db });
 }
