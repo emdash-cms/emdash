@@ -328,7 +328,7 @@ msgid "{0, plural, one {# menu will be imported} other {# menus will be imported
 msgstr "{0, plural, one {# меню буде імпортовано} few {# меню буде імпортовано} many {# меню буде імпортовано} other {# меню буде імпортовано}}"
 
 #. placeholder {0}: users.length
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:67
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:68
 msgid "{0, plural, one {# other person here} other {# other people here}}"
 msgstr "{0, plural, one {Тут ще # людина} few {Тут ще # людини} many {Тут ще # людей} other {Тут ще # людини}}"
 
@@ -464,7 +464,7 @@ msgid "{0, plural, one {Show # more} other {Show # more}}"
 msgstr "{0, plural, one {Показати ще #} few {Показати ще #} many {Показати ще #} other {Показати ще #}}"
 
 #. placeholder {0}: users.length
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:152
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:153
 msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
 msgstr "{0, plural, one {Показати, хто тут: # людина} few {Показати, хто тут: # людини} many {Показати, хто тут: # людей} other {Показати, хто тут: # людини}}"
 
@@ -879,7 +879,7 @@ msgstr "{minimum, plural, one {Додайте щонайменше # елеме�
 msgid "{minimum, plural, one {Use at least # character} other {Use at least # characters}}"
 msgstr "{minimum, plural, one {Введіть щонайменше # символ} few {Введіть щонайменше # символи} many {Введіть щонайменше # символів} other {Введіть щонайменше # символу}}"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:151
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:152
 msgid "{more, plural, one {Show # more person} other {Show # more people}}"
 msgstr "{more, plural, one {Показати, хто ще тут: # людина} few {Показати, хто ще тут: # людини} many {Показати, хто ще тут: # людей} other {Показати, хто ще тут: # людини}}"
 
@@ -893,11 +893,11 @@ msgstr "{moved}: уже на першій позиції"
 msgid "{moved} is already last"
 msgstr "{moved}: уже на останній позиції"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:62
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:63
 msgid "{name} · Editing {field}"
 msgstr "{name} · Редагує: {field}"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:60
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:61
 msgid "{name} · Viewing"
 msgstr "{name} · Переглядає"
 
@@ -1196,8 +1196,8 @@ msgstr "• URL у вашому вмісті оновлюються автома
 msgid "← Back"
 msgstr "← Назад"
 
-#: packages/admin/src/components/presence/FieldPresence.tsx:49
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:148
+#: packages/admin/src/components/presence/FieldPresence.tsx:50
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:149
 msgid "+{more}"
 msgstr "+{more}"
 
@@ -5911,7 +5911,7 @@ msgstr "Відредаговано опис зображення"
 msgid "Edited by <0>{people}</0>"
 msgstr "Хто редагував: <0>{people}</0>"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:292
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:293
 msgid "Editing {field}"
 msgstr "Редагує: {field}"
 
@@ -11592,7 +11592,7 @@ msgstr "Неопубліковані зміни"
 msgid "People are editing this entry together"
 msgstr "Кілька людей редагують цей запис разом"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:288
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:289
 msgid "People in this entry"
 msgstr "Хто зараз працює з цим записом"
 
@@ -12081,11 +12081,6 @@ msgstr "Опублікувати зараз?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Публікувати вміст, знімати його з публікації, планувати публікацію та скасовувати її"
 
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
-msgid "visualEditing.published"
-msgstr "Опубліковано"
-
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12097,6 +12092,11 @@ msgstr "Опубліковано"
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1992
 msgid "Published"
+msgstr "Опубліковано"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:91
+msgid "visualEditing.published"
 msgstr "Опубліковано"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -16648,6 +16648,7 @@ msgstr ""
 #: packages/admin/src/components/editorial/mentions.tsx:220
 #: packages/admin/src/components/editorial/mentions.tsx:336
 #: packages/admin/src/components/revisions/revision-format.ts:103
+#: packages/admin/src/lib/co-editing/presence-name.ts:4
 msgid "Unnamed user"
 msgstr "Користувач без імені"
 
@@ -17317,7 +17318,7 @@ msgstr "Переглянути код"
 msgid "View the {license} license on spdx.org"
 msgstr "Переглянути ліцензію {license} на spdx.org"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:292
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:293
 msgid "Viewing"
 msgstr "Переглядає"
 

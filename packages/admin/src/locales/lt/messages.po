@@ -328,7 +328,7 @@ msgid "{0, plural, one {# menu will be imported} other {# menus will be imported
 msgstr "{0, plural, one {Bus importuotas # meniu} few {Bus importuoti # meniu} many {Bus importuota # meniu} other {Bus importuota # meniu}}"
 
 #. placeholder {0}: users.length
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:67
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:68
 msgid "{0, plural, one {# other person here} other {# other people here}}"
 msgstr "{0, plural, one {Čia yra dar # žmogus} few {Čia yra dar # žmonės} many {Čia yra dar # žmogaus} other {Čia yra dar # žmonių}}"
 
@@ -464,7 +464,7 @@ msgid "{0, plural, one {Show # more} other {Show # more}}"
 msgstr "{0, plural, one {Rodyti dar #} few {Rodyti dar #} many {Rodyti dar #} other {Rodyti dar #}}"
 
 #. placeholder {0}: users.length
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:152
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:153
 msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
 msgstr "{0, plural, one {Rodyti # čia esantį žmogų} few {Rodyti # čia esančius žmones} many {Rodyti # čia esančio žmogaus} other {Rodyti # čia esančių žmonių}}"
 
@@ -879,7 +879,7 @@ msgstr "{minimum, plural, one {Pridėkite bent # elementą} few {Pridėkite bent
 msgid "{minimum, plural, one {Use at least # character} other {Use at least # characters}}"
 msgstr "{minimum, plural, one {Naudokite bent # ženklą} few {Naudokite bent # ženklus} many {Naudokite bent # ženklo} other {Naudokite bent # ženklų}}"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:151
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:152
 msgid "{more, plural, one {Show # more person} other {Show # more people}}"
 msgstr "{more, plural, one {Rodyti dar # žmogų} few {Rodyti dar # žmones} many {Rodyti dar # žmogaus} other {Rodyti dar # žmonių}}"
 
@@ -893,11 +893,11 @@ msgstr "„{moved}“ jau yra pirmoje vietoje"
 msgid "{moved} is already last"
 msgstr "„{moved}“ jau yra paskutinėje vietoje"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:62
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:63
 msgid "{name} · Editing {field}"
 msgstr "{name} · redaguoja lauką „{field}“"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:60
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:61
 msgid "{name} · Viewing"
 msgstr "{name} · peržiūri"
 
@@ -1196,8 +1196,8 @@ msgstr "• Turinyje esantys URL atnaujinami automatiškai"
 msgid "← Back"
 msgstr "← Atgal"
 
-#: packages/admin/src/components/presence/FieldPresence.tsx:49
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:148
+#: packages/admin/src/components/presence/FieldPresence.tsx:50
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:149
 msgid "+{more}"
 msgstr "+{more}"
 
@@ -5911,7 +5911,7 @@ msgstr "Pakeistas paveikslėlio aprašas"
 msgid "Edited by <0>{people}</0>"
 msgstr "Redagavo <0>{people}</0>"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:292
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:293
 msgid "Editing {field}"
 msgstr "Redaguojamas laukas „{field}“"
 
@@ -11592,7 +11592,7 @@ msgstr "Laukiantys pakeitimai"
 msgid "People are editing this entry together"
 msgstr "Šį įrašą kartu redaguoja keli žmonės"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:288
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:289
 msgid "People in this entry"
 msgstr "Šio įrašo dalyviai"
 
@@ -12081,11 +12081,6 @@ msgstr "Skelbti dabar?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Skelbti turinį, atšaukti paskelbimą, suplanuoti skelbimą ir atšaukti suplanuotą skelbimą"
 
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
-msgid "visualEditing.published"
-msgstr "Paskelbta"
-
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12097,6 +12092,11 @@ msgstr "Paskelbta"
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1992
 msgid "Published"
+msgstr "Paskelbta"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:91
+msgid "visualEditing.published"
 msgstr "Paskelbta"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -16648,6 +16648,7 @@ msgstr ""
 #: packages/admin/src/components/editorial/mentions.tsx:220
 #: packages/admin/src/components/editorial/mentions.tsx:336
 #: packages/admin/src/components/revisions/revision-format.ts:103
+#: packages/admin/src/lib/co-editing/presence-name.ts:4
 msgid "Unnamed user"
 msgstr "Bevardis naudotojas"
 
@@ -17317,7 +17318,7 @@ msgstr "Peržiūrėti šaltinį"
 msgid "View the {license} license on spdx.org"
 msgstr "Peržiūrėti licenciją {license} svetainėje spdx.org"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:292
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:293
 msgid "Viewing"
 msgstr "Peržiūra"
 
