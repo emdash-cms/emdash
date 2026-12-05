@@ -54,6 +54,45 @@ const longTitle =
 	"How We Migrated 1,284 WordPress Sites to EmDash Without Losing a Single Comment, Redirect, or Custom Field";
 
 describe("Dashboard layout", () => {
+	it.each([390, 900, 1440])(
+		"reserves the metric card height while counts load at %ipx",
+		async (width) => {
+			await page.viewport(width, 844);
+			let resolveStats!: (stats: DashboardStats) => void;
+			mockFetchDashboardStats.mockReturnValue(
+				new Promise((resolve) => {
+					resolveStats = resolve;
+				}),
+			);
+			const screen = await render(<Dashboard manifest={manifest} />);
+			const card = screen.getByRole("heading", { name: "Overview", exact: true }).element()
+				.parentElement!.parentElement!;
+			const recentHeading = screen.getByRole("heading", { name: "Recent Activity", exact: true });
+			const loadingHeight = card.getBoundingClientRect().height;
+			const loadingRecentTop = recentHeading.element().getBoundingClientRect().top;
+			expect(screen.container.querySelectorAll("[data-testid='dashboard-metric']")).toHaveLength(0);
+
+			resolveStats({
+				collections: [
+					{
+						slug: "case_studies",
+						label: "Case studies",
+						total: 1,
+						published: 1,
+						draft: 0,
+						scheduled: 0,
+					},
+				],
+				mediaCount: 1,
+				userCount: 1,
+				recentItems: [],
+			});
+			await expect.element(screen.getByText("Media file", { exact: true })).toBeInTheDocument();
+			expect(card.getBoundingClientRect().height).toBeCloseTo(loadingHeight, 0);
+			expect(recentHeading.element().getBoundingClientRect().top).toBeCloseTo(loadingRecentTop, 0);
+		},
+	);
+
 	it("keeps long titles, collection names and scheduling notices inside a phone-width screen", async () => {
 		await page.viewport(375, 800);
 		mockFetchDashboardStats.mockResolvedValue({
