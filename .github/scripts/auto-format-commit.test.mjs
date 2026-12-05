@@ -109,8 +109,17 @@ describe("auto-format-apply commit", () => {
 				],
 			},
 		]);
-		assert.deepEqual(calls.commits[0].parents, [headSha]);
-		assert.equal(calls.commits[0].author, undefined);
+		// GitHub signs an app's commit only when it carries no custom author,
+		// committer or signature.
+		assert.deepEqual(calls.commits, [
+			{
+				owner: "emdash-cms",
+				repo: "emdash",
+				message: "style: format",
+				tree: "tree-sha",
+				parents: [headSha],
+			},
+		]);
 		assert.deepEqual(calls.refs, [
 			{
 				owner: "emdash-cms",
