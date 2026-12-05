@@ -229,7 +229,7 @@ export function PluginManager({ manifest }: PluginManagerProps) {
 				</div>
 			</div>
 
-			<div className="grid gap-4">
+			<div className="grid grid-cols-1 gap-4">
 				{plugins?.map((plugin) => (
 					<PluginCard
 						key={plugin.id}
@@ -445,19 +445,19 @@ function PluginCard({
 					registryIdentity?.status === "invalid" && "border-kumo-danger",
 				)}
 			>
-				<div className="flex items-center gap-4 p-4">
+				<div className="flex flex-wrap items-center gap-4 p-4">
 					{/* Plugin icon */}
 					{plugin.iconUrl ? (
 						<img
 							src={safeIconUrl(plugin.iconUrl, 80) ?? undefined}
 							alt=""
-							className="h-10 w-10 rounded-lg object-cover"
+							className="h-10 w-10 shrink-0 rounded-lg object-cover"
 							loading="lazy"
 						/>
 					) : (
 						<div
 							className={cn(
-								"flex h-10 w-10 items-center justify-center rounded-lg",
+								"flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
 								plugin.enabled ? "bg-kumo-brand/10" : "bg-kumo-tint",
 							)}
 						>
@@ -468,9 +468,9 @@ function PluginCard({
 					)}
 
 					{/* Plugin info */}
-					<div className="flex-1 min-w-0">
-						<div className="flex items-center gap-2">
-							<h3 className="font-semibold truncate">{plugin.name}</h3>
+					<div className="flex-[1_1_12rem] min-w-0">
+						<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+							<h3 className="max-w-full font-semibold truncate">{plugin.name}</h3>
 							<span className="text-xs text-kumo-subtle">v{plugin.version}</span>
 							{!plugin.enabled && <Badge variant="secondary">{t`Disabled`}</Badge>}
 							{isMarketplace && <Badge variant="secondary">{t`Marketplace`}</Badge>}
@@ -495,7 +495,7 @@ function PluginCard({
 						)}
 
 						{/* Feature indicators + inline capabilities */}
-						<div className="flex items-center gap-3 mt-1 text-sm text-kumo-subtle">
+						<div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-sm text-kumo-subtle">
 							{plugin.hasAdminPages && (
 								<span className="flex items-center gap-1">
 									<FileText className="h-3 w-3" />
@@ -541,7 +541,7 @@ function PluginCard({
 					</div>
 
 					{/* Actions */}
-					<div className="flex items-center gap-2">
+					<div className="ms-auto flex max-w-full flex-wrap items-center gap-2">
 						{canManage && hasUpdate && (
 							<Button
 								variant="outline"
