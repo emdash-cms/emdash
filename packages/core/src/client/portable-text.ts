@@ -49,6 +49,19 @@ interface ParsedInline {
 // PT -> Markdown
 // ---------------------------------------------------------------------------
 
+const LT_PATTERN = /</g;
+const GT_PATTERN = />/g;
+
+/**
+ * Serialize a block as an HTML comment. `<` and `>` only occur inside JSON
+ * strings, so writing them as `<` and `>` parses back to the same
+ * value while keeping the data from closing the comment.
+ */
+function opaqueFence(block: PortableTextBlock): string {
+	const json = JSON.stringify(block).replace(LT_PATTERN, "\\u003c").replace(GT_PATTERN, "\\u003e");
+	return `<!--ec:block ${json} -->`;
+}
+
 /**
  * Convert Portable Text blocks to Markdown.
  * Unknown block types are serialized as opaque fences.
@@ -94,12 +107,12 @@ export function portableTextToMarkdown(blocks: PortableTextBlock[]): string {
 			prevWasList = false;
 		} else if (block._type === "table") {
 			if (i > 0) lines.push("");
-			lines.push(renderTable(block) ?? `<!--ec:block ${JSON.stringify(block)} -->`);
+			lines.push(renderTable(block) ?? opaqueFence(block));
 			prevWasList = false;
 		} else {
 			// Tier 3: Unknown block -> opaque fence
 			if (i > 0) lines.push("");
-			lines.push(`<!--ec:block ${JSON.stringify(block)} -->`);
+			lines.push(opaqueFence(block));
 			prevWasList = false;
 		}
 	}
@@ -244,7 +257,7 @@ function renderStandardBlock(block: PortableTextBlock, indentation = 0): string 
 					(span) => span._type === "span" && LINE_BREAK_PATTERN.test(span.text ?? ""),
 				)
 			) {
-				return `<!--ec:block ${JSON.stringify(block)} -->`;
+				return opaqueFence(block);
 			}
 			return `${"#".repeat(level)} ${text}`;
 		}
