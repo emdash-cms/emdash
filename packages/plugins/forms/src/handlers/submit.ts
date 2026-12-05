@@ -8,7 +8,7 @@
 import { z } from "astro/zod";
 import type { RouteContext, StorageCollection } from "emdash";
 import { after, PluginRouteError } from "emdash";
-import mime from "mime/lite";
+import mime from "mime";
 import { ulid } from "ulidx";
 
 import { formatSubmissionText, formatWebhookPayload } from "../format.js";

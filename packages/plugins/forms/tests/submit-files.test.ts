@@ -189,6 +189,12 @@ describe("file type restrictions on public submissions", () => {
 			["photo.JPG", "image/jpeg", ".jpeg, .jpg"],
 			["photo", "image/webp", "image/*"],
 			["notes.pdf", "application/pdf", "application/pdf"],
+			[
+				"cv.docx",
+				"application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+				".docx",
+			],
+			["memo.wav", "audio/x-wav", ".wav"],
 		] as const) {
 			const { ctx, upload } = context(file(name, type), undefined, restricted(accept));
 			await submitHandler(ctx as never);
