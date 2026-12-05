@@ -78,6 +78,7 @@ function fixture({
 		body: "",
 		user: { login: opener, type: "User" },
 		head: { sha: "head" },
+		base: { ref: "main" },
 		labels: [],
 		draft,
 	};
@@ -85,6 +86,7 @@ function fixture({
 		reviews,
 		files: files.map((file) => (typeof file === "string" ? { filename: file } : file)),
 		commits: [{ sha: "head", parents: [{ sha: "base" }] }],
+		comparisons: {},
 		checks: checks.map((check) => ({ name: checkName, ...check })),
 		comments: [],
 		commentWrites: 0,
@@ -93,6 +95,11 @@ function fixture({
 	const github = {
 		rest: {
 			repos: {
+				compareCommitsWithBasehead: async ({ basehead }) => {
+					const comparison = state.comparisons[basehead];
+					assert.ok(comparison, `unexpected comparison ${basehead}`);
+					return { data: comparison };
+				},
 				getContent: async ({ path, ref }) => {
 					const text = path === "GOVERNANCE.md" ? governance : proposals[path];
 					assert.ok(text !== undefined, `unexpected read of ${path}`);
@@ -194,6 +201,10 @@ function workflowEdit(filename, line) {
 		status: "modified",
 		patch: `@@ -40,2 +40,3 @@ jobs:\n       - run: pnpm build\n${line}`,
 	};
+}
+
+function changedFiles(paths) {
+	return paths.map((filename) => ({ filename }));
 }
 
 async function assertNeedsTwo(files) {
@@ -322,14 +333,60 @@ describe("Maintainer review status", () => {
 		assert.equal(test.state.checks.length, 1);
 	});
 
-	it("preserves approval after a merge-only main update", async () => {
+	function mergeUpdate({
+		onBase = "ahead",
+		fromBranch = ["packages/core/src/a.ts"],
+		fromBase = ["packages/core/src/b.ts"],
+	} = {}) {
 		const test = fixture({ reviews: [review("maintainer-one", "APPROVED", "reviewed")] });
 		test.state.commits = [
 			{ sha: "reviewed", parents: [{ sha: "base" }] },
-			{ sha: "head", parents: [{ sha: "reviewed" }, { sha: "main" }] },
+			{ sha: "head", parents: [{ sha: "reviewed" }, { sha: "main-tip" }] },
 		];
+		test.state.comparisons = {
+			"main-tip...main": { status: onBase, files: [] },
+			"reviewed...head": { status: "ahead", files: changedFiles(fromBranch) },
+			"main-tip...head": { status: "ahead", files: changedFiles(fromBase) },
+		};
+		return test;
+	}
+
+	it("preserves approval after a merge-only main update", async () => {
+		const test = mergeUpdate();
 		await test.run();
 		assertStatus(test, "success", "review/approved");
+	});
+
+	it("needs re-review when a merge commit also edits a file", async () => {
+		const test = mergeUpdate({
+			fromBranch: ["packages/core/src/a.ts", "packages/core/src/b.ts"],
+		});
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-rereview");
+	});
+
+	it("needs re-review when a merge commit brings in a commit that is not on the base branch", async () => {
+		const test = mergeUpdate({ onBase: "diverged" });
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-rereview");
+	});
+
+	it("needs re-review when a merge commit changes too many files to compare", async () => {
+		const many = Array.from({ length: 300 }, (_, index) => `docs/${index}.md`);
+		const test = mergeUpdate({ fromBranch: many });
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-rereview");
+	});
+
+	it("needs re-review when a merge commit does not build on the reviewed commit", async () => {
+		const test = mergeUpdate();
+		test.state.commits = [
+			{ sha: "unreviewed", parents: [{ sha: "base" }] },
+			{ sha: "reviewed", parents: [{ sha: "base" }] },
+			{ sha: "head", parents: [{ sha: "unreviewed" }, { sha: "main-tip" }] },
+		];
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-rereview");
 	});
 
 	it("finishes all legacy running checks during a sweep", async () => {

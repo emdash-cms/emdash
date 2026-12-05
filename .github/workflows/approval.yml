@@ -419,15 +419,56 @@ jobs:
                 }),
               ]);
 
+              const compare = async basehead =>
+                (await github.rest.repos.compareCommitsWithBasehead({ owner, repo, basehead, per_page: 1 })).data;
+              const changedPaths = comparison =>
+                new Set((comparison.files || []).flatMap(file => [file.filename, file.previous_filename].filter(Boolean)));
+              // GitHub lists at most 300 files in a comparison.
+              const comparisonFileLimit = 300;
+
+              // A merge only updates the branch when its other parent is already on the
+              // base branch and every file in it matches one of its parents. A file that
+              // differs from both was edited on both sides or in the merge itself.
+              const updatesFromBase = async (commit, branchSha) => {
+                const parents = (commit.parents || []).map(parent => parent.sha);
+                if (parents.length !== 2 || !parents.includes(branchSha)) return false;
+                const baseSha = parents.find(sha => sha !== branchSha);
+                if (!baseSha) return false;
+                const [onBase, fromBranch, fromBase] = await Promise.all([
+                  compare(`${baseSha}...${pr.base.ref}`),
+                  compare(`${branchSha}...${commit.sha}`),
+                  compare(`${baseSha}...${commit.sha}`),
+                ]);
+                if (!['ahead', 'identical'].includes(onBase.status)) return false;
+                if (
+                  [fromBranch, fromBase].some(comparison =>
+                    !Array.isArray(comparison.files) || comparison.files.length >= comparisonFileLimit
+                  )
+                ) {
+                  return false;
+                }
+                const branchChanges = changedPaths(fromBase);
+                return ![...changedPaths(fromBranch)].some(path => branchChanges.has(path));
+              };
+
               // A review covers the current revision when every later commit is a
-              // merge commit that updates the branch.
+              // merge commit that only updates the branch from its base.
               const commitIndex = new Map(commits.map((commit, index) => [commit.sha, index]));
+              const coverage = new Map();
               const coversCurrentRevision = review => {
-                const reviewedIndex = commitIndex.get(review.commit_id);
-                if (reviewedIndex === undefined) return false;
-                return commits
-                  .slice(reviewedIndex + 1)
-                  .every(commit => (commit.parents || []).length > 1);
+                if (!coverage.has(review.commit_id)) {
+                  coverage.set(review.commit_id, (async () => {
+                    const reviewedIndex = commitIndex.get(review.commit_id);
+                    if (reviewedIndex === undefined || commits.at(-1)?.sha !== pr.head.sha) return false;
+                    let branchSha = review.commit_id;
+                    for (const commit of commits.slice(reviewedIndex + 1)) {
+                      if (!(await updatesFromBase(commit, branchSha))) return false;
+                      branchSha = commit.sha;
+                    }
+                    return true;
+                  })());
+                }
+                return coverage.get(review.commit_id);
               };
 
               const maintainerReviews = reviews
@@ -451,8 +492,11 @@ jobs:
                 }
               }
               const decisions = [...latestDecisionByReviewer.values()];
+              const covered = await Promise.all(decisions.map(review =>
+                review.state === 'APPROVED' ? coversCurrentRevision(review) : false
+              ));
               const approvers = decisions
-                .filter(review => review.state === 'APPROVED' && coversCurrentRevision(review))
+                .filter((review, index) => covered[index])
                 .map(review => review.user.login);
               const changeRequests = decisions.filter(review => review.state === 'CHANGES_REQUESTED');
 
@@ -536,8 +580,8 @@ jobs:
               } else if (!lastReview) {
                 label = 'review/needs-review';
               } else if (
-                !coversCurrentRevision(lastReview) ||
-                changeRequests.some(review => !coversCurrentRevision(review))
+                !(await coversCurrentRevision(lastReview)) ||
+                (await Promise.all(changeRequests.map(coversCurrentRevision))).includes(false)
               ) {
                 label = 'review/needs-rereview';
               } else if (changeRequests.length > 0 || lastReview.state === 'COMMENTED') {
