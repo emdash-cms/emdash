@@ -35,13 +35,13 @@
  *     ack the message. Never crash the worker — that would block the queue.
  */
 
-import { safeParse } from "@atcute/lexicons/validations";
 import {
 	DocumentNotFoundError,
 	FailedDocumentResolutionError,
 	ImproperDidError,
 	UnsupportedDidMethodError,
 } from "@atcute/identity-resolver";
+import { safeParse } from "@atcute/lexicons/validations";
 import {
 	NSID,
 	PackageProfile,

@@ -121,8 +121,8 @@ describe("fetchAndVerifyRecord — HTTP path", () => {
 	it.each(["RecordNotFound", "RepoNotFound"])(
 		"maps a 400 %s XRPC error to RECORD_NOT_FOUND",
 		async (error) => {
-			const fetchImpl: typeof fetch = () =>
-				Promise.resolve(Response.json({ error, message: "Could not find record" }, { status: 400 }));
+			const fetchImpl: typeof fetch = async () =>
+				Response.json({ error, message: "Could not find record" }, { status: 400 });
 			const err = await captureRejection(fetchAndVerifyRecord(buildOpts({ fetch: fetchImpl })));
 			expect(err.reason).toBe("RECORD_NOT_FOUND");
 			expect(err.status).toBe(400);

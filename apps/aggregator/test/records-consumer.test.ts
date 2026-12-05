@@ -1060,25 +1060,22 @@ describe("processMessage dispatcher", () => {
 			expect(await demoDeletedAt()).toBeNull();
 		});
 
-		it.each([429, 403])(
-			"retries without deleting when the PDS answers %i",
-			async (status) => {
-				const msg = new FakeMessage();
-				await processMessage(
-					deleteJob(),
-					msg,
-					depsWithVerify(() =>
-						Promise.reject(
-							new PdsVerificationError("PDS_HTTP_ERROR", `PDS returned ${status}`, status),
-						),
+		it.each([429, 403])("retries without deleting when the PDS answers %i", async (status) => {
+			const msg = new FakeMessage();
+			await processMessage(
+				deleteJob(),
+				msg,
+				depsWithVerify(() =>
+					Promise.reject(
+						new PdsVerificationError("PDS_HTTP_ERROR", `PDS returned ${status}`, status),
 					),
-				);
+				),
+			);
 
-				expect(msg.retried).toBe(1);
-				expect(msg.acked).toBe(0);
-				expect(await demoDeletedAt()).toBeNull();
-			},
-		);
+			expect(msg.retried).toBe(1);
+			expect(msg.acked).toBe(0);
+			expect(await demoDeletedAt()).toBeNull();
+		});
 
 		it("keeps the package when only a freshly resolved identity verifies the record", async () => {
 			const rotated = await (
