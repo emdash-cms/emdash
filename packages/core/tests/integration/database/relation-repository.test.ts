@@ -395,9 +395,7 @@ describeEachDialect("RelationRepository", (dialect) => {
 			const replaceParents = (db: typeof ctx.db) =>
 				new RelationRepository(db).setParents(rel.id, "c", ["p2"]);
 			const [firstWrite, secondWrite] =
-				firstMethod === "setChildren"
-					? [addParent, replaceParents]
-					: [replaceParents, addParent];
+				firstMethod === "setChildren" ? [addParent, replaceParents] : [replaceParents, addParent];
 
 			let releaseFirst: () => void = () => {};
 			const firstHeld = new Promise<void>((resolve) => {
