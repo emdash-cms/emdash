@@ -280,10 +280,13 @@ describe("createAdminDateLocaleSsrPlugin", () => {
 	it("stubs dynamic admin date locales on SSR via resolveOptions.ssr or server environment", () => {
 		const plugin = createAdminDateLocaleSsrPlugin({ adminDistPath });
 		const resolveId = unwrapHook(plugin.resolveId);
-
 		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- minimal hook context for unit testing.
+		const emptyCtx = {} as never;
+		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- minimal Vite environment context.
+		const serverCtx = { environment: { config: { consumer: "server" } } } as never;
+
 		expect(
-			resolveId.call({} as never, "react-day-picker/locale/fr", importer, {
+			resolveId.call(emptyCtx, "react-day-picker/locale/fr", importer, {
 				attributes: {},
 				isEntry: false,
 				ssr: true,
@@ -291,35 +294,29 @@ describe("createAdminDateLocaleSsrPlugin", () => {
 		).toBe("\0emdash-empty-date-locale");
 
 		expect(
-			resolveId.call(
-				// eslint-disable-next-line typescript/no-unsafe-type-assertion -- minimal Vite environment context.
-				{ environment: { config: { consumer: "server" } } } as never,
-				"react-day-picker/locale/de",
-				importer,
-				{ attributes: {}, isEntry: false },
-			),
+			resolveId.call(serverCtx, "react-day-picker/locale/de", importer, {
+				attributes: {},
+				isEntry: false,
+			}),
 		).toBe("\0emdash-empty-date-locale");
 
 		// Keeps en-US, client builds, and non-admin importers untouched.
-		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- minimal hook context for unit testing.
 		expect(
-			resolveId.call({} as never, "react-day-picker/locale/en-US", importer, {
+			resolveId.call(emptyCtx, "react-day-picker/locale/en-US", importer, {
 				attributes: {},
 				isEntry: false,
 				ssr: true,
 			}),
 		).toBeUndefined();
-		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- minimal hook context for unit testing.
 		expect(
-			resolveId.call({} as never, "react-day-picker/locale/fr", importer, {
+			resolveId.call(emptyCtx, "react-day-picker/locale/fr", importer, {
 				attributes: {},
 				isEntry: false,
 				ssr: false,
 			}),
 		).toBeUndefined();
-		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- minimal hook context for unit testing.
 		expect(
-			resolveId.call({} as never, "react-day-picker/locale/fr", "/site/src/pages/index.ts", {
+			resolveId.call(emptyCtx, "react-day-picker/locale/fr", "/site/src/pages/index.ts", {
 				attributes: {},
 				isEntry: false,
 				ssr: true,
