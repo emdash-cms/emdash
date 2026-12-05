@@ -15,7 +15,12 @@ import type { Plugin, Rollup } from "vite";
 
 import { COMMIT, VERSION } from "../../version.js";
 import { shutdownRuntime } from "../runtime-holder.js";
-import { createAdminLocaleResolverPlugin, readAdminLocaleManifest } from "./admin-locales.js";
+import {
+	createAdminDateLocaleSsrPlugin,
+	createAdminLocaleResolverPlugin,
+	readAdminDateLocaleManifest,
+	readAdminLocaleManifest,
+} from "./admin-locales.js";
 import type { EmDashConfig, PluginDescriptor } from "./runtime.js";
 import {
 	VIRTUAL_CONFIG_ID,
@@ -647,6 +652,7 @@ export function createViteConfig(
 			...(isDev && !cloudflare
 				? [{ name: "emdash-runtime-shutdown", apply: "serve", closeBundle: shutdownRuntime }]
 				: []),
+			createAdminDateLocaleSsrPlugin({ adminDistPath, adminSourcePath }),
 			// Must precede the Lingui macro plugin, which redirects source
 			// catalog imports to dist/ in dev.
 			...(adminLocales
@@ -656,6 +662,7 @@ export function createViteConfig(
 							adminSourcePath,
 							locales: adminLocales,
 							manifest: readAdminLocaleManifest(adminDistPath),
+							dateLocales: readAdminDateLocaleManifest(adminDistPath),
 						}),
 					]
 				: []),
