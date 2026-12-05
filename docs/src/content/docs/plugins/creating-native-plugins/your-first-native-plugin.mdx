@@ -216,6 +216,11 @@ Wrap a native route in `definePluginRoute()` when it declares `request.body`; th
 Import both helpers from `emdash`. The shared API route guide lists the body modes, limits, response
 policy, and compatibility defaults.
 
+For a legacy JSON route without a `request` declaration, read parsed data from `ctx.input` and
+use `await ctx.request.clone().text()` when verifying a webhook signature against the exact request
+body. Routes with declared body modes should use `ctx.input`; choose `request: { body: "bytes" }`
+when verification needs the original bytes.
+
 <Aside type="caution">
 	Capabilities gate the APIs exposed through `ctx`, but a native plugin has no isolation boundary. It can import host packages, access environment variables, call `fetch()` directly, and affect the host process. Install native packages only from publishers you trust.
 </Aside>
