@@ -87,6 +87,7 @@ function fixture({
 		files: files.map((file) => (typeof file === "string" ? { filename: file } : file)),
 		commits: [{ sha: "head", parents: [{ sha: "base" }] }],
 		comparisons: {},
+		compareCalls: 0,
 		checks: checks.map((check) => ({ name: checkName, ...check })),
 		comments: [],
 		commentWrites: 0,
@@ -96,8 +97,10 @@ function fixture({
 		rest: {
 			repos: {
 				compareCommitsWithBasehead: async ({ basehead }) => {
+					state.compareCalls += 1;
 					const comparison = state.comparisons[basehead];
 					assert.ok(comparison, `unexpected comparison ${basehead}`);
+					if (comparison instanceof Error) throw comparison;
 					return { data: comparison };
 				},
 				getContent: async ({ path, ref }) => {
@@ -351,6 +354,8 @@ describe("Maintainer review status", () => {
 		onBase = "ahead",
 		fromBranch = ["packages/core/src/a.ts"],
 		fromBase = ["packages/core/src/b.ts"],
+		branchSide = ["packages/core/src/b.ts"],
+		baseSide = ["packages/core/src/a.ts"],
 	} = {}) {
 		const test = fixture({ reviews: [review("maintainer-one", "APPROVED", "reviewed")] });
 		test.state.commits = [
@@ -361,6 +366,8 @@ describe("Maintainer review status", () => {
 			"main-tip...main": { status: onBase, files: [] },
 			"reviewed...head": { status: "ahead", files: changedFiles(fromBranch) },
 			"main-tip...head": { status: "ahead", files: changedFiles(fromBase) },
+			"main-tip...reviewed": { status: "diverged", files: changedFiles(branchSide) },
+			"reviewed...main-tip": { status: "diverged", files: changedFiles(baseSide) },
 		};
 		return test;
 	}
@@ -369,6 +376,66 @@ describe("Maintainer review status", () => {
 		const test = mergeUpdate();
 		await test.run();
 		assertStatus(test, "success", "review/approved");
+	});
+
+	it("needs re-review when a merge commit keeps the branch's copy of a file the base branch changed", async () => {
+		const test = mergeUpdate({
+			fromBranch: [],
+			fromBase: ["packages/core/src/a.ts", "packages/core/src/b.ts"],
+		});
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-rereview");
+	});
+
+	it("needs re-review when both sides changed a file before the merge", async () => {
+		const test = mergeUpdate({
+			branchSide: ["packages/core/src/a.ts", "packages/core/src/b.ts"],
+			fromBase: ["packages/core/src/a.ts", "packages/core/src/b.ts"],
+			fromBranch: [],
+		});
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-rereview");
+	});
+
+	it("needs re-review when a merge commit cannot be compared", async () => {
+		const test = mergeUpdate();
+		test.state.comparisons["reviewed...head"] = Object.assign(new Error("Server Error"), {
+			status: 500,
+		});
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-rereview");
+	});
+
+	it("needs re-review when the commit list ends before the head", async () => {
+		const test = mergeUpdate();
+		test.pr.head.sha = "later";
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-rereview");
+	});
+
+	it("compares each merge once when reviews cover different commits", async () => {
+		const test = mergeUpdate();
+		test.state.reviews.push(review("maintainer-two", "APPROVED", "merged"));
+		test.state.commits = [
+			{ sha: "reviewed", parents: [{ sha: "base" }] },
+			{ sha: "merged", parents: [{ sha: "reviewed" }, { sha: "main-tip" }] },
+			{ sha: "head", parents: [{ sha: "merged" }, { sha: "main-next" }] },
+		];
+		const a = changedFiles(["packages/core/src/a.ts"]);
+		const b = changedFiles(["packages/core/src/b.ts"]);
+		const c = changedFiles(["packages/core/src/c.ts"]);
+		Object.assign(test.state.comparisons, {
+			"reviewed...merged": { status: "ahead", files: a },
+			"main-tip...merged": { status: "ahead", files: b },
+			"main-next...main": { status: "identical", files: [] },
+			"merged...head": { status: "ahead", files: c },
+			"main-next...head": { status: "ahead", files: b },
+			"main-next...merged": { status: "diverged", files: b },
+			"merged...main-next": { status: "diverged", files: c },
+		});
+		await test.run();
+		assertStatus(test, "success", "review/approved");
+		assert.equal(test.state.compareCalls, 10);
 	});
 
 	it("needs re-review when a merge commit also edits a file", async () => {

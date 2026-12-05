@@ -421,36 +421,67 @@ jobs:
                 }),
               ]);
 
-              const compare = async basehead =>
-                (await github.rest.repos.compareCommitsWithBasehead({ owner, repo, basehead, per_page: 1 })).data;
+              // per_page limits only the commits a comparison lists, not its files.
+              const comparisons = new Map();
+              const compare = basehead => {
+                if (!comparisons.has(basehead)) {
+                  comparisons.set(
+                    basehead,
+                    github.rest.repos
+                      .compareCommitsWithBasehead({ owner, repo, basehead, per_page: 1 })
+                      .then(response => response.data),
+                  );
+                }
+                return comparisons.get(basehead);
+              };
               const changedPaths = comparison =>
                 new Set((comparison.files || []).flatMap(file => [file.filename, file.previous_filename].filter(Boolean)));
+              const samePaths = (a, b) => a.size === b.size && [...a].every(path => b.has(path));
               // GitHub lists at most 300 files in a comparison.
               const comparisonFileLimit = 300;
 
               // A merge only updates the branch when its other parent is already on the
-              // base branch and every file in it matches one of its parents. A file that
-              // differs from both was edited on both sides or in the merge itself.
-              const updatesFromBase = async (commit, branchSha) => {
+              // base branch, no file changed on both sides since they diverged, and the
+              // merge takes each file from the side that changed it. A failed comparison
+              // counts as a substantive change.
+              const mergeChecks = new Map();
+              const checkMerge = async (commit, branchSha) => {
                 const parents = (commit.parents || []).map(parent => parent.sha);
                 if (parents.length !== 2 || !parents.includes(branchSha)) return false;
                 const baseSha = parents.find(sha => sha !== branchSha);
                 if (!baseSha) return false;
-                const [onBase, fromBranch, fromBase] = await Promise.all([
-                  compare(`${baseSha}...${pr.base.ref}`),
-                  compare(`${branchSha}...${commit.sha}`),
-                  compare(`${baseSha}...${commit.sha}`),
-                ]);
-                if (!['ahead', 'identical'].includes(onBase.status)) return false;
-                if (
-                  [fromBranch, fromBase].some(comparison =>
-                    !Array.isArray(comparison.files) || comparison.files.length >= comparisonFileLimit
-                  )
-                ) {
+                try {
+                  const [onBase, fromBranch, fromBase, branchSide, baseSide] = await Promise.all([
+                    compare(`${baseSha}...${pr.base.ref}`),
+                    compare(`${branchSha}...${commit.sha}`),
+                    compare(`${baseSha}...${commit.sha}`),
+                    compare(`${baseSha}...${branchSha}`),
+                    compare(`${branchSha}...${baseSha}`),
+                  ]);
+                  if (!['ahead', 'identical'].includes(onBase.status)) return false;
+                  if (
+                    [fromBranch, fromBase, branchSide, baseSide].some(comparison =>
+                      !Array.isArray(comparison.files) || comparison.files.length >= comparisonFileLimit
+                    )
+                  ) {
+                    return false;
+                  }
+                  const branchChanges = changedPaths(branchSide);
+                  const baseChanges = changedPaths(baseSide);
+                  return (
+                    ![...branchChanges].some(path => baseChanges.has(path)) &&
+                    samePaths(changedPaths(fromBranch), baseChanges) &&
+                    samePaths(changedPaths(fromBase), branchChanges)
+                  );
+                } catch (error) {
+                  core.info(`#${pr.number}: could not compare ${commit.sha}: ${error.message}`);
                   return false;
                 }
-                const branchChanges = changedPaths(fromBase);
-                return ![...changedPaths(fromBranch)].some(path => branchChanges.has(path));
+              };
+              const updatesFromBase = (commit, branchSha) => {
+                const key = `${commit.sha}:${branchSha}`;
+                if (!mergeChecks.has(key)) mergeChecks.set(key, checkMerge(commit, branchSha));
+                return mergeChecks.get(key);
               };
 
               // A review covers the current revision when every later commit is a
