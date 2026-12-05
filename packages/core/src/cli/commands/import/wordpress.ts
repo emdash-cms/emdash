@@ -34,6 +34,7 @@ const PHP_STRING_PATTERN = /s:\d+:"(.*)";/;
 const PHP_ARRAY_PATTERN = /s:(\d+):"([^"]+)";(?:s:(\d+):"([^"]+)"|i:(\d+)|b:([01]))/g;
 const SHELL_SAFE_ARG_PATTERN = /^[\w@%+=:,./-]+$/;
 const UPLOAD_PATH_PATTERN = /\/wp-content\/uploads\/(.+)$/;
+const UNSAFE_FIELD_SEGMENTS = new Set(["__proto__", "constructor", "prototype"]);
 
 /** Type guard for Record<string, unknown> */
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -1009,24 +1010,22 @@ function convertPostWithConfig(
 		}
 
 		// Handle nested fields (e.g., seo.title)
-		if (fieldName.includes(".")) {
-			const parts = fieldName.split(".");
-			let obj: Record<string, unknown> = data;
-			for (let i = 0; i < parts.length - 1; i++) {
-				const part = parts[i];
-				const nested = obj[part];
-				if (isRecord(nested)) {
-					obj = nested;
-				} else {
-					const newObj: Record<string, unknown> = {};
-					obj[part] = newObj;
-					obj = newObj;
-				}
+		const parts = fieldName.split(".");
+		if (parts.some((part) => UNSAFE_FIELD_SEGMENTS.has(part))) continue;
+		if (post.postPassword && parts[0] === "status") continue;
+		let obj: Record<string, unknown> = data;
+		for (let i = 0; i < parts.length - 1; i++) {
+			const part = parts[i];
+			const nested = Object.hasOwn(obj, part) ? obj[part] : undefined;
+			if (isRecord(nested)) {
+				obj = nested;
+			} else {
+				const newObj: Record<string, unknown> = {};
+				obj[part] = newObj;
+				obj = newObj;
 			}
-			obj[parts.at(-1)!] = fieldValue;
-		} else {
-			data[fieldName] = fieldValue;
 		}
+		obj[parts.at(-1)!] = fieldValue;
 	}
 
 	// Original WP metadata for reference
