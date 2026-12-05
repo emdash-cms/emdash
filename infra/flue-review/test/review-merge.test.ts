@@ -54,6 +54,9 @@ describe("mergeReviews", () => {
 		expect(outcome.result.verdict).toBe("comment");
 		expect(outcome.result.findings).toHaveLength(4);
 		expect(outcome.restoredInputs).toBe(0);
+		expect(outcome.result.summary).toBe(
+			"Approach is sound; the bypass misses the reporter's setup.",
+		);
 		expect(outcome.uncoveredInputs).toEqual([]);
 	});
 
@@ -78,11 +81,29 @@ describe("mergeReviews", () => {
 			findings: [],
 		}));
 		expect(outcome.source).toBe("merged");
-		expect(outcome.result.summary).toBe("Nothing to fix.");
+		expect(outcome.result.summary).not.toContain("Nothing to fix.");
+		expect(outcome.result.summary).toBe(fallbackMerge([opus, sol]).summary);
 		expect(outcome.result.findings).toEqual([cacheGate, testGap, cacheGateAgain, changeset]);
 		expect(outcome.result.verdict).toBe("comment");
 		expect(outcome.restoredInputs).toBe(4);
 		expect(outcome.uncoveredInputs).toEqual([]);
+	});
+
+	it("keeps findings on opposite sides of the same line apart", async () => {
+		const removed = {
+			...finding("src/a.ts", 20, "The removed guard was needed."),
+			side: "LEFT" as const,
+		};
+		const added = finding("src/a.ts", 20, "The new call is unchecked.");
+		const outcome = await mergeReviews(
+			[
+				{ reviewer: "opus", result: { verdict: "comment", summary: "Opus.", findings: [removed] } },
+				{ reviewer: "sol", result: { verdict: "comment", summary: "Sol.", findings: [added] } },
+			],
+			async () => ({ verdict: "comment", summary: "Merged.", findings: [added] }),
+		);
+		expect(outcome.result.findings).toEqual([added, removed]);
+		expect(outcome.restoredInputs).toBe(1);
 	});
 
 	it("keeps a needs_fixing input finding blocking when the merge lowers it", async () => {
@@ -103,6 +124,24 @@ describe("mergeReviews", () => {
 			"needs_fixing",
 		]);
 		expect(outcome.result.findings[0]?.body).toBe(cacheGate.body);
+		expect(outcome.result.summary).toBe(fallbackMerge([opus, sol]).summary);
+	});
+
+	it("does not raise a merged finding for a needs_fixing input on the other side", async () => {
+		const removed = {
+			...finding("src/a.ts", 20, "The removed guard was needed."),
+			side: "LEFT" as const,
+		};
+		const added = finding("src/a.ts", 20, "Prefer a named constant.", "suggestion");
+		const outcome = await mergeReviews(
+			[
+				{ reviewer: "opus", result: { verdict: "comment", summary: "Opus.", findings: [removed] } },
+				{ reviewer: "sol", result: { verdict: "comment", summary: "Sol.", findings: [added] } },
+			],
+			async () => ({ verdict: "comment", summary: "Merged.", findings: [added] }),
+		);
+		expect(outcome.result.findings).toEqual([added, removed]);
+		expect(outcome.restoredInputs).toBe(1);
 	});
 
 	it("requests changes when either reviewer did", async () => {
