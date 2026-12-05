@@ -719,6 +719,72 @@ export async function fetchRepositoryTarball(
 	return download.body;
 }
 
+type ContentsEntry = {
+	type?: string;
+	path?: string;
+	encoding?: string;
+	content?: string;
+};
+
+const MAX_REPOSITORY_FILES = 50;
+
+/**
+ * Text files at `ref`, keyed by repo-relative path. Each of `paths` is a file
+ * or a directory, which is read recursively; a path missing at `ref` is left
+ * out. Symlinks and submodules are skipped.
+ */
+export async function fetchRepositoryFiles(
+	owner: string,
+	repo: string,
+	ref: string,
+	paths: readonly string[],
+	token?: GitHubToken,
+): Promise<Map<string, string>> {
+	const files = new Map<string, string>();
+	const headers = token
+		? installationHeaders(token)
+		: {
+				accept: "application/vnd.github+json",
+				"user-agent": USER_AGENT,
+				"x-github-api-version": "2022-11-28",
+			};
+	const pending = [...paths];
+	while (pending.length > 0) {
+		const path = pending.shift();
+		if (path === undefined) break;
+		const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+		const res = await githubFetch(
+			`${GITHUB_API}/repos/${owner}/${repo}/contents/${encodedPath}?ref=${encodeURIComponent(ref)}`,
+			{ headers },
+			token,
+		);
+		if (res.status === 404) {
+			await res.body?.cancel();
+			continue;
+		}
+		await requireGitHubResponse(res, "repository contents request");
+		const body = await res.json<ContentsEntry | ContentsEntry[]>();
+		if (Array.isArray(body)) {
+			for (const entry of body) {
+				if ((entry.type === "file" || entry.type === "dir") && entry.path) {
+					pending.push(entry.path);
+				}
+			}
+			continue;
+		}
+		if (body.type !== "file") continue;
+		if (body.encoding !== "base64" || typeof body.content !== "string") {
+			throw new Error(`repository contents for ${path} were not inline base64`);
+		}
+		if (files.size >= MAX_REPOSITORY_FILES) {
+			throw new Error(`repository contents request exceeded ${MAX_REPOSITORY_FILES} files`);
+		}
+		const bytes = Uint8Array.from(atob(body.content.replace(/\s/g, "")), (c) => c.charCodeAt(0));
+		files.set(path, new TextDecoder().decode(bytes));
+	}
+	return files;
+}
+
 /**
  * Fetch the PR's unified diff (the canonical base...head diff, 3-dot). Used to
  * stage the exact changed lines into the agent's workspace, since the cf-shell

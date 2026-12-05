@@ -33,6 +33,7 @@ import {
 	readAppCreds,
 	githubRateLimitGate,
 	fetchRepositoryTarball,
+	fetchRepositoryFiles,
 	fetchUnifiedDiff,
 	fetchPullRequestRevision,
 	classifyPullRequestHeadMove,
@@ -49,7 +50,12 @@ import {
 } from "../lib/github.js";
 import { followUpHead } from "../lib/rereview.js";
 import { REVIEW_COMPACTION } from "../lib/review-compaction.js";
-import { omitReviewArtifacts } from "../lib/review-context.js";
+import {
+	omitReviewArtifacts,
+	REVIEW_POLICY_DIR,
+	REVIEW_POLICY_PATHS,
+	writeReviewPolicy,
+} from "../lib/review-context.js";
 import { formatReviewFailureSummary } from "../lib/review-failure.js";
 import { reviewUntilCurrentHead, type PullRequestRevision } from "../lib/review-head.js";
 import { linkedIssueSections, type LinkedIssue } from "../lib/review-linked-issues.js";
@@ -171,7 +177,9 @@ const reviewAgent = defineAgent<Env>(({ env }) => {
 		model: reviewPlan(env).reviewers[0],
 		compaction: REVIEW_COMPACTION,
 		sandbox: getShellSandbox({ workspace, loader: env.LOADER }),
-		cwd: REPO_DIR,
+		// Flue reads AGENTS.md and .agents/skills from the working directory into
+		// the system prompt, so it must not be the PR checkout.
+		cwd: REVIEW_POLICY_DIR,
 		instructions: [
 			"You are EmDash's automated pull request reviewer.",
 			"You investigate one PR in depth and return structured, line-anchored findings plus an overall verdict.",
@@ -208,6 +216,7 @@ function buildPrContext(
 		`PR #${payload.prNumber} in ${payload.owner}/${payload.repo}.`,
 		`Head ref: ${payload.headRef}. Base branch: ${payload.baseRef}.`,
 		`The repo is checked out at the PR head under ${REPO_DIR}. The unified diff is at ${DIFF_PATH}.`,
+		`EmDash's review conventions, copied from the base branch, are under ${REVIEW_POLICY_DIR}.`,
 		`Title: ${payload.prTitle}`,
 		"",
 		"## Description",
@@ -262,6 +271,18 @@ async function hydrate(
 	const workspace = getDefaultWorkspace(env.REVIEW_WORKSPACE, workspaceName());
 	hydrateStep(payload, "workspace created", t0);
 	if (!payload.headSha) throw new Error("hydrate requires the PR head SHA");
+	if (!payload.baseSha) throw new Error("hydrate requires the PR base SHA");
+	await writeReviewPolicy(
+		workspace,
+		await fetchRepositoryFiles(
+			payload.owner,
+			payload.repo,
+			payload.baseSha,
+			REVIEW_POLICY_PATHS,
+			token,
+		),
+	);
+	hydrateStep(payload, "review policy staged", t0);
 	const hydratedHead = await workspace.readFile(HYDRATED);
 	if (hydratedHead?.trim().toLowerCase() === payload.headSha.toLowerCase()) {
 		await omitReviewArtifacts(workspace, REPO_DIR);
