@@ -54,8 +54,9 @@ const GT_PATTERN = />/g;
 
 /**
  * Serialize a block as an HTML comment. `<` and `>` only occur inside JSON
- * strings, so writing them as `<` and `>` parses back to the same
- * value while keeping the data from closing the comment.
+ * strings, so writing them as the JSON escapes `\u003c` and `\u003e`
+ * parses back to the same value while keeping the data from closing the
+ * comment.
  */
 function opaqueFence(block: PortableTextBlock): string {
 	const json = JSON.stringify(block).replace(LT_PATTERN, "\\u003c").replace(GT_PATTERN, "\\u003e");
