@@ -80,15 +80,15 @@ export async function getCommentsWithDb(
 
 	// Server-rendered: fetch all comments (capped for safety).
 	// The API route handles paginated access; this is for full-page renders.
-	// `findByContent` clamps each page to 100 rows, so walk the cursor until
-	// the thread is complete or the safety cap is reached.
+	// `findByContent` clamps each page to its own maximum, so walk the cursor
+	// until the thread is complete or the safety cap is reached.
 	const MAX_COMMENTS = 500;
 	const comments = [];
 	let cursor: string | undefined;
 	do {
 		const result = await repo.findByContent(options.collection, options.contentId, {
 			status: "approved",
-			limit: Math.min(100, MAX_COMMENTS - comments.length),
+			limit: MAX_COMMENTS - comments.length,
 			cursor,
 		});
 		comments.push(...result.items);
