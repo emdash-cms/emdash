@@ -43,6 +43,12 @@ interface EdgePosition {
 	sortOrder: number;
 }
 
+interface RelationLimits {
+	id: string;
+	maxChildrenPerParent: number | null;
+	maxParentsPerChild: number | null;
+}
+
 /**
  * Narrow a computed position to a non-negative integer before it is written as
  * a SQL literal. Every caller passes an array index; this is what keeps that
@@ -317,15 +323,6 @@ export class RelationRepository {
 			return [];
 		}
 
-		if (isPostgres(this.db)) {
-			if (!this.db.isTransaction) {
-				return this.db
-					.transaction()
-					.execute((trx) => new RelationRepository(trx).insertEdges(rows, limitedSide, limit));
-			}
-			await this.lockLimitedGroups(rows, limitedSide);
-		}
-
 		const written: string[] = [];
 		for (const row of rows) {
 			// oxlint-disable-next-line no-await-in-loop -- one statement per edge is what makes the limit hold
@@ -341,29 +338,35 @@ export class RelationRepository {
 	}
 
 	/**
-	 * On PostgreSQL, holds each limited group's slot until the transaction ends.
+	 * On PostgreSQL, runs `write` holding a lock on a limited relation until the
+	 * transaction ends, opening a transaction when there is none.
 	 *
-	 * Under READ COMMITTED, the count in `insertEdgeWithinLimit` sees only rows
-	 * committed before its statement began, so two open transactions can each
-	 * count a free slot and both fill it. The lock is taken in its own statement
-	 * so the insert that follows it starts with a snapshot that includes the
-	 * previous holder's commit. Groups are locked in sorted order so two writers
-	 * never wait on each other's locks.
+	 * Under READ COMMITTED, a statement sees only rows committed before it began,
+	 * so two open transactions writing the same relation, from either side, can
+	 * each find a free slot and both fill it. Every write to a limited relation
+	 * takes the lock before reading the edges it replaces, in its own statement,
+	 * so what it reads and counts includes the previous holder's commit. A
+	 * transaction that locks several relations in a different order from another
+	 * can deadlock, which PostgreSQL ends by aborting one of them.
 	 */
-	private async lockLimitedGroups(
-		rows: EdgeInsert[],
-		limitedSide: "parent" | "child",
-	): Promise<void> {
-		const keys = new Set(
-			rows.map((row) => {
-				const group = limitedSide === "parent" ? row.parent_group : row.child_group;
-				return `emdash:relation-limit:${row.relation_id}:${limitedSide}:${group}`;
-			}),
-		);
-		for (const key of [...keys].toSorted()) {
-			// oxlint-disable-next-line no-await-in-loop -- locks are taken one at a time, in order
-			await sql`SELECT pg_advisory_xact_lock(hashtextextended(${key}::text, 0))`.execute(this.db);
+	private async withLimitedRelationLock<T>(
+		rel: RelationLimits,
+		write: (repository: RelationRepository) => Promise<T>,
+	): Promise<T> {
+		const limited = rel.maxChildrenPerParent !== null || rel.maxParentsPerChild !== null;
+		if (!limited || !isPostgres(this.db)) return write(this);
+		const lock = (db: Kysely<Database>) =>
+			sql`SELECT pg_advisory_xact_lock(hashtextextended(${`emdash:relation-write:${rel.id}`}::text, 0))`.execute(
+				db,
+			);
+		if (this.db.isTransaction) {
+			await lock(this.db);
+			return write(this);
 		}
+		return this.db.transaction().execute(async (trx) => {
+			await lock(trx);
+			return write(new RelationRepository(trx));
+		});
 	}
 
 	/** Remove edges by id, in D1-safe batches. */
@@ -652,7 +655,16 @@ export class RelationRepository {
 	): Promise<string[]> {
 		const rel = await this.resolveRelationLimits(relation);
 		if (!rel) return [];
+		return this.withLimitedRelationLock(rel, (repository) =>
+			repository.replaceChildren(rel, parentGroup, childGroups),
+		);
+	}
 
+	private async replaceChildren(
+		rel: RelationLimits,
+		parentGroup: string,
+		childGroups: string[],
+	): Promise<string[]> {
 		const existing = await this.db
 			.selectFrom("_emdash_content_references")
 			.select(["id", "child_group", "sort_order"])
@@ -719,6 +731,16 @@ export class RelationRepository {
 	): Promise<string[]> {
 		const rel = await this.resolveRelationLimits(relation);
 		if (!rel) return [];
+		return this.withLimitedRelationLock(rel, (repository) =>
+			repository.replaceParents(rel, childGroup, parentGroups),
+		);
+	}
+
+	private async replaceParents(
+		rel: RelationLimits,
+		childGroup: string,
+		parentGroups: string[],
+	): Promise<string[]> {
 		const relationId = rel.id;
 
 		const existing = await this.db
@@ -815,7 +837,11 @@ export class RelationRepository {
 			// oxlint-disable-next-line no-await-in-loop -- each relation's limit gates its own copies
 			const rel = await this.resolveRelationLimits(relationId);
 			// oxlint-disable-next-line no-await-in-loop -- sequential so a refusal stops the rest
-			const rejected = await this.insertEdges(copies, "child", rel?.maxParentsPerChild ?? null);
+			const rejected = await (rel
+				? this.withLimitedRelationLock(rel, (repository) =>
+						repository.insertEdges(copies, "child", rel.maxParentsPerChild),
+					)
+				: this.insertEdges(copies, "child", null));
 			if (rejected.length > 0) {
 				// `insertEdges` took back its own partial write; the relations already
 				// copied are this call's to undo.
