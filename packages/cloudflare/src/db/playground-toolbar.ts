@@ -373,7 +373,9 @@ export function renderPlaygroundToolbar(config: PlaygroundToolbarConfig): string
     }).catch(function() {
       resetBtn.disabled = false;
       resetBtn.classList.remove("ec-pg-spinning");
-      updateStatus();
+      statusEl.className = "ec-pg-status ec-pg-status--expired";
+      statusEl.textContent = "Reset failed";
+      setTimeout(updateStatus, 3000);
     });
   });
 
