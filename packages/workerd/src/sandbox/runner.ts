@@ -892,6 +892,7 @@ export class WorkerdSandboxRunner implements SandboxRunner {
 	 * Start or restart workerd with current plugin configuration.
 	 */
 	private async restart(): Promise<void> {
+		const configurationVersion = this.configurationVersion;
 		const plugins = new Map<string, LoadedPlugin>();
 		for (const [pluginId, plugin] of this.plugins) {
 			if (!this.failedToStart.has(pluginId)) plugins.set(pluginId, { ...plugin });
@@ -933,7 +934,16 @@ export class WorkerdSandboxRunner implements SandboxRunner {
 			if (!(await this.startConfiguration(plugins))) return;
 		} catch (error) {
 			const failing = await this.pluginsThatFailAlone(plugins);
-			if (failing.length === 0 || failing.length === plugins.size) throw error;
+			const stale = configurationVersion !== this.configurationVersion;
+			if (!stale && (failing.length === 0 || failing.length === plugins.size)) throw error;
+			// The failed start's exit scheduled a crash restart. The start below replaces it, and
+			// after a configuration change ensureRunning() starts the newer plugin set instead.
+			if (this.restartTimer) {
+				clearTimeout(this.restartTimer);
+				this.restartTimer = null;
+				this.resolveRestartWaiters();
+			}
+			if (stale) return;
 			for (const pluginId of failing) {
 				this.failedToStart.add(pluginId);
 				plugins.delete(pluginId);
@@ -943,12 +953,6 @@ export class WorkerdSandboxRunner implements SandboxRunner {
 				);
 			}
 			if (!(await this.startConfiguration(plugins))) return;
-			// The failed start's exit scheduled a crash restart this start replaces.
-			if (this.restartTimer) {
-				clearTimeout(this.restartTimer);
-				this.restartTimer = null;
-				this.resolveRestartWaiters();
-			}
 		}
 		for (const [id, current] of this.plugins) {
 			const started = plugins.get(id);

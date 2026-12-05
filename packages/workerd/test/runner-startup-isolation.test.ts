@@ -74,4 +74,35 @@ describe.skipIf(!workerdAvailable)("plugins that fail to start", () => {
 		await expect(fixed.invokeRoute("ping", {}, REQUEST)).resolves.toEqual({ pong: true });
 		await expect(first.invokeRoute("ping", {}, REQUEST)).resolves.toEqual({ pong: true });
 	}, 60_000);
+
+	it("starts a plugin replaced while the failed start is being checked", async () => {
+		const first = await runner.load(manifest("first"), PING_PLUGIN);
+		const broken = await runner.load(manifest("broken"), `throw new Error("broken");`);
+
+		let checking: () => void = () => {};
+		const checkStarted = new Promise<void>((resolve) => {
+			checking = resolve;
+		});
+		let release: () => void = () => {};
+		const released = new Promise<void>((resolve) => {
+			release = resolve;
+		});
+		const startsAlone = runner["startsAlone"].bind(runner);
+		vi.spyOn(runner as never, "startsAlone").mockImplementation((async (
+			...args: Parameters<typeof startsAlone>
+		) => {
+			checking();
+			await released;
+			return startsAlone(...args);
+		}) as never);
+
+		const firstPing = first.invokeRoute("ping", {}, REQUEST);
+		await checkStarted;
+		await broken.terminate();
+		const fixed = await runner.load(manifest("broken"), PING_PLUGIN);
+		release();
+
+		await expect(firstPing).resolves.toEqual({ pong: true });
+		await expect(fixed.invokeRoute("ping", {}, REQUEST)).resolves.toEqual({ pong: true });
+	}, 60_000);
 });
