@@ -102,6 +102,19 @@ describe("parseTransformParams", () => {
 		});
 	});
 
+	it.each([
+		["jpg", "jpeg"],
+		["jpeg", "jpeg"],
+		["webp", "webp"],
+		["avif", "avif"],
+		["png", "png"],
+	])("parses output format %s as %s", (requested, format) => {
+		expect(parse(`w=1200&h=630&q=80&f=${requested}`)).toEqual({
+			ok: true,
+			options: { width: 1200, height: 630, quality: 80, format },
+		});
+	});
+
 	it("defaults format to webp, leaves quality and height undefined when not requested", () => {
 		// Quality stays undefined when no `q` is requested: the Cloudflare
 		// endpoint applies DEFAULT_TRANSFORM_QUALITY for lossy formats itself,
