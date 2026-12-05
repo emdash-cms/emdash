@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# kohde)} other {(# kohdetta)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5098
+#: packages/admin/src/components/ContentEditor.tsx:5100
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} / # merkki, vähintään {min}} other {{counted} / # merkkiä, vähintään {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5103
+#: packages/admin/src/components/ContentEditor.tsx:5105
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} / # merkki} other {{counted} / # merkkiä}}"
 
@@ -222,7 +222,7 @@ msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr "{0, plural, one {# kommentti tuotu} other {# kommenttia tuotu}}"
 
 #. placeholder {0}: result.affected
-#: packages/admin/src/router.tsx:3154
+#: packages/admin/src/router.tsx:3153
 msgid "{0, plural, one {# comment updated} other {# comments updated}}"
 msgstr "{0, plural, one {# kommentti päivitetty} other {# kommenttia päivitetty}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {Lisää # video} other {Lisää # videota}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5108
+#: packages/admin/src/components/ContentEditor.tsx:5110
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Vähintään # merkki} other {Vähintään # merkkiä}}"
 
@@ -1391,7 +1391,7 @@ msgstr "Pakettitiedosto puuttuu"
 msgid "A publication time has not been selected"
 msgstr "Julkaisuajankohtaa ei ole valittu"
 
-#: packages/admin/src/components/ContentEditor.tsx:2498
+#: packages/admin/src/components/ContentEditor.tsx:2500
 msgid "A publishing action is already in progress"
 msgstr "Julkaisutoiminto on jo käynnissä"
 
@@ -1490,7 +1490,7 @@ msgstr "Hyväksy kutsu"
 msgid "Access denied"
 msgstr "Pääsy evätty"
 
-#: packages/admin/src/router.tsx:3176
+#: packages/admin/src/router.tsx:3175
 msgid "Access Denied"
 msgstr "Pääsy evätty"
 
@@ -1790,8 +1790,8 @@ msgstr "Lisää yksi tai useampi linkkipainike"
 msgid "Add Passkey"
 msgstr "Lisää pääsyavain"
 
-#: packages/admin/src/components/ContentEditor.tsx:5012
-#: packages/admin/src/components/ContentEditor.tsx:5012
+#: packages/admin/src/components/ContentEditor.tsx:5014
+#: packages/admin/src/components/ContentEditor.tsx:5014
 msgid "Add reference"
 msgstr "Lisää viittaus"
 
@@ -2106,7 +2106,7 @@ msgid "Allowed block types"
 msgstr "Sallitut lohkotyypit"
 
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:265
-#: packages/admin/src/router.tsx:3264
+#: packages/admin/src/router.tsx:3263
 msgid "Allowed Domains"
 msgstr "Sallitut verkkotunnukset"
 
@@ -2231,10 +2231,10 @@ msgstr "Salattu digitaalinen avain, joka avataan sormenjäljellä, kasvoilla, PI
 #: packages/admin/src/router.tsx:2023
 #: packages/admin/src/router.tsx:2110
 #: packages/admin/src/router.tsx:2142
-#: packages/admin/src/router.tsx:3126
-#: packages/admin/src/router.tsx:3162
-#: packages/admin/src/router.tsx:3697
-#: packages/admin/src/router.tsx:3891
+#: packages/admin/src/router.tsx:3125
+#: packages/admin/src/router.tsx:3161
+#: packages/admin/src/router.tsx:3696
+#: packages/admin/src/router.tsx:3890
 #: packages/admin/src/routes/byline-schema.tsx:143
 msgid "An error occurred"
 msgstr "Tapahtui virhe"
@@ -2337,7 +2337,7 @@ msgstr "Palautuksen aikana muuttuviin kenttiin kirjoitettu teksti menetetään."
 #: packages/admin/src/components/Settings.tsx:109
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:210
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:351
-#: packages/admin/src/router.tsx:3278
+#: packages/admin/src/router.tsx:3277
 msgid "API Tokens"
 msgstr "API-tunnisteet"
 
@@ -2468,11 +2468,11 @@ msgstr "MCP:n kautta yhdistetyt assistentit tarvitsevat pääkäyttäjän hyväk
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5131
+#: packages/admin/src/components/ContentEditor.tsx:5133
 msgid "At least {min}"
 msgstr "Vähintään {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5128
+#: packages/admin/src/components/ContentEditor.tsx:5130
 msgid "At most {max}"
 msgstr "Enintään {max}"
 
@@ -2653,7 +2653,7 @@ msgstr "Takaisin"
 msgid "Back"
 msgstr "Takaisin"
 
-#: packages/admin/src/components/ContentEditor.tsx:2951
+#: packages/admin/src/components/ContentEditor.tsx:2953
 msgid "Back to {collectionLabel} list"
 msgstr "Takaisin luetteloon {collectionLabel}"
 
@@ -2711,7 +2711,7 @@ msgstr "Varmuuskopioinnin asetukset tallennettu"
 
 #: packages/admin/src/components/Settings.tsx:126
 #: packages/admin/src/components/settings/BackupSettings.tsx:144
-#: packages/admin/src/router.tsx:3305
+#: packages/admin/src/router.tsx:3304
 msgid "Backups"
 msgstr "Varmuuskopiot"
 
@@ -2739,7 +2739,7 @@ msgstr "Ennen lähetystä:"
 msgid "Before you continue:"
 msgstr "Ennen jatkamista:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5125
+#: packages/admin/src/components/ContentEditor.tsx:5127
 msgid "Between {min} and {max}"
 msgstr "Välillä {min} ja {max}"
 
@@ -2913,7 +2913,7 @@ msgid "Byline schema"
 msgstr "Kirjoittajan skeema"
 
 #: packages/admin/src/components/Sidebar.tsx:584
-#: packages/admin/src/router.tsx:3634
+#: packages/admin/src/router.tsx:3633
 msgid "Byline Schema"
 msgstr "Kirjoittajaskeema"
 
@@ -2928,7 +2928,7 @@ msgstr "Kirjoittaja päivitetty"
 #: packages/admin/src/components/settings/transfer/labels.ts:79
 #: packages/admin/src/components/Sidebar.tsx:550
 #: packages/admin/src/lib/editor-sections.ts:34
-#: packages/admin/src/router.tsx:3623
+#: packages/admin/src/router.tsx:3622
 #: packages/admin/src/routes/bylines.tsx:302
 msgid "Bylines"
 msgstr "Kirjoittajat"
@@ -3625,7 +3625,7 @@ msgstr "Sulje kuvan asetukset"
 msgid "Close panel"
 msgstr "Sulje paneeli"
 
-#: packages/admin/src/components/ContentEditor.tsx:3842
+#: packages/admin/src/components/ContentEditor.tsx:3844
 msgid "Close settings"
 msgstr "Sulje asetukset"
 
@@ -3679,7 +3679,7 @@ msgstr "Kokoelma “{0}” luotiin tällä sivustolla"
 
 #: packages/admin/src/router.tsx:866
 #: packages/admin/src/router.tsx:1070
-#: packages/admin/src/router.tsx:2565
+#: packages/admin/src/router.tsx:2564
 msgid "Collection \"{collection}\" not found"
 msgstr "Kokoelmaa \"{collection}\" ei löydy"
 
@@ -3831,7 +3831,7 @@ msgstr "Kommenttiketju"
 #: packages/admin/src/components/settings/transfer/labels.ts:34
 #: packages/admin/src/components/settings/transfer/labels.ts:88
 #: packages/admin/src/components/Sidebar.tsx:514
-#: packages/admin/src/router.tsx:3051
+#: packages/admin/src/router.tsx:3050
 msgid "Comments"
 msgstr "Kommentit"
 
@@ -4053,7 +4053,7 @@ msgstr "Sisältötyypit"
 #: packages/admin/src/components/AdminCommandPalette.tsx:197
 #: packages/admin/src/components/ContentTypeList.tsx:148
 #: packages/admin/src/components/Sidebar.tsx:580
-#: packages/admin/src/router.tsx:3642
+#: packages/admin/src/router.tsx:3641
 msgid "Content Types"
 msgstr "Sisältötyypit"
 
@@ -4280,7 +4280,7 @@ msgstr "WordPressia ei tunnistettu"
 msgid "Couldn’t join. Try again."
 msgstr "Liittyminen ei onnistunut. Yritä uudelleen."
 
-#: packages/admin/src/components/ContentEditor.tsx:4989
+#: packages/admin/src/components/ContentEditor.tsx:4991
 msgid "Couldn't load all references."
 msgstr "Kaikkia viittauksia ei voitu ladata."
 
@@ -4728,7 +4728,7 @@ msgstr "Mukautettu osio"
 msgid "Custom Taxonomies"
 msgstr "Mukautetut taksonomiat"
 
-#: packages/admin/src/components/ContentEditor.tsx:3497
+#: packages/admin/src/components/ContentEditor.tsx:3499
 #: packages/admin/src/components/Sidebar.tsx:797
 msgid "Customize sidebar"
 msgstr "Mukauta sivupalkkia"
@@ -5356,7 +5356,7 @@ msgstr "Hylkää valmis {0}"
 msgid "Dismiss import suggestion"
 msgstr "Hylkää tuontiehdotus"
 
-#: packages/admin/src/components/ContentEditor.tsx:3797
+#: packages/admin/src/components/ContentEditor.tsx:3799
 msgid "Dismiss save error"
 msgstr "Sulje tallennusvirhe"
 
@@ -5722,12 +5722,12 @@ msgstr "Muokkaa {0}"
 msgid "Edit {0} field"
 msgstr "Muokkaa kenttää {0}"
 
-#: packages/admin/src/components/ContentEditor.tsx:2609
-#: packages/admin/src/components/ContentEditor.tsx:2617
+#: packages/admin/src/components/ContentEditor.tsx:2611
+#: packages/admin/src/components/ContentEditor.tsx:2619
 msgid "Edit {itemLabel}"
 msgstr "Muokkaa {itemLabel}"
 
-#: packages/admin/src/components/ContentEditor.tsx:2616
+#: packages/admin/src/components/ContentEditor.tsx:2618
 msgid "Edit {itemLabel}: {tabEntryTitle}"
 msgstr "Muokkaa {itemLabel}: {tabEntryTitle}"
 
@@ -5770,8 +5770,8 @@ msgstr "Muokkaa kommenttia"
 msgid "Edit content"
 msgstr "Muokkaa sisältöä"
 
-#: packages/admin/src/router.tsx:3837
-#: packages/admin/src/router.tsx:3856
+#: packages/admin/src/router.tsx:3836
+#: packages/admin/src/router.tsx:3855
 msgid "Edit content type"
 msgstr "Muokkaa sisältötyyppiä"
 
@@ -5823,7 +5823,7 @@ msgid "Edit media alt text, captions, and focal points"
 msgstr "Muokkaa median alt-tekstiä, kuvatekstejä ja polttopisteitä"
 
 #: packages/admin/src/components/MenuEditor.tsx:186
-#: packages/admin/src/router.tsx:3537
+#: packages/admin/src/router.tsx:3536
 msgid "Edit menu"
 msgstr "Muokkaa valikkoa"
 
@@ -5854,7 +5854,7 @@ msgid "Edit role"
 msgstr "Muokkaa roolia"
 
 #: packages/admin/src/components/SectionEditor.tsx:50
-#: packages/admin/src/router.tsx:3587
+#: packages/admin/src/router.tsx:3586
 msgid "Edit section"
 msgstr "Muokkaa osiota"
 
@@ -5971,7 +5971,7 @@ msgstr "em1.…"
 #: packages/admin/src/components/Settings.tsx:120
 #: packages/admin/src/components/SignupPage.tsx:220
 #: packages/admin/src/components/users/UserDetail.tsx:158
-#: packages/admin/src/router.tsx:3292
+#: packages/admin/src/router.tsx:3291
 msgid "Email"
 msgstr "Sähköposti"
 
@@ -6012,7 +6012,7 @@ msgstr "Sähköpostipalvelu on käytössä"
 
 #: packages/admin/src/components/Settings.tsx:116
 #: packages/admin/src/components/settings/EmailSettings.tsx:181
-#: packages/admin/src/router.tsx:3291
+#: packages/admin/src/router.tsx:3290
 msgid "Email Settings"
 msgstr "Sähköpostiasetukset"
 
@@ -6100,7 +6100,7 @@ msgstr "EmDash indeksoi nykyistä sisältöä."
 msgid "EmDash never receives your PIN, password, or biometric information."
 msgstr "EmDash ei koskaan vastaanota PIN-koodia, salasanaa eikä biometrisiä tietoja."
 
-#: packages/admin/src/router.tsx:2607
+#: packages/admin/src/router.tsx:2606
 msgid "EmDash or this entry’s fields changed since you opened it."
 msgstr "EmDash tai tämän kohteen kentät ovat muuttuneet avaamisen jälkeen."
 
@@ -6310,7 +6310,7 @@ msgid "Enter a valid time"
 msgstr "Syötä kelvollinen aika"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5179
+#: packages/admin/src/components/ContentEditor.tsx:5181
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Syötä kelvollinen URL-osoite (esim. https://example.com)"
 
@@ -6347,7 +6347,7 @@ msgstr "Anna sähköposti"
 msgid "Enter name"
 msgstr "Anna nimi"
 
-#: packages/admin/src/components/ContentEditor.tsx:4330
+#: packages/admin/src/components/ContentEditor.tsx:4332
 msgid "Enter plain text..."
 msgstr "Syötä pelkkää tekstiä..."
 
@@ -6355,7 +6355,7 @@ msgstr "Syötä pelkkää tekstiä..."
 msgid "Enter SMTP password"
 msgstr "Anna SMTP-salasana"
 
-#: packages/admin/src/components/ContentEditor.tsx:4109
+#: packages/admin/src/components/ContentEditor.tsx:4111
 msgid "Enter text..."
 msgstr "Syötä tekstiä..."
 
@@ -6412,7 +6412,7 @@ msgstr "kohde viittaavalla puolella"
 #: packages/admin/src/components/MenuEditor.tsx:358
 #: packages/admin/src/components/SetupWizard.tsx:603
 #: packages/admin/src/components/TaxonomyManager.tsx:1127
-#: packages/admin/src/router.tsx:4177
+#: packages/admin/src/router.tsx:4176
 msgid "Error"
 msgstr "Virhe"
 
@@ -7164,7 +7164,7 @@ msgstr "Päivitystilan nouto epäonnistui"
 #: packages/admin/src/lib/api/current-user.ts:30
 #: packages/admin/src/lib/api/users.ts:91
 #: packages/admin/src/lib/api/users.ts:96
-#: packages/admin/src/router.tsx:3072
+#: packages/admin/src/router.tsx:3071
 msgid "Failed to fetch user"
 msgstr "Käyttäjän haku epäonnistui"
 
@@ -7361,7 +7361,7 @@ msgid "Failed to lock the entry"
 msgstr "Kohteen lukitus epäonnistui"
 
 #: packages/admin/src/lib/api/comments.ts:131
-#: packages/admin/src/router.tsx:3161
+#: packages/admin/src/router.tsx:3160
 msgid "Failed to perform bulk action"
 msgstr "Massatoiminnon suorittaminen epäonnistui"
 
@@ -7380,7 +7380,7 @@ msgstr "URL:n tarkistus epäonnistui"
 
 #: packages/admin/src/router.tsx:801
 #: packages/admin/src/router.tsx:1997
-#: packages/admin/src/router.tsx:2351
+#: packages/admin/src/router.tsx:2349
 msgid "Failed to publish"
 msgstr "Julkaiseminen epäonnistui"
 
@@ -7392,7 +7392,7 @@ msgstr "Sisällön julkaisu epäonnistui"
 msgid "Failed to read byline field usage"
 msgstr "Kirjoittajakentän käytön lukeminen epäonnistui"
 
-#: packages/admin/src/router.tsx:3696
+#: packages/admin/src/router.tsx:3695
 msgid "Failed to register {slug}"
 msgstr "Rekisteröinti epäonnistui: {slug}"
 
@@ -7473,11 +7473,11 @@ msgstr "API-tunnuksen mitätöinti epäonnistui"
 msgid "Failed to rewrite URLs"
 msgstr "URL-osoitteiden uudelleenkirjoitus epäonnistui"
 
-#: packages/admin/src/components/ContentEditor.tsx:3537
-#: packages/admin/src/components/ContentEditor.tsx:3789
+#: packages/admin/src/components/ContentEditor.tsx:3539
+#: packages/admin/src/components/ContentEditor.tsx:3791
 #: packages/admin/src/router.tsx:998
 #: packages/admin/src/router.tsx:1815
-#: packages/admin/src/router.tsx:3890
+#: packages/admin/src/router.tsx:3889
 msgid "Failed to save"
 msgstr "Tallentaminen epäonnistui"
 
@@ -7554,7 +7554,7 @@ msgid "Failed to uninstall plugin"
 msgstr "Lisäosan asennuksen poisto epäonnistui"
 
 #: packages/admin/src/router.tsx:2022
-#: packages/admin/src/router.tsx:2398
+#: packages/admin/src/router.tsx:2397
 msgid "Failed to unpublish"
 msgstr "Julkaisun peruminen epäonnistui"
 
@@ -7563,7 +7563,7 @@ msgid "Failed to unpublish content"
 msgstr "Sisällön julkaisun peruutus epäonnistui"
 
 #: packages/admin/src/router.tsx:2109
-#: packages/admin/src/router.tsx:2492
+#: packages/admin/src/router.tsx:2491
 msgid "Failed to unschedule"
 msgstr "Ajastuksen peruminen epäonnistui"
 
@@ -7666,7 +7666,7 @@ msgstr "Osion päivitys epäonnistui"
 msgid "Failed to update settings"
 msgstr "Asetusten päivitys epäonnistui"
 
-#: packages/admin/src/router.tsx:3125
+#: packages/admin/src/router.tsx:3124
 msgid "Failed to update status"
 msgstr "Tilan päivitys epäonnistui"
 
@@ -7911,11 +7911,11 @@ msgstr "Vain ensikertalaiset kommentoijat"
 msgid "Fix {field} in the {block} block to resume saving."
 msgstr "Korjaa {field} {block}-lohkossa, jotta tallennus jatkuu."
 
-#: packages/admin/src/components/ContentEditor.tsx:2591
+#: packages/admin/src/components/ContentEditor.tsx:2593
 msgid "Fix invalid fields before changing the publication date"
 msgstr "Korjaa virheelliset kentät ennen julkaisupäivän muuttamista"
 
-#: packages/admin/src/components/ContentEditor.tsx:2514
+#: packages/admin/src/components/ContentEditor.tsx:2516
 msgid "Fix invalid fields before changing the schedule"
 msgstr "Korjaa virheelliset kentät ennen ajastuksen muuttamista"
 
@@ -7937,7 +7937,7 @@ msgid "Focal point. Use arrow keys to move it."
 msgstr "Kohdistuspiste. Siirrä nuolinäppäimillä."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1251
-#: packages/admin/src/router.tsx:2982
+#: packages/admin/src/router.tsx:2981
 msgid "Folder"
 msgstr "Kansio"
 
@@ -7945,7 +7945,7 @@ msgstr "Kansio"
 msgid "Folder deleted"
 msgstr "Kansio poistettu"
 
-#: packages/admin/src/router.tsx:2775
+#: packages/admin/src/router.tsx:2774
 msgid "Folder no longer exists"
 msgstr "Kansiota ei enää ole"
 
@@ -8048,12 +8048,12 @@ msgid "Gallery settings"
 msgstr "Gallerian asetukset"
 
 #: packages/admin/src/components/Settings.tsx:56
-#: packages/admin/src/router.tsx:3347
+#: packages/admin/src/router.tsx:3346
 msgid "General"
 msgstr "Yleiset"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:307
-#: packages/admin/src/router.tsx:3346
+#: packages/admin/src/router.tsx:3345
 msgid "General Settings"
 msgstr "Yleiset asetukset"
 
@@ -8085,7 +8085,7 @@ msgstr "Anna tälle pääsyavaimelle nimi myöhempää tunnistamista varten."
 msgid "Go"
 msgstr "Go"
 
-#: packages/admin/src/components/ContentEditor.tsx:2501
+#: packages/admin/src/components/ContentEditor.tsx:2503
 msgid "Go back to editing first."
 msgstr "Palaa ensin muokkaukseen."
 
@@ -8102,7 +8102,7 @@ msgid "Go to block"
 msgstr "Siirry lohkoon"
 
 #: packages/admin/src/components/WordPressImport.tsx:2527
-#: packages/admin/src/router.tsx:4197
+#: packages/admin/src/router.tsx:4196
 msgid "Go to Dashboard"
 msgstr "Siirry ohjausnäkymään"
 
@@ -8264,8 +8264,8 @@ msgstr "Piilotettu hakukoneilta"
 msgid "Hidden from search engines until you go live"
 msgstr "Piilotettu hakukoneilta, kunnes sivusto otetaan julkiseksi"
 
-#: packages/admin/src/components/ContentEditor.tsx:3074
-#: packages/admin/src/components/ContentEditor.tsx:3075
+#: packages/admin/src/components/ContentEditor.tsx:3076
+#: packages/admin/src/components/ContentEditor.tsx:3077
 msgid "Hide comments"
 msgstr "Piilota kommentit"
 
@@ -8317,7 +8317,7 @@ msgstr "Osumat"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Pidä kohde varattuna, kun joku muokkaa sitä, ja estä muita kirjoittajia"
 
-#: packages/admin/src/components/ContentEditor.tsx:4563
+#: packages/admin/src/components/ContentEditor.tsx:4565
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Sisältää kohteen tunnuksen. Aseta kohdekokoelma Sisältötyypit-osiossa, jotta kohteita voi valita tunnuksen sijaan."
 
@@ -8613,7 +8613,7 @@ msgid "Import failed"
 msgstr "Tuonti epäonnistui"
 
 #: packages/admin/src/components/WordPressImport.tsx:746
-#: packages/admin/src/router.tsx:3522
+#: packages/admin/src/router.tsx:3521
 msgid "Import from WordPress"
 msgstr "Tuo WordPressistä"
 
@@ -8905,7 +8905,7 @@ msgstr "VIRHEELLINEN TUNNUS"
 msgid "Invalid invite link"
 msgstr "Virheellinen kutsulinkki"
 
-#: packages/admin/src/components/ContentEditor.tsx:5272
+#: packages/admin/src/components/ContentEditor.tsx:5274
 msgid "Invalid JSON"
 msgstr "Virheellinen JSON"
 
@@ -8967,7 +8967,7 @@ msgstr "Eristetty kehys"
 msgid "It can once someone who may edit the entry saves it."
 msgstr "On mahdollista, kun muokkausoikeuden omaava henkilö tallentaa kohteen."
 
-#: packages/admin/src/components/ContentEditor.tsx:3178
+#: packages/admin/src/components/ContentEditor.tsx:3180
 msgid "It has formatting this editor can’t keep."
 msgstr "Siinä on muotoilua, jota tämä editori ei voi säilyttää."
 
@@ -8979,7 +8979,7 @@ msgstr "Sen tallentaa todentaja tai tunnistetietojen hallinta, joka valittiin su
 msgid "It was started somewhere else, so its plan can no longer be changed. Its progress will appear here."
 msgstr "Se käynnistettiin muualla, joten suunnitelmaa ei voi enää muuttaa. Edistyminen näkyy tässä."
 
-#: packages/admin/src/router.tsx:2628
+#: packages/admin/src/router.tsx:2627
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr "Se näytetään vain luettavana. Roskakorissa oleva kohde voidaan palauttaa sieltä."
 
@@ -9054,7 +9054,7 @@ msgstr "Liitytään tähän kohteeseen"
 msgid "Joining..."
 msgstr "Liitytään..."
 
-#: packages/admin/src/components/ContentEditor.tsx:3523
+#: packages/admin/src/components/ContentEditor.tsx:3525
 #: packages/admin/src/components/SaveButton.tsx:54
 msgid "Joining…"
 msgstr "Liitytään…"
@@ -9429,8 +9429,8 @@ msgid "Load preview"
 msgstr "Lataa esikatselu"
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
-#: packages/admin/src/components/ContentEditor.tsx:3228
-#: packages/admin/src/router.tsx:4152
+#: packages/admin/src/components/ContentEditor.tsx:3230
+#: packages/admin/src/router.tsx:4151
 msgid "Loading"
 msgstr "Ladataan"
 
@@ -9459,8 +9459,8 @@ msgstr "Ladataan kokoelmia..."
 msgid "Loading comments..."
 msgstr "Ladataan kommentteja..."
 
-#: packages/admin/src/router.tsx:4154
-#: packages/admin/src/router.tsx:4166
+#: packages/admin/src/router.tsx:4153
+#: packages/admin/src/router.tsx:4165
 msgid "Loading configuration..."
 msgstr "Ladataan määritystä..."
 
@@ -9518,7 +9518,7 @@ msgstr "Ladataan lisäosia..."
 msgid "Loading redirects..."
 msgstr "Ladataan uudelleenohjauksia..."
 
-#: packages/admin/src/components/ContentEditor.tsx:4997
+#: packages/admin/src/components/ContentEditor.tsx:4999
 msgid "Loading references..."
 msgstr "Ladataan viittauksia..."
 
@@ -9769,11 +9769,11 @@ msgstr "Markdown"
 msgid "Marketplace"
 msgstr "Markkinapaikka"
 
-#: packages/admin/src/router.tsx:3510
+#: packages/admin/src/router.tsx:3509
 msgid "Marketplace browsing is no longer available."
 msgstr "Markkinapaikan selaaminen ei ole enää käytettävissä."
 
-#: packages/admin/src/router.tsx:3483
+#: packages/admin/src/router.tsx:3482
 msgid "Marketplace browsing is no longer available. Manage installed plugins from Plugins."
 msgstr "Markkinapaikan selaaminen ei ole enää käytettävissä. Hallitse asennettuja lisäosia kohdasta Lisäosat."
 
@@ -9825,7 +9825,7 @@ msgstr "MDX"
 #: packages/admin/src/components/WordPressImport.tsx:807
 #: packages/admin/src/components/WordPressImport.tsx:1214
 #: packages/admin/src/components/WordPressImport.tsx:1407
-#: packages/admin/src/router.tsx:2734
+#: packages/admin/src/router.tsx:2733
 msgid "Media"
 msgstr "Media"
 
@@ -9887,13 +9887,13 @@ msgstr "Median luku"
 msgid "Media results"
 msgstr "Mediatulokset"
 
-#: packages/admin/src/router.tsx:3229
+#: packages/admin/src/router.tsx:3228
 msgid "Media Usage"
 msgstr "Median käyttö"
 
 #: packages/admin/src/components/Settings.tsx:79
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:299
-#: packages/admin/src/router.tsx:3230
+#: packages/admin/src/router.tsx:3229
 msgid "Media usage tracking"
 msgstr "Median käytön seuranta"
 
@@ -9984,7 +9984,7 @@ msgstr "Valikko on nimetty uudelleen"
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
 #: packages/admin/src/components/WordPressImport.tsx:1218
-#: packages/admin/src/router.tsx:3530
+#: packages/admin/src/router.tsx:3529
 msgid "Menus"
 msgstr "Valikot"
 
@@ -10140,7 +10140,7 @@ msgstr "Siirretäänkö \"{title}\" roskakoriin? Sen voi palauttaa myöhemmin."
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4964
+#: packages/admin/src/components/ContentEditor.tsx:4966
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "Siirrä {0} alas"
@@ -10157,7 +10157,7 @@ msgstr "Siirrä {0} myöhemmäksi"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4953
+#: packages/admin/src/components/ContentEditor.tsx:4955
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "Siirrä {0} ylös"
@@ -10403,8 +10403,8 @@ msgstr "uusi"
 msgid "NEW"
 msgstr "UUSI"
 
-#: packages/admin/src/components/ContentEditor.tsx:2609
-#: packages/admin/src/components/ContentEditor.tsx:2614
+#: packages/admin/src/components/ContentEditor.tsx:2611
+#: packages/admin/src/components/ContentEditor.tsx:2616
 msgid "New {itemLabel}"
 msgstr "Uusi {itemLabel}"
 
@@ -10430,7 +10430,7 @@ msgstr "Uusi kokoelma"
 msgid "New content"
 msgstr "Uusi sisältö"
 
-#: packages/admin/src/router.tsx:3739
+#: packages/admin/src/router.tsx:3738
 msgid "New content type"
 msgstr "Uusi sisältötyyppi"
 
@@ -10905,7 +10905,7 @@ msgstr "Yksikään uudelleenohjaus ei vastaa näitä suodattimia"
 msgid "No redirects yet"
 msgstr "Ei vielä uudelleenohjauksia"
 
-#: packages/admin/src/components/ContentEditor.tsx:4907
+#: packages/admin/src/components/ContentEditor.tsx:4909
 msgid "No references selected."
 msgstr "Viittauksia ei ole valittu."
 
@@ -11020,13 +11020,13 @@ msgstr "Ei täsmää"
 msgid "Not recorded in this version"
 msgstr "Ei kirjattu tähän versioon"
 
-#: packages/admin/src/components/ContentEditor.tsx:3527
+#: packages/admin/src/components/ContentEditor.tsx:3529
 #: packages/admin/src/components/SaveButton.tsx:56
 #: packages/admin/src/components/SaveButton.tsx:57
 msgid "Not saved"
 msgstr "Ei tallennettu"
 
-#: packages/admin/src/components/ContentEditor.tsx:3539
+#: packages/admin/src/components/ContentEditor.tsx:3541
 msgid "Not saved yet"
 msgstr "Ei vielä tallennettu"
 
@@ -11094,7 +11094,7 @@ msgstr "OAuth-valtuutus vaatii HTTPS-yhteyden. Käytä manuaalisia tunnuksia."
 msgid "Off"
 msgstr "Pois"
 
-#: packages/admin/src/components/ContentEditor.tsx:3525
+#: packages/admin/src/components/ContentEditor.tsx:3527
 #: packages/admin/src/components/SaveButton.tsx:55
 msgid "Offline"
 msgstr "Ei yhteyttä"
@@ -11176,7 +11176,7 @@ msgid "Open"
 msgstr "Avaa"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4942
+#: packages/admin/src/components/ContentEditor.tsx:4944
 msgid "Open {0} in a new tab"
 msgstr "Avaa {0} uuteen välilehteen"
 
@@ -11389,11 +11389,11 @@ msgstr "Paketin tiiviste"
 msgid "Package downloaded"
 msgstr "Paketti ladattu"
 
-#: packages/admin/src/router.tsx:4064
+#: packages/admin/src/router.tsx:4063
 msgid "Page not found"
 msgstr "Sivua ei löydy"
 
-#: packages/admin/src/router.tsx:4192
+#: packages/admin/src/router.tsx:4191
 msgid "Page Not Found"
 msgstr "Sivua ei löydy"
 
@@ -11685,7 +11685,7 @@ msgid "Please enter a valid URL"
 msgstr "Anna kelvollinen URL"
 
 #: packages/admin/src/components/WordPressImport.tsx:1251
-#: packages/admin/src/router.tsx:4040
+#: packages/admin/src/router.tsx:4039
 msgid "Plugin"
 msgstr "Lisäosa"
 
@@ -11723,8 +11723,8 @@ msgid "Plugin details"
 msgstr "Lisäosan tiedot"
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:466
-#: packages/admin/src/router.tsx:3452
-#: packages/admin/src/router.tsx:3460
+#: packages/admin/src/router.tsx:3451
+#: packages/admin/src/router.tsx:3459
 msgid "Plugin Details"
 msgstr "Lisäosan tiedot"
 
@@ -11749,7 +11749,7 @@ msgstr "Lisäosan virhe ({0})"
 msgid "Plugin installation requires explicit consent"
 msgstr "Lisäosan asennus vaatii nimenomaisen suostumuksen"
 
-#: packages/admin/src/router.tsx:3444
+#: packages/admin/src/router.tsx:3443
 msgid "Plugin Marketplace"
 msgstr "Lisäosien markkinapaikka"
 
@@ -11789,7 +11789,7 @@ msgid "Plugin Permissions"
 msgstr "Lisäosan oikeudet"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:104
-#: packages/admin/src/router.tsx:3401
+#: packages/admin/src/router.tsx:3400
 msgid "Plugin Registry"
 msgstr "Lisäosarekisteri"
 
@@ -11798,8 +11798,8 @@ msgstr "Lisäosarekisteri"
 msgid "Plugin registry configuration error"
 msgstr "Lisäosarekisterin määritysvirhe"
 
-#: packages/admin/src/router.tsx:3437
-#: packages/admin/src/router.tsx:3474
+#: packages/admin/src/router.tsx:3436
+#: packages/admin/src/router.tsx:3473
 msgid "Plugin registry is not configured."
 msgstr "Lisäosarekisteriä ei ole määritetty."
 
@@ -11809,7 +11809,7 @@ msgid "Plugin responded with {0}: {text}"
 msgstr "Lisäosa vastasi koodilla {0}: {text}"
 
 #: packages/admin/src/components/PluginSettings.tsx:38
-#: packages/admin/src/router.tsx:4025
+#: packages/admin/src/router.tsx:4024
 msgid "Plugin Settings"
 msgstr "Lisäosan asetukset"
 
@@ -11842,7 +11842,7 @@ msgstr "Lisäosan vimpaimen virhe"
 #: packages/admin/src/components/PluginManager.tsx:205
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
-#: packages/admin/src/router.tsx:3386
+#: packages/admin/src/router.tsx:3385
 msgid "Plugins"
 msgstr "Lisäosat"
 
@@ -12248,7 +12248,7 @@ msgid "Read your taxonomies and terms"
 msgstr "Lue sivuston taksonomiat ja termit"
 
 #: packages/admin/src/components/EntryLockNotice.tsx:96
-#: packages/admin/src/router.tsx:2590
+#: packages/admin/src/router.tsx:2589
 msgid "Read-only"
 msgstr "Vain luku"
 
@@ -12339,7 +12339,7 @@ msgstr "Ohjataan kirjautumiseen..."
 #: packages/admin/src/components/settings/transfer/labels.ts:33
 #: packages/admin/src/components/settings/transfer/labels.ts:90
 #: packages/admin/src/components/Sidebar.tsx:529
-#: packages/admin/src/router.tsx:3572
+#: packages/admin/src/router.tsx:3571
 msgid "Redirects"
 msgstr "Uudelleenohjaukset"
 
@@ -12410,7 +12410,7 @@ msgstr "Rekisteröinti peruutettiin tai se aikakatkaistiin. Yritä uudelleen."
 #: packages/admin/src/components/PluginManager.tsx:223
 #: packages/admin/src/components/PluginManager.tsx:477
 #: packages/admin/src/components/Sidebar.tsx:597
-#: packages/admin/src/router.tsx:3401
+#: packages/admin/src/router.tsx:3400
 msgid "Registry"
 msgstr "Rekisteri"
 
@@ -12419,7 +12419,7 @@ msgstr "Rekisteri"
 #: packages/admin/src/components/RelationsPanel.tsx:65
 #: packages/admin/src/components/settings/transfer/labels.ts:14
 #: packages/admin/src/components/settings/transfer/labels.ts:77
-#: packages/admin/src/router.tsx:3775
+#: packages/admin/src/router.tsx:3774
 msgid "Relations"
 msgstr "Relaatiot"
 
@@ -12443,7 +12443,7 @@ msgid "Release notes"
 msgstr "Julkaisutiedot"
 
 #: packages/admin/src/components/co-editing/SyncStatus.tsx:109
-#: packages/admin/src/router.tsx:2615
+#: packages/admin/src/router.tsx:2614
 msgid "Reload"
 msgstr "Lataa uudelleen"
 
@@ -12455,7 +12455,7 @@ msgstr "Lataa uudelleen EmDash-päivityksen jälkeen ennen uutta yritystä."
 msgid "Reload page"
 msgstr "Lataa sivu uudelleen"
 
-#: packages/admin/src/router.tsx:2606
+#: packages/admin/src/router.tsx:2605
 msgid "Reloading the admin"
 msgstr "Ladataan ylläpitoa uudelleen"
 
@@ -12469,8 +12469,8 @@ msgid "visualEditing.removeImage"
 msgstr "Poista"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5465
-#: packages/admin/src/components/ContentEditor.tsx:5531
+#: packages/admin/src/components/ContentEditor.tsx:5467
+#: packages/admin/src/components/ContentEditor.tsx:5533
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12491,7 +12491,7 @@ msgstr "Poista"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4977
+#: packages/admin/src/components/ContentEditor.tsx:4979
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12509,8 +12509,8 @@ msgid "Remove {entry}"
 msgstr "Poista {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5463
-#: packages/admin/src/components/ContentEditor.tsx:5529
+#: packages/admin/src/components/ContentEditor.tsx:5465
+#: packages/admin/src/components/ContentEditor.tsx:5531
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12738,9 +12738,9 @@ msgstr "Korvaa"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5420
-#: packages/admin/src/components/ContentEditor.tsx:5455
-#: packages/admin/src/components/ContentEditor.tsx:5521
+#: packages/admin/src/components/ContentEditor.tsx:5422
+#: packages/admin/src/components/ContentEditor.tsx:5457
+#: packages/admin/src/components/ContentEditor.tsx:5523
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12762,7 +12762,7 @@ msgstr "Korvaa"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5419
+#: packages/admin/src/components/ContentEditor.tsx:5421
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12800,7 +12800,7 @@ msgstr "Korvataanko alkuperäinen kuva?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Alkuperäisen korvaaminen on käytettävissä kuvasuhteella Alkuperäinen."
 
-#: packages/admin/src/components/ContentEditor.tsx:5012
+#: packages/admin/src/components/ContentEditor.tsx:5014
 msgid "Replace reference"
 msgstr "Korvaa viite"
 
@@ -12973,7 +12973,7 @@ msgstr "Muuta rajausta vasemmasta yläkulmasta. Käytä nuolinäppäimiä koon m
 msgid "Resize crop from top-right corner. Use the Arrow keys to resize."
 msgstr "Muuta rajausta oikeasta yläkulmasta. Käytä nuolinäppäimiä koon muuttamiseen."
 
-#: packages/admin/src/components/ContentEditor.tsx:3617
+#: packages/admin/src/components/ContentEditor.tsx:3619
 msgid "Resize settings panel"
 msgstr "Muuta asetusten paneelin kokoa"
 
@@ -13044,7 +13044,7 @@ msgid "Retired"
 msgstr "Käytöstä poistettu"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:4991
+#: packages/admin/src/components/ContentEditor.tsx:4993
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13061,7 +13061,7 @@ msgstr "Käytöstä poistettu"
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:122
 #: packages/admin/src/lib/content-editor-panels.tsx:319
-#: packages/admin/src/router.tsx:4180
+#: packages/admin/src/router.tsx:4179
 #: packages/admin/src/routes/byline-schema.tsx:264
 #: packages/admin/src/routes/calendar.tsx:319
 msgid "Retry"
@@ -13329,7 +13329,7 @@ msgstr "Tallenna (Enter)"
 msgid "Save alt text"
 msgstr "Tallenna alt-teksti"
 
-#: packages/admin/src/components/ContentEditor.tsx:3212
+#: packages/admin/src/components/ContentEditor.tsx:3214
 msgid "Save anyway"
 msgstr "Tallenna silti"
 
@@ -13354,7 +13354,7 @@ msgstr "Tallenna sisältö luonnoksena ennen julkaisua"
 msgid "Save date"
 msgstr "Tallenna päivämäärä"
 
-#: packages/admin/src/components/ContentEditor.tsx:3427
+#: packages/admin/src/components/ContentEditor.tsx:3429
 #: packages/admin/src/components/ContentSettingsPanel.tsx:749
 msgid "Save draft"
 msgstr "Tallenna luonnos"
@@ -13395,8 +13395,8 @@ msgstr "Tallenna asetukset"
 msgid "visualEditing.saved"
 msgstr "Tallennettu"
 
-#: packages/admin/src/components/ContentEditor.tsx:3533
-#: packages/admin/src/components/ContentEditor.tsx:3542
+#: packages/admin/src/components/ContentEditor.tsx:3535
+#: packages/admin/src/components/ContentEditor.tsx:3544
 #: packages/admin/src/components/SaveButton.tsx:53
 msgid "Saved"
 msgstr "Tallennettu"
@@ -13419,8 +13419,8 @@ msgid "Saving creates a draft that stays off the site. You can publish it after 
 msgstr "Tallennus luo luonnoksen, joka ei näy sivustolla. Sen voi julkaista ensimmäisen tallennuksen jälkeen."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:558
-#: packages/admin/src/components/ContentEditor.tsx:3530
-#: packages/admin/src/components/ContentEditor.tsx:3535
+#: packages/admin/src/components/ContentEditor.tsx:3532
+#: packages/admin/src/components/ContentEditor.tsx:3537
 #: packages/admin/src/components/FieldEditor.tsx:1832
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
@@ -13811,7 +13811,7 @@ msgstr "Osion otsikko"
 #: packages/admin/src/components/settings/transfer/labels.ts:32
 #: packages/admin/src/components/settings/transfer/labels.ts:93
 #: packages/admin/src/components/Sidebar.tsx:543
-#: packages/admin/src/router.tsx:3579
+#: packages/admin/src/router.tsx:3578
 msgid "Sections"
 msgstr "Osiot"
 
@@ -13827,7 +13827,7 @@ msgstr "Suojaa tili"
 #: packages/admin/src/components/Settings.tsx:90
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
-#: packages/admin/src/router.tsx:3241
+#: packages/admin/src/router.tsx:3240
 msgid "Security"
 msgstr "Tietoturva"
 
@@ -13869,7 +13869,7 @@ msgstr "Tietoturvavirhe. Varmista, että yhteys on suojattu."
 #: packages/admin/src/components/Settings.tsx:86
 #: packages/admin/src/components/settings/SecuritySettings.tsx:93
 #: packages/admin/src/components/settings/SecuritySettings.tsx:115
-#: packages/admin/src/router.tsx:3240
+#: packages/admin/src/router.tsx:3239
 msgid "Security Settings"
 msgstr "Tietoturva-asetukset"
 
@@ -13890,9 +13890,9 @@ msgid "Select"
 msgstr "Valinta"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5419
-#: packages/admin/src/components/ContentEditor.tsx:5480
-#: packages/admin/src/components/ContentEditor.tsx:5541
+#: packages/admin/src/components/ContentEditor.tsx:5421
+#: packages/admin/src/components/ContentEditor.tsx:5482
+#: packages/admin/src/components/ContentEditor.tsx:5543
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13941,7 +13941,7 @@ msgstr "Valitse kaikki tällä sivulla"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "Valitse ja määritä palvelu, joka toimittaa kaiken lähtevän sähköpostin."
 
-#: packages/admin/src/components/ContentEditor.tsx:5015
+#: packages/admin/src/components/ContentEditor.tsx:5017
 msgid "Select at least one entry."
 msgstr "Valitse vähintään yksi kohde."
 
@@ -13974,8 +13974,8 @@ msgstr "Valitse favicon"
 msgid "Select Favicon"
 msgstr "Valitse favicon"
 
-#: packages/admin/src/components/ContentEditor.tsx:5482
-#: packages/admin/src/components/ContentEditor.tsx:5547
+#: packages/admin/src/components/ContentEditor.tsx:5484
+#: packages/admin/src/components/ContentEditor.tsx:5549
 #: packages/admin/src/components/MediaPickerModal.tsx:237
 msgid "Select file"
 msgstr "Valitse tiedosto"
@@ -14083,7 +14083,7 @@ msgstr "Valinnan toiminnot"
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:219
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:241
-#: packages/admin/src/router.tsx:3265
+#: packages/admin/src/router.tsx:3264
 msgid "Self-Signup Domains"
 msgstr "Itsepalvelurekisteröinnin verkkotunnukset"
 
@@ -14149,7 +14149,7 @@ msgstr "Lähetetään..."
 #: packages/admin/src/components/ContentTypeEditor.tsx:689
 #: packages/admin/src/components/Settings.tsx:68
 #: packages/admin/src/lib/editor-sections.ts:37
-#: packages/admin/src/router.tsx:3377
+#: packages/admin/src/router.tsx:3376
 msgid "SEO"
 msgstr "SEO"
 
@@ -14160,7 +14160,7 @@ msgid "SEO settings"
 msgstr "SEO-asetukset"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:126
-#: packages/admin/src/router.tsx:3376
+#: packages/admin/src/router.tsx:3375
 msgid "SEO Settings"
 msgstr "SEO-asetukset"
 
@@ -14236,14 +14236,14 @@ msgid "Setting up..."
 msgstr "Otetaan käyttöön..."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:247
-#: packages/admin/src/components/ContentEditor.tsx:3394
+#: packages/admin/src/components/ContentEditor.tsx:3396
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:128
 #: packages/admin/src/components/PluginManager.tsx:560
 #: packages/admin/src/components/Settings.tsx:47
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1878
-#: packages/admin/src/router.tsx:3221
+#: packages/admin/src/router.tsx:3220
 msgid "Settings"
 msgstr "Asetukset"
 
@@ -14306,8 +14306,8 @@ msgstr "Näytä {label}"
 msgid "Show changes"
 msgstr "Näytä muutokset"
 
-#: packages/admin/src/components/ContentEditor.tsx:3074
-#: packages/admin/src/components/ContentEditor.tsx:3075
+#: packages/admin/src/components/ContentEditor.tsx:3076
+#: packages/admin/src/components/ContentEditor.tsx:3077
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:71
 msgid "Show comments"
 msgstr "Näytä kommentit"
@@ -14375,7 +14375,7 @@ msgstr "Näyttää painikkeen uuden kohteen luontia varten"
 
 #: packages/admin/src/components/Settings.tsx:142
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:80
-#: packages/admin/src/router.tsx:3326
+#: packages/admin/src/router.tsx:3325
 msgid "Sidebars"
 msgstr "Sivupalkit"
 
@@ -14581,7 +14581,7 @@ msgstr "Ohitettu"
 #: packages/admin/src/components/BylineFieldEditor.tsx:360
 #: packages/admin/src/components/BylineFormDialog.tsx:425
 #: packages/admin/src/components/BylineFormDialog.tsx:428
-#: packages/admin/src/components/ContentEditor.tsx:2920
+#: packages/admin/src/components/ContentEditor.tsx:2922
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1020
 #: packages/admin/src/components/ContentTypeEditor.tsx:133
 #: packages/admin/src/components/ContentTypeEditor.tsx:507
@@ -14654,7 +14654,7 @@ msgstr "smtp.example.com"
 
 #: packages/admin/src/components/Settings.tsx:62
 #: packages/admin/src/components/settings/SocialSettings.tsx:89
-#: packages/admin/src/router.tsx:3362
+#: packages/admin/src/router.tsx:3361
 msgid "Social Links"
 msgstr "Sosiaalisen median linkit"
 
@@ -14671,7 +14671,7 @@ msgstr "Sosiaalisen median profiililinkit"
 msgid "Social Profiles"
 msgstr "Sosiaalisen median profiilit"
 
-#: packages/admin/src/router.tsx:3361
+#: packages/admin/src/router.tsx:3360
 msgid "Social Settings"
 msgstr "Sosiaalisen median asetukset"
 
@@ -14836,8 +14836,8 @@ msgstr "Aloita mallin esimerkkiartikkeleilla ja esimerkkisivuilla. Suositellaan 
 msgid "Start writing with plain text"
 msgstr "Aloita kirjoittaminen pelkällä tekstillä"
 
-#: packages/admin/src/components/ContentEditor.tsx:4250
-#: packages/admin/src/components/ContentEditor.tsx:4274
+#: packages/admin/src/components/ContentEditor.tsx:4252
+#: packages/admin/src/components/ContentEditor.tsx:4276
 #: packages/admin/src/components/PortableTextEditor.tsx:2302
 msgid "Start writing, or type '/' for commands"
 msgstr "Aloita kirjoittaminen tai kirjoita '/' komentoja varten"
@@ -15070,7 +15070,7 @@ msgstr "Kohdelokaali"
 #: packages/admin/src/components/settings/transfer/labels.ts:13
 #: packages/admin/src/components/TaxonomySidebar.tsx:989
 #: packages/admin/src/lib/editor-sections.ts:36
-#: packages/admin/src/router.tsx:3550
+#: packages/admin/src/router.tsx:3549
 msgid "Taxonomies"
 msgstr "Taksonomiat"
 
@@ -15487,7 +15487,7 @@ msgstr "Paketin sisältö kirjoitetaan tälle sivustolle. Tuontia ei voi perua s
 msgid "The package’s file index is not valid."
 msgstr "Paketin tiedostoindeksi ei ole kelvollinen."
 
-#: packages/admin/src/router.tsx:4194
+#: packages/admin/src/router.tsx:4193
 msgid "The page you're looking for doesn't exist."
 msgstr "Etsittyä sivua ei ole."
 
@@ -15507,16 +15507,16 @@ msgstr "Lisäosan kenttävimpaimen näyttäminen epäonnistui."
 msgid "The plugin has not saved these changes. Review them before updating the editor."
 msgstr "Lisäosa ei ole tallentanut näitä muutoksia. Tarkista ne ennen editorin päivittämistä."
 
-#: packages/admin/src/components/ContentEditor.tsx:2862
+#: packages/admin/src/components/ContentEditor.tsx:2864
 msgid "The plugin proposed a value this editor can't load."
 msgstr "Lisäosa ehdotti arvoa, jota tämä editori ei voi ladata."
 
-#: packages/admin/src/components/ContentEditor.tsx:2867
+#: packages/admin/src/components/ContentEditor.tsx:2869
 msgid "The plugin result has formatting this editor can't show, so it wasn't applied."
 msgstr "Lisäosan tuloksessa on muotoilua, jota tämä editori ei voi näyttää, joten sitä ei sovellettu."
 
 #: packages/admin/src/components/ContentEditor.tsx:2031
-#: packages/admin/src/components/ContentEditor.tsx:2856
+#: packages/admin/src/components/ContentEditor.tsx:2858
 msgid "The plugin result is stale because the editor changed while it was working."
 msgstr "Lisäosan tulos on vanhentunut, koska editori muuttui työn aikana."
 
@@ -15642,7 +15642,7 @@ msgstr "Teema"
 msgid "Theme \"{id}\" not found"
 msgstr "Teemaa \"{id}\" ei löydy"
 
-#: packages/admin/src/router.tsx:3501
+#: packages/admin/src/router.tsx:3500
 msgid "Theme Details"
 msgstr "Teeman tiedot"
 
@@ -15651,7 +15651,7 @@ msgstr "Teeman tiedot"
 msgid "Theme ID: {0}"
 msgstr "Teeman ID: {0}"
 
-#: packages/admin/src/router.tsx:3493
+#: packages/admin/src/router.tsx:3492
 msgid "Theme Marketplace"
 msgstr "Teemakauppa"
 
@@ -15795,20 +15795,20 @@ msgstr "Tämä ei näytä kelvolliselta siirtoavaimelta. Luo uusi avain lisäosa
 msgid "This domain is already in the list. Enter a different one."
 msgstr "Tämä verkkotunnus on jo luettelossa. Anna toinen."
 
-#: packages/admin/src/components/ContentEditor.tsx:3202
+#: packages/admin/src/components/ContentEditor.tsx:3204
 msgid "This entry changed somewhere else after you opened it."
 msgstr "Tämä kohde muuttui muualla avaamisen jälkeen."
 
-#: packages/admin/src/components/ContentEditor.tsx:2520
+#: packages/admin/src/components/ContentEditor.tsx:2522
 #: packages/admin/src/router.tsx:1586
 msgid "This entry changed somewhere else. Save anyway, or reload to get the newer version."
 msgstr "Tätä kohdetta on muutettu muualla. Tallenna silti tai päivitä, jotta uudempi versio tulee näkyviin."
 
-#: packages/admin/src/router.tsx:2577
+#: packages/admin/src/router.tsx:2576
 msgid "This entry doesn't exist or isn't published. Your role can only view published content."
 msgstr "Tätä kohdetta ei ole tai sitä ei ole julkaistu. Roolilla voi tarkastella vain julkaistua sisältöä."
 
-#: packages/admin/src/router.tsx:2578
+#: packages/admin/src/router.tsx:2577
 msgid "This entry doesn't exist or was deleted."
 msgstr "Tätä kohdetta ei ole tai se on poistettu."
 
@@ -15820,11 +15820,11 @@ msgstr "Tällä kohteella ei ole URL-osoitetta ennen julkaisua. Liitä URL-osoit
 msgid "This entry is open somewhere else"
 msgstr "Tämä kohde on avoinna muualla"
 
-#: packages/admin/src/components/ContentEditor.tsx:3189
+#: packages/admin/src/components/ContentEditor.tsx:3191
 msgid "This entry is read-only because its schema uses field types this version of EmDash does not support."
 msgstr "Tämä kohde on vain luku -tilassa, koska sen skeema käyttää kenttätyyppejä, joita tämä EmDash-versio ei tue."
 
-#: packages/admin/src/components/ContentEditor.tsx:2504
+#: packages/admin/src/components/ContentEditor.tsx:2506
 msgid "This entry is still loading."
 msgstr "Tätä kohdetta ladataan vielä."
 
@@ -15832,7 +15832,7 @@ msgstr "Tätä kohdetta ladataan vielä."
 msgid "This entry was due {lateness} but hasn't published. Scheduled publishing may not be running."
 msgstr "Tämä kohde piti julkaista {lateness}, mutta sitä ei ole julkaistu. Ajastettu julkaisu ei ehkä ole käynnissä."
 
-#: packages/admin/src/router.tsx:2627
+#: packages/admin/src/router.tsx:2626
 msgid "This entry was moved to Trash or deleted"
 msgstr "Tämä kohde siirrettiin roskakoriin tai poistettiin"
 
@@ -15844,8 +15844,8 @@ msgstr "Tämä kohde siirrettiin roskakoriin tai poistettiin. Muokkaukset ovat y
 msgid "This export is large"
 msgstr "Tämä vienti on suuri"
 
-#: packages/admin/src/components/ContentEditor.tsx:4043
-#: packages/admin/src/components/ContentEditor.tsx:4051
+#: packages/admin/src/components/ContentEditor.tsx:4045
+#: packages/admin/src/components/ContentEditor.tsx:4053
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:478
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "Tätä kenttää ei voi muokata tällä EmDash-versiolla."
@@ -15871,7 +15871,7 @@ msgstr "Tämä kenttä ei hyväksy {mimeType}-tiedostoja."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Tämä kenttä odottaa luetteloa. Tallennettu arvo pysyy ennallaan, kunnes se korvataan tyhjällä luettelolla, mikä poistaa arvon. Kopioi siitä tarvittavat tiedot ensin."
 
-#: packages/admin/src/components/ContentEditor.tsx:5553
+#: packages/admin/src/components/ContentEditor.tsx:5555
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "Tämä kenttä on pakollinen"
@@ -16311,7 +16311,7 @@ msgstr "Seuraa, missä mediaa käytetään sisällössä."
 #: packages/admin/src/components/Settings.tsx:132
 #: packages/admin/src/components/settings/TransferSettings.tsx:46
 #: packages/admin/src/components/settings/TransferSettings.tsx:79
-#: packages/admin/src/router.tsx:3312
+#: packages/admin/src/router.tsx:3311
 msgid "Transfer"
 msgstr "Siirto"
 
@@ -16687,8 +16687,8 @@ msgstr "Ratkaisematon määritys"
 msgid "visualEditing.unsaved"
 msgstr "Tallentamaton"
 
-#: packages/admin/src/components/ContentEditor.tsx:3532
-#: packages/admin/src/components/ContentEditor.tsx:3541
+#: packages/admin/src/components/ContentEditor.tsx:3534
+#: packages/admin/src/components/ContentEditor.tsx:3543
 msgid "Unsaved changes"
 msgstr "Tallentamattomat muutokset"
 
@@ -16721,7 +16721,7 @@ msgstr "{0} asti"
 msgid "Untitled"
 msgstr "Nimetön"
 
-#: packages/admin/src/components/ContentEditor.tsx:5379
+#: packages/admin/src/components/ContentEditor.tsx:5381
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Nimetön tiedosto"
@@ -17102,7 +17102,7 @@ msgstr "Käytetään Open Graph -varakuvana, kun sivulla ei ole omaa kuvaa. Suos
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Käytetään tunnisteena. Vain pienet kirjaimet, numerot ja alaviivat."
 
-#: packages/admin/src/components/ContentEditor.tsx:4464
+#: packages/admin/src/components/ContentEditor.tsx:4466
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "Käytetään tämän julkaisun pääkuvana listaussivuilla ja julkaisun yläosassa"
 
@@ -17164,7 +17164,7 @@ msgstr "Käyttäjätunnus"
 #: packages/admin/src/components/AdminCommandPalette.tsx:223
 #: packages/admin/src/components/Sidebar.tsx:585
 #: packages/admin/src/components/users/UserList.tsx:64
-#: packages/admin/src/router.tsx:3601
+#: packages/admin/src/router.tsx:3600
 msgid "Users"
 msgstr "Käyttäjät"
 
@@ -17481,7 +17481,7 @@ msgstr "Mitä tuodaan"
 msgid "What will happen when you import"
 msgstr "Mitä tuonnissa tulee tapahtumaan"
 
-#: packages/admin/src/components/ContentEditor.tsx:3203
+#: packages/admin/src/components/ContentEditor.tsx:3205
 msgid "What you typed is still here. Saving replaces the newer version."
 msgstr "Kirjoitettu teksti on yhä tässä. Tallennus korvaa uudemman version."
 
@@ -17602,7 +17602,7 @@ msgstr "Vimpain päivitetty"
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:456
 #: packages/admin/src/components/WordPressImport.tsx:1226
-#: packages/admin/src/router.tsx:3564
+#: packages/admin/src/router.tsx:3563
 msgid "Widgets"
 msgstr "Vimpaimet"
 
@@ -17795,7 +17795,7 @@ msgstr "Tämän sivuston siirtoon tarvitaan pääkäyttäjän oikeudet."
 msgid "You need admin permissions to view this page."
 msgstr "Tämän sivun katseluun tarvitaan pääkäyttäjän oikeudet."
 
-#: packages/admin/src/router.tsx:3177
+#: packages/admin/src/router.tsx:3176
 msgid "You need Editor permissions to moderate comments."
 msgstr "Kommenttien moderointiin tarvitaan päätoimittajan oikeudet."
 
@@ -17876,7 +17876,7 @@ msgstr "Tili on luotu onnistuneesti."
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "Tämä selain ei tue pääsyavaimia. Käytä nykyaikaista selainta, kuten Chrome, Safari, Firefox tai Edge."
 
-#: packages/admin/src/components/ContentEditor.tsx:3177
+#: packages/admin/src/components/ContentEditor.tsx:3179
 msgid "Your change to {refusedFieldLabel} wasn’t saved"
 msgstr "Kentän {refusedFieldLabel} muutosta ei tallennettu"
 
@@ -17977,11 +17977,11 @@ msgstr "Nimi (valinnainen)"
 msgid "Your Role"
 msgstr "Rooli"
 
-#: packages/admin/src/router.tsx:2593
+#: packages/admin/src/router.tsx:2592
 msgid "Your role can edit your own entries only while they are drafts."
 msgstr "Rooli voi muokata omia kohteita vain luonnoksina."
 
-#: packages/admin/src/router.tsx:2594
+#: packages/admin/src/router.tsx:2593
 msgid "Your role can't edit this entry."
 msgstr "Rooli ei voi muokata tätä kohdetta."
 
