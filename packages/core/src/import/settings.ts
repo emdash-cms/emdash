@@ -125,14 +125,34 @@ export async function importSiteSettings(
 	return result;
 }
 
-const WORDPRESS_NAMED_ENTITIES: Record<string, string> = {
-	amp: "&",
-	apos: "'",
-	gt: ">",
-	lt: "<",
-	nbsp: "\u00a0",
-	quot: '"',
-};
+const WORDPRESS_NAMED_ENTITIES = new Map<string, string>([
+	["amp", "&"],
+	["AMP", "&"],
+	["apos", "'"],
+	["gt", ">"],
+	["GT", ">"],
+	["lt", "<"],
+	["LT", "<"],
+	["nbsp", "\u00a0"],
+	["quot", '"'],
+	["QUOT", '"'],
+	["copy", "\u00a9"],
+	["COPY", "\u00a9"],
+	["reg", "\u00ae"],
+	["REG", "\u00ae"],
+	["trade", "\u2122"],
+	["hellip", "\u2026"],
+	["ndash", "\u2013"],
+	["mdash", "\u2014"],
+	["lsquo", "\u2018"],
+	["rsquo", "\u2019"],
+	["ldquo", "\u201c"],
+	["rdquo", "\u201d"],
+	["laquo", "\u00ab"],
+	["raquo", "\u00bb"],
+	["bull", "\u2022"],
+	["middot", "\u00b7"],
+]);
 
 function decodeWordPressText(value: string): string {
 	return value.replace(
@@ -143,7 +163,7 @@ function decodeWordPressText(value: string): string {
 			hexadecimal: string | undefined,
 			named: string | undefined,
 		) => {
-			if (named) return WORDPRESS_NAMED_ENTITIES[named.toLowerCase()] ?? match;
+			if (named) return WORDPRESS_NAMED_ENTITIES.get(named) ?? match;
 			const codePoint = Number.parseInt(decimal ?? hexadecimal ?? "", hexadecimal ? 16 : 10);
 			return Number.isSafeInteger(codePoint) &&
 				codePoint > 0 &&
