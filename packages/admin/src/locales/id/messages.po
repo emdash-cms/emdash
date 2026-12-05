@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, other {(# item)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5096
+#: packages/admin/src/components/ContentEditor.tsx:5098
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, other {{counted} dari # karakter, setidaknya {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5101
+#: packages/admin/src/components/ContentEditor.tsx:5103
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, other {{counted} dari # karakter}}"
 
@@ -328,7 +328,7 @@ msgid "{0, plural, one {# menu will be imported} other {# menus will be imported
 msgstr "{0, plural, other {# menu akan diimpor}}"
 
 #. placeholder {0}: users.length
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:67
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:68
 msgid "{0, plural, one {# other person here} other {# other people here}}"
 msgstr "{0, plural, other {# orang lain di sini}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, other {Tambahkan # video}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5106
+#: packages/admin/src/components/ContentEditor.tsx:5108
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, other {Setidaknya # karakter}}"
 
@@ -464,7 +464,7 @@ msgid "{0, plural, one {Show # more} other {Show # more}}"
 msgstr "{0, plural, other {Tampilkan # lainnya}}"
 
 #. placeholder {0}: users.length
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:152
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:153
 msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
 msgstr "{0, plural, other {Tampilkan # orang lain di sini}}"
 
@@ -879,7 +879,7 @@ msgstr "{minimum, plural, other {Tambahkan setidaknya # item}}"
 msgid "{minimum, plural, one {Use at least # character} other {Use at least # characters}}"
 msgstr "{minimum, plural, other {Gunakan setidaknya # karakter}}"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:151
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:152
 msgid "{more, plural, one {Show # more person} other {Show # more people}}"
 msgstr "{more, plural, other {Tampilkan # orang lainnya}}"
 
@@ -893,11 +893,11 @@ msgstr "{moved} sudah pada pertama"
 msgid "{moved} is already last"
 msgstr "{moved} sudah pada terakhir"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:62
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:63
 msgid "{name} · Editing {field}"
 msgstr "{name} · Menyunting {field}"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:60
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:61
 msgid "{name} · Viewing"
 msgstr "{name} · Melihat"
 
@@ -1196,8 +1196,8 @@ msgstr "• URL di konten Anda diperbarui secara otomatis"
 msgid "← Back"
 msgstr "← Kembali"
 
-#: packages/admin/src/components/presence/FieldPresence.tsx:49
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:148
+#: packages/admin/src/components/presence/FieldPresence.tsx:50
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:149
 msgid "+{more}"
 msgstr "+{more}"
 
@@ -1790,8 +1790,8 @@ msgstr "Tambahkan satu atau lebih tombol tautan"
 msgid "Add Passkey"
 msgstr "Tambahkan Kunci Sandi"
 
-#: packages/admin/src/components/ContentEditor.tsx:5010
-#: packages/admin/src/components/ContentEditor.tsx:5010
+#: packages/admin/src/components/ContentEditor.tsx:5012
+#: packages/admin/src/components/ContentEditor.tsx:5012
 msgid "Add reference"
 msgstr "Tambahkan referensi"
 
@@ -2468,11 +2468,11 @@ msgstr "Asisten yang tersambung melalui MCP memerlukan persetujuan admin untuk m
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5129
+#: packages/admin/src/components/ContentEditor.tsx:5131
 msgid "At least {min}"
 msgstr "Setidaknya {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5126
+#: packages/admin/src/components/ContentEditor.tsx:5128
 msgid "At most {max}"
 msgstr "Paling banyak {max}"
 
@@ -2739,7 +2739,7 @@ msgstr "Sebelum dikirimkan:"
 msgid "Before you continue:"
 msgstr "Sebelum Anda melanjutkan:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5123
+#: packages/admin/src/components/ContentEditor.tsx:5125
 msgid "Between {min} and {max}"
 msgstr "Antara {min} dan {max}"
 
@@ -4280,7 +4280,7 @@ msgstr "Tidak dapat mendeteksi WordPress"
 msgid "Couldn’t join. Try again."
 msgstr "Tidak dapat bergabung. Coba lagi."
 
-#: packages/admin/src/components/ContentEditor.tsx:4987
+#: packages/admin/src/components/ContentEditor.tsx:4989
 msgid "Couldn't load all references."
 msgstr "Tidak dapat memuat semua referensi."
 
@@ -5911,7 +5911,7 @@ msgstr "Deskripsi gambar disunting"
 msgid "Edited by <0>{people}</0>"
 msgstr "Disunting oleh <0>{people}</0>"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:292
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:293
 msgid "Editing {field}"
 msgstr "Menyunting {field}"
 
@@ -6310,7 +6310,7 @@ msgid "Enter a valid time"
 msgstr "Masukkan waktu yang valid"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5177
+#: packages/admin/src/components/ContentEditor.tsx:5179
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Masukkan URL yang valid (cth. https://contoh.com)"
 
@@ -6347,7 +6347,7 @@ msgstr "Masukkan surel"
 msgid "Enter name"
 msgstr "Masukkan nama"
 
-#: packages/admin/src/components/ContentEditor.tsx:4328
+#: packages/admin/src/components/ContentEditor.tsx:4330
 msgid "Enter plain text..."
 msgstr "Masukkan teks biasa..."
 
@@ -8317,7 +8317,7 @@ msgstr "Kunjungan"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Simpan entri saat seseorang sedang menyuntingnya, dan tolak penulis lain"
 
-#: packages/admin/src/components/ContentEditor.tsx:4561
+#: packages/admin/src/components/ContentEditor.tsx:4563
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Menyimpan ID entri. Atur koleksi target di bawah Tipe Konten untuk memilih entri sebagai pengganti."
 
@@ -8905,7 +8905,7 @@ msgstr "HANDLE TIDAK VALID"
 msgid "Invalid invite link"
 msgstr "Tautan undangan tidak valid"
 
-#: packages/admin/src/components/ContentEditor.tsx:5270
+#: packages/admin/src/components/ContentEditor.tsx:5272
 msgid "Invalid JSON"
 msgstr "JSON tidak valid"
 
@@ -9518,7 +9518,7 @@ msgstr "Memuat pengaya..."
 msgid "Loading redirects..."
 msgstr "Memuat pengalihan..."
 
-#: packages/admin/src/components/ContentEditor.tsx:4995
+#: packages/admin/src/components/ContentEditor.tsx:4997
 msgid "Loading references..."
 msgstr "Memuat referensi..."
 
@@ -10140,7 +10140,7 @@ msgstr "Pindahkan \"{title}\" ke tempat sampah? Anda dapat memulihkannya nanti."
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4962
+#: packages/admin/src/components/ContentEditor.tsx:4964
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "Pindahkan {0} ke bawah"
@@ -10157,7 +10157,7 @@ msgstr "Pindahkan {0} setelahnya"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4951
+#: packages/admin/src/components/ContentEditor.tsx:4953
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "Pindahkan {0} ke atas"
@@ -10905,7 +10905,7 @@ msgstr "Tidak ada pengalihan cocok filter ini"
 msgid "No redirects yet"
 msgstr "Belum ada pengalihan"
 
-#: packages/admin/src/components/ContentEditor.tsx:4905
+#: packages/admin/src/components/ContentEditor.tsx:4907
 msgid "No references selected."
 msgstr "Tidak ada referensi dipilih."
 
@@ -11176,7 +11176,7 @@ msgid "Open"
 msgstr "Buka"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4940
+#: packages/admin/src/components/ContentEditor.tsx:4942
 msgid "Open {0} in a new tab"
 msgstr "Buka {0} di tab baru"
 
@@ -11592,7 +11592,7 @@ msgstr "Perubahan tertunda"
 msgid "People are editing this entry together"
 msgstr "Orang menyunting entri ini bersama"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:288
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:289
 msgid "People in this entry"
 msgstr "Orang di entri ini"
 
@@ -12469,8 +12469,8 @@ msgid "visualEditing.removeImage"
 msgstr "Hapus"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5463
-#: packages/admin/src/components/ContentEditor.tsx:5529
+#: packages/admin/src/components/ContentEditor.tsx:5465
+#: packages/admin/src/components/ContentEditor.tsx:5531
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12491,7 +12491,7 @@ msgstr "Hapus"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4975
+#: packages/admin/src/components/ContentEditor.tsx:4977
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12509,8 +12509,8 @@ msgid "Remove {entry}"
 msgstr "Hapus {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5461
-#: packages/admin/src/components/ContentEditor.tsx:5527
+#: packages/admin/src/components/ContentEditor.tsx:5463
+#: packages/admin/src/components/ContentEditor.tsx:5529
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12738,9 +12738,9 @@ msgstr "Ganti"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5418
-#: packages/admin/src/components/ContentEditor.tsx:5453
-#: packages/admin/src/components/ContentEditor.tsx:5519
+#: packages/admin/src/components/ContentEditor.tsx:5420
+#: packages/admin/src/components/ContentEditor.tsx:5455
+#: packages/admin/src/components/ContentEditor.tsx:5521
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12762,7 +12762,7 @@ msgstr "Ganti"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5417
+#: packages/admin/src/components/ContentEditor.tsx:5419
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12800,7 +12800,7 @@ msgstr "Ganti gambar asli?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Ganti asli tersedia dengan rasio aspek Asli."
 
-#: packages/admin/src/components/ContentEditor.tsx:5010
+#: packages/admin/src/components/ContentEditor.tsx:5012
 msgid "Replace reference"
 msgstr "Ganti referensi"
 
@@ -13044,7 +13044,7 @@ msgid "Retired"
 msgstr "Pensiun"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:4989
+#: packages/admin/src/components/ContentEditor.tsx:4991
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13890,9 +13890,9 @@ msgid "Select"
 msgstr "Pilih"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5417
-#: packages/admin/src/components/ContentEditor.tsx:5478
-#: packages/admin/src/components/ContentEditor.tsx:5539
+#: packages/admin/src/components/ContentEditor.tsx:5419
+#: packages/admin/src/components/ContentEditor.tsx:5480
+#: packages/admin/src/components/ContentEditor.tsx:5541
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13941,7 +13941,7 @@ msgstr "Pilih semua di halaman ini"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "Pilih dan konfigurasikan penyedia yang mengirimkan semua surel keluar."
 
-#: packages/admin/src/components/ContentEditor.tsx:5013
+#: packages/admin/src/components/ContentEditor.tsx:5015
 msgid "Select at least one entry."
 msgstr "Pilih setidaknya satu entri."
 
@@ -13974,8 +13974,8 @@ msgstr "Pilih favicon"
 msgid "Select Favicon"
 msgstr "Pilih Favicon"
 
-#: packages/admin/src/components/ContentEditor.tsx:5480
-#: packages/admin/src/components/ContentEditor.tsx:5545
+#: packages/admin/src/components/ContentEditor.tsx:5482
+#: packages/admin/src/components/ContentEditor.tsx:5547
 #: packages/admin/src/components/MediaPickerModal.tsx:237
 msgid "Select file"
 msgstr "Pilih berkas"
@@ -14836,8 +14836,8 @@ msgstr "Mulai dengan contoh postingan dan halaman templat. Direkomendasikan untu
 msgid "Start writing with plain text"
 msgstr "Mulai menulis dengan teks biasa"
 
-#: packages/admin/src/components/ContentEditor.tsx:4248
-#: packages/admin/src/components/ContentEditor.tsx:4272
+#: packages/admin/src/components/ContentEditor.tsx:4250
+#: packages/admin/src/components/ContentEditor.tsx:4274
 #: packages/admin/src/components/PortableTextEditor.tsx:2302
 msgid "Start writing, or type '/' for commands"
 msgstr "Mulai menulis, atau ketik '/' untuk perintah"
@@ -15871,7 +15871,7 @@ msgstr "Kolom ini tidak menerima berkas {mimeType}."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Kolom ini mengharapkan sebuah daftar. Nilai yang tersimpan tidak akan berubah sampai Anda menggantinya dengan daftar kosong, yang akan menghapusnya. Salin apa pun yang Anda perlukan darinya terlebih dahulu."
 
-#: packages/admin/src/components/ContentEditor.tsx:5551
+#: packages/admin/src/components/ContentEditor.tsx:5553
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "Kolom ini diperlukan"
@@ -16648,6 +16648,7 @@ msgstr "Pengguna tanpa nama"
 #: packages/admin/src/components/editorial/mentions.tsx:220
 #: packages/admin/src/components/editorial/mentions.tsx:336
 #: packages/admin/src/components/revisions/revision-format.ts:103
+#: packages/admin/src/lib/co-editing/presence-name.ts:4
 msgid "Unnamed user"
 msgstr "Pengguna tanpa nama"
 
@@ -16720,7 +16721,7 @@ msgstr "Hingga {0}"
 msgid "Untitled"
 msgstr "Tanpa Judul"
 
-#: packages/admin/src/components/ContentEditor.tsx:5377
+#: packages/admin/src/components/ContentEditor.tsx:5379
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Berkas tanpa judul"
@@ -17101,7 +17102,7 @@ msgstr "Digunakan sebagai gambar Open Graph cadangan saat halaman tidak memiliki
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Digunakan sebagai pengenal. Hanya huruf kecil, angka, dan garis bawah."
 
-#: packages/admin/src/components/ContentEditor.tsx:4462
+#: packages/admin/src/components/ContentEditor.tsx:4464
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "Digunakan sebagai visual utama postingan ini di halaman daftar dan di atas postingan"
 
@@ -17317,7 +17318,7 @@ msgstr "Lihat sumber"
 msgid "View the {license} license on spdx.org"
 msgstr "Lihat lisensi {license} di spdx.org"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:292
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:293
 msgid "Viewing"
 msgstr "Melihat"
 

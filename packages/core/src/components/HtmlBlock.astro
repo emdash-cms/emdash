@@ -7,7 +7,6 @@
  */
 import { htmlBlockFields } from "@emdash-cms/admin/html-block";
 
-import { sanitizeContent } from "../utils/sanitize.js";
 import HtmlBlockFrame from "./HtmlBlockFrame.astro";
 
 export interface Props {
@@ -27,13 +26,15 @@ const { html, css = "", js = "", isolated } = htmlBlockFields(node ?? {});
 if (isolated ? !html.trim() && !css.trim() && !js.trim() : !html) {
 	return null;
 }
+
+const sanitizedHtml = isolated ? "" : (await import("../utils/sanitize.js")).sanitizeContent(html);
 ---
 
 {
 	isolated ? (
 		<HtmlBlockFrame html={html} css={css} js={js} />
 	) : (
-		<div class="emdash-html-block" set:html={sanitizeContent(html)} />
+		<div class="emdash-html-block" set:html={sanitizedHtml} />
 	)
 }
 

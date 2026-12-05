@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# elementas)} few {(# elementai)} many {(# elemento)} other {(# elementų)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5096
+#: packages/admin/src/components/ContentEditor.tsx:5098
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} iš # ženklo, bent {min}} few {{counted} iš # ženklų, bent {min}} many {{counted} iš # ženklo, bent {min}} other {{counted} iš # ženklų, bent {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5101
+#: packages/admin/src/components/ContentEditor.tsx:5103
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} iš # ženklo} few {{counted} iš # ženklų} many {{counted} iš # ženklo} other {{counted} iš # ženklų}}"
 
@@ -328,7 +328,7 @@ msgid "{0, plural, one {# menu will be imported} other {# menus will be imported
 msgstr "{0, plural, one {Bus importuotas # meniu} few {Bus importuoti # meniu} many {Bus importuota # meniu} other {Bus importuota # meniu}}"
 
 #. placeholder {0}: users.length
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:67
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:68
 msgid "{0, plural, one {# other person here} other {# other people here}}"
 msgstr "{0, plural, one {Čia yra dar # žmogus} few {Čia yra dar # žmonės} many {Čia yra dar # žmogaus} other {Čia yra dar # žmonių}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {Pridėti # vaizdo įrašą} few {Pridėti # vaizdo įrašus} many {Pridėti # vaizdo įrašo} other {Pridėti # vaizdo įrašų}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5106
+#: packages/admin/src/components/ContentEditor.tsx:5108
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Bent # ženklas} few {Bent # ženklai} many {Bent # ženklo} other {Bent # ženklų}}"
 
@@ -464,7 +464,7 @@ msgid "{0, plural, one {Show # more} other {Show # more}}"
 msgstr "{0, plural, one {Rodyti dar #} few {Rodyti dar #} many {Rodyti dar #} other {Rodyti dar #}}"
 
 #. placeholder {0}: users.length
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:152
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:153
 msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
 msgstr "{0, plural, one {Rodyti # čia esantį žmogų} few {Rodyti # čia esančius žmones} many {Rodyti # čia esančio žmogaus} other {Rodyti # čia esančių žmonių}}"
 
@@ -879,7 +879,7 @@ msgstr "{minimum, plural, one {Pridėkite bent # elementą} few {Pridėkite bent
 msgid "{minimum, plural, one {Use at least # character} other {Use at least # characters}}"
 msgstr "{minimum, plural, one {Naudokite bent # ženklą} few {Naudokite bent # ženklus} many {Naudokite bent # ženklo} other {Naudokite bent # ženklų}}"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:151
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:152
 msgid "{more, plural, one {Show # more person} other {Show # more people}}"
 msgstr "{more, plural, one {Rodyti dar # žmogų} few {Rodyti dar # žmones} many {Rodyti dar # žmogaus} other {Rodyti dar # žmonių}}"
 
@@ -893,11 +893,11 @@ msgstr "„{moved}“ jau yra pirmoje vietoje"
 msgid "{moved} is already last"
 msgstr "„{moved}“ jau yra paskutinėje vietoje"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:62
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:63
 msgid "{name} · Editing {field}"
 msgstr "{name} · redaguoja lauką „{field}“"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:60
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:61
 msgid "{name} · Viewing"
 msgstr "{name} · peržiūri"
 
@@ -1196,8 +1196,8 @@ msgstr "• Turinyje esantys URL atnaujinami automatiškai"
 msgid "← Back"
 msgstr "← Atgal"
 
-#: packages/admin/src/components/presence/FieldPresence.tsx:49
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:148
+#: packages/admin/src/components/presence/FieldPresence.tsx:50
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:149
 msgid "+{more}"
 msgstr "+{more}"
 
@@ -1790,8 +1790,8 @@ msgstr "Pridėkite vieną ar kelis nuorodų mygtukus"
 msgid "Add Passkey"
 msgstr "Pridėti prieigos raktą"
 
-#: packages/admin/src/components/ContentEditor.tsx:5010
-#: packages/admin/src/components/ContentEditor.tsx:5010
+#: packages/admin/src/components/ContentEditor.tsx:5012
+#: packages/admin/src/components/ContentEditor.tsx:5012
 msgid "Add reference"
 msgstr "Pridėti nuorodą į įrašą"
 
@@ -2468,11 +2468,11 @@ msgstr "Per MCP prisijungusiems asistentams reikia administratoriaus patvirtinim
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5129
+#: packages/admin/src/components/ContentEditor.tsx:5131
 msgid "At least {min}"
 msgstr "Bent {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5126
+#: packages/admin/src/components/ContentEditor.tsx:5128
 msgid "At most {max}"
 msgstr "Ne daugiau kaip {max}"
 
@@ -2739,7 +2739,7 @@ msgstr "Prieš siunčiant:"
 msgid "Before you continue:"
 msgstr "Prieš tęsdami:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5123
+#: packages/admin/src/components/ContentEditor.tsx:5125
 msgid "Between {min} and {max}"
 msgstr "Nuo {min} iki {max}"
 
@@ -4280,7 +4280,7 @@ msgstr "Nepavyko aptikti „WordPress“"
 msgid "Couldn’t join. Try again."
 msgstr "Nepavyko prisijungti. Bandykite dar kartą."
 
-#: packages/admin/src/components/ContentEditor.tsx:4987
+#: packages/admin/src/components/ContentEditor.tsx:4989
 msgid "Couldn't load all references."
 msgstr "Nepavyko įkelti visų nuorodų į įrašus."
 
@@ -5911,7 +5911,7 @@ msgstr "Pakeistas paveikslėlio aprašas"
 msgid "Edited by <0>{people}</0>"
 msgstr "Redagavo <0>{people}</0>"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:292
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:293
 msgid "Editing {field}"
 msgstr "Redaguojamas laukas „{field}“"
 
@@ -6310,7 +6310,7 @@ msgid "Enter a valid time"
 msgstr "Įveskite galiojantį laiką"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5177
+#: packages/admin/src/components/ContentEditor.tsx:5179
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Įveskite galiojantį URL adresą (pvz., https://example.com)"
 
@@ -6347,7 +6347,7 @@ msgstr "Įveskite el. pašto adresą"
 msgid "Enter name"
 msgstr "Įveskite vardą"
 
-#: packages/admin/src/components/ContentEditor.tsx:4328
+#: packages/admin/src/components/ContentEditor.tsx:4330
 msgid "Enter plain text..."
 msgstr ""
 
@@ -8317,7 +8317,7 @@ msgstr "Kreipiniai"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Užrakinti redaguojamą įrašą, kad kiti negalėtų jo keisti"
 
-#: packages/admin/src/components/ContentEditor.tsx:4561
+#: packages/admin/src/components/ContentEditor.tsx:4563
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Čia saugomas įrašo ID. Jei norite rinktis įrašus iš sąrašo, turinio tipų nustatymuose nurodykite tikslinę kolekciją."
 
@@ -8905,7 +8905,7 @@ msgstr "NETINKAMAS NAUDOTOJO IDENTIFIKATORIUS"
 msgid "Invalid invite link"
 msgstr "Negaliojanti kvietimo nuoroda"
 
-#: packages/admin/src/components/ContentEditor.tsx:5270
+#: packages/admin/src/components/ContentEditor.tsx:5272
 msgid "Invalid JSON"
 msgstr "Netinkamas JSON"
 
@@ -9518,7 +9518,7 @@ msgstr "Įkeliami įskiepiai..."
 msgid "Loading redirects..."
 msgstr "Įkeliami peradresavimai..."
 
-#: packages/admin/src/components/ContentEditor.tsx:4995
+#: packages/admin/src/components/ContentEditor.tsx:4997
 msgid "Loading references..."
 msgstr "Įkeliamos nuorodos..."
 
@@ -10140,7 +10140,7 @@ msgstr "Perkelti „{title}“ į šiukšlinę? Vėliau šį įrašą galėsite 
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4962
+#: packages/admin/src/components/ContentEditor.tsx:4964
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "Perkelti {0} žemyn"
@@ -10157,7 +10157,7 @@ msgstr "Perkelti {0} arčiau pabaigos"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4951
+#: packages/admin/src/components/ContentEditor.tsx:4953
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "Perkelti {0} aukštyn"
@@ -10905,7 +10905,7 @@ msgstr "Nė vienas peradresavimas neatitinka šių filtrų"
 msgid "No redirects yet"
 msgstr "Peradresavimų dar nėra"
 
-#: packages/admin/src/components/ContentEditor.tsx:4905
+#: packages/admin/src/components/ContentEditor.tsx:4907
 msgid "No references selected."
 msgstr "Nepasirinkta nė viena nuoroda."
 
@@ -11176,7 +11176,7 @@ msgid "Open"
 msgstr "Atverti"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4940
+#: packages/admin/src/components/ContentEditor.tsx:4942
 msgid "Open {0} in a new tab"
 msgstr "Atverti „{0}“ naujame skirtuke"
 
@@ -11592,7 +11592,7 @@ msgstr "Laukiantys pakeitimai"
 msgid "People are editing this entry together"
 msgstr "Šį įrašą kartu redaguoja keli žmonės"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:288
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:289
 msgid "People in this entry"
 msgstr "Šio įrašo dalyviai"
 
@@ -12469,8 +12469,8 @@ msgid "visualEditing.removeImage"
 msgstr "Pašalinti"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5463
-#: packages/admin/src/components/ContentEditor.tsx:5529
+#: packages/admin/src/components/ContentEditor.tsx:5465
+#: packages/admin/src/components/ContentEditor.tsx:5531
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12491,7 +12491,7 @@ msgstr "Pašalinti"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4975
+#: packages/admin/src/components/ContentEditor.tsx:4977
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12509,8 +12509,8 @@ msgid "Remove {entry}"
 msgstr "Pašalinti „{entry}“"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5461
-#: packages/admin/src/components/ContentEditor.tsx:5527
+#: packages/admin/src/components/ContentEditor.tsx:5463
+#: packages/admin/src/components/ContentEditor.tsx:5529
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12738,9 +12738,9 @@ msgstr "Pakeisti"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5418
-#: packages/admin/src/components/ContentEditor.tsx:5453
-#: packages/admin/src/components/ContentEditor.tsx:5519
+#: packages/admin/src/components/ContentEditor.tsx:5420
+#: packages/admin/src/components/ContentEditor.tsx:5455
+#: packages/admin/src/components/ContentEditor.tsx:5521
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12762,7 +12762,7 @@ msgstr "Pakeisti"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5417
+#: packages/admin/src/components/ContentEditor.tsx:5419
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12800,7 +12800,7 @@ msgstr "Pakeisti pradinį paveikslėlį?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Originalą galima pakeisti pasirinkus pradinį kraštinių santykį."
 
-#: packages/admin/src/components/ContentEditor.tsx:5010
+#: packages/admin/src/components/ContentEditor.tsx:5012
 msgid "Replace reference"
 msgstr "Pakeisti nuorodą į įrašą"
 
@@ -13044,7 +13044,7 @@ msgid "Retired"
 msgstr "Nebenaudojama"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:4989
+#: packages/admin/src/components/ContentEditor.tsx:4991
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13890,9 +13890,9 @@ msgid "Select"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5417
-#: packages/admin/src/components/ContentEditor.tsx:5478
-#: packages/admin/src/components/ContentEditor.tsx:5539
+#: packages/admin/src/components/ContentEditor.tsx:5419
+#: packages/admin/src/components/ContentEditor.tsx:5480
+#: packages/admin/src/components/ContentEditor.tsx:5541
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13941,7 +13941,7 @@ msgstr "Pasirinkti viską šiame puslapyje"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "Pasirinkite ir sukonfigūruokite teikėją, kuris pristatys visus siunčiamus el. laiškus."
 
-#: packages/admin/src/components/ContentEditor.tsx:5013
+#: packages/admin/src/components/ContentEditor.tsx:5015
 msgid "Select at least one entry."
 msgstr "Pasirinkite bent vieną įrašą."
 
@@ -13974,8 +13974,8 @@ msgstr "Pasirinkti svetainės piktogramą"
 msgid "Select Favicon"
 msgstr "Pasirinkti svetainės piktogramą"
 
-#: packages/admin/src/components/ContentEditor.tsx:5480
-#: packages/admin/src/components/ContentEditor.tsx:5545
+#: packages/admin/src/components/ContentEditor.tsx:5482
+#: packages/admin/src/components/ContentEditor.tsx:5547
 #: packages/admin/src/components/MediaPickerModal.tsx:237
 msgid "Select file"
 msgstr "Pasirinkti failą"
@@ -14836,8 +14836,8 @@ msgstr "Pradėkite nuo šablono pavyzdinių įrašų ir puslapių. Rekomenduojam
 msgid "Start writing with plain text"
 msgstr "Pradėkite rašyti paprastąjį tekstą"
 
-#: packages/admin/src/components/ContentEditor.tsx:4248
-#: packages/admin/src/components/ContentEditor.tsx:4272
+#: packages/admin/src/components/ContentEditor.tsx:4250
+#: packages/admin/src/components/ContentEditor.tsx:4274
 #: packages/admin/src/components/PortableTextEditor.tsx:2302
 msgid "Start writing, or type '/' for commands"
 msgstr "Pradėkite rašyti arba įveskite „/“, kad pamatytumėte komandas"
@@ -15871,7 +15871,7 @@ msgstr "Šiame lauke {mimeType} failai neleidžiami."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Šiame lauke turi būti sąrašas. Išsaugota reikšmė išliks, kol nepakeisite jos tuščiu sąrašu (tuomet ji bus ištrinta). Pirmiausia nukopijuokite tai, ko gali prireikti."
 
-#: packages/admin/src/components/ContentEditor.tsx:5551
+#: packages/admin/src/components/ContentEditor.tsx:5553
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "Šis laukas privalomas"
@@ -16648,6 +16648,7 @@ msgstr ""
 #: packages/admin/src/components/editorial/mentions.tsx:220
 #: packages/admin/src/components/editorial/mentions.tsx:336
 #: packages/admin/src/components/revisions/revision-format.ts:103
+#: packages/admin/src/lib/co-editing/presence-name.ts:4
 msgid "Unnamed user"
 msgstr "Bevardis naudotojas"
 
@@ -16720,7 +16721,7 @@ msgstr "Iki {0}"
 msgid "Untitled"
 msgstr "Be pavadinimo"
 
-#: packages/admin/src/components/ContentEditor.tsx:5377
+#: packages/admin/src/components/ContentEditor.tsx:5379
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Failas be pavadinimo"
@@ -17101,7 +17102,7 @@ msgstr "Naudojamas kaip numatytasis „Open Graph“ paveikslėlis, kai puslapis
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Naudojamas kaip identifikatorius. Galimos tik mažosios raidės, skaitmenys ir pabraukimo brūkšniai."
 
-#: packages/admin/src/components/ContentEditor.tsx:4462
+#: packages/admin/src/components/ContentEditor.tsx:4464
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "Pagrindinis įrašo paveikslėlis, rodomas įrašų sąrašuose ir įrašo viršuje"
 
@@ -17317,7 +17318,7 @@ msgstr "Peržiūrėti šaltinį"
 msgid "View the {license} license on spdx.org"
 msgstr "Peržiūrėti licenciją {license} svetainėje spdx.org"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:292
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:293
 msgid "Viewing"
 msgstr "Peržiūra"
 

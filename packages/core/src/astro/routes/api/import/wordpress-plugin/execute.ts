@@ -781,6 +781,7 @@ async function applySiteSettings(
 			emdash.storage,
 			() => {},
 			emdash.config?.imagePlaceholders ?? true,
+			emdash.config?.maxUploadSize,
 		);
 		for (const item of mediaResult.imported) {
 			if (item.originalUrl === parsed.logo?.url) {

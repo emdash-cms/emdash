@@ -61,6 +61,7 @@ import { getAuthMode } from "./auth/mode.js";
 import { getTrustedProxyHeaders } from "./auth/trusted-proxy.js";
 import { lookupContentAuthor, sendCommentNotification } from "./comments/notifications.js";
 import type { ContentFieldFilters } from "./content-list-query.js";
+import { findUnsupportedPortableTextMarks } from "./content/converters/mark-safety.js";
 import { keepKnownFields, staleStoredKeys } from "./content/known-fields.js";
 import { isSqlite } from "./database/dialect-helpers.js";
 import { kyselyLogOption } from "./database/instrumentation.js";
@@ -4749,10 +4750,18 @@ export class EmDashRuntime {
 		// merge below: each of those needs the field list and the registry does not cache.
 		// A save carrying only a reference selection reaches the draft merge without any
 		// data, so it needs the collection loaded just the same.
-		const collectionInfo =
-			bodyWithoutRev.data || bodyWithoutRev.references
-				? await this.schemaRegistry.getCollectionWithFields(collection).catch(() => null)
-				: null;
+		let collectionInfo: CollectionWithFields | null = null;
+		if (bodyWithoutRev.data || bodyWithoutRev.references) {
+			try {
+				collectionInfo = await this.schemaRegistry.getCollectionWithFields(collection);
+			} catch (error) {
+				console.error("Content update error:", error);
+				return {
+					success: false as const,
+					error: { code: "CONTENT_UPDATE_ERROR", message: "Failed to update content" },
+				};
+			}
+		}
 		const knownFieldSlugs = new Set((collectionInfo?.fields ?? []).map((f) => f.slug));
 		// Staging a draft and writing live columns are two writes, so a list conflict between them
 		// would leave the draft staged. A save based on a read of the lists makes only one of them.
@@ -5561,9 +5570,6 @@ export class EmDashRuntime {
 		}
 		const id = roomId(entry);
 		if (options.overwrite && (await rooms.isOpen(id))) {
-			// The editor schema loads only where a room is open.
-			const { findUnsupportedPortableTextMarks } =
-				await import("@emdash-cms/admin/internal/portable-text");
 			const values = await options.overwrite();
 			const collection = await this.schemaRegistry.getCollectionWithFields(entry.collection);
 			for (const field of collection?.fields ?? []) {
