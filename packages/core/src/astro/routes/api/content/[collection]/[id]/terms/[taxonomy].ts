@@ -211,15 +211,14 @@ export const POST: APIRoute = async ({ params, request, locals, cache }) => {
 				);
 			}
 			// A draft-only grant covers the entry only while it is still a draft.
-			if (draftOnly) {
+			const stillEditable = async () => {
 				const current = await new ContentRepository(trx).findById(collection, canonicalId);
-				if (
-					!current ||
-					!entryEditAccess(user, { authorId: current.authorId ?? "", status: current.status })
-				) {
-					return "entry-changed";
-				}
-			}
+				return (
+					!!current &&
+					!!entryEditAccess(user, { authorId: current.authorId ?? "", status: current.status })
+				);
+			};
+			if (draftOnly && !(await stillEditable())) return "entry-changed";
 			if (expected) {
 				const current = await new TaxonomyRepository(trx).getTermAssignmentsForEntry(
 					collection,
@@ -242,13 +241,17 @@ export const POST: APIRoute = async ({ params, request, locals, cache }) => {
 			}
 			// D1 runs these statements without a transaction, so another change can land after the
 			// check. Writing only this change, rather than the whole list, keeps that one too.
+			// A draft-only change writes each statement only while the entry is still the
+			// user's draft, since D1 can run a publish between these statements.
 			await new TaxonomyRepository(trx).setTermsForEntry(
 				collection,
 				canonicalId,
 				taxonomy,
 				termIds,
 				expected,
+				{ whileDraftBy: draftOnly ? user?.id : undefined },
 			);
+			if (draftOnly && !(await stillEditable())) return "entry-changed";
 			return "written";
 		});
 		if (written === "entry-changed") {
