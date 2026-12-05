@@ -561,6 +561,21 @@ describe("redirects", () => {
 		}
 	});
 
+	it("keeps the headers of a Request passed to the login fetch", async () => {
+		const site = await startServer((_req, res) => res.end("ok"));
+		try {
+			const res = await createHeaderAwareFetch({})(
+				new Request(`${site.origin}/_emdash/api/auth/me`, {
+					headers: { "CF-Access-Client-Id": "access-id" },
+				}),
+			);
+			expect(res.status).toBe(200);
+			expect(site.seen.map((request) => request.accessId)).toEqual(["access-id"]);
+		} finally {
+			await site.close();
+		}
+	});
+
 	it("follows redirects on the same origin", async () => {
 		const site = await startServer((req, res) => {
 			if (req.url === "/old") redirect(res, 301, "/new");

@@ -130,14 +130,16 @@ export function customHeadersInterceptor(headers: Record<string, string>): Inter
  */
 export function createHeaderAwareFetch(headers: Record<string, string>): typeof fetch {
 	return (input: RequestInfo | URL, init?: RequestInit) => {
-		const h = new Headers(init?.headers);
+		const request = new Request(input, init);
+		const h = new Headers(request.headers);
 		for (const [name, value] of Object.entries(headers)) {
 			h.set(name, value);
 		}
-		if (init?.redirect === "manual") {
-			return globalThis.fetch(input, { ...init, headers: h });
+		const withHeaders = new Request(request, { headers: h });
+		if (withHeaders.redirect === "manual") {
+			return globalThis.fetch(withHeaders);
 		}
-		return fetchSameOrigin(new Request(input, { ...init, headers: h }));
+		return fetchSameOrigin(withHeaders);
 	};
 }
 
