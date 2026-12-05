@@ -2,6 +2,7 @@ import { sql, type Kysely, type Selectable } from "kysely";
 import { ulid } from "ulidx";
 
 import { chunks, SQL_BATCH_SIZE } from "../../utils/chunks.js";
+import { isPostgres } from "../dialect-helpers.js";
 import type { Database, RelationTable, ContentReferenceTable } from "../types.js";
 import {
 	decodeCursor,
@@ -316,6 +317,15 @@ export class RelationRepository {
 			return [];
 		}
 
+		if (isPostgres(this.db)) {
+			if (!this.db.isTransaction) {
+				return this.db
+					.transaction()
+					.execute((trx) => new RelationRepository(trx).insertEdges(rows, limitedSide, limit));
+			}
+			await this.lockLimitedGroups(rows, limitedSide);
+		}
+
 		const written: string[] = [];
 		for (const row of rows) {
 			// oxlint-disable-next-line no-await-in-loop -- one statement per edge is what makes the limit hold
@@ -328,6 +338,32 @@ export class RelationRepository {
 			return [limitedSide === "parent" ? row.parent_group : row.child_group];
 		}
 		return [];
+	}
+
+	/**
+	 * On PostgreSQL, holds each limited group's slot until the transaction ends.
+	 *
+	 * Under READ COMMITTED, the count in `insertEdgeWithinLimit` sees only rows
+	 * committed before its statement began, so two open transactions can each
+	 * count a free slot and both fill it. The lock is taken in its own statement
+	 * so the insert that follows it starts with a snapshot that includes the
+	 * previous holder's commit. Groups are locked in sorted order so two writers
+	 * never wait on each other's locks.
+	 */
+	private async lockLimitedGroups(
+		rows: EdgeInsert[],
+		limitedSide: "parent" | "child",
+	): Promise<void> {
+		const keys = new Set(
+			rows.map((row) => {
+				const group = limitedSide === "parent" ? row.parent_group : row.child_group;
+				return `emdash:relation-limit:${row.relation_id}:${limitedSide}:${group}`;
+			}),
+		);
+		for (const key of [...keys].toSorted()) {
+			// oxlint-disable-next-line no-await-in-loop -- locks are taken one at a time, in order
+			await sql`SELECT pg_advisory_xact_lock(hashtextextended(${key}::text, 0))`.execute(this.db);
+		}
 	}
 
 	/** Remove edges by id, in D1-safe batches. */

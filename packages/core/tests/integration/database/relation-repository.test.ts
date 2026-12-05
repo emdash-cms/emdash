@@ -342,6 +342,47 @@ describeEachDialect("RelationRepository", (dialect) => {
 		expect((await repo.getParents(rel.id, "c1")).map((edge) => edge.parentGroup)).toEqual(["p1"]);
 	});
 
+	it.each([
+		["setChildren", "child", { maxParentsPerChild: 1 }],
+		["setParents", "parent", { maxChildrenPerParent: 1 }],
+	] as const)(
+		"%s holds the far-side limit across overlapping transactions",
+		async (method, limitedSide, limit) => {
+			const rel = await repo.create({ ...baseInput, ...limit });
+			const write = (db: typeof ctx.db, own: string) =>
+				method === "setChildren"
+					? new RelationRepository(db).setChildren(rel.id, own, ["shared"])
+					: new RelationRepository(db).setParents(rel.id, own, ["shared"]);
+
+			let releaseFirst: () => void = () => {};
+			const firstHeld = new Promise<void>((resolve) => {
+				releaseFirst = resolve;
+			});
+			let firstWritten: () => void = () => {};
+			const firstReady = new Promise<void>((resolve) => {
+				firstWritten = resolve;
+			});
+			const first = ctx.db.transaction().execute(async (trx) => {
+				const rejected = await write(trx, "one");
+				firstWritten();
+				await firstHeld;
+				return rejected;
+			});
+			await firstReady;
+			const second = ctx.db.transaction().execute((trx) => write(trx, "two"));
+			await Promise.race([second, new Promise((resolve) => setTimeout(resolve, 200))]);
+			releaseFirst();
+
+			expect(await first).toEqual([]);
+			expect(await second).toEqual(["shared"]);
+			const edges =
+				limitedSide === "child"
+					? await repo.getParents(rel.id, "shared")
+					: await repo.getChildren(rel.id, "shared");
+			expect(edges).toHaveLength(1);
+		},
+	);
+
 	it("setChildren under a far-side limit re-states an unchanged selection", async () => {
 		const rel = await repo.create({ ...baseInput, maxParentsPerChild: 1 });
 		await repo.setChildren(rel.id, "p1", ["a", "b"]);
