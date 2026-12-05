@@ -18,6 +18,7 @@ import virtualConfig from "virtual:emdash/config";
 import { GET as replacedGET, localImagesFromDisk } from "virtual:emdash/stock-image-endpoint";
 
 import { getConfiguredOrigin } from "../api/public-url.js";
+import { DEFAULT_MAX_UPLOAD_SIZE } from "../api/schemas/media.js";
 import {
 	cacheMediaResponse,
 	canonicalTransformRedirect,
@@ -35,6 +36,7 @@ import {
 } from "../media/image-endpoint.js";
 import { INTERNAL_MEDIA_PREFIX } from "../media/normalize.js";
 import { acquireNetworkImageSlot, acquireTransformSlot } from "../media/transform-limiter.js";
+import { BodyTooLargeError, readBodyWithLimit } from "../utils/read-limited.js";
 
 export const prerender = false;
 
@@ -191,12 +193,13 @@ function isAllowedRemote(url: URL): boolean {
 /**
  * Fetches an image without the request's headers. Every URL fetched, the
  * first and each redirect target, must pass `isAllowed`. `signal` bounds every
- * hop and the body read.
+ * hop and the body read; a body over `maxBytes` is abandoned.
  */
 async function fetchImage(
 	source: URL,
 	isAllowed: (url: URL) => boolean,
 	signal: AbortSignal,
+	maxBytes: number,
 ): Promise<Uint8Array | undefined> {
 	let current: URL | null = source;
 	for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
@@ -212,7 +215,12 @@ async function fetchImage(
 			await response.body?.cancel().catch(() => undefined);
 			return undefined;
 		}
-		return new Uint8Array(await response.arrayBuffer());
+		try {
+			return await readBodyWithLimit(response, maxBytes);
+		} catch (error) {
+			if (error instanceof BodyTooLargeError) return undefined;
+			throw error;
+		}
 	}
 	return undefined;
 }
@@ -236,6 +244,7 @@ async function networkGET(
 			source,
 			isAllowed,
 			AbortSignal.timeout(NETWORK_IMAGE_TIMEOUT_MS),
+			virtualConfig.maxUploadSize ?? DEFAULT_MAX_UPLOAD_SIZE,
 		);
 		if (!input) return notFoundResponse();
 		const { data, format } = await service.transform(input, transform, imageConfig, ctx.logger);

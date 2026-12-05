@@ -181,6 +181,8 @@ Each new media item gets the alt text and caption from the WordPress media libra
 
 The source site must remain reachable at a public address while EmDash downloads attachments. For a site on your computer, see [Import from a local WordPress site](#import-from-a-local-wordpress-site). Redirects from an attachment URL are validated before they are followed.
 
+Each attachment can be at most [`maxUploadSize`](/reference/configuration/#maxuploadsize) bytes, 50 MB by default. EmDash stops downloading a larger attachment and lists it in the media error list as "File exceeds the upload size limit". To import it, raise `maxUploadSize` in the EmDash integration options, deploy the change, and rerun the media step.
+
 ## Retry a partial import
 
 The admin import is designed to skip existing entries, but its matching boundary matters:
@@ -236,7 +238,7 @@ Cloudflare's bot protection can answer EmDash's requests with a challenge page i
 
 ### Media URLs fail to download
 
-Check that the source attachment is reachable without a WordPress session. Media behind authentication, removed files, and redirects to private network addresses fail individually and remain in the media error list.
+Check that the source attachment is reachable without a WordPress session. Media behind authentication, removed files, and redirects to private network addresses fail individually and remain in the media error list. An attachment listed as "File exceeds the upload size limit" is larger than `maxUploadSize`; see [Media](#media).
 
 ## Adapt the theme
 
