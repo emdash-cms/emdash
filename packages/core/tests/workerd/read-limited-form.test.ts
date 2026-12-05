@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { BodyTooLargeError, readFormDataWithLimit } from "../../src/utils/read-limited.js";
 
-async function streamedForm(padding: number): Promise<{ request: Request; cancelled: () => boolean }> {
+async function streamedForm(
+	padding: number,
+): Promise<{ request: Request; cancelled: () => boolean }> {
 	const form = new FormData();
 	form.set("file", new File([new Uint8Array([1, 2, 3])], "photo.png", { type: "image/png" }));
 	form.set("padding", "x".repeat(padding));
