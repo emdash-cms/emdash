@@ -192,7 +192,7 @@ function followUpSection(priorHeadSha: string): string[] {
 		"",
 		"- Check whether each earlier finding is addressed or reasonably answered, and whether the new changes introduce a defect.",
 		"- Do not look for new issues in code that has not changed since the last review.",
-		"- An author's reply to a finding settles it: do not reopen it.",
+		"- A reply to a finding is a claim to check against the current code, not a resolution. Keep the finding when the defect is still present and the reply does not show that the finding is wrong.",
 		"- When the earlier findings are addressed, a clean review with no findings is the expected result.",
 	];
 }

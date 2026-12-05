@@ -47,7 +47,7 @@ export function buildMergePrompt(
 		: [];
 	const followUp = options.followUp
 		? [
-				"8. This is a follow-up review of the changes since the last reviewed head. A finding the author replied to is settled: do not reopen it. Keep suggestions only about the changed code; a clean review is the expected outcome when the earlier findings were addressed.",
+				"8. This is a follow-up review of the changes since the last reviewed head. A reply to a finding does not by itself settle it: rule 7 decides whether an earlier finding may be dropped. Keep suggestions only about the changed code; a clean review is the expected outcome when the earlier findings were addressed.",
 			]
 		: [];
 	const priorContext = options.priorReview
