@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# kohde)} other {(# kohdetta)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5096
+#: packages/admin/src/components/ContentEditor.tsx:5098
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} / # merkki, vähintään {min}} other {{counted} / # merkkiä, vähintään {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5101
+#: packages/admin/src/components/ContentEditor.tsx:5103
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} / # merkki} other {{counted} / # merkkiä}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {Lisää # video} other {Lisää # videota}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5106
+#: packages/admin/src/components/ContentEditor.tsx:5108
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Vähintään # merkki} other {Vähintään # merkkiä}}"
 
@@ -1790,8 +1790,8 @@ msgstr "Lisää yksi tai useampi linkkipainike"
 msgid "Add Passkey"
 msgstr "Lisää pääsyavain"
 
-#: packages/admin/src/components/ContentEditor.tsx:5010
-#: packages/admin/src/components/ContentEditor.tsx:5010
+#: packages/admin/src/components/ContentEditor.tsx:5012
+#: packages/admin/src/components/ContentEditor.tsx:5012
 msgid "Add reference"
 msgstr "Lisää viittaus"
 
@@ -2468,11 +2468,11 @@ msgstr "MCP:n kautta yhdistetyt assistentit tarvitsevat pääkäyttäjän hyväk
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5129
+#: packages/admin/src/components/ContentEditor.tsx:5131
 msgid "At least {min}"
 msgstr "Vähintään {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5126
+#: packages/admin/src/components/ContentEditor.tsx:5128
 msgid "At most {max}"
 msgstr "Enintään {max}"
 
@@ -2739,7 +2739,7 @@ msgstr "Ennen lähetystä:"
 msgid "Before you continue:"
 msgstr "Ennen jatkamista:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5123
+#: packages/admin/src/components/ContentEditor.tsx:5125
 msgid "Between {min} and {max}"
 msgstr "Välillä {min} ja {max}"
 
@@ -4280,7 +4280,7 @@ msgstr "WordPressia ei tunnistettu"
 msgid "Couldn’t join. Try again."
 msgstr "Liittyminen ei onnistunut. Yritä uudelleen."
 
-#: packages/admin/src/components/ContentEditor.tsx:4987
+#: packages/admin/src/components/ContentEditor.tsx:4989
 msgid "Couldn't load all references."
 msgstr "Kaikkia viittauksia ei voitu ladata."
 
@@ -6310,7 +6310,7 @@ msgid "Enter a valid time"
 msgstr "Syötä kelvollinen aika"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5177
+#: packages/admin/src/components/ContentEditor.tsx:5179
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Syötä kelvollinen URL-osoite (esim. https://example.com)"
 
@@ -6347,7 +6347,7 @@ msgstr "Anna sähköposti"
 msgid "Enter name"
 msgstr "Anna nimi"
 
-#: packages/admin/src/components/ContentEditor.tsx:4328
+#: packages/admin/src/components/ContentEditor.tsx:4330
 msgid "Enter plain text..."
 msgstr "Syötä pelkkää tekstiä..."
 
@@ -8317,7 +8317,7 @@ msgstr "Osumat"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Pidä kohde varattuna, kun joku muokkaa sitä, ja estä muita kirjoittajia"
 
-#: packages/admin/src/components/ContentEditor.tsx:4561
+#: packages/admin/src/components/ContentEditor.tsx:4563
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Sisältää kohteen tunnuksen. Aseta kohdekokoelma Sisältötyypit-osiossa, jotta kohteita voi valita tunnuksen sijaan."
 
@@ -8905,7 +8905,7 @@ msgstr "VIRHEELLINEN TUNNUS"
 msgid "Invalid invite link"
 msgstr "Virheellinen kutsulinkki"
 
-#: packages/admin/src/components/ContentEditor.tsx:5270
+#: packages/admin/src/components/ContentEditor.tsx:5272
 msgid "Invalid JSON"
 msgstr "Virheellinen JSON"
 
@@ -9518,7 +9518,7 @@ msgstr "Ladataan lisäosia..."
 msgid "Loading redirects..."
 msgstr "Ladataan uudelleenohjauksia..."
 
-#: packages/admin/src/components/ContentEditor.tsx:4995
+#: packages/admin/src/components/ContentEditor.tsx:4997
 msgid "Loading references..."
 msgstr "Ladataan viittauksia..."
 
@@ -10140,7 +10140,7 @@ msgstr "Siirretäänkö \"{title}\" roskakoriin? Sen voi palauttaa myöhemmin."
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4962
+#: packages/admin/src/components/ContentEditor.tsx:4964
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "Siirrä {0} alas"
@@ -10157,7 +10157,7 @@ msgstr "Siirrä {0} myöhemmäksi"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4951
+#: packages/admin/src/components/ContentEditor.tsx:4953
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "Siirrä {0} ylös"
@@ -10905,7 +10905,7 @@ msgstr "Yksikään uudelleenohjaus ei vastaa näitä suodattimia"
 msgid "No redirects yet"
 msgstr "Ei vielä uudelleenohjauksia"
 
-#: packages/admin/src/components/ContentEditor.tsx:4905
+#: packages/admin/src/components/ContentEditor.tsx:4907
 msgid "No references selected."
 msgstr "Viittauksia ei ole valittu."
 
@@ -11176,7 +11176,7 @@ msgid "Open"
 msgstr "Avaa"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4940
+#: packages/admin/src/components/ContentEditor.tsx:4942
 msgid "Open {0} in a new tab"
 msgstr "Avaa {0} uuteen välilehteen"
 
@@ -12469,8 +12469,8 @@ msgid "visualEditing.removeImage"
 msgstr "Poista"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5463
-#: packages/admin/src/components/ContentEditor.tsx:5529
+#: packages/admin/src/components/ContentEditor.tsx:5465
+#: packages/admin/src/components/ContentEditor.tsx:5531
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12491,7 +12491,7 @@ msgstr "Poista"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4975
+#: packages/admin/src/components/ContentEditor.tsx:4977
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12509,8 +12509,8 @@ msgid "Remove {entry}"
 msgstr "Poista {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5461
-#: packages/admin/src/components/ContentEditor.tsx:5527
+#: packages/admin/src/components/ContentEditor.tsx:5463
+#: packages/admin/src/components/ContentEditor.tsx:5529
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12738,9 +12738,9 @@ msgstr "Korvaa"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5418
-#: packages/admin/src/components/ContentEditor.tsx:5453
-#: packages/admin/src/components/ContentEditor.tsx:5519
+#: packages/admin/src/components/ContentEditor.tsx:5420
+#: packages/admin/src/components/ContentEditor.tsx:5455
+#: packages/admin/src/components/ContentEditor.tsx:5521
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12762,7 +12762,7 @@ msgstr "Korvaa"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5417
+#: packages/admin/src/components/ContentEditor.tsx:5419
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12800,7 +12800,7 @@ msgstr "Korvataanko alkuperäinen kuva?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Alkuperäisen korvaaminen on käytettävissä kuvasuhteella Alkuperäinen."
 
-#: packages/admin/src/components/ContentEditor.tsx:5010
+#: packages/admin/src/components/ContentEditor.tsx:5012
 msgid "Replace reference"
 msgstr "Korvaa viite"
 
@@ -13044,7 +13044,7 @@ msgid "Retired"
 msgstr "Käytöstä poistettu"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:4989
+#: packages/admin/src/components/ContentEditor.tsx:4991
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13890,9 +13890,9 @@ msgid "Select"
 msgstr "Valinta"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5417
-#: packages/admin/src/components/ContentEditor.tsx:5478
-#: packages/admin/src/components/ContentEditor.tsx:5539
+#: packages/admin/src/components/ContentEditor.tsx:5419
+#: packages/admin/src/components/ContentEditor.tsx:5480
+#: packages/admin/src/components/ContentEditor.tsx:5541
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13941,7 +13941,7 @@ msgstr "Valitse kaikki tällä sivulla"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "Valitse ja määritä palvelu, joka toimittaa kaiken lähtevän sähköpostin."
 
-#: packages/admin/src/components/ContentEditor.tsx:5013
+#: packages/admin/src/components/ContentEditor.tsx:5015
 msgid "Select at least one entry."
 msgstr "Valitse vähintään yksi kohde."
 
@@ -13974,8 +13974,8 @@ msgstr "Valitse favicon"
 msgid "Select Favicon"
 msgstr "Valitse favicon"
 
-#: packages/admin/src/components/ContentEditor.tsx:5480
-#: packages/admin/src/components/ContentEditor.tsx:5545
+#: packages/admin/src/components/ContentEditor.tsx:5482
+#: packages/admin/src/components/ContentEditor.tsx:5547
 #: packages/admin/src/components/MediaPickerModal.tsx:237
 msgid "Select file"
 msgstr "Valitse tiedosto"
@@ -14836,8 +14836,8 @@ msgstr "Aloita mallin esimerkkiartikkeleilla ja esimerkkisivuilla. Suositellaan 
 msgid "Start writing with plain text"
 msgstr "Aloita kirjoittaminen pelkällä tekstillä"
 
-#: packages/admin/src/components/ContentEditor.tsx:4248
-#: packages/admin/src/components/ContentEditor.tsx:4272
+#: packages/admin/src/components/ContentEditor.tsx:4250
+#: packages/admin/src/components/ContentEditor.tsx:4274
 #: packages/admin/src/components/PortableTextEditor.tsx:2302
 msgid "Start writing, or type '/' for commands"
 msgstr "Aloita kirjoittaminen tai kirjoita '/' komentoja varten"
@@ -15871,7 +15871,7 @@ msgstr "Tämä kenttä ei hyväksy {mimeType}-tiedostoja."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Tämä kenttä odottaa luetteloa. Tallennettu arvo pysyy ennallaan, kunnes se korvataan tyhjällä luettelolla, mikä poistaa arvon. Kopioi siitä tarvittavat tiedot ensin."
 
-#: packages/admin/src/components/ContentEditor.tsx:5551
+#: packages/admin/src/components/ContentEditor.tsx:5553
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "Tämä kenttä on pakollinen"
@@ -16721,7 +16721,7 @@ msgstr "{0} asti"
 msgid "Untitled"
 msgstr "Nimetön"
 
-#: packages/admin/src/components/ContentEditor.tsx:5377
+#: packages/admin/src/components/ContentEditor.tsx:5379
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Nimetön tiedosto"
@@ -17102,7 +17102,7 @@ msgstr "Käytetään Open Graph -varakuvana, kun sivulla ei ole omaa kuvaa. Suos
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Käytetään tunnisteena. Vain pienet kirjaimet, numerot ja alaviivat."
 
-#: packages/admin/src/components/ContentEditor.tsx:4462
+#: packages/admin/src/components/ContentEditor.tsx:4464
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "Käytetään tämän julkaisun pääkuvana listaussivuilla ja julkaisun yläosassa"
 
