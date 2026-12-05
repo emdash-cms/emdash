@@ -71,6 +71,19 @@ interface TokenResponse {
 // Device Flow polling
 // ---------------------------------------------------------------------------
 
+/** The origin a redirect response points to, when it is another origin. */
+function redirectTargetOrigin(res: Response, from: URL): string | null {
+	if (res.status < 300 || res.status >= 400) return null;
+	const location = res.headers.get("location");
+	if (!location) return null;
+	try {
+		const origin = new URL(location, from).origin;
+		return origin === from.origin ? null : origin;
+	} catch {
+		return null;
+	}
+}
+
 export async function pollForToken(
 	tokenEndpoint: string,
 	deviceCode: string,
@@ -240,8 +253,15 @@ export const loginCommand = defineCommand({
 				accessViaCloudflared = true;
 				res = await headerFetch(discoveryUrl);
 			} else if (res.status === 301 || res.status === 302) {
-				// Non-Access redirect — follow it normally
+				// Redirects are followed only within the same origin.
 				res = await headerFetch(discoveryUrl);
+			}
+
+			const redirectOrigin = redirectTargetOrigin(res, discoveryUrl);
+			if (redirectOrigin) {
+				const target = escapeForTerminal(redirectOrigin);
+				consola.error(`${baseUrl} redirects to ${target}. Run: emdash login --url ${target}`);
+				process.exit(2);
 			}
 
 			if (!res.ok) {
@@ -266,12 +286,14 @@ export const loginCommand = defineCommand({
 					}
 					return;
 				}
-				consola.error(`Discovery failed: ${res.status} ${res.statusText}`);
+				consola.error(`Discovery failed: ${res.status} ${escapeForTerminal(res.statusText)}`);
 				process.exit(2);
 			}
 
 			const discovery = (await res.json()) as DiscoveryResponse;
-			consola.success(`Connected to ${discovery.instance?.name || "EmDash"}`);
+			consola.success(
+				`Connected to ${escapeForTerminal(String(discovery.instance?.name || "EmDash"))}`,
+			);
 
 			const deviceFlow = discovery.auth?.methods?.device_flow;
 
@@ -378,7 +400,9 @@ export const loginCommand = defineCommand({
 				user: { email: userEmail, role: userRole },
 			});
 
-			consola.success(`Logged in as ${pc.bold(userEmail)} (${userRole})`);
+			consola.success(
+				`Logged in as ${pc.bold(escapeForTerminal(String(userEmail)))} (${userRole})`,
+			);
 			consola.info(`Token saved to ${pc.dim(resolveCredentialKey(baseUrl))}`);
 		} catch (error) {
 			consola.error(error instanceof Error ? error.message : "Login failed");
@@ -565,9 +589,11 @@ export const whoamiCommand = defineCommand({
 					}),
 				);
 			} else {
-				consola.info(`Email: ${pc.bold(me.email)}`);
-				if (me.name) consola.info(`Name:  ${me.name}`);
-				consola.info(`Role:  ${pc.cyan(roleNames[me.role] || `unknown (${me.role})`)}`);
+				consola.info(`Email: ${pc.bold(escapeForTerminal(String(me.email)))}`);
+				if (me.name) consola.info(`Name:  ${escapeForTerminal(String(me.name))}`);
+				consola.info(
+					`Role:  ${pc.cyan(roleNames[me.role] || `unknown (${escapeForTerminal(String(me.role))})`)}`,
+				);
 				consola.info(`Auth:  ${pc.dim(authMethod)}`);
 				consola.info(`URL:   ${pc.dim(baseUrl)}`);
 			}

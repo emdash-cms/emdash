@@ -299,7 +299,11 @@ describe("CLI credential store", () => {
 		expect(getCredentials("http://127.0.0.1:4321")).toBeNull();
 	});
 
-	async function useLegacyProject(): Promise<{ configHome: string; storePath: string; legacyKey: string }> {
+	async function useLegacyProject(): Promise<{
+		configHome: string;
+		storePath: string;
+		legacyKey: string;
+	}> {
 		const configHome = await mkdtemp(join(tmpdir(), "emdash-credentials-"));
 		temporaryDirectories.push(configHome);
 		setConfigHome(configHome);
