@@ -12081,11 +12081,6 @@ msgstr "Objaviti sada?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Objavljivanje, povlačenje objave, zakazivanje i uklanjanje rasporeda sadržaja"
 
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
-msgid "visualEditing.published"
-msgstr ""
-
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12098,6 +12093,11 @@ msgstr ""
 #: packages/admin/src/router.tsx:1992
 msgid "Published"
 msgstr "Objavljeno"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:91
+msgid "visualEditing.published"
+msgstr ""
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:348

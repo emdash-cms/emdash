@@ -12081,11 +12081,6 @@ msgstr "Δημοσιεύστε τώρα;"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Δημοσίευση και απόσυρση περιεχομένου, προγραμματισμός και ακύρωση προγραμματισμένης δημοσίευσης"
 
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
-msgid "visualEditing.published"
-msgstr "Δημοσιευμένο"
-
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12097,6 +12092,11 @@ msgstr "Δημοσιευμένο"
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1992
 msgid "Published"
+msgstr "Δημοσιευμένο"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:91
+msgid "visualEditing.published"
 msgstr "Δημοσιευμένο"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
