@@ -606,7 +606,23 @@ describe("Design pull request review status", () => {
 		assertStatus(test, "success", "review/approved");
 	});
 
-	it("ignores proposal front matter outside design PRs", async () => {
+	for (const file of [
+		{ filename: "proposals/example.md", status: "added" },
+		{ filename: "proposals/example.md", status: "renamed", previous_filename: "notes/example.md" },
+	]) {
+		it(`applies RFC rules when a PR ${file.status === "added" ? "adds" : "moves in"} a proposal without the design marker`, async () => {
+			const test = fixture({
+				files: [file],
+				reviews: [review("maintainer-two")],
+				proposals: { "proposals/example.md": rfc() },
+			});
+			await test.run();
+			assertStatus(test, "neutral", "review/needs-review");
+			assert.ok(test.state.checks[0].output.summary.includes("@project-lead has not accepted"));
+		});
+	}
+
+	it("ignores proposal front matter when a normal PR edits an existing proposal", async () => {
 		const test = fixture({
 			files: ["proposals/example.md"],
 			reviews: [review("maintainer-one")],

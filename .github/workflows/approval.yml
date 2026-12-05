@@ -502,8 +502,18 @@ jobs:
                 .map(review => review.user.login);
               const changeRequests = decisions.filter(review => review.state === 'CHANGES_REQUESTED');
 
+              // Adding a proposal makes a design pull request even without the title
+              // prefix or the template marker. Edits to an existing proposal can be
+              // small corrections in a normal pull request.
+              const addsProposal = files.some(file =>
+                proposalPath.test(file.filename) &&
+                (['added', 'copied'].includes(file.status) ||
+                  (file.status === 'renamed' && !proposalPath.test(file.previous_filename || '')))
+              );
               const isDesign =
-                /^design:/i.test(pr.title || '') || (pr.body || '').includes('<!-- design-pr -->');
+                /^design:/i.test(pr.title || '') ||
+                (pr.body || '').includes('<!-- design-pr -->') ||
+                addsProposal;
               const proposals = isDesign ? await readProposals(pr, files) : [];
               const rfcs = proposals.filter(proposal => proposal.type === 'rfc');
               const opener = pr.user.login.toLowerCase();
