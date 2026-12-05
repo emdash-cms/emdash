@@ -13,7 +13,7 @@ export class BodyTooLargeError extends Error {
 export async function readBodyWithLimit(
 	message: Request | Response,
 	limit: number,
-): Promise<Uint8Array> {
+): Promise<Uint8Array<ArrayBuffer>> {
 	const declared = Number(message.headers.get("Content-Length"));
 	if (Number.isFinite(declared) && declared > limit) {
 		await message.body?.cancel().catch(() => undefined);
@@ -46,4 +46,24 @@ export async function readBodyWithLimit(
 		offset += chunk.byteLength;
 	}
 	return bytes;
+}
+
+/** Room for multipart boundaries, part headers and small text fields. */
+const FORM_DATA_OVERHEAD_BYTES = 64 * 1024;
+
+/**
+ * Parses a form request whose file content may total at most `maxFileBytes`,
+ * throwing `BodyTooLargeError` once the body grows past that plus a fixed
+ * allowance for multipart framing.
+ */
+export async function readFormDataWithLimit(
+	request: Request,
+	maxFileBytes: number,
+): Promise<FormData> {
+	const bytes = await readBodyWithLimit(request, maxFileBytes + FORM_DATA_OVERHEAD_BYTES);
+	const contentType = request.headers.get("Content-Type");
+	return new Response(
+		bytes,
+		contentType ? { headers: { "Content-Type": contentType } } : {},
+	).formData();
 }
