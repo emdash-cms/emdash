@@ -7,6 +7,7 @@ import { kyselyLogOption } from "../../src/database/instrumentation.js";
 import { runMigrations } from "../../src/database/migrations/runner.js";
 import { MediaUsageRepository } from "../../src/database/repositories/media-usage.js";
 import type { Database } from "../../src/database/types.js";
+import { MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION } from "../../src/media/usage/activation.js";
 import { refreshContentMediaUsage } from "../../src/media/usage/content-refresh.js";
 import {
 	repairContentMediaUsageAll,
@@ -17,6 +18,7 @@ import {
 	MEDIA_USAGE_MAINTENANCE_LIMITS,
 	runMediaUsageMaintenanceStep,
 } from "../../src/media/usage/maintenance-engine.js";
+import { CONTENT_SOURCE_SCHEMA_VERSION } from "../../src/media/usage/types.js";
 import { createRequestMetrics, runWithContext } from "../../src/request-context.js";
 import { SchemaRegistry } from "../../src/schema/registry.js";
 import {
@@ -134,6 +136,63 @@ it("keeps the largest entry step below the shared reservation", async () => {
 	expect(measurement.maxSqlBytes).toBeLessThan(100 * 1024);
 	expect(measurement.wallDurationMs).toBeLessThan(5_000);
 	console.info(`PR8_D1_MAINTENANCE_STEP=${JSON.stringify(measurement)}`);
+});
+
+it("finishes abandoned repair coverage across bounded D1 maintenance ticks", async () => {
+	const fixture = await createMediaUsageAdmissionFixture(adminDb, "d1_abandoned_repair");
+	await adminDb
+		.updateTable("_emdash_media_usage_activation")
+		.set({ runtime_generation: MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION })
+		.execute();
+	for (let index = 0; index < 24; index++) {
+		await insertMediaUsageMeasurementEntry(
+			adminDb,
+			fixture,
+			`recovery-${index}`,
+			mediaUsageMeasurementData(1, `recovery-${index}`),
+		);
+	}
+	await adminDb
+		.updateTable("_emdash_media_usage_index_status")
+		.set({
+			status: "running",
+			cursor: "interrupted-bulk-repair",
+			started_at: "2000-01-01T00:00:00.000Z",
+			schema_version: 0,
+			reconciliation_required: 1,
+		})
+		.where("collection_id", "=", fixture.collectionId)
+		.execute();
+
+	let completed = false;
+	for (let tick = 0; tick < 50; tick++) {
+		const { db, metrics, measurement } = instrumentedD1();
+		try {
+			await runWithContext({ editMode: false, metrics }, () => runMediaUsageMaintenanceStep(db));
+		} finally {
+			await db.destroy();
+		}
+		expect(measurement.queries).toBeLessThan(MEDIA_USAGE_MAINTENANCE_LIMITS.eventQueryCeiling);
+		const status = await adminDb
+			.selectFrom("_emdash_media_usage_index_status")
+			.select(["status", "schema_version", "reconciliation_required", "cursor"])
+			.where("collection_id", "=", fixture.collectionId)
+			.executeTakeFirstOrThrow();
+		if (status.status === "complete") {
+			expect(status).toEqual({
+				status: "complete",
+				schema_version: CONTENT_SOURCE_SCHEMA_VERSION,
+				reconciliation_required: 0,
+				cursor: null,
+			});
+			completed = true;
+			break;
+		}
+	}
+	expect(completed).toBe(true);
+	expect(
+		await new MediaUsageRepository(adminDb).findCurrentUsageByMediaId("recovery-0-body-0"),
+	).toHaveLength(1);
 });
 
 it("bounds a large content repair and preserves its partial status", async () => {
