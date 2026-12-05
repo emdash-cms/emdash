@@ -83,7 +83,11 @@ export interface CreateMenuItemInput {
 
 export interface UpdateMenuItemInput {
 	label?: string;
-	customUrl?: string;
+	/** Changes what the item links to, together with the reference and URL fields. */
+	type?: string;
+	referenceCollection?: string | null;
+	referenceId?: string | null;
+	customUrl?: string | null;
 	target?: string;
 	titleAttr?: string;
 	cssClasses?: string;

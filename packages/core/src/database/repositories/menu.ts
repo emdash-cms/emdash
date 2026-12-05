@@ -221,7 +221,10 @@ export interface CreateMenuItemInput {
 
 export interface UpdateMenuItemInput {
 	label?: string;
-	customUrl?: string;
+	type?: string;
+	referenceCollection?: string | null;
+	referenceId?: string | null;
+	customUrl?: string | null;
 	target?: string;
 	titleAttr?: string;
 	cssClasses?: string;
@@ -641,6 +644,11 @@ export class MenuRepository {
 
 		const values: Record<string, unknown> = {};
 		if (input.label !== undefined) values.label = input.label;
+		if (input.type !== undefined) values.type = input.type;
+		if (input.referenceCollection !== undefined) {
+			values.reference_collection = input.referenceCollection;
+		}
+		if (input.referenceId !== undefined) values.reference_id = input.referenceId;
 		if (input.customUrl !== undefined) values.custom_url = input.customUrl;
 		if (input.target !== undefined) values.target = input.target;
 		if (input.titleAttr !== undefined) values.title_attr = input.titleAttr;
