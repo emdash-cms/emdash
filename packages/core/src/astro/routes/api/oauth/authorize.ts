@@ -51,6 +51,17 @@ function generateCsrfToken(): string {
 	return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** Build a mutable 302 redirect response (`Response.redirect()` returns immutable headers). */
+function redirectResponse(location: string): Response {
+	return new Response(null, {
+		status: 302,
+		headers: {
+			Location: location,
+			"Cache-Control": "no-store",
+		},
+	});
+}
+
 // ---------------------------------------------------------------------------
 // Human-readable scope labels
 // ---------------------------------------------------------------------------
@@ -134,7 +145,7 @@ export const GET: APIRoute = async ({ url, locals, session }) => {
 	if (!user) {
 		const loginUrl = new URL("/_emdash/admin/login", getPublicOrigin(url, emdash?.config));
 		loginUrl.searchParams.set("redirect", url.pathname + url.search);
-		return Response.redirect(loginUrl.toString(), 302);
+		return redirectResponse(loginUrl.toString());
 	}
 
 	// Parse and validate scopes
@@ -311,7 +322,7 @@ export const POST: APIRoute = async ({ request, locals, session }) => {
 		}
 
 		const denyUrl = buildDeniedRedirect(redirectUri, state);
-		return Response.redirect(denyUrl, 302);
+		return redirectResponse(denyUrl);
 	}
 
 	// User approved — process the authorization
@@ -339,7 +350,7 @@ export const POST: APIRoute = async ({ request, locals, session }) => {
 				invalidScope ? "No selected permission can be granted" : "Authorization failed",
 			);
 			if (state) errorUrl.searchParams.set("state", state);
-			return Response.redirect(errorUrl.toString(), 302);
+			return redirectResponse(errorUrl.toString());
 		} catch {
 			return new Response(renderErrorPage(escapeHtml(errMsg)), {
 				status: 400,
@@ -348,7 +359,7 @@ export const POST: APIRoute = async ({ request, locals, session }) => {
 		}
 	}
 
-	return Response.redirect(result.data.redirect_url, 302);
+	return redirectResponse(result.data.redirect_url);
 };
 
 // ---------------------------------------------------------------------------
