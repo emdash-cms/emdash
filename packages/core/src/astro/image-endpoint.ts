@@ -244,7 +244,7 @@ async function networkGET(
 			source,
 			isAllowed,
 			AbortSignal.timeout(NETWORK_IMAGE_TIMEOUT_MS),
-			ctx.locals.emdash?.config?.maxUploadSize ?? DEFAULT_MAX_UPLOAD_SIZE,
+			virtualConfig?.maxUploadSize ?? DEFAULT_MAX_UPLOAD_SIZE,
 		);
 		if (!input) return notFoundResponse();
 		const { data, format } = await service.transform(input, transform, imageConfig, ctx.logger);
