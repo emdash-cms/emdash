@@ -16,7 +16,7 @@ afterEach(() => {
 });
 
 describe("fetchRepositoryFiles", () => {
-	it("reads files and directories at the given ref and skips missing paths", async () => {
+	it("reads each file at the given ref with one request and skips anything else", async () => {
 		const responses: Record<string, Response> = {
 			[`${CONTENTS}/AGENTS.md?ref=${BASE_SHA}`]: Response.json(file("AGENTS.md", "Base rules.\n")),
 			[`${CONTENTS}/.changeset/README.md?ref=${BASE_SHA}`]: new Response("Not Found", {
@@ -24,17 +24,9 @@ describe("fetchRepositoryFiles", () => {
 			}),
 			[`${CONTENTS}/skills/docs?ref=${BASE_SHA}`]: Response.json([
 				{ type: "file", path: "skills/docs/SKILL.md" },
-				{ type: "dir", path: "skills/docs/references" },
-				{ type: "symlink", path: "skills/docs/link" },
 			]),
 			[`${CONTENTS}/skills/docs/SKILL.md?ref=${BASE_SHA}`]: Response.json(
 				file("skills/docs/SKILL.md", "Skill body."),
-			),
-			[`${CONTENTS}/skills/docs/references?ref=${BASE_SHA}`]: Response.json([
-				{ type: "file", path: "skills/docs/references/style.md" },
-			]),
-			[`${CONTENTS}/skills/docs/references/style.md?ref=${BASE_SHA}`]: Response.json(
-				file("skills/docs/references/style.md", "Style."),
 			),
 		};
 		const fetchMock = vi.fn<typeof fetch>(async (input) => {
@@ -45,17 +37,14 @@ describe("fetchRepositoryFiles", () => {
 		});
 		vi.stubGlobal("fetch", fetchMock);
 
-		const files = await fetchRepositoryFiles("emdash-cms", "emdash", BASE_SHA, [
-			"AGENTS.md",
-			".changeset/README.md",
-			"skills/docs",
-		]);
+		const paths = ["AGENTS.md", ".changeset/README.md", "skills/docs", "skills/docs/SKILL.md"];
+		const files = await fetchRepositoryFiles("emdash-cms", "emdash", BASE_SHA, paths);
 
 		expect(Object.fromEntries(files)).toEqual({
 			"AGENTS.md": "Base rules.\n",
 			"skills/docs/SKILL.md": "Skill body.",
-			"skills/docs/references/style.md": "Style.",
 		});
+		expect(fetchMock).toHaveBeenCalledTimes(paths.length);
 	});
 
 	it("fails when GitHub cannot return the contents", async () => {

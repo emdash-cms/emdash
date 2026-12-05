@@ -44,12 +44,20 @@ export async function omitReviewArtifacts(
  * them still resolve.
  */
 export const REVIEW_POLICY_DIR = "/policy";
-/** Repo-relative files and directories copied into REVIEW_POLICY_DIR. */
+/**
+ * Repo-relative files copied into REVIEW_POLICY_DIR, one GitHub request each.
+ * Files only, so the request count stays fixed for the evaluation runner's
+ * rate-limit budget.
+ */
 export const REVIEW_POLICY_PATHS = [
 	"AGENTS.md",
+	"CONTRIBUTING.md",
+	"AI_POLICY.md",
 	".changeset/README.md",
 	"docs/src/content/docs/contributing/docs-style-guide.mdx",
-	"skills/writing-emdash-docs",
+	"skills/writing-emdash-docs/SKILL.md",
+	"skills/writing-emdash-docs/references/anti-slop.md",
+	"skills/writing-emdash-docs/references/docs-practice.md",
 ] as const;
 
 interface PolicyWorkspace {
