@@ -76,6 +76,7 @@ const SITE_WRITE_FENCE_SQL = `SELECT
 	(SELECT id FROM _emdash_transfer_operations WHERE kind = 'import' AND (state IN ('running', 'verifying') OR (state IN ('failed', 'cancelled') AND mutation_started_at IS NOT NULL)) LIMIT 1) AS import_id,
 	(SELECT id FROM _emdash_transfer_operations WHERE kind = 'export' AND state = 'running' LIMIT 1) AS export_id`;
 const SETTINGS_KEY_PREFIX = "settings:";
+const PUT_MANY_BATCH_SIZE = 100;
 
 const SYSTEM_COLUMNS = new Set([
 	"id",
@@ -896,12 +897,23 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		}
 		if (items.length === 0) return;
 
-		for (const item of items) {
-			await this.env.DB.prepare(
-				"INSERT INTO _plugin_storage (plugin_id, collection, id, data, revision, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now')) ON CONFLICT (plugin_id, collection, id) DO UPDATE SET data = excluded.data, revision = excluded.revision, updated_at = excluded.updated_at",
-			)
-				.bind(pluginId, collection, item.id, JSON.stringify(item.data), crypto.randomUUID())
-				.run();
+		const statement = this.env.DB.prepare(
+			"INSERT INTO _plugin_storage (plugin_id, collection, id, data, revision, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now')) ON CONFLICT (plugin_id, collection, id) DO UPDATE SET data = excluded.data, revision = excluded.revision, updated_at = excluded.updated_at",
+		);
+		for (let start = 0; start < items.length; start += PUT_MANY_BATCH_SIZE) {
+			await this.env.DB.batch(
+				items
+					.slice(start, start + PUT_MANY_BATCH_SIZE)
+					.map((item) =>
+						statement.bind(
+							pluginId,
+							collection,
+							item.id,
+							JSON.stringify(item.data),
+							crypto.randomUUID(),
+						),
+					),
+			);
 		}
 	}
 
