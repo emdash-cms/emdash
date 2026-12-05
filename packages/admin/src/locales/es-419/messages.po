@@ -1009,7 +1009,7 @@ msgstr ""
 
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:309
 msgid "{position} of {total}"
-msgstr ""
+msgstr "{position} de {total}"
 
 #: packages/admin/src/components/editor/TableControls.tsx:122
 msgid "{previewRows} × {previewColumns} table"
@@ -10152,12 +10152,12 @@ msgstr "Mover {0} hacia abajo"
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:318
 msgid "Move {0} earlier"
-msgstr ""
+msgstr "Mover {0} hacia arriba"
 
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:327
 msgid "Move {0} later"
-msgstr ""
+msgstr "Mover {0} hacia abajo"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
@@ -12508,7 +12508,7 @@ msgstr "Eliminar {0}"
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:335
 msgid "Remove {0} from selection"
-msgstr ""
+msgstr "Quitar {0} de la selección"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:178
 msgid "Remove {entry}"
