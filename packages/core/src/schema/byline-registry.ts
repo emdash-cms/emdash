@@ -156,19 +156,23 @@ export class BylineSchemaRegistry {
 	 * snapshot, even when `_emdash_byline_fields` is empty.
 	 */
 	async listFieldsWithVersion(): Promise<{ version: number; fields: BylineFieldDefinition[] }> {
-		const result = await sql<{
-			version: string | null;
-			id: string | null;
-			slug: string | null;
-			label: string | null;
-			type: string | null;
-			required: number | null;
-			translatable: number | null;
-			validation: string | null;
-			sort_order: number | null;
-			created_at: string | null;
-			updated_at: string | null;
-		}>`
+		type SnapshotRow =
+			| { version: string | null; id: null }
+			| {
+					version: string | null;
+					id: string;
+					slug: string;
+					label: string;
+					type: string;
+					required: number;
+					translatable: number;
+					validation: string | null;
+					sort_order: number;
+					created_at: string;
+					updated_at: string;
+			  };
+
+		const result = await sql<SnapshotRow>`
 			SELECT
 				(SELECT value FROM options WHERE name = ${VERSION_KEY}) AS version,
 				f.id,
@@ -192,33 +196,8 @@ export class BylineSchemaRegistry {
 
 		const fields: BylineFieldDefinition[] = [];
 		for (const row of result.rows) {
-			if (
-				row.id === null ||
-				row.slug === null ||
-				row.label === null ||
-				row.type === null ||
-				row.required === null ||
-				row.translatable === null ||
-				row.sort_order === null ||
-				row.created_at === null ||
-				row.updated_at === null
-			) {
-				continue;
-			}
-			fields.push(
-				mapFieldRow({
-					id: row.id,
-					slug: row.slug,
-					label: row.label,
-					type: row.type,
-					required: row.required,
-					translatable: row.translatable,
-					validation: row.validation,
-					sort_order: row.sort_order,
-					created_at: row.created_at,
-					updated_at: row.updated_at,
-				}),
-			);
+			if (row.id === null) continue;
+			fields.push(mapFieldRow(row));
 		}
 		return { version, fields };
 	}
