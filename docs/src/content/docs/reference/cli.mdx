@@ -30,6 +30,8 @@ Commands that connect to a running EmDash instance resolve authentication in thi
 
 The `types`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, and `site` commands connect to a running instance. Authentication commands have their own connection options. When targeting a local development server, no token is needed.
 
+Commands follow an HTTP redirect only when it stays on the instance's origin: the same scheme, host, and port. They do not send tokens or `--header` values to another origin. If the instance URL redirects elsewhere, for example from `http://` to `https://` or from `example.com` to `www.example.com`, the command fails with the redirect status, and `emdash login` names the origin it was redirected to. Pass the final URL with `--url` or `EMDASH_URL`, and run `emdash login` for that URL.
+
 The local development bypass requires setup to be complete. In passkey mode, it also requires an existing user. Before setup is complete, it creates no account or session and returns `409 SETUP_REQUIRED`. Finish the wizard at `/_emdash/admin/setup`, or explicitly skip it under `astro dev` with `/_emdash/api/setup/dev-bypass?content=0`. Skipping applies the schema and structure but does not add sample entries, bylines, or taxonomy terms.
 
 If the setup wizard is blocked by `Admin user already exists` because an earlier dev bypass created `dev@emdash.local`, open `/_emdash/api/setup/dev-bypass?content=0` under `astro dev`. This reuses the existing dev account and completes setup; it does not replace the dev account with a personal account.
@@ -214,7 +216,7 @@ npx emdash login [options]
 3. Otherwise initiates OAuth Device Flow — displays a code and opens your browser. After you enter the code, the admin page lists the permissions the CLI will receive, and any requested permissions your role does not allow, before you approve.
 4. Polls for authorization, then saves credentials to `~/.config/emdash/auth.json`
 
-Saved credentials are used automatically by all subsequent commands targeting the same instance.
+Saved credentials are used automatically by all subsequent commands targeting the same instance. For a local development server, the instance is the exact URL origin, so servers on different ports in one project each need their own login.
 
 ### `emdash logout`
 
