@@ -125,26 +125,44 @@ async function fetchCar(
 ): Promise<Uint8Array> {
 	const controller = new AbortController();
 	const timer = setTimeout(() => controller.abort(), timeoutMs);
+	try {
+		return await fetchCarWithin(fetchImpl, url, timeoutMs, maxBytes, controller.signal);
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
+async function fetchCarWithin(
+	fetchImpl: typeof fetch,
+	url: string,
+	timeoutMs: number,
+	maxBytes: number,
+	signal: AbortSignal,
+): Promise<Uint8Array> {
+	const abortedError = (cause?: unknown) =>
+		new PdsVerificationError(
+			"PDS_NETWORK_ERROR",
+			`PDS fetch aborted after ${timeoutMs}ms`,
+			undefined,
+			cause,
+		);
 	let response: Response;
 	try {
 		response = await fetchImpl(url, {
-			signal: controller.signal,
+			signal,
 			headers: { accept: "application/vnd.ipld.car" },
 		});
 	} catch (err) {
 		// Whether the fetch threw because we aborted (timeout) or because the
 		// network failed at the OS layer, the right caller behaviour is the
 		// same: retry. Lump them under PDS_NETWORK_ERROR.
+		if (err instanceof Error && err.name === "AbortError") throw abortedError(err);
 		throw new PdsVerificationError(
 			"PDS_NETWORK_ERROR",
-			err instanceof Error && err.name === "AbortError"
-				? `PDS fetch aborted after ${timeoutMs}ms`
-				: `PDS fetch failed: ${err instanceof Error ? err.message : String(err)}`,
+			`PDS fetch failed: ${err instanceof Error ? err.message : String(err)}`,
 			undefined,
 			err,
 		);
-	} finally {
-		clearTimeout(timer);
 	}
 
 	if (response.status === 404) {
@@ -172,12 +190,27 @@ async function fetchCar(
 	if (!reader) {
 		throw new PdsVerificationError("INVALID_PROOF", "PDS response body is null");
 	}
+	// The fetch signal does not reliably error a body stream that is already
+	// being read, so cancel the reader directly when the deadline passes.
+	const cancelOnAbort = () => {
+		reader.cancel().catch(() => {});
+	};
+	signal.addEventListener("abort", cancelOnAbort, { once: true });
 	const chunks: Uint8Array[] = [];
 	let total = 0;
 	try {
 		// biome-ignore lint/correctness/noConstantCondition: drains the stream
 		while (true) {
-			const { done, value } = await reader.read();
+			if (signal.aborted) throw abortedError();
+			let chunk: ReadableStreamReadResult<Uint8Array>;
+			try {
+				chunk = await reader.read();
+			} catch (err) {
+				if (signal.aborted) throw abortedError(err);
+				throw err;
+			}
+			if (signal.aborted) throw abortedError();
+			const { done, value } = chunk;
 			if (done) break;
 			total += value.byteLength;
 			if (total > maxBytes) {
@@ -195,6 +228,7 @@ async function fetchCar(
 		});
 		throw err;
 	} finally {
+		signal.removeEventListener("abort", cancelOnAbort);
 		reader.releaseLock();
 	}
 

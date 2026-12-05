@@ -95,6 +95,22 @@ describe("fetchAndVerifyRecord — HTTP path", () => {
 		expect(err.message).toMatch(/aborted after 25ms/);
 	});
 
+	it("applies the timeout to a body that never finishes", async () => {
+		const fetchImpl: typeof fetch = () => {
+			const body = new ReadableStream<Uint8Array>({
+				start(controller) {
+					controller.enqueue(new Uint8Array([1, 2, 3]));
+				},
+			});
+			return Promise.resolve(new Response(body, { status: 200 }));
+		};
+		const err = await captureRejection(
+			fetchAndVerifyRecord(buildOpts({ fetch: fetchImpl, timeoutMs: 25 })),
+		);
+		expect(err.reason).toBe("PDS_NETWORK_ERROR");
+		expect(err.message).toMatch(/aborted after 25ms/);
+	});
+
 	it("maps a 404 to RECORD_NOT_FOUND with status", async () => {
 		const fetchImpl: typeof fetch = () => Promise.resolve(new Response("", { status: 404 }));
 		const err = await captureRejection(fetchAndVerifyRecord(buildOpts({ fetch: fetchImpl })));
