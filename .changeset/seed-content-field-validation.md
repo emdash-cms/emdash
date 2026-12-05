@@ -8,4 +8,4 @@ Fixes `emdash seed` storing content that violates collection field rules, and ma
 - When content is included, `applySeed()` checks it against the effective database and seed field definitions before writing seed data. The setup wizard and development setup bypass reject invalid included sample content with HTTP 400 `INVALID_SEED` and field paths rather than inserting it. Schema-only seeding and environment type generation ignore excluded sample content, and updates to existing entries may still omit required fields that are not being changed.
 - Development setup bypass now reports structurally invalid seeds instead of silently skipping them and creating a session.
 
-Correct invalid values in existing seeds before reapplying them.
+Correct invalid values in existing seeds before reapplying them. New seed translations must include required non-translatable values too: unlike runtime translation creation, seeding does not inherit these values from the source entry.

@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# mục)} other {(# mục)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5096
+#: packages/admin/src/components/ContentEditor.tsx:5098
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} trên # ký tự, tối thiểu {min}} other {{counted} trên # ký tự, tối thiểu {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5101
+#: packages/admin/src/components/ContentEditor.tsx:5103
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} trên # ký tự} other {{counted} trên # ký tự}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {Thêm # video} other {Thêm # video}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5106
+#: packages/admin/src/components/ContentEditor.tsx:5108
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Ít nhất # ký tự} other {Ít nhất # ký tự}}"
 
@@ -1790,8 +1790,8 @@ msgstr "Thêm một hoặc nhiều nút liên kết"
 msgid "Add Passkey"
 msgstr "Thêm khoá truy cập"
 
-#: packages/admin/src/components/ContentEditor.tsx:5010
-#: packages/admin/src/components/ContentEditor.tsx:5010
+#: packages/admin/src/components/ContentEditor.tsx:5012
+#: packages/admin/src/components/ContentEditor.tsx:5012
 msgid "Add reference"
 msgstr "Thêm tham chiếu"
 
@@ -2468,11 +2468,11 @@ msgstr "Các trợ lý ảo kết nối qua MCP cần được quản trị viê
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5129
+#: packages/admin/src/components/ContentEditor.tsx:5131
 msgid "At least {min}"
 msgstr "Tối thiểu {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5126
+#: packages/admin/src/components/ContentEditor.tsx:5128
 msgid "At most {max}"
 msgstr "Tối đa {max}"
 
@@ -2739,7 +2739,7 @@ msgstr "Trước khi gửi:"
 msgid "Before you continue:"
 msgstr "Trước khi bạn tiếp tục:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5123
+#: packages/admin/src/components/ContentEditor.tsx:5125
 msgid "Between {min} and {max}"
 msgstr "Từ {min} đến {max}"
 
@@ -4280,7 +4280,7 @@ msgstr "Không thể nhận diện WordPress"
 msgid "Couldn’t join. Try again."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:4987
+#: packages/admin/src/components/ContentEditor.tsx:4989
 msgid "Couldn't load all references."
 msgstr "Không thể tải toàn bộ tham chiếu."
 
@@ -6310,7 +6310,7 @@ msgid "Enter a valid time"
 msgstr "Nhập thời gian hợp lệ"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5177
+#: packages/admin/src/components/ContentEditor.tsx:5179
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Nhập URL hợp lệ (ví dụ: https://example.com)"
 
@@ -6347,7 +6347,7 @@ msgstr "Nhập email"
 msgid "Enter name"
 msgstr "Nhập tên"
 
-#: packages/admin/src/components/ContentEditor.tsx:4328
+#: packages/admin/src/components/ContentEditor.tsx:4330
 msgid "Enter plain text..."
 msgstr ""
 
@@ -8317,7 +8317,7 @@ msgstr "Lượt truy cập"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Giữ mục khi có người đang sửa và từ chối người khác ghi vào"
 
-#: packages/admin/src/components/ContentEditor.tsx:4561
+#: packages/admin/src/components/ContentEditor.tsx:4563
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Trường này đang lưu ID của mục. Hãy thiết lập bộ sưu tập đích trong phần Loại nội dung để có thể chọn trực tiếp từ danh mục."
 
@@ -8905,7 +8905,7 @@ msgstr "TÊN ĐỊNH DANH KHÔNG HỢP LỆ"
 msgid "Invalid invite link"
 msgstr "Liên kết mời không hợp lệ"
 
-#: packages/admin/src/components/ContentEditor.tsx:5270
+#: packages/admin/src/components/ContentEditor.tsx:5272
 msgid "Invalid JSON"
 msgstr "JSON không hợp lệ"
 
@@ -9518,7 +9518,7 @@ msgstr "Đang tải plugin..."
 msgid "Loading redirects..."
 msgstr "Đang tải chuyển hướng..."
 
-#: packages/admin/src/components/ContentEditor.tsx:4995
+#: packages/admin/src/components/ContentEditor.tsx:4997
 msgid "Loading references..."
 msgstr "Đang tải các tham chiếu..."
 
@@ -10140,7 +10140,7 @@ msgstr "Bỏ \"{title}\" vào thùng rác? Bạn có thể khôi phục sau."
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4962
+#: packages/admin/src/components/ContentEditor.tsx:4964
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "Di chuyển {0} xuống"
@@ -10157,7 +10157,7 @@ msgstr "Chuyển {0} ra sau"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4951
+#: packages/admin/src/components/ContentEditor.tsx:4953
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "Di chuyển {0} lên"
@@ -10905,7 +10905,7 @@ msgstr "Không có chuyển hướng nào khớp với các bộ lọc này"
 msgid "No redirects yet"
 msgstr "Chưa có chuyển hướng nào"
 
-#: packages/admin/src/components/ContentEditor.tsx:4905
+#: packages/admin/src/components/ContentEditor.tsx:4907
 msgid "No references selected."
 msgstr "Chưa chọn tham chiếu nào."
 
@@ -11176,7 +11176,7 @@ msgid "Open"
 msgstr "Mở"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4940
+#: packages/admin/src/components/ContentEditor.tsx:4942
 msgid "Open {0} in a new tab"
 msgstr "Mở {0} trong tab mới"
 
@@ -12469,8 +12469,8 @@ msgid "visualEditing.removeImage"
 msgstr "Xoá"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5463
-#: packages/admin/src/components/ContentEditor.tsx:5529
+#: packages/admin/src/components/ContentEditor.tsx:5465
+#: packages/admin/src/components/ContentEditor.tsx:5531
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12491,7 +12491,7 @@ msgstr "Xoá"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4975
+#: packages/admin/src/components/ContentEditor.tsx:4977
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12509,8 +12509,8 @@ msgid "Remove {entry}"
 msgstr "Xoá {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5461
-#: packages/admin/src/components/ContentEditor.tsx:5527
+#: packages/admin/src/components/ContentEditor.tsx:5463
+#: packages/admin/src/components/ContentEditor.tsx:5529
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12738,9 +12738,9 @@ msgstr "Thay thế"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5418
-#: packages/admin/src/components/ContentEditor.tsx:5453
-#: packages/admin/src/components/ContentEditor.tsx:5519
+#: packages/admin/src/components/ContentEditor.tsx:5420
+#: packages/admin/src/components/ContentEditor.tsx:5455
+#: packages/admin/src/components/ContentEditor.tsx:5521
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12762,7 +12762,7 @@ msgstr "Thay thế"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5417
+#: packages/admin/src/components/ContentEditor.tsx:5419
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12800,7 +12800,7 @@ msgstr "Thay ảnh gốc?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Chỉ thay được ảnh gốc khi chọn tỷ lệ khung hình Gốc."
 
-#: packages/admin/src/components/ContentEditor.tsx:5010
+#: packages/admin/src/components/ContentEditor.tsx:5012
 msgid "Replace reference"
 msgstr "Thay tham chiếu"
 
@@ -13044,7 +13044,7 @@ msgid "Retired"
 msgstr "Đã ngừng dùng"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:4989
+#: packages/admin/src/components/ContentEditor.tsx:4991
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13890,9 +13890,9 @@ msgid "Select"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5417
-#: packages/admin/src/components/ContentEditor.tsx:5478
-#: packages/admin/src/components/ContentEditor.tsx:5539
+#: packages/admin/src/components/ContentEditor.tsx:5419
+#: packages/admin/src/components/ContentEditor.tsx:5480
+#: packages/admin/src/components/ContentEditor.tsx:5541
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13941,7 +13941,7 @@ msgstr "Chọn tất cả trên trang này"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "Chọn và cấu hình nhà cung cấp dịch vụ gửi toàn bộ email đi từ hệ thống."
 
-#: packages/admin/src/components/ContentEditor.tsx:5013
+#: packages/admin/src/components/ContentEditor.tsx:5015
 msgid "Select at least one entry."
 msgstr "Chọn ít nhất một mục."
 
@@ -13974,8 +13974,8 @@ msgstr "Chọn favicon"
 msgid "Select Favicon"
 msgstr "Chọn favicon"
 
-#: packages/admin/src/components/ContentEditor.tsx:5480
-#: packages/admin/src/components/ContentEditor.tsx:5545
+#: packages/admin/src/components/ContentEditor.tsx:5482
+#: packages/admin/src/components/ContentEditor.tsx:5547
 #: packages/admin/src/components/MediaPickerModal.tsx:237
 msgid "Select file"
 msgstr "Chọn tệp"
@@ -14836,8 +14836,8 @@ msgstr "Bắt đầu với các bài viết và trang mẫu từ template. Khuy�
 msgid "Start writing with plain text"
 msgstr "Bắt đầu viết bằng văn bản thuần"
 
-#: packages/admin/src/components/ContentEditor.tsx:4248
-#: packages/admin/src/components/ContentEditor.tsx:4272
+#: packages/admin/src/components/ContentEditor.tsx:4250
+#: packages/admin/src/components/ContentEditor.tsx:4274
 #: packages/admin/src/components/PortableTextEditor.tsx:2302
 msgid "Start writing, or type '/' for commands"
 msgstr "Bắt đầu viết, hoặc gõ '/' để xem lệnh"
@@ -15871,7 +15871,7 @@ msgstr "Trường này không nhận tệp {mimeType}."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Trường này yêu cầu dữ liệu dạng danh sách. Giá trị đã lưu sẽ được giữ nguyên cho đến khi bạn thay bằng một danh sách trống (thao tác này sẽ xoá giá trị cũ). Hãy sao chép lại dữ liệu cần thiết trước khi thực hiện."
 
-#: packages/admin/src/components/ContentEditor.tsx:5551
+#: packages/admin/src/components/ContentEditor.tsx:5553
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "Trường này là bắt buộc"
@@ -16721,7 +16721,7 @@ msgstr "Đến {0}"
 msgid "Untitled"
 msgstr "Không có tiêu đề"
 
-#: packages/admin/src/components/ContentEditor.tsx:5377
+#: packages/admin/src/components/ContentEditor.tsx:5379
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Tệp chưa đặt tên"
@@ -17102,7 +17102,7 @@ msgstr "Được sử dụng làm ảnh Open Graph mặc định khi bài viết
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Dùng làm mã định danh. Chỉ gồm chữ cái viết thường, chữ số và dấu gạch dưới."
 
-#: packages/admin/src/components/ContentEditor.tsx:4462
+#: packages/admin/src/components/ContentEditor.tsx:4464
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "Dùng làm hình ảnh chính cho bài viết này ở trang danh sách và đầu bài viết"
 

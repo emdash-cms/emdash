@@ -7,9 +7,9 @@
  */
 
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
-import { dirname, resolve } from "node:path";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 
 import type { AuthProviderDescriptor } from "../../auth/types.js";
 import type { MediaProviderDescriptor } from "../../media/types.js";
@@ -657,7 +657,11 @@ export function generateRoomEngineModule(coEditing: boolean): string {
  * intentionally use the default seed (e.g. the blank template) don't
  * generate noisy logs.
  */
-export function generateSeedModule(projectRoot: string, warnOnFallback = false): string {
+export function generateSeedModule(
+	projectRoot: string,
+	warnOnFallback = false,
+	onMediaFile?: (path: string) => void,
+): string {
 	let userSeedJson: string | null = null;
 	let mediaBasePath: string | undefined;
 
@@ -705,10 +709,12 @@ export function generateSeedModule(projectRoot: string, warnOnFallback = false):
 	}
 
 	if (userSeedJson) {
+		const mediaFiles = embedSeedMedia(JSON.parse(userSeedJson), mediaBasePath!, onMediaFile);
 		return [
 			`export const userSeed = ${userSeedJson};`,
 			`export const seed = userSeed;`,
 			`export const mediaBasePath = ${JSON.stringify(mediaBasePath)};`,
+			`export const mediaFiles = JSON.parse(${JSON.stringify(JSON.stringify(mediaFiles))});`,
 		].join("\n");
 	}
 
@@ -724,7 +730,56 @@ export function generateSeedModule(projectRoot: string, warnOnFallback = false):
 		`export const userSeed = null;`,
 		`export const seed = ${JSON.stringify(defaultSeed)};`,
 		`export const mediaBasePath = undefined;`,
+		`export const mediaFiles = {};`,
 	].join("\n");
+}
+
+/** Read referenced files on the build host, not in the request runtime (which may be workerd). */
+function embedSeedMedia(
+	seed: unknown,
+	basePath: string,
+	onMediaFile?: (path: string) => void,
+): Record<string, string> {
+	const files: Record<string, string> = Object.create(null);
+	const visited = new Set<string>();
+	let base: string | undefined;
+	const visit = (value: unknown): void => {
+		if (!value || typeof value !== "object") return;
+		const media = (value as { $media?: { file?: unknown; url?: unknown } }).$media;
+		if (
+			media &&
+			typeof media.file === "string" &&
+			media.file &&
+			media.url == null &&
+			!visited.has(media.file)
+		) {
+			const file = media.file;
+			visited.add(file);
+			try {
+				base ??= realpathSync(basePath);
+				const withinBase = (target: string) => {
+					const path = relative(base!, target);
+					return path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
+				};
+				const target = resolve(base, file);
+				if (isAbsolute(file) || !withinBase(target)) {
+					throw new Error(`$media.file must remain within the seed directory: ${file}`);
+				}
+				onMediaFile?.(target);
+				const realTarget = realpathSync(target);
+				if (!withinBase(realTarget)) {
+					throw new Error(`$media.file symlink must remain within the seed directory: ${file}`);
+				}
+				onMediaFile?.(realTarget);
+				files[file] = readFileSync(realTarget).toString("base64");
+			} catch (error) {
+				console.warn(`[emdash] Could not embed $media.file ${file}:`, error);
+			}
+		}
+		for (const child of Object.values(value)) visit(child);
+	};
+	visit(seed);
+	return files;
 }
 
 /**

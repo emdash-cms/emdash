@@ -536,6 +536,8 @@ Repair runs synchronously, including with `--collection`. There are no cursor or
 
 On D1 with Workers Paid, if repair reaches its per-request database query budget, it stops with `CONTENT_USAGE_QUERY_LIMIT` in the affected collection's `lastErrorCode`. The result preserves the number of sources already indexed and reports `partial` (or `failed` if no progress was made), leaving queries available to release write leases and save status. This does not establish complete coverage. A single large collection can still exceed this budget; this command does not yet support resumable batches. Rerunning restarts at the first entry, so repeated runs may also be unable to finish the collection. This safeguard does not account for the lower D1 query allowance on Workers Free.
 
+If bulk repair cannot finish or was interrupted, use [incremental maintenance recovery](/guides/media-library/#recover-an-interrupted-usage-repair) rather than repeatedly restarting it. That guide covers advancing maintenance, the 15-minute abandoned-repair takeover delay, and verifying complete coverage.
+
 Structured `complete`, `partial`, and `stale` repair results exit `0`; structured `failed` results exit `1`. Automation and cron jobs should use `--json` and parse `status`, `failedSourceCount`, `skippedSourceCount`, and per-collection summaries instead of treating exit `0` as complete coverage.
 
 ### `emdash search`

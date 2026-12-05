@@ -459,6 +459,7 @@ async function applySeedWrites(
 		storage: storage ?? null,
 		skipMediaDownload,
 		mediaBasePath: options.mediaBasePath,
+		mediaFiles: options.mediaFiles,
 		mediaCache: new Map(),
 		budget,
 	};
@@ -2390,6 +2391,7 @@ interface MediaContext {
 	storage: Storage | null;
 	skipMediaDownload: boolean;
 	mediaBasePath?: string;
+	mediaFiles?: Record<string, string>;
 	mediaCache: Map<string, MediaValue>;
 	budget: SeedBudget | null;
 }
@@ -2599,26 +2601,33 @@ async function resolveMedia(
 		let ext: string;
 		let sourceFilename: string;
 		if (file !== undefined) {
-			if (!ctx.mediaBasePath) {
-				throw new Error("$media.file requires mediaBasePath");
-			}
-			const { readFile, realpath } = await import("node:fs/promises");
-			const { basename, extname, isAbsolute, relative, resolve, sep } = await import("node:path");
-			const base = await realpath(ctx.mediaBasePath);
-			const withinBase = (target: string) => {
-				const path = relative(base, target);
-				return path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
-			};
-			const target = resolve(base, file);
-			if (isAbsolute(file) || !withinBase(target)) {
-				throw new Error("$media.file must be relative to and remain within mediaBasePath");
-			}
-			const realTarget = await realpath(target);
-			if (!withinBase(realTarget)) {
-				throw new Error("$media.file must remain within mediaBasePath after resolving symlinks");
-			}
+			const { basename, extname } = await import("node:path");
 			ctx.budget?.countMediaDownload();
-			body = new Uint8Array(await readFile(realTarget));
+			if (ctx.mediaFiles && Object.hasOwn(ctx.mediaFiles, file)) {
+				const binary = atob(ctx.mediaFiles[file]);
+				body = new Uint8Array(binary.length);
+				for (let i = 0; i < binary.length; i++) body[i] = binary.charCodeAt(i);
+			} else {
+				if (!ctx.mediaBasePath) {
+					throw new Error("$media.file requires mediaBasePath");
+				}
+				const { readFile, realpath } = await import("node:fs/promises");
+				const { isAbsolute, relative, resolve, sep } = await import("node:path");
+				const base = await realpath(ctx.mediaBasePath);
+				const withinBase = (target: string) => {
+					const path = relative(base, target);
+					return path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
+				};
+				const target = resolve(base, file);
+				if (isAbsolute(file) || !withinBase(target)) {
+					throw new Error("$media.file must be relative to and remain within mediaBasePath");
+				}
+				const realTarget = await realpath(target);
+				if (!withinBase(realTarget)) {
+					throw new Error("$media.file must remain within mediaBasePath after resolving symlinks");
+				}
+				body = new Uint8Array(await readFile(realTarget));
+			}
 			contentType = mime.getType(file) || "application/octet-stream";
 			ext = getExtensionFromContentType(contentType) || extname(file) || ".bin";
 			sourceFilename = basename(file);

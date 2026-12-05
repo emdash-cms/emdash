@@ -492,9 +492,11 @@ To import an image from the local filesystem, use `file` instead of `url`:
 }
 ```
 
-Place the image at `seed/assets/launch.jpg`. The `emdash seed` CLI, setup wizard, and dev-bypass resolve `file` relative to the selected seed file's directory. Programmatic callers must set `mediaBasePath` to the directory containing the files. Supply exactly one non-null `file` or `url`; null values are treated as absent. Absolute paths, paths outside the base directory, and symlinks that escape it are rejected.
+Place the image at `seed/assets/launch.jpg`. The `emdash seed` CLI, setup wizard, and dev-bypass resolve `file` relative to the selected seed file's directory. Programmatic callers must set `mediaBasePath` to the directory containing the files, or supply a `mediaFiles` map of base64-encoded bytes keyed by the exact `file` path. Supply exactly one non-null `file` or `url`; null values are treated as absent. Absolute paths, paths outside the base directory, and symlinks that escape it are rejected.
 
-Local files require a Node.js filesystem at seed-apply time. They are not bundled into the deployment. For Astro setup, the seed directory must remain at the same path used during the build. On Workers, use public URLs for `$media`. The `emdash seed` CLI applies to local SQLite and filesystem storage, not D1 or R2. URL references still reject localhost and internal hosts; `file` does not fetch over HTTP.
+Astro embeds referenced local files during dev-server loading or production builds, so the setup wizard and dev-bypass can import them on both Node.js and Cloudflare Workers. Missing files and unsafe paths produce a build-time warning and are excluded from the embedded files. Keep the files available on the build machine, and rebuild after changing them for deployment. Embedded files increase the server bundle size and count toward Cloudflare Workers script-size limits; use public URLs for large media collections.
+
+The `emdash seed` CLI reads local files at seed-apply time and requires a Node.js filesystem. It applies to local SQLite and filesystem storage, not D1 or R2. URL references still reject localhost and internal hosts; `file` does not fetch over HTTP.
 
 The filename defaults to the local file's basename, and its extension determines the MIME type. Local files use the same storage upload, image dimensions, captions, and content-hash deduplication as downloaded media. Within one apply call, repeated references to the same file or URL reuse the resolved media value.
 
@@ -648,7 +650,8 @@ export async function applyProjectSeed(
 | `onConflict` | `"skip"` | `"skip"`, `"update"`, or `"error"` for supported entity conflicts |
 | `storage` | none | Storage adapter required for `$media` uploads |
 | `skipMediaDownload` | `false` | Keeps `$media` URLs as external media values; skips local files |
-| `mediaBasePath` | none | Required base directory for local `$media.file` paths |
+| `mediaBasePath` | none | Base directory for local `$media.file` paths not supplied in `mediaFiles` |
+| `mediaFiles` | none | Map of exact `$media.file` paths to base64-encoded bytes; takes precedence over filesystem reads |
 
 Programmatic application defaults `includeContent` to `false`. The setup wizard passes the administrator's sample-content choice. The `emdash seed` CLI includes content by default unless `--no-content` is set.
 
@@ -685,7 +688,7 @@ Some conditions are warnings rather than errors. Examples include a taxonomy wit
 
 For collections declared in the seed, `validateSeed()` also checks content `data` against the same field rules as the content API: required values, types, numeric and string bounds, select options, and unknown fields. Errors identify the entry and field, such as `content.items[0].data.year`. Content-only seeds have no field definitions to check during standalone validation.
 
-When `includeContent: true`, `applySeed()` checks all supplied content entries against the effective collection fields, including existing database fields, before writing seed data. This includes entries that conflict handling would skip, including trashed matches. Skipped entries are checked as complete entries; invalid supplied content rejects the entire seed. With `onConflict: "skip"`, existing collection definitions take precedence; with `"update"`, declared fields override existing fields and omitted fields remain. Updates to existing entries may omit required fields that are not being changed, like content API updates; new entries must supply required values. Field validation failures reject the seed before settings, schema, media, or content writes. Setup endpoints return HTTP 400 `INVALID_SEED` with the offending field paths. Correct invalid values in existing seeds before reapplying them.
+When `includeContent: true`, `applySeed()` checks all supplied content entries against the effective collection fields, including existing database fields, before writing seed data. This includes entries that conflict handling would skip, including trashed matches. Skipped entries are checked as complete entries; invalid supplied content rejects the entire seed. With `onConflict: "skip"`, existing collection definitions take precedence; with `"update"`, declared fields override existing fields and omitted fields remain. Updates to existing entries may omit required fields that are not being changed, like content API updates; new entries must supply required values. Unlike runtime translation creation, the seed engine does not inherit non-translatable values from the source entry, so new seed translations must also supply required non-translatable fields. Field validation failures reject the seed before settings, schema, media, or content writes. Setup endpoints return HTTP 400 `INVALID_SEED` with the offending field paths. Correct invalid values in existing seeds before reapplying them.
 
 `emdash seed` uses this database-aware validation when applying content. `--validate` does not open a database, so it checks the declared schema and requires complete entries. Combine it with `--no-content` to check only seed structure. Schema-only application skips content field checks. Call `validateSeed(seed, { validateContent: false })` to perform structural validation without checking content field values.
 

@@ -23,6 +23,7 @@ import { LocalStorage } from "../../../src/storage/local.js";
 import { setupTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
 
 const fixtureMediaBasePath = join(tmpdir(), `emdash-setup-dev-bypass-seed-${randomUUID()}`);
+const fixtureMediaFiles: Record<string, string> = {};
 
 const fixtureSeed: SeedFile = {
 	version: "1",
@@ -75,7 +76,12 @@ const fixtureSeed: SeedFile = {
 
 vi.mock(
 	"virtual:emdash/seed",
-	() => ({ seed: fixtureSeed, userSeed: null, mediaBasePath: fixtureMediaBasePath }),
+	() => ({
+		seed: fixtureSeed,
+		userSeed: null,
+		mediaBasePath: fixtureMediaBasePath,
+		mediaFiles: fixtureMediaFiles,
+	}),
 	{ virtual: true },
 );
 
@@ -136,10 +142,19 @@ describe("setup dev-bypass seed gating", () => {
 		expect(await countRows(db, "_emdash_bylines")).toBe(1);
 	});
 
-	it.each(["dev-bypass", "wizard"])("resolves local seed media during %s", async (route) => {
+	it.each([
+		["filesystem", "dev-bypass"],
+		["filesystem", "wizard"],
+		["embedded", "dev-bypass"],
+		["embedded", "wizard"],
+	])("resolves %s seed media during %s", async (source, route) => {
 		const asset = Buffer.from("dev bypass local image");
-		await mkdir(fixtureMediaBasePath, { recursive: true });
-		await writeFile(join(fixtureMediaBasePath, "photo.jpg"), asset);
+		if (source === "filesystem") {
+			await mkdir(fixtureMediaBasePath, { recursive: true });
+			await writeFile(join(fixtureMediaBasePath, "photo.jpg"), asset);
+		} else {
+			fixtureMediaFiles["photo.jpg"] = asset.toString("base64");
+		}
 		const originalImage = fixtureSeed.content!.posts![0]!.data!.featured_image;
 		fixtureSeed.content!.posts![0]!.data!.featured_image = {
 			$media: { file: "photo.jpg", alt: "Local dev image" },
@@ -175,6 +190,7 @@ describe("setup dev-bypass seed gating", () => {
 			expect(await readFile(join(uploadsDir, media.meta.storageKey))).toEqual(asset);
 		} finally {
 			fixtureSeed.content!.posts![0]!.data!.featured_image = originalImage;
+			delete fixtureMediaFiles["photo.jpg"];
 			await rm(uploadsDir, { recursive: true, force: true });
 			await rm(fixtureMediaBasePath, { recursive: true, force: true });
 		}
