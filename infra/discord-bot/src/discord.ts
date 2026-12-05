@@ -1,7 +1,7 @@
 const DISCORD_API = "https://discord.com/api/v10";
 const DISCORD_TIMEOUT_MS = 5_000;
 
-async function discordRequest<T>(
+export async function discordRequest<T>(
 	url: string,
 	init: RequestInit,
 	readResponse: (response: Response) => T | Promise<T>,
