@@ -20,6 +20,11 @@ import { z } from "zod";
 
 import { NodeSqliteCompatDatabase as Database } from "#node-sqlite";
 
+import {
+	getBylineFieldDefs,
+	primeBylineFieldsVersion,
+	resetBylineFieldDefsCacheForTests,
+} from "../../../src/bylines/field-defs-cache.js";
 import { DEFAULT_COMMENT_MODERATOR_PLUGIN_ID } from "../../../src/comments/moderator.js";
 import { LockingSqliteAdapter } from "../../../src/database/migration-lock.js";
 import {
@@ -948,6 +953,38 @@ describe("EmDashRuntime.create — cold boot", () => {
 				expect(coalescingSql.length).toBeGreaterThan(0);
 			} finally {
 				await second.stopCron();
+			}
+		});
+
+		it("primes the byline field-definitions cache during cold-start reads", async () => {
+			resetBylineFieldDefsCacheForTests();
+			const sqlite = sharedDatabase();
+			await runMigrations(
+				new Kysely<EmDashDatabase>({ dialect: new SqliteDialect({ database: sqlite }) }),
+			);
+			const coalescingSql: string[] = [];
+			const postInitSql: string[] = [];
+			const deps: RuntimeDependencies = {
+				...createDeps(),
+				createDialect: () => new SqliteDialect({ database: sqlite }),
+				createCoalescingDialect: () =>
+					new SqliteDialect({ database: recordingHandle(sqlite, coalescingSql) }),
+			};
+
+			const runtime = await EmDashRuntime.create(deps);
+			try {
+				expect(coalescingSql.some((s) => s.includes("_emdash_byline_fields"))).toBe(true);
+				const readDb = new Kysely<EmDashDatabase>({
+					dialect: new SqliteDialect({ database: recordingHandle(sqlite, postInitSql) }),
+				});
+				await runWithContext({ editMode: false }, async () => {
+					primeBylineFieldsVersion(0);
+					expect(await getBylineFieldDefs(readDb)).toEqual([]);
+				});
+				expect(postInitSql).toEqual([]);
+			} finally {
+				resetBylineFieldDefsCacheForTests();
+				await runtime.stopCron();
 			}
 		});
 	});

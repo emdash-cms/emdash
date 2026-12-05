@@ -13,11 +13,13 @@ import { NodeSqliteCompatDatabase as Database } from "#node-sqlite";
 
 import {
 	getBylineFieldDefs,
+	primeBylineFieldDefs,
 	resetBylineFieldDefsCacheForTests,
 	setBylineFieldDefsReclaimDeadlineForTests,
 } from "../../../src/bylines/field-defs-cache.js";
 import { runMigrations } from "../../../src/database/migrations/runner.js";
 import type { Database as EmDashDatabase } from "../../../src/database/types.js";
+import { runWithContext } from "../../../src/request-context.js";
 import { BylineSchemaRegistry } from "../../../src/schema/byline-registry.js";
 
 const VERSION_KEY = "byline_fields_version";
@@ -227,5 +229,58 @@ describe("getBylineFieldDefs — dirty-version bypass (#1174 BUG 1)", () => {
 		// Odd version → cache bypasses the global holder and re-reads.
 		expect(await registry.getVersion()).toBe(1);
 		expect((await getBylineFieldDefs(db)).map((f) => f.slug)).toContain("first_field");
+	});
+
+	it("listFieldsWithVersion returns version and fields from a single snapshot even when empty", async () => {
+		const registry = new BylineSchemaRegistry(db);
+		expect(await registry.listFieldsWithVersion()).toEqual({ version: 0, fields: [] });
+
+		await setVersion(db, 4);
+		await insertFieldDirect(db, "bio_url");
+		const snapshot = await registry.listFieldsWithVersion();
+		expect(snapshot.version).toBe(4);
+		expect(snapshot.fields.map((f) => f.slug)).toEqual(["bio_url"]);
+	});
+
+	it("primeBylineFieldDefs serves cold reads from cache without querying _emdash_byline_fields", async () => {
+		const registry = new BylineSchemaRegistry(db);
+		const snapshot = await registry.listFieldsWithVersion();
+		primeBylineFieldDefs(snapshot.version, snapshot.fields);
+
+		const listSpy = vi.spyOn(BylineSchemaRegistry.prototype, "listFields");
+		try {
+			expect(await getBylineFieldDefs(db)).toEqual([]);
+			expect(listSpy).not.toHaveBeenCalled();
+		} finally {
+			listSpy.mockRestore();
+		}
+	});
+
+	it("primeBylineFieldDefs ignores dirty versions, isolated contexts, and stale snapshots", async () => {
+		await setVersion(db, 2);
+		await insertFieldDirect(db, "current_field");
+		const currentSnapshot = await new BylineSchemaRegistry(db).listFieldsWithVersion();
+
+		primeBylineFieldDefs(1, []);
+		runWithContext({ editMode: false, dbIsIsolated: true }, () => {
+			primeBylineFieldDefs(2, []);
+		});
+
+		const listSpy = vi.spyOn(BylineSchemaRegistry.prototype, "listFields");
+		try {
+			expect((await getBylineFieldDefs(db)).map((f) => f.slug)).toEqual(["current_field"]);
+			expect(listSpy).toHaveBeenCalledTimes(1);
+
+			primeBylineFieldDefs(0, []);
+			expect((await getBylineFieldDefs(db)).map((f) => f.slug)).toEqual(["current_field"]);
+			expect(listSpy).toHaveBeenCalledTimes(1);
+
+			resetBylineFieldDefsCacheForTests();
+			primeBylineFieldDefs(currentSnapshot.version, currentSnapshot.fields);
+			expect((await getBylineFieldDefs(db)).map((f) => f.slug)).toEqual(["current_field"]);
+			expect(listSpy).toHaveBeenCalledTimes(1);
+		} finally {
+			listSpy.mockRestore();
+		}
 	});
 });
