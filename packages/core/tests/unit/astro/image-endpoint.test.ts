@@ -13,7 +13,9 @@ const imageConfig = vi.hoisted(() => ({
 	assetQueryParams: undefined as URLSearchParams | undefined,
 	service: { entrypoint: "astro/assets/services/sharp", config: {} },
 }));
-const virtualConfig = vi.hoisted(() => ({}) as { routeCacheProvider?: string; siteUrl?: string });
+const virtualConfig = vi.hoisted(
+	() => ({}) as { routeCacheProvider?: string; siteUrl?: string; maxUploadSize?: number },
+);
 
 vi.mock("virtual:emdash/config", () => ({ default: virtualConfig }));
 
@@ -899,6 +901,7 @@ describe("GET /_image for an image fetched over the network", () => {
 		vi.restoreAllMocks();
 		stockEndpoint.localImagesFromDisk = true;
 		delete virtualConfig.siteUrl;
+		delete virtualConfig.maxUploadSize;
 		configuredService = undefined;
 	});
 
@@ -932,6 +935,48 @@ describe("GET /_image for an image fetched over the network", () => {
 		expect(response.headers.get("Content-Disposition")).toBeNull();
 		const bytes = new Uint8Array(await response.arrayBuffer());
 		expect(new TextDecoder().decode(bytes.subarray(4, 12))).toBe("ftypavif");
+	});
+
+	it.each([
+		{ maxUploadSize: 8 * 1024, status: 404 },
+		{ maxUploadSize: 32 * 1024, status: 200 },
+	])(
+		"applies a configured upload size limit of $maxUploadSize bytes to a remote image",
+		async ({ maxUploadSize, status }) => {
+			virtualConfig.maxUploadSize = maxUploadSize;
+			fetchMock.mockResolvedValue(new Response(new Uint8Array(16 * 1024)));
+
+			const response = await send("https://cdn.example.com/photo.png");
+
+			expect(response.status).toBe(status);
+		},
+	);
+
+	it("stops reading a remote image larger than the upload size limit", async () => {
+		const chunk = new Uint8Array(1024 * 1024);
+		let sent = 0;
+		let cancelled = false;
+		fetchMock.mockResolvedValue(
+			new Response(
+				new ReadableStream<Uint8Array>({
+					pull(controller) {
+						if (sent === 60) return controller.close();
+						sent++;
+						controller.enqueue(chunk);
+					},
+					cancel() {
+						cancelled = true;
+					},
+				}),
+			),
+		);
+
+		const response = await send("https://cdn.example.com/huge.png");
+
+		expect(response.status).toBe(404);
+		expect(transform).not.toHaveBeenCalled();
+		expect(cancelled).toBe(true);
+		expect(sent).toBeLessThan(60);
 	});
 
 	it("does not follow a redirect to the media route on another host", async () => {

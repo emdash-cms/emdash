@@ -328,7 +328,7 @@ msgid "{0, plural, one {# menu will be imported} other {# menus will be imported
 msgstr "{0, plural, one {# मेनू आयात किया जाएगा} other {# मेनू आयात किए जाएंगे}}"
 
 #. placeholder {0}: users.length
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:67
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:68
 msgid "{0, plural, one {# other person here} other {# other people here}}"
 msgstr "{0, plural, one {यहाँ # अन्य व्यक्ति है} other {यहाँ # अन्य लोग हैं}}"
 
@@ -464,7 +464,7 @@ msgid "{0, plural, one {Show # more} other {Show # more}}"
 msgstr "{0, plural, one {# और दिखाएँ} other {# और दिखाएँ}}"
 
 #. placeholder {0}: users.length
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:152
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:153
 msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
 msgstr "{0, plural, one {यहाँ मौजूद # व्यक्ति को दिखाएँ} other {यहाँ मौजूद # लोगों को दिखाएँ}}"
 
@@ -879,7 +879,7 @@ msgstr "{minimum, plural, one {कम से कम # आइटम जोड़�
 msgid "{minimum, plural, one {Use at least # character} other {Use at least # characters}}"
 msgstr "{minimum, plural, one {कम से कम # अक्षर इस्तेमाल करें} other {कम से कम # अक्षर इस्तेमाल करें}}"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:151
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:152
 msgid "{more, plural, one {Show # more person} other {Show # more people}}"
 msgstr "{more, plural, one {# और व्यक्ति दिखाएँ} other {# और लोग दिखाएँ}}"
 
@@ -893,11 +893,11 @@ msgstr "{moved} पहले से ही सबसे ऊपर है"
 msgid "{moved} is already last"
 msgstr "{moved} पहले से ही सबसे नीचे है"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:62
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:63
 msgid "{name} · Editing {field}"
 msgstr "{name} · {field} संपादित कर रहे हैं"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:60
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:61
 msgid "{name} · Viewing"
 msgstr "{name} · देख रहे हैं"
 
@@ -1196,8 +1196,8 @@ msgstr "• आपके कंटेंट के URL स्वचालित 
 msgid "← Back"
 msgstr "← वापस"
 
-#: packages/admin/src/components/presence/FieldPresence.tsx:49
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:148
+#: packages/admin/src/components/presence/FieldPresence.tsx:50
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:149
 msgid "+{more}"
 msgstr "+{more}"
 
@@ -5911,7 +5911,7 @@ msgstr "इमेज का डिस्क्रिप्शन एडिट �
 msgid "Edited by <0>{people}</0>"
 msgstr "<0>{people}</0> द्वारा संपादित"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:292
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:293
 msgid "Editing {field}"
 msgstr "{field} संपादित कर रहे हैं"
 
@@ -11592,7 +11592,7 @@ msgstr "लंबित परिवर्तन"
 msgid "People are editing this entry together"
 msgstr ""
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:288
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:289
 msgid "People in this entry"
 msgstr ""
 
@@ -16648,6 +16648,7 @@ msgstr ""
 #: packages/admin/src/components/editorial/mentions.tsx:220
 #: packages/admin/src/components/editorial/mentions.tsx:336
 #: packages/admin/src/components/revisions/revision-format.ts:103
+#: packages/admin/src/lib/co-editing/presence-name.ts:4
 msgid "Unnamed user"
 msgstr ""
 
@@ -17317,7 +17318,7 @@ msgstr "सोर्स देखें"
 msgid "View the {license} license on spdx.org"
 msgstr "spdx.org पर {license} लाइसेंस देखें"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:292
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:293
 msgid "Viewing"
 msgstr ""
 

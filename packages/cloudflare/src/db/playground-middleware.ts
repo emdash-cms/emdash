@@ -224,12 +224,21 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	// --- Reset endpoint ---
 	// Instead of dropping tables on the old DO (which is fragile and races
-	// with cached state), just clear the cookie and redirect to /playground.
-	// That creates a brand new DO with a fresh session -- clean slate.
+	// with cached state), just clear the cookie; the client then navigates to
+	// /playground. That creates a brand new DO with a fresh session -- clean slate.
 	// The old DO expires via its TTL alarm.
 	if (url.pathname === "/_playground/reset") {
+		if (context.request.method !== "POST") {
+			return new Response(null, { status: 405, headers: { Allow: "POST" } });
+		}
+		if (context.request.headers.get("X-EmDash-Request") !== "1") {
+			return Response.json(
+				{ error: { code: "CSRF_REJECTED", message: "Missing required header" } },
+				{ status: 403 },
+			);
+		}
 		cookies.delete(COOKIE_NAME, { path: "/" });
-		return context.redirect("/playground");
+		return Response.json({ ok: true });
 	}
 
 	// --- Route gating ---

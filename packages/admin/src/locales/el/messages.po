@@ -328,7 +328,7 @@ msgid "{0, plural, one {# menu will be imported} other {# menus will be imported
 msgstr "{0, plural, one {Θα εισαχθεί # μενού} other {Θα εισαχθούν # μενού}}"
 
 #. placeholder {0}: users.length
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:67
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:68
 msgid "{0, plural, one {# other person here} other {# other people here}}"
 msgstr "{0, plural, one {# ακόμη άτομο εδώ} other {# ακόμη άτομα εδώ}}"
 
@@ -464,7 +464,7 @@ msgid "{0, plural, one {Show # more} other {Show # more}}"
 msgstr "{0, plural, one {Εμφάνιση # ακόμη} other {Εμφάνιση # ακόμη}}"
 
 #. placeholder {0}: users.length
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:152
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:153
 msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
 msgstr "{0, plural, one {Εμφάνιση του # ατόμου που βρίσκεται εδώ} other {Εμφάνιση των # ατόμων που βρίσκονται εδώ}}"
 
@@ -879,7 +879,7 @@ msgstr "{minimum, plural, one {Προσθέστε τουλάχιστον # στ�
 msgid "{minimum, plural, one {Use at least # character} other {Use at least # characters}}"
 msgstr "{minimum, plural, one {Χρησιμοποιήστε τουλάχιστον # χαρακτήρα} other {Χρησιμοποιήστε τουλάχιστον # χαρακτήρες}}"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:151
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:152
 msgid "{more, plural, one {Show # more person} other {Show # more people}}"
 msgstr "{more, plural, one {Εμφάνιση # ακόμη ατόμου} other {Εμφάνιση # ακόμη ατόμων}}"
 
@@ -893,11 +893,11 @@ msgstr "Το {moved} βρίσκεται ήδη στην πρώτη θέση"
 msgid "{moved} is already last"
 msgstr "Το {moved} είναι ήδη το τελευταίο."
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:62
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:63
 msgid "{name} · Editing {field}"
 msgstr "{name} · Επεξεργασία πεδίου {field}"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:60
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:61
 msgid "{name} · Viewing"
 msgstr "{name} · Προβολή"
 
@@ -1196,8 +1196,8 @@ msgstr "• Οι διευθύνσεις URL στο περιεχόμενό σας
 msgid "← Back"
 msgstr "← Πίσω"
 
-#: packages/admin/src/components/presence/FieldPresence.tsx:49
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:148
+#: packages/admin/src/components/presence/FieldPresence.tsx:50
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:149
 msgid "+{more}"
 msgstr "+{more}"
 
@@ -5911,7 +5911,7 @@ msgstr "Τροποποιήθηκε περιγραφή εικόνας"
 msgid "Edited by <0>{people}</0>"
 msgstr "Τροποποιήθηκε από <0>{people}</0>"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:292
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:293
 msgid "Editing {field}"
 msgstr "Επεξεργασία του πεδίου {field}"
 
@@ -11592,7 +11592,7 @@ msgstr "Εκκρεμείς αλλαγές"
 msgid "People are editing this entry together"
 msgstr "Άνθρωποι επεξεργάζονται αυτή την καταχώριση μαζί."
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:288
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:289
 msgid "People in this entry"
 msgstr "Άνθρωποι σε αυτή την καταχώριση"
 
@@ -16648,6 +16648,7 @@ msgstr ""
 #: packages/admin/src/components/editorial/mentions.tsx:220
 #: packages/admin/src/components/editorial/mentions.tsx:336
 #: packages/admin/src/components/revisions/revision-format.ts:103
+#: packages/admin/src/lib/co-editing/presence-name.ts:4
 msgid "Unnamed user"
 msgstr "Χρήστης χωρίς όνομα"
 
@@ -17317,7 +17318,7 @@ msgstr "Προβολή πηγής"
 msgid "View the {license} license on spdx.org"
 msgstr "Δείτε την άδεια χρήσης {license} στην ιστοσελίδα spdx.org."
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:292
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:293
 msgid "Viewing"
 msgstr "Προβολή"
 

@@ -328,7 +328,7 @@ msgid "{0, plural, one {# menu will be imported} other {# menus will be imported
 msgstr "{0, plural, one {# valikko tuodaan} other {# valikkoa tuodaan}}"
 
 #. placeholder {0}: users.length
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:67
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:68
 msgid "{0, plural, one {# other person here} other {# other people here}}"
 msgstr "{0, plural, one {# muu henkilö paikalla} other {# muuta henkilöä paikalla}}"
 
@@ -464,7 +464,7 @@ msgid "{0, plural, one {Show # more} other {Show # more}}"
 msgstr "{0, plural, one {Näytä # lisää} other {Näytä # lisää}}"
 
 #. placeholder {0}: users.length
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:152
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:153
 msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
 msgstr "{0, plural, one {Näytä # henkilö paikalla} other {Näytä # henkilöä paikalla}}"
 
@@ -879,7 +879,7 @@ msgstr "{minimum, plural, one {Lisää vähintään # kohde} other {Lisää väh
 msgid "{minimum, plural, one {Use at least # character} other {Use at least # characters}}"
 msgstr "{minimum, plural, one {Käytä vähintään # merkki} other {Käytä vähintään # merkkiä}}"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:151
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:152
 msgid "{more, plural, one {Show # more person} other {Show # more people}}"
 msgstr "{more, plural, one {Näytä vielä # henkilö} other {Näytä vielä # henkilöä}}"
 
@@ -893,11 +893,11 @@ msgstr "{moved} on jo ensimmäinen"
 msgid "{moved} is already last"
 msgstr "{moved} on jo viimeinen"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:62
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:63
 msgid "{name} · Editing {field}"
 msgstr "{name} · Muokkaa: {field}"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:60
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:61
 msgid "{name} · Viewing"
 msgstr "{name} · Tarkastelee"
 
@@ -1196,8 +1196,8 @@ msgstr "• Sisällön URL-osoitteet päivitetään automaattisesti"
 msgid "← Back"
 msgstr "← Takaisin"
 
-#: packages/admin/src/components/presence/FieldPresence.tsx:49
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:148
+#: packages/admin/src/components/presence/FieldPresence.tsx:50
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:149
 msgid "+{more}"
 msgstr "+{more}"
 
@@ -5911,7 +5911,7 @@ msgstr "Kuvan kuvaus muokattu"
 msgid "Edited by <0>{people}</0>"
 msgstr "Muokannut <0>{people}</0>"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:292
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:293
 msgid "Editing {field}"
 msgstr "Muokataan: {field}"
 
@@ -11592,7 +11592,7 @@ msgstr "Odottavat muutokset"
 msgid "People are editing this entry together"
 msgstr "Henkilöt muokkaavat tätä kohdetta yhdessä"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:288
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:289
 msgid "People in this entry"
 msgstr "Henkilöt tässä kohteessa"
 
@@ -16648,6 +16648,7 @@ msgstr "Nimetön käyttäjä"
 #: packages/admin/src/components/editorial/mentions.tsx:220
 #: packages/admin/src/components/editorial/mentions.tsx:336
 #: packages/admin/src/components/revisions/revision-format.ts:103
+#: packages/admin/src/lib/co-editing/presence-name.ts:4
 msgid "Unnamed user"
 msgstr "Nimetön käyttäjä"
 
@@ -17317,7 +17318,7 @@ msgstr "Näytä lähde"
 msgid "View the {license} license on spdx.org"
 msgstr "Näytä {license}-lisenssi osoitteessa spdx.org"
 
-#: packages/admin/src/components/presence/PresenceAvatars.tsx:292
+#: packages/admin/src/components/presence/PresenceAvatars.tsx:293
 msgid "Viewing"
 msgstr "Katselu"
 

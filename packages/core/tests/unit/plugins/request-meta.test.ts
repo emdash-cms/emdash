@@ -2,7 +2,7 @@
  * Request Metadata Extraction Tests
  *
  * Tests for extractRequestMeta():
- * - IP resolution: CF-Connecting-IP (only with cf object), X-Forwarded-For fallback, null
+ * - IP resolution: CF-Connecting-IP (only with cf object), trusted headers, null
  * - IP validation: rejects non-IP values (XSS payloads, garbage)
  * - Geo extraction from Cloudflare `cf` object on request
  * - User agent and referer header reads (trimmed)
@@ -95,7 +95,7 @@ describe("extractRequestMeta", () => {
 			expect(meta.ip).toBeNull();
 		});
 
-		it("falls back to X-Forwarded-For when behind Cloudflare (cf object present)", () => {
+		it("ignores X-Forwarded-For on Cloudflare when it is not a trusted header", () => {
 			const req = createRequest({
 				headers: {
 					"x-forwarded-for": "5.6.7.8, 9.10.11.12",
@@ -104,7 +104,7 @@ describe("extractRequestMeta", () => {
 			});
 
 			const meta = extractRequestMeta(req);
-			expect(meta.ip).toBe("5.6.7.8");
+			expect(meta.ip).toBeNull();
 		});
 
 		it("ignores X-Forwarded-For without cf object (standalone deployment)", () => {
@@ -119,7 +119,7 @@ describe("extractRequestMeta", () => {
 			expect(meta.ip).toBeNull();
 		});
 
-		it("handles single IP in X-Forwarded-For with cf object", () => {
+		it("reads a trusted X-Forwarded-For on Cloudflare when CF-Connecting-IP is absent", () => {
 			const req = createRequest({
 				headers: {
 					"x-forwarded-for": "5.6.7.8",
@@ -127,7 +127,7 @@ describe("extractRequestMeta", () => {
 				cf: {},
 			});
 
-			const meta = extractRequestMeta(req);
+			const meta = extractRequestMeta(req, ["x-forwarded-for"]);
 			expect(meta.ip).toBe("5.6.7.8");
 		});
 
@@ -139,7 +139,7 @@ describe("extractRequestMeta", () => {
 				cf: {},
 			});
 
-			const meta = extractRequestMeta(req);
+			const meta = extractRequestMeta(req, ["x-forwarded-for"]);
 			expect(meta.ip).toBe("5.6.7.8");
 		});
 
@@ -174,7 +174,7 @@ describe("extractRequestMeta", () => {
 			expect(meta.ip).toBeNull();
 		});
 
-		it("falls back to X-Forwarded-For when CF-Connecting-IP is empty", () => {
+		it("ignores an untrusted X-Forwarded-For when CF-Connecting-IP is empty", () => {
 			const req = createRequest({
 				headers: {
 					"cf-connecting-ip": "",
@@ -184,28 +184,28 @@ describe("extractRequestMeta", () => {
 			});
 
 			const meta = extractRequestMeta(req);
-			expect(meta.ip).toBe("5.6.7.8");
+			expect(meta.ip).toBeNull();
 		});
 	});
 
 	describe("IPv6 support", () => {
-		it("handles IPv6 loopback in X-Forwarded-For with cf object", () => {
+		it("handles IPv6 loopback in a trusted X-Forwarded-For", () => {
 			const req = createRequest({
 				headers: { "x-forwarded-for": "::1" },
 				cf: {},
 			});
 
-			const meta = extractRequestMeta(req);
+			const meta = extractRequestMeta(req, ["x-forwarded-for"]);
 			expect(meta.ip).toBe("::1");
 		});
 
-		it("handles full IPv6 address in X-Forwarded-For with cf object", () => {
+		it("handles full IPv6 address in a trusted X-Forwarded-For", () => {
 			const req = createRequest({
 				headers: { "x-forwarded-for": "2001:db8::1, 10.0.0.1" },
 				cf: {},
 			});
 
-			const meta = extractRequestMeta(req);
+			const meta = extractRequestMeta(req, ["x-forwarded-for"]);
 			expect(meta.ip).toBe("2001:db8::1");
 		});
 
@@ -227,7 +227,7 @@ describe("extractRequestMeta", () => {
 				cf: {},
 			});
 
-			const meta = extractRequestMeta(req);
+			const meta = extractRequestMeta(req, ["x-forwarded-for"]);
 			expect(meta.ip).toBeNull();
 		});
 
@@ -237,7 +237,7 @@ describe("extractRequestMeta", () => {
 				cf: {},
 			});
 
-			const meta = extractRequestMeta(req);
+			const meta = extractRequestMeta(req, ["x-forwarded-for"]);
 			// First entry is "not-an-ip" which fails validation
 			expect(meta.ip).toBeNull();
 		});
@@ -258,7 +258,7 @@ describe("extractRequestMeta", () => {
 				cf: {},
 			});
 
-			const meta = extractRequestMeta(req);
+			const meta = extractRequestMeta(req, ["x-forwarded-for"]);
 			expect(meta.ip).toBeNull();
 		});
 	});

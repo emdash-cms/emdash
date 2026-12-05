@@ -605,7 +605,15 @@ export default defineConfig({
 
 **Optional.** Headers to trust for client-IP resolution when running behind a reverse proxy you control. Used by auth rate limits (magic-link, signup, passkey, OAuth device flow, OAuth client registration) and the public comment endpoint.
 
-On Cloudflare the `cf` object attached to the request is used automatically — you normally do **not** need to set this. On self-hosted deployments behind nginx, Caddy, Traefik, Fly, Railway, or similar, set this to the header your proxy writes so rate limits can count requests per real client IP.
+On self-hosted deployments behind nginx, Caddy, Traefik, Fly, Railway, or similar, set this to the header your proxy writes so rate limits can count requests per real client IP.
+
+On Cloudflare, EmDash reads the client IP from the `CF-Connecting-IP` header, which Cloudflare's edge sets on every request it forwards, so you normally do **not** need to set this option. `CF-Connecting-IP` takes precedence over any trusted header. When a request reaches your Worker without it, for example through another proxy you control, EmDash does not read `X-Forwarded-For` unless you trust it. Without a trusted client IP, the authentication rate limits are skipped, public comment submissions share one rate-limit bucket, and all visitors count as one voter for comment reactions. To use the forwarded IP for those requests, trust the header explicitly:
+
+```js
+emdash({
+	trustedProxyHeaders: ["x-forwarded-for"],
+});
+```
 
 Rate limits and comment reactions count an IPv6 client by its /64 network, because one client can send from any address in that network. IPv4 clients are counted by address.
 
@@ -657,7 +665,14 @@ emdash({
 | `number` (bytes) | Must be a positive finite integer |
 | omitted | Defaults to 50 MB |
 
-Uploads that exceed the configured limit are rejected with a `413 Payload Too Large` response on the direct upload path, or a `400 Validation Error` on the signed-URL path.
+Uploads that exceed the configured limit are rejected with a `413 Payload Too Large` response on the direct upload path, or a `400 Validation Error` on the signed-URL path. On the direct upload and media replacement paths, the limit covers the whole multipart request body, plus 64 KB for form fields and multipart framing. EmDash stops reading the body once it passes that size, including when the request has no `Content-Length` header.
+
+The same limit applies to files EmDash downloads from other servers:
+
+- **WordPress media import:** an attachment larger than `maxUploadSize` is listed as failed with "File exceeds the upload size limit". See [Media](/migration/from-wordpress/#media) in the WordPress migration guide.
+- **Remote images on Node:** with the [`images`](#images) endpoint on Node, a remote source image larger than `maxUploadSize` is not transformed, and the endpoint responds with `404`.
+
+To accept larger files in either case, raise `maxUploadSize`.
 
 ### `admin`
 

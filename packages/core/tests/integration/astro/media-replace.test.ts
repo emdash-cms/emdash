@@ -8,6 +8,7 @@ import { MediaFolderRepository } from "../../../src/database/repositories/media-
 import { MediaRepository } from "../../../src/database/repositories/media.js";
 import type { Database } from "../../../src/database/types.js";
 import { computeContentHash } from "../../../src/utils/hash.js";
+import { streamedRequest } from "../../utils/streamed-request.js";
 import { setupTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
 
 type User = { id: string; role: 20 | 30 | 40 | 50 };
@@ -356,6 +357,34 @@ describe("PUT /media/:id/replace", () => {
 		expect((await pending).status).toBe(404);
 		expect(storage.upload).not.toHaveBeenCalled();
 		expect(storage.objects.has(original.storageKey)).toBe(false);
+	});
+
+	it("stops reading a body without Content-Length once it passes the upload size limit", async () => {
+		const original = await createImage();
+		const storage = memoryStorage();
+		const form = new FormData();
+		form.set("file", new File([new Uint8Array([9, 8, 7, 6])], "crop.png", { type: "image/png" }));
+		form.set("width", "600");
+		form.set("height", "400");
+		form.set("padding", "x".repeat(256 * 1024));
+		const { request, progress } = await streamedRequest(
+			new Request("http://localhost/_emdash/api/media/media-1/replace", {
+				method: "PUT",
+				headers: { "X-EmDash-Request": "1" },
+				body: form,
+			}),
+		);
+
+		const response = await putReplace(buildContext({ db, request, storage, maxUploadSize: 1024 }));
+
+		expect(response.status).toBe(413);
+		expect(storage.upload).not.toHaveBeenCalled();
+		const { sent, total, cancelled } = progress();
+		expect(cancelled).toBe(true);
+		expect(sent).toBeLessThan(total);
+		expect((await new MediaRepository(db).findById(original.id))?.contentHash).toBe(
+			original.contentHash,
+		);
 	});
 
 	it("refuses another author's image before reading the request body", async () => {

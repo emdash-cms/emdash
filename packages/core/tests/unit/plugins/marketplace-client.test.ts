@@ -409,6 +409,32 @@ describe("MarketplaceClient", () => {
 
 			await expect(client.downloadBundle("test-seo", "1.0.0")).rejects.toThrow(MarketplaceError);
 		});
+
+		it("stops downloading a bundle larger than the size limit", async () => {
+			let sent = 0;
+			let cancelled = false;
+			fetchSpy.mockResolvedValueOnce(
+				new Response(
+					new ReadableStream<Uint8Array>({
+						pull(controller) {
+							if (sent === 64) return controller.close();
+							sent++;
+							controller.enqueue(new Uint8Array(16 * 1024));
+						},
+						cancel() {
+							cancelled = true;
+						},
+					}),
+				),
+			);
+
+			const error = await client.downloadBundle("test-seo", "1.0.0").catch((e: unknown) => e);
+
+			expect(error).toBeInstanceOf(MarketplaceError);
+			expect((error as MarketplaceError).code).toBe("INVALID_BUNDLE");
+			expect(cancelled).toBe(true);
+			expect(sent).toBeLessThan(64);
+		});
 	});
 
 	describe("reportInstall", () => {

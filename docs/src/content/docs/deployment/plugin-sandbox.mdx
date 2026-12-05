@@ -127,6 +127,8 @@ EmDash starts `workerd` while it initializes on the first request to the site, o
 
 Plugin services listen on `127.0.0.1`, and the channel back to the server is a Unix domain socket (a `127.0.0.1` TCP port on Windows). No inbound port needs to be opened.
 
+If `workerd` fails to start with more than one sandboxed plugin loaded, the runner starts each plugin in a `workerd` process of its own to find the plugins that cannot start, then starts the others without them. Each of these checks can take up to another 10 seconds, and plugin calls wait until the runner has finished. For each plugin it leaves out, the runner logs `[emdash:workerd] plugin <plugin> failed to start and was left out`. That plugin's hooks and routes then fail with `Plugin sandbox unavailable for <plugin>: plugin failed to start`, and calling them does not start it again. The runner tries the plugin again when a sandboxed plugin is installed, updated, enabled, or removed, or when the server restarts. When the only plugin fails, or every plugin fails on its own, the whole start fails and the restart delay below applies.
+
 The child process receives only `PATH`, `HOME`, `TMPDIR`, `TMP`, `TEMP`, `LANG`, and `LC_ALL` from the server's environment, so secrets in the server's environment stay out of the sandbox. To pass more variables, set `EMDASH_WORKERD_PASSTHROUGH_ENV` to a comma-separated list of variable names.
 
 If `workerd` exits unexpectedly, the runner logs `[emdash:workerd] workerd exited with <reason>` and restarts it on the next invocation, with a delay that starts at 1 second and doubles up to 30 seconds. When `workerd` crashes more than five times within 60 seconds, the runner stops restarting it and logs `[emdash:workerd] workerd crashed 5 times in 60 seconds, giving up`. From then on, every sandboxed plugin hook and route fails with `Plugin sandbox unavailable for <plugin>: workerd crashed 5 times in 60 seconds and the runner stopped retrying; restart the server`. Restarting the server starts `workerd` again, as does installing or updating a plugin from the admin. A `SIGTERM` to the server terminates `workerd` with it.
@@ -239,7 +241,11 @@ On Windows, run `node_modules\\.bin\\workerd.cmd --version`. If the command fail
 
 ### "workerd failed to start"
 
-Plugin hook and route calls receive this fixed reason when startup fails. Check the server log entry prefixed `[emdash:workerd] startup failed:` for the cause. Output from `workerd` itself also appears with the prefix `[emdash:workerd]`.
+Plugin hook and route calls receive this fixed reason when startup fails. Check the server log entry prefixed `[emdash:workerd] startup failed:` for the cause. Output from `workerd` itself also appears with the prefix `[emdash:workerd]`. When only some plugins fail to start, the others keep running and the failing plugins receive [`plugin failed to start`](#plugin-failed-to-start) instead.
+
+### "plugin failed to start"
+
+The runner left this plugin out of `workerd` because the plugin failed to start on its own, and started the other sandboxed plugins without it. The server log entry `[emdash:workerd] plugin <plugin> failed to start and was left out` marks the moment. The `[emdash:workerd]` lines before it carry the plugin's error, such as an exception thrown while its module loads. Calls to the plugin do not retry. Install a fixed version of the plugin, or disable and enable it or restart the server once the cause is fixed, to start it again.
 
 ### "workerd failed to start within 10 seconds"
 
