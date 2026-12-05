@@ -108,7 +108,10 @@ export async function saveContent(
 	// A draft-only grant covers the entry only while it is a draft. Conditioning
 	// the save on the checked revision makes it fail if the entry is published
 	// between this check and the write.
-	const rev = access === "draft" ? (body._rev ?? checkedRev) : body._rev;
+	if (access === "draft" && (!checkedRev || (body._rev && body._rev !== checkedRev))) {
+		return failure("CONFLICT", "Content has been modified since last read (version conflict)");
+	}
+	const rev = access === "draft" ? checkedRev : body._rev;
 
 	// Only EDITOR+ can write publishedAt directly — incl. clearing to null.
 	if (body.publishedAt !== undefined && !hasPermission(user, "content:publish_any")) {
