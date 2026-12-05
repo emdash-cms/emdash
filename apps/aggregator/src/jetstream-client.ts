@@ -103,8 +103,6 @@ export function wrapAtcuteSubscription<E extends { kind: string }>(
 	//   - resolved later when an event arrives (harmless, garbage-collected).
 	//   - leaked forever if Jetstream stays quiescent (no value held; only
 	//     the Promise object is GC-rooted by the inner iterator's #resolve).
-	// Each waiter is removed once its read settles; a reaction attached to a
-	// single long-lived close promise would instead accumulate per event.
 	let closed = false;
 	const closeWaiters = new Set<(result: IteratorResult<E>) => void>();
 	const fireClosed = () => {
