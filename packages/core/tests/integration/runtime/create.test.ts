@@ -987,6 +987,26 @@ describe("EmDashRuntime.create — cold boot", () => {
 				await runtime.stopCron();
 			}
 		});
+
+		it("skips eager byline field-definitions priming when no coalescing dialect is configured", async () => {
+			resetBylineFieldDefsCacheForTests();
+			const sqlite = sharedDatabase();
+			await runMigrations(
+				new Kysely<EmDashDatabase>({ dialect: new SqliteDialect({ database: sqlite }) }),
+			);
+			const singletonSql: string[] = [];
+			const runtime = await EmDashRuntime.create({
+				...createDeps(),
+				createDialect: () => new SqliteDialect({ database: recordingHandle(sqlite, singletonSql) }),
+				createCoalescingDialect: undefined,
+			});
+			try {
+				expect(singletonSql.some((s) => s.includes("_emdash_byline_fields"))).toBe(false);
+			} finally {
+				resetBylineFieldDefsCacheForTests();
+				await runtime.stopCron();
+			}
+		});
 	});
 
 	// A failed migration must not be retried on every create() call: on
