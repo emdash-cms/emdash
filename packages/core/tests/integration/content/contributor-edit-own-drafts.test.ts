@@ -50,9 +50,7 @@ class AfterQuery implements KyselyPlugin {
 		return node;
 	}
 
-	async transformResult({
-		result,
-	}: PluginTransformResultArgs): Promise<QueryResult<UnknownRow>> {
+	async transformResult({ result }: PluginTransformResultArgs): Promise<QueryResult<UnknownRow>> {
 		if (!this.ran && this.when(result)) {
 			this.ran = true;
 			await this.run();

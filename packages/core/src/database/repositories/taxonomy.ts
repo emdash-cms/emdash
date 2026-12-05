@@ -705,20 +705,18 @@ export class TaxonomyRepository {
 				// oxlint-disable-next-line no-await-in-loop -- one statement per D1-safe batch
 				const result = await (
 					onlyIf
-						? insert
-								.columns(["collection", "entry_id", "taxonomy_id"])
-								.expression(
-									this.db
-										.selectFrom("taxonomies")
-										.select([
-											sql<string>`CAST(${collection} AS TEXT)`.as("collection"),
-											sql<string>`CAST(${entryGroup} AS TEXT)`.as("entry_id"),
-											sql.ref<string>("translation_group").as("taxonomy_id"),
-										])
-										.distinct()
-										.where("translation_group", "in", batch)
-										.where(onlyIf),
-								)
+						? insert.columns(["collection", "entry_id", "taxonomy_id"]).expression(
+								this.db
+									.selectFrom("taxonomies")
+									.select([
+										sql<string>`CAST(${collection} AS TEXT)`.as("collection"),
+										sql<string>`CAST(${entryGroup} AS TEXT)`.as("entry_id"),
+										sql.ref<string>("translation_group").as("taxonomy_id"),
+									])
+									.distinct()
+									.where("translation_group", "in", batch)
+									.where(onlyIf),
+							)
 						: insert.values(
 								batch.map((taxonomy_id) => ({ collection, entry_id: entryGroup, taxonomy_id })),
 							)
