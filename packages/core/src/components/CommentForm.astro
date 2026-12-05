@@ -95,12 +95,12 @@ const endpoint = `/_emdash/api/comments/${encodeURIComponent(collection)}/${enco
 				<div class="ec-comment-form-fields">
 					<label class="ec-comment-form-field">
 						<span>{labels.name}</span>
-						<input type="text" name="authorName" required maxlength="100" />
+						<input type="text" name="authorName" required maxlength="100" autocomplete="name" />
 					</label>
 
 					<label class="ec-comment-form-field">
 						<span>{labels.email}</span>
-						<input type="email" name="authorEmail" required maxlength="254" />
+						<input type="email" name="authorEmail" required maxlength="254" autocomplete="email" />
 					</label>
 				</div>
 			)}
