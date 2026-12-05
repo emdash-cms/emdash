@@ -440,8 +440,14 @@ function collectRenderedMarkdownLinks(
 		return;
 	}
 	if (!isPlainObject(value)) return;
-	if (value["type"] === "link" && typeof value["href"] === "string") {
-		links.push(value["href"]);
+	const hrefs =
+		value["type"] === "link" && typeof value["href"] === "string"
+			? [value["href"]]
+			: value["type"] === "html" && typeof value["text"] === "string"
+				? extractHtmlAnchorHrefs(value["text"])
+				: [];
+	for (const href of hrefs) {
+		links.push(href);
 		if (links.length > MAX_RENDERED_MARKDOWN_LINKS) {
 			throw new RangeError("profile sections contain too many rendered links");
 		}
@@ -451,4 +457,93 @@ function collectRenderedMarkdownLinks(
 			collectRenderedMarkdownLinks(item, links, traversal, depth + 1);
 		}
 	}
+}
+
+const ANCHOR_TAG_START_RE = /<a(?=[\t\n\f\r />]|$)/gi;
+const HTML_WHITESPACE_RE = /[\t\n\f\r ]/;
+const ATTRIBUTE_NAME_END_RE = /[\t\n\f\r />=]/;
+const UNQUOTED_VALUE_END_RE = /[\t\n\f\r >]/;
+const CHARACTER_REFERENCE_RE = /&(?:#[xX]([0-9a-fA-F]+)|#([0-9]+)|([A-Za-z][A-Za-z0-9]*));?/g;
+const NAMED_CHARACTER_REFERENCES: Readonly<Record<string, string>> = {
+	amp: "&",
+	apos: "'",
+	colon: ":",
+	commat: "@",
+	equals: "=",
+	gt: ">",
+	lt: "<",
+	nbsp: " ",
+	NewLine: "\n",
+	num: "#",
+	percnt: "%",
+	period: ".",
+	quest: "?",
+	quot: '"',
+	sol: "/",
+	Tab: "\t",
+};
+
+/**
+ * Raw HTML in profile Markdown reaches the rendered page, so its anchors are
+ * displayed links too. Every `<a` start tag is scanned, including ones inside
+ * comments or other attribute values, so the result can over-include but does
+ * not miss an anchor the renderer keeps.
+ */
+function extractHtmlAnchorHrefs(html: string): string[] {
+	const hrefs: string[] = [];
+	for (const match of html.matchAll(ANCHOR_TAG_START_RE)) {
+		const href = readHrefAttribute(html, match.index + 2);
+		if (href !== undefined) hrefs.push(decodeCharacterReferences(href));
+	}
+	return hrefs;
+}
+
+/** Reads start-tag attributes from `start` and returns the first `href`. */
+function readHrefAttribute(html: string, start: number): string | undefined {
+	let i = start;
+	const skipWhitespace = () => {
+		while (i < html.length && HTML_WHITESPACE_RE.test(html.charAt(i))) i++;
+	};
+	while (i < html.length) {
+		while (i < html.length && (HTML_WHITESPACE_RE.test(html.charAt(i)) || html.charAt(i) === "/")) {
+			i++;
+		}
+		if (i >= html.length || html.charAt(i) === ">") return undefined;
+		const nameStart = i;
+		i++;
+		while (i < html.length && !ATTRIBUTE_NAME_END_RE.test(html.charAt(i))) i++;
+		const name = html.slice(nameStart, i).toLowerCase();
+		skipWhitespace();
+		let value = "";
+		if (html.charAt(i) === "=") {
+			i++;
+			skipWhitespace();
+			const quote = html.charAt(i);
+			if (quote === '"' || quote === "'") {
+				const end = html.indexOf(quote, i + 1);
+				const valueEnd = end === -1 ? html.length : end;
+				value = html.slice(i + 1, valueEnd);
+				i = valueEnd + 1;
+			} else {
+				const valueStart = i;
+				while (i < html.length && !UNQUOTED_VALUE_END_RE.test(html.charAt(i))) i++;
+				value = html.slice(valueStart, i);
+			}
+		}
+		if (name === "href") return value;
+	}
+	return undefined;
+}
+
+function decodeCharacterReferences(value: string): string {
+	return value.replace(
+		CHARACTER_REFERENCE_RE,
+		(reference, hex: string | undefined, decimal: string | undefined, name: string | undefined) => {
+			if (name !== undefined) return NAMED_CHARACTER_REFERENCES[name] ?? reference;
+			const codePoint = hex !== undefined ? Number.parseInt(hex, 16) : Number(decimal);
+			const valid =
+				codePoint > 0 && codePoint <= 0x10ffff && !(codePoint >= 0xd800 && codePoint <= 0xdfff);
+			return valid ? String.fromCodePoint(codePoint) : "�";
+		},
+	);
 }

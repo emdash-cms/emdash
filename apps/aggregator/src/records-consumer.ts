@@ -3,7 +3,8 @@
  *
  * For each `RecordsJob` from the Records Queue:
  *
- *   1. `delete` operations short-circuit to a tombstone / hard-delete write.
+ *   1. `delete` operations check that the publisher's PDS no longer serves a
+ *      verifiable copy of the record, then write a tombstone / hard delete.
  *   2. `create` / `update` go through the verification pipeline:
  *      a. Resolve publisher's PDS endpoint + signing key (cached in
  *         `known_publishers`).
@@ -224,6 +225,15 @@ export async function processMessage(
 
 	if (job.operation === "delete") {
 		try {
+			if (await isRecordStillServed(job, deps)) {
+				console.warn("[aggregator] delete ignored: record still verifies at the PDS", {
+					did: job.did,
+					collection: job.collection,
+					rkey: job.rkey,
+				});
+				controller.ack();
+				return;
+			}
 			await applyDelete(deps.db, job, now());
 			controller.ack();
 		} catch (err) {
@@ -358,6 +368,24 @@ async function verifyAndIngest(job: RecordsJob, deps: ConsumerDeps): Promise<voi
 				job.collection,
 			);
 	}
+}
+
+/**
+ * A delete event is only a hint: the record is removed locally only once the
+ * publisher's PDS no longer serves a verifiable copy, checked against both
+ * cached and freshly resolved identity. Transient failures propagate so the
+ * delete is retried rather than applied.
+ */
+async function isRecordStillServed(job: RecordsJob, deps: ConsumerDeps): Promise<boolean> {
+	for (const refreshIdentity of [false, true]) {
+		try {
+			await resolveAndVerify(job, deps, refreshIdentity);
+			return true;
+		} catch (err) {
+			if (!(err instanceof PdsVerificationError) || isTransient(err.reason, err.status)) throw err;
+		}
+	}
+	return false;
 }
 
 async function resolveAndVerify(

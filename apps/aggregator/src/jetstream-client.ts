@@ -98,21 +98,19 @@ export function wrapAtcuteSubscription<E extends { kind: string }>(
 	// `inner.return()` to unblock a pending `next()` — `@mary-ext/event-iterator`
 	// drops its resolver on `return()` without invoking it (lib/index.ts:55-67),
 	// so a quiescent stream's pending `next()` Promise leaks. Racing against
-	// `closedSignal` lets the consumer wake regardless of the inner iterator's
+	// a close waiter lets the consumer wake regardless of the inner iterator's
 	// behaviour. The orphaned `it.next()` Promise is one of:
 	//   - resolved later when an event arrives (harmless, garbage-collected).
 	//   - leaked forever if Jetstream stays quiescent (no value held; only
 	//     the Promise object is GC-rooted by the inner iterator's #resolve).
-	let resolveClosed: (() => void) | null = null;
-	const closedSignal = new Promise<void>((resolve) => {
-		resolveClosed = resolve;
-	});
+	// Each waiter is removed once its read settles; a reaction attached to a
+	// single long-lived close promise would instead accumulate per event.
+	let closed = false;
+	const closeWaiters = new Set<(result: IteratorResult<E>) => void>();
 	const fireClosed = () => {
-		if (resolveClosed) {
-			const r = resolveClosed;
-			resolveClosed = null;
-			r();
-		}
+		closed = true;
+		for (const wake of closeWaiters) wake({ value: undefined, done: true });
+		closeWaiters.clear();
 	};
 
 	return {
@@ -133,10 +131,16 @@ export function wrapAtcuteSubscription<E extends { kind: string }>(
 			return {
 				async next(): Promise<IteratorResult<JetstreamCommitEvent>> {
 					for (;;) {
-						const result = await Promise.race([
-							it.next(),
-							closedSignal.then((): IteratorResult<E> => ({ value: undefined, done: true })),
-						]);
+						if (closed) return { value: undefined, done: true };
+						const { promise: closedRead, resolve: wake } =
+							Promise.withResolvers<IteratorResult<E>>();
+						closeWaiters.add(wake);
+						let result: IteratorResult<E>;
+						try {
+							result = await Promise.race([it.next(), closedRead]);
+						} finally {
+							closeWaiters.delete(wake);
+						}
 						if (result.done) return { value: undefined, done: true };
 						const event = result.value;
 						if (isCommitEvent(event)) {
