@@ -295,6 +295,10 @@ describe("Maintainer review status", () => {
 			files: [{ filename: ".github/scripts/test-plan.mjs", status: "removed" }],
 		},
 		{
+			change: "lists as many files as GitHub returns for a pull request",
+			files: Array.from({ length: 3000 }, (_, index) => `docs/${index}.md`),
+		},
+		{
 			change: "moves a workflow out of the workflows directory",
 			files: [
 				{

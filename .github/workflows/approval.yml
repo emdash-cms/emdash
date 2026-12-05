@@ -522,9 +522,14 @@ jobs:
               const hasApproved = login => login === opener || approved.has(login);
               const independentApprovers = [...approved].filter(login => !authors.has(login));
 
-              const privileged = files.some(file => isPrivileged(file, isDesign));
+              // GitHub lists at most 3,000 files in a pull request, so a list that
+              // reaches the cap may leave out a path that needs two approvals.
+              const filesIncomplete = files.length >= 3000;
+              const privileged = filesIncomplete || files.some(file => isPrivileged(file, isDesign));
               const required = privileged ? 2 : 1;
-              const category = privileged ? 'governance or privileged supply-chain' : 'normal';
+              const category = filesIncomplete
+                ? 'too many changed files to check, so treated as governance or privileged supply-chain'
+                : privileged ? 'governance or privileged supply-chain' : 'normal';
               const requirements = [];
               const requirement = (met, text) => requirements.push({ met, text });
               // Only people the pull request is waiting on are mentioned, so the comment
