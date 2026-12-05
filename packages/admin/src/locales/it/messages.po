@@ -168,7 +168,7 @@ msgstr "Il widget \"{0}\" verrà rimosso da questa area widget. Questa azione no
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
-msgstr ""
+msgstr "(modificato)"
 
 #: packages/admin/src/components/OptionalLabel.tsx:14
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:15
@@ -320,7 +320,7 @@ msgstr "{0, plural, one {# menu importato} other {# menu importati}}"
 #. placeholder {0}: result.menus.skipped
 #: packages/admin/src/components/WordPressImport.tsx:2331
 msgid "{0, plural, one {# menu skipped (already exists)} other {# menus skipped (already exist)}}"
-msgstr ""
+msgstr "{0, plural, one {# menu saltato (già esistente)} other {# menu saltati (già esistenti)}}"
 
 #. placeholder {0}: navMenus.length
 #: packages/admin/src/components/WordPressImport.tsx:1970
@@ -678,7 +678,7 @@ msgstr "{count, plural, one {# blocco} other {# blocchi}}"
 
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:60
 msgid "{count, plural, one {# comment thread on {label}} other {# comment threads on {label}}}"
-msgstr ""
+msgstr "{count, plural, one {# discussione sul campo {label}} other {# discussioni sul campo {label}}}"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:420
 msgid "{count, plural, one {# entry} other {# entries}}"
@@ -697,7 +697,7 @@ msgstr "{count, plural, one {# elemento} other {# elementi}}"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:149
 msgid "visualEditing.showMoreReplies"
-msgstr ""
+msgstr "{count, plural, one {Mostra # altra risposta} other {Mostra # altre risposte}}"
 
 #: packages/admin/src/components/WordPressImport.tsx:2210
 msgid "{current} of {total}"
@@ -743,7 +743,7 @@ msgstr "{hidden, plural, one {+# in più} other {+# in più}}"
 
 #: packages/admin/src/components/Dashboard.tsx:677
 msgid "{hiddenCount, plural, one {Show # more collection} other {Show # more collections}}"
-msgstr ""
+msgstr "{hiddenCount, plural, one {Mostra # altra collezione} other {Mostra # altre collezioni}}"
 
 #: packages/admin/src/components/revisions/RevisionList.tsx:392
 msgid "{hiddenCount, plural, one {Show # more} other {Show # more}}"
@@ -751,11 +751,11 @@ msgstr "{hiddenCount, plural, one {Mostra # in più} other {Mostra # in più}}"
 
 #: packages/admin/src/components/Dashboard.tsx:287
 msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
-msgstr ""
+msgstr "{hiddenRejectionCount, plural, one {Mostra # altro elemento} other {Mostra # altri elementi}}"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:950
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
-msgstr ""
+msgstr "{hiddenReplies, plural, one {# risposta} other {# risposte}}"
 
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:44
 msgid "{host} does not resolve to a public address"
@@ -1059,27 +1059,27 @@ msgstr "{selectedCount, plural, one {Spostare # elemento nel cestino? Potrai rip
 
 #: packages/admin/src/components/ContentList.tsx:627
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {Pubblicare # elemento?} other {Pubblicare # elementi?}}"
 
 #: packages/admin/src/components/ContentList.tsx:668
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {Impostare # elemento come bozza?} other {Impostare # elementi come bozza?}}"
 
 #: packages/admin/src/components/ContentList.tsx:633
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {La programmazione viene annullata e l'elemento viene pubblicato subito.} other {La programmazione viene annullata e gli elementi vengono pubblicati subito.}}"
 
 #: packages/admin/src/components/ContentList.tsx:674
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {La programmazione viene annullata. L'elemento non sarà visibile ai visitatori finché non lo pubblichi di nuovo.} other {La programmazione viene annullata. Gli elementi non saranno visibili ai visitatori finché non li pubblichi di nuovo.}}"
 
 #: packages/admin/src/components/ContentList.tsx:637
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {I visitatori lo vedranno subito.} other {I visitatori li vedranno subito.}}"
 
 #: packages/admin/src/components/ContentList.tsx:679
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {L'elemento non sarà visibile ai visitatori finché non lo pubblichi di nuovo.} other {Gli elementi non saranno visibili ai visitatori finché non li pubblichi di nuovo.}}"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:235
 msgid "{sent, plural, one {Emailed # user} other {Emailed # users}}"
@@ -1949,7 +1949,7 @@ msgstr "Admin"
 #: packages/admin/src/components/Sidebar.tsx:461
 msgctxt "navigation group"
 msgid "Admin"
-msgstr ""
+msgstr "Amministrazione"
 
 #: packages/admin/src/components/Sidebar.tsx:742
 msgid "Admin navigation"
@@ -2566,7 +2566,7 @@ msgstr "Autori"
 #: packages/admin/src/components/settings/transfer/labels.ts:8
 msgctxt "site transfer record kind: user accounts"
 msgid "Authors"
-msgstr ""
+msgstr "Autori"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:170
 msgid "Authors will be assigned to users on this site"
@@ -3580,7 +3580,7 @@ msgstr "Fai clic per copiare"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:134
 msgid "visualEditing.close"
-msgstr ""
+msgstr "Chiudi"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:275
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:328
@@ -3746,7 +3746,7 @@ msgstr "Parole chiave separate da virgole per la ricerca."
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.comment"
-msgstr ""
+msgstr "Commenta"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:98
 #: packages/admin/src/components/comments/CommentInbox.tsx:357
@@ -3762,20 +3762,20 @@ msgstr "Commento"
 #: packages/admin/src/components/PortableTextEditor.tsx:4014
 msgctxt "editorial comment"
 msgid "Comment"
-msgstr ""
+msgstr "Commenta"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1107
 msgid "Comment actions"
-msgstr ""
+msgstr "Azioni del commento"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:135
 msgid "visualEditing.commentDeleted"
-msgstr ""
+msgstr "Commento eliminato"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1163
 msgid "Comment deleted"
-msgstr ""
+msgstr "Commento eliminato"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:59
 msgid "Comment Detail"
@@ -3783,37 +3783,37 @@ msgstr "Dettagli del commento"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:294
 msgid "Comment not deleted"
-msgstr ""
+msgstr "Commento non eliminato"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:247
 #: packages/admin/src/components/editorial/useEditorialComments.ts:255
 #: packages/admin/src/components/editorial/useEditorialComments.ts:283
 msgid "Comment not saved"
-msgstr ""
+msgstr "Commento non salvato"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:117
 msgid "visualEditing.commentOnField"
-msgstr ""
+msgstr "Commenta il campo {field}"
 
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:49
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:50
 msgid "Comment on {label}"
-msgstr ""
+msgstr "Commenta il campo {label}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.commentOnSelection"
-msgstr ""
+msgstr "Commenta la selezione"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
-msgstr ""
+msgstr "Commenta invece l'intero campo."
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:116
 msgid "visualEditing.commentOnEntry"
-msgstr ""
+msgstr "Commenta questo elemento"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:35
 #: packages/admin/src/components/settings/transfer/labels.ts:89
@@ -3822,7 +3822,7 @@ msgstr "Reazioni ai commenti"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:842
 msgid "Comment thread"
-msgstr ""
+msgstr "Discussione"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:194
 #: packages/admin/src/components/ContentTypeEditor.tsx:702
@@ -3837,11 +3837,11 @@ msgstr "Commenti"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:513
 msgid "Comments couldn’t be loaded"
-msgstr ""
+msgstr "Impossibile caricare i commenti"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:514
 msgid "Comments couldn’t be refreshed"
-msgstr ""
+msgstr "Impossibile aggiornare i commenti"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:759
 msgid "Comments from logged-in CMS users are approved automatically"
@@ -3850,22 +3850,22 @@ msgstr "I commenti degli utenti che hanno effettuato l'accesso al CMS vengono ap
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.commentsOnField"
-msgstr ""
+msgstr "Commenti sul campo {field}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:122
 msgid "visualEditing.commentsOnFieldCount"
-msgstr ""
+msgstr "Commenti sul campo {field} (aperti: {count})"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.commentsOnEntry"
-msgstr ""
+msgstr "Commenti su questo elemento"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:118
 msgid "visualEditing.commentsOnEntryCount"
-msgstr ""
+msgstr "Commenti su questo elemento (aperti: {count})"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:642
 msgid "Comments with this status will appear here."
@@ -4032,7 +4032,7 @@ msgstr "Il contenuto è stato riportato a bozza"
 
 #: packages/admin/src/components/editor/LinkDestinationInput.tsx:353
 msgid "Content search is unavailable. Paste a URL instead."
-msgstr ""
+msgstr "La ricerca nei contenuti non è disponibile. Incolla invece un URL."
 
 #: packages/admin/src/components/editor/LinkDestinationInput.tsx:301
 msgid "Content search results"
@@ -4295,7 +4295,7 @@ msgstr "Impossibile caricare i campi dei crediti."
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:141
 msgid "visualEditing.commentsLoadFailedReload"
-msgstr ""
+msgstr "Impossibile caricare i commenti. Ricarica la pagina per riprovare."
 
 #: packages/admin/src/components/ContentPickerModal.tsx:280
 msgid "Couldn't load content."
@@ -4360,7 +4360,7 @@ msgstr "Impossibile salvare le impostazioni delle barre laterali"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:145
 msgid "visualEditing.commentActionFailed"
-msgstr ""
+msgstr "Impossibile salvare. Riprova."
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:368
 msgid "Couldn’t search bylines."
@@ -4964,7 +4964,7 @@ msgstr "Elimina le colonne"
 #: packages/admin/src/components/editorial/MarginComments.tsx:1003
 #: packages/admin/src/components/editorial/MarginComments.tsx:1128
 msgid "Delete comment"
-msgstr ""
+msgstr "Elimina il commento"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:461
 msgid "Delete Comment?"
@@ -5065,7 +5065,7 @@ msgstr "Elimina la tassonomia"
 #: packages/admin/src/components/editorial/MarginComments.tsx:986
 #: packages/admin/src/components/editorial/MarginComments.tsx:1137
 msgid "Delete thread"
-msgstr ""
+msgstr "Elimina la discussione"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:336
 #: packages/admin/src/components/editor/VideoNode.tsx:337
@@ -5092,11 +5092,11 @@ msgstr "Eliminazione completata: {name}"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.deletedUser"
-msgstr ""
+msgstr "Utente eliminato"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1059
 msgid "Deleted user"
-msgstr ""
+msgstr "Utente eliminato"
 
 #. placeholder {0}: taxonomyDef.label
 #: packages/admin/src/components/TaxonomyManager.tsx:1429
@@ -5228,7 +5228,7 @@ msgstr "Distruttivo"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:865
 msgid "Detached"
-msgstr ""
+msgstr "Scollegata"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1164
 #: packages/admin/src/components/MediaDetailPanel.tsx:1206
@@ -5585,7 +5585,7 @@ msgstr "Trascina per riordinare {0}"
 
 #: packages/admin/src/components/ContentTypeList.tsx:258
 msgid "Drag to set the default order in the sidebar."
-msgstr ""
+msgstr "Trascina per impostare l'ordine predefinito nella barra laterale."
 
 #: packages/admin/src/components/Widgets.tsx:781
 msgid "Drag widgets here to add them"
@@ -5764,7 +5764,7 @@ msgstr "Modifica la didascalia"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1154
 msgid "Edit comment"
-msgstr ""
+msgstr "Modifica il commento"
 
 #: packages/admin/src/router.tsx:1114
 msgid "Edit content"
@@ -6349,7 +6349,7 @@ msgstr "Inserisci il nome"
 
 #: packages/admin/src/components/ContentEditor.tsx:4328
 msgid "Enter plain text..."
-msgstr ""
+msgstr "Inserisci testo semplice..."
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:287
 msgid "Enter SMTP password"
@@ -6357,7 +6357,7 @@ msgstr "Inserisci la password SMTP"
 
 #: packages/admin/src/components/ContentEditor.tsx:4109
 msgid "Enter text..."
-msgstr ""
+msgstr "Inserisci testo..."
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:287
 msgid "Enter the code from your terminal"
@@ -6600,7 +6600,7 @@ msgstr "Impossibile aggiungere il termine agli elementi"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:121
 msgid "Failed to add the comment"
-msgstr ""
+msgstr "Impossibile aggiungere il commento"
 
 #: packages/admin/src/lib/api/import.ts:386
 msgid "Failed to analyze file"
@@ -6846,11 +6846,11 @@ msgstr "Impossibile eliminare il termine"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:180
 msgid "Failed to delete the comment"
-msgstr ""
+msgstr "Impossibile eliminare il commento"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:152
 msgid "Failed to delete the thread"
-msgstr ""
+msgstr "Impossibile eliminare la discussione"
 
 #: packages/admin/src/lib/api/widgets.ts:146
 msgid "Failed to delete widget"
@@ -6904,7 +6904,7 @@ msgstr "Impossibile duplicare il contenuto"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:166
 msgid "Failed to edit the comment"
-msgstr ""
+msgstr "Impossibile modificare il commento"
 
 #: packages/admin/src/lib/api/settings.ts:114
 msgid "Failed to email users"
@@ -7186,7 +7186,7 @@ msgstr "Impossibile recuperare i componenti widget"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:111
 msgid "Failed to find people to mention"
-msgstr ""
+msgstr "Impossibile trovare le persone da menzionare"
 
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:263
 msgid "Failed to generate preview"
@@ -7265,7 +7265,7 @@ msgstr "Impossibile caricare i profili dei crediti: {0}"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:95
 msgid "Failed to load comments"
-msgstr ""
+msgstr "Impossibile caricare i commenti"
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:203
 #: packages/admin/src/components/settings/EmailSettings.tsx:204
@@ -7449,7 +7449,7 @@ msgstr "Impossibile sostituire l'immagine multimediale"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:133
 msgid "Failed to reply"
-msgstr ""
+msgstr "Impossibile rispondere"
 
 #: packages/admin/src/router.tsx:755
 msgid "Failed to restore"
@@ -7606,7 +7606,7 @@ msgstr "Impossibile aggiornare la collezione"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:191
 msgid "Failed to update comment positions"
-msgstr ""
+msgstr "Impossibile aggiornare le posizioni dei commenti"
 
 #: packages/admin/src/lib/api/comments.ts:104
 msgid "Failed to update comment status"
@@ -7676,7 +7676,7 @@ msgstr "Impossibile aggiornare il termine"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:145
 msgid "Failed to update the thread"
-msgstr ""
+msgstr "Impossibile aggiornare la discussione"
 
 #: packages/admin/src/lib/api/users.ts:112
 msgid "Failed to update user"
@@ -8099,7 +8099,7 @@ msgstr "Pubblicazione {countdown}"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:833
 msgid "Go to block"
-msgstr ""
+msgstr "Vai al blocco"
 
 #: packages/admin/src/components/WordPressImport.tsx:2527
 #: packages/admin/src/router.tsx:4197
@@ -8112,7 +8112,7 @@ msgstr "Vai all'accesso"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:834
 msgid "Go to text"
-msgstr ""
+msgstr "Vai al testo"
 
 #: packages/admin/src/components/BlocksField.tsx:1028
 msgid "Go to the next problem"
@@ -8267,7 +8267,7 @@ msgstr "Nascosto ai motori di ricerca finché non consenti l'indicizzazione"
 #: packages/admin/src/components/ContentEditor.tsx:3074
 #: packages/admin/src/components/ContentEditor.tsx:3075
 msgid "Hide comments"
-msgstr ""
+msgstr "Nascondi i commenti"
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:119
 msgid "Hide earlier entries"
@@ -8284,7 +8284,7 @@ msgstr "Nascondi ai motori di ricerca"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:489
 msgid "Hide resolved"
-msgstr ""
+msgstr "Nascondi risolte"
 
 #: packages/admin/src/components/SettingsPanelToggle.tsx:222
 msgid "Hide settings"
@@ -8965,7 +8965,7 @@ msgstr "Riquadro isolato"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:564
 msgid "It can once someone who may edit the entry saves it."
-msgstr ""
+msgstr "Potrà riceverli dopo che un utente con il permesso di modifica avrà salvato l'elemento."
 
 #: packages/admin/src/components/ContentEditor.tsx:3178
 msgid "It has formatting this editor can’t keep."
@@ -9807,7 +9807,7 @@ msgstr "Numero massimo di blocchi"
 
 #: packages/admin/src/components/FieldEditor.tsx:1239
 msgid "Maximum characters"
-msgstr ""
+msgstr "Numero massimo di caratteri"
 
 #: packages/admin/src/components/Widgets.tsx:163
 msgid "Maximum tags"
@@ -10041,7 +10041,7 @@ msgstr "Numero minimo di blocchi"
 
 #: packages/admin/src/components/FieldEditor.tsx:1229
 msgid "Minimum characters"
-msgstr ""
+msgstr "Numero minimo di caratteri"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:617
 msgid "Minor section heading"
@@ -10085,7 +10085,7 @@ msgstr "Archivi mensili/annuali"
 
 #: packages/admin/src/components/Dashboard.tsx:442
 msgid "More"
-msgstr ""
+msgstr "Altro"
 
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: section.title
@@ -10445,7 +10445,7 @@ msgstr "Nuovo dominio"
 
 #: packages/admin/src/components/Dashboard.tsx:450
 msgid "New entry"
-msgstr ""
+msgstr "Nuovo elemento"
 
 #: packages/admin/src/routes/byline-schema.tsx:216
 msgid "New field"
@@ -10694,7 +10694,7 @@ msgstr "Nessun utente EmDash trovato"
 
 #: packages/admin/src/components/Dashboard.tsx:658
 msgid "No entries"
-msgstr ""
+msgstr "Nessun elemento"
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:66
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:85
@@ -10855,7 +10855,7 @@ msgstr "Nessuna moderazione (approva tutto automaticamente)"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.noOpenComments"
-msgstr ""
+msgstr "Nessun commento aperto"
 
 #: packages/admin/src/components/MenuEditor.tsx:482
 msgid "No parent (top level)"
@@ -11114,12 +11114,12 @@ msgstr "Attivato"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:139
 msgid "visualEditing.onField"
-msgstr ""
+msgstr "Sul campo {field}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:140
 msgid "visualEditing.onBlock"
-msgstr ""
+msgstr "Su un blocco"
 
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:192
 msgid "On Cloudflare Workers, the check can fail because a Worker may be unable to reach its own domain. Open the new address in your browser and confirm it stays on that address and shows this site before choosing to use it anyway."
@@ -11368,7 +11368,7 @@ msgstr "Sostituisce il titolo della pagina nei risultati dei motori di ricerca"
 
 #: packages/admin/src/components/Dashboard.tsx:541
 msgid "Overview"
-msgstr ""
+msgstr "Panoramica"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1201
 #: packages/admin/src/lib/editor-sections.ts:33
@@ -11602,7 +11602,7 @@ msgstr "Persone mostrate pubblicamente in questo contenuto."
 
 #: packages/admin/src/components/editorial/mentions.tsx:313
 msgid "People to mention"
-msgstr ""
+msgstr "Persone da menzionare"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:128
 msgid "Per page"
@@ -12704,7 +12704,7 @@ msgstr "Rinomina o elimina questa cartella."
 #: packages/admin/src/components/editorial/MarginComments.tsx:905
 #: packages/admin/src/components/editorial/MarginComments.tsx:906
 msgid "Reopen"
-msgstr ""
+msgstr "Riapri"
 
 #: packages/admin/src/components/ContentTypeList.tsx:213
 msgid "Reorder"
@@ -12836,16 +12836,16 @@ msgstr "Sostituzione dell'originale in corso…"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:132
 msgid "visualEditing.reply"
-msgstr ""
+msgstr "Rispondi"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:960
 #: packages/admin/src/components/editorial/MarginComments.tsx:966
 msgid "Reply"
-msgstr ""
+msgstr "Rispondi"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:963
 msgid "Reply to reopen"
-msgstr ""
+msgstr "Rispondi per riaprire"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:120
 msgid "Reply to:"
@@ -12980,12 +12980,12 @@ msgstr "Ridimensiona il pannello delle impostazioni"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:133
 msgid "visualEditing.resolve"
-msgstr ""
+msgstr "Risolvi"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:905
 #: packages/admin/src/components/editorial/MarginComments.tsx:906
 msgid "Resolve"
-msgstr ""
+msgstr "Risolvi"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:492
 msgid "Resolve the blockers to continue."
@@ -12993,7 +12993,7 @@ msgstr "Risolvi i problemi bloccanti per continuare."
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:866
 msgid "Resolved"
-msgstr ""
+msgstr "Risolta"
 
 #: packages/admin/src/components/RegistryPluginIdentity.tsx:100
 msgid "Resolving publisher handle..."
@@ -13887,7 +13887,7 @@ msgstr "Seleziona"
 #: packages/admin/src/components/FieldEditor.tsx:1706
 msgctxt "field type"
 msgid "Select"
-msgstr ""
+msgstr "Selezione"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
 #: packages/admin/src/components/ContentEditor.tsx:5417
@@ -14018,17 +14018,17 @@ msgstr "Seleziona tabella"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:562
 msgid "Select text and press Comment, or comment on the whole entry."
-msgstr ""
+msgstr "Seleziona del testo e premi Commenta, oppure commenta l'intero elemento."
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:161
 msgid "visualEditing.selectionOneParagraph"
-msgstr ""
+msgstr "Seleziona del testo all'interno di un solo paragrafo per commentarlo"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
 #: packages/admin/src/components/editorial/useEditorialComments.ts:567
 msgid "Select text within one paragraph to comment on it"
-msgstr ""
+msgstr "Seleziona del testo all'interno di un solo paragrafo per commentarlo"
 
 #: packages/admin/src/components/ContentList.tsx:724
 msgid "Select up to 50 posts at a time."
@@ -14078,7 +14078,7 @@ msgstr "Selezione"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:3938
 msgid "Selection actions"
-msgstr ""
+msgstr "Azioni sulla selezione"
 
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:219
@@ -14310,7 +14310,7 @@ msgstr "Mostra modifiche"
 #: packages/admin/src/components/ContentEditor.tsx:3075
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:71
 msgid "Show comments"
-msgstr ""
+msgstr "Mostra i commenti"
 
 #: packages/admin/src/components/Widgets.tsx:162
 msgid "Show count"
@@ -14334,7 +14334,7 @@ msgstr "Mostra il numero di articoli"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:489
 msgid "Show resolved"
-msgstr ""
+msgstr "Mostra risolte"
 
 #: packages/admin/src/components/SettingsPanelToggle.tsx:222
 msgid "Show settings"
@@ -15180,21 +15180,21 @@ msgstr "Formattazione del testo"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:569
 msgid "Text here can’t take a comment"
-msgstr ""
+msgstr "Questo testo non può ricevere commenti"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.selectionUnsupported"
-msgstr ""
+msgstr "Questo testo non può ricevere commenti. Commenta invece l'intero campo."
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:157
 msgid "visualEditing.selectionTooLong"
-msgstr ""
+msgstr "La selezione è troppo lunga per essere commentata"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:561
 msgid "That selection is too long to comment on"
-msgstr ""
+msgstr "La selezione è troppo lunga per essere commentata"
 
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:42
 msgid "That time does not exist in your time zone"
@@ -15509,7 +15509,7 @@ msgstr "Il plugin non ha salvato queste modifiche. Controllale prima di aggiorna
 
 #: packages/admin/src/components/ContentEditor.tsx:2862
 msgid "The plugin proposed a value this editor can't load."
-msgstr ""
+msgstr "Il plugin ha proposto un valore che questo editor non può caricare."
 
 #: packages/admin/src/components/ContentEditor.tsx:2867
 msgid "The plugin result has formatting this editor can't show, so it wasn't applied."
@@ -15685,7 +15685,7 @@ msgstr "Questi elementi sono protetti da password in WordPress. EmDash non suppo
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:518
 msgid "These may not be the latest comments."
-msgstr ""
+msgstr "Questi potrebbero non essere i commenti più recenti."
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:295
 msgid "These tools remain disabled after installation until you explicitly enable agent access."
@@ -15701,12 +15701,12 @@ msgstr "Verranno rimossi anche:"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:563
 msgid "This block can’t take a comment yet"
-msgstr ""
+msgstr "Questo blocco non può ancora ricevere commenti"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.selectionUnkeyed"
-msgstr ""
+msgstr "Questo blocco non può ancora ricevere commenti. Salva l'elemento, poi riprova."
 
 #: packages/admin/src/components/BlocksField.tsx:1784
 msgid "This block cannot be edited because its stored definition is unavailable."
@@ -15781,7 +15781,7 @@ msgstr "Questo giorno non è stato caricato. L'intervallo contiene più elementi
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:987
 msgid "This deletes the thread and every reply in it. This action cannot be undone."
-msgstr ""
+msgstr "Verranno eliminate la discussione e tutte le sue risposte. L'operazione è irreversibile."
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:458
 msgid "This device is requesting permission to use:"
@@ -15936,7 +15936,7 @@ msgstr "Questo non è il pacchetto con cui è stata avviata l'importazione. Sele
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1004
 msgid "This is the thread's only comment, so deleting it deletes the thread too. This action cannot be undone."
-msgstr ""
+msgstr "È l'unico commento della discussione: eliminandolo verrà eliminata anche la discussione. L'operazione è irreversibile."
 
 #: packages/admin/src/components/editor/LinkDestinationInput.tsx:347
 msgid "This link can't be used. Enter a web address, such as https://example.com."
@@ -16191,7 +16191,7 @@ msgstr "Riflessioni, tutorial e altro"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:266
 msgid "Thread not updated"
-msgstr ""
+msgstr "Discussione non aggiornata"
 
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:214
 msgid "Time"
@@ -16614,12 +16614,12 @@ msgstr "Ruolo sconosciuto"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:137
 msgid "visualEditing.unknownUser"
-msgstr ""
+msgstr "Utente sconosciuto"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1055
 #: packages/admin/src/components/editorial/mentions.tsx:140
 msgid "Unknown user"
-msgstr ""
+msgstr "Utente sconosciuto"
 
 #: packages/admin/src/routes/bylines.tsx:93
 msgid "Unlinked"
@@ -16638,7 +16638,7 @@ msgstr "Passkey senza nome"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:138
 msgid "visualEditing.unnamedUser"
-msgstr ""
+msgstr "Utente senza nome"
 
 #: packages/admin/src/components/ContentList.tsx:1138
 #: packages/admin/src/components/ContentList.tsx:1145
@@ -16654,15 +16654,15 @@ msgstr "Utente senza nome"
 #: packages/admin/src/components/ContentSettingsPanel.tsx:534
 #: packages/admin/src/components/ContentSettingsPanel.tsx:535
 msgid "Unpublish"
-msgstr ""
+msgstr "Ritira dalla pubblicazione"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:527
 msgid "Unpublish {itemLabel}"
-msgstr "Annulla la pubblicazione di {itemLabel}"
+msgstr "Ritira {itemLabel} dalla pubblicazione"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:532
 msgid "Unpublish {itemLabel}?"
-msgstr ""
+msgstr "Ritirare {itemLabel} dalla pubblicazione?"
 
 #: packages/admin/src/router.tsx:2017
 msgid "Unpublished"
@@ -17356,7 +17356,7 @@ msgstr "I visitatori vedranno queste modifiche immediatamente."
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:533
 msgid "Visitors won't see it until you publish it again. It stays as a draft."
-msgstr ""
+msgstr "L'elemento non sarà visibile ai visitatori finché non lo pubblichi di nuovo. Resta come bozza."
 
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:58
 msgid "Vue"
@@ -17515,7 +17515,7 @@ msgstr "Quali tipi di contenuto possono usare questa tassonomia"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:106
 msgid "Whole entry"
-msgstr ""
+msgstr "Tutto l'elemento"
 
 #: packages/admin/src/components/FieldEditor.tsx:676
 msgid "Whole number"
@@ -17640,7 +17640,7 @@ msgstr "Senza un fornitore email, i link di invito devono essere condivisi manua
 
 #: packages/admin/src/components/WordPressImport.tsx:237
 msgid "WordPress did not approve the connection, or the approval expired."
-msgstr ""
+msgstr "WordPress non ha approvato la connessione, oppure l'approvazione è scaduta."
 
 #: packages/admin/src/components/WordPressImport.tsx:1549
 msgid "WordPress Username"
@@ -17658,13 +17658,13 @@ msgstr "Operazione in corso…"
 #: packages/admin/src/components/editorial/MarginComments.tsx:661
 #: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.newComment"
-msgstr ""
+msgstr "Scrivi un commento"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:964
 #: packages/admin/src/locales/server.ts:131
 msgid "visualEditing.writeReply"
-msgstr ""
+msgstr "Scrivi una risposta"
 
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:60
 msgid "Write CSS…"
@@ -17727,7 +17727,7 @@ msgstr "Yoast/RankMath"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:640
 msgid "You"
-msgstr ""
+msgstr "Tu"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:298
 msgid "You can close this page and return to your terminal."
@@ -17743,7 +17743,7 @@ msgstr "Puoi gestire contenuti, media, menu e tassonomie."
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:384
 msgid "You can now authorize."
-msgstr ""
+msgstr "Ora puoi autorizzare."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:525
 msgid "You can still edit the fixed fields above. Saving will not touch any stored custom-field values."
