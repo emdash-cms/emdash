@@ -5,6 +5,14 @@ export class BodyTooLargeError extends Error {
 	}
 }
 
+async function refuseDeclaredLength(message: Request | Response, limit: number): Promise<void> {
+	const declared = Number(message.headers.get("Content-Length"));
+	if (Number.isFinite(declared) && declared > limit) {
+		await message.body?.cancel().catch(() => undefined);
+		throw new BodyTooLargeError(limit);
+	}
+}
+
 /**
  * Reads a request or response body into memory, throwing `BodyTooLargeError`
  * and cancelling the stream as soon as more than `limit` bytes arrive. A
@@ -14,11 +22,7 @@ export async function readBodyWithLimit(
 	message: Request | Response,
 	limit: number,
 ): Promise<Uint8Array<ArrayBuffer>> {
-	const declared = Number(message.headers.get("Content-Length"));
-	if (Number.isFinite(declared) && declared > limit) {
-		await message.body?.cancel().catch(() => undefined);
-		throw new BodyTooLargeError(limit);
-	}
+	await refuseDeclaredLength(message, limit);
 	if (!message.body) return new Uint8Array();
 
 	const reader = message.body.getReader();
@@ -54,16 +58,38 @@ const FORM_DATA_OVERHEAD_BYTES = 64 * 1024;
 /**
  * Parses a form request whose file content may total at most `maxFileBytes`,
  * throwing `BodyTooLargeError` once the body grows past that plus a fixed
- * allowance for multipart framing.
+ * allowance for multipart framing. The body is counted as it streams into the
+ * parser rather than buffered first.
  */
 export async function readFormDataWithLimit(
 	request: Request,
 	maxFileBytes: number,
 ): Promise<FormData> {
-	const bytes = await readBodyWithLimit(request, maxFileBytes + FORM_DATA_OVERHEAD_BYTES);
+	const limit = maxFileBytes + FORM_DATA_OVERHEAD_BYTES;
+	await refuseDeclaredLength(request, limit);
 	const contentType = request.headers.get("Content-Type");
-	return new Response(
-		bytes,
-		contentType ? { headers: { "Content-Type": contentType } } : {},
-	).formData();
+	const init = contentType ? { headers: { "Content-Type": contentType } } : {};
+	if (!request.body) return new Response(null, init).formData();
+
+	let total = 0;
+	let exceeded: BodyTooLargeError | undefined;
+	const counted = request.body.pipeThrough(
+		new TransformStream<Uint8Array, Uint8Array>({
+			transform(chunk, controller) {
+				total += chunk.byteLength;
+				if (total > limit) {
+					exceeded = new BodyTooLargeError(limit);
+					controller.error(exceeded);
+					return;
+				}
+				controller.enqueue(chunk);
+			},
+		}),
+	);
+	try {
+		return await new Response(counted, init).formData();
+	} catch (error) {
+		// Runtimes differ in whether formData() rejects with the stream's error.
+		throw exceeded ?? error;
+	}
 }
