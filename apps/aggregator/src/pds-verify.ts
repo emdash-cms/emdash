@@ -175,6 +175,16 @@ async function fetchCarWithin(
 		// them queryable separately.
 		throw new PdsVerificationError("RECORD_NOT_FOUND", `PDS returned 404 for ${url}`, 404);
 	}
+	if (response.status === 400) {
+		const error = await readXrpcErrorName(response, signal, abortedError);
+		if (error !== undefined && XRPC_NOT_FOUND_ERRORS.has(error)) {
+			throw new PdsVerificationError(
+				"RECORD_NOT_FOUND",
+				`PDS returned 400 ${error} for ${url}`,
+				400,
+			);
+		}
+	}
 	if (!response.ok) {
 		throw new PdsVerificationError(
 			"PDS_HTTP_ERROR",
@@ -186,6 +196,41 @@ async function fetchCarWithin(
 	// Buffer the body up to the size limit. Don't trust Content-Length; a
 	// hostile or buggy PDS could under-report and stream more bytes than
 	// advertised.
+	return await readBody(response, maxBytes, signal, abortedError);
+}
+
+/** atproto PDSes answer `sync.getRecord` for a missing record or repo with
+ * HTTP 400 and one of these XRPC error names rather than a 404. */
+const XRPC_NOT_FOUND_ERRORS: ReadonlySet<string> = new Set(["RecordNotFound", "RepoNotFound"]);
+const MAX_XRPC_ERROR_BYTES = 4096;
+
+async function readXrpcErrorName(
+	response: Response,
+	signal: AbortSignal,
+	abortedError: (cause?: unknown) => PdsVerificationError,
+): Promise<string | undefined> {
+	let body: Uint8Array;
+	try {
+		body = await readBody(response, MAX_XRPC_ERROR_BYTES, signal, abortedError);
+	} catch (err) {
+		if (err instanceof PdsVerificationError && err.reason === "PDS_NETWORK_ERROR") throw err;
+		return undefined;
+	}
+	try {
+		const parsed: unknown = JSON.parse(new TextDecoder().decode(body));
+		if (typeof parsed !== "object" || parsed === null || !("error" in parsed)) return undefined;
+		return typeof parsed.error === "string" ? parsed.error : undefined;
+	} catch {
+		return undefined;
+	}
+}
+
+async function readBody(
+	response: Response,
+	maxBytes: number,
+	signal: AbortSignal,
+	abortedError: (cause?: unknown) => PdsVerificationError,
+): Promise<Uint8Array> {
 	const reader = response.body?.getReader();
 	if (!reader) {
 		throw new PdsVerificationError("INVALID_PROOF", "PDS response body is null");

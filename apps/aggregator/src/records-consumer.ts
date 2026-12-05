@@ -37,6 +37,12 @@
 
 import { safeParse } from "@atcute/lexicons/validations";
 import {
+	DocumentNotFoundError,
+	FailedDocumentResolutionError,
+	ImproperDidError,
+	UnsupportedDidMethodError,
+} from "@atcute/identity-resolver";
+import {
 	NSID,
 	PackageProfile,
 	PackageProfileExtension,
@@ -127,6 +133,29 @@ export class MissingDependencyError extends Error {
 
 class IdentityResolutionError extends Error {
 	override readonly name = "IdentityResolutionError";
+	constructor(
+		message: string,
+		/** The DID has no document at all, as opposed to a resolver outage. */
+		readonly didNotFound: boolean,
+	) {
+		super(message);
+	}
+}
+
+function isDidNotFound(err: unknown): boolean {
+	if (
+		err instanceof DocumentNotFoundError ||
+		err instanceof UnsupportedDidMethodError ||
+		err instanceof ImproperDidError
+	) {
+		return true;
+	}
+	// The PLC directory answers 410 Gone for a tombstoned DID.
+	return (
+		err instanceof FailedDocumentResolutionError &&
+		isPlainObject(err.cause) &&
+		err.cause["status"] === 410
+	);
 }
 
 /** Thrown by writers and structural checks. Carries the reason for the
@@ -372,21 +401,37 @@ async function verifyAndIngest(job: RecordsJob, deps: ConsumerDeps): Promise<voi
 
 /**
  * A delete event is only a hint: the record is removed locally only once the
- * publisher's PDS no longer serves a verifiable copy, checked against both
- * cached and freshly resolved identity. Transient failures propagate so the
- * delete is retried rather than applied.
+ * publisher's PDS definitely no longer has it, or the publisher's DID no
+ * longer resolves at all. Any other failure propagates so the delete is
+ * retried rather than applied. A permanent failure with the cached identity
+ * is re-checked with a freshly resolved one, since the publisher may have
+ * moved PDS or rotated keys.
  */
 async function isRecordStillServed(job: RecordsJob, deps: ConsumerDeps): Promise<boolean> {
-	for (const refreshIdentity of [false, true]) {
-		try {
-			await resolveAndVerify(job, deps, refreshIdentity);
-			return true;
-		} catch (err) {
-			if (!(err instanceof PdsVerificationError) || isTransient(err.reason, err.status)) throw err;
-		}
+	try {
+		await resolveAndVerify(job, deps, false);
+		return true;
+	} catch (err) {
+		if (err instanceof IdentityResolutionError && err.didNotFound) return false;
+		if (!(err instanceof PdsVerificationError) || isTransient(err.reason, err.status)) throw err;
 	}
-	return false;
+	try {
+		await resolveAndVerify(job, deps, true);
+		return true;
+	} catch (err) {
+		if (err instanceof IdentityResolutionError && err.didNotFound) return false;
+		if (err instanceof PdsVerificationError && RECORD_ABSENT_REASONS.has(err.reason)) {
+			return false;
+		}
+		throw err;
+	}
 }
+
+/** Failures that mean the PDS does not hold a verifiable copy of the record. */
+const RECORD_ABSENT_REASONS: ReadonlySet<VerificationFailureReason> = new Set([
+	"RECORD_NOT_FOUND",
+	"INVALID_PROOF",
+]);
 
 async function resolveAndVerify(
 	job: RecordsJob,
@@ -401,6 +446,7 @@ async function resolveAndVerify(
 	} catch (err) {
 		throw new IdentityResolutionError(
 			`could not resolve ${job.did}: ${err instanceof Error ? err.message : String(err)}`,
+			isDidNotFound(err),
 		);
 	}
 	const verifyFn = deps.verify ?? fetchAndVerifyRecord;
