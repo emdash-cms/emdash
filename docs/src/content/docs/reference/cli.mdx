@@ -779,7 +779,9 @@ npx emdash export-seed --with-content=all --media-base-url=https://example.com >
 
 The site must serve its media from `/_emdash/api/media/file/` under that URL while the seed is applied, and the URL must not point at `localhost` or a private network address, which `emdash seed` refuses to download from. Without `--media-base-url`, `$media` URLs are site-relative paths that `emdash seed` skips, leaving the fields empty, and the export prints a warning on stderr.
 
-Image and file fields, and image sub-fields of repeaters, are exported as `$media` references. Images inside Portable Text fields keep their stored media ID and URL, which do not resolve on a different site.
+Image and file fields, image sub-fields of repeaters, and images inside Portable Text fields (including galleries) are exported as `$media` references when their media ID exists in the source database. Stored image and file values nested in content blocks, JSON, or repeater values are also converted when they include a `provider` and a known media ID.
+
+Unknown media IDs, nested stored values without a `provider`, media URL strings (including plugin media picker values), and asset references in video or plugin blocks are left unchanged. These values may still point at the source site and need to be updated for the destination site.
 
 ### `emdash secrets`
 
