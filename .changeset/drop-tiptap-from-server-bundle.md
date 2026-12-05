@@ -2,4 +2,4 @@
 "emdash": patch
 ---
 
-Removes `@tiptap/core` and `@emdash-cms/admin/internal/portable-text` from server bundles that do not use the Portable Text editor extensions. Server runtime code now uses core's mark-safety helper instead of importing the admin editor entry, and the TipTap identity extensions are marked pure for tree-shaking.
+Reduces server bundle size for sites that do not use the inline Portable Text editor or co-editing by keeping TipTap and ProseMirror out of the server build (for example, the Cloudflare blog template shrinks by about 240 KiB gzipped).
