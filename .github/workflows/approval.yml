@@ -197,9 +197,11 @@ jobs:
                 .every(line => /^[+-]\|/.test(line));
 
             const isPrivileged = (file, isDesign) =>
-              privilegedPaths.some(pattern => pattern.test(file.filename)) &&
+              [file.filename, file.previous_filename].some(path =>
+                path && privilegedPaths.some(pattern => pattern.test(path))
+              ) &&
               !staysReadOnly(file) &&
-              !(isDesign && file.filename === proposalIndex && onlyChangesIndexRows(file));
+              !(isDesign && file.filename === proposalIndex && !file.previous_filename && onlyChangesIndexRows(file));
 
             const handles = text =>
               [...text.matchAll(/\(@([a-z\d-]+)\)/gi)].map(match => match[1].toLowerCase());

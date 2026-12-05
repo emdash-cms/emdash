@@ -295,6 +295,16 @@ describe("Maintainer review status", () => {
 			files: [{ filename: ".github/scripts/test-plan.mjs", status: "removed" }],
 		},
 		{
+			change: "moves a workflow out of the workflows directory",
+			files: [
+				{
+					filename: "archive/release.yml",
+					previous_filename: ".github/workflows/release.yml",
+					status: "renamed",
+				},
+			],
+		},
+		{
 			change: "removes a permission scope from a read-only workflow",
 			files: [workflowEdit(".github/workflows/env-types.yml", "-  contents: read")],
 		},
@@ -563,6 +573,21 @@ describe("Design pull request review status", () => {
 					filename: "proposals/README.md",
 					patch: "@@ -1 +1 @@\n-An RFC requires:\n+An RFC needs:",
 				},
+			],
+			proposals: { "proposals/example.md": plan },
+		});
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-review");
+		assert.ok(test.state.checks[0].output.summary.includes("❌ 2 human Maintainer approvals"));
+	});
+
+	it("needs two approvals when a design PR renames a file to the proposal index", async () => {
+		const plan = "---\ntype: feature-plan\nauthors:\n  - Name (@contributor)\n---\n";
+		const test = design({
+			reviews: [review("maintainer-one")],
+			files: [
+				"proposals/example.md",
+				{ ...indexRow, previous_filename: "MAINTAINING.md", status: "renamed" },
 			],
 			proposals: { "proposals/example.md": plan },
 		});
