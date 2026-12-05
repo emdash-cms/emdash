@@ -339,7 +339,7 @@ export interface MediaUsageWorkRetryResponse {
 }
 
 export interface MediaUsageActivationStatus {
-	state: "expanded" | "activating" | "active";
+	state: "expanded" | "activating" | "active" | "deactivating";
 	collectionCursor: string | null;
 	attemptCount: number;
 	drainConfirmedAt: string | null;
@@ -351,13 +351,49 @@ export interface MediaUsageActivationStatus {
 }
 
 export interface MediaUsageActivationAdvanceInput {
-	writersDrained: true;
+	/**
+	 * Confirms writes have already stopped, so setup starts at once. Without it, setup pauses saves
+	 * and waits for saves under way to finish.
+	 */
+	writersDrained?: true;
 }
 
 export interface MediaUsageActivationAdvanceResponse {
 	outcome: "activating" | "active";
 	processedCollections: number;
 	activation: MediaUsageActivationStatus;
+}
+
+/** A stored indexing or cleanup failure */
+export interface MediaUsageStoredError {
+	code: string;
+	occurredAt: string;
+	retryAt: string | null;
+}
+
+/** One collection's media usage indexing state */
+export interface MediaUsageCollectionStatus {
+	slug: string;
+	entries: number;
+	indexed: number;
+	state: "ready" | "indexing" | "waiting" | "failed";
+	completedAt: string | null;
+	error: MediaUsageStoredError | null;
+}
+
+/** A deleted collection whose media usage records are still being removed */
+export interface MediaUsageDeletedCollectionStatus {
+	collectionId: string;
+	slug: string;
+	state: "cleaning" | "failed";
+	error: MediaUsageStoredError | null;
+}
+
+/** Per-collection media usage status; the collection lists are empty unless tracking is on */
+export interface MediaUsageStatusResponse {
+	collections: MediaUsageCollectionStatus[];
+	deletedCollections: MediaUsageDeletedCollectionStatus[];
+	lastFailure: { code: string; occurredAt: string; errorId: string } | null;
 }
 
 export type MediaUsageCollectionDeletionState = "pending" | "retry" | "leased" | "failed";
@@ -1271,6 +1307,32 @@ export class EmDashClient {
 			"/admin/media-usage/activation",
 			input,
 		);
+	}
+
+	/** Read each collection's media usage indexing state and the last failed step */
+	async mediaGetUsageStatus(): Promise<MediaUsageStatusResponse> {
+		return this.request<MediaUsageStatusResponse>("GET", "/admin/media-usage/status");
+	}
+
+	/** Re-check every entry in a collection */
+	async mediaReindexUsageCollection(slug: string): Promise<{ slug: string }> {
+		return this.request<{ slug: string }>(
+			"POST",
+			`/admin/media-usage/collections/${encodeURIComponent(slug)}/reindex`,
+		);
+	}
+
+	/** Re-check a collection that needs attention and clear the last failed step */
+	async mediaRetryUsageCollection(slug: string): Promise<{ slug: string }> {
+		return this.request<{ slug: string }>(
+			"POST",
+			`/admin/media-usage/collections/${encodeURIComponent(slug)}/retry`,
+		);
+	}
+
+	/** Start turning media usage tracking off; maintenance steps remove the records */
+	async mediaTurnOffUsageTracking(): Promise<MediaUsageActivationStatus> {
+		return this.request<MediaUsageActivationStatus>("POST", "/admin/media-usage/deactivation");
 	}
 
 	/** List a bounded page of durable media usage entry work */

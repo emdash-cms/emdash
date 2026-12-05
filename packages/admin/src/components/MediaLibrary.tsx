@@ -244,6 +244,7 @@ export function MediaLibrary({
 	const setupProgress = progressQuery.data;
 	const setupIncomplete =
 		setupStatus &&
+		setupStatus.state !== "deactivating" &&
 		(setupStatus.state !== "active" ||
 			progressQuery.isError ||
 			(progressQuery.isSuccess && setupProgress?.status !== "ready"));

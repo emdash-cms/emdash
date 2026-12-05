@@ -5,6 +5,10 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { injectCoreRoutes } from "../../../src/astro/integration/routes.js";
 import { GET, POST } from "../../../src/astro/routes/api/admin/media-usage/activation.js";
 import {
+	readMediaUsageStepFailure,
+	recordMediaUsageStepFailure,
+} from "../../../src/media/usage/step-failure.js";
+import {
 	setupForDialectWithCollections,
 	teardownForDialect,
 	type DialectTestContext,
@@ -155,9 +159,9 @@ describe("admin media usage activation status route", () => {
 		);
 	});
 
-	it("requires both literal confirmations without mutating activation state", async () => {
+	it("rejects a false or extended confirmation without mutating activation state", async () => {
 		const before = await activationRow();
-		for (const body of [{}, { writersDrained: false }, { writersDrained: true, extra: true }]) {
+		for (const body of [{ writersDrained: false }, { writersDrained: true, extra: true }]) {
 			await expectError(
 				await POST(routeContext(activationPost(body), Role.ADMIN)),
 				400,
@@ -165,6 +169,31 @@ describe("admin media usage activation status route", () => {
 			);
 			expect(await activationRow()).toEqual(before);
 		}
+	});
+
+	it("pauses saves without preparing collections when writers aren't confirmed drained", async () => {
+		const response = await POST(routeContext(activationPost({}), Role.ADMIN));
+
+		expect(response.status).toBe(200);
+		expect(await response.json()).toEqual({
+			success: true,
+			data: {
+				outcome: "activating",
+				processedCollections: 0,
+				activation: expect.objectContaining({ state: "activating", collectionCursor: null }),
+			},
+		});
+		const row = await activationRow();
+		expect(Date.parse(row?.drain_confirmed_at ?? "")).toBeGreaterThan(Date.now());
+	});
+
+	it("clears an earlier failure once tracking starts turning on", async () => {
+		await recordMediaUsageStepFailure(ctx!.db, "MEDIA_USAGE_ACTIVATION_ADVANCE_ERROR");
+
+		const response = await POST(routeContext(activationPost({}), Role.ADMIN));
+
+		expect(response.status).toBe(200);
+		expect(await readMediaUsageStepFailure(ctx!.db)).toBeNull();
 	});
 
 	it("advances exactly one collection per confirmed request and is idempotent when active", async () => {
@@ -258,9 +287,14 @@ describe("admin media usage activation status route", () => {
 			error: {
 				code: "MEDIA_USAGE_ACTIVATION_ADVANCE_ERROR",
 				message: expect.any(String),
+				details: { errorId: expect.any(String) },
 			},
 		});
 		expect(JSON.stringify(body)).not.toContain("ec_page");
+		expect(await readMediaUsageStepFailure(ctx!.db)).toMatchObject({
+			code: "MEDIA_USAGE_ACTIVATION_ADVANCE_ERROR",
+			errorId: body.error.details.errorId,
+		});
 		expect(await activationRow()).toEqual(
 			expect.objectContaining({
 				state: "activating",

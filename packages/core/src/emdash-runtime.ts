@@ -111,6 +111,7 @@ import {
 	markContentMediaUsageCollectionStale,
 	refreshContentMediaUsageAfterWrite,
 } from "./media/usage/content-refresh.js";
+import { runScheduledMediaUsageMaintenance } from "./media/usage/scheduled-maintenance.js";
 import { processMediaUsageWorkAfterWrite } from "./media/usage/work-processor.js";
 import {
 	scheduledPolicyRejectionKey,
@@ -329,7 +330,7 @@ import {
 } from "./plugins/storage-indexes.js";
 import { getRegistryConfigInput, resolveManifestRegistryConfig } from "./registry/config.js";
 import { requestCached } from "./request-cache.js";
-import { getRequestContext } from "./request-context.js";
+import { getRequestContext, runInFreshRequestContext } from "./request-context.js";
 import { notifyRoom } from "./rooms/notifications.js";
 import { roomId, RoomSaveError, type EntryRef, type RuntimeRoomHost } from "./rooms/types.js";
 import {
@@ -1208,6 +1209,8 @@ export class EmDashRuntime {
 				currentTime,
 			),
 		]);
+		// After plugin cron, whose queries count toward the same per-invocation limit.
+		await runScheduledMediaUsageMaintenance(this.db);
 
 		return { processed, published };
 	}
@@ -3204,6 +3207,9 @@ export class EmDashRuntime {
 						const currentTime = deps.now?.() ?? new Date();
 						try {
 							await runtime.runScheduledMaintenanceTick({}, currentTime);
+							// Media usage stops once the request's query count nears its limit, and timers
+							// inherit the request that started the scheduler, whose count only grows.
+							await runInFreshRequestContext(() => runScheduledMediaUsageMaintenance(runtime.db));
 						} catch (error) {
 							console.error("[scheduled] Maintenance tick failed:", error);
 						}

@@ -165,9 +165,10 @@ describeEachDialect("media usage durable work processing", (dialect) => {
 		expect(await countWork(ctx.db)).toBe(0);
 	});
 
-	it("processes at most one thousand entries per bulk batch", { timeout: 30_000 }, async () => {
+	it("processes at most one batch of entries per tick", { timeout: 30_000 }, async () => {
 		const fixture = await createActiveFixture(ctx, "large_batch");
-		for (let index = 0; index < 1_001; index++) {
+		const batchSize = MEDIA_USAGE_WORK_PROCESSING_LIMITS.candidatesPerTick;
+		for (let index = 0; index <= batchSize; index++) {
 			await insertEntry(
 				ctx,
 				fixture,
@@ -180,8 +181,8 @@ describeEachDialect("media usage durable work processing", (dialect) => {
 
 		const result = await processDueMediaUsageWork(ctx.db.withPlugin(counter));
 
-		expect(result.claimedCount).toBe(1_000);
-		expect(result.completedCount).toBe(1_000);
+		expect(result.claimedCount).toBe(batchSize);
+		expect(result.completedCount).toBe(batchSize);
 		expect(counter.count).toBeLessThan(50);
 		expect(await countWork(ctx.db)).toBe(1);
 	});
@@ -510,6 +511,63 @@ describeEachDialect("media usage durable work processing", (dialect) => {
 				reconciliation_required: 0,
 				last_error_code: "MEDIA_USAGE_SNAPSHOT_FAILED",
 			}),
+		);
+	});
+
+	it("fails work whose lease keeps expiring instead of retrying it forever", async () => {
+		const fixture = await createActiveFixture(ctx, "crashing");
+		await insertEntry(ctx, fixture, "entry-1", "media-1");
+		const expired = (attemptCount: number) =>
+			ctx.db
+				.updateTable("_emdash_media_usage_work")
+				.set({
+					state: "leased",
+					lease_token: "crashed-worker",
+					lease_expires_at: "2000-01-01T00:00:00.000Z",
+					attempt_count: attemptCount,
+				})
+				.execute();
+
+		await expired(0);
+		const reclaimed = await processDueMediaUsageWork(ctx.db);
+		expect(reclaimed.completedCount).toBe(1);
+
+		await insertEntry(ctx, fixture, "entry-2", "media-2");
+		await expired(MEDIA_USAGE_WORK_PROCESSING_LIMITS.maxAttempts - 1);
+		const result = await processDueMediaUsageWork(ctx.db);
+
+		expect(result.failedCount).toBe(1);
+		expect(await findWork(ctx.db)).toEqual(
+			expect.objectContaining({
+				state: "failed",
+				attempt_count: MEDIA_USAGE_WORK_PROCESSING_LIMITS.maxAttempts,
+				lease_token: null,
+				last_error_code: "MEDIA_USAGE_LEASE_EXPIRED",
+			}),
+		);
+		expect(await findCoverageStatus(ctx.db, fixture.collectionId)).toEqual(
+			expect.objectContaining({ status: "partial", last_error_code: "MEDIA_USAGE_LEASE_EXPIRED" }),
+		);
+	});
+
+	it("counts an expired lease taken over after a write as an attempt", async () => {
+		const fixture = await createActiveFixture(ctx, "crashing_write");
+		await insertEntry(ctx, fixture, "entry-1", "media-1");
+		await ctx.db
+			.updateTable("_emdash_media_usage_work")
+			.set({
+				state: "leased",
+				lease_token: "crashed-worker",
+				lease_expires_at: "2000-01-01T00:00:00.000Z",
+				attempt_count: MEDIA_USAGE_WORK_PROCESSING_LIMITS.maxAttempts - 1,
+			})
+			.execute();
+
+		const result = await processMediaUsageWorkAfterWrite(ctx.db, "crashing_write", "entry-1");
+
+		expect(result.outcome).toBe("failed");
+		expect(await findWork(ctx.db)).toEqual(
+			expect.objectContaining({ state: "failed", last_error_code: "MEDIA_USAGE_LEASE_EXPIRED" }),
 		);
 	});
 

@@ -208,7 +208,7 @@ export const mediaUsageWorkRetryConflictSchema = z.object({
 });
 
 export const mediaUsageActivationStateSchema = z
-	.enum(["expanded", "activating", "active"])
+	.enum(["expanded", "activating", "active", "deactivating"])
 	.meta({ id: "MediaUsageActivationState" });
 
 export const mediaUsageActivationStatusSchema = z
@@ -227,7 +227,10 @@ export const mediaUsageActivationStatusSchema = z
 
 export const mediaUsageActivationAdvanceBody = z
 	.object({
-		writersDrained: z.literal(true),
+		writersDrained: z.literal(true).optional().meta({
+			description:
+				"Confirms writes have already stopped, so setup starts at once. Without it, setup pauses saves and waits for saves under way to finish.",
+		}),
 	})
 	.strict()
 	.meta({ id: "MediaUsageActivationAdvanceBody" });
@@ -247,6 +250,53 @@ export const mediaUsageProgressAdvanceResponseSchema = z
 		nextRequestInMs: z.union([z.literal(0), z.literal(30_000), z.null()]),
 	})
 	.meta({ id: "MediaUsageProgressAdvanceResponse" });
+
+const mediaUsageStoredErrorSchema = z
+	.object({
+		code: z.string(),
+		occurredAt: z.string(),
+		retryAt: z.string().nullable(),
+	})
+	.meta({ id: "MediaUsageStoredError" });
+
+export const mediaUsageCollectionStatusSchema = z
+	.object({
+		slug: z.string(),
+		entries: z.number().int().min(0),
+		indexed: z.number().int().min(0),
+		state: z.enum(["ready", "indexing", "waiting", "failed"]),
+		completedAt: z.string().nullable(),
+		error: mediaUsageStoredErrorSchema.nullable(),
+	})
+	.meta({ id: "MediaUsageCollectionStatus" });
+
+export const mediaUsageDeletedCollectionStatusSchema = z
+	.object({
+		collectionId: z.string(),
+		slug: z.string(),
+		state: z.enum(["cleaning", "failed"]),
+		error: mediaUsageStoredErrorSchema.nullable(),
+	})
+	.meta({ id: "MediaUsageDeletedCollectionStatus" });
+
+export const mediaUsageStatusResponseSchema = z
+	.object({
+		collections: z.array(mediaUsageCollectionStatusSchema),
+		deletedCollections: z.array(mediaUsageDeletedCollectionStatusSchema),
+		lastFailure: z
+			.object({ code: z.string(), occurredAt: z.string(), errorId: z.string() })
+			.nullable()
+			.meta({ description: "The last maintenance step that failed, until a later step succeeds" }),
+	})
+	.meta({ id: "MediaUsageStatusResponse" });
+
+export const mediaUsageCollectionParams = z.object({
+	slug: z.string().min(1).max(63).regex(slugPattern, "Invalid collection slug"),
+});
+
+export const mediaUsageCollectionActionResponseSchema = z
+	.object({ slug: z.string() })
+	.meta({ id: "MediaUsageCollectionActionResponse" });
 
 export const mediaUsageActivationConflictSchema = z.object({
 	success: z.literal(false),
@@ -313,6 +363,10 @@ export const mediaUsageCollectionDeletionRetryResponseSchema = z
 export type MediaUsageRepairRequest = z.infer<typeof mediaUsageRepairBody>;
 export type MediaUsageRepairResponse = z.infer<typeof mediaUsageRepairResponseSchema>;
 export type MediaUsageProgress = z.infer<typeof mediaUsageProgressSchema>;
+export type MediaUsageStatusResponse = z.infer<typeof mediaUsageStatusResponseSchema>;
+export type MediaUsageCollectionActionResponse = z.infer<
+	typeof mediaUsageCollectionActionResponseSchema
+>;
 export type MediaUsageProgressAdvanceResponse = z.infer<
 	typeof mediaUsageProgressAdvanceResponseSchema
 >;
