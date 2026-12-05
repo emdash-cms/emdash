@@ -111,6 +111,13 @@ jobs:
               );
               return;
             }
+            const run = context.payload.workflow_run;
+            if (pr.head.repo?.id !== run.head_repository?.id || pr.head.ref !== run.head_branch) {
+              core.setFailed(
+                `PR #${prNumber} head (${pr.head.repo?.full_name}:${pr.head.ref}) is not the branch the run formatted (${run.head_repository?.full_name}:${run.head_branch}).`,
+              );
+              return;
+            }
             core.setOutput('number', String(pr.number));
             core.setOutput('ref', pr.head.ref);
             // Push onto the exact commit that was formatted. If the branch
@@ -167,8 +174,18 @@ jobs:
         if: steps.download.outputs.found == 'true'
         id: apply
         run: |
-          git apply "$RUNNER_TEMP/af-artifact/format.patch"
-          git add -A
+          patch="$RUNNER_TEMP/af-artifact/format.patch"
+          # Formatting only rewrites the text of existing files.
+          if [ -n "$(git apply --summary "$patch")" ]; then
+            echo "::error::The formatting patch creates, deletes, renames or changes the mode of files; refusing to apply it." >&2
+            exit 1
+          fi
+          if git apply --numstat "$patch" | grep -q '^-'; then
+            echo "::error::The formatting patch changes binary files; refusing to apply it." >&2
+            exit 1
+          fi
+          git apply "$patch"
+          git add -u
           if git diff --staged --quiet; then
             echo "no_diff=true" >> "$GITHUB_OUTPUT"
             echo "Patch is a no-op against the checked-out head — nothing to push."
