@@ -27,6 +27,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
 import type { Interceptor } from "./transport.js";
+import { fetchSameOrigin } from "./transport.js";
 
 const execFileAsync = promisify(execFile);
 
@@ -128,15 +129,15 @@ export function customHeadersInterceptor(headers: Record<string, string>): Inter
  * Used by the login command for raw fetch calls before the client is created.
  */
 export function createHeaderAwareFetch(headers: Record<string, string>): typeof fetch {
-	if (Object.keys(headers).length === 0) {
-		return globalThis.fetch.bind(globalThis);
-	}
 	return (input: RequestInfo | URL, init?: RequestInit) => {
 		const h = new Headers(init?.headers);
 		for (const [name, value] of Object.entries(headers)) {
 			h.set(name, value);
 		}
-		return globalThis.fetch(input, { ...init, headers: h });
+		if (init?.redirect === "manual") {
+			return globalThis.fetch(input, { ...init, headers: h });
+		}
+		return fetchSameOrigin(new Request(input, { ...init, headers: h }));
 	};
 }
 
