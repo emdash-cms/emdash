@@ -6,6 +6,7 @@ import { POST as acquireLock } from "../../../src/astro/routes/api/content/[coll
 import { POST as setTerms } from "../../../src/astro/routes/api/content/[collection]/[id]/terms/[taxonomy].js";
 import type { EmDashHandlers } from "../../../src/astro/types.js";
 import { ContentRepository } from "../../../src/database/repositories/content.js";
+import { TaxonomyRepository } from "../../../src/database/repositories/taxonomy.js";
 import type { EmDashRuntime } from "../../../src/emdash-runtime.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import {
@@ -216,6 +217,35 @@ describeEachDialect("Contributor editing their own drafts", (dialect) => {
 
 			expect(draft.status, await draft.clone().text()).toBe(200);
 			expect(published.status).toBe(403);
+		});
+
+		it("refuses the terms change when the entry is published after the permission check", async () => {
+			const id = await seed("draft");
+			const repo = new TaxonomyRepository(ctx.db);
+			const term = await repo.create({
+				name: "category",
+				slug: "news",
+				label: "News",
+				locale: "en",
+			});
+			const publishAfterCheck: EmDashHandlers = {
+				...handlers,
+				handleContentGetForWrite: async (...args) => {
+					const result = await handlers.handleContentGetForWrite(...args);
+					const published = await runtime.handleContentPublish("post", id, {});
+					if (!published.success) throw new Error(published.error.message);
+					return result;
+				},
+			};
+			const context = routeContext(id, "terms/category", { termIds: [term.id] });
+
+			const response = await setTerms({
+				...context,
+				locals: { emdash: publishAfterCheck, user: contributor },
+			} as unknown as Parameters<typeof setTerms>[0]);
+
+			expect(response.status).toBe(409);
+			expect(await repo.getTermsForEntry("post", id, "category")).toEqual([]);
 		});
 	});
 

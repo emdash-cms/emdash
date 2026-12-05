@@ -9,7 +9,12 @@ import { hasPermission } from "@emdash-cms/auth";
 import type { APIRoute } from "astro";
 import { sql } from "kysely";
 
-import { requireAnyPerm, requireEntryEditPerm, requirePerm } from "#api/authorize.js";
+import {
+	entryEditAccess,
+	requireAnyPerm,
+	requireEntryEditPerm,
+	requirePerm,
+} from "#api/authorize.js";
 import { apiError, apiSuccess, handleError, mapErrorStatus } from "#api/error.js";
 import { parseBody, isParseError } from "#api/parse.js";
 import { contentTermsBody } from "#api/schemas.js";
@@ -158,6 +163,7 @@ export const POST: APIRoute = async ({ params, request, locals, cache }) => {
 	const authorId = existingItem.authorId ?? "";
 	const editDenied = requireEntryEditPerm(user, { authorId, status: existingItem.status });
 	if (editDenied) return editDenied;
+	const draftOnly = entryEditAccess(user, { authorId, status: existingItem.status }) === "draft";
 
 	// Resolve the canonical content ID from the handler result.
 	// The URL `id` param may be a slug; we must use the real ID for term storage.
@@ -193,17 +199,28 @@ export const POST: APIRoute = async ({ params, request, locals, cache }) => {
 
 		// Set the terms (replaces existing) using the canonical ID
 		const written = await withTransaction(emdash.db, async (trx) => {
-			if (expected) {
-				// Postgres reads without a lock, so two changes could both find the terms they
-				// were based on. Every translation shares the terms, so each one's row is locked,
-				// in id order so that two changes can't deadlock.
-				if (isPostgres(trx)) {
-					validateIdentifier(collection, "collection slug");
-					const table = sql.ref(`ec_${collection}`);
-					await sql`SELECT id FROM ${table} WHERE id = ${canonicalId} OR translation_group = (SELECT translation_group FROM ${table} WHERE id = ${canonicalId}) ORDER BY id FOR UPDATE`.execute(
-						trx,
-					);
+			// Postgres reads without a lock, so two changes could both find the terms they
+			// were based on, or a publish could land after the draft check. Every translation
+			// shares the terms, so each one's row is locked, in id order so that two changes
+			// can't deadlock.
+			if ((expected || draftOnly) && isPostgres(trx)) {
+				validateIdentifier(collection, "collection slug");
+				const table = sql.ref(`ec_${collection}`);
+				await sql`SELECT id FROM ${table} WHERE id = ${canonicalId} OR translation_group = (SELECT translation_group FROM ${table} WHERE id = ${canonicalId}) ORDER BY id FOR UPDATE`.execute(
+					trx,
+				);
+			}
+			// A draft-only grant covers the entry only while it is still a draft.
+			if (draftOnly) {
+				const current = await new ContentRepository(trx).findById(collection, canonicalId);
+				if (
+					!current ||
+					!entryEditAccess(user, { authorId: current.authorId ?? "", status: current.status })
+				) {
+					return "entry-changed";
 				}
+			}
+			if (expected) {
 				const current = await new TaxonomyRepository(trx).getTermAssignmentsForEntry(
 					collection,
 					canonicalId,
@@ -220,7 +237,7 @@ export const POST: APIRoute = async ({ params, request, locals, cache }) => {
 					.toSorted();
 				const wanted = [...expected].toSorted();
 				if (stored.length !== wanted.length || stored.some((termId, i) => termId !== wanted[i])) {
-					return false;
+					return "terms-changed";
 				}
 			}
 			// D1 runs these statements without a transaction, so another change can land after the
@@ -232,9 +249,16 @@ export const POST: APIRoute = async ({ params, request, locals, cache }) => {
 				termIds,
 				expected,
 			);
-			return true;
+			return "written";
 		});
-		if (!written) {
+		if (written === "entry-changed") {
+			return apiError(
+				"CONFLICT",
+				"Content has been modified since last read (version conflict)",
+				409,
+			);
+		}
+		if (written === "terms-changed") {
 			return apiError(
 				"LIST_CONFLICT",
 				"The entry's terms changed. Read them again and apply the change to them.",
