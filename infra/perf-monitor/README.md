@@ -46,12 +46,7 @@ pnpm trigger -- --store --note "pre-cold-start-fix baseline"
 pnpm trigger -- --store --sha 1a2b3c4 --pr 532 --note "PR #532 preview"
 ```
 
-Auth is handled by a Cloudflare Access application covering `POST /api/trigger`. The coordinator also verifies the Access token itself, so it needs the application's team domain and audience tag:
-
-```bash
-wrangler secret put ACCESS_TEAM_DOMAIN  # e.g. https://<team>.cloudflareaccess.com
-wrangler secret put ACCESS_AUD          # the Access application's AUD tag
-```
+Auth is handled by a Cloudflare Access application covering `POST /api/trigger`. The coordinator also verifies the Access token itself, using the team domain (`ACCESS_TEAM_DOMAIN`) and the application's AUD tag (`ACCESS_AUD`) set as `vars` in `wrangler.jsonc`. If the Access application is replaced, update `ACCESS_AUD` there.
 
 While either value is unset, `POST /api/trigger` returns 503 and runs nothing.
 
@@ -80,7 +75,8 @@ pnpm deploy
 # Queue: emdash-perf-deploy-events
 
 # 5. (To enable manual triggers) Add a Cloudflare Access application
-# covering POST /api/trigger and set ACCESS_TEAM_DOMAIN and ACCESS_AUD.
+# covering POST /api/trigger and set ACCESS_TEAM_DOMAIN and ACCESS_AUD
+# in wrangler.jsonc vars.
 # See "Manual triggers" above.
 ```
 

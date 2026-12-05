@@ -7,6 +7,8 @@
 	"compatibility_flags": ["nodejs_compat"],
 	"vars": {
 		"NODE_OPTIONS": "--max-old-space-size=6144",
+		"ACCESS_TEAM_DOMAIN": "https://cf-emdash-cms.cloudflareaccess.com",
+		"ACCESS_AUD": "1f2bb65081ea4a9fb09aa966189d2d4982b49fb83086ba5774cb745dfaeb82df",
 	},
 	"routes": [
 		{
