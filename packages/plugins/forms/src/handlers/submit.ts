@@ -112,6 +112,7 @@ export async function submitHandler(ctx: RouteContext<SubmitInput>) {
 
 		const secretKey = await ctx.kv.get<string>("settings:turnstileSecretKey");
 		if (!secretKey || !ctx.http) {
+			ctx.log.error("Turnstile is not configured");
 			throw PluginRouteError.internal("Turnstile is not configured");
 		}
 
@@ -123,9 +124,19 @@ export async function submitHandler(ctx: RouteContext<SubmitInput>) {
 		);
 
 		if (!result.success) {
-			ctx.log.warn("Turnstile verification failed", {
-				errorCodes: result.errorCodes,
-			});
+			if (
+				result.errorCodes.some(
+					(code) => code === "missing-input-secret" || code === "invalid-input-secret",
+				)
+			) {
+				ctx.log.error("Turnstile configuration error", {
+					errorCodes: result.errorCodes,
+				});
+			} else {
+				ctx.log.warn("Turnstile verification failed", {
+					errorCodes: result.errorCodes,
+				});
+			}
 			throw PluginRouteError.forbidden("Spam verification failed. Please try again.");
 		}
 	}
