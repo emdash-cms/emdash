@@ -1,7 +1,8 @@
 // Merges independent reviews of one PR head into a single ReviewResult. The
 // model writes the merged findings and summary; trusted code decides the
-// verdict, checks every anchor against the inputs, and falls back to a
-// deterministic union when the model fails.
+// verdict, checks every anchor against the inputs, keeps every input finding
+// on a first review, and falls back to a deterministic union when the model
+// fails.
 
 import * as v from "valibot";
 
@@ -21,6 +22,8 @@ export interface MergeOutcome {
 	readonly repairedAnchors: number;
 	/** Merged findings dropped because their file has no input finding. */
 	readonly droppedAnchors: number;
+	/** Input findings added back, or raised back to needs_fixing, because the merge left them out of a first review. */
+	readonly restoredInputs: number;
 	/** Input findings whose anchor no merged finding covers: dropped, or collapsed into a duplicate elsewhere. */
 	readonly uncoveredInputs: readonly { readonly reviewer: string; readonly finding: Finding }[];
 	readonly error?: string;
@@ -168,6 +171,30 @@ function guardAnchors(findings: readonly Finding[], inputs: readonly Finding[]) 
 	return { findings: kept, repaired, dropped };
 }
 
+// The merge model may collapse duplicates but not discard or downgrade what a
+// reviewer reported: an input finding that no merged finding overlaps is
+// appended, and a merged finding overlapping a needs_fixing input stays
+// needs_fixing.
+function preserveInputs(findings: readonly Finding[], inputs: readonly Finding[]) {
+	const kept = [...findings];
+	let restored = 0;
+	for (const input of inputs) {
+		const index = kept.findIndex((finding) => overlaps(finding, input));
+		const existing = index === -1 ? undefined : kept[index];
+		if (!existing) {
+			kept.push(input);
+			restored++;
+		} else if (
+			input.severity === "needs_fixing" &&
+			!kept.some((finding) => finding.severity === "needs_fixing" && overlaps(finding, input))
+		) {
+			kept[index] = { ...existing, severity: "needs_fixing" };
+			restored++;
+		}
+	}
+	return { findings: kept, restored };
+}
+
 /** Appends a short footer to the review body, keeping the body within the summary limit. */
 export function withReviewFooter(result: ReviewResult, footer: string): ReviewResult {
 	const suffix = `\n\n---\n${footer}`;
@@ -192,6 +219,7 @@ export async function mergeReviews(
 			source: "single",
 			repairedAnchors: 0,
 			droppedAnchors: 0,
+			restoredInputs: 0,
 			uncoveredInputs: [],
 		};
 	}
@@ -205,6 +233,7 @@ export async function mergeReviews(
 			source: "fallback",
 			repairedAnchors: 0,
 			droppedAnchors: 0,
+			restoredInputs: 0,
 			uncoveredInputs: inputs.filter(
 				({ finding }) => !result.findings.some((kept) => overlaps(kept, finding)),
 			),
@@ -227,17 +256,24 @@ export async function mergeReviews(
 		parsed.output.findings,
 		inputs.map(({ finding }) => finding),
 	);
+	const preserved = options.priorReview
+		? { findings: guarded.findings, restored: 0 }
+		: preserveInputs(
+				guarded.findings,
+				inputs.map(({ finding }) => finding),
+			);
 	return {
 		result: {
-			verdict: mergedVerdict(results, guarded.findings),
+			verdict: mergedVerdict(results, preserved.findings),
 			summary: truncate(parsed.output.summary),
-			findings: guarded.findings,
+			findings: preserved.findings,
 		},
 		source: "merged",
 		repairedAnchors: guarded.repaired,
 		droppedAnchors: guarded.dropped,
+		restoredInputs: preserved.restored,
 		uncoveredInputs: inputs.filter(
-			({ finding }) => !guarded.findings.some((kept) => overlaps(kept, finding)),
+			({ finding }) => !preserved.findings.some((kept) => overlaps(kept, finding)),
 		),
 	};
 }

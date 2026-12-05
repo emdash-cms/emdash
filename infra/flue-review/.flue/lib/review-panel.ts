@@ -233,6 +233,7 @@ export async function runReviewPanel(
 		findingCount: outcome.result.findings.length,
 		repairedAnchors: outcome.repairedAnchors,
 		droppedAnchors: outcome.droppedAnchors,
+		restoredInputs: outcome.restoredInputs,
 		uncoveredInputs: outcome.uncoveredInputs.length,
 		...usageFields(mergeUsage),
 		...(outcome.error ? { error: outcome.error.slice(0, 500) } : {}),
