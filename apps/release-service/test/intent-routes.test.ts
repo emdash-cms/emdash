@@ -633,6 +633,40 @@ describe("release intent API", () => {
 		).resolves.toMatchObject({ state: "received" });
 	});
 
+	it("counts a reused idempotency key for a different version against the rate limit", async () => {
+		await putPolicy();
+		const configuration = await loadConfiguration(TEST_BINDINGS);
+		const workloadToken = await token();
+		const submit = (version: string, idempotencyKey: string, index: number) => {
+			const value = release();
+			value.version = version;
+			return handleSubmitReleaseIntent(
+				request("/v1/release-intents", workloadToken, {
+					method: "POST",
+					body: { publisherDid: PUBLISHER_DID, packageSlug: "gallery", version, release: value },
+					idempotencyKey,
+				}),
+				`request-${index}`,
+				configuration,
+				{ ...submitDependencies, intentId: () => ulid(NOW + index) },
+			);
+		};
+		for (let index = 0; index < 30; index += 1) {
+			const response = await submit(
+				`1.2.${index}`,
+				`github-rate-limit-${String(index).padStart(4, "0")}`,
+				index,
+			);
+			expect(response.status).toBe(202);
+		}
+
+		const reused = await submit("1.2.30", "github-rate-limit-0000", 30);
+		expect(reused.status).toBe(429);
+		await expect(reused.json()).resolves.toMatchObject({
+			error: { code: "WORKLOAD_RATE_LIMITED" },
+		});
+	});
+
 	it("authenticates bearer requests before looking up intent state", async () => {
 		const publisherDid = "did:x:unauthenticated";
 		const configuration = await loadConfiguration(TEST_BINDINGS);

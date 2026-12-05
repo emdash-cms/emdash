@@ -371,11 +371,17 @@ export async function handleSubmitReleaseIntent(
 			identity.workflow.ref,
 			release.package,
 		]);
+		const rateLimitIdempotencyKey = `r:${await digest([
+			"intent-rate-idempotency",
+			1,
+			workloadIdempotencyDigest,
+			idempotencyKey,
+		])}`;
 		const rateLimit = await publisher.consumeIntentRateLimit({
 			publisherDid,
 			repositoryId: identity.repository.id,
 			workloadKey: workloadRateKey,
-			idempotencyKey,
+			idempotencyKey: rateLimitIdempotencyKey,
 			expiresAt: now + INTENT_LIFETIME_MS,
 			now,
 		});
