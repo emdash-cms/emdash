@@ -934,6 +934,33 @@ describe("GET /_image for an image fetched over the network", () => {
 		expect(new TextDecoder().decode(bytes.subarray(4, 12))).toBe("ftypavif");
 	});
 
+	it("stops reading a remote image larger than the upload size limit", async () => {
+		const chunk = new Uint8Array(1024 * 1024);
+		let sent = 0;
+		let cancelled = false;
+		fetchMock.mockResolvedValue(
+			new Response(
+				new ReadableStream<Uint8Array>({
+					pull(controller) {
+						if (sent === 60) return controller.close();
+						sent++;
+						controller.enqueue(chunk);
+					},
+					cancel() {
+						cancelled = true;
+					},
+				}),
+			),
+		);
+
+		const response = await send("https://cdn.example.com/huge.png");
+
+		expect(response.status).toBe(404);
+		expect(transform).not.toHaveBeenCalled();
+		expect(cancelled).toBe(true);
+		expect(sent).toBeLessThan(60);
+	});
+
 	it("does not follow a redirect to the media route on another host", async () => {
 		imageConfig.remotePatterns.push({ pathname: "/_emdash/api/media/file/**" } as never);
 		fetchMock.mockResolvedValueOnce(
