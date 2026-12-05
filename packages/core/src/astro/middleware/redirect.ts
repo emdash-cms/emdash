@@ -214,8 +214,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			// A response the route cache stores is served to every visitor until it
 			// is purged, so before one is returned the rules are verified current.
 			cached = await loadCachedRedirects(source);
+			// A cold load already observes redirect and settings state. A caller
+			// sharing another request's in-flight load has no settings observation.
+			verified = currentSettingsVersion !== undefined;
 			match = matchRedirect(cached, pathname, !isFilePath);
-			if (match && routeCacheStores(routeCache)) {
+			if (!verified && match && routeCacheStores(routeCache)) {
 				cached = await loadCachedRedirects(source, { verify: true });
 				verified = true;
 				match = matchRedirect(cached, pathname, !isFilePath);
