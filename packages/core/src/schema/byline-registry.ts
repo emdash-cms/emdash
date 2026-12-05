@@ -150,6 +150,79 @@ export class BylineSchemaRegistry {
 		return rows.map((row) => mapFieldRow(row));
 	}
 
+	/**
+	 * Read `options.byline_fields_version` and `_emdash_byline_fields` in a
+	 * single statement so the version and field definitions come from the same
+	 * snapshot, even when `_emdash_byline_fields` is empty.
+	 */
+	async listFieldsWithVersion(): Promise<{ version: number; fields: BylineFieldDefinition[] }> {
+		const result = await sql<{
+			version: string | null;
+			id: string | null;
+			slug: string | null;
+			label: string | null;
+			type: string | null;
+			required: number | null;
+			translatable: number | null;
+			validation: string | null;
+			sort_order: number | null;
+			created_at: string | null;
+			updated_at: string | null;
+		}>`
+			SELECT
+				(SELECT value FROM options WHERE name = ${VERSION_KEY}) AS version,
+				f.id,
+				f.slug,
+				f.label,
+				f.type,
+				f.required,
+				f.translatable,
+				f.validation,
+				f.sort_order,
+				f.created_at,
+				f.updated_at
+			FROM (SELECT 1 AS anchor) AS _
+			LEFT JOIN _emdash_byline_fields AS f ON 1 = 1
+			ORDER BY f.sort_order ASC, f.created_at ASC
+		`.execute(this.db);
+
+		const rawVersion = result.rows[0]?.version;
+		const parsed = rawVersion != null ? Number.parseInt(rawVersion, 10) : 0;
+		const version = Number.isFinite(parsed) ? parsed : 0;
+
+		const fields: BylineFieldDefinition[] = [];
+		for (const row of result.rows) {
+			if (
+				row.id === null ||
+				row.slug === null ||
+				row.label === null ||
+				row.type === null ||
+				row.required === null ||
+				row.translatable === null ||
+				row.sort_order === null ||
+				row.created_at === null ||
+				row.updated_at === null
+			) {
+				continue;
+			}
+			fields.push(
+				mapFieldRow({
+					id: row.id,
+					slug: row.slug,
+					label: row.label,
+					type: row.type,
+					required: row.required,
+					translatable: row.translatable,
+					validation: row.validation,
+					sort_order: row.sort_order,
+					created_at: row.created_at,
+					updated_at: row.updated_at,
+				}),
+			);
+		}
+		return { version, fields };
+	}
+
 	async getField(slug: string): Promise<BylineFieldDefinition | null> {
 		const row = await this.db
 			.selectFrom("_emdash_byline_fields")
