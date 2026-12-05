@@ -5,7 +5,6 @@
  */
 
 import type { PortableTextBlock } from "@emdash-cms/gutenberg-to-portable-text";
-import { gutenbergToPortableText } from "@emdash-cms/gutenberg-to-portable-text";
 import type { Kysely } from "kysely";
 import { ulid } from "ulidx";
 
@@ -48,6 +47,8 @@ export async function importReusableBlocksAsSections(
 	if (reusableBlocks.length === 0) {
 		return result;
 	}
+
+	const { gutenbergToPortableText } = await import("@emdash-cms/gutenberg-to-portable-text");
 
 	for (const block of reusableBlocks) {
 		try {
