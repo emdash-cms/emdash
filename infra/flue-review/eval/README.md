@@ -43,7 +43,7 @@ node eval/run.ts --models opus --cases 4150,4208 --gateway-env /path/to/.env
 | `--prior-head`   | none            | With `--prior-result`: run a scoped follow-up from this head. |
 | `--prior-result` | none            | Result file whose review is the prior-review context.         |
 
-A failed run is retried once. Unauthenticated GitHub API calls are limited to 60 an hour per IP and each run spends two, so the runner waits for the allowance to reset when it runs low.
+A failed run is retried once. Unauthenticated GitHub API calls are limited to 60 an hour per IP. Each run spends one call per review policy file copied from the base commit (`REVIEW_POLICY_PATHS` in `.flue/lib/review-context.ts`), plus one for the tarball and one for the diff, so the runner waits for the allowance to reset when it runs low.
 
 Results go to `eval/results/<pr>-<model>.json`, or `<pr>-<model>-<label>.json` (gitignored): the `ReviewResult`, status, wall time, workflow duration, token usage and estimated cost. Server logs go to `eval/results/logs/`, and each run's Flue event stream to `eval/results/events/`.
 
