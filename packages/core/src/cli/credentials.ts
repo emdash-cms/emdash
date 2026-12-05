@@ -54,27 +54,35 @@ function getCredentialPath(): string {
  * Resolve the credential key for a given URL.
  *
  * Remote URLs are keyed by origin (e.g. "https://my-site.pages.dev").
- * Local dev instances are keyed by project path (e.g. "path:/Users/matt/sites/blog").
+ * Local dev instances are keyed by project path and origin
+ * (e.g. "path:/Users/matt/sites/blog#http://localhost:4321").
  */
 export function resolveCredentialKey(baseUrl: string): string {
 	try {
 		const url = new URL(baseUrl);
-		const isLocal =
-			url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]";
-
-		if (isLocal) {
-			// For local dev, key by project path
-			const projectPath = findProjectRoot(process.cwd());
-			if (projectPath) {
-				return `path:${projectPath}`;
-			}
-			// Fallback to URL if no project root found
-			return url.origin;
-		}
-
-		return url.origin;
+		const projectKey = resolveProjectKey(url);
+		return projectKey ? `${projectKey}#${url.origin}` : url.origin;
 	} catch {
 		return baseUrl;
+	}
+}
+
+/**
+ * The project-only key that earlier versions used for local dev instances.
+ */
+function resolveProjectKey(url: URL): string | null {
+	const isLocal =
+		url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]";
+	if (!isLocal) return null;
+	const projectPath = findProjectRoot(process.cwd());
+	return projectPath ? `path:${projectPath}` : null;
+}
+
+function resolveLegacyCredentialKey(baseUrl: string): string | null {
+	try {
+		return resolveProjectKey(new URL(baseUrl));
+	} catch {
+		return null;
 	}
 }
 
@@ -177,8 +185,23 @@ export function getCredentials(baseUrl: string): StoredCredential | null {
 	const key = resolveCredentialKey(baseUrl);
 	const store = readStore();
 	const cred = store[key];
-	if (!cred || !("accessToken" in cred)) return null;
-	return cred;
+	if (cred) return "accessToken" in cred ? cred : null;
+
+	// A project-only credential has no recorded origin; it moves to the first
+	// origin it is used with so that other origins no longer receive it.
+	const legacyKey = resolveLegacyCredentialKey(baseUrl);
+	if (!legacyKey || !(legacyKey in store)) return null;
+	const migrated = withStoreLock(() => {
+		const current = readStore();
+		const legacy = current[legacyKey];
+		if (!legacy) return current[key];
+		current[key] = legacy;
+		delete current[legacyKey];
+		writeStore(current);
+		return legacy;
+	});
+	if (!migrated || !("accessToken" in migrated)) return null;
+	return migrated;
 }
 
 /**
