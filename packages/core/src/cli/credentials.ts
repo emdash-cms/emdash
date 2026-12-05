@@ -195,10 +195,10 @@ export function getCredentials(baseUrl: string): StoredCredential | null {
 		const current = readStore();
 		const legacy = current[legacyKey];
 		if (!legacy) return current[key];
-		current[key] = legacy;
+		current[key] ??= legacy;
 		delete current[legacyKey];
 		writeStore(current);
-		return legacy;
+		return current[key];
 	});
 	if (!migrated || !("accessToken" in migrated)) return null;
 	return migrated;
@@ -209,9 +209,11 @@ export function getCredentials(baseUrl: string): StoredCredential | null {
  */
 export function saveCredentials(baseUrl: string, cred: StoredCredential): void {
 	const key = resolveCredentialKey(baseUrl);
+	const legacyKey = resolveLegacyCredentialKey(baseUrl);
 	withStoreLock(() => {
 		const store = readStore();
 		store[key] = cred;
+		if (legacyKey) delete store[legacyKey];
 		writeStore(store);
 	});
 }
@@ -221,10 +223,12 @@ export function saveCredentials(baseUrl: string, cred: StoredCredential): void {
  */
 export function removeCredentials(baseUrl: string): boolean {
 	const key = resolveCredentialKey(baseUrl);
+	const legacyKey = resolveLegacyCredentialKey(baseUrl);
 	return withStoreLock(() => {
 		const store = readStore();
-		if (key in store) {
+		if (key in store || (legacyKey && legacyKey in store)) {
 			delete store[key];
+			if (legacyKey) delete store[legacyKey];
 			writeStore(store);
 			return true;
 		}
