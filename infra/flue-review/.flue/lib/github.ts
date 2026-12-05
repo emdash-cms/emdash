@@ -1404,10 +1404,16 @@ async function reviewWasPosted(
 					error: new Error(`review marker inspection failed: ${res.status}`),
 				};
 			}
-			const reviews = await res.json<Array<{ body?: string; commit_id?: string }>>();
+			const reviews =
+				await res.json<
+					Array<{ user?: { login?: string } | null; body?: string; commit_id?: string }>
+				>();
 			if (
 				reviews.some(
-					(review) => review.commit_id === commitId && review.body?.includes(marker) === true,
+					(review) =>
+						review.user?.login === REVIEWER_LOGIN &&
+						review.commit_id === commitId &&
+						review.body?.includes(marker) === true,
 				)
 			) {
 				return { status: "present" };
