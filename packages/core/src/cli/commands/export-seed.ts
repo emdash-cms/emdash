@@ -529,6 +529,7 @@ async function exportTaxonomies(
 	// Taxonomy name -> seed-local id of the first def emitted for it. Every locale
 	// of a name is one taxonomy, whatever translation_group its rows carry.
 	const anchorByName = new Map<string, string>();
+	const termAnchorByGroup = new Map<string, string>();
 
 	for (const def of defs) {
 		const defSeedId =
@@ -541,9 +542,6 @@ async function exportTaxonomies(
 		// `parentId` stores the parent's translation_group, not a row id.
 		const groupToSlug = new Map<string, string>();
 		for (const term of terms) groupToSlug.set(term.translationGroup ?? term.id, term.slug);
-
-		// translation_group -> seed id of the anchor term.
-		const termGroupToSeedId = new Map<string, string>();
 
 		const seedTerms: SeedTaxonomyTerm[] = [];
 		for (const term of terms) {
@@ -564,9 +562,10 @@ async function exportTaxonomies(
 			if (i18nEnabled && term.locale) {
 				seedTerm.locale = term.locale;
 				if (term.translationGroup) {
-					const anchor = termGroupToSeedId.get(term.translationGroup);
+					const key = `${def.name}\u0000${term.translationGroup}`;
+					const anchor = termAnchorByGroup.get(key);
 					if (anchor) seedTerm.translationOf = anchor;
-					else termGroupToSeedId.set(term.translationGroup, termSeedId);
+					else termAnchorByGroup.set(key, termSeedId);
 				}
 			}
 
