@@ -2855,6 +2855,9 @@ importers:
       emdash:
         specifier: workspace:>=0.38.0
         version: link:../../core
+      mime:
+        specifier: ^4.1.0
+        version: 4.1.0
       ulidx:
         specifier: ^2.4.1
         version: 2.4.1
