@@ -8,6 +8,7 @@ import {
 	type CanonicalReleaseModerationInput,
 } from "@emdash-cms/registry-moderation";
 import { recordScopedBlobCacheUrl } from "@emdash-cms/registry-verification/artifact";
+import { decodeHTMLAttribute } from "entities";
 import { marked } from "marked";
 
 import type {
@@ -463,25 +464,6 @@ const ANCHOR_TAG_START_RE = /<a(?=[\t\n\f\r />]|$)/gi;
 const HTML_WHITESPACE_RE = /[\t\n\f\r ]/;
 const ATTRIBUTE_NAME_END_RE = /[\t\n\f\r />=]/;
 const UNQUOTED_VALUE_END_RE = /[\t\n\f\r >]/;
-const CHARACTER_REFERENCE_RE = /&(?:#[xX]([0-9a-fA-F]+)|#([0-9]+)|([A-Za-z][A-Za-z0-9]*));?/g;
-const NAMED_CHARACTER_REFERENCES: Readonly<Record<string, string>> = {
-	amp: "&",
-	apos: "'",
-	colon: ":",
-	commat: "@",
-	equals: "=",
-	gt: ">",
-	lt: "<",
-	nbsp: " ",
-	NewLine: "\n",
-	num: "#",
-	percnt: "%",
-	period: ".",
-	quest: "?",
-	quot: '"',
-	sol: "/",
-	Tab: "\t",
-};
 
 /**
  * Raw HTML in profile Markdown reaches the rendered page, so its anchors are
@@ -493,7 +475,7 @@ function extractHtmlAnchorHrefs(html: string): string[] {
 	const hrefs: string[] = [];
 	for (const match of html.matchAll(ANCHOR_TAG_START_RE)) {
 		const href = readHrefAttribute(html, match.index + 2);
-		if (href !== undefined) hrefs.push(decodeCharacterReferences(href));
+		if (href !== undefined) hrefs.push(decodeHTMLAttribute(href));
 	}
 	return hrefs;
 }
@@ -533,17 +515,4 @@ function readHrefAttribute(html: string, start: number): string | undefined {
 		if (name === "href") return value;
 	}
 	return undefined;
-}
-
-function decodeCharacterReferences(value: string): string {
-	return value.replace(
-		CHARACTER_REFERENCE_RE,
-		(reference, hex: string | undefined, decimal: string | undefined, name: string | undefined) => {
-			if (name !== undefined) return NAMED_CHARACTER_REFERENCES[name] ?? reference;
-			const codePoint = hex !== undefined ? Number.parseInt(hex, 16) : Number(decimal);
-			const valid =
-				codePoint > 0 && codePoint <= 0x10ffff && !(codePoint >= 0xd800 && codePoint <= 0xdfff);
-			return valid ? String.fromCodePoint(codePoint) : "�";
-		},
-	);
 }

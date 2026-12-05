@@ -546,6 +546,9 @@ importers:
       '@phosphor-icons/react':
         specifier: 'catalog:'
         version: 2.1.10(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      entities:
+        specifier: ^4.5.0
+        version: 4.5.0
       hono:
         specifier: 'catalog:'
         version: 4.12.27

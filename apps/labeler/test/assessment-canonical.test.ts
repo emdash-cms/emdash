@@ -95,7 +95,7 @@ describe("canonical assessment input", () => {
 							...PROFILE_RECORD,
 							sections: {
 								description:
-									'Read the <a href="https://user:password@example.org/">documentation</a>.',
+									'Read the <a href="https://user:password@example.org/">documentation</a> or <a href="https://ex&auml;mple.com/">guide</a>.',
 								installation:
 									"<div>\n<A title=\">\" HREF='https://user&#58;secret&commat;example.net/'>Install</A>\n</div>",
 							},
@@ -113,6 +113,7 @@ describe("canonical assessment input", () => {
 
 		expect(sectionLinks).toMatchObject([
 			{ ref: "profile.sections.description.links[0]", issues: ["embedded-credentials"] },
+			{ ref: "profile.sections.description.links[1]", issues: ["unicode-host"] },
 			{ ref: "profile.sections.installation.links[0]", issues: ["embedded-credentials"] },
 		]);
 	});
