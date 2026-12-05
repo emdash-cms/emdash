@@ -46,6 +46,7 @@
 		"vitest": "catalog:"
 	},
 	"dependencies": {
+		"mime": "^4.1.0",
 		"ulidx": "^2.4.1"
 	},
 	"scripts": {
