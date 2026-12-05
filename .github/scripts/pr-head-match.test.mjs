@@ -1,29 +1,14 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-const require = createRequire(import.meta.url);
-const AsyncFunction = Object.getPrototypeOf(async () => null).constructor;
-const NON_SPACE = /\S/;
+import { inlineScript as inlineScriptAt } from "./inline-script.mjs";
 
-// Returns the github-script body of the first `script: |` block after `marker`.
-function inlineScript(file, marker) {
-	const lines = readFileSync(new URL(file, import.meta.url), "utf8").split("\n");
-	const start = lines.findIndex(
-		(line, index) => index > lines.indexOf(marker) && line.trim() === "script: |",
-	);
-	assert.ok(lines.includes(marker) && start !== -1, `no script after ${marker} in ${file}`);
-	const indent = lines[start].search(NON_SPACE) + 2;
-	const body = [];
-	for (const line of lines.slice(start + 1)) {
-		if (line.trim() && line.search(NON_SPACE) < indent) break;
-		body.push(line.slice(indent));
-	}
-	return new AsyncFunction("github", "context", "core", "require", body.join("\n"));
-}
+const require = createRequire(import.meta.url);
+const inlineScript = (file, marker) => inlineScriptAt(file, marker, import.meta.url);
 
 const BASE = { id: 1, full_name: "emdash-cms/emdash", fork: false };
 const FORK = { id: 2, full_name: "contributor/emdash", fork: true };
