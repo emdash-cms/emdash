@@ -8,6 +8,7 @@ import {
 	type RedirectRuleSet,
 	type RedirectSource,
 } from "../../../src/redirects/cache.js";
+import { runWithContext } from "../../../src/request-context.js";
 
 function ruleSet(version: string | null, destination: string): RedirectRuleSet {
 	return {
@@ -105,6 +106,20 @@ describe("redirect cache", () => {
 
 		await expect(Promise.all([first, second])).resolves.toEqual(["/new", "/new"]);
 		expect(source.loads).toBe(1);
+	});
+
+	it("loads rules from each isolated database rather than the shared cache", async () => {
+		const configured = new FakeSource(ruleSet("v1", "/configured"));
+		const sessionA = new FakeSource(ruleSet("v1", "/session-a"));
+		const sessionB = new FakeSource(ruleSet("v1", "/session-b"));
+		const isolated = (source: RedirectSource) =>
+			runWithContext({ editMode: false, dbIsIsolated: true }, () => destinationOf(source));
+
+		await expect(destinationOf(configured)).resolves.toBe("/configured");
+		await expect(isolated(sessionA)).resolves.toBe("/session-a");
+		await expect(isolated(sessionB)).resolves.toBe("/session-b");
+		await expect(destinationOf(configured)).resolves.toBe("/configured");
+		expect(configured.loads).toBe(1);
 	});
 
 	it("does not install rules loaded before an invalidation", async () => {
