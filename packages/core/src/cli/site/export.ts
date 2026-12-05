@@ -260,7 +260,20 @@ export async function downloadExport(
 		entries.push(...parseIndexChunk(await readFile(partOf(chunk))));
 	}
 
-	const unique = [...new Map(entries.map((entry) => [entry.sha256, entry])).values()];
+	// Media paths are their digests and record chunks hold distinct records, so
+	// in a valid package no two files share content.
+	const byDigest = new Map<string, PackageFileEntry>();
+	for (const entry of entries) {
+		if (byDigest.has(entry.sha256)) {
+			throw new SiteTransferCliError(
+				"TRANSFER_MANIFEST_INVALID",
+				`Export ${operationId} lists the same file content under more than one path.`,
+				{ path: entry.path },
+			);
+		}
+		byDigest.set(entry.sha256, entry);
+	}
+	const unique = [...byDigest.values()];
 	const total = unique.reduce((sum, entry) => sum + entry.bytes, 0);
 	const progress = createProgressLogger(runtime);
 	let done = 0;
