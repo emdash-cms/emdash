@@ -244,6 +244,12 @@ async function authorizeIntent(
 		if (workloadDigest !== intent.workloadIdempotencyDigest) {
 			throw new ApiError("NOT_FOUND", 404, "Release intent not found");
 		}
+		const policy = await env.PUBLISHER_DO.getByName(
+			request.publisherDid,
+		).getWorkloadPolicyIfInitialized(request.publisherDid, intent.packageSlug);
+		if (!policy || !evaluateWorkloadPolicy(request.workloadIdentity, policy).ok) {
+			throw new ApiError("WORKLOAD_NOT_ALLOWED", 403, "Workload is not authorized");
+		}
 		return {
 			realm: "oidc",
 			identity: intent.workloadIdentityDigest,
