@@ -425,7 +425,6 @@ describe("OAuth authorization consent", () => {
 	}
 
 	it("returns mutable no-store redirect responses for login, approval, denial, and error", async () => {
-		// Unauthenticated GET -> login redirect
 		const unauthUrl = consentUrl(["content:read"]);
 		const loginRedirect = await getAuthorizationConsent({
 			url: unauthUrl,
@@ -438,7 +437,6 @@ describe("OAuth authorization consent", () => {
 		expect(loginRedirect.headers.get("Cache-Control")).toBe("no-store");
 		expect(() => loginRedirect.headers.set("X-Middleware-Header", "ok")).not.toThrow();
 
-		// Authenticated POST approve -> callback redirect with code
 		const approvedConsent = await renderConsent(["content:read"]);
 		const approveRedirect = await submitConsent(approvedConsent, ["content:read"]);
 
@@ -447,7 +445,6 @@ describe("OAuth authorization consent", () => {
 		expect(approveRedirect.headers.get("Location")).toContain("code=");
 		expect(() => approveRedirect.headers.set("X-Middleware-Header", "ok")).not.toThrow();
 
-		// Authenticated POST deny -> callback redirect with access_denied
 		const deniedConsent = await renderConsent(["content:read"]);
 		const denyRedirect = await submitConsent(deniedConsent, ["content:read"], 50, {
 			action: "deny",
@@ -458,7 +455,6 @@ describe("OAuth authorization consent", () => {
 		expect(denyRedirect.headers.get("Location")).toContain("error=access_denied");
 		expect(() => denyRedirect.headers.set("X-Middleware-Header", "ok")).not.toThrow();
 
-		// Authenticated POST approve with no scopes selected -> callback redirect with invalid_scope
 		const errorConsent = await renderConsent(["content:read"]);
 		const errorRedirect = await submitConsent(errorConsent, []);
 
