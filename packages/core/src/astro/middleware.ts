@@ -1108,6 +1108,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				const ctx = parent
 					? { ...parent, db: anonScoped.db, deferredTasks }
 					: { editMode: false, db: anonScoped.db, metrics, deferredTasks };
+				// Establish freshness before prefetch so request-context middleware
+				// reuses this same request-cache scope for the page and its rewrites.
+				if (virtualConfig?.objectCacheEnabled && context.cache?.enabled) {
+					ctx.routeCacheFill = true;
+				}
 				// Eagerly warm site-global layout data (menus, widget areas,
 				// taxonomy terms, settings) concurrently so the layout's
 				// per-component reads overlap into ~one wall-clock round trip and
