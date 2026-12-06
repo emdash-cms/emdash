@@ -6090,7 +6090,7 @@ msgstr "EmDash बिना क्रॉप की गई छवि नहीं
 
 #: packages/admin/src/components/WordPressImport.tsx:1380
 msgid "EmDash Exporter plugin detected! You can import directly."
-msgstr "EmDash एक्सपोर्टर प्लगइन का पता चला! आप सीधे इम्पोर्ट कर सकते हैं."
+msgstr "EmDash Exporter प्लगइन का पता चला! आप सीधे इम्पोर्ट कर सकते हैं।"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:487
 msgid "EmDash is scanning existing content."
@@ -7739,7 +7739,7 @@ msgstr "विशेषताएँ"
 
 #: packages/admin/src/components/WordPressImport.tsx:875
 msgid "Fetching content from the EmDash Exporter API."
-msgstr "EmDash एक्सपोर्टर API से कंटेंट प्राप्त किया जा रहा है।"
+msgstr "EmDash Exporter API से कंटेंट प्राप्त किया जा रहा है।"
 
 #: packages/admin/src/routes/byline-schema.tsx:102
 msgid "Field created"
@@ -8643,7 +8643,7 @@ msgstr "यह पैकेज इम्पोर्ट करें?"
 
 #: packages/admin/src/components/WordPressImport.tsx:1437
 msgid "Import via EmDash Exporter"
-msgstr "EmDash एक्सपोर्टर के माध्यम से इम्पोर्ट करें"
+msgstr "EmDash Exporter के माध्यम से इम्पोर्ट करें"
 
 #: packages/admin/src/components/Sections.tsx:68
 msgid "Imported"
@@ -8862,7 +8862,7 @@ msgstr "इंस्टॉल अवरुद्ध है"
 
 #: packages/admin/src/components/WordPressImport.tsx:1105
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
-msgstr "अपनी वर्डप्रेस साइट पर EmDash एक्सपोर्टर प्लगइन इंस्टॉल करें और टूल्स → EmDash माइग्रेशन के तहत एक कुंजी जेनरेट करें।"
+msgstr "अपनी वर्डप्रेस साइट पर EmDash Exporter प्लगइन इंस्टॉल करें और टूल्स → EmDash माइग्रेशन के तहत एक कुंजी जेनरेट करें।"
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:915
 msgid "Installation"
