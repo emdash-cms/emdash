@@ -4202,7 +4202,7 @@ msgstr "No se pudo comprobar este código."
 
 #: packages/admin/src/components/users/InviteUserModal.tsx:172
 msgid "Could not copy automatically. Please select the URL above and copy manually."
-msgstr "No se pudo copiar automáticamente. Selecciona la URL de arriba y cópiela manualmente."
+msgstr "No se pudo copiar automáticamente. Selecciona la URL de arriba y cópiala manualmente."
 
 #: packages/admin/src/components/BulkTagDialog.tsx:176
 msgid "Could not create {singularLower}"
@@ -4718,7 +4718,7 @@ msgstr "Campos personalizados"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:269
 msgid "Custom robots.txt content. Leave empty to use the default."
-msgstr "Contenido personalizado de robots.txt. Déjelo vacío para usar el valor predeterminado."
+msgstr "Contenido personalizado de robots.txt. Déjalo vacío para usar el valor predeterminado."
 
 #: packages/admin/src/components/SectionEditor.tsx:187
 msgid "Custom Section"
