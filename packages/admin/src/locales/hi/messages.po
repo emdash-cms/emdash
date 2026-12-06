@@ -219,7 +219,7 @@ msgstr "{0, plural, one {# कलेक्शन} other {# कलेक्शन
 #. placeholder {0}: result.comments.imported
 #: packages/admin/src/components/WordPressImport.tsx:2340
 msgid "{0, plural, one {# comment imported} other {# comments imported}}"
-msgstr "{0, plural, one {# कमेंट आयात किया गया} other {# कमेंट आयात किए गए}}"
+msgstr "{0, plural, one {# कमेंट इम्पोर्ट किया गया} other {# कमेंट इम्पोर्ट किए गए}}"
 
 #. placeholder {0}: result.affected
 #: packages/admin/src/router.tsx:3153
@@ -239,7 +239,7 @@ msgstr "{0, plural, one {# कंटेंट एरर} other {# कंटे�
 #. placeholder {0}: result.imported
 #: packages/admin/src/components/WordPressImport.tsx:2282
 msgid "{0, plural, one {# content item imported} other {# content items imported}}"
-msgstr "{0, plural, one {# कंटेंट आइटम आयात किया गया} other {# कंटेंट आइटम आयातित}}"
+msgstr "{0, plural, one {# कंटेंट आइटम इम्पोर्ट किया गया} other {# कंटेंट आइटम इम्पोर्ट किए गए}}"
 
 #. placeholder {0}: states.length
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:406
@@ -310,12 +310,12 @@ msgstr "{0, plural, one {# मीडिया एरर} other {# मीडि�
 #. placeholder {0}: mediaResult.imported.length
 #: packages/admin/src/components/WordPressImport.tsx:2298
 msgid "{0, plural, one {# media file imported} other {# media files imported}}"
-msgstr "{0, plural, one {# मीडिया फ़ाइल आयात की गई} other {# मीडिया फ़ाइलें आयात की गईं}}"
+msgstr "{0, plural, one {# मीडिया फ़ाइल इम्पोर्ट की गई} other {# मीडिया फ़ाइलें इम्पोर्ट की गईं}}"
 
 #. placeholder {0}: result.menus.created
 #: packages/admin/src/components/WordPressImport.tsx:2323
 msgid "{0, plural, one {# menu imported} other {# menus imported}}"
-msgstr "{0, plural, one {# मेनू आयात किया गया} other {# मेनू आयातित}}"
+msgstr "{0, plural, one {# मेनू इम्पोर्ट किया गया} other {# मेनू इम्पोर्ट किए गए}}"
 
 #. placeholder {0}: result.menus.skipped
 #: packages/admin/src/components/WordPressImport.tsx:2331
@@ -325,7 +325,7 @@ msgstr "{0, plural, one {# मेनू छोड़ा गया (पहले 
 #. placeholder {0}: navMenus.length
 #: packages/admin/src/components/WordPressImport.tsx:1970
 msgid "{0, plural, one {# menu will be imported} other {# menus will be imported}}"
-msgstr "{0, plural, one {# मेनू आयात किया जाएगा} other {# मेनू आयात किए जाएंगे}}"
+msgstr "{0, plural, one {# मेनू इम्पोर्ट किया जाएगा} other {# मेनू इम्पोर्ट किए जाएंगे}}"
 
 #. placeholder {0}: users.length
 #: packages/admin/src/components/presence/PresenceAvatars.tsx:68
@@ -539,7 +539,7 @@ msgstr "{0} आइटम → {1}"
 #. placeholder {0}: analysis.postTypes .filter((pt) => selections[pt.name]?.enabled) .reduce((sum, pt) => sum + pt.count, 0)
 #: packages/admin/src/components/WordPressImport.tsx:1963
 msgid "{0} items will be imported"
-msgstr "{0} आइटम आयात किए जाएंगे"
+msgstr "{0} आइटम इम्पोर्ट किए जाएंगे"
 
 #. placeholder {0}: i18n.number(progress.filesDone)
 #. placeholder {1}: i18n.number(progress.filesTotal)
@@ -763,7 +763,7 @@ msgstr "{host} किसी पब्लिक एड्रेस पर रि�
 
 #: packages/admin/src/components/MediaImportSummary.tsx:9
 msgid "{importedFiles, plural, one {<count>#</count> file imported} other {<count>#</count> files imported}}"
-msgstr "{importedFiles, plural, one {<count>#</count> फ़ाइल आयात की गई} other {<count>#</count> फ़ाइलें आयात की गईं}}"
+msgstr "{importedFiles, plural, one {<count>#</count> फ़ाइल इम्पोर्ट की गई} other {<count>#</count> फ़ाइलें इम्पोर्ट की गईं}}"
 
 #: packages/admin/src/components/LocaleSwitcher.tsx:117
 msgid "{label} — no translation"
@@ -1302,7 +1302,7 @@ msgstr "4:3"
 
 #: packages/admin/src/components/WordPressImport.tsx:1353
 msgid "4. Click \"Download Export File\""
-msgstr "4. \"डाउनलोड निर्यात फ़ाइल\" पर क्लिक करें"
+msgstr "4. \"डाउनलोड एक्सपोर्ट फ़ाइल\" पर क्लिक करें"
 
 #: packages/admin/src/components/WordPressImport.tsx:1599
 msgid "4. Enter \"EmDash\" and click \"Add New\""
@@ -1448,15 +1448,15 @@ msgstr "विजेट क्षेत्र आपकी थीम में �
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:370
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:525
 msgid "Abandon import"
-msgstr "आयात छोड़ दें"
+msgstr "इम्पोर्ट छोड़ दें"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:368
 msgid "Abandon this import?"
-msgstr "यह आयात छोड़ दें?"
+msgstr "यह इम्पोर्ट छोड़ दें?"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:371
 msgid "Abandoning…"
-msgstr "आयात छोड़ा जा रहा है…"
+msgstr "इम्पोर्ट छोड़ा जा रहा है…"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:536
 msgid "About focal point"
@@ -1927,7 +1927,7 @@ msgstr "जोड़ा जा रहा है…"
 
 #: packages/admin/src/components/WordPressImport.tsx:1823
 msgid "Additional data to import."
-msgstr "आयात करने के लिए अतिरिक्त डेटा."
+msgstr "इम्पोर्ट करने के लिए अतिरिक्त डेटा."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:502
 msgid "Additional details"
@@ -2053,7 +2053,7 @@ msgstr "सभी कमेंट के लिए अनुमोदन की 
 
 #: packages/admin/src/components/WordPressImport.tsx:2627
 msgid "All imported content will be unassigned. You can reassign authors later from the content editor."
-msgstr "सभी आयातित कंटेंट अनअसाइन कर दिया जाएगा. आप बाद में कंटेंट संपादक से लेखकों को पुन: असाइन कर सकते हैं।"
+msgstr "इम्पोर्ट किया गया सारा कंटेंट अनअसाइन कर दिया जाएगा। आप बाद में कंटेंट संपादक से लेखकों को फिर से असाइन कर सकते हैं।"
 
 #: packages/admin/src/components/LocaleSwitcher.tsx:71
 msgid "All locales"
@@ -2168,7 +2168,7 @@ msgstr "ऑल्ट टेक्स्ट सेट"
 
 #: packages/admin/src/components/WordPressImport.tsx:1468
 msgid "Alternatively, you can export from WordPress (Tools → Export) and upload the file."
-msgstr "वैकल्पिक रूप से, आप वर्डप्रेस (टूल्स → एक्सपोर्ट) से निर्यात कर सकते हैं और फ़ाइल अपलोड कर सकते हैं।"
+msgstr "वैकल्पिक रूप से, आप वर्डप्रेस (टूल्स → एक्सपोर्ट) से एक्सपोर्ट कर सकते हैं और फ़ाइल अपलोड कर सकते हैं।"
 
 #: packages/admin/src/components/settings/LayoutList.tsx:153
 msgid "Always shown"
@@ -2176,11 +2176,11 @@ msgstr "हमेशा दिखाया जाता है"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:324
 msgid "An earlier import of this package stopped after it started writing to this site. Abandon that import, then reset this site or set up a new one before importing again."
-msgstr "इस पैकेज का पहले हुआ आयात इस साइट पर लिखना शुरू करने के बाद रुक गया। उस आयात को छोड़ दें, फिर दोबारा आयात करने से पहले इस साइट को रीसेट करें या नई साइट सेट अप करें।"
+msgstr "इस पैकेज का पहले हुआ इम्पोर्ट इस साइट पर लिखना शुरू करने के बाद रुक गया। उस इम्पोर्ट को छोड़ दें, फिर दोबारा इम्पोर्ट करने से पहले इस साइट को रीसेट करें या नई साइट सेट अप करें।"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:323
 msgid "An earlier import of this package wrote to this site before it was abandoned. Reset this site or set up a new one before importing again."
-msgstr "इस पैकेज का पहले हुआ आयात छोड़े जाने से पहले इस साइट पर लिख चुका था। दोबारा आयात करने से पहले इस साइट को रीसेट करें या नई साइट सेट अप करें।"
+msgstr "इस पैकेज का पहले हुआ इम्पोर्ट छोड़े जाने से पहले इस साइट पर लिख चुका था। दोबारा इम्पोर्ट करने से पहले इस साइट को रीसेट करें या नई साइट सेट अप करें।"
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:236
 msgid "An encrypted digital key you unlock using your fingerprint, face, PIN, or device password."
@@ -2241,7 +2241,7 @@ msgstr "एक एरर हुआ"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:389
 msgid "An import replaces a new site’s starter content, so it only runs on a site with no content of its own. To move content here, set up a new EmDash site and import into that. These are what this site already has:"
-msgstr "आयात नई साइट की शुरुआती कंटेंट को बदल देता है, इसलिए यह केवल उसी साइट पर चलता है जिसकी अपनी कोई कंटेंट न हो। कंटेंट यहाँ लाने के लिए, एक नई EmDash साइट सेट अप करें और उसमें आयात करें। इस साइट में पहले से यह मौजूद है:"
+msgstr "इम्पोर्ट नई साइट की शुरुआती कंटेंट को बदल देता है, इसलिए यह केवल उसी साइट पर चलता है जिसकी अपनी कोई कंटेंट न हो। कंटेंट यहाँ लाने के लिए, एक नई EmDash साइट सेट अप करें और उसमें इम्पोर्ट करें। इस साइट में पहले से यह मौजूद है:"
 
 #: packages/admin/src/routes/byline-schema.tsx:256
 msgid "An unexpected error occurred."
@@ -2253,7 +2253,7 @@ msgstr "एक अज्ञात एरर हुआ"
 
 #: packages/admin/src/components/WordPressImport.tsx:1649
 msgid "Analyzing export file..."
-msgstr "निर्यात फ़ाइल का विश्लेषण किया जा रहा है..."
+msgstr "एक्सपोर्ट फ़ाइल का विश्लेषण किया जा रहा है..."
 
 #: packages/admin/src/components/WordPressImport.tsx:874
 msgid "Analyzing WordPress site..."
@@ -2282,7 +2282,7 @@ msgstr "यह नाम किसी और फ़ोल्डर में प
 
 #: packages/admin/src/components/settings/transfer/labels.ts:199
 msgid "Another import is already using this package."
-msgstr "कोई अन्य आयात पहले से इस पैकेज का उपयोग कर रहा है।"
+msgstr "कोई अन्य इम्पोर्ट पहले से इस पैकेज का उपयोग कर रहा है।"
 
 #: packages/admin/src/components/MenuList.tsx:133
 msgid "Another menu already uses this name. Enter a different one."
@@ -2385,11 +2385,11 @@ msgstr "कमेंट स्वीकृत करें और उन्ह�
 
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:155
 msgid "Approve this export?"
-msgstr "इस निर्यात को स्वीकृत करें?"
+msgstr "इस एक्सपोर्ट को स्वीकृत करें?"
 
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:155
 msgid "Approve this import?"
-msgstr "इस आयात को स्वीकृत करें?"
+msgstr "इस इम्पोर्ट को स्वीकृत करें?"
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:646
 msgid "Approve with that device's face, fingerprint, PIN, or passcode."
@@ -2462,7 +2462,7 @@ msgstr "EmDash उपयोगकर्ताओं को वर्डप्र
 
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:53
 msgid "Assistants connected through MCP need an admin’s approval to start an export or import unless their token was given a transfer scope. Requests expire after 15 minutes."
-msgstr "MCP के माध्यम से जुड़े असिस्टेंट को निर्यात या आयात शुरू करने के लिए व्यवस्थापक की स्वीकृति चाहिए, बशर्ते उनके टोकन को ट्रांसफ़र स्कोप न दिया गया हो। अनुरोध 15 मिनट बाद समाप्त हो जाते हैं।"
+msgstr "MCP के माध्यम से जुड़े असिस्टेंट को एक्सपोर्ट या इम्पोर्ट शुरू करने के लिए व्यवस्थापक की स्वीकृति चाहिए, बशर्ते उनके टोकन को ट्रांसफ़र स्कोप न दिया गया हो। अनुरोध 15 मिनट बाद समाप्त हो जाते हैं।"
 
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:27
 msgid "Astro"
@@ -3032,7 +3032,7 @@ msgstr "{0} रद्द करें"
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:215
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:355
 msgid "Cancel import"
-msgstr "आयात रद्द करें"
+msgstr "इम्पोर्ट रद्द करें"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:334
 msgid "Cancel remaining"
@@ -3044,7 +3044,7 @@ msgstr "नाम बदलना रद्द करें"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:349
 msgid "Cancel this import?"
-msgstr "इस आयात को रद्द करें?"
+msgstr "इस इम्पोर्ट को रद्द करें?"
 
 #: packages/admin/src/components/settings/LayoutList.tsx:450
 msgid "Cancelled. {label} is back at position {position} of {count}."
@@ -4044,7 +4044,7 @@ msgstr "जिस कंटेंट में इस बायलाइन क�
 
 #: packages/admin/src/components/WordPressImport.tsx:1801
 msgid "Content to Import"
-msgstr "आयात करने के लिए कंटेंट"
+msgstr "इम्पोर्ट करने के लिए कंटेंट"
 
 #: packages/admin/src/components/RelationForm.tsx:329
 msgid "Content types"
@@ -4086,7 +4086,7 @@ msgstr "जारी रखें →"
 
 #: packages/admin/src/components/WordPressImport.tsx:2638
 msgid "Continue Import"
-msgstr "आयात जारी रखें"
+msgstr "इम्पोर्ट जारी रखें"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:203
 #: packages/admin/src/components/PortableTextEditor.tsx:5390
@@ -4103,7 +4103,7 @@ msgstr "साइन इन पूरा करने के लिए जार
 
 #: packages/admin/src/components/SetupWizard.tsx:357
 msgid "Continue to import"
-msgstr "आयात के लिए जारी रखें"
+msgstr "इम्पोर्ट के लिए जारी रखें"
 
 #. placeholder {0}: activeProviderEntry.label
 #: packages/admin/src/components/LoginPage.tsx:225
@@ -4307,11 +4307,11 @@ msgstr "कस्टम फ़ील्ड लोड नहीं किया �
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:157
 msgid "Couldn’t load exports"
-msgstr "निर्यात लोड नहीं किए जा सके"
+msgstr "एक्सपोर्ट लोड नहीं किए जा सके"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:232
 msgid "Couldn’t load imports"
-msgstr "आयात लोड नहीं किए जा सके"
+msgstr "इम्पोर्ट लोड नहीं किए जा सके"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:349
 msgid "Couldn’t load media usage tracking settings."
@@ -4323,7 +4323,7 @@ msgstr "अधिक उपयोग लोड नहीं किया जा 
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:123
 msgid "Couldn’t load the import plan"
-msgstr "आयात योजना लोड नहीं की जा सकी"
+msgstr "इम्पोर्ट योजना लोड नहीं की जा सकी"
 
 #: packages/admin/src/components/revisions/useRevisionView.ts:563
 msgid "Couldn't load this version. Back to editing."
@@ -4351,7 +4351,7 @@ msgstr "फ़ाइल नहीं ले जाई जा सकी"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:467
 msgid "Couldn’t reload the import plan"
-msgstr "आयात योजना फिर से लोड नहीं की जा सकी"
+msgstr "इम्पोर्ट योजना फिर से लोड नहीं की जा सकी"
 
 #: packages/admin/src/lib/api/admin-layout.ts:277
 msgid "Couldn't save your sidebars"
@@ -4368,7 +4368,7 @@ msgstr "बायलाइन खोजी नहीं जा सकीं।"
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:139
 msgid "Couldn’t start the export"
-msgstr "निर्यात शुरू नहीं किया जा सका"
+msgstr "एक्सपोर्ट शुरू नहीं किया जा सका"
 
 #: packages/admin/src/components/EntryLockNotice.tsx:49
 msgid "Couldn’t take over this entry. Try again."
@@ -4528,7 +4528,7 @@ msgstr "रिलेशन बनाएं"
 
 #: packages/admin/src/components/WordPressImport.tsx:1988
 msgid "Create Schema & Import"
-msgstr "स्कीमा बनाएं और आयात करें"
+msgstr "स्कीमा बनाएं और इम्पोर्ट करें"
 
 #: packages/admin/src/components/Sections.tsx:241
 #: packages/admin/src/components/Sections.tsx:306
@@ -5141,7 +5141,7 @@ msgstr "हटाया जा रहा है..."
 #. placeholder {0}: blocker.slug
 #: packages/admin/src/components/settings/transfer/labels.ts:109
 msgid "Deletion of collection “{0}” failed. Retry it by sending {body} to {action} before importing."
-msgstr "कलेक्शन “{0}” को हटाना असफल रहा। आयात करने से पहले {body} को {action} पर भेजकर इसे फिर से आज़माएँ।"
+msgstr "कलेक्शन “{0}” को हटाना असफल रहा। इम्पोर्ट करने से पहले {body} को {action} पर भेजकर इसे फिर से आज़माएँ।"
 
 #: packages/admin/src/lib/api/marketplace.ts:446
 #: packages/admin/src/lib/api/marketplace.ts:457
@@ -5354,7 +5354,7 @@ msgstr "पूरा हुआ {0} ख़ारिज करें"
 
 #: packages/admin/src/components/Dashboard.tsx:380
 msgid "Dismiss import suggestion"
-msgstr "आयात सुझाव ख़ारिज करें"
+msgstr "इम्पोर्ट सुझाव ख़ारिज करें"
 
 #: packages/admin/src/components/ContentEditor.tsx:3799
 msgid "Dismiss save error"
@@ -5497,7 +5497,7 @@ msgstr "बैकअप डाउनलोड करें और स्टो�
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:280
 msgid "Download export from {created}"
-msgstr "{created} का निर्यात डाउनलोड करें"
+msgstr "{created} का एक्सपोर्ट डाउनलोड करें"
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:209
 msgid "Download package"
@@ -5505,7 +5505,7 @@ msgstr "पैकेज डाउनलोड करें"
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:217
 msgid "Download package fetches the export file by file and checks each one, so it works for sites of any size. Download as one file asks the server for a single archive, which is quicker for small sites but can fail for large sites on Cloudflare Workers."
-msgstr "“पैकेज डाउनलोड करें” निर्यात को फ़ाइल-दर-फ़ाइल लाता है और हर फ़ाइल की जाँच करता है, इसलिए यह किसी भी आकार की साइट के लिए काम करता है। “एक फ़ाइल के रूप में डाउनलोड करें” सर्वर से एक ही आर्काइव माँगता है, जो छोटी साइटों के लिए तेज़ है लेकिन Cloudflare Workers पर बड़ी साइटों के लिए असफल हो सकता है।"
+msgstr "“पैकेज डाउनलोड करें” एक्सपोर्ट को फ़ाइल-दर-फ़ाइल लाता है और हर फ़ाइल की जाँच करता है, इसलिए यह किसी भी आकार की साइट के लिए काम करता है। “एक फ़ाइल के रूप में डाउनलोड करें” सर्वर से एक ही आर्काइव माँगता है, जो छोटी साइटों के लिए तेज़ है लेकिन Cloudflare Workers पर बड़ी साइटों के लिए असफल हो सकता है।"
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:577
 msgid "Download SBOM"
@@ -5513,7 +5513,7 @@ msgstr "एसबीओएम डाउनलोड करें"
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:99
 msgid "Download this site as a single .emdash package file that another EmDash site can import."
-msgstr "इस साइट को एक .emdash पैकेज फ़ाइल के रूप में डाउनलोड करें, जिसे कोई अन्य EmDash साइट आयात कर सकती है।"
+msgstr "इस साइट को एक .emdash पैकेज फ़ाइल के रूप में डाउनलोड करें, जिसे कोई अन्य EmDash साइट इम्पोर्ट कर सकती है।"
 
 #: packages/admin/src/components/settings/transfer/ExportDownload.tsx:120
 msgid "Downloaded"
@@ -5621,7 +5621,7 @@ msgstr "विजेट जोड़ने के लिए छोड़ें"
 
 #: packages/admin/src/components/WordPressImport.tsx:1662
 msgid "Drop your WordPress export file here"
-msgstr "अपनी वर्डप्रेस निर्यात फ़ाइल यहां छोड़ें"
+msgstr "अपनी वर्डप्रेस एक्सपोर्ट फ़ाइल यहां छोड़ें"
 
 #: packages/admin/src/components/settings/LayoutList.tsx:445
 msgid "Dropped {label} at position {position} of {count}."
@@ -5655,7 +5655,7 @@ msgstr "जैसे एप्लिकेशन/ज़िप या .pdf"
 
 #: packages/admin/src/components/Redirects.tsx:295
 msgid "e.g. import, blog"
-msgstr "जैसे आयात, ब्लॉग"
+msgstr "जैसे इम्पोर्ट, ब्लॉग"
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:505
 msgid "e.g., CI/CD Pipeline"
@@ -5917,15 +5917,15 @@ msgstr "{field} संपादित कर रहे हैं"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:301
 msgid "Editing is paused until the import finishes. Keep this page open; if you leave, the import continues when you come back."
-msgstr "आयात पूरा होने तक संपादन रुका हुआ है। यह पेज खुला रखें; अगर आप चले जाते हैं, तो वापस आने पर आयात जारी रहेगा।"
+msgstr "इम्पोर्ट पूरा होने तक संपादन रुका हुआ है। यह पेज खुला रखें; अगर आप चले जाते हैं, तो वापस आने पर इम्पोर्ट जारी रहेगा।"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:369
 msgid "Editing is unlocked again. Content the import already wrote stays on the site and is not removed. Because the site is no longer empty, another import can’t run here."
-msgstr "संपादन फिर से अनलॉक हो गया है। आयात द्वारा पहले ही लिखा गया कंटेंट साइट पर बना रहता है और हटाया नहीं जाता। चूँकि साइट अब खाली नहीं है, इसलिए यहाँ दूसरा आयात नहीं चल सकता।"
+msgstr "संपादन फिर से अनलॉक हो गया है। इम्पोर्ट द्वारा पहले ही लिखा गया कंटेंट साइट पर बना रहता है और हटाया नहीं जाता। चूँकि साइट अब खाली नहीं है, इसलिए यहाँ दूसरा इम्पोर्ट नहीं चल सकता।"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:529
 msgid "Editing on this site is paused until the import finishes."
-msgstr "आयात पूरा होने तक इस साइट पर संपादन रुका हुआ है।"
+msgstr "इम्पोर्ट पूरा होने तक इस साइट पर संपादन रुका हुआ है।"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:78
@@ -6090,7 +6090,7 @@ msgstr "EmDash बिना क्रॉप की गई छवि नहीं
 
 #: packages/admin/src/components/WordPressImport.tsx:1380
 msgid "EmDash Exporter plugin detected! You can import directly."
-msgstr "EmDash एक्सपोर्टर प्लगइन का पता चला! आप सीधे आयात कर सकते हैं."
+msgstr "EmDash Exporter प्लगइन का पता चला! आप सीधे इम्पोर्ट कर सकते हैं।"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:487
 msgid "EmDash is scanning existing content."
@@ -6379,7 +6379,7 @@ msgstr "साइन इन करने के लिए अपना हैं
 
 #: packages/admin/src/components/WordPressImport.tsx:1532
 msgid "Enter your WordPress credentials to import content directly."
-msgstr "कंटेंट को सीधे आयात करने के लिए अपने वर्डप्रेस क्रेडेंशियल दर्ज करें।"
+msgstr "कंटेंट को सीधे इम्पोर्ट करने के लिए अपने वर्डप्रेस क्रेडेंशियल दर्ज करें।"
 
 #: packages/admin/src/components/WordPressImport.tsx:1149
 #: packages/admin/src/components/WordPressImport.tsx:1161
@@ -6442,7 +6442,7 @@ msgstr "Esc"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:566
 msgid "Every imported record and media file was read back and matched the package. Keep this receipt as a record of the transfer."
-msgstr "हर आयातित रिकॉर्ड और मीडिया फ़ाइल को वापस पढ़ा गया और वह पैकेज से मेल खाती है। ट्रांसफ़र के रिकॉर्ड के रूप में यह रसीद रखें।"
+msgstr "हर इम्पोर्ट किया गया रिकॉर्ड और मीडिया फ़ाइल वापस पढ़ी गई और वह पैकेज से मेल खाती है। ट्रांसफ़र के रिकॉर्ड के रूप में यह रसीद रखें।"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:660
 msgid "Every other user with an active account gets an email saying the site is now at {siteHost}, with a link to sign in there. Passkeys from another address don't work at {siteHost}, so users sign in with an email link and add a new passkey."
@@ -6518,43 +6518,43 @@ msgstr "समाप्ति"
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:98
 msgid "Export"
-msgstr "निर्यात"
+msgstr "एक्सपोर्ट"
 
 #: packages/admin/src/components/WordPressImport.tsx:1346
 msgid "Export from WordPress manually"
-msgstr "वर्डप्रेस से मैन्युअल रूप से निर्यात करें"
+msgstr "वर्डप्रेस से मैन्युअल रूप से एक्सपोर्ट करें"
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:191
 msgid "Export ready"
-msgstr "निर्यात तैयार है"
+msgstr "एक्सपोर्ट तैयार है"
 
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:85
 msgid "Export requested by {requester}"
-msgstr "{requester} द्वारा अनुरोधित निर्यात"
+msgstr "{requester} द्वारा अनुरोधित एक्सपोर्ट"
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:131
 msgid "Export site"
-msgstr "साइट निर्यात करें"
+msgstr "साइट एक्सपोर्ट करें"
 
 #: packages/admin/src/components/WordPressImport.tsx:1470
 msgid "Export your content from WordPress to import everything including drafts."
-msgstr "ड्राफ्ट सहित सब कुछ आयात करने के लिए वर्डप्रेस से अपना कंटेंट निर्यात करें।"
+msgstr "ड्राफ्ट सहित सब कुछ इम्पोर्ट करने के लिए वर्डप्रेस से अपना कंटेंट एक्सपोर्ट करें।"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:259
 msgid "Exported"
-msgstr "निर्यात किया गया"
+msgstr "एक्सपोर्ट किया गया"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:268
 msgid "Exported with"
-msgstr "इससे निर्यात किया गया"
+msgstr "इससे एक्सपोर्ट किया गया"
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:308
 msgid "Exporting"
-msgstr "निर्यात हो रहा है"
+msgstr "एक्सपोर्ट हो रहा है"
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:343
 msgid "Exporting: {stage}"
-msgstr "निर्यात हो रहा है: {stage}"
+msgstr "एक्सपोर्ट हो रहा है: {stage}"
 
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:35
 msgid "F#"
@@ -6580,7 +6580,7 @@ msgstr "असफल सुरक्षा ऑडिट"
 
 #: packages/admin/src/lib/api/transfer.ts:498
 msgid "Failed to abandon import"
-msgstr "आयात छोड़ने में असफल"
+msgstr "इम्पोर्ट छोड़ने में असफल"
 
 #: packages/admin/src/lib/api/schema.ts:323
 msgid "Failed to activate block type version"
@@ -6608,7 +6608,7 @@ msgstr "फ़ाइल का एनालिसिस करने में �
 
 #: packages/admin/src/lib/api/transfer.ts:449
 msgid "Failed to analyze import"
-msgstr "आयात का एनालिसिस करने में असफल"
+msgstr "इम्पोर्ट का एनालिसिस करने में असफल"
 
 #: packages/admin/src/components/WordPressImport.tsx:435
 #: packages/admin/src/lib/api/import.ts:776
@@ -6645,11 +6645,11 @@ msgstr "अपलोड की पुष्टि करने में अस�
 
 #: packages/admin/src/lib/api/transfer.ts:331
 msgid "Failed to continue export"
-msgstr "निर्यात जारी रखने में असफल"
+msgstr "एक्सपोर्ट जारी रखने में असफल"
 
 #: packages/admin/src/lib/api/transfer.ts:473
 msgid "Failed to continue import"
-msgstr "आयात जारी रखने में असफल"
+msgstr "इम्पोर्ट जारी रखने में असफल"
 
 #. placeholder {0}: failedLabels.join(", ")
 #: packages/admin/src/components/TaxonomySidebar.tsx:845
@@ -7216,13 +7216,13 @@ msgstr "इम्पोर्ट करने में असफल"
 #: packages/admin/src/components/WordPressImport.tsx:464
 #: packages/admin/src/lib/api/import.ts:262
 msgid "Failed to import from WordPress"
-msgstr "वर्डप्रेस से आयात करने में असफल"
+msgstr "वर्डप्रेस से इम्पोर्ट करने में असफल"
 
 #: packages/admin/src/components/WordPressImport.tsx:382
 #: packages/admin/src/lib/api/import.ts:542
 #: packages/admin/src/lib/api/import.ts:547
 msgid "Failed to import media"
-msgstr "मीडिया आयात करने में असफल"
+msgstr "मीडिया इम्पोर्ट करने में असफल"
 
 #: packages/admin/src/lib/api/marketplace.ts:347
 #: packages/admin/src/lib/api/registry.ts:789
@@ -7372,7 +7372,7 @@ msgstr "कंटेंट को स्थायी रूप से हटा�
 #: packages/admin/src/components/WordPressImport.tsx:336
 #: packages/admin/src/lib/api/import.ts:398
 msgid "Failed to prepare import"
-msgstr "आयात तैयार करने में असफल"
+msgstr "इम्पोर्ट तैयार करने में असफल"
 
 #: packages/admin/src/lib/api/import.ts:720
 msgid "Failed to probe URL"
@@ -7739,7 +7739,7 @@ msgstr "विशेषताएँ"
 
 #: packages/admin/src/components/WordPressImport.tsx:875
 msgid "Fetching content from the EmDash Exporter API."
-msgstr "EmDash निर्यातक API से कंटेंट प्राप्त किया जा रहा है।"
+msgstr "EmDash Exporter API से कंटेंट प्राप्त किया जा रहा है।"
 
 #: packages/admin/src/routes/byline-schema.tsx:102
 msgid "Field created"
@@ -7983,7 +7983,7 @@ msgstr "फ़ॉन्ट्स"
 
 #: packages/admin/src/components/WordPressImport.tsx:1471
 msgid "For a complete import including drafts and all content, export from WordPress."
-msgstr "ड्राफ्ट और सभी कंटेंट सहित संपूर्ण आयात के लिए, वर्डप्रेस से निर्यात करें।"
+msgstr "ड्राफ्ट और सभी कंटेंट सहित संपूर्ण इम्पोर्ट के लिए, वर्डप्रेस से एक्सपोर्ट करें।"
 
 #: packages/admin/src/components/WordPressImport.tsx:70
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
@@ -8564,141 +8564,141 @@ msgstr "इम्प्लिसिट TLS (पोर्ट 465)"
 #: packages/admin/src/components/Sidebar.tsx:606
 #: packages/admin/src/components/WordPressImport.tsx:793
 msgid "Import"
-msgstr "आयात"
+msgstr "इम्पोर्ट"
 
 #. placeholder {0}: postType.name
 #: packages/admin/src/components/WordPressImport.tsx:2025
 msgid "Import {0}"
-msgstr "आयात {0}"
+msgstr "इम्पोर्ट {0}"
 
 #: packages/admin/src/components/Dashboard.tsx:372
 msgid "Import a site package"
-msgstr "साइट पैकेज आयात करें"
+msgstr "साइट पैकेज इम्पोर्ट करें"
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:113
 msgid "Import a site package into this site while it is empty, overwriting its initial setup. Admin includes this; choose it instead of Admin to give an agent narrower access."
-msgstr "जब यह साइट खाली हो, तब इसमें एक साइट पैकेज आयात करें, जिससे इसका शुरुआती सेटअप ओवरराइट हो जाता है। व्यवस्थापक में यह शामिल है; किसी एजेंट को सीमित एक्सेस देने के लिए व्यवस्थापक के बजाय इसे चुनें।"
+msgstr "जब यह साइट खाली हो, तब इसमें एक साइट पैकेज इम्पोर्ट करें, जिससे इसका शुरुआती सेटअप ओवरराइट हो जाता है। व्यवस्थापक में यह शामिल है; किसी एजेंट को सीमित एक्सेस देने के लिए व्यवस्थापक के बजाय इसे चुनें।"
 
 #: packages/admin/src/components/WordPressImport.tsx:1439
 msgid "Import all content directly including drafts, custom post types, ACF fields, and SEO data. No file download needed."
-msgstr "ड्राफ्ट, कस्टम पोस्ट प्रकार, एसीएफ फ़ील्ड और एसईओ डेटा सहित सभी कंटेंट सीधे आयात करें। किसी फ़ाइल डाउनलोड की आवश्यकता नहीं है."
+msgstr "ड्राफ्ट, कस्टम पोस्ट प्रकार, एसीएफ फ़ील्ड और एसईओ डेटा सहित सभी कंटेंट सीधे इम्पोर्ट करें। किसी फ़ाइल डाउनलोड की आवश्यकता नहीं है."
 
 #: packages/admin/src/components/SetupWizard.tsx:179
 msgid "Import an existing EmDash site"
-msgstr "मौजूदा EmDash साइट आयात करें"
+msgstr "मौजूदा EmDash साइट इम्पोर्ट करें"
 
 #: packages/admin/src/components/WordPressImport.tsx:2525
 msgid "Import Another File"
-msgstr "अन्य फ़ाइल आयात करें"
+msgstr "अन्य फ़ाइल इम्पोर्ट करें"
 
 #: packages/admin/src/components/WordPressImport.tsx:1243
 msgid "Import Capabilities"
-msgstr "आयात क्षमताएँ"
+msgstr "इम्पोर्ट क्षमताएँ"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:548
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:559
 msgid "Import complete"
-msgstr "आयात पूरा हुआ"
+msgstr "इम्पोर्ट पूरा हुआ"
 
 #: packages/admin/src/components/WordPressImport.tsx:2381
 msgid "Import Complete"
-msgstr "आयात पूर्ण"
+msgstr "इम्पोर्ट पूर्ण"
 
 #: packages/admin/src/components/WordPressImport.tsx:2382
 msgid "Import Completed with Errors"
-msgstr "आयात एरर्स के साथ पूरा हुआ"
+msgstr "इम्पोर्ट एरर्स के साथ पूरा हुआ"
 
 #: packages/admin/src/components/WordPressImport.tsx:1769
 msgid "Import failed"
-msgstr "आयात असफल"
+msgstr "इम्पोर्ट असफल"
 
 #: packages/admin/src/components/WordPressImport.tsx:746
 #: packages/admin/src/router.tsx:3521
 msgid "Import from WordPress"
-msgstr "वर्डप्रेस से आयात करें"
+msgstr "वर्डप्रेस से इम्पोर्ट करें"
 
 #: packages/admin/src/components/WordPressImport.tsx:2174
 msgid "Import Media"
-msgstr "मीडिया आयात करें"
+msgstr "मीडिया इम्पोर्ट करें"
 
 #: packages/admin/src/components/WordPressImport.tsx:2127
 msgid "Import Media Files"
-msgstr "मीडिया फ़ाइलें आयात करें"
+msgstr "मीडिया फ़ाइलें इम्पोर्ट करें"
 
 #: packages/admin/src/components/WordPressImport.tsx:748
 msgid "Import posts, pages, and custom post types from WordPress."
-msgstr "वर्डप्रेस से पोस्ट, पेज और कस्टम पोस्ट प्रकार आयात करें।"
+msgstr "वर्डप्रेस से पोस्ट, पेज और कस्टम पोस्ट प्रकार इम्पोर्ट करें।"
 
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:86
 msgid "Import requested by {requester}"
-msgstr "{requester} द्वारा आयात का अनुरोध किया गया"
+msgstr "{requester} द्वारा इम्पोर्ट का अनुरोध किया गया"
 
 #: packages/admin/src/components/WordPressImport.tsx:1881
 msgid "Import site configuration from WordPress."
-msgstr "वर्डप्रेस से साइट कॉन्फ़िगरेशन आयात करें।"
+msgstr "वर्डप्रेस से साइट कॉन्फ़िगरेशन इम्पोर्ट करें।"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:515
 msgid "Import this package?"
-msgstr "यह पैकेज आयात करें?"
+msgstr "यह पैकेज इम्पोर्ट करें?"
 
 #: packages/admin/src/components/WordPressImport.tsx:1437
 msgid "Import via EmDash Exporter"
-msgstr "EmDash निर्यातक के माध्यम से आयात करें"
+msgstr "EmDash Exporter के माध्यम से इम्पोर्ट करें"
 
 #: packages/admin/src/components/Sections.tsx:68
 msgid "Imported"
-msgstr "आयातित"
+msgstr "इम्पोर्टेड"
 
 #: packages/admin/src/components/WordPressImport.tsx:2421
 msgid "Imported by Collection"
-msgstr "कलेक्शन द्वारा आयातित"
+msgstr "कलेक्शन द्वारा इम्पोर्टेड"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:294
 msgid "Importing"
-msgstr "आयात किया जा रहा है"
+msgstr "इम्पोर्ट किया जा रहा है"
 
 #. placeholder {0}: wpImportProgress.comments
 #: packages/admin/src/components/WordPressImport.tsx:968
 msgid "Importing comments... {0}"
-msgstr "कमेंट आयात किए जा रहे हैं... {0}"
+msgstr "कमेंट इम्पोर्ट किए जा रहे हैं... {0}"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:61
 msgid "Importing content"
-msgstr "कंटेंट आयात किया जा रहा है"
+msgstr "कंटेंट इम्पोर्ट किया जा रहा है"
 
 #: packages/admin/src/components/WordPressImport.tsx:986
 msgid "Importing content..."
-msgstr "कंटेंट आयात किया जा रहा है..."
+msgstr "कंटेंट इम्पोर्ट किया जा रहा है..."
 
 #. placeholder {0}: wpImportProgress.processed
 #: packages/admin/src/components/WordPressImport.tsx:966
 msgid "Importing content... {0}"
-msgstr "कंटेंट आयात किया जा रहा है... {0}"
+msgstr "कंटेंट इम्पोर्ट किया जा रहा है... {0}"
 
 #. placeholder {0}: wpImportProgress.processed
 #: packages/admin/src/components/WordPressImport.tsx:965
 msgid "Importing content... {0} of {totalSelectedPosts}"
-msgstr "कंटेंट आयात किया जा रहा है... {0} में से {totalSelectedPosts}"
+msgstr "कंटेंट इम्पोर्ट किया जा रहा है... {0} में से {totalSelectedPosts}"
 
 #: packages/admin/src/components/WordPressImport.tsx:2206
 msgid "Importing Media"
-msgstr "मीडिया आयात करना"
+msgstr "मीडिया इम्पोर्ट करना"
 
 #: packages/admin/src/components/WordPressImport.tsx:969
 msgid "Importing menus and site settings..."
-msgstr "मेनू और साइट सेटिंग आयात कर रहा है..."
+msgstr "मेनू और साइट सेटिंग इम्पोर्ट कर रहा है..."
 
 #: packages/admin/src/components/settings/transfer/labels.ts:63
 msgid "Importing menus, widgets, and settings"
-msgstr "मेनू, विजेट और सेटिंग्स आयात किए जा रहे हैं"
+msgstr "मेनू, विजेट और सेटिंग्स इम्पोर्ट किए जा रहे हैं"
 
 #: packages/admin/src/components/WordPressImport.tsx:970
 msgid "Importing reusable blocks..."
-msgstr "पुनः उपयोग किए जा सकने वाले ब्लॉक आयात किए जा रहे हैं..."
+msgstr "पुनः उपयोग किए जा सकने वाले ब्लॉक इम्पोर्ट किए जा रहे हैं..."
 
 #: packages/admin/src/components/settings/transfer/labels.ts:60
 msgid "Importing terms and bylines"
-msgstr "टर्म और बायलाइन आयात किए जा रहे हैं"
+msgstr "टर्म और बायलाइन इम्पोर्ट किए जा रहे हैं"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:355
 msgid "In trash"
@@ -8862,7 +8862,7 @@ msgstr "इंस्टॉल अवरुद्ध है"
 
 #: packages/admin/src/components/WordPressImport.tsx:1105
 msgid "Install the EmDash Exporter plugin on your WordPress site and generate a key under Tools → EmDash Migration."
-msgstr "अपनी वर्डप्रेस साइट पर EmDash एक्सपोर्टर प्लगइन इंस्टॉल करें और टूल्स → EmDash माइग्रेशन के तहत एक कुंजी जेनरेट करें।"
+msgstr "अपनी वर्डप्रेस साइट पर EmDash Exporter प्लगइन इंस्टॉल करें और टूल्स → EmDash माइग्रेशन के तहत एक कुंजी जेनरेट करें।"
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:915
 msgid "Installation"
@@ -9087,7 +9087,7 @@ msgstr "संपादन रोके रखें, सर्वर समस�
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:356
 msgid "Keep importing"
-msgstr "आयात जारी रखें"
+msgstr "इम्पोर्ट जारी रखें"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:596
 msgid "Keep this page open until setup finishes. If you leave, return to continue where it stopped."
@@ -9099,7 +9099,7 @@ msgstr "फ़ाइलें अपलोड होने तक इस पे�
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:363
 msgid "Keep this page open. If you leave, the export continues when you come back."
-msgstr "इस पेज को खुला रखें। यदि आप बाहर जाते हैं, तो वापस आने पर निर्यात जारी रहेगा।"
+msgstr "इस पेज को खुला रखें। यदि आप बाहर जाते हैं, तो वापस आने पर एक्सपोर्ट जारी रहेगा।"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:631
 msgid "Keep this site’s (empty)"
@@ -9111,7 +9111,7 @@ msgstr "इस साइट का मान रखें: “{targetValue}”"
 
 #: packages/admin/src/components/WordPressImport.tsx:982
 msgid "Keep this tab open. The import runs in small steps and can be safely re-run if interrupted."
-msgstr "इस टैब को खुला रखें. आयात छोटे चरणों में चलता है और बाधित होने पर इसे सुरक्षित रूप से पुनः चलाया जा सकता है।"
+msgstr "इस टैब को खुला रखें. इम्पोर्ट छोटे चरणों में चलता है और बाधित होने पर इसे सुरक्षित रूप से पुनः चलाया जा सकता है।"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:437
 msgid "Keep typing to narrow the list."
@@ -9474,7 +9474,7 @@ msgstr "संपादक लोड हो रहा है..."
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:149
 msgid "Loading exports…"
-msgstr "निर्यात लोड हो रहे हैं…"
+msgstr "एक्सपोर्ट लोड हो रहे हैं…"
 
 #: packages/admin/src/components/MediaLibrary.tsx:938
 #: packages/admin/src/components/MediaLibrary.tsx:1162
@@ -9488,7 +9488,7 @@ msgstr "फ़ोल्डर लोड हो रहे हैं..."
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:224
 msgid "Loading imports…"
-msgstr "आयात लोड हो रहे हैं…"
+msgstr "इम्पोर्ट लोड हो रहे हैं…"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1441
 msgid "Loading media"
@@ -9549,7 +9549,7 @@ msgstr "शर्तें लोड हो रही हैं..."
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:112
 msgid "Loading the import plan…"
-msgstr "आयात योजना लोड हो रही है…"
+msgstr "इम्पोर्ट योजना लोड हो रही है…"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:137
 msgid "Loading usage"
@@ -9845,15 +9845,15 @@ msgstr "मीडिया फ़ोल्डर"
 
 #: packages/admin/src/components/WordPressImport.tsx:2469
 msgid "Media Import"
-msgstr "मीडिया आयात"
+msgstr "मीडिया इम्पोर्ट"
 
 #: packages/admin/src/components/WordPressImport.tsx:2380
 msgid "Media Import Complete"
-msgstr "मीडिया आयात पूर्ण"
+msgstr "मीडिया इम्पोर्ट पूर्ण"
 
 #: packages/admin/src/components/WordPressImport.tsx:2391
 msgid "Media import was skipped"
-msgstr "मीडिया आयात छोड़ दिया गया था"
+msgstr "मीडिया इम्पोर्ट छोड़ दिया गया था"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:185
 #: packages/admin/src/components/MediaFolderDialog.tsx:217
@@ -10176,11 +10176,11 @@ msgstr "क्रॉप की गई इमेज में क्या दि
 
 #: packages/admin/src/components/Settings.tsx:133
 msgid "Move this site to another EmDash installation, or import a site package"
-msgstr "इस साइट को किसी अन्य EmDash इंस्टॉलेशन पर ले जाएँ, या एक साइट पैकेज आयात करें"
+msgstr "इस साइट को किसी अन्य EmDash इंस्टॉलेशन पर ले जाएँ, या एक साइट पैकेज इम्पोर्ट करें"
 
 #: packages/admin/src/components/settings/TransferSettings.tsx:47
 msgid "Move this site to another EmDash installation, or import a site package into this one."
-msgstr "इस साइट को किसी अन्य EmDash इंस्टॉलेशन पर ले जाएँ, या इसमें कोई साइट पैकेज आयात करें।"
+msgstr "इस साइट को किसी अन्य EmDash इंस्टॉलेशन पर ले जाएँ, या इसमें कोई साइट पैकेज इम्पोर्ट करें।"
 
 #: packages/admin/src/components/RowMenuItems.tsx:97
 msgid "Move to bottom"
@@ -11131,7 +11131,7 @@ msgstr "साइट पर"
 
 #: packages/admin/src/components/SetupWizard.tsx:180
 msgid "Once setup is done, upload a .emdash package exported from another EmDash site."
-msgstr "सेटअप पूरा होने के बाद, किसी अन्य EmDash साइट से निर्यात किया गया .emdash पैकेज अपलोड करें।"
+msgstr "सेटअप पूरा होने के बाद, किसी अन्य EmDash साइट से एक्सपोर्ट किया गया .emdash पैकेज अपलोड करें।"
 
 #: packages/admin/src/components/RelationForm.tsx:409
 #: packages/admin/src/components/RelationForm.tsx:419
@@ -11282,7 +11282,7 @@ msgstr "या अपने कंप्यूटर से फ़ाइले�
 
 #: packages/admin/src/components/WordPressImport.tsx:1664
 msgid "Or click to browse. Accepts .xml files exported from WordPress."
-msgstr "या ब्राउज़ करने के लिए क्लिक करें. वर्डप्रेस से निर्यात की गई .xml फ़ाइलें स्वीकार करता है।"
+msgstr "या ब्राउज़ करने के लिए क्लिक करें. वर्डप्रेस से एक्सपोर्ट की गई .xml फ़ाइलें स्वीकार करता है।"
 
 #: packages/admin/src/components/WordPressImport.tsx:1138
 msgid "or connect by URL"
@@ -11296,7 +11296,7 @@ msgstr "या जारी रखें"
 
 #: packages/admin/src/components/WordPressImport.tsx:1464
 msgid "Or upload an export file"
-msgstr "या एक निर्यात फ़ाइल अपलोड करें"
+msgstr "या एक एक्सपोर्ट फ़ाइल अपलोड करें"
 
 #: packages/admin/src/components/WordPressImport.tsx:1176
 msgid "or upload directly"
@@ -12290,7 +12290,7 @@ msgstr "हाल की गतिविधि"
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:252
 msgid "Recent exports"
-msgstr "हालिया निर्यात"
+msgstr "हालिया एक्सपोर्ट"
 
 #: packages/admin/src/components/Widgets.tsx:141
 msgid "Recent Posts"
@@ -12345,7 +12345,7 @@ msgstr "रीडायरेक्ट"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:173
 msgid "Redirects that loop will be imported turned off"
-msgstr "लूप बनाने वाले रीडायरेक्ट बंद करके आयात किए जाएँगे"
+msgstr "लूप बनाने वाले रीडायरेक्ट बंद करके इम्पोर्ट किए जाएँगे"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:5570
 msgid "Redo"
@@ -12806,7 +12806,7 @@ msgstr "संदर्भ बदलें"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:211
 msgid "Replace this site’s content with a package exported from another EmDash site."
-msgstr "इस साइट के कंटेंट को किसी अन्य EmDash साइट से निर्यात किए गए पैकेज से बदलें।"
+msgstr "इस साइट के कंटेंट को किसी अन्य EmDash साइट से एक्सपोर्ट किए गए पैकेज से बदलें।"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:307
 #: packages/admin/src/components/editor/VideoNode.tsx:308
@@ -13143,7 +13143,7 @@ msgstr "प्रस्तावित बदलावों की समीक
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:249
 msgid "Review the import"
-msgstr "आयात की समीक्षा करें"
+msgstr "इम्पोर्ट की समीक्षा करें"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:110
 msgid "Review the independently verified release evidence and permissions for {pluginName} before continuing."
@@ -14041,7 +14041,7 @@ msgstr "वीडियो चुनें"
 
 #: packages/admin/src/components/WordPressImport.tsx:1802
 msgid "Select which content types to import."
-msgstr "चुनें कि किस कंटेंट टाइप को आयात करना है।"
+msgstr "चुनें कि किस कंटेंट टाइप को इम्पोर्ट करना है।"
 
 #: packages/admin/src/components/BlockKitFieldWidget.tsx:111
 #: packages/admin/src/components/PortableTextEditor.tsx:1979
@@ -14468,7 +14468,7 @@ msgstr "साइट"
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:102
 msgid "Site Export"
-msgstr "साइट निर्यात"
+msgstr "साइट एक्सपोर्ट"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:365
 msgid "Site identity"
@@ -14489,11 +14489,11 @@ msgstr "साइट की पहचान, लोगो, फ़ेविकॉ
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:112
 msgid "Site Import"
-msgstr "साइट आयात"
+msgstr "साइट इम्पोर्ट"
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:107
 msgid "Site Import Analysis"
-msgstr "साइट आयात विश्लेषण"
+msgstr "साइट इम्पोर्ट विश्लेषण"
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:294
 msgid "Site Name"
@@ -14569,7 +14569,7 @@ msgstr "आकार:"
 
 #: packages/admin/src/components/WordPressImport.tsx:2171
 msgid "Skip Media Import"
-msgstr "मीडिया आयात छोड़ें"
+msgstr "मीडिया इम्पोर्ट छोड़ें"
 
 #: packages/admin/src/components/WordPressImport.tsx:2196
 msgid "Skipped"
@@ -14690,7 +14690,7 @@ msgstr "हो सकता है कुछ कंटेंट अभी यह
 
 #: packages/admin/src/components/WordPressImport.tsx:1927
 msgid "Some content types cannot be imported"
-msgstr "कुछ कंटेंट टाइप आयात नहीं किए जा सकते"
+msgstr "कुछ कंटेंट टाइप इम्पोर्ट नहीं किए जा सकते"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:171
 msgid "Some content will have no author"
@@ -14813,16 +14813,16 @@ msgstr "स्टेजिंग"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:529
 msgid "Start a new import"
-msgstr "नया आयात शुरू करें"
+msgstr "नया इम्पोर्ट शुरू करें"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:503
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:521
 msgid "Start import"
-msgstr "आयात शुरू करें"
+msgstr "इम्पोर्ट शुरू करें"
 
 #: packages/admin/src/components/WordPressImport.tsx:1989
 msgid "Start Import"
-msgstr "आयात प्रारंभ करें"
+msgstr "इम्पोर्ट प्रारंभ करें"
 
 #: packages/admin/src/components/SetupWizard.tsx:175
 msgid "Start with the template’s content types and no content."
@@ -14902,7 +14902,7 @@ msgstr "रोकें"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:294
 msgid "Stopping the import"
-msgstr "आयात रोका जा रहा है"
+msgstr "इम्पोर्ट रोका जा रहा है"
 
 #: packages/admin/src/components/settings/BackupSettings.tsx:220
 msgid "Store a daily backup in your site's storage bucket. Old backups are removed automatically."
@@ -15230,11 +15230,11 @@ msgstr "Android पासकी प्रॉम्प्ट"
 
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:159
 msgid "The assistant can start one export of this site, within 15 minutes. The package includes all content and authors’ names and email addresses."
-msgstr "असिस्टेंट 15 मिनट के भीतर इस साइट का एक निर्यात शुरू कर सकता है। इस पैकेज में सारा कंटेंट और लेखकों के नाम व ईमेल पते शामिल हैं।"
+msgstr "असिस्टेंट 15 मिनट के भीतर इस साइट का एक एक्सपोर्ट शुरू कर सकता है। इस पैकेज में सारा कंटेंट और लेखकों के नाम व ईमेल पते शामिल हैं।"
 
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:158
 msgid "The assistant can start this exact import once, within 15 minutes. It replaces this site’s starter content with the package it analyzed."
-msgstr "असिस्टेंट 15 मिनट के भीतर यह सटीक आयात एक बार शुरू कर सकता है। यह इस साइट के शुरुआती कंटेंट को विश्लेषण किए गए पैकेज से बदल देता है।"
+msgstr "असिस्टेंट 15 मिनट के भीतर यह सटीक इम्पोर्ट एक बार शुरू कर सकता है। यह इस साइट के शुरुआती कंटेंट को विश्लेषण किए गए पैकेज से बदल देता है।"
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:654
 msgid "The browser controls the exact prompt and may offer another compatible method."
@@ -15290,15 +15290,15 @@ msgstr "मौजूदा कलेक्शन में असंगत प�
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:329
 msgid "The export stopped"
-msgstr "निर्यात रुक गया"
+msgstr "एक्सपोर्ट रुक गया"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:224
 msgid "The export’s files no longer match the export. Start a new export."
-msgstr "निर्यात की फ़ाइलें अब इस निर्यात से मेल नहीं खातीं। नया निर्यात शुरू करें।"
+msgstr "एक्सपोर्ट की फ़ाइलें अब इस एक्सपोर्ट से मेल नहीं खातीं। नया एक्सपोर्ट शुरू करें।"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:398
 msgid "The exported package and this import change the content in these ways."
-msgstr "निर्यात किया गया पैकेज और यह आयात कंटेंट को इन तरीकों से बदलते हैं।"
+msgstr "एक्सपोर्ट किया गया पैकेज और यह इम्पोर्ट कंटेंट को इन तरीकों से बदलते हैं।"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:193
 msgid "The file is not a valid EmDash site package."
@@ -15318,56 +15318,56 @@ msgstr "इमेज मीडिया लाइब्रेरी में �
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:439
 msgid "The import can go ahead, but check these first."
-msgstr "आयात आगे बढ़ सकता है, लेकिन पहले इन्हें जाँच लें।"
+msgstr "इम्पोर्ट आगे बढ़ सकता है, लेकिन पहले इन्हें जाँच लें।"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:433
 msgid "The import can’t start until these are resolved."
-msgstr "जब तक ये हल नहीं हो जाते, आयात शुरू नहीं हो सकता।"
+msgstr "जब तक ये हल नहीं हो जाते, इम्पोर्ट शुरू नहीं हो सकता।"
 
 #: packages/admin/src/lib/api/import.ts:478
 msgid "The import did not return a completion cursor"
-msgstr "आयात ने पूर्णता कर्सर वापस नहीं किया"
+msgstr "इम्पोर्ट ने पूर्णता कर्सर वापस नहीं किया"
 
 #: packages/admin/src/lib/api/import.ts:463
 msgid "The import did not return a preparation cursor"
-msgstr "आयात ने तैयारी कर्सर वापस नहीं किया"
+msgstr "इम्पोर्ट ने तैयारी कर्सर वापस नहीं किया"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:513
 msgid "The import failed"
-msgstr "आयात असफल रहा"
+msgstr "इम्पोर्ट असफल रहा"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:196
 msgid "The import has blockers that must be resolved first."
-msgstr "आयात में ऐसे अवरोधक हैं जिन्हें पहले हल करना ज़रूरी है।"
+msgstr "इम्पोर्ट में ऐसे अवरोधक हैं जिन्हें पहले हल करना ज़रूरी है।"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:450
 msgid "The import plan changed"
-msgstr "आयात योजना बदल गई"
+msgstr "इम्पोर्ट योजना बदल गई"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:197
 msgid "The import plan changed. Review it again before importing."
-msgstr "आयात योजना बदल गई। आयात करने से पहले इसकी फिर से समीक्षा करें।"
+msgstr "इम्पोर्ट योजना बदल गई। इम्पोर्ट करने से पहले इसकी फिर से समीक्षा करें।"
 
 #. placeholder {0}: operation.errorCode
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:519
 msgid "The import stopped ({0}). Nothing on this site changed."
-msgstr "आयात रुक गया ({0})। इस साइट पर कुछ भी नहीं बदला।"
+msgstr "इम्पोर्ट रुक गया ({0})। इस साइट पर कुछ भी नहीं बदला।"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:516
 msgid "The import stopped after it started writing to this site, so editing is paused. Abandon the import to unlock editing; content it already wrote stays in place."
-msgstr "इस साइट पर लिखना शुरू करने के बाद आयात रुक गया, इसलिए संपादन रोका गया है। संपादन अनलॉक करने के लिए आयात छोड़ दें; जो कंटेंट पहले ही लिखा जा चुका है वह वहीं रहेगा।"
+msgstr "इस साइट पर लिखना शुरू करने के बाद इम्पोर्ट रुक गया, इसलिए संपादन रोका गया है। संपादन अनलॉक करने के लिए इम्पोर्ट छोड़ दें; जो कंटेंट पहले ही लिखा जा चुका है वह वहीं रहेगा।"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:352
 msgid "The import stops after its current step. Content already imported stays on the site, and editing stays paused until you abandon the import."
-msgstr "आयात अपने वर्तमान चरण के बाद रुक जाता है। पहले से आयातित कंटेंट साइट पर रहता है, और जब तक आप आयात नहीं छोड़ते तब तक संपादन रुका रहता है।"
+msgstr "इम्पोर्ट अपने वर्तमान चरण के बाद रुक जाता है। पहले से इम्पोर्ट किया गया कंटेंट साइट पर रहता है, और जब तक आप इम्पोर्ट नहीं छोड़ते तब तक संपादन रुका रहता है।"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:513
 msgid "The import was cancelled"
-msgstr "आयात रद्द कर दिया गया"
+msgstr "इम्पोर्ट रद्द कर दिया गया"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:195
 msgid "The imported site did not match the package when it was checked."
-msgstr "जाँच करने पर आयातित साइट पैकेज से मेल नहीं खाई।"
+msgstr "जाँच करने पर इम्पोर्ट की गई साइट पैकेज से मेल नहीं खाई।"
 
 #: packages/admin/src/components/users/InviteUserModal.tsx:198
 msgid "The invited user will have this role once they complete registration."
@@ -15375,7 +15375,7 @@ msgstr "पंजीकरण पूरा करने के बाद आम�
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:179
 msgid "The last export failed"
-msgstr "पिछला निर्यात असफल रहा"
+msgstr "पिछला एक्सपोर्ट असफल रहा"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1354
 msgid "The latest media request failed. Showing the previous page."
@@ -15413,7 +15413,7 @@ msgstr "यह क्रम नियंत्रित करता है क�
 
 #: packages/admin/src/components/settings/transfer/labels.ts:198
 msgid "The package changed. Choose it again before importing."
-msgstr "पैकेज बदल गया। आयात करने से पहले इसे फिर से चुनें।"
+msgstr "पैकेज बदल गया। इम्पोर्ट करने से पहले इसे फिर से चुनें।"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:134
 msgid "The package contains a duplicate ID"
@@ -15477,11 +15477,11 @@ msgstr "पैकेज ऐसे लोकेल का उपयोग कर�
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:251
 msgid "The package was checked against this site. Review what will be imported, choose who the content belongs to, then start the import."
-msgstr "इस साइट के विरुद्ध पैकेज की जाँच की गई। समीक्षा करें कि क्या आयात होगा, चुनें कि कंटेंट किसका होगा, फिर आयात शुरू करें।"
+msgstr "इस साइट के विरुद्ध पैकेज की जाँच की गई। समीक्षा करें कि क्या इम्पोर्ट होगा, चुनें कि कंटेंट किसका होगा, फिर इम्पोर्ट शुरू करें।"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:519
 msgid "The package’s content is written to this site. The import can’t be undone once it starts; to go back you would need a backup of this site."
-msgstr "पैकेज का कंटेंट इस साइट पर लिखा जाता है। एक बार शुरू होने पर आयात को वापस नहीं किया जा सकता; वापस जाने के लिए आपको इस साइट के बैकअप की आवश्यकता होगी।"
+msgstr "पैकेज का कंटेंट इस साइट पर लिखा जाता है। एक बार शुरू होने पर इम्पोर्ट को वापस नहीं किया जा सकता; वापस जाने के लिए आपको इस साइट के बैकअप की आवश्यकता होगी।"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:215
 msgid "The package’s file index is not valid."
@@ -15497,7 +15497,7 @@ msgstr "पासकी आपकी भौतिक सुरक्षा क�
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:451
 msgid "The plan was changed somewhere else, such as from the command line or an AI assistant, after this page loaded it. Review it again, then start the import."
-msgstr "इस पेज के लोड होने के बाद योजना को कहीं और से, जैसे कमांड लाइन या AI असिस्टेंट से, बदल दिया गया। इसकी फिर से समीक्षा करें, फिर आयात शुरू करें।"
+msgstr "इस पेज के लोड होने के बाद योजना को कहीं और से, जैसे कमांड लाइन या AI असिस्टेंट से, बदल दिया गया। इसकी फिर से समीक्षा करें, फिर इम्पोर्ट शुरू करें।"
 
 #: packages/admin/src/components/PluginFieldErrorBoundary.tsx:37
 msgid "The plugin field widget failed to render."
@@ -15580,7 +15580,7 @@ msgstr "हस्ताक्षरित प्रकाशक रिकॉर�
 
 #: packages/admin/src/components/settings/transfer/labels.ts:186
 msgid "The site kept changing while it was exported. Try again when editing is quieter."
-msgstr "निर्यात के दौरान साइट लगातार बदल रही थी। जब संपादन शांत हो तब फिर से प्रयास करें।"
+msgstr "एक्सपोर्ट के दौरान साइट लगातार बदल रही थी। जब संपादन शांत हो तब फिर से प्रयास करें।"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:202
 msgid "The site’s storage could not be read or written."
@@ -15596,7 +15596,7 @@ msgstr "डेटाबेस में सहेजने से पहले S
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:518
 msgid "The starter content listed above is deleted and replaced with the package’s content. The import can’t be undone once it starts; to go back you would need a backup of this site."
-msgstr "ऊपर सूचीबद्ध शुरुआती कंटेंट हटा दिया जाता है और पैकेज के कंटेंट से बदल दिया जाता है। एक बार शुरू होने पर आयात को वापस नहीं किया जा सकता; वापस जाने के लिए आपको इस साइट के बैकअप की आवश्यकता होगी।"
+msgstr "ऊपर सूचीबद्ध शुरुआती कंटेंट हटा दिया जाता है और पैकेज के कंटेंट से बदल दिया जाता है। एक बार शुरू होने पर इम्पोर्ट को वापस नहीं किया जा सकता; वापस जाने के लिए आपको इस साइट के बैकअप की आवश्यकता होगी।"
 
 #: packages/admin/src/components/NonListFieldValue.tsx:26
 msgid "The stored value doesn't match this field's type"
@@ -15677,11 +15677,11 @@ msgstr "विषय-वस्तु"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:150
 msgid "There are too many redirects to check them for loops before importing"
-msgstr "आयात करने से पहले लूप जाँचने के लिए रीडायरेक्ट बहुत अधिक हैं"
+msgstr "इम्पोर्ट करने से पहले लूप जाँचने के लिए रीडायरेक्ट बहुत अधिक हैं"
 
 #: packages/admin/src/components/WordPressImport.tsx:2443
 msgid "These entries are password-protected in WordPress. EmDash has no per-entry passwords, so they were imported as drafts. Review each one before you publish it."
-msgstr "ये एंट्रीज़ WordPress में पासवर्ड से सुरक्षित हैं। EmDash में प्रति-एंट्री पासवर्ड नहीं होते, इसलिए इन्हें ड्राफ़्ट के रूप में आयात किया गया। प्रत्येक को प्रकाशित करने से पहले समीक्षा करें।"
+msgstr "ये एंट्रीज़ WordPress में पासवर्ड से सुरक्षित हैं। EmDash में प्रति-एंट्री पासवर्ड नहीं होते, इसलिए इन्हें ड्राफ़्ट के रूप में इम्पोर्ट किया गया। प्रत्येक को प्रकाशित करने से पहले समीक्षा करें।"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:518
 msgid "These may not be the latest comments."
@@ -15747,7 +15747,7 @@ msgstr "यह ब्राउज़र उनके साथ शामिल �
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:225
 msgid "This browser keeps the whole package in memory until the download finishes. For an export this size, use a Chromium-based browser, which saves straight to disk, or run emdash site export from the CLI."
-msgstr "डाउनलोड पूरा होने तक यह ब्राउज़र पूरे पैकेज को मेमोरी में रखता है। इस आकार के निर्यात के लिए Chromium-आधारित ब्राउज़र का उपयोग करें, जो सीधे डिस्क पर सहेजता है, या CLI से emdash site export चलाएँ।"
+msgstr "डाउनलोड पूरा होने तक यह ब्राउज़र पूरे पैकेज को मेमोरी में रखता है। इस आकार के एक्सपोर्ट के लिए Chromium-आधारित ब्राउज़र का उपयोग करें, जो सीधे डिस्क पर सहेजता है, या CLI से emdash site export चलाएँ।"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1920
 #: packages/admin/src/components/MediaDetailPanel.tsx:1952
@@ -15842,7 +15842,7 @@ msgstr "इस एंट्री को ट्रैश में ले जा
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:224
 msgid "This export is large"
-msgstr "यह निर्यात बड़ा है"
+msgstr "यह एक्सपोर्ट बड़ा है"
 
 #: packages/admin/src/components/ContentEditor.tsx:4045
 #: packages/admin/src/components/ContentEditor.tsx:4053
@@ -15920,7 +15920,7 @@ msgstr "क्रॉप करने के लिए यह इमेज लो
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:458
 msgid "This import has already started"
-msgstr "यह आयात पहले ही शुरू हो चुका है"
+msgstr "यह इम्पोर्ट पहले ही शुरू हो चुका है"
 
 #: packages/admin/src/components/SectionEditor.tsx:305
 msgid "This is a custom section."
@@ -15932,7 +15932,7 @@ msgstr "यह एक वर्डप्रेस साइट है."
 
 #: packages/admin/src/components/settings/transfer/labels.ts:222
 msgid "This is not the package the import was started with. Choose the same file again."
-msgstr "यह वह पैकेज नहीं है जिससे आयात शुरू किया गया था। वही फ़ाइल फिर से चुनें।"
+msgstr "यह वह पैकेज नहीं है जिससे इम्पोर्ट शुरू किया गया था। वही फ़ाइल फिर से चुनें।"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1004
 msgid "This is the thread's only comment, so deleting it deletes the thread too. This action cannot be undone."
@@ -15956,7 +15956,7 @@ msgstr "यह लिंक 7 दिनों में समाप्त ह�
 
 #: packages/admin/src/components/WordPressImport.tsx:987
 msgid "This may take a while for large exports."
-msgstr "बड़े निर्यात के लिए इसमें कुछ समय लग सकता है।"
+msgstr "बड़े एक्सपोर्ट के लिए इसमें कुछ समय लग सकता है।"
 
 #: packages/admin/src/components/media/useMediaAssetEditor.tsx:86
 msgid "This media item could not be loaded. Try again."
@@ -16079,7 +16079,7 @@ msgstr "यह अनुभाग थीम द्वारा प्रदा�
 
 #: packages/admin/src/components/SectionEditor.tsx:307
 msgid "This section was imported from another system."
-msgstr "यह अनुभाग किसी अन्य सिस्टम से आयात किया गया था."
+msgstr "यह अनुभाग किसी अन्य सिस्टम से इम्पोर्ट किया गया था."
 
 #: packages/admin/src/components/MagicLinkConfirmPage.tsx:51
 msgid "This sign-in link has expired. Request a new one from the login page."
@@ -16096,19 +16096,19 @@ msgstr "इस साइट में पहले से कंटेंट ह
 
 #: packages/admin/src/components/settings/transfer/labels.ts:187
 msgid "This site already has content, so it can’t receive an import."
-msgstr "इस साइट में पहले से कंटेंट है, इसलिए यह आयात प्राप्त नहीं कर सकती।"
+msgstr "इस साइट में पहले से कंटेंट है, इसलिए यह इम्पोर्ट प्राप्त नहीं कर सकती।"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:387
 msgid "This site can’t receive an import"
-msgstr "यह साइट आयात प्राप्त नहीं कर सकती"
+msgstr "यह साइट इम्पोर्ट प्राप्त नहीं कर सकती"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:242
 msgid "This site has no content yet, so it can receive an import. Choose a .emdash package file. It is checked in your browser and uploaded in parts; nothing on this site changes until you review and confirm the import."
-msgstr "इस साइट में अभी कोई कंटेंट नहीं है, इसलिए यह आयात प्राप्त कर सकती है। एक .emdash पैकेज फ़ाइल चुनें। इसे आपके ब्राउज़र में जाँचा जाता है और हिस्सों में अपलोड किया जाता है; जब तक आप आयात की समीक्षा करके पुष्टि नहीं करते, तब तक इस साइट पर कुछ नहीं बदलता।"
+msgstr "इस साइट में अभी कोई कंटेंट नहीं है, इसलिए यह इम्पोर्ट प्राप्त कर सकती है। एक .emdash पैकेज फ़ाइल चुनें। इसे आपके ब्राउज़र में जाँचा जाता है और हिस्सों में अपलोड किया जाता है; जब तक आप इम्पोर्ट की समीक्षा करके पुष्टि नहीं करते, तब तक इस साइट पर कुछ नहीं बदलता।"
 
 #: packages/admin/src/components/Dashboard.tsx:363
 msgid "This site has no content yet, so you can import a .emdash package exported from another EmDash site."
-msgstr "इस साइट में अभी कोई कंटेंट नहीं है, इसलिए आप किसी अन्य EmDash साइट से निर्यात किया गया .emdash पैकेज आयात कर सकते हैं।"
+msgstr "इस साइट में अभी कोई कंटेंट नहीं है, इसलिए आप किसी अन्य EmDash साइट से एक्सपोर्ट किया गया .emdash पैकेज इम्पोर्ट कर सकते हैं।"
 
 #: packages/admin/src/components/MagicLinkConfirmPage.tsx:55
 msgid "This site has no session storage configured, so sign-in cannot complete. Ask the site administrator to set session.driver in astro.config.mjs."
@@ -16116,11 +16116,11 @@ msgstr "इस साइट में कोई सेशन स्टोरे�
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:320
 msgid "This site holds partial data from an earlier import"
-msgstr "इस साइट में पिछले आयात का आंशिक डेटा मौजूद है"
+msgstr "इस साइट में पिछले इम्पोर्ट का आंशिक डेटा मौजूद है"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:388
 msgid "This site was set up with starter content. It has no entries of its own, and the import deletes it before adding the package’s content."
-msgstr "यह साइट शुरुआती कंटेंट के साथ सेट की गई थी। इसमें इसकी अपनी कोई एंट्री नहीं है, और आयात पैकेज का कंटेंट जोड़ने से पहले इस शुरुआती कंटेंट को हटा देता है।"
+msgstr "यह साइट शुरुआती कंटेंट के साथ सेट की गई थी। इसमें इसकी अपनी कोई एंट्री नहीं है, और इम्पोर्ट पैकेज का कंटेंट जोड़ने से पहले इस शुरुआती कंटेंट को हटा देता है।"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:161
 #: packages/admin/src/components/FieldEditor.tsx:522
@@ -16844,7 +16844,7 @@ msgstr "शुरू करने के लिए एक वीडियो अ
 
 #: packages/admin/src/components/WordPressImport.tsx:1464
 msgid "Upload an export file"
-msgstr "एक निर्यात फ़ाइल अपलोड करें"
+msgstr "एक एक्सपोर्ट फ़ाइल अपलोड करें"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1472
 msgid "Upload an image to get started"
@@ -16862,7 +16862,7 @@ msgstr "मीडिया अपलोड करें और प्रबं�
 #: packages/admin/src/components/WordPressImport.tsx:1357
 #: packages/admin/src/components/WordPressImport.tsx:1478
 msgid "Upload Export File"
-msgstr "निर्यात फ़ाइल अपलोड करें"
+msgstr "एक्सपोर्ट फ़ाइल अपलोड करें"
 
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:208
 #: packages/admin/src/components/MediaUploadDialog.tsx:76
@@ -16906,7 +16906,7 @@ msgstr "कोई वीडियो अपलोड करें या चु�
 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:108
 msgid "Upload site packages and check whether they can be imported. Admin includes this; choose it instead of Admin to give an agent narrower access."
-msgstr "साइट पैकेज अपलोड करें और जाँचें कि क्या उन्हें आयात किया जा सकता है। व्यवस्थापक में यह शामिल है; एजेंट को सीमित एक्सेस देने के लिए व्यवस्थापक के बजाय इसे चुनें।"
+msgstr "साइट पैकेज अपलोड करें और जाँचें कि क्या उन्हें इम्पोर्ट किया जा सकता है। व्यवस्थापक में यह शामिल है; एजेंट को सीमित एक्सेस देने के लिए व्यवस्थापक के बजाय इसे चुनें।"
 
 #. placeholder {0}: activeProviderInfo?.name || t`Library`
 #: packages/admin/src/components/MediaLibrary.tsx:724
@@ -16919,7 +16919,7 @@ msgstr "{providerName} पर अपलोड करें"
 
 #: packages/admin/src/components/WordPressImport.tsx:1187
 msgid "Upload WordPress export file"
-msgstr "वर्डप्रेस निर्यात फ़ाइल अपलोड करें"
+msgstr "वर्डप्रेस एक्सपोर्ट फ़ाइल अपलोड करें"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:424
 msgid "Uploaded"
@@ -17138,7 +17138,7 @@ msgstr "उपयोगकर्ता पहुंच का प्रबंध
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:109
 msgid "User accounts, passkeys, API tokens, secrets, and plugin data are never exported. Each author’s name and email address are included so they can be matched to users on the other site."
-msgstr "उपयोगकर्ता खाते, पासकी, API टोकन, सीक्रेट्स और प्लगइन डेटा कभी निर्यात नहीं किए जाते। प्रत्येक लेखक का नाम और ईमेल पता शामिल किया जाता है ताकि दूसरी साइट पर उपयोगकर्ताओं से उनका मिलान किया जा सके।"
+msgstr "उपयोगकर्ता खाते, पासकी, API टोकन, सीक्रेट्स और प्लगइन डेटा कभी एक्सपोर्ट नहीं किए जाते। प्रत्येक लेखक का नाम और ईमेल पता शामिल किया जाता है ताकि दूसरी साइट पर उपयोगकर्ताओं से उनका मिलान किया जा सके।"
 
 #: packages/admin/src/components/users/UserDetail.tsx:120
 msgid "User Details"
@@ -17166,7 +17166,7 @@ msgstr "उपयोगकर्ता नाम"
 #: packages/admin/src/components/users/UserList.tsx:64
 #: packages/admin/src/router.tsx:3600
 msgid "Users"
-msgstr "उपयोगकर्ताओं"
+msgstr "उपयोगकर्ता"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:312
 msgid "Users are not transferred. Choose the user on this site who should own each author’s content. Content of authors you don’t map will have no author."
@@ -17213,7 +17213,7 @@ msgstr "इंस्टॉल करने से पहले प्लगइ�
 
 #: packages/admin/src/components/settings/transfer/labels.ts:65
 msgid "Verifying the import"
-msgstr "आयात सत्यापित किया जा रहा है"
+msgstr "इम्पोर्ट सत्यापित किया जा रहा है"
 
 #: packages/admin/src/components/InviteAcceptPage.tsx:233
 msgid "Verifying your invite..."
@@ -17400,7 +17400,7 @@ msgstr "हम {0} पर वर्डप्रेस साइट से कन
 
 #: packages/admin/src/components/WordPressImport.tsx:1151
 msgid "We'll check what import options are available for your site."
-msgstr "हम जाँचेंगे कि आपकी साइट के लिए कौन से आयात विकल्प उपलब्ध हैं।"
+msgstr "हम जाँचेंगे कि आपकी साइट के लिए कौन से इम्पोर्ट विकल्प उपलब्ध हैं।"
 
 #: packages/admin/src/components/LoginPage.tsx:220
 msgid "We'll send you a link to sign in without a password."
@@ -17455,7 +17455,7 @@ msgstr "आगे क्या होता है?"
 
 #: packages/admin/src/components/WordPressImport.tsx:2158
 msgid "What happens when you import:"
-msgstr "जब आप आयात करते हैं तो क्या होता है:"
+msgstr "जब आप इम्पोर्ट करते हैं तो क्या होता है:"
 
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:234
 msgid "What is a passkey?"
@@ -17475,11 +17475,11 @@ msgstr "पैकेज में क्या शामिल है"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:292
 msgid "What will be imported"
-msgstr "क्या आयात किया जाएगा"
+msgstr "क्या इम्पोर्ट किया जाएगा"
 
 #: packages/admin/src/components/WordPressImport.tsx:1941
 msgid "What will happen when you import"
-msgstr "जब आप आयात करेंगे तो क्या होगा"
+msgstr "जब आप इम्पोर्ट करेंगे तो क्या होगा"
 
 #: packages/admin/src/components/ContentEditor.tsx:3205
 msgid "What you typed is still here. Saving replaces the newer version."
