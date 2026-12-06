@@ -95,7 +95,10 @@ describe("direct media upload deduplication", () => {
 	it("deduplicates a direct upload against matching legacy media", async () => {
 		const existing = await createExisting(await computeLegacyContentHash(bytes));
 		const upload = vi.fn();
-		const download = vi.fn().mockResolvedValue({ body: new Response(bytes).body });
+		const download = vi.fn().mockResolvedValue({
+			body: new Response(bytes).body,
+			size: bytes.byteLength,
+		});
 
 		const response = await postMedia(buildContext(db, uploadRequest(), upload, download));
 

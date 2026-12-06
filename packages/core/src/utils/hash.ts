@@ -26,10 +26,21 @@ export async function computeLegacyContentHash(content: Uint8Array | ArrayBuffer
 	return digestContent(content, "SHA-1", "sha1");
 }
 
-export async function computeStreamContentHash(body: ReadableStream<Uint8Array>): Promise<string> {
-	const hash = new SHA256();
-	for await (const chunk of body) hash.update(chunk);
-	return formatContentHash("sha256", hash.digest());
+export async function computeStreamContentHash(
+	body: ReadableStream<Uint8Array>,
+	size: number,
+): Promise<string | null> {
+	const bytes = size <= MAX_CONTENT_HASH_BYTES ? new Uint8Array(size) : null;
+	const hash = bytes ? null : new SHA256();
+	let received = 0;
+	for await (const chunk of body) {
+		if (received + chunk.byteLength > size) return null;
+		bytes?.set(chunk, received);
+		hash?.update(chunk);
+		received += chunk.byteLength;
+	}
+	if (received !== size) return null;
+	return bytes ? computeContentHash(bytes) : hash && formatContentHash("sha256", hash.digest());
 }
 
 async function digestContent(

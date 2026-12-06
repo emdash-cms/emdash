@@ -236,6 +236,37 @@ describe("streamed media upload fallback", () => {
 		expect((await repo.findById(existing.id))?.contentHash).toBe(legacyContentHash);
 	});
 
+	it.each([
+		{ size: 4, mimeType: "image/png" },
+		{ size: 3, mimeType: "image/jpeg" },
+	])(
+		"skips downloading legacy media stored with size $size and type $mimeType",
+		async (metadata) => {
+			const bytes = Uint8Array.of(1, 2, 3);
+			const legacyContentHash = await computeLegacyContentHash(bytes);
+			const existing = await new MediaRepository(db).create({
+				filename: "photo.png",
+				storageKey: "legacy.png",
+				contentHash: legacyContentHash,
+				...metadata,
+			});
+			const storage = { ...streamingStorage(), ...unsupportedSignedUrlStorage() };
+			const request = uploadUrlRequestWithHash(
+				await computeContentHash(bytes),
+				undefined,
+				legacyContentHash,
+			);
+
+			const response = await postUploadUrl(buildContext({ db, request, storage }));
+
+			expect(response.status).toBe(200);
+			const { data } = (await response.json()) as { data: { existing?: boolean; mediaId: string } };
+			expect(data.existing).toBeUndefined();
+			expect(data.mediaId).not.toBe(existing.id);
+			expect(storage.download).not.toHaveBeenCalled();
+		},
+	);
+
 	it("creates a distinct pending item when deduplication is disabled", async () => {
 		const repo = new MediaRepository(db);
 		const contentHash = "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";

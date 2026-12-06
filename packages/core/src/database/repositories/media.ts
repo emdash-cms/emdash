@@ -527,7 +527,15 @@ export class MediaRepository {
 	async findDuplicateContent(
 		storage: Pick<Storage, "download">,
 		contentHash: string,
-		legacyContent?: string | Uint8Array | ArrayBuffer,
+		{
+			size,
+			mimeType,
+			legacyContent,
+		}: {
+			size: number;
+			mimeType: string;
+			legacyContent?: string | Uint8Array | ArrayBuffer;
+		},
 	): Promise<MediaItem | null> {
 		if (!SHA256_CONTENT_HASH_RE.test(contentHash)) return null;
 
@@ -539,11 +547,15 @@ export class MediaRepository {
 				? legacyContent
 				: await computeLegacyContentHash(legacyContent);
 		const legacy = await this.findByContentHash(legacyHash);
-		if (!legacy) return null;
+		if (!legacy || legacy.size !== size || legacy.mimeType !== mimeType) return null;
 
 		try {
-			const { body } = await storage.download(legacy.storageKey);
-			return (await computeStreamContentHash(body)) === contentHash ? legacy : null;
+			const download = await storage.download(legacy.storageKey);
+			if (download.size !== size) {
+				await download.body.cancel();
+				return null;
+			}
+			return (await computeStreamContentHash(download.body, size)) === contentHash ? legacy : null;
 		} catch {
 			return null;
 		}
