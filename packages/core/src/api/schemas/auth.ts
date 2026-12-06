@@ -8,7 +8,7 @@ import { roleLevel } from "./common.js";
 
 const authenticatorTransport = z.enum(["usb", "nfc", "ble", "internal", "hybrid"]);
 
-/** Browsers can report more transports than these, so ignore unknown ones instead of throwing. */
+/** When a browser reports a transport we don't expect, ignore it instead of throwing. */
 const transports = z
 	.array(z.string())
 	.optional()
