@@ -935,6 +935,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 	room = null,
 }: ContentSettingsPanelProps) {
 	const { t, i18n: lingui } = useLingui();
+	const slugEdited = React.useRef(false);
 	const navigate = useNavigate();
 	const pluginAdmins = usePluginAdmins();
 	const revisionView = useRevisionViewContext();
@@ -1020,7 +1021,25 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 			label={t`Slug`}
 			data-settings-field="slug"
 			value={slug}
-			onChange={(event) => onSlugChange(event.target.value)}
+			onFocus={() => {
+				slugEdited.current = false;
+			}}
+			onChange={(event) => {
+				slugEdited.current = true;
+				onSlugChange(event.target.value);
+			}}
+			onBlur={(event) => {
+				if (!slugEdited.current) return;
+				slugEdited.current = false;
+				const value = event.currentTarget.value;
+				const normalized = value
+					.trim()
+					.replace(/^\/+|\/+$/g, "")
+					.trim()
+					.toLowerCase()
+					.replace(/\s+/gu, "-");
+				if (normalized !== value) onSlugChange(normalized);
+			}}
 			placeholder="my-post-slug"
 		/>
 	);
