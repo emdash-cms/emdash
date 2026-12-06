@@ -62,7 +62,7 @@ Actors, from least to most trusted:
   declared in their manifest and approved by an admin, through the plugin
   bridge. Reaching undeclared APIs, another plugin's storage, host secrets,
   bindings, or the database outside the bridge, or network hosts outside the
-  declared allowlist, is in scope.
+  declared allowlist, is in scope, except as "Out of scope" lists.
 - Plugin publishers on the registry are untrusted. Anyone with an atproto
   account can publish, and their records, bundles, images, and READMEs reach
   sites through the registry and aggregator.
@@ -173,12 +173,17 @@ automatic ratings.
   - Unauthenticated code execution on the host or Worker.
   - Unauthenticated takeover of an admin account.
   - Unauthenticated SQL injection that reads or writes the database.
+  - A sandboxed plugin running code in the host process, or reaching host
+    secrets, bindings, or the database outside the bridge.
 - High:
   - An anonymous visitor, subscriber, or contributor gaining editor or admin
     capabilities.
   - Stored cross-site scripting that executes in another user's admin session.
   - Anonymous access to unpublished content or private media.
-  - A sandboxed plugin doing anything its declared capabilities do not allow.
+  - A sandboxed plugin using a capability it was not approved for, reaching
+    another plugin's storage, sessions, or tokens, reading responses from a
+    private address, or reaching any host while it holds no network
+    capability.
   - An API or OAuth token exceeding its scopes.
   - SQL injection from a signed-in role below admin.
   - Server-side request forgery that returns responses from internal
@@ -194,8 +199,10 @@ automatic ratings.
   - An open redirect.
   - Anonymous requests that exhaust a Node.js process's memory or CPU when
     nothing in front of it limits requests.
+  - A sandboxed plugin exhausting the host process's memory or CPU.
 - Low: limited impact with substantial prerequisites, such as denial of
-  service that needs a signed-in account.
+  service that needs a signed-in account, or a sandboxed plugin going past a
+  size, quota, or time limit with no effect beyond its own calls.
 
 ### Rules for choosing a level
 
@@ -250,6 +257,8 @@ Do not report these:
 - A party acting within what it is trusted for: the site developer's
   configuration and native plugins, a sandboxed plugin using a capability it
   holds, or the content of an import source the admin or developer chose.
+- A sandboxed plugin reaching a public host outside its allowed hosts when it
+  already reaches a host it controls.
 - A result that gives the attacker nothing beyond the access a precondition
   already gives them, or that only affects their own data.
 - A hostile legacy marketplace. `packages/marketplace/` and the marketplace
