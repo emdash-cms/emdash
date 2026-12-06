@@ -97,7 +97,12 @@ describe("Cloudflare image endpoint", () => {
 			expect(response.status).toBe(200);
 			expect(response.headers.get("Content-Type")).toBe("image/jpeg");
 			expect(await response.text()).toBe("transformed");
-			expect(transform).toHaveBeenCalledWith({ width: 1200, height: 630 });
+			expect(transform).toHaveBeenCalledWith({
+				width: 1200,
+				height: 630,
+				fit: "crop",
+				gravity: "center",
+			});
 			expect(output).toHaveBeenCalledWith({ format: "image/jpeg", quality: 80 });
 		},
 	);
