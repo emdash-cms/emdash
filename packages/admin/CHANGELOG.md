@@ -1,5 +1,37 @@
 # @emdash-cms/admin
 
+## 1.7.1
+
+### Patch Changes
+
+- [#5226](https://github.com/emdash-cms/emdash/pull/5226) [`879b55b`](https://github.com/emdash-cms/emdash/commit/879b55b91ff8a2b5da43832599f22ee754c18791) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes collection list controls and results shifting on narrow screens when the author filter loads. The author filter now reserves its space and stays disabled until author choices are available.
+
+- [#5124](https://github.com/emdash-cms/emdash/pull/5124) [`1a8aa4d`](https://github.com/emdash-cms/emdash/commit/1a8aa4dd1d52294a0b26656ff38e7f3ae911f88a) Thanks [@SantiagoSM2000](https://github.com/SantiagoSM2000)! - Fixes the Retry button on admin error screens (shown when the admin or a page fails to load) being left-aligned instead of centered under the error message.
+
+- [#5231](https://github.com/emdash-cms/emdash/pull/5231) [`043c7c4`](https://github.com/emdash-cms/emdash/commit/043c7c4c3d8302e735af783d09995c2c847db8c3) Thanks [@SantiagoSM2000](https://github.com/SantiagoSM2000)! - Adds Latin American Spanish (`es-419`) translations for the rich text editor, slash menu, formatting controls, and table controls, and fixes existing mistranslations (`(optional)`, `Twitter`, `Map Authors`, and heading descriptions).
+
+- [#5234](https://github.com/emdash-cms/emdash/pull/5234) [`5f8addc`](https://github.com/emdash-cms/emdash/commit/5f8addc14bb60f786dda729fa4cda5233720825d) Thanks [@otsolap](https://github.com/otsolap)! - Adds a Finnish (Suomi) translation catalog for the admin UI. Finnish is not yet selectable in the admin language switcher; it will appear there in a future release.
+
+- [#5170](https://github.com/emdash-cms/emdash/pull/5170) [`b31f559`](https://github.com/emdash-cms/emdash/commit/b31f55933a344c5d30617b42c06027a2ef8e8951) Thanks [@theshubh77](https://github.com/theshubh77)! - Completes and standardizes Hindi (`hi`) admin UI translations across editorial and public comment moderation, visual editing toolbar labels, co-editing, admin roles, site import/export transfers, media usage tracking, calendar scheduling, content relations, passkey setup, SMTP email settings, and block/table editors.
+
+- [#5230](https://github.com/emdash-cms/emdash/pull/5230) [`377df25`](https://github.com/emdash-cms/emdash/commit/377df257ac6e1ae376441b95eed9a817a12e8eb3) Thanks [@Zahid09987](https://github.com/Zahid09987)! - Updates Indonesian (`id`) admin translations for dashboard overview labels, content type sidebar ordering, field character limits, device authorization, and visual editing selection comments.
+
+- [#5252](https://github.com/emdash-cms/emdash/pull/5252) [`3586a70`](https://github.com/emdash-cms/emdash/commit/3586a70444452811e6a7c4783e591c1b94078f4e) Thanks [@Yusaku01](https://github.com/Yusaku01)! - Updates Japanese admin translations for the dashboard, content type sidebar ordering, text fields and character limits, device authorization, and visual editing comments.
+
+- [#5286](https://github.com/emdash-cms/emdash/pull/5286) [`227ff67`](https://github.com/emdash-cms/emdash/commit/227ff673116ff3a57598db2b0ad3accec5ef1cfd) Thanks [@angristan](https://github.com/angristan)! - Omits client-only `react-day-picker/locale/*` calendar locales from SSR server bundles, and prunes excluded `react-day-picker/locale/*` chunks from client builds when `admin.locales` is configured.
+
+- [#5298](https://github.com/emdash-cms/emdash/pull/5298) [`42f4f7f`](https://github.com/emdash-cms/emdash/commit/42f4f7fe12eab98aeb9ef651cd0141a1c6295508) Thanks [@ascorbic](https://github.com/ascorbic)! - Updates co-editing presence so a user with no display name appears to others in the room as "Unnamed user", in each viewer's admin language, instead of by their email address. Give users a display name to have them shown by name.
+
+- [#5217](https://github.com/emdash-cms/emdash/pull/5217) [`ad0e396`](https://github.com/emdash-cms/emdash/commit/ad0e39674144a7291652fc0d9da6780894a1e5cb) Thanks [@SantiagoSM2000](https://github.com/SantiagoSM2000)! - Fixes duplicate entries in revision history when publishing an unmodified draft. **Publish now** in the admin no longer saves first when there are no unsaved edits, and a content update (`PUT /_emdash/api/content/:collection/:id`) whose fields, slug, and reference selections match the current draft no longer creates a revision or stages a draft on a published entry. A manual save that matches an existing autosave now keeps that autosave revision instead of adding a copy.
+
+- [#5238](https://github.com/emdash-cms/emdash/pull/5238) [`673039f`](https://github.com/emdash-cms/emdash/commit/673039f121def3949ec66b0a2ae41a075ae1c395) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes top-level boolean fields in the content editor toggling when clicking or tapping empty space after the label. Only the switch and its label now toggle the value.
+
+- [#5283](https://github.com/emdash-cms/emdash/pull/5283) [`dc2600a`](https://github.com/emdash-cms/emdash/commit/dc2600a5e178e56fb433dd7ac4d8973c4d71f90a) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes plugin cards overflowing on narrow screens so plugin settings, pages, enable/disable switches, and details controls remain visible.
+
+- [#5239](https://github.com/emdash-cms/emdash/pull/5239) [`9eea223`](https://github.com/emdash-cms/emdash/commit/9eea2233d3295ebdf7d5127e2a11fa0a80d69fde) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes saving a new entry when its automatically filled slug matches an existing entry, whether active or in the trash. Untouched new-entry slugs are now allocated by the server, which appends a numeric suffix on collision instead of returning a save error. Manually edited slugs and existing entries keep their previous behavior, and trashed entries retain their original slugs for restore.
+- Updated dependencies []:
+  - @emdash-cms/blocks@1.7.1
+
 <!-- emdash-changelog-archive: ./changelog/1.4.0-to-1.5.0.md -->
 
 ## 1.7.0
