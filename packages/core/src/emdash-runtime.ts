@@ -60,6 +60,7 @@ import type {
 import type { EmDashManifest } from "./astro/types.js";
 import { getAuthMode } from "./auth/mode.js";
 import { getTrustedProxyHeaders } from "./auth/trusted-proxy.js";
+import { primeBylineFieldDefs } from "./bylines/field-defs-cache.js";
 import { lookupContentAuthor, sendCommentNotification } from "./comments/notifications.js";
 import type { ContentFieldFilters } from "./content-list-query.js";
 import { findUnsupportedPortableTextMarks } from "./content/converters/mark-safety.js";
@@ -165,6 +166,7 @@ import type {
 import { normalizePluginCapabilities, warnDeprecatedPluginCapabilities } from "./plugins/types.js";
 import { recordSchedulerHeartbeatSafely } from "./scheduler-health.js";
 import { inferBlockTypes } from "./schema/block-values.js";
+import { BylineSchemaRegistry } from "./schema/byline-registry.js";
 import { primeRegisteredCollections } from "./schema/collection-slugs-cache.js";
 import { isStoragelessField, isStoragelessFieldRow } from "./schema/types.js";
 import type { CollectionWithFields } from "./schema/types.js";
@@ -2688,6 +2690,7 @@ export class EmDashRuntime {
 				exclusiveHookSelections?: Map<string, string | undefined>;
 				site?: Awaited<ReturnType<typeof readSiteInfo>>;
 				seedCollectionsReadable: boolean;
+				bylineFieldDefs?: Awaited<ReturnType<BylineSchemaRegistry["listFieldsWithVersion"]>>;
 			} = {
 				pluginStates: new Map(),
 				pluginStatesRead: false,
@@ -2766,6 +2769,20 @@ export class EmDashRuntime {
 						}
 					}),
 				);
+				if (readDb === coalescingDb && getRequestContext()?.dbIsIsolated !== true) {
+					coldStartReads.push(
+						phase("rt.bylinefields", "Byline field defs", async () => {
+							try {
+								reads.bylineFieldDefs = await new BylineSchemaRegistry(
+									readDb,
+								).listFieldsWithVersion();
+							} catch (error) {
+								captureMissingManualSchema(error);
+								// _emdash_byline_fields may not exist yet on a pre-migration db.
+							}
+						}),
+					);
+				}
 			}
 
 			await Promise.all(coldStartReads);
@@ -2828,6 +2845,9 @@ export class EmDashRuntime {
 		const readDb = coalescingDb ?? db;
 		const foldedReads = await foldedColdStartReads;
 		const reads = foldedReads && migrationsCurrent ? foldedReads : await runColdStartReads(readDb);
+		if (reads.bylineFieldDefs) {
+			primeBylineFieldDefs(reads.bylineFieldDefs.version, reads.bylineFieldDefs.fields);
+		}
 		const {
 			pluginStates,
 			pluginStatesRead,
