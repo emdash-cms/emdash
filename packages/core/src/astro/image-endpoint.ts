@@ -118,6 +118,37 @@ function exceedsMaxDimension(value: unknown): boolean {
 	return typeof value === "number" && value > MAX_TRANSFORM_DIMENSION;
 }
 
+/** The `position` names sharp accepts; it throws on any other string. */
+const SHARP_POSITIONS = new Set([
+	"top",
+	"right",
+	"bottom",
+	"left",
+	"right top",
+	"right bottom",
+	"left bottom",
+	"left top",
+	"center",
+	"centre",
+	"north",
+	"east",
+	"south",
+	"west",
+	"northeast",
+	"southeast",
+	"southwest",
+	"northwest",
+	"entropy",
+	"attention",
+]);
+
+function withoutUnknownSharpPosition<T extends Record<string, unknown>>(transform: T): T {
+	if (typeof transform.position !== "string" || SHARP_POSITIONS.has(transform.position)) {
+		return transform;
+	}
+	return { ...transform, position: undefined };
+}
+
 /**
  * The URL with `w` and `h` replaced by the sizes the image service parsed from
  * it, scaled down together so neither exceeds the transform limit, or `null`
@@ -371,10 +402,13 @@ export const GET: APIRoute = async (ctx) => {
 	let release: (() => void) | null = null;
 	try {
 		const parsed = await service.parseURL(url, imageConfig, ctx.logger);
-		const transform =
+		const inRange =
 			parsed && !exceedsMaxDimension(parsed.width) && !exceedsMaxDimension(parsed.height)
 				? parsed
 				: undefined;
+		// sharp rejects an unknown position outright; drop it so the crop uses
+		// sharp's default instead of failing the request.
+		const transform = inRange && isStockService ? withoutUnknownSharpPosition(inRange) : inRange;
 
 		// An SVG gets its own validator: a cache holding one from before it was
 		// served as an attachment must not have that copy confirmed by a 304.
