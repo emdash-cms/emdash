@@ -897,6 +897,9 @@ importers:
       emdash:
         specifier: workspace:*
         version: link:../../packages/core
+      htmlparser2:
+        specifier: ^8.0.2
+        version: 8.0.2
       react:
         specifier: 'catalog:'
         version: 19.2.4
@@ -934,6 +937,9 @@ importers:
       emdash:
         specifier: workspace:*
         version: link:../../packages/core
+      htmlparser2:
+        specifier: ^8.0.2
+        version: 8.0.2
       react:
         specifier: 'catalog:'
         version: 19.2.4
@@ -1017,6 +1023,9 @@ importers:
       emdash:
         specifier: workspace:*
         version: link:../../packages/core
+      htmlparser2:
+        specifier: ^8.0.2
+        version: 8.0.2
       pg:
         specifier: ^8.0.0
         version: 8.18.0
@@ -1054,6 +1063,9 @@ importers:
       emdash:
         specifier: workspace:*
         version: link:../../packages/core
+      htmlparser2:
+        specifier: ^8.0.2
+        version: 8.0.2
       react:
         specifier: 'catalog:'
         version: 19.2.4
@@ -1106,6 +1118,9 @@ importers:
       emdash:
         specifier: workspace:*
         version: link:../../packages/core
+      htmlparser2:
+        specifier: ^8.0.2
+        version: 8.0.2
       react:
         specifier: 'catalog:'
         version: 19.2.4
@@ -3296,6 +3311,9 @@ importers:
       emdash:
         specifier: workspace:*
         version: link:../../packages/core
+      htmlparser2:
+        specifier: ^8.0.2
+        version: 8.0.2
       react:
         specifier: 'catalog:'
         version: 19.2.4
@@ -3327,6 +3345,9 @@ importers:
       emdash:
         specifier: workspace:*
         version: link:../../packages/core
+      htmlparser2:
+        specifier: ^8.0.2
+        version: 8.0.2
       react:
         specifier: 'catalog:'
         version: 19.2.4

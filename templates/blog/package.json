@@ -18,6 +18,7 @@
     "@astrojs/react": "catalog:",
     "astro": "catalog:",
     "emdash": "workspace:*",
+    "htmlparser2": "^8.0.2",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

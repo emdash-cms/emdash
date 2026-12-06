@@ -7,6 +7,7 @@ import {
 } from "emdash";
 import { PortableText } from "emdash/ui";
 import Base from "../../layouts/Base.astro";
+import HeadingAnchors from "../../components/HeadingAnchors.astro";
 import { resolveBlogSiteIdentity } from "../../utils/site-identity";
 import "../../styles/prose.css";
 
@@ -47,7 +48,9 @@ const seo = getSeoMeta(page, {
 			</header>
 
 			<div class="prose page__body" {...page.edit.content}>
-				<PortableText value={page.data.content} />
+				<HeadingAnchors>
+					<PortableText value={page.data.content} />
+				</HeadingAnchors>
 			</div>
 		</div>
 	</article>

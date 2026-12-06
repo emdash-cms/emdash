@@ -1,0 +1,16 @@
+---
+import { addHeadingAnchors } from "../utils/heading-anchors.js";
+
+interface Props {
+	reservedIds?: string[];
+}
+
+const html = await Astro.slots.render("default");
+const anchored = addHeadingAnchors(html, [
+	"main",
+	"footer-navigate",
+	...(Astro.props.reservedIds ?? []),
+]);
+---
+
+<Fragment set:html={anchored} />
