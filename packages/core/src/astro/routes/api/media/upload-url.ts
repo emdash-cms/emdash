@@ -119,7 +119,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
 		// Check for existing content with same hash (deduplication)
 		if (body.deduplicate !== false && body.contentHash && body.size > 0) {
-			const existing = await repo.findByContentHash(body.contentHash);
+			const existing = await repo.findDuplicateContent(
+				emdash.storage,
+				body.contentHash,
+				body.legacyContentHash,
+			);
 			if (existing && existing.mimeType === normalizedContentType && existing.size === body.size) {
 				const response: ExistingMediaResponse = {
 					existing: true,

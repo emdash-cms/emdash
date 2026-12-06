@@ -232,7 +232,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		// Check for existing media with same content hash (deduplication)
 		const repo = new MediaRepository(emdash.db);
 		if (deduplicateResult.data) {
-			const existing = await repo.findByContentHash(contentHash);
+			const existing = await repo.findDuplicateContent(emdash.storage, contentHash, buffer);
 			if (existing) {
 				const itemWithUrl = addUrlToMedia(existing);
 				return apiSuccess({ item: itemWithUrl, deduplicated: true });

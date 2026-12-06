@@ -141,7 +141,10 @@ it("deduplicates uploads using the file content hash", async () => {
 
 	const item = await uploadMedia(file, { signal: controller.signal });
 
-	expect(uploadUrlBody?.contentHash).toBe("sha1:a9993e364706816aba3e25717850c26c9cd0d89d");
+	expect(uploadUrlBody?.contentHash).toBe(
+		"sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+	);
+	expect(uploadUrlBody?.legacyContentHash).toBe("sha1:a9993e364706816aba3e25717850c26c9cd0d89d");
 	expect(item.id).toBe("existing-media");
 	expect(fetch).toHaveBeenCalledTimes(2);
 	expect(fetch.mock.calls.every(([, init]) => init?.signal === controller.signal)).toBe(true);
@@ -368,7 +371,7 @@ it("uploads without deduplication when Web Crypto is unavailable", async () => {
 it("uploads without deduplication when content hashing fails", async () => {
 	vi.stubGlobal("crypto", {
 		subtle: {
-			digest: vi.fn().mockRejectedValue(new Error("SHA-1 unavailable")),
+			digest: vi.fn().mockRejectedValue(new Error("Digest unavailable")),
 		},
 	});
 	let uploadUrlBody: Record<string, unknown> | undefined;

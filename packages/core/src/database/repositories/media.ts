@@ -8,13 +8,17 @@ import {
 import { ulid } from "ulidx";
 
 import { normalizeFocalPoint, type FocalPointUpdate } from "../../media/focal-point.js";
+import type { Storage } from "../../storage/types.js";
 import { chunks, SQL_BATCH_SIZE } from "../../utils/chunks.js";
+import { computeLegacyContentHash, computeStreamContentHash } from "../../utils/hash.js";
 import { textPosition } from "../dialect-helpers.js";
 import { jsonTextValues } from "../json-recordset.js";
 import type { Database, MediaRow } from "../types.js";
 import { chunkJsonRows } from "./media-usage.js";
 import type { FindManyResult } from "./types.js";
 import { encodeCursor, decodeCursor } from "./types.js";
+
+const SHA256_CONTENT_HASH_RE = /^sha256:[a-f0-9]{64}$/;
 
 /** Escape LIKE wildcard characters and the escape char itself in user-supplied values */
 function escapeLike(value: string): string {
@@ -518,6 +522,31 @@ export class MediaRepository {
 			.executeTakeFirst();
 
 		return row ? this.rowToItem(row) : null;
+	}
+
+	async findDuplicateContent(
+		storage: Pick<Storage, "download">,
+		contentHash: string,
+		legacyContent?: string | Uint8Array | ArrayBuffer,
+	): Promise<MediaItem | null> {
+		if (!SHA256_CONTENT_HASH_RE.test(contentHash)) return null;
+
+		const exact = await this.findByContentHash(contentHash);
+		if (exact || legacyContent === undefined) return exact;
+
+		const legacyHash =
+			typeof legacyContent === "string"
+				? legacyContent
+				: await computeLegacyContentHash(legacyContent);
+		const legacy = await this.findByContentHash(legacyHash);
+		if (!legacy) return null;
+
+		try {
+			const { body } = await storage.download(legacy.storageKey);
+			return (await computeStreamContentHash(body)) === contentHash ? legacy : null;
+		} catch {
+			return null;
+		}
 	}
 
 	/**

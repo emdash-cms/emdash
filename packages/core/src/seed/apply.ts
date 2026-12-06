@@ -2546,7 +2546,7 @@ async function resolveMedia(
 		// fresh media row for a file that already exists in the library.
 		const contentHash = await computeContentHash(body);
 		const mediaRepo = new MediaRepository(ctx.db);
-		const existing = await mediaRepo.findByContentHash(contentHash);
+		const existing = await mediaRepo.findDuplicateContent(ctx.storage, contentHash, body);
 		if (existing) {
 			const mediaValue: MediaValue = {
 				provider: "local",

@@ -1,8 +1,10 @@
+import { SHA256 } from "@oslojs/crypto/sha2";
+
 export const MAX_CONTENT_HASH_BYTES = 8 * 1024 * 1024;
 
-function formatContentHash(hash: Uint8Array): string {
+function formatContentHash(algorithm: "sha1" | "sha256", hash: Uint8Array): string {
 	const hashHex = Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("");
-	return `sha1:${hashHex}`;
+	return `${algorithm}:${hashHex}`;
 }
 
 /**
@@ -16,16 +18,25 @@ export async function hashString(content: string): Promise<string> {
 	);
 }
 
-/**
- * Compute content hash using Web Crypto API
- *
- * Uses SHA-1 which is the fastest option in SubtleCrypto.
- * SHA-1 is cryptographically weak but fine for content deduplication
- * where we only need to detect identical files, not resist attacks.
- *
- * Returns hex string prefixed with "sha1:" for future-proofing
- */
 export async function computeContentHash(content: Uint8Array | ArrayBuffer): Promise<string> {
+	return digestContent(content, "SHA-256", "sha256");
+}
+
+export async function computeLegacyContentHash(content: Uint8Array | ArrayBuffer): Promise<string> {
+	return digestContent(content, "SHA-1", "sha1");
+}
+
+export async function computeStreamContentHash(body: ReadableStream<Uint8Array>): Promise<string> {
+	const hash = new SHA256();
+	for await (const chunk of body) hash.update(chunk);
+	return formatContentHash("sha256", hash.digest());
+}
+
+async function digestContent(
+	content: Uint8Array | ArrayBuffer,
+	algorithm: "SHA-1" | "SHA-256",
+	prefix: "sha1" | "sha256",
+): Promise<string> {
 	// SubtleCrypto.digest() requires BufferSource (ArrayBuffer | ArrayBufferView<ArrayBuffer>).
 	// Uint8Array.buffer is ArrayBufferLike which may include SharedArrayBuffer in the type system,
 	// so we ensure we have a plain ArrayBuffer.
@@ -42,6 +53,6 @@ export async function computeContentHash(content: Uint8Array | ArrayBuffer): Pro
 		buf = new ArrayBuffer(content.byteLength);
 		new Uint8Array(buf).set(content);
 	}
-	const hashBuffer = await crypto.subtle.digest("SHA-1", buf);
-	return formatContentHash(new Uint8Array(hashBuffer));
+	const hashBuffer = await crypto.subtle.digest(algorithm, buf);
+	return formatContentHash(prefix, new Uint8Array(hashBuffer));
 }

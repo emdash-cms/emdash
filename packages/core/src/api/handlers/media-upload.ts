@@ -155,7 +155,7 @@ export async function handleMediaUpload(
 		const contentHash = await computeContentHash(bytes);
 		const repo = new MediaRepository(db);
 
-		const existing = await repo.findByContentHash(contentHash);
+		const existing = await repo.findDuplicateContent(storage, contentHash, bytes);
 		if (existing) {
 			return { success: true, data: { item: withUrl(existing), deduplicated: true } };
 		}
