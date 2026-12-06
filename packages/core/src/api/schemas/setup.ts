@@ -9,6 +9,21 @@ import { z } from "zod";
  *  because setup runs before auth is configured. */
 const authenticatorTransport = z.enum(["usb", "nfc", "ble", "internal", "hybrid"]);
 
+/**
+ * WebAuthn says clients must ignore transports they don't know, and browsers
+ * report more than these five (Chrome on Linux reports "smart-card" for a
+ * YubiKey), so keep the known ones instead of rejecting the credential.
+ */
+const transports = z
+	.array(z.string())
+	.optional()
+	.transform((values) =>
+		values?.filter(
+			(value): value is z.infer<typeof authenticatorTransport> =>
+				authenticatorTransport.safeParse(value).success,
+		),
+	);
+
 const registrationCredential = z.object({
 	id: z.string(),
 	rawId: z.string(),
@@ -16,7 +31,7 @@ const registrationCredential = z.object({
 	response: z.object({
 		clientDataJSON: z.string(),
 		attestationObject: z.string(),
-		transports: z.array(authenticatorTransport).optional(),
+		transports,
 	}),
 	authenticatorAttachment: z.enum(["platform", "cross-platform"]).optional(),
 });
