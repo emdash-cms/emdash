@@ -62,10 +62,11 @@ async function renderEditorToolbar(
  * `Cloudflare-CDN-Cache-Control`), so session-specific responses must
  * explicitly disable it or they get stored in the shared cache and served to
  * anonymous visitors without ever invoking the middleware again. With no cache
- * provider configured, or no cache handle on the request, this is a no-op.
+ * provider configured, or no cache handle on the request, this is a no-op:
+ * Astro's disabled cache logs a warning on `set()`, so it is not called.
  */
 function optOutOfRouteCache(cache: RouteCache): void {
-	cache?.set(false);
+	if (cache?.enabled) cache.set(false);
 }
 
 /**
