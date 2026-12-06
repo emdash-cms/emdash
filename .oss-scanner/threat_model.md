@@ -178,7 +178,7 @@ automatic ratings.
     capabilities.
   - Stored cross-site scripting that executes in another user's admin session.
   - Anonymous access to unpublished content or private media.
-  - A sandboxed plugin escaping its declared capabilities.
+  - A sandboxed plugin doing anything its declared capabilities do not allow.
   - An API or OAuth token exceeding its scopes.
   - SQL injection from a signed-in role below admin.
   - Server-side request forgery that returns responses from internal
@@ -204,7 +204,8 @@ automatic ratings.
 - **Preconditions:** lower the level once for each strong precondition: an
   opt-in feature or other non-default option; an action by another user, such
   as an editor opening content the attacker planted; or a secret or
-  unguessable ID the attacker must already hold.
+  unguessable ID the attacker must already hold. The sandbox a plugin runs in
+  is its starting state, not a precondition.
 - **Ties:** when a finding falls between two levels, choose the lower one and
   name the missing step.
 - **Chains:** rate script running in another user's session as cross-site
