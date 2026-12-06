@@ -408,8 +408,7 @@ export const GET: APIRoute = async (ctx) => {
 				: undefined;
 		// sharp rejects an unknown position outright; drop it so the crop uses
 		// sharp's default instead of failing the request.
-		const transform =
-			inRange && isStockService ? withoutUnknownSharpPosition(inRange) : inRange;
+		const transform = inRange && isStockService ? withoutUnknownSharpPosition(inRange) : inRange;
 
 		// An SVG gets its own validator: a cache holding one from before it was
 		// served as an attachment must not have that copy confirmed by a 304.
