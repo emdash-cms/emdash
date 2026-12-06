@@ -301,19 +301,26 @@ interface ExistingMediaResponse {
 
 const MAX_CLIENT_HASH_BYTES = 8 * 1024 * 1024;
 
-async function computeContentHash(file: File, signal?: AbortSignal): Promise<string | undefined> {
+function hex(value: ArrayBuffer): string {
+	return Array.from(new Uint8Array(value), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function computeContentHashes(file: File, signal?: AbortSignal) {
 	signal?.throwIfAborted();
 	const subtle = globalThis.crypto?.subtle;
 	if (!subtle || file.size === 0 || file.size > MAX_CLIENT_HASH_BYTES) return undefined;
 	try {
 		const bytes = await file.arrayBuffer();
 		signal?.throwIfAborted();
-		const hash = await subtle.digest("SHA-1", bytes);
+		const [hash, legacyHash] = await Promise.all([
+			subtle.digest("SHA-256", bytes),
+			subtle.digest("SHA-1", bytes).catch(() => undefined),
+		]);
 		signal?.throwIfAborted();
-		const hex = Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join(
-			"",
-		);
-		return `sha1:${hex}`;
+		return {
+			contentHash: `sha256:${hex(hash)}`,
+			legacyContentHash: legacyHash && `sha1:${hex(legacyHash)}`,
+		};
 	} catch {
 		signal?.throwIfAborted();
 		return undefined;
@@ -329,8 +336,8 @@ async function getUploadUrl(
 	opts?: UploadMediaOptions,
 ): Promise<UploadUrlResponse | ExistingMediaResponse | null> {
 	try {
-		const contentHash =
-			opts?.deduplicate === false ? undefined : await computeContentHash(file, opts?.signal);
+		const hashes =
+			opts?.deduplicate === false ? undefined : await computeContentHashes(file, opts?.signal);
 		const response = await apiFetch(`${API_BASE}/media/upload-url`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
@@ -339,7 +346,7 @@ async function getUploadUrl(
 				filename: file.name,
 				contentType: file.type,
 				size: file.size,
-				...(contentHash ? { contentHash } : {}),
+				...hashes,
 				...(opts?.fieldId ? { fieldId: opts.fieldId } : {}),
 				...(opts?.blockType ? { blockType: opts.blockType } : {}),
 				...(opts?.blockVersion !== undefined ? { blockVersion: opts.blockVersion } : {}),

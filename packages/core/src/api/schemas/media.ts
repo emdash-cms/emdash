@@ -111,6 +111,7 @@ export function formatFileSize(bytes: number): string {
 // Matches a full MIME type (type/subtype) with an optional semicolon-delimited
 // parameter section. Forbids CR/LF to prevent header injection.
 export const CONTENT_TYPE_RE = /^[a-z0-9][a-z0-9!#$&^_+\-.]*\/[a-z0-9!#$&^_+\-.]+(\s*;[^\r\n]*)?$/i;
+const LEGACY_CONTENT_HASH_RE = /^sha1:[a-f0-9]{40}$/;
 
 export function mediaUploadUrlBody(maxSize: number) {
 	if (!Number.isFinite(maxSize) || maxSize <= 0) {
@@ -129,6 +130,7 @@ export function mediaUploadUrlBody(maxSize: number) {
 				.nonnegative()
 				.max(maxSize, `File size must not exceed ${formatFileSize(maxSize)}`),
 			contentHash: z.string().optional(),
+			legacyContentHash: z.string().regex(LEGACY_CONTENT_HASH_RE).optional(),
 			fieldId: z
 				.string()
 				.optional()

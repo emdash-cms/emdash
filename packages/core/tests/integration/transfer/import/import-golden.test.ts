@@ -222,7 +222,7 @@ describeEachDialect("site import of the golden package", (dialect) => {
 			.where("id", "=", ids.heroMedia)
 			.executeTakeFirstOrThrow();
 		expect(hero.status).toBe("ready");
-		expect(hero.content_hash).toMatch(/^sha1:[0-9a-f]{40}$/);
+		expect(hero.content_hash).toMatch(/^sha256:[0-9a-f]{64}$/);
 		const attempts = await ctx.db.selectFrom("_emdash_media_upload_attempts").selectAll().execute();
 		expect(attempts).toEqual([]);
 	});

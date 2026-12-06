@@ -238,7 +238,11 @@ export async function importMediaWithProgress(
 			const contentHash = await computeContentHash(buffer);
 
 			// Check if we already have this exact content
-			const existing = await repo.findByContentHash(contentHash);
+			const existing = await repo.findDuplicateContent(storage, contentHash, {
+				size,
+				mimeType: contentType,
+				legacyContent: buffer,
+			});
 			if (existing) {
 				// Same content already exists - reuse it
 				const existingUrl = `/_emdash/api/media/file/${existing.storageKey}`;

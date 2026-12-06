@@ -7,7 +7,7 @@
  * the copy so media cleanup reclaims the object if the import is abandoned
  * before the row exists. The copy is verified against the blob's declared
  * size and SHA-256, and the row's `content_hash` is recomputed from the bytes
- * exactly as uploads do (SHA-1, only up to `MAX_CONTENT_HASH_BYTES`).
+ * exactly as uploads do (SHA-256, only up to `MAX_CONTENT_HASH_BYTES`).
  */
 
 import mime from "mime/lite";
