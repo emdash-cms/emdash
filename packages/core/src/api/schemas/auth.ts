@@ -8,11 +8,7 @@ import { roleLevel } from "./common.js";
 
 const authenticatorTransport = z.enum(["usb", "nfc", "ble", "internal", "hybrid"]);
 
-/**
- * WebAuthn says clients must ignore transports they don't know, and browsers
- * report more than these five (Chrome on Linux reports "smart-card" for a
- * YubiKey), so keep the known ones instead of rejecting the credential.
- */
+/** Browsers can report more transports than these, so ignore unknown ones instead of throwing. */
 const transports = z
 	.array(z.string())
 	.optional()
