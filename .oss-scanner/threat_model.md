@@ -27,8 +27,8 @@ Prioritize these components and their shared dependencies:
   content, links, embeds, and plugin-provided settings.
 - `packages/blocks/`, `packages/gutenberg-to-portable-text/`, and
   `packages/contentful-to-portable-text/`: content conversion and rendering.
-- `packages/marketplace/` and the `packages/registry-*` packages: plugin
-  discovery, artifact download, verification, and installation.
+- The `packages/registry-*` packages: plugin discovery, artifact download,
+  verification, and installation from the plugin registry.
 - `packages/create-emdash/`, `packages/upgrade-emdash/`, and
   `packages/plugin-cli/`: command-line tools that run on developer machines.
 
@@ -63,6 +63,9 @@ Actors, from least to most trusted:
   bridge. Reaching undeclared APIs, another plugin's storage, host secrets,
   bindings, or the database outside the bridge, or network hosts outside the
   declared allowlist, is in scope.
+- Plugin publishers on the registry are untrusted. Anyone with an atproto
+  account can publish, and their records, bundles, images, and READMEs reach
+  sites through the registry and aggregator.
 - Native plugins registered under `plugins: []` run in the site process and are
   trusted like any other dependency.
 - Admins are fully trusted. They can install plugins, edit schema and
@@ -86,8 +89,12 @@ Important untrusted inputs include:
   comment bodies, and plugin settings.
 - URLs fetched by the server: media uploads by URL, imported media, embeds,
   registry artifacts, and plugin network requests.
-- Import and restore files (WordPress WXR, seeds, transfers, and backups). An
-  admin uploads them, but a third party may have written them.
+- Import and restore files (WordPress WXR, seeds, transfers, and backups), and
+  the sites and servers that import and command-line tools read from. A third
+  party may have written them, but an admin or developer chose the source, so
+  the content it supplies is trusted as if they had entered it. A finding needs
+  an effect that content could not have through the admin: on other users'
+  accounts, on files outside the command's target directory, or on the server.
 - Messages from sandboxed plugin code to the bridge.
 - OAuth responses, redirect parameters, and MCP tool arguments.
 - Registry and aggregator records, which relay data they did not author.
@@ -157,36 +164,99 @@ accounts to demonstrate a finding.
 
 Rate findings by demonstrated impact, the attacker's starting access, required
 user interaction, and configuration. These are triage guidelines rather than
-automatic ratings:
+automatic ratings.
+
+### Levels
 
 - Critical: compromise of a default deployment without meaningful
-  prerequisites, such as unauthenticated code execution on the host or Worker,
-  unauthenticated takeover of an admin account, or unauthenticated SQL
-  injection that reads or writes the database.
-- High: escalation from an anonymous visitor, subscriber, or contributor to
-  editor or admin capabilities; stored cross-site scripting that executes in
-  another user's admin session; anonymous access to unpublished content or
-  private media; a sandboxed plugin escaping its declared capabilities; an API
-  or OAuth token exceeding its scopes; SQL injection from a signed-in role
-  below admin; or server-side request forgery that returns responses from
-  internal addresses.
-- Medium: escalation between adjacent roles, such as an author editing another
-  user's content; disclosure of limited sensitive data such as user email
-  addresses or draft titles; cross-site request forgery on a state-changing
-  route; blind server-side request forgery; or an open redirect.
+  prerequisites.
+  - Unauthenticated code execution on the host or Worker.
+  - Unauthenticated takeover of an admin account.
+  - Unauthenticated SQL injection that reads or writes the database.
+- High:
+  - An anonymous visitor, subscriber, or contributor gaining editor or admin
+    capabilities.
+  - Stored cross-site scripting that executes in another user's admin session.
+  - Anonymous access to unpublished content or private media.
+  - A sandboxed plugin escaping its declared capabilities.
+  - An API or OAuth token exceeding its scopes.
+  - SQL injection from a signed-in role below admin.
+  - Server-side request forgery that returns responses from internal
+    addresses.
+  - One anonymous request that keeps a default site down.
+- Medium:
+  - Escalation between adjacent roles, such as an author editing another
+    user's content.
+  - Disclosure of limited sensitive data, such as user email addresses or
+    draft titles.
+  - Cross-site request forgery on a state-changing route.
+  - Blind server-side request forgery.
+  - An open redirect.
+  - Anonymous requests that exhaust a Node.js process's memory or CPU when
+    nothing in front of it limits requests.
 - Low: limited impact with substantial prerequisites, such as denial of
   service that needs a signed-in account.
 
-These are informational or invalid rather than vulnerabilities: anything that
-needs admin access, self-XSS, missing hardening headers, and a crash, an
-expensive request, or a suspicious pattern without a demonstrated impact.
+### Rules for choosing a level
 
-Explain what the attacker can do beyond their intended permissions, which
-deployment targets are affected (Workers, Node.js, or both), and which database
-dialects.
+- **Configuration:** rate the result on a site with the configuration the
+  finding needs.
+- **Preconditions:** lower the level once for each strong precondition: an
+  opt-in feature or other non-default option; an action by another user, such
+  as an editor opening content the attacker planted; or a secret or
+  unguessable ID the attacker must already hold.
+- **Ties:** when a finding falls between two levels, choose the lower one and
+  name the missing step.
+- **Chains:** rate script running in another user's session as cross-site
+  scripting whoever the victim is. A chain from it to an admin account stays
+  high.
+- **Races:** a race counts only when the attacker can trigger both sides at
+  will. One whose effect lasts a single request is low.
 
-Provide the affected package and source location, a minimal reproducer,
-exact commands, expected and actual behavior, the role or configuration
-required, and a regression test where possible. Use dummy credentials. Prefer
-small patches in the lowest shared layer, such as a handler or repository, so
-every route that uses it is fixed.
+### Reports
+
+Start every report with these lines:
+
+```text
+Attacker: <anonymous visitor, a role, an API token, a sandboxed plugin, an import source, or a registry publisher>
+Already holds: <the access they have before the attack>
+Gains: <what they can do afterwards that they could not before>
+Needs: <each precondition from the rules above, or "none">
+Level: <critical, high, medium, or low>
+Affects: <Workers, Node.js, or both, and which database dialects>
+```
+
+Then give the affected package and source location, a minimal reproducer,
+exact commands, expected and actual behavior, and a regression test where
+possible. Use dummy credentials. Prefer small patches in the lowest shared
+layer, such as a handler or repository, so every route that uses it is fixed.
+
+Set up a reproduction only as an admin or site developer would, through the
+admin, the API, or the site's configuration, then act as the claimed attacker.
+If the attacker's starting state has to be planted through the database, the
+CLI, or another user's session, the finding is not valid. Reading the database
+to observe the result is fine.
+
+Report one finding per missing or wrong check, and list every route it leaves
+open. The same kind of defect in separate code that needs its own fix is a
+separate finding.
+
+## Out of scope
+
+Do not report these:
+
+- Anything that needs admin access.
+- A party acting within what it is trusted for: the site developer's
+  configuration and native plugins, a sandboxed plugin using a capability it
+  holds, or the content of an import source the admin or developer chose.
+- A result that gives the attacker nothing beyond the access a precondition
+  already gives them, or that only affects their own data.
+- A hostile legacy marketplace. `packages/marketplace/` and the marketplace
+  service are read-only, and the project publishes every plugin in them, so a
+  site trusts the marketplace as it trusts the project's maintainers. Plugins
+  from the registry are untrusted and stay in scope.
+- A race that needs the victim, an admin, or a scheduled task to act inside
+  its window.
+- Self-XSS and missing hardening headers.
+- A crash, an expensive request, or a suspicious pattern without a
+  demonstrated impact.
