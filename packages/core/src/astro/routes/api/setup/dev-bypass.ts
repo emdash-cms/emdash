@@ -34,6 +34,7 @@ import { isSafeRedirect } from "#api/redirect.js";
 import { OptionsRepository } from "#db/repositories/options.js";
 import { repairContentMediaUsageCollection } from "#media/usage/content-repair.js";
 import { applySeed } from "#seed/apply.js";
+import { SeedValidationError } from "#seed/errors.js";
 import { loadSeed, loadSeedMediaBasePath, loadSeedMediaFiles } from "#seed/load.js";
 import { validateSeed } from "#seed/validate.js";
 
@@ -65,26 +66,27 @@ async function handleDevBypass(context: Parameters<APIRoute>[0]): Promise<Respon
 		const seed = await loadSeed();
 		const mediaBasePath = await loadSeedMediaBasePath();
 		const mediaFiles = await loadSeedMediaFiles();
-		const validation = validateSeed(seed);
-		if (validation.valid) {
-			const seedResult = await applySeed(emdash.db, seed, {
-				includeContent,
-				onConflict: "skip",
-				mediaBasePath,
-				mediaFiles,
-				storage: emdash.storage ?? undefined,
-			});
-			console.log(
-				`[setup-dev-bypass] Seed applied: ${seedResult.collections.created} collections, ${seedResult.fields.created} fields`,
-			);
-			if (includeContent && seedResult.content.created + seedResult.content.updated > 0) {
-				for (const collectionSlug of Object.keys(seed.content ?? {})) {
-					const repair = await repairContentMediaUsageCollection(emdash.db, {
-						collectionSlug,
-					});
-					if (repair.status !== "complete") {
-						throw new Error(`Seeded Media Usage indexing failed for ${collectionSlug}`);
-					}
+		const validation = validateSeed(seed, { validateContent: false });
+		if (!validation.valid) {
+			return apiError("INVALID_SEED", `Invalid seed file: ${validation.errors.join(", ")}`, 400);
+		}
+		const seedResult = await applySeed(emdash.db, seed, {
+			includeContent,
+			onConflict: "skip",
+			mediaBasePath,
+			mediaFiles,
+			storage: emdash.storage ?? undefined,
+		});
+		console.log(
+			`[setup-dev-bypass] Seed applied: ${seedResult.collections.created} collections, ${seedResult.fields.created} fields`,
+		);
+		if (includeContent && seedResult.content.created + seedResult.content.updated > 0) {
+			for (const collectionSlug of Object.keys(seed.content ?? {})) {
+				const repair = await repairContentMediaUsageCollection(emdash.db, {
+					collectionSlug,
+				});
+				if (repair.status !== "complete") {
+					throw new Error(`Seeded Media Usage indexing failed for ${collectionSlug}`);
 				}
 			}
 		}
@@ -213,6 +215,7 @@ async function handleDevBypass(context: Parameters<APIRoute>[0]): Promise<Respon
 			...(token ? { token } : {}),
 		});
 	} catch (error) {
+		if (error instanceof SeedValidationError) return apiError("INVALID_SEED", error.message, 400);
 		return handleError(error, "Dev bypass failed", "DEV_BYPASS_ERROR");
 	}
 }
