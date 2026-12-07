@@ -64,6 +64,8 @@ export EMDASH_SITE_URL=https://example.com
 
 Set the variable where the server runs. Pages rendered on demand optimize locally stored media without it. Prerendered pages also need it where `npm run build` runs, or they show those images as unoptimized originals. See [`siteUrl`](/reference/configuration/#siteurl) for how EmDash resolves the public origin.
 
+Passkeys work only on `localhost` or over HTTPS with a hostname, not on an IP address. To complete the setup wizard on a server you reach by IP address on a local network or VPN, either forward the port over SSH (`ssh -L 4321:localhost:4321 server`), set `EMDASH_SITE_URL=http://localhost:4321` on the server, and open `http://localhost:4321/_emdash/admin`, or serve the site over HTTPS with a hostname and set `EMDASH_SITE_URL` to it.
+
 The proxy must also forward WebSocket upgrades for co-editing. See [Forward WebSocket upgrades](#forward-websocket-upgrades).
 
 ## Build and run
@@ -85,7 +87,9 @@ The proxy must also forward WebSocket upgrades for co-editing. See [Forward WebS
 	automatically. For a local run that uses the generated `.env` file, start it with
 	`node --env-file=.env ./dist/server/entry.mjs`.
 
-The server runs on `http://localhost:4321` by default. With the default `auto` migration mode, the first request applies pending core migrations. A fresh database also receives the embedded seed. [Manage core database migrations](/deployment/core-migrations/) explains how to migrate before restarting production traffic.
+The server runs on `http://localhost:4321` by default. A production build needs the public origin before its setup wizard can run: set `siteUrl` or `EMDASH_SITE_URL`, even when you open the site on `localhost`. Without it, setup fails with `SITE_URL_REQUIRED` (`Set siteUrl or EMDASH_SITE_URL before running production setup`). `astro dev` does not need it on `localhost`.
+
+With the default `auto` migration mode, the first request applies pending core migrations. A fresh database also receives the embedded seed. [Manage core database migrations](/deployment/core-migrations/) explains how to migrate before restarting production traffic.
 
 ## Scheduled tasks
 
@@ -269,18 +273,22 @@ dist
 Create a `Dockerfile`:
 
 ```dockerfile title="Dockerfile"
-FROM node:22-alpine AS builder
+FROM node:22-slim AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
 
-FROM node:22-alpine
+FROM node:22-slim
 WORKDIR /app
+RUN apt-get update \
+	&& apt-get install -y --no-install-recommends ca-certificates \
+	&& rm -rf /var/lib/apt/lists/*
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/package.json ./
+COPY --from=builder /app/.emdash ./.emdash
 
 RUN mkdir -p data
 
@@ -293,6 +301,10 @@ CMD ["node", "./dist/server/entry.mjs"]
 
 The seed file is read at build time and inlined into the bundle, so it does not need to be copied into the runtime image. Migrations run on the first request after a deploy; the seed applies only when the database has no collections and setup hasn't been completed — existing data is never overwritten.
 
+The image is based on Debian (`node:22-slim`) rather than Alpine because the [plugin sandbox](/deployment/plugin-sandbox/#nodejs) runs `workerd`, whose Linux binary requires glibc 2.35 or later. On Alpine, which uses musl, EmDash logs `Plugin sandbox is configured but not available on this platform: workerd is missing or its binary does not run on this platform` and sandboxed plugins do not load. `workerd` also reads the system CA certificates when it starts and exits with `No CA certificates were loaded from the system` without the `ca-certificates` package. A site without sandboxed plugins can use Alpine.
+
+The `.emdash/` directory holds the migration manifest that the build writes. Copying it into the runtime image lets `npx emdash migrate --check` run inside the container, as described in [Verify before sending traffic](#verify-before-sending-traffic). See [Manage core database migrations](/deployment/core-migrations/).
+
 <Aside>
 	This Dockerfile builds **your own EmDash site** — a project that has `emdash` as a dependency. It is
 	not interchangeable with the `Dockerfile` in the root of the EmDash repository, which builds the whole
@@ -303,7 +315,7 @@ Build the image and run the container:
 
 ```bash
 docker build -t my-emdash-site .
-docker run -p 4321:4321 -v emdash-data:/app/data my-emdash-site
+docker run --init -p 4321:4321 -e EMDASH_SITE_URL=https://example.com -v emdash-data:/app/data my-emdash-site
 ```
 
 A Docker Compose file manages the same container with a named volume:
@@ -312,8 +324,11 @@ A Docker Compose file manages the same container with a named volume:
 services:
   emdash:
     build: .
+    init: true
     ports:
       - "4321:4321"
+    environment:
+      EMDASH_SITE_URL: https://example.com
     volumes:
       - emdash-data:/app/data
     restart: unless-stopped
@@ -321,6 +336,8 @@ services:
 volumes:
   emdash-data:
 ```
+
+`--init` and `init: true` run a minimal init process as PID 1 that forwards signals to Node.js. Without it, Node.js runs as PID 1 and ignores `SIGTERM` unless a co-editing room is open, so `docker stop` waits 10 seconds and then kills the process. See [Stop the process](#stop-the-process).
 
 Start the stack in the background:
 
@@ -394,7 +411,7 @@ Back up both the SQLite file and the upload directory. Stop the process before r
 
 ## Health checks
 
-Add a health check endpoint for load balancers:
+EmDash serves `GET /_emdash/api/health`, which returns `200` with the product name and EmDash version. You can also add an endpoint of your own:
 
 ```astro title="src/pages/health.ts"
 export const GET = () => {
@@ -402,13 +419,13 @@ export const GET = () => {
 };
 ```
 
-This endpoint proves that the Node.js process can serve Astro routes. It does not prove that the database, storage backend, migration state, or plugin sandbox is healthy. Verify those dependencies separately before sending traffic to a new release.
+Either endpoint proves that the Node.js process can serve Astro routes. It does not prove that the database, storage backend, migration state, or plugin sandbox is healthy. Verify those dependencies separately before sending traffic to a new release.
 
 ## Verify before sending traffic
 
 After starting a new build, verify the same runtime services that production requests use:
 
-1. Request `/health` and one public content page. Both must return a successful response.
+1. Request the health check endpoint and one public content page. Both must return a successful response.
 2. Run `npx emdash migrate --check` from the built project. It must report no pending or unknown migrations for the configured database.
 3. Sign in to `/_emdash/admin`, create or edit a disposable draft, and publish it. Confirm that the public page shows the change.
 4. Upload a disposable media file and open its returned URL. Delete the file after verifying it.
