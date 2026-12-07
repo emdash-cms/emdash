@@ -8,7 +8,12 @@
  */
 export const IMAGE_PLACEHOLDER_ATTRIBUTE = "data-emdash-placeholder";
 
-const PLACEHOLDER_PROPERTIES = ["background-image", "background-size", "background-color"];
+const PLACEHOLDER_PROPERTIES = [
+	"background-image",
+	"background-size",
+	"background-position",
+	"background-color",
+];
 
 function clear(image: HTMLImageElement): void {
 	for (const property of PLACEHOLDER_PROPERTIES) image.style.removeProperty(property);

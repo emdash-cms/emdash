@@ -152,7 +152,7 @@ const resolvedImages = await Promise.all(
 		let placeholderStyle = "";
 		if (placeholder && image.blurhash) {
 			const { blurhashToDataUri } = await import("@unpic/placeholder");
-			placeholderStyle = `background-image: url("${blurhashToDataUri(image.blurhash)}"); background-size: cover;`;
+			placeholderStyle = `background-image: url("${blurhashToDataUri(image.blurhash)}"); background-size: cover;${objectPosition ? ` background-position: ${objectPosition};` : ""}`;
 		} else if (placeholder && dominantColor) {
 			placeholderStyle = `background-color: ${dominantColor};`;
 		}

@@ -275,17 +275,18 @@ async function resolveImage(img: MediaValue): Promise<ResolvedImage> {
 	const blurhash = img.blurhash ?? (img.meta?.blurhash as string | undefined);
 	const dominantColor = cssColor(img.dominantColor) ?? cssColor(img.meta?.dominantColor);
 
+	// The focal point travels with the media value, so the dark variant gets
+	// its own object-position rather than inheriting the light image's.
+	const objectPosition = focalPointToObjectPosition(img.focalX, img.focalY);
+
 	let placeholderStyle = "";
 	if (placeholder && blurhash) {
 		const { blurhashToDataUri } = await import("@unpic/placeholder");
-		placeholderStyle = `background-image: url("${blurhashToDataUri(blurhash)}"); background-size: cover;`;
+		placeholderStyle = `background-image: url("${blurhashToDataUri(blurhash)}"); background-size: cover;${objectPosition ? ` background-position: ${objectPosition};` : ""}`;
 	} else if (placeholder && dominantColor) {
 		placeholderStyle = `background-color: ${dominantColor};`;
 	}
 
-	// The focal point travels with the media value, so the dark variant gets
-	// its own object-position rather than inheriting the light image's.
-	const objectPosition = focalPointToObjectPosition(img.focalX, img.focalY);
 	const normalizedPlaceholder =
 		placeholderStyle && !placeholderStyle.endsWith(";")
 			? `${placeholderStyle};`

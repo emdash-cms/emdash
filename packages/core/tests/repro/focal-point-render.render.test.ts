@@ -210,9 +210,31 @@ it("puts the gallery placeholder on the image, not behind its caption", async ()
 	expect(html).toMatch(/<figure class="emdash-gallery-item"[^>]*>/);
 	expect(html).not.toMatch(/<figure[^>]*style=/);
 	expect(html).toMatch(
-		/<img[^>]*style="background-image: url\("data:image\/bmp;base64,[^"]+"\); background-size: cover; object-position: 20% 80%;"/,
+		/<img[^>]*style="background-image: url\("data:image\/bmp;base64,[^"]+"\); background-size: cover; background-position: 20% 80%; object-position: 20% 80%;"/,
 	);
 	expect(html).toContain("<figcaption");
+});
+
+it("aligns the EmDashImage blurhash placeholder with the focal point", async () => {
+	const container = await AstroContainer.create();
+	const html = (
+		await container.renderToString(EmDashImage, {
+			props: {
+				image: {
+					id: "m",
+					src: "https://example.com/a.jpg",
+					blurhash: "LEHV6nWB2yk8pyo0adR*.7kCMdnj",
+					focalX: 0.25,
+					focalY: 0.75,
+				},
+			},
+			locals,
+		})
+	).replaceAll("&quot;", '"');
+
+	expect(html).toMatch(
+		/<img[^>]*style="background-image: url\("data:image\/bmp;base64,[^"]+"\); background-size: cover; background-position: 25% 75%; object-position: 25% 75%;"/,
+	);
 });
 
 it("applies each gallery image focal point to its square crop", async () => {

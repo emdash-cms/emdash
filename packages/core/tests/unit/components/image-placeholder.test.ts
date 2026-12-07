@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { clearImagePlaceholders } from "../../../src/components/image-placeholder.js";
 
 function render(complete: boolean): HTMLImageElement {
-	document.body.innerHTML = `<img data-emdash-placeholder style="background-image: url(&quot;data:image/bmp;base64,AA&quot;); background-size: cover; object-position: 25% 75%;">`;
+	document.body.innerHTML = `<img data-emdash-placeholder style="background-image: url(&quot;data:image/bmp;base64,AA&quot;); background-size: cover; background-position: 25% 75%; object-position: 25% 75%;">`;
 	const image = document.querySelector("img")!;
 	Object.defineProperty(image, "complete", { configurable: true, get: () => complete });
 	return image;
@@ -24,6 +24,7 @@ describe("clearImagePlaceholders", () => {
 		image.dispatchEvent(new Event("load"));
 		expect(image.style.backgroundImage).toBe("");
 		expect(image.style.backgroundSize).toBe("");
+		expect(image.style.backgroundPosition).toBe("");
 		expect(image.style.objectPosition).toBe("25% 75%");
 		expect(image.hasAttribute("data-emdash-placeholder")).toBe(false);
 	});
