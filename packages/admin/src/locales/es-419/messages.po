@@ -9165,7 +9165,7 @@ msgstr "Etiqueta (singular)"
 
 #: packages/admin/src/components/FocalPointEditor.tsx:52
 msgid "Landscape"
-msgstr ""
+msgstr "Horizontal"
 
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:286
 #: packages/admin/src/components/LoginPage.tsx:360
@@ -11879,7 +11879,7 @@ msgstr ""
 
 #: packages/admin/src/components/FocalPointEditor.tsx:50
 msgid "Portrait"
-msgstr ""
+msgstr "Vertical"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:491
 #: packages/admin/src/components/RelationForm.tsx:378
@@ -14802,7 +14802,7 @@ msgstr "SQL"
 
 #: packages/admin/src/components/FocalPointEditor.tsx:51
 msgid "Square"
-msgstr ""
+msgstr "Cuadrada"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:541
 msgid "Square (1:1)"
