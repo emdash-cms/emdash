@@ -745,11 +745,17 @@ export function Redirects() {
 									aria-hidden="true"
 								/>
 								{t`Redirects`}
-								{redirectsQuery.data && (
+								{redirectsQuery.data ? (
 									<Badge variant="secondary">
 										{redirects.length}
 										{redirectsQuery.hasNextPage ? "+" : ""}
 									</Badge>
+								) : (
+									redirectsQuery.isPending && (
+										<Badge variant="secondary">
+											<span className="invisible">0</span>
+										</Badge>
+									)
 								)}
 							</span>
 						),
