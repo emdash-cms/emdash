@@ -275,8 +275,8 @@ msgstr "{0, plural, one {# carpeta cargada} other {# carpetas cargadas}}"
 
 #. placeholder {0}: item.count
 #. placeholder {0}: redirect.hits
-#: packages/admin/src/components/Redirects.tsx:382
-#: packages/admin/src/components/Redirects.tsx:505
+#: packages/admin/src/components/Redirects.tsx:383
+#: packages/admin/src/components/Redirects.tsx:506
 msgid "{0, plural, one {# hit} other {# hits}}"
 msgstr ""
 
@@ -354,7 +354,7 @@ msgid "{0, plural, one {# post} other {# posts}}"
 msgstr "{0, plural, one {# entrada} other {# entradas}}"
 
 #. placeholder {0}: loopRedirectIds.size
-#: packages/admin/src/components/Redirects.tsx:798
+#: packages/admin/src/components/Redirects.tsx:805
 msgid "{0, plural, one {# redirect is part of a loop.} other {# redirects are part of a loop.}}"
 msgstr "{0, plural, one {# redirección es parte de un bucle.} other {# redirecciones son parte de un bucle.}}"
 
@@ -1170,11 +1170,11 @@ msgstr "{widgetType} en {areaName}"
 msgid "{words, plural, one {# word} other {# words}}"
 msgstr "{words, plural, one {# palabra} other {# palabras}}"
 
-#: packages/admin/src/components/Redirects.tsx:266
+#: packages/admin/src/components/Redirects.tsx:267
 msgid "/new-page or /articles/[slug]"
 msgstr "/pagina-nueva o /articulos/[slug]"
 
-#: packages/admin/src/components/Redirects.tsx:254
+#: packages/admin/src/components/Redirects.tsx:255
 msgid "/old-page or /blog/[slug]"
 msgstr "/pagina-vieja o /blog/[slug]"
 
@@ -1280,19 +1280,19 @@ msgstr "3. Selecciona \"Todo el contenido\""
 msgid "30 days"
 msgstr "30 dias"
 
-#: packages/admin/src/components/Redirects.tsx:284
+#: packages/admin/src/components/Redirects.tsx:285
 msgid "301 Permanent"
 msgstr "301 Permanente"
 
-#: packages/admin/src/components/Redirects.tsx:285
+#: packages/admin/src/components/Redirects.tsx:286
 msgid "302 Temporary"
 msgstr "302 Temporal"
 
-#: packages/admin/src/components/Redirects.tsx:286
+#: packages/admin/src/components/Redirects.tsx:287
 msgid "307 Temporary (Strict)"
 msgstr "307 Temporal (Estricto)"
 
-#: packages/admin/src/components/Redirects.tsx:287
+#: packages/admin/src/components/Redirects.tsx:288
 msgid "308 Permanent (Strict)"
 msgstr "308 Permanente (Estricto)"
 
@@ -1308,15 +1308,19 @@ msgstr "4. Haz clic en \"Descargar archivo de exportación\""
 msgid "4. Enter \"EmDash\" and click \"Add New\""
 msgstr "4. Introduce \"EmDash\" y haz clic en \"Agregar nuevo\""
 
-#: packages/admin/src/components/Redirects.tsx:773
+#: packages/admin/src/components/Redirects.tsx:780
 msgid "404 Errors"
 msgstr "Errores 404"
 
-#: packages/admin/src/components/Redirects.tsx:288
+#: packages/admin/src/components/Redirects.tsx:891
+msgid "404 logging is turned off"
+msgstr ""
+
+#: packages/admin/src/components/Redirects.tsx:289
 msgid "410 Content Deleted (Gone)"
 msgstr "410 Contenido Eliminado (Ya no existe)"
 
-#: packages/admin/src/components/Redirects.tsx:289
+#: packages/admin/src/components/Redirects.tsx:290
 msgid "451 Unavailable for legal reasons"
 msgstr "451 No disponible por motivos legales"
 
@@ -1524,8 +1528,8 @@ msgstr "Campos ACF"
 #: packages/admin/src/components/ContentList.tsx:840
 #: packages/admin/src/components/ContentList.tsx:983
 #: packages/admin/src/components/ContentTypeList.tsx:253
-#: packages/admin/src/components/Redirects.tsx:362
-#: packages/admin/src/components/Redirects.tsx:849
+#: packages/admin/src/components/Redirects.tsx:363
+#: packages/admin/src/components/Redirects.tsx:856
 #: packages/admin/src/components/RelationList.tsx:99
 #: packages/admin/src/components/TaxonomyManager.tsx:1325
 #: packages/admin/src/routes/byline-schema.tsx:238
@@ -1554,7 +1558,7 @@ msgid "Actions for comment by {author}"
 msgstr ""
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:525
+#: packages/admin/src/components/Redirects.tsx:526
 msgid "Actions for redirect {0}"
 msgstr ""
 
@@ -2069,13 +2073,13 @@ msgid "All sources"
 msgstr "Todas las fuentes"
 
 #: packages/admin/src/components/ContentList.tsx:1074
-#: packages/admin/src/components/Redirects.tsx:722
+#: packages/admin/src/components/Redirects.tsx:729
 msgid "All statuses"
 msgstr "Todos los estados"
 
 #: packages/admin/src/components/MediaLibrary.tsx:945
 #: packages/admin/src/components/MediaPickerModal.tsx:404
-#: packages/admin/src/components/Redirects.tsx:729
+#: packages/admin/src/components/Redirects.tsx:736
 msgid "All types"
 msgstr "Todos los tipos"
 
@@ -2288,7 +2292,7 @@ msgstr "Otra importación ya está usando este paquete."
 msgid "Another menu already uses this name. Enter a different one."
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:185
+#: packages/admin/src/components/Redirects.tsx:186
 msgid "Another redirect already uses this source path. Enter a different one."
 msgstr ""
 
@@ -2572,11 +2576,11 @@ msgstr ""
 msgid "Authors will be assigned to users on this site"
 msgstr "Los autores se asignarán a los usuarios de este sitio"
 
-#: packages/admin/src/components/Redirects.tsx:478
+#: packages/admin/src/components/Redirects.tsx:479
 msgid "auto"
 msgstr "auto"
 
-#: packages/admin/src/components/Redirects.tsx:729
+#: packages/admin/src/components/Redirects.tsx:736
 msgid "Auto (slug change)"
 msgstr "Auto (cambio de slug)"
 
@@ -3001,7 +3005,7 @@ msgstr ""
 #: packages/admin/src/components/PortableTextEditor.tsx:4783
 #: packages/admin/src/components/PortableTextEditor.tsx:5531
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
-#: packages/admin/src/components/Redirects.tsx:306
+#: packages/admin/src/components/Redirects.tsx:307
 #: packages/admin/src/components/RelationDialog.tsx:72
 #: packages/admin/src/components/SectionPickerModal.tsx:131
 #: packages/admin/src/components/Sections.tsx:300
@@ -3635,7 +3639,7 @@ msgstr ""
 
 #: packages/admin/src/components/ContentTypeList.tsx:516
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:41
-#: packages/admin/src/components/Redirects.tsx:842
+#: packages/admin/src/components/Redirects.tsx:849
 msgid "Code"
 msgstr "Código"
 
@@ -4395,7 +4399,7 @@ msgstr "Recuento"
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuList.tsx:244
-#: packages/admin/src/components/Redirects.tsx:314
+#: packages/admin/src/components/Redirects.tsx:315
 #: packages/admin/src/components/TaxonomyManager.tsx:827
 #: packages/admin/src/components/Widgets.tsx:530
 msgid "Create"
@@ -4506,15 +4510,15 @@ msgid "Create personal access tokens for programmatic API access"
 msgstr "Crea tokens de acceso personal para acceso API programático"
 
 #. placeholder {0}: item.path
-#: packages/admin/src/components/Redirects.tsx:400
+#: packages/admin/src/components/Redirects.tsx:401
 msgid "Create redirect for {0}"
 msgstr "Crear redirección para {0}"
 
-#: packages/admin/src/components/Redirects.tsx:399
+#: packages/admin/src/components/Redirects.tsx:400
 msgid "Create redirect for this path"
 msgstr "Crear redirección para esta ruta"
 
-#: packages/admin/src/components/Redirects.tsx:820
+#: packages/admin/src/components/Redirects.tsx:827
 msgid "Create redirect rules to manage URL changes."
 msgstr "Crea reglas de redirección para gestionar los cambios de URL."
 
@@ -4639,7 +4643,7 @@ msgid "Creating cropped copy..."
 msgstr "Creando copia recortada..."
 
 #: packages/admin/src/components/MenuList.tsx:244
-#: packages/admin/src/components/Redirects.tsx:311
+#: packages/admin/src/components/Redirects.tsx:312
 #: packages/admin/src/components/RelationFormPanel.tsx:148
 #: packages/admin/src/components/Sections.tsx:306
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:561
@@ -4862,8 +4866,8 @@ msgstr "Definido en código"
 #: packages/admin/src/components/MenuEditor.tsx:791
 #: packages/admin/src/components/MenuEditor.tsx:809
 #: packages/admin/src/components/MenuList.tsx:291
-#: packages/admin/src/components/Redirects.tsx:539
-#: packages/admin/src/components/Redirects.tsx:908
+#: packages/admin/src/components/Redirects.tsx:540
+#: packages/admin/src/components/Redirects.tsx:927
 #: packages/admin/src/components/RelationDeleteDialog.tsx:40
 #: packages/admin/src/components/RelationList.tsx:239
 #: packages/admin/src/components/RowMenuItems.tsx:106
@@ -5027,11 +5031,11 @@ msgid "Delete Permanently?"
 msgstr "¿Eliminar permanentemente?"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:536
+#: packages/admin/src/components/Redirects.tsx:537
 msgid "Delete redirect {0}"
 msgstr "Eliminar redirección {0}"
 
-#: packages/admin/src/components/Redirects.tsx:906
+#: packages/admin/src/components/Redirects.tsx:925
 msgid "Delete Redirect?"
 msgstr "¿Eliminar redirección?"
 
@@ -5123,7 +5127,7 @@ msgstr "Eliminar \"{0}\" también quitará {1, plural, one {# valor almacenado} 
 #: packages/admin/src/components/MediaFolderDialog.tsx:219
 #: packages/admin/src/components/MenuEditor.tsx:810
 #: packages/admin/src/components/MenuList.tsx:292
-#: packages/admin/src/components/Redirects.tsx:909
+#: packages/admin/src/components/Redirects.tsx:928
 #: packages/admin/src/components/RelationDeleteDialog.tsx:41
 #: packages/admin/src/components/Sections.tsx:424
 #: packages/admin/src/components/settings/BackupSettings.tsx:379
@@ -5214,11 +5218,11 @@ msgstr "Descripción"
 msgid "Description (optional)"
 msgstr "Descripción (opcional)"
 
-#: packages/admin/src/components/Redirects.tsx:833
+#: packages/admin/src/components/Redirects.tsx:840
 msgid "Destination"
 msgstr "Destino"
 
-#: packages/admin/src/components/Redirects.tsx:265
+#: packages/admin/src/components/Redirects.tsx:266
 msgid "Destination path"
 msgstr "Ruta de destino"
 
@@ -5281,7 +5285,7 @@ msgid "Disable plugin MCP tools"
 msgstr "Desactivar las herramientas MCP del plugin"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:519
+#: packages/admin/src/components/Redirects.tsx:520
 msgid "Disable redirect {0}"
 msgstr ""
 
@@ -5294,7 +5298,7 @@ msgid "Disable User?"
 msgstr "¿Desactivar usuario?"
 
 #: packages/admin/src/components/PluginManager.tsx:488
-#: packages/admin/src/components/Redirects.tsx:722
+#: packages/admin/src/components/Redirects.tsx:729
 #: packages/admin/src/components/users/UserDetail.tsx:205
 #: packages/admin/src/components/users/UserList.tsx:179
 msgid "Disabled"
@@ -5654,7 +5658,7 @@ msgstr ""
 msgid "e.g. application/zip or .pdf"
 msgstr "p. ej. application/zip o .pdf"
 
-#: packages/admin/src/components/Redirects.tsx:295
+#: packages/admin/src/components/Redirects.tsx:296
 msgid "e.g. import, blog"
 msgstr "p. ej. import, blog"
 
@@ -5690,7 +5694,7 @@ msgstr ""
 #: packages/admin/src/components/editorial/MarginComments.tsx:1119
 #: packages/admin/src/components/MenuCard.tsx:59
 #: packages/admin/src/components/MenuEditor.tsx:786
-#: packages/admin/src/components/Redirects.tsx:530
+#: packages/admin/src/components/Redirects.tsx:531
 #: packages/admin/src/components/RelationList.tsx:230
 #: packages/admin/src/components/Sections.tsx:513
 #: packages/admin/src/components/Shell.tsx:132
@@ -5841,12 +5845,12 @@ msgstr "Editar elementos del menú"
 msgid "visualEditing.editMode"
 msgstr "Modo de edición"
 
-#: packages/admin/src/components/Redirects.tsx:243
+#: packages/admin/src/components/Redirects.tsx:244
 msgid "Edit Redirect"
 msgstr "Editar redirección"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:462
+#: packages/admin/src/components/Redirects.tsx:463
 msgid "Edit redirect {0}"
 msgstr "Editar redirección {0}"
 
@@ -6152,7 +6156,7 @@ msgid "Enable plugin MCP tools"
 msgstr "Activar las herramientas MCP del plugin"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:520
+#: packages/admin/src/components/Redirects.tsx:521
 msgid "Enable redirect {0}"
 msgstr ""
 
@@ -6164,8 +6168,8 @@ msgstr "Activar el seguimiento"
 msgid "Enable tracking to index existing content and keep references up to date."
 msgstr "Activa el seguimiento para indexar el contenido existente y mantener las referencias actualizadas."
 
-#: packages/admin/src/components/Redirects.tsx:301
-#: packages/admin/src/components/Redirects.tsx:722
+#: packages/admin/src/components/Redirects.tsx:302
+#: packages/admin/src/components/Redirects.tsx:729
 msgid "Enabled"
 msgstr "Activado"
 
@@ -6181,11 +6185,11 @@ msgstr ""
 msgid "Enter {formatted} or more"
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:115
+#: packages/admin/src/components/Redirects.tsx:116
 msgid "Enter a destination different from the source."
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:111
+#: packages/admin/src/components/Redirects.tsx:112
 msgid "Enter a destination path."
 msgstr ""
 
@@ -6261,7 +6265,7 @@ msgid "Enter a number."
 msgstr ""
 
 #: packages/admin/src/components/MenuEditor.tsx:141
-#: packages/admin/src/components/Redirects.tsx:88
+#: packages/admin/src/components/Redirects.tsx:89
 msgid "Enter a path that starts with a single /."
 msgstr ""
 
@@ -6278,7 +6282,7 @@ msgstr "Introduce una zona horaria reconocida para guardar"
 msgid "Enter a slug."
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:106
+#: packages/admin/src/components/Redirects.tsx:107
 msgid "Enter a source path."
 msgstr ""
 
@@ -6469,7 +6473,7 @@ msgstr "También se eliminarán todas las relaciones en las que participa este t
 msgid "Everything is shown again, in the default order."
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:711
+#: packages/admin/src/components/Redirects.tsx:718
 msgid "Exact group name..."
 msgstr ""
 
@@ -6940,7 +6944,7 @@ msgstr ""
 msgid "Failed to fetch API tokens"
 msgstr ""
 
-#: packages/admin/src/lib/api/client.ts:411
+#: packages/admin/src/lib/api/client.ts:413
 msgid "Failed to fetch auth mode"
 msgstr "No se pudo obtener el modo de autenticación"
 
@@ -7014,7 +7018,7 @@ msgstr "Error al obtener los términos de la entrada"
 msgid "Failed to fetch fields"
 msgstr ""
 
-#: packages/admin/src/lib/api/client.ts:394
+#: packages/admin/src/lib/api/client.ts:396
 msgid "Failed to fetch manifest"
 msgstr "Error al obtener el manifiesto"
 
@@ -7852,7 +7856,7 @@ msgstr "Filtrar por colección"
 msgid "Filter by date range: {rangeLabel}"
 msgstr "Filtrar por intervalo de fechas: {rangeLabel}"
 
-#: packages/admin/src/components/Redirects.tsx:710
+#: packages/admin/src/components/Redirects.tsx:717
 msgid "Filter by group"
 msgstr ""
 
@@ -7865,13 +7869,13 @@ msgid "Filter by source"
 msgstr "Filtrar por origen"
 
 #: packages/admin/src/components/ContentList.tsx:1113
-#: packages/admin/src/components/Redirects.tsx:723
+#: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by status"
 msgstr "Filtrar por estado"
 
 #: packages/admin/src/components/MediaLibrary.tsx:951
 #: packages/admin/src/components/MediaPickerModal.tsx:1342
-#: packages/admin/src/components/Redirects.tsx:730
+#: packages/admin/src/components/Redirects.tsx:737
 msgid "Filter by type"
 msgstr "Filtrar por tipo"
 
@@ -7924,7 +7928,7 @@ msgstr "Corrige los campos no válidos antes de cambiar la programación"
 msgid "Fix the {block} block to resume saving."
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:94
+#: packages/admin/src/components/Redirects.tsx:95
 msgid "Fix the percent-encoding in the path."
 msgstr ""
 
@@ -8141,12 +8145,12 @@ msgid "Grid view"
 msgstr "Vista de cuadrícula"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:583
-#: packages/admin/src/components/Redirects.tsx:495
-#: packages/admin/src/components/Redirects.tsx:837
+#: packages/admin/src/components/Redirects.tsx:496
+#: packages/admin/src/components/Redirects.tsx:844
 msgid "Group"
 msgstr "Grupo"
 
-#: packages/admin/src/components/Redirects.tsx:294
+#: packages/admin/src/components/Redirects.tsx:295
 msgid "Group (optional)"
 msgstr "Grupo (opcional)"
 
@@ -8309,8 +8313,8 @@ msgstr "Ocultar barra de herramientas"
 msgid "Hierarchical (like categories, with parent/child relationships)"
 msgstr "Jerárquico (como categorías, con relaciones padre/hijo)"
 
-#: packages/admin/src/components/Redirects.tsx:356
-#: packages/admin/src/components/Redirects.tsx:845
+#: packages/admin/src/components/Redirects.tsx:357
+#: packages/admin/src/components/Redirects.tsx:852
 msgid "Hits"
 msgstr "Visitas"
 
@@ -9195,7 +9199,7 @@ msgstr "Último inicio de sesión"
 msgid "Last page"
 msgstr "Última página"
 
-#: packages/admin/src/components/Redirects.tsx:359
+#: packages/admin/src/components/Redirects.tsx:360
 msgid "Last seen"
 msgstr "Visto por última vez"
 
@@ -9403,7 +9407,7 @@ msgstr "Vista en vivo"
 #: packages/admin/src/components/ContentPickerModal.tsx:378
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaUsedIn.tsx:248
-#: packages/admin/src/components/Redirects.tsx:873
+#: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:134
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:170
@@ -9514,7 +9518,7 @@ msgstr "Cargando el panel del plugin"
 msgid "Loading plugins..."
 msgstr "Cargando plugins..."
 
-#: packages/admin/src/components/Redirects.tsx:810
+#: packages/admin/src/components/Redirects.tsx:817
 msgid "Loading redirects..."
 msgstr "Cargando redirecciones..."
 
@@ -9572,7 +9576,7 @@ msgstr "Cargando widgets..."
 #: packages/admin/src/components/MediaLibrary.tsx:1273
 #: packages/admin/src/components/MediaUsedIn.tsx:245
 #: packages/admin/src/components/PortableTextEditor.tsx:1971
-#: packages/admin/src/components/Redirects.tsx:873
+#: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/SandboxedPluginPage.tsx:110
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:230
@@ -9713,7 +9717,7 @@ msgstr "Gestionar menús de navegación para tu sitio"
 msgid "Manage the people and teams credited on your content."
 msgstr "Gestiona las personas y los equipos acreditados en tu contenido."
 
-#: packages/admin/src/components/Redirects.tsx:689
+#: packages/admin/src/components/Redirects.tsx:696
 msgid "Manage URL redirects and view 404 errors."
 msgstr "Gestiona redirecciones de URL y ve errores 404."
 
@@ -9734,7 +9738,7 @@ msgstr "Gestionado por un proveedor de medios externo"
 msgid "Managed by your identity provider. Change the name there."
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:729
+#: packages/admin/src/components/Redirects.tsx:736
 msgid "Manual"
 msgstr "Manual"
 
@@ -9748,11 +9752,11 @@ msgid "Map WordPress user {0} to EmDash user"
 msgstr "Asignar el usuario de WordPress {0} a un usuario de EmDash"
 
 #. placeholder {0}: item.path
-#: packages/admin/src/components/Redirects.tsx:409
+#: packages/admin/src/components/Redirects.tsx:410
 msgid "Mark {0} as Gone (410)"
 msgstr "Marcar {0} como eliminado (410)"
 
-#: packages/admin/src/components/Redirects.tsx:344
+#: packages/admin/src/components/Redirects.tsx:345
 msgid "Mark as Gone (410) — tells search engines it was permanently deleted"
 msgstr "Marcar como eliminado (410) — indica a los motores de búsqueda que se eliminó de forma permanente"
 
@@ -10412,6 +10416,10 @@ msgstr "Nuevo {itemLabel}"
 msgid "New {singularLower} name"
 msgstr "Nombre de {singularLower}"
 
+#: packages/admin/src/components/Redirects.tsx:893
+msgid "New 404 errors aren’t recorded because the site configuration sets <0>notFoundLog: false</0>."
+msgstr ""
+
 #: packages/admin/src/components/BylineFormDialog.tsx:387
 #: packages/admin/src/routes/bylines.tsx:326
 #: packages/admin/src/routes/bylines.tsx:472
@@ -10463,8 +10471,8 @@ msgstr "El descubrimiento de nuevos plugins usa el registro. Los plugins de Mark
 msgid "New public routes"
 msgstr "Nuevas rutas públicas"
 
-#: packages/admin/src/components/Redirects.tsx:243
-#: packages/admin/src/components/Redirects.tsx:696
+#: packages/admin/src/components/Redirects.tsx:244
+#: packages/admin/src/components/Redirects.tsx:703
 msgid "New Redirect"
 msgstr "Nueva redirección"
 
@@ -10568,7 +10576,7 @@ msgstr "Aún no hay {0}. Crea uno para comenzar."
 msgid "No {label} found."
 msgstr "No se ha encontrado {label}."
 
-#: packages/admin/src/components/Redirects.tsx:340
+#: packages/admin/src/components/Redirects.tsx:341
 msgid "No 404 errors recorded yet."
 msgstr "Aún no se han registrado errores 404."
 
@@ -10726,7 +10734,7 @@ msgstr "No se han añadido archivos"
 msgid "No folders found"
 msgstr "No se han encontrado carpetas"
 
-#: packages/admin/src/components/Redirects.tsx:500
+#: packages/admin/src/components/Redirects.tsx:501
 msgid "No group"
 msgstr ""
 
@@ -10897,11 +10905,11 @@ msgstr "No hay ninguna URL pública disponible"
 msgid "No recent activity"
 msgstr "Ninguna actividad reciente"
 
-#: packages/admin/src/components/Redirects.tsx:815
+#: packages/admin/src/components/Redirects.tsx:822
 msgid "No redirects match these filters"
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:815
+#: packages/admin/src/components/Redirects.tsx:822
 msgid "No redirects yet"
 msgstr "Aún no hay redirecciones"
 
@@ -11430,8 +11438,8 @@ msgstr "Párrafo insertado antes de la tabla"
 msgid "Parent"
 msgstr "Padre"
 
-#: packages/admin/src/components/Redirects.tsx:468
-#: packages/admin/src/components/Redirects.tsx:474
+#: packages/admin/src/components/Redirects.tsx:469
+#: packages/admin/src/components/Redirects.tsx:475
 msgid "Part of a redirect loop"
 msgstr "Parte de un bucle de redirección"
 
@@ -11540,7 +11548,7 @@ msgstr ""
 msgid "Paste your migration key"
 msgstr "Pega tu clave de migración"
 
-#: packages/admin/src/components/Redirects.tsx:354
+#: packages/admin/src/components/Redirects.tsx:355
 msgid "Path"
 msgstr "Ruta"
 
@@ -12324,7 +12332,7 @@ msgstr "Se omitieron los registros sin elemento superior"
 msgid "Recovery link sent to {0}"
 msgstr "Enlace de recuperación enviado a {0}"
 
-#: packages/admin/src/components/Redirects.tsx:796
+#: packages/admin/src/components/Redirects.tsx:803
 msgid "Redirect loop detected"
 msgstr "Bucle de redirección detectado"
 
@@ -12332,8 +12340,8 @@ msgstr "Bucle de redirección detectado"
 msgid "Redirecting to login..."
 msgstr "Redirigiendo para iniciar sesión..."
 
-#: packages/admin/src/components/Redirects.tsx:688
-#: packages/admin/src/components/Redirects.tsx:747
+#: packages/admin/src/components/Redirects.tsx:695
+#: packages/admin/src/components/Redirects.tsx:754
 #: packages/admin/src/components/settings/transfer/labels.ts:33
 #: packages/admin/src/components/settings/transfer/labels.ts:90
 #: packages/admin/src/components/Sidebar.tsx:529
@@ -12580,7 +12588,7 @@ msgstr "Quitar programación"
 msgid "Remove sub-field"
 msgstr "Eliminar subcampo"
 
-#: packages/admin/src/components/Redirects.tsx:96
+#: packages/admin/src/components/Redirects.tsx:97
 msgid "Remove the .. segments from the path."
 msgstr ""
 
@@ -12865,7 +12873,7 @@ msgstr "Repositorio"
 msgid "Request a new link"
 msgstr "Solicitar un nuevo enlace"
 
-#: packages/admin/src/lib/api/client.ts:382
+#: packages/admin/src/lib/api/client.ts:384
 msgid "Request failed"
 msgstr "La solicitud ha fallado"
 
@@ -13312,7 +13320,7 @@ msgstr "Contenido de ejemplo"
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
 #: packages/admin/src/components/PortableTextEditor.tsx:1461
-#: packages/admin/src/components/Redirects.tsx:313
+#: packages/admin/src/components/Redirects.tsx:314
 #: packages/admin/src/components/SaveButton.tsx:51
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
 #: packages/admin/src/components/Widgets.tsx:1070
@@ -13426,7 +13434,7 @@ msgstr ""
 #: packages/admin/src/components/MenuEditor.tsx:897
 #: packages/admin/src/components/PluginSettings.tsx:150
 #: packages/admin/src/components/PluginSettings.tsx:193
-#: packages/admin/src/components/Redirects.tsx:310
+#: packages/admin/src/components/Redirects.tsx:311
 #: packages/admin/src/components/RelationFormPanel.tsx:151
 #: packages/admin/src/components/SaveButton.tsx:52
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
@@ -13725,7 +13733,7 @@ msgstr "Busca perfiles públicos reutilizables."
 msgid "Search sections..."
 msgstr "Buscar secciones..."
 
-#: packages/admin/src/components/Redirects.tsx:683
+#: packages/admin/src/components/Redirects.tsx:690
 msgid "Search source or destination..."
 msgstr "Buscar origen o destino..."
 
@@ -14757,12 +14765,12 @@ msgstr ""
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
 #: packages/admin/src/components/PluginManager.tsx:681
-#: packages/admin/src/components/Redirects.tsx:830
+#: packages/admin/src/components/Redirects.tsx:837
 #: packages/admin/src/components/SectionEditor.tsx:298
 msgid "Source"
 msgstr "Fuente"
 
-#: packages/admin/src/components/Redirects.tsx:253
+#: packages/admin/src/components/Redirects.tsx:254
 msgid "Source path"
 msgstr "Ruta de origen"
 
@@ -14873,7 +14881,7 @@ msgstr "Estado"
 #: packages/admin/src/components/ContentList.tsx:512
 #: packages/admin/src/components/ContentList.tsx:812
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
-#: packages/admin/src/components/Redirects.tsx:847
+#: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:613
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:639
@@ -14881,7 +14889,7 @@ msgstr "Estado"
 msgid "Status"
 msgstr "Estado"
 
-#: packages/admin/src/components/Redirects.tsx:279
+#: packages/admin/src/components/Redirects.tsx:280
 msgid "Status code"
 msgstr "Código de estado"
 
@@ -16034,11 +16042,11 @@ msgstr "El identificador de este editor no se resuelve con su identidad. La inst
 msgid "This range has more than {maxEntries} entries"
 msgstr "Este intervalo tiene más de {maxEntries} entradas"
 
-#: packages/admin/src/components/Redirects.tsx:907
+#: packages/admin/src/components/Redirects.tsx:926
 msgid "This redirect rule will be permanently removed."
 msgstr "Esta regla de redirección se eliminará permanentemente."
 
-#: packages/admin/src/components/Redirects.tsx:643
+#: packages/admin/src/components/Redirects.tsx:650
 msgid "This redirect was already deleted."
 msgstr ""
 
@@ -16449,7 +16457,7 @@ msgstr "Prueba con otro nombre de archivo, o borra la búsqueda y los filtros."
 msgid "Try Another URL"
 msgstr "Prueba con otra URL"
 
-#: packages/admin/src/components/Redirects.tsx:819
+#: packages/admin/src/components/Redirects.tsx:826
 msgid "Try changing or clearing your filters."
 msgstr ""
 
@@ -16782,7 +16790,7 @@ msgstr "Actualiza el paquete emdash en tu proyecto y vuelve a desplegar para obt
 msgid "Update the profile for {0}."
 msgstr "Actualiza el perfil de {0}."
 
-#: packages/admin/src/components/Redirects.tsx:246
+#: packages/admin/src/components/Redirects.tsx:247
 msgid "Update this redirect rule."
 msgstr "Actualiza esta regla de redirección."
 
@@ -17016,7 +17024,7 @@ msgstr "Uso cargado"
 msgid "Usage may be out of date."
 msgstr "Es posible que el uso esté desactualizado."
 
-#: packages/admin/src/components/Redirects.tsx:247
+#: packages/admin/src/components/Redirects.tsx:248
 msgid "Use [param] or [...rest] in paths for pattern matching."
 msgstr "Utiliza [param] o [...rest] en rutas para hacer coincidir patrones."
 
@@ -17332,7 +17340,7 @@ msgstr ""
 msgid "Visitors can open the site, but search engines are asked not to index it. Go live when it's ready to be found."
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:802
+#: packages/admin/src/components/Redirects.tsx:809
 msgid "Visitors hitting these paths will see an error."
 msgstr "Los visitantes que lleguen a estos caminos verán un error."
 

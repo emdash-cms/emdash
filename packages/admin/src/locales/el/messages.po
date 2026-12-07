@@ -275,8 +275,8 @@ msgstr "{0, plural, one {Φορτώθηκε # φάκελος} other {Φορτώ�
 
 #. placeholder {0}: item.count
 #. placeholder {0}: redirect.hits
-#: packages/admin/src/components/Redirects.tsx:382
-#: packages/admin/src/components/Redirects.tsx:505
+#: packages/admin/src/components/Redirects.tsx:383
+#: packages/admin/src/components/Redirects.tsx:506
 msgid "{0, plural, one {# hit} other {# hits}}"
 msgstr "{0, plural, one {# επίσκεψη} other {# επισκέψεις}}"
 
@@ -354,7 +354,7 @@ msgid "{0, plural, one {# post} other {# posts}}"
 msgstr "{0, plural, one {# άρθρο} other {# άρθρα}}"
 
 #. placeholder {0}: loopRedirectIds.size
-#: packages/admin/src/components/Redirects.tsx:798
+#: packages/admin/src/components/Redirects.tsx:805
 msgid "{0, plural, one {# redirect is part of a loop.} other {# redirects are part of a loop.}}"
 msgstr "{0, plural, one {# ανακατεύθυνση οδηγεί σε βρόχο.} other {# ανακατευθύνσεις οδηγούν σε βρόχο.}}"
 
@@ -1170,11 +1170,11 @@ msgstr "Το {widgetType} στην περιοχή {areaName}"
 msgid "{words, plural, one {# word} other {# words}}"
 msgstr "{words, plural, one {# λέξη} other {# λέξεις}}"
 
-#: packages/admin/src/components/Redirects.tsx:266
+#: packages/admin/src/components/Redirects.tsx:267
 msgid "/new-page or /articles/[slug]"
 msgstr "/new-page ή /articles/[slug]"
 
-#: packages/admin/src/components/Redirects.tsx:254
+#: packages/admin/src/components/Redirects.tsx:255
 msgid "/old-page or /blog/[slug]"
 msgstr "/old-page ή /blog/[slug]"
 
@@ -1280,19 +1280,19 @@ msgstr "3. Επιλέξτε «Όλο το περιεχόμενο»"
 msgid "30 days"
 msgstr "30 ημέρες"
 
-#: packages/admin/src/components/Redirects.tsx:284
+#: packages/admin/src/components/Redirects.tsx:285
 msgid "301 Permanent"
 msgstr "301 Μόνιμη ανακατεύθυνση"
 
-#: packages/admin/src/components/Redirects.tsx:285
+#: packages/admin/src/components/Redirects.tsx:286
 msgid "302 Temporary"
 msgstr "302 Προσωρινή ανακατεύθυνση"
 
-#: packages/admin/src/components/Redirects.tsx:286
+#: packages/admin/src/components/Redirects.tsx:287
 msgid "307 Temporary (Strict)"
 msgstr "307 Προσωρινή ανακατεύθυνση (διατηρεί τη μέθοδο HTTP)"
 
-#: packages/admin/src/components/Redirects.tsx:287
+#: packages/admin/src/components/Redirects.tsx:288
 msgid "308 Permanent (Strict)"
 msgstr "308 Μόνιμη ανακατεύθυνση (διατηρεί τη μέθοδο HTTP)"
 
@@ -1308,15 +1308,19 @@ msgstr "4. Πατήστε «Λήψη αρχείου εξαγωγής»"
 msgid "4. Enter \"EmDash\" and click \"Add New\""
 msgstr "4. Πληκτρολογήστε «EmDash» και πατήστε «Προσθήκη νέου»"
 
-#: packages/admin/src/components/Redirects.tsx:773
+#: packages/admin/src/components/Redirects.tsx:780
 msgid "404 Errors"
 msgstr "Σφάλματα 404"
 
-#: packages/admin/src/components/Redirects.tsx:288
+#: packages/admin/src/components/Redirects.tsx:891
+msgid "404 logging is turned off"
+msgstr ""
+
+#: packages/admin/src/components/Redirects.tsx:289
 msgid "410 Content Deleted (Gone)"
 msgstr "410 Το περιεχόμενο διαγράφηκε (Gone)"
 
-#: packages/admin/src/components/Redirects.tsx:289
+#: packages/admin/src/components/Redirects.tsx:290
 msgid "451 Unavailable for legal reasons"
 msgstr "451 Μη διαθέσιμο για νομικούς λόγους"
 
@@ -1524,8 +1528,8 @@ msgstr "Πεδία ACF"
 #: packages/admin/src/components/ContentList.tsx:840
 #: packages/admin/src/components/ContentList.tsx:983
 #: packages/admin/src/components/ContentTypeList.tsx:253
-#: packages/admin/src/components/Redirects.tsx:362
-#: packages/admin/src/components/Redirects.tsx:849
+#: packages/admin/src/components/Redirects.tsx:363
+#: packages/admin/src/components/Redirects.tsx:856
 #: packages/admin/src/components/RelationList.tsx:99
 #: packages/admin/src/components/TaxonomyManager.tsx:1325
 #: packages/admin/src/routes/byline-schema.tsx:238
@@ -1554,7 +1558,7 @@ msgid "Actions for comment by {author}"
 msgstr "Ενέργειες για το σχόλιο του χρήστη {author}"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:525
+#: packages/admin/src/components/Redirects.tsx:526
 msgid "Actions for redirect {0}"
 msgstr "Ενέργειες για την ανακατεύθυνση {0}"
 
@@ -2069,13 +2073,13 @@ msgid "All sources"
 msgstr "Όλες οι πηγές"
 
 #: packages/admin/src/components/ContentList.tsx:1074
-#: packages/admin/src/components/Redirects.tsx:722
+#: packages/admin/src/components/Redirects.tsx:729
 msgid "All statuses"
 msgstr "Όλες οι καταστάσεις"
 
 #: packages/admin/src/components/MediaLibrary.tsx:945
 #: packages/admin/src/components/MediaPickerModal.tsx:404
-#: packages/admin/src/components/Redirects.tsx:729
+#: packages/admin/src/components/Redirects.tsx:736
 msgid "All types"
 msgstr "Όλα τα είδη"
 
@@ -2288,7 +2292,7 @@ msgstr "Το πακέτο χρησιμοποιείται ήδη σε άλλη ε
 msgid "Another menu already uses this name. Enter a different one."
 msgstr "Ένα άλλο μενού χρησιμοποιεί ήδη αυτό το όνομα. Εισαγάγετε ένα διαφορετικό."
 
-#: packages/admin/src/components/Redirects.tsx:185
+#: packages/admin/src/components/Redirects.tsx:186
 msgid "Another redirect already uses this source path. Enter a different one."
 msgstr "Η διαδρομή προέλευσης χρησιμοποιείται ήδη σε άλλη ανακατεύθυνση. Δώστε διαφορετική διαδρομή."
 
@@ -2572,11 +2576,11 @@ msgstr "Συντάκτες"
 msgid "Authors will be assigned to users on this site"
 msgstr "Οι συντάκτες θα αντιστοιχιστούν σε χρήστες αυτού του ιστοτόπου."
 
-#: packages/admin/src/components/Redirects.tsx:478
+#: packages/admin/src/components/Redirects.tsx:479
 msgid "auto"
 msgstr "αυτόματα"
 
-#: packages/admin/src/components/Redirects.tsx:729
+#: packages/admin/src/components/Redirects.tsx:736
 msgid "Auto (slug change)"
 msgstr "Αυτόματη αλλαγή (τμήμα URL)"
 
@@ -3001,7 +3005,7 @@ msgstr "Δεν είναι δυνατή η σύνδεση με το EmDash"
 #: packages/admin/src/components/PortableTextEditor.tsx:4783
 #: packages/admin/src/components/PortableTextEditor.tsx:5531
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
-#: packages/admin/src/components/Redirects.tsx:306
+#: packages/admin/src/components/Redirects.tsx:307
 #: packages/admin/src/components/RelationDialog.tsx:72
 #: packages/admin/src/components/SectionPickerModal.tsx:131
 #: packages/admin/src/components/Sections.tsx:300
@@ -3635,7 +3639,7 @@ msgstr "Η προστασία από bots της Cloudflare απάντησε μ�
 
 #: packages/admin/src/components/ContentTypeList.tsx:516
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:41
-#: packages/admin/src/components/Redirects.tsx:842
+#: packages/admin/src/components/Redirects.tsx:849
 msgid "Code"
 msgstr "Κώδικας"
 
@@ -4395,7 +4399,7 @@ msgstr "Πλήθος"
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuList.tsx:244
-#: packages/admin/src/components/Redirects.tsx:314
+#: packages/admin/src/components/Redirects.tsx:315
 #: packages/admin/src/components/TaxonomyManager.tsx:827
 #: packages/admin/src/components/Widgets.tsx:530
 msgid "Create"
@@ -4506,15 +4510,15 @@ msgid "Create personal access tokens for programmatic API access"
 msgstr "Δημιουργήστε προσωπικά token για να μπορούν οι εφαρμογές σας να χρησιμοποιούν το API."
 
 #. placeholder {0}: item.path
-#: packages/admin/src/components/Redirects.tsx:400
+#: packages/admin/src/components/Redirects.tsx:401
 msgid "Create redirect for {0}"
 msgstr "Δημιουργήστε ανακατεύθυνση για το {0}"
 
-#: packages/admin/src/components/Redirects.tsx:399
+#: packages/admin/src/components/Redirects.tsx:400
 msgid "Create redirect for this path"
 msgstr "Δημιουργία ανακατεύθυνσης για αυτή τη διαδρομή"
 
-#: packages/admin/src/components/Redirects.tsx:820
+#: packages/admin/src/components/Redirects.tsx:827
 msgid "Create redirect rules to manage URL changes."
 msgstr "Δημιουργήστε κανόνες ανακατεύθυνσης για τη διαχείριση αλλαγών στις διευθύνσεις URL."
 
@@ -4639,7 +4643,7 @@ msgid "Creating cropped copy..."
 msgstr "Δημιουργία αντιγράφου με περικοπή…"
 
 #: packages/admin/src/components/MenuList.tsx:244
-#: packages/admin/src/components/Redirects.tsx:311
+#: packages/admin/src/components/Redirects.tsx:312
 #: packages/admin/src/components/RelationFormPanel.tsx:148
 #: packages/admin/src/components/Sections.tsx:306
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:561
@@ -4862,8 +4866,8 @@ msgstr "Ορισμένο στον κώδικα"
 #: packages/admin/src/components/MenuEditor.tsx:791
 #: packages/admin/src/components/MenuEditor.tsx:809
 #: packages/admin/src/components/MenuList.tsx:291
-#: packages/admin/src/components/Redirects.tsx:539
-#: packages/admin/src/components/Redirects.tsx:908
+#: packages/admin/src/components/Redirects.tsx:540
+#: packages/admin/src/components/Redirects.tsx:927
 #: packages/admin/src/components/RelationDeleteDialog.tsx:40
 #: packages/admin/src/components/RelationList.tsx:239
 #: packages/admin/src/components/RowMenuItems.tsx:106
@@ -5027,11 +5031,11 @@ msgid "Delete Permanently?"
 msgstr "Να γίνει οριστική διαγραφή;"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:536
+#: packages/admin/src/components/Redirects.tsx:537
 msgid "Delete redirect {0}"
 msgstr "Διαγραφή ανακατεύθυνσης {0}"
 
-#: packages/admin/src/components/Redirects.tsx:906
+#: packages/admin/src/components/Redirects.tsx:925
 msgid "Delete Redirect?"
 msgstr "Διαγραφή ανακατεύθυνσης;"
 
@@ -5123,7 +5127,7 @@ msgstr "Αν διαγράψετε το «{0}», θα διαγραφούν επί
 #: packages/admin/src/components/MediaFolderDialog.tsx:219
 #: packages/admin/src/components/MenuEditor.tsx:810
 #: packages/admin/src/components/MenuList.tsx:292
-#: packages/admin/src/components/Redirects.tsx:909
+#: packages/admin/src/components/Redirects.tsx:928
 #: packages/admin/src/components/RelationDeleteDialog.tsx:41
 #: packages/admin/src/components/Sections.tsx:424
 #: packages/admin/src/components/settings/BackupSettings.tsx:379
@@ -5214,11 +5218,11 @@ msgstr "Περιγραφή"
 msgid "Description (optional)"
 msgstr "Περιγραφή (προαιρετικά)"
 
-#: packages/admin/src/components/Redirects.tsx:833
+#: packages/admin/src/components/Redirects.tsx:840
 msgid "Destination"
 msgstr "Προορισμός"
 
-#: packages/admin/src/components/Redirects.tsx:265
+#: packages/admin/src/components/Redirects.tsx:266
 msgid "Destination path"
 msgstr "Διαδρομή προορισμού"
 
@@ -5281,7 +5285,7 @@ msgid "Disable plugin MCP tools"
 msgstr "Απενεργοποίηση εργαλείων MCP του προσθέτου"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:519
+#: packages/admin/src/components/Redirects.tsx:520
 msgid "Disable redirect {0}"
 msgstr "Απενεργοποιήστε την ανακατεύθυνση {0}"
 
@@ -5294,7 +5298,7 @@ msgid "Disable User?"
 msgstr "Απενεργοποίηση χρήστη;"
 
 #: packages/admin/src/components/PluginManager.tsx:488
-#: packages/admin/src/components/Redirects.tsx:722
+#: packages/admin/src/components/Redirects.tsx:729
 #: packages/admin/src/components/users/UserDetail.tsx:205
 #: packages/admin/src/components/users/UserList.tsx:179
 msgid "Disabled"
@@ -5654,7 +5658,7 @@ msgstr "Δημιουργήθηκε αντίγραφο: {name}"
 msgid "e.g. application/zip or .pdf"
 msgstr "π.χ. application/zip ή .pdf"
 
-#: packages/admin/src/components/Redirects.tsx:295
+#: packages/admin/src/components/Redirects.tsx:296
 msgid "e.g. import, blog"
 msgstr "π.χ. εισαγωγή, ιστολόγιο"
 
@@ -5690,7 +5694,7 @@ msgstr "Πρώτη αποθηκευμένη έκδοση"
 #: packages/admin/src/components/editorial/MarginComments.tsx:1119
 #: packages/admin/src/components/MenuCard.tsx:59
 #: packages/admin/src/components/MenuEditor.tsx:786
-#: packages/admin/src/components/Redirects.tsx:530
+#: packages/admin/src/components/Redirects.tsx:531
 #: packages/admin/src/components/RelationList.tsx:230
 #: packages/admin/src/components/Sections.tsx:513
 #: packages/admin/src/components/Shell.tsx:132
@@ -5841,12 +5845,12 @@ msgstr "Επεξεργαστείτε τις επιλογές μενού"
 msgid "visualEditing.editMode"
 msgstr "Λειτουργία επεξεργασίας"
 
-#: packages/admin/src/components/Redirects.tsx:243
+#: packages/admin/src/components/Redirects.tsx:244
 msgid "Edit Redirect"
 msgstr "Επεξεργασία ανακατεύθυνσης"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:462
+#: packages/admin/src/components/Redirects.tsx:463
 msgid "Edit redirect {0}"
 msgstr "Επεξεργαστείτε την ανακατεύθυνση {0}"
 
@@ -6152,7 +6156,7 @@ msgid "Enable plugin MCP tools"
 msgstr "Ενεργοποίηση εργαλείων MCP του προσθέτου"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:520
+#: packages/admin/src/components/Redirects.tsx:521
 msgid "Enable redirect {0}"
 msgstr "Ενεργοποιήστε την ανακατεύθυνση {0}"
 
@@ -6164,8 +6168,8 @@ msgstr "Ενεργοποιήστε την παρακολούθηση"
 msgid "Enable tracking to index existing content and keep references up to date."
 msgstr "Ενεργοποιήστε την παρακολούθηση για να ευρετηριαστεί το υπάρχον περιεχόμενο και να ενημερώνονται οι αναφορές."
 
-#: packages/admin/src/components/Redirects.tsx:301
-#: packages/admin/src/components/Redirects.tsx:722
+#: packages/admin/src/components/Redirects.tsx:302
+#: packages/admin/src/components/Redirects.tsx:729
 msgid "Enabled"
 msgstr "Ενεργό"
 
@@ -6181,11 +6185,11 @@ msgstr "Πληκτρολογήστε τιμή μικρότερη ή ίση με 
 msgid "Enter {formatted} or more"
 msgstr "Πληκτρολογήστε τιμή μεγαλύτερη ή ίση με {formatted}"
 
-#: packages/admin/src/components/Redirects.tsx:115
+#: packages/admin/src/components/Redirects.tsx:116
 msgid "Enter a destination different from the source."
 msgstr "Δώστε προορισμό διαφορετικό από την προέλευση."
 
-#: packages/admin/src/components/Redirects.tsx:111
+#: packages/admin/src/components/Redirects.tsx:112
 msgid "Enter a destination path."
 msgstr "Εισαγάγετε τη διαδρομή προορισμού."
 
@@ -6261,7 +6265,7 @@ msgid "Enter a number."
 msgstr "Εισαγάγετε έναν αριθμό."
 
 #: packages/admin/src/components/MenuEditor.tsx:141
-#: packages/admin/src/components/Redirects.tsx:88
+#: packages/admin/src/components/Redirects.tsx:89
 msgid "Enter a path that starts with a single /."
 msgstr "Εισαγάγετε μια διαδρομή που ξεκινά με ένα μόνο \"/\"."
 
@@ -6278,7 +6282,7 @@ msgstr "Εισαγάγετε μια αναγνωρισμένη ζώνη ώρας
 msgid "Enter a slug."
 msgstr "Εισαγάγετε ένα τμήμα URL."
 
-#: packages/admin/src/components/Redirects.tsx:106
+#: packages/admin/src/components/Redirects.tsx:107
 msgid "Enter a source path."
 msgstr "Εισαγάγετε τη διαδρομή πηγής."
 
@@ -6469,7 +6473,7 @@ msgstr "Θα διαγραφούν επίσης όλες οι σχέσεις στ
 msgid "Everything is shown again, in the default order."
 msgstr "Όλα εμφανίζονται ξανά, με τη σειρά που καθορίζεται από προεπιλογή."
 
-#: packages/admin/src/components/Redirects.tsx:711
+#: packages/admin/src/components/Redirects.tsx:718
 msgid "Exact group name..."
 msgstr "Ακριβές όνομα ομάδας…"
 
@@ -6940,7 +6944,7 @@ msgstr "Δεν ήταν δυνατή η ανάκτηση των επιτρεπό
 msgid "Failed to fetch API tokens"
 msgstr "Η φόρτωση των API token απέτυχε."
 
-#: packages/admin/src/lib/api/client.ts:411
+#: packages/admin/src/lib/api/client.ts:413
 msgid "Failed to fetch auth mode"
 msgstr "Δεν ήταν δυνατή η ανάκτηση της μεθόδου ταυτοποίησης."
 
@@ -7014,7 +7018,7 @@ msgstr "Δεν ήταν δυνατή η ανάκτηση των όρων της 
 msgid "Failed to fetch fields"
 msgstr "Δεν ήταν δυνατή η ανάκτηση των πεδίων."
 
-#: packages/admin/src/lib/api/client.ts:394
+#: packages/admin/src/lib/api/client.ts:396
 msgid "Failed to fetch manifest"
 msgstr "Δεν ήταν δυνατή η ανάκτηση του αρχείου manifest."
 
@@ -7852,7 +7856,7 @@ msgstr "Φιλτράρισμα κατά συλλογή"
 msgid "Filter by date range: {rangeLabel}"
 msgstr "Φιλτράρετε με βάση το χρονικό διάστημα: {rangeLabel}"
 
-#: packages/admin/src/components/Redirects.tsx:710
+#: packages/admin/src/components/Redirects.tsx:717
 msgid "Filter by group"
 msgstr "Φιλτράρετε ανά ομάδα"
 
@@ -7865,13 +7869,13 @@ msgid "Filter by source"
 msgstr "Φιλτράρετε ανά πηγή"
 
 #: packages/admin/src/components/ContentList.tsx:1113
-#: packages/admin/src/components/Redirects.tsx:723
+#: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by status"
 msgstr "Φιλτράρετε με βάση την κατάσταση"
 
 #: packages/admin/src/components/MediaLibrary.tsx:951
 #: packages/admin/src/components/MediaPickerModal.tsx:1342
-#: packages/admin/src/components/Redirects.tsx:730
+#: packages/admin/src/components/Redirects.tsx:737
 msgid "Filter by type"
 msgstr "Φιλτράρετε ανά τύπο"
 
@@ -7924,7 +7928,7 @@ msgstr "Διορθώστε τα μη έγκυρα πεδία πριν τροπο
 msgid "Fix the {block} block to resume saving."
 msgstr "Διορθώστε το μπλοκ «{block}» για να συνεχιστεί η αποθήκευση."
 
-#: packages/admin/src/components/Redirects.tsx:94
+#: packages/admin/src/components/Redirects.tsx:95
 msgid "Fix the percent-encoding in the path."
 msgstr "Διορθώστε την κωδικοποίηση με το σύμβολο % στη διαδρομή."
 
@@ -8141,12 +8145,12 @@ msgid "Grid view"
 msgstr "Προβολή σε πλέγμα"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:583
-#: packages/admin/src/components/Redirects.tsx:495
-#: packages/admin/src/components/Redirects.tsx:837
+#: packages/admin/src/components/Redirects.tsx:496
+#: packages/admin/src/components/Redirects.tsx:844
 msgid "Group"
 msgstr "Ομάδα"
 
-#: packages/admin/src/components/Redirects.tsx:294
+#: packages/admin/src/components/Redirects.tsx:295
 msgid "Group (optional)"
 msgstr "Ομάδα (προαιρετικά)"
 
@@ -8309,8 +8313,8 @@ msgstr "Απόκρυψη εργαλειοθήκης"
 msgid "Hierarchical (like categories, with parent/child relationships)"
 msgstr "Ιεραρχική (όπως κατηγορίες, με σχέσεις γονέα/παιδιού)"
 
-#: packages/admin/src/components/Redirects.tsx:356
-#: packages/admin/src/components/Redirects.tsx:845
+#: packages/admin/src/components/Redirects.tsx:357
+#: packages/admin/src/components/Redirects.tsx:852
 msgid "Hits"
 msgstr "Επισκέψεις"
 
@@ -9195,7 +9199,7 @@ msgstr "Τελευταία σύνδεση"
 msgid "Last page"
 msgstr "Τελευταία σελίδα"
 
-#: packages/admin/src/components/Redirects.tsx:359
+#: packages/admin/src/components/Redirects.tsx:360
 msgid "Last seen"
 msgstr "Τελευταία φορά που ελήφθησαν πληροφορίες"
 
@@ -9403,7 +9407,7 @@ msgstr "Ζωντανή προβολή"
 #: packages/admin/src/components/ContentPickerModal.tsx:378
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaUsedIn.tsx:248
-#: packages/admin/src/components/Redirects.tsx:873
+#: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:134
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:170
@@ -9514,7 +9518,7 @@ msgstr "Φόρτωση πάνελ πρόσθετων"
 msgid "Loading plugins..."
 msgstr "Φόρτωση πρόσθετων..."
 
-#: packages/admin/src/components/Redirects.tsx:810
+#: packages/admin/src/components/Redirects.tsx:817
 msgid "Loading redirects..."
 msgstr "Φόρτωση ανακατευθύνσεων..."
 
@@ -9572,7 +9576,7 @@ msgstr "Φόρτωση μικροεφαρμογών…"
 #: packages/admin/src/components/MediaLibrary.tsx:1273
 #: packages/admin/src/components/MediaUsedIn.tsx:245
 #: packages/admin/src/components/PortableTextEditor.tsx:1971
-#: packages/admin/src/components/Redirects.tsx:873
+#: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/SandboxedPluginPage.tsx:110
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:230
@@ -9713,7 +9717,7 @@ msgstr "Διαχειριστείτε τα μενού πλοήγησης του �
 msgid "Manage the people and teams credited on your content."
 msgstr "Διαχειριστείτε τους ανθρώπους και τις ομάδες που αναφέρονται ως υπεύθυνοι για το περιεχόμενό σας."
 
-#: packages/admin/src/components/Redirects.tsx:689
+#: packages/admin/src/components/Redirects.tsx:696
 msgid "Manage URL redirects and view 404 errors."
 msgstr "Διαχειριστείτε τις ανακατευθύνσεις URL και δείτε τα σφάλματα 404."
 
@@ -9734,7 +9738,7 @@ msgstr "Το διαχειρίζεται εξωτερικός πάροχος πο
 msgid "Managed by your identity provider. Change the name there."
 msgstr "Το όνομα ορίζεται από τον πάροχο ταυτότητάς σας. Μπορείτε να το αλλάξετε εκεί."
 
-#: packages/admin/src/components/Redirects.tsx:729
+#: packages/admin/src/components/Redirects.tsx:736
 msgid "Manual"
 msgstr "Χειροκίνητα"
 
@@ -9748,11 +9752,11 @@ msgid "Map WordPress user {0} to EmDash user"
 msgstr "Αντιστοιχίστε τον χρήστη WordPress {0} στον χρήστη EmDash"
 
 #. placeholder {0}: item.path
-#: packages/admin/src/components/Redirects.tsx:409
+#: packages/admin/src/components/Redirects.tsx:410
 msgid "Mark {0} as Gone (410)"
 msgstr "Σημειώστε το {0} ως \"Έχει διαγραφεί\" (410)"
 
-#: packages/admin/src/components/Redirects.tsx:344
+#: packages/admin/src/components/Redirects.tsx:345
 msgid "Mark as Gone (410) — tells search engines it was permanently deleted"
 msgstr "Σημειώστε ως Διαγραφμένο (410) — ενημερώνει τις μηχανές αναζήτησης ότι έχει διαγραφεί μόνιμα"
 
@@ -10412,6 +10416,10 @@ msgstr "Δημιουργία: {itemLabel}"
 msgid "New {singularLower} name"
 msgstr "Νέο όνομα για {singularLower}"
 
+#: packages/admin/src/components/Redirects.tsx:893
+msgid "New 404 errors aren’t recorded because the site configuration sets <0>notFoundLog: false</0>."
+msgstr ""
+
 #: packages/admin/src/components/BylineFormDialog.tsx:387
 #: packages/admin/src/routes/bylines.tsx:326
 #: packages/admin/src/routes/bylines.tsx:472
@@ -10463,8 +10471,8 @@ msgstr "Η νέα λειτουργία ανακάλυψης πρόσθετων �
 msgid "New public routes"
 msgstr "Νέες δημόσιες διαδρομές"
 
-#: packages/admin/src/components/Redirects.tsx:243
-#: packages/admin/src/components/Redirects.tsx:696
+#: packages/admin/src/components/Redirects.tsx:244
+#: packages/admin/src/components/Redirects.tsx:703
 msgid "New Redirect"
 msgstr "Νέα ανακατεύθυνση"
 
@@ -10568,7 +10576,7 @@ msgstr "Δεν υπάρχουν ακόμα {0}. Προσθέστε τον πρώ
 msgid "No {label} found."
 msgstr "Δεν βρέθηκε το {label}."
 
-#: packages/admin/src/components/Redirects.tsx:340
+#: packages/admin/src/components/Redirects.tsx:341
 msgid "No 404 errors recorded yet."
 msgstr "Δεν έχουν καταγραφεί ακόμη σφάλματα 404."
 
@@ -10726,7 +10734,7 @@ msgstr "Δεν έχουν προστεθεί αρχεία."
 msgid "No folders found"
 msgstr "Δεν βρέθηκαν φάκελοι."
 
-#: packages/admin/src/components/Redirects.tsx:500
+#: packages/admin/src/components/Redirects.tsx:501
 msgid "No group"
 msgstr "Χωρίς ομάδα"
 
@@ -10897,11 +10905,11 @@ msgstr "Δεν υπάρχει διαθέσιμη δημόσια διεύθυνσ
 msgid "No recent activity"
 msgstr "Καμία πρόσφατη δραστηριότητα"
 
-#: packages/admin/src/components/Redirects.tsx:815
+#: packages/admin/src/components/Redirects.tsx:822
 msgid "No redirects match these filters"
 msgstr "Δεν υπάρχουν ανακατευθύνσεις που ταιριάζουν με αυτά τα φίλτρα."
 
-#: packages/admin/src/components/Redirects.tsx:815
+#: packages/admin/src/components/Redirects.tsx:822
 msgid "No redirects yet"
 msgstr "Δεν υπάρχουν ακόμη ανακατευθύνσεις."
 
@@ -11430,8 +11438,8 @@ msgstr "Παράγραφος εισαγόμενη πριν από τον πίν�
 msgid "Parent"
 msgstr "Γονικό στοιχείο"
 
-#: packages/admin/src/components/Redirects.tsx:468
-#: packages/admin/src/components/Redirects.tsx:474
+#: packages/admin/src/components/Redirects.tsx:469
+#: packages/admin/src/components/Redirects.tsx:475
 msgid "Part of a redirect loop"
 msgstr "Μέρος ενός βρόχου ανακατεύθυνσης"
 
@@ -11540,7 +11548,7 @@ msgstr "Επικολλήστε τη διεύθυνση του περιεχομέ
 msgid "Paste your migration key"
 msgstr "Εισαγάγετε το κλειδί μεταφοράς σας"
 
-#: packages/admin/src/components/Redirects.tsx:354
+#: packages/admin/src/components/Redirects.tsx:355
 msgid "Path"
 msgstr "Διαδρομή"
 
@@ -12324,7 +12332,7 @@ msgstr "Οι εγγραφές χωρίς γονικό στοιχείο παρα�
 msgid "Recovery link sent to {0}"
 msgstr "Ο σύνδεσμος ανάκτησης στάλθηκε στη διεύθυνση {0}."
 
-#: packages/admin/src/components/Redirects.tsx:796
+#: packages/admin/src/components/Redirects.tsx:803
 msgid "Redirect loop detected"
 msgstr "Αναγνωρίστηκε βρόχος ανακατεύθυνσης."
 
@@ -12332,8 +12340,8 @@ msgstr "Αναγνωρίστηκε βρόχος ανακατεύθυνσης."
 msgid "Redirecting to login..."
 msgstr "Μετάβαση στη σελίδα σύνδεσης…"
 
-#: packages/admin/src/components/Redirects.tsx:688
-#: packages/admin/src/components/Redirects.tsx:747
+#: packages/admin/src/components/Redirects.tsx:695
+#: packages/admin/src/components/Redirects.tsx:754
 #: packages/admin/src/components/settings/transfer/labels.ts:33
 #: packages/admin/src/components/settings/transfer/labels.ts:90
 #: packages/admin/src/components/Sidebar.tsx:529
@@ -12580,7 +12588,7 @@ msgstr "Ακύρωση προγραμματισμένης δημοσίευσης
 msgid "Remove sub-field"
 msgstr "Αφαίρεση υπο-πεδίου"
 
-#: packages/admin/src/components/Redirects.tsx:96
+#: packages/admin/src/components/Redirects.tsx:97
 msgid "Remove the .. segments from the path."
 msgstr "Αφαιρέστε τα τμήματα \"..\" από τη διαδρομή."
 
@@ -12865,7 +12873,7 @@ msgstr "Αποθετήριο"
 msgid "Request a new link"
 msgstr "Ζητήστε ένα νέο σύνδεσμο"
 
-#: packages/admin/src/lib/api/client.ts:382
+#: packages/admin/src/lib/api/client.ts:384
 msgid "Request failed"
 msgstr "Αποτυχία αίτησης"
 
@@ -13312,7 +13320,7 @@ msgstr "Παράδειγμα περιεχομένου"
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
 #: packages/admin/src/components/PortableTextEditor.tsx:1461
-#: packages/admin/src/components/Redirects.tsx:313
+#: packages/admin/src/components/Redirects.tsx:314
 #: packages/admin/src/components/SaveButton.tsx:51
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
 #: packages/admin/src/components/Widgets.tsx:1070
@@ -13426,7 +13434,7 @@ msgstr "Η αποθήκευση δημιουργεί ένα πρόχειρο π�
 #: packages/admin/src/components/MenuEditor.tsx:897
 #: packages/admin/src/components/PluginSettings.tsx:150
 #: packages/admin/src/components/PluginSettings.tsx:193
-#: packages/admin/src/components/Redirects.tsx:310
+#: packages/admin/src/components/Redirects.tsx:311
 #: packages/admin/src/components/RelationFormPanel.tsx:151
 #: packages/admin/src/components/SaveButton.tsx:52
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
@@ -13725,7 +13733,7 @@ msgstr "Αναζήτηση επαναχρησιμοποιήσιμων δημόσ
 msgid "Search sections..."
 msgstr "Αναζητήστε ενότητες..."
 
-#: packages/admin/src/components/Redirects.tsx:683
+#: packages/admin/src/components/Redirects.tsx:690
 msgid "Search source or destination..."
 msgstr "Αναζητήστε την πηγή ή τον προορισμό..."
 
@@ -14757,12 +14765,12 @@ msgstr "με δυνατότητα ταξινόμησης"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
 #: packages/admin/src/components/PluginManager.tsx:681
-#: packages/admin/src/components/Redirects.tsx:830
+#: packages/admin/src/components/Redirects.tsx:837
 #: packages/admin/src/components/SectionEditor.tsx:298
 msgid "Source"
 msgstr "Πηγή"
 
-#: packages/admin/src/components/Redirects.tsx:253
+#: packages/admin/src/components/Redirects.tsx:254
 msgid "Source path"
 msgstr "Διαδρομή πηγής"
 
@@ -14873,7 +14881,7 @@ msgstr "Κατάσταση"
 #: packages/admin/src/components/ContentList.tsx:512
 #: packages/admin/src/components/ContentList.tsx:812
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
-#: packages/admin/src/components/Redirects.tsx:847
+#: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:613
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:639
@@ -14881,7 +14889,7 @@ msgstr "Κατάσταση"
 msgid "Status"
 msgstr "Κατάσταση"
 
-#: packages/admin/src/components/Redirects.tsx:279
+#: packages/admin/src/components/Redirects.tsx:280
 msgid "Status code"
 msgstr "Κωδικός κατάστασης"
 
@@ -16034,11 +16042,11 @@ msgstr "Το όνομα χρήστη αυτού του εκδότη δεν αν�
 msgid "This range has more than {maxEntries} entries"
 msgstr "Το διάστημα περιλαμβάνει περισσότερες από {maxEntries} καταχωρίσεις"
 
-#: packages/admin/src/components/Redirects.tsx:907
+#: packages/admin/src/components/Redirects.tsx:926
 msgid "This redirect rule will be permanently removed."
 msgstr "Αυτός ο κανόνας ανακατεύθυνσης θα αφαιρεθεί οριστικά."
 
-#: packages/admin/src/components/Redirects.tsx:643
+#: packages/admin/src/components/Redirects.tsx:650
 msgid "This redirect was already deleted."
 msgstr "Αυτή η ανακατεύθυνση έχει ήδη διαγραφεί."
 
@@ -16449,7 +16457,7 @@ msgstr "Δοκιμάστε ένα άλλο όνομα αρχείου, ή δια�
 msgid "Try Another URL"
 msgstr "Δοκιμάστε μια άλλη διεύθυνση URL"
 
-#: packages/admin/src/components/Redirects.tsx:819
+#: packages/admin/src/components/Redirects.tsx:826
 msgid "Try changing or clearing your filters."
 msgstr "Δοκιμάστε να αλλάξετε ή να διαγράψετε τα φίλτρα σας."
 
@@ -16782,7 +16790,7 @@ msgstr "Ενημερώστε το πακέτο emdash στο έργο σας κ�
 msgid "Update the profile for {0}."
 msgstr "Ενημερώστε το προφίλ για το {0}."
 
-#: packages/admin/src/components/Redirects.tsx:246
+#: packages/admin/src/components/Redirects.tsx:247
 msgid "Update this redirect rule."
 msgstr "Ενημερώστε αυτόν τον κανόνα ανακατεύθυνσης."
 
@@ -17016,7 +17024,7 @@ msgstr "Τα στοιχεία χρήσης φορτώθηκαν"
 msgid "Usage may be out of date."
 msgstr "Η χρήση ενδέχεται να είναι παρωχημένη."
 
-#: packages/admin/src/components/Redirects.tsx:247
+#: packages/admin/src/components/Redirects.tsx:248
 msgid "Use [param] or [...rest] in paths for pattern matching."
 msgstr "Χρησιμοποιήστε το [param] ή το [...rest] στα μονοπάτια για αντιστοίχιση προτύπων."
 
@@ -17332,7 +17340,7 @@ msgstr "Εμφανίζεται στις μηχανές αναζήτησης"
 msgid "Visitors can open the site, but search engines are asked not to index it. Go live when it's ready to be found."
 msgstr "Οι επισκέπτες μπορούν να ανοίξουν τον ιστότοπο. Έχετε ζητήσει από τις μηχανές αναζήτησης να μην τον ευρετηριάζουν. Όταν είστε έτοιμοι, επιτρέψτε την ευρετηρίαση."
 
-#: packages/admin/src/components/Redirects.tsx:802
+#: packages/admin/src/components/Redirects.tsx:809
 msgid "Visitors hitting these paths will see an error."
 msgstr "Οι επισκέπτες που θα προσπαθήσουν να προσπελάσουν αυτές τις διαδρομές θα λάβουν ένα σφάλμα."
 

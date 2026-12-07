@@ -275,8 +275,8 @@ msgstr "{0, plural, one {# फ़ोल्डर लोड हुआ} other {# �
 
 #. placeholder {0}: item.count
 #. placeholder {0}: redirect.hits
-#: packages/admin/src/components/Redirects.tsx:382
-#: packages/admin/src/components/Redirects.tsx:505
+#: packages/admin/src/components/Redirects.tsx:383
+#: packages/admin/src/components/Redirects.tsx:506
 msgid "{0, plural, one {# hit} other {# hits}}"
 msgstr "{0, plural, one {# हिट} other {# हिट्स}}"
 
@@ -354,7 +354,7 @@ msgid "{0, plural, one {# post} other {# posts}}"
 msgstr "{0, plural, one {# पोस्ट} other {# पोस्ट}}"
 
 #. placeholder {0}: loopRedirectIds.size
-#: packages/admin/src/components/Redirects.tsx:798
+#: packages/admin/src/components/Redirects.tsx:805
 msgid "{0, plural, one {# redirect is part of a loop.} other {# redirects are part of a loop.}}"
 msgstr "{0, plural, one {# रीडायरेक्ट एक लूप का हिस्सा है।} other {# रीडायरेक्ट एक लूप का हिस्सा हैं।}}"
 
@@ -1170,11 +1170,11 @@ msgstr "{areaName} में {widgetType}"
 msgid "{words, plural, one {# word} other {# words}}"
 msgstr "{words, plural, one {# शब्द} other {# शब्द}}"
 
-#: packages/admin/src/components/Redirects.tsx:266
+#: packages/admin/src/components/Redirects.tsx:267
 msgid "/new-page or /articles/[slug]"
 msgstr "/नया पृष्ठ या /लेख/[स्लग]"
 
-#: packages/admin/src/components/Redirects.tsx:254
+#: packages/admin/src/components/Redirects.tsx:255
 msgid "/old-page or /blog/[slug]"
 msgstr "/पुराना पृष्ठ या /ब्लॉग/[स्लग]"
 
@@ -1280,19 +1280,19 @@ msgstr "3. \"सभी कंटेंट\" चुनें"
 msgid "30 days"
 msgstr "30 दिन"
 
-#: packages/admin/src/components/Redirects.tsx:284
+#: packages/admin/src/components/Redirects.tsx:285
 msgid "301 Permanent"
 msgstr "301 स्थायी"
 
-#: packages/admin/src/components/Redirects.tsx:285
+#: packages/admin/src/components/Redirects.tsx:286
 msgid "302 Temporary"
 msgstr "302 अस्थायी"
 
-#: packages/admin/src/components/Redirects.tsx:286
+#: packages/admin/src/components/Redirects.tsx:287
 msgid "307 Temporary (Strict)"
 msgstr "307 अस्थायी (सख्त)"
 
-#: packages/admin/src/components/Redirects.tsx:287
+#: packages/admin/src/components/Redirects.tsx:288
 msgid "308 Permanent (Strict)"
 msgstr "308 स्थायी (सख्त)"
 
@@ -1308,15 +1308,19 @@ msgstr "4. \"डाउनलोड निर्यात फ़ाइल\" प�
 msgid "4. Enter \"EmDash\" and click \"Add New\""
 msgstr "4. \"EmDash\" दर्ज करें और \"नया जोड़ें\" पर क्लिक करें"
 
-#: packages/admin/src/components/Redirects.tsx:773
+#: packages/admin/src/components/Redirects.tsx:780
 msgid "404 Errors"
 msgstr "404 एरर्स"
 
-#: packages/admin/src/components/Redirects.tsx:288
+#: packages/admin/src/components/Redirects.tsx:891
+msgid "404 logging is turned off"
+msgstr ""
+
+#: packages/admin/src/components/Redirects.tsx:289
 msgid "410 Content Deleted (Gone)"
 msgstr "410 कंटेंट हटाया गया (चला गया)"
 
-#: packages/admin/src/components/Redirects.tsx:289
+#: packages/admin/src/components/Redirects.tsx:290
 msgid "451 Unavailable for legal reasons"
 msgstr "451 कानूनी कारणों से अनुपलब्ध है"
 
@@ -1524,8 +1528,8 @@ msgstr "एसीएफ फील्ड्स"
 #: packages/admin/src/components/ContentList.tsx:840
 #: packages/admin/src/components/ContentList.tsx:983
 #: packages/admin/src/components/ContentTypeList.tsx:253
-#: packages/admin/src/components/Redirects.tsx:362
-#: packages/admin/src/components/Redirects.tsx:849
+#: packages/admin/src/components/Redirects.tsx:363
+#: packages/admin/src/components/Redirects.tsx:856
 #: packages/admin/src/components/RelationList.tsx:99
 #: packages/admin/src/components/TaxonomyManager.tsx:1325
 #: packages/admin/src/routes/byline-schema.tsx:238
@@ -1554,7 +1558,7 @@ msgid "Actions for comment by {author}"
 msgstr "{author} के कमेंट के लिए एक्शन"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:525
+#: packages/admin/src/components/Redirects.tsx:526
 msgid "Actions for redirect {0}"
 msgstr "रीडायरेक्ट {0} के लिए एक्शन"
 
@@ -2069,13 +2073,13 @@ msgid "All sources"
 msgstr "सभी सोर्स"
 
 #: packages/admin/src/components/ContentList.tsx:1074
-#: packages/admin/src/components/Redirects.tsx:722
+#: packages/admin/src/components/Redirects.tsx:729
 msgid "All statuses"
 msgstr "सभी स्थितियाँ"
 
 #: packages/admin/src/components/MediaLibrary.tsx:945
 #: packages/admin/src/components/MediaPickerModal.tsx:404
-#: packages/admin/src/components/Redirects.tsx:729
+#: packages/admin/src/components/Redirects.tsx:736
 msgid "All types"
 msgstr "सभी प्रकार के"
 
@@ -2288,7 +2292,7 @@ msgstr "कोई अन्य आयात पहले से इस पैक
 msgid "Another menu already uses this name. Enter a different one."
 msgstr "यह नाम किसी और मेनू में पहले से इस्तेमाल हो रहा है। कोई दूसरा नाम दर्ज करें।"
 
-#: packages/admin/src/components/Redirects.tsx:185
+#: packages/admin/src/components/Redirects.tsx:186
 msgid "Another redirect already uses this source path. Enter a different one."
 msgstr "यह सोर्स पाथ किसी और रीडायरेक्ट में पहले से इस्तेमाल हो रहा है। कोई दूसरा पाथ दर्ज करें।"
 
@@ -2572,11 +2576,11 @@ msgstr "लेखक"
 msgid "Authors will be assigned to users on this site"
 msgstr "लेखकों को इस साइट के उपयोगकर्ताओं से असाइन किया जाएगा"
 
-#: packages/admin/src/components/Redirects.tsx:478
+#: packages/admin/src/components/Redirects.tsx:479
 msgid "auto"
 msgstr "ऑटो"
 
-#: packages/admin/src/components/Redirects.tsx:729
+#: packages/admin/src/components/Redirects.tsx:736
 msgid "Auto (slug change)"
 msgstr "ऑटो (स्लग परिवर्तन)"
 
@@ -3001,7 +3005,7 @@ msgstr "EmDash तक नहीं पहुँचा जा सका"
 #: packages/admin/src/components/PortableTextEditor.tsx:4783
 #: packages/admin/src/components/PortableTextEditor.tsx:5531
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
-#: packages/admin/src/components/Redirects.tsx:306
+#: packages/admin/src/components/Redirects.tsx:307
 #: packages/admin/src/components/RelationDialog.tsx:72
 #: packages/admin/src/components/SectionPickerModal.tsx:131
 #: packages/admin/src/components/Sections.tsx:300
@@ -3635,7 +3639,7 @@ msgstr "Cloudflare के बॉट प्रोटेक्शन ने चै
 
 #: packages/admin/src/components/ContentTypeList.tsx:516
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:41
-#: packages/admin/src/components/Redirects.tsx:842
+#: packages/admin/src/components/Redirects.tsx:849
 msgid "Code"
 msgstr "कोड"
 
@@ -4395,7 +4399,7 @@ msgstr "गिनती करना"
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuList.tsx:244
-#: packages/admin/src/components/Redirects.tsx:314
+#: packages/admin/src/components/Redirects.tsx:315
 #: packages/admin/src/components/TaxonomyManager.tsx:827
 #: packages/admin/src/components/Widgets.tsx:530
 msgid "Create"
@@ -4506,15 +4510,15 @@ msgid "Create personal access tokens for programmatic API access"
 msgstr "प्रोग्रामेटिक एपीआई एक्सेस के लिए व्यक्तिगत एक्सेस टोकन बनाएं"
 
 #. placeholder {0}: item.path
-#: packages/admin/src/components/Redirects.tsx:400
+#: packages/admin/src/components/Redirects.tsx:401
 msgid "Create redirect for {0}"
 msgstr "{0} के लिए रीडायरेक्ट बनाएं"
 
-#: packages/admin/src/components/Redirects.tsx:399
+#: packages/admin/src/components/Redirects.tsx:400
 msgid "Create redirect for this path"
 msgstr "इस पथ के लिए रीडायरेक्ट बनाएं"
 
-#: packages/admin/src/components/Redirects.tsx:820
+#: packages/admin/src/components/Redirects.tsx:827
 msgid "Create redirect rules to manage URL changes."
 msgstr "URL परिवर्तनों को प्रबंधित करने के लिए रीडायरेक्ट नियम बनाएं।"
 
@@ -4639,7 +4643,7 @@ msgid "Creating cropped copy..."
 msgstr "क्रॉप की गई कॉपी बनाई जा रही है..."
 
 #: packages/admin/src/components/MenuList.tsx:244
-#: packages/admin/src/components/Redirects.tsx:311
+#: packages/admin/src/components/Redirects.tsx:312
 #: packages/admin/src/components/RelationFormPanel.tsx:148
 #: packages/admin/src/components/Sections.tsx:306
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:561
@@ -4862,8 +4866,8 @@ msgstr "कोड में परिभाषित"
 #: packages/admin/src/components/MenuEditor.tsx:791
 #: packages/admin/src/components/MenuEditor.tsx:809
 #: packages/admin/src/components/MenuList.tsx:291
-#: packages/admin/src/components/Redirects.tsx:539
-#: packages/admin/src/components/Redirects.tsx:908
+#: packages/admin/src/components/Redirects.tsx:540
+#: packages/admin/src/components/Redirects.tsx:927
 #: packages/admin/src/components/RelationDeleteDialog.tsx:40
 #: packages/admin/src/components/RelationList.tsx:239
 #: packages/admin/src/components/RowMenuItems.tsx:106
@@ -5027,11 +5031,11 @@ msgid "Delete Permanently?"
 msgstr "स्थायी रूप से हटाएँ?"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:536
+#: packages/admin/src/components/Redirects.tsx:537
 msgid "Delete redirect {0}"
 msgstr "रीडायरेक्ट हटाएं {0}"
 
-#: packages/admin/src/components/Redirects.tsx:906
+#: packages/admin/src/components/Redirects.tsx:925
 msgid "Delete Redirect?"
 msgstr "रीडायरेक्ट हटाएं?"
 
@@ -5123,7 +5127,7 @@ msgstr "\"{0}\" को हटाने से सभी बायलाइन �
 #: packages/admin/src/components/MediaFolderDialog.tsx:219
 #: packages/admin/src/components/MenuEditor.tsx:810
 #: packages/admin/src/components/MenuList.tsx:292
-#: packages/admin/src/components/Redirects.tsx:909
+#: packages/admin/src/components/Redirects.tsx:928
 #: packages/admin/src/components/RelationDeleteDialog.tsx:41
 #: packages/admin/src/components/Sections.tsx:424
 #: packages/admin/src/components/settings/BackupSettings.tsx:379
@@ -5214,11 +5218,11 @@ msgstr "विवरण"
 msgid "Description (optional)"
 msgstr "विवरण (वैकल्पिक)"
 
-#: packages/admin/src/components/Redirects.tsx:833
+#: packages/admin/src/components/Redirects.tsx:840
 msgid "Destination"
 msgstr "गंतव्य"
 
-#: packages/admin/src/components/Redirects.tsx:265
+#: packages/admin/src/components/Redirects.tsx:266
 msgid "Destination path"
 msgstr "गंतव्य पथ"
 
@@ -5281,7 +5285,7 @@ msgid "Disable plugin MCP tools"
 msgstr "प्लगइन एमसीपी उपकरण अक्षम करें"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:519
+#: packages/admin/src/components/Redirects.tsx:520
 msgid "Disable redirect {0}"
 msgstr "रीडायरेक्ट {0} बंद करें"
 
@@ -5294,7 +5298,7 @@ msgid "Disable User?"
 msgstr "उपयोगकर्ता को अक्षम करें?"
 
 #: packages/admin/src/components/PluginManager.tsx:488
-#: packages/admin/src/components/Redirects.tsx:722
+#: packages/admin/src/components/Redirects.tsx:729
 #: packages/admin/src/components/users/UserDetail.tsx:205
 #: packages/admin/src/components/users/UserList.tsx:179
 msgid "Disabled"
@@ -5654,7 +5658,7 @@ msgstr "{name} डुप्लिकेट किया गया"
 msgid "e.g. application/zip or .pdf"
 msgstr "जैसे एप्लिकेशन/ज़िप या .pdf"
 
-#: packages/admin/src/components/Redirects.tsx:295
+#: packages/admin/src/components/Redirects.tsx:296
 msgid "e.g. import, blog"
 msgstr "जैसे आयात, ब्लॉग"
 
@@ -5690,7 +5694,7 @@ msgstr "सबसे पहले सेव किया गया वर्श�
 #: packages/admin/src/components/editorial/MarginComments.tsx:1119
 #: packages/admin/src/components/MenuCard.tsx:59
 #: packages/admin/src/components/MenuEditor.tsx:786
-#: packages/admin/src/components/Redirects.tsx:530
+#: packages/admin/src/components/Redirects.tsx:531
 #: packages/admin/src/components/RelationList.tsx:230
 #: packages/admin/src/components/Sections.tsx:513
 #: packages/admin/src/components/Shell.tsx:132
@@ -5841,12 +5845,12 @@ msgstr "मेनू आइटम संपादित करें"
 msgid "visualEditing.editMode"
 msgstr "संपादन मोड"
 
-#: packages/admin/src/components/Redirects.tsx:243
+#: packages/admin/src/components/Redirects.tsx:244
 msgid "Edit Redirect"
 msgstr "रीडायरेक्ट संपादित करें"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:462
+#: packages/admin/src/components/Redirects.tsx:463
 msgid "Edit redirect {0}"
 msgstr "रीडायरेक्ट संपादित करें {0}"
 
@@ -6152,7 +6156,7 @@ msgid "Enable plugin MCP tools"
 msgstr "प्लगइन एमसीपी टूल सक्षम करें"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:520
+#: packages/admin/src/components/Redirects.tsx:521
 msgid "Enable redirect {0}"
 msgstr "रीडायरेक्ट {0} चालू करें"
 
@@ -6164,8 +6168,8 @@ msgstr "ट्रैकिंग सक्षम करें"
 msgid "Enable tracking to index existing content and keep references up to date."
 msgstr "मौजूदा कंटेंट को इंडेक्स करने और रेफ़रेंस अपडेट रखने के लिए ट्रैकिंग चालू करें।"
 
-#: packages/admin/src/components/Redirects.tsx:301
-#: packages/admin/src/components/Redirects.tsx:722
+#: packages/admin/src/components/Redirects.tsx:302
+#: packages/admin/src/components/Redirects.tsx:729
 msgid "Enabled"
 msgstr "सक्रिय"
 
@@ -6181,11 +6185,11 @@ msgstr "{formatted} या उससे कम दर्ज करें"
 msgid "Enter {formatted} or more"
 msgstr "{formatted} या उससे ज़्यादा दर्ज करें"
 
-#: packages/admin/src/components/Redirects.tsx:115
+#: packages/admin/src/components/Redirects.tsx:116
 msgid "Enter a destination different from the source."
 msgstr "सोर्स से अलग कोई डेस्टिनेशन दर्ज करें।"
 
-#: packages/admin/src/components/Redirects.tsx:111
+#: packages/admin/src/components/Redirects.tsx:112
 msgid "Enter a destination path."
 msgstr "डेस्टिनेशन पाथ दर्ज करें।"
 
@@ -6261,7 +6265,7 @@ msgid "Enter a number."
 msgstr "कोई संख्या दर्ज करें।"
 
 #: packages/admin/src/components/MenuEditor.tsx:141
-#: packages/admin/src/components/Redirects.tsx:88
+#: packages/admin/src/components/Redirects.tsx:89
 msgid "Enter a path that starts with a single /."
 msgstr "ऐसा पाथ दर्ज करें जो एक / से शुरू हो।"
 
@@ -6278,7 +6282,7 @@ msgstr "सेव करने के लिए ऐसा टाइमज़ो�
 msgid "Enter a slug."
 msgstr "स्लग दर्ज करें।"
 
-#: packages/admin/src/components/Redirects.tsx:106
+#: packages/admin/src/components/Redirects.tsx:107
 msgid "Enter a source path."
 msgstr "सोर्स पाथ दर्ज करें।"
 
@@ -6469,7 +6473,7 @@ msgstr "यह कंटेंट टाइप जिन संबंधों �
 msgid "Everything is shown again, in the default order."
 msgstr "सब कुछ फिर से डिफ़ॉल्ट क्रम में दिखाया गया है।"
 
-#: packages/admin/src/components/Redirects.tsx:711
+#: packages/admin/src/components/Redirects.tsx:718
 msgid "Exact group name..."
 msgstr "ग्रुप का सटीक नाम..."
 
@@ -6940,7 +6944,7 @@ msgstr "अनुमत डोमेन लाने में असफल"
 msgid "Failed to fetch API tokens"
 msgstr "API टोकन लाने में असफल"
 
-#: packages/admin/src/lib/api/client.ts:411
+#: packages/admin/src/lib/api/client.ts:413
 msgid "Failed to fetch auth mode"
 msgstr "ऑथेंटिकेशन मोड लाने में असफल"
 
@@ -7014,7 +7018,7 @@ msgstr "प्रवेश शर्तें लाने में असफ�
 msgid "Failed to fetch fields"
 msgstr "फ़ील्ड प्राप्त करने में असफल"
 
-#: packages/admin/src/lib/api/client.ts:394
+#: packages/admin/src/lib/api/client.ts:396
 msgid "Failed to fetch manifest"
 msgstr "मेनिफ़ेस्ट लाने में असफल"
 
@@ -7852,7 +7856,7 @@ msgstr "कलेक्शन के अनुसार फ़िल्टर �
 msgid "Filter by date range: {rangeLabel}"
 msgstr "तारीख़ की रेंज के अनुसार फ़िल्टर करें: {rangeLabel}"
 
-#: packages/admin/src/components/Redirects.tsx:710
+#: packages/admin/src/components/Redirects.tsx:717
 msgid "Filter by group"
 msgstr "ग्रुप के अनुसार फ़िल्टर करें"
 
@@ -7865,13 +7869,13 @@ msgid "Filter by source"
 msgstr "सोर्स के अनुसार फ़िल्टर करें"
 
 #: packages/admin/src/components/ContentList.tsx:1113
-#: packages/admin/src/components/Redirects.tsx:723
+#: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by status"
 msgstr "स्थिति के अनुसार फ़िल्टर करें"
 
 #: packages/admin/src/components/MediaLibrary.tsx:951
 #: packages/admin/src/components/MediaPickerModal.tsx:1342
-#: packages/admin/src/components/Redirects.tsx:730
+#: packages/admin/src/components/Redirects.tsx:737
 msgid "Filter by type"
 msgstr "प्रकार के अनुसार फ़िल्टर करें"
 
@@ -7924,7 +7928,7 @@ msgstr "शेड्यूल बदलने से पहले अमान�
 msgid "Fix the {block} block to resume saving."
 msgstr "सहेजना फिर से शुरू करने के लिए {block} ब्लॉक को ठीक करें।"
 
-#: packages/admin/src/components/Redirects.tsx:94
+#: packages/admin/src/components/Redirects.tsx:95
 msgid "Fix the percent-encoding in the path."
 msgstr "पाथ में प्रतिशत-एन्कोडिंग ठीक करें।"
 
@@ -8141,12 +8145,12 @@ msgid "Grid view"
 msgstr "जालक दृश्य"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:583
-#: packages/admin/src/components/Redirects.tsx:495
-#: packages/admin/src/components/Redirects.tsx:837
+#: packages/admin/src/components/Redirects.tsx:496
+#: packages/admin/src/components/Redirects.tsx:844
 msgid "Group"
 msgstr "ग्रुप"
 
-#: packages/admin/src/components/Redirects.tsx:294
+#: packages/admin/src/components/Redirects.tsx:295
 msgid "Group (optional)"
 msgstr "समूह (वैकल्पिक)"
 
@@ -8309,8 +8313,8 @@ msgstr "टूलबार छिपाएँ"
 msgid "Hierarchical (like categories, with parent/child relationships)"
 msgstr "पदानुक्रमित (श्रेणियों की तरह, माता-पिता/बच्चे के संबंधों के साथ)"
 
-#: packages/admin/src/components/Redirects.tsx:356
-#: packages/admin/src/components/Redirects.tsx:845
+#: packages/admin/src/components/Redirects.tsx:357
+#: packages/admin/src/components/Redirects.tsx:852
 msgid "Hits"
 msgstr "हिट्स"
 
@@ -9195,7 +9199,7 @@ msgstr "आखरी लॉगइन"
 msgid "Last page"
 msgstr "अंतिम पेज"
 
-#: packages/admin/src/components/Redirects.tsx:359
+#: packages/admin/src/components/Redirects.tsx:360
 msgid "Last seen"
 msgstr "अंतिम बार देखा गया"
 
@@ -9403,7 +9407,7 @@ msgstr "लाइव देखें"
 #: packages/admin/src/components/ContentPickerModal.tsx:378
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaUsedIn.tsx:248
-#: packages/admin/src/components/Redirects.tsx:873
+#: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:134
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:170
@@ -9514,7 +9518,7 @@ msgstr "प्लगइन पैनल लोड हो रहा है"
 msgid "Loading plugins..."
 msgstr "प्लगइन लोड हो रहा है..."
 
-#: packages/admin/src/components/Redirects.tsx:810
+#: packages/admin/src/components/Redirects.tsx:817
 msgid "Loading redirects..."
 msgstr "रीडायरेक्ट लोड हो रहे हैं..."
 
@@ -9572,7 +9576,7 @@ msgstr "विजेट लोड हो रहे हैं..."
 #: packages/admin/src/components/MediaLibrary.tsx:1273
 #: packages/admin/src/components/MediaUsedIn.tsx:245
 #: packages/admin/src/components/PortableTextEditor.tsx:1971
-#: packages/admin/src/components/Redirects.tsx:873
+#: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/SandboxedPluginPage.tsx:110
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:230
@@ -9713,7 +9717,7 @@ msgstr "अपनी साइट के लिए नेविगेशन म�
 msgid "Manage the people and teams credited on your content."
 msgstr "अपने कंटेंट में श्रेय दिए गए लोगों और टीमों को प्रबंधित करें।"
 
-#: packages/admin/src/components/Redirects.tsx:689
+#: packages/admin/src/components/Redirects.tsx:696
 msgid "Manage URL redirects and view 404 errors."
 msgstr "URL रीडायरेक्ट प्रबंधित करें और 404 एरर्स देखें।"
 
@@ -9734,7 +9738,7 @@ msgstr "एक बाहरी मीडिया प्रदाता द्�
 msgid "Managed by your identity provider. Change the name there."
 msgstr "आपके पहचान प्रदाता द्वारा प्रबंधित। नाम वहीं से बदलें।"
 
-#: packages/admin/src/components/Redirects.tsx:729
+#: packages/admin/src/components/Redirects.tsx:736
 msgid "Manual"
 msgstr "नियमावली"
 
@@ -9748,11 +9752,11 @@ msgid "Map WordPress user {0} to EmDash user"
 msgstr "वर्डप्रेस उपयोगकर्ता {0} को EmDash उपयोगकर्ता में मैप करें"
 
 #. placeholder {0}: item.path
-#: packages/admin/src/components/Redirects.tsx:409
+#: packages/admin/src/components/Redirects.tsx:410
 msgid "Mark {0} as Gone (410)"
 msgstr "{0} को चला गया के रूप में चिह्नित करें (410)"
 
-#: packages/admin/src/components/Redirects.tsx:344
+#: packages/admin/src/components/Redirects.tsx:345
 msgid "Mark as Gone (410) — tells search engines it was permanently deleted"
 msgstr "चला गया के रूप में चिह्नित करें (410) - खोज इंजन को बताता है कि इसे स्थायी रूप से हटा दिया गया था"
 
@@ -10412,6 +10416,10 @@ msgstr "नया {itemLabel}"
 msgid "New {singularLower} name"
 msgstr "नया {singularLower} नाम"
 
+#: packages/admin/src/components/Redirects.tsx:893
+msgid "New 404 errors aren’t recorded because the site configuration sets <0>notFoundLog: false</0>."
+msgstr ""
+
 #: packages/admin/src/components/BylineFormDialog.tsx:387
 #: packages/admin/src/routes/bylines.tsx:326
 #: packages/admin/src/routes/bylines.tsx:472
@@ -10463,8 +10471,8 @@ msgstr "नए प्लगइन्स खोजने के लिए अब 
 msgid "New public routes"
 msgstr "नये सार्वजनिक मार्ग"
 
-#: packages/admin/src/components/Redirects.tsx:243
-#: packages/admin/src/components/Redirects.tsx:696
+#: packages/admin/src/components/Redirects.tsx:244
+#: packages/admin/src/components/Redirects.tsx:703
 msgid "New Redirect"
 msgstr "नया रीडायरेक्ट"
 
@@ -10568,7 +10576,7 @@ msgstr "अभी तक कोई {0} नहीं। आरंभ करने
 msgid "No {label} found."
 msgstr "कोई {label} नहीं मिला।"
 
-#: packages/admin/src/components/Redirects.tsx:340
+#: packages/admin/src/components/Redirects.tsx:341
 msgid "No 404 errors recorded yet."
 msgstr "अभी तक कोई 404 एरर दर्ज नहीं हुआ है।"
 
@@ -10726,7 +10734,7 @@ msgstr "कोई फ़ाइल जोड़ी नहीं गई"
 msgid "No folders found"
 msgstr "कोई फ़ोल्डर नहीं मिला"
 
-#: packages/admin/src/components/Redirects.tsx:500
+#: packages/admin/src/components/Redirects.tsx:501
 msgid "No group"
 msgstr "कोई ग्रुप नहीं"
 
@@ -10897,11 +10905,11 @@ msgstr "कोई सार्वजनिक URL उपलब्ध नही�
 msgid "No recent activity"
 msgstr "कोई हालिया गतिविधि नहीं"
 
-#: packages/admin/src/components/Redirects.tsx:815
+#: packages/admin/src/components/Redirects.tsx:822
 msgid "No redirects match these filters"
 msgstr "इन फ़िल्टर्स से कोई रीडायरेक्ट मेल नहीं खाता"
 
-#: packages/admin/src/components/Redirects.tsx:815
+#: packages/admin/src/components/Redirects.tsx:822
 msgid "No redirects yet"
 msgstr "अभी तक कोई रीडायरेक्ट नहीं"
 
@@ -11430,8 +11438,8 @@ msgstr "टेबल से पहले पैराग्राफ़ जो�
 msgid "Parent"
 msgstr "माता-पिता"
 
-#: packages/admin/src/components/Redirects.tsx:468
-#: packages/admin/src/components/Redirects.tsx:474
+#: packages/admin/src/components/Redirects.tsx:469
+#: packages/admin/src/components/Redirects.tsx:475
 msgid "Part of a redirect loop"
 msgstr "रीडायरेक्ट लूप का हिस्सा"
 
@@ -11540,7 +11548,7 @@ msgstr "जो एम्बेड करना है उसका पता प
 msgid "Paste your migration key"
 msgstr "अपनी माइग्रेशन कुंजी चिपकाएँ"
 
-#: packages/admin/src/components/Redirects.tsx:354
+#: packages/admin/src/components/Redirects.tsx:355
 msgid "Path"
 msgstr "पथ"
 
@@ -12324,7 +12332,7 @@ msgstr "बिना पैरेंट वाले रिकॉर्ड छ�
 msgid "Recovery link sent to {0}"
 msgstr "पुनर्प्राप्ति लिंक {0} पर भेजा गया"
 
-#: packages/admin/src/components/Redirects.tsx:796
+#: packages/admin/src/components/Redirects.tsx:803
 msgid "Redirect loop detected"
 msgstr "रीडायरेक्ट लूप का पता चला"
 
@@ -12332,8 +12340,8 @@ msgstr "रीडायरेक्ट लूप का पता चला"
 msgid "Redirecting to login..."
 msgstr "लॉगिन करने के लिए पुनः निर्देशित किया जा रहा है..."
 
-#: packages/admin/src/components/Redirects.tsx:688
-#: packages/admin/src/components/Redirects.tsx:747
+#: packages/admin/src/components/Redirects.tsx:695
+#: packages/admin/src/components/Redirects.tsx:754
 #: packages/admin/src/components/settings/transfer/labels.ts:33
 #: packages/admin/src/components/settings/transfer/labels.ts:90
 #: packages/admin/src/components/Sidebar.tsx:529
@@ -12580,7 +12588,7 @@ msgstr "शेड्यूल हटाएँ"
 msgid "Remove sub-field"
 msgstr "उप-फ़ील्ड हटाएँ"
 
-#: packages/admin/src/components/Redirects.tsx:96
+#: packages/admin/src/components/Redirects.tsx:97
 msgid "Remove the .. segments from the path."
 msgstr "पाथ से .. खंड हटाएँ।"
 
@@ -12865,7 +12873,7 @@ msgstr "कोष"
 msgid "Request a new link"
 msgstr "एक नये लिंक का अनुरोध करें"
 
-#: packages/admin/src/lib/api/client.ts:382
+#: packages/admin/src/lib/api/client.ts:384
 msgid "Request failed"
 msgstr "अनुरोध असफल रहा"
 
@@ -13312,7 +13320,7 @@ msgstr "सैंपल कंटेंट"
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
 #: packages/admin/src/components/PortableTextEditor.tsx:1461
-#: packages/admin/src/components/Redirects.tsx:313
+#: packages/admin/src/components/Redirects.tsx:314
 #: packages/admin/src/components/SaveButton.tsx:51
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
 #: packages/admin/src/components/Widgets.tsx:1070
@@ -13426,7 +13434,7 @@ msgstr "सहेजने से एक ड्राफ़्ट बनता �
 #: packages/admin/src/components/MenuEditor.tsx:897
 #: packages/admin/src/components/PluginSettings.tsx:150
 #: packages/admin/src/components/PluginSettings.tsx:193
-#: packages/admin/src/components/Redirects.tsx:310
+#: packages/admin/src/components/Redirects.tsx:311
 #: packages/admin/src/components/RelationFormPanel.tsx:151
 #: packages/admin/src/components/SaveButton.tsx:52
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
@@ -13725,7 +13733,7 @@ msgstr "पुनः उपयोग योग्य सार्वजनिक
 msgid "Search sections..."
 msgstr "अनुभाग खोजें..."
 
-#: packages/admin/src/components/Redirects.tsx:683
+#: packages/admin/src/components/Redirects.tsx:690
 msgid "Search source or destination..."
 msgstr "सोर्स या गंतव्य खोजें..."
 
@@ -14757,12 +14765,12 @@ msgstr "क्रमबद्ध करने योग्य"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
 #: packages/admin/src/components/PluginManager.tsx:681
-#: packages/admin/src/components/Redirects.tsx:830
+#: packages/admin/src/components/Redirects.tsx:837
 #: packages/admin/src/components/SectionEditor.tsx:298
 msgid "Source"
 msgstr "सोर्स"
 
-#: packages/admin/src/components/Redirects.tsx:253
+#: packages/admin/src/components/Redirects.tsx:254
 msgid "Source path"
 msgstr "सोर्स पथ"
 
@@ -14873,7 +14881,7 @@ msgstr "स्थिति"
 #: packages/admin/src/components/ContentList.tsx:512
 #: packages/admin/src/components/ContentList.tsx:812
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
-#: packages/admin/src/components/Redirects.tsx:847
+#: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:613
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:639
@@ -14881,7 +14889,7 @@ msgstr "स्थिति"
 msgid "Status"
 msgstr "स्थिति"
 
-#: packages/admin/src/components/Redirects.tsx:279
+#: packages/admin/src/components/Redirects.tsx:280
 msgid "Status code"
 msgstr "स्थिति कोड"
 
@@ -16034,11 +16042,11 @@ msgstr "इस प्रकाशक का हैंडल वापस इस�
 msgid "This range has more than {maxEntries} entries"
 msgstr "इस सीमा में {maxEntries} से अधिक एंट्रीज़ हैं"
 
-#: packages/admin/src/components/Redirects.tsx:907
+#: packages/admin/src/components/Redirects.tsx:926
 msgid "This redirect rule will be permanently removed."
 msgstr "यह रीडायरेक्ट नियम स्थायी रूप से हटा दिया जाएगा."
 
-#: packages/admin/src/components/Redirects.tsx:643
+#: packages/admin/src/components/Redirects.tsx:650
 msgid "This redirect was already deleted."
 msgstr "यह रीडायरेक्ट पहले ही हटाया जा चुका था।"
 
@@ -16449,7 +16457,7 @@ msgstr "कोई अन्य फ़ाइल नाम आज़माएँ, 
 msgid "Try Another URL"
 msgstr "कोई अन्य URL आज़माएँ"
 
-#: packages/admin/src/components/Redirects.tsx:819
+#: packages/admin/src/components/Redirects.tsx:826
 msgid "Try changing or clearing your filters."
 msgstr "अपने फ़िल्टर बदलने या साफ़ करने का प्रयास करें।"
 
@@ -16782,7 +16790,7 @@ msgstr "नवीनतम सुधार पाने के लिए अप�
 msgid "Update the profile for {0}."
 msgstr "{0} के लिए प्रोफ़ाइल अपडेट करें।"
 
-#: packages/admin/src/components/Redirects.tsx:246
+#: packages/admin/src/components/Redirects.tsx:247
 msgid "Update this redirect rule."
 msgstr "इस रीडायरेक्ट नियम को अद्यतन करें."
 
@@ -17016,7 +17024,7 @@ msgstr "उपयोग लोड हो गया"
 msgid "Usage may be out of date."
 msgstr "उपयोग की जानकारी पुरानी हो सकती है।"
 
-#: packages/admin/src/components/Redirects.tsx:247
+#: packages/admin/src/components/Redirects.tsx:248
 msgid "Use [param] or [...rest] in paths for pattern matching."
 msgstr "पैटर्न मिलान के लिए पथों में [param] या [...rest] का उपयोग करें।"
 
@@ -17332,7 +17340,7 @@ msgstr "सर्च इंजन को दिखाई देता है"
 msgid "Visitors can open the site, but search engines are asked not to index it. Go live when it's ready to be found."
 msgstr "विज़िटर्स साइट खोल सकते हैं, लेकिन सर्च इंजन को इसे इंडेक्स न करने के लिए कहा गया है। जब यह खोजे जाने के लिए तैयार हो तो इसे लाइव करें।"
 
-#: packages/admin/src/components/Redirects.tsx:802
+#: packages/admin/src/components/Redirects.tsx:809
 msgid "Visitors hitting these paths will see an error."
 msgstr "इन रास्तों पर जाने वाले विज़िटर्स को एक एरर दिखाई देगा।"
 
