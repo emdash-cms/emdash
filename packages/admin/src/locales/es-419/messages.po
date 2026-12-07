@@ -10176,7 +10176,7 @@ msgstr "Bajar"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:535
 msgid "Move the focal point to choose what stays visible in cropped images."
-msgstr "Mueve el punto focal para elegir qué parte queda visible en la imagen recortada."
+msgstr "Mueve el punto focal para elegir qué parte de la imagen queda visible en los recortes."
 
 #: packages/admin/src/components/Settings.tsx:133
 msgid "Move this site to another EmDash installation, or import a site package"
