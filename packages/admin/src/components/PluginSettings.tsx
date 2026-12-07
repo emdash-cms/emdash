@@ -297,6 +297,7 @@ function SettingFieldInput({
 			return (
 				<Select
 					label={field.label}
+					description={field.description}
 					value={typeof value === "string" ? value : (field.default ?? "")}
 					onValueChange={(v) => v !== null && onChange(v)}
 					items={items}
