@@ -69,6 +69,7 @@ import {
 	useSingleFlight,
 	useTakenValue,
 } from "../lib/dialog-form.js";
+import { equalJsonValues } from "../lib/json-values.js";
 import { getPluginBlocks } from "../lib/pluginBlocks";
 import { CaretNext } from "./ArrowIcons.js";
 import { ConfirmDialog } from "./ConfirmDialog.js";
@@ -81,6 +82,7 @@ import {
 	type BlockSidebarPanel,
 	type PluginBlockDef,
 } from "./PortableTextEditor";
+import { UnsavedChangesGuard } from "./UnsavedChangesGuard.js";
 
 /** Palette item types that can be dragged into areas */
 interface PaletteItemData {
@@ -219,6 +221,16 @@ export function Widgets() {
 	const takenAreaName = useTakenValue(newAreaName.trim());
 	const [activeId, setActiveId] = React.useState<string | null>(null);
 	const [activeDragData, setActiveDragData] = React.useState<DragItemData | null>(null);
+	const [dirtyWidgets, setDirtyWidgets] = React.useState<Set<string>>(new Set());
+	const handleDirtyChange = React.useCallback((id: string, dirty: boolean) => {
+		setDirtyWidgets((prev) => {
+			if (prev.has(id) === dirty) return prev;
+			const next = new Set(prev);
+			if (dirty) next.add(id);
+			else next.delete(id);
+			return next;
+		});
+	}, []);
 	const [expandedWidgets, setExpandedWidgets] = React.useState<Set<string>>(new Set());
 	const [blockSidebarPanel, setBlockSidebarPanel] = React.useState<BlockSidebarPanel | null>(null);
 	// Track palette drag source across the full drag lifecycle (including drop animation)
@@ -444,6 +456,7 @@ export function Widgets() {
 
 	return (
 		<>
+			<UnsavedChangesGuard when={dirtyWidgets.size > 0} />
 			<DndContext
 				sensors={sensors}
 				collisionDetection={collisionDetection}
@@ -586,6 +599,7 @@ export function Widgets() {
 											area={area}
 											expandedWidgets={expandedWidgets}
 											onToggleWidget={toggleWidget}
+											onDirtyChange={handleDirtyChange}
 											isDraggingPalette={activeDragData !== null && isPaletteItem(activeDragData)}
 											components={components}
 											pluginBlocks={pluginBlocks}
@@ -689,6 +703,7 @@ function WidgetAreaPanel({
 	area,
 	expandedWidgets,
 	onToggleWidget,
+	onDirtyChange,
 	isDraggingPalette,
 	components,
 	pluginBlocks,
@@ -698,6 +713,7 @@ function WidgetAreaPanel({
 	area: WidgetArea;
 	expandedWidgets: Set<string>;
 	onToggleWidget: (id: string) => void;
+	onDirtyChange: (id: string, dirty: boolean) => void;
 	isDraggingPalette: boolean;
 	components: WidgetComponent[];
 	pluginBlocks: PluginBlockDef[];
@@ -757,6 +773,7 @@ function WidgetAreaPanel({
 								areaName={area.name}
 								isExpanded={expandedWidgets.has(widget.id)}
 								onToggle={() => onToggleWidget(widget.id)}
+								onDirtyChange={onDirtyChange}
 								components={components}
 								pluginBlocks={pluginBlocks}
 								onBlockSidebarOpen={onBlockSidebarOpen}
@@ -805,6 +822,7 @@ function WidgetItem({
 	areaName,
 	isExpanded,
 	onToggle,
+	onDirtyChange,
 	components,
 	pluginBlocks,
 	onBlockSidebarOpen,
@@ -814,6 +832,7 @@ function WidgetItem({
 	areaName: string;
 	isExpanded: boolean;
 	onToggle: () => void;
+	onDirtyChange: (id: string, dirty: boolean) => void;
 	components: WidgetComponent[];
 	pluginBlocks: PluginBlockDef[];
 	onBlockSidebarOpen: (panel: BlockSidebarPanel) => void;
@@ -822,6 +841,15 @@ function WidgetItem({
 	const { t } = useLingui();
 	const queryClient = useQueryClient();
 	const toastManager = useKumoToastManager();
+	const [isDirty, setIsDirty] = React.useState(false);
+	const [isDiscardOpen, setIsDiscardOpen] = React.useState(false);
+	const handleDirtyChange = React.useCallback(
+		(dirty: boolean) => {
+			setIsDirty(dirty);
+			onDirtyChange(widget.id, dirty);
+		},
+		[widget.id, onDirtyChange],
+	);
 	const [isDeleteOpen, setIsDeleteOpen] = React.useState(false);
 	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
 		id: widget.id,
@@ -847,8 +875,8 @@ function WidgetItem({
 
 	const updateMutation = useMutation({
 		mutationFn: (input: UpdateWidgetInput) => updateWidget(areaName, widget.id, input),
-		onSuccess: () => {
-			void queryClient.invalidateQueries({ queryKey: ["widget-areas"] });
+		onSuccess: async () => {
+			await queryClient.invalidateQueries({ queryKey: ["widget-areas"] });
 			toastManager.add({ title: t`Widget updated` });
 		},
 		onError: (error: Error) => {
@@ -875,11 +903,20 @@ function WidgetItem({
 				>
 					<DotsSixVertical className="h-4 w-4 text-kumo-subtle" />
 				</button>
-				<button onClick={onToggle} className="flex-1 text-start" aria-expanded={isExpanded}>
+				<button
+					onClick={() => {
+						if (isExpanded && isDirty) setIsDiscardOpen(true);
+						else onToggle();
+					}}
+					disabled={updateMutation.isPending}
+					className="flex-1 text-start"
+					aria-expanded={isExpanded}
+				>
 					<div className="flex items-center gap-2">
 						{isExpanded ? <CaretDown className="h-4 w-4" /> : <CaretNext className="h-4 w-4" />}
 						<span className="font-medium">{widget.title || t`Untitled Widget`}</span>
 						<span className="text-xs text-kumo-subtle">({widget.type})</span>
+						{isDirty && <span className="text-xs text-kumo-subtle">{t`Unsaved changes`}</span>}
 					</div>
 				</button>
 				<Button
@@ -897,12 +934,31 @@ function WidgetItem({
 					widget={widget}
 					components={components}
 					pluginBlocks={pluginBlocks}
-					onSave={(input) => updateMutation.mutate(input)}
+					onSave={async (input) => {
+						await updateMutation.mutateAsync(input);
+					}}
+					onDirtyChange={handleDirtyChange}
 					isSaving={updateMutation.isPending}
 					onBlockSidebarOpen={onBlockSidebarOpen}
 					onBlockSidebarClose={onBlockSidebarClose}
 				/>
 			)}
+
+			<ConfirmDialog
+				open={isDiscardOpen}
+				onClose={() => setIsDiscardOpen(false)}
+				title={t`Discard widget changes?`}
+				description={t`Collapsing this widget will discard your unsaved changes.`}
+				confirmLabel={t`Discard`}
+				cancelLabel={t`Keep editing`}
+				pendingLabel={t`Discard`}
+				isPending={updateMutation.isPending}
+				error={null}
+				onConfirm={() => {
+					setIsDiscardOpen(false);
+					onToggle();
+				}}
+			/>
 
 			<ConfirmDialog
 				open={isDeleteOpen}
@@ -928,6 +984,7 @@ function WidgetEditor({
 	components,
 	pluginBlocks,
 	onSave,
+	onDirtyChange,
 	isSaving,
 	onBlockSidebarOpen,
 	onBlockSidebarClose,
@@ -935,7 +992,8 @@ function WidgetEditor({
 	widget: Widget;
 	components: WidgetComponent[];
 	pluginBlocks: PluginBlockDef[];
-	onSave: (input: UpdateWidgetInput) => void;
+	onSave: (input: UpdateWidgetInput) => Promise<void>;
+	onDirtyChange: (dirty: boolean) => void;
 	isSaving: boolean;
 	onBlockSidebarOpen: (panel: BlockSidebarPanel) => void;
 	onBlockSidebarClose: () => void;
@@ -959,17 +1017,30 @@ function WidgetEditor({
 
 	const selectedComponent = components.find((c) => c.id === componentId);
 
-	const handleSave = () => {
-		const input: UpdateWidgetInput = { title };
-		if (widget.type === "content") {
-			input.content = content;
-		} else if (widget.type === "menu") {
-			input.menuName = menuName;
-		} else if (widget.type === "component") {
-			input.componentId = componentId;
-			input.componentProps = componentProps;
+	const input: UpdateWidgetInput = { title };
+	if (widget.type === "content") {
+		input.content = content;
+	} else if (widget.type === "menu") {
+		input.menuName = menuName;
+	} else if (widget.type === "component") {
+		input.componentId = componentId;
+		input.componentProps = componentProps;
+	}
+	const [savedInput, setSavedInput] = React.useState(input);
+	const isDirty = !equalJsonValues(input, savedInput);
+
+	React.useEffect(() => {
+		onDirtyChange(isDirty);
+		return () => onDirtyChange(false);
+	}, [isDirty, onDirtyChange]);
+
+	const handleSave = async () => {
+		try {
+			await onSave(input);
+			setSavedInput(input);
+		} catch {
+			// The mutation displays the error; the draft stays unsaved.
 		}
-		onSave(input);
 	};
 
 	return (
@@ -1066,7 +1137,7 @@ function WidgetEditor({
 			)}
 
 			<div className="flex justify-end">
-				<Button size="sm" onClick={handleSave} disabled={isSaving}>
+				<Button size="sm" onClick={handleSave} disabled={isSaving || !isDirty}>
 					{isSaving ? t`Saving...` : t`Save`}
 				</Button>
 			</div>
