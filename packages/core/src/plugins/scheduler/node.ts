@@ -37,6 +37,9 @@ function msUntilNextMinute(now: number): number {
 export class NodeCronScheduler implements CronScheduler {
 	private timer: ReturnType<typeof setTimeout> | null = null;
 	private running = false;
+	private ticking = false;
+	/** Bumped by every arm and by stop; an arm whose lookup finishes after a newer one is dropped. */
+	private generation = 0;
 	private systemCleanup: SystemCleanupFn | null = null;
 
 	constructor(private executor: CronExecutor) {}
@@ -52,30 +55,35 @@ export class NodeCronScheduler implements CronScheduler {
 
 	stop(): void {
 		this.running = false;
-		if (this.timer) {
-			clearTimeout(this.timer);
-			this.timer = null;
-		}
+		this.generation++;
+		this.clearTimer();
 	}
 
 	reschedule(): void {
 		if (!this.running) return;
-		// Clear existing timer and re-arm with fresh next due time
+		// A running tick re-arms with a fresh next due time when it finishes.
+		if (this.ticking) return;
+		this.arm();
+	}
+
+	private clearTimer(): void {
 		if (this.timer) {
 			clearTimeout(this.timer);
 			this.timer = null;
 		}
-		this.arm();
 	}
 
 	private arm(): void {
 		if (!this.running) return;
+		this.clearTimer();
+		const generation = ++this.generation;
+		const current = () => this.running && generation === this.generation;
 
 		// Query the next due time, then schedule a wake-up
 		void this.executor
 			.getNextDueTime()
 			.then((nextDue) => {
-				if (!this.running) return undefined;
+				if (!current()) return undefined;
 
 				const now = Date.now();
 				let delayMs = msUntilNextMinute(now);
@@ -99,7 +107,7 @@ export class NodeCronScheduler implements CronScheduler {
 			.catch((error: unknown) => {
 				console.error("[cron:node] Failed to get next due time:", error);
 				// Retry after max interval
-				if (this.running) {
+				if (current()) {
 					this.timer = setTimeout(() => this.arm(), MAX_INTERVAL_MS);
 					if (this.timer && typeof this.timer === "object" && "unref" in this.timer) {
 						this.timer.unref();
@@ -110,6 +118,8 @@ export class NodeCronScheduler implements CronScheduler {
 
 	private executeTick(): void {
 		if (!this.running) return;
+		this.timer = null;
+		this.ticking = true;
 
 		// Run tick + stale lock recovery + system cleanup, then re-arm
 		const tasks: Promise<unknown>[] = [this.executor.tick(), this.executor.recoverStaleLocks()];
@@ -127,6 +137,7 @@ export class NodeCronScheduler implements CronScheduler {
 				return undefined;
 			})
 			.finally(() => {
+				this.ticking = false;
 				if (this.running) {
 					this.arm();
 				}

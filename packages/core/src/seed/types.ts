@@ -387,8 +387,11 @@ export interface SeedApplyOptions {
 	 */
 	onConflict?: "skip" | "update" | "error";
 
-	/** Base directory required for $media.file resolution. Files must remain within it. */
+	/** Base directory for $media.file paths not supplied in mediaFiles. Files must remain within it. */
 	mediaBasePath?: string;
+
+	/** Base64-encoded local files keyed by exact $media.file path, for runtimes without a filesystem. */
+	mediaFiles?: Record<string, string>;
 
 	/**
 	 * Storage adapter for media uploads.
@@ -464,7 +467,7 @@ export interface MediaQueueItem {
  * ```
  *
  * The seed engine will:
- * 1. Download the URL or read a local file relative to mediaBasePath
+ * 1. Download the URL, use mediaFiles, or read a local file relative to mediaBasePath
  * 2. Upload it to the configured storage
  * 3. Create a media record in the database
  * 4. Replace the $media object with the proper field value

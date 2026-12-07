@@ -1,6 +1,6 @@
 {
 	"name": "@emdash-cms/plugin-forms",
-	"version": "0.2.15",
+	"version": "0.2.16",
 	"description": "Forms plugin for EmDash CMS - build forms, collect submissions, send notifications",
 	"type": "module",
 	"main": "src/index.ts",
@@ -46,6 +46,7 @@
 		"vitest": "catalog:"
 	},
 	"dependencies": {
+		"mime": "^4.1.0",
 		"ulidx": "^2.4.1"
 	},
 	"scripts": {
