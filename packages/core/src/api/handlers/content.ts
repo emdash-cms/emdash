@@ -1188,6 +1188,7 @@ export async function handleContentAuthors(
 
 /** Options for resolving the target of a write. */
 export interface ContentGetOptions {
+	resolvedId?: boolean;
 	/**
 	 * Fail with AMBIGUOUS_LOCALE when no locale is given and the identifier is a
 	 * slug that rows in more than one locale share.
@@ -1234,11 +1235,13 @@ export async function handleContentGet(
 ): Promise<ApiResult<ContentResponse>> {
 	try {
 		const repo = new ContentRepository(db);
-		const item = await repo.findByIdOrSlug(
-			collection,
-			id,
-			locale ? resolveConfiguredLocale(locale) : undefined,
-		);
+		const item = options.resolvedId
+			? await repo.findById(collection, id)
+			: await repo.findByIdOrSlug(
+					collection,
+					id,
+					locale ? resolveConfiguredLocale(locale) : undefined,
+				);
 
 		if (!item) {
 			return {
@@ -2580,6 +2583,7 @@ export async function handleContentPublish(
 	id: string,
 	options: {
 		publishedAt?: string;
+		resolvedId?: boolean;
 		requireScheduledDue?: boolean;
 		expectedScheduledAt?: string;
 		_rev?: string;
@@ -2591,7 +2595,7 @@ export async function handleContentPublish(
 		let redirectChanged = false;
 		const item = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
-			const resolvedId = (await resolveId(repo, collection, id)) ?? id;
+			const resolvedId = options.resolvedId ? id : ((await resolveId(repo, collection, id)) ?? id);
 			const publishConfig = await getCollectionPublishConfig(trx, collection);
 
 			// Capture the pre-publish state. For revision-supporting collections a

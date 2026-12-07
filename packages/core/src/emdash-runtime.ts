@@ -492,6 +492,7 @@ type RoomOperationFailure = {
 
 interface PublishOptions extends ContentPolicyMutationOptions {
 	publishedAt?: string;
+	resolvedId?: boolean;
 	requireScheduledDue?: boolean;
 	expectedScheduledAt?: string;
 	currentTime?: Date;
@@ -5775,12 +5776,14 @@ export class EmDashRuntime {
 		name: ContentPolicyHookName,
 		collection: string,
 		id: string,
-		options: ContentPolicyMutationOptions & { expectedScheduledAt?: string },
+		options: ContentPolicyMutationOptions & { expectedScheduledAt?: string; resolvedId?: boolean },
 		rejectionCode: "PUBLISH_REJECTED" | "SCHEDULE_REJECTED" | "UNPUBLISH_REJECTED",
 		failureCode: "CONTENT_PUBLISH_ERROR" | "CONTENT_SCHEDULE_ERROR" | "CONTENT_UNPUBLISH_ERROR",
 		scheduledAt?: string,
 	): Promise<ContentPolicyCheck> {
-		let current = await handleContentGet(this.db, collection, id);
+		let current = await handleContentGet(this.db, collection, id, undefined, undefined, {
+			resolvedId: options.resolvedId,
+		});
 		if (!current.success) {
 			return {
 				allowed: false,
