@@ -45,7 +45,7 @@ import {
 	type ContentStatusFilter,
 } from "./components/ContentList";
 import { ContentTypeEditor } from "./components/ContentTypeEditor";
-import { ContentTypeList } from "./components/ContentTypeList";
+import { ContentTypeList, contentTypePlaceholders } from "./components/ContentTypeList";
 import { Dashboard } from "./components/Dashboard";
 import { DeviceAuthorizePage } from "./components/DeviceAuthorizePage";
 import { EntryLockNotice } from "./components/EntryLockNotice";
@@ -3680,6 +3680,11 @@ function ContentTypesListPage() {
 		queryKey: ["schema", "block-types"],
 		queryFn: fetchBlockTypes,
 	});
+	const { data: manifest } = useQuery({
+		queryKey: ["manifest"],
+		queryFn: fetchManifest,
+		refetchOnMount: false,
+	});
 
 	const deleteMutation = useMutation({
 		mutationFn: (slug: string) => deleteCollection(slug, true),
@@ -3729,6 +3734,7 @@ function ContentTypesListPage() {
 				collections={collections ?? []}
 				orphanedTables={orphanedTables}
 				isLoading={collectionsLoading || orphansLoading}
+				loadingCollections={contentTypePlaceholders(manifest?.collections)}
 				onDelete={(slug) => deleteMutation.mutateAsync(slug)}
 				isDeleting={deleteMutation.isPending}
 				deleteError={deleteMutation.error}
