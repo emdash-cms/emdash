@@ -1,5 +1,6 @@
 import { Button, Combobox } from "@cloudflare/kumo";
 import { useLingui } from "@lingui/react/macro";
+import { X } from "@phosphor-icons/react";
 import * as React from "react";
 
 import { cn } from "../../lib/utils.js";
@@ -46,12 +47,14 @@ function TargetSummary({
 	openable,
 	disabled,
 	onChange,
+	changeRef,
 }: {
 	fields: MenuItemLinkFields;
 	locale?: string;
 	openable: boolean;
 	disabled?: boolean;
 	onChange: () => void;
+	changeRef: React.Ref<HTMLButtonElement>;
 }) {
 	const { t } = useLingui();
 	const target = useMenuItemTarget(fields, locale);
@@ -77,6 +80,7 @@ function TargetSummary({
 				)}
 				{openable && target.source && <SourceLink source={target.source} name={primary} />}
 				<Button
+					ref={changeRef}
 					variant="ghost"
 					size="sm"
 					disabled={disabled}
@@ -108,11 +112,22 @@ function SuggestionRow({ suggestion }: { suggestion: LinkSuggestion }) {
 	);
 }
 
+/** Input padding that keeps typed text clear of the buttons drawn over its end. */
+function inputEndPadding(chevron: boolean, keep: boolean) {
+	if (chevron && keep) return "[&_input]:pe-16";
+	if (chevron) return undefined;
+	return keep ? "[&_input]:pe-10" : "[&_input]:pe-3";
+}
+
 /**
  * A menu item's link. Typing searches the site's entries, terms and listing
  * pages; picking one links the item to it, so the link follows the entry's
  * slug and URL pattern. Anything else typed is kept as a URL, and a URL that
  * already goes to something on the site offers to link to it directly.
+ *
+ * Change on a linked item searches without letting go of the link: the item
+ * keeps it until something else is picked or typed, and the X button or
+ * Escape goes back to it.
  */
 export function LinkField({
 	label,
@@ -125,6 +140,7 @@ export function LinkField({
 	disabled,
 	autoFocus,
 	openable = true,
+	browsable = false,
 }: {
 	label: string;
 	link: MenuLink;
@@ -137,31 +153,52 @@ export function LinkField({
 	autoFocus?: boolean;
 	/** Whether the summary offers to open the entry or taxonomy it links to. */
 	openable?: boolean;
+	/**
+	 * Whether the field shows a chevron and, when opened before anything is
+	 * typed, lists recent entries and the listing pages. Leave it off where
+	 * another control already lists the site's content.
+	 */
+	browsable?: boolean;
 }) {
 	const { t } = useLingui();
 	const labelId = React.useId();
 	const inputRef = React.useRef<HTMLInputElement>(null);
-	const focusInput = React.useRef(false);
+	const changeRef = React.useRef<HTMLButtonElement>(null);
+	const focusNext = React.useRef<"input" | "change" | null>(null);
 	const [open, setOpen] = React.useState(false);
 	const [searching, setSearching] = React.useState(false);
+	const [replacing, setReplacing] = React.useState<LinkTarget | null>(null);
 	const url = link.kind === "url" ? link.url : "";
-	const groups = useLinkSuggestions(url, locale, searching);
+	const groups = useLinkSuggestions(url, locale, searching, browsable);
 	const match = useLinkMatch(url, locale);
+	const showsSummary = link.kind === "target" && replacing === null;
+	const popupOpen = open && groups.length > 0;
 
 	React.useEffect(() => {
-		if (link.kind !== "url" || !focusInput.current) return;
-		focusInput.current = false;
-		inputRef.current?.focus();
-	}, [link.kind]);
+		const element = focusNext.current === "change" ? changeRef.current : inputRef.current;
+		if (!focusNext.current || !element) return;
+		focusNext.current = null;
+		element.focus();
+	}, [showsSummary]);
 
 	const pick = (target: LinkTarget) => {
+		focusNext.current = "change";
 		setOpen(false);
+		setReplacing(null);
 		onChange({ kind: "target", target });
+	};
+
+	const keepCurrent = () => {
+		if (!replacing) return;
+		focusNext.current = "change";
+		setOpen(false);
+		setReplacing(null);
+		onChange({ kind: "target", target: replacing });
 	};
 
 	const matchName = match?.title;
 
-	if (link.kind === "target") {
+	if (showsSummary) {
 		return (
 			<div className="grid gap-1.5" role="group" aria-labelledby={labelId}>
 				<span id={labelId} className="text-base font-medium">
@@ -172,9 +209,14 @@ export function LinkField({
 					locale={locale}
 					openable={openable}
 					disabled={disabled}
+					changeRef={changeRef}
 					onChange={() => {
-						focusInput.current = true;
-						onChange({ kind: "url", url: "" });
+						focusNext.current = "input";
+						setReplacing(link.target);
+						if (browsable) {
+							setSearching(true);
+							setOpen(true);
+						}
 					}}
 				/>
 			</div>
@@ -197,28 +239,59 @@ export function LinkField({
 					// Base UI also rewrites the input on blur, Escape and picks; only typing changes the URL.
 					if (details.reason !== "input-change") return;
 					setSearching(true);
-					onChange({ kind: "url", url: value });
+					onChange(
+						replacing && value.trim() === ""
+							? { kind: "target", target: replacing }
+							: { kind: "url", url: value },
+					);
 				}}
 				onValueChange={(suggestion) => {
 					if (suggestion && !Array.isArray(suggestion)) pick(suggestion.target);
 				}}
 				itemToStringLabel={(suggestion) => suggestion.title}
 				isItemEqualToValue={(item, value) => item.key === value.key}
-				open={open && groups.length > 0}
+				open={popupOpen}
 				onOpenChange={(next) => {
 					setOpen(next);
 					if (next) setSearching(true);
 				}}
 			>
-				<Combobox.TriggerInput
-					ref={inputRef}
+				{/* The field holds a URL, so its buttons sit on the right in every language. */}
+				<div
 					dir="ltr"
-					name="url"
-					autoFocus={autoFocus}
-					placeholder={t`Search your site, or enter a URL`}
-					aria-invalid={error ? true : undefined}
-					showOptionsLabel={t`Show matches`}
-				/>
+					className={cn(
+						"relative",
+						!browsable && "[&_[data-kumo-part=trigger]]:hidden",
+						inputEndPadding(browsable, replacing !== null),
+					)}
+				>
+					<Combobox.TriggerInput
+						ref={inputRef}
+						name="url"
+						autoFocus={autoFocus}
+						placeholder={t`Search your site, or enter a URL`}
+						aria-invalid={error ? true : undefined}
+						showOptionsLabel={t`Show pages`}
+						onKeyDown={(event) => {
+							if (event.key !== "Escape" || !replacing || popupOpen) return;
+							event.preventDefault();
+							event.stopPropagation();
+							keepCurrent();
+						}}
+					/>
+					{replacing && (
+						<Button
+							variant="ghost"
+							shape="square"
+							size="sm"
+							className={cn("absolute top-1/2 -translate-y-1/2", browsable ? "end-8" : "end-1.5")}
+							icon={<X aria-hidden="true" />}
+							aria-label={t`Keep current link`}
+							disabled={disabled}
+							onClick={keepCurrent}
+						/>
+					)}
+				</div>
 				<Combobox.Content>
 					<Combobox.List>
 						{(group: LinkSuggestionGroup) => (

@@ -118,12 +118,14 @@ function searchTerm(text: string): string {
 /**
  * Entries, terms and listing pages that match what the editor typed into a
  * link field. Nothing is searched until `enabled`, so opening a saved link
- * doesn't send searches nobody sees.
+ * doesn't send searches nobody sees. With `starter`, an empty field lists the
+ * most recently updated entries of each collection and every listing page.
  */
 export function useLinkSuggestions(
 	text: string,
 	locale: string | undefined,
 	enabled: boolean,
+	starter = false,
 ): LinkSuggestionGroup[] {
 	const { t } = useLingui();
 	const manifest = useManifest();
@@ -131,11 +133,20 @@ export function useLinkSuggestions(
 	const term = useDebouncedValue(enabled ? searchTerm(text) : "", 250);
 	const collections = React.useMemo(() => visibleCollections(manifest), [manifest]);
 
+	const listsRecent = enabled && starter && text.trim() === "" && term === "";
 	const entryResults = useQueries({
 		queries: collections.map((collection) => ({
 			queryKey: ["menu-link-search", collection.slug, term, locale],
-			queryFn: () => fetchContentList(collection.slug, { search: term, limit: GROUP_SIZE, locale }),
-			enabled: term !== "",
+			queryFn: () =>
+				term
+					? fetchContentList(collection.slug, { search: term, limit: GROUP_SIZE, locale })
+					: fetchContentList(collection.slug, {
+							limit: GROUP_SIZE,
+							locale,
+							orderBy: "updatedAt",
+							order: "desc",
+						}),
+			enabled: term !== "" || listsRecent,
 			staleTime: 30_000,
 			placeholderData: <T>(previous: T) => previous,
 		})),
@@ -147,7 +158,7 @@ export function useLinkSuggestions(
 		})),
 	});
 
-	if (term === "") return [];
+	if (term === "" && !listsRecent) return [];
 	const listingTitle = (label: string) => t`All ${label}`;
 	const needle = term.toLocaleLowerCase();
 	const groups: LinkSuggestionGroup[] = [];
@@ -158,6 +169,7 @@ export function useLinkSuggestions(
 		if (items.length > 0) groups.push({ label: collection.label, items });
 	});
 	taxonomies.forEach((taxonomy, index) => {
+		if (term === "") return;
 		const items = flattenTerms(termResults[index]?.data ?? [])
 			.filter(
 				({ term: candidate }) =>

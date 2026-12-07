@@ -586,6 +586,70 @@ describe("MenuEditor rows", () => {
 		);
 	});
 
+	it("keeps the saved link through Change until something else is picked", async () => {
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Pricing", exact: true }).click();
+		const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
+		await dialog.getByRole("button", { name: "Change link" }).click();
+		await expect.element(screen.getByRole("listbox")).toBeVisible();
+		await userEvent.keyboard("{Escape}");
+		await expect.element(dialog.getByRole("combobox", { name: "Link" })).toHaveValue("");
+		await dialog.getByRole("textbox", { name: "Label" }).fill("Plans");
+		await dialog.getByRole("button", { name: "Save" }).click();
+
+		await vi.waitFor(() => expect(api.updateMenuItem).toHaveBeenCalled());
+		const input = vi.mocked(api.updateMenuItem).mock.calls[0]![2];
+		expect(input.label).toBe("Plans");
+		expect(input).not.toHaveProperty("type");
+		expect(input).not.toHaveProperty("customUrl");
+	});
+
+	it("goes back to the saved link from Change with the X button or Escape", async () => {
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Pricing", exact: true }).click();
+		const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
+		const summary = dialog.getByRole("group", { name: "Link" });
+		await dialog.getByRole("button", { name: "Change link" }).click();
+		await userEvent.type(dialog.getByRole("combobox", { name: "Link" }), "https://example.com");
+		await dialog.getByRole("button", { name: "Keep current link" }).click();
+		await expect.element(summary).toHaveTextContent(/Pricing/);
+		await expect.element(dialog.getByRole("button", { name: "Change link" })).toHaveFocus();
+
+		await dialog.getByRole("button", { name: "Change link" }).click();
+		await expect.element(screen.getByRole("listbox")).toBeVisible();
+		await userEvent.keyboard("{Escape}");
+		await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
+		await expect.element(dialog.getByRole("combobox", { name: "Link" })).toHaveFocus();
+		await userEvent.keyboard("{Escape}");
+		await expect.element(summary).toHaveTextContent(/Pricing/);
+		await expect.element(dialog).toBeVisible();
+		expect(api.updateMenuItem).not.toHaveBeenCalled();
+	});
+
+	it("lists recent entries and listing pages when the Edit link field opens", async () => {
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Resources", exact: true }).click();
+		const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
+		await dialog.getByRole("combobox", { name: "Link" }).click();
+
+		await expect.element(screen.getByRole("option", { name: /Pricing/ }).first()).toBeVisible();
+		await expect.element(screen.getByRole("option", { name: /All Posts/ })).toBeVisible();
+		expect(screen.getByRole("option", { name: /Development/ }).query()).toBeNull();
+		expect(api.fetchContentList).toHaveBeenCalledWith("pages", {
+			limit: 5,
+			locale: "en",
+			orderBy: "updatedAt",
+			order: "desc",
+		});
+		expect(api.fetchContentList).not.toHaveBeenCalledWith(
+			"pages",
+			expect.objectContaining({ limit: 50 }),
+		);
+	});
+
 	it("leaves the link alone when only the label changes", async () => {
 		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
 
@@ -704,7 +768,7 @@ describe("MenuEditor Add items", () => {
 		await expect.element(dialog.getByRole("textbox", { name: "Label" })).not.toHaveFocus();
 	});
 
-	it("adds a typed link with the picks, without Add to list first", async () => {
+	it("adds a typed link with the picks, without Add another link first", async () => {
 		vi.mocked(api.fetchContentList).mockResolvedValue({ items: [entries.pricing!] });
 		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
 
@@ -745,6 +809,28 @@ describe("MenuEditor Add items", () => {
 		expect(vi.mocked(api.createMenuItem).mock.calls.map((call) => call[1])).toEqual([
 			{ type: "page", label: "Pricing", referenceCollection: "pages", referenceId: "pricing" },
 		]);
+	});
+
+	it("keeps the custom link field a plain URL field, and names its queue button", async () => {
+		vi.mocked(api.fetchContentList).mockResolvedValue({ items: [entries.pricing!] });
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await screen.getByRole("button", { name: "Add items" }).first().click();
+		const dialog = screen.getByRole("dialog", { name: "Add items" });
+		await chooseSource(screen, dialog, "Custom link");
+		await expect.element(dialog.getByRole("button", { name: "Add another link" })).toBeVisible();
+		const field = dialog.getByRole("combobox", { name: "Link" }).element().parentElement!;
+		const chevron = field.querySelector<HTMLElement>('[data-kumo-part="trigger"]');
+		expect(chevron === null || getComputedStyle(chevron).display === "none").toBe(true);
+		vi.mocked(api.fetchContentList).mockClear();
+		await dialog.getByRole("combobox", { name: "Link" }).click();
+		await new Promise((resolve) => setTimeout(resolve, 400));
+		expect(screen.getByRole("option").query()).toBeNull();
+		expect(api.fetchContentList).not.toHaveBeenCalled();
+
+		await chooseSource(screen, dialog, "Heading");
+		await expect.element(dialog.getByRole("button", { name: "Add another heading" })).toBeVisible();
+		expect(dialog.getByRole("button", { name: "Add another link" }).query()).toBeNull();
 	});
 
 	it("adds a typed heading", async () => {
@@ -877,12 +963,12 @@ describe("MenuEditor Add items", () => {
 		await chooseSource(screen, dialog, "Custom link");
 		await dialog.getByRole("textbox", { name: "Label" }).fill("Docs");
 		await dialog.getByRole("combobox", { name: "Link" }).fill("/docs");
-		await dialog.getByRole("button", { name: "Add to list" }).click();
+		await dialog.getByRole("button", { name: "Add another link" }).click();
 		await dialog.getByRole("button", { name: "Add 2 items" }).click();
 
 		await expect.element(dialog.getByRole("checkbox", { name: "Docs" })).toBeDisabled();
 		await expect.element(dialog.getByRole("textbox", { name: "Label" })).toBeDisabled();
-		await expect.element(dialog.getByRole("button", { name: "Add to list" })).toBeDisabled();
+		await expect.element(dialog.getByRole("button", { name: "Add another link" })).toBeDisabled();
 		await expect.element(dialog.getByRole("combobox", { name: "Source" })).toBeDisabled();
 		await expect.element(dialog.getByRole("combobox", { name: "Add to" })).toBeDisabled();
 

@@ -431,11 +431,11 @@ describe("MenuEditor", () => {
 		const dialog = await openAddCustomLink(screen);
 		await dialog.getByLabelText("Label").fill("Book a demo");
 		await dialog.getByRole("combobox", { name: "Link" }).fill(" /contact ");
-		await dialog.getByRole("button", { name: "Add to list" }).click();
+		await dialog.getByRole("button", { name: "Add another link" }).click();
 		dialog.getByRole("combobox", { name: "Source" }).element().click();
 		await screen.getByRole("option", { name: "Heading" }).click();
 		await dialog.getByLabelText("Label").fill("More");
-		await dialog.getByRole("button", { name: "Add to list" }).click();
+		await dialog.getByRole("button", { name: "Add another heading" }).click();
 		await expect.element(dialog.getByText("2 selected")).toBeVisible();
 		await dialog.getByRole("button", { name: "Add 2 items" }).click();
 
@@ -457,7 +457,7 @@ describe("MenuEditor", () => {
 		dialog.getByRole("combobox", { name: "Source" }).element().click();
 		await screen.getByRole("option", { name: "Heading" }).click();
 		await dialog.getByLabelText("Label").fill("Team");
-		await dialog.getByRole("button", { name: "Add to list" }).click();
+		await dialog.getByRole("button", { name: "Add another heading" }).click();
 		await dialog.getByRole("button", { name: "Add 1 item" }).click();
 
 		await vi.waitFor(() =>
@@ -506,7 +506,7 @@ describe("MenuEditor", () => {
 
 		const dialog = await openAddCustomLink(screen);
 		expect(dialog.getByText("Enter a label.").query()).toBeNull();
-		await dialog.getByRole("button", { name: "Add to list" }).click();
+		await dialog.getByRole("button", { name: "Add another link" }).click();
 
 		const label = dialog.getByRole("textbox", { name: "Label", exact: true });
 		await expect.element(dialog.getByText("Enter a label.")).toBeVisible();
@@ -535,7 +535,7 @@ describe("MenuEditor", () => {
 			["/\\evil", SINGLE_SLASH],
 		]) {
 			await url.fill(value);
-			await dialog.getByRole("button", { name: "Add to list" }).click();
+			await dialog.getByRole("button", { name: "Add another link" }).click();
 			await expect.element(dialog.getByText(message)).toBeVisible();
 			await expect.element(url).toHaveFocus();
 		}
@@ -554,7 +554,7 @@ describe("MenuEditor", () => {
 		const dialog = await openAddCustomLink(screen);
 		await dialog.getByRole("textbox", { name: "Label", exact: true }).fill("Link");
 		await dialog.getByRole("combobox", { name: "Link" }).fill(` ${value} `);
-		await dialog.getByRole("button", { name: "Add to list" }).click();
+		await dialog.getByRole("button", { name: "Add another link" }).click();
 		await dialog.getByRole("button", { name: "Add 1 item" }).click();
 
 		await vi.waitFor(() =>
@@ -627,7 +627,7 @@ describe("MenuEditor", () => {
 		const dialog = await openAddCustomLink(screen);
 		await dialog.getByLabelText("Label").fill("Pricing");
 		await dialog.getByRole("combobox", { name: "Link" }).fill("/pricing");
-		await dialog.getByRole("button", { name: "Add to list" }).click();
+		await dialog.getByRole("button", { name: "Add another link" }).click();
 		await dialog.getByRole("button", { name: "Add 1 item" }).click();
 
 		await expect.element(dialog.getByRole("alert")).toHaveTextContent("Pricing could not be added");

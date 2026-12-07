@@ -142,6 +142,7 @@ export function EditMenuItemDialog({
 								link={values.link}
 								onChange={(link) => setField("link", link)}
 								locale={menuLocale}
+								browsable
 								required={!isHeading}
 								description={
 									isHeading && values.link.kind === "url"

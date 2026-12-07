@@ -567,7 +567,7 @@ export function AddMenuItemsDialog({
 												disabled={saving}
 												icon={<Plus aria-hidden="true" />}
 											>
-												{t`Add to list`}
+												{sourceKind === "heading" ? t`Add another heading` : t`Add another link`}
 											</Button>
 										</div>
 									</form>

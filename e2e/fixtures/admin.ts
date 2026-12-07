@@ -456,7 +456,7 @@ export class AdminPage {
 		for (const link of links) {
 			await dialog.getByLabel("Label", { exact: true }).fill(link.label);
 			await dialog.getByRole("combobox", { name: "Link" }).fill(link.url);
-			await dialog.getByRole("button", { name: "Add to list" }).click();
+			await dialog.getByRole("button", { name: "Add another link" }).click();
 		}
 
 		const count = links.length;
