@@ -13,6 +13,7 @@ By the end of 2027, EmDash is a CMS teams pick for any kind of site, and the obv
 - **Agents can do what people can.** Anything someone can do in the admin, an agent can do over MCP, with every action attributed to the actor. Agent edits can wait for human approval. Every initiative ships with its MCP tools.
 - **Core if most sites need it.** A feature goes in core when most sites will need it, as with SEO and i18n. Anything else belongs in a plugin.
 - **A block editor, not a page builder.** Editing blocks on the page is in scope. A freeform canvas or layout editor is not.
+- **Cross-platform by default.** Core features work on every supported platform: Cloudflare Workers and Node.js, each supported database, and each storage backend. Platform-specific code lives in adapters or separate packages, such as `@emdash-cms/cloudflare`.
 
 ## Themes
 
