@@ -143,7 +143,8 @@ describe("SandboxedPluginPage navigation", () => {
 		vi.stubGlobal(
 			"fetch",
 			vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
-				const action = JSON.parse(String(init?.body)).type;
+				if (typeof init?.body !== "string") throw new Error("Expected JSON request body");
+				const action = JSON.parse(init.body).type;
 				return Response.json({
 					data: {
 						blocks,
