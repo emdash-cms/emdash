@@ -20,7 +20,7 @@ A theme describes an outcome for a named audience. Every initiative belongs to o
 
 ### Run many sites as easily as one
 
-One team can run many EmDash sites without the work growing with each site. An agency or team updates, checks and maintains dozens of separate sites together with `emdash fleet`. A platform provisions, brands and updates thousands of isolated sites from one deployment without forking core or patching around process-wide state. Either way, each site stays secure and up to date without its owner touching it.
+One team can run many EmDash sites without the work growing with each site. An agency or team updates, checks and maintains dozens of separate sites together from one command line. A platform provisions, brands and updates thousands of isolated sites from one deployment without forking core or patching around process-wide state. Either way, each site stays secure and up to date without its owner touching it.
 
 Features work for every host, and Workers for Platforms is the reference deployment. Tenancy and any fleet control plane live outside core; core provides the hooks and APIs a host builds them on.
 
@@ -98,13 +98,13 @@ The Project Lead decides roadmap placement, including each initiative's horizon,
 
 ## From idea to shipped
 
-Most initiatives start as an Ideas Discussion, become a design pull request, and land in one or more implementation pull requests. The initiative issue stays the same throughout, and its stage changes as the work moves:
+Most initiatives start as an Ideas Discussion, become a design pull request, and land in one or more implementation pull requests. The initiative issue stays the same throughout. At each step, the champion sets the initiative's new stage in the EmDash Roadmap project; nothing updates it automatically.
 
 | When                                 | Do this                                                                                                                          | Stage     |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | --------- |
 | The project decides to drive an Idea | File an initiative issue, add it as a sub-issue of its theme, apply the theme label, and link the Discussion under Related work. | Discovery |
 | A design pull request opens          | Set `initiative` in the proposal's front matter, apply the theme label to the pull request, and link it from the initiative.     | Design    |
-| The design pull request merges       | Nothing extra. The design pull request already adds its row to the proposals index.                                              | Ready     |
+| The design pull request merges       | Set the stage to Ready. The design pull request has already added its row to the proposals index.                                | Ready     |
 | Implementation starts                | Write `Part of #N` in each implementation pull request, where `#N` is the initiative, and apply the theme label.                 | Building  |
 | The intended outcome has landed      | Close the initiative.                                                                                                            | Shipped   |
 
