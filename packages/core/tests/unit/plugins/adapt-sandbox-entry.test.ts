@@ -152,6 +152,23 @@ describe("adaptSandboxEntry", () => {
 			expect(result.admin.portableTextBlocks).toEqual(descriptor.portableTextBlocks);
 		});
 
+		it("rejects a portable text block whose dark variant key another field uses", () => {
+			const descriptor = createDescriptor({
+				portableTextBlocks: [
+					{
+						type: "brand",
+						label: "Brand",
+						fields: [
+							{ type: "media_picker", action_id: "logo", label: "Logo", dark_variant: true },
+							{ type: "text_input", action_id: "logo_dark", label: "Other" },
+						],
+					},
+				],
+			});
+
+			expect(() => adaptSandboxEntry({}, descriptor)).toThrow('stored under "logo_dark"');
+		});
+
 		it("carries field widgets from descriptor", () => {
 			const def: SandboxedPlugin = {};
 			const descriptor = createDescriptor({

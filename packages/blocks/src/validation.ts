@@ -1,4 +1,4 @@
-import { darkVariantActionId } from "./dark-variant.js";
+import { findDarkVariantCollisions } from "./dark-variant.js";
 import type { EditorDraftPatchEffect } from "./types.js";
 
 const BLOCK_TYPES = new Set([
@@ -1020,21 +1020,11 @@ function validateDarkVariantKeys(
 	path: string,
 	errors: ValidationError[],
 ): void {
-	const ids = new Set<string>();
-	for (const el of elements) {
-		if (isRecord(el) && typeof el.action_id === "string") ids.add(el.action_id);
-	}
-	for (let i = 0; i < elements.length; i++) {
-		const el = elements[i];
-		if (!isRecord(el) || el.type !== "media_picker" || el.dark_variant !== true) continue;
-		if (typeof el.action_id !== "string") continue;
-		const key = darkVariantActionId(el.action_id);
-		if (ids.has(key)) {
-			errors.push({
-				path: `${path}[${i}].dark_variant`,
-				message: `Field 'dark_variant' stores its value under '${key}', which another element already uses`,
-			});
-		}
+	for (const { index, key } of findDarkVariantCollisions(elements)) {
+		errors.push({
+			path: `${path}[${index}].dark_variant`,
+			message: `Field 'dark_variant' stores its value under '${key}', which another element already uses`,
+		});
 	}
 }
 
