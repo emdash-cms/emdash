@@ -875,7 +875,20 @@ function WidgetItem({
 
 	const updateMutation = useMutation({
 		mutationFn: (input: UpdateWidgetInput) => updateWidget(areaName, widget.id, input),
-		onSuccess: async () => {
+		onSuccess: async (savedWidget) => {
+			await queryClient.cancelQueries({ queryKey: ["widget-areas"] });
+			queryClient.setQueryData<WidgetArea[]>(["widget-areas"], (areas) =>
+				areas?.map((area) =>
+					area.name === areaName
+						? {
+								...area,
+								widgets: area.widgets?.map((item) =>
+									item.id === savedWidget.id ? savedWidget : item,
+								),
+							}
+						: area,
+				),
+			);
 			await queryClient.invalidateQueries({ queryKey: ["widget-areas"] });
 			toastManager.add({ title: t`Widget updated` });
 		},
@@ -952,7 +965,7 @@ function WidgetItem({
 				confirmLabel={t`Discard`}
 				cancelLabel={t`Keep editing`}
 				pendingLabel={t`Discard`}
-				isPending={updateMutation.isPending}
+				isPending={false}
 				error={null}
 				onConfirm={() => {
 					setIsDiscardOpen(false);
@@ -1027,7 +1040,7 @@ function WidgetEditor({
 		input.componentProps = componentProps;
 	}
 	const [savedInput, setSavedInput] = React.useState(input);
-	const isDirty = !equalJsonValues(input, savedInput);
+	const isDirty = isSaving || !equalJsonValues(input, savedInput);
 
 	React.useEffect(() => {
 		onDirtyChange(isDirty);

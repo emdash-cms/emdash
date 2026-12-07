@@ -241,6 +241,116 @@ test.describe("Widget unsaved changes", () => {
 			.toBe("Newer draft");
 	});
 
+	test("keeps a reverted draft dirty until the pending PUT completes", async ({
+		page,
+		serverInfo,
+	}) => {
+		test.setTimeout(60000);
+		const current = fixture!;
+		await openEditor(page, current);
+		const endpoint = `**/api/widget-areas/${current.areaName}/widgets/${current.widgetId}`;
+		let release!: () => void;
+		let released = false;
+		const pending = new Promise<void>((resolve) => (release = resolve));
+		await page.route(endpoint, async (route) => {
+			if (route.request().method() === "PUT" && !released) {
+				await pending;
+			}
+			await route.continue();
+		});
+
+		try {
+			const title = page.getByRole("textbox", { name: "Title" });
+			await title.fill("Updated while saving");
+			await page.getByRole("button", { name: "Save", exact: true }).click();
+			await expect(page.getByRole("button", { name: "Saving..." })).toBeDisabled();
+			await title.fill(current.widgetTitle);
+			expect(
+				await page.evaluate(() => {
+					const event = new Event("beforeunload", { cancelable: true });
+					window.dispatchEvent(event);
+					return event.defaultPrevented;
+				}),
+			).toBe(true);
+
+			await page.getByRole("link", { name: "Dashboard" }).click();
+			const guard = page.getByRole("dialog", { name: "Leave without saving?" });
+			await expect(guard).toBeVisible();
+			await guard.getByRole("button", { name: "Stay" }).click();
+			await expect(title).toHaveValue(current.widgetTitle);
+
+			released = true;
+			release();
+			await expect(page.getByText("Unsaved changes", { exact: true })).toBeVisible();
+			await expect
+				.poll(async () => (await widgetResponse(serverInfo.baseUrl, headers, current))?.title)
+				.toBe("Updated while saving");
+			await page.getByRole("button", { name: "Save", exact: true }).click();
+			await expect(page.getByText("Unsaved changes", { exact: true })).not.toBeVisible();
+			await expect
+				.poll(async () => (await widgetResponse(serverInfo.baseUrl, headers, current))?.title)
+				.toBe(current.widgetTitle);
+		} finally {
+			if (!released) {
+				released = true;
+				release();
+			}
+		}
+	});
+
+	test("keeps saved edits when the widget area list refresh fails", async ({
+		page,
+		serverInfo,
+	}) => {
+		test.setTimeout(60000);
+		const current = fixture!;
+		await openEditor(page, current);
+		const listEndpoint = "**/_emdash/api/widget-areas**";
+		await page.route(listEndpoint, async (route) => {
+			const url = new URL(route.request().url());
+			if (route.request().method() === "GET" && url.pathname === "/_emdash/api/widget-areas") {
+				await route.fulfill({
+					status: 500,
+					contentType: "application/json",
+					body: JSON.stringify({
+						error: { code: "SERVER_ERROR", message: "Simulated list failure" },
+					}),
+				});
+			} else {
+				await route.continue();
+			}
+		});
+
+		const title = "Saved after list failure";
+		const contentText = "Content saved after list failure";
+		await page.getByRole("textbox", { name: "Title" }).fill(title);
+		const content = page.locator('[contenteditable="true"]').first();
+		await content.click();
+		await page.keyboard.press("Control+A");
+		await page.keyboard.type(contentText);
+		await page.getByRole("button", { name: "Save", exact: true }).click();
+		await expect(page.getByRole("button", { name: "Saving..." })).not.toBeVisible({
+			timeout: 15000,
+		});
+		await expect(page.getByText("Unsaved changes", { exact: true })).not.toBeVisible();
+
+		const toggle = page.locator('button[aria-expanded="true"]').filter({ hasText: title });
+		await toggle.click();
+		await page.locator('button[aria-expanded="false"]').filter({ hasText: title }).click();
+		await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue(title);
+		await expect(page.locator('[contenteditable="true"]').first()).toContainText(contentText);
+
+		const saved = await widgetResponse(serverInfo.baseUrl, headers, current);
+		expect(saved?.title).toBe(title);
+		expect(saved?.content).toMatchObject([
+			{
+				_type: "block",
+				style: "normal",
+				children: [{ _type: "span", text: contentText }],
+			},
+		]);
+	});
+
 	test("marks content-only edits dirty", async ({ page }) => {
 		const current = fixture!;
 		await openEditor(page, current);
