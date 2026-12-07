@@ -978,6 +978,26 @@ describe("GET /_image for an image fetched over the network", () => {
 		expect(new TextDecoder().decode(bytes.subarray(4, 12))).toBe("ftypavif");
 	});
 
+	it.each(["bogus", "top+left"])(
+		"crops a fetched image from the centre when sharp does not know position=%s",
+		async (position) => {
+			configuredService = sharpService;
+			const halves = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="20" height="20" fill="red"/><rect x="20" width="20" height="20" fill="blue"/></svg>`;
+			fetchMock.mockImplementation(() => Promise.resolve(new Response(halves)));
+			const crop = async (value: string) => {
+				const response = await send(
+					"https://cdn.example.com/halves.svg",
+					undefined,
+					`&w=8&h=8&f=png&fit=cover&position=${value}`,
+				);
+				expect(response.status).toBe(200);
+				return new Uint8Array(await response.arrayBuffer());
+			};
+
+			expect(await crop(position)).toEqual(await crop("centre"));
+		},
+	);
+
 	it.each([
 		{ maxUploadSize: 8 * 1024, status: 404 },
 		{ maxUploadSize: 32 * 1024, status: 200 },

@@ -142,8 +142,17 @@ const SHARP_POSITIONS = new Set([
 	"attention",
 ]);
 
+/**
+ * sharp rejects an unknown position outright, so drop it and let the crop use
+ * sharp's default instead of failing the request. Other image services get the
+ * value unchanged because their vocabulary may differ.
+ */
 function withoutUnknownSharpPosition<T extends Record<string, unknown>>(transform: T): T {
-	if (typeof transform.position !== "string" || SHARP_POSITIONS.has(transform.position)) {
+	if (
+		imageConfig.service?.entrypoint !== "astro/assets/services/sharp" ||
+		typeof transform.position !== "string" ||
+		SHARP_POSITIONS.has(transform.position)
+	) {
 		return transform;
 	}
 	return { ...transform, position: undefined };
@@ -265,8 +274,9 @@ async function networkGET(
 ): Promise<Response> {
 	const service = await getConfiguredImageService();
 	if (!("transform" in service)) return new Response("Internal Server Error", { status: 500 });
-	const transform = await service.parseURL(url, imageConfig, ctx.logger);
-	if (!transform?.src) return new Response("Invalid request", { status: 400 });
+	const parsed = await service.parseURL(url, imageConfig, ctx.logger);
+	if (!parsed?.src) return new Response("Invalid request", { status: 400 });
+	const transform = withoutUnknownSharpPosition(parsed);
 
 	const release = await acquireNetworkImageSlot();
 	if (!release) return busyResponse();
@@ -406,9 +416,7 @@ export const GET: APIRoute = async (ctx) => {
 			parsed && !exceedsMaxDimension(parsed.width) && !exceedsMaxDimension(parsed.height)
 				? parsed
 				: undefined;
-		// sharp rejects an unknown position outright; drop it so the crop uses
-		// sharp's default instead of failing the request.
-		const transform = inRange && isStockService ? withoutUnknownSharpPosition(inRange) : inRange;
+		const transform = inRange && withoutUnknownSharpPosition(inRange);
 
 		// An SVG gets its own validator: a cache holding one from before it was
 		// served as an attachment must not have that copy confirmed by a 304.
