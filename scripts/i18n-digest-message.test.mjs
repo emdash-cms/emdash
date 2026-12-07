@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildMessage, catalogKeys, weekCutoff } from "./i18n-digest.mjs";
+import { buildMessage, catalogKeys, weekCutoff } from "./i18n-digest-message.mjs";
 
 const catalogPath = (lang) => `packages/admin/src/locales/${lang}/messages.po`;
 const link = (lang) =>
@@ -66,19 +66,16 @@ describe("weekCutoff", () => {
 
 describe("catalogKeys", () => {
 	it("keeps a msgid under a new context apart from the same msgid without one", () => {
-		const catalog = [
-			'msgid ""',
-			'msgstr ""',
-			"",
-			'msgid "Default"',
-			'msgstr "Default"',
-			"",
-			'msgctxt "button style"',
-			'msgid "Default"',
-			'msgstr "Default"',
-			"",
-		].join("\n");
+		const translations = {
+			"": {
+				"": { msgid: "", msgstr: ["Content-Type: text/plain; charset=UTF-8\n"] },
+				Default: { msgid: "Default", msgstr: ["Default"] },
+			},
+			"button style": {
+				Default: { msgctxt: "button style", msgid: "Default", msgstr: ["Default"] },
+			},
+		};
 
-		assert.deepEqual(catalogKeys(catalog), [["Default"], ["button style", "Default"]]);
+		assert.deepEqual(catalogKeys(translations), [["Default"], ["button style", "Default"]]);
 	});
 });
