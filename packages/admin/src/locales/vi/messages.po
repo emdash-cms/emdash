@@ -189,7 +189,7 @@ msgstr "(quá mới)"
 
 #. placeholder {0}: items.length
 #. placeholder {0}: orphan.rowCount
-#: packages/admin/src/components/ContentTypeList.tsx:187
+#: packages/admin/src/components/ContentTypeList.tsx:213
 #: packages/admin/src/components/RepeaterField.tsx:166
 msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# mục)} other {(# mục)}}"
@@ -222,7 +222,7 @@ msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr "{0, plural, one {# bình luận đã nhập} other {# bình luận đã nhập}}"
 
 #. placeholder {0}: result.affected
-#: packages/admin/src/router.tsx:3153
+#: packages/admin/src/router.tsx:3162
 msgid "{0, plural, one {# comment updated} other {# comments updated}}"
 msgstr "{0, plural, one {Đã cập nhật # bình luận} other {Đã cập nhật # bình luận}}"
 
@@ -257,19 +257,19 @@ msgid "{0, plural, one {# field} other {# fields}}"
 msgstr "{0, plural, one {# trường} other {# trường}}"
 
 #. placeholder {0}: uploadQueue.jobs.filter( (job) => job.status === "queued" || job.status === "uploading", ).length
-#: packages/admin/src/components/MediaPickerModal.tsx:1666
+#: packages/admin/src/components/MediaPickerModal.tsx:1669
 msgid "{0, plural, one {# file uploading} other {# files uploading}}"
 msgstr "{0, plural, one {Đang tải lên # tệp} other {Đang tải lên # tệp}}"
 
 #. placeholder {0}: uploadQueue.overflowCount
-#: packages/admin/src/components/MediaPickerModal.tsx:1346
+#: packages/admin/src/components/MediaPickerModal.tsx:1356
 msgid "{0, plural, one {# file was not added because the upload list is full.} other {# files were not added because the upload list is full.}}"
 msgstr "{0, plural, one {# tệp chưa được thêm vì danh sách tải lên đã đầy.} other {# tệp chưa được thêm vì danh sách tải lên đã đầy.}}"
 
 #. placeholder {0}: locationFolders.length
 #. placeholder {0}: visibleFolders.length
 #: packages/admin/src/components/MediaDetailPanel.tsx:1525
-#: packages/admin/src/components/MediaLibrary.tsx:939
+#: packages/admin/src/components/MediaLibrary.tsx:963
 msgid "{0, plural, one {# folder loaded} other {# folders loaded}}"
 msgstr "{0, plural, one {Đã tải # thư mục} other {Đã tải # thư mục}}"
 
@@ -298,7 +298,7 @@ msgid "{0, plural, one {# matching tag} other {# matching tags}}"
 msgstr "{0, plural, one {# thẻ khớp} other {# thẻ khớp}}"
 
 #. placeholder {0}: mcpTools.length
-#: packages/admin/src/components/PluginManager.tsx:520
+#: packages/admin/src/components/PluginManager.tsx:533
 msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
 msgstr "{0, plural, one {# công cụ MCP} other {# công cụ MCP}}"
 
@@ -339,12 +339,12 @@ msgstr "{0, plural, one {Yêu cầu # quyền} other {Yêu cầu # quyền}}"
 
 #. placeholder {0}: plugin.capabilities.length
 #: packages/admin/src/components/MarketplaceBrowse.tsx:290
-#: packages/admin/src/components/PluginManager.tsx:534
+#: packages/admin/src/components/PluginManager.tsx:547
 msgid "{0, plural, one {# permission} other {# permissions}}"
 msgstr "{0, plural, one {# quyền} other {# quyền}}"
 
-#. placeholder {0}: plugins?.length ?? 0
-#: packages/admin/src/components/PluginManager.tsx:227
+#. placeholder {0}: plugins.length
+#: packages/admin/src/components/PluginManager.tsx:215
 msgid "{0, plural, one {# plugin} other {# plugins}}"
 msgstr "{0, plural, one {# plugin} other {# plugin}}"
 
@@ -354,7 +354,7 @@ msgid "{0, plural, one {# post} other {# posts}}"
 msgstr "{0, plural, one {# bài viết} other {# bài viết}}"
 
 #. placeholder {0}: loopRedirectIds.size
-#: packages/admin/src/components/Redirects.tsx:792
+#: packages/admin/src/components/Redirects.tsx:798
 msgid "{0, plural, one {# redirect is part of a loop.} other {# redirects are part of a loop.}}"
 msgstr "{0, plural, one {# chuyển hướng nằm trong một vòng lặp.} other {# chuyển hướng nằm trong một vòng lặp.}}"
 
@@ -394,7 +394,7 @@ msgid "{0, plural, one {# taxonomy created} other {# taxonomies created}}"
 msgstr "{0, plural, one {# phân loại đã tạo} other {# phân loại đã tạo}}"
 
 #. placeholder {0}: uploadQueue.failedCount
-#: packages/admin/src/components/MediaPickerModal.tsx:1673
+#: packages/admin/src/components/MediaPickerModal.tsx:1676
 msgid "{0, plural, one {# upload failed} other {# uploads failed}}"
 msgstr "{0, plural, one {# lần tải lên thất bại} other {# lần tải lên thất bại}}"
 
@@ -409,17 +409,17 @@ msgid "{0, plural, one {+# more} other {+# more}}"
 msgstr "{0, plural, one {+# nữa} other {+# nữa}}"
 
 #. placeholder {0}: selectedItems.length
-#: packages/admin/src/components/MediaPickerModal.tsx:887
+#: packages/admin/src/components/MediaPickerModal.tsx:897
 msgid "{0, plural, one {Add # file} other {Add # files}}"
 msgstr "{0, plural, one {Thêm # tệp} other {Thêm # tệp}}"
 
 #. placeholder {0}: selectedItems.length
-#: packages/admin/src/components/MediaPickerModal.tsx:890
+#: packages/admin/src/components/MediaPickerModal.tsx:900
 msgid "{0, plural, one {Add # image} other {Add # images}}"
 msgstr "{0, plural, one {Thêm # ảnh} other {Thêm # ảnh}}"
 
 #. placeholder {0}: selectedItems.length
-#: packages/admin/src/components/MediaPickerModal.tsx:889
+#: packages/admin/src/components/MediaPickerModal.tsx:899
 msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {Thêm # video} other {Thêm # video}}"
 
@@ -439,12 +439,12 @@ msgid "{0, plural, one {field} other {fields}}"
 msgstr "{0, plural, one {trường} other {trường}}"
 
 #. placeholder {0}: stats.mediaCount
-#: packages/admin/src/components/Dashboard.tsx:524
+#: packages/admin/src/components/Dashboard.tsx:532
 msgid "{0, plural, one {Media file} other {Media files}}"
 msgstr "{0, plural, one {Tệp trong thư viện} other {Tệp trong thư viện}}"
 
 #. placeholder {0}: policyRejected - policyRejections.length
-#: packages/admin/src/components/Dashboard.tsx:300
+#: packages/admin/src/components/Dashboard.tsx:305
 msgid "{0, plural, one {One more entry is not shown.} other {# more entries are not shown.}}"
 msgstr "{0, plural, one {Còn một mục khác chưa được hiển thị.} other {Còn # mục khác chưa được hiển thị.}}"
 
@@ -469,7 +469,7 @@ msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
 msgstr ""
 
 #. placeholder {0}: stats.userCount
-#: packages/admin/src/components/Dashboard.tsx:532
+#: packages/admin/src/components/Dashboard.tsx:540
 msgid "{0, plural, one {User} other {Users}}"
 msgstr "{0, plural, one {Tài khoản} other {Tài khoản}}"
 
@@ -506,12 +506,12 @@ msgid "{0} fallback"
 msgstr "{0} dự phòng"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:162
+#: packages/admin/src/components/PluginManager.tsx:163
 msgid "{0} has been deactivated"
 msgstr "Đã tắt {0}"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:415
+#: packages/admin/src/components/PluginManager.tsx:428
 msgid "{0} has been removed"
 msgstr "Đã xoá {0}"
 
@@ -526,7 +526,7 @@ msgid "{0} installs"
 msgstr "{0} lượt cài đặt"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:143
+#: packages/admin/src/components/PluginManager.tsx:144
 msgid "{0} is now active"
 msgstr "Đã bật {0}"
 
@@ -626,7 +626,7 @@ msgid "{0} updated everywhere it appears."
 msgstr "Đã cập nhật {0} ở mọi nơi xuất hiện."
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:324
+#: packages/admin/src/components/PluginManager.tsx:337
 msgid "{0} updated to v{installedVersion}"
 msgstr "Đã cập nhật {0} lên v{installedVersion}"
 
@@ -741,7 +741,7 @@ msgstr "{hidden, plural, one {Thêm # mục trong ngày {date}} other {Thêm # m
 msgid "{hidden, plural, one {+# more} other {+# more}}"
 msgstr "{hidden, plural, one {+# mục nữa} other {+# mục nữa}}"
 
-#: packages/admin/src/components/Dashboard.tsx:677
+#: packages/admin/src/components/Dashboard.tsx:654
 msgid "{hiddenCount, plural, one {Show # more collection} other {Show # more collections}}"
 msgstr ""
 
@@ -749,7 +749,7 @@ msgstr ""
 msgid "{hiddenCount, plural, one {Show # more} other {Show # more}}"
 msgstr "{hiddenCount, plural, one {Hiện thêm #} other {Hiện thêm #}}"
 
-#: packages/admin/src/components/Dashboard.tsx:287
+#: packages/admin/src/components/Dashboard.tsx:292
 msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
 msgstr ""
 
@@ -973,11 +973,11 @@ msgstr "{origin} chuyển hướng tới {target}. Hãy nhập địa chỉ đó
 msgid "{others, plural, one {# other person} other {# other people}}"
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:221
+#: packages/admin/src/components/Dashboard.tsx:226
 msgid "{overdueCount, plural, one {One scheduled item is overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {Có 1 mục đã đặt lịch bị quá hạn và bộ lập lịch bị mất tín hiệu phản hồi (stale heartbeat). Hãy chạy `npx emdash doctor` và kiểm tra lại Cron Trigger đã triển khai.} other {Có # mục đã đặt lịch bị quá hạn và bộ lập lịch bị mất tín hiệu phản hồi (stale heartbeat). Hãy chạy `npx emdash doctor` và kiểm tra lại Cron Trigger đã triển khai.}}"
 
-#: packages/admin/src/components/Dashboard.tsx:216
+#: packages/admin/src/components/Dashboard.tsx:221
 msgid "{overdueCount, plural, one {One scheduled item is overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {Có 1 mục đã đặt lịch bị quá hạn nhưng chưa có lượt lập lịch nào hoàn tất. Hãy chạy `npx emdash doctor` và kiểm tra lại Cron Trigger đã triển khai.} other {Có # mục đã đặt lịch bị quá hạn nhưng chưa có lượt lập lịch nào hoàn tất. Hãy chạy `npx emdash doctor` và kiểm tra lại Cron Trigger đã triển khai.}}"
 
@@ -1003,7 +1003,7 @@ msgstr "Cài đặt {pluginName}"
 msgid "{plural} go live now; draft edits stay unpublished."
 msgstr "{plural} sẽ được xuất bản ngay; các chỉnh sửa nháp vẫn chưa xuất bản."
 
-#: packages/admin/src/components/Dashboard.tsx:235
+#: packages/admin/src/components/Dashboard.tsx:240
 msgid "{policyRejected, plural, one {Open the affected entry, fix the reason shown, and schedule it again. A successful schedule or publish clears this notice.} other {Open the affected entries, fix the reasons shown, and schedule them again. A successful schedule or publish clears each notice.}}"
 msgstr "{policyRejected, plural, one {Hãy mở mục bị ảnh hưởng, sửa lý do được nêu rồi đặt lịch lại. Khi đặt lịch hoặc xuất bản thành công, thông báo này sẽ được xoá.} other {Hãy mở các mục bị ảnh hưởng, sửa lý do được nêu rồi đặt lịch lại. Khi đặt lịch hoặc xuất bản thành công, từng thông báo sẽ được xoá.}}"
 
@@ -1029,7 +1029,7 @@ msgstr "{ready}/{0} sẵn sàng"
 msgid "{records, plural, one {# record written} other {# records written}}"
 msgstr "{records, plural, one {# bản ghi đã ghi} other {# bản ghi đã ghi}}"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:975
+#: packages/admin/src/components/MediaPickerModal.tsx:985
 msgid "{rejectedCount, plural, one {# file was not added.} other {# files were not added.}}"
 msgstr "{rejectedCount, plural, one {# tệp chưa được thêm.} other {# tệp chưa được thêm.}}"
 
@@ -1137,11 +1137,11 @@ msgstr "{toFix, plural, one {# cần sửa} other {# cần sửa}}"
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {# mục} other {# mục}}"
 
-#: packages/admin/src/components/Dashboard.tsx:508
+#: packages/admin/src/components/Dashboard.tsx:516
 msgid "{totalDrafts, plural, one {Draft} other {Drafts}}"
 msgstr "{totalDrafts, plural, one {Nháp} other {Nháp}}"
 
-#: packages/admin/src/components/Dashboard.tsx:514
+#: packages/admin/src/components/Dashboard.tsx:522
 msgid "{totalScheduled, plural, one {Scheduled} other {Scheduled}}"
 msgstr "{totalScheduled, plural, one {Đã đặt lịch} other {Đã đặt lịch}}"
 
@@ -1308,7 +1308,7 @@ msgstr "4. Bấm \"Tải về tập tin được xuất ra\""
 msgid "4. Enter \"EmDash\" and click \"Add New\""
 msgstr "4. Nhập \"EmDash\" và bấm \"Thêm mới\""
 
-#: packages/admin/src/components/Redirects.tsx:767
+#: packages/admin/src/components/Redirects.tsx:773
 msgid "404 Errors"
 msgstr "Lỗi 404"
 
@@ -1407,7 +1407,7 @@ msgstr "Một bản ghi tham chiếu đến dữ liệu không tồn tại trong
 msgid "A relation defines how two content types link. Reference fields on either side then pick entries through it."
 msgstr "Quan hệ xác định cách hai loại nội dung liên kết với nhau. Các trường tham chiếu ở mỗi bên sẽ chọn mục thông qua nó."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:367
+#: packages/admin/src/components/settings/GeneralSettings.tsx:366
 msgid "A short description of your site"
 msgstr "Mô tả ngắn về trang web của bạn"
 
@@ -1490,7 +1490,7 @@ msgstr "Nhận lời mời"
 msgid "Access denied"
 msgstr "Không có quyền truy cập"
 
-#: packages/admin/src/router.tsx:3175
+#: packages/admin/src/router.tsx:3184
 msgid "Access Denied"
 msgstr "Không có quyền truy cập"
 
@@ -1523,9 +1523,9 @@ msgstr "Trường ACF"
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
 #: packages/admin/src/components/ContentList.tsx:840
 #: packages/admin/src/components/ContentList.tsx:983
-#: packages/admin/src/components/ContentTypeList.tsx:227
+#: packages/admin/src/components/ContentTypeList.tsx:253
 #: packages/admin/src/components/Redirects.tsx:362
-#: packages/admin/src/components/Redirects.tsx:843
+#: packages/admin/src/components/Redirects.tsx:849
 #: packages/admin/src/components/RelationList.tsx:99
 #: packages/admin/src/components/TaxonomyManager.tsx:1325
 #: packages/admin/src/routes/byline-schema.tsx:238
@@ -1536,7 +1536,7 @@ msgstr "Thao tác"
 #. placeholder {0}: collection.label
 #. placeholder {0}: field.label
 #. placeholder {0}: item.displayName
-#: packages/admin/src/components/ContentTypeList.tsx:380
+#: packages/admin/src/components/ContentTypeList.tsx:413
 #: packages/admin/src/components/RelationList.tsx:225
 #: packages/admin/src/components/TaxonomyManager.tsx:398
 #: packages/admin/src/routes/byline-schema.tsx:422
@@ -1773,8 +1773,8 @@ msgid "Add New"
 msgstr "Thêm mới"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:160
-#: packages/admin/src/components/MediaLibrary.tsx:789
-#: packages/admin/src/components/MediaLibrary.tsx:794
+#: packages/admin/src/components/MediaLibrary.tsx:813
+#: packages/admin/src/components/MediaLibrary.tsx:818
 msgid "Add new folder"
 msgstr "Thêm thư mục mới"
 
@@ -1842,7 +1842,7 @@ msgstr "Thêm vào bài viết"
 msgid "Add Widget Area"
 msgstr "Thêm khu vực tiện ích"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:135
+#: packages/admin/src/components/settings/SocialSettings.tsx:134
 msgid "Add your social media profiles. These are available to your site's theme and can be displayed in headers, footers, or author bios."
 msgstr "Thêm các trang mạng xã hội của bạn. Giao diện trang web có thể sử dụng thông tin này để hiển thị ở đầu trang, chân trang hoặc tiểu sử tác giả."
 
@@ -1933,7 +1933,7 @@ msgstr "Dữ liệu bổ sung cần nhập."
 msgid "Additional details"
 msgstr "Chi tiết bổ sung"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:276
+#: packages/admin/src/components/settings/SeoSettings.tsx:275
 msgid "Adds rules to robots.txt that ask AI crawlers not to use this site for training. Search engines can still index it."
 msgstr "Thêm quy tắc vào robots.txt để yêu cầu các trình thu thập dữ liệu AI không dùng trang web này để huấn luyện. Công cụ tìm kiếm vẫn có thể lập chỉ mục."
 
@@ -1989,12 +1989,12 @@ msgstr "Sau khi bạn sử dụng plugin này, nó có thể gửi nội dung ch
 msgid "Agenda"
 msgstr "Lịch biểu"
 
-#: packages/admin/src/components/PluginManager.tsx:631
+#: packages/admin/src/components/PluginManager.tsx:644
 msgid "Agent access"
 msgstr "Quyền truy cập của tác nhân"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:426
+#: packages/admin/src/components/PluginManager.tsx:439
 msgid "Agent access for {0} has been updated"
 msgstr "Đã cập nhật quyền truy cập của tác nhân cho {0}"
 
@@ -2073,7 +2073,7 @@ msgstr "Tất cả nguồn"
 msgid "All statuses"
 msgstr "Tất cả trạng thái"
 
-#: packages/admin/src/components/MediaLibrary.tsx:921
+#: packages/admin/src/components/MediaLibrary.tsx:945
 #: packages/admin/src/components/MediaPickerModal.tsx:404
 #: packages/admin/src/components/Redirects.tsx:729
 msgid "All types"
@@ -2083,7 +2083,7 @@ msgstr "Tất cả loại"
 msgid "All uploads finished"
 msgstr "Đã tải lên xong tất cả"
 
-#: packages/admin/src/components/PluginManager.tsx:633
+#: packages/admin/src/components/PluginManager.tsx:646
 msgid "Allow MCP tokens with plugin-tool scope to invoke these routes."
 msgstr "Cho phép token MCP thuộc phạm vi plugin-tool kích hoạt các định tuyến (route) này."
 
@@ -2106,7 +2106,7 @@ msgid "Allowed block types"
 msgstr "Các loại khối được phép"
 
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:265
-#: packages/admin/src/router.tsx:3263
+#: packages/admin/src/router.tsx:3272
 msgid "Allowed Domains"
 msgstr "Tên miền được phép"
 
@@ -2122,7 +2122,7 @@ msgstr "Đã được gán hoặc trùng lặp"
 msgid "Already have an account?"
 msgstr "Bạn đã có tài khoản?"
 
-#: packages/admin/src/components/PluginManager.tsx:828
+#: packages/admin/src/components/PluginManager.tsx:841
 msgid "Also delete plugin storage data"
 msgstr "Xoá cả dữ liệu lưu trữ của plugin"
 
@@ -2146,7 +2146,7 @@ msgstr "Văn bản thay thế"
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
-#: packages/admin/src/components/MediaLibrary.tsx:1153
+#: packages/admin/src/components/MediaLibrary.tsx:1179
 #: packages/admin/src/components/PortableTextEditor.tsx:4745
 #: packages/admin/src/components/PortableTextEditor.tsx:4811
 msgid "Alt text"
@@ -2158,11 +2158,11 @@ msgstr "Văn bản thay thế"
 msgid "Alt Text"
 msgstr "Văn bản thay thế"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1457
+#: packages/admin/src/components/MediaLibrary.tsx:1479
 msgid "Alt text is not applicable to folders"
 msgstr "Văn bản thay thế không áp dụng cho thư mục"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1756
+#: packages/admin/src/components/MediaLibrary.tsx:1778
 msgid "Alt text set"
 msgstr "Đã đặt văn bản thay thế"
 
@@ -2188,9 +2188,9 @@ msgstr "Một loại khoá kỹ thuật số được mã hoá dùng để mở 
 
 #: packages/admin/src/components/DialogError.tsx:15
 #: packages/admin/src/components/MarketplaceBrowse.tsx:135
-#: packages/admin/src/components/PluginManager.tsx:149
-#: packages/admin/src/components/PluginManager.tsx:168
-#: packages/admin/src/components/PluginManager.tsx:357
+#: packages/admin/src/components/PluginManager.tsx:150
+#: packages/admin/src/components/PluginManager.tsx:169
+#: packages/admin/src/components/PluginManager.tsx:370
 #: packages/admin/src/components/PluginSettings.tsx:75
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:161
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:191
@@ -2199,23 +2199,23 @@ msgstr "Một loại khoá kỹ thuật số được mã hoá dùng để mở 
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:497
 #: packages/admin/src/components/settings/BackupSettings.tsx:104
 #: packages/admin/src/components/settings/BackupSettings.tsx:124
-#: packages/admin/src/components/settings/BackupSettings.tsx:167
+#: packages/admin/src/components/settings/BackupSettings.tsx:177
 #: packages/admin/src/components/settings/EmailSettings.tsx:89
 #: packages/admin/src/components/settings/EmailSettings.tsx:105
 #: packages/admin/src/components/settings/GeneralSettings.tsx:99
 #: packages/admin/src/components/settings/GeneralSettings.tsx:210
 #: packages/admin/src/components/settings/GeneralSettings.tsx:223
-#: packages/admin/src/components/settings/GeneralSettings.tsx:329
-#: packages/admin/src/components/settings/GeneralSettings.tsx:330
+#: packages/admin/src/components/settings/GeneralSettings.tsx:339
+#: packages/admin/src/components/settings/GeneralSettings.tsx:340
 #: packages/admin/src/components/settings/SecuritySettings.tsx:56
 #: packages/admin/src/components/settings/SecuritySettings.tsx:72
 #: packages/admin/src/components/settings/SecuritySettings.tsx:129
 #: packages/admin/src/components/settings/SeoSettings.tsx:86
-#: packages/admin/src/components/settings/SeoSettings.tsx:148
-#: packages/admin/src/components/settings/SeoSettings.tsx:149
+#: packages/admin/src/components/settings/SeoSettings.tsx:158
+#: packages/admin/src/components/settings/SeoSettings.tsx:159
 #: packages/admin/src/components/settings/SocialSettings.tsx:67
-#: packages/admin/src/components/settings/SocialSettings.tsx:111
-#: packages/admin/src/components/settings/SocialSettings.tsx:112
+#: packages/admin/src/components/settings/SocialSettings.tsx:121
+#: packages/admin/src/components/settings/SocialSettings.tsx:122
 #: packages/admin/src/components/settings/TransferSettings.tsx:85
 #: packages/admin/src/components/TaxonomySidebar.tsx:712
 #: packages/admin/src/components/TaxonomySidebar.tsx:875
@@ -2231,10 +2231,10 @@ msgstr "Một loại khoá kỹ thuật số được mã hoá dùng để mở 
 #: packages/admin/src/router.tsx:2023
 #: packages/admin/src/router.tsx:2110
 #: packages/admin/src/router.tsx:2142
-#: packages/admin/src/router.tsx:3125
-#: packages/admin/src/router.tsx:3161
-#: packages/admin/src/router.tsx:3696
-#: packages/admin/src/router.tsx:3890
+#: packages/admin/src/router.tsx:3134
+#: packages/admin/src/router.tsx:3170
+#: packages/admin/src/router.tsx:3710
+#: packages/admin/src/router.tsx:3905
 #: packages/admin/src/routes/byline-schema.tsx:143
 msgid "An error occurred"
 msgstr "Đã xảy ra lỗi"
@@ -2337,7 +2337,7 @@ msgstr ""
 #: packages/admin/src/components/Settings.tsx:109
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:210
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:351
-#: packages/admin/src/router.tsx:3277
+#: packages/admin/src/router.tsx:3286
 msgid "API Tokens"
 msgstr "Token API"
 
@@ -2427,7 +2427,7 @@ msgid "Are you sure you want to delete \"{0}\"? No stored values reference this 
 msgstr "Bạn có chắc muốn xoá \"{0}\"? Không có giá trị đã lưu nào tham chiếu trường này."
 
 #. placeholder {0}: deleteTarget.label
-#: packages/admin/src/components/ContentTypeList.tsx:268
+#: packages/admin/src/components/ContentTypeList.tsx:304
 msgid "Are you sure you want to delete \"{0}\"? This will also delete all content in this collection."
 msgstr "Bạn có chắc muốn xoá \"{0}\"? Thao tác này cũng sẽ xoá toàn bộ nội dung trong bộ sưu tập này."
 
@@ -2490,7 +2490,7 @@ msgid "Attribution"
 msgstr "Liên kết tài khoản"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:98
-#: packages/admin/src/components/MediaLibrary.tsx:924
+#: packages/admin/src/components/MediaLibrary.tsx:948
 #: packages/admin/src/components/MediaPickerModal.tsx:408
 msgid "Audio"
 msgstr "Âm thanh"
@@ -2596,13 +2596,13 @@ msgstr "Tự động tạo từ tiêu đề. Bạn có thể đổi."
 msgid "Automatic"
 msgstr "Tự động"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:219
-#: packages/admin/src/components/settings/BackupSettings.tsx:275
+#: packages/admin/src/components/settings/BackupSettings.tsx:228
+#: packages/admin/src/components/settings/BackupSettings.tsx:284
 msgid "Automatic Backups"
 msgstr "Sao lưu tự động"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:276
-#: packages/admin/src/components/settings/BackupSettings.tsx:294
+#: packages/admin/src/components/settings/BackupSettings.tsx:285
+#: packages/admin/src/components/settings/BackupSettings.tsx:303
 msgid "Automatic backups need a storage backend (R2, S3, or local storage). Configure storage in your EmDash config to enable them."
 msgstr "Sao lưu tự động cần có nơi lưu trữ (R2, S3 hoặc lưu trữ cục bộ). Hãy cấu hình lưu trữ trong cấu hình EmDash để bật."
 
@@ -2678,7 +2678,7 @@ msgstr "Quay lại sửa."
 msgid "Back to login"
 msgstr "Quay lại đăng nhập"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1036
+#: packages/admin/src/components/MediaLibrary.tsx:1060
 msgid "Back to Main library"
 msgstr "Quay lại Thư viện chính"
 
@@ -2692,11 +2692,11 @@ msgstr "Quay lại cửa hàng"
 msgid "Back to Themes"
 msgstr "Quay lại giao diện"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:229
+#: packages/admin/src/components/settings/BackupSettings.tsx:238
 msgid "Back up now"
 msgstr "Sao lưu ngay"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:229
+#: packages/admin/src/components/settings/BackupSettings.tsx:238
 msgid "Backing up..."
 msgstr "Đang sao lưu..."
 
@@ -2711,11 +2711,11 @@ msgstr "Đã lưu cài đặt sao lưu"
 
 #: packages/admin/src/components/Settings.tsx:126
 #: packages/admin/src/components/settings/BackupSettings.tsx:144
-#: packages/admin/src/router.tsx:3304
+#: packages/admin/src/router.tsx:3313
 msgid "Backups"
 msgstr "Sao lưu"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:253
+#: packages/admin/src/components/settings/BackupSettings.tsx:262
 msgid "Backups to keep"
 msgstr "Số bản sao lưu cần giữ"
 
@@ -2743,7 +2743,7 @@ msgstr "Trước khi bạn tiếp tục:"
 msgid "Between {min} and {max}"
 msgstr "Từ {min} đến {max}"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:253
+#: packages/admin/src/components/settings/SeoSettings.tsx:252
 msgid "Bing Verification"
 msgstr "Xác minh Bing"
 
@@ -2843,7 +2843,7 @@ msgstr "Chọn tệp"
 msgid "Browse files to upload"
 msgstr "Chọn tệp để tải lên"
 
-#: packages/admin/src/components/PluginManager.tsx:76
+#: packages/admin/src/components/PluginManager.tsx:77
 msgid "Browse the <0>registry</0> to install plugins."
 msgstr "Duyệt <0>kho</0> để cài đặt plugin."
 
@@ -2913,7 +2913,7 @@ msgid "Byline schema"
 msgstr "Thông tin tác giả"
 
 #: packages/admin/src/components/Sidebar.tsx:584
-#: packages/admin/src/router.tsx:3633
+#: packages/admin/src/router.tsx:3642
 msgid "Byline Schema"
 msgstr "Thông tin tác giả"
 
@@ -2928,7 +2928,7 @@ msgstr "Đã cập nhật tác giả"
 #: packages/admin/src/components/settings/transfer/labels.ts:79
 #: packages/admin/src/components/Sidebar.tsx:550
 #: packages/admin/src/lib/editor-sections.ts:34
-#: packages/admin/src/router.tsx:3622
+#: packages/admin/src/router.tsx:3631
 #: packages/admin/src/routes/bylines.tsx:302
 msgid "Bylines"
 msgstr "Tác giả"
@@ -2978,7 +2978,7 @@ msgstr ""
 #: packages/admin/src/components/BylineFieldEditor.tsx:446
 #: packages/admin/src/components/BylineFormDialog.tsx:556
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:343
-#: packages/admin/src/components/ConfirmDialog.tsx:163
+#: packages/admin/src/components/ConfirmDialog.tsx:164
 #: packages/admin/src/components/ContentPickerModal.tsx:390
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:608
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:827
@@ -2991,7 +2991,7 @@ msgstr ""
 #: packages/admin/src/components/FieldEditor.tsx:1825
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
-#: packages/admin/src/components/MediaPickerModal.tsx:1647
+#: packages/admin/src/components/MediaPickerModal.tsx:1650
 #: packages/admin/src/components/MenuEditor.tsx:565
 #: packages/admin/src/components/MenuEditor.tsx:664
 #: packages/admin/src/components/MenuEditor.tsx:895
@@ -3063,7 +3063,7 @@ msgstr "Không thể xoá mẫu của giao diện"
 msgid "Canonical URL"
 msgstr "URL chuẩn"
 
-#: packages/admin/src/components/PluginManager.tsx:607
+#: packages/admin/src/components/PluginManager.tsx:620
 msgid "Capabilities"
 msgstr "Quyền hạn"
 
@@ -3129,11 +3129,11 @@ msgid "Change <0>{0}</0> from <1>{1}</1> to <2>{2}</2>? They will lose access to
 msgstr "Đổi vai trò của <0>{0}</0> từ <1>{1}</1> sang <2>{2}</2>? Họ sẽ mất quyền truy cập các tính năng cấp cao hơn."
 
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:145
-#: packages/admin/src/components/settings/GeneralSettings.tsx:393
+#: packages/admin/src/components/settings/GeneralSettings.tsx:392
 msgid "Change domain"
 msgstr "Đổi tên miền"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:529
+#: packages/admin/src/components/settings/GeneralSettings.tsx:528
 msgid "Change Favicon"
 msgstr "Đổi favicon"
 
@@ -3141,11 +3141,11 @@ msgstr "Đổi favicon"
 msgid "Change how bylines fill in this detail."
 msgstr "Thay đổi cách tác giả điền chi tiết này."
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:213
+#: packages/admin/src/components/settings/SeoSettings.tsx:212
 msgid "Change Image"
 msgstr "Đổi ảnh"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:469
+#: packages/admin/src/components/settings/GeneralSettings.tsx:468
 msgid "Change Logo"
 msgstr "Đổi logo"
 
@@ -3257,7 +3257,7 @@ msgstr "Thay đổi trong phiên bản này"
 msgid "Changes were saved, but cached pages may still show old {pluralLower}. Retry the cache refresh."
 msgstr "Các thay đổi đã được lưu, nhưng bộ nhớ đệm có thể vẫn hiển thị {pluralLower} cũ. Hãy thử làm mới lại bộ nhớ đệm."
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:177
+#: packages/admin/src/components/settings/SeoSettings.tsx:176
 msgid "Character between page title and site name (e.g., \"My Post | My Site\")"
 msgstr "Ký tự giữa tiêu đề trang và tên trang web (VD: \"Bài viết của tôi | Trang của tôi\")"
 
@@ -3265,7 +3265,7 @@ msgstr "Ký tự giữa tiêu đề trang và tên trang web (VD: \"Bài viết 
 msgid "Check and switch"
 msgstr "Kiểm tra và chuyển"
 
-#: packages/admin/src/components/PluginManager.tsx:218
+#: packages/admin/src/components/PluginManager.tsx:200
 msgid "Check for updates"
 msgstr "Kiểm tra bản cập nhật"
 
@@ -3393,7 +3393,7 @@ msgstr "Chọn một tệp từ thư viện hoặc tải lên tệp mới."
 msgid "Choose a non-empty {0} image."
 msgstr "Vui lòng chọn ảnh {0} có dữ liệu hợp lệ."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:595
+#: packages/admin/src/components/settings/GeneralSettings.tsx:594
 msgid "Choose a recognized timezone for reliable date display."
 msgstr "Chọn một múi giờ hợp lệ để đảm bảo ngày tháng hiển thị chính xác và đồng nhất."
 
@@ -3434,7 +3434,7 @@ msgstr "Chọn ít nhất một loại khối."
 msgid "Choose bylines"
 msgstr "Chọn tác giả"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1149
+#: packages/admin/src/components/MediaPickerModal.tsx:1159
 msgid "Choose files to upload"
 msgstr "Chọn tệp để tải lên"
 
@@ -3520,7 +3520,7 @@ msgstr "Xoá mục đã hoàn tất"
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
 #: packages/admin/src/components/ContentList.tsx:1183
-#: packages/admin/src/components/MediaLibrary.tsx:1021
+#: packages/admin/src/components/MediaLibrary.tsx:1045
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
 #: packages/admin/src/routes/bylines.tsx:472
@@ -3531,8 +3531,8 @@ msgstr "Xoá bộ lọc"
 msgid "Clear formatting"
 msgstr "Xoá định dạng"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1021
-#: packages/admin/src/components/MediaLibrary.tsx:1061
+#: packages/admin/src/components/MediaLibrary.tsx:1045
+#: packages/admin/src/components/MediaLibrary.tsx:1085
 #: packages/admin/src/components/TaxonomyManager.tsx:1349
 msgid "Clear search"
 msgstr "Xoá tìm kiếm"
@@ -3593,8 +3593,8 @@ msgstr ""
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:466
 #: packages/admin/src/components/MediaDetailPanel.tsx:1136
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
-#: packages/admin/src/components/MediaPickerModal.tsx:1052
-#: packages/admin/src/components/MediaPickerModal.tsx:1059
+#: packages/admin/src/components/MediaPickerModal.tsx:1062
+#: packages/admin/src/components/MediaPickerModal.tsx:1069
 #: packages/admin/src/components/MediaUploadDialog.tsx:240
 #: packages/admin/src/components/SectionPickerModal.tsx:61
 #: packages/admin/src/components/SectionPickerModal.tsx:67
@@ -3633,9 +3633,9 @@ msgstr "Đóng cài đặt"
 msgid "Cloudflare's bot protection answered with a challenge page, so EmDash can't reach the EmDash Exporter API. Allow requests to /wp-json/emdash/v1/ (and ?rest_route=/emdash/v1/ on sites without pretty permalinks), for example with a WAF custom rule that skips bot protection, or pause bot protection during the migration, then try again."
 msgstr "Cơ chế chống bot của Cloudflare đã chặn và trả về trang xác minh (challenge page), khiến EmDash không thể truy cập EmDash Exporter API. Vui lòng cho phép các yêu cầu gửi tới /wp-json/emdash/v1/ (và ?rest_route=/emdash/v1/ đối với trang web chưa bật đường dẫn tĩnh), ví dụ bằng cách tạo quy tắc WAF tuỳ chỉnh để bỏ qua chống bot, hoặc tạm dừng tính năng chống bot trong quá trình chuyển dữ liệu, sau đó thử lại."
 
-#: packages/admin/src/components/ContentTypeList.tsx:411
+#: packages/admin/src/components/ContentTypeList.tsx:516
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:41
-#: packages/admin/src/components/Redirects.tsx:836
+#: packages/admin/src/components/Redirects.tsx:842
 msgid "Code"
 msgstr "Mã"
 
@@ -3653,8 +3653,8 @@ msgstr "Thao tác khối mã"
 msgid "Collapse all"
 msgstr "Thu gọn tất cả"
 
-#: packages/admin/src/components/PluginManager.tsx:590
-#: packages/admin/src/components/PluginManager.tsx:595
+#: packages/admin/src/components/PluginManager.tsx:603
+#: packages/admin/src/components/PluginManager.tsx:608
 msgid "Collapse details"
 msgstr "Thu gọn chi tiết"
 
@@ -3831,7 +3831,7 @@ msgstr ""
 #: packages/admin/src/components/settings/transfer/labels.ts:34
 #: packages/admin/src/components/settings/transfer/labels.ts:88
 #: packages/admin/src/components/Sidebar.tsx:514
-#: packages/admin/src/router.tsx:3050
+#: packages/admin/src/router.tsx:3059
 msgid "Comments"
 msgstr "Bình luận"
 
@@ -3964,7 +3964,7 @@ msgstr "nội dung"
 #: packages/admin/src/components/AdminCommandPalette.tsx:402
 #: packages/admin/src/components/comments/CommentDetail.tsx:106
 #: packages/admin/src/components/comments/CommentInbox.tsx:359
-#: packages/admin/src/components/Dashboard.tsx:634
+#: packages/admin/src/components/Dashboard.tsx:664
 #: packages/admin/src/components/SectionEditor.tsx:197
 #: packages/admin/src/components/Sidebar.tsx:459
 #: packages/admin/src/components/Widgets.tsx:986
@@ -4051,9 +4051,9 @@ msgid "Content types"
 msgstr "Loại nội dung"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:197
-#: packages/admin/src/components/ContentTypeList.tsx:148
+#: packages/admin/src/components/ContentTypeList.tsx:174
 #: packages/admin/src/components/Sidebar.tsx:580
-#: packages/admin/src/router.tsx:3641
+#: packages/admin/src/router.tsx:3650
 msgid "Content Types"
 msgstr "Loại nội dung"
 
@@ -4093,7 +4093,7 @@ msgstr "Tiếp tục nhập"
 msgid "Continue numbering"
 msgstr "Tiếp tục đánh số"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:410
+#: packages/admin/src/components/settings/GeneralSettings.tsx:409
 msgid "Continue on {handoverHost}"
 msgstr "Tiếp tục trên {handoverHost}"
 
@@ -4216,15 +4216,15 @@ msgstr "Không thể chèn mẫu"
 msgid "Could not load {pluralLower}."
 msgstr "Không thể tải {pluralLower}."
 
-#: packages/admin/src/components/Dashboard.tsx:396
+#: packages/admin/src/components/Dashboard.tsx:401
 msgid "Could not load dashboard data"
 msgstr "Không thể tải dữ liệu trang quản trị"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:691
+#: packages/admin/src/components/MediaPickerModal.tsx:701
 msgid "Could not load image from URL"
 msgstr "Không thể tải ảnh từ URL"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1446
+#: packages/admin/src/components/MediaPickerModal.tsx:1449
 msgid "Could not load media."
 msgstr "Không thể tải thư viện."
 
@@ -4236,7 +4236,7 @@ msgstr "Không thể tải lịch"
 msgid "Could not load this entry's details."
 msgstr "Không thể tải chi tiết của mục này."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1257
+#: packages/admin/src/components/MediaPickerModal.tsx:1267
 msgid "Could not load this folder."
 msgstr "Không thể tải thư mục này."
 
@@ -4345,7 +4345,7 @@ msgstr "Không tải được các thanh bên của bạn"
 msgid "Couldn't map \"{draft}\" to a MIME type. Type the MIME directly."
 msgstr "Không thể ánh xạ \"{draft}\" sang loại MIME. Hãy nhập trực tiếp MIME."
 
-#: packages/admin/src/components/MediaLibrary.tsx:619
+#: packages/admin/src/components/MediaLibrary.tsx:643
 msgid "Couldn’t move file"
 msgstr "Không thể di chuyển tệp"
 
@@ -4514,7 +4514,7 @@ msgstr "Tạo chuyển hướng cho {0}"
 msgid "Create redirect for this path"
 msgstr "Tạo chuyển hướng cho đường dẫn này"
 
-#: packages/admin/src/components/Redirects.tsx:814
+#: packages/admin/src/components/Redirects.tsx:820
 msgid "Create redirect rules to manage URL changes."
 msgstr "Tạo quy tắc chuyển hướng để quản lý các thay đổi URL."
 
@@ -4562,7 +4562,7 @@ msgstr "Tạo khu vực tiện ích"
 msgid "Create your account"
 msgstr "Tạo tài khoản của bạn"
 
-#: packages/admin/src/components/ContentTypeList.tsx:238
+#: packages/admin/src/components/ContentTypeList.tsx:274
 msgid "Create your first content type"
 msgstr "Tạo loại nội dung đầu tiên của bạn"
 
@@ -4667,7 +4667,7 @@ msgid "Crop selection. Use the Arrow keys to move it."
 msgstr "Vùng cắt. Dùng các phím mũi tên để di chuyển."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:773
-#: packages/admin/src/components/MediaLibrary.tsx:1295
+#: packages/admin/src/components/MediaLibrary.tsx:1314
 msgid "Cropped copy created."
 msgstr "Đã tạo bản sao đã cắt."
 
@@ -4716,7 +4716,7 @@ msgstr "Tuỳ chỉnh"
 msgid "Custom Fields"
 msgstr "Trường tuỳ chỉnh"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:269
+#: packages/admin/src/components/settings/SeoSettings.tsx:268
 msgid "Custom robots.txt content. Leave empty to use the default."
 msgstr "Nội dung robots.txt tuỳ chỉnh. Để trống để dùng mặc định."
 
@@ -4733,7 +4733,7 @@ msgstr "Phân loại tuỳ chỉnh"
 msgid "Customize sidebar"
 msgstr "Tuỳ chỉnh thanh bên"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:238
+#: packages/admin/src/components/settings/BackupSettings.tsx:247
 msgid "Daily automatic backups"
 msgstr "Sao lưu tự động hằng ngày"
 
@@ -4744,8 +4744,9 @@ msgid "Dark mode variant"
 msgstr "Biến thể chế độ tối"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:135
-#: packages/admin/src/components/ContentTypeList.tsx:413
-#: packages/admin/src/components/Dashboard.tsx:81
+#: packages/admin/src/components/ContentTypeList.tsx:463
+#: packages/admin/src/components/ContentTypeList.tsx:518
+#: packages/admin/src/components/Dashboard.tsx:83
 #: packages/admin/src/components/Shell.tsx:91
 #: packages/admin/src/components/Sidebar.tsx:476
 #: packages/admin/src/router.tsx:592
@@ -4779,7 +4780,7 @@ msgstr "Nguồn cột ngày"
 msgid "Date field to filter on"
 msgstr "Trường ngày dùng để lọc"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:574
+#: packages/admin/src/components/settings/GeneralSettings.tsx:573
 msgid "Date Format"
 msgstr "Định dạng ngày tháng"
 
@@ -4813,12 +4814,12 @@ msgstr "Vai trò mặc định"
 msgid "Default role:"
 msgstr "Vai trò mặc định:"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:191
+#: packages/admin/src/components/settings/SeoSettings.tsx:190
 msgid "Default social image"
 msgstr "Ảnh chia sẻ mặc định"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:46
-#: packages/admin/src/components/settings/SeoSettings.tsx:182
+#: packages/admin/src/components/settings/SeoSettings.tsx:181
 msgid "Default Social Image"
 msgstr "Ảnh chia sẻ mặc định"
 
@@ -4834,7 +4835,7 @@ msgstr "Định nghĩa các trường tuỳ chỉnh lưu trên mọi tác giả 
 msgid "Define how content types link to each other"
 msgstr "Xác định cách các loại nội dung liên kết với nhau"
 
-#: packages/admin/src/components/ContentTypeList.tsx:151
+#: packages/admin/src/components/ContentTypeList.tsx:177
 msgid "Define the structure of your content"
 msgstr "Xác định cấu trúc nội dung của bạn"
 
@@ -4848,8 +4849,8 @@ msgstr "Khai báo trong mã"
 #: packages/admin/src/components/comments/CommentInbox.tsx:463
 #: packages/admin/src/components/comments/CommentInbox.tsx:489
 #: packages/admin/src/components/ContentTypeEditor.tsx:908
-#: packages/admin/src/components/ContentTypeList.tsx:271
-#: packages/admin/src/components/ContentTypeList.tsx:398
+#: packages/admin/src/components/ContentTypeList.tsx:307
+#: packages/admin/src/components/ContentTypeList.tsx:431
 #: packages/admin/src/components/editor/BlockMenu.tsx:244
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:392
 #: packages/admin/src/components/editorial/MarginComments.tsx:988
@@ -4862,12 +4863,12 @@ msgstr "Khai báo trong mã"
 #: packages/admin/src/components/MenuEditor.tsx:809
 #: packages/admin/src/components/MenuList.tsx:291
 #: packages/admin/src/components/Redirects.tsx:539
-#: packages/admin/src/components/Redirects.tsx:902
+#: packages/admin/src/components/Redirects.tsx:908
 #: packages/admin/src/components/RelationDeleteDialog.tsx:40
 #: packages/admin/src/components/RelationList.tsx:239
 #: packages/admin/src/components/RowMenuItems.tsx:106
 #: packages/admin/src/components/Sections.tsx:423
-#: packages/admin/src/components/settings/BackupSettings.tsx:369
+#: packages/admin/src/components/settings/BackupSettings.tsx:378
 #: packages/admin/src/components/TaxonomyManager.tsx:448
 #: packages/admin/src/components/TaxonomyManager.tsx:1414
 #: packages/admin/src/components/TaxonomyManager.tsx:1430
@@ -4891,12 +4892,12 @@ msgstr "Xoá “{0}”?"
 #. placeholder {0}: archive.name
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
-#: packages/admin/src/components/ContentTypeList.tsx:395
+#: packages/admin/src/components/ContentTypeList.tsx:428
 #: packages/admin/src/components/RelationList.tsx:236
 #: packages/admin/src/components/RelationsPanel.tsx:212
 #: packages/admin/src/components/Sections.tsx:539
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:343
-#: packages/admin/src/components/settings/BackupSettings.tsx:329
+#: packages/admin/src/components/settings/BackupSettings.tsx:338
 #: packages/admin/src/components/TaxonomyManager.tsx:445
 #: packages/admin/src/components/Widgets.tsx:889
 #: packages/admin/src/routes/byline-schema.tsx:451
@@ -4929,7 +4930,7 @@ msgstr "Xoá {0}?"
 msgid "Delete {confirmName}?"
 msgstr "Xoá {confirmName}?"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:367
+#: packages/admin/src/components/settings/BackupSettings.tsx:376
 msgid "Delete backup?"
 msgstr "Xoá bản sao lưu?"
 
@@ -4970,7 +4971,7 @@ msgstr ""
 msgid "Delete Comment?"
 msgstr "Xoá bình luận?"
 
-#: packages/admin/src/components/ContentTypeList.tsx:265
+#: packages/admin/src/components/ContentTypeList.tsx:301
 msgid "Delete Content Type?"
 msgstr "Xoá loại nội dung?"
 
@@ -5030,7 +5031,7 @@ msgstr "Xoá vĩnh viễn?"
 msgid "Delete redirect {0}"
 msgstr "Xoá chuyển hướng {0}"
 
-#: packages/admin/src/components/Redirects.tsx:900
+#: packages/admin/src/components/Redirects.tsx:906
 msgid "Delete Redirect?"
 msgstr "Xoá chuyển hướng?"
 
@@ -5114,7 +5115,7 @@ msgstr "Việc xoá \"{0}\" cũng sẽ xoá {1, plural, one {# giá trị đã l
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
 #: packages/admin/src/components/ContentList.tsx:1862
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
-#: packages/admin/src/components/ContentTypeList.tsx:272
+#: packages/admin/src/components/ContentTypeList.tsx:308
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
 #: packages/admin/src/components/editorial/MarginComments.tsx:1006
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
@@ -5122,10 +5123,10 @@ msgstr "Việc xoá \"{0}\" cũng sẽ xoá {1, plural, one {# giá trị đã l
 #: packages/admin/src/components/MediaFolderDialog.tsx:219
 #: packages/admin/src/components/MenuEditor.tsx:810
 #: packages/admin/src/components/MenuList.tsx:292
-#: packages/admin/src/components/Redirects.tsx:903
+#: packages/admin/src/components/Redirects.tsx:909
 #: packages/admin/src/components/RelationDeleteDialog.tsx:41
 #: packages/admin/src/components/Sections.tsx:424
-#: packages/admin/src/components/settings/BackupSettings.tsx:370
+#: packages/admin/src/components/settings/BackupSettings.tsx:379
 #: packages/admin/src/components/TaxonomyManager.tsx:1415
 #: packages/admin/src/components/TaxonomyManager.tsx:1431
 #: packages/admin/src/components/Widgets.tsx:794
@@ -5213,7 +5214,7 @@ msgstr "Mô tả"
 msgid "Description (optional)"
 msgstr "Mô tả (không bắt buộc)"
 
-#: packages/admin/src/components/Redirects.tsx:827
+#: packages/admin/src/components/Redirects.tsx:833
 msgid "Destination"
 msgstr "Đích đến"
 
@@ -5222,7 +5223,7 @@ msgid "Destination path"
 msgstr "Đường dẫn đích"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:309
-#: packages/admin/src/components/PluginManager.tsx:652
+#: packages/admin/src/components/PluginManager.tsx:665
 msgid "Destructive"
 msgstr "Nguy cơ mất dữ liệu"
 
@@ -5271,11 +5272,11 @@ msgstr "Kích thước:"
 msgid "Disable"
 msgstr "Tắt"
 
-#: packages/admin/src/components/PluginManager.tsx:583
+#: packages/admin/src/components/PluginManager.tsx:596
 msgid "Disable plugin"
 msgstr "Tắt plugin"
 
-#: packages/admin/src/components/PluginManager.tsx:642
+#: packages/admin/src/components/PluginManager.tsx:655
 msgid "Disable plugin MCP tools"
 msgstr "Tắt công cụ MCP của plugin"
 
@@ -5292,14 +5293,14 @@ msgstr "Tắt tài khoản"
 msgid "Disable User?"
 msgstr "Tắt tài khoản?"
 
-#: packages/admin/src/components/PluginManager.tsx:475
+#: packages/admin/src/components/PluginManager.tsx:488
 #: packages/admin/src/components/Redirects.tsx:722
 #: packages/admin/src/components/users/UserDetail.tsx:205
 #: packages/admin/src/components/users/UserList.tsx:179
 msgid "Disabled"
 msgstr "Đã tắt"
 
-#: packages/admin/src/components/PluginManager.tsx:704
+#: packages/admin/src/components/PluginManager.tsx:717
 msgid "Disabled:"
 msgstr "Đã tắt:"
 
@@ -5312,8 +5313,8 @@ msgstr "Tắt <0>{0}</0> sẽ khiến họ không thể đăng nhập cho đến
 msgid "Disabling..."
 msgstr "Đang tắt..."
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:274
-#: packages/admin/src/components/settings/SeoSettings.tsx:284
+#: packages/admin/src/components/settings/SeoSettings.tsx:273
+#: packages/admin/src/components/settings/SeoSettings.tsx:283
 msgid "Disallow AI training"
 msgstr "Không cho phép huấn luyện AI"
 
@@ -5340,7 +5341,7 @@ msgid "Discarding..."
 msgstr "Đang huỷ..."
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:76
-#: packages/admin/src/components/Dashboard.tsx:279
+#: packages/admin/src/components/Dashboard.tsx:284
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:543
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:282
@@ -5352,7 +5353,7 @@ msgstr "Bỏ qua"
 msgid "Dismiss completed {0}"
 msgstr "Bỏ qua mục đã hoàn tất {0}"
 
-#: packages/admin/src/components/Dashboard.tsx:380
+#: packages/admin/src/components/Dashboard.tsx:385
 msgid "Dismiss import suggestion"
 msgstr "Bỏ qua gợi ý nhập"
 
@@ -5419,7 +5420,7 @@ msgid "Document"
 msgstr "Tài liệu"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:95
-#: packages/admin/src/components/MediaLibrary.tsx:925
+#: packages/admin/src/components/MediaLibrary.tsx:949
 #: packages/admin/src/components/MediaPickerModal.tsx:409
 msgid "Documents"
 msgstr "Tài liệu"
@@ -5466,11 +5467,11 @@ msgid "Down arrow"
 msgstr "Mũi tên xuống"
 
 #. placeholder {0}: archive.name
-#: packages/admin/src/components/settings/BackupSettings.tsx:321
+#: packages/admin/src/components/settings/BackupSettings.tsx:330
 msgid "Download {0}"
 msgstr "Tải về {0}"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:192
+#: packages/admin/src/components/settings/BackupSettings.tsx:201
 msgid "Download a complete backup of your site: all content (including drafts and trash), collections, taxonomies, menus, widgets, media metadata, and site settings. User accounts and secrets are never included."
 msgstr "Tải về bản sao lưu đầy đủ của trang web: toàn bộ nội dung (gồm nháp và thùng rác), bộ sưu tập, phân loại, menu, tiện ích, siêu dữ liệu thư viện và cài đặt trang web. Tài khoản và bí mật không bao giờ được đưa vào."
 
@@ -5482,11 +5483,11 @@ msgstr "Tải về bản sao lưu của toàn bộ trang web, bao gồm bản nh
 msgid "Download as one file"
 msgstr "Tải về dưới dạng một tệp"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:196
+#: packages/admin/src/components/settings/BackupSettings.tsx:205
 msgid "Download backup"
 msgstr "Tải về bản sao lưu"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:188
+#: packages/admin/src/components/settings/BackupSettings.tsx:197
 msgid "Download Backup"
 msgstr "Tải về bản sao lưu"
 
@@ -5552,7 +5553,7 @@ msgid "draft, published, or archived"
 msgstr "nháp, đã xuất bản hoặc đã lưu trữ"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:93
-#: packages/admin/src/components/Dashboard.tsx:666
+#: packages/admin/src/components/Dashboard.tsx:696
 msgid "Drafts"
 msgstr "Nháp"
 
@@ -5583,7 +5584,7 @@ msgstr "Kéo để sắp xếp lại"
 msgid "Drag to reorder {0}"
 msgstr "Kéo để sắp xếp lại {0}"
 
-#: packages/admin/src/components/ContentTypeList.tsx:258
+#: packages/admin/src/components/ContentTypeList.tsx:294
 msgid "Drag to set the default order in the sidebar."
 msgstr ""
 
@@ -5607,7 +5608,7 @@ msgstr "Thả ảnh vào đây hoặc <0>chọn tệp</0>"
 msgid "Drop an image here or browse for {label}"
 msgstr "Thả ảnh vào đây hoặc chọn tệp cho {label}"
 
-#: packages/admin/src/components/MediaLibrary.tsx:764
+#: packages/admin/src/components/MediaLibrary.tsx:788
 msgid "Drop files to upload"
 msgstr "Thả tệp vào đây để tải lên"
 
@@ -5683,7 +5684,7 @@ msgid "Earliest saved version"
 msgstr "Phiên bản lưu cũ nhất"
 
 #: packages/admin/src/components/ContentList.tsx:1658
-#: packages/admin/src/components/ContentTypeList.tsx:387
+#: packages/admin/src/components/ContentTypeList.tsx:420
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
 #: packages/admin/src/components/editorial/MarginComments.tsx:1119
@@ -5703,7 +5704,7 @@ msgstr "Chỉnh sửa"
 #. placeholder {0}: block?.label || ""
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
-#: packages/admin/src/components/ContentTypeList.tsx:384
+#: packages/admin/src/components/ContentTypeList.tsx:417
 #: packages/admin/src/components/PortableTextEditor.tsx:1401
 #: packages/admin/src/components/RelationFormPanel.tsx:128
 #: packages/admin/src/components/RelationList.tsx:183
@@ -5743,7 +5744,7 @@ msgstr "Sửa {label}"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:462
 #: packages/admin/src/components/ImageFieldRenderer.tsx:525
 #: packages/admin/src/components/ImageFieldRenderer.tsx:593
-#: packages/admin/src/components/MediaPickerModal.tsx:1643
+#: packages/admin/src/components/MediaPickerModal.tsx:1646
 msgid "Edit asset"
 msgstr "Sửa tệp"
 
@@ -5770,8 +5771,8 @@ msgstr ""
 msgid "Edit content"
 msgstr "Sửa nội dung"
 
-#: packages/admin/src/router.tsx:3836
-#: packages/admin/src/router.tsx:3855
+#: packages/admin/src/router.tsx:3851
+#: packages/admin/src/router.tsx:3870
 msgid "Edit content type"
 msgstr "Sửa loại nội dung"
 
@@ -5792,8 +5793,8 @@ msgid "Edit folder"
 msgstr "Sửa thư mục"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:1376
-#: packages/admin/src/components/MediaLibrary.tsx:1439
+#: packages/admin/src/components/MediaLibrary.tsx:1395
+#: packages/admin/src/components/MediaLibrary.tsx:1461
 msgid "Edit folder {0}"
 msgstr "Sửa thư mục {0}"
 
@@ -5823,7 +5824,7 @@ msgid "Edit media alt text, captions, and focal points"
 msgstr "Sửa văn bản thay thế, chú thích và điểm lấy nét của tệp trong thư viện"
 
 #: packages/admin/src/components/MenuEditor.tsx:186
-#: packages/admin/src/router.tsx:3536
+#: packages/admin/src/router.tsx:3545
 msgid "Edit menu"
 msgstr "Sửa menu"
 
@@ -5854,7 +5855,7 @@ msgid "Edit role"
 msgstr "Sửa vai trò"
 
 #: packages/admin/src/components/SectionEditor.tsx:50
-#: packages/admin/src/router.tsx:3586
+#: packages/admin/src/router.tsx:3595
 msgid "Edit section"
 msgstr "Sửa mẫu"
 
@@ -5971,7 +5972,7 @@ msgstr "em1.…"
 #: packages/admin/src/components/Settings.tsx:120
 #: packages/admin/src/components/SignupPage.tsx:220
 #: packages/admin/src/components/users/UserDetail.tsx:158
-#: packages/admin/src/router.tsx:3291
+#: packages/admin/src/router.tsx:3300
 msgid "Email"
 msgstr "Email"
 
@@ -5981,11 +5982,11 @@ msgstr "Email"
 msgid "Email address"
 msgstr "Địa chỉ email"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:659
+#: packages/admin/src/components/settings/GeneralSettings.tsx:658
 msgid "Email all users?"
 msgstr "Gửi email cho tất cả tài khoản?"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:422
+#: packages/admin/src/components/settings/GeneralSettings.tsx:421
 msgid "Email every other user a link to the sign-in page at {siteHost}."
 msgstr "Gửi email thông báo liên kết đăng nhập tại {siteHost} đến các tài khoản khác."
 
@@ -6012,7 +6013,7 @@ msgstr "Nhà cung cấp email đang hoạt động"
 
 #: packages/admin/src/components/Settings.tsx:116
 #: packages/admin/src/components/settings/EmailSettings.tsx:181
-#: packages/admin/src/router.tsx:3290
+#: packages/admin/src/router.tsx:3299
 msgid "Email Settings"
 msgstr "Cài đặt email"
 
@@ -6020,7 +6021,7 @@ msgstr "Cài đặt email"
 msgid "Email settings saved"
 msgstr "Đã lưu cài đặt email"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:432
+#: packages/admin/src/components/settings/GeneralSettings.tsx:431
 msgid "Email users"
 msgstr "Gửi email cho tài khoản"
 
@@ -6142,11 +6143,11 @@ msgstr "Bật bình luận"
 msgid "Enable full-text search on this collection"
 msgstr "Bật tìm kiếm toàn văn cho bộ sưu tập này"
 
-#: packages/admin/src/components/PluginManager.tsx:583
+#: packages/admin/src/components/PluginManager.tsx:596
 msgid "Enable plugin"
 msgstr "Bật plugin"
 
-#: packages/admin/src/components/PluginManager.tsx:643
+#: packages/admin/src/components/PluginManager.tsx:656
 msgid "Enable plugin MCP tools"
 msgstr "Bật công cụ MCP của plugin"
 
@@ -6264,7 +6265,7 @@ msgstr "Hãy nhập một số."
 msgid "Enter a path that starts with a single /."
 msgstr "Nhập đường dẫn bắt đầu bằng một dấu /."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:599
+#: packages/admin/src/components/settings/GeneralSettings.tsx:598
 msgid "Enter a recognized timezone to save"
 msgstr "Nhập múi giờ hợp lệ để lưu"
 
@@ -6412,7 +6413,7 @@ msgstr "mục nguồn"
 #: packages/admin/src/components/MenuEditor.tsx:358
 #: packages/admin/src/components/SetupWizard.tsx:603
 #: packages/admin/src/components/TaxonomyManager.tsx:1127
-#: packages/admin/src/router.tsx:4176
+#: packages/admin/src/router.tsx:4191
 msgid "Error"
 msgstr "Lỗi"
 
@@ -6444,7 +6445,7 @@ msgstr "Esc"
 msgid "Every imported record and media file was read back and matched the package. Keep this receipt as a record of the transfer."
 msgstr "Toàn bộ bản ghi và tệp đa phương tiện đã nhập đều được đối soát và khớp hoàn toàn với gói dữ liệu. Vui lòng lưu lại biên nhận này để làm thông tin đối chiếu cho quá trình chuyển đổi."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:660
+#: packages/admin/src/components/settings/GeneralSettings.tsx:659
 msgid "Every other user with an active account gets an email saying the site is now at {siteHost}, with a link to sign in there. Passkeys from another address don't work at {siteHost}, so users sign in with an email link and add a new passkey."
 msgstr "Mọi tài khoản khác đang hoạt động sẽ nhận email báo trang web hiện ở {siteHost}, kèm liên kết đăng nhập tại đó. Khoá truy cập tạo ở địa chỉ khác không dùng được tại {siteHost}, nên các tài khoản sẽ đăng nhập bằng liên kết gửi qua email và thêm khoá truy cập mới."
 
@@ -6460,7 +6461,7 @@ msgstr "Mọi nơi đang dùng ảnh này sẽ được cập nhật sang phiên
 msgid "Every published release of this plugin has been withdrawn or could not be verified. Check back later, or contact the publisher."
 msgstr "Tất cả các bản phát hành của plugin này đều đã bị thu hồi hoặc không thể xác minh. Vui lòng thử lại sau, hoặc liên hệ với nhà phát hành."
 
-#: packages/admin/src/components/ContentTypeList.tsx:286
+#: packages/admin/src/components/ContentTypeList.tsx:322
 msgid "Every relationship this content type takes part in goes too:"
 msgstr "Mọi quan hệ mà loại nội dung này tham gia cũng bị xoá theo:"
 
@@ -6472,7 +6473,7 @@ msgstr "Mọi mục được hiển thị lại, theo thứ tự mặc định."
 msgid "Exact group name..."
 msgstr "Tên nhóm chính xác..."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:580
+#: packages/admin/src/components/settings/GeneralSettings.tsx:579
 msgid "Example: {pattern} → {preview}"
 msgstr "Ví dụ: {pattern} → {preview}"
 
@@ -6497,8 +6498,8 @@ msgstr "Đã tồn tại"
 msgid "Expand all"
 msgstr "Mở rộng tất cả"
 
-#: packages/admin/src/components/PluginManager.tsx:590
-#: packages/admin/src/components/PluginManager.tsx:595
+#: packages/admin/src/components/PluginManager.tsx:603
+#: packages/admin/src/components/PluginManager.tsx:608
 msgid "Expand details"
 msgstr "Mở rộng chi tiết"
 
@@ -6560,7 +6561,7 @@ msgstr "Đang xuất: {stage}"
 msgid "F#"
 msgstr "F#"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:158
+#: packages/admin/src/components/settings/SocialSettings.tsx:157
 msgid "Facebook"
 msgstr "Facebook"
 
@@ -6864,7 +6865,7 @@ msgstr "Không thể xoá khu vực tiện ích"
 msgid "Failed to deny request"
 msgstr "Không thể từ chối yêu cầu"
 
-#: packages/admin/src/components/PluginManager.tsx:167
+#: packages/admin/src/components/PluginManager.tsx:168
 #: packages/admin/src/lib/api/plugins.ts:161
 msgid "Failed to disable plugin"
 msgstr "Không thể tắt plugin"
@@ -6881,7 +6882,7 @@ msgstr "Không thể vô hiệu hoá tài khoản"
 msgid "Failed to discard draft"
 msgstr "Không thể bỏ bản nháp"
 
-#: packages/admin/src/components/Dashboard.tsx:309
+#: packages/admin/src/components/Dashboard.tsx:314
 #: packages/admin/src/lib/api/dashboard.ts:76
 msgid "Failed to dismiss scheduled publication rejection"
 msgstr "Không thể đóng thông báo từ chối xuất bản theo lịch"
@@ -6910,7 +6911,7 @@ msgstr ""
 msgid "Failed to email users"
 msgstr "Không thể gửi email cho các tài khoản"
 
-#: packages/admin/src/components/PluginManager.tsx:148
+#: packages/admin/src/components/PluginManager.tsx:149
 #: packages/admin/src/lib/api/plugins.ts:147
 msgid "Failed to enable plugin"
 msgstr "Không thể bật plugin"
@@ -6939,7 +6940,7 @@ msgstr "Không thể tải danh sách tên miền cho phép"
 msgid "Failed to fetch API tokens"
 msgstr "Không thể tải các token API"
 
-#: packages/admin/src/lib/api/client.ts:410
+#: packages/admin/src/lib/api/client.ts:411
 msgid "Failed to fetch auth mode"
 msgstr "Không thể tải chế độ xác thực"
 
@@ -7013,7 +7014,7 @@ msgstr "Không thể lấy các thuật ngữ của mục"
 msgid "Failed to fetch fields"
 msgstr "Không thể tải các trường"
 
-#: packages/admin/src/lib/api/client.ts:393
+#: packages/admin/src/lib/api/client.ts:394
 msgid "Failed to fetch manifest"
 msgstr "Không thể tải tệp kê khai"
 
@@ -7164,7 +7165,7 @@ msgstr "Không thể tải trạng thái cập nhật"
 #: packages/admin/src/lib/api/current-user.ts:30
 #: packages/admin/src/lib/api/users.ts:91
 #: packages/admin/src/lib/api/users.ts:96
-#: packages/admin/src/router.tsx:3071
+#: packages/admin/src/router.tsx:3080
 msgid "Failed to fetch user"
 msgstr "Không thể tải tài khoản"
 
@@ -7254,7 +7255,7 @@ msgstr "Không thể tải các tên miền được phép"
 msgid "Failed to load approval requests"
 msgstr "Không thể tải các yêu cầu phê duyệt"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:166
+#: packages/admin/src/components/settings/BackupSettings.tsx:176
 msgid "Failed to load backup settings"
 msgstr "Không thể tải cài đặt sao lưu"
 
@@ -7281,7 +7282,7 @@ msgstr "Không thể tải thông tin gói xuất dữ liệu (manifest)"
 msgid "Failed to load exports"
 msgstr "Không thể tải các lần xuất"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:675
+#: packages/admin/src/components/MediaPickerModal.tsx:685
 msgid "Failed to load image"
 msgstr "Không thể tải ảnh"
 
@@ -7319,7 +7320,7 @@ msgid "Failed to load plugin settings"
 msgstr "Không thể tải cài đặt plugin"
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/PluginManager.tsx:196
+#: packages/admin/src/components/PluginManager.tsx:236
 msgid "Failed to load plugins: {0}"
 msgstr "Không thể tải plugin: {0}"
 
@@ -7361,7 +7362,7 @@ msgid "Failed to lock the entry"
 msgstr "Không thể khoá mục này"
 
 #: packages/admin/src/lib/api/comments.ts:131
-#: packages/admin/src/router.tsx:3160
+#: packages/admin/src/router.tsx:3169
 msgid "Failed to perform bulk action"
 msgstr "Không thể thực hiện thao tác hàng loạt"
 
@@ -7392,7 +7393,7 @@ msgstr "Không thể xuất bản nội dung"
 msgid "Failed to read byline field usage"
 msgstr "Không thể tải thông tin sử dụng trường tác giả"
 
-#: packages/admin/src/router.tsx:3695
+#: packages/admin/src/router.tsx:3709
 msgid "Failed to register {slug}"
 msgstr "Không thể đăng ký {slug}"
 
@@ -7477,7 +7478,7 @@ msgstr "Không thể ghi lại các URL"
 #: packages/admin/src/components/ContentEditor.tsx:3791
 #: packages/admin/src/router.tsx:998
 #: packages/admin/src/router.tsx:1815
-#: packages/admin/src/router.tsx:3889
+#: packages/admin/src/router.tsx:3904
 msgid "Failed to save"
 msgstr "Không thể lưu"
 
@@ -7636,7 +7637,7 @@ msgstr "Không thể cập nhật menu"
 msgid "Failed to update menu item"
 msgstr "Không thể cập nhật mục menu"
 
-#: packages/admin/src/components/PluginManager.tsx:356
+#: packages/admin/src/components/PluginManager.tsx:369
 #: packages/admin/src/lib/api/marketplace.ts:373
 #: packages/admin/src/lib/api/registry.ts:878
 msgid "Failed to update plugin"
@@ -7666,7 +7667,7 @@ msgstr "Không thể cập nhật mẫu"
 msgid "Failed to update settings"
 msgstr "Không thể cập nhật cài đặt"
 
-#: packages/admin/src/router.tsx:3124
+#: packages/admin/src/router.tsx:3133
 msgid "Failed to update status"
 msgstr "Không thể cập nhật trạng thái"
 
@@ -7719,8 +7720,8 @@ msgid "FAQ"
 msgstr "Câu hỏi thường gặp"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:45
-#: packages/admin/src/components/settings/GeneralSettings.tsx:500
-#: packages/admin/src/components/settings/GeneralSettings.tsx:507
+#: packages/admin/src/components/settings/GeneralSettings.tsx:499
+#: packages/admin/src/components/settings/GeneralSettings.tsx:506
 msgid "Favicon"
 msgstr "Favicon"
 
@@ -7733,7 +7734,7 @@ msgid "Featured Images"
 msgstr "Ảnh tiêu biểu"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:634
-#: packages/admin/src/components/ContentTypeList.tsx:224
+#: packages/admin/src/components/ContentTypeList.tsx:250
 msgid "Features"
 msgstr "Tính năng"
 
@@ -7798,7 +7799,7 @@ msgstr "Tệp từ thư viện"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1444
 #: packages/admin/src/components/MediaDetailPanel.tsx:1449
-#: packages/admin/src/components/MediaLibrary.tsx:1145
+#: packages/admin/src/components/MediaLibrary.tsx:1171
 msgid "Filename"
 msgstr "Tên tệp"
 
@@ -7868,8 +7869,8 @@ msgstr "Lọc theo nguồn"
 msgid "Filter by status"
 msgstr "Lọc theo trạng thái"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
-#: packages/admin/src/components/MediaPickerModal.tsx:1332
+#: packages/admin/src/components/MediaLibrary.tsx:951
+#: packages/admin/src/components/MediaPickerModal.tsx:1342
 #: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by type"
 msgstr "Lọc theo loại"
@@ -7891,7 +7892,7 @@ msgid "Finish any current edits."
 msgstr "Hãy hoàn tất mọi thao tác sửa đang thực hiện."
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:109
-#: packages/admin/src/components/MediaPickerModal.tsx:1603
+#: packages/admin/src/components/MediaPickerModal.tsx:1606
 msgid "First page"
 msgstr "Trang đầu"
 
@@ -7936,8 +7937,8 @@ msgstr "Tiêu điểm"
 msgid "Focal point. Use arrow keys to move it."
 msgstr "Tiêu điểm. Dùng các phím mũi tên để di chuyển."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1251
-#: packages/admin/src/router.tsx:2981
+#: packages/admin/src/components/MediaPickerModal.tsx:1261
+#: packages/admin/src/router.tsx:2987
 msgid "Folder"
 msgstr "Thư mục"
 
@@ -7949,7 +7950,7 @@ msgstr "Đã xoá thư mục"
 msgid "Folder no longer exists"
 msgstr "Thư mục không còn tồn tại"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:504
+#: packages/admin/src/components/MediaPickerModal.tsx:514
 msgid "Folder no longer exists. Returned to the main library."
 msgstr "Thư mục không còn tồn tại. Đã quay về thư viện chính."
 
@@ -7965,15 +7966,15 @@ msgstr "Đã sửa thư mục"
 msgid "Folder unavailable"
 msgstr "Thư mục không khả dụng"
 
-#: packages/admin/src/components/MediaLibrary.tsx:954
-#: packages/admin/src/components/MediaPickerModal.tsx:1370
+#: packages/admin/src/components/MediaLibrary.tsx:978
+#: packages/admin/src/components/MediaPickerModal.tsx:1383
 msgid "Folders"
 msgstr "Thư mục"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1552
-#: packages/admin/src/components/MediaLibrary.tsx:964
-#: packages/admin/src/components/MediaLibrary.tsx:1469
-#: packages/admin/src/components/MediaPickerModal.tsx:1375
+#: packages/admin/src/components/MediaLibrary.tsx:988
+#: packages/admin/src/components/MediaLibrary.tsx:1491
+#: packages/admin/src/components/MediaPickerModal.tsx:1388
 msgid "Folders could not be loaded."
 msgstr "Không thể tải các thư mục."
 
@@ -8048,12 +8049,12 @@ msgid "Gallery settings"
 msgstr "Cài đặt thư viện ảnh"
 
 #: packages/admin/src/components/Settings.tsx:56
-#: packages/admin/src/router.tsx:3346
+#: packages/admin/src/router.tsx:3355
 msgid "General"
 msgstr "Tổng quan"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:307
-#: packages/admin/src/router.tsx:3345
+#: packages/admin/src/router.tsx:3354
 msgid "General Settings"
 msgstr "Cài đặt tổng quan"
 
@@ -8065,7 +8066,7 @@ msgstr "Thể loại"
 msgid "Get Started"
 msgstr "Bắt đầu"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:149
+#: packages/admin/src/components/settings/SocialSettings.tsx:148
 msgid "GitHub"
 msgstr "GitHub"
 
@@ -8102,7 +8103,7 @@ msgid "Go to block"
 msgstr ""
 
 #: packages/admin/src/components/WordPressImport.tsx:2527
-#: packages/admin/src/router.tsx:4196
+#: packages/admin/src/router.tsx:4211
 msgid "Go to Dashboard"
 msgstr "Chuyển đến trang quản trị"
 
@@ -8126,7 +8127,7 @@ msgstr "Thời điểm xuất bản"
 msgid "Goes live {countdown}"
 msgstr "Xuất bản {countdown}"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:244
+#: packages/admin/src/components/settings/SeoSettings.tsx:243
 msgid "Google Verification"
 msgstr "Xác minh Google"
 
@@ -8134,14 +8135,14 @@ msgstr "Xác minh Google"
 msgid "GraphQL"
 msgstr "GraphQL"
 
-#: packages/admin/src/components/MediaLibrary.tsx:882
-#: packages/admin/src/components/MediaPickerModal.tsx:1288
+#: packages/admin/src/components/MediaLibrary.tsx:906
+#: packages/admin/src/components/MediaPickerModal.tsx:1298
 msgid "Grid view"
 msgstr "Xem dạng lưới"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:583
 #: packages/admin/src/components/Redirects.tsx:495
-#: packages/admin/src/components/Redirects.tsx:831
+#: packages/admin/src/components/Redirects.tsx:837
 msgid "Group"
 msgstr "Nhóm"
 
@@ -8309,7 +8310,7 @@ msgid "Hierarchical (like categories, with parent/child relationships)"
 msgstr "Phân cấp (như chuyên mục, có quan hệ cha/con)"
 
 #: packages/admin/src/components/Redirects.tsx:356
-#: packages/admin/src/components/Redirects.tsx:839
+#: packages/admin/src/components/Redirects.tsx:845
 msgid "Hits"
 msgstr "Lượt truy cập"
 
@@ -8329,7 +8330,7 @@ msgstr "Trang chủ"
 msgid "Homepage"
 msgstr "Trang chủ"
 
-#: packages/admin/src/components/PluginManager.tsx:514
+#: packages/admin/src/components/PluginManager.tsx:527
 msgid "Hooks"
 msgstr "Hook"
 
@@ -8412,7 +8413,7 @@ msgstr "https://example.com hoặc /page"
 msgid "https://example.com/blog/my-post"
 msgstr "https://example.com/blog/my-post"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1176
+#: packages/admin/src/components/MediaPickerModal.tsx:1186
 msgid "https://example.com/image.jpg"
 msgstr "https://example.com/image.jpg"
 
@@ -8539,14 +8540,14 @@ msgstr "Ảnh hiển thị khi trang này được chia sẻ trên mạng xã h�
 msgid "Image upload failed. Try again."
 msgstr "Tải lên ảnh thất bại. Hãy thử lại."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1165
 #: packages/admin/src/components/MediaPickerModal.tsx:1175
+#: packages/admin/src/components/MediaPickerModal.tsx:1185
 msgid "Image URL"
 msgstr "URL ảnh"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:93
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:256
-#: packages/admin/src/components/MediaLibrary.tsx:922
+#: packages/admin/src/components/MediaLibrary.tsx:946
 #: packages/admin/src/components/MediaPickerModal.tsx:406
 msgid "Images"
 msgstr "Hình ảnh"
@@ -8571,7 +8572,7 @@ msgstr "Nhập"
 msgid "Import {0}"
 msgstr "Nhập {0}"
 
-#: packages/admin/src/components/Dashboard.tsx:372
+#: packages/admin/src/components/Dashboard.tsx:377
 msgid "Import a site package"
 msgstr "Nhập gói trang web"
 
@@ -8613,7 +8614,7 @@ msgid "Import failed"
 msgstr "Nhập thất bại"
 
 #: packages/admin/src/components/WordPressImport.tsx:746
-#: packages/admin/src/router.tsx:3521
+#: packages/admin/src/router.tsx:3530
 msgid "Import from WordPress"
 msgstr "Nhập từ WordPress"
 
@@ -8729,7 +8730,7 @@ msgstr "Không tương thích"
 msgid "Increase column width"
 msgstr "Tăng độ rộng cột"
 
-#: packages/admin/src/components/MediaLibrary.tsx:823
+#: packages/admin/src/components/MediaLibrary.tsx:847
 msgid "Index existing content and keep Used in results up to date."
 msgstr "Lập chỉ mục nội dung hiện có và luôn cập nhật kết quả 'Được dùng ở'."
 
@@ -8847,7 +8848,7 @@ msgstr "Chèn bảng"
 msgid "Insert video"
 msgstr "Chèn video"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:167
+#: packages/admin/src/components/settings/SocialSettings.tsx:166
 msgid "Instagram"
 msgstr "Instagram"
 
@@ -8880,11 +8881,11 @@ msgid "Installed"
 msgstr "Đã cài đặt"
 
 #. placeholder {0}: plugin.marketplaceVersion || plugin.version
-#: packages/admin/src/components/PluginManager.tsx:671
+#: packages/admin/src/components/PluginManager.tsx:684
 msgid "Installed from marketplace (v{0})"
 msgstr "Đã cài đặt từ cửa hàng (v{0})"
 
-#: packages/admin/src/components/PluginManager.tsx:692
+#: packages/admin/src/components/PluginManager.tsx:705
 msgid "Installed:"
 msgstr "Đã cài đặt:"
 
@@ -9177,7 +9178,7 @@ msgstr "Đề mục lớn"
 msgid "Last edited"
 msgstr "Sửa lần cuối"
 
-#: packages/admin/src/components/PluginManager.tsx:698
+#: packages/admin/src/components/PluginManager.tsx:711
 msgid "Last enabled:"
 msgstr "Lần bật gần nhất:"
 
@@ -9190,7 +9191,7 @@ msgid "Last Login"
 msgstr "Lần đăng nhập cuối"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:112
-#: packages/admin/src/components/MediaPickerModal.tsx:1606
+#: packages/admin/src/components/MediaPickerModal.tsx:1609
 msgid "Last page"
 msgstr "Trang cuối"
 
@@ -9224,11 +9225,11 @@ msgstr "Chưa tải các mục tiếp theo. Khoảng thời gian này có quá n
 msgid "Layout"
 msgstr "Bố cục"
 
-#: packages/admin/src/components/PluginManager.tsx:92
+#: packages/admin/src/components/PluginManager.tsx:93
 msgid "Learn how to install plugins in the <0>documentation<1/></0>."
 msgstr "Tìm hiểu cách cài đặt plugin trong <0>tài liệu<1/></0>."
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:354
+#: packages/admin/src/components/settings/BackupSettings.tsx:363
 msgid "Learn more"
 msgstr "Xem thêm"
 
@@ -9256,10 +9257,10 @@ msgstr "Rời đi mà không lưu?"
 msgid "Left"
 msgstr "Trái"
 
-#: packages/admin/src/components/MediaLibrary.tsx:318
-#: packages/admin/src/components/MediaLibrary.tsx:436
-#: packages/admin/src/components/MediaLibrary.tsx:724
-#: packages/admin/src/components/MediaLibrary.tsx:1261
+#: packages/admin/src/components/MediaLibrary.tsx:335
+#: packages/admin/src/components/MediaLibrary.tsx:453
+#: packages/admin/src/components/MediaLibrary.tsx:748
+#: packages/admin/src/components/MediaLibrary.tsx:1280
 #: packages/admin/src/components/MediaPickerModal.tsx:381
 #: packages/admin/src/components/MediaPickerModal.tsx:398
 msgid "Library"
@@ -9327,7 +9328,7 @@ msgstr "Bên được liên kết (số ít)"
 msgid "Linked user"
 msgstr "Tài khoản liên kết"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:176
+#: packages/admin/src/components/settings/SocialSettings.tsx:175
 msgid "LinkedIn"
 msgstr "LinkedIn"
 
@@ -9353,7 +9354,7 @@ msgid "Links from"
 msgstr "Liên kết từ"
 
 #. placeholder {0}: siteDomain.configuredUrl
-#: packages/admin/src/components/settings/GeneralSettings.tsx:379
+#: packages/admin/src/components/settings/GeneralSettings.tsx:378
 msgid "Links in emails and plugins use {0}, set by the deployment configuration."
 msgstr "Các liên kết trong email và plugin sử dụng {0}, được thiết lập cố định bởi cấu hình triển khai."
 
@@ -9378,8 +9379,8 @@ msgstr "Danh sách"
 msgid "List each option only once."
 msgstr "Mỗi lựa chọn chỉ liệt kê một lần."
 
-#: packages/admin/src/components/MediaLibrary.tsx:891
-#: packages/admin/src/components/MediaPickerModal.tsx:1298
+#: packages/admin/src/components/MediaLibrary.tsx:915
+#: packages/admin/src/components/MediaPickerModal.tsx:1308
 msgid "List view"
 msgstr "Xem dạng danh sách"
 
@@ -9402,7 +9403,7 @@ msgstr "Xem bản live"
 #: packages/admin/src/components/ContentPickerModal.tsx:378
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaUsedIn.tsx:248
-#: packages/admin/src/components/Redirects.tsx:867
+#: packages/admin/src/components/Redirects.tsx:873
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:134
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:170
@@ -9412,15 +9413,15 @@ msgstr "Tải thêm"
 
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:1016
-#: packages/admin/src/components/MediaLibrary.tsx:1254
+#: packages/admin/src/components/MediaLibrary.tsx:1273
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
 msgstr "Tải thêm"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1571
-#: packages/admin/src/components/MediaLibrary.tsx:994
-#: packages/admin/src/components/MediaLibrary.tsx:1194
-#: packages/admin/src/components/MediaPickerModal.tsx:1424
+#: packages/admin/src/components/MediaLibrary.tsx:1017
+#: packages/admin/src/components/MediaLibrary.tsx:1213
+#: packages/admin/src/components/MediaPickerModal.tsx:1427
 msgid "Load more folders"
 msgstr "Tải thêm thư mục"
 
@@ -9430,7 +9431,7 @@ msgstr "Tải bản xem trước"
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
 #: packages/admin/src/components/ContentEditor.tsx:3230
-#: packages/admin/src/router.tsx:4151
+#: packages/admin/src/router.tsx:4166
 msgid "Loading"
 msgstr "Đang tải"
 
@@ -9451,7 +9452,8 @@ msgstr "Đang tải các loại khối…"
 msgid "Loading byline fields…"
 msgstr "Đang tải các trường tác giả…"
 
-#: packages/admin/src/components/ContentTypeList.tsx:233
+#: packages/admin/src/components/ContentTypeList.tsx:265
+#: packages/admin/src/components/ContentTypeList.tsx:269
 msgid "Loading collections..."
 msgstr "Đang tải bộ sưu tập..."
 
@@ -9459,8 +9461,8 @@ msgstr "Đang tải bộ sưu tập..."
 msgid "Loading comments..."
 msgstr "Đang tải bình luận..."
 
-#: packages/admin/src/router.tsx:4153
-#: packages/admin/src/router.tsx:4165
+#: packages/admin/src/router.tsx:4168
+#: packages/admin/src/router.tsx:4180
 msgid "Loading configuration..."
 msgstr "Đang tải cấu hình..."
 
@@ -9476,9 +9478,7 @@ msgstr "Đang tải trình soạn thảo..."
 msgid "Loading exports…"
 msgstr "Đang tải các bản xuất…"
 
-#: packages/admin/src/components/MediaLibrary.tsx:938
-#: packages/admin/src/components/MediaLibrary.tsx:1162
-#: packages/admin/src/components/MediaPickerModal.tsx:1393
+#: packages/admin/src/components/MediaLibrary.tsx:962
 msgid "Loading folders"
 msgstr "Đang tải thư mục"
 
@@ -9490,7 +9490,7 @@ msgstr "Đang tải thư mục..."
 msgid "Loading imports…"
 msgstr "Đang tải các lần nhập…"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1441
+#: packages/admin/src/components/MediaPickerModal.tsx:1444
 msgid "Loading media"
 msgstr "Đang tải tệp trong thư viện"
 
@@ -9510,11 +9510,11 @@ msgstr "Đang tải các menu..."
 msgid "Loading plugin panel"
 msgstr "Đang tải bảng plugin"
 
-#: packages/admin/src/components/PluginManager.tsx:187
+#: packages/admin/src/components/PluginManager.tsx:227
 msgid "Loading plugins..."
 msgstr "Đang tải plugin..."
 
-#: packages/admin/src/components/Redirects.tsx:804
+#: packages/admin/src/components/Redirects.tsx:810
 msgid "Loading redirects..."
 msgstr "Đang tải chuyển hướng..."
 
@@ -9533,9 +9533,9 @@ msgid "Loading sections..."
 msgstr "Đang tải mẫu..."
 
 #: packages/admin/src/components/PluginSettings.tsx:119
-#: packages/admin/src/components/settings/GeneralSettings.tsx:318
-#: packages/admin/src/components/settings/SeoSettings.tsx:137
-#: packages/admin/src/components/settings/SocialSettings.tsx:100
+#: packages/admin/src/components/settings/GeneralSettings.tsx:328
+#: packages/admin/src/components/settings/SeoSettings.tsx:147
+#: packages/admin/src/components/settings/SocialSettings.tsx:110
 msgid "Loading settings..."
 msgstr "Đang tải cài đặt..."
 
@@ -9569,15 +9569,15 @@ msgstr "Đang tải tiện ích..."
 #: packages/admin/src/components/MediaDetailPanel.tsx:623
 #: packages/admin/src/components/MediaDetailPanel.tsx:625
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
-#: packages/admin/src/components/MediaLibrary.tsx:1254
+#: packages/admin/src/components/MediaLibrary.tsx:1273
 #: packages/admin/src/components/MediaUsedIn.tsx:245
 #: packages/admin/src/components/PortableTextEditor.tsx:1971
-#: packages/admin/src/components/Redirects.tsx:867
+#: packages/admin/src/components/Redirects.tsx:873
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/SandboxedPluginPage.tsx:110
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:230
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:221
-#: packages/admin/src/components/settings/BackupSettings.tsx:155
+#: packages/admin/src/components/settings/BackupSettings.tsx:165
 #: packages/admin/src/components/settings/EmailSettings.tsx:192
 #: packages/admin/src/components/settings/SecuritySettings.tsx:104
 #: packages/admin/src/components/settings/TransferSettings.tsx:57
@@ -9648,8 +9648,8 @@ msgid "Log out"
 msgstr "Đăng xuất"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:44
-#: packages/admin/src/components/settings/GeneralSettings.tsx:440
-#: packages/admin/src/components/settings/GeneralSettings.tsx:447
+#: packages/admin/src/components/settings/GeneralSettings.tsx:439
+#: packages/admin/src/components/settings/GeneralSettings.tsx:446
 msgid "Logo"
 msgstr "Logo"
 
@@ -9675,7 +9675,7 @@ msgid "Lua"
 msgstr "Lua"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:576
-#: packages/admin/src/components/MediaPickerModal.tsx:1245
+#: packages/admin/src/components/MediaPickerModal.tsx:1255
 msgid "Main library"
 msgstr "Thư viện chính"
 
@@ -9701,7 +9701,7 @@ msgstr "Quản lý tác giả trong {entryLocale}"
 msgid "Manage content widgets in your widget areas"
 msgstr "Quản lý tiện ích nội dung trong khu vực tiện ích"
 
-#: packages/admin/src/components/PluginManager.tsx:207
+#: packages/admin/src/components/PluginManager.tsx:189
 msgid "Manage installed plugins. Enable or disable plugins to control their functionality."
 msgstr "Khu vực quản lý plugin đã cài đặt. Bật hoặc tắt để thay đổi trạng thái."
 
@@ -9765,15 +9765,15 @@ msgid "Markdown"
 msgstr "Markdown"
 
 #: packages/admin/src/components/MarketplaceBrowse.tsx:87
-#: packages/admin/src/components/PluginManager.tsx:476
+#: packages/admin/src/components/PluginManager.tsx:489
 msgid "Marketplace"
 msgstr "Cửa hàng"
 
-#: packages/admin/src/router.tsx:3509
+#: packages/admin/src/router.tsx:3518
 msgid "Marketplace browsing is no longer available."
 msgstr "Không thể truy cập cửa hàng do đã ngừng hỗ trợ."
 
-#: packages/admin/src/router.tsx:3482
+#: packages/admin/src/router.tsx:3491
 msgid "Marketplace browsing is no longer available. Manage installed plugins from Plugins."
 msgstr "Cửa hàng hiện không còn khả dụng. Quản lý các plugin đã cài đặt từ mục Plugin."
 
@@ -9866,7 +9866,7 @@ msgid "visualEditing.mediaLibrary"
 msgstr "Thư viện"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:166
-#: packages/admin/src/components/MediaLibrary.tsx:780
+#: packages/admin/src/components/MediaLibrary.tsx:804
 msgid "Media Library"
 msgstr "Thư viện"
 
@@ -9874,8 +9874,8 @@ msgstr "Thư viện"
 msgid "Media links were made relative"
 msgstr "Đã chuyển liên kết tới tệp trong thư viện sang dạng tương đối"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1247
-#: packages/admin/src/components/MediaPickerModal.tsx:1602
+#: packages/admin/src/components/MediaLibrary.tsx:1266
+#: packages/admin/src/components/MediaPickerModal.tsx:1605
 msgid "Media pagination"
 msgstr "Phân trang thư viện"
 
@@ -9883,21 +9883,21 @@ msgstr "Phân trang thư viện"
 msgid "Media Read"
 msgstr "Đọc thư viện"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1432
+#: packages/admin/src/components/MediaPickerModal.tsx:1435
 msgid "Media results"
 msgstr "Kết quả thư viện"
 
-#: packages/admin/src/router.tsx:3228
+#: packages/admin/src/router.tsx:3237
 msgid "Media Usage"
 msgstr "Nơi dùng tệp trong thư viện"
 
 #: packages/admin/src/components/Settings.tsx:79
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:299
-#: packages/admin/src/router.tsx:3229
+#: packages/admin/src/router.tsx:3238
 msgid "Media usage tracking"
 msgstr "Theo dõi nơi dùng tệp trong thư viện"
 
-#: packages/admin/src/components/MediaLibrary.tsx:820
+#: packages/admin/src/components/MediaLibrary.tsx:844
 msgid "Media usage tracking is indexing existing content"
 msgstr "Tính năng theo dõi nơi dùng tệp đang lập chỉ mục nội dung hiện có"
 
@@ -9909,11 +9909,11 @@ msgstr "Theo dõi nơi dùng tệp trong thư viện đang tắt"
 msgid "Media usage tracking is ready"
 msgstr "Đã sẵn sàng theo dõi nơi dùng tệp trong thư viện"
 
-#: packages/admin/src/components/MediaLibrary.tsx:821
+#: packages/admin/src/components/MediaLibrary.tsx:845
 msgid "Media usage tracking is setting up"
 msgstr "Đang thiết lập tính năng theo dõi nơi dùng tệp"
 
-#: packages/admin/src/components/MediaLibrary.tsx:818
+#: packages/admin/src/components/MediaLibrary.tsx:842
 msgid "Media usage tracking needs attention"
 msgstr "Tính năng theo dõi nơi dùng tệp cần được kiểm tra"
 
@@ -9984,7 +9984,7 @@ msgstr "Đã đổi tên menu"
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
 #: packages/admin/src/components/WordPressImport.tsx:1218
-#: packages/admin/src/router.tsx:3529
+#: packages/admin/src/router.tsx:3538
 msgid "Menus"
 msgstr "Menu"
 
@@ -10007,11 +10007,11 @@ msgstr "Gộp các ô đã chọn"
 msgid "Meta Description"
 msgstr "Mô tả cho công cụ tìm kiếm"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:256
+#: packages/admin/src/components/settings/SeoSettings.tsx:255
 msgid "Meta tag content for Bing Webmaster Tools verification"
 msgstr "Nội dung thẻ meta để xác minh Bing Webmaster Tools"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:247
+#: packages/admin/src/components/settings/SeoSettings.tsx:246
 msgid "Meta tag content for Google Search Console verification"
 msgstr "Nội dung thẻ meta để xác minh Google Search Console"
 
@@ -10083,7 +10083,7 @@ msgstr "Theo tháng"
 msgid "Monthly/yearly archives"
 msgstr "Lưu trữ theo tháng/năm"
 
-#: packages/admin/src/components/Dashboard.tsx:442
+#: packages/admin/src/components/Dashboard.tsx:447
 msgid "More"
 msgstr ""
 
@@ -10222,7 +10222,7 @@ msgid "Moved “{snippet}”"
 msgstr "Đã di chuyển “{snippet}”"
 
 #. placeholder {0}: to + 1
-#: packages/admin/src/components/MediaPickerModal.tsx:722
+#: packages/admin/src/components/MediaPickerModal.tsx:732
 msgid "Moved {filename} to position {0}."
 msgstr "Đã chuyển {filename} đến vị trí {0}."
 
@@ -10292,7 +10292,7 @@ msgid "Moved an image"
 msgstr "Đã di chuyển một ảnh"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:612
+#: packages/admin/src/components/MediaLibrary.tsx:636
 msgid "Moved to {0}"
 msgstr "Đã chuyển đến {0}"
 
@@ -10315,7 +10315,7 @@ msgstr "Đang di chuyển {label} đến vị trí {0} trên {1}."
 msgid "Moving {label} was cancelled."
 msgstr "Đã huỷ di chuyển {label}."
 
-#: packages/admin/src/components/Dashboard.tsx:362
+#: packages/admin/src/components/Dashboard.tsx:367
 msgid "Moving from another EmDash site?"
 msgstr "Bạn đang chuyển từ một trang web EmDash khác?"
 
@@ -10341,7 +10341,7 @@ msgid "My Awesome Blog"
 msgstr "Blog tuyệt vời của tôi"
 
 #: packages/admin/src/components/BlockTypeList.tsx:37
-#: packages/admin/src/components/ContentTypeList.tsx:216
+#: packages/admin/src/components/ContentTypeList.tsx:242
 #: packages/admin/src/components/MarketplaceBrowse.tsx:45
 #: packages/admin/src/components/MediaFolderDialog.tsx:169
 #: packages/admin/src/components/MenuList.tsx:220
@@ -10430,12 +10430,12 @@ msgstr "Bộ sưu tập mới"
 msgid "New content"
 msgstr "Nội dung mới"
 
-#: packages/admin/src/router.tsx:3738
+#: packages/admin/src/router.tsx:3753
 msgid "New content type"
 msgstr "Loại nội dung mới"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:457
-#: packages/admin/src/components/ContentTypeList.tsx:159
+#: packages/admin/src/components/ContentTypeList.tsx:185
 msgid "New Content Type"
 msgstr "Loại nội dung mới"
 
@@ -10443,7 +10443,7 @@ msgstr "Loại nội dung mới"
 msgid "New domain"
 msgstr "Tên miền mới"
 
-#: packages/admin/src/components/Dashboard.tsx:450
+#: packages/admin/src/components/Dashboard.tsx:455
 msgid "New entry"
 msgstr ""
 
@@ -10451,7 +10451,7 @@ msgstr ""
 msgid "New field"
 msgstr "Trường mới"
 
-#: packages/admin/src/components/MediaLibrary.tsx:793
+#: packages/admin/src/components/MediaLibrary.tsx:817
 msgid "New folder"
 msgstr "Thư mục mới"
 
@@ -10526,7 +10526,7 @@ msgstr "Tháng sau"
 #: packages/admin/src/components/comments/CommentInbox.tsx:427
 #: packages/admin/src/components/ContentList.tsx:941
 #: packages/admin/src/components/ListPaginationFooter.tsx:111
-#: packages/admin/src/components/MediaPickerModal.tsx:1605
+#: packages/admin/src/components/MediaPickerModal.tsx:1608
 msgid "Next page"
 msgstr "Trang sau"
 
@@ -10572,7 +10572,7 @@ msgstr "Không tìm thấy {label} nào."
 msgid "No 404 errors recorded yet."
 msgstr "Chưa ghi nhận lỗi 404 nào."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1756
+#: packages/admin/src/components/MediaLibrary.tsx:1778
 msgid "No alt text"
 msgstr "Không có văn bản thay thế"
 
@@ -10628,7 +10628,7 @@ msgstr "Chưa có tác giả nào"
 msgid "No changes"
 msgstr "Không có thay đổi"
 
-#: packages/admin/src/components/Dashboard.tsx:639
+#: packages/admin/src/components/Dashboard.tsx:669
 msgid "No collections configured"
 msgstr "Chưa có bộ sưu tập nào được cấu hình"
 
@@ -10652,7 +10652,7 @@ msgstr "Không tìm thấy nội dung"
 msgid "No content in this collection"
 msgstr "Không có nội dung trong bộ sưu tập này"
 
-#: packages/admin/src/components/ContentTypeList.tsx:236
+#: packages/admin/src/components/ContentTypeList.tsx:272
 msgid "No content types yet."
 msgstr "Chưa có loại nội dung nào."
 
@@ -10692,7 +10692,7 @@ msgstr "Chưa cấu hình nhà cung cấp email. Hãy chia sẻ liên kết này
 msgid "No EmDash users found"
 msgstr "Không tìm thấy tài khoản EmDash nào"
 
-#: packages/admin/src/components/Dashboard.tsx:658
+#: packages/admin/src/components/Dashboard.tsx:688
 msgid "No entries"
 msgstr ""
 
@@ -10763,7 +10763,7 @@ msgstr "Không tìm thấy mã mời"
 #: packages/admin/src/components/BlockListField.tsx:885
 #: packages/admin/src/components/PortableTextEditor.tsx:1746
 #: packages/admin/src/components/RepeaterField.tsx:179
-#: packages/admin/src/components/settings/BackupSettings.tsx:298
+#: packages/admin/src/components/settings/BackupSettings.tsx:307
 msgid "No items yet"
 msgstr "Chưa có mục nào"
 
@@ -10804,8 +10804,8 @@ msgstr "Không có tác giả phù hợp."
 msgid "No matching content found."
 msgstr "Không tìm thấy nội dung phù hợp."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1013
-#: packages/admin/src/components/MediaLibrary.tsx:1057
+#: packages/admin/src/components/MediaLibrary.tsx:1037
+#: packages/admin/src/components/MediaLibrary.tsx:1081
 msgid "No matching media"
 msgstr "Không có tệp thư viện nào khớp"
 
@@ -10817,7 +10817,7 @@ msgstr "Không tìm thấy khoá truy cập phù hợp cho tài khoản này."
 msgid "No matching tags"
 msgstr "Không có thẻ nào khớp"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:612
+#: packages/admin/src/components/settings/GeneralSettings.tsx:611
 msgid "No matching timezones"
 msgstr "Không có múi giờ nào khớp"
 
@@ -10826,12 +10826,12 @@ msgstr "Không có múi giờ nào khớp"
 msgid "No maximum"
 msgstr "Không giới hạn"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1080
+#: packages/admin/src/components/MediaLibrary.tsx:1104
 msgid "No media available from this provider."
 msgstr "Nhà cung cấp này chưa có tệp thư viện nào."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1079
-#: packages/admin/src/components/MediaPickerModal.tsx:1462
+#: packages/admin/src/components/MediaLibrary.tsx:1103
+#: packages/admin/src/components/MediaPickerModal.tsx:1465
 msgid "No media found"
 msgstr "Không tìm thấy tệp thư viện nào"
 
@@ -10873,7 +10873,7 @@ msgstr "Chưa đăng ký khoá truy cập nào."
 msgid "No pending requests"
 msgstr "Không có yêu cầu nào đang chờ"
 
-#: packages/admin/src/components/PluginManager.tsx:249
+#: packages/admin/src/components/PluginManager.tsx:262
 msgid "No plugins configured"
 msgstr "Chưa cấu hình plugin nào"
 
@@ -10893,15 +10893,15 @@ msgstr "Không có plugin nào khớp với \"{debouncedQuery}\"."
 msgid "No public URL available"
 msgstr "Không có URL công khai"
 
-#: packages/admin/src/components/Dashboard.tsx:733
+#: packages/admin/src/components/Dashboard.tsx:754
 msgid "No recent activity"
 msgstr "Chưa có hoạt động nào gần đây"
 
-#: packages/admin/src/components/Redirects.tsx:809
+#: packages/admin/src/components/Redirects.tsx:815
 msgid "No redirects match these filters"
 msgstr "Không có chuyển hướng nào khớp với các bộ lọc này"
 
-#: packages/admin/src/components/Redirects.tsx:809
+#: packages/admin/src/components/Redirects.tsx:815
 msgid "No redirects yet"
 msgstr "Chưa có chuyển hướng nào"
 
@@ -11032,7 +11032,7 @@ msgstr "Chưa lưu"
 
 #: packages/admin/src/components/ContentList.tsx:1716
 #: packages/admin/src/components/PluginSettings.tsx:326
-#: packages/admin/src/components/settings/GeneralSettings.tsx:385
+#: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Chưa đặt"
 
@@ -11075,7 +11075,7 @@ msgstr "Số"
 msgid "Number of posts"
 msgstr "Số bài viết"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:568
+#: packages/admin/src/components/settings/GeneralSettings.tsx:567
 msgid "Number of posts to show per page on list views"
 msgstr "Số bài viết hiển thị trên mỗi trang ở dạng danh sách"
 
@@ -11182,8 +11182,8 @@ msgstr "Mở {0} trong tab mới"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
-#: packages/admin/src/components/MediaLibrary.tsx:1360
-#: packages/admin/src/components/MediaLibrary.tsx:1426
+#: packages/admin/src/components/MediaLibrary.tsx:1379
+#: packages/admin/src/components/MediaLibrary.tsx:1448
 msgid "Open folder {0}"
 msgstr "Mở thư mục {0}"
 
@@ -11212,7 +11212,7 @@ msgstr "Mở trong tab mới"
 msgid "Open read-only"
 msgstr "Mở ở chế độ chỉ đọc"
 
-#: packages/admin/src/components/MediaLibrary.tsx:826
+#: packages/admin/src/components/MediaLibrary.tsx:850
 msgid "Open setup"
 msgstr "Mở phần thiết lập"
 
@@ -11366,7 +11366,7 @@ msgstr "Quá hạn · {lateness}"
 msgid "Overrides the page title in search engine results"
 msgstr "Thay tiêu đề trang trong kết quả của công cụ tìm kiếm"
 
-#: packages/admin/src/components/Dashboard.tsx:541
+#: packages/admin/src/components/Dashboard.tsx:549
 msgid "Overview"
 msgstr ""
 
@@ -11375,7 +11375,7 @@ msgstr ""
 msgid "Ownership"
 msgstr "Quyền sở hữu"
 
-#: packages/admin/src/components/PluginManager.tsx:680
+#: packages/admin/src/components/PluginManager.tsx:693
 msgid "Package"
 msgstr "Gói"
 
@@ -11389,25 +11389,25 @@ msgstr "Mã băm của gói"
 msgid "Package downloaded"
 msgstr "Đã tải gói xuống"
 
-#: packages/admin/src/router.tsx:4063
+#: packages/admin/src/router.tsx:4078
 msgid "Page not found"
 msgstr "Không tìm thấy trang"
 
-#: packages/admin/src/router.tsx:4191
+#: packages/admin/src/router.tsx:4206
 msgid "Page Not Found"
 msgstr "Không tìm thấy trang"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:113
-#: packages/admin/src/components/MediaPickerModal.tsx:1607
+#: packages/admin/src/components/MediaPickerModal.tsx:1610
 msgid "Page number"
 msgstr "Số trang"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:114
-#: packages/admin/src/components/MediaPickerModal.tsx:1608
+#: packages/admin/src/components/MediaPickerModal.tsx:1611
 msgid "Page size"
 msgstr "Số mục mỗi trang"
 
-#: packages/admin/src/components/PluginManager.tsx:502
+#: packages/admin/src/components/PluginManager.tsx:515
 #: packages/admin/src/components/WordPressImport.tsx:1401
 msgid "Pages"
 msgstr "Trang"
@@ -11507,7 +11507,7 @@ msgstr "Khoá truy cập chỉ dùng được tại địa chỉ nơi chúng đ�
 msgid "Passkeys only work at the address where they were created. After switching, keep signing in at the current address, or use an email sign-in link at the new one."
 msgstr "Khoá truy cập chỉ dùng được tại địa chỉ nơi chúng được tạo. Sau khi chuyển, hãy tiếp tục đăng nhập tại địa chỉ hiện tại, hoặc dùng liên kết đăng nhập qua email tại địa chỉ mới."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:401
+#: packages/admin/src/components/settings/GeneralSettings.tsx:400
 msgid "Passkeys only work at the address where they were created. Continue on {handoverHost} to sign in there without a passkey, then add one for that address."
 msgstr "Khoá truy cập chỉ dùng được tại địa chỉ nơi chúng được tạo. Hãy tiếp tục trên {handoverHost} để đăng nhập tại đó mà không cần khoá truy cập, rồi thêm một khoá cho địa chỉ đó."
 
@@ -11680,12 +11680,12 @@ msgstr "Vui lòng nhập email hợp lệ"
 msgid "Please enter a valid email address"
 msgstr "Vui lòng nhập địa chỉ email hợp lệ"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:659
+#: packages/admin/src/components/MediaPickerModal.tsx:669
 msgid "Please enter a valid URL"
 msgstr "Vui lòng nhập URL hợp lệ"
 
 #: packages/admin/src/components/WordPressImport.tsx:1251
-#: packages/admin/src/router.tsx:4039
+#: packages/admin/src/router.tsx:4054
 msgid "Plugin"
 msgstr "Plugin"
 
@@ -11723,16 +11723,16 @@ msgid "Plugin details"
 msgstr "Chi tiết plugin"
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:466
-#: packages/admin/src/router.tsx:3451
-#: packages/admin/src/router.tsx:3459
+#: packages/admin/src/router.tsx:3460
+#: packages/admin/src/router.tsx:3468
 msgid "Plugin Details"
 msgstr "Chi tiết plugin"
 
-#: packages/admin/src/components/PluginManager.tsx:161
+#: packages/admin/src/components/PluginManager.tsx:162
 msgid "Plugin disabled"
 msgstr "Đã tắt plugin"
 
-#: packages/admin/src/components/PluginManager.tsx:142
+#: packages/admin/src/components/PluginManager.tsx:143
 msgid "Plugin enabled"
 msgstr "Đã bật plugin"
 
@@ -11749,11 +11749,11 @@ msgstr "Lỗi plugin ({0})"
 msgid "Plugin installation requires explicit consent"
 msgstr "Cài đặt plugin cần có sự đồng ý rõ ràng"
 
-#: packages/admin/src/router.tsx:3443
+#: packages/admin/src/router.tsx:3452
 msgid "Plugin Marketplace"
 msgstr "Cửa hàng plugin"
 
-#: packages/admin/src/components/PluginManager.tsx:425
+#: packages/admin/src/components/PluginManager.tsx:438
 msgid "Plugin MCP access updated"
 msgstr "Đã cập nhật quyền truy cập MCP của plugin"
 
@@ -11774,7 +11774,7 @@ msgstr "Không tìm thấy plugin"
 msgid "Plugin not found. The publisher or slug may be incorrect."
 msgstr "Không tìm thấy plugin. Nhà phát hành hoặc slug có thể không đúng."
 
-#: packages/admin/src/components/PluginManager.tsx:571
+#: packages/admin/src/components/PluginManager.tsx:584
 msgid "Plugin pages"
 msgstr "Trang của plugin"
 
@@ -11789,7 +11789,7 @@ msgid "Plugin Permissions"
 msgstr "Quyền của plugin"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:104
-#: packages/admin/src/router.tsx:3400
+#: packages/admin/src/router.tsx:3409
 msgid "Plugin Registry"
 msgstr "Kho plugin"
 
@@ -11798,8 +11798,8 @@ msgstr "Kho plugin"
 msgid "Plugin registry configuration error"
 msgstr "Lỗi cấu hình kho plugin"
 
-#: packages/admin/src/router.tsx:3436
-#: packages/admin/src/router.tsx:3473
+#: packages/admin/src/router.tsx:3445
+#: packages/admin/src/router.tsx:3482
 msgid "Plugin registry is not configured."
 msgstr "Kho plugin chưa được cấu hình."
 
@@ -11809,7 +11809,7 @@ msgid "Plugin responded with {0}: {text}"
 msgstr "Plugin phản hồi {0}: {text}"
 
 #: packages/admin/src/components/PluginSettings.tsx:38
-#: packages/admin/src/router.tsx:4024
+#: packages/admin/src/router.tsx:4039
 msgid "Plugin Settings"
 msgstr "Cài đặt plugin"
 
@@ -11819,7 +11819,7 @@ msgstr "Cài đặt plugin"
 msgid "Plugin tools: {0}"
 msgstr "Công cụ của plugin: {0}"
 
-#: packages/admin/src/components/PluginManager.tsx:414
+#: packages/admin/src/components/PluginManager.tsx:427
 msgid "Plugin uninstalled"
 msgstr "Đã gỡ cài đặt plugin"
 
@@ -11828,7 +11828,7 @@ msgstr "Đã gỡ cài đặt plugin"
 msgid "Plugin update requires re-consent"
 msgstr "Cập nhật plugin cần đồng ý lại"
 
-#: packages/admin/src/components/PluginManager.tsx:323
+#: packages/admin/src/components/PluginManager.tsx:336
 msgid "Plugin updated"
 msgstr "Đã cập nhật plugin"
 
@@ -11837,12 +11837,10 @@ msgid "Plugin widget error"
 msgstr "Lỗi tiện ích plugin"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:231
-#: packages/admin/src/components/PluginManager.tsx:186
-#: packages/admin/src/components/PluginManager.tsx:195
-#: packages/admin/src/components/PluginManager.tsx:205
+#: packages/admin/src/components/PluginManager.tsx:187
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
-#: packages/admin/src/router.tsx:3385
+#: packages/admin/src/router.tsx:3394
 msgid "Plugins"
 msgstr "Plugin"
 
@@ -11850,7 +11848,7 @@ msgstr "Plugin"
 msgid "Point the domain at this site. On Cloudflare, open your Worker in Workers & Pages, go to the Domains tab, and add the domain."
 msgstr "Trỏ tên miền về trang web này. Trên Cloudflare, mở Worker của bạn trong Workers & Pages, vào tab Domains, rồi thêm tên miền."
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:344
+#: packages/admin/src/components/settings/BackupSettings.tsx:353
 msgid "Point-in-Time Restore"
 msgstr "Khôi phục theo thời điểm"
 
@@ -11894,7 +11892,7 @@ msgstr "Bài viết"
 msgid "Posts & Pages"
 msgstr "Bài viết và trang"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:562
+#: packages/admin/src/components/settings/GeneralSettings.tsx:561
 msgid "Posts Per Page"
 msgstr "Số bài viết trên mỗi trang"
 
@@ -11937,7 +11935,7 @@ msgstr "Nhấn Space để chọn ảnh. Dùng các phím mũi tên để di chu
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:37
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:42
 #: packages/admin/src/components/MediaDetailPanel.tsx:1678
-#: packages/admin/src/components/MediaLibrary.tsx:1143
+#: packages/admin/src/components/MediaLibrary.tsx:1169
 msgid "Preview"
 msgstr "Xem trước"
 
@@ -11962,7 +11960,7 @@ msgstr "Xem trước {0}"
 msgid "Preview opens once your edits are saved"
 msgstr ""
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:579
+#: packages/admin/src/components/settings/GeneralSettings.tsx:578
 msgid "Preview unavailable for this format"
 msgstr "Không có bản xem trước cho định dạng này"
 
@@ -11977,7 +11975,7 @@ msgstr "Tháng trước"
 #: packages/admin/src/components/comments/CommentInbox.tsx:408
 #: packages/admin/src/components/ContentList.tsx:929
 #: packages/admin/src/components/ListPaginationFooter.tsx:110
-#: packages/admin/src/components/MediaPickerModal.tsx:1604
+#: packages/admin/src/components/MediaPickerModal.tsx:1607
 msgid "Previous page"
 msgstr "Trang trước"
 
@@ -12081,22 +12079,22 @@ msgstr "Xuất bản ngay?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Xuất bản, huỷ xuất bản, đặt lịch và huỷ đặt lịch nội dung"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:91
+msgid "visualEditing.published"
+msgstr "Đã xuất bản"
+
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
 #: packages/admin/src/components/ContentList.tsx:1086
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
-#: packages/admin/src/components/Dashboard.tsx:664
+#: packages/admin/src/components/Dashboard.tsx:694
 #: packages/admin/src/components/revisions/RevisionList.tsx:268
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1992
 msgid "Published"
-msgstr "Đã xuất bản"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
-msgid "visualEditing.published"
 msgstr "Đã xuất bản"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12252,7 +12250,7 @@ msgstr "Đọc dữ liệu phân loại và các mục phân loại"
 msgid "Read-only"
 msgstr "Chỉ đọc"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:559
+#: packages/admin/src/components/settings/GeneralSettings.tsx:558
 msgid "Reading"
 msgstr "Đọc"
 
@@ -12284,7 +12282,7 @@ msgstr "Đang tạo lại chỉ mục tìm kiếm và bộ nhớ đệm"
 msgid "Receipt digest"
 msgstr "Mã băm biên nhận"
 
-#: packages/admin/src/components/Dashboard.tsx:728
+#: packages/admin/src/components/Dashboard.tsx:749
 msgid "Recent Activity"
 msgstr "Hoạt động gần đây"
 
@@ -12326,7 +12324,7 @@ msgstr "Đã bỏ qua các bản ghi không có mục cha"
 msgid "Recovery link sent to {0}"
 msgstr "Đã gửi liên kết khôi phục tới {0}"
 
-#: packages/admin/src/components/Redirects.tsx:790
+#: packages/admin/src/components/Redirects.tsx:796
 msgid "Redirect loop detected"
 msgstr "Phát hiện vòng lặp chuyển hướng"
 
@@ -12339,7 +12337,7 @@ msgstr "Đang chuyển đến trang đăng nhập..."
 #: packages/admin/src/components/settings/transfer/labels.ts:33
 #: packages/admin/src/components/settings/transfer/labels.ts:90
 #: packages/admin/src/components/Sidebar.tsx:529
-#: packages/admin/src/router.tsx:3571
+#: packages/admin/src/router.tsx:3580
 msgid "Redirects"
 msgstr "Chuyển hướng"
 
@@ -12365,7 +12363,7 @@ msgstr "Tham chiếu"
 msgid "Referenced collection"
 msgstr "Bộ sưu tập được tham chiếu"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:518
+#: packages/admin/src/components/settings/GeneralSettings.tsx:517
 msgid "Referenced favicon unavailable."
 msgstr "Favicon được tham chiếu không còn khả dụng."
 
@@ -12382,11 +12380,11 @@ msgstr "Làm mới trạng thái"
 msgid "Refresh status before continuing."
 msgstr "Hãy làm mới trạng thái trước khi tiếp tục."
 
-#: packages/admin/src/components/Dashboard.tsx:397
+#: packages/admin/src/components/Dashboard.tsx:402
 msgid "Refresh the page or try again."
 msgstr "Hãy tải lại trang hoặc thử lại."
 
-#: packages/admin/src/components/ContentTypeList.tsx:196
+#: packages/admin/src/components/ContentTypeList.tsx:222
 msgid "Register"
 msgstr "Đăng ký"
 
@@ -12407,19 +12405,19 @@ msgstr "Đăng ký thất bại"
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "Việc đăng ký đã bị huỷ hoặc hết thời gian chờ. Vui lòng thử lại."
 
-#: packages/admin/src/components/PluginManager.tsx:223
-#: packages/admin/src/components/PluginManager.tsx:477
+#: packages/admin/src/components/PluginManager.tsx:205
+#: packages/admin/src/components/PluginManager.tsx:490
 #: packages/admin/src/components/Sidebar.tsx:597
-#: packages/admin/src/router.tsx:3400
+#: packages/admin/src/router.tsx:3409
 msgid "Registry"
 msgstr "Kho"
 
-#: packages/admin/src/components/ContentTypeList.tsx:156
+#: packages/admin/src/components/ContentTypeList.tsx:182
 #: packages/admin/src/components/RelationList.tsx:69
 #: packages/admin/src/components/RelationsPanel.tsx:65
 #: packages/admin/src/components/settings/transfer/labels.ts:14
 #: packages/admin/src/components/settings/transfer/labels.ts:77
-#: packages/admin/src/router.tsx:3774
+#: packages/admin/src/router.tsx:3789
 msgid "Relations"
 msgstr "Quan hệ"
 
@@ -12480,11 +12478,11 @@ msgstr "Xoá"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:846
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
 #: packages/admin/src/components/PortableTextEditor.tsx:5543
-#: packages/admin/src/components/settings/GeneralSettings.tsx:478
-#: packages/admin/src/components/settings/GeneralSettings.tsx:538
+#: packages/admin/src/components/settings/GeneralSettings.tsx:477
+#: packages/admin/src/components/settings/GeneralSettings.tsx:537
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
 #: packages/admin/src/components/settings/PasskeyItem.tsx:182
-#: packages/admin/src/components/settings/SeoSettings.tsx:222
+#: packages/admin/src/components/settings/SeoSettings.tsx:221
 msgid "Remove"
 msgstr "Xoá"
 
@@ -12595,7 +12593,7 @@ msgid "Removed “{snippet}”"
 msgstr "Đã xoá “{snippet}”"
 
 #. placeholder {0}: selected.item.filename
-#: packages/admin/src/components/MediaPickerModal.tsx:727
+#: packages/admin/src/components/MediaPickerModal.tsx:737
 msgid "Removed {0} from selection."
 msgstr "Đã xoá {0} khỏi lựa chọn."
 
@@ -12706,7 +12704,7 @@ msgstr "Đổi tên thư mục này hoặc xoá nó."
 msgid "Reopen"
 msgstr ""
 
-#: packages/admin/src/components/ContentTypeList.tsx:213
+#: packages/admin/src/components/ContentTypeList.tsx:239
 msgid "Reorder"
 msgstr "Sắp xếp lại"
 
@@ -12715,7 +12713,7 @@ msgstr "Sắp xếp lại"
 #. placeholder {0}: collection.label
 #: packages/admin/src/components/BlocksField.tsx:1574
 #: packages/admin/src/components/BylineCreditsEditor.tsx:693
-#: packages/admin/src/components/ContentTypeList.tsx:328
+#: packages/admin/src/components/ContentTypeList.tsx:364
 msgid "Reorder {0}"
 msgstr "Sắp xếp lại {0}"
 
@@ -12867,7 +12865,7 @@ msgstr "Kho mã nguồn"
 msgid "Request a new link"
 msgstr "Yêu cầu liên kết mới"
 
-#: packages/admin/src/lib/api/client.ts:381
+#: packages/admin/src/lib/api/client.ts:382
 msgid "Request failed"
 msgstr "Yêu cầu thất bại"
 
@@ -13049,19 +13047,19 @@ msgstr "Đã ngừng dùng"
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
 #: packages/admin/src/components/MediaDetailPanel.tsx:1558
-#: packages/admin/src/components/MediaLibrary.tsx:958
-#: packages/admin/src/components/MediaLibrary.tsx:1472
-#: packages/admin/src/components/MediaPickerModal.tsx:1263
-#: packages/admin/src/components/MediaPickerModal.tsx:1360
-#: packages/admin/src/components/MediaPickerModal.tsx:1382
-#: packages/admin/src/components/MediaPickerModal.tsx:1455
+#: packages/admin/src/components/MediaLibrary.tsx:982
+#: packages/admin/src/components/MediaLibrary.tsx:1494
+#: packages/admin/src/components/MediaPickerModal.tsx:1273
+#: packages/admin/src/components/MediaPickerModal.tsx:1370
+#: packages/admin/src/components/MediaPickerModal.tsx:1395
+#: packages/admin/src/components/MediaPickerModal.tsx:1458
 #: packages/admin/src/components/PluginFieldErrorBoundary.tsx:44
 #: packages/admin/src/components/SandboxedContentEditorPanel.tsx:401
 #: packages/admin/src/components/Sections.tsx:352
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:122
 #: packages/admin/src/lib/content-editor-panels.tsx:319
-#: packages/admin/src/router.tsx:4179
+#: packages/admin/src/router.tsx:4194
 #: packages/admin/src/routes/byline-schema.tsx:264
 #: packages/admin/src/routes/calendar.tsx:319
 msgid "Retry"
@@ -13218,8 +13216,8 @@ msgstr "Phải"
 msgid "Risk score: {0}/100"
 msgstr "Điểm rủi ro: {0}/100"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:261
-#: packages/admin/src/components/settings/SeoSettings.tsx:265
+#: packages/admin/src/components/settings/SeoSettings.tsx:260
+#: packages/admin/src/components/settings/SeoSettings.tsx:264
 msgid "robots.txt"
 msgstr "robots.txt"
 
@@ -13255,7 +13253,7 @@ msgstr "Có đường dẫn riêng"
 #. placeholder {0}: tool.route
 #. placeholder {1}: tool.permission
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:305
-#: packages/admin/src/components/PluginManager.tsx:656
+#: packages/admin/src/components/PluginManager.tsx:669
 msgid "Route: {0} · Permission: {1}"
 msgstr "Route: {0} · Quyền: {1}"
 
@@ -13495,7 +13493,7 @@ msgstr "Đã đặt lịch"
 msgid "Scheduled changes"
 msgstr "Thay đổi đã đặt lịch"
 
-#: packages/admin/src/components/Dashboard.tsx:234
+#: packages/admin/src/components/Dashboard.tsx:239
 msgid "Scheduled content was not published"
 msgstr "Nội dung đã đặt lịch chưa được xuất bản"
 
@@ -13513,7 +13511,7 @@ msgstr "Đã đặt lịch vào {0}"
 msgid "Scheduled publication"
 msgstr "Xuất bản đã đặt lịch"
 
-#: packages/admin/src/components/Dashboard.tsx:317
+#: packages/admin/src/components/Dashboard.tsx:322
 msgid "Scheduled publishing needs attention"
 msgstr "Lịch xuất bản gặp sự cố"
 
@@ -13608,8 +13606,8 @@ msgstr "Tìm loại khối"
 msgid "Search blocks"
 msgstr "Tìm khối"
 
-#: packages/admin/src/components/MediaLibrary.tsx:903
-#: packages/admin/src/components/MediaPickerModal.tsx:1311
+#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaPickerModal.tsx:1321
 msgid "Search by filename..."
 msgstr "Tìm theo tên tệp..."
 
@@ -13644,7 +13642,7 @@ msgstr "Tìm bình luận..."
 msgid "Search content..."
 msgstr "Tìm nội dung..."
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:170
+#: packages/admin/src/components/settings/SeoSettings.tsx:169
 msgid "Search Engine Optimization"
 msgstr "Tối ưu hoá công cụ tìm kiếm"
 
@@ -13653,7 +13651,7 @@ msgstr "Tối ưu hoá công cụ tìm kiếm"
 msgid "Search engine optimization and verification"
 msgstr "Tối ưu hoá công cụ tìm kiếm và xác minh"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:240
+#: packages/admin/src/components/settings/SeoSettings.tsx:239
 msgid "Search Engine Verification"
 msgstr "Xác minh công cụ tìm kiếm"
 
@@ -13678,7 +13676,7 @@ msgstr "Tìm thư mục"
 msgid "Search for a language…"
 msgstr "Tìm một ngôn ngữ…"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:592
+#: packages/admin/src/components/settings/GeneralSettings.tsx:591
 msgid "Search for an IANA timezone (e.g., Europe/London)"
 msgstr "Tìm múi giờ IANA (ví dụ: Europe/London)"
 
@@ -13686,8 +13684,8 @@ msgstr "Tìm múi giờ IANA (ví dụ: Europe/London)"
 msgid "Search form"
 msgstr "Biểu mẫu tìm kiếm"
 
-#: packages/admin/src/components/MediaLibrary.tsx:904
-#: packages/admin/src/components/MediaPickerModal.tsx:1313
+#: packages/admin/src/components/MediaLibrary.tsx:928
+#: packages/admin/src/components/MediaPickerModal.tsx:1323
 msgid "Search media"
 msgstr "Tìm trong thư viện"
 
@@ -13747,7 +13745,7 @@ msgstr "Tìm giao diện"
 msgid "Search themes..."
 msgstr "Tìm giao diện..."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:603
+#: packages/admin/src/components/settings/GeneralSettings.tsx:602
 msgid "Search timezones…"
 msgstr "Tìm múi giờ…"
 
@@ -13763,8 +13761,8 @@ msgstr "Tìm tài khoản"
 msgid "Search will be turned off for some collections"
 msgstr "Tìm kiếm sẽ bị tắt ở một số bộ sưu tập"
 
-#: packages/admin/src/components/MediaLibrary.tsx:903
-#: packages/admin/src/components/MediaPickerModal.tsx:1311
+#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaPickerModal.tsx:1321
 msgid "Search..."
 msgstr "Tìm kiếm..."
 
@@ -13811,7 +13809,7 @@ msgstr "Tiêu đề mẫu"
 #: packages/admin/src/components/settings/transfer/labels.ts:32
 #: packages/admin/src/components/settings/transfer/labels.ts:93
 #: packages/admin/src/components/Sidebar.tsx:543
-#: packages/admin/src/router.tsx:3578
+#: packages/admin/src/router.tsx:3587
 msgid "Sections"
 msgstr "Mẫu"
 
@@ -13827,7 +13825,7 @@ msgstr "Bảo mật tài khoản của bạn"
 #: packages/admin/src/components/Settings.tsx:90
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
-#: packages/admin/src/router.tsx:3240
+#: packages/admin/src/router.tsx:3249
 msgid "Security"
 msgstr "Bảo mật"
 
@@ -13869,7 +13867,7 @@ msgstr "Lỗi bảo mật. Hãy đảm bảo bạn đang dùng kết nối an to
 #: packages/admin/src/components/Settings.tsx:86
 #: packages/admin/src/components/settings/SecuritySettings.tsx:93
 #: packages/admin/src/components/settings/SecuritySettings.tsx:115
-#: packages/admin/src/router.tsx:3239
+#: packages/admin/src/router.tsx:3248
 msgid "Security Settings"
 msgstr "Cài đặt bảo mật"
 
@@ -13877,7 +13875,7 @@ msgstr "Cài đặt bảo mật"
 msgid "See where this file is used."
 msgstr "Xem tệp này được dùng ở đâu."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:891
+#: packages/admin/src/components/MediaPickerModal.tsx:901
 #: packages/admin/src/components/Settings.tsx:172
 msgid "Select"
 msgstr "Chọn"
@@ -13962,15 +13960,15 @@ msgstr "Chọn nội dung"
 msgid "Select dark mode variant for {label}"
 msgstr "Chọn biến thể chế độ tối cho {label}"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:307
+#: packages/admin/src/components/settings/SeoSettings.tsx:306
 msgid "Select default social image"
 msgstr "Chọn ảnh mạng xã hội mặc định"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:642
+#: packages/admin/src/components/settings/GeneralSettings.tsx:641
 msgid "Select favicon"
 msgstr "Chọn favicon"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:550
+#: packages/admin/src/components/settings/GeneralSettings.tsx:549
 msgid "Select Favicon"
 msgstr "Chọn favicon"
 
@@ -13992,15 +13990,15 @@ msgstr "Chọn ảnh cho thư viện ảnh"
 msgid "Select image"
 msgstr "Chọn ảnh"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:233
+#: packages/admin/src/components/settings/SeoSettings.tsx:232
 msgid "Select Image"
 msgstr "Chọn ảnh"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:634
+#: packages/admin/src/components/settings/GeneralSettings.tsx:633
 msgid "Select logo"
 msgstr "Chọn logo"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:490
+#: packages/admin/src/components/settings/GeneralSettings.tsx:489
 msgid "Select Logo"
 msgstr "Chọn logo"
 
@@ -14064,7 +14062,7 @@ msgstr "Đã chọn {selectedItemTitle}"
 msgid "Selected image"
 msgstr "Ảnh đã chọn"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:988
+#: packages/admin/src/components/MediaPickerModal.tsx:998
 msgid "Selected media"
 msgstr "Tệp thư viện đã chọn"
 
@@ -14083,7 +14081,7 @@ msgstr ""
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:219
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:241
-#: packages/admin/src/router.tsx:3264
+#: packages/admin/src/router.tsx:3273
 msgid "Self-Signup Domains"
 msgstr "Tên miền tự đăng ký"
 
@@ -14099,7 +14097,7 @@ msgstr "Gửi email mời tạo tài khoản tới một thành viên mới."
 msgid "Send email through your site"
 msgstr "Gửi email qua trang web của bạn"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:661
+#: packages/admin/src/components/settings/GeneralSettings.tsx:660
 msgid "Send emails"
 msgstr "Gửi email"
 
@@ -14137,7 +14135,7 @@ msgstr "Tên người gửi (không bắt buộc)"
 
 #: packages/admin/src/components/LoginPage.tsx:153
 #: packages/admin/src/components/settings/EmailSettings.tsx:410
-#: packages/admin/src/components/settings/GeneralSettings.tsx:662
+#: packages/admin/src/components/settings/GeneralSettings.tsx:661
 #: packages/admin/src/components/SignupPage.tsx:109
 #: packages/admin/src/components/SignupPage.tsx:171
 #: packages/admin/src/components/users/InviteUserModal.tsx:234
@@ -14149,7 +14147,7 @@ msgstr "Đang gửi..."
 #: packages/admin/src/components/ContentTypeEditor.tsx:689
 #: packages/admin/src/components/Settings.tsx:68
 #: packages/admin/src/lib/editor-sections.ts:37
-#: packages/admin/src/router.tsx:3376
+#: packages/admin/src/router.tsx:3385
 msgid "SEO"
 msgstr "SEO"
 
@@ -14160,7 +14158,7 @@ msgid "SEO settings"
 msgstr "Cài đặt SEO"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:126
-#: packages/admin/src/router.tsx:3375
+#: packages/admin/src/router.tsx:3384
 msgid "SEO Settings"
 msgstr "Cài đặt SEO"
 
@@ -14209,11 +14207,11 @@ msgstr "Đặt 0 để không bao giờ tự động đóng bình luận."
 msgid "Set to draft"
 msgstr "Chuyển về nháp"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:421
+#: packages/admin/src/components/settings/GeneralSettings.tsx:420
 msgid "Set up an email provider in Email settings to email users."
 msgstr "Hãy thiết lập nhà cung cấp email trong cài đặt Email để gửi email cho các tài khoản."
 
-#: packages/admin/src/components/MediaLibrary.tsx:816
+#: packages/admin/src/components/MediaLibrary.tsx:840
 msgid "Set up media usage tracking"
 msgstr "Thiết lập theo dõi nơi dùng tệp trong thư viện"
 
@@ -14239,11 +14237,11 @@ msgstr "Đang thiết lập..."
 #: packages/admin/src/components/ContentEditor.tsx:3396
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:128
-#: packages/admin/src/components/PluginManager.tsx:560
+#: packages/admin/src/components/PluginManager.tsx:573
 #: packages/admin/src/components/Settings.tsx:47
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1878
-#: packages/admin/src/router.tsx:3220
+#: packages/admin/src/router.tsx:3229
 msgid "Settings"
 msgstr "Cài đặt"
 
@@ -14352,7 +14350,7 @@ msgstr "Hiện token"
 #. placeholder {0}: count ?? 0
 #. placeholder {0}: totalCount ?? 0
 #: packages/admin/src/components/ListPaginationFooter.tsx:119
-#: packages/admin/src/components/MediaPickerModal.tsx:1613
+#: packages/admin/src/components/MediaPickerModal.tsx:1616
 msgid "Showing {pageShowingRange} of {0}"
 msgstr "Hiển thị {pageShowingRange} trên {0}"
 
@@ -14375,7 +14373,7 @@ msgstr "Hiện nút tạo mục mới"
 
 #: packages/admin/src/components/Settings.tsx:142
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:80
-#: packages/admin/src/router.tsx:3325
+#: packages/admin/src/router.tsx:3334
 msgid "Sidebars"
 msgstr "Thanh bên"
 
@@ -14474,7 +14472,7 @@ msgstr "Xuất trang web"
 msgid "Site identity"
 msgstr "Nhận diện trang web"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:353
+#: packages/admin/src/components/settings/GeneralSettings.tsx:352
 msgid "Site Identity"
 msgstr "Nhận diện trang web"
 
@@ -14521,7 +14519,7 @@ msgstr "Đã chuyển trang web sang chế độ thử nghiệm"
 msgid "Site title"
 msgstr "Tiêu đề trang web"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:356
+#: packages/admin/src/components/settings/GeneralSettings.tsx:355
 #: packages/admin/src/components/SetupWizard.tsx:138
 msgid "Site Title"
 msgstr "Tiêu đề trang web"
@@ -14538,7 +14536,7 @@ msgstr "Không được để trống tiêu đề trang"
 msgid "Site Transfer"
 msgstr "Chuyển trang web"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:373
+#: packages/admin/src/components/settings/GeneralSettings.tsx:372
 msgid "Site URL"
 msgstr "URL trang web"
 
@@ -14550,16 +14548,16 @@ msgstr "Đã đặt URL trang web thành {url}"
 msgid "Sitemaps and absolute URLs in search and social metadata will use the new domain. Links in emails and plugins keep using {configuredUrl}, set by the deployment configuration."
 msgstr "Sơ đồ trang web (sitemap) và các URL tuyệt đối trong thẻ meta tìm kiếm cùng mạng xã hội sẽ chuyển sang dùng tên miền mới. Các liên kết trong email và plugin vẫn giữ nguyên {configuredUrl}, được thiết lập bởi cấu hình triển khai."
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:347
+#: packages/admin/src/components/settings/BackupSettings.tsx:356
 msgid "Sites on Cloudflare D1 can additionally restore the database to any minute within the last 30 days using D1 Time Travel — always on, no setup required."
 msgstr "Trang web sử dụng Cloudflare D1 có thể khôi phục cơ sở dữ liệu về bất kỳ thời điểm nào trong 30 ngày gần nhất qua D1 Time Travel (mặc định luôn bật, không cần thiết lập)."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1150
+#: packages/admin/src/components/MediaLibrary.tsx:1176
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:280
 msgid "Size"
 msgstr "Kích thước"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1453
+#: packages/admin/src/components/MediaLibrary.tsx:1475
 msgid "Size is not applicable to folders"
 msgstr "Kích thước không áp dụng cho thư mục"
 
@@ -14585,7 +14583,7 @@ msgstr "Đã bỏ qua"
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1020
 #: packages/admin/src/components/ContentTypeEditor.tsx:133
 #: packages/admin/src/components/ContentTypeEditor.tsx:507
-#: packages/admin/src/components/ContentTypeList.tsx:218
+#: packages/admin/src/components/ContentTypeList.tsx:244
 #: packages/admin/src/components/FieldEditor.tsx:735
 #: packages/admin/src/components/FieldEditor.tsx:1166
 #: packages/admin/src/components/FieldEditor.tsx:1169
@@ -14654,7 +14652,7 @@ msgstr "smtp.example.com"
 
 #: packages/admin/src/components/Settings.tsx:62
 #: packages/admin/src/components/settings/SocialSettings.tsx:89
-#: packages/admin/src/router.tsx:3361
+#: packages/admin/src/router.tsx:3370
 msgid "Social Links"
 msgstr "Liên kết mạng xã hội"
 
@@ -14667,11 +14665,11 @@ msgstr "Đã lưu liên kết mạng xã hội"
 msgid "Social media profile links"
 msgstr "Liên kết hồ sơ mạng xã hội"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:134
+#: packages/admin/src/components/settings/SocialSettings.tsx:133
 msgid "Social Profiles"
 msgstr "Hồ sơ mạng xã hội"
 
-#: packages/admin/src/router.tsx:3360
+#: packages/admin/src/router.tsx:3369
 msgid "Social Settings"
 msgstr "Cài đặt mạng xã hội"
 
@@ -14753,13 +14751,13 @@ msgstr "Sắp xếp giao diện"
 msgid "sortable"
 msgstr "có thể sắp xếp"
 
-#: packages/admin/src/components/ContentTypeList.tsx:221
+#: packages/admin/src/components/ContentTypeList.tsx:247
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:564
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:569
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
-#: packages/admin/src/components/PluginManager.tsx:668
-#: packages/admin/src/components/Redirects.tsx:824
+#: packages/admin/src/components/PluginManager.tsx:681
+#: packages/admin/src/components/Redirects.tsx:830
 #: packages/admin/src/components/SectionEditor.tsx:298
 msgid "Source"
 msgstr "Nguồn"
@@ -14875,7 +14873,7 @@ msgstr "Trạng thái"
 #: packages/admin/src/components/ContentList.tsx:512
 #: packages/admin/src/components/ContentList.tsx:812
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
-#: packages/admin/src/components/Redirects.tsx:841
+#: packages/admin/src/components/Redirects.tsx:847
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:613
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:639
@@ -14887,7 +14885,7 @@ msgstr "Trạng thái"
 msgid "Status code"
 msgstr "Mã trạng thái"
 
-#: packages/admin/src/components/Dashboard.tsx:800
+#: packages/admin/src/components/Dashboard.tsx:821
 msgid "Status: {status}"
 msgstr "Trạng thái: {status}"
 
@@ -14904,11 +14902,11 @@ msgstr "Dừng"
 msgid "Stopping the import"
 msgstr "Đang dừng việc nhập"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:220
+#: packages/admin/src/components/settings/BackupSettings.tsx:229
 msgid "Store a daily backup in your site's storage bucket. Old backups are removed automatically."
 msgstr "Lưu bản sao lưu hằng ngày vào bucket lưu trữ của trang web. Các bản sao lưu cũ được xoá tự động."
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:285
+#: packages/admin/src/components/settings/BackupSettings.tsx:294
 msgid "Stored Backups"
 msgstr "Bản sao lưu đã lưu"
 
@@ -15032,7 +15030,7 @@ msgstr "Kích thước bảng"
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "Không thể dán bảng vào trong danh sách hoặc trích dẫn. Hãy dán bảng vào một đoạn văn riêng rồi thử lại."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:364
+#: packages/admin/src/components/settings/GeneralSettings.tsx:363
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:375
 #: packages/admin/src/components/SetupWizard.tsx:149
 msgid "Tagline"
@@ -15070,7 +15068,7 @@ msgstr "Ngôn ngữ đích"
 #: packages/admin/src/components/settings/transfer/labels.ts:13
 #: packages/admin/src/components/TaxonomySidebar.tsx:989
 #: packages/admin/src/lib/editor-sections.ts:36
-#: packages/admin/src/router.tsx:3549
+#: packages/admin/src/router.tsx:3558
 msgid "Taxonomies"
 msgstr "Phân loại"
 
@@ -15115,7 +15113,7 @@ msgstr "Chi tiết kỹ thuật"
 msgid "Technical verification details"
 msgstr "Chi tiết xác minh kỹ thuật"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:418
+#: packages/admin/src/components/settings/GeneralSettings.tsx:417
 msgid "Tell users where to sign in"
 msgstr "Cho tài khoản biết nơi đăng nhập"
 
@@ -15304,11 +15302,11 @@ msgstr "Quá trình nhập dữ liệu từ gói này sẽ thay đổi nội dun
 msgid "The file is not a valid EmDash site package."
 msgstr "Tệp này không phải là gói dữ liệu trang web EmDash hợp lệ."
 
-#: packages/admin/src/components/MediaLibrary.tsx:622
+#: packages/admin/src/components/MediaLibrary.tsx:646
 msgid "The file or folder no longer exists."
 msgstr "Tệp hoặc thư mục không còn tồn tại."
 
-#: packages/admin/src/components/ContentTypeList.tsx:174
+#: packages/admin/src/components/ContentTypeList.tsx:200
 msgid "The following tables contain content but aren't registered as collections. Register them to manage this content in the admin."
 msgstr "Các bảng sau chứa nội dung nhưng chưa được đăng ký thành bộ sưu tập. Hãy đăng ký để quản lý nội dung này trong trang quản trị."
 
@@ -15377,7 +15375,7 @@ msgstr "Tài khoản được mời sẽ có vai trò này sau khi hoàn tất �
 msgid "The last export failed"
 msgstr "Lần xuất gần nhất thất bại"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1354
+#: packages/admin/src/components/MediaPickerModal.tsx:1364
 msgid "The latest media request failed. Showing the previous page."
 msgstr "Yêu cầu tải thư viện mới nhất thất bại. Đang hiển thị trang trước."
 
@@ -15403,7 +15401,7 @@ msgstr "Đã xoá menu."
 msgid "The menu is now called \"{0}\"."
 msgstr "Menu giờ có tên \"{0}\"."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:359
+#: packages/admin/src/components/settings/GeneralSettings.tsx:358
 msgid "The name of your site, used in the header and metadata"
 msgstr "Tên của trang web, dùng ở phần đầu trang và metadata"
 
@@ -15487,7 +15485,7 @@ msgstr "Nội dung của gói được ghi vào trang web này. Không thể ho�
 msgid "The package’s file index is not valid."
 msgstr "Chỉ mục tệp của gói không hợp lệ."
 
-#: packages/admin/src/router.tsx:4193
+#: packages/admin/src/router.tsx:4208
 msgid "The page you're looking for doesn't exist."
 msgstr "Trang bạn đang tìm không tồn tại."
 
@@ -15520,7 +15518,7 @@ msgstr ""
 msgid "The plugin result is stale because the editor changed while it was working."
 msgstr "Kết quả từ plugin không còn hiệu lực vì nội dung trong trình chỉnh sửa đã thay đổi trong lúc xử lý."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:375
+#: packages/admin/src/components/settings/GeneralSettings.tsx:374
 msgid "The public address of your site, used for links in emails and plugins, sitemaps, and absolute URLs in search and social metadata"
 msgstr "Địa chỉ công khai của trang web, dùng cho liên kết trong email và plugin, sitemap, và URL tuyệt đối trong metadata tìm kiếm và mạng xã hội"
 
@@ -15533,11 +15531,11 @@ msgstr "Không thể xác minh danh tính nhà phát hành."
 msgid "The range has more entries than the calendar can show."
 msgstr "Khoảng thời gian này có quá nhiều mục để hiển thị trên lịch."
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:202
+#: packages/admin/src/components/settings/SeoSettings.tsx:201
 msgid "The referenced image is no longer available. Pick a new one or remove the reference."
 msgstr "Ảnh được tham chiếu không còn khả dụng. Hãy chọn ảnh mới hoặc xoá tham chiếu."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:458
+#: packages/admin/src/components/settings/GeneralSettings.tsx:457
 msgid "The referenced logo is no longer available. Pick a new one or remove the reference."
 msgstr "Logo được tham chiếu không còn khả dụng. Hãy chọn logo mới hoặc xoá tham chiếu."
 
@@ -15642,7 +15640,7 @@ msgstr "Giao diện"
 msgid "Theme \"{id}\" not found"
 msgstr "Không tìm thấy giao diện \"{id}\""
 
-#: packages/admin/src/router.tsx:3500
+#: packages/admin/src/router.tsx:3509
 msgid "Theme Details"
 msgstr "Thông tin giao diện"
 
@@ -15651,7 +15649,7 @@ msgstr "Thông tin giao diện"
 msgid "Theme ID: {0}"
 msgstr "ID giao diện: {0}"
 
-#: packages/admin/src/router.tsx:3492
+#: packages/admin/src/router.tsx:3501
 msgid "Theme Marketplace"
 msgstr "Cửa hàng giao diện"
 
@@ -15863,7 +15861,7 @@ msgstr "Trường này chứa các mark Portable Text không được hỗ trợ
 msgid "This field does not accept {0} files."
 msgstr "Trường này không nhận tệp {0}."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:672
+#: packages/admin/src/components/MediaPickerModal.tsx:682
 msgid "This field does not accept {mimeType} files."
 msgstr "Trường này không nhận tệp {mimeType}."
 
@@ -15906,11 +15904,11 @@ msgstr "Tệp này không phải gói trang web EmDash đọc được."
 msgid "This file is not an EmDash site package: it must start with manifest.json."
 msgstr "Tệp này không phải gói trang web EmDash: nó phải bắt đầu bằng manifest.json."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1028
+#: packages/admin/src/components/MediaLibrary.tsx:1052
 msgid "This folder is empty"
 msgstr "Thư mục này trống"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1467
+#: packages/admin/src/components/MediaPickerModal.tsx:1470
 msgid "This folder is empty."
 msgstr "Thư mục này trống."
 
@@ -15992,7 +15990,7 @@ msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "Dữ liệu dán quá lớn. Hãy dán ít ô hoặc ít văn bản hơn trong mỗi lần."
 
 #. placeholder {0}: archiveToDelete?.name ?? ""
-#: packages/admin/src/components/settings/BackupSettings.tsx:368
+#: packages/admin/src/components/settings/BackupSettings.tsx:377
 msgid "This permanently deletes {0} from storage."
 msgstr "Thao tác này xoá vĩnh viễn {0} khỏi bộ nhớ."
 
@@ -16024,7 +16022,7 @@ msgstr "Plugin này chưa khả dụng"
 msgid "This plugin requires no special permissions."
 msgstr "Plugin này không cần quyền đặc biệt nào."
 
-#: packages/admin/src/components/PluginManager.tsx:487
+#: packages/admin/src/components/PluginManager.tsx:500
 msgid "This publisher identity no longer resolves."
 msgstr "Không thể xác thực danh tính nhà phát hành này."
 
@@ -16036,7 +16034,7 @@ msgstr "Định danh của nhà phát hành không khớp với hồ sơ xác th
 msgid "This range has more than {maxEntries} entries"
 msgstr "Khoảng thời gian này có nhiều hơn {maxEntries} mục"
 
-#: packages/admin/src/components/Redirects.tsx:901
+#: packages/admin/src/components/Redirects.tsx:907
 msgid "This redirect rule will be permanently removed."
 msgstr "Quy tắc chuyển hướng này sẽ bị xoá vĩnh viễn."
 
@@ -16060,7 +16058,7 @@ msgstr "Thao tác này xoá quan hệ, mọi liên kết lưu theo nó và các 
 msgid "This removes the schedule and publishes immediately."
 msgstr "Thao tác này huỷ đặt lịch và xuất bản ngay."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:594
+#: packages/admin/src/components/settings/GeneralSettings.tsx:593
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr "Múi giờ đã lưu này không được nhận diện. Hãy chọn một gợi ý để ngày giờ hiển thị chính xác."
 
@@ -16106,7 +16104,7 @@ msgstr "Trang web này không thể nhận bản nhập"
 msgid "This site has no content yet, so it can receive an import. Choose a .emdash package file. It is checked in your browser and uploaded in parts; nothing on this site changes until you review and confirm the import."
 msgstr "Trang web này chưa có nội dung nên có thể nhận bản nhập. Hãy chọn tệp gói .emdash. Tệp được kiểm tra ngay trong trình duyệt của bạn và tải lên theo từng phần; không có gì trên trang web này thay đổi cho đến khi bạn xem lại và xác nhận việc nhập."
 
-#: packages/admin/src/components/Dashboard.tsx:363
+#: packages/admin/src/components/Dashboard.tsx:368
 msgid "This site has no content yet, so you can import a .emdash package exported from another EmDash site."
 msgstr "Trang web này chưa có nội dung, nên bạn có thể nhập gói .emdash đã xuất từ một trang EmDash khác."
 
@@ -16177,7 +16175,7 @@ msgstr "Thao tác này sẽ xoá vĩnh viễn \"{0}\". Hành động này không
 msgid "This will permanently delete this comment. This action cannot be undone."
 msgstr "Thao tác này sẽ xoá vĩnh viễn bình luận này. Không thể hoàn tác."
 
-#: packages/admin/src/components/PluginManager.tsx:818
+#: packages/admin/src/components/PluginManager.tsx:831
 msgid "This will remove the plugin and its bundle from your site."
 msgstr "Thao tác này sẽ xoá plugin và gói của nó khỏi trang web của bạn."
 
@@ -16206,7 +16204,7 @@ msgid "Times are in {zoneName}. Your browser uses {viewerZoneName}."
 msgstr "Giờ hiển thị theo {zoneName}. Trình duyệt của bạn dùng {viewerZoneName}."
 
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:305
-#: packages/admin/src/components/settings/GeneralSettings.tsx:586
+#: packages/admin/src/components/settings/GeneralSettings.tsx:585
 msgid "Timezone"
 msgstr "Múi giờ"
 
@@ -16223,7 +16221,7 @@ msgstr "Tiêu đề"
 msgid "Title (Tooltip)"
 msgstr "Tiêu đề (chú giải)"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:173
+#: packages/admin/src/components/settings/SeoSettings.tsx:172
 msgid "Title Separator"
 msgstr "Dấu phân tách tiêu đề"
 
@@ -16231,7 +16229,7 @@ msgstr "Dấu phân tách tiêu đề"
 msgid "to close"
 msgstr "để đóng"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:203
+#: packages/admin/src/components/settings/BackupSettings.tsx:212
 msgid "To move a site to another EmDash installation, use <0>Transfer</0>."
 msgstr "Để chuyển một trang web sang bản cài đặt EmDash khác, hãy dùng <0>Chuyển dữ liệu</0>."
 
@@ -16311,7 +16309,7 @@ msgstr "Theo dõi nơi dùng tệp trong thư viện trên toàn bộ nội dung
 #: packages/admin/src/components/Settings.tsx:132
 #: packages/admin/src/components/settings/TransferSettings.tsx:46
 #: packages/admin/src/components/settings/TransferSettings.tsx:79
-#: packages/admin/src/router.tsx:3311
+#: packages/admin/src/router.tsx:3320
 msgid "Transfer"
 msgstr "Chuyển dữ liệu"
 
@@ -16381,7 +16379,7 @@ msgstr "Phân trang thùng rác"
 msgid "True/false toggle"
 msgstr "Công tắc đúng/sai"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1017
+#: packages/admin/src/components/MediaLibrary.tsx:1041
 msgid "Try a broader media type or clear your filters."
 msgstr "Hãy thử một loại tệp thư viện rộng hơn hoặc xoá các bộ lọc."
 
@@ -16425,7 +16423,7 @@ msgstr "Thử lại"
 msgid "Try again in a moment."
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:629
+#: packages/admin/src/components/MediaLibrary.tsx:653
 msgid "Try again."
 msgstr "Hãy thử lại."
 
@@ -16437,12 +16435,12 @@ msgstr "Hãy thử lại. Nếu vẫn lỗi, hãy kiểm tra nhật ký máy ch�
 msgid "Try another code"
 msgstr "Thử mã khác"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1058
-#: packages/admin/src/components/MediaPickerModal.tsx:1465
+#: packages/admin/src/components/MediaLibrary.tsx:1082
+#: packages/admin/src/components/MediaPickerModal.tsx:1468
 msgid "Try another filename or clear your search."
 msgstr "Hãy thử tên tệp khác hoặc xoá nội dung tìm kiếm."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1016
+#: packages/admin/src/components/MediaLibrary.tsx:1040
 msgid "Try another filename, or clear your search and filters."
 msgstr "Hãy thử tên tệp khác, hoặc xoá nội dung tìm kiếm và các bộ lọc."
 
@@ -16451,7 +16449,7 @@ msgstr "Hãy thử tên tệp khác, hoặc xoá nội dung tìm kiếm và các
 msgid "Try Another URL"
 msgstr "Thử URL khác"
 
-#: packages/admin/src/components/Redirects.tsx:813
+#: packages/admin/src/components/Redirects.tsx:819
 msgid "Try changing or clearing your filters."
 msgstr "Hãy thử đổi hoặc xoá bộ lọc."
 
@@ -16495,7 +16493,7 @@ msgstr "Đã bật {label}"
 msgid "Turning on…"
 msgstr "Đang bật…"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:140
+#: packages/admin/src/components/settings/SocialSettings.tsx:139
 msgid "Twitter"
 msgstr "Twitter"
 
@@ -16511,7 +16509,7 @@ msgstr "Hai bản ghi bị trùng giá trị tại trường bắt buộc duy nh
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
 #: packages/admin/src/components/FieldEditor.tsx:1692
-#: packages/admin/src/components/MediaLibrary.tsx:1147
+#: packages/admin/src/components/MediaLibrary.tsx:1173
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
 msgid "Type"
@@ -16542,7 +16540,7 @@ msgstr "Gõ để lọc"
 msgid "Type to search"
 msgstr "Gõ để tìm"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1449
+#: packages/admin/src/components/MediaLibrary.tsx:1471
 msgid "Type: Folder"
 msgstr "Loại: Thư mục"
 
@@ -16576,16 +16574,16 @@ msgid "Unfinished media uploads were left out"
 msgstr "Đã bỏ qua các lượt tải tệp lên thư viện chưa hoàn tất"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:202
-#: packages/admin/src/components/PluginManager.tsx:720
-#: packages/admin/src/components/PluginManager.tsx:819
+#: packages/admin/src/components/PluginManager.tsx:733
+#: packages/admin/src/components/PluginManager.tsx:832
 msgid "Uninstall"
 msgstr "Gỡ cài đặt"
 
-#: packages/admin/src/components/PluginManager.tsx:817
+#: packages/admin/src/components/PluginManager.tsx:830
 msgid "Uninstall {pluginName}?"
 msgstr "Gỡ cài đặt {pluginName}?"
 
-#: packages/admin/src/components/PluginManager.tsx:820
+#: packages/admin/src/components/PluginManager.tsx:833
 msgid "Uninstalling..."
 msgstr "Đang gỡ cài đặt..."
 
@@ -16674,7 +16672,7 @@ msgstr "Đã huỷ xuất bản"
 msgid "visualEditing.unpublishedChanges"
 msgstr "Thay đổi chưa xuất bản"
 
-#: packages/admin/src/components/ContentTypeList.tsx:171
+#: packages/admin/src/components/ContentTypeList.tsx:197
 msgid "Unregistered Content Tables Found"
 msgstr "Tìm thấy bảng nội dung chưa đăng ký"
 
@@ -16716,7 +16714,7 @@ msgid "Until {0}"
 msgstr "Đến {0}"
 
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/Dashboard.tsx:742
+#: packages/admin/src/components/Dashboard.tsx:763
 #: packages/admin/src/components/MediaUsedIn.tsx:320
 msgid "Untitled"
 msgstr "Không có tiêu đề"
@@ -16789,7 +16787,7 @@ msgid "Update this redirect rule."
 msgstr "Cập nhật quy tắc chuyển hướng này."
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:552
+#: packages/admin/src/components/PluginManager.tsx:565
 msgid "Update to v{0}"
 msgstr "Cập nhật lên v{0}"
 
@@ -16817,7 +16815,7 @@ msgid "Updating usage"
 msgstr "Đang cập nhật nơi dùng"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
-#: packages/admin/src/components/PluginManager.tsx:552
+#: packages/admin/src/components/PluginManager.tsx:565
 #: packages/admin/src/components/SandboxedPluginPage.tsx:161
 #: packages/admin/src/components/SandboxedPluginPage.tsx:165
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:122
@@ -16830,15 +16828,15 @@ msgstr "Đang cập nhật..."
 msgid "visualEditing.uploadImage"
 msgstr "Tải lên"
 
-#: packages/admin/src/components/MediaLibrary.tsx:805
+#: packages/admin/src/components/MediaLibrary.tsx:829
 msgid "Upload"
 msgstr "Tải lên"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1469
+#: packages/admin/src/components/MediaPickerModal.tsx:1472
 msgid "Upload a file to get started"
 msgstr "Hãy tải lên một tệp để bắt đầu"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1471
+#: packages/admin/src/components/MediaPickerModal.tsx:1474
 msgid "Upload a video to get started"
 msgstr "Hãy tải lên một video để bắt đầu"
 
@@ -16846,7 +16844,7 @@ msgstr "Hãy tải lên một video để bắt đầu"
 msgid "Upload an export file"
 msgstr "Tải lên tệp xuất"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1472
+#: packages/admin/src/components/MediaPickerModal.tsx:1475
 msgid "Upload an image to get started"
 msgstr "Hãy tải lên một ảnh để bắt đầu"
 
@@ -16869,30 +16867,30 @@ msgstr "Tải lên tệp xuất"
 msgid "Upload failed"
 msgstr "Tải lên thất bại"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1130
+#: packages/admin/src/components/MediaPickerModal.tsx:1140
 msgid "Upload files"
 msgstr "Tải lên tệp"
 
-#: packages/admin/src/components/MediaLibrary.tsx:723
-#: packages/admin/src/components/MediaLibrary.tsx:1033
-#: packages/admin/src/components/MediaLibrary.tsx:1048
+#: packages/admin/src/components/MediaLibrary.tsx:747
+#: packages/admin/src/components/MediaLibrary.tsx:1057
 #: packages/admin/src/components/MediaLibrary.tsx:1072
+#: packages/admin/src/components/MediaLibrary.tsx:1096
 msgid "Upload Files"
 msgstr "Tải lên tệp"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1029
+#: packages/admin/src/components/MediaLibrary.tsx:1053
 msgid "Upload files here or move media here from Media Details."
 msgstr "Tải tệp lên tại đây hoặc chuyển tệp vào đây từ mục Chi tiết tệp."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1045
+#: packages/admin/src/components/MediaLibrary.tsx:1069
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "Tải lên hình ảnh, video và tài liệu để lưu trữ tập trung các tài nguyên tái sử dụng."
 
-#: packages/admin/src/components/Dashboard.tsx:479
+#: packages/admin/src/components/Dashboard.tsx:484
 msgid "Upload Media"
 msgstr "Tải lên thư viện"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1069
+#: packages/admin/src/components/MediaLibrary.tsx:1093
 msgid "Upload media to keep reusable assets in one place."
 msgstr "Tải tệp lên để lưu trữ tập trung các tài nguyên tái sử dụng."
 
@@ -16909,7 +16907,7 @@ msgid "Upload site packages and check whether they can be imported. Admin includ
 msgstr "Tải lên gói trang web và kiểm tra khả năng nhập dữ liệu. Quyền Quản trị đã bao gồm phạm vi này; hãy chọn quyền này thay vì Quản trị để cấp quyền vừa đủ cho trợ lý."
 
 #. placeholder {0}: activeProviderInfo?.name || t`Library`
-#: packages/admin/src/components/MediaLibrary.tsx:724
+#: packages/admin/src/components/MediaLibrary.tsx:748
 msgid "Upload to {0}"
 msgstr "Tải lên {0}"
 
@@ -17052,7 +17050,7 @@ msgstr "Dùng tối đa 63 ký tự."
 msgid "Use a security key"
 msgstr "Dùng khoá bảo mật"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:668
+#: packages/admin/src/components/MediaPickerModal.tsx:678
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr "Vui lòng sử dụng URL có phần mở rộng ảnh được hỗ trợ, ví dụ như .jpg hoặc .png."
 
@@ -17082,7 +17080,7 @@ msgstr "Dùng chữ thường, số và dấu gạch ngang."
 msgid "Use lowercase letters, numbers, and underscores, starting with a letter."
 msgstr "Dùng chữ cái viết thường, chữ số và dấu gạch dưới, bắt đầu bằng chữ cái."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1195
+#: packages/admin/src/components/MediaPickerModal.tsx:1205
 msgid "Use URL"
 msgstr "Dùng URL"
 
@@ -17094,7 +17092,7 @@ msgstr "Dùng xác thực sinh trắc học, khoá bảo mật hoặc mã PIN c�
 msgid "Use your registered passkey to sign in securely."
 msgstr "Dùng khoá truy cập đã đăng ký để đăng nhập an toàn."
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:183
+#: packages/admin/src/components/settings/SeoSettings.tsx:182
 msgid "Used as the fallback Open Graph image when a page has none. Recommended size: 1200×630."
 msgstr "Được sử dụng làm ảnh Open Graph mặc định khi bài viết hoặc trang chưa có ảnh đại diện. Kích thước khuyến nghị: 1200×630."
 
@@ -17164,7 +17162,7 @@ msgstr "Tên đăng nhập"
 #: packages/admin/src/components/AdminCommandPalette.tsx:223
 #: packages/admin/src/components/Sidebar.tsx:585
 #: packages/admin/src/components/users/UserList.tsx:64
-#: packages/admin/src/router.tsx:3600
+#: packages/admin/src/router.tsx:3609
 msgid "Users"
 msgstr "Tài khoản"
 
@@ -17186,7 +17184,7 @@ msgid "v{0}"
 msgstr "v{0}"
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:480
+#: packages/admin/src/components/PluginManager.tsx:493
 msgid "v{0} available"
 msgstr "Có v{0}"
 
@@ -17264,7 +17262,7 @@ msgstr "Dọc"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:99
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
-#: packages/admin/src/components/MediaLibrary.tsx:923
+#: packages/admin/src/components/MediaLibrary.tsx:947
 #: packages/admin/src/components/MediaPickerModal.tsx:407
 #: packages/admin/src/components/PortableTextEditor.tsx:2566
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
@@ -17292,8 +17290,8 @@ msgstr "Xem trạng thái nhà cung cấp email và gửi email thử"
 msgid "View live"
 msgstr "Xem bản live"
 
-#: packages/admin/src/components/MediaLibrary.tsx:869
-#: packages/admin/src/components/MediaPickerModal.tsx:1271
+#: packages/admin/src/components/MediaLibrary.tsx:893
+#: packages/admin/src/components/MediaPickerModal.tsx:1281
 msgid "View mode"
 msgstr "Chế độ xem"
 
@@ -17301,7 +17299,7 @@ msgstr "Chế độ xem"
 msgid "View published"
 msgstr "Xem bản đã xuất bản"
 
-#: packages/admin/src/components/MediaLibrary.tsx:826
+#: packages/admin/src/components/MediaLibrary.tsx:850
 msgid "View setup"
 msgstr "Xem thiết lập"
 
@@ -17334,7 +17332,7 @@ msgstr "Hiển thị với công cụ tìm kiếm"
 msgid "Visitors can open the site, but search engines are asked not to index it. Go live when it's ready to be found."
 msgstr "Khách truy cập vẫn có thể vào trang web, nhưng hệ thống sẽ yêu cầu các công cụ tìm kiếm không lập chỉ mục. Hãy chuyển sang chế độ chính thức khi trang web đã sẵn sàng xuất hiện trên kết quả tìm kiếm."
 
-#: packages/admin/src/components/Redirects.tsx:796
+#: packages/admin/src/components/Redirects.tsx:802
 msgid "Visitors hitting these paths will see an error."
 msgstr "Khách truy cập vào các đường dẫn này sẽ thấy lỗi."
 
@@ -17596,13 +17594,13 @@ msgid "Widget updated"
 msgstr "Đã cập nhật tiện ích"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:508
+#: packages/admin/src/components/PluginManager.tsx:521
 #: packages/admin/src/components/settings/transfer/labels.ts:31
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:456
 #: packages/admin/src/components/WordPressImport.tsx:1226
-#: packages/admin/src/router.tsx:3563
+#: packages/admin/src/router.tsx:3572
 msgid "Widgets"
 msgstr "Tiện ích"
 
@@ -17767,7 +17765,7 @@ msgstr "Bạn không thể đổi vai trò của chính mình"
 msgid "You do not have permission to edit this asset."
 msgstr "Bạn không có quyền sửa tệp này."
 
-#: packages/admin/src/components/MediaLibrary.tsx:627
+#: packages/admin/src/components/MediaLibrary.tsx:651
 msgid "You don’t have permission to move this file."
 msgstr "Bạn không có quyền di chuyển tệp này."
 
@@ -17795,7 +17793,7 @@ msgstr "Bạn cần quyền quản trị để chuyển trang web này."
 msgid "You need admin permissions to view this page."
 msgstr "Bạn cần quyền quản trị để xem trang này."
 
-#: packages/admin/src/router.tsx:3176
+#: packages/admin/src/router.tsx:3185
 msgid "You need Editor permissions to moderate comments."
 msgstr "Bạn cần quyền biên tập viên để kiểm duyệt bình luận."
 
@@ -17838,7 +17836,7 @@ msgid "You’re offline"
 msgstr ""
 
 #. placeholder {0}: window.location.host
-#: packages/admin/src/components/settings/GeneralSettings.tsx:400
+#: packages/admin/src/components/settings/GeneralSettings.tsx:399
 msgid "You're signed in at {0}"
 msgstr "Bạn đang đăng nhập tại {0}"
 
@@ -17935,15 +17933,15 @@ msgstr ""
 msgid "Your Email"
 msgstr "Email của bạn"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:161
+#: packages/admin/src/components/settings/SocialSettings.tsx:160
 msgid "Your Facebook page or profile username"
 msgstr "Tên tài khoản trang hoặc hồ sơ Facebook của bạn"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:152
+#: packages/admin/src/components/settings/SocialSettings.tsx:151
 msgid "Your GitHub username"
 msgstr "Tên tài khoản GitHub của bạn"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:170
+#: packages/admin/src/components/settings/SocialSettings.tsx:169
 msgid "Your Instagram username"
 msgstr "Tên tài khoản Instagram của bạn"
 
@@ -17955,12 +17953,12 @@ msgstr ""
 msgid "Your latest edits couldn’t be saved"
 msgstr ""
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:179
+#: packages/admin/src/components/settings/SocialSettings.tsx:178
 msgid "Your LinkedIn profile username"
 msgstr "Tên tài khoản hồ sơ LinkedIn của bạn"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1044
 #: packages/admin/src/components/MediaLibrary.tsx:1068
+#: packages/admin/src/components/MediaLibrary.tsx:1092
 msgid "Your media library is empty"
 msgstr "Thư viện của bạn đang trống"
 
@@ -18007,7 +18005,7 @@ msgstr "Trang web của bạn yêu cầu bản phát hành phải ra mắt đư�
 msgid "Your time: {viewerTime}"
 msgstr "Giờ của bạn: {viewerTime}"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:143
+#: packages/admin/src/components/settings/SocialSettings.tsx:142
 msgid "Your Twitter/X handle (e.g., @username)"
 msgstr "Tên tài khoản Twitter/X của bạn (VD: @username)"
 
@@ -18037,11 +18035,11 @@ msgstr "Các thay đổi chưa lưu của tệp trong thư viện sẽ bị mấ
 msgid "Your WordPress export contains {0} media files."
 msgstr "Bản xuất WordPress của bạn có {0} tệp trong thư viện."
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:188
+#: packages/admin/src/components/settings/SocialSettings.tsx:187
 msgid "Your YouTube channel ID or handle"
 msgstr "ID hoặc tên kênh YouTube của bạn"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:185
+#: packages/admin/src/components/settings/SocialSettings.tsx:184
 msgid "YouTube"
 msgstr "YouTube"
 
