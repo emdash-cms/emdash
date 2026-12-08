@@ -268,6 +268,10 @@
     "./internal/auth-cookie": {
       "types": "./dist/auth/auth-cookie.d.mts",
       "default": "./dist/auth/auth-cookie.mjs"
+    },
+    "./internal/api-path": {
+      "types": "./dist/utils/api-path.d.mts",
+      "default": "./dist/utils/api-path.mjs"
     }
   },
   "imports": {

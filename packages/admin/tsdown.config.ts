@@ -100,6 +100,7 @@ export default defineConfig({
 		"src/internal/editorial-editor.ts",
 		"src/internal/user-avatar.ts",
 		"src/slugify.ts",
+		"src/api-path.ts",
 	],
 	format: ["esm"],
 	dts: true,
