@@ -10,6 +10,8 @@ created: 2026-10-10
 
 # Filter the content list by taxonomy term
 
+Amended by [Organize media and content, for editors and agents](media-and-content-organization.md), which uses `termFilters` beyond the content list. See [Media, MCP and the admin URL](#media-mcp-and-the-admin-url).
+
 This plan records, retrospectively, the design of #3046, which was opened on September 10, 2026, before this process existed. #3046 is a working prototype of the API and the repository filter. Once this plan is accepted it will be updated to match it, including the term picker, the parameter binding and the locale handling below.
 
 ## Problem and user case
@@ -90,6 +92,16 @@ A filter that silently matches everything returns a complete, plausible list wit
 - If two different terms of a taxonomy share a slug in different locales, a filter on that slug matches entries carrying either.
 - D1 accepts about 100 bound parameters per statement, and the list query also carries `fieldFilters` and up to 25 bylines. So each taxonomy's values are bound as one JSON array with `jsonTextValues`, as the loader binds long term lists, in the term lookup and in the list query. A taxonomy then costs the same few parameters however many terms are picked, the number of picked terms has no budget, and `fieldFilters` keeps its own budget unchanged.
 - Other limits: at most 10 taxonomies, taxonomy names of at most 63 characters matching `^[a-z][a-z0-9_]*$`, slugs of at most 200 characters, and a raw parameter of at most 8,192 characters.
+
+## Media, MCP and the admin URL
+
+The organization RFC lifts the MCP part of the non-goal about MCP and plugin `list` methods, and extends `termFilters` to media. `ctx.content.list` and the client's `contentList` still don't take it.
+
+- **MCP.** `content_list` accepts `termFilters`, with the same semantics, limits and errors as the REST parameter.
+- **Media.** `GET /_emdash/api/media`, `media_list`, the client's `mediaList`, `ctx.media.list` and the template helper `getMediaItems` accept `termFilters` for taxonomies that apply to media. A media row in `content_taxonomies` has `collection = 'media'` and holds the media ID in `entry_id`, because media has no translation group. `taxonomy_id` holds the term's translation group, as for entries.
+- **Admin URL.** The content list keeps `termFilters` and its other filters in the URL search parameters, under their REST names, so a reload or a shared link restores the filtered list.
+
+The API semantics above don't change.
 
 ## Verification
 
