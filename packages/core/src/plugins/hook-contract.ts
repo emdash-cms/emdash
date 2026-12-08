@@ -64,6 +64,12 @@ export interface HookDeclaration<
 	 * `"ignore"` treats it as no result.
 	 */
 	readonly invalidResult?: "fail" | "ignore";
+	/**
+	 * Set when `result` is a list of contributions: the schema of one
+	 * contribution. Each is parsed on its own, so the development warning can
+	 * name what was dropped from it.
+	 */
+	readonly contributionItem?: z.ZodType;
 }
 
 export function definePluginHook<
@@ -87,16 +93,36 @@ export function field(schema: z.ZodType, options: NestedField = {}): PayloadFiel
 	return { schema, ...options };
 }
 
-const CONTRIBUTION_ITEMS = new WeakMap<z.ZodType, z.ZodType>();
-
 /**
- * A result of one contribution, several, or `null`. Each contribution is
- * parsed on its own: one that does not match is dropped and the rest are kept.
+ * A result of one contribution, several, or `null`, for spreading into a
+ * declaration. Each contribution is parsed on its own: one that does not match
+ * is dropped and the rest are kept.
  */
 export function contributionList<T extends z.ZodType>(item: T) {
-	const schema = z.custom<Array<z.output<T>> | null>();
-	CONTRIBUTION_ITEMS.set(schema, item);
-	return schema;
+	return {
+		result: z.unknown().transform((value) => keptContributions(item, value).kept),
+		contributionItem: item,
+	};
+}
+
+function keptContributions<T extends z.ZodType>(
+	item: T,
+	value: unknown,
+): { kept: Array<z.output<T>> | null; dropped: string[] } {
+	if (value == null) return { kept: null, dropped: [] };
+	const entries: unknown[] = Array.isArray(value) ? value : [value];
+	const kept: Array<z.output<T>> = [];
+	const dropped: string[] = [];
+	for (const [index, entry] of entries.entries()) {
+		const parsed = item.safeParse(entry);
+		if (parsed.success) {
+			collectDroppedPaths(entry, parsed.data, `[${index}]`, dropped);
+			kept.push(parsed.data);
+		} else {
+			dropped.push(`[${index}]`);
+		}
+	}
+	return { kept: kept.length > 0 ? kept : null, dropped };
 }
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -270,9 +296,10 @@ export function parseHookResult(
 	value: unknown,
 ): unknown {
 	if (!declaration.result) return undefined;
-	const contributionItem = CONTRIBUTION_ITEMS.get(declaration.result);
-	if (contributionItem) {
-		return parseContributions(declaration.name, pluginId, contributionItem, value);
+	if (declaration.contributionItem) {
+		const { kept, dropped } = keptContributions(declaration.contributionItem, value);
+		warnDroppedResultProperties(declaration.name, pluginId, dropped);
+		return kept;
 	}
 	const parsed = declaration.result.safeParse(value);
 	if (!parsed.success) {
@@ -285,27 +312,4 @@ export function parseHookResult(
 	collectDroppedPaths(value, parsed.data, "", dropped);
 	warnDroppedResultProperties(declaration.name, pluginId, dropped);
 	return parsed.data;
-}
-
-function parseContributions(
-	hookName: string,
-	pluginId: string,
-	item: z.ZodType,
-	value: unknown,
-): unknown[] | null {
-	if (value == null) return null;
-	const entries: unknown[] = Array.isArray(value) ? value : [value];
-	const kept: unknown[] = [];
-	const dropped: string[] = [];
-	for (const [index, entry] of entries.entries()) {
-		const parsed = item.safeParse(entry);
-		if (parsed.success) {
-			collectDroppedPaths(entry, parsed.data, `[${index}]`, dropped);
-			kept.push(parsed.data);
-		} else {
-			dropped.push(`[${index}]`);
-		}
-	}
-	warnDroppedResultProperties(hookName, pluginId, dropped);
-	return kept.length > 0 ? kept : null;
 }

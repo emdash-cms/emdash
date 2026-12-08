@@ -195,6 +195,26 @@ describe("hook result conformance", () => {
 	it.each([
 		{
 			name: "page:metadata" as const,
+			valid: { kind: "meta", name: "description", content: "x" },
+		},
+		{
+			name: "page:fragments" as const,
+			valid: { kind: "html", placement: "head", html: "<p></p>" },
+		},
+	])(
+		"$name: the result schema on its own validates and normalises contributions",
+		({ name, valid }) => {
+			const schema = HOOK_DECLARATIONS[name].result;
+			expect(schema.parse({ ...valid, extra: true })).toEqual([valid]);
+			expect(schema.parse([valid, { kind: "unknown" }])).toEqual([valid]);
+			expect(schema.parse({ kind: "unknown" })).toBeNull();
+			expect(schema.parse(null)).toBeNull();
+		},
+	);
+
+	it.each([
+		{
+			name: "page:metadata" as const,
 			returns: { kind: "meta", name: "description", content: "x", extra: true },
 			expected: "[0].extra",
 		},

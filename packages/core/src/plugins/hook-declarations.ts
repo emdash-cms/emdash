@@ -672,14 +672,14 @@ const pageMetadata = definePluginHook({
 	name: "page:metadata",
 	register: null,
 	payload: pagePayload,
-	result: contributionList(pageMetadataContribution),
+	...contributionList(pageMetadataContribution),
 });
 
 const pageFragments = definePluginHook({
 	name: "page:fragments",
 	register: "hooks.page-fragments:register",
 	payload: pagePayload,
-	result: contributionList(pageFragmentContribution),
+	...contributionList(pageFragmentContribution),
 });
 
 export const HOOK_DECLARATIONS = {
