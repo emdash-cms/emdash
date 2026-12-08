@@ -7,8 +7,8 @@ import {
 	type PluginRouteRequest,
 } from "@emdash-cms/plugin-types";
 
+import { BodyTooLargeError, readRequestBytes } from "../api/request-body.js";
 import type { PluginFormData, PluginResponse } from "../plugin-types.js";
-import { readPluginHttpBytes } from "./http-wire.js";
 
 const UTF8 = new TextEncoder();
 const FILENAME_PATH_SEPARATOR_PATTERN = /[/\\]/;
@@ -86,21 +86,14 @@ function parseQuery(request: Request): Record<string, string | string[]> {
 	return input;
 }
 
-async function readRouteBody(request: Request, limit: number): Promise<Uint8Array> {
-	const declaredLength = request.headers.get("content-length");
-	if (declaredLength !== null) {
-		const parsed = Number(declaredLength);
-		if (Number.isFinite(parsed) && parsed > limit) {
+export async function readRouteBody(request: Request, limit: number): Promise<Uint8Array> {
+	try {
+		return await readRequestBytes(request, limit);
+	} catch (error) {
+		if (error instanceof BodyTooLargeError) {
 			throw new PluginRouteRequestError(`Plugin route request body exceeds ${limit} bytes`, 413);
 		}
-	}
-	try {
-		return await readPluginHttpBytes(request.body, limit, "request");
-	} catch (error) {
-		if (!(error instanceof Error) || !error.message.includes("exceeds")) {
-			throw new PluginRouteRequestError("Plugin route request body could not be read", 400);
-		}
-		throw new PluginRouteRequestError(`Plugin route request body exceeds ${limit} bytes`, 413);
+		throw new PluginRouteRequestError("Plugin route request body could not be read", 400);
 	}
 }
 

@@ -17,11 +17,16 @@ import type {
 import { routeNameSchema } from "@emdash-cms/plugin-types";
 import { z } from "zod";
 
+import { DEFAULT_REQUEST_BODY_BYTES } from "../api/request-body.js";
 import { SiteWriteBlockedError } from "../transfer/fence.js";
 import { PluginContextFactory, type PluginContextFactoryOptions } from "./context.js";
 import { extractRequestMeta } from "./request-meta.js";
 import { isPluginRouteError, PluginRouteError } from "./route-error.js";
-import { parseDeclaredPluginRouteInput } from "./route-wire.js";
+import {
+	parseDeclaredPluginRouteInput,
+	PluginRouteRequestError,
+	readRouteBody,
+} from "./route-wire.js";
 import type { ResolvedPlugin, RouteContext, PluginRoute, UserInfo } from "./types.js";
 
 export { PluginRouteError };
@@ -123,11 +128,11 @@ const BODY_METHODS = new Set(["POST", "PUT", "PATCH"]);
 /**
  * Parse a plugin route's input from the request, by method.
  *
- * Body methods (POST/PUT/PATCH) parse the JSON body as before. Bodyless
- * methods (GET/HEAD/DELETE) have no body, so `request.json()` resolves to
- * undefined and fails schema validation, so parse the query string into
- * an object instead. Repeated keys (`?tag=a&tag=b`) become an array so array
- * schemas work; a single key stays a scalar.
+ * Body methods (POST/PUT/PATCH) parse the JSON body, within the default
+ * request body budget. Bodyless methods (GET/HEAD/DELETE) have no body, so
+ * parse the query string into an object instead. Repeated keys
+ * (`?tag=a&tag=b`) become an array so array schemas work; a single key stays
+ * a scalar.
  */
 export async function parseRouteInput(
 	request: Request,
@@ -135,8 +140,15 @@ export async function parseRouteInput(
 ): Promise<unknown> {
 	if (declaration) return parseDeclaredPluginRouteInput(request, declaration);
 	if (BODY_METHODS.has(request.method.toUpperCase())) {
+		let bytes: Uint8Array;
 		try {
-			return await request.json();
+			bytes = await readRouteBody(request, DEFAULT_REQUEST_BODY_BYTES);
+		} catch (error) {
+			if (error instanceof PluginRouteRequestError && error.status === 413) throw error;
+			return undefined;
+		}
+		try {
+			return JSON.parse(new TextDecoder().decode(bytes));
 		} catch {
 			// No body or not JSON
 			return undefined;
