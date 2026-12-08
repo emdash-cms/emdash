@@ -261,6 +261,21 @@ describe("Plugin integration: sandboxed-test plugin operations", () => {
 			});
 		}
 
+		it.each(["slug", "status"])("create refuses %s in data", async (key) => {
+			const result = await call(makeWriteHandler(), "content/create", {
+				collection: "posts",
+				data: { title: "New Post", [key]: key === "slug" ? "chosen-slug" : "published" },
+			});
+
+			expect(result.error).toMatchObject({ code: "VALIDATION_ERROR" });
+			expect(
+				await db
+					.selectFrom("ec_posts" as any)
+					.selectAll()
+					.execute(),
+			).toEqual([]);
+		});
+
 		it("create, read, update, delete", async () => {
 			const handler = makeWriteHandler();
 
@@ -282,7 +297,7 @@ describe("Plugin integration: sandboxed-test plugin operations", () => {
 			expect(created.type).toBe("posts");
 			expect(created.data.title).toBe("New Post");
 			expect(created.locale).toBe("en");
-			expect(created).toMatchObject({ status: "draft", publishedAt: null });
+			expect(created).toMatchObject({ slug: "new-post", status: "draft", publishedAt: null });
 			expect(created.id).toBeTruthy();
 			await expect(
 				db

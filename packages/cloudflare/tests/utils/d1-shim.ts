@@ -65,7 +65,7 @@ export function sqliteExecutor(db: DatabaseSync): Executor {
 	};
 }
 
-async function runKysely(db: Kysely<unknown>, sql: string, params: unknown[]): Promise<D1Result> {
+async function runKysely<DB>(db: Kysely<DB>, sql: string, params: unknown[]): Promise<D1Result> {
 	const result = await db.executeQuery(CompiledQuery.raw(sql, params));
 	return {
 		results: result.rows as Record<string, unknown>[],
@@ -78,7 +78,7 @@ async function runKysely(db: Kysely<unknown>, sql: string, params: unknown[]): P
 }
 
 /** Runs D1 statements against a Kysely database. */
-export function kyselyExecutor(db: Kysely<unknown>): Executor {
+export function kyselyExecutor<DB>(db: Kysely<DB>): Executor {
 	return {
 		run: (sql, params) => runKysely(db, sql, params),
 		atomically: (fn) =>

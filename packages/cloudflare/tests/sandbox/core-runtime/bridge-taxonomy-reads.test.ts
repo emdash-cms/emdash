@@ -126,6 +126,23 @@ async function createEntry(): Promise<string> {
 	return entry.translationGroup ?? entry.id;
 }
 
+/** A French translation, whose translation group differs from its ID. */
+async function createTranslation(): Promise<{ id: string; translationGroup: string }> {
+	const repo = new ContentRepository(db);
+	const source = await repo.create({ type: "post", slug: "entry", data: { title: "Entry" } });
+	const translation = await repo.create({
+		type: "post",
+		slug: "entree",
+		data: { title: "Entrée" },
+		locale: "fr",
+		translationOf: source.id,
+	});
+	if (!translation.translationGroup || translation.translationGroup === translation.id) {
+		throw new Error("The translation did not join the source's translation group");
+	}
+	return { id: translation.id, translationGroup: translation.translationGroup };
+}
+
 async function attach(entryGroup: string, termGroup: string): Promise<void> {
 	await db
 		.insertInto("content_taxonomies")
@@ -270,26 +287,28 @@ describe.each([
 			expect(french.map(({ id }) => id)).toEqual(["news-fr"]);
 		});
 
-		it("orders by the manual position ahead of the label", async () => {
+		it("orders by the manual position ahead of the label, then by ID", async () => {
 			await insertTerms([
 				{ id: "a", name: "category", slug: "a", label: "A", sort_order: 2 },
 				{ id: "z", name: "category", slug: "z", label: "Z", sort_order: 1 },
 				{ id: "m", name: "category", slug: "m", label: "M", sort_order: 1 },
+				{ id: "n2", name: "category", slug: "n2", label: "N", sort_order: 1 },
+				{ id: "n1", name: "category", slug: "n1", label: "N", sort_order: 1 },
 			]);
 			const terms = (await open(db).terms("category")) as Array<{ id: string }>;
-			expect(terms.map(({ id }) => id)).toEqual(["m", "z", "a"]);
+			expect(terms.map(({ id }) => id)).toEqual(["m", "n1", "n2", "z", "a"]);
 		});
 	});
 
 	describe("taxonomy/entryTerms", () => {
-		it("joins the pivot on the term's translation group", async () => {
+		it("joins the pivot on the entry's and the term's translation groups", async () => {
 			await insertTerms([
 				{ id: "term-1", name: "category", slug: "news", label: "News", translation_group: "tg-1" },
 			]);
-			const entryGroup = await createEntry();
-			await attach(entryGroup, "tg-1");
+			const entry = await createTranslation();
+			await attach(entry.translationGroup, "tg-1");
 
-			const terms = (await open(db).entryTerms("post", entryGroup)) as Array<{
+			const terms = (await open(db).entryTerms("post", entry.translationGroup)) as Array<{
 				id: string;
 				taxonomy: string;
 			}>;

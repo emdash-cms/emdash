@@ -14,6 +14,6 @@
 		"types": ["@cloudflare/workers-types", "astro/client"]
 	},
 	"include": ["src/**/*.ts", "tests/**/*.ts"],
-	// These tests run against core's source, which is type-checked under core's own settings.
+	// Type-checked by tsconfig.core-runtime.json under core's settings.
 	"exclude": ["tests/sandbox/core-runtime/**"]
 }

@@ -79,7 +79,7 @@ interface Fixture {
 	storageRev: string;
 }
 
-type Expectation = "ok" | { error: string };
+type Expectation = "ok" | { error: string; code?: string };
 
 /** Which part of a content write's contract a case exercises. */
 type ContentWriteKind = "success" | "invalid-collection" | "unknown-field" | "missing-entry";
@@ -529,7 +529,7 @@ const CASES: Case[] = [
 		op: "content/publish",
 		args: (fx) => ({ collection: "post", id: fx.draftId, revision: fx.publishedRev }),
 		rpc: (fx) => ["post", fx.draftId, fx.publishedRev],
-		expect: { error: "" },
+		expect: { error: "Revision precondition did not match", code: "CONFLICT" },
 	},
 	{
 		name: "unpublishes an entry",
@@ -622,7 +622,10 @@ const CASES: Case[] = [
 		op: "comments/setStatus",
 		args: (fx) => ({ id: fx.commentId, status: "spam", expectedStatus: "approved" }),
 		rpc: (fx) => [fx.commentId, "spam", "approved"],
-		expect: { error: "" },
+		expect: {
+			error: "Comment status changed; read the current comment before retrying",
+			code: "COMMENT_STATUS_CONFLICT",
+		},
 	},
 
 	// Taxonomies
@@ -780,7 +783,7 @@ const CASES: Case[] = [
 		op: "media/readBytes",
 		args: () => ({ id: "media-1", maxBytes: 2 }),
 		rpc: () => ["media-1", 2],
-		expect: { error: "" },
+		expect: { error: "Media exceeds the requested 2-byte limit" },
 	},
 	{
 		name: "updates media metadata",
@@ -893,7 +896,7 @@ const CASES: Case[] = [
 		op: "log",
 		args: () => ({ level: "loud", msg: "hello" }),
 		rpc: () => ["loud", "hello"],
-		expect: { error: "" },
+		expect: { error: "Parameter level must be one of: debug, info, warn, error" },
 	},
 ];
 
@@ -1346,6 +1349,9 @@ function checkExpectation(reply: Reply, expected: Expectation) {
 		expect(reply, JSON.stringify(reply)).toHaveProperty("error");
 		const { message } = (reply as { error: { message: string } }).error;
 		expect(message.toLowerCase()).toContain(expected.error.toLowerCase());
+		if (expected.code !== undefined) {
+			expect(reply, JSON.stringify(reply)).toHaveProperty("error.code", expected.code);
+		}
 	}
 }
 

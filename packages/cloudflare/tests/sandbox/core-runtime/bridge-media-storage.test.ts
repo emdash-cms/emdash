@@ -124,9 +124,33 @@ describe("PluginBridge media storage", () => {
 	});
 
 	it("throws when neither env.MEDIA nor a storage callback is available", async () => {
-		await expect(makeBridge().mediaReadBytes("media-1")).rejects.toThrow(
+		const d1 = createD1Shim(kyselyExecutor(db));
+		const bridge = new PluginBridge(
+			{
+				props: {
+					pluginId: "media-test",
+					pluginVersion: "1.0.0",
+					capabilities: ["media:bytes:read"],
+					allowedHosts: [],
+					storageCollections: [],
+				},
+			} as never,
+			{ DB: d1 } as never,
+		);
+
+		await expect(bridge.mediaReadBytes("media-1")).rejects.toThrow(
 			"Media storage is not configured",
 		);
+		expect(d1.stats.requests).toBe(0);
+	});
+
+	it("reads without a byte limit of its own when maxBytes is omitted", async () => {
+		const bucket = bucketWith([1, 2, 3]);
+		const bridge = makeBridge(bucket);
+
+		const result = (await bridge.mediaReadBytes("media-1")) as { bytes: Uint8Array };
+		expect([...result.bytes]).toEqual([1, 2, 3]);
+		await expect(bridge.mediaReadBytes("media-1", 2)).rejects.toThrow();
 	});
 
 	it("rejects reads after the fallback callback is removed", async () => {
