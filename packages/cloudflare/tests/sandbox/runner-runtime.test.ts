@@ -96,7 +96,12 @@ function loopbackBridge() {
 
 function runner(options: Partial<SandboxOptions> = {}) {
 	mocks.bridge.mockImplementation(() => loopbackBridge());
-	return new CloudflareSandboxRunner({ db: null as never, ...options });
+	// Core always supplies a write fence; the fence itself is tested in core-runtime/.
+	return new CloudflareSandboxRunner({
+		db: null as never,
+		beforeContentWrite: async () => {},
+		...options,
+	});
 }
 
 function atprotoBridge() {

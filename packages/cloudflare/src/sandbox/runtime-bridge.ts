@@ -80,7 +80,7 @@ export class PluginRuntimeBridge extends RpcTarget {
 					contentActions: () => this.#contentActions,
 					taxonomyWrite: () => this.#taxonomyWrite,
 					commentModerate: () => this.#commentModerate,
-					beforeContentWrite: this.#beforeContentWrite ?? (async () => undefined),
+					beforeContentWrite: this.#beforeContentWrite,
 				},
 			);
 			return runCloudflareOperation(name, args, context);
