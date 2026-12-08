@@ -775,6 +775,7 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 					srcDir: astroConfig.srcDir,
 					command,
 					cloudflareDevScheduler: command === "dev" && usesCloudflareAdapter,
+					marketplace: !!resolvedConfig.marketplace,
 					externalAuth: useExternalAuth,
 					authProviders: resolvedConfig.authProviders,
 					mcp: resolvedConfig.mcp,

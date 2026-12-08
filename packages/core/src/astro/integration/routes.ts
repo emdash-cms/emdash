@@ -47,6 +47,8 @@ interface InjectCoreRoutesOptions {
 	/** Development-only routes are injected only for `dev`. */
 	command?: "dev" | "build" | "preview" | "sync";
 	cloudflareDevScheduler?: boolean;
+	/** Injects the deprecated marketplace browse, install, icon and thumbnail routes. */
+	marketplace?: boolean;
 	/** An `auth` descriptor is configured, so sign-in happens outside EmDash. */
 	externalAuth?: boolean;
 }
@@ -695,26 +697,27 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/admin/plugins/[id]/settings.ts"),
 	});
 
-	// Marketplace plugin routes
-	injectRoute({
-		pattern: "/_emdash/api/admin/plugins/marketplace",
-		entrypoint: resolveRoute("api/admin/plugins/marketplace/index.ts"),
-	});
+	if (options.marketplace) {
+		injectRoute({
+			pattern: "/_emdash/api/admin/plugins/marketplace",
+			entrypoint: resolveRoute("api/admin/plugins/marketplace/index.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/admin/plugins/marketplace/[id]",
-		entrypoint: resolveRoute("api/admin/plugins/marketplace/[id]/index.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/admin/plugins/marketplace/[id]",
+			entrypoint: resolveRoute("api/admin/plugins/marketplace/[id]/index.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/admin/plugins/marketplace/[id]/icon",
-		entrypoint: resolveRoute("api/admin/plugins/marketplace/[id]/icon.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/admin/plugins/marketplace/[id]/icon",
+			entrypoint: resolveRoute("api/admin/plugins/marketplace/[id]/icon.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/admin/plugins/marketplace/[id]/install",
-		entrypoint: resolveRoute("api/admin/plugins/marketplace/[id]/install.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/admin/plugins/marketplace/[id]/install",
+			entrypoint: resolveRoute("api/admin/plugins/marketplace/[id]/install.ts"),
+		});
+	}
 
 	// Experimental registry routes (see RFC 0001)
 	injectRoute({
@@ -779,21 +782,22 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/admin/hooks/exclusive/[hookName].ts"),
 	});
 
-	// Theme marketplace routes
-	injectRoute({
-		pattern: "/_emdash/api/admin/themes/marketplace",
-		entrypoint: resolveRoute("api/admin/themes/marketplace/index.ts"),
-	});
+	if (options.marketplace) {
+		injectRoute({
+			pattern: "/_emdash/api/admin/themes/marketplace",
+			entrypoint: resolveRoute("api/admin/themes/marketplace/index.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/admin/themes/marketplace/[id]",
-		entrypoint: resolveRoute("api/admin/themes/marketplace/[id]/index.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/admin/themes/marketplace/[id]",
+			entrypoint: resolveRoute("api/admin/themes/marketplace/[id]/index.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/admin/themes/marketplace/[id]/thumbnail",
-		entrypoint: resolveRoute("api/admin/themes/marketplace/[id]/thumbnail.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/admin/themes/marketplace/[id]/thumbnail",
+			entrypoint: resolveRoute("api/admin/themes/marketplace/[id]/thumbnail.ts"),
+		});
+	}
 
 	// Theme preview signing (local, not proxied)
 	injectRoute({

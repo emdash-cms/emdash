@@ -413,3 +413,38 @@ describe("auth-mode route injection", () => {
 		for (const pattern of PASSKEY_SETUP_PATTERNS) expect(patterns).toContain(pattern);
 	});
 });
+
+describe("marketplace route injection", () => {
+	const MARKETPLACE_PATTERNS = [
+		"/_emdash/api/admin/plugins/marketplace",
+		"/_emdash/api/admin/plugins/marketplace/[id]",
+		"/_emdash/api/admin/plugins/marketplace/[id]/icon",
+		"/_emdash/api/admin/plugins/marketplace/[id]/install",
+		"/_emdash/api/admin/themes/marketplace",
+		"/_emdash/api/admin/themes/marketplace/[id]",
+		"/_emdash/api/admin/themes/marketplace/[id]/thumbnail",
+	];
+	const INSTALLED_PLUGIN_PATTERNS = [
+		"/_emdash/api/admin/plugins/updates",
+		"/_emdash/api/admin/plugins/[id]/update",
+		"/_emdash/api/admin/plugins/[id]/uninstall",
+	];
+
+	function patternsFor(marketplace?: boolean): string[] {
+		const routes: Array<{ pattern: string }> = [];
+		injectCoreRoutes((route) => routes.push(route), { marketplace });
+		return routes.map((route) => route.pattern);
+	}
+
+	it("leaves the marketplace routes out when no marketplace is configured", () => {
+		const patterns = patternsFor();
+		for (const pattern of MARKETPLACE_PATTERNS) expect(patterns).not.toContain(pattern);
+		for (const pattern of INSTALLED_PLUGIN_PATTERNS) expect(patterns).toContain(pattern);
+	});
+
+	it("injects the marketplace routes when a marketplace is configured", () => {
+		const patterns = patternsFor(true);
+		for (const pattern of MARKETPLACE_PATTERNS) expect(patterns).toContain(pattern);
+		for (const pattern of INSTALLED_PLUGIN_PATTERNS) expect(patterns).toContain(pattern);
+	});
+});
