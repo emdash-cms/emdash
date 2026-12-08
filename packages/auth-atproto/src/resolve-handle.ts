@@ -17,11 +17,11 @@ import {
 	DohJsonHandleResolver,
 	WellKnownHandleResolver,
 } from "@atcute/identity-resolver";
-import { configuredOrigin, createGuardedFetch, PUBLIC_HOSTS } from "emdash/internal/egress";
+import { configuredOrigin, createGuardedFetch, publicHosts } from "emdash/internal/egress";
 
 const DOH_URL = "https://cloudflare-dns.com/dns-query";
 const dohFetch = createGuardedFetch(configuredOrigin(DOH_URL));
-const publicFetch = createGuardedFetch(PUBLIC_HOSTS);
+const publicFetch = createGuardedFetch(publicHosts({ dns: "system", devLoopback: true }));
 
 let resolver: CompositeHandleResolver | undefined;
 

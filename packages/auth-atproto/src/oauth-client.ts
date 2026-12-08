@@ -38,7 +38,7 @@ import {
 	type StoredSession,
 	type StoredState,
 } from "@atcute/oauth-node-client";
-import { configuredOrigin, createGuardedFetch, PUBLIC_HOSTS } from "emdash/internal/egress";
+import { configuredOrigin, createGuardedFetch, publicHosts } from "emdash/internal/egress";
 
 import { createDbStore } from "./db-store.js";
 
@@ -48,7 +48,7 @@ const DOH_URL = "https://cloudflare-dns.com/dns-query";
 const PLC_DIRECTORY_URL = "https://plc.directory";
 const dohFetch = createGuardedFetch(configuredOrigin(DOH_URL));
 const plcFetch = createGuardedFetch(configuredOrigin(PLC_DIRECTORY_URL));
-const publicFetch = createGuardedFetch(PUBLIC_HOSTS);
+const publicFetch = createGuardedFetch(publicHosts({ dns: "system", devLoopback: true }));
 
 interface StorageCollectionLike<T = unknown> {
 	get(id: string): Promise<T | null>;
