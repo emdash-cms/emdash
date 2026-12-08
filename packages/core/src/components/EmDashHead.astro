@@ -44,6 +44,7 @@ import { renderSiteIdentity } from "../page/site-identity.js";
 import { getPageRuntime } from "../page/index.js";
 import { getSiteSettings } from "../settings/index.js";
 import { absolutizeMediaUrl } from "../page/absolute-url.js";
+import { getSiteOrigin } from "../api/site-origin.js";
 import { getHreflangAlternates } from "../seo/hreflang.js";
 import { isI18nEnabled } from "../i18n/config.js";
 
@@ -68,7 +69,9 @@ if (runtime) {
 	// SEO-panel overlay below.
 	const siteSettings = await getSiteSettings();
 	const siteUrl =
-		page.siteUrl || siteSettings.url || (URL.canParse(page.url) ? new URL(page.url).origin : "");
+		page.siteUrl ||
+		siteSettings.url ||
+		(URL.canParse(page.url) ? getSiteOrigin(new URL(page.url), virtualConfig) : "");
 
 	// SEO panel values for the rendered content entry, primed by
 	// the entry query's folded _emdash_seo column — a request-cache read,
@@ -99,6 +102,7 @@ if (runtime) {
 		siteSettings.seo?.defaultOgImage?.url,
 		siteSettings.url,
 		resolvedPage,
+		virtualConfig,
 	);
 	const baseContributions: PageMetadataContribution[] = generateBaseSeoContributions(
 		resolvedPage,
