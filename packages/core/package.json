@@ -256,6 +256,10 @@
     "./internal/plugins/http-wire": {
       "types": "./dist/plugins/http-wire.d.mts",
       "default": "./dist/plugins/http-wire.mjs"
+    },
+    "./internal/plugins/operations": {
+      "types": "./dist/plugins/sandbox/operations.d.mts",
+      "default": "./dist/plugins/sandbox/operations.mjs"
     }
   },
   "imports": {
