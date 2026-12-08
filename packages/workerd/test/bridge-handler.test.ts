@@ -2067,6 +2067,36 @@ describe("Bridge Handler Conformance", () => {
 			expect(rows).toEqual([{ title: "Seeded", deleted_at: null }]);
 		});
 
+		it("content/update and content/delete act on the entry with that ID when another entry has it as its slug", async () => {
+			const repo = new ContentRepository(migrated);
+			await repo.create({ id: "home", type: "post", data: { title: "By ID" } });
+			const bySlug = await repo.create({ type: "post", slug: "home", data: { title: "By slug" } });
+
+			const updated = await call(handler, "content/update", {
+				collection: "post",
+				id: "home",
+				data: { title: "Changed" },
+			});
+			expect(updated.result).toMatchObject({ id: "home", data: { title: "Changed" } });
+			const deleted = await call(handler, "content/delete", { collection: "post", id: "home" });
+			expect(deleted.result).toBe(true);
+			const rows = await migrated
+				.selectFrom("ec_post")
+				.select(["id", "title", "draft_revision_id", "deleted_at"])
+				.where("id", "in", ["home", bySlug.id])
+				.orderBy("title")
+				.execute();
+			expect(rows).toEqual([
+				{
+					id: "home",
+					title: "By ID",
+					draft_revision_id: expect.any(String),
+					deleted_at: expect.any(String),
+				},
+				{ id: bySlug.id, title: "By slug", draft_revision_id: null, deleted_at: null },
+			]);
+		});
+
 		it("content/update refuses an seo key in data", async () => {
 			await migrated
 				.updateTable("_emdash_collections")

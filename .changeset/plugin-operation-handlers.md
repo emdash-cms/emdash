@@ -8,7 +8,7 @@ Updates sandboxed plugins so every plugin operation has one implementation, and 
 
 #### What changes for plugin authors
 
-- `ctx.content.create()` accepts only the collection's fields and `seo` in `data`. `ctx.content.update()` accepts only the collection's fields and `slug`. Other keys, including `status`, `slug` on create, `seo` on update, `authorId` and timestamps, are rejected with a `VALIDATION_ERROR`. To change an entry's status, use `ctx.content.publish()`, `unpublish()` or `schedule()`, which need the `content:publish` capability.
+- `ctx.content.create()` accepts only the collection's fields and `seo` in `data`. `ctx.content.update()` accepts only the collection's fields and `slug`, so it rejects `seo` unless the collection has a field named `seo`. Both ignore `author_id` and `primary_byline_id`, which the host sets. Other keys, including `status`, `slug` on create, `authorId` and timestamps, are rejected with a `VALIDATION_ERROR`. Previously a sandboxed plugin's `update()` set the entry's status from `data.status`, and ignored other system columns such as `created_at`. To change an entry's status, use `ctx.content.publish()`, `unpublish()` or `schedule()`, which need the `content:publish` capability.
 - `ctx.content.update()` and `ctx.content.delete()` take an entry's ID. `update()` reports `NOT_FOUND` and `delete()` returns `false` when no entry has that ID.
 - `ctx.content.update()` replies with the entry's actual `authorId`, `translationGroup`, `liveRevisionId`, `draftRevisionId` and `version`.
 - `ctx.content.update()` and `ctx.content.delete()` report `NOT_FOUND`, `CONFLICT` and `VALIDATION_ERROR` failures with their codes on Cloudflare, as `create()` already did.
@@ -19,7 +19,11 @@ Updates sandboxed plugins so every plugin operation has one implementation, and 
 - `ctx.http.fetch()` refuses `*.localhost` hostnames, such as `app.localhost`, on every runtime.
 - `ctx.media.upload()` and `ctx.media.delete()` on Cloudflare use the site's configured media storage when the Worker has no `MEDIA` binding, as workerd already did. Previously `upload()` failed and `delete()` left the stored file in place.
 - `ctx.storage` writes on Cloudflare record `created_at` and `updated_at` as ISO 8601 timestamps, as on workerd.
-- Invalid arguments, such as a malformed `orderBy` in `ctx.content.list()`, are rejected with the same message on both runtimes.
+- Invalid arguments, such as a malformed `orderBy` in `ctx.content.list()`, are rejected with the same message on both runtimes. When a call has several invalid arguments, the error names the same one as before, with these exceptions:
+  - `ctx.content.create()` with an invalid locale and a non-string `translationOf` reports `translationOf`.
+  - A non-string `invocationId` is rejected even when the runtime supplies the invocation, where it was ignored.
+  - `ctx.media.delete()` rejects a non-string `invocationId` before deleting anything. Previously it deleted the media, then rejected the argument only for cached images.
+- `ctx.comments.list()` and `ctx.comments.count()` on Cloudflare treat options that are not an object, such as `null`, as no options. Previously `null` threw a `TypeError`.
 - Every plugin operation declares its arguments. Arguments and option keys an operation does not declare are still ignored, and they no longer reach the host's handlers. In development, the host logs a warning naming the plugin, the operation and the ignored argument, once for each. Production logs no warning.
 - `ctx.email.send()` passes on only `to`, `cc`, `replyTo`, `subject`, `text` and `html`. Other keys in the message no longer reach `email:beforeSend` hooks or the email provider.
 

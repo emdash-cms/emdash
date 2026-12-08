@@ -2,8 +2,10 @@
  * Every plugin operation runs through each transport with the same inputs:
  * the workerd HTTP bridge, the Cloudflare `PluginBridge` RPC entrypoint and,
  * for the operations it serves, `PluginRuntimeBridge`. Each case starts from
- * a copy of the same seeded database, so the replies must match exactly once
- * values generated during the call (new IDs and timestamps) are masked.
+ * a copy of the same seeded database, so the replies and the rows each call
+ * adds or removes must match exactly once values generated during the call
+ * (new IDs, timestamps and digests of them) are masked. The workerd reply and
+ * state for each case are also recorded in a snapshot.
  */
 
 import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
@@ -38,6 +40,7 @@ import { createSandboxTestRuntime } from "../../../../core/tests/utils/sandbox-r
 import { setupTestDatabaseWithCollections } from "../../../../core/tests/utils/test-db.js";
 import { createBridgeHandler } from "../../../../workerd/src/sandbox/bridge-handler.js";
 import { createD1Shim, kyselyExecutor } from "../../utils/d1-shim.js";
+import { PRE_CHANGE_MESSAGES } from "./pre-change-messages.js";
 
 /**
  * The Cloudflare bridges, loaded in a module graph of their own. Core caches
@@ -475,8 +478,8 @@ const CASES: Case[] = [
 	{
 		name: "lists entries by status",
 		op: "content/list",
-		args: () => ({ collection: "post", status: "published" }),
-		rpc: () => ["post", { status: "published" }],
+		args: () => ({ collection: "post", where: { status: "published", locale: "en" } }),
+		rpc: () => ["post", { where: { status: "published", locale: "en" } }],
 		expect: "ok",
 	},
 	{
@@ -1065,6 +1068,7 @@ beforeAll(async () => {
 	const db = await setupTestDatabaseWithCollections();
 	fixture = await seed(db);
 	await sql`VACUUM INTO ${templatePath}`.execute(db);
+	templateRows = await tableRows(db);
 	await db.destroy();
 	vi.resetModules();
 	cloudflare = {
@@ -1083,13 +1087,72 @@ function databaseCopy(): Kysely<any> {
 	return openDatabase(path);
 }
 
+// ── State ────────────────────────────────────────────────────────────────
+
+let templateRows: Map<string, string[]>;
+
+async function tableRows(db: Kysely<any>): Promise<Map<string, string[]>> {
+	const tables = await sql<{ name: string }>`
+		SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name
+	`.execute(db);
+	const rows = new Map<string, string[]>();
+	for (const { name } of tables.rows) {
+		const found = await db.selectFrom(name).selectAll().execute();
+		rows.set(
+			name,
+			found.map((row) => JSON.stringify(row)),
+		);
+	}
+	return rows;
+}
+
+interface Change {
+	added: unknown[];
+	removed: unknown[];
+}
+
+type StateChange = Record<string, Change>;
+
+function difference(before: string[], after: string[]): Change | null {
+	const added = after.filter((row) => !before.includes(row));
+	const removed = before.filter((row) => !after.includes(row));
+	if (added.length === 0 && removed.length === 0) return null;
+	const parse = (row: string): unknown => JSON.parse(row);
+	return { added: added.map(parse), removed: removed.map(parse) };
+}
+
+/** The rows a call added to and removed from each table, and the media objects it changed. */
+async function stateChange(db: Kysely<any>, media: MediaStore): Promise<StateChange> {
+	const change: StateChange = {};
+	for (const [name, rows] of await tableRows(db)) {
+		const changed = difference(templateRows.get(name) ?? [], rows);
+		if (changed) change[name] = changed;
+	}
+	const objects = difference(mediaStore().contents(), media.contents());
+	if (objects) change["media objects"] = objects;
+	return change;
+}
+
+interface Outcome {
+	reply: Reply;
+	state: StateChange;
+}
+
 // ── Transports ───────────────────────────────────────────────────────────
+
+const SEEDED_MEDIA_IDS = ["media-1", "media-2"];
+
+type MediaStore = ReturnType<typeof mediaStore>;
 
 function mediaStore() {
 	const objects = new Map<string, { bytes: Uint8Array; contentType: string }>();
-	for (const id of ["media-1", "media-2"]) {
+	for (const id of SEEDED_MEDIA_IDS) {
 		objects.set(`${id}.jpg`, { bytes: new Uint8Array(MEDIA_BYTES), contentType: "image/jpeg" });
 	}
+	const contents = () =>
+		Array.from(objects, ([key, { bytes, contentType }]) =>
+			JSON.stringify({ key, contentType, bytes: [...bytes] }),
+		);
 	const body = (bytes: Uint8Array) =>
 		new ReadableStream<Uint8Array>({
 			start(controller) {
@@ -1098,6 +1161,7 @@ function mediaStore() {
 			},
 		});
 	return {
+		contents,
 		r2: {
 			get: async (key: string) => {
 				const object = objects.get(key);
@@ -1194,8 +1258,9 @@ function wireValue(op: PluginOperationName, value: unknown): unknown {
 	);
 }
 
-async function viaPluginBridge(testCase: Case, fx: Fixture): Promise<Reply> {
+async function viaPluginBridge(testCase: Case, fx: Fixture): Promise<Outcome> {
 	const db = databaseCopy();
+	const media = mediaStore();
 	const runtime = createSandboxTestRuntime(db);
 	cloudflare.setContentCreateCallback(RUNTIME_ID, runtime.contentCreate);
 	cloudflare.setContentActionsCallback(RUNTIME_ID, runtime.contentActions);
@@ -1219,10 +1284,11 @@ async function viaPluginBridge(testCase: Case, fx: Fixture): Promise<Reply> {
 					httpFetchKey: HTTP_KEY,
 				},
 			} as never,
-			{ DB: createD1Shim(kyselyExecutor(db)), MEDIA: mediaStore().r2 } as never,
+			{ DB: createD1Shim(kyselyExecutor(db)), MEDIA: media.r2 } as never,
 		);
 		const method = PLUGIN_OPERATIONS[testCase.op].rpcMethod;
-		return await callRpc(bridge, method, testCase, fx);
+		const reply = await callRpc(bridge, method, testCase, fx);
+		return { reply, state: await stateChange(db, media) };
 	} finally {
 		cloudflare.setContentCreateCallback(RUNTIME_ID, null);
 		cloudflare.setContentActionsCallback(RUNTIME_ID, null);
@@ -1235,8 +1301,9 @@ async function viaPluginBridge(testCase: Case, fx: Fixture): Promise<Reply> {
 	}
 }
 
-async function viaRuntimeBridge(testCase: Case, fx: Fixture): Promise<Reply> {
+async function viaRuntimeBridge(testCase: Case, fx: Fixture): Promise<Outcome> {
 	const db = databaseCopy();
+	const media = mediaStore();
 	const runtime = createSandboxTestRuntime(db);
 	runtime.contentActions.begin?.(PLUGIN_ID, "invocation-1");
 	try {
@@ -1244,7 +1311,7 @@ async function viaRuntimeBridge(testCase: Case, fx: Fixture): Promise<Reply> {
 			PLUGIN_ID,
 			CAPABILITIES,
 			"invocation-1",
-			{ DB: createD1Shim(kyselyExecutor(db)), MEDIA: mediaStore().r2 } as never,
+			{ DB: createD1Shim(kyselyExecutor(db)), MEDIA: media.r2 } as never,
 			{
 				contentCreate: runtime.contentCreate,
 				contentActions: runtime.contentActions,
@@ -1254,7 +1321,8 @@ async function viaRuntimeBridge(testCase: Case, fx: Fixture): Promise<Reply> {
 			},
 		);
 		const method = PLUGIN_OPERATIONS[testCase.op].rpcMethod;
-		return await callRpc(bridge, method, testCase, fx);
+		const reply = await callRpc(bridge, method, testCase, fx);
+		return { reply, state: await stateChange(db, media) };
 	} finally {
 		await db.destroy();
 	}
@@ -1271,8 +1339,9 @@ async function callRpc(bridge: object, method: string, testCase: Case, fx: Fixtu
 	}
 }
 
-async function viaWorkerd(testCase: Case, fx: Fixture): Promise<Reply> {
+async function viaWorkerd(testCase: Case, fx: Fixture): Promise<Outcome> {
 	const db = databaseCopy();
+	const media = mediaStore();
 	const runtime = createSandboxTestRuntime(db);
 	try {
 		const handler = createBridgeHandler({
@@ -1290,41 +1359,48 @@ async function viaWorkerd(testCase: Case, fx: Fixture): Promise<Reply> {
 			beforeContentWrite: () => assertSiteWriteAllowed(db),
 			httpFetch: fakeFetch,
 			now: () => NOW,
-			storage: mediaStore().storage,
+			storage: media.storage,
 		});
 		const body = (testCase.wire ?? testCase.args)(fx);
 		const response = await handler(
 			new Request(`http://bridge/${testCase.op}`, { method: "POST", body: JSON.stringify(body) }),
 		);
-		const reply = (await response.json()) as { result?: unknown; error?: unknown };
-		if (reply.error !== undefined) {
-			if (typeof reply.error === "string") return { error: { message: reply.error } };
-			const { code, message, currentStatus } = reply.error as Record<string, string>;
-			return { error: { code, message, ...(currentStatus ? { currentStatus } : {}) } };
-		}
-		return unwrapEnvelope(reply.result) ?? { ok: reply.result ?? null };
+		const result = (await response.json()) as { result?: unknown; error?: unknown };
+		return { reply: workerdReply(result), state: await stateChange(db, media) };
 	} finally {
 		await db.destroy();
 	}
+}
+
+function workerdReply({ result, error }: { result?: unknown; error?: unknown }): Reply {
+	if (error !== undefined) {
+		if (typeof error === "string") return { error: { message: error } };
+		const { code, message, currentStatus } = error as Record<string, string>;
+		return { error: { code, message, ...(currentStatus ? { currentStatus } : {}) } };
+	}
+	return unwrapEnvelope(result) ?? { ok: result ?? null };
 }
 
 // ── Comparison ───────────────────────────────────────────────────────────
 
 const ULID = /[0-9A-HJKMNP-TV-Z]{26}/g;
 const ISO_TIME = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}/;
+const DIGEST = /\b[0-9a-f]{64}\b/g;
 
 function knownIds(fx: Fixture): Set<string> {
 	return new Set(Object.values(fx));
 }
 
-/** Masks values generated during the call; seeded values stay as they are. */
+/** Masks values generated during the call, and digests of them; seeded values stay as they are. */
 function mask(value: unknown, known: Set<string>): unknown {
 	if (typeof value === "string") {
 		if (known.has(value)) return value;
 		if (ISO_TIME.test(value) && !value.startsWith("2029-") && !value.startsWith("2031-")) {
 			return "<generated time>";
 		}
-		return value.replace(ULID, (id) => (known.has(id) ? id : "<generated id>"));
+		return value
+			.replace(ULID, (id) => (known.has(id) ? id : "<generated id>"))
+			.replace(DIGEST, "<digest>");
 	}
 	if (Array.isArray(value)) return value.map((item) => mask(item, known));
 	if (value && typeof value === "object") {
@@ -1340,6 +1416,38 @@ function mask(value: unknown, known: Set<string>): unknown {
 		);
 	}
 	return value;
+}
+
+/**
+ * A masked value with each seeded value named after its fixture key, so it is
+ * the same on every run.
+ */
+function forSnapshot(value: unknown, fx: Fixture): unknown {
+	const names = new Map(Object.entries(fx).map(([name, seeded]) => [seeded, `<${name}>`]));
+	const rename = (inner: unknown): unknown => {
+		if (typeof inner === "string") {
+			const named = names.get(inner);
+			if (named) return named;
+			return inner.replace(ULID, (id) => names.get(id) ?? id);
+		}
+		if (Array.isArray(inner)) return inner.map(rename);
+		if (inner && typeof inner === "object") {
+			return Object.fromEntries(
+				Object.entries(inner).map(([key, v]) => [
+					key,
+					key === "cursor" && typeof v === "string" ? decodedCursor(v, fx) : rename(v),
+				]),
+			);
+		}
+		return inner;
+	};
+	return rename(value);
+}
+
+/** A page cursor's encoded position, which holds the seeded entry's time. */
+function decodedCursor(cursor: string, fx: Fixture): unknown {
+	const decoded: unknown = JSON.parse(Buffer.from(cursor, "base64").toString("utf8"));
+	return { decoded: forSnapshot(mask(decoded, knownIds(fx)), fx) };
 }
 
 function checkExpectation(reply: Reply, expected: Expectation) {
@@ -1389,10 +1497,11 @@ describe("plugin operation conformance", () => {
 			const fx = fixture;
 			const known = knownIds(fx);
 			const workerd = await viaWorkerd(testCase, fx);
-			checkExpectation(workerd, testCase.expect);
+			checkExpectation(workerd.reply, testCase.expect);
 
 			const { rpcMethod } = PLUGIN_OPERATIONS[testCase.op];
 			const expected = mask(workerd, known);
+			expect(forSnapshot(expected, fx)).toMatchSnapshot();
 			expect(mask(await viaPluginBridge(testCase, fx), known)).toEqual(expected);
 			if (runtimeBridgeServes(rpcMethod)) {
 				expect(mask(await viaRuntimeBridge(testCase, fx), known)).toEqual(expected);
@@ -1412,11 +1521,15 @@ const UNDECLARED = "__undeclaredArgument";
 const PLACEHOLDER_FIXTURE = new Proxy({} as Fixture, { get: () => "placeholder" });
 
 interface FieldSchema {
-	safeParse(value: unknown): { success: boolean };
+	safeParse(value: unknown): { success: boolean; data?: unknown };
 }
 
+type ObjectSchema = { shape: Record<string, FieldSchema> };
+
+/** The declared arguments, including those of an input checked again after parsing. */
 function inputShape(op: PluginOperationName): Record<string, FieldSchema> {
-	return (PLUGIN_OPERATIONS[op].input as unknown as { shape: Record<string, FieldSchema> }).shape;
+	const input = PLUGIN_OPERATIONS[op].input as unknown as ObjectSchema | { in: ObjectSchema };
+	return "shape" in input ? input.shape : input.in.shape;
 }
 
 /** Whether the field's schema accepts the value; a parser that throws refuses it. */
@@ -1485,7 +1598,7 @@ function generateInputCases(fx: Fixture) {
 			const wrongTypes = wrongTypesFor(okArgs[key]);
 			const refusedTypes = wrongTypes.filter((wrong) => !accepts(field, wrong));
 			if (refusedTypes.length === 0) lenient.push(`${op} ${key}: ${JSON.stringify(wrongTypes)}`);
-			for (const wrong of refusedTypes) refuse(`${key} of the wrong type`, wrong);
+			for (const wrong of refusedTypes) refuse(`${key} ${JSON.stringify(wrong)}`, wrong);
 			if (key === "limit" && accepts(field, 50)) {
 				for (const limit of OUT_OF_RANGE_LIMITS) {
 					if (accepts(field, limit)) lenient.push(`${op} ${key}: ${limit}`);
@@ -1493,14 +1606,71 @@ function generateInputCases(fx: Fixture) {
 				}
 			}
 		}
+		generateNestedCases(op, fx, refused, lenient);
 	}
 	return { refused, lenient };
 }
 
 /**
+ * Each nested argument of an object the operation's successful cases pass,
+ * given a value of the wrong type. The whole input is parsed, since some
+ * operations check a nested argument after the others.
+ */
+function generateNestedCases(
+	op: PluginOperationName,
+	fx: Fixture,
+	refused: InvalidInput[],
+	lenient: string[],
+) {
+	const input = PLUGIN_OPERATIONS[op].input as unknown as FieldSchema;
+	const seen = new Set<string>();
+	for (const base of CASES.filter((c) => c.op === op && c.expect === "ok")) {
+		const okArgs = base.args(fx);
+		for (const [key, value] of Object.entries(okArgs)) {
+			if (!isPlainObject(value) || !isDeclaredObject(op, key, value)) continue;
+			for (const [sub, inner] of Object.entries(value)) {
+				const path = `${key}.${sub}`;
+				if (seen.has(path)) continue;
+				seen.add(path);
+				const withSub = (args: Record<string, unknown>, wrong: unknown) => ({
+					...args,
+					[key]: { ...(args[key] as Record<string, unknown>), [sub]: wrong },
+				});
+				const wrongTypes = wrongTypesFor(inner);
+				const refusedTypes = wrongTypes.filter((wrong) => !accepts(input, withSub(okArgs, wrong)));
+				if (refusedTypes.length === 0) {
+					lenient.push(`${op} ${path}: ${JSON.stringify(wrongTypes)}`);
+				}
+				for (const wrong of refusedTypes) {
+					refused.push({
+						label: `${op}: ${path} ${JSON.stringify(wrong)}`,
+						op,
+						args: (seeded) => withSub(base.args(seeded), wrong),
+						viaWorkerd: base.wire === undefined,
+					});
+				}
+			}
+		}
+	}
+}
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+	return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+/** Whether the argument declares its nested keys: its schema drops or refuses one it does not declare. */
+function isDeclaredObject(op: PluginOperationName, key: string, value: Record<string, unknown>) {
+	const field = inputShape(op)[key];
+	if (!field) return false;
+	const parsed = field.safeParse({ ...value, [UNDECLARED]: "ignored" });
+	return !parsed.success || (isPlainObject(parsed.data) && !(UNDECLARED in parsed.data));
+}
+
+/**
  * Arguments whose schema takes a value of any type, or a page size outside
- * 1–100: open values, request options the handler parses, and arguments the
- * operation coerces, ignores or clamps.
+ * 1–100: open values, request options the handler parses, arguments the
+ * operation coerces, ignores or clamps, and `originHook`, which `content/create`
+ * checks after the site write fence.
  */
 const ACCEPTS_ANY_VALUE = [
 	'kv/set value: ["not-an-object"]',
@@ -1519,6 +1689,8 @@ const ACCEPTS_ANY_VALUE = [
 	"content/list limit: 0",
 	"content/list limit: 101",
 	"content/list limit: 1.5",
+	'content/listRevisions options.limit: ["12"]',
+	'content/create originHook: [12345,"wrong"]',
 	"redirect/list limit: 0",
 	"redirect/list limit: 101",
 	"redirect/list limit: 1.5",
@@ -1572,7 +1744,13 @@ describe("plugin operation declared input", () => {
 
 			const unknownField = await viaWorkerd(withData({ not_a_field: 1 }), fx);
 			expect(unknownField).toEqual({
-				error: expect.objectContaining({ code: "VALIDATION_ERROR" }),
+				reply: {
+					error: {
+						code: "VALIDATION_ERROR",
+						message: "not_a_field: unknown field on collection 'post'",
+					},
+				},
+				state: {},
 			});
 		},
 	);
@@ -1601,29 +1779,40 @@ describe("plugin operation declared input", () => {
 			expect(dropped).toEqual([UNDECLARED]);
 
 			const expected = mask(await viaWorkerd(base, fx), known);
-			expect(expected).toHaveProperty("ok");
+			expect(expected).toHaveProperty("reply.ok");
 			expect(mask(await viaWorkerd(withExtra, fx), known)).toEqual(expected);
 		},
 	);
+
+	it("has a pre-change message for every generated refusal", () => {
+		const labels = generateInputCases(PLACEHOLDER_FIXTURE).refused.map(({ label }) => label);
+		expect(labels.toSorted()).toEqual(Object.keys(PRE_CHANGE_MESSAGES).toSorted());
+	});
 
 	it.each(
 		generateInputCases(PLACEHOLDER_FIXTURE).refused.map(
 			(testCase) => [testCase.label, testCase] as const,
 		),
-	)("refuses %s with the message the dispatcher reports", async (_label, testCase) => {
+	)("refuses %s with the message the operation has always reported", async (label, testCase) => {
 		const fx = fixture;
-		let message: string | undefined;
+		const expected = PRE_CHANGE_MESSAGES[label];
+		let thrown: unknown;
 		try {
 			parsePluginOperationInput(testCase.op, dispatchedArgs(testCase.op, testCase.args(fx)));
 		} catch (error) {
-			message = error instanceof Error ? error.message : String(error);
+			thrown = error;
 		}
-		expect(message).toBeDefined();
+		expect(thrown).toBeInstanceOf(expected?.type === "TypeError" ? TypeError : Error);
+		const { message, code } = thrown as Error & { code?: string };
+		expect({ message, code }).toEqual({ message: expected?.message, code: expected?.code });
 		if (!testCase.viaWorkerd) return;
-		const reply = await viaWorkerd(
+		const outcome = await viaWorkerd(
 			{ name: testCase.label, op: testCase.op, args: testCase.args, rpc: () => [], expect: "ok" },
 			fx,
 		);
-		expect(reply).toEqual({ error: expect.objectContaining({ message }) });
+		expect(outcome).toEqual({
+			reply: { error: { message: expected?.message, code: expected?.code } },
+			state: {},
+		});
 	});
 });

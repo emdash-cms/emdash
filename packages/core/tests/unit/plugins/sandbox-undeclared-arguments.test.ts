@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { setDevServer } from "../../../src/plugins/sandbox/dev-server.js";
 import { dispatchPluginOperation } from "../../../src/plugins/sandbox/handlers/index.js";
 import type { PluginOperationContext } from "../../../src/plugins/sandbox/handlers/types.js";
 
@@ -25,8 +26,12 @@ function log(pluginId: string, extra: Record<string, unknown>) {
 }
 
 describe("undeclared plugin operation arguments", () => {
+	beforeEach(() => {
+		setDevServer(true);
+	});
+
 	afterEach(() => {
-		vi.unstubAllEnvs();
+		setDevServer(false);
 		vi.restoreAllMocks();
 	});
 
@@ -63,8 +68,17 @@ describe("undeclared plugin operation arguments", () => {
 		);
 	});
 
-	it("does not warn in production", async () => {
-		vi.stubEnv("DEV", false);
+	it("shortens a long argument name in the warning", async () => {
+		vi.spyOn(console, "debug").mockImplementation(() => undefined);
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+		await log("warn-long", { ["x".repeat(500)]: 1 });
+
+		expect(warn).toHaveBeenCalledWith(expect.stringContaining(`"${"x".repeat(100)}…"`));
+	});
+
+	it("does not warn outside astro dev", async () => {
+		setDevServer(false);
 		vi.spyOn(console, "debug").mockImplementation(() => undefined);
 		const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 

@@ -1,6 +1,5 @@
 import { sql } from "kysely";
 
-import type { ContentFieldFilters } from "../../../content-list-query.js";
 import { resolveContentCreateLocale } from "../../../i18n/config.js";
 import { createContentAccess } from "../../content-access.js";
 import type { ContentActionCallbacks } from "../../context.js";
@@ -142,6 +141,15 @@ function resolveLocale(locale: string | undefined, context: PluginOperationConte
 	}
 }
 
+/** Read inside the guarded write, so a blocked write reports the site write fence instead. */
+function originHookOf(value: unknown) {
+	if (value === undefined) return undefined;
+	if (typeof value !== "string") {
+		throw new Error("Parameter originHook must be a string when provided");
+	}
+	return value === "content:beforeSave" || value === "content:afterSave" ? value : undefined;
+}
+
 type EntryTransition = { collection: string; id: string; revision: string; invocationId?: string };
 
 function contentAction(
@@ -200,8 +208,7 @@ export const contentHandlers = {
 				? {
 						status: where.status,
 						locale: where.locale,
-						// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the repository validates the open custom-field filter vocabulary
-						fieldFilters: where.fieldFilters as ContentFieldFilters | undefined,
+						fieldFilters: where.fieldFilters,
 					}
 				: undefined,
 		};
@@ -221,7 +228,7 @@ export const contentHandlers = {
 			requireContentCreate(context)(context.plugin.pluginId, collection, data, {
 				locale,
 				translationOf: options?.translationOf,
-				originHook,
+				originHook: originHookOf(originHook),
 				sandboxOrigin: true,
 			}),
 		);

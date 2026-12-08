@@ -30,6 +30,23 @@ import { createD1Shim, kyselyExecutor } from "../../utils/d1-shim.js";
 
 const RUNTIME_ID = "fence-runtime";
 
+function normalizeSql(sql: string): string {
+	return sql.replace(/\s+/g, " ").trim();
+}
+
+/** The site write fence's one combined read. */
+const FENCE_QUERY = normalizeSql(`
+	SELECT
+		( SELECT state FROM _emdash_media_usage_activation WHERE task_key = 'incremental_capture' ) AS media_state,
+		( SELECT id FROM _emdash_transfer_operations WHERE kind = 'import'
+			AND ( state IN ('running', 'verifying') OR (state IN ('failed', 'cancelled') AND mutation_started_at IS NOT NULL) )
+			LIMIT 1 ) AS import_id,
+		( SELECT id FROM _emdash_transfer_operations WHERE kind = 'export' AND state = 'running' LIMIT 1 ) AS export_id
+`);
+const TABLE_PROBE = "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?";
+const EXPORT_EPOCH_BUMP =
+	'update "_emdash_transfer_operations" set "write_epoch" = write_epoch + 1 where "kind" = ? and "state" = ?';
+
 type Executor = ReturnType<typeof kyselyExecutor>;
 
 /** Records each statement the bridge sends to D1 in `log`. */
@@ -177,10 +194,7 @@ describe("PluginBridge content write fence", () => {
 			),
 		).resolves.toBe(true);
 
-		expect(log).toHaveLength(3);
-		expect(log[0]).toContain("_emdash_transfer_operations");
-		expect(log[1]).toBe("write");
-		expect(log[2]).toContain("write_epoch");
+		expect(log.map(normalizeSql)).toEqual([FENCE_QUERY, "write", EXPORT_EPOCH_BUMP]);
 		const operation = await db
 			.selectFrom("_emdash_transfer_operations")
 			.select("write_epoch")
@@ -226,8 +240,7 @@ describe("PluginBridge content write fence", () => {
 				data: expect.objectContaining({ title: "Created" }),
 			}),
 		);
-		expect(log).toHaveLength(3);
-		expect(log[2]).toBe("write");
+		expect(log.map(normalizeSql)).toEqual([FENCE_QUERY, TABLE_PROBE, "write"]);
 	});
 
 	it("fails closed without exposing unexpected database errors", async () => {
@@ -251,6 +264,19 @@ describe("PluginBridge content write fence", () => {
 		expect(await db.selectFrom("ec_post").selectAll().execute()).toEqual([]);
 	});
 
+	it("checks the site write fence before a non-string originHook", async () => {
+		await insertTransfer("import", "running");
+		await expect(
+			makeBridge().contentCreate("post", { title: "Blocked" }, undefined, 1 as never),
+		).rejects.toMatchObject({ code: "TRANSFER_IMPORT_IN_PROGRESS" });
+
+		await db.deleteFrom("_emdash_transfer_operations").execute();
+		await expect(
+			makeBridge().contentCreate("post", { title: "Hooked" }, undefined, 1 as never),
+		).rejects.toThrow(/^Parameter originHook must be a string when provided$/);
+		expect(await db.selectFrom("ec_post").selectAll().execute()).toEqual([]);
+	});
+
 	describe("PluginRuntimeBridge without a beforeContentWrite option", () => {
 		function makeRuntimeBridge() {
 			return new PluginRuntimeBridge(
@@ -262,21 +288,35 @@ describe("PluginBridge content write fence", () => {
 			);
 		}
 
-		it("applies the site write fence to create, update and delete", async () => {
-			const post = await seedPost();
-			await insertTransfer("import", "running");
-			const bridge = makeRuntimeBridge();
+		it.each([
+			{
+				block: () => insertTransfer("import", "running"),
+				code: "TRANSFER_IMPORT_IN_PROGRESS",
+				message: "A site import is in progress or incomplete; writes are disabled",
+			},
+			{
+				block: () => setMediaUsageState("activating"),
+				code: "MEDIA_USAGE_ACTIVATION_IN_PROGRESS",
+				message: "Media usage activation is in progress",
+			},
+		])(
+			"applies the site write fence to create, update and delete: $code",
+			async ({ block, code, message }) => {
+				const post = await seedPost();
+				await block();
+				const bridge = makeRuntimeBridge();
 
-			for (const write of [
-				() => bridge.contentCreate("post", { title: "Blocked" }),
-				() => bridge.contentUpdate("post", post.id, { title: "Blocked" }),
-				() => bridge.contentDelete("post", post.id),
-			]) {
-				await expect(write()).rejects.toMatchObject({ code: "TRANSFER_IMPORT_IN_PROGRESS" });
-			}
-			const rows = await db.selectFrom("ec_post").select(["id", "title", "deleted_at"]).execute();
-			expect(rows).toEqual([{ id: post.id, title: "Seeded", deleted_at: null }]);
-		});
+				for (const write of [
+					() => bridge.contentCreate("post", { title: "Blocked" }),
+					() => bridge.contentUpdate("post", post.id, { title: "Blocked" }),
+					() => bridge.contentDelete("post", post.id),
+				]) {
+					await expect(write()).rejects.toMatchObject({ code, message });
+				}
+				const rows = await db.selectFrom("ec_post").select(["id", "title", "deleted_at"]).execute();
+				expect(rows).toEqual([{ id: post.id, title: "Seeded", deleted_at: null }]);
+			},
+		);
 	});
 
 	it.each([

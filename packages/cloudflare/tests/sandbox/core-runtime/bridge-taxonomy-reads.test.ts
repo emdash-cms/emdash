@@ -216,7 +216,15 @@ describe.each([
 				.executeTakeFirstOrThrow();
 			await db
 				.insertInto("_emdash_taxonomy_defs")
-				.values({ ...category, id: "category-de", label: "Kategorien", locale: "de" })
+				.values({
+					...category,
+					id: "category-de",
+					label: "Kategorien",
+					label_singular: "Kategorie",
+					hierarchical: 1,
+					collections: '["posts"]',
+					locale: "de",
+				})
 				.execute();
 			const reads = open(db);
 
@@ -227,7 +235,14 @@ describe.each([
 				"tag:en",
 			]);
 			expect(await reads.list({ locale: "de" })).toEqual([
-				expect.objectContaining({ name: "category", label: "Kategorien", locale: "de" }),
+				{
+					name: "category",
+					label: "Kategorien",
+					labelSingular: "Kategorie",
+					hierarchical: true,
+					collections: ["posts"],
+					locale: "de",
+				},
 			]);
 		});
 	});
@@ -308,11 +323,18 @@ describe.each([
 			const entry = await createTranslation();
 			await attach(entry.translationGroup, "tg-1");
 
-			const terms = (await open(db).entryTerms("post", entry.translationGroup)) as Array<{
-				id: string;
-				taxonomy: string;
-			}>;
-			expect(terms).toEqual([expect.objectContaining({ id: "term-1", taxonomy: "category" })]);
+			expect(await open(db).entryTerms("post", entry.translationGroup)).toEqual([
+				{
+					id: "term-1",
+					taxonomy: "category",
+					slug: "news",
+					label: "News",
+					parentId: null,
+					data: null,
+					locale: "en",
+					translationGroup: "tg-1",
+				},
+			]);
 		});
 
 		it("applies the taxonomy and locale filters when provided", async () => {

@@ -1,3 +1,6 @@
+import type { z } from "zod";
+
+import { isDevServer } from "../dev-server.js";
 import {
 	isPluginOperation,
 	PLUGIN_OPERATIONS,
@@ -54,6 +57,11 @@ function droppedPaths(raw: unknown, parsed: unknown, prefix = ""): string[] {
 	});
 }
 
+/** Each operation's input schema, typed by the operation it belongs to. */
+const INPUT_SCHEMAS: {
+	readonly [N in PluginOperationName]: { readonly input: z.ZodType<PluginOperationInput<N>> };
+} = PLUGIN_OPERATIONS;
+
 /**
  * Parse an operation's arguments with its declared input schema.
  *
@@ -65,7 +73,11 @@ export function parsePluginOperationInput<N extends PluginOperationName>(
 	name: N,
 	args: PluginOperationArgs,
 ): { input: PluginOperationInput<N>; dropped: string[] } {
-	const result = PLUGIN_OPERATIONS[name].input.safeParse(args);
+	const schema = INPUT_SCHEMAS[name].input;
+	// A message the schema does not set would be Zod's own wording; report the operation's instead.
+	const result = schema.safeParse(args, {
+		error: () => `Invalid arguments for ${name}`,
+	});
 	if (!result.success) {
 		const issue = result.error.issues[0];
 		const message = issue?.message ?? `Invalid arguments for ${name}`;
@@ -73,24 +85,25 @@ export function parsePluginOperationInput<N extends PluginOperationName>(
 		if (typeof params?.code === "string") throw codedError(params.code, message);
 		throw params?.errorType === "TypeError" ? new TypeError(message) : new Error(message);
 	}
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the schema for N produced it
-	const input = result.data as PluginOperationInput<N>;
+	const input = result.data;
 	return { input, dropped: droppedPaths(args, input) };
 }
 
 const WARNED_KEY = Symbol.for("emdash:plugin-operation-dropped-arguments");
 const MAX_WARNINGS = 1000;
+const MAX_SHOWN_PATH = 100;
 
 function warnDroppedArguments(pluginId: string, name: string, dropped: string[]): void {
 	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- globalThis singleton pattern (see request-context.ts)
 	const globals = globalThis as { [WARNED_KEY]?: Set<string> };
 	const warned = (globals[WARNED_KEY] ??= new Set());
 	for (const path of dropped) {
-		const key = `${pluginId}\0${name}\0${path}`;
+		const shown = path.length > MAX_SHOWN_PATH ? `${path.slice(0, MAX_SHOWN_PATH)}…` : path;
+		const key = `${pluginId}\0${name}\0${shown}`;
 		if (warned.has(key) || warned.size >= MAX_WARNINGS) continue;
 		warned.add(key);
 		console.warn(
-			`[plugin:${pluginId}] ${name} ignored the argument "${path}", which the operation does not declare. A future major version will reject it.`,
+			`[plugin:${pluginId}] ${name} ignored the argument "${shown}", which the operation does not declare. A future major version will reject it.`,
 		);
 	}
 }
@@ -109,12 +122,20 @@ export async function dispatchPluginOperation(
 ): Promise<unknown> {
 	if (!isPluginOperation(name)) throw new Error(`Unknown bridge method: ${name}`);
 	requirePluginOperationCapability(name, context.plugin.capabilities);
+	return runOperation(name, args, context);
+}
+
+function runOperation<N extends PluginOperationName>(
+	name: N,
+	args: PluginOperationArgs,
+	context: PluginOperationContext,
+): unknown {
 	const operation: PluginOperation = PLUGIN_OPERATIONS[name];
 	operation.checkCaller?.(args, context.plugin);
 	const { input, dropped } = parsePluginOperationInput(name, args);
-	if (import.meta.env.DEV && dropped.length > 0) {
+	if (dropped.length > 0 && isDevServer()) {
 		warnDroppedArguments(context.plugin.pluginId, name, dropped);
 	}
-	const handler: PluginOperationHandler = PLUGIN_OPERATION_HANDLERS[name];
+	const handler: PluginOperationHandler<N> = PLUGIN_OPERATION_HANDLERS[name];
 	return handler(input, context);
 }

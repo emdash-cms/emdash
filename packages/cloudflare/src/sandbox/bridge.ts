@@ -29,6 +29,15 @@ import type { CloudflareHostEnv } from "./bridge-host.js";
 
 let bridgeHostPromise: Promise<typeof import("./bridge-host.js")> | undefined;
 
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+	return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+/** A plugin's options argument, where a value that is not an object means no options. */
+function optionsObject(value: unknown): Record<string, unknown> {
+	return isPlainRecord(value) ? value : {};
+}
+
 function loadBridgeHost(): Promise<typeof import("./bridge-host.js")> {
 	bridgeHostPromise ??= import("./bridge-host.js");
 	return bridgeHostPromise;
@@ -467,12 +476,12 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		return this.#run("comments/get", { id });
 	}
 
-	commentList(opts: Record<string, unknown> = {}) {
-		return this.#run("comments/list", opts);
+	commentList(opts: unknown = {}) {
+		return this.#run("comments/list", optionsObject(opts));
 	}
 
-	commentCount(opts: Record<string, unknown> = {}) {
-		return this.#run("comments/count", opts);
+	commentCount(opts: unknown = {}) {
+		return this.#run("comments/count", optionsObject(opts));
 	}
 
 	commentSetStatus(id: string, status: string, expectedStatus: string) {

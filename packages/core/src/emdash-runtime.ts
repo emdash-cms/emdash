@@ -321,6 +321,7 @@ import {
 	type RouteCallerInput,
 	type RouteMeta,
 } from "./plugins/routes.js";
+import { setDevServer } from "./plugins/sandbox/dev-server.js";
 import { isContentSaveRejection } from "./plugins/save-rejection.js";
 import type { CronScheduler } from "./plugins/scheduler/types.js";
 import { PluginStateRepository } from "./plugins/state.js";
@@ -2567,6 +2568,7 @@ export class EmDashRuntime {
 		deps: RuntimeDependencies,
 		timings?: Array<{ name: string; dur: number; desc?: string }>,
 	): Promise<EmDashRuntime> {
+		setDevServer(import.meta.env.DEV && devServer);
 		// Helper: time a phase and push into the shared timings array when
 		// provided. Uses performance.now() — monotonic across async boundaries.
 		// No-op when `timings` wasn't passed (preserves backwards compatibility
@@ -4704,13 +4706,17 @@ export class EmDashRuntime {
 			migrateBlocks?: boolean;
 			replaceBlocks?: boolean;
 		},
-		options: { skipSaveHooks?: boolean } = {},
+		/** `exactId` addresses the entry by its ID only, never by slug. */
+		options: { skipSaveHooks?: boolean; exactId?: boolean } = {},
 	) {
 		const actor = body.actor ? { ...body.actor } : undefined;
+		const exactId = { exactId: options.exactId === true };
 
 		// Resolve slug → ID if needed (before any lookups)
 		const repo = new ContentRepository(this.db);
-		const resolvedItem = await repo.findByIdOrSlug(collection, id, body.locale);
+		const resolvedItem = exactId.exactId
+			? await repo.findById(collection, id)
+			: await repo.findByIdOrSlug(collection, id, body.locale);
 		const resolvedId = resolvedItem?.id ?? id;
 		// The entry's draft revision as read before any write here, shared by the steps that read it.
 		const draftBaseReads = new Map<string, ReturnType<RevisionRepository["findDraftBase"]>>();
@@ -5193,18 +5199,24 @@ export class EmDashRuntime {
 		// - Otherwise: update everything as before
 		const result =
 			usesDraftRevisions && !liveMetaTouched
-				? await handleContentGet(this.db, collection, resolvedId)
-				: await handleContentUpdate(this.db, collection, resolvedId, {
-						...bodyWithoutRev,
-						// Staging advanced the version a client token holds, so only the lists' own guard
-						// carries over, as the version staging left.
-						_rev: draftStorageChanged ? (checksLists ? stagedWrite?.rev : undefined) : revGuard,
-						data: usesDraftRevisions ? undefined : processedData,
-						slug: usesDraftRevisions ? undefined : bodyWithoutRev.slug,
-						references: usesDraftRevisions ? undefined : bodyWithoutRev.references,
-						authorId: bodyWithoutRev.authorId,
-						bylines: bodyWithoutRev.bylines,
-					});
+				? await handleContentGet(this.db, collection, resolvedId, undefined, undefined, exactId)
+				: await handleContentUpdate(
+						this.db,
+						collection,
+						resolvedId,
+						{
+							...bodyWithoutRev,
+							// Staging advanced the version a client token holds, so only the lists' own guard
+							// carries over, as the version staging left.
+							_rev: draftStorageChanged ? (checksLists ? stagedWrite?.rev : undefined) : revGuard,
+							data: usesDraftRevisions ? undefined : processedData,
+							slug: usesDraftRevisions ? undefined : bodyWithoutRev.slug,
+							references: usesDraftRevisions ? undefined : bodyWithoutRev.references,
+							authorId: bodyWithoutRev.authorId,
+							bylines: bodyWithoutRev.bylines,
+						},
+						exactId,
+					);
 		if (!result.success && checksLists && result.error.code === "CONFLICT") return listConflict();
 		if (result.success && bodyWithoutRev.references) {
 			notifyRoom({ collection, id: resolvedId }, ["references"]);
@@ -5273,7 +5285,11 @@ export class EmDashRuntime {
 		return this.withRoomHold({ collection, id }, options, () => this.trashEntry(collection, id));
 	}
 
-	private async trashEntry(collection: string, id: string, options: { skipHooks?: boolean } = {}) {
+	private async trashEntry(
+		collection: string,
+		id: string,
+		options: { skipHooks?: boolean; exactId?: boolean } = {},
+	) {
 		// Run beforeDelete hooks (trusted plugins)
 		if (!options.skipHooks && this.hooks.hasHooks("content:beforeDelete")) {
 			const { allowed } = await this.hooks.runContentBeforeDelete(id, collection);
@@ -5291,7 +5307,9 @@ export class EmDashRuntime {
 		const policyRejectionRevision = await this.getScheduledPolicyRejectionRevision(collection, id);
 
 		// Delete the content
-		const result = await handleContentDelete(this.db, collection, id);
+		const result = await handleContentDelete(this.db, collection, id, {
+			exactId: options.exactId === true,
+		});
 		if (result.success) {
 			await this.clearScheduledPolicyRejection(collection, result.data.id, policyRejectionRevision);
 			await this.refreshContentUsageAfterSuccessfulWrite(collection, [result.data.id]);
@@ -5455,7 +5473,7 @@ export class EmDashRuntime {
 				data,
 				...(slug === undefined ? {} : { slug: typeof slug === "string" ? slug : null }),
 			},
-			{ skipSaveHooks: true },
+			{ skipSaveHooks: true, exactId: true },
 		);
 		if (!result.success) {
 			throw Object.assign(new Error(result.error.message), {
@@ -5473,7 +5491,7 @@ export class EmDashRuntime {
 	async pluginContentDelete(_pluginId: string, collection: string, id: string): Promise<boolean> {
 		if (!(await this.pluginWriteTargetExists(collection, id))) return false;
 		const result = await this.withRoomHold({ collection, id }, {}, () =>
-			this.trashEntry(collection, id, { skipHooks: true }),
+			this.trashEntry(collection, id, { skipHooks: true, exactId: true }),
 		);
 		if (result.success) return true;
 		if (result.error.code === "NOT_FOUND") return false;

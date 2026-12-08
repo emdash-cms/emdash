@@ -29,8 +29,7 @@ export const storageHandlers = {
 	"storage/delete": ({ collection, id }, context) => storageRepo(collection, context).delete(id),
 	"storage/query": async ({ collection, where, orderBy, limit, cursor }, context) => {
 		const result = await storageRepo(collection, context).query({
-			// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the repository validates the where clause vocabulary
-			where: where as never,
+			where,
 			orderBy,
 			limit,
 			cursor,
@@ -38,8 +37,7 @@ export const storageHandlers = {
 		return { items: result.items, hasMore: result.hasMore, cursor: result.cursor };
 	},
 	"storage/count": ({ collection, where }, context) =>
-		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the repository validates the where clause vocabulary
-		storageRepo(collection, context).count(where as never),
+		storageRepo(collection, context).count(where),
 	"storage/getMany": async ({ collection, ids }, context) => {
 		const repo = storageRepo(collection, context);
 		if (ids.length === 0) return new Map<string, unknown>();

@@ -110,6 +110,34 @@ describe("PluginBridge content writes", () => {
 		expect(row).toEqual({ title: "Seeded", deleted_at: null });
 	});
 
+	it("contentUpdate and contentDelete act on the entry with that ID when another entry has it as its slug", async () => {
+		const repo = new ContentRepository(db);
+		const byId = await repo.create({ id: "home", type: "post", data: { title: "By ID" } });
+		const bySlug = await repo.create({ type: "post", slug: "home", data: { title: "By slug" } });
+		const bridge = makeBridge();
+
+		await expect(bridge.contentUpdate("post", "home", { title: "Changed" })).resolves.toMatchObject(
+			{ id: byId.id, data: { title: "Changed" } },
+		);
+		await expect(bridge.contentDelete("post", "home")).resolves.toBe(true);
+
+		const rows = await db
+			.selectFrom("ec_post")
+			.select(["id", "title", "draft_revision_id", "deleted_at"])
+			.where("id", "in", [byId.id, bySlug.id])
+			.orderBy("title")
+			.execute();
+		expect(rows).toEqual([
+			{
+				id: "home",
+				title: "By ID",
+				draft_revision_id: expect.any(String),
+				deleted_at: expect.any(String),
+			},
+			{ id: bySlug.id, title: "By slug", draft_revision_id: null, deleted_at: null },
+		]);
+	});
+
 	it("contentCreate reports that creation is not configured without a runtime", async () => {
 		await expect(
 			makeBridge({ runtimeId: undefined }).contentCreate("post", { title: "x" }),

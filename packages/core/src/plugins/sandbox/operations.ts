@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { parsePluginMediaMetadataPatch } from "../media.js";
-import type { CurrentPluginCapability } from "../types.js";
+import type { CurrentPluginCapability, WhereClause } from "../types.js";
 import {
 	anyValue,
 	boundedLimit,
@@ -9,6 +9,7 @@ import {
 	clampedLimit,
 	collectionName,
 	commentStatus,
+	contentListInput,
 	contentData,
 	emailMessage,
 	expectedRevision,
@@ -18,6 +19,7 @@ import {
 	optOpenRecord,
 	optStr,
 	orderBy,
+	parsedBy,
 	redirectCreateInput,
 	redirectListOption,
 	redirectUpdateInput,
@@ -38,7 +40,7 @@ export interface PluginOperation {
 	 * The operation's arguments. The dispatcher parses them before the handler
 	 * runs and removes any argument the schema does not declare.
 	 */
-	readonly input: z.ZodObject;
+	readonly input: z.ZodObject | z.ZodPipe<z.ZodObject, z.ZodTransform>;
 	/**
 	 * Runs before the input is parsed, for a check that depends on the calling
 	 * plugin and that the operation reports ahead of any invalid argument.
@@ -67,10 +69,8 @@ const storageItem = z.object({ collection: str("collection"), id: str("id") });
 const storageIds = z.object({ collection: str("collection"), ids: stringArray("ids") });
 
 const entry = z.object({ collection: collectionName(), id: str("id") });
-const entryTransition = entry.extend({
-	revision: str("revision"),
-	invocationId: optStr("invocationId"),
-});
+const entryRead = entry.extend({ invocationId: optStr("invocationId") });
+const entryTransition = entryRead.extend({ revision: str("revision") });
 const entryTerms = entry.omit({ id: true }).extend({
 	entryId: str("entryId"),
 	taxonomy: str("taxonomy"),
@@ -88,8 +88,9 @@ const id = z.object({ id: str("id") });
  * are KV and storage values, content field values (less the attribution the
  * host owns), custom-field filters, storage `where` clauses and `updateIf`
  * changes (which the storage repository validates), cron job data, log data,
- * and the HTTP request options (which the handler parses after the host
- * allowlist check, so a refused host never reads the request body).
+ * the HTTP request options, which the handler reads only after the host
+ * allowlist check (the workerd adapter decodes their wire encoding first),
+ * and `originHook`, which the handler checks after the write fence.
  */
 export const PLUGIN_OPERATIONS = {
 	"kv/get": { capability: null, rpcMethod: "kvGet", input: key },
@@ -168,7 +169,7 @@ export const PLUGIN_OPERATIONS = {
 		rpcMethod: "storageQuery",
 		input: z.object({
 			collection: str("collection"),
-			where: optOpenRecord("where"),
+			where: optOpenRecord<WhereClause>("where"),
 			orderBy: orderBy(),
 			limit: lenient((value) =>
 				typeof value === "number" ? Math.max(1, Math.min(value, 100)) : undefined,
@@ -180,7 +181,7 @@ export const PLUGIN_OPERATIONS = {
 		capability: null,
 		checkCaller: declaredStorageCollection,
 		rpcMethod: "storageCount",
-		input: z.object({ collection: str("collection"), where: optOpenRecord("where") }),
+		input: z.object({ collection: str("collection"), where: optOpenRecord<WhereClause>("where") }),
 	},
 	"storage/getMany": {
 		capability: null,
@@ -205,22 +206,7 @@ export const PLUGIN_OPERATIONS = {
 	"content/list": {
 		capability: "content:read",
 		rpcMethod: "contentList",
-		input: z.object({
-			collection: collectionName(),
-			where: z
-				.object(
-					{
-						fieldFilters: optOpenRecord("where.fieldFilters"),
-						status: optStr("status"),
-						locale: optStr("locale"),
-					},
-					{ error: "Parameter where must be an object when provided" },
-				)
-				.optional(),
-			limit: lenient(clampedLimit),
-			cursor: optStr("cursor"),
-			orderBy: orderBy(),
-		}),
+		input: contentListInput(),
 	},
 	"content/translations": {
 		capability: "content:read",
@@ -257,9 +243,7 @@ export const PLUGIN_OPERATIONS = {
 					{ error: "Parameter options must be an object when provided" },
 				)
 				.optional(),
-			originHook: optStr("originHook").transform((value) =>
-				value === "content:beforeSave" || value === "content:afterSave" ? value : undefined,
-			),
+			originHook: anyValue(),
 		}),
 	},
 	"content/update": {
@@ -271,7 +255,7 @@ export const PLUGIN_OPERATIONS = {
 	"content/getVersioned": {
 		capability: "content:publish",
 		rpcMethod: "contentGetVersioned",
-		input: entry,
+		input: entryRead,
 	},
 	"content/publish": {
 		capability: "content:publish",
@@ -286,11 +270,7 @@ export const PLUGIN_OPERATIONS = {
 	"content/schedule": {
 		capability: "content:publish",
 		rpcMethod: "contentSchedule",
-		input: entry.extend({
-			scheduledAt: str("scheduledAt"),
-			revision: str("revision"),
-			invocationId: optStr("invocationId"),
-		}),
+		input: entryRead.extend({ scheduledAt: str("scheduledAt"), revision: str("revision") }),
 	},
 	"content/unschedule": {
 		capability: "content:publish",
@@ -300,7 +280,7 @@ export const PLUGIN_OPERATIONS = {
 	"content/getTrashedVersioned": {
 		capability: "content:restore",
 		rpcMethod: "contentGetTrashedVersioned",
-		input: entry,
+		input: entryRead,
 	},
 	"content/restore": {
 		capability: "content:restore",
@@ -421,16 +401,25 @@ export const PLUGIN_OPERATIONS = {
 	"redirect/list": {
 		capability: "redirects:read",
 		rpcMethod: "redirectList",
-		input: z.object({
-			limit: redirectListOption((value): value is number => typeof value === "number").optional(),
-			cursor: redirectListOption((value): value is string => typeof value === "string").optional(),
-			search: redirectListOption((value): value is string => typeof value === "string").optional(),
-			group: redirectListOption((value): value is string => typeof value === "string").optional(),
-			enabled: redirectListOption(
-				(value): value is boolean => typeof value === "boolean",
-			).optional(),
-			auto: redirectListOption((value): value is boolean => typeof value === "boolean").optional(),
-		}),
+		input: z.object(
+			{
+				limit: redirectListOption((value): value is number => typeof value === "number").optional(),
+				cursor: redirectListOption(
+					(value): value is string => typeof value === "string",
+				).optional(),
+				search: redirectListOption(
+					(value): value is string => typeof value === "string",
+				).optional(),
+				group: redirectListOption((value): value is string => typeof value === "string").optional(),
+				enabled: redirectListOption(
+					(value): value is boolean => typeof value === "boolean",
+				).optional(),
+				auto: redirectListOption(
+					(value): value is boolean => typeof value === "boolean",
+				).optional(),
+			},
+			{ error: "Invalid redirect list options" },
+		),
 	},
 	"redirect/get": { capability: "redirects:read", rpcMethod: "redirectGet", input: id },
 	"redirect/create": {
@@ -477,7 +466,7 @@ export const PLUGIN_OPERATIONS = {
 		rpcMethod: "mediaUpdateMetadata",
 		input: z.object({
 			id: str("id"),
-			patch: z.unknown().optional().transform(parsePluginMediaMetadataPatch),
+			patch: parsedBy(parsePluginMediaMetadataPatch),
 		}),
 	},
 	"media/upload": {

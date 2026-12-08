@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import type { ContentFieldFilters } from "../../../content-list-query.js";
 import type { PluginCommentStatus, RedirectCreateInput, RedirectUpdateInput } from "../../types.js";
 import type { PluginOperationCaller } from "./types.js";
 
@@ -93,9 +94,15 @@ export function contentData() {
 	});
 }
 
-export function optOpenRecord(key: string) {
+/**
+ * An optional object whose keys the operation does not decide. `T` is the
+ * shape the receiving access checks the object against.
+ */
+export function optOpenRecord<T extends Record<string, unknown> = Record<string, unknown>>(
+	key: string,
+) {
 	return z
-		.custom<Record<string, unknown>>(isRecord, {
+		.custom<T>(isRecord, {
 			error: `Parameter ${key} must be an object when provided`,
 		})
 		.optional();
@@ -193,14 +200,17 @@ export function bytes(message: string) {
 		});
 }
 
-function pick<T extends object>(value: T, keys: readonly string[]): T {
-	const picked: Record<string, unknown> = {};
-	for (const key of keys) if (Object.hasOwn(value, key)) picked[key] = Reflect.get(value, key);
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- a subset of an already-checked value
-	return picked as T;
+/** The named keys `value` has; a key it does not have stays absent. */
+function pick<T extends object, K extends keyof T>(
+	value: T,
+	keys: readonly K[],
+): Partial<Pick<T, K>> {
+	const picked: Partial<Pick<T, K>> = {};
+	for (const key of keys) if (Object.hasOwn(value, key)) picked[key] = value[key];
+	return picked;
 }
 
-const EMAIL_MESSAGE_KEYS = ["to", "cc", "replyTo", "subject", "text", "html"] as const;
+const OPTIONAL_EMAIL_MESSAGE_KEYS = ["cc", "replyTo", "html"] as const;
 
 function isEmailMessage(value: unknown): value is EmailMessage {
 	if (!isRecord(value)) return false;
@@ -219,7 +229,14 @@ export function emailMessage() {
 			error:
 				"email/send requires message with to, subject, and text; cc must be an array of strings and replyTo a string",
 		})
-		.transform((value) => pick(value, EMAIL_MESSAGE_KEYS));
+		.transform(
+			({ to, subject, text, ...rest }): EmailMessage => ({
+				to,
+				subject,
+				text,
+				...pick(rest, OPTIONAL_EMAIL_MESSAGE_KEYS),
+			}),
+		);
 }
 
 function hasOptional(value: Record<string, unknown>, key: string, type: "string" | "boolean") {
@@ -247,20 +264,29 @@ function hasRedirectFields(value: Record<string, unknown>): boolean {
 }
 
 // `auto` is kept so the redirect access can refuse it: EmDash manages that marker.
-const REDIRECT_INPUT_KEYS = ["source", "destination", "type", "enabled", "groupName", "auto"];
+const OPTIONAL_REDIRECT_INPUT_KEYS = [
+	"destination",
+	"type",
+	"enabled",
+	"groupName",
+	"auto",
+] as const;
 
 export function redirectCreateInput() {
 	return z
-		.custom<RedirectCreateInput>(
+		.custom<RedirectCreateInput & { auto?: unknown }>(
 			(value) => isRecord(value) && typeof value.source === "string" && hasRedirectFields(value),
 			{ error: "Invalid redirect create input" },
 		)
-		.transform((value) => pick(value, REDIRECT_INPUT_KEYS));
+		.transform(({ source, ...rest }) => ({
+			source,
+			...pick(rest, OPTIONAL_REDIRECT_INPUT_KEYS),
+		}));
 }
 
 export function redirectUpdateInput() {
 	return z
-		.custom<RedirectUpdateInput & { _rev: string }>(
+		.custom<RedirectUpdateInput & { _rev: string; auto?: unknown }>(
 			(value) =>
 				isRecord(value) &&
 				typeof value._rev === "string" &&
@@ -268,7 +294,10 @@ export function redirectUpdateInput() {
 				hasRedirectFields(value),
 			{ error: "Invalid redirect update input" },
 		)
-		.transform((value) => pick(value, [...REDIRECT_INPUT_KEYS, "_rev"]));
+		.transform(({ _rev, ...rest }) => ({
+			...pick(rest, ["source", ...OPTIONAL_REDIRECT_INPUT_KEYS]),
+			_rev,
+		}));
 }
 
 /** An optional argument of the redirect list options, which share one message. */
@@ -276,4 +305,66 @@ export function redirectListOption<T>(check: (value: unknown) => value is T) {
 	return z.custom<T | undefined>((value) => value === undefined || check(value), {
 		error: "Invalid redirect list options",
 	});
+}
+
+/**
+ * A value parsed by an existing parser. What the parser throws becomes an
+ * issue, so it is reported in the argument's declared order.
+ */
+export function parsedBy<T>(parse: (value: unknown) => T) {
+	return z
+		.unknown()
+		.optional()
+		.transform((value, ctx): T => {
+			try {
+				return parse(value);
+			} catch (error) {
+				ctx.addIssue({
+					code: "custom",
+					message: error instanceof Error ? error.message : String(error),
+					params: error instanceof TypeError ? { errorType: "TypeError" } : undefined,
+				});
+				return z.NEVER;
+			}
+		});
+}
+
+function optionalStringAt(
+	value: unknown,
+	key: string,
+	ctx: z.core.$RefinementCtx,
+): string | undefined {
+	if (value === undefined || typeof value === "string") return value;
+	ctx.addIssue({ code: "custom", message: `Parameter ${key} must be a string when provided` });
+	return undefined;
+}
+
+/**
+ * `content/list` options. `where.status` and `where.locale` are checked last, so
+ * an invalid one is reported only when every other argument is valid.
+ */
+export function contentListInput() {
+	return z
+		.object({
+			collection: collectionName(),
+			where: z
+				.object(
+					{
+						fieldFilters: optOpenRecord<ContentFieldFilters>("where.fieldFilters"),
+						status: anyValue(),
+						locale: anyValue(),
+					},
+					{ error: "Parameter where must be an object when provided" },
+				)
+				.optional(),
+			limit: lenient(clampedLimit),
+			cursor: optStr("cursor"),
+			orderBy: orderBy(),
+		})
+		.transform(({ where, ...input }, ctx) => {
+			if (!where) return { ...input, where: undefined };
+			const status = optionalStringAt(where.status, "status", ctx);
+			const locale = optionalStringAt(where.locale, "locale", ctx);
+			return { ...input, where: { fieldFilters: where.fieldFilters, status, locale } };
+		});
 }

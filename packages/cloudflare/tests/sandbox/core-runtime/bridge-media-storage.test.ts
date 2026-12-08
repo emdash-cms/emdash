@@ -150,7 +150,9 @@ describe("PluginBridge media storage", () => {
 
 		const result = (await bridge.mediaReadBytes("media-1")) as { bytes: Uint8Array };
 		expect([...result.bytes]).toEqual([1, 2, 3]);
-		await expect(bridge.mediaReadBytes("media-1", 2)).rejects.toThrow();
+		await expect(bridge.mediaReadBytes("media-1", 2)).rejects.toThrow(
+			"Media exceeds the requested 2-byte limit",
+		);
 	});
 
 	it("rejects reads after the fallback callback is removed", async () => {
@@ -163,5 +165,39 @@ describe("PluginBridge media storage", () => {
 		await expect(bridge.mediaReadBytes("media-1")).rejects.toThrow(
 			"Media storage is not configured",
 		);
+	});
+});
+
+describe("Cloudflare media storage from an R2 binding", () => {
+	async function downloadThrough(object: Record<string, unknown>) {
+		const { createCloudflareOperationContext } =
+			await import("../../../src/sandbox/bridge-host.js");
+		const bucket = { get: vi.fn(async () => object) };
+		const context = createCloudflareOperationContext(
+			{ DB: createD1Shim(kyselyExecutor(null as never)), MEDIA: bucket } as never,
+			{ pluginId: "media-test" } as never,
+			{} as never,
+		);
+		const result = await context.host.mediaStorage!.download("photo.jpg");
+		expect(bucket.get).toHaveBeenCalledWith("photo.jpg");
+		return result;
+	}
+
+	it("reports the object's content type and size", async () => {
+		const body = stream([1, 2, 3]);
+
+		await expect(
+			downloadThrough({ body, httpMetadata: { contentType: "image/jpeg" }, size: 342_000 }),
+		).resolves.toEqual({ body, contentType: "image/jpeg", size: 342_000 });
+	});
+
+	it("reports a generic content type and zero size when R2 has neither", async () => {
+		const body = stream([1]);
+
+		await expect(downloadThrough({ body })).resolves.toEqual({
+			body,
+			contentType: "application/octet-stream",
+			size: 0,
+		});
 	});
 });
