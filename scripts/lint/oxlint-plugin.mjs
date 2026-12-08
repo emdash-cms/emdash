@@ -8,7 +8,15 @@ import { fileURLToPath } from "node:url";
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 const BODY_READ_METHODS = new Set(["json", "text", "formData", "arrayBuffer", "blob", "bytes"]);
-const REQUEST_NAME = /^(req|request)$|Request$/;
+const REQUEST_NAMES = new Set(["req", "request"]);
+const TS_WRAPPERS = new Set([
+	"TSAsExpression",
+	"TSNonNullExpression",
+	"TSSatisfiesExpression",
+	"TSTypeAssertion",
+	"ParenthesizedExpression",
+	"ChainExpression",
+]);
 
 /**
  * Files that may read `request.body` directly, each with the reason. Everything
@@ -26,17 +34,14 @@ const DIRECT_BODY_READ_ALLOWED = new Map([
 	],
 	[
 		"packages/workerd/src/sandbox/bridge-handler.ts",
-		"reads bridge calls from a sandboxed plugin's own isolate, not a client request; not yet bounded",
+		"bridge calls from a sandboxed plugin; the production backing service checks the plugin's token and caps the body before calling it, and only the dev runner's in-process path reads it uncapped",
 	],
 ]);
 
-/** Whether `node` names an incoming request: `request`, `req`, `fooRequest`, `x.request` or `x.req`. */
-function isRequestExpression(node) {
-	if (node.type === "Identifier") return REQUEST_NAME.test(node.name);
-	if (node.type === "MemberExpression" && !node.computed && node.property.type === "Identifier") {
-		return node.property.name === "request" || node.property.name === "req";
-	}
-	return false;
+function unwrap(node) {
+	let current = node;
+	while (current && TS_WRAPPERS.has(current.type)) current = current.expression;
+	return current;
 }
 
 function propertyName(node) {
@@ -45,6 +50,43 @@ function propertyName(node) {
 	return undefined;
 }
 
+/**
+ * Whether `node` names an incoming request: `request` or `req`, `x.request`,
+ * `x.req`, a request's `.raw` (as in Hono's `c.req.raw`) or `.clone()`, through
+ * any TypeScript cast or non-null assertion.
+ */
+function isRequestExpression(node) {
+	const target = unwrap(node);
+	if (!target) return false;
+	if (target.type === "Identifier") return REQUEST_NAMES.has(target.name);
+	if (target.type === "MemberExpression") {
+		const name = propertyName(target);
+		if (name !== undefined && REQUEST_NAMES.has(name)) return true;
+		return name === "raw" && isRequestExpression(target.object);
+	}
+	if (target.type === "CallExpression") {
+		const callee = unwrap(target.callee);
+		return (
+			callee?.type === "MemberExpression" &&
+			propertyName(callee) === "clone" &&
+			isRequestExpression(callee.object)
+		);
+	}
+	return false;
+}
+
+function isBodyKey(name) {
+	return name === "body" || BODY_READ_METHODS.has(name);
+}
+
+/**
+ * Bans reading an incoming request's body outside the bounded reader.
+ *
+ * The rule recognises a request by name, so it does not see a request bound to
+ * another name (`const r = request`), a request handed to a library that reads
+ * the body itself, or a Node `IncomingMessage` read with `for await`. Review
+ * those by hand.
+ */
 const noDirectRequestBody = {
 	meta: {
 		type: "problem",
@@ -62,21 +104,37 @@ const noDirectRequestBody = {
 	create(context) {
 		const file = relative(REPO_ROOT, context.filename).replaceAll("\\", "/");
 		if (DIRECT_BODY_READ_ALLOWED.has(file)) return {};
+
+		function report(node, name) {
+			if (name === "body") context.report({ node, messageId: "body" });
+			else context.report({ node, messageId: "method", data: { name } });
+		}
+
 		return {
 			MemberExpression(node) {
 				if (!isRequestExpression(node.object)) return;
 				const name = propertyName(node);
 				if (name === "body") {
-					context.report({ node, messageId: "body" });
+					report(node, name);
 					return;
 				}
+				const call = node.parent?.type === "ChainExpression" ? node.parent.parent : node.parent;
+				const callee = node.parent?.type === "ChainExpression" ? node.parent : node;
 				if (
 					name !== undefined &&
 					BODY_READ_METHODS.has(name) &&
-					node.parent?.type === "CallExpression" &&
-					node.parent.callee === node
+					call?.type === "CallExpression" &&
+					call.callee === callee
 				) {
-					context.report({ node, messageId: "method", data: { name } });
+					report(node, name);
+				}
+			},
+			VariableDeclarator(node) {
+				if (node.id.type !== "ObjectPattern" || !isRequestExpression(node.init)) return;
+				for (const property of node.id.properties) {
+					if (property.type !== "Property" || property.computed) continue;
+					const name = property.key.type === "Identifier" ? property.key.name : undefined;
+					if (name !== undefined && isBodyKey(name)) report(property, name);
 				}
 			},
 		};
