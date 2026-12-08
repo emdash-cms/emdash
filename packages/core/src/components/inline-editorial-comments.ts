@@ -395,6 +395,7 @@ export function useInlineEditorialComments({
 					);
 					for (let index = 0; index < updates.length; index += ANCHOR_BATCH_SIZE) {
 						// oxlint-disable-next-line no-await-in-loop -- a conflict stops the batches after it
+						// oxlint-disable-next-line no-restricted-globals -- runs in the browser
 						const response = await fetch(url, {
 							method: "PATCH",
 							credentials: "same-origin",

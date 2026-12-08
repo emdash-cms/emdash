@@ -43,6 +43,7 @@ import { TaxonomyRepository, type Taxonomy } from "../database/repositories/taxo
 import { UserRepository } from "../database/repositories/user.js";
 import { withTransaction } from "../database/transaction.js";
 import type { Database } from "../database/types.js";
+// oxlint-disable-next-line no-restricted-imports -- plugin HTTP access keeps its own redirect rules
 import { fetchResolvedTarget } from "../egress/host-fetch.js";
 import { getI18nConfig, resolveContentCreateLocale } from "../i18n/config.js";
 import {

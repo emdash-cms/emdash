@@ -27,6 +27,7 @@ export interface PublicPluginRuntimeLocals {
 export function apiFetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
 	const headers = new Headers(init?.headers);
 	headers.set("X-EmDash-Request", "1");
+	// oxlint-disable-next-line no-restricted-globals -- runs in the browser
 	return fetch(input, { ...init, headers });
 }
 

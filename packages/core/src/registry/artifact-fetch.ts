@@ -1,7 +1,9 @@
 import { configuredOrigin, hostFetch, PUBLIC_HOSTS } from "../egress/host-fetch.js";
+// oxlint-disable-next-line no-restricted-imports -- registry transports for Workers and tests
 import { createNodeHostTransport, type NodeRequestFunction } from "../egress/node-transport.js";
+// oxlint-disable-next-line no-restricted-imports -- registry transports for Workers and tests
+import { createFetchHostTransport } from "../egress/transport.js";
 import {
-	createFetchHostTransport,
 	isCloudflareWorkersRuntime,
 	type HostTransport,
 	type HostTransportRequest,

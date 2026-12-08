@@ -11,11 +11,8 @@ import type { Kysely } from "kysely";
 
 import { OptionsRepository } from "../../database/repositories/options.js";
 import type { Database } from "../../database/types.js";
-import { fetchResolvedTarget } from "../../egress/host-fetch.js";
-import {
-	resolveAndValidateExternalUrlTarget,
-	type ResolvedExternalUrlTarget,
-} from "../../egress/validate.js";
+import { hostFetch, PUBLIC_HOSTS } from "../../egress/host-fetch.js";
+import { SsrfError } from "../../egress/validate.js";
 import { setSiteSettings } from "../../settings/index.js";
 import { encodeBase64url } from "../../utils/base64.js";
 import type { ApiResult } from "../types.js";
@@ -87,25 +84,22 @@ export async function handleSiteDomainChange(
 
 	try {
 		const proofUrl = `${origin}${DOMAIN_PROOF_PATH}`;
-		let proofTarget: ResolvedExternalUrlTarget;
-		try {
-			proofTarget = await resolveAndValidateExternalUrlTarget(proofUrl);
-		} catch {
-			const host = new URL(origin).hostname;
-			return checkFailed(`${host} does not resolve to a public address`, {
-				reason: "NO_PUBLIC_ADDRESS",
-				host,
-			});
-		}
-
 		let response: Response;
 		try {
-			response = await fetchResolvedTarget(proofTarget, {
+			response = await hostFetch(proofUrl, PUBLIC_HOSTS, {
 				method: "POST",
+				redirect: "manual",
 				headers: { Accept: "application/json", "X-EmDash-Request": "1" },
 				signal: AbortSignal.timeout(CHECK_TIMEOUT_MS),
 			});
-		} catch {
+		} catch (error) {
+			if (error instanceof SsrfError) {
+				const host = new URL(origin).hostname;
+				return checkFailed(`${host} does not resolve to a public address`, {
+					reason: "NO_PUBLIC_ADDRESS",
+					host,
+				});
+			}
 			return checkFailed(`Could not reach ${origin}`, { reason: "UNREACHABLE", origin });
 		}
 
