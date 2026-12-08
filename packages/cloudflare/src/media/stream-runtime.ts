@@ -7,7 +7,7 @@
 
 import { env } from "cloudflare:workers";
 import { tryPath, upstreamPath, withQuery, type ApiPath } from "emdash/internal/api-path";
-import { configuredOrigin, hostFetch } from "emdash/internal/egress";
+import { configuredOrigin, hostFetch, publicHosts } from "emdash/internal/egress";
 import type {
 	MediaProvider,
 	MediaListOptions,
@@ -20,6 +20,8 @@ import type {
 import type { CloudflareStreamConfig } from "./stream.js";
 
 const CLOUDFLARE_API = configuredOrigin("https://api.cloudflare.com");
+/** Direct-upload URLs come from the Stream API response. */
+const UPLOAD_HOSTS = publicHosts({ dns: "system" });
 
 /** A video upload can outlast the default request deadline. */
 const UPLOAD_TIMEOUT_MS = 60 * 60 * 1000;
@@ -245,7 +247,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 			const formData = new FormData();
 			formData.append("file", input.file, input.filename);
 
-			const uploadResponse = await hostFetch(uploadUrl, configuredOrigin(uploadUrl), {
+			const uploadResponse = await hostFetch(uploadUrl, UPLOAD_HOSTS, {
 				timeoutMs: UPLOAD_TIMEOUT_MS,
 				method: "POST",
 				body: formData,

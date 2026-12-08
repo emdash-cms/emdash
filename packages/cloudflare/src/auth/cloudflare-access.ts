@@ -11,8 +11,8 @@
  */
 
 import type { AuthResult } from "emdash";
-import { configuredOrigin, hostFetch } from "emdash/internal/egress";
-import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
+import { configuredOrigin, createGuardedFetch, hostFetch } from "emdash/internal/egress";
+import { createRemoteJWKSet, customFetch, jwtVerify, type JWTPayload } from "jose";
 
 /**
  * Configuration for Cloudflare Access authentication
@@ -121,7 +121,9 @@ function getJwks(teamDomain: string): ReturnType<typeof createRemoteJWKSet> {
 	let jwks = jwksCache.get(teamDomain);
 	if (!jwks) {
 		const jwksUrl = new URL(`https://${teamDomain}/cdn-cgi/access/certs`);
-		jwks = createRemoteJWKSet(jwksUrl);
+		jwks = createRemoteJWKSet(jwksUrl, {
+			[customFetch]: createGuardedFetch(configuredOrigin(jwksUrl)),
+		});
 		jwksCache.set(teamDomain, jwks);
 	}
 	return jwks;
