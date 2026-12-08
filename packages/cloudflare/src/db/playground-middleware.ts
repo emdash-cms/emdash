@@ -15,6 +15,12 @@
 
 import { defineMiddleware } from "astro:middleware";
 import { env } from "cloudflare:workers";
+import {
+	deleteAuthCookie,
+	getAuthCookie,
+	setAuthCookie,
+	type AuthCookie,
+} from "emdash/internal/auth-cookie";
 import { Kysely } from "kysely";
 import { ulid } from "ulidx";
 // @ts-ignore - virtual module populated by EmDash integration at build time
@@ -32,8 +38,8 @@ import { renderPlaygroundToolbar } from "./playground-toolbar.js";
 /** Default TTL for playground data (1 hour) */
 const DEFAULT_TTL = 3600;
 
-/** Cookie name for playground session */
-const COOKIE_NAME = "emdash_playground";
+/** Playground session cookie; the token names the session's Durable Object. */
+const SESSION_COOKIE: AuthCookie = { name: "emdash_playground", sameSite: "lax" };
 
 /** Playground admin user constants */
 const PLAYGROUND_USER_ID = "playground-admin";
@@ -161,6 +167,7 @@ async function injectPlaygroundToolbar(
 export const onRequest = defineMiddleware(async (context, next) => {
 	const { url, cookies } = context;
 	const ttl = DEFAULT_TTL;
+	const secure = url.protocol === "https:";
 
 	// Lazy-load binding name from virtual config
 	const binding = getBindingName();
@@ -170,15 +177,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	// fetch to do the actual setup, then redirects to admin when ready.
 	// If the session is already initialized, skip the loading page.
 	if (url.pathname === "/playground") {
-		let token = cookies.get(COOKIE_NAME)?.value;
+		let token = getAuthCookie(cookies, SESSION_COOKIE, secure);
 		if (!token) {
 			token = ulid();
-			cookies.set(COOKIE_NAME, token, {
-				httpOnly: true,
-				sameSite: "lax",
-				path: "/",
-				maxAge: ttl,
-			});
+			setAuthCookie(cookies, SESSION_COOKIE, secure, token, ttl);
 		}
 
 		// Already initialized? Skip the loading page and go straight to admin.
@@ -194,7 +196,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	// --- Init endpoint: called by the loading page ---
 	if (url.pathname === "/_playground/init" && context.request.method === "POST") {
-		const token = cookies.get(COOKIE_NAME)?.value;
+		const token = getAuthCookie(cookies, SESSION_COOKIE, secure);
 		if (!token) {
 			return Response.json(
 				{ error: { code: "NO_SESSION", message: "No playground session" } },
@@ -237,7 +239,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				{ status: 403 },
 			);
 		}
-		cookies.delete(COOKIE_NAME, { path: "/" });
+		deleteAuthCookie(cookies, SESSION_COOKIE);
 		return Response.json({ ok: true });
 	}
 
@@ -250,7 +252,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	}
 
 	// --- Resolve session ---
-	const token = cookies.get(COOKIE_NAME)?.value;
+	const token = getAuthCookie(cookies, SESSION_COOKIE, secure);
 	if (!token) {
 		// No session -- redirect to /playground to create one
 		return context.redirect("/playground");
