@@ -12,6 +12,7 @@ import type { APIRoute } from "astro";
 
 import { apiError, handleError } from "#api/error.js";
 import { handleOAuthClientCreate } from "#api/handlers/oauth-clients.js";
+import { BodyTooLargeError, bodyTooLargeResponse, readRequestJson } from "#api/request-body.js";
 import { checkRateLimit, getClientNetwork } from "#auth/rate-limit.js";
 import { getTrustedProxyHeaders } from "#auth/trusted-proxy.js";
 
@@ -105,8 +106,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	try {
 		let body: unknown;
 		try {
-			body = await request.json();
-		} catch {
+			body = await readRequestJson(request);
+		} catch (error) {
+			if (error instanceof BodyTooLargeError) return bodyTooLargeResponse();
 			return registrationError("Request body must be valid JSON");
 		}
 

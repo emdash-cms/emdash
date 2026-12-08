@@ -13,12 +13,11 @@ import { requirePerm } from "#api/authorize.js";
 import { apiError, unwrapResult } from "#api/error.js";
 import { handleImportCreate, handleImportList } from "#api/handlers/transfer.js";
 import { isParseError, parseQuery } from "#api/parse.js";
+import { BodyTooLargeError, readRequestBytes } from "#api/request-body.js";
 import { transferPaginationQuery } from "#api/schemas/transfer.js";
 import { requireAnyScope, requireScope } from "#auth/scopes.js";
 
-import { isTransferError } from "../../../../../../transfer/errors.js";
 import { TRANSFER_LIMITS } from "../../../../../../transfer/format/limits.js";
-import { readStreamBytes } from "../../../../../../transfer/staging/stage.js";
 
 export const prerender = false;
 
@@ -62,20 +61,17 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		return apiError("VALIDATION_ERROR", "Invalid Idempotency-Key header", 400);
 	}
 
-	const declaredLength = Number(request.headers.get("Content-Length") ?? "0");
-	if (declaredLength > TRANSFER_LIMITS.manifestBytes) {
-		return apiError("TRANSFER_LIMIT_EXCEEDED", "Manifest is too large", 413);
-	}
-	if (!request.body) {
-		return apiError("TRANSFER_MANIFEST_INVALID", "Request body must be the package manifest", 422);
-	}
-
 	let manifest: Uint8Array;
 	try {
-		manifest = await readStreamBytes(request.body, TRANSFER_LIMITS.manifestBytes);
+		manifest = await readRequestBytes(request, TRANSFER_LIMITS.manifestBytes);
 	} catch (error) {
-		if (isTransferError(error)) return apiError(error.code, error.message, error.status);
+		if (error instanceof BodyTooLargeError) {
+			return apiError("TRANSFER_LIMIT_EXCEEDED", "Manifest is too large", 413);
+		}
 		return apiError("TRANSFER_MANIFEST_INVALID", "Failed to read the manifest", 400);
+	}
+	if (manifest.byteLength === 0) {
+		return apiError("TRANSFER_MANIFEST_INVALID", "Request body must be the package manifest", 422);
 	}
 
 	const result = await handleImportCreate(emdash.db, emdash.storage, {

@@ -15,9 +15,26 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import type { APIRoute } from "astro";
 
 import { apiError } from "#api/error.js";
+import {
+	BodyTooLargeError,
+	bodyTooLargeResponse,
+	DEFAULT_REQUEST_BODY_BYTES,
+	readRequestBytes,
+	withRequestBody,
+} from "#api/request-body.js";
+import { DEFAULT_MAX_UPLOAD_SIZE } from "#api/schemas/media.js";
 import { createMcpServer } from "#mcp/server.js";
 
 export const prerender = false;
+
+/**
+ * `media_upload` carries the file base64-encoded inside the JSON-RPC message,
+ * so the budget leaves room for a file of the upload size limit.
+ */
+function mcpBodyBudget(maxUploadSize: number | undefined): number {
+	const fileBytes = maxUploadSize ?? DEFAULT_MAX_UPLOAD_SIZE;
+	return Math.ceil(fileBytes / 3) * 4 + DEFAULT_REQUEST_BODY_BYTES;
+}
 
 export const POST: APIRoute = async ({ request, locals, cache }) => {
 	const { emdash, user } = locals;
@@ -33,6 +50,15 @@ export const POST: APIRoute = async ({ request, locals, cache }) => {
 	const pluginTools = await emdash.getEnabledPluginMcpTools();
 	const server = createMcpServer(pluginTools, request);
 
+	let body: Uint8Array<ArrayBuffer>;
+	try {
+		body = await readRequestBytes(request, mcpBodyBudget(emdash.config.maxUploadSize));
+	} catch (error) {
+		await server.close().catch(() => {});
+		if (error instanceof BodyTooLargeError) return bodyTooLargeResponse();
+		return apiError("INVALID_REQUEST", "Request body could not be read", 400);
+	}
+
 	try {
 		const transport = new WebStandardStreamableHTTPServerTransport({
 			// Stateless: no session management
@@ -41,7 +67,7 @@ export const POST: APIRoute = async ({ request, locals, cache }) => {
 
 		await server.connect(transport);
 
-		return await transport.handleRequest(request, {
+		return await transport.handleRequest(withRequestBody(request, body), {
 			authInfo: {
 				token: "",
 				clientId: "emdash-admin",
