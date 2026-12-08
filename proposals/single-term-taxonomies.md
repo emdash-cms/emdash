@@ -6,7 +6,8 @@ authors:
   - Baran Özdemir (@baranozdemir1)
 champion: Baran Özdemir (@baranozdemir1)
 sponsor: null
-discussions: []
+discussions:
+  - https://github.com/emdash-cms/emdash/discussions/5361
 created: 2026-12-08
 ---
 
@@ -56,7 +57,7 @@ In a local inventory editor running EmDash 1.7.1, selecting a different make rep
 
 ## Open questions
 
-The Ideas discussion and a Maintainer sponsor are pending. Before acceptance, agree on the portable enforcement strategy under concurrent writes, including D1, and the error contract for conflicting assignments.
+A Maintainer sponsor is pending. Before acceptance, agree on the portable enforcement strategy under concurrent writes, including D1, and the error contract for conflicting assignments.
 
 ## Assistance disclosure
 
