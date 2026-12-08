@@ -1645,6 +1645,15 @@ export interface ContentActionCallbacks {
 		invocationId?: string,
 		invalidateContentCache?: (tags: string[]) => Promise<void>,
 	): Promise<VersionedContentItem>;
+	/** Save a plugin's update to an entry through the same path as the REST API. */
+	update?(
+		pluginId: string,
+		collection: string,
+		id: string,
+		data: ContentWriteInput,
+	): Promise<ContentItem>;
+	/** Move an entry to Trash for a plugin; resolves `false` when there is no such entry. */
+	delete?(pluginId: string, collection: string, id: string): Promise<boolean>;
 }
 
 /**

@@ -18,6 +18,16 @@ export {
 	updatePluginMediaMetadata,
 } from "./media.js";
 export { createSandboxRouteError, getSandboxRouteErrorDetails } from "./sandbox/types.js";
+export { dispatchPluginOperation, PLUGIN_OPERATION_HANDLERS } from "./sandbox/handlers/index.js";
+export type {
+	PluginMediaStorage,
+	PluginOperationArgs,
+	PluginOperationCaller,
+	PluginOperationContext,
+	PluginOperationHandler,
+	PluginOperationHost,
+} from "./sandbox/handlers/index.js";
+export { assertSiteWriteAllowed } from "../transfer/fence.js";
 export { createSettingsAccess } from "./settings.js";
 export { StorageSerializationError } from "./storage-query.js";
 export type {
