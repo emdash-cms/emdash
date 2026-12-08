@@ -477,6 +477,27 @@ per-use caption. Use `null` for no library default. If `libraryCaption` is omitt
 uses `caption` as its default. Reusing an existing item does not overwrite its library metadata.
 Seed exports include both fields so that restoring per-use captions also preserves library defaults.
 
+To seed an image's dark mode variant, put a second `$media` reference in a `darkVariant` key next to `$media`. The following example seeds a featured image with a dark variant:
+
+```json title="seed/seed.json"
+{
+  "featured_image": {
+    "$media": {
+      "url": "https://example.com/images/launch.jpg",
+      "alt": "A product launch on stage"
+    },
+    "darkVariant": {
+      "$media": {
+        "url": "https://example.com/images/launch-dark.jpg",
+        "alt": "A product launch on stage"
+      }
+    }
+  }
+}
+```
+
+The variant resolves like any other `$media` reference and is stored as the image value's `darkVariant`. If the primary image resolves to `null`, the variant is dropped with it. Seed exports write variants in the same shape. To show the variant slot in the admin, enable the field's `darkVariant` option, as described in [Dark Mode](/guides/dark-mode/#enable-the-slot-on-a-field).
+
 In a Portable Text `image` block or a `gallery` image, `$media` in `asset` becomes a media reference (`_type: "reference"`, `_ref`, `url`, `provider`), and the media's alt text and dimensions fill the image's own `alt`, `width`, and `height` when they are missing.
 
 To import an image from the local filesystem, use `file` instead of `url`:

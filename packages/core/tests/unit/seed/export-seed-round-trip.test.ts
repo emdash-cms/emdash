@@ -743,6 +743,122 @@ describe("exportSeed → applySeed round trip", () => {
 			);
 		});
 
+		it("exports and restores an image's dark variant", async () => {
+			const { storageKey } = await createMediaSite();
+			const mediaRepo = new MediaRepository(db);
+			const light = await db
+				.selectFrom("media")
+				.select(["id", "filename"])
+				.where("storage_key", "=", storageKey)
+				.executeTakeFirstOrThrow();
+			const darkStorageKey = `${ulid()}.png`;
+			const dark = await mediaRepo.create({
+				filename: "cover-dark.png",
+				mimeType: "image/png",
+				storageKey: darkStorageKey,
+				alt: "A dark cover",
+				status: "ready",
+			});
+			const lightValue = {
+				provider: "local",
+				id: light.id,
+				filename: light.filename,
+				meta: { storageKey },
+			};
+			const darkVariant = {
+				provider: "local",
+				id: dark.id,
+				filename: "cover-dark.png",
+				alt: "Dark alt",
+				meta: { storageKey: darkStorageKey },
+			};
+			await new BlockTypeRegistry(db).createBlockType({
+				slug: "hero",
+				label: "Hero",
+				fields: [{ slug: "image", label: "Image", type: "image", options: { darkVariant: true } }],
+			});
+			await new SchemaRegistry(db).createField("posts", {
+				slug: "layout",
+				label: "Layout",
+				type: "blocks",
+				validation: { allowedTypes: ["hero"] },
+			});
+			const contentRepo = new ContentRepository(db);
+			const post = await contentRepo.findBySlug("posts", "hello");
+			if (!post) throw new Error("Expected media fixture post");
+			await contentRepo.update("posts", post.id, {
+				data: {
+					...post.data,
+					cover: { ...lightValue, caption: "Per-use cover", darkVariant },
+					slides: [{ caption: "First", photo: { ...lightValue, darkVariant } }],
+					layout: [{ _type: "hero", image: { ...lightValue, darkVariant } }],
+				},
+			});
+			// Distinct bytes per file, so content-hash deduplication can't fold the
+			// variant into the primary image.
+			mockFetch.mockImplementation(
+				async (url: string) =>
+					new Response(
+						new Uint8Array([0x89, 0x50, 0x4e, 0x47, url.includes(darkStorageKey) ? 1 : 0]),
+						{
+							status: 200,
+							headers: { "content-type": "image/png" },
+						},
+					),
+			);
+
+			const seed = await exportSeed(db, "all", { mediaBaseUrl: MEDIA_BASE_URL });
+
+			const exported = seed.content?.posts?.[0]?.data;
+			const exportedDark = {
+				$media: expect.objectContaining({
+					url: `${MEDIA_BASE_URL}/_emdash/api/media/file/${darkStorageKey}`,
+					filename: "cover-dark.png",
+					alt: "Dark alt",
+				}),
+			};
+			const exportedLight = expect.objectContaining({
+				url: `${MEDIA_BASE_URL}/_emdash/api/media/file/${storageKey}`,
+			});
+			expect(exported?.cover).toEqual({
+				$media: exportedLight,
+				darkVariant: exportedDark,
+			});
+			expect(exported?.slides).toEqual([
+				{ caption: "First", photo: { $media: exportedLight, darkVariant: exportedDark } },
+			]);
+			expect(exported?.layout).toEqual([
+				{ _type: "hero", image: { $media: exportedLight, darkVariant: exportedDark } },
+			]);
+
+			await applyToFreshDatabase(seed, async (restored) => {
+				const restoredPost = await new ContentRepository(restored).findBySlug("posts", "hello");
+				const restoredMedia = await restored
+					.selectFrom("media")
+					.select(["id", "filename"])
+					.execute();
+				const idByFilename = new Map(restoredMedia.map((row) => [row.filename, row.id]));
+				const lightId = idByFilename.get("cover.png");
+				const darkId = idByFilename.get("cover-dark.png");
+				expect(lightId).toBeDefined();
+				expect(darkId).toBeDefined();
+				const restoredImage = {
+					id: lightId,
+					darkVariant: expect.objectContaining({ id: darkId, alt: "Dark alt" }),
+				};
+
+				expect(restoredPost?.data.cover).toEqual(
+					expect.objectContaining({ ...restoredImage, caption: "Per-use cover" }),
+				);
+				expect(restoredPost?.data.slides).toEqual([
+					{ caption: "First", photo: expect.objectContaining(restoredImage) },
+				]);
+				expect(restoredPost?.data.layout).toEqual([
+					expect.objectContaining({ _type: "hero", image: expect.objectContaining(restoredImage) }),
+				]);
+			});
+		});
+
 		it.each(["", null])(
 			"restores library default %j independently of per-use captions",
 			async (libraryCaption) => {

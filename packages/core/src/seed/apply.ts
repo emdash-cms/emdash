@@ -2339,7 +2339,10 @@ async function resolveValue(
 
 	// Handle $media syntax
 	if (isSeedMediaReference(value)) {
-		return resolveMedia(value, mediaContext, result);
+		const media = await resolveMedia(value, mediaContext, result);
+		if (!media || value.darkVariant == null) return media;
+		const darkVariant = await resolveValue(value.darkVariant, seedIdMap, mediaContext, result);
+		return darkVariant ? { ...media, darkVariant } : media;
 	}
 
 	// Handle arrays
