@@ -134,6 +134,11 @@ describe("hostFetch policies", () => {
 		{ policy: pluginHosts([]), url: "https://example.com/", refused: "is not an allowed host" },
 		{ policy: pluginHosts(["localhost"]), url: "http://localhost/", refused: "internal hosts" },
 		{
+			policy: pluginHosts(["*.localhost"]),
+			url: "http://App.LocalHost./",
+			refused: "internal hosts",
+		},
+		{
 			policy: pluginHosts(["rebind.example"]),
 			url: "https://rebind.example/",
 			refused: "non-public IP address",

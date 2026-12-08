@@ -198,6 +198,7 @@ const cases: Array<[host: string, expected: HostClass]> = [
 	["ip6-loopback", "internal-name"],
 	["app.localhost", "internal-name"],
 	["admin.app.localhost", "internal-name"],
+	["App.LocalHost.", "internal-name"],
 	["printer.local", "internal-name"],
 	["service.internal", "internal-name"],
 	["metadata.google.internal", "internal-name"],
