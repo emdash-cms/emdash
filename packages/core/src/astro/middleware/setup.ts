@@ -94,6 +94,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			// If the options table doesn't exist yet, redirect to setup
 			// This handles fresh installations where migrations haven't run
 			if (error instanceof Error && error.message.includes("no such table")) {
+				clearSetupComplete();
 				return context.redirect("/_emdash/admin/setup");
 			}
 
