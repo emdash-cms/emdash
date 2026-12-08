@@ -51,7 +51,6 @@ describeEachDialect("Workerd bridge content attribution", (dialect) => {
 			update: (id, data) => invoke("update", { id, data }),
 			get: (id) => invoke("get", { id }),
 			list: () => invoke("list", {}),
-			createMany: (items) => invoke("createMany", { items }),
 		};
 	});
 
@@ -59,5 +58,5 @@ describeEachDialect("Workerd bridge content attribution", (dialect) => {
 		await teardownForDialect(ctx);
 	});
 
-	registerContentAttributionTests(() => ({ fixture, access }), true);
+	registerContentAttributionTests(() => ({ fixture, access }));
 });

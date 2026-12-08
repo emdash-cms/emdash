@@ -15,18 +15,13 @@ import {
 	requireCollection,
 	requireOrderBy,
 	requireRecord,
-	requireRecordArray,
 	requireString,
-	requireStringArray,
-	requireUpdateManyItems,
 } from "./args.js";
 import type {
 	PluginOperationArgs,
 	PluginOperationContext,
 	PluginOperationHandler,
 } from "./types.js";
-
-const MAX_BATCH_SIZE = 100;
 
 const SYSTEM_COLUMNS = new Set([
 	"id",
@@ -130,32 +125,6 @@ async function guardedContentWrite<T>(
 	return result;
 }
 
-/**
- * Write batch entries one at a time. Entries written before a failure stay
- * written, so the site write is recorded whenever at least one landed.
- */
-async function guardedContentBatch<Writer, Item, Result>(
-	{ host }: PluginOperationContext,
-	items: readonly Item[],
-	resolveWriter: () => Writer,
-	writeOne: (writer: Writer, item: Item) => Promise<Result>,
-): Promise<Result[]> {
-	const recordWrite = await host.beforeContentWrite?.();
-	const results: Result[] = [];
-	try {
-		const writer = resolveWriter();
-		for (const item of items) {
-			// oxlint-disable-next-line no-await-in-loop -- entries go through the runtime in order
-			results.push(await writeOne(writer, item));
-		}
-	} catch (error) {
-		if (results.length > 0 && typeof recordWrite === "function") await recordWrite();
-		throw error;
-	}
-	if (typeof recordWrite === "function") await recordWrite();
-	return results;
-}
-
 function requireContentActions({ host }: PluginOperationContext): ContentActionCallbacks {
 	const actions = host.contentActions();
 	if (!actions) throw new Error("Content actions are not configured");
@@ -185,12 +154,6 @@ function resolveLocale(locale: string | undefined, context: PluginOperationConte
 		return resolveContentCreateLocale(locale, context.plugin.i18nConfig ?? null);
 	} catch (error) {
 		throw codedError("VALIDATION_ERROR", error instanceof Error ? error.message : "Invalid locale");
-	}
-}
-
-function requireBatchSize(length: number): void {
-	if (length > MAX_BATCH_SIZE) {
-		throw new Error(`Batch size ${length} exceeds maximum of ${MAX_BATCH_SIZE}`);
 	}
 }
 
@@ -272,49 +235,6 @@ async function contentDelete(args: PluginOperationArgs, context: PluginOperation
 	);
 }
 
-async function contentCreateMany(args: PluginOperationArgs, context: PluginOperationContext) {
-	const collection = requireCollection(args);
-	const items = requireRecordArray(args, "items");
-	requireBatchSize(items.length);
-	const locale = resolveLocale(undefined, context);
-	return guardedContentBatch(
-		context,
-		items,
-		() => requireContentCreate(context),
-		(create, data) =>
-			create(context.plugin.pluginId, collection, data, { locale, sandboxOrigin: true }),
-	);
-}
-
-async function contentUpdateMany(args: PluginOperationArgs, context: PluginOperationContext) {
-	const collection = requireCollection(args);
-	const items = requireUpdateManyItems(args, "items");
-	requireBatchSize(items.length);
-	return guardedContentBatch(
-		context,
-		items,
-		() => requireContentUpdate(context),
-		async (update, item) =>
-			updatedItemReply(
-				collection,
-				await update(context.plugin.pluginId, collection, item.id, item.data),
-			),
-	);
-}
-
-async function contentDeleteMany(args: PluginOperationArgs, context: PluginOperationContext) {
-	const collection = requireCollection(args);
-	const ids = requireStringArray(args, "ids");
-	requireBatchSize(ids.length);
-	const deleted = await guardedContentBatch(
-		context,
-		ids,
-		() => requireContentDelete(context),
-		(remove, id) => remove(context.plugin.pluginId, collection, id),
-	);
-	return deleted.filter(Boolean).length;
-}
-
 function contentAction(
 	args: PluginOperationArgs,
 	context: PluginOperationContext,
@@ -360,9 +280,6 @@ export const contentHandlers = {
 	"content/create": contentCreate,
 	"content/update": contentUpdate,
 	"content/delete": contentDelete,
-	"content/createMany": contentCreateMany,
-	"content/updateMany": contentUpdateMany,
-	"content/deleteMany": contentDeleteMany,
 	"content/getVersioned": (args, context) =>
 		contentAction(args, context, (actions, collection, id) =>
 			actions.getVersioned(context.plugin.pluginId, collection, id),

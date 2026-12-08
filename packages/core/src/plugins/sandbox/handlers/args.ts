@@ -22,7 +22,6 @@ export type EmailMessage = {
 	html?: string;
 };
 export type LogLevel = "debug" | "info" | "warn" | "error";
-export type UpdateManyItem = { id: string; data: Record<string, unknown> };
 export type StorageItem = { id: string; data: unknown };
 
 export function codedError(code: string, message: string): Error & { code: string } {
@@ -94,29 +93,6 @@ export function requireStringArray(args: PluginOperationArgs, key: string): stri
 	const value = args[key];
 	if (!isStringArray(value)) throw new Error(`Parameter ${key} must be an array of strings`);
 	return value;
-}
-
-export function requireRecordArray(
-	args: PluginOperationArgs,
-	key: string,
-): Array<Record<string, unknown>> {
-	const value = args[key];
-	if (!Array.isArray(value) || !value.every(isRecord)) {
-		throw new Error(`Parameter ${key} must be an array of objects`);
-	}
-	return value;
-}
-
-export function requireUpdateManyItems(args: PluginOperationArgs, key: string): UpdateManyItem[] {
-	const value = args[key];
-	if (
-		!Array.isArray(value) ||
-		!value.every((item) => isRecord(item) && typeof item.id === "string" && isRecord(item.data))
-	) {
-		throw new Error(`Parameter ${key} must be an array of { id: string, data: object } items`);
-	}
-	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- every item was checked above
-	return value as UpdateManyItem[];
 }
 
 export function requireStorageItems(args: PluginOperationArgs, key: string): StorageItem[] {

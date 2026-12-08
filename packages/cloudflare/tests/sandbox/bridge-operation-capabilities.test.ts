@@ -30,7 +30,7 @@ const ALL_CAPABILITIES = [
 
 const GATED_RPC_OPERATIONS = Object.entries(PLUGIN_OPERATIONS).flatMap(
 	([operation, { capability, rpcMethod }]) =>
-		capability === null || rpcMethod === null ? [] : [{ operation, capability, rpcMethod }],
+		capability === null ? [] : [{ operation, capability, rpcMethod }],
 );
 
 function grantedWithout(capability: string): string[] {

@@ -88,8 +88,8 @@ interface Case {
 	name: string;
 	op: PluginOperationName;
 	args: (fx: Fixture) => Record<string, unknown>;
-	/** Positional RPC arguments; omitted for operations with no RPC method. */
-	rpc?: (fx: Fixture) => unknown[];
+	/** Positional RPC arguments. */
+	rpc: (fx: Fixture) => unknown[];
 	/** The workerd HTTP body when its encoding differs from the named arguments. */
 	wire?: (fx: Fixture) => Record<string, unknown>;
 	expect: Expectation;
@@ -214,82 +214,6 @@ function contentWriteCases(): Case[] {
 			kind: "missing-entry",
 			args: () => ({ collection: "post", id: MISSING }),
 			rpc: () => ["post", MISSING],
-			expect: "ok",
-		},
-		{
-			name: "creates several entries",
-			op: "content/createMany",
-			kind: "success",
-			args: () => ({ collection: "post", items: [{ title: "One" }, { title: "Two" }] }),
-			expect: "ok",
-		},
-		{
-			name: "createMany refuses an unknown collection",
-			op: "content/createMany",
-			kind: "invalid-collection",
-			args: () => ({ collection: "nope", items: [{ title: "One" }] }),
-			expect: { error: "nope" },
-		},
-		{
-			name: "createMany refuses an unknown field",
-			op: "content/createMany",
-			kind: "unknown-field",
-			args: () => ({ collection: "post", items: [{ title: "One", nope: 1 }] }),
-			expect: { error: "nope" },
-		},
-		{
-			name: "updates several entries",
-			op: "content/updateMany",
-			kind: "success",
-			args: (fx) => ({
-				collection: "post",
-				items: [
-					{ id: fx.draftId, data: { title: "A" } },
-					{ id: fx.publishedId, data: { title: "B" } },
-				],
-			}),
-			expect: "ok",
-		},
-		{
-			name: "updateMany refuses an unknown collection",
-			op: "content/updateMany",
-			kind: "invalid-collection",
-			args: (fx) => ({ collection: "nope", items: [{ id: fx.draftId, data: { title: "A" } }] }),
-			expect: { error: "nope" },
-		},
-		{
-			name: "updateMany refuses an unknown field",
-			op: "content/updateMany",
-			kind: "unknown-field",
-			args: (fx) => ({ collection: "post", items: [{ id: fx.draftId, data: { nope: 1 } }] }),
-			expect: { error: "nope" },
-		},
-		{
-			name: "updateMany refuses a missing entry",
-			op: "content/updateMany",
-			kind: "missing-entry",
-			args: () => ({ collection: "post", items: [{ id: MISSING, data: { title: "A" } }] }),
-			expect: { error: "not found" },
-		},
-		{
-			name: "moves several entries to Trash",
-			op: "content/deleteMany",
-			kind: "success",
-			args: (fx) => ({ collection: "post", ids: [fx.draftId, fx.publishedId] }),
-			expect: "ok",
-		},
-		{
-			name: "deleteMany refuses an unknown collection",
-			op: "content/deleteMany",
-			kind: "invalid-collection",
-			args: (fx) => ({ collection: "nope", ids: [fx.draftId] }),
-			expect: { error: "Failed to delete content" },
-		},
-		{
-			name: "deleteMany counts only entries that exist",
-			op: "content/deleteMany",
-			kind: "missing-entry",
-			args: (fx) => ({ collection: "post", ids: [fx.draftId, MISSING] }),
 			expect: "ok",
 		},
 	];
@@ -1294,7 +1218,7 @@ async function viaPluginBridge(testCase: Case, fx: Fixture): Promise<Reply> {
 			} as never,
 			{ DB: createD1Shim(kyselyExecutor(db)), MEDIA: mediaStore().r2 } as never,
 		);
-		const method = PLUGIN_OPERATIONS[testCase.op].rpcMethod!;
+		const method = PLUGIN_OPERATIONS[testCase.op].rpcMethod;
 		return await callRpc(bridge, method, testCase, fx);
 	} finally {
 		cloudflare.setContentCreateCallback(RUNTIME_ID, null);
@@ -1326,7 +1250,7 @@ async function viaRuntimeBridge(testCase: Case, fx: Fixture): Promise<Reply> {
 				beforeContentWrite: () => assertSiteWriteAllowed(db),
 			},
 		);
-		const method = PLUGIN_OPERATIONS[testCase.op].rpcMethod!;
+		const method = PLUGIN_OPERATIONS[testCase.op].rpcMethod;
 		return await callRpc(bridge, method, testCase, fx);
 	} finally {
 		await db.destroy();
@@ -1337,7 +1261,7 @@ async function callRpc(bridge: object, method: string, testCase: Case, fx: Fixtu
 	const fn: unknown = Reflect.get(bridge, method);
 	if (typeof fn !== "function") throw new Error(`No RPC method ${method}`);
 	try {
-		const value: unknown = await Reflect.apply(fn, bridge, testCase.rpc!(fx));
+		const value: unknown = await Reflect.apply(fn, bridge, testCase.rpc(fx));
 		return unwrapEnvelope(value) ?? { ok: wireValue(testCase.op, value) };
 	} catch (error) {
 		return errorReply(error);
@@ -1443,9 +1367,6 @@ describe("plugin operation conformance", () => {
 			"content/create": ["success", "invalid-collection", "unknown-field"],
 			"content/update": ["success", "invalid-collection", "unknown-field", "missing-entry"],
 			"content/delete": ["success", "invalid-collection", "missing-entry"],
-			"content/createMany": ["success", "invalid-collection", "unknown-field"],
-			"content/updateMany": ["success", "invalid-collection", "unknown-field", "missing-entry"],
-			"content/deleteMany": ["success", "invalid-collection", "missing-entry"],
 		};
 		for (const [op, kinds] of Object.entries(required)) {
 			const covered = new Set(CASES.filter((c) => c.op === op).map((c) => c.kind));
@@ -1465,7 +1386,6 @@ describe("plugin operation conformance", () => {
 			checkExpectation(workerd, testCase.expect);
 
 			const { rpcMethod } = PLUGIN_OPERATIONS[testCase.op];
-			if (rpcMethod === null) return;
 			const expected = mask(workerd, known);
 			expect(mask(await viaPluginBridge(testCase, fx), known)).toEqual(expected);
 			if (runtimeBridgeServes(rpcMethod)) {

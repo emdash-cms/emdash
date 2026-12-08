@@ -3,8 +3,8 @@ import type { CurrentPluginCapability } from "../types.js";
 export interface PluginOperation {
 	/** `null` when every plugin may call the operation. */
 	readonly capability: CurrentPluginCapability | null;
-	/** Method name on the Workers RPC bridge, or `null` when that bridge has no such method. */
-	readonly rpcMethod: string | null;
+	/** Method name on the Workers RPC bridge. */
+	readonly rpcMethod: string;
 }
 
 /**
@@ -53,9 +53,6 @@ export const PLUGIN_OPERATIONS = {
 	"content/create": { capability: "content:write", rpcMethod: "contentCreate" },
 	"content/update": { capability: "content:write", rpcMethod: "contentUpdate" },
 	"content/delete": { capability: "content:write", rpcMethod: "contentDelete" },
-	"content/createMany": { capability: "content:write", rpcMethod: null },
-	"content/updateMany": { capability: "content:write", rpcMethod: null },
-	"content/deleteMany": { capability: "content:write", rpcMethod: null },
 	"content/getVersioned": { capability: "content:publish", rpcMethod: "contentGetVersioned" },
 	"content/publish": { capability: "content:publish", rpcMethod: "contentPublish" },
 	"content/unpublish": { capability: "content:publish", rpcMethod: "contentUnpublish" },
@@ -136,9 +133,7 @@ export function requirePluginOperationCapability(
 	throw new Error(`Missing capability: ${capability}`);
 }
 
-/** The Workers RPC method names of every operation that has one. */
+/** The Workers RPC method names of every operation. */
 export function pluginOperationRpcMethods(): string[] {
-	return Object.values(PLUGIN_OPERATIONS).flatMap((operation: PluginOperation) =>
-		operation.rpcMethod === null ? [] : [operation.rpcMethod],
-	);
+	return Object.values(PLUGIN_OPERATIONS).map((operation: PluginOperation) => operation.rpcMethod);
 }

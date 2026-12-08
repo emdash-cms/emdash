@@ -15,9 +15,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 import { ContentRepository } from "../../core/src/database/repositories/content.js";
 import { NodeSqliteCompatDatabase as Database } from "../../core/src/db/node-sqlite-compat.js";
-import { waitForDeferredTasks } from "../../core/src/deferred-tasks.js";
 import { createKVAccess } from "../../core/src/plugins/context.js";
-import { setRoomNotifier } from "../../core/src/rooms/notifications.js";
 import {
 	bytesOverLimit,
 	INVALID_PLUGIN_HTTP_BYTES,
@@ -1920,85 +1918,6 @@ describe("Bridge Handler Conformance", () => {
 		expect(beforeContentWrite).toHaveBeenCalledOnce();
 	});
 
-	describe("batch operations are transactional", () => {
-		beforeEach(async () => {
-			await db.schema
-				.createTable("ec_atomic_posts")
-				.addColumn("id", "text", (col) => col.primaryKey())
-				.addColumn("slug", "text", (col) => col.unique())
-				.addColumn("status", "text", (col) => col.defaultTo("draft"))
-				.addColumn("title", "text")
-				.addColumn("created_at", "text")
-				.addColumn("updated_at", "text")
-				.addColumn("deleted_at", "text")
-				.addColumn("version", "integer", (col) => col.defaultTo(1))
-				.addColumn("author_id", "text")
-				.addColumn("locale", "text", (col) => col.notNull().defaultTo("en"))
-				.addColumn("translation_group", "text")
-				.execute();
-		});
-
-		it("contentCreateMany rolls back when a mid-batch insert fails", async () => {
-			const handler = makeHandler({ capabilities: ["write:content"] });
-			// Pre-insert a row that will collide with item index 2's slug.
-			await call(handler, "content/create", {
-				collection: "atomic_posts",
-				data: { slug: "conflict", title: "existing" },
-			});
-
-			const before = await db
-				.selectFrom("ec_atomic_posts" as any)
-				.selectAll()
-				.execute();
-			expect(before).toHaveLength(1);
-
-			const result = await call(handler, "content/createMany", {
-				collection: "atomic_posts",
-				items: [
-					{ slug: "a", title: "ok 1" },
-					{ slug: "b", title: "ok 2" },
-					{ slug: "conflict", title: "should fail" },
-					{ slug: "d", title: "would be ok" },
-				],
-			});
-			expect(result.error).toBeDefined();
-
-			// After the failed batch, only the pre-existing row should remain.
-			const after = await db
-				.selectFrom("ec_atomic_posts" as any)
-				.selectAll()
-				.execute();
-			expect(after).toHaveLength(1);
-			expect((after[0] as any).slug).toBe("conflict");
-		});
-
-		it("reports a content write to the guard only once it has succeeded", async () => {
-			const rowsWhenRecorded: number[] = [];
-			const recordWrite = vi.fn(async () => {
-				const rows = await db
-					.selectFrom("ec_atomic_posts" as any)
-					.selectAll()
-					.execute();
-				rowsWhenRecorded.push(rows.length);
-			});
-			const handler = makeHandler({
-				capabilities: ["write:content"],
-				beforeContentWrite: async () => recordWrite,
-			});
-
-			await call(handler, "content/create", {
-				collection: "atomic_posts",
-				data: { slug: "taken", title: "first" },
-			});
-			const refused = await call(handler, "content/createMany", {
-				collection: "atomic_posts",
-				items: [{ slug: "fresh" }, { slug: "taken" }],
-			});
-			expect(refused.error).toBeDefined();
-			expect(rowsWhenRecorded).toEqual([1]);
-		});
-	});
-
 	describe("content writes through the runtime", () => {
 		let migrated: Kysely<any>;
 		let handler: ReturnType<typeof createBridgeHandler>;
@@ -2089,71 +2008,6 @@ describe("Bridge Handler Conformance", () => {
 			const result = await call(users, "users/list", { cursor: "" });
 
 			expect(result.result).toMatchObject({ items: [{ id: "user-1" }] });
-		});
-
-		it("contentCreateMany commits all when no item fails", async () => {
-			const result = await call(handler, "content/createMany", {
-				collection: "post",
-				items: [{ title: "1" }, { title: "2" }, { title: "3" }],
-			});
-			expect(result.error).toBeUndefined();
-			const rows = await migrated.selectFrom("ec_post").selectAll().execute();
-			expect(rows).toHaveLength(3);
-		});
-
-		it("contentCreateMany keeps and records the entries written before a failure", async () => {
-			const recorded: number[] = [];
-			const { contentCreate } = createSandboxTestRuntime(migrated);
-			const guarded = createBridgeHandler({
-				pluginId: "test-plugin",
-				version: "1.0.0",
-				capabilities: ["write:content"],
-				allowedHosts: [],
-				storageCollections: [],
-				db: migrated,
-				emailSend: () => null,
-				contentCreate,
-				beforeContentWrite: async () => async () => {
-					const rows = await migrated.selectFrom("ec_post").select("id").execute();
-					recorded.push(rows.length);
-				},
-			});
-
-			const result = await call(guarded, "content/createMany", {
-				collection: "post",
-				items: [{ title: "kept" }, { title: "refused", nope: 1 }, { title: "not reached" }],
-			});
-
-			expect(result.error).toBeDefined();
-			const rows = await migrated.selectFrom("ec_post").select("title").execute();
-			expect(rows).toEqual([{ title: "kept" }]);
-			expect(recorded).toEqual([1]);
-		});
-
-		it("contentDeleteMany moves each entry to Trash and notifies its room", async () => {
-			const repo = new ContentRepository(migrated);
-			const first = await repo.create({ type: "post", slug: "p1", data: { title: "p1" } });
-			const second = await repo.create({ type: "post", slug: "p2", data: { title: "p2" } });
-			const notified: string[] = [];
-			setRoomNotifier({ notify: async (roomId) => void notified.push(roomId) });
-			try {
-				const result = await call(handler, "content/deleteMany", {
-					collection: "post",
-					ids: [first.id, second.id],
-				});
-				expect(result).toEqual({ result: 2 });
-				await waitForDeferredTasks();
-			} finally {
-				setRoomNotifier(null);
-			}
-
-			expect(notified).toEqual([`post:${first.id}`, `post:${second.id}`]);
-			const rows = await migrated
-				.selectFrom("ec_post")
-				.select("id")
-				.where("deleted_at", "is", null)
-				.execute();
-			expect(rows).toEqual([]);
 		});
 	});
 });
