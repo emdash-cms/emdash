@@ -26,7 +26,7 @@ vi.mock("cloudflare:workers", () => ({
 	RpcTarget: class {},
 }));
 
-import { assertSiteWriteAllowed } from "emdash/internal/plugins/host";
+import { assertSiteWriteAllowed, parsePluginOperationInput } from "emdash/internal/plugins/host";
 import { PLUGIN_OPERATIONS, type PluginOperationName } from "emdash/internal/plugins/operations";
 
 import { BylineRepository } from "../../../../core/src/database/repositories/byline.js";
@@ -1399,4 +1399,197 @@ describe("plugin operation conformance", () => {
 			}
 		},
 	);
+});
+
+// ── Declared input ───────────────────────────────────────────────────────
+//
+// Cases generated from each operation's input schema, starting from the
+// operation's first successful case above.
+
+const UNDECLARED = "__undeclaredArgument";
+
+interface FieldSchema {
+	safeParse(value: unknown): { success: boolean };
+}
+
+function inputShape(op: PluginOperationName): Record<string, FieldSchema> {
+	return (PLUGIN_OPERATIONS[op].input as unknown as { shape: Record<string, FieldSchema> }).shape;
+}
+
+/** Whether the field's schema accepts the value; a parser that throws refuses it. */
+function accepts(field: FieldSchema, value: unknown): boolean {
+	try {
+		return field.safeParse(value).success;
+	} catch {
+		return false;
+	}
+}
+
+/** Values of a type other than the successful value's, or of two types when it has none. */
+function wrongTypesFor(value: unknown): unknown[] {
+	if (typeof value === "string") return [12345];
+	if (typeof value === "number") return ["12"];
+	if (typeof value === "boolean") return ["yes"];
+	if (value === undefined) return [12345, "wrong"];
+	return ["not-an-object"];
+}
+
+/** The arguments as the dispatcher receives them from the workerd adapter. */
+function dispatchedArgs(op: PluginOperationName, args: Record<string, unknown>) {
+	if (op === "media/upload" && Array.isArray(args.bytes)) {
+		return { ...args, bytes: new Uint8Array(args.bytes) };
+	}
+	return args;
+}
+
+const OUT_OF_RANGE_LIMITS = [0, 101, 1.5];
+
+interface InvalidInput {
+	label: string;
+	op: PluginOperationName;
+	args: (fx: Fixture) => Record<string, unknown>;
+	/** Whether the generated case reaches the transport with the same body. */
+	viaWorkerd: boolean;
+}
+
+function firstSuccess(op: PluginOperationName): Case {
+	const found = CASES.find((testCase) => testCase.op === op && testCase.expect === "ok");
+	if (!found) throw new Error(`No successful case for ${op}`);
+	return found;
+}
+
+/** Generated refusals, and the arguments that accept a wrong or out-of-range value. */
+function generateInputCases(fx: Fixture) {
+	const refused: InvalidInput[] = [];
+	const lenient: string[] = [];
+	for (const op of Object.keys(PLUGIN_OPERATIONS) as PluginOperationName[]) {
+		const base = firstSuccess(op);
+		const okArgs = base.args(fx);
+		for (const [key, field] of Object.entries(inputShape(op))) {
+			const refuse = (label: string, value: unknown) =>
+				refused.push({
+					label: `${op}: ${label}`,
+					op,
+					args: (inner) => {
+						const args = { ...base.args(inner) };
+						if (value === undefined) delete args[key];
+						else args[key] = value;
+						return args;
+					},
+					viaWorkerd: base.wire === undefined,
+				});
+			if (key in okArgs && !accepts(field, undefined)) refuse(`missing ${key}`, undefined);
+			const wrongTypes = wrongTypesFor(okArgs[key]);
+			const refusedTypes = wrongTypes.filter((wrong) => !accepts(field, wrong));
+			if (refusedTypes.length === 0) lenient.push(`${op} ${key}: ${JSON.stringify(wrongTypes)}`);
+			for (const wrong of refusedTypes) refuse(`${key} of the wrong type`, wrong);
+			if (key === "limit" && accepts(field, 50)) {
+				for (const limit of OUT_OF_RANGE_LIMITS) {
+					if (accepts(field, limit)) lenient.push(`${op} ${key}: ${limit}`);
+					else refuse(`${key} ${limit}`, limit);
+				}
+			}
+		}
+	}
+	return { refused, lenient };
+}
+
+/**
+ * Arguments whose schema takes a value of any type, or a page size outside
+ * 1–100: open values, request options the handler parses, and arguments the
+ * operation coerces, ignores or clamps.
+ */
+const ACCEPTS_ANY_VALUE = [
+	'kv/set value: ["not-an-object"]',
+	'kv/compareAndSet value: ["12"]',
+	"settings/set value: [12345]",
+	"settings/compareAndSet value: [12345]",
+	'storage/compareAndSet data: ["not-an-object"]',
+	'storage/updateIf args: ["not-an-object"]',
+	'storage/put data: ["not-an-object"]',
+	'storage/query limit: ["12"]',
+	"storage/query limit: 0",
+	"storage/query limit: 101",
+	"storage/query limit: 1.5",
+	'storage/query cursor: [12345,"wrong"]',
+	'content/list limit: ["12"]',
+	"content/list limit: 0",
+	"content/list limit: 101",
+	"content/list limit: 1.5",
+	"redirect/list limit: 0",
+	"redirect/list limit: 101",
+	"redirect/list limit: 1.5",
+	'media/list limit: ["12"]',
+	"media/list limit: 0",
+	"media/list limit: 101",
+	"media/list limit: 1.5",
+	'http/fetch init: [12345,"wrong"]',
+	'users/list role: ["12"]',
+	'users/list limit: ["12"]',
+	"users/list limit: 0",
+	"users/list limit: 101",
+	"users/list limit: 1.5",
+	'users/list cursor: [12345,"wrong"]',
+	'log data: ["not-an-object"]',
+];
+
+describe("plugin operation declared input", () => {
+	it("declares an input schema for every operation", () => {
+		const undeclared = Object.entries(PLUGIN_OPERATIONS)
+			.filter(([, operation]) => typeof operation.input?.safeParse !== "function")
+			.map(([op]) => op);
+		expect(undeclared).toEqual([]);
+	});
+
+	it("records which arguments accept any value", () => {
+		expect(generateInputCases(fixture).lenient).toEqual(ACCEPTS_ANY_VALUE);
+	});
+
+	it.each(Object.keys(PLUGIN_OPERATIONS) as PluginOperationName[])(
+		"%s: ignores an undeclared argument and does not pass it on",
+		async (op) => {
+			const fx = fixture;
+			const known = knownIds(fx);
+			const base = firstSuccess(op);
+			const withExtra: Case = {
+				...base,
+				args: (inner) => ({ ...base.args(inner), [UNDECLARED]: "ignored" }),
+				wire: base.wire && ((inner) => ({ ...base.wire!(inner), [UNDECLARED]: "ignored" })),
+			};
+
+			const { input, dropped } = parsePluginOperationInput(
+				op,
+				dispatchedArgs(op, withExtra.args(fx)),
+			);
+			expect(input).not.toHaveProperty(UNDECLARED);
+			expect(dropped).toEqual([UNDECLARED]);
+
+			const expected = mask(await viaWorkerd(base, fx), known);
+			expect(expected).toHaveProperty("ok");
+			expect(mask(await viaWorkerd(withExtra, fx), known)).toEqual(expected);
+		},
+	);
+
+	it("refuses each generated invalid input with the message the dispatcher reports", async () => {
+		const fx = fixture;
+		const { refused } = generateInputCases(fx);
+		expect(refused.length).toBeGreaterThan(0);
+		for (const testCase of refused) {
+			let message: string | undefined;
+			try {
+				parsePluginOperationInput(testCase.op, dispatchedArgs(testCase.op, testCase.args(fx)));
+			} catch (error) {
+				message = error instanceof Error ? error.message : String(error);
+			}
+			expect(message, testCase.label).toBeDefined();
+			if (!testCase.viaWorkerd) continue;
+			const reply = await viaWorkerd(
+				{ name: testCase.label, op: testCase.op, args: testCase.args, rpc: () => [], expect: "ok" },
+				fx,
+			);
+			expect(reply, testCase.label).toEqual({
+				error: expect.objectContaining({ message }),
+			});
+		}
+	});
 });
