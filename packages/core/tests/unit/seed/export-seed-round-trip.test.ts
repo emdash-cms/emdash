@@ -859,6 +859,51 @@ describe("exportSeed → applySeed round trip", () => {
 			});
 		});
 
+		it("exports a library dark variant of an image from another media provider", async () => {
+			const { storageKey } = await createMediaSite();
+			const media = await db
+				.selectFrom("media")
+				.select("id")
+				.where("storage_key", "=", storageKey)
+				.executeTakeFirstOrThrow();
+			const external = {
+				provider: "external",
+				id: "external-light",
+				src: "https://cdn.example.com/light.png",
+			};
+			const contentRepo = new ContentRepository(db);
+			const post = await contentRepo.findBySlug("posts", "hello");
+			if (!post) throw new Error("Expected media fixture post");
+			await contentRepo.update("posts", post.id, {
+				data: {
+					...post.data,
+					cover: {
+						...external,
+						darkVariant: { provider: "local", id: media.id, meta: { storageKey } },
+					},
+				},
+			});
+
+			const seed = await exportSeed(db, "all", { mediaBaseUrl: MEDIA_BASE_URL });
+
+			expect(seed.content?.posts?.[0]?.data.cover).toEqual({
+				...external,
+				darkVariant: {
+					$media: expect.objectContaining({
+						url: `${MEDIA_BASE_URL}/_emdash/api/media/file/${storageKey}`,
+					}),
+				},
+			});
+			await applyToFreshDatabase(seed, async (restored) => {
+				const restoredPost = await new ContentRepository(restored).findBySlug("posts", "hello");
+				const restoredMedia = await restored.selectFrom("media").select("id").execute();
+				const restoredIds = new Set(restoredMedia.map((row) => row.id));
+				const cover = restoredPost?.data.cover as { darkVariant?: { id?: string } } | undefined;
+				expect(cover).toMatchObject(external);
+				expect(restoredIds.has(cover?.darkVariant?.id ?? "")).toBe(true);
+			});
+		});
+
 		it.each(["", null])(
 			"restores library default %j independently of per-use captions",
 			async (libraryCaption) => {

@@ -49,6 +49,7 @@ import {
 	invalidateMenuObjectCache,
 	invalidateWidgetObjectCache,
 } from "../object-cache/index.js";
+import { isRecord } from "../plugin-utils.js";
 import { BlockTypeRegistry } from "../schema/block-type-registry.js";
 import { normalizeBlocksData, resolveBlockTypes } from "../schema/block-values.js";
 import { SchemaError, SchemaRegistry } from "../schema/registry.js";
@@ -2342,7 +2343,11 @@ async function resolveValue(
 		const media = await resolveMedia(value, mediaContext, result);
 		if (!media || value.darkVariant == null) return media;
 		const darkVariant = await resolveValue(value.darkVariant, seedIdMap, mediaContext, result);
-		return darkVariant ? { ...media, darkVariant } : media;
+		if (isRecord(darkVariant) && typeof darkVariant.id === "string") {
+			return { ...media, darkVariant };
+		}
+		console.warn("  ⚠️ Skipping darkVariant that did not resolve to a media value");
+		return media;
 	}
 
 	// Handle arrays

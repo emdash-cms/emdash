@@ -496,7 +496,7 @@ To seed an image's dark mode variant, put a second `$media` reference in a `dark
 }
 ```
 
-The variant resolves like any other `$media` reference and is stored as the image value's `darkVariant`. If the primary image resolves to `null`, the variant is dropped with it. Seed exports write variants in the same shape. To show the variant slot in the admin, enable the field's `darkVariant` option, as described in [Dark Mode](/guides/dark-mode/#enable-the-slot-on-a-field).
+The variant resolves like any other `$media` reference and is stored as the image value's `darkVariant`. If the primary image resolves to `null`, the variant is dropped with it. If the variant does not resolve to a media value, the image keeps only its primary and apply logs a warning. Seed exports write variants in the same shape. To show the variant slot in the admin, enable the field's `darkVariant` option, as described in [Dark Mode](/guides/dark-mode/#enable-the-slot-on-a-field).
 
 In a Portable Text `image` block or a `gallery` image, `$media` in `asset` becomes a media reference (`_type: "reference"`, `_ref`, `url`, `provider`), and the media's alt text and dimensions fill the image's own `alt`, `width`, and `height` when they are missing.
 

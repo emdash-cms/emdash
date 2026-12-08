@@ -8,6 +8,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { ContentRepository } from "../../../src/database/repositories/content.js";
 import type { Database } from "../../../src/database/types.js";
 import { setDefaultDnsResolver } from "../../../src/import/ssrf.js";
+import { BlockTypeRegistry } from "../../../src/schema/block-type-registry.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import { applySeed, applySeedWithinBudget } from "../../../src/seed/apply.js";
 import type { SeedFile } from "../../../src/seed/types.js";
@@ -522,6 +523,65 @@ describe("$media seed resolution", () => {
 		const contentRepo = new ContentRepository(db);
 		const entry = await contentRepo.findBySlug("posts", "hello");
 		expect(entry?.data.featured_image).toBeFalsy();
+	});
+
+	it("keeps the primary image when its dark variant does not resolve to media", async () => {
+		mockFetch.mockImplementation(async (url: string) =>
+			url.endsWith("/missing.png")
+				? createMockResponse(new Uint8Array(), "", false, 404)
+				: createMockResponse(MOCK_PNG, "image/png"),
+		);
+		await new BlockTypeRegistry(db).createBlockType({
+			slug: "hero",
+			label: "Hero",
+			fields: [{ slug: "image", label: "Image", type: "image", options: { darkVariant: true } }],
+		});
+		await new SchemaRegistry(db).createField("posts", {
+			slug: "layout",
+			label: "Layout",
+			type: "blocks",
+			validation: { allowedTypes: ["hero"] },
+		});
+		const primary = { $media: { url: "https://example.com/light.png", alt: "Light" } };
+
+		const result = await applySeed(
+			db,
+			{
+				version: "1",
+				content: {
+					posts: [
+						{
+							id: "post-1",
+							slug: "hello",
+							data: {
+								title: "Hello",
+								featured_image: {
+									...primary,
+									darkVariant: { $media: { url: "https://example.com/missing.png" } },
+								},
+								layout: [
+									{
+										_type: "hero",
+										_key: "01K5AB3F7M9QZ2X8W4V6T1R0YH",
+										image: { ...primary, darkVariant: "https://example.com/dark.png" },
+									},
+								],
+							},
+						},
+					],
+				},
+			},
+			{ includeContent: true, storage },
+		);
+
+		expect(result.content.created).toBe(1);
+		const entry = await new ContentRepository(db).findBySlug("posts", "hello");
+		const media = await db.selectFrom("media").select("id").executeTakeFirstOrThrow();
+		expect(entry?.data.featured_image).toMatchObject({ id: media.id, alt: "Light" });
+		expect(entry?.data.featured_image).not.toHaveProperty("darkVariant");
+		const hero = (entry?.data.layout as Array<{ image?: unknown }> | undefined)?.[0];
+		expect(hero?.image).toMatchObject({ id: media.id, alt: "Light" });
+		expect(hero?.image).not.toHaveProperty("darkVariant");
 	});
 
 	it("should handle fetch errors gracefully", async () => {
