@@ -993,9 +993,9 @@ msgstr "{pluginName} meminta izin tambahan:"
 msgid "{pluginName} requires the following permissions:"
 msgstr "{pluginName} memerlukan izin berikut:"
 
-#: packages/admin/src/components/PluginSettings.tsx:117
-#: packages/admin/src/components/PluginSettings.tsx:128
-#: packages/admin/src/components/PluginSettings.tsx:154
+#: packages/admin/src/components/PluginSettings.tsx:120
+#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:157
 msgid "{pluginName} Settings"
 msgstr "Pengaturan {pluginName}"
 
@@ -3541,11 +3541,11 @@ msgstr "Bersihkan pemformatan"
 msgid "Clear search"
 msgstr "Bersihkan pencarian"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:353
 msgid "Clear stored value"
 msgstr "Bersihkan nilai tersimpan"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:351
 msgid "Clear stored value for {fieldKey}"
 msgstr "Bersihkan nilai tersimpan untuk {fieldKey}"
 
@@ -4708,7 +4708,7 @@ msgstr "Sel saat ini"
 msgid "Current version"
 msgstr "Versi saat ini"
 
-#: packages/admin/src/components/PluginSettings.tsx:325
+#: packages/admin/src/components/PluginSettings.tsx:339
 msgid "Currently set — enter a new value to replace"
 msgstr "Saat ini diatur — masukkan nilai baru untuk menggantinya"
 
@@ -7319,7 +7319,7 @@ msgstr "Gagal memuat kunci sandi"
 msgid "Failed to load plugin"
 msgstr "Gagal memuat pengaya"
 
-#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:134
 msgid "Failed to load plugin settings"
 msgstr "Gagal memuat pengaturan pengaya"
 
@@ -9536,7 +9536,7 @@ msgstr "Memuat relasi..."
 msgid "Loading sections..."
 msgstr "Memuat bagian..."
 
-#: packages/admin/src/components/PluginSettings.tsx:119
+#: packages/admin/src/components/PluginSettings.tsx:122
 #: packages/admin/src/components/settings/GeneralSettings.tsx:328
 #: packages/admin/src/components/settings/SeoSettings.tsx:147
 #: packages/admin/src/components/settings/SocialSettings.tsx:110
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "Belum disimpan"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:326
+#: packages/admin/src/components/PluginSettings.tsx:340
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Belum diatur"
@@ -13390,8 +13390,8 @@ msgstr "Simpan Relasi"
 msgid "Save schedule"
 msgstr "Simpan jadwal"
 
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/settings/EmailSettings.tsx:325
 msgid "Save Settings"
 msgstr "Simpan Pengaturan"
@@ -13432,8 +13432,8 @@ msgstr "Menyimpan membuat draf yang tetap sembunyi dari situs. Anda dapat memubl
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/Redirects.tsx:311
 #: packages/admin/src/components/RelationFormPanel.tsx:151
 #: packages/admin/src/components/SaveButton.tsx:52
@@ -16018,7 +16018,7 @@ msgstr "Pengaya ini tidak dapat dipasang karena catatan penerbit bertanda tangan
 msgid "This plugin exposes the following routes without authentication:"
 msgstr "Pengaya ini mengekspos rute berikut tanpa otentikasi:"
 
-#: packages/admin/src/components/PluginSettings.tsx:161
+#: packages/admin/src/components/PluginSettings.tsx:164
 msgid "This plugin has no configurable settings."
 msgstr "Pengaya ini tidak memiliki pengaturan yang dapat dikonfigurasi."
 
@@ -17621,7 +17621,7 @@ msgstr "Lebar"
 msgid "Widths"
 msgstr "Lebar"
 
-#: packages/admin/src/components/PluginSettings.tsx:323
+#: packages/admin/src/components/PluginSettings.tsx:337
 msgid "Will be cleared on save"
 msgstr "Akan dibersihkan saat disimpan"
 

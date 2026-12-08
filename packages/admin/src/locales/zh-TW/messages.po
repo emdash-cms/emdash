@@ -993,9 +993,9 @@ msgstr "{pluginName} 要求下列額外權限:"
 msgid "{pluginName} requires the following permissions:"
 msgstr "{pluginName} 需要下列權限:"
 
-#: packages/admin/src/components/PluginSettings.tsx:117
-#: packages/admin/src/components/PluginSettings.tsx:128
-#: packages/admin/src/components/PluginSettings.tsx:154
+#: packages/admin/src/components/PluginSettings.tsx:120
+#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:157
 msgid "{pluginName} Settings"
 msgstr "{pluginName} 設定"
 
@@ -3541,11 +3541,11 @@ msgstr "清除格式"
 msgid "Clear search"
 msgstr "清除搜尋"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:353
 msgid "Clear stored value"
 msgstr "清除已儲存的值"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:351
 msgid "Clear stored value for {fieldKey}"
 msgstr "清除 {fieldKey} 的已儲存值"
 
@@ -4708,7 +4708,7 @@ msgstr "目前的儲存格"
 msgid "Current version"
 msgstr "目前版本"
 
-#: packages/admin/src/components/PluginSettings.tsx:325
+#: packages/admin/src/components/PluginSettings.tsx:339
 msgid "Currently set — enter a new value to replace"
 msgstr "目前已設定 — 輸入新值即可取代"
 
@@ -7319,7 +7319,7 @@ msgstr "無法載入通行密鑰"
 msgid "Failed to load plugin"
 msgstr "無法載入外掛"
 
-#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:134
 msgid "Failed to load plugin settings"
 msgstr "無法載入外掛設定"
 
@@ -9536,7 +9536,7 @@ msgstr "正在載入關聯..."
 msgid "Loading sections..."
 msgstr "正在載入區段..."
 
-#: packages/admin/src/components/PluginSettings.tsx:119
+#: packages/admin/src/components/PluginSettings.tsx:122
 #: packages/admin/src/components/settings/GeneralSettings.tsx:328
 #: packages/admin/src/components/settings/SeoSettings.tsx:147
 #: packages/admin/src/components/settings/SocialSettings.tsx:110
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "尚未儲存"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:326
+#: packages/admin/src/components/PluginSettings.tsx:340
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "未設定"
@@ -13390,8 +13390,8 @@ msgstr "儲存關聯"
 msgid "Save schedule"
 msgstr "儲存排程"
 
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/settings/EmailSettings.tsx:325
 msgid "Save Settings"
 msgstr "儲存設定"
@@ -13432,8 +13432,8 @@ msgstr "儲存後會建立草稿，暫時不會顯示在網站上。首次儲存
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/Redirects.tsx:311
 #: packages/admin/src/components/RelationFormPanel.tsx:151
 #: packages/admin/src/components/SaveButton.tsx:52
@@ -16018,7 +16018,7 @@ msgstr "這個外掛的已簽署發佈者記錄未通過驗證，因此無法安
 msgid "This plugin exposes the following routes without authentication:"
 msgstr "這個外掛提供下列不需驗證身分的路由："
 
-#: packages/admin/src/components/PluginSettings.tsx:161
+#: packages/admin/src/components/PluginSettings.tsx:164
 msgid "This plugin has no configurable settings."
 msgstr "此外掛不提供可調整的設定。"
 
@@ -17621,7 +17621,7 @@ msgstr "寬度"
 msgid "Widths"
 msgstr "寬度"
 
-#: packages/admin/src/components/PluginSettings.tsx:323
+#: packages/admin/src/components/PluginSettings.tsx:337
 msgid "Will be cleared on save"
 msgstr "儲存時將會清除"
 

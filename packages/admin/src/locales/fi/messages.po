@@ -993,9 +993,9 @@ msgstr "{pluginName} pyytää lisäkäyttöoikeuksia:"
 msgid "{pluginName} requires the following permissions:"
 msgstr "{pluginName} vaatii seuraavat käyttöoikeudet:"
 
-#: packages/admin/src/components/PluginSettings.tsx:117
-#: packages/admin/src/components/PluginSettings.tsx:128
-#: packages/admin/src/components/PluginSettings.tsx:154
+#: packages/admin/src/components/PluginSettings.tsx:120
+#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:157
 msgid "{pluginName} Settings"
 msgstr "{pluginName} – asetukset"
 
@@ -3541,11 +3541,11 @@ msgstr "Poista muotoilu"
 msgid "Clear search"
 msgstr "Tyhjennä haku"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:353
 msgid "Clear stored value"
 msgstr "Tyhjennä tallennettu arvo"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:351
 msgid "Clear stored value for {fieldKey}"
 msgstr "Tyhjennä tallennettu arvo kentälle {fieldKey}"
 
@@ -4708,7 +4708,7 @@ msgstr "Nykyinen solu"
 msgid "Current version"
 msgstr "Nykyinen versio"
 
-#: packages/admin/src/components/PluginSettings.tsx:325
+#: packages/admin/src/components/PluginSettings.tsx:339
 msgid "Currently set — enter a new value to replace"
 msgstr "Asetettu — anna uusi arvo tilalle"
 
@@ -7319,7 +7319,7 @@ msgstr "Pääsyavaimien lataaminen epäonnistui"
 msgid "Failed to load plugin"
 msgstr "Lisäosan lataus epäonnistui"
 
-#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:134
 msgid "Failed to load plugin settings"
 msgstr "Lisäosan asetusten lataus epäonnistui"
 
@@ -9536,7 +9536,7 @@ msgstr "Ladataan relaatioita..."
 msgid "Loading sections..."
 msgstr "Ladataan osioita..."
 
-#: packages/admin/src/components/PluginSettings.tsx:119
+#: packages/admin/src/components/PluginSettings.tsx:122
 #: packages/admin/src/components/settings/GeneralSettings.tsx:328
 #: packages/admin/src/components/settings/SeoSettings.tsx:147
 #: packages/admin/src/components/settings/SocialSettings.tsx:110
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "Ei vielä tallennettu"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:326
+#: packages/admin/src/components/PluginSettings.tsx:340
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Ei asetettu"
@@ -13390,8 +13390,8 @@ msgstr "Tallenna relaatio"
 msgid "Save schedule"
 msgstr "Tallenna ajastus"
 
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/settings/EmailSettings.tsx:325
 msgid "Save Settings"
 msgstr "Tallenna asetukset"
@@ -13432,8 +13432,8 @@ msgstr "Tallennus luo luonnoksen, joka ei näy sivustolla. Sen voi julkaista ens
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/Redirects.tsx:311
 #: packages/admin/src/components/RelationFormPanel.tsx:151
 #: packages/admin/src/components/SaveButton.tsx:52
@@ -16018,7 +16018,7 @@ msgstr "Tätä lisäosaa ei voi asentaa, koska allekirjoitettujen julkaisijatiet
 msgid "This plugin exposes the following routes without authentication:"
 msgstr "Tämä lisäosa paljastaa seuraavat reitit ilman todennusta:"
 
-#: packages/admin/src/components/PluginSettings.tsx:161
+#: packages/admin/src/components/PluginSettings.tsx:164
 msgid "This plugin has no configurable settings."
 msgstr "Tässä lisäosassa ei ole muokattavia asetuksia."
 
@@ -17621,7 +17621,7 @@ msgstr "Leveys"
 msgid "Widths"
 msgstr "Leveydet"
 
-#: packages/admin/src/components/PluginSettings.tsx:323
+#: packages/admin/src/components/PluginSettings.tsx:337
 msgid "Will be cleared on save"
 msgstr "Tyhjennetään tallennettaessa"
 

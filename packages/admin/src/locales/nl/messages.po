@@ -993,9 +993,9 @@ msgstr "{pluginName} vraagt om extra rechten:"
 msgid "{pluginName} requires the following permissions:"
 msgstr "{pluginName} vereist de volgende rechten:"
 
-#: packages/admin/src/components/PluginSettings.tsx:117
-#: packages/admin/src/components/PluginSettings.tsx:128
-#: packages/admin/src/components/PluginSettings.tsx:154
+#: packages/admin/src/components/PluginSettings.tsx:120
+#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:157
 msgid "{pluginName} Settings"
 msgstr "Instellingen voor {pluginName}"
 
@@ -3541,11 +3541,11 @@ msgstr "Opmaak wissen"
 msgid "Clear search"
 msgstr "Zoekopdracht wissen"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:353
 msgid "Clear stored value"
 msgstr "Opgeslagen waarde wissen"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:351
 msgid "Clear stored value for {fieldKey}"
 msgstr "Opgeslagen waarde voor {fieldKey} wissen"
 
@@ -4708,7 +4708,7 @@ msgstr "Huidige cel"
 msgid "Current version"
 msgstr "Huidige versie"
 
-#: packages/admin/src/components/PluginSettings.tsx:325
+#: packages/admin/src/components/PluginSettings.tsx:339
 msgid "Currently set — enter a new value to replace"
 msgstr "Momenteel ingesteld: voer een nieuwe waarde in om deze te vervangen"
 
@@ -7319,7 +7319,7 @@ msgstr "Laden van passkeys mislukt"
 msgid "Failed to load plugin"
 msgstr "Laden van plugin mislukt"
 
-#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:134
 msgid "Failed to load plugin settings"
 msgstr "Laden van plugininstellingen mislukt"
 
@@ -9536,7 +9536,7 @@ msgstr "Relaties laden..."
 msgid "Loading sections..."
 msgstr "Secties laden..."
 
-#: packages/admin/src/components/PluginSettings.tsx:119
+#: packages/admin/src/components/PluginSettings.tsx:122
 #: packages/admin/src/components/settings/GeneralSettings.tsx:328
 #: packages/admin/src/components/settings/SeoSettings.tsx:147
 #: packages/admin/src/components/settings/SocialSettings.tsx:110
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:326
+#: packages/admin/src/components/PluginSettings.tsx:340
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Niet ingesteld"
@@ -13390,8 +13390,8 @@ msgstr "Relatie opslaan"
 msgid "Save schedule"
 msgstr "Planning opslaan"
 
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/settings/EmailSettings.tsx:325
 msgid "Save Settings"
 msgstr "Instellingen opslaan"
@@ -13432,8 +13432,8 @@ msgstr ""
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/Redirects.tsx:311
 #: packages/admin/src/components/RelationFormPanel.tsx:151
 #: packages/admin/src/components/SaveButton.tsx:52
@@ -16018,7 +16018,7 @@ msgstr "Deze plugin kan niet worden geïnstalleerd omdat de ondertekende uitgeve
 msgid "This plugin exposes the following routes without authentication:"
 msgstr "Deze plugin maakt de volgende routes zonder authenticatie toegankelijk:"
 
-#: packages/admin/src/components/PluginSettings.tsx:161
+#: packages/admin/src/components/PluginSettings.tsx:164
 msgid "This plugin has no configurable settings."
 msgstr "Deze plugin heeft geen instelbare opties."
 
@@ -17621,7 +17621,7 @@ msgstr "Breedte"
 msgid "Widths"
 msgstr "Breedtes"
 
-#: packages/admin/src/components/PluginSettings.tsx:323
+#: packages/admin/src/components/PluginSettings.tsx:337
 msgid "Will be cleared on save"
 msgstr "Wordt gewist bij opslaan"
 

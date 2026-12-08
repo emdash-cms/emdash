@@ -993,9 +993,9 @@ msgstr "{pluginName} กำลังขอสิทธิ์เพิ่มเ�
 msgid "{pluginName} requires the following permissions:"
 msgstr "{pluginName} ต้องการสิทธิ์ต่อไปนี้:"
 
-#: packages/admin/src/components/PluginSettings.tsx:117
-#: packages/admin/src/components/PluginSettings.tsx:128
-#: packages/admin/src/components/PluginSettings.tsx:154
+#: packages/admin/src/components/PluginSettings.tsx:120
+#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:157
 msgid "{pluginName} Settings"
 msgstr "ตั้งค่า {pluginName}"
 
@@ -3541,11 +3541,11 @@ msgstr ""
 msgid "Clear search"
 msgstr "ล้างการค้นหา"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:353
 msgid "Clear stored value"
 msgstr "ล้างค่าที่จัดเก็บไว้"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:351
 msgid "Clear stored value for {fieldKey}"
 msgstr "ล้างค่าที่จัดเก็บไว้ของ {fieldKey}"
 
@@ -4708,7 +4708,7 @@ msgstr "เซลล์ปัจจุบัน"
 msgid "Current version"
 msgstr ""
 
-#: packages/admin/src/components/PluginSettings.tsx:325
+#: packages/admin/src/components/PluginSettings.tsx:339
 msgid "Currently set — enter a new value to replace"
 msgstr "ตั้งค่าไว้แล้ว — ป้อนค่าใหม่เพื่อแทนที่"
 
@@ -7319,7 +7319,7 @@ msgstr "โหลด Passkey ไม่สำเร็จ"
 msgid "Failed to load plugin"
 msgstr "โหลดปลั๊กอินไม่สำเร็จ"
 
-#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:134
 msgid "Failed to load plugin settings"
 msgstr "โหลดการตั้งค่าปลั๊กอินไม่สำเร็จ"
 
@@ -9536,7 +9536,7 @@ msgstr "กำลังโหลดความสัมพันธ์..."
 msgid "Loading sections..."
 msgstr "กำลังโหลดส่วนต่างๆ..."
 
-#: packages/admin/src/components/PluginSettings.tsx:119
+#: packages/admin/src/components/PluginSettings.tsx:122
 #: packages/admin/src/components/settings/GeneralSettings.tsx:328
 #: packages/admin/src/components/settings/SeoSettings.tsx:147
 #: packages/admin/src/components/settings/SocialSettings.tsx:110
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:326
+#: packages/admin/src/components/PluginSettings.tsx:340
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "ยังไม่ได้ตั้งค่า"
@@ -13390,8 +13390,8 @@ msgstr "บันทึกความสัมพันธ์"
 msgid "Save schedule"
 msgstr "บันทึกกำหนดเวลา"
 
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/settings/EmailSettings.tsx:325
 msgid "Save Settings"
 msgstr "บันทึกการตั้งค่า"
@@ -13432,8 +13432,8 @@ msgstr ""
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/Redirects.tsx:311
 #: packages/admin/src/components/RelationFormPanel.tsx:151
 #: packages/admin/src/components/SaveButton.tsx:52
@@ -16018,7 +16018,7 @@ msgstr "ติดตั้งปลั๊กอินนี้ไม่ได้
 msgid "This plugin exposes the following routes without authentication:"
 msgstr "ปลั๊กอินนี้เปิดเผยเส้นทางต่อไปนี้โดยไม่ต้องยืนยันตัวตน:"
 
-#: packages/admin/src/components/PluginSettings.tsx:161
+#: packages/admin/src/components/PluginSettings.tsx:164
 msgid "This plugin has no configurable settings."
 msgstr "ปลั๊กอินนี้ไม่มีการตั้งค่าที่ปรับได้"
 
@@ -17621,7 +17621,7 @@ msgstr "ความกว้าง"
 msgid "Widths"
 msgstr "ความกว้าง"
 
-#: packages/admin/src/components/PluginSettings.tsx:323
+#: packages/admin/src/components/PluginSettings.tsx:337
 msgid "Will be cleared on save"
 msgstr "จะถูกล้างเมื่อบันทึก"
 

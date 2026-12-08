@@ -993,9 +993,9 @@ msgstr "{pluginName} تطلب صلاحيات إضافية:"
 msgid "{pluginName} requires the following permissions:"
 msgstr "{pluginName} تتطلب الصلاحيات التالية:"
 
-#: packages/admin/src/components/PluginSettings.tsx:117
-#: packages/admin/src/components/PluginSettings.tsx:128
-#: packages/admin/src/components/PluginSettings.tsx:154
+#: packages/admin/src/components/PluginSettings.tsx:120
+#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:157
 msgid "{pluginName} Settings"
 msgstr "إعدادات {pluginName}"
 
@@ -3541,11 +3541,11 @@ msgstr ""
 msgid "Clear search"
 msgstr "مسح البحث"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:353
 msgid "Clear stored value"
 msgstr "مسح القيمة المخزنة"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:351
 msgid "Clear stored value for {fieldKey}"
 msgstr "مسح القيمة المخزنة لـ {fieldKey}"
 
@@ -4708,7 +4708,7 @@ msgstr "الخلية الحالية"
 msgid "Current version"
 msgstr ""
 
-#: packages/admin/src/components/PluginSettings.tsx:325
+#: packages/admin/src/components/PluginSettings.tsx:339
 msgid "Currently set — enter a new value to replace"
 msgstr "مُعيّن حاليًا — أدخل قيمة جديدة للاستبدال"
 
@@ -7319,7 +7319,7 @@ msgstr "فشل في تحميل مفاتيح المرور"
 msgid "Failed to load plugin"
 msgstr "فشل في تحميل الإضافة"
 
-#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:134
 msgid "Failed to load plugin settings"
 msgstr "فشل تحميل إعدادات الإضافة"
 
@@ -9536,7 +9536,7 @@ msgstr "جارٍ تحميل العلاقات..."
 msgid "Loading sections..."
 msgstr "جاري تحميل الأقسام..."
 
-#: packages/admin/src/components/PluginSettings.tsx:119
+#: packages/admin/src/components/PluginSettings.tsx:122
 #: packages/admin/src/components/settings/GeneralSettings.tsx:328
 #: packages/admin/src/components/settings/SeoSettings.tsx:147
 #: packages/admin/src/components/settings/SocialSettings.tsx:110
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:326
+#: packages/admin/src/components/PluginSettings.tsx:340
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "غير معيّن"
@@ -13390,8 +13390,8 @@ msgstr "حفظ العلاقة"
 msgid "Save schedule"
 msgstr "حفظ الجدولة"
 
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/settings/EmailSettings.tsx:325
 msgid "Save Settings"
 msgstr "حفظ الإعدادات"
@@ -13432,8 +13432,8 @@ msgstr ""
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/Redirects.tsx:311
 #: packages/admin/src/components/RelationFormPanel.tsx:151
 #: packages/admin/src/components/SaveButton.tsx:52
@@ -16018,7 +16018,7 @@ msgstr "لا يمكن تثبيت هذه الإضافة لأن سجلات الن�
 msgid "This plugin exposes the following routes without authentication:"
 msgstr "تعرض هذه الإضافة المسارات التالية دون مصادقة:"
 
-#: packages/admin/src/components/PluginSettings.tsx:161
+#: packages/admin/src/components/PluginSettings.tsx:164
 msgid "This plugin has no configurable settings."
 msgstr "لا تحتوي هذه الإضافة على إعدادات قابلة للتهيئة."
 
@@ -17621,7 +17621,7 @@ msgstr "العرض"
 msgid "Widths"
 msgstr "العروض"
 
-#: packages/admin/src/components/PluginSettings.tsx:323
+#: packages/admin/src/components/PluginSettings.tsx:337
 msgid "Will be cleared on save"
 msgstr "سيُمسح عند الحفظ"
 

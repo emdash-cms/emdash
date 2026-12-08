@@ -993,9 +993,9 @@ msgstr "{pluginName} अतिरिक्त अनुमतियों का
 msgid "{pluginName} requires the following permissions:"
 msgstr "{pluginName} को निम्नलिखित अनुमतियों की आवश्यकता है:"
 
-#: packages/admin/src/components/PluginSettings.tsx:117
-#: packages/admin/src/components/PluginSettings.tsx:128
-#: packages/admin/src/components/PluginSettings.tsx:154
+#: packages/admin/src/components/PluginSettings.tsx:120
+#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:157
 msgid "{pluginName} Settings"
 msgstr "{pluginName} सेटिंग्स"
 
@@ -3541,11 +3541,11 @@ msgstr "फ़ॉर्मेटिंग साफ़ करें"
 msgid "Clear search"
 msgstr "स्पष्ट खोज"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:353
 msgid "Clear stored value"
 msgstr "संग्रहित मूल्य साफ़ करें"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:351
 msgid "Clear stored value for {fieldKey}"
 msgstr "{fieldKey} के लिए संग्रहीत मान साफ़ करें"
 
@@ -4708,7 +4708,7 @@ msgstr "वर्तमान सेल"
 msgid "Current version"
 msgstr "मौजूदा वर्शन"
 
-#: packages/admin/src/components/PluginSettings.tsx:325
+#: packages/admin/src/components/PluginSettings.tsx:339
 msgid "Currently set — enter a new value to replace"
 msgstr "वर्तमान में सेट - प्रतिस्थापित करने के लिए एक नया मान दर्ज करें"
 
@@ -7319,7 +7319,7 @@ msgstr "पासकीज़ लोड करने में असफल"
 msgid "Failed to load plugin"
 msgstr "प्लगइन लोड करने में असफल"
 
-#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:134
 msgid "Failed to load plugin settings"
 msgstr "प्लगइन सेटिंग्स लोड करने में असफल"
 
@@ -9536,7 +9536,7 @@ msgstr "रिलेशन लोड हो रहे हैं..."
 msgid "Loading sections..."
 msgstr "अनुभाग लोड हो रहे हैं..."
 
-#: packages/admin/src/components/PluginSettings.tsx:119
+#: packages/admin/src/components/PluginSettings.tsx:122
 #: packages/admin/src/components/settings/GeneralSettings.tsx:328
 #: packages/admin/src/components/settings/SeoSettings.tsx:147
 #: packages/admin/src/components/settings/SocialSettings.tsx:110
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "अभी तक सहेजा नहीं गया"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:326
+#: packages/admin/src/components/PluginSettings.tsx:340
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "सेट नहीं"
@@ -13390,8 +13390,8 @@ msgstr "रिलेशन सहेजें"
 msgid "Save schedule"
 msgstr "शेड्यूल सहेजें"
 
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/settings/EmailSettings.tsx:325
 msgid "Save Settings"
 msgstr "सेटिंग्स सेव करें"
@@ -13432,8 +13432,8 @@ msgstr "सहेजने से एक ड्राफ़्ट बनता �
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/Redirects.tsx:311
 #: packages/admin/src/components/RelationFormPanel.tsx:151
 #: packages/admin/src/components/SaveButton.tsx:52
@@ -16018,7 +16018,7 @@ msgstr "यह प्लगइन इंस्टॉल नहीं किय�
 msgid "This plugin exposes the following routes without authentication:"
 msgstr "यह प्लगइन बिना प्रमाणीकरण के निम्नलिखित रूट खुले रखता है:"
 
-#: packages/admin/src/components/PluginSettings.tsx:161
+#: packages/admin/src/components/PluginSettings.tsx:164
 msgid "This plugin has no configurable settings."
 msgstr "इस प्लगइन में कोई कॉन्फ़िगर करने योग्य सेटिंग नहीं है."
 
@@ -17621,7 +17621,7 @@ msgstr "चौड़ाई"
 msgid "Widths"
 msgstr "चौड़ाई"
 
-#: packages/admin/src/components/PluginSettings.tsx:323
+#: packages/admin/src/components/PluginSettings.tsx:337
 msgid "Will be cleared on save"
 msgstr "सेव करने पर साफ़ हो जाएगा"
 

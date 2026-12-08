@@ -993,9 +993,9 @@ msgstr "{pluginName} fordert weitere Berechtigungen an:"
 msgid "{pluginName} requires the following permissions:"
 msgstr "{pluginName} benötigt die folgenden Berechtigungen:"
 
-#: packages/admin/src/components/PluginSettings.tsx:117
-#: packages/admin/src/components/PluginSettings.tsx:128
-#: packages/admin/src/components/PluginSettings.tsx:154
+#: packages/admin/src/components/PluginSettings.tsx:120
+#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:157
 msgid "{pluginName} Settings"
 msgstr "Einstellungen für {pluginName}"
 
@@ -3541,11 +3541,11 @@ msgstr "Formatierung entfernen"
 msgid "Clear search"
 msgstr "Suche zurücksetzen"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:353
 msgid "Clear stored value"
 msgstr "Gespeicherten Wert löschen"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:351
 msgid "Clear stored value for {fieldKey}"
 msgstr "Gespeicherten Wert für {fieldKey} löschen"
 
@@ -4708,7 +4708,7 @@ msgstr "Aktuelle Zelle"
 msgid "Current version"
 msgstr "Aktuelle Version"
 
-#: packages/admin/src/components/PluginSettings.tsx:325
+#: packages/admin/src/components/PluginSettings.tsx:339
 msgid "Currently set — enter a new value to replace"
 msgstr "Derzeit gesetzt — neuen Wert eingeben, um ihn zu ersetzen"
 
@@ -7319,7 +7319,7 @@ msgstr "Laden der Passkeys fehlgeschlagen"
 msgid "Failed to load plugin"
 msgstr "Laden des Plugins fehlgeschlagen"
 
-#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:134
 msgid "Failed to load plugin settings"
 msgstr "Laden der Plugin-Einstellungen fehlgeschlagen"
 
@@ -9536,7 +9536,7 @@ msgstr "Beziehungen werden geladen..."
 msgid "Loading sections..."
 msgstr "Abschnitte werden geladen..."
 
-#: packages/admin/src/components/PluginSettings.tsx:119
+#: packages/admin/src/components/PluginSettings.tsx:122
 #: packages/admin/src/components/settings/GeneralSettings.tsx:328
 #: packages/admin/src/components/settings/SeoSettings.tsx:147
 #: packages/admin/src/components/settings/SocialSettings.tsx:110
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "Noch nicht gespeichert"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:326
+#: packages/admin/src/components/PluginSettings.tsx:340
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Nicht festgelegt"
@@ -13390,8 +13390,8 @@ msgstr "Beziehung speichern"
 msgid "Save schedule"
 msgstr "Planung speichern"
 
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/settings/EmailSettings.tsx:325
 msgid "Save Settings"
 msgstr "Einstellungen speichern"
@@ -13432,8 +13432,8 @@ msgstr "Beim Speichern entsteht ein Entwurf, der nicht auf der Website erscheint
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/Redirects.tsx:311
 #: packages/admin/src/components/RelationFormPanel.tsx:151
 #: packages/admin/src/components/SaveButton.tsx:52
@@ -16018,7 +16018,7 @@ msgstr "Dieses Plugin kann nicht installiert werden, weil die Verifizierung der 
 msgid "This plugin exposes the following routes without authentication:"
 msgstr "Dieses Plugin macht die folgenden Routen ohne Authentifizierung zugänglich:"
 
-#: packages/admin/src/components/PluginSettings.tsx:161
+#: packages/admin/src/components/PluginSettings.tsx:164
 msgid "This plugin has no configurable settings."
 msgstr "Dieses Plugin hat keine konfigurierbaren Einstellungen."
 
@@ -17621,7 +17621,7 @@ msgstr "Breite"
 msgid "Widths"
 msgstr "Spaltenbreiten"
 
-#: packages/admin/src/components/PluginSettings.tsx:323
+#: packages/admin/src/components/PluginSettings.tsx:337
 msgid "Will be cleared on save"
 msgstr "Wird beim Speichern gelöscht"
 
