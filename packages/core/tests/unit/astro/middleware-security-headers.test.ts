@@ -150,6 +150,7 @@ function anonymousPublicPageContext() {
 			return undefined;
 		}),
 		set: vi.fn(),
+		headers: () => [],
 	};
 	const astroSession = { get: vi.fn(async () => null) };
 

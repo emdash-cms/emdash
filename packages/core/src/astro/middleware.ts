@@ -67,6 +67,7 @@ import {
 } from "../emdash-runtime.js";
 import { setI18nConfig } from "../i18n/config.js";
 import type { Database, Storage } from "../index.js";
+import { matchInternalMediaKey } from "../media/image-endpoint.js";
 import { createPublicMediaUrlResolver } from "../media/url.js";
 import { getLastContentWriteAt } from "../object-cache/index.js";
 import type { SandboxRunnerFactory } from "../plugins/sandbox/types.js";
@@ -84,6 +85,7 @@ import { EmDashStorageError } from "../storage/types.js";
 import { isMissingTableError } from "../utils/db-errors.js";
 import { initWithLock } from "../utils/init-lock.js";
 import type { EmDashConfig } from "./integration/runtime.js";
+import { applyResponseBaseline, hasDraftAccess } from "./middleware/response-headers.js";
 import {
 	ASTRO_COOKIES_SYMBOL,
 	coordinateScopedDbLifecycle,
@@ -544,8 +546,8 @@ function runtimeConfigurationErrorResponse(error: unknown, pathname: string): Re
 }
 
 /**
- * Baseline security headers applied to all responses.
- * Admin routes get additional headers (strict CSP) from auth middleware.
+ * Copy the response so its headers can be changed, and add Server-Timing.
+ * The header baseline is applied once, in `onRequest`.
  */
 function finalizeResponse(
 	response: Response,
@@ -555,22 +557,6 @@ function finalizeResponse(
 	const astroCookies = Reflect.get(response, ASTRO_COOKIES_SYMBOL);
 	if (astroCookies !== undefined) {
 		Reflect.set(res, ASTRO_COOKIES_SYMBOL, astroCookies);
-	}
-	// Set-if-absent so a host app that sets stricter values on its own routes
-	// wins. The middleware registers `order: 'pre'` (#1282), so on the response
-	// path it runs *after* host middleware; unconditional `set()` would clobber
-	// the host's headers on every public route (#1393). Mirrors the CSP guard.
-	if (!res.headers.has("X-Content-Type-Options")) {
-		res.headers.set("X-Content-Type-Options", "nosniff");
-	}
-	if (!res.headers.has("Referrer-Policy")) {
-		res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-	}
-	if (!res.headers.has("Permissions-Policy")) {
-		res.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
-	}
-	if (!res.headers.has("Content-Security-Policy")) {
-		res.headers.set("X-Frame-Options", "SAMEORIGIN");
 	}
 	if (serverTimings && serverTimings.length > 0) {
 		res.headers.set(
@@ -752,6 +738,29 @@ function applyBuildValidator(context: APIContext): void {
 
 const UNSHARED_CACHE_CONTROL_RE = /\b(?:private|no-store)\b/i;
 
+function setsCookie(response: Response, cookies: APIContext["cookies"]): boolean {
+	if (response.headers.has("Set-Cookie")) return true;
+	for (const _ of cookies.headers()) return true;
+	return false;
+}
+
+/**
+ * Must run on the response after every inner middleware has finished, and
+ * before the route-cache decision, which reads the Cache-Control it sets.
+ */
+function withResponseBaseline(context: APIContext, response: Response): Response {
+	applyResponseBaseline(response, {
+		publicPath: stripBasePath(context.url.pathname),
+		credentialed: !!context.locals.user,
+		draftAccess: hasDraftAccess(context.locals),
+		setsCookie: !context.isPrerendered && setsCookie(response, context.cookies),
+		viewerIndependent:
+			isImageEndpointRequest(context) &&
+			matchInternalMediaKey(context.url.searchParams.get("href")) !== null,
+	});
+	return response;
+}
+
 /**
  * Route rules match by path, so a rule can cover responses rendered for a
  * signed-in user or marked private by the route itself. Opting them out of the
@@ -873,7 +882,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				p.routes?.some((r: { pattern?: string }) => r.pattern && url.pathname === r.pattern),
 		);
 		if (isPluginFastRoute) {
-			return finalizeResponse(await next());
+			return withResponseBaseline(context, finalizeResponse(await next()));
 		}
 	}
 
@@ -1446,9 +1455,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	};
 
 	try {
-		const response = await runWithContext(
-			{ editMode: false, queryRecorder, metrics, hostWaitUntil: () => localsWaitUntil(locals) },
-			run,
+		const response = withResponseBaseline(
+			context,
+			await runWithContext(
+				{ editMode: false, queryRecorder, metrics, hostWaitUntil: () => localsWaitUntil(locals) },
+				run,
+			),
 		);
 		applyBuildValidator(context);
 		keepUnsharedResponsesOutOfRouteCache(context, response);
