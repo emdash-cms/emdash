@@ -9,6 +9,7 @@
  * the public site origin.
  */
 
+import { getSiteOrigin, resolveSiteOrigin, type SiteOriginSources } from "../api/site-origin.js";
 import type { PublicPageContext } from "../plugins/types.js";
 
 const HTTP_URL_RE = /^https?:\/\//i;
@@ -57,40 +58,32 @@ function isUsableOrigin(origin: string): boolean {
 	return origin !== "null" && origin !== "";
 }
 
+function httpOrigin(candidate: string | undefined): string | undefined {
+	if (!candidate || !URL.canParse(candidate)) return undefined;
+	const parsed = new URL(candidate);
+	if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return undefined;
+	return isUsableOrigin(parsed.origin) ? parsed.origin : undefined;
+}
+
 /**
- * Resolve the public origin to use when absolutizing a media URL.
+ * The site origin for a rendered page: the site's known origin in the
+ * `"setting-first"` order (see `api/site-origin.ts`), then `page.siteUrl` (set
+ * by themes), then the request origin from `page.url`.
  *
- * Precedence:
- *  1. The configured `SiteSettings.url` (admin-controlled, canonical).
- *  2. `PublicPageContext.siteUrl` (set by themes that override the origin,
- *     e.g. when running behind a reverse proxy).
- *  3. The origin parsed from `page.url`, which is the live request URL.
- *
- * Only `http:` and `https:` candidates count — anything else (e.g. `file:`,
- * `data:`, `blob:`) would yield an unusable origin and is skipped. Returns
- * `null` if no candidate parses to a usable HTTP(S) origin; callers should
+ * Returns `null` if nothing yields a usable HTTP(S) origin; callers should
  * treat that as "leave the URL relative" rather than throw.
  */
-export function resolveSiteOrigin(
-	configuredSiteUrl: string | undefined,
+export function resolvePageSiteOrigin(
 	page: PublicPageContext,
+	sources: Omit<SiteOriginSources, "order">,
 ): string | null {
-	const candidates = [configuredSiteUrl, page.siteUrl, page.url];
-	for (const candidate of candidates) {
-		if (!candidate || typeof candidate !== "string") continue;
-		try {
-			const parsed = new URL(candidate);
-			if (parsed.protocol !== "http:" && parsed.protocol !== "https:") continue;
-			if (!isUsableOrigin(parsed.origin)) continue;
-			return parsed.origin;
-		} catch {
-			// Fall through to the next candidate. Configured URLs and page
-			// URLs can be malformed (e.g. an admin pasted "example.com"
-			// without a scheme); we don't want a bad config to break head
-			// rendering.
-		}
-	}
-	return null;
+	const ordered: SiteOriginSources = { ...sources, order: "setting-first" };
+	const known = resolveSiteOrigin(ordered);
+	if (known) return known;
+	const themed = httpOrigin(page.siteUrl);
+	if (themed) return themed;
+	if (!URL.canParse(page.url)) return null;
+	return httpOrigin(getSiteOrigin(new URL(page.url), sources.config, ordered)) ?? null;
 }
 
 /**
@@ -111,14 +104,9 @@ export function resolveSiteOrigin(
  *   relative URLs are better off than ones that get nothing.
  *
  * @param url - The (possibly relative) media URL, e.g. `/_emdash/api/media/file/abc.jpg`.
- * @param configuredSiteUrl - `SiteSettings.url` value (admin-controlled).
- * @param page - The page context providing `siteUrl` and `url` fallbacks.
+ * @param origin - The page's site origin, from {@link resolvePageSiteOrigin}.
  */
-export function absolutizeMediaUrl(
-	url: string | undefined,
-	configuredSiteUrl: string | undefined,
-	page: PublicPageContext,
-): string | null {
+export function absolutizeMediaUrl(url: string | undefined, origin: string | null): string | null {
 	if (!url) return null;
 
 	// Any whitespace or control character means this isn't a real media URL.
@@ -139,7 +127,6 @@ export function absolutizeMediaUrl(
 	// prepending an origin. Drop it.
 	if (OTHER_SCHEME_RE.test(url)) return null;
 
-	const origin = resolveSiteOrigin(configuredSiteUrl, page);
 	if (!origin) return url;
 	const safePath = url.startsWith("/") ? url : `/${url}`;
 	return `${origin.replace(TRAILING_SLASH_RE, "")}${safePath}`;

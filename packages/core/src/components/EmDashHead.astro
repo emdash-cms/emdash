@@ -43,7 +43,8 @@ import {
 import { renderSiteIdentity } from "../page/site-identity.js";
 import { getPageRuntime } from "../page/index.js";
 import { getSiteSettings } from "../settings/index.js";
-import { absolutizeMediaUrl } from "../page/absolute-url.js";
+import { absolutizeMediaUrl, resolvePageSiteOrigin } from "../page/absolute-url.js";
+import type { SiteUrlConfig } from "../api/site-origin.js";
 import { getHreflangAlternates } from "../seo/hreflang.js";
 import { isI18nEnabled } from "../i18n/config.js";
 
@@ -68,7 +69,10 @@ if (runtime) {
 	// SEO-panel overlay below.
 	const siteSettings = await getSiteSettings();
 	const siteUrl =
-		page.siteUrl || siteSettings.url || (URL.canParse(page.url) ? new URL(page.url).origin : "");
+		resolvePageSiteOrigin(page, {
+			config: (Astro.locals as { emdash?: { config?: SiteUrlConfig } }).emdash?.config ?? virtualConfig,
+			siteUrlSetting: siteSettings.url,
+		}) ?? "";
 
 	// SEO panel values for the rendered content entry, primed by
 	// the entry query's folded _emdash_seo column — a request-cache read,
@@ -95,13 +99,9 @@ if (runtime) {
 	// fully-qualified URL: many social-card scrapers (Slack, LinkedIn) refuse
 	// to follow relative paths even when the rest of the page provides
 	// canonical context.
-	const defaultOgImage = absolutizeMediaUrl(
-		siteSettings.seo?.defaultOgImage?.url,
-		siteSettings.url,
-		resolvedPage,
-	);
+	const defaultOgImage = absolutizeMediaUrl(siteSettings.seo?.defaultOgImage?.url, siteUrl || null);
 	const baseContributions: PageMetadataContribution[] = generateBaseSeoContributions(
-		resolvedPage,
+		siteUrl ? { ...resolvedPage, siteUrl } : resolvedPage,
 		defaultOgImage,
 	);
 

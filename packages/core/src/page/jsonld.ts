@@ -5,6 +5,7 @@
  * is serialized via safeJsonLdSerialize() and never hand-rolled in templates.
  */
 
+import { getSiteOrigin } from "../api/site-origin.js";
 import type { PublicPageContext } from "../plugins/types.js";
 
 /**
@@ -29,9 +30,9 @@ export function cleanJsonLd(obj: Record<string, unknown>): Record<string, unknow
 /**
  * Site origin to use for JSON-LD node identifiers.
  *
- * `page.siteUrl` wins over `page.url` so IDs stay stable when a theme
- * overrides the public origin. Falls back to the raw canonical or URL only
- * when neither parses as a URL.
+ * `page.siteUrl` (set by `EmDashHead` to the site's origin) wins over
+ * `page.url`. Falls back to the raw canonical or URL only when neither parses
+ * as a URL.
  */
 function siteOrigin(page: PublicPageContext): string {
 	if (page.siteUrl) {
@@ -41,11 +42,9 @@ function siteOrigin(page: PublicPageContext): string {
 			return page.siteUrl;
 		}
 	}
-	try {
-		return new URL(page.url).origin;
-	} catch {
-		return page.canonical || page.url;
-	}
+	if (URL.canParse(page.url))
+		return getSiteOrigin(new URL(page.url), undefined, { order: "setting-first" });
+	return page.canonical || page.url;
 }
 
 /**

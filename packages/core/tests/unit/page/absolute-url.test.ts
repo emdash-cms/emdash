@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { absolutizeMediaUrl, resolveSiteOrigin } from "../../../src/page/absolute-url.js";
+import { _resetEnvCache } from "../../../src/api/public-url.js";
+import { _forgetSiteUrlSetting } from "../../../src/api/site-origin.js";
+import { absolutizeMediaUrl, resolvePageSiteOrigin } from "../../../src/page/absolute-url.js";
 import type { PublicPageContext } from "../../../src/plugins/types.js";
 
 function createPage(overrides: Partial<PublicPageContext> = {}): PublicPageContext {
@@ -18,101 +20,133 @@ function createPage(overrides: Partial<PublicPageContext> = {}): PublicPageConte
 	};
 }
 
-describe("resolveSiteOrigin", () => {
-	it("prefers configured site URL when valid", () => {
-		const page = createPage({ siteUrl: "https://page.example.com" });
-		expect(resolveSiteOrigin("https://configured.example.com", page)).toBe(
-			"https://configured.example.com",
-		);
-	});
+beforeEach(() => {
+	delete process.env.EMDASH_SITE_URL;
+	delete process.env.SITE_URL;
+	_resetEnvCache();
+	_forgetSiteUrlSetting();
+});
 
-	it("strips path and query from configured URL, keeping origin", () => {
-		const page = createPage();
-		expect(resolveSiteOrigin("https://configured.example.com/some/path?q=1", page)).toBe(
-			"https://configured.example.com",
-		);
-	});
+afterEach(() => {
+	_resetEnvCache();
+	_forgetSiteUrlSetting();
+});
 
-	it("falls back to page.siteUrl when configured is unset", () => {
-		const page = createPage({ siteUrl: "https://page.example.com/extra" });
-		expect(resolveSiteOrigin(undefined, page)).toBe("https://page.example.com");
-	});
-
-	it("falls back to page.url origin when neither configured nor siteUrl is set", () => {
-		const page = createPage();
-		expect(resolveSiteOrigin(undefined, page)).toBe("https://example.com");
-	});
-
-	it("skips unparseable configured URL and uses next candidate", () => {
-		// "example.com" without scheme cannot be parsed by URL.
-		const page = createPage({ siteUrl: "https://page.example.com" });
-		expect(resolveSiteOrigin("example.com", page)).toBe("https://page.example.com");
-	});
-
-	it("returns null when all candidates are unparseable", () => {
-		const page = createPage({ url: "not a url", siteUrl: "also not a url" });
-		expect(resolveSiteOrigin("nope", page)).toBeNull();
+describe("resolvePageSiteOrigin", () => {
+	it.each([
+		{
+			name: "the Site URL beats configured siteUrl, page.siteUrl and page.url",
+			sources: {
+				config: { siteUrl: "https://config.example.com" },
+				siteUrlSetting: "https://setting.example.com",
+			},
+			page: { siteUrl: "https://page.example.com" },
+			expected: "https://setting.example.com",
+		},
+		{
+			name: "configured siteUrl beats page.siteUrl",
+			sources: { config: { siteUrl: "https://config.example.com" }, siteUrlSetting: undefined },
+			page: { siteUrl: "https://page.example.com" },
+			expected: "https://config.example.com",
+		},
+		{
+			name: "a plain-HTTP Site URL is used for pages",
+			sources: { siteUrlSetting: "http://setting.example.com" },
+			page: {},
+			expected: "http://setting.example.com",
+		},
+		{
+			name: "the Site URL beats page.siteUrl",
+			sources: { siteUrlSetting: "https://setting.example.com" },
+			page: { siteUrl: "https://page.example.com" },
+			expected: "https://setting.example.com",
+		},
+		{
+			name: "the Site URL is reduced to its origin",
+			sources: { siteUrlSetting: "https://setting.example.com/some/path?q=1" },
+			page: {},
+			expected: "https://setting.example.com",
+		},
+		{
+			name: "page.siteUrl when nothing is known",
+			sources: { siteUrlSetting: undefined },
+			page: { siteUrl: "https://page.example.com/extra" },
+			expected: "https://page.example.com",
+		},
+		{
+			name: "page.url origin when nothing is known and no page.siteUrl",
+			sources: { siteUrlSetting: undefined },
+			page: { url: "https://live.example.com/some/page" },
+			expected: "https://live.example.com",
+		},
+		{
+			name: "an unparseable Site URL is skipped",
+			sources: { siteUrlSetting: "example.com" },
+			page: { siteUrl: "https://page.example.com" },
+			expected: "https://page.example.com",
+		},
+		{
+			name: "a data: Site URL is skipped",
+			sources: { siteUrlSetting: "data:text/plain,hello" },
+			page: { siteUrl: "https://page.example.com" },
+			expected: "https://page.example.com",
+		},
+		{
+			name: "a file: page.siteUrl is skipped",
+			sources: { siteUrlSetting: undefined },
+			page: { url: "https://live.example.com/x", siteUrl: "file:///local/path" },
+			expected: "https://live.example.com",
+		},
+		{
+			name: "null when no candidate parses",
+			sources: { siteUrlSetting: "nope" },
+			page: { url: "not a url", siteUrl: "also not a url" },
+			expected: null,
+		},
+	])("$name", ({ sources, page, expected }) => {
+		expect(resolvePageSiteOrigin(createPage(page), sources)).toBe(expected);
 	});
 });
 
 describe("absolutizeMediaUrl", () => {
 	it("returns null for undefined", () => {
-		expect(absolutizeMediaUrl(undefined, "https://example.com", createPage())).toBeNull();
+		expect(absolutizeMediaUrl(undefined, "https://example.com")).toBeNull();
 	});
 
 	it("returns null for empty string", () => {
-		expect(absolutizeMediaUrl("", "https://example.com", createPage())).toBeNull();
+		expect(absolutizeMediaUrl("", "https://example.com")).toBeNull();
 	});
 
 	it("passes through already-absolute https URL unchanged", () => {
-		const page = createPage();
 		const url = "https://cdn.example.com/image.png";
-		expect(absolutizeMediaUrl(url, "https://example.com", page)).toBe(url);
+		expect(absolutizeMediaUrl(url, "https://example.com")).toBe(url);
 	});
 
 	it("passes through already-absolute http URL unchanged", () => {
-		const page = createPage();
 		const url = "http://cdn.example.com/image.png";
-		expect(absolutizeMediaUrl(url, "https://example.com", page)).toBe(url);
+		expect(absolutizeMediaUrl(url, "https://example.com")).toBe(url);
 	});
 
-	it("joins relative URL with configured site origin", () => {
-		const page = createPage();
-		expect(absolutizeMediaUrl("/_emdash/api/media/file/abc.png", "https://example.com", page)).toBe(
+	it("joins relative URL with the site origin", () => {
+		expect(absolutizeMediaUrl("/_emdash/api/media/file/abc.png", "https://example.com")).toBe(
 			"https://example.com/_emdash/api/media/file/abc.png",
 		);
 	});
 
-	it("strips trailing slash from configured origin before joining", () => {
-		const page = createPage();
-		expect(
-			absolutizeMediaUrl("/_emdash/api/media/file/abc.png", "https://example.com/", page),
-		).toBe("https://example.com/_emdash/api/media/file/abc.png");
-	});
-
-	it("falls back to page.siteUrl when configured site URL is missing", () => {
-		const page = createPage({ siteUrl: "https://proxy.example.com" });
-		expect(absolutizeMediaUrl("/og.png", undefined, page)).toBe("https://proxy.example.com/og.png");
-	});
-
-	it("falls back to page.url origin when no configured URL or siteUrl set", () => {
-		const page = createPage({ url: "https://live.example.com/some/page" });
-		expect(absolutizeMediaUrl("/og.png", undefined, page)).toBe("https://live.example.com/og.png");
-	});
-
-	it("prepends slash to relative URL without leading slash", () => {
-		const page = createPage();
-		expect(absolutizeMediaUrl("og.png", "https://example.com", page)).toBe(
-			"https://example.com/og.png",
+	it("strips trailing slash from the origin before joining", () => {
+		expect(absolutizeMediaUrl("/_emdash/api/media/file/abc.png", "https://example.com/")).toBe(
+			"https://example.com/_emdash/api/media/file/abc.png",
 		);
 	});
 
+	it("prepends slash to relative URL without leading slash", () => {
+		expect(absolutizeMediaUrl("og.png", "https://example.com")).toBe("https://example.com/og.png");
+	});
+
 	it("returns original relative URL when no origin can be resolved", () => {
-		// Construct a page where every origin candidate is unparseable.
 		// Better to emit a relative URL than to drop og:image entirely;
 		// some scrapers do resolve relative URLs against the page URL.
-		const page = createPage({ url: "garbage", siteUrl: undefined });
-		expect(absolutizeMediaUrl("/og.png", undefined, page)).toBe("/og.png");
+		expect(absolutizeMediaUrl("/og.png", null)).toBe("/og.png");
 	});
 
 	describe("scheme handling", () => {
@@ -120,58 +154,42 @@ describe("absolutizeMediaUrl", () => {
 			// data:image/* URLs are valid OG image values in some contexts;
 			// rewriting them into `https://site/data:...` produces garbage.
 			const dataUrl = "data:image/png;base64,iVBORw0KGgo=";
-			expect(absolutizeMediaUrl(dataUrl, "https://example.com", createPage())).toBe(dataUrl);
+			expect(absolutizeMediaUrl(dataUrl, "https://example.com")).toBe(dataUrl);
 		});
 
 		it("returns null for non-image data: URLs", () => {
 			// `data:text/plain` etc. are not valid OG images.
-			expect(
-				absolutizeMediaUrl("data:text/plain,hello", "https://example.com", createPage()),
-			).toBeNull();
+			expect(absolutizeMediaUrl("data:text/plain,hello", "https://example.com")).toBeNull();
 		});
 
 		it("returns null for blob: URLs", () => {
 			// blob: URLs are browser-only references that no crawler can resolve.
-			expect(
-				absolutizeMediaUrl("blob:https://example.com/abc", "https://example.com", createPage()),
-			).toBeNull();
+			expect(absolutizeMediaUrl("blob:https://example.com/abc", "https://example.com")).toBeNull();
 		});
 
 		it("returns null for mailto: URLs", () => {
-			expect(
-				absolutizeMediaUrl("mailto:hi@example.com", "https://example.com", createPage()),
-			).toBeNull();
+			expect(absolutizeMediaUrl("mailto:hi@example.com", "https://example.com")).toBeNull();
 		});
 
 		it("returns null for file: URLs", () => {
 			// file: URLs leak local-FS config mistakes into crawler-visible markup.
-			expect(
-				absolutizeMediaUrl("file:///etc/passwd", "https://example.com", createPage()),
-			).toBeNull();
+			expect(absolutizeMediaUrl("file:///etc/passwd", "https://example.com")).toBeNull();
 		});
 
 		it("returns null for protocol-relative URLs (SSRF guard)", () => {
 			// Protocol-relative URLs have no legitimate `og:image` use case and
 			// are a well-known SSRF vector when reflected through server-side
 			// fetchers. We drop them outright.
-			const page = createPage();
-			expect(
-				absolutizeMediaUrl("//cdn.example.com/og.png", "https://example.com", page),
-			).toBeNull();
+			expect(absolutizeMediaUrl("//cdn.example.com/og.png", "https://example.com")).toBeNull();
 		});
 
 		it("returns null for protocol-relative URLs even when no origin resolves", () => {
-			// Drop happens before origin resolution, so a malformed page context
-			// can't accidentally let one through.
-			const page = createPage({ url: "garbage", siteUrl: undefined });
-			expect(absolutizeMediaUrl("//cdn.example.com/og.png", undefined, page)).toBeNull();
+			expect(absolutizeMediaUrl("//cdn.example.com/og.png", null)).toBeNull();
 		});
 
 		it("returns null for unknown custom schemes", () => {
-			expect(
-				absolutizeMediaUrl("javascript:alert(1)", "https://example.com", createPage()),
-			).toBeNull();
-			expect(absolutizeMediaUrl("foo:bar/baz", "https://example.com", createPage())).toBeNull();
+			expect(absolutizeMediaUrl("javascript:alert(1)", "https://example.com")).toBeNull();
+			expect(absolutizeMediaUrl("foo:bar/baz", "https://example.com")).toBeNull();
 		});
 	});
 
@@ -184,47 +202,39 @@ describe("absolutizeMediaUrl", () => {
 
 		it("rejects URLs with leading spaces", () => {
 			expect(
-				absolutizeMediaUrl("  https://attacker.example/x.png", "https://example.com", createPage()),
+				absolutizeMediaUrl("  https://attacker.example/x.png", "https://example.com"),
 			).toBeNull();
 		});
 
 		it("rejects URLs with leading tabs", () => {
 			expect(
-				absolutizeMediaUrl("\thttps://attacker.example/x.png", "https://example.com", createPage()),
+				absolutizeMediaUrl("\thttps://attacker.example/x.png", "https://example.com"),
 			).toBeNull();
 		});
 
 		it("rejects URLs with leading newlines (header injection vector)", () => {
 			expect(
-				absolutizeMediaUrl("\nhttps://attacker.example/x.png", "https://example.com", createPage()),
+				absolutizeMediaUrl("\nhttps://attacker.example/x.png", "https://example.com"),
 			).toBeNull();
 			expect(
-				absolutizeMediaUrl(
-					"\r\nhttps://attacker.example/x.png",
-					"https://example.com",
-					createPage(),
-				),
+				absolutizeMediaUrl("\r\nhttps://attacker.example/x.png", "https://example.com"),
 			).toBeNull();
 		});
 
 		it("rejects URLs with embedded whitespace", () => {
 			expect(
-				absolutizeMediaUrl(
-					"https://example.com/path with space.png",
-					"https://example.com",
-					createPage(),
-				),
+				absolutizeMediaUrl("https://example.com/path with space.png", "https://example.com"),
 			).toBeNull();
 		});
 
 		it("rejects URLs with control characters", () => {
 			// C0 control (NUL) — never valid in a URL.
 			expect(
-				absolutizeMediaUrl("https://example.com/\u0000.png", "https://example.com", createPage()),
+				absolutizeMediaUrl("https://example.com/\u0000.png", "https://example.com"),
 			).toBeNull();
 			// DEL.
 			expect(
-				absolutizeMediaUrl("https://example.com/\u007f.png", "https://example.com", createPage()),
+				absolutizeMediaUrl("https://example.com/\u007f.png", "https://example.com"),
 			).toBeNull();
 		});
 
@@ -232,30 +242,7 @@ describe("absolutizeMediaUrl", () => {
 			// Without the whitespace guard, " //evil" wouldn't match
 			// PROTOCOL_RELATIVE_RE either and would be joined as a relative
 			// path.
-			expect(
-				absolutizeMediaUrl(" //attacker.example/x.png", "https://example.com", createPage()),
-			).toBeNull();
-		});
-	});
-
-	describe("opaque origin rejection", () => {
-		it("rejects data: configured site URL and falls back to next candidate", () => {
-			// `new URL("data:...").origin` returns the literal string "null".
-			// Don't emit `null/og.png`.
-			const page = createPage({ siteUrl: "https://page.example.com" });
-			expect(absolutizeMediaUrl("/og.png", "data:text/plain,hello", page)).toBe(
-				"https://page.example.com/og.png",
-			);
-		});
-
-		it("rejects file: URLs in the origin chain", () => {
-			const page = createPage({
-				url: "https://live.example.com/x",
-				siteUrl: "file:///local/path",
-			});
-			expect(absolutizeMediaUrl("/og.png", undefined, page)).toBe(
-				"https://live.example.com/og.png",
-			);
+			expect(absolutizeMediaUrl(" //attacker.example/x.png", "https://example.com")).toBeNull();
 		});
 	});
 });

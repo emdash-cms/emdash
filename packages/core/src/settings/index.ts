@@ -8,6 +8,7 @@
 import type { Kysely } from "kysely";
 
 import { after } from "../after.js";
+import { rememberSiteUrlSetting } from "../api/site-origin.js";
 import { siteSettingsTag } from "../cache/chrome-tags.js";
 import { resolvePluginEncryptionKeys } from "../config/secrets.js";
 import { MediaRepository } from "../database/repositories/media.js";
@@ -330,6 +331,7 @@ function refreshSiteSettings(): Promise<CachedSiteSettings> {
 function installSiteSettings(snapshot: CachedSiteSettings): void {
 	settingsCache.snapshot = snapshot;
 	settingsCache.expiresAt = Date.now() + SITE_SETTINGS_CACHE_TTL_MS;
+	rememberSiteUrlSetting(snapshot.data.url);
 }
 
 function revalidateSiteSettings(): void {
@@ -545,6 +547,7 @@ export async function setSiteSettings(
 				throw error;
 			}
 		});
+		if (settings.url !== undefined) rememberSiteUrlSetting(settings.url ?? undefined);
 	} finally {
 		invalidateSiteSettingsCache();
 	}
