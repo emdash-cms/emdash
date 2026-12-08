@@ -144,17 +144,17 @@ msgstr ""
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/MediaDetailPanel.tsx:1905
 msgid "\"{0}\" will be deleted from {providerName}."
-msgstr "Se borrará \"{0}\" de {providerName}."
+msgstr "Se eliminará \"{0}\" de {providerName}."
 
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/MediaDetailPanel.tsx:1906
 msgid "\"{0}\" will be deleted from its media provider."
-msgstr "Se borrará \"{0}\" de su proveedor."
+msgstr "Se eliminará \"{0}\" de su proveedor de medios."
 
 #. placeholder {0}: item.filename
 #: packages/admin/src/components/MediaDetailPanel.tsx:1907
 msgid "\"{0}\" will be permanently deleted."
-msgstr "Se borrará \"{0}\" de forma permanente."
+msgstr "Se eliminará \"{0}\" de forma permanente."
 
 #. placeholder {0}: item.label
 #: packages/admin/src/components/MenuEditor.tsx:807
@@ -264,7 +264,7 @@ msgstr "{0, plural, one {Subiendo # archivo} other {Subiendo # archivos}}"
 #. placeholder {0}: uploadQueue.overflowCount
 #: packages/admin/src/components/MediaPickerModal.tsx:1356
 msgid "{0, plural, one {# file was not added because the upload list is full.} other {# files were not added because the upload list is full.}}"
-msgstr "{0, plural, one {No se agregó # archivo porque la lista de carga está llena.} other {No se agregaron # archivos porque la lista de carga está llena.}}"
+msgstr "{0, plural, one {No se agregó # archivo porque la lista de subidas está llena.} other {No se agregaron # archivos porque la lista de subidas está llena.}}"
 
 #. placeholder {0}: locationFolders.length
 #. placeholder {0}: visibleFolders.length
@@ -665,7 +665,7 @@ msgstr "{columns, plural, one {Columna eliminada} other {# columnas eliminadas}}
 #. placeholder {0}: rows.length
 #: packages/admin/src/components/MediaUploadDialog.tsx:314
 msgid "{completedCount} of {0} complete"
-msgstr "Completadas: {completedCount} de {0}"
+msgstr "{completedCount} de {0} completados"
 
 #. placeholder {0}: rows.length
 #: packages/admin/src/components/MediaUploadDialog.tsx:199
@@ -983,7 +983,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:290
 msgid "{overflowCount, plural, one {# file was not added because the upload list is full.} other {# files were not added because the upload list is full.}}"
-msgstr "{overflowCount, plural, one {No se agregó # archivo porque la lista de carga está llena.} other {No se agregaron # archivos porque la lista de carga está llena.}}"
+msgstr "{overflowCount, plural, one {No se agregó # archivo porque la lista de subidas está llena.} other {No se agregaron # archivos porque la lista de subidas está llena.}}"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:112
 msgid "{pluginName} is requesting additional permissions:"
@@ -2836,7 +2836,7 @@ msgstr "Explora e instala plugins para ampliar tu sitio."
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:271
 msgid "Browse files"
-msgstr "Buscar archivos"
+msgstr "Explorar archivos"
 
 #: packages/admin/src/components/WordPressImport.tsx:1193
 #: packages/admin/src/components/WordPressImport.tsx:1668
@@ -2845,7 +2845,7 @@ msgstr "Explorar archivos"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:280
 msgid "Browse files to upload"
-msgstr "Buscar archivos para subir"
+msgstr "Explorar archivos para subir"
 
 #: packages/admin/src/components/PluginManager.tsx:77
 msgid "Browse the <0>registry</0> to install plugins."
@@ -3040,7 +3040,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:334
 msgid "Cancel remaining"
-msgstr "Cancelar las restantes"
+msgstr "Cancelar restantes"
 
 #: packages/admin/src/components/settings/PasskeyItem.tsx:121
 msgid "Cancel rename"
@@ -3299,7 +3299,7 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:476
 msgid "Check the server logs, then use the media usage recovery API for the failed work."
-msgstr "Revisa los registros del servidor. Luego usa la API de recuperación del seguimiento para reintentar el trabajo fallido."
+msgstr "Revisa los registros del servidor y luego usa la API de recuperación del seguimiento para el trabajo fallido."
 
 #: packages/admin/src/routes/calendar.tsx:279
 msgid "Check your connection and try again."
@@ -3518,7 +3518,7 @@ msgstr "Limpiar"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:319
 msgid "Clear completed"
-msgstr "Quitar las completadas"
+msgstr "Quitar completados"
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:79
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
@@ -3877,7 +3877,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:68
 msgid "Complete"
-msgstr "Completada"
+msgstr "Completado"
 
 #: packages/admin/src/components/SignupPage.tsx:428
 msgid "Complete signup"
@@ -4881,7 +4881,7 @@ msgstr "Definido en código"
 #: packages/admin/src/routes/byline-schema.tsx:359
 #: packages/admin/src/routes/byline-schema.tsx:454
 msgid "Delete"
-msgstr "Borrar"
+msgstr "Eliminar"
 
 #. placeholder {0}: relation.slug
 #: packages/admin/src/components/RelationDeleteDialog.tsx:38
@@ -4891,7 +4891,7 @@ msgstr ""
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/MediaFolderDialog.tsx:216
 msgid "Delete “{0}”?"
-msgstr "¿Borrar “{0}”?"
+msgstr "¿Eliminar “{0}”?"
 
 #. placeholder {0}: archive.name
 #. placeholder {0}: collection.label
@@ -4991,7 +4991,7 @@ msgstr "¿Eliminar campo?"
 #: packages/admin/src/components/MediaFolderDialog.tsx:191
 #: packages/admin/src/components/MediaFolderDialog.tsx:218
 msgid "Delete folder"
-msgstr "Borrar carpeta"
+msgstr "Eliminar carpeta"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:311
 #: packages/admin/src/components/editor/GalleryNode.tsx:233
@@ -5005,7 +5005,7 @@ msgstr "Eliminar imagen"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1900
 msgid "Delete media?"
-msgstr "¿Borrar este archivo?"
+msgstr "¿Eliminar este archivo?"
 
 #: packages/admin/src/components/MenuList.tsx:289
 msgid "Delete menu"
@@ -7939,7 +7939,7 @@ msgstr "Punto focal"
 
 #: packages/admin/src/components/FocalPointEditor.tsx:205
 msgid "Focal point. Use arrow keys to move it."
-msgstr ""
+msgstr "Punto focal. Usa las flechas del teclado para moverlo."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:1261
 #: packages/admin/src/router.tsx:2987
@@ -7948,11 +7948,11 @@ msgstr "Carpeta"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:89
 msgid "Folder deleted"
-msgstr "Carpeta borrada"
+msgstr "Carpeta eliminada"
 
 #: packages/admin/src/router.tsx:2774
 msgid "Folder no longer exists"
-msgstr ""
+msgstr "La carpeta ya no existe"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:514
 msgid "Folder no longer exists. Returned to the main library."
@@ -8346,7 +8346,7 @@ msgstr "Horizontal"
 #. placeholder {1}: Math.round(next.focalY * 100)
 #: packages/admin/src/components/FocalPointEditor.tsx:118
 msgid "Horizontal {0}%, vertical {1}%"
-msgstr ""
+msgstr "Horizontal {0}%, vertical {1}%"
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:342
 msgid "Host"
@@ -9862,7 +9862,7 @@ msgstr "Se omitió la importación de medios"
 #: packages/admin/src/components/MediaFolderDialog.tsx:185
 #: packages/admin/src/components/MediaFolderDialog.tsx:217
 msgid "Media in this folder will return to Main library. No files will be deleted."
-msgstr "Los archivos de esta carpeta volverán a la Biblioteca principal. No se borrará ningún archivo."
+msgstr "Los archivos de esta carpeta volverán a la Biblioteca principal. No se eliminará ningún archivo."
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:110
@@ -9893,7 +9893,7 @@ msgstr "Resultados de archivos"
 
 #: packages/admin/src/router.tsx:3237
 msgid "Media Usage"
-msgstr ""
+msgstr "Uso de archivos"
 
 #: packages/admin/src/components/Settings.tsx:79
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:299
@@ -9903,7 +9903,7 @@ msgstr "Seguimiento del uso de archivos"
 
 #: packages/admin/src/components/MediaLibrary.tsx:844
 msgid "Media usage tracking is indexing existing content"
-msgstr "Se está indexando el contenido existente para identificar dónde se usa cada archivo."
+msgstr "El seguimiento del uso de archivos está indexando el contenido existente"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:453
 msgid "Media usage tracking is off"
@@ -11286,7 +11286,7 @@ msgstr "Opciones (una por línea)"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:261
 msgid "Or browse files from your computer"
-msgstr "O busca archivos en tu computadora"
+msgstr "O explora archivos en tu computadora"
 
 #: packages/admin/src/components/WordPressImport.tsx:1664
 msgid "Or click to browse. Accepts .xml files exported from WordPress."
@@ -12705,7 +12705,7 @@ msgstr "Cambiar nombre de Passkey"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:163
 msgid "Rename this folder, or delete it."
-msgstr "Cambia el nombre de esta carpeta o bórrala."
+msgstr "Cambia el nombre de esta carpeta o elimínala."
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:905
 #: packages/admin/src/components/editorial/MarginComments.tsx:906
@@ -13091,7 +13091,7 @@ msgstr ""
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:329
 msgid "Retry failed"
-msgstr "Reintentar las fallidas"
+msgstr "Reintentar fallidos"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:524
 msgid "Retry failures"
@@ -15966,7 +15966,7 @@ msgstr "Esto puede llevar algún tiempo en el caso de las grandes exportaciones.
 
 #: packages/admin/src/components/media/useMediaAssetEditor.tsx:86
 msgid "This media item could not be loaded. Try again."
-msgstr ""
+msgstr "No se pudo cargar este archivo. Vuelve a intentarlo."
 
 #: packages/admin/src/components/media/useMediaAssetEditor.tsx:84
 #: packages/admin/src/components/MediaDetailPanel.tsx:825
@@ -16308,11 +16308,11 @@ msgstr "Seguimiento del historial de contenido"
 
 #: packages/admin/src/components/Settings.tsx:80
 msgid "Track where media is used across your content"
-msgstr ""
+msgstr "Lleva un registro de dónde se usan los archivos en tu contenido"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:300
 msgid "Track where media is used across your content."
-msgstr "Identifica dónde se usan los archivos en tu contenido."
+msgstr "Lleva un registro de dónde se usan los archivos en tu contenido."
 
 #: packages/admin/src/components/Settings.tsx:132
 #: packages/admin/src/components/settings/TransferSettings.tsx:46
@@ -16888,7 +16888,7 @@ msgstr "Subir archivos"
 
 #: packages/admin/src/components/MediaLibrary.tsx:1053
 msgid "Upload files here or move media here from Media Details."
-msgstr ""
+msgstr "Sube archivos aquí o muévelos desde Detalles del archivo."
 
 #: packages/admin/src/components/MediaLibrary.tsx:1069
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
@@ -17771,7 +17771,7 @@ msgstr "No puedes cambiar tu propio rol."
 #: packages/admin/src/components/media/useMediaAssetEditor.tsx:73
 #: packages/admin/src/components/media/useMediaAssetEditor.tsx:82
 msgid "You do not have permission to edit this asset."
-msgstr ""
+msgstr "No tienes permiso para editar este archivo."
 
 #: packages/admin/src/components/MediaLibrary.tsx:651
 msgid "You don’t have permission to move this file."
@@ -17791,7 +17791,7 @@ msgstr "Necesitas permisos de administrador para gestionar el esquema de firmas.
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:306
 msgid "You need Admin permissions to manage media usage tracking."
-msgstr "Necesitas permisos del rol Admin para gestionar el seguimiento del uso de archivos."
+msgstr "Necesitas permisos de administrador para gestionar el seguimiento del uso de archivos."
 
 #: packages/admin/src/components/settings/TransferSettings.tsx:70
 msgid "You need Admin permissions to transfer this site."
