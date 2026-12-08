@@ -5417,9 +5417,23 @@ export class EmDashRuntime {
 	}
 
 	/**
+	 * Whether a sandboxed plugin's write target exists by ID. Plugin writes
+	 * address entries by ID only, never by slug. A missing collection counts
+	 * as present so the write reports it the way the REST API does.
+	 */
+	private async pluginWriteTargetExists(collection: string, id: string): Promise<boolean> {
+		try {
+			return (await new ContentRepository(this.db).findById(collection, id)) !== null;
+		} catch (error) {
+			if (isMissingTableError(error)) return true;
+			throw error;
+		}
+	}
+
+	/**
 	 * Save a sandboxed plugin's update to an entry the way the REST API saves
-	 * one. `slug` and `seo` in the plugin's data are the entry's slug and SEO
-	 * panel; every other key is a field value. Content save hooks do not run.
+	 * one. `slug` in the plugin's data is the entry's slug; every other key,
+	 * including `seo`, is a field value. Content save hooks do not run.
 	 */
 	async pluginContentUpdate(
 		_pluginId: string,
@@ -5427,14 +5441,19 @@ export class EmDashRuntime {
 		id: string,
 		input: ContentWriteInput,
 	): Promise<PluginContentItem> {
-		const { seo, slug, ...data } = input;
+		if (!(await this.pluginWriteTargetExists(collection, id))) {
+			throw Object.assign(new Error(`Content item not found: ${id}`), {
+				name: "NOT_FOUND",
+				code: "NOT_FOUND",
+			});
+		}
+		const { slug, ...data } = input;
 		const result = await this.handleContentUpdate(
 			collection,
 			id,
 			{
 				data,
 				...(slug === undefined ? {} : { slug: typeof slug === "string" ? slug : null }),
-				...(seo === undefined ? {} : { seo }),
 			},
 			{ skipSaveHooks: true },
 		);
@@ -5452,6 +5471,7 @@ export class EmDashRuntime {
 	 * Resolves `false` when there is no such entry. Content delete hooks do not run.
 	 */
 	async pluginContentDelete(_pluginId: string, collection: string, id: string): Promise<boolean> {
+		if (!(await this.pluginWriteTargetExists(collection, id))) return false;
 		const result = await this.withRoomHold({ collection, id }, {}, () =>
 			this.trashEntry(collection, id, { skipHooks: true }),
 		);

@@ -91,17 +91,23 @@ describe("PluginBridge content writes", () => {
 		});
 	});
 
-	it("contentDelete accepts an entry's slug", async () => {
+	it("contentUpdate and contentDelete address an entry by ID, not by slug", async () => {
 		const post = await seedPost("by-slug");
+		const bridge = makeBridge();
 
-		await expect(makeBridge().contentDelete("post", "by-slug")).resolves.toBe(true);
+		await expect(
+			bridge.contentUpdate("post", "by-slug", { title: "Changed" }),
+		).resolves.toMatchObject({
+			error: { code: "NOT_FOUND" },
+		});
+		await expect(bridge.contentDelete("post", "by-slug")).resolves.toBe(false);
 
 		const row = await db
 			.selectFrom("ec_post")
-			.select("deleted_at")
+			.select(["title", "deleted_at"])
 			.where("id", "=", post.id)
 			.executeTakeFirstOrThrow();
-		expect(row.deleted_at).not.toBeNull();
+		expect(row).toEqual({ title: "Seeded", deleted_at: null });
 	});
 
 	it("contentCreate reports that creation is not configured without a runtime", async () => {

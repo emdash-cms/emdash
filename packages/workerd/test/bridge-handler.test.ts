@@ -15,7 +15,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
 import { ContentRepository } from "../../core/src/database/repositories/content.js";
 import { NodeSqliteCompatDatabase as Database } from "../../core/src/db/node-sqlite-compat.js";
+import { waitForDeferredTasks } from "../../core/src/deferred-tasks.js";
 import { createKVAccess } from "../../core/src/plugins/context.js";
+import { setRoomNotifier } from "../../core/src/rooms/notifications.js";
 import {
 	bytesOverLimit,
 	INVALID_PLUGIN_HTTP_BYTES,
@@ -1982,6 +1984,109 @@ describe("Bridge Handler Conformance", () => {
 
 			expect(result.error).toBe("Content creation is not configured");
 			expect(await migrated.selectFrom("ec_post").select("id").execute()).toEqual([]);
+		});
+
+		it("reports a content write to the guard only once it has succeeded", async () => {
+			const rowsWhenRecorded: number[] = [];
+			const recordWrite = vi.fn(async () => {
+				const rows = await migrated.selectFrom("ec_post").selectAll().execute();
+				rowsWhenRecorded.push(rows.length);
+			});
+			const { contentCreate, contentActions } = createSandboxTestRuntime(migrated);
+			const guarded = createBridgeHandler({
+				pluginId: "test-plugin",
+				version: "1.0.0",
+				capabilities: ["write:content"],
+				allowedHosts: [],
+				storageCollections: [],
+				db: migrated,
+				emailSend: () => null,
+				contentCreate,
+				contentActions: () => contentActions,
+				beforeContentWrite: async () => recordWrite,
+			});
+
+			const refused = await call(guarded, "content/create", {
+				collection: "post",
+				data: { title: "Refused", unknown_field: "x" },
+			});
+			expect(refused.error).toBeDefined();
+			const created = await call(guarded, "content/create", {
+				collection: "post",
+				data: { title: "Created" },
+			});
+			expect(created.error).toBeUndefined();
+			expect(rowsWhenRecorded).toEqual([1]);
+		});
+
+		it("content/delete moves the entry to Trash and notifies its room", async () => {
+			const post = await new ContentRepository(migrated).create({
+				type: "post",
+				slug: "seeded",
+				data: { title: "Seeded" },
+			});
+			const notified: string[] = [];
+			setRoomNotifier({ notify: async (roomId) => void notified.push(roomId) });
+			try {
+				const result = await call(handler, "content/delete", { collection: "post", id: post.id });
+				expect(result.result).toBe(true);
+				await waitForDeferredTasks();
+			} finally {
+				setRoomNotifier(null);
+			}
+
+			expect(notified).toEqual([`post:${post.id}`]);
+			const rows = await migrated
+				.selectFrom("ec_post")
+				.select("deleted_at")
+				.where("id", "=", post.id)
+				.execute();
+			expect(rows).toEqual([{ deleted_at: expect.any(String) }]);
+		});
+
+		it("content/update and content/delete address an entry by ID, not by slug", async () => {
+			const post = await new ContentRepository(migrated).create({
+				type: "post",
+				slug: "seeded",
+				data: { title: "Seeded" },
+			});
+
+			const updated = await call(handler, "content/update", {
+				collection: "post",
+				id: "seeded",
+				data: { title: "Changed" },
+			});
+			expect(updated.error).toMatchObject({ code: "NOT_FOUND" });
+			const deleted = await call(handler, "content/delete", { collection: "post", id: "seeded" });
+			expect(deleted.result).toBe(false);
+			const rows = await migrated
+				.selectFrom("ec_post")
+				.select(["title", "deleted_at"])
+				.where("id", "=", post.id)
+				.execute();
+			expect(rows).toEqual([{ title: "Seeded", deleted_at: null }]);
+		});
+
+		it("content/update refuses an seo key in data", async () => {
+			await migrated
+				.updateTable("_emdash_collections")
+				.set({ has_seo: 1 })
+				.where("slug", "=", "post")
+				.execute();
+			const post = await new ContentRepository(migrated).create({
+				type: "post",
+				slug: "seeded",
+				data: { title: "Seeded" },
+			});
+
+			const result = await call(handler, "content/update", {
+				collection: "post",
+				id: post.id,
+				data: { title: "Changed", seo: { title: "SEO title" } },
+			});
+
+			expect(result.error).toMatchObject({ code: "VALIDATION_ERROR" });
+			expect(await migrated.selectFrom("_emdash_seo").selectAll().execute()).toEqual([]);
 		});
 
 		it("users/list treats an empty cursor as the first page", async () => {
