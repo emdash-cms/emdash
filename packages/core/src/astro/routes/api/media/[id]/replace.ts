@@ -13,6 +13,7 @@ import {
 import { normalizeMime } from "#media/mime.js";
 import { removeUploadAttempt } from "#media/upload-attempts.js";
 import { computeContentHash } from "#utils/hash.js";
+import { BodyTooLargeError, readFormDataWithLimit } from "#utils/read-limited.js";
 
 export const prerender = false;
 
@@ -67,7 +68,7 @@ export const PUT: APIRoute = async ({ params, request, locals, cache }) => {
 	try {
 		// The client paces the body, so check the item again once it has
 		// arrived: it can be deleted, with its stored file, in the meantime.
-		const formData = await request.formData();
+		const formData = await readFormDataWithLimit(request, maxUploadSize);
 
 		const target = await loadTarget();
 		if (target instanceof Response) return target;
@@ -145,6 +146,9 @@ export const PUT: APIRoute = async ({ params, request, locals, cache }) => {
 			},
 		});
 	} catch (error) {
+		if (error instanceof BodyTooLargeError) {
+			return apiError("PAYLOAD_TOO_LARGE", "Upload too large", 413);
+		}
 		return handleError(error, "Failed to replace media", "MEDIA_REPLACE_ERROR");
 	}
 };

@@ -21,6 +21,7 @@ vi.mock("@tanstack/react-router", async () => {
 });
 
 const mockFetchDashboardStats = vi.fn<() => Promise<DashboardStats>>();
+const currentUser = vi.hoisted(() => ({ role: 50 }));
 
 vi.mock("../../src/lib/api/dashboard", async () => ({
 	...(await vi.importActual("../../src/lib/api/dashboard")),
@@ -29,7 +30,7 @@ vi.mock("../../src/lib/api/dashboard", async () => ({
 
 vi.mock("../../src/lib/api/current-user", async (importOriginal) => ({
 	...(await importOriginal<typeof import("../../src/lib/api/current-user")>()),
-	useCurrentUser: () => ({ data: { role: 50 } }),
+	useCurrentUser: () => ({ data: currentUser }),
 }));
 
 const { Dashboard } = await import("../../src/components/Dashboard");
@@ -160,5 +161,134 @@ describe("Dashboard layout", () => {
 		await page.viewport(900, 900);
 		await expect.poll(() => left("Content")).toBeCloseTo(left("Overview"), 0);
 		expect(top("Content")).toBeLessThan(top("Submissions"));
+	});
+
+	it.each([
+		["a phone", 375],
+		["a desktop", 1440],
+	])("keeps every card in place on %s when the stats arrive", async (_device, width) => {
+		await page.viewport(width, 900);
+		let resolveStats!: (stats: DashboardStats) => void;
+		mockFetchDashboardStats.mockReturnValue(
+			new Promise((resolve) => {
+				resolveStats = resolve;
+			}),
+		);
+		const withCollections: AdminManifest = {
+			...manifest,
+			collections: {
+				posts: { label: "Posts", supports: [], hasSeo: false, fields: {} },
+				pages: { label: "Pages", supports: [], hasSeo: false, fields: {} },
+			},
+			plugins: {
+				forms: {
+					enabled: true,
+					dashboardWidgets: [{ id: "submissions", title: "Submissions", size: "half" }],
+				},
+			},
+		};
+		const screen = await render(
+			<PluginAdminProvider pluginAdmins={{ forms: { widgets: { submissions: () => null } } }}>
+				<div style={{ width, padding: 24, boxSizing: "border-box" }}>
+					<Dashboard manifest={withCollections} />
+				</div>
+			</PluginAdminProvider>,
+		);
+		const top = (name: string) =>
+			screen.getByRole("heading", { name }).element().getBoundingClientRect().top;
+		await expect.element(screen.getByRole("heading", { name: "Submissions" })).toBeInTheDocument();
+		const before = { content: top("Content"), submissions: top("Submissions") };
+
+		resolveStats({
+			collections: ["posts", "pages"].map((slug) => ({
+				slug,
+				label: slug,
+				total: 5,
+				published: 4,
+				draft: 1,
+				scheduled: 0,
+			})),
+			mediaCount: 12,
+			userCount: 3,
+			recentItems: Array.from({ length: 10 }, (_, i) => ({
+				id: String(i),
+				collection: "posts",
+				collectionLabel: "Posts",
+				title: `Post ${i}`,
+				slug: `post-${i}`,
+				status: "published",
+				updatedAt: new Date().toISOString(),
+				authorId: null,
+			})),
+		});
+		await expect.element(screen.getByText("Post 9")).toBeInTheDocument();
+		await expect.element(screen.getByText("Users")).toBeInTheDocument();
+
+		expect({ content: top("Content"), submissions: top("Submissions") }).toEqual(before);
+	});
+
+	it("keeps an editor's collapsed content list and the widget below it in place on a phone", async () => {
+		await page.viewport(375, 900);
+		currentUser.role = 40;
+		try {
+			let resolveStats!: (stats: DashboardStats) => void;
+			mockFetchDashboardStats.mockReturnValue(
+				new Promise((resolve) => {
+					resolveStats = resolve;
+				}),
+			);
+			const slugs = Array.from({ length: 14 }, (_, i) => `type_${i}`);
+			const manyCollections: AdminManifest = {
+				...manifest,
+				collections: Object.fromEntries(
+					slugs.map((slug) => [slug, { label: slug, supports: [], hasSeo: false, fields: {} }]),
+				),
+				plugins: {
+					forms: {
+						enabled: true,
+						dashboardWidgets: [{ id: "status", title: "Status", size: "third" }],
+					},
+				},
+			};
+			const screen = await render(
+				<PluginAdminProvider pluginAdmins={{ forms: { widgets: { status: () => null } } }}>
+					<div style={{ width: 375, padding: 24, boxSizing: "border-box" }}>
+						<Dashboard manifest={manyCollections} />
+					</div>
+				</PluginAdminProvider>,
+			);
+			const top = (name: string) =>
+				screen.getByRole("heading", { name }).element().getBoundingClientRect().top;
+			await expect.element(screen.getByRole("heading", { name: "Status" })).toBeInTheDocument();
+			const before = { content: top("Content"), status: top("Status") };
+
+			resolveStats({
+				collections: slugs.map((slug) => ({
+					slug,
+					label: slug,
+					total: 5,
+					published: 4,
+					draft: 1,
+					scheduled: 0,
+				})),
+				mediaCount: 12,
+				recentItems: Array.from({ length: 10 }, (_, i) => ({
+					id: String(i),
+					collection: "type_0",
+					collectionLabel: "type_0",
+					title: `Post ${i}`,
+					slug: `post-${i}`,
+					status: "published",
+					updatedAt: new Date().toISOString(),
+					authorId: null,
+				})),
+			});
+			await expect.element(screen.getByText("Post 9")).toBeInTheDocument();
+			await expect.element(screen.getByRole("button", { name: /Show 4 more/ })).toBeInTheDocument();
+
+			expect({ content: top("Content"), status: top("Status") }).toEqual(before);
+		} finally {
+			currentUser.role = 50;
+		}
 	});
 });

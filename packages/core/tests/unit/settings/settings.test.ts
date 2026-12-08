@@ -700,6 +700,28 @@ describe("Site Settings caching", () => {
 		});
 	});
 
+	it("reads settings from each isolated database rather than the shared snapshot", async () => {
+		const configured = await setupCountingDb();
+		const sessionA = await setupCountingDb();
+		const sessionB = await setupCountingDb();
+		await setSiteSettings({ title: "Configured Site" }, configured.db);
+		await setSiteSettings({ title: "Session A" }, sessionA.db);
+		await setSiteSettings({ title: "Session B" }, sessionB.db);
+
+		const readIsolated = (db: Kysely<Database>) =>
+			runWithContext({ editMode: false, db, dbIsIsolated: true }, () => getSiteSettings());
+		const readConfigured = () =>
+			runWithContext({ editMode: false, db: configured.db }, () => getSiteSettings());
+
+		expect((await readConfigured()).title).toBe("Configured Site");
+		expect((await readIsolated(sessionA.db)).title).toBe("Session A");
+		expect((await readIsolated(sessionB.db)).title).toBe("Session B");
+
+		configured.reset();
+		expect((await readConfigured()).title).toBe("Configured Site");
+		expect(configured.queries).toEqual([]);
+	});
+
 	it("globalThis cache survives across requests within an isolate", async () => {
 		const { db, queries, reset } = await setupCountingDb();
 		await setSiteSettings({ title: "Cached Site" }, db);

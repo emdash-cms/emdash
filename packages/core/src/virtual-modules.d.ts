@@ -22,11 +22,13 @@ declare module "virtual:emdash/config" {
 		authProviders?: AuthProviderDescriptor[];
 		i18n?: I18nConfig | null;
 		toolbar?: "server" | "client" | false;
+		notFoundLog?: boolean;
 		/** Whether an object-cache adapter was configured at build time. */
 		objectCacheEnabled?: boolean;
 		updateCheck?: boolean | { minimumReleaseAge?: string | number };
 		/** Public origin from astro.config.mjs, origin-normalized at startup. */
 		siteUrl?: string;
+		maxUploadSize?: number;
 		astroCspEnabled?: boolean;
 		/** `name` of the Astro route cache provider, e.g. `"memory"` for `memoryCache()`. */
 		routeCacheProvider?: string;

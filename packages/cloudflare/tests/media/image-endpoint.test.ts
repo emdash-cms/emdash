@@ -86,6 +86,27 @@ afterEach(() => {
 });
 
 describe("Cloudflare image endpoint", () => {
+	it.each(["jpg", "jpeg"])(
+		"transforms JPEG requests with f=%s instead of serving the original",
+		async (format) => {
+			const { transform, output } = installImages();
+			const { ctx } = context(`w=1200&h=630&q=80&f=${format}&fit=cover&position=center`);
+
+			const response = await GET(ctx as never);
+
+			expect(response.status).toBe(200);
+			expect(response.headers.get("Content-Type")).toBe("image/jpeg");
+			expect(await response.text()).toBe("transformed");
+			expect(transform).toHaveBeenCalledWith({
+				width: 1200,
+				height: 630,
+				fit: "crop",
+				gravity: "center",
+			});
+			expect(output).toHaveBeenCalledWith({ format: "image/jpeg", quality: 80 });
+		},
+	);
+
 	it.each([
 		["low", 25],
 		["mid", 50],
