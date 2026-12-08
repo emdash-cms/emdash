@@ -995,6 +995,7 @@ function spdxLicenseHref(license: string): string | null {
 	const id = license.trim();
 	if (!SPDX_SINGLE_ID_RE.test(id)) return null;
 	if (id.toLowerCase() === "proprietary") return null;
+	// apiPath keeps the `+` that IDs such as `GPL-2.0+` contain; upstreamPath would send `%2B`.
 	return tryPath(() => apiPath`https://spdx.org/licenses/${id}.html`) ?? null;
 }
 
