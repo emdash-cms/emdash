@@ -218,12 +218,29 @@ export type HostClass =
 	| "hostname";
 
 /**
- * Classify a URL hostname or a resolved address. Accepts bracketed IPv6,
- * any letter case, and trailing dots.
+ * Normalize a hostname the way a URL does: lowercase, IDNA mapping (fullwidth
+ * letters), and the shorthand IPv4 forms `127.1`, `0x7f000001` and
+ * `2130706433`. Null when it is not a valid URL host.
  */
-export function classifyHost(host: string): HostClass {
+function canonicalHostname(host: string): string | null {
 	let normalized = host.toLowerCase().replace(TRAILING_DOT_PATTERN, "");
 	if (normalized.startsWith("[") && normalized.endsWith("]")) normalized = normalized.slice(1, -1);
+	if (normalized.includes(":")) return normalized;
+	if (normalized === "") return null;
+	try {
+		return new URL(`http://${normalized}/`).hostname.replace(TRAILING_DOT_PATTERN, "");
+	} catch {
+		return null;
+	}
+}
+
+/**
+ * Classify a URL hostname or a resolved address. Accepts bracketed IPv6,
+ * any letter case, trailing dots, and every form a URL parser accepts.
+ */
+export function classifyHost(host: string): HostClass {
+	const normalized = canonicalHostname(host);
+	if (normalized === null) return "non-public-address";
 
 	if (normalized.includes(":") || isIpLiteral(normalized)) {
 		return isNonPublicIp(normalized) ? "non-public-address" : "public-address";
@@ -236,4 +253,15 @@ export function classifyHost(host: string): HostClass {
 		return "wildcard-dns";
 	}
 	return "hostname";
+}
+
+/** A name or address for this machine: `localhost`, `*.localhost`, 127.0.0.0/8, or `::1`. */
+export function isLoopbackHost(host: string): boolean {
+	const normalized = canonicalHostname(host);
+	if (normalized === null) return false;
+	if (matchesSuffix(normalized, "localhost")) return true;
+	const ipv4 = parseIpv4(normalized);
+	if (ipv4 !== null) return ipv4 >>> 24 === 127;
+	const ipv6 = parseIpv6(normalized);
+	return ipv6 !== null && ipv6.slice(0, 7).every((part) => part === 0) && ipv6[7] === 1;
 }

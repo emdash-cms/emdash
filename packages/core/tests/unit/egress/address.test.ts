@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { classifyHost, type HostClass } from "../../../src/egress/address.js";
+import { classifyHost, isLoopbackHost, type HostClass } from "../../../src/egress/address.js";
 
 /**
  * One table for every host the outbound-request classifier decides on. The
@@ -228,10 +228,42 @@ const cases: Array<[host: string, expected: HostClass]> = [
 	["notlocalhost.example", "hostname"],
 	["localhost.example.com", "hostname"],
 	["internal.example.com", "hostname"],
+
+	// Forms a URL parser rewrites to a canonical address or name
+	["127.1", "non-public-address"],
+	["0x7f000001", "non-public-address"],
+	["017700000001", "non-public-address"],
+	["2130706433", "non-public-address"],
+	["0", "non-public-address"],
+	["0x7f.1", "non-public-address"],
+	["ｌｏｃａｌｈｏｓｔ", "internal-name"],
+	["", "non-public-address"],
+	["exa mple.com", "non-public-address"],
 ];
 
 describe("classifyHost", () => {
 	it.each(cases)("classifies %s as %s", (host, expected) => {
 		expect(classifyHost(host)).toBe(expected);
+	});
+});
+
+describe("isLoopbackHost", () => {
+	it.each([
+		["localhost", true],
+		["LOCALHOST.", true],
+		["app.localhost", true],
+		["127.0.0.1", true],
+		["127.1", true],
+		["127.255.255.254", true],
+		["::1", true],
+		["[::1]", true],
+		["0:0:0:0:0:0:0:1", true],
+		["10.0.0.1", false],
+		["::ffff:127.0.0.1", false],
+		["printer.local", false],
+		["example.com", false],
+		["notlocalhost", false],
+	])("%s is loopback: %s", (host, expected) => {
+		expect(isLoopbackHost(host)).toBe(expected);
 	});
 });
