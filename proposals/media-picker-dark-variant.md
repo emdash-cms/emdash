@@ -19,13 +19,13 @@ created: 2026-11-16
 
 ## Proposed behavior
 
-New optional `dark_variant: boolean` (default `false`) on `media_picker`. Builder: `mediaPicker("logo", "Logo", { darkVariant: true })`.
+New optional `dark_action_id: string` on `media_picker`. Setting it enables the dark mode variant slot and chooses the sibling key used to store the variant URL. Builder: `mediaPicker("logo", "Logo", { darkActionId: "logo_dark" })`.
 
 ```ts
-{ type: "media_picker", action_id: "logo", label: "Logo", dark_variant: true }
+{ type: "media_picker", action_id: "logo", label: "Logo", dark_action_id: "logo_dark" }
 ```
 
-Stored value, beside the primary:
+Stored value, beside the primary under the chosen key (so existing plugins can keep an existing key such as `logoDark` without migrating stored data):
 
 ```json
 { "logo": "/_emdash/api/media/file/a.png", "logo_dark": "/_emdash/api/media/file/a-dark.png" }
@@ -59,27 +59,24 @@ Site rendering, no core change:
 
 ## Interfaces and compatibility
 
-- `MediaPickerElement`: new optional `dark_variant`.
-- `@emdash-cms/blocks`: new `darkVariantActionId()` helper and `mediaPicker` option `darkVariant`.
-- Stored data: new sibling key `${action_id}_dark`, written only when `dark_variant` is on.
+- `MediaPickerElement`: new optional `dark_action_id?: string`.
+- `@emdash-cms/blocks`: new `mediaPicker` option `darkActionId?: string`.
+- Stored data: sibling key named by `dark_action_id`, written only when `dark_action_id` is set.
 - Additive. No migration. Primary value stays a URL string.
 
 ## Errors and edge cases
 
-- `dark_variant` must be a boolean, otherwise a validation error.
-- `${action_id}_dark` colliding with another element's `action_id` in the same list is a validation error. Applies to top-level and repeater fields.
-- A collision is not checked when `dark_variant` is off.
+- `dark_action_id` must be a non-empty string, otherwise a validation error.
+- `dark_action_id` equal to `action_id` is a validation error.
 - A variant without a primary is not offered or shown.
 
 ## Verification
 
-- Unit: builder output, boolean check, collision rejection (top level and repeater).
-- Component: no slot without a primary; variant stored under `_dark`; replace keeps it; remove-primary clears both in one update; remove-variant clears only it.
+- Unit: builder output, `dark_action_id` non-empty string check, and self-collision (`dark_action_id === action_id`) rejection.
+- Component: no slot without a primary; variant stored under `dark_action_id`; replace keeps it; remove-primary clears both in one update; remove-variant clears only it.
 - E2E: a plugin block round-trips and renders `emdash-image--light` and `--dark`.
 - Manual: block dialog in LTR and Arabic.
 
 ## Open questions
 
-- Sibling key (`_dark`) vs object value (`{ url, darkVariant }`). The object form is breaking for every consumer that reads a string.
-- Fixed suffix vs a plugin-chosen key.
-- Feature plan or RFC? This adds a plugin-facing option and a stored-key convention.
+- Feature plan or RFC? This adds a plugin-facing option on `media_picker`.
