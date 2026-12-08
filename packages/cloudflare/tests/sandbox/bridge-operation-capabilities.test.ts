@@ -9,12 +9,15 @@ vi.mock("cloudflare:workers", () => ({
 			this.env = env;
 		}
 	},
+	// eslint-disable-next-line typescript/no-extraneous-class -- Cloudflare RPC base class stub
+	RpcTarget: class {},
 }));
 
 import { normalizePluginCapabilities } from "emdash";
 import { PLUGIN_OPERATIONS } from "emdash/internal/plugins/operations";
 
 import { PluginBridge } from "../../src/sandbox/bridge.js";
+import { PluginRuntimeBridge } from "../../src/sandbox/runtime-bridge.js";
 
 const ALL_CAPABILITIES = [
 	...new Set(
@@ -63,6 +66,35 @@ describe("PluginBridge operation capabilities", () => {
 			await expect(Promise.resolve().then(() => Reflect.apply(method, bridge, []))).rejects.toThrow(
 				new Error(`Missing capability: ${capability}`),
 			);
+		},
+	);
+});
+
+const RUNTIME_BRIDGE_METHODS = new Set(Object.getOwnPropertyNames(PluginRuntimeBridge.prototype));
+
+const GATED_RUNTIME_OPERATIONS = GATED_RPC_OPERATIONS.filter(({ rpcMethod }) =>
+	RUNTIME_BRIDGE_METHODS.has(rpcMethod),
+);
+
+describe("PluginRuntimeBridge operation capabilities", () => {
+	it("covers the runtime-owned operations", () => {
+		expect(GATED_RUNTIME_OPERATIONS.map(({ rpcMethod }) => rpcMethod)).toContain("contentCreate");
+	});
+
+	it.each(GATED_RUNTIME_OPERATIONS)(
+		"refuses $rpcMethod without $capability",
+		async ({ capability, rpcMethod }) => {
+			const bridge = new PluginRuntimeBridge(
+				"operation-capabilities",
+				grantedWithout(capability),
+				"invocation-1",
+				{},
+			);
+			const method: unknown = Reflect.get(bridge, rpcMethod);
+			if (typeof method !== "function") throw new Error(`PluginRuntimeBridge has no ${rpcMethod}`);
+			await expect(
+				Promise.resolve().then(() => Reflect.apply(method, bridge, ["posts"])),
+			).rejects.toThrow(new Error(`Missing capability: ${capability}`));
 		},
 	);
 });
