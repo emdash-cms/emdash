@@ -354,3 +354,32 @@ describe("media file catch-all route", () => {
 		expect(response.headers.get("Content-Disposition")).toBe("attachment");
 	});
 });
+
+describe("development-only route injection", () => {
+	const DEV_ONLY_PATTERNS = [
+		"/_emdash/api/typegen",
+		"/_emdash/api/setup/dev-bypass",
+		"/_emdash/api/auth/dev-bypass",
+		"/_emdash/api/setup/dev-reset",
+		"/_emdash/api/dev/emails",
+	];
+
+	function patternsFor(command?: "dev" | "build" | "preview" | "sync"): string[] {
+		const routes: Array<{ pattern: string }> = [];
+		injectCoreRoutes((route) => routes.push(route), { command });
+		return routes.map((route) => route.pattern);
+	}
+
+	it.each(["build", "preview", "sync", undefined] as const)(
+		"leaves development routes out for %s",
+		(command) => {
+			const patterns = patternsFor(command);
+			for (const pattern of DEV_ONLY_PATTERNS) expect(patterns).not.toContain(pattern);
+		},
+	);
+
+	it("injects development routes under astro dev", () => {
+		const patterns = patternsFor("dev");
+		for (const pattern of DEV_ONLY_PATTERNS) expect(patterns).toContain(pattern);
+	});
+});

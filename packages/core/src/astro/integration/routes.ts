@@ -44,7 +44,33 @@ type InjectRoute = (route: { pattern: string; entrypoint: string }) => void;
 
 interface InjectCoreRoutesOptions {
 	srcDir?: URL;
+	/** Development-only routes are injected only for `dev`. */
+	command?: "dev" | "build" | "preview" | "sync";
 	cloudflareDevScheduler?: boolean;
+	/** An `auth` descriptor is configured, so sign-in happens outside EmDash. */
+	externalAuth?: boolean;
+}
+
+export interface InjectRoutesOptions extends InjectCoreRoutesOptions {
+	authProviders?: Array<{ routes?: Array<{ pattern: string; entrypoint: string }> }>;
+	mcp?: boolean;
+}
+
+/**
+ * Injects every EmDash route that applies to the configuration, in
+ * resolution order.
+ */
+export function injectRoutes(injectRoute: InjectRoute, options: InjectRoutesOptions): void {
+	injectCoreRoutes(injectRoute, options);
+	if (options.authProviders?.length) {
+		injectAuthProviderRoutes(injectRoute, options.authProviders);
+	}
+	if (!options.externalAuth) {
+		injectBuiltinAuthRoutes(injectRoute);
+	}
+	if (options.mcp !== false) {
+		injectMcpRoute(injectRoute);
+	}
 }
 
 const ROUTE_OVERRIDE_EXTENSIONS = [
@@ -455,11 +481,12 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/schema/index.ts"),
 	});
 
-	// Typegen endpoint (dev-only)
-	injectRoute({
-		pattern: "/_emdash/api/typegen",
-		entrypoint: resolveRoute("api/typegen.ts"),
-	});
+	if (options.command === "dev") {
+		injectRoute({
+			pattern: "/_emdash/api/typegen",
+			entrypoint: resolveRoute("api/typegen.ts"),
+		});
+	}
 
 	injectRoute({
 		pattern: "/_emdash/api/schema/collections",
@@ -1138,25 +1165,27 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/setup/admin-verify.ts"),
 	});
 
-	injectRoute({
-		pattern: "/_emdash/api/setup/dev-bypass",
-		entrypoint: resolveRoute("api/setup/dev-bypass.ts"),
-	});
+	if (options.command === "dev") {
+		injectRoute({
+			pattern: "/_emdash/api/setup/dev-bypass",
+			entrypoint: resolveRoute("api/setup/dev-bypass.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/auth/dev-bypass",
-		entrypoint: resolveRoute("api/auth/dev-bypass.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/auth/dev-bypass",
+			entrypoint: resolveRoute("api/auth/dev-bypass.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/setup/dev-reset",
-		entrypoint: resolveRoute("api/setup/dev-reset.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/setup/dev-reset",
+			entrypoint: resolveRoute("api/setup/dev-reset.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/dev/emails",
-		entrypoint: resolveRoute("api/dev/emails.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/dev/emails",
+			entrypoint: resolveRoute("api/dev/emails.ts"),
+		});
+	}
 
 	if (options.cloudflareDevScheduler) {
 		injectRoute({
