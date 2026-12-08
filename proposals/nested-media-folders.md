@@ -90,7 +90,7 @@ A folder has at most one parent, and `media_folders.parent_id` is null for a top
 - **Keys.** The site-wide `UNIQUE(name_key)` stays. `name_key` becomes the normalized name for a top-level folder, and the parent ID, U+001F and the normalized name for a child folder. Existing folders are all top-level, so their keys don't change. A new `name_norm` column holds the normalized name alone, for ordering and search. Every create, rename and move writes `name_norm` from `name`. Renames build the key in SQL from the row's current `parent_id`, and moves match on the `name` they read, so a concurrent rename or move can't leave a name and key that disagree ([Appendix B](#appendix-b-folder-keys-and-statements)).
 - **Listing.** `GET /_emdash/api/media/folders` without `parentId` keeps paging through every folder, as today. `parentId=root` lists top-level folders and `parentId={id}` a folder's children. Lists are ordered and searched by `name_norm`, falling back to `name_key` while it's null, with an index on `(parent_id, name_norm)`, and cursors encode `name_norm`. Cursors issued before the upgrade stay valid for top-level folders, whose keys equal their normalized names. Each item gains `parentId`, `folderCount` and `mediaCount`, the number of direct child folders and of ready media items, computed in the list query. With `q` and no `parentId`, the list searches every folder; with both, it searches that folder's children. Search results add `path`, the folder's ancestors from the top.
 - **Reading.** `GET /_emdash/api/media/folders/{id}` adds `parentId`, the counts and `path`.
-- **Creating and moving.** `POST` takes an optional `parentId`. `PUT` takes `name`, `parentId` or both, in one statement: `parentId: null` moves the folder to the top level, an omitted `parentId` keeps its parent, and a body with neither field is a `VALIDATION_ERROR`. A move into the folder itself or one of its descendants is refused with `FOLDER_CYCLE`, a create or move past the depth limit with `FOLDER_TOO_DEEP`, a missing parent with `NOT_FOUND`, and a sibling name clash with `CONFLICT`. Each create and move checks its parent, depth and cycle in the same statement as the write on SQLite and D1, and every folder write takes a transaction-scoped advisory lock on PostgreSQL.
+- **Creating and moving.** `POST` takes an optional `parentId`. `PUT` takes `name`, `parentId` or both, in one statement: `parentId: null` moves the folder to the top level, an omitted `parentId` keeps its parent, and a body with neither field is a `VALIDATION_ERROR`. A move into the folder itself or one of its descendants is refused with `FOLDER_CYCLE`, a create or move past the depth limit with `FOLDER_TOO_DEEP`, a missing parent with `NOT_FOUND`, and a sibling name clash with `CONFLICT`. `POST` and `PUT` return the folder as `GET /_emdash/api/media/folders/{id}` does, read back after the write. Each create and move checks its parent, depth and cycle in the same statement as the write on SQLite and D1, and every folder write takes a transaction-scoped advisory lock on PostgreSQL.
 - **Deleting** a folder moves its media and its child folders to its parent, then deletes the row. A child folder whose name clashes with one already in the parent makes the delete fail with `CONFLICT`, naming the clashing folders, before anything moves. Media IDs, storage keys, URLs and usage records don't change. The moves and the delete run in one D1 batch or one PostgreSQL or SQLite transaction, and each statement checks that the folder still has the parent the delete read, so a concurrent move or delete makes the batch change nothing and the delete is retried. Media that older code adds to the folder during a rolling deploy still goes to the Main library through the foreign key.
 - **Orphans.** During a rolling deploy, older code can delete a folder that has child folders, leaving them with a `parent_id` that no longer exists. `parentId=root` lists such orphans with the top-level folders, folder reads return their `parentId` as null, and moving, renaming or deleting one treats it as top-level and gives it a top-level key, in the same statement that checks the parent is missing ([Appendix B](#appendix-b-folder-keys-and-statements)).
 - **Permissions** don't change: `media:edit_any` creates, renames, moves and deletes folders, and moving a media item needs `media:edit_own` or `media:edit_any` on that item.
@@ -122,7 +122,14 @@ A folder has at most one parent, and `media_folders.parent_id` is null for a top
 - **Rolling deploys.** Older code lists nested folders as a flat list and can leave orphans when it deletes a folder with children. Newer code lists orphans at the top level and tolerates a null `name_norm`. A child folder that older code renames gets a top-level key and a stale `name_norm` until newer code renames or moves it.
 - **Rolling back** to an older version keeps every folder and assignment readable. Nested folders show as one flat list.
 - **Site transfer** adds a `media_folder_tree` package feature, which a package declares only when a folder has a parent, so older EmDash versions refuse such packages by feature, and flat-folder packages stay readable by them. A `media_folder` record gains `parentId`, added to the topological parent properties and the folder's references, and the folder reader exports it with `parent_id` as its parent column. `nameKey` stays on the wire. `name_norm` becomes a derived column, and import computes `name_norm` and `name_key` from the folder's `name` and its remapped `parentId`, overriding the package's `nameKey`; read-back verification compares against those values. The unique-key check normalizes `name` and pairs it with `parentId`.
-- **Pending proposals.** If [#4937](https://github.com/emdash-cms/emdash/pull/4937) merges first, this design pull request amends `proposals/media-folders-mcp.md` with the nesting arguments.
+- **Pending proposals.** This RFC changes what [#4937](https://github.com/emdash-cms/emdash/pull/4937) proposes. If #4937 merges first, this design pull request amends `proposals/media-folders-mcp.md`; if this RFC is accepted first, #4937 is reconciled with it before it merges. The changes are:
+  - Its non-goals no longer exclude nesting, uploads into a folder or CLI commands. Bulk moves and external providers stay out of scope.
+  - `media_folder_delete` moves the folder's media and child folders to its parent instead of clearing assignments, can fail with `CONFLICT` on a child-name clash, and its required description says so.
+  - Folder results add `parentId`, the counts and `path` to the IDs and names it returns.
+  - `media_folder_update` takes `name`, `parentId` or both, instead of requiring `name`.
+  - Folder writes can fail with `FOLDER_CYCLE` and `FOLDER_TOO_DEEP`.
+  - `media_upload` takes `folderId` and skips deduplication when it names a folder.
+  - A migration is required, where #4937 needs none.
 - **Deprecations:** none.
 
 ## Security and privacy
@@ -201,33 +208,39 @@ One implementation pull request ships nesting end to end: the migration, reposit
 
 Paths are under `/_emdash/api`.
 
-| Route                        | Change                                                                            | Permission                           | Token scope   |
-| ---------------------------- | --------------------------------------------------------------------------------- | ------------------------------------ | ------------- |
-| `GET /media/folders`         | `parentId` (`root` or an ID); items gain `parentId`, counts and, with `q`, `path` | `media:read`                         | `media:read`  |
-| `POST /media/folders`        | optional `parentId`                                                               | `media:edit_any`                     | `media:write` |
-| `GET /media/folders/{id}`    | adds `parentId`, counts and `path`                                                | `media:read`                         | `media:read`  |
-| `PUT /media/folders/{id}`    | `name`, `parentId` or both; `parentId: null` moves to the top level               | `media:edit_any`                     | `media:write` |
-| `DELETE /media/folders/{id}` | moves contents to the parent                                                      | `media:edit_any`                     | `media:write` |
-| `POST /media`                | `folderId` naming a missing folder returns `NOT_FOUND`                            | `media:upload`                       | `media:write` |
-| `POST /media/upload-url`     | accepts `folderId: "unfiled"`; a missing folder returns `NOT_FOUND`               | `media:upload`                       | `media:write` |
-| `GET /media`                 | `includeSubfolders=1` with `folderId`, including `unfiled`                        | `media:read`                         | `media:read`  |
-| `PUT /media/{id}`            | `folderId` accepts any folder                                                     | `media:edit_own` or `media:edit_any` | `media:write` |
+| Route                        | Change                                                                                                | Permission                           | Token scope   |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- | ------------------------------------ | ------------- |
+| `GET /media/folders`         | `parentId` (`root` or an ID); items gain `parentId`, counts and, with `q`, `path`                     | `media:read`                         | `media:read`  |
+| `POST /media/folders`        | optional `parentId`; returns the folder as `GET` does                                                 | `media:edit_any`                     | `media:write` |
+| `GET /media/folders/{id}`    | adds `parentId`, counts and `path`                                                                    | `media:read`                         | `media:read`  |
+| `PUT /media/folders/{id}`    | `name`, `parentId` or both; `parentId: null` moves to the top level; returns the folder as `GET` does | `media:edit_any`                     | `media:write` |
+| `DELETE /media/folders/{id}` | moves contents to the parent                                                                          | `media:edit_any`                     | `media:write` |
+| `POST /media`                | `folderId` naming a missing folder returns `NOT_FOUND`                                                | `media:upload`                       | `media:write` |
+| `POST /media/upload-url`     | accepts `folderId: "unfiled"`; a missing folder returns `NOT_FOUND`                                   | `media:upload`                       | `media:write` |
+| `GET /media`                 | `includeSubfolders=1` with `folderId`, including `unfiled`                                            | `media:read`                         | `media:read`  |
+| `PUT /media/{id}`            | `folderId` accepts any folder                                                                         | `media:edit_own` or `media:edit_any` | `media:write` |
 
 New error codes are `FOLDER_CYCLE` (409) and `FOLDER_TOO_DEEP` (409). A sibling clash stays `CONFLICT` (409), and a missing folder or parent `NOT_FOUND` (404).
 
 ### MCP tools
 
-The tools are those of [#4937](https://github.com/emdash-cms/emdash/pull/4937): reads need `media:read`, folder writes need `media:write` and the Editor role, `media_folder_delete` is annotated destructive, and `"unfiled"` means the Main library. This RFC adds:
+The tools are those of [#4937](https://github.com/emdash-cms/emdash/pull/4937), with its rules:
 
-| Tool                  | Addition                                                                            |
-| --------------------- | ----------------------------------------------------------------------------------- |
-| `media_folder_list`   | `parentId?` (`"root"` or an ID); items add `parentId`, counts and, with `q`, `path` |
-| `media_folder_get`    | adds `parentId`, counts and `path`                                                  |
-| `media_folder_create` | `parentId?`                                                                         |
-| `media_folder_update` | `parentId?`, alone or with `name`; `null` moves to the top level                    |
-| `media_folder_delete` | moves the folder's contents to its parent                                           |
-| `media_list`          | `includeSubfolders?` with `folderId`                                                |
-| `media_upload`        | `folderId?`; skips deduplication when set to a folder                               |
+- Reads need `media:read`. Folder writes need `media:write` and the Editor role.
+- `media_folder_list` and `media_folder_get` are annotated read-only, `media_folder_create` and `media_folder_update` neither read-only nor destructive, and `media_folder_delete` destructive. `media_folder_create` isn't idempotent.
+- `"unfiled"` means the Main library. `media_list` takes `folderId` as `"unfiled"` or an ID and rejects null, and `media_update` takes null or `"unfiled"` to move an item to the Main library.
+
+Folder writes follow the same split: `parentId: null` puts a folder at the top level, and only `media_folder_list` accepts `"root"`, so a write given `"root"` fails with `VALIDATION_ERROR`. Create and update return the folder as `media_folder_get` does, and delete returns `{ deleted: true }`. This RFC adds:
+
+| Tool                  | Addition                                                                                                                |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `media_folder_list`   | `parentId?` (`"root"` or an ID); items add `parentId`, counts and, with `q`, `path`                                     |
+| `media_folder_get`    | adds `parentId`, counts and `path`                                                                                      |
+| `media_folder_create` | `parentId?`                                                                                                             |
+| `media_folder_update` | `parentId?`, alone or with `name`; `null` moves to the top level                                                        |
+| `media_folder_delete` | moves the folder's media and child folders to its parent, and its description says so; `CONFLICT` on a child-name clash |
+| `media_list`          | `includeSubfolders?` with `folderId`, including `"unfiled"`                                                             |
+| `media_upload`        | `folderId?`; skips deduplication when set to a folder                                                                   |
 
 ### Plugin API
 
@@ -238,7 +251,7 @@ interface MediaFolder {
 	parentId: string | null;
 	folderCount: number;
 	mediaCount: number;
-	path?: { id: string; name: string }[]; // from get(), and from list() with q
+	path?: { id: string; name: string }[]; // from get(), create(), update() and ensure(), and from list() with q
 }
 
 interface MediaFolderAccess {
