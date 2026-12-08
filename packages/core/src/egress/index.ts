@@ -6,6 +6,7 @@ export {
 	DEFAULT_MAX_RESPONSE_BYTES,
 	DEFAULT_TIMEOUT_MS,
 	hostFetch,
+	markDevServer,
 	PUBLIC_HOSTS,
 	publicHosts,
 } from "./host-fetch.js";

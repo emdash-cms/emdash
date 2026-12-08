@@ -315,6 +315,11 @@
 							{
 								"name": "emdash/internal/egress/testing",
 								"message": "Test hooks replace the transport for the whole process."
+							},
+							{
+								"name": "emdash/internal/egress",
+								"importNames": ["markDevServer"],
+								"message": "Call only behind import.meta.env.DEV && devServer."
 							}
 						],
 						"patterns": [
@@ -335,6 +340,11 @@
 								"group": ["**/egress/host-fetch.js"],
 								"importNames": ["fetchResolvedTarget"],
 								"message": "Use hostFetch with a host policy."
+							},
+							{
+								"group": ["**/egress/host-fetch.js"],
+								"importNames": ["markDevServer"],
+								"message": "Call only behind import.meta.env.DEV && devServer."
 							}
 						]
 					}

@@ -96,6 +96,7 @@ import type {
 	ContentItem as ContentItemInternal,
 	ContentDateField,
 } from "./database/repositories/types.js";
+// oxlint-disable-next-line no-restricted-imports -- marks astro dev, guarded in create()
 import { markDevServer } from "./egress/host-fetch.js";
 import type { ImageValue } from "./fields/types.js";
 import { getI18nConfig, resolveContentCreateLocale } from "./i18n/config.js";

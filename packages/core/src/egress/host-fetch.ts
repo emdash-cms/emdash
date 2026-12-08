@@ -103,7 +103,10 @@ export function isHostAllowed(host: string, allowedHosts: readonly string[]): bo
 
 const DEV_SERVER = Symbol.for("emdash.egress.devServer");
 
-/** Called by the runtime when it runs under `astro dev`, never in built output. */
+/**
+ * Lets `devLoopback` policies reach loopback hosts. Call only behind
+ * `import.meta.env.DEV && devServer`, so built output never calls it.
+ */
 export function markDevServer(): void {
 	Reflect.set(globalThis, DEV_SERVER, true);
 }
