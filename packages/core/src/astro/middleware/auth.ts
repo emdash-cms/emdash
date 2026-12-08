@@ -46,6 +46,7 @@ import { getRegistryConfigInput } from "../../registry/config.js";
 import { resolveSessionUser } from "../session-user.js";
 import type { EmDashHandlers } from "../types.js";
 import { buildEmDashCsp, getConfiguredStorageEndpoint } from "./csp.js";
+import { applyEmDashContentSecurityPolicy } from "./response-headers.js";
 
 declare global {
 	namespace App {
@@ -279,8 +280,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		}
 		const response = await next();
 		if (!(import.meta.env.DEV && devServer)) {
-			response.headers.set(
-				"Content-Security-Policy",
+			applyEmDashContentSecurityPolicy(
+				response.headers,
 				buildEmDashCsp(
 					getRegistryConfigInput(context.locals.emdash?.config.registry),
 					getConfiguredStorageEndpoint(
@@ -367,8 +368,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 		const response = await next();
 		if (!(import.meta.env.DEV && devServer)) {
-			response.headers.set(
-				"Content-Security-Policy",
+			applyEmDashContentSecurityPolicy(
+				response.headers,
 				buildEmDashCsp(
 					getRegistryConfigInput(context.locals.emdash?.config.registry),
 					getConfiguredStorageEndpoint(
@@ -385,8 +386,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	// Set strict CSP on all /_emdash responses, except under `astro dev`
 	if (!(import.meta.env.DEV && devServer)) {
-		response.headers.set(
-			"Content-Security-Policy",
+		applyEmDashContentSecurityPolicy(
+			response.headers,
 			buildEmDashCsp(
 				getRegistryConfigInput(context.locals.emdash?.config.registry),
 				getConfiguredStorageEndpoint(
