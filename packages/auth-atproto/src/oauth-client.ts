@@ -38,10 +38,17 @@ import {
 	type StoredSession,
 	type StoredState,
 } from "@atcute/oauth-node-client";
+import { configuredOrigin, createGuardedFetch, PUBLIC_HOSTS } from "emdash/internal/egress";
 
 import { createDbStore } from "./db-store.js";
 
 type Did = `did:${string}:${string}`;
+
+const DOH_URL = "https://cloudflare-dns.com/dns-query";
+const PLC_DIRECTORY_URL = "https://plc.directory";
+const dohFetch = createGuardedFetch(configuredOrigin(DOH_URL));
+const plcFetch = createGuardedFetch(configuredOrigin(PLC_DIRECTORY_URL));
+const publicFetch = createGuardedFetch(PUBLIC_HOSTS);
 
 interface StorageCollectionLike<T = unknown> {
 	get(id: string): Promise<T | null>;
@@ -94,14 +101,14 @@ export async function getAtprotoOAuthClient(
 	const actorResolver = new LocalActorResolver({
 		handleResolver: new CompositeHandleResolver({
 			methods: {
-				dns: new DohJsonHandleResolver({ dohUrl: "https://cloudflare-dns.com/dns-query" }),
-				http: new WellKnownHandleResolver(),
+				dns: new DohJsonHandleResolver({ dohUrl: DOH_URL, fetch: dohFetch }),
+				http: new WellKnownHandleResolver({ fetch: publicFetch }),
 			},
 		}),
 		didDocumentResolver: new CompositeDidDocumentResolver({
 			methods: {
-				plc: new PlcDidDocumentResolver(),
-				web: new WebDidDocumentResolver(),
+				plc: new PlcDidDocumentResolver({ apiUrl: PLC_DIRECTORY_URL, fetch: plcFetch }),
+				web: new WebDidDocumentResolver({ fetch: publicFetch }),
 			},
 		}),
 	});
@@ -138,6 +145,7 @@ export async function getAtprotoOAuthClient(
 			},
 			stores,
 			actorResolver,
+			fetch: publicFetch,
 		});
 	}
 
@@ -152,6 +160,7 @@ export async function getAtprotoOAuthClient(
 		},
 		stores,
 		actorResolver,
+		fetch: publicFetch,
 	});
 }
 

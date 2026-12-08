@@ -1,3 +1,4 @@
+import { configuredOrigin, createGuardedFetch } from "emdash/internal/egress";
 import { parseApiResponse, type PublicPluginApiRouteHandler } from "emdash/plugin-utils";
 
 import type { FormDefinition } from "./types.js";
@@ -161,7 +162,7 @@ export async function loadPublicFormDefinition({
 	formId,
 	baseUrl,
 	handlePublicPluginApiRoute,
-	fetch: fetchImpl = fetch,
+	fetch: fetchImpl = createGuardedFetch(configuredOrigin(baseUrl)),
 }: LoadPublicFormDefinitionOptions): Promise<PublicFormDefinition | null> {
 	if (handlePublicPluginApiRoute) {
 		try {
