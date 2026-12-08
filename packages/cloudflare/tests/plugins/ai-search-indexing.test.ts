@@ -1161,3 +1161,28 @@ describe("ai-search instance creation", () => {
 		expect(createConfigs).toHaveLength(1);
 	});
 });
+
+describe("ai-search snippet request body", () => {
+	it("refuses a chunked body over 10 MiB without reading all of it", async () => {
+		const total = 64 * 1024 * 1024;
+		let sent = 0;
+		const request = new Request("https://example.com/api/ai-search/search", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: new ReadableStream<Uint8Array>({
+				pull(controller) {
+					if (sent >= total) return controller.close();
+					controller.enqueue(new Uint8Array(64 * 1024).fill(0x20));
+					sent += 64 * 1024;
+				},
+			}),
+			duplex: "half",
+		} as RequestInit);
+
+		const response = await handleAISearchSnippetRequest(request, snippetOptions(makeContext()));
+
+		expect(response.status).toBe(413);
+		expect(await response.json()).toMatchObject({ error: { code: "PAYLOAD_TOO_LARGE" } });
+		expect(sent).toBeLessThan(total);
+	});
+});
