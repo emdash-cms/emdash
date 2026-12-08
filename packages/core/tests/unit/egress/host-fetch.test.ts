@@ -3,9 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	configuredOrigin,
 	createGuardedFetch,
+	fetchResolvedTarget,
 	hostFetch,
-	pluginHosts,
+	markDevServer,
 	PUBLIC_HOSTS,
+	publicHosts,
 	type HostFetchPolicy,
 } from "../../../src/egress/host-fetch.js";
 import {
@@ -13,7 +15,7 @@ import {
 	type HostTransport,
 	type HostTransportRequest,
 } from "../../../src/egress/transport.js";
-import { setDefaultDnsResolver } from "../../../src/egress/validate.js";
+import { setDefaultDnsResolver, systemDnsResolver } from "../../../src/egress/validate.js";
 import { ssrfSafeFetch } from "../../../src/security/ssrf.js";
 
 const DNS: Record<string, string[]> = {
@@ -116,32 +118,22 @@ describe("hostFetch policies", () => {
 			url: "http://s3.example.com/",
 			refused: "is not a configured origin",
 		},
+		{ policy: PUBLIC_HOSTS, url: "http://127.1/", refused: "non-public IP addresses" },
+		{ policy: PUBLIC_HOSTS, url: "http://0x7f000001/", refused: "non-public IP addresses" },
+		{ policy: PUBLIC_HOSTS, url: "http://017700000001/", refused: "non-public IP addresses" },
+		{ policy: PUBLIC_HOSTS, url: "http://2130706433/", refused: "non-public IP addresses" },
+		{ policy: PUBLIC_HOSTS, url: "http://0/", refused: "non-public IP addresses" },
+		{ policy: PUBLIC_HOSTS, url: "http://ｌｏｃａｌｈｏｓｔ/", refused: "internal hosts" },
+		{ policy: PUBLIC_HOSTS, url: "http://App.LocalHost./", refused: "internal hosts" },
 		{
-			policy: pluginHosts(["api.example.com"]),
-			url: "https://api.example.com/v1",
-			addresses: ["93.184.216.35"],
-		},
-		{
-			policy: pluginHosts(["*.example.com"]),
-			url: "https://example.com/",
-			addresses: ["93.184.216.34"],
-		},
-		{
-			policy: pluginHosts(["api.example.com"]),
-			url: "https://other.example.com/",
-			refused: 'Host "other.example.com" is not an allowed host',
-		},
-		{ policy: pluginHosts([]), url: "https://example.com/", refused: "is not an allowed host" },
-		{ policy: pluginHosts(["localhost"]), url: "http://localhost/", refused: "internal hosts" },
-		{
-			policy: pluginHosts(["*.localhost"]),
-			url: "http://App.LocalHost./",
+			policy: publicHosts({ devLoopback: true }),
+			url: "http://localhost:2583/",
 			refused: "internal hosts",
 		},
 		{
-			policy: pluginHosts(["rebind.example"]),
-			url: "https://rebind.example/",
-			refused: "non-public IP address",
+			policy: publicHosts({ dns: "system" }),
+			url: "https://example.com/",
+			addresses: ["93.184.216.34"],
 		},
 	];
 
@@ -167,12 +159,31 @@ describe("hostFetch policies", () => {
 		}
 	});
 
-	it("checks plugin hosts before resolving them", async () => {
-		const { transport } = routedTransport({});
-		await expect(
-			hostFetch("https://other.example.com/", pluginHosts(["api.example.com"]), { transport }),
-		).rejects.toThrow("not an allowed host");
-		expect(resolver).not.toHaveBeenCalled();
+	describe("under astro dev", () => {
+		beforeEach(() => markDevServer());
+		afterEach(() => {
+			Reflect.deleteProperty(globalThis, Symbol.for("emdash.egress.devServer"));
+		});
+
+		it.each(["http://localhost:2583/", "http://127.0.0.1:2583/", "http://[::1]:2583/"])(
+			"allows loopback %s only where the policy asks for it",
+			async (url) => {
+				const { transport } = routedTransport({});
+				await expect(hostFetch(url, PUBLIC_HOSTS, { transport })).rejects.toThrow(
+					/internal hosts|non-public IP addresses/,
+				);
+				const response = await hostFetch(url, publicHosts({ devLoopback: true }), { transport });
+				expect(response.ok).toBe(true);
+				expect(configuredFetch).toHaveBeenCalledOnce();
+			},
+		);
+
+		it("still refuses private addresses that are not loopback", async () => {
+			const { transport } = routedTransport({});
+			await expect(
+				hostFetch("http://10.0.0.1/", publicHosts({ devLoopback: true }), { transport }),
+			).rejects.toThrow("non-public IP addresses");
+		});
 	});
 });
 
@@ -214,16 +225,6 @@ describe("hostFetch redirects", () => {
 			hostFetch("http://localhost:9000/a", configuredOrigin("http://localhost:9000")),
 		).rejects.toThrow("leaves the configured origin");
 		expect(configuredFetch).toHaveBeenCalledOnce();
-	});
-
-	it("refuses a plugin redirect to an undeclared host", async () => {
-		const { transport, calls } = routedTransport({
-			"https://api.example.com/": redirect("https://other.example.com/"),
-		});
-		await expect(
-			hostFetch("https://api.example.com/", pluginHosts(["api.example.com"]), { transport }),
-		).rejects.toThrow("not an allowed host");
-		expect(calls).toHaveLength(1);
 	});
 
 	it("refuses an http: hop when httpsOnly is set", async () => {
@@ -362,6 +363,53 @@ describe("hostFetch limits", () => {
 		expect(await response.text()).toBe("0123");
 	});
 
+	it("lets a reader see one byte past the cap, then errors", async () => {
+		const { transport } = routedTransport({
+			"https://example.com/": () => new Response("0123456789"),
+		});
+		const response = await hostFetch("https://example.com/", PUBLIC_HOSTS, {
+			transport,
+			maxResponseBytes: 4,
+		});
+		const reader = response.body!.getReader();
+		let seen = 0;
+		await expect(
+			(async () => {
+				for (;;) {
+					const { done, value } = await reader.read();
+					if (done) return;
+					seen += value.byteLength;
+				}
+			})(),
+		).rejects.toThrow("exceeds its byte limit");
+		expect(seen).toBe(5);
+	});
+
+	it("refuses a transport result that is not a Response", async () => {
+		const transport: HostTransport = {
+			async fetch(input) {
+				return {
+					response: { status: 200, headers: new Headers() } as unknown as Response,
+					connectedAddress: input.allowedAddresses[0] ?? null,
+				};
+			},
+		};
+		await expect(
+			hostFetch("https://example.com/", PUBLIC_HOSTS, { transport }),
+		).rejects.toBeInstanceOf(TypeError);
+	});
+
+	it("passes runtime-specific request options to the Fetch API", async () => {
+		await hostFetch("http://localhost:9000/", configuredOrigin("http://localhost:9000"), {
+			cf: { cacheTtl: 60 },
+			cache: "no-store",
+		} as RequestInit);
+		expect(configuredFetch).toHaveBeenCalledWith(
+			"http://localhost:9000/",
+			expect.objectContaining({ cf: { cacheTtl: 60 }, cache: "no-store", redirect: "manual" }),
+		);
+	});
+
 	it("limits configured-origin responses too", async () => {
 		configuredFetch.mockResolvedValueOnce(new Response("0123456789"));
 		const response = await hostFetch(
@@ -432,6 +480,105 @@ describe("hostFetch limits", () => {
 			"connected outside the validated address set",
 		);
 		expect(cancel).toHaveBeenCalledOnce();
+	});
+
+	it("matches the connected address however the IPv6 form is written", async () => {
+		setDefaultDnsResolver(async () => ["2606:4700:0000:0000:0000:0000:6810:84E5"]);
+		const transport: HostTransport = {
+			async fetch() {
+				return { response: new Response("ok"), connectedAddress: "2606:4700::6810:84e5" };
+			},
+		};
+		const response = await hostFetch("https://example.com/", PUBLIC_HOSTS, { transport });
+		expect(await response.text()).toBe("ok");
+	});
+});
+
+describe("DNS source", () => {
+	beforeEach(() => setDefaultDnsResolver(null));
+
+	it("asks DNS over HTTPS by default", async () => {
+		configuredFetch
+			.mockImplementationOnce(async () => Response.json({ Status: 3 }))
+			.mockImplementationOnce(async () => Response.json({ Status: 3 }));
+		await expect(hostFetch("https://nowhere.invalid/", PUBLIC_HOSTS)).rejects.toThrow(
+			"resolved to no addresses",
+		);
+		expect(configuredFetch.mock.calls.map(([url]) => String(url))).toEqual([
+			expect.stringContaining("https://cloudflare-dns.com/dns-query?name=nowhere.invalid"),
+			expect.stringContaining("https://cloudflare-dns.com/dns-query?name=nowhere.invalid"),
+		]);
+	});
+
+	it("asks the operating system where the policy says so", async () => {
+		await expect(
+			hostFetch("https://nowhere.invalid/", publicHosts({ dns: "system" })),
+		).rejects.toThrow("resolved to no addresses");
+		expect(configuredFetch).not.toHaveBeenCalled();
+	});
+
+	it("returns every address the system resolver knows", async () => {
+		expect(await systemDnsResolver("localhost")).toContain("127.0.0.1");
+		expect(await systemDnsResolver("nowhere.invalid")).toEqual([]);
+	});
+});
+
+describe("fetchResolvedTarget", () => {
+	it("dispatches only to a target the validator returned", async () => {
+		await expect(
+			fetchResolvedTarget({ url: new URL("http://127.0.0.1/"), addresses: ["127.0.0.1"] }),
+		).rejects.toThrow("Outbound target was not validated");
+	});
+});
+
+describe("hostFetch through a forward proxy", () => {
+	const dispatcherKey = Symbol.for("undici.globalDispatcher.1");
+	let previousDispatcher: unknown;
+
+	beforeEach(() => {
+		previousDispatcher = Reflect.get(globalThis, dispatcherKey);
+		class ProxyAgent {
+			readonly proxy = true;
+		}
+		Reflect.set(globalThis, dispatcherKey, new ProxyAgent());
+	});
+	afterEach(() => {
+		Reflect.set(globalThis, dispatcherKey, previousDispatcher);
+	});
+
+	it("sends address-checked requests through the runtime's fetch", async () => {
+		const response = await hostFetch("https://example.com/", PUBLIC_HOSTS);
+		expect(await response.text()).toBe("configured");
+		expect(resolver).toHaveBeenCalledWith("example.com");
+		expect(configuredFetch).toHaveBeenCalledOnce();
+	});
+
+	it("still checks the DNS answer before the request", async () => {
+		await expect(hostFetch("https://rebind.example/", PUBLIC_HOSTS)).rejects.toThrow(
+			"non-public IP address",
+		);
+		expect(configuredFetch).not.toHaveBeenCalled();
+	});
+
+	it("checks only the name where the system resolver would answer", async () => {
+		const policy = publicHosts({ dns: "system" });
+		const response = await hostFetch("https://example.com/", policy);
+		expect(response.ok).toBe(true);
+		expect(resolver).not.toHaveBeenCalled();
+		await expect(hostFetch("http://localhost/", policy)).rejects.toThrow("internal hosts");
+		await expect(hostFetch("http://10.0.0.1/", policy)).rejects.toThrow("non-public IP addresses");
+	});
+
+	it("does not treat Node's default dispatcher as a proxy", async () => {
+		class Agent {
+			readonly proxy = false;
+		}
+		Reflect.set(globalThis, dispatcherKey, new Agent());
+		const { transport, calls } = routedTransport({});
+		setDefaultHostTransport(transport);
+		await hostFetch("https://example.com/", PUBLIC_HOSTS);
+		expect(calls).toHaveLength(1);
+		expect(configuredFetch).not.toHaveBeenCalled();
 	});
 });
 

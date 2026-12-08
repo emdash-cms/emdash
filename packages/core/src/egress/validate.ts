@@ -3,6 +3,7 @@
  */
 
 import { classifyHost, isIpLiteral } from "./address.js";
+import { isCloudflareWorkersRuntime } from "./transport.js";
 
 const IPV6_BRACKET_PATTERN = /^\[|\]$/g;
 const ALLOWED_SCHEMES = new Set(["http:", "https:"]);
@@ -167,6 +168,52 @@ export interface ResolvedExternalUrlTarget {
 }
 
 /**
+ * Which resolver answers for a hostname: DNS over HTTPS through Cloudflare,
+ * or the operating system's resolver. Workers have no system resolver and
+ * always use DNS over HTTPS.
+ */
+export type DnsSource = "doh" | "system";
+
+const NOT_FOUND_CODES = new Set(["ENOTFOUND", "ENODATA"]);
+
+/** Every A and AAAA address the operating system's resolver returns. */
+export const systemDnsResolver: DnsResolver = async (hostname) => {
+	const { lookup } = await import("node:dns/promises");
+	try {
+		const answers = await lookup(hostname, { all: true, verbatim: true });
+		return answers.map((answer) => answer.address);
+	} catch (error) {
+		const code = error instanceof Error && "code" in error ? error.code : undefined;
+		if (typeof code === "string" && NOT_FOUND_CODES.has(code)) return [];
+		throw error;
+	}
+};
+
+function selectResolver(options?: { resolver?: DnsResolver; dns?: DnsSource }): DnsResolver {
+	if (options?.resolver) return options.resolver;
+	if (defaultResolver) return defaultResolver;
+	if (options?.dns === "system" && !isCloudflareWorkersRuntime()) return systemDnsResolver;
+	return cloudflareDohResolver;
+}
+
+const VALIDATED_TARGETS = Symbol.for("emdash.egress.validatedTargets");
+
+function validatedTargetSet(): WeakSet<ResolvedExternalUrlTarget> {
+	let set: unknown = Reflect.get(globalThis, VALIDATED_TARGETS);
+	if (!(set instanceof WeakSet)) {
+		set = new WeakSet<ResolvedExternalUrlTarget>();
+		Reflect.set(globalThis, VALIDATED_TARGETS, set);
+	}
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- only this module adds to the set
+	return set as WeakSet<ResolvedExternalUrlTarget>;
+}
+
+/** Whether a target came from `resolveAndValidateExternalUrlTarget`. */
+export function isValidatedTarget(target: ResolvedExternalUrlTarget): boolean {
+	return validatedTargetSet().has(target);
+}
+
+/**
  * Validate a URL and return the public addresses approved for the
  * connection. Every address the hostname resolves to must be public.
  *
@@ -176,16 +223,18 @@ export interface ResolvedExternalUrlTarget {
  */
 export async function resolveAndValidateExternalUrlTarget(
 	url: string | URL,
-	options?: { resolver?: DnsResolver },
+	options?: { resolver?: DnsResolver; dns?: DnsSource },
 ): Promise<ResolvedExternalUrlTarget> {
 	const parsed = validateExternalUrl(url);
 	const hostname = parsed.hostname.replace(IPV6_BRACKET_PATTERN, "");
 
 	if (isIpLiteral(hostname)) {
-		return { url: parsed, addresses: [hostname] };
+		const target = { url: parsed, addresses: [hostname] };
+		validatedTargetSet().add(target);
+		return target;
 	}
 
-	const resolver = options?.resolver ?? defaultResolver ?? cloudflareDohResolver;
+	const resolver = selectResolver(options);
 
 	let addresses: string[];
 	try {
@@ -209,7 +258,9 @@ export async function resolveAndValidateExternalUrlTarget(
 		}
 	}
 
-	return { url: parsed, addresses };
+	const target = { url: parsed, addresses };
+	validatedTargetSet().add(target);
+	return target;
 }
 
 /** Validate a URL and its DNS answer. See `resolveAndValidateExternalUrlTarget`. */

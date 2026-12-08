@@ -4,29 +4,42 @@
  * every request gets the same redirect, size, and time rules.
  *
  * On Node.js, a request to a public host connects only to the addresses that
- * passed validation, on every redirect hop, and the connected address is
- * checked against them. On Cloudflare Workers the platform resolves names
- * itself and does not report the peer address: the host validates the DNS
- * answer and every redirect target, but cannot bind the connection to the
- * validated address.
+ * passed validation, on every redirect hop, and the connected socket's peer
+ * address is checked against them. On Cloudflare Workers the platform
+ * resolves names itself and does not report the peer address: the host
+ * validates the DNS answer and every redirect target, but cannot bind the
+ * connection to the validated address. When Node.js is configured to send
+ * `fetch` through a forward proxy, requests go through the proxy, which
+ * resolves the name itself, so the address check before each hop is all
+ * that applies, as for Workers.
  */
 
+import { isLoopbackHost } from "./address.js";
 import {
-	getDefaultHostTransport,
 	createFetchHostTransport,
+	type FetchPassthroughInit,
+	getDefaultHostTransport,
 	type HostTransport,
+	isOutboundProxyConfigured,
 } from "./transport.js";
 import {
 	type DnsResolver,
+	type DnsSource,
+	isValidatedTarget,
 	parseHttpUrl,
 	resolveAndValidateExternalUrlTarget,
 	type ResolvedExternalUrlTarget,
 	SsrfError,
+	validateExternalUrl,
 } from "./validate.js";
 
 /** Any public internet host. Non-public addresses and names are refused. */
 export interface PublicHostPolicy {
 	readonly kind: "public";
+	/** Resolver for the address check. Defaults to DNS over HTTPS. */
+	readonly dns: DnsSource;
+	/** Also allow loopback hosts while running under `astro dev`. */
+	readonly devLoopback: boolean;
 }
 
 /**
@@ -39,15 +52,19 @@ export interface ConfiguredOriginPolicy {
 	readonly allows: (url: URL) => boolean;
 }
 
-/** A request made for a sandboxed plugin: public hosts it declared. */
-export interface PluginHostPolicy {
-	readonly kind: "plugin";
-	readonly allowedHosts: readonly string[];
+export type HostFetchPolicy = PublicHostPolicy | ConfiguredOriginPolicy;
+
+export function publicHosts(
+	options: { dns?: DnsSource; devLoopback?: boolean } = {},
+): PublicHostPolicy {
+	return Object.freeze({
+		kind: "public",
+		dns: options.dns ?? "doh",
+		devLoopback: options.devLoopback ?? false,
+	});
 }
 
-export type HostFetchPolicy = PublicHostPolicy | ConfiguredOriginPolicy | PluginHostPolicy;
-
-export const PUBLIC_HOSTS: PublicHostPolicy = Object.freeze({ kind: "public" });
+export const PUBLIC_HOSTS: PublicHostPolicy = publicHosts();
 
 /** Allow exactly the origins of the given URLs. */
 export function configuredOrigin(...urls: Array<string | URL>): ConfiguredOriginPolicy {
@@ -58,10 +75,6 @@ export function configuredOrigin(...urls: Array<string | URL>): ConfiguredOrigin
 /** Allow URLs an operator-configured rule accepts, such as image remote patterns. */
 export function configuredUrls(allows: (url: URL) => boolean): ConfiguredOriginPolicy {
 	return { kind: "configured-origin", allows };
-}
-
-export function pluginHosts(allowedHosts: readonly string[]): PluginHostPolicy {
-	return { kind: "plugin", allowedHosts };
 }
 
 function stripTrailingDots(value: string): string {
@@ -86,6 +99,17 @@ export function isHostAllowed(host: string, allowedHosts: readonly string[]): bo
 		}
 		return normalizedHost === normalizedPattern;
 	});
+}
+
+const DEV_SERVER = Symbol.for("emdash.egress.devServer");
+
+/** Called by the runtime when it runs under `astro dev`, never in built output. */
+export function markDevServer(): void {
+	Reflect.set(globalThis, DEV_SERVER, true);
+}
+
+function isDevServer(): boolean {
+	return Reflect.get(globalThis, DEV_SERVER) === true;
 }
 
 /** Redirects followed when the caller sets no limit; the Fetch standard's limit. */
@@ -123,42 +147,50 @@ export interface HostFetchOptions extends Omit<RequestInit, "redirect" | "signal
 	transport?: HostTransport;
 }
 
-const configuredOriginTransport = createFetchHostTransport();
+const fetchTransport = createFetchHostTransport();
 
 interface ApprovedHop {
 	url: URL;
-	/** Null when the policy does not restrict addresses. */
+	/** Null when the connection is not bound to checked addresses. */
 	addresses: readonly string[] | null;
 }
 
 async function approveHop(
 	url: URL,
 	policy: HostFetchPolicy,
-	options: { httpsOnly: boolean; resolver?: DnsResolver; redirected: boolean },
+	options: {
+		httpsOnly: boolean;
+		resolver?: DnsResolver;
+		redirected: boolean;
+		proxied: boolean;
+	},
 ): Promise<ApprovedHop> {
 	const parsed = parseHttpUrl(url);
 	if (options.httpsOnly && parsed.protocol !== "https:") {
 		throw new SsrfError("Only HTTPS URLs are allowed");
 	}
-	switch (policy.kind) {
-		case "configured-origin":
-			if (!policy.allows(parsed)) {
-				throw new SsrfError(
-					options.redirected
-						? `Redirect to ${parsed.origin} leaves the configured origin`
-						: `${parsed.origin} is not a configured origin`,
-				);
-			}
-			return { url: parsed, addresses: null };
-		case "plugin":
-			if (!isHostAllowed(parsed.hostname, policy.allowedHosts)) {
-				throw new SsrfError(`Host "${parsed.hostname}" is not an allowed host`);
-			}
-			break;
-		case "public":
-			break;
+	if (policy.kind === "configured-origin") {
+		if (!policy.allows(parsed)) {
+			throw new SsrfError(
+				options.redirected
+					? `Redirect to ${parsed.origin} leaves the configured origin`
+					: `${parsed.origin} is not a configured origin`,
+			);
+		}
+		return { url: parsed, addresses: null };
 	}
-	const target = await resolveAndValidateExternalUrlTarget(parsed, { resolver: options.resolver });
+	if (policy.devLoopback && isDevServer() && isLoopbackHost(parsed.hostname)) {
+		return { url: parsed, addresses: null };
+	}
+	// Through a proxy the system resolver's answer says nothing about where the
+	// proxy connects, so only the name itself is checked.
+	if (options.proxied && policy.dns === "system" && !options.resolver) {
+		return { url: validateExternalUrl(parsed), addresses: null };
+	}
+	const target = await resolveAndValidateExternalUrlTarget(parsed, {
+		resolver: options.resolver,
+		dns: policy.dns,
+	});
 	return { url: target.url, addresses: target.addresses };
 }
 
@@ -167,15 +199,25 @@ interface HopRequest {
 	headers: HeadersInit | undefined;
 	body: BodyInit | null | undefined;
 	signal: AbortSignal | undefined;
+	init: FetchPassthroughInit;
 	maxResponseBytes: number;
 	label: string;
 	transport?: HostTransport;
 }
 
+function canonicalAddress(address: string): string {
+	if (!address.includes(":")) return address;
+	try {
+		return new URL(`http://[${address}]/`).hostname.slice(1, -1);
+	} catch {
+		return address;
+	}
+}
+
 async function dispatchHop(hop: ApprovedHop, request: HopRequest): Promise<Response> {
 	const transport =
 		hop.addresses === null
-			? configuredOriginTransport
+			? fetchTransport
 			: (request.transport ?? (await getDefaultHostTransport()));
 	const result = await transport.fetch({
 		url: hop.url,
@@ -185,11 +227,12 @@ async function dispatchHop(hop: ApprovedHop, request: HopRequest): Promise<Respo
 		allowedAddresses: hop.addresses ?? [],
 		signal: request.signal,
 		maxResponseBytes: request.maxResponseBytes,
+		init: request.init,
 	});
 	if (
 		hop.addresses !== null &&
 		result.connectedAddress !== null &&
-		!hop.addresses.includes(result.connectedAddress)
+		!hop.addresses.map(canonicalAddress).includes(canonicalAddress(result.connectedAddress))
 	) {
 		await result.response.body?.cancel().catch(() => undefined);
 		throw new SsrfError(`${request.label} transport connected outside the validated address set`);
@@ -214,9 +257,9 @@ function readOrAbort(
 }
 
 /**
- * Enforce the byte cap and the deadline on a response body. The chunk that
- * crosses the cap is still delivered, so a reader that counts bytes itself
- * can report the overflow; the next read errors.
+ * Enforce the byte cap and the deadline on a response body. A reader sees at
+ * most one byte past the cap, so one that counts bytes itself can report the
+ * overflow, and the next read errors.
  */
 function limitBody(
 	body: ReadableStream<Uint8Array>,
@@ -249,8 +292,11 @@ function limitBody(
 					controller.close();
 					return;
 				}
-				received += result.value.byteLength;
-				controller.enqueue(result.value);
+				const allowed = maxBytes + 1 - received;
+				const chunk =
+					result.value.byteLength > allowed ? result.value.subarray(0, allowed) : result.value;
+				received += chunk.byteLength;
+				controller.enqueue(chunk);
 			},
 			cancel(reason) {
 				return reader.cancel(reason);
@@ -266,8 +312,9 @@ function finalizeResponse(
 	redirected: boolean,
 	request: HopRequest,
 ): Response {
-	// A transport stand-in that is not a Response has no stream to limit.
-	if (!(response instanceof Response)) return response;
+	if (!(response instanceof Response)) {
+		throw new TypeError(`${request.label} transport did not return a Response`);
+	}
 	const body =
 		response.body && !NULL_BODY_STATUSES.has(response.status)
 			? limitBody(response.body, request.maxResponseBytes, request.label, request.signal)
@@ -331,12 +378,14 @@ export async function hostFetch(
 		method: initialMethod,
 		headers: initialHeaders,
 		body: initialBody,
+		...init
 	} = options;
 	assertLimit("redirect limit", maxRedirects);
 	assertLimit("response limit", maxResponseBytes);
 	if (timeoutMs !== null) assertLimit("timeout", timeoutMs);
 
 	const signal = deadlineSignal(timeoutMs, callerSignal);
+	const proxied = !transport && isOutboundProxyConfigured();
 	let url = parseHttpUrl(input);
 	let method = initialMethod?.toUpperCase();
 	let headers = initialHeaders;
@@ -349,6 +398,7 @@ export async function hostFetch(
 		headers,
 		body,
 		signal,
+		init,
 		maxResponseBytes,
 		label,
 		transport,
@@ -356,7 +406,12 @@ export async function hostFetch(
 
 	for (let hop = 0; ; hop++) {
 		signal?.throwIfAborted();
-		const approved = await approveHop(url, policy, { httpsOnly, resolver, redirected: hop > 0 });
+		const approved = await approveHop(url, policy, {
+			httpsOnly,
+			resolver,
+			redirected: hop > 0,
+			proxied,
+		});
 		const response = await dispatchHop(approved, { ...request, method, headers, body });
 
 		const location = REDIRECT_STATUSES.has(response.status)
@@ -395,20 +450,25 @@ export async function hostFetch(
 }
 
 /**
- * Dispatch one request to a target whose addresses were already validated,
- * without resolving the name again. The response is returned as received,
- * including a 3xx; the caller handles redirects.
+ * Dispatch one request to a target returned by
+ * `resolveAndValidateExternalUrlTarget`, without resolving the name again.
+ * The response is returned as received, including a 3xx; the caller handles
+ * redirects. For plugin HTTP access, which keeps its own redirect rules.
  */
 export async function fetchResolvedTarget(
 	target: ResolvedExternalUrlTarget,
 	init: Omit<RequestInit, "redirect" | "window"> = {},
 ): Promise<Response> {
-	const signal = deadlineSignal(DEFAULT_TIMEOUT_MS, init.signal);
+	if (!isValidatedTarget(target)) {
+		throw new TypeError("Outbound target was not validated");
+	}
+	const { method, headers, body, signal: callerSignal, ...rest } = init;
 	const request: HopRequest = {
-		method: init.method?.toUpperCase(),
-		headers: init.headers,
-		body: init.body,
-		signal,
+		method: method?.toUpperCase(),
+		headers,
+		body,
+		signal: deadlineSignal(DEFAULT_TIMEOUT_MS, callerSignal),
+		init: rest,
 		maxResponseBytes: DEFAULT_MAX_RESPONSE_BYTES,
 		label: "Outbound",
 	};
@@ -441,14 +501,7 @@ export function createGuardedFetch(
 			url = input;
 			options = {};
 		}
-		const { redirect, signal, method, headers, body } = { ...options, ...init };
-		return hostFetch(url, policy, {
-			...defaults,
-			redirect,
-			signal,
-			method,
-			headers,
-			body,
-		});
+		const { window: _window, ...merged } = { ...options, ...init };
+		return hostFetch(url, policy, { ...defaults, ...merged });
 	};
 }

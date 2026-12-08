@@ -1,14 +1,37 @@
+import { execFile } from "node:child_process";
 import { once } from "node:events";
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
-import type { AddressInfo } from "node:net";
-import { gzipSync } from "node:zlib";
+import {
+	createServer,
+	request as httpRequest,
+	type IncomingMessage,
+	type Server,
+	type ServerResponse,
+} from "node:http";
+import { createServer as createHttpsServer, request as httpsRequest } from "node:https";
+import {
+	createServer as createNetServer,
+	type AddressInfo,
+	type Server as NetServer,
+} from "node:net";
+import type { TLSSocket } from "node:tls";
+import { promisify } from "node:util";
+import { deflateSync, gzipSync } from "node:zlib";
 
 import { afterEach, describe, expect, it } from "vitest";
 
 import { hostFetch, PUBLIC_HOSTS } from "../../../src/egress/host-fetch.js";
-import { createNodeHostTransport } from "../../../src/egress/node-transport.js";
+import {
+	createNodeHostTransport,
+	type NodeRequestFunction,
+} from "../../../src/egress/node-transport.js";
 import type { HostTransport } from "../../../src/egress/transport.js";
 import { setDefaultDnsResolver } from "../../../src/egress/validate.js";
+import { TEST_TLS_CERT, TEST_TLS_HOSTNAME, TEST_TLS_KEY } from "../../utils/tls-fixture.js";
+
+const execFileAsync = promisify(execFile);
+
+const trustTestCertificate: NodeRequestFunction = (options, callback) =>
+	httpsRequest({ ...options, ca: TEST_TLS_CERT }, callback);
 
 interface Seen {
 	host: string | undefined;
@@ -17,7 +40,23 @@ interface Seen {
 	headers: IncomingMessage["headers"];
 }
 
-const servers: Server[] = [];
+const servers: Array<Server | NetServer> = [];
+
+async function listen(server: Server | NetServer, host: string): Promise<number> {
+	servers.push(server);
+	server.listen(0, host);
+	await once(server, "listening");
+	return (server.address() as AddressInfo).port;
+}
+
+/** Listen on a fixed port; false where the host has no such address (no IPv6). */
+async function tryListen(server: Server | NetServer, port: number, host: string): Promise<boolean> {
+	servers.push(server);
+	return new Promise((resolve) => {
+		server.once("error", () => resolve(false));
+		server.listen(port, host, () => resolve(true));
+	});
+}
 
 async function serve(
 	handler: (req: IncomingMessage, res: ServerResponse) => void,
@@ -45,7 +84,7 @@ async function serve(
 afterEach(() => {
 	setDefaultDnsResolver(null);
 	for (const server of servers.splice(0)) {
-		server.closeAllConnections();
+		if ("closeAllConnections" in server) server.closeAllConnections();
 		server.close();
 	}
 });
@@ -155,6 +194,191 @@ describe("Node host transport", () => {
 			cause: expect.objectContaining({ message: "Test response content encoding is unsupported" }),
 		});
 	});
+
+	it("passes through a body with a coding it cannot decode, as fetch does", async () => {
+		const { port } = await serve((_req, res) => {
+			res.writeHead(200, { "Content-Encoding": "gzip, x-custom" });
+			res.end("raw bytes");
+		});
+		const transport = await createNodeHostTransport();
+
+		const result = await transport.fetch({
+			url: new URL(`http://custom.invalid:${port}/`),
+			allowedAddresses: ["127.0.0.1"],
+			maxResponseBytes: 1024,
+		});
+
+		expect(await result.response.text()).toBe("raw bytes");
+	});
+
+	it("undoes several codings in reverse order", async () => {
+		const { port } = await serve((_req, res) => {
+			res.writeHead(200, { "Content-Encoding": "deflate, gzip" });
+			res.end(gzipSync(deflateSync("layered")));
+		});
+		const transport = await createNodeHostTransport();
+
+		const result = await transport.fetch({
+			url: new URL(`http://layered.invalid:${port}/`),
+			allowedAddresses: ["127.0.0.1"],
+			maxResponseBytes: 1024,
+		});
+
+		expect(await result.response.text()).toBe("layered");
+	});
+
+	it("verifies TLS for the URL's hostname while connecting to the pinned address", async () => {
+		const names: (string | false)[] = [];
+		const server = createHttpsServer({ cert: TEST_TLS_CERT, key: TEST_TLS_KEY }, (req, res) => {
+			names.push((req.socket as TLSSocket).servername);
+			res.end(`tls ${req.headers.host}`);
+		});
+		const port = await listen(server, "127.0.0.1");
+		const transport = await createNodeHostTransport({ request: trustTestCertificate });
+
+		const result = await transport.fetch({
+			url: new URL(`https://${TEST_TLS_HOSTNAME}:${port}/`),
+			allowedAddresses: ["127.0.0.1"],
+			maxResponseBytes: 1024,
+		});
+
+		expect(await result.response.text()).toBe(`tls ${TEST_TLS_HOSTNAME}:${port}`);
+		expect(names).toEqual([TEST_TLS_HOSTNAME]);
+		expect(result.connectedAddress).toBe("127.0.0.1");
+	});
+
+	it("refuses a certificate that does not name the URL's hostname", async () => {
+		const server = createHttpsServer({ cert: TEST_TLS_CERT, key: TEST_TLS_KEY }, (_req, res) =>
+			res.end(),
+		);
+		const port = await listen(server, "127.0.0.1");
+		const transport = await createNodeHostTransport({ request: trustTestCertificate });
+
+		await expect(
+			transport.fetch({
+				url: new URL(`https://other.test:${port}/`),
+				allowedAddresses: ["127.0.0.1"],
+				maxResponseBytes: 1024,
+			}),
+		).rejects.toThrow("could not connect to an approved address");
+	});
+
+	it("moves on from an address that never completes the TLS handshake", async () => {
+		const tls = createHttpsServer({ cert: TEST_TLS_CERT, key: TEST_TLS_KEY }, (_req, res) =>
+			res.end("second"),
+		);
+		const port = await listen(tls, "127.0.0.1");
+		const silent = createNetServer((socket) => socket.setTimeout(1000, () => socket.destroy()));
+		if (!(await tryListen(silent, port, "::1"))) return;
+		const transport = await createNodeHostTransport({
+			request: trustTestCertificate,
+			connectTimeoutMs: 200,
+		});
+
+		const started = Date.now();
+		const result = await transport.fetch({
+			url: new URL(`https://${TEST_TLS_HOSTNAME}:${port}/`),
+			allowedAddresses: ["::1", "127.0.0.1"],
+			maxResponseBytes: 1024,
+		});
+
+		expect(await result.response.text()).toBe("second");
+		expect(Date.now() - started).toBeLessThan(5000);
+	});
+
+	it("does not send a request again after a connection fails mid-response", async () => {
+		let received = 0;
+		const healthy = createServer((_req, res) => {
+			received++;
+			res.end("duplicate");
+		});
+		const port = await listen(healthy, "127.0.0.1");
+		const failing = createServer((req, res) => {
+			received++;
+			req.resume();
+			res.writeHead(200, { "Content-Length": "100" });
+			res.write("partial");
+			res.socket?.destroy();
+		});
+		if (!(await tryListen(failing, port, "::1"))) return;
+		const transport = await createNodeHostTransport();
+
+		const result = await transport
+			.fetch({
+				url: new URL(`http://dual.invalid:${port}/orders`),
+				method: "POST",
+				body: '{"order":1}',
+				allowedAddresses: ["::1", "127.0.0.1"],
+				maxResponseBytes: 1024,
+			})
+			.then(
+				(value) => value.response.text(),
+				(error: unknown) => error,
+			);
+
+		expect(result).not.toBe("duplicate");
+		expect(received).toBe(1);
+	});
+
+	it("does not send a request again when the server resets before answering", async () => {
+		let received = 0;
+		const healthy = createServer((_req, res) => {
+			received++;
+			res.end("duplicate");
+		});
+		const port = await listen(healthy, "127.0.0.1");
+		const failing = createServer((req) => {
+			received++;
+			req.resume();
+			req.socket.destroy();
+		});
+		if (!(await tryListen(failing, port, "::1"))) return;
+		const transport = await createNodeHostTransport({ label: "Test" });
+
+		await expect(
+			transport.fetch({
+				url: new URL(`http://dual.invalid:${port}/orders`),
+				method: "POST",
+				body: '{"order":1}',
+				allowedAddresses: ["::1", "127.0.0.1"],
+				maxResponseBytes: 1024,
+			}),
+		).rejects.toThrow("Test transport could not connect to an approved address");
+		expect(received).toBe(1);
+	});
+
+	it("reports the socket's peer address", async () => {
+		const { port } = await serve((_req, res) => res.end());
+		const transport = await createNodeHostTransport({
+			request: (options, callback) => httpRequest({ ...options, lookup: undefined }, callback),
+		});
+
+		const result = await transport.fetch({
+			url: new URL(`http://127.0.0.1:${port}/`),
+			allowedAddresses: ["93.184.216.34"],
+			maxResponseBytes: 1024,
+		});
+
+		expect(result.connectedAddress).toBe("127.0.0.1");
+	});
+});
+
+describe("forward proxy detection", () => {
+	const [major = 0, minor = 0] = process.versions.node.split(".").map(Number);
+	const supportsEnvProxy =
+		major > 24 || (major === 24 && minor >= 5) || (major === 22 && minor >= 21);
+
+	it.skipIf(!supportsEnvProxy)(
+		"sees the dispatcher Node.js installs for NODE_USE_ENV_PROXY",
+		async () => {
+			const script =
+				'const d = globalThis[Symbol.for("undici.globalDispatcher.1")]; process.stdout.write(String(d?.constructor?.name));';
+			const { stdout } = await execFileAsync(process.execPath, ["-e", script], {
+				env: { ...process.env, NODE_USE_ENV_PROXY: "1", HTTPS_PROXY: "http://127.0.0.1:9" },
+			});
+			expect(stdout).toBe("EnvHttpProxyAgent");
+		},
+	);
 });
 
 describe("hostFetch over the Node transport", () => {
@@ -196,6 +420,21 @@ describe("hostFetch over the Node transport", () => {
 
 		expect(await response.text()).toBe(`at b.example.com:${port}`);
 		expect(approved).toEqual([["93.184.216.34"], ["93.184.216.35"]]);
+	});
+
+	it("refuses a redirect to a second host that resolves to a private address", async () => {
+		const { port, seen } = await serve((_req, res) => {
+			res.writeHead(302, { Location: `http://internal.example.com:${port}/admin` }).end();
+		});
+		setDefaultDnsResolver(async (hostname) =>
+			hostname === "a.example.com" ? ["93.184.216.34"] : ["10.0.0.1"],
+		);
+		const { transport } = await loopbackTransport();
+
+		await expect(
+			hostFetch(`http://a.example.com:${port}/start`, PUBLIC_HOSTS, { transport }),
+		).rejects.toThrow("Hostname resolves to a non-public IP address");
+		expect(seen).toHaveLength(1);
 	});
 
 	it("applies the deadline to a body that stalls", async () => {
