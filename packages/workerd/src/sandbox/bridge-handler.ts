@@ -675,8 +675,6 @@ async function dispatch(
 		}
 
 		// ── Taxonomies ──────────────────────────────────────────────────
-		// `taxonomies:read` is a post-rename capability: it has no legacy
-		// alias, so the canonical name is checked directly.
 		case "taxonomy/list":
 			return taxonomyList(db, optionalString(body, "locale"));
 		case "taxonomy/terms":
