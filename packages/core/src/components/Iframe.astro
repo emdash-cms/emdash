@@ -5,6 +5,11 @@
  * Renders a page from another site in a responsive, sandboxed, lazy-loading
  * iframe. Sources that aren't https render nothing.
  */
+// @ts-ignore - virtual module
+import virtualConfig from "virtual:emdash/config";
+
+import { getSiteOrigin } from "../api/site-origin.js";
+
 export interface Props {
 	node: {
 		_type: "iframe";
@@ -91,7 +96,12 @@ const size =
 
 // A page on the site's own origin with both scripts and same-origin access
 // could remove its own sandbox.
-const ownHosts = new Set([Astro.url.host, Astro.site?.host]);
+const ownHosts = new Set([
+	// oxlint-disable-next-line emdash/no-request-origin -- request check: the host this page is served on
+	Astro.url.host,
+	Astro.site?.host,
+	new URL(getSiteOrigin(Astro.url, virtualConfig)).host,
+]);
 const sandbox = SANDBOX.filter(
 	(token) => token !== "allow-same-origin" || !ownHosts.has(src.host),
 ).join(" ");

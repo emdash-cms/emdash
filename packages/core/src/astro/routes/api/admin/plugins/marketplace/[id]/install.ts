@@ -11,6 +11,7 @@ import { requirePerm } from "#api/authorize.js";
 import { apiError, handleError, unwrapResult } from "#api/error.js";
 import { handleMarketplaceInstall, handleMarketplaceUninstall } from "#api/index.js";
 import { isParseError, parseOptionalBody } from "#api/parse.js";
+import { getSiteOrigin } from "#api/site-origin.js";
 import { finalizePluginInstall } from "#plugins/install-finalization.js";
 import { pluginPublicRouteAcknowledgementSchema } from "#plugins/routes.js";
 
@@ -51,7 +52,7 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
 			...emdash.sandboxedPluginEntries.map((p: { id: string }) => p.id),
 		]);
 
-		const siteOrigin = new URL(request.url).origin;
+		const siteOrigin = getSiteOrigin(new URL(request.url), emdash.config);
 
 		const result = await handleMarketplaceInstall(
 			emdash.db,
