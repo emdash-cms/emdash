@@ -200,6 +200,85 @@
 			"rules": {
 				"emdash/no-request-origin": "off"
 			}
+		},
+		{
+			// Server code reaches the network only through hostFetch
+			// (packages/core/src/egress), which applies the host policy,
+			// redirect, size, and time rules. Sibling packages import it from
+			// "emdash/internal/egress".
+			"files": [
+				"packages/core/src/**/*.ts",
+				"packages/cloudflare/src/**/*.ts",
+				"packages/auth/src/**/*.ts",
+				"packages/auth-atproto/src/**/*.ts",
+				"packages/workerd/src/**/*.ts",
+				"packages/plugins/*/src/**/*.ts"
+			],
+			"rules": {
+				"no-restricted-globals": [
+					"error",
+					{
+						"name": "fetch",
+						"message": "Use hostFetch from the egress module (emdash/internal/egress) with a host policy."
+					}
+				],
+				"no-restricted-properties": [
+					"error",
+					{
+						"object": "globalThis",
+						"property": "fetch",
+						"message": "Use hostFetch from the egress module (emdash/internal/egress) with a host policy."
+					},
+					{
+						"object": "self",
+						"property": "fetch",
+						"message": "Use hostFetch from the egress module (emdash/internal/egress) with a host policy."
+					}
+				]
+			}
+		},
+		{
+			"files": [
+				// The egress module is the one place that calls the runtime's fetch.
+				"packages/core/src/egress/**",
+				// Browser code: requests go from the visitor's browser, not the server.
+				"packages/core/src/components/**",
+				"packages/core/src/visual-editing/**",
+				"packages/core/src/plugin-utils.ts",
+				"packages/auth-atproto/src/admin.tsx",
+				"packages/plugins/*/src/client/**",
+				// The EmDash client and CLI run on the user's machine against their own site.
+				"packages/core/src/client/**",
+				"packages/core/src/cli/**",
+				// Tests model the network by replacing fetch.
+				"**/tests/**",
+				"**/*.test.ts"
+			],
+			"rules": {
+				"no-restricted-globals": "off",
+				"no-restricted-properties": "off"
+			}
+		},
+		{
+			// Not yet on hostFetch. Remove an entry when its file moves over.
+			"files": [
+				// @emdash-cms/auth cannot import core (core depends on it). These call the
+				// sign-in provider's fixed token, userinfo, and GitHub email endpoints.
+				"packages/auth/src/oauth/consumer.ts",
+				"packages/auth/src/oauth/providers/github.ts",
+				// Sandbox bridges are being replaced by core's plugin HTTP access, which
+				// already uses hostFetch's pinned transport.
+				"packages/cloudflare/src/sandbox/bridge.ts",
+				"packages/cloudflare/src/sandbox/bridge-http.ts",
+				// Calls the workerd child processes this runner started on 127.0.0.1, and
+				// a `typeof fetch` option type.
+				"packages/workerd/src/sandbox/runner.ts",
+				"packages/workerd/src/sandbox/bridge-handler.ts"
+			],
+			"rules": {
+				"no-restricted-globals": "off",
+				"no-restricted-properties": "off"
+			}
 		}
 	],
 	"ignorePatterns": [
