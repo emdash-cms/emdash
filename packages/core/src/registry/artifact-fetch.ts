@@ -1,6 +1,7 @@
 import { configuredOrigin, hostFetch, PUBLIC_HOSTS } from "../egress/host-fetch.js";
 import { createNodeHostTransport, type NodeRequestFunction } from "../egress/node-transport.js";
 import {
+	createFetchHostTransport,
 	isCloudflareWorkersRuntime,
 	type HostTransport,
 	type HostTransportRequest,
@@ -125,19 +126,9 @@ export async function fetchRegistryArtifactUrl(
 }
 
 export function createWorkersRegistryArtifactTransport(
-	workerFetch: typeof globalThis.fetch = globalThis.fetch,
+	workerFetch?: typeof globalThis.fetch,
 ): RegistryArtifactTransport {
-	return {
-		async fetch(input) {
-			const response = await workerFetch(input.url, {
-				method: input.method,
-				redirect: "manual",
-				signal: input.signal,
-				headers: input.headers,
-			});
-			return { response, connectedAddress: null };
-		},
-	};
+	return createFetchHostTransport(workerFetch, { passUrlObject: true });
 }
 
 export async function createNodeRegistryArtifactTransport(

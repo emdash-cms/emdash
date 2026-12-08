@@ -155,6 +155,8 @@ export default defineConfig({
 		"src/auth/auth-cookie.ts",
 		// Path encoder shared with server packages that build upstream URLs.
 		"src/utils/api-path.ts",
+		// Outbound HTTP for sibling server packages.
+		"src/egress/index.ts",
 		// Public source-exported subpaths -- compiled so consumers never
 		// type-check our raw .ts (avoids the dual-package identity hazard).
 		// UI runtime exports and the `*-admin.tsx` providers stay source:

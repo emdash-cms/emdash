@@ -116,7 +116,7 @@ export async function createNodeHostTransport(
 					});
 					return { response, connectedAddress: address };
 				} catch (error) {
-					if (input.signal.aborted) throw error;
+					if (input.signal?.aborted) throw error;
 					lastError = error;
 				}
 			}

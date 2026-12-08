@@ -8,6 +8,7 @@
 
 import { createGzipDecoder, unpackTar } from "modern-tar";
 
+import { configuredOrigin, hostFetch } from "../egress/host-fetch.js";
 import { tryPath, upstreamPath, type ApiPath } from "../utils/api-path.js";
 import { BodyTooLargeError, readBodyWithLimit } from "../utils/read-limited.js";
 import { pluginManifestSchema, reconcileManifestAccess } from "./manifest-schema.js";
@@ -229,8 +230,13 @@ export async function fetchWithinOrigin(
 	init?: RequestInit,
 ): Promise<Response> {
 	const origin = new URL(url).origin;
+	const policy = configuredOrigin(origin);
 	let currentUrl = url;
-	let response = await fetch(currentUrl, { ...init, redirect: "manual" });
+	let response = await hostFetch(currentUrl, policy, {
+		...init,
+		redirect: "manual",
+		timeoutMs: null,
+	});
 
 	for (let i = 0; i < MAX_REDIRECTS; i++) {
 		if (response.status < 300 || response.status >= 400) break;
@@ -247,7 +253,11 @@ export async function fetchWithinOrigin(
 			);
 		}
 		currentUrl = target.href;
-		response = await fetch(currentUrl, { ...init, redirect: "manual" });
+		response = await hostFetch(currentUrl, policy, {
+			...init,
+			redirect: "manual",
+			timeoutMs: null,
+		});
 	}
 
 	if (response.status >= 300 && response.status < 400) {
@@ -374,7 +384,7 @@ class MarketplaceClientImpl implements MarketplaceClient {
 		const siteHash = await generateSiteHash(this.siteOrigin);
 		try {
 			const url = `${this.baseUrl}${marketplacePath(() => upstreamPath`/api/v1/plugins/${id}/installs`)}`;
-			await fetch(url, {
+			await hostFetch(url, configuredOrigin(this.baseUrl), {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ siteHash, version }),

@@ -11,7 +11,11 @@ import type { Kysely } from "kysely";
 
 import { OptionsRepository } from "../../database/repositories/options.js";
 import type { Database } from "../../database/types.js";
-import { resolveAndValidateExternalUrl } from "../../security/ssrf.js";
+import { fetchResolvedTarget } from "../../egress/host-fetch.js";
+import {
+	resolveAndValidateExternalUrlTarget,
+	type ResolvedExternalUrlTarget,
+} from "../../egress/validate.js";
 import { setSiteSettings } from "../../settings/index.js";
 import { encodeBase64url } from "../../utils/base64.js";
 import type { ApiResult } from "../types.js";
@@ -83,8 +87,9 @@ export async function handleSiteDomainChange(
 
 	try {
 		const proofUrl = `${origin}${DOMAIN_PROOF_PATH}`;
+		let proofTarget: ResolvedExternalUrlTarget;
 		try {
-			await resolveAndValidateExternalUrl(proofUrl);
+			proofTarget = await resolveAndValidateExternalUrlTarget(proofUrl);
 		} catch {
 			const host = new URL(origin).hostname;
 			return checkFailed(`${host} does not resolve to a public address`, {
@@ -95,9 +100,8 @@ export async function handleSiteDomainChange(
 
 		let response: Response;
 		try {
-			response = await fetch(proofUrl, {
+			response = await fetchResolvedTarget(proofTarget, {
 				method: "POST",
-				redirect: "manual",
 				headers: { Accept: "application/json", "X-EmDash-Request": "1" },
 				signal: AbortSignal.timeout(CHECK_TIMEOUT_MS),
 			});

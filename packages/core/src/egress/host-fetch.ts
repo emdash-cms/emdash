@@ -91,7 +91,7 @@ export function isHostAllowed(host: string, allowedHosts: readonly string[]): bo
 /** Redirects followed when the caller sets no limit; the Fetch standard's limit. */
 export const DEFAULT_MAX_REDIRECTS = 20;
 /** Total time for a request, including every redirect and the response body. */
-export const DEFAULT_TIMEOUT_MS = 300_000;
+export const DEFAULT_TIMEOUT_MS = 900_000;
 /** Response body bytes read before the body errors. */
 export const DEFAULT_MAX_RESPONSE_BYTES = 1024 * 1024 * 1024;
 
@@ -112,7 +112,8 @@ export interface HostFetchOptions extends Omit<RequestInit, "redirect" | "signal
 	signal?: AbortSignal | null;
 	maxRedirects?: number;
 	maxResponseBytes?: number;
-	timeoutMs?: number;
+	/** Deadline for the whole request, body included. Null leaves only the caller's signal. */
+	timeoutMs?: number | null;
 	/** Refuse http: on every hop. */
 	httpsOnly?: boolean;
 	resolver?: DnsResolver;
@@ -162,10 +163,10 @@ async function approveHop(
 }
 
 interface HopRequest {
-	method: string;
+	method: string | undefined;
 	headers: HeadersInit | undefined;
 	body: BodyInit | null | undefined;
-	signal: AbortSignal;
+	signal: AbortSignal | undefined;
 	maxResponseBytes: number;
 	label: string;
 	transport?: HostTransport;
@@ -198,8 +199,9 @@ async function dispatchHop(hop: ApprovedHop, request: HopRequest): Promise<Respo
 
 function readOrAbort(
 	reader: ReadableStreamDefaultReader<Uint8Array>,
-	signal: AbortSignal,
+	signal: AbortSignal | undefined,
 ): Promise<ReadableStreamReadResult<Uint8Array>> {
+	if (!signal) return reader.read();
 	if (signal.aborted) return Promise.reject(signal.reason);
 	return new Promise((resolve, reject) => {
 		const onAbort = () => reject(signal.reason);
@@ -220,7 +222,7 @@ function limitBody(
 	body: ReadableStream<Uint8Array>,
 	maxBytes: number,
 	label: string,
-	signal: AbortSignal,
+	signal: AbortSignal | undefined,
 ): ReadableStream<Uint8Array> {
 	const reader = body.getReader();
 	let received = 0;
@@ -229,6 +231,7 @@ function limitBody(
 			async pull(controller) {
 				if (received > maxBytes) {
 					await reader.cancel().catch(() => undefined);
+					reader.releaseLock();
 					controller.error(new RangeError(`${label} response exceeds its byte limit`));
 					return;
 				}
@@ -237,10 +240,12 @@ function limitBody(
 					result = await readOrAbort(reader, signal);
 				} catch (error) {
 					await reader.cancel(error).catch(() => undefined);
+					reader.releaseLock();
 					controller.error(error);
 					return;
 				}
 				if (result.done) {
+					reader.releaseLock();
 					controller.close();
 					return;
 				}
@@ -261,6 +266,8 @@ function finalizeResponse(
 	redirected: boolean,
 	request: HopRequest,
 ): Response {
+	// A transport stand-in that is not a Response has no stream to limit.
+	if (!(response instanceof Response)) return response;
 	const body =
 		response.body && !NULL_BODY_STATUSES.has(response.status)
 			? limitBody(response.body, request.maxResponseBytes, request.label, request.signal)
@@ -287,7 +294,11 @@ function assertLimit(name: string, value: number): void {
 	}
 }
 
-function deadlineSignal(timeoutMs: number, signal: AbortSignal | null | undefined): AbortSignal {
+function deadlineSignal(
+	timeoutMs: number | null,
+	signal: AbortSignal | null | undefined,
+): AbortSignal | undefined {
+	if (timeoutMs === null) return signal ?? undefined;
 	const deadline = AbortSignal.timeout(timeoutMs);
 	return signal ? AbortSignal.any([signal, deadline]) : deadline;
 }
@@ -323,11 +334,11 @@ export async function hostFetch(
 	} = options;
 	assertLimit("redirect limit", maxRedirects);
 	assertLimit("response limit", maxResponseBytes);
-	assertLimit("timeout", timeoutMs);
+	if (timeoutMs !== null) assertLimit("timeout", timeoutMs);
 
 	const signal = deadlineSignal(timeoutMs, callerSignal);
 	let url = parseHttpUrl(input);
-	let method = (initialMethod ?? "GET").toUpperCase();
+	let method = initialMethod?.toUpperCase();
 	let headers = initialHeaders;
 	let body = initialBody;
 	if (redirect === "follow" && body instanceof ReadableStream) {
@@ -344,7 +355,7 @@ export async function hostFetch(
 	};
 
 	for (let hop = 0; ; hop++) {
-		signal.throwIfAborted();
+		signal?.throwIfAborted();
 		const approved = await approveHop(url, policy, { httpsOnly, resolver, redirected: hop > 0 });
 		const response = await dispatchHop(approved, { ...request, method, headers, body });
 
@@ -394,7 +405,7 @@ export async function fetchResolvedTarget(
 ): Promise<Response> {
 	const signal = deadlineSignal(DEFAULT_TIMEOUT_MS, init.signal);
 	const request: HopRequest = {
-		method: (init.method ?? "GET").toUpperCase(),
+		method: init.method?.toUpperCase(),
 		headers: init.headers,
 		body: init.body,
 		signal,

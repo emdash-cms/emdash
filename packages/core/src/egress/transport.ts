@@ -14,7 +14,7 @@ export interface HostTransportRequest {
 	 */
 	allowedAddresses: readonly string[];
 	/** Aborts the connection and the response body. */
-	signal: AbortSignal;
+	signal?: AbortSignal;
 	maxResponseBytes: number;
 }
 
@@ -34,11 +34,14 @@ export interface HostTransport {
  * the connected address, so the host can check the DNS answer and each
  * redirect target but cannot bind the connection to the checked address.
  */
-export function createFetchHostTransport(fetchImpl?: typeof globalThis.fetch): HostTransport {
+export function createFetchHostTransport(
+	fetchImpl?: typeof globalThis.fetch,
+	options: { passUrlObject?: boolean } = {},
+): HostTransport {
 	return {
 		async fetch(input) {
 			const runtimeFetch = fetchImpl ?? globalThis.fetch;
-			const response = await runtimeFetch(input.url.href, {
+			const response = await runtimeFetch(options.passUrlObject ? input.url : input.url.href, {
 				method: input.method,
 				headers: input.headers,
 				body: input.body,

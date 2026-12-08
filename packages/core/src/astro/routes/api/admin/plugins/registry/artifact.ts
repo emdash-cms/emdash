@@ -38,6 +38,7 @@ import { devServer } from "virtual:emdash/build";
 import { requirePerm } from "#api/authorize.js";
 import { apiError } from "#api/error.js";
 
+import { configuredOrigin, createGuardedFetch } from "../../../../../../egress/host-fetch.js";
 import { verifyRegistryArtifactChecksum } from "../../../../../../registry/artifact-checksum.js";
 import { fetchRegistryArtifactUrl } from "../../../../../../registry/artifact-fetch.js";
 import {
@@ -91,8 +92,12 @@ const MAX_LIST_PAGES = 20;
  * Build a fetch that enforces a per-request and per-budget timeout and does
  * not follow redirects. Mirrors the install handler.
  */
-function timedFetch(totalDeadline: number): typeof fetch {
-	return (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+function timedFetch(aggregatorUrl: string, totalDeadline: number): typeof globalThis.fetch {
+	const aggregatorFetch = createGuardedFetch(configuredOrigin(aggregatorUrl));
+	return (
+		input: Parameters<typeof globalThis.fetch>[0],
+		init?: Parameters<typeof globalThis.fetch>[1],
+	) => {
 		const now = Date.now();
 		const remaining = Math.max(0, totalDeadline - now);
 		if (remaining === 0) {
@@ -106,7 +111,11 @@ function timedFetch(totalDeadline: number): typeof fetch {
 			if (callerSignal.aborted) controller.abort(callerSignal.reason);
 			else callerSignal.addEventListener("abort", () => controller.abort(callerSignal.reason));
 		}
-		return fetch(input, { ...init, redirect: "manual", signal: controller.signal }).finally(() => {
+		return aggregatorFetch(input, {
+			...init,
+			redirect: "manual",
+			signal: controller.signal,
+		}).finally(() => {
 			clearTimeout(timer);
 		});
 	};
@@ -372,7 +381,7 @@ async function resolveArtifact(
 		aggregatorUrl: registryConfig.aggregatorUrl,
 		acceptLabelers: registryConfig.acceptLabelers,
 		labelerPolicy: registryLabelerPolicy(registryConfig.acceptLabelers),
-		fetch: timedFetch(aggregatorDeadline),
+		fetch: timedFetch(registryConfig.aggregatorUrl, aggregatorDeadline),
 	});
 
 	// eslint-disable-next-line @typescript-eslint/no-unsafe-type-assertion -- DID shape validated by the route before this call
