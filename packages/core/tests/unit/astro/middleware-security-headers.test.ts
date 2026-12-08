@@ -148,6 +148,11 @@ import {
 import onRequest from "../../../src/astro/middleware.js";
 import { markDraftAccess } from "../../../src/astro/middleware/response-headers.js";
 import { waitForDeferredTasks } from "../../../src/deferred-tasks.js";
+import { pluginResponse } from "../../../src/plugin-types.js";
+import {
+	pluginRouteResponseFromWire,
+	pluginRouteResponseToWire,
+} from "../../../src/plugins/route-wire.js";
 
 /** Anonymous GET to a public frontend page (the `runAnon` response path). */
 function anonymousPublicPageContext() {
@@ -463,5 +468,43 @@ describe("response header baseline over the route surface", () => {
 				state === "anonymous" ? ROUTE_CACHE_CONTROL : "private, no-store",
 			);
 		});
+	});
+});
+
+describe("astro middleware on plugin route responses", () => {
+	beforeEach(() => {
+		vi.mocked(createRequestScopedDb).mockReset().mockReturnValue(null);
+	});
+
+	it.each(["GET", "POST"])("keeps the response policy's headers (%s)", async (method) => {
+		const href = "https://example.com/_emdash/api/plugins/demo/file";
+		const policyResponse = pluginRouteResponseFromWire(
+			await pluginRouteResponseToWire(
+				pluginResponse({
+					headers: { "content-type": "text/plain" },
+					body: { kind: "text", value: "ok" },
+				}),
+				{ requestMethod: method },
+			),
+			method,
+		);
+
+		const response = await onRequest(
+			{
+				...anonymousPublicPageContext(),
+				request: new Request(href, { method }),
+				url: new URL(href),
+			} as Parameters<typeof onRequest>[0],
+			async () => policyResponse,
+		);
+
+		const policyCsp = "sandbox; default-src 'none'";
+		const baselineFraming = "frame-ancestors 'none'";
+		expect(response.headers.get("Content-Security-Policy")).toBe(
+			`${policyCsp}; ${baselineFraming}`,
+		);
+		expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+		expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
+		expect(await response.text()).toBe("ok");
 	});
 });
