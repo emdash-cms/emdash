@@ -101,10 +101,13 @@ export async function submitHandler(ctx: RouteContext<SubmitInput>) {
 		if (!result.success) {
 			if (
 				result.errorCodes.some(
-					(code) => code === "missing-input-secret" || code === "invalid-input-secret",
+					(code) =>
+						code === "missing-input-secret" ||
+						code === "invalid-input-secret" ||
+						code === "bad-request",
 				)
 			) {
-				ctx.log.error("Turnstile configuration error", {
+				ctx.log.error("Turnstile verification request failed", {
 					errorCodes: result.errorCodes,
 				});
 			} else {

@@ -43,7 +43,7 @@ function context(options: { secret?: string | null; http?: boolean; token?: stri
 }
 
 describe("Turnstile submission diagnostics", () => {
-	it.each(["missing-input-secret", "invalid-input-secret"])(
+	it.each(["missing-input-secret", "invalid-input-secret", "bad-request"])(
 		"logs %s at error level and still refuses the submission",
 		async (code) => {
 			const { ctx, httpFetch } = context();
@@ -53,7 +53,7 @@ describe("Turnstile submission diagnostics", () => {
 				"Spam verification failed. Please try again.",
 			);
 
-			expect(ctx.log.error).toHaveBeenCalledWith("Turnstile configuration error", {
+			expect(ctx.log.error).toHaveBeenCalledWith("Turnstile verification request failed", {
 				errorCodes: [code],
 			});
 			expect(ctx.log.warn).not.toHaveBeenCalled();
