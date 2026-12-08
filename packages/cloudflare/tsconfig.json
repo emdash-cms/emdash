@@ -13,5 +13,7 @@
 		"noImplicitOverride": true,
 		"types": ["@cloudflare/workers-types", "astro/client"]
 	},
-	"include": ["src/**/*.ts", "tests/**/*.ts"]
+	"include": ["src/**/*.ts", "tests/**/*.ts"],
+	// These tests run against core's source, which is type-checked under core's own settings.
+	"exclude": ["tests/sandbox/core-runtime/**"]
 }

@@ -88,6 +88,7 @@ describe("PluginRuntimeBridge operation capabilities", () => {
 				"operation-capabilities",
 				grantedWithout(capability),
 				"invocation-1",
+				{ DB: {} } as never,
 				{},
 			);
 			const method: unknown = Reflect.get(bridge, rpcMethod);

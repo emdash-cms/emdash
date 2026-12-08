@@ -1,0 +1,128 @@
+import type { Kysely } from "kysely";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("cloudflare:workers", () => ({
+	WorkerEntrypoint: class {
+		ctx: unknown;
+		env: unknown;
+		constructor(ctx: unknown, env: unknown) {
+			this.ctx = ctx;
+			this.env = env;
+		}
+	},
+}));
+
+import { ContentRepository } from "../../../../core/src/database/repositories/content.js";
+import { createSandboxTestRuntime } from "../../../../core/tests/utils/sandbox-runtime.js";
+import {
+	setupTestDatabaseWithCollections,
+	teardownTestDatabase,
+} from "../../../../core/tests/utils/test-db.js";
+import {
+	PluginBridge,
+	setContentActionsCallback,
+	setContentCreateCallback,
+} from "../../../src/sandbox/bridge.js";
+import { createD1Shim, kyselyExecutor } from "../../utils/d1-shim.js";
+
+const RUNTIME_ID = "content-writes-runtime";
+
+describe("PluginBridge content writes", () => {
+	let db: Kysely<any>;
+
+	beforeEach(async () => {
+		db = await setupTestDatabaseWithCollections();
+		const { contentCreate, contentActions } = createSandboxTestRuntime(db);
+		setContentCreateCallback(RUNTIME_ID, contentCreate);
+		setContentActionsCallback(RUNTIME_ID, contentActions);
+	});
+
+	afterEach(async () => {
+		setContentCreateCallback(RUNTIME_ID, null);
+		setContentActionsCallback(RUNTIME_ID, null);
+		await teardownTestDatabase(db);
+	});
+
+	function makeBridge(
+		props: { runtimeId?: string; allowedHosts?: string[]; capabilities?: string[] } = {},
+	) {
+		const runtimeId = "runtimeId" in props ? props.runtimeId : RUNTIME_ID;
+		return new PluginBridge(
+			{
+				props: {
+					pluginId: "test-plugin",
+					pluginVersion: "1.0.0",
+					capabilities: props.capabilities ?? ["content:read", "content:write"],
+					allowedHosts: props.allowedHosts ?? [],
+					storageCollections: [],
+					contentCreateRuntimeId: runtimeId,
+					contentActionsRuntimeId: runtimeId,
+				},
+			} as never,
+			{ DB: createD1Shim(kyselyExecutor(db)) } as never,
+		);
+	}
+
+	function seedPost(slug = "seeded") {
+		return new ContentRepository(db).create({ type: "post", slug, data: { title: "Seeded" } });
+	}
+
+	it("contentUpdate refuses a status in data and leaves the entry unchanged", async () => {
+		const post = await seedPost();
+
+		const reply = await makeBridge().contentUpdate("post", post.id, { status: "published" });
+
+		expect(reply).toMatchObject({
+			__emdashContentCreateError: true,
+			error: { code: "VALIDATION_ERROR" },
+		});
+		const row = await db.selectFrom("ec_post").select("status").where("id", "=", post.id).execute();
+		expect(row).toEqual([{ status: "draft" }]);
+	});
+
+	it("contentUpdate reports a missing entry with its code", async () => {
+		const reply = await makeBridge().contentUpdate("post", "01ZZZZZZZZZZZZZZZZZZZZZZZZ", {
+			title: "x",
+		});
+
+		expect(reply).toMatchObject({
+			__emdashContentCreateError: true,
+			error: { code: "NOT_FOUND" },
+		});
+	});
+
+	it("contentDelete accepts an entry's slug", async () => {
+		const post = await seedPost("by-slug");
+
+		await expect(makeBridge().contentDelete("post", "by-slug")).resolves.toBe(true);
+
+		const row = await db
+			.selectFrom("ec_post")
+			.select("deleted_at")
+			.where("id", "=", post.id)
+			.executeTakeFirstOrThrow();
+		expect(row.deleted_at).not.toBeNull();
+	});
+
+	it("contentCreate reports that creation is not configured without a runtime", async () => {
+		await expect(
+			makeBridge({ runtimeId: undefined }).contentCreate("post", { title: "x" }),
+		).rejects.toThrow("Content creation is not configured");
+		const rows = await db.selectFrom("ec_post").select("id").execute();
+		expect(rows).toEqual([]);
+	});
+
+	it("contentList validates orderBy", async () => {
+		await expect(
+			makeBridge().contentList("post", { orderBy: { title: "sideways" } }),
+		).rejects.toThrow('Parameter orderBy must be an object mapping field to "asc"|"desc"');
+	});
+
+	it("httpFetch names the plugin and host it refused", async () => {
+		const bridge = makeBridge({ capabilities: ["network:request"], allowedHosts: ["example.com"] });
+
+		await expect(bridge.httpFetch("https://example.org/")).rejects.toThrow(
+			'Plugin "test-plugin" is not allowed to fetch from host "example.org"',
+		);
+	});
+});

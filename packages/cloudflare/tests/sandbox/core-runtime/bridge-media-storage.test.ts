@@ -1,0 +1,143 @@
+import type { Kysely } from "kysely";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("cloudflare:workers", () => ({
+	WorkerEntrypoint: class {
+		ctx: unknown;
+		env: unknown;
+		constructor(ctx: unknown, env: unknown) {
+			this.ctx = ctx;
+			this.env = env;
+		}
+	},
+}));
+
+import { setupTestDatabase, teardownTestDatabase } from "../../../../core/tests/utils/test-db.js";
+import { PluginBridge, setMediaStorageCallback } from "../../../src/sandbox/bridge.js";
+import { createD1Shim, kyselyExecutor } from "../../utils/d1-shim.js";
+
+const STORAGE_KEY = "media-storage-key-1";
+
+function stream(bytes: number[]) {
+	return new ReadableStream<Uint8Array>({
+		start(controller) {
+			controller.enqueue(new Uint8Array(bytes));
+			controller.close();
+		},
+	});
+}
+
+function bucketWith(bytes: number[]) {
+	return {
+		get: vi.fn(async () => ({
+			body: stream(bytes),
+			httpMetadata: { contentType: "image/jpeg" },
+			size: bytes.length,
+		})),
+	};
+}
+
+function callbackStorageWith(bytes: number[]) {
+	return {
+		download: vi.fn(async () => ({
+			body: stream(bytes),
+			contentType: "image/jpeg",
+			size: bytes.length,
+		})),
+	};
+}
+
+describe("PluginBridge media storage", () => {
+	let db: Kysely<any>;
+
+	beforeEach(async () => {
+		db = await setupTestDatabase();
+		await db
+			.insertInto("media")
+			.values({
+				id: "media-1",
+				filename: "photo.jpg",
+				mime_type: "image/jpeg",
+				size: 3,
+				storage_key: "photo.jpg",
+				status: "ready",
+				created_at: new Date().toISOString(),
+			})
+			.execute();
+	});
+
+	afterEach(async () => {
+		setMediaStorageCallback(STORAGE_KEY, null);
+		await teardownTestDatabase(db);
+	});
+
+	function makeBridge(bucket?: unknown, mediaStorageKey?: string) {
+		return new PluginBridge(
+			{
+				props: {
+					pluginId: "media-test",
+					pluginVersion: "1.0.0",
+					capabilities: ["media:bytes:read"],
+					allowedHosts: [],
+					storageCollections: [],
+					mediaStorageKey,
+				},
+			} as never,
+			{
+				DB: createD1Shim(kyselyExecutor(db)),
+				...(bucket !== undefined ? { MEDIA: bucket } : {}),
+			} as never,
+		);
+	}
+
+	it("reads bytes using an env.MEDIA R2 binding", async () => {
+		const bucket = bucketWith([1, 2, 3]);
+
+		const result = (await makeBridge(bucket).mediaReadBytes("media-1")) as { bytes: Uint8Array };
+
+		expect(bucket.get).toHaveBeenCalledWith("photo.jpg");
+		expect([...result.bytes]).toEqual([1, 2, 3]);
+	});
+
+	it("falls back to the storage callback when env.MEDIA is absent", async () => {
+		const storage = callbackStorageWith([4, 5]);
+		setMediaStorageCallback(STORAGE_KEY, storage);
+
+		const result = (await makeBridge(undefined, STORAGE_KEY).mediaReadBytes("media-1")) as {
+			bytes: Uint8Array;
+		};
+
+		expect(storage.download).toHaveBeenCalledWith("photo.jpg");
+		expect([...result.bytes]).toEqual([4, 5]);
+	});
+
+	it("prefers env.MEDIA over a registered storage callback", async () => {
+		const storage = callbackStorageWith([4, 5]);
+		setMediaStorageCallback(STORAGE_KEY, storage);
+
+		const result = (await makeBridge(bucketWith([1, 2, 3]), STORAGE_KEY).mediaReadBytes(
+			"media-1",
+		)) as { bytes: Uint8Array };
+
+		expect(storage.download).not.toHaveBeenCalled();
+		expect([...result.bytes]).toEqual([1, 2, 3]);
+	});
+
+	it("throws when neither env.MEDIA nor a storage callback is available", async () => {
+		await expect(makeBridge().mediaReadBytes("media-1")).rejects.toThrow(
+			"Media storage is not configured",
+		);
+	});
+
+	it("rejects reads after the fallback callback is removed", async () => {
+		const bridge = makeBridge(undefined, STORAGE_KEY);
+		setMediaStorageCallback(STORAGE_KEY, callbackStorageWith([4, 5]));
+		await bridge.mediaReadBytes("media-1");
+
+		setMediaStorageCallback(STORAGE_KEY, null);
+
+		await expect(bridge.mediaReadBytes("media-1")).rejects.toThrow(
+			"Media storage is not configured",
+		);
+	});
+});

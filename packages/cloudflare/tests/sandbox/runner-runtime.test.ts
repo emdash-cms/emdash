@@ -33,6 +33,7 @@ vi.mock("cloudflare:workers", () => ({
 }));
 
 import { CloudflareSandboxRunner } from "../../src/sandbox/runner.js";
+import { createD1Shim, sqliteExecutor } from "../utils/d1-shim.js";
 
 const request = {
 	url: "https://example.com/ops",
@@ -161,17 +162,14 @@ const manifest = (capabilities: PluginCapability[]) => ({
 
 describe("Cloudflare sandbox runner runtime targets", () => {
 	it("invalidates a late media deletion before settling its timed-out invocation", async () => {
+		// The bridge host loads lazily; load it first so the 10 ms limit times the deletion.
+		await import("../../src/sandbox/bridge-host.js");
 		const db = new DatabaseSync(":memory:");
 		db.exec(
 			"CREATE TABLE media (id TEXT PRIMARY KEY, storage_key TEXT NOT NULL, mime_type TEXT NOT NULL)",
 		);
 		db.exec("INSERT INTO media VALUES ('media-id', 'trusted.png', 'image/png')");
-		mocks.db.prepare.mockImplementation((sql: string) => ({
-			bind: (...params: string[]) => ({
-				first: async () => db.prepare(sql).get(...params) ?? null,
-				run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...params).changes) } }),
-			}),
-		}));
+		mocks.db.prepare.mockImplementation(createD1Shim(sqliteExecutor(db)).prepare);
 		const storageDelete = Promise.withResolvers<void>();
 		mocks.media.delete.mockReturnValue(storageDelete.promise);
 		const events: string[] = [];

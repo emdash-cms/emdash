@@ -1,0 +1,1476 @@
+/**
+ * Every plugin operation runs through each transport with the same inputs:
+ * the workerd HTTP bridge, the Cloudflare `PluginBridge` RPC entrypoint and,
+ * for the operations it serves, `PluginRuntimeBridge`. Each case starts from
+ * a copy of the same seeded database, so the replies must match exactly once
+ * values generated during the call (new IDs and timestamps) are masked.
+ */
+
+import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+import { Kysely, SqliteDialect, sql } from "kysely";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
+vi.mock("cloudflare:workers", () => ({
+	WorkerEntrypoint: class {
+		ctx: unknown;
+		env: unknown;
+		constructor(ctx: unknown, env: unknown) {
+			this.ctx = ctx;
+			this.env = env;
+		}
+	},
+	// eslint-disable-next-line typescript/no-extraneous-class -- Cloudflare RPC base class stub
+	RpcTarget: class {},
+}));
+
+import { assertSiteWriteAllowed } from "emdash/internal/plugins/host";
+import { PLUGIN_OPERATIONS, type PluginOperationName } from "emdash/internal/plugins/operations";
+
+import { BylineRepository } from "../../../../core/src/database/repositories/byline.js";
+import { CommentRepository } from "../../../../core/src/database/repositories/comment.js";
+import { openNodeSqliteDatabase } from "../../../../core/src/db/node-sqlite-compat.js";
+import { createTaxonomyAccessWithWrite } from "../../../../core/src/plugins/context.js";
+import { resetTaxonomyDefsCacheForTests } from "../../../../core/src/taxonomies/index.js";
+import { createSandboxTestRuntime } from "../../../../core/tests/utils/sandbox-runtime.js";
+import { setupTestDatabaseWithCollections } from "../../../../core/tests/utils/test-db.js";
+import { createBridgeHandler } from "../../../../workerd/src/sandbox/bridge-handler.js";
+import { createD1Shim, kyselyExecutor } from "../../utils/d1-shim.js";
+
+/**
+ * The Cloudflare bridges, loaded in a module graph of their own. Core caches
+ * whether the database supports transactions once per module instance, and
+ * the SQLite seed would otherwise answer that for D1, which has none.
+ */
+let cloudflare: typeof import("../../../src/sandbox/bridge.js") &
+	typeof import("../../../src/sandbox/runtime-bridge.js");
+
+const PLUGIN_ID = "conformance";
+const RUNTIME_ID = "conformance-runtime";
+const HTTP_KEY = "conformance-http";
+const ALLOWED_HOST = "93.184.215.14";
+const NOW = new Date("2030-01-01T00:00:00.000Z");
+const CAPABILITIES = [
+	...new Set(
+		Object.values(PLUGIN_OPERATIONS).flatMap(({ capability }) =>
+			capability === null ? [] : [capability],
+		),
+	),
+];
+const MEDIA_BYTES = [1, 2, 3, 4];
+
+interface Fixture {
+	draftId: string;
+	draftRev: string;
+	publishedId: string;
+	publishedRev: string;
+	trashedId: string;
+	trashedRev: string;
+	revisionId: string;
+	termId: string;
+	commentId: string;
+	bylineId: string;
+	redirectId: string;
+	redirectRev: string;
+	kvRev: string;
+	settingsRev: string;
+	storageRev: string;
+}
+
+type Expectation = "ok" | { error: string };
+
+/** Which part of a content write's contract a case exercises. */
+type ContentWriteKind = "success" | "invalid-collection" | "unknown-field" | "missing-entry";
+
+interface Case {
+	name: string;
+	op: PluginOperationName;
+	args: (fx: Fixture) => Record<string, unknown>;
+	/** Positional RPC arguments; omitted for operations with no RPC method. */
+	rpc?: (fx: Fixture) => unknown[];
+	/** The workerd HTTP body when its encoding differs from the named arguments. */
+	wire?: (fx: Fixture) => Record<string, unknown>;
+	expect: Expectation;
+	kind?: ContentWriteKind;
+}
+
+const MISSING = "01ZZZZZZZZZZZZZZZZZZZZZZZZ";
+
+function contentWriteCases(): Case[] {
+	return [
+		{
+			name: "creates an entry",
+			op: "content/create",
+			kind: "success",
+			args: () => ({ collection: "post", data: { title: "Created" } }),
+			rpc: () => ["post", { title: "Created" }],
+			expect: "ok",
+		},
+		{
+			name: "creates a translation in a locale",
+			op: "content/create",
+			kind: "success",
+			args: (fx) => ({
+				collection: "post",
+				data: { title: "Traduit" },
+				options: { locale: "fr", translationOf: fx.publishedId },
+			}),
+			rpc: (fx) => ["post", { title: "Traduit" }, { locale: "fr", translationOf: fx.publishedId }],
+			expect: "ok",
+		},
+		{
+			name: "create refuses an unknown collection",
+			op: "content/create",
+			kind: "invalid-collection",
+			args: () => ({ collection: "nope", data: { title: "x" } }),
+			rpc: () => ["nope", { title: "x" }],
+			expect: { error: "nope" },
+		},
+		{
+			name: "create refuses an unknown field",
+			op: "content/create",
+			kind: "unknown-field",
+			args: () => ({ collection: "post", data: { title: "x", nope: 1 } }),
+			rpc: () => ["post", { title: "x", nope: 1 }],
+			expect: { error: "nope" },
+		},
+		{
+			name: "create refuses status in data",
+			op: "content/create",
+			kind: "unknown-field",
+			args: () => ({ collection: "post", data: { title: "x", status: "published" } }),
+			rpc: () => ["post", { title: "x", status: "published" }],
+			expect: { error: "status" },
+		},
+		{
+			name: "updates an entry",
+			op: "content/update",
+			kind: "success",
+			args: (fx) => ({ collection: "post", id: fx.draftId, data: { title: "Updated" } }),
+			rpc: (fx) => ["post", fx.draftId, { title: "Updated" }],
+			expect: "ok",
+		},
+		{
+			name: "update sets the slug",
+			op: "content/update",
+			kind: "success",
+			args: (fx) => ({ collection: "post", id: fx.draftId, data: { slug: "renamed" } }),
+			rpc: (fx) => ["post", fx.draftId, { slug: "renamed" }],
+			expect: "ok",
+		},
+		{
+			name: "update refuses an unknown collection",
+			op: "content/update",
+			kind: "invalid-collection",
+			args: (fx) => ({ collection: "nope", id: fx.draftId, data: { title: "x" } }),
+			rpc: (fx) => ["nope", fx.draftId, { title: "x" }],
+			expect: { error: "nope" },
+		},
+		{
+			name: "update refuses an unknown field",
+			op: "content/update",
+			kind: "unknown-field",
+			args: (fx) => ({ collection: "post", id: fx.draftId, data: { nope: 1 } }),
+			rpc: (fx) => ["post", fx.draftId, { nope: 1 }],
+			expect: { error: "nope" },
+		},
+		{
+			name: "update refuses status in data",
+			op: "content/update",
+			kind: "unknown-field",
+			args: (fx) => ({ collection: "post", id: fx.draftId, data: { status: "published" } }),
+			rpc: (fx) => ["post", fx.draftId, { status: "published" }],
+			expect: { error: "status" },
+		},
+		{
+			name: "update refuses a missing entry",
+			op: "content/update",
+			kind: "missing-entry",
+			args: () => ({ collection: "post", id: MISSING, data: { title: "x" } }),
+			rpc: () => ["post", MISSING, { title: "x" }],
+			expect: { error: "not found" },
+		},
+		{
+			name: "moves an entry to Trash",
+			op: "content/delete",
+			kind: "success",
+			args: (fx) => ({ collection: "post", id: fx.draftId }),
+			rpc: (fx) => ["post", fx.draftId],
+			expect: "ok",
+		},
+		{
+			name: "delete refuses an unknown collection",
+			op: "content/delete",
+			kind: "invalid-collection",
+			args: (fx) => ({ collection: "nope", id: fx.draftId }),
+			rpc: (fx) => ["nope", fx.draftId],
+			expect: { error: "Failed to delete content" },
+		},
+		{
+			name: "delete reports a missing entry",
+			op: "content/delete",
+			kind: "missing-entry",
+			args: () => ({ collection: "post", id: MISSING }),
+			rpc: () => ["post", MISSING],
+			expect: "ok",
+		},
+		{
+			name: "creates several entries",
+			op: "content/createMany",
+			kind: "success",
+			args: () => ({ collection: "post", items: [{ title: "One" }, { title: "Two" }] }),
+			expect: "ok",
+		},
+		{
+			name: "createMany refuses an unknown collection",
+			op: "content/createMany",
+			kind: "invalid-collection",
+			args: () => ({ collection: "nope", items: [{ title: "One" }] }),
+			expect: { error: "nope" },
+		},
+		{
+			name: "createMany refuses an unknown field",
+			op: "content/createMany",
+			kind: "unknown-field",
+			args: () => ({ collection: "post", items: [{ title: "One", nope: 1 }] }),
+			expect: { error: "nope" },
+		},
+		{
+			name: "updates several entries",
+			op: "content/updateMany",
+			kind: "success",
+			args: (fx) => ({
+				collection: "post",
+				items: [
+					{ id: fx.draftId, data: { title: "A" } },
+					{ id: fx.publishedId, data: { title: "B" } },
+				],
+			}),
+			expect: "ok",
+		},
+		{
+			name: "updateMany refuses an unknown collection",
+			op: "content/updateMany",
+			kind: "invalid-collection",
+			args: (fx) => ({ collection: "nope", items: [{ id: fx.draftId, data: { title: "A" } }] }),
+			expect: { error: "nope" },
+		},
+		{
+			name: "updateMany refuses an unknown field",
+			op: "content/updateMany",
+			kind: "unknown-field",
+			args: (fx) => ({ collection: "post", items: [{ id: fx.draftId, data: { nope: 1 } }] }),
+			expect: { error: "nope" },
+		},
+		{
+			name: "updateMany refuses a missing entry",
+			op: "content/updateMany",
+			kind: "missing-entry",
+			args: () => ({ collection: "post", items: [{ id: MISSING, data: { title: "A" } }] }),
+			expect: { error: "not found" },
+		},
+		{
+			name: "moves several entries to Trash",
+			op: "content/deleteMany",
+			kind: "success",
+			args: (fx) => ({ collection: "post", ids: [fx.draftId, fx.publishedId] }),
+			expect: "ok",
+		},
+		{
+			name: "deleteMany refuses an unknown collection",
+			op: "content/deleteMany",
+			kind: "invalid-collection",
+			args: (fx) => ({ collection: "nope", ids: [fx.draftId] }),
+			expect: { error: "Failed to delete content" },
+		},
+		{
+			name: "deleteMany counts only entries that exist",
+			op: "content/deleteMany",
+			kind: "missing-entry",
+			args: (fx) => ({ collection: "post", ids: [fx.draftId, MISSING] }),
+			expect: "ok",
+		},
+	];
+}
+
+const CASES: Case[] = [
+	// KV
+	{
+		name: "reads a value",
+		op: "kv/get",
+		args: () => ({ key: "k" }),
+		rpc: () => ["k"],
+		expect: "ok",
+	},
+	{
+		name: "writes a value",
+		op: "kv/set",
+		args: () => ({ key: "k2", value: { a: 1 } }),
+		rpc: () => ["k2", { a: 1 }],
+		expect: "ok",
+	},
+	{
+		name: "reads a versioned value",
+		op: "kv/getVersioned",
+		args: () => ({ key: "k" }),
+		rpc: () => ["k"],
+		expect: "ok",
+	},
+	{
+		name: "compare-and-sets a value",
+		op: "kv/compareAndSet",
+		args: (fx) => ({ key: "k", expectedRevision: fx.kvRev, value: 2 }),
+		rpc: (fx) => ["k", fx.kvRev, 2],
+		expect: "ok",
+	},
+	{
+		name: "compare-and-set reports a stale revision",
+		op: "kv/compareAndSet",
+		args: () => ({ key: "k", expectedRevision: "stale", value: 2 }),
+		rpc: () => ["k", "stale", 2],
+		expect: "ok",
+	},
+	{
+		name: "compare-and-deletes a value",
+		op: "kv/compareAndDelete",
+		args: (fx) => ({ key: "k", expectedRevision: fx.kvRev }),
+		rpc: (fx) => ["k", fx.kvRev],
+		expect: "ok",
+	},
+	{
+		name: "deletes a value",
+		op: "kv/delete",
+		args: () => ({ key: "k" }),
+		rpc: () => ["k"],
+		expect: "ok",
+	},
+	{
+		name: "lists values by prefix",
+		op: "kv/list",
+		args: () => ({ prefix: "k" }),
+		rpc: () => ["k"],
+		expect: "ok",
+	},
+	{
+		name: "reads a key with the settings prefix",
+		op: "kv/get",
+		args: () => ({ key: "settings:s" }),
+		rpc: () => ["settings:s"],
+		expect: "ok",
+	},
+
+	// Settings
+	{
+		name: "reads a setting",
+		op: "settings/get",
+		args: () => ({ key: "s" }),
+		rpc: () => ["s"],
+		expect: "ok",
+	},
+	{
+		name: "writes a setting",
+		op: "settings/set",
+		args: () => ({ key: "s2", value: "v" }),
+		rpc: () => ["s2", "v"],
+		expect: "ok",
+	},
+	{
+		name: "reads a versioned setting",
+		op: "settings/getVersioned",
+		args: () => ({ key: "s" }),
+		rpc: () => ["s"],
+		expect: "ok",
+	},
+	{
+		name: "compare-and-sets a setting",
+		op: "settings/compareAndSet",
+		args: (fx) => ({ key: "s", expectedRevision: fx.settingsRev, value: "w" }),
+		rpc: (fx) => ["s", fx.settingsRev, "w"],
+		expect: "ok",
+	},
+	{
+		name: "compare-and-deletes a setting",
+		op: "settings/compareAndDelete",
+		args: (fx) => ({ key: "s", expectedRevision: fx.settingsRev }),
+		rpc: (fx) => ["s", fx.settingsRev],
+		expect: "ok",
+	},
+	{
+		name: "deletes a setting",
+		op: "settings/delete",
+		args: () => ({ key: "s" }),
+		rpc: () => ["s"],
+		expect: "ok",
+	},
+	{
+		name: "lists settings",
+		op: "settings/list",
+		args: () => ({}),
+		rpc: () => [],
+		expect: "ok",
+	},
+
+	// Plugin storage
+	{
+		name: "reads a document",
+		op: "storage/get",
+		args: () => ({ collection: "items", id: "a" }),
+		rpc: () => ["items", "a"],
+		expect: "ok",
+	},
+	{
+		name: "storage refuses an undeclared collection",
+		op: "storage/get",
+		args: () => ({ collection: "other", id: "a" }),
+		rpc: () => ["other", "a"],
+		expect: { error: "other" },
+	},
+	{
+		name: "reads a versioned document",
+		op: "storage/getVersioned",
+		args: () => ({ collection: "items", id: "a" }),
+		rpc: () => ["items", "a"],
+		expect: "ok",
+	},
+	{
+		name: "compare-and-sets a document",
+		op: "storage/compareAndSet",
+		args: (fx) => ({
+			collection: "items",
+			id: "a",
+			expectedRevision: fx.storageRev,
+			data: { n: 2 },
+		}),
+		rpc: (fx) => ["items", "a", fx.storageRev, { n: 2 }],
+		expect: "ok",
+	},
+	{
+		name: "compare-and-deletes a document",
+		op: "storage/compareAndDelete",
+		args: (fx) => ({ collection: "items", id: "a", expectedRevision: fx.storageRev }),
+		rpc: (fx) => ["items", "a", fx.storageRev],
+		expect: "ok",
+	},
+	{
+		name: "updates a document conditionally",
+		op: "storage/updateIf",
+		args: () => ({
+			collection: "items",
+			id: "a",
+			args: { where: { n: 1 }, set: { n: 3 } },
+		}),
+		rpc: () => ["items", "a", { where: { n: 1 }, set: { n: 3 } }],
+		expect: "ok",
+	},
+	{
+		name: "writes a document",
+		op: "storage/put",
+		args: () => ({ collection: "items", id: "c", data: { n: 9 } }),
+		rpc: () => ["items", "c", { n: 9 }],
+		expect: "ok",
+	},
+	{
+		name: "deletes a document",
+		op: "storage/delete",
+		args: () => ({ collection: "items", id: "a" }),
+		rpc: () => ["items", "a"],
+		expect: "ok",
+	},
+	{
+		name: "queries documents",
+		op: "storage/query",
+		args: () => ({ collection: "items", limit: 1 }),
+		rpc: () => ["items", { limit: 1 }],
+		expect: "ok",
+	},
+	{
+		name: "counts documents",
+		op: "storage/count",
+		args: () => ({ collection: "items" }),
+		rpc: () => ["items"],
+		expect: "ok",
+	},
+	{
+		name: "reads several documents",
+		op: "storage/getMany",
+		args: () => ({ collection: "items", ids: ["a", "b", "missing"] }),
+		rpc: () => ["items", ["a", "b", "missing"]],
+		expect: "ok",
+	},
+	{
+		name: "writes several documents",
+		op: "storage/putMany",
+		args: () => ({
+			collection: "items",
+			items: [
+				{ id: "d", data: { n: 4 } },
+				{ id: "e", data: { n: 5 } },
+			],
+		}),
+		rpc: () => [
+			"items",
+			[
+				{ id: "d", data: { n: 4 } },
+				{ id: "e", data: { n: 5 } },
+			],
+		],
+		expect: "ok",
+	},
+	{
+		name: "deletes several documents",
+		op: "storage/deleteMany",
+		args: () => ({ collection: "items", ids: ["a", "b"] }),
+		rpc: () => ["items", ["a", "b"]],
+		expect: "ok",
+	},
+
+	// Content reads
+	{
+		name: "reads an entry",
+		op: "content/get",
+		args: (fx) => ({ collection: "post", id: fx.publishedId }),
+		rpc: (fx) => ["post", fx.publishedId],
+		expect: "ok",
+	},
+	{
+		name: "get refuses an unknown collection",
+		op: "content/get",
+		args: (fx) => ({ collection: "nope", id: fx.publishedId }),
+		rpc: (fx) => ["nope", fx.publishedId],
+		expect: { error: "nope" },
+	},
+	{
+		name: "lists entries",
+		op: "content/list",
+		args: () => ({ collection: "post", limit: 10, orderBy: { title: "asc" } }),
+		rpc: () => ["post", { limit: 10, orderBy: { title: "asc" } }],
+		expect: "ok",
+	},
+	{
+		name: "lists entries by status",
+		op: "content/list",
+		args: () => ({ collection: "post", status: "published" }),
+		rpc: () => ["post", { status: "published" }],
+		expect: "ok",
+	},
+	{
+		name: "lists translations",
+		op: "content/translations",
+		args: (fx) => ({ collection: "post", id: fx.publishedId }),
+		rpc: (fx) => ["post", fx.publishedId],
+		expect: "ok",
+	},
+	{
+		name: "builds a public URL",
+		op: "content/publicUrl",
+		args: (fx) => ({ collection: "post", id: fx.publishedId }),
+		rpc: (fx) => ["post", fx.publishedId],
+		expect: "ok",
+	},
+	{
+		name: "lists revisions",
+		op: "content/listRevisions",
+		args: (fx) => ({ collection: "post", id: fx.publishedId, options: { limit: 5 } }),
+		rpc: (fx) => ["post", fx.publishedId, { limit: 5 }],
+		expect: "ok",
+	},
+	{
+		name: "reads a revision",
+		op: "content/getRevision",
+		args: (fx) => ({ collection: "post", id: fx.publishedId, revisionId: fx.revisionId }),
+		rpc: (fx) => ["post", fx.publishedId, fx.revisionId],
+		expect: "ok",
+	},
+	...contentWriteCases(),
+
+	// Content lifecycle
+	{
+		name: "reads an entry with its revision",
+		op: "content/getVersioned",
+		args: (fx) => ({ collection: "post", id: fx.draftId }),
+		rpc: (fx) => ["post", fx.draftId],
+		expect: "ok",
+	},
+	{
+		name: "publishes an entry",
+		op: "content/publish",
+		args: (fx) => ({ collection: "post", id: fx.draftId, revision: fx.draftRev }),
+		rpc: (fx) => ["post", fx.draftId, fx.draftRev],
+		expect: "ok",
+	},
+	{
+		name: "publish refuses a stale revision",
+		op: "content/publish",
+		args: (fx) => ({ collection: "post", id: fx.draftId, revision: fx.publishedRev }),
+		rpc: (fx) => ["post", fx.draftId, fx.publishedRev],
+		expect: { error: "" },
+	},
+	{
+		name: "unpublishes an entry",
+		op: "content/unpublish",
+		args: (fx) => ({ collection: "post", id: fx.publishedId, revision: fx.publishedRev }),
+		rpc: (fx) => ["post", fx.publishedId, fx.publishedRev],
+		expect: "ok",
+	},
+	{
+		name: "schedules an entry",
+		op: "content/schedule",
+		args: (fx) => ({
+			collection: "post",
+			id: fx.draftId,
+			scheduledAt: "2031-01-01T00:00:00.000Z",
+			revision: fx.draftRev,
+		}),
+		rpc: (fx) => ["post", fx.draftId, "2031-01-01T00:00:00.000Z", fx.draftRev],
+		expect: "ok",
+	},
+	{
+		name: "unschedules an entry that is not scheduled",
+		op: "content/unschedule",
+		args: (fx) => ({ collection: "post", id: fx.draftId, revision: fx.draftRev }),
+		rpc: (fx) => ["post", fx.draftId, fx.draftRev],
+		expect: "ok",
+	},
+	{
+		name: "reads a trashed entry",
+		op: "content/getTrashedVersioned",
+		args: (fx) => ({ collection: "post", id: fx.trashedId }),
+		rpc: (fx) => ["post", fx.trashedId],
+		expect: "ok",
+	},
+	{
+		name: "restores a trashed entry",
+		op: "content/restore",
+		args: (fx) => ({ collection: "post", id: fx.trashedId, revision: fx.trashedRev }),
+		rpc: (fx) => ["post", fx.trashedId, fx.trashedRev],
+		expect: "ok",
+	},
+
+	// Schema
+	{
+		name: "lists collections",
+		op: "schema/listCollections",
+		args: () => ({}),
+		rpc: () => [],
+		expect: "ok",
+	},
+	{
+		name: "reads a collection",
+		op: "schema/getCollection",
+		args: () => ({ slug: "post" }),
+		rpc: () => ["post"],
+		expect: "ok",
+	},
+
+	// Comments
+	{
+		name: "reads a comment",
+		op: "comments/get",
+		args: (fx) => ({ id: fx.commentId }),
+		rpc: (fx) => [fx.commentId],
+		expect: "ok",
+	},
+	{
+		name: "lists comments",
+		op: "comments/list",
+		args: () => ({ collection: "post", status: "pending" }),
+		rpc: () => [{ collection: "post", status: "pending" }],
+		expect: "ok",
+	},
+	{
+		name: "counts comments",
+		op: "comments/count",
+		args: () => ({ collection: "post" }),
+		rpc: () => [{ collection: "post" }],
+		expect: "ok",
+	},
+	{
+		name: "moderates a comment",
+		op: "comments/setStatus",
+		args: (fx) => ({ id: fx.commentId, status: "approved", expectedStatus: "pending" }),
+		rpc: (fx) => [fx.commentId, "approved", "pending"],
+		expect: "ok",
+	},
+	{
+		name: "moderation reports a status conflict",
+		op: "comments/setStatus",
+		args: (fx) => ({ id: fx.commentId, status: "spam", expectedStatus: "approved" }),
+		rpc: (fx) => [fx.commentId, "spam", "approved"],
+		expect: { error: "" },
+	},
+
+	// Taxonomies
+	{
+		name: "lists taxonomies",
+		op: "taxonomy/list",
+		args: () => ({}),
+		rpc: () => [],
+		expect: "ok",
+	},
+	{
+		name: "lists terms",
+		op: "taxonomy/terms",
+		args: () => ({ taxonomy: "category" }),
+		rpc: () => ["category"],
+		expect: "ok",
+	},
+	{
+		name: "lists terms in a locale",
+		op: "taxonomy/terms",
+		args: () => ({ taxonomy: "category", locale: "fr" }),
+		rpc: () => ["category", { locale: "fr" }],
+		expect: "ok",
+	},
+	{
+		name: "lists an entry's terms",
+		op: "taxonomy/entryTerms",
+		args: (fx) => ({ collection: "post", entryId: fx.publishedId }),
+		rpc: (fx) => ["post", fx.publishedId],
+		expect: "ok",
+	},
+	{
+		name: "lists an entry's terms in one taxonomy",
+		op: "taxonomy/entryTerms",
+		args: (fx) => ({ collection: "post", entryId: fx.publishedId, taxonomy: "tag" }),
+		rpc: (fx) => ["post", fx.publishedId, { taxonomy: "tag" }],
+		expect: "ok",
+	},
+	{
+		name: "creates a term",
+		op: "taxonomy/createTerm",
+		args: () => ({ taxonomy: "category", input: { label: "Sport" } }),
+		rpc: () => ["category", { label: "Sport" }],
+		expect: "ok",
+	},
+	{
+		name: "adds terms to an entry",
+		op: "taxonomy/addEntryTerms",
+		args: (fx) => ({
+			collection: "post",
+			entryId: fx.draftId,
+			taxonomy: "category",
+			termIds: [fx.termId],
+		}),
+		rpc: (fx) => ["post", fx.draftId, "category", [fx.termId]],
+		expect: "ok",
+	},
+	{
+		name: "removes terms from an entry",
+		op: "taxonomy/removeEntryTerms",
+		args: (fx) => ({
+			collection: "post",
+			entryId: fx.publishedId,
+			taxonomy: "category",
+			termIds: [fx.termId],
+		}),
+		rpc: (fx) => ["post", fx.publishedId, "category", [fx.termId]],
+		expect: "ok",
+	},
+
+	// Bylines
+	{
+		name: "reads a byline",
+		op: "bylines/get",
+		args: (fx) => ({ id: fx.bylineId }),
+		rpc: (fx) => [fx.bylineId],
+		expect: "ok",
+	},
+	{
+		name: "lists bylines",
+		op: "bylines/list",
+		args: () => ({ limit: 5 }),
+		rpc: () => [{ limit: 5 }],
+		expect: "ok",
+	},
+	{
+		name: "lists entries' bylines",
+		op: "bylines/entriesBylines",
+		args: (fx) => ({ collection: "post", entryIds: [fx.publishedId] }),
+		rpc: (fx) => ["post", [fx.publishedId]],
+		expect: "ok",
+	},
+
+	// Redirects
+	{
+		name: "lists redirects",
+		op: "redirect/list",
+		args: () => ({ limit: 5 }),
+		rpc: () => [{ limit: 5 }],
+		expect: "ok",
+	},
+	{
+		name: "reads a redirect",
+		op: "redirect/get",
+		args: (fx) => ({ id: fx.redirectId }),
+		rpc: (fx) => [fx.redirectId],
+		expect: "ok",
+	},
+	{
+		name: "creates a redirect",
+		op: "redirect/create",
+		args: () => ({ input: { source: "/a", destination: "/b" } }),
+		rpc: () => [{ source: "/a", destination: "/b" }],
+		expect: "ok",
+	},
+	{
+		name: "updates a redirect",
+		op: "redirect/update",
+		args: (fx) => ({ id: fx.redirectId, input: { destination: "/c", _rev: fx.redirectRev } }),
+		rpc: (fx) => [fx.redirectId, { destination: "/c", _rev: fx.redirectRev }],
+		expect: "ok",
+	},
+	{
+		name: "deletes a redirect",
+		op: "redirect/delete",
+		args: (fx) => ({ id: fx.redirectId, revision: fx.redirectRev }),
+		rpc: (fx) => [fx.redirectId, fx.redirectRev],
+		expect: "ok",
+	},
+
+	// Media
+	{
+		name: "reads media",
+		op: "media/get",
+		args: () => ({ id: "media-1" }),
+		rpc: () => ["media-1"],
+		expect: "ok",
+	},
+	{
+		name: "lists media",
+		op: "media/list",
+		args: () => ({ limit: 5, mimeType: "image/" }),
+		rpc: () => [{ limit: 5, mimeType: "image/" }],
+		expect: "ok",
+	},
+	{
+		name: "reads media bytes",
+		op: "media/readBytes",
+		args: () => ({ id: "media-1" }),
+		rpc: () => ["media-1"],
+		expect: "ok",
+	},
+	{
+		name: "readBytes refuses a file over the limit",
+		op: "media/readBytes",
+		args: () => ({ id: "media-1", maxBytes: 2 }),
+		rpc: () => ["media-1", 2],
+		expect: { error: "" },
+	},
+	{
+		name: "updates media metadata",
+		op: "media/updateMetadata",
+		args: () => ({ id: "media-1", patch: { alt: "A photo" } }),
+		rpc: () => ["media-1", { alt: "A photo" }],
+		expect: "ok",
+	},
+	{
+		name: "uploads media",
+		op: "media/upload",
+		args: () => ({ filename: "a.png", contentType: "image/png", bytes: [9, 8] }),
+		rpc: () => ["a.png", "image/png", new Uint8Array([9, 8]).buffer],
+		wire: () => ({
+			filename: "a.png",
+			contentType: "image/png",
+			bytes: Buffer.from([9, 8]).toString("base64"),
+			encoding: "base64",
+		}),
+		expect: "ok",
+	},
+	{
+		name: "deletes media",
+		op: "media/delete",
+		args: () => ({ id: "media-2" }),
+		rpc: () => ["media-2"],
+		expect: "ok",
+	},
+
+	// Network, email, users, cron and logging
+	{
+		name: "fetches from an allowed host",
+		op: "http/fetch",
+		args: () => ({ url: `http://${ALLOWED_HOST}/ok` }),
+		rpc: () => [`http://${ALLOWED_HOST}/ok`],
+		expect: "ok",
+	},
+	{
+		name: "fetch refuses a host that is not allowed",
+		op: "http/fetch",
+		args: () => ({ url: "http://198.51.100.7/" }),
+		rpc: () => ["http://198.51.100.7/"],
+		expect: { error: "198.51.100.7" },
+	},
+	{
+		name: "sends email",
+		op: "email/send",
+		args: () => ({ message: { to: "a@example.com", subject: "Hi", text: "Hello" } }),
+		rpc: () => [{ to: "a@example.com", subject: "Hi", text: "Hello" }],
+		expect: "ok",
+	},
+	{
+		name: "email refuses an incomplete message",
+		op: "email/send",
+		args: () => ({ message: { to: "a@example.com" } }),
+		rpc: () => [{ to: "a@example.com" }],
+		expect: { error: "email/send requires message" },
+	},
+	{
+		name: "reads a user",
+		op: "users/get",
+		args: () => ({ id: "user-1" }),
+		rpc: () => ["user-1"],
+		expect: "ok",
+	},
+	{
+		name: "reads a user by email",
+		op: "users/getByEmail",
+		args: () => ({ email: "Person@Example.com" }),
+		rpc: () => ["Person@Example.com"],
+		expect: "ok",
+	},
+	{
+		name: "lists users",
+		op: "users/list",
+		args: () => ({ role: 50, limit: 5 }),
+		rpc: () => [{ role: 50, limit: 5 }],
+		expect: "ok",
+	},
+	{
+		name: "schedules a cron task",
+		op: "cron/schedule",
+		args: () => ({ name: "hourly", schedule: "0 * * * *", data: { a: 1 } }),
+		rpc: () => ["hourly", { schedule: "0 * * * *", data: { a: 1 } }],
+		expect: "ok",
+	},
+	{
+		name: "cancels a cron task",
+		op: "cron/cancel",
+		args: () => ({ name: "nightly" }),
+		rpc: () => ["nightly"],
+		expect: "ok",
+	},
+	{
+		name: "lists cron tasks",
+		op: "cron/list",
+		args: () => ({}),
+		rpc: () => [],
+		expect: "ok",
+	},
+	{
+		name: "logs a message",
+		op: "log",
+		args: () => ({ level: "info", msg: "hello", data: { a: 1 } }),
+		rpc: () => ["info", "hello", { a: 1 }],
+		expect: "ok",
+	},
+	{
+		name: "log refuses an unknown level",
+		op: "log",
+		args: () => ({ level: "loud", msg: "hello" }),
+		rpc: () => ["loud", "hello"],
+		expect: { error: "" },
+	},
+];
+
+// ── Fixture ──────────────────────────────────────────────────────────────
+
+let workDir: string;
+let templatePath: string;
+let fixture: Fixture;
+let copies = 0;
+
+function openDatabase(path: string): Kysely<any> {
+	return new Kysely<any>({
+		dialect: new SqliteDialect({ database: openNodeSqliteDatabase(path) }),
+	});
+}
+
+async function post(
+	handler: (request: Request) => Promise<Response>,
+	op: string,
+	body: Record<string, unknown>,
+): Promise<any> {
+	const response = await handler(
+		new Request(`http://bridge/${op}`, { method: "POST", body: JSON.stringify(body) }),
+	);
+	const reply = (await response.json()) as { result?: unknown; error?: unknown };
+	if (reply.error !== undefined)
+		throw new Error(`seed ${op} failed: ${JSON.stringify(reply.error)}`);
+	return reply.result;
+}
+
+async function seed(db: Kysely<any>): Promise<Fixture> {
+	const runtime = createSandboxTestRuntime(db);
+	const seeder = createBridgeHandler({
+		pluginId: PLUGIN_ID,
+		version: "1.0.0",
+		capabilities: CAPABILITIES,
+		allowedHosts: [],
+		storageCollections: ["items"],
+		db,
+		emailSend: () => null,
+		contentCreate: runtime.contentCreate,
+		contentActions: () => runtime.contentActions,
+		taxonomyWrite: createTaxonomyAccessWithWrite(db),
+	});
+
+	for (const table of ["_emdash_taxonomy_defs", "_emdash_taxonomy_def_groups"]) {
+		await db
+			.updateTable(table)
+			.set({ collections: JSON.stringify(["post"]) })
+			.execute();
+	}
+	resetTaxonomyDefsCacheForTests();
+	await db
+		.insertInto("users")
+		.values({
+			id: "user-1",
+			email: "person@example.com",
+			name: "Person",
+			role: 50,
+			created_at: "2029-01-01T00:00:00.000Z",
+		})
+		.execute();
+	for (const id of ["media-1", "media-2"]) {
+		await db
+			.insertInto("media")
+			.values({
+				id,
+				filename: `${id}.jpg`,
+				mime_type: "image/jpeg",
+				size: MEDIA_BYTES.length,
+				storage_key: `${id}.jpg`,
+				status: "ready",
+				created_at: "2029-01-01T00:00:00.000Z",
+			})
+			.execute();
+	}
+
+	const draft = await post(seeder, "content/create", {
+		collection: "post",
+		data: { title: "Draft" },
+	});
+	const published = await post(seeder, "content/create", {
+		collection: "post",
+		data: { title: "Published" },
+	});
+	const trashed = await post(seeder, "content/create", {
+		collection: "post",
+		data: { title: "Trashed" },
+	});
+	const publishedBefore = await post(seeder, "content/getVersioned", {
+		collection: "post",
+		id: published.id,
+	});
+	await post(seeder, "content/publish", {
+		collection: "post",
+		id: published.id,
+		revision: publishedBefore._rev,
+	});
+	await post(seeder, "content/delete", { collection: "post", id: trashed.id });
+
+	const term = await post(seeder, "taxonomy/createTerm", {
+		taxonomy: "category",
+		input: { label: "News" },
+	});
+	await post(seeder, "taxonomy/addEntryTerms", {
+		collection: "post",
+		entryId: published.id,
+		taxonomy: "category",
+		termIds: [term.id],
+	});
+
+	const comment = await new CommentRepository(db).create({
+		collection: "post",
+		contentId: published.id,
+		authorName: "Reader",
+		authorEmail: "reader@example.com",
+		body: "Nice",
+		status: "pending",
+	});
+	const byline = await new BylineRepository(db).create({ slug: "writer", displayName: "Writer" });
+
+	const redirect = await post(seeder, "redirect/create", {
+		input: { source: "/old", destination: "/new" },
+	});
+
+	await post(seeder, "kv/set", { key: "k", value: 1 });
+	await post(seeder, "settings/set", { key: "s", value: "v" });
+	await post(seeder, "storage/put", { collection: "items", id: "a", data: { n: 1 } });
+	await post(seeder, "storage/put", { collection: "items", id: "b", data: { n: 2 } });
+	await post(seeder, "cron/schedule", { name: "nightly", schedule: "0 0 * * *" });
+
+	const [draftVersioned, publishedVersioned, trashedVersioned, revisions, redirectVersioned] =
+		await Promise.all([
+			post(seeder, "content/getVersioned", { collection: "post", id: draft.id }),
+			post(seeder, "content/getVersioned", { collection: "post", id: published.id }),
+			post(seeder, "content/getTrashedVersioned", { collection: "post", id: trashed.id }),
+			post(seeder, "content/listRevisions", { collection: "post", id: published.id }),
+			post(seeder, "redirect/get", { id: redirect.value.redirect.id }),
+		]);
+	const kv = await post(seeder, "kv/getVersioned", { key: "k" });
+	const settings = await post(seeder, "settings/getVersioned", { key: "s" });
+	const storage = await post(seeder, "storage/getVersioned", { collection: "items", id: "a" });
+
+	return {
+		draftId: draft.id,
+		draftRev: draftVersioned._rev,
+		publishedId: published.id,
+		publishedRev: publishedVersioned._rev,
+		trashedId: trashed.id,
+		trashedRev: trashedVersioned._rev,
+		revisionId: revisions[0]?.id ?? MISSING,
+		termId: term.id,
+		commentId: comment.id,
+		bylineId: byline.id,
+		redirectId: redirect.value.redirect.id,
+		redirectRev: redirectVersioned.value._rev,
+		kvRev: kv.revision,
+		settingsRev: settings.revision,
+		storageRev: storage.revision,
+	};
+}
+
+beforeAll(async () => {
+	workDir = mkdtempSync(join(tmpdir(), "emdash-operation-conformance-"));
+	templatePath = join(workDir, "template.db");
+	const db = await setupTestDatabaseWithCollections();
+	fixture = await seed(db);
+	await sql`VACUUM INTO ${templatePath}`.execute(db);
+	await db.destroy();
+	vi.resetModules();
+	cloudflare = {
+		...(await import("../../../src/sandbox/bridge.js")),
+		...(await import("../../../src/sandbox/runtime-bridge.js")),
+	};
+});
+
+afterAll(() => {
+	rmSync(workDir, { recursive: true, force: true });
+});
+
+function databaseCopy(): Kysely<any> {
+	const path = join(workDir, `copy-${copies++}.db`);
+	copyFileSync(templatePath, path);
+	return openDatabase(path);
+}
+
+// ── Transports ───────────────────────────────────────────────────────────
+
+function mediaStore() {
+	const objects = new Map<string, { bytes: Uint8Array; contentType: string }>();
+	for (const id of ["media-1", "media-2"]) {
+		objects.set(`${id}.jpg`, { bytes: new Uint8Array(MEDIA_BYTES), contentType: "image/jpeg" });
+	}
+	const body = (bytes: Uint8Array) =>
+		new ReadableStream<Uint8Array>({
+			start(controller) {
+				controller.enqueue(bytes);
+				controller.close();
+			},
+		});
+	return {
+		r2: {
+			get: async (key: string) => {
+				const object = objects.get(key);
+				if (!object) return null;
+				return {
+					body: body(object.bytes),
+					httpMetadata: { contentType: object.contentType },
+					size: object.bytes.length,
+				};
+			},
+			put: async (
+				key: string,
+				bytes: Uint8Array,
+				options: { httpMetadata: { contentType: string } },
+			) => {
+				objects.set(key, { bytes, contentType: options.httpMetadata.contentType });
+			},
+			delete: async (key: string) => {
+				objects.delete(key);
+			},
+		},
+		storage: {
+			download: async (key: string) => {
+				const object = objects.get(key);
+				if (!object) throw new Error(`File not found: ${key}`);
+				return {
+					body: body(object.bytes),
+					contentType: object.contentType,
+					size: object.bytes.length,
+				};
+			},
+			upload: async ({
+				key,
+				body: bytes,
+				contentType,
+			}: {
+				key: string;
+				body: Uint8Array;
+				contentType: string;
+			}) => {
+				objects.set(key, { bytes, contentType });
+			},
+			delete: async (key: string) => {
+				objects.delete(key);
+			},
+		},
+	};
+}
+
+const fakeFetch: typeof fetch = async () =>
+	new Response("fetched", { status: 200, headers: { "content-type": "text/plain" } });
+const sendEmail = async () => undefined;
+
+type Reply =
+	| { ok: unknown }
+	| { error: { code?: string; message: string; currentStatus?: string } };
+
+const ENVELOPES = ["__emdashContentCreateError", "__emdashContentActionError"] as const;
+
+function unwrapEnvelope(value: unknown): Reply | null {
+	if (typeof value !== "object" || value === null) return null;
+	for (const tag of ENVELOPES) {
+		if (tag in value && "error" in value) {
+			const { code, message } = value.error as { code: string; message: string };
+			return { error: { code, message } };
+		}
+	}
+	for (const tag of ["__emdashCommentError", "__emdashStorageError"] as const) {
+		if (tag in value) {
+			const { code, message, currentStatus } = (value as Record<string, any>)[tag];
+			return { error: { code, message, ...(currentStatus ? { currentStatus } : {}) } };
+		}
+	}
+	return null;
+}
+
+/** Workers RPC keeps only a thrown error's message. */
+function errorReply(error: unknown): Reply {
+	return { error: { message: error instanceof Error ? error.message : String(error) } };
+}
+
+function wireValue(op: PluginOperationName, value: unknown): unknown {
+	if (op === "media/readBytes" && value && typeof value === "object" && "bytes" in value) {
+		const bytes = (value as { bytes: Uint8Array }).bytes;
+		return { ...value, bytes: Buffer.from(bytes).toString("base64"), encoding: "base64" };
+	}
+	if (op === "storage/getMany" && value instanceof Map) return [...value.entries()];
+	return JSON.parse(
+		JSON.stringify(value ?? null, (_key, inner: unknown) =>
+			inner instanceof Uint8Array
+				? { __emdashBytes: Buffer.from(inner).toString("base64") }
+				: inner,
+		),
+	);
+}
+
+async function viaPluginBridge(testCase: Case, fx: Fixture): Promise<Reply> {
+	const db = databaseCopy();
+	const runtime = createSandboxTestRuntime(db);
+	cloudflare.setContentCreateCallback(RUNTIME_ID, runtime.contentCreate);
+	cloudflare.setContentActionsCallback(RUNTIME_ID, runtime.contentActions);
+	cloudflare.setTaxonomyWriteCallback(RUNTIME_ID, createTaxonomyAccessWithWrite(db));
+	cloudflare.setCommentModerateCallback(runtime.commentModerate);
+	cloudflare.setEmailSendCallback(sendEmail);
+	cloudflare.setHttpFetchCallback(HTTP_KEY, fakeFetch);
+	cloudflare.setCronNowCallback(() => NOW);
+	try {
+		const bridge = new cloudflare.PluginBridge(
+			{
+				props: {
+					pluginId: PLUGIN_ID,
+					pluginVersion: "1.0.0",
+					capabilities: CAPABILITIES,
+					allowedHosts: [ALLOWED_HOST],
+					storageCollections: ["items"],
+					contentCreateRuntimeId: RUNTIME_ID,
+					contentActionsRuntimeId: RUNTIME_ID,
+					taxonomyWriteRuntimeId: RUNTIME_ID,
+					httpFetchKey: HTTP_KEY,
+				},
+			} as never,
+			{ DB: createD1Shim(kyselyExecutor(db)), MEDIA: mediaStore().r2 } as never,
+		);
+		const method = PLUGIN_OPERATIONS[testCase.op].rpcMethod!;
+		return await callRpc(bridge, method, testCase, fx);
+	} finally {
+		cloudflare.setContentCreateCallback(RUNTIME_ID, null);
+		cloudflare.setContentActionsCallback(RUNTIME_ID, null);
+		cloudflare.setTaxonomyWriteCallback(RUNTIME_ID, null);
+		cloudflare.setCommentModerateCallback(null);
+		cloudflare.setEmailSendCallback(null);
+		cloudflare.setHttpFetchCallback(HTTP_KEY, null);
+		cloudflare.setCronNowCallback(null);
+		await db.destroy();
+	}
+}
+
+async function viaRuntimeBridge(testCase: Case, fx: Fixture): Promise<Reply> {
+	const db = databaseCopy();
+	const runtime = createSandboxTestRuntime(db);
+	runtime.contentActions.begin?.(PLUGIN_ID, "invocation-1");
+	try {
+		const bridge = new cloudflare.PluginRuntimeBridge(
+			PLUGIN_ID,
+			CAPABILITIES,
+			"invocation-1",
+			{ DB: createD1Shim(kyselyExecutor(db)), MEDIA: mediaStore().r2 } as never,
+			{
+				contentCreate: runtime.contentCreate,
+				contentActions: runtime.contentActions,
+				taxonomyWrite: createTaxonomyAccessWithWrite(db),
+				commentModerate: runtime.commentModerate,
+				beforeContentWrite: () => assertSiteWriteAllowed(db),
+			},
+		);
+		const method = PLUGIN_OPERATIONS[testCase.op].rpcMethod!;
+		return await callRpc(bridge, method, testCase, fx);
+	} finally {
+		await db.destroy();
+	}
+}
+
+async function callRpc(bridge: object, method: string, testCase: Case, fx: Fixture) {
+	const fn: unknown = Reflect.get(bridge, method);
+	if (typeof fn !== "function") throw new Error(`No RPC method ${method}`);
+	try {
+		const value: unknown = await Reflect.apply(fn, bridge, testCase.rpc!(fx));
+		return unwrapEnvelope(value) ?? { ok: wireValue(testCase.op, value) };
+	} catch (error) {
+		return errorReply(error);
+	}
+}
+
+async function viaWorkerd(testCase: Case, fx: Fixture): Promise<Reply> {
+	const db = databaseCopy();
+	const runtime = createSandboxTestRuntime(db);
+	try {
+		const handler = createBridgeHandler({
+			pluginId: PLUGIN_ID,
+			version: "1.0.0",
+			capabilities: CAPABILITIES,
+			allowedHosts: [ALLOWED_HOST],
+			storageCollections: ["items"],
+			db,
+			emailSend: () => sendEmail,
+			contentCreate: runtime.contentCreate,
+			contentActions: () => runtime.contentActions,
+			taxonomyWrite: createTaxonomyAccessWithWrite(db),
+			commentModerate: () => runtime.commentModerate,
+			beforeContentWrite: () => assertSiteWriteAllowed(db),
+			httpFetch: fakeFetch,
+			now: () => NOW,
+			storage: mediaStore().storage,
+		});
+		const body = (testCase.wire ?? testCase.args)(fx);
+		const response = await handler(
+			new Request(`http://bridge/${testCase.op}`, { method: "POST", body: JSON.stringify(body) }),
+		);
+		const reply = (await response.json()) as { result?: unknown; error?: unknown };
+		if (reply.error !== undefined) {
+			if (typeof reply.error === "string") return { error: { message: reply.error } };
+			const { code, message, currentStatus } = reply.error as Record<string, string>;
+			return { error: { code, message, ...(currentStatus ? { currentStatus } : {}) } };
+		}
+		return unwrapEnvelope(reply.result) ?? { ok: reply.result ?? null };
+	} finally {
+		await db.destroy();
+	}
+}
+
+// ── Comparison ───────────────────────────────────────────────────────────
+
+const ULID = /[0-9A-HJKMNP-TV-Z]{26}/g;
+const ISO_TIME = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}/;
+
+function knownIds(fx: Fixture): Set<string> {
+	return new Set(Object.values(fx));
+}
+
+/** Masks values generated during the call; seeded values stay as they are. */
+function mask(value: unknown, known: Set<string>): unknown {
+	if (typeof value === "string") {
+		if (known.has(value)) return value;
+		if (ISO_TIME.test(value) && !value.startsWith("2029-") && !value.startsWith("2031-")) {
+			return "<generated time>";
+		}
+		return value.replace(ULID, (id) => (known.has(id) ? id : "<generated id>"));
+	}
+	if (Array.isArray(value)) return value.map((item) => mask(item, known));
+	if (value && typeof value === "object") {
+		return Object.fromEntries(
+			Object.entries(value).map(([key, inner]) => [
+				key,
+				key === "_rev" || key === "revision" || key === "storage_key" || key === "storageKey"
+					? typeof inner === "string" && known.has(inner)
+						? inner
+						: "<generated>"
+					: mask(inner, known),
+			]),
+		);
+	}
+	return value;
+}
+
+function checkExpectation(reply: Reply, expected: Expectation) {
+	if (expected === "ok") {
+		expect(reply, JSON.stringify(reply)).toHaveProperty("ok");
+	} else {
+		expect(reply, JSON.stringify(reply)).toHaveProperty("error");
+		const { message } = (reply as { error: { message: string } }).error;
+		expect(message.toLowerCase()).toContain(expected.error.toLowerCase());
+	}
+}
+
+function runtimeBridgeServes(method: string): boolean {
+	return Object.getOwnPropertyNames(cloudflare.PluginRuntimeBridge.prototype).includes(method);
+}
+
+describe("plugin operation conformance", () => {
+	it("covers every operation in the table", () => {
+		const covered = new Set(CASES.map(({ op }) => op));
+		const missing = Object.keys(PLUGIN_OPERATIONS).filter(
+			(op) => !covered.has(op as PluginOperationName),
+		);
+		expect(missing).toEqual([]);
+	});
+
+	it("covers the contract of every content write", () => {
+		const required: Record<string, ContentWriteKind[]> = {
+			"content/create": ["success", "invalid-collection", "unknown-field"],
+			"content/update": ["success", "invalid-collection", "unknown-field", "missing-entry"],
+			"content/delete": ["success", "invalid-collection", "missing-entry"],
+			"content/createMany": ["success", "invalid-collection", "unknown-field"],
+			"content/updateMany": ["success", "invalid-collection", "unknown-field", "missing-entry"],
+			"content/deleteMany": ["success", "invalid-collection", "missing-entry"],
+		};
+		for (const [op, kinds] of Object.entries(required)) {
+			const covered = new Set(CASES.filter((c) => c.op === op).map((c) => c.kind));
+			expect(
+				kinds.filter((kind) => !covered.has(kind)),
+				op,
+			).toEqual([]);
+		}
+	});
+
+	it.each(CASES.map((testCase) => [`${testCase.op}: ${testCase.name}`, testCase] as const))(
+		"%s",
+		async (_label, testCase) => {
+			const fx = fixture;
+			const known = knownIds(fx);
+			const workerd = await viaWorkerd(testCase, fx);
+			checkExpectation(workerd, testCase.expect);
+
+			const { rpcMethod } = PLUGIN_OPERATIONS[testCase.op];
+			if (rpcMethod === null) return;
+			const expected = mask(workerd, known);
+			expect(mask(await viaPluginBridge(testCase, fx), known)).toEqual(expected);
+			if (runtimeBridgeServes(rpcMethod)) {
+				expect(mask(await viaRuntimeBridge(testCase, fx), known)).toEqual(expected);
+			}
+		},
+	);
+});
