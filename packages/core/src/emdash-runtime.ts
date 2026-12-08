@@ -6549,7 +6549,11 @@ export class EmDashRuntime {
 	// Revision Handlers
 	// =========================================================================
 
-	async handleRevisionList(collection: string, entryId: string, params: { limit?: number } = {}) {
+	async handleRevisionList(
+		collection: string,
+		entryId: string,
+		params: { limit?: number; locale?: string } = {},
+	) {
 		return handleRevisionList(this.db, collection, entryId, params);
 	}
 
