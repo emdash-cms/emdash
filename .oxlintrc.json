@@ -148,6 +148,30 @@
 			"rules": {
 				"emdash/no-direct-request-body": "error"
 			}
+		},
+		{
+			"files": [
+				"packages/core/src/**/*.ts",
+				"packages/core/src/**/*.astro",
+				"packages/cloudflare/src/**/*.ts",
+				"packages/auth/src/**/*.ts",
+				"packages/auth-atproto/src/**/*.ts"
+			],
+			"rules": {
+				"emdash/no-request-origin": "error"
+			}
+		},
+		{
+			"files": [
+				"**/cli/**/*.ts",
+				"**/client/**/*.ts",
+				"packages/core/src/components/*.tsx",
+				"**/*.test.ts",
+				"**/tests/**/*.ts"
+			],
+			"rules": {
+				"emdash/no-request-origin": "off"
+			}
 		}
 	],
 	"ignorePatterns": [

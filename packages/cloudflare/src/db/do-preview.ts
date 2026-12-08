@@ -94,6 +94,7 @@ export function createPreviewMiddleware(config: PreviewMiddlewareConfig): Middle
 			if (paramsCookie) {
 				const parts = decodeURIComponent(paramsCookie).split("\n");
 				if (parts.length === 3) {
+					// oxlint-disable-next-line emdash/no-request-origin -- request-local: only the path and query are used
 					const reloadUrl = new URL("/", url.origin);
 					reloadUrl.searchParams.set("source", parts[0]!);
 					reloadUrl.searchParams.set("exp", parts[1]!);

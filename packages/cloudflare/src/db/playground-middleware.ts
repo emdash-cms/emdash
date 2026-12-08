@@ -207,6 +207,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		}
 
 		try {
+			// oxlint-disable-next-line emdash/no-request-origin -- records the session database's setup origin; playground sessions have no configured URL
 			await ensurePlaygroundInitialized(binding, token, ttl, url.origin);
 			console.log(`[playground] Session ${token} initialized`);
 			return Response.json({ ok: true });
@@ -258,6 +259,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	// Ensure initialized
 	try {
+		// oxlint-disable-next-line emdash/no-request-origin -- records the session database's setup origin; playground sessions have no configured URL
 		await ensurePlaygroundInitialized(binding, token, ttl, url.origin);
 	} catch (error) {
 		console.error("Playground initialization failed:", error);
