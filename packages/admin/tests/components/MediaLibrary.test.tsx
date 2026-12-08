@@ -407,7 +407,6 @@ describe("MediaLibrary", () => {
 			);
 			await folderLink.click();
 			expect(onOpenFolder).toHaveBeenCalledWith(folder);
-			await expect.element(screen.getByRole("heading", { name: "Media Library" })).toHaveFocus();
 			const editFolder = screen.getByRole("button", { name: "Edit folder Product photos" });
 			await editFolder.click();
 			await expect
@@ -666,7 +665,106 @@ describe("MediaLibrary", () => {
 			expect(rows[2]?.element()).toHaveTextContent("photo.jpg");
 		});
 
-		it("renders the initial folder loader and error inside the list table", async () => {
+		it("keeps media on screen while a failed folder lookup retries", async () => {
+			const props = {
+				items: [makeMediaItem({ filename: "photo.jpg" })],
+				pagination: makePagination(),
+			};
+			const screen = await renderLibrary({ ...props, foldersError: new Error("offline") });
+			await expect.element(screen.getByText("photo.jpg")).toBeInTheDocument();
+
+			await screen.rerender(
+				<QueryWrapper>
+					<MediaLibrary {...props} foldersLoading foldersInitialLoading={false} />
+				</QueryWrapper>,
+			);
+
+			await expect.element(screen.getByText("Loading folders")).toBeInTheDocument();
+			expect(screen.getByText("photo.jpg").query()).not.toBeNull();
+		});
+
+		it("keeps the toolbar hidden while an empty library refetches", async () => {
+			const screen = await renderLibrary({
+				isLoading: true,
+				initialLoading: false,
+				pagination: makePagination({ totalCount: 0, isPending: true }),
+			});
+
+			await expect
+				.element(screen.getByRole("heading", { name: "Media Library" }))
+				.toBeInTheDocument();
+			expect(screen.getByPlaceholder("Search by filename...").query()).toBeNull();
+		});
+
+		it("marks the previous search's folders busy while the new search loads", async () => {
+			const screen = await renderLibrary({
+				folders: [makeFolder()],
+				foldersStale: true,
+				items: [makeMediaItem({ filename: "photo.jpg" })],
+				pagination: makePagination(),
+			});
+
+			await expect
+				.element(screen.getByRole("region", { name: "Folders" }))
+				.toHaveAttribute("aria-busy", "true");
+			await expect.element(screen.getByText("Loading folders")).toBeInTheDocument();
+
+			await screen.getByRole("tab", { name: "List view" }).click();
+			const row = (text: string) => screen.getByText(text).element().closest("tr");
+			await expect.element(screen.getByText("photo.jpg")).toBeInTheDocument();
+			expect(row("Product photos")).toHaveAttribute("inert");
+			expect(row("photo.jpg")).not.toHaveAttribute("inert");
+			expect(row("photo.jpg")!.closest("table")).not.toHaveAttribute("inert");
+		});
+
+		it("never shows the top-level folders while a search inside a folder starts", async () => {
+			// Inside a folder the parent's folder query is off until a search arrives, so `folders`
+			// still holds the cached top-level list.
+			function Harness() {
+				const [search, setSearch] = React.useState("");
+				return (
+					<MediaLibrary
+						items={[makeMediaItem({ filename: "photo.jpg" })]}
+						isLoading={false}
+						pagination={makePagination()}
+						folderId="folder-1"
+						currentFolder={makeFolder()}
+						folders={[
+							makeFolder({
+								id: search ? "reports" : "archive",
+								name: search ? "Reports" : "Archive",
+							}),
+						]}
+						onLocalSearchChange={setSearch}
+					/>
+				);
+			}
+			const screen = await render(
+				<QueryWrapper>
+					<Harness />
+				</QueryWrapper>,
+			);
+			await expect.element(screen.getByText("photo.jpg")).toBeInTheDocument();
+			const topLevel = screen.getByRole("link", { name: "Open folder Archive" });
+			expect(topLevel.query()).toBeNull();
+
+			let sawTopLevel = false;
+			const observer = new MutationObserver(() => {
+				sawTopLevel ||= topLevel.query() !== null;
+			});
+			observer.observe(document.body, { childList: true, subtree: true });
+			try {
+				await screen.getByRole("searchbox", { name: "Search media" }).fill("report");
+				await expect
+					.element(screen.getByRole("link", { name: "Open folder Reports" }))
+					.toBeInTheDocument();
+			} finally {
+				observer.disconnect();
+			}
+			expect(sawTopLevel).toBe(false);
+		});
+
+		it("waits for the first folder lookup before listing media, then shows its error inside the list table", async () => {
 			const onRetryFolders = vi.fn();
 			const screen = await renderLibrary({
 				foldersLoading: true,
@@ -676,10 +774,9 @@ describe("MediaLibrary", () => {
 			});
 
 			await screen.getByRole("tab", { name: "List view" }).click();
-			let rows = screen.getByRole("row").all();
-			expect(rows[1]?.element()).toHaveTextContent("Loading folders");
-			expect(rows[1]?.element().querySelector("td")).toHaveAttribute("colspan", "5");
-			expect(rows[2]?.element()).toHaveTextContent("photo.jpg");
+			expect(screen.getByRole("table").query()).toBeNull();
+			expect(screen.getByText("photo.jpg").query()).toBeNull();
+			await expect.element(screen.getByText("Loading folders")).toBeInTheDocument();
 
 			await screen.rerender(
 				<QueryWrapper>
@@ -691,7 +788,7 @@ describe("MediaLibrary", () => {
 					/>
 				</QueryWrapper>,
 			);
-			rows = screen.getByRole("row").all();
+			const rows = screen.getByRole("row").all();
 			expect(rows[1]?.element()).toHaveTextContent("Folders could not be loaded.");
 			expect(rows[1]?.element().querySelector("td")).toHaveAttribute("colspan", "5");
 			await screen.getByRole("button", { name: "Retry" }).click();
@@ -747,38 +844,43 @@ describe("MediaLibrary", () => {
 			await expect.element(screen.getByText("Loading folders")).toBeInTheDocument();
 		});
 
-		it("shows Back and breadcrumbs inside a folder, hides folder creation, and keeps upload available", async () => {
-			const onBackToMain = vi.fn();
+		it("hides folder creation inside a folder and keeps upload available", async () => {
 			const screen = await renderLibrary({
 				folderId: "folder-1",
 				currentFolder: makeFolder(),
 				canManageFolders: true,
-				onBackToMain,
 			});
 
-			const back = screen.getByRole("link", { name: "Back" });
-			const modifiedClick = new MouseEvent("click", {
-				bubbles: true,
-				cancelable: true,
-				metaKey: true,
-			});
-			back.element().dispatchEvent(modifiedClick);
-			expect(modifiedClick.defaultPrevented).toBe(false);
-			expect(onBackToMain).not.toHaveBeenCalled();
-			back.element().click();
-			expect(onBackToMain).toHaveBeenCalledTimes(1);
-			await expect.element(screen.getByRole("heading", { name: "Media Library" })).toHaveFocus();
-			const currentFolder = screen.getByText("Product photos").first();
-			await expect.element(currentFolder).toBeInTheDocument();
-			expect(currentFolder.element()).toHaveAttribute("dir", "auto");
-			const rootCrumb = screen.getByRole("link", { name: "Media Library" }).first();
-			expect(getComputedStyle(rootCrumb.element()).fontSize).toBe(
-				getComputedStyle(currentFolder.element()).fontSize,
-			);
+			await expect.element(screen.getByRole("heading", { name: "Media Library" })).toBeVisible();
 			expect(screen.getByRole("button", { name: "Add new folder" }).query()).toBeNull();
 			await expect
 				.element(screen.getByRole("button", { name: UPLOAD_FILES_PATTERN }).first())
 				.toBeInTheDocument();
+		});
+
+		it("moves focus to the library heading whenever the open folder changes", async () => {
+			const folder = makeFolder();
+			const library = (folderId?: string) => (
+				<QueryWrapper>
+					<MediaLibrary
+						folders={[folder]}
+						folderId={folderId}
+						currentFolder={folderId ? folder : null}
+						onBackToMain={vi.fn()}
+					/>
+				</QueryWrapper>
+			);
+			const screen = await render(library());
+			const heading = screen.getByRole("heading", { name: "Media Library" });
+			await expect.element(heading).toBeVisible();
+			expect(heading.element()).not.toHaveFocus();
+
+			await screen.rerender(library(folder.id));
+			await expect.element(heading).toHaveFocus();
+
+			screen.getByRole("button", { name: "Back to Main library" }).element().focus();
+			await screen.rerender(library());
+			await expect.element(heading).toHaveFocus();
 		});
 
 		it("keeps browsing available without folder-management permission", async () => {

@@ -61,6 +61,13 @@ export function statusTransition(beforeText, afterText, repo) {
 	};
 }
 
+// Only a comment this workflow's token posted, opening with the marker, counts.
+export function hasOwnUpdate(comments, markerComment) {
+	return comments.some(
+		(comment) => comment.viewerDidAuthor === true && comment.body.startsWith(`${markerComment}\n`),
+	);
+}
+
 function gh(args, { allowNotFound = false } = {}) {
 	const result = spawnSync("gh", args, { encoding: "utf8" });
 	if (result.error) throw result.error;
@@ -100,7 +107,7 @@ function fileUrl(repo, ref, path) {
 function getDiscussion(repo, number) {
 	const [owner, name] = repo.split("/");
 	return graphql(
-		"query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){discussion(number:$number){id closed category{slug} comments(last:100){nodes{body}}}}}",
+		"query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){discussion(number:$number){id closed category{slug} comments(last:100){nodes{body viewerDidAuthor}}}}}",
 		{ owner, name, number },
 	).repository.discussion;
 }
@@ -119,7 +126,7 @@ function updateDiscussion(repo, number, { marker, body, close }) {
 	}
 
 	const markerComment = `<!-- proposal-discussions:${marker} -->`;
-	if (discussion.comments.nodes.some((comment) => comment.body.includes(markerComment))) {
+	if (hasOwnUpdate(discussion.comments.nodes, markerComment)) {
 		console.log(`Discussion #${number} already has this update.`);
 	} else {
 		graphql(

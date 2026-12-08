@@ -5,6 +5,8 @@
  * Extracted so it can be tested without mocking cloudflare:workers.
  */
 
+import { stripBasePath } from "../base-path.js";
+
 /**
  * API route prefixes allowed in preview mode (read-only).
  * Everything else under /_emdash/ is blocked.
@@ -30,7 +32,8 @@ const ALLOWED_API_PREFIXES = [
  *
  * Non-emdash routes (site pages, assets) are always allowed.
  */
-export function isBlockedInPreview(pathname: string): boolean {
+export function isBlockedInPreview(requestPath: string): boolean {
+	const pathname = stripBasePath(requestPath);
 	// Non-emdash routes are always allowed (site pages, assets, etc.)
 	if (!pathname.startsWith("/_emdash/")) {
 		return false;

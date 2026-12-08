@@ -583,6 +583,16 @@ describe("searchPackages", () => {
 		expect(body.packages.map((pkg) => pkg.slug)).toEqual(["atproto"]);
 	});
 
+	it("excludes profiles that cannot pass install verification from full-text results", async () => {
+		await seedPackage({ slug: "forms", keywords: ["contactforms"] });
+		await seedPackage({ slug: "broken", keywords: ["contactforms"], installable: false });
+
+		const res = await searchPackages(env, { q: "contactforms" });
+		const body = (await res.json()) as { packages: Array<{ slug: string }> };
+
+		expect(body.packages.map((pkg) => pkg.slug)).toEqual(["forms"]);
+	});
+
 	it("falls back to FTS when a resolved publisher has no matching packages", async () => {
 		await seedPackage({ slug: "atproto", keywords: ["standard.site"] });
 
