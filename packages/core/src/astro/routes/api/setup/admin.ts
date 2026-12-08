@@ -19,6 +19,7 @@ import { isParseError, parseBody } from "#api/parse.js";
 import { getPublicOrigin } from "#api/public-url.js";
 import { setupAdminBody } from "#api/schemas.js";
 import { getSiteTitle } from "#api/site-title.js";
+import { setAuthCookie, publicOriginIsHttps } from "#auth/auth-cookie.js";
 import { createChallengeStore } from "#auth/challenge-store.js";
 import { getAuthMode } from "#auth/mode.js";
 import { getPasskeyConfig } from "#auth/passkey-config.js";
@@ -114,24 +115,15 @@ export const POST: APIRoute = async ({ cookies, request, locals }) => {
 			nonce,
 		});
 
-		// HttpOnly + SameSite=Strict + path-scoped. The cookie must not be
-		// accessible to JS (nothing in the admin UI needs to read it) and
-		// must not be sent on cross-site navigations. The /_emdash/ path
-		// scope keeps it away from user-authored frontend code.
-		//
-		// Derive `secure` from the public origin, not the internal request
-		// URL. Behind a TLS-terminating reverse proxy the internal hop is
-		// often `http:` while the browser-facing origin is `https:` —
-		// using `url.protocol` there would drop the Secure flag on a
-		// sensitive cookie over the public HTTPS connection.
-		const publicOrigin = new URL(siteUrl);
-		cookies.set(SETUP_NONCE_COOKIE, nonce, {
-			path: "/_emdash/",
-			httpOnly: true,
-			sameSite: "strict",
-			secure: publicOrigin.protocol === "https:",
-			maxAge: SETUP_NONCE_MAX_AGE_SECONDS,
-		});
+		// HttpOnly + SameSite=Strict: nothing in the admin UI reads the nonce,
+		// and it must not be sent on cross-site navigations.
+		setAuthCookie(
+			cookies,
+			SETUP_NONCE_COOKIE,
+			publicOriginIsHttps(url, emdash?.config),
+			nonce,
+			SETUP_NONCE_MAX_AGE_SECONDS,
+		);
 
 		return apiSuccess({
 			success: true,
