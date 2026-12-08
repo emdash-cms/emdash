@@ -1,11 +1,16 @@
 import { createKyselyAdapter } from "@emdash-cms/auth/adapters/kysely";
 import type { Kysely } from "kysely";
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, expect, it, vi } from "vitest";
 
 import { clearSetupComplete } from "../../../src/api/setup-state.js";
 import { OptionsRepository } from "../../../src/database/repositories/options.js";
 import type { Database } from "../../../src/database/types.js";
-import { setupTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
+import {
+	describeEachDialect,
+	setupForDialect,
+	teardownForDialect,
+	type DialectTestContext,
+} from "../../utils/test-db.js";
 
 vi.mock("virtual:emdash/config", () => ({ default: {} }));
 vi.mock("astro:middleware", () => ({
@@ -42,7 +47,8 @@ const STILL_REACHABLE_PATHS = [
 	"/_emdash/api/setup/dev-reset",
 ];
 
-describe("setup routes after setup", () => {
+describeEachDialect("setup routes after setup", (dialect) => {
+	let ctx: DialectTestContext;
 	let db: Kysely<Database>;
 
 	function context(pathname: string, method = "GET") {
@@ -74,12 +80,13 @@ describe("setup routes after setup", () => {
 
 	beforeEach(async () => {
 		clearSetupComplete();
-		db = await setupTestDatabase();
+		ctx = await setupForDialect(dialect);
+		db = ctx.db;
 	});
 
 	afterEach(async () => {
 		clearSetupComplete();
-		await teardownTestDatabase(db);
+		await teardownForDialect(ctx);
 	});
 
 	it("passes setup requests to the routes while setup is in progress", async () => {
@@ -132,6 +139,19 @@ describe("setup routes after setup", () => {
 		expect(next).toHaveBeenCalledOnce();
 	});
 
+	it("reopens the setup routes when a later check finds no users", async () => {
+		await completeSetup();
+		await run("/_emdash/admin");
+		expect((await run("/_emdash/api/setup/admin", "POST")).response.status).toBe(404);
+
+		await db.deleteFrom("users").execute();
+		const admin = await run("/_emdash/admin");
+		expect(admin.response.status).toBe(302);
+
+		const { next } = await run("/_emdash/api/setup/admin", "POST");
+		expect(next).toHaveBeenCalledOnce();
+	});
+
 	it("answers 404 without a database query", async () => {
 		await completeSetup();
 		await run("/_emdash/admin");
@@ -143,8 +163,8 @@ describe("setup routes after setup", () => {
 
 	async function setupWithoutDb(pathname: string, method: string) {
 		const next = vi.fn(async () => new Response("route"));
-		const ctx = { ...context(pathname, method), locals: {} };
-		const response = await setupOnRequest(ctx, next);
+		const request = { ...context(pathname, method), locals: {} };
+		const response = await setupOnRequest(request, next);
 		return { response, next };
 	}
 });

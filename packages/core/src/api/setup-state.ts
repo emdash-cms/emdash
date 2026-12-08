@@ -1,9 +1,10 @@
 /**
  * Per-isolate knowledge that setup has finished.
  *
- * Set from checks that already read the setup flag and the user count, so
- * knowing it costs no query. Setup only moves forward outside `astro dev`,
- * so once set it stays true for the isolate's lifetime.
+ * Set and cleared by checks that already read the setup flag and the user
+ * count, so knowing it costs no query. Once set, the setup-only routes stay
+ * closed until one of those checks finds setup incomplete again, for example
+ * after the users table is emptied.
  *
  * Stored on globalThis behind a Symbol key so it is shared when the bundler
  * duplicates this module across SSR chunks.
@@ -30,7 +31,6 @@ export function markSetupComplete(): void {
 	store[SETUP_COMPLETE_KEY] = true;
 }
 
-/** For `setup/dev-reset`, which returns the site to the pre-setup state. */
 export function clearSetupComplete(): void {
 	store[SETUP_COMPLETE_KEY] = false;
 }

@@ -9,7 +9,7 @@ import type { APIRoute } from "astro";
 export const prerender = false;
 
 import { apiError, apiSuccess, handleError } from "#api/error.js";
-import { markSetupComplete } from "#api/setup-state.js";
+import { clearSetupComplete, markSetupComplete } from "#api/setup-state.js";
 import { getAuthMode } from "#auth/mode.js";
 import { loadUserSeed } from "#seed/load.js";
 
@@ -100,6 +100,8 @@ export const GET: APIRoute = async ({ locals }) => {
 				needsSetup: false,
 			});
 		}
+
+		clearSetupComplete();
 
 		// Setup needed - try to load seed file info
 		const seed = await loadUserSeed();

@@ -18,6 +18,7 @@ import { apiError } from "../../api/error.js";
 import { stripBasePath } from "../../api/public-url.js";
 import {
 	isSetupKnownComplete,
+	clearSetupComplete,
 	isSetupOnlyRoute,
 	markSetupComplete,
 } from "../../api/setup-state.js";
@@ -64,6 +65,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 			if (!isComplete) {
 				// Redirect to setup wizard
+				clearSetupComplete();
 				return context.redirect("/_emdash/admin/setup");
 			}
 
@@ -80,8 +82,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 					.select((eb) => eb.fn.countAll<number>().as("count"))
 					.executeTakeFirstOrThrow();
 
-				if (userCount.count === 0) {
+				// PostgreSQL returns COUNT(*) as a string.
+				if (Number(userCount.count) === 0) {
 					// No users - need to complete admin creation
+					clearSetupComplete();
 					return context.redirect("/_emdash/admin/setup");
 				}
 			}
