@@ -14,7 +14,7 @@
 
 import type { AstroCookies } from "astro";
 
-import { getPublicOrigin, type SiteUrlConfig } from "../api/public-url.js";
+import { getBrowserOrigin, type SiteUrlConfig } from "../api/site-origin.js";
 
 export const HOST_COOKIE_PREFIX = "__Host-";
 
@@ -31,12 +31,15 @@ export interface AuthCookie {
 }
 
 /**
- * Whether the site's public origin is HTTPS. Behind a TLS-terminating proxy
- * the request URL can be `http:` while browsers see `https:`, so this follows
- * the configured site URL when there is one.
+ * Whether this response reaches the browser over HTTPS. Behind a
+ * TLS-terminating proxy the request URL can be `http:` while browsers see
+ * `https:`, so this follows the configured site URL when there is one. The
+ * stored **Site URL** is not used: it can name another scheme than the one
+ * serving this request, and a `__Host-` cookie on a plain-HTTP response is
+ * dropped.
  */
 export function publicOriginIsHttps(url: URL, config?: SiteUrlConfig): boolean {
-	return new URL(getPublicOrigin(url, config)).protocol === "https:";
+	return new URL(getBrowserOrigin(url, config)).protocol === "https:";
 }
 
 export function authCookieName(cookie: AuthCookie, secure: boolean): string {

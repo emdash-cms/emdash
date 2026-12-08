@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
+import { _forgetSiteUrlSetting, rememberSiteUrlSetting } from "../../../src/api/site-origin.js";
 import {
 	adoptUnprefixedSessionCookie,
 	deleteAuthCookie,
 	getAuthCookie,
 	hostSessionCookieSettings,
+	publicOriginIsHttps,
 	resolveSessionCookie,
 	setAuthCookie,
 	type AuthCookie,
@@ -189,4 +191,49 @@ describe("adoptUnprefixedSessionCookie", () => {
 		expect(session.sessionID).not.toBe(OLD_ID);
 		expect(cookies.get(NAME)?.value).toBe(session.sessionID);
 	});
+});
+
+describe("publicOriginIsHttps", () => {
+	afterEach(() => _forgetSiteUrlSetting());
+
+	it.each([
+		{ request: "http://localhost:4321/", siteUrl: undefined, stored: undefined, expected: false },
+		{ request: "https://example.com/", siteUrl: undefined, stored: undefined, expected: true },
+		{
+			request: "http://internal:8080/",
+			siteUrl: "https://example.com",
+			stored: undefined,
+			expected: true,
+		},
+		{
+			request: "https://example.com/",
+			siteUrl: "http://localhost:4321",
+			stored: undefined,
+			expected: false,
+		},
+		{
+			request: "http://localhost:4321/",
+			siteUrl: undefined,
+			stored: "https://example.com",
+			expected: false,
+		},
+		{
+			request: "https://example.com/",
+			siteUrl: undefined,
+			stored: "http://localhost:4321",
+			expected: true,
+		},
+		{
+			request: "https://example.com/",
+			siteUrl: undefined,
+			stored: "https://other.example",
+			expected: true,
+		},
+	])(
+		"request $request, siteUrl $siteUrl, stored Site URL $stored → $expected",
+		({ request, siteUrl, stored, expected }) => {
+			if (stored) rememberSiteUrlSetting(stored);
+			expect(publicOriginIsHttps(new URL(request), siteUrl ? { siteUrl } : {})).toBe(expected);
+		},
+	);
 });

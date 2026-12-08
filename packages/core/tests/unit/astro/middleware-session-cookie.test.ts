@@ -125,3 +125,46 @@ describe("session cookie carried over to its __Host- name", () => {
 		expect(set.get("astro-session")?.attributes.expires).toBeDefined();
 	});
 });
+
+describe("response to a browser holding only the old session cookie", () => {
+	it("is signed in and kept out of shared caches", async () => {
+		const storage = new Map<string, string>();
+		const before = await createAstroSession({
+			cookies: await createAstroCookies(new Request("https://example.com/")),
+			storage,
+		});
+		before.set("user", { id: "admin-id" });
+		await before.persist();
+
+		const request = new Request("https://example.com/", {
+			headers: { cookie: cookieHeader({ "astro-session": before.sessionID! }) },
+		});
+		const cookies = await createAstroCookies(request);
+		const session = await createAstroSession({
+			cookies,
+			cookie: { name: "__Host-astro-session", secure: true },
+			storage,
+		});
+		const context = {
+			request,
+			url: new URL(request.url),
+			cookies,
+			locals: {},
+			redirect: vi.fn(),
+			isPrerendered: false,
+			session,
+		};
+
+		let renderedFor: unknown;
+		const response = await onRequest(context as never, async () => {
+			renderedFor = await session.get("user");
+			return new Response("ok", {
+				headers: { "Cache-Control": "public, max-age=60", "CDN-Cache-Control": "max-age=60" },
+			});
+		});
+
+		expect(renderedFor).toEqual({ id: "admin-id" });
+		expect((response as Response).headers.get("Cache-Control")).toBe("private, no-store");
+		expect((response as Response).headers.has("CDN-Cache-Control")).toBe(false);
+	});
+});
