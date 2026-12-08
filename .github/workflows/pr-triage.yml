@@ -272,6 +272,26 @@ jobs:
               }
             }
 
+            // --- Theme labels from the roadmap initiatives the PR is part of ---
+            const partOfPattern = /\bpart of\s+(?:https:\/\/github\.com\/emdash-cms\/emdash\/issues\/|emdash-cms\/emdash#|#)(\d+)\b/gi;
+            const initiativeNumbers = new Set(Array.from(body.matchAll(partOfPattern), match => Number(match[1])));
+            for (const number of initiativeNumbers) {
+              try {
+                const { data: issue } = await github.rest.issues.get({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: number,
+                });
+                if (issue.type?.name !== 'Initiative') continue;
+                for (const label of issue.labels) {
+                  const name = typeof label === 'string' ? label : label.name;
+                  if (name?.startsWith('theme/')) labels.add(name);
+                }
+              } catch (error) {
+                if (error.status !== 404) throw error;
+              }
+            }
+
             // --- Merge conflict detection ---
             // mergeable is available on the full PR object (may need a separate fetch
             // since the webhook payload sometimes has mergeable=null while computing)

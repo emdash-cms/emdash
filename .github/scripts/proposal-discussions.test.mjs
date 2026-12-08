@@ -11,11 +11,11 @@ import {
 
 const REPO = "emdash-cms/emdash";
 
-function proposal({ status, discussion = "null", discussions }) {
+function proposal({ status, discussion = "null", discussions, initiative = "null" }) {
 	const links = discussions
 		? `discussions:\n${discussions.map((url) => `  - ${url}`).join("\n")}`
 		: `discussion: ${discussion}`;
-	return `---\ntitle: Example\ntype: feature-plan\nstatus: ${status}\n${links}\ncreated: 2026-10-06\n---\n\n# Example\n\nSee https://github.com/${REPO}/discussions/999 for background.\n`;
+	return `---\ntitle: Example\ntype: feature-plan\nstatus: ${status}\n${links}\ninitiative: ${initiative}\ncreated: 2026-10-06\n---\n\n# Example\n\nSee https://github.com/${REPO}/discussions/999 and https://github.com/${REPO}/issues/998 for background.\n`;
 }
 
 describe("parseProposal", () => {
@@ -25,7 +25,25 @@ describe("parseProposal", () => {
 			REPO,
 		);
 
-		assert.deepEqual(parsed, { status: "accepted", discussions: [12] });
+		assert.deepEqual(parsed, { status: "accepted", discussions: [12], initiative: null });
+	});
+
+	it("reads the linked initiative", () => {
+		const parsed = parseProposal(
+			proposal({ status: "proposed", initiative: `https://github.com/${REPO}/issues/56` }),
+			REPO,
+		);
+
+		assert.equal(parsed.initiative, 56);
+	});
+
+	it("ignores an initiative in another repository", () => {
+		const parsed = parseProposal(
+			proposal({ status: "proposed", initiative: "https://github.com/someone/else/issues/56" }),
+			REPO,
+		);
+
+		assert.equal(parsed.initiative, null);
 	});
 
 	it("reads a list of discussion links", () => {
@@ -88,6 +106,7 @@ describe("statusTransition", () => {
 		assert.deepEqual(statusTransition(before, after, REPO), {
 			status: "accepted",
 			discussions: [12],
+			initiative: null,
 			close: false,
 		});
 	});
@@ -98,6 +117,7 @@ describe("statusTransition", () => {
 		assert.deepEqual(statusTransition(null, after, REPO), {
 			status: "accepted",
 			discussions: [12],
+			initiative: null,
 			close: false,
 		});
 	});
@@ -109,8 +129,17 @@ describe("statusTransition", () => {
 		assert.deepEqual(statusTransition(before, after, REPO), {
 			status: "implemented",
 			discussions: [12],
+			initiative: null,
 			close: true,
 		});
+	});
+
+	it("carries the linked initiative with the transition", () => {
+		const initiative = `https://github.com/${REPO}/issues/56`;
+		const before = proposal({ status: "proposed", initiative });
+		const after = proposal({ status: "accepted", initiative });
+
+		assert.equal(statusTransition(before, after, REPO).initiative, 56);
 	});
 
 	it("does nothing when the status is unchanged", () => {

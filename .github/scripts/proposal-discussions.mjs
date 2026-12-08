@@ -1,13 +1,16 @@
 #!/usr/bin/env node
-// proposal-discussions.mjs -- keep the Ideas Discussions linked from a proposal's
-// front matter in step with its design and implementation.
+// proposal-discussions.mjs -- keep the Ideas Discussions and the roadmap
+// initiative linked from a proposal's front matter in step with its design and
+// implementation.
 //
 // Usage:
 //   node .github/scripts/proposal-discussions.mjs design-pr --pr <number>
-//       Comment on each linked Ideas Discussion that a design PR now proposes it.
+//       Comment on each linked Ideas Discussion, and on the linked initiative,
+//       that a design PR now proposes it.
 //   node .github/scripts/proposal-discussions.mjs push --before <sha> --after <sha>
 //       For proposals that became `accepted` or `implemented` on main, comment on
-//       each linked Ideas Discussion with the merged PR, closing it on `implemented`.
+//       each linked Ideas Discussion and the linked initiative with the merged PR,
+//       closing the Discussions on `implemented`.
 //
 // Requires an authenticated `gh` CLI and GITHUB_REPOSITORY. Proposal content is
 // read through the API and only parsed, never executed.
@@ -22,6 +25,7 @@ const REGEX_SPECIAL = /[.*+?^${}()|[\]\\]/g;
 const DESIGN_TITLE = /^design:/i;
 const ZERO_SHA = /^0+$/;
 const IDEAS_CATEGORY = "ideas";
+const INITIATIVE_TYPE = "Initiative";
 const ANNOUNCED_STATUSES = new Set(["accepted", "implemented"]);
 
 export function isProposalPath(path) {
@@ -40,13 +44,22 @@ export function parseProposal(text, repo) {
 	const escapedRepo = repo.replace(REGEX_SPECIAL, "\\$&");
 	const linkPattern = new RegExp(`https://github\\.com/${escapedRepo}/discussions/(\\d+)`, "gi");
 	const discussions = Array.from(frontMatter.matchAll(linkPattern), (match) => Number(match[1]));
+	const initiativePattern = new RegExp(
+		`^initiative:\\s*["']?https://github\\.com/${escapedRepo}/issues/(\\d+)`,
+		"im",
+	);
+	const initiative = frontMatter.match(initiativePattern)?.[1];
 
-	return { status, discussions: [...new Set(discussions)] };
+	return {
+		status,
+		discussions: [...new Set(discussions)],
+		initiative: initiative === undefined ? null : Number(initiative),
+	};
 }
 
 // Returns the status a proposal newly reached (`accepted` or `implemented`), its
-// linked discussions, and whether to close them, or null when there is nothing
-// to announce.
+// linked discussions and initiative, and whether to close the discussions, or
+// null when there is nothing to announce.
 export function statusTransition(beforeText, afterText, repo) {
 	if (afterText === null) return null;
 	const after = parseProposal(afterText, repo);
@@ -57,6 +70,7 @@ export function statusTransition(beforeText, afterText, repo) {
 	return {
 		status: after.status,
 		discussions: after.discussions,
+		initiative: after.initiative,
 		close: after.status === "implemented",
 	};
 }
@@ -145,6 +159,35 @@ function updateDiscussion(repo, number, { marker, body, close }) {
 	}
 }
 
+// Posts `body` once per `marker` on a roadmap initiative's tracking issue.
+// Issues of any other type are left alone.
+function updateInitiative(repo, number, { marker, body }) {
+	const [owner, name] = repo.split("/");
+	const issue = graphql(
+		"query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){issue(number:$number){id issueType{name} comments(last:100){nodes{body viewerDidAuthor}}}}}",
+		{ owner, name, number },
+	).repository.issue;
+	if (!issue) {
+		console.warn(`Issue #${number} does not exist; skipping.`);
+		return;
+	}
+	if (issue.issueType?.name !== INITIATIVE_TYPE) {
+		console.log(`Issue #${number} is not an initiative; skipping.`);
+		return;
+	}
+
+	const markerComment = `<!-- proposal-discussions:${marker} -->`;
+	if (hasOwnUpdate(issue.comments.nodes, markerComment)) {
+		console.log(`Initiative #${number} already has this update.`);
+		return;
+	}
+	graphql(
+		"mutation($id:ID!,$body:String!){addComment(input:{subjectId:$id,body:$body}){commentEdge{node{id}}}}",
+		{ id: issue.id, body: `${markerComment}\n${body}` },
+	);
+	console.log(`Commented on initiative #${number}.`);
+}
+
 function announceDesignPullRequest(repo, number) {
 	const pull = JSON.parse(gh(["api", `repos/${repo}/pulls/${number}`]));
 	if (!isDesignPullRequest(pull)) {
@@ -167,6 +210,12 @@ function announceDesignPullRequest(repo, number) {
 				marker: `design:${number}:${file.filename}`,
 				body,
 				close: false,
+			});
+		}
+		if (proposal.initiative !== null) {
+			updateInitiative(repo, proposal.initiative, {
+				marker: `design:${number}:${file.filename}`,
+				body: `Design PR #${number} proposes [\`${file.filename}\`](${fileUrl(repo, pull.head.sha, file.filename)}) for this initiative. Its stage in the EmDash Roadmap project should now be Design.`,
 			});
 		}
 	}
@@ -212,6 +261,15 @@ function announceStatusChanges(repo, before, after) {
 				marker: `${transition.status}:${path}`,
 				body,
 				close: transition.close,
+			});
+		}
+		if (transition.initiative !== null) {
+			updateInitiative(repo, transition.initiative, {
+				marker: `${transition.status}:${path}`,
+				body:
+					transition.status === "accepted"
+						? `${link} was accepted in ${source}. Its stage in the EmDash Roadmap project should now be Ready.`
+						: `${link} was implemented in ${source}. Close this initiative if its outcome has landed; otherwise its next design continues the work.`,
 			});
 		}
 	}
