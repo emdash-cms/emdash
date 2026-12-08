@@ -20,6 +20,8 @@ Updates sandboxed plugins so every plugin operation has one implementation, and 
 - `ctx.media.upload()` and `ctx.media.delete()` on Cloudflare use the site's configured media storage when the Worker has no `MEDIA` binding, as workerd already did. Previously `upload()` failed and `delete()` left the stored file in place.
 - `ctx.storage` writes on Cloudflare record `created_at` and `updated_at` as ISO 8601 timestamps, as on workerd.
 - Invalid arguments, such as a malformed `orderBy` in `ctx.content.list()`, are rejected with the same message on both runtimes.
+- Every plugin operation declares its arguments. Arguments and option keys an operation does not declare are still ignored, and they no longer reach the host's handlers. In development, the host logs a warning naming the plugin, the operation and the ignored argument, once for each. Production logs no warning.
+- `ctx.email.send()` passes on only `to`, `cc`, `replyTo`, `subject`, `text` and `html`. Other keys in the message no longer reach `email:beforeSend` hooks or the email provider.
 
 #### What should I do?
 
