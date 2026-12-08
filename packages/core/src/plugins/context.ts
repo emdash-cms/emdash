@@ -1158,7 +1158,7 @@ function stripTrailingDots(value: string): string {
  * Patterns: "*" matches all, "*.example.com" matches subdomains AND bare "example.com",
  * "api.example.com" matches exactly.
  */
-function isHostAllowed(host: string, allowedHosts: string[]): boolean {
+function isHostAllowed(host: string, allowedHosts: readonly string[]): boolean {
 	const normalizedHost = stripTrailingDots(host.toLowerCase());
 	return allowedHosts.some((pattern) => {
 		const normalizedPattern = stripTrailingDots(pattern.toLowerCase());
@@ -1193,6 +1193,27 @@ async function validatePluginHttpTarget(pluginId: string, url: string): Promise<
 	}
 }
 
+/** Throws unless `url` targets a host the plugin's allowlist permits. */
+export function assertPluginHttpHostAllowed(
+	pluginId: string,
+	allowedHosts: readonly string[],
+	url: string,
+): void {
+	if (allowedHosts.length === 0) {
+		throw new Error(
+			`Plugin "${pluginId}" has no allowed hosts configured. ` +
+				`Add hosts to the plugin's allowedHosts array to enable HTTP requests.`,
+		);
+	}
+	const target = tryParsePluginHttpTarget(url);
+	if (target && !isHostAllowed(target.hostname, allowedHosts)) {
+		throw new Error(
+			`Plugin "${pluginId}" is not allowed to fetch from host "${target.hostname}". ` +
+				`Allowed hosts: ${allowedHosts.join(", ")}`,
+		);
+	}
+}
+
 /**
  * Create HTTP access with host validation and SSRF protection.
  *
@@ -1205,27 +1226,13 @@ export function createHttpAccess(
 ): HttpAccess {
 	return {
 		async fetch(url: string, init?: RequestInit): Promise<Response> {
-			// Deny by default — plugins must declare allowed hosts
-			if (allowedHosts.length === 0) {
-				throw new Error(
-					`Plugin "${pluginId}" has no allowed hosts configured. ` +
-						`Add hosts to the plugin's allowedHosts array to enable HTTP requests.`,
-				);
-			}
-
 			let currentUrl = url;
 			let currentInit = init;
 			let requestBuffered = false;
 			let redirected = false;
 
 			for (let i = 0; i <= MAX_PLUGIN_REDIRECTS; i++) {
-				const target = tryParsePluginHttpTarget(currentUrl);
-				if (target && !isHostAllowed(target.hostname, allowedHosts)) {
-					throw new Error(
-						`Plugin "${pluginId}" is not allowed to fetch from host "${target.hostname}". ` +
-							`Allowed hosts: ${allowedHosts.join(", ")}`,
-					);
-				}
+				assertPluginHttpHostAllowed(pluginId, allowedHosts, currentUrl);
 				await validatePluginHttpTarget(pluginId, currentUrl);
 				if (!requestBuffered) {
 					currentInit = await bufferPluginHttpRequest(currentInit);

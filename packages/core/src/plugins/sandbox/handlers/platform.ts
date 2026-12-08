@@ -1,6 +1,7 @@
 import { ulid } from "ulidx";
 
 import {
+	assertPluginHttpHostAllowed,
 	createHttpAccess,
 	createMediaAccess,
 	createUnrestrictedHttpAccess,
@@ -206,9 +207,11 @@ export const platformHandlers = {
 
 	"http/fetch": async (args, { plugin, host }) => {
 		const url = requireString(args, "url");
+		const unrestricted = plugin.capabilities.includes("network:request:unrestricted");
+		if (!unrestricted) assertPluginHttpHostAllowed(plugin.pluginId, plugin.allowedHosts, url);
 		const init = requestInit(args.init);
 		const fetchImpl = host.httpFetch?.();
-		const access = plugin.capabilities.includes("network:request:unrestricted")
+		const access = unrestricted
 			? createUnrestrictedHttpAccess(plugin.pluginId, fetchImpl)
 			: createHttpAccess(plugin.pluginId, [...plugin.allowedHosts], fetchImpl);
 		const response = await access.fetch(url, init);

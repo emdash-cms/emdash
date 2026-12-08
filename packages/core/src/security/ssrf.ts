@@ -251,7 +251,7 @@ export function validateExternalUrl(url: string): URL {
 	const normalizedHost = hostname.toLowerCase().replace(TRAILING_DOT_PATTERN, "");
 
 	// Check against known internal hostnames
-	if (BLOCKED_HOSTNAMES.has(normalizedHost)) {
+	if (BLOCKED_HOSTNAMES.has(normalizedHost) || normalizedHost.endsWith(".localhost")) {
 		throw new SsrfError("URLs targeting internal hosts are not allowed");
 	}
 

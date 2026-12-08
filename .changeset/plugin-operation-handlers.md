@@ -13,6 +13,7 @@ Updates sandboxed plugins so every plugin operation has one implementation, and 
 - `ctx.content.delete()` accepts an entry's slug as well as its ID.
 - Removes `ctx.content.createMany()`, `updateMany()` and `deleteMany()`, which existed only on Node.js and were never part of the typed or documented API. Call `ctx.content.create()`, `update()` and `delete()` for each entry instead.
 - `ctx.http.fetch()` on Cloudflare applies the same host allowlist, redirect and private-address checks as the other runtimes, and reports refusals with the same messages.
+- `ctx.http.fetch()` and other outbound requests that check for private addresses now refuse `*.localhost` hostnames, such as `app.localhost`, without a DNS lookup.
 - Invalid arguments, such as a malformed `orderBy` in `ctx.content.list()`, are rejected with the same message on both runtimes.
 
 #### What should I do?
