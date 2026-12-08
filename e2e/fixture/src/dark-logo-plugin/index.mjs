@@ -14,7 +14,7 @@ export function createPlugin() {
 					label: "Brand logo",
 					icon: "image",
 					fields: [
-						{ type: "media_picker", action_id: "logo", label: "Logo", dark_variant: true },
+						{ type: "media_picker", action_id: "logo", label: "Logo", dark_action_id: "logo_dark" },
 						{ type: "text_input", action_id: "alt", label: "Alt text" },
 						{
 							type: "repeater",
@@ -23,7 +23,12 @@ export function createPlugin() {
 							item_label: "Partner",
 							fields: [
 								{ type: "text_input", action_id: "name", label: "Name" },
-								{ type: "media_picker", action_id: "mark", label: "Mark", dark_variant: true },
+								{
+									type: "media_picker",
+									action_id: "mark",
+									label: "Mark",
+									dark_action_id: "mark_dark",
+								},
 							],
 						},
 					],

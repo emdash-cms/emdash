@@ -1,4 +1,3 @@
-import { findDarkVariantCollisions } from "./dark-variant.js";
 import type { EditorDraftPatchEffect } from "./types.js";
 
 const BLOCK_TYPES = new Set([
@@ -913,7 +912,6 @@ function validateElement(
 					}
 					validateElement(sub, subPath, errors, policy);
 				}
-				validateDarkVariantKeys(value.fields, `${path}.fields`, errors);
 			}
 			if (value.item_label !== undefined && typeof value.item_label !== "string") {
 				errors.push({
@@ -1003,28 +1001,21 @@ function validateElement(
 					message: "Field 'placeholder' must be a string",
 				});
 			}
-			if (value.dark_variant !== undefined && typeof value.dark_variant !== "boolean") {
-				errors.push({
-					path: `${path}.dark_variant`,
-					message: "Field 'dark_variant' must be a boolean",
-				});
+			if (value.dark_action_id !== undefined) {
+				if (typeof value.dark_action_id !== "string" || value.dark_action_id.length === 0) {
+					errors.push({
+						path: `${path}.dark_action_id`,
+						message: "Field 'dark_action_id' must be a non-empty string",
+					});
+				} else if (value.dark_action_id === value.action_id) {
+					errors.push({
+						path: `${path}.dark_action_id`,
+						message: "Field 'dark_action_id' must differ from 'action_id'",
+					});
+				}
 			}
 			break;
 		}
-	}
-}
-
-/** Reject a dark-variant value key that another sibling element already uses. */
-function validateDarkVariantKeys(
-	elements: unknown[],
-	path: string,
-	errors: ValidationError[],
-): void {
-	for (const { index, key } of findDarkVariantCollisions(elements)) {
-		errors.push({
-			path: `${path}[${index}].dark_variant`,
-			message: `Field 'dark_variant' stores its value under '${key}', which another element already uses`,
-		});
 	}
 }
 
@@ -1412,7 +1403,6 @@ function validateBlock(
 				for (let i = 0; i < value.elements.length; i++) {
 					validateElement(value.elements[i], `${path}.elements[${i}]`, errors, policy);
 				}
-				validateDarkVariantKeys(value.elements, `${path}.elements`, errors);
 			}
 			break;
 		}

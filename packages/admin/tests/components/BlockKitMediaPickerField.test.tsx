@@ -247,23 +247,27 @@ describe("BlockKitMediaPickerField dark variant", () => {
 	const dark = "/_emdash/api/media/file/b.png";
 
 	it("offers no dark slot until a primary image is selected", async () => {
-		const { screen } = await renderField({ darkVariant: true });
+		const { screen } = await renderField({ darkActionId: "hero_dark" });
 		await expect.element(screen.getByText("Add dark mode variant")).not.toBeInTheDocument();
 	});
 
-	it("stores the picked variant under the sibling key", async () => {
+	it("stores the picked variant under the configured darkActionId", async () => {
 		const onChange = vi.fn();
-		const { screen } = await renderField({ darkVariant: true, value: primary, onChange });
+		const { screen } = await renderField({
+			darkActionId: "heroDark",
+			value: primary,
+			onChange,
+		});
 		(screen.getByText("Add dark mode variant").element() as HTMLElement).click();
 		await expect.element(screen.getByTestId("media-picker-modal")).toBeInTheDocument();
 		(screen.getByText("pick-url").element() as HTMLElement).click();
-		expect(onChange).toHaveBeenCalledWith("hero_dark", "https://cdn.example/ext.jpg");
+		expect(onChange).toHaveBeenCalledWith("heroDark", "https://cdn.example/ext.jpg");
 	});
 
 	it("keeps the variant when the primary is replaced", async () => {
 		const onChange = vi.fn();
 		const { screen } = await renderField({
-			darkVariant: true,
+			darkActionId: "hero_dark",
 			value: primary,
 			darkValue: dark,
 			onChange,
@@ -279,21 +283,21 @@ describe("BlockKitMediaPickerField dark variant", () => {
 		const onChange = vi.fn();
 		const onChangeMany = vi.fn();
 		const { screen } = await renderField({
-			darkVariant: true,
+			darkActionId: "heroDark",
 			value: primary,
 			darkValue: dark,
 			onChange,
 			onChangeMany,
 		});
 		(screen.getByLabelText("Remove Hero", { exact: true }).element() as HTMLElement).click();
-		expect(onChangeMany).toHaveBeenCalledWith({ hero: "", hero_dark: "" });
+		expect(onChangeMany).toHaveBeenCalledWith({ hero: "", heroDark: "" });
 		expect(onChange).not.toHaveBeenCalled();
 	});
 
 	it("removes only the variant from its own card", async () => {
 		const onChange = vi.fn();
 		const { screen } = await renderField({
-			darkVariant: true,
+			darkActionId: "hero_dark",
 			value: primary,
 			darkValue: dark,
 			onChange,

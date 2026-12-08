@@ -9,7 +9,6 @@
  * - Default value handling
  */
 
-import { elements } from "@emdash-cms/blocks";
 import { PLUGIN_CAPABILITIES } from "@emdash-cms/plugin-types";
 import { describe, it, expect, vi } from "vitest";
 import { z } from "zod";
@@ -20,7 +19,6 @@ import { definePlugin } from "../../../src/plugins/define-plugin.js";
 const INVALID_PLUGIN_ID_PATTERN = /Invalid plugin id/;
 const INVALID_PLUGIN_VERSION_PATTERN = /Invalid plugin version/;
 const INVALID_CAPABILITY_PATTERN = /Invalid capability/;
-const DARK_VARIANT_COLLISION_PATTERN = /stored under "(logo|image)_dark"/;
 
 describe("definePlugin", () => {
 	describe("ID validation", () => {
@@ -724,46 +722,6 @@ describe("definePlugin", () => {
 			expect(plugin.admin.entry).toBe("@test/plugin/admin");
 			expect(plugin.admin.pages).toHaveLength(1);
 			expect(plugin.admin.widgets).toHaveLength(1);
-		});
-	});
-
-	describe("Portable Text block fields", () => {
-		const withFields = (fields: unknown[]) =>
-			definePlugin({
-				id: "test",
-				version: "1.0.0",
-				admin: {
-					// eslint-disable-next-line typescript-eslint/no-unsafe-type-assertion -- test fixture
-					portableTextBlocks: [{ type: "brand", label: "Brand", fields: fields as never }],
-				},
-			});
-
-		it("rejects a media picker whose dark variant key another field uses", () => {
-			expect(() =>
-				withFields([
-					elements.mediaPicker("logo", "Logo", { darkVariant: true }),
-					elements.textInput("logo_dark", "Other"),
-				]),
-			).toThrow(DARK_VARIANT_COLLISION_PATTERN);
-		});
-
-		it("rejects the collision inside a repeater", () => {
-			expect(() =>
-				withFields([
-					elements.repeater("slides", "Slides", [
-						elements.mediaPicker("image", "Image", { darkVariant: true }),
-						elements.textInput("image_dark", "Alt"),
-					]),
-				]),
-			).toThrow(DARK_VARIANT_COLLISION_PATTERN);
-		});
-
-		it("accepts a dark variant picker without a collision", () => {
-			const plugin = withFields([
-				elements.mediaPicker("logo", "Logo", { darkVariant: true }),
-				elements.textInput("logo_alt", "Alt"),
-			]);
-			expect(plugin.admin.portableTextBlocks?.[0]?.fields).toHaveLength(2);
 		});
 	});
 });

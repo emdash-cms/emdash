@@ -41,7 +41,7 @@ import {
 	verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { darkVariantActionId, type Element } from "@emdash-cms/blocks";
+import type { Element } from "@emdash-cms/blocks";
 import { routeNameSchema } from "@emdash-cms/plugin-types";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, plural } from "@lingui/core/macro";
@@ -1422,7 +1422,11 @@ function PluginBlockModal({
 												field={field}
 												pluginId={block.pluginId}
 												value={formValues[field.action_id]}
-												darkValue={formValues[darkVariantActionId(field.action_id)]}
+												darkValue={
+													field.type === "media_picker" && field.dark_action_id
+														? formValues[field.dark_action_id]
+														: undefined
+												}
 												onChange={handleFieldChange}
 												onChangeMany={handleFieldChangeMany}
 												errorId={errorId}
@@ -1490,7 +1494,7 @@ function BlockKitField({
 	field: Element;
 	pluginId?: string;
 	value: unknown;
-	/** Value stored under `${action_id}_dark` for a `media_picker` with `dark_variant`. */
+	/** Value stored under `dark_action_id` for a `media_picker`. */
 	darkValue?: unknown;
 	onChange: (actionId: string, value: unknown) => void;
 	onChangeMany?: (patch: Record<string, unknown>) => void;
@@ -1593,7 +1597,7 @@ function BlockKitField({
 					labelSize="sm"
 					value={value}
 					onChange={onChange}
-					darkVariant={field.dark_variant}
+					darkActionId={field.dark_action_id}
 					darkValue={darkValue}
 					onChangeMany={onChangeMany}
 				/>
@@ -1897,7 +1901,11 @@ function BlockKitRepeaterItem({
 							field={sf}
 							pluginId={pluginId}
 							value={item[sf.action_id]}
-							darkValue={item[darkVariantActionId(sf.action_id)]}
+							darkValue={
+								sf.type === "media_picker" && sf.dark_action_id
+									? item[sf.dark_action_id]
+									: undefined
+							}
 							onChange={(actionId, v) => onChange(actionId, v)}
 							onChangeMany={onChangeMany}
 						/>

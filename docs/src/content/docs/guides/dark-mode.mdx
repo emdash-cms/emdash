@@ -120,7 +120,7 @@ When the dark image comes from somewhere else, such as a second image field, pas
 
 ### Plugin block images
 
-A `media_picker` in a plugin's Portable Text block can offer the same slot. Set `darkVariant: true` on the element and the editor stores the variant's URL under the element's `action_id` plus `_dark`. Pass both values to `Image`:
+A `media_picker` in a plugin's Portable Text block can offer the same slot. Set `darkActionId` (or `dark_action_id` on a raw element) to the key where the variant's URL should be stored, then pass both values to `Image`:
 
 ```astro
 <Image image={node.logo} darkVariant={node.logo_dark} />

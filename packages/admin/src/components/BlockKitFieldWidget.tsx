@@ -1,5 +1,5 @@
 import { Input, Select, Switch } from "@cloudflare/kumo";
-import { darkVariantActionId, type Element } from "@emdash-cms/blocks";
+import type { Element } from "@emdash-cms/blocks";
 import { useLingui } from "@lingui/react/macro";
 import * as React from "react";
 
@@ -58,7 +58,9 @@ export function BlockKitFieldWidget({
 						key={el.action_id}
 						element={el}
 						value={obj[el.action_id]}
-						darkValue={obj[darkVariantActionId(el.action_id)]}
+						darkValue={
+							el.type === "media_picker" && el.dark_action_id ? obj[el.dark_action_id] : undefined
+						}
 						onChange={handleElementChange}
 						onChangeMany={handleElementChangeMany}
 					/>
@@ -138,7 +140,7 @@ function BlockKitFieldElement({
 					mimeTypeFilter={element.mime_type_filter}
 					value={value}
 					onChange={onChange}
-					darkVariant={element.dark_variant}
+					darkActionId={element.dark_action_id}
 					darkValue={darkValue}
 					onChangeMany={onChangeMany}
 				/>

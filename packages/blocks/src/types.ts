@@ -171,10 +171,11 @@ export interface MediaPickerElement {
 	initial_value?: string;
 	placeholder?: string;
 	/**
-	 * Offer a second slot for the image shown in a dark color scheme. The URL is
-	 * stored beside the primary value under `${action_id}_dark`.
+	 * Action ID used to store a second image for dark color schemes. Setting this
+	 * enables the dark mode variant slot and stores the variant URL beside the
+	 * primary value under this key.
 	 */
-	dark_variant?: boolean;
+	dark_action_id?: string;
 }
 
 export type Element =

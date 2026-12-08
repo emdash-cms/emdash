@@ -396,7 +396,7 @@ function mediaPicker(
 		mimeTypeFilter?: string;
 		initialValue?: string;
 		placeholder?: string;
-		darkVariant?: boolean;
+		darkActionId?: string;
 	},
 ): MediaPickerElement {
 	return {
@@ -406,7 +406,7 @@ function mediaPicker(
 		...(opts?.mimeTypeFilter !== undefined && { mime_type_filter: opts.mimeTypeFilter }),
 		...(opts?.initialValue !== undefined && { initial_value: opts.initialValue }),
 		...(opts?.placeholder !== undefined && { placeholder: opts.placeholder }),
-		...(opts?.darkVariant !== undefined && { dark_variant: opts.darkVariant }),
+		...(opts?.darkActionId !== undefined && { dark_action_id: opts.darkActionId }),
 	};
 }
 

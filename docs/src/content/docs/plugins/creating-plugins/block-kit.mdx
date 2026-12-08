@@ -383,15 +383,15 @@ const slides = elements.repeater("slides", "Slides", [
 
 ### Add a dark mode variant to an image
 
-Set `darkVariant: true` on a `media_picker` in a native plugin's Portable Text block to let editors pick a second image for dark color schemes. After they choose the primary image, an **Add dark mode variant** button appears below it. The option also works for a `media_picker` inside a `repeater`.
+Set `darkActionId` (or `dark_action_id` on a raw element) on a `media_picker` in a native plugin's Portable Text block to let editors pick a second image for dark color schemes. After they choose the primary image, an **Add dark mode variant** button appears below it. The option also works for a `media_picker` inside a `repeater`.
 
 ```typescript title="src/index.ts"
 import { elements } from "@emdash-cms/blocks";
 
-const logo = elements.mediaPicker("logo", "Logo", { darkVariant: true });
+const logo = elements.mediaPicker("logo", "Logo", { darkActionId: "logo_dark" });
 ```
 
-The primary value stays the asset's URL string under `logo`. The variant's URL is stored beside it under `logo_dark`, the `action_id` plus `_dark`. Validation rejects a `media_picker` with `dark_variant` when another element in the same field list already uses that key. Removing the primary image clears the variant, and replacing it keeps the variant.
+The primary value stays the asset's URL string under `logo`. The variant's URL is stored beside it under the key you pass in `dark_action_id`, so existing plugins can adopt the slot without migrating existing keys (such as `logoDark`). `dark_action_id` must be a non-empty string different from `action_id`. Removing the primary image clears the variant, and replacing it keeps the variant.
 
 Pass both values to `Image` when you render the block:
 

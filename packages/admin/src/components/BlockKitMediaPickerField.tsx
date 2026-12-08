@@ -1,5 +1,4 @@
 import { Button, LayerCard, Text } from "@cloudflare/kumo";
-import { darkVariantActionId } from "@emdash-cms/blocks";
 import { useLingui } from "@lingui/react/macro";
 import { Image as ImageIcon, ImageBroken, ImageSquare, Moon, X } from "@phosphor-icons/react";
 import * as React from "react";
@@ -19,8 +18,8 @@ export interface BlockKitMediaPickerFieldProps {
 	labelSize?: "sm" | "base";
 	value: unknown;
 	onChange: (actionId: string, value: unknown) => void;
-	/** Offer a second slot, stored under `${actionId}_dark`, for a dark color scheme. */
-	darkVariant?: boolean;
+	/** Action ID used to store a dark mode variant image. When set, offers a second slot. */
+	darkActionId?: string;
 	darkValue?: unknown;
 	/** Apply several value changes at once; falls back to sequential `onChange` calls. */
 	onChangeMany?: (patch: Record<string, unknown>) => void;
@@ -140,7 +139,7 @@ export function BlockKitMediaPickerField({
 	labelSize = "base",
 	value,
 	onChange,
-	darkVariant = false,
+	darkActionId,
 	darkValue,
 	onChangeMany,
 }: BlockKitMediaPickerFieldProps) {
@@ -152,7 +151,7 @@ export function BlockKitMediaPickerField({
 	const [darkImageBroken, setDarkImageBroken] = React.useState(false);
 	const url = typeof value === "string" && value.length > 0 ? value : "";
 	const darkUrl = typeof darkValue === "string" && darkValue.length > 0 ? darkValue : "";
-	const darkKey = darkVariantActionId(actionId);
+	const darkKey = darkActionId && darkActionId !== actionId ? darkActionId : undefined;
 	const darkLabel = t`${label} (dark mode)`;
 
 	React.useEffect(() => {
@@ -165,7 +164,7 @@ export function BlockKitMediaPickerField({
 	const canPreview = isSafePreviewUrl(url);
 	const canPreviewDark = isSafePreviewUrl(darkUrl);
 	const darkTarget = pickerTarget === "darkVariant";
-	const showDarkSlot = darkVariant && canPreview;
+	const showDarkSlot = Boolean(darkKey) && canPreview;
 
 	const openPicker = (target: "image" | "darkVariant") => {
 		setPickerTarget(target);
@@ -173,7 +172,7 @@ export function BlockKitMediaPickerField({
 	};
 
 	const removePrimary = () => {
-		if (darkVariant && darkUrl) {
+		if (darkKey && darkUrl) {
 			const patch = { [actionId]: "", [darkKey]: "" };
 			if (onChangeMany) onChangeMany(patch);
 			else {
@@ -194,7 +193,12 @@ export function BlockKitMediaPickerField({
 		const localKey = item.storageKey || item.id;
 		const nextUrl = isLocalMedia && localKey ? localMediaFileUrl(localKey) : item.url;
 		if (!nextUrl) return;
-		onChange(darkTarget ? darkKey : actionId, nextUrl);
+		if (darkTarget) {
+			if (!darkKey) return;
+			onChange(darkKey, nextUrl);
+			return;
+		}
+		onChange(actionId, nextUrl);
 	};
 
 	return (
@@ -240,7 +244,7 @@ export function BlockKitMediaPickerField({
 							url={darkUrl}
 							onError={() => setDarkImageBroken(true)}
 							onReplace={() => openPicker("darkVariant")}
-							onRemove={() => onChange(darkKey, "")}
+							onRemove={() => darkKey && onChange(darkKey, "")}
 						/>
 					</div>
 				) : (
