@@ -1154,16 +1154,20 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/setup/index.ts"),
 	});
 
-	// Auth API routes
-	injectRoute({
-		pattern: "/_emdash/api/setup/admin",
-		entrypoint: resolveRoute("api/setup/admin.ts"),
-	});
+	// Passkey admin creation. With an external auth provider the first
+	// identity it verifies becomes the admin, but `astro dev` falls back to
+	// passkey auth.
+	if (!options.externalAuth || options.command === "dev") {
+		injectRoute({
+			pattern: "/_emdash/api/setup/admin",
+			entrypoint: resolveRoute("api/setup/admin.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/setup/admin/verify",
-		entrypoint: resolveRoute("api/setup/admin-verify.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/setup/admin/verify",
+			entrypoint: resolveRoute("api/setup/admin-verify.ts"),
+		});
+	}
 
 	if (options.command === "dev") {
 		injectRoute({

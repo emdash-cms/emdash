@@ -9,6 +9,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
 	hasUserDefinedPublicRoute,
 	injectCoreRoutes,
+	injectRoutes,
 } from "../../../src/astro/integration/routes.js";
 import * as mediaReplaceRoute from "../../../src/astro/routes/api/media/[id]/replace.js";
 import * as mediaUploadRoute from "../../../src/astro/routes/api/media/[id]/upload.js";
@@ -381,5 +382,34 @@ describe("development-only route injection", () => {
 	it("injects development routes under astro dev", () => {
 		const patterns = patternsFor("dev");
 		for (const pattern of DEV_ONLY_PATTERNS) expect(patterns).toContain(pattern);
+	});
+});
+
+describe("auth-mode route injection", () => {
+	const PASSKEY_SETUP_PATTERNS = ["/_emdash/api/setup/admin", "/_emdash/api/setup/admin/verify"];
+
+	function patternsFor(options: Parameters<typeof injectRoutes>[1]): string[] {
+		const routes: Array<{ pattern: string }> = [];
+		injectRoutes((route) => routes.push(route), options);
+		return routes.map((route) => route.pattern);
+	}
+
+	it("injects the passkey setup step and built-in sign-in routes without external auth", () => {
+		const patterns = patternsFor({ command: "build" });
+		for (const pattern of PASSKEY_SETUP_PATTERNS) expect(patterns).toContain(pattern);
+		expect(patterns).toContain("/_emdash/api/auth/passkey/options");
+	});
+
+	it("leaves the passkey setup step and built-in sign-in routes out of an external auth build", () => {
+		const patterns = patternsFor({ command: "build", externalAuth: true });
+		for (const pattern of PASSKEY_SETUP_PATTERNS) expect(patterns).not.toContain(pattern);
+		expect(patterns).not.toContain("/_emdash/api/auth/passkey/options");
+		expect(patterns).toContain("/_emdash/api/auth/me");
+		expect(patterns).toContain("/_emdash/api/setup/status");
+	});
+
+	it("keeps the passkey setup step under astro dev with external auth", () => {
+		const patterns = patternsFor({ command: "dev", externalAuth: true });
+		for (const pattern of PASSKEY_SETUP_PATTERNS) expect(patterns).toContain(pattern);
 	});
 });
