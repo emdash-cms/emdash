@@ -196,29 +196,62 @@ async function dispatchHop(hop: ApprovedHop, request: HopRequest): Promise<Respo
 	return result.response;
 }
 
+function readOrAbort(
+	reader: ReadableStreamDefaultReader<Uint8Array>,
+	signal: AbortSignal,
+): Promise<ReadableStreamReadResult<Uint8Array>> {
+	if (signal.aborted) return Promise.reject(signal.reason);
+	return new Promise((resolve, reject) => {
+		const onAbort = () => reject(signal.reason);
+		signal.addEventListener("abort", onAbort, { once: true });
+		reader
+			.read()
+			.then(resolve, reject)
+			.finally(() => signal.removeEventListener("abort", onAbort));
+	});
+}
+
+/**
+ * Enforce the byte cap and the deadline on a response body. The chunk that
+ * crosses the cap is still delivered, so a reader that counts bytes itself
+ * can report the overflow; the next read errors.
+ */
 function limitBody(
 	body: ReadableStream<Uint8Array>,
 	maxBytes: number,
 	label: string,
 	signal: AbortSignal,
 ): ReadableStream<Uint8Array> {
+	const reader = body.getReader();
 	let received = 0;
-	return body.pipeThrough(
-		new TransformStream<Uint8Array, Uint8Array>({
-			transform(chunk, controller) {
-				if (signal.aborted) {
-					controller.error(signal.reason);
-					return;
-				}
-				received += chunk.byteLength;
+	return new ReadableStream<Uint8Array>(
+		{
+			async pull(controller) {
 				if (received > maxBytes) {
+					await reader.cancel().catch(() => undefined);
 					controller.error(new RangeError(`${label} response exceeds its byte limit`));
 					return;
 				}
-				controller.enqueue(chunk);
+				let result: ReadableStreamReadResult<Uint8Array>;
+				try {
+					result = await readOrAbort(reader, signal);
+				} catch (error) {
+					await reader.cancel(error).catch(() => undefined);
+					controller.error(error);
+					return;
+				}
+				if (result.done) {
+					controller.close();
+					return;
+				}
+				received += result.value.byteLength;
+				controller.enqueue(result.value);
 			},
-		}),
-		{ signal },
+			cancel(reason) {
+				return reader.cancel(reason);
+			},
+		},
+		{ highWaterMark: 0 },
 	);
 }
 
