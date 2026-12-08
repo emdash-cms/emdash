@@ -6636,7 +6636,7 @@ msgstr "डोमेन बदलने में असफल"
 msgid "Failed to check for updates"
 msgstr "अपडेट की जाँच करने में असफल"
 
-#: packages/admin/src/components/SandboxedPluginPage.tsx:78
+#: packages/admin/src/components/SandboxedPluginPage.tsx:87
 msgid "Failed to communicate with plugin"
 msgstr "प्लगइन से कम्युनिकेट करने में असफल"
 
@@ -9578,7 +9578,7 @@ msgstr "विजेट लोड हो रहे हैं..."
 #: packages/admin/src/components/PortableTextEditor.tsx:1971
 #: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
-#: packages/admin/src/components/SandboxedPluginPage.tsx:110
+#: packages/admin/src/components/SandboxedPluginPage.tsx:119
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:230
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:221
 #: packages/admin/src/components/settings/BackupSettings.tsx:165
@@ -11744,7 +11744,7 @@ msgstr "प्लगइन अक्षम"
 msgid "Plugin enabled"
 msgstr "प्लगइन सक्षम"
 
-#: packages/admin/src/components/SandboxedPluginPage.tsx:121
+#: packages/admin/src/components/SandboxedPluginPage.tsx:130
 msgid "Plugin Error"
 msgstr "प्लगइन एरर"
 
@@ -11812,7 +11812,7 @@ msgid "Plugin registry is not configured."
 msgstr "प्लगइन रजिस्ट्री कॉन्फ़िगर नहीं की गई है।"
 
 #. placeholder {0}: response.status
-#: packages/admin/src/components/SandboxedPluginPage.tsx:59
+#: packages/admin/src/components/SandboxedPluginPage.tsx:68
 msgid "Plugin responded with {0}: {text}"
 msgstr "प्लगइन ने {0} के साथ प्रतिक्रिया दी: {text}"
 
@@ -16824,8 +16824,8 @@ msgstr "उपयोग अपडेट हो रहा है"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
 #: packages/admin/src/components/PluginManager.tsx:565
-#: packages/admin/src/components/SandboxedPluginPage.tsx:161
-#: packages/admin/src/components/SandboxedPluginPage.tsx:165
+#: packages/admin/src/components/SandboxedPluginPage.tsx:155
+#: packages/admin/src/components/SandboxedPluginPage.tsx:159
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:122
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:126
 msgid "Updating..."
