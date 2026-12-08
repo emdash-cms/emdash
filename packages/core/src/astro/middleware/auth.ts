@@ -24,8 +24,9 @@ import virtualConfig from "virtual:emdash/config";
 
 import { checkPublicCsrf } from "../../api/csrf.js";
 import { apiError } from "../../api/error.js";
-import { getPublicOrigin, stripBasePath } from "../../api/public-url.js";
+import { stripBasePath } from "../../api/public-url.js";
 import { createFirstAdmin } from "../../api/setup-complete.js";
+import { getSiteOrigin, resolveSiteOrigin } from "../../api/site-origin.js";
 
 /** Cache headers for middleware error responses (matches API_CACHE_HEADERS in api/error.ts) */
 const MW_CACHE_HEADERS = {
@@ -80,11 +81,8 @@ function csrfRejectedResponse(): Response {
 	return apiError("CSRF_REJECTED", "Missing required header", 403);
 }
 
-function mcpUnauthorizedResponse(
-	url: URL,
-	config?: Parameters<typeof getPublicOrigin>[1],
-): Response {
-	const origin = getPublicOrigin(url, config);
+function mcpUnauthorizedResponse(url: URL, config?: Parameters<typeof getSiteOrigin>[1]): Response {
+	const origin = getSiteOrigin(url, config);
 	const response = apiError("NOT_AUTHENTICATED", "Not authenticated", 401);
 	// Preserve the OAuth discovery header so MCP clients can find the auth server.
 	response.headers.set(
@@ -237,7 +235,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			isUnsafeMethod(method) &&
 			!isCsrfExemptPublicRoute(pathname) // OAuth protocol endpoints — cross-origin by design
 		) {
-			const publicOrigin = getPublicOrigin(url, context.locals.emdash?.config);
+			const publicOrigin = resolveSiteOrigin({ config: context.locals.emdash?.config });
 			const csrfError = checkPublicCsrf(context.request, url, publicOrigin);
 			if (csrfError) return csrfError;
 		}
@@ -262,7 +260,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	if (isPluginRoute) {
 		const method = context.request.method.toUpperCase();
 		if (method !== "GET" && method !== "HEAD" && method !== "OPTIONS") {
-			const publicOrigin = getPublicOrigin(url, context.locals.emdash?.config);
+			const publicOrigin = resolveSiteOrigin({ config: context.locals.emdash?.config });
 			const csrfError = checkPublicCsrf(context.request, url, publicOrigin);
 			if (csrfError) return csrfError;
 		}
@@ -322,7 +320,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		const response = apiError("INVALID_TOKEN", "Invalid or expired token", 401);
 		// Add WWW-Authenticate header on MCP endpoint 401s to trigger OAuth discovery
 		if (pathname === "/_emdash/api/mcp") {
-			const origin = getPublicOrigin(url, context.locals.emdash?.config);
+			const origin = getSiteOrigin(url, context.locals.emdash?.config);
 			response.headers.set(
 				"WWW-Authenticate",
 				`Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource"`,
@@ -793,7 +791,7 @@ async function handlePasskeyAuth(
 			if (isApiRoute) {
 				return apiError("NOT_AUTHENTICATED", "Not authenticated", 401);
 			}
-			const loginUrl = new URL("/_emdash/admin/login", getPublicOrigin(url, emdash?.config));
+			const loginUrl = new URL("/_emdash/admin/login", getSiteOrigin(url, emdash?.config));
 			// Keep the query string: a token-bearing link that lands here must
 			// still carry its token after login.
 			loginUrl.searchParams.set("redirect", url.pathname + url.search);
@@ -810,7 +808,7 @@ async function handlePasskeyAuth(
 			if (isApiRoute) {
 				return apiError("NOT_FOUND", "User not found", 401);
 			}
-			const loginUrl = new URL("/_emdash/admin/login", getPublicOrigin(url, emdash?.config));
+			const loginUrl = new URL("/_emdash/admin/login", getSiteOrigin(url, emdash?.config));
 			return context.redirect(loginUrl.toString());
 		}
 
@@ -820,7 +818,7 @@ async function handlePasskeyAuth(
 			if (isApiRoute) {
 				return apiError("ACCOUNT_DISABLED", "Account disabled", 403);
 			}
-			const loginUrl = new URL("/_emdash/admin/login", getPublicOrigin(url, emdash?.config));
+			const loginUrl = new URL("/_emdash/admin/login", getSiteOrigin(url, emdash?.config));
 			loginUrl.searchParams.set("error", "account_disabled");
 			return context.redirect(loginUrl.toString());
 		}

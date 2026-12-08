@@ -505,7 +505,7 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 
 	// Validate siteUrl if provided in astro.config.mjs.
 	// Env-var fallback (EMDASH_SITE_URL / SITE_URL) is handled at runtime by
-	// getPublicOrigin() in api/public-url.ts — don't fold it into
+	// getConfiguredOrigin() in api/site-origin.ts — don't fold it into
 	// resolvedConfig.siteUrl here — so Docker images built without a domain can
 	// pick it up at container start via process.env.
 	if (resolvedConfig.siteUrl) {
@@ -663,7 +663,7 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 				// Disable Astro's built-in checkOrigin -- EmDash's own CSRF
 				// layer (checkPublicCsrf in api/csrf.ts) handles origin
 				// validation with dual-origin support: it accepts both the
-				// internal origin AND the public origin from getPublicOrigin(),
+				// internal origin AND the site origin from resolveSiteOrigin(),
 				// which resolves siteUrl from config or env vars at runtime.
 				// Astro's check can't do this because allowedDomains is baked
 				// at build time, which breaks Docker deployments where the

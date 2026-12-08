@@ -14,7 +14,7 @@ import {
 	type OAuthConsumerConfig,
 } from "@emdash-cms/auth";
 
-import { getPublicOrigin } from "#api/public-url.js";
+import { getSiteOrigin } from "#api/site-origin.js";
 import { getOAuthEnv } from "#auth/oauth-env.js";
 import {
 	createOAuthStateStore,
@@ -148,7 +148,7 @@ export const GET: APIRoute = async ({ params, request, locals, cookies, redirect
 			);
 		}
 
-		const publicOrigin = getPublicOrigin(url, emdash?.config);
+		const publicOrigin = getSiteOrigin(url, emdash?.config);
 		const config: OAuthConsumerConfig = {
 			baseUrl: `${publicOrigin}/_emdash`,
 			providers,

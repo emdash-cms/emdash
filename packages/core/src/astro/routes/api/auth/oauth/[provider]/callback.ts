@@ -19,13 +19,13 @@ import {
 } from "@emdash-cms/auth";
 import { createKyselyAdapter } from "@emdash-cms/auth/adapters/kysely";
 
-import { getPublicOrigin } from "#api/public-url.js";
 import {
 	clearFirstAdminClaim,
 	createFirstAdmin,
 	finalizeSetup,
 	findClaimedFirstAdmin,
 } from "#api/setup-complete.js";
+import { getSiteOrigin } from "#api/site-origin.js";
 import { getOAuthEnv } from "#auth/oauth-env.js";
 import {
 	createOAuthStateStore,
@@ -210,7 +210,7 @@ export const GET: APIRoute = async ({ params, request, locals, session, cookies,
 		const stateStore = createOAuthStateStore(emdash.db);
 
 		const config: OAuthConsumerConfig = {
-			baseUrl: `${getPublicOrigin(url, emdash?.config)}/_emdash`,
+			baseUrl: `${getSiteOrigin(url, emdash?.config)}/_emdash`,
 			providers,
 			canSelfSignup: async (email: string) => {
 				// During setup the first user becomes admin. setup_complete is
