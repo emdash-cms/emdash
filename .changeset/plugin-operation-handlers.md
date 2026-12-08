@@ -8,14 +8,19 @@ Updates sandboxed plugins so every plugin operation has one implementation, and 
 
 #### What changes for plugin authors
 
-- `ctx.content.create()` and `ctx.content.update()` accept only the collection's fields and `seo` in `data`, plus `slug` on update. Other keys, including `status`, `authorId` and timestamps, are rejected with a `VALIDATION_ERROR`. To change an entry's status, use `ctx.content.publish()`, `unpublish()` or `schedule()`, which need the `content:publish` capability.
+- `ctx.content.create()` accepts only the collection's fields and `seo` in `data`. `ctx.content.update()` accepts only the collection's fields and `slug`. Other keys, including `status`, `slug` on create, `seo` on update, `authorId` and timestamps, are rejected with a `VALIDATION_ERROR`. To change an entry's status, use `ctx.content.publish()`, `unpublish()` or `schedule()`, which need the `content:publish` capability.
+- `ctx.content.update()` and `ctx.content.delete()` take an entry's ID. `update()` reports `NOT_FOUND` and `delete()` returns `false` when no entry has that ID.
+- `ctx.content.update()` replies with the entry's actual `authorId`, `translationGroup`, `liveRevisionId`, `draftRevisionId` and `version`.
 - `ctx.content.update()` and `ctx.content.delete()` report `NOT_FOUND`, `CONFLICT` and `VALIDATION_ERROR` failures with their codes on Cloudflare, as `create()` already did.
-- `ctx.content.delete()` accepts an entry's slug as well as its ID.
+- `ctx.content.list()` filters by `status`, `locale` and `fieldFilters` in `where` on both runtimes. On Cloudflare, other `where` keys are now ignored.
+- `ctx.comments.list()` and `ctx.bylines.list()` reject a `limit` outside 1–100 on Cloudflare, as they already did on workerd.
 - Removes `ctx.content.createMany()`, `updateMany()` and `deleteMany()`, which existed only on Node.js and were never part of the typed or documented API. Call `ctx.content.create()`, `update()` and `delete()` for each entry instead.
-- `ctx.http.fetch()` on Cloudflare applies the same host allowlist, redirect and private-address checks as the other runtimes, and reports refusals with the same messages.
-- `ctx.http.fetch()` and other outbound requests that check for private addresses now refuse `*.localhost` hostnames, such as `app.localhost`, without a DNS lookup.
+- `ctx.http.fetch()` on Cloudflare applies the same host allowlist, redirect and private-address checks as the other runtimes, and reports refusals with the same messages. It resolves each hostname through DNS over HTTPS before connecting, which adds two subrequests per request and per redirect, and refuses a host with no public DNS record.
+- `ctx.http.fetch()` refuses `*.localhost` hostnames, such as `app.localhost`, on every runtime.
+- `ctx.media.upload()` and `ctx.media.delete()` on Cloudflare use the site's configured media storage when the Worker has no `MEDIA` binding, as workerd already did. Previously `upload()` failed and `delete()` left the stored file in place.
+- `ctx.storage` writes on Cloudflare record `created_at` and `updated_at` as ISO 8601 timestamps, as on workerd.
 - Invalid arguments, such as a malformed `orderBy` in `ctx.content.list()`, are rejected with the same message on both runtimes.
 
 #### What should I do?
 
-If a plugin sets `status`, `authorId` or timestamps through `data`, move status changes to the publishing methods and remove the other keys.
+If a plugin sets `status`, `authorId` or timestamps through `data`, move status changes to the publishing methods and remove the other keys. Set an entry's slug with `ctx.content.update()` after creating it, and address entries by ID in `update()` and `delete()`.
