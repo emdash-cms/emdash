@@ -76,6 +76,7 @@ const SITE_WRITE_FENCE_SQL = `SELECT
 	(SELECT id FROM _emdash_transfer_operations WHERE kind = 'import' AND (state IN ('running', 'verifying') OR (state IN ('failed', 'cancelled') AND mutation_started_at IS NOT NULL)) LIMIT 1) AS import_id,
 	(SELECT id FROM _emdash_transfer_operations WHERE kind = 'export' AND state = 'running' LIMIT 1) AS export_id`;
 const SETTINGS_KEY_PREFIX = "settings:";
+const PUT_MANY_BATCH_SIZE = 100;
 
 const SYSTEM_COLUMNS = new Set([
 	"id",
@@ -414,54 +415,58 @@ export interface PluginBridgeProps {
  * 1. Export this class from your worker entrypoint
  * 2. Sandboxed plugins get a binding to it via ctx.exports.PluginBridge({...})
  * 3. Plugins call bridge methods which validate and proxy to the database
+ *
+ * Workers RPC lets the plugin call every method on this class's prototype.
+ * Internal helpers and state must be ECMAScript-private (`#name`): TypeScript's
+ * `private` is erased at build time and stays callable through the binding.
  */
 export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridgeProps> {
-	private readonly secretRedactor: PluginSecretRedactor = createPluginSecretRedactor();
+	readonly #secretRedactor: PluginSecretRedactor = createPluginSecretRedactor();
 
-	private async db() {
+	async #db() {
 		const { D1Dialect, Kysely } = await loadBridgeRuntime();
 		return new Kysely<Database>({ dialect: new D1Dialect({ database: this.env.DB }) });
 	}
 
-	private requireCapability(capability: string): void {
+	#requireCapability(capability: string): void {
 		if (!this.ctx.props.capabilities.includes(capability)) {
 			throw new Error(`Missing capability: ${capability}`);
 		}
 	}
 
-	private validateCollection(collection: string): void {
+	#validateCollection(collection: string): void {
 		if (!COLLECTION_NAME_REGEX.test(collection)) {
 			throw new Error(`Invalid collection name: ${collection}`);
 		}
 	}
 
-	private getMediaStorageCallback(): Pick<Storage, "download"> | null {
+	#getMediaStorageCallback(): Pick<Storage, "download"> | null {
 		const key = this.ctx.props.mediaStorageKey;
 		if (!key) return null;
 		return mediaStorageCallbacks.get(key) ?? null;
 	}
 
-	private async contentAccess() {
+	async #contentAccess() {
 		const { createContentAccess } = await loadBridgeRuntime();
-		return createContentAccess(await this.db(), {
+		return createContentAccess(await this.#db(), {
 			site: this.ctx.props.siteInfo,
 			revisions: this.ctx.props.capabilities.includes("content:revisions:read"),
 		});
 	}
 
-	private async getOptionsRepo(): Promise<OptionsRepository> {
+	async #getOptionsRepo(): Promise<OptionsRepository> {
 		const { D1Dialect, Kysely, OptionsRepository } = await loadBridgeRuntime();
 		return new OptionsRepository(
 			new Kysely<Database>({ dialect: new D1Dialect({ database: this.env.DB }) }),
 		);
 	}
 
-	private async getKVAccess() {
+	async #getKVAccess() {
 		const { createKVAccess } = await loadBridgeRuntime();
-		return createKVAccess(await this.getOptionsRepo(), this.ctx.props.pluginId);
+		return createKVAccess(await this.#getOptionsRepo(), this.ctx.props.pluginId);
 	}
 
-	private async getSettingsAccess() {
+	async #getSettingsAccess() {
 		const { createSettingsAccess, resolvePluginEncryptionKeys } = await loadBridgeRuntime();
 		const keys =
 			this.env.EMDASH_ENCRYPTION_KEY === undefined
@@ -470,22 +475,22 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 						EMDASH_ENCRYPTION_KEY: this.env.EMDASH_ENCRYPTION_KEY,
 					});
 		return createSettingsAccess(
-			await this.getOptionsRepo(),
+			await this.#getOptionsRepo(),
 			this.ctx.props.pluginId,
 			this.ctx.props.settingsSchema ?? {},
 			keys,
-			this.secretRedactor.add,
+			this.#secretRedactor.add,
 		);
 	}
 
-	private observeSecretSetting(key: string, value: unknown): void {
+	#observeSecretSetting(key: string, value: unknown): void {
 		const name = key.slice(SETTINGS_KEY_PREFIX.length);
 		if (this.ctx.props.settingsSchema?.[name]?.type === "secret" && typeof value === "string") {
-			this.secretRedactor.add(name, value);
+			this.#secretRedactor.add(name, value);
 		}
 	}
 
-	private async deleteLegacyKV(key: string): Promise<boolean> {
+	async #deleteLegacyKV(key: string): Promise<boolean> {
 		const result = await this.env.DB.prepare(
 			"DELETE FROM _plugin_storage WHERE plugin_id = ? AND collection = '__kv' AND id = ?",
 		)
@@ -494,7 +499,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		return (result.meta?.changes ?? 0) > 0;
 	}
 
-	private async readSiteWriteFence(): Promise<SiteWriteFence> {
+	async #readSiteWriteFence(): Promise<SiteWriteFence> {
 		try {
 			const row = await this.env.DB.prepare(SITE_WRITE_FENCE_SQL).first<{
 				media_state: string | null;
@@ -522,11 +527,11 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	 * The unified site write fence (media usage activation and transfer
 	 * imports), read with one query. Records the write for running exports.
 	 */
-	private async assertSiteWriteAllowed(): Promise<void> {
+	async #assertSiteWriteAllowed(): Promise<void> {
 		const { createSandboxRouteError, getSandboxRouteErrorDetails } = await loadBridgeRuntime();
 		let fence: SiteWriteFence;
 		try {
-			fence = await this.readSiteWriteFence();
+			fence = await this.#readSiteWriteFence();
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
 			if (MISSING_MEDIA_USAGE_ACTIVATION_TABLE_REGEX.test(message)) return;
@@ -555,7 +560,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	 * query/count operations support WHERE/ORDER BY/cursor pagination
 	 * matching in-process and workerd sandbox plugins.
 	 */
-	private async getStorageRepo(collection: string): Promise<PluginStorageRepository> {
+	async #getStorageRepo(collection: string): Promise<PluginStorageRepository> {
 		const { D1Dialect, Kysely, PluginStorageRepository } = await loadBridgeRuntime();
 		const { pluginId, storageConfig } = this.ctx.props;
 		const config = storageConfig?.[collection];
@@ -576,10 +581,10 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	// =========================================================================
 
 	async kvGet(key: string): Promise<unknown> {
-		if (!key.startsWith(SETTINGS_KEY_PREFIX)) return (await this.getKVAccess()).get(key);
+		if (!key.startsWith(SETTINGS_KEY_PREFIX)) return (await this.#getKVAccess()).get(key);
 		const { pluginId } = this.ctx.props;
 		const settingValue = await (
-			await this.getSettingsAccess()
+			await this.#getSettingsAccess()
 		).get(key.slice(SETTINGS_KEY_PREFIX.length));
 		if (settingValue !== null) return settingValue;
 		const result = await this.env.DB.prepare(
@@ -590,32 +595,32 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		if (!result) return null;
 		try {
 			const value: unknown = JSON.parse(result.data);
-			this.observeSecretSetting(key, value);
+			this.#observeSecretSetting(key, value);
 			return value;
 		} catch {
-			this.observeSecretSetting(key, result.data);
+			this.#observeSecretSetting(key, result.data);
 			return result.data;
 		}
 	}
 
 	async kvSet(key: string, value: unknown): Promise<void> {
 		if (key.startsWith(SETTINGS_KEY_PREFIX)) {
-			await (await this.getSettingsAccess()).set(key.slice(SETTINGS_KEY_PREFIX.length), value);
-			await this.deleteLegacyKV(key);
+			await (await this.#getSettingsAccess()).set(key.slice(SETTINGS_KEY_PREFIX.length), value);
+			await this.#deleteLegacyKV(key);
 			return;
 		}
-		await (await this.getKVAccess()).set(key, value);
+		await (await this.#getKVAccess()).set(key, value);
 	}
 
 	async kvGetVersioned(key: string): Promise<VersionedValue | null> {
-		if (!key.startsWith(SETTINGS_KEY_PREFIX)) return (await this.getKVAccess()).getVersioned(key);
+		if (!key.startsWith(SETTINGS_KEY_PREFIX)) return (await this.#getKVAccess()).getVersioned(key);
 		const value = await (
-			await this.getSettingsAccess()
+			await this.#getSettingsAccess()
 		).getVersioned(key.slice(SETTINGS_KEY_PREFIX.length));
 		if (value !== null) return value;
-		const legacy = await (await this.getStorageRepo("__kv")).getVersioned(key);
+		const legacy = await (await this.#getStorageRepo("__kv")).getVersioned(key);
 		if (legacy) {
-			this.observeSecretSetting(key, legacy.value);
+			this.#observeSecretSetting(key, legacy.value);
 		}
 		return legacy;
 	}
@@ -627,12 +632,12 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	): Promise<ConditionalWriteResult> {
 		if (key.startsWith(SETTINGS_KEY_PREFIX)) {
 			const result = await (
-				await this.getSettingsAccess()
+				await this.#getSettingsAccess()
 			).compareAndSet(key.slice(SETTINGS_KEY_PREFIX.length), expectedRevision, value);
-			if (result.applied) await this.deleteLegacyKV(key);
+			if (result.applied) await this.#deleteLegacyKV(key);
 			return result;
 		}
-		return (await this.getKVAccess()).compareAndSet(key, expectedRevision, value);
+		return (await this.#getKVAccess()).compareAndSet(key, expectedRevision, value);
 	}
 
 	async kvCompareAndDelete(
@@ -641,29 +646,29 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	): Promise<ConditionalDeleteResult> {
 		if (key.startsWith(SETTINGS_KEY_PREFIX)) {
 			const result = await (
-				await this.getSettingsAccess()
+				await this.#getSettingsAccess()
 			).compareAndDelete(key.slice(SETTINGS_KEY_PREFIX.length), expectedRevision);
-			if (result.applied) await this.deleteLegacyKV(key);
+			if (result.applied) await this.#deleteLegacyKV(key);
 			return result;
 		}
-		return (await this.getKVAccess()).compareAndDelete(key, expectedRevision);
+		return (await this.#getKVAccess()).compareAndDelete(key, expectedRevision);
 	}
 
 	async kvDelete(key: string): Promise<boolean> {
 		if (key.startsWith(SETTINGS_KEY_PREFIX)) {
 			const optionDeleted = await (
-				await this.getSettingsAccess()
+				await this.#getSettingsAccess()
 			).delete(key.slice(SETTINGS_KEY_PREFIX.length));
-			const legacyDeleted = await this.deleteLegacyKV(key);
+			const legacyDeleted = await this.#deleteLegacyKV(key);
 			return optionDeleted || legacyDeleted;
 		}
-		return (await this.getKVAccess()).delete(key);
+		return (await this.#getKVAccess()).delete(key);
 	}
 
 	async kvList(prefix: string = ""): Promise<Array<{ key: string; value: unknown }>> {
 		const includesSettings =
 			SETTINGS_KEY_PREFIX.startsWith(prefix) || prefix.startsWith(SETTINGS_KEY_PREFIX);
-		if (!includesSettings) return (await this.getKVAccess()).list(prefix);
+		if (!includesSettings) return (await this.#getKVAccess()).list(prefix);
 		const { pluginId } = this.ctx.props;
 		const results = await this.env.DB.prepare(
 			"SELECT id, data FROM _plugin_storage WHERE plugin_id = ? AND collection = '__kv' AND id LIKE 'settings:%'",
@@ -678,13 +683,13 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		);
 		const { createKVAccess } = await loadBridgeRuntime();
 		const kv = createKVAccess(
-			await this.getOptionsRepo(),
+			await this.#getOptionsRepo(),
 			pluginId,
-			await this.getSettingsAccess(),
+			await this.#getSettingsAccess(),
 		);
 		for (const { key, value } of await kv.list(prefix)) entries.set(key, value);
 		for (const [key, value] of entries) {
-			if (key.startsWith(SETTINGS_KEY_PREFIX)) this.observeSecretSetting(key, value);
+			if (key.startsWith(SETTINGS_KEY_PREFIX)) this.#observeSecretSetting(key, value);
 		}
 		return Array.from(entries, ([key, value]) => ({ key, value }));
 	}
@@ -762,7 +767,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		if (!this.ctx.props.storageCollections.includes(collection)) {
 			throw new Error(`Storage collection not declared: ${collection}`);
 		}
-		return (await this.getStorageRepo(collection)).getVersioned(id);
+		return (await this.#getStorageRepo(collection)).getVersioned(id);
 	}
 
 	async storageCompareAndSet(
@@ -774,7 +779,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		if (!this.ctx.props.storageCollections.includes(collection)) {
 			throw new Error(`Storage collection not declared: ${collection}`);
 		}
-		return (await this.getStorageRepo(collection)).compareAndSet(id, expectedRevision, data);
+		return (await this.#getStorageRepo(collection)).compareAndSet(id, expectedRevision, data);
 	}
 
 	async storageCompareAndDelete(
@@ -785,7 +790,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		if (!this.ctx.props.storageCollections.includes(collection)) {
 			throw new Error(`Storage collection not declared: ${collection}`);
 		}
-		return (await this.getStorageRepo(collection)).compareAndDelete(id, expectedRevision);
+		return (await this.#getStorageRepo(collection)).compareAndDelete(id, expectedRevision);
 	}
 
 	async storageUpdateIf(
@@ -797,7 +802,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 			throw new Error(`Storage collection not declared: ${collection}`);
 		}
 		try {
-			return await (await this.getStorageRepo(collection)).updateIf(id, args);
+			return await (await this.#getStorageRepo(collection)).updateIf(id, args);
 		} catch (error) {
 			const { StorageSerializationError } = await loadBridgeRuntime();
 			if (!(error instanceof StorageSerializationError)) throw error;
@@ -847,7 +852,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 			throw new Error(`Storage collection not declared: ${collection}`);
 		}
 		// Delegate to PluginStorageRepository for proper WHERE/ORDER BY/cursor support
-		const repo = await this.getStorageRepo(collection);
+		const repo = await this.#getStorageRepo(collection);
 		const result = await repo.query({
 			// eslint-disable-next-line typescript-eslint/no-unsafe-type-assertion -- WhereClause is structurally Record<string, unknown>
 			where: opts.where as never,
@@ -867,7 +872,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		if (!storageCollections.includes(collection)) {
 			throw new Error(`Storage collection not declared: ${collection}`);
 		}
-		const repo = await this.getStorageRepo(collection);
+		const repo = await this.#getStorageRepo(collection);
 		// eslint-disable-next-line typescript-eslint/no-unsafe-type-assertion -- WhereClause is structurally Record<string, unknown>
 		return repo.count(where as never);
 	}
@@ -879,7 +884,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		}
 		if (ids.length === 0) return new Map();
 
-		return (await this.getStorageRepo(collection)).getMany(ids);
+		return (await this.#getStorageRepo(collection)).getMany(ids);
 	}
 
 	async storagePutMany(
@@ -892,12 +897,23 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		}
 		if (items.length === 0) return;
 
-		for (const item of items) {
-			await this.env.DB.prepare(
-				"INSERT INTO _plugin_storage (plugin_id, collection, id, data, revision, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now')) ON CONFLICT (plugin_id, collection, id) DO UPDATE SET data = excluded.data, revision = excluded.revision, updated_at = excluded.updated_at",
-			)
-				.bind(pluginId, collection, item.id, JSON.stringify(item.data), crypto.randomUUID())
-				.run();
+		const statement = this.env.DB.prepare(
+			"INSERT INTO _plugin_storage (plugin_id, collection, id, data, revision, updated_at) VALUES (?, ?, ?, ?, ?, datetime('now')) ON CONFLICT (plugin_id, collection, id) DO UPDATE SET data = excluded.data, revision = excluded.revision, updated_at = excluded.updated_at",
+		);
+		for (let start = 0; start < items.length; start += PUT_MANY_BATCH_SIZE) {
+			await this.env.DB.batch(
+				items
+					.slice(start, start + PUT_MANY_BATCH_SIZE)
+					.map((item) =>
+						statement.bind(
+							pluginId,
+							collection,
+							item.id,
+							JSON.stringify(item.data),
+							crypto.randomUUID(),
+						),
+					),
+			);
 		}
 	}
 
@@ -908,7 +924,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		}
 		if (ids.length === 0) return 0;
 
-		return (await this.getStorageRepo(collection)).deleteMany(ids);
+		return (await this.#getStorageRepo(collection)).deleteMany(ids);
 	}
 
 	// =========================================================================
@@ -962,40 +978,40 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	}
 
 	async contentTranslations(collection: string, id: string) {
-		this.requireCapability("content:read");
-		this.validateCollection(collection);
-		return (await this.contentAccess()).getTranslations!(collection, id);
+		this.#requireCapability("content:read");
+		this.#validateCollection(collection);
+		return (await this.#contentAccess()).getTranslations!(collection, id);
 	}
 
 	async contentPublicUrl(collection: string, id: string) {
-		this.requireCapability("content:read");
-		this.validateCollection(collection);
-		return (await this.contentAccess()).getPublicUrl!(collection, id);
+		this.#requireCapability("content:read");
+		this.#validateCollection(collection);
+		return (await this.#contentAccess()).getPublicUrl!(collection, id);
 	}
 
 	async contentListRevisions(collection: string, id: string, options?: { limit?: number }) {
-		this.requireCapability("content:revisions:read");
-		this.validateCollection(collection);
-		return (await this.contentAccess()).listRevisions!(collection, id, options);
+		this.#requireCapability("content:revisions:read");
+		this.#validateCollection(collection);
+		return (await this.#contentAccess()).listRevisions!(collection, id, options);
 	}
 
 	async contentGetRevision(collection: string, id: string, revisionId: string) {
-		this.requireCapability("content:revisions:read");
-		this.validateCollection(collection);
-		return (await this.contentAccess()).getRevision!(collection, id, revisionId);
+		this.#requireCapability("content:revisions:read");
+		this.#validateCollection(collection);
+		return (await this.#contentAccess()).getRevision!(collection, id, revisionId);
 	}
 
 	async schemaListCollections() {
-		this.requireCapability("schema:read");
+		this.#requireCapability("schema:read");
 		const { createSchemaAccess } = await loadBridgeRuntime();
-		return createSchemaAccess(await this.db()).listCollections();
+		return createSchemaAccess(await this.#db()).listCollections();
 	}
 
 	async schemaGetCollection(slug: string) {
-		this.requireCapability("schema:read");
-		this.validateCollection(slug);
+		this.#requireCapability("schema:read");
+		this.#validateCollection(slug);
 		const { createSchemaAccess } = await loadBridgeRuntime();
-		return createSchemaAccess(await this.db()).getCollection(slug);
+		return createSchemaAccess(await this.#db()).getCollection(slug);
 	}
 
 	async contentCreate(
@@ -1031,7 +1047,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 				error: { code: "VALIDATION_ERROR", message },
 			};
 		}
-		await this.assertSiteWriteAllowed();
+		await this.#assertSiteWriteAllowed();
 		const runtimeContentCreate = this.ctx.props.contentCreateRuntimeId
 			? contentCreateCallbacks().get(this.ctx.props.contentCreateRuntimeId)
 			: undefined;
@@ -1134,7 +1150,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		const db = new Kysely<Database>({
 			dialect: new D1Dialect({ database: this.env.DB }),
 		});
-		await this.assertSiteWriteAllowed();
+		await this.#assertSiteWriteAllowed();
 		const updated = await new ContentRepository(db).updateDraftAware(collection, id, {
 			data,
 			status: typeof data.status === "string" ? data.status : undefined,
@@ -1161,9 +1177,9 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		if (!COLLECTION_NAME_REGEX.test(collection)) {
 			throw new Error(`Invalid collection name: ${collection}`);
 		}
-		await this.assertSiteWriteAllowed();
+		await this.#assertSiteWriteAllowed();
 		const { ContentRepository } = await loadBridgeRuntime();
-		return new ContentRepository(await this.db()).delete(collection, id);
+		return new ContentRepository(await this.#db()).delete(collection, id);
 	}
 
 	async commentGet(id: string): Promise<PluginComment | null> {
@@ -1248,7 +1264,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		}
 	}
 
-	private requireContentActions(capability: "content:publish" | "content:restore") {
+	#requireContentActions(capability: "content:publish" | "content:restore") {
 		if (!this.ctx.props.capabilities.includes(capability)) {
 			throw new Error(`Missing capability: ${capability}`);
 		}
@@ -1260,7 +1276,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 
 	contentGetVersioned(collection: string, id: string) {
 		return forwardContentAction(() =>
-			this.requireContentActions("content:publish").getVersioned(
+			this.#requireContentActions("content:publish").getVersioned(
 				this.ctx.props.pluginId,
 				collection,
 				id,
@@ -1270,7 +1286,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 
 	contentPublish(collection: string, id: string, revision: string, invocationId?: string) {
 		return forwardContentAction(() =>
-			this.requireContentActions("content:publish").publish(
+			this.#requireContentActions("content:publish").publish(
 				this.ctx.props.pluginId,
 				collection,
 				id,
@@ -1282,7 +1298,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 
 	contentUnpublish(collection: string, id: string, revision: string, invocationId?: string) {
 		return forwardContentAction(() =>
-			this.requireContentActions("content:publish").unpublish(
+			this.#requireContentActions("content:publish").unpublish(
 				this.ctx.props.pluginId,
 				collection,
 				id,
@@ -1300,7 +1316,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		invocationId?: string,
 	) {
 		return forwardContentAction(() =>
-			this.requireContentActions("content:publish").schedule(
+			this.#requireContentActions("content:publish").schedule(
 				this.ctx.props.pluginId,
 				collection,
 				id,
@@ -1312,7 +1328,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 
 	contentUnschedule(collection: string, id: string, revision: string, invocationId?: string) {
 		return forwardContentAction(() =>
-			this.requireContentActions("content:publish").unschedule(
+			this.#requireContentActions("content:publish").unschedule(
 				this.ctx.props.pluginId,
 				collection,
 				id,
@@ -1324,7 +1340,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 
 	contentGetTrashedVersioned(collection: string, id: string) {
 		return forwardContentAction(() =>
-			this.requireContentActions("content:restore").getTrashedVersioned(
+			this.#requireContentActions("content:restore").getTrashedVersioned(
 				this.ctx.props.pluginId,
 				collection,
 				id,
@@ -1334,7 +1350,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 
 	contentRestore(collection: string, id: string, revision: string, invocationId?: string) {
 		return forwardContentAction(() =>
-			this.requireContentActions("content:restore").restore(
+			this.#requireContentActions("content:restore").restore(
 				this.ctx.props.pluginId,
 				collection,
 				id,
@@ -1462,23 +1478,23 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	// Byline Operations - capability-gated
 	// =========================================================================
 
-	private async bylineAccess() {
-		this.requireCapability("bylines:read");
+	async #bylineAccess() {
+		this.#requireCapability("bylines:read");
 		const { createBylineAccess } = await loadBridgeRuntime();
-		return createBylineAccess(await this.db());
+		return createBylineAccess(await this.#db());
 	}
 
 	async bylineGet(id: string) {
-		return (await this.bylineAccess()).get(id);
+		return (await this.#bylineAccess()).get(id);
 	}
 
 	async bylineList(opts: { locale?: string; limit?: number; cursor?: string } = {}) {
-		return (await this.bylineAccess()).list(opts);
+		return (await this.#bylineAccess()).list(opts);
 	}
 
 	async bylineEntriesBylines(collection: string, entryIds: string[]) {
-		const access = await this.bylineAccess();
-		this.validateCollection(collection);
+		const access = await this.#bylineAccess();
+		this.#validateCollection(collection);
 		if (!Array.isArray(entryIds) || !entryIds.every((id) => typeof id === "string")) {
 			throw new Error("entryIds must be an array of strings");
 		}
@@ -1489,7 +1505,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		taxonomy: string,
 		input: Parameters<TaxonomyAccessWithWrite["createTerm"]>[1],
 	) {
-		return this.getTaxonomyWriteAccess().createTerm(taxonomy, input);
+		return this.#getTaxonomyWriteAccess().createTerm(taxonomy, input);
 	}
 
 	async taxonomyAddEntryTerms(
@@ -1498,7 +1514,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		taxonomy: string,
 		termIds: string[],
 	) {
-		return this.getTaxonomyWriteAccess().addEntryTerms(collection, entryId, taxonomy, termIds);
+		return this.#getTaxonomyWriteAccess().addEntryTerms(collection, entryId, taxonomy, termIds);
 	}
 
 	async taxonomyRemoveEntryTerms(
@@ -1507,10 +1523,10 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		taxonomy: string,
 		termIds: string[],
 	) {
-		return this.getTaxonomyWriteAccess().removeEntryTerms(collection, entryId, taxonomy, termIds);
+		return this.#getTaxonomyWriteAccess().removeEntryTerms(collection, entryId, taxonomy, termIds);
 	}
 
-	private getTaxonomyWriteAccess(): TaxonomyAccessWithWrite {
+	#getTaxonomyWriteAccess(): TaxonomyAccessWithWrite {
 		if (!this.ctx.props.capabilities.includes("taxonomies:write")) {
 			throw new Error("Missing capability: taxonomies:write");
 		}
@@ -1637,7 +1653,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 						};
 					},
 				}
-			: (this.getMediaStorageCallback() ?? undefined);
+			: (this.#getMediaStorageCallback() ?? undefined);
 		if (!storage) throw new Error("Media storage is not configured");
 		const { D1Dialect, Kysely, readPluginMediaBytes } = await loadBridgeRuntime();
 		const db = new Kysely<Database>({ dialect: new D1Dialect({ database: this.env.DB }) });
@@ -1956,8 +1972,8 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		const { pluginId } = this.ctx.props;
 		console[level](
 			`[plugin:${pluginId}]`,
-			this.secretRedactor.redact(msg),
-			this.secretRedactor.redact(data ?? ""),
+			this.#secretRedactor.redact(msg),
+			this.#secretRedactor.redact(data ?? ""),
 		);
 	}
 }

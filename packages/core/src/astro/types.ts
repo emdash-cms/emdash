@@ -189,8 +189,12 @@ export interface EmDashManifest {
 	signupEnabled?: boolean;
 	/** Whether the site is in staging (hidden from search engines). */
 	staging?: boolean;
+	/** Astro's `base` without its trailing slash, `""` at the root. Public site links start with it. */
+	basePath?: string;
 	/** Whether this host runs co-editing rooms. When false, the editor doesn't ask to join one. */
 	coEditing?: boolean;
+	/** Whether requests that end in a 404 are recorded in the 404 log. False when `notFoundLog: false` is set. */
+	notFoundLog?: boolean;
 	/**
 	 * i18n configuration from Astro config.
 	 * Only present when i18n is enabled (multiple locales configured).
@@ -354,7 +358,10 @@ export interface EmDashHandlers {
 		},
 	) => Promise<HandlerResponse>;
 
-	handleContentAuthors: (collection: string) => Promise<HandlerResponse>;
+	handleContentAuthors: (
+		collection: string,
+		options?: { includeEmail?: boolean },
+	) => Promise<HandlerResponse>;
 
 	handleContentGet: (
 		collection: string,
@@ -441,6 +448,19 @@ export interface EmDashHandlers {
 	) => Promise<HandlerResponse>;
 
 	handleContentGetIncludingTrashed: (collection: string, id: string) => Promise<HandlerResponse>;
+
+	handleContentGetForWrite: (
+		collection: string,
+		id: string,
+		locale?: string,
+		options?: { includeTrashed?: boolean },
+	) => Promise<HandlerResponse<ContentResponse & { item: Record<string, unknown> }>>;
+
+	/** Looks up by id only, never by slug. */
+	handleContentGetById: (
+		collection: string,
+		id: string,
+	) => Promise<HandlerResponse<{ item: { id: string; authorId: string | null } }>>;
 
 	handleContentDuplicate: (
 		collection: string,

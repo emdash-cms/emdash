@@ -22,7 +22,6 @@ import type {
 	AstroIntegrationMiddleware,
 } from "astro";
 
-import { getEnvSiteUrl } from "../../api/public-url.js";
 import { validateAllowedOrigins, validateOriginShape } from "../../auth/allowed-origins.js";
 import { unknownOptionWarning, validateConfigShape } from "../../config/options-schema.js";
 import { normalizeMigrationConfig } from "../../database/migrations/policy.js";
@@ -131,19 +130,6 @@ export interface ImageRemotePattern {
 }
 
 /**
- * Resolve the site origin for `image.remotePatterns`: the configured `siteUrl`,
- * then `EMDASH_SITE_URL` / `SITE_URL`. Astro bakes `remotePatterns` into the
- * build output, so the env vars only take effect if they are set when
- * `astro build` runs.
- *
- * @internal Exported for unit testing.
- */
-export function resolveBuildTimeSiteUrl(configuredSiteUrl: string | undefined): string | undefined {
-	if (configuredSiteUrl) return configuredSiteUrl;
-	return getEnvSiteUrl();
-}
-
-/**
  * Build `image.remotePatterns` entries so Astro will optimize EmDash media.
  *
  * Astro's image services only build a transform URL for sources allowed via
@@ -151,23 +137,22 @@ export function resolveBuildTimeSiteUrl(configuredSiteUrl: string | undefined): 
  * see `isRemoteAllowed`). We authorize the media sources automatically:
  *
  *  1. The storage adapter's public URL host (R2 custom domain, S3/CDN).
- *  2. The site's own origin, scoped to the media proxy route
- *     (`/_emdash/api/media/file/**`), so same-origin proxied media is optimized.
- *     The components absolutize the media URL against this origin; EmDash's
- *     wrapped image endpoint then serves the bytes from storage (so the absolute
- *     URL is never fetched). Only registered when `siteUrl` is known at build.
- *  3. In `astro dev` the dev-server origin isn't known at build time, so we
- *     register a host-agnostic pattern scoped to the media route. Dev-only.
+ *  2. A host-agnostic pattern scoped to the media route
+ *     (`/_emdash/api/media/file/**`), when EmDash installs its image endpoint
+ *     (`storageEndpoint`) or in `astro dev`. That endpoint reads media keys
+ *     from storage and never fetches the `href` host. Without it the stock
+ *     endpoint would fetch the media route over HTTP, so nothing is added.
  *
- * Returns an empty array when no source is statically known (production build,
- * local storage, no `siteUrl`), in which case media renders as a plain `<img>`.
+ * Returns an empty array when no source is statically known (custom or
+ * disabled image endpoint, no `publicUrl`), in which case media renders as a
+ * plain `<img>`.
  *
  * @internal Exported for unit testing.
  */
 export function buildImageRemotePatterns(
 	storage: { config?: unknown } | undefined,
-	siteUrl: string | undefined,
 	command: "dev" | "build" | "preview" | "sync",
+	storageEndpoint = false,
 ): ImageRemotePattern[] {
 	const patterns: ImageRemotePattern[] = [];
 
@@ -200,20 +185,7 @@ export function buildImageRemotePatterns(
 		}
 	}
 
-	if (siteUrl) {
-		try {
-			const { hostname } = new URL(siteUrl);
-			// WHATWG URL accepts `*` in a hostname, which Astro's matcher treats
-			// as a wildcard that would allowlist other hosts.
-			if (!hostname.includes("*")) {
-				patterns.push({ hostname, pathname: `${INTERNAL_MEDIA_PREFIX}**` });
-			}
-		} catch {
-			// ignore an unparseable site URL
-		}
-	}
-
-	if (command === "dev") {
+	if (storageEndpoint || command === "dev") {
 		patterns.push({ pathname: `${INTERNAL_MEDIA_PREFIX}**` });
 	}
 
@@ -243,6 +215,7 @@ export function buildSerializableConfig(resolvedConfig: EmDashConfig): Record<st
 		imagePlaceholders: resolvedConfig.imagePlaceholders,
 		admin: resolvedConfig.admin,
 		toolbar: resolvedConfig.toolbar,
+		notFoundLog: resolvedConfig.notFoundLog,
 		updateCheck: resolvedConfig.updateCheck,
 		objectCacheEnabled: resolvedConfig.objectCache !== undefined,
 	};
@@ -750,15 +723,6 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 								},
 							];
 
-				// Authorize media sources so Astro's image service builds transform
-				// URLs for them (it won't optimize an un-allowed source). `updateConfig`
-				// merges arrays, so user-configured remotePatterns are preserved.
-				const imageRemotePatterns = buildImageRemotePatterns(
-					resolvedConfig.storage,
-					resolveBuildTimeSiteUrl(resolvedConfig.siteUrl),
-					command,
-				);
-
 				// Wrap Astro's image endpoint so EmDash media bytes load straight from
 				// storage (Access-safe) instead of over HTTP. Skip when the user opts
 				// out or has a custom endpoint we can't delegate back to.
@@ -769,8 +733,20 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 				});
 				if (imageEndpointWarning) logger.warn(imageEndpointWarning);
 
+				// Authorize media sources so Astro's image service builds transform
+				// URLs for them (it won't optimize an un-allowed source). `updateConfig`
+				// merges arrays, so user-configured remotePatterns are preserved.
+				const imageRemotePatterns = buildImageRemotePatterns(
+					resolvedConfig.storage,
+					command,
+					imageEndpoint !== undefined,
+				);
+
 				const imageConfig: Record<string, unknown> = {};
 				if (imageRemotePatterns.length) imageConfig.remotePatterns = imageRemotePatterns;
+				serializableConfig.imageRoute = imageEndpointRoutePattern(
+					astroConfig.image?.endpoint?.route,
+				);
 				if (imageEndpoint) {
 					imageConfig.endpoint = { entrypoint: imageEndpoint };
 					serializableConfig.imageEndpointRoute = imageEndpointRoutePattern(

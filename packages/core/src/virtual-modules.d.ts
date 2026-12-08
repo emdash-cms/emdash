@@ -22,11 +22,13 @@ declare module "virtual:emdash/config" {
 		authProviders?: AuthProviderDescriptor[];
 		i18n?: I18nConfig | null;
 		toolbar?: "server" | "client" | false;
+		notFoundLog?: boolean;
 		/** Whether an object-cache adapter was configured at build time. */
 		objectCacheEnabled?: boolean;
 		updateCheck?: boolean | { minimumReleaseAge?: string | number };
 		/** Public origin from astro.config.mjs, origin-normalized at startup. */
 		siteUrl?: string;
+		maxUploadSize?: number;
 		astroCspEnabled?: boolean;
 		/** `name` of the Astro route cache provider, e.g. `"memory"` for `memoryCache()`. */
 		routeCacheProvider?: string;
@@ -35,6 +37,8 @@ declare module "virtual:emdash/config" {
 		sessionCookieName?: string;
 		/** `routePattern` of the image endpoint EmDash installed; absent when it installed none. */
 		imageEndpointRoute?: string;
+		/** `routePattern` of Astro's image endpoint, whichever endpoint serves it. */
+		imageRoute?: string;
 	}
 
 	const config: VirtualConfig;
@@ -63,12 +67,17 @@ declare module "virtual:emdash/dialect" {
 	 */
 	export interface RequestScopedDbOpts {
 		config: unknown;
+		/**
+		 * Request-start state, for choosing a connection: a session user, or an
+		 * `Authorization: Bearer` header that nothing has verified yet.
+		 */
 		isAuthenticated: boolean;
 		/**
 		 * Evaluated at commit() time: whether the request ended authenticated.
 		 * Login/signup/invite requests start unauthenticated and establish a
 		 * session mid-request; `isAuthenticated` captures only the request-start
-		 * state.
+		 * state. Counts verified callers only, so when provided it decides
+		 * whether `commit()` hands per-request state back to the client.
 		 */
 		endedAuthenticated?: () => boolean;
 		isWrite: boolean;
@@ -185,9 +194,11 @@ declare module "virtual:emdash/wait-until" {
 	/**
 	 * Optional host-provided lifetime extender for work deferred past the
 	 * response. Resolves to Cloudflare's `waitUntil` under @astrojs/cloudflare;
-	 * `undefined` on Node (fire-and-forget is safe on a long-lived process).
+	 * `undefined` for other adapters.
 	 */
 	export const waitUntil: ((promise: Promise<unknown>) => void) | undefined;
+	/** True under @astrojs/node, where the process outlives each response. */
+	export const longLivedProcess: boolean;
 }
 
 declare module "virtual:emdash/env" {
@@ -208,6 +219,27 @@ declare module "virtual:emdash/build" {
 	 * browser cached from an earlier deployment.
 	 */
 	export const buildTime: number;
+	/**
+	 * `true` only when the Astro command is `astro dev`; always `false` in
+	 * `astro build` output.
+	 * Dev-only endpoints gate on this in addition to `import.meta.env.DEV`,
+	 * which follows the build process's `NODE_ENV` and so stays `true` in a
+	 * build made with `NODE_ENV` set to anything but `production`.
+	 */
+	export const devServer: boolean;
+}
+
+declare module "virtual:emdash/stock-image-endpoint" {
+	import type { APIRoute } from "astro";
+	/**
+	 * The image endpoint EmDash's Node wrapper (`emdash/internal/image-endpoint`)
+	 * replaced: `astro/assets/endpoint/node` under @astrojs/node, Astro's
+	 * default when the adapter configures none. The wrapper delegates every
+	 * non-EmDash image to it.
+	 */
+	export const GET: APIRoute;
+	/** Whether `GET` reads a relative `href` from disk rather than over HTTP. */
+	export const localImagesFromDisk: boolean;
 }
 
 declare module "virtual:emdash/scheduler" {
