@@ -4,13 +4,49 @@
 "@emdash-cms/auth-atproto": patch
 "@emdash-cms/plugin-forms": patch
 "@emdash-cms/plugin-ai-search": patch
+"@emdash-cms/plugin-embeds": patch
 ---
 
-Updates server-side outbound HTTP requests so they all follow one set of address, redirect and size rules. This covers plugin HTTP access, imports, the plugin registry and marketplace, update checks, Turnstile verification, custom-domain checks, remote images, atproto sign-in, and the Cloudflare Images, Stream, D1 and Access integrations.
+Updates outbound HTTP requests made by the server so they follow one set of address, redirect and size rules. This covers:
 
-- **Addresses.** Requests to URLs that come from content, plugins or other sites are refused when the host is a loopback, private, link-local or otherwise non-public address, as imports already did. The host name list now also refuses `localhost.localdomain`, `ip6-localhost`, `ip6-loopback`, and names ending in `.localhost`, `.local` or `.internal`. URLs you configure yourself, such as a marketplace, registry aggregator or preview source, keep working on private and local addresses.
-- **Redirects.** Every redirect target gets the same checks as the first URL. A redirect away from a configured origin is refused. `Authorization`, `Cookie` and `Proxy-Authorization` headers are dropped when a redirect changes origin. A 303 response, or a 301 or 302 after a POST, continues as a GET without the body.
-- **Node.js connections.** On Node.js, a request connects only to the addresses that passed the checks, so the address can't change between the check and the connection. On Cloudflare Workers the platform resolves names itself, so the checks apply to the DNS answer and to every redirect.
+- plugin HTTP access
+- WordPress and seed imports
+- the plugin registry and marketplace
+- update checks
+- Turnstile verification
+- custom-domain checks
+- remote images
+- AT Protocol sign-in
+- the Cloudflare Images, Stream, D1, Access and preview integrations
+- the forms and AI Search plugins
+- the Bluesky embed
+
+#### Addresses
+
+URLs that come from content, plugins, publishers or other sites must reach a public address. Loopback, private, link-local and other non-public addresses are refused, as imports and plugin HTTP access already did.
+
+Names ending in `.localhost`, `.local` or `.internal` are now refused for these URLs even when they resolve to a public address. So are `localhost.localdomain`, `ip6-localhost` and `ip6-loopback`.
+
+URLs you configure yourself keep working on private and loopback addresses. These include a marketplace, a registry aggregator, an S3 or image endpoint, and a Cloudflare Access team domain.
+
+Under `astro dev`, AT Protocol sign-in and the Cloudflare preview source may also reach loopback addresses, so a local PDS keeps working.
+
+#### Redirects
+
+- **Checks on every hop.** Every redirect target gets the same checks as the first URL.
+- **Fixed service hosts.** Requests to a fixed service host must stay on that host's origin when redirected. These are the npm registry, Turnstile, the Cloudflare API, the DNS-over-HTTPS resolver, the PLC directory and Bluesky's oEmbed endpoint.
+- **Credentials.** `Authorization`, `Cookie` and `Proxy-Authorization` are dropped when a redirect changes origin.
+- **Method changes.** A 303 response, or a 301 or 302 after a POST, continues as a GET without the body.
+
+#### Connections on Node.js
+
+On Node.js, a request to a public host connects only to the addresses that passed the checks. Another address is tried only when the connection could not be opened, never after the request was sent. Each address gets 10 seconds to connect.
+
+When Node.js sends `fetch` through a forward proxy, requests keep going through the proxy, with the address check before each request. This covers `NODE_USE_ENV_PROXY=1` or `--use-env-proxy` with `HTTPS_PROXY` or `HTTP_PROXY` set, and a proxy dispatcher installed with undici's `setGlobalDispatcher`.
+
+Requests that did not check addresses before now use the operating system's DNS resolver for the check. These are AT Protocol sign-in, Stream uploads and the preview source. The others keep using DNS over HTTPS. On Cloudflare Workers, every address check is a DNS-over-HTTPS lookup: two subrequests per request and per redirect.
+
+#### Limits
 
 Requests that already had limits keep them. Requests that had none now get these defaults:
 
@@ -20,6 +56,22 @@ Requests that already had limits keep them. Requests that had none now get these
 | Response body size    | 1 GiB      |
 | Total time, with body | 15 minutes |
 
-Imports still follow at most 5 redirects. Cloudflare Stream uploads have a 1-hour limit. Marketplace requests have no time limit.
+These requests keep their own limits:
+
+- **Imports:** at most 5 redirects.
+- **Cloudflare Stream uploads:** 1 hour.
+- **Marketplace catalogue and download requests:** no time limit, as before. Marketplace install reports get the 15-minute default.
 
 Plain `http://` URLs keep working wherever they worked before. No new configuration is needed.
+
+#### Not covered yet
+
+These still make requests their own way:
+
+- The Link Preview, Mastodon and Gist embeds, whose embed libraries call `fetch` themselves.
+- GitHub, Google and Microsoft sign-in in `@emdash-cms/auth`, including Microsoft's signing-key download.
+- The Cloudflare sandbox plugin bridge.
+
+#### Package requirements
+
+`@emdash-cms/auth-atproto`, `@emdash-cms/plugin-forms`, `@emdash-cms/plugin-ai-search` and `@emdash-cms/plugin-embeds` now require `emdash` 1.8.0 or later. Upgrade `emdash` together with them.

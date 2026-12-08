@@ -205,14 +205,17 @@
 			// Server code reaches the network only through hostFetch
 			// (packages/core/src/egress), which applies the host policy,
 			// redirect, size, and time rules. Sibling packages import it from
-			// "emdash/internal/egress".
+			// "emdash/internal/egress". Not caught: fetch reached through an alias
+			// (`const g = globalThis; g.fetch`) or `Reflect.get`, and libraries
+			// that call fetch themselves. `.tsx` files are admin UI and run in
+			// the browser.
 			"files": [
-				"packages/core/src/**/*.ts",
-				"packages/cloudflare/src/**/*.ts",
-				"packages/auth/src/**/*.ts",
-				"packages/auth-atproto/src/**/*.ts",
-				"packages/workerd/src/**/*.ts",
-				"packages/plugins/*/src/**/*.ts"
+				"packages/core/src/**/*.{ts,astro}",
+				"packages/cloudflare/src/**/*.{ts,astro}",
+				"packages/auth/src/**/*.{ts,astro}",
+				"packages/auth-atproto/src/**/*.{ts,astro}",
+				"packages/workerd/src/**/*.{ts,astro}",
+				"packages/plugins/*/src/**/*.{ts,astro}"
 			],
 			"rules": {
 				"no-restricted-globals": [
@@ -233,19 +236,117 @@
 						"object": "self",
 						"property": "fetch",
 						"message": "Use hostFetch from the egress module (emdash/internal/egress) with a host policy."
+					},
+					{
+						"object": "window",
+						"property": "fetch",
+						"message": "Use hostFetch from the egress module (emdash/internal/egress) with a host policy."
+					},
+					{
+						"object": "global",
+						"property": "fetch",
+						"message": "Use hostFetch from the egress module (emdash/internal/egress) with a host policy."
+					}
+				],
+				"no-restricted-imports": [
+					"error",
+					{
+						"paths": [
+							{
+								"name": "node:http",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "http",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "node:https",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "https",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "node:http2",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "http2",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "node:net",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "net",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "node:tls",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "tls",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "undici",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "cloudflare:sockets",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "emdash/internal/egress/testing",
+								"message": "Test hooks replace the transport for the whole process."
+							}
+						],
+						"patterns": [
+							{
+								"group": ["**/egress/testing.js"],
+								"message": "Test hooks replace the transport for the whole process."
+							},
+							{
+								"group": ["**/egress/transport.js", "**/egress/node-transport.js"],
+								"importNames": [
+									"setDefaultHostTransport",
+									"createFetchHostTransport",
+									"createNodeHostTransport"
+								],
+								"message": "Use hostFetch; a transport skips the host policy."
+							},
+							{
+								"group": ["**/egress/host-fetch.js"],
+								"importNames": ["fetchResolvedTarget"],
+								"message": "Use hostFetch with a host policy."
+							}
+						]
 					}
 				]
 			}
 		},
 		{
 			"files": [
-				// The egress module is the one place that calls the runtime's fetch.
+				// The egress module is the one place that calls the runtime's network APIs.
 				"packages/core/src/egress/**",
 				// Browser code: requests go from the visitor's browser, not the server.
-				"packages/core/src/components/**",
 				"packages/core/src/visual-editing/**",
-				"packages/core/src/plugin-utils.ts",
-				"packages/auth-atproto/src/admin.tsx",
 				"packages/plugins/*/src/client/**",
 				// The EmDash client and CLI run on the user's machine against their own site.
 				"packages/core/src/client/**",
@@ -256,7 +357,8 @@
 			],
 			"rules": {
 				"no-restricted-globals": "off",
-				"no-restricted-properties": "off"
+				"no-restricted-properties": "off",
+				"no-restricted-imports": "off"
 			}
 		},
 		{
@@ -266,8 +368,8 @@
 				// sign-in provider's fixed token, userinfo, and GitHub email endpoints.
 				"packages/auth/src/oauth/consumer.ts",
 				"packages/auth/src/oauth/providers/github.ts",
-				// Sandbox bridges are being replaced by core's plugin HTTP access, which
-				// already uses hostFetch's pinned transport.
+				// Being removed: plugin bridge requests move to core's plugin HTTP access.
+				// Until then these keep their own address checks and use the runtime's fetch.
 				"packages/cloudflare/src/sandbox/bridge.ts",
 				"packages/cloudflare/src/sandbox/bridge-http.ts",
 				// Calls the workerd child processes this runner started on 127.0.0.1, and
@@ -277,7 +379,22 @@
 			],
 			"rules": {
 				"no-restricted-globals": "off",
-				"no-restricted-properties": "off"
+				"no-restricted-properties": "off",
+				"no-restricted-imports": "off"
+			}
+		},
+		{
+			// Socket use that is not an outbound HTTP request.
+			"files": [
+				// SMTP to the operator's configured mail server.
+				"packages/core/src/plugins/email-smtp.ts",
+				// Accepts inbound WebSocket upgrades on the site's own server.
+				"packages/core/src/rooms/node/upgrades.ts",
+				// Calls the local dev server, which commonly has a self-signed certificate.
+				"packages/core/src/astro/integration/dev-scheduler-bridge.ts"
+			],
+			"rules": {
+				"no-restricted-imports": "off"
 			}
 		}
 	],
