@@ -147,14 +147,7 @@ async function waitForServer(url: string, timeoutMs: number): Promise<void> {
  *     root ("/tmp/.../home/.../Comments.astro") and SSR 500s with "No cached
  *     compile metadata found". A root sharing the real path tree avoids it.
  */
-export async function createTestServer(options: TestServerOptions): Promise<TestServerContext> {
-	const { port, timeout = 90_000, seed = true } = options;
-	const baseUrl = `http://localhost:${port}`;
-
-	// --- 0. Ensure workspace is built ---
-	await ensureBuilt();
-
-	// --- 1. Copy the fixture into a private per-suite root (in-repo, see above) ---
+function copyFixture() {
 	mkdirSync(SERVERS_BASE, { recursive: true });
 	const workDir = mkdtempSync(join(SERVERS_BASE, "srv-"));
 	// Real copy of the source fixture (everything but node_modules, which is
@@ -171,6 +164,101 @@ export async function createTestServer(options: TestServerOptions): Promise<Test
 	// Borrow the donor node_modules via symlink (resolution still hits real
 	// paths, which is why astro.config.mjs sets vite.server.fs.strict: false).
 	symlinkSync(DONOR_NODE_MODULES, join(workDir, "node_modules"));
+	return { workDir, dbPath, uploadsDir, viteCacheDir };
+}
+
+const VITE_ENV_KEYS = ["BASE_URL", "DEV", "MODE", "PROD", "SSR", "ASSETS_PREFIX", "SITE"];
+
+export interface BuiltTestServerContext {
+	/** Origin of the running server, without Astro's base */
+	baseUrl: string;
+	/** Stop the server and remove the temp directory */
+	cleanup: () => Promise<void>;
+}
+
+/**
+ * Build the fixture with `astro build` and serve the result with Node, for
+ * behaviour that only a production build has. The server is not set up and
+ * has no seeded content.
+ */
+export async function createBuiltTestServer(options: {
+	port: number;
+	/** Environment for both the build and the server */
+	env?: Record<string, string>;
+	/** Path the server is ready to answer, without the origin (default: "/") */
+	readyPath?: string;
+	timeout?: number;
+}): Promise<BuiltTestServerContext> {
+	const { port, timeout = 180_000, readyPath = "/" } = options;
+	await ensureBuilt();
+	const { workDir, dbPath, uploadsDir, viteCacheDir } = copyFixture();
+	const env = consumerEnvironment({
+		// Vitest's NODE_ENV=test would otherwise make this a test-mode build.
+		NODE_ENV: "production",
+		EMDASH_TEST_DB: `file:${dbPath}`,
+		EMDASH_TEST_UPLOADS: uploadsDir,
+		EMDASH_TEST_VITE_CACHE: viteCacheDir,
+		...options.env,
+	});
+	// Vitest puts Vite's own variables in process.env, and a built server merges
+	// process.env into import.meta.env at runtime, so BASE_URL or DEV would leak in.
+	for (const key of VITE_ENV_KEYS) delete env[key];
+
+	let output = "";
+	const capture = (data: Buffer) => {
+		if (process.env.DEBUG) process.stderr.write(`[built:${port}] ${data.toString()}`);
+		output = (output + data.toString()).slice(-5000);
+	};
+
+	const astroBin = join(workDir, "node_modules", ".bin", "astro");
+	const build = spawn(astroBin, ["build"], { cwd: workDir, env, stdio: "pipe" });
+	build.stdout?.on("data", capture);
+	build.stderr?.on("data", capture);
+	const buildCode = await new Promise<number | null>((done) => build.on("close", done));
+	if (buildCode !== 0) {
+		rmSync(workDir, { recursive: true, force: true });
+		throw new Error(`astro build failed (${buildCode}):\n${output}`);
+	}
+
+	const server = spawn(process.execPath, [join(workDir, "dist", "server", "entry.mjs")], {
+		cwd: workDir,
+		env: { ...env, HOST: "127.0.0.1", PORT: String(port) },
+		stdio: "pipe",
+	});
+	server.stdout?.on("data", capture);
+	server.stderr?.on("data", capture);
+
+	let stopped = false;
+	async function cleanup(): Promise<void> {
+		if (stopped) return;
+		stopped = true;
+		server.kill("SIGTERM");
+		await new Promise((r) => setTimeout(r, 500));
+		if (server.exitCode === null) server.kill("SIGKILL");
+		rmSync(workDir, { recursive: true, force: true });
+	}
+
+	const baseUrl = `http://127.0.0.1:${port}`;
+	try {
+		await waitForServer(`${baseUrl}${readyPath}`, timeout);
+	} catch (error) {
+		await cleanup();
+		throw new Error(`${error instanceof Error ? error.message : String(error)}\n${output}`, {
+			cause: error,
+		});
+	}
+	return { baseUrl, cleanup };
+}
+
+export async function createTestServer(options: TestServerOptions): Promise<TestServerContext> {
+	const { port, timeout = 90_000, seed = true } = options;
+	const baseUrl = `http://localhost:${port}`;
+
+	// --- 0. Ensure workspace is built ---
+	await ensureBuilt();
+
+	// --- 1. Copy the fixture into a private per-suite root (in-repo, see above) ---
+	const { workDir, dbPath, uploadsDir, viteCacheDir } = copyFixture();
 
 	// --- 2. Start dev server ---
 	const astroBin = join(workDir, "node_modules", ".bin", "astro");

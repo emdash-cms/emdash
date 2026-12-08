@@ -1,0 +1,43 @@
+name: PR Event
+
+# Records which pull request event happened, for the workflows that act on pull
+# requests with a write token: Approval, PR Maintenance, Query Counts — Label
+# and Proposal Discussions. They listen for this run with `workflow_run` and
+# resolve the PR through .github/actions/resolve-pr-event.
+#
+# This runs the PR branch's copy of this file with a read-only token and no
+# secrets, so a fork can change what it uploads or the run name. Consumers must
+# treat the artifact as untrusted, and may use the run name only to skip work.
+#
+# `pull_request` doesn't run while a PR has merge conflicts, so those PRs get
+# no updates here until they're rebased. The scheduled sweeps in pr-sweep.yml
+# (needs-rebase) and approval.yml (review status) still cover them.
+
+run-name: ${{ github.event.action }}
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize, ready_for_review, converted_to_draft, labeled]
+
+permissions: {}
+
+jobs:
+  record:
+    name: Record PR event
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Write event details
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_ACTION: ${{ github.event.action }}
+        run: |
+          mkdir pr-event
+          printf '%s' "$PR_NUMBER" > pr-event/number
+          printf '%s' "$PR_ACTION" > pr-event/action
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: pr-event
+          path: pr-event/
+          retention-days: 1
+          if-no-files-found: error

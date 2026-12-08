@@ -459,7 +459,16 @@ export function renderPlaygroundLoadingPage(): string {
   }
 
   document.getElementById("pg-retry").addEventListener("click", function() {
-    location.replace("/_playground/reset");
+    fetch("/_playground/reset", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "X-EmDash-Request": "1" }
+    }).then(function(response) {
+      if (!response.ok) throw new Error("Reset failed");
+      location.replace("/playground");
+    }).catch(function() {
+      showError("Failed to create playground. Please try again.");
+    });
   });
 
   init();

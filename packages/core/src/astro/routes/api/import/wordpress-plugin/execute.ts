@@ -297,6 +297,7 @@ async function importMenusInto(
 			);
 			result.menus = {
 				created: menuResult.menusCreated,
+				skipped: menuResult.menusSkipped,
 				items: menuResult.itemsCreated,
 			};
 			for (const menuError of menuResult.errors) {
@@ -707,9 +708,16 @@ async function buildTaxonomyPlan(
 	const terms: WxrTerm[] = [];
 
 	for (const taxonomy of taxonomies) {
+		const slugById = new Map(taxonomy.terms.map((term) => [term.id, term.slug]));
 		for (const term of taxonomy.terms) {
+			const parent = term.parent ? slugById.get(term.parent) : undefined;
 			if (taxonomy.name === "category") {
-				categories.push({ nicename: term.slug, name: term.name, description: term.description });
+				categories.push({
+					nicename: term.slug,
+					name: term.name,
+					description: term.description,
+					parent,
+				});
 			} else if (taxonomy.name === "post_tag") {
 				tags.push({ slug: term.slug, name: term.name, description: term.description });
 			} else if (taxonomy.name !== "nav_menu" && taxonomy.name !== "post_format") {
@@ -719,6 +727,7 @@ async function buildTaxonomyPlan(
 					slug: term.slug,
 					name: term.name,
 					description: term.description,
+					parent,
 				});
 			}
 		}
@@ -772,6 +781,7 @@ async function applySiteSettings(
 			emdash.storage,
 			() => {},
 			emdash.config?.imagePlaceholders ?? true,
+			emdash.config?.maxUploadSize,
 		);
 		for (const item of mediaResult.imported) {
 			if (item.originalUrl === parsed.logo?.url) {
@@ -1121,10 +1131,7 @@ export async function importContent(
 			} else {
 				result.errors.push({
 					title: item.title || "Untitled",
-					error:
-						typeof createResult.error === "object" && createResult.error !== null
-							? (createResult.error as { message?: string }).message || "Unknown error"
-							: String(createResult.error),
+					error: createResult.error.message || "Unknown error",
 				});
 			}
 		} catch (error) {

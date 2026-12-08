@@ -57,7 +57,7 @@ export function portableTextBlockFromAttrs(
 	return { ...block, _type: block._type, _key: block._key };
 }
 
-export const PortableTextIdentityExtension = Extension.create({
+export const PortableTextIdentityExtension = /* @__PURE__ */ Extension.create({
 	name: "emdashPortableTextIdentity",
 
 	addGlobalAttributes() {
@@ -83,7 +83,7 @@ export const PortableTextIdentityExtension = Extension.create({
 	},
 });
 
-export const PortableTextSpanIdentity = Mark.create({
+export const PortableTextSpanIdentity = /* @__PURE__ */ Mark.create({
 	name: PORTABLE_TEXT_SPAN_MARK,
 	inclusive: false,
 	spanning: false,
@@ -104,7 +104,7 @@ export const PortableTextSpanIdentity = Mark.create({
 	},
 });
 
-export const PortableTextOpaqueBlock = Node.create({
+export const PortableTextOpaqueBlock = /* @__PURE__ */ Node.create({
 	name: PORTABLE_TEXT_BLOCK_NODE,
 	group: "block",
 	atom: true,

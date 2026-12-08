@@ -24,6 +24,8 @@ export default defineConfig({
 					placement: {
 						region: probe.region,
 					},
+					workers_dev: false,
+					preview_urls: false,
 				}),
 			})),
 		}),

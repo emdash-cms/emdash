@@ -4,7 +4,7 @@ import { page } from "vitest/browser";
 
 import "../../dist/styles.css";
 import { BlockTypeList } from "../../src/components/BlockTypeList.js";
-import { ContentTypeList } from "../../src/components/ContentTypeList.js";
+import { ContentTypeList, contentTypePlaceholders } from "../../src/components/ContentTypeList.js";
 import type { SchemaCollection } from "../../src/lib/api";
 import type { BlockType } from "../../src/lib/api/schema.js";
 import { render } from "../utils/render.js";
@@ -220,4 +220,61 @@ describe("Block types table", () => {
 		).toBe(1);
 		await expect.element(screen.getByText("2 versions")).not.toBeVisible();
 	});
+});
+
+describe("Content types loading layout", () => {
+	it.each([
+		["a phone", 390],
+		["a desktop", 1440],
+	])(
+		"keeps the columns and the block types below in place on %s when collections load",
+		async (_device, width) => {
+			await page.viewport(width, 900);
+			const loaded = collections.slice(0, 2);
+			const loadingCollections = contentTypePlaceholders(
+				Object.fromEntries(
+					loaded.map(({ slug, label, labelSingular, description, supports, hasSeo }) => [
+						slug,
+						{
+							label,
+							labelSingular: labelSingular ?? label,
+							description,
+							supports,
+							hasSeo,
+							fields: {},
+						},
+					]),
+				),
+			);
+			const list = (isLoading: boolean) => (
+				<div className="space-y-6" style={{ width, padding: 24, boxSizing: "border-box" }}>
+					<ContentTypeList
+						collections={isLoading ? [] : loaded}
+						isLoading={isLoading}
+						loadingCollections={loadingCollections}
+						onReorder={vi.fn()}
+					/>
+					<BlockTypeList blockTypes={[]} />
+				</div>
+			);
+			const screen = await render(list(true));
+			await expect.element(screen.getByText("Loading collections...")).toBeInTheDocument();
+			const blockTypesTop = () =>
+				screen.getByRole("heading", { name: "Block Types" }).element().getBoundingClientRect().top;
+			const columns = () =>
+				Array.from(screen.container.querySelector("table")!.querySelectorAll("thead th"), (th) =>
+					Math.round(th.getBoundingClientRect().left),
+				);
+			const loadingTop = blockTypesTop();
+			const loadingColumns = columns();
+
+			await screen.rerender(list(false));
+			await expect
+				.element(screen.getByRole("link", { name: "Testimonials" }).first())
+				.toBeInTheDocument();
+
+			expect(blockTypesTop()).toBe(loadingTop);
+			expect(columns()).toEqual(loadingColumns);
+		},
+	);
 });

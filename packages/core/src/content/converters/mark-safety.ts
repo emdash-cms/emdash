@@ -93,17 +93,17 @@ export class UnsupportedPortableTextMarksError extends Error {
 	}
 }
 
-export function findUnsupportedPortableTextMarks(blocks: readonly { _type: string }[]): string[] {
+export function findUnsupportedPortableTextMarks(blocks: readonly unknown[]): string[] {
 	const unsupported = new Set<string>();
 	for (const block of blocks) {
-		if (block._type === "block" || block._type === "table") {
+		if (isRecord(block) && (block._type === "block" || block._type === "table")) {
 			collectPortableTextMarks(block, new Map(), unsupported);
 		}
 	}
 	return [...unsupported].toSorted();
 }
 
-export function assertPortableTextMarksSupported(blocks: readonly { _type: string }[]): void {
+export function assertPortableTextMarksSupported(blocks: readonly unknown[]): void {
 	const unsupported = findUnsupportedPortableTextMarks(blocks);
 	if (unsupported.length > 0) {
 		throw new UnsupportedPortableTextMarksError(unsupported);

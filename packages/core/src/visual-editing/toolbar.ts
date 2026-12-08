@@ -18,6 +18,15 @@ interface ToolbarConfig {
 	hidden?: boolean;
 }
 
+/**
+ * A label with a count in it: its text for each plural category of `locale`,
+ * or for an exact count such as `=0`, with `{count}` where the number goes.
+ */
+export interface ToolbarCountLabel {
+	locale: string;
+	forms: Record<string, string>;
+}
+
 export interface ToolbarLabels {
 	publish: string;
 	publishing: string;
@@ -47,6 +56,33 @@ export interface ToolbarLabels {
 	noImagesFound: string;
 	mediaLoadFailed: string;
 	uploadingFile: string;
+	commentOnEntry: string;
+	commentOnField: string;
+	commentsOnEntryCount: string;
+	commentsOnFieldCount: string;
+	commentsOnEntry: string;
+	commentsOnField: string;
+	noOpenComments: string;
+	newComment: string;
+	comment: string;
+	writeReply: string;
+	reply: string;
+	resolve: string;
+	close: string;
+	commentDeleted: string;
+	deletedUser: string;
+	unknownUser: string;
+	unnamedUser: string;
+	onField: string;
+	onBlock: string;
+	commentsLoadFailed: string;
+	commentActionFailed: string;
+	showMoreReplies: ToolbarCountLabel;
+	commentOnSelection: string;
+	selectionTooLong: string;
+	selectionOneParagraph: string;
+	selectionUnsupported: string;
+	selectionUnkeyed: string;
 }
 
 const SCRIPT_LINE_SEPARATOR_RE = /\u2028/g;
@@ -99,6 +135,8 @@ export function renderToolbar(config: ToolbarConfig): string {
     bottom: 16px;
     left: 50%;
     transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100% - 32px);
     z-index: 999999;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-size: 13px;
@@ -108,6 +146,8 @@ export function renderToolbar(config: ToolbarConfig): string {
 
   .emdash-tb-inner {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: center;
     gap: 10px;
     padding: 8px 16px;
@@ -117,6 +157,12 @@ export function renderToolbar(config: ToolbarConfig): string {
     box-shadow: 0 4px 24px rgba(0,0,0,0.3), 0 0 0 1px rgba(255,255,255,0.08);
     white-space: nowrap;
     user-select: none;
+  }
+
+  @media (max-width: 639px) {
+    .emdash-tb-inner {
+      border-radius: 12px;
+    }
   }
 
   .emdash-tb-logo {
@@ -190,6 +236,9 @@ export function renderToolbar(config: ToolbarConfig): string {
     display: inline-flex;
     gap: 6px;
     align-items: center;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   /* Badges */
@@ -574,6 +623,66 @@ export function renderToolbar(config: ToolbarConfig): string {
     position: fixed;
     inset: 0;
     z-index: 999999;
+  }
+
+  /* Editorial comments */
+  .emdash-cm-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    z-index: 999998;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .emdash-cm-trigger {
+    position: absolute;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    border: none;
+    border-radius: 999px;
+    /* The comment popover's dark surface, text and line. */
+    background: oklch(20.5% 0 0);
+    color: oklch(97% 0 0);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3), 0 0 0 1px oklch(32% 0 0);
+    font: 600 11px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s;
+  }
+
+  .emdash-cm-trigger[hidden] {
+    display: none;
+  }
+
+  .emdash-cm-trigger--has-threads {
+    background: #f59e0b;
+    color: oklch(20.5% 0 0);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  }
+
+  .emdash-cm-trigger--has-threads,
+  .emdash-cm-trigger[data-active],
+  .emdash-cm-trigger[data-focus-within],
+  .emdash-cm-trigger[aria-expanded="true"],
+  .emdash-cm-trigger:focus-visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* The comment popover's focus ring, light or dark with the page. */
+  .emdash-cm-trigger:focus-visible {
+    outline: 2px solid light-dark(oklch(57.72% 0.2324 260), oklch(70.7% 0.165 254.624));
+    outline-offset: 1px;
   }
 </style>
 
@@ -1628,6 +1737,678 @@ export function renderToolbar(config: ToolbarConfig): string {
         target = target.parentElement;
       }
     }, true);
+  }
+
+  // --- Editorial comments ---
+  // Controls live in a layer outside the annotated elements, because inline
+  // editing reads and saves those elements' text.
+  var COMMENT_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+  var COMMENT_REQUEST_LIMIT = 4;
+  var threadsByEntry = new Map();
+  var failedCommentEntries = new Set();
+  var commentTargets = [];
+  var commentTargetsByElement = new Map();
+  var commentLayer = null;
+  var openCommentTarget = null;
+  var openCommentThreadId = null;
+  // Whether the open popover shows only one text's threads or a draft, not the whole list.
+  var openCommentScoped = false;
+  var openCommentToken = 0;
+  var commentOpenCount = 0;
+  var hoveredCommentTarget = null;
+  var focusedCommentTarget = null;
+  var commentLayoutFrame = null;
+
+  function fillLabel(label, values) {
+    return String(label).replace(/\\{(\\w+)\\}/g, function(match, name) {
+      return Object.prototype.hasOwnProperty.call(values, name) ? values[name] : match;
+    });
+  }
+
+  function parseAnnotation(element) {
+    try {
+      var ref = JSON.parse(element.getAttribute("data-emdash-ref"));
+      return ref && typeof ref.collection === "string" && typeof ref.id === "string" ? ref : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Threads anchor to top-level fields, so a nested ref such as "seo.title"
+  // collects the threads of "seo".
+  function anchorField(annotation) {
+    return annotation.field ? String(annotation.field).split(".")[0] : null;
+  }
+
+  // A field's threads go to the entry's badge when the page shows no badge
+  // for the field, so they can still be reached.
+  function fieldHasBadge(key, field) {
+    return commentTargets.some(function(target) {
+      return target.visible !== false && anchorField(target.annotation) === field &&
+        entryKey(target.annotation.collection, target.annotation.id) === key;
+    });
+  }
+
+  function threadsFor(annotation) {
+    var field = anchorField(annotation);
+    var key = entryKey(annotation.collection, annotation.id);
+    var threads = threadsByEntry.get(key) || [];
+    return threads.filter(function(thread) {
+      var anchor = thread.anchor || {};
+      if (field) return anchor.type !== "entry" && anchor.field === field;
+      return anchor.type === "entry" || !anchor.field || !fieldHasBadge(key, anchor.field);
+    });
+  }
+
+  function fieldLabel(annotation) {
+    var field = anchorField(annotation);
+    var collection = manifestCache && manifestCache.collections && manifestCache.collections[annotation.collection];
+    var definition = collection && collection.fields && collection.fields[field];
+    return (definition && definition.label) || field;
+  }
+
+  function threadsUrl(annotation) {
+    return "/_emdash/api/content/" + encodeURIComponent(annotation.collection) + "/" + encodeURIComponent(annotation.id) + "/threads";
+  }
+
+  function fetchOpenThreads(annotation) {
+    var items = [];
+    function page(cursor) {
+      var url = threadsUrl(annotation) + "?status=open&limit=100" + (cursor ? "&cursor=" + encodeURIComponent(cursor) : "");
+      return ecFetch(url, { credentials: "same-origin" })
+        .then(function(res) {
+          if (!res.ok) {
+            var error = new Error("Thread list failed: " + res.status);
+            error.status = res.status;
+            throw error;
+          }
+          return res.json();
+        })
+        .then(function(body) {
+          var data = body && body.data;
+          if (!data || !Array.isArray(data.items)) throw new Error("Thread list returned no items");
+          items = items.concat(data.items);
+          return data.nextCursor ? page(data.nextCursor) : items;
+        });
+    }
+    return page(null);
+  }
+
+  // Entries waiting for their threads, loaded at most COMMENT_REQUEST_LIMIT at a time.
+  var commentLoadQueue = [];
+  var commentLoadsInFlight = 0;
+
+  function queueEntryThreads(entry) {
+    if (entry.state !== null) return;
+    entry.state = "queued";
+    commentLoadQueue.push(entry);
+    pumpEntryThreads();
+  }
+
+  function pumpEntryThreads() {
+    while (commentLoadsInFlight < COMMENT_REQUEST_LIMIT && commentLoadQueue.length > 0) {
+      commentLoadsInFlight++;
+      loadEntryThreads(commentLoadQueue.shift()).then(finishEntryThreads, finishEntryThreads);
+    }
+  }
+
+  function finishEntryThreads() {
+    commentLoadsInFlight--;
+    pumpEntryThreads();
+  }
+
+  function sendThreadRequest(url, method, payload) {
+    return ecFetch(url, {
+      method: method,
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    })
+    .then(function(res) {
+      return res.json().catch(function() { return null; }).then(function(body) {
+        if (!res.ok || !body || !body.data) throw new Error("Thread request failed: " + res.status);
+        return body.data;
+      });
+    });
+  }
+
+  function storeThread(annotation, thread) {
+    var key = entryKey(annotation.collection, annotation.id);
+    var threads = (threadsByEntry.get(key) || []).filter(function(existing) { return existing.id !== thread.id; });
+    if (thread.status === "open") {
+      var index = (threadsByEntry.get(key) || []).findIndex(function(existing) { return existing.id === thread.id; });
+      if (index === -1) threads.push(thread);
+      else threads.splice(index, 0, thread);
+    }
+    threadsByEntry.set(key, threads);
+    commentTargets.forEach(function(target) {
+      if (entryKey(target.annotation.collection, target.annotation.id) === key && target.button) renderCommentTrigger(target);
+    });
+    scheduleCommentLayout();
+    sendThreadsToEditors(annotation.collection, annotation.id);
+  }
+
+  function sameAnnotation(a, b) {
+    return a.collection === b.collection && a.id === b.id && (a.field || null) === (b.field || null);
+  }
+
+  // Inline editors highlight the text and block threads of their field, and
+  // can start new ones once this entry's threads have loaded.
+  function sendThreadsToEditors(collection, id) {
+    var key = entryKey(collection, id);
+    var canComment = threadsByEntry.has(key) && !failedCommentEntries.has(key);
+    commentTargets.forEach(function(target) {
+      var annotation = target.annotation;
+      if (!target.inlineEditor || entryKey(annotation.collection, annotation.id) !== key) return;
+      document.dispatchEvent(new CustomEvent("emdash:editorial-threads", {
+        detail: {
+          collection: annotation.collection,
+          id: annotation.id,
+          field: annotation.field,
+          threads: threadsFor(annotation),
+          labels: canComment ? toolbarLabels : null,
+        },
+      }));
+    });
+  }
+
+  function commentTitle(annotation) {
+    return annotation.field
+      ? fillLabel(toolbarLabels.commentsOnField, { field: fieldLabel(annotation) })
+      : toolbarLabels.commentsOnEntry;
+  }
+
+  function renderCommentTrigger(target) {
+    var annotation = target.annotation;
+    var count = threadsFor(annotation).length;
+    var button = target.button;
+    if (!button) {
+      button = document.createElement("button");
+      button.type = "button";
+      button.className = "emdash-cm-trigger";
+      button.setAttribute("aria-haspopup", "dialog");
+      button.setAttribute("aria-expanded", "false");
+      button.addEventListener("click", function(e) {
+        e.preventDefault();
+        toggleComments(target);
+      });
+      button.hidden = true;
+      target.button = button;
+      if (hoveredCommentTarget === target) button.setAttribute("data-active", "");
+      if (focusedCommentTarget === target) button.setAttribute("data-focus-within", "");
+      // Keep buttons in the document order of their targets, so tabbing
+      // through the layer follows the page.
+      var index = commentTargets.indexOf(target);
+      var next = null;
+      for (var i = index + 1; i < commentTargets.length && !next; i++) next = commentTargets[i].button;
+      commentLayer.insertBefore(button, next);
+    }
+    var name;
+    if (count) {
+      name = annotation.field
+        ? fillLabel(toolbarLabels.commentsOnFieldCount, { field: fieldLabel(annotation), count: String(count) })
+        : fillLabel(toolbarLabels.commentsOnEntryCount, { count: String(count) });
+    } else {
+      name = annotation.field
+        ? fillLabel(toolbarLabels.commentOnField, { field: fieldLabel(annotation) })
+        : toolbarLabels.commentOnEntry;
+    }
+    button.innerHTML = COMMENT_ICON;
+    if (count) {
+      var countEl = document.createElement("span");
+      countEl.textContent = String(count);
+      button.appendChild(countEl);
+    }
+    button.classList.toggle("emdash-cm-trigger--has-threads", count > 0);
+    button.setAttribute("aria-label", name);
+    button.title = name;
+  }
+
+  function scheduleCommentLayout() {
+    if (commentLayoutFrame !== null) return;
+    commentLayoutFrame = requestAnimationFrame(function() {
+      commentLayoutFrame = null;
+      layoutComments();
+    });
+  }
+
+  function isRtl(element) {
+    return getComputedStyle(element).direction === "rtl";
+  }
+
+  var COMMENT_BADGE_EDGE = 8;
+
+  function clampX(x, width) {
+    return Math.max(COMMENT_BADGE_EDGE, Math.min(x, document.documentElement.clientWidth - width - COMMENT_BADGE_EDGE));
+  }
+
+  var COMMENT_BADGE_GAP = 4;
+
+  function isShown(element) {
+    if (!element.isConnected) return false;
+    if (typeof element.checkVisibility === "function" && !element.checkVisibility({ visibilityProperty: true })) return false;
+    var rect = element.getBoundingClientRect();
+    return rect.width > 0 || rect.height > 0;
+  }
+
+  // True when an ancestor that clips its overflow, short of the page's own
+  // scroller, has the point outside its padding box.
+  function isClipped(element, x, y) {
+    var scroller = document.scrollingElement || document.documentElement;
+    for (var node = element.parentElement; node && node !== scroller && node !== document.body; node = node.parentElement) {
+      var style = getComputedStyle(node);
+      var clipsX = style.overflowX !== "visible";
+      var clipsY = style.overflowY !== "visible";
+      if (!clipsX && !clipsY) continue;
+      var box = node.getBoundingClientRect();
+      var left = box.left + node.clientLeft;
+      var top = box.top + node.clientTop;
+      if (clipsX && (x < left - 1 || x > left + node.clientWidth + 1)) return true;
+      if (clipsY && (y < top - 1 || y > top + node.clientHeight + 1)) return true;
+    }
+    return false;
+  }
+
+  function overlaps(a, b) {
+    return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+  }
+
+  // Each badge sits on its element's top end corner, kept inside the page's
+  // edges. A badge that would cover one already placed, such as a field's on
+  // its entry's shared corner, moves towards the start of the line until it is
+  // clear, or to a row below when that would take it off screen. Layout is
+  // read in passes between the writes, so a scroll frame forces at most one
+  // reflow.
+  function layoutComments() {
+    if (!commentLayer) return;
+    var origin = commentLayer.getBoundingClientRect();
+    var items = [];
+    commentTargets.forEach(function(target) {
+      if (!target.button) return;
+      var rect = target.element.getBoundingClientRect();
+      var rtl = isRtl(target.element);
+      var visible = isShown(target.element);
+      var shown = visible && !isClipped(target.element, rtl ? rect.left : rect.right, rect.top);
+      items.push({ target: target, rect: rect, rtl: rtl, visible: visible, shown: shown });
+    });
+    var changedEntries = new Set();
+    items.forEach(function(item) {
+      if ((item.target.visible !== false) !== item.visible) {
+        item.target.visible = item.visible;
+        changedEntries.add(entryKey(item.target.annotation.collection, item.target.annotation.id));
+      }
+      item.target.button.hidden = !item.shown;
+      if (!item.shown && openCommentTarget === item.target && commentsPopover) {
+        commentsPopover.then(function(popover) { popover.close(); });
+      }
+    });
+    items.forEach(function(item) {
+      var annotation = item.target.annotation;
+      if (!annotation.field && changedEntries.has(entryKey(annotation.collection, annotation.id))) {
+        renderCommentTrigger(item.target);
+      }
+    });
+    var shown = items.filter(function(item) { return item.shown; });
+    shown.forEach(function(item) {
+      item.width = item.target.button.offsetWidth;
+      item.height = item.target.button.offsetHeight;
+    });
+    var placed = [];
+    shown.forEach(function(item) {
+      var rect = item.rect;
+      var rtl = item.rtl;
+      var startX = clampX(rtl ? rect.left - item.width / 2 : rect.right - item.width / 2, item.width);
+      var startY = Math.max(origin.top + COMMENT_BADGE_EDGE, rect.top - item.height / 2);
+      var box = { x: startX, y: startY, width: item.width, height: item.height };
+      for (var i = 0; i < placed.length; i++) {
+        if (!overlaps(box, placed[i])) continue;
+        var x = rtl ? placed[i].x + placed[i].width + COMMENT_BADGE_GAP : placed[i].x - box.width - COMMENT_BADGE_GAP;
+        if (clampX(x, box.width) === x) {
+          box.x = x;
+        } else {
+          box.x = startX;
+          box.y = placed[i].y + placed[i].height + COMMENT_BADGE_GAP;
+        }
+        i = -1;
+      }
+      placed.push(box);
+      item.target.button.style.left = (box.x - origin.left) + "px";
+      item.target.button.style.top = (box.y - origin.top) + "px";
+    });
+  }
+
+  function setFocusedCommentTarget(target) {
+    if (focusedCommentTarget === target) return;
+    if (focusedCommentTarget && focusedCommentTarget.button) focusedCommentTarget.button.removeAttribute("data-focus-within");
+    focusedCommentTarget = target;
+    if (target && target.button) target.button.setAttribute("data-focus-within", "");
+  }
+
+  function setHoveredCommentTarget(target) {
+    if (hoveredCommentTarget === target) return;
+    if (hoveredCommentTarget && hoveredCommentTarget.button) hoveredCommentTarget.button.removeAttribute("data-active");
+    hoveredCommentTarget = target;
+    if (target && target.button) target.button.setAttribute("data-active", "");
+  }
+
+  var COMMENTS_ISLAND_PAGE = "/_emdash/visual-editing/comments";
+  var commentsPopover = null;
+  var commentsUnavailable = false;
+
+  // The popover is a React island on COMMENTS_ISLAND_PAGE, which the site's
+  // Astro build bundles. Astro renders a client:only island as
+  // <astro-island component-url="..." component-export="..."
+  // before-hydration-url="...">, and those attributes are the only part of
+  // Astro's island markup the toolbar reads. Like Astro's own island loader,
+  // it imports before-hydration-url first when present: in astro dev that
+  // installs the React refresh preamble the component's module checks for.
+  function findCommentsIsland(html) {
+    var island = new DOMParser().parseFromString(html, "text/html").querySelector("astro-island[component-url]");
+    if (!island) return null;
+    var beforeHydration = island.getAttribute("before-hydration-url");
+    return {
+      url: new URL(island.getAttribute("component-url"), location.href).href,
+      exportName: island.getAttribute("component-export") || "default",
+      beforeHydrationUrl: beforeHydration ? new URL(beforeHydration, location.href).href : null,
+    };
+  }
+
+  // Fetches the island page and imports the popover once per page; clicks
+  // made while it loads share the same promise.
+  function loadCommentsPopover() {
+    if (!commentsPopover) {
+      commentsPopover = ecFetch(COMMENTS_ISLAND_PAGE, { credentials: "same-origin" })
+        .then(function(res) {
+          if (!res.ok) throw new Error(COMMENTS_ISLAND_PAGE + " returned " + res.status);
+          return res.text();
+        })
+        .then(function(html) {
+          var island = findCommentsIsland(html);
+          if (!island) throw new Error("No island with a component-url on " + COMMENTS_ISLAND_PAGE);
+          var ready = island.beforeHydrationUrl ? import(island.beforeHydrationUrl) : Promise.resolve();
+          return ready.then(function() { return import(island.url); }).then(function(module) {
+            var host = module[island.exportName];
+            if (!host || typeof host.mount !== "function") {
+              throw new Error(island.url + " has no " + island.exportName + ".mount()");
+            }
+            return host.mount();
+          });
+        });
+    }
+    return commentsPopover;
+  }
+
+  function adminEntryUrl(annotation) {
+    return "/_emdash/admin/content/" + encodeURIComponent(annotation.collection) + "/" + encodeURIComponent(annotation.id);
+  }
+
+  // Where a badge leads when the popover can't load: its first open thread,
+  // or the entry.
+  function commentFallbackUrl(target) {
+    var threads = threadsFor(target.annotation);
+    return threads.length
+      ? adminEntryUrl(target.annotation) + "?thread=" + encodeURIComponent(threads[0].id)
+      : adminEntryUrl(target.annotation);
+  }
+
+  function useCommentLinks() {
+    commentsUnavailable = true;
+    commentTargets.forEach(function(target) {
+      if (target.button) target.button.removeAttribute("aria-haspopup");
+    });
+  }
+
+  function toggleComments(target) {
+    if (commentsUnavailable) {
+      openComments(target, null);
+      return;
+    }
+    loadCommentsPopover().then(
+      function(popover) {
+        // A badge clicked while its popover shows one text's threads switches to the whole list.
+        if (openCommentTarget === target && !openCommentScoped) popover.close();
+        else showComments(popover, target, null);
+      },
+      function() { openComments(target, null); }
+    );
+  }
+
+  function dispatchCommentsClosed(target) {
+    if (!target.inlineEditor) return;
+    document.dispatchEvent(new CustomEvent("emdash:editorial-closed", {
+      detail: { collection: target.annotation.collection, id: target.annotation.id, field: target.annotation.field },
+    }));
+  }
+
+  // request: null for the badge, { threadId, threadIds } to show the threads on
+  // one text, marking threadId, or { draft: { anchor } } to start a thread on
+  // text in an inline editor.
+  // Requests from an inline editor can add the text's position and, when
+  // focus should move into the popover, the element to give it back to.
+  function openComments(target, request) {
+    if (commentsUnavailable) {
+      window.open(commentFallbackUrl(target), adminWindowName(target.annotation.collection, target.annotation.id));
+      return;
+    }
+    loadCommentsPopover()
+      .then(function(popover) { showComments(popover, target, request); })
+      .catch(function(err) {
+        console.error("[emdash] The comment popover failed to load; comment badges now open the admin:", err);
+        useCommentLinks();
+        window.open(commentFallbackUrl(target), adminWindowName(target.annotation.collection, target.annotation.id));
+      });
+  }
+
+  function showComments(popover, target, request) {
+    var threadId = request && typeof request.threadId === "string" ? request.threadId : null;
+    // A request that moves focus into the popover opens it again, so focus gets there.
+    var takesFocus = Boolean(request && request.returnFocus);
+    if (openCommentTarget === target && threadId && openCommentThreadId === threadId && !takesFocus) return;
+    var token = ++commentOpenCount;
+    openCommentToken = token;
+    openCommentTarget = target;
+    openCommentThreadId = threadId;
+    openCommentScoped = Boolean(threadId || (request && request.draft));
+    target.button.setAttribute("aria-expanded", "true");
+    var annotation = target.annotation;
+    var threads = threadsFor(annotation);
+    var fieldLabels = {};
+    threads.forEach(function(thread) {
+      var field = thread.anchor && thread.anchor.field;
+      if (field) fieldLabels[field] = fieldLabel({ collection: annotation.collection, field: field });
+    });
+    popover.open({
+      anchor: target.button,
+      position: request && request.position ? request.position : null,
+      returnFocus: request && request.returnFocus ? request.returnFocus : null,
+      title: commentTitle(annotation),
+      field: anchorField(annotation),
+      threads: threads,
+      fieldLabels: fieldLabels,
+      loadFailed: failedCommentEntries.has(entryKey(annotation.collection, annotation.id)),
+      labels: toolbarLabels,
+      threadsUrl: threadsUrl(annotation),
+      adminUrl: adminEntryUrl(annotation),
+      adminTarget: adminWindowName(annotation.collection, annotation.id),
+      draft: request && request.draft ? request.draft : null,
+      focusThreadId: threadId,
+      threadIds: threadId && request.threadIds ? request.threadIds : null,
+      request: sendThreadRequest,
+      onThreadChange: function(thread) { storeThread(annotation, thread); },
+      onClose: function() {
+        // A popover that replaced this one on the same target keeps it open.
+        if (openCommentToken !== token && openCommentTarget === target) return;
+        target.button.setAttribute("aria-expanded", "false");
+        if (openCommentToken === token) {
+          openCommentToken = 0;
+          openCommentTarget = null;
+          openCommentThreadId = null;
+          openCommentScoped = false;
+        }
+        dispatchCommentsClosed(target);
+      },
+    });
+  }
+
+  var commentEntries = new Map();
+  var commentObserver = null;
+  var commentManifest = null;
+
+  function addCommentTarget(element, annotation) {
+    var target = { element: element, annotation: annotation, button: null, inlineEditor: false };
+    var next = commentTargets.findIndex(function(other) {
+      return other.element.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_PRECEDING;
+    });
+    if (next === -1) commentTargets.push(target);
+    else commentTargets.splice(next, 0, target);
+    commentTargetsByElement.set(element, target);
+    if (commentObserver) commentObserver.observe(element);
+    var key = entryKey(annotation.collection, annotation.id);
+    if (!commentEntries.has(key)) commentEntries.set(key, { annotation: annotation, targets: [], state: null });
+    commentEntries.get(key).targets.push(target);
+    return target;
+  }
+
+  function showEntryComments(entry) {
+    return commentManifest.then(function() {
+      entry.targets.forEach(renderCommentTrigger);
+      scheduleCommentLayout();
+      sendThreadsToEditors(entry.annotation.collection, entry.annotation.id);
+    });
+  }
+
+  function loadEntryThreads(entry) {
+    var key = entryKey(entry.annotation.collection, entry.annotation.id);
+    entry.state = "loading";
+    return fetchOpenThreads(entry.annotation)
+      .then(function(threads) {
+        threadsByEntry.set(key, threads);
+        failedCommentEntries.delete(key);
+        entry.state = "done";
+        return showEntryComments(entry);
+      })
+      .catch(function(err) {
+        console.error("Failed to load comments:", err);
+        // 401 and 403 mean this user can't take part in editorial comments.
+        if (err && (err.status === 401 || err.status === 403)) {
+          entry.state = "forbidden";
+          return;
+        }
+        entry.state = "done";
+        if (!threadsByEntry.has(key)) failedCommentEntries.add(key);
+        return showEntryComments(entry);
+      });
+  }
+
+  function commentTargetFor(node) {
+    for (var element = node; element && element !== document.body; element = element.parentElement) {
+      var target = commentTargetsByElement.get(element);
+      if (target) return target;
+    }
+    return null;
+  }
+
+  function registerInlineEditor(detail) {
+    if (!detail || !(detail.element instanceof Element)) return;
+    if (typeof detail.collection !== "string" || typeof detail.id !== "string" || typeof detail.field !== "string") return;
+    var annotation = { collection: detail.collection, id: detail.id, field: detail.field };
+    var target = commentTargets.find(function(candidate) {
+      return candidate.element === detail.element ||
+        (sameAnnotation(candidate.annotation, annotation) && candidate.element.contains(detail.element));
+    });
+    var added = !target;
+    if (added) target = addCommentTarget(detail.element, annotation);
+    target.inlineEditor = true;
+    var entry = commentEntries.get(entryKey(annotation.collection, annotation.id));
+    if (entry.state === null) {
+      queueEntryThreads(entry);
+    } else if (entry.state === "done") {
+      if (added) showEntryComments(entry);
+      else sendThreadsToEditors(annotation.collection, annotation.id);
+    }
+  }
+
+  function inlineEditorTarget(detail) {
+    if (!detail) return null;
+    return commentTargets.find(function(target) {
+      return target.inlineEditor && target.button &&
+        target.annotation.collection === detail.collection &&
+        target.annotation.id === detail.id &&
+        target.annotation.field === detail.field;
+    }) || null;
+  }
+
+  function startEditorialComments() {
+    commentLayer = document.createElement("div");
+    commentLayer.className = "emdash-cm-layer";
+    document.body.appendChild(commentLayer);
+    commentManifest = fetchManifest().catch(function() { return null; });
+    if (typeof ResizeObserver === "function") {
+      commentObserver = new ResizeObserver(scheduleCommentLayout);
+      commentObserver.observe(document.body);
+    }
+
+    document.querySelectorAll("[data-emdash-ref]").forEach(function(element) {
+      if (toolbar.contains(element)) return;
+      var annotation = parseAnnotation(element);
+      if (annotation) addCommentTarget(element, annotation);
+    });
+    commentEntries.forEach(queueEntryThreads);
+
+    document.addEventListener("emdash:inline-editor-ready", function(e) {
+      registerInlineEditor(e.detail);
+    });
+    document.addEventListener("emdash:editorial-open", function(e) {
+      var target = inlineEditorTarget(e.detail);
+      if (!target) return;
+      var detail = e.detail;
+      var request = detail.draft && detail.draft.anchor ? { draft: { anchor: detail.draft.anchor } } : { threadId: detail.threadId };
+      if (detail.position && typeof detail.position.getBoundingClientRect === "function") request.position = detail.position;
+      if (detail.returnFocus instanceof HTMLElement) request.returnFocus = detail.returnFocus;
+      if (Array.isArray(detail.threadIds)) {
+        request.threadIds = detail.threadIds.filter(function(id) { return typeof id === "string"; });
+      }
+      openComments(target, request);
+    });
+    document.addEventListener("emdash:editorial-anchors-changed", function(e) {
+      var detail = e.detail;
+      var entry = detail && commentEntries.get(entryKey(detail.collection, detail.id));
+      if (entry && entry.state === "done") loadEntryThreads(entry);
+    });
+
+    document.addEventListener("mouseover", function(e) {
+      var node = e.target;
+      if (!node || !node.closest) return;
+      var trigger = node.closest(".emdash-cm-trigger");
+      var target = null;
+      if (trigger) {
+        target = commentTargets.find(function(candidate) { return candidate.button === trigger; }) || null;
+      } else if (!node.closest("[data-emdash-comments]")) {
+        target = commentTargetFor(node);
+      } else {
+        return;
+      }
+      setHoveredCommentTarget(target);
+    });
+
+    document.addEventListener("focusin", function(e) {
+      var node = e.target;
+      if (!node || !node.closest || node.closest(".emdash-cm-trigger, [data-emdash-comments]")) return;
+      setFocusedCommentTarget(commentTargetFor(node));
+    });
+    document.addEventListener("focusout", function(e) {
+      if (!e.relatedTarget) setFocusedCommentTarget(null);
+    });
+
+    document.addEventListener("scroll", scheduleCommentLayout, { capture: true, passive: true });
+    window.addEventListener("resize", scheduleCommentLayout);
+    window.addEventListener("load", scheduleCommentLayout);
+    // Inline editors hydrate after this script; any already on the page announce themselves.
+    document.dispatchEvent(new CustomEvent("emdash:editorial-comments-start"));
+  }
+
+  if (isEditMode) {
+    startEditorialComments();
   }
 
   updateStatus();

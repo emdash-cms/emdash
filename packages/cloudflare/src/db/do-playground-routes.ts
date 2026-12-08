@@ -8,6 +8,8 @@
  * Pure function -- no Worker or Cloudflare dependencies.
  */
 
+import { stripBasePath } from "../base-path.js";
+
 /**
  * Routes blocked in playground mode.
  *
@@ -63,7 +65,7 @@ function trimTrailingSlashes(pathname: string): string {
  * installation are blocked.
  */
 export function isBlockedInPlayground(pathname: string, method = "GET"): boolean {
-	const normalizedPath = trimTrailingSlashes(pathname);
+	const normalizedPath = trimTrailingSlashes(stripBasePath(pathname));
 	// Check allowlist first -- specific routes that must work despite
 	// their parent prefix being blocked (e.g. /auth/me for admin UI)
 	if (AUTH_ALLOWLIST.has(normalizedPath)) {

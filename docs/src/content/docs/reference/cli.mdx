@@ -30,6 +30,8 @@ Commands that connect to a running EmDash instance resolve authentication in thi
 
 The `types`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, and `site` commands connect to a running instance. Authentication commands have their own connection options. When targeting a local development server, no token is needed.
 
+Commands follow an HTTP redirect only when it stays on the instance's origin: the same scheme, host, and port. They do not send tokens or `--header` values to another origin. If the instance URL redirects elsewhere, for example from `http://` to `https://` or from `example.com` to `www.example.com`, the command fails with the redirect status, and `emdash login` names the origin it was redirected to. Pass the final URL with `--url` or `EMDASH_URL`, and run `emdash login` for that URL.
+
 The local development bypass requires setup to be complete. In passkey mode, it also requires an existing user. Before setup is complete, it creates no account or session and returns `409 SETUP_REQUIRED`. Finish the wizard at `/_emdash/admin/setup`, or explicitly skip it under `astro dev` with `/_emdash/api/setup/dev-bypass?content=0`. Skipping applies the schema and structure but does not add sample entries, bylines, or taxonomy terms.
 
 If the setup wizard is blocked by `Admin user already exists` because an earlier dev bypass created `dev@emdash.local`, open `/_emdash/api/setup/dev-bypass?content=0` under `astro dev`. This reuses the existing dev account and completes setup; it does not replace the dev account with a personal account.
@@ -214,7 +216,7 @@ npx emdash login [options]
 3. Otherwise initiates OAuth Device Flow — displays a code and opens your browser. After you enter the code, the admin page lists the permissions the CLI will receive, and any requested permissions your role does not allow, before you approve.
 4. Polls for authorization, then saves credentials to `~/.config/emdash/auth.json`
 
-Saved credentials are used automatically by all subsequent commands targeting the same instance.
+Saved credentials are used automatically by all subsequent commands targeting the same instance. For a local development server, the instance is the exact URL origin, so servers on different ports in one project each need their own login.
 
 ### `emdash logout`
 
@@ -334,6 +336,13 @@ If someone has the entry open in the admin, the server returns 409 with code
 pass `--override-lock`. The same flag is available on `content delete`,
 `content publish`, `content unpublish` and `content schedule`.
 
+`content delete`, `content publish`, `content unpublish`, `content schedule`
+and `content restore` also accept `--locale`. When the ID argument is a slug
+that exists in more than one locale, these commands and `content update` fail
+with `AMBIGUOUS_LOCALE` until you pass `--locale` or use the entry's ID.
+`content get` without `--locale` returns the default locale's entry, or the
+entry with the lowest locale code when the default locale has none.
+
 #### `content delete <collection> <id>`
 
 ```bash
@@ -344,6 +353,8 @@ Soft-deletes the content item (moves to trash).
 
 Pass `--override-lock` to delete an entry that another editor has open.
 
+Pass `--locale` to choose the entry when the ID argument is a slug that exists in more than one locale.
+
 #### `content publish <collection> <id>`
 
 ```bash
@@ -352,6 +363,8 @@ npx emdash content publish posts 01ABC123
 
 Pass `--override-lock` to publish an entry that another editor has open.
 
+Pass `--locale` to choose the entry when the ID argument is a slug that exists in more than one locale.
+
 #### `content unpublish <collection> <id>`
 
 ```bash
@@ -359,6 +372,8 @@ npx emdash content unpublish posts 01ABC123
 ```
 
 Pass `--override-lock` to unpublish an entry that another editor has open.
+
+Pass `--locale` to choose the entry when the ID argument is a slug that exists in more than one locale.
 
 #### `content schedule <collection> <id>`
 
@@ -372,6 +387,8 @@ npx emdash content schedule posts 01ABC123 --at 2026-03-01T09:00:00Z
 
 Pass `--override-lock` to schedule an entry that another editor has open.
 
+Pass `--locale` to choose the entry when the ID argument is a slug that exists in more than one locale.
+
 #### `content restore <collection> <id>`
 
 ```bash
@@ -379,6 +396,8 @@ npx emdash content restore posts 01ABC123
 ```
 
 Restores a trashed content item.
+
+Pass `--locale` to choose the entry when the ID argument is a slug that exists in more than one locale.
 
 #### `content translations <collection> <id>`
 
@@ -513,7 +532,11 @@ npx emdash media repair-usage --all --json
 
 Pass exactly one of `--collection` or `--all`. Remote repair requires an Admin user and an auth token with the `admin` scope.
 
-All-content repair runs synchronously and can be slow or expensive on large sites. Prefer `--collection` when you only need to repair one collection.
+Repair runs synchronously, including with `--collection`. There are no cursor or limit options. Prefer `--collection` when you only need to repair one collection.
+
+On D1 with Workers Paid, if repair reaches its per-request database query budget, it stops with `CONTENT_USAGE_QUERY_LIMIT` in the affected collection's `lastErrorCode`. The result preserves the number of sources already indexed and reports `partial` (or `failed` if no progress was made), leaving queries available to release write leases and save status. This does not establish complete coverage. A single large collection can still exceed this budget; this command does not yet support resumable batches. Rerunning restarts at the first entry, so repeated runs may also be unable to finish the collection. This safeguard does not account for the lower D1 query allowance on Workers Free.
+
+If bulk repair cannot finish or was interrupted, use [incremental maintenance recovery](/guides/media-library/#recover-an-interrupted-usage-repair) rather than repeatedly restarting it. That guide covers advancing maintenance, the 15-minute abandoned-repair takeover delay, and verifying complete coverage.
 
 Structured `complete`, `partial`, and `stale` repair results exit `0`; structured `failed` results exit `1`. Automation and cron jobs should use `--json` and parse `status`, `failedSourceCount`, `skippedSourceCount`, and per-collection summaries instead of treating exit `0` as complete coverage.
 
@@ -758,7 +781,9 @@ npx emdash export-seed --with-content=all --media-base-url=https://example.com >
 
 The site must serve its media from `/_emdash/api/media/file/` under that URL while the seed is applied, and the URL must not point at `localhost` or a private network address, which `emdash seed` refuses to download from. Without `--media-base-url`, `$media` URLs are site-relative paths that `emdash seed` skips, leaving the fields empty, and the export prints a warning on stderr.
 
-Image and file fields, and image sub-fields of repeaters, are exported as `$media` references. Images inside Portable Text fields keep their stored media ID and URL, which do not resolve on a different site.
+Image and file fields, image sub-fields of repeaters, and images inside Portable Text fields (including galleries) are exported as `$media` references when their media ID exists in the source database. Stored image and file values nested in content blocks, JSON, or repeater values are also converted when they include a `provider` and a known media ID.
+
+Unknown media IDs, nested stored values without a `provider`, media URL strings (including plugin media picker values), and asset references in video or plugin blocks are left unchanged. These values may still point at the source site and need to be updated for the destination site.
 
 ### `emdash secrets`
 
@@ -875,10 +900,12 @@ Add common commands as `package.json` scripts for convenience:
 		"dev": "astro dev",
 		"types": "emdash types",
 		"export-seed": "emdash export-seed",
-		"db:reset": "rm -f data.db"
+		"db:reset": "rm -f data.db data.db-wal data.db-shm"
 	}
 }
 ```
+
+Stop the dev server and any other processes using the database before running `db:reset`. This permanently deletes the local SQLite database, including committed data in its write-ahead log (`data.db-wal`). If the main file is missing but `data.db-wal` or `data.db-shm` remains, EmDash refuses to create a replacement database. To recover from an accidental rename, restore the original main file and preserve these sidecars instead of running `db:reset`.
 
 ## General exit codes
 

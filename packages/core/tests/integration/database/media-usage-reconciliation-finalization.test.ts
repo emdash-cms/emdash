@@ -2,14 +2,18 @@ import { sql } from "kysely";
 import { afterEach, beforeEach, expect, it } from "vitest";
 
 import { MediaUsageRepository } from "../../../src/database/repositories/media-usage.js";
+import { MediaRepository } from "../../../src/database/repositories/media.js";
+import { MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION } from "../../../src/media/usage/activation.js";
 import { processDueMediaUsageCollectionDeletions } from "../../../src/media/usage/collection-deletion-processor.js";
 import { loadContentMediaUsageSnapshots } from "../../../src/media/usage/content-snapshots.js";
+import { runMediaUsageMaintenanceStep } from "../../../src/media/usage/maintenance-engine.js";
 import {
 	processDueMediaUsageReconciliation,
 	processDueMediaUsageReconciliationDetailed,
 } from "../../../src/media/usage/reconciliation-processor.js";
 import { MediaUsageReconciliationRepository } from "../../../src/media/usage/reconciliation.js";
 import { buildContentMediaUsageSourceKey } from "../../../src/media/usage/source-key.js";
+import { CONTENT_SOURCE_SCHEMA_VERSION } from "../../../src/media/usage/types.js";
 import { processDueMediaUsageWork } from "../../../src/media/usage/work-processor.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import {
@@ -313,6 +317,146 @@ describeEachDialect("media usage reconciliation finalization", (dialect) => {
 		expect(after).toMatchObject({ phase: "scan", scan_cursor: null, source_cursor: null });
 	});
 
+	it.each(["old", "null"] as const)("preempts a stale manual repair owner (%s)", async (age) => {
+		const collection = await createCollection(ctx, "stale_manual", true);
+		const media = await new MediaRepository(ctx.db).create({
+			filename: "photo.png",
+			mimeType: "image/png",
+			storageKey: "photo.png",
+		});
+		await sql`
+			INSERT INTO ${sql.ref("ec_stale_manual")} (id, slug, hero)
+			VALUES ('entry-1', 'entry-1', ${JSON.stringify({ id: media.id, provider: "local", mimeType: "image/png" })})
+		`.execute(ctx.db);
+		await activateCollection(ctx, collection);
+		const reconciliation = new MediaUsageReconciliationRepository(ctx.db);
+		await reconciliation.seedNextCandidate();
+		await ctx.db
+			.updateTable("_emdash_media_usage_index_status")
+			.set({
+				status: "running",
+				cursor: "manual-repair",
+				schema_version: 0,
+				started_at: age === "old" ? "2000-01-01T00:00:00.000Z" : null,
+			})
+			.where("collection_id", "=", collection.id)
+			.execute();
+
+		for (let tick = 0; tick < 20; tick++) {
+			await runMediaUsageMaintenanceStep(ctx.db);
+			const progress = await new MediaUsageRepository(ctx.db).findCollectionProgress();
+			if (progress?.status === "ready") break;
+		}
+
+		expect(await new MediaUsageRepository(ctx.db).findCollectionProgress()).toMatchObject({
+			status: "ready",
+			readyCollections: 1,
+			totalCollections: 1,
+		});
+		expect(await new MediaUsageRepository(ctx.db).findCurrentUsageByMediaId(media.id)).toEqual([
+			expect.objectContaining({ source: expect.objectContaining({ contentId: "entry-1" }) }),
+		]);
+		expect(
+			await ctx.db
+				.selectFrom("_emdash_media_usage_index_status")
+				.select(["status", "schema_version", "reconciliation_required", "cursor"])
+				.where("collection_id", "=", collection.id)
+				.executeTakeFirstOrThrow(),
+		).toEqual({
+			status: "complete",
+			schema_version: CONTENT_SOURCE_SCHEMA_VERSION,
+			reconciliation_required: 0,
+			cursor: null,
+		});
+		expect(
+			await ctx.db
+				.selectFrom("_emdash_media_usage_work")
+				.select("collection_id")
+				.where("collection_id", "=", collection.id)
+				.executeTakeFirst(),
+		).toBeUndefined();
+		expect(
+			await ctx.db
+				.selectFrom("_emdash_media_usage_reconciliations")
+				.select("collection_id")
+				.where("collection_id", "=", collection.id)
+				.executeTakeFirst(),
+		).toBeUndefined();
+	});
+
+	it("preempts an interrupted manual repair and rejects stale epoch finalization", async () => {
+		const collection = await createCollection(ctx, "manual_interrupt", true);
+		await sql`
+			INSERT INTO ${sql.ref("ec_manual_interrupt")} (id, slug)
+			VALUES ('entry-1', 'entry-1')
+		`.execute(ctx.db);
+		await activateCollection(ctx, collection);
+		const reconciliation = new MediaUsageReconciliationRepository(ctx.db);
+		await reconciliation.seedNextCandidate();
+		await expect(processDueMediaUsageReconciliation(ctx.db)).resolves.toBe("advanced");
+		const interrupted = await ctx.db
+			.selectFrom("_emdash_media_usage_reconciliations")
+			.select(["run_token", "target_epoch"])
+			.where("collection_id", "=", collection.id)
+			.executeTakeFirstOrThrow();
+		if (interrupted.target_epoch === null) throw new Error("Expected an initialized epoch");
+		await ctx.db
+			.updateTable("_emdash_media_usage_index_status")
+			.set({
+				status: "running",
+				cursor: "manual-repair",
+				started_at: "2000-01-01T00:00:00.000Z",
+				change_epoch: Number(interrupted.target_epoch) + 1,
+			})
+			.where("collection_id", "=", collection.id)
+			.execute();
+
+		await expect(processDueMediaUsageReconciliation(ctx.db)).resolves.toBe("advanced");
+		const recovered = await ctx.db
+			.selectFrom("_emdash_media_usage_index_status")
+			.select(["status", "cursor", "change_epoch"])
+			.where("collection_id", "=", collection.id)
+			.executeTakeFirstOrThrow();
+		expect(recovered).toMatchObject({ status: "running" });
+		expect(recovered.cursor).toBe(interrupted.run_token);
+		expect(Number(recovered.change_epoch)).toBeGreaterThan(Number(interrupted.target_epoch));
+
+		const staleFinalization = await new MediaUsageRepository(
+			ctx.db,
+		).finalizeIndexStatusRepairAtEpoch({
+			adapterId: "content-media",
+			scopeType: "collection",
+			scopeKey: collection.slug,
+			collectionId: collection.id,
+			runToken: "manual-repair",
+			startingEpoch: Number(interrupted.target_epoch) + 1,
+			status: "complete",
+			schemaVersion: CONTENT_SOURCE_SCHEMA_VERSION,
+			indexedSourceCount: 0,
+			failedSourceCount: 0,
+			lastErrorCode: null,
+		});
+		expect(staleFinalization.finalized).toBe(false);
+		expect(
+			await ctx.db
+				.selectFrom("_emdash_media_usage_index_status")
+				.select(["status", "cursor"])
+				.where("collection_id", "=", collection.id)
+				.executeTakeFirstOrThrow(),
+		).toEqual({ status: "running", cursor: interrupted.run_token });
+
+		for (let tick = 0; tick < 20; tick++) {
+			await runMediaUsageMaintenanceStep(ctx.db);
+			const progress = await new MediaUsageRepository(ctx.db).findCollectionProgress();
+			if (progress?.status === "ready") break;
+		}
+		expect(await new MediaUsageRepository(ctx.db).findCollectionProgress()).toMatchObject({
+			status: "ready",
+			readyCollections: 1,
+			totalCollections: 1,
+		});
+	});
+
 	it("defers without taking coverage from a manual repair owner", async () => {
 		const collection = await createCollection(ctx, "articles", true);
 		await sql`
@@ -323,7 +467,7 @@ describeEachDialect("media usage reconciliation finalization", (dialect) => {
 		await processDueMediaUsageReconciliation(ctx.db);
 		await ctx.db
 			.updateTable("_emdash_media_usage_index_status")
-			.set({ status: "running", cursor: "manual-repair" })
+			.set({ status: "running", cursor: "manual-repair", started_at: new Date().toISOString() })
 			.where("collection_id", "=", collection.id)
 			.execute();
 
@@ -412,7 +556,7 @@ async function activateCollection(
 		.execute();
 	await ctx.db
 		.updateTable("_emdash_media_usage_activation")
-		.set({ state: "active" })
+		.set({ state: "active", runtime_generation: MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION })
 		.where("task_key", "=", "incremental_capture")
 		.execute();
 }

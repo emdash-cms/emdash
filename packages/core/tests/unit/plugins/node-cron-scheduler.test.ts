@@ -85,6 +85,42 @@ describe("NodeCronScheduler", () => {
 		expect(executor.tick).toHaveBeenCalledOnce();
 	});
 
+	it("keeps a single wake-up after overlapping reschedules", async () => {
+		scheduler.start();
+		await vi.advanceTimersByTimeAsync(0);
+
+		scheduler.reschedule();
+		scheduler.reschedule();
+		scheduler.reschedule();
+		await vi.advanceTimersByTimeAsync(30_025);
+		expect(executor.tick).toHaveBeenCalledOnce();
+
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect(executor.tick).toHaveBeenCalledTimes(2);
+	});
+
+	it("keeps a single wake-up when rescheduled during a tick", async () => {
+		let finishTick: (value: number) => void = () => {};
+		vi.mocked(executor.tick).mockImplementationOnce(
+			() =>
+				new Promise<number>((resolve) => {
+					finishTick = resolve;
+				}),
+		);
+		scheduler.start();
+		await vi.advanceTimersByTimeAsync(30_025);
+		expect(executor.tick).toHaveBeenCalledOnce();
+
+		scheduler.reschedule();
+		scheduler.reschedule();
+		finishTick(0);
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect(executor.tick).toHaveBeenCalledTimes(2);
+
+		await vi.advanceTimersByTimeAsync(60_000);
+		expect(executor.tick).toHaveBeenCalledTimes(3);
+	});
+
 	it("cancels the pending heartbeat when stopped", async () => {
 		scheduler.start();
 		await vi.advanceTimersByTimeAsync(0);

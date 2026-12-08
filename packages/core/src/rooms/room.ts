@@ -20,10 +20,10 @@ import {
 	type AwarenessEntry,
 	type Notice,
 } from "@emdash-cms/admin/internal/co-editing";
-import { findUnsupportedPortableTextMarks } from "@emdash-cms/admin/internal/portable-text";
 import { encodeBase64urlNoPadding } from "@oslojs/encoding";
 import * as Y from "yjs";
 
+import { findUnsupportedPortableTextMarks } from "../content/converters/mark-safety.js";
 import {
 	buildDocument,
 	documentFields,

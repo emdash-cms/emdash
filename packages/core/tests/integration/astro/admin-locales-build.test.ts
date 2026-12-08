@@ -23,7 +23,11 @@ const catalogLocaleByPath = new Map(
 
 let workDir: string;
 let bundledCatalogs: string[];
+let bundledDateLocales: string[];
+let ssrBundledDateLocales: string[];
 let built: BuiltLocales;
+
+const DATE_LOCALE_PATH_RE = /react-day-picker[/\\]dist[/\\]esm[/\\]locale[/\\]([^/\\]+)\.js$/;
 
 beforeAll(async () => {
 	workDir = mkdtempSync(join(tmpdir(), "emdash-admin-locales-build-"));
@@ -66,9 +70,51 @@ beforeAll(async () => {
 	const chunks = (Array.isArray(output) ? output : [output]).flatMap((result) =>
 		"output" in result ? result.output : [],
 	);
-	bundledCatalogs = chunks
+	const allModuleIds = chunks.flatMap((chunk) =>
+		chunk.type === "chunk" ? Object.keys(chunk.modules) : [],
+	);
+	bundledCatalogs = allModuleIds.flatMap((id) => catalogLocaleByPath.get(id) ?? []).toSorted();
+	bundledDateLocales = allModuleIds
+		.flatMap((id) => DATE_LOCALE_PATH_RE.exec(id)?.[1] ?? [])
+		.toSorted();
+
+	// SSR build without `admin.locales` must still omit dynamic react-day-picker locales.
+	const ssrEntry = join(workDir, "ssr-entry.js");
+	writeFileSync(ssrEntry, `export { resolveLocale } from "@emdash-cms/admin/locales/config";\n`);
+	const ssrViteConfig = createViteConfig(
+		{
+			serializableConfig: {},
+			resolvedConfig: {},
+			pluginDescriptors: [],
+			// eslint-disable-next-line typescript/no-unsafe-type-assertion -- createViteConfig reads only these fields.
+			astroConfig: {
+				root: pathToFileURL(`${projectRoot}/`),
+				adapter: { name: "@astrojs/node" },
+			} as AstroConfig,
+		},
+		"build",
+	);
+	const ssrOutput = await build({
+		configFile: false,
+		logLevel: "silent",
+		root: projectRoot,
+		define: ssrViteConfig.define,
+		resolve: ssrViteConfig.resolve,
+		plugins: ssrViteConfig.plugins,
+		ssr: { noExternal: true },
+		build: {
+			outDir: join(workDir, "dist-ssr"),
+			ssr: true,
+			minify: false,
+			lib: { entry: ssrEntry, formats: ["es"], fileName: "ssr-entry" },
+		},
+	});
+	const ssrChunks = (Array.isArray(ssrOutput) ? ssrOutput : [ssrOutput]).flatMap((result) =>
+		"output" in result ? result.output : [],
+	);
+	ssrBundledDateLocales = ssrChunks
 		.flatMap((chunk) => (chunk.type === "chunk" ? Object.keys(chunk.modules) : []))
-		.flatMap((id) => catalogLocaleByPath.get(id) ?? [])
+		.flatMap((id) => DATE_LOCALE_PATH_RE.exec(id)?.[1] ?? [])
 		.toSorted();
 
 	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- the entry re-exports these from the admin locales barrel.
@@ -82,6 +128,14 @@ afterAll(() => {
 describe("admin.locales in a Vite build", () => {
 	it("bundles only the catalogs of the listed locales", () => {
 		expect(bundledCatalogs).toEqual(["de", "en"]);
+	});
+
+	it("bundles only the date locales of the listed locales (plus en-US fallback)", () => {
+		expect(bundledDateLocales).toEqual(["de", "en-US"]);
+	});
+
+	it("omits admin date locales from SSR builds even when admin.locales is unset", () => {
+		expect(ssrBundledDateLocales).toEqual([]);
 	});
 
 	it("offers only the listed locales", () => {

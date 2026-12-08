@@ -8,6 +8,9 @@ import { runMigrations } from "../../../src/database/migrations/runner.js";
 import type { Database as DatabaseSchema } from "../../../src/database/types.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 
+const hostConfig = vi.hoisted(() => ({ trailingSlash: undefined as string | undefined }));
+vi.mock("virtual:emdash/config", () => ({ default: hostConfig }));
+
 vi.mock("virtual:emdash/wait-until", () => ({ waitUntil: undefined }), { virtual: true });
 
 // Mock loader.getDb so the runtime menu functions read from our test db.
@@ -95,8 +98,20 @@ describe("getMenu collection-pattern request cache", () => {
 	});
 
 	afterEach(async () => {
+		hostConfig.trailingSlash = undefined;
 		await db.destroy();
 		vi.restoreAllMocks();
+	});
+
+	it.each([
+		{ policy: "always", expected: "/blog/hello/" },
+		{ policy: "never", expected: "/blog/hello" },
+		{ policy: "ignore", expected: "/blog/hello" },
+		{ policy: undefined, expected: "/blog/hello" },
+	])("uses the host trailing-slash policy $policy for menu links", async ({ policy, expected }) => {
+		hostConfig.trailingSlash = policy;
+		const menu = await runWithContext({ editMode: false }, () => getMenu("primary"));
+		expect(menu?.items.map((item) => item.url)).toEqual([expected]);
 	});
 
 	it("queries collection url_patterns once for multiple menus in one request", async () => {

@@ -104,6 +104,25 @@ describe("selectBindingName", () => {
 		}
 	});
 
+	it("uses the primary binding for anonymous GETs under /_emdash below an Astro base", () => {
+		vi.stubEnv("BASE_URL", "/cms/");
+		const name = selectBindingName(cfg, {
+			isAuthenticated: false,
+			isWrite: false,
+			url: new URL("https://example.com/cms/_emdash/api/setup/status"),
+			now,
+		});
+		const publicName = selectBindingName(cfg, {
+			isAuthenticated: false,
+			isWrite: false,
+			url: new URL("https://example.com/cms/posts/hello"),
+			now,
+		});
+		vi.unstubAllEnvs();
+		expect(name).toBe("HYPERDRIVE");
+		expect(publicName).toBe("HYPERDRIVE_CACHED");
+	});
+
 	it("does not treat a public path that merely contains _emdash as internal", () => {
 		const name = selectBindingName(cfg, {
 			isAuthenticated: false,

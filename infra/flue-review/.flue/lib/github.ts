@@ -719,6 +719,54 @@ export async function fetchRepositoryTarball(
 	return download.body;
 }
 
+type ContentsEntry = {
+	type?: string;
+	encoding?: string;
+	content?: string;
+};
+
+/**
+ * Text files at `ref`, keyed by repo-relative path, with one request per path.
+ * A path missing at `ref`, or one that is not a regular file, is left out.
+ */
+export async function fetchRepositoryFiles(
+	owner: string,
+	repo: string,
+	ref: string,
+	paths: readonly string[],
+	token?: GitHubToken,
+): Promise<Map<string, string>> {
+	const files = new Map<string, string>();
+	const headers = token
+		? installationHeaders(token)
+		: {
+				accept: "application/vnd.github+json",
+				"user-agent": USER_AGENT,
+				"x-github-api-version": "2022-11-28",
+			};
+	for (const path of paths) {
+		const encodedPath = path.split("/").map(encodeURIComponent).join("/");
+		const res = await githubFetch(
+			`${GITHUB_API}/repos/${owner}/${repo}/contents/${encodedPath}?ref=${encodeURIComponent(ref)}`,
+			{ headers },
+			token,
+		);
+		if (res.status === 404) {
+			await res.body?.cancel();
+			continue;
+		}
+		await requireGitHubResponse(res, "repository contents request");
+		const body = await res.json<ContentsEntry | ContentsEntry[]>();
+		if (Array.isArray(body) || body.type !== "file") continue;
+		if (body.encoding !== "base64" || typeof body.content !== "string") {
+			throw new Error(`repository contents for ${path} were not inline base64`);
+		}
+		const bytes = Uint8Array.from(atob(body.content.replace(/\s/g, "")), (c) => c.charCodeAt(0));
+		files.set(path, new TextDecoder().decode(bytes));
+	}
+	return files;
+}
+
 /**
  * Fetch the PR's unified diff (the canonical base...head diff, 3-dot). Used to
  * stage the exact changed lines into the agent's workspace, since the cf-shell
@@ -775,15 +823,23 @@ export async function fetchPullRequestRevision(
 
 interface ComparisonCommit {
 	author?: { login?: string; type?: string } | null;
+	committer?: { login?: string; type?: string } | null;
 	commit?: {
 		author?: { name?: string; email?: string } | null;
 		message?: string;
+		verification?: { verified?: boolean } | null;
 	};
 }
 
+// Git author fields and messages can be set by anyone who pushes, so a
+// formatter commit must also carry a signature GitHub verified and be
+// committed by the bot account.
 function isAutoFormatCommit(commit: ComparisonCommit): boolean {
 	return (
-		commit.commit?.message?.split("\n", 1)[0] === AUTO_FORMAT_MESSAGE &&
+		commit.commit?.verification?.verified === true &&
+		commit.committer?.login === EMDASH_BOT_LOGIN &&
+		commit.committer.type === "Bot" &&
+		commit.commit.message?.split("\n", 1)[0] === AUTO_FORMAT_MESSAGE &&
 		commit.author?.login === EMDASH_BOT_LOGIN &&
 		commit.author.type === "Bot" &&
 		commit.commit.author?.name === AUTO_FORMAT_NAME &&
@@ -1404,10 +1460,16 @@ async function reviewWasPosted(
 					error: new Error(`review marker inspection failed: ${res.status}`),
 				};
 			}
-			const reviews = await res.json<Array<{ body?: string; commit_id?: string }>>();
+			const reviews =
+				await res.json<
+					Array<{ user?: { login?: string } | null; body?: string; commit_id?: string }>
+				>();
 			if (
 				reviews.some(
-					(review) => review.commit_id === commitId && review.body?.includes(marker) === true,
+					(review) =>
+						review.user?.login === REVIEWER_LOGIN &&
+						review.commit_id === commitId &&
+						review.body?.includes(marker) === true,
 				)
 			) {
 				return { status: "present" };

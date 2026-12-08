@@ -95,11 +95,46 @@ describe("fetchAndVerifyRecord — HTTP path", () => {
 		expect(err.message).toMatch(/aborted after 25ms/);
 	});
 
+	it("applies the timeout to a body that never finishes", async () => {
+		const fetchImpl: typeof fetch = () => {
+			const body = new ReadableStream<Uint8Array>({
+				start(controller) {
+					controller.enqueue(new Uint8Array([1, 2, 3]));
+				},
+			});
+			return Promise.resolve(new Response(body, { status: 200 }));
+		};
+		const err = await captureRejection(
+			fetchAndVerifyRecord(buildOpts({ fetch: fetchImpl, timeoutMs: 25 })),
+		);
+		expect(err.reason).toBe("PDS_NETWORK_ERROR");
+		expect(err.message).toMatch(/aborted after 25ms/);
+	});
+
 	it("maps a 404 to RECORD_NOT_FOUND with status", async () => {
 		const fetchImpl: typeof fetch = () => Promise.resolve(new Response("", { status: 404 }));
 		const err = await captureRejection(fetchAndVerifyRecord(buildOpts({ fetch: fetchImpl })));
 		expect(err.reason).toBe("RECORD_NOT_FOUND");
 		expect(err.status).toBe(404);
+	});
+
+	it.each(["RecordNotFound", "RepoNotFound"])(
+		"maps a 400 %s XRPC error to RECORD_NOT_FOUND",
+		async (error) => {
+			const fetchImpl: typeof fetch = async () =>
+				Response.json({ error, message: "Could not find record" }, { status: 400 });
+			const err = await captureRejection(fetchAndVerifyRecord(buildOpts({ fetch: fetchImpl })));
+			expect(err.reason).toBe("RECORD_NOT_FOUND");
+			expect(err.status).toBe(400);
+		},
+	);
+
+	it("maps a 400 with another XRPC error to PDS_HTTP_ERROR", async () => {
+		const fetchImpl: typeof fetch = () =>
+			Promise.resolve(Response.json({ error: "RepoDeactivated" }, { status: 400 }));
+		const err = await captureRejection(fetchAndVerifyRecord(buildOpts({ fetch: fetchImpl })));
+		expect(err.reason).toBe("PDS_HTTP_ERROR");
+		expect(err.status).toBe(400);
 	});
 
 	it("maps a 500 to PDS_HTTP_ERROR with status", async () => {

@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 
 import { isBlockedInPlayground } from "../../src/db/do-playground-routes.js";
 
@@ -126,5 +126,33 @@ describe("isBlockedInPlayground", () => {
 		])("allows %s", (path: string) => {
 			expect(isBlockedInPlayground(path)).toBe(false);
 		});
+	});
+
+	describe("under an Astro base", () => {
+		beforeEach(() => {
+			vi.stubEnv("BASE_URL", "/cms/");
+		});
+
+		afterEach(() => {
+			vi.unstubAllEnvs();
+		});
+
+		it.each(["/cms/_emdash/api/auth/passkey/options", "/cms/_emdash/api/setup/status"])(
+			"blocks %s",
+			(path: string) => {
+				expect(isBlockedInPlayground(path)).toBe(true);
+			},
+		);
+
+		it("blocks media deletes", () => {
+			expect(isBlockedInPlayground("/cms/_emdash/api/media/abc", "DELETE")).toBe(true);
+		});
+
+		it.each(["/cms/_emdash/api/content/posts", "/cms/_emdash/api/auth/me"])(
+			"allows %s",
+			(path: string) => {
+				expect(isBlockedInPlayground(path)).toBe(false);
+			},
+		);
 	});
 });

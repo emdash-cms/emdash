@@ -115,6 +115,13 @@ jobs:
               );
               return;
             }
+            const run = context.payload.workflow_run;
+            if (pr.head.repo?.id !== run.head_repository?.id || pr.head.ref !== run.head_branch) {
+              core.setFailed(
+                `PR #${prNumber} head (${pr.head.repo?.full_name}:${pr.head.ref}) is not the branch the run measured (${run.head_repository?.full_name}:${run.head_branch}).`,
+              );
+              return;
+            }
             core.setOutput('number', String(pr.number));
             core.setOutput('ref', pr.head.ref);
             // Use the workflow_run's head_sha — the commit that was

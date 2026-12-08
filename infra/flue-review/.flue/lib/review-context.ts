@@ -36,3 +36,46 @@ export async function omitReviewArtifacts(
 		await workspace.writeFile(compiledReleaseAction, COMPILED_RELEASE_ACTION_NOTICE);
 	}
 }
+
+/**
+ * Where the reviewer reads EmDash's review conventions. The PR head can change
+ * any file in the checkout, so the conventions are copied here from the base
+ * revision instead, at their repo-relative paths so relative links between
+ * them still resolve.
+ */
+export const REVIEW_POLICY_DIR = "/policy";
+/**
+ * Repo-relative files copied into REVIEW_POLICY_DIR, one GitHub request each.
+ * Files only, so the request count stays fixed for the evaluation runner's
+ * rate-limit budget.
+ */
+export const REVIEW_POLICY_PATHS = [
+	"AGENTS.md",
+	"CONTRIBUTING.md",
+	"AI_POLICY.md",
+	".changeset/README.md",
+	"docs/src/content/docs/contributing/docs-style-guide.mdx",
+	"skills/writing-emdash-docs/SKILL.md",
+	"skills/writing-emdash-docs/references/anti-slop.md",
+	"skills/writing-emdash-docs/references/docs-practice.md",
+] as const;
+
+interface PolicyWorkspace {
+	rm(path: string, options?: { recursive?: boolean; force?: boolean }): Promise<void>;
+	mkdir(path: string, options?: { recursive?: boolean }): Promise<void>;
+	writeFile(path: string, content: string): Promise<void>;
+}
+
+/** Replaces REVIEW_POLICY_DIR with `files`, keyed by repo-relative path. */
+export async function writeReviewPolicy(
+	workspace: PolicyWorkspace,
+	files: ReadonlyMap<string, string>,
+): Promise<void> {
+	await workspace.rm(REVIEW_POLICY_DIR, { recursive: true, force: true });
+	await workspace.mkdir(REVIEW_POLICY_DIR, { recursive: true });
+	for (const [path, content] of files) {
+		const target = `${REVIEW_POLICY_DIR}/${path}`;
+		await workspace.mkdir(target.slice(0, target.lastIndexOf("/")), { recursive: true });
+		await workspace.writeFile(target, content);
+	}
+}

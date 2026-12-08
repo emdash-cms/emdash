@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+	hasOwnUpdate,
 	isDesignPullRequest,
 	isProposalPath,
 	parseProposal,
@@ -141,5 +142,22 @@ describe("statusTransition", () => {
 			statusTransition(proposal({ status: "accepted", discussion: url }), null, REPO),
 			null,
 		);
+	});
+});
+
+describe("hasOwnUpdate", () => {
+	const marker = "<!-- proposal-discussions:accepted:proposals/example.md -->";
+	const update = `${marker}\nAccepted in #12.`;
+
+	it("recognises an update this workflow posted", () => {
+		assert.equal(hasOwnUpdate([{ body: update, viewerDidAuthor: true }], marker), true);
+	});
+
+	it("ignores the marker in someone else's comment", () => {
+		assert.equal(hasOwnUpdate([{ body: update, viewerDidAuthor: false }], marker), false);
+	});
+
+	it("ignores the marker when it does not open the comment", () => {
+		assert.equal(hasOwnUpdate([{ body: `> ${update}`, viewerDidAuthor: true }], marker), false);
 	});
 });

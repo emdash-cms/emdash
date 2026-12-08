@@ -309,32 +309,65 @@ describe("GitHub review checks", () => {
 		});
 	});
 
-	it("classifies exact EmDash formatter bot commits as formatting-only", async () => {
+	const formatterCommit = {
+		author: { login: "emdashbot[bot]", type: "Bot" },
+		committer: { login: "emdashbot[bot]", type: "Bot" },
+		commit: {
+			author: {
+				name: "emdashbot[bot]",
+				email: "emdashbot[bot]@users.noreply.github.com",
+			},
+			message: "style: format",
+			verification: { verified: true, reason: "valid" },
+		},
+	};
+
+	function stubComparison(commit: unknown) {
 		vi.stubGlobal(
 			"fetch",
-			vi.fn<typeof fetch>().mockResolvedValue(
-				Response.json({
-					status: "ahead",
-					total_commits: 1,
-					commits: [
-						{
-							author: { login: "emdashbot[bot]", type: "Bot" },
-							commit: {
-								author: {
-									name: "emdashbot[bot]",
-									email: "emdashbot[bot]@users.noreply.github.com",
-								},
-								message: "style: format",
-							},
-						},
-					],
-				}),
-			),
+			vi
+				.fn<typeof fetch>()
+				.mockResolvedValue(Response.json({ status: "ahead", total_commits: 1, commits: [commit] })),
 		);
+	}
+
+	it("classifies a verified EmDash formatter bot commit as formatting-only", async () => {
+		stubComparison(formatterCommit);
 
 		await expect(
 			classifyPullRequestHeadMove(TOKEN, "emdash-cms", "emdash", "old-head", "new-head"),
 		).resolves.toBe("format_only");
+	});
+
+	it.each([
+		[
+			"an unverified signature",
+			{
+				...formatterCommit,
+				commit: {
+					...formatterCommit.commit,
+					verification: { verified: false, reason: "unsigned" },
+				},
+			},
+		],
+		[
+			"no verification data",
+			{
+				...formatterCommit,
+				commit: { ...formatterCommit.commit, verification: undefined },
+			},
+		],
+		[
+			"a different committer",
+			{ ...formatterCommit, committer: { login: "contributor", type: "User" } },
+		],
+		["a different author", { ...formatterCommit, author: { login: "contributor", type: "User" } }],
+	])("treats formatter metadata with %s as substantive", async (_case, commit) => {
+		stubComparison(commit);
+
+		await expect(
+			classifyPullRequestHeadMove(TOKEN, "emdash-cms", "emdash", "old-head", "new-head"),
+		).resolves.toBe("substantive");
 	});
 
 	it("treats any non-formatter commit in the head move as substantive", async () => {
@@ -648,6 +681,7 @@ describe("GitHub review checks", () => {
 			.mockResolvedValueOnce(
 				Response.json([
 					{
+						user: { login: "emdashbot[bot]", type: "Bot" },
 						body: "Looks good\n\n<!-- emdash-review-attempt:attempt-1 -->",
 						commit_id: "head-sha",
 					},
@@ -693,6 +727,7 @@ describe("GitHub review checks", () => {
 		const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
 			Response.json([
 				{
+					user: { login: "emdashbot[bot]", type: "Bot" },
 					body: "Looks good\n\n<!-- emdash-review-attempt:attempt-1 -->",
 					commit_id: "head-sha",
 				},
@@ -718,6 +753,39 @@ describe("GitHub review checks", () => {
 		);
 	});
 
+	it("posts a review when only another user's review carries its attempt marker", async () => {
+		const fetchMock = vi
+			.fn<typeof fetch>()
+			.mockResolvedValueOnce(
+				Response.json([
+					{
+						user: { login: "contributor", type: "User" },
+						body: "<!-- emdash-review-attempt:attempt-1 -->",
+						commit_id: "head-sha",
+					},
+				]),
+			)
+			.mockResolvedValueOnce(Response.json({ id: 1 }));
+		vi.stubGlobal("fetch", fetchMock);
+
+		await expect(
+			postReview(
+				TOKEN,
+				"emdash-cms",
+				"emdash",
+				42,
+				{ verdict: "approve", summary: "Looks good", findings: [] },
+				"head-sha",
+				"attempt-1",
+			),
+		).resolves.toBeUndefined();
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+		expect(fetchMock).toHaveBeenLastCalledWith(
+			"https://api.github.com/repos/emdash-cms/emdash/pulls/42/reviews",
+			expect.objectContaining({ method: "POST" }),
+		);
+	});
+
 	it("finds an existing attempt marker on a later reviews page", async () => {
 		const fetchMock = vi
 			.fn<typeof fetch>()
@@ -732,6 +800,7 @@ describe("GitHub review checks", () => {
 			.mockResolvedValueOnce(
 				Response.json([
 					{
+						user: { login: "emdashbot[bot]", type: "Bot" },
 						body: "Looks good\n\n<!-- emdash-review-attempt:attempt-1 -->",
 						commit_id: "head-sha",
 					},

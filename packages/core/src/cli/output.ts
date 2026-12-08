@@ -1,5 +1,21 @@
 import { consola } from "consola";
 
+// eslint-disable-next-line no-control-regex -- matching control characters is the purpose of this regex
+const TERMINAL_CONTROL_CHARS = /[\u0000-\u001f\u007f-\u009f]/g;
+const NAMED_ESCAPES: Record<string, string> = { "\n": "\\n", "\r": "\\r", "\t": "\\t" };
+
+/**
+ * Renders control characters, including line breaks and escape sequences, as
+ * visible text so that remote values cannot move the cursor or restyle the
+ * terminal when printed.
+ */
+export function escapeForTerminal(value: string): string {
+	return value.replace(
+		TERMINAL_CONTROL_CHARS,
+		(char) => NAMED_ESCAPES[char] ?? `\\x${char.charCodeAt(0).toString(16).padStart(2, "0")}`,
+	);
+}
+
 interface OutputArgs {
 	json?: boolean;
 }
@@ -61,15 +77,16 @@ function prettyPrint(data: unknown, indent: number = 0): void {
 		if ("items" in obj && Array.isArray(obj.items)) {
 			prettyPrint(obj.items, indent);
 			if (typeof obj.nextCursor === "string") {
-				consola.log(`\nNext cursor: ${obj.nextCursor}`);
+				consola.log(`\nNext cursor: ${escapeForTerminal(obj.nextCursor)}`);
 			}
 			return;
 		}
 
 		// Print object fields
 		const prefix = "  ".repeat(indent);
-		for (const [key, value] of Object.entries(obj)) {
+		for (const [rawKey, value] of Object.entries(obj)) {
 			if (value === null || value === undefined) continue;
+			const key = escapeForTerminal(rawKey);
 			if (typeof value === "object" && !Array.isArray(value)) {
 				consola.log(`${prefix}${key}:`);
 				prettyPrint(value, indent + 1);
@@ -79,11 +96,11 @@ function prettyPrint(data: unknown, indent: number = 0): void {
 				const str = typeof value === "string" ? value : JSON.stringify(value);
 				// Truncate long values
 				const display = str.length > 80 ? str.slice(0, 77) + "..." : str;
-				consola.log(`${prefix}${key}: ${display}`);
+				consola.log(`${prefix}${key}: ${escapeForTerminal(display)}`);
 			}
 		}
 		return;
 	}
 
-	consola.log(typeof data === "string" ? data : JSON.stringify(data));
+	consola.log(escapeForTerminal(typeof data === "string" ? data : JSON.stringify(data)));
 }

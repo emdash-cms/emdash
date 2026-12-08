@@ -2,6 +2,8 @@
  * Transformers for WordPress core/* blocks
  */
 
+import { parseFragment, serialize } from "parse5";
+
 import {
 	decodeUrlEntities,
 	extractAlt,
@@ -547,6 +549,39 @@ export const columns: BlockTransformer = (block, _options, context) => {
  */
 export const group: BlockTransformer = (block, _options, context) => {
 	return context.transformBlocks(block.innerBlocks);
+};
+
+/**
+ * core/details → summary paragraph followed by editable inner blocks
+ */
+export const details: BlockTransformer = (block, options, context) => {
+	if (block.innerBlocks.length === 0) {
+		return [
+			{
+				_type: "htmlBlock",
+				_key: context.generateKey(),
+				html: block.innerHTML,
+				originalBlockName: block.blockName,
+				originalAttrs: Object.keys(block.attrs).length > 0 ? block.attrs : undefined,
+			},
+		];
+	}
+
+	// innerHTML contains the summary and wrapper, but not the nested blocks.
+	const fragment = parseFragment(block.innerHTML);
+	const wrapper = fragment.childNodes.find(
+		(node) => "tagName" in node && node.tagName === "details",
+	);
+	const summary =
+		wrapper && "childNodes" in wrapper
+			? wrapper.childNodes.find((node) => "tagName" in node && node.tagName === "summary")
+			: undefined;
+	const summaryBlocks =
+		summary && "tagName" in summary
+			? paragraph({ ...block, innerHTML: serialize(summary) }, options, context)
+			: [];
+
+	return [...summaryBlocks, ...context.transformBlocks(block.innerBlocks)];
 };
 
 /**

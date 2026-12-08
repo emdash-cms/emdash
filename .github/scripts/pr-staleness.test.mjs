@@ -57,6 +57,16 @@ describe("lastHumanActivity", () => {
 		assert.equal(lastHumanActivity(reopened(bot)).toISOString(), "2026-09-01T00:00:00.000Z");
 	});
 
+	it("ignores a commit dated after now", () => {
+		const pr = pullRequest({
+			committedDate: "2030-01-01T00:00:00Z",
+			comments: [{ createdAt: "2026-09-05T00:00:00Z", author: human }],
+		});
+		const now = new Date("2026-10-30T00:00:00Z");
+
+		assert.equal(lastHumanActivity(pr, now).toISOString(), "2026-09-05T00:00:00.000Z");
+	});
+
 	it("treats comments from deleted accounts as human and falls back to creation", () => {
 		const pr = pullRequest({ comments: [{ createdAt: "2026-09-05T00:00:00Z", author: null }] });
 		assert.equal(lastHumanActivity(pr).toISOString(), "2026-09-05T00:00:00.000Z");

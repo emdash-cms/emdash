@@ -382,7 +382,7 @@ Tool directives are exempt from all of the above: `eslint-disable`, `oxlint-disa
 ## Environment
 
 - Use `import.meta.env.DEV` / `import.meta.env.PROD` (Vite/Astro standard). Never `process.env.NODE_ENV`.
-- Dev-only endpoints must check `import.meta.env.DEV` and return 403 otherwise -- it's a compile-time constant, unspoofable at runtime.
+- Dev-only endpoints must check `import.meta.env.DEV` and `devServer` from `virtual:emdash/build`, and return 403 otherwise. Both are compile-time constants, unspoofable at runtime. `import.meta.env.DEV` alone is not enough: Vite derives it from the build process's `NODE_ENV`, so `NODE_ENV=test astro build` leaves it `true` in deployable output. `devServer` is `true` only under `astro dev`.
 - Public build-time config pattern: `import.meta.env.EMDASH_X || import.meta.env.X || ""`.
 - **Secrets read `process.env` only, never `import.meta.env`** -- Vite statically inlines `import.meta.env`, which bakes build-machine secrets into the bundle and shadows runtime values set on the deployment platform. See `packages/core/src/config/secrets.ts`.
 
@@ -425,7 +425,7 @@ TypeScript settings differ per package. Check the package's `tsconfig.json` and 
 
 # Dev Bypass for Browser Testing
 
-Passkey auth can't be automated in browser tests. Two dev-only endpoints (`import.meta.env.DEV` only, 403 in prod):
+Passkey auth can't be automated in browser tests. Two dev-only endpoints (`astro dev` only, 403 in build output):
 
 - `GET /_emdash/api/setup/dev-bypass?redirect=/_emdash/admin` -- runs migrations, creates a dev admin user (`dev@emdash.local`), establishes a session, redirects.
 - `GET /_emdash/api/auth/dev-bypass?redirect=/_emdash/admin` -- assumes setup is complete, just creates a session.

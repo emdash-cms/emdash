@@ -72,6 +72,8 @@ export interface SearchResult {
 	slug: string | null;
 	/** Content locale */
 	locale: string;
+	/** Locale-aware entry path resolved from the collection URL pattern, when routable. */
+	url?: string;
 	/** Entry title (if available) */
 	title?: string;
 	/**
@@ -83,7 +85,12 @@ export interface SearchResult {
 	 * (the only HTML the snippet is allowed to contain).
 	 */
 	snippet?: string;
-	/** Relevance score (higher = more relevant) */
+	/**
+	 * Relevance tie-breaker (higher = more relevant).
+	 * `search()` normalizes to 0–1 per collection; title tiers and shorter
+	 * title-term matches take precedence.
+	 * `searchCollection()` returns the raw BM25 magnitude.
+	 */
 	score: number;
 }
 
@@ -119,6 +126,8 @@ export interface Suggestion {
 	id: string;
 	/** Entry slug, when available */
 	slug?: string | null;
+	/** Locale-aware entry path resolved from the collection URL pattern, when routable. */
+	url?: string;
 	/** Entry title */
 	title: string;
 }

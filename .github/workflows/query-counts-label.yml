@@ -13,24 +13,41 @@ name: Query Counts — Label
 # (a couple of API reads) and decides what to do from the actual base/head
 # diff on every run.
 on:
-  pull_request_target:
-    branches: [main]
-    types: [opened, synchronize, reopened, edited]
+  workflow_run:
+    workflows: ["PR Event"]
+    types: [completed]
 
 permissions:
+  actions: read
+  contents: read
   pull-requests: write
 
 jobs:
   label:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      contains(fromJSON('["opened","synchronize","reopened","edited"]'), github.event.workflow_run.display_title)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          sparse-checkout: .github/actions
+          persist-credentials: false
+      - id: event
+        uses: ./.github/actions/resolve-pr-event
+        with:
+          actions: opened, synchronize, reopened, edited
       - name: Sync query-count label and diff comment
+        if: steps.event.outputs.base-ref == 'main'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PR_FILE: ${{ steps.event.outputs.pr-file }}
         with:
           script: |
             const { owner, repo } = context.repo;
-            const pr = context.payload.pull_request;
+            const pr = JSON.parse(require('node:fs').readFileSync(process.env.PR_FILE, 'utf8'));
             const baseRef = pr.base.sha;
             const headRef = pr.head.sha;
             const label = 'query-count changed';
@@ -155,7 +172,10 @@ jobs:
               per_page: 100,
             });
             const prior = comments.find(
-              (c) => typeof c.body === 'string' && c.body.includes(marker),
+              (c) =>
+                c.user?.login === 'github-actions[bot]' &&
+                typeof c.body === 'string' &&
+                c.body.startsWith(marker),
             );
 
             if (!hasChange) {

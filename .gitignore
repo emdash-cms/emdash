@@ -52,6 +52,7 @@ uploads/
 # Playwright E2E testing
 playwright-report/
 test-results/
+e2e-timings/
 playwright/.cache/
 
 # Visual regression baselines are platform-specific. CI (Linux) is the source
@@ -69,6 +70,8 @@ assets/templates/*/[0-9]*
 # Vitest browser-mode failure screenshots
 __screenshots__/
 .vitest-attachments/
+
+vitest-timings/
 
 # AI review artifacts
 *-review.md

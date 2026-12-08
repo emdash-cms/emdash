@@ -28,10 +28,13 @@ function isHuman(author) {
 	return author?.__typename !== "Bot";
 }
 
-export function lastHumanActivity(pullRequest) {
+// Commit dates come from the committer's clock, so a date after `now` is ignored.
+export function lastHumanActivity(pullRequest, now = new Date()) {
 	const timestamps = [
 		pullRequest.createdAt,
-		...(pullRequest.commits?.nodes ?? []).map((node) => node.commit.committedDate),
+		...(pullRequest.commits?.nodes ?? [])
+			.map((node) => node.commit.committedDate)
+			.filter((committedDate) => committedDate && Date.parse(committedDate) <= now.getTime()),
 		...(pullRequest.comments?.nodes ?? [])
 			.filter((comment) => isHuman(comment.author))
 			.map((comment) => comment.createdAt),
@@ -47,14 +50,14 @@ export function lastHumanActivity(pullRequest) {
 }
 
 // Returns a Map of PR number to the Date of its last human activity.
-export async function fetchHumanActivity(github, owner, repo) {
+export async function fetchHumanActivity(github, owner, repo, now = new Date()) {
 	const activity = new Map();
 	let cursor = null;
 	do {
 		const { repository } = await github.graphql(OPEN_PULL_REQUESTS_QUERY, { owner, repo, cursor });
 		const page = repository.pullRequests;
 		for (const pullRequest of page.nodes) {
-			activity.set(pullRequest.number, lastHumanActivity(pullRequest));
+			activity.set(pullRequest.number, lastHumanActivity(pullRequest, now));
 		}
 		cursor = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null;
 	} while (cursor);

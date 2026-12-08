@@ -71,15 +71,21 @@ describe("parseGuardResponse", () => {
 		expect(result.categories).toEqual(["S1", "S6", "S9"]);
 	});
 
-	it("handles unexpected text response as safe", () => {
-		const result = parseGuardResponse({ response: "something unexpected" });
-		expect(result.safe).toBe(true);
-		expect(result.categories).toEqual([]);
+	it("rejects an unexpected text response", () => {
+		expect(() => parseGuardResponse({ response: "something unexpected" })).toThrow();
 	});
 
-	it("handles undefined response as safe", () => {
-		const result = parseGuardResponse({});
-		expect(result.safe).toBe(true);
+	it("rejects a missing response", () => {
+		expect(() => parseGuardResponse({})).toThrow();
+	});
+
+	it("rejects a structured response without a verdict", () => {
+		expect(() => parseGuardResponse({ response: {} as { safe: boolean } })).toThrow();
+	});
+
+	it("parses 'unsafe' without a category line as unsafe", () => {
+		const result = parseGuardResponse({ response: "unsafe" });
+		expect(result.safe).toBe(false);
 		expect(result.categories).toEqual([]);
 	});
 

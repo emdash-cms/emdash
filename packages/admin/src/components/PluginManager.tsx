@@ -10,8 +10,8 @@ import {
 	Badge,
 	Button,
 	Checkbox,
-	LayerDialog,
 	Link as KumoLink,
+	SkeletonLine,
 	Switch,
 	useKumoToastManager,
 } from "@cloudflare/kumo";
@@ -42,6 +42,7 @@ import {
 	type AdminManifest,
 	CAPABILITY_LABELS,
 } from "../lib/api";
+import { useCurrentUser } from "../lib/api/current-user.js";
 import {
 	checkPluginUpdates,
 	MarketplaceUpdateEscalationError,
@@ -61,13 +62,13 @@ import {
 	type RegistryUpdateOpts,
 	type RegistryRecordVerificationSummary,
 } from "../lib/api/registry.js";
-import { useConfirmPress } from "../lib/dialog-form.js";
 import { safeIconUrl } from "../lib/url.js";
 import { cn, formatDate } from "../lib/utils.js";
 import { ADMIN_NAV_ICONS } from "./admin-navigation-icons.js";
 import { CaretNext } from "./ArrowIcons.js";
 import { CapabilityConsentDialog } from "./CapabilityConsentDialog.js";
-import { DialogError, getMutationError } from "./DialogError.js";
+import { ConfirmDialog } from "./ConfirmDialog.js";
+import { getMutationError } from "./DialogError.js";
 import { RegistryPluginIdentity, useRegistryPluginIdentity } from "./RegistryPluginIdentity.js";
 import { RouterLinkButton } from "./RouterLinkButton.js";
 
@@ -82,6 +83,8 @@ export function RegistryInstallMessage() {
 		</Trans>
 	);
 }
+
+const ROLE_ADMIN = 50;
 
 const PLUGIN_INSTALL_DOCS_URL = "https://docs.emdashcms.com/plugins/installing/";
 
@@ -109,6 +112,8 @@ export function PluginManager({ manifest }: PluginManagerProps) {
 	const toastManager = useKumoToastManager();
 	const hasRegistry = !!manifest?.registry;
 	const canInstallFromRegistry = hasRegistry && manifest?.sandboxEnabled === true;
+	const { data: currentUser } = useCurrentUser();
+	const canManage = (currentUser?.role ?? 0) >= ROLE_ADMIN;
 
 	const {
 		data: plugins,
@@ -176,10 +181,49 @@ export function PluginManager({ manifest }: PluginManagerProps) {
 		(p) => p.source === "marketplace" || p.source === "registry",
 	);
 
+	const header = (
+		<div className="flex flex-wrap items-start justify-between gap-4">
+			<div className="min-w-0">
+				<h1 className="text-2xl font-semibold leading-tight">{t`Plugins`}</h1>
+				<p className="mt-1 text-sm leading-5 text-pretty text-kumo-subtle">
+					{t`Manage installed plugins. Enable or disable plugins to control their functionality.`}
+				</p>
+			</div>
+			<div className="flex min-h-9 flex-wrap items-center gap-3">
+				{hasUpdatableSources && (
+					<Button
+						variant="ghost"
+						onClick={() => void refetchUpdates()}
+						disabled={isCheckingUpdates}
+						icon={<ArrowsClockwise className={cn(isCheckingUpdates && "animate-spin")} />}
+					>
+						{t`Check for updates`}
+					</Button>
+				)}
+				{hasRegistry && (
+					<RouterLinkButton to="/plugins/registry" variant="ghost" icon={<Storefront />}>
+						{t`Registry`}
+					</RouterLinkButton>
+				)}
+				{isLoading ? (
+					<span aria-hidden="true" className="w-16 text-sm">
+						<SkeletonLine blockHeight="1lh" />
+					</span>
+				) : (
+					plugins && (
+						<span className="text-sm text-kumo-subtle">
+							{plural(plugins.length, { one: "# plugin", other: "# plugins" })}
+						</span>
+					)
+				)}
+			</div>
+		</div>
+	);
+
 	if (isLoading) {
 		return (
 			<div className="space-y-6">
-				<h1 className="text-2xl font-semibold leading-tight">{t`Plugins`}</h1>
+				{header}
 				<div className="text-kumo-subtle">{t`Loading plugins...`}</div>
 			</div>
 		);
@@ -188,7 +232,7 @@ export function PluginManager({ manifest }: PluginManagerProps) {
 	if (error) {
 		return (
 			<div className="space-y-6">
-				<h1 className="text-2xl font-semibold leading-tight">{t`Plugins`}</h1>
+				{header}
 				<div className="text-kumo-danger">{t`Failed to load plugins: ${error.message}`}</div>
 			</div>
 		);
@@ -196,41 +240,15 @@ export function PluginManager({ manifest }: PluginManagerProps) {
 
 	return (
 		<div className="space-y-6">
-			<div className="flex flex-wrap items-start justify-between gap-4">
-				<div className="min-w-0">
-					<h1 className="text-2xl font-semibold leading-tight">{t`Plugins`}</h1>
-					<p className="mt-1 text-sm leading-5 text-pretty text-kumo-subtle">
-						{t`Manage installed plugins. Enable or disable plugins to control their functionality.`}
-					</p>
-				</div>
-				<div className="flex flex-wrap items-center gap-3">
-					{hasUpdatableSources && (
-						<Button
-							variant="ghost"
-							onClick={() => void refetchUpdates()}
-							disabled={isCheckingUpdates}
-							icon={<ArrowsClockwise className={cn(isCheckingUpdates && "animate-spin")} />}
-						>
-							{t`Check for updates`}
-						</Button>
-					)}
-					{hasRegistry && (
-						<RouterLinkButton to="/plugins/registry" variant="ghost" icon={<Storefront />}>
-							{t`Registry`}
-						</RouterLinkButton>
-					)}
-					<span className="text-sm text-kumo-subtle">
-						{plural(plugins?.length ?? 0, { one: "# plugin", other: "# plugins" })}
-					</span>
-				</div>
-			</div>
+			{header}
 
-			<div className="grid gap-4">
+			<div className="grid grid-cols-1 gap-4">
 				{plugins?.map((plugin) => (
 					<PluginCard
 						key={plugin.id}
 						plugin={plugin}
 						updateInfo={updateMap.get(plugin.id)}
+						canManage={canManage}
 						onEnable={() => enableMutation.mutate(plugin.id)}
 						onDisable={() => disableMutation.mutate(plugin.id)}
 						isToggling={enableMutation.isPending || disableMutation.isPending}
@@ -254,12 +272,20 @@ export function PluginManager({ manifest }: PluginManagerProps) {
 interface PluginCardProps {
 	plugin: PluginInfo;
 	updateInfo?: PluginUpdateInfo;
+	canManage: boolean;
 	onEnable: () => void;
 	onDisable: () => void;
 	isToggling: boolean;
 }
 
-function PluginCard({ plugin, updateInfo, onEnable, onDisable, isToggling }: PluginCardProps) {
+function PluginCard({
+	plugin,
+	updateInfo,
+	canManage,
+	onEnable,
+	onDisable,
+	isToggling,
+}: PluginCardProps) {
 	const { t, i18n } = useLingui();
 	const [expanded, setExpanded] = React.useState(false);
 	const [showUpdateConsent, setShowUpdateConsent] = React.useState(false);
@@ -432,19 +458,19 @@ function PluginCard({ plugin, updateInfo, onEnable, onDisable, isToggling }: Plu
 					registryIdentity?.status === "invalid" && "border-kumo-danger",
 				)}
 			>
-				<div className="flex items-center gap-4 p-4">
+				<div className="flex flex-wrap items-center gap-4 p-4">
 					{/* Plugin icon */}
 					{plugin.iconUrl ? (
 						<img
 							src={safeIconUrl(plugin.iconUrl, 80) ?? undefined}
 							alt=""
-							className="h-10 w-10 rounded-lg object-cover"
+							className="h-10 w-10 shrink-0 rounded-lg object-cover"
 							loading="lazy"
 						/>
 					) : (
 						<div
 							className={cn(
-								"flex h-10 w-10 items-center justify-center rounded-lg",
+								"flex h-10 w-10 shrink-0 items-center justify-center rounded-lg",
 								plugin.enabled ? "bg-kumo-brand/10" : "bg-kumo-tint",
 							)}
 						>
@@ -455,9 +481,9 @@ function PluginCard({ plugin, updateInfo, onEnable, onDisable, isToggling }: Plu
 					)}
 
 					{/* Plugin info */}
-					<div className="flex-1 min-w-0">
-						<div className="flex items-center gap-2">
-							<h3 className="font-semibold truncate">{plugin.name}</h3>
+					<div className="flex-[1_1_12rem] min-w-0">
+						<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+							<h3 className="max-w-full font-semibold truncate">{plugin.name}</h3>
 							<span className="text-xs text-kumo-subtle">v{plugin.version}</span>
 							{!plugin.enabled && <Badge variant="secondary">{t`Disabled`}</Badge>}
 							{isMarketplace && <Badge variant="secondary">{t`Marketplace`}</Badge>}
@@ -482,7 +508,7 @@ function PluginCard({ plugin, updateInfo, onEnable, onDisable, isToggling }: Plu
 						)}
 
 						{/* Feature indicators + inline capabilities */}
-						<div className="flex items-center gap-3 mt-1 text-sm text-kumo-subtle">
+						<div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-sm text-kumo-subtle">
 							{plugin.hasAdminPages && (
 								<span className="flex items-center gap-1">
 									<FileText className="h-3 w-3" />
@@ -528,8 +554,8 @@ function PluginCard({ plugin, updateInfo, onEnable, onDisable, isToggling }: Plu
 					</div>
 
 					{/* Actions */}
-					<div className="flex items-center gap-2">
-						{hasUpdate && (
+					<div className="ms-auto flex max-w-full flex-wrap items-center gap-2">
+						{canManage && hasUpdate && (
 							<Button
 								variant="outline"
 								size="sm"
@@ -540,7 +566,7 @@ function PluginCard({ plugin, updateInfo, onEnable, onDisable, isToggling }: Plu
 							</Button>
 						)}
 
-						{plugin.hasSettings && plugin.enabled && (
+						{canManage && plugin.hasSettings && plugin.enabled && (
 							<RouterLinkButton
 								to="/plugins-manager/$pluginId/settings"
 								params={{ pluginId: plugin.id }}
@@ -562,12 +588,14 @@ function PluginCard({ plugin, updateInfo, onEnable, onDisable, isToggling }: Plu
 							/>
 						)}
 
-						<Switch
-							checked={plugin.enabled}
-							onCheckedChange={handleToggle}
-							disabled={isToggling}
-							aria-label={plugin.enabled ? t`Disable plugin` : t`Enable plugin`}
-						/>
+						{canManage && (
+							<Switch
+								checked={plugin.enabled}
+								onCheckedChange={handleToggle}
+								disabled={isToggling}
+								aria-label={plugin.enabled ? t`Disable plugin` : t`Enable plugin`}
+							/>
+						)}
 
 						<Button
 							variant="ghost"
@@ -621,7 +649,7 @@ function PluginCard({ plugin, updateInfo, onEnable, onDisable, isToggling }: Plu
 									<Switch
 										checked={plugin.mcpToolsEnabled ?? false}
 										onCheckedChange={(enabled) => mcpMutation.mutate(enabled)}
-										disabled={mcpMutation.isPending || !plugin.enabled}
+										disabled={!canManage || mcpMutation.isPending || !plugin.enabled}
 										aria-label={
 											(plugin.mcpToolsEnabled ?? false)
 												? t`Disable plugin MCP tools`
@@ -693,7 +721,7 @@ function PluginCard({ plugin, updateInfo, onEnable, onDisable, isToggling }: Plu
 						</div>
 
 						{/* Uninstall button for any sandboxed source (marketplace + registry). */}
-						{(isMarketplace || isRegistry) && (
+						{canManage && (isMarketplace || isRegistry) && (
 							<div className="pt-2 border-t">
 								<Button
 									variant="ghost"
@@ -761,7 +789,7 @@ function PluginCard({ plugin, updateInfo, onEnable, onDisable, isToggling }: Plu
 				<UninstallConfirmDialog
 					pluginName={plugin.name}
 					isPending={uninstallMutation.isPending}
-					error={getMutationError(uninstallMutation.error)}
+					error={uninstallMutation.error}
 					onConfirm={(deleteData) => uninstallMutation.mutate(deleteData)}
 					onCancel={() => {
 						setShowUninstallConfirm(false);
@@ -780,7 +808,7 @@ function PluginCard({ plugin, updateInfo, onEnable, onDisable, isToggling }: Plu
 interface UninstallConfirmDialogProps {
 	pluginName: string;
 	isPending: boolean;
-	error?: string | null;
+	error?: unknown;
 	onConfirm: (deleteData: boolean) => void;
 	onCancel: () => void;
 }
@@ -794,42 +822,25 @@ export function UninstallConfirmDialog({
 }: UninstallConfirmDialogProps) {
 	const { t } = useLingui();
 	const [deleteData, setDeleteData] = React.useState(false);
-	const confirm = useConfirmPress(onConfirm, isPending, error);
 
 	return (
-		<LayerDialog.Root
+		<ConfirmDialog
 			open
-			onOpenChange={(nextOpen) => {
-				if (!nextOpen && !isPending) onCancel();
-			}}
-			dismissDisabled={isPending}
+			onClose={onCancel}
+			title={t`Uninstall ${pluginName}?`}
+			description={t`This will remove the plugin and its bundle from your site.`}
+			confirmLabel={t`Uninstall`}
+			pendingLabel={t`Uninstalling...`}
+			isPending={isPending}
+			error={error}
+			onConfirm={() => onConfirm(deleteData)}
 		>
-			<LayerDialog.Content size="sm">
-				<LayerDialog.Title>{t`Uninstall ${pluginName}?`}</LayerDialog.Title>
-				<LayerDialog.Description>
-					{t`This will remove the plugin and its bundle from your site.`}
-				</LayerDialog.Description>
-				<LayerDialog.Body>
-					<div className="space-y-4">
-						<Checkbox
-							checked={deleteData}
-							onCheckedChange={(checked) => setDeleteData(checked)}
-							label={t`Also delete plugin storage data`}
-						/>
-						<DialogError message={error} />
-					</div>
-				</LayerDialog.Body>
-				<LayerDialog.Actions dismissLabel={t`Cancel`}>
-					<LayerDialog.Action
-						variant="destructive"
-						onClick={() => confirm(deleteData)}
-						disabled={isPending}
-					>
-						{isPending ? t`Uninstalling...` : t`Uninstall`}
-					</LayerDialog.Action>
-				</LayerDialog.Actions>
-			</LayerDialog.Content>
-		</LayerDialog.Root>
+			<Checkbox
+				checked={deleteData}
+				onCheckedChange={(checked) => setDeleteData(checked)}
+				label={t`Also delete plugin storage data`}
+			/>
+		</ConfirmDialog>
 	);
 }
 

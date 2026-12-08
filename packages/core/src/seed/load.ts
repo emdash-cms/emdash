@@ -12,6 +12,7 @@ interface SeedModule {
 	seed: SeedFile;
 	userSeed: SeedFile | null;
 	mediaBasePath?: string;
+	mediaFiles?: Record<string, string>;
 }
 
 async function getSeedModule(): Promise<SeedModule> {
@@ -41,4 +42,10 @@ export async function loadUserSeed(): Promise<SeedFile | null> {
 export async function loadSeedMediaBasePath(): Promise<string | undefined> {
 	const { mediaBasePath } = await getSeedModule();
 	return mediaBasePath;
+}
+
+/** Load local media embedded on the build host for filesystem-free seed application. */
+export async function loadSeedMediaFiles(): Promise<Record<string, string> | undefined> {
+	const { mediaFiles } = await getSeedModule();
+	return mediaFiles;
 }

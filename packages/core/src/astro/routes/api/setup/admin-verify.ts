@@ -11,6 +11,8 @@ export const prerender = false;
 import { secureCompare } from "@emdash-cms/auth";
 import { createKyselyAdapter } from "@emdash-cms/auth/adapters/kysely";
 import { verifyRegistrationResponse, registerPasskey } from "@emdash-cms/auth/passkey";
+// @ts-ignore - virtual module
+import { devServer } from "virtual:emdash/build";
 
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { isParseError, parseBody } from "#api/parse.js";
@@ -20,8 +22,10 @@ import { createFirstAdmin } from "#api/setup-complete.js";
 import { getSiteTitle } from "#api/site-title.js";
 import { getConfiguredAllowedOrigins, validateAllowedOrigins } from "#auth/allowed-origins.js";
 import { createChallengeStore } from "#auth/challenge-store.js";
+import { getAuthMode } from "#auth/mode.js";
 import { getPasskeyConfig } from "#auth/passkey-config.js";
 import { SETUP_NONCE_COOKIE } from "#auth/setup-nonce.js";
+import { startUserSession } from "#auth/start-user-session.js";
 import { OptionsRepository } from "#db/repositories/options.js";
 
 import { sessionUnavailableError } from "../../../session-user.js";
@@ -31,6 +35,9 @@ export const POST: APIRoute = async ({ cookies, request, locals, session }) => {
 
 	if (!emdash?.db) {
 		return apiError("NOT_CONFIGURED", "EmDash is not initialized", 500);
+	}
+	if (!(import.meta.env.DEV && devServer) && getAuthMode(emdash.config).type === "external") {
+		return apiError("NOT_SUPPORTED", "Users sign in through an external provider", 400);
 	}
 	if (!session) return sessionUnavailableError();
 
@@ -123,7 +130,7 @@ export const POST: APIRoute = async ({ cookies, request, locals, session }) => {
 		await options.set("emdash:setup_complete", true);
 
 		// Authenticate the newly created admin so the dashboard opens immediately.
-		session.set("user", { id: user.id });
+		await startUserSession(emdash.db, session, user.id);
 
 		// Clean up setup state and the session nonce cookie
 		await options.delete("emdash:setup_state");

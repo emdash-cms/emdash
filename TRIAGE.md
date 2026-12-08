@@ -267,6 +267,7 @@ Almost every label you'll see on a PR is applied and removed automatically. You 
 - `needs-rebase` — the branch has merge conflicts with `main`.
 - `stale` — the PR is waiting on its author (changes requested, merge conflicts, or still a draft) and has had no human activity for two weeks. Implementation PRs are closed a week after the warning unless someone responds; design PRs are warned but never closed for inactivity. A human comment or update keeps a promising PR alive. PRs waiting on a review never go stale.
 - `size/*`, `area/*`, `bot`, and the CLA labels are applied when the PR is opened or updated. A PR whose CLA is still unsigned a day after it opens gets a reminder, and is closed at seven days.
+  For a first-time contributor, everything except the CLA labels waits until their workflow runs are approved: the `size/*`, `area/*` and `review/*` labels, the PR template check and the `Human Maintainer approval` check. A first-time contributor's PR with none of these needs `ci:run`; otherwise the six-hourly sweep catches up with the review status only. The same updates pause while a PR has merge conflicts.
 
 The labels you apply by hand on a PR:
 

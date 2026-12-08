@@ -331,7 +331,9 @@ await ctx.storage.submissions.putMany([
 const deletedCount = await ctx.storage.submissions.deleteMany(["sub_1", "sub_2"]);
 ```
 
-On the Cloudflare sandbox adapter, `putMany()` writes items sequentially. If a write fails, the promise rejects, earlier writes remain committed, and later items are not attempted.
+On the Cloudflare sandbox adapter, `putMany()` writes items in input order in chunks of up to 100 items. Each chunk is a transaction. If a write fails, the promise rejects and the entire failing chunk is rolled back, including its earlier writes and revision changes. Completed chunks remain committed; later chunks are not attempted. The whole call is not atomic.
+
+After a rejection, read the stored values before deciding which items to retry; do not assume every item before the failing item was saved. If recovery requires each successful item to remain committed independently, await individual `put()` calls in sequence instead.
 
 ## Index design
 

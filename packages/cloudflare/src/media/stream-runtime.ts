@@ -130,23 +130,25 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 			const nextCursor = lastVideo?.uid;
 
 			return {
-				items: data.result.map((video) => ({
-					id: video.uid,
-					filename: toString(video.meta?.name) || video.uid,
-					mimeType: "video/mp4",
-					width: video.input?.width,
-					height: video.input?.height,
-					previewUrl: video.thumbnail,
-					playerUrl: toPlayerUrl(video.preview),
-					meta: {
-						duration: video.duration,
-						playback: video.playback,
-						status: video.status,
-						created: video.created,
-						modified: video.modified,
-						size: video.size,
-					},
-				})),
+				items: data.result
+					.filter((video) => !video.requireSignedURLs)
+					.map((video) => ({
+						id: video.uid,
+						filename: toString(video.meta?.name) || video.uid,
+						mimeType: "video/mp4",
+						width: video.input?.width,
+						height: video.input?.height,
+						previewUrl: video.thumbnail,
+						playerUrl: toPlayerUrl(video.preview),
+						meta: {
+							duration: video.duration,
+							playback: video.playback,
+							status: video.status,
+							created: video.created,
+							modified: video.modified,
+							size: video.size,
+						},
+					})),
 				nextCursor: data.result.length > 0 ? nextCursor : undefined,
 			};
 		},
@@ -167,6 +169,10 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 			}
 
 			const video = data.result;
+			if (video.requireSignedURLs) {
+				return null;
+			}
+
 			return {
 				id: video.uid,
 				filename: toString(video.meta?.name) || video.uid,

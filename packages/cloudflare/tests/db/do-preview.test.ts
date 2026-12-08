@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 
 import { isBlockedInPreview } from "../../src/db/do-preview-routes.js";
 
@@ -57,5 +57,29 @@ describe("isBlockedInPreview", () => {
 		"/_emdash/api/snapshot",
 	])("allows %s", (path: string) => {
 		expect(isBlockedInPreview(path)).toBe(false);
+	});
+
+	describe("under an Astro base", () => {
+		beforeEach(() => {
+			vi.stubEnv("BASE_URL", "/cms/");
+		});
+
+		afterEach(() => {
+			vi.unstubAllEnvs();
+		});
+
+		it.each(["/cms/_emdash/admin", "/cms/_emdash/api/auth/passkey/options", "/_emdash/admin"])(
+			"blocks %s",
+			(path: string) => {
+				expect(isBlockedInPreview(path)).toBe(true);
+			},
+		);
+
+		it.each(["/cms/", "/cms/blog/my-post", "/cms/_emdash/api/content/posts"])(
+			"allows %s",
+			(path: string) => {
+				expect(isBlockedInPreview(path)).toBe(false);
+			},
+		);
 	});
 });

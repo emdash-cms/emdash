@@ -130,11 +130,18 @@ describe("getClientIp", () => {
 		expect(getClientIp(request)).toBe("198.51.100.1");
 	});
 
-	it("should extract IP from X-Forwarded-For on Cloudflare", () => {
+	it("should ignore X-Forwarded-For on Cloudflare when it is not a trusted header", () => {
 		const request = cfRequest("http://localhost/test", {
 			headers: { "x-forwarded-for": "203.0.113.50, 70.41.3.18, 150.172.238.178" },
 		});
-		expect(getClientIp(request)).toBe("203.0.113.50");
+		expect(getClientIp(request)).toBeNull();
+	});
+
+	it("should extract IP from a trusted X-Forwarded-For on Cloudflare", () => {
+		const request = cfRequest("http://localhost/test", {
+			headers: { "x-forwarded-for": "203.0.113.50, 70.41.3.18, 150.172.238.178" },
+		});
+		expect(getClientIp(request, ["x-forwarded-for"])).toBe("203.0.113.50");
 	});
 
 	it("should return null when not on Cloudflare (no cf object)", () => {
@@ -153,12 +160,12 @@ describe("getClientIp", () => {
 		const request = cfRequest("http://localhost/test", {
 			headers: { "x-forwarded-for": "<script>alert(1)</script>" },
 		});
-		expect(getClientIp(request)).toBeNull();
+		expect(getClientIp(request, ["x-forwarded-for"])).toBeNull();
 	});
 
 	it("should handle IPv6 addresses on Cloudflare", () => {
 		const request = cfRequest("http://localhost/test", {
-			headers: { "x-forwarded-for": "2001:db8::1" },
+			headers: { "cf-connecting-ip": "2001:db8::1" },
 		});
 		expect(getClientIp(request)).toBe("2001:db8::1");
 	});

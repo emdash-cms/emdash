@@ -65,6 +65,11 @@ export interface SettingsPanelOptions {
 	/** The open image or gallery detail panel, which shows a hidden panel while it lasts. */
 	blockPanel: object | null;
 	closeBlockPanel: () => void;
+	/**
+	 * Closes another panel that keeps this one hidden while it's open, without changing the stored
+	 * choice. Showing this panel calls it.
+	 */
+	yieldTo?: (() => void) | null;
 }
 
 export interface SettingsPanelToggleProps {
@@ -82,6 +87,8 @@ export interface SettingsPanelToggleProps {
 export interface SettingsPanel {
 	/** Undefined below lg, so the phone sheet stays Kumo's own. */
 	providerOpen: boolean | undefined;
+	/** Opens the desktop panel without changing the stored visibility choice. */
+	reveal: () => void;
 	/** Stable. Replays a validation report deferred by `onInvalidCapture` once the panel has opened. */
 	onOpenChangeComplete: (open: boolean) => void;
 	asideProps: {
@@ -102,6 +109,7 @@ export function useSettingsPanel({
 	isBelowLg,
 	blockPanel,
 	closeBlockPanel,
+	yieldTo = null,
 }: SettingsPanelOptions): SettingsPanel {
 	const [choice, setChoice] = React.useState(readSettingsPanelChoice);
 	const toggleRef = React.useRef<HTMLButtonElement>(null);
@@ -109,7 +117,7 @@ export function useSettingsPanel({
 	const deferringRef = React.useRef(false);
 
 	const desktop = !isBelowLg;
-	const open = choice === "shown" || blockPanel !== null;
+	const open = (choice === "shown" && !yieldTo) || blockPanel !== null;
 
 	// A deferred report waits for a desktop open that a breakpoint change means never comes.
 	React.useEffect(() => {
@@ -129,6 +137,7 @@ export function useSettingsPanel({
 			writeSettingsPanelChoice("hidden");
 			setChoice("hidden");
 		} else {
+			yieldTo?.();
 			writeSettingsPanelChoice("shown");
 			setChoice("shown");
 		}
@@ -152,6 +161,7 @@ export function useSettingsPanel({
 			deferringRef.current = false;
 		}, 0);
 		pendingInvalidRef.current = first;
+		yieldTo?.();
 		setChoice("shown");
 	};
 
@@ -176,10 +186,15 @@ export function useSettingsPanel({
 		[desktop, open],
 	);
 
+	const reveal = React.useCallback(() => {
+		yieldTo?.();
+		setChoice("shown");
+	}, [yieldTo]);
 	const collapsed = desktop && !open;
 
 	return {
 		providerOpen: desktop ? open : undefined,
+		reveal,
 		onOpenChangeComplete,
 		asideProps: {
 			ref: panelRef,

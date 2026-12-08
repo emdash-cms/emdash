@@ -218,6 +218,15 @@ export async function inspectPackageReleaseRecords(
 	if (!releaseExtension) {
 		return failed("RELEASE_EXTENSION_INVALID", "The EmDash release extension is malformed.");
 	}
+	if (
+		!isRecord(rawReleaseExtension) ||
+		hasUnknownDeclaredAccessKey(rawReleaseExtension["declaredAccess"])
+	) {
+		return failed(
+			"RELEASE_EXTENSION_INVALID",
+			"The EmDash release extension declares an unknown access category or operation.",
+		);
+	}
 	const declaredAccess = canonicalizeDeclaredAccess(releaseExtension.declaredAccess);
 
 	return {
@@ -474,4 +483,30 @@ async function parseLexicon<T>(schema: StandardSchema<T>, value: unknown): Promi
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+/**
+ * Lexicon parsing keeps unknown object keys, but the declared-access lexicon
+ * requires unknown categories and operations to be rejected. Constraint keys
+ * inside a known operation stay open. Built from the generated schema so it
+ * follows the lexicon.
+ */
+const DECLARED_ACCESS_OPERATIONS: ReadonlyMap<string, ReadonlySet<string>> = new Map(
+	Object.entries(PackageReleaseExtension.declaredAccessSchema.shape).flatMap(
+		([category, schema]) =>
+			schema.type === "optional" && schema.wrapped.type === "object"
+				? [[category, new Set(Object.keys(schema.wrapped.shape))] as const]
+				: [],
+	),
+);
+
+function hasUnknownDeclaredAccessKey(declaredAccess: unknown): boolean {
+	if (!isRecord(declaredAccess)) return true;
+	for (const [category, operations] of Object.entries(declaredAccess)) {
+		if (category === "$type") continue;
+		const known = DECLARED_ACCESS_OPERATIONS.get(category);
+		if (!known || !isRecord(operations)) return true;
+		if (Object.keys(operations).some((operation) => !known.has(operation))) return true;
+	}
+	return false;
 }

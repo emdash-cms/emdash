@@ -97,7 +97,7 @@ export async function generateManifest(
 	const manifestCollections = await buildManifestCollections(collections, options.db);
 
 	// Generate hash from collections (for cache invalidation)
-	const hash = await hashString(JSON.stringify(manifestCollections));
+	const hash = await hashString(JSON.stringify(collectionsForHash(manifestCollections)));
 
 	return {
 		version: "0.1.0",
@@ -105,6 +105,19 @@ export async function generateManifest(
 		collections: manifestCollections,
 		plugins,
 	};
+}
+
+/**
+ * The manifest hash is part of the co-editing fingerprint, so a change to it sends every
+ * open editing session back to rejoin. Descriptions don't affect editing, so they stay out.
+ */
+export function collectionsForHash(collections: ManifestCollectionMap): ManifestCollectionMap {
+	return Object.fromEntries(
+		Object.entries(collections).map(([slug, { description: _description, ...collection }]) => [
+			slug,
+			collection,
+		]),
+	);
 }
 
 /**
@@ -181,6 +194,7 @@ export async function buildManifestCollections(
 				routable: collection.routable !== false,
 				titleField: collection.titleField,
 				dateField: collection.dateField,
+				...(collection.description ? { description: collection.description } : {}),
 				...(collection.hidden ? { hidden: true } : {}),
 				...(collection.icon ? { icon: collection.icon } : {}),
 				...(collection.group ? { group: collection.group } : {}),
@@ -353,6 +367,7 @@ function dbFieldDescriptor(
 		id: field.id,
 	};
 	if (field.unsupportedType) entry.unsupportedType = field.unsupportedType;
+	else entry.type = field.type;
 	if (field.type === "integer") entry.integer = true;
 	if (field.blockTypes) entry.blockTypes = field.blockTypes;
 	if (field.blockTypeFingerprint) entry.blockTypeFingerprint = field.blockTypeFingerprint;

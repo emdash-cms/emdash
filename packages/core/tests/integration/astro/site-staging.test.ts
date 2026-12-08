@@ -10,6 +10,7 @@ vi.mock("virtual:emdash/seed", () => ({
 	},
 	userSeed: null,
 	mediaBasePath: undefined,
+	mediaFiles: {},
 }));
 
 import { POST as postSetup } from "../../../src/astro/routes/api/setup/index.js";

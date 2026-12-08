@@ -1,6 +1,9 @@
 import { isBuiltin } from "node:module";
 
 import { defineConfig } from "vitest/config";
+import { BaseSequencer } from "vitest/node";
+
+import { ShardTimesReporter, timedShardSequencer } from "../../.github/scripts/vitest-shard.mjs";
 
 // Stub the adapter-provided virtual modules that runtime code imports.
 // Individual tests still `vi.mock()` the ones they care about; this plugin
@@ -9,6 +12,9 @@ import { defineConfig } from "vitest/config";
 // Astro integration's vite plugin uses at build time.
 const virtualStubs: Record<string, string> = {
 	"virtual:emdash/wait-until": "export const waitUntil = undefined;",
+	// jsdom import analysis resolves even caught dynamic imports before running them.
+	// Node has no Workers lifetime extender; tests can mock it when needed.
+	"cloudflare:workers": "export const waitUntil = undefined;",
 	// No timer heartbeat under test — like the Cloudflare adapter's output.
 	"virtual:emdash/scheduler": "export const createScheduler = null;",
 	// No object cache under test — like a site that configures none.
@@ -25,7 +31,9 @@ const virtualStubs: Record<string, string> = {
 	"virtual:emdash/env": "export const env = undefined;",
 	// Nothing was built under test, so there is no build dimension to fold
 	// into cache validators. Tests that need one still `vi.mock(...)`.
-	"virtual:emdash/build": "export const buildTime = 0;",
+	// `devServer` is true so dev-only route handlers stay reachable, matching
+	// Vitest's default `import.meta.env.DEV`.
+	"virtual:emdash/build": "export const buildTime = 0; export const devServer = true;",
 };
 
 export default defineConfig({
@@ -48,7 +56,7 @@ export default defineConfig({
 				return null;
 			},
 			load(id) {
-				if (!id.startsWith("\0virtual:emdash/")) return null;
+				if (!id.startsWith("\0")) return null;
 				const key = id.slice(1);
 				if (Object.hasOwn(virtualStubs, key)) return virtualStubs[key];
 				return null;
@@ -57,6 +65,17 @@ export default defineConfig({
 	],
 	test: {
 		globals: true,
+		sequence: {
+			sequencer: timedShardSequencer(
+				BaseSequencer,
+				new URL("./tests/shard-times.json", import.meta.url),
+			),
+		},
+		// Naming any reporter replaces Vitest's own choice: `agent` under a coding
+		// agent, `default` plus `github-actions` in CI.
+		...(process.env.GITHUB_ACTIONS === "true"
+			? { reporters: ["default", "github-actions", new ShardTimesReporter()] }
+			: {}),
 		environment: "node",
 		include: ["tests/**/*.test.ts"],
 		// Server integration tests (cli, client, smoke) start real Astro dev
