@@ -11,6 +11,8 @@ vi.mock("cloudflare:workers", () => ({
 	},
 }));
 
+import { pluginOperationRpcMethods } from "emdash/internal/plugins/operations";
+
 import { PluginBridge } from "../../src/sandbox/bridge.js";
 import { generatePluginWrapper } from "../../src/sandbox/wrapper.js";
 
@@ -36,5 +38,9 @@ describe("PluginBridge RPC surface", () => {
 
 		expect(rpcMethods).toContain("contentList");
 		expect(rpcMethods.filter((name) => !wrapper.includes(`.${name}(`))).toEqual([]);
+	});
+
+	it("serves exactly the methods the plugin operation table lists", () => {
+		expect(rpcMethods.toSorted()).toEqual(pluginOperationRpcMethods().toSorted());
 	});
 });
