@@ -6,6 +6,7 @@
  */
 
 import { env } from "cloudflare:workers";
+import { tryPath, upstreamPath, withQuery, type ApiPath } from "emdash/internal/api-path";
 import type {
 	MediaProvider,
 	MediaListOptions,
@@ -87,7 +88,15 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 		"Cloudflare Stream",
 	);
 
-	const apiBase = `https://api.cloudflare.com/client/v4/accounts/${accountId}/stream`;
+	const apiBase = upstreamPath`https://api.cloudflare.com/client/v4/accounts/${accountId}/stream`;
+	const deliveryBase = customerSubdomain
+		? `https://${customerSubdomain}`
+		: `https://customer-${accountId.slice(0, 8)}.cloudflarestream.com`;
+	/** A delivery URL built from a stored video ID, or `""` if the ID cannot be a path segment. */
+	const deliveryUrl = (path: () => ApiPath): string => {
+		const tail = tryPath(path);
+		return tail === undefined ? "" : `${deliveryBase}${tail}`;
+	};
 	const headers = { Authorization: `Bearer ${apiToken}` };
 
 	// Muted defaults to true if autoplay is enabled (browser requirement)
@@ -110,7 +119,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 				params.set("search", options.query);
 			}
 
-			const url = `${apiBase}?${params}`;
+			const url = String(withQuery(apiBase, params));
 			const response = await fetch(url, { headers });
 
 			if (!response.ok) {
@@ -154,7 +163,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 		},
 
 		async get(id: string) {
-			const url = `${apiBase}/${id}`;
+			const url = String(upstreamPath`${apiBase}/${id}`);
 			const response = await fetch(url, { headers });
 
 			if (!response.ok) {
@@ -198,7 +207,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 			// For large files, this would need to be enhanced with tus
 
 			// First, create a direct upload URL
-			const createResponse = await fetch(`${apiBase}/direct_upload`, {
+			const createResponse = await fetch(String(upstreamPath`${apiBase}/direct_upload`), {
 				method: "POST",
 				headers: {
 					...headers,
@@ -249,7 +258,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 			for (let i = 0; i < 10; i++) {
 				await new Promise((resolve) => setTimeout(resolve, 1000));
 
-				const checkResponse = await fetch(`${apiBase}/${videoId}`, { headers });
+				const checkResponse = await fetch(String(upstreamPath`${apiBase}/${videoId}`), { headers });
 				if (checkResponse.ok) {
 					const checkData: CloudflareStreamResponse = await checkResponse.json();
 					if (checkData.success && checkData.result.status?.state !== "queued") {
@@ -289,7 +298,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 		},
 
 		async delete(id: string) {
-			const response = await fetch(`${apiBase}/${id}`, {
+			const response = await fetch(String(upstreamPath`${apiBase}/${id}`), {
 				method: "DELETE",
 				headers,
 			});
@@ -330,14 +339,11 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 			}
 
 			// Fallback: use the Stream embed player URL
-			const baseUrl = customerSubdomain
-				? `https://${customerSubdomain}`
-				: `https://customer-${accountId.slice(0, 8)}.cloudflarestream.com`;
 
 			return {
 				type: "video",
-				src: `${baseUrl}/${value.id}/manifest/video.m3u8`,
-				poster: `${baseUrl}/${value.id}/thumbnails/thumbnail.jpg`,
+				src: deliveryUrl(() => upstreamPath`/${value.id}/manifest/video.m3u8`),
+				poster: deliveryUrl(() => upstreamPath`/${value.id}/thumbnails/thumbnail.jpg`),
 				width: options?.width ?? value.width,
 				height: options?.height ?? value.height,
 				controls,
@@ -351,16 +357,15 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 
 		getThumbnailUrl(id: string, _mimeType?: string, options?: { width?: number; height?: number }) {
 			// For videos, return a thumbnail/poster image
-			const baseUrl = customerSubdomain
-				? `https://${customerSubdomain}`
-				: `https://customer-${accountId.slice(0, 8)}.cloudflarestream.com`;
-
 			// Stream supports thumbnail customization via URL params
 			const width = options?.width || 400;
 			const height = options?.height;
-			let url = `${baseUrl}/${id}/thumbnails/thumbnail.jpg?width=${width}`;
-			if (height) url += `&height=${height}`;
-			return url;
+			return deliveryUrl(() =>
+				withQuery(upstreamPath`/${id}/thumbnails/thumbnail.jpg`, {
+					width,
+					height: height || undefined,
+				}),
+			);
 		},
 	};
 

@@ -237,6 +237,7 @@ export class LocalStorage implements Storage {
 	}
 
 	getPublicUrl(key: string): string {
+		// oxlint-disable-next-line emdash/no-raw-url-path -- stored URLs and readers expect the key as stored
 		return `${this.baseUrl}/${key}`;
 	}
 }

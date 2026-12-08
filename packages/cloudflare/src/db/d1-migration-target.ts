@@ -2,6 +2,7 @@ import { createRequire } from "node:module";
 import { isAbsolute, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { upstreamPath, withQuery } from "emdash/internal/api-path";
 import type { MigrationExecutorFactoryContext, MigrationTarget } from "emdash/migrations";
 
 import { readBoundedJson } from "./d1-rest-dialect.js";
@@ -171,7 +172,7 @@ async function databaseById(
 	const metadata = metadataDatabase(
 		(
 			await metadataRequest(
-				`/accounts/${encodeURIComponent(accountId)}/d1/database/${encodeURIComponent(databaseId)}`,
+				String(upstreamPath`/accounts/${accountId}/d1/database/${databaseId}`),
 				token,
 				fetch,
 			)
@@ -195,7 +196,13 @@ async function databaseByName(
 	let seenCount = 0;
 	while (page <= totalPages) {
 		const envelope = await metadataRequest(
-			`/accounts/${encodeURIComponent(accountId)}/d1/database?name=${encodeURIComponent(name)}&page=${page}&per_page=${DATABASE_LIST_PAGE_SIZE}`,
+			String(
+				withQuery(upstreamPath`/accounts/${accountId}/d1/database`, {
+					name,
+					page,
+					per_page: DATABASE_LIST_PAGE_SIZE,
+				}),
+			),
 			token,
 			fetch,
 		);

@@ -6,6 +6,7 @@
  */
 
 import { env } from "cloudflare:workers";
+import { apiPath, pathSegments, tryPath, upstreamPath, withQuery } from "emdash/internal/api-path";
 import type {
 	MediaProvider,
 	MediaListOptions,
@@ -65,22 +66,28 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareImagesConfig> 
 	const getApiToken = () =>
 		resolveEnvValue(config.apiToken, config.apiTokenEnvVar, "CF_IMAGES_TOKEN", "Cloudflare Images");
 	const getApiBase = () =>
-		`https://api.cloudflare.com/client/v4/accounts/${getAccountId()}/images/v1`;
+		upstreamPath`https://api.cloudflare.com/client/v4/accounts/${getAccountId()}/images/v1`;
 	const getHeaders = () => ({ Authorization: `Bearer ${getApiToken()}` });
 	const getDeliveryBase = () =>
 		deliveryDomain ? `https://${deliveryDomain}` : "https://imagedelivery.net";
 
+	// Custom image IDs may contain `/` subpaths, and variants use `=` and `,` as separators.
+	// The segment-safe encoding keeps every character an ID or variant is delivered with today.
+	const deliveryUrl = (imageId: string, variant: string): string => {
+		const path = tryPath(() => apiPath`/${getAccountHash()}/${pathSegments(imageId)}/${variant}`);
+		return path === undefined ? "" : `${getDeliveryBase()}${path}`;
+	};
+
 	// Build a delivery URL with flexible variant transforms
 	const buildUrl = (imageId: string, transforms?: { w?: number; h?: number; fit?: string }) => {
-		const base = `${getDeliveryBase()}/${getAccountHash()}/${imageId}`;
 		if (!transforms || Object.keys(transforms).length === 0) {
-			return `${base}/${defaultVariant}`;
+			return deliveryUrl(imageId, defaultVariant);
 		}
 		const parts: string[] = [];
 		if (transforms.w) parts.push(`w=${transforms.w}`);
 		if (transforms.h) parts.push(`h=${transforms.h}`);
 		if (transforms.fit) parts.push(`fit=${transforms.fit}`);
-		return `${base}/${parts.join(",")}`;
+		return deliveryUrl(imageId, parts.join(","));
 	};
 
 	// Fetch image dimensions via the format=json delivery endpoint
@@ -88,7 +95,8 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareImagesConfig> 
 	const fetchDimensions = async (
 		imageId: string,
 	): Promise<{ width: number; height: number } | null> => {
-		const url = `${getDeliveryBase()}/${getAccountHash()}/${imageId}/format=json`;
+		const url = deliveryUrl(imageId, "format=json");
+		if (!url) return null;
 		try {
 			const response = await fetch(url);
 			if (!response.ok) return null;
@@ -112,7 +120,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareImagesConfig> 
 				params.set("per_page", String(options.limit));
 			}
 
-			const url = `${apiBase}?${params}`;
+			const url = String(withQuery(apiBase, params));
 			const response = await fetch(url, { headers });
 
 			if (!response.ok) {
@@ -167,7 +175,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareImagesConfig> 
 			const apiBase = getApiBase();
 			const headers = getHeaders();
 
-			const url = `${apiBase}/${id}`;
+			const url = String(apiPath`${apiBase}/${pathSegments(id)}`);
 			const response = await fetch(url, { headers });
 
 			if (!response.ok) {
@@ -225,7 +233,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareImagesConfig> 
 				formData.append("metadata", JSON.stringify(metadata));
 			}
 
-			const response = await fetch(apiBase, {
+			const response = await fetch(String(apiBase), {
 				method: "POST",
 				headers: {
 					Authorization: `Bearer ${apiToken}`,
@@ -266,7 +274,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareImagesConfig> 
 			const apiBase = getApiBase();
 			const headers = getHeaders();
 
-			const response = await fetch(`${apiBase}/${id}`, {
+			const response = await fetch(String(apiPath`${apiBase}/${pathSegments(id)}`), {
 				method: "DELETE",
 				headers,
 			});
@@ -277,10 +285,6 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareImagesConfig> 
 		},
 
 		getEmbed(value: MediaValue, options?: EmbedOptions): EmbedResult {
-			const accountHash = getAccountHash();
-			const deliveryBase = getDeliveryBase();
-			const baseUrl = `${deliveryBase}/${accountHash}/${value.id}`;
-
 			// Helper to build URL with transforms
 			const buildSrc = (opts: { width?: number; height?: number; format?: string }) => {
 				const t: string[] = [];
@@ -288,7 +292,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareImagesConfig> 
 				if (opts.height) t.push(`h=${opts.height}`);
 				if (opts.format) t.push(`f=${opts.format}`);
 				t.push("fit=scale-down");
-				return `${baseUrl}/${t.join(",")}`;
+				return deliveryUrl(value.id, t.join(","));
 			};
 
 			// Build src URL - always include transforms (CF Images requires a variant)
