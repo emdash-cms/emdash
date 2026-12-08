@@ -9,11 +9,11 @@ import {
 	clampedLimit,
 	collectionName,
 	commentStatus,
+	contentData,
 	emailMessage,
 	expectedRevision,
 	lenient,
 	logLevel,
-	openRecord,
 	optCommentStatus,
 	optOpenRecord,
 	optStr,
@@ -83,13 +83,13 @@ const id = z.object({ id: str("id") });
  * Every host operation a sandboxed plugin can call, keyed by its name on the
  * HTTP bridge.
  *
- * Arguments that a schema declares with {@link anyValue}, {@link openRecord} or
+ * Arguments that a schema declares with {@link anyValue}, {@link contentData} or
  * {@link optOpenRecord} are open: the host does not decide their keys. They
- * are KV and storage values, content field values, custom-field filters,
- * storage `where` clauses and `updateIf` changes (which the storage
- * repository validates), cron job data, log data, and the HTTP request
- * options (which the handler parses after the host allowlist check, so a
- * refused host never reads the request body).
+ * are KV and storage values, content field values (less the attribution the
+ * host owns), custom-field filters, storage `where` clauses and `updateIf`
+ * changes (which the storage repository validates), cron job data, log data,
+ * and the HTTP request options (which the handler parses after the host
+ * allowlist check, so a refused host never reads the request body).
  */
 export const PLUGIN_OPERATIONS = {
 	"kv/get": { capability: null, rpcMethod: "kvGet", input: key },
@@ -250,7 +250,7 @@ export const PLUGIN_OPERATIONS = {
 		rpcMethod: "contentCreate",
 		input: z.object({
 			collection: collectionName(),
-			data: openRecord("data"),
+			data: contentData(),
 			options: z
 				.object(
 					{ locale: optStr("locale"), translationOf: optStr("translationOf") },
@@ -265,7 +265,7 @@ export const PLUGIN_OPERATIONS = {
 	"content/update": {
 		capability: "content:write",
 		rpcMethod: "contentUpdate",
-		input: entry.extend({ data: openRecord("data") }),
+		input: entry.extend({ data: contentData() }),
 	},
 	"content/delete": { capability: "content:write", rpcMethod: "contentDelete", input: entry },
 	"content/getVersioned": {

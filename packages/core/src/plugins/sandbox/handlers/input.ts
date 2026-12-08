@@ -77,6 +77,22 @@ export function openRecord(key: string) {
 	});
 }
 
+/** Attribution the host owns; a plugin that supplies it in content data is ignored. */
+const HOST_ATTRIBUTION_KEYS = ["author_id", "primary_byline_id"];
+
+/**
+ * A content write's field values. Other keys that are not fields of the
+ * collection are refused by the save path.
+ */
+export function contentData() {
+	return openRecord("data").transform((data) => {
+		if (!HOST_ATTRIBUTION_KEYS.some((key) => Object.hasOwn(data, key))) return data;
+		const fields = { ...data };
+		for (const key of HOST_ATTRIBUTION_KEYS) delete fields[key];
+		return fields;
+	});
+}
+
 export function optOpenRecord(key: string) {
 	return z
 		.custom<Record<string, unknown>>(isRecord, {

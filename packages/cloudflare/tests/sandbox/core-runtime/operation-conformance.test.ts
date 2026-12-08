@@ -1408,6 +1408,9 @@ describe("plugin operation conformance", () => {
 
 const UNDECLARED = "__undeclaredArgument";
 
+/** Stands in for the seeded fixture when cases are generated at collection time; only the types of its values matter. */
+const PLACEHOLDER_FIXTURE = new Proxy({} as Fixture, { get: () => "placeholder" });
+
 interface FieldSchema {
 	safeParse(value: unknown): { success: boolean };
 }
@@ -1541,6 +1544,39 @@ describe("plugin operation declared input", () => {
 		expect(undeclared).toEqual([]);
 	});
 
+	it.each(["content/create", "content/update"] as const)(
+		"%s ignores host attribution in data and refuses other unknown fields",
+		async (op) => {
+			const fx = fixture;
+			const known = knownIds(fx);
+			const base = firstSuccess(op);
+			const dataIndex = op === "content/create" ? 1 : 2;
+			const withData = (extra: Record<string, unknown>): Case => ({
+				...base,
+				args: (inner) => {
+					const args = base.args(inner);
+					return { ...args, data: { ...(args.data as Record<string, unknown>), ...extra } };
+				},
+				rpc: (inner) =>
+					base
+						.rpc(inner)
+						.map((value, index) =>
+							index === dataIndex ? { ...(value as Record<string, unknown>), ...extra } : value,
+						),
+			});
+
+			const expected = mask(await viaWorkerd(base, fx), known);
+			const attributed = withData({ author_id: "someone", primary_byline_id: "someone" });
+			expect(mask(await viaWorkerd(attributed, fx), known)).toEqual(expected);
+			expect(mask(await viaPluginBridge(attributed, fx), known)).toEqual(expected);
+
+			const unknownField = await viaWorkerd(withData({ not_a_field: 1 }), fx);
+			expect(unknownField).toEqual({
+				error: expect.objectContaining({ code: "VALIDATION_ERROR" }),
+			});
+		},
+	);
+
 	it("records which arguments accept any value", () => {
 		expect(generateInputCases(fixture).lenient).toEqual(ACCEPTS_ANY_VALUE);
 	});
@@ -1570,26 +1606,24 @@ describe("plugin operation declared input", () => {
 		},
 	);
 
-	it("refuses each generated invalid input with the message the dispatcher reports", async () => {
+	it.each(
+		generateInputCases(PLACEHOLDER_FIXTURE).refused.map(
+			(testCase) => [testCase.label, testCase] as const,
+		),
+	)("refuses %s with the message the dispatcher reports", async (_label, testCase) => {
 		const fx = fixture;
-		const { refused } = generateInputCases(fx);
-		expect(refused.length).toBeGreaterThan(0);
-		for (const testCase of refused) {
-			let message: string | undefined;
-			try {
-				parsePluginOperationInput(testCase.op, dispatchedArgs(testCase.op, testCase.args(fx)));
-			} catch (error) {
-				message = error instanceof Error ? error.message : String(error);
-			}
-			expect(message, testCase.label).toBeDefined();
-			if (!testCase.viaWorkerd) continue;
-			const reply = await viaWorkerd(
-				{ name: testCase.label, op: testCase.op, args: testCase.args, rpc: () => [], expect: "ok" },
-				fx,
-			);
-			expect(reply, testCase.label).toEqual({
-				error: expect.objectContaining({ message }),
-			});
+		let message: string | undefined;
+		try {
+			parsePluginOperationInput(testCase.op, dispatchedArgs(testCase.op, testCase.args(fx)));
+		} catch (error) {
+			message = error instanceof Error ? error.message : String(error);
 		}
+		expect(message).toBeDefined();
+		if (!testCase.viaWorkerd) return;
+		const reply = await viaWorkerd(
+			{ name: testCase.label, op: testCase.op, args: testCase.args, rpc: () => [], expect: "ok" },
+			fx,
+		);
+		expect(reply).toEqual({ error: expect.objectContaining({ message }) });
 	});
 });
