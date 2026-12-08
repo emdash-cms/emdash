@@ -1,6 +1,8 @@
 /**
- * Request-time values that name the site use its canonical origin, whatever
- * host the request arrived on.
+ * Which origin each request-time value names, whatever host the request
+ * arrived on: authentication and discovery use the configured origin, else
+ * the request's; published output puts the **Site URL** first; emails use the
+ * configured origin, then the **Site URL**, then the setup origin.
  */
 
 import type { APIContext } from "astro";
@@ -8,7 +10,6 @@ import type { Kysely } from "kysely";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { getPublicOrigin } from "../../../src/api/route-utils.js";
-import { _forgetSiteUrlSetting } from "../../../src/api/site-origin.js";
 import { getSiteBaseUrl } from "../../../src/api/site-url.js";
 import { POST as postDeviceCode } from "../../../src/astro/routes/api/oauth/device/code.js";
 import { GET as getAuthServer } from "../../../src/astro/routes/api/well-known/oauth-authorization-server.js";
@@ -25,10 +26,11 @@ import { setupTestDatabaseWithCollections, teardownTestDatabase } from "../../ut
 const CANONICAL = "https://site.example.com";
 const OTHER_HOST = "https://other-host.example.net";
 
+type SurfaceKind = "auth" | "published" | "email";
+
 interface Surface {
 	name: string;
-	/** Published to visitors and crawlers, so the Site URL comes before `siteUrl`. */
-	published?: boolean;
+	kind: SurfaceKind;
 	/** Every URL the response names for the site. */
 	urls: (db: Kysely<Database>, requestUrl: URL, config: { siteUrl?: string }) => Promise<string[]>;
 }
@@ -50,6 +52,7 @@ function context(
 const surfaces: Surface[] = [
 	{
 		name: "OAuth protected-resource metadata",
+		kind: "auth",
 		async urls(db, requestUrl, config) {
 			const body = (await (await getProtectedResource(context(db, requestUrl, config))).json()) as {
 				resource: string;
@@ -60,6 +63,7 @@ const surfaces: Surface[] = [
 	},
 	{
 		name: "OAuth authorization-server metadata",
+		kind: "auth",
 		async urls(db, requestUrl, config) {
 			const body = (await (await getAuthServer(context(db, requestUrl, config))).json()) as Record<
 				string,
@@ -72,6 +76,7 @@ const surfaces: Surface[] = [
 	},
 	{
 		name: "device authorization verification URI",
+		kind: "auth",
 		async urls(db, requestUrl, config) {
 			const response = await postDeviceCode(
 				context(db, new URL("/_emdash/api/oauth/device/code", requestUrl), config, {
@@ -90,7 +95,7 @@ const surfaces: Surface[] = [
 	},
 	{
 		name: "robots.txt sitemap reference",
-		published: true,
+		kind: "published",
 		async urls(db, requestUrl, config) {
 			const text = await (
 				await getRobots(context(db, new URL("/robots.txt", requestUrl), config))
@@ -100,7 +105,7 @@ const surfaces: Surface[] = [
 	},
 	{
 		name: "sitemap index",
-		published: true,
+		kind: "published",
 		async urls(db, requestUrl, config) {
 			const text = await (
 				await getSitemapIndex(context(db, new URL("/sitemap.xml", requestUrl), config))
@@ -110,12 +115,14 @@ const surfaces: Surface[] = [
 	},
 	{
 		name: "admin base URL for emails",
+		kind: "email",
 		async urls(db, requestUrl, config) {
 			return [await getSiteBaseUrl(db, new Request(requestUrl), config)];
 		},
 	},
 	{
 		name: "getPublicOrigin from emdash/api/route-utils",
+		kind: "auth",
 		async urls(_db, requestUrl, config) {
 			return [getPublicOrigin(requestUrl, config)];
 		},
@@ -126,22 +133,31 @@ interface SiteState {
 	name: string;
 	config: { siteUrl?: string };
 	siteUrlSetting?: string;
-	/** The origin published output names, when it differs from the canonical one. */
-	published?: string;
+	/** The origin each kind of value names for a request to another host. */
+	expected: Record<SurfaceKind, string>;
 }
 
 const sites: SiteState[] = [
-	{ name: "a configured siteUrl", config: { siteUrl: CANONICAL } },
-	{ name: "a stored Site URL", config: {}, siteUrlSetting: CANONICAL },
+	{
+		name: "a configured siteUrl",
+		config: { siteUrl: CANONICAL },
+		expected: { auth: CANONICAL, published: CANONICAL, email: CANONICAL },
+	},
+	{
+		name: "a stored Site URL and no configured siteUrl",
+		config: {},
+		siteUrlSetting: CANONICAL,
+		expected: { auth: OTHER_HOST, published: CANONICAL, email: CANONICAL },
+	},
 	{
 		name: "a configured siteUrl and a different stored Site URL",
 		config: { siteUrl: CANONICAL },
 		siteUrlSetting: "https://setting.example.com",
-		published: "https://setting.example.com",
+		expected: { auth: CANONICAL, published: "https://setting.example.com", email: CANONICAL },
 	},
 ];
 
-describe("canonical origin across request-time values", () => {
+describe("site origin across request-time values", () => {
 	let db: Kysely<Database>;
 
 	beforeEach(async () => {
@@ -157,29 +173,23 @@ describe("canonical origin across request-time values", () => {
 			data: { title: "Hello" },
 			status: "published",
 		});
-		_forgetSiteUrlSetting();
 		invalidateSiteSettingsCache();
 	});
 
 	afterEach(async () => {
-		_forgetSiteUrlSetting();
 		invalidateSiteSettingsCache();
 		await teardownTestDatabase(db);
 	});
 
 	describe.each(sites)("on a site with $name", (site) => {
-		it.each(surfaces)(
-			"$name names the canonical origin for a request to another host",
-			async (surface) => {
-				await runWithContext({ editMode: false, db }, async () => {
-					if (site.siteUrlSetting) await setSiteSettings({ url: site.siteUrlSetting }, db);
-					const urls = await surface.urls(db, new URL(`${OTHER_HOST}/`), site.config);
-					const expected = (surface.published && site.published) || CANONICAL;
-					expect(urls.length).toBeGreaterThan(0);
-					for (const url of urls) expect(new URL(url).origin).toBe(expected);
-				});
-			},
-		);
+		it.each(surfaces)("$name ($kind) for a request to another host", async (surface) => {
+			await runWithContext({ editMode: false, db }, async () => {
+				if (site.siteUrlSetting) await setSiteSettings({ url: site.siteUrlSetting }, db);
+				const urls = await surface.urls(db, new URL(`${OTHER_HOST}/`), site.config);
+				expect(urls.length).toBeGreaterThan(0);
+				for (const url of urls) expect(new URL(url).origin).toBe(site.expected[surface.kind]);
+			});
+		});
 	});
 
 	describe("on a site with only a setup origin recorded", () => {

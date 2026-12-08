@@ -147,6 +147,7 @@ import {
 } from "../../../src/astro/integration/routes.js";
 import onRequest from "../../../src/astro/middleware.js";
 import { markDraftAccess } from "../../../src/astro/middleware/response-headers.js";
+import { markAuthCookieSet } from "../../../src/auth/auth-cookie.js";
 import { waitForDeferredTasks } from "../../../src/deferred-tasks.js";
 import { pluginResponse } from "../../../src/plugin-types.js";
 import {
@@ -381,7 +382,7 @@ function concretePath(pattern: string): string {
 	return pattern.replace(ROUTE_PARAM_RE, (_param, rest?: string) => (rest ? "a/b" : "x"));
 }
 
-/** EmDash responses that the site's own pages embed, so they are framed by the same origin. */
+/** EmDash responses that keep the framing the site's own responses have. */
 const SAME_ORIGIN_FRAMED_PREFIXES = ["/_emdash/api/media/file/"];
 
 const SITE_PAGES = [
@@ -402,9 +403,23 @@ const SURFACE = [
 	...SITE_PAGES,
 ];
 
-type RequestState = "anonymous" | "signed in" | "draft access" | "sets a cookie";
+type RequestState =
+	| "anonymous"
+	| "signed in"
+	| "draft access"
+	| "site sets a cookie"
+	| "EmDash sets an auth cookie";
 
-const REQUEST_STATES: RequestState[] = ["anonymous", "signed in", "draft access", "sets a cookie"];
+const REQUEST_STATES: RequestState[] = [
+	"anonymous",
+	"signed in",
+	"draft access",
+	"site sets a cookie",
+	"EmDash sets an auth cookie",
+];
+
+/** Responses whose bytes are the same for every viewer keep their caching when signed in. */
+const VIEWER_INDEPENDENT_PREFIXES = ["/_emdash/api/media/file/"];
 
 const ROUTE_CACHE_CONTROL = "public, max-age=60";
 
@@ -415,12 +430,14 @@ function surfaceRequest(path: string, state: RequestState, contentType: string) 
 		request: new Request(url),
 		url: new URL(url),
 	} as Record<string, unknown> & { locals: Record<string, unknown> };
-	const outgoingCookies = state === "sets a cookie" ? ["pref=1; Path=/"] : [];
-	context.cookies = {
+	const outgoingCookies = state === "site sets a cookie" ? ["pref=1; Path=/"] : [];
+	const cookies = {
 		get: vi.fn(() => undefined),
 		set: vi.fn(),
 		headers: () => outgoingCookies,
 	};
+	if (state === "EmDash sets an auth cookie") markAuthCookieSet(cookies);
+	context.cookies = cookies;
 	const next = async () => {
 		if (state === "signed in") context.locals.user = { id: "u1", role: 50 };
 		if (state === "draft access") markDraftAccess(context.locals);
@@ -464,8 +481,13 @@ describe("response header baseline over the route surface", () => {
 				expect(response.headers.get("X-Frame-Options")).toBe("DENY");
 				expect(response.headers.get("Content-Security-Policy")).toBe("frame-ancestors 'none'");
 			}
+			const keepsRouteCaching =
+				state === "anonymous" ||
+				state === "site sets a cookie" ||
+				(state !== "draft access" &&
+					VIEWER_INDEPENDENT_PREFIXES.some((prefix) => path.startsWith(prefix)));
 			expect(response.headers.get("Cache-Control")).toBe(
-				state === "anonymous" ? ROUTE_CACHE_CONTROL : "private, no-store",
+				keepsRouteCaching ? ROUTE_CACHE_CONTROL : "private, no-store",
 			);
 		});
 	});

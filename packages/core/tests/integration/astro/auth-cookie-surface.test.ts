@@ -1,7 +1,8 @@
 /**
  * Every auth-bearing cookie a core route sets is `__Host-` prefixed on HTTPS,
  * and the route that reads it still accepts a browser holding it under its
- * old, unprefixed name.
+ * old, unprefixed name. The WordPress import cookies are the exception: the
+ * import wizard's script reads them, so they keep their `/_emdash/` path.
  */
 
 import { Role } from "@emdash-cms/auth";
@@ -168,34 +169,6 @@ const SURFACES: Surface[] = [
 			};
 		},
 	},
-	{
-		name: "WordPress import credentials",
-		httpOnly: false,
-		sameSite: "Lax",
-		async issue(db) {
-			const { GET } =
-				await import("../../../src/astro/routes/api/import/wordpress-plugin/callback.js");
-			const callbackUrl = `${ORIGIN}/_emdash/api/import/wordpress-plugin/callback?state=abc&site_url=https%3A%2F%2Fwp.test&user_login=admin&password=app-password`;
-			const locals = { emdash: { db, config: {} }, user: { id: "user-1", role: Role.ADMIN } };
-			const started = await routeContext(
-				db,
-				withCookies(callbackUrl, { "__Host-emdash_wp_auth_state": "abc" }),
-				{ locals },
-			);
-			await GET(started.context);
-			const set = parseSetCookies(started.cookies.headers()).get("__Host-emdash_wp_auth");
-			return {
-				name: "emdash_wp_auth_state",
-				value: "abc",
-				set,
-				async accepts(cookies) {
-					const finished = await routeContext(db, withCookies(callbackUrl, cookies), { locals });
-					const location = (await GET(finished.context)).headers.get("Location");
-					return location === "/_emdash/admin/import/wordpress?auth=success";
-				},
-			};
-		},
-	},
 ];
 
 describe("auth cookies set by core routes", () => {
@@ -259,5 +232,41 @@ describe("auth cookies set by core routes", () => {
 
 		expect(await issued.accepts({})).toBe(false);
 		expect(await issued.accepts({ [issued.name]: issued.value })).toBe(true);
+	});
+});
+
+describe("WordPress import cookies", () => {
+	let db: Kysely<Database>;
+
+	beforeEach(async () => {
+		db = await setupTestDatabase();
+	});
+
+	afterEach(async () => {
+		await teardownTestDatabase(db);
+	});
+
+	it("keep their names and the /_emdash/ path, readable by the import wizard", async () => {
+		const { GET } =
+			await import("../../../src/astro/routes/api/import/wordpress-plugin/callback.js");
+		const callbackUrl = `${ORIGIN}/_emdash/api/import/wordpress-plugin/callback?state=abc&site_url=https%3A%2F%2Fwp.test&user_login=admin&password=app-password`;
+		const locals = { emdash: { db, config: {} }, user: { id: "user-1", role: Role.ADMIN } };
+		const started = await routeContext(
+			db,
+			withCookies(callbackUrl, { emdash_wp_auth_state: "abc" }),
+			{ locals },
+		);
+
+		const response = await GET(started.context);
+
+		expect(response.headers.get("Location")).toBe("/_emdash/admin/import/wordpress?auth=success");
+		const set = parseSetCookies(started.cookies.headers());
+		expect([...set.keys()].toSorted()).toEqual(["emdash_wp_auth", "emdash_wp_auth_state"]);
+		expect(set.get("emdash_wp_auth")?.attributes).toEqual({
+			path: "/_emdash/",
+			"max-age": "300",
+			secure: true,
+			samesite: "Lax",
+		});
 	});
 });

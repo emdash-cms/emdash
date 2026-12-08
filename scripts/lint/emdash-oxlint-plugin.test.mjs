@@ -54,6 +54,16 @@ const flagged = [
 	["X-Forwarded-Proto", 'export const f = (request) => request.headers.get("X-Forwarded-Proto");'],
 	["Forwarded", 'export const f = (ctx) => ctx.request.headers.get("forwarded");'],
 	["the Origin header", 'export const f = (request) => request.headers.get("Origin");'],
+	[
+		"origin destructured from a route url",
+		"export const f = ({ url }) => { const { origin } = url; return origin; };",
+	],
+	["the url of an options object", "export const f = (opts) => opts.url.origin;"],
+	["a bare headers object", 'export const f = (headers: Headers) => headers.get("host");'],
+	["a template-literal header name", "export const f = (request) => request.headers.get(`host`);"],
+	["Node's incoming Host header", "export const f = (req) => req.headers.host;"],
+	["Node's X-Forwarded-Host", 'export const f = (req) => req.headers["x-forwarded-host"];'],
+	["Astro.site", "export const f = (Astro) => Astro.site;"],
 ];
 
 const allowed = [
@@ -61,6 +71,19 @@ const allowed = [
 	["a config URL", "export const f = (config) => new URL(config.siteUrl).origin;"],
 	["another header", 'export const f = (request) => request.headers.get("content-type");'],
 	["the request path", "export const f = ({ url }) => url.pathname;"],
+	[
+		"a header name held in a variable named host",
+		"export const f = (headers: Headers, host: string) => headers.get(host);",
+	],
+	[
+		"a variable named origin",
+		"export const f = (headers: Headers, origin: string) => headers.get(origin);",
+	],
+	[
+		"the pathname destructured from a route url",
+		"export const f = ({ url }) => { const { pathname } = url; return pathname; };",
+	],
+	["another site property", "export const f = (config) => config.site;"],
 	[
 		"a disabled line with a reason",
 		"// oxlint-disable-next-line emdash/no-request-origin -- request check\nexport const f = ({ url }) => url.origin;",

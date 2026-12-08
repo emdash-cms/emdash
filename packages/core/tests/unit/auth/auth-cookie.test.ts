@@ -1,6 +1,5 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { _forgetSiteUrlSetting, rememberSiteUrlSetting } from "../../../src/api/site-origin.js";
 import {
 	adoptUnprefixedSessionCookie,
 	deleteAuthCookie,
@@ -150,20 +149,36 @@ describe("adoptUnprefixedSessionCookie", () => {
 
 		expect(await session.get("user")).toEqual({ id: "user-1" });
 		const set = parseSetCookies(cookies.headers());
+		expect([...set.keys()]).toEqual([NAME]);
 		expect(set.get(NAME)).toEqual({
 			value: oldId,
 			attributes: { path: "/", secure: true, httponly: true, samesite: "Lax" },
 		});
-		expect(set.get("astro-session")?.attributes).toMatchObject({ path: "/" });
-		expect(set.get("astro-session")?.attributes.expires).toBeDefined();
 	});
 
-	it("prefers the new cookie and clears the old one when the browser holds both", async () => {
+	it("leaves the old cookie, so the previous version still finds the session", async () => {
+		const storage = new Map<string, string>();
+		const before = await createAstroSession({ cookies: await jar(), storage });
+		before.set("user", { id: "user-1" });
+		await before.persist();
+		const oldId = before.sessionID!;
+
+		const upgraded = await jar({ "astro-session": oldId });
+		adoptUnprefixedSessionCookie(upgraded, NAME, CARRY_OVER);
+		const set = parseSetCookies(upgraded.headers());
+		expect(set.has("astro-session")).toBe(false);
+		const held = { "astro-session": oldId, [NAME]: set.get(NAME)!.value };
+
+		const rolledBack = await createAstroSession({ cookies: await jar(held), storage });
+		expect(await rolledBack.get("user")).toEqual({ id: "user-1" });
+	});
+
+	it("does nothing when the browser holds both cookies", async () => {
 		const cookies = await jar({ [NAME]: NEW_ID, "astro-session": OLD_ID });
 
 		expect(adoptUnprefixedSessionCookie(cookies, NAME, CARRY_OVER)).toBeUndefined();
 		expect(cookies.get(NAME)?.value).toBe(NEW_ID);
-		expect([...parseSetCookies(cookies.headers()).keys()]).toEqual(["astro-session"]);
+		expect([...cookies.headers()]).toEqual([]);
 	});
 
 	it.each([
@@ -194,46 +209,12 @@ describe("adoptUnprefixedSessionCookie", () => {
 });
 
 describe("publicOriginIsHttps", () => {
-	afterEach(() => _forgetSiteUrlSetting());
-
 	it.each([
-		{ request: "http://localhost:4321/", siteUrl: undefined, stored: undefined, expected: false },
-		{ request: "https://example.com/", siteUrl: undefined, stored: undefined, expected: true },
-		{
-			request: "http://internal:8080/",
-			siteUrl: "https://example.com",
-			stored: undefined,
-			expected: true,
-		},
-		{
-			request: "https://example.com/",
-			siteUrl: "http://localhost:4321",
-			stored: undefined,
-			expected: false,
-		},
-		{
-			request: "http://localhost:4321/",
-			siteUrl: undefined,
-			stored: "https://example.com",
-			expected: false,
-		},
-		{
-			request: "https://example.com/",
-			siteUrl: undefined,
-			stored: "http://localhost:4321",
-			expected: true,
-		},
-		{
-			request: "https://example.com/",
-			siteUrl: undefined,
-			stored: "https://other.example",
-			expected: true,
-		},
-	])(
-		"request $request, siteUrl $siteUrl, stored Site URL $stored → $expected",
-		({ request, siteUrl, stored, expected }) => {
-			if (stored) rememberSiteUrlSetting(stored);
-			expect(publicOriginIsHttps(new URL(request), siteUrl ? { siteUrl } : {})).toBe(expected);
-		},
-	);
+		{ request: "http://localhost:4321/", siteUrl: undefined, expected: false },
+		{ request: "https://example.com/", siteUrl: undefined, expected: true },
+		{ request: "http://internal:8080/", siteUrl: "https://example.com", expected: true },
+		{ request: "https://example.com/", siteUrl: "http://localhost:4321", expected: false },
+	])("request $request with siteUrl $siteUrl → $expected", ({ request, siteUrl, expected }) => {
+		expect(publicOriginIsHttps(new URL(request), siteUrl ? { siteUrl } : {})).toBe(expected);
+	});
 });

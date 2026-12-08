@@ -38,7 +38,7 @@ import {
 	type ResolvedBearerToken,
 } from "../../api/handlers/api-tokens.js";
 import { hasScope, TRANSFER_SCOPES } from "../../auth/api-tokens.js";
-import { DEFAULT_SESSION_COOKIE } from "../../auth/auth-cookie.js";
+import { DEFAULT_SESSION_COOKIE, deleteUnprefixedSessionCookie } from "../../auth/auth-cookie.js";
 import { getAuthMode, type ExternalAuthMode } from "../../auth/mode.js";
 import { startUserSession } from "../../auth/start-user-session.js";
 import type { AuthResult, ExternalAuthConfig } from "../../auth/types.js";
@@ -807,6 +807,7 @@ async function handlePasskeyAuth(
 		if (!user) {
 			// User no longer exists - clear session
 			session?.destroy();
+			deleteUnprefixedSessionCookie(context.cookies, virtualConfig?.sessionCookieCarryOver);
 			if (isApiRoute) {
 				return apiError("NOT_FOUND", "User not found", 401);
 			}
@@ -817,6 +818,7 @@ async function handlePasskeyAuth(
 		// Check if user is disabled
 		if (user.disabled) {
 			session?.destroy();
+			deleteUnprefixedSessionCookie(context.cookies, virtualConfig?.sessionCookieCarryOver);
 			if (isApiRoute) {
 				return apiError("ACCOUNT_DISABLED", "Account disabled", 403);
 			}

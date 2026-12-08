@@ -31,8 +31,8 @@ describe("WordPress application password callback", () => {
 		const { response, set, deleted } = await callback(`state=abc&${CREDENTIALS}`, "abc");
 
 		expect(response.headers.get("Location")).toBe("/_emdash/admin/import/wordpress?auth=success");
-		expect(set).toEqual(["__Host-emdash_wp_auth"]);
-		expect(deleted).toEqual([`__Host-${STATE_COOKIE}`, STATE_COOKIE]);
+		expect(set).toEqual(["emdash_wp_auth"]);
+		expect(deleted).toEqual([STATE_COOKIE]);
 	});
 
 	it.each([
@@ -47,7 +47,7 @@ describe("WordPress application password callback", () => {
 			"/_emdash/admin/import/wordpress?error=auth_rejected",
 		);
 		expect(set).toEqual([]);
-		expect(deleted).toEqual([`__Host-${STATE_COOKIE}`, STATE_COOKIE]);
+		expect(deleted).toEqual([STATE_COOKIE]);
 	});
 
 	it("requires import:execute", async () => {

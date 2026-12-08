@@ -2,20 +2,27 @@
 "emdash": patch
 ---
 
-Fixes response headers so every response EmDash serves gets the same framing, sniffing and caching baseline, and a response that depends on who is asking is never stored by a shared cache.
+Fixes framing and caching headers on responses EmDash serves, so its own pages and API cannot be framed, and a response that depends on who is signed in is not stored by a shared cache.
 
-#### Framing
+#### Framing under `/_emdash/`
 
-Responses under `/_emdash/` (the admin, the API, the OAuth consent page and plugin routes) now send `Content-Security-Policy: frame-ancestors 'none'` and `X-Frame-Options: DENY`, including public API routes, plugin routes and the admin under `astro dev`, which previously allowed same-origin or any framing. Media files served from `/_emdash/api/media/file/` can still be framed by the site's own pages (`frame-ancestors 'self'`, `X-Frame-Options: SAMEORIGIN`).
+Responses under `/_emdash/` (the admin, the API, the OAuth consent page, and plugin routes) now send `frame-ancestors 'none'` in their Content-Security-Policy and `X-Frame-Options: DENY`. This now also covers public API routes, plugin routes, and the admin under `astro dev`, which could previously be framed by the same origin or, with a route's own policy, by any origin. A `frame-ancestors` directive a route sets is replaced with `'none'`.
 
-The site's own pages keep `X-Frame-Options: SAMEORIGIN`. A page that sets its own `X-Frame-Options` now keeps it instead of having it replaced. A page that sets a Content-Security-Policy without `frame-ancestors` now gets `frame-ancestors 'self'` added to it. If your site relies on another origin framing its pages, set `frame-ancestors` in your policy to name that origin; a policy that already has `frame-ancestors` is left unchanged.
+Media files served from `/_emdash/api/media/file/` keep the framing headers they had. Your site's own pages are unchanged: they get `X-Frame-Options: SAMEORIGIN` when they send no Content-Security-Policy, as before.
 
 #### Content-Security-Policy on admin responses
 
-Admin and API responses that sandbox themselves, such as plugin registry artifacts, marketplace images and media asset downloads, now keep their own `sandbox` policy instead of having it replaced by the admin policy.
+Admin and API responses that sandbox themselves, such as plugin registry artifacts, marketplace images, and media asset downloads, now keep their own `sandbox` policy instead of having it replaced by the admin policy.
+
+A response that sends `X-Content-Type-Options` with a value other than `nosniff` now gets `nosniff`.
 
 #### Caching
 
-A response is sent with `Cache-Control: private, no-store` whenever the request was signed in (a session, an API or OAuth token, or an external auth provider), the response sets a cookie, or the page was rendered with draft access in edit mode or preview. This applies to every content type, including feeds, sitemaps and JSON endpoints, and also removes `CDN-Cache-Control` and similar shared-cache headers from those responses. Signed-in editors' views of public pages are no longer cached by browsers or header-following CDNs; stored media served by the image endpoint keeps its long-lived caching for them.
+A response is now sent with `Cache-Control: private, no-store`, without `CDN-Cache-Control` or similar shared-cache headers, when it could otherwise be stored by a shared cache and either:
 
-Responses to anonymous visitors that set no cookie keep exactly the caching they had before.
+- the request is signed in, through a session, an API or OAuth token, or an external auth provider; or
+- EmDash sets or clears its session, sign-in, setup, preview, or playground cookie on it.
+
+This applies to HTML pages, feeds, sitemaps, site endpoints, and API JSON. A response that already sends `private` or `no-store` keeps its own `Cache-Control`. The image endpoint and `/_emdash/api/media/file/` keep their caching for signed-in editors, because those bytes are the same for every visitor. Pages rendered with draft access, in edit mode or with a preview link, are sent `private, no-store` as before.
+
+Signed-in editors and API clients are affected: their responses are no longer stored by browsers or CDNs that follow `Cache-Control`. Anonymous visitors see no change, including on pages where your site sets its own cookies.

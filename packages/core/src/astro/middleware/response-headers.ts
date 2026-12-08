@@ -14,19 +14,23 @@ export interface ResponseBaselineRequest {
 	credentialed: boolean;
 	/** The response was rendered with draft access: edit mode or a valid preview token. */
 	draftAccess: boolean;
-	/** The response sets a cookie, directly or through Astro's cookie jar. */
-	setsCookie: boolean;
-	/** The response is built from stored bytes alone and is the same for every viewer. */
+	/**
+	 * EmDash set an auth cookie on the response (see {@link markAuthCookieSet})
+	 * or a session cookie. Cookies the site sets itself do not count.
+	 */
+	setsAuthCookie: boolean;
+	/**
+	 * The response's bytes are the same for every viewer: the image endpoint
+	 * and stored media files.
+	 */
 	viewerIndependent?: boolean;
 }
 
-type FrameAncestors = "'none'" | "'self'";
-
 /**
- * EmDash responses that the site's own pages may embed. Media files are
- * referenced from site content, which can frame them on the site's origin.
+ * Media files under `/_emdash/` keep the framing they have outside it: a
+ * headless front end on another origin embeds them in an `iframe` or `object`.
  */
-const SAME_ORIGIN_FRAMED_EMDASH_PREFIXES = ["/_emdash/api/media/file/"];
+const FRAMEABLE_EMDASH_PREFIXES = ["/_emdash/api/media/file/"];
 
 const UNSHARED_CACHE_CONTROL = "private, no-store";
 
@@ -42,51 +46,69 @@ const SHARED_CACHE_ONLY_HEADERS = [
 const PRIVATE_RE = /(?:^|,)\s*private\s*(?:,|=|$)/i;
 const NO_STORE_RE = /(?:^|,)\s*no-store\s*(?:,|$)/i;
 const SANDBOX_DIRECTIVE_RE = /(?:^|[;,])\s*sandbox(?:\s|;|,|$)/i;
-const FRAME_ANCESTORS_DIRECTIVE_RE = /(?:^|[;,])\s*frame-ancestors(?:\s+([^;,]*))?/gi;
-const TRAILING_SEPARATOR_RE = /[\s;]+$/;
+const FRAME_ANCESTORS_RE = /^frame-ancestors(?:\s|$)/i;
 
-function frameAncestorsFor(publicPath: string): FrameAncestors {
+function isUnframeableEmDashPath(publicPath: string): boolean {
 	const isEmDashPath = publicPath === "/_emdash" || publicPath.startsWith("/_emdash/");
-	if (!isEmDashPath) return "'self'";
-	if (SAME_ORIGIN_FRAMED_EMDASH_PREFIXES.some((prefix) => publicPath.startsWith(prefix))) {
-		return "'self'";
+	return isEmDashPath && !FRAMEABLE_EMDASH_PREFIXES.some((prefix) => publicPath.startsWith(prefix));
+}
+
+/**
+ * Under `/_emdash/` nothing may frame the response: every `frame-ancestors`
+ * becomes `'none'` and `X-Frame-Options` is `DENY`. No route there sets a
+ * wider `frame-ancestors` on purpose.
+ *
+ * Everywhere else, including the media exception, framing is the site's: a
+ * response without a Content-Security-Policy gets `X-Frame-Options:
+ * SAMEORIGIN`, and nothing else is changed. Adding `frame-ancestors` to a
+ * site's own policy could block framing it allows, and browsers ignore
+ * `X-Frame-Options` once `frame-ancestors` is present.
+ */
+function applyFraming(headers: Headers, publicPath: string): void {
+	if (!isUnframeableEmDashPath(publicPath)) {
+		if (!headers.has("Content-Security-Policy")) headers.set("X-Frame-Options", "SAMEORIGIN");
+		return;
 	}
-	return "'none'";
-}
-
-function frameAncestorsValues(csp: string): string[] {
-	return Array.from(csp.matchAll(FRAME_ANCESTORS_DIRECTIVE_RE), (match) =>
-		(match[1] ?? "").trim().toLowerCase(),
-	);
-}
-
-function applyFraming(headers: Headers, policy: FrameAncestors): void {
 	const csp = headers.get("Content-Security-Policy");
-	if (csp !== null) {
-		if (frameAncestorsValues(csp).length === 0) {
-			headers.set(
-				"Content-Security-Policy",
-				`${csp.replace(TRAILING_SEPARATOR_RE, "")}; frame-ancestors ${policy}`,
-			);
-		}
-	} else if (policy === "'none'") {
-		headers.set("Content-Security-Policy", "frame-ancestors 'none'");
-	}
-
-	if (headers.has("X-Frame-Options")) return;
-	const values = frameAncestorsValues(headers.get("Content-Security-Policy") ?? "");
-	if (values.length === 0) {
-		headers.set("X-Frame-Options", policy === "'none'" ? "DENY" : "SAMEORIGIN");
-	} else if (values.every((value) => value === "'none'")) {
-		headers.set("X-Frame-Options", "DENY");
-	} else if (values.every((value) => value === "'self'")) {
-		headers.set("X-Frame-Options", "SAMEORIGIN");
-	}
+	const policies = (csp ?? "").split(",").map((policy) =>
+		[
+			...policy
+				.split(";")
+				.map((directive) => directive.trim())
+				.filter((directive) => directive && !FRAME_ANCESTORS_RE.test(directive)),
+			"frame-ancestors 'none'",
+		].join("; "),
+	);
+	headers.set("Content-Security-Policy", policies.join(", "));
+	headers.set("X-Frame-Options", "DENY");
 }
 
-function isSharedCacheable(request: ResponseBaselineRequest): boolean {
-	if (request.draftAccess || request.setsCookie) return false;
-	return !request.credentialed || request.viewerIndependent === true;
+/** Already kept out of shared caches: `private` or `no-store`, and no shared-cache-only override. */
+function isUnshared(headers: Headers): boolean {
+	const cacheControl = headers.get("Cache-Control") ?? "";
+	if (!PRIVATE_RE.test(cacheControl) && !NO_STORE_RE.test(cacheControl)) return false;
+	return SHARED_CACHE_ONLY_HEADERS.every((name) => !headers.has(name));
+}
+
+/**
+ * Whether the response must be sent `private, no-store`:
+ *
+ * - Rendered with draft access (edit mode, preview): always.
+ * - Signed in, or setting an EmDash auth or session cookie: only when the
+ *   response could otherwise be stored by a shared cache and can differ by
+ *   viewer, such as HTML pages, feeds and other site-rendered routes, and API
+ *   JSON. A response that is already `private` or `no-store` keeps its own
+ *   policy (revalidation, a browser cache lifetime), and the image endpoint
+ *   and stored media files keep theirs because their bytes do not depend on
+ *   who asks.
+ * - Anonymous, setting no EmDash cookie: never. Cookies the site sets itself,
+ *   such as a locale or A/B bucket, leave its caching alone.
+ */
+function needsUnsharedPolicy(request: ResponseBaselineRequest, headers: Headers): boolean {
+	if (request.draftAccess) return true;
+	if (!request.credentialed && !request.setsAuthCookie) return false;
+	if (request.viewerIndependent === true) return false;
+	return !isUnshared(headers);
 }
 
 function keepOutOfSharedCaches(headers: Headers): void {
@@ -112,8 +134,8 @@ export function applyResponseBaseline(response: Response, request: ResponseBasel
 	if (!headers.has("Permissions-Policy")) {
 		headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
 	}
-	applyFraming(headers, frameAncestorsFor(request.publicPath));
-	if (!isSharedCacheable(request)) keepOutOfSharedCaches(headers);
+	applyFraming(headers, request.publicPath);
+	if (needsUnsharedPolicy(request, headers)) keepOutOfSharedCaches(headers);
 }
 
 /**

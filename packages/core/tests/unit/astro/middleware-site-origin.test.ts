@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("virtual:emdash/auth", () => ({ authenticate: vi.fn() }));
 vi.mock("virtual:emdash/config", () => ({ default: {} }));
@@ -18,8 +18,6 @@ vi.mock("@emdash-cms/auth", () => ({
 vi.mock("@emdash-cms/auth/adapters/kysely", () => ({
 	createKyselyAdapter: vi.fn(() => ({ getUserById: vi.fn(), getUserByEmail: vi.fn() })),
 }));
-
-import { _forgetSiteUrlSetting, rememberSiteUrlSetting } from "../../../src/api/site-origin.js";
 
 type AuthMiddlewareModule = typeof import("../../../src/astro/middleware/auth.js");
 
@@ -89,19 +87,10 @@ const responses = [
 ];
 
 describe("auth middleware site origin", () => {
-	beforeEach(() => _forgetSiteUrlSetting());
-	afterEach(() => _forgetSiteUrlSetting());
-
-	describe.each([
-		{ name: "a configured siteUrl", siteUrl: CANONICAL, remembered: undefined },
-		{ name: "a stored Site URL", siteUrl: undefined, remembered: CANONICAL },
-	])("on a site with $name", ({ siteUrl, remembered }) => {
-		it.each(responses)("$name names the canonical origin", async (surface) => {
-			if (remembered) rememberSiteUrlSetting(remembered);
-			const url = surface.url(await surface.run(siteUrl));
-			expect(url).toBeDefined();
-			expect(new URL(url!).origin).toBe(CANONICAL);
-		});
+	it.each(responses)("$name names a configured siteUrl", async (surface) => {
+		const url = surface.url(await surface.run(CANONICAL));
+		expect(url).toBeDefined();
+		expect(new URL(url!).origin).toBe(CANONICAL);
 	});
 
 	it.each(responses)("$name follows the request host when no origin is known", async (surface) => {
@@ -113,9 +102,6 @@ describe("auth middleware site origin", () => {
 const THIRD_PARTY = "https://elsewhere.example.org";
 
 describe("auth middleware Origin check", () => {
-	beforeEach(() => _forgetSiteUrlSetting());
-	afterEach(() => _forgetSiteUrlSetting());
-
 	const routes = [
 		{ name: "public API route", pathname: "/_emdash/api/auth/login" },
 		{ name: "plugin route", pathname: "/_emdash/api/plugins/example/action" },
@@ -125,28 +111,18 @@ describe("auth middleware Origin check", () => {
 		{
 			name: "no known origin",
 			siteUrl: undefined,
-			remembered: undefined,
 			accepted: [OTHER_HOST],
 			refused: [CANONICAL, THIRD_PARTY],
 		},
 		{
 			name: "a configured siteUrl on another host",
 			siteUrl: CANONICAL,
-			remembered: undefined,
 			accepted: [OTHER_HOST, CANONICAL],
 			refused: [THIRD_PARTY],
 		},
-		{
-			name: "a stored Site URL on another host",
-			siteUrl: undefined,
-			remembered: CANONICAL,
-			accepted: [OTHER_HOST],
-			refused: [CANONICAL, THIRD_PARTY],
-		},
-	])("on a site with $name", ({ siteUrl, remembered, accepted, refused }) => {
+	])("on a site with $name", ({ siteUrl, accepted, refused }) => {
 		describe.each(routes)("$name", ({ pathname }) => {
 			const send = (origin: string) => {
-				if (remembered) rememberSiteUrlSetting(remembered);
 				return run(
 					pathname,
 					{ method: "POST", headers: { Origin: origin, "Content-Type": "application/json" } },

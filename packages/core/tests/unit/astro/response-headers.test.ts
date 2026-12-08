@@ -6,44 +6,49 @@ import {
 	type ResponseBaselineRequest,
 } from "../../../src/astro/middleware/response-headers.js";
 
+/**
+ * `unframeable`: under `/_emdash/`, nothing may frame it. `viewerIndependent`:
+ * the bytes are the same for every viewer, as the middleware decides from the
+ * path.
+ */
 const RESPONSE_CLASSES = [
-	{ name: "admin page", path: "/_emdash/admin/content/posts", framing: "'none'" },
-	{ name: "API JSON", path: "/_emdash/api/content/posts", framing: "'none'" },
-	{ name: "public API JSON", path: "/_emdash/api/comments/posts/1", framing: "'none'" },
-	{ name: "plugin route", path: "/_emdash/api/plugins/forms/submit", framing: "'none'" },
-	{ name: "OAuth consent page", path: "/_emdash/oauth/authorize", framing: "'none'" },
-	{ name: "EmDash root", path: "/_emdash", framing: "'none'" },
-	{ name: "media file", path: "/_emdash/api/media/file/01ABC.png", framing: "'self'" },
-	{ name: "site page", path: "/blog/hello", framing: "'self'" },
-	{ name: "site feed", path: "/rss.xml", framing: "'self'" },
-	{ name: "sitemap", path: "/sitemap.xml", framing: "'self'" },
-	{ name: "site JSON endpoint", path: "/api/search.json", framing: "'self'" },
-	{ name: "image endpoint", path: "/_image", framing: "'self'" },
-	{ name: "path that only starts like EmDash's", path: "/_emdashboard", framing: "'self'" },
+	{ name: "admin page", path: "/_emdash/admin/content/posts", unframeable: true },
+	{ name: "API JSON", path: "/_emdash/api/content/posts", unframeable: true },
+	{ name: "public API JSON", path: "/_emdash/api/comments/posts/1", unframeable: true },
+	{ name: "plugin route", path: "/_emdash/api/plugins/forms/submit", unframeable: true },
+	{ name: "OAuth consent page", path: "/_emdash/oauth/authorize", unframeable: true },
+	{ name: "EmDash root", path: "/_emdash", unframeable: true },
+	{
+		name: "media file",
+		path: "/_emdash/api/media/file/01ABC.png",
+		unframeable: false,
+		viewerIndependent: true,
+	},
+	{ name: "site page", path: "/blog/hello", unframeable: false },
+	{ name: "site feed", path: "/rss.xml", unframeable: false },
+	{ name: "sitemap", path: "/sitemap.xml", unframeable: false },
+	{ name: "site JSON endpoint", path: "/api/search.json", unframeable: false },
+	{ name: "image endpoint", path: "/_image", unframeable: false, viewerIndependent: true },
+	{ name: "path that only starts like EmDash's", path: "/_emdashboard", unframeable: false },
 ] as const;
 
-const ANONYMOUS = { credentialed: false, draftAccess: false, setsCookie: false };
+const ANONYMOUS = { credentialed: false, draftAccess: false, setsAuthCookie: false };
 
+/** `shared`: whether a shared-cacheable route policy survives; `"viewer"` when only viewer-independent bytes keep it. */
 const REQUEST_STATES = [
 	{ name: "anonymous", state: ANONYMOUS, shared: true },
-	{ name: "session", state: { ...ANONYMOUS, credentialed: true }, shared: false },
-	{ name: "API token", state: { ...ANONYMOUS, credentialed: true }, shared: false },
+	{ name: "session", state: { ...ANONYMOUS, credentialed: true }, shared: "viewer" },
+	{ name: "API token", state: { ...ANONYMOUS, credentialed: true }, shared: "viewer" },
 	{
 		name: "edit mode",
 		state: { ...ANONYMOUS, credentialed: true, draftAccess: true },
 		shared: false,
 	},
 	{ name: "preview token", state: { ...ANONYMOUS, draftAccess: true }, shared: false },
-	{ name: "response sets a cookie", state: { ...ANONYMOUS, setsCookie: true }, shared: false },
 	{
-		name: "signed in, viewer-independent bytes",
-		state: { ...ANONYMOUS, credentialed: true, viewerIndependent: true },
-		shared: true,
-	},
-	{
-		name: "preview token, viewer-independent bytes",
-		state: { ...ANONYMOUS, draftAccess: true, viewerIndependent: true },
-		shared: false,
+		name: "EmDash sets an auth cookie",
+		state: { ...ANONYMOUS, setsAuthCookie: true },
+		shared: "viewer",
 	},
 ] as const;
 
@@ -59,24 +64,23 @@ function baseline(
 	return response.headers;
 }
 
-function expectedFrameOptions(framing: string): string {
-	return framing === "'none'" ? "DENY" : "SAMEORIGIN";
-}
-
 describe("applyResponseBaseline", () => {
-	describe.each(RESPONSE_CLASSES)("$name", ({ path, framing }) => {
+	describe.each(RESPONSE_CLASSES)("$name", ({ path, unframeable, ...cls }) => {
+		const viewerIndependent = "viewerIndependent" in cls ? cls.viewerIndependent : false;
+
 		it.each(REQUEST_STATES)("$name", ({ state, shared }) => {
-			const headers = baseline(path, state, {
-				"Cache-Control": ROUTE_CACHE_CONTROL,
-				"CDN-Cache-Control": "max-age=600",
-			});
+			const headers = baseline(
+				path,
+				{ ...state, viewerIndependent },
+				{ "Cache-Control": ROUTE_CACHE_CONTROL, "CDN-Cache-Control": "max-age=600" },
+			);
 
 			expect(headers.get("X-Content-Type-Options")).toBe("nosniff");
-			expect(headers.get("X-Frame-Options")).toBe(expectedFrameOptions(framing));
+			expect(headers.get("X-Frame-Options")).toBe(unframeable ? "DENY" : "SAMEORIGIN");
 			expect(headers.get("Content-Security-Policy")).toBe(
-				framing === "'none'" ? "frame-ancestors 'none'" : null,
+				unframeable ? "frame-ancestors 'none'" : null,
 			);
-			if (shared) {
+			if (shared === true || (shared === "viewer" && viewerIndependent)) {
 				expect(headers.get("Cache-Control")).toBe(ROUTE_CACHE_CONTROL);
 				expect(headers.get("CDN-Cache-Control")).toBe("max-age=600");
 			} else {
@@ -85,51 +89,86 @@ describe("applyResponseBaseline", () => {
 			}
 		});
 
-		it("adds frame-ancestors to a policy without it and keeps the rest", () => {
-			const headers = baseline(path, ANONYMOUS, {
-				"Content-Security-Policy": "default-src 'self'; script-src 'self';",
+		if (unframeable) {
+			it.each([
+				["no frame-ancestors", "default-src 'self'; script-src 'self';"],
+				["frame-ancestors 'self'", "default-src 'self'; frame-ancestors 'self'; script-src 'self'"],
+				[
+					"frame-ancestors naming another origin",
+					"default-src 'self'; frame-ancestors https://partner.example; script-src 'self'",
+				],
+				["frame-ancestors 'none'", "default-src 'self'; frame-ancestors 'none'; script-src 'self'"],
+			])("sets frame-ancestors 'none' on a policy with %s and keeps the rest", (_label, csp) => {
+				const headers = baseline(path, ANONYMOUS, {
+					"Content-Security-Policy": csp,
+					"X-Frame-Options": "SAMEORIGIN",
+				});
+
+				expect(headers.get("Content-Security-Policy")).toBe(
+					"default-src 'self'; script-src 'self'; frame-ancestors 'none'",
+				);
+				expect(headers.get("X-Frame-Options")).toBe("DENY");
 			});
-
-			expect(headers.get("Content-Security-Policy")).toBe(
-				`default-src 'self'; script-src 'self'; frame-ancestors ${framing}`,
-			);
-			expect(headers.get("X-Frame-Options")).toBe(expectedFrameOptions(framing));
-		});
-
-		it.each(["'none'", "'self'", "https://partner.example"])(
-			"keeps a frame-ancestors %s the response already set",
-			(ancestors) => {
-				const csp = `default-src 'self'; frame-ancestors ${ancestors}`;
+		} else {
+			it.each([
+				"default-src 'self'; script-src 'self'",
+				"default-src 'self'; frame-ancestors https://partner.example",
+				"sandbox; default-src 'none'",
+			])("leaves the response's own policy %s and adds no X-Frame-Options", (csp) => {
 				const headers = baseline(path, ANONYMOUS, { "Content-Security-Policy": csp });
 
 				expect(headers.get("Content-Security-Policy")).toBe(csp);
-				const frameOptions = { "'none'": "DENY", "'self'": "SAMEORIGIN" }[ancestors];
-				expect(headers.get("X-Frame-Options")).toBe(frameOptions ?? null);
-			},
-		);
+				expect(headers.get("X-Frame-Options")).toBeNull();
+			});
 
-		it.each(["DENY", "SAMEORIGIN"])("keeps X-Frame-Options %s the response already set", (xfo) => {
-			const headers = baseline(path, ANONYMOUS, { "X-Frame-Options": xfo });
+			it("keeps X-Frame-Options DENY sent with a policy", () => {
+				const headers = baseline(path, ANONYMOUS, {
+					"Content-Security-Policy": "default-src 'self'",
+					"X-Frame-Options": "DENY",
+				});
 
-			expect(headers.get("X-Frame-Options")).toBe(xfo);
-		});
+				expect(headers.get("Content-Security-Policy")).toBe("default-src 'self'");
+				expect(headers.get("X-Frame-Options")).toBe("DENY");
+			});
+		}
 
 		it.each([
-			["private, no-store", "private, no-store"],
-			["no-store, private, max-age=0", "no-store, private, max-age=0"],
-			["no-store", "private, no-store"],
-			["private, max-age=0, must-revalidate", "private, no-store"],
-			["public, max-age=31536000, immutable", "private, no-store"],
-			[null, "private, no-store"],
-		])("tightens Cache-Control %s on a credentialed response to %s", (given, expected) => {
+			"private, no-store",
+			"no-store",
+			"private, max-age=0, must-revalidate",
+			"private, max-age=3600",
+		])("keeps a credentialed response's own Cache-Control %s", (given) => {
 			const headers = baseline(
 				path,
-				{ ...ANONYMOUS, credentialed: true },
-				given === null ? {} : { "Cache-Control": given },
+				{ ...ANONYMOUS, credentialed: true, viewerIndependent },
+				{ "Cache-Control": given },
 			);
 
-			expect(headers.get("Cache-Control")).toBe(expected);
+			expect(headers.get("Cache-Control")).toBe(given);
 		});
+
+		it("does not keep a private Cache-Control that a shared-cache header overrides", () => {
+			const headers = baseline(
+				path,
+				{ ...ANONYMOUS, credentialed: true, viewerIndependent },
+				{ "Cache-Control": "private, max-age=60", "CDN-Cache-Control": "max-age=600" },
+			);
+
+			expect(headers.get("CDN-Cache-Control")).toBe(viewerIndependent ? "max-age=600" : null);
+		});
+
+		it.each([["public, max-age=31536000, immutable"], [null]])(
+			"sends a credentialed response with Cache-Control %s",
+			(given) => {
+				const headers = baseline(
+					path,
+					{ ...ANONYMOUS, credentialed: true, viewerIndependent },
+					given === null ? {} : { "Cache-Control": given },
+				);
+
+				expect(headers.get("Cache-Control")).toBe(viewerIndependent ? given : "private, no-store");
+			},
+		);
 
 		it.each(["no-store", "private, max-age=0", "no-cache"])(
 			"keeps an anonymous Cache-Control %s",
@@ -143,6 +182,16 @@ describe("applyResponseBaseline", () => {
 		it("leaves an anonymous response without Cache-Control without one", () => {
 			expect(baseline(path, ANONYMOUS).get("Cache-Control")).toBeNull();
 		});
+	});
+
+	it("sends private, no-store for draft access even when the response is already private", () => {
+		const headers = baseline(
+			"/blog/hello",
+			{ ...ANONYMOUS, draftAccess: true },
+			{ "Cache-Control": "private, max-age=3600" },
+		);
+
+		expect(headers.get("Cache-Control")).toBe("private, no-store");
 	});
 
 	it("keeps referrer and permissions policies the response set", () => {
@@ -170,15 +219,16 @@ describe("applyResponseBaseline", () => {
 		expect(headers.get("X-Content-Type-Options")).toBe("nosniff");
 	});
 
-	it("governs framing by every policy when the response carries several", () => {
+	it("sets frame-ancestors 'none' in every policy under /_emdash/", () => {
 		const headers = new Headers();
 		headers.append("Content-Security-Policy", "script-src 'self'");
 		headers.append("Content-Security-Policy", "frame-ancestors 'self'");
 
-		const result = baseline("/blog/hello", ANONYMOUS, headers);
+		const result = baseline("/_emdash/admin", ANONYMOUS, headers);
 
-		expect(result.get("Content-Security-Policy")).toBe("script-src 'self', frame-ancestors 'self'");
-		expect(result.get("X-Frame-Options")).toBe("SAMEORIGIN");
+		expect(result.get("Content-Security-Policy")).toBe(
+			"script-src 'self'; frame-ancestors 'none', frame-ancestors 'none'",
+		);
 	});
 });
 

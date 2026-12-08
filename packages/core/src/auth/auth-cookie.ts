@@ -53,6 +53,7 @@ export function setAuthCookie(
 	value: string,
 	maxAge?: number,
 ): void {
+	markAuthCookieSet(cookies);
 	cookies.set(authCookieName(cookie, secure), value, {
 		path: secure ? "/" : (cookie.unprefixedPath ?? "/"),
 		secure,
@@ -60,6 +61,21 @@ export function setAuthCookie(
 		sameSite: cookie.sameSite,
 		...(maxAge === undefined ? {} : { maxAge }),
 	});
+}
+
+const AUTH_COOKIE_SET = Symbol.for("emdash:auth-cookie-set");
+
+/**
+ * Record on the request's cookie jar that EmDash set or cleared an auth
+ * cookie, so the response is kept out of shared caches. Cookies the site sets
+ * itself are not recorded and leave its caching alone.
+ */
+export function markAuthCookieSet(cookies: object): void {
+	Reflect.set(cookies, AUTH_COOKIE_SET, true);
+}
+
+export function hasAuthCookieSet(cookies: object): boolean {
+	return Reflect.get(cookies, AUTH_COOKIE_SET) === true;
 }
 
 /**
@@ -80,6 +96,7 @@ export function getAuthCookie(
 
 /** Clears both names, whichever the browser holds. */
 export function deleteAuthCookie(cookies: CookieJar, cookie: AuthCookie): void {
+	markAuthCookieSet(cookies);
 	const httpOnly = cookie.httpOnly ?? true;
 	cookies.delete(withHostPrefix(cookie.name), {
 		path: "/",
@@ -171,10 +188,16 @@ export function resolveSessionCookie(
 }
 
 /**
- * Moves a session id that the browser holds under the unprefixed session
+ * Copies a session id that the browser holds only under the unprefixed session
  * cookie name to the `__Host-` name, before anything reads the session, so
  * Astro's session layer finds it. Astro reads cookies set earlier in the same
- * request, so no session lookup is added. Returns the id it moved.
+ * request, so no session lookup is added. Returns the id it copied.
+ *
+ * The unprefixed cookie is left in place, so a request served by the previous
+ * version during a rollback or gradual deployment still finds the session.
+ * Once the browser holds the `__Host-` cookie this does nothing, so a cookie
+ * the site cannot delete (one a sibling app set with a `Domain`) never adds a
+ * `Set-Cookie` to later responses.
  *
  * Delete this function after one release, along with `readUnprefixedFallback()`.
  */
@@ -183,11 +206,10 @@ export function adoptUnprefixedSessionCookie(
 	name: string,
 	carryOver: SessionCookieCarryOver | undefined,
 ): string | undefined {
-	if (!carryOver) return undefined;
+	if (!carryOver || cookies.get(name)?.value) return undefined;
 	const legacy = cookies.get(carryOver.from)?.value;
 	if (!legacy) return undefined;
-	cookies.delete(carryOver.from, { path: "/" });
-	if (cookies.get(name)?.value) return undefined;
+	markAuthCookieSet(cookies);
 	cookies.set(name, legacy, {
 		path: "/",
 		secure: true,
@@ -196,6 +218,20 @@ export function adoptUnprefixedSessionCookie(
 		...(carryOver.maxAge === undefined ? {} : { maxAge: carryOver.maxAge }),
 	});
 	return legacy;
+}
+
+/**
+ * Clears the unprefixed session cookie that {@link adoptUnprefixedSessionCookie}
+ * leaves in place, at sign-out. Delete it along with that function.
+ */
+export function deleteUnprefixedSessionCookie(
+	cookies: CookieJar,
+	carryOver: SessionCookieCarryOver | undefined,
+): void {
+	if (carryOver && cookies.get(carryOver.from)?.value) {
+		markAuthCookieSet(cookies);
+		cookies.delete(carryOver.from, { path: "/" });
+	}
 }
 
 function withHostPrefix(name: string): string {

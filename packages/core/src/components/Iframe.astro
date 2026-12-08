@@ -91,7 +91,7 @@ const size =
 
 // A page on the site's own origin with both scripts and same-origin access
 // could remove its own sandbox.
-// oxlint-disable-next-line emdash/no-request-origin -- request check: the host this page is served on
+// oxlint-disable-next-line emdash/no-request-origin -- request check: the hosts this page is served on
 const ownHosts = new Set([Astro.url.host, Astro.site?.host]);
 const sandbox = SANDBOX.filter(
 	(token) => token !== "allow-same-origin" || !ownHosts.has(src.host),

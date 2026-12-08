@@ -50,7 +50,7 @@ import {
 } from "./api/list-preconditions.js";
 import { getBasePath } from "./api/public-url.js";
 import { encodeRev, validateRev } from "./api/rev.js";
-import { rememberSiteUrlSetting, resolveSiteOrigin } from "./api/site-origin.js";
+import { resolveSiteOrigin } from "./api/site-origin.js";
 import { resolveSiteTitle } from "./api/site-title.js";
 import { getSiteBaseUrl } from "./api/site-url.js";
 import type {
@@ -2655,7 +2655,6 @@ export class EmDashRuntime {
 				siteOpts.get("site:title"),
 				siteOpts.get("emdash:site_title"),
 			);
-			rememberSiteUrlSetting(siteOpts.get("site:url"));
 			const siteUrl = resolveSiteOrigin({
 				config: deps.config,
 				siteUrlSetting: siteOpts.get("site:url"),

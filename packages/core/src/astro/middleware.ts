@@ -40,7 +40,11 @@ import { createStorage as virtualCreateStorage } from "virtual:emdash/storage";
 import { after } from "../after.js";
 import { apiError } from "../api/error.js";
 import { stripBasePath } from "../api/public-url.js";
-import { adoptUnprefixedSessionCookie, DEFAULT_SESSION_COOKIE } from "../auth/auth-cookie.js";
+import {
+	adoptUnprefixedSessionCookie,
+	DEFAULT_SESSION_COOKIE,
+	hasAuthCookieSet,
+} from "../auth/auth-cookie.js";
 import { EmDashConfigurationError } from "../config/errors.js";
 import {
 	createRecorder,
@@ -67,7 +71,6 @@ import {
 } from "../emdash-runtime.js";
 import { setI18nConfig } from "../i18n/config.js";
 import type { Database, Storage } from "../index.js";
-import { matchInternalMediaKey } from "../media/image-endpoint.js";
 import { createPublicMediaUrlResolver } from "../media/url.js";
 import { getLastContentWriteAt } from "../object-cache/index.js";
 import type { SandboxRunnerFactory } from "../plugins/sandbox/types.js";
@@ -738,10 +741,16 @@ function applyBuildValidator(context: APIContext): void {
 
 const UNSHARED_CACHE_CONTROL_RE = /\b(?:private|no-store)\b/i;
 
-function setsCookie(response: Response, cookies: APIContext["cookies"]): boolean {
-	if (response.headers.has("Set-Cookie")) return true;
-	for (const _ of cookies.headers()) return true;
+/** EmDash set an auth cookie through its helper, or the session layer set the session cookie. */
+function setsAuthCookie(cookies: APIContext["cookies"]): boolean {
+	if (hasAuthCookieSet(cookies)) return true;
+	const session = `${sessionCookieName()}=`;
+	for (const header of cookies.headers()) if (header.startsWith(session)) return true;
 	return false;
+}
+
+function isViewerIndependent(context: APIContext, publicPath: string): boolean {
+	return isImageEndpointRequest(context) || publicPath.startsWith("/_emdash/api/media/file/");
 }
 
 /**
@@ -749,14 +758,13 @@ function setsCookie(response: Response, cookies: APIContext["cookies"]): boolean
  * before the route-cache decision, which reads the Cache-Control it sets.
  */
 function withResponseBaseline(context: APIContext, response: Response): Response {
+	const publicPath = stripBasePath(context.url.pathname);
 	applyResponseBaseline(response, {
-		publicPath: stripBasePath(context.url.pathname),
+		publicPath,
 		credentialed: !!context.locals.user,
 		draftAccess: hasDraftAccess(context.locals),
-		setsCookie: !context.isPrerendered && setsCookie(response, context.cookies),
-		viewerIndependent:
-			isImageEndpointRequest(context) &&
-			matchInternalMediaKey(context.url.searchParams.get("href")) !== null,
+		setsAuthCookie: !context.isPrerendered && setsAuthCookie(context.cookies),
+		viewerIndependent: isViewerIndependent(context, publicPath),
 	});
 	return response;
 }

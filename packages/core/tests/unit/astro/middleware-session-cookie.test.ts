@@ -122,7 +122,7 @@ describe("session cookie carried over to its __Host- name", () => {
 			secure: true,
 			httponly: true,
 		});
-		expect(set.get("astro-session")?.attributes.expires).toBeDefined();
+		expect(set.has("astro-session")).toBe(false);
 	});
 });
 

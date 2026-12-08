@@ -80,7 +80,7 @@ if (runtime) {
 	// noindex take effect by default — in the rendered head tags, in the
 	// JSON-LD builders, and in what plugin hooks see — without the
 	// template wiring getSeoMeta().
-	const resolvedPage = await resolveSeoPanelPage(page, siteUrl);
+	const resolvedPage = await resolveSeoPanelPage(page, siteUrl, virtualConfig);
 
 	// Plugin page-metadata contributions and body fragments run in
 	// parallel. Plugin contributions come before site/base contributions.
@@ -107,6 +107,7 @@ if (runtime) {
 	const baseContributions: PageMetadataContribution[] = generateBaseSeoContributions(
 		resolvedPage,
 		defaultOgImage,
+		virtualConfig,
 	);
 
 	// hreflang alternates for translated content entries (#1690). Only
@@ -146,7 +147,7 @@ if (runtime) {
 	fragmentsHtml = renderFragments(fragments, "head");
 } else {
 	// No runtime (EmDash not initialized) — still render base SEO
-	const baseContributions: PageMetadataContribution[] = generateBaseSeoContributions(page);
+	const baseContributions: PageMetadataContribution[] = generateBaseSeoContributions(page, undefined, virtualConfig);
 	const resolved = resolvePageMetadata(baseContributions);
 	jsonLdScripts = resolved.jsonld;
 	metadataHtml = renderPageMetadata(resolved, { includeJsonLd: false });

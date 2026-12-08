@@ -5,10 +5,7 @@
  * is serialized via safeJsonLdSerialize() and never hand-rolled in templates.
  */
 
-// @ts-ignore - virtual module
-import virtualConfig from "virtual:emdash/config";
-
-import { getSiteOrigin } from "../api/site-origin.js";
+import { getSiteOrigin, type SiteUrlConfig } from "../api/site-origin.js";
 import type { PublicPageContext } from "../plugins/types.js";
 
 /**
@@ -37,7 +34,7 @@ export function cleanJsonLd(obj: Record<string, unknown>): Record<string, unknow
  * stable when a theme overrides the public origin. Falls back to the raw
  * canonical or URL only when neither parses as a URL.
  */
-function siteOrigin(page: PublicPageContext): string {
+function siteOrigin(page: PublicPageContext, config?: SiteUrlConfig): string {
 	if (page.siteUrl) {
 		try {
 			return new URL(page.siteUrl).origin;
@@ -45,7 +42,7 @@ function siteOrigin(page: PublicPageContext): string {
 			return page.siteUrl;
 		}
 	}
-	if (URL.canParse(page.url)) return getSiteOrigin(new URL(page.url), virtualConfig);
+	if (URL.canParse(page.url)) return getSiteOrigin(new URL(page.url), config);
 	return page.canonical || page.url;
 }
 
@@ -57,10 +54,12 @@ function siteOrigin(page: PublicPageContext): string {
  * @param defaultOgImage - Optional site-wide fallback image URL, used when
  *   the page has no own OG image. Matches the fallback applied to `og:image`
  *   in `generateBaseSeoContributions`.
+ * @param config - The EmDash config, for its `siteUrl`.
  */
 export function buildBlogPostingJsonLd(
 	page: PublicPageContext,
 	defaultOgImage?: string | null,
+	config?: SiteUrlConfig,
 ): Record<string, unknown> | null {
 	if (page.pageType !== "article" || !page.canonical) return null;
 
@@ -91,7 +90,7 @@ export function buildBlogPostingJsonLd(
 		publisher: siteName
 			? {
 					"@type": "Organization",
-					"@id": `${siteOrigin(page)}/#organization`,
+					"@id": `${siteOrigin(page, config)}/#organization`,
 					name: siteName,
 				}
 			: undefined,
@@ -106,11 +105,14 @@ export function buildBlogPostingJsonLd(
  * Build a WebSite JSON-LD graph from page context.
  * Used for non-article pages (homepage, listing pages, etc.)
  */
-export function buildWebSiteJsonLd(page: PublicPageContext): Record<string, unknown> | null {
+export function buildWebSiteJsonLd(
+	page: PublicPageContext,
+	config?: SiteUrlConfig,
+): Record<string, unknown> | null {
 	const siteName = page.siteName;
 	if (!siteName) return null;
 
-	const siteUrl = siteOrigin(page);
+	const siteUrl = siteOrigin(page, config);
 
 	return cleanJsonLd({
 		"@context": "https://schema.org",

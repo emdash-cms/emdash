@@ -23,9 +23,8 @@ export function _resetEnvCache(): void {
 }
 
 /**
- * The site's canonical origin.
- *
- * @deprecated Use `getSiteOrigin`. Kept for plugins that import it from
+ * The configured origin, else the request's. The same as `getSiteOrigin`
+ * without stored values; auth provider routes import it from
  * `emdash/api/route-utils`.
  */
 export function getPublicOrigin(url: URL, config?: SiteUrlConfig): string {
@@ -77,22 +76,14 @@ export function getEnvAllowedOrigins(): string[] {
 	return parsed;
 }
 
-/**
- * The site root including Astro's base. Keeps the path of a stored **Site URL**
- * when that setting decides the origin.
- */
+/** Public site root including Astro's base, without duplicating a stored base path. */
 export function getPublicSiteUrl(
 	url: URL,
 	config: SiteUrlConfig | undefined,
-	siteUrlSetting: string | undefined,
+	storedUrl: string | undefined,
 	base: string,
 ): string {
-	const origin = getSiteOrigin(url, config, { siteUrlSetting, order: "setting-first" });
-	const root =
-		siteUrlSetting && URL.canParse(siteUrlSetting) && new URL(siteUrlSetting).origin === origin
-			? siteUrlSetting
-			: origin;
-	return withBasePath(root, base);
+	return withBasePath(storedUrl || getSiteOrigin(url, config), base);
 }
 
 /** Astro's base without its trailing slash: `""` at the root, `"/blog"` under a base. */
