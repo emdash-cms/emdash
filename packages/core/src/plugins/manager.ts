@@ -313,12 +313,22 @@ export class PluginManager {
 		id?: string,
 		actor?: ActorInfo,
 		details?: ContentSaveHookDetails,
+		fieldSlugs?: ReadonlySet<string>,
 	): Promise<{
 		content: Record<string, unknown>;
+		slug?: string;
 		results: HookResult<Record<string, unknown>>[];
 	}> {
 		this.ensureInitialized();
-		return this.hookPipeline!.runContentBeforeSave(content, collection, isNew, id, actor, details);
+		return this.hookPipeline!.runContentBeforeSave(
+			content,
+			collection,
+			isNew,
+			id,
+			actor,
+			details,
+			fieldSlugs,
+		);
 	}
 
 	/**

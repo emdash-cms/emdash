@@ -4637,6 +4637,7 @@ export class EmDashRuntime {
 
 		// Run beforeSave hooks (trusted plugins)
 		let processedData = body.data;
+		let hookSlug: string | undefined;
 		if (!options.skipSaveHooks && this.hooks.hasHooks("content:beforeSave")) {
 			const hookData = collectionInfo
 				? await inferBlockTypes(collectionInfo, body.data, () =>
@@ -4651,8 +4652,10 @@ export class EmDashRuntime {
 					undefined,
 					actor,
 					saveHookDetails,
+					collectionInfo ? new Set(collectionInfo.fields.map((field) => field.slug)) : undefined,
 				);
 				processedData = hookResult.content;
+				hookSlug = hookResult.slug;
 			} catch (error) {
 				return beforeSaveFailure(error);
 			}
@@ -4727,6 +4730,7 @@ export class EmDashRuntime {
 		} = body;
 		const result = await handleContentCreate(this.db, collection, {
 			...contentBody,
+			...(hookSlug === undefined ? {} : { slug: hookSlug }),
 			data: processedData,
 			locale,
 			authorId: body.authorId,
@@ -4930,8 +4934,10 @@ export class EmDashRuntime {
 						resolvedItem?.locale
 							? { ...saveHookEditors, locale: resolvedItem.locale }
 							: saveHookEditors,
+						collectionInfo ? knownFieldSlugs : undefined,
 					);
 					processedData = hookResult.content;
+					if (hookResult.slug !== undefined) bodyWithoutRev.slug = hookResult.slug;
 				} catch (error) {
 					return beforeSaveFailure(error);
 				}
