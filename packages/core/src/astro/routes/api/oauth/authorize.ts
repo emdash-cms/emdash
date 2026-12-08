@@ -32,7 +32,7 @@ import {
 } from "#api/oauth-approve-guard.js";
 import { withBase } from "#api/public-url.js";
 import { BodyTooLargeError, readRequestFormData } from "#api/request-body.js";
-import { getSiteOrigin, resolveSiteOrigin } from "#api/site-origin.js";
+import { getBrowserOrigin, getSiteOrigin } from "#api/site-origin.js";
 import { isValidScope } from "#auth/api-tokens.js";
 
 export const prerender = false;
@@ -223,7 +223,7 @@ export const POST: APIRoute = async ({ request, locals, session }) => {
 	// Only the consent page this route rendered may submit the form. A form
 	// cannot send X-EmDash-Request, so its Origin header is checked instead.
 	const requestUrl = new URL(request.url);
-	if (!isSameOriginFormPost(request, requestUrl, resolveSiteOrigin({ config: emdash.config }))) {
+	if (!isSameOriginFormPost(request, requestUrl, getBrowserOrigin(requestUrl, emdash.config))) {
 		return new Response(renderErrorPage("Cross-origin request blocked."), {
 			status: 403,
 			headers: { "Content-Type": "text/html; charset=utf-8" },

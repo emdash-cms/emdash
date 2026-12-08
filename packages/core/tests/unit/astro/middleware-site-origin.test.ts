@@ -109,3 +109,60 @@ describe("auth middleware site origin", () => {
 		expect(new URL(url!).origin).toBe(OTHER_HOST);
 	});
 });
+
+const THIRD_PARTY = "https://elsewhere.example.org";
+
+describe("auth middleware Origin check", () => {
+	beforeEach(() => _forgetSiteUrlSetting());
+	afterEach(() => _forgetSiteUrlSetting());
+
+	const routes = [
+		{ name: "public API route", pathname: "/_emdash/api/auth/login" },
+		{ name: "plugin route", pathname: "/_emdash/api/plugins/example/action" },
+	];
+
+	describe.each([
+		{
+			name: "no known origin",
+			siteUrl: undefined,
+			remembered: undefined,
+			accepted: [OTHER_HOST],
+			refused: [CANONICAL, THIRD_PARTY],
+		},
+		{
+			name: "a configured siteUrl on another host",
+			siteUrl: CANONICAL,
+			remembered: undefined,
+			accepted: [OTHER_HOST, CANONICAL],
+			refused: [THIRD_PARTY],
+		},
+		{
+			name: "a stored Site URL on another host",
+			siteUrl: undefined,
+			remembered: CANONICAL,
+			accepted: [OTHER_HOST],
+			refused: [CANONICAL, THIRD_PARTY],
+		},
+	])("on a site with $name", ({ siteUrl, remembered, accepted, refused }) => {
+		describe.each(routes)("$name", ({ pathname }) => {
+			const send = (origin: string) => {
+				if (remembered) rememberSiteUrlSetting(remembered);
+				return run(
+					pathname,
+					{ method: "POST", headers: { Origin: origin, "Content-Type": "application/json" } },
+					siteUrl,
+				);
+			};
+
+			it.each(accepted)("accepts Origin %s", async (origin) => {
+				expect((await send(origin)).status).not.toBe(403);
+			});
+
+			it.each(refused)("refuses Origin %s", async (origin) => {
+				const response = await send(origin);
+				expect(response.status).toBe(403);
+				expect(await response.json()).toMatchObject({ error: { code: "CSRF_REJECTED" } });
+			});
+		});
+	});
+});

@@ -14,15 +14,11 @@
  * the class of XSS bugs where templates hand-rolled JSON-LD serialization.
  */
 
-// @ts-ignore - virtual module
-import virtualConfig from "virtual:emdash/config";
-
 import type { ContentSeo } from "../database/repositories/types.js";
 import type { PageMetadataContribution, PublicPageContext } from "../plugins/types.js";
 import { buildSeoImageUrl, resolveSeoCanonicalUrl } from "../seo/media-url.js";
 import { getSiteSettings } from "../settings/index.js";
 import type { SeoSettings } from "../settings/types.js";
-import { resolvePageSiteOrigin } from "./absolute-url.js";
 import { buildBlogPostingJsonLd, buildWebSiteJsonLd } from "./jsonld.js";
 import { peekSeoPanel } from "./seo-panel.js";
 
@@ -178,11 +174,9 @@ export async function resolveSeoPanelPage(
 	if (!seo) return page;
 	const resolvedSiteUrl =
 		siteUrl ||
-		resolvePageSiteOrigin(page, {
-			config: virtualConfig,
-			siteUrlSetting: (await getSiteSettings()).url,
-		}) ||
-		"";
+		page.siteUrl ||
+		(await getSiteSettings()).url ||
+		(URL.canParse(page.url) ? new URL(page.url).origin : "");
 	return applySeoPanelToPageContext(page, seo, { siteUrl: resolvedSiteUrl });
 }
 
