@@ -235,6 +235,8 @@ export function AddMenuItemsDialog({
 	const [customLink, setCustomLink] = React.useState<MenuLink>({ kind: "url", url: "" });
 	const [customSubmitted, setCustomSubmitted] = React.useState(false);
 	const customCounter = React.useRef(0);
+	/** Remounts the Link field for each new link, so a Change on the last one doesn't carry over. */
+	const [linkSession, setLinkSession] = React.useState(0);
 	const [focusOnOpen, setFocusOnOpen] = React.useState(focusesFieldOnOpen);
 	const labelRef = React.useRef<HTMLInputElement>(null);
 	const customFormRef = React.useRef<HTMLFormElement>(null);
@@ -371,6 +373,7 @@ export function AddMenuItemsDialog({
 		const link = customLink;
 		setCustomLabel("");
 		setCustomLink({ kind: "url", url: "" });
+		setLinkSession((session) => session + 1);
 		setCustomSubmitted(false);
 		const key = `${sourceKind}:${customCounter.current}`;
 		if (sourceKind !== "custom") return { key, title: label, input: { type: "custom", label } };
@@ -546,6 +549,7 @@ export function AddMenuItemsDialog({
 										/>
 										{sourceKind === "custom" && (
 											<LinkField
+												key={linkSession}
 												label={t`Link`}
 												link={customLink}
 												onChange={(link) => {

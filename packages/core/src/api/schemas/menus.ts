@@ -73,7 +73,19 @@ export const updateMenuItemBody = z
 	.strict()
 	.superRefine((body, ctx) => {
 		// An entry, term or listing page item without its reference would vanish from the site.
-		if (body.type === undefined || body.type === "custom") return;
+		if (body.type === undefined) {
+			for (const field of ["referenceCollection", "referenceId"] as const) {
+				if (body[field] !== undefined) {
+					ctx.addIssue({
+						code: "custom",
+						path: ["type"],
+						message: `type is required when ${field} is sent`,
+					});
+				}
+			}
+			return;
+		}
+		if (body.type === "custom") return;
 		const field = body.type === "collection" ? "referenceCollection" : "referenceId";
 		if (!body[field]) {
 			ctx.addIssue({

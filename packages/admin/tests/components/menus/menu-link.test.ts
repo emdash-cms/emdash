@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { matchPattern, sitePath } from "../../../src/components/menus/menu-link";
+import { decodePath, matchPattern, sitePath } from "../../../src/components/menus/menu-link";
 
 const ORIGIN = "https://example.com";
 
@@ -45,5 +45,16 @@ describe("matchPattern", () => {
 		expect(matchPattern("/docsXv2/setup", "docs", "/docs.v2/{slug}")).toBeNull();
 		expect(matchPattern("/posts/%C3%BCber", "posts", undefined)).toEqual({ slug: "über" });
 		expect(matchPattern("/posts/%E0%A4%A", "posts", undefined)).toBeNull();
+	});
+});
+
+describe("decodePath", () => {
+	it("decodes each segment but keeps an encoded slash from splitting one", () => {
+		expect(decodePath("/posts/%C3%BCber")).toBe("/posts/über");
+		expect(decodePath("/posts/über")).toBe("/posts/über");
+		expect(decodePath("/posts/a%2Fb")).toBe("/posts/a%2Fb");
+		expect(decodePath("/posts/a%2Fb")).not.toBe(decodePath("/posts/a/b"));
+		expect(decodePath("/posts/100%25-off")).toBe("/posts/100%-off");
+		expect(decodePath("/posts/100%-off")).toBe("/posts/100%-off");
 	});
 });

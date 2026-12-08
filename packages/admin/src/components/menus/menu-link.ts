@@ -91,6 +91,24 @@ export function sitePath(url: string, origin: string): string | null {
 }
 
 /**
+ * A path with each segment percent-decoded, so `/posts/%C3%BCber` pasted from
+ * the browser compares equal to `/posts/über`. A decoded slash is encoded
+ * again, so an encoded slash never stands in for a segment break.
+ */
+export function decodePath(path: string): string {
+	return path
+		.split("/")
+		.map((segment) => {
+			try {
+				return decodeURIComponent(segment).replaceAll("/", "%2F");
+			} catch {
+				return segment;
+			}
+		})
+		.join("/");
+}
+
+/**
  * Reads the slug or id back out of a path built from a collection's URL
  * pattern, or `/{collection}/{slug}` when it has none. Date tokens match any
  * segment, since the entry they came from isn't known yet.

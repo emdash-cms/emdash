@@ -120,6 +120,12 @@ describe("menu schemas", () => {
 			).toBe(true);
 			expect(updateMenuItemBody.safeParse({ type: "custom", customUrl: "/x" }).success).toBe(true);
 		});
+
+		it("refuses a reference change without the type it belongs to", () => {
+			expect(updateMenuItemBody.safeParse({ referenceId: null }).success).toBe(false);
+			expect(updateMenuItemBody.safeParse({ referenceCollection: "posts" }).success).toBe(false);
+			expect(updateMenuItemBody.safeParse({ customUrl: "/x", label: "X" }).success).toBe(true);
+		});
 	});
 });
 

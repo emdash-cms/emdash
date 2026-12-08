@@ -22,7 +22,13 @@ import {
 	useManifest,
 	useTaxonomyDefs,
 } from "./menu-item-target.js";
-import { contentItemType, type LinkTarget, matchPattern, sitePath } from "./menu-link.js";
+import {
+	contentItemType,
+	decodePath,
+	type LinkTarget,
+	matchPattern,
+	sitePath,
+} from "./menu-link.js";
 
 /** Something on the site a typed link could point at instead. */
 export interface LinkSuggestion {
@@ -198,7 +204,9 @@ async function redirectDestination(path: string, origin: string): Promise<string
 		const { items } = await fetchRedirects({ search: path, limit: 100 });
 		const redirect = items.find(
 			(candidate) =>
-				candidate.enabled && !candidate.isPattern && sitePath(candidate.source, origin) === path,
+				candidate.enabled &&
+				!candidate.isPattern &&
+				decodePath(sitePath(candidate.source, origin) ?? "") === decodePath(path),
 		);
 		return redirect ? sitePath(redirect.destination, origin) : null;
 	} catch {
@@ -229,6 +237,7 @@ async function findOnSite(
 	const withoutPrefix = (candidate: string) =>
 		prefix && candidate.startsWith(`${prefix}/`) ? candidate.slice(prefix.length) : candidate;
 	const paths = [...new Set([path, withoutPrefix(path)])];
+	const decodedPaths = new Set(paths.map(decodePath));
 	const collections = visibleCollections(manifest);
 
 	for (const candidate of paths) {
@@ -265,7 +274,9 @@ async function findOnSite(
 			try {
 				const entry = await fetchContent(collection, encodeURIComponent(identifier), { locale });
 				const linked = sitePath(entryPath(collection, entry, manifest) ?? "", origin);
-				return linked && paths.includes(withoutPrefix(linked)) ? { collection, entry } : null;
+				return linked && decodedPaths.has(decodePath(withoutPrefix(linked)))
+					? { collection, entry }
+					: null;
 			} catch {
 				return null;
 			}
