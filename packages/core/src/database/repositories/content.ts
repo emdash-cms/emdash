@@ -3,6 +3,7 @@ import { ulid } from "ulidx";
 
 import type { ContentFieldFilterValue, ContentFieldFilters } from "../../content-list-query.js";
 import { keepKnownFields, staleStoredKeys } from "../../content/known-fields.js";
+import { readStagedSlug } from "../../content/staged-slug.js";
 import { normalizeExplicitDatetime } from "../../datetime-normalization.js";
 import { getLocaleCandidates } from "../../i18n/config.js";
 import {
@@ -2846,13 +2847,17 @@ export class ContentRepository {
 			const writableFieldSlugs = await this.datetimes.writableFieldSlugs(type);
 			const revisionData = keepKnownFields(revision.data, writableFieldSlugs);
 
-			const stagedSlug = typeof revision.data._slug === "string" ? revision.data._slug : null;
-			const intendedSlug = stagedSlug ?? existing.slug;
+			const stagedSlug = readStagedSlug(revision.data);
+			const intendedSlug = stagedSlug !== undefined ? stagedSlug : existing.slug;
 			if (requireSlug && !intendedSlug?.trim()) {
 				throw new EmDashValidationError("Cannot publish routable content without a slug");
 			}
 			const intendedPublishedAt = requestedPublishedAt ?? currentPublishedAt ?? now;
-			if (stagedSlug !== null && stagedSlug !== existing.slug && existing.locale !== null) {
+			if (
+				typeof stagedSlug === "string" &&
+				stagedSlug !== existing.slug &&
+				existing.locale !== null
+			) {
 				const conflict = await this.findBySlugIncludingTrashed(type, stagedSlug, existing.locale);
 				if (conflict && conflict.id !== id) {
 					throw new EmDashValidationError(
@@ -2864,7 +2869,7 @@ export class ContentRepository {
 			}
 
 			const assignments: ReturnType<typeof sql>[] = [];
-			if (stagedSlug !== null) assignments.push(sql`slug = ${stagedSlug}`);
+			if (stagedSlug !== undefined) assignments.push(sql`slug = ${stagedSlug}`);
 			for (const [key, value] of Object.entries(revisionData)) {
 				if (SYSTEM_COLUMNS.has(key) || key.startsWith("_")) continue;
 				validateIdentifier(key, "content field name");

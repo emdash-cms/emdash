@@ -9,6 +9,7 @@ import type { Kysely } from "kysely";
 import type { z } from "zod";
 
 import type { EmDashHandlers, HandlerResponse } from "../astro/types.js";
+import { readStagedSlug } from "../content/staged-slug.js";
 import { ContentRepository } from "../database/repositories/content.js";
 import { RevisionRepository } from "../database/repositories/revision.js";
 import type { ContentItem } from "../database/repositories/types.js";
@@ -153,12 +154,13 @@ export function overlayDraft(
 	draft: Record<string, unknown> | null | undefined,
 ): Omit<ContentWrite, "rev"> {
 	if (!draft) return { data: { ...live.data }, slug: live.slug };
+	const stagedSlug = readStagedSlug(draft);
 	return {
 		data: {
 			...live.data,
 			...Object.fromEntries(Object.entries(draft).filter(([key]) => !key.startsWith("_"))),
 		},
-		slug: typeof draft._slug === "string" ? draft._slug : live.slug,
+		slug: stagedSlug !== undefined ? stagedSlug : live.slug,
 	};
 }
 

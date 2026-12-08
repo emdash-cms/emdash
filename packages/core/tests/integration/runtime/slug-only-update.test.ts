@@ -27,6 +27,7 @@ describeEachDialect("slug-only content updates", (dialect) => {
 	let rejectSave: boolean;
 	let rejectPublish: boolean;
 	let publishCalls: number;
+	let publishedSlugs: unknown[];
 
 	beforeEach(async () => {
 		ctx = await setupForDialectWithCollections(dialect);
@@ -39,6 +40,7 @@ describeEachDialect("slug-only content updates", (dialect) => {
 		rejectSave = false;
 		rejectPublish = false;
 		publishCalls = 0;
+		publishedSlugs = [];
 		runtime = createTestRuntime(ctx.db, {
 			plugins: [
 				definePlugin({
@@ -50,8 +52,9 @@ describeEachDialect("slug-only content updates", (dialect) => {
 							saveEvents.push(event);
 							if (rejectSave) throw new ContentSaveRejectedError("Save refused");
 						},
-						"content:beforePublish": async () => {
+						"content:beforePublish": async (event) => {
 							publishCalls++;
+							publishedSlugs.push(event.content.slug);
 							if (rejectPublish) return { cancel: true, reason: "Publish refused" };
 						},
 					},
@@ -198,6 +201,61 @@ describeEachDialect("slug-only content updates", (dialect) => {
 			source: "/posts/plain-post",
 			destination: "/posts/plain-moved",
 		});
+	});
+
+	it.each([{ slug: null }, { slug: null, data: { title: "Draft title" } }])(
+		"clears a non-routable entry's slug only on publish: %j",
+		async (body) => {
+			await new SchemaRegistry(ctx.db).updateCollection("post", { routable: false });
+			const id = await published();
+			const before = await state("post", id);
+
+			const response = await put("post", id, body);
+
+			expect(response.status).toBe(200);
+			const staged = await state("post", id);
+			expect(staged.item).toMatchObject({
+				slug: "live-post",
+				liveRevisionId: before.item?.liveRevisionId,
+			});
+			expect(JSON.parse(staged.revisions.at(-1)!.data)).toMatchObject({ _slug: null });
+			expect(staged.redirects).toHaveLength(0);
+			const draft = await runtime.handleContentGet("post", id, undefined, undefined, {
+				includeStagedSlug: true,
+			});
+			expect(draft).toMatchObject({ success: true, data: { item: { slug: null } } });
+			const saved = await runtime.handleContentUpdate("post", id, { slug: null });
+			expect(saved).toMatchObject({ success: true, saved: { slug: null } });
+
+			expect((await runtime.handleContentPublish("post", id)).success).toBe(true);
+			expect(publishedSlugs.at(-1)).toBeNull();
+			const after = await state("post", id);
+			expect(after.item).toMatchObject({ slug: null, draftRevisionId: null });
+			expect(after.redirects).toHaveLength(0);
+		},
+	);
+
+	it("refuses to publish a cleared slug on a routable entry", async () => {
+		const id = await published();
+		expect((await put("post", id, { slug: null })).status).toBe(200);
+		const before = await state("post", id);
+		const result = await runtime.handleContentPublish("post", id);
+		expect(result).toMatchObject({ success: false, error: { code: "VALIDATION_ERROR" } });
+		expect(publishedSlugs.at(-1)).toBeNull();
+		expect(await state("post", id)).toEqual(before);
+	});
+
+	it("still clears a non-routable entry's slug without revisions", async () => {
+		await new SchemaRegistry(ctx.db).updateCollection("post", {
+			supports: [],
+			routable: false,
+		});
+		const id = await published();
+		const response = await put("post", id, { slug: null });
+		expect(response.status).toBe(200);
+		const after = await state("post", id);
+		expect(after.item).toMatchObject({ slug: null, draftRevisionId: null });
+		expect(after.redirects).toHaveLength(0);
 	});
 
 	it("does not create a draft for a no-op slug save", async () => {

@@ -64,6 +64,7 @@ import { lookupContentAuthor, sendCommentNotification } from "./comments/notific
 import type { ContentFieldFilters } from "./content-list-query.js";
 import { findUnsupportedPortableTextMarks } from "./content/converters/mark-safety.js";
 import { keepKnownFields, staleStoredKeys } from "./content/known-fields.js";
+import { readStagedSlug } from "./content/staged-slug.js";
 import { isSqlite } from "./database/dialect-helpers.js";
 import { kyselyLogOption } from "./database/instrumentation.js";
 import {
@@ -4524,6 +4525,7 @@ export class EmDashRuntime {
 			// `r.data` was narrowed to `{ item?: ... }` at the top of this
 			// method; spread its other keys (e.g. `_rev`) alongside the
 			// hydrated item without going back through `unknown`.
+			const stagedSlug = readStagedSlug(revision.data);
 			return {
 				...result,
 				// eslint-disable-next-line typescript/no-unsafe-type-assertion -- shape preserved; result has been narrowed to the {success,data:{item}} envelope
@@ -4531,9 +4533,7 @@ export class EmDashRuntime {
 					...r.data,
 					item: {
 						...item,
-						...(options.includeStagedSlug && typeof revision.data._slug === "string"
-							? { slug: revision.data._slug }
-							: {}),
+						...(options.includeStagedSlug && stagedSlug !== undefined ? { slug: stagedSlug } : {}),
 						data: mergedData,
 						liveData,
 					},
