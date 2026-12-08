@@ -25,6 +25,7 @@ import { Warning } from "@phosphor-icons/react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
+import { apiPath, tryPath } from "../api-path.js";
 import { ApiResponseError, fetchManifest } from "../lib/api/client.js";
 import { useCurrentUser } from "../lib/api/current-user.js";
 import {
@@ -994,7 +995,7 @@ function spdxLicenseHref(license: string): string | null {
 	const id = license.trim();
 	if (!SPDX_SINGLE_ID_RE.test(id)) return null;
 	if (id.toLowerCase() === "proprietary") return null;
-	return `https://spdx.org/licenses/${id}.html`;
+	return tryPath(() => apiPath`https://spdx.org/licenses/${id}.html`) ?? null;
 }
 
 function LicenseBadge({ license }: { license: string }) {
