@@ -15,200 +15,36 @@
  * - content lifecycle: create, read, update, soft-delete
  */
 
-import { Kysely, SqliteDialect, sql } from "kysely";
+import type { Kysely } from "kysely";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import { NodeSqliteCompatDatabase as Database } from "../../core/src/db/node-sqlite-compat.js";
+import { SchemaRegistry } from "../../core/src/schema/registry.js";
+import { createSandboxTestRuntime } from "../../core/tests/utils/sandbox-runtime.js";
+import { setupTestDatabase, teardownTestDatabase } from "../../core/tests/utils/test-db.js";
 import { createBridgeHandler } from "../src/sandbox/bridge-handler.js";
 
-/**
- * Create a test database with the minimum schema needed for plugin operations.
- * Matches the real migration schema (001_initial + 004_plugins).
- */
-function createTestDb() {
-	const sqlite = new Database(":memory:");
-	const db = new Kysely<any>({
-		dialect: new SqliteDialect({ database: sqlite }),
+async function createPostsCollection(db: Kysely<any>, supports: string[] = []) {
+	const registry = new SchemaRegistry(db);
+	await registry.createCollection({
+		slug: "posts",
+		label: "Posts",
+		labelSingular: "Post",
+		supports: supports as never,
 	});
-	return { db, sqlite };
-}
-
-async function runMigrations(db: Kysely<any>) {
-	await db.schema
-		.createTable("_emdash_collections")
-		.addColumn("id", "text", (col) => col.primaryKey())
-		.addColumn("slug", "text", (col) => col.notNull().unique())
-		.addColumn("supports", "text")
-		.execute();
-	await db.schema
-		.createTable("_emdash_fields")
-		.addColumn("collection_id", "text", (col) => col.notNull())
-		.addColumn("slug", "text", (col) => col.notNull())
-		.addColumn("type", "text", (col) => col.notNull())
-		.addColumn("validation", "text")
-		.addColumn("indexed", "integer", (col) => col.notNull().defaultTo(0))
-		.addColumn("translatable", "integer", (col) => col.notNull().defaultTo(1))
-		.execute();
-	await db.schema
-		.createTable("options")
-		.addColumn("name", "text", (col) => col.primaryKey())
-		.addColumn("value", "text", (col) => col.notNull())
-		.addColumn("revision", "text", (col) => col.notNull().defaultTo("0"))
-		.execute();
-
-	await db.schema
-		.createTable("revisions")
-		.addColumn("id", "text", (col) => col.primaryKey())
-		.addColumn("collection", "text", (col) => col.notNull())
-		.addColumn("entry_id", "text", (col) => col.notNull())
-		.addColumn("data", "text", (col) => col.notNull())
-		.addColumn("author_id", "text")
-		.addColumn("created_at", "text", (col) => col.notNull().defaultTo(sql`(datetime('now'))`))
-		.addColumn("kind", "text")
-		.addColumn("edited_by", "text")
-		.execute();
-
-	await db.schema
-		.createTable("_emdash_revision_prune_queue")
-		.addColumn("collection", "text", (col) => col.notNull())
-		.addColumn("entry_id", "text", (col) => col.notNull())
-		.addColumn("revision_id", "text", (col) => col.notNull())
-		.addPrimaryKeyConstraint("pk_revision_prune_queue", ["collection", "entry_id"])
-		.execute();
-
-	// Plugin storage (migration 004)
-	await db.schema
-		.createTable("_plugin_storage")
-		.addColumn("plugin_id", "text", (col) => col.notNull())
-		.addColumn("collection", "text", (col) => col.notNull())
-		.addColumn("id", "text", (col) => col.notNull())
-		.addColumn("data", "text", (col) => col.notNull())
-		.addColumn("revision", "text", (col) => col.notNull().defaultTo("0"))
-		.addColumn("created_at", "text", (col) => col.notNull())
-		.addColumn("updated_at", "text", (col) => col.notNull())
-		.addPrimaryKeyConstraint("pk_plugin_storage", ["plugin_id", "collection", "id"])
-		.execute();
-
-	// Users (migration 001)
-	await db.schema
-		.createTable("users")
-		.addColumn("id", "text", (col) => col.primaryKey())
-		.addColumn("email", "text", (col) => col.notNull())
-		.addColumn("name", "text")
-		.addColumn("role", "integer", (col) => col.notNull())
-		.addColumn("created_at", "text", (col) => col.notNull())
-		.execute();
-
-	// Media (migration 001)
-	await db.schema
-		.createTable("media")
-		.addColumn("id", "text", (col) => col.primaryKey())
-		.addColumn("filename", "text", (col) => col.notNull())
-		.addColumn("mime_type", "text", (col) => col.notNull())
-		.addColumn("size", "integer")
-		.addColumn("storage_key", "text", (col) => col.notNull())
-		.addColumn("status", "text", (col) => col.notNull().defaultTo("pending"))
-		.addColumn("created_at", "text", (col) => col.notNull())
-		.execute();
-
-	await db.schema
-		.createTable("_emdash_redirects")
-		.addColumn("id", "text", (col) => col.primaryKey())
-		.addColumn("source", "text", (col) => col.notNull())
-		.addColumn("destination", "text", (col) => col.notNull())
-		.addColumn("type", "integer", (col) => col.notNull())
-		.addColumn("is_pattern", "integer", (col) => col.notNull())
-		.addColumn("enabled", "integer", (col) => col.notNull())
-		.addColumn("hits", "integer", (col) => col.notNull())
-		.addColumn("last_hit_at", "text")
-		.addColumn("group_name", "text")
-		.addColumn("auto", "integer", (col) => col.notNull())
-		.addColumn("config_revision", "text", (col) => col.notNull())
-		.addColumn("source_guard", "integer", (col) => col.notNull())
-		.addColumn("write_generation", "integer", (col) => col.notNull())
-		.addColumn("created_at", "text", (col) => col.notNull())
-		.addColumn("updated_at", "text", (col) => col.notNull())
-		.execute();
-	await sql`
-		CREATE UNIQUE INDEX idx_redirects_managed_source
-		ON _emdash_redirects (source)
-		WHERE source_guard = 1
-	`.execute(db);
-	await db.schema
-		.createTable("_emdash_redirect_write_lock")
-		.addColumn("id", "integer", (col) => col.primaryKey())
-		.addColumn("token", "text", (col) => col.notNull())
-		.addColumn("expires_at", "integer", (col) => col.notNull())
-		.addColumn("generation", "integer", (col) => col.notNull())
-		.execute();
-	await db
-		.insertInto("_emdash_redirect_write_lock" as any)
-		.values({ id: 1, token: "", expires_at: 0, generation: 0 })
-		.execute();
-
-	// Content table for posts (created by SchemaRegistry in real code)
-	await db.schema
-		.createTable("ec_posts")
-		.addColumn("id", "text", (col) => col.primaryKey())
-		.addColumn("slug", "text")
-		.addColumn("status", "text", (col) => col.notNull().defaultTo("draft"))
-		.addColumn("author_id", "text")
-		.addColumn("primary_byline_id", "text")
-		.addColumn("created_at", "text", (col) => col.notNull())
-		.addColumn("updated_at", "text", (col) => col.notNull())
-		.addColumn("published_at", "text")
-		.addColumn("scheduled_at", "text")
-		.addColumn("deleted_at", "text")
-		.addColumn("version", "integer", (col) => col.notNull().defaultTo(1))
-		.addColumn("live_revision_id", "text")
-		.addColumn("draft_revision_id", "text")
-		.addColumn("locale", "text", (col) => col.notNull().defaultTo("en"))
-		.addColumn("translation_group", "text")
-		.addColumn("title", "text")
-		.addColumn("body", "text")
-		.execute();
-
-	await db
-		.insertInto("_emdash_collections" as any)
-		.values({ id: "posts", slug: "posts", supports: "[]" })
-		.execute();
-	await db
-		.insertInto("_emdash_fields" as any)
-		.values([
-			{
-				collection_id: "posts",
-				slug: "title",
-				type: "string",
-				validation: null,
-				indexed: 0,
-				translatable: 1,
-			},
-			{
-				collection_id: "posts",
-				slug: "body",
-				type: "text",
-				validation: null,
-				indexed: 0,
-				translatable: 1,
-			},
-		])
-		.execute();
+	await registry.createField("posts", { slug: "title", label: "Title", type: "string" });
+	await registry.createField("posts", { slug: "body", label: "Body", type: "text" });
 }
 
 describe("Plugin integration: sandboxed-test plugin operations", () => {
 	let db: Kysely<any>;
-	let sqlite: Database;
 
 	beforeEach(async () => {
-		const ctx = createTestDb();
-		db = ctx.db;
-		sqlite = ctx.sqlite;
-		await runMigrations(db);
+		db = await setupTestDatabase();
+		await createPostsCollection(db);
 	});
 
 	afterEach(async () => {
-		await db.destroy();
-		sqlite.close();
+		await teardownTestDatabase(db);
 	});
 
 	/**
@@ -410,8 +246,7 @@ describe("Plugin integration: sandboxed-test plugin operations", () => {
 
 	describe("content lifecycle (requires read:content + write:content)", () => {
 		function makeWriteHandler(i18nConfig?: { defaultLocale: string; locales: string[] } | null) {
-			// Bridge enforces capabilities strictly: write:content does NOT
-			// imply read:content. Plugins that need both must declare both.
+			const { contentCreate, contentActions } = createSandboxTestRuntime(db);
 			return createBridgeHandler({
 				pluginId: "sandboxed-test",
 				version: "0.0.1",
@@ -421,6 +256,8 @@ describe("Plugin integration: sandboxed-test plugin operations", () => {
 				i18nConfig,
 				db,
 				emailSend: () => null,
+				contentCreate,
+				contentActions: () => contentActions,
 			});
 		}
 
@@ -430,7 +267,7 @@ describe("Plugin integration: sandboxed-test plugin operations", () => {
 			// Create
 			const createResult = await call(handler, "content/create", {
 				collection: "posts",
-				data: { title: "New Post", body: "Content here", slug: "new-post", status: "draft" },
+				data: { title: "New Post", body: "Content here" },
 			});
 			expect(createResult.error).toBeUndefined();
 			const created = createResult.result as {
@@ -445,7 +282,7 @@ describe("Plugin integration: sandboxed-test plugin operations", () => {
 			expect(created.type).toBe("posts");
 			expect(created.data.title).toBe("New Post");
 			expect(created.locale).toBe("en");
-			expect(created).toMatchObject({ slug: "new-post", status: "draft", publishedAt: null });
+			expect(created).toMatchObject({ status: "draft", publishedAt: null });
 			expect(created.id).toBeTruthy();
 			await expect(
 				db
@@ -473,7 +310,7 @@ describe("Plugin integration: sandboxed-test plugin operations", () => {
 			const updateResult = await call(handler, "content/update", {
 				collection: "posts",
 				id: created.id,
-				data: { title: "Updated Post" },
+				data: { title: "Updated Post", slug: "new-post" },
 			});
 			expect(updateResult.error).toBeUndefined();
 			const updated = updateResult.result as {
@@ -668,20 +505,10 @@ describe("Plugin integration: sandboxed-test plugin operations", () => {
 	});
 
 	it("content writes include the implied content read authority", async () => {
-		await db.schema
-			.createTable("ec_pages")
-			.addColumn("id", "text", (col) => col.primaryKey())
-			.addColumn("slug", "text")
-			.addColumn("status", "text", (col) => col.notNull().defaultTo("draft"))
-			.addColumn("author_id", "text")
-			.addColumn("created_at", "text", (col) => col.notNull())
-			.addColumn("updated_at", "text", (col) => col.notNull())
-			.addColumn("deleted_at", "text")
-			.addColumn("version", "integer", (col) => col.notNull().defaultTo(1))
-			.addColumn("locale", "text", (col) => col.notNull().defaultTo("en"))
-			.addColumn("translation_group", "text")
-			.addColumn("title", "text")
-			.execute();
+		const registry = new SchemaRegistry(db);
+		await registry.createCollection({ slug: "pages", label: "Pages", labelSingular: "Page" });
+		await registry.createField("pages", { slug: "title", label: "Title", type: "string" });
+		const { contentCreate, contentActions } = createSandboxTestRuntime(db);
 
 		const writeOnlyHandler = createBridgeHandler({
 			pluginId: "write-only-plugin",
@@ -691,6 +518,8 @@ describe("Plugin integration: sandboxed-test plugin operations", () => {
 			storageCollections: [],
 			db,
 			emailSend: () => null,
+			contentCreate,
+			contentActions: () => contentActions,
 		});
 
 		const getResult = await call(writeOnlyHandler, "content/get", {
