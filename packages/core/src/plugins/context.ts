@@ -1181,11 +1181,17 @@ function tryParsePluginHttpTarget(url: string): URL | null {
 }
 
 async function validatePluginHttpTarget(pluginId: string, url: string): Promise<URL> {
+	const target = tryParsePluginHttpTarget(url);
+	// RFC 6761 reserves .localhost and its subdomains for loopback.
+	if (target && stripTrailingDots(target.hostname.toLowerCase()).endsWith(".localhost")) {
+		throw new Error(
+			`Plugin "${pluginId}": blocked fetch to "${target.hostname}": URLs targeting internal hosts are not allowed`,
+		);
+	}
 	try {
 		return await resolveAndValidateExternalUrl(url);
 	} catch (error) {
 		const message = error instanceof SsrfError ? error.message : "SSRF validation failed";
-		const target = tryParsePluginHttpTarget(url);
 		throw new Error(
 			`Plugin "${pluginId}": blocked fetch to "${target ? target.hostname : "invalid URL"}": ${message}`,
 			{ cause: error },

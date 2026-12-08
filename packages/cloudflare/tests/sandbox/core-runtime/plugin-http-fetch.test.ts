@@ -79,7 +79,10 @@ const viaPluginBridge: Transport = async (url, init, options) => {
 			} as never,
 			{ DB: {} } as never,
 		);
-		return await bridge.httpFetch(url, bridgeInit as RequestInit | undefined);
+		return (await bridge.httpFetch(
+			url,
+			bridgeInit as RequestInit | undefined,
+		)) as PluginHttpResponseWire;
 	} finally {
 		setHttpFetchCallback(HTTP_KEY, null);
 	}
@@ -152,12 +155,19 @@ function initOfFetchCall(
 	return fetchImpl.mock.calls[index]?.[1];
 }
 
-/** Answers DNS-over-HTTPS lookups with a public address for every name. */
+const PRIVATE_HOST = "internal.example.com";
+
+/**
+ * Answers DNS-over-HTTPS lookups with a public address for every name except
+ * {@link PRIVATE_HOST}, which resolves to a private address.
+ */
 const publicDnsResolver = vi.fn(async (input: RequestInfo | URL) => {
-	const type = new URL(input instanceof Request ? input.url : input).searchParams.get("type");
+	const query = new URL(input instanceof Request ? input.url : input).searchParams;
+	const type = query.get("type");
+	const address = query.get("name") === PRIVATE_HOST ? "10.0.0.5" : PUBLIC_ADDRESS;
 	return Response.json({
 		Status: 0,
-		Answer: type === "A" ? [{ type: 1, data: PUBLIC_ADDRESS }] : [],
+		Answer: type === "A" ? [{ type: 1, data: address }] : [],
 	});
 });
 
@@ -546,6 +556,24 @@ describe.each([
 				}),
 			).rejects.toThrow();
 		});
+
+		it.each([
+			{ capabilities: ["network:request:unrestricted"], allowedHosts: [] },
+			{ capabilities: ["network:request"], allowedHosts: [PRIVATE_HOST] },
+		])(
+			"rejects a hostname that resolves to a private address ($capabilities)",
+			async ({ capabilities, allowedHosts }) => {
+				const fetchImpl = mockFetchSequence([okResponse()]);
+				await expect(
+					pluginFetch(`https://${PRIVATE_HOST}/`, undefined, {
+						capabilities,
+						allowedHosts,
+						fetchImpl,
+					}),
+				).rejects.toThrow(/non-public IP address/);
+				expect(fetchImpl).not.toHaveBeenCalled();
+			},
+		);
 
 		it("re-applies the address check on redirects", async () => {
 			await expect(
