@@ -20,12 +20,7 @@ import { apiError, handleError } from "#api/error.js";
 import { OAuthErrorCode } from "#api/errors.js";
 import { handleDeviceTokenExchange, handleTokenRefresh } from "#api/handlers/device-flow.js";
 import { handleAuthorizationCodeExchange } from "#api/handlers/oauth-authorization.js";
-import {
-	BodyTooLargeError,
-	bodyTooLargeResponse,
-	readRequestJson,
-	readRequestText,
-} from "#api/request-body.js";
+import { BodyTooLargeError, readRequestJson, readRequestText } from "#api/request-body.js";
 
 export const prerender = false;
 
@@ -165,7 +160,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
 				return oauthError("unsupported_grant_type", `Unsupported grant_type: ${grantType}`, 400);
 		}
 	} catch (error) {
-		if (error instanceof BodyTooLargeError) return bodyTooLargeResponse();
+		if (error instanceof BodyTooLargeError) {
+			return oauthError("invalid_request", "Request body too large", 413);
+		}
 		return handleError(error, "Failed to process token request", "TOKEN_ERROR");
 	}
 };

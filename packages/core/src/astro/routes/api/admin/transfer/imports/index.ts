@@ -61,17 +61,23 @@ export const POST: APIRoute = async ({ request, locals }) => {
 		return apiError("VALIDATION_ERROR", "Invalid Idempotency-Key header", 400);
 	}
 
+	const declaredLength = Number(request.headers.get("Content-Length") ?? "0");
+	if (declaredLength > TRANSFER_LIMITS.manifestBytes) {
+		return apiError("TRANSFER_LIMIT_EXCEEDED", "Manifest is too large", 413);
+	}
+	// oxlint-disable-next-line emdash/no-direct-request-body -- presence check only; the bounded reader reads it below
+	if (!request.body) {
+		return apiError("TRANSFER_MANIFEST_INVALID", "Request body must be the package manifest", 422);
+	}
+
 	let manifest: Uint8Array;
 	try {
 		manifest = await readRequestBytes(request, TRANSFER_LIMITS.manifestBytes);
 	} catch (error) {
 		if (error instanceof BodyTooLargeError) {
-			return apiError("TRANSFER_LIMIT_EXCEEDED", "Manifest is too large", 413);
+			return apiError("TRANSFER_LIMIT_EXCEEDED", "File exceeds its size limit", 413);
 		}
 		return apiError("TRANSFER_MANIFEST_INVALID", "Failed to read the manifest", 400);
-	}
-	if (manifest.byteLength === 0) {
-		return apiError("TRANSFER_MANIFEST_INVALID", "Request body must be the package manifest", 422);
 	}
 
 	const result = await handleImportCreate(emdash.db, emdash.storage, {

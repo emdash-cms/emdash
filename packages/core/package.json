@@ -260,6 +260,10 @@
     "./internal/plugins/operations": {
       "types": "./dist/plugins/sandbox/operations.d.mts",
       "default": "./dist/plugins/sandbox/operations.mjs"
+    },
+    "./internal/request-body": {
+      "types": "./dist/api/request-body.d.mts",
+      "default": "./dist/api/request-body.mjs"
     }
   },
   "imports": {

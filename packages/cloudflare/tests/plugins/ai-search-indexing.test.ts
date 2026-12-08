@@ -1182,7 +1182,7 @@ describe("ai-search snippet request body", () => {
 		const response = await handleAISearchSnippetRequest(request, snippetOptions(makeContext()));
 
 		expect(response.status).toBe(413);
-		expect(await response.json()).toMatchObject({ error: { code: "PAYLOAD_TOO_LARGE" } });
+		expect(await response.json()).toEqual({ success: false, error: "Request body too large" });
 		expect(sent).toBeLessThan(total);
 	});
 });
