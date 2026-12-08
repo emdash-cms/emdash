@@ -36,6 +36,7 @@ describe("emdash() config validation", () => {
 		["admin.siteName", { admin: { siteName: 42 } }],
 		["fonts", { fonts: { scripts: "arabic" } }],
 		["imagePlaceholders", { imagePlaceholders: "no" }],
+		["notFoundLog", { notFoundLog: "off" }],
 	])("names the option path for a wrong %s value", (path, config) => {
 		expect(build(config)).toThrow(`→ at ${path}`);
 	});
