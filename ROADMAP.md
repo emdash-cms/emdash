@@ -82,7 +82,7 @@ Roadmap work is tracked in GitHub:
 - **Theme issues** use the [Roadmap theme](https://github.com/emdash-cms/emdash/issues/new?template=roadmap_theme.yml) form and have the Theme issue type.
 - **Initiative issues** use the [Roadmap initiative](https://github.com/emdash-cms/emdash/issues/new?template=roadmap_initiative.yml) form, have the Initiative issue type, and are sub-issues of their theme issue.
 - **Theme labels** (`theme/…`) go on the theme issue, its initiatives, and every issue and pull request that does their work.
-- **The EmDash Roadmap project** lists every initiative with its theme, horizon, stage, champion, and sponsor. The project, not the issue body, holds the current horizon and stage.
+- **The EmDash Roadmap project** lists every initiative with its theme, horizon, stage, champion, and sponsor. The project, not the issue body, holds the current horizon and stage. The stage is in the project's Status field, because GitHub doesn't allow that field to be renamed.
 - **The EmDash Kanban project** is the delivery board for issues and pull requests that belong to Now initiatives. Its Status field tracks each item and its Waiting on field names who acts next.
 
 An initiative's tracking issue records:
@@ -99,7 +99,7 @@ The Project Lead decides roadmap placement, including each initiative's horizon,
 
 ## From idea to shipped
 
-Most initiatives start as an Ideas Discussion, become a design pull request, and land in one or more implementation pull requests. The initiative issue stays the same throughout. At each step, the champion sets the initiative's new stage in the EmDash Roadmap project; nothing updates it automatically.
+Most initiatives start as an Ideas Discussion, become a design pull request, and land in one or more implementation pull requests. The initiative issue stays the same throughout. The project sets the stage to Discovery when an initiative is added and to Shipped when it is closed. The champion sets every stage in between.
 
 | When                                 | Do this                                                                                                                          | Stage     |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | --------- |
