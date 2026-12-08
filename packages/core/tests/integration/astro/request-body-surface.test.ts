@@ -4,10 +4,12 @@
  * Each route module under `src/astro/routes/api` is imported, and each of its
  * body methods is called against a real runtime with a body that never ends
  * and sends no `Content-Length`. A route that reads the body through the
- * bounded reader stops at its budget; a route that rejects the request first
- * reads nothing. The stream counts what each handler pulls, and errors once a
- * handler pulls past the largest budget any route has, so a route that read
- * without a limit fails here instead of hanging.
+ * bounded reader stops at its budget. The stream counts what each handler
+ * pulls, and errors once a handler pulls past the largest budget any route
+ * has, so a route that read without a limit fails here instead of hanging.
+ * Each handler whose source reads a body must refuse the endless body for at
+ * least one content type; the few that cannot reach their read here are
+ * listed with the reason.
  *
  * Astro's dev server buffers a whole request body before routing, so this runs
  * the handlers in-process rather than over HTTP.
@@ -60,6 +62,49 @@ const UNIMPORTABLE_ROUTES: string[] = [
 	"dev/scheduled-tasks.ts",
 ];
 
+const NO_PLUGIN =
+	"no plugin is registered here; request-body-entry-points.test.ts covers plugin input";
+
+/**
+ * Handlers that read a body but answer before reaching the read in this
+ * harness, with the status they answer and why. Every other body-reading
+ * handler must refuse the endless body for at least one content type.
+ */
+const ANSWERS_BEFORE_READING: Record<string, { status: string; reason: string }> = {
+	"DELETE plugins/[pluginId]/[...path].ts": { status: "404", reason: NO_PLUGIN },
+	"PATCH plugins/[pluginId]/[...path].ts": { status: "404", reason: NO_PLUGIN },
+	"POST plugins/[pluginId]/[...path].ts": { status: "404", reason: NO_PLUGIN },
+	"PUT plugins/[pluginId]/[...path].ts": { status: "404", reason: NO_PLUGIN },
+	"PUT admin/plugins/[id]/settings.ts": { status: "404", reason: NO_PLUGIN },
+	"PUT admin/hooks/exclusive/[hookName].ts": { status: "400", reason: NO_PLUGIN },
+	"POST content/[collection]/[id]/plugin-extensions/[pluginId]/[kind]/[extensionId].ts": {
+		status: "404",
+		reason: NO_PLUGIN,
+	},
+	"POST media/providers/[providerId]/index.ts": {
+		status: "404",
+		reason: "no media provider is configured here",
+	},
+	"PATCH auth/passkey/[id].ts": { status: "404", reason: "looks up a registered passkey first" },
+	"PUT admin/users/[id]/index.ts": { status: "404", reason: "looks up another user first" },
+	"POST schema/block-types/[slug]/versions/[version]/activate.ts": {
+		status: "400",
+		reason: "checks the block type version first",
+	},
+	"POST auth/signup/request.ts": { status: "503", reason: "needs an email provider" },
+	"POST settings/email.ts": { status: "503", reason: "needs an email provider" },
+	"POST setup/admin-verify.ts": { status: "400", reason: "needs setup in progress" },
+	"PUT admin/transfer/imports/[id]/files/[...path].ts": {
+		status: "411",
+		reason:
+			"streams to storage and requires Content-Length; api-routes.test.ts covers a longer body",
+	},
+	"PUT media/[id]/upload.ts": {
+		status: "400",
+		reason: "streams to storage and requires the pending type; covered by the streamed cases below",
+	},
+};
+
 const CONTENT_TYPES = [
 	"application/json",
 	"application/x-www-form-urlencoded",
@@ -78,16 +123,37 @@ function listRouteFiles(dir: string): string[] {
 interface BodyRoute {
 	file: string;
 	methods: string[];
+	/** Methods whose handler source reads the request body. */
+	readers: Set<string>;
+}
+
+const BODY_READ =
+	/parseBody\(|parseOptionalBody\(|readRequest\w*\(|boundedRequest\(|request\.body|^\s+request,$/m;
+const ALIAS_EXPORT = /^export const \w+ = \w+;/;
+
+/**
+ * The source of `method`'s handler: from its export to the next export, or the
+ * whole module when the export only aliases a shared handler.
+ */
+function handlerSource(source: string, method: string): string {
+	const start = source.search(new RegExp(`^export const ${method}\\b`, "m"));
+	const rest = source.slice(start);
+	if (ALIAS_EXPORT.test(rest)) return source;
+	const next = rest.slice(1).search(/^export /m);
+	return next === -1 ? rest : rest.slice(0, next + 1);
 }
 
 function bodyRoutes(): BodyRoute[] {
 	return listRouteFiles(ROUTES_DIR)
-		.map((path) => ({
-			file: relative(ROUTES_DIR, path).replaceAll("\\", "/"),
-			methods: [
-				...new Set(Array.from(readFileSync(path, "utf8").matchAll(METHOD_EXPORT), (m) => m[1]!)),
-			],
-		}))
+		.map((path) => {
+			const source = readFileSync(path, "utf8");
+			const methods = [...new Set(Array.from(source.matchAll(METHOD_EXPORT), (m) => m[1]!))];
+			return {
+				file: relative(ROUTES_DIR, path).replaceAll("\\", "/"),
+				methods,
+				readers: new Set(methods.filter((m) => BODY_READ.test(handlerSource(source, m)))),
+			};
+		})
 		.filter((route) => route.methods.length > 0);
 }
 
@@ -135,6 +201,13 @@ async function encodeForm(form: FormData): Promise<{ bytes: Uint8Array; contentT
 
 type RouteHandler = (context: APIContext) => Promise<Response>;
 
+const PNG_1X1 = Uint8Array.from(
+	atob(
+		"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+	),
+	(c) => c.charCodeAt(0),
+);
+
 /** Just over the default request body budget. */
 const OVER_DEFAULT = DEFAULT_REQUEST_BODY_BYTES + 1024 * 1024;
 
@@ -144,7 +217,20 @@ describe("API routes read request bodies within a budget", () => {
 	let storageDir: string;
 	let locals: Record<string, unknown>;
 	let entryId: string;
+	const seeded = { mediaId: "x", pendingMediaId: "x", redirectId: "x", widgetId: "x" };
 	const routes = bodyRoutes();
+
+	/** Params naming rows seeded in `beforeAll`, so routes that look a row up first reach their read. */
+	function seededParams(file: string): Record<string, string> {
+		if (file === "media/[id]/upload.ts") return { id: seeded.pendingMediaId };
+		if (file.startsWith("media/[id]")) return { id: seeded.mediaId };
+		if (file.startsWith("redirects/[id]")) return { id: seeded.redirectId };
+		if (file.startsWith("widget-areas/[name]/widgets/[id]")) {
+			return { name: "sidebar", id: seeded.widgetId };
+		}
+		if (file.startsWith("widget-areas/[name]")) return { name: "sidebar" };
+		return {};
+	}
 
 	function routeContext(
 		path: string,
@@ -156,7 +242,12 @@ describe("API routes read request bodies within a budget", () => {
 		const url = new URL(`http://localhost/_emdash/api/${path}`);
 		const request = new Request(url, {
 			method,
-			headers: { "X-EmDash-Request": "1", Origin: url.origin, ...headers },
+			headers: {
+				"X-EmDash-Request": "1",
+				Origin: url.origin,
+				Accept: "application/json, text/event-stream",
+				...headers,
+			},
 			body,
 			duplex: "half",
 		} as RequestInit);
@@ -170,6 +261,13 @@ describe("API routes read request bodies within a budget", () => {
 			locals,
 			site: url,
 			cookies: { get: () => undefined, set: () => {}, delete: () => {}, has: () => false },
+			session: {
+				get: async () => undefined,
+				set: () => {},
+				delete: () => {},
+				regenerate: async () => {},
+				destroy: () => {},
+			},
 			redirect: (location: string, status = 302) =>
 				new Response(null, { status, headers: { Location: location } }),
 			clientAddress: "127.0.0.1",
@@ -199,6 +297,48 @@ describe("API routes read request bodies within a budget", () => {
 			}),
 			user: { id: "admin", email: "admin@example.com", name: "Admin", role: 50 },
 		};
+
+		async function seed(file: string, path: string, body: unknown, params = {}) {
+			const response = await (
+				await route(file, "POST")
+			)(
+				routeContext(
+					path,
+					"POST",
+					chunkedBody(new TextEncoder().encode(JSON.stringify(body))),
+					{ "Content-Type": "application/json" },
+					params,
+				),
+			);
+			expect(response.status, `seeding ${path}`).toBeLessThan(300);
+			return ((await response.json()) as { data: Record<string, unknown> }).data;
+		}
+		const form = new FormData();
+		form.set("file", new File([PNG_1X1], "seed.png", { type: "image/png" }));
+		const { bytes, contentType } = await encodeForm(form);
+		const media = await (
+			await route("media.ts", "POST")
+		)(routeContext("media", "POST", chunkedBody(bytes), { "Content-Type": contentType }));
+		seeded.mediaId = ((await media.json()) as { data: { item: { id: string } } }).data.item.id;
+		const pending = await seed("media/upload-url.ts", "media/upload-url", {
+			filename: "pending.pdf",
+			contentType: "application/pdf",
+			size: 1024,
+		});
+		seeded.pendingMediaId = String(pending.mediaId);
+		const redirect = await seed("redirects/index.ts", "redirects", {
+			source: "/old",
+			destination: "/new",
+		});
+		seeded.redirectId = String(redirect.id);
+		await seed("widget-areas/index.ts", "widget-areas", { name: "sidebar", label: "Sidebar" });
+		const widget = await seed(
+			"widget-areas/[name]/widgets.ts",
+			"widget-areas/sidebar/widgets",
+			{ type: "content", title: "Widget" },
+			{ name: "sidebar" },
+		);
+		seeded.widgetId = String(widget.id);
 	});
 
 	afterAll(async () => {
@@ -317,30 +457,122 @@ describe("API routes read request bodies within a budget", () => {
 		});
 	});
 
-	for (const contentType of CONTENT_TYPES) {
-		it(
-			`every body route stops reading an endless ${contentType.split(";")[0]} body at its budget`,
-			{
-				timeout: 10 * 60_000,
-			},
-			async () => {
-				const overBudget: string[] = [];
-				const unimportable: string[] = [];
-				let refused = 0;
-				for (const { file, methods } of routes) {
+	describe("routes answer an endless body in their own error format", () => {
+		it("streamed media upload stops at the pending item's declared size", async () => {
+			const target = await (
+				await route("media/upload-url.ts", "POST")
+			)(
+				routeContext(
+					"media/upload-url",
+					"POST",
+					chunkedBody(
+						new TextEncoder().encode(
+							JSON.stringify({ filename: "small.pdf", contentType: "application/pdf", size: 4096 }),
+						),
+					),
+					{ "Content-Type": "application/json" },
+				),
+			);
+			const { data } = (await target.json()) as { data: { mediaId: string } };
+			const body = endlessBody();
+
+			const response = await (
+				await route("media/[id]/upload.ts", "PUT")
+			)(
+				routeContext(
+					`media/${data.mediaId}/upload`,
+					"PUT",
+					body.stream,
+					{ "Content-Type": "application/pdf" },
+					{ id: data.mediaId },
+				),
+			);
+
+			expect(response.status).toBe(413);
+			expect(await response.json()).toMatchObject({ error: { code: "PAYLOAD_TOO_LARGE" } });
+			expect(body.pulled()).toBeLessThan(1024 * 1024);
+		});
+
+		it("MCP answers with a JSON-RPC error", async () => {
+			const body = endlessBody();
+
+			const response = await (
+				await route("mcp.ts", "POST")
+			)(routeContext("mcp", "POST", body.stream, { "Content-Type": "application/json" }));
+
+			expect(response.status).toBe(413);
+			expect(await response.json()).toEqual({
+				jsonrpc: "2.0",
+				error: { code: -32000, message: "Request body too large" },
+				id: null,
+			});
+		});
+
+		it("MCP checks Accept before reading the body", async () => {
+			const body = endlessBody();
+
+			const response = await (
+				await route("mcp.ts", "POST")
+			)(
+				routeContext("mcp", "POST", body.stream, {
+					"Content-Type": "application/json",
+					Accept: "application/json",
+				}),
+			);
+
+			expect(response.status).toBe(406);
+			expect(body.pulled()).toBeLessThanOrEqual(2 * CHUNK);
+		});
+
+		it("the OAuth token endpoint answers with an OAuth error", async () => {
+			const response = await (
+				await route("oauth/token.ts", "POST")
+			)(
+				routeContext("oauth/token", "POST", endlessBody().stream, {
+					"Content-Type": "application/x-www-form-urlencoded",
+				}),
+			);
+
+			expect(response.status).toBe(413);
+			expect(response.headers.get("Access-Control-Allow-Origin")).toBe("*");
+			expect(await response.json()).toEqual({
+				error: "invalid_request",
+				error_description: "Request body too large",
+			});
+		});
+	});
+
+	it(
+		"every body route stops reading an endless body at its budget",
+		{
+			timeout: 20 * 60_000,
+		},
+		async () => {
+			const overBudget: string[] = [];
+			const unimportable = new Set<string>();
+			const refused = new Set<string>();
+			const answers = new Map<string, Set<number | "threw">>();
+			for (const contentType of CONTENT_TYPES) {
+				for (const { file, methods, readers } of routes) {
 					const budget = ROUTE_BUDGETS[file] ?? DEFAULT_REQUEST_BODY_BYTES;
 					for (const method of methods) {
+						const key = `${method} ${file}`;
 						let handler: RouteHandler;
 						try {
 							handler = await route(file, method);
 						} catch {
-							unimportable.push(file);
+							unimportable.add(file);
 							break;
 						}
 						const body = endlessBody();
-						const context = routeContext(file.replace(TS_EXT, ""), method, body.stream, {
-							"Content-Type": contentType,
-						});
+						const context = routeContext(
+							file.replace(TS_EXT, ""),
+							method,
+							body.stream,
+							{ "Content-Type": contentType },
+							// A DELETE would remove the seeded row for the routes after it.
+							method === "DELETE" ? { id: "missing" } : seededParams(file),
+						);
 
 						let response: Response | undefined;
 						try {
@@ -348,18 +580,31 @@ describe("API routes read request bodies within a budget", () => {
 						} catch {
 							// A handler that fails on this synthetic context still must not over-read.
 						}
-						if (response?.status === 413) refused++;
+						if (response?.status === 413) refused.add(key);
+						else if (readers.has(method)) {
+							const seen = answers.get(key) ?? new Set();
+							seen.add(response?.status ?? "threw");
+							answers.set(key, seen);
+						}
 						// Slack for what a stream queues ahead of its reader.
 						if (body.pulled() > budget + 2 * CHUNK) {
-							overBudget.push(`${method} ${file}: read ${body.pulled()} of budget ${budget}`);
+							overBudget.push(`${key} (${contentType}): read ${body.pulled()} of budget ${budget}`);
 						}
 						await context.request.body?.cancel().catch(() => {});
 					}
 				}
-				expect(overBudget).toEqual([]);
-				expect(unimportable).toEqual(UNIMPORTABLE_ROUTES);
-				expect(refused).toBeGreaterThan(100);
-			},
-		);
-	}
+			}
+
+			const notReached = [...answers]
+				.filter(([key]) => !refused.has(key))
+				.map(([key, statuses]) => `${key} ${[...statuses].join("/")}`)
+				.toSorted();
+			const expected = Object.entries(ANSWERS_BEFORE_READING)
+				.map(([key, { status }]) => `${key} ${status}`)
+				.toSorted();
+			expect(overBudget).toEqual([]);
+			expect([...unimportable]).toEqual(UNIMPORTABLE_ROUTES);
+			expect(notReached).toEqual(expected);
+		},
+	);
 });
