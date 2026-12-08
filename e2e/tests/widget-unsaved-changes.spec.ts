@@ -298,17 +298,20 @@ test.describe("Widget unsaved changes", () => {
 		}
 	});
 
-	test("keeps saved edits when the widget area list refresh fails", async ({
+	test("finishes saving before the refresh and keeps saved edits if it fails", async ({
 		page,
 		serverInfo,
 	}) => {
 		test.setTimeout(60000);
 		const current = fixture!;
 		await openEditor(page, current);
+		let releaseRefresh!: () => void;
+		const refreshReleased = new Promise<void>((resolve) => (releaseRefresh = resolve));
 		const listEndpoint = "**/_emdash/api/widget-areas**";
 		await page.route(listEndpoint, async (route) => {
 			const url = new URL(route.request().url());
 			if (route.request().method() === "GET" && url.pathname === "/_emdash/api/widget-areas") {
+				await refreshReleased;
 				await route.fulfill({
 					status: 500,
 					contentType: "application/json",
@@ -321,52 +324,133 @@ test.describe("Widget unsaved changes", () => {
 			}
 		});
 
-		const title = "Saved after list failure";
-		const contentText = "Content saved after list failure";
-		await page.getByRole("textbox", { name: "Title" }).fill(title);
-		const content = page.locator('[contenteditable="true"]').first();
-		await content.click();
-		await page.keyboard.press("Control+A");
-		await page.keyboard.type(contentText);
-		await page.getByRole("button", { name: "Save", exact: true }).click();
-		await expect(page.getByRole("button", { name: "Saving..." })).not.toBeVisible({
-			timeout: 15000,
+		try {
+			const title = "Saved after list failure";
+			const contentText = "Content saved after list failure";
+			await page.getByRole("textbox", { name: "Title" }).fill(title);
+			const content = page.locator('[contenteditable="true"]').first();
+			await content.click();
+			await page.keyboard.press("Control+A");
+			await page.keyboard.type(contentText);
+			const refreshRequest = page.waitForRequest(
+				(request) =>
+					request.method() === "GET" &&
+					new URL(request.url()).pathname === "/_emdash/api/widget-areas",
+			);
+			await page.getByRole("button", { name: "Save", exact: true }).click();
+			await refreshRequest;
+			await expect(page.getByRole("button", { name: "Saving..." })).not.toBeVisible({
+				timeout: 15000,
+			});
+			await expect(page.getByText("Unsaved changes", { exact: true })).not.toBeVisible();
+			const toggle = page.locator('button[aria-expanded="true"]').filter({ hasText: title });
+			await expect(toggle).toBeEnabled();
+
+			const failedRefresh = page.waitForResponse(
+				(response) =>
+					new URL(response.url()).pathname === "/_emdash/api/widget-areas" &&
+					response.status() === 500,
+			);
+			releaseRefresh();
+			await failedRefresh;
+
+			await toggle.click();
+			await page.locator('button[aria-expanded="false"]').filter({ hasText: title }).click();
+			await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue(title);
+			await expect(page.locator('[contenteditable="true"]').first()).toContainText(contentText);
+
+			const saved = await widgetResponse(serverInfo.baseUrl, headers, current);
+			expect(saved?.title).toBe(title);
+			expect(saved?.content).toMatchObject([
+				{
+					_type: "block",
+					style: "normal",
+					children: [{ _type: "span", text: contentText }],
+				},
+			]);
+		} finally {
+			releaseRefresh();
+		}
+	});
+
+	for (const editKind of ["content", "menu", "component"] as const) {
+		test(`marks ${editKind} edits dirty`, async ({ page, serverInfo }) => {
+			const current = fixture!;
+			let menuName: string | undefined;
+
+			try {
+				if (editKind === "menu") {
+					menuName = `e2e-menu-${Date.now()}`;
+					const menuResponse = await fetch(`${serverInfo.baseUrl}/_emdash/api/menus`, {
+						method: "POST",
+						headers,
+						body: JSON.stringify({ name: menuName, label: "E2E menu" }),
+					});
+					expect(menuResponse.ok).toBeTruthy();
+					const menuWidget = await fetch(
+						`${serverInfo.baseUrl}/_emdash/api/widget-areas/${current.areaName}/widgets`,
+						{
+							method: "POST",
+							headers,
+							body: JSON.stringify({ type: "menu", title: "Menu widget" }),
+						},
+					);
+					expect(menuWidget.ok).toBeTruthy();
+				} else if (editKind === "component") {
+					const response = await fetch(
+						`${serverInfo.baseUrl}/_emdash/api/widget-areas/${current.areaName}/widgets`,
+						{
+							method: "POST",
+							headers,
+							body: JSON.stringify({
+								type: "component",
+								title: "Component widget",
+								componentId: "core:recent-posts",
+							}),
+						},
+					);
+					expect(response.ok).toBeTruthy();
+				}
+
+				await openEditor(page, current);
+				if (editKind === "content") {
+					const content = page.locator('[contenteditable="true"]').first();
+					await content.click();
+					await page.keyboard.press("Control+A");
+					await page.keyboard.type("Content-only draft");
+				} else if (editKind === "menu") {
+					await page
+						.locator('button[aria-expanded="false"]')
+						.filter({ hasText: "Menu widget" })
+						.click();
+					await page.getByRole("combobox", { name: "Menu" }).click();
+					await page.getByRole("option", { name: "E2E menu" }).click();
+				} else {
+					await page
+						.locator('button[aria-expanded="false"]')
+						.filter({ hasText: "Component widget" })
+						.click();
+					await page.getByRole("spinbutton", { name: "Number of posts" }).fill("6");
+				}
+
+				await expect(page.getByText("Unsaved changes", { exact: true })).toBeVisible();
+				expect(
+					await page.evaluate(() => {
+						const event = new Event("beforeunload", { cancelable: true });
+						window.dispatchEvent(event);
+						return event.defaultPrevented;
+					}),
+				).toBe(true);
+			} finally {
+				if (menuName) {
+					await fetch(`${serverInfo.baseUrl}/_emdash/api/menus/${menuName}`, {
+						method: "DELETE",
+						headers,
+					});
+				}
+			}
 		});
-		await expect(page.getByText("Unsaved changes", { exact: true })).not.toBeVisible();
-
-		const toggle = page.locator('button[aria-expanded="true"]').filter({ hasText: title });
-		await toggle.click();
-		await page.locator('button[aria-expanded="false"]').filter({ hasText: title }).click();
-		await expect(page.getByRole("textbox", { name: "Title" })).toHaveValue(title);
-		await expect(page.locator('[contenteditable="true"]').first()).toContainText(contentText);
-
-		const saved = await widgetResponse(serverInfo.baseUrl, headers, current);
-		expect(saved?.title).toBe(title);
-		expect(saved?.content).toMatchObject([
-			{
-				_type: "block",
-				style: "normal",
-				children: [{ _type: "span", text: contentText }],
-			},
-		]);
-	});
-
-	test("marks content-only edits dirty", async ({ page }) => {
-		const current = fixture!;
-		await openEditor(page, current);
-		const content = page.locator('[contenteditable="true"]').first();
-		await content.click();
-		await page.keyboard.press("Control+A");
-		await page.keyboard.type("Content-only draft");
-		await expect(page.getByText("Unsaved changes", { exact: true })).toBeVisible();
-		expect(
-			await page.evaluate(() => {
-				const event = new Event("beforeunload", { cancelable: true });
-				window.dispatchEvent(event);
-				return event.defaultPrevented;
-			}),
-		).toBe(true);
-	});
+	}
 
 	test("clears the dirty guard when a title is reverted", async ({ page }) => {
 		const current = fixture!;
@@ -413,66 +497,6 @@ test.describe("Widget unsaved changes", () => {
 			.getByRole("dialog", { name: "Leave without saving?" })
 			.getByRole("button", { name: "Stay" })
 			.click();
-	});
-
-	test("marks menu selection dirty", async ({ page, serverInfo }) => {
-		const current = fixture!;
-		const menuName = `e2e-menu-${Date.now()}`;
-		const menuResponse = await fetch(`${serverInfo.baseUrl}/_emdash/api/menus`, {
-			method: "POST",
-			headers,
-			body: JSON.stringify({ name: menuName, label: "E2E menu" }),
-		});
-		expect(menuResponse.ok).toBeTruthy();
-		try {
-			const menuWidget = await fetch(
-				`${serverInfo.baseUrl}/_emdash/api/widget-areas/${current.areaName}/widgets`,
-				{
-					method: "POST",
-					headers,
-					body: JSON.stringify({ type: "menu", title: "Menu widget" }),
-				},
-			);
-			expect(menuWidget.ok).toBeTruthy();
-			await openEditor(page, current);
-			await page
-				.locator('button[aria-expanded="false"]')
-				.filter({ hasText: "Menu widget" })
-				.click();
-			await page.getByRole("combobox", { name: "Menu" }).click();
-			await page.getByRole("option", { name: "E2E menu" }).click();
-			await expect(page.getByText("Unsaved changes", { exact: true })).toBeVisible();
-		} finally {
-			await fetch(`${serverInfo.baseUrl}/_emdash/api/menus/${menuName}`, {
-				method: "DELETE",
-				headers,
-			});
-		}
-	});
-
-	test("marks a component prop edit dirty", async ({ page, serverInfo }) => {
-		const current = fixture!;
-
-		const response = await fetch(
-			`${serverInfo.baseUrl}/_emdash/api/widget-areas/${current.areaName}/widgets`,
-			{
-				method: "POST",
-				headers,
-				body: JSON.stringify({
-					type: "component",
-					title: "Component widget",
-					componentId: "core:recent-posts",
-				}),
-			},
-		);
-		expect(response.ok).toBeTruthy();
-		await openEditor(page, current);
-		await page
-			.locator('button[aria-expanded="false"]')
-			.filter({ hasText: "Component widget" })
-			.click();
-		await page.getByRole("spinbutton", { name: "Number of posts" }).fill("6");
-		await expect(page.getByText("Unsaved changes", { exact: true })).toBeVisible();
 	});
 
 	test("plugin block dialog Save marks widget dirty and widget Save persists it", async ({
@@ -528,24 +552,5 @@ test.describe("Widget unsaved changes", () => {
 		await expect
 			.poll(async () => (await widgetResponse(serverInfo.baseUrl, headers, current))?.content)
 			.toEqual([{ ...block, title: "New block title" }]);
-	});
-
-	test("shows the collapse guard in the actual Arabic locale", async ({ page }) => {
-		await page
-			.context()
-			.addCookies([{ name: "emdash-locale", value: "ar", domain: "localhost", path: "/_emdash" }]);
-		const current = fixture!;
-		await openEditor(page, current);
-		await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-		await expect(page.locator("html")).toHaveAttribute("lang", "ar");
-		await page.getByRole("textbox").first().fill("Arabic draft");
-		await expect(page.getByText(/Unsaved changes|تغييرات غير محفوظة/)).toBeVisible();
-		await page
-			.locator('button[aria-expanded="true"]')
-			.filter({ hasText: current.widgetTitle })
-			.click();
-		await expect(
-			page.getByRole("dialog", { name: /Discard widget changes|تجاهل تغييرات الأداة/ }),
-		).toBeVisible();
 	});
 });

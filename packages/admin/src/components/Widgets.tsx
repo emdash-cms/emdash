@@ -889,7 +889,7 @@ function WidgetItem({
 						: area,
 				),
 			);
-			await queryClient.invalidateQueries({ queryKey: ["widget-areas"] });
+			void queryClient.invalidateQueries({ queryKey: ["widget-areas"] });
 			toastManager.add({ title: t`Widget updated` });
 		},
 		onError: (error: Error) => {
