@@ -86,7 +86,7 @@ function parseQuery(request: Request): Record<string, string | string[]> {
 	return input;
 }
 
-export async function readRouteBody(request: Request, limit: number): Promise<Uint8Array> {
+async function readRouteBody(request: Request, limit: number): Promise<Uint8Array> {
 	try {
 		return await readRequestBytes(request, limit);
 	} catch (error) {

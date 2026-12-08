@@ -4,7 +4,10 @@ import { z } from "zod";
 import { parseBody, parseOptionalBody } from "../../../src/api/parse.js";
 import { DEFAULT_REQUEST_BODY_BYTES } from "../../../src/api/request-body.js";
 import { PluginRouteRequestError } from "../../../src/plugins/route-wire.js";
-import { parseRouteInput } from "../../../src/plugins/routes.js";
+import {
+	parseRouteInput,
+	UNDECLARED_PLUGIN_ROUTE_BODY_BYTES,
+} from "../../../src/plugins/routes.js";
 import { probeStream } from "../../utils/request-body-cases.js";
 
 /**
@@ -73,7 +76,7 @@ const ENTRY_POINTS: EntryPoint[] = [
 	},
 	{
 		name: "plugin route without a request declaration",
-		budget: DEFAULT_REQUEST_BODY_BYTES,
+		budget: UNDECLARED_PLUGIN_ROUTE_BODY_BYTES,
 		contentType: JSON_TYPE,
 		read: (request) => parseRouteInput(request),
 	},
@@ -102,10 +105,9 @@ describe("request body entry points enforce their budget on actual bytes", () =>
 		});
 
 		it(`${entry.name}: refuses a chunked body far over budget without reading all of it`, async () => {
-			const size = entry.budget * 4;
-			const { request, probe } = chunkedRequest(size, entry.contentType, {
-				chunkSize: Math.min(64 * 1024, entry.budget / 2),
-			});
+			const chunkSize = Math.min(64 * 1024, entry.budget / 2);
+			const size = entry.budget + 8 * chunkSize;
+			const { request, probe } = chunkedRequest(size, entry.contentType, { chunkSize });
 
 			expect(await status(entry.read(request))).toBe(413);
 			expect(probe.pulled()).toBeLessThan(size);
@@ -138,11 +140,38 @@ describe("request body entry points enforce their budget on actual bytes", () =>
 	});
 
 	it("plugin route input keeps the plugin request error code", async () => {
-		const { request } = chunkedRequest(DEFAULT_REQUEST_BODY_BYTES + 1, JSON_TYPE);
+		const { request } = chunkedRequest(UNDECLARED_PLUGIN_ROUTE_BODY_BYTES + 1, JSON_TYPE);
 
 		await expect(parseRouteInput(request)).rejects.toMatchObject({
 			name: "PluginRouteRequestError",
 			status: 413,
 		});
+	});
+
+	it("a plugin route without a declaration accepts several base64 files at the forms plugin's limit", async () => {
+		const maxFileBase64 = Math.ceil((10 * 1024 * 1024) / 3) * 4;
+		const files: Record<string, unknown> = {};
+		for (let i = 0; i < 7; i++) {
+			files[`file${i}`] = {
+				filename: `upload-${i}.pdf`,
+				contentType: "application/pdf",
+				bytes: "A".repeat(maxFileBase64),
+			};
+		}
+		const body = new TextEncoder().encode(
+			JSON.stringify({ formId: "contact", data: { name: "Ada" }, files }),
+		);
+		const probe = probeStream(body, { chunkSize: 256 * 1024 });
+		const request = new Request("http://localhost/", {
+			method: "POST",
+			headers: { "Content-Type": JSON_TYPE },
+			body: probe.stream,
+			duplex: "half",
+		} as RequestInit);
+
+		const input = (await parseRouteInput(request)) as { files: Record<string, unknown> };
+
+		expect(body.byteLength).toBeGreaterThan(DEFAULT_REQUEST_BODY_BYTES * 9);
+		expect(Object.keys(input.files)).toHaveLength(7);
 	});
 });
