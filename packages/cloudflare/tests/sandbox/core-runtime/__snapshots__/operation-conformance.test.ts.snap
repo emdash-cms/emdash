@@ -1441,6 +1441,33 @@ exports[`plugin operation conformance > content/unschedule: unschedules an entry
 }
 `;
 
+exports[`plugin operation conformance > content/update: update ignores a status that is not a string 1`] = `
+{
+  "reply": {
+    "ok": {
+      "authorId": null,
+      "createdAt": "<generated time>",
+      "data": {
+        "title": "Draft",
+      },
+      "draftRevisionId": null,
+      "id": "<draftId>",
+      "liveRevisionId": null,
+      "locale": "en",
+      "publishedAt": null,
+      "scheduledAt": null,
+      "slug": "draft",
+      "status": "draft",
+      "translationGroup": "<draftId>",
+      "type": "post",
+      "updatedAt": "<generated time>",
+      "version": 1,
+    },
+  },
+  "state": {},
+}
+`;
+
 exports[`plugin operation conformance > content/update: update refuses a missing entry 1`] = `
 {
   "reply": {
@@ -1476,12 +1503,12 @@ exports[`plugin operation conformance > content/update: update refuses an unknow
 }
 `;
 
-exports[`plugin operation conformance > content/update: update refuses status in data 1`] = `
+exports[`plugin operation conformance > content/update: update refuses authorId in data 1`] = `
 {
   "reply": {
     "error": {
       "code": "VALIDATION_ERROR",
-      "message": "status: unknown field on collection 'post'",
+      "message": "authorId: unknown field on collection 'post'",
     },
   },
   "state": {},
@@ -1606,6 +1633,193 @@ exports[`plugin operation conformance > content/update: update sets the slug 1`]
           "collection": "post",
           "created_at": "<generated time>",
           "data": "{"title":"Draft","_slug":"renamed"}",
+          "edited_by": null,
+          "entry_id": "<draftId>",
+          "id": "<generated id>",
+          "kind": null,
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > content/update: update sets the status 1`] = `
+{
+  "reply": {
+    "ok": {
+      "authorId": null,
+      "createdAt": "<generated time>",
+      "data": {
+        "title": "Updated",
+      },
+      "draftRevisionId": "<generated id>",
+      "id": "<draftId>",
+      "liveRevisionId": null,
+      "locale": "en",
+      "publishedAt": null,
+      "scheduledAt": null,
+      "slug": "draft",
+      "status": "published",
+      "translationGroup": "<draftId>",
+      "type": "post",
+      "updatedAt": "<generated time>",
+      "version": 3,
+    },
+  },
+  "state": {
+    "_emdash_media_usage_sources": {
+      "added": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<draftId>",
+          "content_scheduled_at": null,
+          "content_slug": "draft",
+          "content_status": "published",
+          "content_title": "Draft",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": null,
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<draftId>:columns",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "columns",
+          "source_version": 3,
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+        },
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<draftId>",
+          "content_scheduled_at": null,
+          "content_slug": "draft",
+          "content_status": "published",
+          "content_title": "Updated",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": "<generated id>",
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<draftId>:draft_overlay",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "draft_overlay",
+          "source_version": 3,
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+        },
+      ],
+      "removed": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<draftId>",
+          "content_scheduled_at": null,
+          "content_slug": "draft",
+          "content_status": "draft",
+          "content_title": "Draft",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": null,
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<draftId>:columns",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "columns",
+          "source_version": 1,
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+        },
+      ],
+    },
+    "ec_post": {
+      "added": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": "<generated id>",
+          "id": "<draftId>",
+          "live_revision_id": null,
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "slug": "draft",
+          "status": "published",
+          "title": "Draft",
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+          "version": 3,
+        },
+      ],
+      "removed": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": null,
+          "id": "<draftId>",
+          "live_revision_id": null,
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "slug": "draft",
+          "status": "draft",
+          "title": "Draft",
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+          "version": 1,
+        },
+      ],
+    },
+    "revisions": {
+      "added": [
+        {
+          "author_id": null,
+          "collection": "post",
+          "created_at": "<generated time>",
+          "data": "{"title":"Draft"}",
+          "edited_by": null,
+          "entry_id": "<draftId>",
+          "id": "<generated id>",
+          "kind": null,
+        },
+        {
+          "author_id": null,
+          "collection": "post",
+          "created_at": "<generated time>",
+          "data": "{"title":"Updated"}",
           "edited_by": null,
           "entry_id": "<draftId>",
           "id": "<generated id>",

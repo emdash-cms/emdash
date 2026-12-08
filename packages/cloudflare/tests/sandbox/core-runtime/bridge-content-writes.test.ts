@@ -67,17 +67,14 @@ describe("PluginBridge content writes", () => {
 		return new ContentRepository(db).create({ type: "post", slug, data: { title: "Seeded" } });
 	}
 
-	it("contentUpdate refuses a status in data and leaves the entry unchanged", async () => {
+	it("contentUpdate sets the entry's status from a status in data", async () => {
 		const post = await seedPost();
 
 		const reply = await makeBridge().contentUpdate("post", post.id, { status: "published" });
 
-		expect(reply).toMatchObject({
-			__emdashContentCreateError: true,
-			error: { code: "VALIDATION_ERROR" },
-		});
+		expect(reply).toMatchObject({ id: post.id, status: "published" });
 		const row = await db.selectFrom("ec_post").select("status").where("id", "=", post.id).execute();
-		expect(row).toEqual([{ status: "draft" }]);
+		expect(row).toEqual([{ status: "published" }]);
 	});
 
 	it("contentUpdate reports a missing entry with its code", async () => {

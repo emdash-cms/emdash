@@ -5450,8 +5450,9 @@ export class EmDashRuntime {
 
 	/**
 	 * Save a sandboxed plugin's update to an entry the way the REST API saves
-	 * one. `slug` in the plugin's data is the entry's slug; every other key,
-	 * including `seo`, is a field value. Content save hooks do not run.
+	 * one. `slug` in the plugin's data is the entry's slug and a string `status`
+	 * is the entry's status; a `status` of another type is ignored. Every other
+	 * key, including `seo`, is a field value. Content save hooks do not run.
 	 */
 	async pluginContentUpdate(
 		_pluginId: string,
@@ -5465,13 +5466,14 @@ export class EmDashRuntime {
 				code: "NOT_FOUND",
 			});
 		}
-		const { slug, ...data } = input;
+		const { slug, status, ...data } = input;
 		const result = await this.handleContentUpdate(
 			collection,
 			id,
 			{
 				data,
 				...(slug === undefined ? {} : { slug: typeof slug === "string" ? slug : null }),
+				...(typeof status === "string" ? { status } : {}),
 			},
 			{ skipSaveHooks: true, exactId: true },
 		);

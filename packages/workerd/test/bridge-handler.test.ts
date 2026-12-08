@@ -1944,7 +1944,7 @@ describe("Bridge Handler Conformance", () => {
 			await teardownTestDatabase(migrated);
 		});
 
-		it("content/update refuses a status in data and leaves the entry unchanged", async () => {
+		it("content/update sets the entry's status from a status in data", async () => {
 			const post = await new ContentRepository(migrated).create({
 				type: "post",
 				slug: "seeded",
@@ -1957,13 +1957,13 @@ describe("Bridge Handler Conformance", () => {
 				data: { status: "published" },
 			});
 
-			expect(result.error).toMatchObject({ code: "VALIDATION_ERROR" });
+			expect(result.result).toMatchObject({ id: post.id, status: "published" });
 			const rows = await migrated
 				.selectFrom("ec_post")
 				.select("status")
 				.where("id", "=", post.id)
 				.execute();
-			expect(rows).toEqual([{ status: "draft" }]);
+			expect(rows).toEqual([{ status: "published" }]);
 		});
 
 		it("content/create reports that creation is not configured without a runtime", async () => {
