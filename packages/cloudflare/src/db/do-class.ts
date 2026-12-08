@@ -9,6 +9,7 @@
  */
 
 import { DurableObject } from "cloudflare:workers";
+import { configuredOrigin, hostFetch } from "emdash/internal/egress";
 
 /** Default TTL for preview data (1 hour) */
 const DEFAULT_TTL_MS = 60 * 60 * 1000;
@@ -157,7 +158,7 @@ export class EmDashPreviewDB extends DurableObject {
 
 		// Fetch snapshot with timeout
 		const url = `${sourceUrl}/_emdash/api/snapshot${options?.drafts ? "?drafts=true" : ""}`;
-		const response = await fetch(url, {
+		const response = await hostFetch(url, configuredOrigin(sourceUrl), {
 			headers: { "X-Preview-Signature": signature },
 			signal: AbortSignal.timeout(10_000),
 		});

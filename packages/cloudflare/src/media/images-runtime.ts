@@ -7,6 +7,7 @@
 
 import { env } from "cloudflare:workers";
 import { apiPath, pathSegments, tryPath, upstreamPath, withQuery } from "emdash/internal/api-path";
+import { configuredOrigin, hostFetch } from "emdash/internal/egress";
 import type {
 	MediaProvider,
 	MediaListOptions,
@@ -17,6 +18,8 @@ import type {
 } from "emdash/media";
 
 import type { CloudflareImagesConfig } from "./images.js";
+
+const CLOUDFLARE_API = configuredOrigin("https://api.cloudflare.com");
 
 /** Safely extract a number from an unknown value */
 function toNumber(value: unknown): number | undefined {
@@ -98,7 +101,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareImagesConfig> 
 		const url = deliveryUrl(imageId, "format=json");
 		if (!url) return null;
 		try {
-			const response = await fetch(url);
+			const response = await hostFetch(url, configuredOrigin(getDeliveryBase()));
 			if (!response.ok) return null;
 			const data: ImageJsonResponse = await response.json();
 			return { width: data.width, height: data.height };
@@ -121,7 +124,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareImagesConfig> 
 			}
 
 			const url = String(withQuery(apiBase, params));
-			const response = await fetch(url, { headers });
+			const response = await hostFetch(url, CLOUDFLARE_API, { headers });
 
 			if (!response.ok) {
 				throw new Error(`Cloudflare Images API error: ${response.status}`);
@@ -176,7 +179,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareImagesConfig> 
 			const headers = getHeaders();
 
 			const url = String(apiPath`${apiBase}/${pathSegments(id)}`);
-			const response = await fetch(url, { headers });
+			const response = await hostFetch(url, CLOUDFLARE_API, { headers });
 
 			if (!response.ok) {
 				if (response.status === 404) return null;
@@ -233,7 +236,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareImagesConfig> 
 				formData.append("metadata", JSON.stringify(metadata));
 			}
 
-			const response = await fetch(String(apiBase), {
+			const response = await hostFetch(String(apiBase), CLOUDFLARE_API, {
 				method: "POST",
 				headers: {
 					Authorization: `Bearer ${apiToken}`,
@@ -274,7 +277,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareImagesConfig> 
 			const apiBase = getApiBase();
 			const headers = getHeaders();
 
-			const response = await fetch(String(apiPath`${apiBase}/${pathSegments(id)}`), {
+			const response = await hostFetch(String(apiPath`${apiBase}/${pathSegments(id)}`), CLOUDFLARE_API, {
 				method: "DELETE",
 				headers,
 			});

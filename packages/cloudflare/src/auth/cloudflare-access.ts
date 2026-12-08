@@ -11,6 +11,7 @@
  */
 
 import type { AuthResult } from "emdash";
+import { configuredOrigin, hostFetch } from "emdash/internal/egress";
 import { createRemoteJWKSet, jwtVerify, type JWTPayload } from "jose";
 
 /**
@@ -210,7 +211,8 @@ export function extractAccessJwt(request: Request): string | null {
  * @returns Full identity including groups
  */
 export async function getAccessIdentity(jwt: string, teamDomain: string): Promise<AccessIdentity> {
-	const response = await fetch(`https://${teamDomain}/cdn-cgi/access/get-identity`, {
+	const identityUrl = `https://${teamDomain}/cdn-cgi/access/get-identity`;
+	const response = await hostFetch(identityUrl, configuredOrigin(identityUrl), {
 		headers: {
 			Cookie: `CF_Authorization=${jwt}`,
 		},
