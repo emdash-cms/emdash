@@ -85,7 +85,7 @@ Seeds can set the variant with `$media`, in the same position as the primary ass
 ## Interfaces and compatibility
 
 - `portableText` field: new widget option `darkVariant` (default `false`). Schema editor gets the same "Dark mode variant" switch image fields have.
-- `portableText` fields in native block types accept the same `options: { darkVariant: true }` in their block-type version. Turning it on is a compatible change to the version contract; turning it off is breaking, as for block `image` fields. Block types have no field editor in the admin, so the option is set in the seed or through the block-type API.
+- `portableText` fields in native block types accept the same `options: { darkVariant: true }` in their block-type version. The block type field editor (`proposals/block-type-editor.md`, #4826) exposes the same "Dark mode variant" switch for `portableText` fields as for `image` fields. Turning it on is a compatible change to the version contract; turning it off is breaking and triggers the new-version confirmation, as for block `image` fields.
 - Rich text inside a block gets the image settings panel that rich text fields already have, so the dark slot is reachable there.
 - `PortableTextImageBlock`: new optional `darkVariant`. New exported type `PortableTextImageDarkVariant`.
 - Both Portable Text ⇄ ProseMirror converters (core and admin) carry the variant in both directions. The editor node gets a `darkVariant` attribute, default `null`.
@@ -112,7 +112,7 @@ Seeds can set the variant with `$media`, in the same position as the primary ass
 - Unit: both converters round-trip the variant; nodes without it are unchanged; an asset-less variant is dropped; seeded `$media` variants are normalized.
 - Unit: media usage extracts `.darkVariant`; file-URL linking covers the variant.
 - Render: two `<img>`s with `emdash-image--light` / `--dark`, shared alt, own placeholder; one `<img>` without a variant.
-- Component: no slot with the option off; add, replace, remove variant; replacing the primary keeps it.
+- Component: no slot with the option off; add, replace, remove variant; replacing the primary keeps it; "Dark mode variant" switch appears for `portableText` fields in both the content type and block type field editors.
 - E2E: an image with a variant renders and switches with the color scheme; the panel adds a variant.
 - Manual: image settings in LTR and Arabic.
 
