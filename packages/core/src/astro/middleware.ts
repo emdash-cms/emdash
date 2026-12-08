@@ -40,6 +40,7 @@ import { createStorage as virtualCreateStorage } from "virtual:emdash/storage";
 import { after } from "../after.js";
 import { apiError } from "../api/error.js";
 import { stripBasePath } from "../api/public-url.js";
+import { adoptUnprefixedSessionCookie, DEFAULT_SESSION_COOKIE } from "../auth/auth-cookie.js";
 import { EmDashConfigurationError } from "../config/errors.js";
 import {
 	createRecorder,
@@ -787,6 +788,10 @@ type RenderLocals = App.Locals & {
 	};
 };
 
+function sessionCookieName(): string {
+	return virtualConfig?.sessionCookieName ?? DEFAULT_SESSION_COOKIE;
+}
+
 function getPublicPageSignals(context: APIContext) {
 	const { url, cookies } = context;
 	const publicPath = stripBasePath(url.pathname);
@@ -797,9 +802,7 @@ function getPublicPageSignals(context: APIContext) {
 			PUBLIC_RUNTIME_ROUTES.has(publicPath) || isCollectionSitemapPath(publicPath),
 		hasEditCookie: !context.isPrerendered && cookies.get("emdash-edit-mode")?.value === "true",
 		hasPreviewToken: url.searchParams.has("_preview"),
-		hasSessionCookie:
-			!context.isPrerendered &&
-			cookies.get(virtualConfig?.sessionCookieName ?? "astro-session") !== undefined,
+		hasSessionCookie: !context.isPrerendered && cookies.get(sessionCookieName()) !== undefined,
 		playgroundDb: context.locals.__playgroundDb,
 	};
 }
@@ -887,6 +890,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	const run = async (): Promise<Response> => {
 		const config = getConfig();
 		const migrationMode = config ? resolveConfiguredMigrationMode(config) : "auto";
+		const adoptedSessionId = context.isPrerendered
+			? undefined
+			: adoptUnprefixedSessionCookie(
+					cookies,
+					sessionCookieName(),
+					virtualConfig?.sessionCookieCarryOver,
+				);
 		const pageSignals = getPublicPageSignals(context);
 		const {
 			publicPath,
@@ -939,7 +949,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		// routing. Per-request state that commit() returns to the client is
 		// only for callers the auth middleware resolved into `locals.user`.
 		const endedAuthenticated = () =>
-			requestEndedAuthenticated(!!sessionUser || !!locals.user, cookies);
+			requestEndedAuthenticated(
+				!!sessionUser || !!locals.user,
+				cookies,
+				sessionCookieName(),
+				adoptedSessionId,
+			);
 		const canUseCachedBinding =
 			!isAuthenticated &&
 			!isWrite &&
