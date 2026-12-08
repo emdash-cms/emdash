@@ -37,6 +37,7 @@ import {
 	type ResolvedBearerToken,
 } from "../../api/handlers/api-tokens.js";
 import { hasScope, TRANSFER_SCOPES } from "../../auth/api-tokens.js";
+import { DEFAULT_SESSION_COOKIE } from "../../auth/auth-cookie.js";
 import { getAuthMode, type ExternalAuthMode } from "../../auth/mode.js";
 import { startUserSession } from "../../auth/start-user-session.js";
 import type { AuthResult, ExternalAuthConfig } from "../../auth/types.js";
@@ -544,7 +545,7 @@ async function handlePublicRouteAuth(
 ): Promise<Response> {
 	if (
 		context.isPrerendered ||
-		context.cookies.get(virtualConfig?.sessionCookieName ?? "astro-session") === undefined
+		context.cookies.get(virtualConfig?.sessionCookieName ?? DEFAULT_SESSION_COOKIE) === undefined
 	)
 		return next();
 
