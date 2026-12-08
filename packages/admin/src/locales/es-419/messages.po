@@ -6162,7 +6162,7 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:417
 msgid "Enable tracking"
-msgstr "Activar el seguimiento"
+msgstr "Activar seguimiento"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:454
 msgid "Enable tracking to index existing content and keep references up to date."
@@ -12831,7 +12831,7 @@ msgstr ""
 #: packages/admin/src/components/MediaDetailPanel.tsx:952
 #: packages/admin/src/components/MediaDetailPanel.tsx:1943
 msgid "Replacing image..."
-msgstr "Reemplazando la imagen..."
+msgstr "Reemplazando imagen..."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:971
 #: packages/admin/src/components/MediaDetailPanel.tsx:1974
@@ -12933,7 +12933,7 @@ msgstr "Restablecer anchos de columna"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1705
 msgid "Reset crop"
-msgstr "Restablecer el recorte"
+msgstr "Restablecer recorte"
 
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:119
 msgid "Reset editor sidebar"
@@ -13104,7 +13104,7 @@ msgstr ""
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:417
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:578
 msgid "Retry setup"
-msgstr "Reintentar la configuración"
+msgstr "Reintentar configuración"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:572
 msgid "Retry setup?"
@@ -16483,7 +16483,7 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:578
 msgid "Turn on"
-msgstr "Activar el seguimiento"
+msgstr "Activar"
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:572
 msgid "Turn on media usage tracking?"
@@ -16499,7 +16499,7 @@ msgstr ""
 
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:579
 msgid "Turning on…"
-msgstr "Activando el seguimiento…"
+msgstr "Activando…"
 
 #: packages/admin/src/components/settings/SocialSettings.tsx:139
 msgid "Twitter"
@@ -16950,7 +16950,7 @@ msgstr ""
 #: packages/admin/src/components/media/ImageDropTarget.tsx:147
 #: packages/admin/src/components/media/ImageDropTarget.tsx:160
 msgid "Uploading image…"
-msgstr "Subiendo la imagen…"
+msgstr "Subiendo imagen…"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:416
 msgid "Uploading the package"
@@ -16958,7 +16958,7 @@ msgstr ""
 
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:125
 msgid "Uploading video…"
-msgstr "Subiendo el video…"
+msgstr "Subiendo video…"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:57
 #: packages/admin/src/components/FieldEditor.tsx:741
