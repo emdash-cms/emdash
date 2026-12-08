@@ -1,6 +1,9 @@
 import { isBuiltin } from "node:module";
 
 import { defineConfig } from "vitest/config";
+import { BaseSequencer } from "vitest/node";
+
+import { ShardTimesReporter, timedShardSequencer } from "../../.github/scripts/vitest-shard.mjs";
 
 // Stub the adapter-provided virtual modules that runtime code imports.
 // Individual tests still `vi.mock()` the ones they care about; this plugin
@@ -28,7 +31,9 @@ const virtualStubs: Record<string, string> = {
 	"virtual:emdash/env": "export const env = undefined;",
 	// Nothing was built under test, so there is no build dimension to fold
 	// into cache validators. Tests that need one still `vi.mock(...)`.
-	"virtual:emdash/build": "export const buildTime = 0;",
+	// `devServer` is true so dev-only route handlers stay reachable, matching
+	// Vitest's default `import.meta.env.DEV`.
+	"virtual:emdash/build": "export const buildTime = 0; export const devServer = true;",
 };
 
 export default defineConfig({
@@ -60,6 +65,17 @@ export default defineConfig({
 	],
 	test: {
 		globals: true,
+		sequence: {
+			sequencer: timedShardSequencer(
+				BaseSequencer,
+				new URL("./tests/shard-times.json", import.meta.url),
+			),
+		},
+		// Naming any reporter replaces Vitest's own choice: `agent` under a coding
+		// agent, `default` plus `github-actions` in CI.
+		...(process.env.GITHUB_ACTIONS === "true"
+			? { reporters: ["default", "github-actions", new ShardTimesReporter()] }
+			: {}),
 		environment: "node",
 		include: ["tests/**/*.test.ts"],
 		// Server integration tests (cli, client, smoke) start real Astro dev

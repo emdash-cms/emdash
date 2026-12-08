@@ -58,7 +58,17 @@ function escapeHtml(str: string): string {
  * that turn on components registered only for the timeseries chart
  */
 const DANGEROUS_KEYS = new Set([
+	// Assigning this key would set the prototype of the sanitized copy. Kumo and
+	// ECharts read own properties only, so a `tooltip` inherited from it would
+	// take the place of the forced one and then be ignored.
+	"__proto__",
 	"formatter",
+	// Kumo's <Chart> renames this key to `formatter` on the root tooltip
+	"dangerousHtmlFormatter",
+	// Only forceRichTextTooltip() decides how tooltips render. ECharts merges
+	// `media[].option` and `options[]` over the base option, so the key is
+	// dropped at every depth.
+	"renderMode",
 	"rich",
 	"graphic",
 	"axisPointer",
@@ -78,6 +88,16 @@ function containsHtml(v: unknown): boolean {
 }
 
 /**
+ * ECharts reserves ids that start with a null character for components it
+ * creates itself, and discards such a component when it merges `media` or
+ * `options` over the base option. A tooltip with one of these ids would lose
+ * its forced render mode that way.
+ */
+function isInternalComponentId(v: unknown): boolean {
+	return typeof v === "string" && v.startsWith("\0");
+}
+
+/**
  * Deep-clone an ECharts options object, stripping properties that could
  * inject HTML or executable content. Strings containing HTML tags are
  * replaced with escaped versions.
@@ -86,23 +106,26 @@ function sanitizeOptions(obj: Record<string, unknown>): Record<string, unknown> 
 	const result: Record<string, unknown> = {};
 	for (const [key, value] of Object.entries(obj)) {
 		if (DANGEROUS_KEYS.has(key)) continue;
-		if (containsHtml(value)) {
-			result[key] = escapeHtml(value as string);
-		} else if (Array.isArray(value)) {
-			result[key] = value.map((item) =>
-				isRecord(item)
-					? sanitizeOptions(item)
-					: containsHtml(item)
-						? escapeHtml(item as string)
-						: item,
-			);
-		} else if (isRecord(value)) {
-			result[key] = sanitizeOptions(value);
-		} else {
-			result[key] = value;
-		}
+		if (key === "id" && isInternalComponentId(value)) continue;
+		result[key] = sanitizeValue(value);
 	}
 	return result;
+}
+
+function sanitizeValue(value: unknown): unknown {
+	if (containsHtml(value)) return escapeHtml(value as string);
+	if (Array.isArray(value)) return value.map(sanitizeValue);
+	if (isRecord(value)) return sanitizeOptions(value);
+	return value;
+}
+
+/** Force richText tooltip mode — renders via canvas, not innerHTML */
+function forceRichTextTooltip(option: Record<string, unknown>): void {
+	if (isRecord(option.tooltip)) {
+		option.tooltip.renderMode = "richText";
+	} else {
+		option.tooltip = { renderMode: "richText" };
+	}
 }
 
 function TimeseriesChartBlock({ block, isDarkMode }: { block: ChartBlock; isDarkMode: boolean }) {
@@ -139,11 +162,14 @@ function CustomChartBlock({ block, isDarkMode }: { block: ChartBlock; isDarkMode
 
 	const safeOptions = useMemo(() => {
 		const sanitized = sanitizeOptions(config.options);
-		// Force richText tooltip mode — renders via canvas, not innerHTML
-		if (isRecord(sanitized.tooltip)) {
-			sanitized.tooltip.renderMode = "richText";
+		forceRichTextTooltip(sanitized);
+		// ECharts reads a truthy `baseOption` instead of the root option, whatever
+		// its type, so it needs the forced tooltip too. One that is not an object
+		// (an array has no components) would leave the chart without it.
+		if (isRecord(sanitized.baseOption)) {
+			forceRichTextTooltip(sanitized.baseOption);
 		} else {
-			sanitized.tooltip = { renderMode: "richText" };
+			delete sanitized.baseOption;
 		}
 		return sanitized;
 	}, [config.options]);

@@ -244,6 +244,12 @@ async function authorizeIntent(
 		if (workloadDigest !== intent.workloadIdempotencyDigest) {
 			throw new ApiError("NOT_FOUND", 404, "Release intent not found");
 		}
+		const policy = await env.PUBLISHER_DO.getByName(
+			request.publisherDid,
+		).getWorkloadPolicyIfInitialized(request.publisherDid, intent.packageSlug);
+		if (!policy || !evaluateWorkloadPolicy(request.workloadIdentity, policy).ok) {
+			throw new ApiError("WORKLOAD_NOT_ALLOWED", 403, "Workload is not authorized");
+		}
 		return {
 			realm: "oidc",
 			identity: intent.workloadIdentityDigest,
@@ -365,11 +371,17 @@ export async function handleSubmitReleaseIntent(
 			identity.workflow.ref,
 			release.package,
 		]);
+		const rateLimitIdempotencyKey = `r:${await digest([
+			"intent-rate-idempotency",
+			1,
+			workloadIdempotencyDigest,
+			idempotencyKey,
+		])}`;
 		const rateLimit = await publisher.consumeIntentRateLimit({
 			publisherDid,
 			repositoryId: identity.repository.id,
 			workloadKey: workloadRateKey,
-			idempotencyKey,
+			idempotencyKey: rateLimitIdempotencyKey,
 			expiresAt: now + INTENT_LIFETIME_MS,
 			now,
 		});

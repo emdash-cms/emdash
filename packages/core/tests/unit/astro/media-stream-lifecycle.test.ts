@@ -14,7 +14,7 @@ vi.mock("astro:assets", () => ({
 	}),
 }));
 
-vi.mock("astro/assets/endpoint/generic", () => ({
+vi.mock("virtual:emdash/stock-image-endpoint", () => ({
 	GET: async () => new Response("generic", { status: 418 }),
 }));
 
