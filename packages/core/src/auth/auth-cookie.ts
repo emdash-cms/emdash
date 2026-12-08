@@ -15,6 +15,7 @@
 import type { AstroCookies } from "astro";
 
 import { getBrowserOrigin, type SiteUrlConfig } from "../api/site-origin.js";
+import { keepOutOfSharedCaches } from "../astro/middleware/response-headers.js";
 
 export const HOST_COOKIE_PREFIX = "__Host-";
 
@@ -76,6 +77,25 @@ export function markAuthCookieSet(cookies: object): void {
 
 export function hasAuthCookieSet(cookies: object): boolean {
 	return Reflect.get(cookies, AUTH_COOKIE_SET) === true;
+}
+
+/**
+ * Wraps middleware that can answer without calling `next()`, before EmDash's
+ * response baseline runs. Such an answer that set or cleared an auth cookie is
+ * sent `private, no-store`, so a shared cache never replays the cookie.
+ */
+export function keepEarlyAuthCookieResponsesUnshared<C extends { cookies: object }>(
+	handler: (context: C, next: () => Promise<Response>) => Promise<Response>,
+): (context: C, next: () => Promise<Response>) => Promise<Response> {
+	return async (context, next) => {
+		let passedOn = false;
+		const response = await handler(context, () => {
+			passedOn = true;
+			return next();
+		});
+		if (!passedOn && hasAuthCookieSet(context.cookies)) keepOutOfSharedCaches(response.headers);
+		return response;
+	};
 }
 
 /**

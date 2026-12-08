@@ -48,7 +48,7 @@ const REQUEST_STATES = [
 	{
 		name: "EmDash sets an auth cookie",
 		state: { ...ANONYMOUS, setsAuthCookie: true },
-		shared: "viewer",
+		shared: false,
 	},
 ] as const;
 
@@ -145,6 +145,29 @@ describe("applyResponseBaseline", () => {
 			);
 
 			expect(headers.get("Cache-Control")).toBe(given);
+		});
+
+		it.each(['public, max-age=600, private="Set-Cookie"', 'max-age=600, private="Authorization"'])(
+			"does not treat the field-qualified %s as private",
+			(given) => {
+				const headers = baseline(
+					path,
+					{ ...ANONYMOUS, credentialed: true, viewerIndependent },
+					{ "Cache-Control": given },
+				);
+
+				expect(headers.get("Cache-Control")).toBe(viewerIndependent ? given : "private, no-store");
+			},
+		);
+
+		it("sends a response that sets an auth cookie private, no-store over a field-qualified private", () => {
+			const headers = baseline(
+				path,
+				{ ...ANONYMOUS, setsAuthCookie: true, viewerIndependent },
+				{ "Cache-Control": 'public, max-age=600, private="Set-Cookie"' },
+			);
+
+			expect(headers.get("Cache-Control")).toBe("private, no-store");
 		});
 
 		it("does not keep a private Cache-Control that a shared-cache header overrides", () => {

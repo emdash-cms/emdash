@@ -39,6 +39,7 @@ import { createStorage as virtualCreateStorage } from "virtual:emdash/storage";
 
 import { after } from "../after.js";
 import { apiError } from "../api/error.js";
+import { APPROVE_GUARD_PATH } from "../api/oauth-approve-guard.js";
 import { stripBasePath } from "../api/public-url.js";
 import {
 	adoptUnprefixedSessionCookie,
@@ -750,7 +751,11 @@ function setsAuthCookie(cookies: APIContext["cookies"]): boolean {
 }
 
 function isViewerIndependent(context: APIContext, publicPath: string): boolean {
-	return isImageEndpointRequest(context) || publicPath.startsWith("/_emdash/api/media/file/");
+	return (
+		isImageEndpointRequest(context) ||
+		publicPath.startsWith("/_emdash/api/media/file/") ||
+		publicPath === APPROVE_GUARD_PATH
+	);
 }
 
 /**

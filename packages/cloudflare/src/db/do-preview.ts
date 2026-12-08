@@ -20,11 +20,12 @@
  * ```
  */
 
-import type { MiddlewareHandler } from "astro";
+import type { APIContext, MiddlewareHandler } from "astro";
 import { env } from "cloudflare:workers";
 import {
 	deleteAuthCookie,
 	getAuthCookie,
+	keepEarlyAuthCookieResponsesUnshared,
 	setAuthCookie,
 	type AuthCookie,
 } from "emdash/internal/auth-cookie";
@@ -89,7 +90,10 @@ export function createPreviewMiddleware(config: PreviewMiddlewareConfig): Middle
 	const sessionCookie: AuthCookie = { name: cookieName, sameSite: "lax" };
 	const paramsCookie: AuthCookie = { name: `${cookieName}_params`, sameSite: "lax" };
 
-	return async function previewMiddleware(context, next) {
+	return keepEarlyAuthCookieResponsesUnshared(async function previewMiddleware(
+		context: APIContext,
+		next,
+	) {
 		const { url, cookies } = context;
 		const secure = url.protocol === "https:";
 
@@ -244,7 +248,7 @@ export function createPreviewMiddleware(config: PreviewMiddlewareConfig): Middle
 				});
 			},
 		);
-	};
+	});
 }
 
 /**

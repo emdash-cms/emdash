@@ -3,7 +3,7 @@
 "@emdash-cms/cloudflare": patch
 ---
 
-Fixes sign-in, setup, preview, and playground cookies so a sibling subdomain or a plain-HTTP response cannot set or replace them. These cookies now use the `__Host-` prefix, which browsers accept only with `Secure`, `Path=/`, and no `Domain`:
+Renames sign-in, setup, preview, and playground cookies with the `__Host-` prefix, which browsers accept only with `Secure`, `Path=/`, and no `Domain`, so a sibling subdomain or a plain-HTTP response cannot set or replace a cookie under the new name:
 
 | Cookie                                | Old name                                  | New name                                                | Renamed when                                                                                                 |
 | ------------------------------------- | ----------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -17,7 +17,9 @@ Otherwise each cookie keeps its old name. Behind a proxy that terminates TLS, se
 
 The session cookie keeps its name if your Astro config sets `session.cookie` to a name, a `domain`, a `path` other than `/`, or `secure: false`. A custom preview `cookieName` gets the prefix too. The OAuth and setup cookies now use `Path=/` instead of a path under `/_emdash/` when renamed. The preview params cookie is now `HttpOnly`.
 
-Nobody is signed out by upgrading. On the first request after the upgrade, a browser holding only `astro-session` gets the same session under `__Host-astro-session`, and its `astro-session` cookie is left in place. Signing out clears both. A sign-in or setup started before the upgrade finishes after it. The old names are read in this release only and stop being read in the next minor release.
+Nobody is signed out by upgrading. On the first request after the upgrade, a browser holding only `astro-session` gets the same session under `__Host-astro-session`, and its `astro-session` cookie is left in place. Signing out clears both. A sign-in or setup started before the upgrade finishes after it.
+
+In this release EmDash still reads the old names when the browser has no `__Host-` cookie, and copies an old `astro-session` to the new name, so a sibling subdomain that can set cookies for your domain can still set the old names. The next minor release stops reading the old names; from then on, only a cookie under the `__Host-` name is accepted.
 
 #### Rolling back
 

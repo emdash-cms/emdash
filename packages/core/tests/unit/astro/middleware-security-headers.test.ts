@@ -419,7 +419,7 @@ const REQUEST_STATES: RequestState[] = [
 ];
 
 /** Responses whose bytes are the same for every viewer keep their caching when signed in. */
-const VIEWER_INDEPENDENT_PREFIXES = ["/_emdash/api/media/file/"];
+const VIEWER_INDEPENDENT_PREFIXES = ["/_emdash/api/media/file/", "/_emdash/oauth/authorize-guard"];
 
 const ROUTE_CACHE_CONTROL = "public, max-age=60";
 
@@ -485,6 +485,7 @@ describe("response header baseline over the route surface", () => {
 				state === "anonymous" ||
 				state === "site sets a cookie" ||
 				(state !== "draft access" &&
+					state !== "EmDash sets an auth cookie" &&
 					VIEWER_INDEPENDENT_PREFIXES.some((prefix) => path.startsWith(prefix)));
 			expect(response.headers.get("Cache-Control")).toBe(
 				keepsRouteCaching ? ROUTE_CACHE_CONTROL : "private, no-store",

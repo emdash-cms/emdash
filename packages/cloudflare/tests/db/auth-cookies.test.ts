@@ -132,6 +132,42 @@ describe("preview cookies", () => {
 	});
 });
 
+describe("early responses that set an auth cookie", () => {
+	afterEach(() => {
+		delete fakeEnv.PREVIEW_DB;
+	});
+
+	it("sends the playground loading page private, no-store", async () => {
+		const { response } = await runPlayground("https://playground.test/playground", {});
+
+		expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+	});
+
+	it("sends the redirect after a signed preview link private, no-store", async () => {
+		usePreviewSessions();
+		const signed = await signPreviewUrl("https://preview.test/", "https://site.test", SECRET);
+
+		const { response } = await runPreview(signed, {});
+
+		expect(response.status).toBe(302);
+		expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+	});
+
+	it("sends the preview reload redirect private, no-store", async () => {
+		const { response } = await runPreview("https://preview.test/_preview/reload", {});
+
+		expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+	});
+
+	it("leaves a response the rest of the chain rendered alone", async () => {
+		usePreviewSessions();
+
+		const { response } = await runPreview("https://preview.test/", { emdash_preview: "token-1" });
+
+		expect(response.headers.get("Cache-Control")).toBeNull();
+	});
+});
+
 describe("playground cookie", () => {
 	it("sets the playground session cookie under __Host- on HTTPS", async () => {
 		const { set } = await runPlayground("https://playground.test/playground", {});

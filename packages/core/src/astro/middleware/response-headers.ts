@@ -20,8 +20,8 @@ export interface ResponseBaselineRequest {
 	 */
 	setsAuthCookie: boolean;
 	/**
-	 * The response's bytes are the same for every viewer: the image endpoint
-	 * and stored media files.
+	 * The response's bytes are the same for every viewer: the image endpoint,
+	 * stored media files and the OAuth consent page's versioned script.
 	 */
 	viewerIndependent?: boolean;
 }
@@ -43,7 +43,8 @@ const SHARED_CACHE_ONLY_HEADERS = [
 	"Surrogate-Control",
 ];
 
-const PRIVATE_RE = /(?:^|,)\s*private\s*(?:,|=|$)/i;
+/** An unqualified `private`; `private="Set-Cookie"` lets shared caches store the rest. */
+const PRIVATE_RE = /(?:^|,)\s*private\s*(?:,|$)/i;
 const NO_STORE_RE = /(?:^|,)\s*no-store\s*(?:,|$)/i;
 const SANDBOX_DIRECTIVE_RE = /(?:^|[;,])\s*sandbox(?:\s|;|,|$)/i;
 const FRAME_ANCESTORS_RE = /^frame-ancestors(?:\s|$)/i;
@@ -94,24 +95,29 @@ function isUnshared(headers: Headers): boolean {
  * Whether the response must be sent `private, no-store`:
  *
  * - Rendered with draft access (edit mode, preview): always.
- * - Signed in, or setting an EmDash auth or session cookie: only when the
- *   response could otherwise be stored by a shared cache and can differ by
- *   viewer, such as HTML pages, feeds and other site-rendered routes, and API
- *   JSON. A response that is already `private` or `no-store` keeps its own
- *   policy (revalidation, a browser cache lifetime), and the image endpoint
- *   and stored media files keep theirs because their bytes do not depend on
- *   who asks.
+ * - Setting or clearing an EmDash auth or session cookie: whenever a shared
+ *   cache could otherwise store it, whatever the path, because a cache would
+ *   replay the `Set-Cookie` to other visitors.
+ * - Signed in: only when the response could otherwise be stored by a shared
+ *   cache and can differ by viewer, such as HTML pages, feeds and other
+ *   site-rendered routes, and API JSON. Viewer-independent responses (see
+ *   {@link ResponseBaselineRequest.viewerIndependent}) keep their policy.
  * - Anonymous, setting no EmDash cookie: never. Cookies the site sets itself,
  *   such as a locale or A/B bucket, leave its caching alone.
+ *
+ * A response that is already `private` or `no-store` keeps its own policy
+ * (revalidation, a browser cache lifetime).
  */
 function needsUnsharedPolicy(request: ResponseBaselineRequest, headers: Headers): boolean {
 	if (request.draftAccess) return true;
-	if (!request.credentialed && !request.setsAuthCookie) return false;
+	if (request.setsAuthCookie) return !isUnshared(headers);
+	if (!request.credentialed) return false;
 	if (request.viewerIndependent === true) return false;
 	return !isUnshared(headers);
 }
 
-function keepOutOfSharedCaches(headers: Headers): void {
+/** Sends the response `private, no-store` and drops shared-cache-only headers. */
+export function keepOutOfSharedCaches(headers: Headers): void {
 	const cacheControl = headers.get("Cache-Control") ?? "";
 	if (!PRIVATE_RE.test(cacheControl) || !NO_STORE_RE.test(cacheControl)) {
 		headers.set("Cache-Control", UNSHARED_CACHE_CONTROL);

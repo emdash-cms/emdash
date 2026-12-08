@@ -204,6 +204,39 @@ describe("composed middleware chain", () => {
 		expect(setCookies.some((c) => c.startsWith("astro-session="))).toBe(false);
 	});
 
+	it("sends a media file private, no-store when it carries the session over", async () => {
+		const { response, setCookies } = await runChain({
+			path: "/_emdash/api/media/file/01ABC.png",
+			contentType: "image/png",
+			signedInUnder: "astro-session",
+		});
+
+		expect(setCookies.filter((c) => c.startsWith("__Host-astro-session="))).toHaveLength(1);
+		expect(response.headers.get("Cache-Control")).toBe("private, no-store");
+	});
+
+	it("keeps a media file's caching for a signed-in request that sets no cookie", async () => {
+		const { response, setCookies } = await runChain({
+			path: "/_emdash/api/media/file/01ABC.png",
+			contentType: "image/png",
+			signedInUnder: "__Host-astro-session",
+		});
+
+		expect(setCookies).toEqual([]);
+		expect(response.headers.get("Cache-Control")).toBe(ROUTE_CACHE_CONTROL);
+	});
+
+	it("keeps the consent page's versioned script cacheable for a signed-in request", async () => {
+		const { response, user } = await runChain({
+			path: "/_emdash/oauth/authorize-guard",
+			contentType: "text/javascript; charset=utf-8",
+			signedInUnder: "__Host-astro-session",
+		});
+
+		expect(user).toMatchObject({ id: "editor-id" });
+		expect(response.headers.get("Cache-Control")).toBe(ROUTE_CACHE_CONTROL);
+	});
+
 	it("keeps an anonymous page's caching when the site sets its own cookie", async () => {
 		const { response, user } = await runChain({
 			path: "/blog/hello",
