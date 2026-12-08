@@ -243,8 +243,11 @@ async function publishNow(screen: Screen) {
 	confirm.getByRole("button", { name: "Publish now", exact: true }).element().click();
 }
 
-function unpublish(screen: Screen) {
+async function unpublish(screen: Screen) {
 	screen.getByRole("button", { name: "Unpublish Post", exact: true }).element().click();
+	const confirm = screen.getByRole("dialog", { name: "Unpublish Post?" });
+	await expect.element(confirm).toBeVisible();
+	confirm.getByRole("button", { name: "Unpublish", exact: true }).element().click();
 }
 
 async function changePublicationDate(screen: Screen) {
