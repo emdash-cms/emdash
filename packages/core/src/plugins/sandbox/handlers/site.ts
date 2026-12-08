@@ -5,23 +5,8 @@ import {
 	createSchemaAccess,
 	RedirectAccessError,
 } from "../../context.js";
-import {
-	isRecord,
-	commentCountOptions,
-	commentListOptions,
-	requireCommentStatus,
-	optionalLimit,
-	optionalString,
-	requireCollection,
-	requireRedirectCreateInput,
-	requireRedirectListOptions,
-	requireRedirectUpdateInput,
-	requireString,
-	requireStringArray,
-	requireTaxonomyTermCreateInput,
-	validateCollectionName,
-} from "./args.js";
-import type { PluginOperationContext, PluginOperationHandler } from "./types.js";
+import { isRecord } from "./input.js";
+import type { PluginOperationContext, PluginOperationHandlers } from "./types.js";
 
 type RedirectResult<T> =
 	| { ok: true; value: T }
@@ -105,28 +90,19 @@ function rowToUser(row: {
 }
 
 export const siteHandlers = {
-	"schema/listCollections": (_args, { host }) => createSchemaAccess(host.db).listCollections(),
-	"schema/getCollection": (args, { host }) => {
-		const slug = requireString(args, "slug");
-		validateCollectionName(slug);
-		return createSchemaAccess(host.db).getCollection(slug);
-	},
+	"schema/listCollections": (_input, { host }) => createSchemaAccess(host.db).listCollections(),
+	"schema/getCollection": ({ slug }, { host }) => createSchemaAccess(host.db).getCollection(slug),
 
-	"comments/get": (args, { host }) => createCommentAccess(host.db).get(requireString(args, "id")),
-	"comments/list": (args, { host }) => createCommentAccess(host.db).list(commentListOptions(args)),
-	"comments/count": (args, { host }) =>
-		createCommentAccess(host.db).count(commentCountOptions(args)),
-	"comments/setStatus": (args, { plugin, host }) => {
-		const id = requireString(args, "id");
-		const status = requireCommentStatus(args, "status");
-		const expectedStatus = requireCommentStatus(args, "expectedStatus");
+	"comments/get": ({ id }, { host }) => createCommentAccess(host.db).get(id),
+	"comments/list": (input, { host }) => createCommentAccess(host.db).list(input),
+	"comments/count": (input, { host }) => createCommentAccess(host.db).count(input),
+	"comments/setStatus": ({ id, status, expectedStatus }, { plugin, host }) => {
 		const moderate = host.commentModerate();
 		if (!moderate) throw new Error("Comment moderation is unavailable");
 		return moderate(plugin.pluginId, id, status, expectedStatus);
 	},
 
-	"taxonomy/list": async (args, { host }) => {
-		const locale = optionalString(args, "locale");
+	"taxonomy/list": async ({ locale }, { host }) => {
 		let query = host.db.selectFrom("_emdash_taxonomy_defs").selectAll();
 		if (locale !== undefined) query = query.where("locale", "=", locale);
 		const rows = await query.orderBy("name", "asc").execute();
@@ -139,9 +115,7 @@ export const siteHandlers = {
 			locale: row.locale,
 		}));
 	},
-	"taxonomy/terms": async (args, { host }) => {
-		const taxonomy = requireString(args, "taxonomy");
-		const locale = optionalString(args, "locale");
+	"taxonomy/terms": async ({ taxonomy, locale }, { host }) => {
 		// Manual order first, then label with `id asc` as a stable tiebreaker for
 		// terms sharing both, matching TaxonomyRepository.findByName.
 		let query = host.db
@@ -154,11 +128,7 @@ export const siteHandlers = {
 		if (locale !== undefined) query = query.where("locale", "=", locale);
 		return (await query.execute()).map(rowToTaxonomyTerm);
 	},
-	"taxonomy/entryTerms": async (args, { host }) => {
-		const collection = requireString(args, "collection");
-		const entryId = requireString(args, "entryId");
-		const taxonomy = optionalString(args, "taxonomy");
-		const locale = optionalString(args, "locale");
+	"taxonomy/entryTerms": async ({ collection, entryId, taxonomy, locale }, { host }) => {
 		// The pivot stores the term's translation_group in taxonomy_id, so the
 		// join resolves an assignment into each locale's term row.
 		let query = host.db
@@ -172,93 +142,51 @@ export const siteHandlers = {
 		if (locale !== undefined) query = query.where("taxonomies.locale", "=", locale);
 		return (await query.execute()).map(rowToTaxonomyTerm);
 	},
-	"taxonomy/createTerm": (args, context) => {
-		const taxonomy = requireString(args, "taxonomy");
-		const input = requireTaxonomyTermCreateInput(args, "input");
-		return requireTaxonomyWrite(context).createTerm(taxonomy, input);
-	},
-	"taxonomy/addEntryTerms": (args, context) => {
-		const collection = requireCollection(args);
-		return requireTaxonomyWrite(context).addEntryTerms(
-			collection,
-			requireString(args, "entryId"),
-			requireString(args, "taxonomy"),
-			requireStringArray(args, "termIds"),
-		);
-	},
-	"taxonomy/removeEntryTerms": (args, context) => {
-		const collection = requireCollection(args);
-		return requireTaxonomyWrite(context).removeEntryTerms(
-			collection,
-			requireString(args, "entryId"),
-			requireString(args, "taxonomy"),
-			requireStringArray(args, "termIds"),
-		);
-	},
+	"taxonomy/createTerm": ({ taxonomy, input }, context) =>
+		requireTaxonomyWrite(context).createTerm(taxonomy, input),
+	"taxonomy/addEntryTerms": ({ collection, entryId, taxonomy, termIds }, context) =>
+		requireTaxonomyWrite(context).addEntryTerms(collection, entryId, taxonomy, termIds),
+	"taxonomy/removeEntryTerms": ({ collection, entryId, taxonomy, termIds }, context) =>
+		requireTaxonomyWrite(context).removeEntryTerms(collection, entryId, taxonomy, termIds),
 
-	"bylines/get": (args, { host }) => createBylineAccess(host.db).get(requireString(args, "id")),
-	"bylines/list": (args, { host }) =>
-		createBylineAccess(host.db).list({
-			locale: optionalString(args, "locale"),
-			limit: optionalLimit(args),
-			cursor: optionalString(args, "cursor"),
-		}),
-	"bylines/entriesBylines": (args, { host }) => {
-		const collection = requireCollection(args);
-		const entryIds = args.entryIds;
-		if (!Array.isArray(entryIds) || !entryIds.every((id) => typeof id === "string")) {
-			throw new Error("entryIds must be an array of strings");
-		}
-		return createBylineAccess(host.db).getEntriesBylines(collection, entryIds);
-	},
+	"bylines/get": ({ id }, { host }) => createBylineAccess(host.db).get(id),
+	"bylines/list": (input, { host }) => createBylineAccess(host.db).list(input),
+	"bylines/entriesBylines": ({ collection, entryIds }, { host }) =>
+		createBylineAccess(host.db).getEntriesBylines(collection, entryIds),
 
-	"redirect/list": (args, { host }) => {
-		const options = requireRedirectListOptions(args);
-		return redirectResult(() => createRedirectAccess(host.db).list(options));
-	},
-	"redirect/get": (args, { host }) => {
-		const id = requireString(args, "id");
-		return redirectResult(() => createRedirectAccess(host.db).get(id));
-	},
-	"redirect/create": (args, { host }) => {
-		const input = requireRedirectCreateInput(args);
-		return redirectResult(() => createRedirectAccess(host.db, true).create(input));
-	},
-	"redirect/update": (args, { host }) => {
-		const id = requireString(args, "id");
-		const input = requireRedirectUpdateInput(args);
-		return redirectResult(() => createRedirectAccess(host.db, true).update(id, input));
-	},
-	"redirect/delete": (args, { host }) => {
-		const id = requireString(args, "id");
-		const revision = requireString(args, "revision");
-		return redirectResult(() => createRedirectAccess(host.db, true).delete(id, { _rev: revision }));
-	},
+	"redirect/list": (options, { host }) =>
+		redirectResult(() => createRedirectAccess(host.db).list(options)),
+	"redirect/get": ({ id }, { host }) => redirectResult(() => createRedirectAccess(host.db).get(id)),
+	"redirect/create": ({ input }, { host }) =>
+		redirectResult(() => createRedirectAccess(host.db, true).create(input)),
+	"redirect/update": ({ id, input }, { host }) =>
+		redirectResult(() => createRedirectAccess(host.db, true).update(id, input)),
+	"redirect/delete": ({ id, revision }, { host }) =>
+		redirectResult(() => createRedirectAccess(host.db, true).delete(id, { _rev: revision })),
 
-	"users/get": async (args, { host }) => {
+	"users/get": async ({ id }, { host }) => {
 		const row = await host.db
 			.selectFrom("users")
-			.where("id", "=", requireString(args, "id"))
+			.where("id", "=", id)
 			.select(["id", "email", "name", "role", "created_at"])
 			.executeTakeFirst();
 		return row ? rowToUser(row) : null;
 	},
-	"users/getByEmail": async (args, { host }) => {
+	"users/getByEmail": async ({ email }, { host }) => {
 		const row = await host.db
 			.selectFrom("users")
-			.where("email", "=", requireString(args, "email").toLowerCase())
+			.where("email", "=", email.toLowerCase())
 			.select(["id", "email", "name", "role", "created_at"])
 			.executeTakeFirst();
 		return row ? rowToUser(row) : null;
 	},
-	"users/list": async (args, { host }) => {
-		const limit = Math.max(1, Math.min(Number(args.limit) || 50, 100));
+	"users/list": async ({ role, limit, cursor }, { host }) => {
 		let query = host.db
 			.selectFrom("users")
 			.select(["id", "email", "name", "role", "created_at"])
 			.orderBy("id", "desc");
-		if (args.role !== undefined) query = query.where("role", "=", Number(args.role));
-		if (typeof args.cursor === "string" && args.cursor) query = query.where("id", "<", args.cursor);
+		if (role !== undefined) query = query.where("role", "=", role);
+		if (cursor) query = query.where("id", "<", cursor);
 		const rows = await query.limit(limit + 1).execute();
 		const items = rows.slice(0, limit).map(rowToUser);
 		return {
@@ -266,4 +194,4 @@ export const siteHandlers = {
 			nextCursor: rows.length > limit && items.length > 0 ? items.at(-1)!.id : undefined,
 		};
 	},
-} satisfies Record<string, PluginOperationHandler>;
+} satisfies Partial<PluginOperationHandlers>;

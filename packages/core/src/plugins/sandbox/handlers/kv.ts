@@ -2,8 +2,7 @@ import { OptionsRepository } from "../../../database/repositories/options.js";
 import { PluginStorageRepository } from "../../../database/repositories/plugin-storage.js";
 import { createKVAccess } from "../../context.js";
 import { createSettingsAccess } from "../../settings.js";
-import { optionalString, requireExpectedRevision, requireString } from "./args.js";
-import type { PluginOperationContext, PluginOperationHandler } from "./types.js";
+import type { PluginOperationContext, PluginOperationHandlers } from "./types.js";
 
 const SETTINGS_KEY_PREFIX = "settings:";
 
@@ -157,38 +156,31 @@ async function kvList(
 	return Array.from(entries, ([key, value]) => ({ key, value }));
 }
 
-function settingsKey(args: Record<string, unknown>): string {
-	return `${SETTINGS_KEY_PREFIX}${requireString(args, "key")}`;
+function settingsKey(key: string): string {
+	return `${SETTINGS_KEY_PREFIX}${key}`;
 }
 
 export const kvHandlers = {
-	"kv/get": (args, context) => kvGet(context, requireString(args, "key")),
-	"kv/set": (args, context) => kvSet(context, requireString(args, "key"), args.value),
-	"kv/getVersioned": (args, context) => kvGetVersioned(context, requireString(args, "key")),
-	"kv/compareAndSet": (args, context) =>
-		kvCompareAndSet(context, requireString(args, "key"), requireExpectedRevision(args), args.value),
-	"kv/compareAndDelete": (args, context) =>
-		kvCompareAndDelete(
-			context,
-			requireString(args, "key"),
-			requireString(args, "expectedRevision"),
-		),
-	"kv/delete": (args, context) => kvDelete(context, requireString(args, "key")),
-	"kv/list": (args, context) => kvList(context, optionalString(args, "prefix") ?? ""),
+	"kv/get": ({ key }, context) => kvGet(context, key),
+	"kv/set": ({ key, value }, context) => kvSet(context, key, value),
+	"kv/getVersioned": ({ key }, context) => kvGetVersioned(context, key),
+	"kv/compareAndSet": ({ key, expectedRevision, value }, context) =>
+		kvCompareAndSet(context, key, expectedRevision, value),
+	"kv/compareAndDelete": ({ key, expectedRevision }, context) =>
+		kvCompareAndDelete(context, key, expectedRevision),
+	"kv/delete": ({ key }, context) => kvDelete(context, key),
+	"kv/list": ({ prefix }, context) => kvList(context, prefix ?? ""),
 
-	"settings/get": (args, context) => kvGet(context, settingsKey(args)),
-	"settings/set": (args, context) => kvSet(context, settingsKey(args), args.value),
-	"settings/getVersioned": (args, context) => kvGetVersioned(context, settingsKey(args)),
-	"settings/compareAndSet": (args, context) =>
-		kvCompareAndSet(context, settingsKey(args), requireExpectedRevision(args), args.value),
-	"settings/compareAndDelete": (args, context) =>
-		kvCompareAndDelete(context, settingsKey(args), requireString(args, "expectedRevision")),
-	"settings/delete": (args, context) => kvDelete(context, settingsKey(args)),
-	"settings/list": async (args, context) => {
-		const entries = await kvList(
-			context,
-			`${SETTINGS_KEY_PREFIX}${optionalString(args, "prefix") ?? ""}`,
-		);
+	"settings/get": ({ key }, context) => kvGet(context, settingsKey(key)),
+	"settings/set": ({ key, value }, context) => kvSet(context, settingsKey(key), value),
+	"settings/getVersioned": ({ key }, context) => kvGetVersioned(context, settingsKey(key)),
+	"settings/compareAndSet": ({ key, expectedRevision, value }, context) =>
+		kvCompareAndSet(context, settingsKey(key), expectedRevision, value),
+	"settings/compareAndDelete": ({ key, expectedRevision }, context) =>
+		kvCompareAndDelete(context, settingsKey(key), expectedRevision),
+	"settings/delete": ({ key }, context) => kvDelete(context, settingsKey(key)),
+	"settings/list": async ({ prefix }, context) => {
+		const entries = await kvList(context, settingsKey(prefix ?? ""));
 		return entries.map(({ key, value }) => ({ key: settingName(key), value }));
 	},
-} satisfies Record<string, PluginOperationHandler>;
+} satisfies Partial<PluginOperationHandlers>;

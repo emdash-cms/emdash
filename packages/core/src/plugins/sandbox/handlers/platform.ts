@@ -8,34 +8,12 @@ import {
 } from "../../context.js";
 import { CronAccessImpl } from "../../cron.js";
 import { PLUGIN_HTTP_MAX_REQUEST_BYTES, pluginHttpResponseToWire } from "../../http-wire.js";
-import {
-	parsePluginMediaMetadataPatch,
-	readPluginMediaBytes,
-	updatePluginMediaMetadata,
-} from "../../media.js";
-import {
-	invocationIdOf,
-	isRecord,
-	optionalRecord,
-	optionalString,
-	requireEmailMessage,
-	requireLogLevel,
-	requireString,
-} from "./args.js";
-import type { PluginOperationArgs, PluginOperationHandler } from "./types.js";
+import { readPluginMediaBytes, updatePluginMediaMetadata } from "../../media.js";
+import { invocationIdOf, isRecord } from "./input.js";
+import type { PluginOperationHandlers } from "./types.js";
 
 const ALLOWED_MIME_PREFIXES = ["image/", "video/", "audio/", "application/pdf"];
 const FILE_EXT_RE = /^\.[a-z0-9]{1,10}$/i;
-
-function requireBytes(args: PluginOperationArgs, key: string): Uint8Array {
-	const value = args[key];
-	if (value instanceof Uint8Array) return value;
-	if (value instanceof ArrayBuffer) return new Uint8Array(value);
-	if (ArrayBuffer.isView(value)) {
-		return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
-	}
-	throw new Error("media/upload: bytes must be a base64-encoded string or an array of bytes");
-}
 
 function isHeaderPairs(value: unknown): value is Array<[string, string]> {
 	return (
@@ -99,37 +77,13 @@ function requestInit(value: unknown): RequestInit | undefined {
 }
 
 export const platformHandlers = {
-	"media/get": (args, { host }) => createMediaAccess(host.db).get(requireString(args, "id")),
-	"media/list": (args, { host }) =>
-		createMediaAccess(host.db).list({
-			limit: typeof args.limit === "number" ? args.limit : undefined,
-			cursor: optionalString(args, "cursor"),
-			mimeType: optionalString(args, "mimeType"),
-		}),
-	"media/readBytes": (args, { host }) => {
-		const maxBytes = args.maxBytes;
-		if (maxBytes !== undefined && typeof maxBytes !== "number") {
-			throw new TypeError("media/readBytes: maxBytes must be a number");
-		}
-		return readPluginMediaBytes(
-			host.db,
-			host.mediaStorage ?? undefined,
-			requireString(args, "id"),
-			{
-				maxBytes,
-			},
-		);
-	},
-	"media/updateMetadata": (args, { host }) =>
-		updatePluginMediaMetadata(
-			host.db,
-			requireString(args, "id"),
-			parsePluginMediaMetadataPatch(args.patch),
-		),
-	"media/upload": async (args, { host }) => {
-		const filename = requireString(args, "filename");
-		const contentType = requireString(args, "contentType");
-		const bytes = requireBytes(args, "bytes");
+	"media/get": ({ id }, { host }) => createMediaAccess(host.db).get(id),
+	"media/list": (options, { host }) => createMediaAccess(host.db).list(options),
+	"media/readBytes": ({ id, maxBytes }, { host }) =>
+		readPluginMediaBytes(host.db, host.mediaStorage ?? undefined, id, { maxBytes }),
+	"media/updateMetadata": ({ id, patch }, { host }) =>
+		updatePluginMediaMetadata(host.db, id, patch),
+	"media/upload": async ({ filename, contentType, bytes }, { host }) => {
 		const storage = host.mediaStorage;
 		if (!storage?.upload) throw new Error(host.missingMediaStorageMessage);
 		if (!ALLOWED_MIME_PREFIXES.some((prefix) => contentType.startsWith(prefix))) {
@@ -173,8 +127,8 @@ export const platformHandlers = {
 		}
 		return { mediaId, storageKey, url: `/_emdash/api/media/file/${storageKey}` };
 	},
-	"media/delete": async (args, { plugin, host }) => {
-		const id = requireString(args, "id");
+	"media/delete": async (input, { plugin, host }) => {
+		const { id } = input;
 		const row = await host.db
 			.selectFrom("media")
 			.where("id", "=", id)
@@ -198,18 +152,17 @@ export const platformHandlers = {
 				if (isRouteCachedMedia(media.storageKey, media.mimeType)) {
 					await host
 						.contentActions()
-						?.invalidateMedia?.(plugin.pluginId, media.storageKey, invocationIdOf(args, plugin));
+						?.invalidateMedia?.(plugin.pluginId, media.storageKey, invocationIdOf(input, plugin));
 				}
 			}
 		}
 		return BigInt(result.numDeletedRows) > 0n;
 	},
 
-	"http/fetch": async (args, { plugin, host }) => {
-		const url = requireString(args, "url");
+	"http/fetch": async ({ url, init: rawInit }, { plugin, host }) => {
 		const unrestricted = plugin.capabilities.includes("network:request:unrestricted");
 		if (!unrestricted) assertPluginHttpHostAllowed(plugin.pluginId, plugin.allowedHosts, url);
-		const init = requestInit(args.init);
+		const init = requestInit(rawInit);
 		const fetchImpl = host.httpFetch?.();
 		const access = unrestricted
 			? createUnrestrictedHttpAccess(plugin.pluginId, fetchImpl)
@@ -218,37 +171,31 @@ export const platformHandlers = {
 		return pluginHttpResponseToWire(response, url, response.redirected);
 	},
 
-	"email/send": async (args, { plugin, host }) => {
-		const message = requireEmailMessage(args, "message");
+	"email/send": async ({ message }, { plugin, host }) => {
 		if (!(await host.sendEmail(message, plugin.pluginId))) {
 			throw new Error("Email is not configured. No email provider is available.");
 		}
 	},
 
-	"cron/schedule": (args, { plugin, host }) =>
+	"cron/schedule": ({ name, schedule, data }, { plugin, host }) =>
 		new CronAccessImpl(
 			host.db,
 			plugin.pluginId,
 			host.cronReschedule ?? (() => undefined),
 			host.now,
-		).schedule(requireString(args, "name"), {
-			schedule: requireString(args, "schedule"),
-			data: optionalRecord(args, "data"),
-		}),
-	"cron/cancel": (args, { plugin, host }) =>
+		).schedule(name, { schedule, data }),
+	"cron/cancel": ({ name }, { plugin, host }) =>
 		new CronAccessImpl(host.db, plugin.pluginId, host.cronReschedule ?? (() => undefined)).cancel(
-			requireString(args, "name"),
+			name,
 		),
-	"cron/list": (_args, { plugin, host }) =>
+	"cron/list": (_input, { plugin, host }) =>
 		new CronAccessImpl(host.db, plugin.pluginId, host.cronReschedule ?? (() => undefined)).list(),
 
-	log: (args, { plugin }) => {
-		const level = requireLogLevel(args, "level");
-		const msg = requireString(args, "msg");
+	log: ({ level, msg, data }, { plugin }) => {
 		console[level](
 			`[plugin:${plugin.pluginId}]`,
 			plugin.secretRedactor.redact(msg),
-			plugin.secretRedactor.redact(args.data ?? ""),
+			plugin.secretRedactor.redact(data ?? ""),
 		);
 	},
-} satisfies Record<string, PluginOperationHandler>;
+} satisfies Partial<PluginOperationHandlers>;

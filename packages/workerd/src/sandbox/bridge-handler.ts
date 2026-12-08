@@ -300,8 +300,10 @@ async function dispatch(
 	requirePluginOperationCapability(method, context.plugin.capabilities);
 
 	switch (method) {
-		case "media/upload":
-			return dispatchPluginOperation(method, { ...body, bytes: decodeMediaBytes(body) }, context);
+		case "media/upload": {
+			const { encoding: _encoding, ...args } = body;
+			return dispatchPluginOperation(method, { ...args, bytes: decodeMediaBytes(body) }, context);
+		}
 		case "http/fetch":
 			return dispatchPluginOperation(
 				method,

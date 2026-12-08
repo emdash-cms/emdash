@@ -6,6 +6,7 @@ import type { I18nConfig } from "../../../i18n/config.js";
 import type { ContentActionCallbacks, ContentWriteGuard } from "../../context.js";
 import type { PluginSecretRedactor } from "../../secret-redactor.js";
 import type { SettingField, SiteInfo, TaxonomyAccessWithWrite } from "../../types.js";
+import type { PluginOperationInput, PluginOperationName } from "../operations.js";
 import type {
 	SandboxCommentModerateCallback,
 	SandboxContentCreateCallback,
@@ -75,7 +76,12 @@ export interface PluginOperationContext {
 
 export type PluginOperationArgs = Record<string, unknown>;
 
-export type PluginOperationHandler = (
-	args: PluginOperationArgs,
+/** Runs an operation on input the dispatcher has already parsed. */
+export type PluginOperationHandler<N extends PluginOperationName = PluginOperationName> = (
+	input: PluginOperationInput<N>,
 	context: PluginOperationContext,
 ) => unknown;
+
+export type PluginOperationHandlers = {
+	[N in PluginOperationName]: PluginOperationHandler<N>;
+};

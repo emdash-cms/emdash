@@ -18,7 +18,11 @@ export {
 	updatePluginMediaMetadata,
 } from "./media.js";
 export { createSandboxRouteError, getSandboxRouteErrorDetails } from "./sandbox/types.js";
-export { dispatchPluginOperation, PLUGIN_OPERATION_HANDLERS } from "./sandbox/handlers/index.js";
+export {
+	dispatchPluginOperation,
+	parsePluginOperationInput,
+	PLUGIN_OPERATION_HANDLERS,
+} from "./sandbox/handlers/index.js";
 export type {
 	PluginMediaStorage,
 	PluginOperationArgs,
