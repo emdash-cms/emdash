@@ -135,7 +135,7 @@ A folder has at most one parent, and `media_folders.parent_id` is null for a top
 ## Security and privacy
 
 - **Authorization** doesn't change. Folders are shared and have no owner. Folder writes need `media:edit_any`, and moving a media item checks that item's owner with `media:edit_own` or `media:edit_any`.
-- **Untrusted input.** Folder names reject control characters, keep the existing 200-character limit and are parameterized in every query. `parentId` is validated as a folder ID.
+- **Untrusted input.** Folder names reject control characters, keep the existing 200-character limit and are parameterized in every query. `parentId` is validated as a folder ID, and folder writes reject `"root"` with `VALIDATION_ERROR`.
 - **Recursive queries** are bounded by the depth limit and the cycle check, so a corrupted tree can't make them run without end.
 - **Write fences.** Folder routes already sit under `/_emdash/api/media`, where the site write fence applies, MCP folder tools are fenced by the registration wrapper, and plugin folder, move and upload writes check the fence themselves.
 
@@ -230,7 +230,7 @@ The tools are those of [#4937](https://github.com/emdash-cms/emdash/pull/4937), 
 - `media_folder_list` and `media_folder_get` are annotated read-only, `media_folder_create` and `media_folder_update` neither read-only nor destructive, and `media_folder_delete` destructive. `media_folder_create` isn't idempotent.
 - `"unfiled"` means the Main library. `media_list` takes `folderId` as `"unfiled"` or an ID and rejects null, and `media_update` takes null or `"unfiled"` to move an item to the Main library.
 
-Folder writes follow the same split: `parentId: null` puts a folder at the top level, and only `media_folder_list` accepts `"root"`, so a write given `"root"` fails with `VALIDATION_ERROR`. Create and update return the folder as `media_folder_get` does, and delete returns `{ deleted: true }`. This RFC adds:
+Folder writes take `parentId: null` for the top level, and only `media_folder_list` accepts `"root"`, so a write given `"root"` fails with `VALIDATION_ERROR`. Create and update return the folder as `media_folder_get` does, and delete returns `{ deleted: true }`. This RFC adds:
 
 | Tool                  | Addition                                                                                                                |
 | --------------------- | ----------------------------------------------------------------------------------------------------------------------- |
