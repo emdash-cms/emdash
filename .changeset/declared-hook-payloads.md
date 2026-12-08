@@ -6,9 +6,11 @@ Adds a declared contract for every plugin hook. Native and sandboxed plugins rec
 
 - A content entry's `byline` and `bylines` in content hook events need the `bylines:read` capability. Entry IDs, revision IDs, other entry metadata, and `actor` are delivered as before.
 - `page:metadata` and `page:fragments` events gain `page.preview`, which is `true` when the page renders a draft through a preview link. `page.url` keeps its query string. The `_preview` parameter keeps its name and loses its value.
+- Each plugin receives its own copy of the page context, so a handler that changes it does not affect other plugins or the rendered page.
 - `content:beforeSave` applies a returned string `slug` along with the field values. Other keys that are not collection fields, such as `status` or `authorId`, are ignored and no longer fail the save.
-- Properties a hook does not accept are dropped from a handler's return value. In development, EmDash logs one warning per plugin and hook that names them. A return value of the wrong type fails the hook, and the hook's `errorPolicy` decides what happens next. Invalid `page:metadata` and `page:fragments` contributions are dropped individually.
-- `PageMetadataEvent`, `PageFragmentEvent`, and the other exported hook event types are derived from the hook declarations.
+- Properties a hook does not accept are dropped from a handler's return value. In development, EmDash logs one warning per plugin and hook that names them. Invalid `page:metadata` and `page:fragments` contributions are dropped one by one.
+- `content:beforeDelete`, `email:beforeSend`, and `comment:beforeCreate` ignore a return value of the wrong type. Other hooks with a return value fail on one, and the hook's `errorPolicy` decides what happens next.
+- The `PageMetadataEvent` and `PageFragmentEvent` types gain the required `page.preview` field. Code that builds these events, such as tests, must set it.
 
 #### What should I do?
 

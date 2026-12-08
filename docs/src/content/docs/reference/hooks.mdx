@@ -56,9 +56,10 @@ Declare the capability for each field the plugin reads. A plugin without it rece
 
 EmDash reads a handler's return value against the shape the hook accepts, listed under each hook:
 
-- `undefined` or `null` leaves the operation unchanged, except in `comment:moderate`, which must return a decision.
+- `undefined` or `null` leaves the operation unchanged, with two exceptions. `comment:moderate` must return a decision. `content:beforePublish`, `content:beforeSchedule`, and `content:beforeUnpublish` allow the action only for `undefined`; `null` is not a valid decision.
 - Properties the hook does not accept are ignored. In development, EmDash logs one warning per plugin and hook that names them.
-- A value of the wrong type fails the hook. The hook's [`errorPolicy`](#error-handling) decides whether the operation continues.
+- `content:beforeDelete`, `email:beforeSend`, and `comment:beforeCreate` ignore a value of the wrong type, as if the handler returned nothing. In development, EmDash logs a warning. `page:metadata` and `page:fragments` drop each contribution of the wrong type and keep the rest.
+- In every other hook, a value of the wrong type fails the hook. The hook's [`errorPolicy`](#error-handling) decides whether the operation continues.
 
 A hook with no return value ignores what the handler returns.
 
@@ -250,7 +251,7 @@ The event contains `id`, `collection`, and `permanent`. `permanent` is `false` w
 
 **Capability:** `hooks.content-policy:register`
 
-Runs before content is published. Return `void` to allow publication or `{ cancel: true, reason }` to reject it. EmDash accepts 1–500 plain-text characters in `reason` and returns `PUBLISH_REJECTED` for an explicit cancellation.
+Runs before content is published. Return `undefined` to allow publication or `{ cancel: true, reason }` to reject it. Any other value, including `null`, fails the hook. EmDash accepts 1–500 plain-text characters in `reason` and returns `PUBLISH_REJECTED` for an explicit cancellation.
 
 The event contains the current `content`, `collection`, and `origin`. Authenticated API, MCP, and visual-editor actions also contain `actor` with its matching `source`. The `visual-editor` origin requires the signed, short-lived action token from an authenticated toolbar render. Scheduled entries run this hook again when they become due. A scheduler rejection unschedules the entry and lists the affected entry and reason on the dashboard. A successful schedule, publish, or delete clears the record; an administrator can dismiss a stale record.
 

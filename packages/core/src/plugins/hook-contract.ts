@@ -7,7 +7,7 @@
  * from these declarations for native and sandboxed plugins alike.
  */
 
-import type { z } from "zod";
+import { z } from "zod";
 
 import {
 	normalizePluginCapabilities,
@@ -58,6 +58,12 @@ export interface HookDeclaration<
 	readonly payload: P;
 	/** What a handler may return. `null` means the return value is ignored. */
 	readonly result: Res;
+	/**
+	 * What happens when a handler returns a value `result` does not accept:
+	 * `"fail"` (the default) fails the hook under its `errorPolicy`, and
+	 * `"ignore"` treats it as no result.
+	 */
+	readonly invalidResult?: "fail" | "ignore";
 }
 
 export function definePluginHook<
@@ -79,6 +85,18 @@ export function field<S extends z.ZodType, const R extends PluginCapability>(
 ): PayloadField<S, R>;
 export function field(schema: z.ZodType, options: NestedField = {}): PayloadField {
 	return { schema, ...options };
+}
+
+const CONTRIBUTION_ITEMS = new WeakMap<z.ZodType, z.ZodType>();
+
+/**
+ * A result of one contribution, several, or `null`. Each contribution is
+ * parsed on its own: one that does not match is dropped and the rest are kept.
+ */
+export function contributionList<T extends z.ZodType>(item: T) {
+	const schema = z.custom<Array<z.output<T>> | null>();
+	CONTRIBUTION_ITEMS.set(schema, item);
+	return schema;
 }
 
 // ── Types ────────────────────────────────────────────────────────────────────
@@ -219,19 +237,32 @@ export function warnDroppedResultProperties(
 	paths: readonly string[],
 ): void {
 	if (paths.length === 0 || !import.meta.env?.DEV) return;
-	const key = `${pluginId}\u0000${hookName}`;
-	const warned = warnedDroppedResultProperties();
-	if (warned.has(key)) return;
-	warned.add(key);
-	console.warn(
+	warnOnce(
+		`${pluginId}\u0000${hookName}`,
 		`[hooks] Plugin "${pluginId}" returned properties from ${hookName} that are not applied: ${paths.join(", ")}`,
 	);
 }
 
+function warnIgnoredResult(hookName: string, pluginId: string): void {
+	if (!import.meta.env?.DEV) return;
+	warnOnce(
+		`${pluginId}\u0000${hookName}\u0000invalid`,
+		`[hooks] Plugin "${pluginId}" returned a value from ${hookName} that it does not accept; it is ignored`,
+	);
+}
+
+function warnOnce(key: string, message: string): void {
+	const warned = warnedDroppedResultProperties();
+	if (warned.has(key)) return;
+	warned.add(key);
+	console.warn(message);
+}
+
 /**
  * Parse a handler's return value with its hook's result schema. Undeclared
- * properties are dropped; a value of the wrong type throws a
- * {@link HookResultError}, which the hook's `errorPolicy` handles.
+ * properties are dropped. A value of the wrong type throws a
+ * {@link HookResultError}, which the hook's `errorPolicy` handles, unless the
+ * declaration ignores invalid results.
  */
 export function parseHookResult(
 	declaration: HookDeclaration,
@@ -239,10 +270,42 @@ export function parseHookResult(
 	value: unknown,
 ): unknown {
 	if (!declaration.result) return undefined;
+	const contributionItem = CONTRIBUTION_ITEMS.get(declaration.result);
+	if (contributionItem) {
+		return parseContributions(declaration.name, pluginId, contributionItem, value);
+	}
 	const parsed = declaration.result.safeParse(value);
-	if (!parsed.success) throw new HookResultError(declaration.name, pluginId);
+	if (!parsed.success) {
+		if (declaration.invalidResult !== "ignore")
+			throw new HookResultError(declaration.name, pluginId);
+		warnIgnoredResult(declaration.name, pluginId);
+		return undefined;
+	}
 	const dropped: string[] = [];
 	collectDroppedPaths(value, parsed.data, "", dropped);
 	warnDroppedResultProperties(declaration.name, pluginId, dropped);
 	return parsed.data;
+}
+
+function parseContributions(
+	hookName: string,
+	pluginId: string,
+	item: z.ZodType,
+	value: unknown,
+): unknown[] | null {
+	if (value == null) return null;
+	const entries: unknown[] = Array.isArray(value) ? value : [value];
+	const kept: unknown[] = [];
+	const dropped: string[] = [];
+	for (const [index, entry] of entries.entries()) {
+		const parsed = item.safeParse(entry);
+		if (parsed.success) {
+			collectDroppedPaths(entry, parsed.data, `[${index}]`, dropped);
+			kept.push(parsed.data);
+		} else {
+			dropped.push(`[${index}]`);
+		}
+	}
+	warnDroppedResultProperties(hookName, pluginId, dropped);
+	return kept.length > 0 ? kept : null;
 }

@@ -8,6 +8,7 @@ import { z } from "zod";
 import type { ContentItem as HostContentItem } from "../database/repositories/types.js";
 import { getRequestContext } from "../request-context.js";
 import {
+	contributionList,
 	definePluginHook,
 	field,
 	type FieldsOf,
@@ -27,6 +28,9 @@ import type {
 } from "./types.js";
 
 const anyValue: NestedField = {};
+
+/** Delivered as a copy, so a handler that changes it does not affect the host or other plugins. */
+const copiedValue: NestedField = { deliver: (value) => structuredClone(value) };
 
 // ── Shared payload fields ────────────────────────────────────────────────────
 
@@ -147,7 +151,7 @@ const mediaItemFields = {
 
 const emailMessageFields = {
 	to: anyValue,
-	cc: anyValue,
+	cc: copiedValue,
 	replyTo: anyValue,
 	subject: anyValue,
 	text: anyValue,
@@ -283,10 +287,10 @@ const pageContextFields = {
 	canonical: anyValue,
 	image: anyValue,
 	content: { fields: pageContentFields },
-	seo: anyValue,
-	articleMeta: anyValue,
+	seo: copiedValue,
+	articleMeta: copiedValue,
 	siteName: anyValue,
-	breadcrumbs: anyValue,
+	breadcrumbs: copiedValue,
 	siteUrl: anyValue,
 	preview: { compute: isPreviewRender },
 } as const satisfies FieldsOf<HookPageContext>;
@@ -294,21 +298,6 @@ const pageContextFields = {
 const pagePayload = {
 	page: field(z.custom<HookPageContext>(), { fields: pageContextFields }),
 } as const;
-
-/**
- * A handler's contributions: one, several, or `null`. Contributions that do
- * not match the schema are dropped and the rest are kept.
- */
-function contributions<T extends z.ZodType>(item: T) {
-	return z.unknown().transform((value): Array<z.output<T>> | null => {
-		if (value == null) return null;
-		const kept = (Array.isArray(value) ? value : [value]).flatMap((entry) => {
-			const parsed = item.safeParse(entry);
-			return parsed.success ? [parsed.data] : [];
-		});
-		return kept.length > 0 ? kept : null;
-	});
-}
 
 const optionalKey = z.string().optional();
 
@@ -419,6 +408,7 @@ const contentBeforeDelete = definePluginHook({
 	payload: contentDeletePayload,
 	/** `false` stops the deletion. */
 	result: z.boolean().nullish(),
+	invalidResult: "ignore",
 });
 
 const contentAfterDelete = definePluginHook({
@@ -535,6 +525,7 @@ const emailBeforeSend = definePluginHook({
 	payload: emailPayload,
 	/** A message to send in place of the one received, or `false` to cancel. */
 	result: z.union([z.literal(false), emailMessage]).nullish(),
+	invalidResult: "ignore",
 });
 
 const emailDeliver = definePluginHook({
@@ -586,6 +577,7 @@ const commentBeforeCreate = definePluginHook({
 			}),
 		])
 		.nullish(),
+	invalidResult: "ignore",
 });
 
 const commentModerate = definePluginHook({
@@ -680,14 +672,14 @@ const pageMetadata = definePluginHook({
 	name: "page:metadata",
 	register: null,
 	payload: pagePayload,
-	result: contributions(pageMetadataContribution),
+	result: contributionList(pageMetadataContribution),
 });
 
 const pageFragments = definePluginHook({
 	name: "page:fragments",
 	register: "hooks.page-fragments:register",
 	payload: pagePayload,
-	result: contributions(pageFragmentContribution),
+	result: contributionList(pageFragmentContribution),
 });
 
 export const HOOK_DECLARATIONS = {

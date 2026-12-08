@@ -493,6 +493,8 @@ export async function runHookCase(
 		errorPolicy?: "continue" | "abort";
 		event?: AnyEvent;
 		fieldSlugs?: ReadonlySet<string>;
+		/** A handler of another native plugin, run before the plugin under test. */
+		precedingHandler?: (event: unknown) => unknown;
 	} = {},
 ): Promise<HookRun> {
 	const pluginId = "plugin-under-test";
@@ -549,7 +551,27 @@ export async function runHookCase(
 		plugin = createSandboxedPluginProxy(manifest, instance);
 	}
 
-	const pipeline = new HookPipeline([plugin], { db: testDb() });
+	const plugins = [plugin];
+	if (options.precedingHandler) {
+		const precedingId = "preceding-plugin";
+		plugins.unshift({
+			...plugin,
+			id: precedingId,
+			capabilities: entry.capabilities as ResolvedPlugin["capabilities"],
+			hooks: {
+				[entry.name]: {
+					pluginId: precedingId,
+					priority: 10,
+					timeout: 5000,
+					dependencies: [],
+					errorPolicy: "abort",
+					exclusive: false,
+					handler: options.precedingHandler,
+				},
+			},
+		});
+	}
+	const pipeline = new HookPipeline(plugins, { db: testDb() });
 	try {
 		const output = await entry.dispatch(
 			pipeline,

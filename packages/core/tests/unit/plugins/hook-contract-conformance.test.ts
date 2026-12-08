@@ -191,4 +191,31 @@ describe("hook result conformance", () => {
 			warn.mockRestore();
 		}
 	});
+
+	it.each([
+		{
+			name: "page:metadata" as const,
+			returns: { kind: "meta", name: "description", content: "x", extra: true },
+			expected: "[0].extra",
+		},
+		{
+			name: "page:fragments" as const,
+			returns: [
+				{ kind: "html", placement: "sideways", html: "<p></p>" },
+				{ kind: "html", placement: "head", html: "<p></p>", extra: true },
+			],
+			expected: "[0], [1].extra",
+		},
+	])("$name: the warning names properties dropped from contributions", async (example) => {
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+		try {
+			await runHookCase("native", hookCase(example.name), { returns: example.returns });
+			const messages = warn.mock.calls.map((call) => String(call[0]));
+			expect(messages.filter((message) => message.includes(example.name))).toEqual([
+				expect.stringContaining(`not applied: ${example.expected}`),
+			]);
+		} finally {
+			warn.mockRestore();
+		}
+	});
 });

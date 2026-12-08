@@ -298,6 +298,7 @@ import {
 	SMTP_EMAIL_PLUGIN_ID,
 } from "./plugins/email-smtp.js";
 import { EmailPipeline } from "./plugins/email.js";
+import { HookResultError } from "./plugins/hook-contract.js";
 import {
 	createHookPipeline,
 	EXCLUSIVE_HOOK_KEY_PREFIX,
@@ -6293,11 +6294,20 @@ export class EmDashRuntime {
 		// Run beforeUpload hooks
 		let processedInput = input;
 		if (this.hooks.hasHooks("media:beforeUpload")) {
-			const hookResult = await this.hooks.runMediaBeforeUpload({
-				name: input.filename,
-				type: input.mimeType,
-				size: input.size || 0,
-			});
+			let hookResult: Awaited<ReturnType<HookPipeline["runMediaBeforeUpload"]>>;
+			try {
+				hookResult = await this.hooks.runMediaBeforeUpload({
+					name: input.filename,
+					type: input.mimeType,
+					size: input.size || 0,
+				});
+			} catch (error) {
+				if (!(error instanceof HookResultError)) throw error;
+				return {
+					success: false as const,
+					error: { code: "VALIDATION_ERROR", message: "Invalid media:beforeUpload result" },
+				};
+			}
 			processedInput = {
 				...input,
 				filename: hookResult.file.name,
@@ -6397,6 +6407,9 @@ export class EmDashRuntime {
 				const result = await this.hooks.invokeExclusiveHook("comment:moderate", event);
 				if (!result) return { status: "pending", reason: "No moderator configured" };
 				if (result.error) {
+					if (result.error instanceof HookResultError) {
+						return { status: "pending", reason: "Invalid moderation result" };
+					}
 					console.error(`[comments] Moderation error (${result.pluginId}):`, result.error.message);
 					return { status: "pending", reason: "Moderation error" };
 				}

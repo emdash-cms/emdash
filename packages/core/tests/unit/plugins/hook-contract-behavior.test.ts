@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { HOOK_DECLARATIONS } from "../../../src/plugins/hook-declarations.js";
 import {
 	HOST_PARAMETER_VALUE,
 	DELIVERY_KINDS,
@@ -7,6 +8,7 @@ import {
 	UNDECLARED_VALUE,
 	hookCase,
 	hostEntry,
+	hostPage,
 	runHookCase,
 	type HookCaseName,
 	type HookRun,
@@ -88,6 +90,35 @@ describe("hook payloads", () => {
 			expect(page.url).toBe("https://example.com/posts/hello?ref=home&_preview=#top");
 			expect(new URL(page.url).searchParams.has("_preview")).toBe(true);
 			expect(page.preview).toBe(false);
+		},
+	);
+
+	it.each(
+		DELIVERY_KINDS.flatMap((kind) =>
+			(["page:metadata", "page:fragments"] as const)
+				.filter((name) => kind === "native" || name !== "page:fragments")
+				.map((name) => ({ kind, name })),
+		),
+	)(
+		"$kind $name: a handler that changes the page does not change it for others",
+		async ({ kind, name }) => {
+			const event = { page: hostPage() };
+			const run = await runHookCase(kind, hookCase(name), {
+				event,
+				precedingHandler: (received) => {
+					const { page } = received as { page: ReturnType<typeof hostPage> };
+					page.title = "Changed";
+					page.seo.robots = "noindex";
+					page.articleMeta.author = "Someone else";
+					page.breadcrumbs.push({ name: "Extra", url: "/extra" });
+				},
+			});
+			const host = hostPage();
+			const delivered = (run.delivered as { page: Record<string, unknown> }).page;
+			for (const key of ["title", "seo", "articleMeta", "breadcrumbs"] as const) {
+				expect(delivered[key], key).toEqual(host[key]);
+				expect(event.page[key], key).toEqual(host[key]);
+			}
 		},
 	);
 });
@@ -256,6 +287,10 @@ const RESULT_CASES: readonly ResultCase[] = [
 	},
 ];
 
+function ignoresInvalid(name: ResultCase["name"]): boolean {
+	return HOOK_DECLARATIONS[name].invalidResult === "ignore";
+}
+
 const resultRuns = DELIVERY_KINDS.flatMap((kind) =>
 	RESULT_CASES.filter((result) => kind === "native" || !hookCase(result.name).nativeOnly).map(
 		(result) => ({ kind, result }),
@@ -275,7 +310,7 @@ describe("hook results", () => {
 	);
 
 	it.each(resultRuns)(
-		"$kind $result.name: a wrong-typed result fails the hook and errorPolicy continue carries on",
+		"$kind $result.name: a wrong-typed result leaves the operation unchanged under errorPolicy continue",
 		async ({ kind, result }) => {
 			const run = await runHookCase(kind, hookCase(result.name), {
 				returns: result.wrongType,
@@ -286,7 +321,7 @@ describe("hook results", () => {
 		},
 	);
 
-	it.each(resultRuns.filter(({ result }) => !result.logsFailures))(
+	it.each(resultRuns.filter(({ result }) => !result.logsFailures && !ignoresInvalid(result.name)))(
 		"$kind $result.name: a wrong-typed result fails the hook and errorPolicy abort stops it",
 		async ({ kind, result }) => {
 			const run = await runHookCase(kind, hookCase(result.name), {
@@ -294,6 +329,18 @@ describe("hook results", () => {
 				errorPolicy: "abort",
 			});
 			expect(run.error).toBeInstanceOf(Error);
+		},
+	);
+
+	it.each(resultRuns.filter(({ result }) => ignoresInvalid(result.name)))(
+		"$kind $result.name: a wrong-typed result is ignored, even under errorPolicy abort",
+		async ({ kind, result }) => {
+			const run = await runHookCase(kind, hookCase(result.name), {
+				returns: result.wrongType,
+				errorPolicy: "abort",
+			});
+			expect(run.error).toBeUndefined();
+			result.expectContinued(run);
 		},
 	);
 
