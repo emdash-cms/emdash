@@ -20,6 +20,8 @@ export const MULTIPART_OVERHEAD_BYTES = 64 * 1024;
 
 interface BoundedBody {
 	stream: ReadableStream<Uint8Array> | null;
+	/** The body length from `Content-Length`, when it is within budget. */
+	declared: number | undefined;
 	/** The error the stream raised for going over budget, once it has. */
 	exceeded(): BodyTooLargeError | undefined;
 }
@@ -27,14 +29,24 @@ interface BoundedBody {
 /**
  * Wraps the request body in a stream that errors with `BodyTooLargeError`
  * once more than `maxBytes` bytes pass through it. A declared
- * `Content-Length` over the budget is refused before any byte is read.
+ * `Content-Length` over the budget errors the stream before any byte is read.
  */
 function boundBody(request: Request, maxBytes: number): BoundedBody {
+	if (!Number.isFinite(maxBytes) || maxBytes < 0) {
+		throw new RangeError(`Request body budget must be a finite byte count, got ${maxBytes}`);
+	}
+
 	const source = request.body;
-	const declared = Number(request.headers.get("Content-Length") ?? Number.NaN);
+	const header = request.headers.get("Content-Length");
+	const declared = header === null ? Number.NaN : Number(header);
 	if (Number.isFinite(declared) && declared > maxBytes) {
 		source?.cancel().catch(() => undefined);
-		throw new BodyTooLargeError(maxBytes);
+		const refused = new BodyTooLargeError(maxBytes);
+		return {
+			stream: new ReadableStream({ start: (controller) => controller.error(refused) }),
+			declared: undefined,
+			exceeded: () => refused,
+		};
 	}
 
 	let exceeded: BodyTooLargeError | undefined;
@@ -53,7 +65,27 @@ function boundBody(request: Request, maxBytes: number): BoundedBody {
 				},
 			}),
 		) ?? null;
-	return { stream, exceeded: () => exceeded };
+	return {
+		stream,
+		declared: Number.isFinite(declared) ? declared : undefined,
+		exceeded: () => exceeded,
+	};
+}
+
+async function readChunks(
+	stream: ReadableStream<Uint8Array>,
+	onChunk: (chunk: Uint8Array) => void,
+): Promise<void> {
+	const reader = stream.getReader();
+	try {
+		while (true) {
+			const { done, value } = await reader.read();
+			if (done) return;
+			onChunk(value);
+		}
+	} finally {
+		reader.releaseLock();
+	}
 }
 
 /**
@@ -64,22 +96,26 @@ export async function readRequestBytes(
 	request: Request,
 	maxBytes: number = DEFAULT_REQUEST_BODY_BYTES,
 ): Promise<Uint8Array<ArrayBuffer>> {
-	const { stream } = boundBody(request, maxBytes);
+	const { stream, declared } = boundBody(request, maxBytes);
 	if (!stream) return new Uint8Array();
 
-	const reader = stream.getReader();
+	// With a declared length, chunks are copied straight into one buffer.
+	let buffer = declared ? new Uint8Array(declared) : undefined;
 	const chunks: Uint8Array[] = [];
 	let total = 0;
-	try {
-		while (true) {
-			const { done, value } = await reader.read();
-			if (done) break;
-			chunks.push(value);
-			total += value.byteLength;
+	await readChunks(stream, (chunk) => {
+		if (buffer && total + chunk.byteLength <= buffer.byteLength) {
+			buffer.set(chunk, total);
+		} else {
+			if (buffer) {
+				chunks.push(buffer.subarray(0, total));
+				buffer = undefined;
+			}
+			chunks.push(chunk);
 		}
-	} finally {
-		reader.releaseLock();
-	}
+		total += chunk.byteLength;
+	});
+	if (buffer) return total === buffer.byteLength ? buffer : buffer.slice(0, total);
 
 	const bytes = new Uint8Array(total);
 	let offset = 0;
@@ -90,12 +126,22 @@ export async function readRequestBytes(
 	return bytes;
 }
 
-/** Reads the request body as UTF-8 text, as `Request.text()` would. */
+/**
+ * Reads the request body as UTF-8 text, as `Request.text()` would. Each chunk
+ * is decoded as it arrives, so the raw bytes are never held all at once.
+ */
 export async function readRequestText(
 	request: Request,
 	maxBytes: number = DEFAULT_REQUEST_BODY_BYTES,
 ): Promise<string> {
-	return new TextDecoder().decode(await readRequestBytes(request, maxBytes));
+	const { stream } = boundBody(request, maxBytes);
+	if (!stream) return "";
+
+	const decoder = new TextDecoder();
+	const parts: string[] = [];
+	await readChunks(stream, (chunk) => parts.push(decoder.decode(chunk, { stream: true })));
+	parts.push(decoder.decode());
+	return parts.join("");
 }
 
 /**
@@ -129,6 +175,26 @@ export async function readRequestFormData(
 	}
 }
 
+/**
+ * Returns a copy of `request` whose body streams through the budget, for code
+ * that hands the request to a library which reads the body itself. `exceeded`
+ * reports whether the library's read failed for going over budget.
+ */
+export function boundedRequest(
+	request: Request,
+	maxBytes: number,
+): { request: Request; exceeded(): BodyTooLargeError | undefined } {
+	const { stream, exceeded } = boundBody(request, maxBytes);
+	const init: RequestInit & { duplex: "half" } = {
+		method: request.method,
+		headers: request.headers,
+		body: stream,
+		signal: request.signal,
+		duplex: "half",
+	};
+	return { request: new Request(request.url, init), exceeded };
+}
+
 /** Budget for a multipart body carrying a file of at most `maxFileBytes`. */
 export function multipartBudget(maxFileBytes: number): number {
 	return maxFileBytes + MULTIPART_OVERHEAD_BYTES;
@@ -137,17 +203,4 @@ export function multipartBudget(maxFileBytes: number): number {
 /** The API's response to a body over its budget. */
 export function bodyTooLargeResponse(): Response {
 	return apiError("PAYLOAD_TOO_LARGE", "Request body too large", 413);
-}
-
-/**
- * Returns a copy of `request` whose body is `bytes`, for code that must hand a
- * `Request` to a library after the reader has consumed the original body.
- */
-export function withRequestBody(request: Request, bytes: Uint8Array<ArrayBuffer>): Request {
-	return new Request(request.url, {
-		method: request.method,
-		headers: request.headers,
-		body: bytes,
-		signal: request.signal,
-	});
 }

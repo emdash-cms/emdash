@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 
 import {
 	BodyTooLargeError,
+	boundedRequest,
 	readRequestBytes,
 	readRequestFormData,
 	readRequestJson,
@@ -162,6 +163,18 @@ export function registerRequestBodyCases(): void {
 		expect(await readRequestBytes(new Request("http://localhost/"), 10)).toEqual(new Uint8Array());
 	});
 
+	for (const budget of [Number.NaN, Number.POSITIVE_INFINITY, -1]) {
+		it(`every reader refuses a budget of ${budget} instead of reading without limit`, async () => {
+			const readers = [readRequestBytes, readRequestText, readRequestJson, readRequestFormData];
+			for (const read of readers) {
+				await expect(read(requestWith(encoder.encode("{}")), budget)).rejects.toBeInstanceOf(
+					RangeError,
+				);
+			}
+			expect(() => boundedRequest(requestWith(encoder.encode("{}")), budget)).toThrow(RangeError);
+		});
+	}
+
 	it("readRequestText and readRequestJson decode within budget", async () => {
 		const body = JSON.stringify({ title: "Grüße" });
 		expect(await readRequestText(requestWith(probeStream(encoder.encode(body)).stream), 1000)).toBe(
@@ -218,6 +231,11 @@ export function registerRequestBodyCases(): void {
 			);
 			expect(form.get("name")).toBe("photo");
 			expect(form.get("padding")).toBe("x".repeat(1024));
+			if (encoding === "multipart") {
+				const file = form.get("file");
+				expect(file).toBeInstanceOf(File);
+				expect((file as File).size).toBe(3);
+			}
 		});
 
 		it(`readRequestFormData (${encoding}): refuses a streamed form over budget`, async () => {

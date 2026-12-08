@@ -15,13 +15,7 @@ import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/
 import type { APIRoute } from "astro";
 
 import { apiError } from "#api/error.js";
-import {
-	BodyTooLargeError,
-	bodyTooLargeResponse,
-	DEFAULT_REQUEST_BODY_BYTES,
-	readRequestBytes,
-	withRequestBody,
-} from "#api/request-body.js";
+import { boundedRequest, DEFAULT_REQUEST_BODY_BYTES } from "#api/request-body.js";
 import { DEFAULT_MAX_UPLOAD_SIZE } from "#api/schemas/media.js";
 import { createMcpServer } from "#mcp/server.js";
 
@@ -50,14 +44,7 @@ export const POST: APIRoute = async ({ request, locals, cache }) => {
 	const pluginTools = await emdash.getEnabledPluginMcpTools();
 	const server = createMcpServer(pluginTools, request);
 
-	let body: Uint8Array<ArrayBuffer>;
-	try {
-		body = await readRequestBytes(request, mcpBodyBudget(emdash.config.maxUploadSize));
-	} catch (error) {
-		await server.close().catch(() => {});
-		if (error instanceof BodyTooLargeError) return bodyTooLargeResponse();
-		return apiError("INVALID_REQUEST", "Request body could not be read", 400);
-	}
+	const bounded = boundedRequest(request, mcpBodyBudget(emdash.config.maxUploadSize));
 
 	try {
 		const transport = new WebStandardStreamableHTTPServerTransport({
@@ -67,7 +54,7 @@ export const POST: APIRoute = async ({ request, locals, cache }) => {
 
 		await server.connect(transport);
 
-		return await transport.handleRequest(withRequestBody(request, body), {
+		const response = await transport.handleRequest(bounded.request, {
 			authInfo: {
 				token: "",
 				clientId: "emdash-admin",
@@ -83,6 +70,26 @@ export const POST: APIRoute = async ({ request, locals, cache }) => {
 				},
 			},
 		});
+		// The transport answers a body it could not read as a JSON parse error.
+		if (bounded.exceeded()) {
+			await response.body?.cancel().catch(() => {});
+			await server.close().catch(() => {});
+			return new Response(
+				JSON.stringify({
+					jsonrpc: "2.0",
+					error: { code: -32000, message: "Request body too large" },
+					id: null,
+				}),
+				{
+					status: 413,
+					headers: {
+						"Content-Type": "application/json",
+						"Cache-Control": "private, no-store",
+					},
+				},
+			);
+		}
+		return response;
 	} catch (error) {
 		console.error("[MCP]", error);
 		await server.close().catch(() => {});
