@@ -26,12 +26,9 @@ import {
 	findClaimedFirstAdmin,
 } from "#api/setup-complete.js";
 import { getSiteOrigin } from "#api/site-origin.js";
+import { deleteAuthCookie, getAuthCookie, publicOriginIsHttps } from "#auth/auth-cookie.js";
 import { getOAuthEnv } from "#auth/oauth-env.js";
-import {
-	createOAuthStateStore,
-	OAUTH_STATE_COOKIE_PATH,
-	oauthStateCookieName,
-} from "#auth/oauth-state-store.js";
+import { createOAuthStateStore, oauthStateCookie } from "#auth/oauth-state-store.js";
 import { startUserSession } from "#auth/start-user-session.js";
 import type { AuthProviderDescriptor } from "#auth/types.js";
 import { OptionsRepository } from "#db/repositories/options.js";
@@ -199,12 +196,14 @@ export const GET: APIRoute = async ({ params, request, locals, session, cookies,
 
 		// Checked before the state store is read, so a callback URL opened in
 		// another browser neither signs it in nor uses up the stored state.
-		const cookieName = oauthStateCookieName(state);
-		const browserState = cookieName ? cookies.get(cookieName)?.value : undefined;
-		if (!cookieName || !browserState || !secureCompare(browserState, state)) {
+		const stateCookie = oauthStateCookie(state);
+		const browserState = stateCookie
+			? getAuthCookie(cookies, stateCookie, publicOriginIsHttps(url, emdash?.config))
+			: undefined;
+		if (!stateCookie || !browserState || !secureCompare(browserState, state)) {
 			throw new OAuthError("invalid_state", "Invalid OAuth state");
 		}
-		cookies.delete(cookieName, { path: OAUTH_STATE_COOKIE_PATH });
+		deleteAuthCookie(cookies, stateCookie);
 
 		const adapter = createKyselyAdapter(emdash.db);
 		const stateStore = createOAuthStateStore(emdash.db);

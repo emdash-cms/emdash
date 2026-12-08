@@ -61,6 +61,7 @@ import {
 	type NavMenu,
 	type UserListItem,
 } from "../lib/api";
+import { clearAuthCookie, readAuthCookie, writeAuthCookie } from "../lib/auth-cookie";
 import { cn } from "../lib/utils";
 import { CaretNext } from "./ArrowIcons.js";
 import { MediaImportSummary } from "./MediaImportSummary.js";
@@ -243,11 +244,10 @@ export function WordPressImport() {
 
 		if (authStatus === "success") {
 			// Get credentials from cookie
-			const cookie = document.cookie.split("; ").find((row) => row.startsWith("emdash_wp_auth="));
+			const encoded = readAuthCookie("emdash_wp_auth");
 
-			if (cookie) {
+			if (encoded) {
 				try {
-					const encoded = cookie.split("=")[1] ?? "";
 					// URL decode first (cookie values may be URL-encoded), then base64 decode
 					const urlDecoded = decodeURIComponent(encoded);
 					const authData = JSON.parse(atob(urlDecoded));
@@ -255,7 +255,7 @@ export function WordPressImport() {
 					// Check timestamp (5 minute expiry)
 					if (Date.now() - authData.timestamp < 5 * 60 * 1000) {
 						// Clear the cookie before starting analysis
-						document.cookie = "emdash_wp_auth=; path=/_emdash/; max-age=0";
+						clearAuthCookie("emdash_wp_auth", "/_emdash/");
 
 						// Set up import source and start analyzing
 						startPluginAnalysis(authData.siteUrl, authData.token);
@@ -553,8 +553,11 @@ export function WordPressImport() {
 		const state = Array.from(crypto.getRandomValues(new Uint32Array(4)), (n) =>
 			n.toString(36),
 		).join("");
-		const secure = window.location.protocol === "https:" ? "; secure" : "";
-		document.cookie = `emdash_wp_auth_state=${state}; path=/_emdash/; max-age=600; samesite=lax${secure}`;
+		writeAuthCookie("emdash_wp_auth_state", state, {
+			unprefixedPath: "/_emdash/",
+			maxAge: 600,
+			sameSite: "Lax",
+		});
 		const callbackUrl = `${window.location.origin}/_emdash/api/import/wordpress-plugin/callback?state=${state}`;
 
 		// WordPress requires a valid UUID for app_id
