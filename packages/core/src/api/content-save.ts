@@ -87,9 +87,8 @@ function failure(code: string, message: string): ContentSaveResult {
  * - `user` must be the actor's current, enabled account. A caller whose actor
  *   was deleted or disabled treats the save as `FORBIDDEN` instead of calling
  *   this.
- * - Send `data` with every save, `{}` when only the slug changes. A body
- *   without `data` or `references` skips draft staging and writes the live
- *   slug.
+ * - In collections with revisions, field, slug, and reference changes are
+ *   staged in a draft until publication.
  * - `saved` is present when the save went through the draft path (staging a
  *   revision, or matching the current draft) and wrote no live metadata. Take
  *   the write's `_rev` and stored values from it: reading the entry again can
