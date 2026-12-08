@@ -6713,7 +6713,7 @@ msgstr "No se pudo crear el campo"
 
 #: packages/admin/src/lib/api/media.ts:258
 msgid "Failed to create media folder"
-msgstr ""
+msgstr "No se pudo crear la carpeta"
 
 #: packages/admin/src/lib/api/menus.ts:137
 msgid "Failed to create menu"
@@ -6815,7 +6815,7 @@ msgstr "No se pudieron eliminar los medios"
 
 #: packages/admin/src/lib/api/media.ts:280
 msgid "Failed to delete media folder"
-msgstr ""
+msgstr "No se pudo eliminar la carpeta"
 
 #: packages/admin/src/lib/api/menus.ts:163
 msgid "Failed to delete menu"
@@ -7028,11 +7028,11 @@ msgstr "No se pudieron obtener los medios"
 
 #: packages/admin/src/lib/api/media.ts:245
 msgid "Failed to fetch media folder"
-msgstr ""
+msgstr "No se pudo cargar la carpeta"
 
 #: packages/admin/src/lib/api/media.ts:237
 msgid "Failed to fetch media folders"
-msgstr ""
+msgstr "No se pudieron cargar las carpetas"
 
 #: packages/admin/src/lib/api/media.ts:198
 msgid "Failed to fetch media item"
@@ -7044,7 +7044,7 @@ msgstr "No se pudieron obtener los proveedores de medios"
 
 #: packages/admin/src/lib/api/media.ts:221
 msgid "Failed to fetch media usage details"
-msgstr ""
+msgstr "No se pudieron cargar los detalles de uso"
 
 #: packages/admin/src/lib/api/menus.ts:125
 msgid "Failed to fetch menu"
@@ -7416,7 +7416,7 @@ msgstr "No se pudo eliminar la Passkey"
 
 #: packages/admin/src/lib/api/media.ts:271
 msgid "Failed to rename media folder"
-msgstr ""
+msgstr "No se pudo cambiar el nombre de la carpeta"
 
 #: packages/admin/src/components/settings/SecuritySettings.tsx:55
 #: packages/admin/src/lib/api/users.ts:250
@@ -7450,7 +7450,7 @@ msgstr "No se pudieron reordenar los widgets"
 
 #: packages/admin/src/lib/api/media.ts:718
 msgid "Failed to replace media image"
-msgstr ""
+msgstr "No se pudo reemplazar la imagen"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:133
 msgid "Failed to reply"
