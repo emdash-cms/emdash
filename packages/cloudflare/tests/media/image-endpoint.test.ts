@@ -83,6 +83,7 @@ afterEach(() => {
 	imageConfig.service.entrypoint = "@astrojs/cloudflare/image-service-workerd";
 	delete virtualConfig.routeCacheProvider;
 	vi.clearAllMocks();
+	vi.restoreAllMocks();
 });
 
 describe("Cloudflare image endpoint", () => {
@@ -271,6 +272,62 @@ describe("Cloudflare image endpoint", () => {
 		expect(response.status).toBe(200);
 		expect(await response.text()).toBe("source");
 		expect(ctx.cache.set.mock.calls).toEqual([[false]]);
+	});
+
+	describe.each(["transform", "storage"])("%s error diagnostics", (stage) => {
+		it.each([
+			...([9422, 9432, 9413] as const).map((code) => ({
+				label: `non-enumerable Images error ${code}`,
+				error: Object.defineProperty(new Error(`Images error ${code}`), "code", { value: code }),
+				code,
+				message: `Images error ${code}`,
+			})),
+			{
+				label: "plain Error",
+				error: new Error("unavailable"),
+				code: undefined,
+				message: "unavailable",
+			},
+			{ label: "string", error: "unavailable", code: undefined, message: "unavailable" },
+			{ label: "null", error: null, code: undefined, message: "null" },
+			{ label: "undefined", error: undefined, code: undefined, message: "undefined" },
+		])("logs serializable details for $label", async ({ error, code, message }) => {
+			const { output } = installImages();
+			const { ctx, storage } = context("w=120");
+			const log = vi.spyOn(console, "error").mockImplementation(() => {});
+			if (stage === "transform") output.mockRejectedValueOnce(error);
+			else storage.download.mockRejectedValueOnce(error);
+
+			const response = await GET(ctx as never);
+
+			expect(response.status).toBe(stage === "transform" ? 200 : 500);
+			expect(await response.text()).toBe(
+				stage === "transform" ? "source" : "Internal Server Error",
+			);
+			expect(log).toHaveBeenCalledExactlyOnceWith(
+				stage === "transform"
+					? "[emdash] image transform failed, serving the original:"
+					: "[emdash] image transform failed:",
+				{ key: "photo.jpg", code, message },
+				error,
+			);
+			expect(JSON.parse(JSON.stringify(log.mock.calls[0]![1]))).toEqual({
+				key: "photo.jpg",
+				...(code === undefined ? {} : { code }),
+				message,
+			});
+		});
+	});
+
+	it("does not log missing storage objects as transform failures", async () => {
+		const { ctx, storage } = context("w=120");
+		storage.download.mockRejectedValueOnce(new Error("NOT_FOUND"));
+		const log = vi.spyOn(console, "error").mockImplementation(() => {});
+
+		const response = await GET(ctx as never);
+
+		expect(response.status).toBe(404);
+		expect(log).not.toHaveBeenCalled();
 	});
 
 	it("leaves a disabled route cache untouched when the transform fails", async () => {
