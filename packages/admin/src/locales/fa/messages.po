@@ -995,9 +995,9 @@ msgstr "{pluginName} مجوزهای اضافی درخواست می‌کند:"
 msgid "{pluginName} requires the following permissions:"
 msgstr "{pluginName} به مجوزهای زیر نیاز دارد:"
 
-#: packages/admin/src/components/PluginSettings.tsx:117
-#: packages/admin/src/components/PluginSettings.tsx:128
-#: packages/admin/src/components/PluginSettings.tsx:154
+#: packages/admin/src/components/PluginSettings.tsx:120
+#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:157
 msgid "{pluginName} Settings"
 msgstr ""
 
@@ -3543,11 +3543,11 @@ msgstr ""
 msgid "Clear search"
 msgstr ""
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:353
 msgid "Clear stored value"
 msgstr ""
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:351
 msgid "Clear stored value for {fieldKey}"
 msgstr ""
 
@@ -4710,7 +4710,7 @@ msgstr ""
 msgid "Current version"
 msgstr ""
 
-#: packages/admin/src/components/PluginSettings.tsx:325
+#: packages/admin/src/components/PluginSettings.tsx:339
 msgid "Currently set — enter a new value to replace"
 msgstr ""
 
@@ -6635,7 +6635,7 @@ msgstr ""
 msgid "Failed to check for updates"
 msgstr ""
 
-#: packages/admin/src/components/SandboxedPluginPage.tsx:78
+#: packages/admin/src/components/SandboxedPluginPage.tsx:87
 msgid "Failed to communicate with plugin"
 msgstr ""
 
@@ -7318,7 +7318,7 @@ msgstr "بارگذاری شاه‌کلیدها ناموفق بود"
 msgid "Failed to load plugin"
 msgstr "بارگذاری افزونه ناموفق بود"
 
-#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:134
 msgid "Failed to load plugin settings"
 msgstr ""
 
@@ -9535,7 +9535,7 @@ msgstr ""
 msgid "Loading sections..."
 msgstr "در حال بارگذاری بخش‌ها..."
 
-#: packages/admin/src/components/PluginSettings.tsx:119
+#: packages/admin/src/components/PluginSettings.tsx:122
 #: packages/admin/src/components/settings/GeneralSettings.tsx:328
 #: packages/admin/src/components/settings/SeoSettings.tsx:147
 #: packages/admin/src/components/settings/SocialSettings.tsx:110
@@ -9577,7 +9577,7 @@ msgstr ""
 #: packages/admin/src/components/PortableTextEditor.tsx:1971
 #: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
-#: packages/admin/src/components/SandboxedPluginPage.tsx:110
+#: packages/admin/src/components/SandboxedPluginPage.tsx:119
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:230
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:221
 #: packages/admin/src/components/settings/BackupSettings.tsx:165
@@ -11038,7 +11038,7 @@ msgid "Not saved yet"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:326
+#: packages/admin/src/components/PluginSettings.tsx:340
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr ""
@@ -11740,7 +11740,7 @@ msgstr "افزونه غیرفعال شد"
 msgid "Plugin enabled"
 msgstr "افزونه فعال شد"
 
-#: packages/admin/src/components/SandboxedPluginPage.tsx:121
+#: packages/admin/src/components/SandboxedPluginPage.tsx:130
 msgid "Plugin Error"
 msgstr ""
 
@@ -11808,7 +11808,7 @@ msgid "Plugin registry is not configured."
 msgstr ""
 
 #. placeholder {0}: response.status
-#: packages/admin/src/components/SandboxedPluginPage.tsx:59
+#: packages/admin/src/components/SandboxedPluginPage.tsx:68
 msgid "Plugin responded with {0}: {text}"
 msgstr ""
 
@@ -13386,8 +13386,8 @@ msgstr ""
 msgid "Save schedule"
 msgstr ""
 
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/settings/EmailSettings.tsx:325
 msgid "Save Settings"
 msgstr "ذخیره تنظیمات"
@@ -13428,8 +13428,8 @@ msgstr ""
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/Redirects.tsx:311
 #: packages/admin/src/components/RelationFormPanel.tsx:151
 #: packages/admin/src/components/SaveButton.tsx:52
@@ -16014,7 +16014,7 @@ msgstr ""
 msgid "This plugin exposes the following routes without authentication:"
 msgstr ""
 
-#: packages/admin/src/components/PluginSettings.tsx:161
+#: packages/admin/src/components/PluginSettings.tsx:164
 msgid "This plugin has no configurable settings."
 msgstr ""
 
@@ -16820,8 +16820,8 @@ msgstr ""
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
 #: packages/admin/src/components/PluginManager.tsx:565
-#: packages/admin/src/components/SandboxedPluginPage.tsx:161
-#: packages/admin/src/components/SandboxedPluginPage.tsx:165
+#: packages/admin/src/components/SandboxedPluginPage.tsx:155
+#: packages/admin/src/components/SandboxedPluginPage.tsx:159
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:122
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:126
 msgid "Updating..."
@@ -17617,7 +17617,7 @@ msgstr "عرض"
 msgid "Widths"
 msgstr ""
 
-#: packages/admin/src/components/PluginSettings.tsx:323
+#: packages/admin/src/components/PluginSettings.tsx:337
 msgid "Will be cleared on save"
 msgstr ""
 

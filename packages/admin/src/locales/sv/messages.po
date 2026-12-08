@@ -993,9 +993,9 @@ msgstr "{pluginName} begär ytterligare behörigheter:"
 msgid "{pluginName} requires the following permissions:"
 msgstr "{pluginName} kräver följande behörigheter:"
 
-#: packages/admin/src/components/PluginSettings.tsx:117
-#: packages/admin/src/components/PluginSettings.tsx:128
-#: packages/admin/src/components/PluginSettings.tsx:154
+#: packages/admin/src/components/PluginSettings.tsx:120
+#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:157
 msgid "{pluginName} Settings"
 msgstr "Inställningar för {pluginName}"
 
@@ -3541,11 +3541,11 @@ msgstr "Rensa formatering"
 msgid "Clear search"
 msgstr "Rensa sökning"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:353
 msgid "Clear stored value"
 msgstr "Rensa lagrat värde"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:351
 msgid "Clear stored value for {fieldKey}"
 msgstr "Rensa lagrat värde för {fieldKey}"
 
@@ -4708,7 +4708,7 @@ msgstr "Aktuell cell"
 msgid "Current version"
 msgstr "Aktuell version"
 
-#: packages/admin/src/components/PluginSettings.tsx:325
+#: packages/admin/src/components/PluginSettings.tsx:339
 msgid "Currently set — enter a new value to replace"
 msgstr "Redan angivet. Skriv ett nytt värde för att ersätta det"
 
@@ -6636,7 +6636,7 @@ msgstr "Det gick inte att byta domän"
 msgid "Failed to check for updates"
 msgstr "Det gick inte att söka efter uppdateringar"
 
-#: packages/admin/src/components/SandboxedPluginPage.tsx:78
+#: packages/admin/src/components/SandboxedPluginPage.tsx:87
 msgid "Failed to communicate with plugin"
 msgstr "Det gick inte att kommunicera med tillägget"
 
@@ -7319,7 +7319,7 @@ msgstr "Det gick inte att läsa in passkeys"
 msgid "Failed to load plugin"
 msgstr "Det gick inte att läsa in tillägget"
 
-#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:134
 msgid "Failed to load plugin settings"
 msgstr "Det gick inte att läsa in tilläggets inställningar"
 
@@ -9536,7 +9536,7 @@ msgstr "Läser in relationer …"
 msgid "Loading sections..."
 msgstr "Läser in sektioner …"
 
-#: packages/admin/src/components/PluginSettings.tsx:119
+#: packages/admin/src/components/PluginSettings.tsx:122
 #: packages/admin/src/components/settings/GeneralSettings.tsx:328
 #: packages/admin/src/components/settings/SeoSettings.tsx:147
 #: packages/admin/src/components/settings/SocialSettings.tsx:110
@@ -9578,7 +9578,7 @@ msgstr "Läser in widgetar …"
 #: packages/admin/src/components/PortableTextEditor.tsx:1971
 #: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
-#: packages/admin/src/components/SandboxedPluginPage.tsx:110
+#: packages/admin/src/components/SandboxedPluginPage.tsx:119
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:230
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:221
 #: packages/admin/src/components/settings/BackupSettings.tsx:165
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "Inte sparad ännu"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:326
+#: packages/admin/src/components/PluginSettings.tsx:340
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Inte angivet"
@@ -11744,7 +11744,7 @@ msgstr "Tillägg inaktiverat"
 msgid "Plugin enabled"
 msgstr "Tillägg aktiverat"
 
-#: packages/admin/src/components/SandboxedPluginPage.tsx:121
+#: packages/admin/src/components/SandboxedPluginPage.tsx:130
 msgid "Plugin Error"
 msgstr "Tilläggsfel"
 
@@ -11812,7 +11812,7 @@ msgid "Plugin registry is not configured."
 msgstr "Tilläggsregistret är inte konfigurerat."
 
 #. placeholder {0}: response.status
-#: packages/admin/src/components/SandboxedPluginPage.tsx:59
+#: packages/admin/src/components/SandboxedPluginPage.tsx:68
 msgid "Plugin responded with {0}: {text}"
 msgstr "Tillägget svarade med {0}: {text}"
 
@@ -13390,8 +13390,8 @@ msgstr "Spara relation"
 msgid "Save schedule"
 msgstr "Spara schemaläggning"
 
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/settings/EmailSettings.tsx:325
 msgid "Save Settings"
 msgstr "Spara inställningar"
@@ -13432,8 +13432,8 @@ msgstr "När du sparar skapas ett utkast som inte visas på webbplatsen. Du kan 
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/Redirects.tsx:311
 #: packages/admin/src/components/RelationFormPanel.tsx:151
 #: packages/admin/src/components/SaveButton.tsx:52
@@ -16018,7 +16018,7 @@ msgstr "Det här tillägget kan inte installeras eftersom utgivarens signerade p
 msgid "This plugin exposes the following routes without authentication:"
 msgstr "Det här tillägget exponerar följande rutter utan autentisering:"
 
-#: packages/admin/src/components/PluginSettings.tsx:161
+#: packages/admin/src/components/PluginSettings.tsx:164
 msgid "This plugin has no configurable settings."
 msgstr "Tillägget har inga inställningar att konfigurera."
 
@@ -16824,8 +16824,8 @@ msgstr "Uppdaterar användning"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
 #: packages/admin/src/components/PluginManager.tsx:565
-#: packages/admin/src/components/SandboxedPluginPage.tsx:161
-#: packages/admin/src/components/SandboxedPluginPage.tsx:165
+#: packages/admin/src/components/SandboxedPluginPage.tsx:155
+#: packages/admin/src/components/SandboxedPluginPage.tsx:159
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:122
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:126
 msgid "Updating..."
@@ -17621,7 +17621,7 @@ msgstr "Bredd"
 msgid "Widths"
 msgstr "Bredder"
 
-#: packages/admin/src/components/PluginSettings.tsx:323
+#: packages/admin/src/components/PluginSettings.tsx:337
 msgid "Will be cleared on save"
 msgstr "Rensas när du sparar"
 

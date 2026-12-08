@@ -993,9 +993,9 @@ msgstr "{pluginName}が追加の権限を要求しています："
 msgid "{pluginName} requires the following permissions:"
 msgstr "{pluginName}に以下の権限が必要です："
 
-#: packages/admin/src/components/PluginSettings.tsx:117
-#: packages/admin/src/components/PluginSettings.tsx:128
-#: packages/admin/src/components/PluginSettings.tsx:154
+#: packages/admin/src/components/PluginSettings.tsx:120
+#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:157
 msgid "{pluginName} Settings"
 msgstr "{pluginName}の設定"
 
@@ -3541,11 +3541,11 @@ msgstr "書式をクリア"
 msgid "Clear search"
 msgstr "検索をクリア"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:353
 msgid "Clear stored value"
 msgstr "保存済みの値をクリア"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:351
 msgid "Clear stored value for {fieldKey}"
 msgstr "{fieldKey}の保存済みの値をクリア"
 
@@ -4708,7 +4708,7 @@ msgstr "現在のセル"
 msgid "Current version"
 msgstr "現在の版"
 
-#: packages/admin/src/components/PluginSettings.tsx:325
+#: packages/admin/src/components/PluginSettings.tsx:339
 msgid "Currently set — enter a new value to replace"
 msgstr "設定済みです。変更するには新しい値を入力してください"
 
@@ -6636,7 +6636,7 @@ msgstr "ドメインの変更に失敗しました"
 msgid "Failed to check for updates"
 msgstr "更新の確認に失敗しました"
 
-#: packages/admin/src/components/SandboxedPluginPage.tsx:78
+#: packages/admin/src/components/SandboxedPluginPage.tsx:87
 msgid "Failed to communicate with plugin"
 msgstr "プラグインとの通信に失敗しました"
 
@@ -7319,7 +7319,7 @@ msgstr "パスキーを読み込めませんでした"
 msgid "Failed to load plugin"
 msgstr "プラグインの読み込みに失敗しました"
 
-#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:134
 msgid "Failed to load plugin settings"
 msgstr "プラグイン設定の読み込みに失敗しました"
 
@@ -9536,7 +9536,7 @@ msgstr "関連付けを読み込み中…"
 msgid "Loading sections..."
 msgstr "セクションを読み込み中…"
 
-#: packages/admin/src/components/PluginSettings.tsx:119
+#: packages/admin/src/components/PluginSettings.tsx:122
 #: packages/admin/src/components/settings/GeneralSettings.tsx:328
 #: packages/admin/src/components/settings/SeoSettings.tsx:147
 #: packages/admin/src/components/settings/SocialSettings.tsx:110
@@ -9578,7 +9578,7 @@ msgstr "ウィジェットを読み込み中…"
 #: packages/admin/src/components/PortableTextEditor.tsx:1971
 #: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
-#: packages/admin/src/components/SandboxedPluginPage.tsx:110
+#: packages/admin/src/components/SandboxedPluginPage.tsx:119
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:230
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:221
 #: packages/admin/src/components/settings/BackupSettings.tsx:165
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "まだ保存されていません"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:326
+#: packages/admin/src/components/PluginSettings.tsx:340
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "未設定"
@@ -11744,7 +11744,7 @@ msgstr "プラグインを無効にしました"
 msgid "Plugin enabled"
 msgstr "プラグインを有効にしました"
 
-#: packages/admin/src/components/SandboxedPluginPage.tsx:121
+#: packages/admin/src/components/SandboxedPluginPage.tsx:130
 msgid "Plugin Error"
 msgstr "プラグインエラー"
 
@@ -11812,7 +11812,7 @@ msgid "Plugin registry is not configured."
 msgstr "プラグインレジストリが設定されていません。"
 
 #. placeholder {0}: response.status
-#: packages/admin/src/components/SandboxedPluginPage.tsx:59
+#: packages/admin/src/components/SandboxedPluginPage.tsx:68
 msgid "Plugin responded with {0}: {text}"
 msgstr "プラグインから{0}が返されました：{text}"
 
@@ -13390,8 +13390,8 @@ msgstr "関連付けを保存"
 msgid "Save schedule"
 msgstr "予約を保存"
 
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/settings/EmailSettings.tsx:325
 msgid "Save Settings"
 msgstr "設定を保存"
@@ -13432,8 +13432,8 @@ msgstr "保存すると、サイトには表示されない下書きが作成さ
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/Redirects.tsx:311
 #: packages/admin/src/components/RelationFormPanel.tsx:151
 #: packages/admin/src/components/SaveButton.tsx:52
@@ -16018,7 +16018,7 @@ msgstr "署名付きの公開者レコードの検証に失敗したため、こ
 msgid "This plugin exposes the following routes without authentication:"
 msgstr "このプラグインでは、次のルートに認証なしでアクセスできます："
 
-#: packages/admin/src/components/PluginSettings.tsx:161
+#: packages/admin/src/components/PluginSettings.tsx:164
 msgid "This plugin has no configurable settings."
 msgstr "このプラグインには設定可能な項目がありません。"
 
@@ -16824,8 +16824,8 @@ msgstr "使用状況を更新中"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
 #: packages/admin/src/components/PluginManager.tsx:565
-#: packages/admin/src/components/SandboxedPluginPage.tsx:161
-#: packages/admin/src/components/SandboxedPluginPage.tsx:165
+#: packages/admin/src/components/SandboxedPluginPage.tsx:155
+#: packages/admin/src/components/SandboxedPluginPage.tsx:159
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:122
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:126
 msgid "Updating..."
@@ -17621,7 +17621,7 @@ msgstr "幅"
 msgid "Widths"
 msgstr "列幅"
 
-#: packages/admin/src/components/PluginSettings.tsx:323
+#: packages/admin/src/components/PluginSettings.tsx:337
 msgid "Will be cleared on save"
 msgstr "保存時にクリアされます"
 

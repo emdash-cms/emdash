@@ -993,9 +993,9 @@ msgstr "{pluginName} richiede autorizzazioni aggiuntive:"
 msgid "{pluginName} requires the following permissions:"
 msgstr "{pluginName} richiede le seguenti autorizzazioni:"
 
-#: packages/admin/src/components/PluginSettings.tsx:117
-#: packages/admin/src/components/PluginSettings.tsx:128
-#: packages/admin/src/components/PluginSettings.tsx:154
+#: packages/admin/src/components/PluginSettings.tsx:120
+#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:157
 msgid "{pluginName} Settings"
 msgstr "Impostazioni di {pluginName}"
 
@@ -3541,11 +3541,11 @@ msgstr "Cancella formattazione"
 msgid "Clear search"
 msgstr "Cancella ricerca"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:353
 msgid "Clear stored value"
 msgstr "Cancella valore memorizzato"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:351
 msgid "Clear stored value for {fieldKey}"
 msgstr "Cancella il valore memorizzato per {fieldKey}"
 
@@ -4708,7 +4708,7 @@ msgstr "Cella attuale"
 msgid "Current version"
 msgstr "Versione attuale"
 
-#: packages/admin/src/components/PluginSettings.tsx:325
+#: packages/admin/src/components/PluginSettings.tsx:339
 msgid "Currently set — enter a new value to replace"
 msgstr "Valore già impostato — inserisci un nuovo valore per sostituirlo"
 
@@ -6636,7 +6636,7 @@ msgstr "Impossibile cambiare il dominio"
 msgid "Failed to check for updates"
 msgstr "Impossibile verificare la disponibilità di aggiornamenti"
 
-#: packages/admin/src/components/SandboxedPluginPage.tsx:78
+#: packages/admin/src/components/SandboxedPluginPage.tsx:87
 msgid "Failed to communicate with plugin"
 msgstr "Impossibile comunicare con il plugin"
 
@@ -7319,7 +7319,7 @@ msgstr "Impossibile caricare le passkey"
 msgid "Failed to load plugin"
 msgstr "Impossibile caricare il plugin"
 
-#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:134
 msgid "Failed to load plugin settings"
 msgstr "Impossibile caricare le impostazioni del plugin"
 
@@ -9536,7 +9536,7 @@ msgstr "Caricamento delle relazioni in corso..."
 msgid "Loading sections..."
 msgstr "Caricamento delle sezioni in corso..."
 
-#: packages/admin/src/components/PluginSettings.tsx:119
+#: packages/admin/src/components/PluginSettings.tsx:122
 #: packages/admin/src/components/settings/GeneralSettings.tsx:328
 #: packages/admin/src/components/settings/SeoSettings.tsx:147
 #: packages/admin/src/components/settings/SocialSettings.tsx:110
@@ -9578,7 +9578,7 @@ msgstr "Caricamento dei widget in corso..."
 #: packages/admin/src/components/PortableTextEditor.tsx:1971
 #: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
-#: packages/admin/src/components/SandboxedPluginPage.tsx:110
+#: packages/admin/src/components/SandboxedPluginPage.tsx:119
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:230
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:221
 #: packages/admin/src/components/settings/BackupSettings.tsx:165
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "Non ancora salvato"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:326
+#: packages/admin/src/components/PluginSettings.tsx:340
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Non impostato"
@@ -11744,7 +11744,7 @@ msgstr "Plugin disabilitato"
 msgid "Plugin enabled"
 msgstr "Plugin abilitato"
 
-#: packages/admin/src/components/SandboxedPluginPage.tsx:121
+#: packages/admin/src/components/SandboxedPluginPage.tsx:130
 msgid "Plugin Error"
 msgstr "Errore del plugin"
 
@@ -11812,7 +11812,7 @@ msgid "Plugin registry is not configured."
 msgstr "Il registro dei plugin non è configurato."
 
 #. placeholder {0}: response.status
-#: packages/admin/src/components/SandboxedPluginPage.tsx:59
+#: packages/admin/src/components/SandboxedPluginPage.tsx:68
 msgid "Plugin responded with {0}: {text}"
 msgstr "Il plugin ha risposto con {0}: {text}"
 
@@ -13390,8 +13390,8 @@ msgstr "Salva la relazione"
 msgid "Save schedule"
 msgstr "Salva la programmazione"
 
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/settings/EmailSettings.tsx:325
 msgid "Save Settings"
 msgstr "Salva le impostazioni"
@@ -13432,8 +13432,8 @@ msgstr "Il salvataggio crea una bozza che non compare sul sito. Puoi pubblicarla
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/Redirects.tsx:311
 #: packages/admin/src/components/RelationFormPanel.tsx:151
 #: packages/admin/src/components/SaveButton.tsx:52
@@ -16018,7 +16018,7 @@ msgstr "Questo plugin non può essere installato perché i record firmati dell'e
 msgid "This plugin exposes the following routes without authentication:"
 msgstr "Questo plugin espone i seguenti percorsi senza autenticazione:"
 
-#: packages/admin/src/components/PluginSettings.tsx:161
+#: packages/admin/src/components/PluginSettings.tsx:164
 msgid "This plugin has no configurable settings."
 msgstr "Questo plugin non ha impostazioni configurabili."
 
@@ -16824,8 +16824,8 @@ msgstr "Aggiornamento dell'utilizzo in corso"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
 #: packages/admin/src/components/PluginManager.tsx:565
-#: packages/admin/src/components/SandboxedPluginPage.tsx:161
-#: packages/admin/src/components/SandboxedPluginPage.tsx:165
+#: packages/admin/src/components/SandboxedPluginPage.tsx:155
+#: packages/admin/src/components/SandboxedPluginPage.tsx:159
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:122
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:126
 msgid "Updating..."
@@ -17621,7 +17621,7 @@ msgstr "Larghezza"
 msgid "Widths"
 msgstr "Larghezze"
 
-#: packages/admin/src/components/PluginSettings.tsx:323
+#: packages/admin/src/components/PluginSettings.tsx:337
 msgid "Will be cleared on save"
 msgstr "Verrà cancellato al salvataggio"
 
