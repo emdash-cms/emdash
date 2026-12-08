@@ -54,6 +54,7 @@ import {
 import { useConfirmedRequest } from "../lib/dialog-form.js";
 import { resolveEditorExtensionSections } from "../lib/editor-sections.js";
 import { getSeoFallbackTitle } from "../lib/entryTitle.js";
+import { normalizeContentSlug } from "../lib/normalize-content-slug.js";
 import { usePluginAdmins } from "../lib/plugin-context";
 import {
 	formatPublishingInstant,
@@ -1032,12 +1033,7 @@ export const ContentSettingsPanel = React.memo(function ContentSettingsPanel({
 				if (!slugEdited.current) return;
 				slugEdited.current = false;
 				const value = event.currentTarget.value;
-				const normalized = value
-					.trim()
-					.replace(/^\/+|\/+$/g, "")
-					.trim()
-					.toLowerCase()
-					.replace(/\s+/gu, "-");
+				const normalized = normalizeContentSlug(value);
 				if (normalized !== value) onSlugChange(normalized);
 			}}
 			placeholder="my-post-slug"

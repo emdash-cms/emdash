@@ -938,18 +938,28 @@ describe("ContentEditor", () => {
 			await expect.element(slugInput).toHaveValue("/My Entry/");
 
 			await screen.getByLabelText("Title").click();
-			await expect.element(slugInput).toHaveValue("my-entry");
+			await expect.element(slugInput).toHaveValue("My-Entry");
 
 			await screen.getByRole("button", { name: "Save" }).first().click();
-			expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ slug: "my-entry" }));
+			expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ slug: "My-Entry" }));
 		});
 
 		it.each([
-			[" /Café/東京 Guide/ ", "café/東京-guide"],
-			[" //My Entry// ", "my-entry"],
-			["My Entry", "my-entry"],
-			[" / My Entry / ", "my-entry"],
+			[" /Café/東京 Guide/ ", "Café/東京-Guide"],
+			[" //My Entry// ", "My-Entry"],
+			["My Entry", "My-Entry"],
+			[" / My Entry / ", "My-Entry"],
 			["docs/intro", "docs/intro"],
+			["my - entry", "my-entry"],
+			["docs / intro", "docs/intro"],
+			["docs - / - intro", "docs/intro"],
+			["docs/ /intro", "docs/intro"],
+			["docs/ - /intro", "docs/intro"],
+			["iOS-Guide", "iOS-Guide"],
+			["README", "README"],
+			["Café/東京-Guide", "Café/東京-Guide"],
+			["iOS--Guide", "iOS--Guide"],
+			["docs-/--Intro", "docs-/--Intro"],
 			["   ", ""],
 			["", ""],
 		])("normalizes slug %j to %j on blur", async (value, normalized) => {
@@ -960,6 +970,19 @@ describe("ContentEditor", () => {
 
 			await screen.getByLabelText("Title").click();
 			await expect.element(slugInput).toHaveValue(normalized);
+		});
+
+		it("normalizes an edited slug on an existing item and preserves its case", async () => {
+			const onSave = vi.fn();
+			const item = makeItem({ slug: "iOS-Guide" });
+			const screen = await renderEditor({ isNew: false, item, onSave });
+			const slugInput = screen.getByLabelText("Slug");
+			await slugInput.fill("/iOS Guide v2/");
+			await screen.getByLabelText("Title").click();
+			await expect.element(slugInput).toHaveValue("iOS-Guide-v2");
+
+			await screen.getByRole("button", { name: "Save" }).first().click();
+			expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ slug: "iOS-Guide-v2" }));
 		});
 
 		it("preserves an existing slug when blur does not follow a slug edit", async () => {

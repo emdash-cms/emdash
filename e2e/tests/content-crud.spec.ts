@@ -117,7 +117,7 @@ test.describe("Content CRUD", () => {
 			await admin.clickSave();
 
 			await expect(page).toHaveURL(CONTENT_EDIT_URL_PATTERN, { timeout: 10000 });
-			const normalized = `my-entry-blur-${testInfo.retry}`;
+			const normalized = `My-Entry-Blur-${testInfo.retry}`;
 			await expect(slug).toHaveValue(normalized);
 			await page.getByRole("button", { name: "Publish now", exact: true }).click();
 			await page
