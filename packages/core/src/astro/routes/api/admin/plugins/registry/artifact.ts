@@ -32,6 +32,8 @@ import {
 import { multihashFromBlobCid } from "@emdash-cms/registry-verification/checksum";
 import { fetchVerifiedResource } from "@emdash-cms/registry-verification/fetch";
 import type { APIRoute } from "astro";
+// @ts-ignore - virtual module
+import { devServer } from "virtual:emdash/build";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError } from "#api/error.js";
@@ -473,7 +475,7 @@ function proxyFetchOptions(signal: AbortSignal) {
 			}),
 		resolveHostname: async (hostname: string) =>
 			(await resolveAndValidateExternalUrlTarget(`https://${hostname}/`)).addresses,
-		allowHttpLocalhost: import.meta.env.DEV,
+		allowHttpLocalhost: import.meta.env.DEV && devServer,
 		maxBytes: MAX_IMAGE_BYTES,
 		maxRedirects: MAX_REDIRECTS,
 		totalTimeoutMs: FETCH_TIMEOUT_MS,

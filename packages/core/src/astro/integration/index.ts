@@ -48,13 +48,7 @@ import { loadDevEnv } from "./dev-env.js";
 import { startDevSchedulerBridge } from "./dev-scheduler-bridge.js";
 import { createDebouncedTypegenRefresh, listenForDevTypegenRefresh } from "./dev-typegen.js";
 import { notoSans } from "./font-provider.js";
-import {
-	hasUserDefinedPublicRoute,
-	injectCoreRoutes,
-	injectBuiltinAuthRoutes,
-	injectAuthProviderRoutes,
-	injectMcpRoute,
-} from "./routes.js";
+import { hasUserDefinedPublicRoute, injectRoutes } from "./routes.js";
 import type { EmDashConfig } from "./runtime.js";
 import { createViteConfig, resolveAdminDist } from "./vite-config.js";
 
@@ -777,26 +771,15 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 				const injectRoute: typeof astroInjectRoute = (route) =>
 					astroInjectRoute({ ...route, prerender: false });
 
-				// Inject all core routes
-				injectCoreRoutes(injectRoute, {
+				injectRoutes(injectRoute, {
 					srcDir: astroConfig.srcDir,
+					command,
 					cloudflareDevScheduler: command === "dev" && usesCloudflareAdapter,
+					marketplace: !!resolvedConfig.marketplace,
+					externalAuth: useExternalAuth,
+					authProviders: resolvedConfig.authProviders,
+					mcp: resolvedConfig.mcp,
 				});
-
-				// Inject routes from pluggable auth providers (authProviders config)
-				if (resolvedConfig.authProviders?.length) {
-					injectAuthProviderRoutes(injectRoute, resolvedConfig.authProviders);
-				}
-
-				// Inject passkey/oauth/magic-link routes unless transparent external auth is active
-				if (!useExternalAuth) {
-					injectBuiltinAuthRoutes(injectRoute);
-				}
-
-				// Inject MCP endpoint (always on — bearer-token-only, no cost if unused)
-				if (resolvedConfig.mcp !== false) {
-					injectMcpRoute(injectRoute);
-				}
 
 				for (const middleware of buildMiddlewareEntries(resolvedConfig, astroConfig.root)) {
 					addMiddleware(middleware);
