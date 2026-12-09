@@ -13,7 +13,7 @@ import { runSystemCleanup } from "../../../src/cleanup.js";
 import { MediaRepository } from "../../../src/database/repositories/media.js";
 import type { Database } from "../../../src/database/types.js";
 import { EmDashStorageError } from "../../../src/storage/types.js";
-import { computeContentHash } from "../../../src/utils/hash.js";
+import { computeContentHash, computeLegacyContentHash } from "../../../src/utils/hash.js";
 import { setupTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
 
 function buildContext(options: {
@@ -47,7 +47,11 @@ function uploadUrlRequest() {
 	});
 }
 
-function uploadUrlRequestWithHash(contentHash: string, deduplicate?: boolean) {
+function uploadUrlRequestWithHash(
+	contentHash: string,
+	deduplicate?: boolean,
+	legacyContentHash?: string,
+) {
 	return new Request("http://localhost/_emdash/api/media/upload-url", {
 		method: "POST",
 		headers: { "Content-Type": "application/json", "X-EmDash-Request": "1" },
@@ -56,6 +60,7 @@ function uploadUrlRequestWithHash(contentHash: string, deduplicate?: boolean) {
 			contentType: "image/png",
 			size: 3,
 			contentHash,
+			legacyContentHash,
 			...(deduplicate === undefined ? {} : { deduplicate }),
 		}),
 	});
@@ -197,6 +202,71 @@ describe("streamed media upload fallback", () => {
 		expect(body.data).toMatchObject({ existing: true, mediaId: existing.id });
 	});
 
+	it.each([
+		{ label: "matching SHA-256 and SHA-1 hints", matching: true, sha1Only: false, reuse: true },
+		{ label: "a mismatched stored object", matching: false, sha1Only: false, reuse: false },
+		{ label: "a SHA-1-only hint", matching: true, sha1Only: true, reuse: false },
+	])("handles legacy deduplication with $label", async ({ matching, sha1Only, reuse }) => {
+		const repo = new MediaRepository(db);
+		const bytes = Uint8Array.of(1, 2, 3);
+		const legacyContentHash = await computeLegacyContentHash(bytes);
+		const existing = await repo.create({
+			filename: "photo.png",
+			mimeType: "image/png",
+			size: bytes.byteLength,
+			storageKey: "legacy.png",
+			contentHash: legacyContentHash,
+		});
+		const storage = { ...streamingStorage(), ...unsupportedSignedUrlStorage() };
+		storage.objects.set(existing.storageKey, matching ? bytes : Uint8Array.of(1, 2, 4));
+
+		const request = sha1Only
+			? uploadUrlRequestWithHash(legacyContentHash)
+			: uploadUrlRequestWithHash(await computeContentHash(bytes), undefined, legacyContentHash);
+		const response = await postUploadUrl(buildContext({ db, request, storage }));
+
+		expect(response.status).toBe(200);
+		const { data } = (await response.json()) as { data: { existing?: boolean; mediaId: string } };
+		if (reuse) {
+			expect(data).toMatchObject({ existing: true, mediaId: existing.id });
+		} else {
+			expect(data.existing).toBeUndefined();
+			expect(data.mediaId).not.toBe(existing.id);
+		}
+		expect((await repo.findById(existing.id))?.contentHash).toBe(legacyContentHash);
+	});
+
+	it.each([
+		{ size: 4, mimeType: "image/png" },
+		{ size: 3, mimeType: "image/jpeg" },
+	])(
+		"skips downloading legacy media stored with size $size and type $mimeType",
+		async (metadata) => {
+			const bytes = Uint8Array.of(1, 2, 3);
+			const legacyContentHash = await computeLegacyContentHash(bytes);
+			const existing = await new MediaRepository(db).create({
+				filename: "photo.png",
+				storageKey: "legacy.png",
+				contentHash: legacyContentHash,
+				...metadata,
+			});
+			const storage = { ...streamingStorage(), ...unsupportedSignedUrlStorage() };
+			const request = uploadUrlRequestWithHash(
+				await computeContentHash(bytes),
+				undefined,
+				legacyContentHash,
+			);
+
+			const response = await postUploadUrl(buildContext({ db, request, storage }));
+
+			expect(response.status).toBe(200);
+			const { data } = (await response.json()) as { data: { existing?: boolean; mediaId: string } };
+			expect(data.existing).toBeUndefined();
+			expect(data.mediaId).not.toBe(existing.id);
+			expect(storage.download).not.toHaveBeenCalled();
+		},
+	);
+
 	it("creates a distinct pending item when deduplication is disabled", async () => {
 		const repo = new MediaRepository(db);
 		const contentHash = "sha256:ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
@@ -255,7 +325,7 @@ describe("streamed media upload fallback", () => {
 		"does not deduplicate to media with a different $difference",
 		async ({ contentType, size }) => {
 			const repo = new MediaRepository(db);
-			const contentHash = "sha1:a9993e364706816aba3e25717850c26c9cd0d89d";
+			const contentHash = await computeContentHash(Uint8Array.of(97, 98, 99));
 			const existing = await repo.create({
 				filename: "sound.mp4",
 				mimeType: "audio/mp4",
@@ -289,12 +359,13 @@ describe("streamed media upload fallback", () => {
 
 	it("does not deduplicate an empty file by the shared empty hash", async () => {
 		const repo = new MediaRepository(db);
+		const contentHash = await computeContentHash(new Uint8Array());
 		const existing = await repo.create({
 			filename: "legacy-empty.txt",
 			mimeType: "text/plain",
 			size: 0,
 			storageKey: "legacy-empty.txt",
-			contentHash: "sha1:da39a3ee5e6b4b0d3255bfef95601890afd80709",
+			contentHash,
 		});
 		const request = new Request("http://localhost/_emdash/api/media/upload-url", {
 			method: "POST",
@@ -303,7 +374,7 @@ describe("streamed media upload fallback", () => {
 				filename: "empty.pdf",
 				contentType: "application/pdf",
 				size: 0,
-				contentHash: "sha1:da39a3ee5e6b4b0d3255bfef95601890afd80709",
+				contentHash,
 			}),
 		});
 
@@ -348,7 +419,7 @@ describe("streamed media upload fallback", () => {
 		const uploaded = await repo.findById(pending.id);
 		expect(uploaded).toMatchObject({
 			status: "pending",
-			contentHash: "sha1:7037807198c22a7d2b0807371d763779a84fdfcf",
+			contentHash: "sha256:039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81",
 		});
 		expect(storage.objects.get(uploaded!.storageKey)).toEqual(new Uint8Array([1, 2, 3]));
 	});

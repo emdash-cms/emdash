@@ -544,7 +544,11 @@ Use the upload-target flow when the client can upload directly to S3-compatible 
 	}
 	```
 
-	The response supplies `uploadUrl`, `method`, `headers`, `mediaId`, `storageKey`, and an expiry. When `contentHash` matches an existing file with the same MIME type and size, the response instead sets `existing: true`; use that media item and do not upload or confirm another copy.
+	The response supplies `uploadUrl`, `method`, `headers`, `mediaId`, `storageKey`, and an expiry.
+
+	To reuse an existing file, send `contentHash` as `sha256:<hex>`, with 64 lowercase hexadecimal digits from the SHA-256 digest of the file bytes. To also look for media stored with SHA-1, send `legacyContentHash` as `sha1:<hex>`, with 40 lowercase hexadecimal digits from the SHA-1 digest of the same bytes. For a legacy match, EmDash verifies that the stored file's SHA-256 digest matches `contentHash`. A request with only a SHA-1 hint receives a new upload target.
+
+	If EmDash finds a match with the same MIME type and size, the response sets `existing: true`. Use the returned media item without uploading or confirming another copy.
 
 2. Upload the bytes
 

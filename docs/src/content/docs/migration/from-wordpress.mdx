@@ -175,7 +175,7 @@ When the EmDash taxonomy is hierarchical, a category or term keeps its WordPress
 
 ### Media
 
-Media deduplication compares a SHA-1 hash of the downloaded bytes. An existing media row with the same hash is reused. Filenames and WordPress IDs are not the deduplication key.
+EmDash reuses existing media with identical bytes, even if filenames or WordPress IDs differ. See [Media copy and deduplication](/migration/content-import/#media-copy-and-deduplication) for how EmDash matches files.
 
 Each new media item gets the alt text and caption from the WordPress media library. A reused media item keeps its own alt text and caption, so rerunning the media step does not change them. Edit them in the media library instead.
 

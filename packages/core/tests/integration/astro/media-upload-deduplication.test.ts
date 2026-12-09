@@ -8,7 +8,7 @@ import { POST as postUploadUrl } from "../../../src/astro/routes/api/media/uploa
 import { MediaFolderRepository } from "../../../src/database/repositories/media-folders.js";
 import { MediaRepository } from "../../../src/database/repositories/media.js";
 import type { Database } from "../../../src/database/types.js";
-import { computeContentHash } from "../../../src/utils/hash.js";
+import { computeContentHash, computeLegacyContentHash } from "../../../src/utils/hash.js";
 import { setupTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
 
 const bytes = new Uint8Array([1, 2, 3]);
@@ -39,6 +39,7 @@ function buildContext(
 	db: Kysely<Database>,
 	request: Request,
 	upload: ReturnType<typeof vi.fn>,
+	download?: ReturnType<typeof vi.fn>,
 ): APIContext {
 	return {
 		params: {},
@@ -48,7 +49,7 @@ function buildContext(
 			emdash: {
 				db,
 				config: {},
-				storage: { upload },
+				storage: { upload, download },
 				handleMediaCreate: (input: Parameters<typeof handleMediaCreate>[1]) =>
 					handleMediaCreate(db, input),
 			},
@@ -68,13 +69,13 @@ describe("direct media upload deduplication", () => {
 		await teardownTestDatabase(db);
 	});
 
-	async function createExisting() {
+	async function createExisting(contentHash?: string) {
 		return new MediaRepository(db).create({
 			filename: "existing.png",
 			mimeType: "image/png",
 			size: bytes.byteLength,
 			storageKey: "existing.png",
-			contentHash: await computeContentHash(bytes),
+			contentHash: contentHash ?? (await computeContentHash(bytes)),
 		});
 	}
 
@@ -88,6 +89,24 @@ describe("direct media upload deduplication", () => {
 		expect(await response.json()).toMatchObject({
 			data: { item: { id: existing.id, storageKey: existing.storageKey }, deduplicated: true },
 		});
+		expect(upload).not.toHaveBeenCalled();
+	});
+
+	it("deduplicates a direct upload against matching legacy media", async () => {
+		const existing = await createExisting(await computeLegacyContentHash(bytes));
+		const upload = vi.fn();
+		const download = vi.fn().mockResolvedValue({
+			body: new Response(bytes).body,
+			size: bytes.byteLength,
+		});
+
+		const response = await postMedia(buildContext(db, uploadRequest(), upload, download));
+
+		expect(response.status).toBe(200);
+		expect(await response.json()).toMatchObject({
+			data: { item: { id: existing.id, storageKey: existing.storageKey }, deduplicated: true },
+		});
+		expect(download).toHaveBeenCalledWith(existing.storageKey);
 		expect(upload).not.toHaveBeenCalled();
 	});
 

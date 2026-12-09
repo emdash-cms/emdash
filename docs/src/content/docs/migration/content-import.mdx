@@ -97,9 +97,9 @@ WXR reruns with `skipExisting` match an existing entry by collection, slug, and 
 
 ## Media copy and deduplication
 
-The media stage downloads each attachment URL, computes a SHA-1 hash of the downloaded bytes, and looks for an existing media row with that content hash. Identical bytes reuse the existing media record even when the WordPress URLs differ.
+The media stage downloads each attachment URL and uses SHA-256 to find an existing media item with identical bytes, even when the WordPress URLs differ. For items with a legacy SHA-1 hash, EmDash checks the stored bytes with SHA-256 before reusing the item.
 
-The hash is stored with a `sha1:` prefix. It is a deduplication key, not a security signature. Two URLs are not treated as duplicates merely because their filenames match.
+New media hashes use the `sha256:` prefix. The hash is a deduplication key, not a signature. Matching filenames alone do not make two attachments duplicates.
 
 After copying media, the importer rewrites matching URLs in Portable Text, text, string, image, and file fields. Keep the WordPress origin online until downloads and rewritten pages have been verified.
 
