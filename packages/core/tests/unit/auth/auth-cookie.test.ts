@@ -87,6 +87,19 @@ describe("deleteAuthCookie", () => {
 		for (const cookie of set.values()) expect(cookie.attributes.expires).toBeDefined();
 		expect(getAuthCookie(cookies, COOKIE, true)).toBeUndefined();
 	});
+
+	it("clears a cookie whose name already has the prefix with Secure", async () => {
+		const prefixed: AuthCookie = { name: "__Host-custom_preview", sameSite: "lax" };
+		const cookies = await jar({ "__Host-custom_preview": "token" });
+		deleteAuthCookie(cookies, prefixed);
+
+		const headers = [...cookies.headers()];
+		expect(headers).toHaveLength(1);
+		expect(parseSetCookies(headers).get("__Host-custom_preview")?.attributes).toMatchObject({
+			path: "/",
+			secure: true,
+		});
+	});
 });
 
 describe("hostSessionCookieSettings", () => {

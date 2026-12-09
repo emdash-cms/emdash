@@ -124,6 +124,7 @@ export function deleteAuthCookie(cookies: CookieJar, cookie: AuthCookie): void {
 		httpOnly,
 		sameSite: cookie.sameSite,
 	});
+	if (cookie.name.startsWith(HOST_COOKIE_PREFIX)) return;
 	cookies.delete(cookie.name, { path: cookie.unprefixedPath ?? "/" });
 }
 
