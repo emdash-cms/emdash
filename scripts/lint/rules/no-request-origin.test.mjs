@@ -5,9 +5,9 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 
-const root = resolve(import.meta.dirname, "../..");
+const root = resolve(import.meta.dirname, "../../..");
 const oxlint = join(root, "node_modules/.bin/oxlint");
-const plugin = join(root, "scripts/lint/emdash-oxlint-plugin.mjs");
+const plugin = join(root, "scripts/lint/emdash-plugin.mjs");
 
 function lint(source) {
 	const dir = mkdtempSync(join(tmpdir(), "emdash-lint-"));

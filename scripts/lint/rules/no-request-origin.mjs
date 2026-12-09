@@ -1,6 +1,4 @@
 /**
- * EmDash's own lint rules, loaded by `.oxlintrc.json` as a JS plugin.
- *
  * `no-request-origin`: server code must not take the site's origin from the
  * incoming request. Use `getSiteOrigin()` from `packages/core/src/api/site-origin.ts`
  * for values that leave the request, and `getBrowserOrigin()` for request checks.
@@ -125,7 +123,7 @@ function isRequestUrl(context, node) {
 	);
 }
 
-const noRequestOrigin = {
+export default {
 	meta: {
 		type: "problem",
 		docs: {
@@ -180,9 +178,4 @@ const noRequestOrigin = {
 			},
 		};
 	},
-};
-
-export default {
-	meta: { name: "emdash" },
-	rules: { "no-request-origin": noRequestOrigin },
 };
