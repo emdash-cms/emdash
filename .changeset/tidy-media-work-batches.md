@@ -2,4 +2,4 @@
 "emdash": patch
 ---
 
-Fixes excessive D1 load while indexing media usage on large sites. Setup now processes at most 100 entries per step, selects due work through indexed per-state batches on D1, and avoids repeated batch scans when claiming, completing, releasing, or retrying work. Failure logs include the error message and underlying cause, including the original processing error if scheduling its retry also fails. Media usage publication errors on PostgreSQL are preserved when cleanup also fails in an aborted transaction.
+Fixes media usage indexing on large D1 sites reading far more rows than it needs, which could overload the database and fail other requests. Picking up, finishing and retrying indexing work now reads rows in proportion to the batch instead of the whole queue. Failure logs now include the underlying cause and PostgreSQL's error code and detail, and keep the original error when scheduling its retry also fails. On PostgreSQL, a failed media usage update now reports its own error instead of a follow-up cleanup error.

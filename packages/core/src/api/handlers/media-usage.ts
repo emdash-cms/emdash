@@ -23,6 +23,7 @@ import {
 	type ContentMediaUsageRepairCollectionResult,
 } from "../../media/usage/content-repair.js";
 import { CONTENT_SOURCE_SCHEMA_VERSION } from "../../media/usage/content-snapshots.js";
+import { mediaUsageErrorDetails } from "../../media/usage/error-details.js";
 import {
 	runMediaUsageMaintenanceStep,
 	type MediaUsageMaintenanceContinuation,
@@ -141,16 +142,7 @@ export async function handleMediaUsageProgressAdvance(
 				},
 			};
 		}
-		console.error(
-			"[media-usage] progress advance failed:",
-			error instanceof Error
-				? {
-						message: error.message,
-						cause: error.cause instanceof Error ? error.cause.message : error.cause,
-						stack: error.stack,
-					}
-				: error,
-		);
+		console.error("[media-usage] progress advance failed:", mediaUsageErrorDetails(error));
 		return {
 			success: false,
 			error: {

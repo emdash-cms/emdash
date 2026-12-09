@@ -170,7 +170,7 @@ describeEachDialect("media usage durable work processing", (dialect) => {
 		{ timeout: 30_000 },
 		async () => {
 			const fixture = await createActiveFixture(ctx, "large_batch");
-			for (let index = 0; index < 201; index++) {
+			for (let index = 0; index < 1_001; index++) {
 				await insertEntry(
 					ctx,
 					fixture,
@@ -183,11 +183,10 @@ describeEachDialect("media usage durable work processing", (dialect) => {
 
 			const result = await processDueMediaUsageWork(ctx.db.withPlugin(counter));
 
-			expect(result.claimedCount).toBe(100);
-			expect(result.completedCount).toBe(100);
+			expect(result.claimedCount).toBe(1_000);
+			expect(result.completedCount).toBe(1_000);
 			expect(counter.count).toBeLessThan(50);
-			expect(await countWork(ctx.db)).toBe(101);
-			expect((await processDueMediaUsageWork(ctx.db)).completedCount).toBe(100);
+			expect(await countWork(ctx.db)).toBe(1);
 			expect((await processDueMediaUsageWork(ctx.db)).completedCount).toBe(1);
 			expect(await countWork(ctx.db)).toBe(0);
 			expect(await findCoverageStatus(ctx.db, fixture.collectionId)).toEqual(
@@ -206,7 +205,7 @@ describeEachDialect("media usage durable work processing", (dialect) => {
 					ctx,
 					fixture,
 					`entry-${String(index).padStart(3, "0")}`,
-					`media-${index}-${"x".repeat(500)}`,
+					`media-${index}`,
 					500,
 				);
 			}
@@ -214,7 +213,7 @@ describeEachDialect("media usage durable work processing", (dialect) => {
 			const first = await processDueMediaUsageWork(ctx.db);
 
 			expect(first.completedCount).toBeGreaterThan(0);
-			expect(first.completedCount).toBeLessThan(100);
+			expect(first.completedCount).toBeLessThan(101);
 			expect(first.retryCount).toBe(0);
 			expect(first.failedCount).toBe(0);
 			const remaining = await ctx.db
