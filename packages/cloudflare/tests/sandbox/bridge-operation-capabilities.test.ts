@@ -30,7 +30,7 @@ const ALL_CAPABILITIES = [
 
 const GATED_RPC_OPERATIONS = Object.entries(PLUGIN_OPERATIONS).flatMap(
 	([operation, { capability, rpcMethod }]) =>
-		capability === null || rpcMethod === null ? [] : [{ operation, capability, rpcMethod }],
+		capability === null ? [] : [{ operation, capability, rpcMethod }],
 );
 
 function grantedWithout(capability: string): string[] {
@@ -88,6 +88,7 @@ describe("PluginRuntimeBridge operation capabilities", () => {
 				"operation-capabilities",
 				grantedWithout(capability),
 				"invocation-1",
+				{ DB: {} } as never,
 				{},
 			);
 			const method: unknown = Reflect.get(bridge, rpcMethod);

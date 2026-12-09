@@ -1158,7 +1158,7 @@ function stripTrailingDots(value: string): string {
  * Patterns: "*" matches all, "*.example.com" matches subdomains AND bare "example.com",
  * "api.example.com" matches exactly.
  */
-function isHostAllowed(host: string, allowedHosts: string[]): boolean {
+function isHostAllowed(host: string, allowedHosts: readonly string[]): boolean {
 	const normalizedHost = stripTrailingDots(host.toLowerCase());
 	return allowedHosts.some((pattern) => {
 		const normalizedPattern = stripTrailingDots(pattern.toLowerCase());
@@ -1181,14 +1181,41 @@ function tryParsePluginHttpTarget(url: string): URL | null {
 }
 
 async function validatePluginHttpTarget(pluginId: string, url: string): Promise<URL> {
+	const target = tryParsePluginHttpTarget(url);
+	// RFC 6761 reserves .localhost and its subdomains for loopback.
+	if (target && stripTrailingDots(target.hostname.toLowerCase()).endsWith(".localhost")) {
+		throw new Error(
+			`Plugin "${pluginId}": blocked fetch to "${target.hostname}": URLs targeting internal hosts are not allowed`,
+		);
+	}
 	try {
 		return await resolveAndValidateExternalUrl(url);
 	} catch (error) {
 		const message = error instanceof SsrfError ? error.message : "SSRF validation failed";
-		const target = tryParsePluginHttpTarget(url);
 		throw new Error(
 			`Plugin "${pluginId}": blocked fetch to "${target ? target.hostname : "invalid URL"}": ${message}`,
 			{ cause: error },
+		);
+	}
+}
+
+/** Throws unless `url` targets a host the plugin's allowlist permits. */
+export function assertPluginHttpHostAllowed(
+	pluginId: string,
+	allowedHosts: readonly string[],
+	url: string,
+): void {
+	if (allowedHosts.length === 0) {
+		throw new Error(
+			`Plugin "${pluginId}" has no allowed hosts configured. ` +
+				`Add hosts to the plugin's allowedHosts array to enable HTTP requests.`,
+		);
+	}
+	const target = tryParsePluginHttpTarget(url);
+	if (target && !isHostAllowed(target.hostname, allowedHosts)) {
+		throw new Error(
+			`Plugin "${pluginId}" is not allowed to fetch from host "${target.hostname}". ` +
+				`Allowed hosts: ${allowedHosts.join(", ")}`,
 		);
 	}
 }
@@ -1205,27 +1232,13 @@ export function createHttpAccess(
 ): HttpAccess {
 	return {
 		async fetch(url: string, init?: RequestInit): Promise<Response> {
-			// Deny by default — plugins must declare allowed hosts
-			if (allowedHosts.length === 0) {
-				throw new Error(
-					`Plugin "${pluginId}" has no allowed hosts configured. ` +
-						`Add hosts to the plugin's allowedHosts array to enable HTTP requests.`,
-				);
-			}
-
 			let currentUrl = url;
 			let currentInit = init;
 			let requestBuffered = false;
 			let redirected = false;
 
 			for (let i = 0; i <= MAX_PLUGIN_REDIRECTS; i++) {
-				const target = tryParsePluginHttpTarget(currentUrl);
-				if (target && !isHostAllowed(target.hostname, allowedHosts)) {
-					throw new Error(
-						`Plugin "${pluginId}" is not allowed to fetch from host "${target.hostname}". ` +
-							`Allowed hosts: ${allowedHosts.join(", ")}`,
-					);
-				}
+				assertPluginHttpHostAllowed(pluginId, allowedHosts, currentUrl);
 				await validatePluginHttpTarget(pluginId, currentUrl);
 				if (!requestBuffered) {
 					currentInit = await bufferPluginHttpRequest(currentInit);
@@ -1645,6 +1658,15 @@ export interface ContentActionCallbacks {
 		invocationId?: string,
 		invalidateContentCache?: (tags: string[]) => Promise<void>,
 	): Promise<VersionedContentItem>;
+	/** Save a plugin's update to an entry through the same path as the REST API. */
+	update?(
+		pluginId: string,
+		collection: string,
+		id: string,
+		data: ContentWriteInput,
+	): Promise<ContentItem>;
+	/** Move an entry to Trash for a plugin; resolves `false` when there is no such entry. */
+	delete?(pluginId: string, collection: string, id: string): Promise<boolean>;
 }
 
 /**
