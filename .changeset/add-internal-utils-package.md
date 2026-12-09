@@ -4,4 +4,4 @@
 "@emdash-cms/admin": patch
 ---
 
-No changes to site configuration, existing content, or application imports are required. Existing `@emdash-cms/admin` subpath exports (`slugify`, `html-block`, `portable-text-table`, and `internal/*`) remain available for compatibility, while `emdash` now installs and uses the new internal `@emdash-cms/internal-utils` package automatically so core components and converters no longer depend on `@emdash-cms/admin` for runtime-neutral helpers. `@emdash-cms/internal-utils` is an internal dependency whose direct exports are not part of the public API and may change without notice.
+Adds `@emdash-cms/internal-utils`, a new internal dependency of `emdash` and `@emdash-cms/admin` that holds the slug, HTML block, table, video block, editorial anchor and co-editing helpers both packages share. It installs automatically, and existing imports from `@emdash-cms/admin/slugify`, `@emdash-cms/admin/html-block`, `@emdash-cms/admin/portable-text-table` and `@emdash-cms/admin/internal/*` keep working. `@emdash-cms/internal-utils` is not a public API: do not import it directly, because its exports may change without notice.
