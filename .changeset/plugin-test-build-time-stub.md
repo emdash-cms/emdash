@@ -2,4 +2,4 @@
 "@emdash-cms/plugin-test": patch
 ---
 
-Stubs the `virtual:emdash/build-time` virtual module in the plugin test runtime.
+Fixes `emdashPluginTest()` failing to resolve `virtual:emdash/build-time` when plugin tests load `emdash` modules that read the build timestamp.

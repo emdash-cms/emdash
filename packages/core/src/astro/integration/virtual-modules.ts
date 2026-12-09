@@ -536,8 +536,6 @@ export function generateEnvModule(adapterName: string | undefined): string {
 }
 
 /**
- * Generates the build virtual module.
- *
  * `devServer` tells dev-only endpoints whether they are running under
  * `astro dev`. `import.meta.env.DEV` cannot answer that: Vite derives it from
  * the build process's `NODE_ENV`, so `NODE_ENV=test astro build` emits
@@ -548,13 +546,12 @@ export function generateBuildModule(devServer: boolean): string {
 }
 
 /**
- * Generates the build-time virtual module.
- *
  * Content-hashed `/_astro/*` names make the response depend on the build, not
  * only on the content. Exposing the build timestamp lets the middleware fold
- * that dimension into the cache validator, so a code-only deploy stops
- * answering conditional requests with 304 while the assets the cached HTML
- * references are already gone.
+ * that dimension into the cache validator for on-demand routes that already
+ * have a content validator, so a forward code-only deploy stops answering
+ * conditional requests with 304 while the assets the cached HTML references
+ * are already gone.
  */
 export function generateBuildTimeModule(buildTime: number): string {
 	return `export const buildTime = ${buildTime};`;
