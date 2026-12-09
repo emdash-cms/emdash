@@ -26,7 +26,7 @@ export interface HostTransportRequest {
 	 * enforces it on every response either way.
 	 */
 	maxResponseBytes: number;
-	/** Used by the Fetch API transport; the Node.js transport has no use for them. */
+	/** Passed to the Fetch API; the Node.js transport applies only `integrity`. */
 	init?: FetchPassthroughInit;
 }
 

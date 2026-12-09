@@ -1,4 +1,5 @@
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { once } from "node:events";
 import {
 	createServer,
@@ -474,4 +475,54 @@ describe("hostFetch over the Node transport", () => {
 			"Outbound response exceeds its byte limit",
 		);
 	});
+
+	it("rejects a response that does not match its integrity metadata", async () => {
+		const { port } = await serve((_req, res) => res.end("tampered"));
+		setDefaultDnsResolver(async () => ["93.184.216.34"]);
+		const { transport } = await loopbackTransport();
+		const digest = createHash("sha256").update("original").digest("base64");
+
+		await expect(
+			hostFetch(`http://cdn.example.com:${port}/lib.js`, PUBLIC_HOSTS, {
+				transport,
+				integrity: `sha256-${digest}`,
+			}),
+		).rejects.toThrow("Outbound response does not match its integrity metadata");
+	});
+
+	it("returns a response that matches its integrity metadata, after a redirect", async () => {
+		const { port } = await serve((req, res) => {
+			if (req.url === "/start") res.writeHead(302, { Location: "/lib.js" }).end();
+			else res.end("original");
+		});
+		setDefaultDnsResolver(async () => ["93.184.216.34"]);
+		const { transport } = await loopbackTransport();
+		const digest = createHash("sha384").update("original").digest("base64");
+
+		const response = await hostFetch(`http://cdn.example.com:${port}/start`, PUBLIC_HOSTS, {
+			transport,
+			integrity: `sha256-bm90IHRoZSBkaWdlc3Q= sha384-${digest}`,
+		});
+
+		expect(await response.text()).toBe("original");
+	});
+
+	it.each(["manual", "error"] as const)(
+		"sends a streamed request body with redirect %s",
+		async (redirect) => {
+			const { port, seen } = await serve((_req, res) => res.end("ok"));
+			setDefaultDnsResolver(async () => ["93.184.216.34"]);
+			const { transport } = await loopbackTransport();
+
+			const response = await hostFetch(`http://api.example.com:${port}/upload`, PUBLIC_HOSTS, {
+				transport,
+				method: "POST",
+				body: new Response("streamed").body,
+				redirect,
+			});
+
+			expect(await response.text()).toBe("ok");
+			expect(seen.map((request) => request.body)).toEqual(["streamed"]);
+		},
+	);
 });

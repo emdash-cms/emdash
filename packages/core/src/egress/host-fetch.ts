@@ -375,7 +375,7 @@ export async function hostFetch(
 	let method = initialMethod?.toUpperCase();
 	let headers = initialHeaders;
 	let body = initialBody;
-	if (redirect === "follow" && body instanceof ReadableStream) {
+	if (body instanceof ReadableStream) {
 		const stream = body;
 		body = await untilAborted(
 			async () => new Uint8Array(await new Response(stream).arrayBuffer()),
