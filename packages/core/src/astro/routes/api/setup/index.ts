@@ -5,6 +5,8 @@
  */
 
 import type { APIRoute } from "astro";
+// @ts-ignore - virtual module
+import { devServer } from "virtual:emdash/build";
 
 export const prerender = false;
 
@@ -63,7 +65,7 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
 			typeof navigator.userAgent === "string" &&
 			navigator.userAgent.includes("Cloudflare-Workers");
 		let requestOrigin: string | undefined;
-		if (import.meta.env.DEV) {
+		if (import.meta.env.DEV && devServer) {
 			if (loopbackHost) requestOrigin = url.origin;
 		} else if (onCloudflareWorkers) {
 			requestOrigin = `https://${url.hostname}`;

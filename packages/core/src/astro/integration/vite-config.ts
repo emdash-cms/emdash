@@ -57,6 +57,8 @@ import {
 	RESOLVED_VIRTUAL_ENV_ID,
 	VIRTUAL_BUILD_ID,
 	RESOLVED_VIRTUAL_BUILD_ID,
+	VIRTUAL_BUILD_TIME_ID,
+	RESOLVED_VIRTUAL_BUILD_TIME_ID,
 	VIRTUAL_ROOMS_ID,
 	RESOLVED_VIRTUAL_ROOMS_ID,
 	VIRTUAL_ROOM_ENGINE_ID,
@@ -70,6 +72,7 @@ import {
 	generateRoomEngineModule,
 	generateEnvModule,
 	generateBuildModule,
+	generateBuildTimeModule,
 	generateStockImageEndpointModule,
 	generateConfigModule,
 	generateDialectModule,
@@ -300,6 +303,9 @@ export function createVirtualModulesPlugin(options: VitePluginOptions, devServer
 			if (id === VIRTUAL_BUILD_ID) {
 				return RESOLVED_VIRTUAL_BUILD_ID;
 			}
+			if (id === VIRTUAL_BUILD_TIME_ID) {
+				return RESOLVED_VIRTUAL_BUILD_TIME_ID;
+			}
 			if (id === VIRTUAL_ROOMS_ID) {
 				return RESOLVED_VIRTUAL_ROOMS_ID;
 			}
@@ -433,7 +439,10 @@ export function createVirtualModulesPlugin(options: VitePluginOptions, devServer
 				return generateEnvModule(astroConfig.adapter?.name);
 			}
 			if (id === RESOLVED_VIRTUAL_BUILD_ID) {
-				return generateBuildModule(buildTime, devServer);
+				return generateBuildModule(devServer);
+			}
+			if (id === RESOLVED_VIRTUAL_BUILD_TIME_ID) {
+				return generateBuildTimeModule(buildTime);
 			}
 			if (id === RESOLVED_VIRTUAL_ROOMS_ID) {
 				const adapterName = astroConfig.adapter?.name;
@@ -733,7 +742,7 @@ export function createViteConfig(
 							"emdash > astro-portabletext",
 							"emdash > sax",
 							// Deeper transitive deps
-							"emdash > sanitize-html > parse5",
+							"emdash > @emdash-cms/gutenberg-to-portable-text > parse5",
 							"emdash > @emdash-cms/gutenberg-to-portable-text > @wordpress/block-serialization-default-parser",
 							"emdash > @emdash-cms/auth > @oslojs/crypto/ecdsa",
 							"emdash > @emdash-cms/auth > @oslojs/crypto/sha2",

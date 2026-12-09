@@ -1,4 +1,4 @@
-import { getLocaleDir, resolveLocale } from "@emdash-cms/admin/locales";
+import { getLocaleDir, resolveLocale } from "@emdash-cms/admin/locales/config";
 import { Permissions, type Permission, type RoleLevel } from "@emdash-cms/auth";
 import { validateContentEditorPanelInteraction } from "@emdash-cms/blocks/server";
 

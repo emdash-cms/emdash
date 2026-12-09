@@ -122,6 +122,8 @@ export const GET: APIRoute = async ({ locals }) => {
 			}
 		}
 
+		const notFoundLog = emdash?.config?.notFoundLog !== false;
+
 		const manifest: EmDashManifest = emdashManifest
 			? {
 					...emdashManifest,
@@ -129,6 +131,7 @@ export const GET: APIRoute = async ({ locals }) => {
 					timezone: siteTimezone,
 					staging,
 					coEditing: Boolean(emdash?.rooms),
+					notFoundLog,
 					authMode: authMode.type === "external" ? authMode.providerType : "passkey",
 					providerManagedName,
 					signupEnabled,
@@ -144,6 +147,7 @@ export const GET: APIRoute = async ({ locals }) => {
 					timezone: siteTimezone,
 					staging,
 					basePath: getBasePath(),
+					notFoundLog,
 					taxonomies: [],
 					authMode: "passkey",
 					providerManagedName,

@@ -168,7 +168,7 @@ msgstr "”{0}” tas bort från widgetområdet. Åtgärden kan inte ångras."
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1169
 msgid "(edited)"
-msgstr ""
+msgstr "(redigerad)"
 
 #: packages/admin/src/components/OptionalLabel.tsx:14
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:15
@@ -275,8 +275,8 @@ msgstr "{0, plural, one {# mapp inläst} other {# mappar inlästa}}"
 
 #. placeholder {0}: item.count
 #. placeholder {0}: redirect.hits
-#: packages/admin/src/components/Redirects.tsx:382
-#: packages/admin/src/components/Redirects.tsx:505
+#: packages/admin/src/components/Redirects.tsx:383
+#: packages/admin/src/components/Redirects.tsx:506
 msgid "{0, plural, one {# hit} other {# hits}}"
 msgstr "{0, plural, one {# träff} other {# träffar}}"
 
@@ -320,7 +320,7 @@ msgstr "{0, plural, one {# meny importerad} other {# menyer importerade}}"
 #. placeholder {0}: result.menus.skipped
 #: packages/admin/src/components/WordPressImport.tsx:2331
 msgid "{0, plural, one {# menu skipped (already exists)} other {# menus skipped (already exist)}}"
-msgstr ""
+msgstr "{0, plural, one {# meny hoppades över (finns redan)} other {# menyer hoppades över (finns redan)}}"
 
 #. placeholder {0}: navMenus.length
 #: packages/admin/src/components/WordPressImport.tsx:1970
@@ -354,7 +354,7 @@ msgid "{0, plural, one {# post} other {# posts}}"
 msgstr "{0, plural, one {# inlägg} other {# inlägg}}"
 
 #. placeholder {0}: loopRedirectIds.size
-#: packages/admin/src/components/Redirects.tsx:798
+#: packages/admin/src/components/Redirects.tsx:805
 msgid "{0, plural, one {# redirect is part of a loop.} other {# redirects are part of a loop.}}"
 msgstr "{0, plural, one {# omdirigering ingår i en loop.} other {# omdirigeringar ingår i en loop.}}"
 
@@ -678,7 +678,7 @@ msgstr "{count, plural, one {# block} other {# block}}"
 
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:60
 msgid "{count, plural, one {# comment thread on {label}} other {# comment threads on {label}}}"
-msgstr ""
+msgstr "{count, plural, one {# kommentarstråd på fältet {label}} other {# kommentarstrådar på fältet {label}}}"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:420
 msgid "{count, plural, one {# entry} other {# entries}}"
@@ -697,7 +697,7 @@ msgstr "{count, plural, one {# objekt} other {# objekt}}"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:149
 msgid "visualEditing.showMoreReplies"
-msgstr ""
+msgstr "{count, plural, one {Visa # svar till} other {Visa # svar till}}"
 
 #: packages/admin/src/components/WordPressImport.tsx:2210
 msgid "{current} of {total}"
@@ -743,7 +743,7 @@ msgstr "{hidden, plural, one {+# till} other {+# till}}"
 
 #: packages/admin/src/components/Dashboard.tsx:654
 msgid "{hiddenCount, plural, one {Show # more collection} other {Show # more collections}}"
-msgstr ""
+msgstr "{hiddenCount, plural, one {Visa # samling till} other {Visa # samlingar till}}"
 
 #: packages/admin/src/components/revisions/RevisionList.tsx:392
 msgid "{hiddenCount, plural, one {Show # more} other {Show # more}}"
@@ -751,11 +751,11 @@ msgstr "{hiddenCount, plural, one {Visa # till} other {Visa # till}}"
 
 #: packages/admin/src/components/Dashboard.tsx:292
 msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
-msgstr ""
+msgstr "{hiddenRejectionCount, plural, one {Visa # post till} other {Visa # poster till}}"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:950
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
-msgstr ""
+msgstr "{hiddenReplies, plural, one {# svar} other {# svar}}"
 
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:44
 msgid "{host} does not resolve to a public address"
@@ -993,9 +993,9 @@ msgstr "{pluginName} begär ytterligare behörigheter:"
 msgid "{pluginName} requires the following permissions:"
 msgstr "{pluginName} kräver följande behörigheter:"
 
-#: packages/admin/src/components/PluginSettings.tsx:117
-#: packages/admin/src/components/PluginSettings.tsx:128
-#: packages/admin/src/components/PluginSettings.tsx:154
+#: packages/admin/src/components/PluginSettings.tsx:120
+#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:157
 msgid "{pluginName} Settings"
 msgstr "Inställningar för {pluginName}"
 
@@ -1059,27 +1059,27 @@ msgstr "{selectedCount, plural, one {Flytta # objekt till papperskorgen? Du kan 
 
 #: packages/admin/src/components/ContentList.tsx:627
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {Publicera # objekt?} other {Publicera # objekt?}}"
 
 #: packages/admin/src/components/ContentList.tsx:668
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {Ändra # objekt till utkast?} other {Ändra # objekt till utkast?}}"
 
 #: packages/admin/src/components/ContentList.tsx:633
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {Schemaläggningen tas bort och objektet publiceras direkt.} other {Schemaläggningarna tas bort och objekten publiceras direkt.}}"
 
 #: packages/admin/src/components/ContentList.tsx:674
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {Schemaläggningen tas bort. Besökare ser inte objektet förrän du publicerar det igen.} other {Schemaläggningarna tas bort. Besökare ser inte objekten förrän du publicerar dem igen.}}"
 
 #: packages/admin/src/components/ContentList.tsx:637
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {Besökare ser objektet direkt.} other {Besökare ser objekten direkt.}}"
 
 #: packages/admin/src/components/ContentList.tsx:679
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
-msgstr ""
+msgstr "{selectedCount, plural, one {Besökare ser inte objektet förrän du publicerar det igen.} other {Besökare ser inte objekten förrän du publicerar dem igen.}}"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:235
 msgid "{sent, plural, one {Emailed # user} other {Emailed # users}}"
@@ -1170,11 +1170,11 @@ msgstr "{widgetType} i {areaName}"
 msgid "{words, plural, one {# word} other {# words}}"
 msgstr "{words, plural, one {# ord} other {# ord}}"
 
-#: packages/admin/src/components/Redirects.tsx:266
+#: packages/admin/src/components/Redirects.tsx:267
 msgid "/new-page or /articles/[slug]"
 msgstr "/ny-sida eller /artiklar/[slug]"
 
-#: packages/admin/src/components/Redirects.tsx:254
+#: packages/admin/src/components/Redirects.tsx:255
 msgid "/old-page or /blog/[slug]"
 msgstr "/gammal-sida eller /blogg/[slug]"
 
@@ -1280,19 +1280,19 @@ msgstr "3. Välj ”All content”"
 msgid "30 days"
 msgstr "30 dagar"
 
-#: packages/admin/src/components/Redirects.tsx:284
+#: packages/admin/src/components/Redirects.tsx:285
 msgid "301 Permanent"
 msgstr "301 Permanent"
 
-#: packages/admin/src/components/Redirects.tsx:285
+#: packages/admin/src/components/Redirects.tsx:286
 msgid "302 Temporary"
 msgstr "302 Tillfällig"
 
-#: packages/admin/src/components/Redirects.tsx:286
+#: packages/admin/src/components/Redirects.tsx:287
 msgid "307 Temporary (Strict)"
 msgstr "307 Tillfällig (strikt)"
 
-#: packages/admin/src/components/Redirects.tsx:287
+#: packages/admin/src/components/Redirects.tsx:288
 msgid "308 Permanent (Strict)"
 msgstr "308 Permanent (strikt)"
 
@@ -1308,15 +1308,19 @@ msgstr "4. Klicka på ”Download Export File”"
 msgid "4. Enter \"EmDash\" and click \"Add New\""
 msgstr "4. Ange ”EmDash” och klicka på ”Add New”"
 
-#: packages/admin/src/components/Redirects.tsx:773
+#: packages/admin/src/components/Redirects.tsx:780
 msgid "404 Errors"
 msgstr "404-fel"
 
-#: packages/admin/src/components/Redirects.tsx:288
+#: packages/admin/src/components/Redirects.tsx:891
+msgid "404 logging is turned off"
+msgstr ""
+
+#: packages/admin/src/components/Redirects.tsx:289
 msgid "410 Content Deleted (Gone)"
 msgstr "410 Innehåll borttaget (Gone)"
 
-#: packages/admin/src/components/Redirects.tsx:289
+#: packages/admin/src/components/Redirects.tsx:290
 msgid "451 Unavailable for legal reasons"
 msgstr "451 Ej tillgänglig av juridiska skäl"
 
@@ -1524,8 +1528,8 @@ msgstr "ACF-fält"
 #: packages/admin/src/components/ContentList.tsx:840
 #: packages/admin/src/components/ContentList.tsx:983
 #: packages/admin/src/components/ContentTypeList.tsx:253
-#: packages/admin/src/components/Redirects.tsx:362
-#: packages/admin/src/components/Redirects.tsx:849
+#: packages/admin/src/components/Redirects.tsx:363
+#: packages/admin/src/components/Redirects.tsx:856
 #: packages/admin/src/components/RelationList.tsx:99
 #: packages/admin/src/components/TaxonomyManager.tsx:1325
 #: packages/admin/src/routes/byline-schema.tsx:238
@@ -1554,7 +1558,7 @@ msgid "Actions for comment by {author}"
 msgstr "Åtgärder för kommentar från {author}"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:525
+#: packages/admin/src/components/Redirects.tsx:526
 msgid "Actions for redirect {0}"
 msgstr "Åtgärder för omdirigeringen {0}"
 
@@ -1949,7 +1953,7 @@ msgstr "Administratör"
 #: packages/admin/src/components/Sidebar.tsx:461
 msgctxt "navigation group"
 msgid "Admin"
-msgstr ""
+msgstr "Administration"
 
 #: packages/admin/src/components/Sidebar.tsx:742
 msgid "Admin navigation"
@@ -2069,13 +2073,13 @@ msgid "All sources"
 msgstr "Alla källor"
 
 #: packages/admin/src/components/ContentList.tsx:1074
-#: packages/admin/src/components/Redirects.tsx:722
+#: packages/admin/src/components/Redirects.tsx:729
 msgid "All statuses"
 msgstr "Alla statusar"
 
 #: packages/admin/src/components/MediaLibrary.tsx:945
 #: packages/admin/src/components/MediaPickerModal.tsx:404
-#: packages/admin/src/components/Redirects.tsx:729
+#: packages/admin/src/components/Redirects.tsx:736
 msgid "All types"
 msgstr "Alla typer"
 
@@ -2288,7 +2292,7 @@ msgstr "En annan import använder redan det här paketet."
 msgid "Another menu already uses this name. Enter a different one."
 msgstr "En annan meny använder redan det här namnet. Ange ett annat."
 
-#: packages/admin/src/components/Redirects.tsx:185
+#: packages/admin/src/components/Redirects.tsx:186
 msgid "Another redirect already uses this source path. Enter a different one."
 msgstr "En annan omdirigering använder redan den här källsökvägen. Ange en annan."
 
@@ -2566,17 +2570,17 @@ msgstr "Författare"
 #: packages/admin/src/components/settings/transfer/labels.ts:8
 msgctxt "site transfer record kind: user accounts"
 msgid "Authors"
-msgstr ""
+msgstr "Författare"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:170
 msgid "Authors will be assigned to users on this site"
 msgstr "Författare kopplas till användare på den här webbplatsen"
 
-#: packages/admin/src/components/Redirects.tsx:478
+#: packages/admin/src/components/Redirects.tsx:479
 msgid "auto"
 msgstr "auto"
 
-#: packages/admin/src/components/Redirects.tsx:729
+#: packages/admin/src/components/Redirects.tsx:736
 msgid "Auto (slug change)"
 msgstr "Auto (slug-ändring)"
 
@@ -2812,7 +2816,7 @@ msgstr "Båda referensfälten som är kopplade till relationen delar de här gr�
 
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:17
 msgid "Breadcrumb"
-msgstr ""
+msgstr "Brödsmulor"
 
 #: packages/admin/src/components/SeoPanel.tsx:317
 msgid "Brief summary shown below the title in search results"
@@ -3001,7 +3005,7 @@ msgstr "Kan inte nå EmDash"
 #: packages/admin/src/components/PortableTextEditor.tsx:4783
 #: packages/admin/src/components/PortableTextEditor.tsx:5531
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
-#: packages/admin/src/components/Redirects.tsx:306
+#: packages/admin/src/components/Redirects.tsx:307
 #: packages/admin/src/components/RelationDialog.tsx:72
 #: packages/admin/src/components/SectionPickerModal.tsx:131
 #: packages/admin/src/components/Sections.tsx:300
@@ -3537,11 +3541,11 @@ msgstr "Rensa formatering"
 msgid "Clear search"
 msgstr "Rensa sökning"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:353
 msgid "Clear stored value"
 msgstr "Rensa lagrat värde"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:351
 msgid "Clear stored value for {fieldKey}"
 msgstr "Rensa lagrat värde för {fieldKey}"
 
@@ -3575,12 +3579,12 @@ msgstr "Klicka på den här länken för att logga in på {siteName}:"
 
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:19
 msgid "Click to copy"
-msgstr ""
+msgstr "Klicka för att kopiera"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:134
 msgid "visualEditing.close"
-msgstr ""
+msgstr "Stäng"
 
 #: packages/admin/src/components/BulkTagDialog.tsx:275
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:328
@@ -3635,7 +3639,7 @@ msgstr "Cloudflares botskydd svarade med en utmaningssida, så EmDash kan inte n
 
 #: packages/admin/src/components/ContentTypeList.tsx:516
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:41
-#: packages/admin/src/components/Redirects.tsx:842
+#: packages/admin/src/components/Redirects.tsx:849
 msgid "Code"
 msgstr "Kod"
 
@@ -3746,7 +3750,7 @@ msgstr "Kommaseparerade nyckelord för sökning."
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:130
 msgid "visualEditing.comment"
-msgstr ""
+msgstr "Kommentera"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:98
 #: packages/admin/src/components/comments/CommentInbox.tsx:357
@@ -3762,20 +3766,20 @@ msgstr "Kommentar"
 #: packages/admin/src/components/PortableTextEditor.tsx:4014
 msgctxt "editorial comment"
 msgid "Comment"
-msgstr ""
+msgstr "Kommentera"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1107
 msgid "Comment actions"
-msgstr ""
+msgstr "Åtgärder för kommentaren"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:135
 msgid "visualEditing.commentDeleted"
-msgstr ""
+msgstr "Kommentaren har tagits bort"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1163
 msgid "Comment deleted"
-msgstr ""
+msgstr "Kommentaren har tagits bort"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:59
 msgid "Comment Detail"
@@ -3783,37 +3787,37 @@ msgstr "Kommentardetaljer"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:294
 msgid "Comment not deleted"
-msgstr ""
+msgstr "Kommentaren togs inte bort"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:247
 #: packages/admin/src/components/editorial/useEditorialComments.ts:255
 #: packages/admin/src/components/editorial/useEditorialComments.ts:283
 msgid "Comment not saved"
-msgstr ""
+msgstr "Kommentaren sparades inte"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:117
 msgid "visualEditing.commentOnField"
-msgstr ""
+msgstr "Kommentera fältet {field}"
 
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:49
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:50
 msgid "Comment on {label}"
-msgstr ""
+msgstr "Kommentera fältet {label}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.commentOnSelection"
-msgstr ""
+msgstr "Kommentera markeringen"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
-msgstr ""
+msgstr "Kommentera hela fältet i stället."
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:116
 msgid "visualEditing.commentOnEntry"
-msgstr ""
+msgstr "Kommentera posten"
 
 #: packages/admin/src/components/settings/transfer/labels.ts:35
 #: packages/admin/src/components/settings/transfer/labels.ts:89
@@ -3822,7 +3826,7 @@ msgstr "Reaktioner på kommentarer"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:842
 msgid "Comment thread"
-msgstr ""
+msgstr "Kommentarstråd"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:194
 #: packages/admin/src/components/ContentTypeEditor.tsx:702
@@ -3837,11 +3841,11 @@ msgstr "Kommentarer"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:513
 msgid "Comments couldn’t be loaded"
-msgstr ""
+msgstr "Kommentarerna kunde inte läsas in"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:514
 msgid "Comments couldn’t be refreshed"
-msgstr ""
+msgstr "Kommentarerna kunde inte uppdateras"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:759
 msgid "Comments from logged-in CMS users are approved automatically"
@@ -3850,22 +3854,22 @@ msgstr "Kommentarer från inloggade CMS-användare godkänns automatiskt"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.commentsOnField"
-msgstr ""
+msgstr "Kommentarer på fältet {field}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:122
 msgid "visualEditing.commentsOnFieldCount"
-msgstr ""
+msgstr "Kommentarer på fältet {field}: {count} öppna"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.commentsOnEntry"
-msgstr ""
+msgstr "Kommentarer på posten"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:118
 msgid "visualEditing.commentsOnEntryCount"
-msgstr ""
+msgstr "Kommentarer på posten: {count} öppna"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:642
 msgid "Comments with this status will appear here."
@@ -4032,7 +4036,7 @@ msgstr "Innehållet återställdes till utkast"
 
 #: packages/admin/src/components/editor/LinkDestinationInput.tsx:353
 msgid "Content search is unavailable. Paste a URL instead."
-msgstr ""
+msgstr "Det går inte att söka i innehållet. Klistra in en URL i stället."
 
 #: packages/admin/src/components/editor/LinkDestinationInput.tsx:301
 msgid "Content search results"
@@ -4138,7 +4142,7 @@ msgstr "Kopierat till urklipp"
 
 #: packages/admin/src/locales/KumoTranslationsProvider.tsx:18
 msgid "Copy"
-msgstr ""
+msgstr "Kopiera"
 
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 msgid "Copy {label}"
@@ -4295,7 +4299,7 @@ msgstr "Kunde inte läsa in skribentfälten."
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:141
 msgid "visualEditing.commentsLoadFailedReload"
-msgstr ""
+msgstr "Kunde inte läsa in kommentarerna. Ladda om sidan och försök igen."
 
 #: packages/admin/src/components/ContentPickerModal.tsx:280
 msgid "Couldn't load content."
@@ -4360,7 +4364,7 @@ msgstr "Kunde inte spara sidofälten"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:145
 msgid "visualEditing.commentActionFailed"
-msgstr ""
+msgstr "Kunde inte spara. Försök igen."
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:368
 msgid "Couldn’t search bylines."
@@ -4395,7 +4399,7 @@ msgstr "Antal"
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuList.tsx:244
-#: packages/admin/src/components/Redirects.tsx:314
+#: packages/admin/src/components/Redirects.tsx:315
 #: packages/admin/src/components/TaxonomyManager.tsx:827
 #: packages/admin/src/components/Widgets.tsx:530
 msgid "Create"
@@ -4506,15 +4510,15 @@ msgid "Create personal access tokens for programmatic API access"
 msgstr "Skapa personliga åtkomsttoken för programmatisk API-åtkomst"
 
 #. placeholder {0}: item.path
-#: packages/admin/src/components/Redirects.tsx:400
+#: packages/admin/src/components/Redirects.tsx:401
 msgid "Create redirect for {0}"
 msgstr "Skapa omdirigering för {0}"
 
-#: packages/admin/src/components/Redirects.tsx:399
+#: packages/admin/src/components/Redirects.tsx:400
 msgid "Create redirect for this path"
 msgstr "Skapa omdirigering för den här sökvägen"
 
-#: packages/admin/src/components/Redirects.tsx:820
+#: packages/admin/src/components/Redirects.tsx:827
 msgid "Create redirect rules to manage URL changes."
 msgstr "Skapa omdirigeringsregler för att hantera URL-ändringar."
 
@@ -4639,7 +4643,7 @@ msgid "Creating cropped copy..."
 msgstr "Skapar beskuren kopia …"
 
 #: packages/admin/src/components/MenuList.tsx:244
-#: packages/admin/src/components/Redirects.tsx:311
+#: packages/admin/src/components/Redirects.tsx:312
 #: packages/admin/src/components/RelationFormPanel.tsx:148
 #: packages/admin/src/components/Sections.tsx:306
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:561
@@ -4704,7 +4708,7 @@ msgstr "Aktuell cell"
 msgid "Current version"
 msgstr "Aktuell version"
 
-#: packages/admin/src/components/PluginSettings.tsx:325
+#: packages/admin/src/components/PluginSettings.tsx:339
 msgid "Currently set — enter a new value to replace"
 msgstr "Redan angivet. Skriv ett nytt värde för att ersätta det"
 
@@ -4862,8 +4866,8 @@ msgstr "Definierad i kod"
 #: packages/admin/src/components/MenuEditor.tsx:791
 #: packages/admin/src/components/MenuEditor.tsx:809
 #: packages/admin/src/components/MenuList.tsx:291
-#: packages/admin/src/components/Redirects.tsx:539
-#: packages/admin/src/components/Redirects.tsx:908
+#: packages/admin/src/components/Redirects.tsx:540
+#: packages/admin/src/components/Redirects.tsx:927
 #: packages/admin/src/components/RelationDeleteDialog.tsx:40
 #: packages/admin/src/components/RelationList.tsx:239
 #: packages/admin/src/components/RowMenuItems.tsx:106
@@ -4965,7 +4969,7 @@ msgstr "Ta bort kolumner"
 #: packages/admin/src/components/editorial/MarginComments.tsx:1003
 #: packages/admin/src/components/editorial/MarginComments.tsx:1128
 msgid "Delete comment"
-msgstr ""
+msgstr "Ta bort kommentaren"
 
 #: packages/admin/src/components/comments/CommentInbox.tsx:461
 msgid "Delete Comment?"
@@ -5027,11 +5031,11 @@ msgid "Delete Permanently?"
 msgstr "Ta bort permanent?"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:536
+#: packages/admin/src/components/Redirects.tsx:537
 msgid "Delete redirect {0}"
 msgstr "Ta bort omdirigering {0}"
 
-#: packages/admin/src/components/Redirects.tsx:906
+#: packages/admin/src/components/Redirects.tsx:925
 msgid "Delete Redirect?"
 msgstr "Ta bort omdirigering?"
 
@@ -5066,7 +5070,7 @@ msgstr "Ta bort taxonomi"
 #: packages/admin/src/components/editorial/MarginComments.tsx:986
 #: packages/admin/src/components/editorial/MarginComments.tsx:1137
 msgid "Delete thread"
-msgstr ""
+msgstr "Ta bort tråden"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:336
 #: packages/admin/src/components/editor/VideoNode.tsx:337
@@ -5093,11 +5097,11 @@ msgstr "Tog bort {name}"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.deletedUser"
-msgstr ""
+msgstr "Borttagen användare"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1059
 msgid "Deleted user"
-msgstr ""
+msgstr "Borttagen användare"
 
 #. placeholder {0}: taxonomyDef.label
 #: packages/admin/src/components/TaxonomyManager.tsx:1429
@@ -5123,7 +5127,7 @@ msgstr "Om du tar bort ”{0}” försvinner även {1, plural, one {# sparat vä
 #: packages/admin/src/components/MediaFolderDialog.tsx:219
 #: packages/admin/src/components/MenuEditor.tsx:810
 #: packages/admin/src/components/MenuList.tsx:292
-#: packages/admin/src/components/Redirects.tsx:909
+#: packages/admin/src/components/Redirects.tsx:928
 #: packages/admin/src/components/RelationDeleteDialog.tsx:41
 #: packages/admin/src/components/Sections.tsx:424
 #: packages/admin/src/components/settings/BackupSettings.tsx:379
@@ -5214,11 +5218,11 @@ msgstr "Beskrivning"
 msgid "Description (optional)"
 msgstr "Beskrivning (valfri)"
 
-#: packages/admin/src/components/Redirects.tsx:833
+#: packages/admin/src/components/Redirects.tsx:840
 msgid "Destination"
 msgstr "Mål"
 
-#: packages/admin/src/components/Redirects.tsx:265
+#: packages/admin/src/components/Redirects.tsx:266
 msgid "Destination path"
 msgstr "Målsökväg"
 
@@ -5229,7 +5233,7 @@ msgstr "Destruktiv"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:865
 msgid "Detached"
-msgstr ""
+msgstr "Hittas inte längre"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1164
 #: packages/admin/src/components/MediaDetailPanel.tsx:1206
@@ -5281,7 +5285,7 @@ msgid "Disable plugin MCP tools"
 msgstr "Inaktivera tilläggets MCP-verktyg"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:519
+#: packages/admin/src/components/Redirects.tsx:520
 msgid "Disable redirect {0}"
 msgstr "Inaktivera omdirigering {0}"
 
@@ -5294,7 +5298,7 @@ msgid "Disable User?"
 msgstr "Inaktivera användare?"
 
 #: packages/admin/src/components/PluginManager.tsx:488
-#: packages/admin/src/components/Redirects.tsx:722
+#: packages/admin/src/components/Redirects.tsx:729
 #: packages/admin/src/components/users/UserDetail.tsx:205
 #: packages/admin/src/components/users/UserList.tsx:179
 msgid "Disabled"
@@ -5586,7 +5590,7 @@ msgstr "Dra för att ändra ordning på {0}"
 
 #: packages/admin/src/components/ContentTypeList.tsx:294
 msgid "Drag to set the default order in the sidebar."
-msgstr ""
+msgstr "Dra för att ställa in standardordningen i sidofältet."
 
 #: packages/admin/src/components/Widgets.tsx:781
 msgid "Drag widgets here to add them"
@@ -5654,7 +5658,7 @@ msgstr "Duplicerade {name}"
 msgid "e.g. application/zip or .pdf"
 msgstr "t.ex. application/zip eller .pdf"
 
-#: packages/admin/src/components/Redirects.tsx:295
+#: packages/admin/src/components/Redirects.tsx:296
 msgid "e.g. import, blog"
 msgstr "t.ex. import, blogg"
 
@@ -5690,7 +5694,7 @@ msgstr "Äldsta sparade versionen"
 #: packages/admin/src/components/editorial/MarginComments.tsx:1119
 #: packages/admin/src/components/MenuCard.tsx:59
 #: packages/admin/src/components/MenuEditor.tsx:786
-#: packages/admin/src/components/Redirects.tsx:530
+#: packages/admin/src/components/Redirects.tsx:531
 #: packages/admin/src/components/RelationList.tsx:230
 #: packages/admin/src/components/Sections.tsx:513
 #: packages/admin/src/components/Shell.tsx:132
@@ -5765,7 +5769,7 @@ msgstr "Redigera bildtext"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1154
 msgid "Edit comment"
-msgstr ""
+msgstr "Redigera kommentaren"
 
 #: packages/admin/src/router.tsx:1114
 msgid "Edit content"
@@ -5841,12 +5845,12 @@ msgstr "Redigera menyobjekt"
 msgid "visualEditing.editMode"
 msgstr "Redigeringsläge"
 
-#: packages/admin/src/components/Redirects.tsx:243
+#: packages/admin/src/components/Redirects.tsx:244
 msgid "Edit Redirect"
 msgstr "Redigera omdirigering"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:462
+#: packages/admin/src/components/Redirects.tsx:463
 msgid "Edit redirect {0}"
 msgstr "Redigera omdirigering {0}"
 
@@ -6152,7 +6156,7 @@ msgid "Enable plugin MCP tools"
 msgstr "Aktivera tilläggets MCP-verktyg"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:520
+#: packages/admin/src/components/Redirects.tsx:521
 msgid "Enable redirect {0}"
 msgstr "Aktivera omdirigeringen {0}"
 
@@ -6164,8 +6168,8 @@ msgstr "Aktivera spårning"
 msgid "Enable tracking to index existing content and keep references up to date."
 msgstr "Aktivera spårning för att indexera befintligt innehåll och hålla referenserna uppdaterade."
 
-#: packages/admin/src/components/Redirects.tsx:301
-#: packages/admin/src/components/Redirects.tsx:722
+#: packages/admin/src/components/Redirects.tsx:302
+#: packages/admin/src/components/Redirects.tsx:729
 msgid "Enabled"
 msgstr "Aktiverad"
 
@@ -6181,11 +6185,11 @@ msgstr "Ange högst {formatted}"
 msgid "Enter {formatted} or more"
 msgstr "Ange minst {formatted}"
 
-#: packages/admin/src/components/Redirects.tsx:115
+#: packages/admin/src/components/Redirects.tsx:116
 msgid "Enter a destination different from the source."
 msgstr "Ange ett mål som skiljer sig från källan."
 
-#: packages/admin/src/components/Redirects.tsx:111
+#: packages/admin/src/components/Redirects.tsx:112
 msgid "Enter a destination path."
 msgstr "Ange en målsökväg."
 
@@ -6261,7 +6265,7 @@ msgid "Enter a number."
 msgstr "Ange ett tal."
 
 #: packages/admin/src/components/MenuEditor.tsx:141
-#: packages/admin/src/components/Redirects.tsx:88
+#: packages/admin/src/components/Redirects.tsx:89
 msgid "Enter a path that starts with a single /."
 msgstr "Ange en sökväg som börjar med ett enda /."
 
@@ -6278,7 +6282,7 @@ msgstr "Ange en giltig tidszon för att spara"
 msgid "Enter a slug."
 msgstr "Ange en slug."
 
-#: packages/admin/src/components/Redirects.tsx:106
+#: packages/admin/src/components/Redirects.tsx:107
 msgid "Enter a source path."
 msgstr "Ange en källsökväg."
 
@@ -6350,7 +6354,7 @@ msgstr "Ange namn"
 
 #: packages/admin/src/components/ContentEditor.tsx:4332
 msgid "Enter plain text..."
-msgstr ""
+msgstr "Skriv vanlig text …"
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:287
 msgid "Enter SMTP password"
@@ -6358,7 +6362,7 @@ msgstr "Ange SMTP-lösenord"
 
 #: packages/admin/src/components/ContentEditor.tsx:4111
 msgid "Enter text..."
-msgstr ""
+msgstr "Skriv text …"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:287
 msgid "Enter the code from your terminal"
@@ -6469,7 +6473,7 @@ msgstr "Alla relationer som innehållstypen ingår i tas också bort:"
 msgid "Everything is shown again, in the default order."
 msgstr "Allt visas igen i standardordningen."
 
-#: packages/admin/src/components/Redirects.tsx:711
+#: packages/admin/src/components/Redirects.tsx:718
 msgid "Exact group name..."
 msgstr "Exakt gruppnamn …"
 
@@ -6601,7 +6605,7 @@ msgstr "Det gick inte att lägga till termen i posterna"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:121
 msgid "Failed to add the comment"
-msgstr ""
+msgstr "Det gick inte att lägga till kommentaren"
 
 #: packages/admin/src/lib/api/import.ts:386
 msgid "Failed to analyze file"
@@ -6632,7 +6636,7 @@ msgstr "Det gick inte att byta domän"
 msgid "Failed to check for updates"
 msgstr "Det gick inte att söka efter uppdateringar"
 
-#: packages/admin/src/components/SandboxedPluginPage.tsx:78
+#: packages/admin/src/components/SandboxedPluginPage.tsx:87
 msgid "Failed to communicate with plugin"
 msgstr "Det gick inte att kommunicera med tillägget"
 
@@ -6847,11 +6851,11 @@ msgstr "Det gick inte att ta bort termen"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:180
 msgid "Failed to delete the comment"
-msgstr ""
+msgstr "Det gick inte att ta bort kommentaren"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:152
 msgid "Failed to delete the thread"
-msgstr ""
+msgstr "Det gick inte att ta bort tråden"
 
 #: packages/admin/src/lib/api/widgets.ts:146
 msgid "Failed to delete widget"
@@ -6905,7 +6909,7 @@ msgstr "Det gick inte att duplicera innehållet"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:166
 msgid "Failed to edit the comment"
-msgstr ""
+msgstr "Det gick inte att redigera kommentaren"
 
 #: packages/admin/src/lib/api/settings.ts:114
 msgid "Failed to email users"
@@ -6940,7 +6944,7 @@ msgstr "Det gick inte att hämta tillåtna domäner"
 msgid "Failed to fetch API tokens"
 msgstr "Det gick inte att hämta API-tokens"
 
-#: packages/admin/src/lib/api/client.ts:411
+#: packages/admin/src/lib/api/client.ts:413
 msgid "Failed to fetch auth mode"
 msgstr "Det gick inte att hämta autentiseringsläge"
 
@@ -7014,7 +7018,7 @@ msgstr "Det gick inte att hämta termer för posten"
 msgid "Failed to fetch fields"
 msgstr "Det gick inte att hämta fält"
 
-#: packages/admin/src/lib/api/client.ts:394
+#: packages/admin/src/lib/api/client.ts:396
 msgid "Failed to fetch manifest"
 msgstr "Det gick inte att hämta manifestet"
 
@@ -7187,7 +7191,7 @@ msgstr "Det gick inte att hämta widgetkomponenter"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:111
 msgid "Failed to find people to mention"
-msgstr ""
+msgstr "Det gick inte att hitta personer att omnämna"
 
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:263
 msgid "Failed to generate preview"
@@ -7266,7 +7270,7 @@ msgstr "Det gick inte att läsa in skribenter: {0}"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:95
 msgid "Failed to load comments"
-msgstr ""
+msgstr "Det gick inte att läsa in kommentarerna"
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:203
 #: packages/admin/src/components/settings/EmailSettings.tsx:204
@@ -7315,7 +7319,7 @@ msgstr "Det gick inte att läsa in passkeys"
 msgid "Failed to load plugin"
 msgstr "Det gick inte att läsa in tillägget"
 
-#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:134
 msgid "Failed to load plugin settings"
 msgstr "Det gick inte att läsa in tilläggets inställningar"
 
@@ -7450,7 +7454,7 @@ msgstr "Det gick inte att ersätta bilden"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:133
 msgid "Failed to reply"
-msgstr ""
+msgstr "Det gick inte att svara"
 
 #: packages/admin/src/router.tsx:755
 msgid "Failed to restore"
@@ -7607,7 +7611,7 @@ msgstr "Det gick inte att uppdatera samlingen"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:191
 msgid "Failed to update comment positions"
-msgstr ""
+msgstr "Det gick inte att uppdatera kommentarernas positioner"
 
 #: packages/admin/src/lib/api/comments.ts:104
 msgid "Failed to update comment status"
@@ -7677,7 +7681,7 @@ msgstr "Det gick inte att uppdatera termen"
 
 #: packages/admin/src/lib/api/editorial-threads.ts:145
 msgid "Failed to update the thread"
-msgstr ""
+msgstr "Det gick inte att uppdatera tråden"
 
 #: packages/admin/src/lib/api/users.ts:112
 msgid "Failed to update user"
@@ -7852,7 +7856,7 @@ msgstr "Filtrera efter samling"
 msgid "Filter by date range: {rangeLabel}"
 msgstr "Filtrera efter datumintervall: {rangeLabel}"
 
-#: packages/admin/src/components/Redirects.tsx:710
+#: packages/admin/src/components/Redirects.tsx:717
 msgid "Filter by group"
 msgstr "Filtrera efter grupp"
 
@@ -7865,13 +7869,13 @@ msgid "Filter by source"
 msgstr "Filtrera efter källa"
 
 #: packages/admin/src/components/ContentList.tsx:1113
-#: packages/admin/src/components/Redirects.tsx:723
+#: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by status"
 msgstr "Filtrera efter status"
 
 #: packages/admin/src/components/MediaLibrary.tsx:951
 #: packages/admin/src/components/MediaPickerModal.tsx:1342
-#: packages/admin/src/components/Redirects.tsx:730
+#: packages/admin/src/components/Redirects.tsx:737
 msgid "Filter by type"
 msgstr "Filtrera efter typ"
 
@@ -7924,7 +7928,7 @@ msgstr "Rätta ogiltiga fält innan du ändrar schemaläggningen"
 msgid "Fix the {block} block to resume saving."
 msgstr "Rätta blocket {block} för att fortsätta spara."
 
-#: packages/admin/src/components/Redirects.tsx:94
+#: packages/admin/src/components/Redirects.tsx:95
 msgid "Fix the percent-encoding in the path."
 msgstr "Rätta procentkodningen i sökvägen."
 
@@ -8100,7 +8104,7 @@ msgstr "Publiceras {countdown}"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:833
 msgid "Go to block"
-msgstr ""
+msgstr "Gå till blocket"
 
 #: packages/admin/src/components/WordPressImport.tsx:2527
 #: packages/admin/src/router.tsx:4211
@@ -8113,7 +8117,7 @@ msgstr "Gå till inloggningen"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:834
 msgid "Go to text"
-msgstr ""
+msgstr "Gå till texten"
 
 #: packages/admin/src/components/BlocksField.tsx:1028
 msgid "Go to the next problem"
@@ -8141,12 +8145,12 @@ msgid "Grid view"
 msgstr "Rutnätsvy"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:583
-#: packages/admin/src/components/Redirects.tsx:495
-#: packages/admin/src/components/Redirects.tsx:837
+#: packages/admin/src/components/Redirects.tsx:496
+#: packages/admin/src/components/Redirects.tsx:844
 msgid "Group"
 msgstr "Grupp"
 
-#: packages/admin/src/components/Redirects.tsx:294
+#: packages/admin/src/components/Redirects.tsx:295
 msgid "Group (optional)"
 msgstr "Grupp (valfri)"
 
@@ -8268,7 +8272,7 @@ msgstr "Dold för sökmotorer tills du går live"
 #: packages/admin/src/components/ContentEditor.tsx:3076
 #: packages/admin/src/components/ContentEditor.tsx:3077
 msgid "Hide comments"
-msgstr ""
+msgstr "Dölj kommentarer"
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:119
 msgid "Hide earlier entries"
@@ -8285,7 +8289,7 @@ msgstr "Dölj för sökmotorer"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:489
 msgid "Hide resolved"
-msgstr ""
+msgstr "Dölj lösta"
 
 #: packages/admin/src/components/SettingsPanelToggle.tsx:222
 msgid "Hide settings"
@@ -8309,8 +8313,8 @@ msgstr "Dölj verktygsfältet"
 msgid "Hierarchical (like categories, with parent/child relationships)"
 msgstr "Hierarkisk (som kategorier, med relationer mellan förälder och barn)"
 
-#: packages/admin/src/components/Redirects.tsx:356
-#: packages/admin/src/components/Redirects.tsx:845
+#: packages/admin/src/components/Redirects.tsx:357
+#: packages/admin/src/components/Redirects.tsx:852
 msgid "Hits"
 msgstr "Träffar"
 
@@ -8966,7 +8970,7 @@ msgstr "Isolerad ram"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:564
 msgid "It can once someone who may edit the entry saves it."
-msgstr ""
+msgstr "Det går när någon som får redigera posten har sparat den."
 
 #: packages/admin/src/components/ContentEditor.tsx:3180
 msgid "It has formatting this editor can’t keep."
@@ -9195,7 +9199,7 @@ msgstr "Senaste inloggning"
 msgid "Last page"
 msgstr "Sista sidan"
 
-#: packages/admin/src/components/Redirects.tsx:359
+#: packages/admin/src/components/Redirects.tsx:360
 msgid "Last seen"
 msgstr "Senast sedd"
 
@@ -9403,7 +9407,7 @@ msgstr "Live-vy"
 #: packages/admin/src/components/ContentPickerModal.tsx:378
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaUsedIn.tsx:248
-#: packages/admin/src/components/Redirects.tsx:873
+#: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:134
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:170
@@ -9514,7 +9518,7 @@ msgstr "Läser in tilläggspanelen"
 msgid "Loading plugins..."
 msgstr "Läser in tillägg …"
 
-#: packages/admin/src/components/Redirects.tsx:810
+#: packages/admin/src/components/Redirects.tsx:817
 msgid "Loading redirects..."
 msgstr "Läser in omdirigeringar …"
 
@@ -9532,7 +9536,7 @@ msgstr "Läser in relationer …"
 msgid "Loading sections..."
 msgstr "Läser in sektioner …"
 
-#: packages/admin/src/components/PluginSettings.tsx:119
+#: packages/admin/src/components/PluginSettings.tsx:122
 #: packages/admin/src/components/settings/GeneralSettings.tsx:328
 #: packages/admin/src/components/settings/SeoSettings.tsx:147
 #: packages/admin/src/components/settings/SocialSettings.tsx:110
@@ -9572,9 +9576,9 @@ msgstr "Läser in widgetar …"
 #: packages/admin/src/components/MediaLibrary.tsx:1273
 #: packages/admin/src/components/MediaUsedIn.tsx:245
 #: packages/admin/src/components/PortableTextEditor.tsx:1971
-#: packages/admin/src/components/Redirects.tsx:873
+#: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
-#: packages/admin/src/components/SandboxedPluginPage.tsx:110
+#: packages/admin/src/components/SandboxedPluginPage.tsx:119
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:230
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:221
 #: packages/admin/src/components/settings/BackupSettings.tsx:165
@@ -9713,7 +9717,7 @@ msgstr "Hantera navigeringsmenyer för din webbplats"
 msgid "Manage the people and teams credited on your content."
 msgstr "Hantera personerna och teamen som krediteras för ditt innehåll."
 
-#: packages/admin/src/components/Redirects.tsx:689
+#: packages/admin/src/components/Redirects.tsx:696
 msgid "Manage URL redirects and view 404 errors."
 msgstr "Hantera URL-omdirigeringar och visa 404-fel."
 
@@ -9734,7 +9738,7 @@ msgstr "Hanteras av en extern medieleverantör"
 msgid "Managed by your identity provider. Change the name there."
 msgstr "Hanteras av din identitetsleverantör. Ändra namnet där."
 
-#: packages/admin/src/components/Redirects.tsx:729
+#: packages/admin/src/components/Redirects.tsx:736
 msgid "Manual"
 msgstr "Manuell"
 
@@ -9748,11 +9752,11 @@ msgid "Map WordPress user {0} to EmDash user"
 msgstr "Tilldela WordPress-användaren {0} till en EmDash-användare"
 
 #. placeholder {0}: item.path
-#: packages/admin/src/components/Redirects.tsx:409
+#: packages/admin/src/components/Redirects.tsx:410
 msgid "Mark {0} as Gone (410)"
 msgstr "Markera {0} som borttagen (410)"
 
-#: packages/admin/src/components/Redirects.tsx:344
+#: packages/admin/src/components/Redirects.tsx:345
 msgid "Mark as Gone (410) — tells search engines it was permanently deleted"
 msgstr "Markera som borttagen (410). Sökmotorer får veta att sidan är permanent borttagen"
 
@@ -9803,11 +9807,11 @@ msgstr "Maxantal"
 
 #: packages/admin/src/components/FieldEditor.tsx:1567
 msgid "Maximum blocks"
-msgstr "Högsta antal block"
+msgstr "Max antal block"
 
 #: packages/admin/src/components/FieldEditor.tsx:1239
 msgid "Maximum characters"
-msgstr ""
+msgstr "Max antal tecken"
 
 #: packages/admin/src/components/Widgets.tsx:163
 msgid "Maximum tags"
@@ -10037,11 +10041,11 @@ msgstr "Minvärde"
 
 #: packages/admin/src/components/FieldEditor.tsx:1556
 msgid "Minimum blocks"
-msgstr "Minsta antal block"
+msgstr "Min antal block"
 
 #: packages/admin/src/components/FieldEditor.tsx:1229
 msgid "Minimum characters"
-msgstr ""
+msgstr "Min antal tecken"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:617
 msgid "Minor section heading"
@@ -10085,7 +10089,7 @@ msgstr "Månads-/årsarkiv"
 
 #: packages/admin/src/components/Dashboard.tsx:447
 msgid "More"
-msgstr ""
+msgstr "Mer"
 
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: section.title
@@ -10412,6 +10416,10 @@ msgstr "Skapa {itemLabel}"
 msgid "New {singularLower} name"
 msgstr "Namn på {singularLower}"
 
+#: packages/admin/src/components/Redirects.tsx:893
+msgid "New 404 errors aren’t recorded because the site configuration sets <0>notFoundLog: false</0>."
+msgstr ""
+
 #: packages/admin/src/components/BylineFormDialog.tsx:387
 #: packages/admin/src/routes/bylines.tsx:326
 #: packages/admin/src/routes/bylines.tsx:472
@@ -10445,7 +10453,7 @@ msgstr "Ny domän"
 
 #: packages/admin/src/components/Dashboard.tsx:455
 msgid "New entry"
-msgstr ""
+msgstr "Ny post"
 
 #: packages/admin/src/routes/byline-schema.tsx:216
 msgid "New field"
@@ -10463,8 +10471,8 @@ msgstr "Nya tillägg hittar du via registret. Befintliga tillägg från marknads
 msgid "New public routes"
 msgstr "Nya offentliga rutter"
 
-#: packages/admin/src/components/Redirects.tsx:243
-#: packages/admin/src/components/Redirects.tsx:696
+#: packages/admin/src/components/Redirects.tsx:244
+#: packages/admin/src/components/Redirects.tsx:703
 msgid "New Redirect"
 msgstr "Ny omdirigering"
 
@@ -10568,7 +10576,7 @@ msgstr "Inga {0} ännu. Skapa den första för att komma igång."
 msgid "No {label} found."
 msgstr "Inga {label} hittades."
 
-#: packages/admin/src/components/Redirects.tsx:340
+#: packages/admin/src/components/Redirects.tsx:341
 msgid "No 404 errors recorded yet."
 msgstr "Inga 404-fel registrerade ännu."
 
@@ -10694,7 +10702,7 @@ msgstr "Inga EmDash-användare hittades"
 
 #: packages/admin/src/components/Dashboard.tsx:688
 msgid "No entries"
-msgstr ""
+msgstr "Inga poster"
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:66
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:85
@@ -10726,7 +10734,7 @@ msgstr "Inga filer tillagda"
 msgid "No folders found"
 msgstr "Inga mappar hittades"
 
-#: packages/admin/src/components/Redirects.tsx:500
+#: packages/admin/src/components/Redirects.tsx:501
 msgid "No group"
 msgstr "Ingen grupp"
 
@@ -10855,7 +10863,7 @@ msgstr "Ingen moderering (godkänn alla automatiskt)"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.noOpenComments"
-msgstr ""
+msgstr "Inga öppna kommentarer"
 
 #: packages/admin/src/components/MenuEditor.tsx:482
 msgid "No parent (top level)"
@@ -10897,11 +10905,11 @@ msgstr "Ingen offentlig URL tillgänglig"
 msgid "No recent activity"
 msgstr "Ingen senaste aktivitet"
 
-#: packages/admin/src/components/Redirects.tsx:815
+#: packages/admin/src/components/Redirects.tsx:822
 msgid "No redirects match these filters"
 msgstr "Inga omdirigeringar matchar filtren"
 
-#: packages/admin/src/components/Redirects.tsx:815
+#: packages/admin/src/components/Redirects.tsx:822
 msgid "No redirects yet"
 msgstr "Inga omdirigeringar ännu"
 
@@ -11031,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "Inte sparad ännu"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:326
+#: packages/admin/src/components/PluginSettings.tsx:340
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Inte angivet"
@@ -11114,12 +11122,12 @@ msgstr "På"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:139
 msgid "visualEditing.onField"
-msgstr ""
+msgstr "På fältet {field}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:140
 msgid "visualEditing.onBlock"
-msgstr ""
+msgstr "På ett block"
 
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:192
 msgid "On Cloudflare Workers, the check can fail because a Worker may be unable to reach its own domain. Open the new address in your browser and confirm it stays on that address and shows this site before choosing to use it anyway."
@@ -11368,7 +11376,7 @@ msgstr "Åsidosätter sidtiteln i sökmotorresultat"
 
 #: packages/admin/src/components/Dashboard.tsx:549
 msgid "Overview"
-msgstr ""
+msgstr "Översikt"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1201
 #: packages/admin/src/lib/editor-sections.ts:33
@@ -11430,8 +11438,8 @@ msgstr "Stycke infogat före tabellen"
 msgid "Parent"
 msgstr "Överordnad"
 
-#: packages/admin/src/components/Redirects.tsx:468
-#: packages/admin/src/components/Redirects.tsx:474
+#: packages/admin/src/components/Redirects.tsx:469
+#: packages/admin/src/components/Redirects.tsx:475
 msgid "Part of a redirect loop"
 msgstr "Del av en omdirigeringsloop"
 
@@ -11540,7 +11548,7 @@ msgstr "Klistra in adressen till det du vill bädda in."
 msgid "Paste your migration key"
 msgstr "Klistra in din migreringsnyckel"
 
-#: packages/admin/src/components/Redirects.tsx:354
+#: packages/admin/src/components/Redirects.tsx:355
 msgid "Path"
 msgstr "Sökväg"
 
@@ -11602,7 +11610,7 @@ msgstr "Personer som visas offentligt på inlägget."
 
 #: packages/admin/src/components/editorial/mentions.tsx:313
 msgid "People to mention"
-msgstr ""
+msgstr "Personer att omnämna"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:128
 msgid "Per page"
@@ -11736,7 +11744,7 @@ msgstr "Tillägg inaktiverat"
 msgid "Plugin enabled"
 msgstr "Tillägg aktiverat"
 
-#: packages/admin/src/components/SandboxedPluginPage.tsx:121
+#: packages/admin/src/components/SandboxedPluginPage.tsx:130
 msgid "Plugin Error"
 msgstr "Tilläggsfel"
 
@@ -11804,7 +11812,7 @@ msgid "Plugin registry is not configured."
 msgstr "Tilläggsregistret är inte konfigurerat."
 
 #. placeholder {0}: response.status
-#: packages/admin/src/components/SandboxedPluginPage.tsx:59
+#: packages/admin/src/components/SandboxedPluginPage.tsx:68
 msgid "Plugin responded with {0}: {text}"
 msgstr "Tillägget svarade med {0}: {text}"
 
@@ -12079,11 +12087,6 @@ msgstr "Publicera nu?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Publicera, avpublicera, schemalägga och avboka schemaläggning av innehåll"
 
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
-msgid "visualEditing.published"
-msgstr "Publicerad"
-
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12095,6 +12098,11 @@ msgstr "Publicerad"
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1992
 msgid "Published"
+msgstr "Publicerad"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:91
+msgid "visualEditing.published"
 msgstr "Publicerad"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12324,7 +12332,7 @@ msgstr "Poster utan överordnad post utelämnades"
 msgid "Recovery link sent to {0}"
 msgstr "Återställningslänk skickad till {0}"
 
-#: packages/admin/src/components/Redirects.tsx:796
+#: packages/admin/src/components/Redirects.tsx:803
 msgid "Redirect loop detected"
 msgstr "Omdirigeringsloop upptäckt"
 
@@ -12332,8 +12340,8 @@ msgstr "Omdirigeringsloop upptäckt"
 msgid "Redirecting to login..."
 msgstr "Omdirigerar till inloggning …"
 
-#: packages/admin/src/components/Redirects.tsx:688
-#: packages/admin/src/components/Redirects.tsx:747
+#: packages/admin/src/components/Redirects.tsx:695
+#: packages/admin/src/components/Redirects.tsx:754
 #: packages/admin/src/components/settings/transfer/labels.ts:33
 #: packages/admin/src/components/settings/transfer/labels.ts:90
 #: packages/admin/src/components/Sidebar.tsx:529
@@ -12580,7 +12588,7 @@ msgstr "Ta bort schemaläggning"
 msgid "Remove sub-field"
 msgstr "Ta bort underfält"
 
-#: packages/admin/src/components/Redirects.tsx:96
+#: packages/admin/src/components/Redirects.tsx:97
 msgid "Remove the .. segments from the path."
 msgstr "Ta bort delarna .. från sökvägen."
 
@@ -12702,7 +12710,7 @@ msgstr "Byt namn på mappen eller ta bort den."
 #: packages/admin/src/components/editorial/MarginComments.tsx:905
 #: packages/admin/src/components/editorial/MarginComments.tsx:906
 msgid "Reopen"
-msgstr ""
+msgstr "Öppna igen"
 
 #: packages/admin/src/components/ContentTypeList.tsx:239
 msgid "Reorder"
@@ -12834,16 +12842,16 @@ msgstr "Ersätter originalet …"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:132
 msgid "visualEditing.reply"
-msgstr ""
+msgstr "Svara"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:960
 #: packages/admin/src/components/editorial/MarginComments.tsx:966
 msgid "Reply"
-msgstr ""
+msgstr "Svara"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:963
 msgid "Reply to reopen"
-msgstr ""
+msgstr "Svara för att öppna igen"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:120
 msgid "Reply to:"
@@ -12865,7 +12873,7 @@ msgstr "Kodarkiv"
 msgid "Request a new link"
 msgstr "Begär en ny länk"
 
-#: packages/admin/src/lib/api/client.ts:382
+#: packages/admin/src/lib/api/client.ts:384
 msgid "Request failed"
 msgstr "Begäran misslyckades"
 
@@ -12978,12 +12986,12 @@ msgstr "Ändra storlek på inställningspanelen"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:133
 msgid "visualEditing.resolve"
-msgstr ""
+msgstr "Markera som löst"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:905
 #: packages/admin/src/components/editorial/MarginComments.tsx:906
 msgid "Resolve"
-msgstr ""
+msgstr "Markera som löst"
 
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:492
 msgid "Resolve the blockers to continue."
@@ -12991,7 +12999,7 @@ msgstr "Åtgärda hindren för att fortsätta."
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:866
 msgid "Resolved"
-msgstr ""
+msgstr "Löst"
 
 #: packages/admin/src/components/RegistryPluginIdentity.tsx:100
 msgid "Resolving publisher handle..."
@@ -13312,7 +13320,7 @@ msgstr "Exempelinnehåll"
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
 #: packages/admin/src/components/PortableTextEditor.tsx:1461
-#: packages/admin/src/components/Redirects.tsx:313
+#: packages/admin/src/components/Redirects.tsx:314
 #: packages/admin/src/components/SaveButton.tsx:51
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
 #: packages/admin/src/components/Widgets.tsx:1070
@@ -13382,8 +13390,8 @@ msgstr "Spara relation"
 msgid "Save schedule"
 msgstr "Spara schemaläggning"
 
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/settings/EmailSettings.tsx:325
 msgid "Save Settings"
 msgstr "Spara inställningar"
@@ -13424,9 +13432,9 @@ msgstr "När du sparar skapas ett utkast som inte visas på webbplatsen. Du kan 
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
-#: packages/admin/src/components/Redirects.tsx:310
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
+#: packages/admin/src/components/Redirects.tsx:311
 #: packages/admin/src/components/RelationFormPanel.tsx:151
 #: packages/admin/src/components/SaveButton.tsx:52
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
@@ -13725,7 +13733,7 @@ msgstr "Sök bland återanvändbara offentliga profiler."
 msgid "Search sections..."
 msgstr "Sök i sektioner …"
 
-#: packages/admin/src/components/Redirects.tsx:683
+#: packages/admin/src/components/Redirects.tsx:690
 msgid "Search source or destination..."
 msgstr "Sök i källa eller mål …"
 
@@ -13885,7 +13893,7 @@ msgstr "Välj"
 #: packages/admin/src/components/FieldEditor.tsx:1706
 msgctxt "field type"
 msgid "Select"
-msgstr ""
+msgstr "Val"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
 #: packages/admin/src/components/ContentEditor.tsx:5421
@@ -14016,17 +14024,17 @@ msgstr "Markera tabell"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:562
 msgid "Select text and press Comment, or comment on the whole entry."
-msgstr ""
+msgstr "Markera text och tryck på Kommentera. Du kan också kommentera hela posten."
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:161
 msgid "visualEditing.selectionOneParagraph"
-msgstr ""
+msgstr "Markera text inom ett stycke för att kommentera den"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
 #: packages/admin/src/components/editorial/useEditorialComments.ts:567
 msgid "Select text within one paragraph to comment on it"
-msgstr ""
+msgstr "Markera text inom ett stycke för att kommentera den"
 
 #: packages/admin/src/components/ContentList.tsx:724
 msgid "Select up to 50 posts at a time."
@@ -14076,7 +14084,7 @@ msgstr "Markering"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:3938
 msgid "Selection actions"
-msgstr ""
+msgstr "Åtgärder för markeringen"
 
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:219
@@ -14308,7 +14316,7 @@ msgstr "Visa ändringar"
 #: packages/admin/src/components/ContentEditor.tsx:3077
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:71
 msgid "Show comments"
-msgstr ""
+msgstr "Visa kommentarer"
 
 #: packages/admin/src/components/Widgets.tsx:162
 msgid "Show count"
@@ -14332,7 +14340,7 @@ msgstr "Visa antal inlägg"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:489
 msgid "Show resolved"
-msgstr ""
+msgstr "Visa lösta"
 
 #: packages/admin/src/components/SettingsPanelToggle.tsx:222
 msgid "Show settings"
@@ -14757,12 +14765,12 @@ msgstr "sorterbar"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
 #: packages/admin/src/components/PluginManager.tsx:681
-#: packages/admin/src/components/Redirects.tsx:830
+#: packages/admin/src/components/Redirects.tsx:837
 #: packages/admin/src/components/SectionEditor.tsx:298
 msgid "Source"
 msgstr "Källa"
 
-#: packages/admin/src/components/Redirects.tsx:253
+#: packages/admin/src/components/Redirects.tsx:254
 msgid "Source path"
 msgstr "Källsökväg"
 
@@ -14873,7 +14881,7 @@ msgstr "Status"
 #: packages/admin/src/components/ContentList.tsx:512
 #: packages/admin/src/components/ContentList.tsx:812
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
-#: packages/admin/src/components/Redirects.tsx:847
+#: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:613
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:639
@@ -14881,7 +14889,7 @@ msgstr "Status"
 msgid "Status"
 msgstr "Status"
 
-#: packages/admin/src/components/Redirects.tsx:279
+#: packages/admin/src/components/Redirects.tsx:280
 msgid "Status code"
 msgstr "Statuskod"
 
@@ -15178,21 +15186,21 @@ msgstr "Textformatering"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:569
 msgid "Text here can’t take a comment"
-msgstr ""
+msgstr "Texten här går inte att kommentera"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.selectionUnsupported"
-msgstr ""
+msgstr "Texten här går inte att kommentera. Kommentera hela fältet i stället."
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:157
 msgid "visualEditing.selectionTooLong"
-msgstr ""
+msgstr "Markeringen är för lång för att kommentera"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:561
 msgid "That selection is too long to comment on"
-msgstr ""
+msgstr "Markeringen är för lång för att kommentera"
 
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:42
 msgid "That time does not exist in your time zone"
@@ -15507,7 +15515,7 @@ msgstr "Tillägget har inte sparat ändringarna. Granska dem innan du uppdaterar
 
 #: packages/admin/src/components/ContentEditor.tsx:2864
 msgid "The plugin proposed a value this editor can't load."
-msgstr ""
+msgstr "Tillägget föreslog ett värde som den här redigeraren inte kan läsa in."
 
 #: packages/admin/src/components/ContentEditor.tsx:2869
 msgid "The plugin result has formatting this editor can't show, so it wasn't applied."
@@ -15683,7 +15691,7 @@ msgstr "De här posterna är lösenordsskyddade i WordPress. EmDash har inga lö
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:518
 msgid "These may not be the latest comments."
-msgstr ""
+msgstr "Det här kanske inte är de senaste kommentarerna."
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:295
 msgid "These tools remain disabled after installation until you explicitly enable agent access."
@@ -15699,12 +15707,12 @@ msgstr "Då tas även följande bort:"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:563
 msgid "This block can’t take a comment yet"
-msgstr ""
+msgstr "Blocket går inte att kommentera än"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.selectionUnkeyed"
-msgstr ""
+msgstr "Blocket går inte att kommentera än. Spara posten och försök igen."
 
 #: packages/admin/src/components/BlocksField.tsx:1784
 msgid "This block cannot be edited because its stored definition is unavailable."
@@ -15779,7 +15787,7 @@ msgstr "Den här dagen har inte lästs in. Perioden har fler poster än kalender
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:987
 msgid "This deletes the thread and every reply in it. This action cannot be undone."
-msgstr ""
+msgstr "Tråden och alla svar i den tas bort. Åtgärden kan inte ångras."
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:458
 msgid "This device is requesting permission to use:"
@@ -15934,7 +15942,7 @@ msgstr "Det här är inte paketet som importen startades med. Välj samma fil ig
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1004
 msgid "This is the thread's only comment, so deleting it deletes the thread too. This action cannot be undone."
-msgstr ""
+msgstr "Det här är trådens enda kommentar, så tråden tas också bort. Åtgärden kan inte ångras."
 
 #: packages/admin/src/components/editor/LinkDestinationInput.tsx:347
 msgid "This link can't be used. Enter a web address, such as https://example.com."
@@ -16010,7 +16018,7 @@ msgstr "Det här tillägget kan inte installeras eftersom utgivarens signerade p
 msgid "This plugin exposes the following routes without authentication:"
 msgstr "Det här tillägget exponerar följande rutter utan autentisering:"
 
-#: packages/admin/src/components/PluginSettings.tsx:161
+#: packages/admin/src/components/PluginSettings.tsx:164
 msgid "This plugin has no configurable settings."
 msgstr "Tillägget har inga inställningar att konfigurera."
 
@@ -16034,11 +16042,11 @@ msgstr "Utgivarens användarnamn pekar inte tillbaka till utgivarens identitet. 
 msgid "This range has more than {maxEntries} entries"
 msgstr "Perioden har fler än {maxEntries} poster"
 
-#: packages/admin/src/components/Redirects.tsx:907
+#: packages/admin/src/components/Redirects.tsx:926
 msgid "This redirect rule will be permanently removed."
 msgstr "Omdirigeringsregeln tas bort permanent."
 
-#: packages/admin/src/components/Redirects.tsx:643
+#: packages/admin/src/components/Redirects.tsx:650
 msgid "This redirect was already deleted."
 msgstr "Omdirigeringen har redan tagits bort."
 
@@ -16189,7 +16197,7 @@ msgstr "Tankar, guider och mer"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:266
 msgid "Thread not updated"
-msgstr ""
+msgstr "Tråden uppdaterades inte"
 
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:214
 msgid "Time"
@@ -16449,7 +16457,7 @@ msgstr "Försök med ett annat filnamn eller rensa sökningen och filtren."
 msgid "Try Another URL"
 msgstr "Försök med en annan URL"
 
-#: packages/admin/src/components/Redirects.tsx:819
+#: packages/admin/src/components/Redirects.tsx:826
 msgid "Try changing or clearing your filters."
 msgstr "Försök att ändra eller rensa dina filter."
 
@@ -16612,12 +16620,12 @@ msgstr "Okänd roll"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:137
 msgid "visualEditing.unknownUser"
-msgstr ""
+msgstr "Okänd användare"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:1055
 #: packages/admin/src/components/editorial/mentions.tsx:140
 msgid "Unknown user"
-msgstr ""
+msgstr "Okänd användare"
 
 #: packages/admin/src/routes/bylines.tsx:93
 msgid "Unlinked"
@@ -16636,7 +16644,7 @@ msgstr "Namnlös passkey"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:138
 msgid "visualEditing.unnamedUser"
-msgstr ""
+msgstr "Namnlös användare"
 
 #: packages/admin/src/components/ContentList.tsx:1138
 #: packages/admin/src/components/ContentList.tsx:1145
@@ -16653,7 +16661,7 @@ msgstr "Namnlös användare"
 #: packages/admin/src/components/ContentSettingsPanel.tsx:534
 #: packages/admin/src/components/ContentSettingsPanel.tsx:535
 msgid "Unpublish"
-msgstr ""
+msgstr "Avpublicera"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:527
 msgid "Unpublish {itemLabel}"
@@ -16661,7 +16669,7 @@ msgstr "Avpublicera {itemLabel}"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:532
 msgid "Unpublish {itemLabel}?"
-msgstr ""
+msgstr "Avpublicera {itemLabel}?"
 
 #: packages/admin/src/router.tsx:2017
 msgid "Unpublished"
@@ -16782,7 +16790,7 @@ msgstr "Uppdatera paketet emdash i ditt projekt och driftsätt igen för att få
 msgid "Update the profile for {0}."
 msgstr "Uppdatera profilen för {0}."
 
-#: packages/admin/src/components/Redirects.tsx:246
+#: packages/admin/src/components/Redirects.tsx:247
 msgid "Update this redirect rule."
 msgstr "Uppdatera omdirigeringsregeln."
 
@@ -16816,8 +16824,8 @@ msgstr "Uppdaterar användning"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
 #: packages/admin/src/components/PluginManager.tsx:565
-#: packages/admin/src/components/SandboxedPluginPage.tsx:161
-#: packages/admin/src/components/SandboxedPluginPage.tsx:165
+#: packages/admin/src/components/SandboxedPluginPage.tsx:155
+#: packages/admin/src/components/SandboxedPluginPage.tsx:159
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:122
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:126
 msgid "Updating..."
@@ -17016,7 +17024,7 @@ msgstr "Användningen har lästs in"
 msgid "Usage may be out of date."
 msgstr "Användningen kan vara inaktuell."
 
-#: packages/admin/src/components/Redirects.tsx:247
+#: packages/admin/src/components/Redirects.tsx:248
 msgid "Use [param] or [...rest] in paths for pattern matching."
 msgstr "Använd [param] eller [...rest] i sökvägar för mönstermatchning."
 
@@ -17332,7 +17340,7 @@ msgstr "Synlig för sökmotorer"
 msgid "Visitors can open the site, but search engines are asked not to index it. Go live when it's ready to be found."
 msgstr "Besökare kan öppna webbplatsen, men sökmotorer ombeds att inte indexera den. Gå live när den är redo att hittas."
 
-#: packages/admin/src/components/Redirects.tsx:802
+#: packages/admin/src/components/Redirects.tsx:809
 msgid "Visitors hitting these paths will see an error."
 msgstr "Besökare som går till de här sökvägarna får ett felmeddelande."
 
@@ -17355,7 +17363,7 @@ msgstr "Besökare ser ändringarna direkt."
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:533
 msgid "Visitors won't see it until you publish it again. It stays as a draft."
-msgstr ""
+msgstr "Besökare ser inte posten förrän du publicerar den igen. Den finns kvar som utkast."
 
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:58
 msgid "Vue"
@@ -17514,7 +17522,7 @@ msgstr "Vilka innehållstyper som kan använda den här taxonomin"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:106
 msgid "Whole entry"
-msgstr ""
+msgstr "Hela posten"
 
 #: packages/admin/src/components/FieldEditor.tsx:676
 msgid "Whole number"
@@ -17613,7 +17621,7 @@ msgstr "Bredd"
 msgid "Widths"
 msgstr "Bredder"
 
-#: packages/admin/src/components/PluginSettings.tsx:323
+#: packages/admin/src/components/PluginSettings.tsx:337
 msgid "Will be cleared on save"
 msgstr "Rensas när du sparar"
 
@@ -17639,7 +17647,7 @@ msgstr "Utan en e-postleverantör måste inbjudningslänkar delas manuellt."
 
 #: packages/admin/src/components/WordPressImport.tsx:237
 msgid "WordPress did not approve the connection, or the approval expired."
-msgstr ""
+msgstr "WordPress godkände inte anslutningen eller så har godkännandet gått ut."
 
 #: packages/admin/src/components/WordPressImport.tsx:1549
 msgid "WordPress Username"
@@ -17657,13 +17665,13 @@ msgstr "Bearbetar …"
 #: packages/admin/src/components/editorial/MarginComments.tsx:661
 #: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.newComment"
-msgstr ""
+msgstr "Skriv en kommentar"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:964
 #: packages/admin/src/locales/server.ts:131
 msgid "visualEditing.writeReply"
-msgstr ""
+msgstr "Skriv ett svar"
 
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:60
 msgid "Write CSS…"
@@ -17726,7 +17734,7 @@ msgstr "Yoast/RankMath"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:640
 msgid "You"
-msgstr ""
+msgstr "Du"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:298
 msgid "You can close this page and return to your terminal."
@@ -17742,7 +17750,7 @@ msgstr "Du kan hantera innehåll, media, menyer och taxonomier."
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:384
 msgid "You can now authorize."
-msgstr ""
+msgstr "Nu kan du auktorisera."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:525
 msgid "You can still edit the fixed fields above. Saving will not touch any stored custom-field values."
