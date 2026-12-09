@@ -697,7 +697,7 @@ msgstr "{count, plural, one {# Element} other {# Elemente}}"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:149
 msgid "visualEditing.showMoreReplies"
-msgstr ""
+msgstr "{count, plural, one {# weitere Antwort anzeigen} other {# weitere Antworten anzeigen}}"
 
 #: packages/admin/src/components/WordPressImport.tsx:2212
 msgid "{current} of {total}"
@@ -743,7 +743,7 @@ msgstr "{hidden, plural, one {+# weiterer} other {+# weitere}}"
 
 #: packages/admin/src/components/Dashboard.tsx:654
 msgid "{hiddenCount, plural, one {Show # more collection} other {Show # more collections}}"
-msgstr ""
+msgstr "{hiddenCount, plural, one {# weitere Sammlung anzeigen} other {# weitere Sammlungen anzeigen}}"
 
 #: packages/admin/src/components/revisions/RevisionList.tsx:392
 msgid "{hiddenCount, plural, one {Show # more} other {Show # more}}"
@@ -751,7 +751,7 @@ msgstr "{hiddenCount, plural, one {# weitere anzeigen} other {# weitere anzeigen
 
 #: packages/admin/src/components/Dashboard.tsx:292
 msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
-msgstr ""
+msgstr "{hiddenRejectionCount, plural, one {# weiteren Eintrag anzeigen} other {# weitere Einträge anzeigen}}"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:950
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
@@ -1314,7 +1314,7 @@ msgstr "404-Fehler"
 
 #: packages/admin/src/components/Redirects.tsx:891
 msgid "404 logging is turned off"
-msgstr ""
+msgstr "Die Aufzeichnung von 404-Fehlern ist deaktiviert"
 
 #: packages/admin/src/components/Redirects.tsx:289
 msgid "410 Content Deleted (Gone)"
@@ -3808,7 +3808,7 @@ msgstr "{label} kommentieren"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.commentOnSelection"
-msgstr ""
+msgstr "Auswahl kommentieren"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
@@ -4299,7 +4299,7 @@ msgstr "Autorenangaben-Felder konnten nicht geladen werden."
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:141
 msgid "visualEditing.commentsLoadFailedReload"
-msgstr ""
+msgstr "Kommentare konnten nicht geladen werden. Lade die Seite neu, um es erneut zu versuchen."
 
 #: packages/admin/src/components/ContentPickerModal.tsx:280
 msgid "Couldn't load content."
@@ -5590,7 +5590,7 @@ msgstr "Ziehen, um {0} neu anzuordnen"
 
 #: packages/admin/src/components/ContentTypeList.tsx:294
 msgid "Drag to set the default order in the sidebar."
-msgstr ""
+msgstr "Ziehe die Inhaltstypen, um ihre Standardreihenfolge in der Seitenleiste festzulegen."
 
 #: packages/admin/src/components/Widgets.tsx:781
 msgid "Drag widgets here to add them"
@@ -6354,7 +6354,7 @@ msgstr "Name eingeben"
 
 #: packages/admin/src/components/ContentEditor.tsx:4332
 msgid "Enter plain text..."
-msgstr ""
+msgstr "Text eingeben..."
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:287
 msgid "Enter SMTP password"
@@ -6362,7 +6362,7 @@ msgstr "SMTP-Passwort eingeben"
 
 #: packages/admin/src/components/ContentEditor.tsx:4111
 msgid "Enter text..."
-msgstr ""
+msgstr "Text eingeben..."
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:290
 msgid "Enter the code from your terminal"
@@ -9811,7 +9811,7 @@ msgstr "Maximale Anzahl Blöcke"
 
 #: packages/admin/src/components/FieldEditor.tsx:1239
 msgid "Maximum characters"
-msgstr ""
+msgstr "Maximale Anzahl Zeichen"
 
 #: packages/admin/src/components/Widgets.tsx:163
 msgid "Maximum tags"
@@ -10045,7 +10045,7 @@ msgstr "Minimale Anzahl Blöcke"
 
 #: packages/admin/src/components/FieldEditor.tsx:1229
 msgid "Minimum characters"
-msgstr ""
+msgstr "Minimale Anzahl Zeichen"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:618
 msgid "Minor section heading"
@@ -10089,7 +10089,7 @@ msgstr "Monats-/Jahresarchive"
 
 #: packages/admin/src/components/Dashboard.tsx:447
 msgid "More"
-msgstr ""
+msgstr "Weitere"
 
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: section.title
@@ -10418,7 +10418,7 @@ msgstr "Name für {singularLower}"
 
 #: packages/admin/src/components/Redirects.tsx:893
 msgid "New 404 errors aren’t recorded because the site configuration sets <0>notFoundLog: false</0>."
-msgstr ""
+msgstr "Neue 404-Fehler werden nicht aufgezeichnet, weil in der Website-Konfiguration <0>notFoundLog: false</0> gesetzt ist."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:387
 #: packages/admin/src/routes/bylines.tsx:326
@@ -10453,7 +10453,7 @@ msgstr "Neue Domain"
 
 #: packages/admin/src/components/Dashboard.tsx:455
 msgid "New entry"
-msgstr ""
+msgstr "Neuer Eintrag"
 
 #: packages/admin/src/routes/byline-schema.tsx:216
 msgid "New field"
@@ -10702,7 +10702,7 @@ msgstr "Keine EmDash-Benutzer gefunden"
 
 #: packages/admin/src/components/Dashboard.tsx:688
 msgid "No entries"
-msgstr ""
+msgstr "Keine Einträge"
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:66
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:85
@@ -11376,7 +11376,7 @@ msgstr "Überschreibt den Seitentitel in den Suchmaschinenergebnissen"
 
 #: packages/admin/src/components/Dashboard.tsx:549
 msgid "Overview"
-msgstr ""
+msgstr "Übersicht"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1201
 #: packages/admin/src/lib/editor-sections.ts:33
@@ -14029,12 +14029,12 @@ msgstr "Markiere Text und klicke auf „Kommentar“ oder kommentiere den ganzen
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:161
 msgid "visualEditing.selectionOneParagraph"
-msgstr ""
+msgstr "Um Text zu kommentieren, markiere ihn innerhalb eines einzigen Absatzes"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
 #: packages/admin/src/components/editorial/useEditorialComments.ts:567
 msgid "Select text within one paragraph to comment on it"
-msgstr "Markiere Text in einem einzigen Absatz, um ihn zu kommentieren"
+msgstr "Um Text zu kommentieren, markiere ihn innerhalb eines einzigen Absatzes"
 
 #: packages/admin/src/components/ContentList.tsx:724
 msgid "Select up to 50 posts at a time."
@@ -15191,12 +15191,12 @@ msgstr "Text an dieser Stelle kann nicht kommentiert werden"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.selectionUnsupported"
-msgstr ""
+msgstr "Text an dieser Stelle kann nicht kommentiert werden. Kommentiere stattdessen das ganze Feld."
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:157
 msgid "visualEditing.selectionTooLong"
-msgstr ""
+msgstr "Diese Auswahl ist zu lang, um sie zu kommentieren"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:561
 msgid "That selection is too long to comment on"
@@ -15712,7 +15712,7 @@ msgstr "Dieser Block kann noch nicht kommentiert werden"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.selectionUnkeyed"
-msgstr ""
+msgstr "Dieser Block kann noch nicht kommentiert werden. Speichere den Eintrag und versuche es dann erneut."
 
 #: packages/admin/src/components/BlocksField.tsx:1784
 msgid "This block cannot be edited because its stored definition is unavailable."
@@ -17750,7 +17750,7 @@ msgstr "Du kannst Inhalte, Medien, Menüs und Taxonomien verwalten."
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:387
 msgid "You can now authorize."
-msgstr ""
+msgstr "Du kannst das Gerät jetzt autorisieren."
 
 #: packages/admin/src/components/BylineFormDialog.tsx:525
 msgid "You can still edit the fixed fields above. Saving will not touch any stored custom-field values."
