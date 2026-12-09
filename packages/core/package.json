@@ -264,6 +264,10 @@
     "./internal/request-body": {
       "types": "./dist/api/request-body.d.mts",
       "default": "./dist/api/request-body.mjs"
+    },
+    "./internal/auth-cookie": {
+      "types": "./dist/auth/auth-cookie.d.mts",
+      "default": "./dist/auth/auth-cookie.mjs"
     }
   },
   "imports": {

@@ -171,13 +171,13 @@ function parseHttpUrl(href: string): URL | null {
 const MEDIA_ROUTE_PATTERN = `${INTERNAL_MEDIA_PREFIX}**`;
 
 /**
- * Whether `image.domains` or `image.remotePatterns` allow fetching `url`. The
+ * Whether `image.domains` or `image.remotePatterns` allow fetching `remote`. The
  * host-agnostic media-route pattern EmDash adds lets Astro build transform
  * URLs for media it reads from storage; it never authorizes a fetch, and no
  * media route is fetched on any host.
  */
-function isAllowedRemote(url: URL): boolean {
-	if (!canDelegateImageHref(url.href, url.origin)) return false;
+function isAllowedRemote(remote: URL): boolean {
+	if (!canDelegateImageHref(remote.href, remote.origin)) return false;
 	const remotePatterns = (imageConfig.remotePatterns ?? []).filter(
 		(pattern: { protocol?: string; hostname?: string; port?: string; pathname?: string }) =>
 			!(
@@ -187,7 +187,7 @@ function isAllowedRemote(url: URL): boolean {
 				!pattern.port
 			),
 	);
-	return isRemoteAllowed(url.href, { domains: imageConfig.domains ?? [], remotePatterns });
+	return isRemoteAllowed(remote.href, { domains: imageConfig.domains ?? [], remotePatterns });
 }
 
 /**
@@ -350,6 +350,7 @@ export const GET: APIRoute = async (ctx) => {
 	const storage = ctx.locals.emdash?.storage;
 
 	if (!key || !storage) {
+		// oxlint-disable-next-line emdash/no-request-origin -- request-local: an href on this request's own host is not delegated
 		if (!canDelegateImageHref(href, url.origin)) return notFoundResponse();
 		// Not EmDash media: bundled assets, allowed remote, `publicUrl` media.
 		return delegatedGET(ctx, url, href);

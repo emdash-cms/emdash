@@ -51,6 +51,7 @@ export const POST: APIRoute = async ({ params, request, locals }) => {
 			...emdash.sandboxedPluginEntries.map((p: { id: string }) => p.id),
 		]);
 
+		// oxlint-disable-next-line emdash/no-request-origin -- the marketplace site hash; existing installs are keyed by the request origin
 		const siteOrigin = new URL(request.url).origin;
 
 		const result = await handleMarketplaceInstall(

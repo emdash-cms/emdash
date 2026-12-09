@@ -30,8 +30,9 @@ import {
 	APPROVE_GUARD_PATH,
 	getApproveGuardVersion,
 } from "#api/oauth-approve-guard.js";
-import { getPublicOrigin, withBase } from "#api/public-url.js";
+import { withBase } from "#api/public-url.js";
 import { BodyTooLargeError, readRequestFormData } from "#api/request-body.js";
+import { getBrowserOrigin, getSiteOrigin } from "#api/site-origin.js";
 import { isValidScope } from "#auth/api-tokens.js";
 
 export const prerender = false;
@@ -144,7 +145,7 @@ export const GET: APIRoute = async ({ url, locals, session }) => {
 
 	// If not authenticated, redirect to login with return URL
 	if (!user) {
-		const loginUrl = new URL("/_emdash/admin/login", getPublicOrigin(url, emdash?.config));
+		const loginUrl = new URL("/_emdash/admin/login", getSiteOrigin(url, emdash?.config));
 		loginUrl.searchParams.set("redirect", url.pathname + url.search);
 		return redirectResponse(loginUrl.toString());
 	}
@@ -222,7 +223,7 @@ export const POST: APIRoute = async ({ request, locals, session }) => {
 	// Only the consent page this route rendered may submit the form. A form
 	// cannot send X-EmDash-Request, so its Origin header is checked instead.
 	const requestUrl = new URL(request.url);
-	if (!isSameOriginFormPost(request, requestUrl, getPublicOrigin(requestUrl, emdash.config))) {
+	if (!isSameOriginFormPost(request, requestUrl, getBrowserOrigin(requestUrl, emdash.config))) {
 		return new Response(renderErrorPage("Cross-origin request blocked."), {
 			status: 403,
 			headers: { "Content-Type": "text/html; charset=utf-8" },

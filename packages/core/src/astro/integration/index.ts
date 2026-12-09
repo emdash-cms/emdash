@@ -23,6 +23,7 @@ import type {
 } from "astro";
 
 import { validateAllowedOrigins, validateOriginShape } from "../../auth/allowed-origins.js";
+import { hostSessionCookieSettings, resolveSessionCookie } from "../../auth/auth-cookie.js";
 import { unknownOptionWarning, validateConfigShape } from "../../config/options-schema.js";
 import { normalizeMigrationConfig } from "../../database/migrations/policy.js";
 import { normalizeAstroI18n } from "../../i18n/normalize.js";
@@ -505,7 +506,7 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 
 	// Validate siteUrl if provided in astro.config.mjs.
 	// Env-var fallback (EMDASH_SITE_URL / SITE_URL) is handled at runtime by
-	// getPublicOrigin() in api/public-url.ts — don't fold it into
+	// getConfiguredOrigin() in api/site-origin.ts — don't fold it into
 	// resolvedConfig.siteUrl here — so Docker images built without a domain can
 	// pick it up at container start via process.env.
 	if (resolvedConfig.siteUrl) {
@@ -606,6 +607,7 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 	// whether we're running `astro dev` (where the dev-bypass shortcut applies).
 	let astroCommand: "dev" | "build" | "preview" | "sync" | undefined;
 	let usesCloudflareAdapter = false;
+	let renamedSessionCookie = false;
 	let normalizedI18n: ReturnType<typeof normalizeAstroI18n> = null;
 	const migrationMetadata = createMigrationIntegrationMetadata(resolvedConfig.database);
 
@@ -663,7 +665,7 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 				// Disable Astro's built-in checkOrigin -- EmDash's own CSRF
 				// layer (checkPublicCsrf in api/csrf.ts) handles origin
 				// validation with dual-origin support: it accepts both the
-				// internal origin AND the public origin from getPublicOrigin(),
+				// internal origin AND the site origin from resolveSiteOrigin(),
 				// which resolves siteUrl from config or env vars at runtime.
 				// Astro's check can't do this because allowedDomains is baked
 				// at build time, which breaks Docker deployments where the
@@ -748,8 +750,11 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 					);
 				}
 
+				const sessionCookie = hostSessionCookieSettings(astroConfig.session, command);
+				renamedSessionCookie = sessionCookie !== undefined;
 				updateConfig({
 					security: securityConfig,
+					...(sessionCookie ? { session: { cookie: sessionCookie } } : {}),
 					...(Object.keys(imageConfig).length ? { image: imageConfig } : {}),
 					// fonts is a valid AstroConfig key but may not be in the
 					// type definition for the minimum supported Astro version
@@ -790,11 +795,11 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 				// port isn't known yet here. Nothing useful to print for build.
 			},
 			"astro:config:done": async ({ config: finalConfig, logger }) => {
-				const cookie = finalConfig.session ? finalConfig.session.cookie : undefined;
-				serializableConfig.sessionCookieName =
-					typeof cookie === "string"
-						? cookie || "astro-session"
-						: (cookie?.name ?? "astro-session");
+				const sessionCookie = resolveSessionCookie(finalConfig.session, renamedSessionCookie);
+				serializableConfig.sessionCookieName = sessionCookie.name;
+				if (sessionCookie.carryOver) {
+					serializableConfig.sessionCookieCarryOver = sessionCookie.carryOver;
+				}
 				serializableConfig.routeCacheProvider = routeCacheProviderName(finalConfig);
 				const warning = missingReactIntegrationWarning(finalConfig.integrations);
 				if (warning) logger.warn(warning);

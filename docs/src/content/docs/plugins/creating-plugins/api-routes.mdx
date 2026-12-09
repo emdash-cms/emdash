@@ -435,7 +435,8 @@ plugin-supplied header. On a public route, `Location` must resolve to the site's
 from `siteUrl` or `EMDASH_SITE_URL` when either is set; any other redirect fails with a 500. It adds
 `X-Content-Type-Options: nosniff`, a sandboxed document content security policy, and
 `Referrer-Policy: no-referrer`. It applies the route's `cacheControl` only to successful public
-`GET` and `HEAD` responses. Other responses use `private, no-store`.
+`GET` and `HEAD` responses to requests without a signed-in user. Other responses use
+`private, no-store`.
 
 A raw redirect cannot make the browser repeat a request other than `GET` or `HEAD`. EmDash answers
 `500` instead when a raw route returns `307` or `308` with a `Location` header for such a request, or

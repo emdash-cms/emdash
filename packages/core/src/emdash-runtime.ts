@@ -50,8 +50,9 @@ import {
 } from "./api/list-preconditions.js";
 import { getBasePath } from "./api/public-url.js";
 import { encodeRev, validateRev } from "./api/rev.js";
+import { resolveSiteOrigin } from "./api/site-origin.js";
 import { resolveSiteTitle } from "./api/site-title.js";
-import { getSiteBaseUrl, resolveSiteOrigin } from "./api/site-url.js";
+import { getSiteBaseUrl } from "./api/site-url.js";
 import type {
 	EmDashConfig,
 	PluginAdminPage,
@@ -2654,11 +2655,11 @@ export class EmDashRuntime {
 				siteOpts.get("site:title"),
 				siteOpts.get("emdash:site_title"),
 			);
-			const siteUrl = resolveSiteOrigin(
-				deps.config,
-				siteOpts.get("site:url"),
-				siteOpts.get("emdash:site_url"),
-			);
+			const siteUrl = resolveSiteOrigin({
+				config: deps.config,
+				siteUrlSetting: siteOpts.get("site:url"),
+				setupUrl: siteOpts.get("emdash:site_url"),
+			});
 			const locale = siteOpts.get("emdash:locale");
 			const repairVersion = siteOpts.get(LOCALE_CASING_REPAIR_OPTION);
 			return {

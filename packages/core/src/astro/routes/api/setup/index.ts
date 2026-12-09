@@ -12,8 +12,8 @@ export const prerender = false;
 
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { isParseError, parseBody } from "#api/parse.js";
-import { getConfiguredOrigin } from "#api/public-url.js";
 import { setupBody } from "#api/schemas.js";
+import { getConfiguredOrigin } from "#api/site-origin.js";
 import { getAuthMode } from "#auth/mode.js";
 import { OptionsRepository } from "#db/repositories/options.js";
 import { applySeedWithinBudget, type SeedApplyBudget } from "#seed/apply.js";
@@ -55,6 +55,7 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
 		}
 
 		const configuredSiteUrl = getConfiguredOrigin(emdash.config);
+		// oxlint-disable emdash/no-request-origin -- records the setup origin when none is configured, under the rules below
 		const loopbackHost =
 			url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]";
 		// On Cloudflare's network a Worker only receives requests for hostnames bound
@@ -70,6 +71,7 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
 		} else if (onCloudflareWorkers) {
 			requestOrigin = `https://${url.hostname}`;
 		}
+		// oxlint-enable emdash/no-request-origin
 		const siteUrl = configuredSiteUrl ?? requestOrigin;
 		if (!siteUrl) {
 			return apiError(
