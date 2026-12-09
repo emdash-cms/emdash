@@ -19,6 +19,7 @@ import { GET as replacedGET, localImagesFromDisk } from "virtual:emdash/stock-im
 
 import { getConfiguredOrigin } from "../api/public-url.js";
 import { DEFAULT_MAX_UPLOAD_SIZE } from "../api/schemas/media.js";
+import { configuredUrls, hostFetch } from "../egress/host-fetch.js";
 import {
 	cacheMediaResponse,
 	canonicalTransformRedirect,
@@ -171,13 +172,13 @@ function parseHttpUrl(href: string): URL | null {
 const MEDIA_ROUTE_PATTERN = `${INTERNAL_MEDIA_PREFIX}**`;
 
 /**
- * Whether `image.domains` or `image.remotePatterns` allow fetching `url`. The
+ * Whether `image.domains` or `image.remotePatterns` allow fetching `remote`. The
  * host-agnostic media-route pattern EmDash adds lets Astro build transform
  * URLs for media it reads from storage; it never authorizes a fetch, and no
  * media route is fetched on any host.
  */
-function isAllowedRemote(url: URL): boolean {
-	if (!canDelegateImageHref(url.href, url.origin)) return false;
+function isAllowedRemote(remote: URL): boolean {
+	if (!canDelegateImageHref(remote.href, remote.origin)) return false;
 	const remotePatterns = (imageConfig.remotePatterns ?? []).filter(
 		(pattern: { protocol?: string; hostname?: string; port?: string; pathname?: string }) =>
 			!(
@@ -187,7 +188,7 @@ function isAllowedRemote(url: URL): boolean {
 				!pattern.port
 			),
 	);
-	return isRemoteAllowed(url.href, { domains: imageConfig.domains ?? [], remotePatterns });
+	return isRemoteAllowed(remote.href, { domains: imageConfig.domains ?? [], remotePatterns });
 }
 
 /**
@@ -204,7 +205,10 @@ async function fetchImage(
 	let current: URL | null = source;
 	for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
 		if (!current || !isAllowed(current)) return undefined;
-		const response: Response = await fetch(current, { redirect: "manual", signal });
+		const response: Response = await hostFetch(current, configuredUrls(isAllowed), {
+			redirect: "manual",
+			signal,
+		});
 		if (REDIRECT_STATUSES.has(response.status)) {
 			await response.body?.cancel().catch(() => undefined);
 			const location: string | null = response.headers.get("Location");
@@ -350,6 +354,7 @@ export const GET: APIRoute = async (ctx) => {
 	const storage = ctx.locals.emdash?.storage;
 
 	if (!key || !storage) {
+		// oxlint-disable-next-line emdash/no-request-origin -- request-local: an href on this request's own host is not delegated
 		if (!canDelegateImageHref(href, url.origin)) return notFoundResponse();
 		// Not EmDash media: bundled assets, allowed remote, `publicUrl` media.
 		return delegatedGET(ctx, url, href);

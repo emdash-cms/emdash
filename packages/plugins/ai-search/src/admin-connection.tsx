@@ -12,7 +12,8 @@ const ACCOUNT_ID = /^[0-9a-f]{32}$/i;
 /** The account's API tokens page, or the dashboard's account picker for it. */
 function accountTokensUrl(accountId: string): string {
 	return ACCOUNT_ID.test(accountId)
-		? `https://dash.cloudflare.com/${accountId}/api-tokens`
+		? // oxlint-disable-next-line emdash/no-raw-url-path -- ACCOUNT_ID allows only hex digits
+			`https://dash.cloudflare.com/${accountId}/api-tokens`
 		: "https://dash.cloudflare.com/?to=/:account/api-tokens";
 }
 

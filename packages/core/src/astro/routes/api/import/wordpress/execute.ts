@@ -18,6 +18,7 @@ import {
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
+import { BodyTooLargeError, bodyTooLargeResponse, readRequestFormData } from "#api/request-body.js";
 import { wxrChunkCursor, wxrChunkState, wxrImportConfig } from "#api/schemas.js";
 import { BylineRepository } from "#db/repositories/byline.js";
 import { importMenusFromWxr, type WxrMenuArchive, type WxrMenuTarget } from "#import/menus.js";
@@ -35,7 +36,7 @@ import type { EmDashHandlers, EmDashManifest } from "#types";
 import { slugify } from "#utils/slugify.js";
 
 import { resolveContentCreateLocale } from "../../../../../i18n/config.js";
-import { sanitizeSlug } from "./analyze.js";
+import { sanitizeSlug, WXR_UPLOAD_BODY_BYTES } from "./analyze.js";
 
 export const prerender = false;
 
@@ -138,7 +139,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	try {
 		const emdashManifest = await emdash.getManifest();
 
-		const formData = await request.formData();
+		const formData = await readRequestFormData(request, WXR_UPLOAD_BODY_BYTES);
 		const fileEntry = formData.get("file");
 		const file = fileEntry instanceof File ? fileEntry : null;
 		const configEntry = formData.get("config");
@@ -326,6 +327,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
 		return apiSuccess(result);
 	} catch (error) {
+		if (error instanceof BodyTooLargeError) return bodyTooLargeResponse();
 		return handleError(error, "Failed to import content", "WXR_IMPORT_ERROR");
 	}
 };
