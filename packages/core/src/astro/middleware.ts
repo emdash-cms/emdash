@@ -10,7 +10,9 @@ import { defineMiddleware } from "astro:middleware";
 import type { Kysely } from "kysely";
 // Import from virtual modules (populated by integration at build time)
 // @ts-ignore - virtual module
-import { devServer, buildTime as virtualBuildTime } from "virtual:emdash/build";
+import { devServer } from "virtual:emdash/build";
+// @ts-ignore - virtual module
+import { buildTime as virtualBuildTime } from "virtual:emdash/build-time";
 // @ts-ignore - virtual module
 import virtualConfig from "virtual:emdash/config";
 // @ts-ignore - virtual module
