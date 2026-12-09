@@ -73,6 +73,10 @@ Link the proposal's Ideas Discussions in its front matter (`discussion` in a fea
 
 Continue the conversation on the design pull request once it opens.
 
+## Linked roadmap initiatives
+
+When a proposal belongs to a roadmap initiative, set `initiative` in its front matter to the initiative's tracking issue URL, for example `initiative: https://github.com/emdash-cms/emdash/issues/1234`. Leave it `null` for contributor-led work. See [ROADMAP.md](../ROADMAP.md#from-idea-to-shipped) for how the initiative's stage follows the proposal.
+
 ## Change an accepted proposal
 
 A design pull request can amend, supersede, or withdraw an accepted proposal. Resolve conflicts between accepted or pending proposals before merging a conflicting design. The later proposal must update the affected existing proposal in the same design pull request so readers have one consistent plan of record.
@@ -93,11 +97,13 @@ Add a row for each accepted proposal in its design pull request, keeping the row
 | ------------------------------------------------------------------------ | ------------ | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | [Breadcrumbs on nested admin pages](admin-breadcrumbs.md)                | Feature plan | [#4916](https://github.com/emdash-cms/emdash/pull/4916) | [#4940](https://github.com/emdash-cms/emdash/pull/4940), [#4939](https://github.com/emdash-cms/emdash/pull/4939) |
 | [Let Editors pick an entry's author](assignable-authors.md)              | Feature plan | [#4175](https://github.com/emdash-cms/emdash/pull/4175) |                                                                                                                  |
+| [Create and edit block types in the admin](block-type-editor.md)         | Feature plan | [#4826](https://github.com/emdash-cms/emdash/pull/4826) |                                                                                                                  |
 | [Blocks field redesign](blocks-field-redesign.md)                        | Feature plan | [#4168](https://github.com/emdash-cms/emdash/pull/4168) | [#4572](https://github.com/emdash-cms/emdash/pull/4572), [#4573](https://github.com/emdash-cms/emdash/pull/4573) |
 | [Validate emdash() options](config-validation.md)                        | Feature plan | [#4328](https://github.com/emdash-cms/emdash/pull/4328) | [#4641](https://github.com/emdash-cms/emdash/pull/4641)                                                          |
 | [Filter the content list by taxonomy term](content-list-term-filters.md) | Feature plan | [#4087](https://github.com/emdash-cms/emdash/pull/4087) |                                                                                                                  |
 | [Customizable admin sidebars](customizable-admin-sidebars.md)            | Feature plan | [#4513](https://github.com/emdash-cms/emdash/pull/4513) | [#4628](https://github.com/emdash-cms/emdash/pull/4628)                                                          |
 | [Cache media files in the route cache](media-route-cache.md)             | Feature plan | [#4735](https://github.com/emdash-cms/emdash/pull/4735) | [#4911](https://github.com/emdash-cms/emdash/pull/4911)                                                          |
+| [Unpublish a plugin from the registry](plugin-unpublish.md)              | Feature plan | [#4231](https://github.com/emdash-cms/emdash/pull/4231) |                                                                                                                  |
 | [Readable revision history](readable-revision-history.md)                | Feature plan | [#4127](https://github.com/emdash-cms/emdash/pull/4127) | [#4136](https://github.com/emdash-cms/emdash/pull/4136)                                                          |
 | [Draft access for trusted editor panels](trusted-editor-panel-drafts.md) | RFC          | [#4502](https://github.com/emdash-cms/emdash/pull/4502) | [#4626](https://github.com/emdash-cms/emdash/pull/4626)                                                          |
 
