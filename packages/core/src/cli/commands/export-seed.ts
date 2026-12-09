@@ -165,7 +165,7 @@ async function resolveExportDatabase(cwd: string, database?: string): Promise<st
 		if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
 	}
 
-	if (candidates.length === 1) return candidates[0]!;
+	if (candidates.length === 1) return candidates[0];
 	if (candidates.length > 1) {
 		throw new Error(
 			`Found multiple local Wrangler D1 databases. Select one with --database <path>:\n${candidates.join("\n")}`,

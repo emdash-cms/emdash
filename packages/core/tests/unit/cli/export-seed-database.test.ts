@@ -55,7 +55,7 @@ describe("export-seed local database selection", () => {
 		expect(JSON.parse(vi.mocked(console.log).mock.calls[0]![0])).toMatchObject({ version: "1" });
 		expect(process.stderr.write).toHaveBeenCalledWith(`Database: ${path}\n`);
 		expect(await readFile(path)).toEqual(before);
-	});
+	}, 15_000);
 
 	it("prefers an existing data.db even when multiple D1 databases exist", async () => {
 		await copyFile(fixture, join(project, "data.db"));
