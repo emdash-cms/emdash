@@ -945,12 +945,8 @@ export class MediaUsageRepository {
 			await sql`
 				WITH input AS (${leases})
 				DELETE FROM _emdash_media_usage_generation_writes AS writer
-				WHERE EXISTS (
-					SELECT 1
-					FROM input
-					WHERE input.source_key = writer.source_key
-						AND input.generation = writer.generation
-						AND input.lease_token = writer.lease_token
+				WHERE (writer.lease_token, writer.source_key, writer.generation) IN (
+					SELECT lease_token, source_key, generation FROM input
 				)
 			`
 				.execute(this.db)
@@ -1157,12 +1153,8 @@ export class MediaUsageRepository {
 			await sql`
 				WITH input AS (${leases})
 				DELETE FROM _emdash_media_usage_generation_writes AS writer
-				WHERE EXISTS (
-					SELECT 1
-					FROM input
-					WHERE input.source_key = writer.source_key
-						AND input.generation = writer.generation
-						AND input.lease_token = writer.lease_token
+				WHERE (writer.lease_token, writer.source_key, writer.generation) IN (
+					SELECT lease_token, source_key, generation FROM input
 				)
 			`
 				.execute(this.db)

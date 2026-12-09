@@ -75,7 +75,7 @@ it.each(["complete", "retry", "release"] as const)(
 		await db.destroy();
 
 		expect(transitioned.size).toBe(50);
-		expect(measurement.rowsRead).toBeLessThan(10_000);
+		expect(measurement.rowsRead).toBeLessThan(1_000);
 
 		const rows = await adminDb
 			.selectFrom("_emdash_media_usage_work")

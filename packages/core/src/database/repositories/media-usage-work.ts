@@ -736,7 +736,7 @@ export class MediaUsageWorkRepository {
 		}>`
 			WITH claimed AS (${claimed})
 			DELETE FROM _emdash_media_usage_work AS work
-			WHERE work.state = 'leased'
+			WHERE ${this.workIsLeased()}
 				AND ${this.qualifiedLeaseIsLive("work.lease_expires_at")}
 				AND (work.collection_id, work.content_id, work.work_version, work.lease_token) IN (
 					SELECT collection_id, content_id, work_version, lease_token FROM claimed
@@ -849,7 +849,7 @@ export class MediaUsageWorkRepository {
 				lease_expires_at = NULL,
 				last_error_code = ${input.errorCode},
 				updated_at = ${this.timestampOffset(0)}
-			WHERE work.state = 'leased'
+			WHERE ${this.workIsLeased()}
 				AND ${this.qualifiedLeaseIsLive("work.lease_expires_at")}
 				AND (work.collection_id, work.content_id, work.work_version, work.lease_token) IN (
 					SELECT collection_id, content_id, work_version, lease_token FROM claimed
@@ -901,7 +901,7 @@ export class MediaUsageWorkRepository {
 				lease_token = NULL,
 				lease_expires_at = NULL,
 				updated_at = ${this.timestampOffset(0)}
-			WHERE work.state = 'leased'
+			WHERE ${this.workIsLeased()}
 				AND ${this.qualifiedLeaseIsLive("work.lease_expires_at")}
 				AND (work.collection_id, work.content_id, work.work_version, work.lease_token) IN (
 					SELECT collection_id, content_id, work_version, lease_token FROM claimed
@@ -990,6 +990,17 @@ export class MediaUsageWorkRepository {
 		return isPostgres(this.db)
 			? sql<boolean>`${expiry} > to_char(statement_timestamp() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`
 			: sql<boolean>`${expiry} > strftime('%Y-%m-%dT%H:%M:%fZ', 'now')`;
+	}
+
+	/**
+	 * Without ANALYZE statistics, SQLite and D1 pick the lease index for `state = 'leased'` and
+	 * read every live lease instead of looking the batch up by primary key. A unary `+` keeps
+	 * the column out of index selection. Postgres has no unary `+` for text.
+	 */
+	private workIsLeased(): RawBuilder<boolean> {
+		return isPostgres(this.db)
+			? sql<boolean>`work.state = 'leased'`
+			: sql<boolean>`+work.state = 'leased'`;
 	}
 
 	private timestampIsDue(
