@@ -6,7 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const OXLINT = join(REPO_ROOT, "node_modules/.bin/oxlint");
 
 /** Lints `source` with only `emdash/no-direct-request-body` on, and returns the flagged lines. */
@@ -17,7 +17,7 @@ function flaggedLines(source) {
 		writeFileSync(
 			config,
 			JSON.stringify({
-				jsPlugins: [join(REPO_ROOT, "scripts/lint/oxlint-plugin.mjs")],
+				jsPlugins: [join(REPO_ROOT, "scripts/lint/emdash-plugin.mjs")],
 				rules: { "emdash/no-direct-request-body": "error" },
 			}),
 		);

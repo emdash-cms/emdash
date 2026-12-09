@@ -1,11 +1,7 @@
-/**
- * EmDash's own lint rules, loaded by oxlint as a JS plugin (`.oxlintrc.json`).
- */
-
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 const BODY_READ_METHODS = new Set(["json", "text", "formData", "arrayBuffer", "blob", "bytes"]);
 const REQUEST_NAMES = new Set(["req", "request"]);
@@ -87,7 +83,7 @@ function isBodyKey(name) {
  * the body itself, or a Node `IncomingMessage` read with `for await`. Review
  * those by hand.
  */
-const noDirectRequestBody = {
+export default {
 	meta: {
 		type: "problem",
 		docs: {
@@ -97,7 +93,7 @@ const noDirectRequestBody = {
 		messages: {
 			method:
 				"Don't call `{{name}}()` on a request. Use parseBody(), readRequestJson(), readRequestText(), readRequestFormData() or readRequestBytes() so the body is read within a size budget.",
-			body: "Don't read `request.body` directly. Use the bounded reader in packages/core/src/api/request-body.ts, or add a streaming route to the allow-list in scripts/lint/oxlint-plugin.mjs with its reason.",
+			body: "Don't read `request.body` directly. Use the bounded reader in packages/core/src/api/request-body.ts, or add a streaming route to the allow-list in scripts/lint/rules/no-direct-request-body.mjs with its reason.",
 		},
 		schema: [],
 	},
@@ -138,12 +134,5 @@ const noDirectRequestBody = {
 				}
 			},
 		};
-	},
-};
-
-export default {
-	meta: { name: "emdash" },
-	rules: {
-		"no-direct-request-body": noDirectRequestBody,
 	},
 };
