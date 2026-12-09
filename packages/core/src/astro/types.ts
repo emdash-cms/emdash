@@ -13,7 +13,7 @@ import type { MediaUploadInput } from "../api/handlers/media-upload.js";
 import type { MediaListResponse, MediaResponse } from "../api/handlers/media.js";
 import type { RevisionResponse } from "../api/handlers/revision.js";
 import type { ContentResponse } from "../api/types.js";
-import type { ContentFieldFilters } from "../content-list-query.js";
+import type { ContentFieldFilters, ContentTermFilters } from "../content-list-query.js";
 import type { ContentSeoInput } from "../database/repositories/types.js";
 import type {
 	PluginEditorExtensionDispatch,
@@ -355,6 +355,7 @@ export interface EmDashHandlers {
 			bylinesNone?: boolean;
 			includeInferredBylines?: boolean;
 			fieldFilters?: ContentFieldFilters;
+			termFilters?: ContentTermFilters;
 		},
 	) => Promise<HandlerResponse>;
 
