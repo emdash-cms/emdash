@@ -1,7 +1,12 @@
 import type { Kysely } from "kysely";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { handleContentCreate } from "../../src/api/index.js";
+import {
+	handleContentCreate,
+	handleContentGet,
+	handleContentPublish,
+} from "../../src/api/index.js";
+import { ContentRepository } from "../../src/database/repositories/content.js";
 import type { Database } from "../../src/database/types.js";
 import { emdashLoader } from "../../src/loader.js";
 import { runWithContext } from "../../src/request-context.js";
@@ -32,6 +37,55 @@ describe("loader entry IDs with a request-scoped database", () => {
 
 	afterEach(async () => {
 		await teardownTestDatabase(db);
+	});
+
+	async function createImportedTranslations() {
+		const repo = new ContentRepository(db);
+		const english = await repo.create({
+			type: "post",
+			id: "about",
+			slug: "about",
+			locale: "en",
+			data: { title: "About" },
+		});
+		await repo.create({
+			type: "post",
+			id: "about-de",
+			slug: "about",
+			locale: "de",
+			data: { title: "Über uns" },
+			translationOf: english.id,
+		});
+		return repo;
+	}
+
+	it("scopes slug and exact ID candidates to the requested locale", async () => {
+		await createImportedTranslations();
+		const loader = emdashLoader();
+		await runWithContext({ editMode: true, db }, async () => {
+			for (const [locale, title] of [
+				["de", "Über uns"],
+				["en", "About"],
+			] as const) {
+				const entry = await loader.loadEntry!({ filter: { type: "post", id: "about", locale } });
+				expect(entry?.data?.title).toBe(title);
+			}
+		});
+	});
+
+	it("publishes the resolved ID without changing its translated sibling", async () => {
+		const repo = await createImportedTranslations();
+		const sibling = await repo.findById("post", "about-de");
+		const selected = await handleContentGet(db, "post", "about", "en");
+		if (!selected.success) throw new Error(selected.error.message);
+		expect(selected.data.item.id).toBe("about");
+		const result = await handleContentPublish(db, "post", selected.data.item.id, {
+			resolvedId: true,
+			_rev: selected.data._rev,
+		});
+		expect(result.success).toBe(true);
+		expect((await repo.findById("post", "about"))?.status).toBe("published");
+		expect(await repo.findById("post", "about-de")).toEqual(sibling);
 	});
 
 	it("prefixes non-default locales the same way as the default database path", async () => {

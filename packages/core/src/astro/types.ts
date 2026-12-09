@@ -474,6 +474,7 @@ export interface EmDashHandlers {
 		id: string,
 		options?: {
 			publishedAt?: string;
+			resolvedId?: boolean;
 			requireScheduledDue?: boolean;
 			expectedScheduledAt?: string;
 			_rev?: string;

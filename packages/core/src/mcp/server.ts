@@ -1822,6 +1822,7 @@ export function createMcpServer(
 			return unwrapAndInvalidate(
 				extra,
 				await emdash.handleContentPublish(args.collection, resolvedId, {
+					resolvedId: true,
 					publishedAt: args.publishedAt,
 					_rev: args._rev,
 					actor: { id: userId, role: userRole, source: "mcp" },

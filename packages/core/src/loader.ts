@@ -2221,7 +2221,8 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 							SELECT c.*, ${seoSelect}, ${termsSelect}, ${bylinesSelect}, ${metadataSelect}
 							FROM ${sql.ref(tableName)} AS c
 							WHERE c.deleted_at IS NULL
-							AND ((c.slug = ${id} AND ${localeMatches("c.locale", locale)} ${slugVisibility}) OR c.id = ${id})
+							AND ${localeMatches("c.locale", locale)}
+							AND ((c.slug = ${id} ${slugVisibility}) OR c.id = ${id})
 							ORDER BY CASE WHEN c.id = ${id} THEN 0 ELSE 1 END, ${localeOrder("c.locale", locale)}, c.id
 							LIMIT 1
 						`.execute(db)
