@@ -13,6 +13,10 @@ import type {
 	SandboxOptions,
 	TaxonomyAccessWithWrite,
 } from "emdash";
+import {
+	requirePluginOperationCapability,
+	type PluginOperationName,
+} from "emdash/internal/plugins/operations";
 
 import type { deleteMedia } from "./bridge-media.js";
 
@@ -98,10 +102,8 @@ export class PluginRuntimeBridge extends RpcTarget {
 		this.#mediaDelete = callbacks.mediaDelete;
 	}
 
-	#requireCapability(capability: string): void {
-		if (!this.#capabilities.includes(capability)) {
-			throw new Error(`Missing capability: ${capability}`);
-		}
+	#requireOperationCapability(operation: PluginOperationName): void {
+		requirePluginOperationCapability(operation, this.#capabilities);
 	}
 
 	#validateCollection(collection: string): void {
@@ -119,7 +121,7 @@ export class PluginRuntimeBridge extends RpcTarget {
 		| PluginContentItem
 		| { __emdashContentCreateError: true; error: { code: string; message: string } }
 	> {
-		this.#requireCapability("content:write");
+		this.#requireOperationCapability("content/create");
 		this.#validateCollection(collection);
 		let locale: string;
 		try {
@@ -170,10 +172,8 @@ export class PluginRuntimeBridge extends RpcTarget {
 		}
 	}
 
-	#requireContentActions(
-		capability: "content:publish" | "content:restore",
-	): ContentActionCallbacks {
-		this.#requireCapability(capability);
+	#requireContentActions(operation: PluginOperationName): ContentActionCallbacks {
+		this.#requireOperationCapability(operation);
 		if (!this.#contentActions) throw new Error("Content actions are not configured");
 		return this.#contentActions;
 	}
@@ -182,7 +182,11 @@ export class PluginRuntimeBridge extends RpcTarget {
 		this.#validateCollection(collection);
 		return forwardContentAction(() =>
 			this.#runInContext(() =>
-				this.#requireContentActions("content:publish").getVersioned(this.#pluginId, collection, id),
+				this.#requireContentActions("content/getVersioned").getVersioned(
+					this.#pluginId,
+					collection,
+					id,
+				),
 			),
 		);
 	}
@@ -191,7 +195,7 @@ export class PluginRuntimeBridge extends RpcTarget {
 		this.#validateCollection(collection);
 		return forwardContentAction(() =>
 			this.#runInContext(() =>
-				this.#requireContentActions("content:publish").publish(
+				this.#requireContentActions("content/publish").publish(
 					this.#pluginId,
 					collection,
 					id,
@@ -206,7 +210,7 @@ export class PluginRuntimeBridge extends RpcTarget {
 		this.#validateCollection(collection);
 		return forwardContentAction(() =>
 			this.#runInContext(() =>
-				this.#requireContentActions("content:publish").unpublish(
+				this.#requireContentActions("content/unpublish").unpublish(
 					this.#pluginId,
 					collection,
 					id,
@@ -227,7 +231,7 @@ export class PluginRuntimeBridge extends RpcTarget {
 		this.#validateCollection(collection);
 		return forwardContentAction(() =>
 			this.#runInContext(() =>
-				this.#requireContentActions("content:publish").schedule(
+				this.#requireContentActions("content/schedule").schedule(
 					this.#pluginId,
 					collection,
 					id,
@@ -242,7 +246,7 @@ export class PluginRuntimeBridge extends RpcTarget {
 		this.#validateCollection(collection);
 		return forwardContentAction(() =>
 			this.#runInContext(() =>
-				this.#requireContentActions("content:publish").unschedule(
+				this.#requireContentActions("content/unschedule").unschedule(
 					this.#pluginId,
 					collection,
 					id,
@@ -257,7 +261,7 @@ export class PluginRuntimeBridge extends RpcTarget {
 		this.#validateCollection(collection);
 		return forwardContentAction(() =>
 			this.#runInContext(() =>
-				this.#requireContentActions("content:restore").getTrashedVersioned(
+				this.#requireContentActions("content/getTrashedVersioned").getTrashedVersioned(
 					this.#pluginId,
 					collection,
 					id,
@@ -270,7 +274,7 @@ export class PluginRuntimeBridge extends RpcTarget {
 		this.#validateCollection(collection);
 		return forwardContentAction(() =>
 			this.#runInContext(() =>
-				this.#requireContentActions("content:restore").restore(
+				this.#requireContentActions("content/restore").restore(
 					this.#pluginId,
 					collection,
 					id,
@@ -282,7 +286,7 @@ export class PluginRuntimeBridge extends RpcTarget {
 	}
 
 	mediaDelete(id: string): Promise<boolean> {
-		this.#requireCapability("media:write");
+		this.#requireOperationCapability("media/delete");
 		if (!this.#mediaDelete) throw new Error("Media deletion is not configured");
 		return this.#runInContext(async () => {
 			const { deleted, cacheKey } = await this.#mediaDelete!(id);
@@ -297,14 +301,14 @@ export class PluginRuntimeBridge extends RpcTarget {
 		taxonomy: string,
 		input: Parameters<TaxonomyAccessWithWrite["createTerm"]>[1],
 	) {
-		this.#requireCapability("taxonomies:write");
+		this.#requireOperationCapability("taxonomy/createTerm");
 		if (!this.#taxonomyWrite) throw new Error("Taxonomy mutations are not available");
 		return this.#runInContext(() => this.#taxonomyWrite!.createTerm(taxonomy, input));
 	}
 
 	taxonomyAddEntryTerms(collection: string, entryId: string, taxonomy: string, termIds: string[]) {
 		this.#validateCollection(collection);
-		this.#requireCapability("taxonomies:write");
+		this.#requireOperationCapability("taxonomy/addEntryTerms");
 		if (!this.#taxonomyWrite) throw new Error("Taxonomy mutations are not available");
 		return this.#runInContext(() =>
 			this.#taxonomyWrite!.addEntryTerms(collection, entryId, taxonomy, termIds),
@@ -318,7 +322,7 @@ export class PluginRuntimeBridge extends RpcTarget {
 		termIds: string[],
 	) {
 		this.#validateCollection(collection);
-		this.#requireCapability("taxonomies:write");
+		this.#requireOperationCapability("taxonomy/removeEntryTerms");
 		if (!this.#taxonomyWrite) throw new Error("Taxonomy mutations are not available");
 		return this.#runInContext(() =>
 			this.#taxonomyWrite!.removeEntryTerms(collection, entryId, taxonomy, termIds),
@@ -342,7 +346,7 @@ export class PluginRuntimeBridge extends RpcTarget {
 				};
 		  }
 	> {
-		this.#requireCapability("comments:moderate");
+		this.#requireOperationCapability("comments/setStatus");
 		const invalid =
 			invalidCommentStatus(status, "status") ??
 			invalidCommentStatus(expectedStatus, "expectedStatus");

@@ -62,6 +62,10 @@ import type {
 	TaxonomyAccessWithWrite,
 } from "emdash";
 import { createKVAccess, withTransaction } from "emdash/internal/plugins/host";
+import {
+	isPluginOperation,
+	requirePluginOperationCapability,
+} from "emdash/internal/plugins/operations";
 import { isRouteCachedMedia } from "emdash/media/image-endpoint";
 import type { Kysely } from "kysely";
 
@@ -357,6 +361,16 @@ async function dispatch(
 	method: string,
 	body: Record<string, unknown>,
 ): Promise<unknown> {
+	if (!isPluginOperation(method)) {
+		// All outbound fetch() from sandboxed plugins is routed to the
+		// backing service via workerd's globalOutbound config. If a plugin
+		// calls plain fetch("https://anywhere.com/path") instead of
+		// ctx.http.fetch(), we land here. This is intentional: plugins
+		// must use ctx.http.fetch (which goes through the http/fetch
+		// bridge with capability + host enforcement) to reach the network.
+		throw new Error(`Unknown bridge method: ${method}`);
+	}
+	requirePluginOperationCapability(method, opts.capabilities);
 	const { db, pluginId } = opts;
 
 	switch (method) {
@@ -478,45 +492,36 @@ async function dispatch(
 
 		// ── Content ─────────────────────────────────────────────────────
 		case "content/get":
-			requireCapability(opts, "content:read");
 			return contentGet(db, requireString(body, "collection"), requireString(body, "id"), opts);
 		case "content/list":
-			requireCapability(opts, "content:read");
 			return contentList(db, requireString(body, "collection"), body, opts);
 		case "content/translations":
-			requireCapability(opts, "content:read");
 			return contentAccess(opts).getTranslations!(
 				requireString(body, "collection"),
 				requireString(body, "id"),
 			);
 		case "content/publicUrl":
-			requireCapability(opts, "content:read");
 			return contentAccess(opts).getPublicUrl!(
 				requireString(body, "collection"),
 				requireString(body, "id"),
 			);
 		case "content/listRevisions":
-			requireCapability(opts, "content:revisions:read");
 			return contentAccess(opts).listRevisions!(
 				requireString(body, "collection"),
 				requireString(body, "id"),
 				optionalRecord(body, "options") ?? undefined,
 			);
 		case "content/getRevision":
-			requireCapability(opts, "content:revisions:read");
 			return contentAccess(opts).getRevision!(
 				requireString(body, "collection"),
 				requireString(body, "id"),
 				requireString(body, "revisionId"),
 			);
 		case "schema/listCollections":
-			requireCapability(opts, "schema:read");
 			return createSchemaAccess(db).listCollections();
 		case "schema/getCollection":
-			requireCapability(opts, "schema:read");
 			return createSchemaAccess(db).getCollection(requireString(body, "slug"));
 		case "content/create":
-			requireCapability(opts, "content:write");
 			const createOptions = optionalRecord(body, "options");
 			let locale: string;
 			try {
@@ -561,7 +566,6 @@ async function dispatch(
 				);
 			});
 		case "content/update":
-			requireCapability(opts, "content:write");
 			return guardedContentWrite(opts, () =>
 				contentUpdate(
 					db,
@@ -571,19 +575,16 @@ async function dispatch(
 				),
 			);
 		case "content/delete":
-			requireCapability(opts, "content:write");
 			return guardedContentWrite(opts, () =>
 				contentDelete(db, requireString(body, "collection"), requireString(body, "id")),
 			);
 		case "content/getVersioned":
-			requireCapability(opts, "content:publish");
 			return requireContentActions(opts).getVersioned(
 				pluginId,
 				requireString(body, "collection"),
 				requireString(body, "id"),
 			);
 		case "content/publish":
-			requireCapability(opts, "content:publish");
 			return requireContentActions(opts).publish(
 				pluginId,
 				requireString(body, "collection"),
@@ -592,7 +593,6 @@ async function dispatch(
 				optionalString(body, "invocationId"),
 			);
 		case "content/unpublish":
-			requireCapability(opts, "content:publish");
 			return requireContentActions(opts).unpublish(
 				pluginId,
 				requireString(body, "collection"),
@@ -601,7 +601,6 @@ async function dispatch(
 				optionalString(body, "invocationId"),
 			);
 		case "content/schedule":
-			requireCapability(opts, "content:publish");
 			return requireContentActions(opts).schedule(
 				pluginId,
 				requireString(body, "collection"),
@@ -613,7 +612,6 @@ async function dispatch(
 				optionalString(body, "invocationId"),
 			);
 		case "content/unschedule":
-			requireCapability(opts, "content:publish");
 			return requireContentActions(opts).unschedule(
 				pluginId,
 				requireString(body, "collection"),
@@ -622,14 +620,12 @@ async function dispatch(
 				optionalString(body, "invocationId"),
 			);
 		case "content/getTrashedVersioned":
-			requireCapability(opts, "content:restore");
 			return requireContentActions(opts).getTrashedVersioned(
 				pluginId,
 				requireString(body, "collection"),
 				requireString(body, "id"),
 			);
 		case "content/restore":
-			requireCapability(opts, "content:restore");
 			return requireContentActions(opts).restore(
 				pluginId,
 				requireString(body, "collection"),
@@ -638,7 +634,6 @@ async function dispatch(
 				optionalString(body, "invocationId"),
 			);
 		case "content/createMany":
-			requireCapability(opts, "content:write");
 			const createManyLocale = resolveContentCreateLocale(undefined, opts.i18nConfig ?? null);
 			return guardedContentWrite(opts, () =>
 				contentCreateMany(
@@ -649,7 +644,6 @@ async function dispatch(
 				),
 			);
 		case "content/updateMany":
-			requireCapability(opts, "content:write");
 			return guardedContentWrite(opts, () =>
 				contentUpdateMany(
 					db,
@@ -658,23 +652,18 @@ async function dispatch(
 				),
 			);
 		case "content/deleteMany":
-			requireCapability(opts, "content:write");
 			return guardedContentWrite(opts, () =>
 				contentDeleteMany(db, requireString(body, "collection"), requireStringArray(body, "ids")),
 			);
 
 		// ── Comments ────────────────────────────────────────────────────
 		case "comments/get":
-			requireCapability(opts, "comments:read");
 			return createCommentAccess(db).get(requireString(body, "id"));
 		case "comments/list":
-			requireCapability(opts, "comments:read");
 			return createCommentAccess(db).list(commentListOptions(body));
 		case "comments/count":
-			requireCapability(opts, "comments:read");
 			return createCommentAccess(db).count(commentCountOptions(body));
 		case "comments/setStatus": {
-			requireCapability(opts, "comments:moderate");
 			const moderate = opts.commentModerate?.();
 			if (!moderate) throw new Error("Comment moderation is unavailable");
 			return moderate(
@@ -686,16 +675,11 @@ async function dispatch(
 		}
 
 		// ── Taxonomies ──────────────────────────────────────────────────
-		// `taxonomies:read` is a post-rename capability: it has no legacy
-		// alias, so the canonical name is checked directly.
 		case "taxonomy/list":
-			requireCapability(opts, "taxonomies:read");
 			return taxonomyList(db, optionalString(body, "locale"));
 		case "taxonomy/terms":
-			requireCapability(opts, "taxonomies:read");
 			return taxonomyTerms(db, requireString(body, "taxonomy"), optionalString(body, "locale"));
 		case "taxonomy/entryTerms":
-			requireCapability(opts, "taxonomies:read");
 			return taxonomyEntryTerms(
 				db,
 				requireString(body, "collection"),
@@ -705,30 +689,25 @@ async function dispatch(
 			);
 		// ── Bylines ─────────────────────────────────────────────────────
 		case "bylines/get":
-			requireCapability(opts, "bylines:read");
 			return createBylineAccess(db).get(requireString(body, "id"));
 		case "bylines/list":
-			requireCapability(opts, "bylines:read");
 			return createBylineAccess(db).list({
 				locale: optionalString(body, "locale"),
 				limit: optionalLimit(body),
 				cursor: optionalString(body, "cursor"),
 			});
 		case "bylines/entriesBylines":
-			requireCapability(opts, "bylines:read");
 			return createBylineAccess(db).getEntriesBylines(
 				requireString(body, "collection"),
 				requireStringArray(body, "entryIds"),
 			);
 		case "taxonomy/createTerm":
-			requireCapability(opts, "taxonomies:write");
 			if (!opts.taxonomyWrite) throw new Error("Taxonomy mutations are not available");
 			return opts.taxonomyWrite.createTerm(
 				requireString(body, "taxonomy"),
 				requireTaxonomyTermCreateInput(body, "input"),
 			);
 		case "taxonomy/addEntryTerms":
-			requireCapability(opts, "taxonomies:write");
 			if (!opts.taxonomyWrite) throw new Error("Taxonomy mutations are not available");
 			return opts.taxonomyWrite.addEntryTerms(
 				requireString(body, "collection"),
@@ -737,7 +716,6 @@ async function dispatch(
 				requireStringArray(body, "termIds"),
 			);
 		case "taxonomy/removeEntryTerms":
-			requireCapability(opts, "taxonomies:write");
 			if (!opts.taxonomyWrite) throw new Error("Taxonomy mutations are not available");
 			return opts.taxonomyWrite.removeEntryTerms(
 				requireString(body, "collection"),
@@ -748,20 +726,16 @@ async function dispatch(
 
 		// ── Redirects ─────────────────────────────────────────────────────
 		case "redirect/list":
-			requireCapability(opts, "redirects:read");
 			return redirectBridgeResult(() =>
 				createRedirectAccess(db).list(requireRedirectListOptions(body)),
 			);
 		case "redirect/get":
-			requireCapability(opts, "redirects:read");
 			return redirectBridgeResult(() => createRedirectAccess(db).get(requireString(body, "id")));
 		case "redirect/create":
-			requireCapability(opts, "redirects:write");
 			return redirectBridgeResult(() =>
 				createRedirectAccess(db, true).create(requireRedirectCreateInput(body)),
 			);
 		case "redirect/update":
-			requireCapability(opts, "redirects:write");
 			return redirectBridgeResult(() =>
 				createRedirectAccess(db, true).update(
 					requireString(body, "id"),
@@ -769,7 +743,6 @@ async function dispatch(
 				),
 			);
 		case "redirect/delete":
-			requireCapability(opts, "redirects:write");
 			return redirectBridgeResult(() =>
 				createRedirectAccess(db, true).delete(requireString(body, "id"), {
 					_rev: requireString(body, "revision"),
@@ -778,13 +751,10 @@ async function dispatch(
 
 		// ── Media ───────────────────────────────────────────────────────
 		case "media/get":
-			requireCapability(opts, "media:read");
 			return mediaGet(db, requireString(body, "id"));
 		case "media/list":
-			requireCapability(opts, "media:read");
 			return mediaList(db, body);
 		case "media/readBytes": {
-			requireCapability(opts, "media:bytes:read");
 			const maxBytes = body.maxBytes;
 			if (maxBytes !== undefined && typeof maxBytes !== "number") {
 				throw new TypeError("media/readBytes: maxBytes must be a number");
@@ -802,14 +772,12 @@ async function dispatch(
 			};
 		}
 		case "media/updateMetadata":
-			requireCapability(opts, "media:metadata:write");
 			return updatePluginMediaMetadata(
 				db,
 				requireString(body, "id"),
 				parsePluginMediaMetadataPatch(body.patch),
 			);
 		case "media/upload":
-			requireCapability(opts, "media:write");
 			return mediaUpload(
 				db,
 				requireString(body, "filename"),
@@ -819,19 +787,16 @@ async function dispatch(
 				opts.storage,
 			);
 		case "media/delete":
-			requireCapability(opts, "media:write");
 			return mediaDelete(db, requireString(body, "id"), opts.storage, (storageKey) =>
 				invalidateMediaCache(opts, pluginId, storageKey, optionalString(body, "invocationId")),
 			);
 
 		// ── HTTP ────────────────────────────────────────────────────────
 		case "http/fetch":
-			requireCapability(opts, "network:request");
 			return httpFetch(requireString(body, "url"), body.init, opts);
 
 		// ── Email ───────────────────────────────────────────────────────
 		case "email/send": {
-			requireCapability(opts, "email:send");
 			const message = requireEmailMessage(body, "message");
 			const emailSend = opts.emailSend();
 			if (!emailSend) throw new Error("Email is not configured. No email provider is available.");
@@ -841,13 +806,10 @@ async function dispatch(
 
 		// ── Users ───────────────────────────────────────────────────────
 		case "users/get":
-			requireCapability(opts, "users:read");
 			return userGet(db, requireString(body, "id"));
 		case "users/getByEmail":
-			requireCapability(opts, "users:read");
 			return userGetByEmail(db, requireString(body, "email"));
 		case "users/list":
-			requireCapability(opts, "users:read");
 			return userList(db, body);
 
 		// ── Cron ────────────────────────────────────────────────────────
@@ -948,13 +910,7 @@ async function dispatch(
 		}
 
 		default:
-			// All outbound fetch() from sandboxed plugins is routed to the
-			// backing service via workerd's globalOutbound config. If a plugin
-			// calls plain fetch("https://anywhere.com/path") instead of
-			// ctx.http.fetch(), we land here. This is intentional: plugins
-			// must use ctx.http.fetch (which goes through the http/fetch
-			// bridge with capability + host enforcement) to reach the network.
-			throw new Error(`Unknown bridge method: ${method}`);
+			throw new Error(`Unknown bridge method: ${String(method satisfies never)}`);
 	}
 }
 
@@ -1299,19 +1255,6 @@ function requireOrderBy(
 		throw new Error(`Parameter ${key} must be an object mapping field to "asc"|"desc"`);
 	}
 	return value;
-}
-
-function requireCapability(opts: BridgeHandlerOptions, capability: string): void {
-	if (
-		capability === "network:request" &&
-		opts.capabilities.includes("network:request:unrestricted")
-	) {
-		return;
-	}
-	if (!opts.capabilities.includes(capability)) {
-		// Error message matches Cloudflare PluginBridge format
-		throw new Error(`Missing capability: ${capability}`);
-	}
 }
 
 async function guardedContentWrite<T>(

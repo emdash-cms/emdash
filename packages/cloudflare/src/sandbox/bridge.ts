@@ -44,6 +44,10 @@ import type {
 	PluginStorageRepository,
 	SettingField,
 } from "emdash/internal/plugins/host";
+import {
+	requirePluginOperationCapability,
+	type PluginOperationName,
+} from "emdash/internal/plugins/operations";
 import type { MediaBytes, MediaItem as PluginMediaItem, MediaMetadataPatch } from "emdash/plugin";
 import {
 	createPluginSecretRedactor,
@@ -428,10 +432,8 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		return new Kysely<Database>({ dialect: new D1Dialect({ database: this.env.DB }) });
 	}
 
-	#requireCapability(capability: string): void {
-		if (!this.ctx.props.capabilities.includes(capability)) {
-			throw new Error(`Missing capability: ${capability}`);
-		}
+	#requireOperationCapability(operation: PluginOperationName): void {
+		requirePluginOperationCapability(operation, this.ctx.props.capabilities);
 	}
 
 	#validateCollection(collection: string): void {
@@ -932,10 +934,8 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	// =========================================================================
 
 	async contentGet(collection: string, id: string): Promise<ContentItem | null> {
+		this.#requireOperationCapability("content/get");
 		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("content:read")) {
-			throw new Error("Missing capability: content:read");
-		}
 		// Validate collection name to prevent SQL injection
 		if (!COLLECTION_NAME_REGEX.test(collection)) {
 			throw new Error(`Invalid collection name: ${collection}`);
@@ -961,10 +961,8 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		collection: string,
 		opts: ContentListOptions = {},
 	): Promise<PaginatedResult<ContentItem>> {
+		this.#requireOperationCapability("content/list");
 		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("content:read")) {
-			throw new Error("Missing capability: content:read");
-		}
 		// Validate collection name to prevent SQL injection
 		if (!COLLECTION_NAME_REGEX.test(collection)) {
 			throw new Error(`Invalid collection name: ${collection}`);
@@ -978,37 +976,37 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	}
 
 	async contentTranslations(collection: string, id: string) {
-		this.#requireCapability("content:read");
+		this.#requireOperationCapability("content/translations");
 		this.#validateCollection(collection);
 		return (await this.#contentAccess()).getTranslations!(collection, id);
 	}
 
 	async contentPublicUrl(collection: string, id: string) {
-		this.#requireCapability("content:read");
+		this.#requireOperationCapability("content/publicUrl");
 		this.#validateCollection(collection);
 		return (await this.#contentAccess()).getPublicUrl!(collection, id);
 	}
 
 	async contentListRevisions(collection: string, id: string, options?: { limit?: number }) {
-		this.#requireCapability("content:revisions:read");
+		this.#requireOperationCapability("content/listRevisions");
 		this.#validateCollection(collection);
 		return (await this.#contentAccess()).listRevisions!(collection, id, options);
 	}
 
 	async contentGetRevision(collection: string, id: string, revisionId: string) {
-		this.#requireCapability("content:revisions:read");
+		this.#requireOperationCapability("content/getRevision");
 		this.#validateCollection(collection);
 		return (await this.#contentAccess()).getRevision!(collection, id, revisionId);
 	}
 
 	async schemaListCollections() {
-		this.#requireCapability("schema:read");
+		this.#requireOperationCapability("schema/listCollections");
 		const { createSchemaAccess } = await loadBridgeRuntime();
 		return createSchemaAccess(await this.#db()).listCollections();
 	}
 
 	async schemaGetCollection(slug: string) {
-		this.#requireCapability("schema:read");
+		this.#requireOperationCapability("schema/getCollection");
 		this.#validateCollection(slug);
 		const { createSchemaAccess } = await loadBridgeRuntime();
 		return createSchemaAccess(await this.#db()).getCollection(slug);
@@ -1029,10 +1027,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 				};
 		  }
 	> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("content:write")) {
-			throw new Error("Missing capability: content:write");
-		}
+		this.#requireOperationCapability("content/create");
 		if (!COLLECTION_NAME_REGEX.test(collection)) {
 			throw new Error(`Invalid collection name: ${collection}`);
 		}
@@ -1139,10 +1134,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		id: string,
 		data: Record<string, unknown>,
 	): Promise<ReturnType<typeof rowToContentItem>> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("content:write")) {
-			throw new Error("Missing capability: content:write");
-		}
+		this.#requireOperationCapability("content/update");
 		if (!COLLECTION_NAME_REGEX.test(collection)) {
 			throw new Error(`Invalid collection name: ${collection}`);
 		}
@@ -1170,10 +1162,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	}
 
 	async contentDelete(collection: string, id: string): Promise<boolean> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("content:write")) {
-			throw new Error("Missing capability: content:write");
-		}
+		this.#requireOperationCapability("content/delete");
 		if (!COLLECTION_NAME_REGEX.test(collection)) {
 			throw new Error(`Invalid collection name: ${collection}`);
 		}
@@ -1183,27 +1172,21 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	}
 
 	async commentGet(id: string): Promise<PluginComment | null> {
-		if (!this.ctx.props.capabilities.includes("comments:read")) {
-			throw new Error("Missing capability: comments:read");
-		}
+		this.#requireOperationCapability("comments/get");
 		const { createCommentAccess, D1Dialect, Kysely } = await loadBridgeRuntime();
 		const db = new Kysely<Database>({ dialect: new D1Dialect({ database: this.env.DB }) });
 		return createCommentAccess(db).get(id);
 	}
 
 	async commentList(opts: CommentListOptions = {}): Promise<PaginatedResult<PluginComment>> {
-		if (!this.ctx.props.capabilities.includes("comments:read")) {
-			throw new Error("Missing capability: comments:read");
-		}
+		this.#requireOperationCapability("comments/list");
 		const { createCommentAccess, D1Dialect, Kysely } = await loadBridgeRuntime();
 		const db = new Kysely<Database>({ dialect: new D1Dialect({ database: this.env.DB }) });
 		return createCommentAccess(db).list(opts);
 	}
 
 	async commentCount(opts: CommentCountOptions = {}): Promise<number> {
-		if (!this.ctx.props.capabilities.includes("comments:read")) {
-			throw new Error("Missing capability: comments:read");
-		}
+		this.#requireOperationCapability("comments/count");
 		const { createCommentAccess, D1Dialect, Kysely } = await loadBridgeRuntime();
 		const db = new Kysely<Database>({ dialect: new D1Dialect({ database: this.env.DB }) });
 		return createCommentAccess(db).count(opts);
@@ -1226,9 +1209,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 				};
 		  }
 	> {
-		if (!this.ctx.props.capabilities.includes("comments:moderate")) {
-			throw new Error("Missing capability: comments:moderate");
-		}
+		this.#requireOperationCapability("comments/setStatus");
 		const invalid =
 			invalidCommentStatus(status, "status") ??
 			invalidCommentStatus(expectedStatus, "expectedStatus");
@@ -1264,10 +1245,8 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		}
 	}
 
-	#requireContentActions(capability: "content:publish" | "content:restore") {
-		if (!this.ctx.props.capabilities.includes(capability)) {
-			throw new Error(`Missing capability: ${capability}`);
-		}
+	#requireContentActions(operation: PluginOperationName) {
+		this.#requireOperationCapability(operation);
 		const runtimeId = this.ctx.props.contentActionsRuntimeId;
 		const callbacks = runtimeId ? contentActionCallbacks().get(runtimeId) : undefined;
 		if (!callbacks) throw new Error("Content actions are not configured");
@@ -1276,7 +1255,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 
 	contentGetVersioned(collection: string, id: string) {
 		return forwardContentAction(() =>
-			this.#requireContentActions("content:publish").getVersioned(
+			this.#requireContentActions("content/getVersioned").getVersioned(
 				this.ctx.props.pluginId,
 				collection,
 				id,
@@ -1286,7 +1265,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 
 	contentPublish(collection: string, id: string, revision: string, invocationId?: string) {
 		return forwardContentAction(() =>
-			this.#requireContentActions("content:publish").publish(
+			this.#requireContentActions("content/publish").publish(
 				this.ctx.props.pluginId,
 				collection,
 				id,
@@ -1298,7 +1277,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 
 	contentUnpublish(collection: string, id: string, revision: string, invocationId?: string) {
 		return forwardContentAction(() =>
-			this.#requireContentActions("content:publish").unpublish(
+			this.#requireContentActions("content/unpublish").unpublish(
 				this.ctx.props.pluginId,
 				collection,
 				id,
@@ -1316,7 +1295,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		invocationId?: string,
 	) {
 		return forwardContentAction(() =>
-			this.#requireContentActions("content:publish").schedule(
+			this.#requireContentActions("content/schedule").schedule(
 				this.ctx.props.pluginId,
 				collection,
 				id,
@@ -1328,7 +1307,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 
 	contentUnschedule(collection: string, id: string, revision: string, invocationId?: string) {
 		return forwardContentAction(() =>
-			this.#requireContentActions("content:publish").unschedule(
+			this.#requireContentActions("content/unschedule").unschedule(
 				this.ctx.props.pluginId,
 				collection,
 				id,
@@ -1340,7 +1319,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 
 	contentGetTrashedVersioned(collection: string, id: string) {
 		return forwardContentAction(() =>
-			this.#requireContentActions("content:restore").getTrashedVersioned(
+			this.#requireContentActions("content/getTrashedVersioned").getTrashedVersioned(
 				this.ctx.props.pluginId,
 				collection,
 				id,
@@ -1350,7 +1329,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 
 	contentRestore(collection: string, id: string, revision: string, invocationId?: string) {
 		return forwardContentAction(() =>
-			this.#requireContentActions("content:restore").restore(
+			this.#requireContentActions("content/restore").restore(
 				this.ctx.props.pluginId,
 				collection,
 				id,
@@ -1374,10 +1353,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 			locale: string;
 		}>
 	> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("taxonomies:read")) {
-			throw new Error("Missing capability: taxonomies:read");
-		}
+		this.#requireOperationCapability("taxonomy/list");
 		let sql = "SELECT * FROM _emdash_taxonomy_defs";
 		const params: unknown[] = [];
 		if (opts.locale !== undefined) {
@@ -1413,10 +1389,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 			translationGroup: string | null;
 		}>
 	> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("taxonomies:read")) {
-			throw new Error("Missing capability: taxonomies:read");
-		}
+		this.#requireOperationCapability("taxonomy/terms");
 		let sql = "SELECT * FROM taxonomies WHERE name = ?";
 		const params: unknown[] = [taxonomy];
 		if (opts.locale !== undefined) {
@@ -1448,10 +1421,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 			translationGroup: string | null;
 		}>
 	> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("taxonomies:read")) {
-			throw new Error("Missing capability: taxonomies:read");
-		}
+		this.#requireOperationCapability("taxonomy/entryTerms");
 		// The pivot stores the term's translation_group in taxonomy_id, so the
 		// join resolves an assignment into each locale's term row.
 		let sql =
@@ -1478,22 +1448,22 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	// Byline Operations - capability-gated
 	// =========================================================================
 
-	async #bylineAccess() {
-		this.#requireCapability("bylines:read");
+	async #bylineAccess(operation: PluginOperationName) {
+		this.#requireOperationCapability(operation);
 		const { createBylineAccess } = await loadBridgeRuntime();
 		return createBylineAccess(await this.#db());
 	}
 
 	async bylineGet(id: string) {
-		return (await this.#bylineAccess()).get(id);
+		return (await this.#bylineAccess("bylines/get")).get(id);
 	}
 
 	async bylineList(opts: { locale?: string; limit?: number; cursor?: string } = {}) {
-		return (await this.#bylineAccess()).list(opts);
+		return (await this.#bylineAccess("bylines/list")).list(opts);
 	}
 
 	async bylineEntriesBylines(collection: string, entryIds: string[]) {
-		const access = await this.#bylineAccess();
+		const access = await this.#bylineAccess("bylines/entriesBylines");
 		this.#validateCollection(collection);
 		if (!Array.isArray(entryIds) || !entryIds.every((id) => typeof id === "string")) {
 			throw new Error("entryIds must be an array of strings");
@@ -1505,7 +1475,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		taxonomy: string,
 		input: Parameters<TaxonomyAccessWithWrite["createTerm"]>[1],
 	) {
-		return this.#getTaxonomyWriteAccess().createTerm(taxonomy, input);
+		return this.#getTaxonomyWriteAccess("taxonomy/createTerm").createTerm(taxonomy, input);
 	}
 
 	async taxonomyAddEntryTerms(
@@ -1514,7 +1484,12 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		taxonomy: string,
 		termIds: string[],
 	) {
-		return this.#getTaxonomyWriteAccess().addEntryTerms(collection, entryId, taxonomy, termIds);
+		return this.#getTaxonomyWriteAccess("taxonomy/addEntryTerms").addEntryTerms(
+			collection,
+			entryId,
+			taxonomy,
+			termIds,
+		);
 	}
 
 	async taxonomyRemoveEntryTerms(
@@ -1523,13 +1498,16 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		taxonomy: string,
 		termIds: string[],
 	) {
-		return this.#getTaxonomyWriteAccess().removeEntryTerms(collection, entryId, taxonomy, termIds);
+		return this.#getTaxonomyWriteAccess("taxonomy/removeEntryTerms").removeEntryTerms(
+			collection,
+			entryId,
+			taxonomy,
+			termIds,
+		);
 	}
 
-	#getTaxonomyWriteAccess(): TaxonomyAccessWithWrite {
-		if (!this.ctx.props.capabilities.includes("taxonomies:write")) {
-			throw new Error("Missing capability: taxonomies:write");
-		}
+	#getTaxonomyWriteAccess(operation: PluginOperationName): TaxonomyAccessWithWrite {
+		this.#requireOperationCapability(operation);
 		const runtimeId = this.ctx.props.taxonomyWriteRuntimeId;
 		const access = runtimeId ? taxonomyWriteCallbacks().get(runtimeId) : undefined;
 		if (!access) throw new Error("Taxonomy mutations are not available");
@@ -1543,20 +1521,14 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	async redirectList(
 		options: RedirectListOptions = {},
 	): Promise<RedirectBridgeResult<PaginatedResult<RedirectInfo>>> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("redirects:read")) {
-			throw new Error("Missing capability: redirects:read");
-		}
+		this.#requireOperationCapability("redirect/list");
 		const { createRedirectAccess, D1Dialect, Kysely } = await loadBridgeRuntime();
 		const db = new Kysely<Database>({ dialect: new D1Dialect({ database: this.env.DB }) });
 		return redirectBridgeResult(() => createRedirectAccess(db).list(options));
 	}
 
 	async redirectGet(id: string): Promise<RedirectBridgeResult<VersionedRedirect | null>> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("redirects:read")) {
-			throw new Error("Missing capability: redirects:read");
-		}
+		this.#requireOperationCapability("redirect/get");
 		const { createRedirectAccess, D1Dialect, Kysely } = await loadBridgeRuntime();
 		const db = new Kysely<Database>({ dialect: new D1Dialect({ database: this.env.DB }) });
 		return redirectBridgeResult(() => createRedirectAccess(db).get(id));
@@ -1565,10 +1537,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	async redirectCreate(
 		input: RedirectCreateInput,
 	): Promise<RedirectBridgeResult<VersionedRedirect>> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("redirects:write")) {
-			throw new Error("Missing capability: redirects:write");
-		}
+		this.#requireOperationCapability("redirect/create");
 		const { createRedirectAccess, D1Dialect, Kysely } = await loadBridgeRuntime();
 		const db = new Kysely<Database>({ dialect: new D1Dialect({ database: this.env.DB }) });
 		return redirectBridgeResult(() => createRedirectAccess(db, true).create(input));
@@ -1578,20 +1547,14 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		id: string,
 		input: RedirectUpdateInput & { _rev: string },
 	): Promise<RedirectBridgeResult<VersionedRedirect>> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("redirects:write")) {
-			throw new Error("Missing capability: redirects:write");
-		}
+		this.#requireOperationCapability("redirect/update");
 		const { createRedirectAccess, D1Dialect, Kysely } = await loadBridgeRuntime();
 		const db = new Kysely<Database>({ dialect: new D1Dialect({ database: this.env.DB }) });
 		return redirectBridgeResult(() => createRedirectAccess(db, true).update(id, input));
 	}
 
 	async redirectDelete(id: string, revision: string): Promise<RedirectBridgeResult<boolean>> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("redirects:write")) {
-			throw new Error("Missing capability: redirects:write");
-		}
+		this.#requireOperationCapability("redirect/delete");
 		const { createRedirectAccess, D1Dialect, Kysely } = await loadBridgeRuntime();
 		const db = new Kysely<Database>({ dialect: new D1Dialect({ database: this.env.DB }) });
 		return redirectBridgeResult(() =>
@@ -1604,10 +1567,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	// =========================================================================
 
 	async mediaGet(id: string): Promise<PluginMediaItem | null> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("media:read")) {
-			throw new Error("Missing capability: media:read");
-		}
+		this.#requireOperationCapability("media/get");
 		const { createMediaAccess, D1Dialect, Kysely } = await loadBridgeRuntime();
 		const db = new Kysely<Database>({ dialect: new D1Dialect({ database: this.env.DB }) });
 		return createMediaAccess(db).get(id);
@@ -1616,20 +1576,14 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	async mediaList(
 		opts: { limit?: number; cursor?: string; mimeType?: string } = {},
 	): Promise<{ items: PluginMediaItem[]; cursor?: string; hasMore: boolean }> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("media:read")) {
-			throw new Error("Missing capability: media:read");
-		}
+		this.#requireOperationCapability("media/list");
 		const { createMediaAccess, D1Dialect, Kysely } = await loadBridgeRuntime();
 		const db = new Kysely<Database>({ dialect: new D1Dialect({ database: this.env.DB }) });
 		return createMediaAccess(db).list(opts);
 	}
 
 	async mediaReadBytes(id: string, maxBytes?: number): Promise<MediaBytes> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("media:bytes:read")) {
-			throw new Error("Missing capability: media:bytes:read");
-		}
+		this.#requireOperationCapability("media/readBytes");
 		if (maxBytes !== undefined && typeof maxBytes !== "number") {
 			throw new TypeError("media/readBytes: maxBytes must be a number");
 		}
@@ -1661,10 +1615,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	}
 
 	async mediaUpdateMetadata(id: string, patch: unknown): Promise<PluginMediaItem> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("media:metadata:write")) {
-			throw new Error("Missing capability: media:metadata:write");
-		}
+		this.#requireOperationCapability("media/updateMetadata");
 		const { D1Dialect, Kysely, parsePluginMediaMetadataPatch, updatePluginMediaMetadata } =
 			await loadBridgeRuntime();
 		const parsed: MediaMetadataPatch = parsePluginMediaMetadataPatch(patch);
@@ -1687,10 +1638,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		contentType: string,
 		bytes: ArrayBuffer,
 	): Promise<{ mediaId: string; storageKey: string; url: string }> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("media:write")) {
-			throw new Error("Missing capability: media:write");
-		}
+		this.#requireOperationCapability("media/upload");
 
 		if (!this.env.MEDIA) {
 			throw new Error("Media storage (R2) not configured. Add MEDIA binding to wrangler config.");
@@ -1748,10 +1696,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	}
 
 	async mediaDelete(id: string, invocationId?: string): Promise<boolean> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("media:write")) {
-			throw new Error("Missing capability: media:write");
-		}
+		this.#requireOperationCapability("media/delete");
 
 		const { deleted, cacheKey } = await deleteMedia(this.env, id);
 		if (cacheKey) {
@@ -1772,6 +1717,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		if (httpFetchKey && !fetchImpl) {
 			throw new Error("Plugin HTTP transport is unavailable");
 		}
+		this.#requireOperationCapability("http/fetch");
 		return sandboxHttpFetch(url, init, { capabilities, allowedHosts, fetchImpl });
 	}
 
@@ -1786,10 +1732,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		role: number;
 		createdAt: string;
 	} | null> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("users:read")) {
-			throw new Error("Missing capability: users:read");
-		}
+		this.#requireOperationCapability("users/get");
 		const result = await this.env.DB.prepare(
 			"SELECT id, email, name, role, created_at FROM users WHERE id = ?",
 		)
@@ -1818,10 +1761,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		role: number;
 		createdAt: string;
 	} | null> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("users:read")) {
-			throw new Error("Missing capability: users:read");
-		}
+		this.#requireOperationCapability("users/getByEmail");
 		const result = await this.env.DB.prepare(
 			"SELECT id, email, name, role, created_at FROM users WHERE email = ?",
 		)
@@ -1853,10 +1793,7 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		}>;
 		nextCursor?: string;
 	}> {
-		const { capabilities } = this.ctx.props;
-		if (!capabilities.includes("users:read")) {
-			throw new Error("Missing capability: users:read");
-		}
+		this.#requireOperationCapability("users/list");
 		const limit = Math.max(1, Math.min(opts?.limit ?? 50, 100));
 		let sql = "SELECT id, email, name, role, created_at FROM users";
 		const params: unknown[] = [];
@@ -1918,10 +1855,8 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 		text: string;
 		html?: string;
 	}): Promise<void> {
-		const { capabilities, pluginId } = this.ctx.props;
-		if (!capabilities.includes("email:send")) {
-			throw new Error("Missing capability: email:send");
-		}
+		this.#requireOperationCapability("email/send");
+		const { pluginId } = this.ctx.props;
 		if (emailSendCallback) {
 			await emailSendCallback(message, pluginId);
 			return;
