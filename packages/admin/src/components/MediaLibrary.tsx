@@ -76,7 +76,6 @@ import { cn } from "../lib/utils";
 import { NestedBreadcrumb } from "./AdminBreadcrumbs.js";
 import {
 	DataTable,
-	DataTableMessage,
 	RowMeta,
 	RowTitleButton,
 	cellCodeClassName,
@@ -97,6 +96,8 @@ import { TableToolbar, TableToolbarSearch } from "./TableToolbar.js";
 export interface MediaLibraryProps {
 	items?: MediaItem[];
 	isLoading?: boolean;
+	/** True while the first page of media loads, before any result is known. */
+	initialLoading?: boolean;
 	onUpload?: (file: File, options?: MediaUploadOptions) => Promise<void> | void;
 	onSelect?: (item: MediaItem) => void;
 	onItemUpdated?: () => void;
@@ -112,6 +113,10 @@ export interface MediaLibraryProps {
 	/** Bounded folder pages owned by the main local Media route. */
 	folders?: MediaFolder[];
 	foldersLoading?: boolean;
+	/** True until the first folder lookup settles. Media waits for it so folders don't push media down. */
+	foldersInitialLoading?: boolean;
+	/** True while the folders shown are the previous search's results. */
+	foldersStale?: boolean;
 	foldersError?: Error | null;
 	hasMoreFolders?: boolean;
 	isLoadingMoreFolders?: boolean;
@@ -184,6 +189,7 @@ const MEDIA_DRAG_OVERLAY_MODIFIERS = [centerMediaOverlayOnCursor];
 export function MediaLibrary({
 	items = [],
 	isLoading,
+	initialLoading,
 	onUpload,
 	onItemUpdated,
 	hasMore,
@@ -194,6 +200,8 @@ export function MediaLibrary({
 	onActiveProviderChange,
 	folders = [],
 	foldersLoading,
+	foldersInitialLoading,
+	foldersStale,
 	foldersError,
 	hasMoreFolders,
 	isLoadingMoreFolders,
@@ -258,11 +266,20 @@ export function MediaLibrary({
 	const detailOpenFrameRef = React.useRef<number | null>(null);
 	// Debounced filename search reported up for the local library's server query.
 	const debouncedSearch = useDebouncedValue(searchQuery, 300);
+	// Folder results follow the last reported search, which changes in the same render as `folders`.
+	const [reportedSearch, setReportedSearch] = React.useState("");
+	const reportLocalSearch = React.useCallback(
+		(term: string) => {
+			setReportedSearch(term);
+			onLocalSearchChange?.(term);
+		},
+		[onLocalSearchChange],
+	);
 	React.useEffect(() => {
 		if (activeProvider === "local" && onLocalSearchChange) {
-			onLocalSearchChange(debouncedSearch.trim());
+			reportLocalSearch(debouncedSearch.trim());
 		}
-	}, [debouncedSearch, activeProvider, onLocalSearchChange]);
+	}, [debouncedSearch, activeProvider, onLocalSearchChange, reportLocalSearch]);
 	const [uploadDialogOpen, setUploadDialogOpen] = React.useState(false);
 	const [enqueueRequest, setEnqueueRequest] = React.useState<{
 		id: number;
@@ -504,7 +521,7 @@ export function MediaLibrary({
 		searchQuery.trim() !== "" || (activeProvider === "local" && localTypeFilter !== "all");
 	const clearLocalQuery = () => {
 		setSearchQuery("");
-		onLocalSearchChange?.("");
+		reportLocalSearch("");
 		setLocalTypeFilter("all");
 		onLocalMimeFilterChange?.(mimeForMediaTypeFilter("all"));
 	};
@@ -512,12 +529,15 @@ export function MediaLibrary({
 		const next = e.target.value;
 		setSearchQuery(next);
 		if (activeProvider === "local" && next.trim() === "") {
-			onLocalSearchChange?.("");
+			reportLocalSearch("");
 		}
 	};
 	const showToolbar =
 		resultCount > 0 ||
 		hasActiveQuery ||
+		(activeProvider === "local"
+			? Boolean(initialLoading ?? isLoading)
+			: Boolean(providerLoading)) ||
 		(activeProvider === "local" &&
 			(folders.length > 0 || Boolean(foldersLoading) || Boolean(foldersError)));
 	const assetPage = pagination?.page ?? 1;
@@ -525,8 +545,12 @@ export function MediaLibrary({
 		activeProvider === "local" &&
 		assetPage === 1 &&
 		localTypeFilter === "all" &&
-		(!folderId || searchQuery.trim() !== "");
+		(!folderId || (searchQuery.trim() !== "" && reportedSearch !== ""));
 	const visibleFolders = showFolderResults ? folders : [];
+	const foldersPending =
+		showFolderResults &&
+		Boolean(foldersInitialLoading ?? foldersLoading) &&
+		visibleFolders.length === 0;
 	const hasFolderSurface =
 		showFolderResults &&
 		(Boolean(foldersLoading) ||
@@ -713,7 +737,7 @@ export function MediaLibrary({
 	};
 	const openFolder = (folder: MediaFolder) => {
 		setSearchQuery("");
-		onLocalSearchChange?.("");
+		reportLocalSearch("");
 		cancelPendingDetailOpen();
 		setIsDetailOpen(false);
 		setDetailItem(null);
@@ -750,7 +774,7 @@ export function MediaLibrary({
 					: "space-y-4"
 			}
 			data-media-library
-			aria-busy={currentLoading || moveMutation.isPending || undefined}
+			aria-busy={currentLoading || foldersPending || moveMutation.isPending || undefined}
 			onClickCapture={handleRootClickCapture}
 		>
 			<Toasty toastManager={toastManager}>{null}</Toasty>
@@ -935,7 +959,7 @@ export function MediaLibrary({
 				<span aria-live="polite" aria-atomic="true" className="sr-only">
 					{!hasFolderSurface || foldersError
 						? ""
-						: foldersLoading || isLoadingMoreFolders
+						: foldersLoading || foldersStale || isLoadingMoreFolders
 							? t`Loading folders`
 							: plural(visibleFolders.length, {
 									one: "# folder loaded",
@@ -944,10 +968,10 @@ export function MediaLibrary({
 				</span>
 			)}
 
-			{hasFolderSurface && viewMode === "grid" && (
+			{hasFolderSurface && !foldersPending && viewMode === "grid" && (
 				<section
 					aria-labelledby="media-folders-heading"
-					aria-busy={Boolean(foldersLoading || isLoadingMoreFolders) || undefined}
+					aria-busy={Boolean(foldersLoading || foldersStale || isLoadingMoreFolders) || undefined}
 					className="space-y-3"
 				>
 					<div className="flex items-center justify-between gap-3">
@@ -965,25 +989,24 @@ export function MediaLibrary({
 							{t`Folders could not be loaded.`}
 						</div>
 					)}
-					{foldersLoading && visibleFolders.length === 0 ? (
-						<div className="flex justify-center py-6">
-							<Loader />
-						</div>
-					) : (
-						<Grid variant="4up" gap="sm" className="2xl:grid-cols-6">
-							{visibleFolders.map((folder) => (
-								<MediaFolderCard
-									key={folder.id}
-									folder={folder}
-									canEdit={folderActionsAvailable}
-									canDrop={dragDropAvailable && !moveMutation.isPending}
-									activeDragItem={activeDragItem}
-									onOpen={onOpenFolder ? () => openFolder(folder) : undefined}
-									onEdit={(trigger) => openEditFolder(folder, trigger)}
-								/>
-							))}
-						</Grid>
-					)}
+					<Grid
+						variant="4up"
+						gap="sm"
+						className="2xl:grid-cols-6"
+						inert={foldersStale || undefined}
+					>
+						{visibleFolders.map((folder) => (
+							<MediaFolderCard
+								key={folder.id}
+								folder={folder}
+								canEdit={folderActionsAvailable}
+								canDrop={dragDropAvailable && !moveMutation.isPending}
+								activeDragItem={activeDragItem}
+								onOpen={onOpenFolder ? () => openFolder(folder) : undefined}
+								onEdit={(trigger) => openEditFolder(folder, trigger)}
+							/>
+						))}
+					</Grid>
 					{hasMoreFolders && onLoadMoreFolders && (
 						<div className="flex justify-center">
 							<Button
@@ -1003,7 +1026,8 @@ export function MediaLibrary({
 			)}
 
 			{/* Content */}
-			{currentLoading && currentItems.length === 0 && currentProviderItems.length === 0 ? (
+			{(currentLoading && currentItems.length === 0 && currentProviderItems.length === 0) ||
+			foldersPending ? (
 				<div className="flex items-center justify-center py-12">
 					<Loader />
 				</div>
@@ -1135,7 +1159,9 @@ export function MediaLibrary({
 				<DataTable
 					inert={currentLoading || undefined}
 					aria-busy={
-						(showFolderResults && Boolean(foldersLoading || isLoadingMoreFolders)) || undefined
+						(showFolderResults &&
+							Boolean(foldersLoading || foldersStale || isLoadingMoreFolders)) ||
+						undefined
 					}
 				>
 					<thead>
@@ -1156,14 +1182,6 @@ export function MediaLibrary({
 						</tr>
 					</thead>
 					<tbody>
-						{showFolderResults && foldersLoading && visibleFolders.length === 0 && (
-							<DataTableMessage colSpan={5}>
-								<span className="inline-flex items-center gap-2">
-									<Loader size="sm" />
-									{t`Loading folders`}
-								</span>
-							</DataTableMessage>
-						)}
 						{showFolderResults && foldersError && visibleFolders.length === 0 && (
 							<MediaFolderErrorRow onRetry={onRetryFolders} />
 						)}
@@ -1175,6 +1193,7 @@ export function MediaLibrary({
 									canEdit={folderActionsAvailable}
 									canDrop={dragDropAvailable && !moveMutation.isPending}
 									activeDragItem={activeDragItem}
+									stale={foldersStale}
 									onOpen={onOpenFolder ? () => openFolder(folder) : undefined}
 									onEdit={(trigger) => openEditFolder(folder, trigger)}
 								/>
@@ -1389,6 +1408,7 @@ function MediaFolderListItem({
 	canEdit,
 	canDrop,
 	activeDragItem,
+	stale,
 	onOpen,
 	onEdit,
 }: {
@@ -1396,6 +1416,7 @@ function MediaFolderListItem({
 	canEdit: boolean;
 	canDrop: boolean;
 	activeDragItem: LocalMediaItem | null;
+	stale?: boolean;
 	onOpen?: () => void;
 	onEdit: (trigger: HTMLElement) => void;
 }) {
@@ -1409,6 +1430,7 @@ function MediaFolderListItem({
 	return (
 		<tr
 			ref={setNodeRef}
+			inert={stale || undefined}
 			data-media-folder-drop-target={canDrop || undefined}
 			data-drop-active={isValidTarget || undefined}
 		>

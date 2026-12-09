@@ -328,6 +328,50 @@ If the **Used in** view reports that indexing is running, stale, partial, or fai
 as incomplete. An administrator can return to **Media usage tracking** for the current status and
 recovery guidance.
 
+### Recover an interrupted usage repair
+
+If a bulk repair fails, returns `partial`, or leaves usage coverage at `running` after its entry work
+has drained, let incremental maintenance finish the index. Media usage tracking must already be active.
+The bulk-repair budget safeguard does not cover Workers Free, where a repair can still fail with
+`MEDIA_USAGE_REPAIR_ERROR`. Increasing `limits.subrequests` is not a recovery step; spread the work
+across maintenance requests instead.
+
+<Steps>
+1. Stop retrying bulk repair. A new attempt restarts the recovery wait for each collection it begins
+   and can force maintenance to restart its scan from the first entry.
+
+2. Keep **Settings → Media usage tracking** open to advance maintenance. Scheduled maintenance can
+   also advance it; on Cloudflare, verify that the site's [Cron Trigger and scheduled handler](/deployment/cloudflare/#scheduled-publishing)
+   are configured.
+
+3. If an interrupted repair left the collection at `running`, allow at least 15 minutes from the time
+   that collection's last bulk repair attempt **started**. After that, maintenance can take over and
+   continue reindexing across requests. This is a takeover delay, not a completion deadline: large
+   collections need more maintenance ticks to finish.
+
+4. Wait for **Ready**, then open a known referenced file's **Used in** tab to verify its entries.
+   Treat usage counts and empty reference lists as incomplete until indexing finishes.
+</Steps>
+
+A manual repair still running after 15 minutes can also be superseded by maintenance and report a
+conflict. This includes Node.js repairs, which are not bounded by D1's per-request query budget.
+
+For scripted recovery, an Admin user with an `admin`-scoped token can advance one maintenance step
+with the following request. Replace the example origin and set `EMDASH_TOKEN` to your token; see
+[REST authentication](/reference/rest-api/#authentication-and-authorization).
+
+```bash
+curl --fail-with-body -X POST \
+  'https://your-site.example/_emdash/api/admin/media-usage/progress' \
+  -H "Authorization: Bearer $EMDASH_TOKEN" \
+  -H 'X-EmDash-Request: 1'
+```
+
+Read `data.nextRequestInMs` from each successful response: `0` means send the next request immediately,
+`30000` means wait 30 seconds, and `null` means stop. Completion is `data.progress.status: "ready"`;
+`needs_attention` requires investigation rather than continued polling. A
+`GET /_emdash/api/admin/media-usage/progress` request reads progress but does not advance it.
+
 ## Render an image in a template
 
 Image fields return a media value rather than a plain URL. Render that value with `Image` from

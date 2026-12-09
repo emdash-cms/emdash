@@ -10,6 +10,7 @@ const ACTIVATION_KEY = "incremental_capture";
 const CONTENT_ADAPTER_ID = "content-media";
 const COLLECTION_SCOPE = "collection";
 const MAX_CANDIDATES = 100;
+const MANUAL_REPAIR_TIMEOUT_SECONDS = 15 * 60;
 const MAX_PORTABLE_DURATION_SECONDS = 365 * 24 * 60 * 60;
 const STABLE_ERROR_CODE_PATTERN = /^[A-Z][A-Z0-9_]{0,63}$/;
 
@@ -93,7 +94,11 @@ export class MediaUsageReconciliationRepository {
 			.where("status.capture_state", "=", "active")
 			.where("status.reconciliation_required", "=", 1)
 			.where((eb) =>
-				eb.or([eb("status.status", "!=", "running"), eb("status.cursor", "=", claim.runToken)]),
+				eb.or([
+					eb("status.status", "!=", "running"),
+					eb("status.cursor", "=", claim.runToken),
+					manualRepairOwnerExpired(this.db),
+				]),
 			)
 			.where(this.liveClaimExists(claim))
 			.returning("change_epoch")
@@ -240,7 +245,11 @@ export class MediaUsageReconciliationRepository {
 			.where("status.capture_state", "=", "active")
 			.where("status.reconciliation_required", "=", 1)
 			.where((eb) =>
-				eb.or([eb("status.status", "!=", "running"), eb("status.cursor", "=", claim.runToken)]),
+				eb.or([
+					eb("status.status", "!=", "running"),
+					eb("status.cursor", "=", claim.runToken),
+					manualRepairOwnerExpired(this.db),
+				]),
 			)
 			.where(this.liveClaimExists(claim))
 			.returning("change_epoch")
@@ -1165,6 +1174,13 @@ function assertDuration(value: number, label: string, allowZero = false): void {
 	) {
 		throw new Error(`Reconciliation ${label} is outside the portable range`);
 	}
+}
+
+// A cancelled bulk repair cannot release its cursor. Use its start time, not
+// updated_at: draining entry work also updates the status row.
+function manualRepairOwnerExpired(db: Kysely<Database>): RawBuilder<boolean> {
+	return sql<boolean>`status.started_at IS NULL
+		OR status.started_at <= ${timestampOffset(db, -MANUAL_REPAIR_TIMEOUT_SECONDS)}`;
 }
 
 function liveLease(db: Kysely<Database>, column = "lease_expires_at"): RawBuilder<boolean> {

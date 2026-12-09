@@ -23,6 +23,11 @@ const forbiddenSources = [
 		label: "media-usage maintenance",
 		pattern: /media\/usage\/(?:activation|reconciliation|work)/i,
 	},
+	{
+		label: "admin locale UI barrel or server/email/catalog modules",
+		pattern:
+			/(?:packages\/admin|@emdash-cms\/admin)\/(?:(?:src|dist)\/locales\/(?:(?:index|server|emails)\.[jt]s|[^/]+\/messages\.mjs)|dist\/(?:messages|loadMessages)-[^/]+\.js)|LocaleDirectionProvider/i,
+	},
 ];
 
 if (!existsSync(configPath)) {

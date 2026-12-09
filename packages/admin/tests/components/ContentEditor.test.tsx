@@ -946,6 +946,33 @@ describe("ContentEditor", () => {
 			const slugInput = screen.getByLabelText("Slug");
 			await expect.element(slugInput).toBeEnabled();
 		});
+
+		it("preserves a manually entered slug for a new item", async () => {
+			const onSave = vi.fn();
+			const screen = await renderEditor({ isNew: true, onSave });
+			await screen.getByLabelText("Slug").fill("custom-slug");
+			await screen.getByLabelText("Title").fill("A different title");
+			await screen.getByRole("button", { name: "Save" }).first().click();
+
+			await vi.waitFor(() =>
+				expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ slug: "custom-slug" })),
+			);
+		});
+
+		it("preserves an existing item's slug in the save payload", async () => {
+			const onSave = vi.fn();
+			const screen = await renderEditor({
+				isNew: false,
+				item: makeItem(),
+				onSave,
+			});
+			await screen.getByLabelText("Title").fill("Updated Post");
+			await screen.getByRole("button", { name: "Save" }).first().click();
+
+			await vi.waitFor(() =>
+				expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ slug: "my-post" })),
+			);
+		});
 	});
 
 	describe("field rendering", () => {
@@ -955,6 +982,50 @@ describe("ContentEditor", () => {
 			});
 			const input = screen.getByLabelText("Title");
 			await expect.element(input).toBeInTheDocument();
+		});
+
+		it("lines up empty text boxes with the page direction until text is typed", async () => {
+			const previousDir = document.documentElement.dir;
+			document.documentElement.dir = "rtl";
+			try {
+				const screen = await renderEditor({
+					fields: {
+						title: { kind: "string", label: "Title" },
+						subtitle: { kind: "string", label: "Subtitle" },
+						excerpt: { kind: "richText", label: "Excerpt" },
+					},
+				});
+				const title = screen.getByLabelText("Title", { exact: true });
+				await expect.element(title).toBeInTheDocument();
+				for (const label of ["Title", "Subtitle", "Excerpt"]) {
+					const box = screen.getByLabelText(label, { exact: true });
+					expect(box.element().matches(":dir(rtl)")).toBe(true);
+				}
+
+				await title.fill("Hello");
+				await expect.poll(() => title.element().matches(":dir(ltr)")).toBe(true);
+			} finally {
+				document.documentElement.dir = previousDir;
+			}
+		});
+
+		it("keeps slug fields left-to-right with no placeholder", async () => {
+			const previousDir = document.documentElement.dir;
+			document.documentElement.dir = "rtl";
+			try {
+				const screen = await renderEditor({
+					fields: {
+						title: { kind: "string", label: "Title" },
+						handle: { kind: "string", type: "slug", label: "Handle" },
+					},
+				});
+				const handle = screen.getByLabelText("Handle", { exact: true });
+				await expect.element(handle).toBeInTheDocument();
+				expect(handle.element().matches(":dir(ltr)")).toBe(true);
+				expect(handle.element().getAttribute("placeholder")).toBeNull();
+			} finally {
+				document.documentElement.dir = previousDir;
+			}
 		});
 
 		it("renders boolean fields as switches", async () => {
@@ -2038,7 +2109,7 @@ describe("ContentEditor", () => {
 	});
 
 	describe("saving", () => {
-		it("save form calls onSave with formData including slug", async () => {
+		it("save form lets the server allocate an untouched new-entry slug", async () => {
 			const onSave = vi.fn();
 			const screen = await renderEditor({ isNew: true, onSave });
 
@@ -2051,7 +2122,7 @@ describe("ContentEditor", () => {
 			expect(onSave).toHaveBeenCalledWith(
 				expect.objectContaining({
 					data: expect.objectContaining({ title: "Test Title" }),
-					slug: "test-title",
+					slug: undefined,
 					bylines: [],
 				}),
 			);
@@ -2322,12 +2393,11 @@ describe("ContentEditor", () => {
 			// Dialog should appear with "Move to Trash?" title
 			await expect.element(screen.getByText("Move to Trash?")).toBeInTheDocument();
 
-			// There are multiple "Move to Trash" buttons - click the last one (the dialog confirm)
-			const allBtns = document.querySelectorAll("button");
-			const trashBtns = [...allBtns].filter((b) => b.textContent?.trim() === "Move to Trash");
-			if (trashBtns[1]) {
-				trashBtns[1].click();
-			}
+			screen
+				.getByRole("dialog", { name: "Move to Trash?" })
+				.getByRole("button", { name: "Move to Trash", exact: true })
+				.element()
+				.click();
 
 			await vi.waitFor(() => {
 				expect(onDelete).toHaveBeenCalled();

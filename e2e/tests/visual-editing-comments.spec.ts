@@ -227,6 +227,9 @@ test.describe("Editorial comments in visual editing", () => {
 		);
 
 		const reply = dialog.getByRole("textbox", { name: "Write a reply" });
+		await expect(reply).toHaveCount(0);
+		await dialog.getByRole("button", { name: "Reply" }).click();
+		await expect(reply).toBeFocused();
 		await reply.fill("Fixed the title");
 		await dialog.getByRole("button", { name: "Reply" }).click();
 		await expect(dialog.locator(".emdash-comments-text")).toHaveText([
@@ -414,6 +417,23 @@ test.describe("Editorial comments in visual editing", () => {
 		});
 	}
 
+	test("keeps an entry's badge on the page when the entry starts at the top of it", async ({
+		page,
+	}) => {
+		await addThread(page.request, { type: "entry" });
+		await page.goto(`/editorial-comments?slug=${slug}`);
+
+		const badge = page.getByRole("button", { name: "Comments on this entry: 1 open" });
+		await expect(badge).toBeVisible();
+		const [articleBox, badgeBox] = await Promise.all([
+			page.locator("#post").boundingBox(),
+			badge.boundingBox(),
+		]);
+		// Centred on the entry's top edge, the badge would start above the page.
+		expect(articleBox!.y).toBeLessThan(badgeBox!.height / 2);
+		expect(badgeBox!.y).toBeGreaterThanOrEqual(0);
+	});
+
 	for (const dir of ["ltr", "rtl"] as const) {
 		test(`keeps both badges visible and clickable when an entry and its first field share a corner (${dir})`, async ({
 			page,
@@ -544,13 +564,15 @@ test.describe("Editorial comments in visual editing", () => {
 		await page.getByRole("button", { name: "Comment on the selection" }).click();
 
 		const dialog = page.getByRole("dialog", { name: "Comments on Body" });
-		await expect(dialog.getByText("On “two fish”")).toBeVisible();
+		await expect(dialog).toBeVisible();
+		await expect(dialog.getByRole("heading")).toHaveCount(0);
+		await expect(dialog.getByText("two fish")).toHaveCount(0);
 		const textbox = dialog.getByRole("textbox", { name: "Write a comment" });
 		await expect(textbox).toBeFocused();
 		await textbox.fill("Count again");
 		await dialog.getByRole("button", { name: "Comment", exact: true }).click();
 		await expect(dialog.locator(".emdash-comments-text")).toHaveText(["Count again"]);
-		await expect(dialog.getByText("On “two fish”")).toHaveCount(1);
+		await expect(dialog.getByText("two fish")).toHaveCount(0);
 		await expect(textbox).toHaveCount(0);
 
 		const highlight = page.locator(".emdash-inline-editor .emdash-editorial-text");
