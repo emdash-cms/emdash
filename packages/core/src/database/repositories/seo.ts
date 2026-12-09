@@ -1,5 +1,7 @@
 import { sql, type Kysely } from "kysely";
+import { isValid } from "ulidx";
 
+import { localMediaFileUrl } from "../../media/url.js";
 import { invalidateCollectionCache } from "../../object-cache/index.js";
 import { notifyRoom } from "../../rooms/notifications.js";
 import { chunks, SQL_BATCH_SIZE } from "../../utils/chunks.js";
@@ -125,6 +127,18 @@ export class SeoRepository {
 		// Skip no-op: empty input (e.g., `{ seo: {} }` from form libs)
 		if (!hasAnyField(input)) {
 			return this.get(collection, contentId);
+		}
+
+		if (input.image && isValid(input.image)) {
+			const media = await this.db
+				.selectFrom("media")
+				.select("storage_key")
+				.where("id", "=", input.image)
+				.executeTakeFirst();
+			// Unknown ULIDs may be legacy extensionless storage keys.
+			if (media) {
+				input = { ...input, image: localMediaFileUrl(media.storage_key) };
+			}
 		}
 
 		const now = new Date().toISOString();
