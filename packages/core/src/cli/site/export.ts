@@ -260,6 +260,21 @@ export async function downloadExport(
 		entries.push(...parseIndexChunk(await readFile(partOf(chunk))));
 	}
 
+	// Every record line carries its kind and id, so two record chunks never
+	// share content. A media blob may match a record chunk byte for byte; it
+	// is downloaded once and written under both paths.
+	const recordDigests = new Set<string>();
+	for (const entry of entries) {
+		if (!entry.path.startsWith("records/")) continue;
+		if (recordDigests.has(entry.sha256)) {
+			throw new SiteTransferCliError(
+				"TRANSFER_MANIFEST_INVALID",
+				`Export ${operationId} lists the same record chunk content under more than one path.`,
+				{ path: entry.path },
+			);
+		}
+		recordDigests.add(entry.sha256);
+	}
 	const unique = [...new Map(entries.map((entry) => [entry.sha256, entry])).values()];
 	const total = unique.reduce((sum, entry) => sum + entry.bytes, 0);
 	const progress = createProgressLogger(runtime);

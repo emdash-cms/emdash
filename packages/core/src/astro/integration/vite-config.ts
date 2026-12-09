@@ -11,11 +11,16 @@ import { dirname, isAbsolute, relative, resolve, win32 } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 import type { AstroConfig } from "astro";
-import type { Plugin } from "vite";
+import type { Plugin, Rollup } from "vite";
 
 import { COMMIT, VERSION } from "../../version.js";
 import { shutdownRuntime } from "../runtime-holder.js";
-import { createAdminLocaleResolverPlugin, readAdminLocaleManifest } from "./admin-locales.js";
+import {
+	createAdminDateLocaleSsrPlugin,
+	createAdminLocaleResolverPlugin,
+	readAdminDateLocaleManifest,
+	readAdminLocaleManifest,
+} from "./admin-locales.js";
 import type { EmDashConfig, PluginDescriptor } from "./runtime.js";
 import {
 	VIRTUAL_CONFIG_ID,
@@ -56,6 +61,8 @@ import {
 	RESOLVED_VIRTUAL_ROOMS_ID,
 	VIRTUAL_ROOM_ENGINE_ID,
 	RESOLVED_VIRTUAL_ROOM_ENGINE_ID,
+	VIRTUAL_STOCK_IMAGE_ENDPOINT_ID,
+	RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID,
 	generateSeedModule,
 	generateWaitUntilModule,
 	generateSchedulerModule,
@@ -63,6 +70,7 @@ import {
 	generateRoomEngineModule,
 	generateEnvModule,
 	generateBuildModule,
+	generateStockImageEndpointModule,
 	generateConfigModule,
 	generateDialectModule,
 	generateStorageModule,
@@ -85,6 +93,14 @@ const LOCALE_MESSAGES_RE = /[/\\]([a-z]{2}(?:-[A-Z]{2})?)[/\\]messages\.mjs$/;
 
 export function pathToImportUrl(path: string): string {
 	return pathToFileURL(path, { windows: win32.isAbsolute(path) }).href;
+}
+
+/** The part of `@babel/core` the Lingui macro plugin calls. */
+interface BabelCore {
+	transformAsync(
+		code: string,
+		options: { filename: string; plugins: string[]; parserOpts: { plugins: string[] } },
+	): Promise<{ code?: string | null; map?: Rollup.ExistingRawSourceMap | null } | null>;
 }
 
 /**
@@ -114,10 +130,8 @@ export function linguiMacroPlugin(adminSourcePath: string, adminDistPath: string
 		},
 		async transform(code, id) {
 			if (!id.startsWith(adminSourceVitePath) || !code.includes("@lingui")) return;
-			const { transformAsync } = (await import(
-				pathToImportUrl(babelCorePath)
-			)) as typeof import("@babel/core");
-			const result = await transformAsync(code, {
+			const babel: BabelCore = await import(pathToImportUrl(babelCorePath));
+			const result = await babel.transformAsync(code, {
 				filename: id,
 				plugins: [linguiMacroPluginPath],
 				parserOpts: { plugins: ["jsx", "typescript"] },
@@ -194,7 +208,7 @@ export interface VitePluginOptions {
 /**
  * Creates the EmDash virtual modules Vite plugin.
  */
-export function createVirtualModulesPlugin(options: VitePluginOptions): Plugin {
+export function createVirtualModulesPlugin(options: VitePluginOptions, devServer = false): Plugin {
 	const { serializableConfig, resolvedConfig, pluginDescriptors, astroConfig } = options;
 
 	let viteCommand: "build" | "serve" | undefined;
@@ -291,6 +305,9 @@ export function createVirtualModulesPlugin(options: VitePluginOptions): Plugin {
 			}
 			if (id === VIRTUAL_ROOM_ENGINE_ID) {
 				return RESOLVED_VIRTUAL_ROOM_ENGINE_ID;
+			}
+			if (id === VIRTUAL_STOCK_IMAGE_ENDPOINT_ID) {
+				return RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID;
 			}
 		},
 		load(id: string) {
@@ -395,7 +412,9 @@ export function createVirtualModulesPlugin(options: VitePluginOptions): Plugin {
 			// Generate seed module — embeds user seed or default at build time
 			if (id === RESOLVED_VIRTUAL_SEED_ID) {
 				const projectRoot = fileURLToPath(astroConfig.root);
-				return generateSeedModule(projectRoot, viteCommand === "serve");
+				return generateSeedModule(projectRoot, viteCommand === "serve", (file) =>
+					this.addWatchFile(file),
+				);
 			}
 			// Generate wait-until module — re-exports cloudflare:workers'
 			// waitUntil under the Cloudflare adapter, undefined otherwise.
@@ -414,7 +433,7 @@ export function createVirtualModulesPlugin(options: VitePluginOptions): Plugin {
 				return generateEnvModule(astroConfig.adapter?.name);
 			}
 			if (id === RESOLVED_VIRTUAL_BUILD_ID) {
-				return generateBuildModule(buildTime);
+				return generateBuildModule(buildTime, devServer);
 			}
 			if (id === RESOLVED_VIRTUAL_ROOMS_ID) {
 				const adapterName = astroConfig.adapter?.name;
@@ -430,6 +449,12 @@ export function createVirtualModulesPlugin(options: VitePluginOptions): Plugin {
 			}
 			if (id === RESOLVED_VIRTUAL_ROOM_ENGINE_ID) {
 				return generateRoomEngineModule(resolvedConfig.coEditing === true);
+			}
+			if (id === RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID) {
+				return generateStockImageEndpointModule(
+					astroConfig.image?.endpoint?.entrypoint,
+					viteCommand === "serve",
+				);
 			}
 		},
 	};
@@ -448,13 +473,13 @@ const ADMIN_STYLES_ALIAS = /^@emdash-cms\/admin\/styles\.css/;
 const NODE_NATIVE_EXTERNALS = ["@libsql/kysely-libsql", "pg"];
 
 /**
- * The room engine and the editor schema it builds documents with. They load only when a room
- * first runs, so on Cloudflare the optimizer would discover them mid-session, and the reloads
- * that follow evaluate `@tiptap/pm/tables` twice ("Duplicate use of selection JSON ID cell").
+ * The editor schema that the inline Portable Text editor and the room engine build documents with.
+ * An editor's first visit to a page renders the inline editor, so on Cloudflare the optimizer
+ * would discover these one by one on that request and reload the worker after each, and the
+ * reloads evaluate `@tiptap/pm/tables` twice ("Duplicate use of selection JSON ID cell").
  */
-const ROOM_ENGINE_DEPS = [
-	"emdash > yjs",
-	"emdash > @tiptap/y-tiptap",
+const EDITOR_SCHEMA_DEPS = [
+	"emdash > marked",
 	"emdash > @tiptap/starter-kit",
 	"emdash > @tiptap/extension-code",
 	"emdash > @tiptap/extension-code-block",
@@ -467,14 +492,20 @@ const ROOM_ENGINE_DEPS = [
 	"emdash > @tiptap/pm/state",
 	"emdash > @tiptap/pm/tables",
 	"emdash > @tiptap/pm/transform",
-	"emdash > @emdash-cms/admin > lib0/decoding",
-	"emdash > @emdash-cms/admin > lib0/encoding",
-	"emdash > @emdash-cms/admin > y-protocols/sync",
-	"emdash > @emdash-cms/admin > @tiptap/extension-collaboration",
 	"emdash > @emdash-cms/admin > @tiptap/extension-table",
 	"emdash > @emdash-cms/admin > @tiptap/extension-table-cell",
 	"emdash > @emdash-cms/admin > @tiptap/extension-table-header",
 	"emdash > @emdash-cms/admin > @tiptap/extension-table-row",
+];
+
+/** The room engine, which loads only when a room first runs. */
+const ROOM_ENGINE_DEPS = [
+	"emdash > yjs",
+	"emdash > @tiptap/y-tiptap",
+	"emdash > @emdash-cms/admin > lib0/decoding",
+	"emdash > @emdash-cms/admin > lib0/encoding",
+	"emdash > @emdash-cms/admin > y-protocols/sync",
+	"emdash > @emdash-cms/admin > @tiptap/extension-collaboration",
 ];
 
 /**
@@ -504,7 +535,7 @@ function isCloudflareAdapter(astroConfig: AstroConfig): boolean {
  * imports: any other `cloudflare:` import on a non-Cloudflare adapter should
  * still fail the build instead of failing at runtime.
  */
-const CORE_WORKERS_BUILTINS = new Set(["cloudflare:sockets"]);
+const CORE_WORKERS_BUILTINS = new Set(["cloudflare:sockets", "cloudflare:workers"]);
 
 function createWorkersBuiltinsExternalPlugin(): Plugin {
 	return {
@@ -619,10 +650,11 @@ export function createViteConfig(
 		},
 		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- Monorepo has both vite 6 (docs) and vite 7 (core). tsgo resolves correctly.
 		plugins: [
-			createVirtualModulesPlugin(options),
+			createVirtualModulesPlugin(options, isDev),
 			...(isDev && !cloudflare
 				? [{ name: "emdash-runtime-shutdown", apply: "serve", closeBundle: shutdownRuntime }]
 				: []),
+			createAdminDateLocaleSsrPlugin({ adminDistPath, adminSourcePath }),
 			// Must precede the Lingui macro plugin, which redirects source
 			// catalog imports to dist/ in dev.
 			...(adminLocales
@@ -632,6 +664,7 @@ export function createViteConfig(
 							adminSourcePath,
 							locales: adminLocales,
 							manifest: readAdminLocaleManifest(adminDistPath),
+							dateLocales: readAdminDateLocaleManifest(adminDistPath),
 						}),
 					]
 				: []),
@@ -693,13 +726,14 @@ export function createViteConfig(
 							"emdash > mime/lite",
 							"emdash > modern-tar",
 							"emdash > sanitize-html",
+							"emdash > htmlparser2",
 							"emdash > @tiptap/core",
 							"emdash > ulidx",
 							"emdash > upng-js",
 							"emdash > astro-portabletext",
 							"emdash > sax",
 							// Deeper transitive deps
-							"emdash > sanitize-html > parse5",
+							"emdash > @emdash-cms/gutenberg-to-portable-text > parse5",
 							"emdash > @emdash-cms/gutenberg-to-portable-text > @wordpress/block-serialization-default-parser",
 							"emdash > @emdash-cms/auth > @oslojs/crypto/ecdsa",
 							"emdash > @emdash-cms/auth > @oslojs/crypto/sha2",
@@ -769,6 +803,7 @@ export function createViteConfig(
 							// Only imported by the /_image route, so the first image
 							// request would otherwise discover it.
 							"@astrojs/cloudflare/image-transform-endpoint",
+							...EDITOR_SCHEMA_DEPS,
 							...(options.resolvedConfig.coEditing ? ROOM_ENGINE_DEPS : []),
 						],
 					},

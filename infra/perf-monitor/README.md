@@ -46,7 +46,9 @@ pnpm trigger -- --store --note "pre-cold-start-fix baseline"
 pnpm trigger -- --store --sha 1a2b3c4 --pr 532 --note "PR #532 preview"
 ```
 
-Auth is handled by a Cloudflare Access policy on `POST /api/trigger`
+Auth is handled by a Cloudflare Access application covering `POST /api/trigger`. The coordinator also verifies the Access token itself, using the team domain (`ACCESS_TEAM_DOMAIN`) and the application's AUD tag (`ACCESS_AUD`) set as `vars` in `wrangler.jsonc`. If the Access application is replaced, update `ACCESS_AUD` there.
+
+While either value is unset, `POST /api/trigger` returns 503 and runs nothing.
 
 ## First-time setup
 
@@ -72,11 +74,13 @@ pnpm deploy
 # Events: build.succeeded (at minimum)
 # Queue: emdash-perf-deploy-events
 
-# 5. (Optional, to enable manual triggers) Add a Cloudflare Access policy
-# on POST /api/trigger. See "Access setup" above.
+# 5. (To enable manual triggers) Add a Cloudflare Access application
+# covering POST /api/trigger and set ACCESS_TEAM_DOMAIN and ACCESS_AUD
+# in wrangler.jsonc vars.
+# See "Manual triggers" above.
 ```
 
-No secrets required. PR lookup hits the public GitHub API unauthenticated
+No other secrets required. PR lookup hits the public GitHub API unauthenticated
 (60 req/hr limit, plenty for one lookup per deploy).
 
 ## Deploy order
@@ -91,13 +95,7 @@ pnpm dev  # Vite dev server, all 5 Workers via Miniflare
 
 Open `http://localhost:5173` for the dashboard. API is at `/api/*`. Queue events can't be exercised locally without manual message publishing -- rely on the live environment or the next cron tick to verify the measurement path.
 
-Local manual trigger (no Access locally):
-
-```bash
-curl -sS -X POST http://localhost:5173/api/trigger \
-  -H 'content-type: application/json' \
-  -d '{"note":"local test"}'
-```
+`POST /api/trigger` needs an Access token, so it is not available under `pnpm dev`. Run `pnpm test` to exercise its request handling.
 
 ## Endpoints
 
@@ -110,7 +108,7 @@ curl -sS -X POST http://localhost:5173/api/trigger \
 | `/api/chart`   | GET    | none      | Time series for charting (with PR markers)        |
 | `/api/trigger` | POST   | CF Access | Run an ad-hoc measurement, tagged `source=manual` |
 
-All GET endpoints are read-only. `POST /api/trigger` is the only state-changing endpoint and is expected to be protected by a Cloudflare Access policy at the edge.
+All GET endpoints are read-only. `POST /api/trigger` is the only state-changing endpoint; it is protected by Cloudflare Access at the edge and verifies the Access token in the Worker.
 
 ## Schema changes
 
