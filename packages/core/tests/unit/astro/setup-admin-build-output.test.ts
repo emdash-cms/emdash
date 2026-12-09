@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 // What `astro build` generates, whatever NODE_ENV the build process had.
-vi.mock("virtual:emdash/build", () => ({ buildTime: 0, devServer: false }));
+vi.mock("virtual:emdash/build", () => ({ devServer: false }));
 
 import * as setupAdminVerify from "../../../src/astro/routes/api/setup/admin-verify.js";
 import * as setupAdmin from "../../../src/astro/routes/api/setup/admin.js";

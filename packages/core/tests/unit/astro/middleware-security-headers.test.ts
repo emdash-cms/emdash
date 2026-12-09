@@ -96,11 +96,11 @@ vi.mock(
 
 const buildModule = vi.hoisted(() => ({ devServer: true }));
 vi.mock("virtual:emdash/build", () => ({
-	buildTime: 0,
 	get devServer() {
 		return buildModule.devServer;
 	},
 }));
+vi.mock("virtual:emdash/build-time", () => ({ buildTime: 0 }));
 vi.mock("virtual:emdash/media-providers", () => ({ mediaProviders: [] }), { virtual: true });
 vi.mock("virtual:emdash/plugins", () => ({ plugins: [] }), { virtual: true });
 vi.mock(
