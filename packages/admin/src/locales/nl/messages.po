@@ -12087,11 +12087,6 @@ msgstr "Nu publiceren?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Content publiceren, depubliceren, inplannen en de planning ervan annuleren"
 
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
-msgid "visualEditing.published"
-msgstr "Gepubliceerd"
-
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12103,6 +12098,11 @@ msgstr "Gepubliceerd"
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1992
 msgid "Published"
+msgstr "Gepubliceerd"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:91
+msgid "visualEditing.published"
 msgstr "Gepubliceerd"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
