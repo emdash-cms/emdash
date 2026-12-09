@@ -76,11 +76,14 @@ await test("flags role-level comparisons, arithmetic and requireRole calls", () 
 		"	const next = user.role + 10;",
 		"	requireRole(extra, Role.ADMIN);",
 		"	server.requireRole(extra, Role.ADMIN);",
+		"	if ((user?.role ?? 0) >= ROLE_ADMIN) return 8;",
+		"	if (level >= EDITORIAL_COMMENT_MIN_ROLE) return 9;",
+		"	if ((ok ? user.role : 0) > 20) return 10;",
 		"	return next;",
 		"}",
 	].join("\n");
 
-	assert.deepEqual(lines(lint(source)), [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+	assert.deepEqual(lines(lint(source)), [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]);
 });
 
 await test("leaves equality checks and unrelated comparisons alone", () => {

@@ -138,7 +138,7 @@ export interface PermissionResource {
  * Check if an actor has a specific permission
  */
 export function hasPermission(
-	actor: Omit<Actor, "id"> | null | undefined,
+	actor: (Partial<Actor> & Pick<Actor, "role">) | null | undefined,
 	permission: Permission,
 	_resource?: PermissionResource,
 ): boolean {

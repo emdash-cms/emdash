@@ -18,10 +18,17 @@ const RBAC_FILE = "packages/auth/src/rbac.ts";
  */
 const EXISTING_ROLE_COMPARISONS = new Map([
 	["packages/admin/src/components/AdminCommandPalette.tsx", 1],
-	["packages/admin/src/components/ContentSettingsPanel.tsx", 2],
-	["packages/admin/src/components/MediaLibrary.tsx", 2],
-	["packages/admin/src/components/MediaPickerModal.tsx", 2],
+	["packages/admin/src/components/ContentEditor.tsx", 1],
+	["packages/admin/src/components/ContentSettingsPanel.tsx", 4],
+	["packages/admin/src/components/CoreUpdateBanner.tsx", 1],
+	["packages/admin/src/components/Dashboard.tsx", 5],
+	["packages/admin/src/components/Header.tsx", 1],
+	["packages/admin/src/components/MediaLibrary.tsx", 4],
+	["packages/admin/src/components/MediaPickerModal.tsx", 3],
+	["packages/admin/src/components/PluginManager.tsx", 1],
+	["packages/admin/src/components/RegistryPluginDetail.tsx", 1],
 	["packages/admin/src/components/RequireAdmin.tsx", 1],
+	["packages/admin/src/components/Settings.tsx", 1],
 	["packages/admin/src/components/Shell.tsx", 1],
 	["packages/admin/src/components/Sidebar.tsx", 2],
 	["packages/admin/src/components/WelcomeModal.tsx", 9],
@@ -29,11 +36,12 @@ const EXISTING_ROLE_COMPARISONS = new Map([
 	["packages/admin/src/components/settings/GeneralSettings.tsx", 1],
 	["packages/admin/src/components/settings/MediaUsageSettings.tsx", 1],
 	["packages/admin/src/components/settings/TransferSettings.tsx", 1],
+	["packages/admin/src/components/settings/useAllowedDomainsRolesConfig.ts", 1],
 	["packages/admin/src/lib/content-editor-panels.tsx", 1],
 	["packages/admin/src/lib/content-list-columns.tsx", 1],
 	["packages/admin/src/lib/content-permissions.ts", 1],
 	["packages/admin/src/lib/editor-sections.ts", 2],
-	["packages/admin/src/router.tsx", 5],
+	["packages/admin/src/router.tsx", 9],
 	["packages/admin/src/routes/byline-schema.tsx", 2],
 	["packages/admin/src/routes/bylines.tsx", 1],
 	["packages/admin/src/routes/users.tsx", 1],
@@ -53,10 +61,12 @@ const EXISTING_ROLE_COMPARISONS = new Map([
 	["packages/core/src/astro/routes/api/auth/invite/index.ts", 1],
 	["packages/core/src/editorial/mentions.ts", 1],
 	["packages/core/src/mcp/server.ts", 55],
+	["packages/plugins/forms/src/handlers/forms.ts", 1],
+	["packages/plugins/forms/src/handlers/submissions.ts", 2],
 ]);
 
 const COMPARISON_OPERATORS = new Set(["<", "<=", ">", ">=", "+", "-", "*", "/", "%"]);
-const ROLE_NAME = /^role$|Role$|^role[A-Z]|RoleLevel/;
+const ROLE_NAME = /^role$|Role$|^role[A-Z]|RoleLevel|(^|_)ROLE(_|$)/;
 const TS_WRAPPERS = new Set([
 	"TSAsExpression",
 	"TSNonNullExpression",
@@ -80,11 +90,18 @@ function propertyName(node) {
 
 /**
  * Whether `node` reads a role level by name: `role`, `minRole`, `user.role`,
- * `Role.EDITOR`, or a `Permissions[...]` lookup.
+ * `ROLE_ADMIN`, `Role.EDITOR`, or a `Permissions[...]` lookup, including as
+ * either side of `??`, `||` or `&&` and either branch of a conditional.
  */
 function isRoleLevel(node) {
 	const target = unwrap(node);
 	if (!target) return false;
+	if (target.type === "LogicalExpression") {
+		return isRoleLevel(target.left) || isRoleLevel(target.right);
+	}
+	if (target.type === "ConditionalExpression") {
+		return isRoleLevel(target.consequent) || isRoleLevel(target.alternate);
+	}
 	if (target.type === "Identifier") return ROLE_NAME.test(target.name);
 	if (target.type === "MemberExpression") {
 		const object = unwrap(target.object);
