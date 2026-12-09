@@ -277,10 +277,14 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareImagesConfig> 
 			const apiBase = getApiBase();
 			const headers = getHeaders();
 
-			const response = await hostFetch(String(apiPath`${apiBase}/${pathSegments(id)}`), CLOUDFLARE_API, {
-				method: "DELETE",
-				headers,
-			});
+			const response = await hostFetch(
+				String(apiPath`${apiBase}/${pathSegments(id)}`),
+				CLOUDFLARE_API,
+				{
+					method: "DELETE",
+					headers,
+				},
+			);
 
 			if (!response.ok && response.status !== 404) {
 				throw new Error(`Cloudflare Images delete failed: ${response.status}`);

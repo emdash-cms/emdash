@@ -4,4 +4,4 @@
  */
 export { createFetchHostTransport, setDefaultHostTransport } from "./transport.js";
 export type { HostTransport, HostTransportRequest, HostTransportResult } from "./transport.js";
-export { setDefaultDnsResolver } from "./validate.js";
+export { setDefaultDnsResolver, setSystemDnsResolver } from "./validate.js";

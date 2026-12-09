@@ -74,7 +74,6 @@ These still make requests their own way:
 
 - The Link Preview, Mastodon and Gist embeds, whose embed libraries call `fetch` themselves.
 - GitHub, Google and Microsoft sign-in in `@emdash-cms/auth`, including Microsoft's signing-key download.
-- The Cloudflare sandbox plugin bridge.
 
 #### Package requirements
 

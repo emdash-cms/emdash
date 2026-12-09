@@ -216,7 +216,7 @@ export type HostClass =
 	| "wildcard-dns"
 	| "hostname";
 
-export function stripTrailingDots(value: string): string {
+function stripTrailingDots(value: string): string {
 	let end = value.length;
 	while (end > 0 && value.charCodeAt(end - 1) === 46) end--;
 	return end === value.length ? value : value.slice(0, end);

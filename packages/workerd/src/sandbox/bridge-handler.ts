@@ -113,7 +113,7 @@ export interface BridgeHandlerOptions {
 	commentModerate?: () => SandboxCommentModerateCallback | null;
 	cronReschedule?: () => void;
 	now?: () => Date;
-	httpFetch?: typeof fetch;
+	httpFetch?: typeof globalThis.fetch;
 	/** Storage for media uploads. Optional; media/upload throws if not provided. */
 	storage?: BridgeStorage | null;
 }

@@ -378,14 +378,9 @@
 				// sign-in provider's fixed token, userinfo, and GitHub email endpoints.
 				"packages/auth/src/oauth/consumer.ts",
 				"packages/auth/src/oauth/providers/github.ts",
-				// Being removed: plugin bridge requests move to core's plugin HTTP access.
-				// Until then these keep their own address checks and use the runtime's fetch.
-				"packages/cloudflare/src/sandbox/bridge.ts",
-				"packages/cloudflare/src/sandbox/bridge-http.ts",
 				// Calls the workerd child processes this runner started on 127.0.0.1, and
 				// a `typeof fetch` option type.
-				"packages/workerd/src/sandbox/runner.ts",
-				"packages/workerd/src/sandbox/bridge-handler.ts"
+				"packages/workerd/src/sandbox/runner.ts"
 			],
 			"rules": {
 				"no-restricted-globals": "off",

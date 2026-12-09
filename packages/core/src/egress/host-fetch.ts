@@ -14,7 +14,7 @@
  * that applies, as for Workers.
  */
 
-import { isLoopbackHost, stripTrailingDots } from "./address.js";
+import { isLoopbackHost } from "./address.js";
 import {
 	createFetchHostTransport,
 	type FetchPassthroughInit,
@@ -75,24 +75,6 @@ export function configuredOrigin(...urls: Array<string | URL>): ConfiguredOrigin
 /** Allow URLs an operator-configured rule accepts, such as image remote patterns. */
 export function configuredUrls(allows: (url: URL) => boolean): ConfiguredOriginPolicy {
 	return { kind: "configured-origin", allows };
-}
-
-/**
- * Check if a hostname matches any pattern in a plugin's allowed hosts.
- * Patterns: "*" matches all, "*.example.com" matches subdomains AND bare "example.com",
- * "api.example.com" matches exactly.
- */
-export function isHostAllowed(host: string, allowedHosts: readonly string[]): boolean {
-	const normalizedHost = stripTrailingDots(host.toLowerCase());
-	return allowedHosts.some((pattern) => {
-		const normalizedPattern = stripTrailingDots(pattern.toLowerCase());
-		if (normalizedPattern === "*") return true;
-		if (normalizedPattern.startsWith("*.")) {
-			const suffix = normalizedPattern.slice(1);
-			return normalizedHost.endsWith(suffix) || normalizedHost === normalizedPattern.slice(2);
-		}
-		return normalizedHost === normalizedPattern;
-	});
 }
 
 const DEV_SERVER = Symbol.for("emdash.egress.devServer");
@@ -510,7 +492,8 @@ export function createGuardedFetch(
 			url = input;
 			options = {};
 		}
-		const { window: _window, ...merged } = { ...options, ...init };
-		return hostFetch(url, policy, { ...defaults, ...merged });
+		const merged: HostFetchOptions = { ...defaults, ...options, ...init };
+		Reflect.deleteProperty(merged, "window");
+		return hostFetch(url, policy, merged);
 	};
 }

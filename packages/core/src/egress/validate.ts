@@ -66,11 +66,19 @@ export function validateExternalUrl(url: string | URL): URL {
 export type DnsResolver = (hostname: string) => Promise<string[]>;
 
 let defaultResolver: DnsResolver | null = null;
+let systemResolverOverride: DnsResolver | null = null;
 
 /** Override the default DNS resolver. Returns the previous value. */
 export function setDefaultDnsResolver(resolver: DnsResolver | null): DnsResolver | null {
 	const previous = defaultResolver;
 	defaultResolver = resolver;
+	return previous;
+}
+
+/** Override only the resolver for `dns: "system"` policies. Returns the previous value. */
+export function setSystemDnsResolver(resolver: DnsResolver | null): DnsResolver | null {
+	const previous = systemResolverOverride;
+	systemResolverOverride = resolver;
 	return previous;
 }
 
@@ -192,7 +200,9 @@ export const systemDnsResolver: DnsResolver = async (hostname) => {
 function selectResolver(options?: { resolver?: DnsResolver; dns?: DnsSource }): DnsResolver {
 	if (options?.resolver) return options.resolver;
 	if (defaultResolver) return defaultResolver;
-	if (options?.dns === "system" && !isCloudflareWorkersRuntime()) return systemDnsResolver;
+	if (options?.dns === "system" && !isCloudflareWorkersRuntime()) {
+		return systemResolverOverride ?? systemDnsResolver;
+	}
 	return cloudflareDohResolver;
 }
 

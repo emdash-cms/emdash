@@ -212,19 +212,23 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 			// For large files, this would need to be enhanced with tus
 
 			// First, create a direct upload URL
-			const createResponse = await hostFetch(String(upstreamPath`${apiBase}/direct_upload`), CLOUDFLARE_API, {
-				method: "POST",
-				headers: {
-					...headers,
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify({
-					maxDurationSeconds: 3600, // 1 hour max
-					meta: {
-						name: input.filename,
+			const createResponse = await hostFetch(
+				String(upstreamPath`${apiBase}/direct_upload`),
+				CLOUDFLARE_API,
+				{
+					method: "POST",
+					headers: {
+						...headers,
+						"Content-Type": "application/json",
 					},
-				}),
-			});
+					body: JSON.stringify({
+						maxDurationSeconds: 3600, // 1 hour max
+						meta: {
+							name: input.filename,
+						},
+					}),
+				},
+			);
 
 			if (!createResponse.ok) {
 				const error = await createResponse.text();
@@ -264,7 +268,11 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 			for (let i = 0; i < 10; i++) {
 				await new Promise((resolve) => setTimeout(resolve, 1000));
 
-				const checkResponse = await hostFetch(String(upstreamPath`${apiBase}/${videoId}`), CLOUDFLARE_API, { headers });
+				const checkResponse = await hostFetch(
+					String(upstreamPath`${apiBase}/${videoId}`),
+					CLOUDFLARE_API,
+					{ headers },
+				);
 				if (checkResponse.ok) {
 					const checkData: CloudflareStreamResponse = await checkResponse.json();
 					if (checkData.success && checkData.result.status?.state !== "queued") {
