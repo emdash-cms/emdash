@@ -70,8 +70,9 @@ export const POST: APIRoute = async ({ request, locals, cache }) => {
 				},
 			},
 		});
-		// The transport answers a body it could not read as a JSON parse error.
-		if (bounded.exceeded()) {
+		// The transport answers a body it could not read as a JSON parse error;
+		// its Accept and Content-Type refusals come before any read.
+		if (bounded.exceeded() && response.status === 400) {
 			await response.body?.cancel().catch(() => {});
 			await server.close().catch(() => {});
 			return new Response(

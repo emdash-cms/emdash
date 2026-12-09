@@ -524,6 +524,32 @@ describe("API routes read request bodies within a budget", () => {
 			expect(body.pulled()).toBeLessThanOrEqual(2 * CHUNK);
 		});
 
+		for (const { name, headers, status } of [
+			{
+				name: "Accept",
+				headers: { "Content-Type": "application/json", Accept: "application/json" },
+				status: 406,
+			},
+			{
+				name: "Content-Type",
+				headers: { "Content-Type": "text/plain", Accept: "application/json, text/event-stream" },
+				status: 415,
+			},
+		]) {
+			it(`MCP keeps its ${name} refusal when the declared length is over budget`, async () => {
+				const response = await (
+					await route("mcp.ts", "POST")
+				)(
+					routeContext("mcp", "POST", endlessBody().stream, {
+						...headers,
+						"Content-Length": String(1024 * 1024 * 1024),
+					}),
+				);
+
+				expect(response.status).toBe(status);
+			});
+		}
+
 		it("the OAuth token endpoint answers with an OAuth error", async () => {
 			const response = await (
 				await route("oauth/token.ts", "POST")
