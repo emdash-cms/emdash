@@ -1,12 +1,12 @@
 /**
- * Lint rule that keeps role-level comparisons inside `packages/auth/src/rbac.ts`,
- * loaded by oxlint as a JS plugin (`.oxlintrc.json`).
+ * Lint rule that keeps role-level comparisons inside `packages/auth/src/rbac.ts`.
+ * Part of the `emdash` oxlint plugin in `scripts/lint/emdash-plugin.mjs`.
  */
 
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 
 const RBAC_FILE = "packages/auth/src/rbac.ts";
 
@@ -114,7 +114,7 @@ function isRequireRoleCall(node) {
  * The rule recognises a role level by name, so it does not see a level bound
  * to an unrelated name (`const level = user.role`). Review those by hand.
  */
-const noRoleComparison = {
+export default {
 	meta: {
 		type: "problem",
 		docs: {
@@ -127,7 +127,7 @@ const noRoleComparison = {
 			requireRole:
 				"Don't call requireRole(). Check a permission with hasPermission(), canActOnOwn() or requirePerm().",
 			stale:
-				"This file now holds {{found}} role comparisons. Lower its count in scripts/lint/role-comparison-plugin.mjs from {{allowed}} to {{found}}.",
+				"This file now holds {{found}} role comparisons. Lower its count in scripts/lint/rules/no-role-comparison.mjs from {{allowed}} to {{found}}.",
 		},
 		schema: [
 			{
@@ -169,12 +169,5 @@ const noRoleComparison = {
 				}
 			},
 		};
-	},
-};
-
-export default {
-	meta: { name: "emdash-rbac" },
-	rules: {
-		"no-role-comparison": noRoleComparison,
 	},
 };

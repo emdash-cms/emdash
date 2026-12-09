@@ -1,7 +1,7 @@
 {
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
 	"plugins": ["typescript", "import", "unicorn", "promise"],
-	"jsPlugins": ["@e18e/eslint-plugin", "./scripts/lint/role-comparison-plugin.mjs"],
+	"jsPlugins": ["@e18e/eslint-plugin", "./scripts/lint/emdash-plugin.mjs"],
 	"categories": {
 		"correctness": "error",
 		"suspicious": "warn",
@@ -67,13 +67,6 @@
 	},
 	"overrides": [
 		{
-			"files": ["packages/*/src/**/*.{ts,mts,tsx}", "packages/plugins/*/src/**/*.{ts,mts,tsx}"],
-			"excludeFiles": ["**/*.test.ts", "**/*.test.tsx"],
-			"rules": {
-				"emdash-rbac/no-role-comparison": "error"
-			}
-		},
-		{
 			"files": [
 				"**/*.test.ts",
 				"**/*.test.tsx",
@@ -130,6 +123,13 @@
 			],
 			"rules": {
 				"typescript/no-unsafe-type-assertion": "off"
+			}
+		},
+		{
+			"files": ["packages/*/src/**/*.{ts,mts,tsx}", "packages/plugins/*/src/**/*.{ts,mts,tsx}"],
+			"excludeFiles": ["**/*.test.ts", "**/*.test.tsx"],
+			"rules": {
+				"emdash/no-role-comparison": "error"
 			}
 		}
 	],

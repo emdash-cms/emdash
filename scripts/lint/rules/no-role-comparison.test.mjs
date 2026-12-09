@@ -5,13 +5,13 @@ import { dirname, join, relative, resolve } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const OXLINT = join(REPO_ROOT, "node_modules/.bin/oxlint");
-const PLUGIN = join(REPO_ROOT, "scripts/lint/role-comparison-plugin.mjs");
+const PLUGIN = join(REPO_ROOT, "scripts/lint/emdash-plugin.mjs");
 const FLAGGED = /route\.ts:(\d+):\d+: (.*)$/gm;
 
 /**
- * Lints `source` with only `emdash-rbac/no-role-comparison` on and returns the
+ * Lints `source` with only `emdash/no-role-comparison` on and returns the
  * flagged lines with their messages. `existing` gives the file's allowed count.
  * The file is written inside the repository so the rule sees a stable relative
  * path.
@@ -28,7 +28,7 @@ function lint(source, { existing } = {}) {
 			JSON.stringify({
 				jsPlugins: [PLUGIN],
 				categories: { correctness: "off", suspicious: "off", perf: "off" },
-				rules: { "emdash-rbac/no-role-comparison": ["error", options] },
+				rules: { "emdash/no-role-comparison": ["error", options] },
 			}),
 		);
 		writeFileSync(file, source);
