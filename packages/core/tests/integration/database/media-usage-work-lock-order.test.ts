@@ -3,10 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ContentRepository } from "../../../src/database/repositories/content.js";
 import { MediaUsageWorkRepository } from "../../../src/database/repositories/media-usage-work.js";
+import { MediaUsageRepository } from "../../../src/database/repositories/media-usage.js";
 import {
 	activateMediaUsageCapture,
 	continueMediaUsageActivation,
 } from "../../../src/media/usage/activation.js";
+import { repairContentMediaUsageCollection } from "../../../src/media/usage/content-repair.js";
 import { processMediaUsageWorkAfterWrite } from "../../../src/media/usage/work-processor.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import {
@@ -81,4 +83,41 @@ describe.skipIf(!hasPgTestDatabase)("media usage work processing alongside a con
 		);
 		await expect(processing).resolves.toEqual(expect.objectContaining({ outcome: "completed" }));
 	});
+
+	it("lets a save during a collection repair finish without waiting for the lock timeout", async () => {
+		const repo = new ContentRepository(ctx.db);
+		const entry = await repo.create({ type: "posts", data: { title: "First" }, slug: "first" });
+		await processMediaUsageWorkAfterWrite(ctx.db, "posts", entry.id);
+
+		let resume!: () => void;
+		const resumed = new Promise<void>((resolve) => {
+			resume = resolve;
+		});
+		let paused!: () => void;
+		const pausedInside = new Promise<void>((resolve) => {
+			paused = resolve;
+		});
+		const beginRepair = MediaUsageRepository.prototype.beginIndexStatusRepairAtCurrentEpoch;
+		vi.spyOn(
+			MediaUsageRepository.prototype,
+			"beginIndexStatusRepairAtCurrentEpoch",
+		).mockImplementation(async function (this: MediaUsageRepository, ...args) {
+			const run = await beginRepair.apply(this, args);
+			paused();
+			await resumed;
+			return run;
+		});
+
+		const repair = repairContentMediaUsageCollection(ctx.db, { collectionSlug: "posts" });
+		await pausedInside;
+		await repo.update("posts", entry.id, { data: { title: "Second" } });
+		const processing = processMediaUsageWorkAfterWrite(ctx.db, "posts", entry.id);
+		await new Promise((resolve) => setTimeout(resolve, 200));
+		resume();
+
+		const startedAt = Date.now();
+		await repair;
+		await expect(processing).resolves.toEqual(expect.objectContaining({ outcome: "completed" }));
+		expect(Date.now() - startedAt).toBeLessThan(10_000);
+	}, 90_000);
 });
