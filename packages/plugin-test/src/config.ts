@@ -21,8 +21,7 @@ const runtimeVirtualModules: Record<string, string> = {
 	"virtual:emdash/rooms": "export const createRoomHost = null;",
 	"virtual:emdash/config": "export default {};",
 	"virtual:emdash/env": "export const env = undefined;",
-	"virtual:emdash/build":
-		'export const devServer = false;\nexport { buildTime } from "virtual:emdash/build-time";',
+	"virtual:emdash/build": "export const devServer = false;",
 	"virtual:emdash/build-time": "export const buildTime = 0;",
 	"virtual:emdash/object-cache": "export const createObjectCacheBackend = null;",
 };

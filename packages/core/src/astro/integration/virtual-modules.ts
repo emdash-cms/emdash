@@ -542,13 +542,9 @@ export function generateEnvModule(adapterName: string | undefined): string {
  * `astro dev`. `import.meta.env.DEV` cannot answer that: Vite derives it from
  * the build process's `NODE_ENV`, so `NODE_ENV=test astro build` emits
  * deployable output in which it is still `true`.
- *
- * `buildTime` is re-exported from `virtual:emdash/build-time` for compatibility
- * with callers importing from `virtual:emdash/build`, while keeping the
- * per-build timestamp in its own module graph node.
  */
 export function generateBuildModule(devServer: boolean): string {
-	return `export const devServer = ${devServer};\nexport { buildTime } from ${JSON.stringify(VIRTUAL_BUILD_TIME_ID)};`;
+	return `export const devServer = ${devServer};`;
 }
 
 /**

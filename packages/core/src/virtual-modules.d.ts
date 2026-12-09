@@ -220,13 +220,6 @@ declare module "virtual:emdash/build" {
 	 * build made with `NODE_ENV` set to anything but `production`.
 	 */
 	export const devServer: boolean;
-	/**
-	 * Re-exported from `virtual:emdash/build-time` for compatibility.
-	 * Prefer importing `buildTime` directly from `virtual:emdash/build-time`
-	 * so modules that only read `devServer` stay independent of per-build
-	 * timestamp changes.
-	 */
-	export const buildTime: number;
 }
 
 declare module "virtual:emdash/build-time" {

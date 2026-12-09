@@ -257,9 +257,7 @@ describe("createVirtualModulesPlugin scheduler wiring", () => {
 		expect(Number(/buildTime = (\d+)/.exec(first)?.[1])).toBeGreaterThan(0);
 
 		const buildModule = callHook<string>(plugin.load, RESOLVED_VIRTUAL_BUILD_ID);
-		expect(buildModule).toBe(
-			'export const devServer = false;\nexport { buildTime } from "virtual:emdash/build-time";',
-		);
+		expect(buildModule).toBe("export const devServer = false;");
 	});
 
 	it("marks the build module as `devServer` from the Astro command, whatever Vite resolves", () => {
