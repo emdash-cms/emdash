@@ -272,6 +272,14 @@
     "./internal/api-path": {
       "types": "./dist/utils/api-path.d.mts",
       "default": "./dist/utils/api-path.mjs"
+    },
+    "./internal/egress": {
+      "types": "./dist/egress/index.d.mts",
+      "default": "./dist/egress/index.mjs"
+    },
+    "./internal/egress/testing": {
+      "types": "./dist/egress/testing.d.mts",
+      "default": "./dist/egress/testing.mjs"
     }
   },
   "imports": {

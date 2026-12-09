@@ -32,6 +32,14 @@ const DIRECT_BODY_READ_ALLOWED = new Map([
 		"packages/workerd/src/sandbox/bridge-handler.ts",
 		"bridge calls from a sandboxed plugin; the production backing service checks the plugin's token and caps the body before calling it, and only the dev runner's in-process path reads it uncapped",
 	],
+	[
+		"packages/core/src/egress/host-fetch.ts",
+		"builds outgoing requests; the bodies it reads are ones the server is sending",
+	],
+	[
+		"packages/core/src/egress/node-transport.ts",
+		"builds outgoing requests; the bodies it reads are ones the server is sending",
+	],
 ]);
 
 function unwrap(node) {

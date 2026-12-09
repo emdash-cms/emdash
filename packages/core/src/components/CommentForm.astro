@@ -207,6 +207,7 @@ const endpoint = tryPath(() => apiPath`/_emdash/api/comments/${collection}/${con
 		}
 
 		try {
+			// oxlint-disable-next-line no-restricted-globals -- runs in the browser
 			const res = await fetch(endpoint, {
 				method: "POST",
 				headers: {

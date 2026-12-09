@@ -7,6 +7,7 @@
 
 import { env } from "cloudflare:workers";
 import { tryPath, upstreamPath, withQuery, type ApiPath } from "emdash/internal/api-path";
+import { configuredOrigin, hostFetch, publicHosts } from "emdash/internal/egress";
 import type {
 	MediaProvider,
 	MediaListOptions,
@@ -17,6 +18,10 @@ import type {
 } from "emdash/media";
 
 import type { CloudflareStreamConfig } from "./stream.js";
+
+const CLOUDFLARE_API = configuredOrigin("https://api.cloudflare.com");
+/** Direct-upload URLs come from the Stream API response. */
+const UPLOAD_HOSTS = publicHosts({ dns: "system" });
 
 /** Safely extract a string from an unknown value */
 function toString(value: unknown): string | undefined {
@@ -120,7 +125,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 			}
 
 			const url = String(withQuery(apiBase, params));
-			const response = await fetch(url, { headers });
+			const response = await hostFetch(url, CLOUDFLARE_API, { headers });
 
 			if (!response.ok) {
 				throw new Error(`Cloudflare Stream API error: ${response.status}`);
@@ -164,7 +169,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 
 		async get(id: string) {
 			const url = String(upstreamPath`${apiBase}/${id}`);
-			const response = await fetch(url, { headers });
+			const response = await hostFetch(url, CLOUDFLARE_API, { headers });
 
 			if (!response.ok) {
 				if (response.status === 404) return null;
@@ -207,19 +212,23 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 			// For large files, this would need to be enhanced with tus
 
 			// First, create a direct upload URL
-			const createResponse = await fetch(String(upstreamPath`${apiBase}/direct_upload`), {
-				method: "POST",
-				headers: {
-					...headers,
-					"Content-Type": "application/json",
-				},
-				body: JSON.stringify({
-					maxDurationSeconds: 3600, // 1 hour max
-					meta: {
-						name: input.filename,
+			const createResponse = await hostFetch(
+				String(upstreamPath`${apiBase}/direct_upload`),
+				CLOUDFLARE_API,
+				{
+					method: "POST",
+					headers: {
+						...headers,
+						"Content-Type": "application/json",
 					},
-				}),
-			});
+					body: JSON.stringify({
+						maxDurationSeconds: 3600, // 1 hour max
+						meta: {
+							name: input.filename,
+						},
+					}),
+				},
+			);
 
 			if (!createResponse.ok) {
 				const error = await createResponse.text();
@@ -239,7 +248,8 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 			const formData = new FormData();
 			formData.append("file", input.file, input.filename);
 
-			const uploadResponse = await fetch(uploadUrl, {
+			const uploadResponse = await hostFetch(uploadUrl, UPLOAD_HOSTS, {
+				timeoutMs: null,
 				method: "POST",
 				body: formData,
 			});
@@ -258,7 +268,11 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 			for (let i = 0; i < 10; i++) {
 				await new Promise((resolve) => setTimeout(resolve, 1000));
 
-				const checkResponse = await fetch(String(upstreamPath`${apiBase}/${videoId}`), { headers });
+				const checkResponse = await hostFetch(
+					String(upstreamPath`${apiBase}/${videoId}`),
+					CLOUDFLARE_API,
+					{ headers },
+				);
 				if (checkResponse.ok) {
 					const checkData: CloudflareStreamResponse = await checkResponse.json();
 					if (checkData.success && checkData.result.status?.state !== "queued") {
@@ -298,7 +312,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 		},
 
 		async delete(id: string) {
-			const response = await fetch(String(upstreamPath`${apiBase}/${id}`), {
+			const response = await hostFetch(String(upstreamPath`${apiBase}/${id}`), CLOUDFLARE_API, {
 				method: "DELETE",
 				headers,
 			});

@@ -56,8 +56,8 @@ export interface PluginOperationHost {
 	mediaStorage: PluginMediaStorage | null;
 	/** Error message when an upload finds no media storage. */
 	missingMediaStorageMessage: string;
-	/** The outbound HTTP transport; `undefined` uses `globalThis.fetch`. Throws when it is unavailable. */
-	httpFetch?: () => typeof fetch | undefined;
+	/** The outbound HTTP transport; `undefined` uses plugin HTTP access's address-checked transport. Throws when it is unavailable. */
+	httpFetch?: () => typeof globalThis.fetch | undefined;
 	/** Sends the message; resolves `false` when no email provider is configured. */
 	sendEmail: (message: SandboxEmailMessage, pluginId: string) => Promise<boolean>;
 	cronReschedule?: () => void;

@@ -19,6 +19,7 @@ import { GET as replacedGET, localImagesFromDisk } from "virtual:emdash/stock-im
 
 import { getConfiguredOrigin } from "../api/public-url.js";
 import { DEFAULT_MAX_UPLOAD_SIZE } from "../api/schemas/media.js";
+import { configuredUrls, hostFetch } from "../egress/host-fetch.js";
 import {
 	cacheMediaResponse,
 	canonicalTransformRedirect,
@@ -204,7 +205,10 @@ async function fetchImage(
 	let current: URL | null = source;
 	for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
 		if (!current || !isAllowed(current)) return undefined;
-		const response: Response = await fetch(current, { redirect: "manual", signal });
+		const response: Response = await hostFetch(current, configuredUrls(isAllowed), {
+			redirect: "manual",
+			signal,
+		});
 		if (REDIRECT_STATUSES.has(response.status)) {
 			await response.body?.cancel().catch(() => undefined);
 			const location: string | null = response.headers.get("Location");

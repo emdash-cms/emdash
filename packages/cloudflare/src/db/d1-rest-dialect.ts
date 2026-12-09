@@ -1,4 +1,5 @@
 import { upstreamPath } from "emdash/internal/api-path";
+import { configuredOrigin, createGuardedFetch } from "emdash/internal/egress";
 import type {
 	CompiledQuery,
 	DatabaseConnection,
@@ -220,7 +221,7 @@ class D1RestTransport {
 			accountId: config.accountId,
 			databaseId: config.databaseId,
 			token: config.token,
-			fetch: config.fetch ?? globalThis.fetch,
+			fetch: config.fetch ?? createGuardedFetch(configuredOrigin("https://api.cloudflare.com")),
 			timeoutMs: config.timeoutMs ?? DEFAULT_TIMEOUT_MS,
 			maxResponseBytes: config.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES,
 		};

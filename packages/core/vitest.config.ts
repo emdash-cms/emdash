@@ -20,6 +20,7 @@ export default defineConfig({
 			? { reporters: ["default", "github-actions", new ShardTimesReporter()] }
 			: {}),
 		environment: "node",
+		setupFiles: ["./tests/setup/egress.ts"],
 		include: ["tests/**/*.test.ts"],
 		// Server integration tests (cli, client, smoke) start real Astro dev
 		// servers and need a full workspace build — run them in a dedicated

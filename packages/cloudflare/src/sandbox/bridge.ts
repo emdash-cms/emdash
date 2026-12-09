@@ -52,7 +52,7 @@ const CONTENT_ACTION_CALLBACKS_KEY = Symbol.for("emdash:sandbox-content-action-c
 let cronRescheduleCallback: (() => void) | null = null;
 let cronNowCallback: (() => Date) | null = null;
 let commentModerateCallback: SandboxCommentModerateCallback | null = null;
-const httpFetchCallbacks = new Map<string, typeof fetch>();
+const httpFetchCallbacks = new Map<string, typeof globalThis.fetch>();
 const mediaStorageCallbacks = new Map<string, Pick<Storage, "download">>();
 
 function contentCreateCallbacks(): Map<string, SandboxContentCreateCallback> {
@@ -164,7 +164,7 @@ export function setTaxonomyWriteCallback(
 	else taxonomyWriteCallbacks().delete(runtimeId);
 }
 
-export function setHttpFetchCallback(key: string, callback: typeof fetch | null): void {
+export function setHttpFetchCallback(key: string, callback: typeof globalThis.fetch | null): void {
 	if (callback) httpFetchCallbacks.set(key, callback);
 	else httpFetchCallbacks.delete(key);
 }

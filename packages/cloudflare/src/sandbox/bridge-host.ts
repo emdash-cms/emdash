@@ -39,7 +39,7 @@ export interface CloudflareHostCallbacks {
 	taxonomyWrite: () => TaxonomyAccessWithWrite | null;
 	commentModerate: () => SandboxCommentModerateCallback | null;
 	emailSend?: () => SandboxEmailSendCallback | null;
-	httpFetch?: () => typeof fetch | undefined;
+	httpFetch?: () => typeof globalThis.fetch | undefined;
 	mediaStorage?: () => Pick<Storage, "download"> | null;
 	cronReschedule?: () => void;
 	now?: () => Date;
