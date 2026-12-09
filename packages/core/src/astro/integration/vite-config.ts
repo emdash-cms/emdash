@@ -685,7 +685,7 @@ export function createViteConfig(
 		// ssr.external conflicts with @cloudflare/vite-plugin's resolve.external validation.
 		ssr: cloudflare
 			? {
-					noExternal: ["emdash", "@emdash-cms/admin"],
+					noExternal: ["emdash", "@emdash-cms/admin", "@emdash-cms/internal-utils"],
 					// Pre-bundle EmDash's runtime deps for workerd. Without this,
 					// Vite discovers them one-by-one on first request, causing workerd
 					// to enter "worker cancelled" state on cold cache.
@@ -707,7 +707,13 @@ export function createViteConfig(
 						// exist at .../deps_ssr/..." until the dev server restarts.
 						// Their CJS deps are still pre-bundled via the "parent > dep"
 						// include entries below, which resolve through excluded parents.
-						exclude: ["virtual:emdash", "emdash", "@emdash-cms/admin", "@emdash-cms/cloudflare"],
+						exclude: [
+							"virtual:emdash",
+							"emdash",
+							"@emdash-cms/admin",
+							"@emdash-cms/cloudflare",
+							"@emdash-cms/internal-utils",
+						],
 						include: [
 							// EmDash direct deps
 							"emdash > @portabletext/toolkit",
@@ -810,7 +816,7 @@ export function createViteConfig(
 				}
 			: {
 					external: NODE_NATIVE_EXTERNALS,
-					noExternal: ["emdash", "@emdash-cms/admin"],
+					noExternal: ["emdash", "@emdash-cms/admin", "@emdash-cms/internal-utils"],
 				},
 		optimizeDeps: {
 			// When using source, don't pre-bundle JS — let Vite transform on the fly for HMR.
