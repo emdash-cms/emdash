@@ -119,9 +119,14 @@ export function createCloudflareOperationContext(
 	callbacks: CloudflareHostCallbacks,
 ): PluginOperationContext {
 	const db = new Kysely<Database>({ dialect: new D1Dialect({ database: env.DB }) });
+	const siteStorage = env.MEDIA ? null : callbacks.mediaStorage?.();
+	// Without a MEDIA binding, plugins may read media bytes through the site's
+	// storage, but uploads and deletes need the binding.
 	const mediaStorage: PluginMediaStorage | null = env.MEDIA
 		? r2MediaStorage(env.MEDIA)
-		: (callbacks.mediaStorage?.() ?? null);
+		: siteStorage
+			? { download: (key) => siteStorage.download(key) }
+			: null;
 	const host: PluginOperationHost = {
 		db,
 		batch: async (queries) => {

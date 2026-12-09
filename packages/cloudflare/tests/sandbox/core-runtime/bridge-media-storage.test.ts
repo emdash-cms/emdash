@@ -10,6 +10,8 @@ vi.mock("cloudflare:workers", () => ({
 			this.env = env;
 		}
 	},
+	// eslint-disable-next-line typescript/no-extraneous-class -- Cloudflare RPC base class stub
+	RpcTarget: class {},
 }));
 
 import { setupTestDatabase, teardownTestDatabase } from "../../../../core/tests/utils/test-db.js";
@@ -165,6 +167,71 @@ describe("PluginBridge media storage", () => {
 		await expect(bridge.mediaReadBytes("media-1")).rejects.toThrow(
 			"Media storage is not configured",
 		);
+	});
+
+	describe("without env.MEDIA, with a storage callback that can write", () => {
+		function writableStorage() {
+			return { ...callbackStorageWith([4, 5]), upload: vi.fn(), delete: vi.fn() };
+		}
+
+		function makeWriteBridge() {
+			return new PluginBridge(
+				{
+					props: {
+						pluginId: "media-test",
+						pluginVersion: "1.0.0",
+						capabilities: ["media:write"],
+						allowedHosts: [],
+						storageCollections: [],
+						mediaStorageKey: STORAGE_KEY,
+					},
+				} as never,
+				{ DB: createD1Shim(kyselyExecutor(db)) } as never,
+			);
+		}
+
+		it("deletes the media row and leaves the stored file in place", async () => {
+			const storage = writableStorage();
+			setMediaStorageCallback(STORAGE_KEY, storage);
+
+			await expect(makeWriteBridge().mediaDelete("media-1")).resolves.toBe(true);
+
+			expect(storage.delete).not.toHaveBeenCalled();
+			const rows = await db.selectFrom("media").select("id").execute();
+			expect(rows).toEqual([]);
+		});
+
+		it("deletes only the media row through the runtime bridge", async () => {
+			const storage = writableStorage();
+			setMediaStorageCallback(STORAGE_KEY, storage);
+			const { PluginRuntimeBridge } = await import("../../../src/sandbox/runtime-bridge.js");
+			const bridge = new PluginRuntimeBridge(
+				"media-test",
+				["media:write"],
+				"invocation-1",
+				{ DB: createD1Shim(kyselyExecutor(db)) } as never,
+				{},
+			);
+
+			await expect(bridge.mediaDelete("media-1")).resolves.toBe(true);
+
+			expect(storage.delete).not.toHaveBeenCalled();
+			const rows = await db.selectFrom("media").select("id").execute();
+			expect(rows).toEqual([]);
+		});
+
+		it("refuses an upload without writing anything", async () => {
+			const storage = writableStorage();
+			setMediaStorageCallback(STORAGE_KEY, storage);
+
+			await expect(
+				makeWriteBridge().mediaUpload("new.jpg", "image/jpeg", new Uint8Array([1]).buffer),
+			).rejects.toThrow("Media storage (R2) not configured. Add MEDIA binding to wrangler config.");
+
+			expect(storage.upload).not.toHaveBeenCalled();
+			const rows = await db.selectFrom("media").select("id").execute();
+			expect(rows).toEqual([{ id: "media-1" }]);
+		});
 	});
 });
 
