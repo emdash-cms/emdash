@@ -33,7 +33,8 @@ const virtualStubs: Record<string, string> = {
 	// into cache validators. Tests that need one still `vi.mock(...)`.
 	// `devServer` is true so dev-only route handlers stay reachable, matching
 	// Vitest's default `import.meta.env.DEV`.
-	"virtual:emdash/build": "export const buildTime = 0; export const devServer = true;",
+	"virtual:emdash/build": "export const devServer = true;",
+	"virtual:emdash/build-time": "export const buildTime = 0;",
 };
 
 export default defineConfig({

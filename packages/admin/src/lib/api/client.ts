@@ -168,6 +168,7 @@ export interface AdminManifest {
 		{
 			label: string;
 			labelSingular: string;
+			description?: string;
 			supports: string[];
 			hasSeo: boolean;
 			urlPattern?: string;
@@ -297,6 +298,8 @@ export interface AdminManifest {
 	basePath?: string;
 	/** Whether this host runs co-editing rooms. When false, the editor doesn't ask to join one. */
 	coEditing?: boolean;
+	/** Whether requests that end in a 404 are recorded in the 404 log. */
+	notFoundLog?: boolean;
 	/**
 	 * i18n configuration. Present when multiple locales are configured.
 	 */

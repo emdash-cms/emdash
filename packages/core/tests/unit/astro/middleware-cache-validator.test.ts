@@ -32,7 +32,10 @@ const { BUILD_TIME, MOCK_RUNTIME } = vi.hoisted(() => {
 	};
 });
 
-vi.mock("virtual:emdash/build", () => ({ buildTime: BUILD_TIME, devServer: true }), {
+vi.mock("virtual:emdash/build", () => ({ devServer: true }), {
+	virtual: true,
+});
+vi.mock("virtual:emdash/build-time", () => ({ buildTime: BUILD_TIME }), {
 	virtual: true,
 });
 vi.mock(

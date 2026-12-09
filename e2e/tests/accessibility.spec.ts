@@ -287,7 +287,9 @@ test.describe("Accessibility Audit", () => {
 			await expect(page.getByRole("heading", { name: "Media Library" })).toBeVisible();
 			await page.getByRole("tab", { name: "List view" }).click();
 			const table = page.getByRole("table");
-			await expect(table.getByText("Loading folders")).toBeVisible();
+			const loadingFolders = page.getByText("Loading folders");
+			await expect(loadingFolders).toBeAttached();
+			await expect(table).toHaveCount(0);
 			const analyze = () =>
 				new AxeBuilder({ page })
 					.withTags(["wcag2a", "wcag2aa", "wcag21aa"])
@@ -296,7 +298,7 @@ test.describe("Accessibility Audit", () => {
 			expect((await analyze()).violations).toEqual([]);
 
 			releaseFolders();
-			await expect(table.getByText("Loading folders")).not.toBeVisible();
+			await expect(loadingFolders).toHaveCount(0);
 			await page.unroute(folderPattern);
 			const folderName = `List accessibility ${Date.now()}`;
 			await page.getByRole("button", { name: "Add new folder" }).click();

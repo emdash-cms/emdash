@@ -396,7 +396,7 @@ export const GET: APIRoute = async (ctx) => {
 			isNotModified(ctx.request, size, lastModified, suffix);
 
 		// Without sharp nothing is transformed, so the original is served without a slot.
-		const fallBackToOriginal = transform !== undefined && sharpMissing();
+		let fallBackToOriginal = transform !== undefined && sharpMissing();
 
 		// Revalidation needs no transform, so it is answered without a slot. A
 		// request whose validator is stale gives up its download before it waits:
@@ -418,7 +418,7 @@ export const GET: APIRoute = async (ctx) => {
 
 		if (transform && !fallBackToOriginal) {
 			release = await acquireTransformSlot();
-			if (!release) return busyResponse();
+			fallBackToOriginal = !release;
 		}
 
 		const source = await storage.download(key);

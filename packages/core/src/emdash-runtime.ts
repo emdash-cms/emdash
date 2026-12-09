@@ -7,7 +7,7 @@
  * Created once per worker lifetime, cached and reused across requests.
  */
 
-import { getLocaleDir, resolveLocale } from "@emdash-cms/admin/locales";
+import { getLocaleDir, resolveLocale } from "@emdash-cms/admin/locales/config";
 import { Permissions, toRoleLevel, type RoleLevel } from "@emdash-cms/auth";
 import type { Element } from "@emdash-cms/blocks";
 import {
@@ -25,7 +25,7 @@ import { z } from "zod";
 
 import { overlayDraft, saveContent, type ContentWrite } from "./api/content-save.js";
 import { ErrorCode, mapErrorStatus } from "./api/errors.js";
-import { buildManifestCollections } from "./api/handlers/manifest.js";
+import { buildManifestCollections, collectionsForHash } from "./api/handlers/manifest.js";
 import {
 	handleMediaUpload as uploadMedia,
 	type MediaUploadInput,
@@ -298,6 +298,7 @@ import {
 	SMTP_EMAIL_PLUGIN_ID,
 } from "./plugins/email-smtp.js";
 import { EmailPipeline } from "./plugins/email.js";
+import { HookResultError } from "./plugins/hook-contract.js";
 import {
 	createHookPipeline,
 	EXCLUSIVE_HOOK_KEY_PREFIX,
@@ -4301,7 +4302,7 @@ export class EmDashRuntime {
 
 		// Build manifest hash
 		const manifestHash = await hashString(
-			JSON.stringify(manifestCollections) +
+			JSON.stringify(collectionsForHash(manifestCollections)) +
 				JSON.stringify(manifestPlugins) +
 				JSON.stringify(manifestTaxonomies),
 		);
@@ -4637,6 +4638,7 @@ export class EmDashRuntime {
 
 		// Run beforeSave hooks (trusted plugins)
 		let processedData = body.data;
+		let hookSlug: string | undefined;
 		if (!options.skipSaveHooks && this.hooks.hasHooks("content:beforeSave")) {
 			const hookData = collectionInfo
 				? await inferBlockTypes(collectionInfo, body.data, () =>
@@ -4651,8 +4653,10 @@ export class EmDashRuntime {
 					undefined,
 					actor,
 					saveHookDetails,
+					collectionInfo ? new Set(collectionInfo.fields.map((field) => field.slug)) : undefined,
 				);
 				processedData = hookResult.content;
+				hookSlug = hookResult.slug;
 			} catch (error) {
 				return beforeSaveFailure(error);
 			}
@@ -4727,6 +4731,7 @@ export class EmDashRuntime {
 		} = body;
 		const result = await handleContentCreate(this.db, collection, {
 			...contentBody,
+			...(hookSlug === undefined ? {} : { slug: hookSlug }),
 			data: processedData,
 			locale,
 			authorId: body.authorId,
@@ -4930,8 +4935,10 @@ export class EmDashRuntime {
 						resolvedItem?.locale
 							? { ...saveHookEditors, locale: resolvedItem.locale }
 							: saveHookEditors,
+						collectionInfo ? knownFieldSlugs : undefined,
 					);
 					processedData = hookResult.content;
+					if (hookResult.slug !== undefined) bodyWithoutRev.slug = hookResult.slug;
 				} catch (error) {
 					return beforeSaveFailure(error);
 				}
@@ -6287,11 +6294,20 @@ export class EmDashRuntime {
 		// Run beforeUpload hooks
 		let processedInput = input;
 		if (this.hooks.hasHooks("media:beforeUpload")) {
-			const hookResult = await this.hooks.runMediaBeforeUpload({
-				name: input.filename,
-				type: input.mimeType,
-				size: input.size || 0,
-			});
+			let hookResult: Awaited<ReturnType<HookPipeline["runMediaBeforeUpload"]>>;
+			try {
+				hookResult = await this.hooks.runMediaBeforeUpload({
+					name: input.filename,
+					type: input.mimeType,
+					size: input.size || 0,
+				});
+			} catch (error) {
+				if (!(error instanceof HookResultError)) throw error;
+				return {
+					success: false as const,
+					error: { code: "VALIDATION_ERROR", message: "Invalid media:beforeUpload result" },
+				};
+			}
 			processedInput = {
 				...input,
 				filename: hookResult.file.name,
@@ -6391,6 +6407,9 @@ export class EmDashRuntime {
 				const result = await this.hooks.invokeExclusiveHook("comment:moderate", event);
 				if (!result) return { status: "pending", reason: "No moderator configured" };
 				if (result.error) {
+					if (result.error instanceof HookResultError) {
+						return { status: "pending", reason: "Invalid moderation result" };
+					}
 					console.error(`[comments] Moderation error (${result.pluginId}):`, result.error.message);
 					return { status: "pending", reason: "Moderation error" };
 				}

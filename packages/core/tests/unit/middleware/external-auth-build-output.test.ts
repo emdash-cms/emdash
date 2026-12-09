@@ -17,7 +17,7 @@ const { authenticate } = vi.hoisted(() => ({
 vi.mock("virtual:emdash/auth", () => ({ authenticate }), { virtual: true });
 vi.mock("virtual:emdash/config", () => ({ default: {} }), { virtual: true });
 // What `astro build` generates, whatever NODE_ENV the build process had.
-vi.mock("virtual:emdash/build", () => ({ buildTime: 0, devServer: false }));
+vi.mock("virtual:emdash/build", () => ({ devServer: false }));
 vi.mock("../../../src/astro/session-user.js", () => ({
 	resolveSessionUser: vi.fn(async () => null),
 }));

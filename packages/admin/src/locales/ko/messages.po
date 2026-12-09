@@ -189,7 +189,7 @@ msgstr "(공개 후 대기 기간 미충족)"
 
 #. placeholder {0}: items.length
 #. placeholder {0}: orphan.rowCount
-#: packages/admin/src/components/ContentTypeList.tsx:187
+#: packages/admin/src/components/ContentTypeList.tsx:213
 #: packages/admin/src/components/RepeaterField.tsx:166
 msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(#개 항목)} other {(#개 항목)}}"
@@ -222,7 +222,7 @@ msgid "{0, plural, one {# comment imported} other {# comments imported}}"
 msgstr "{0, plural, one {#개 댓글 가져옴} other {#개 댓글 가져옴}}"
 
 #. placeholder {0}: result.affected
-#: packages/admin/src/router.tsx:3153
+#: packages/admin/src/router.tsx:3162
 msgid "{0, plural, one {# comment updated} other {# comments updated}}"
 msgstr "{0, plural, one {댓글 #개를 처리했습니다} other {댓글 #개를 처리했습니다}}"
 
@@ -257,26 +257,26 @@ msgid "{0, plural, one {# field} other {# fields}}"
 msgstr ""
 
 #. placeholder {0}: uploadQueue.jobs.filter( (job) => job.status === "queued" || job.status === "uploading", ).length
-#: packages/admin/src/components/MediaPickerModal.tsx:1666
+#: packages/admin/src/components/MediaPickerModal.tsx:1669
 msgid "{0, plural, one {# file uploading} other {# files uploading}}"
 msgstr "{0, plural, one {파일 #개 업로드 중} other {파일 #개 업로드 중}}"
 
 #. placeholder {0}: uploadQueue.overflowCount
-#: packages/admin/src/components/MediaPickerModal.tsx:1346
+#: packages/admin/src/components/MediaPickerModal.tsx:1356
 msgid "{0, plural, one {# file was not added because the upload list is full.} other {# files were not added because the upload list is full.}}"
 msgstr "{0, plural, one {업로드 목록이 가득 차 파일 #개를 추가하지 못했습니다.} other {업로드 목록이 가득 차 파일 #개를 추가하지 못했습니다.}}"
 
 #. placeholder {0}: locationFolders.length
 #. placeholder {0}: visibleFolders.length
 #: packages/admin/src/components/MediaDetailPanel.tsx:1525
-#: packages/admin/src/components/MediaLibrary.tsx:939
+#: packages/admin/src/components/MediaLibrary.tsx:963
 msgid "{0, plural, one {# folder loaded} other {# folders loaded}}"
 msgstr "{0, plural, one {폴더 #개 로드됨} other {폴더 #개 로드됨}}"
 
 #. placeholder {0}: item.count
 #. placeholder {0}: redirect.hits
-#: packages/admin/src/components/Redirects.tsx:382
-#: packages/admin/src/components/Redirects.tsx:505
+#: packages/admin/src/components/Redirects.tsx:383
+#: packages/admin/src/components/Redirects.tsx:506
 msgid "{0, plural, one {# hit} other {# hits}}"
 msgstr ""
 
@@ -298,7 +298,7 @@ msgid "{0, plural, one {# matching tag} other {# matching tags}}"
 msgstr "{0, plural, one {일치하는 태그 #개} other {일치하는 태그 #개}}"
 
 #. placeholder {0}: mcpTools.length
-#: packages/admin/src/components/PluginManager.tsx:520
+#: packages/admin/src/components/PluginManager.tsx:533
 msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
 msgstr "{0, plural, one {MCP 도구 #개} other {MCP 도구 #개}}"
 
@@ -339,12 +339,12 @@ msgstr "{0, plural, one {권한 #개 요청됨} other {권한 #개 요청됨}}"
 
 #. placeholder {0}: plugin.capabilities.length
 #: packages/admin/src/components/MarketplaceBrowse.tsx:290
-#: packages/admin/src/components/PluginManager.tsx:534
+#: packages/admin/src/components/PluginManager.tsx:547
 msgid "{0, plural, one {# permission} other {# permissions}}"
 msgstr "{0, plural, one {#개 권한} other {#개 권한}}"
 
-#. placeholder {0}: plugins?.length ?? 0
-#: packages/admin/src/components/PluginManager.tsx:227
+#. placeholder {0}: plugins.length
+#: packages/admin/src/components/PluginManager.tsx:215
 msgid "{0, plural, one {# plugin} other {# plugins}}"
 msgstr ""
 
@@ -354,7 +354,7 @@ msgid "{0, plural, one {# post} other {# posts}}"
 msgstr "{0, plural, one {#개 글} other {#개 글}}"
 
 #. placeholder {0}: loopRedirectIds.size
-#: packages/admin/src/components/Redirects.tsx:792
+#: packages/admin/src/components/Redirects.tsx:805
 msgid "{0, plural, one {# redirect is part of a loop.} other {# redirects are part of a loop.}}"
 msgstr "{0, plural, one {리디렉션 #개가 루프에 포함되어 있습니다.} other {리디렉션 #개가 루프에 포함되어 있습니다.}}"
 
@@ -394,7 +394,7 @@ msgid "{0, plural, one {# taxonomy created} other {# taxonomies created}}"
 msgstr "{0, plural, one {#개 분류 생성됨} other {#개 분류 생성됨}}"
 
 #. placeholder {0}: uploadQueue.failedCount
-#: packages/admin/src/components/MediaPickerModal.tsx:1673
+#: packages/admin/src/components/MediaPickerModal.tsx:1676
 msgid "{0, plural, one {# upload failed} other {# uploads failed}}"
 msgstr "{0, plural, one {업로드 #건 실패} other {업로드 #건 실패}}"
 
@@ -409,17 +409,17 @@ msgid "{0, plural, one {+# more} other {+# more}}"
 msgstr "{0, plural, one {+#개 더} other {+#개 더}}"
 
 #. placeholder {0}: selectedItems.length
-#: packages/admin/src/components/MediaPickerModal.tsx:887
+#: packages/admin/src/components/MediaPickerModal.tsx:897
 msgid "{0, plural, one {Add # file} other {Add # files}}"
 msgstr "{0, plural, one {파일 #개 추가} other {파일 #개 추가}}"
 
 #. placeholder {0}: selectedItems.length
-#: packages/admin/src/components/MediaPickerModal.tsx:890
+#: packages/admin/src/components/MediaPickerModal.tsx:900
 msgid "{0, plural, one {Add # image} other {Add # images}}"
 msgstr "{0, plural, one {이미지 #개 추가} other {이미지 #개 추가}}"
 
 #. placeholder {0}: selectedItems.length
-#: packages/admin/src/components/MediaPickerModal.tsx:889
+#: packages/admin/src/components/MediaPickerModal.tsx:899
 msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr ""
 
@@ -439,12 +439,12 @@ msgid "{0, plural, one {field} other {fields}}"
 msgstr "{0, plural, one {필드} other {필드}}"
 
 #. placeholder {0}: stats.mediaCount
-#: packages/admin/src/components/Dashboard.tsx:524
+#: packages/admin/src/components/Dashboard.tsx:532
 msgid "{0, plural, one {Media file} other {Media files}}"
 msgstr "{0, plural, one {미디어 파일} other {미디어 파일}}"
 
 #. placeholder {0}: policyRejected - policyRejections.length
-#: packages/admin/src/components/Dashboard.tsx:300
+#: packages/admin/src/components/Dashboard.tsx:305
 msgid "{0, plural, one {One more entry is not shown.} other {# more entries are not shown.}}"
 msgstr ""
 
@@ -469,7 +469,7 @@ msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
 msgstr ""
 
 #. placeholder {0}: stats.userCount
-#: packages/admin/src/components/Dashboard.tsx:532
+#: packages/admin/src/components/Dashboard.tsx:540
 msgid "{0, plural, one {User} other {Users}}"
 msgstr "{0, plural, one {사용자} other {사용자}}"
 
@@ -506,12 +506,12 @@ msgid "{0} fallback"
 msgstr "{0} 대체 표시"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:162
+#: packages/admin/src/components/PluginManager.tsx:163
 msgid "{0} has been deactivated"
 msgstr "{0}이(가) 비활성화되었습니다"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:415
+#: packages/admin/src/components/PluginManager.tsx:428
 msgid "{0} has been removed"
 msgstr "{0}이(가) 제거되었습니다"
 
@@ -526,7 +526,7 @@ msgid "{0} installs"
 msgstr "{0}회 설치"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:143
+#: packages/admin/src/components/PluginManager.tsx:144
 msgid "{0} is now active"
 msgstr "{0}이(가) 활성화되었습니다"
 
@@ -626,7 +626,7 @@ msgid "{0} updated everywhere it appears."
 msgstr "{0}이(가) 표시되는 모든 곳에 변경 사항이 적용되었습니다."
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:324
+#: packages/admin/src/components/PluginManager.tsx:337
 msgid "{0} updated to v{installedVersion}"
 msgstr "{0}이(가) v{installedVersion}(으)로 업데이트되었습니다."
 
@@ -741,7 +741,7 @@ msgstr ""
 msgid "{hidden, plural, one {+# more} other {+# more}}"
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:677
+#: packages/admin/src/components/Dashboard.tsx:654
 msgid "{hiddenCount, plural, one {Show # more collection} other {Show # more collections}}"
 msgstr ""
 
@@ -749,7 +749,7 @@ msgstr ""
 msgid "{hiddenCount, plural, one {Show # more} other {Show # more}}"
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:287
+#: packages/admin/src/components/Dashboard.tsx:292
 msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
 msgstr ""
 
@@ -973,11 +973,11 @@ msgstr ""
 msgid "{others, plural, one {# other person} other {# other people}}"
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:221
+#: packages/admin/src/components/Dashboard.tsx:226
 msgid "{overdueCount, plural, one {One scheduled item is overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {예약 항목 1개의 게시 예정 시각이 지났으며 스케줄러 하트비트가 오래 갱신되지 않았습니다. `npx emdash doctor`를 실행하고 배포된 Cron Trigger를 확인하세요.} other {예약 항목 #개의 게시 예정 시각이 지났으며 스케줄러 하트비트가 오래 갱신되지 않았습니다. `npx emdash doctor`를 실행하고 배포된 Cron Trigger를 확인하세요.}}"
 
-#: packages/admin/src/components/Dashboard.tsx:216
+#: packages/admin/src/components/Dashboard.tsx:221
 msgid "{overdueCount, plural, one {One scheduled item is overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
 msgstr "{overdueCount, plural, one {예약 항목 1개의 게시 예정 시각이 지났지만 스케줄러 실행이 한 번도 완료되지 않았습니다. `npx emdash doctor`를 실행하고 배포된 Cron Trigger를 확인하세요.} other {예약 항목 #개의 게시 예정 시각이 지났지만 스케줄러 실행이 한 번도 완료되지 않았습니다. `npx emdash doctor`를 실행하고 배포된 Cron Trigger를 확인하세요.}}"
 
@@ -993,9 +993,9 @@ msgstr "{pluginName}에서 추가 권한을 요청하고 있습니다."
 msgid "{pluginName} requires the following permissions:"
 msgstr "{pluginName}에는 다음 권한이 필요합니다."
 
-#: packages/admin/src/components/PluginSettings.tsx:117
-#: packages/admin/src/components/PluginSettings.tsx:128
-#: packages/admin/src/components/PluginSettings.tsx:154
+#: packages/admin/src/components/PluginSettings.tsx:120
+#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:157
 msgid "{pluginName} Settings"
 msgstr "{pluginName} 설정"
 
@@ -1003,7 +1003,7 @@ msgstr "{pluginName} 설정"
 msgid "{plural} go live now; draft edits stay unpublished."
 msgstr "{plural} 변경 사항은 바로 공개되며, 초안의 편집 내용은 게시되지 않습니다."
 
-#: packages/admin/src/components/Dashboard.tsx:235
+#: packages/admin/src/components/Dashboard.tsx:240
 msgid "{policyRejected, plural, one {Open the affected entry, fix the reason shown, and schedule it again. A successful schedule or publish clears this notice.} other {Open the affected entries, fix the reasons shown, and schedule them again. A successful schedule or publish clears each notice.}}"
 msgstr ""
 
@@ -1029,7 +1029,7 @@ msgstr "{0}개 중 {ready}개 준비 완료"
 msgid "{records, plural, one {# record written} other {# records written}}"
 msgstr "{records, plural, one {#개 레코드 기록됨} other {#개 레코드 기록됨}}"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:975
+#: packages/admin/src/components/MediaPickerModal.tsx:985
 msgid "{rejectedCount, plural, one {# file was not added.} other {# files were not added.}}"
 msgstr "{rejectedCount, plural, one {파일 #개를 추가하지 못했습니다.} other {파일 #개를 추가하지 못했습니다.}}"
 
@@ -1137,11 +1137,11 @@ msgstr ""
 msgid "{total, plural, one {# item} other {# items}}"
 msgstr "{total, plural, one {#개 항목} other {#개 항목}}"
 
-#: packages/admin/src/components/Dashboard.tsx:508
+#: packages/admin/src/components/Dashboard.tsx:516
 msgid "{totalDrafts, plural, one {Draft} other {Drafts}}"
 msgstr "{totalDrafts, plural, one {초안} other {초안}}"
 
-#: packages/admin/src/components/Dashboard.tsx:514
+#: packages/admin/src/components/Dashboard.tsx:522
 msgid "{totalScheduled, plural, one {Scheduled} other {Scheduled}}"
 msgstr "{totalScheduled, plural, one {예약됨} other {예약됨}}"
 
@@ -1170,11 +1170,11 @@ msgstr "{areaName}의 {widgetType}"
 msgid "{words, plural, one {# word} other {# words}}"
 msgstr "{words, plural, one {#단어} other {#단어}}"
 
-#: packages/admin/src/components/Redirects.tsx:266
+#: packages/admin/src/components/Redirects.tsx:267
 msgid "/new-page or /articles/[slug]"
 msgstr "/new-page 또는 /articles/[slug]"
 
-#: packages/admin/src/components/Redirects.tsx:254
+#: packages/admin/src/components/Redirects.tsx:255
 msgid "/old-page or /blog/[slug]"
 msgstr "/old-page 또는 /blog/[slug]"
 
@@ -1280,19 +1280,19 @@ msgstr "3. \"모든 콘텐츠\"를 선택하세요."
 msgid "30 days"
 msgstr "30일"
 
-#: packages/admin/src/components/Redirects.tsx:284
+#: packages/admin/src/components/Redirects.tsx:285
 msgid "301 Permanent"
 msgstr "301 영구 이동"
 
-#: packages/admin/src/components/Redirects.tsx:285
+#: packages/admin/src/components/Redirects.tsx:286
 msgid "302 Temporary"
 msgstr "302 임시 이동"
 
-#: packages/admin/src/components/Redirects.tsx:286
+#: packages/admin/src/components/Redirects.tsx:287
 msgid "307 Temporary (Strict)"
 msgstr "307 임시 이동(엄격)"
 
-#: packages/admin/src/components/Redirects.tsx:287
+#: packages/admin/src/components/Redirects.tsx:288
 msgid "308 Permanent (Strict)"
 msgstr "308 영구 이동(엄격)"
 
@@ -1308,15 +1308,19 @@ msgstr "4. \"내보내기 파일 다운로드\"를 클릭하세요."
 msgid "4. Enter \"EmDash\" and click \"Add New\""
 msgstr "4. \"EmDash\"를 입력하고 \"새로 추가\"를 클릭하세요."
 
-#: packages/admin/src/components/Redirects.tsx:767
+#: packages/admin/src/components/Redirects.tsx:780
 msgid "404 Errors"
 msgstr "404 오류"
 
-#: packages/admin/src/components/Redirects.tsx:288
+#: packages/admin/src/components/Redirects.tsx:891
+msgid "404 logging is turned off"
+msgstr ""
+
+#: packages/admin/src/components/Redirects.tsx:289
 msgid "410 Content Deleted (Gone)"
 msgstr "410 콘텐츠 삭제됨(Gone)"
 
-#: packages/admin/src/components/Redirects.tsx:289
+#: packages/admin/src/components/Redirects.tsx:290
 msgid "451 Unavailable for legal reasons"
 msgstr "451 법적 사유로 이용 불가"
 
@@ -1407,7 +1411,7 @@ msgstr "레코드가 패키지에 없는 항목을 참조합니다"
 msgid "A relation defines how two content types link. Reference fields on either side then pick entries through it."
 msgstr "관계는 두 콘텐츠 유형이 연결되는 방식을 정의합니다. 양쪽의 참조 필드에서 이 관계를 통해 항목을 선택합니다."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:367
+#: packages/admin/src/components/settings/GeneralSettings.tsx:366
 msgid "A short description of your site"
 msgstr "사이트에 대한 간단한 설명"
 
@@ -1490,7 +1494,7 @@ msgstr "초대 수락"
 msgid "Access denied"
 msgstr "접근이 거부되었습니다"
 
-#: packages/admin/src/router.tsx:3175
+#: packages/admin/src/router.tsx:3184
 msgid "Access Denied"
 msgstr "접근이 거부되었습니다"
 
@@ -1523,9 +1527,9 @@ msgstr "ACF 필드"
 #: packages/admin/src/components/comments/CommentInbox.tsx:365
 #: packages/admin/src/components/ContentList.tsx:840
 #: packages/admin/src/components/ContentList.tsx:983
-#: packages/admin/src/components/ContentTypeList.tsx:227
-#: packages/admin/src/components/Redirects.tsx:362
-#: packages/admin/src/components/Redirects.tsx:843
+#: packages/admin/src/components/ContentTypeList.tsx:253
+#: packages/admin/src/components/Redirects.tsx:363
+#: packages/admin/src/components/Redirects.tsx:856
 #: packages/admin/src/components/RelationList.tsx:99
 #: packages/admin/src/components/TaxonomyManager.tsx:1325
 #: packages/admin/src/routes/byline-schema.tsx:238
@@ -1536,7 +1540,7 @@ msgstr "작업"
 #. placeholder {0}: collection.label
 #. placeholder {0}: field.label
 #. placeholder {0}: item.displayName
-#: packages/admin/src/components/ContentTypeList.tsx:380
+#: packages/admin/src/components/ContentTypeList.tsx:413
 #: packages/admin/src/components/RelationList.tsx:225
 #: packages/admin/src/components/TaxonomyManager.tsx:398
 #: packages/admin/src/routes/byline-schema.tsx:422
@@ -1554,7 +1558,7 @@ msgid "Actions for comment by {author}"
 msgstr ""
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:525
+#: packages/admin/src/components/Redirects.tsx:526
 msgid "Actions for redirect {0}"
 msgstr ""
 
@@ -1773,8 +1777,8 @@ msgid "Add New"
 msgstr "추가"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:160
-#: packages/admin/src/components/MediaLibrary.tsx:789
-#: packages/admin/src/components/MediaLibrary.tsx:794
+#: packages/admin/src/components/MediaLibrary.tsx:813
+#: packages/admin/src/components/MediaLibrary.tsx:818
 msgid "Add new folder"
 msgstr "새 폴더 추가"
 
@@ -1842,7 +1846,7 @@ msgstr "게시물에 추가"
 msgid "Add Widget Area"
 msgstr "위젯 영역 추가"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:135
+#: packages/admin/src/components/settings/SocialSettings.tsx:134
 msgid "Add your social media profiles. These are available to your site's theme and can be displayed in headers, footers, or author bios."
 msgstr "소셜 미디어 프로필을 추가하세요. 사이트 테마에서 사용하여 헤더, 푸터 또는 저자 소개에 표시할 수 있습니다."
 
@@ -1933,7 +1937,7 @@ msgstr "가져올 추가 데이터입니다."
 msgid "Additional details"
 msgstr "추가 세부정보"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:276
+#: packages/admin/src/components/settings/SeoSettings.tsx:275
 msgid "Adds rules to robots.txt that ask AI crawlers not to use this site for training. Search engines can still index it."
 msgstr ""
 
@@ -1989,12 +1993,12 @@ msgstr "이 플러그인을 직접 호출하면 저장하지 않은 편집기 �
 msgid "Agenda"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:631
+#: packages/admin/src/components/PluginManager.tsx:644
 msgid "Agent access"
 msgstr "에이전트 접근"
 
 #. placeholder {0}: plugin.name
-#: packages/admin/src/components/PluginManager.tsx:426
+#: packages/admin/src/components/PluginManager.tsx:439
 msgid "Agent access for {0} has been updated"
 msgstr "{0}의 에이전트 접근 설정이 업데이트되었습니다."
 
@@ -2069,13 +2073,13 @@ msgid "All sources"
 msgstr "모든 소스"
 
 #: packages/admin/src/components/ContentList.tsx:1074
-#: packages/admin/src/components/Redirects.tsx:722
+#: packages/admin/src/components/Redirects.tsx:729
 msgid "All statuses"
 msgstr "모든 상태"
 
-#: packages/admin/src/components/MediaLibrary.tsx:921
+#: packages/admin/src/components/MediaLibrary.tsx:945
 #: packages/admin/src/components/MediaPickerModal.tsx:404
-#: packages/admin/src/components/Redirects.tsx:729
+#: packages/admin/src/components/Redirects.tsx:736
 msgid "All types"
 msgstr "모든 유형"
 
@@ -2083,7 +2087,7 @@ msgstr "모든 유형"
 msgid "All uploads finished"
 msgstr "모든 업로드가 완료되었습니다"
 
-#: packages/admin/src/components/PluginManager.tsx:633
+#: packages/admin/src/components/PluginManager.tsx:646
 msgid "Allow MCP tokens with plugin-tool scope to invoke these routes."
 msgstr "플러그인 도구 권한 범위가 있는 MCP 토큰이 이 라우트를 호출하도록 허용합니다."
 
@@ -2106,7 +2110,7 @@ msgid "Allowed block types"
 msgstr "허용할 블록 유형"
 
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:265
-#: packages/admin/src/router.tsx:3263
+#: packages/admin/src/router.tsx:3272
 msgid "Allowed Domains"
 msgstr "허용된 도메인"
 
@@ -2122,7 +2126,7 @@ msgstr "이미 배정됨 또는 중복"
 msgid "Already have an account?"
 msgstr "이미 계정이 있나요?"
 
-#: packages/admin/src/components/PluginManager.tsx:828
+#: packages/admin/src/components/PluginManager.tsx:841
 msgid "Also delete plugin storage data"
 msgstr "플러그인 저장소 데이터도 삭제"
 
@@ -2146,7 +2150,7 @@ msgstr ""
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
-#: packages/admin/src/components/MediaLibrary.tsx:1153
+#: packages/admin/src/components/MediaLibrary.tsx:1179
 #: packages/admin/src/components/PortableTextEditor.tsx:4745
 #: packages/admin/src/components/PortableTextEditor.tsx:4811
 msgid "Alt text"
@@ -2158,11 +2162,11 @@ msgstr "대체 텍스트"
 msgid "Alt Text"
 msgstr "대체 텍스트"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1457
+#: packages/admin/src/components/MediaLibrary.tsx:1479
 msgid "Alt text is not applicable to folders"
 msgstr "폴더에는 대체 텍스트가 적용되지 않습니다"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1756
+#: packages/admin/src/components/MediaLibrary.tsx:1778
 msgid "Alt text set"
 msgstr "대체 텍스트 설정됨"
 
@@ -2188,9 +2192,9 @@ msgstr "지문, 얼굴 인식, PIN 또는 기기 비밀번호로 잠금을 해�
 
 #: packages/admin/src/components/DialogError.tsx:15
 #: packages/admin/src/components/MarketplaceBrowse.tsx:135
-#: packages/admin/src/components/PluginManager.tsx:149
-#: packages/admin/src/components/PluginManager.tsx:168
-#: packages/admin/src/components/PluginManager.tsx:357
+#: packages/admin/src/components/PluginManager.tsx:150
+#: packages/admin/src/components/PluginManager.tsx:169
+#: packages/admin/src/components/PluginManager.tsx:370
 #: packages/admin/src/components/PluginSettings.tsx:75
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:161
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:191
@@ -2199,23 +2203,23 @@ msgstr "지문, 얼굴 인식, PIN 또는 기기 비밀번호로 잠금을 해�
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:497
 #: packages/admin/src/components/settings/BackupSettings.tsx:104
 #: packages/admin/src/components/settings/BackupSettings.tsx:124
-#: packages/admin/src/components/settings/BackupSettings.tsx:167
+#: packages/admin/src/components/settings/BackupSettings.tsx:177
 #: packages/admin/src/components/settings/EmailSettings.tsx:89
 #: packages/admin/src/components/settings/EmailSettings.tsx:105
 #: packages/admin/src/components/settings/GeneralSettings.tsx:99
 #: packages/admin/src/components/settings/GeneralSettings.tsx:210
 #: packages/admin/src/components/settings/GeneralSettings.tsx:223
-#: packages/admin/src/components/settings/GeneralSettings.tsx:329
-#: packages/admin/src/components/settings/GeneralSettings.tsx:330
+#: packages/admin/src/components/settings/GeneralSettings.tsx:339
+#: packages/admin/src/components/settings/GeneralSettings.tsx:340
 #: packages/admin/src/components/settings/SecuritySettings.tsx:56
 #: packages/admin/src/components/settings/SecuritySettings.tsx:72
 #: packages/admin/src/components/settings/SecuritySettings.tsx:129
 #: packages/admin/src/components/settings/SeoSettings.tsx:86
-#: packages/admin/src/components/settings/SeoSettings.tsx:148
-#: packages/admin/src/components/settings/SeoSettings.tsx:149
+#: packages/admin/src/components/settings/SeoSettings.tsx:158
+#: packages/admin/src/components/settings/SeoSettings.tsx:159
 #: packages/admin/src/components/settings/SocialSettings.tsx:67
-#: packages/admin/src/components/settings/SocialSettings.tsx:111
-#: packages/admin/src/components/settings/SocialSettings.tsx:112
+#: packages/admin/src/components/settings/SocialSettings.tsx:121
+#: packages/admin/src/components/settings/SocialSettings.tsx:122
 #: packages/admin/src/components/settings/TransferSettings.tsx:85
 #: packages/admin/src/components/TaxonomySidebar.tsx:712
 #: packages/admin/src/components/TaxonomySidebar.tsx:875
@@ -2231,10 +2235,10 @@ msgstr "지문, 얼굴 인식, PIN 또는 기기 비밀번호로 잠금을 해�
 #: packages/admin/src/router.tsx:2023
 #: packages/admin/src/router.tsx:2110
 #: packages/admin/src/router.tsx:2142
-#: packages/admin/src/router.tsx:3125
-#: packages/admin/src/router.tsx:3161
-#: packages/admin/src/router.tsx:3696
-#: packages/admin/src/router.tsx:3890
+#: packages/admin/src/router.tsx:3134
+#: packages/admin/src/router.tsx:3170
+#: packages/admin/src/router.tsx:3710
+#: packages/admin/src/router.tsx:3905
 #: packages/admin/src/routes/byline-schema.tsx:143
 msgid "An error occurred"
 msgstr "오류가 발생했습니다"
@@ -2288,7 +2292,7 @@ msgstr "다른 가져오기가 이미 이 패키지를 사용하고 있습니다
 msgid "Another menu already uses this name. Enter a different one."
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:185
+#: packages/admin/src/components/Redirects.tsx:186
 msgid "Another redirect already uses this source path. Enter a different one."
 msgstr ""
 
@@ -2337,7 +2341,7 @@ msgstr ""
 #: packages/admin/src/components/Settings.tsx:109
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:210
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:351
-#: packages/admin/src/router.tsx:3277
+#: packages/admin/src/router.tsx:3286
 msgid "API Tokens"
 msgstr "API 토큰"
 
@@ -2427,7 +2431,7 @@ msgid "Are you sure you want to delete \"{0}\"? No stored values reference this 
 msgstr "\"{0}\"을(를) 삭제하시겠습니까? 이 필드를 참조하는 저장된 값이 없습니다."
 
 #. placeholder {0}: deleteTarget.label
-#: packages/admin/src/components/ContentTypeList.tsx:268
+#: packages/admin/src/components/ContentTypeList.tsx:304
 msgid "Are you sure you want to delete \"{0}\"? This will also delete all content in this collection."
 msgstr "정말로 \"{0}\"을(를) 삭제하시겠습니까? 이 컬렉션의 모든 콘텐츠도 삭제됩니다."
 
@@ -2490,7 +2494,7 @@ msgid "Attribution"
 msgstr "사용자 연결"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:98
-#: packages/admin/src/components/MediaLibrary.tsx:924
+#: packages/admin/src/components/MediaLibrary.tsx:948
 #: packages/admin/src/components/MediaPickerModal.tsx:408
 msgid "Audio"
 msgstr "오디오"
@@ -2572,11 +2576,11 @@ msgstr ""
 msgid "Authors will be assigned to users on this site"
 msgstr "이 사이트의 사용자에게 작성자가 할당됩니다"
 
-#: packages/admin/src/components/Redirects.tsx:478
+#: packages/admin/src/components/Redirects.tsx:479
 msgid "auto"
 msgstr "자동"
 
-#: packages/admin/src/components/Redirects.tsx:729
+#: packages/admin/src/components/Redirects.tsx:736
 msgid "Auto (slug change)"
 msgstr "자동(슬러그 변경)"
 
@@ -2596,13 +2600,13 @@ msgstr "제목에서 자동으로 생성됩니다. 변경할 수 있습니다."
 msgid "Automatic"
 msgstr "자동"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:219
-#: packages/admin/src/components/settings/BackupSettings.tsx:275
+#: packages/admin/src/components/settings/BackupSettings.tsx:228
+#: packages/admin/src/components/settings/BackupSettings.tsx:284
 msgid "Automatic Backups"
 msgstr "자동 백업"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:276
-#: packages/admin/src/components/settings/BackupSettings.tsx:294
+#: packages/admin/src/components/settings/BackupSettings.tsx:285
+#: packages/admin/src/components/settings/BackupSettings.tsx:303
 msgid "Automatic backups need a storage backend (R2, S3, or local storage). Configure storage in your EmDash config to enable them."
 msgstr "자동 백업에는 스토리지 백엔드(R2, S3 또는 로컬 스토리지)가 필요합니다. 자동 백업을 사용하려면 EmDash 설정에서 스토리지를 구성하세요."
 
@@ -2678,7 +2682,7 @@ msgstr ""
 msgid "Back to login"
 msgstr "로그인으로 돌아가기"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1036
+#: packages/admin/src/components/MediaLibrary.tsx:1060
 msgid "Back to Main library"
 msgstr "메인 라이브러리로 돌아가기"
 
@@ -2692,11 +2696,11 @@ msgstr "마켓플레이스로 돌아가기"
 msgid "Back to Themes"
 msgstr "테마로 돌아가기"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:229
+#: packages/admin/src/components/settings/BackupSettings.tsx:238
 msgid "Back up now"
 msgstr "지금 백업"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:229
+#: packages/admin/src/components/settings/BackupSettings.tsx:238
 msgid "Backing up..."
 msgstr "백업 중..."
 
@@ -2711,11 +2715,11 @@ msgstr "백업 설정이 저장되었습니다."
 
 #: packages/admin/src/components/Settings.tsx:126
 #: packages/admin/src/components/settings/BackupSettings.tsx:144
-#: packages/admin/src/router.tsx:3304
+#: packages/admin/src/router.tsx:3313
 msgid "Backups"
 msgstr "백업"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:253
+#: packages/admin/src/components/settings/BackupSettings.tsx:262
 msgid "Backups to keep"
 msgstr "보관할 백업 수"
 
@@ -2743,7 +2747,7 @@ msgstr "계속하기 전에 다음 사항을 확인하세요:"
 msgid "Between {min} and {max}"
 msgstr "{min} 이상 {max} 이하"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:253
+#: packages/admin/src/components/settings/SeoSettings.tsx:252
 msgid "Bing Verification"
 msgstr "Bing 인증"
 
@@ -2843,7 +2847,7 @@ msgstr "파일 찾아보기"
 msgid "Browse files to upload"
 msgstr "업로드할 파일 선택"
 
-#: packages/admin/src/components/PluginManager.tsx:76
+#: packages/admin/src/components/PluginManager.tsx:77
 msgid "Browse the <0>registry</0> to install plugins."
 msgstr "<0>레지스트리</0>에서 설치할 플러그인을 찾아보세요."
 
@@ -2913,7 +2917,7 @@ msgid "Byline schema"
 msgstr "저자 정보 스키마"
 
 #: packages/admin/src/components/Sidebar.tsx:584
-#: packages/admin/src/router.tsx:3633
+#: packages/admin/src/router.tsx:3642
 msgid "Byline Schema"
 msgstr "저자 정보 스키마"
 
@@ -2928,7 +2932,7 @@ msgstr "저자 정보가 업데이트되었습니다."
 #: packages/admin/src/components/settings/transfer/labels.ts:79
 #: packages/admin/src/components/Sidebar.tsx:550
 #: packages/admin/src/lib/editor-sections.ts:34
-#: packages/admin/src/router.tsx:3622
+#: packages/admin/src/router.tsx:3631
 #: packages/admin/src/routes/bylines.tsx:302
 msgid "Bylines"
 msgstr "저자 정보"
@@ -2978,7 +2982,7 @@ msgstr ""
 #: packages/admin/src/components/BylineFieldEditor.tsx:446
 #: packages/admin/src/components/BylineFormDialog.tsx:556
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:343
-#: packages/admin/src/components/ConfirmDialog.tsx:163
+#: packages/admin/src/components/ConfirmDialog.tsx:164
 #: packages/admin/src/components/ContentPickerModal.tsx:390
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:608
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:827
@@ -2991,7 +2995,7 @@ msgstr ""
 #: packages/admin/src/components/FieldEditor.tsx:1825
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
-#: packages/admin/src/components/MediaPickerModal.tsx:1647
+#: packages/admin/src/components/MediaPickerModal.tsx:1650
 #: packages/admin/src/components/MenuEditor.tsx:565
 #: packages/admin/src/components/MenuEditor.tsx:664
 #: packages/admin/src/components/MenuEditor.tsx:895
@@ -3001,7 +3005,7 @@ msgstr ""
 #: packages/admin/src/components/PortableTextEditor.tsx:4783
 #: packages/admin/src/components/PortableTextEditor.tsx:5531
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
-#: packages/admin/src/components/Redirects.tsx:306
+#: packages/admin/src/components/Redirects.tsx:307
 #: packages/admin/src/components/RelationDialog.tsx:72
 #: packages/admin/src/components/SectionPickerModal.tsx:131
 #: packages/admin/src/components/Sections.tsx:300
@@ -3063,7 +3067,7 @@ msgstr "테마 섹션을 삭제할 수 없습니다."
 msgid "Canonical URL"
 msgstr "표준 URL"
 
-#: packages/admin/src/components/PluginManager.tsx:607
+#: packages/admin/src/components/PluginManager.tsx:620
 msgid "Capabilities"
 msgstr "권한"
 
@@ -3129,11 +3133,11 @@ msgid "Change <0>{0}</0> from <1>{1}</1> to <2>{2}</2>? They will lose access to
 msgstr "<0>{0}</0>의 역할을 <1>{1}</1>에서 <2>{2}</2>(으)로 변경하시겠습니까? 상위 역할의 기능에 접근할 수 없게 됩니다."
 
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:145
-#: packages/admin/src/components/settings/GeneralSettings.tsx:393
+#: packages/admin/src/components/settings/GeneralSettings.tsx:392
 msgid "Change domain"
 msgstr ""
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:529
+#: packages/admin/src/components/settings/GeneralSettings.tsx:528
 msgid "Change Favicon"
 msgstr "파비콘 변경"
 
@@ -3141,11 +3145,11 @@ msgstr "파비콘 변경"
 msgid "Change how bylines fill in this detail."
 msgstr ""
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:213
+#: packages/admin/src/components/settings/SeoSettings.tsx:212
 msgid "Change Image"
 msgstr "이미지 변경"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:469
+#: packages/admin/src/components/settings/GeneralSettings.tsx:468
 msgid "Change Logo"
 msgstr "로고 변경"
 
@@ -3257,7 +3261,7 @@ msgstr ""
 msgid "Changes were saved, but cached pages may still show old {pluralLower}. Retry the cache refresh."
 msgstr "변경 사항을 저장했지만 캐시된 페이지에는 변경 전 {pluralLower} 정보가 표시될 수 있습니다. 캐시 새로고침을 다시 시도하세요."
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:177
+#: packages/admin/src/components/settings/SeoSettings.tsx:176
 msgid "Character between page title and site name (e.g., \"My Post | My Site\")"
 msgstr "페이지 제목과 사이트 이름 사이의 문자(예: \"내 게시물 | 내 사이트\")"
 
@@ -3265,7 +3269,7 @@ msgstr "페이지 제목과 사이트 이름 사이의 문자(예: \"내 게시�
 msgid "Check and switch"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:218
+#: packages/admin/src/components/PluginManager.tsx:200
 msgid "Check for updates"
 msgstr "업데이트 확인"
 
@@ -3393,7 +3397,7 @@ msgstr "라이브러리에서 파일을 선택하거나 새 파일을 업로드�
 msgid "Choose a non-empty {0} image."
 msgstr "파일 크기가 0이 아닌 {0} 이미지를 선택하세요."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:595
+#: packages/admin/src/components/settings/GeneralSettings.tsx:594
 msgid "Choose a recognized timezone for reliable date display."
 msgstr "날짜가 정확하게 표시되도록 인식 가능한 시간대를 선택하세요."
 
@@ -3434,7 +3438,7 @@ msgstr ""
 msgid "Choose bylines"
 msgstr "저자 정보 선택"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1149
+#: packages/admin/src/components/MediaPickerModal.tsx:1159
 msgid "Choose files to upload"
 msgstr "업로드할 파일 선택"
 
@@ -3520,7 +3524,7 @@ msgstr "완료한 항목 지우기"
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
 #: packages/admin/src/components/ContentList.tsx:1183
-#: packages/admin/src/components/MediaLibrary.tsx:1021
+#: packages/admin/src/components/MediaLibrary.tsx:1045
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
 #: packages/admin/src/routes/bylines.tsx:472
@@ -3531,17 +3535,17 @@ msgstr "필터 초기화"
 msgid "Clear formatting"
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:1021
-#: packages/admin/src/components/MediaLibrary.tsx:1061
+#: packages/admin/src/components/MediaLibrary.tsx:1045
+#: packages/admin/src/components/MediaLibrary.tsx:1085
 #: packages/admin/src/components/TaxonomyManager.tsx:1349
 msgid "Clear search"
 msgstr "검색 초기화"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:353
 msgid "Clear stored value"
 msgstr "저장된 값 지우기"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:351
 msgid "Clear stored value for {fieldKey}"
 msgstr "{fieldKey}의 저장된 값 지우기"
 
@@ -3593,8 +3597,8 @@ msgstr ""
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:466
 #: packages/admin/src/components/MediaDetailPanel.tsx:1136
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
-#: packages/admin/src/components/MediaPickerModal.tsx:1052
-#: packages/admin/src/components/MediaPickerModal.tsx:1059
+#: packages/admin/src/components/MediaPickerModal.tsx:1062
+#: packages/admin/src/components/MediaPickerModal.tsx:1069
 #: packages/admin/src/components/MediaUploadDialog.tsx:240
 #: packages/admin/src/components/SectionPickerModal.tsx:61
 #: packages/admin/src/components/SectionPickerModal.tsx:67
@@ -3633,9 +3637,9 @@ msgstr "설정 닫기"
 msgid "Cloudflare's bot protection answered with a challenge page, so EmDash can't reach the EmDash Exporter API. Allow requests to /wp-json/emdash/v1/ (and ?rest_route=/emdash/v1/ on sites without pretty permalinks), for example with a WAF custom rule that skips bot protection, or pause bot protection during the migration, then try again."
 msgstr ""
 
-#: packages/admin/src/components/ContentTypeList.tsx:411
+#: packages/admin/src/components/ContentTypeList.tsx:516
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:41
-#: packages/admin/src/components/Redirects.tsx:836
+#: packages/admin/src/components/Redirects.tsx:849
 msgid "Code"
 msgstr "코드"
 
@@ -3653,8 +3657,8 @@ msgstr "코드 블록 작업"
 msgid "Collapse all"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:590
-#: packages/admin/src/components/PluginManager.tsx:595
+#: packages/admin/src/components/PluginManager.tsx:603
+#: packages/admin/src/components/PluginManager.tsx:608
 msgid "Collapse details"
 msgstr "세부정보 접기"
 
@@ -3831,7 +3835,7 @@ msgstr ""
 #: packages/admin/src/components/settings/transfer/labels.ts:34
 #: packages/admin/src/components/settings/transfer/labels.ts:88
 #: packages/admin/src/components/Sidebar.tsx:514
-#: packages/admin/src/router.tsx:3050
+#: packages/admin/src/router.tsx:3059
 msgid "Comments"
 msgstr "댓글"
 
@@ -3964,7 +3968,7 @@ msgstr "콘텐츠"
 #: packages/admin/src/components/AdminCommandPalette.tsx:402
 #: packages/admin/src/components/comments/CommentDetail.tsx:106
 #: packages/admin/src/components/comments/CommentInbox.tsx:359
-#: packages/admin/src/components/Dashboard.tsx:634
+#: packages/admin/src/components/Dashboard.tsx:664
 #: packages/admin/src/components/SectionEditor.tsx:197
 #: packages/admin/src/components/Sidebar.tsx:459
 #: packages/admin/src/components/Widgets.tsx:986
@@ -4051,9 +4055,9 @@ msgid "Content types"
 msgstr "콘텐츠 유형"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:197
-#: packages/admin/src/components/ContentTypeList.tsx:148
+#: packages/admin/src/components/ContentTypeList.tsx:174
 #: packages/admin/src/components/Sidebar.tsx:580
-#: packages/admin/src/router.tsx:3641
+#: packages/admin/src/router.tsx:3650
 msgid "Content Types"
 msgstr "콘텐츠 유형"
 
@@ -4093,7 +4097,7 @@ msgstr "계속 가져오기"
 msgid "Continue numbering"
 msgstr "번호 이어서 매기기"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:410
+#: packages/admin/src/components/settings/GeneralSettings.tsx:409
 msgid "Continue on {handoverHost}"
 msgstr ""
 
@@ -4216,15 +4220,15 @@ msgstr "섹션을 삽입할 수 없습니다"
 msgid "Could not load {pluralLower}."
 msgstr "{pluralLower} 목록을 불러오지 못했습니다."
 
-#: packages/admin/src/components/Dashboard.tsx:396
+#: packages/admin/src/components/Dashboard.tsx:401
 msgid "Could not load dashboard data"
 msgstr "대시보드 데이터를 불러오지 못했습니다"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:691
+#: packages/admin/src/components/MediaPickerModal.tsx:701
 msgid "Could not load image from URL"
 msgstr "URL에서 이미지를 로드할 수 없습니다."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1446
+#: packages/admin/src/components/MediaPickerModal.tsx:1449
 msgid "Could not load media."
 msgstr "미디어를 로드하지 못했습니다."
 
@@ -4236,7 +4240,7 @@ msgstr ""
 msgid "Could not load this entry's details."
 msgstr ""
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1257
+#: packages/admin/src/components/MediaPickerModal.tsx:1267
 msgid "Could not load this folder."
 msgstr "이 폴더를 로드하지 못했습니다."
 
@@ -4345,7 +4349,7 @@ msgstr ""
 msgid "Couldn't map \"{draft}\" to a MIME type. Type the MIME directly."
 msgstr "\"{draft}\"에 해당하는 MIME 유형을 찾을 수 없습니다. MIME 유형을 직접 입력하세요."
 
-#: packages/admin/src/components/MediaLibrary.tsx:619
+#: packages/admin/src/components/MediaLibrary.tsx:643
 msgid "Couldn’t move file"
 msgstr "파일을 이동하지 못했습니다"
 
@@ -4395,7 +4399,7 @@ msgstr "개수"
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuList.tsx:244
-#: packages/admin/src/components/Redirects.tsx:314
+#: packages/admin/src/components/Redirects.tsx:315
 #: packages/admin/src/components/TaxonomyManager.tsx:827
 #: packages/admin/src/components/Widgets.tsx:530
 msgid "Create"
@@ -4506,15 +4510,15 @@ msgid "Create personal access tokens for programmatic API access"
 msgstr "프로그래밍 방식의 API 액세스를 위한 개인 액세스 토큰 만들기"
 
 #. placeholder {0}: item.path
-#: packages/admin/src/components/Redirects.tsx:400
+#: packages/admin/src/components/Redirects.tsx:401
 msgid "Create redirect for {0}"
 msgstr "{0}에 대한 리디렉션 생성"
 
-#: packages/admin/src/components/Redirects.tsx:399
+#: packages/admin/src/components/Redirects.tsx:400
 msgid "Create redirect for this path"
 msgstr "이 경로에 대한 리디렉션 만들기"
 
-#: packages/admin/src/components/Redirects.tsx:814
+#: packages/admin/src/components/Redirects.tsx:827
 msgid "Create redirect rules to manage URL changes."
 msgstr "URL 변경을 관리하기 위한 리디렉션 규칙을 만듭니다."
 
@@ -4562,7 +4566,7 @@ msgstr "위젯 영역 만들기"
 msgid "Create your account"
 msgstr "계정 만들기"
 
-#: packages/admin/src/components/ContentTypeList.tsx:238
+#: packages/admin/src/components/ContentTypeList.tsx:274
 msgid "Create your first content type"
 msgstr "첫 콘텐츠 유형 만들기"
 
@@ -4639,7 +4643,7 @@ msgid "Creating cropped copy..."
 msgstr "잘린 복사본 생성 중..."
 
 #: packages/admin/src/components/MenuList.tsx:244
-#: packages/admin/src/components/Redirects.tsx:311
+#: packages/admin/src/components/Redirects.tsx:312
 #: packages/admin/src/components/RelationFormPanel.tsx:148
 #: packages/admin/src/components/Sections.tsx:306
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:561
@@ -4667,7 +4671,7 @@ msgid "Crop selection. Use the Arrow keys to move it."
 msgstr "자르기 선택 영역. 방향키로 이동하세요."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:773
-#: packages/admin/src/components/MediaLibrary.tsx:1295
+#: packages/admin/src/components/MediaLibrary.tsx:1314
 msgid "Cropped copy created."
 msgstr "잘린 복사본이 생성되었습니다."
 
@@ -4704,7 +4708,7 @@ msgstr "현재 셀"
 msgid "Current version"
 msgstr ""
 
-#: packages/admin/src/components/PluginSettings.tsx:325
+#: packages/admin/src/components/PluginSettings.tsx:339
 msgid "Currently set — enter a new value to replace"
 msgstr "이미 설정됨 — 변경하려면 새 값을 입력하세요"
 
@@ -4716,7 +4720,7 @@ msgstr "커스텀"
 msgid "Custom Fields"
 msgstr "커스텀 필드"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:269
+#: packages/admin/src/components/settings/SeoSettings.tsx:268
 msgid "Custom robots.txt content. Leave empty to use the default."
 msgstr "robots.txt 내용을 직접 입력하세요. 비워 두면 기본값이 사용됩니다."
 
@@ -4733,7 +4737,7 @@ msgstr "커스텀 분류"
 msgid "Customize sidebar"
 msgstr ""
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:238
+#: packages/admin/src/components/settings/BackupSettings.tsx:247
 msgid "Daily automatic backups"
 msgstr "매일 자동 백업"
 
@@ -4744,8 +4748,9 @@ msgid "Dark mode variant"
 msgstr "다크 모드용 대체 이미지"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:135
-#: packages/admin/src/components/ContentTypeList.tsx:413
-#: packages/admin/src/components/Dashboard.tsx:81
+#: packages/admin/src/components/ContentTypeList.tsx:463
+#: packages/admin/src/components/ContentTypeList.tsx:518
+#: packages/admin/src/components/Dashboard.tsx:83
 #: packages/admin/src/components/Shell.tsx:91
 #: packages/admin/src/components/Sidebar.tsx:476
 #: packages/admin/src/router.tsx:592
@@ -4779,7 +4784,7 @@ msgstr ""
 msgid "Date field to filter on"
 msgstr "필터에 사용할 날짜 필드"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:574
+#: packages/admin/src/components/settings/GeneralSettings.tsx:573
 msgid "Date Format"
 msgstr "날짜 형식"
 
@@ -4813,12 +4818,12 @@ msgstr "기본 역할"
 msgid "Default role:"
 msgstr "기본 역할:"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:191
+#: packages/admin/src/components/settings/SeoSettings.tsx:190
 msgid "Default social image"
 msgstr "기본 소셜 이미지"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:46
-#: packages/admin/src/components/settings/SeoSettings.tsx:182
+#: packages/admin/src/components/settings/SeoSettings.tsx:181
 msgid "Default Social Image"
 msgstr "기본 소셜 공유 이미지"
 
@@ -4834,7 +4839,7 @@ msgstr "직책, 대명사, 소셜 계정 등 각 저자 정보에 저장할 커�
 msgid "Define how content types link to each other"
 msgstr "콘텐츠 유형 간 연결 방식을 정의합니다"
 
-#: packages/admin/src/components/ContentTypeList.tsx:151
+#: packages/admin/src/components/ContentTypeList.tsx:177
 msgid "Define the structure of your content"
 msgstr "콘텐츠 구조 정의"
 
@@ -4848,8 +4853,8 @@ msgstr "코드에 정의됨"
 #: packages/admin/src/components/comments/CommentInbox.tsx:463
 #: packages/admin/src/components/comments/CommentInbox.tsx:489
 #: packages/admin/src/components/ContentTypeEditor.tsx:908
-#: packages/admin/src/components/ContentTypeList.tsx:271
-#: packages/admin/src/components/ContentTypeList.tsx:398
+#: packages/admin/src/components/ContentTypeList.tsx:307
+#: packages/admin/src/components/ContentTypeList.tsx:431
 #: packages/admin/src/components/editor/BlockMenu.tsx:244
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:392
 #: packages/admin/src/components/editorial/MarginComments.tsx:988
@@ -4861,13 +4866,13 @@ msgstr "코드에 정의됨"
 #: packages/admin/src/components/MenuEditor.tsx:791
 #: packages/admin/src/components/MenuEditor.tsx:809
 #: packages/admin/src/components/MenuList.tsx:291
-#: packages/admin/src/components/Redirects.tsx:539
-#: packages/admin/src/components/Redirects.tsx:902
+#: packages/admin/src/components/Redirects.tsx:540
+#: packages/admin/src/components/Redirects.tsx:927
 #: packages/admin/src/components/RelationDeleteDialog.tsx:40
 #: packages/admin/src/components/RelationList.tsx:239
 #: packages/admin/src/components/RowMenuItems.tsx:106
 #: packages/admin/src/components/Sections.tsx:423
-#: packages/admin/src/components/settings/BackupSettings.tsx:369
+#: packages/admin/src/components/settings/BackupSettings.tsx:378
 #: packages/admin/src/components/TaxonomyManager.tsx:448
 #: packages/admin/src/components/TaxonomyManager.tsx:1414
 #: packages/admin/src/components/TaxonomyManager.tsx:1430
@@ -4891,12 +4896,12 @@ msgstr "“{0}” 폴더를 삭제할까요?"
 #. placeholder {0}: archive.name
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
-#: packages/admin/src/components/ContentTypeList.tsx:395
+#: packages/admin/src/components/ContentTypeList.tsx:428
 #: packages/admin/src/components/RelationList.tsx:236
 #: packages/admin/src/components/RelationsPanel.tsx:212
 #: packages/admin/src/components/Sections.tsx:539
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:343
-#: packages/admin/src/components/settings/BackupSettings.tsx:329
+#: packages/admin/src/components/settings/BackupSettings.tsx:338
 #: packages/admin/src/components/TaxonomyManager.tsx:445
 #: packages/admin/src/components/Widgets.tsx:889
 #: packages/admin/src/routes/byline-schema.tsx:451
@@ -4929,7 +4934,7 @@ msgstr "{0}을(를) 삭제하시겠습니까?"
 msgid "Delete {confirmName}?"
 msgstr ""
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:367
+#: packages/admin/src/components/settings/BackupSettings.tsx:376
 msgid "Delete backup?"
 msgstr "백업을 삭제하시겠습니까?"
 
@@ -4970,7 +4975,7 @@ msgstr ""
 msgid "Delete Comment?"
 msgstr "댓글을 삭제하시겠습니까?"
 
-#: packages/admin/src/components/ContentTypeList.tsx:265
+#: packages/admin/src/components/ContentTypeList.tsx:301
 msgid "Delete Content Type?"
 msgstr "콘텐츠 유형을 삭제하시겠습니까?"
 
@@ -5026,11 +5031,11 @@ msgid "Delete Permanently?"
 msgstr "완전히 삭제하시겠습니까?"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:536
+#: packages/admin/src/components/Redirects.tsx:537
 msgid "Delete redirect {0}"
 msgstr "리디렉션 삭제 {0}"
 
-#: packages/admin/src/components/Redirects.tsx:900
+#: packages/admin/src/components/Redirects.tsx:925
 msgid "Delete Redirect?"
 msgstr "리디렉션을 삭제하시겠습니까?"
 
@@ -5114,7 +5119,7 @@ msgstr "\"{0}\"을(를) 삭제하면 모든 저자 정보에서 {1, plural, one 
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
 #: packages/admin/src/components/ContentList.tsx:1862
 #: packages/admin/src/components/ContentTypeEditor.tsx:909
-#: packages/admin/src/components/ContentTypeList.tsx:272
+#: packages/admin/src/components/ContentTypeList.tsx:308
 #: packages/admin/src/components/editorial/MarginComments.tsx:989
 #: packages/admin/src/components/editorial/MarginComments.tsx:1006
 #: packages/admin/src/components/MediaDetailPanel.tsx:1808
@@ -5122,10 +5127,10 @@ msgstr "\"{0}\"을(를) 삭제하면 모든 저자 정보에서 {1, plural, one 
 #: packages/admin/src/components/MediaFolderDialog.tsx:219
 #: packages/admin/src/components/MenuEditor.tsx:810
 #: packages/admin/src/components/MenuList.tsx:292
-#: packages/admin/src/components/Redirects.tsx:903
+#: packages/admin/src/components/Redirects.tsx:928
 #: packages/admin/src/components/RelationDeleteDialog.tsx:41
 #: packages/admin/src/components/Sections.tsx:424
-#: packages/admin/src/components/settings/BackupSettings.tsx:370
+#: packages/admin/src/components/settings/BackupSettings.tsx:379
 #: packages/admin/src/components/TaxonomyManager.tsx:1415
 #: packages/admin/src/components/TaxonomyManager.tsx:1431
 #: packages/admin/src/components/Widgets.tsx:794
@@ -5213,16 +5218,16 @@ msgstr "설명"
 msgid "Description (optional)"
 msgstr "설명(선택사항)"
 
-#: packages/admin/src/components/Redirects.tsx:827
+#: packages/admin/src/components/Redirects.tsx:840
 msgid "Destination"
 msgstr "대상"
 
-#: packages/admin/src/components/Redirects.tsx:265
+#: packages/admin/src/components/Redirects.tsx:266
 msgid "Destination path"
 msgstr "대상 경로"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:309
-#: packages/admin/src/components/PluginManager.tsx:652
+#: packages/admin/src/components/PluginManager.tsx:665
 msgid "Destructive"
 msgstr "파괴적 작업"
 
@@ -5271,16 +5276,16 @@ msgstr "크기:"
 msgid "Disable"
 msgstr "비활성화"
 
-#: packages/admin/src/components/PluginManager.tsx:583
+#: packages/admin/src/components/PluginManager.tsx:596
 msgid "Disable plugin"
 msgstr "플러그인 비활성화"
 
-#: packages/admin/src/components/PluginManager.tsx:642
+#: packages/admin/src/components/PluginManager.tsx:655
 msgid "Disable plugin MCP tools"
 msgstr "플러그인 MCP 도구 비활성화"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:519
+#: packages/admin/src/components/Redirects.tsx:520
 msgid "Disable redirect {0}"
 msgstr ""
 
@@ -5292,14 +5297,14 @@ msgstr "사용자 비활성화"
 msgid "Disable User?"
 msgstr "사용자를 비활성화하시겠습니까?"
 
-#: packages/admin/src/components/PluginManager.tsx:475
-#: packages/admin/src/components/Redirects.tsx:722
+#: packages/admin/src/components/PluginManager.tsx:488
+#: packages/admin/src/components/Redirects.tsx:729
 #: packages/admin/src/components/users/UserDetail.tsx:205
 #: packages/admin/src/components/users/UserList.tsx:179
 msgid "Disabled"
 msgstr "비활성"
 
-#: packages/admin/src/components/PluginManager.tsx:704
+#: packages/admin/src/components/PluginManager.tsx:717
 msgid "Disabled:"
 msgstr "비활성화:"
 
@@ -5312,8 +5317,8 @@ msgstr "<0>{0}</0>을(를) 비활성화하면 다시 활성화할 때까지 로�
 msgid "Disabling..."
 msgstr "비활성화 중..."
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:274
-#: packages/admin/src/components/settings/SeoSettings.tsx:284
+#: packages/admin/src/components/settings/SeoSettings.tsx:273
+#: packages/admin/src/components/settings/SeoSettings.tsx:283
 msgid "Disallow AI training"
 msgstr ""
 
@@ -5340,7 +5345,7 @@ msgid "Discarding..."
 msgstr "변경 사항 버리는 중..."
 
 #: packages/admin/src/components/CoreUpdateBanner.tsx:76
-#: packages/admin/src/components/Dashboard.tsx:279
+#: packages/admin/src/components/Dashboard.tsx:284
 #: packages/admin/src/components/editor/ImageUploadExtension.ts:117
 #: packages/admin/src/components/editorial/MarginComments.tsx:543
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:282
@@ -5352,7 +5357,7 @@ msgstr "닫기"
 msgid "Dismiss completed {0}"
 msgstr "업로드가 완료된 {0} 항목 지우기"
 
-#: packages/admin/src/components/Dashboard.tsx:380
+#: packages/admin/src/components/Dashboard.tsx:385
 msgid "Dismiss import suggestion"
 msgstr "가져오기 제안 닫기"
 
@@ -5419,7 +5424,7 @@ msgid "Document"
 msgstr "문서"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:95
-#: packages/admin/src/components/MediaLibrary.tsx:925
+#: packages/admin/src/components/MediaLibrary.tsx:949
 #: packages/admin/src/components/MediaPickerModal.tsx:409
 msgid "Documents"
 msgstr "문서"
@@ -5466,11 +5471,11 @@ msgid "Down arrow"
 msgstr ""
 
 #. placeholder {0}: archive.name
-#: packages/admin/src/components/settings/BackupSettings.tsx:321
+#: packages/admin/src/components/settings/BackupSettings.tsx:330
 msgid "Download {0}"
 msgstr "{0} 다운로드"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:192
+#: packages/admin/src/components/settings/BackupSettings.tsx:201
 msgid "Download a complete backup of your site: all content (including drafts and trash), collections, taxonomies, menus, widgets, media metadata, and site settings. User accounts and secrets are never included."
 msgstr "사이트의 전체 백업을 다운로드합니다. 모든 콘텐츠(초안과 휴지통 포함), 컬렉션, 분류, 메뉴, 위젯, 미디어 메타데이터, 사이트 설정이 포함됩니다. 사용자 계정과 비밀 정보는 절대 포함되지 않습니다."
 
@@ -5482,11 +5487,11 @@ msgstr "초안, 미디어, 설정, 작성자 이메일 주소를 포함한 사�
 msgid "Download as one file"
 msgstr "단일 파일로 다운로드"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:196
+#: packages/admin/src/components/settings/BackupSettings.tsx:205
 msgid "Download backup"
 msgstr "백업 다운로드"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:188
+#: packages/admin/src/components/settings/BackupSettings.tsx:197
 msgid "Download Backup"
 msgstr "백업 다운로드"
 
@@ -5552,7 +5557,7 @@ msgid "draft, published, or archived"
 msgstr "초안, 게시 또는 보관"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:93
-#: packages/admin/src/components/Dashboard.tsx:666
+#: packages/admin/src/components/Dashboard.tsx:696
 msgid "Drafts"
 msgstr "초안"
 
@@ -5583,7 +5588,7 @@ msgstr "드래그하여 순서 변경"
 msgid "Drag to reorder {0}"
 msgstr "드래그하여 {0} 순서 변경"
 
-#: packages/admin/src/components/ContentTypeList.tsx:258
+#: packages/admin/src/components/ContentTypeList.tsx:294
 msgid "Drag to set the default order in the sidebar."
 msgstr ""
 
@@ -5607,7 +5612,7 @@ msgstr "이미지를 여기로 끌어다 놓거나 <0>선택하세요</0>"
 msgid "Drop an image here or browse for {label}"
 msgstr "이미지를 여기로 끌어다 놓거나 {label} 이미지를 선택하세요"
 
-#: packages/admin/src/components/MediaLibrary.tsx:764
+#: packages/admin/src/components/MediaLibrary.tsx:788
 msgid "Drop files to upload"
 msgstr "파일을 끌어다 놓아 업로드하세요"
 
@@ -5653,7 +5658,7 @@ msgstr ""
 msgid "e.g. application/zip or .pdf"
 msgstr "예: application/zip 또는 .pdf"
 
-#: packages/admin/src/components/Redirects.tsx:295
+#: packages/admin/src/components/Redirects.tsx:296
 msgid "e.g. import, blog"
 msgstr "예: import, blog"
 
@@ -5683,13 +5688,13 @@ msgid "Earliest saved version"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1658
-#: packages/admin/src/components/ContentTypeList.tsx:387
+#: packages/admin/src/components/ContentTypeList.tsx:420
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:380
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:381
 #: packages/admin/src/components/editorial/MarginComments.tsx:1119
 #: packages/admin/src/components/MenuCard.tsx:59
 #: packages/admin/src/components/MenuEditor.tsx:786
-#: packages/admin/src/components/Redirects.tsx:530
+#: packages/admin/src/components/Redirects.tsx:531
 #: packages/admin/src/components/RelationList.tsx:230
 #: packages/admin/src/components/Sections.tsx:513
 #: packages/admin/src/components/Shell.tsx:132
@@ -5703,7 +5708,7 @@ msgstr "편집"
 #. placeholder {0}: block?.label || ""
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
-#: packages/admin/src/components/ContentTypeList.tsx:384
+#: packages/admin/src/components/ContentTypeList.tsx:417
 #: packages/admin/src/components/PortableTextEditor.tsx:1401
 #: packages/admin/src/components/RelationFormPanel.tsx:128
 #: packages/admin/src/components/RelationList.tsx:183
@@ -5743,7 +5748,7 @@ msgstr "{label} 편집"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:462
 #: packages/admin/src/components/ImageFieldRenderer.tsx:525
 #: packages/admin/src/components/ImageFieldRenderer.tsx:593
-#: packages/admin/src/components/MediaPickerModal.tsx:1643
+#: packages/admin/src/components/MediaPickerModal.tsx:1646
 msgid "Edit asset"
 msgstr "미디어 편집"
 
@@ -5770,8 +5775,8 @@ msgstr ""
 msgid "Edit content"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3836
-#: packages/admin/src/router.tsx:3855
+#: packages/admin/src/router.tsx:3851
+#: packages/admin/src/router.tsx:3870
 msgid "Edit content type"
 msgstr ""
 
@@ -5792,8 +5797,8 @@ msgid "Edit folder"
 msgstr "폴더 편집"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:1376
-#: packages/admin/src/components/MediaLibrary.tsx:1439
+#: packages/admin/src/components/MediaLibrary.tsx:1395
+#: packages/admin/src/components/MediaLibrary.tsx:1461
 msgid "Edit folder {0}"
 msgstr "“{0}” 폴더 편집"
 
@@ -5823,7 +5828,7 @@ msgid "Edit media alt text, captions, and focal points"
 msgstr "미디어 대체 텍스트, 캡션 및 초점 편집"
 
 #: packages/admin/src/components/MenuEditor.tsx:186
-#: packages/admin/src/router.tsx:3536
+#: packages/admin/src/router.tsx:3545
 msgid "Edit menu"
 msgstr ""
 
@@ -5840,12 +5845,12 @@ msgstr "메뉴 항목 편집"
 msgid "visualEditing.editMode"
 msgstr "편집 모드"
 
-#: packages/admin/src/components/Redirects.tsx:243
+#: packages/admin/src/components/Redirects.tsx:244
 msgid "Edit Redirect"
 msgstr "리디렉션 수정"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:462
+#: packages/admin/src/components/Redirects.tsx:463
 msgid "Edit redirect {0}"
 msgstr "리디렉션 {0} 편집"
 
@@ -5854,7 +5859,7 @@ msgid "Edit role"
 msgstr "기여 역할 편집"
 
 #: packages/admin/src/components/SectionEditor.tsx:50
-#: packages/admin/src/router.tsx:3586
+#: packages/admin/src/router.tsx:3595
 msgid "Edit section"
 msgstr ""
 
@@ -5971,7 +5976,7 @@ msgstr "em1.…"
 #: packages/admin/src/components/Settings.tsx:120
 #: packages/admin/src/components/SignupPage.tsx:220
 #: packages/admin/src/components/users/UserDetail.tsx:158
-#: packages/admin/src/router.tsx:3291
+#: packages/admin/src/router.tsx:3300
 msgid "Email"
 msgstr "이메일"
 
@@ -5981,11 +5986,11 @@ msgstr "이메일"
 msgid "Email address"
 msgstr "이메일 주소"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:659
+#: packages/admin/src/components/settings/GeneralSettings.tsx:658
 msgid "Email all users?"
 msgstr ""
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:422
+#: packages/admin/src/components/settings/GeneralSettings.tsx:421
 msgid "Email every other user a link to the sign-in page at {siteHost}."
 msgstr ""
 
@@ -6012,7 +6017,7 @@ msgstr "이메일 제공업체 활성"
 
 #: packages/admin/src/components/Settings.tsx:116
 #: packages/admin/src/components/settings/EmailSettings.tsx:181
-#: packages/admin/src/router.tsx:3290
+#: packages/admin/src/router.tsx:3299
 msgid "Email Settings"
 msgstr "이메일 설정"
 
@@ -6020,7 +6025,7 @@ msgstr "이메일 설정"
 msgid "Email settings saved"
 msgstr ""
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:432
+#: packages/admin/src/components/settings/GeneralSettings.tsx:431
 msgid "Email users"
 msgstr ""
 
@@ -6142,16 +6147,16 @@ msgstr "댓글 활성화"
 msgid "Enable full-text search on this collection"
 msgstr "이 컬렉션의 전체 텍스트 검색을 활성화합니다"
 
-#: packages/admin/src/components/PluginManager.tsx:583
+#: packages/admin/src/components/PluginManager.tsx:596
 msgid "Enable plugin"
 msgstr "플러그인 활성화"
 
-#: packages/admin/src/components/PluginManager.tsx:643
+#: packages/admin/src/components/PluginManager.tsx:656
 msgid "Enable plugin MCP tools"
 msgstr "플러그인 MCP 도구 활성화"
 
 #. placeholder {0}: redirect.source
-#: packages/admin/src/components/Redirects.tsx:520
+#: packages/admin/src/components/Redirects.tsx:521
 msgid "Enable redirect {0}"
 msgstr ""
 
@@ -6163,8 +6168,8 @@ msgstr "추적 활성화"
 msgid "Enable tracking to index existing content and keep references up to date."
 msgstr "추적을 활성화하면 기존 콘텐츠를 색인하고 참조를 최신 상태로 유지합니다."
 
-#: packages/admin/src/components/Redirects.tsx:301
-#: packages/admin/src/components/Redirects.tsx:722
+#: packages/admin/src/components/Redirects.tsx:302
+#: packages/admin/src/components/Redirects.tsx:729
 msgid "Enabled"
 msgstr "활성화됨"
 
@@ -6180,11 +6185,11 @@ msgstr ""
 msgid "Enter {formatted} or more"
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:115
+#: packages/admin/src/components/Redirects.tsx:116
 msgid "Enter a destination different from the source."
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:111
+#: packages/admin/src/components/Redirects.tsx:112
 msgid "Enter a destination path."
 msgstr ""
 
@@ -6260,11 +6265,11 @@ msgid "Enter a number."
 msgstr ""
 
 #: packages/admin/src/components/MenuEditor.tsx:141
-#: packages/admin/src/components/Redirects.tsx:88
+#: packages/admin/src/components/Redirects.tsx:89
 msgid "Enter a path that starts with a single /."
 msgstr ""
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:599
+#: packages/admin/src/components/settings/GeneralSettings.tsx:598
 msgid "Enter a recognized timezone to save"
 msgstr "저장하려면 인식 가능한 시간대를 입력하세요."
 
@@ -6277,7 +6282,7 @@ msgstr "저장하려면 인식 가능한 시간대를 입력하세요."
 msgid "Enter a slug."
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:106
+#: packages/admin/src/components/Redirects.tsx:107
 msgid "Enter a source path."
 msgstr ""
 
@@ -6412,7 +6417,7 @@ msgstr "연결하는 쪽 항목"
 #: packages/admin/src/components/MenuEditor.tsx:358
 #: packages/admin/src/components/SetupWizard.tsx:603
 #: packages/admin/src/components/TaxonomyManager.tsx:1127
-#: packages/admin/src/router.tsx:4176
+#: packages/admin/src/router.tsx:4191
 msgid "Error"
 msgstr "오류"
 
@@ -6444,7 +6449,7 @@ msgstr "Esc"
 msgid "Every imported record and media file was read back and matched the package. Keep this receipt as a record of the transfer."
 msgstr "가져온 모든 레코드와 미디어 파일을 다시 읽어 패키지와 일치하는지 확인했습니다. 이 완료 기록을 이번 사이트 이전의 기록으로 보관하세요."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:660
+#: packages/admin/src/components/settings/GeneralSettings.tsx:659
 msgid "Every other user with an active account gets an email saying the site is now at {siteHost}, with a link to sign in there. Passkeys from another address don't work at {siteHost}, so users sign in with an email link and add a new passkey."
 msgstr ""
 
@@ -6460,7 +6465,7 @@ msgstr "이 이미지를 사용하는 모든 곳에 선택한 이미지가 적�
 msgid "Every published release of this plugin has been withdrawn or could not be verified. Check back later, or contact the publisher."
 msgstr "이 플러그인의 공개된 릴리스가 모두 철회되었거나 검증되지 않았습니다. 나중에 다시 확인하거나 게시자에게 문의하세요."
 
-#: packages/admin/src/components/ContentTypeList.tsx:286
+#: packages/admin/src/components/ContentTypeList.tsx:322
 msgid "Every relationship this content type takes part in goes too:"
 msgstr "이 콘텐츠 유형에 연결된 모든 관계도 함께 삭제됩니다:"
 
@@ -6468,11 +6473,11 @@ msgstr "이 콘텐츠 유형에 연결된 모든 관계도 함께 삭제됩니�
 msgid "Everything is shown again, in the default order."
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:711
+#: packages/admin/src/components/Redirects.tsx:718
 msgid "Exact group name..."
 msgstr ""
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:580
+#: packages/admin/src/components/settings/GeneralSettings.tsx:579
 msgid "Example: {pattern} → {preview}"
 msgstr "예: {pattern} → {preview}"
 
@@ -6497,8 +6502,8 @@ msgstr "존재"
 msgid "Expand all"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:590
-#: packages/admin/src/components/PluginManager.tsx:595
+#: packages/admin/src/components/PluginManager.tsx:603
+#: packages/admin/src/components/PluginManager.tsx:608
 msgid "Expand details"
 msgstr "세부정보 펼치기"
 
@@ -6560,7 +6565,7 @@ msgstr "내보내는 중: {stage}"
 msgid "F#"
 msgstr "F#"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:158
+#: packages/admin/src/components/settings/SocialSettings.tsx:157
 msgid "Facebook"
 msgstr "Facebook"
 
@@ -6631,7 +6636,7 @@ msgstr ""
 msgid "Failed to check for updates"
 msgstr ""
 
-#: packages/admin/src/components/SandboxedPluginPage.tsx:78
+#: packages/admin/src/components/SandboxedPluginPage.tsx:87
 msgid "Failed to communicate with plugin"
 msgstr "플러그인과 통신하지 못했습니다."
 
@@ -6864,7 +6869,7 @@ msgstr "위젯 영역을 삭제하지 못했습니다."
 msgid "Failed to deny request"
 msgstr "요청을 거부하지 못했습니다"
 
-#: packages/admin/src/components/PluginManager.tsx:167
+#: packages/admin/src/components/PluginManager.tsx:168
 #: packages/admin/src/lib/api/plugins.ts:161
 msgid "Failed to disable plugin"
 msgstr "플러그인을 비활성화하지 못했습니다."
@@ -6881,7 +6886,7 @@ msgstr "사용자를 비활성화하지 못했습니다."
 msgid "Failed to discard draft"
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:309
+#: packages/admin/src/components/Dashboard.tsx:314
 #: packages/admin/src/lib/api/dashboard.ts:76
 msgid "Failed to dismiss scheduled publication rejection"
 msgstr "예약 게시 거부 알림을 닫지 못했습니다"
@@ -6910,7 +6915,7 @@ msgstr ""
 msgid "Failed to email users"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:148
+#: packages/admin/src/components/PluginManager.tsx:149
 #: packages/admin/src/lib/api/plugins.ts:147
 msgid "Failed to enable plugin"
 msgstr "플러그인을 활성화하지 못했습니다."
@@ -6939,7 +6944,7 @@ msgstr ""
 msgid "Failed to fetch API tokens"
 msgstr ""
 
-#: packages/admin/src/lib/api/client.ts:410
+#: packages/admin/src/lib/api/client.ts:413
 msgid "Failed to fetch auth mode"
 msgstr "인증 모드를 가져오지 못했습니다"
 
@@ -7013,7 +7018,7 @@ msgstr "콘텐츠에 지정된 분류 항목을 가져오지 못했습니다."
 msgid "Failed to fetch fields"
 msgstr ""
 
-#: packages/admin/src/lib/api/client.ts:393
+#: packages/admin/src/lib/api/client.ts:396
 msgid "Failed to fetch manifest"
 msgstr "매니페스트를 가져오지 못했습니다"
 
@@ -7164,7 +7169,7 @@ msgstr "업데이트 상태를 가져오지 못했습니다"
 #: packages/admin/src/lib/api/current-user.ts:30
 #: packages/admin/src/lib/api/users.ts:91
 #: packages/admin/src/lib/api/users.ts:96
-#: packages/admin/src/router.tsx:3071
+#: packages/admin/src/router.tsx:3080
 msgid "Failed to fetch user"
 msgstr "사용자 정보를 가져오지 못했습니다."
 
@@ -7254,7 +7259,7 @@ msgstr "허용된 도메인을 로드하지 못했습니다."
 msgid "Failed to load approval requests"
 msgstr "승인 요청을 불러오지 못했습니다"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:166
+#: packages/admin/src/components/settings/BackupSettings.tsx:176
 msgid "Failed to load backup settings"
 msgstr "백업 설정을 로드하지 못했습니다."
 
@@ -7281,7 +7286,7 @@ msgstr "내보내기 매니페스트를 불러오지 못했습니다"
 msgid "Failed to load exports"
 msgstr "내보내기 목록을 불러오지 못했습니다"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:675
+#: packages/admin/src/components/MediaPickerModal.tsx:685
 msgid "Failed to load image"
 msgstr "이미지를 로드하지 못했습니다"
 
@@ -7314,12 +7319,12 @@ msgstr "패스키를 로드하지 못했습니다."
 msgid "Failed to load plugin"
 msgstr "플러그인을 로드하지 못했습니다."
 
-#: packages/admin/src/components/PluginSettings.tsx:131
+#: packages/admin/src/components/PluginSettings.tsx:134
 msgid "Failed to load plugin settings"
 msgstr "플러그인 설정을 로드하지 못했습니다."
 
 #. placeholder {0}: error.message
-#: packages/admin/src/components/PluginManager.tsx:196
+#: packages/admin/src/components/PluginManager.tsx:236
 msgid "Failed to load plugins: {0}"
 msgstr "플러그인을 로드하지 못했습니다: {0}"
 
@@ -7361,7 +7366,7 @@ msgid "Failed to lock the entry"
 msgstr "항목의 편집 잠금에 실패했습니다"
 
 #: packages/admin/src/lib/api/comments.ts:131
-#: packages/admin/src/router.tsx:3160
+#: packages/admin/src/router.tsx:3169
 msgid "Failed to perform bulk action"
 msgstr "일괄 작업에 실패했습니다"
 
@@ -7392,7 +7397,7 @@ msgstr ""
 msgid "Failed to read byline field usage"
 msgstr "저자 정보 필드의 사용 현황을 불러오지 못했습니다."
 
-#: packages/admin/src/router.tsx:3695
+#: packages/admin/src/router.tsx:3709
 msgid "Failed to register {slug}"
 msgstr ""
 
@@ -7477,7 +7482,7 @@ msgstr "URL을 다시 쓰지 못했습니다"
 #: packages/admin/src/components/ContentEditor.tsx:3791
 #: packages/admin/src/router.tsx:998
 #: packages/admin/src/router.tsx:1815
-#: packages/admin/src/router.tsx:3889
+#: packages/admin/src/router.tsx:3904
 msgid "Failed to save"
 msgstr "저장하지 못했습니다."
 
@@ -7636,7 +7641,7 @@ msgstr ""
 msgid "Failed to update menu item"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:356
+#: packages/admin/src/components/PluginManager.tsx:369
 #: packages/admin/src/lib/api/marketplace.ts:373
 #: packages/admin/src/lib/api/registry.ts:878
 msgid "Failed to update plugin"
@@ -7666,7 +7671,7 @@ msgstr "섹션을 업데이트하지 못했습니다."
 msgid "Failed to update settings"
 msgstr "설정을 업데이트하지 못했습니다."
 
-#: packages/admin/src/router.tsx:3124
+#: packages/admin/src/router.tsx:3133
 msgid "Failed to update status"
 msgstr "상태 변경에 실패했습니다"
 
@@ -7719,8 +7724,8 @@ msgid "FAQ"
 msgstr "자주 묻는 질문"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:45
-#: packages/admin/src/components/settings/GeneralSettings.tsx:500
-#: packages/admin/src/components/settings/GeneralSettings.tsx:507
+#: packages/admin/src/components/settings/GeneralSettings.tsx:499
+#: packages/admin/src/components/settings/GeneralSettings.tsx:506
 msgid "Favicon"
 msgstr "파비콘"
 
@@ -7733,7 +7738,7 @@ msgid "Featured Images"
 msgstr "대표 이미지"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:634
-#: packages/admin/src/components/ContentTypeList.tsx:224
+#: packages/admin/src/components/ContentTypeList.tsx:250
 msgid "Features"
 msgstr "기능"
 
@@ -7798,7 +7803,7 @@ msgstr "미디어 라이브러리의 파일"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1444
 #: packages/admin/src/components/MediaDetailPanel.tsx:1449
-#: packages/admin/src/components/MediaLibrary.tsx:1145
+#: packages/admin/src/components/MediaLibrary.tsx:1171
 msgid "Filename"
 msgstr "파일 이름"
 
@@ -7851,7 +7856,7 @@ msgstr "컬렉션으로 필터링"
 msgid "Filter by date range: {rangeLabel}"
 msgstr "날짜 범위로 필터링: {rangeLabel}"
 
-#: packages/admin/src/components/Redirects.tsx:710
+#: packages/admin/src/components/Redirects.tsx:717
 msgid "Filter by group"
 msgstr ""
 
@@ -7864,13 +7869,13 @@ msgid "Filter by source"
 msgstr "소스로 필터링"
 
 #: packages/admin/src/components/ContentList.tsx:1113
-#: packages/admin/src/components/Redirects.tsx:723
+#: packages/admin/src/components/Redirects.tsx:730
 msgid "Filter by status"
 msgstr "상태로 필터링"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
-#: packages/admin/src/components/MediaPickerModal.tsx:1332
-#: packages/admin/src/components/Redirects.tsx:730
+#: packages/admin/src/components/MediaLibrary.tsx:951
+#: packages/admin/src/components/MediaPickerModal.tsx:1342
+#: packages/admin/src/components/Redirects.tsx:737
 msgid "Filter by type"
 msgstr "유형으로 필터링"
 
@@ -7891,7 +7896,7 @@ msgid "Finish any current edits."
 msgstr "현재 진행 중인 편집을 모두 완료하세요."
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:109
-#: packages/admin/src/components/MediaPickerModal.tsx:1603
+#: packages/admin/src/components/MediaPickerModal.tsx:1606
 msgid "First page"
 msgstr "첫 페이지"
 
@@ -7923,7 +7928,7 @@ msgstr "게시 예약을 변경하기 전에 유효하지 않은 필드를 수�
 msgid "Fix the {block} block to resume saving."
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:94
+#: packages/admin/src/components/Redirects.tsx:95
 msgid "Fix the percent-encoding in the path."
 msgstr ""
 
@@ -7936,8 +7941,8 @@ msgstr "초점"
 msgid "Focal point. Use arrow keys to move it."
 msgstr "초점. 방향키로 이동하세요."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1251
-#: packages/admin/src/router.tsx:2981
+#: packages/admin/src/components/MediaPickerModal.tsx:1261
+#: packages/admin/src/router.tsx:2987
 msgid "Folder"
 msgstr "폴더"
 
@@ -7949,7 +7954,7 @@ msgstr "폴더를 삭제했습니다"
 msgid "Folder no longer exists"
 msgstr "폴더가 더 이상 존재하지 않습니다"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:504
+#: packages/admin/src/components/MediaPickerModal.tsx:514
 msgid "Folder no longer exists. Returned to the main library."
 msgstr "폴더가 더 이상 존재하지 않아 메인 라이브러리로 돌아왔습니다."
 
@@ -7965,15 +7970,15 @@ msgstr "폴더를 수정했습니다"
 msgid "Folder unavailable"
 msgstr "폴더를 사용할 수 없습니다"
 
-#: packages/admin/src/components/MediaLibrary.tsx:954
-#: packages/admin/src/components/MediaPickerModal.tsx:1370
+#: packages/admin/src/components/MediaLibrary.tsx:978
+#: packages/admin/src/components/MediaPickerModal.tsx:1383
 msgid "Folders"
 msgstr "폴더"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1552
-#: packages/admin/src/components/MediaLibrary.tsx:964
-#: packages/admin/src/components/MediaLibrary.tsx:1469
-#: packages/admin/src/components/MediaPickerModal.tsx:1375
+#: packages/admin/src/components/MediaLibrary.tsx:988
+#: packages/admin/src/components/MediaLibrary.tsx:1491
+#: packages/admin/src/components/MediaPickerModal.tsx:1388
 msgid "Folders could not be loaded."
 msgstr "폴더를 로드할 수 없습니다."
 
@@ -8048,12 +8053,12 @@ msgid "Gallery settings"
 msgstr "갤러리 설정"
 
 #: packages/admin/src/components/Settings.tsx:56
-#: packages/admin/src/router.tsx:3346
+#: packages/admin/src/router.tsx:3355
 msgid "General"
 msgstr "일반"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:307
-#: packages/admin/src/router.tsx:3345
+#: packages/admin/src/router.tsx:3354
 msgid "General Settings"
 msgstr "일반 설정"
 
@@ -8065,7 +8070,7 @@ msgstr "장르"
 msgid "Get Started"
 msgstr "시작하기"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:149
+#: packages/admin/src/components/settings/SocialSettings.tsx:148
 msgid "GitHub"
 msgstr "GitHub"
 
@@ -8102,7 +8107,7 @@ msgid "Go to block"
 msgstr ""
 
 #: packages/admin/src/components/WordPressImport.tsx:2527
-#: packages/admin/src/router.tsx:4196
+#: packages/admin/src/router.tsx:4211
 msgid "Go to Dashboard"
 msgstr "대시보드로 이동"
 
@@ -8126,7 +8131,7 @@ msgstr ""
 msgid "Goes live {countdown}"
 msgstr ""
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:244
+#: packages/admin/src/components/settings/SeoSettings.tsx:243
 msgid "Google Verification"
 msgstr "Google 인증"
 
@@ -8134,18 +8139,18 @@ msgstr "Google 인증"
 msgid "GraphQL"
 msgstr "GraphQL"
 
-#: packages/admin/src/components/MediaLibrary.tsx:882
-#: packages/admin/src/components/MediaPickerModal.tsx:1288
+#: packages/admin/src/components/MediaLibrary.tsx:906
+#: packages/admin/src/components/MediaPickerModal.tsx:1298
 msgid "Grid view"
 msgstr "그리드 보기"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:583
-#: packages/admin/src/components/Redirects.tsx:495
-#: packages/admin/src/components/Redirects.tsx:831
+#: packages/admin/src/components/Redirects.tsx:496
+#: packages/admin/src/components/Redirects.tsx:844
 msgid "Group"
 msgstr "그룹"
 
-#: packages/admin/src/components/Redirects.tsx:294
+#: packages/admin/src/components/Redirects.tsx:295
 msgid "Group (optional)"
 msgstr "그룹(선택 사항)"
 
@@ -8308,8 +8313,8 @@ msgstr "도구 모음 숨기기"
 msgid "Hierarchical (like categories, with parent/child relationships)"
 msgstr "계층형(카테고리처럼 상위/하위 관계 지원)"
 
-#: packages/admin/src/components/Redirects.tsx:356
-#: packages/admin/src/components/Redirects.tsx:839
+#: packages/admin/src/components/Redirects.tsx:357
+#: packages/admin/src/components/Redirects.tsx:852
 msgid "Hits"
 msgstr "접근 수"
 
@@ -8329,7 +8334,7 @@ msgstr "홈"
 msgid "Homepage"
 msgstr "홈페이지"
 
-#: packages/admin/src/components/PluginManager.tsx:514
+#: packages/admin/src/components/PluginManager.tsx:527
 msgid "Hooks"
 msgstr "훅"
 
@@ -8412,7 +8417,7 @@ msgstr "https://example.com 또는 /page"
 msgid "https://example.com/blog/my-post"
 msgstr "https://example.com/blog/my-post"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1176
+#: packages/admin/src/components/MediaPickerModal.tsx:1186
 msgid "https://example.com/image.jpg"
 msgstr "https://example.com/image.jpg"
 
@@ -8539,14 +8544,14 @@ msgstr "이 페이지가 소셜 미디어에 공유되면 표시되는 이미지
 msgid "Image upload failed. Try again."
 msgstr "이미지 업로드에 실패했습니다. 다시 시도하세요."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1165
 #: packages/admin/src/components/MediaPickerModal.tsx:1175
+#: packages/admin/src/components/MediaPickerModal.tsx:1185
 msgid "Image URL"
 msgstr "이미지 URL"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:93
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:256
-#: packages/admin/src/components/MediaLibrary.tsx:922
+#: packages/admin/src/components/MediaLibrary.tsx:946
 #: packages/admin/src/components/MediaPickerModal.tsx:406
 msgid "Images"
 msgstr "이미지"
@@ -8571,7 +8576,7 @@ msgstr "가져오기"
 msgid "Import {0}"
 msgstr "{0} 가져오기"
 
-#: packages/admin/src/components/Dashboard.tsx:372
+#: packages/admin/src/components/Dashboard.tsx:377
 msgid "Import a site package"
 msgstr "사이트 패키지 가져오기"
 
@@ -8613,7 +8618,7 @@ msgid "Import failed"
 msgstr "가져오기 실패"
 
 #: packages/admin/src/components/WordPressImport.tsx:746
-#: packages/admin/src/router.tsx:3521
+#: packages/admin/src/router.tsx:3530
 msgid "Import from WordPress"
 msgstr "WordPress에서 가져오기"
 
@@ -8729,7 +8734,7 @@ msgstr "호환되지 않음"
 msgid "Increase column width"
 msgstr "열 너비 늘리기"
 
-#: packages/admin/src/components/MediaLibrary.tsx:823
+#: packages/admin/src/components/MediaLibrary.tsx:847
 msgid "Index existing content and keep Used in results up to date."
 msgstr "기존 콘텐츠를 색인하고 사용처 정보를 최신 상태로 유지하세요."
 
@@ -8847,7 +8852,7 @@ msgstr "표 삽입"
 msgid "Insert video"
 msgstr ""
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:167
+#: packages/admin/src/components/settings/SocialSettings.tsx:166
 msgid "Instagram"
 msgstr "Instagram"
 
@@ -8880,11 +8885,11 @@ msgid "Installed"
 msgstr "설치됨"
 
 #. placeholder {0}: plugin.marketplaceVersion || plugin.version
-#: packages/admin/src/components/PluginManager.tsx:671
+#: packages/admin/src/components/PluginManager.tsx:684
 msgid "Installed from marketplace (v{0})"
 msgstr "마켓플레이스에서 설치됨(v{0})"
 
-#: packages/admin/src/components/PluginManager.tsx:692
+#: packages/admin/src/components/PluginManager.tsx:705
 msgid "Installed:"
 msgstr "설치됨:"
 
@@ -9177,7 +9182,7 @@ msgstr "큰 섹션 제목"
 msgid "Last edited"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:698
+#: packages/admin/src/components/PluginManager.tsx:711
 msgid "Last enabled:"
 msgstr "마지막 활성화:"
 
@@ -9190,11 +9195,11 @@ msgid "Last Login"
 msgstr "마지막 로그인"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:112
-#: packages/admin/src/components/MediaPickerModal.tsx:1606
+#: packages/admin/src/components/MediaPickerModal.tsx:1609
 msgid "Last page"
 msgstr "마지막 페이지"
 
-#: packages/admin/src/components/Redirects.tsx:359
+#: packages/admin/src/components/Redirects.tsx:360
 msgid "Last seen"
 msgstr "마지막 접근"
 
@@ -9224,11 +9229,11 @@ msgstr ""
 msgid "Layout"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:92
+#: packages/admin/src/components/PluginManager.tsx:93
 msgid "Learn how to install plugins in the <0>documentation<1/></0>."
 msgstr "<0>문서<1/></0>에서 플러그인 설치 방법을 알아보세요."
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:354
+#: packages/admin/src/components/settings/BackupSettings.tsx:363
 msgid "Learn more"
 msgstr "자세히 알아보기"
 
@@ -9256,10 +9261,10 @@ msgstr ""
 msgid "Left"
 msgstr "왼쪽"
 
-#: packages/admin/src/components/MediaLibrary.tsx:318
-#: packages/admin/src/components/MediaLibrary.tsx:436
-#: packages/admin/src/components/MediaLibrary.tsx:724
-#: packages/admin/src/components/MediaLibrary.tsx:1261
+#: packages/admin/src/components/MediaLibrary.tsx:335
+#: packages/admin/src/components/MediaLibrary.tsx:453
+#: packages/admin/src/components/MediaLibrary.tsx:748
+#: packages/admin/src/components/MediaLibrary.tsx:1280
 #: packages/admin/src/components/MediaPickerModal.tsx:381
 #: packages/admin/src/components/MediaPickerModal.tsx:398
 msgid "Library"
@@ -9327,7 +9332,7 @@ msgstr "연결되는 쪽(단수형)"
 msgid "Linked user"
 msgstr "연결된 사용자"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:176
+#: packages/admin/src/components/settings/SocialSettings.tsx:175
 msgid "LinkedIn"
 msgstr "LinkedIn"
 
@@ -9353,7 +9358,7 @@ msgid "Links from"
 msgstr "연결하는 콘텐츠 유형"
 
 #. placeholder {0}: siteDomain.configuredUrl
-#: packages/admin/src/components/settings/GeneralSettings.tsx:379
+#: packages/admin/src/components/settings/GeneralSettings.tsx:378
 msgid "Links in emails and plugins use {0}, set by the deployment configuration."
 msgstr ""
 
@@ -9378,8 +9383,8 @@ msgstr ""
 msgid "List each option only once."
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:891
-#: packages/admin/src/components/MediaPickerModal.tsx:1298
+#: packages/admin/src/components/MediaLibrary.tsx:915
+#: packages/admin/src/components/MediaPickerModal.tsx:1308
 msgid "List view"
 msgstr "목록 보기"
 
@@ -9402,7 +9407,7 @@ msgstr "실시간 미리보기"
 #: packages/admin/src/components/ContentPickerModal.tsx:378
 #: packages/admin/src/components/MarketplaceBrowse.tsx:200
 #: packages/admin/src/components/MediaUsedIn.tsx:248
-#: packages/admin/src/components/Redirects.tsx:867
+#: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:134
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:170
@@ -9412,15 +9417,15 @@ msgstr "더 보기"
 
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:1016
-#: packages/admin/src/components/MediaLibrary.tsx:1254
+#: packages/admin/src/components/MediaLibrary.tsx:1273
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
 msgstr "더 보기"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1571
-#: packages/admin/src/components/MediaLibrary.tsx:994
-#: packages/admin/src/components/MediaLibrary.tsx:1194
-#: packages/admin/src/components/MediaPickerModal.tsx:1424
+#: packages/admin/src/components/MediaLibrary.tsx:1017
+#: packages/admin/src/components/MediaLibrary.tsx:1213
+#: packages/admin/src/components/MediaPickerModal.tsx:1427
 msgid "Load more folders"
 msgstr "폴더 더 보기"
 
@@ -9430,7 +9435,7 @@ msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
 #: packages/admin/src/components/ContentEditor.tsx:3230
-#: packages/admin/src/router.tsx:4151
+#: packages/admin/src/router.tsx:4166
 msgid "Loading"
 msgstr "불러오는 중"
 
@@ -9451,7 +9456,8 @@ msgstr "블록 유형 불러오는 중…"
 msgid "Loading byline fields…"
 msgstr "저자 정보 필드를 불러오는 중…"
 
-#: packages/admin/src/components/ContentTypeList.tsx:233
+#: packages/admin/src/components/ContentTypeList.tsx:265
+#: packages/admin/src/components/ContentTypeList.tsx:269
 msgid "Loading collections..."
 msgstr "컬렉션 로드 중..."
 
@@ -9459,8 +9465,8 @@ msgstr "컬렉션 로드 중..."
 msgid "Loading comments..."
 msgstr "댓글 로드 중..."
 
-#: packages/admin/src/router.tsx:4153
-#: packages/admin/src/router.tsx:4165
+#: packages/admin/src/router.tsx:4168
+#: packages/admin/src/router.tsx:4180
 msgid "Loading configuration..."
 msgstr "설정을 불러오는 중..."
 
@@ -9476,9 +9482,7 @@ msgstr "편집기 로드 중..."
 msgid "Loading exports…"
 msgstr "내보내기 목록 불러오는 중…"
 
-#: packages/admin/src/components/MediaLibrary.tsx:938
-#: packages/admin/src/components/MediaLibrary.tsx:1162
-#: packages/admin/src/components/MediaPickerModal.tsx:1393
+#: packages/admin/src/components/MediaLibrary.tsx:962
 msgid "Loading folders"
 msgstr "폴더 로드 중"
 
@@ -9490,7 +9494,7 @@ msgstr "폴더 로드 중..."
 msgid "Loading imports…"
 msgstr "가져오기 목록 불러오는 중…"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1441
+#: packages/admin/src/components/MediaPickerModal.tsx:1444
 msgid "Loading media"
 msgstr "미디어 로드 중"
 
@@ -9510,11 +9514,11 @@ msgstr "메뉴 로드 중..."
 msgid "Loading plugin panel"
 msgstr "플러그인 패널 로드 중"
 
-#: packages/admin/src/components/PluginManager.tsx:187
+#: packages/admin/src/components/PluginManager.tsx:227
 msgid "Loading plugins..."
 msgstr "플러그인 로드 중..."
 
-#: packages/admin/src/components/Redirects.tsx:804
+#: packages/admin/src/components/Redirects.tsx:817
 msgid "Loading redirects..."
 msgstr "리디렉션 로드 중..."
 
@@ -9532,10 +9536,10 @@ msgstr "관계를 불러오는 중..."
 msgid "Loading sections..."
 msgstr "섹션 로드 중..."
 
-#: packages/admin/src/components/PluginSettings.tsx:119
-#: packages/admin/src/components/settings/GeneralSettings.tsx:318
-#: packages/admin/src/components/settings/SeoSettings.tsx:137
-#: packages/admin/src/components/settings/SocialSettings.tsx:100
+#: packages/admin/src/components/PluginSettings.tsx:122
+#: packages/admin/src/components/settings/GeneralSettings.tsx:328
+#: packages/admin/src/components/settings/SeoSettings.tsx:147
+#: packages/admin/src/components/settings/SocialSettings.tsx:110
 msgid "Loading settings..."
 msgstr "설정 로드 중..."
 
@@ -9569,15 +9573,15 @@ msgstr "위젯 로드 중..."
 #: packages/admin/src/components/MediaDetailPanel.tsx:623
 #: packages/admin/src/components/MediaDetailPanel.tsx:625
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
-#: packages/admin/src/components/MediaLibrary.tsx:1254
+#: packages/admin/src/components/MediaLibrary.tsx:1273
 #: packages/admin/src/components/MediaUsedIn.tsx:245
 #: packages/admin/src/components/PortableTextEditor.tsx:1971
-#: packages/admin/src/components/Redirects.tsx:867
+#: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
-#: packages/admin/src/components/SandboxedPluginPage.tsx:110
+#: packages/admin/src/components/SandboxedPluginPage.tsx:119
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:230
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:221
-#: packages/admin/src/components/settings/BackupSettings.tsx:155
+#: packages/admin/src/components/settings/BackupSettings.tsx:165
 #: packages/admin/src/components/settings/EmailSettings.tsx:192
 #: packages/admin/src/components/settings/SecuritySettings.tsx:104
 #: packages/admin/src/components/settings/TransferSettings.tsx:57
@@ -9648,8 +9652,8 @@ msgid "Log out"
 msgstr "로그아웃"
 
 #: packages/admin/src/components/MediaUsedIn.tsx:44
-#: packages/admin/src/components/settings/GeneralSettings.tsx:440
-#: packages/admin/src/components/settings/GeneralSettings.tsx:447
+#: packages/admin/src/components/settings/GeneralSettings.tsx:439
+#: packages/admin/src/components/settings/GeneralSettings.tsx:446
 msgid "Logo"
 msgstr "로고"
 
@@ -9675,7 +9679,7 @@ msgid "Lua"
 msgstr "Lua"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:576
-#: packages/admin/src/components/MediaPickerModal.tsx:1245
+#: packages/admin/src/components/MediaPickerModal.tsx:1255
 msgid "Main library"
 msgstr "메인 라이브러리"
 
@@ -9701,7 +9705,7 @@ msgstr "{entryLocale} 저자 정보 관리"
 msgid "Manage content widgets in your widget areas"
 msgstr "위젯 영역에 배치할 콘텐츠 위젯을 관리합니다."
 
-#: packages/admin/src/components/PluginManager.tsx:207
+#: packages/admin/src/components/PluginManager.tsx:189
 msgid "Manage installed plugins. Enable or disable plugins to control their functionality."
 msgstr "설치된 플러그인을 관리합니다. 기능을 제어하려면 플러그인을 활성화하거나 비활성화하세요."
 
@@ -9713,7 +9717,7 @@ msgstr "사이트의 탐색 메뉴를 관리합니다"
 msgid "Manage the people and teams credited on your content."
 msgstr "콘텐츠에 이름이 표시되는 사람과 팀을 관리하세요."
 
-#: packages/admin/src/components/Redirects.tsx:689
+#: packages/admin/src/components/Redirects.tsx:696
 msgid "Manage URL redirects and view 404 errors."
 msgstr "URL 리디렉션을 관리하고 404 오류를 확인하세요."
 
@@ -9734,7 +9738,7 @@ msgstr "외부 미디어 제공자에서 관리"
 msgid "Managed by your identity provider. Change the name there."
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:729
+#: packages/admin/src/components/Redirects.tsx:736
 msgid "Manual"
 msgstr "수동"
 
@@ -9748,11 +9752,11 @@ msgid "Map WordPress user {0} to EmDash user"
 msgstr "WordPress 사용자 {0}을(를) EmDash 사용자에게 매핑"
 
 #. placeholder {0}: item.path
-#: packages/admin/src/components/Redirects.tsx:409
+#: packages/admin/src/components/Redirects.tsx:410
 msgid "Mark {0} as Gone (410)"
 msgstr "{0}을(를) 삭제됨(Gone, 410)으로 표시"
 
-#: packages/admin/src/components/Redirects.tsx:344
+#: packages/admin/src/components/Redirects.tsx:345
 msgid "Mark as Gone (410) — tells search engines it was permanently deleted"
 msgstr "삭제됨(Gone, 410)으로 표시: 영구적으로 삭제되었음을 검색 엔진에 알립니다."
 
@@ -9765,15 +9769,15 @@ msgid "Markdown"
 msgstr "Markdown"
 
 #: packages/admin/src/components/MarketplaceBrowse.tsx:87
-#: packages/admin/src/components/PluginManager.tsx:476
+#: packages/admin/src/components/PluginManager.tsx:489
 msgid "Marketplace"
 msgstr "마켓플레이스"
 
-#: packages/admin/src/router.tsx:3509
+#: packages/admin/src/router.tsx:3518
 msgid "Marketplace browsing is no longer available."
 msgstr "더 이상 마켓플레이스를 탐색할 수 없습니다."
 
-#: packages/admin/src/router.tsx:3482
+#: packages/admin/src/router.tsx:3491
 msgid "Marketplace browsing is no longer available. Manage installed plugins from Plugins."
 msgstr "더 이상 마켓플레이스를 탐색할 수 없습니다. 설치된 플러그인은 플러그인 메뉴에서 관리하세요."
 
@@ -9866,7 +9870,7 @@ msgid "visualEditing.mediaLibrary"
 msgstr ""
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:166
-#: packages/admin/src/components/MediaLibrary.tsx:780
+#: packages/admin/src/components/MediaLibrary.tsx:804
 msgid "Media Library"
 msgstr "미디어 라이브러리"
 
@@ -9874,8 +9878,8 @@ msgstr "미디어 라이브러리"
 msgid "Media links were made relative"
 msgstr "미디어 링크가 상대 경로로 변경되었습니다"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1247
-#: packages/admin/src/components/MediaPickerModal.tsx:1602
+#: packages/admin/src/components/MediaLibrary.tsx:1266
+#: packages/admin/src/components/MediaPickerModal.tsx:1605
 msgid "Media pagination"
 msgstr "미디어 페이지 탐색"
 
@@ -9883,21 +9887,21 @@ msgstr "미디어 페이지 탐색"
 msgid "Media Read"
 msgstr "미디어 읽기"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1432
+#: packages/admin/src/components/MediaPickerModal.tsx:1435
 msgid "Media results"
 msgstr "미디어 결과"
 
-#: packages/admin/src/router.tsx:3228
+#: packages/admin/src/router.tsx:3237
 msgid "Media Usage"
 msgstr ""
 
 #: packages/admin/src/components/Settings.tsx:79
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:299
-#: packages/admin/src/router.tsx:3229
+#: packages/admin/src/router.tsx:3238
 msgid "Media usage tracking"
 msgstr "미디어 사용 현황 추적"
 
-#: packages/admin/src/components/MediaLibrary.tsx:820
+#: packages/admin/src/components/MediaLibrary.tsx:844
 msgid "Media usage tracking is indexing existing content"
 msgstr "미디어 사용 현황 추적을 위해 기존 콘텐츠를 색인 중입니다"
 
@@ -9909,11 +9913,11 @@ msgstr "미디어 사용 현황 추적이 꺼져 있습니다"
 msgid "Media usage tracking is ready"
 msgstr "미디어 사용 현황 추적 준비가 완료되었습니다"
 
-#: packages/admin/src/components/MediaLibrary.tsx:821
+#: packages/admin/src/components/MediaLibrary.tsx:845
 msgid "Media usage tracking is setting up"
 msgstr "미디어 사용 현황 추적 설정 중입니다"
 
-#: packages/admin/src/components/MediaLibrary.tsx:818
+#: packages/admin/src/components/MediaLibrary.tsx:842
 msgid "Media usage tracking needs attention"
 msgstr "미디어 사용 현황 추적 상태를 확인하세요"
 
@@ -9984,7 +9988,7 @@ msgstr ""
 #: packages/admin/src/components/settings/transfer/labels.ts:28
 #: packages/admin/src/components/Sidebar.tsx:522
 #: packages/admin/src/components/WordPressImport.tsx:1218
-#: packages/admin/src/router.tsx:3529
+#: packages/admin/src/router.tsx:3538
 msgid "Menus"
 msgstr "메뉴"
 
@@ -10007,11 +10011,11 @@ msgstr "선택한 셀 병합"
 msgid "Meta Description"
 msgstr "메타 설명"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:256
+#: packages/admin/src/components/settings/SeoSettings.tsx:255
 msgid "Meta tag content for Bing Webmaster Tools verification"
 msgstr "Bing 웹마스터 도구 확인을 위한 메타태그 콘텐츠"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:247
+#: packages/admin/src/components/settings/SeoSettings.tsx:246
 msgid "Meta tag content for Google Search Console verification"
 msgstr "Google Search Console 소유권 확인용 메타 태그의 content 값"
 
@@ -10083,7 +10087,7 @@ msgstr "월별"
 msgid "Monthly/yearly archives"
 msgstr "월별·연도별 아카이브"
 
-#: packages/admin/src/components/Dashboard.tsx:442
+#: packages/admin/src/components/Dashboard.tsx:447
 msgid "More"
 msgstr ""
 
@@ -10222,7 +10226,7 @@ msgid "Moved “{snippet}”"
 msgstr ""
 
 #. placeholder {0}: to + 1
-#: packages/admin/src/components/MediaPickerModal.tsx:722
+#: packages/admin/src/components/MediaPickerModal.tsx:732
 msgid "Moved {filename} to position {0}."
 msgstr "{filename} 순서를 {0}번째로 이동했습니다."
 
@@ -10292,7 +10296,7 @@ msgid "Moved an image"
 msgstr ""
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:612
+#: packages/admin/src/components/MediaLibrary.tsx:636
 msgid "Moved to {0}"
 msgstr "“{0}” 폴더로 이동했습니다"
 
@@ -10315,7 +10319,7 @@ msgstr "{label} 항목을 전체 {1}개 중 {0}번째 위치로 이동 중입니
 msgid "Moving {label} was cancelled."
 msgstr "{label} 항목 이동이 취소되었습니다."
 
-#: packages/admin/src/components/Dashboard.tsx:362
+#: packages/admin/src/components/Dashboard.tsx:367
 msgid "Moving from another EmDash site?"
 msgstr "다른 EmDash 사이트에서 이전하시나요?"
 
@@ -10341,7 +10345,7 @@ msgid "My Awesome Blog"
 msgstr "내 멋진 블로그"
 
 #: packages/admin/src/components/BlockTypeList.tsx:37
-#: packages/admin/src/components/ContentTypeList.tsx:216
+#: packages/admin/src/components/ContentTypeList.tsx:242
 #: packages/admin/src/components/MarketplaceBrowse.tsx:45
 #: packages/admin/src/components/MediaFolderDialog.tsx:169
 #: packages/admin/src/components/MenuList.tsx:220
@@ -10412,6 +10416,10 @@ msgstr "새 {itemLabel}"
 msgid "New {singularLower} name"
 msgstr "새 {singularLower} 이름"
 
+#: packages/admin/src/components/Redirects.tsx:893
+msgid "New 404 errors aren’t recorded because the site configuration sets <0>notFoundLog: false</0>."
+msgstr ""
+
 #: packages/admin/src/components/BylineFormDialog.tsx:387
 #: packages/admin/src/routes/bylines.tsx:326
 #: packages/admin/src/routes/bylines.tsx:472
@@ -10430,12 +10438,12 @@ msgstr "새 컬렉션"
 msgid "New content"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3738
+#: packages/admin/src/router.tsx:3753
 msgid "New content type"
 msgstr ""
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:457
-#: packages/admin/src/components/ContentTypeList.tsx:159
+#: packages/admin/src/components/ContentTypeList.tsx:185
 msgid "New Content Type"
 msgstr "새 콘텐츠 유형"
 
@@ -10443,7 +10451,7 @@ msgstr "새 콘텐츠 유형"
 msgid "New domain"
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:450
+#: packages/admin/src/components/Dashboard.tsx:455
 msgid "New entry"
 msgstr ""
 
@@ -10451,7 +10459,7 @@ msgstr ""
 msgid "New field"
 msgstr "새 필드"
 
-#: packages/admin/src/components/MediaLibrary.tsx:793
+#: packages/admin/src/components/MediaLibrary.tsx:817
 msgid "New folder"
 msgstr "새 폴더"
 
@@ -10463,8 +10471,8 @@ msgstr "새 플러그인을 찾을 때는 레지스트리를 사용합니다. �
 msgid "New public routes"
 msgstr "새 공개 라우트"
 
-#: packages/admin/src/components/Redirects.tsx:243
-#: packages/admin/src/components/Redirects.tsx:696
+#: packages/admin/src/components/Redirects.tsx:244
+#: packages/admin/src/components/Redirects.tsx:703
 msgid "New Redirect"
 msgstr "새 리디렉션"
 
@@ -10526,7 +10534,7 @@ msgstr ""
 #: packages/admin/src/components/comments/CommentInbox.tsx:427
 #: packages/admin/src/components/ContentList.tsx:941
 #: packages/admin/src/components/ListPaginationFooter.tsx:111
-#: packages/admin/src/components/MediaPickerModal.tsx:1605
+#: packages/admin/src/components/MediaPickerModal.tsx:1608
 msgid "Next page"
 msgstr "다음 페이지"
 
@@ -10568,11 +10576,11 @@ msgstr "아직 {0}이(가) 없습니다. 하나를 생성하여 시작하세요.
 msgid "No {label} found."
 msgstr "{label}을(를) 찾을 수 없습니다."
 
-#: packages/admin/src/components/Redirects.tsx:340
+#: packages/admin/src/components/Redirects.tsx:341
 msgid "No 404 errors recorded yet."
 msgstr "아직 404 오류가 기록되지 않았습니다."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1756
+#: packages/admin/src/components/MediaLibrary.tsx:1778
 msgid "No alt text"
 msgstr "대체 텍스트 없음"
 
@@ -10628,7 +10636,7 @@ msgstr "아직 저자 정보가 없습니다."
 msgid "No changes"
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:639
+#: packages/admin/src/components/Dashboard.tsx:669
 msgid "No collections configured"
 msgstr "구성된 컬렉션이 없습니다."
 
@@ -10652,7 +10660,7 @@ msgstr "콘텐츠를 찾을 수 없습니다."
 msgid "No content in this collection"
 msgstr "이 컬렉션에는 콘텐츠가 없습니다."
 
-#: packages/admin/src/components/ContentTypeList.tsx:236
+#: packages/admin/src/components/ContentTypeList.tsx:272
 msgid "No content types yet."
 msgstr "아직 콘텐츠 유형이 없습니다."
 
@@ -10692,7 +10700,7 @@ msgstr "이메일 제공업체가 구성되지 않았습니다. 이 링크를 �
 msgid "No EmDash users found"
 msgstr "EmDash 사용자를 찾을 수 없습니다"
 
-#: packages/admin/src/components/Dashboard.tsx:658
+#: packages/admin/src/components/Dashboard.tsx:688
 msgid "No entries"
 msgstr ""
 
@@ -10726,7 +10734,7 @@ msgstr "추가한 파일 없음"
 msgid "No folders found"
 msgstr "폴더를 찾을 수 없습니다"
 
-#: packages/admin/src/components/Redirects.tsx:500
+#: packages/admin/src/components/Redirects.tsx:501
 msgid "No group"
 msgstr ""
 
@@ -10763,7 +10771,7 @@ msgstr "초대 토큰이 제공되지 않았습니다"
 #: packages/admin/src/components/BlockListField.tsx:885
 #: packages/admin/src/components/PortableTextEditor.tsx:1746
 #: packages/admin/src/components/RepeaterField.tsx:179
-#: packages/admin/src/components/settings/BackupSettings.tsx:298
+#: packages/admin/src/components/settings/BackupSettings.tsx:307
 msgid "No items yet"
 msgstr "아직 항목이 없습니다"
 
@@ -10804,8 +10812,8 @@ msgstr "일치하는 저자 정보가 없습니다."
 msgid "No matching content found."
 msgstr "일치하는 콘텐츠가 없습니다."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1013
-#: packages/admin/src/components/MediaLibrary.tsx:1057
+#: packages/admin/src/components/MediaLibrary.tsx:1037
+#: packages/admin/src/components/MediaLibrary.tsx:1081
 msgid "No matching media"
 msgstr "조건에 맞는 미디어가 없습니다"
 
@@ -10817,7 +10825,7 @@ msgstr "이 계정과 일치하는 패스키를 찾을 수 없습니다."
 msgid "No matching tags"
 msgstr "일치하는 태그가 없습니다."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:612
+#: packages/admin/src/components/settings/GeneralSettings.tsx:611
 msgid "No matching timezones"
 msgstr "일치하는 시간대가 없습니다."
 
@@ -10826,12 +10834,12 @@ msgstr "일치하는 시간대가 없습니다."
 msgid "No maximum"
 msgstr "최대값 없음"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1080
+#: packages/admin/src/components/MediaLibrary.tsx:1104
 msgid "No media available from this provider."
 msgstr "이 미디어 제공자에서 사용할 수 있는 미디어가 없습니다."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1079
-#: packages/admin/src/components/MediaPickerModal.tsx:1462
+#: packages/admin/src/components/MediaLibrary.tsx:1103
+#: packages/admin/src/components/MediaPickerModal.tsx:1465
 msgid "No media found"
 msgstr "미디어를 찾을 수 없습니다."
 
@@ -10873,7 +10881,7 @@ msgstr "아직 등록된 패스키가 없습니다."
 msgid "No pending requests"
 msgstr "대기 중인 요청이 없습니다"
 
-#: packages/admin/src/components/PluginManager.tsx:249
+#: packages/admin/src/components/PluginManager.tsx:262
 msgid "No plugins configured"
 msgstr "구성된 플러그인 없음"
 
@@ -10893,15 +10901,15 @@ msgstr "\"{debouncedQuery}\"와(과) 일치하는 플러그인이 없습니다."
 msgid "No public URL available"
 msgstr "사용 가능한 공개 URL이 없습니다"
 
-#: packages/admin/src/components/Dashboard.tsx:733
+#: packages/admin/src/components/Dashboard.tsx:754
 msgid "No recent activity"
 msgstr "최근 활동 없음"
 
-#: packages/admin/src/components/Redirects.tsx:809
+#: packages/admin/src/components/Redirects.tsx:822
 msgid "No redirects match these filters"
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:809
+#: packages/admin/src/components/Redirects.tsx:822
 msgid "No redirects yet"
 msgstr "아직 리디렉션이 없습니다."
 
@@ -11031,8 +11039,8 @@ msgid "Not saved yet"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:326
-#: packages/admin/src/components/settings/GeneralSettings.tsx:385
+#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "설정되지 않음"
 
@@ -11075,7 +11083,7 @@ msgstr "숫자"
 msgid "Number of posts"
 msgstr "표시할 게시물 수"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:568
+#: packages/admin/src/components/settings/GeneralSettings.tsx:567
 msgid "Number of posts to show per page on list views"
 msgstr "목록 보기에서 페이지당 표시할 게시물 수"
 
@@ -11182,8 +11190,8 @@ msgstr "{0} 새 탭에서 열기"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
-#: packages/admin/src/components/MediaLibrary.tsx:1360
-#: packages/admin/src/components/MediaLibrary.tsx:1426
+#: packages/admin/src/components/MediaLibrary.tsx:1379
+#: packages/admin/src/components/MediaLibrary.tsx:1448
 msgid "Open folder {0}"
 msgstr "“{0}” 폴더 열기"
 
@@ -11212,7 +11220,7 @@ msgstr "새 탭에서 열기"
 msgid "Open read-only"
 msgstr "읽기 전용으로 열기"
 
-#: packages/admin/src/components/MediaLibrary.tsx:826
+#: packages/admin/src/components/MediaLibrary.tsx:850
 msgid "Open setup"
 msgstr "설정 열기"
 
@@ -11366,7 +11374,7 @@ msgstr ""
 msgid "Overrides the page title in search engine results"
 msgstr "검색 결과에 표시되는 페이지 제목을 재정의합니다"
 
-#: packages/admin/src/components/Dashboard.tsx:541
+#: packages/admin/src/components/Dashboard.tsx:549
 msgid "Overview"
 msgstr ""
 
@@ -11375,7 +11383,7 @@ msgstr ""
 msgid "Ownership"
 msgstr "작성자"
 
-#: packages/admin/src/components/PluginManager.tsx:680
+#: packages/admin/src/components/PluginManager.tsx:693
 msgid "Package"
 msgstr "패키지"
 
@@ -11389,25 +11397,25 @@ msgstr "패키지 다이제스트"
 msgid "Package downloaded"
 msgstr "패키지 다운로드 완료"
 
-#: packages/admin/src/router.tsx:4063
+#: packages/admin/src/router.tsx:4078
 msgid "Page not found"
 msgstr ""
 
-#: packages/admin/src/router.tsx:4191
+#: packages/admin/src/router.tsx:4206
 msgid "Page Not Found"
 msgstr "페이지를 찾을 수 없습니다"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:113
-#: packages/admin/src/components/MediaPickerModal.tsx:1607
+#: packages/admin/src/components/MediaPickerModal.tsx:1610
 msgid "Page number"
 msgstr "페이지 번호"
 
 #: packages/admin/src/components/ListPaginationFooter.tsx:114
-#: packages/admin/src/components/MediaPickerModal.tsx:1608
+#: packages/admin/src/components/MediaPickerModal.tsx:1611
 msgid "Page size"
 msgstr "페이지당 항목 수"
 
-#: packages/admin/src/components/PluginManager.tsx:502
+#: packages/admin/src/components/PluginManager.tsx:515
 #: packages/admin/src/components/WordPressImport.tsx:1401
 msgid "Pages"
 msgstr "페이지"
@@ -11430,8 +11438,8 @@ msgstr "표 앞에 문단 삽입됨"
 msgid "Parent"
 msgstr "상위 항목"
 
-#: packages/admin/src/components/Redirects.tsx:468
-#: packages/admin/src/components/Redirects.tsx:474
+#: packages/admin/src/components/Redirects.tsx:469
+#: packages/admin/src/components/Redirects.tsx:475
 msgid "Part of a redirect loop"
 msgstr "리디렉션 루프의 일부"
 
@@ -11507,7 +11515,7 @@ msgstr ""
 msgid "Passkeys only work at the address where they were created. After switching, keep signing in at the current address, or use an email sign-in link at the new one."
 msgstr ""
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:401
+#: packages/admin/src/components/settings/GeneralSettings.tsx:400
 msgid "Passkeys only work at the address where they were created. Continue on {handoverHost} to sign in there without a passkey, then add one for that address."
 msgstr ""
 
@@ -11540,7 +11548,7 @@ msgstr ""
 msgid "Paste your migration key"
 msgstr "마이그레이션 키를 붙여넣으세요"
 
-#: packages/admin/src/components/Redirects.tsx:354
+#: packages/admin/src/components/Redirects.tsx:355
 msgid "Path"
 msgstr "경로"
 
@@ -11680,12 +11688,12 @@ msgstr "유효한 이메일을 입력해주세요"
 msgid "Please enter a valid email address"
 msgstr "유효한 이메일 주소를 입력하세요."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:659
+#: packages/admin/src/components/MediaPickerModal.tsx:669
 msgid "Please enter a valid URL"
 msgstr "유효한 URL을 입력하세요."
 
 #: packages/admin/src/components/WordPressImport.tsx:1251
-#: packages/admin/src/router.tsx:4039
+#: packages/admin/src/router.tsx:4054
 msgid "Plugin"
 msgstr "플러그인"
 
@@ -11723,20 +11731,20 @@ msgid "Plugin details"
 msgstr "플러그인 상세 정보"
 
 #: packages/admin/src/components/RegistryPluginDetail.tsx:466
-#: packages/admin/src/router.tsx:3451
-#: packages/admin/src/router.tsx:3459
+#: packages/admin/src/router.tsx:3460
+#: packages/admin/src/router.tsx:3468
 msgid "Plugin Details"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:161
+#: packages/admin/src/components/PluginManager.tsx:162
 msgid "Plugin disabled"
 msgstr "플러그인 비활성화됨"
 
-#: packages/admin/src/components/PluginManager.tsx:142
+#: packages/admin/src/components/PluginManager.tsx:143
 msgid "Plugin enabled"
 msgstr "플러그인 활성화됨"
 
-#: packages/admin/src/components/SandboxedPluginPage.tsx:121
+#: packages/admin/src/components/SandboxedPluginPage.tsx:130
 msgid "Plugin Error"
 msgstr "플러그인 오류"
 
@@ -11749,11 +11757,11 @@ msgstr "플러그인 오류({0})"
 msgid "Plugin installation requires explicit consent"
 msgstr "플러그인 설치에는 명시적인 동의가 필요합니다"
 
-#: packages/admin/src/router.tsx:3443
+#: packages/admin/src/router.tsx:3452
 msgid "Plugin Marketplace"
 msgstr ""
 
-#: packages/admin/src/components/PluginManager.tsx:425
+#: packages/admin/src/components/PluginManager.tsx:438
 msgid "Plugin MCP access updated"
 msgstr "플러그인 MCP 접근 설정이 업데이트되었습니다"
 
@@ -11774,7 +11782,7 @@ msgstr "플러그인을 찾을 수 없습니다"
 msgid "Plugin not found. The publisher or slug may be incorrect."
 msgstr "플러그인을 찾을 수 없습니다. 게시자 또는 슬러그가 올바르지 않을 수 있습니다."
 
-#: packages/admin/src/components/PluginManager.tsx:571
+#: packages/admin/src/components/PluginManager.tsx:584
 msgid "Plugin pages"
 msgstr "플러그인 페이지"
 
@@ -11789,7 +11797,7 @@ msgid "Plugin Permissions"
 msgstr "플러그인 권한"
 
 #: packages/admin/src/components/RegistryBrowse.tsx:104
-#: packages/admin/src/router.tsx:3400
+#: packages/admin/src/router.tsx:3409
 msgid "Plugin Registry"
 msgstr "플러그인 레지스트리"
 
@@ -11798,18 +11806,18 @@ msgstr "플러그인 레지스트리"
 msgid "Plugin registry configuration error"
 msgstr "플러그인 레지스트리 설정 오류"
 
-#: packages/admin/src/router.tsx:3436
-#: packages/admin/src/router.tsx:3473
+#: packages/admin/src/router.tsx:3445
+#: packages/admin/src/router.tsx:3482
 msgid "Plugin registry is not configured."
 msgstr "플러그인 레지스트리가 설정되지 않았습니다."
 
 #. placeholder {0}: response.status
-#: packages/admin/src/components/SandboxedPluginPage.tsx:59
+#: packages/admin/src/components/SandboxedPluginPage.tsx:68
 msgid "Plugin responded with {0}: {text}"
 msgstr "플러그인이 {0} 응답을 반환했습니다: {text}"
 
 #: packages/admin/src/components/PluginSettings.tsx:38
-#: packages/admin/src/router.tsx:4024
+#: packages/admin/src/router.tsx:4039
 msgid "Plugin Settings"
 msgstr ""
 
@@ -11819,7 +11827,7 @@ msgstr ""
 msgid "Plugin tools: {0}"
 msgstr "플러그인 도구: {0}"
 
-#: packages/admin/src/components/PluginManager.tsx:414
+#: packages/admin/src/components/PluginManager.tsx:427
 msgid "Plugin uninstalled"
 msgstr "플러그인이 제거되었습니다."
 
@@ -11828,7 +11836,7 @@ msgstr "플러그인이 제거되었습니다."
 msgid "Plugin update requires re-consent"
 msgstr "플러그인 업데이트에는 다시 동의해야 합니다"
 
-#: packages/admin/src/components/PluginManager.tsx:323
+#: packages/admin/src/components/PluginManager.tsx:336
 msgid "Plugin updated"
 msgstr "플러그인이 업데이트되었습니다."
 
@@ -11837,12 +11845,10 @@ msgid "Plugin widget error"
 msgstr "플러그인 위젯 오류"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:231
-#: packages/admin/src/components/PluginManager.tsx:186
-#: packages/admin/src/components/PluginManager.tsx:195
-#: packages/admin/src/components/PluginManager.tsx:205
+#: packages/admin/src/components/PluginManager.tsx:187
 #: packages/admin/src/components/Sidebar.tsx:462
 #: packages/admin/src/components/Sidebar.tsx:588
-#: packages/admin/src/router.tsx:3385
+#: packages/admin/src/router.tsx:3394
 msgid "Plugins"
 msgstr "플러그인"
 
@@ -11850,7 +11856,7 @@ msgstr "플러그인"
 msgid "Point the domain at this site. On Cloudflare, open your Worker in Workers & Pages, go to the Domains tab, and add the domain."
 msgstr ""
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:344
+#: packages/admin/src/components/settings/BackupSettings.tsx:353
 msgid "Point-in-Time Restore"
 msgstr "특정 시점으로 복원"
 
@@ -11894,7 +11900,7 @@ msgstr "게시물"
 msgid "Posts & Pages"
 msgstr "게시물 및 페이지"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:562
+#: packages/admin/src/components/settings/GeneralSettings.tsx:561
 msgid "Posts Per Page"
 msgstr "페이지당 게시물 수"
 
@@ -11937,7 +11943,7 @@ msgstr "Space 키를 눌러 이미지를 집으세요. 방향키로 이동한 �
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:37
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:42
 #: packages/admin/src/components/MediaDetailPanel.tsx:1678
-#: packages/admin/src/components/MediaLibrary.tsx:1143
+#: packages/admin/src/components/MediaLibrary.tsx:1169
 msgid "Preview"
 msgstr "미리보기"
 
@@ -11962,7 +11968,7 @@ msgstr "{0} 미리보기"
 msgid "Preview opens once your edits are saved"
 msgstr ""
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:579
+#: packages/admin/src/components/settings/GeneralSettings.tsx:578
 msgid "Preview unavailable for this format"
 msgstr "이 형식의 미리보기를 표시할 수 없습니다."
 
@@ -11977,7 +11983,7 @@ msgstr ""
 #: packages/admin/src/components/comments/CommentInbox.tsx:408
 #: packages/admin/src/components/ContentList.tsx:929
 #: packages/admin/src/components/ListPaginationFooter.tsx:110
-#: packages/admin/src/components/MediaPickerModal.tsx:1604
+#: packages/admin/src/components/MediaPickerModal.tsx:1607
 msgid "Previous page"
 msgstr "이전 페이지"
 
@@ -12092,7 +12098,7 @@ msgstr ""
 #: packages/admin/src/components/ContentList.tsx:1086
 #: packages/admin/src/components/ContentStatusBadge.tsx:59
 #: packages/admin/src/components/ContentTypeEditor.tsx:666
-#: packages/admin/src/components/Dashboard.tsx:664
+#: packages/admin/src/components/Dashboard.tsx:694
 #: packages/admin/src/components/revisions/RevisionList.tsx:268
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1992
@@ -12252,7 +12258,7 @@ msgstr "분류 및 분류 항목 읽기"
 msgid "Read-only"
 msgstr "읽기 전용"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:559
+#: packages/admin/src/components/settings/GeneralSettings.tsx:558
 msgid "Reading"
 msgstr "읽기 설정"
 
@@ -12284,7 +12290,7 @@ msgstr "검색 및 캐시 재구축 중"
 msgid "Receipt digest"
 msgstr "완료 기록 다이제스트"
 
-#: packages/admin/src/components/Dashboard.tsx:728
+#: packages/admin/src/components/Dashboard.tsx:749
 msgid "Recent Activity"
 msgstr "최근 활동"
 
@@ -12326,7 +12332,7 @@ msgstr "상위 항목이 없는 레코드가 제외되었습니다"
 msgid "Recovery link sent to {0}"
 msgstr "복구 링크가 {0}(으)로 전송되었습니다."
 
-#: packages/admin/src/components/Redirects.tsx:790
+#: packages/admin/src/components/Redirects.tsx:803
 msgid "Redirect loop detected"
 msgstr "리디렉션 루프가 감지되었습니다."
 
@@ -12334,12 +12340,12 @@ msgstr "리디렉션 루프가 감지되었습니다."
 msgid "Redirecting to login..."
 msgstr "로그인으로 리디렉션 중..."
 
-#: packages/admin/src/components/Redirects.tsx:688
-#: packages/admin/src/components/Redirects.tsx:747
+#: packages/admin/src/components/Redirects.tsx:695
+#: packages/admin/src/components/Redirects.tsx:754
 #: packages/admin/src/components/settings/transfer/labels.ts:33
 #: packages/admin/src/components/settings/transfer/labels.ts:90
 #: packages/admin/src/components/Sidebar.tsx:529
-#: packages/admin/src/router.tsx:3571
+#: packages/admin/src/router.tsx:3580
 msgid "Redirects"
 msgstr "리디렉션"
 
@@ -12365,7 +12371,7 @@ msgstr "참조"
 msgid "Referenced collection"
 msgstr "참조할 컬렉션"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:518
+#: packages/admin/src/components/settings/GeneralSettings.tsx:517
 msgid "Referenced favicon unavailable."
 msgstr "참조된 파비콘을 사용할 수 없습니다."
 
@@ -12382,11 +12388,11 @@ msgstr "상태 새로고침"
 msgid "Refresh status before continuing."
 msgstr "계속하기 전에 상태를 새로고침하세요."
 
-#: packages/admin/src/components/Dashboard.tsx:397
+#: packages/admin/src/components/Dashboard.tsx:402
 msgid "Refresh the page or try again."
 msgstr "페이지를 새로고침하거나 다시 시도하세요."
 
-#: packages/admin/src/components/ContentTypeList.tsx:196
+#: packages/admin/src/components/ContentTypeList.tsx:222
 msgid "Register"
 msgstr "등록"
 
@@ -12407,19 +12413,19 @@ msgstr "등록에 실패했습니다"
 msgid "Registration was cancelled or timed out. Please try again."
 msgstr "등록이 취소되었거나 시간이 초과되었습니다. 다시 시도해 주세요."
 
-#: packages/admin/src/components/PluginManager.tsx:223
-#: packages/admin/src/components/PluginManager.tsx:477
+#: packages/admin/src/components/PluginManager.tsx:205
+#: packages/admin/src/components/PluginManager.tsx:490
 #: packages/admin/src/components/Sidebar.tsx:597
-#: packages/admin/src/router.tsx:3400
+#: packages/admin/src/router.tsx:3409
 msgid "Registry"
 msgstr "레지스트리"
 
-#: packages/admin/src/components/ContentTypeList.tsx:156
+#: packages/admin/src/components/ContentTypeList.tsx:182
 #: packages/admin/src/components/RelationList.tsx:69
 #: packages/admin/src/components/RelationsPanel.tsx:65
 #: packages/admin/src/components/settings/transfer/labels.ts:14
 #: packages/admin/src/components/settings/transfer/labels.ts:77
-#: packages/admin/src/router.tsx:3774
+#: packages/admin/src/router.tsx:3789
 msgid "Relations"
 msgstr "관계"
 
@@ -12480,11 +12486,11 @@ msgstr ""
 #: packages/admin/src/components/ImageFieldRenderer.tsx:846
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
 #: packages/admin/src/components/PortableTextEditor.tsx:5543
-#: packages/admin/src/components/settings/GeneralSettings.tsx:478
-#: packages/admin/src/components/settings/GeneralSettings.tsx:538
+#: packages/admin/src/components/settings/GeneralSettings.tsx:477
+#: packages/admin/src/components/settings/GeneralSettings.tsx:537
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
 #: packages/admin/src/components/settings/PasskeyItem.tsx:182
-#: packages/admin/src/components/settings/SeoSettings.tsx:222
+#: packages/admin/src/components/settings/SeoSettings.tsx:221
 msgid "Remove"
 msgstr "제거"
 
@@ -12582,7 +12588,7 @@ msgstr "예약 취소"
 msgid "Remove sub-field"
 msgstr "하위 필드 제거"
 
-#: packages/admin/src/components/Redirects.tsx:96
+#: packages/admin/src/components/Redirects.tsx:97
 msgid "Remove the .. segments from the path."
 msgstr ""
 
@@ -12595,7 +12601,7 @@ msgid "Removed “{snippet}”"
 msgstr ""
 
 #. placeholder {0}: selected.item.filename
-#: packages/admin/src/components/MediaPickerModal.tsx:727
+#: packages/admin/src/components/MediaPickerModal.tsx:737
 msgid "Removed {0} from selection."
 msgstr "선택 목록에서 {0} 항목을 제거했습니다."
 
@@ -12706,7 +12712,7 @@ msgstr ""
 msgid "Reopen"
 msgstr ""
 
-#: packages/admin/src/components/ContentTypeList.tsx:213
+#: packages/admin/src/components/ContentTypeList.tsx:239
 msgid "Reorder"
 msgstr "순서 변경"
 
@@ -12715,7 +12721,7 @@ msgstr "순서 변경"
 #. placeholder {0}: collection.label
 #: packages/admin/src/components/BlocksField.tsx:1574
 #: packages/admin/src/components/BylineCreditsEditor.tsx:693
-#: packages/admin/src/components/ContentTypeList.tsx:328
+#: packages/admin/src/components/ContentTypeList.tsx:364
 msgid "Reorder {0}"
 msgstr "{0} 순서 변경"
 
@@ -12867,7 +12873,7 @@ msgstr "레포지토리"
 msgid "Request a new link"
 msgstr "새 링크 요청"
 
-#: packages/admin/src/lib/api/client.ts:381
+#: packages/admin/src/lib/api/client.ts:384
 msgid "Request failed"
 msgstr "요청에 실패했습니다"
 
@@ -13049,19 +13055,19 @@ msgstr "사용 중단됨"
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
 #: packages/admin/src/components/MediaDetailPanel.tsx:1558
-#: packages/admin/src/components/MediaLibrary.tsx:958
-#: packages/admin/src/components/MediaLibrary.tsx:1472
-#: packages/admin/src/components/MediaPickerModal.tsx:1263
-#: packages/admin/src/components/MediaPickerModal.tsx:1360
-#: packages/admin/src/components/MediaPickerModal.tsx:1382
-#: packages/admin/src/components/MediaPickerModal.tsx:1455
+#: packages/admin/src/components/MediaLibrary.tsx:982
+#: packages/admin/src/components/MediaLibrary.tsx:1494
+#: packages/admin/src/components/MediaPickerModal.tsx:1273
+#: packages/admin/src/components/MediaPickerModal.tsx:1370
+#: packages/admin/src/components/MediaPickerModal.tsx:1395
+#: packages/admin/src/components/MediaPickerModal.tsx:1458
 #: packages/admin/src/components/PluginFieldErrorBoundary.tsx:44
 #: packages/admin/src/components/SandboxedContentEditorPanel.tsx:401
 #: packages/admin/src/components/Sections.tsx:352
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:122
 #: packages/admin/src/lib/content-editor-panels.tsx:319
-#: packages/admin/src/router.tsx:4179
+#: packages/admin/src/router.tsx:4194
 #: packages/admin/src/routes/byline-schema.tsx:264
 #: packages/admin/src/routes/calendar.tsx:319
 msgid "Retry"
@@ -13218,8 +13224,8 @@ msgstr "오른쪽"
 msgid "Risk score: {0}/100"
 msgstr "위험 점수: {0}/100"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:261
-#: packages/admin/src/components/settings/SeoSettings.tsx:265
+#: packages/admin/src/components/settings/SeoSettings.tsx:260
+#: packages/admin/src/components/settings/SeoSettings.tsx:264
 msgid "robots.txt"
 msgstr "robots.txt"
 
@@ -13255,7 +13261,7 @@ msgstr "라우팅 가능"
 #. placeholder {0}: tool.route
 #. placeholder {1}: tool.permission
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:305
-#: packages/admin/src/components/PluginManager.tsx:656
+#: packages/admin/src/components/PluginManager.tsx:669
 msgid "Route: {0} · Permission: {1}"
 msgstr "라우트: {0} · 권한: {1}"
 
@@ -13314,7 +13320,7 @@ msgstr "샘플 콘텐츠"
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
 #: packages/admin/src/components/PortableTextEditor.tsx:1461
-#: packages/admin/src/components/Redirects.tsx:313
+#: packages/admin/src/components/Redirects.tsx:314
 #: packages/admin/src/components/SaveButton.tsx:51
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
 #: packages/admin/src/components/Widgets.tsx:1070
@@ -13384,8 +13390,8 @@ msgstr "관계 저장"
 msgid "Save schedule"
 msgstr "예약 저장"
 
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
 #: packages/admin/src/components/settings/EmailSettings.tsx:325
 msgid "Save Settings"
 msgstr "설정 저장"
@@ -13426,9 +13432,9 @@ msgstr ""
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PluginSettings.tsx:150
-#: packages/admin/src/components/PluginSettings.tsx:193
-#: packages/admin/src/components/Redirects.tsx:310
+#: packages/admin/src/components/PluginSettings.tsx:153
+#: packages/admin/src/components/PluginSettings.tsx:196
+#: packages/admin/src/components/Redirects.tsx:311
 #: packages/admin/src/components/RelationFormPanel.tsx:151
 #: packages/admin/src/components/SaveButton.tsx:52
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
@@ -13495,7 +13501,7 @@ msgstr "예약됨"
 msgid "Scheduled changes"
 msgstr ""
 
-#: packages/admin/src/components/Dashboard.tsx:234
+#: packages/admin/src/components/Dashboard.tsx:239
 msgid "Scheduled content was not published"
 msgstr ""
 
@@ -13513,7 +13519,7 @@ msgstr ""
 msgid "Scheduled publication"
 msgstr "예약 게시"
 
-#: packages/admin/src/components/Dashboard.tsx:317
+#: packages/admin/src/components/Dashboard.tsx:322
 msgid "Scheduled publishing needs attention"
 msgstr "예약 게시 상태를 확인해야 합니다"
 
@@ -13608,8 +13614,8 @@ msgstr "블록 유형 검색"
 msgid "Search blocks"
 msgstr "블록 검색"
 
-#: packages/admin/src/components/MediaLibrary.tsx:903
-#: packages/admin/src/components/MediaPickerModal.tsx:1311
+#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaPickerModal.tsx:1321
 msgid "Search by filename..."
 msgstr "파일 이름으로 검색..."
 
@@ -13644,7 +13650,7 @@ msgstr "댓글 검색..."
 msgid "Search content..."
 msgstr "콘텐츠 검색..."
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:170
+#: packages/admin/src/components/settings/SeoSettings.tsx:169
 msgid "Search Engine Optimization"
 msgstr "검색 엔진 최적화"
 
@@ -13653,7 +13659,7 @@ msgstr "검색 엔진 최적화"
 msgid "Search engine optimization and verification"
 msgstr "검색 엔진 최적화 및 소유권 인증"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:240
+#: packages/admin/src/components/settings/SeoSettings.tsx:239
 msgid "Search Engine Verification"
 msgstr ""
 
@@ -13678,7 +13684,7 @@ msgstr "폴더 검색"
 msgid "Search for a language…"
 msgstr "언어 검색…"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:592
+#: packages/admin/src/components/settings/GeneralSettings.tsx:591
 msgid "Search for an IANA timezone (e.g., Europe/London)"
 msgstr "IANA 시간대를 검색하세요(예: Europe/London)"
 
@@ -13686,8 +13692,8 @@ msgstr "IANA 시간대를 검색하세요(예: Europe/London)"
 msgid "Search form"
 msgstr "검색 폼"
 
-#: packages/admin/src/components/MediaLibrary.tsx:904
-#: packages/admin/src/components/MediaPickerModal.tsx:1313
+#: packages/admin/src/components/MediaLibrary.tsx:928
+#: packages/admin/src/components/MediaPickerModal.tsx:1323
 msgid "Search media"
 msgstr "미디어 검색"
 
@@ -13727,7 +13733,7 @@ msgstr "재사용할 수 있는 공개 프로필을 검색하세요."
 msgid "Search sections..."
 msgstr "섹션 검색..."
 
-#: packages/admin/src/components/Redirects.tsx:683
+#: packages/admin/src/components/Redirects.tsx:690
 msgid "Search source or destination..."
 msgstr "소스 또는 대상 검색..."
 
@@ -13747,7 +13753,7 @@ msgstr "테마 검색"
 msgid "Search themes..."
 msgstr "테마 검색..."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:603
+#: packages/admin/src/components/settings/GeneralSettings.tsx:602
 msgid "Search timezones…"
 msgstr "시간대 검색…"
 
@@ -13763,8 +13769,8 @@ msgstr "사용자 검색"
 msgid "Search will be turned off for some collections"
 msgstr "일부 컬렉션의 검색이 비활성화됩니다"
 
-#: packages/admin/src/components/MediaLibrary.tsx:903
-#: packages/admin/src/components/MediaPickerModal.tsx:1311
+#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaPickerModal.tsx:1321
 msgid "Search..."
 msgstr "검색..."
 
@@ -13811,7 +13817,7 @@ msgstr "섹션 제목"
 #: packages/admin/src/components/settings/transfer/labels.ts:32
 #: packages/admin/src/components/settings/transfer/labels.ts:93
 #: packages/admin/src/components/Sidebar.tsx:543
-#: packages/admin/src/router.tsx:3578
+#: packages/admin/src/router.tsx:3587
 msgid "Sections"
 msgstr "섹션"
 
@@ -13827,7 +13833,7 @@ msgstr "계정을 보호하세요"
 #: packages/admin/src/components/Settings.tsx:90
 #: packages/admin/src/components/settings/EmailSettings.tsx:261
 #: packages/admin/src/components/settings/EmailSettings.tsx:350
-#: packages/admin/src/router.tsx:3240
+#: packages/admin/src/router.tsx:3249
 msgid "Security"
 msgstr "보안"
 
@@ -13869,7 +13875,7 @@ msgstr "보안 오류입니다. 보안 연결 상태인지 확인하세요."
 #: packages/admin/src/components/Settings.tsx:86
 #: packages/admin/src/components/settings/SecuritySettings.tsx:93
 #: packages/admin/src/components/settings/SecuritySettings.tsx:115
-#: packages/admin/src/router.tsx:3239
+#: packages/admin/src/router.tsx:3248
 msgid "Security Settings"
 msgstr "보안 설정"
 
@@ -13877,7 +13883,7 @@ msgstr "보안 설정"
 msgid "See where this file is used."
 msgstr "이 파일이 사용된 위치를 확인하세요."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:891
+#: packages/admin/src/components/MediaPickerModal.tsx:901
 #: packages/admin/src/components/Settings.tsx:172
 msgid "Select"
 msgstr "선택"
@@ -13962,15 +13968,15 @@ msgstr "콘텐츠 선택"
 msgid "Select dark mode variant for {label}"
 msgstr "{label} 항목의 다크 모드용 대체 이미지 선택"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:307
+#: packages/admin/src/components/settings/SeoSettings.tsx:306
 msgid "Select default social image"
 msgstr "기본 소셜 이미지 선택"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:642
+#: packages/admin/src/components/settings/GeneralSettings.tsx:641
 msgid "Select favicon"
 msgstr "파비콘 선택"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:550
+#: packages/admin/src/components/settings/GeneralSettings.tsx:549
 msgid "Select Favicon"
 msgstr "파비콘 선택"
 
@@ -13992,15 +13998,15 @@ msgstr "갤러리 이미지 선택"
 msgid "Select image"
 msgstr "이미지 선택"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:233
+#: packages/admin/src/components/settings/SeoSettings.tsx:232
 msgid "Select Image"
 msgstr "이미지 선택"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:634
+#: packages/admin/src/components/settings/GeneralSettings.tsx:633
 msgid "Select logo"
 msgstr "로고 선택"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:490
+#: packages/admin/src/components/settings/GeneralSettings.tsx:489
 msgid "Select Logo"
 msgstr "로고 선택"
 
@@ -14064,7 +14070,7 @@ msgstr "{selectedItemTitle} 선택됨"
 msgid "Selected image"
 msgstr "선택한 이미지"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:988
+#: packages/admin/src/components/MediaPickerModal.tsx:998
 msgid "Selected media"
 msgstr "선택한 미디어"
 
@@ -14083,7 +14089,7 @@ msgstr ""
 #: packages/admin/src/components/Settings.tsx:97
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:219
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:241
-#: packages/admin/src/router.tsx:3264
+#: packages/admin/src/router.tsx:3273
 msgid "Self-Signup Domains"
 msgstr "가입 허용 도메인"
 
@@ -14099,7 +14105,7 @@ msgstr "새 팀 구성원에게 초대 이메일을 보냅니다."
 msgid "Send email through your site"
 msgstr ""
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:661
+#: packages/admin/src/components/settings/GeneralSettings.tsx:660
 msgid "Send emails"
 msgstr ""
 
@@ -14137,7 +14143,7 @@ msgstr ""
 
 #: packages/admin/src/components/LoginPage.tsx:153
 #: packages/admin/src/components/settings/EmailSettings.tsx:410
-#: packages/admin/src/components/settings/GeneralSettings.tsx:662
+#: packages/admin/src/components/settings/GeneralSettings.tsx:661
 #: packages/admin/src/components/SignupPage.tsx:109
 #: packages/admin/src/components/SignupPage.tsx:171
 #: packages/admin/src/components/users/InviteUserModal.tsx:234
@@ -14149,7 +14155,7 @@ msgstr "보내는 중..."
 #: packages/admin/src/components/ContentTypeEditor.tsx:689
 #: packages/admin/src/components/Settings.tsx:68
 #: packages/admin/src/lib/editor-sections.ts:37
-#: packages/admin/src/router.tsx:3376
+#: packages/admin/src/router.tsx:3385
 msgid "SEO"
 msgstr "SEO"
 
@@ -14160,7 +14166,7 @@ msgid "SEO settings"
 msgstr "SEO 설정"
 
 #: packages/admin/src/components/settings/SeoSettings.tsx:126
-#: packages/admin/src/router.tsx:3375
+#: packages/admin/src/router.tsx:3384
 msgid "SEO Settings"
 msgstr "SEO 설정"
 
@@ -14209,11 +14215,11 @@ msgstr "0으로 설정하면 댓글을 자동으로 닫지 않습니다."
 msgid "Set to draft"
 msgstr "초안으로 변경"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:421
+#: packages/admin/src/components/settings/GeneralSettings.tsx:420
 msgid "Set up an email provider in Email settings to email users."
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:816
+#: packages/admin/src/components/MediaLibrary.tsx:840
 msgid "Set up media usage tracking"
 msgstr "미디어 사용 현황 추적 설정"
 
@@ -14239,11 +14245,11 @@ msgstr "설정 중..."
 #: packages/admin/src/components/ContentEditor.tsx:3396
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:128
-#: packages/admin/src/components/PluginManager.tsx:560
+#: packages/admin/src/components/PluginManager.tsx:573
 #: packages/admin/src/components/Settings.tsx:47
 #: packages/admin/src/components/Sidebar.tsx:611
 #: packages/admin/src/components/WordPressImport.tsx:1878
-#: packages/admin/src/router.tsx:3220
+#: packages/admin/src/router.tsx:3229
 msgid "Settings"
 msgstr "설정"
 
@@ -14352,7 +14358,7 @@ msgstr "토큰 표시"
 #. placeholder {0}: count ?? 0
 #. placeholder {0}: totalCount ?? 0
 #: packages/admin/src/components/ListPaginationFooter.tsx:119
-#: packages/admin/src/components/MediaPickerModal.tsx:1613
+#: packages/admin/src/components/MediaPickerModal.tsx:1616
 msgid "Showing {pageShowingRange} of {0}"
 msgstr "전체 {0}개 중 {pageShowingRange} 표시"
 
@@ -14375,7 +14381,7 @@ msgstr "새 항목을 만드는 버튼을 표시합니다"
 
 #: packages/admin/src/components/Settings.tsx:142
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:80
-#: packages/admin/src/router.tsx:3325
+#: packages/admin/src/router.tsx:3334
 msgid "Sidebars"
 msgstr ""
 
@@ -14474,7 +14480,7 @@ msgstr "사이트 내보내기"
 msgid "Site identity"
 msgstr "사이트 기본 정보"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:353
+#: packages/admin/src/components/settings/GeneralSettings.tsx:352
 msgid "Site Identity"
 msgstr "사이트 기본 정보"
 
@@ -14521,7 +14527,7 @@ msgstr ""
 msgid "Site title"
 msgstr "사이트 제목"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:356
+#: packages/admin/src/components/settings/GeneralSettings.tsx:355
 #: packages/admin/src/components/SetupWizard.tsx:138
 msgid "Site Title"
 msgstr "사이트 제목"
@@ -14538,7 +14544,7 @@ msgstr "사이트 제목이 필요합니다"
 msgid "Site Transfer"
 msgstr "사이트 이전"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:373
+#: packages/admin/src/components/settings/GeneralSettings.tsx:372
 msgid "Site URL"
 msgstr "사이트 URL"
 
@@ -14550,16 +14556,16 @@ msgstr ""
 msgid "Sitemaps and absolute URLs in search and social metadata will use the new domain. Links in emails and plugins keep using {configuredUrl}, set by the deployment configuration."
 msgstr ""
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:347
+#: packages/admin/src/components/settings/BackupSettings.tsx:356
 msgid "Sites on Cloudflare D1 can additionally restore the database to any minute within the last 30 days using D1 Time Travel — always on, no setup required."
 msgstr "Cloudflare D1을 사용하는 사이트는 D1 Time Travel로 최근 30일 이내의 어느 시점으로든 데이터베이스를 분 단위로 복원할 수도 있습니다. 이 기능은 항상 켜져 있으며 별도 설정이 필요하지 않습니다."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1150
+#: packages/admin/src/components/MediaLibrary.tsx:1176
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:280
 msgid "Size"
 msgstr "크기"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1453
+#: packages/admin/src/components/MediaLibrary.tsx:1475
 msgid "Size is not applicable to folders"
 msgstr "폴더에는 파일 크기가 적용되지 않습니다"
 
@@ -14585,7 +14591,7 @@ msgstr "건너뜀"
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1020
 #: packages/admin/src/components/ContentTypeEditor.tsx:133
 #: packages/admin/src/components/ContentTypeEditor.tsx:507
-#: packages/admin/src/components/ContentTypeList.tsx:218
+#: packages/admin/src/components/ContentTypeList.tsx:244
 #: packages/admin/src/components/FieldEditor.tsx:735
 #: packages/admin/src/components/FieldEditor.tsx:1166
 #: packages/admin/src/components/FieldEditor.tsx:1169
@@ -14654,7 +14660,7 @@ msgstr ""
 
 #: packages/admin/src/components/Settings.tsx:62
 #: packages/admin/src/components/settings/SocialSettings.tsx:89
-#: packages/admin/src/router.tsx:3361
+#: packages/admin/src/router.tsx:3370
 msgid "Social Links"
 msgstr "소셜 링크"
 
@@ -14667,11 +14673,11 @@ msgstr "소셜 링크가 저장되었습니다."
 msgid "Social media profile links"
 msgstr "소셜 미디어 프로필 링크"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:134
+#: packages/admin/src/components/settings/SocialSettings.tsx:133
 msgid "Social Profiles"
 msgstr "소셜 프로필"
 
-#: packages/admin/src/router.tsx:3360
+#: packages/admin/src/router.tsx:3369
 msgid "Social Settings"
 msgstr ""
 
@@ -14753,18 +14759,18 @@ msgstr "테마 정렬"
 msgid "sortable"
 msgstr ""
 
-#: packages/admin/src/components/ContentTypeList.tsx:221
+#: packages/admin/src/components/ContentTypeList.tsx:247
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:564
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:569
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:791
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:236
-#: packages/admin/src/components/PluginManager.tsx:668
-#: packages/admin/src/components/Redirects.tsx:824
+#: packages/admin/src/components/PluginManager.tsx:681
+#: packages/admin/src/components/Redirects.tsx:837
 #: packages/admin/src/components/SectionEditor.tsx:298
 msgid "Source"
 msgstr "소스"
 
-#: packages/admin/src/components/Redirects.tsx:253
+#: packages/admin/src/components/Redirects.tsx:254
 msgid "Source path"
 msgstr "소스 경로"
 
@@ -14875,7 +14881,7 @@ msgstr ""
 #: packages/admin/src/components/ContentList.tsx:512
 #: packages/admin/src/components/ContentList.tsx:812
 #: packages/admin/src/components/ContentTypeEditor.tsx:139
-#: packages/admin/src/components/Redirects.tsx:841
+#: packages/admin/src/components/Redirects.tsx:854
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:382
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:613
 #: packages/admin/src/components/settings/MediaUsageSettings.tsx:639
@@ -14883,11 +14889,11 @@ msgstr ""
 msgid "Status"
 msgstr "상태"
 
-#: packages/admin/src/components/Redirects.tsx:279
+#: packages/admin/src/components/Redirects.tsx:280
 msgid "Status code"
 msgstr "상태 코드"
 
-#: packages/admin/src/components/Dashboard.tsx:800
+#: packages/admin/src/components/Dashboard.tsx:821
 msgid "Status: {status}"
 msgstr "상태: {status}"
 
@@ -14904,11 +14910,11 @@ msgstr "중지"
 msgid "Stopping the import"
 msgstr "가져오기 중지 중"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:220
+#: packages/admin/src/components/settings/BackupSettings.tsx:229
 msgid "Store a daily backup in your site's storage bucket. Old backups are removed automatically."
 msgstr "사이트의 스토리지 버킷에 매일 백업을 저장합니다. 오래된 백업은 자동으로 제거됩니다."
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:285
+#: packages/admin/src/components/settings/BackupSettings.tsx:294
 msgid "Stored Backups"
 msgstr "저장된 백업"
 
@@ -15032,7 +15038,7 @@ msgstr "표 크기"
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "목록이나 인용문 안에는 표를 붙여넣을 수 없습니다. 표를 별도의 문단에 붙여넣고 다시 시도하세요."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:364
+#: packages/admin/src/components/settings/GeneralSettings.tsx:363
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:375
 #: packages/admin/src/components/SetupWizard.tsx:149
 msgid "Tagline"
@@ -15070,7 +15076,7 @@ msgstr "번역 대상 언어"
 #: packages/admin/src/components/settings/transfer/labels.ts:13
 #: packages/admin/src/components/TaxonomySidebar.tsx:989
 #: packages/admin/src/lib/editor-sections.ts:36
-#: packages/admin/src/router.tsx:3549
+#: packages/admin/src/router.tsx:3558
 msgid "Taxonomies"
 msgstr "분류"
 
@@ -15115,7 +15121,7 @@ msgstr "기술 세부 정보"
 msgid "Technical verification details"
 msgstr "기술 검증 상세 정보"
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:418
+#: packages/admin/src/components/settings/GeneralSettings.tsx:417
 msgid "Tell users where to sign in"
 msgstr ""
 
@@ -15304,11 +15310,11 @@ msgstr "내보낸 패키지와 이번 가져오기는 콘텐츠를 다음과 같
 msgid "The file is not a valid EmDash site package."
 msgstr "유효한 EmDash 사이트 패키지 파일이 아닙니다."
 
-#: packages/admin/src/components/MediaLibrary.tsx:622
+#: packages/admin/src/components/MediaLibrary.tsx:646
 msgid "The file or folder no longer exists."
 msgstr "파일 또는 폴더가 더 이상 존재하지 않습니다."
 
-#: packages/admin/src/components/ContentTypeList.tsx:174
+#: packages/admin/src/components/ContentTypeList.tsx:200
 msgid "The following tables contain content but aren't registered as collections. Register them to manage this content in the admin."
 msgstr "다음 테이블에는 콘텐츠가 포함되어 있지만 컬렉션으로 등록되지는 않았습니다. 관리 화면에서 이 콘텐츠를 관리하려면 등록하세요."
 
@@ -15377,7 +15383,7 @@ msgstr "초대된 사용자는 등록을 완료하면 이 역할이 부여됩니
 msgid "The last export failed"
 msgstr "마지막 내보내기에 실패했습니다"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1354
+#: packages/admin/src/components/MediaPickerModal.tsx:1364
 msgid "The latest media request failed. Showing the previous page."
 msgstr "최근 미디어 요청에 실패했습니다. 이전에 표시한 페이지를 보여 드립니다."
 
@@ -15403,7 +15409,7 @@ msgstr "메뉴가 삭제되었습니다."
 msgid "The menu is now called \"{0}\"."
 msgstr ""
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:359
+#: packages/admin/src/components/settings/GeneralSettings.tsx:358
 msgid "The name of your site, used in the header and metadata"
 msgstr "헤더 및 메타데이터에 사용되는 사이트 이름"
 
@@ -15487,7 +15493,7 @@ msgstr "패키지의 콘텐츠가 이 사이트에 기록됩니다. 가져오기
 msgid "The package’s file index is not valid."
 msgstr "패키지의 파일 인덱스가 유효하지 않습니다."
 
-#: packages/admin/src/router.tsx:4193
+#: packages/admin/src/router.tsx:4208
 msgid "The page you're looking for doesn't exist."
 msgstr "찾으시는 페이지가 존재하지 않습니다."
 
@@ -15520,7 +15526,7 @@ msgstr ""
 msgid "The plugin result is stale because the editor changed while it was working."
 msgstr "플러그인 작업 중 편집기 내용이 변경되어 결과가 더 이상 유효하지 않습니다."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:375
+#: packages/admin/src/components/settings/GeneralSettings.tsx:374
 msgid "The public address of your site, used for links in emails and plugins, sitemaps, and absolute URLs in search and social metadata"
 msgstr ""
 
@@ -15533,11 +15539,11 @@ msgstr "게시자의 신원을 검증할 수 없습니다."
 msgid "The range has more entries than the calendar can show."
 msgstr ""
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:202
+#: packages/admin/src/components/settings/SeoSettings.tsx:201
 msgid "The referenced image is no longer available. Pick a new one or remove the reference."
 msgstr "참조된 이미지를 더 이상 사용할 수 없습니다. 새 이미지를 선택하거나 참조를 제거하세요."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:458
+#: packages/admin/src/components/settings/GeneralSettings.tsx:457
 msgid "The referenced logo is no longer available. Pick a new one or remove the reference."
 msgstr "참조된 로고를 더 이상 사용할 수 없습니다. 새 로고를 선택하거나 참조를 제거하세요."
 
@@ -15642,7 +15648,7 @@ msgstr "테마"
 msgid "Theme \"{id}\" not found"
 msgstr ""
 
-#: packages/admin/src/router.tsx:3500
+#: packages/admin/src/router.tsx:3509
 msgid "Theme Details"
 msgstr ""
 
@@ -15651,7 +15657,7 @@ msgstr ""
 msgid "Theme ID: {0}"
 msgstr "테마 ID: {0}"
 
-#: packages/admin/src/router.tsx:3492
+#: packages/admin/src/router.tsx:3501
 msgid "Theme Marketplace"
 msgstr ""
 
@@ -15863,7 +15869,7 @@ msgstr "이 필드에는 지원되지 않는 Portable Text 마크가 포함되�
 msgid "This field does not accept {0} files."
 msgstr "이 필드에는 {0} 유형의 파일을 사용할 수 없습니다."
 
-#: packages/admin/src/components/MediaPickerModal.tsx:672
+#: packages/admin/src/components/MediaPickerModal.tsx:682
 msgid "This field does not accept {mimeType} files."
 msgstr "이 필드에는 {mimeType} 유형의 파일을 사용할 수 없습니다."
 
@@ -15906,11 +15912,11 @@ msgstr "이 파일은 읽을 수 있는 EmDash 사이트 패키지가 아닙니�
 msgid "This file is not an EmDash site package: it must start with manifest.json."
 msgstr "이 파일은 EmDash 사이트 패키지가 아닙니다. manifest.json으로 시작해야 합니다."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1028
+#: packages/admin/src/components/MediaLibrary.tsx:1052
 msgid "This folder is empty"
 msgstr "이 폴더는 비어 있습니다"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1467
+#: packages/admin/src/components/MediaPickerModal.tsx:1470
 msgid "This folder is empty."
 msgstr "이 폴더는 비어 있습니다."
 
@@ -15992,7 +15998,7 @@ msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "붙여넣을 내용이 너무 큽니다. 한 번에 붙여넣는 셀 수나 텍스트 양을 줄이세요."
 
 #. placeholder {0}: archiveToDelete?.name ?? ""
-#: packages/admin/src/components/settings/BackupSettings.tsx:368
+#: packages/admin/src/components/settings/BackupSettings.tsx:377
 msgid "This permanently deletes {0} from storage."
 msgstr "스토리지에서 {0}을(를) 영구적으로 삭제합니다."
 
@@ -16012,7 +16018,7 @@ msgstr "서명된 게시자 기록의 검증에 실패하여 이 플러그인을
 msgid "This plugin exposes the following routes without authentication:"
 msgstr "이 플러그인은 다음 라우트를 인증 없이 공개합니다:"
 
-#: packages/admin/src/components/PluginSettings.tsx:161
+#: packages/admin/src/components/PluginSettings.tsx:164
 msgid "This plugin has no configurable settings."
 msgstr "이 플러그인에는 설정할 수 있는 항목이 없습니다."
 
@@ -16024,7 +16030,7 @@ msgstr "이 플러그인은 아직 사용할 수 없습니다"
 msgid "This plugin requires no special permissions."
 msgstr "이 플러그인에는 특별한 권한이 필요하지 않습니다."
 
-#: packages/admin/src/components/PluginManager.tsx:487
+#: packages/admin/src/components/PluginManager.tsx:500
 msgid "This publisher identity no longer resolves."
 msgstr "이 게시자의 신원을 더 이상 확인할 수 없습니다."
 
@@ -16036,11 +16042,11 @@ msgstr "이 게시자의 핸들이 해당 신원과 연결되지 않습니다. �
 msgid "This range has more than {maxEntries} entries"
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:901
+#: packages/admin/src/components/Redirects.tsx:926
 msgid "This redirect rule will be permanently removed."
 msgstr "이 리디렉션 규칙은 영구적으로 삭제됩니다."
 
-#: packages/admin/src/components/Redirects.tsx:643
+#: packages/admin/src/components/Redirects.tsx:650
 msgid "This redirect was already deleted."
 msgstr ""
 
@@ -16060,7 +16066,7 @@ msgstr "이 관계와 관계에 저장된 모든 연결, 관계를 사용하는 
 msgid "This removes the schedule and publishes immediately."
 msgstr "예약을 취소하고 즉시 게시합니다."
 
-#: packages/admin/src/components/settings/GeneralSettings.tsx:594
+#: packages/admin/src/components/settings/GeneralSettings.tsx:593
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr "저장된 시간대를 인식할 수 없습니다. 날짜가 정확하게 표시되도록 추천 항목에서 선택하세요."
 
@@ -16106,7 +16112,7 @@ msgstr "이 사이트는 가져오기를 받을 수 없습니다"
 msgid "This site has no content yet, so it can receive an import. Choose a .emdash package file. It is checked in your browser and uploaded in parts; nothing on this site changes until you review and confirm the import."
 msgstr "이 사이트에는 아직 콘텐츠가 없어 가져오기를 받을 수 있습니다. .emdash 패키지 파일을 선택하세요. 브라우저에서 파일을 확인한 후 나누어 업로드합니다. 가져오기를 검토하고 확인하기 전까지 이 사이트에는 아무것도 변경되지 않습니다."
 
-#: packages/admin/src/components/Dashboard.tsx:363
+#: packages/admin/src/components/Dashboard.tsx:368
 msgid "This site has no content yet, so you can import a .emdash package exported from another EmDash site."
 msgstr "이 사이트에는 아직 콘텐츠가 없으므로 다른 EmDash 사이트에서 내보낸 .emdash 패키지를 가져올 수 있습니다."
 
@@ -16177,7 +16183,7 @@ msgstr "\"{0}\"이(가) 영구적으로 삭제됩니다. 이 작업은 취소할
 msgid "This will permanently delete this comment. This action cannot be undone."
 msgstr "이 댓글이 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다."
 
-#: packages/admin/src/components/PluginManager.tsx:818
+#: packages/admin/src/components/PluginManager.tsx:831
 msgid "This will remove the plugin and its bundle from your site."
 msgstr "그러면 사이트에서 플러그인과 해당 번들이 제거됩니다."
 
@@ -16206,7 +16212,7 @@ msgid "Times are in {zoneName}. Your browser uses {viewerZoneName}."
 msgstr ""
 
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:305
-#: packages/admin/src/components/settings/GeneralSettings.tsx:586
+#: packages/admin/src/components/settings/GeneralSettings.tsx:585
 msgid "Timezone"
 msgstr "시간대"
 
@@ -16223,7 +16229,7 @@ msgstr "제목"
 msgid "Title (Tooltip)"
 msgstr "제목(도구 설명)"
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:173
+#: packages/admin/src/components/settings/SeoSettings.tsx:172
 msgid "Title Separator"
 msgstr "제목 구분 기호"
 
@@ -16231,7 +16237,7 @@ msgstr "제목 구분 기호"
 msgid "to close"
 msgstr "닫기"
 
-#: packages/admin/src/components/settings/BackupSettings.tsx:203
+#: packages/admin/src/components/settings/BackupSettings.tsx:212
 msgid "To move a site to another EmDash installation, use <0>Transfer</0>."
 msgstr "사이트를 다른 EmDash 설치 환경으로 이전하려면 <0>이전</0>을 사용하세요."
 
@@ -16311,7 +16317,7 @@ msgstr "콘텐츠 전반에서 미디어가 사용된 위치를 추적합니다.
 #: packages/admin/src/components/Settings.tsx:132
 #: packages/admin/src/components/settings/TransferSettings.tsx:46
 #: packages/admin/src/components/settings/TransferSettings.tsx:79
-#: packages/admin/src/router.tsx:3311
+#: packages/admin/src/router.tsx:3320
 msgid "Transfer"
 msgstr "이전"
 
@@ -16381,7 +16387,7 @@ msgstr ""
 msgid "True/false toggle"
 msgstr "참/거짓 토글"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1017
+#: packages/admin/src/components/MediaLibrary.tsx:1041
 msgid "Try a broader media type or clear your filters."
 msgstr "더 넓은 범위의 미디어 유형을 선택하거나 필터를 초기화하세요."
 
@@ -16425,7 +16431,7 @@ msgstr "다시 시도"
 msgid "Try again in a moment."
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:629
+#: packages/admin/src/components/MediaLibrary.tsx:653
 msgid "Try again."
 msgstr "다시 시도하세요."
 
@@ -16437,12 +16443,12 @@ msgstr "다시 시도하세요. 계속 실패하면 서버 로그를 확인하�
 msgid "Try another code"
 msgstr "다른 코드 입력"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1058
-#: packages/admin/src/components/MediaPickerModal.tsx:1465
+#: packages/admin/src/components/MediaLibrary.tsx:1082
+#: packages/admin/src/components/MediaPickerModal.tsx:1468
 msgid "Try another filename or clear your search."
 msgstr "다른 파일 이름으로 검색하거나 검색을 초기화하세요."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1016
+#: packages/admin/src/components/MediaLibrary.tsx:1040
 msgid "Try another filename, or clear your search and filters."
 msgstr "다른 파일 이름으로 검색하거나 검색과 필터를 초기화하세요."
 
@@ -16451,7 +16457,7 @@ msgstr "다른 파일 이름으로 검색하거나 검색과 필터를 초기화
 msgid "Try Another URL"
 msgstr "다른 URL 입력"
 
-#: packages/admin/src/components/Redirects.tsx:813
+#: packages/admin/src/components/Redirects.tsx:826
 msgid "Try changing or clearing your filters."
 msgstr ""
 
@@ -16495,7 +16501,7 @@ msgstr ""
 msgid "Turning on…"
 msgstr "활성화 중…"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:140
+#: packages/admin/src/components/settings/SocialSettings.tsx:139
 msgid "Twitter"
 msgstr "Twitter"
 
@@ -16511,7 +16517,7 @@ msgstr "고유해야 하는 값이 두 레코드에서 같습니다"
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
 #: packages/admin/src/components/FieldEditor.tsx:1692
-#: packages/admin/src/components/MediaLibrary.tsx:1147
+#: packages/admin/src/components/MediaLibrary.tsx:1173
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
 msgid "Type"
@@ -16542,7 +16548,7 @@ msgstr ""
 msgid "Type to search"
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:1449
+#: packages/admin/src/components/MediaLibrary.tsx:1471
 msgid "Type: Folder"
 msgstr "유형: 폴더"
 
@@ -16576,16 +16582,16 @@ msgid "Unfinished media uploads were left out"
 msgstr "완료되지 않은 미디어 업로드가 제외되었습니다"
 
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:202
-#: packages/admin/src/components/PluginManager.tsx:720
-#: packages/admin/src/components/PluginManager.tsx:819
+#: packages/admin/src/components/PluginManager.tsx:733
+#: packages/admin/src/components/PluginManager.tsx:832
 msgid "Uninstall"
 msgstr "제거"
 
-#: packages/admin/src/components/PluginManager.tsx:817
+#: packages/admin/src/components/PluginManager.tsx:830
 msgid "Uninstall {pluginName}?"
 msgstr "{pluginName}을(를) 제거하시겠습니까?"
 
-#: packages/admin/src/components/PluginManager.tsx:820
+#: packages/admin/src/components/PluginManager.tsx:833
 msgid "Uninstalling..."
 msgstr "제거 중..."
 
@@ -16674,7 +16680,7 @@ msgstr "게시 취소됨"
 msgid "visualEditing.unpublishedChanges"
 msgstr ""
 
-#: packages/admin/src/components/ContentTypeList.tsx:171
+#: packages/admin/src/components/ContentTypeList.tsx:197
 msgid "Unregistered Content Tables Found"
 msgstr "등록되지 않은 콘텐츠 테이블이 발견되었습니다."
 
@@ -16716,7 +16722,7 @@ msgid "Until {0}"
 msgstr "{0}까지"
 
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/Dashboard.tsx:742
+#: packages/admin/src/components/Dashboard.tsx:763
 #: packages/admin/src/components/MediaUsedIn.tsx:320
 msgid "Untitled"
 msgstr "제목 없음"
@@ -16784,12 +16790,12 @@ msgstr "프로젝트의 emdash 패키지를 업데이트하고 다시 배포하�
 msgid "Update the profile for {0}."
 msgstr "{0}의 프로필을 업데이트하세요."
 
-#: packages/admin/src/components/Redirects.tsx:246
+#: packages/admin/src/components/Redirects.tsx:247
 msgid "Update this redirect rule."
 msgstr "이 리디렉션 규칙을 업데이트하세요."
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:552
+#: packages/admin/src/components/PluginManager.tsx:565
 msgid "Update to v{0}"
 msgstr "v{0}로 업데이트"
 
@@ -16817,9 +16823,9 @@ msgid "Updating usage"
 msgstr "사용 현황을 업데이트하는 중"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:347
-#: packages/admin/src/components/PluginManager.tsx:552
-#: packages/admin/src/components/SandboxedPluginPage.tsx:161
-#: packages/admin/src/components/SandboxedPluginPage.tsx:165
+#: packages/admin/src/components/PluginManager.tsx:565
+#: packages/admin/src/components/SandboxedPluginPage.tsx:155
+#: packages/admin/src/components/SandboxedPluginPage.tsx:159
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:122
 #: packages/admin/src/components/SandboxedPluginWidget.tsx:126
 msgid "Updating..."
@@ -16830,15 +16836,15 @@ msgstr "업데이트 중..."
 msgid "visualEditing.uploadImage"
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:805
+#: packages/admin/src/components/MediaLibrary.tsx:829
 msgid "Upload"
 msgstr "업로드"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1469
+#: packages/admin/src/components/MediaPickerModal.tsx:1472
 msgid "Upload a file to get started"
 msgstr "시작하려면 파일을 업로드하세요"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1471
+#: packages/admin/src/components/MediaPickerModal.tsx:1474
 msgid "Upload a video to get started"
 msgstr ""
 
@@ -16846,7 +16852,7 @@ msgstr ""
 msgid "Upload an export file"
 msgstr "내보내기 파일 업로드"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1472
+#: packages/admin/src/components/MediaPickerModal.tsx:1475
 msgid "Upload an image to get started"
 msgstr "시작하려면 이미지를 업로드하세요."
 
@@ -16869,30 +16875,30 @@ msgstr "내보내기 파일 업로드"
 msgid "Upload failed"
 msgstr "업로드 실패"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1130
+#: packages/admin/src/components/MediaPickerModal.tsx:1140
 msgid "Upload files"
 msgstr "파일 업로드"
 
-#: packages/admin/src/components/MediaLibrary.tsx:723
-#: packages/admin/src/components/MediaLibrary.tsx:1033
-#: packages/admin/src/components/MediaLibrary.tsx:1048
+#: packages/admin/src/components/MediaLibrary.tsx:747
+#: packages/admin/src/components/MediaLibrary.tsx:1057
 #: packages/admin/src/components/MediaLibrary.tsx:1072
+#: packages/admin/src/components/MediaLibrary.tsx:1096
 msgid "Upload Files"
 msgstr "파일 업로드"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1029
+#: packages/admin/src/components/MediaLibrary.tsx:1053
 msgid "Upload files here or move media here from Media Details."
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:1045
+#: packages/admin/src/components/MediaLibrary.tsx:1069
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "이미지, 동영상, 문서를 업로드해 재사용할 자료를 한곳에서 관리하세요."
 
-#: packages/admin/src/components/Dashboard.tsx:479
+#: packages/admin/src/components/Dashboard.tsx:484
 msgid "Upload Media"
 msgstr "미디어 업로드"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1069
+#: packages/admin/src/components/MediaLibrary.tsx:1093
 msgid "Upload media to keep reusable assets in one place."
 msgstr "미디어를 업로드해 재사용할 자료를 한곳에서 관리하세요."
 
@@ -16909,7 +16915,7 @@ msgid "Upload site packages and check whether they can be imported. Admin includ
 msgstr "사이트 패키지를 업로드하고 가져올 수 있는지 확인합니다. 관리자 권한 범위에도 이 권한이 포함됩니다. 에이전트에 더 제한된 접근 권한을 부여하려면 관리자 대신 이 권한 범위를 선택하세요."
 
 #. placeholder {0}: activeProviderInfo?.name || t`Library`
-#: packages/admin/src/components/MediaLibrary.tsx:724
+#: packages/admin/src/components/MediaLibrary.tsx:748
 msgid "Upload to {0}"
 msgstr "{0}에 업로드"
 
@@ -17018,7 +17024,7 @@ msgstr "사용 현황을 불러왔습니다"
 msgid "Usage may be out of date."
 msgstr "사용 현황이 최신 상태가 아닐 수 있습니다."
 
-#: packages/admin/src/components/Redirects.tsx:247
+#: packages/admin/src/components/Redirects.tsx:248
 msgid "Use [param] or [...rest] in paths for pattern matching."
 msgstr "패턴 일치를 위해 경로에 [param] 또는 [...rest]를 사용하세요."
 
@@ -17052,7 +17058,7 @@ msgstr ""
 msgid "Use a security key"
 msgstr "보안 키 사용"
 
-#: packages/admin/src/components/MediaPickerModal.tsx:668
+#: packages/admin/src/components/MediaPickerModal.tsx:678
 msgid "Use a URL ending in a recognized image extension, such as .jpg or .png."
 msgstr ".jpg 또는 .png처럼 인식할 수 있는 이미지 확장자로 끝나는 URL을 사용하세요."
 
@@ -17082,7 +17088,7 @@ msgstr ""
 msgid "Use lowercase letters, numbers, and underscores, starting with a letter."
 msgstr ""
 
-#: packages/admin/src/components/MediaPickerModal.tsx:1195
+#: packages/admin/src/components/MediaPickerModal.tsx:1205
 msgid "Use URL"
 msgstr "URL 사용"
 
@@ -17094,7 +17100,7 @@ msgstr "기기의 생체 인증, 보안 키 또는 PIN을 사용하여 로그인
 msgid "Use your registered passkey to sign in securely."
 msgstr "등록된 패스키를 사용하여 안전하게 로그인하세요."
 
-#: packages/admin/src/components/settings/SeoSettings.tsx:183
+#: packages/admin/src/components/settings/SeoSettings.tsx:182
 msgid "Used as the fallback Open Graph image when a page has none. Recommended size: 1200×630."
 msgstr "페이지에 Open Graph 이미지가 없을 때 대신 사용됩니다. 권장 크기: 1200×630."
 
@@ -17164,7 +17170,7 @@ msgstr ""
 #: packages/admin/src/components/AdminCommandPalette.tsx:223
 #: packages/admin/src/components/Sidebar.tsx:585
 #: packages/admin/src/components/users/UserList.tsx:64
-#: packages/admin/src/router.tsx:3600
+#: packages/admin/src/router.tsx:3609
 msgid "Users"
 msgstr "사용자"
 
@@ -17186,7 +17192,7 @@ msgid "v{0}"
 msgstr "v{0}"
 
 #. placeholder {0}: updateInfo.latest
-#: packages/admin/src/components/PluginManager.tsx:480
+#: packages/admin/src/components/PluginManager.tsx:493
 msgid "v{0} available"
 msgstr "v{0} 사용 가능"
 
@@ -17264,7 +17270,7 @@ msgstr ""
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:99
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
-#: packages/admin/src/components/MediaLibrary.tsx:923
+#: packages/admin/src/components/MediaLibrary.tsx:947
 #: packages/admin/src/components/MediaPickerModal.tsx:407
 #: packages/admin/src/components/PortableTextEditor.tsx:2566
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
@@ -17292,8 +17298,8 @@ msgstr "이메일 제공업체 상태 확인 및 테스트 이메일 전송"
 msgid "View live"
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:869
-#: packages/admin/src/components/MediaPickerModal.tsx:1271
+#: packages/admin/src/components/MediaLibrary.tsx:893
+#: packages/admin/src/components/MediaPickerModal.tsx:1281
 msgid "View mode"
 msgstr "보기 모드"
 
@@ -17301,7 +17307,7 @@ msgstr "보기 모드"
 msgid "View published"
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:826
+#: packages/admin/src/components/MediaLibrary.tsx:850
 msgid "View setup"
 msgstr "설정 보기"
 
@@ -17334,7 +17340,7 @@ msgstr ""
 msgid "Visitors can open the site, but search engines are asked not to index it. Go live when it's ready to be found."
 msgstr ""
 
-#: packages/admin/src/components/Redirects.tsx:796
+#: packages/admin/src/components/Redirects.tsx:809
 msgid "Visitors hitting these paths will see an error."
 msgstr "이 경로를 방문하는 방문자에게는 오류가 표시됩니다."
 
@@ -17596,13 +17602,13 @@ msgid "Widget updated"
 msgstr "위젯이 업데이트되었습니다."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:181
-#: packages/admin/src/components/PluginManager.tsx:508
+#: packages/admin/src/components/PluginManager.tsx:521
 #: packages/admin/src/components/settings/transfer/labels.ts:31
 #: packages/admin/src/components/settings/transfer/labels.ts:91
 #: packages/admin/src/components/Sidebar.tsx:536
 #: packages/admin/src/components/Widgets.tsx:456
 #: packages/admin/src/components/WordPressImport.tsx:1226
-#: packages/admin/src/router.tsx:3563
+#: packages/admin/src/router.tsx:3572
 msgid "Widgets"
 msgstr "위젯"
 
@@ -17615,7 +17621,7 @@ msgstr "너비"
 msgid "Widths"
 msgstr "너비"
 
-#: packages/admin/src/components/PluginSettings.tsx:323
+#: packages/admin/src/components/PluginSettings.tsx:337
 msgid "Will be cleared on save"
 msgstr "저장 시 지워집니다"
 
@@ -17767,7 +17773,7 @@ msgstr "자신의 역할을 변경할 수 없습니다."
 msgid "You do not have permission to edit this asset."
 msgstr "이 미디어를 편집할 권한이 없습니다."
 
-#: packages/admin/src/components/MediaLibrary.tsx:627
+#: packages/admin/src/components/MediaLibrary.tsx:651
 msgid "You don’t have permission to move this file."
 msgstr "이 파일을 이동할 권한이 없습니다."
 
@@ -17795,7 +17801,7 @@ msgstr "이 사이트를 이전하려면 관리자 권한이 필요합니다."
 msgid "You need admin permissions to view this page."
 msgstr ""
 
-#: packages/admin/src/router.tsx:3176
+#: packages/admin/src/router.tsx:3185
 msgid "You need Editor permissions to moderate comments."
 msgstr "댓글을 관리하려면 편집자 권한이 필요합니다."
 
@@ -17838,7 +17844,7 @@ msgid "You’re offline"
 msgstr ""
 
 #. placeholder {0}: window.location.host
-#: packages/admin/src/components/settings/GeneralSettings.tsx:400
+#: packages/admin/src/components/settings/GeneralSettings.tsx:399
 msgid "You're signed in at {0}"
 msgstr ""
 
@@ -17935,15 +17941,15 @@ msgstr ""
 msgid "Your Email"
 msgstr "이메일"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:161
+#: packages/admin/src/components/settings/SocialSettings.tsx:160
 msgid "Your Facebook page or profile username"
 msgstr "Facebook 페이지 또는 프로필 사용자 이름"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:152
+#: packages/admin/src/components/settings/SocialSettings.tsx:151
 msgid "Your GitHub username"
 msgstr "GitHub 사용자 이름"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:170
+#: packages/admin/src/components/settings/SocialSettings.tsx:169
 msgid "Your Instagram username"
 msgstr "Instagram 사용자 이름"
 
@@ -17955,12 +17961,12 @@ msgstr ""
 msgid "Your latest edits couldn’t be saved"
 msgstr ""
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:179
+#: packages/admin/src/components/settings/SocialSettings.tsx:178
 msgid "Your LinkedIn profile username"
 msgstr "LinkedIn 프로필 사용자 이름"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1044
 #: packages/admin/src/components/MediaLibrary.tsx:1068
+#: packages/admin/src/components/MediaLibrary.tsx:1092
 msgid "Your media library is empty"
 msgstr "미디어 라이브러리가 비어 있습니다"
 
@@ -18007,7 +18013,7 @@ msgstr "사이트 설정에 따라 릴리스는 공개 후 최소 {0}이(가) �
 msgid "Your time: {viewerTime}"
 msgstr ""
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:143
+#: packages/admin/src/components/settings/SocialSettings.tsx:142
 msgid "Your Twitter/X handle (e.g., @username)"
 msgstr "Twitter/X 핸들 (예: @username)"
 
@@ -18037,11 +18043,11 @@ msgstr "저장하지 않은 미디어 변경 사항이 사라집니다."
 msgid "Your WordPress export contains {0} media files."
 msgstr "WordPress 내보내기에는 {0}개의 미디어 파일이 포함되어 있습니다."
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:188
+#: packages/admin/src/components/settings/SocialSettings.tsx:187
 msgid "Your YouTube channel ID or handle"
 msgstr "YouTube 채널 ID 또는 핸들"
 
-#: packages/admin/src/components/settings/SocialSettings.tsx:185
+#: packages/admin/src/components/settings/SocialSettings.tsx:184
 msgid "YouTube"
 msgstr "YouTube"
 
