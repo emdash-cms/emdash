@@ -14,7 +14,7 @@
  * that applies, as for Workers.
  */
 
-import { isLoopbackHost } from "./address.js";
+import { isLoopbackHost, stripTrailingDots } from "./address.js";
 import {
 	createFetchHostTransport,
 	type FetchPassthroughInit,
@@ -30,7 +30,7 @@ import {
 	resolveAndValidateExternalUrlTarget,
 	type ResolvedExternalUrlTarget,
 	SsrfError,
-	validateExternalUrl,
+	validateProxiedUrl,
 } from "./validate.js";
 
 /** Any public internet host. Non-public addresses and names are refused. */
@@ -75,12 +75,6 @@ export function configuredOrigin(...urls: Array<string | URL>): ConfiguredOrigin
 /** Allow URLs an operator-configured rule accepts, such as image remote patterns. */
 export function configuredUrls(allows: (url: URL) => boolean): ConfiguredOriginPolicy {
 	return { kind: "configured-origin", allows };
-}
-
-function stripTrailingDots(value: string): string {
-	let end = value.length;
-	while (end > 0 && value.charCodeAt(end - 1) === 46) end--;
-	return end === value.length ? value : value.slice(0, end);
 }
 
 /**
@@ -185,10 +179,9 @@ async function approveHop(
 	if (policy.devLoopback && isDevServer() && isLoopbackHost(parsed.hostname)) {
 		return { url: parsed, addresses: null };
 	}
-	// Through a proxy the system resolver's answer says nothing about where the
-	// proxy connects, so only the name itself is checked.
+	// Through a proxy the connection is not bound to the checked addresses.
 	if (options.proxied && policy.dns === "system" && !options.resolver) {
-		return { url: validateExternalUrl(parsed), addresses: null };
+		return { url: await validateProxiedUrl(parsed, { dns: policy.dns }), addresses: null };
 	}
 	const target = await resolveAndValidateExternalUrlTarget(parsed, {
 		resolver: options.resolver,
@@ -243,20 +236,27 @@ async function dispatchHop(hop: ApprovedHop, request: HopRequest): Promise<Respo
 	return result.response;
 }
 
-function readOrAbort(
-	reader: ReadableStreamDefaultReader<Uint8Array>,
-	signal: AbortSignal | undefined,
-): Promise<ReadableStreamReadResult<Uint8Array>> {
-	if (!signal) return reader.read();
+/** Settle with `work`, or reject with the signal's reason as soon as it aborts. */
+function untilAborted<T>(
+	work: () => Promise<T>,
+	signal: AbortSignal | null | undefined,
+): Promise<T> {
+	if (!signal) return work();
 	if (signal.aborted) return Promise.reject(signal.reason);
 	return new Promise((resolve, reject) => {
 		const onAbort = () => reject(signal.reason);
 		signal.addEventListener("abort", onAbort, { once: true });
-		reader
-			.read()
+		work()
 			.then(resolve, reject)
 			.finally(() => signal.removeEventListener("abort", onAbort));
 	});
+}
+
+function readOrAbort(
+	reader: ReadableStreamDefaultReader<Uint8Array>,
+	signal: AbortSignal | undefined,
+): Promise<ReadableStreamReadResult<Uint8Array>> {
+	return untilAborted(() => reader.read(), signal);
 }
 
 /**
@@ -394,7 +394,11 @@ export async function hostFetch(
 	let headers = initialHeaders;
 	let body = initialBody;
 	if (redirect === "follow" && body instanceof ReadableStream) {
-		body = new Uint8Array(await new Response(body).arrayBuffer());
+		const stream = body;
+		body = await untilAborted(
+			async () => new Uint8Array(await new Response(stream).arrayBuffer()),
+			signal,
+		);
 	}
 	const request: HopRequest = {
 		method,
@@ -408,13 +412,11 @@ export async function hostFetch(
 	};
 
 	for (let hop = 0; ; hop++) {
-		signal?.throwIfAborted();
-		const approved = await approveHop(url, policy, {
-			httpsOnly,
-			resolver,
-			redirected: hop > 0,
-			proxied,
-		});
+		const hopUrl = url;
+		const approved = await untilAborted(
+			() => approveHop(hopUrl, policy, { httpsOnly, resolver, redirected: hop > 0, proxied }),
+			signal,
+		);
 		const response = await dispatchHop(approved, { ...request, method, headers, body });
 
 		const location = REDIRECT_STATUSES.has(response.status)
@@ -493,10 +495,14 @@ export function createGuardedFetch(
 		let options: HostFetchOptions;
 		if (input instanceof Request) {
 			url = input.url;
+			const bufferSignal = deadlineSignal(
+				defaults.timeoutMs === undefined ? DEFAULT_TIMEOUT_MS : defaults.timeoutMs,
+				init?.signal ?? input.signal,
+			);
 			options = {
 				method: input.method,
 				headers: input.headers,
-				body: input.body ? await input.arrayBuffer() : undefined,
+				body: input.body ? await untilAborted(() => input.arrayBuffer(), bufferSignal) : undefined,
 				redirect: input.redirect,
 				signal: input.signal,
 			};

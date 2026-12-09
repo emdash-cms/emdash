@@ -403,7 +403,7 @@ describe("hostFetch over the Node transport", () => {
 
 	it("follows a redirect and validates the new host", async () => {
 		const { port } = await serve((req, res) => {
-			if (req.headers.host?.startsWith("a.example.com")) {
+			if (req.headers.host === `a.example.com:${port}`) {
 				res.writeHead(302, { Location: `http://b.example.com:${port}/done` }).end();
 			} else {
 				res.end(`at ${req.headers.host}`);

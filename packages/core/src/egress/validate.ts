@@ -214,6 +214,36 @@ export function isValidatedTarget(target: ResolvedExternalUrlTarget): boolean {
 }
 
 /**
+ * Validate a URL that a forward proxy will connect to. Every address the
+ * hostname resolves to here must be public. A name that does not resolve here
+ * passes, because the proxy may resolve names this host cannot.
+ */
+export async function validateProxiedUrl(
+	url: string | URL,
+	options?: { resolver?: DnsResolver; dns?: DnsSource },
+): Promise<URL> {
+	const parsed = validateExternalUrl(url);
+	const hostname = parsed.hostname.replace(IPV6_BRACKET_PATTERN, "");
+	if (isIpLiteral(hostname)) return parsed;
+
+	let addresses: string[];
+	try {
+		addresses = await selectResolver(options)(hostname);
+	} catch {
+		return parsed;
+	}
+	for (const ip of addresses) {
+		if (!isIpLiteral(ip)) {
+			throw new SsrfError("Hostname resolver returned a non-IP address");
+		}
+		if (classifyHost(ip) !== "public-address") {
+			throw new SsrfError("Hostname resolves to a non-public IP address");
+		}
+	}
+	return parsed;
+}
+
+/**
  * Validate a URL and return the public addresses approved for the
  * connection. Every address the hostname resolves to must be public.
  *

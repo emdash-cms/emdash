@@ -5,7 +5,6 @@
 
 const IPV4_PART_PATTERN = /^(?:0|[1-9]\d{0,2})$/;
 const IPV6_PART_PATTERN = /^[0-9a-f]{1,4}$/i;
-const TRAILING_DOT_PATTERN = /\.+$/;
 
 interface Ipv4Range {
 	start: number;
@@ -217,18 +216,24 @@ export type HostClass =
 	| "wildcard-dns"
 	| "hostname";
 
+export function stripTrailingDots(value: string): string {
+	let end = value.length;
+	while (end > 0 && value.charCodeAt(end - 1) === 46) end--;
+	return end === value.length ? value : value.slice(0, end);
+}
+
 /**
  * Normalize a hostname the way a URL does: lowercase, IDNA mapping (fullwidth
  * letters), and the shorthand IPv4 forms `127.1`, `0x7f000001` and
  * `2130706433`. Null when it is not a valid URL host.
  */
 function canonicalHostname(host: string): string | null {
-	let normalized = host.toLowerCase().replace(TRAILING_DOT_PATTERN, "");
+	let normalized = stripTrailingDots(host.toLowerCase());
 	if (normalized.startsWith("[") && normalized.endsWith("]")) normalized = normalized.slice(1, -1);
 	if (normalized.includes(":")) return normalized;
 	if (normalized === "") return null;
 	try {
-		return new URL(`http://${normalized}/`).hostname.replace(TRAILING_DOT_PATTERN, "");
+		return stripTrailingDots(new URL(`http://${normalized}/`).hostname);
 	} catch {
 		return null;
 	}

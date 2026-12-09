@@ -560,13 +560,22 @@ describe("hostFetch through a forward proxy", () => {
 		expect(configuredFetch).not.toHaveBeenCalled();
 	});
 
-	it("checks only the name where the system resolver would answer", async () => {
+	it.each([
+		["https://example.com/", null],
+		["https://unresolved.example/", null],
+		["https://rebind.example/", "non-public IP address"],
+		["https://mixed.example/", "non-public IP address"],
+		["http://localhost/", "internal hosts"],
+		["http://10.0.0.1/", "non-public IP addresses"],
+	])("checks %s with the system resolver policy", async (url, refused) => {
 		const policy = publicHosts({ dns: "system" });
-		const response = await hostFetch("https://example.com/", policy);
-		expect(response.ok).toBe(true);
-		expect(resolver).not.toHaveBeenCalled();
-		await expect(hostFetch("http://localhost/", policy)).rejects.toThrow("internal hosts");
-		await expect(hostFetch("http://10.0.0.1/", policy)).rejects.toThrow("non-public IP addresses");
+		if (refused === null) {
+			expect((await hostFetch(url, policy)).ok).toBe(true);
+			expect(configuredFetch).toHaveBeenCalledOnce();
+		} else {
+			await expect(hostFetch(url, policy)).rejects.toThrow(refused);
+			expect(configuredFetch).not.toHaveBeenCalled();
+		}
 	});
 
 	it("does not treat Node's default dispatcher as a proxy", async () => {
@@ -627,5 +636,54 @@ describe("createGuardedFetch", () => {
 		const guarded = createGuardedFetch(PUBLIC_HOSTS, { transport });
 		const response = await guarded("https://example.com/", { redirect: "manual" });
 		expect(response.status).toBe(302);
+	});
+});
+
+describe("hostFetch deadline before dispatch", () => {
+	const never = () => new Promise<never>(() => undefined);
+	const endlessBody = () => new ReadableStream<Uint8Array>({ pull: never });
+
+	it.each([
+		{
+			name: "a resolver that never answers, on timeout",
+			run: () => {
+				setDefaultDnsResolver(never);
+				return hostFetch("https://slow.example/", PUBLIC_HOSTS, { timeoutMs: 20 });
+			},
+		},
+		{
+			name: "a resolver that never answers, on caller abort",
+			run: () => {
+				setDefaultDnsResolver(never);
+				return hostFetch("https://slow.example/", PUBLIC_HOSTS, {
+					timeoutMs: null,
+					signal: AbortSignal.timeout(20),
+				});
+			},
+		},
+		{
+			name: "a request body that never ends",
+			run: () =>
+				hostFetch("https://example.com/", PUBLIC_HOSTS, {
+					method: "POST",
+					body: endlessBody(),
+					timeoutMs: 20,
+				}),
+		},
+		{
+			name: "a guarded Request whose body never ends",
+			run: () =>
+				createGuardedFetch(PUBLIC_HOSTS, { timeoutMs: 20 })(
+					new Request("https://example.com/", {
+						method: "POST",
+						body: endlessBody(),
+						// @ts-expect-error -- duplex is required for stream bodies in Node.js
+						duplex: "half",
+					}),
+				),
+		},
+	])("rejects with $name", async ({ run }) => {
+		await expect(run()).rejects.toThrow(/timed out|aborted/i);
+		expect(configuredFetch).not.toHaveBeenCalled();
 	});
 });
