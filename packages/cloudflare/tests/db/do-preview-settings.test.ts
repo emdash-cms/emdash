@@ -42,7 +42,8 @@ async function renderTitle(sessionToken: string) {
 	const context = {
 		url: new URL("https://preview.test/"),
 		cookies: {
-			get: (name: string) => (name === "emdash_preview" ? { value: sessionToken } : undefined),
+			get: (name: string) =>
+				name === "__Host-emdash_preview" ? { value: sessionToken } : undefined,
 			set: () => undefined,
 			delete: () => undefined,
 		},

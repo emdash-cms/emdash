@@ -124,4 +124,36 @@ describe("session cookie carried over to its __Host- name", () => {
 		});
 		expect(set.get("astro-session")?.attributes.expires).toBeDefined();
 	});
+
+	it("keeps a page out of the route cache when it moves a stale session cookie", async () => {
+		const request = new Request("https://example.com/", {
+			headers: {
+				cookie: cookieHeader({ "astro-session": "6fa459ea-ee8a-4ca4-894e-db77e160355e" }),
+			},
+		});
+		const cookies = await createAstroCookies(request);
+		const session = await createAstroSession({
+			cookies,
+			cookie: { name: "__Host-astro-session", secure: true },
+			storage: new Map(),
+		});
+		const cache = { enabled: true, options: {}, set: vi.fn() };
+
+		await onRequest(
+			{
+				request,
+				url: new URL(request.url),
+				cookies,
+				locals: {},
+				redirect: vi.fn(),
+				isPrerendered: false,
+				session,
+				cache,
+			} as never,
+			async () => new Response("ok"),
+		);
+
+		expect(parseSetCookies(cookies.headers()).has("__Host-astro-session")).toBe(true);
+		expect(cache.set).toHaveBeenLastCalledWith(false);
+	});
 });

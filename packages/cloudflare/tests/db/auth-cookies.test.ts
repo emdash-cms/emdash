@@ -1,6 +1,6 @@
 /**
- * The preview and playground cookies are `__Host-` prefixed on HTTPS, and a
- * browser holding them under their old, unprefixed names keeps its session.
+ * The preview and playground cookies are `__Host-` prefixed on HTTPS, and on
+ * HTTPS only the prefixed names are read.
  */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -106,29 +106,35 @@ describe("preview cookies", () => {
 		}
 	});
 
-	it("keeps a preview session held under the old cookie name", async () => {
+	it("on HTTPS uses a preview session under its __Host- name only", async () => {
 		const opened = usePreviewSessions();
 
-		const { response } = await runPreview("https://preview.test/", { emdash_preview: "token-1" });
+		const { response } = await runPreview("https://preview.test/", {
+			"__Host-emdash_preview": "token-1",
+		});
 
 		expect(await response.text()).toContain("page");
 		expect(opened).toEqual(["token-1"]);
-		expect((await runPreview("https://preview.test/", {})).response.status).toBe(400);
+		const old = await runPreview("https://preview.test/", { emdash_preview: "token-2" });
+		expect(old.response.status).toBe(400);
+		expect(opened).toEqual(["token-1"]);
 	});
 
-	it("reloads from signed params held under the old cookie name", async () => {
+	it("on HTTPS reloads from signed params under their __Host- name only", async () => {
 		usePreviewSessions();
 		const params = encodeURIComponent("https://site.test\n123\nabc");
 
 		const { response } = await runPreview("https://preview.test/_preview/reload", {
-			emdash_preview_params: params,
+			"__Host-emdash_preview_params": params,
 		});
 
 		expect(response.headers.get("Location")).toBe(
 			"/?source=https%3A%2F%2Fsite.test&exp=123&sig=abc",
 		);
-		const fresh = await runPreview("https://preview.test/_preview/reload", {});
-		expect(fresh.response.headers.get("Location")).toBe("/");
+		const old = await runPreview("https://preview.test/_preview/reload", {
+			emdash_preview_params: params,
+		});
+		expect(old.response.headers.get("Location")).toBe("/");
 	});
 });
 
@@ -140,12 +146,16 @@ describe("playground cookie", () => {
 		expect(set.get("__Host-emdash_playground")?.options).toMatchObject(HOST_ATTRIBUTES);
 	});
 
-	it("keeps a playground session held under the old cookie name", async () => {
-		const { set } = await runPlayground("https://playground.test/playground", {
+	it("on HTTPS keeps a playground session under its __Host- name only", async () => {
+		const kept = await runPlayground("https://playground.test/playground", {
+			"__Host-emdash_playground": "token-1",
+		});
+		expect([...kept.set.keys()]).toEqual([]);
+
+		const old = await runPlayground("https://playground.test/playground", {
 			emdash_playground: "token-1",
 		});
-
-		expect([...set.keys()]).toEqual([]);
+		expect(old.set.get("__Host-emdash_playground")?.value).not.toBe("token-1");
 	});
 
 	it("keeps the unprefixed name over HTTP", async () => {

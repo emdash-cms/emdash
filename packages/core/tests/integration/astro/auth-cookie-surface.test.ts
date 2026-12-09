@@ -1,7 +1,8 @@
 /**
  * Every auth-bearing cookie a core route sets is `__Host-` prefixed on HTTPS,
- * and the route that reads it still accepts a browser holding it under its
- * old, unprefixed name.
+ * and on HTTPS the route that reads it accepts only the prefixed name: a
+ * browser holding the old, unprefixed name gets the route's usual answer for
+ * a missing cookie, which asks it to start again.
  */
 
 import { Role } from "@emdash-cms/auth";
@@ -253,11 +254,15 @@ describe("auth cookies set by core routes", () => {
 		expect(issued.set?.attributes.httponly).toBe(surface.httpOnly ? true : undefined);
 	});
 
-	it.each(SURFACES)("accepts the $name cookie under its old name only", async (surface) => {
-		if (surface.name === "OAuth state") await signInMember();
-		const issued = await surface.issue(db);
+	it.each(SURFACES)(
+		"on HTTPS accepts the $name cookie under its __Host- name only",
+		async (surface) => {
+			if (surface.name === "OAuth state") await signInMember();
+			const issued = await surface.issue(db);
 
-		expect(await issued.accepts({})).toBe(false);
-		expect(await issued.accepts({ [issued.name]: issued.value })).toBe(true);
-	});
+			expect(await issued.accepts({})).toBe(false);
+			expect(await issued.accepts({ [issued.name]: issued.value })).toBe(false);
+			expect(await issued.accepts({ [`__Host-${issued.name}`]: issued.value })).toBe(true);
+		},
+	);
 });

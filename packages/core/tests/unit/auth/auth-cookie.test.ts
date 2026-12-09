@@ -27,7 +27,7 @@ async function jar(cookies: Record<string, string> = {}) {
 describe("getAuthCookie", () => {
 	it.each([
 		["HTTPS", true, "new name only", { "__Host-emdash_test": "new" }, "new"],
-		["HTTPS", true, "old name only", { emdash_test: "old" }, "old"],
+		["HTTPS", true, "old name only", { emdash_test: "old" }, undefined],
 		["HTTPS", true, "both names", { "__Host-emdash_test": "new", emdash_test: "old" }, "new"],
 		["HTTPS", true, "neither name", {}, undefined],
 		["HTTP", false, "new name only", { "__Host-emdash_test": "new" }, "new"],
@@ -85,6 +85,16 @@ describe("deleteAuthCookie", () => {
 		expect(set.get("emdash_test")?.attributes).toMatchObject({ path: "/_emdash/" });
 		for (const cookie of set.values()) expect(cookie.attributes.expires).toBeDefined();
 		expect(getAuthCookie(cookies, COOKIE, true)).toBeUndefined();
+	});
+
+	it("clears a name that already has the __Host- prefix with Secure", async () => {
+		const prefixed: AuthCookie = { name: "__Host-custom", sameSite: "lax" };
+		const cookies = await jar({ "__Host-custom": "session" });
+		deleteAuthCookie(cookies, prefixed);
+
+		const set = parseSetCookies(cookies.headers());
+		expect([...set.keys()]).toEqual(["__Host-custom"]);
+		expect(set.get("__Host-custom")?.attributes).toMatchObject({ path: "/", secure: true });
 	});
 });
 

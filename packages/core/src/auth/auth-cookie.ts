@@ -1,7 +1,7 @@
 /**
  * Cookies that carry or stand for authentication: a sign-in flow's state or
  * nonce, a preview or playground grant, or stored credentials. The Astro
- * session cookie follows the same naming, see `sessionCookieUpdate()`.
+ * session cookie follows the same naming, see `hostSessionCookieSettings()`.
  *
  * On HTTPS each one is named with the `__Host-` prefix, which browsers accept
  * only with `Secure`, `Path=/` and no `Domain`, so a sibling subdomain or a
@@ -60,9 +60,10 @@ export function setAuthCookie(
 }
 
 /**
- * The cookie's value, preferring the `__Host-` name. Over HTTP the prefixed
- * name is still read first, because a browser on HTTPS behind a proxy that
- * the server sees as HTTP can set it from a client script.
+ * The cookie's value. On HTTPS only the `__Host-` name counts: a sibling
+ * subdomain can set the unprefixed name. Over HTTP the prefixed name is still
+ * read first, because a browser on HTTPS behind a proxy that the server sees
+ * as HTTP can set it from a client script.
  */
 export function getAuthCookie(
 	cookies: CookieJar,
@@ -70,30 +71,23 @@ export function getAuthCookie(
 	secure: boolean,
 ): string | undefined {
 	const prefixed = cookies.get(withHostPrefix(cookie.name))?.value;
-	if (prefixed) return prefixed;
-	if (secure) return readUnprefixedFallback(cookies, cookie);
+	if (prefixed || secure) return prefixed || undefined;
 	return cookies.get(cookie.name)?.value || undefined;
 }
 
 /** Clears both names, whichever the browser holds. */
 export function deleteAuthCookie(cookies: CookieJar, cookie: AuthCookie): void {
-	const httpOnly = cookie.httpOnly ?? true;
-	cookies.delete(withHostPrefix(cookie.name), {
+	const prefixed = withHostPrefix(cookie.name);
+	cookies.delete(prefixed, {
 		path: "/",
 		secure: true,
-		httpOnly,
+		httpOnly: cookie.httpOnly ?? true,
 		sameSite: cookie.sameSite,
 	});
+	// Astro keeps one outgoing cookie per name, so a second delete of the same
+	// name would replace the Secure one, which browsers need for `__Host-`.
+	if (prefixed === cookie.name) return;
 	cookies.delete(cookie.name, { path: cookie.unprefixedPath ?? "/" });
-}
-
-/**
- * Reads a cookie that a browser on HTTPS still holds under its unprefixed
- * name. Delete this function after one release, along with
- * `adoptUnprefixedSessionCookie()`; HTTPS reads then use the `__Host-` name only.
- */
-function readUnprefixedFallback(cookies: CookieJar, cookie: AuthCookie): string | undefined {
-	return cookies.get(cookie.name)?.value || undefined;
 }
 
 export const DEFAULT_SESSION_COOKIE = "astro-session";
@@ -173,7 +167,7 @@ export function resolveSessionCookie(
  * Astro's session layer finds it. Astro reads cookies set earlier in the same
  * request, so no session lookup is added. Returns the id it moved.
  *
- * Delete this function after one release, along with `readUnprefixedFallback()`.
+ * Delete this function after one release.
  */
 export function adoptUnprefixedSessionCookie(
 	cookies: CookieJar,

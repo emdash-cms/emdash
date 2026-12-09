@@ -16,7 +16,7 @@ async function callback(query: string, stateCookie?: string, role: number = Role
 		locals: { user: { id: "user-1", role } },
 		cookies: {
 			get: (name: string) =>
-				name === STATE_COOKIE && stateCookie ? { value: stateCookie } : undefined,
+				name === `__Host-${STATE_COOKIE}` && stateCookie ? { value: stateCookie } : undefined,
 			set: (name: string) => set.push(name),
 			delete: (name: string) => deleted.push(name),
 		},

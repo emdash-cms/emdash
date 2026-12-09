@@ -761,12 +761,20 @@ const UNSHARED_CACHE_CONTROL_RE = /\b(?:private|no-store)\b/i;
  * missing source, a failed or refused transform) are not cached either,
  * whichever endpoint serves the route.
  *
+ * A response that moved the session cookie to its `__Host-` name sets that
+ * visitor's session id, so a cached copy would hand it to everyone.
+ *
  * Must run after next(): the route and its layout call `cache.set()` while
  * rendering, which turns caching back on.
  */
-function keepUnsharedResponsesOutOfRouteCache(context: APIContext, response: Response): void {
+function keepUnsharedResponsesOutOfRouteCache(
+	context: APIContext,
+	response: Response,
+	setsSessionCookie: boolean,
+): void {
 	if (!context.cache?.enabled) return;
 	if (
+		setsSessionCookie ||
 		context.locals.user ||
 		response.status === 304 ||
 		(response.status !== 200 && isImageRouteRequest(context)) ||
@@ -885,16 +893,17 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	const metrics = createRequestMetrics(performance.now());
 
+	const adoptedSessionId = context.isPrerendered
+		? undefined
+		: adoptUnprefixedSessionCookie(
+				cookies,
+				sessionCookieName(),
+				virtualConfig?.sessionCookieCarryOver,
+			);
+
 	const run = async (): Promise<Response> => {
 		const config = getConfig();
 		const migrationMode = config ? resolveConfiguredMigrationMode(config) : "auto";
-		const adoptedSessionId = context.isPrerendered
-			? undefined
-			: adoptUnprefixedSessionCookie(
-					cookies,
-					sessionCookieName(),
-					virtualConfig?.sessionCookieCarryOver,
-				);
 		const pageSignals = getPublicPageSignals(context);
 		const {
 			publicPath,
@@ -1449,7 +1458,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			run,
 		);
 		applyBuildValidator(context);
-		keepUnsharedResponsesOutOfRouteCache(context, response);
+		keepUnsharedResponsesOutOfRouteCache(context, response, adoptedSessionId !== undefined);
 		return response;
 	} finally {
 		// Streamed responses defer the flush to stream end (see
