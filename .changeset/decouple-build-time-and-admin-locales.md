@@ -2,4 +2,4 @@
 "emdash": patch
 ---
 
-Reduces server chunk hash churn across identical Astro rebuilds and keeps admin locale UI and translation catalog modules out of the Cloudflare Worker startup bundle by loading visual editing toolbar translations on demand when the toolbar is injected.
+Reduces server chunk hash churn across unchanged Astro rebuilds, keeps admin locale UI and server translation modules off the Cloudflare Worker startup path, and loads visual editing toolbar translations on demand in request middleware only when inserting a new server toolbar.

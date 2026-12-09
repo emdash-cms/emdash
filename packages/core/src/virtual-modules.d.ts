@@ -225,9 +225,9 @@ declare module "virtual:emdash/build" {
 declare module "virtual:emdash/build-time" {
 	/**
 	 * Epoch milliseconds at which this build's virtual modules were generated.
-	 * Folded into the route cache validator so a code-only deploy, which
-	 * renames `/_astro/*` without touching content, still invalidates HTML a
-	 * browser cached from an earlier deployment.
+	 * Folded into the cache validator for on-demand routes that already have a
+	 * content validator, so a forward code-only deploy that renames `/_astro/*`
+	 * stops answering conditional requests with 304 for stale cached HTML.
 	 */
 	export const buildTime: number;
 }

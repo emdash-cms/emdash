@@ -468,14 +468,15 @@ describe("toolbar label module loading", () => {
 			expect(await jsonRes.text()).toBe(jsonBody);
 			expect(serverLocalesLoaded).toBe(false);
 
+			const fragmentHtml = "<div>fragment without body</div>";
 			const fragmentRes = await onRequest(
 				buildContext({ user: EDITOR }),
 				async () =>
-					new Response("<div>fragment without body</div>", {
+					new Response(fragmentHtml, {
 						headers: { "content-type": "text/html" },
 					}),
 			);
-			expect(await fragmentRes.text()).not.toContain("emdash-toolbar");
+			expect(await fragmentRes.text()).toBe(fragmentHtml);
 			expect(serverLocalesLoaded).toBe(false);
 
 			const alreadyMarkedHtml =
@@ -490,8 +491,7 @@ describe("toolbar label module loading", () => {
 						headers: { "content-type": "text/html" },
 					}),
 			);
-			const markedBody = await markedRes.text();
-			expect(markedBody.match(/id="emdash-toolbar"/g)).toHaveLength(1);
+			expect(await markedRes.text()).toBe(alreadyMarkedHtml);
 			expect(markedRes.headers.get("Cache-Control")).toBe("private, no-store");
 			expect(markedCacheSet).toHaveBeenCalledWith(false);
 			expect(serverLocalesLoaded).toBe(false);
@@ -511,7 +511,7 @@ describe("toolbar label module loading", () => {
 						headers: { "content-type": "text/html" },
 					}),
 			);
-			expect((await secondMarkedRes.text()).match(/id="emdash-toolbar"/g)).toHaveLength(1);
+			expect(await secondMarkedRes.text()).toBe(alreadyMarkedHtml);
 			expect(loadLabels).toHaveBeenCalledTimes(1);
 		} finally {
 			vi.doUnmock("@emdash-cms/admin/locales/server");
