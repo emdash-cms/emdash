@@ -193,6 +193,7 @@
 				"**/cli/**/*.ts",
 				"**/client/**/*.ts",
 				"packages/core/src/components/*.tsx",
+				"packages/core/src/egress/**/*.ts",
 				"packages/core/src/registry/**/*.ts",
 				"**/*.test.ts",
 				"**/tests/**/*.ts"
