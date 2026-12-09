@@ -57,6 +57,7 @@ export async function createAuthorizationUrl(
 	const state = generateState();
 	const nonce = provider.verifyIdToken ? generateState() : undefined;
 	const redirectUri = new URL(
+		// oxlint-disable-next-line emdash/no-raw-url-path -- this package cannot import the path encoder
 		`/_emdash/api/auth/oauth/${providerName}/callback`,
 		config.baseUrl,
 	).toString();

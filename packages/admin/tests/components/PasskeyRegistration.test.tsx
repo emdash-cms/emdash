@@ -22,7 +22,7 @@ vi.mock("../../src/lib/api/client", async () => {
 	const actual = await vi.importActual("../../src/lib/api/client");
 	return {
 		...actual,
-		apiFetch: (...args: unknown[]) => mockApiFetch(...args),
+		publicApiFetch: (...args: unknown[]) => mockApiFetch(...args),
 	};
 });
 

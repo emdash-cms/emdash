@@ -38,6 +38,10 @@
       "types": "./dist/slugify.d.ts",
       "default": "./dist/slugify.js"
     },
+    "./api-path": {
+      "types": "./dist/api-path.d.ts",
+      "default": "./dist/api-path.js"
+    },
     "./portable-text-table": {
       "types": "./dist/portable-text-table.d.ts",
       "default": "./dist/portable-text-table.js"

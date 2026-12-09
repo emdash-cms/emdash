@@ -1,3 +1,4 @@
+import { upstreamPath } from "emdash/internal/api-path";
 import type {
 	CompiledQuery,
 	DatabaseConnection,
@@ -239,7 +240,9 @@ class D1RestTransport {
 
 		try {
 			const response = await this.#config.fetch(
-				`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(this.#config.accountId)}/d1/database/${encodeURIComponent(this.#config.databaseId)}/query`,
+				String(
+					upstreamPath`https://api.cloudflare.com/client/v4/accounts/${this.#config.accountId}/d1/database/${this.#config.databaseId}/query`,
+				),
 				{
 					method: "POST",
 					headers: {
