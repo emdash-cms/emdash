@@ -5,10 +5,11 @@
  */
 
 // Base client and shared types
+export { apiPath, pathSegments, withQuery, type ApiPath } from "../../api-path.js";
 export {
 	API_BASE,
 	ApiResponseError,
-	apiFetch,
+	publicApiFetch as apiFetch,
 	isListConflict,
 	isTerminalRequestError,
 	parseApiResponse,

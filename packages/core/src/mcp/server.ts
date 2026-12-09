@@ -9,9 +9,9 @@
  * The handlers instance is passed per-request via authInfo on the transport.
  */
 
-import { blockText, locateQuote } from "@emdash-cms/admin/internal/editorial-anchors";
 import type { Permission, RoleLevel } from "@emdash-cms/auth";
 import { canActOnOwn, hasPermission, Permissions, Role } from "@emdash-cms/auth";
+import { blockText, locateQuote } from "@emdash-cms/internal-utils/editorial-anchors";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { APIContext } from "astro";
 import { z } from "zod";
@@ -1786,7 +1786,12 @@ export function createMcpServer(
 		},
 		async (args, extra) => {
 			requireScope(extra, "content:write");
-			requireRole(extra, Role.ADMIN);
+			if (!hasPermission({ role: getExtra(extra).userRole }, "content:delete_permanent")) {
+				throw new EmDashAuthError(
+					"Insufficient permissions for this operation",
+					"INSUFFICIENT_PERMISSIONS",
+				);
+			}
 			const ec = getEmDash(extra);
 			const result = await ec.handleContentEmptyTrash(args.collection, { locale: args.locale });
 			if (!result.success) return unwrap(result);

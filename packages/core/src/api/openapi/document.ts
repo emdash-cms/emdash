@@ -4004,8 +4004,9 @@ export function generateOpenApiDocument(
 				session: {
 					type: "apiKey",
 					in: "cookie",
-					name: "emdash_session",
-					description: "Session cookie set by the auth endpoints",
+					name: "__Host-astro-session",
+					description:
+						"Astro session cookie set by the auth endpoints. Named `astro-session` under `astro dev`, or by the site's `session.cookie` setting.",
 				},
 				bearer: {
 					type: "http",

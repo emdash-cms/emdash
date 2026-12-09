@@ -122,6 +122,25 @@ describe("verifyPackageReleaseRecords", () => {
 		expect(await verify(override)).toMatchObject({ success: false, code });
 	});
 
+	it.each([
+		["category", { content: { read: {} }, filesystem: { read: {} } }],
+		["operation", { content: { read: {}, purge: {} } }],
+	])("rejects an unknown declared access %s", async (_name, declaredAccess) => {
+		const release = withDeclaredAccess(declaredAccess);
+		expect(await verify({ release })).toMatchObject({
+			success: false,
+			code: "RELEASE_EXTENSION_INVALID",
+		});
+	});
+
+	it("accepts unknown constraint keys inside a known operation", async () => {
+		const release = withDeclaredAccess({
+			content: { read: { collections: ["posts"] } },
+			network: { request: { allowedHosts: ["api.example.com"] } },
+		});
+		expect(await verify({ release })).toMatchObject({ success: true });
+	});
+
 	it("rejects malformed semver even when the rkey matches", async () => {
 		const release = cloneRelease();
 		release.version = "01.2.3";
@@ -417,6 +436,14 @@ function cloneRelease() {
 	return structuredClone(releaseFixture) as PackageRelease.Main & {
 		extensions: Record<string, { provenance?: ReleaseProvenance }>;
 	};
+}
+
+function withDeclaredAccess(declaredAccess: Record<string, unknown>) {
+	const release = cloneRelease();
+	Object.assign(release.extensions["com.emdashcms.experimental.package.releaseExtension"], {
+		declaredAccess,
+	});
+	return release;
 }
 
 function withProvenance() {

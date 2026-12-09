@@ -92,7 +92,7 @@ export type SandboxContentCreateCallback = (
 	},
 ) => Promise<ContentItem>;
 
-export type SandboxHttpFetchCallback = typeof fetch;
+export type SandboxHttpFetchCallback = typeof globalThis.fetch;
 
 /**
  * Options for creating a sandbox runner

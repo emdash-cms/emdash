@@ -245,10 +245,26 @@ describe("test plan", () => {
 		assert.deepEqual(plan.unit_packages, ["@emdash-cms/marketplace", "@emdash-cms/aggregator"]);
 	});
 
+	it("runs unit, smoke, admin browser, visual, and E2E lanes for internal-utils changes", () => {
+		const plan = createTestPlan(["packages/internal-utils/src/slugify.ts"]);
+
+		assert.equal(plan.unit, true);
+		assert.equal(plan.unit_mode, "full");
+		assert.equal(plan.smoke, true);
+		assert.equal(plan.browser, true);
+		assert.equal(plan.browser_admin, true);
+		assert.equal(plan.e2e_node, true);
+		assert.equal(plan.e2e_cloudflare, true);
+		assert.equal(plan.e2e_table, true);
+		assert.equal(plan.visual, true);
+		assert.equal(plan.preview, true);
+	});
+
 	it("runs core shards for packages consumed by core", () => {
 		for (const path of [
 			"packages/auth/src/index.ts",
 			"packages/blocks/src/index.ts",
+			"packages/internal-utils/src/slugify.ts",
 			"packages/plugin-cli/src/index.ts",
 			"packages/plugin-types/src/index.ts",
 			"packages/registry-moderation/src/index.ts",
@@ -295,6 +311,12 @@ describe("test plan", () => {
 		const unknown = createTestPlan([]).unit_packages.filter((name) => !names.has(name));
 
 		assert.deepEqual(unknown, []);
+	});
+
+	it("runs the Cloudflare package tests when the adapter changes", () => {
+		const plan = createTestPlan(["packages/cloudflare/src/image-endpoint.ts"]);
+
+		assert.ok(plan.unit_packages.includes("@emdash-cms/cloudflare"));
 	});
 
 	it("marks a union that selects every lane as full", () => {

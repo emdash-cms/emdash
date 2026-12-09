@@ -18,6 +18,8 @@ import virtualConfig from "virtual:emdash/config";
 import { GET as replacedGET, localImagesFromDisk } from "virtual:emdash/stock-image-endpoint";
 
 import { getConfiguredOrigin } from "../api/public-url.js";
+import { DEFAULT_MAX_UPLOAD_SIZE } from "../api/schemas/media.js";
+import { configuredUrls, hostFetch } from "../egress/host-fetch.js";
 import {
 	cacheMediaResponse,
 	canonicalTransformRedirect,
@@ -35,6 +37,7 @@ import {
 } from "../media/image-endpoint.js";
 import { INTERNAL_MEDIA_PREFIX } from "../media/normalize.js";
 import { acquireNetworkImageSlot, acquireTransformSlot } from "../media/transform-limiter.js";
+import { BodyTooLargeError, readBodyWithLimit } from "../utils/read-limited.js";
 
 export const prerender = false;
 
@@ -169,13 +172,13 @@ function parseHttpUrl(href: string): URL | null {
 const MEDIA_ROUTE_PATTERN = `${INTERNAL_MEDIA_PREFIX}**`;
 
 /**
- * Whether `image.domains` or `image.remotePatterns` allow fetching `url`. The
+ * Whether `image.domains` or `image.remotePatterns` allow fetching `remote`. The
  * host-agnostic media-route pattern EmDash adds lets Astro build transform
  * URLs for media it reads from storage; it never authorizes a fetch, and no
  * media route is fetched on any host.
  */
-function isAllowedRemote(url: URL): boolean {
-	if (!canDelegateImageHref(url.href, url.origin)) return false;
+function isAllowedRemote(remote: URL): boolean {
+	if (!canDelegateImageHref(remote.href, remote.origin)) return false;
 	const remotePatterns = (imageConfig.remotePatterns ?? []).filter(
 		(pattern: { protocol?: string; hostname?: string; port?: string; pathname?: string }) =>
 			!(
@@ -185,23 +188,27 @@ function isAllowedRemote(url: URL): boolean {
 				!pattern.port
 			),
 	);
-	return isRemoteAllowed(url.href, { domains: imageConfig.domains ?? [], remotePatterns });
+	return isRemoteAllowed(remote.href, { domains: imageConfig.domains ?? [], remotePatterns });
 }
 
 /**
  * Fetches an image without the request's headers. Every URL fetched, the
  * first and each redirect target, must pass `isAllowed`. `signal` bounds every
- * hop and the body read.
+ * hop and the body read; a body over `maxBytes` is abandoned.
  */
 async function fetchImage(
 	source: URL,
 	isAllowed: (url: URL) => boolean,
 	signal: AbortSignal,
+	maxBytes: number,
 ): Promise<Uint8Array | undefined> {
 	let current: URL | null = source;
 	for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
 		if (!current || !isAllowed(current)) return undefined;
-		const response: Response = await fetch(current, { redirect: "manual", signal });
+		const response: Response = await hostFetch(current, configuredUrls(isAllowed), {
+			redirect: "manual",
+			signal,
+		});
 		if (REDIRECT_STATUSES.has(response.status)) {
 			await response.body?.cancel().catch(() => undefined);
 			const location: string | null = response.headers.get("Location");
@@ -212,7 +219,12 @@ async function fetchImage(
 			await response.body?.cancel().catch(() => undefined);
 			return undefined;
 		}
-		return new Uint8Array(await response.arrayBuffer());
+		try {
+			return await readBodyWithLimit(response, maxBytes);
+		} catch (error) {
+			if (error instanceof BodyTooLargeError) return undefined;
+			throw error;
+		}
 	}
 	return undefined;
 }
@@ -236,6 +248,7 @@ async function networkGET(
 			source,
 			isAllowed,
 			AbortSignal.timeout(NETWORK_IMAGE_TIMEOUT_MS),
+			virtualConfig.maxUploadSize ?? DEFAULT_MAX_UPLOAD_SIZE,
 		);
 		if (!input) return notFoundResponse();
 		const { data, format } = await service.transform(input, transform, imageConfig, ctx.logger);
@@ -341,6 +354,7 @@ export const GET: APIRoute = async (ctx) => {
 	const storage = ctx.locals.emdash?.storage;
 
 	if (!key || !storage) {
+		// oxlint-disable-next-line emdash/no-request-origin -- request-local: an href on this request's own host is not delegated
 		if (!canDelegateImageHref(href, url.origin)) return notFoundResponse();
 		// Not EmDash media: bundled assets, allowed remote, `publicUrl` media.
 		return delegatedGET(ctx, url, href);
@@ -387,7 +401,7 @@ export const GET: APIRoute = async (ctx) => {
 			isNotModified(ctx.request, size, lastModified, suffix);
 
 		// Without sharp nothing is transformed, so the original is served without a slot.
-		const fallBackToOriginal = transform !== undefined && sharpMissing();
+		let fallBackToOriginal = transform !== undefined && sharpMissing();
 
 		// Revalidation needs no transform, so it is answered without a slot. A
 		// request whose validator is stale gives up its download before it waits:
@@ -409,7 +423,7 @@ export const GET: APIRoute = async (ctx) => {
 
 		if (transform && !fallBackToOriginal) {
 			release = await acquireTransformSlot();
-			if (!release) return busyResponse();
+			fallBackToOriginal = !release;
 		}
 
 		const source = await storage.download(key);

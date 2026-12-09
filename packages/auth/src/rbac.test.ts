@@ -20,6 +20,10 @@ describe("rbac", () => {
 			expect(hasPermission(undefined, "content:read")).toBe(false);
 		});
 
+		it("accepts a full actor literal", () => {
+			expect(hasPermission({ id: "u1", role: Role.AUTHOR }, "content:create")).toBe(true);
+		});
+
 		it("allows subscriber to read content", () => {
 			expect(hasPermission({ role: Role.SUBSCRIBER }, "content:read")).toBe(true);
 		});

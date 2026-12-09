@@ -5,8 +5,9 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
+import { apiPath, withQuery, type ApiPath } from "../../api-path.js";
 import type { RoomAccess } from "../../co-editing/types.js";
-import { API_BASE, apiFetch, parseApiResponse } from "./client.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse } from "./client.js";
 
 export interface RoomEntry {
 	collection: string;
@@ -108,9 +109,9 @@ function joinedOutcome(data: unknown): JoinOutcome {
 	}
 }
 
-function entryUrl(entry: RoomEntry, action: "room" | "revisions"): string {
-	const path = `${API_BASE}/content/${encodeURIComponent(entry.collection)}/${encodeURIComponent(entry.id)}/${action}`;
-	return entry.locale ? `${path}?locale=${encodeURIComponent(entry.locale)}` : path;
+function entryUrl(entry: RoomEntry, action: "room" | "revisions"): ApiPath {
+	const path = apiPath`${API_BASE_PATH}/content/${entry.collection}/${entry.id}/${action}`;
+	return entry.locale ? withQuery(path, { locale: entry.locale }) : path;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

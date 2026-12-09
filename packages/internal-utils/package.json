@@ -1,0 +1,74 @@
+{
+	"name": "@emdash-cms/internal-utils",
+	"version": "0.0.0",
+	"description": "Internal shared utilities for EmDash CMS packages",
+	"type": "module",
+	"sideEffects": false,
+	"files": ["dist"],
+	"exports": {
+		"./slugify": {
+			"types": "./dist/slugify.d.mts",
+			"default": "./dist/slugify.mjs"
+		},
+		"./slugify-identifier": {
+			"types": "./dist/slugify-identifier.d.mts",
+			"default": "./dist/slugify-identifier.mjs"
+		},
+		"./html-block": {
+			"types": "./dist/html-block.d.mts",
+			"default": "./dist/html-block.mjs"
+		},
+		"./portable-text-table": {
+			"types": "./dist/portable-text-table.d.mts",
+			"default": "./dist/portable-text-table.mjs"
+		},
+		"./video-block": {
+			"types": "./dist/video-block.d.mts",
+			"default": "./dist/video-block.mjs"
+		},
+		"./editorial-anchors": {
+			"types": "./dist/editorial-anchors.d.mts",
+			"default": "./dist/editorial-anchors.mjs"
+		},
+		"./portable-text-links": {
+			"types": "./dist/portable-text-links.d.mts",
+			"default": "./dist/portable-text-links.mjs"
+		},
+		"./co-editing-types": {
+			"types": "./dist/co-editing-types.d.mts",
+			"default": "./dist/co-editing-types.mjs"
+		},
+		"./json-values": {
+			"types": "./dist/json-values.d.mts",
+			"default": "./dist/json-values.mjs"
+		},
+		"./portable-text-marks": {
+			"types": "./dist/portable-text-marks.d.mts",
+			"default": "./dist/portable-text-marks.mjs"
+		}
+	},
+	"scripts": {
+		"build": "tsdown",
+		"dev": "tsdown --watch",
+		"prepublishOnly": "node --run build",
+		"check": "publint && attw --pack --ignore-rules=cjs-resolves-to-esm --ignore-rules=no-resolution",
+		"test": "vitest run",
+		"typecheck": "tsgo --noEmit"
+	},
+	"devDependencies": {
+		"@arethetypeswrong/cli": "catalog:",
+		"publint": "catalog:",
+		"tsdown": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/emdash-cms/emdash.git",
+		"directory": "packages/internal-utils"
+	},
+	"homepage": "https://github.com/emdash-cms/emdash",
+	"keywords": ["emdash", "cms", "internal"],
+	"author": "Matt Kane",
+	"license": "MIT"
+}

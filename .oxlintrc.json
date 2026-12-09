@@ -1,7 +1,7 @@
 {
 	"$schema": "./node_modules/oxlint/configuration_schema.json",
 	"plugins": ["typescript", "import", "unicorn", "promise"],
-	"jsPlugins": ["@e18e/eslint-plugin"],
+	"jsPlugins": ["@e18e/eslint-plugin", "./scripts/lint/emdash-plugin.mjs"],
 	"categories": {
 		"correctness": "error",
 		"suspicious": "warn",
@@ -68,6 +68,31 @@
 	"overrides": [
 		{
 			"files": [
+				"packages/core/src/**/*.{ts,tsx}",
+				"packages/cloudflare/src/**/*.{ts,tsx}",
+				"packages/workerd/src/**/*.{ts,tsx}",
+				"packages/admin/src/**/*.{ts,tsx}"
+			],
+			"rules": {
+				"emdash/no-raw-url-path": "error",
+				"emdash/no-api-path-cast": "error"
+			}
+		},
+		{
+			"files": ["packages/auth*/src/**/*.{ts,tsx}", "packages/plugins/*/src/**/*.{ts,tsx}"],
+			"rules": {
+				"emdash/no-raw-url-path": ["error", { "allowEncodeURIComponent": true }],
+				"emdash/no-api-path-cast": "error"
+			}
+		},
+		{
+			"files": ["packages/admin/src/**/*.{ts,tsx}"],
+			"rules": {
+				"emdash/admin-internal-fetch": "error"
+			}
+		},
+		{
+			"files": [
 				"**/*.test.ts",
 				"**/*.test.tsx",
 				"**/tests/**/*.ts",
@@ -78,7 +103,9 @@
 				"typescript/no-unsafe-type-assertion": "off",
 				"typescript/no-unnecessary-type-assertion": "off",
 				"unicorn/consistent-function-scoping": "off",
-				"e18e/prefer-static-regex": "off"
+				"e18e/prefer-static-regex": "off",
+				"emdash/no-raw-url-path": "off",
+				"emdash/no-api-path-cast": "off"
 			}
 		},
 		{
@@ -123,6 +150,257 @@
 			],
 			"rules": {
 				"typescript/no-unsafe-type-assertion": "off"
+			}
+		},
+		{
+			"files": ["packages/*/src/**/*.{ts,mts,tsx}", "packages/plugins/*/src/**/*.{ts,mts,tsx}"],
+			"excludeFiles": ["**/*.test.ts", "**/*.test.tsx"],
+			"rules": {
+				"emdash/no-role-comparison": "error"
+			}
+		},
+		{
+			// Server code reads incoming request bodies only through the bounded
+			// reader. Streaming exceptions are allow-listed in the rule.
+			"files": ["packages/*/src/**/*.{ts,mts,tsx}", "packages/plugins/*/src/**/*.{ts,mts,tsx}"],
+			"excludeFiles": [
+				"packages/admin/**",
+				"packages/blocks/**",
+				"packages/core/src/client/**",
+				"packages/plugin-test/**",
+				"packages/plugin-types/**",
+				"**/*.test.ts",
+				"**/*.test.tsx"
+			],
+			"rules": {
+				"emdash/no-direct-request-body": "error"
+			}
+		},
+		{
+			"files": [
+				"packages/core/src/**/*.ts",
+				"packages/core/src/**/*.astro",
+				"packages/cloudflare/src/**/*.ts",
+				"packages/auth/src/**/*.ts",
+				"packages/auth-atproto/src/**/*.ts"
+			],
+			"rules": {
+				"emdash/no-request-origin": "error"
+			}
+		},
+		{
+			"files": [
+				"**/cli/**/*.ts",
+				"**/client/**/*.ts",
+				"packages/core/src/components/*.tsx",
+				"packages/core/src/egress/**/*.ts",
+				"packages/core/src/registry/**/*.ts",
+				"**/*.test.ts",
+				"**/tests/**/*.ts"
+			],
+			"rules": {
+				"emdash/no-request-origin": "off"
+			}
+		},
+		{
+			// Server code reaches the network only through hostFetch
+			// (packages/core/src/egress), which applies the host policy,
+			// redirect, size, and time rules. Sibling packages import it from
+			// "emdash/internal/egress". Not caught: fetch reached through an alias
+			// (`const g = globalThis; g.fetch`) or `Reflect.get`, and libraries
+			// that call fetch themselves. `.tsx` files are admin UI and run in
+			// the browser.
+			"files": [
+				"packages/core/src/**/*.{ts,astro}",
+				"packages/cloudflare/src/**/*.{ts,astro}",
+				"packages/auth/src/**/*.{ts,astro}",
+				"packages/auth-atproto/src/**/*.{ts,astro}",
+				"packages/workerd/src/**/*.{ts,astro}",
+				"packages/plugins/*/src/**/*.{ts,astro}"
+			],
+			"rules": {
+				"no-restricted-globals": [
+					"error",
+					{
+						"name": "fetch",
+						"message": "Use hostFetch from the egress module (emdash/internal/egress) with a host policy."
+					}
+				],
+				"no-restricted-properties": [
+					"error",
+					{
+						"object": "globalThis",
+						"property": "fetch",
+						"message": "Use hostFetch from the egress module (emdash/internal/egress) with a host policy."
+					},
+					{
+						"object": "self",
+						"property": "fetch",
+						"message": "Use hostFetch from the egress module (emdash/internal/egress) with a host policy."
+					},
+					{
+						"object": "window",
+						"property": "fetch",
+						"message": "Use hostFetch from the egress module (emdash/internal/egress) with a host policy."
+					},
+					{
+						"object": "global",
+						"property": "fetch",
+						"message": "Use hostFetch from the egress module (emdash/internal/egress) with a host policy."
+					}
+				],
+				"no-restricted-imports": [
+					"error",
+					{
+						"paths": [
+							{
+								"name": "node:http",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "http",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "node:https",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "https",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "node:http2",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "http2",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "node:net",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "net",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "node:tls",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "tls",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "undici",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "cloudflare:sockets",
+								"allowTypeImports": true,
+								"message": "Use hostFetch from the egress module."
+							},
+							{
+								"name": "emdash/internal/egress/testing",
+								"message": "Test hooks replace the transport for the whole process."
+							},
+							{
+								"name": "emdash/internal/egress",
+								"importNames": ["markDevServer"],
+								"message": "Call only behind import.meta.env.DEV && devServer."
+							}
+						],
+						"patterns": [
+							{
+								"group": ["**/egress/testing.js"],
+								"message": "Test hooks replace the transport for the whole process."
+							},
+							{
+								"group": ["**/egress/transport.js", "**/egress/node-transport.js"],
+								"importNames": [
+									"setDefaultHostTransport",
+									"createFetchHostTransport",
+									"createNodeHostTransport"
+								],
+								"message": "Use hostFetch; a transport skips the host policy."
+							},
+							{
+								"group": ["**/egress/host-fetch.js"],
+								"importNames": ["fetchResolvedTarget"],
+								"message": "Use hostFetch with a host policy."
+							},
+							{
+								"group": ["**/egress/host-fetch.js"],
+								"importNames": ["markDevServer"],
+								"message": "Call only behind import.meta.env.DEV && devServer."
+							}
+						]
+					}
+				]
+			}
+		},
+		{
+			"files": [
+				// The egress module is the one place that calls the runtime's network APIs.
+				"packages/core/src/egress/**",
+				// Browser code: requests go from the visitor's browser, not the server.
+				"packages/core/src/visual-editing/**",
+				"packages/plugins/*/src/client/**",
+				// The EmDash client and CLI run on the user's machine against their own site.
+				"packages/core/src/client/**",
+				"packages/core/src/cli/**",
+				// Tests model the network by replacing fetch.
+				"**/tests/**",
+				"**/*.test.ts"
+			],
+			"rules": {
+				"no-restricted-globals": "off",
+				"no-restricted-properties": "off",
+				"no-restricted-imports": "off"
+			}
+		},
+		{
+			// Not yet on hostFetch. Remove an entry when its file moves over.
+			"files": [
+				// @emdash-cms/auth cannot import core (core depends on it). These call the
+				// sign-in provider's fixed token, userinfo, and GitHub email endpoints.
+				"packages/auth/src/oauth/consumer.ts",
+				"packages/auth/src/oauth/providers/github.ts",
+				// Calls the workerd child processes this runner started on 127.0.0.1, and
+				// a `typeof fetch` option type.
+				"packages/workerd/src/sandbox/runner.ts"
+			],
+			"rules": {
+				"no-restricted-globals": "off",
+				"no-restricted-properties": "off",
+				"no-restricted-imports": "off"
+			}
+		},
+		{
+			// Socket use that is not an outbound HTTP request.
+			"files": [
+				// SMTP to the operator's configured mail server.
+				"packages/core/src/plugins/email-smtp.ts",
+				// Accepts inbound WebSocket upgrades on the site's own server.
+				"packages/core/src/rooms/node/upgrades.ts",
+				// Calls the local dev server, which commonly has a self-signed certificate.
+				"packages/core/src/astro/integration/dev-scheduler-bridge.ts"
+			],
+			"rules": {
+				"no-restricted-imports": "off"
 			}
 		}
 	],

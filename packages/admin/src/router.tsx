@@ -46,7 +46,7 @@ import {
 	type EmptyTrashProgress,
 } from "./components/ContentList";
 import { ContentTypeEditor } from "./components/ContentTypeEditor";
-import { ContentTypeList } from "./components/ContentTypeList";
+import { ContentTypeList, contentTypePlaceholders } from "./components/ContentTypeList";
 import { Dashboard } from "./components/Dashboard";
 import { DeviceAuthorizePage } from "./components/DeviceAuthorizePage";
 import { EntryLockNotice } from "./components/EntryLockNotice";
@@ -86,7 +86,7 @@ import { Widgets } from "./components/Widgets";
 import { WordPressImport } from "./components/WordPressImport";
 import { useAdminBranding } from "./lib/admin-branding-context.js";
 import {
-	apiFetch,
+	apiPath,
 	parseApiResponse,
 	fetchManifest,
 	fetchContentList,
@@ -159,6 +159,7 @@ import {
 	type UserListItem,
 } from "./lib/api";
 import { useAdminLayout } from "./lib/api/admin-layout.js";
+import { apiFetch } from "./lib/api/client";
 import {
 	fetchComments,
 	fetchCommentCounts,
@@ -2449,24 +2450,23 @@ function ContentEditPage() {
 			if (publishRequestRef.current) return publishRequestRef.current;
 
 			const request = (async () => {
-				// Only a room publishes without a payload: it saves the edits, and the route publishes
-				// that save.
-				if (!payload) {
+				if (roomRef.current) {
 					await prepareRoomOperation({ draft: true }).catch(failWithToast(t`Failed to publish`));
 					await publishMutation.mutateAsync({ revision: undefined, savedReferences: false });
 					return;
 				}
-				const savedItem = await serializeEditorSave(() =>
-					updateMutation.mutateAsync({
+				const savedItem = await serializeEditorSave(async () => {
+					if (!payload) return;
+					return updateMutation.mutateAsync({
 						targetId: id,
 						targetLocale: rawItem?.locale ?? activeLocale,
 						source: "editor",
 						changes: payload,
-					}),
-				);
+					});
+				});
 				await publishMutation.mutateAsync({
-					revision: savedItem._rev,
-					savedReferences: Boolean(payload.references),
+					revision: savedItem?._rev ?? revisionTokensRef.current.get(id),
+					savedReferences: Boolean(payload?.references),
 				});
 			})();
 			publishRequestRef.current = request;
@@ -2903,6 +2903,12 @@ function MediaPage() {
 		initialPageParam: undefined as string | undefined,
 		getNextPageParam: (lastPage) => lastPage.nextCursor,
 		enabled: folderListEnabled,
+		// Inside a folder, folders show only for a search, so an unsearched list was never on screen.
+		placeholderData: (previous, previousQuery) =>
+			folder !== undefined &&
+			!(previousQuery?.queryKey[2] as { search: string } | undefined)?.search
+				? undefined
+				: previous,
 	});
 	const folders = React.useMemo(
 		() => folderListQuery.data?.pages.flatMap((folderPage) => folderPage.items) ?? [],
@@ -3111,6 +3117,7 @@ function MediaPage() {
 			focusHeadingOnMount={folderChanged}
 			items={isRecoveringPage ? [] : (data?.items ?? [])}
 			isLoading={paginationPending}
+			initialLoading={isLoading}
 			pagination={{
 				page: isRecoveringPage ? lastPage : requestedPage,
 				perPage,
@@ -3126,6 +3133,8 @@ function MediaPage() {
 			onLocalMimeFilterChange={handleMimeFilterChange}
 			folders={folders}
 			foldersLoading={folderListQuery.isLoading}
+			foldersInitialLoading={folderListQuery.isLoading && folderListQuery.errorUpdateCount === 0}
+			foldersStale={folderListQuery.isPlaceholderData}
 			foldersError={folderListQuery.error}
 			hasMoreFolders={folderListQuery.hasNextPage}
 			isLoadingMoreFolders={folderListQuery.isFetchingNextPage}
@@ -3172,7 +3181,7 @@ function CommentsPage() {
 	const { data: currentUser } = useQuery({
 		queryKey: ["currentUser"],
 		queryFn: async (): Promise<{ id: string; role: number }> => {
-			const response = await apiFetch("/_emdash/api/auth/me");
+			const response = await apiFetch(apiPath`/_emdash/api/auth/me`);
 			return parseApiResponse<{ id: string; role: number }>(response, t`Failed to fetch user`);
 		},
 		staleTime: 5 * 60 * 1000,
@@ -3776,6 +3785,11 @@ function ContentTypesListPage() {
 		queryKey: ["schema", "block-types"],
 		queryFn: fetchBlockTypes,
 	});
+	const { data: manifest } = useQuery({
+		queryKey: ["manifest"],
+		queryFn: fetchManifest,
+		refetchOnMount: false,
+	});
 
 	const deleteMutation = useMutation({
 		mutationFn: (slug: string) => deleteCollection(slug, true),
@@ -3825,6 +3839,7 @@ function ContentTypesListPage() {
 				collections={collections ?? []}
 				orphanedTables={orphanedTables}
 				isLoading={collectionsLoading || orphansLoading}
+				loadingCollections={contentTypePlaceholders(manifest?.collections)}
 				onDelete={(slug) => deleteMutation.mutateAsync(slug)}
 				isDeleting={deleteMutation.isPending}
 				deleteError={deleteMutation.error}
@@ -4277,7 +4292,7 @@ function ErrorScreen({ error }: { error: string }) {
 	const { t } = useLingui();
 	return (
 		<div className="flex items-center justify-center min-h-screen">
-			<div className="text-center">
+			<div className="flex flex-col items-center text-center">
 				<h1 className="text-2xl font-semibold leading-tight text-kumo-danger">{t`Error`}</h1>
 				<p className="mt-2 text-sm text-kumo-subtle">{error}</p>
 				<Button onClick={() => window.location.reload()} className="mt-4">
