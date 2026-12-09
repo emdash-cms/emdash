@@ -1,4 +1,4 @@
-import { getLocaleDir, resolveLocale } from "@emdash-cms/admin/locales";
+import { getLocaleDir, resolveLocale } from "@emdash-cms/admin/locales/config";
 import { Permissions, type Permission, type RoleLevel } from "@emdash-cms/auth";
 import { validateContentEditorPanelInteraction } from "@emdash-cms/blocks/server";
 
@@ -154,8 +154,8 @@ export async function dispatchPluginApiRequest({
 				await pluginRouteResponseToWire(
 					result.data,
 					routeMeta.public
-						? { publicRequestUrl: publicRequestUrl(request, runtime.config) }
-						: { allowExternalLocation: true },
+						? { publicRequestUrl: publicRequestUrl(request, runtime.config), requestMethod: method }
+						: { allowExternalLocation: true, requestMethod: method },
 				),
 				method,
 			);

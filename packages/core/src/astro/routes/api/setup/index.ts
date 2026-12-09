@@ -5,6 +5,8 @@
  */
 
 import type { APIRoute } from "astro";
+// @ts-ignore - virtual module
+import { devServer } from "virtual:emdash/build";
 
 export const prerender = false;
 
@@ -15,7 +17,7 @@ import { setupBody } from "#api/schemas.js";
 import { getAuthMode } from "#auth/mode.js";
 import { OptionsRepository } from "#db/repositories/options.js";
 import { applySeedWithinBudget, type SeedApplyBudget } from "#seed/apply.js";
-import { loadSeed, loadSeedMediaBasePath } from "#seed/load.js";
+import { loadSeed, loadSeedMediaBasePath, loadSeedMediaFiles } from "#seed/load.js";
 import { validateSeed } from "#seed/validate.js";
 import { invalidateSiteSettingsCache, setSiteSettings } from "#settings/index.js";
 
@@ -63,7 +65,7 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
 			typeof navigator.userAgent === "string" &&
 			navigator.userAgent.includes("Cloudflare-Workers");
 		let requestOrigin: string | undefined;
-		if (import.meta.env.DEV) {
+		if (import.meta.env.DEV && devServer) {
 			if (loopbackHost) requestOrigin = url.origin;
 		} else if (onCloudflareWorkers) {
 			requestOrigin = `https://${url.hostname}`;
@@ -84,6 +86,7 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
 		// Load seed file (user seed or built-in default)
 		const seed = await loadSeed();
 		const mediaBasePath = await loadSeedMediaBasePath();
+		const mediaFiles = await loadSeedMediaFiles();
 
 		// Override seed settings with form values
 		seed.settings = {
@@ -107,6 +110,7 @@ export const POST: APIRoute = async ({ request, url, locals }) => {
 					includeContent: body.includeContent,
 					onConflict: "skip",
 					mediaBasePath,
+					mediaFiles,
 					storage: emdash.storage ?? undefined,
 				},
 				SEED_BUDGET_PER_REQUEST,

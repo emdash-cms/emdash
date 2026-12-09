@@ -233,6 +233,7 @@ export function createPreviewMiddleware(config: PreviewMiddlewareConfig): Middle
 			{
 				editMode: false,
 				db: previewDb,
+				dbIsIsolated: true,
 			},
 			async () => {
 				const response = await next();

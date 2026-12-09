@@ -171,11 +171,17 @@ A mapped WordPress author becomes the entry owner. Presentation credits use byli
 
 Categories and tags are imported into the matching EmDash taxonomy definitions. The exporter path can create definitions for custom taxonomies. A WXR custom taxonomy without a matching EmDash definition is reported as missing and its assignments are skipped.
 
+When the EmDash taxonomy is hierarchical, a category or term keeps its WordPress parent. A term that already exists in EmDash keeps its current parent, so importing again does not move it.
+
 ### Media
 
 Media deduplication compares a SHA-1 hash of the downloaded bytes. An existing media row with the same hash is reused. Filenames and WordPress IDs are not the deduplication key.
 
+Each new media item gets the alt text and caption from the WordPress media library. A reused media item keeps its own alt text and caption, so rerunning the media step does not change them. Edit them in the media library instead.
+
 The source site must remain reachable at a public address while EmDash downloads attachments. For a site on your computer, see [Import from a local WordPress site](#import-from-a-local-wordpress-site). Redirects from an attachment URL are validated before they are followed.
+
+Each attachment can be at most [`maxUploadSize`](/reference/configuration/#maxuploadsize) bytes, 50 MB by default. EmDash stops downloading a larger attachment and lists it in the media error list as "File exceeds the upload size limit". To import it, raise `maxUploadSize` in the EmDash integration options, deploy the change, and rerun the media step.
 
 ## Retry a partial import
 
@@ -232,7 +238,7 @@ Cloudflare's bot protection can answer EmDash's requests with a challenge page i
 
 ### Media URLs fail to download
 
-Check that the source attachment is reachable without a WordPress session. Media behind authentication, removed files, and redirects to private network addresses fail individually and remain in the media error list.
+Check that the source attachment is reachable without a WordPress session. Media behind authentication, removed files, and redirects to private network addresses fail individually and remain in the media error list. An attachment listed as "File exceeds the upload size limit" is larger than `maxUploadSize`; see [Media](#media).
 
 ## Adapt the theme
 

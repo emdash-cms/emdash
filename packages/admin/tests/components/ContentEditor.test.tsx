@@ -946,6 +946,33 @@ describe("ContentEditor", () => {
 			const slugInput = screen.getByLabelText("Slug");
 			await expect.element(slugInput).toBeEnabled();
 		});
+
+		it("preserves a manually entered slug for a new item", async () => {
+			const onSave = vi.fn();
+			const screen = await renderEditor({ isNew: true, onSave });
+			await screen.getByLabelText("Slug").fill("custom-slug");
+			await screen.getByLabelText("Title").fill("A different title");
+			await screen.getByRole("button", { name: "Save" }).first().click();
+
+			await vi.waitFor(() =>
+				expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ slug: "custom-slug" })),
+			);
+		});
+
+		it("preserves an existing item's slug in the save payload", async () => {
+			const onSave = vi.fn();
+			const screen = await renderEditor({
+				isNew: false,
+				item: makeItem(),
+				onSave,
+			});
+			await screen.getByLabelText("Title").fill("Updated Post");
+			await screen.getByRole("button", { name: "Save" }).first().click();
+
+			await vi.waitFor(() =>
+				expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ slug: "my-post" })),
+			);
+		});
 	});
 
 	describe("field rendering", () => {
@@ -955,6 +982,50 @@ describe("ContentEditor", () => {
 			});
 			const input = screen.getByLabelText("Title");
 			await expect.element(input).toBeInTheDocument();
+		});
+
+		it("lines up empty text boxes with the page direction until text is typed", async () => {
+			const previousDir = document.documentElement.dir;
+			document.documentElement.dir = "rtl";
+			try {
+				const screen = await renderEditor({
+					fields: {
+						title: { kind: "string", label: "Title" },
+						subtitle: { kind: "string", label: "Subtitle" },
+						excerpt: { kind: "richText", label: "Excerpt" },
+					},
+				});
+				const title = screen.getByLabelText("Title", { exact: true });
+				await expect.element(title).toBeInTheDocument();
+				for (const label of ["Title", "Subtitle", "Excerpt"]) {
+					const box = screen.getByLabelText(label, { exact: true });
+					expect(box.element().matches(":dir(rtl)")).toBe(true);
+				}
+
+				await title.fill("Hello");
+				await expect.poll(() => title.element().matches(":dir(ltr)")).toBe(true);
+			} finally {
+				document.documentElement.dir = previousDir;
+			}
+		});
+
+		it("keeps slug fields left-to-right with no placeholder", async () => {
+			const previousDir = document.documentElement.dir;
+			document.documentElement.dir = "rtl";
+			try {
+				const screen = await renderEditor({
+					fields: {
+						title: { kind: "string", label: "Title" },
+						handle: { kind: "string", type: "slug", label: "Handle" },
+					},
+				});
+				const handle = screen.getByLabelText("Handle", { exact: true });
+				await expect.element(handle).toBeInTheDocument();
+				expect(handle.element().matches(":dir(ltr)")).toBe(true);
+				expect(handle.element().getAttribute("placeholder")).toBeNull();
+			} finally {
+				document.documentElement.dir = previousDir;
+			}
 		});
 
 		it("renders boolean fields as switches", async () => {
@@ -1185,6 +1256,61 @@ describe("ContentEditor", () => {
 						data: expect.objectContaining({ price: 4.5 }),
 					}),
 				),
+			);
+		});
+
+		it("saves a decimal from a sandboxed plugin field widget within its declared range", async () => {
+			const onSave = vi.fn();
+			const screen = await renderEditor({
+				isNew: false,
+				item: makeItem({ data: { title: "Test" } }),
+				onSave,
+				fields: {
+					title: { kind: "string", label: "Title" },
+					offer: { kind: "json", label: "Offer", widget: "shop:offer" },
+				},
+				manifest: {
+					version: "1",
+					hash: "hash",
+					authMode: "passkey",
+					collections: {},
+					taxonomies: [],
+					plugins: {
+						shop: {
+							fieldWidgets: [
+								{
+									name: "offer",
+									label: "Offer",
+									fieldTypes: ["json"],
+									elements: [
+										{
+											type: "number_input",
+											action_id: "price",
+											label: "Price",
+											min: 0.01,
+											max: 10,
+										},
+									],
+								},
+							],
+						},
+					},
+				},
+			});
+			const price = screen.getByRole("spinbutton", { name: "Price" });
+			const save = screen.getByRole("button", { name: "Save" }).first();
+
+			await price.fill("0");
+			await expect.element(price).toBeInvalid();
+			await price.fill("10.01");
+			await save.click();
+			await expect.element(price).toBeInvalid();
+			expect(onSave).not.toHaveBeenCalled();
+
+			await price.fill("5.25");
+			await userEvent.keyboard("{Enter}");
+			expect(onSave).toHaveBeenCalledExactlyOnceWith(
+				expect.objectContaining({ data: expect.objectContaining({ offer: { price: 5.25 } }) }),
 			);
 		});
 
@@ -1983,7 +2109,7 @@ describe("ContentEditor", () => {
 	});
 
 	describe("saving", () => {
-		it("save form calls onSave with formData including slug", async () => {
+		it("save form lets the server allocate an untouched new-entry slug", async () => {
 			const onSave = vi.fn();
 			const screen = await renderEditor({ isNew: true, onSave });
 
@@ -1996,7 +2122,7 @@ describe("ContentEditor", () => {
 			expect(onSave).toHaveBeenCalledWith(
 				expect.objectContaining({
 					data: expect.objectContaining({ title: "Test Title" }),
-					slug: "test-title",
+					slug: undefined,
 					bylines: [],
 				}),
 			);
@@ -2267,12 +2393,11 @@ describe("ContentEditor", () => {
 			// Dialog should appear with "Move to Trash?" title
 			await expect.element(screen.getByText("Move to Trash?")).toBeInTheDocument();
 
-			// There are multiple "Move to Trash" buttons - click the last one (the dialog confirm)
-			const allBtns = document.querySelectorAll("button");
-			const trashBtns = [...allBtns].filter((b) => b.textContent?.trim() === "Move to Trash");
-			if (trashBtns[1]) {
-				trashBtns[1].click();
-			}
+			screen
+				.getByRole("dialog", { name: "Move to Trash?" })
+				.getByRole("button", { name: "Move to Trash", exact: true })
+				.element()
+				.click();
 
 			await vi.waitFor(() => {
 				expect(onDelete).toHaveBeenCalled();
@@ -2811,6 +2936,149 @@ describe("ContentEditor", () => {
 				expect(second![1]).toBe(first![1]);
 			} finally {
 				open.mockRestore();
+			}
+		});
+
+		it.each([
+			{ autosave: "waiting for its delay", sentBeforeClick: false },
+			{ autosave: "already sent", sentBeforeClick: true },
+		])(
+			"Preview opens its tab on the click and loads it once the autosave $autosave has saved",
+			async ({ sentBeforeClick }) => {
+				vi.useFakeTimers();
+				const tab = { location: { href: "about:blank" }, opener: window, focus: vi.fn() };
+				const open = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+				try {
+					const save = deferred();
+					const onAutosave = vi.fn(() => save.promise);
+					const screen = await renderEditor({
+						isNew: false,
+						item: makeItem({ status: "draft" }),
+						supportsPreview: true,
+						onAutosave,
+					});
+					await screen.getByLabelText("Title").fill("Typed just now");
+					await vi.advanceTimersByTimeAsync(sentBeforeClick ? 2000 : 500);
+					expect(onAutosave).toHaveBeenCalledTimes(sentBeforeClick ? 1 : 0);
+
+					await screen.getByRole("button", { name: "Preview" }).click();
+					expect(onAutosave).toHaveBeenCalledExactlyOnceWith(
+						expect.objectContaining({ data: expect.objectContaining({ title: "Typed just now" }) }),
+					);
+					expect(open).toHaveBeenCalledExactlyOnceWith("", "emdash-preview-posts-item-1");
+					await vi.advanceTimersByTimeAsync(100);
+					expect(tab.location.href).toBe("about:blank");
+
+					save.resolve();
+					await vi.waitFor(() => expect(tab.location.href).toBe("https://example.com/preview"));
+					expect(tab.focus).toHaveBeenCalled();
+				} finally {
+					open.mockRestore();
+					vi.useRealTimers();
+				}
+			},
+		);
+
+		it("Preview right after Save loads its tab only once that save has finished", async () => {
+			const tab = { location: { href: "about:blank" }, opener: window, focus: vi.fn() };
+			const open = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+			try {
+				const save = deferred();
+				const onSave = vi.fn(() => save.promise);
+				const screen = await renderEditor({
+					isNew: false,
+					item: makeItem({ status: "draft" }),
+					supportsPreview: true,
+					onSave,
+					onAutosave: vi.fn(),
+				});
+				await screen.getByLabelText("Title").fill("Saved just now");
+				await screen.getByRole("button", { name: "Save" }).first().click();
+				expect(onSave).toHaveBeenCalledOnce();
+
+				await screen.getByRole("button", { name: "Preview" }).click();
+				expect(open).toHaveBeenCalledExactlyOnceWith("", "emdash-preview-posts-item-1");
+				expect(tab.location.href).toBe("about:blank");
+
+				save.resolve();
+				await vi.waitFor(() => expect(tab.location.href).toBe("https://example.com/preview"));
+			} finally {
+				open.mockRestore();
+			}
+		});
+
+		it("Preview closes the tab it opened when the autosave it waits for fails, and doesn't wait for that save again", async () => {
+			vi.useFakeTimers();
+			const tab = {
+				location: { href: "about:blank" },
+				opener: window,
+				close: vi.fn(),
+				focus: vi.fn(),
+			};
+			const open = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+			try {
+				const onPreviewNotSaved = vi.fn();
+				const screen = await renderEditor({
+					isNew: false,
+					item: makeItem({ status: "draft" }),
+					supportsPreview: true,
+					onAutosave: vi.fn(() => Promise.reject(new Error("Autosave failed"))),
+					onPreviewNotSaved,
+				});
+				await screen.getByLabelText("Title").fill("Typed just now");
+				await screen.getByRole("button", { name: "Preview" }).click();
+
+				await vi.waitFor(() => expect(onPreviewNotSaved).toHaveBeenCalledOnce());
+				expect(tab.close).toHaveBeenCalledOnce();
+				expect(tab.location.href).toBe("about:blank");
+
+				await screen.getByRole("button", { name: "Preview" }).click();
+				await vi.waitFor(() =>
+					expect(open).toHaveBeenLastCalledWith(
+						"https://example.com/preview",
+						"emdash-preview-posts-item-1",
+					),
+				);
+				expect(onPreviewNotSaved).toHaveBeenCalledOnce();
+			} finally {
+				open.mockRestore();
+				vi.useRealTimers();
+			}
+		});
+
+		it("Preview after an entry switch doesn't wait for the previous entry's save", async () => {
+			vi.useFakeTimers();
+			const open = vi.spyOn(window, "open").mockReturnValue(null);
+			try {
+				const onAutosave = vi.fn(() => deferred().promise);
+				const props: ContentEditorProps = {
+					collection: "posts",
+					collectionLabel: "Post",
+					fields: defaultFields,
+					isNew: false,
+					item: makeItem({ status: "draft" }),
+					supportsPreview: true,
+					onSave: vi.fn(),
+					onAutosave,
+				};
+				const screen = await render(<ContentEditor {...props} />, { wrapper: Toasty });
+				await screen.getByLabelText("Title").fill("Typed just now");
+				await vi.advanceTimersByTimeAsync(2000);
+				expect(onAutosave).toHaveBeenCalledOnce();
+
+				await screen.rerender(
+					<ContentEditor {...props} item={makeItem({ id: "item-2", status: "draft" })} />,
+				);
+				await screen.getByRole("button", { name: "Preview" }).click();
+				await vi.waitFor(() =>
+					expect(open).toHaveBeenCalledExactlyOnceWith(
+						"https://example.com/preview",
+						"emdash-preview-posts-item-2",
+					),
+				);
+			} finally {
+				open.mockRestore();
+				vi.useRealTimers();
 			}
 		});
 

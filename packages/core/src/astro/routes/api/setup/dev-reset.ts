@@ -5,18 +5,21 @@
  * Clears the setup_complete flag and deletes all users,
  * returning the site to the pre-setup state.
  *
- * ONLY available when import.meta.env.DEV is true.
+ * ONLY available under `astro dev`.
  */
 
 import type { APIRoute } from "astro";
+// @ts-ignore - virtual module
+import { devServer } from "virtual:emdash/build";
 
 export const prerender = false;
 
 import { apiError, apiSuccess, handleError } from "#api/error.js";
+import { clearSetupComplete } from "#api/setup-state.js";
 import { OptionsRepository } from "#db/repositories/options.js";
 
 export const POST: APIRoute = async ({ locals }) => {
-	if (!import.meta.env.DEV) {
+	if (!import.meta.env.DEV || !devServer) {
 		return apiError("FORBIDDEN", "Dev reset is only available in development mode", 403);
 	}
 
@@ -32,6 +35,7 @@ export const POST: APIRoute = async ({ locals }) => {
 		await options.delete("emdash:setup_complete");
 		await options.delete("emdash:setup_state");
 		await emdash.db.deleteFrom("users").execute();
+		clearSetupComplete();
 
 		return apiSuccess({ success: true });
 	} catch (error) {

@@ -8,6 +8,7 @@
 
 import { createGzipDecoder, unpackTar } from "modern-tar";
 
+import { BodyTooLargeError, readBodyWithLimit } from "../utils/read-limited.js";
 import { pluginManifestSchema, reconcileManifestAccess } from "./manifest-schema.js";
 import type { PluginManifest } from "./types.js";
 
@@ -333,7 +334,17 @@ class MarketplaceClientImpl implements MarketplaceClient {
 			);
 		}
 
-		const tarballBytes = new Uint8Array(await response.arrayBuffer());
+		let tarballBytes: Uint8Array;
+		try {
+			tarballBytes = await readBodyWithLimit(response, MAX_BUNDLE_DOWNLOAD_BYTES);
+		} catch (err) {
+			if (!(err instanceof BodyTooLargeError)) throw err;
+			throw new MarketplaceError(
+				`Bundle download exceeds limit (${MAX_BUNDLE_DOWNLOAD_BYTES} bytes)`,
+				undefined,
+				"INVALID_BUNDLE",
+			);
+		}
 		try {
 			return await extractBundle(tarballBytes);
 		} catch (err) {
@@ -440,6 +451,8 @@ class MarketplaceClientImpl implements MarketplaceClient {
 // Going over either is a strong signal the bundle isn't a legitimate
 // sandboxed plugin.
 const MAX_DECOMPRESSED_BUNDLE_BYTES = 256 * 1024;
+/** Gzip can slightly enlarge incompressible input, so allow headroom over the decompressed cap. */
+const MAX_BUNDLE_DOWNLOAD_BYTES = 2 * MAX_DECOMPRESSED_BUNDLE_BYTES;
 const MAX_BUNDLE_TAR_ENTRIES = 32;
 
 export async function extractBundle(tarballBytes: Uint8Array): Promise<PluginBundle> {

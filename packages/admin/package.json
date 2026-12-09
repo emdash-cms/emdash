@@ -1,6 +1,6 @@
 {
   "name": "@emdash-cms/admin",
-  "version": "1.6.0",
+  "version": "1.7.1",
   "description": "Admin UI for EmDash CMS",
   "type": "module",
   "main": "dist/index.js",
@@ -73,6 +73,14 @@
     "./internal/editorial-anchors": {
       "types": "./dist/internal/editorial-anchors.d.ts",
       "default": "./dist/internal/editorial-anchors.js"
+    },
+    "./internal/editorial-editor": {
+      "types": "./dist/internal/editorial-editor.d.ts",
+      "default": "./dist/internal/editorial-editor.js"
+    },
+    "./internal/user-avatar": {
+      "types": "./dist/internal/user-avatar.d.ts",
+      "default": "./dist/internal/user-avatar.js"
     }
   },
   "scripts": {
