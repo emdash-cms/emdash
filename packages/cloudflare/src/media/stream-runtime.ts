@@ -23,9 +23,6 @@ const CLOUDFLARE_API = configuredOrigin("https://api.cloudflare.com");
 /** Direct-upload URLs come from the Stream API response. */
 const UPLOAD_HOSTS = publicHosts({ dns: "system" });
 
-/** A video upload can outlast the default request deadline. */
-const UPLOAD_TIMEOUT_MS = 60 * 60 * 1000;
-
 /** Safely extract a string from an unknown value */
 function toString(value: unknown): string | undefined {
 	return typeof value === "string" ? value : undefined;
@@ -248,7 +245,7 @@ export const createMediaProvider: CreateMediaProviderFn<CloudflareStreamConfig> 
 			formData.append("file", input.file, input.filename);
 
 			const uploadResponse = await hostFetch(uploadUrl, UPLOAD_HOSTS, {
-				timeoutMs: UPLOAD_TIMEOUT_MS,
+				timeoutMs: null,
 				method: "POST",
 				body: formData,
 			});

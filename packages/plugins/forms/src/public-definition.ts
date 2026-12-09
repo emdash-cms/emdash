@@ -1,5 +1,10 @@
-import { configuredOrigin, createGuardedFetch } from "emdash/internal/egress";
-import { parseApiResponse, type PublicPluginApiRouteHandler } from "emdash/plugin-utils";
+import { configuredOrigin, createGuardedFetch, PUBLIC_HOSTS } from "emdash/internal/egress";
+import {
+	getConfiguredSiteOrigin,
+	parseApiResponse,
+	type PublicPluginApiRouteHandler,
+	type PublicPluginRuntimeLocals,
+} from "emdash/plugin-utils";
 
 import type { FormDefinition } from "./types.js";
 
@@ -19,6 +24,8 @@ interface LoadPublicFormDefinitionOptions {
 	formId: string;
 	baseUrl: URL;
 	handlePublicPluginApiRoute?: PublicPluginApiRouteHandler;
+	/** Supplies the configured site origin, which is preferred over `baseUrl`. */
+	locals?: PublicPluginRuntimeLocals;
 	fetch?: (input: Request) => Promise<Response>;
 }
 
@@ -162,7 +169,8 @@ export async function loadPublicFormDefinition({
 	formId,
 	baseUrl,
 	handlePublicPluginApiRoute,
-	fetch: fetchImpl = createGuardedFetch(configuredOrigin(baseUrl)),
+	locals,
+	fetch: fetchImpl,
 }: LoadPublicFormDefinitionOptions): Promise<PublicFormDefinition | null> {
 	if (handlePublicPluginApiRoute) {
 		try {
@@ -180,7 +188,13 @@ export async function loadPublicFormDefinition({
 		}
 	}
 
+	// The request URL's host can come from the visitor's Host header, so only
+	// the operator's configured origin skips the public-address check.
+	const siteOrigin = getConfiguredSiteOrigin(locals);
+	const target = siteOrigin ? new URL(siteOrigin) : baseUrl;
+	const send =
+		fetchImpl ?? createGuardedFetch(siteOrigin ? configuredOrigin(siteOrigin) : PUBLIC_HOSTS);
 	return parsePublicFormDefinitionResponse(
-		await fetchImpl(createPublicFormDefinitionRequest(formId, baseUrl)),
+		await send(createPublicFormDefinitionRequest(formId, target)),
 	);
 }

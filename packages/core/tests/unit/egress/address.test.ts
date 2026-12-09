@@ -245,6 +245,16 @@ describe("classifyHost", () => {
 	it.each(cases)("classifies %s as %s", (host, expected) => {
 		expect(classifyHost(host)).toBe(expected);
 	});
+
+	it.each([
+		[`example.com${".".repeat(100_000)}`, "hostname"],
+		[`${".".repeat(100_000)}x`, "hostname"],
+		[".".repeat(100_000), "non-public-address"],
+	])("classifies a host with 100,000 dots in linear time (%#)", (host, expected) => {
+		const started = performance.now();
+		expect(classifyHost(host)).toBe(expected);
+		expect(performance.now() - started).toBeLessThan(500);
+	});
 });
 
 describe("isLoopbackHost", () => {

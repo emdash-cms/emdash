@@ -31,6 +31,8 @@ URLs you configure yourself keep working on private and loopback addresses. Thes
 
 Under `astro dev`, AT Protocol sign-in and the Cloudflare preview source may also reach loopback addresses, so a local PDS keeps working.
 
+When the forms plugin cannot load a form definition in-process, it requests it from the site's configured origin (`siteUrl`, `EMDASH_SITE_URL` or `SITE_URL`). With no configured origin it uses the page's request URL, which must then reach a public address. Plugins can read the same origin with the new `getConfiguredSiteOrigin(locals)` from `emdash/plugin-utils`.
+
 #### Redirects
 
 - **Checks on every hop.** Every redirect target gets the same checks as the first URL.
@@ -61,7 +63,7 @@ Requests that already had limits keep them. Requests that had none now get these
 These requests have their own limits:
 
 - **Imports:** at most 5 redirects, as before.
-- **Cloudflare Stream uploads:** a new deadline of 1 hour for the whole upload. Uploads had no deadline before, so an upload that takes longer now fails.
+- **Cloudflare Stream uploads:** no time limit, as before.
 - **Marketplace catalogue and download requests:** no time limit, as before. Marketplace install reports get the 15-minute default.
 
 Plain `http://` URLs keep working wherever they worked before. No new configuration is needed.
