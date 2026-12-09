@@ -131,6 +131,23 @@
 			"rules": {
 				"emdash/no-role-comparison": "error"
 			}
+		},
+		{
+			// Server code reads incoming request bodies only through the bounded
+			// reader. Streaming exceptions are allow-listed in the rule.
+			"files": ["packages/*/src/**/*.{ts,mts,tsx}", "packages/plugins/*/src/**/*.{ts,mts,tsx}"],
+			"excludeFiles": [
+				"packages/admin/**",
+				"packages/blocks/**",
+				"packages/core/src/client/**",
+				"packages/plugin-test/**",
+				"packages/plugin-types/**",
+				"**/*.test.ts",
+				"**/*.test.tsx"
+			],
+			"rules": {
+				"emdash/no-direct-request-body": "error"
+			}
 		}
 	],
 	"ignorePatterns": [

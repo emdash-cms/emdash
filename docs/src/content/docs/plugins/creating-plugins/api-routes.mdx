@@ -227,7 +227,11 @@ An MCP tool cannot reference a route with `response: "raw"`. MCP tools use the J
 
 Routes without a `request` declaration keep the original input behavior. EmDash parses JSON request
 bodies for `POST`, `PUT`, and `PATCH`, and query parameters for `GET`, `HEAD`, and `DELETE`. The
-parsed value reaches a sandboxed handler as `routeCtx.input: unknown`.
+parsed value reaches a sandboxed handler as `routeCtx.input: unknown`. The JSON body can be at most
+100 MiB. EmDash stops reading a larger body and responds with `413` and the error code
+`INVALID_PLUGIN_REQUEST`, including when the request has no `Content-Length` header. The limit
+cannot be changed. If a route receives large files, send them in a `bytes` or `form-data` body
+within the declared limits below, or upload them through the media library and pass the media ID.
 
 Declare `request.body` when the route needs another body format or a specific byte limit. The
 available modes are `none`, `json`, `text`, `bytes`, and `form-data`. Request bodies are buffered.

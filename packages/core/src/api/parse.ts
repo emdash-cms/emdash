@@ -1,16 +1,21 @@
 /**
  * Request body and query parameter parsing with Zod validation.
  *
- * All API routes should use these utilities instead of `request.json() as T`
- * or raw `url.searchParams.get()` with manual coercion.
+ * All API routes should use these utilities, or the bounded reader in
+ * `request-body.ts`, instead of reading `request` directly, and raw
+ * `url.searchParams.get()` with manual coercion.
  */
 
 import { z } from "zod";
 
 import { apiError } from "./error.js";
-
-/** Maximum allowed JSON request body size (10 MB). */
-const MAX_BODY_SIZE = 10 * 1024 * 1024;
+import {
+	BodyTooLargeError,
+	bodyTooLargeResponse,
+	DEFAULT_REQUEST_BODY_BYTES,
+	readRequestJson,
+	readRequestText,
+} from "./request-body.js";
 
 /**
  * Result of parsing: either the validated data or an error Response.
@@ -18,26 +23,28 @@ const MAX_BODY_SIZE = 10 * 1024 * 1024;
  */
 export type ParseResult<T> = T | Response;
 
+export interface ParseBodyOptions {
+	/** Budget for the body in bytes. Defaults to `DEFAULT_REQUEST_BODY_BYTES`. */
+	maxBytes?: number;
+}
+
 /**
  * Parse and validate a JSON request body against a Zod schema.
  *
- * Returns the validated data on success, or a 400 Response on failure.
+ * Returns the validated data on success, a 413 Response when the body is over
+ * budget, or a 400 Response on failure.
  * Replaces all `(await request.json()) as T` casts.
  */
 export async function parseBody<T extends z.ZodType>(
 	request: Request,
 	schema: T,
+	options: ParseBodyOptions = {},
 ): Promise<ParseResult<z.infer<T>>> {
-	// Best-effort size check via Content-Length (can be absent with chunked encoding)
-	const contentLength = request.headers.get("Content-Length");
-	if (contentLength && parseInt(contentLength, 10) > MAX_BODY_SIZE) {
-		return apiError("PAYLOAD_TOO_LARGE", "Request body too large", 413);
-	}
-
 	let raw: unknown;
 	try {
-		raw = await request.json();
-	} catch {
+		raw = await readRequestJson(request, options.maxBytes ?? DEFAULT_REQUEST_BODY_BYTES);
+	} catch (error) {
+		if (error instanceof BodyTooLargeError) return bodyTooLargeResponse();
 		return apiError("INVALID_JSON", "Request body must be valid JSON", 400);
 	}
 
@@ -54,17 +61,13 @@ export async function parseOptionalBody<T extends z.ZodType>(
 	request: Request,
 	schema: T,
 	defaultValue: z.infer<T>,
+	options: ParseBodyOptions = {},
 ): Promise<ParseResult<z.infer<T>>> {
-	// Best-effort size check via Content-Length (can be absent with chunked encoding)
-	const contentLength = request.headers.get("Content-Length");
-	if (contentLength && parseInt(contentLength, 10) > MAX_BODY_SIZE) {
-		return apiError("PAYLOAD_TOO_LARGE", "Request body too large", 413);
-	}
-
 	let text: string;
 	try {
-		text = await request.text();
-	} catch {
+		text = await readRequestText(request, options.maxBytes ?? DEFAULT_REQUEST_BODY_BYTES);
+	} catch (error) {
+		if (error instanceof BodyTooLargeError) return bodyTooLargeResponse();
 		return defaultValue;
 	}
 

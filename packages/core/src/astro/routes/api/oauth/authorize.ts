@@ -31,6 +31,7 @@ import {
 	getApproveGuardVersion,
 } from "#api/oauth-approve-guard.js";
 import { getPublicOrigin, withBase } from "#api/public-url.js";
+import { BodyTooLargeError, readRequestFormData } from "#api/request-body.js";
 import { isValidScope } from "#auth/api-tokens.js";
 
 export const prerender = false;
@@ -228,7 +229,18 @@ export const POST: APIRoute = async ({ request, locals, session }) => {
 		});
 	}
 
-	const formData = await request.formData();
+	let formData: FormData;
+	try {
+		formData = await readRequestFormData(request);
+	} catch (error) {
+		if (error instanceof BodyTooLargeError) {
+			return new Response(renderErrorPage("Request body too large."), {
+				status: 413,
+				headers: { "Content-Type": "text/html; charset=utf-8" },
+			});
+		}
+		throw error;
+	}
 	const field = (name: string, fallback = ""): string => {
 		const v = formData.get(name);
 		return typeof v === "string" ? v : fallback;

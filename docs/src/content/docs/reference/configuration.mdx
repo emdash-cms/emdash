@@ -665,7 +665,9 @@ emdash({
 | `number` (bytes) | Must be a positive finite integer |
 | omitted | Defaults to 50 MB |
 
-Uploads that exceed the configured limit are rejected with a `413 Payload Too Large` response on the direct upload path, or a `400 Validation Error` on the signed-URL path. On the direct upload and media replacement paths, the limit covers the whole multipart request body, plus 64 KB for form fields and multipart framing. EmDash stops reading the body once it passes that size, including when the request has no `Content-Length` header.
+Uploads that exceed the configured limit are rejected with a `413 Payload Too Large` response on the direct upload path, or a `400 Validation Error` on the signed-URL path. On the direct upload, media replacement, and media provider upload paths, the limit covers the whole multipart request body, plus 64 KB for form fields and multipart framing. EmDash stops reading the body once it passes that size, including when the request has no `Content-Length` header.
+
+The limit also sets how large a request to the [MCP endpoint](/reference/mcp-server/) can be: room for one file of `maxUploadSize` base64-encoded, plus 10 MiB. With the default 50 MB limit, that is about 77 MiB.
 
 The same limit applies to files EmDash downloads from other servers:
 

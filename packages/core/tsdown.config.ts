@@ -149,6 +149,8 @@ export default defineConfig({
 		"src/plugins/http-wire.ts",
 		// Operation table shared by sandbox bridges.
 		"src/plugins/sandbox/operations.ts",
+		// Bounded request body reader shared with first-party route handlers.
+		"src/api/request-body.ts",
 		// Public source-exported subpaths -- compiled so consumers never
 		// type-check our raw .ts (avoids the dual-package identity hazard).
 		// UI runtime exports and the `*-admin.tsx` providers stay source:
