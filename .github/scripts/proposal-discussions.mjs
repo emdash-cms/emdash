@@ -82,23 +82,59 @@ export function hasOwnUpdate(comments, markerComment) {
 	);
 }
 
+// Checks the comments newest first, a page at a time, until the update is
+// found or the history runs out. `fetchPage(before)` returns a GraphQL
+// connection with `nodes` and `pageInfo { hasPreviousPage startCursor }`.
+export function findOwnUpdate(fetchPage, markerComment) {
+	let before = null;
+	do {
+		const { nodes, pageInfo } = fetchPage(before);
+		if (hasOwnUpdate(nodes, markerComment)) return true;
+		before = pageInfo.hasPreviousPage ? pageInfo.startCursor : null;
+	} while (before);
+	return false;
+}
+
+// `gh api graphql` exits non-zero when a lookup such as `issue(number:)` finds
+// nothing. Returns the response's data when every error is NOT_FOUND.
+export function notFoundData(stdout) {
+	let response;
+	try {
+		response = JSON.parse(stdout);
+	} catch {
+		return null;
+	}
+	const errors = response?.errors;
+	if (!response?.data || !Array.isArray(errors) || errors.length === 0) return null;
+	return errors.every((error) => error.type === "NOT_FOUND") ? response.data : null;
+}
+
 function gh(args, { allowNotFound = false } = {}) {
 	const result = spawnSync("gh", args, { encoding: "utf8" });
 	if (result.error) throw result.error;
 	if (result.status !== 0) {
 		const stderr = (result.stderr || "").trim();
 		if (allowNotFound && stderr.includes("HTTP 404")) return null;
-		throw new Error(stderr || `gh exited with status ${result.status}`);
+		const error = new Error(stderr || `gh exited with status ${result.status}`);
+		error.stdout = result.stdout;
+		throw error;
 	}
 	return result.stdout;
 }
 
-function graphql(query, variables) {
+function graphql(query, variables, { allowNotFound = false } = {}) {
 	const args = ["api", "graphql", "-f", `query=${query}`];
 	for (const [key, value] of Object.entries(variables)) {
+		if (value === null) continue;
 		args.push(typeof value === "number" ? "-F" : "-f", `${key}=${value}`);
 	}
-	return JSON.parse(gh(args)).data;
+	try {
+		return JSON.parse(gh(args)).data;
+	} catch (error) {
+		const data = allowNotFound ? notFoundData(error.stdout) : null;
+		if (data) return data;
+		throw error;
+	}
 }
 
 function readFileAt(repo, path, ref) {
@@ -123,6 +159,7 @@ function getDiscussion(repo, number) {
 	return graphql(
 		"query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){discussion(number:$number){id closed category{slug} comments(last:100){nodes{body viewerDidAuthor}}}}}",
 		{ owner, name, number },
+		{ allowNotFound: true },
 	).repository.discussion;
 }
 
@@ -163,10 +200,9 @@ function updateDiscussion(repo, number, { marker, body, close }) {
 // Issues of any other type are left alone.
 function updateInitiative(repo, number, { marker, body }) {
 	const [owner, name] = repo.split("/");
-	const issue = graphql(
-		"query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){issue(number:$number){id issueType{name} comments(last:100){nodes{body viewerDidAuthor}}}}}",
-		{ owner, name, number },
-	).repository.issue;
+	const query =
+		"query($owner:String!,$name:String!,$number:Int!,$before:String){repository(owner:$owner,name:$name){issue(number:$number){id issueType{name} comments(last:100,before:$before){nodes{body viewerDidAuthor} pageInfo{hasPreviousPage startCursor}}}}}";
+	const issue = graphql(query, { owner, name, number }, { allowNotFound: true }).repository.issue;
 	if (!issue) {
 		console.warn(`Issue #${number} does not exist; skipping.`);
 		return;
@@ -177,7 +213,11 @@ function updateInitiative(repo, number, { marker, body }) {
 	}
 
 	const markerComment = `<!-- proposal-discussions:${marker} -->`;
-	if (hasOwnUpdate(issue.comments.nodes, markerComment)) {
+	const fetchPage = (before) =>
+		before === null
+			? issue.comments
+			: graphql(query, { owner, name, number, before }).repository.issue.comments;
+	if (findOwnUpdate(fetchPage, markerComment)) {
 		console.log(`Initiative #${number} already has this update.`);
 		return;
 	}
