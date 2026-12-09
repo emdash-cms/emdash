@@ -163,7 +163,7 @@ async function joinOnce(
 	const access: RoomAccess = entryEditAccess(user, editable) ? "edit" : "view";
 	const issued = await rooms.issueToken(room, {
 		userId: user.id,
-		name: user.name || user.email,
+		name: user.name ?? "",
 		access,
 		fingerprint: { version, commit, hash },
 		rev: encodeRev(entry),

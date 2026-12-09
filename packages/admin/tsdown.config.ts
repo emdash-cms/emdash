@@ -1,9 +1,15 @@
+import { readFileSync } from "node:fs";
+
 import { transformAsync } from "@babel/core";
 import type { Plugin } from "rolldown";
 import { defineConfig } from "tsdown";
 
 const JS_TS_RE = /\.[jt]sx?$/;
 const LOCALE_CATALOG_RE = /[/\\]src[/\\]locales[/\\]([^/\\]+)[/\\]messages\.mjs$/;
+const LOCALE_ENTRY_RE = /\{[^{}]*\bcode:\s*["']([^"']+)["'][^{}]*\}/g;
+const DATE_LOCALE_IMPORT_RE =
+	/\bdateLocale:\s*\(\)\s*=>\s*import\(["'](react-day-picker\/locale\/[^"']+)["']\)/;
+const DATE_LOCALE_FIELD_RE = /\bdateLocale:\s*\(/g;
 
 function linguiMacroPlugin(): Plugin {
 	return {
@@ -42,10 +48,29 @@ function localeManifestPlugin(): Plugin {
 				this.error("No locale catalog chunks were emitted. Run `pnpm locale:compile` first.");
 			}
 			const locales = Object.fromEntries(entries.toSorted(([a], [b]) => a.localeCompare(b)));
+			const localesSource = readFileSync(
+				new URL("./src/locales/locales.ts", import.meta.url),
+				"utf8",
+			);
+			const expectedDateLocales = (localesSource.match(DATE_LOCALE_FIELD_RE) ?? []).length;
+			const dateLocaleEntries: [string, string][] = [];
+			for (const match of localesSource.matchAll(LOCALE_ENTRY_RE)) {
+				const code = match[1];
+				const specifier = DATE_LOCALE_IMPORT_RE.exec(match[0])?.[1];
+				if (code && specifier) dateLocaleEntries.push([code, specifier]);
+			}
+			if (dateLocaleEntries.length !== expectedDateLocales) {
+				this.error(
+					`Expected ${expectedDateLocales} dateLocale entries in src/locales/locales.ts, but extracted ${dateLocaleEntries.length}.`,
+				);
+			}
+			const dateLocales = Object.fromEntries(
+				dateLocaleEntries.toSorted(([a], [b]) => a.localeCompare(b)),
+			);
 			this.emitFile({
 				type: "asset",
 				fileName: "locales-manifest.json",
-				source: `${JSON.stringify({ locales }, null, "\t")}\n`,
+				source: `${JSON.stringify({ locales, dateLocales }, null, "\t")}\n`,
 			});
 		},
 	};
@@ -72,6 +97,9 @@ export default defineConfig({
 		"src/internal/co-editing/types.ts",
 		"src/html-block.ts",
 		"src/internal/video-block.ts",
+		"src/internal/editorial-anchors.ts",
+		"src/internal/editorial-editor.ts",
+		"src/internal/user-avatar.ts",
 		"src/slugify.ts",
 	],
 	format: ["esm"],

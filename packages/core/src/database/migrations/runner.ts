@@ -106,7 +106,9 @@ import * as m095 from "./095_plugin_storage_unique_scope.js";
 import * as m096 from "./096_revision_kind_and_editors.js";
 import * as m097 from "./097_room_storage.js";
 import * as m098 from "./098_user_last_login.js";
-import * as m099 from "./099_collection_auto_slug_redirects.js";
+import * as m099 from "./099_editorial_comments.js";
+import * as m100 from "./100_options_prefix_index.js";
+import * as m101 from "./101_collection_auto_slug_redirects.js";
 import { CONTENT_SIZED_MIGRATIONS } from "./content-sized.js";
 
 const MIGRATIONS: Readonly<Record<string, Migration>> = Object.freeze({
@@ -207,7 +209,9 @@ const MIGRATIONS: Readonly<Record<string, Migration>> = Object.freeze({
 	"096_revision_kind_and_editors": m096,
 	"097_room_storage": m097,
 	"098_user_last_login": m098,
-	"099_collection_auto_slug_redirects": m099,
+	"099_editorial_comments": m099,
+	"100_options_prefix_index": m100,
+	"101_collection_auto_slug_redirects": m101,
 });
 
 /** Ordered names from the statically registered migration set. */

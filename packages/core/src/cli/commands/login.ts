@@ -31,7 +31,7 @@ import {
 	saveCredentials,
 } from "../credentials.js";
 import { openBrowser } from "../open-browser.js";
-import { configureOutputMode } from "../output.js";
+import { configureOutputMode, escapeForTerminal } from "../output.js";
 
 // ---------------------------------------------------------------------------
 // Types for discovery + device flow responses
@@ -71,7 +71,20 @@ interface TokenResponse {
 // Device Flow polling
 // ---------------------------------------------------------------------------
 
-async function pollForToken(
+/** The origin a redirect response points to, when it is another origin. */
+function redirectTargetOrigin(res: Response, from: URL): string | null {
+	if (res.status < 300 || res.status >= 400) return null;
+	const location = res.headers.get("location");
+	if (!location) return null;
+	try {
+		const origin = new URL(location, from).origin;
+		return origin === from.origin ? null : origin;
+	} catch {
+		return null;
+	}
+}
+
+export async function pollForToken(
 	tokenEndpoint: string,
 	deviceCode: string,
 	interval: number,
@@ -98,29 +111,44 @@ async function pollForToken(
 			return body.data;
 		}
 
-		const body = (await res.json()) as { error?: string; interval?: number };
+		// Checked before reading the body: a proxy or WAF can answer 429 without JSON.
+		if (res.status === 429) {
+			const retryAfter = Number(res.headers.get("Retry-After"));
+			const waitSeconds =
+				Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : currentInterval;
+			await new Promise((resolve) => setTimeout(resolve, waitSeconds * 1000));
+			continue;
+		}
 
-		if (body.error === "authorization_pending") {
+		// RFC 8628 errors are strings; EmDash API errors are { code, message } objects.
+		const body = (await res.json()) as {
+			error?: string | { code?: string; message?: string };
+			interval?: number;
+		};
+		const errorCode = typeof body.error === "string" ? body.error : body.error?.code;
+
+		if (errorCode === "authorization_pending") {
 			// Keep polling
 			continue;
 		}
 
-		if (body.error === "slow_down") {
+		if (errorCode === "slow_down") {
 			// Use server-provided interval, or fall back to incrementing by 5s
 			currentInterval = body.interval ?? currentInterval + 5;
 			continue;
 		}
 
-		if (body.error === "expired_token") {
+		if (errorCode === "expired_token") {
 			throw new Error("Device code expired. Please try again.");
 		}
 
-		if (body.error === "access_denied") {
+		if (errorCode === "access_denied") {
 			throw new Error("Authorization was denied.");
 		}
 
 		// Unknown error
-		throw new Error(`Token exchange failed: ${body.error || res.statusText}`);
+		const detail = typeof body.error === "string" ? body.error : body.error?.message || errorCode;
+		throw new Error(`Token exchange failed: ${detail || res.statusText}`);
 	}
 
 	throw new Error("Device code expired (timeout). Please try again.");
@@ -225,8 +253,15 @@ export const loginCommand = defineCommand({
 				accessViaCloudflared = true;
 				res = await headerFetch(discoveryUrl);
 			} else if (res.status === 301 || res.status === 302) {
-				// Non-Access redirect — follow it normally
+				// Redirects are followed only within the same origin.
 				res = await headerFetch(discoveryUrl);
+			}
+
+			const redirectOrigin = redirectTargetOrigin(res, discoveryUrl);
+			if (redirectOrigin) {
+				const target = escapeForTerminal(redirectOrigin);
+				consola.error(`${baseUrl} redirects to ${target}. Run: emdash login --url ${target}`);
+				process.exit(2);
 			}
 
 			if (!res.ok) {
@@ -251,12 +286,14 @@ export const loginCommand = defineCommand({
 					}
 					return;
 				}
-				consola.error(`Discovery failed: ${res.status} ${res.statusText}`);
+				consola.error(`Discovery failed: ${res.status} ${escapeForTerminal(res.statusText)}`);
 				process.exit(2);
 			}
 
 			const discovery = (await res.json()) as DiscoveryResponse;
-			consola.success(`Connected to ${discovery.instance?.name || "EmDash"}`);
+			consola.success(
+				`Connected to ${escapeForTerminal(String(discovery.instance?.name || "EmDash"))}`,
+			);
 
 			const deviceFlow = discovery.auth?.methods?.device_flow;
 
@@ -305,9 +342,9 @@ export const loginCommand = defineCommand({
 			// Step 3: Display instructions
 			console.log();
 			consola.info(`Open your browser to:`);
-			console.log(`  ${pc.cyan(pc.bold(deviceCode.verification_uri))}`);
+			console.log(`  ${pc.cyan(pc.bold(escapeForTerminal(deviceCode.verification_uri)))}`);
 			console.log();
-			consola.info(`Enter code: ${pc.yellow(pc.bold(deviceCode.user_code))}`);
+			consola.info(`Enter code: ${pc.yellow(pc.bold(escapeForTerminal(deviceCode.user_code)))}`);
 			console.log();
 
 			// Try to open browser (best-effort)
@@ -363,7 +400,9 @@ export const loginCommand = defineCommand({
 				user: { email: userEmail, role: userRole },
 			});
 
-			consola.success(`Logged in as ${pc.bold(userEmail)} (${userRole})`);
+			consola.success(
+				`Logged in as ${pc.bold(escapeForTerminal(String(userEmail)))} (${userRole})`,
+			);
 			consola.info(`Token saved to ${pc.dim(resolveCredentialKey(baseUrl))}`);
 		} catch (error) {
 			consola.error(error instanceof Error ? error.message : "Login failed");
@@ -550,9 +589,11 @@ export const whoamiCommand = defineCommand({
 					}),
 				);
 			} else {
-				consola.info(`Email: ${pc.bold(me.email)}`);
-				if (me.name) consola.info(`Name:  ${me.name}`);
-				consola.info(`Role:  ${pc.cyan(roleNames[me.role] || `unknown (${me.role})`)}`);
+				consola.info(`Email: ${pc.bold(escapeForTerminal(String(me.email)))}`);
+				if (me.name) consola.info(`Name:  ${escapeForTerminal(String(me.name))}`);
+				consola.info(
+					`Role:  ${pc.cyan(roleNames[me.role] || `unknown (${escapeForTerminal(String(me.role))})`)}`,
+				);
 				consola.info(`Auth:  ${pc.dim(authMethod)}`);
 				consola.info(`URL:   ${pc.dim(baseUrl)}`);
 			}

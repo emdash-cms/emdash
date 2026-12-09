@@ -231,7 +231,7 @@ To configure this through the API, send the following JSON body to `PUT /_emdash
 
 You can also set `autoSlugRedirects: false` in a [seed collection definition](/themes/seed-files/#collection-properties) or through the MCP collection tools. Set it back to `true` to enable automatic redirects for future slug changes.
 
-EmDash logs requests that end in a 404 response. The **404 Errors** tab on the **Redirects** page shows the most frequently missed paths. For each one, you can add a redirect or mark it as gone (`410`), which tells search engines the page was deleted. A rule made from a logged path matches that path only: if the path contains brackets, its source has them percent-encoded (`/posts/%5Bslug%5D`) so they are not read as a named or catch-all segment. The log keeps up to 10,000 paths and drops the ones not seen for the longest time.
+EmDash logs requests that end in a 404 response. The **404 Errors** tab on the **Redirects** page shows the most frequently missed paths. For each one, you can add a redirect or mark it as gone (`410`), which tells search engines the page was deleted. A rule made from a logged path matches that path only: if the path contains brackets, its source has them percent-encoded (`/posts/%5Bslug%5D`) so they are not read as a named or catch-all segment. The log keeps up to 10,000 paths and drops the ones not seen for the longest time. To stop logging, set [`notFoundLog: false`](/reference/configuration/#notfoundlog) in the EmDash config.
 
 Seed files can also define redirects. See [Redirects](/themes/seed-files/#redirects) in the seed file reference.
 

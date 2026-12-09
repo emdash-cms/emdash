@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
 
-import * as migration099 from "../../../src/database/migrations/099_collection_auto_slug_redirects.js";
+import * as migration101 from "../../../src/database/migrations/101_collection_auto_slug_redirects.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import {
 	describeEachDialect,
@@ -9,7 +9,7 @@ import {
 	type DialectTestContext,
 } from "../../utils/test-db.js";
 
-describeEachDialect("collection auto slug redirects migration (099)", (dialect) => {
+describeEachDialect("collection auto slug redirects migration (101)", (dialect) => {
 	let ctx: DialectTestContext;
 
 	beforeEach(async () => {
@@ -32,7 +32,7 @@ describeEachDialect("collection auto slug redirects migration (099)", (dialect) 
 
 		expect((await registry.getCollection("pending"))?.autoSlugRedirects).toBe(true);
 		expect((await registry.getCollection("seeded"))?.autoSlugRedirects).toBe(true);
-		await migration099.up(ctx.db);
+		await migration101.up(ctx.db);
 		expect((await registry.getCollection("pending"))?.autoSlugRedirects).toBe(true);
 		expect((await registry.getCollection("seeded"))?.autoSlugRedirects).toBe(true);
 	});
@@ -45,7 +45,7 @@ describeEachDialect("collection auto slug redirects migration (099)", (dialect) 
 			.dropColumn("auto_slug_redirects")
 			.execute();
 
-		await migration099.up(ctx.db);
+		await migration101.up(ctx.db);
 
 		const legacy = await ctx.db
 			.selectFrom("_emdash_collections")
@@ -70,7 +70,7 @@ describeEachDialect("collection auto slug redirects migration (099)", (dialect) 
 			.set({ auto_slug_redirects: 0 })
 			.where("slug", "=", "legacy")
 			.execute();
-		await migration099.up(ctx.db);
+		await migration101.up(ctx.db);
 
 		const preserved = await ctx.db
 			.selectFrom("_emdash_collections")

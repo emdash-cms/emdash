@@ -1,33 +1,49 @@
 name: PR Maintenance
 
 on:
-  pull_request_target:
-    types: [opened, edited, synchronize, reopened]
+  workflow_run:
+    workflows: ["PR Event"]
+    types: [completed]
 
 permissions:
+  actions: read
   contents: read
+  issues: read
   pull-requests: write
 
 jobs:
   label:
     name: Maintain PR
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      contains(fromJSON('["opened","edited","synchronize","reopened"]'), github.event.workflow_run.display_title)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
-          sparse-checkout: .github/scripts
+          sparse-checkout: |
+            .github/actions
+            .github/scripts
           persist-credentials: false
+      - id: event
+        uses: ./.github/actions/resolve-pr-event
+        with:
+          actions: opened, edited, synchronize, reopened
       - name: Check PR template
         if: >-
-          github.event.pull_request.user.login != 'dependabot[bot]' &&
-          github.event.pull_request.user.login != 'renovate[bot]' &&
-          github.event.pull_request.user.login != 'emdashbot[bot]'
+          steps.event.outputs.number &&
+          steps.event.outputs.author != 'dependabot[bot]' &&
+          steps.event.outputs.author != 'renovate[bot]' &&
+          steps.event.outputs.author != 'emdashbot[bot]'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PR_FILE: ${{ steps.event.outputs.pr-file }}
         with:
           script: |
-            const body = context.payload.pull_request.body || '';
-            const pr = context.payload.pull_request;
+            const pr = JSON.parse(require('node:fs').readFileSync(process.env.PR_FILE, 'utf8'));
+            const body = pr.body || '';
             const errors = [];
             const isDesign = body.includes('<!-- design-pr -->') || /^design:/i.test(pr.title);
             const hasImplementationTemplate = body.includes('## What does this PR do?') && body.includes('## Type of change');
@@ -134,6 +150,25 @@ jobs:
               }
             }
 
+            // A pull request that closes an initiative's tracking issue would close the
+            // whole initiative when the first of its pull requests merges.
+            const closingPattern = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+(?:https:\/\/github\.com\/emdash-cms\/emdash\/issues\/|emdash-cms\/emdash#|#)(\d+)\b/gi;
+            const closedNumbers = new Set(Array.from(body.matchAll(closingPattern), match => Number(match[1])));
+            for (const number of closedNumbers) {
+              try {
+                const { data: issue } = await github.rest.issues.get({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: number,
+                });
+                if (issue.type?.name === 'Initiative') {
+                  errors.push(`#${number} is a roadmap initiative. Refer to it with \`Part of #${number}\` instead of a closing keyword, and close a task sub-issue instead. See [ROADMAP.md](https://github.com/emdash-cms/emdash/blob/main/ROADMAP.md#from-idea-to-shipped).`);
+                }
+              } catch (error) {
+                if (error.status !== 404) throw error;
+              }
+            }
+
             const marker = '<!-- pr-compliance-check -->';
             const { data: comments } = await github.rest.issues.listComments({
               owner: context.repo.owner,
@@ -180,11 +215,13 @@ jobs:
             }
 
       - name: Triage PR
-        if: always() && github.event.action != 'edited'
+        if: always() && steps.event.outputs.number && steps.event.outputs.action != 'edited'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          PR_FILE: ${{ steps.event.outputs.pr-file }}
         with:
           script: |
-            const pr = context.payload.pull_request;
+            const pr = JSON.parse(require('node:fs').readFileSync(process.env.PR_FILE, 'utf8'));
             const labels = new Set();
             const body = pr.body || '';
             const isDesign = body.includes('<!-- design-pr -->') || /^design:/i.test(pr.title);
