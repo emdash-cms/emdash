@@ -1,10 +1,18 @@
 const SEPARATOR_PATTERN = /[\s_]+/gu;
 const UNSAFE_CHARACTER_PATTERN = /[^\p{Letter}\p{Number}\p{Mark}-]+/gu;
 const MULTIPLE_HYPHENS_PATTERN = /-+/g;
-const EDGE_HYPHENS_PATTERN = /^-+|-+$/g;
-const TRAILING_HYPHENS_PATTERN = /-+$/g;
 const USABLE_CHARACTER_PATTERN = /[\p{Letter}\p{Number}]/u;
 const GRAPHEME_SEGMENTER = new Intl.Segmenter("en", { granularity: "grapheme" });
+
+function trimHyphens(value: string, trimLeading: boolean): string {
+	let start = 0;
+	let end = value.length;
+	if (trimLeading) {
+		while (start < end && value.charCodeAt(start) === 45) start++;
+	}
+	while (end > start && value.charCodeAt(end - 1) === 45) end--;
+	return start === 0 && end === value.length ? value : value.slice(start, end);
+}
 
 function fallbackSlug(value: string): string {
 	let hash = 2_166_136_261;
@@ -26,7 +34,7 @@ function truncateByGrapheme(value: string, maxLength: number): string {
 		result += segment;
 		length++;
 	}
-	return result.replace(TRAILING_HYPHENS_PATTERN, "");
+	return trimHyphens(result, false);
 }
 
 /**
@@ -39,11 +47,13 @@ function truncateByGrapheme(value: string, maxLength: number): string {
  */
 export function slugify(text: string, maxLength = 80): string {
 	const normalized = text.normalize("NFKC").toLowerCase();
-	const slug = normalized
-		.replace(SEPARATOR_PATTERN, "-")
-		.replace(UNSAFE_CHARACTER_PATTERN, "")
-		.replace(MULTIPLE_HYPHENS_PATTERN, "-")
-		.replace(EDGE_HYPHENS_PATTERN, "");
+	const slug = trimHyphens(
+		normalized
+			.replace(SEPARATOR_PATTERN, "-")
+			.replace(UNSAFE_CHARACTER_PATTERN, "")
+			.replace(MULTIPLE_HYPHENS_PATTERN, "-"),
+		true,
+	);
 	const value = USABLE_CHARACTER_PATTERN.test(slug) ? slug : fallbackSlug(normalized);
 	return truncateByGrapheme(value, maxLength);
 }

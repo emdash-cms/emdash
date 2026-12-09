@@ -19,6 +19,9 @@ describe("slugify", () => {
 	it("normalizes unicode text and falls back deterministically for unusable input", () => {
 		expect(slugify("Hello World")).toBe("hello-world");
 		expect(slugify("Ｃａｆｅ\u0301＿２０２６")).toBe("café-2026");
+		expect(slugify("---hello---world---")).toBe("hello-world");
+		expect(slugify("hello-world", 6)).toBe("hello");
+		expect(slugify("-".repeat(10_000))).toMatch(/^untitled-[a-z0-9]+$/);
 		expect(slugify("क्षक्ष", 1)).toBe("क्ष");
 		const fallback = slugify("😀😀");
 		expect(fallback).toMatch(/^untitled-[a-z0-9]+$/);
@@ -31,6 +34,8 @@ describe("slugifyIdentifier", () => {
 	it("folds umlauts and ligatures into valid ASCII identifiers", () => {
 		expect(slugifyIdentifier("Größe")).toBe("groesse");
 		expect(slugifyIdentifier("Ärger mit Öl")).toBe("aerger_mit_oel");
+		expect(slugifyIdentifier("___hello___world___")).toBe("hello_world");
+		expect(slugifyIdentifier(`${"a".repeat(62)}_b`)).toBe("a".repeat(62));
 		expect(slugifyIdentifier("æon")).toBe("aeon");
 		expect(slugifyIdentifier("Łódź")).toBe("lodz");
 		expect(slugifyIdentifier("2024年")).toBe("");

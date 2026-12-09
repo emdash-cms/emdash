@@ -22,9 +22,16 @@ const SPECIAL_REPLACEMENTS = new Map<string, string>([
 ]);
 
 const NON_IDENTIFIER_CHARACTERS = /[^a-z0-9]+/g;
-const LEADING_TRAILING_UNDERSCORES = /^_+|_+$/g;
 const COMBINING_MARKS = /\p{Mn}/gu;
 const LEADING_LETTER_PATTERN = /^[a-z]/;
+
+function trimUnderscores(value: string): string {
+	let start = 0;
+	let end = value.length;
+	while (start < end && value.charCodeAt(start) === 95) start++;
+	while (end > start && value.charCodeAt(end - 1) === 95) end--;
+	return start === 0 && end === value.length ? value : value.slice(start, end);
+}
 
 /**
  * Convert a human-readable label into a database-style identifier slug.
@@ -45,14 +52,14 @@ export function slugifyIdentifier(value: string): string {
 	}
 
 	result = result.toLowerCase().normalize("NFKD").replace(COMBINING_MARKS, "");
-	result = result.replace(NON_IDENTIFIER_CHARACTERS, "_").replace(LEADING_TRAILING_UNDERSCORES, "");
+	result = trimUnderscores(result.replace(NON_IDENTIFIER_CHARACTERS, "_"));
 
 	if (!result || !LEADING_LETTER_PATTERN.test(result)) {
 		return "";
 	}
 
 	if (result.length > IDENTIFIER_MAX_LENGTH) {
-		result = result.slice(0, IDENTIFIER_MAX_LENGTH).replace(LEADING_TRAILING_UNDERSCORES, "");
+		result = trimUnderscores(result.slice(0, IDENTIFIER_MAX_LENGTH));
 	}
 
 	return result;

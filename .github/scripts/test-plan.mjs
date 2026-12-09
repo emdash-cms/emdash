@@ -186,6 +186,7 @@ const RULES = [
 			"e2e_node",
 			"e2e_cloudflare",
 			"e2e_table",
+			"visual",
 			"preview",
 		],
 	},

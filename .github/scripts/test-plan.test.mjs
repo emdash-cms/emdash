@@ -245,7 +245,7 @@ describe("test plan", () => {
 		assert.deepEqual(plan.unit_packages, ["@emdash-cms/marketplace", "@emdash-cms/aggregator"]);
 	});
 
-	it("runs unit, smoke, admin browser, and E2E lanes for internal-utils changes", () => {
+	it("runs unit, smoke, admin browser, visual, and E2E lanes for internal-utils changes", () => {
 		const plan = createTestPlan(["packages/internal-utils/src/slugify.ts"]);
 
 		assert.equal(plan.unit, true);
@@ -256,6 +256,7 @@ describe("test plan", () => {
 		assert.equal(plan.e2e_node, true);
 		assert.equal(plan.e2e_cloudflare, true);
 		assert.equal(plan.e2e_table, true);
+		assert.equal(plan.visual, true);
 		assert.equal(plan.preview, true);
 	});
 
