@@ -720,7 +720,7 @@ Export the current local model and all content back to the template path:
 npx emdash export-seed --database ./data.db --with-content=all > seed/seed.json
 ```
 
-`export-seed` works directly on a local SQLite file. For a deployed D1 database, export it to a local file first. Review exported settings, content, and media references before committing the result. To make exported media importable on another site, pass `--media-base-url`; see [Media URLs](/reference/cli/#media-urls).
+`export-seed` works directly on a local SQLite file. For local Cloudflare D1, omit `--database` to [discover Wrangler's database](/reference/cli/#local-cloudflare-d1) when `data.db` is absent. For a deployed D1 database, export it to a local file first. Review exported settings, content, and media references before committing the result. To make exported media importable on another site, pass `--media-base-url`; see [Media URLs](/reference/cli/#media-urls).
 
 ## Next steps
 
