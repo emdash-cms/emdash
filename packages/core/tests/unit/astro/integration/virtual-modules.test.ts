@@ -16,9 +16,11 @@ import {
 	generateSeedModule,
 	generateStockImageEndpointModule,
 	RESOLVED_VIRTUAL_BUILD_ID,
+	RESOLVED_VIRTUAL_BUILD_TIME_ID,
 	RESOLVED_VIRTUAL_SANDBOXED_PLUGINS_ID,
 	RESOLVED_VIRTUAL_SCHEDULER_ID,
 	RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID,
+	VIRTUAL_BUILD_TIME_ID,
 } from "../../../../src/astro/integration/virtual-modules.js";
 import {
 	createVirtualModulesPlugin,
@@ -243,15 +245,21 @@ describe("createVirtualModulesPlugin scheduler wiring", () => {
 		expect(out).not.toContain("NodeCronScheduler");
 	});
 
-	it("keeps the build timestamp stable across repeated loads", () => {
+	it("keeps the build timestamp stable across repeated loads in its own virtual module", () => {
 		const plugin = buildPlugin("@astrojs/cloudflare");
 		callHook(plugin.configResolved, { command: "build" });
 
-		const first = callHook<string>(plugin.load, RESOLVED_VIRTUAL_BUILD_ID);
-		const second = callHook<string>(plugin.load, RESOLVED_VIRTUAL_BUILD_ID);
+		expect(callHook(plugin.resolveId, VIRTUAL_BUILD_TIME_ID)).toBe(RESOLVED_VIRTUAL_BUILD_TIME_ID);
+		const first = callHook<string>(plugin.load, RESOLVED_VIRTUAL_BUILD_TIME_ID);
+		const second = callHook<string>(plugin.load, RESOLVED_VIRTUAL_BUILD_TIME_ID);
 
 		expect(first).toBe(second);
 		expect(Number(/buildTime = (\d+)/.exec(first)?.[1])).toBeGreaterThan(0);
+
+		const buildModule = callHook<string>(plugin.load, RESOLVED_VIRTUAL_BUILD_ID);
+		expect(buildModule).toBe(
+			'export const devServer = false;\nexport { buildTime } from "virtual:emdash/build-time";',
+		);
 	});
 
 	it("marks the build module as `devServer` from the Astro command, whatever Vite resolves", () => {

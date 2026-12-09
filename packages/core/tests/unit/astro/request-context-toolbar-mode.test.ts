@@ -415,3 +415,64 @@ describe("toolbar: rewritten pages", () => {
 		expect((await res.text()).match(/<!-- EmDash Toolbar Bootstrap -->/g)).toHaveLength(1);
 	});
 });
+
+describe("toolbar label module loading", () => {
+	it("defers loading @emdash-cms/admin/locales/server until the toolbar is actually injected", async () => {
+		let serverLocalesLoaded = false;
+		vi.resetModules();
+		vi.doMock("astro:middleware", () => ({
+			defineMiddleware: (handler: unknown) => handler,
+		}));
+		vi.doMock("virtual:emdash/config", () => ({ default: { toolbar: "server" } }));
+		vi.doMock("@emdash-cms/admin/locales/server", () => {
+			serverLocalesLoaded = true;
+			return {
+				loadVisualEditingToolbarLabels: vi.fn(async () => ({
+					publish: "Publish",
+					publishing: "Publishing...",
+					sessionExpired: "Session expired",
+					refreshPage: "Refresh",
+					publishFailed: "Publish failed",
+					editMode: "Edit",
+					openInAdmin: "Open in admin",
+					hideToolbar: "Hide",
+					draft: "Draft",
+					published: "Published",
+					unpublishedChanges: "Unpublished changes",
+					unsaved: "Unsaved",
+					saving: "Saving...",
+					saved: "Saved",
+					saveFailed: "Save failed",
+				})),
+			};
+		});
+
+		try {
+			const mod = await import("../../../src/astro/middleware/request-context.js");
+			// eslint-disable-next-line typescript/no-unsafe-type-assertion -- test harness casts the middleware to a plain function
+			const onRequest = mod.default as unknown as Middleware;
+
+			expect(serverLocalesLoaded).toBe(false);
+
+			const anonRes = await onRequest(buildContext({}), async () => htmlResponse());
+			expect(await anonRes.text()).not.toContain("emdash-toolbar");
+			expect(serverLocalesLoaded).toBe(false);
+
+			const fragmentRes = await onRequest(
+				buildContext({ user: EDITOR }),
+				async () =>
+					new Response("<div>fragment without body</div>", {
+						headers: { "content-type": "text/html" },
+					}),
+			);
+			expect(await fragmentRes.text()).not.toContain("emdash-toolbar");
+			expect(serverLocalesLoaded).toBe(false);
+
+			const editorRes = await onRequest(buildContext({ user: EDITOR }), async () => htmlResponse());
+			expect(await editorRes.text()).toContain('id="emdash-toolbar"');
+			expect(serverLocalesLoaded).toBe(true);
+		} finally {
+			vi.doUnmock("@emdash-cms/admin/locales/server");
+		}
+	});
+});

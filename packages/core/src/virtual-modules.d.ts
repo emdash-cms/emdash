@@ -213,13 +213,6 @@ declare module "virtual:emdash/env" {
 
 declare module "virtual:emdash/build" {
 	/**
-	 * Epoch milliseconds at which this build's virtual modules were generated.
-	 * Folded into the route cache validator so a code-only deploy — which
-	 * renames `/_astro/*` without touching content — still invalidates HTML a
-	 * browser cached from an earlier deployment.
-	 */
-	export const buildTime: number;
-	/**
 	 * `true` only when the Astro command is `astro dev`; always `false` in
 	 * `astro build` output.
 	 * Dev-only endpoints gate on this in addition to `import.meta.env.DEV`,
@@ -227,6 +220,23 @@ declare module "virtual:emdash/build" {
 	 * build made with `NODE_ENV` set to anything but `production`.
 	 */
 	export const devServer: boolean;
+	/**
+	 * Re-exported from `virtual:emdash/build-time` for compatibility.
+	 * Prefer importing `buildTime` directly from `virtual:emdash/build-time`
+	 * so modules that only read `devServer` stay independent of per-build
+	 * timestamp changes.
+	 */
+	export const buildTime: number;
+}
+
+declare module "virtual:emdash/build-time" {
+	/**
+	 * Epoch milliseconds at which this build's virtual modules were generated.
+	 * Folded into the route cache validator so a code-only deploy, which
+	 * renames `/_astro/*` without touching content, still invalidates HTML a
+	 * browser cached from an earlier deployment.
+	 */
+	export const buildTime: number;
 }
 
 declare module "virtual:emdash/stock-image-endpoint" {
