@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, it } from "vitest";
 
 import { handleContentCreate, handleContentUpdate } from "../../../src/api/handlers/content.js";
+import { handleMediaRegisterUpload } from "../../../src/api/handlers/media.js";
 import { handleSitemapData } from "../../../src/api/handlers/seo.js";
 import { ContentRepository } from "../../../src/database/repositories/content.js";
 import { MediaRepository } from "../../../src/database/repositories/media.js";
@@ -13,6 +14,7 @@ import {
 	teardownForDialect,
 	type DialectTestContext,
 } from "../../utils/test-db.js";
+import { createMemoryStorage } from "../../utils/transfer/memory-storage.js";
 
 describeEachDialect("SEO image writes", (dialect) => {
 	let ctx: DialectTestContext;
@@ -118,7 +120,7 @@ describeEachDialect("SEO image writes", (dialect) => {
 	});
 
 	it.each(["pending", "failed"] as const)(
-		"resolves %s uploads without introducing a validation failure after content writes",
+		"preserves %s upload IDs without introducing a validation failure after content writes",
 		async (status) => {
 			const image = await media.create({
 				filename: "share.webp",
@@ -131,11 +133,38 @@ describeEachDialect("SEO image writes", (dialect) => {
 				seo: { image: image.id },
 			});
 			expect(result.success).toBe(true);
-			expect((await seo.get("post", contentId)).image).toBe(
-				"/_emdash/api/media/file/not-ready.webp",
-			);
+			expect((await seo.get("post", contentId)).image).toBe(image.id);
 		},
 	);
+
+	it("keeps a pending signed-upload ID repairable after confirmation retires its temporary key", async () => {
+		const storage = createMemoryStorage();
+		const body = new Uint8Array([1, 2, 3]);
+		const temporaryKey = "signed-upload-target.webp";
+		const image = await media.createPending({
+			filename: "share.webp",
+			mimeType: "image/webp",
+			size: body.byteLength,
+			storageKey: temporaryKey,
+		});
+		await storage.upload({ key: temporaryKey, body, contentType: "image/webp" });
+		await seo.upsert("post", contentId, { image: image.id });
+
+		const confirmed = await handleMediaRegisterUpload(ctx.db, storage, {
+			storageKey: temporaryKey,
+		});
+		if (!confirmed.success) throw new Error(confirmed.error.message);
+		const permanentKey = confirmed.data.item.storageKey;
+		expect(permanentKey).not.toBe(temporaryKey);
+		expect(await storage.exists(temporaryKey)).toBe(false);
+		expect(await storage.exists(permanentKey)).toBe(true);
+		const stored = await seo.get("post", contentId);
+		expect(stored.image).toBe(image.id);
+
+		const repaired = await seo.upsert("post", contentId, { image: stored.image });
+		expect(repaired.image).toBe(`/_emdash/api/media/file/${permanentKey}`);
+		expect(getSeoMeta({ seo: repaired, data: {} }).ogImage).toBe(repaired.image);
+	});
 
 	it("preserves unknown ULIDs for legacy storage keys and stale references", async () => {
 		const image = "01ARZ3NDEKTSV4RRFFQ69G5FAV";

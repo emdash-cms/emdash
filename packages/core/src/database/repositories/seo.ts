@@ -134,8 +134,9 @@ export class SeoRepository {
 				.selectFrom("media")
 				.select("storage_key")
 				.where("id", "=", input.image)
+				.where("status", "=", "ready")
 				.executeTakeFirst();
-			// Unknown ULIDs may be legacy extensionless storage keys.
+			// Signed uploads change keys on confirmation; unknown ULIDs may be legacy storage keys.
 			if (media) {
 				input = { ...input, image: localMediaFileUrl(media.storage_key) };
 			}
