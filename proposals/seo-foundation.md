@@ -314,7 +314,7 @@ interface SiteIdentity {
 
 Each property maps to the Schema.org property of the same name. The organization properties are the ones Google lists for `Organization` ([Organization structured data](https://developers.google.com/search/docs/appearance/structured-data/organization)); `identifiers` with `propertyID` `vatID` or `taxID` map to those properties, and `iso6523Code` values (for example `0199:` for an LEI or `0060:` for a DUNS number) map to `iso6523Code`, which Google recommends over `leiCode` and `duns`. Other `propertyID` values become `identifier` entries of type `PropertyValue`. The policy properties come from Schema.org ([publishingPrinciples](https://schema.org/publishingPrinciples)). Google doesn't document them as a search feature, so the admin shows them in a collapsed section for news publishers.
 
-Settings, REST and MCP read and write `identity` like the other `site:*` keys, behind the existing `settings:manage` permission. `site:identity` is added to `PORTABLE_SETTING_NAMES`, so site transfer exports and imports it.
+Settings, REST and MCP read and write `identity` like the other `site:*` keys, behind the existing `settings:manage` permission. Site transfer exports and imports it under the rules in [Site transfer](#site-transfer).
 
 The admin edits identity in the SEO settings, which become one screen. This RFC adds its publisher section (type, name, logo, links and the collapsed organization details) and the schema type per collection; follow-up proposals add their own sections to the same screen. The publisher section replaces `Settings > Social`, and the old route redirects to it.
 
@@ -340,29 +340,35 @@ The folded byline subquery in the content query and the byline repository querie
 
 #### Head output
 
-`<link rel="me">` is emitted for every site link with `relMe` that resolves to an https URL, and on an author archive also for the links of that byline, or of its user when it has one. `PageMetadataLinkRel` gains `"me"`, so plugins can contribute such links.
+`<link rel="me">` is emitted for every site link with `relMe` that resolves to an https URL, and on an author archive also for the links of that byline, or of its user when it has one. Core renders `<link rel="me">` directly in its site-identity head output (alongside `<link rel="icon">` in `renderSiteIdentity`), rather than adding `"me"` to `PageMetadataLinkRel`. That keeps `rel="me"` verification core-only, so a sandboxed plugin cannot claim ownership of a profile on the site's behalf.
 
 ### Phase 2: connected graph and canonical URLs
 
 #### URL resolution
 
-Phase 2 depends on one function that returns an entry's public URL:
+Phase 2 uses the same shared entry-URL resolver that `ctx.content.getPublicUrl()` and [RFC #4723](https://github.com/emdash-cms/emdash/pull/4723) share, instead of introducing a second function with different rules:
 
 ```ts
-function resolveEntryUrl(entry: {
+function resolveEntryPublicUrl(input: {
 	collection: string;
 	id: string;
 	slug: string | null;
+	status: string;
+	publishedAt: string | null;
 	locale: string;
-	data: Record<string, unknown>;
+	urlPattern: string | null;
+	routable: boolean;
+	siteUrl: string | null;
+	basePath?: string;
+	trailingSlash?: "always" | "never" | "ignore";
 }): Promise<string | null>;
 ```
 
-It wraps today's `resolveLocalizedContentRoutePath` (URL pattern, locale prefix, trailing slash) and prefixes the public site URL from `getPublicSiteUrl()`. When [Discussion #4336](https://github.com/emdash-cms/emdash/discussions/4336) adds a way to override entry URLs, the override plugs into this function. The canonical link, `og:url`, graph URLs and `@id` values, breadcrumbs and sitemap `<loc>` all call it, and none of them builds an entry URL another way. Follow-up proposals that need an entry URL call it too.
+It runs in memory, wrapping `resolveLocalizedContentRoutePath` (URL pattern with date tokens from `publishedAt`, locale prefix, trailing slash) and prefixing `withBasePath(siteUrl, basePath)`. One set of rules governs when `null` comes back: no `siteUrl`, `status !== "published"`, no `slug`, `!routable`, or a locale the site does not serve. When [Discussion #4336](https://github.com/emdash-cms/emdash/discussions/4336) adds a way to override entry URLs, the override plugs into this function.
+
+`ctx.content.getPublicUrl()`, `ctx.content.list({ publicUrl: true })`, sitemap `<loc>`, breadcrumbs, canonical links, `og:url` and JSON-LD graph URLs and `@id` values all call this function. `getPublicUrl()` and `list()` pass the configured `site:url` (so they return `null` when it is unset). When rendering a public page head without `site:url`, `EmDashHead` passes the request origin as `siteUrl`, matching today's `og:url` and sitemap fallback, and the SEO settings screen warns while `site:url` is unset because preview and production hosts can differ.
 
 A new site setting, `seo.authorUrlPattern` (for example `/authors/{slug}/`), gives bylines a public archive URL. When it is unset, author nodes use the byline's `websiteUrl` as `url` and fall back to an `@id` under the site URL (`{siteUrl}/#/schema/person/{translationGroup}`), so the same author keeps one identity across pages and locales.
-
-When `site:url` is unset, URLs fall back to the request origin, as today. The SEO settings screen shows a warning while it is unset, because preview and production hosts can differ.
 
 #### Canonical rules
 
@@ -370,12 +376,12 @@ These rules follow Google's canonicalization guidance ([How to specify a canonic
 
 1. Every content page emits `<link rel="canonical">`. Without an editor override, it points at the page itself. Google: "Do include a rel="canonical" link on the canonical page itself".
 2. The URL is absolute and has no fragment. Google asks for absolute rather than relative paths and generally doesn't support fragments in canonical URLs. Graph `@id` values keep their fragments, because they identify nodes, not pages.
-3. Query parameters are removed, so `?utm_source=…` and `?gclid=…` variants point at the clean URL. Pagination is the exception: page 2 of an archive is its own canonical and doesn't point at page 1. Templates pass the page number in the page context.
+3. Query parameters are removed by default, so `?utm_source=…` and `?gclid=…` variants point at the clean URL. Templates that paginate or filter by query parameter pass `canonicalQueryParams?: string[]` in `createPublicPageContext` to name the parameters that identify a distinct page (for example `["cursor"]` on the shipped cursor-paginated archives, or `["page"]` on numbered archives). Core keeps only those named parameters when present and non-empty, in the order listed, and strips all others.
 4. A translation points at itself, never at the default locale. Google asks hreflang sites to use a canonical page in the same language. hreflang alternates keep coming from `getHreflangAlternates`.
 5. An editor's override in the SEO panel resolves to an absolute URL, as today. When it points at another URL, the entry is left out of the sitemap, so the site never submits a URL whose page names a different canonical.
 6. Core emits the canonical in the HTML head only, not also as a `Link` header. Google recommends choosing one method because two can disagree.
 7. A page with `noindex` keeps its self-referencing canonical. Google advises against using `noindex` to choose a canonical.
-8. Custom Astro routes pass `canonical` to `createPublicPageContext`, as today. When they don't, core uses the request URL without query string, under the same rules.
+8. Custom Astro routes pass `canonical` to `createPublicPageContext`, as today. When they don't, core builds the canonical from the configured site origin (or the request origin when `site:url` is unset), normalizes the request path with Astro's `trailingSlash` setting (the same normalization `resolveLocalizedContentRoutePath` applies, so `/about` and `/about/` do not produce two different canonicals when `trailingSlash` is `"always"` or `"never"`), and applies rule 3 to the query string.
 
 `og:url` always equals the canonical URL. Google treats a canonical as a hint, so these rules can only make the site's own signals consistent.
 
@@ -439,7 +445,7 @@ Sandboxed plugins get the same contribution kind, through the `page:metadata` ho
 
 #### Author data in the page context
 
-`createPublicPageContext` accepts `authors?: BylineSummary[]`. Templates pass `entry.data.bylines`, which `getEmDashEntry` already hydrates. When `authors` is absent, the article node falls back to `articleMeta.author` as a name-only `Person`, which is today's output. Core never queries bylines during a page render to build the graph.
+`BylineInfo` (the public byline projection used by plugin APIs) gains `jobTitle: string | null` and `profileLinks: ProfileLink[]`. `PublicPageContext` carries `authors?: BylineInfo[]`. `createPublicPageContext` accepts `authors?: Array<BylineInfo | BylineSummary>` so templates can pass `entry.data.bylines` directly, and strips each item down to `BylineInfo` when building the context. Sandboxed `page:metadata` hooks therefore never see `userId`, `isGuest` or custom byline fields. When `authors` is absent, the article node falls back to `articleMeta.author` as a name-only `Person`, which is today's output. Core never queries bylines during a page render to build the graph.
 
 ## Compatibility and migration
 
@@ -452,7 +458,14 @@ Sandboxed plugins get the same contribution kind, through the `page:metadata` ho
 - **Writing legacy.** A client that writes `site:social` updates the first link of each matching platform in `site:identity` and leaves every other link and switch untouched. An empty string removes that platform's first link.
 - **Rollback.** An older version ignores `site:identity`. `site:social` still holds the current six values, because every write kept it in sync.
 
-Site transfer exports `site:identity`. An older version that imports it ignores the unknown setting.
+### Site transfer
+
+Transfer record schemas (`settingRecordSchema`, `bylineRecordSchema` and `principalRecordSchema` in `transfer/format/kinds.ts`) are `z.strictObject`, and `settingRecordSchema.id` is an enum of `PORTABLE_SETTING_NAMES`. An older version would reject a package carrying `site:identity` or new fields on `byline` or `principal`, rather than ignoring them.
+
+- **Settings:** `site:identity` is added to `PORTABLE_SETTING_NAMES` and `SETTING_MEDIA_REFERENCE_PATHS` (`"site:identity": [["logo", "mediaId"]]`) so the publisher logo media reference is tracked and rewritten across export and import like `site:logo`.
+- **Byline columns:** `transfer/format/columns.ts` classifies `_emdash_bylines.profile_links` as a JSON `field` (`profileLinks`) and `_emdash_bylines.job_title` as a text `field` (`jobTitle`). Both are optional on `bylineRecordSchema` and omitted when null.
+- **User profile links:** `users` stays in `NON_PORTABLE_TABLES`. `principalRecordSchema` gains an optional `profileLinks` array, populated from `users.profile_links` on export when non-empty. On import, mapped target users whose own `profile_links` column is null receive the exported links; existing non-null links on a target user are kept so importing a site into an existing user account does not overwrite that user's own profile.
+- **Package feature:** A new `site_identity` feature is added to `SITE_PACKAGE_FEATURES` as a required feature (unlike `comment_reactions`, it cannot be optional because older readers reject the new `setting` enum value and strict `byline`/`principal` fields). The exporter includes `site_identity` in `manifest.features` and `manifest.requiredFeatures` only when the exported package actually contains a `site:identity` setting or non-empty `profileLinks` / `jobTitle` values on any byline or principal. Packages from sites without those values omit the feature and fields and stay importable by older versions; packages that use them fail fast on older versions with an unsupported-feature error instead of a schema error mid-import.
 
 ### Author columns
 
@@ -476,17 +489,19 @@ Collection sitemaps keep their URLs. Entries whose SEO canonical points at anoth
 
 ## Security and privacy
 
-- **Untrusted input.** Profile link values, identity fields and plugin graph nodes reach HTML only through `safeJsonLdSerialize` or attribute escaping. `rel="me"` and `sameAs` accept `https:` URLs only. `jsonld-node` contributions use the same serializer as `jsonld` contributions today.
+- **Untrusted input.** Profile link values, identity fields and plugin graph nodes reach HTML only through `safeJsonLdSerialize` or attribute escaping. `rel="me"` and `sameAs` accept `https:` URLs only. `rel="me"` is emitted only by core, not through `PageMetadataLinkRel`, so sandboxed plugins cannot inject profile verification links. `jsonld-node` contributions use the same serializer as `jsonld` contributions today.
+- **Plugin exposure.** `PublicPageContext.authors` uses `BylineInfo`, stripping `userId`, `isGuest` and custom byline fields before `page:metadata` hooks run.
 - **Authorization.** Site identity requires `settings:manage`. A user's profile links can be written only by that user, through `POST /_emdash/api/auth/me`. Guest byline links and job titles follow the existing byline permissions.
 - **Privacy.** A personal site may publish an address, email or telephone number. Every identity field is optional and empty by default, and the admin labels the section as public.
 
 ## Performance
 
-The logged-out render path keeps its query count:
+The logged-out render path keeps its query count. Every input `EmDashHead` needs reaches it without a new query:
 
-- `site:identity` is a `site:*` option, so it arrives with the existing `getSiteSettings()` read and its isolate cache.
-- Author nodes use `entry.data.bylines`, which entry hydration already loads. The byline columns are part of the row that query already selects, and a user's links arrive through a `LEFT JOIN` on the `users` primary key inside the same byline subquery. A prototype of that join on `main` kept the query counts of every route unchanged on SQLite and D1 (`pnpm query-counts`), and SQLite's query plan looks up `users` by primary key. The perf fixture has no bylines linked to users, so the prototype measured query counts and the plan, not render time with stored links.
-- The graph is built in memory. Building and serializing it adds CPU time per render; the implementation measures it on a representative article page on Workers and reports the numbers in the Phase 2 PR.
+- **Site identity and logo:** `site:identity` is a `site:*` option, so it arrives with the existing `getSiteSettings()` read and its isolate cache. In `loadSiteSettingsSnapshot()`, media references across `site:logo`, `site:favicon`, `site:seo.defaultOgImage` and `site:identity.logo` are collected, deduplicated by `mediaId` and resolved in one batched `WHERE id IN (...)` media query instead of separate per-field lookups. When `site:identity.logo` is unset or shares `mediaId` with `site:logo`, cold-start media lookups do not increase; when several settings carry distinct media IDs, cold-start queries drop to at most one media lookup total.
+- **Entry routing and collection schema type:** The loader's single-entry query already folds `_emdash_collections.title_field` into `_emdash_entry_metadata`. It expands that same `_emdash_collections` subselect to return `url_pattern`, `routable` and `admin_config` (carrying `seo.schemaType`) in the same JSON object, adding zero queries. Alongside `primeSeoPanel()`, the loader and the object-cache revive path in `getEmDashEntry()` prime a request-scoped entry head metadata record (collection routing fields plus `status`, `publishedAt` and `locale` from the content row already read). `EmDashHead` reads it from request cache with no fallback database query. When an entry was not fetched through EmDash's loader in the current request, `EmDashHead` falls back to the normalized request URL (rule 8) and the default schema type rather than querying the database.
+- **Author links:** Author nodes use `page.authors` (stripped from `entry.data.bylines`), which entry hydration already loads. The byline columns are part of the row that query already selects, and a user's links arrive through a `LEFT JOIN` on the `users` primary key inside the same byline subquery. A prototype of that join on `main` kept the query counts of every route unchanged on SQLite and D1 (`pnpm query-counts`), and SQLite's query plan looks up `users` by primary key. The perf fixture has no bylines linked to users, so the prototype measured query counts and the plan, not render time with stored links.
+- **Graph assembly:** The graph is built in memory. Building and serializing it adds CPU time per render; the implementation measures it on a representative article page on Workers and reports the numbers in the Phase 2 PR.
 - `pnpm query-counts` snapshots show no increase on logged-out routes in any phase.
 
 ## Failure handling
@@ -497,12 +512,13 @@ The logged-out render path keeps its query count:
 
 ## Verification
 
-- **Unit tests** for the platform registry, link validation, legacy synthesis, both directions of the `site:social` sync, link resolution for bylines linked to a user and for guest bylines, each canonical rule, graph assembly per page type, `@id` stability, and the three contribution modes.
+- **Unit tests** for the platform registry, link validation, legacy synthesis, both directions of the `site:social` sync, link resolution for bylines linked to a user and for guest bylines, `resolveEntryPublicUrl` agreement with `ctx.content.getPublicUrl()`, each canonical rule (including `canonicalQueryParams` and `trailingSlash` normalization on custom routes), `BylineInfo` stripping on `createPublicPageContext`, graph assembly per page type, `@id` stability, and the three contribution modes.
+- **Transfer tests** covering export and import of `site:identity` (including `logo` media reference rewriting), byline `profileLinks` and `jobTitle`, principal `profileLinks` (without overwriting existing target user links), `site_identity` feature inclusion when used and omission when absent.
 - **Dialect tests** with `describeEachDialect` for the migration, including a restart after the first completed statement.
 - **Real D1 tests** in `tests/workerd` for the migration and for the options batch that writes `site:identity` and `site:social` together.
-- **Render tests** in `tests/repro` for an article, an author archive, a translation and page 2 of an archive. Each checks that canonical, `og:url`, sitemap `<loc>` and graph URLs agree for the same entry.
+- **Render tests** in `tests/repro` for an article, an author archive, a translation, a custom route with and without a trailing slash, and a cursor-paginated archive page (`?cursor=...`). Each checks that canonical, `og:url`, sitemap `<loc>` and graph URLs agree for the same entry, and that `<link rel="me">` cannot be injected by a plugin.
 - **External validation.** The demo site's article, author and home pages checked with Google's Rich Results Test and the Schema.org validator, with results linked from the implementation PRs.
-- **Query counts.** `pnpm query-counts` on SQLite and D1 shows no increase on logged-out routes.
+- **Query counts.** `pnpm query-counts` on SQLite and D1 shows no increase on logged-out routes, including cold-start settings loads with `site:identity.logo` set.
 - **Admin.** Playwright tests for editing site identity, a user's own profile links and guest byline links, including the Arabic layout, and screenshots in every UI PR.
 
 ## Rollout and implementation
@@ -511,14 +527,14 @@ Kevin Kyburz (@swissky) and Evgenii Zinner (@Evgenii-Zinner) implement the phase
 
 Phase 1 starts from Evgenii's prototype on the [`feat/dynamic-social-links`](https://github.com/Evgenii-Zinner/emdash/tree/feat/dynamic-social-links) branch of his fork. It already synthesizes the link list from `site:social` on read, converts stored handles to profile URLs with `relMe: false`, merges legacy writes without dropping custom links, and keeps `site:social` in sync on every write, with unit and render tests. The implementation PR keeps that engine, moves the list into `site:identity.links`, adds handle-only platforms and the separate `sameAs` switch, and moves `sameAs` from `WebSite` to the publisher node. The admin editor is rebuilt for the identity screen.
 
-- **Phase 1:** profile link types and platform registry, `site:identity` with legacy sync, user and byline columns, the SEO settings screen and the Profile screen, `rel="me"`, `getSiteIdentity()`.
-- **Phase 2:** `resolveEntryUrl`, canonical rules, graph builders and `jsonld-node`, `authors` in the page context. The templates in `templates/` pass `authors` and pagination in the same PR.
+- **Phase 1:** profile link types and platform registry, `site:identity` with legacy sync, batched settings media resolution, user and byline columns, site transfer support (`site_identity` feature, column classes, principal links), the SEO settings screen and the Profile screen, core-only `rel="me"`, `getSiteIdentity()`.
+- **Phase 2:** shared `resolveEntryPublicUrl` (aligned with [RFC #4723](https://github.com/emdash-cms/emdash/pull/4723)), folded entry routing metadata in `_emdash_entry_metadata`, canonical rules (including `canonicalQueryParams` and `trailingSlash` normalization), graph builders and `jsonld-node`, `authors` (`BylineInfo[]`) in the page context. The templates in `templates/` pass `authors` and `canonicalQueryParams: ["cursor"]` in the same PR.
 
 Phase 2 can begin before Phase 1's admin screens are finished, because it reads synthesized identity when none is stored. No feature flag is needed: Phase 1 adds data without changing output until Phase 2, and Phase 2's output changes are covered by the compatibility rules above. The deprecated builders are removed in the next major release.
 
 ### Follow-up proposals
 
-These build on `resolveEntryUrl`, the `@id` scheme and the SEO settings screen from this RFC, and are reviewed separately:
+These build on `resolveEntryPublicUrl`, the `@id` scheme and the SEO settings screen from this RFC, and are reviewed separately:
 
 - **Robots controls:** separate `noindex` and `nofollow` per entry and site-wide robots defaults such as `max-image-preview`. A separate feature plan.
 - **IndexNow:** notify participating search engines when public URLs change ([issue #4529](https://github.com/emdash-cms/emdash/issues/4529)). A separate RFC.
