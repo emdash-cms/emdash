@@ -20,6 +20,7 @@ import { apiError, handleError } from "#api/error.js";
 import { OAuthErrorCode } from "#api/errors.js";
 import { handleDeviceTokenExchange, handleTokenRefresh } from "#api/handlers/device-flow.js";
 import { handleAuthorizationCodeExchange } from "#api/handlers/oauth-authorization.js";
+import { BodyTooLargeError, readRequestJson, readRequestText } from "#api/request-body.js";
 
 export const prerender = false;
 
@@ -35,7 +36,7 @@ async function parseTokenBody(request: Request): Promise<Record<string, string>>
 	const contentType = request.headers.get("content-type") ?? "";
 
 	if (contentType.includes("application/x-www-form-urlencoded")) {
-		const text = await request.text();
+		const text = await readRequestText(request);
 		const params = new URLSearchParams(text);
 		const result: Record<string, string> = {};
 		for (const [key, value] of params) {
@@ -46,7 +47,7 @@ async function parseTokenBody(request: Request): Promise<Record<string, string>>
 
 	// Fallback: try JSON
 	try {
-		const json = Object(await request.json()) as Record<string, unknown>;
+		const json = Object(await readRequestJson(request)) as Record<string, unknown>;
 		const result: Record<string, string> = {};
 		for (const [key, value] of Object.entries(json)) {
 			if (typeof value === "string") {
@@ -56,7 +57,8 @@ async function parseTokenBody(request: Request): Promise<Record<string, string>>
 			}
 		}
 		return result;
-	} catch {
+	} catch (error) {
+		if (error instanceof BodyTooLargeError) throw error;
 		return {};
 	}
 }
@@ -158,6 +160,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
 				return oauthError("unsupported_grant_type", `Unsupported grant_type: ${grantType}`, 400);
 		}
 	} catch (error) {
+		if (error instanceof BodyTooLargeError) {
+			return oauthError("invalid_request", "Request body too large", 413);
+		}
 		return handleError(error, "Failed to process token request", "TOKEN_ERROR");
 	}
 };

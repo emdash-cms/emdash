@@ -11,9 +11,16 @@ vi.mock("astro:middleware", () => ({
 	defineMiddleware: (handler: unknown) => handler,
 }));
 
-const { getDbMock } = vi.hoisted(() => ({
+const { getDbMock, virtualConfig } = vi.hoisted(() => ({
 	getDbMock: vi.fn(),
+	virtualConfig: {} as { routeCacheProvider?: string; notFoundLog?: boolean },
 }));
+
+vi.mock("virtual:emdash/config", () => ({ default: virtualConfig }));
+
+beforeEach(() => {
+	delete virtualConfig.routeCacheProvider;
+});
 
 vi.mock("../../../src/loader.js", () => ({
 	getDb: getDbMock,
@@ -186,51 +193,60 @@ describe("redirect middleware — issue #808", () => {
 		}
 	});
 
-	it("picks up redirects another Worker isolate published once the cache expires", async () => {
-		vi.useFakeTimers({ now: new Date("2026-01-01T00:00:00Z"), toFake: ["Date"] });
-		try {
-			await publishRedirectArtifacts(db);
-			const repo = new RedirectRepository(db);
+	it.each([false, true])(
+		"refreshes expired rules with route caching enabled: %j",
+		async (routeCaching) => {
+			virtualConfig.routeCacheProvider = "memory";
+			const request = (pathname: string) =>
+				buildContext({
+					pathname,
+					cache: routeCaching ? storingRouteCache({ maxAge: 60 }) : undefined,
+				});
+			vi.useFakeTimers({ now: new Date("2026-01-01T00:00:00Z"), toFake: ["Date"] });
+			try {
+				await publishRedirectArtifacts(db);
+				const repo = new RedirectRepository(db);
 
-			const first = buildContext({ pathname: "/old" });
-			await runMiddleware(
-				first.context,
-				vi.fn(async () => new Response("not found", { status: 404 })),
-			);
-			expect(first.redirect).toHaveBeenCalledWith("/new", 301);
+				const first = request("/old");
+				await runMiddleware(
+					first.context,
+					vi.fn(async () => new Response("not found", { status: 404 })),
+				);
+				expect(first.redirect).toHaveBeenCalledWith("/new", 301);
 
-			const existing = await repo.findBySource("/old");
-			expect(existing).not.toBeNull();
-			await repo.update(existing!.id, { destination: "/newer" });
-			await publishRedirectArtifacts(db);
+				const existing = await repo.findBySource("/old");
+				expect(existing).not.toBeNull();
+				await repo.update(existing!.id, { destination: "/newer" });
+				await publishRedirectArtifacts(db);
 
-			vi.advanceTimersByTime(29_999);
-			const stillCached = buildContext({ pathname: "/old" });
-			await runMiddleware(
-				stillCached.context,
-				vi.fn(async () => new Response("not found", { status: 404 })),
-			);
-			expect(stillCached.redirect).toHaveBeenCalledWith("/new", 301);
+				vi.advanceTimersByTime(29_999);
+				const stillCached = request("/old");
+				await runMiddleware(
+					stillCached.context,
+					vi.fn(async () => new Response("not found", { status: 404 })),
+				);
+				expect(stillCached.redirect).toHaveBeenCalledWith("/new", 301);
 
-			vi.advanceTimersByTime(1);
-			const expired = buildContext({ pathname: "/old" });
-			await runMiddleware(
-				expired.context,
-				vi.fn(async () => new Response("not found", { status: 404 })),
-			);
-			expect(expired.redirect).toHaveBeenCalledWith("/new", 301);
-			await waitForDeferredTasks();
+				vi.advanceTimersByTime(1);
+				const expired = request("/old");
+				await runMiddleware(
+					expired.context,
+					vi.fn(async () => new Response("not found", { status: 404 })),
+				);
+				expect(expired.redirect).toHaveBeenCalledWith("/new", 301);
+				await waitForDeferredTasks();
 
-			const refreshed = buildContext({ pathname: "/old" });
-			await runMiddleware(
-				refreshed.context,
-				vi.fn(async () => new Response("not found", { status: 404 })),
-			);
-			expect(refreshed.redirect).toHaveBeenCalledWith("/newer", 301);
-		} finally {
-			vi.useRealTimers();
-		}
-	});
+				const refreshed = request("/old");
+				await runMiddleware(
+					refreshed.context,
+					vi.fn(async () => new Response("not found", { status: 404 })),
+				);
+				expect(refreshed.redirect).toHaveBeenCalledWith("/newer", 301);
+			} finally {
+				vi.useRealTimers();
+			}
+		},
+	);
 
 	it("does not intercept /_emdash routes", async () => {
 		const { context, redirect } = buildContext({ pathname: "/_emdash/admin" });
@@ -241,6 +257,182 @@ describe("redirect middleware — issue #808", () => {
 		expect(getDbMock).not.toHaveBeenCalled();
 		expect(redirect).not.toHaveBeenCalled();
 		expect(next).toHaveBeenCalledTimes(1);
+	});
+
+	it("does not intercept /_emdash routes under an Astro base", async () => {
+		vi.stubEnv("BASE_URL", "/cms/");
+		const { context, redirect } = buildContext({ pathname: "/cms/_emdash/api/missing" });
+
+		const next = vi.fn(async () => new Response("not found", { status: 404 }));
+		await runMiddleware(context, next);
+
+		vi.unstubAllEnvs();
+		expect(getDbMock).not.toHaveBeenCalled();
+		expect(redirect).not.toHaveBeenCalled();
+		expect(next).toHaveBeenCalledTimes(1);
+	});
+});
+
+describe("redirect middleware — request query strings", () => {
+	let db: Kysely<Database>;
+
+	beforeEach(async () => {
+		virtualConfig.routeCacheProvider = "memory";
+		invalidateRedirectCache();
+		db = await setupTestDatabase();
+		getDbMock.mockReset();
+		getDbMock.mockResolvedValue(db);
+	});
+
+	afterEach(async () => {
+		await waitForDeferredTasks();
+		await teardownTestDatabase(db);
+	});
+
+	it.each([301, 302, 307, 308] as const)(
+		"preserves campaign parameters on a %i redirect",
+		async (type) => {
+			const repo = new RedirectRepository(db);
+			await repo.create({ source: "/promo", destination: "/landing/promo", type });
+			await publishRedirectArtifacts(db);
+			const { context } = buildContext({ pathname: "/promo?utm_source=pdf&utm_medium=book" });
+			const next = vi.fn(async () => new Response("not found", { status: 404 }));
+
+			const response = await onRequest(context, next);
+
+			expect(response.status).toBe(type);
+			expect(response.headers.get("Location")).toBe(
+				"/landing/promo?utm_source=pdf&utm_medium=book",
+			);
+			expect(next).not.toHaveBeenCalled();
+		},
+	);
+
+	it.each([
+		{
+			source: "/old-post",
+			pathname: "/old-post/?utm_source=x&gclid=t",
+			destination: "/news/old-post",
+			expected: "/news/old-post?utm_source=x&gclid=t",
+		},
+		{
+			source: "/old-post/",
+			pathname: "/old-post?gclid=t",
+			destination: "/news/old-post",
+			expected: "/news/old-post?gclid=t",
+		},
+		{
+			source: "/old/[slug]",
+			pathname: "/old/post?gclid=t",
+			destination: "/news/[slug]#section",
+			isPattern: true,
+			expected: "/news/post?gclid=t#section",
+		},
+		{ destination: "/landing#section", expected: "/landing?utm_source=pdf#section" },
+		{
+			destination: "/landing#section?details",
+			expected: "/landing?utm_source=pdf#section?details",
+		},
+		{ destination: "/landing?source=rule#section", expected: "/landing?source=rule#section" },
+		{ destination: "/landing?", expected: "/landing?" },
+		{ destination: "/landing?#section", expected: "/landing?#section" },
+		{
+			pathname: "/promo?tag=a%20b&tag=c+d&token=%2f%26%23",
+			destination: "/landing",
+			expected: "/landing?tag=a%20b&tag=c+d&token=%2f%26%23",
+		},
+		{ pathname: "/promo", destination: "/landing#section", expected: "/landing#section" },
+		{ destination: "/štítek#část", expected: "/%C5%A1t%C3%ADtek?utm_source=pdf#%C4%8D%C3%A1st" },
+	])(
+		"builds the redirect Location for %j",
+		async ({
+			source = "/promo",
+			pathname = "/promo?utm_source=pdf",
+			destination,
+			expected,
+			isPattern = false,
+		}) => {
+			const repo = new RedirectRepository(db);
+			await repo.create({ source, destination, type: 301, isPattern });
+			await publishRedirectArtifacts(db);
+			const { context } = buildContext({ pathname });
+
+			const response = await onRequest(
+				context,
+				async () => new Response("not found", { status: 404 }),
+			);
+
+			expect(response.status).toBe(301);
+			expect(response.headers.get("Location")).toBe(expected);
+		},
+	);
+
+	it("uses each request's query string when reusing cached rules", async () => {
+		const repo = new RedirectRepository(db);
+		await repo.create({ source: "/promo", destination: "/landing", type: 301 });
+		await publishRedirectArtifacts(db);
+
+		for (const search of ["?utm_source=pdf", "?gclid=ad", ""]) {
+			const { context } = buildContext({ pathname: `/promo${search}` });
+			const response = await onRequest(context, async () => new Response("ok"));
+			expect(response.headers.get("Location")).toBe(`/landing${search}`);
+		}
+	});
+
+	it.each(["", "?utm_source=pdf", "?gclid=ad"])(
+		"opts redirect responses out of memory route caching for search %j",
+		async (search) => {
+			const repo = new RedirectRepository(db);
+			await repo.create({ source: "/promo", destination: "/landing", type: 301 });
+			await publishRedirectArtifacts(db);
+			const cache = storingRouteCache({ maxAge: 60 });
+			const { context } = buildContext({ pathname: `/promo${search}`, cache });
+			const next = vi.fn(async () => new Response("page"));
+
+			const response = await onRequest(context, next);
+
+			expect(response.headers.get("Location")).toBe(`/landing${search}`);
+			expect(cache.set).toHaveBeenCalledWith(false);
+			expect(cache.options).toEqual({ tags: [] });
+			expect(next).not.toHaveBeenCalled();
+		},
+	);
+
+	it("preserves parameters when a newly published rule replaces a cached render", async () => {
+		await publishRedirectArtifacts(db);
+		const warm = buildContext({ pathname: "/warm" });
+		await onRequest(warm.context, async () => new Response("ok"));
+		await waitForDeferredTasks();
+
+		const repo = new RedirectRepository(db);
+		await repo.create({ source: "/promo", destination: "/landing#section", type: 301 });
+		await publishRedirectArtifacts(db);
+		const cache = storingRouteCache();
+		const { context } = buildContext({ pathname: "/promo?gclid=ad", cache });
+		const next = vi.fn(async () => {
+			cache.set({ maxAge: 60 });
+			return new Response("page");
+		});
+
+		const response = await onRequest(context, next);
+
+		expect(next).toHaveBeenCalledTimes(1);
+		expect(response.status).toBe(301);
+		expect(response.headers.get("Location")).toBe("/landing?gclid=ad#section");
+		expect(cache.set).toHaveBeenCalledWith(false);
+	});
+
+	it.each([410, 451] as const)("keeps terminal %i responses free of Location", async (type) => {
+		const repo = new RedirectRepository(db);
+		await repo.create({ source: "/gone", destination: "/", type });
+		const { context } = buildContext({ pathname: "/gone?utm_source=pdf" });
+		const next = vi.fn(async () => new Response("ok"));
+
+		const response = await onRequest(context, next);
+
+		expect(response.status).toBe(type);
+		expect(response.headers.has("Location")).toBe(false);
+		expect(next).not.toHaveBeenCalled();
 	});
 });
 
@@ -363,6 +555,112 @@ describe("redirect middleware — 404 logging attributes misses to the requested
 		const rows = await db.selectFrom("_emdash_404_log").select("path").execute();
 		expect(rows).toEqual([]);
 		log404.mockRestore();
+	});
+});
+
+describe("redirect middleware — notFoundLog option", () => {
+	let db: Kysely<Database>;
+
+	beforeEach(async () => {
+		invalidateRedirectCache();
+		db = await setupTestDatabase();
+		getDbMock.mockReset();
+		getDbMock.mockResolvedValue(db);
+	});
+
+	afterEach(async () => {
+		delete virtualConfig.notFoundLog;
+		await teardownTestDatabase(db);
+	});
+
+	async function loggedPaths(): Promise<string[]> {
+		await waitForDeferredTasks();
+		const rows = await db.selectFrom("_emdash_404_log").select("path").execute();
+		return rows.map((r) => r.path);
+	}
+
+	it("logs a 404 when the option is left out", async () => {
+		const { context } = buildContext({ pathname: "/no-such-page" });
+		await onRequest(context, async () => new Response("not found", { status: 404 }));
+
+		expect(await loggedPaths()).toEqual(["/no-such-page"]);
+	});
+
+	it("logs a 404 with notFoundLog: true", async () => {
+		virtualConfig.notFoundLog = true;
+		const { context } = buildContext({ pathname: "/no-such-page" });
+		await onRequest(context, async () => new Response("not found", { status: 404 }));
+
+		expect(await loggedPaths()).toEqual(["/no-such-page"]);
+	});
+
+	it("writes no row for a 404 with notFoundLog: false", async () => {
+		virtualConfig.notFoundLog = false;
+		const { context } = buildContext({ pathname: "/no-such-page" });
+		const response = await onRequest(
+			context,
+			async () => new Response("not found", { status: 404 }),
+		);
+
+		expect(response.status).toBe(404);
+		expect(await loggedPaths()).toEqual([]);
+	});
+
+	it("writes no row for a redirect to /404 with notFoundLog: false", async () => {
+		virtualConfig.notFoundLog = false;
+		const { context } = buildContext({ pathname: "/posts/deleted-post" });
+		const response = await onRequest(
+			context,
+			async () => new Response(null, { status: 302, headers: { Location: "/404" } }),
+		);
+
+		expect(response.status).toBe(302);
+		expect(await loggedPaths()).toEqual([]);
+	});
+
+	it("keeps the 60-second cache bound on a 404 with notFoundLog: false", async () => {
+		virtualConfig.notFoundLog = false;
+		const cache = { enabled: true, options: { tags: ["posts"] }, set: vi.fn() };
+		const { context } = buildContext({ pathname: "/posts/deleted-post", cache });
+		await onRequest(context, async () => new Response("not found", { status: 404 }));
+
+		expect(cache.set).toHaveBeenCalledWith({ maxAge: 60, swr: 0 });
+		expect(await loggedPaths()).toEqual([]);
+	});
+
+	it("still matches redirect rules and records their hits with notFoundLog: false", async () => {
+		virtualConfig.notFoundLog = false;
+		const repo = new RedirectRepository(db);
+		const rule = await repo.create({ source: "/old", destination: "/new", type: 301 });
+		const { context, redirect } = buildContext({ pathname: "/old" });
+		const next = vi.fn(async () => new Response("not found", { status: 404 }));
+		const response = await onRequest(context, next);
+
+		expect(redirect).toHaveBeenCalledWith("/new", 301);
+		expect(response).toBeInstanceOf(Response);
+		expect((response as Response).status).toBe(301);
+		expect(next).not.toHaveBeenCalled();
+		await waitForDeferredTasks();
+		expect((await repo.findById(rule.id))?.hits).toBe(1);
+		expect(await loggedPaths()).toEqual([]);
+	});
+
+	it("resumes logging into the same table when turned back on", async () => {
+		const repo = new RedirectRepository(db);
+		await repo.log404({ path: "/seen-before", referrer: null, userAgent: null });
+
+		virtualConfig.notFoundLog = false;
+		const off = buildContext({ pathname: "/seen-before" });
+		await onRequest(off.context, async () => new Response("not found", { status: 404 }));
+		await waitForDeferredTasks();
+
+		virtualConfig.notFoundLog = true;
+		const on = buildContext({ pathname: "/seen-before" });
+		await onRequest(on.context, async () => new Response("not found", { status: 404 }));
+		await waitForDeferredTasks();
+
+		const rows = await db.selectFrom("_emdash_404_log").select(["path", "hits"]).execute();
+		expect(rows).toEqual([{ path: "/seen-before", hits: 2 }]);
 	});
 });
 
@@ -638,6 +936,7 @@ describe("redirect middleware — responses the route cache stores", () => {
 	let selects: number;
 
 	beforeEach(async () => {
+		virtualConfig.routeCacheProvider = "cloudflare";
 		invalidateRedirectCache();
 		db = await setupTestDatabase();
 		repo = new RedirectRepository(db);
@@ -688,6 +987,55 @@ describe("redirect middleware — responses the route cache stores", () => {
 			return new Response("page");
 		};
 	}
+
+	it.each(["", "?utm_source=pdf", "?gclid=ad"])(
+		"serves a warmed memory-provider redirect with zero reads despite route cache hints: %j",
+		async (search) => {
+			virtualConfig.routeCacheProvider = "memory";
+			await repo.create({ source: "/promo", destination: "/landing", type: 301 });
+			await publishRedirectArtifacts(db);
+			await warm();
+			const cache = storingRouteCache({ maxAge: 60 });
+			const { context } = buildContext({ pathname: `/promo${search}`, cache });
+			const next = vi.fn(async () => new Response("page"));
+
+			const response = await runMiddleware(context, next);
+			await waitForDeferredTasks();
+
+			expect(response.status).toBe(301);
+			expect(response.headers.get("Location")).toBe(`/landing${search}`);
+			expect(next).not.toHaveBeenCalled();
+			expect(cache.options).toEqual({ tags: [] });
+			expect(selects).toBe(0);
+		},
+	);
+
+	it.each(["cloudflare", "custom", undefined])(
+		"retains redirect response caching and freshness verification for provider %j",
+		async (provider) => {
+			virtualConfig.routeCacheProvider = provider;
+			await repo.create({ source: "/promo", destination: "/landing#details", type: 301 });
+			await publishRedirectArtifacts(db);
+			await warm();
+
+			for (const search of ["", "?utm_source=pdf", "?gclid=ad"]) {
+				selects = 0;
+				const cache = storingRouteCache({ maxAge: 60, tags: ["promo"] });
+				const { context } = buildContext({ pathname: `/promo${search}`, cache });
+				const next = vi.fn(async () => new Response("page"));
+
+				const response = await runMiddleware(context, next);
+				await waitForDeferredTasks();
+
+				expect(response.status).toBe(301);
+				expect(response.headers.get("Location")).toBe(`/landing${search}#details`);
+				expect(next).not.toHaveBeenCalled();
+				expect(cache.set).not.toHaveBeenCalled();
+				expect(cache.options).toEqual({ maxAge: 60, tags: ["promo"] });
+				expect(selects).toBe(1);
+			}
+		},
+	);
 
 	it.each([
 		{ maxAge: 86_400, swr: 604_800, expectedMaxAge: 60 },
@@ -843,19 +1191,109 @@ describe("redirect middleware — responses the route cache stores", () => {
 		expect(response.headers.get("Location")).toBe("/moved");
 	});
 
-	it("renders the page rather than store a redirect another isolate has deleted", async () => {
-		const rule = await repo.create({ source: "/page", destination: "/moved", type: 301 });
-		await publishRedirectArtifacts(db);
-		await warm();
-		await repo.delete(rule.id);
-		await publishRedirectArtifacts(db);
+	it.each([301, 410] as const)(
+		"renders the page rather than store a deleted %i rule",
+		async (type) => {
+			const rule = await repo.create({ source: "/page", destination: "/moved", type });
+			await publishRedirectArtifacts(db);
+			await warm();
+			await repo.delete(rule.id);
+			await publishRedirectArtifacts(db);
 
-		const cache = storingRouteCache({ maxAge: 300 });
-		const { context } = buildContext({ pathname: "/page", cache });
-		const response = await runMiddleware(context, storedPage(cache));
+			const cache = storingRouteCache({ maxAge: 300 });
+			const { context } = buildContext({ pathname: "/page", cache });
+			const response = await runMiddleware(context, storedPage(cache));
 
-		expect(response.status).toBe(200);
-		expect(await response.text()).toBe("page");
+			expect(response.status).toBe(200);
+			expect(await response.text()).toBe("page");
+		},
+	);
+
+	it.each(["/page", "/rss.xml"])(
+		"loads cold redirect and settings state only once before storing %s",
+		async (pathname) => {
+			const cache = storingRouteCache();
+			const { context } = buildContext({ pathname, cache });
+			const response = await runMiddleware(context, storedPage(cache));
+
+			expect(response.status).toBe(200);
+			expect(await response.text()).toBe("page");
+			expect(selects).toBe(1);
+			expect(cache.set).not.toHaveBeenCalledWith(false);
+		},
+	);
+
+	it.each(["memory", "cloudflare"])(
+		"loads a cold redirect once and preserves provider-specific caching for %s",
+		async (provider) => {
+			virtualConfig.routeCacheProvider = provider;
+			await repo.create({ source: "/page", destination: "/moved", type: 301 });
+			await publishRedirectArtifacts(db);
+			const cache = storingRouteCache({ maxAge: 300 });
+			const { context } = buildContext({ pathname: "/page?gclid=ad", cache });
+			const next = vi.fn(async () => new Response("page"));
+
+			const response = await runMiddleware(context, next);
+
+			expect(response.status).toBe(301);
+			expect(response.headers.get("Location")).toBe("/moved?gclid=ad");
+			expect(next).not.toHaveBeenCalled();
+			expect(selects).toBe(1);
+			expect(cache.options).toEqual(
+				provider === "memory" ? { tags: [] } : { maxAge: 300, tags: [] },
+			);
+		},
+	);
+
+	it("does not reload cold fallback rules before storing a page", async () => {
+		await repo.create({ source: "/elsewhere", destination: "/moved", type: 301 });
+		const findAllEnabled = vi.spyOn(RedirectRepository.prototype, "findAllEnabled");
+		try {
+			const cache = storingRouteCache();
+			const { context } = buildContext({ pathname: "/page", cache });
+			const response = await runMiddleware(context, storedPage(cache));
+
+			expect(response.status).toBe(200);
+			expect(findAllEnabled).toHaveBeenCalledTimes(1);
+			expect(cache.set).not.toHaveBeenCalledWith(false);
+		} finally {
+			await waitForDeferredTasks();
+			findAllEnabled.mockRestore();
+		}
+	});
+
+	it("checks settings separately for a request sharing a cold in-flight load", async () => {
+		const firstCache = storingRouteCache();
+		const secondCache = storingRouteCache();
+		const first = buildContext({ pathname: "/first", cache: firstCache });
+		const second = buildContext({ pathname: "/second", cache: secondCache });
+
+		const responses = await Promise.all([
+			runMiddleware(first.context, storedPage(firstCache)),
+			runMiddleware(second.context, storedPage(secondCache)),
+		]);
+
+		expect(responses.map((response) => response.status)).toEqual([200, 200]);
+		expect(selects).toBe(2);
+		expect(firstCache.set).not.toHaveBeenCalledWith(false);
+		expect(secondCache.set).not.toHaveBeenCalledWith(false);
+	});
+
+	it("does not cache a cold page when the settings version is unavailable", async () => {
+		await db.schema.dropTable("_emdash_redirect_generation_artifacts").execute();
+		const findAllEnabled = vi.spyOn(RedirectRepository.prototype, "findAllEnabled");
+		try {
+			const cache = storingRouteCache();
+			const { context } = buildContext({ pathname: "/page", cache });
+			const response = await runMiddleware(context, storedPage(cache));
+
+			expect(response.status).toBe(200);
+			expect(findAllEnabled).toHaveBeenCalledTimes(1);
+			expect(cache.set).toHaveBeenCalledWith(false);
+			expect(cache.options).toEqual({ tags: [] });
+		} finally {
+			findAllEnabled.mockRestore();
+		}
 	});
 
 	it("checks current rules with one read before a render is stored", async () => {
@@ -989,6 +1427,29 @@ describe("redirect middleware: non-ASCII source paths", () => {
 		await runMiddleware(context, next);
 
 		expect(redirect).toHaveBeenCalledWith("/stitek/domaci", 301);
+	});
+
+	it("matches a source with percent-encoded brackets as that literal path only", async () => {
+		const repo = new RedirectRepository(db);
+		const rule = await repo.create({
+			source: "/posts/%5Bslug%5D",
+			destination: "/posts",
+			type: 301,
+		});
+		expect(rule.isPattern).toBe(false);
+		await publishRedirectArtifacts(db);
+
+		const literal = buildContext({ pathname: "/posts/[slug]" });
+		const literalNext = vi.fn(async () => new Response("not found", { status: 404 }));
+		await runMiddleware(literal.context, literalNext);
+		expect(literal.redirect).toHaveBeenCalledWith("/posts", 301);
+		expect(literalNext).not.toHaveBeenCalled();
+
+		const other = buildContext({ pathname: "/posts/hello" });
+		const otherNext = vi.fn(async () => new Response("ok", { status: 200 }));
+		const response = await runMiddleware(other.context, otherNext);
+		expect(other.redirect).not.toHaveBeenCalled();
+		expect(response.status).toBe(200);
 	});
 
 	it("percent-encodes a non-ASCII destination for the Location header", async () => {
@@ -1273,28 +1734,34 @@ describe("redirect middleware — file-extension exact rules", () => {
 		},
 	);
 
-	it("verifies a warmed exact file rule before serving a cached response", async () => {
-		const repo = new RedirectRepository(db);
-		const rule = await repo.create({ source: "/old/stale.pdf", destination: "/before", type: 301 });
-		await publishRedirectArtifacts(db);
-		const warmCache = storingRouteCache({ maxAge: 60 });
-		await run("/old/stale.pdf", async () => new Response("missing", { status: 404 }), warmCache);
+	it.each([301, 410] as const)(
+		"verifies a warmed %i file rule before serving a cached response",
+		async (type) => {
+			virtualConfig.routeCacheProvider = "cloudflare";
+			const repo = new RedirectRepository(db);
+			const rule = await repo.create({ source: "/old/stale.pdf", destination: "/before", type });
+			await publishRedirectArtifacts(db);
+			const warmCache = storingRouteCache({ maxAge: 60 });
+			await run("/old/stale.pdf", async () => new Response("missing", { status: 404 }), warmCache);
 
-		await repo.update(rule.id, { destination: "/after" });
-		await publishRedirectArtifacts(db);
-		const updated = await run(
-			"/old/stale.pdf",
-			async () => new Response("missing", { status: 404 }),
-			storingRouteCache({ maxAge: 60 }),
-		);
-		expect(updated.redirect).toHaveBeenCalledWith("/after", 301);
+			const updatedType = type === 301 ? 301 : 451;
+			await repo.update(rule.id, { destination: "/after", type: updatedType });
+			await publishRedirectArtifacts(db);
+			const updated = await run(
+				"/old/stale.pdf",
+				async () => new Response("missing", { status: 404 }),
+				storingRouteCache({ maxAge: 60 }),
+			);
+			expect(updated.response.status).toBe(updatedType);
+			expect(updated.response.headers.get("Location")).toBe(type === 301 ? "/after" : null);
 
-		await repo.delete(rule.id);
-		await publishRedirectArtifacts(db);
-		const cache = storingRouteCache({ maxAge: 60 });
-		const downstream = new Response("downstream", { status: 200 });
-		const deleted = await run("/old/stale.pdf", async () => downstream, cache);
-		expect(deleted.response).toBe(downstream);
-		expect(cache.set).not.toHaveBeenCalled();
-	});
+			await repo.delete(rule.id);
+			await publishRedirectArtifacts(db);
+			const cache = storingRouteCache({ maxAge: 60 });
+			const downstream = new Response("downstream", { status: 200 });
+			const deleted = await run("/old/stale.pdf", async () => downstream, cache);
+			expect(deleted.response).toBe(downstream);
+			expect(cache.set).not.toHaveBeenCalled();
+		},
+	);
 });

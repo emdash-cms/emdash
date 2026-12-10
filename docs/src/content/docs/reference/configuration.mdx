@@ -109,7 +109,7 @@ See [Storage Options](/deployment/storage/) for details.
 
 **Optional.** Controls whether EmDash integrates stored media with Astro's image optimization. The default is `true`.
 
-When enabled, EmDash wraps Astro's image endpoint so `<Image>` and `getImage()` can read source bytes directly from the configured storage adapter. This also works when the original media URL is behind Cloudflare Access. Requests to the wrapped endpoint skip EmDash's runtime startup, so on them `locals.emdash` holds only `storage`, plus `db` for a signed-in user. `locals.user` is set as on other public routes. Set `images: false` when another image service handles the media or when every image should render without EmDash's endpoint wrapper.
+When enabled, EmDash wraps Astro's image endpoint so `<Image>` and `getImage()` can read source bytes directly from the configured storage adapter. On pages rendered on demand, locally stored media is optimized without `siteUrl` and without `EMDASH_SITE_URL` or `SITE_URL` at build time. To optimize this media on prerendered pages, set one of the three when `astro build` runs. This also works when the original media URL is behind Cloudflare Access. On Node without `sharp` installed, the endpoint serves the original file instead of a resized one. Requests to the wrapped endpoint skip EmDash's runtime startup, so on them `locals.emdash` holds only `storage`, plus `db` for a signed-in user. `locals.user` is set as on other public routes. Set `images: false` when another image service handles the media or when every image should render without EmDash's endpoint wrapper.
 
 ```js
 emdash({
@@ -304,7 +304,7 @@ emdash({
 });
 ```
 
-Pass the registry service URL as a string, or use an object when the site needs moderation sources or a release-age policy. The following example uses the object form:
+Pass the registry service URL as a string, or use an object when the site needs moderation sources or a release-age policy. In either form, use the service's final URL. The server does not follow redirects from the registry service, so plugin verification, installs, updates, update checks, and registry images fail when the URL redirects. The following example uses the object form:
 
 ```js title="astro.config.mjs"
 import { sandbox } from "@emdash-cms/cloudflare";
@@ -324,7 +324,7 @@ emdash({
 
 | Option                            | Type                   | Description                                                                                   |
 | --------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------- |
-| `aggregatorUrl`                   | `string`               | Base URL of the registry service. Use HTTPS in production.                                    |
+| `aggregatorUrl`                   | `string`               | Base URL of the registry service. Use HTTPS in production, and a URL that does not redirect.  |
 | `acceptLabelers`                  | `string`               | Optional comma-separated decentralized identifiers (DIDs) for moderation services accepted by the request. A DID is a stable Atmosphere account identifier. This setting cannot override the registry service's policy. |
 | `policy.minimumReleaseAge`        | `string \| number`     | Hold back releases newer than this age. Duration string (`"48h"`, `"7d"`) or seconds.          |
 | `policy.minimumReleaseAgeExclude` | `string[]`             | Publisher DIDs, or `<did>/<plugin-slug>` pairs, exempt from the holdback.                     |
@@ -407,6 +407,7 @@ Options for `access()`:
 | `syncRoles`      | `boolean` | `false`                | Re-apply `roleMapping` on every login instead of only at provisioning                        |
 | `syncName`       | `boolean` | `true`                 | Replace the user's name with the IdP name on every authenticated request. Set `false` to make names editable in the admin |
 | `roleMapping`    | `object`  | —                      | Map IdP group names or GitHub `org/team` names to EmDash role levels; [first match wins](/guides/authentication/#role-mapping)                                  |
+| `matchGroupsBy`  | `"name"` \| `"id"` | `"name"`         | Compare `roleMapping` keys with group display names or group IDs. Use `"id"` when directory members can create groups. See [Matching groups by ID](/guides/authentication/#matching-groups-by-id) |
 
 <Aside>
 	When an auth adapter is configured it becomes the only auth method: passkeys are disabled.
@@ -493,11 +494,11 @@ emdash({
 
 When `siteUrl` is not set in config, EmDash checks environment variables in order: `EMDASH_SITE_URL`, then `SITE_URL`. This is useful for container deployments where the public URL is set at runtime.
 
-Image optimization reads these environment variables at **build time**, because Astro records the allowed image origins in `image.remotePatterns` when `astro build` runs. If `EMDASH_SITE_URL` or `SITE_URL` is set only in the runtime environment, as on hosts that inject variables when the app starts, locally stored media is served unoptimized. Set the variable in the build environment as well, or set `siteUrl` in config.
-
 Setup fails with `SITE_URL_REQUIRED` on a non-loopback host when neither source is set. This prevents the first unauthenticated setup request from choosing the origin used in later authentication emails. A production build deployed to Cloudflare Workers is the exception: Cloudflare only routes requests for hostnames bound to the Worker, so setup records `https://` and the hostname it runs on. The same build served by `wrangler dev`, `astro preview`, or self-hosted workerd on a reachable address gets no such guarantee; set `siteUrl` or `EMDASH_SITE_URL` there first.
 
 Links in sign-in, invitation, self-signup, recovery, and comment notification emails use the first origin available from: `siteUrl` or its environment variables, the **Site URL** in **Settings > General**, then the origin recorded during setup. Only the origin of the **Site URL** is used, and it must use `https://` unless the host is `localhost`, `127.0.0.1`, or `[::1]`. [`ctx.site.url`](/reference/hooks/#plugin-context) uses the same origin as links in emails, and it is read when the runtime starts. After moving a site to a new domain without a configured `siteUrl`, change the **Site URL** with **Change domain** so email links point to it; see [Move to a New Domain](/guides/change-domain/). Sitemaps and `robots.txt` use a different order, where the **Site URL** comes before `siteUrl`; see [`robots.txt`](/guides/seo/#robotstxt).
+
+OAuth and MCP discovery documents, OAuth callback URLs, sign-in redirects, device sign-in links and other URLs EmDash builds while handling a request, and the domain passkeys are registered to, use `siteUrl` or its environment variables, otherwise the address the request was sent to. The **Site URL** and the origin recorded during setup do not change them, so a site without `siteUrl` keeps working on every hostname that serves it.
 
 On **Cloudflare Workers**, the env-var fallback reads `process.env`. With `nodejs_compat`, Cloudflare populates `process.env` by default for compatibility dates on or after `2025-04-01`. Projects pinned to an earlier date must also add `nodejs_compat_populate_process_env`.
 
@@ -606,7 +607,17 @@ export default defineConfig({
 
 **Optional.** Headers to trust for client-IP resolution when running behind a reverse proxy you control. Used by auth rate limits (magic-link, signup, passkey, OAuth device flow, OAuth client registration) and the public comment endpoint.
 
-On Cloudflare the `cf` object attached to the request is used automatically — you normally do **not** need to set this. On self-hosted deployments behind nginx, Caddy, Traefik, Fly, Railway, or similar, set this to the header your proxy writes so rate limits can count requests per real client IP.
+On self-hosted deployments behind nginx, Caddy, Traefik, Fly, Railway, or similar, set this to the header your proxy writes so rate limits can count requests per real client IP.
+
+On Cloudflare, EmDash reads the client IP from the `CF-Connecting-IP` header, which Cloudflare's edge sets on every request it forwards, so you normally do **not** need to set this option. `CF-Connecting-IP` takes precedence over any trusted header. When a request reaches your Worker without it, for example through another proxy you control, EmDash does not read `X-Forwarded-For` unless you trust it. Without a trusted client IP, the authentication rate limits are skipped, public comment submissions share one rate-limit bucket, and all visitors count as one voter for comment reactions. To use the forwarded IP for those requests, trust the header explicitly:
+
+```js
+emdash({
+	trustedProxyHeaders: ["x-forwarded-for"],
+});
+```
+
+Rate limits and comment reactions count an IPv6 client by its /64 network, because one client can send from any address in that network. IPv4 clients are counted by address.
 
 The following example trusts the `x-real-ip` header set by nginx, Caddy, or Traefik:
 
@@ -656,7 +667,16 @@ emdash({
 | `number` (bytes) | Must be a positive finite integer |
 | omitted | Defaults to 50 MB |
 
-Uploads that exceed the configured limit are rejected with a `413 Payload Too Large` response on the direct upload path, or a `400 Validation Error` on the signed-URL path.
+Uploads that exceed the configured limit are rejected with a `413 Payload Too Large` response on the direct upload path, or a `400 Validation Error` on the signed-URL path. On the direct upload, media replacement, and media provider upload paths, the limit covers the whole multipart request body, plus 64 KB for form fields and multipart framing. EmDash stops reading the body once it passes that size, including when the request has no `Content-Length` header.
+
+The limit also sets how large a request to the [MCP endpoint](/reference/mcp-server/) can be: room for one file of `maxUploadSize` base64-encoded, plus 10 MiB. With the default 50 MB limit, that is about 77 MiB.
+
+The same limit applies to files EmDash downloads from other servers:
+
+- **WordPress media import:** an attachment larger than `maxUploadSize` is listed as failed with "File exceeds the upload size limit". See [Media](/migration/from-wordpress/#media) in the WordPress migration guide.
+- **Remote images on Node:** with the [`images`](#images) endpoint on Node, a remote source image larger than `maxUploadSize` is not transformed, and the endpoint responds with `404`.
+
+To accept larger files in either case, raise `maxUploadSize`.
 
 ### `admin`
 
@@ -742,10 +762,31 @@ Notes on `"client"` mode:
 
 - Logged-out visitors who open a shared `?_edit` URL are redirected to the canonical URL, so the param can't leak drafts or prime extra cache entries with page content.
 - The "logged in" signal is a non-secret `localStorage` flag set by the admin; the pill verifies the real session before entering the edit view.
-- The bootstrap is a small inline `<script>`. If your site sends a strict `Content-Security-Policy` without `'unsafe-inline'`, add a hash for it — the same applies to the server-injected toolbar.
-- EmDash injects nothing session-specific, but your own templates may branch on `Astro.locals.user` (for example an "Admin" nav link for logged-in users). EmDash keeps pages rendered for a signed-in user out of Astro's route cache, so on a cache hit an editor still sees the anonymous variant. Other shared caches in front of the site may store the signed-in variant unless you exclude it.
+- EmDash injects nothing session-specific, but your own templates may branch on `Astro.locals.user` (for example an "Admin" nav link for logged-in users). EmDash keeps pages rendered for a signed-in user out of Astro's route cache, so on a cache hit an editor still sees the anonymous variant. The signed-in variant is sent with `Cache-Control: private, no-store`, so browsers and other shared caches in front of the site do not store it either.
+
+When Astro's `security.csp` is enabled, EmDash automatically registers the toolbar script and stylesheet hashes, plus the bootstrap script hash in `"client"` mode.
+
+If you send a `Content-Security-Policy` managed outside Astro, allow hashes for the inline toolbar `<script>` in `script-src` and its `<style>` in `style-src`. In `"client"` mode, also allow the inline bootstrap `<script>` in `script-src`. Hash each block's exact text content, excluding its tags. These hashes stay stable across requests and locales for a given EmDash version; recompute them when upgrading EmDash.
 
 In every mode, the toolbar can be dismissed in the browser via its × button (per-browser, until the next time an editor opens the admin). Preview and edit-mode responses always render server-side with `Cache-Control: private, no-store`.
+
+### `notFoundLog`
+
+**Optional.** Controls whether EmDash records requests that end in a 404 response. Defaults to `true`.
+
+The log stores each missed path with the request's `Referer` and `User-Agent` headers, and the **404 Errors** tab on the **Redirects** admin page lists it. See [Redirects and the 404 log](/guides/seo/#redirects-and-the-404-log).
+
+Set the option to `false` when the site tracks 404s elsewhere, such as in CDN analytics or host logs, or must not store referrer and user-agent strings:
+
+```js
+emdash({
+	notFoundLog: false,
+});
+```
+
+With logging off, a 404 response writes nothing to the log. Redirect and gone rules still match, and redirect hit counts still update. Paths logged earlier stay in the **404 Errors** tab, which says that logging is turned off. Setting the option back to `true` resumes logging, and paths already in the log keep their hit counts.
+
+The change takes effect when the site is rebuilt and deployed.
 
 ## Database adapters
 
@@ -1040,7 +1081,7 @@ emdash({
 });
 ```
 
-`teamDomain` is required. The adapter can read the application audience from `audience` or from the variable named by `audienceEnvVar`; it also accepts `autoProvision`, `defaultRole`, `syncRoles`, `syncName`, and `roleMapping`. The [`auth`](#auth) option documents their defaults, role behavior, and name sync.
+`teamDomain` is required. The adapter can read the application audience from `audience` or from the variable named by `audienceEnvVar`; it also accepts `autoProvision`, `defaultRole`, `syncRoles`, `syncName`, `roleMapping`, and `matchGroupsBy`. The [`auth`](#auth) option documents their defaults, role behavior, and name sync.
 
 ### `sandbox()`
 

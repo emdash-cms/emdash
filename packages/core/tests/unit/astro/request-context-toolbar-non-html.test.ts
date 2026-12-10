@@ -63,7 +63,7 @@ describe("editor toolbar by response content type", () => {
 				async () => new Response("payload", { headers: { "content-type": contentType } }),
 			);
 			expect(await response.text()).toBe("payload");
-			expect(response.headers.get("Cache-Control")).toBeNull();
+			expect(response.headers.get("Cache-Control")).toBe(editCookie ? "private, no-store" : null);
 		}
 		expect(queries).toEqual([]);
 	});
@@ -79,7 +79,7 @@ describe("editor toolbar by response content type", () => {
 
 		const html = await response.text();
 		expect(html).toContain('id="emdash-toolbar"');
-		expect(html).toMatch(/var visualActionToken = "[^"]+";/);
+		expect(html).toMatch(/data-action-token="[^"]+"/);
 		expect(response.headers.get("Cache-Control")).toBe("private, no-store");
 	});
 });
