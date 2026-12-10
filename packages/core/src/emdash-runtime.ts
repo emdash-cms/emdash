@@ -65,6 +65,7 @@ import { lookupContentAuthor, sendCommentNotification } from "./comments/notific
 import type { ContentFieldFilters } from "./content-list-query.js";
 import { findUnsupportedPortableTextMarks } from "./content/converters/mark-safety.js";
 import { keepKnownFields, staleStoredKeys } from "./content/known-fields.js";
+import { readStagedSlug } from "./content/staged-slug.js";
 import { isSqlite } from "./database/dialect-helpers.js";
 import { kyselyLogOption } from "./database/instrumentation.js";
 import {
@@ -4446,6 +4447,7 @@ export class EmDashRuntime {
 			// `r.data` was narrowed to `{ item?: ... }` at the top of this
 			// method; spread its other keys (e.g. `_rev`) alongside the
 			// hydrated item without going back through `unknown`.
+			const stagedSlug = readStagedSlug(revision.data);
 			return {
 				...result,
 				// eslint-disable-next-line typescript/no-unsafe-type-assertion -- shape preserved; result has been narrowed to the {success,data:{item}} envelope
@@ -4453,9 +4455,7 @@ export class EmDashRuntime {
 					...r.data,
 					item: {
 						...item,
-						...(options.includeStagedSlug && typeof revision.data._slug === "string"
-							? { slug: revision.data._slug }
-							: {}),
+						...(options.includeStagedSlug && stagedSlug !== undefined ? { slug: stagedSlug } : {}),
 						data: mergedData,
 						liveData,
 					},
@@ -4787,10 +4787,9 @@ export class EmDashRuntime {
 
 		// Loaded once and threaded through normalization, the stale-key drop and the draft
 		// merge below: each of those needs the field list and the registry does not cache.
-		// A save carrying only a reference selection reaches the draft merge without any
-		// data, so it needs the collection loaded just the same.
+		// Slug-only and reference-only saves also need the collection's revision support.
 		let collectionInfo: CollectionWithFields | null = null;
-		if (bodyWithoutRev.data || bodyWithoutRev.references) {
+		if (bodyWithoutRev.data || bodyWithoutRev.references || bodyWithoutRev.slug !== undefined) {
 			try {
 				collectionInfo = await this.schemaRegistry.getCollectionWithFields(collection);
 			} catch (error) {
@@ -4837,20 +4836,21 @@ export class EmDashRuntime {
 			if (changed.length > 0) return storagelessDataKeyError(changed);
 		}
 
-		// Run beforeSave hooks if data is provided
-		let processedData = bodyWithoutRev.data;
+		const submittedData =
+			bodyWithoutRev.data ?? (bodyWithoutRev.slug !== undefined ? {} : undefined);
+		let processedData = submittedData;
 		let resolvedBlockTypes: Awaited<ReturnType<typeof resolveBlockTypes>> | undefined;
-		if (bodyWithoutRev.data) {
+		if (submittedData) {
 			if (!options.skipSaveHooks && this.hooks.hasHooks("content:beforeSave")) {
 				const hookData = collectionInfo
-					? await inferBlockTypes(collectionInfo, bodyWithoutRev.data, async () => {
+					? await inferBlockTypes(collectionInfo, submittedData, async () => {
 							if (resolvedItem?.draftRevisionId && collectionInfo.supports?.includes("revisions")) {
 								const draft = await loadFirstDraftBase(resolvedItem.draftRevisionId);
 								return draft?.data ?? resolvedItem.data;
 							}
 							return resolvedItem?.data;
 						})
-					: bodyWithoutRev.data;
+					: submittedData;
 				try {
 					const hookResult = await this.hooks.runContentBeforeSave(
 						hookData,
