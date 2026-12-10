@@ -1287,7 +1287,7 @@ function convertPTBlock(
 				type: "image",
 				attrs: attrsWithPortableTextKey(
 					{
-						src: asset.url || `/_emdash/api/media/file/${asset._ref}`,
+						src: asset.url || localMediaFileUrl(asset._ref),
 						alt: alt || "",
 						title: imageBlock.title || "",
 						caption: Object.hasOwn(imageBlock, "caption")

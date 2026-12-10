@@ -1,5 +1,11 @@
 # @emdash-cms/auth
 
+## 1.7.1
+
+### Patch Changes
+
+- [#5298](https://github.com/emdash-cms/emdash/pull/5298) [`42f4f7f`](https://github.com/emdash-cms/emdash/commit/42f4f7fe12eab98aeb9ef651cd0141a1c6295508) Thanks [@ascorbic](https://github.com/ascorbic)! - Fixes self-signup completion to use the email domain's current settings. If an administrator disables or removes the domain after a verification email is sent, completing signup now fails with `DOMAIN_NOT_ALLOWED`. If the domain's default role is lowered, the new account gets the lower role.
+
 ## 1.7.0
 
 ### Minor Changes

@@ -31,7 +31,7 @@ export function loadDateLocale(code: string): Promise<DayPickerLocale> {
 		pending = (async () => {
 			let dateLocale = enUS;
 			try {
-				dateLocale = await LOCALES.find((locale) => locale.code === code)!.dateLocale!();
+				dateLocale = (await LOCALES.find((locale) => locale.code === code)!.dateLocale!()) ?? enUS;
 			} catch {
 				// Fall back to US English for the rest of the session.
 			}

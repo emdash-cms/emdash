@@ -19,6 +19,10 @@ vi.mock("../../../src/loader.js", () => ({
 	getDb: getDbMock,
 }));
 
+const virtualConfig = vi.hoisted(() => ({}) as { notFoundLog?: boolean });
+
+vi.mock("virtual:emdash/config", () => ({ default: virtualConfig }));
+
 import { onRequest } from "../../../src/astro/middleware/redirect.js";
 import { RedirectRepository } from "../../../src/database/repositories/redirect.js";
 import type { Database } from "../../../src/database/types.js";
@@ -376,6 +380,112 @@ describe("redirect middleware — 404 logging attributes misses to the requested
 		const rows = await db.selectFrom("_emdash_404_log").select("path").execute();
 		expect(rows).toEqual([]);
 		log404.mockRestore();
+	});
+});
+
+describe("redirect middleware — notFoundLog option", () => {
+	let db: Kysely<Database>;
+
+	beforeEach(async () => {
+		invalidateRedirectCache();
+		db = await setupTestDatabase();
+		getDbMock.mockReset();
+		getDbMock.mockResolvedValue(db);
+	});
+
+	afterEach(async () => {
+		delete virtualConfig.notFoundLog;
+		await teardownTestDatabase(db);
+	});
+
+	async function loggedPaths(): Promise<string[]> {
+		await waitForDeferredTasks();
+		const rows = await db.selectFrom("_emdash_404_log").select("path").execute();
+		return rows.map((r) => r.path);
+	}
+
+	it("logs a 404 when the option is left out", async () => {
+		const { context } = buildContext({ pathname: "/no-such-page" });
+		await onRequest(context, async () => new Response("not found", { status: 404 }));
+
+		expect(await loggedPaths()).toEqual(["/no-such-page"]);
+	});
+
+	it("logs a 404 with notFoundLog: true", async () => {
+		virtualConfig.notFoundLog = true;
+		const { context } = buildContext({ pathname: "/no-such-page" });
+		await onRequest(context, async () => new Response("not found", { status: 404 }));
+
+		expect(await loggedPaths()).toEqual(["/no-such-page"]);
+	});
+
+	it("writes no row for a 404 with notFoundLog: false", async () => {
+		virtualConfig.notFoundLog = false;
+		const { context } = buildContext({ pathname: "/no-such-page" });
+		const response = await onRequest(
+			context,
+			async () => new Response("not found", { status: 404 }),
+		);
+
+		expect(response.status).toBe(404);
+		expect(await loggedPaths()).toEqual([]);
+	});
+
+	it("writes no row for a redirect to /404 with notFoundLog: false", async () => {
+		virtualConfig.notFoundLog = false;
+		const { context } = buildContext({ pathname: "/posts/deleted-post" });
+		const response = await onRequest(
+			context,
+			async () => new Response(null, { status: 302, headers: { Location: "/404" } }),
+		);
+
+		expect(response.status).toBe(302);
+		expect(await loggedPaths()).toEqual([]);
+	});
+
+	it("keeps the 60-second cache bound on a 404 with notFoundLog: false", async () => {
+		virtualConfig.notFoundLog = false;
+		const cache = { enabled: true, options: { tags: ["posts"] }, set: vi.fn() };
+		const { context } = buildContext({ pathname: "/posts/deleted-post", cache });
+		await onRequest(context, async () => new Response("not found", { status: 404 }));
+
+		expect(cache.set).toHaveBeenCalledWith({ maxAge: 60, swr: 0 });
+		expect(await loggedPaths()).toEqual([]);
+	});
+
+	it("still matches redirect rules and records their hits with notFoundLog: false", async () => {
+		virtualConfig.notFoundLog = false;
+		const repo = new RedirectRepository(db);
+		const rule = await repo.create({ source: "/old", destination: "/new", type: 301 });
+		const { context, redirect } = buildContext({ pathname: "/old" });
+		const next = vi.fn(async () => new Response("not found", { status: 404 }));
+		const response = await onRequest(context, next);
+
+		expect(redirect).toHaveBeenCalledWith("/new", 301);
+		expect(response).toBeInstanceOf(Response);
+		expect((response as Response).status).toBe(301);
+		expect(next).not.toHaveBeenCalled();
+		await waitForDeferredTasks();
+		expect((await repo.findById(rule.id))?.hits).toBe(1);
+		expect(await loggedPaths()).toEqual([]);
+	});
+
+	it("resumes logging into the same table when turned back on", async () => {
+		const repo = new RedirectRepository(db);
+		await repo.log404({ path: "/seen-before", referrer: null, userAgent: null });
+
+		virtualConfig.notFoundLog = false;
+		const off = buildContext({ pathname: "/seen-before" });
+		await onRequest(off.context, async () => new Response("not found", { status: 404 }));
+		await waitForDeferredTasks();
+
+		virtualConfig.notFoundLog = true;
+		const on = buildContext({ pathname: "/seen-before" });
+		await onRequest(on.context, async () => new Response("not found", { status: 404 }));
+		await waitForDeferredTasks();
+
+		const rows = await db.selectFrom("_emdash_404_log").select(["path", "hits"]).execute();
+		expect(rows).toEqual([{ path: "/seen-before", hits: 2 }]);
 	});
 });
 
@@ -869,6 +979,86 @@ describe("redirect middleware — responses the route cache stores", () => {
 
 		expect(response.status).toBe(200);
 		expect(await response.text()).toBe("page");
+	});
+
+	it.each(["/page", "/rss.xml"])(
+		"loads cold redirect and settings state only once before storing %s",
+		async (pathname) => {
+			const cache = storingRouteCache();
+			const { context } = buildContext({ pathname, cache });
+			const response = await runMiddleware(context, storedPage(cache));
+
+			expect(response.status).toBe(200);
+			expect(await response.text()).toBe("page");
+			expect(selects).toBe(1);
+			expect(cache.set).not.toHaveBeenCalledWith(false);
+		},
+	);
+
+	it("does not recheck a cold redirect match before serving a cacheable redirect", async () => {
+		await repo.create({ source: "/page", destination: "/moved", type: 301 });
+		await publishRedirectArtifacts(db);
+		const cache = storingRouteCache({ maxAge: 300 });
+		const { context } = buildContext({ pathname: "/page", cache });
+		const next = vi.fn(async () => new Response("page"));
+
+		const response = await runMiddleware(context, next);
+
+		expect(response.status).toBe(301);
+		expect(response.headers.get("Location")).toBe("/moved");
+		expect(next).not.toHaveBeenCalled();
+		expect(selects).toBe(1);
+	});
+
+	it("does not reload cold fallback rules before storing a page", async () => {
+		await repo.create({ source: "/elsewhere", destination: "/moved", type: 301 });
+		const findAllEnabled = vi.spyOn(RedirectRepository.prototype, "findAllEnabled");
+		try {
+			const cache = storingRouteCache();
+			const { context } = buildContext({ pathname: "/page", cache });
+			const response = await runMiddleware(context, storedPage(cache));
+
+			expect(response.status).toBe(200);
+			expect(findAllEnabled).toHaveBeenCalledTimes(1);
+			expect(cache.set).not.toHaveBeenCalledWith(false);
+		} finally {
+			await waitForDeferredTasks();
+			findAllEnabled.mockRestore();
+		}
+	});
+
+	it("checks settings separately for a request sharing a cold in-flight load", async () => {
+		const firstCache = storingRouteCache();
+		const secondCache = storingRouteCache();
+		const first = buildContext({ pathname: "/first", cache: firstCache });
+		const second = buildContext({ pathname: "/second", cache: secondCache });
+
+		const responses = await Promise.all([
+			runMiddleware(first.context, storedPage(firstCache)),
+			runMiddleware(second.context, storedPage(secondCache)),
+		]);
+
+		expect(responses.map((response) => response.status)).toEqual([200, 200]);
+		expect(selects).toBe(2);
+		expect(firstCache.set).not.toHaveBeenCalledWith(false);
+		expect(secondCache.set).not.toHaveBeenCalledWith(false);
+	});
+
+	it("does not cache a cold page when the settings version is unavailable", async () => {
+		await db.schema.dropTable("_emdash_redirect_generation_artifacts").execute();
+		const findAllEnabled = vi.spyOn(RedirectRepository.prototype, "findAllEnabled");
+		try {
+			const cache = storingRouteCache();
+			const { context } = buildContext({ pathname: "/page", cache });
+			const response = await runMiddleware(context, storedPage(cache));
+
+			expect(response.status).toBe(200);
+			expect(findAllEnabled).toHaveBeenCalledTimes(1);
+			expect(cache.set).toHaveBeenCalledWith(false);
+			expect(cache.options).toEqual({ tags: [] });
+		} finally {
+			findAllEnabled.mockRestore();
+		}
 	});
 
 	it("checks current rules with one read before a render is stored", async () => {
