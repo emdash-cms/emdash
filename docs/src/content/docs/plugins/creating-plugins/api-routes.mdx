@@ -268,6 +268,29 @@ For `body: "none"`, `routeCtx.input` is the parsed query-string record. A `json`
 the input type as `unknown`, so validate it before use. A `text` declaration produces a string, and
 `bytes` produces a `Uint8Array`.
 
+### Webhook signature verification
+
+Payment and integration webhooks often require an HMAC over the **exact** request bytes. For **new**
+routes, declare the body and verify on `ctx.input` (not a re-read of `ctx.request`):
+
+```typescript title="src/plugin.ts"
+webhook: pluginRoute({
+	methods: ["POST"],
+	public: true,
+	request: { body: "text", maxBytes: 8 * 1024 * 1024, headers: ["stripe-signature"] },
+	handler: async (routeCtx) => {
+		const raw = routeCtx.input; // string — verify HMAC on this, then JSON.parse if needed
+		// ...
+	},
+}),
+```
+
+Use `body: "bytes"` when the provider signs the raw octets.
+
+Undeclared routes still default to JSON parsing into `ctx.input`; the raw stream is then consumed, so
+`ctx.request.text()` and similar reads fail. **Do not rely on undeclared JSON for new webhook HMAC
+checks** — declare `text` or `bytes` and verify on `ctx.input`.
+
 `form-data` accepts `multipart/form-data` and `application/x-www-form-urlencoded`. It produces an
 ordered `entries` array. Text entries contain `{ name, kind: "text", value }`; file entries contain
 `{ name, kind: "file", filename, contentType, bytes }`. EmDash accepts at most 100 parts, 1 MiB per

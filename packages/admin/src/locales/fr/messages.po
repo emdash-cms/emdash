@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# élément)} other {(# éléments)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5100
+#: packages/admin/src/components/ContentEditor.tsx:5115
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} sur # caractère, au moins {min}} other {{counted} sur # caractères, au moins {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5105
+#: packages/admin/src/components/ContentEditor.tsx:5120
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} sur # caractère} other {{counted} sur # caractères}}"
 
@@ -269,7 +269,7 @@ msgstr "{0, plural, one {# fichier n’a pas été ajouté car la liste des tél
 #. placeholder {0}: locationFolders.length
 #. placeholder {0}: visibleFolders.length
 #: packages/admin/src/components/MediaDetailPanel.tsx:1525
-#: packages/admin/src/components/MediaLibrary.tsx:963
+#: packages/admin/src/components/MediaLibrary.tsx:979
 msgid "{0, plural, one {# folder loaded} other {# folders loaded}}"
 msgstr "{0, plural, one {# dossier chargé} other {# dossiers chargés}}"
 
@@ -374,7 +374,7 @@ msgstr "{0, plural, one {# relation impliquant ce type de contenu} other {# rela
 #. placeholder {1}: state.columns
 #: packages/admin/src/components/editor/TableControls.tsx:190
 #: packages/admin/src/components/editor/TableControls.tsx:223
-#: packages/admin/src/components/PortableTextEditor.tsx:4380
+#: packages/admin/src/components/PortableTextEditor.tsx:4395
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "Sélection : {0, plural, one {# ligne} other {# lignes}} × {1, plural, one {# colonne} other {# colonnes}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {Ajouter # vidéo} other {Ajouter # vidéos}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5110
+#: packages/admin/src/components/ContentEditor.tsx:5125
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Au moins # caractère} other {Au moins # caractères}}"
 
@@ -695,7 +695,7 @@ msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# élément} other {# éléments}}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:149
+#: packages/admin/src/locales/server.ts:186
 msgid "visualEditing.showMoreReplies"
 msgstr ""
 
@@ -1084,6 +1084,11 @@ msgstr ""
 #: packages/admin/src/components/settings/GeneralSettings.tsx:235
 msgid "{sent, plural, one {Emailed # user} other {Emailed # users}}"
 msgstr "{sent, plural, one {E-mail envoyé à # utilisateur} other {E-mail envoyé à # utilisateurs}}"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:13
+msgid "adminShell.pageTitle"
+msgstr ""
 
 #: packages/admin/src/locales/emails.ts:71
 msgid "{siteName} has moved to {siteHost}"
@@ -1670,12 +1675,12 @@ msgstr "Ajouter un collaborateur"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4842
+#: packages/admin/src/components/PortableTextEditor.tsx:4857
 msgid "Add caption"
 msgstr ""
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4393
+#: packages/admin/src/components/PortableTextEditor.tsx:4408
 msgid "Add column after"
 msgstr "Ajouter une colonne après"
 
@@ -1758,9 +1763,9 @@ msgstr ""
 msgid "Add item to {label}"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4003
-#: packages/admin/src/components/PortableTextEditor.tsx:4835
-#: packages/admin/src/components/PortableTextEditor.tsx:5284
+#: packages/admin/src/components/PortableTextEditor.tsx:4018
+#: packages/admin/src/components/PortableTextEditor.tsx:4850
+#: packages/admin/src/components/PortableTextEditor.tsx:5299
 msgid "Add link"
 msgstr "Ajouter un lien"
 
@@ -1777,8 +1782,8 @@ msgid "Add New"
 msgstr "Ajouter"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:160
-#: packages/admin/src/components/MediaLibrary.tsx:813
-#: packages/admin/src/components/MediaLibrary.tsx:818
+#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:834
 msgid "Add new folder"
 msgstr "Ajouter un dossier"
 
@@ -1794,8 +1799,8 @@ msgstr ""
 msgid "Add Passkey"
 msgstr "Ajouter une clé d'accès"
 
-#: packages/admin/src/components/ContentEditor.tsx:5014
-#: packages/admin/src/components/ContentEditor.tsx:5014
+#: packages/admin/src/components/ContentEditor.tsx:5029
+#: packages/admin/src/components/ContentEditor.tsx:5029
 msgid "Add reference"
 msgstr "Ajouter une référence"
 
@@ -1808,7 +1813,7 @@ msgid "Add row above"
 msgstr "Ajouter une ligne au-dessus"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4386
+#: packages/admin/src/components/PortableTextEditor.tsx:4401
 msgid "Add row below"
 msgstr "Ajouter une ligne en dessous"
 
@@ -2007,25 +2012,25 @@ msgid "Agent-callable MCP tools"
 msgstr "Outils MCP appelables par un agent"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:181
-#: packages/admin/src/components/PortableTextEditor.tsx:4281
+#: packages/admin/src/components/PortableTextEditor.tsx:4296
 msgid "Align"
 msgstr "Aligner"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5458
+#: packages/admin/src/components/PortableTextEditor.tsx:5473
 msgid "Align center"
 msgstr "Centrer"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5450
+#: packages/admin/src/components/PortableTextEditor.tsx:5465
 msgid "Align left"
 msgstr "Aligner à gauche"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5466
+#: packages/admin/src/components/PortableTextEditor.tsx:5481
 msgid "Align right"
 msgstr "Aligner à droite"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:726
-#: packages/admin/src/components/PortableTextEditor.tsx:4816
+#: packages/admin/src/components/PortableTextEditor.tsx:4831
 msgid "Alignment"
 msgstr "Alignement"
 
@@ -2077,7 +2082,7 @@ msgstr "Toutes les sources"
 msgid "All statuses"
 msgstr "Tous les statuts"
 
-#: packages/admin/src/components/MediaLibrary.tsx:945
+#: packages/admin/src/components/MediaLibrary.tsx:961
 #: packages/admin/src/components/MediaPickerModal.tsx:408
 #: packages/admin/src/components/Redirects.tsx:736
 msgid "All types"
@@ -2143,16 +2148,16 @@ msgid "Also requested, but not available to your role:"
 msgstr "Également demandées, mais indisponibles pour votre rôle :"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:102
+#: packages/admin/src/locales/server.ts:139
 msgid "visualEditing.altText"
 msgstr "Texte alternatif"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
-#: packages/admin/src/components/MediaLibrary.tsx:1179
-#: packages/admin/src/components/PortableTextEditor.tsx:4747
-#: packages/admin/src/components/PortableTextEditor.tsx:4813
+#: packages/admin/src/components/MediaLibrary.tsx:1196
+#: packages/admin/src/components/PortableTextEditor.tsx:4762
+#: packages/admin/src/components/PortableTextEditor.tsx:4828
 msgid "Alt text"
 msgstr "Texte alternatif"
 
@@ -2162,11 +2167,11 @@ msgstr "Texte alternatif"
 msgid "Alt Text"
 msgstr "Texte alternatif"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1479
+#: packages/admin/src/components/MediaLibrary.tsx:1496
 msgid "Alt text is not applicable to folders"
 msgstr "Le texte alternatif ne s’applique pas aux dossiers"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "Alt text set"
 msgstr "Ensemble de texte alternatif"
 
@@ -2358,7 +2363,7 @@ msgid "Applies to every collection. Sections a collection doesn't use are skippe
 msgstr ""
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:611
-#: packages/admin/src/components/PortableTextEditor.tsx:5549
+#: packages/admin/src/components/PortableTextEditor.tsx:5564
 msgid "Apply"
 msgstr "Appliquer"
 
@@ -2366,8 +2371,8 @@ msgstr "Appliquer"
 msgid "Apply changes"
 msgstr "Appliquer les modifications"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3977
-#: packages/admin/src/components/PortableTextEditor.tsx:4788
+#: packages/admin/src/components/PortableTextEditor.tsx:3992
+#: packages/admin/src/components/PortableTextEditor.tsx:4803
 msgid "Apply link"
 msgstr "Appliquer le lien"
 
@@ -2472,11 +2477,11 @@ msgstr "Les assistants connectés via MCP doivent obtenir l’approbation d’un
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5133
+#: packages/admin/src/components/ContentEditor.tsx:5148
 msgid "At least {min}"
 msgstr "Au moins {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5130
+#: packages/admin/src/components/ContentEditor.tsx:5145
 msgid "At most {max}"
 msgstr "Au plus {max}"
 
@@ -2494,7 +2499,7 @@ msgid "Attribution"
 msgstr "Attribution"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:98
-#: packages/admin/src/components/MediaLibrary.tsx:948
+#: packages/admin/src/components/MediaLibrary.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:412
 msgid "Audio"
 msgstr "Audio"
@@ -2641,7 +2646,7 @@ msgid "Avatar"
 msgstr "Avatar"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:111
+#: packages/admin/src/locales/server.ts:148
 msgid "visualEditing.back"
 msgstr "Retour"
 
@@ -2682,7 +2687,7 @@ msgstr ""
 msgid "Back to login"
 msgstr "Retour à la page de connexion"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1060
+#: packages/admin/src/components/MediaLibrary.tsx:1077
 msgid "Back to Main library"
 msgstr "Retour à la bibliothèque principale"
 
@@ -2743,7 +2748,7 @@ msgstr "Avant l'envoi :"
 msgid "Before you continue:"
 msgstr "Avant de continuer :"
 
-#: packages/admin/src/components/ContentEditor.tsx:5127
+#: packages/admin/src/components/ContentEditor.tsx:5142
 msgid "Between {min} and {max}"
 msgstr "Entre {min} et {max}"
 
@@ -2795,8 +2800,8 @@ msgstr "Éléments bloquants"
 msgid "Blocks"
 msgstr "Blocs"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3724
-#: packages/admin/src/components/PortableTextEditor.tsx:5318
+#: packages/admin/src/components/PortableTextEditor.tsx:3739
+#: packages/admin/src/components/PortableTextEditor.tsx:5333
 msgid "Bold"
 msgstr "Gras"
 
@@ -2861,7 +2866,7 @@ msgstr "Provenance de compilation vérifiée"
 
 #: packages/admin/src/components/editor/blockTypes.ts:93
 #: packages/admin/src/components/PortableTextEditor.tsx:551
-#: packages/admin/src/components/PortableTextEditor.tsx:5375
+#: packages/admin/src/components/PortableTextEditor.tsx:5390
 msgid "Bullet List"
 msgstr "Liste à puces"
 
@@ -3001,9 +3006,9 @@ msgstr ""
 #: packages/admin/src/components/MenuEditor.tsx:895
 #: packages/admin/src/components/MenuList.tsx:238
 #: packages/admin/src/components/PortableTextEditor.tsx:1460
-#: packages/admin/src/components/PortableTextEditor.tsx:4759
-#: packages/admin/src/components/PortableTextEditor.tsx:4785
-#: packages/admin/src/components/PortableTextEditor.tsx:5533
+#: packages/admin/src/components/PortableTextEditor.tsx:4774
+#: packages/admin/src/components/PortableTextEditor.tsx:4800
+#: packages/admin/src/components/PortableTextEditor.tsx:5548
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
 #: packages/admin/src/components/Redirects.tsx:307
 #: packages/admin/src/components/RelationDialog.tsx:72
@@ -3116,8 +3121,8 @@ msgstr "Cellules fusionnées"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:57
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:277
-#: packages/admin/src/components/PortableTextEditor.tsx:4285
-#: packages/admin/src/components/PortableTextEditor.tsx:4406
+#: packages/admin/src/components/PortableTextEditor.tsx:4300
+#: packages/admin/src/components/PortableTextEditor.tsx:4421
 msgid "Center"
 msgstr "Centré"
 
@@ -3524,28 +3529,28 @@ msgstr "Effacer les téléversements terminés"
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
 #: packages/admin/src/components/ContentList.tsx:1183
-#: packages/admin/src/components/MediaLibrary.tsx:1045
+#: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
 #: packages/admin/src/routes/bylines.tsx:472
 msgid "Clear filters"
 msgstr "Effacer les filtres"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4295
+#: packages/admin/src/components/PortableTextEditor.tsx:4310
 msgid "Clear formatting"
 msgstr "Effacer la mise en forme"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1045
-#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1062
+#: packages/admin/src/components/MediaLibrary.tsx:1102
 #: packages/admin/src/components/TaxonomyManager.tsx:1349
 msgid "Clear search"
 msgstr "Effacer la recherche"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "Effacer la valeur enregistrée"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "Effacer la valeur enregistrée pour {fieldKey}"
 
@@ -3582,7 +3587,7 @@ msgid "Click to copy"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:134
+#: packages/admin/src/locales/server.ts:171
 msgid "visualEditing.close"
 msgstr ""
 
@@ -3645,7 +3650,7 @@ msgstr "Code"
 
 #: packages/admin/src/components/editor/blockTypes.ts:117
 #: packages/admin/src/components/PortableTextEditor.tsx:581
-#: packages/admin/src/components/PortableTextEditor.tsx:5417
+#: packages/admin/src/components/PortableTextEditor.tsx:5432
 msgid "Code Block"
 msgstr "Bloc de code"
 
@@ -3709,7 +3714,7 @@ msgid "Collections created:"
 msgstr "Collections créées :"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4391
+#: packages/admin/src/components/PortableTextEditor.tsx:4406
 msgid "Column added after"
 msgstr "Colonne ajoutée après"
 
@@ -3748,7 +3753,7 @@ msgid "Comma-separated keywords for search."
 msgstr "Mots-clés séparés par des virgules pour la recherche."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:130
+#: packages/admin/src/locales/server.ts:167
 msgid "visualEditing.comment"
 msgstr ""
 
@@ -3762,8 +3767,8 @@ msgstr "Commentaire"
 #: packages/admin/src/components/editorial/MarginComments.tsx:660
 #: packages/admin/src/components/editorial/MarginComments.tsx:662
 #: packages/admin/src/components/editorial/MarginComments.tsx:1155
-#: packages/admin/src/components/PortableTextEditor.tsx:3954
-#: packages/admin/src/components/PortableTextEditor.tsx:4016
+#: packages/admin/src/components/PortableTextEditor.tsx:3969
+#: packages/admin/src/components/PortableTextEditor.tsx:4031
 msgctxt "editorial comment"
 msgid "Comment"
 msgstr ""
@@ -3773,7 +3778,7 @@ msgid "Comment actions"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:135
+#: packages/admin/src/locales/server.ts:172
 msgid "visualEditing.commentDeleted"
 msgstr ""
 
@@ -3796,7 +3801,7 @@ msgid "Comment not saved"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:117
+#: packages/admin/src/locales/server.ts:154
 msgid "visualEditing.commentOnField"
 msgstr ""
 
@@ -3806,7 +3811,7 @@ msgid "Comment on {label}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:153
+#: packages/admin/src/locales/server.ts:190
 msgid "visualEditing.commentOnSelection"
 msgstr ""
 
@@ -3815,7 +3820,7 @@ msgid "Comment on the whole field instead."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:116
+#: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.commentOnEntry"
 msgstr ""
 
@@ -3852,22 +3857,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "Les commentaires des utilisateurs connectés au CMS sont approuvés automatiquement"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:164
 msgid "visualEditing.commentsOnField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:122
+#: packages/admin/src/locales/server.ts:159
 msgid "visualEditing.commentsOnFieldCount"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:163
 msgid "visualEditing.commentsOnEntry"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:118
+#: packages/admin/src/locales/server.ts:155
 msgid "visualEditing.commentsOnEntryCount"
 msgstr ""
 
@@ -4093,7 +4098,7 @@ msgid "Continue Import"
 msgstr "Continuer l'importation"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:203
-#: packages/admin/src/components/PortableTextEditor.tsx:5392
+#: packages/admin/src/components/PortableTextEditor.tsx:5407
 msgid "Continue numbering"
 msgstr "Continuer la numérotation"
 
@@ -4212,7 +4217,7 @@ msgstr "Impossible de copier automatiquement. Veuillez sélectionner l'URL ci-de
 msgid "Could not create {singularLower}"
 msgstr "Impossible de créer {singularLower}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3510
+#: packages/admin/src/components/PortableTextEditor.tsx:3525
 msgid "Could not insert section"
 msgstr "Impossible d’insérer la section"
 
@@ -4284,7 +4289,7 @@ msgstr "Impossible de détecter WordPress"
 msgid "Couldn’t join. Try again."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:4991
+#: packages/admin/src/components/ContentEditor.tsx:5006
 msgid "Couldn't load all references."
 msgstr "Impossible de charger toutes les références."
 
@@ -4297,7 +4302,7 @@ msgid "Couldn't load byline fields."
 msgstr "Impossible de charger les champs de collaborateur."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:141
+#: packages/admin/src/locales/server.ts:178
 msgid "visualEditing.commentsLoadFailedReload"
 msgstr ""
 
@@ -4349,7 +4354,7 @@ msgstr ""
 msgid "Couldn't map \"{draft}\" to a MIME type. Type the MIME directly."
 msgstr "Impossible d'associer \"{draft}\" à un type MIME. Saisissez directement le MIME."
 
-#: packages/admin/src/components/MediaLibrary.tsx:643
+#: packages/admin/src/components/MediaLibrary.tsx:657
 msgid "Couldn’t move file"
 msgstr "Impossible de déplacer le fichier"
 
@@ -4362,7 +4367,7 @@ msgid "Couldn't save your sidebars"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:145
+#: packages/admin/src/locales/server.ts:182
 msgid "visualEditing.commentActionFailed"
 msgstr ""
 
@@ -4671,7 +4676,7 @@ msgid "Crop selection. Use the Arrow keys to move it."
 msgstr "Sélection de recadrage. Utilisez les touches fléchées pour la déplacer."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:773
-#: packages/admin/src/components/MediaLibrary.tsx:1314
+#: packages/admin/src/components/MediaLibrary.tsx:1331
 msgid "Cropped copy created."
 msgstr "Copie recadrée créée."
 
@@ -4708,7 +4713,7 @@ msgstr "Cellule actuelle"
 msgid "Current version"
 msgstr ""
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "Valeur actuellement définie — saisissez une nouvelle valeur pour la remplacer"
 
@@ -4999,7 +5004,7 @@ msgstr "Supprimer le dossier"
 msgid "Delete gallery"
 msgstr "Supprimer la galerie"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4854
+#: packages/admin/src/components/PortableTextEditor.tsx:4869
 msgid "Delete image"
 msgstr "Supprimer l'image"
 
@@ -5095,7 +5100,7 @@ msgid "Deleted {name}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:136
+#: packages/admin/src/locales/server.ts:173
 msgid "visualEditing.deletedUser"
 msgstr ""
 
@@ -5180,12 +5185,12 @@ msgid "Descending"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:103
+#: packages/admin/src/locales/server.ts:140
 msgid "visualEditing.altTextPlaceholder"
 msgstr "Décrivez l’image"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:523
-#: packages/admin/src/components/PortableTextEditor.tsx:4748
+#: packages/admin/src/components/PortableTextEditor.tsx:4763
 msgid "Describe the image"
 msgstr "Décrivez l’image"
 
@@ -5365,11 +5370,11 @@ msgstr "Masquer la suggestion d’importation"
 msgid "Dismiss save error"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3531
+#: packages/admin/src/components/PortableTextEditor.tsx:3546
 msgid "Dismiss section error"
 msgstr "Masquer l’erreur de section"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3498
+#: packages/admin/src/components/PortableTextEditor.tsx:3513
 msgid "Dismiss table paste error"
 msgstr "Masquer l’erreur de collage du tableau"
 
@@ -5424,7 +5429,7 @@ msgid "Document"
 msgstr "Document"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:95
-#: packages/admin/src/components/MediaLibrary.tsx:949
+#: packages/admin/src/components/MediaLibrary.tsx:965
 #: packages/admin/src/components/MediaPickerModal.tsx:413
 msgid "Documents"
 msgstr "Documents"
@@ -5533,7 +5538,7 @@ msgid "Downloading the package"
 msgstr "Téléchargement du paquet"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:90
+#: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.draft"
 msgstr "Brouillon"
 
@@ -5612,7 +5617,7 @@ msgstr "Déposez une image ici ou <0>parcourez les fichiers</0>"
 msgid "Drop an image here or browse for {label}"
 msgstr "Déposez une image ici ou parcourez les fichiers pour {label}"
 
-#: packages/admin/src/components/MediaLibrary.tsx:788
+#: packages/admin/src/components/MediaLibrary.tsx:804
 msgid "Drop files to upload"
 msgstr "Déposer des fichiers à téléverser"
 
@@ -5763,7 +5768,7 @@ msgstr "Modifier le champ de collaborateur"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4842
+#: packages/admin/src/components/PortableTextEditor.tsx:4857
 msgid "Edit caption"
 msgstr ""
 
@@ -5797,8 +5802,8 @@ msgid "Edit folder"
 msgstr "Modifier le dossier"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:1395
-#: packages/admin/src/components/MediaLibrary.tsx:1461
+#: packages/admin/src/components/MediaLibrary.tsx:1412
+#: packages/admin/src/components/MediaLibrary.tsx:1478
 msgid "Edit folder {0}"
 msgstr "Modifier le dossier {0}"
 
@@ -5812,10 +5817,10 @@ msgstr "Modifier l’image"
 msgid "Edit image {0}"
 msgstr "Modifier l'image {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4003
-#: packages/admin/src/components/PortableTextEditor.tsx:4126
-#: packages/admin/src/components/PortableTextEditor.tsx:4835
-#: packages/admin/src/components/PortableTextEditor.tsx:5283
+#: packages/admin/src/components/PortableTextEditor.tsx:4018
+#: packages/admin/src/components/PortableTextEditor.tsx:4141
+#: packages/admin/src/components/PortableTextEditor.tsx:4850
+#: packages/admin/src/components/PortableTextEditor.tsx:5298
 msgid "Edit link"
 msgstr "Modifier le lien"
 
@@ -5841,7 +5846,7 @@ msgid "Edit menu items"
 msgstr "Modifier les éléments du menu"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:87
+#: packages/admin/src/locales/server.ts:124
 msgid "visualEditing.editMode"
 msgstr "Mode édition"
 
@@ -5933,7 +5938,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "Les modifications sur ce site sont en pause jusqu’à la fin de l’importation."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:78
+#: packages/admin/src/locales/server.ts:115
 msgid "visualEditing.sessionExpired"
 msgstr "La session d’édition a expiré. Actualisez la page pour continuer."
 
@@ -6315,7 +6320,7 @@ msgid "Enter a valid time"
 msgstr ""
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5181
+#: packages/admin/src/components/ContentEditor.tsx:5196
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Saisissez une URL valide (par exemple https://example.com)"
 
@@ -6352,7 +6357,7 @@ msgstr "Saisissez l'adresse mail"
 msgid "Enter name"
 msgstr "Saisissez le nom"
 
-#: packages/admin/src/components/ContentEditor.tsx:4332
+#: packages/admin/src/components/ContentEditor.tsx:4345
 msgid "Enter plain text..."
 msgstr ""
 
@@ -6360,7 +6365,7 @@ msgstr ""
 msgid "Enter SMTP password"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:4111
+#: packages/admin/src/components/ContentEditor.tsx:4124
 msgid "Enter text..."
 msgstr ""
 
@@ -7307,7 +7312,7 @@ msgid "Failed to load imports"
 msgstr "Impossible de charger les importations"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:151
 msgid "visualEditing.mediaLoadFailed"
 msgstr "Impossible de charger les médias"
 
@@ -7803,7 +7808,7 @@ msgstr "Fichier de la bibliothèque de fichiers multimédias"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1444
 #: packages/admin/src/components/MediaDetailPanel.tsx:1449
-#: packages/admin/src/components/MediaLibrary.tsx:1171
+#: packages/admin/src/components/MediaLibrary.tsx:1188
 msgid "Filename"
 msgstr "Nom du fichier"
 
@@ -7873,7 +7878,7 @@ msgstr "Filtrer par source"
 msgid "Filter by status"
 msgstr "Filtrer par statut"
 
-#: packages/admin/src/components/MediaLibrary.tsx:951
+#: packages/admin/src/components/MediaLibrary.tsx:967
 #: packages/admin/src/components/MediaPickerModal.tsx:1346
 #: packages/admin/src/components/Redirects.tsx:737
 msgid "Filter by type"
@@ -7970,14 +7975,14 @@ msgstr "Dossier modifié avec succès"
 msgid "Folder unavailable"
 msgstr "Dossier indisponible"
 
-#: packages/admin/src/components/MediaLibrary.tsx:978
+#: packages/admin/src/components/MediaLibrary.tsx:994
 #: packages/admin/src/components/MediaPickerModal.tsx:1387
 msgid "Folders"
 msgstr "Dossiers"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1552
-#: packages/admin/src/components/MediaLibrary.tsx:988
-#: packages/admin/src/components/MediaLibrary.tsx:1491
+#: packages/admin/src/components/MediaLibrary.tsx:1004
+#: packages/admin/src/components/MediaLibrary.tsx:1508
 #: packages/admin/src/components/MediaPickerModal.tsx:1392
 msgid "Folders could not be loaded."
 msgstr "Impossible de charger les dossiers."
@@ -7994,7 +7999,7 @@ msgstr "Pour une importation complète incluant les brouillons et tout le conten
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "Pour faciliter l’importation, installez le module d’extension <0>EmDash Exporter</0> sur votre site WordPress."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3940
+#: packages/admin/src/components/PortableTextEditor.tsx:3955
 msgid "Format selection"
 msgstr "Mettre en forme la sélection"
 
@@ -8139,7 +8144,7 @@ msgstr "Vérification Google"
 msgid "GraphQL"
 msgstr "GraphQL"
 
-#: packages/admin/src/components/MediaLibrary.tsx:906
+#: packages/admin/src/components/MediaLibrary.tsx:922
 #: packages/admin/src/components/MediaPickerModal.tsx:1302
 msgid "Grid view"
 msgstr "Vue en grille"
@@ -8301,7 +8306,7 @@ msgid "Hide token"
 msgstr "Masquer le jeton"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:89
+#: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.hideToolbar"
 msgstr "Masquer la barre d’outils"
 
@@ -8322,7 +8327,7 @@ msgstr "Clics"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Verrouiller une entrée pendant son édition et refuser les autres rédacteurs"
 
-#: packages/admin/src/components/ContentEditor.tsx:4565
+#: packages/admin/src/components/ContentEditor.tsx:4580
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Contient l’identifiant d’une entrée. Définissez une collection cible dans Types de contenu pour pouvoir sélectionner des entrées."
 
@@ -8468,7 +8473,7 @@ msgid "Iframe block options"
 msgstr "Options du bloc iframe"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:100
+#: packages/admin/src/locales/server.ts:137
 msgid "visualEditing.image"
 msgstr "Image"
 
@@ -8497,7 +8502,7 @@ msgstr "Image {0}"
 msgid "Image actions"
 msgstr "Actions de l’image"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4713
+#: packages/admin/src/components/PortableTextEditor.tsx:4728
 msgid "Image controls"
 msgstr "Contrôles de l’image"
 
@@ -8505,7 +8510,7 @@ msgstr "Contrôles de l’image"
 msgid "Image from media library"
 msgstr "Image provenant de la bibliothèque de fichiers multimédias"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5281
+#: packages/admin/src/components/PortableTextEditor.tsx:5296
 msgid "Image link"
 msgstr "Lien de l’image"
 
@@ -8527,7 +8532,7 @@ msgid "Image replaced."
 msgstr "Image remplacée."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:392
-#: packages/admin/src/components/PortableTextEditor.tsx:4847
+#: packages/admin/src/components/PortableTextEditor.tsx:4862
 msgid "Image settings"
 msgstr "Paramètres des images"
 
@@ -8551,7 +8556,7 @@ msgstr "URL de l'image"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:93
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:256
-#: packages/admin/src/components/MediaLibrary.tsx:946
+#: packages/admin/src/components/MediaLibrary.tsx:962
 #: packages/admin/src/components/MediaPickerModal.tsx:410
 msgid "Images"
 msgstr "Images"
@@ -8734,7 +8739,7 @@ msgstr "Incompatible"
 msgid "Increase column width"
 msgstr "Augmenter la largeur de colonne"
 
-#: packages/admin/src/components/MediaLibrary.tsx:847
+#: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
 msgstr "Indexez le contenu existant et maintenez les résultats « Utilisé dans » à jour."
 
@@ -8759,8 +8764,8 @@ msgstr "Dans la page"
 msgid "Inline blocks use your site's styles. Your site removes scripts, style tags and style attributes, and empties iframes other than YouTube and Vimeo."
 msgstr "Les blocs dans la page utilisent les styles de votre site. Le site supprime les scripts, balises et attributs de style, et vide les iframes autres que YouTube et Vimeo."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3728
-#: packages/admin/src/components/PortableTextEditor.tsx:5350
+#: packages/admin/src/components/PortableTextEditor.tsx:3743
+#: packages/admin/src/components/PortableTextEditor.tsx:5365
 msgid "Inline Code"
 msgstr "Code incorporé"
 
@@ -8805,8 +8810,8 @@ msgstr "Insérer une galerie d'images"
 msgid "Insert block"
 msgstr "Insérer un bloc"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5297
-#: packages/admin/src/components/PortableTextEditor.tsx:5307
+#: packages/admin/src/components/PortableTextEditor.tsx:5312
+#: packages/admin/src/components/PortableTextEditor.tsx:5322
 msgid "Insert block after current block"
 msgstr "Insérer un bloc après le bloc actuel"
 
@@ -8814,12 +8819,12 @@ msgstr "Insérer un bloc après le bloc actuel"
 msgid "Insert block below"
 msgstr "Insérer un bloc en dessous"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5431
+#: packages/admin/src/components/PortableTextEditor.tsx:5446
 msgid "Insert HTML"
 msgstr "Insérer du HTML"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3634
-#: packages/admin/src/components/PortableTextEditor.tsx:5424
+#: packages/admin/src/components/PortableTextEditor.tsx:3649
+#: packages/admin/src/components/PortableTextEditor.tsx:5439
 msgid "Insert image"
 msgstr "Insérer une image"
 
@@ -8848,7 +8853,7 @@ msgstr "Insérer une section"
 msgid "Insert table"
 msgstr "Insérer un tableau"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3648
+#: packages/admin/src/components/PortableTextEditor.tsx:3663
 msgid "Insert video"
 msgstr "Insérer une vidéo"
 
@@ -8910,7 +8915,7 @@ msgstr "IDENTIFIANT INVALIDE"
 msgid "Invalid invite link"
 msgstr "Lien d'invitation invalide"
 
-#: packages/admin/src/components/ContentEditor.tsx:5274
+#: packages/admin/src/components/ContentEditor.tsx:5289
 msgid "Invalid JSON"
 msgstr "JSON invalide"
 
@@ -8988,8 +8993,8 @@ msgstr "Elle a été démarrée ailleurs ; son plan ne peut plus être modifié
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3725
-#: packages/admin/src/components/PortableTextEditor.tsx:5326
+#: packages/admin/src/components/PortableTextEditor.tsx:3740
+#: packages/admin/src/components/PortableTextEditor.tsx:5341
 msgid "Italic"
 msgstr "Italique"
 
@@ -9256,15 +9261,15 @@ msgstr ""
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:56
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:276
-#: packages/admin/src/components/PortableTextEditor.tsx:4284
-#: packages/admin/src/components/PortableTextEditor.tsx:4405
+#: packages/admin/src/components/PortableTextEditor.tsx:4299
+#: packages/admin/src/components/PortableTextEditor.tsx:4420
 msgid "Left"
 msgstr "Gauche"
 
-#: packages/admin/src/components/MediaLibrary.tsx:335
-#: packages/admin/src/components/MediaLibrary.tsx:453
-#: packages/admin/src/components/MediaLibrary.tsx:748
-#: packages/admin/src/components/MediaLibrary.tsx:1280
+#: packages/admin/src/components/MediaLibrary.tsx:349
+#: packages/admin/src/components/MediaLibrary.tsx:467
+#: packages/admin/src/components/MediaLibrary.tsx:762
+#: packages/admin/src/components/MediaLibrary.tsx:1297
 #: packages/admin/src/components/MediaPickerModal.tsx:385
 #: packages/admin/src/components/MediaPickerModal.tsx:402
 msgid "Library"
@@ -9279,7 +9284,7 @@ msgid "Limit"
 msgstr "Limite"
 
 #: packages/admin/src/components/BlocksField.tsx:2345
-#: packages/admin/src/components/PortableTextEditor.tsx:5510
+#: packages/admin/src/components/PortableTextEditor.tsx:5525
 msgid "Link"
 msgstr "Lien"
 
@@ -9287,7 +9292,7 @@ msgstr "Lien"
 msgid "Link expired"
 msgstr "Lien expiré"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4104
+#: packages/admin/src/components/PortableTextEditor.tsx:4119
 msgid "Link options"
 msgstr "Options du lien"
 
@@ -9383,7 +9388,7 @@ msgstr "Liste"
 msgid "List each option only once."
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:915
+#: packages/admin/src/components/MediaLibrary.tsx:931
 #: packages/admin/src/components/MediaPickerModal.tsx:1312
 msgid "List view"
 msgstr "Vue en liste"
@@ -9417,14 +9422,14 @@ msgstr "Charger davantage"
 
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:1016
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
 msgstr "Charger davantage"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1571
-#: packages/admin/src/components/MediaLibrary.tsx:1017
-#: packages/admin/src/components/MediaLibrary.tsx:1213
+#: packages/admin/src/components/MediaLibrary.tsx:1033
+#: packages/admin/src/components/MediaLibrary.tsx:1230
 #: packages/admin/src/components/MediaPickerModal.tsx:1431
 msgid "Load more folders"
 msgstr "Charger davantage de dossiers"
@@ -9442,6 +9447,11 @@ msgstr "Chargement"
 #: packages/admin/src/components/BulkTagDialog.tsx:361
 msgid "Loading {pluralLower}…"
 msgstr "Chargement des {pluralLower}…"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:14
+msgid "adminShell.loading"
+msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:59
 msgid "Loading approval requests…"
@@ -9474,7 +9484,7 @@ msgstr "Chargement de la configuration en cours..."
 msgid "Loading content..."
 msgstr "En cours de chargement du contenu..."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3461
+#: packages/admin/src/components/PortableTextEditor.tsx:3476
 msgid "Loading editor..."
 msgstr "Chargement de l'éditeur en cours..."
 
@@ -9482,7 +9492,7 @@ msgstr "Chargement de l'éditeur en cours..."
 msgid "Loading exports…"
 msgstr "Chargement des exportations…"
 
-#: packages/admin/src/components/MediaLibrary.tsx:962
+#: packages/admin/src/components/MediaLibrary.tsx:978
 msgid "Loading folders"
 msgstr "Chargement des dossiers"
 
@@ -9494,6 +9504,7 @@ msgstr "Chargement des dossiers..."
 msgid "Loading imports…"
 msgstr "Chargement des importations…"
 
+#: packages/admin/src/components/MediaLibrary.tsx:1048
 #: packages/admin/src/components/MediaPickerModal.tsx:1448
 msgid "Loading media"
 msgstr "Chargement des médias"
@@ -9510,7 +9521,7 @@ msgstr "En cours de chargement du menu..."
 msgid "Loading menus..."
 msgstr "En cours de chargement des menus..."
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:380
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:435
 msgid "Loading plugin panel"
 msgstr "Chargement du panneau du module d’extension"
 
@@ -9522,7 +9533,7 @@ msgstr "En cours de chargement des modules d'extension..."
 msgid "Loading redirects..."
 msgstr "En cours de chargement des redirections..."
 
-#: packages/admin/src/components/ContentEditor.tsx:4999
+#: packages/admin/src/components/ContentEditor.tsx:5014
 msgid "Loading references..."
 msgstr "Chargement des références..."
 
@@ -9573,7 +9584,7 @@ msgstr "Chargement des widgets en cours..."
 #: packages/admin/src/components/MediaDetailPanel.tsx:623
 #: packages/admin/src/components/MediaDetailPanel.tsx:625
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/MediaUsedIn.tsx:245
 #: packages/admin/src/components/PortableTextEditor.tsx:1973
 #: packages/admin/src/components/Redirects.tsx:880
@@ -9595,7 +9606,7 @@ msgid "Loading..."
 msgstr "En cours de chargement..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:112
+#: packages/admin/src/locales/server.ts:149
 msgid "visualEditing.loading"
 msgstr "Chargement…"
 
@@ -9865,12 +9876,12 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "Les médias de ce dossier retourneront dans la bibliothèque principale. Aucun fichier ne sera supprimé."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:110
+#: packages/admin/src/locales/server.ts:147
 msgid "visualEditing.mediaLibrary"
 msgstr "Bibliothèque de fichiers multimédias"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:167
-#: packages/admin/src/components/MediaLibrary.tsx:804
+#: packages/admin/src/components/MediaLibrary.tsx:820
 msgid "Media Library"
 msgstr "Bibliothèque de fichiers multimédias"
 
@@ -9878,7 +9889,7 @@ msgstr "Bibliothèque de fichiers multimédias"
 msgid "Media links were made relative"
 msgstr "Les liens des médias sont devenus relatifs"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1266
+#: packages/admin/src/components/MediaLibrary.tsx:1283
 #: packages/admin/src/components/MediaPickerModal.tsx:1609
 msgid "Media pagination"
 msgstr "Pagination des médias"
@@ -9901,7 +9912,7 @@ msgstr ""
 msgid "Media usage tracking"
 msgstr "Suivi des utilisations des médias"
 
-#: packages/admin/src/components/MediaLibrary.tsx:844
+#: packages/admin/src/components/MediaLibrary.tsx:860
 msgid "Media usage tracking is indexing existing content"
 msgstr "Le suivi des utilisations des médias indexe le contenu existant"
 
@@ -9913,11 +9924,11 @@ msgstr "Le suivi des utilisations des médias est désactivé"
 msgid "Media usage tracking is ready"
 msgstr "Le suivi des utilisations des médias est prêt"
 
-#: packages/admin/src/components/MediaLibrary.tsx:845
+#: packages/admin/src/components/MediaLibrary.tsx:861
 msgid "Media usage tracking is setting up"
 msgstr "Le suivi des utilisations des médias est en cours de configuration"
 
-#: packages/admin/src/components/MediaLibrary.tsx:842
+#: packages/admin/src/components/MediaLibrary.tsx:858
 msgid "Media usage tracking needs attention"
 msgstr "Le suivi des utilisations des médias nécessite votre attention"
 
@@ -10100,7 +10111,7 @@ msgstr ""
 msgid "More actions for {0}"
 msgstr "Autres actions pour {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4251
+#: packages/admin/src/components/PortableTextEditor.tsx:4266
 msgid "More formatting"
 msgstr "Autres options de mise en forme"
 
@@ -10144,7 +10155,7 @@ msgstr "Déplacer « {title} » vers la corbeille ? Vous pourrez le restaurer
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4966
+#: packages/admin/src/components/ContentEditor.tsx:4981
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "Déplacer {0} vers le bas"
@@ -10161,7 +10172,7 @@ msgstr "Déplacer {0} vers la fin"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4955
+#: packages/admin/src/components/ContentEditor.tsx:4970
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "Déplacer {0} vers le haut"
@@ -10296,7 +10307,7 @@ msgid "Moved an image"
 msgstr ""
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:636
+#: packages/admin/src/components/MediaLibrary.tsx:650
 msgid "Moved to {0}"
 msgstr "Déplacé vers {0}"
 
@@ -10459,7 +10470,7 @@ msgstr ""
 msgid "New field"
 msgstr "Nouveau champ"
 
-#: packages/admin/src/components/MediaLibrary.tsx:817
+#: packages/admin/src/components/MediaLibrary.tsx:833
 msgid "New folder"
 msgstr "Nouveau dossier"
 
@@ -10580,7 +10591,7 @@ msgstr "Aucun résultat dans {label}."
 msgid "No 404 errors recorded yet."
 msgstr "Aucune erreur 404 enregistrée pour le moment."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "No alt text"
 msgstr "Aucun texte alternatif"
 
@@ -10668,7 +10679,7 @@ msgstr "Aucun type de contenu pour l'instant."
 msgid "No custom fields yet"
 msgstr "Pas encore de champs personnalisés"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4809
+#: packages/admin/src/components/PortableTextEditor.tsx:4824
 msgid "No description yet"
 msgstr "Aucune description pour le moment"
 
@@ -10747,12 +10758,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "Aucune iframe trouvée dans ce code. Pour une intégration exécutant un script, utilisez un bloc HTML."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:101
+#: packages/admin/src/locales/server.ts:138
 msgid "visualEditing.noImageSelected"
 msgstr "Aucune image sélectionnée"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:150
 msgid "visualEditing.noImagesFound"
 msgstr "Aucune image trouvée"
 
@@ -10812,8 +10823,8 @@ msgstr "Aucun collaborateur correspondant."
 msgid "No matching content found."
 msgstr "Aucun contenu correspondant trouvé."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1037
-#: packages/admin/src/components/MediaLibrary.tsx:1081
+#: packages/admin/src/components/MediaLibrary.tsx:1054
+#: packages/admin/src/components/MediaLibrary.tsx:1098
 msgid "No matching media"
 msgstr "Aucun fichier multimédia correspondant"
 
@@ -10834,11 +10845,11 @@ msgstr "Aucun fuseau horaire correspondant"
 msgid "No maximum"
 msgstr "Pas de maximum"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1104
+#: packages/admin/src/components/MediaLibrary.tsx:1121
 msgid "No media available from this provider."
 msgstr "Aucun fichier multimédia disponible auprès de ce fournisseur."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1103
+#: packages/admin/src/components/MediaLibrary.tsx:1120
 #: packages/admin/src/components/MediaPickerModal.tsx:1469
 msgid "No media found"
 msgstr "Aucun fichier multimédia trouvé"
@@ -10861,7 +10872,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "Pas de modération (tout approuver automatiquement)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
+#: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.noOpenComments"
 msgstr ""
 
@@ -10913,7 +10924,7 @@ msgstr ""
 msgid "No redirects yet"
 msgstr "Aucune redirection pour l'instant"
 
-#: packages/admin/src/components/ContentEditor.tsx:4909
+#: packages/admin/src/components/ContentEditor.tsx:4924
 msgid "No references selected."
 msgstr "Aucune référence sélectionnée."
 
@@ -10941,7 +10952,7 @@ msgid "No results for \"{debouncedQuery}\". Try a different search term."
 msgstr "Aucun résultat pour « {debouncedQuery} ». Essayez un autre terme de recherche."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:490
-#: packages/admin/src/components/Settings.tsx:179
+#: packages/admin/src/components/Settings.tsx:183
 msgid "No results found"
 msgstr "Aucun résultat trouvé"
 
@@ -10999,7 +11010,7 @@ msgid "Non-guest"
 msgstr "Non invité"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:275
-#: packages/admin/src/components/PortableTextEditor.tsx:4404
+#: packages/admin/src/components/PortableTextEditor.tsx:4419
 msgid "None"
 msgstr "Aucun"
 
@@ -11039,7 +11050,7 @@ msgid "Not saved yet"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Non défini"
@@ -11089,7 +11100,7 @@ msgstr "Nombre d'articles à afficher par page dans les vues de liste"
 
 #: packages/admin/src/components/editor/blockTypes.ts:101
 #: packages/admin/src/components/PortableTextEditor.tsx:561
-#: packages/admin/src/components/PortableTextEditor.tsx:5383
+#: packages/admin/src/components/PortableTextEditor.tsx:5398
 msgid "Numbered List"
 msgstr "Liste numérotée"
 
@@ -11120,12 +11131,12 @@ msgid "On"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:139
+#: packages/admin/src/locales/server.ts:176
 msgid "visualEditing.onField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:140
+#: packages/admin/src/locales/server.ts:177
 msgid "visualEditing.onBlock"
 msgstr ""
 
@@ -11184,19 +11195,19 @@ msgid "Open"
 msgstr "Ouvrir"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4944
+#: packages/admin/src/components/ContentEditor.tsx:4959
 msgid "Open {0} in a new tab"
 msgstr "Ouvrir {0} dans un nouvel onglet"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
-#: packages/admin/src/components/MediaLibrary.tsx:1379
-#: packages/admin/src/components/MediaLibrary.tsx:1448
+#: packages/admin/src/components/MediaLibrary.tsx:1396
+#: packages/admin/src/components/MediaLibrary.tsx:1465
 msgid "Open folder {0}"
 msgstr "Ouvrir le dossier {0}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:88
+#: packages/admin/src/locales/server.ts:125
 msgid "visualEditing.openInAdmin"
 msgstr "Ouvrir dans l’administration"
 
@@ -11220,7 +11231,7 @@ msgstr "Ouvrir dans un nouvel onglet"
 msgid "Open read-only"
 msgstr "Ouvrir en lecture seule"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "Open setup"
 msgstr "Ouvrir la configuration"
 
@@ -11786,8 +11797,8 @@ msgstr "Module d’extension introuvable. L’éditeur ou le slug est peut-être
 msgid "Plugin pages"
 msgstr "Pages du module d'extension"
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:256
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:393
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:281
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:452
 #: packages/admin/src/lib/content-editor-panels.tsx:310
 msgid "Plugin panel unavailable."
 msgstr "Panneau du module d'extension indisponible."
@@ -11943,7 +11954,7 @@ msgstr "Appuyez sur Espace pour saisir une image. Déplacez-la avec les touches 
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:37
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:42
 #: packages/admin/src/components/MediaDetailPanel.tsx:1678
-#: packages/admin/src/components/MediaLibrary.tsx:1169
+#: packages/admin/src/components/MediaLibrary.tsx:1186
 msgid "Preview"
 msgstr "Aperçu"
 
@@ -12048,7 +12059,7 @@ msgid "Publication date"
 msgstr "Date de publication"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:76
+#: packages/admin/src/locales/server.ts:113
 msgid "visualEditing.publish"
 msgstr "Publier"
 
@@ -12070,7 +12081,7 @@ msgid "Publish changes?"
 msgstr "Publier les modifications ?"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:83
+#: packages/admin/src/locales/server.ts:120
 msgid "visualEditing.publishFailed"
 msgstr "La publication a échoué. Vérifiez vos permissions et réessayez."
 
@@ -12088,7 +12099,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Publier, dépublier, programmer et annuler la programmation du contenu"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.published"
 msgstr "Publié"
 
@@ -12151,7 +12162,7 @@ msgid "Publishing summary"
 msgstr "Résumé de publication"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:77
+#: packages/admin/src/locales/server.ts:114
 msgid "visualEditing.publishing"
 msgstr "Publication…"
 
@@ -12178,7 +12189,7 @@ msgstr "La création rapide nomme la relation d’après ce champ et cette colle
 #: packages/admin/src/components/editor/blockTypes.ts:109
 #: packages/admin/src/components/PortableTextEditor.tsx:571
 #: packages/admin/src/components/PortableTextEditor.tsx:2316
-#: packages/admin/src/components/PortableTextEditor.tsx:5409
+#: packages/admin/src/components/PortableTextEditor.tsx:5424
 msgid "Quote"
 msgstr "Citation"
 
@@ -12353,7 +12364,7 @@ msgstr "Redirections"
 msgid "Redirects that loop will be imported turned off"
 msgstr "Les redirections en boucle seront importées mais désactivées"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5572
+#: packages/admin/src/components/PortableTextEditor.tsx:5587
 msgid "Redo"
 msgstr "Refaire"
 
@@ -12376,7 +12387,7 @@ msgid "Referenced favicon unavailable."
 msgstr "Favicon référencée indisponible."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:82
+#: packages/admin/src/locales/server.ts:119
 msgid "visualEditing.refreshPage"
 msgstr "Actualiser la page"
 
@@ -12470,13 +12481,13 @@ msgid "Reloading the plan…"
 msgstr "Rechargement du plan…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:109
+#: packages/admin/src/locales/server.ts:146
 msgid "visualEditing.removeImage"
 msgstr "Retirer"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5467
-#: packages/admin/src/components/ContentEditor.tsx:5533
+#: packages/admin/src/components/ContentEditor.tsx:5482
+#: packages/admin/src/components/ContentEditor.tsx:5548
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12485,7 +12496,7 @@ msgstr "Retirer"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:605
 #: packages/admin/src/components/ImageFieldRenderer.tsx:846
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
-#: packages/admin/src/components/PortableTextEditor.tsx:5545
+#: packages/admin/src/components/PortableTextEditor.tsx:5560
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
 #: packages/admin/src/components/settings/GeneralSettings.tsx:537
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
@@ -12497,7 +12508,7 @@ msgstr "Supprimer"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4979
+#: packages/admin/src/components/ContentEditor.tsx:4994
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12515,8 +12526,8 @@ msgid "Remove {entry}"
 msgstr "Supprimer {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5465
-#: packages/admin/src/components/ContentEditor.tsx:5531
+#: packages/admin/src/components/ContentEditor.tsx:5480
+#: packages/admin/src/components/ContentEditor.tsx:5546
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12565,9 +12576,9 @@ msgstr "Retirer l’image ?"
 msgid "Remove item {0}"
 msgstr "Supprimer l'élément {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3981
-#: packages/admin/src/components/PortableTextEditor.tsx:4138
-#: packages/admin/src/components/PortableTextEditor.tsx:4781
+#: packages/admin/src/components/PortableTextEditor.tsx:3996
+#: packages/admin/src/components/PortableTextEditor.tsx:4153
+#: packages/admin/src/components/PortableTextEditor.tsx:4796
 msgid "Remove link"
 msgstr "Supprimer le lien"
 
@@ -12738,15 +12749,15 @@ msgid "Repeating group of fields"
 msgstr "Groupe de champs répétitif"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:107
+#: packages/admin/src/locales/server.ts:144
 msgid "visualEditing.replaceImage"
 msgstr "Remplacer"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5422
-#: packages/admin/src/components/ContentEditor.tsx:5457
-#: packages/admin/src/components/ContentEditor.tsx:5523
+#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ContentEditor.tsx:5472
+#: packages/admin/src/components/ContentEditor.tsx:5538
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12759,8 +12770,8 @@ msgstr "Remplacer"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:739
 #: packages/admin/src/components/ImageFieldRenderer.tsx:742
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
-#: packages/admin/src/components/PortableTextEditor.tsx:4803
-#: packages/admin/src/components/PortableTextEditor.tsx:4885
+#: packages/admin/src/components/PortableTextEditor.tsx:4818
+#: packages/admin/src/components/PortableTextEditor.tsx:4900
 #: packages/admin/src/components/SeoImageField.tsx:194
 #: packages/admin/src/components/SeoImageField.tsx:253
 msgid "Replace"
@@ -12768,7 +12779,7 @@ msgstr "Remplacer"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5421
+#: packages/admin/src/components/ContentEditor.tsx:5436
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12788,7 +12799,7 @@ msgstr "Remplacer la variante du mode sombre pour {label}"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:373
 #: packages/admin/src/components/MediaDetailPanel.tsx:1819
 #: packages/admin/src/components/MediaDetailPanel.tsx:1942
-#: packages/admin/src/components/PortableTextEditor.tsx:4884
+#: packages/admin/src/components/PortableTextEditor.tsx:4899
 msgid "Replace image"
 msgstr "Remplacer l'image"
 
@@ -12806,7 +12817,7 @@ msgstr "Remplacer l’image originale ?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Le remplacement de l’original est disponible avec le rapport d’aspect Original."
 
-#: packages/admin/src/components/ContentEditor.tsx:5014
+#: packages/admin/src/components/ContentEditor.tsx:5029
 msgid "Replace reference"
 msgstr "Remplacer la référence"
 
@@ -12840,7 +12851,7 @@ msgid "Replacing original..."
 msgstr "Remplacement de l’original..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:132
+#: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.reply"
 msgstr ""
 
@@ -12984,7 +12995,7 @@ msgid "Resize settings panel"
 msgstr "Redimensionner le panneau des paramètres"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:133
+#: packages/admin/src/locales/server.ts:170
 msgid "visualEditing.resolve"
 msgstr ""
 
@@ -13006,7 +13017,7 @@ msgid "Resolving publisher handle..."
 msgstr "Résolution de l’identifiant de l’éditeur..."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:209
-#: packages/admin/src/components/PortableTextEditor.tsx:5399
+#: packages/admin/src/components/PortableTextEditor.tsx:5414
 msgid "Restart numbering"
 msgstr "Recommencer la numérotation"
 
@@ -13050,19 +13061,19 @@ msgid "Retired"
 msgstr "Retiré"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:4993
+#: packages/admin/src/components/ContentEditor.tsx:5008
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
 #: packages/admin/src/components/MediaDetailPanel.tsx:1558
-#: packages/admin/src/components/MediaLibrary.tsx:982
-#: packages/admin/src/components/MediaLibrary.tsx:1494
+#: packages/admin/src/components/MediaLibrary.tsx:998
+#: packages/admin/src/components/MediaLibrary.tsx:1511
 #: packages/admin/src/components/MediaPickerModal.tsx:1277
 #: packages/admin/src/components/MediaPickerModal.tsx:1374
 #: packages/admin/src/components/MediaPickerModal.tsx:1399
 #: packages/admin/src/components/MediaPickerModal.tsx:1462
 #: packages/admin/src/components/PluginFieldErrorBoundary.tsx:44
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:401
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:460
 #: packages/admin/src/components/Sections.tsx:352
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:123
@@ -13208,14 +13219,14 @@ msgid "Rich text content"
 msgstr "Texte enrichi"
 
 #: packages/admin/src/components/FieldEditor.tsx:706
-#: packages/admin/src/components/PortableTextEditor.tsx:2804
+#: packages/admin/src/components/PortableTextEditor.tsx:2819
 msgid "Rich text editor"
 msgstr "Éditeur de texte enrichi"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:58
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:278
-#: packages/admin/src/components/PortableTextEditor.tsx:4286
-#: packages/admin/src/components/PortableTextEditor.tsx:4407
+#: packages/admin/src/components/PortableTextEditor.tsx:4301
+#: packages/admin/src/components/PortableTextEditor.tsx:4422
 msgid "Right"
 msgstr "Droite"
 
@@ -13270,7 +13281,7 @@ msgid "Row added above"
 msgstr "Ligne ajoutée au-dessus"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4384
+#: packages/admin/src/components/PortableTextEditor.tsx:4399
 msgid "Row added below"
 msgstr "Ligne ajoutée en dessous"
 
@@ -13331,7 +13342,7 @@ msgstr "Enregistrer"
 msgid "Save (Enter)"
 msgstr "Enregistrer (Entrée)"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4762
+#: packages/admin/src/components/PortableTextEditor.tsx:4777
 msgid "Save alt text"
 msgstr "Enregistrer le texte alternatif"
 
@@ -13366,7 +13377,7 @@ msgid "Save draft"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:99
+#: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.saveFailed"
 msgstr "Échec de l’enregistrement"
 
@@ -13397,7 +13408,7 @@ msgid "Save Settings"
 msgstr "Enregistrer les paramètres"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:98
+#: packages/admin/src/locales/server.ts:135
 msgid "visualEditing.saved"
 msgstr "Enregistré"
 
@@ -13446,7 +13457,7 @@ msgid "Saving..."
 msgstr "En cours d'enregistrement..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:97
+#: packages/admin/src/locales/server.ts:134
 msgid "visualEditing.saving"
 msgstr "Enregistrement…"
 
@@ -13582,8 +13593,8 @@ msgid "SCSS"
 msgstr "SCSS"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:108
-#: packages/admin/src/components/Settings.tsx:178
-#: packages/admin/src/components/Settings.tsx:178
+#: packages/admin/src/components/Settings.tsx:182
+#: packages/admin/src/components/Settings.tsx:182
 #: packages/admin/src/components/Widgets.tsx:167
 msgid "Search"
 msgstr "Recherche"
@@ -13614,7 +13625,7 @@ msgstr "Rechercher des types de blocs"
 msgid "Search blocks"
 msgstr "Rechercher des blocs"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search by filename..."
 msgstr "Rechercher par nom de fichier..."
@@ -13692,7 +13703,7 @@ msgstr "Rechercher un fuseau horaire IANA (par exemple Europe/London)"
 msgid "Search form"
 msgstr "Formulaire de recherche"
 
-#: packages/admin/src/components/MediaLibrary.tsx:928
+#: packages/admin/src/components/MediaLibrary.tsx:944
 #: packages/admin/src/components/MediaPickerModal.tsx:1327
 msgid "Search media"
 msgstr "Rechercher des fichiers multimédias"
@@ -13769,7 +13780,7 @@ msgstr "Rechercher des utilisateurs"
 msgid "Search will be turned off for some collections"
 msgstr "La recherche sera désactivée pour certaines collections"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search..."
 msgstr "Recherche..."
@@ -13884,7 +13895,7 @@ msgid "See where this file is used."
 msgstr "Voir où ce fichier est utilisé."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:905
-#: packages/admin/src/components/Settings.tsx:172
+#: packages/admin/src/components/Settings.tsx:174
 msgid "Select"
 msgstr "Liste déroulante"
 
@@ -13896,9 +13907,9 @@ msgid "Select"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5421
-#: packages/admin/src/components/ContentEditor.tsx:5482
-#: packages/admin/src/components/ContentEditor.tsx:5543
+#: packages/admin/src/components/ContentEditor.tsx:5436
+#: packages/admin/src/components/ContentEditor.tsx:5497
+#: packages/admin/src/components/ContentEditor.tsx:5558
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13947,7 +13958,7 @@ msgstr "Tout sélectionner sur cette page"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:5017
+#: packages/admin/src/components/ContentEditor.tsx:5032
 msgid "Select at least one entry."
 msgstr "Sélectionnez au moins une entrée."
 
@@ -13980,13 +13991,13 @@ msgstr "Sélectionner le favicon"
 msgid "Select Favicon"
 msgstr "Sélectionner la favicon"
 
-#: packages/admin/src/components/ContentEditor.tsx:5484
-#: packages/admin/src/components/ContentEditor.tsx:5549
+#: packages/admin/src/components/ContentEditor.tsx:5499
+#: packages/admin/src/components/ContentEditor.tsx:5564
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 msgid "Select file"
 msgstr "Sélectionner un fichier"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3662
+#: packages/admin/src/components/PortableTextEditor.tsx:3677
 msgid "Select gallery images"
 msgstr "Sélectionner les images de la galerie"
 
@@ -13994,7 +14005,7 @@ msgstr "Sélectionner les images de la galerie"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
 #: packages/admin/src/components/ImageFieldRenderer.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3633
+#: packages/admin/src/components/PortableTextEditor.tsx:3648
 msgid "Select image"
 msgstr "Sélectionner une image"
 
@@ -14027,7 +14038,7 @@ msgid "Select text and press Comment, or comment on the whole entry."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:161
+#: packages/admin/src/locales/server.ts:198
 msgid "visualEditing.selectionOneParagraph"
 msgstr ""
 
@@ -14041,7 +14052,7 @@ msgid "Select up to 50 posts at a time."
 msgstr "Sélectionnez au maximum 50 articles à la fois."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3647
+#: packages/admin/src/components/PortableTextEditor.tsx:3662
 msgid "Select video"
 msgstr "Sélectionner une vidéo"
 
@@ -14082,7 +14093,7 @@ msgstr "Articles sélectionnés"
 msgid "Selection"
 msgstr "Sélection"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3940
+#: packages/admin/src/components/PortableTextEditor.tsx:3955
 msgid "Selection actions"
 msgstr ""
 
@@ -14219,7 +14230,7 @@ msgstr "Convertir en brouillon"
 msgid "Set up an email provider in Email settings to email users."
 msgstr "Configurez un fournisseur d’e-mails dans les paramètres d’e-mail pour contacter les utilisateurs."
 
-#: packages/admin/src/components/MediaLibrary.tsx:840
+#: packages/admin/src/components/MediaLibrary.tsx:856
 msgid "Set up media usage tracking"
 msgstr "Configurer le suivi des utilisations des médias"
 
@@ -14560,12 +14571,12 @@ msgstr "Les plans de site et URL absolues des métadonnées de recherche et rés
 msgid "Sites on Cloudflare D1 can additionally restore the database to any minute within the last 30 days using D1 Time Travel — always on, no setup required."
 msgstr "Les sites hébergés sur Cloudflare D1 peuvent également restaurer la base de données à n'importe quel moment des 30 derniers jours grâce à « D1 Time Travel » — toujours actif, sans configuration requise."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1176
+#: packages/admin/src/components/MediaLibrary.tsx:1193
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:280
 msgid "Size"
 msgstr "Taille"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1475
+#: packages/admin/src/components/MediaLibrary.tsx:1492
 msgid "Size is not applicable to folders"
 msgstr "La taille ne s’applique pas aux dossiers"
 
@@ -14842,8 +14853,8 @@ msgstr "Commencez avec les exemples d’articles et de pages du modèle. Recomma
 msgid "Start writing with plain text"
 msgstr "Commencer à écrire en texte brut"
 
-#: packages/admin/src/components/ContentEditor.tsx:4252
-#: packages/admin/src/components/ContentEditor.tsx:4276
+#: packages/admin/src/components/ContentEditor.tsx:4265
+#: packages/admin/src/components/ContentEditor.tsx:4289
 #: packages/admin/src/components/PortableTextEditor.tsx:2304
 msgid "Start writing, or type '/' for commands"
 msgstr "Commencez à écrire, ou saisissez « / » pour les commandes"
@@ -14922,8 +14933,8 @@ msgstr "Sauvegardes conservées"
 msgid "Stored per locale — each translation of a byline gets its own value."
 msgstr "Groupé par langue — chaque traduction d'un collaborateur possède sa propre valeur."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3727
-#: packages/admin/src/components/PortableTextEditor.tsx:5342
+#: packages/admin/src/components/PortableTextEditor.tsx:3742
+#: packages/admin/src/components/PortableTextEditor.tsx:5357
 msgid "Strikethrough"
 msgstr "Barré"
 
@@ -14957,11 +14968,11 @@ msgstr "Sous-champs"
 msgid "Subscriber"
 msgstr "Abonné"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4265
+#: packages/admin/src/components/PortableTextEditor.tsx:4280
 msgid "Subscript"
 msgstr "Indice"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4271
+#: packages/admin/src/components/PortableTextEditor.tsx:4286
 msgid "Superscript"
 msgstr "Exposant"
 
@@ -15013,11 +15024,11 @@ msgstr "Champs du système"
 msgid "Table"
 msgstr "Tableau"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3475
+#: packages/admin/src/components/PortableTextEditor.tsx:3490
 msgid "Table cells accept text, links, and formatting only."
 msgstr "Les cellules de tableau acceptent uniquement du texte, des liens et de la mise en forme."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4374
+#: packages/admin/src/components/PortableTextEditor.tsx:4389
 msgid "Table controls"
 msgstr "Contrôles du tableau"
 
@@ -15026,7 +15037,7 @@ msgid "Table deleted"
 msgstr "Tableau supprimé"
 
 #: packages/admin/src/components/editor/TableControls.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:3363
+#: packages/admin/src/components/PortableTextEditor.tsx:3378
 msgid "Table inserted"
 msgstr "Tableau inséré"
 
@@ -15034,7 +15045,7 @@ msgstr "Tableau inséré"
 msgid "Table size"
 msgstr "Taille du tableau"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3472
+#: packages/admin/src/components/PortableTextEditor.tsx:3487
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "Les tableaux ne peuvent pas être collés dans des listes ou citations. Collez le tableau dans son propre paragraphe et réessayez."
 
@@ -15180,7 +15191,7 @@ msgstr "test@exemple.com"
 msgid "Text"
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5586
+#: packages/admin/src/components/PortableTextEditor.tsx:5601
 msgid "Text formatting"
 msgstr "Formatage du texte"
 
@@ -15189,12 +15200,12 @@ msgid "Text here can’t take a comment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:165
+#: packages/admin/src/locales/server.ts:202
 msgid "visualEditing.selectionUnsupported"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:157
+#: packages/admin/src/locales/server.ts:194
 msgid "visualEditing.selectionTooLong"
 msgstr ""
 
@@ -15310,7 +15321,7 @@ msgstr "Le paquet exporté et cette importation modifient le contenu de ces faç
 msgid "The file is not a valid EmDash site package."
 msgstr "Le fichier n’est pas un paquet de site EmDash valide."
 
-#: packages/admin/src/components/MediaLibrary.tsx:646
+#: packages/admin/src/components/MediaLibrary.tsx:660
 msgid "The file or folder no longer exists."
 msgstr "Le fichier ou le dossier n’existe plus."
 
@@ -15710,7 +15721,7 @@ msgid "This block can’t take a comment yet"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:169
+#: packages/admin/src/locales/server.ts:206
 msgid "visualEditing.selectionUnkeyed"
 msgstr ""
 
@@ -15739,7 +15750,7 @@ msgstr ""
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3298
+#: packages/admin/src/components/PortableTextEditor.tsx:3313
 msgid "This block was deleted, so your changes can't be saved."
 msgstr ""
 
@@ -15773,7 +15784,7 @@ msgstr "Ce code est invalide ou a déjà été utilisé."
 msgid "This collection is defined in code. Some settings cannot be changed here. Edit your live.config.ts file to modify the schema."
 msgstr "Cette collection est définie dans le code. Certains paramètres ne peuvent pas être modifiés ici. Éditez votre fichier live.config.ts pour modifier le schéma."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3447
+#: packages/admin/src/components/PortableTextEditor.tsx:3462
 msgid "This content cannot be edited safely"
 msgstr "Ce contenu ne peut pas être modifié de manière fiable"
 
@@ -15850,17 +15861,17 @@ msgstr ""
 msgid "This export is large"
 msgstr "Cette exportation est volumineuse"
 
-#: packages/admin/src/components/ContentEditor.tsx:4045
-#: packages/admin/src/components/ContentEditor.tsx:4053
+#: packages/admin/src/components/ContentEditor.tsx:4058
+#: packages/admin/src/components/ContentEditor.tsx:4066
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:478
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "Ce champ ne peut pas être modifié par cette version d’EmDash."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3430
+#: packages/admin/src/components/PortableTextEditor.tsx:3445
 msgid "This field contains table content that the editor cannot preserve. Update it through the API before editing or saving this content."
 msgstr "Ce champ contient des données de tableau que l’éditeur ne peut pas préserver. Mettez-le à jour via l’API avant de modifier ou d’enregistrer ce contenu."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3449
+#: packages/admin/src/components/PortableTextEditor.tsx:3464
 msgid "This field contains unsupported Portable Text marks: <0>{markList}</0>. Remove them through the API before editing or saving this content."
 msgstr "Ce champ contient des marques Portable Text non prises en charge : <0>{markList}</0>. Retirez-les via l’API avant de modifier ou d’enregistrer ce contenu."
 
@@ -15877,7 +15888,7 @@ msgstr "Ce champ n’accepte pas les fichiers {mimeType}."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Ce champ attend une liste. La valeur stockée reste inchangée jusqu’à son remplacement par une liste vide, qui la supprime. Copiez d’abord ce dont vous avez besoin."
 
-#: packages/admin/src/components/ContentEditor.tsx:5555
+#: packages/admin/src/components/ContentEditor.tsx:5570
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "Ce champ est obligatoire"
@@ -15912,7 +15923,7 @@ msgstr "Ce fichier n’est pas un paquet de site EmDash lisible."
 msgid "This file is not an EmDash site package: it must start with manifest.json."
 msgstr "Ce fichier n’est pas un paquet de site EmDash : il doit commencer par manifest.json."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1052
+#: packages/admin/src/components/MediaLibrary.tsx:1069
 msgid "This folder is empty"
 msgstr "Ce dossier est vide"
 
@@ -15993,7 +16004,7 @@ msgstr "Ce paquet a été créé par une version plus récente ou différente d�
 msgid "This passkey is already registered on this device."
 msgstr "Cette clé d'accès est déjà enregistrée sur cet appareil."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3468
+#: packages/admin/src/components/PortableTextEditor.tsx:3483
 msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "Ce collage est trop volumineux. Collez moins de cellules ou de texte à la fois."
 
@@ -16070,12 +16081,12 @@ msgstr "Cette action supprime la programmation et publie immédiatement."
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr "Ce fuseau horaire enregistré n’est pas reconnu. Choisissez une suggestion pour un affichage fiable des dates."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3513
+#: packages/admin/src/components/PortableTextEditor.tsx:3528
 msgid "This section contains table content that the editor cannot preserve. Update the section before inserting it."
 msgstr "Cette section contient des données de tableau que l’éditeur ne peut pas préserver. Mettez-la à jour avant de l’insérer."
 
 #. placeholder {0}: sectionInsertErrorMarks.join(", ")
-#: packages/admin/src/components/PortableTextEditor.tsx:3515
+#: packages/admin/src/components/PortableTextEditor.tsx:3530
 msgid "This section contains unsupported Portable Text marks: <0>{0}</0>. Update the section before inserting it."
 msgstr "Cette section contient des marques Portable Text non prises en charge : <0>{0}</0>. Mettez-la à jour avant de l’insérer."
 
@@ -16133,15 +16144,15 @@ msgstr "Ce site a été configuré avec du contenu initial. Il n’a pas d’ent
 msgid "This slug is reserved. Enter a different one."
 msgstr ""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3470
+#: packages/admin/src/components/PortableTextEditor.tsx:3485
 msgid "This spreadsheet data has invalid quoted cells. Fix the quotes or remove the tab separators and try again."
 msgstr "Ces données de feuille de calcul contiennent des cellules avec des guillemets invalides. Corrigez les guillemets ou supprimez les tabulations séparatrices et réessayez."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3428
+#: packages/admin/src/components/PortableTextEditor.tsx:3443
 msgid "This table cannot be edited safely"
 msgstr "Ce tableau ne peut pas être modifié de manière fiable"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3474
+#: packages/admin/src/components/PortableTextEditor.tsx:3489
 msgid "This table has unsupported cell formatting, merged cells, or column widths. Paste it as plain text or simplify the table and try again."
 msgstr "Ce tableau contient des formats de cellule, fusions ou largeurs de colonne non pris en charge. Collez-le en texte brut ou simplifiez-le et réessayez."
 
@@ -16387,7 +16398,7 @@ msgstr "Pagination de la corbeille"
 msgid "True/false toggle"
 msgstr "Bascule vrai/faux"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1041
+#: packages/admin/src/components/MediaLibrary.tsx:1058
 msgid "Try a broader media type or clear your filters."
 msgstr "Essayez un type de média plus large ou effacez vos filtres."
 
@@ -16431,7 +16442,7 @@ msgstr "Essayer à nouveau"
 msgid "Try again in a moment."
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:653
+#: packages/admin/src/components/MediaLibrary.tsx:667
 msgid "Try again."
 msgstr "Réessayez."
 
@@ -16443,12 +16454,12 @@ msgstr "Réessayez. Si le problème persiste, consultez les journaux du serveur.
 msgid "Try another code"
 msgstr "Essayez un autre code"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1082
+#: packages/admin/src/components/MediaLibrary.tsx:1099
 #: packages/admin/src/components/MediaPickerModal.tsx:1472
 msgid "Try another filename or clear your search."
 msgstr "Essayez un autre nom de fichier ou effacez votre recherche."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1040
+#: packages/admin/src/components/MediaLibrary.tsx:1057
 msgid "Try another filename, or clear your search and filters."
 msgstr "Essayez un autre nom de fichier, ou effacez votre recherche et vos filtres."
 
@@ -16471,9 +16482,9 @@ msgid "TSX"
 msgstr "TSX"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:162
-#: packages/admin/src/components/PortableTextEditor.tsx:4188
-#: packages/admin/src/components/PortableTextEditor.tsx:4190
-#: packages/admin/src/components/PortableTextEditor.tsx:4207
+#: packages/admin/src/components/PortableTextEditor.tsx:4203
+#: packages/admin/src/components/PortableTextEditor.tsx:4205
+#: packages/admin/src/components/PortableTextEditor.tsx:4222
 msgid "Turn into"
 msgstr "Convertir en"
 
@@ -16517,7 +16528,7 @@ msgstr "Deux enregistrements ont la même valeur alors qu’elle doit être uniq
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
 #: packages/admin/src/components/FieldEditor.tsx:1692
-#: packages/admin/src/components/MediaLibrary.tsx:1173
+#: packages/admin/src/components/MediaLibrary.tsx:1190
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
 msgid "Type"
@@ -16544,11 +16555,11 @@ msgstr "Incompatibilité de type ({0})"
 msgid "Type to filter"
 msgstr "Saisir pour filtrer"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3587
+#: packages/admin/src/components/PortableTextEditor.tsx:3602
 msgid "Type to search"
 msgstr "Saisir pour rechercher"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1471
+#: packages/admin/src/components/MediaLibrary.tsx:1488
 msgid "Type: Folder"
 msgstr "Type : Dossier"
 
@@ -16566,13 +16577,13 @@ msgstr "Impossible d'accéder à la place de marché"
 msgid "Unassigned"
 msgstr "Non attribué"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3726
-#: packages/admin/src/components/PortableTextEditor.tsx:5334
+#: packages/admin/src/components/PortableTextEditor.tsx:3741
+#: packages/admin/src/components/PortableTextEditor.tsx:5349
 msgid "Underline"
 msgstr "Soulignement"
 
 #: packages/admin/src/components/block-field-undo.tsx:219
-#: packages/admin/src/components/PortableTextEditor.tsx:5565
+#: packages/admin/src/components/PortableTextEditor.tsx:5580
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:68
 msgid "Undo"
 msgstr "Annuler"
@@ -16618,7 +16629,7 @@ msgid "Unknown role"
 msgstr "Rôle inconnu"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:137
+#: packages/admin/src/locales/server.ts:174
 msgid "visualEditing.unknownUser"
 msgstr ""
 
@@ -16642,7 +16653,7 @@ msgid "Unnamed passkey"
 msgstr "Clé d'accès sans nom"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:138
+#: packages/admin/src/locales/server.ts:175
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
@@ -16676,7 +16687,7 @@ msgid "Unpublished"
 msgstr "Non publié"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:92
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.unpublishedChanges"
 msgstr "Modifications non publiées"
 
@@ -16689,7 +16700,7 @@ msgid "Unresolved assignment"
 msgstr "Attribution non résolue"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:96
+#: packages/admin/src/locales/server.ts:133
 msgid "visualEditing.unsaved"
 msgstr "Non enregistré"
 
@@ -16727,7 +16738,7 @@ msgstr "Jusqu’au {0}"
 msgid "Untitled"
 msgstr "Sans titre"
 
-#: packages/admin/src/components/ContentEditor.tsx:5381
+#: packages/admin/src/components/ContentEditor.tsx:5396
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Fichier sans titre"
@@ -16832,11 +16843,11 @@ msgid "Updating..."
 msgstr "En cours de mise à jour..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:108
+#: packages/admin/src/locales/server.ts:145
 msgid "visualEditing.uploadImage"
 msgstr "Téléverser"
 
-#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:845
 msgid "Upload"
 msgstr "Téléverser"
 
@@ -16879,18 +16890,18 @@ msgstr "Le téléversement a échoué"
 msgid "Upload files"
 msgstr "Téléverser des fichiers"
 
-#: packages/admin/src/components/MediaLibrary.tsx:747
-#: packages/admin/src/components/MediaLibrary.tsx:1057
-#: packages/admin/src/components/MediaLibrary.tsx:1072
-#: packages/admin/src/components/MediaLibrary.tsx:1096
+#: packages/admin/src/components/MediaLibrary.tsx:761
+#: packages/admin/src/components/MediaLibrary.tsx:1074
+#: packages/admin/src/components/MediaLibrary.tsx:1089
+#: packages/admin/src/components/MediaLibrary.tsx:1113
 msgid "Upload Files"
 msgstr "Téléverser des fichiers"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1053
+#: packages/admin/src/components/MediaLibrary.tsx:1070
 msgid "Upload files here or move media here from Media Details."
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:1069
+#: packages/admin/src/components/MediaLibrary.tsx:1086
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "Téléversez des images, des vidéos et des documents pour conserver vos ressources réutilisables au même endroit."
 
@@ -16898,7 +16909,7 @@ msgstr "Téléversez des images, des vidéos et des documents pour conserver vos
 msgid "Upload Media"
 msgstr "Téléverser des fichiers multimédias"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1093
+#: packages/admin/src/components/MediaLibrary.tsx:1110
 msgid "Upload media to keep reusable assets in one place."
 msgstr "Téléversez des fichiers multimédias pour conserver vos ressources réutilisables au même endroit."
 
@@ -16915,7 +16926,7 @@ msgid "Upload site packages and check whether they can be imported. Admin includ
 msgstr "Téléverser des paquets de site et vérifier s’ils peuvent être importés. Admin inclut cette permission ; choisissez-la à la place d’Admin pour limiter l’accès d’un agent."
 
 #. placeholder {0}: activeProviderInfo?.name || t`Library`
-#: packages/admin/src/components/MediaLibrary.tsx:748
+#: packages/admin/src/components/MediaLibrary.tsx:762
 msgid "Upload to {0}"
 msgstr "Téléverser vers {0}"
 
@@ -16942,7 +16953,7 @@ msgid "Uploading"
 msgstr "Importation"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:152
 msgid "visualEditing.uploadingFile"
 msgstr "Téléversement de {filename}…"
 
@@ -17108,7 +17119,7 @@ msgstr "Utilisé comme image Open Graph de repli lorsqu'une page n'en a pas. Tai
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Utilisé comme identifiant. Lettres minuscules, chiffres et traits de soulignement uniquement."
 
-#: packages/admin/src/components/ContentEditor.tsx:4466
+#: packages/admin/src/components/ContentEditor.tsx:4481
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "Utilisé comme visuel principal de cet article sur les pages contenant des listes et en haut de l'article"
 
@@ -17270,7 +17281,7 @@ msgstr ""
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:99
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
-#: packages/admin/src/components/MediaLibrary.tsx:947
+#: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
 #: packages/admin/src/components/PortableTextEditor.tsx:2568
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
@@ -17298,7 +17309,7 @@ msgstr "Consulter l'état du fournisseur d'e-mail et envoyer un e-mail de test"
 msgid "View live"
 msgstr "Voir en ligne"
 
-#: packages/admin/src/components/MediaLibrary.tsx:893
+#: packages/admin/src/components/MediaLibrary.tsx:909
 #: packages/admin/src/components/MediaPickerModal.tsx:1285
 msgid "View mode"
 msgstr "Mode d'affichage"
@@ -17307,7 +17318,7 @@ msgstr "Mode d'affichage"
 msgid "View published"
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "View setup"
 msgstr "Voir la configuration"
 
@@ -17621,7 +17632,7 @@ msgstr "Largeur"
 msgid "Widths"
 msgstr "Largeurs"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "Sera effacé à l'enregistrement"
 
@@ -17663,13 +17674,13 @@ msgstr "Traitement…"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:661
-#: packages/admin/src/locales/server.ts:129
+#: packages/admin/src/locales/server.ts:166
 msgid "visualEditing.newComment"
 msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:964
-#: packages/admin/src/locales/server.ts:131
+#: packages/admin/src/locales/server.ts:168
 msgid "visualEditing.writeReply"
 msgstr ""
 
@@ -17773,7 +17784,7 @@ msgstr "Vous ne pouvez pas changer votre propre rôle"
 msgid "You do not have permission to edit this asset."
 msgstr "Vous n’avez pas l’autorisation de modifier ce média."
 
-#: packages/admin/src/components/MediaLibrary.tsx:651
+#: packages/admin/src/components/MediaLibrary.tsx:665
 msgid "You don’t have permission to move this file."
 msgstr "Vous n’avez pas l’autorisation de déplacer ce fichier."
 
@@ -17965,8 +17976,8 @@ msgstr ""
 msgid "Your LinkedIn profile username"
 msgstr "Le nom d'utilisateur de votre compte LinkedIn"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1068
-#: packages/admin/src/components/MediaLibrary.tsx:1092
+#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1109
 msgid "Your media library is empty"
 msgstr "Votre bibliothèque de fichiers multimédias est vide"
 

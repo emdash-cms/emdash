@@ -157,6 +157,23 @@ export function generateBaseSeoContributions(
 	return contributions;
 }
 
+type SeoPanelOverlay = {
+	seo: ContentSeo;
+	siteUrl: string;
+	page: PublicPageContext;
+};
+
+const OVERLAYS_KEY = Symbol.for("emdash:seo-panel-overlays");
+const g = globalThis as Record<symbol, unknown>;
+const seoPanelOverlays =
+	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- globalThis singleton shared across SSR chunks
+	(g[OVERLAYS_KEY] as WeakMap<PublicPageContext, SeoPanelOverlay> | undefined) ??
+	(() => {
+		const cache = new WeakMap<PublicPageContext, SeoPanelOverlay>();
+		g[OVERLAYS_KEY] = cache;
+		return cache;
+	})();
+
 /**
  * Resolve the page context for rendering: overlay the entry's SEO panel
  * values when they were primed for this request.
@@ -183,7 +200,14 @@ export async function resolveSeoPanelPage(
 		page.siteUrl ||
 		(await getSiteSettings()).url ||
 		(URL.canParse(page.url) ? getSiteOrigin(new URL(page.url), config) : "");
-	return applySeoPanelToPageContext(page, seo, { siteUrl: resolvedSiteUrl });
+	// Contribution collection is keyed by page identity. Head and body callers
+	// must share the overlay even when only head supplies the resolved site URL.
+	const cached = seoPanelOverlays.get(page);
+	if (cached?.seo === seo && cached.siteUrl === resolvedSiteUrl) return cached.page;
+
+	const resolved = applySeoPanelToPageContext(page, seo, { siteUrl: resolvedSiteUrl });
+	seoPanelOverlays.set(page, { seo, siteUrl: resolvedSiteUrl, page: resolved });
+	return resolved;
 }
 
 /**

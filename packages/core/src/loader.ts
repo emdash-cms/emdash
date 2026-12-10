@@ -14,6 +14,7 @@
 import type { LiveLoader } from "astro/loaders";
 import { Kysely, type RawBuilder, sql, type Dialect, type SqlBool } from "kysely";
 
+import { readStagedSlug } from "./content/staged-slug.js";
 import { buildStatusCondition, isPostgres } from "./database/dialect-helpers.js";
 import { kyselyLogOption } from "./database/instrumentation.js";
 import { jsonTextValues } from "./database/json-recordset.js";
@@ -730,7 +731,8 @@ function revisionEntry(
 		}
 	}
 	// Use slug from revision metadata if present, else from content table
-	const slug = typeof parsed._slug === "string" ? parsed._slug : rowStr(row, "slug");
+	const stagedSlug = readStagedSlug(parsed);
+	const slug = stagedSlug !== undefined ? stagedSlug : rowStr(row, "slug");
 	const revSlug = slug || rowStr(row, "id");
 	const i18nConfig = virtualConfig?.i18n;
 	const i18nEnabled = i18nConfig && i18nConfig.locales.length > 1;

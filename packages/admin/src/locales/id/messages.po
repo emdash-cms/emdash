@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, other {(# item)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5100
+#: packages/admin/src/components/ContentEditor.tsx:5115
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, other {{counted} dari # karakter, setidaknya {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5105
+#: packages/admin/src/components/ContentEditor.tsx:5120
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, other {{counted} dari # karakter}}"
 
@@ -269,7 +269,7 @@ msgstr "{0, plural, other {# berkas tidak ditambahkan karena daftar unggahan pen
 #. placeholder {0}: locationFolders.length
 #. placeholder {0}: visibleFolders.length
 #: packages/admin/src/components/MediaDetailPanel.tsx:1525
-#: packages/admin/src/components/MediaLibrary.tsx:963
+#: packages/admin/src/components/MediaLibrary.tsx:979
 msgid "{0, plural, one {# folder loaded} other {# folders loaded}}"
 msgstr "{0, plural, other {# map dimuat}}"
 
@@ -374,7 +374,7 @@ msgstr "{0, plural, other {# relasi yang diikuti tipe konten ini}}"
 #. placeholder {1}: state.columns
 #: packages/admin/src/components/editor/TableControls.tsx:190
 #: packages/admin/src/components/editor/TableControls.tsx:223
-#: packages/admin/src/components/PortableTextEditor.tsx:4380
+#: packages/admin/src/components/PortableTextEditor.tsx:4395
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, other {# baris}} × {1, plural, other {# kolom}} dipilih"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, other {Tambahkan # video}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5110
+#: packages/admin/src/components/ContentEditor.tsx:5125
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, other {Setidaknya # karakter}}"
 
@@ -695,7 +695,7 @@ msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, other {# item}}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:149
+#: packages/admin/src/locales/server.ts:186
 msgid "visualEditing.showMoreReplies"
 msgstr "{count, plural, other {Tampilkan # balasan lainnya}}"
 
@@ -1084,6 +1084,11 @@ msgstr "{selectedCount, plural, other {Pengunjung tidak akan melihat mereka hing
 #: packages/admin/src/components/settings/GeneralSettings.tsx:235
 msgid "{sent, plural, one {Emailed # user} other {Emailed # users}}"
 msgstr "{sent, plural, other {Disureli # pengguna}}"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:13
+msgid "adminShell.pageTitle"
+msgstr ""
 
 #: packages/admin/src/locales/emails.ts:71
 msgid "{siteName} has moved to {siteHost}"
@@ -1670,12 +1675,12 @@ msgstr "Tambahkan byline"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4842
+#: packages/admin/src/components/PortableTextEditor.tsx:4857
 msgid "Add caption"
 msgstr "Tambahkan takarir"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4393
+#: packages/admin/src/components/PortableTextEditor.tsx:4408
 msgid "Add column after"
 msgstr "Tambahkan kolom setelah"
 
@@ -1758,9 +1763,9 @@ msgstr "Tambahkan item di bawah"
 msgid "Add item to {label}"
 msgstr "Tambahkan item ke {label}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4003
-#: packages/admin/src/components/PortableTextEditor.tsx:4835
-#: packages/admin/src/components/PortableTextEditor.tsx:5284
+#: packages/admin/src/components/PortableTextEditor.tsx:4018
+#: packages/admin/src/components/PortableTextEditor.tsx:4850
+#: packages/admin/src/components/PortableTextEditor.tsx:5299
 msgid "Add link"
 msgstr "Tambahkan tautan"
 
@@ -1777,8 +1782,8 @@ msgid "Add New"
 msgstr "Tambahkan Baru"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:160
-#: packages/admin/src/components/MediaLibrary.tsx:813
-#: packages/admin/src/components/MediaLibrary.tsx:818
+#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:834
 msgid "Add new folder"
 msgstr "Tambahkan map baru"
 
@@ -1794,8 +1799,8 @@ msgstr "Tambahkan satu atau lebih tombol tautan"
 msgid "Add Passkey"
 msgstr "Tambahkan Kunci Sandi"
 
-#: packages/admin/src/components/ContentEditor.tsx:5014
-#: packages/admin/src/components/ContentEditor.tsx:5014
+#: packages/admin/src/components/ContentEditor.tsx:5029
+#: packages/admin/src/components/ContentEditor.tsx:5029
 msgid "Add reference"
 msgstr "Tambahkan referensi"
 
@@ -1808,7 +1813,7 @@ msgid "Add row above"
 msgstr "Tambahkan baris di atas"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4386
+#: packages/admin/src/components/PortableTextEditor.tsx:4401
 msgid "Add row below"
 msgstr "Tambahkan baris di bawah"
 
@@ -2007,25 +2012,25 @@ msgid "Agent-callable MCP tools"
 msgstr "Alat MCP yang dapat dipanggil agen"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:181
-#: packages/admin/src/components/PortableTextEditor.tsx:4281
+#: packages/admin/src/components/PortableTextEditor.tsx:4296
 msgid "Align"
 msgstr "Rata"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5458
+#: packages/admin/src/components/PortableTextEditor.tsx:5473
 msgid "Align center"
 msgstr "Rata tengah"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5450
+#: packages/admin/src/components/PortableTextEditor.tsx:5465
 msgid "Align left"
 msgstr "Rata kiri"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5466
+#: packages/admin/src/components/PortableTextEditor.tsx:5481
 msgid "Align right"
 msgstr "Rata kanan"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:726
-#: packages/admin/src/components/PortableTextEditor.tsx:4816
+#: packages/admin/src/components/PortableTextEditor.tsx:4831
 msgid "Alignment"
 msgstr "Perataan"
 
@@ -2077,7 +2082,7 @@ msgstr "Semua sumber"
 msgid "All statuses"
 msgstr "Semua status"
 
-#: packages/admin/src/components/MediaLibrary.tsx:945
+#: packages/admin/src/components/MediaLibrary.tsx:961
 #: packages/admin/src/components/MediaPickerModal.tsx:408
 #: packages/admin/src/components/Redirects.tsx:736
 msgid "All types"
@@ -2143,16 +2148,16 @@ msgid "Also requested, but not available to your role:"
 msgstr "Juga diminta, tetapi tidak tersedia untuk peran Anda:"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:102
+#: packages/admin/src/locales/server.ts:139
 msgid "visualEditing.altText"
 msgstr "Teks alternatif"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
-#: packages/admin/src/components/MediaLibrary.tsx:1179
-#: packages/admin/src/components/PortableTextEditor.tsx:4747
-#: packages/admin/src/components/PortableTextEditor.tsx:4813
+#: packages/admin/src/components/MediaLibrary.tsx:1196
+#: packages/admin/src/components/PortableTextEditor.tsx:4762
+#: packages/admin/src/components/PortableTextEditor.tsx:4828
 msgid "Alt text"
 msgstr "Teks alt"
 
@@ -2162,11 +2167,11 @@ msgstr "Teks alt"
 msgid "Alt Text"
 msgstr "Teks Alt"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1479
+#: packages/admin/src/components/MediaLibrary.tsx:1496
 msgid "Alt text is not applicable to folders"
 msgstr "Teks alt tidak berlaku untuk map"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "Alt text set"
 msgstr "Teks alt diatur"
 
@@ -2358,7 +2363,7 @@ msgid "Applies to every collection. Sections a collection doesn't use are skippe
 msgstr "Diterapkan ke setiap koleksi. Bagian yang tidak digunakan koleksi akan dilewati."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:611
-#: packages/admin/src/components/PortableTextEditor.tsx:5549
+#: packages/admin/src/components/PortableTextEditor.tsx:5564
 msgid "Apply"
 msgstr "Terapkan"
 
@@ -2366,8 +2371,8 @@ msgstr "Terapkan"
 msgid "Apply changes"
 msgstr "Terapkan perubahan"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3977
-#: packages/admin/src/components/PortableTextEditor.tsx:4788
+#: packages/admin/src/components/PortableTextEditor.tsx:3992
+#: packages/admin/src/components/PortableTextEditor.tsx:4803
 msgid "Apply link"
 msgstr "Terapkan tautan"
 
@@ -2472,11 +2477,11 @@ msgstr "Asisten yang tersambung melalui MCP memerlukan persetujuan admin untuk m
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5133
+#: packages/admin/src/components/ContentEditor.tsx:5148
 msgid "At least {min}"
 msgstr "Setidaknya {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5130
+#: packages/admin/src/components/ContentEditor.tsx:5145
 msgid "At most {max}"
 msgstr "Paling banyak {max}"
 
@@ -2494,7 +2499,7 @@ msgid "Attribution"
 msgstr "Atribusi"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:98
-#: packages/admin/src/components/MediaLibrary.tsx:948
+#: packages/admin/src/components/MediaLibrary.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:412
 msgid "Audio"
 msgstr "Audio"
@@ -2641,7 +2646,7 @@ msgid "Avatar"
 msgstr "Avatar"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:111
+#: packages/admin/src/locales/server.ts:148
 msgid "visualEditing.back"
 msgstr "Kembali"
 
@@ -2682,7 +2687,7 @@ msgstr "Kembali menyunting."
 msgid "Back to login"
 msgstr "Kembali ke masuk"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1060
+#: packages/admin/src/components/MediaLibrary.tsx:1077
 msgid "Back to Main library"
 msgstr "Kembali ke Pustaka utama"
 
@@ -2743,7 +2748,7 @@ msgstr "Sebelum dikirimkan:"
 msgid "Before you continue:"
 msgstr "Sebelum Anda melanjutkan:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5127
+#: packages/admin/src/components/ContentEditor.tsx:5142
 msgid "Between {min} and {max}"
 msgstr "Antara {min} dan {max}"
 
@@ -2795,8 +2800,8 @@ msgstr "Penghalang"
 msgid "Blocks"
 msgstr "Blok"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3724
-#: packages/admin/src/components/PortableTextEditor.tsx:5318
+#: packages/admin/src/components/PortableTextEditor.tsx:3739
+#: packages/admin/src/components/PortableTextEditor.tsx:5333
 msgid "Bold"
 msgstr "Tebal"
 
@@ -2861,7 +2866,7 @@ msgstr "Bukti build terverifikasi"
 
 #: packages/admin/src/components/editor/blockTypes.ts:93
 #: packages/admin/src/components/PortableTextEditor.tsx:551
-#: packages/admin/src/components/PortableTextEditor.tsx:5375
+#: packages/admin/src/components/PortableTextEditor.tsx:5390
 msgid "Bullet List"
 msgstr "Daftar Poin"
 
@@ -3001,9 +3006,9 @@ msgstr "Tidak dapat mencapai EmDash"
 #: packages/admin/src/components/MenuEditor.tsx:895
 #: packages/admin/src/components/MenuList.tsx:238
 #: packages/admin/src/components/PortableTextEditor.tsx:1460
-#: packages/admin/src/components/PortableTextEditor.tsx:4759
-#: packages/admin/src/components/PortableTextEditor.tsx:4785
-#: packages/admin/src/components/PortableTextEditor.tsx:5533
+#: packages/admin/src/components/PortableTextEditor.tsx:4774
+#: packages/admin/src/components/PortableTextEditor.tsx:4800
+#: packages/admin/src/components/PortableTextEditor.tsx:5548
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
 #: packages/admin/src/components/Redirects.tsx:307
 #: packages/admin/src/components/RelationDialog.tsx:72
@@ -3116,8 +3121,8 @@ msgstr "Sel digabung"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:57
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:277
-#: packages/admin/src/components/PortableTextEditor.tsx:4285
-#: packages/admin/src/components/PortableTextEditor.tsx:4406
+#: packages/admin/src/components/PortableTextEditor.tsx:4300
+#: packages/admin/src/components/PortableTextEditor.tsx:4421
 msgid "Center"
 msgstr "Tengah"
 
@@ -3524,28 +3529,28 @@ msgstr "Pembersihan selesai"
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
 #: packages/admin/src/components/ContentList.tsx:1183
-#: packages/admin/src/components/MediaLibrary.tsx:1045
+#: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
 #: packages/admin/src/routes/bylines.tsx:472
 msgid "Clear filters"
 msgstr "Bersihkan filter"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4295
+#: packages/admin/src/components/PortableTextEditor.tsx:4310
 msgid "Clear formatting"
 msgstr "Bersihkan pemformatan"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1045
-#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1062
+#: packages/admin/src/components/MediaLibrary.tsx:1102
 #: packages/admin/src/components/TaxonomyManager.tsx:1349
 msgid "Clear search"
 msgstr "Bersihkan pencarian"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "Bersihkan nilai tersimpan"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "Bersihkan nilai tersimpan untuk {fieldKey}"
 
@@ -3582,7 +3587,7 @@ msgid "Click to copy"
 msgstr "Klik untuk menyalin"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:134
+#: packages/admin/src/locales/server.ts:171
 msgid "visualEditing.close"
 msgstr "Tutup"
 
@@ -3645,7 +3650,7 @@ msgstr "Kode"
 
 #: packages/admin/src/components/editor/blockTypes.ts:117
 #: packages/admin/src/components/PortableTextEditor.tsx:581
-#: packages/admin/src/components/PortableTextEditor.tsx:5417
+#: packages/admin/src/components/PortableTextEditor.tsx:5432
 msgid "Code Block"
 msgstr "Blok Kode"
 
@@ -3709,7 +3714,7 @@ msgid "Collections created:"
 msgstr "Koleksi dibuat:"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4391
+#: packages/admin/src/components/PortableTextEditor.tsx:4406
 msgid "Column added after"
 msgstr "Kolom ditambahkan setelah"
 
@@ -3748,7 +3753,7 @@ msgid "Comma-separated keywords for search."
 msgstr "Kata kunci yang dipisahkan koma untuk pencarian."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:130
+#: packages/admin/src/locales/server.ts:167
 msgid "visualEditing.comment"
 msgstr "Komentar"
 
@@ -3762,8 +3767,8 @@ msgstr "Komentar"
 #: packages/admin/src/components/editorial/MarginComments.tsx:660
 #: packages/admin/src/components/editorial/MarginComments.tsx:662
 #: packages/admin/src/components/editorial/MarginComments.tsx:1155
-#: packages/admin/src/components/PortableTextEditor.tsx:3954
-#: packages/admin/src/components/PortableTextEditor.tsx:4016
+#: packages/admin/src/components/PortableTextEditor.tsx:3969
+#: packages/admin/src/components/PortableTextEditor.tsx:4031
 msgctxt "editorial comment"
 msgid "Comment"
 msgstr "Komentar"
@@ -3773,7 +3778,7 @@ msgid "Comment actions"
 msgstr "Tindakan komentar"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:135
+#: packages/admin/src/locales/server.ts:172
 msgid "visualEditing.commentDeleted"
 msgstr "Komentar dihapus"
 
@@ -3796,7 +3801,7 @@ msgid "Comment not saved"
 msgstr "Komentar tidak disimpan"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:117
+#: packages/admin/src/locales/server.ts:154
 msgid "visualEditing.commentOnField"
 msgstr "Komentari {field}"
 
@@ -3806,7 +3811,7 @@ msgid "Comment on {label}"
 msgstr "Komentari {label}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:153
+#: packages/admin/src/locales/server.ts:190
 msgid "visualEditing.commentOnSelection"
 msgstr "Komentari pilihan"
 
@@ -3815,7 +3820,7 @@ msgid "Comment on the whole field instead."
 msgstr "Komentari seluruh kolom sebagai gantinya."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:116
+#: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.commentOnEntry"
 msgstr "Komentari entri ini"
 
@@ -3852,22 +3857,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "Komentar dari pengguna CMS yang masuk disetujui secara otomatis"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:164
 msgid "visualEditing.commentsOnField"
 msgstr "Komentar di {field}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:122
+#: packages/admin/src/locales/server.ts:159
 msgid "visualEditing.commentsOnFieldCount"
 msgstr "Komentar di {field}: {count} terbuka"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:163
 msgid "visualEditing.commentsOnEntry"
 msgstr "Komentar di entri ini"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:118
+#: packages/admin/src/locales/server.ts:155
 msgid "visualEditing.commentsOnEntryCount"
 msgstr "Komentar di entri ini: {count} terbuka"
 
@@ -4093,7 +4098,7 @@ msgid "Continue Import"
 msgstr "Lanjutkan Impor"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:203
-#: packages/admin/src/components/PortableTextEditor.tsx:5392
+#: packages/admin/src/components/PortableTextEditor.tsx:5407
 msgid "Continue numbering"
 msgstr "Lanjutkan penomoran"
 
@@ -4212,7 +4217,7 @@ msgstr "Tidak dapat menyalin secara otomatis. Silakan pilih URL di atas dan sali
 msgid "Could not create {singularLower}"
 msgstr "Tidak dapat membuat {singularLower}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3510
+#: packages/admin/src/components/PortableTextEditor.tsx:3525
 msgid "Could not insert section"
 msgstr "Tidak dapat menyisipkan bagian"
 
@@ -4284,7 +4289,7 @@ msgstr "Tidak dapat mendeteksi WordPress"
 msgid "Couldn’t join. Try again."
 msgstr "Tidak dapat bergabung. Coba lagi."
 
-#: packages/admin/src/components/ContentEditor.tsx:4991
+#: packages/admin/src/components/ContentEditor.tsx:5006
 msgid "Couldn't load all references."
 msgstr "Tidak dapat memuat semua referensi."
 
@@ -4297,7 +4302,7 @@ msgid "Couldn't load byline fields."
 msgstr "Tidak dapat memuat kolom byline."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:141
+#: packages/admin/src/locales/server.ts:178
 msgid "visualEditing.commentsLoadFailedReload"
 msgstr "Tidak dapat memuat komentar. Muat ulang halaman untuk mencoba lagi."
 
@@ -4349,7 +4354,7 @@ msgstr "Tidak dapat memuat bilah samping Anda"
 msgid "Couldn't map \"{draft}\" to a MIME type. Type the MIME directly."
 msgstr "Tidak dapat memetakan \"{draft}\" ke tipe MIME. Ketik MIME secara langsung."
 
-#: packages/admin/src/components/MediaLibrary.tsx:643
+#: packages/admin/src/components/MediaLibrary.tsx:657
 msgid "Couldn’t move file"
 msgstr "Tidak dapat memindahkan berkas"
 
@@ -4362,7 +4367,7 @@ msgid "Couldn't save your sidebars"
 msgstr "Tidak dapat menyimpan bilah samping Anda"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:145
+#: packages/admin/src/locales/server.ts:182
 msgid "visualEditing.commentActionFailed"
 msgstr "Tidak dapat menyimpan. Coba lagi."
 
@@ -4671,7 +4676,7 @@ msgid "Crop selection. Use the Arrow keys to move it."
 msgstr "Pangkas pemilihan. Gunakan tombol Panah untuk memindahkannya."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:773
-#: packages/admin/src/components/MediaLibrary.tsx:1314
+#: packages/admin/src/components/MediaLibrary.tsx:1331
 msgid "Cropped copy created."
 msgstr "Salinan terpangkas dibuat."
 
@@ -4708,7 +4713,7 @@ msgstr "Sel saat ini"
 msgid "Current version"
 msgstr "Versi saat ini"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "Saat ini diatur — masukkan nilai baru untuk menggantinya"
 
@@ -4999,7 +5004,7 @@ msgstr "Hapus map"
 msgid "Delete gallery"
 msgstr "Hapus galeri"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4854
+#: packages/admin/src/components/PortableTextEditor.tsx:4869
 msgid "Delete image"
 msgstr "Hapus gambar"
 
@@ -5095,7 +5100,7 @@ msgid "Deleted {name}"
 msgstr "{name} dihapus"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:136
+#: packages/admin/src/locales/server.ts:173
 msgid "visualEditing.deletedUser"
 msgstr "Pengguna terhapus"
 
@@ -5180,12 +5185,12 @@ msgid "Descending"
 msgstr "Turun"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:103
+#: packages/admin/src/locales/server.ts:140
 msgid "visualEditing.altTextPlaceholder"
 msgstr "Deskripsikan gambar"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:523
-#: packages/admin/src/components/PortableTextEditor.tsx:4748
+#: packages/admin/src/components/PortableTextEditor.tsx:4763
 msgid "Describe the image"
 msgstr "Deskripsikan gambar"
 
@@ -5365,11 +5370,11 @@ msgstr "Abaikan saran impor"
 msgid "Dismiss save error"
 msgstr "Abaikan galat simpan"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3531
+#: packages/admin/src/components/PortableTextEditor.tsx:3546
 msgid "Dismiss section error"
 msgstr "Abaikan galat bagian"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3498
+#: packages/admin/src/components/PortableTextEditor.tsx:3513
 msgid "Dismiss table paste error"
 msgstr "Abaikan galat tempel tabel"
 
@@ -5424,7 +5429,7 @@ msgid "Document"
 msgstr "Dokumen"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:95
-#: packages/admin/src/components/MediaLibrary.tsx:949
+#: packages/admin/src/components/MediaLibrary.tsx:965
 #: packages/admin/src/components/MediaPickerModal.tsx:413
 msgid "Documents"
 msgstr "Dokumen"
@@ -5533,7 +5538,7 @@ msgid "Downloading the package"
 msgstr "Mengunduh paket"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:90
+#: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.draft"
 msgstr "Draf"
 
@@ -5612,7 +5617,7 @@ msgstr "Lepaskan gambar di sini atau <0>telusuri</0>"
 msgid "Drop an image here or browse for {label}"
 msgstr "Lepaskan gambar di sini atau telusuri untuk {label}"
 
-#: packages/admin/src/components/MediaLibrary.tsx:788
+#: packages/admin/src/components/MediaLibrary.tsx:804
 msgid "Drop files to upload"
 msgstr "Lepaskan berkas untuk diunggah"
 
@@ -5763,7 +5768,7 @@ msgstr "Sunting kolom byline"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4842
+#: packages/admin/src/components/PortableTextEditor.tsx:4857
 msgid "Edit caption"
 msgstr "Sunting takarir"
 
@@ -5797,8 +5802,8 @@ msgid "Edit folder"
 msgstr "Sunting map"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:1395
-#: packages/admin/src/components/MediaLibrary.tsx:1461
+#: packages/admin/src/components/MediaLibrary.tsx:1412
+#: packages/admin/src/components/MediaLibrary.tsx:1478
 msgid "Edit folder {0}"
 msgstr "Sunting map {0}"
 
@@ -5812,10 +5817,10 @@ msgstr "Sunting gambar"
 msgid "Edit image {0}"
 msgstr "Sunting gambar {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4003
-#: packages/admin/src/components/PortableTextEditor.tsx:4126
-#: packages/admin/src/components/PortableTextEditor.tsx:4835
-#: packages/admin/src/components/PortableTextEditor.tsx:5283
+#: packages/admin/src/components/PortableTextEditor.tsx:4018
+#: packages/admin/src/components/PortableTextEditor.tsx:4141
+#: packages/admin/src/components/PortableTextEditor.tsx:4850
+#: packages/admin/src/components/PortableTextEditor.tsx:5298
 msgid "Edit link"
 msgstr "Sunting tautan"
 
@@ -5841,7 +5846,7 @@ msgid "Edit menu items"
 msgstr "Sunting item menu"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:87
+#: packages/admin/src/locales/server.ts:124
 msgid "visualEditing.editMode"
 msgstr "Mode sunting"
 
@@ -5933,7 +5938,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "Menyunting di situs ini dijeda hingga impor selesai."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:78
+#: packages/admin/src/locales/server.ts:115
 msgid "visualEditing.sessionExpired"
 msgstr "Sesi penyuntingan kedaluwarsa. Muat ulang halaman untuk melanjutkan."
 
@@ -6315,7 +6320,7 @@ msgid "Enter a valid time"
 msgstr "Masukkan waktu yang valid"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5181
+#: packages/admin/src/components/ContentEditor.tsx:5196
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Masukkan URL yang valid (cth. https://contoh.com)"
 
@@ -6352,7 +6357,7 @@ msgstr "Masukkan surel"
 msgid "Enter name"
 msgstr "Masukkan nama"
 
-#: packages/admin/src/components/ContentEditor.tsx:4332
+#: packages/admin/src/components/ContentEditor.tsx:4345
 msgid "Enter plain text..."
 msgstr "Masukkan teks biasa..."
 
@@ -6360,7 +6365,7 @@ msgstr "Masukkan teks biasa..."
 msgid "Enter SMTP password"
 msgstr "Masukkan kata sandi SMTP"
 
-#: packages/admin/src/components/ContentEditor.tsx:4111
+#: packages/admin/src/components/ContentEditor.tsx:4124
 msgid "Enter text..."
 msgstr "Masukkan teks..."
 
@@ -7307,7 +7312,7 @@ msgid "Failed to load imports"
 msgstr "Gagal memuat impor"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:151
 msgid "visualEditing.mediaLoadFailed"
 msgstr "Gagal memuat media"
 
@@ -7803,7 +7808,7 @@ msgstr "Berkas dari pustaka media"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1444
 #: packages/admin/src/components/MediaDetailPanel.tsx:1449
-#: packages/admin/src/components/MediaLibrary.tsx:1171
+#: packages/admin/src/components/MediaLibrary.tsx:1188
 msgid "Filename"
 msgstr "Nama berkas"
 
@@ -7873,7 +7878,7 @@ msgstr "Filter berdasarkan sumber"
 msgid "Filter by status"
 msgstr "Filter berdasarkan status"
 
-#: packages/admin/src/components/MediaLibrary.tsx:951
+#: packages/admin/src/components/MediaLibrary.tsx:967
 #: packages/admin/src/components/MediaPickerModal.tsx:1346
 #: packages/admin/src/components/Redirects.tsx:737
 msgid "Filter by type"
@@ -7970,14 +7975,14 @@ msgstr "Map berhasil disunting"
 msgid "Folder unavailable"
 msgstr "Map tidak tersedia"
 
-#: packages/admin/src/components/MediaLibrary.tsx:978
+#: packages/admin/src/components/MediaLibrary.tsx:994
 #: packages/admin/src/components/MediaPickerModal.tsx:1387
 msgid "Folders"
 msgstr "Map"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1552
-#: packages/admin/src/components/MediaLibrary.tsx:988
-#: packages/admin/src/components/MediaLibrary.tsx:1491
+#: packages/admin/src/components/MediaLibrary.tsx:1004
+#: packages/admin/src/components/MediaLibrary.tsx:1508
 #: packages/admin/src/components/MediaPickerModal.tsx:1392
 msgid "Folders could not be loaded."
 msgstr "Map tidak dapat dimuat."
@@ -7994,7 +7999,7 @@ msgstr "Untuk impor lengkap termasuk draf dan semua konten, ekspor dari WordPres
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "Untuk pengalaman impor terbaik, pasang pengaya <0>EmDash Exporter</0> di situs WordPress Anda."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3940
+#: packages/admin/src/components/PortableTextEditor.tsx:3955
 msgid "Format selection"
 msgstr "Pemilihan format"
 
@@ -8139,7 +8144,7 @@ msgstr "Verifikasi Google"
 msgid "GraphQL"
 msgstr "GraphQL"
 
-#: packages/admin/src/components/MediaLibrary.tsx:906
+#: packages/admin/src/components/MediaLibrary.tsx:922
 #: packages/admin/src/components/MediaPickerModal.tsx:1302
 msgid "Grid view"
 msgstr "Tampilan kisi"
@@ -8301,7 +8306,7 @@ msgid "Hide token"
 msgstr "Sembunyikan token"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:89
+#: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.hideToolbar"
 msgstr "Sembunyikan toolbar"
 
@@ -8322,7 +8327,7 @@ msgstr "Kunjungan"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Simpan entri saat seseorang sedang menyuntingnya, dan tolak penulis lain"
 
-#: packages/admin/src/components/ContentEditor.tsx:4565
+#: packages/admin/src/components/ContentEditor.tsx:4580
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Menyimpan ID entri. Atur koleksi target di bawah Tipe Konten untuk memilih entri sebagai pengganti."
 
@@ -8468,7 +8473,7 @@ msgid "Iframe block options"
 msgstr "Opsi blok iframe"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:100
+#: packages/admin/src/locales/server.ts:137
 msgid "visualEditing.image"
 msgstr "Gambar"
 
@@ -8497,7 +8502,7 @@ msgstr "Gambar {0}"
 msgid "Image actions"
 msgstr "Tindakan gambar"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4713
+#: packages/admin/src/components/PortableTextEditor.tsx:4728
 msgid "Image controls"
 msgstr "Kontrol gambar"
 
@@ -8505,7 +8510,7 @@ msgstr "Kontrol gambar"
 msgid "Image from media library"
 msgstr "Gambar dari pustaka media"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5281
+#: packages/admin/src/components/PortableTextEditor.tsx:5296
 msgid "Image link"
 msgstr "Tautan gambar"
 
@@ -8527,7 +8532,7 @@ msgid "Image replaced."
 msgstr "Gambar diganti."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:392
-#: packages/admin/src/components/PortableTextEditor.tsx:4847
+#: packages/admin/src/components/PortableTextEditor.tsx:4862
 msgid "Image settings"
 msgstr "Pengaturan gambar"
 
@@ -8551,7 +8556,7 @@ msgstr "URL Gambar"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:93
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:256
-#: packages/admin/src/components/MediaLibrary.tsx:946
+#: packages/admin/src/components/MediaLibrary.tsx:962
 #: packages/admin/src/components/MediaPickerModal.tsx:410
 msgid "Images"
 msgstr "Gambar"
@@ -8734,7 +8739,7 @@ msgstr "Tidak Kompatibel"
 msgid "Increase column width"
 msgstr "Tambahkan lebar kolom"
 
-#: packages/admin/src/components/MediaLibrary.tsx:847
+#: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
 msgstr "Indeks konten yang ada dan jaga agar Digunakan dalam hasil terbaru."
 
@@ -8759,8 +8764,8 @@ msgstr "Inline"
 msgid "Inline blocks use your site's styles. Your site removes scripts, style tags and style attributes, and empties iframes other than YouTube and Vimeo."
 msgstr "Blok inline menggunakan gaya situs Anda. Situs Anda menghapus skrip, tag gaya, dan atribut gaya, serta mengosongkan iframe selain YouTube dan Vimeo."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3728
-#: packages/admin/src/components/PortableTextEditor.tsx:5350
+#: packages/admin/src/components/PortableTextEditor.tsx:3743
+#: packages/admin/src/components/PortableTextEditor.tsx:5365
 msgid "Inline Code"
 msgstr "Kode Inline"
 
@@ -8805,8 +8810,8 @@ msgstr "Sisipkan galeri gambar"
 msgid "Insert block"
 msgstr "Sisipkan blok"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5297
-#: packages/admin/src/components/PortableTextEditor.tsx:5307
+#: packages/admin/src/components/PortableTextEditor.tsx:5312
+#: packages/admin/src/components/PortableTextEditor.tsx:5322
 msgid "Insert block after current block"
 msgstr "Sisipkan blok setelah blok saat ini"
 
@@ -8814,12 +8819,12 @@ msgstr "Sisipkan blok setelah blok saat ini"
 msgid "Insert block below"
 msgstr "Sisipkan blok di bawah"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5431
+#: packages/admin/src/components/PortableTextEditor.tsx:5446
 msgid "Insert HTML"
 msgstr "Sisipkan HTML"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3634
-#: packages/admin/src/components/PortableTextEditor.tsx:5424
+#: packages/admin/src/components/PortableTextEditor.tsx:3649
+#: packages/admin/src/components/PortableTextEditor.tsx:5439
 msgid "Insert image"
 msgstr "Sisipkan gambar"
 
@@ -8848,7 +8853,7 @@ msgstr "Sisipkan Bagian"
 msgid "Insert table"
 msgstr "Sisipkan tabel"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3648
+#: packages/admin/src/components/PortableTextEditor.tsx:3663
 msgid "Insert video"
 msgstr "Sisipkan video"
 
@@ -8910,7 +8915,7 @@ msgstr "HANDLE TIDAK VALID"
 msgid "Invalid invite link"
 msgstr "Tautan undangan tidak valid"
 
-#: packages/admin/src/components/ContentEditor.tsx:5274
+#: packages/admin/src/components/ContentEditor.tsx:5289
 msgid "Invalid JSON"
 msgstr "JSON tidak valid"
 
@@ -8988,8 +8993,8 @@ msgstr "Dimulai di tempat lain, sehingga paketnya tidak dapat diubah lagi. Kemaj
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr "Itu ditampilkan hanya baca. Entri di Sampah dapat dipulihkan dari sana."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3725
-#: packages/admin/src/components/PortableTextEditor.tsx:5326
+#: packages/admin/src/components/PortableTextEditor.tsx:3740
+#: packages/admin/src/components/PortableTextEditor.tsx:5341
 msgid "Italic"
 msgstr "Miring"
 
@@ -9256,15 +9261,15 @@ msgstr "Tinggalkan tanpa menyimpan?"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:56
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:276
-#: packages/admin/src/components/PortableTextEditor.tsx:4284
-#: packages/admin/src/components/PortableTextEditor.tsx:4405
+#: packages/admin/src/components/PortableTextEditor.tsx:4299
+#: packages/admin/src/components/PortableTextEditor.tsx:4420
 msgid "Left"
 msgstr "Kiri"
 
-#: packages/admin/src/components/MediaLibrary.tsx:335
-#: packages/admin/src/components/MediaLibrary.tsx:453
-#: packages/admin/src/components/MediaLibrary.tsx:748
-#: packages/admin/src/components/MediaLibrary.tsx:1280
+#: packages/admin/src/components/MediaLibrary.tsx:349
+#: packages/admin/src/components/MediaLibrary.tsx:467
+#: packages/admin/src/components/MediaLibrary.tsx:762
+#: packages/admin/src/components/MediaLibrary.tsx:1297
 #: packages/admin/src/components/MediaPickerModal.tsx:385
 #: packages/admin/src/components/MediaPickerModal.tsx:402
 msgid "Library"
@@ -9279,7 +9284,7 @@ msgid "Limit"
 msgstr "Batas"
 
 #: packages/admin/src/components/BlocksField.tsx:2345
-#: packages/admin/src/components/PortableTextEditor.tsx:5510
+#: packages/admin/src/components/PortableTextEditor.tsx:5525
 msgid "Link"
 msgstr "Tautan"
 
@@ -9287,7 +9292,7 @@ msgstr "Tautan"
 msgid "Link expired"
 msgstr "Tautan kedaluwarsa"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4104
+#: packages/admin/src/components/PortableTextEditor.tsx:4119
 msgid "Link options"
 msgstr "Opsi tautan"
 
@@ -9383,7 +9388,7 @@ msgstr "Daftar"
 msgid "List each option only once."
 msgstr "Cantumkan setiap opsi hanya sekali."
 
-#: packages/admin/src/components/MediaLibrary.tsx:915
+#: packages/admin/src/components/MediaLibrary.tsx:931
 #: packages/admin/src/components/MediaPickerModal.tsx:1312
 msgid "List view"
 msgstr "Tampilan daftar"
@@ -9417,14 +9422,14 @@ msgstr "Muat lebih banyak"
 
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:1016
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
 msgstr "Muat Lebih Banyak"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1571
-#: packages/admin/src/components/MediaLibrary.tsx:1017
-#: packages/admin/src/components/MediaLibrary.tsx:1213
+#: packages/admin/src/components/MediaLibrary.tsx:1033
+#: packages/admin/src/components/MediaLibrary.tsx:1230
 #: packages/admin/src/components/MediaPickerModal.tsx:1431
 msgid "Load more folders"
 msgstr "Muat lebih banyak map"
@@ -9442,6 +9447,11 @@ msgstr "Memuat"
 #: packages/admin/src/components/BulkTagDialog.tsx:361
 msgid "Loading {pluralLower}…"
 msgstr "Memuat {pluralLower}…"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:14
+msgid "adminShell.loading"
+msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:59
 msgid "Loading approval requests…"
@@ -9474,7 +9484,7 @@ msgstr "Memuat konfigurasi..."
 msgid "Loading content..."
 msgstr "Memuat konten..."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3461
+#: packages/admin/src/components/PortableTextEditor.tsx:3476
 msgid "Loading editor..."
 msgstr "Memuat penyunting..."
 
@@ -9482,7 +9492,7 @@ msgstr "Memuat penyunting..."
 msgid "Loading exports…"
 msgstr "Memuat ekspor…"
 
-#: packages/admin/src/components/MediaLibrary.tsx:962
+#: packages/admin/src/components/MediaLibrary.tsx:978
 msgid "Loading folders"
 msgstr "Memuat map"
 
@@ -9494,6 +9504,7 @@ msgstr "Memuat map..."
 msgid "Loading imports…"
 msgstr "Memuat impor…"
 
+#: packages/admin/src/components/MediaLibrary.tsx:1048
 #: packages/admin/src/components/MediaPickerModal.tsx:1448
 msgid "Loading media"
 msgstr "Memuat media"
@@ -9510,7 +9521,7 @@ msgstr "Memuat menu..."
 msgid "Loading menus..."
 msgstr "Memuat menu..."
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:380
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:435
 msgid "Loading plugin panel"
 msgstr "Memuat panel pengaya"
 
@@ -9522,7 +9533,7 @@ msgstr "Memuat pengaya..."
 msgid "Loading redirects..."
 msgstr "Memuat pengalihan..."
 
-#: packages/admin/src/components/ContentEditor.tsx:4999
+#: packages/admin/src/components/ContentEditor.tsx:5014
 msgid "Loading references..."
 msgstr "Memuat referensi..."
 
@@ -9573,7 +9584,7 @@ msgstr "Memuat widget..."
 #: packages/admin/src/components/MediaDetailPanel.tsx:623
 #: packages/admin/src/components/MediaDetailPanel.tsx:625
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/MediaUsedIn.tsx:245
 #: packages/admin/src/components/PortableTextEditor.tsx:1973
 #: packages/admin/src/components/Redirects.tsx:880
@@ -9595,7 +9606,7 @@ msgid "Loading..."
 msgstr "Memuat..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:112
+#: packages/admin/src/locales/server.ts:149
 msgid "visualEditing.loading"
 msgstr "Memuat…"
 
@@ -9865,12 +9876,12 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "Media di map ini akan kembali ke Pustaka Utama. Tidak ada berkas yang akan dihapus."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:110
+#: packages/admin/src/locales/server.ts:147
 msgid "visualEditing.mediaLibrary"
 msgstr "Pustaka Media"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:167
-#: packages/admin/src/components/MediaLibrary.tsx:804
+#: packages/admin/src/components/MediaLibrary.tsx:820
 msgid "Media Library"
 msgstr "Pustaka Media"
 
@@ -9878,7 +9889,7 @@ msgstr "Pustaka Media"
 msgid "Media links were made relative"
 msgstr "Tautan media telah dibuat relatif"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1266
+#: packages/admin/src/components/MediaLibrary.tsx:1283
 #: packages/admin/src/components/MediaPickerModal.tsx:1609
 msgid "Media pagination"
 msgstr "Paginasi media"
@@ -9901,7 +9912,7 @@ msgstr "Penggunaan Media"
 msgid "Media usage tracking"
 msgstr "Pelacakan penggunaan media"
 
-#: packages/admin/src/components/MediaLibrary.tsx:844
+#: packages/admin/src/components/MediaLibrary.tsx:860
 msgid "Media usage tracking is indexing existing content"
 msgstr "Pelacakan penggunaan media sedang mengindeks konten yang ada"
 
@@ -9913,11 +9924,11 @@ msgstr "Pelacakan penggunaan media mati"
 msgid "Media usage tracking is ready"
 msgstr "Pelacakan penggunaan media siap"
 
-#: packages/admin/src/components/MediaLibrary.tsx:845
+#: packages/admin/src/components/MediaLibrary.tsx:861
 msgid "Media usage tracking is setting up"
 msgstr "Pelacakan penggunaan media disiapkan"
 
-#: packages/admin/src/components/MediaLibrary.tsx:842
+#: packages/admin/src/components/MediaLibrary.tsx:858
 msgid "Media usage tracking needs attention"
 msgstr "Pelacakan penggunaan media perlu perhatian"
 
@@ -10100,7 +10111,7 @@ msgstr "Lainnya"
 msgid "More actions for {0}"
 msgstr "Tindakan lainnya untuk {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4251
+#: packages/admin/src/components/PortableTextEditor.tsx:4266
 msgid "More formatting"
 msgstr "Pemformatan lainnya"
 
@@ -10144,7 +10155,7 @@ msgstr "Pindahkan \"{title}\" ke tempat sampah? Anda dapat memulihkannya nanti."
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4966
+#: packages/admin/src/components/ContentEditor.tsx:4981
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "Pindahkan {0} ke bawah"
@@ -10161,7 +10172,7 @@ msgstr "Pindahkan {0} setelahnya"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4955
+#: packages/admin/src/components/ContentEditor.tsx:4970
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "Pindahkan {0} ke atas"
@@ -10296,7 +10307,7 @@ msgid "Moved an image"
 msgstr "Gambar dipindahkan"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:636
+#: packages/admin/src/components/MediaLibrary.tsx:650
 msgid "Moved to {0}"
 msgstr "Dipindahkan ke {0}"
 
@@ -10459,7 +10470,7 @@ msgstr "Entri baru"
 msgid "New field"
 msgstr "Kolom baru"
 
-#: packages/admin/src/components/MediaLibrary.tsx:817
+#: packages/admin/src/components/MediaLibrary.tsx:833
 msgid "New folder"
 msgstr "Map baru"
 
@@ -10580,7 +10591,7 @@ msgstr "Tidak ada {label} yang ditemukan."
 msgid "No 404 errors recorded yet."
 msgstr "Belum ada galat 404 tercatat."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "No alt text"
 msgstr "Tidak ada teks alt"
 
@@ -10668,7 +10679,7 @@ msgstr "Belum ada tipe konten."
 msgid "No custom fields yet"
 msgstr "Belum ada kolom kustom"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4809
+#: packages/admin/src/components/PortableTextEditor.tsx:4824
 msgid "No description yet"
 msgstr "Belum ada deskripsi"
 
@@ -10747,12 +10758,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "Tidak ada iframe ditemukan dalam kode ini. Untuk sematan yang menjalankan skrip, gunakan blok HTML."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:101
+#: packages/admin/src/locales/server.ts:138
 msgid "visualEditing.noImageSelected"
 msgstr "Tidak ada gambar dipilih"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:150
 msgid "visualEditing.noImagesFound"
 msgstr "Tidak ada gambar ditemukan"
 
@@ -10812,8 +10823,8 @@ msgstr "Tidak ada byline yang cocok."
 msgid "No matching content found."
 msgstr "Tidak ditemukan ada konten yang cocok."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1037
-#: packages/admin/src/components/MediaLibrary.tsx:1081
+#: packages/admin/src/components/MediaLibrary.tsx:1054
+#: packages/admin/src/components/MediaLibrary.tsx:1098
 msgid "No matching media"
 msgstr "Tidak ada media yang cocok"
 
@@ -10834,11 +10845,11 @@ msgstr "Tidak ada zona waktu yang cocok"
 msgid "No maximum"
 msgstr "Tidak ada maksimum"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1104
+#: packages/admin/src/components/MediaLibrary.tsx:1121
 msgid "No media available from this provider."
 msgstr "Tidak ada media tersedia dari penyedia ini."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1103
+#: packages/admin/src/components/MediaLibrary.tsx:1120
 #: packages/admin/src/components/MediaPickerModal.tsx:1469
 msgid "No media found"
 msgstr "Tidak ada media ditemukan"
@@ -10861,7 +10872,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "Tidak ada moderasi (setujui otomatis semua)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
+#: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.noOpenComments"
 msgstr "Tidak ada komentar terbuka"
 
@@ -10913,7 +10924,7 @@ msgstr "Tidak ada pengalihan cocok filter ini"
 msgid "No redirects yet"
 msgstr "Belum ada pengalihan"
 
-#: packages/admin/src/components/ContentEditor.tsx:4909
+#: packages/admin/src/components/ContentEditor.tsx:4924
 msgid "No references selected."
 msgstr "Tidak ada referensi dipilih."
 
@@ -10941,7 +10952,7 @@ msgid "No results for \"{debouncedQuery}\". Try a different search term."
 msgstr "Tidak ada hasil untuk \"{debouncedQuery}\". Coba istilah pencarian berbeda."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:490
-#: packages/admin/src/components/Settings.tsx:179
+#: packages/admin/src/components/Settings.tsx:183
 msgid "No results found"
 msgstr "Tidak ada hasil ditemukan"
 
@@ -10999,7 +11010,7 @@ msgid "Non-guest"
 msgstr "Non-tamu"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:275
-#: packages/admin/src/components/PortableTextEditor.tsx:4404
+#: packages/admin/src/components/PortableTextEditor.tsx:4419
 msgid "None"
 msgstr "Tidak ada"
 
@@ -11039,7 +11050,7 @@ msgid "Not saved yet"
 msgstr "Belum disimpan"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Belum diatur"
@@ -11089,7 +11100,7 @@ msgstr "Jumlah postingan per halaman di tampilan daftar"
 
 #: packages/admin/src/components/editor/blockTypes.ts:101
 #: packages/admin/src/components/PortableTextEditor.tsx:561
-#: packages/admin/src/components/PortableTextEditor.tsx:5383
+#: packages/admin/src/components/PortableTextEditor.tsx:5398
 msgid "Numbered List"
 msgstr "Daftar Bernomor"
 
@@ -11120,12 +11131,12 @@ msgid "On"
 msgstr "Nyala"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:139
+#: packages/admin/src/locales/server.ts:176
 msgid "visualEditing.onField"
 msgstr "Pada {field}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:140
+#: packages/admin/src/locales/server.ts:177
 msgid "visualEditing.onBlock"
 msgstr "Pada blok"
 
@@ -11184,19 +11195,19 @@ msgid "Open"
 msgstr "Buka"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4944
+#: packages/admin/src/components/ContentEditor.tsx:4959
 msgid "Open {0} in a new tab"
 msgstr "Buka {0} di tab baru"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
-#: packages/admin/src/components/MediaLibrary.tsx:1379
-#: packages/admin/src/components/MediaLibrary.tsx:1448
+#: packages/admin/src/components/MediaLibrary.tsx:1396
+#: packages/admin/src/components/MediaLibrary.tsx:1465
 msgid "Open folder {0}"
 msgstr "Buka map {0}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:88
+#: packages/admin/src/locales/server.ts:125
 msgid "visualEditing.openInAdmin"
 msgstr "Buka di admin"
 
@@ -11220,7 +11231,7 @@ msgstr "Buka di tab baru"
 msgid "Open read-only"
 msgstr "Buka hanya baca"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "Open setup"
 msgstr "Buka penyiapan"
 
@@ -11786,8 +11797,8 @@ msgstr "Pengaya tidak ditemukan. Penerbit atau slug mungkin salah."
 msgid "Plugin pages"
 msgstr "Halaman pengaya"
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:256
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:393
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:281
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:452
 #: packages/admin/src/lib/content-editor-panels.tsx:310
 msgid "Plugin panel unavailable."
 msgstr "Panel pengaya tidak tersedia."
@@ -11943,7 +11954,7 @@ msgstr "Tekan Spasi untuk mengambil gambar. Gunakan tombol Panah untuk memindahk
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:37
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:42
 #: packages/admin/src/components/MediaDetailPanel.tsx:1678
-#: packages/admin/src/components/MediaLibrary.tsx:1169
+#: packages/admin/src/components/MediaLibrary.tsx:1186
 msgid "Preview"
 msgstr "Pratinjau"
 
@@ -12048,7 +12059,7 @@ msgid "Publication date"
 msgstr "Tanggal publikasi"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:76
+#: packages/admin/src/locales/server.ts:113
 msgid "visualEditing.publish"
 msgstr "Publikasikan"
 
@@ -12070,7 +12081,7 @@ msgid "Publish changes?"
 msgstr "Publikasikan perubahan?"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:83
+#: packages/admin/src/locales/server.ts:120
 msgid "visualEditing.publishFailed"
 msgstr "Publikasi gagal. Periksa izin Anda dan coba lagi."
 
@@ -12088,7 +12099,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Publikasikan, batalkan publikasi, jadwalkan, dan hapus jadwal konten"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.published"
 msgstr "Dipublikasikan"
 
@@ -12151,7 +12162,7 @@ msgid "Publishing summary"
 msgstr "Ringkasan publikasi"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:77
+#: packages/admin/src/locales/server.ts:114
 msgid "visualEditing.publishing"
 msgstr "Memublikasikan…"
 
@@ -12178,7 +12189,7 @@ msgstr "Buat cepat menamai relasi setelah kolom dan koleksi ini, mengambil berap
 #: packages/admin/src/components/editor/blockTypes.ts:109
 #: packages/admin/src/components/PortableTextEditor.tsx:571
 #: packages/admin/src/components/PortableTextEditor.tsx:2316
-#: packages/admin/src/components/PortableTextEditor.tsx:5409
+#: packages/admin/src/components/PortableTextEditor.tsx:5424
 msgid "Quote"
 msgstr "Kutipan"
 
@@ -12353,7 +12364,7 @@ msgstr "Pengalihan"
 msgid "Redirects that loop will be imported turned off"
 msgstr "Pengalihan yang menyebabkan loop akan diimpor dalam keadaan nonaktif"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5572
+#: packages/admin/src/components/PortableTextEditor.tsx:5587
 msgid "Redo"
 msgstr "Ulangi"
 
@@ -12376,7 +12387,7 @@ msgid "Referenced favicon unavailable."
 msgstr "Favicon yang dirujuk tidak tersedia."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:82
+#: packages/admin/src/locales/server.ts:119
 msgid "visualEditing.refreshPage"
 msgstr "Muat ulang halaman"
 
@@ -12470,13 +12481,13 @@ msgid "Reloading the plan…"
 msgstr "Memuat ulang rencana…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:109
+#: packages/admin/src/locales/server.ts:146
 msgid "visualEditing.removeImage"
 msgstr "Hapus"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5467
-#: packages/admin/src/components/ContentEditor.tsx:5533
+#: packages/admin/src/components/ContentEditor.tsx:5482
+#: packages/admin/src/components/ContentEditor.tsx:5548
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12485,7 +12496,7 @@ msgstr "Hapus"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:605
 #: packages/admin/src/components/ImageFieldRenderer.tsx:846
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
-#: packages/admin/src/components/PortableTextEditor.tsx:5545
+#: packages/admin/src/components/PortableTextEditor.tsx:5560
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
 #: packages/admin/src/components/settings/GeneralSettings.tsx:537
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
@@ -12497,7 +12508,7 @@ msgstr "Hapus"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4979
+#: packages/admin/src/components/ContentEditor.tsx:4994
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12515,8 +12526,8 @@ msgid "Remove {entry}"
 msgstr "Hapus {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5465
-#: packages/admin/src/components/ContentEditor.tsx:5531
+#: packages/admin/src/components/ContentEditor.tsx:5480
+#: packages/admin/src/components/ContentEditor.tsx:5546
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12565,9 +12576,9 @@ msgstr "Hapus gambar?"
 msgid "Remove item {0}"
 msgstr "Hapus item {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3981
-#: packages/admin/src/components/PortableTextEditor.tsx:4138
-#: packages/admin/src/components/PortableTextEditor.tsx:4781
+#: packages/admin/src/components/PortableTextEditor.tsx:3996
+#: packages/admin/src/components/PortableTextEditor.tsx:4153
+#: packages/admin/src/components/PortableTextEditor.tsx:4796
 msgid "Remove link"
 msgstr "Hapus tautan"
 
@@ -12738,15 +12749,15 @@ msgid "Repeating group of fields"
 msgstr "Grup kolom berulang"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:107
+#: packages/admin/src/locales/server.ts:144
 msgid "visualEditing.replaceImage"
 msgstr "Ganti"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5422
-#: packages/admin/src/components/ContentEditor.tsx:5457
-#: packages/admin/src/components/ContentEditor.tsx:5523
+#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ContentEditor.tsx:5472
+#: packages/admin/src/components/ContentEditor.tsx:5538
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12759,8 +12770,8 @@ msgstr "Ganti"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:739
 #: packages/admin/src/components/ImageFieldRenderer.tsx:742
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
-#: packages/admin/src/components/PortableTextEditor.tsx:4803
-#: packages/admin/src/components/PortableTextEditor.tsx:4885
+#: packages/admin/src/components/PortableTextEditor.tsx:4818
+#: packages/admin/src/components/PortableTextEditor.tsx:4900
 #: packages/admin/src/components/SeoImageField.tsx:194
 #: packages/admin/src/components/SeoImageField.tsx:253
 msgid "Replace"
@@ -12768,7 +12779,7 @@ msgstr "Ganti"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5421
+#: packages/admin/src/components/ContentEditor.tsx:5436
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12788,7 +12799,7 @@ msgstr "Ganti varian mode gelap untuk {label}"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:373
 #: packages/admin/src/components/MediaDetailPanel.tsx:1819
 #: packages/admin/src/components/MediaDetailPanel.tsx:1942
-#: packages/admin/src/components/PortableTextEditor.tsx:4884
+#: packages/admin/src/components/PortableTextEditor.tsx:4899
 msgid "Replace image"
 msgstr "Ganti gambar"
 
@@ -12806,7 +12817,7 @@ msgstr "Ganti gambar asli?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Ganti asli tersedia dengan rasio aspek Asli."
 
-#: packages/admin/src/components/ContentEditor.tsx:5014
+#: packages/admin/src/components/ContentEditor.tsx:5029
 msgid "Replace reference"
 msgstr "Ganti referensi"
 
@@ -12840,7 +12851,7 @@ msgid "Replacing original..."
 msgstr "Mengganti asli..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:132
+#: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.reply"
 msgstr "Balas"
 
@@ -12984,7 +12995,7 @@ msgid "Resize settings panel"
 msgstr "Ubah ukuran panel pengaturan"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:133
+#: packages/admin/src/locales/server.ts:170
 msgid "visualEditing.resolve"
 msgstr "Selesaikan"
 
@@ -13006,7 +13017,7 @@ msgid "Resolving publisher handle..."
 msgstr "Menyelesaikan nama penerbit..."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:209
-#: packages/admin/src/components/PortableTextEditor.tsx:5399
+#: packages/admin/src/components/PortableTextEditor.tsx:5414
 msgid "Restart numbering"
 msgstr "Mulai ulang penomoran"
 
@@ -13050,19 +13061,19 @@ msgid "Retired"
 msgstr "Pensiun"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:4993
+#: packages/admin/src/components/ContentEditor.tsx:5008
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
 #: packages/admin/src/components/MediaDetailPanel.tsx:1558
-#: packages/admin/src/components/MediaLibrary.tsx:982
-#: packages/admin/src/components/MediaLibrary.tsx:1494
+#: packages/admin/src/components/MediaLibrary.tsx:998
+#: packages/admin/src/components/MediaLibrary.tsx:1511
 #: packages/admin/src/components/MediaPickerModal.tsx:1277
 #: packages/admin/src/components/MediaPickerModal.tsx:1374
 #: packages/admin/src/components/MediaPickerModal.tsx:1399
 #: packages/admin/src/components/MediaPickerModal.tsx:1462
 #: packages/admin/src/components/PluginFieldErrorBoundary.tsx:44
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:401
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:460
 #: packages/admin/src/components/Sections.tsx:352
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:123
@@ -13208,14 +13219,14 @@ msgid "Rich text content"
 msgstr "Konten teks kaya"
 
 #: packages/admin/src/components/FieldEditor.tsx:706
-#: packages/admin/src/components/PortableTextEditor.tsx:2804
+#: packages/admin/src/components/PortableTextEditor.tsx:2819
 msgid "Rich text editor"
 msgstr "Editor teks kaya"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:58
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:278
-#: packages/admin/src/components/PortableTextEditor.tsx:4286
-#: packages/admin/src/components/PortableTextEditor.tsx:4407
+#: packages/admin/src/components/PortableTextEditor.tsx:4301
+#: packages/admin/src/components/PortableTextEditor.tsx:4422
 msgid "Right"
 msgstr "Kanan"
 
@@ -13270,7 +13281,7 @@ msgid "Row added above"
 msgstr "Baris ditambahkan di atas"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4384
+#: packages/admin/src/components/PortableTextEditor.tsx:4399
 msgid "Row added below"
 msgstr "Baris ditambahkan di bawah"
 
@@ -13331,7 +13342,7 @@ msgstr "Simpan"
 msgid "Save (Enter)"
 msgstr "Simpan (Enter)"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4762
+#: packages/admin/src/components/PortableTextEditor.tsx:4777
 msgid "Save alt text"
 msgstr "Simpan teks alternatif"
 
@@ -13366,7 +13377,7 @@ msgid "Save draft"
 msgstr "Simpan draf"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:99
+#: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.saveFailed"
 msgstr "Gagal menyimpan"
 
@@ -13397,7 +13408,7 @@ msgid "Save Settings"
 msgstr "Simpan Pengaturan"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:98
+#: packages/admin/src/locales/server.ts:135
 msgid "visualEditing.saved"
 msgstr "Disimpan"
 
@@ -13446,7 +13457,7 @@ msgid "Saving..."
 msgstr "Menyimpan..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:97
+#: packages/admin/src/locales/server.ts:134
 msgid "visualEditing.saving"
 msgstr "Menyimpan…"
 
@@ -13582,8 +13593,8 @@ msgid "SCSS"
 msgstr "SCSS"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:108
-#: packages/admin/src/components/Settings.tsx:178
-#: packages/admin/src/components/Settings.tsx:178
+#: packages/admin/src/components/Settings.tsx:182
+#: packages/admin/src/components/Settings.tsx:182
 #: packages/admin/src/components/Widgets.tsx:167
 msgid "Search"
 msgstr "Cari"
@@ -13614,7 +13625,7 @@ msgstr "Cari tipe blok"
 msgid "Search blocks"
 msgstr "Cari blok"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search by filename..."
 msgstr "Cari berdasarkan nama berkas..."
@@ -13692,7 +13703,7 @@ msgstr "Cari untuk zona waktu IANA (cth. Asia/Jakarta)"
 msgid "Search form"
 msgstr "Formulir pencarian"
 
-#: packages/admin/src/components/MediaLibrary.tsx:928
+#: packages/admin/src/components/MediaLibrary.tsx:944
 #: packages/admin/src/components/MediaPickerModal.tsx:1327
 msgid "Search media"
 msgstr "Cari media"
@@ -13769,7 +13780,7 @@ msgstr "Cari pengguna"
 msgid "Search will be turned off for some collections"
 msgstr "Pencarian akan dimatikan untuk beberapa koleksi"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search..."
 msgstr "Cari..."
@@ -13884,7 +13895,7 @@ msgid "See where this file is used."
 msgstr "Lihat di mana berkas ini digunakan."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:905
-#: packages/admin/src/components/Settings.tsx:172
+#: packages/admin/src/components/Settings.tsx:174
 msgid "Select"
 msgstr "Pilih"
 
@@ -13896,9 +13907,9 @@ msgid "Select"
 msgstr "Pilih"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5421
-#: packages/admin/src/components/ContentEditor.tsx:5482
-#: packages/admin/src/components/ContentEditor.tsx:5543
+#: packages/admin/src/components/ContentEditor.tsx:5436
+#: packages/admin/src/components/ContentEditor.tsx:5497
+#: packages/admin/src/components/ContentEditor.tsx:5558
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13947,7 +13958,7 @@ msgstr "Pilih semua di halaman ini"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "Pilih dan konfigurasikan penyedia yang mengirimkan semua surel keluar."
 
-#: packages/admin/src/components/ContentEditor.tsx:5017
+#: packages/admin/src/components/ContentEditor.tsx:5032
 msgid "Select at least one entry."
 msgstr "Pilih setidaknya satu entri."
 
@@ -13980,13 +13991,13 @@ msgstr "Pilih favicon"
 msgid "Select Favicon"
 msgstr "Pilih Favicon"
 
-#: packages/admin/src/components/ContentEditor.tsx:5484
-#: packages/admin/src/components/ContentEditor.tsx:5549
+#: packages/admin/src/components/ContentEditor.tsx:5499
+#: packages/admin/src/components/ContentEditor.tsx:5564
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 msgid "Select file"
 msgstr "Pilih berkas"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3662
+#: packages/admin/src/components/PortableTextEditor.tsx:3677
 msgid "Select gallery images"
 msgstr "Pilih gambar galeri"
 
@@ -13994,7 +14005,7 @@ msgstr "Pilih gambar galeri"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
 #: packages/admin/src/components/ImageFieldRenderer.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3633
+#: packages/admin/src/components/PortableTextEditor.tsx:3648
 msgid "Select image"
 msgstr "Pilih gambar"
 
@@ -14027,7 +14038,7 @@ msgid "Select text and press Comment, or comment on the whole entry."
 msgstr "Pilih teks dan tekan Komentar, atau komentari seluruh entri."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:161
+#: packages/admin/src/locales/server.ts:198
 msgid "visualEditing.selectionOneParagraph"
 msgstr "Pilih teks dalam satu paragraf untuk mengomentarinya"
 
@@ -14041,7 +14052,7 @@ msgid "Select up to 50 posts at a time."
 msgstr "Pilih hingga 50 postingan sekaligus."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3647
+#: packages/admin/src/components/PortableTextEditor.tsx:3662
 msgid "Select video"
 msgstr "Pilih video"
 
@@ -14082,7 +14093,7 @@ msgstr "Postingan dipilih"
 msgid "Selection"
 msgstr "Pilihan"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3940
+#: packages/admin/src/components/PortableTextEditor.tsx:3955
 msgid "Selection actions"
 msgstr "Tindakan pemilihan"
 
@@ -14219,7 +14230,7 @@ msgstr "Atur ke draf"
 msgid "Set up an email provider in Email settings to email users."
 msgstr "Siapkan penyedia surel di pengaturan Surel untuk menyureli pengguna."
 
-#: packages/admin/src/components/MediaLibrary.tsx:840
+#: packages/admin/src/components/MediaLibrary.tsx:856
 msgid "Set up media usage tracking"
 msgstr "Siapkan pelacakan penggunaan media"
 
@@ -14560,12 +14571,12 @@ msgstr "Peta situs dan URL absolut di metadata pencarian dan sosial akan menggun
 msgid "Sites on Cloudflare D1 can additionally restore the database to any minute within the last 30 days using D1 Time Travel — always on, no setup required."
 msgstr "Situs di Cloudflare D1 juga dapat memulihkan basis data ke menit mana pun dalam 30 hari terakhir menggunakan D1 Time Travel — selalu aktif, tanpa perlu penyiapan."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1176
+#: packages/admin/src/components/MediaLibrary.tsx:1193
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:280
 msgid "Size"
 msgstr "Ukuran"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1475
+#: packages/admin/src/components/MediaLibrary.tsx:1492
 msgid "Size is not applicable to folders"
 msgstr "Ukuran tidak dapat diterapkan ke berkas"
 
@@ -14842,8 +14853,8 @@ msgstr "Mulai dengan contoh postingan dan halaman templat. Direkomendasikan untu
 msgid "Start writing with plain text"
 msgstr "Mulai menulis dengan teks biasa"
 
-#: packages/admin/src/components/ContentEditor.tsx:4252
-#: packages/admin/src/components/ContentEditor.tsx:4276
+#: packages/admin/src/components/ContentEditor.tsx:4265
+#: packages/admin/src/components/ContentEditor.tsx:4289
 #: packages/admin/src/components/PortableTextEditor.tsx:2304
 msgid "Start writing, or type '/' for commands"
 msgstr "Mulai menulis, atau ketik '/' untuk perintah"
@@ -14922,8 +14933,8 @@ msgstr "Cadangan Tersimpan"
 msgid "Stored per locale — each translation of a byline gets its own value."
 msgstr "Disimpan per bahasa - setiap terjemahan dari byline memiliki nilainya sendiri."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3727
-#: packages/admin/src/components/PortableTextEditor.tsx:5342
+#: packages/admin/src/components/PortableTextEditor.tsx:3742
+#: packages/admin/src/components/PortableTextEditor.tsx:5357
 msgid "Strikethrough"
 msgstr "Coret"
 
@@ -14957,11 +14968,11 @@ msgstr "Sub-Kolom"
 msgid "Subscriber"
 msgstr "Pelanggan"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4265
+#: packages/admin/src/components/PortableTextEditor.tsx:4280
 msgid "Subscript"
 msgstr "Subskrip"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4271
+#: packages/admin/src/components/PortableTextEditor.tsx:4286
 msgid "Superscript"
 msgstr "Superskrip"
 
@@ -15013,11 +15024,11 @@ msgstr "Kolom Sistem"
 msgid "Table"
 msgstr "Tabel"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3475
+#: packages/admin/src/components/PortableTextEditor.tsx:3490
 msgid "Table cells accept text, links, and formatting only."
 msgstr "Sel tabel hanya menerima teks, tautan, dan pemformatan."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4374
+#: packages/admin/src/components/PortableTextEditor.tsx:4389
 msgid "Table controls"
 msgstr "Kontrol tabel"
 
@@ -15026,7 +15037,7 @@ msgid "Table deleted"
 msgstr "Tabel dihapus"
 
 #: packages/admin/src/components/editor/TableControls.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:3363
+#: packages/admin/src/components/PortableTextEditor.tsx:3378
 msgid "Table inserted"
 msgstr "Tabel disisipkan"
 
@@ -15034,7 +15045,7 @@ msgstr "Tabel disisipkan"
 msgid "Table size"
 msgstr "Ukuran tabel"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3472
+#: packages/admin/src/components/PortableTextEditor.tsx:3487
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "Tabel tidak dapat ditempel di dalam daftar atau kutipan. Tempel tabel ke dalam paragrafnya sendiri dan coba lagi."
 
@@ -15180,7 +15191,7 @@ msgstr "test@example.com"
 msgid "Text"
 msgstr "Teks"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5586
+#: packages/admin/src/components/PortableTextEditor.tsx:5601
 msgid "Text formatting"
 msgstr "Pemformatan teks"
 
@@ -15189,12 +15200,12 @@ msgid "Text here can’t take a comment"
 msgstr "Teks di sini tidak dapat dikomentari"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:165
+#: packages/admin/src/locales/server.ts:202
 msgid "visualEditing.selectionUnsupported"
 msgstr "Teks di sini tidak dapat dikomentari. Komentari seluruh kolom sebagai gantinya."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:157
+#: packages/admin/src/locales/server.ts:194
 msgid "visualEditing.selectionTooLong"
 msgstr "Pilihan itu terlalu panjang untuk dikomentari"
 
@@ -15310,7 +15321,7 @@ msgstr "Paket yang diekspor dan impor ini mengubah konten dengan cara ini."
 msgid "The file is not a valid EmDash site package."
 msgstr "Berkas bukan paket situs EmDash yang valid."
 
-#: packages/admin/src/components/MediaLibrary.tsx:646
+#: packages/admin/src/components/MediaLibrary.tsx:660
 msgid "The file or folder no longer exists."
 msgstr "Berkas atau map tidak ada lagi."
 
@@ -15710,7 +15721,7 @@ msgid "This block can’t take a comment yet"
 msgstr "Blok ini belum dapat dikomentari"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:169
+#: packages/admin/src/locales/server.ts:206
 msgid "visualEditing.selectionUnkeyed"
 msgstr "Blok ini belum dapat dikomentari. Simpan entri, lalu coba lagi."
 
@@ -15739,7 +15750,7 @@ msgstr "Tipe blok ini tidak lagi dapat ditambahkan ke kolom ini, jadi blok tidak
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr "Blok ini menggunakan versi lama dari tipenya, jadi itu tidak dapat dipulihkan setelah Anda menghapusnya."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3298
+#: packages/admin/src/components/PortableTextEditor.tsx:3313
 msgid "This block was deleted, so your changes can't be saved."
 msgstr "Blok ini telah dihapus, jadi perubahan Anda tidak dapat disimpan."
 
@@ -15773,7 +15784,7 @@ msgstr "Kode ini tidak valid atau sudah digunakan."
 msgid "This collection is defined in code. Some settings cannot be changed here. Edit your live.config.ts file to modify the schema."
 msgstr "Koleksi ini didefinisikan dalam kode. Beberapa pengaturan tidak dapat diubah di sini. Sunting berkas live.config.ts Anda untuk mengubah skema."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3447
+#: packages/admin/src/components/PortableTextEditor.tsx:3462
 msgid "This content cannot be edited safely"
 msgstr "Konten ini tidak dapat disunting dengan aman"
 
@@ -15850,17 +15861,17 @@ msgstr "Entri ini telah disimpan ke Sampah atau dihapus. Suntingan Anda masih pa
 msgid "This export is large"
 msgstr "Ekspor ini besar"
 
-#: packages/admin/src/components/ContentEditor.tsx:4045
-#: packages/admin/src/components/ContentEditor.tsx:4053
+#: packages/admin/src/components/ContentEditor.tsx:4058
+#: packages/admin/src/components/ContentEditor.tsx:4066
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:478
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "Kolom ini tidak dapat disunting oleh versi EmDash ini."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3430
+#: packages/admin/src/components/PortableTextEditor.tsx:3445
 msgid "This field contains table content that the editor cannot preserve. Update it through the API before editing or saving this content."
 msgstr "Kolom ini berisi konten tabel yang tidak dapat dipertahankan oleh penyunting. Perbarui melalui API sebelum menyunting atau menyimpan konten ini."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3449
+#: packages/admin/src/components/PortableTextEditor.tsx:3464
 msgid "This field contains unsupported Portable Text marks: <0>{markList}</0>. Remove them through the API before editing or saving this content."
 msgstr "Kolom ini berisi tanda Portable Text yang tidak didukung: <0>{markList}</0>. Hapus tanda tersebut melalui API sebelum menyunting atau menyimpan konten ini."
 
@@ -15877,7 +15888,7 @@ msgstr "Kolom ini tidak menerima berkas {mimeType}."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Kolom ini mengharapkan sebuah daftar. Nilai yang tersimpan tidak akan berubah sampai Anda menggantinya dengan daftar kosong, yang akan menghapusnya. Salin apa pun yang Anda perlukan darinya terlebih dahulu."
 
-#: packages/admin/src/components/ContentEditor.tsx:5555
+#: packages/admin/src/components/ContentEditor.tsx:5570
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "Kolom ini diperlukan"
@@ -15912,7 +15923,7 @@ msgstr "Berkas ini bukan paket situs EmDash yang dapat dibaca."
 msgid "This file is not an EmDash site package: it must start with manifest.json."
 msgstr "Berkas ini bukan paket situs EmDash: harus diawali dengan manifest.json."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1052
+#: packages/admin/src/components/MediaLibrary.tsx:1069
 msgid "This folder is empty"
 msgstr "Map ini kosong"
 
@@ -15993,7 +16004,7 @@ msgstr "Paket ini dibuat oleh versi EmDash yang lebih baru atau berbeda."
 msgid "This passkey is already registered on this device."
 msgstr "Kunci sandi ini sudah terdaftar di perangkat ini."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3468
+#: packages/admin/src/components/PortableTextEditor.tsx:3483
 msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "Tempelan ini terlalu besar. Tempel lebih sedikit sel atau teks dalam satu waktu."
 
@@ -16070,12 +16081,12 @@ msgstr "Ini menghapus jadwal dan menerbitkan segera."
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr "Zona waktu yang tersimpan ini tidak dikenali. Pilih saran untuk tampilan tanggal yang andal."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3513
+#: packages/admin/src/components/PortableTextEditor.tsx:3528
 msgid "This section contains table content that the editor cannot preserve. Update the section before inserting it."
 msgstr "Bagian ini berisi konten tabel yang tidak dapat dipertahankan oleh penyunting. Perbarui bagian sebelum menyisipkannya."
 
 #. placeholder {0}: sectionInsertErrorMarks.join(", ")
-#: packages/admin/src/components/PortableTextEditor.tsx:3515
+#: packages/admin/src/components/PortableTextEditor.tsx:3530
 msgid "This section contains unsupported Portable Text marks: <0>{0}</0>. Update the section before inserting it."
 msgstr "Bagian ini berisi tanda Portable Text yang tidak didukung: <0>{0}</0>. Perbarui bagian sebelum menyisipkannya."
 
@@ -16133,15 +16144,15 @@ msgstr "Situs ini diatur dengan konten awal. Situs ini tidak memiliki entri send
 msgid "This slug is reserved. Enter a different one."
 msgstr "Slug ini disajikan. Masukkan yang berbeda."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3470
+#: packages/admin/src/components/PortableTextEditor.tsx:3485
 msgid "This spreadsheet data has invalid quoted cells. Fix the quotes or remove the tab separators and try again."
 msgstr "Data lembar kerja ini memiliki sel dikutip yang tidak valid. Perbaiki kutipan atau hapus pemisah tab dan coba lagi."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3428
+#: packages/admin/src/components/PortableTextEditor.tsx:3443
 msgid "This table cannot be edited safely"
 msgstr "Tabel ini tidak dapat disunting dengan aman"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3474
+#: packages/admin/src/components/PortableTextEditor.tsx:3489
 msgid "This table has unsupported cell formatting, merged cells, or column widths. Paste it as plain text or simplify the table and try again."
 msgstr "Tabel ini memiliki pemformatan sel yang tidak didukung, sel gabungan, atau lebar kolom. Tempel sebagai teks biasa atau sederhanakan tabelnya dan coba lagi."
 
@@ -16387,7 +16398,7 @@ msgstr "Paginasi tempat sampah"
 msgid "True/false toggle"
 msgstr "Pengalihan benar/salah"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1041
+#: packages/admin/src/components/MediaLibrary.tsx:1058
 msgid "Try a broader media type or clear your filters."
 msgstr "Coba tipe media yang lebih luas atau bersihkan filter Anda."
 
@@ -16431,7 +16442,7 @@ msgstr "Coba Lagi"
 msgid "Try again in a moment."
 msgstr "Coba lagi dalam beberapa saat."
 
-#: packages/admin/src/components/MediaLibrary.tsx:653
+#: packages/admin/src/components/MediaLibrary.tsx:667
 msgid "Try again."
 msgstr "Coba lagi."
 
@@ -16443,12 +16454,12 @@ msgstr "Coba lagi. Jika terus gagal, periksa log peladen."
 msgid "Try another code"
 msgstr "Coba kode lain"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1082
+#: packages/admin/src/components/MediaLibrary.tsx:1099
 #: packages/admin/src/components/MediaPickerModal.tsx:1472
 msgid "Try another filename or clear your search."
 msgstr "Coba nama berkas lain atau bersihkan pencarian Anda."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1040
+#: packages/admin/src/components/MediaLibrary.tsx:1057
 msgid "Try another filename, or clear your search and filters."
 msgstr "Coba nama berkas lain, atau bersihkan pencarian dan filter Anda."
 
@@ -16471,9 +16482,9 @@ msgid "TSX"
 msgstr "TSX"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:162
-#: packages/admin/src/components/PortableTextEditor.tsx:4188
-#: packages/admin/src/components/PortableTextEditor.tsx:4190
-#: packages/admin/src/components/PortableTextEditor.tsx:4207
+#: packages/admin/src/components/PortableTextEditor.tsx:4203
+#: packages/admin/src/components/PortableTextEditor.tsx:4205
+#: packages/admin/src/components/PortableTextEditor.tsx:4222
 msgid "Turn into"
 msgstr "Ubah menjadi"
 
@@ -16517,7 +16528,7 @@ msgstr "Dua rekaman memiliki nilai yang sama di mana harus unik"
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
 #: packages/admin/src/components/FieldEditor.tsx:1692
-#: packages/admin/src/components/MediaLibrary.tsx:1173
+#: packages/admin/src/components/MediaLibrary.tsx:1190
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
 msgid "Type"
@@ -16544,11 +16555,11 @@ msgstr "Ketidakcocokan tipe ({0})"
 msgid "Type to filter"
 msgstr "Ketik untuk memfilter"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3587
+#: packages/admin/src/components/PortableTextEditor.tsx:3602
 msgid "Type to search"
 msgstr "Ketik untuk mencari"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1471
+#: packages/admin/src/components/MediaLibrary.tsx:1488
 msgid "Type: Folder"
 msgstr "Tipe: Map"
 
@@ -16566,13 +16577,13 @@ msgstr "Tidak dapat menjangkau marketplace"
 msgid "Unassigned"
 msgstr "Tidak Ditetapkan"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3726
-#: packages/admin/src/components/PortableTextEditor.tsx:5334
+#: packages/admin/src/components/PortableTextEditor.tsx:3741
+#: packages/admin/src/components/PortableTextEditor.tsx:5349
 msgid "Underline"
 msgstr "Garis bawah"
 
 #: packages/admin/src/components/block-field-undo.tsx:219
-#: packages/admin/src/components/PortableTextEditor.tsx:5565
+#: packages/admin/src/components/PortableTextEditor.tsx:5580
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:68
 msgid "Undo"
 msgstr "Urungkan"
@@ -16618,7 +16629,7 @@ msgid "Unknown role"
 msgstr "Peran tidak diketahui"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:137
+#: packages/admin/src/locales/server.ts:174
 msgid "visualEditing.unknownUser"
 msgstr "Pengguna tidak diketahui"
 
@@ -16642,7 +16653,7 @@ msgid "Unnamed passkey"
 msgstr "Kunci sandi tanpa nama"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:138
+#: packages/admin/src/locales/server.ts:175
 msgid "visualEditing.unnamedUser"
 msgstr "Pengguna tanpa nama"
 
@@ -16676,7 +16687,7 @@ msgid "Unpublished"
 msgstr "Tidak diterbitkan"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:92
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.unpublishedChanges"
 msgstr "Perubahan belum dipublikasikan"
 
@@ -16689,7 +16700,7 @@ msgid "Unresolved assignment"
 msgstr "Penetapan belum terselesaikan"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:96
+#: packages/admin/src/locales/server.ts:133
 msgid "visualEditing.unsaved"
 msgstr "Belum disimpan"
 
@@ -16727,7 +16738,7 @@ msgstr "Hingga {0}"
 msgid "Untitled"
 msgstr "Tanpa Judul"
 
-#: packages/admin/src/components/ContentEditor.tsx:5381
+#: packages/admin/src/components/ContentEditor.tsx:5396
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Berkas tanpa judul"
@@ -16832,11 +16843,11 @@ msgid "Updating..."
 msgstr "Memperbarui..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:108
+#: packages/admin/src/locales/server.ts:145
 msgid "visualEditing.uploadImage"
 msgstr "Unggah"
 
-#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:845
 msgid "Upload"
 msgstr "Unggah"
 
@@ -16879,18 +16890,18 @@ msgstr "Unggah gagal"
 msgid "Upload files"
 msgstr "Unggah berkas"
 
-#: packages/admin/src/components/MediaLibrary.tsx:747
-#: packages/admin/src/components/MediaLibrary.tsx:1057
-#: packages/admin/src/components/MediaLibrary.tsx:1072
-#: packages/admin/src/components/MediaLibrary.tsx:1096
+#: packages/admin/src/components/MediaLibrary.tsx:761
+#: packages/admin/src/components/MediaLibrary.tsx:1074
+#: packages/admin/src/components/MediaLibrary.tsx:1089
+#: packages/admin/src/components/MediaLibrary.tsx:1113
 msgid "Upload Files"
 msgstr "Unggah Berkas"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1053
+#: packages/admin/src/components/MediaLibrary.tsx:1070
 msgid "Upload files here or move media here from Media Details."
 msgstr "Unggah berkas di sini atau pindahkan media di sini dari Rincian Media."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1069
+#: packages/admin/src/components/MediaLibrary.tsx:1086
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "Unggah gambar, video, dan dokumen agar aset yang dapat digunakan kembali tersimpan di satu tempat."
 
@@ -16898,7 +16909,7 @@ msgstr "Unggah gambar, video, dan dokumen agar aset yang dapat digunakan kembali
 msgid "Upload Media"
 msgstr "Unggah Media"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1093
+#: packages/admin/src/components/MediaLibrary.tsx:1110
 msgid "Upload media to keep reusable assets in one place."
 msgstr "Unggah media agar aset yang dapat digunakan kembali tersimpan di satu tempat."
 
@@ -16915,7 +16926,7 @@ msgid "Upload site packages and check whether they can be imported. Admin includ
 msgstr "Unggah paket situs dan periksa apakah dapat diimpor. Admin menyertakan ini; pilih sebagai ganti Admin untuk memberi agen akses yang lebih sempit."
 
 #. placeholder {0}: activeProviderInfo?.name || t`Library`
-#: packages/admin/src/components/MediaLibrary.tsx:748
+#: packages/admin/src/components/MediaLibrary.tsx:762
 msgid "Upload to {0}"
 msgstr "Unggah ke {0}"
 
@@ -16942,7 +16953,7 @@ msgid "Uploading"
 msgstr "Mengunggah"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:152
 msgid "visualEditing.uploadingFile"
 msgstr "Mengunggah {filename}…"
 
@@ -17108,7 +17119,7 @@ msgstr "Digunakan sebagai gambar Open Graph cadangan saat halaman tidak memiliki
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Digunakan sebagai pengenal. Hanya huruf kecil, angka, dan garis bawah."
 
-#: packages/admin/src/components/ContentEditor.tsx:4466
+#: packages/admin/src/components/ContentEditor.tsx:4481
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "Digunakan sebagai visual utama postingan ini di halaman daftar dan di atas postingan"
 
@@ -17270,7 +17281,7 @@ msgstr "Vertikal"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:99
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
-#: packages/admin/src/components/MediaLibrary.tsx:947
+#: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
 #: packages/admin/src/components/PortableTextEditor.tsx:2568
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
@@ -17298,7 +17309,7 @@ msgstr "Lihat status penyedia surel dan kirimkan surel uji"
 msgid "View live"
 msgstr "Lihat tayangan"
 
-#: packages/admin/src/components/MediaLibrary.tsx:893
+#: packages/admin/src/components/MediaLibrary.tsx:909
 #: packages/admin/src/components/MediaPickerModal.tsx:1285
 msgid "View mode"
 msgstr "Mode tampilan"
@@ -17307,7 +17318,7 @@ msgstr "Mode tampilan"
 msgid "View published"
 msgstr "Lihat terpublikasi"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "View setup"
 msgstr "Lihat penyiapan"
 
@@ -17621,7 +17632,7 @@ msgstr "Lebar"
 msgid "Widths"
 msgstr "Lebar"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "Akan dibersihkan saat disimpan"
 
@@ -17663,13 +17674,13 @@ msgstr "Mengerjakan…"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:661
-#: packages/admin/src/locales/server.ts:129
+#: packages/admin/src/locales/server.ts:166
 msgid "visualEditing.newComment"
 msgstr "Tulis komentar"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:964
-#: packages/admin/src/locales/server.ts:131
+#: packages/admin/src/locales/server.ts:168
 msgid "visualEditing.writeReply"
 msgstr "Tulis balasan"
 
@@ -17773,7 +17784,7 @@ msgstr "Anda tidak dapat mengubah peran Anda sendiri"
 msgid "You do not have permission to edit this asset."
 msgstr "Anda tidak memiliki izin untuk menyunting aset ini."
 
-#: packages/admin/src/components/MediaLibrary.tsx:651
+#: packages/admin/src/components/MediaLibrary.tsx:665
 msgid "You don’t have permission to move this file."
 msgstr "Anda tidak memiliki izin untuk memindahkan berkas ini."
 
@@ -17965,8 +17976,8 @@ msgstr "Suntingan terbaru Anda tidak dapat disimpan"
 msgid "Your LinkedIn profile username"
 msgstr "Nama pengguna profil LinkedIn Anda"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1068
-#: packages/admin/src/components/MediaLibrary.tsx:1092
+#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1109
 msgid "Your media library is empty"
 msgstr "Pustaka media Anda kosong"
 

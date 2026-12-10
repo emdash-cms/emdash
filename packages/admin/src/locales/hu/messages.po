@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# elem)} other {(# elem)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5100
+#: packages/admin/src/components/ContentEditor.tsx:5115
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} / # karakter, legalább {min}} other {{counted} / # karakter, legalább {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5105
+#: packages/admin/src/components/ContentEditor.tsx:5120
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} / # karakter} other {{counted} / # karakter}}"
 
@@ -269,7 +269,7 @@ msgstr "{0, plural, one {# fájl nem lett hozzáadva, mert a feltöltési lista 
 #. placeholder {0}: locationFolders.length
 #. placeholder {0}: visibleFolders.length
 #: packages/admin/src/components/MediaDetailPanel.tsx:1525
-#: packages/admin/src/components/MediaLibrary.tsx:963
+#: packages/admin/src/components/MediaLibrary.tsx:979
 msgid "{0, plural, one {# folder loaded} other {# folders loaded}}"
 msgstr "{0, plural, one {# mappa betöltve} other {# mappa betöltve}}"
 
@@ -374,7 +374,7 @@ msgstr "{0, plural, one {# kapcsolatban vesz részt ez a tartalomtípus} other {
 #. placeholder {1}: state.columns
 #: packages/admin/src/components/editor/TableControls.tsx:190
 #: packages/admin/src/components/editor/TableControls.tsx:223
-#: packages/admin/src/components/PortableTextEditor.tsx:4380
+#: packages/admin/src/components/PortableTextEditor.tsx:4395
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# sor} other {# sor}} × {1, plural, one {# oszlop} other {# oszlop}} kijelölve"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {# videó hozzáadása} other {# videó hozzáadása}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5110
+#: packages/admin/src/components/ContentEditor.tsx:5125
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Legalább # karakter} other {Legalább # karakter}}"
 
@@ -695,7 +695,7 @@ msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# elem} other {# elem}}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:149
+#: packages/admin/src/locales/server.ts:186
 msgid "visualEditing.showMoreReplies"
 msgstr ""
 
@@ -1084,6 +1084,11 @@ msgstr ""
 #: packages/admin/src/components/settings/GeneralSettings.tsx:235
 msgid "{sent, plural, one {Emailed # user} other {Emailed # users}}"
 msgstr "{sent, plural, one {# felhasználónak elküldve e-mailben} other {# felhasználónak elküldve e-mailben}}"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:13
+msgid "adminShell.pageTitle"
+msgstr ""
 
 #: packages/admin/src/locales/emails.ts:71
 msgid "{siteName} has moved to {siteHost}"
@@ -1670,12 +1675,12 @@ msgstr "Szerző hozzáadása"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4842
+#: packages/admin/src/components/PortableTextEditor.tsx:4857
 msgid "Add caption"
 msgstr "Képaláírás hozzáadása"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4393
+#: packages/admin/src/components/PortableTextEditor.tsx:4408
 msgid "Add column after"
 msgstr "Oszlop hozzáadása utána"
 
@@ -1758,9 +1763,9 @@ msgstr "Elem beszúrása alá"
 msgid "Add item to {label}"
 msgstr "Elem hozzáadása ehhez: {label}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4003
-#: packages/admin/src/components/PortableTextEditor.tsx:4835
-#: packages/admin/src/components/PortableTextEditor.tsx:5284
+#: packages/admin/src/components/PortableTextEditor.tsx:4018
+#: packages/admin/src/components/PortableTextEditor.tsx:4850
+#: packages/admin/src/components/PortableTextEditor.tsx:5299
 msgid "Add link"
 msgstr "Link hozzáadása"
 
@@ -1777,8 +1782,8 @@ msgid "Add New"
 msgstr "Új hozzáadása"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:160
-#: packages/admin/src/components/MediaLibrary.tsx:813
-#: packages/admin/src/components/MediaLibrary.tsx:818
+#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:834
 msgid "Add new folder"
 msgstr "Új mappa hozzáadása"
 
@@ -1794,8 +1799,8 @@ msgstr "Adj hozzá egy vagy több gombot, amely hivatkozásként működik"
 msgid "Add Passkey"
 msgstr "Passkey hozzáadása"
 
-#: packages/admin/src/components/ContentEditor.tsx:5014
-#: packages/admin/src/components/ContentEditor.tsx:5014
+#: packages/admin/src/components/ContentEditor.tsx:5029
+#: packages/admin/src/components/ContentEditor.tsx:5029
 msgid "Add reference"
 msgstr "Hivatkozás hozzáadása"
 
@@ -1808,7 +1813,7 @@ msgid "Add row above"
 msgstr "Sor beszúrása fölé"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4386
+#: packages/admin/src/components/PortableTextEditor.tsx:4401
 msgid "Add row below"
 msgstr "Sor beszúrása alá"
 
@@ -2007,25 +2012,25 @@ msgid "Agent-callable MCP tools"
 msgstr "Ágensek által hívható MCP-eszközök"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:181
-#: packages/admin/src/components/PortableTextEditor.tsx:4281
+#: packages/admin/src/components/PortableTextEditor.tsx:4296
 msgid "Align"
 msgstr "Igazítás"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5458
+#: packages/admin/src/components/PortableTextEditor.tsx:5473
 msgid "Align center"
 msgstr "Középre igazítás"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5450
+#: packages/admin/src/components/PortableTextEditor.tsx:5465
 msgid "Align left"
 msgstr "Balra igazítás"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5466
+#: packages/admin/src/components/PortableTextEditor.tsx:5481
 msgid "Align right"
 msgstr "Jobbra igazítás"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:726
-#: packages/admin/src/components/PortableTextEditor.tsx:4816
+#: packages/admin/src/components/PortableTextEditor.tsx:4831
 msgid "Alignment"
 msgstr "Igazítás"
 
@@ -2077,7 +2082,7 @@ msgstr "Összes forrás"
 msgid "All statuses"
 msgstr "Összes állapot"
 
-#: packages/admin/src/components/MediaLibrary.tsx:945
+#: packages/admin/src/components/MediaLibrary.tsx:961
 #: packages/admin/src/components/MediaPickerModal.tsx:408
 #: packages/admin/src/components/Redirects.tsx:736
 msgid "All types"
@@ -2143,16 +2148,16 @@ msgid "Also requested, but not available to your role:"
 msgstr "Szintén kért, de a szerepköröd számára nem elérhető engedélyek:"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:102
+#: packages/admin/src/locales/server.ts:139
 msgid "visualEditing.altText"
 msgstr "Helyettesítő szöveg"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
-#: packages/admin/src/components/MediaLibrary.tsx:1179
-#: packages/admin/src/components/PortableTextEditor.tsx:4747
-#: packages/admin/src/components/PortableTextEditor.tsx:4813
+#: packages/admin/src/components/MediaLibrary.tsx:1196
+#: packages/admin/src/components/PortableTextEditor.tsx:4762
+#: packages/admin/src/components/PortableTextEditor.tsx:4828
 msgid "Alt text"
 msgstr "Alternatív szöveg"
 
@@ -2162,11 +2167,11 @@ msgstr "Alternatív szöveg"
 msgid "Alt Text"
 msgstr "Alternatív szöveg"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1479
+#: packages/admin/src/components/MediaLibrary.tsx:1496
 msgid "Alt text is not applicable to folders"
 msgstr "Mappákhoz nem adható helyettesítő szöveg"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "Alt text set"
 msgstr "Alternatív szöveg beállítva"
 
@@ -2358,7 +2363,7 @@ msgid "Applies to every collection. Sections a collection doesn't use are skippe
 msgstr "Minden gyűjteményre érvényes. A gyűjteményben nem használt szakaszok kimaradnak."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:611
-#: packages/admin/src/components/PortableTextEditor.tsx:5549
+#: packages/admin/src/components/PortableTextEditor.tsx:5564
 msgid "Apply"
 msgstr "Alkalmaz"
 
@@ -2366,8 +2371,8 @@ msgstr "Alkalmaz"
 msgid "Apply changes"
 msgstr "Módosítások alkalmazása"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3977
-#: packages/admin/src/components/PortableTextEditor.tsx:4788
+#: packages/admin/src/components/PortableTextEditor.tsx:3992
+#: packages/admin/src/components/PortableTextEditor.tsx:4803
 msgid "Apply link"
 msgstr "Link alkalmazása"
 
@@ -2472,11 +2477,11 @@ msgstr "Az MCP-n keresztül kapcsolódó asszisztenseknek adminisztrátori jóv�
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5133
+#: packages/admin/src/components/ContentEditor.tsx:5148
 msgid "At least {min}"
 msgstr "Legalább {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5130
+#: packages/admin/src/components/ContentEditor.tsx:5145
 msgid "At most {max}"
 msgstr "Legfeljebb {max}"
 
@@ -2494,7 +2499,7 @@ msgid "Attribution"
 msgstr "Szerzőmegjelölés"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:98
-#: packages/admin/src/components/MediaLibrary.tsx:948
+#: packages/admin/src/components/MediaLibrary.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:412
 msgid "Audio"
 msgstr "Hang"
@@ -2641,7 +2646,7 @@ msgid "Avatar"
 msgstr "Avatár"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:111
+#: packages/admin/src/locales/server.ts:148
 msgid "visualEditing.back"
 msgstr "Vissza"
 
@@ -2682,7 +2687,7 @@ msgstr "Visszatértél a szerkesztéshez."
 msgid "Back to login"
 msgstr "Vissza a bejelentkezéshez"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1060
+#: packages/admin/src/components/MediaLibrary.tsx:1077
 msgid "Back to Main library"
 msgstr "Vissza a fő médiatárhoz"
 
@@ -2743,7 +2748,7 @@ msgstr "Küldés előtt:"
 msgid "Before you continue:"
 msgstr "Mielőtt folytatod:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5127
+#: packages/admin/src/components/ContentEditor.tsx:5142
 msgid "Between {min} and {max}"
 msgstr "{min} és {max} között"
 
@@ -2795,8 +2800,8 @@ msgstr "Akadályok"
 msgid "Blocks"
 msgstr "Blokkok"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3724
-#: packages/admin/src/components/PortableTextEditor.tsx:5318
+#: packages/admin/src/components/PortableTextEditor.tsx:3739
+#: packages/admin/src/components/PortableTextEditor.tsx:5333
 msgid "Bold"
 msgstr "Félkövér"
 
@@ -2861,7 +2866,7 @@ msgstr "A build eredete ellenőrizve"
 
 #: packages/admin/src/components/editor/blockTypes.ts:93
 #: packages/admin/src/components/PortableTextEditor.tsx:551
-#: packages/admin/src/components/PortableTextEditor.tsx:5375
+#: packages/admin/src/components/PortableTextEditor.tsx:5390
 msgid "Bullet List"
 msgstr "Felsorolás"
 
@@ -3001,9 +3006,9 @@ msgstr "Az EmDash nem érhető el"
 #: packages/admin/src/components/MenuEditor.tsx:895
 #: packages/admin/src/components/MenuList.tsx:238
 #: packages/admin/src/components/PortableTextEditor.tsx:1460
-#: packages/admin/src/components/PortableTextEditor.tsx:4759
-#: packages/admin/src/components/PortableTextEditor.tsx:4785
-#: packages/admin/src/components/PortableTextEditor.tsx:5533
+#: packages/admin/src/components/PortableTextEditor.tsx:4774
+#: packages/admin/src/components/PortableTextEditor.tsx:4800
+#: packages/admin/src/components/PortableTextEditor.tsx:5548
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
 #: packages/admin/src/components/Redirects.tsx:307
 #: packages/admin/src/components/RelationDialog.tsx:72
@@ -3116,8 +3121,8 @@ msgstr "Cellák egyesítve"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:57
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:277
-#: packages/admin/src/components/PortableTextEditor.tsx:4285
-#: packages/admin/src/components/PortableTextEditor.tsx:4406
+#: packages/admin/src/components/PortableTextEditor.tsx:4300
+#: packages/admin/src/components/PortableTextEditor.tsx:4421
 msgid "Center"
 msgstr "Közép"
 
@@ -3524,28 +3529,28 @@ msgstr "Befejezettek törlése"
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
 #: packages/admin/src/components/ContentList.tsx:1183
-#: packages/admin/src/components/MediaLibrary.tsx:1045
+#: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
 #: packages/admin/src/routes/bylines.tsx:472
 msgid "Clear filters"
 msgstr "Szűrők törlése"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4295
+#: packages/admin/src/components/PortableTextEditor.tsx:4310
 msgid "Clear formatting"
 msgstr "Formázás törlése"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1045
-#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1062
+#: packages/admin/src/components/MediaLibrary.tsx:1102
 #: packages/admin/src/components/TaxonomyManager.tsx:1349
 msgid "Clear search"
 msgstr "Keresés törlése"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "Tárolt érték törlése"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "{fieldKey} tárolt értékének törlése"
 
@@ -3582,7 +3587,7 @@ msgid "Click to copy"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:134
+#: packages/admin/src/locales/server.ts:171
 msgid "visualEditing.close"
 msgstr ""
 
@@ -3645,7 +3650,7 @@ msgstr "Kód"
 
 #: packages/admin/src/components/editor/blockTypes.ts:117
 #: packages/admin/src/components/PortableTextEditor.tsx:581
-#: packages/admin/src/components/PortableTextEditor.tsx:5417
+#: packages/admin/src/components/PortableTextEditor.tsx:5432
 msgid "Code Block"
 msgstr "Kódblokk"
 
@@ -3709,7 +3714,7 @@ msgid "Collections created:"
 msgstr "Létrehozott gyűjtemények:"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4391
+#: packages/admin/src/components/PortableTextEditor.tsx:4406
 msgid "Column added after"
 msgstr "Oszlop beszúrva utána"
 
@@ -3748,7 +3753,7 @@ msgid "Comma-separated keywords for search."
 msgstr "Vesszővel elválasztott keresési kulcsszavak."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:130
+#: packages/admin/src/locales/server.ts:167
 msgid "visualEditing.comment"
 msgstr ""
 
@@ -3762,8 +3767,8 @@ msgstr "Hozzászólás"
 #: packages/admin/src/components/editorial/MarginComments.tsx:660
 #: packages/admin/src/components/editorial/MarginComments.tsx:662
 #: packages/admin/src/components/editorial/MarginComments.tsx:1155
-#: packages/admin/src/components/PortableTextEditor.tsx:3954
-#: packages/admin/src/components/PortableTextEditor.tsx:4016
+#: packages/admin/src/components/PortableTextEditor.tsx:3969
+#: packages/admin/src/components/PortableTextEditor.tsx:4031
 msgctxt "editorial comment"
 msgid "Comment"
 msgstr ""
@@ -3773,7 +3778,7 @@ msgid "Comment actions"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:135
+#: packages/admin/src/locales/server.ts:172
 msgid "visualEditing.commentDeleted"
 msgstr ""
 
@@ -3796,7 +3801,7 @@ msgid "Comment not saved"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:117
+#: packages/admin/src/locales/server.ts:154
 msgid "visualEditing.commentOnField"
 msgstr ""
 
@@ -3806,7 +3811,7 @@ msgid "Comment on {label}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:153
+#: packages/admin/src/locales/server.ts:190
 msgid "visualEditing.commentOnSelection"
 msgstr ""
 
@@ -3815,7 +3820,7 @@ msgid "Comment on the whole field instead."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:116
+#: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.commentOnEntry"
 msgstr ""
 
@@ -3852,22 +3857,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "A bejelentkezett CMS-felhasználók hozzászólásai automatikusan jóváhagyásra kerülnek"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:164
 msgid "visualEditing.commentsOnField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:122
+#: packages/admin/src/locales/server.ts:159
 msgid "visualEditing.commentsOnFieldCount"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:163
 msgid "visualEditing.commentsOnEntry"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:118
+#: packages/admin/src/locales/server.ts:155
 msgid "visualEditing.commentsOnEntryCount"
 msgstr ""
 
@@ -4093,7 +4098,7 @@ msgid "Continue Import"
 msgstr "Import folytatása"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:203
-#: packages/admin/src/components/PortableTextEditor.tsx:5392
+#: packages/admin/src/components/PortableTextEditor.tsx:5407
 msgid "Continue numbering"
 msgstr "Számozás folytatása"
 
@@ -4212,7 +4217,7 @@ msgstr "Nem sikerült automatikusan másolni. Jelöld ki a fenti URL-t, és más
 msgid "Could not create {singularLower}"
 msgstr "Nem sikerült létrehozni: {singularLower}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3510
+#: packages/admin/src/components/PortableTextEditor.tsx:3525
 msgid "Could not insert section"
 msgstr "Nem sikerült beszúrni a szakaszt"
 
@@ -4284,7 +4289,7 @@ msgstr "Nem sikerült felismerni a WordPresst"
 msgid "Couldn’t join. Try again."
 msgstr "Nem sikerült csatlakozni. Próbáld újra."
 
-#: packages/admin/src/components/ContentEditor.tsx:4991
+#: packages/admin/src/components/ContentEditor.tsx:5006
 msgid "Couldn't load all references."
 msgstr "Nem sikerült betölteni az összes hivatkozást."
 
@@ -4297,7 +4302,7 @@ msgid "Couldn't load byline fields."
 msgstr "Nem sikerült betölteni a szerző mezőit."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:141
+#: packages/admin/src/locales/server.ts:178
 msgid "visualEditing.commentsLoadFailedReload"
 msgstr ""
 
@@ -4349,7 +4354,7 @@ msgstr "Nem sikerült betölteni az oldalsávokat"
 msgid "Couldn't map \"{draft}\" to a MIME type. Type the MIME directly."
 msgstr "Nem sikerült \"{draft}\" értéket MIME-típushoz rendelni. Add meg közvetlenül a MIME-típust."
 
-#: packages/admin/src/components/MediaLibrary.tsx:643
+#: packages/admin/src/components/MediaLibrary.tsx:657
 msgid "Couldn’t move file"
 msgstr "Nem sikerült áthelyezni a fájlt"
 
@@ -4362,7 +4367,7 @@ msgid "Couldn't save your sidebars"
 msgstr "Nem sikerült menteni az oldalsávokat"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:145
+#: packages/admin/src/locales/server.ts:182
 msgid "visualEditing.commentActionFailed"
 msgstr ""
 
@@ -4671,7 +4676,7 @@ msgid "Crop selection. Use the Arrow keys to move it."
 msgstr "Vágási kijelölés. A nyílbillentyűkkel mozgathatod."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:773
-#: packages/admin/src/components/MediaLibrary.tsx:1314
+#: packages/admin/src/components/MediaLibrary.tsx:1331
 msgid "Cropped copy created."
 msgstr "Vágott másolat létrehozva."
 
@@ -4708,7 +4713,7 @@ msgstr "Aktuális cella"
 msgid "Current version"
 msgstr "Jelenlegi verzió"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "Jelenleg beállítva – a cseréhez adj meg új értéket"
 
@@ -4999,7 +5004,7 @@ msgstr "Mappa törlése"
 msgid "Delete gallery"
 msgstr "Galéria törlése"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4854
+#: packages/admin/src/components/PortableTextEditor.tsx:4869
 msgid "Delete image"
 msgstr "Kép törlése"
 
@@ -5095,7 +5100,7 @@ msgid "Deleted {name}"
 msgstr "Törölve: {name}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:136
+#: packages/admin/src/locales/server.ts:173
 msgid "visualEditing.deletedUser"
 msgstr ""
 
@@ -5180,12 +5185,12 @@ msgid "Descending"
 msgstr "Csökkenő"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:103
+#: packages/admin/src/locales/server.ts:140
 msgid "visualEditing.altTextPlaceholder"
 msgstr "Írd le a képet"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:523
-#: packages/admin/src/components/PortableTextEditor.tsx:4748
+#: packages/admin/src/components/PortableTextEditor.tsx:4763
 msgid "Describe the image"
 msgstr "Írd le a képet"
 
@@ -5365,11 +5370,11 @@ msgstr "Importálási javaslat elvetése"
 msgid "Dismiss save error"
 msgstr "Mentési hibaüzenet bezárása"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3531
+#: packages/admin/src/components/PortableTextEditor.tsx:3546
 msgid "Dismiss section error"
 msgstr "Szakaszhiba bezárása"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3498
+#: packages/admin/src/components/PortableTextEditor.tsx:3513
 msgid "Dismiss table paste error"
 msgstr "Táblázatbeillesztési hiba bezárása"
 
@@ -5424,7 +5429,7 @@ msgid "Document"
 msgstr "Dokumentum"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:95
-#: packages/admin/src/components/MediaLibrary.tsx:949
+#: packages/admin/src/components/MediaLibrary.tsx:965
 #: packages/admin/src/components/MediaPickerModal.tsx:413
 msgid "Documents"
 msgstr "Dokumentumok"
@@ -5533,7 +5538,7 @@ msgid "Downloading the package"
 msgstr "Csomag letöltése"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:90
+#: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.draft"
 msgstr "Vázlat"
 
@@ -5612,7 +5617,7 @@ msgstr "Húzz ide egy képet, vagy <0>tallózz</0>"
 msgid "Drop an image here or browse for {label}"
 msgstr "Húzz ide egy képet, vagy tallózz ehhez: {label}"
 
-#: packages/admin/src/components/MediaLibrary.tsx:788
+#: packages/admin/src/components/MediaLibrary.tsx:804
 msgid "Drop files to upload"
 msgstr "Húzd ide a feltöltendő fájlokat"
 
@@ -5763,7 +5768,7 @@ msgstr "Szerző mezőjének szerkesztése"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4842
+#: packages/admin/src/components/PortableTextEditor.tsx:4857
 msgid "Edit caption"
 msgstr "Képaláírás szerkesztése"
 
@@ -5797,8 +5802,8 @@ msgid "Edit folder"
 msgstr "Mappa szerkesztése"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:1395
-#: packages/admin/src/components/MediaLibrary.tsx:1461
+#: packages/admin/src/components/MediaLibrary.tsx:1412
+#: packages/admin/src/components/MediaLibrary.tsx:1478
 msgid "Edit folder {0}"
 msgstr "{0} mappa szerkesztése"
 
@@ -5812,10 +5817,10 @@ msgstr "Kép szerkesztése"
 msgid "Edit image {0}"
 msgstr "{0} kép szerkesztése"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4003
-#: packages/admin/src/components/PortableTextEditor.tsx:4126
-#: packages/admin/src/components/PortableTextEditor.tsx:4835
-#: packages/admin/src/components/PortableTextEditor.tsx:5283
+#: packages/admin/src/components/PortableTextEditor.tsx:4018
+#: packages/admin/src/components/PortableTextEditor.tsx:4141
+#: packages/admin/src/components/PortableTextEditor.tsx:4850
+#: packages/admin/src/components/PortableTextEditor.tsx:5298
 msgid "Edit link"
 msgstr "Link szerkesztése"
 
@@ -5841,7 +5846,7 @@ msgid "Edit menu items"
 msgstr "Menüelemek szerkesztése"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:87
+#: packages/admin/src/locales/server.ts:124
 msgid "visualEditing.editMode"
 msgstr "Szerkesztési mód"
 
@@ -5933,7 +5938,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "A szerkesztés ezen a weboldalon az importálás befejezéséig szünetel."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:78
+#: packages/admin/src/locales/server.ts:115
 msgid "visualEditing.sessionExpired"
 msgstr "A szerkesztési munkamenet lejárt. A folytatáshoz frissítsd az oldalt."
 
@@ -6315,7 +6320,7 @@ msgid "Enter a valid time"
 msgstr "Adj meg érvényes időpontot"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5181
+#: packages/admin/src/components/ContentEditor.tsx:5196
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Adj meg érvényes URL-t (pl. https://example.com)"
 
@@ -6352,7 +6357,7 @@ msgstr "E-mail megadása"
 msgid "Enter name"
 msgstr "Név megadása"
 
-#: packages/admin/src/components/ContentEditor.tsx:4332
+#: packages/admin/src/components/ContentEditor.tsx:4345
 msgid "Enter plain text..."
 msgstr ""
 
@@ -6360,7 +6365,7 @@ msgstr ""
 msgid "Enter SMTP password"
 msgstr "Add meg az SMTP-jelszót"
 
-#: packages/admin/src/components/ContentEditor.tsx:4111
+#: packages/admin/src/components/ContentEditor.tsx:4124
 msgid "Enter text..."
 msgstr ""
 
@@ -7307,7 +7312,7 @@ msgid "Failed to load imports"
 msgstr "Nem sikerült betölteni az importálásokat"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:151
 msgid "visualEditing.mediaLoadFailed"
 msgstr "Nem sikerült betölteni a médiát"
 
@@ -7803,7 +7808,7 @@ msgstr "Fájl a médiatárból"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1444
 #: packages/admin/src/components/MediaDetailPanel.tsx:1449
-#: packages/admin/src/components/MediaLibrary.tsx:1171
+#: packages/admin/src/components/MediaLibrary.tsx:1188
 msgid "Filename"
 msgstr "Fájlnév"
 
@@ -7873,7 +7878,7 @@ msgstr "Szűrés forrás szerint"
 msgid "Filter by status"
 msgstr "Szűrés állapot szerint"
 
-#: packages/admin/src/components/MediaLibrary.tsx:951
+#: packages/admin/src/components/MediaLibrary.tsx:967
 #: packages/admin/src/components/MediaPickerModal.tsx:1346
 #: packages/admin/src/components/Redirects.tsx:737
 msgid "Filter by type"
@@ -7970,14 +7975,14 @@ msgstr "Mappa sikeresen szerkesztve"
 msgid "Folder unavailable"
 msgstr "A mappa nem érhető el"
 
-#: packages/admin/src/components/MediaLibrary.tsx:978
+#: packages/admin/src/components/MediaLibrary.tsx:994
 #: packages/admin/src/components/MediaPickerModal.tsx:1387
 msgid "Folders"
 msgstr "Mappák"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1552
-#: packages/admin/src/components/MediaLibrary.tsx:988
-#: packages/admin/src/components/MediaLibrary.tsx:1491
+#: packages/admin/src/components/MediaLibrary.tsx:1004
+#: packages/admin/src/components/MediaLibrary.tsx:1508
 #: packages/admin/src/components/MediaPickerModal.tsx:1392
 msgid "Folders could not be loaded."
 msgstr "Nem sikerült betölteni a mappákat."
@@ -7994,7 +7999,7 @@ msgstr "A vázlatokat és minden tartalmat tartalmazó teljes importhoz exportá
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "A lehető legjobb importáláshoz telepítsd az <0>EmDash Exporter</0> plugint a WordPress-weboldaladra."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3940
+#: packages/admin/src/components/PortableTextEditor.tsx:3955
 msgid "Format selection"
 msgstr "Kijelölés formázása"
 
@@ -8139,7 +8144,7 @@ msgstr "Google ellenőrzés"
 msgid "GraphQL"
 msgstr "GraphQL"
 
-#: packages/admin/src/components/MediaLibrary.tsx:906
+#: packages/admin/src/components/MediaLibrary.tsx:922
 #: packages/admin/src/components/MediaPickerModal.tsx:1302
 msgid "Grid view"
 msgstr "Rácsnézet"
@@ -8301,7 +8306,7 @@ msgid "Hide token"
 msgstr "Token elrejtése"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:89
+#: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.hideToolbar"
 msgstr "Eszköztár elrejtése"
 
@@ -8322,7 +8327,7 @@ msgstr "Átirányítások"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Bejegyzés zárolása szerkesztés közben, más szerkesztők írásának tiltásával"
 
-#: packages/admin/src/components/ContentEditor.tsx:4565
+#: packages/admin/src/components/ContentEditor.tsx:4580
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Bejegyzésazonosítót tárol. Bejegyzések kiválasztásához állíts be célgyűjteményt a Tartalomtípusok menüben."
 
@@ -8468,7 +8473,7 @@ msgid "Iframe block options"
 msgstr "Iframe-blokk beállításai"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:100
+#: packages/admin/src/locales/server.ts:137
 msgid "visualEditing.image"
 msgstr "Kép"
 
@@ -8497,7 +8502,7 @@ msgstr "{0}. kép"
 msgid "Image actions"
 msgstr "Képműveletek"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4713
+#: packages/admin/src/components/PortableTextEditor.tsx:4728
 msgid "Image controls"
 msgstr "Képvezérlők"
 
@@ -8505,7 +8510,7 @@ msgstr "Képvezérlők"
 msgid "Image from media library"
 msgstr "Kép a médiatárból"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5281
+#: packages/admin/src/components/PortableTextEditor.tsx:5296
 msgid "Image link"
 msgstr "Kép hivatkozása"
 
@@ -8527,7 +8532,7 @@ msgid "Image replaced."
 msgstr "Kép lecserélve."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:392
-#: packages/admin/src/components/PortableTextEditor.tsx:4847
+#: packages/admin/src/components/PortableTextEditor.tsx:4862
 msgid "Image settings"
 msgstr "Képbeállítások"
 
@@ -8551,7 +8556,7 @@ msgstr "Kép URL"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:93
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:256
-#: packages/admin/src/components/MediaLibrary.tsx:946
+#: packages/admin/src/components/MediaLibrary.tsx:962
 #: packages/admin/src/components/MediaPickerModal.tsx:410
 msgid "Images"
 msgstr "Képek"
@@ -8734,7 +8739,7 @@ msgstr "Nem kompatibilis"
 msgid "Increase column width"
 msgstr "Oszlopszélesség növelése"
 
-#: packages/admin/src/components/MediaLibrary.tsx:847
+#: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
 msgstr "A meglévő tartalom indexelése és a Felhasználási helyek találatainak naprakészen tartása."
 
@@ -8759,8 +8764,8 @@ msgstr "Oldalba illesztve"
 msgid "Inline blocks use your site's styles. Your site removes scripts, style tags and style attributes, and empties iframes other than YouTube and Vimeo."
 msgstr "Az oldalba illesztett blokkok a weboldal stílusait használják. A weboldal eltávolítja a szkripteket, a style címkéket és attribútumokat, valamint kiüríti a YouTube-on és Vimeón kívüli iframe-eket."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3728
-#: packages/admin/src/components/PortableTextEditor.tsx:5350
+#: packages/admin/src/components/PortableTextEditor.tsx:3743
+#: packages/admin/src/components/PortableTextEditor.tsx:5365
 msgid "Inline Code"
 msgstr "Soron belüli kód"
 
@@ -8805,8 +8810,8 @@ msgstr "Képgaléria beszúrása"
 msgid "Insert block"
 msgstr "Blokk beszúrása"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5297
-#: packages/admin/src/components/PortableTextEditor.tsx:5307
+#: packages/admin/src/components/PortableTextEditor.tsx:5312
+#: packages/admin/src/components/PortableTextEditor.tsx:5322
 msgid "Insert block after current block"
 msgstr "Blokk beszúrása az aktuális blokk után"
 
@@ -8814,12 +8819,12 @@ msgstr "Blokk beszúrása az aktuális blokk után"
 msgid "Insert block below"
 msgstr "Blokk beszúrása alá"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5431
+#: packages/admin/src/components/PortableTextEditor.tsx:5446
 msgid "Insert HTML"
 msgstr "HTML beszúrása"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3634
-#: packages/admin/src/components/PortableTextEditor.tsx:5424
+#: packages/admin/src/components/PortableTextEditor.tsx:3649
+#: packages/admin/src/components/PortableTextEditor.tsx:5439
 msgid "Insert image"
 msgstr "Kép beszúrása"
 
@@ -8848,7 +8853,7 @@ msgstr "Szakasz beszúrása"
 msgid "Insert table"
 msgstr "Táblázat beszúrása"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3648
+#: packages/admin/src/components/PortableTextEditor.tsx:3663
 msgid "Insert video"
 msgstr "Videó beszúrása"
 
@@ -8910,7 +8915,7 @@ msgstr "ÉRVÉNYTELEN FELHASZNÁLÓNÉV"
 msgid "Invalid invite link"
 msgstr "Érvénytelen meghívólink"
 
-#: packages/admin/src/components/ContentEditor.tsx:5274
+#: packages/admin/src/components/ContentEditor.tsx:5289
 msgid "Invalid JSON"
 msgstr "Érvénytelen JSON"
 
@@ -8988,8 +8993,8 @@ msgstr "Máshol indították el, ezért a terve már nem módosítható. A folya
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr "A bejegyzés csak olvasható. Ha a Kukában van, onnan visszaállíthatod."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3725
-#: packages/admin/src/components/PortableTextEditor.tsx:5326
+#: packages/admin/src/components/PortableTextEditor.tsx:3740
+#: packages/admin/src/components/PortableTextEditor.tsx:5341
 msgid "Italic"
 msgstr "Dőlt"
 
@@ -9256,15 +9261,15 @@ msgstr "Kilépsz mentés nélkül?"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:56
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:276
-#: packages/admin/src/components/PortableTextEditor.tsx:4284
-#: packages/admin/src/components/PortableTextEditor.tsx:4405
+#: packages/admin/src/components/PortableTextEditor.tsx:4299
+#: packages/admin/src/components/PortableTextEditor.tsx:4420
 msgid "Left"
 msgstr "Bal"
 
-#: packages/admin/src/components/MediaLibrary.tsx:335
-#: packages/admin/src/components/MediaLibrary.tsx:453
-#: packages/admin/src/components/MediaLibrary.tsx:748
-#: packages/admin/src/components/MediaLibrary.tsx:1280
+#: packages/admin/src/components/MediaLibrary.tsx:349
+#: packages/admin/src/components/MediaLibrary.tsx:467
+#: packages/admin/src/components/MediaLibrary.tsx:762
+#: packages/admin/src/components/MediaLibrary.tsx:1297
 #: packages/admin/src/components/MediaPickerModal.tsx:385
 #: packages/admin/src/components/MediaPickerModal.tsx:402
 msgid "Library"
@@ -9279,7 +9284,7 @@ msgid "Limit"
 msgstr "Korlát"
 
 #: packages/admin/src/components/BlocksField.tsx:2345
-#: packages/admin/src/components/PortableTextEditor.tsx:5510
+#: packages/admin/src/components/PortableTextEditor.tsx:5525
 msgid "Link"
 msgstr "Hivatkozás"
 
@@ -9287,7 +9292,7 @@ msgstr "Hivatkozás"
 msgid "Link expired"
 msgstr "A link lejárt"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4104
+#: packages/admin/src/components/PortableTextEditor.tsx:4119
 msgid "Link options"
 msgstr "Hivatkozás beállításai"
 
@@ -9383,7 +9388,7 @@ msgstr "Lista"
 msgid "List each option only once."
 msgstr "Minden lehetőséget csak egyszer adj meg."
 
-#: packages/admin/src/components/MediaLibrary.tsx:915
+#: packages/admin/src/components/MediaLibrary.tsx:931
 #: packages/admin/src/components/MediaPickerModal.tsx:1312
 msgid "List view"
 msgstr "Listanézet"
@@ -9417,14 +9422,14 @@ msgstr "Továbbiak betöltése"
 
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:1016
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
 msgstr "Továbbiak betöltése"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1571
-#: packages/admin/src/components/MediaLibrary.tsx:1017
-#: packages/admin/src/components/MediaLibrary.tsx:1213
+#: packages/admin/src/components/MediaLibrary.tsx:1033
+#: packages/admin/src/components/MediaLibrary.tsx:1230
 #: packages/admin/src/components/MediaPickerModal.tsx:1431
 msgid "Load more folders"
 msgstr "További mappák betöltése"
@@ -9442,6 +9447,11 @@ msgstr "Betöltés"
 #: packages/admin/src/components/BulkTagDialog.tsx:361
 msgid "Loading {pluralLower}…"
 msgstr "{pluralLower} betöltése…"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:14
+msgid "adminShell.loading"
+msgstr ""
 
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:59
 msgid "Loading approval requests…"
@@ -9474,7 +9484,7 @@ msgstr "Konfiguráció betöltése..."
 msgid "Loading content..."
 msgstr "Tartalom betöltése..."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3461
+#: packages/admin/src/components/PortableTextEditor.tsx:3476
 msgid "Loading editor..."
 msgstr "Szerkesztő betöltése..."
 
@@ -9482,7 +9492,7 @@ msgstr "Szerkesztő betöltése..."
 msgid "Loading exports…"
 msgstr "Exportálások betöltése…"
 
-#: packages/admin/src/components/MediaLibrary.tsx:962
+#: packages/admin/src/components/MediaLibrary.tsx:978
 msgid "Loading folders"
 msgstr "Mappák betöltése"
 
@@ -9494,6 +9504,7 @@ msgstr "Mappák betöltése..."
 msgid "Loading imports…"
 msgstr "Importálások betöltése…"
 
+#: packages/admin/src/components/MediaLibrary.tsx:1048
 #: packages/admin/src/components/MediaPickerModal.tsx:1448
 msgid "Loading media"
 msgstr "Média betöltése"
@@ -9510,7 +9521,7 @@ msgstr "Menü betöltése..."
 msgid "Loading menus..."
 msgstr "Menük betöltése..."
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:380
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:435
 msgid "Loading plugin panel"
 msgstr "Pluginpanel betöltése"
 
@@ -9522,7 +9533,7 @@ msgstr "Pluginek betöltése..."
 msgid "Loading redirects..."
 msgstr "Átirányítások betöltése..."
 
-#: packages/admin/src/components/ContentEditor.tsx:4999
+#: packages/admin/src/components/ContentEditor.tsx:5014
 msgid "Loading references..."
 msgstr "Hivatkozások betöltése..."
 
@@ -9573,7 +9584,7 @@ msgstr "Widgetek betöltése..."
 #: packages/admin/src/components/MediaDetailPanel.tsx:623
 #: packages/admin/src/components/MediaDetailPanel.tsx:625
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/MediaUsedIn.tsx:245
 #: packages/admin/src/components/PortableTextEditor.tsx:1973
 #: packages/admin/src/components/Redirects.tsx:880
@@ -9595,7 +9606,7 @@ msgid "Loading..."
 msgstr "Betöltés..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:112
+#: packages/admin/src/locales/server.ts:149
 msgid "visualEditing.loading"
 msgstr "Betöltés…"
 
@@ -9865,12 +9876,12 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "A mappában lévő média visszakerül a fő médiatárba. Egyetlen fájl sem törlődik."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:110
+#: packages/admin/src/locales/server.ts:147
 msgid "visualEditing.mediaLibrary"
 msgstr "Médiatár"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:167
-#: packages/admin/src/components/MediaLibrary.tsx:804
+#: packages/admin/src/components/MediaLibrary.tsx:820
 msgid "Media Library"
 msgstr "Médiatár"
 
@@ -9878,7 +9889,7 @@ msgstr "Médiatár"
 msgid "Media links were made relative"
 msgstr "A médiahivatkozások relatívvá alakítva"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1266
+#: packages/admin/src/components/MediaLibrary.tsx:1283
 #: packages/admin/src/components/MediaPickerModal.tsx:1609
 msgid "Media pagination"
 msgstr "Média lapozása"
@@ -9901,7 +9912,7 @@ msgstr "Médiahasználat"
 msgid "Media usage tracking"
 msgstr "Médiahasználat követése"
 
-#: packages/admin/src/components/MediaLibrary.tsx:844
+#: packages/admin/src/components/MediaLibrary.tsx:860
 msgid "Media usage tracking is indexing existing content"
 msgstr "A médiahasználat követése a meglévő tartalmat indexeli"
 
@@ -9913,11 +9924,11 @@ msgstr "A médiahasználat követése ki van kapcsolva"
 msgid "Media usage tracking is ready"
 msgstr "A médiahasználat követése készen áll"
 
-#: packages/admin/src/components/MediaLibrary.tsx:845
+#: packages/admin/src/components/MediaLibrary.tsx:861
 msgid "Media usage tracking is setting up"
 msgstr "A médiahasználat követésének beállítása folyamatban"
 
-#: packages/admin/src/components/MediaLibrary.tsx:842
+#: packages/admin/src/components/MediaLibrary.tsx:858
 msgid "Media usage tracking needs attention"
 msgstr "A médiahasználat követése beavatkozást igényel"
 
@@ -10100,7 +10111,7 @@ msgstr ""
 msgid "More actions for {0}"
 msgstr "További műveletek: {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4251
+#: packages/admin/src/components/PortableTextEditor.tsx:4266
 msgid "More formatting"
 msgstr "További formázás"
 
@@ -10144,7 +10155,7 @@ msgstr "Áthelyezed a kukába ezt: \"{title}\"? Később visszaállíthatod."
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4966
+#: packages/admin/src/components/ContentEditor.tsx:4981
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "{0} mozgatása lefelé"
@@ -10161,7 +10172,7 @@ msgstr "{0} mozgatása későbbre"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4955
+#: packages/admin/src/components/ContentEditor.tsx:4970
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "{0} mozgatása felfelé"
@@ -10296,7 +10307,7 @@ msgid "Moved an image"
 msgstr "Kép áthelyezve"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:636
+#: packages/admin/src/components/MediaLibrary.tsx:650
 msgid "Moved to {0}"
 msgstr "Áthelyezve ide: {0}"
 
@@ -10459,7 +10470,7 @@ msgstr ""
 msgid "New field"
 msgstr "Új mező"
 
-#: packages/admin/src/components/MediaLibrary.tsx:817
+#: packages/admin/src/components/MediaLibrary.tsx:833
 msgid "New folder"
 msgstr "Új mappa"
 
@@ -10580,7 +10591,7 @@ msgstr "Nincs találat erre: {label}."
 msgid "No 404 errors recorded yet."
 msgstr "Nincsenek 404-es hibák."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "No alt text"
 msgstr "Nincs alternatív szöveg"
 
@@ -10668,7 +10679,7 @@ msgstr "Még nincsenek tartalomtípusok."
 msgid "No custom fields yet"
 msgstr "Még nincsenek egyedi mezők"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4809
+#: packages/admin/src/components/PortableTextEditor.tsx:4824
 msgid "No description yet"
 msgstr "Még nincs leírás"
 
@@ -10747,12 +10758,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "Ebben a kódban nincs iframe. Szkriptet futtató beágyazáshoz használj HTML-blokkot."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:101
+#: packages/admin/src/locales/server.ts:138
 msgid "visualEditing.noImageSelected"
 msgstr "Nincs kiválasztott kép"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:150
 msgid "visualEditing.noImagesFound"
 msgstr "Nem találhatók képek"
 
@@ -10812,8 +10823,8 @@ msgstr "Nincs megfelelő szerző."
 msgid "No matching content found."
 msgstr "Nem található megfelelő tartalom."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1037
-#: packages/admin/src/components/MediaLibrary.tsx:1081
+#: packages/admin/src/components/MediaLibrary.tsx:1054
+#: packages/admin/src/components/MediaLibrary.tsx:1098
 msgid "No matching media"
 msgstr "Nincs megfelelő média"
 
@@ -10834,11 +10845,11 @@ msgstr "Nincs megfelelő időzóna"
 msgid "No maximum"
 msgstr "Nincs maximum"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1104
+#: packages/admin/src/components/MediaLibrary.tsx:1121
 msgid "No media available from this provider."
 msgstr "Ettől a szolgáltatótól nincs elérhető média."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1103
+#: packages/admin/src/components/MediaLibrary.tsx:1120
 #: packages/admin/src/components/MediaPickerModal.tsx:1469
 msgid "No media found"
 msgstr "Nem található média"
@@ -10861,7 +10872,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "Nincs moderálás (minden automatikusan jóváhagyva)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
+#: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.noOpenComments"
 msgstr ""
 
@@ -10913,7 +10924,7 @@ msgstr "Nincs a szűrőknek megfelelő átirányítás"
 msgid "No redirects yet"
 msgstr "Még nincsenek átirányítások"
 
-#: packages/admin/src/components/ContentEditor.tsx:4909
+#: packages/admin/src/components/ContentEditor.tsx:4924
 msgid "No references selected."
 msgstr "Nincs kiválasztott hivatkozás."
 
@@ -10941,7 +10952,7 @@ msgid "No results for \"{debouncedQuery}\". Try a different search term."
 msgstr "Nincs találat erre: \"{debouncedQuery}\". Próbálj másik keresőkifejezést."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:490
-#: packages/admin/src/components/Settings.tsx:179
+#: packages/admin/src/components/Settings.tsx:183
 msgid "No results found"
 msgstr "Nem található találat"
 
@@ -10999,7 +11010,7 @@ msgid "Non-guest"
 msgstr "Nem vendég"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:275
-#: packages/admin/src/components/PortableTextEditor.tsx:4404
+#: packages/admin/src/components/PortableTextEditor.tsx:4419
 msgid "None"
 msgstr "Nincs"
 
@@ -11039,7 +11050,7 @@ msgid "Not saved yet"
 msgstr "Még nincs mentve"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Nincs beállítva"
@@ -11089,7 +11100,7 @@ msgstr "Listanézetben oldalanként megjelenő bejegyzések száma"
 
 #: packages/admin/src/components/editor/blockTypes.ts:101
 #: packages/admin/src/components/PortableTextEditor.tsx:561
-#: packages/admin/src/components/PortableTextEditor.tsx:5383
+#: packages/admin/src/components/PortableTextEditor.tsx:5398
 msgid "Numbered List"
 msgstr "Számozott lista"
 
@@ -11120,12 +11131,12 @@ msgid "On"
 msgstr "Be"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:139
+#: packages/admin/src/locales/server.ts:176
 msgid "visualEditing.onField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:140
+#: packages/admin/src/locales/server.ts:177
 msgid "visualEditing.onBlock"
 msgstr ""
 
@@ -11184,19 +11195,19 @@ msgid "Open"
 msgstr "Megnyitás"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4944
+#: packages/admin/src/components/ContentEditor.tsx:4959
 msgid "Open {0} in a new tab"
 msgstr "{0} megnyitása új lapon"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
-#: packages/admin/src/components/MediaLibrary.tsx:1379
-#: packages/admin/src/components/MediaLibrary.tsx:1448
+#: packages/admin/src/components/MediaLibrary.tsx:1396
+#: packages/admin/src/components/MediaLibrary.tsx:1465
 msgid "Open folder {0}"
 msgstr "{0} mappa megnyitása"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:88
+#: packages/admin/src/locales/server.ts:125
 msgid "visualEditing.openInAdmin"
 msgstr "Megnyitás az adminfelületen"
 
@@ -11220,7 +11231,7 @@ msgstr "Megnyitás új lapon"
 msgid "Open read-only"
 msgstr "Megnyitás csak olvasásra"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "Open setup"
 msgstr "Beállítás megnyitása"
 
@@ -11786,8 +11797,8 @@ msgstr "A plugin nem található. Lehet, hogy a kiadó vagy a slug hibás."
 msgid "Plugin pages"
 msgstr "Pluginoldalak"
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:256
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:393
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:281
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:452
 #: packages/admin/src/lib/content-editor-panels.tsx:310
 msgid "Plugin panel unavailable."
 msgstr "A plugin panelje nem érhető el."
@@ -11943,7 +11954,7 @@ msgstr "Kép megfogásához nyomj Szóközt. A nyílbillentyűkkel mozgasd, majd
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:37
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:42
 #: packages/admin/src/components/MediaDetailPanel.tsx:1678
-#: packages/admin/src/components/MediaLibrary.tsx:1169
+#: packages/admin/src/components/MediaLibrary.tsx:1186
 msgid "Preview"
 msgstr "Előnézet"
 
@@ -12048,7 +12059,7 @@ msgid "Publication date"
 msgstr "Publikálás dátuma"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:76
+#: packages/admin/src/locales/server.ts:113
 msgid "visualEditing.publish"
 msgstr "Publikálás"
 
@@ -12070,7 +12081,7 @@ msgid "Publish changes?"
 msgstr "Publikálod a módosításokat?"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:83
+#: packages/admin/src/locales/server.ts:120
 msgid "visualEditing.publishFailed"
 msgstr "A publikálás sikertelen. Ellenőrizd a jogosultságaidat, és próbáld újra."
 
@@ -12088,7 +12099,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Tartalom publikálása, közzétételének visszavonása, ütemezése és ütemezésének törlése"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.published"
 msgstr "Publikálva"
 
@@ -12151,7 +12162,7 @@ msgid "Publishing summary"
 msgstr "Publikálási összesítő"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:77
+#: packages/admin/src/locales/server.ts:114
 msgid "visualEditing.publishing"
 msgstr "Publikálás…"
 
@@ -12178,7 +12189,7 @@ msgstr "A gyors létrehozás erről a mezőről és gyűjteményről nevezi el a
 #: packages/admin/src/components/editor/blockTypes.ts:109
 #: packages/admin/src/components/PortableTextEditor.tsx:571
 #: packages/admin/src/components/PortableTextEditor.tsx:2316
-#: packages/admin/src/components/PortableTextEditor.tsx:5409
+#: packages/admin/src/components/PortableTextEditor.tsx:5424
 msgid "Quote"
 msgstr "Idézet"
 
@@ -12353,7 +12364,7 @@ msgstr "Átirányítások"
 msgid "Redirects that loop will be imported turned off"
 msgstr "A körkörös átirányítások kikapcsolva lesznek importálva"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5572
+#: packages/admin/src/components/PortableTextEditor.tsx:5587
 msgid "Redo"
 msgstr "Újra"
 
@@ -12376,7 +12387,7 @@ msgid "Referenced favicon unavailable."
 msgstr "A hivatkozott favicon nem érhető el."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:82
+#: packages/admin/src/locales/server.ts:119
 msgid "visualEditing.refreshPage"
 msgstr "Oldal frissítése"
 
@@ -12470,13 +12481,13 @@ msgid "Reloading the plan…"
 msgstr "Terv újratöltése…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:109
+#: packages/admin/src/locales/server.ts:146
 msgid "visualEditing.removeImage"
 msgstr "Eltávolítás"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5467
-#: packages/admin/src/components/ContentEditor.tsx:5533
+#: packages/admin/src/components/ContentEditor.tsx:5482
+#: packages/admin/src/components/ContentEditor.tsx:5548
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12485,7 +12496,7 @@ msgstr "Eltávolítás"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:605
 #: packages/admin/src/components/ImageFieldRenderer.tsx:846
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
-#: packages/admin/src/components/PortableTextEditor.tsx:5545
+#: packages/admin/src/components/PortableTextEditor.tsx:5560
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
 #: packages/admin/src/components/settings/GeneralSettings.tsx:537
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
@@ -12497,7 +12508,7 @@ msgstr "Eltávolítás"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4979
+#: packages/admin/src/components/ContentEditor.tsx:4994
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12515,8 +12526,8 @@ msgid "Remove {entry}"
 msgstr "{entry} eltávolítása"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5465
-#: packages/admin/src/components/ContentEditor.tsx:5531
+#: packages/admin/src/components/ContentEditor.tsx:5480
+#: packages/admin/src/components/ContentEditor.tsx:5546
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12565,9 +12576,9 @@ msgstr "Eltávolítod a képet?"
 msgid "Remove item {0}"
 msgstr "{0} elem eltávolítása"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3981
-#: packages/admin/src/components/PortableTextEditor.tsx:4138
-#: packages/admin/src/components/PortableTextEditor.tsx:4781
+#: packages/admin/src/components/PortableTextEditor.tsx:3996
+#: packages/admin/src/components/PortableTextEditor.tsx:4153
+#: packages/admin/src/components/PortableTextEditor.tsx:4796
 msgid "Remove link"
 msgstr "Link eltávolítása"
 
@@ -12738,15 +12749,15 @@ msgid "Repeating group of fields"
 msgstr "Ismétlődő mezőcsoport"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:107
+#: packages/admin/src/locales/server.ts:144
 msgid "visualEditing.replaceImage"
 msgstr "Csere"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5422
-#: packages/admin/src/components/ContentEditor.tsx:5457
-#: packages/admin/src/components/ContentEditor.tsx:5523
+#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ContentEditor.tsx:5472
+#: packages/admin/src/components/ContentEditor.tsx:5538
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12759,8 +12770,8 @@ msgstr "Csere"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:739
 #: packages/admin/src/components/ImageFieldRenderer.tsx:742
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
-#: packages/admin/src/components/PortableTextEditor.tsx:4803
-#: packages/admin/src/components/PortableTextEditor.tsx:4885
+#: packages/admin/src/components/PortableTextEditor.tsx:4818
+#: packages/admin/src/components/PortableTextEditor.tsx:4900
 #: packages/admin/src/components/SeoImageField.tsx:194
 #: packages/admin/src/components/SeoImageField.tsx:253
 msgid "Replace"
@@ -12768,7 +12779,7 @@ msgstr "Csere"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5421
+#: packages/admin/src/components/ContentEditor.tsx:5436
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12788,7 +12799,7 @@ msgstr "{label} sötét módú változatának cseréje"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:373
 #: packages/admin/src/components/MediaDetailPanel.tsx:1819
 #: packages/admin/src/components/MediaDetailPanel.tsx:1942
-#: packages/admin/src/components/PortableTextEditor.tsx:4884
+#: packages/admin/src/components/PortableTextEditor.tsx:4899
 msgid "Replace image"
 msgstr "Kép cseréje"
 
@@ -12806,7 +12817,7 @@ msgstr "Lecseréled az eredeti képet?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Az eredeti kép cseréje az Eredeti képaránnyal érhető el."
 
-#: packages/admin/src/components/ContentEditor.tsx:5014
+#: packages/admin/src/components/ContentEditor.tsx:5029
 msgid "Replace reference"
 msgstr "Hivatkozás cseréje"
 
@@ -12840,7 +12851,7 @@ msgid "Replacing original..."
 msgstr "Eredeti cseréje..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:132
+#: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.reply"
 msgstr ""
 
@@ -12984,7 +12995,7 @@ msgid "Resize settings panel"
 msgstr "Beállításpanel átméretezése"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:133
+#: packages/admin/src/locales/server.ts:170
 msgid "visualEditing.resolve"
 msgstr ""
 
@@ -13006,7 +13017,7 @@ msgid "Resolving publisher handle..."
 msgstr "Kiadó felhasználónevének feloldása..."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:209
-#: packages/admin/src/components/PortableTextEditor.tsx:5399
+#: packages/admin/src/components/PortableTextEditor.tsx:5414
 msgid "Restart numbering"
 msgstr "Számozás újrakezdése"
 
@@ -13050,19 +13061,19 @@ msgid "Retired"
 msgstr "Kivezetve"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:4993
+#: packages/admin/src/components/ContentEditor.tsx:5008
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
 #: packages/admin/src/components/MediaDetailPanel.tsx:1558
-#: packages/admin/src/components/MediaLibrary.tsx:982
-#: packages/admin/src/components/MediaLibrary.tsx:1494
+#: packages/admin/src/components/MediaLibrary.tsx:998
+#: packages/admin/src/components/MediaLibrary.tsx:1511
 #: packages/admin/src/components/MediaPickerModal.tsx:1277
 #: packages/admin/src/components/MediaPickerModal.tsx:1374
 #: packages/admin/src/components/MediaPickerModal.tsx:1399
 #: packages/admin/src/components/MediaPickerModal.tsx:1462
 #: packages/admin/src/components/PluginFieldErrorBoundary.tsx:44
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:401
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:460
 #: packages/admin/src/components/Sections.tsx:352
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:123
@@ -13208,14 +13219,14 @@ msgid "Rich text content"
 msgstr "Formázott szöveges tartalom"
 
 #: packages/admin/src/components/FieldEditor.tsx:706
-#: packages/admin/src/components/PortableTextEditor.tsx:2804
+#: packages/admin/src/components/PortableTextEditor.tsx:2819
 msgid "Rich text editor"
 msgstr "Formázott szövegszerkesztő"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:58
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:278
-#: packages/admin/src/components/PortableTextEditor.tsx:4286
-#: packages/admin/src/components/PortableTextEditor.tsx:4407
+#: packages/admin/src/components/PortableTextEditor.tsx:4301
+#: packages/admin/src/components/PortableTextEditor.tsx:4422
 msgid "Right"
 msgstr "Jobb"
 
@@ -13270,7 +13281,7 @@ msgid "Row added above"
 msgstr "Sor beszúrva fölé"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4384
+#: packages/admin/src/components/PortableTextEditor.tsx:4399
 msgid "Row added below"
 msgstr "Sor beszúrva alá"
 
@@ -13331,7 +13342,7 @@ msgstr "Mentés"
 msgid "Save (Enter)"
 msgstr "Mentés (Enter)"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4762
+#: packages/admin/src/components/PortableTextEditor.tsx:4777
 msgid "Save alt text"
 msgstr "Alternatív szöveg mentése"
 
@@ -13366,7 +13377,7 @@ msgid "Save draft"
 msgstr "Vázlat mentése"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:99
+#: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.saveFailed"
 msgstr "A mentés sikertelen"
 
@@ -13397,7 +13408,7 @@ msgid "Save Settings"
 msgstr "Beállítások mentése"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:98
+#: packages/admin/src/locales/server.ts:135
 msgid "visualEditing.saved"
 msgstr "Mentve"
 
@@ -13446,7 +13457,7 @@ msgid "Saving..."
 msgstr "Mentés..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:97
+#: packages/admin/src/locales/server.ts:134
 msgid "visualEditing.saving"
 msgstr "Mentés…"
 
@@ -13582,8 +13593,8 @@ msgid "SCSS"
 msgstr "SCSS"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:108
-#: packages/admin/src/components/Settings.tsx:178
-#: packages/admin/src/components/Settings.tsx:178
+#: packages/admin/src/components/Settings.tsx:182
+#: packages/admin/src/components/Settings.tsx:182
 #: packages/admin/src/components/Widgets.tsx:167
 msgid "Search"
 msgstr "Keresés"
@@ -13614,7 +13625,7 @@ msgstr "Blokktípusok keresése"
 msgid "Search blocks"
 msgstr "Blokkok keresése"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search by filename..."
 msgstr "Keresés fájlnév alapján..."
@@ -13692,7 +13703,7 @@ msgstr "IANA-időzóna keresése (pl. Europe/Budapest)"
 msgid "Search form"
 msgstr "Keresőűrlap"
 
-#: packages/admin/src/components/MediaLibrary.tsx:928
+#: packages/admin/src/components/MediaLibrary.tsx:944
 #: packages/admin/src/components/MediaPickerModal.tsx:1327
 msgid "Search media"
 msgstr "Média keresése"
@@ -13769,7 +13780,7 @@ msgstr "Felhasználók keresése"
 msgid "Search will be turned off for some collections"
 msgstr "Egyes gyűjteményekben a keresés ki lesz kapcsolva"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search..."
 msgstr "Keresés..."
@@ -13884,7 +13895,7 @@ msgid "See where this file is used."
 msgstr "Nézd meg, hol használják ezt a fájlt."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:905
-#: packages/admin/src/components/Settings.tsx:172
+#: packages/admin/src/components/Settings.tsx:174
 msgid "Select"
 msgstr "Kiválasztás"
 
@@ -13896,9 +13907,9 @@ msgid "Select"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5421
-#: packages/admin/src/components/ContentEditor.tsx:5482
-#: packages/admin/src/components/ContentEditor.tsx:5543
+#: packages/admin/src/components/ContentEditor.tsx:5436
+#: packages/admin/src/components/ContentEditor.tsx:5497
+#: packages/admin/src/components/ContentEditor.tsx:5558
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13947,7 +13958,7 @@ msgstr "Az oldalon lévők összes kijelölése"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "Válaszd ki és állítsd be az összes kimenő e-mailt kézbesítő szolgáltatót."
 
-#: packages/admin/src/components/ContentEditor.tsx:5017
+#: packages/admin/src/components/ContentEditor.tsx:5032
 msgid "Select at least one entry."
 msgstr "Válassz ki legalább egy bejegyzést."
 
@@ -13980,13 +13991,13 @@ msgstr "Favicon kiválasztása"
 msgid "Select Favicon"
 msgstr "Favicon kiválasztása"
 
-#: packages/admin/src/components/ContentEditor.tsx:5484
-#: packages/admin/src/components/ContentEditor.tsx:5549
+#: packages/admin/src/components/ContentEditor.tsx:5499
+#: packages/admin/src/components/ContentEditor.tsx:5564
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 msgid "Select file"
 msgstr "Fájl kiválasztása"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3662
+#: packages/admin/src/components/PortableTextEditor.tsx:3677
 msgid "Select gallery images"
 msgstr "Galériaképek kiválasztása"
 
@@ -13994,7 +14005,7 @@ msgstr "Galériaképek kiválasztása"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:821
 #: packages/admin/src/components/ImageFieldRenderer.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3633
+#: packages/admin/src/components/PortableTextEditor.tsx:3648
 msgid "Select image"
 msgstr "Kép kiválasztása"
 
@@ -14027,7 +14038,7 @@ msgid "Select text and press Comment, or comment on the whole entry."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:161
+#: packages/admin/src/locales/server.ts:198
 msgid "visualEditing.selectionOneParagraph"
 msgstr ""
 
@@ -14041,7 +14052,7 @@ msgid "Select up to 50 posts at a time."
 msgstr "Egyszerre legfeljebb 50 bejegyzést válassz ki."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3647
+#: packages/admin/src/components/PortableTextEditor.tsx:3662
 msgid "Select video"
 msgstr "Videó kiválasztása"
 
@@ -14082,7 +14093,7 @@ msgstr "Kiválasztott bejegyzések"
 msgid "Selection"
 msgstr "Kijelölés"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3940
+#: packages/admin/src/components/PortableTextEditor.tsx:3955
 msgid "Selection actions"
 msgstr ""
 
@@ -14219,7 +14230,7 @@ msgstr "Vázlatra állítás"
 msgid "Set up an email provider in Email settings to email users."
 msgstr "A felhasználók értesítéséhez állíts be e-mail-szolgáltatót az E-mail beállításainál."
 
-#: packages/admin/src/components/MediaLibrary.tsx:840
+#: packages/admin/src/components/MediaLibrary.tsx:856
 msgid "Set up media usage tracking"
 msgstr "Médiahasználat követésének beállítása"
 
@@ -14560,12 +14571,12 @@ msgstr "Az oldaltérképek, valamint a keresési és közösségi metaadatok abs
 msgid "Sites on Cloudflare D1 can additionally restore the database to any minute within the last 30 days using D1 Time Travel — always on, no setup required."
 msgstr "A Cloudflare D1-et használó weboldalakon a D1 Time Travel segítségével az adatbázis az elmúlt 30 nap bármely percére visszaállítható – mindig elérhető, nem igényel beállítást."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1176
+#: packages/admin/src/components/MediaLibrary.tsx:1193
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:280
 msgid "Size"
 msgstr "Méret"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1475
+#: packages/admin/src/components/MediaLibrary.tsx:1492
 msgid "Size is not applicable to folders"
 msgstr "Mappákhoz nem tartozik méret"
 
@@ -14842,8 +14853,8 @@ msgstr "Kezdés a sablon példabejegyzéseivel és oldalaival. Új weboldalakhoz
 msgid "Start writing with plain text"
 msgstr "Kezdj írni egyszerű szöveggel"
 
-#: packages/admin/src/components/ContentEditor.tsx:4252
-#: packages/admin/src/components/ContentEditor.tsx:4276
+#: packages/admin/src/components/ContentEditor.tsx:4265
+#: packages/admin/src/components/ContentEditor.tsx:4289
 #: packages/admin/src/components/PortableTextEditor.tsx:2304
 msgid "Start writing, or type '/' for commands"
 msgstr "Kezdj írni, vagy parancsokhoz írj '/' jelet"
@@ -14922,8 +14933,8 @@ msgstr "Tárolt biztonsági mentések"
 msgid "Stored per locale — each translation of a byline gets its own value."
 msgstr "Nyelvi változatonként tárolva — a szerzői sor minden fordítása saját értéket kap."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3727
-#: packages/admin/src/components/PortableTextEditor.tsx:5342
+#: packages/admin/src/components/PortableTextEditor.tsx:3742
+#: packages/admin/src/components/PortableTextEditor.tsx:5357
 msgid "Strikethrough"
 msgstr "Áthúzott"
 
@@ -14957,11 +14968,11 @@ msgstr "Almezők"
 msgid "Subscriber"
 msgstr "Feliratkozó"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4265
+#: packages/admin/src/components/PortableTextEditor.tsx:4280
 msgid "Subscript"
 msgstr "Alsó index"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4271
+#: packages/admin/src/components/PortableTextEditor.tsx:4286
 msgid "Superscript"
 msgstr "Felső index"
 
@@ -15013,11 +15024,11 @@ msgstr "Rendszermezők"
 msgid "Table"
 msgstr "Táblázat"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3475
+#: packages/admin/src/components/PortableTextEditor.tsx:3490
 msgid "Table cells accept text, links, and formatting only."
 msgstr "A táblázatcellák csak szöveget, hivatkozásokat és formázást fogadnak el."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4374
+#: packages/admin/src/components/PortableTextEditor.tsx:4389
 msgid "Table controls"
 msgstr "Táblázatvezérlők"
 
@@ -15026,7 +15037,7 @@ msgid "Table deleted"
 msgstr "Táblázat törölve"
 
 #: packages/admin/src/components/editor/TableControls.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:3363
+#: packages/admin/src/components/PortableTextEditor.tsx:3378
 msgid "Table inserted"
 msgstr "Táblázat beszúrva"
 
@@ -15034,7 +15045,7 @@ msgstr "Táblázat beszúrva"
 msgid "Table size"
 msgstr "Táblázat mérete"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3472
+#: packages/admin/src/components/PortableTextEditor.tsx:3487
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "Táblázatok nem illeszthetők listákba vagy idézetekbe. Illeszd a táblázatot külön bekezdésbe, és próbáld újra."
 
@@ -15180,7 +15191,7 @@ msgstr "test@example.com"
 msgid "Text"
 msgstr "Szöveg"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5586
+#: packages/admin/src/components/PortableTextEditor.tsx:5601
 msgid "Text formatting"
 msgstr "Szövegformázás"
 
@@ -15189,12 +15200,12 @@ msgid "Text here can’t take a comment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:165
+#: packages/admin/src/locales/server.ts:202
 msgid "visualEditing.selectionUnsupported"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:157
+#: packages/admin/src/locales/server.ts:194
 msgid "visualEditing.selectionTooLong"
 msgstr ""
 
@@ -15310,7 +15321,7 @@ msgstr "Az exportált csomag és ez az importálás az alábbi módon változtat
 msgid "The file is not a valid EmDash site package."
 msgstr "A fájl nem érvényes EmDash-weboldalcsomag."
 
-#: packages/admin/src/components/MediaLibrary.tsx:646
+#: packages/admin/src/components/MediaLibrary.tsx:660
 msgid "The file or folder no longer exists."
 msgstr "A fájl vagy mappa már nem létezik."
 
@@ -15710,7 +15721,7 @@ msgid "This block can’t take a comment yet"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:169
+#: packages/admin/src/locales/server.ts:206
 msgid "visualEditing.selectionUnkeyed"
 msgstr ""
 
@@ -15739,7 +15750,7 @@ msgstr "Ez a blokktípus már nem adható hozzá ehhez a mezőhöz, ezért törl
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr "A blokk a blokktípus egy régebbi verzióját használja, ezért törlés után nem állítható vissza."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3298
+#: packages/admin/src/components/PortableTextEditor.tsx:3313
 msgid "This block was deleted, so your changes can't be saved."
 msgstr "Ezt a blokkot törölték, ezért a módosításaidat nem lehet menteni."
 
@@ -15773,7 +15784,7 @@ msgstr "Ez a kód érvénytelen, vagy már felhasználták."
 msgid "This collection is defined in code. Some settings cannot be changed here. Edit your live.config.ts file to modify the schema."
 msgstr "Ez a gyűjtemény kódban van definiálva. Egyes beállítások itt nem módosíthatók. A séma módosításához szerkeszd a live.config.ts fájlt."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3447
+#: packages/admin/src/components/PortableTextEditor.tsx:3462
 msgid "This content cannot be edited safely"
 msgstr "Ez a tartalom nem szerkeszthető biztonságosan"
 
@@ -15850,17 +15861,17 @@ msgstr "A bejegyzés a Kukába került vagy törölték. A módosításaid tová
 msgid "This export is large"
 msgstr "Ez az export nagy méretű"
 
-#: packages/admin/src/components/ContentEditor.tsx:4045
-#: packages/admin/src/components/ContentEditor.tsx:4053
+#: packages/admin/src/components/ContentEditor.tsx:4058
+#: packages/admin/src/components/ContentEditor.tsx:4066
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:478
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "Ez a mező nem szerkeszthető az EmDash ezen verziójával."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3430
+#: packages/admin/src/components/PortableTextEditor.tsx:3445
 msgid "This field contains table content that the editor cannot preserve. Update it through the API before editing or saving this content."
 msgstr "Ez a mező olyan táblázattartalmat tartalmaz, amelyet a szerkesztő nem tud megőrizni. A tartalom szerkesztése vagy mentése előtt frissítsd az API-n keresztül."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3449
+#: packages/admin/src/components/PortableTextEditor.tsx:3464
 msgid "This field contains unsupported Portable Text marks: <0>{markList}</0>. Remove them through the API before editing or saving this content."
 msgstr "Ez a mező nem támogatott Portable Text jelöléseket tartalmaz: <0>{markList}</0>. A tartalom szerkesztése vagy mentése előtt távolítsd el őket az API-n keresztül."
 
@@ -15877,7 +15888,7 @@ msgstr "Ez a mező nem fogad el {mimeType} fájlokat."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Ez a mező listát vár. A tárolt érték változatlan marad, amíg le nem cseréled egy üres listára, amivel törlöd. Előbb másold ki belőle, amire szükséged van."
 
-#: packages/admin/src/components/ContentEditor.tsx:5555
+#: packages/admin/src/components/ContentEditor.tsx:5570
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "Ez a mező kötelező"
@@ -15912,7 +15923,7 @@ msgstr "Ez a fájl nem olvasható EmDash-weboldalcsomagként."
 msgid "This file is not an EmDash site package: it must start with manifest.json."
 msgstr "Ez a fájl nem EmDash-weboldalcsomag: a manifest.json fájllal kell kezdődnie."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1052
+#: packages/admin/src/components/MediaLibrary.tsx:1069
 msgid "This folder is empty"
 msgstr "Ez a mappa üres"
 
@@ -15993,7 +16004,7 @@ msgstr "Ez a csomag az EmDash egy újabb vagy eltérő verziójával készült."
 msgid "This passkey is already registered on this device."
 msgstr "Ez a passkey már regisztrálva van ezen az eszközön."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3468
+#: packages/admin/src/components/PortableTextEditor.tsx:3483
 msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "A beillesztendő tartalom túl nagy. Egyszerre kevesebb cellát vagy rövidebb szöveget illessz be."
 
@@ -16070,12 +16081,12 @@ msgstr "Ez eltávolítja az ütemezést, és azonnal publikál."
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr "Ez a mentett időzóna ismeretlen. A megbízható dátummegjelenítéshez válassz a javaslatok közül."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3513
+#: packages/admin/src/components/PortableTextEditor.tsx:3528
 msgid "This section contains table content that the editor cannot preserve. Update the section before inserting it."
 msgstr "Ez a szakasz olyan táblázattartalmat tartalmaz, amelyet a szerkesztő nem tud megőrizni. Beszúrás előtt frissítsd a szakaszt."
 
 #. placeholder {0}: sectionInsertErrorMarks.join(", ")
-#: packages/admin/src/components/PortableTextEditor.tsx:3515
+#: packages/admin/src/components/PortableTextEditor.tsx:3530
 msgid "This section contains unsupported Portable Text marks: <0>{0}</0>. Update the section before inserting it."
 msgstr "Ez a szakasz nem támogatott Portable Text jelöléseket tartalmaz: <0>{0}</0>. Beszúrás előtt frissítsd a szakaszt."
 
@@ -16133,15 +16144,15 @@ msgstr "Ez a weboldal kezdő tartalommal lett létrehozva. Nincsenek saját beje
 msgid "This slug is reserved. Enter a different one."
 msgstr "Ez a slug fenntartott. Adj meg másikat."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3470
+#: packages/admin/src/components/PortableTextEditor.tsx:3485
 msgid "This spreadsheet data has invalid quoted cells. Fix the quotes or remove the tab separators and try again."
 msgstr "Ebben a táblázatos adatban hibás idézőjelezésű cellák vannak. Javítsd az idézőjeleket, vagy távolítsd el a tabulátoros elválasztókat, és próbáld újra."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3428
+#: packages/admin/src/components/PortableTextEditor.tsx:3443
 msgid "This table cannot be edited safely"
 msgstr "Ez a táblázat nem szerkeszthető biztonságosan"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3474
+#: packages/admin/src/components/PortableTextEditor.tsx:3489
 msgid "This table has unsupported cell formatting, merged cells, or column widths. Paste it as plain text or simplify the table and try again."
 msgstr "Ez a táblázat nem támogatott cellaformázást, egyesített cellákat vagy oszlopszélességeket tartalmaz. Illeszd be egyszerű szövegként, vagy egyszerűsítsd a táblázatot, és próbáld újra."
 
@@ -16387,7 +16398,7 @@ msgstr "Lomtár lapozása"
 msgid "True/false toggle"
 msgstr "Igaz/hamis kapcsoló"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1041
+#: packages/admin/src/components/MediaLibrary.tsx:1058
 msgid "Try a broader media type or clear your filters."
 msgstr "Válassz tágabb médiatípust, vagy töröld a szűrőket."
 
@@ -16431,7 +16442,7 @@ msgstr "Próbáld újra"
 msgid "Try again in a moment."
 msgstr "Próbáld újra egy pillanat múlva."
 
-#: packages/admin/src/components/MediaLibrary.tsx:653
+#: packages/admin/src/components/MediaLibrary.tsx:667
 msgid "Try again."
 msgstr "Próbáld újra."
 
@@ -16443,12 +16454,12 @@ msgstr "Próbáld újra. Ha továbbra sem sikerül, ellenőrizd a szerver napló
 msgid "Try another code"
 msgstr "Próbálj másik kódot"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1082
+#: packages/admin/src/components/MediaLibrary.tsx:1099
 #: packages/admin/src/components/MediaPickerModal.tsx:1472
 msgid "Try another filename or clear your search."
 msgstr "Próbálj másik fájlnevet, vagy töröld a keresést."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1040
+#: packages/admin/src/components/MediaLibrary.tsx:1057
 msgid "Try another filename, or clear your search and filters."
 msgstr "Próbálj másik fájlnevet, vagy töröld a keresést és a szűrőket."
 
@@ -16471,9 +16482,9 @@ msgid "TSX"
 msgstr "TSX"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:162
-#: packages/admin/src/components/PortableTextEditor.tsx:4188
-#: packages/admin/src/components/PortableTextEditor.tsx:4190
-#: packages/admin/src/components/PortableTextEditor.tsx:4207
+#: packages/admin/src/components/PortableTextEditor.tsx:4203
+#: packages/admin/src/components/PortableTextEditor.tsx:4205
+#: packages/admin/src/components/PortableTextEditor.tsx:4222
 msgid "Turn into"
 msgstr "Átalakítás erre"
 
@@ -16517,7 +16528,7 @@ msgstr "Két rekord azonos értéket tartalmaz ott, ahol egyedinek kellene lenni
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
 #: packages/admin/src/components/FieldEditor.tsx:1692
-#: packages/admin/src/components/MediaLibrary.tsx:1173
+#: packages/admin/src/components/MediaLibrary.tsx:1190
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
 msgid "Type"
@@ -16544,11 +16555,11 @@ msgstr "Típuseltérés ({0})"
 msgid "Type to filter"
 msgstr "Gépelj a szűréshez"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3587
+#: packages/admin/src/components/PortableTextEditor.tsx:3602
 msgid "Type to search"
 msgstr "Gépelj a kereséshez"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1471
+#: packages/admin/src/components/MediaLibrary.tsx:1488
 msgid "Type: Folder"
 msgstr "Típus: mappa"
 
@@ -16566,13 +16577,13 @@ msgstr "A piactér nem érhető el"
 msgid "Unassigned"
 msgstr "Nincs hozzárendelve"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3726
-#: packages/admin/src/components/PortableTextEditor.tsx:5334
+#: packages/admin/src/components/PortableTextEditor.tsx:3741
+#: packages/admin/src/components/PortableTextEditor.tsx:5349
 msgid "Underline"
 msgstr "Aláhúzás"
 
 #: packages/admin/src/components/block-field-undo.tsx:219
-#: packages/admin/src/components/PortableTextEditor.tsx:5565
+#: packages/admin/src/components/PortableTextEditor.tsx:5580
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:68
 msgid "Undo"
 msgstr "Visszavonás"
@@ -16618,7 +16629,7 @@ msgid "Unknown role"
 msgstr "Ismeretlen szerepkör"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:137
+#: packages/admin/src/locales/server.ts:174
 msgid "visualEditing.unknownUser"
 msgstr ""
 
@@ -16642,7 +16653,7 @@ msgid "Unnamed passkey"
 msgstr "Névtelen passkey"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:138
+#: packages/admin/src/locales/server.ts:175
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
@@ -16676,7 +16687,7 @@ msgid "Unpublished"
 msgstr "Nincs publikálva"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:92
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.unpublishedChanges"
 msgstr "Nem publikált módosítások"
 
@@ -16689,7 +16700,7 @@ msgid "Unresolved assignment"
 msgstr "Feloldatlan hozzárendelés"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:96
+#: packages/admin/src/locales/server.ts:133
 msgid "visualEditing.unsaved"
 msgstr "Nincs mentve"
 
@@ -16727,7 +16738,7 @@ msgstr "Eddig: {0}"
 msgid "Untitled"
 msgstr "Cím nélküli"
 
-#: packages/admin/src/components/ContentEditor.tsx:5381
+#: packages/admin/src/components/ContentEditor.tsx:5396
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Cím nélküli fájl"
@@ -16832,11 +16843,11 @@ msgid "Updating..."
 msgstr "Frissítés..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:108
+#: packages/admin/src/locales/server.ts:145
 msgid "visualEditing.uploadImage"
 msgstr "Feltöltés"
 
-#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:845
 msgid "Upload"
 msgstr "Feltöltés"
 
@@ -16879,18 +16890,18 @@ msgstr "A feltöltés sikertelen"
 msgid "Upload files"
 msgstr "Fájlok feltöltése"
 
-#: packages/admin/src/components/MediaLibrary.tsx:747
-#: packages/admin/src/components/MediaLibrary.tsx:1057
-#: packages/admin/src/components/MediaLibrary.tsx:1072
-#: packages/admin/src/components/MediaLibrary.tsx:1096
+#: packages/admin/src/components/MediaLibrary.tsx:761
+#: packages/admin/src/components/MediaLibrary.tsx:1074
+#: packages/admin/src/components/MediaLibrary.tsx:1089
+#: packages/admin/src/components/MediaLibrary.tsx:1113
 msgid "Upload Files"
 msgstr "Fájlok feltöltése"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1053
+#: packages/admin/src/components/MediaLibrary.tsx:1070
 msgid "Upload files here or move media here from Media Details."
 msgstr "Tölts fel ide fájlokat, vagy helyezz át ide médiát a Média részletei felületről."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1069
+#: packages/admin/src/components/MediaLibrary.tsx:1086
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "Tölts fel képeket, videókat és dokumentumokat, hogy az újrafelhasználható médiaelemek egy helyen legyenek."
 
@@ -16898,7 +16909,7 @@ msgstr "Tölts fel képeket, videókat és dokumentumokat, hogy az újrafelhaszn
 msgid "Upload Media"
 msgstr "Média feltöltése"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1093
+#: packages/admin/src/components/MediaLibrary.tsx:1110
 msgid "Upload media to keep reusable assets in one place."
 msgstr "Tölts fel médiát, hogy az újrafelhasználható médiaelemek egy helyen legyenek."
 
@@ -16915,7 +16926,7 @@ msgid "Upload site packages and check whether they can be imported. Admin includ
 msgstr "Weboldalcsomagok feltöltése és importálhatóságuk ellenőrzése. Az Adminisztrátor jogosultság ezt tartalmazza; ezt válaszd helyette, ha szűkebb hozzáférést adnál egy ágensnek."
 
 #. placeholder {0}: activeProviderInfo?.name || t`Library`
-#: packages/admin/src/components/MediaLibrary.tsx:748
+#: packages/admin/src/components/MediaLibrary.tsx:762
 msgid "Upload to {0}"
 msgstr "Feltöltés ide: {0}"
 
@@ -16942,7 +16953,7 @@ msgid "Uploading"
 msgstr "Feltöltés"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:152
 msgid "visualEditing.uploadingFile"
 msgstr "{filename} feltöltése…"
 
@@ -17108,7 +17119,7 @@ msgstr "Tartalék Open Graph képként használatos, ha az oldalhoz nincs kép m
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Azonosítóként használatos. Csak kisbetűk, számok és aláhúzások."
 
-#: packages/admin/src/components/ContentEditor.tsx:4466
+#: packages/admin/src/components/ContentEditor.tsx:4481
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "A bejegyzés fő vizuális elemeként használatos a listanézetekben és a bejegyzés tetején"
 
@@ -17270,7 +17281,7 @@ msgstr "Függőleges"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:99
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
-#: packages/admin/src/components/MediaLibrary.tsx:947
+#: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
 #: packages/admin/src/components/PortableTextEditor.tsx:2568
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
@@ -17298,7 +17309,7 @@ msgstr "E-mail szolgáltató állapotának megtekintése és teszt e-mailek kül
 msgid "View live"
 msgstr "Éles változat megtekintése"
 
-#: packages/admin/src/components/MediaLibrary.tsx:893
+#: packages/admin/src/components/MediaLibrary.tsx:909
 #: packages/admin/src/components/MediaPickerModal.tsx:1285
 msgid "View mode"
 msgstr "Nézetmód"
@@ -17307,7 +17318,7 @@ msgstr "Nézetmód"
 msgid "View published"
 msgstr "Publikált változat megtekintése"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "View setup"
 msgstr "Beállítás megtekintése"
 
@@ -17621,7 +17632,7 @@ msgstr "Szélesség"
 msgid "Widths"
 msgstr "Szélességek"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "Mentéskor törlődik"
 
@@ -17663,13 +17674,13 @@ msgstr "Feldolgozás…"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:661
-#: packages/admin/src/locales/server.ts:129
+#: packages/admin/src/locales/server.ts:166
 msgid "visualEditing.newComment"
 msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:964
-#: packages/admin/src/locales/server.ts:131
+#: packages/admin/src/locales/server.ts:168
 msgid "visualEditing.writeReply"
 msgstr ""
 
@@ -17773,7 +17784,7 @@ msgstr "A saját szerepkörödet nem módosíthatod"
 msgid "You do not have permission to edit this asset."
 msgstr "Nincs jogosultságod a médiaelem szerkesztéséhez."
 
-#: packages/admin/src/components/MediaLibrary.tsx:651
+#: packages/admin/src/components/MediaLibrary.tsx:665
 msgid "You don’t have permission to move this file."
 msgstr "Nincs jogosultságod a fájl áthelyezéséhez."
 
@@ -17965,8 +17976,8 @@ msgstr "Nem sikerült menteni a legutóbbi módosításaidat"
 msgid "Your LinkedIn profile username"
 msgstr "LinkedIn profilod felhasználóneve"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1068
-#: packages/admin/src/components/MediaLibrary.tsx:1092
+#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1109
 msgid "Your media library is empty"
 msgstr "A médiatárad üres"
 

@@ -119,6 +119,46 @@ function exceedsMaxDimension(value: unknown): boolean {
 	return typeof value === "number" && value > MAX_TRANSFORM_DIMENSION;
 }
 
+/** The `position` names sharp accepts; it throws on any other string. */
+const SHARP_POSITIONS = new Set([
+	"top",
+	"right",
+	"bottom",
+	"left",
+	"right top",
+	"right bottom",
+	"left bottom",
+	"left top",
+	"center",
+	"centre",
+	"north",
+	"east",
+	"south",
+	"west",
+	"northeast",
+	"southeast",
+	"southwest",
+	"northwest",
+	"entropy",
+	"attention",
+]);
+
+/**
+ * sharp rejects an unknown position outright, so drop it and let the crop use
+ * sharp's default instead of failing the request. Other image services get the
+ * value unchanged because their vocabulary may differ.
+ */
+function withoutUnknownSharpPosition<T extends Record<string, unknown>>(transform: T): T {
+	if (
+		imageConfig.service?.entrypoint !== "astro/assets/services/sharp" ||
+		typeof transform.position !== "string" ||
+		SHARP_POSITIONS.has(transform.position)
+	) {
+		return transform;
+	}
+	return { ...transform, position: undefined };
+}
+
 /**
  * The URL with `w` and `h` replaced by the sizes the image service parsed from
  * it, scaled down together so neither exceeds the transform limit, or `null`
@@ -238,8 +278,9 @@ async function networkGET(
 ): Promise<Response> {
 	const service = await getConfiguredImageService();
 	if (!("transform" in service)) return new Response("Internal Server Error", { status: 500 });
-	const transform = await service.parseURL(url, imageConfig, ctx.logger);
-	if (!transform?.src) return new Response("Invalid request", { status: 400 });
+	const parsed = await service.parseURL(url, imageConfig, ctx.logger);
+	if (!parsed?.src) return new Response("Invalid request", { status: 400 });
+	const transform = withoutUnknownSharpPosition(parsed);
 
 	const release = await acquireNetworkImageSlot();
 	if (!release) return busyResponse();
@@ -376,10 +417,11 @@ export const GET: APIRoute = async (ctx) => {
 	let release: (() => void) | null = null;
 	try {
 		const parsed = await service.parseURL(url, imageConfig, ctx.logger);
-		const transform =
+		const inRange =
 			parsed && !exceedsMaxDimension(parsed.width) && !exceedsMaxDimension(parsed.height)
 				? parsed
 				: undefined;
+		const transform = inRange && withoutUnknownSharpPosition(inRange);
 
 		// An SVG gets its own validator: a cache holding one from before it was
 		// served as an attachment must not have that copy confirmed by a 304.
