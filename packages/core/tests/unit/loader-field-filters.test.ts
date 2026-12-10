@@ -184,7 +184,7 @@ describe("Loader field filters", () => {
 			compiled: { sql: string; parameters: readonly unknown[] },
 			...rest: unknown[]
 		) => {
-			if (/^\s*SELECT \*/i.test(compiled.sql)) reads.push(compiled);
+			if (compiled.sql.includes('AS "_emdash_terms"')) reads.push(compiled);
 			return (execute as (...args: unknown[]) => unknown)(compiled, ...rest);
 		}) as typeof executor.executeQuery;
 		const value = await fn(target);
