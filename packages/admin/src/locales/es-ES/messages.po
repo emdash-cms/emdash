@@ -3541,11 +3541,11 @@ msgstr ""
 msgid "Clear search"
 msgstr "Limpiar búsqueda"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "Borrar valor almacenado"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "Borrar el valor almacenado de {fieldKey}"
 
@@ -4708,7 +4708,7 @@ msgstr "Celda actual"
 msgid "Current version"
 msgstr ""
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "Valor actual — introduce uno nuevo para reemplazarlo"
 
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Sin definir"
@@ -17621,7 +17621,7 @@ msgstr "Ancho"
 msgid "Widths"
 msgstr "Anchos"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "Se borrará al guardar"
 

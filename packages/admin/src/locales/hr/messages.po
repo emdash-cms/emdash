@@ -3541,11 +3541,11 @@ msgstr "Ukloni oblikovanje"
 msgid "Clear search"
 msgstr "Očisti pretraživanje"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "Očisti pohranjenu vrijednost"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "Očisti pohranjenu vrijednost za {fieldKey}"
 
@@ -4708,7 +4708,7 @@ msgstr "Trenutačna ćelija"
 msgid "Current version"
 msgstr ""
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "Trenutačno postavljeno – unesite novu vrijednost za zamjenu"
 
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Nije postavljeno"
@@ -17621,7 +17621,7 @@ msgstr "Širina"
 msgid "Widths"
 msgstr "Širine"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "Bit će očišćeno pri spremanju"
 

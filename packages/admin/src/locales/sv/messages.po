@@ -3541,11 +3541,11 @@ msgstr "Rensa formatering"
 msgid "Clear search"
 msgstr "Rensa sökning"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "Rensa lagrat värde"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "Rensa lagrat värde för {fieldKey}"
 
@@ -4708,7 +4708,7 @@ msgstr "Aktuell cell"
 msgid "Current version"
 msgstr "Aktuell version"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "Redan angivet. Skriv ett nytt värde för att ersätta det"
 
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "Inte sparad ännu"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Inte angivet"
@@ -17621,7 +17621,7 @@ msgstr "Bredd"
 msgid "Widths"
 msgstr "Bredder"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "Rensas när du sparar"
 
