@@ -15,6 +15,7 @@ import { CommentRepository } from "../database/repositories/comment.js";
 import type { Database } from "../database/types.js";
 import { validateIdentifier } from "../database/validate.js";
 import type { EmailPipeline } from "../plugins/email.js";
+import { HookResultError } from "../plugins/hook-contract.js";
 import type { HookPipeline } from "../plugins/hooks.js";
 import { extractRequestMeta } from "../plugins/request-meta.js";
 import type { CollectionCommentSettings, ModerationDecision, UserInfo } from "../plugins/types.js";
@@ -169,6 +170,9 @@ export async function submitPublicComment(
 				const result = await runtime.hooks.invokeExclusiveHook("comment:moderate", event);
 				if (!result) return { status: "pending", reason: "No moderator configured" };
 				if (result.error) {
+					if (result.error instanceof HookResultError) {
+						return { status: "pending", reason: "Invalid moderation result" };
+					}
 					console.error(`[comments] Moderation error (${result.pluginId}):`, result.error.message);
 					return { status: "pending", reason: "Moderation error" };
 				}

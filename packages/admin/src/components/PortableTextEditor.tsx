@@ -133,6 +133,7 @@ import { BubbleMenu } from "@tiptap/react/menus";
 import Suggestion, { exitSuggestion, SuggestionPluginKey } from "@tiptap/suggestion";
 import * as React from "react";
 
+import { apiPath, pathSegments, type ApiPath } from "../api-path.js";
 import type { MediaItem } from "../lib/api";
 import type { Section } from "../lib/api";
 import { fetchMediaItem, uploadMedia } from "../lib/api/media.js";
@@ -1888,14 +1889,15 @@ const PLUGIN_ID_PATTERN = /^[a-z0-9_-]+$/;
 
 /**
  * URL of a plugin's options route, or null when the plugin ID or route name is
- * not valid or the route would resolve outside that plugin's route namespace.
+ * not valid.
  */
-function pluginOptionsRouteUrl(pluginId: string, route: string): string | null {
+function pluginOptionsRouteUrl(pluginId: string, route: string): ApiPath | null {
 	if (!PLUGIN_ID_PATTERN.test(pluginId) || !routeNameSchema.safeParse(route).success) return null;
-	const prefix = `/_emdash/api/plugins/${encodeURIComponent(pluginId)}/`;
-	const url = new URL(route, new URL(prefix, window.location.origin));
-	if (url.origin !== window.location.origin || !url.pathname.startsWith(prefix)) return null;
-	return url.href;
+	try {
+		return apiPath`/_emdash/api/plugins/${pluginId}/${pathSegments(route)}`;
+	} catch {
+		return null;
+	}
 }
 
 /**
@@ -1929,7 +1931,7 @@ function DynamicSelect({
 		setLoading(true);
 		void (async () => {
 			try {
-				const res = await fetch(url, {
+				const res = await fetch(String(url), {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
@@ -2596,7 +2598,7 @@ export function PortableTextEditor({
 		// Add plugin block commands (API labels/descriptions: plain strings, not msg-wrapped).
 		// Plugins can supply a custom `category` (plain string) — falls back to "Embeds".
 		for (const block of pluginBlocks) {
-			cmds.push({
+			const item: SlashCommandItem = {
 				id: `plugin-${block.pluginId}-${block.type}`,
 				title: block.label,
 				description: block.description ?? t(msg`Embed a ${block.label}`),
@@ -2608,7 +2610,22 @@ export function PortableTextEditor({
 					editor.chain().focus().deleteRange(range).run();
 					setPluginBlockModal(block);
 				},
-			});
+			};
+			// Declared empty `fields` leave nothing to fill in; omitted `fields` ask for a URL.
+			if (block.fields?.length === 0) {
+				cmds.push(
+					topLevelInsert(item, (editor, range, position) =>
+						insertTopLevelBlock(
+							editor,
+							editor.schema.nodes.pluginBlock!.create({ blockType: block.type }),
+							range,
+							position,
+						),
+					),
+				);
+			} else {
+				cmds.push(item);
+			}
 		}
 
 		return cmds;

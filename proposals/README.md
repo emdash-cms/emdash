@@ -73,6 +73,10 @@ Link the proposal's Ideas Discussions in its front matter (`discussion` in a fea
 
 Continue the conversation on the design pull request once it opens.
 
+## Linked roadmap initiatives
+
+When a proposal belongs to a roadmap initiative, set `initiative` in its front matter to the initiative's tracking issue URL, for example `initiative: https://github.com/emdash-cms/emdash/issues/1234`. Leave it `null` for contributor-led work. See [ROADMAP.md](../ROADMAP.md#from-idea-to-shipped) for how the initiative's stage follows the proposal.
+
 ## Change an accepted proposal
 
 A design pull request can amend, supersede, or withdraw an accepted proposal. Resolve conflicts between accepted or pending proposals before merging a conflicting design. The later proposal must update the affected existing proposal in the same design pull request so readers have one consistent plan of record.

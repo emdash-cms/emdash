@@ -48,6 +48,8 @@ const QUICK_ACTION_BUTTON_LIMIT = 3;
 const REJECTION_PREVIEW_COUNT = 3;
 const COLLECTION_COLLAPSE_AFTER = 12;
 const COLLECTION_PREVIEW_COUNT = 10;
+/** The most recent items the dashboard API returns. */
+const RECENT_ITEMS_LIMIT = 10;
 
 export interface DashboardProps {
 	manifest: AdminManifest;
@@ -104,6 +106,9 @@ export function Dashboard({ manifest }: DashboardProps) {
 						<SummaryMetrics
 							stats={stats}
 							loading={isLoading}
+							// Drafts and media files always show; the Users count needs users:read, which only admins have.
+							// Scheduled shows only while something is scheduled, so it can't be reserved.
+							loadingCount={(user?.role ?? 0) >= ROLE_ADMIN ? 3 : 2}
 							linkCalendar={
 								(user?.role ?? 0) >= ROLE_CONTRIBUTOR &&
 								!manifest.admin?.hiddenNavItems?.includes("calendar")
@@ -488,10 +493,13 @@ function QuickActions({ manifest }: { manifest: AdminManifest }) {
 function SummaryMetrics({
 	stats,
 	loading,
+	loadingCount,
 	linkCalendar,
 }: {
 	stats?: DashboardStats;
 	loading: boolean;
+	/** How many metrics the loaded data is expected to have. */
+	loadingCount: number;
 	/** Link the Scheduled count to the calendar, for roles that can open it. */
 	linkCalendar: boolean;
 }) {
@@ -542,10 +550,14 @@ function SummaryMetrics({
 			<LayerCard.Primary className="p-0">
 				{loading ? (
 					<div className={METRIC_GRID_CLASSES}>
-						{[1, 2, 3].map((i) => (
+						{Array.from({ length: loadingCount }, (_, i) => (
 							<div key={i} className={METRIC_CELL_CLASSES}>
-								<SkeletonLine minWidth={45} maxWidth={70} />
-								<SkeletonLine minWidth={20} maxWidth={35} />
+								<div className="w-24 max-w-full">
+									<SkeletonLine blockHeight="1lh" minWidth={45} maxWidth={70} />
+								</div>
+								<div className="w-10 text-2xl leading-none">
+									<SkeletonLine blockHeight="1lh" minWidth={60} maxWidth={100} />
+								</div>
 							</div>
 						))}
 					</div>
@@ -599,13 +611,18 @@ const ROW_INTERACTION_CLASSES =
 
 const LIST_ROW_CLASSES = `flex h-11 items-center justify-between gap-3 px-4 ${ROW_INTERACTION_CLASSES}`;
 
-function SkeletonRows({ count }: { count: number }) {
+function SkeletonRows({ count, children }: { count: number; children?: React.ReactNode }) {
 	return (
-		<div className="space-y-3 p-4">
+		<ul aria-hidden="true" className="divide-y divide-kumo-line">
 			{Array.from({ length: count }, (_, i) => (
-				<SkeletonLine key={i} blockHeight={24} minWidth={65} maxWidth={95} />
+				<li key={i}>
+					<div className="flex h-11 items-center px-4">
+						<SkeletonLine minWidth={45} maxWidth={85} />
+					</div>
+				</li>
 			))}
-		</div>
+			{children}
+		</ul>
 	);
 }
 
@@ -623,18 +640,31 @@ function CollectionList({
 	const { t } = useLingui();
 	const { showAll, revealAll, listRef } = useRevealAll(COLLECTION_PREVIEW_COUNT);
 	const visibleCollections = collections.filter((col) => !manifest.collections[col.slug]?.hidden);
-	const shownCollections =
-		showAll || visibleCollections.length <= COLLECTION_COLLAPSE_AFTER
-			? visibleCollections
-			: visibleCollections.slice(0, COLLECTION_PREVIEW_COUNT);
-	const hiddenCount = visibleCollections.length - shownCollections.length;
+	const rowCount = loading
+		? visibleCollectionEntries(manifest.collections).length
+		: visibleCollections.length;
+	const collapsed = !showAll && rowCount > COLLECTION_COLLAPSE_AFTER;
+	const hiddenCount = collapsed ? rowCount - COLLECTION_PREVIEW_COUNT : 0;
+	const shownCollections = collapsed
+		? visibleCollections.slice(0, COLLECTION_PREVIEW_COUNT)
+		: visibleCollections;
+	const showMore = hiddenCount > 0 && (
+		<li className="px-2 py-1.5">
+			<Button variant="ghost" size="sm" disabled={loading} onClick={revealAll}>
+				{plural(hiddenCount, {
+					one: "Show # more collection",
+					other: "Show # more collections",
+				})}
+			</Button>
+		</li>
+	);
 
 	return (
 		<LayerCard>
 			<DashboardCardHeading>{t`Content`}</DashboardCardHeading>
 			<LayerCard.Primary className="gap-0 p-0">
 				{loading ? (
-					<SkeletonRows count={3} />
+					<SkeletonRows count={Math.max(1, rowCount - hiddenCount)}>{showMore}</SkeletonRows>
 				) : visibleCollections.length === 0 ? (
 					<p className="px-4 py-3 text-pretty text-kumo-subtle">{t`No collections configured`}</p>
 				) : (
@@ -671,16 +701,7 @@ function CollectionList({
 								</li>
 							);
 						})}
-						{hiddenCount > 0 && (
-							<li className="px-2 py-1.5">
-								<Button variant="ghost" size="sm" onClick={revealAll}>
-									{plural(hiddenCount, {
-										one: "Show # more collection",
-										other: "Show # more collections",
-									})}
-								</Button>
-							</li>
-						)}
+						{showMore}
 					</ul>
 				)}
 			</LayerCard.Primary>
@@ -728,7 +749,7 @@ function RecentActivity({
 			<DashboardCardHeading>{t`Recent Activity`}</DashboardCardHeading>
 			<LayerCard.Primary className="gap-0 p-0">
 				{loading ? (
-					<SkeletonRows count={5} />
+					<SkeletonRows count={RECENT_ITEMS_LIMIT} />
 				) : items.length === 0 ? (
 					<p className="px-4 py-3 text-pretty text-kumo-subtle">{t`No recent activity`}</p>
 				) : (

@@ -546,6 +546,9 @@ importers:
       '@phosphor-icons/react':
         specifier: 'catalog:'
         version: 2.1.10(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
+      entities:
+        specifier: ^4.5.0
+        version: 4.5.0
       hono:
         specifier: 'catalog:'
         version: 4.12.27
@@ -1507,6 +1510,10 @@ importers:
         version: 4.125.0(@cloudflare/workers-types@5.20260911.1)
 
   infra/perf-monitor:
+    dependencies:
+      jose:
+        specifier: ^6.1.3
+        version: 6.1.3
     devDependencies:
       '@cloudflare/vite-plugin':
         specifier: ^1.0.0
@@ -1517,6 +1524,9 @@ importers:
       vite:
         specifier: ^6.0.0
         version: 6.4.1(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.21.0)(yaml@2.9.0)
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.10(@opentelemetry/api@1.9.0)(@types/node@26.1.1)(@vitest/browser-playwright@4.1.10)(@vitest/ui@4.1.10)(jsdom@26.1.0)(vite@6.4.1(@types/node@25.9.1)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.21.0)(yaml@2.9.0))
       wrangler:
         specifier: 'catalog:'
         version: 4.125.0(@cloudflare/workers-types@5.20260911.1)
@@ -1565,6 +1575,9 @@ importers:
       '@emdash-cms/blocks':
         specifier: workspace:*
         version: link:../blocks
+      '@emdash-cms/internal-utils':
+        specifier: workspace:*
+        version: link:../internal-utils
       '@emdash-cms/plugin-types':
         specifier: workspace:*
         version: link:../plugin-types
@@ -1902,7 +1915,7 @@ importers:
         specifier: 'catalog:'
         version: 5.9.5(@lingui/babel-plugin-lingui-macro@5.9.5(typescript@6.0.3))(react@19.2.4)
       emdash:
-        specifier: workspace:>=1.7.0
+        specifier: workspace:>=1.8.0
         version: link:../core
       kysely:
         specifier: 'catalog:'
@@ -2146,6 +2159,9 @@ importers:
       '@emdash-cms/gutenberg-to-portable-text':
         specifier: workspace:*
         version: link:../gutenberg-to-portable-text
+      '@emdash-cms/internal-utils':
+        specifier: workspace:*
+        version: link:../internal-utils
       '@emdash-cms/plugin-types':
         specifier: workspace:*
         version: link:../plugin-types
@@ -2454,6 +2470,24 @@ importers:
         specifier: 'catalog:'
         version: 4.1.10(@opentelemetry/api@1.9.0)(@types/node@26.1.1)(@vitest/browser-playwright@4.1.10)(@vitest/ui@4.1.10)(jsdom@26.1.0)(vite@8.3.1(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))
 
+  packages/internal-utils:
+    devDependencies:
+      '@arethetypeswrong/cli':
+        specifier: 'catalog:'
+        version: 0.18.2
+      publint:
+        specifier: 'catalog:'
+        version: 0.3.17
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.20.3(@arethetypeswrong/core@0.18.2)(@typescript/native-preview@7.0.0-dev.20260421.2)(oxc-resolver@11.16.4(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.3))(publint@0.3.17)(typescript@6.0.3)
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.10(@opentelemetry/api@1.9.0)(@types/node@26.1.1)(@vitest/browser-playwright@4.1.10)(@vitest/ui@4.1.10)(jsdom@26.1.0)(vite@8.3.1(@types/node@26.1.1)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.21.0)(yaml@2.9.1))
+
   packages/marketplace:
     dependencies:
       hono:
@@ -2657,7 +2691,7 @@ importers:
         specifier: 0.0.43
         version: 0.0.43
       emdash:
-        specifier: workspace:>=1.0.1
+        specifier: workspace:>=1.8.0
         version: link:../../core
     devDependencies:
       '@cloudflare/kumo':
@@ -2778,7 +2812,7 @@ importers:
         specifier: workspace:*
         version: link:../../blocks
       emdash:
-        specifier: workspace:>=0.15.0
+        specifier: workspace:>=1.8.0
         version: link:../../core
       sanitize-html:
         specifier: ^2.17.1
@@ -2843,8 +2877,11 @@ importers:
         specifier: ^2.1.10
         version: 2.1.10(react-dom@19.2.4(react@19.2.4))(react@19.2.4)
       emdash:
-        specifier: workspace:>=0.38.0
+        specifier: workspace:>=1.8.0
         version: link:../../core
+      mime:
+        specifier: ^4.1.0
+        version: 4.1.0
       ulidx:
         specifier: ^2.4.1
         version: 2.4.1

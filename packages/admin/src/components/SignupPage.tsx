@@ -15,11 +15,15 @@ import { Trans, useLingui } from "@lingui/react/macro";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
+import { apiPath } from "../api-path.js";
 import { useAdminBranding } from "../lib/admin-branding-context";
 import { requestSignup, verifySignupToken, type SignupVerifyResult } from "../lib/api";
 import { PasskeyRegistration } from "./auth/PasskeyRegistration";
 import { BrandLogo } from "./Logo.js";
 import { RouterLinkButton } from "./RouterLinkButton.js";
+
+const SIGNUP_OPTIONS_PATH = apiPath`/_emdash/api/auth/signup/register-options`;
+const SIGNUP_COMPLETE_PATH = apiPath`/_emdash/api/auth/signup/complete`;
 
 export function VerificationSentMessage({ email }: { email: string }) {
 	return (
@@ -237,8 +241,8 @@ function VerifyStep({ verifyResult, token, onBack: _onBack }: VerifyStepProps) {
 			{/* Passkey registration */}
 			<div className="pt-4 border-t">
 				<PasskeyRegistration
-					optionsEndpoint="/_emdash/api/auth/signup/register-options"
-					verifyEndpoint="/_emdash/api/auth/signup/complete"
+					optionsEndpoint={SIGNUP_OPTIONS_PATH}
+					verifyEndpoint={SIGNUP_COMPLETE_PATH}
 					onSuccess={handleSignupSuccess}
 					additionalData={{ token, name: name || undefined }}
 					showEducation

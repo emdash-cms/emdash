@@ -46,10 +46,10 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
 	const result = await handleBylineUpdate(emdash.db, params.id!, {
 		slug: body.slug,
 		displayName: body.displayName,
-		bio: body.bio ?? null,
-		avatarMediaId: body.avatarMediaId ?? null,
-		websiteUrl: body.websiteUrl ?? null,
-		userId: body.userId ?? null,
+		bio: body.bio,
+		avatarMediaId: body.avatarMediaId,
+		websiteUrl: body.websiteUrl,
+		userId: body.userId,
 		isGuest: body.isGuest,
 		// Forward `customFields` only when present so the repo treats an
 		// omitted key as "leave existing values untouched". An empty

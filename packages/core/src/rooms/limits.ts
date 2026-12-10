@@ -10,6 +10,8 @@ export const MAX_UPDATE_BYTES = MB;
 export const MAX_ENTRY_BYTES = MB;
 /** Largest compacted document. Past it, the room saves and drops. */
 export const MAX_COMPACTED_BYTES = 2 * MB;
+/** Most output a Node.js room socket can have queued. A socket that would pass it is terminated. */
+export const MAX_QUEUED_SEND_BYTES = 8 * MB;
 /** Largest recovery revision, as stored data. Under D1's 2,000,000-byte row limit. */
 export const MAX_RECOVERY_BYTES = 1_900_000;
 export const MAX_ROOM_CONNECTIONS = 25;

@@ -2299,16 +2299,23 @@ export class ContentRepository {
 		const tableName = getTableName(type);
 		const nowIso = now.toISOString();
 
+		// Keep the status aggregate covered by (deleted_at, status). Reading IDs or
+		// scheduled_at here forces a content-row lookup for every live entry on D1.
+		// Schedule counts use the smaller partial (deleted_at, scheduled_at) index.
+		const schedules = this.db
+			.selectFrom(tableName as keyof Database)
+			.select((eb) => eb.fn.countAll().as("count"))
+			.where("deleted_at" as never, "is", null)
+			.where("scheduled_at" as never, "is not", null);
+
 		const result = await this.db
 			.selectFrom(tableName as keyof Database)
 			.select((eb) => [
-				eb.fn.count("id").as("total"),
+				eb.fn.countAll().as("total"),
 				eb.fn.sum(eb.case().when("status", "=", "published").then(1).else(0).end()).as("published"),
 				eb.fn.sum(eb.case().when("status", "=", "draft").then(1).else(0).end()).as("draft"),
-				sql<number>`SUM(CASE WHEN scheduled_at IS NOT NULL THEN 1 ELSE 0 END)`.as("scheduled"),
-				sql<number>`SUM(CASE WHEN scheduled_at IS NOT NULL AND scheduled_at <= ${nowIso} THEN 1 ELSE 0 END)`.as(
-					"overdue_scheduled",
-				),
+				schedules.as("scheduled"),
+				schedules.where("scheduled_at" as never, "<=", nowIso as never).as("overdue_scheduled"),
 			])
 			.where("deleted_at" as never, "is", null)
 			.executeTakeFirst();

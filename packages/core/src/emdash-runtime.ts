@@ -7,7 +7,7 @@
  * Created once per worker lifetime, cached and reused across requests.
  */
 
-import { getLocaleDir, resolveLocale } from "@emdash-cms/admin/locales";
+import { getLocaleDir, resolveLocale } from "@emdash-cms/admin/locales/config";
 import { Permissions, toRoleLevel, type RoleLevel } from "@emdash-cms/auth";
 import type { Element } from "@emdash-cms/blocks";
 import {
@@ -25,7 +25,7 @@ import { z } from "zod";
 
 import { overlayDraft, saveContent, type ContentWrite } from "./api/content-save.js";
 import { ErrorCode, mapErrorStatus } from "./api/errors.js";
-import { buildManifestCollections } from "./api/handlers/manifest.js";
+import { buildManifestCollections, collectionsForHash } from "./api/handlers/manifest.js";
 import {
 	handleMediaUpload as uploadMedia,
 	type MediaUploadInput,
@@ -37,6 +37,7 @@ import {
 	liveReferenceSelection,
 	mergeStagedReferenceBaselines,
 	mergeStagedReferences,
+	readStagedReferences,
 	STAGED_REFERENCES_BASELINE_KEY,
 	STAGED_REFERENCES_KEY,
 	type StagedReferenceBaselines,
@@ -49,8 +50,9 @@ import {
 } from "./api/list-preconditions.js";
 import { getBasePath } from "./api/public-url.js";
 import { encodeRev, validateRev } from "./api/rev.js";
+import { resolveSiteOrigin } from "./api/site-origin.js";
 import { resolveSiteTitle } from "./api/site-title.js";
-import { getSiteBaseUrl, resolveSiteOrigin } from "./api/site-url.js";
+import { getSiteBaseUrl } from "./api/site-url.js";
 import type {
 	EmDashConfig,
 	PluginAdminPage,
@@ -61,6 +63,7 @@ import { getAuthMode } from "./auth/mode.js";
 import { getTrustedProxyHeaders } from "./auth/trusted-proxy.js";
 import { lookupContentAuthor, sendCommentNotification } from "./comments/notifications.js";
 import type { ContentFieldFilters } from "./content-list-query.js";
+import { findUnsupportedPortableTextMarks } from "./content/converters/mark-safety.js";
 import { keepKnownFields, staleStoredKeys } from "./content/known-fields.js";
 import { isSqlite } from "./database/dialect-helpers.js";
 import { kyselyLogOption } from "./database/instrumentation.js";
@@ -93,6 +96,8 @@ import type {
 	ContentItem as ContentItemInternal,
 	ContentDateField,
 } from "./database/repositories/types.js";
+// oxlint-disable-next-line no-restricted-imports -- marks astro dev, guarded in create()
+import { markDevServer } from "./egress/host-fetch.js";
 import type { ImageValue } from "./fields/types.js";
 import { getI18nConfig, resolveContentCreateLocale } from "./i18n/config.js";
 import { repairLocaleCasing } from "./i18n/repair-locale-casing.js";
@@ -296,6 +301,7 @@ import {
 	SMTP_EMAIL_PLUGIN_ID,
 } from "./plugins/email-smtp.js";
 import { EmailPipeline } from "./plugins/email.js";
+import { HookResultError } from "./plugins/hook-contract.js";
 import {
 	createHookPipeline,
 	EXCLUSIVE_HOOK_KEY_PREFIX,
@@ -317,6 +323,7 @@ import {
 	type RouteCallerInput,
 	type RouteMeta,
 } from "./plugins/routes.js";
+import { setDevServer } from "./plugins/sandbox/dev-server.js";
 import { isContentSaveRejection } from "./plugins/save-rejection.js";
 import type { CronScheduler } from "./plugins/scheduler/types.js";
 import { PluginStateRepository } from "./plugins/state.js";
@@ -354,6 +361,113 @@ const DRAFT_ONLY_UPDATE_KEYS = new Set([
 	"migrateBlocks",
 	"replaceBlocks",
 ]);
+
+function sameJsonValue(left: unknown, right: unknown): boolean {
+	if (left === right) return true;
+	if (
+		typeof left === "number" &&
+		typeof right === "number" &&
+		Number.isNaN(left) &&
+		Number.isNaN(right)
+	) {
+		return true;
+	}
+	if (left instanceof Date || right instanceof Date) {
+		return left instanceof Date && right instanceof Date && left.getTime() === right.getTime();
+	}
+	if (left === null || right === null || typeof left !== "object" || typeof right !== "object") {
+		return false;
+	}
+	if (Array.isArray(left) || Array.isArray(right)) {
+		if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) {
+			return false;
+		}
+		return left.every((item, index) => sameJsonValue(item, right[index]));
+	}
+	const leftEntries = Object.entries(left).filter(([, value]) => value !== undefined);
+	const rightEntries = new Map(Object.entries(right).filter(([, value]) => value !== undefined));
+	if (leftEntries.length !== rightEntries.size) return false;
+	return leftEntries.every(
+		([key, value]) => rightEntries.has(key) && sameJsonValue(value, rightEntries.get(key)),
+	);
+}
+
+function normalizeDraftFieldValue(value: unknown, fieldType: string | undefined): unknown {
+	if (value === undefined || value === null) return null;
+	if (fieldType === "boolean") {
+		if (value === true || value === 1) return true;
+		if (value === false || value === 0) return false;
+	}
+	return value;
+}
+
+function hasDraftDataChanged(params: {
+	baseData: Record<string, unknown>;
+	mergedData: Record<string, unknown>;
+	existingData: Record<string, unknown>;
+	existingSlug: string | null;
+	fieldTypes: ReadonlyMap<string, string>;
+	knownFieldSlugs: ReadonlySet<string> | null;
+	stagedReferences: StagedReferences | undefined;
+	stagedReferenceBaselines: StagedReferenceBaselines | undefined;
+}): boolean {
+	const {
+		baseData,
+		mergedData,
+		existingData,
+		existingSlug,
+		fieldTypes,
+		knownFieldSlugs,
+		stagedReferences,
+		stagedReferenceBaselines,
+	} = params;
+
+	if (knownFieldSlugs) {
+		for (const key of Object.keys(baseData)) {
+			if (!key.startsWith("_") && !knownFieldSlugs.has(key)) return true;
+		}
+	}
+
+	const keys = new Set<string>();
+	for (const key of Object.keys(baseData)) {
+		if (!key.startsWith("_")) keys.add(key);
+	}
+	for (const key of Object.keys(mergedData)) {
+		if (!key.startsWith("_")) keys.add(key);
+	}
+	for (const key of keys) {
+		const fieldType = fieldTypes.get(key);
+		const baseValue = Object.hasOwn(baseData, key) ? baseData[key] : existingData[key];
+		const nextValue = Object.hasOwn(mergedData, key) ? mergedData[key] : existingData[key];
+		if (
+			!sameJsonValue(
+				normalizeDraftFieldValue(baseValue, fieldType),
+				normalizeDraftFieldValue(nextValue, fieldType),
+			)
+		) {
+			return true;
+		}
+	}
+
+	const baseSlug = Object.hasOwn(baseData, "_slug") ? baseData._slug : existingSlug;
+	const nextSlug = Object.hasOwn(mergedData, "_slug") ? mergedData._slug : existingSlug;
+	if (!sameJsonValue(baseSlug ?? null, nextSlug ?? null)) return true;
+
+	if (stagedReferences) {
+		const prevStaged = readStagedReferences(baseData);
+		for (const [fieldSlug, nextGroups] of Object.entries(stagedReferences)) {
+			const prevGroups = prevStaged?.[fieldSlug] ?? stagedReferenceBaselines?.[fieldSlug] ?? [];
+			if (
+				prevGroups.length !== nextGroups.length ||
+				prevGroups.some((group, index) => group !== nextGroups[index])
+			) {
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
 
 /** Field types whose schema is an array, so a stored blank string can never validate. */
 const ARRAY_FIELD_TYPES = new Set<string>(["portableText", "multiSelect", "repeater"]);
@@ -2456,6 +2570,8 @@ export class EmDashRuntime {
 		deps: RuntimeDependencies,
 		timings?: Array<{ name: string; dur: number; desc?: string }>,
 	): Promise<EmDashRuntime> {
+		setDevServer(import.meta.env.DEV && devServer);
+		if (import.meta.env.DEV && devServer) markDevServer();
 		// Helper: time a phase and push into the shared timings array when
 		// provided. Uses performance.now() — monotonic across async boundaries.
 		// No-op when `timings` wasn't passed (preserves backwards compatibility
@@ -2544,11 +2660,11 @@ export class EmDashRuntime {
 				siteOpts.get("site:title"),
 				siteOpts.get("emdash:site_title"),
 			);
-			const siteUrl = resolveSiteOrigin(
-				deps.config,
-				siteOpts.get("site:url"),
-				siteOpts.get("emdash:site_url"),
-			);
+			const siteUrl = resolveSiteOrigin({
+				config: deps.config,
+				siteUrlSetting: siteOpts.get("site:url"),
+				setupUrl: siteOpts.get("emdash:site_url"),
+			});
 			const locale = siteOpts.get("emdash:locale");
 			const repairVersion = siteOpts.get(LOCALE_CASING_REPAIR_OPTION);
 			return {
@@ -2718,7 +2834,10 @@ export class EmDashRuntime {
 
 		const readDb = coalescingDb ?? db;
 		const foldedReads = await foldedColdStartReads;
-		const reads = foldedReads && migrationsCurrent ? foldedReads : await runColdStartReads(readDb);
+		const reads =
+			foldedReads && migrationsCurrent
+				? foldedReads
+				: await runColdStartReads(foldedReads ? db : readDb);
 		const {
 			pluginStates,
 			pluginStatesRead,
@@ -2793,10 +2912,10 @@ export class EmDashRuntime {
 					},
 					{ deadlineMs: DB_INIT_DEADLINE_MS, anchor: (promise) => after(() => promise) },
 				);
-				// The site-info read ran before the seed wrote its defaults, so
-				// refresh the snapshot the plugin context sees.
+				// The site-info read ran before the seed wrote its defaults to `db`, so
+				// refresh from `db` rather than the coalescing read connection.
 				try {
-					siteInfo = (await readSiteInfo(readDb)).siteInfo;
+					siteInfo = (await readSiteInfo(db)).siteInfo;
 				} catch {
 					// Non-fatal — plugin context falls back to undefined fields.
 				}
@@ -3034,68 +3153,10 @@ export class EmDashRuntime {
 			if (!runtimeRef.current) throw new Error("EmDash runtime is not ready");
 			return runtimeRef.current;
 		};
-		const contentActions: ContentActionCallbacks = {
-			begin: (pluginId, invocationId, invalidateContentCache) =>
-				requireRuntime().beginPluginInvocation(pluginId, invocationId, invalidateContentCache),
-			flush: (pluginId, invocationId, final) =>
-				requireRuntime().flushPluginAfterHooks(pluginId, invocationId, final),
-			invalidateMedia: async (pluginId, storageKey, invocationId, invalidateContentCache) =>
-				runtimeRef.current?.invalidatePluginMedia(
-					pluginId,
-					storageKey,
-					invocationId,
-					invalidateContentCache,
-				),
-			getVersioned: (pluginId, collection, id) =>
-				requireRuntime().pluginGetVersioned(pluginId, collection, id),
-			publish: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
-				requireRuntime().pluginPublish(
-					pluginId,
-					collection,
-					id,
-					options,
-					invocationId,
-					invalidateContentCache,
-				),
-			unpublish: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
-				requireRuntime().pluginUnpublish(
-					pluginId,
-					collection,
-					id,
-					options,
-					invocationId,
-					invalidateContentCache,
-				),
-			schedule: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
-				requireRuntime().pluginSchedule(
-					pluginId,
-					collection,
-					id,
-					options,
-					invocationId,
-					invalidateContentCache,
-				),
-			unschedule: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
-				requireRuntime().pluginUnschedule(
-					pluginId,
-					collection,
-					id,
-					options,
-					invocationId,
-					invalidateContentCache,
-				),
-			getTrashedVersioned: (pluginId, collection, id) =>
-				requireRuntime().pluginGetTrashedVersioned(pluginId, collection, id),
-			restore: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
-				requireRuntime().pluginRestore(
-					pluginId,
-					collection,
-					id,
-					options,
-					invocationId,
-					invalidateContentCache,
-				),
-		};
+		const { contentActions, contentCreate } = EmDashRuntime.sandboxContentCallbacks(
+			requireRuntime,
+			() => runtimeRef.current,
+		);
 		const pipelineFactoryOptions = {
 			db,
 			getDb: resolveDb,
@@ -3244,36 +3305,6 @@ export class EmDashRuntime {
 			runtimeDeps: deps,
 			pipelineRef,
 		});
-		const contentCreate: PluginContentCreateCallback = async (
-			_pluginId,
-			collection,
-			input,
-			options,
-		) => {
-			const { seo, ...data } = input;
-			const result = await runtime.handleContentCreate(
-				collection,
-				{
-					data,
-					seo,
-					locale: resolveContentCreateLocale(options?.locale),
-					translationOf: options?.translationOf,
-				},
-				{
-					skipSaveHooks: options?.sandboxOrigin
-						? options.originHook !== undefined
-						: getActiveContentSaveHookName() != null,
-					excludeAfterSavePluginId: _pluginId,
-				},
-			);
-			if (!result.success) {
-				throw Object.assign(new Error(result.error.message), {
-					name: result.error.code,
-					code: result.error.code,
-				});
-			}
-			return result.data.item;
-		};
 		runtime.pipelineFactoryOptions.contentCreate = contentCreate;
 		pipeline.setContextFactory({ contentCreate });
 		sandboxRunner?.setContentCreate?.(contentCreate);
@@ -4192,7 +4223,7 @@ export class EmDashRuntime {
 
 		// Build manifest hash
 		const manifestHash = await hashString(
-			JSON.stringify(manifestCollections) +
+			JSON.stringify(collectionsForHash(manifestCollections)) +
 				JSON.stringify(manifestPlugins) +
 				JSON.stringify(manifestTaxonomies),
 		);
@@ -4528,6 +4559,7 @@ export class EmDashRuntime {
 
 		// Run beforeSave hooks (trusted plugins)
 		let processedData = body.data;
+		let hookSlug: string | undefined;
 		if (!options.skipSaveHooks && this.hooks.hasHooks("content:beforeSave")) {
 			const hookData = collectionInfo
 				? await inferBlockTypes(collectionInfo, body.data, () =>
@@ -4542,8 +4574,10 @@ export class EmDashRuntime {
 					undefined,
 					actor,
 					saveHookDetails,
+					collectionInfo ? new Set(collectionInfo.fields.map((field) => field.slug)) : undefined,
 				);
 				processedData = hookResult.content;
+				hookSlug = hookResult.slug;
 			} catch (error) {
 				return beforeSaveFailure(error);
 			}
@@ -4618,6 +4652,7 @@ export class EmDashRuntime {
 		} = body;
 		const result = await handleContentCreate(this.db, collection, {
 			...contentBody,
+			...(hookSlug === undefined ? {} : { slug: hookSlug }),
 			data: processedData,
 			locale,
 			authorId: body.authorId,
@@ -4677,12 +4712,17 @@ export class EmDashRuntime {
 			migrateBlocks?: boolean;
 			replaceBlocks?: boolean;
 		},
+		/** `exactId` addresses the entry by its ID only, never by slug. */
+		options: { skipSaveHooks?: boolean; exactId?: boolean } = {},
 	) {
 		const actor = body.actor ? { ...body.actor } : undefined;
+		const exactId = { exactId: options.exactId === true };
 
 		// Resolve slug → ID if needed (before any lookups)
 		const repo = new ContentRepository(this.db);
-		const resolvedItem = await repo.findByIdOrSlug(collection, id, body.locale);
+		const resolvedItem = exactId.exactId
+			? await repo.findById(collection, id)
+			: await repo.findByIdOrSlug(collection, id, body.locale);
 		const resolvedId = resolvedItem?.id ?? id;
 		// The entry's draft revision as read before any write here, shared by the steps that read it.
 		const draftBaseReads = new Map<string, ReturnType<RevisionRepository["findDraftBase"]>>();
@@ -4749,10 +4789,18 @@ export class EmDashRuntime {
 		// merge below: each of those needs the field list and the registry does not cache.
 		// A save carrying only a reference selection reaches the draft merge without any
 		// data, so it needs the collection loaded just the same.
-		const collectionInfo =
-			bodyWithoutRev.data || bodyWithoutRev.references
-				? await this.schemaRegistry.getCollectionWithFields(collection).catch(() => null)
-				: null;
+		let collectionInfo: CollectionWithFields | null = null;
+		if (bodyWithoutRev.data || bodyWithoutRev.references) {
+			try {
+				collectionInfo = await this.schemaRegistry.getCollectionWithFields(collection);
+			} catch (error) {
+				console.error("Content update error:", error);
+				return {
+					success: false as const,
+					error: { code: "CONTENT_UPDATE_ERROR", message: "Failed to update content" },
+				};
+			}
+		}
 		const knownFieldSlugs = new Set((collectionInfo?.fields ?? []).map((f) => f.slug));
 		// Staging a draft and writing live columns are two writes, so a list conflict between them
 		// would leave the draft staged. A save based on a read of the lists makes only one of them.
@@ -4793,7 +4841,7 @@ export class EmDashRuntime {
 		let processedData = bodyWithoutRev.data;
 		let resolvedBlockTypes: Awaited<ReturnType<typeof resolveBlockTypes>> | undefined;
 		if (bodyWithoutRev.data) {
-			if (this.hooks.hasHooks("content:beforeSave")) {
+			if (!options.skipSaveHooks && this.hooks.hasHooks("content:beforeSave")) {
 				const hookData = collectionInfo
 					? await inferBlockTypes(collectionInfo, bodyWithoutRev.data, async () => {
 							if (resolvedItem?.draftRevisionId && collectionInfo.supports?.includes("revisions")) {
@@ -4813,8 +4861,10 @@ export class EmDashRuntime {
 						resolvedItem?.locale
 							? { ...saveHookEditors, locale: resolvedItem.locale }
 							: saveHookEditors,
+						collectionInfo ? knownFieldSlugs : undefined,
 					);
 					processedData = hookResult.content;
+					if (hookResult.slug !== undefined) bodyWithoutRev.slug = hookResult.slug;
 				} catch (error) {
 					return beforeSaveFailure(error);
 				}
@@ -4932,6 +4982,9 @@ export class EmDashRuntime {
 					}
 				}
 
+				const fieldTypes = new Map(
+					(collectionInfo?.fields ?? []).map((field) => [field.slug, field.type]),
+				);
 				const revisionRepo = new RevisionRepository(this.db);
 				// Staging is conditioned on the row's version and updatedAt, so the first attempt can
 				// stage against the row read above: a write since then fails it, which returns CONFLICT
@@ -4997,6 +5050,55 @@ export class EmDashRuntime {
 							baseData,
 							stagedReferenceBaselines,
 						);
+					}
+
+					if (
+						!hasDraftDataChanged({
+							baseData,
+							mergedData,
+							existingData: existing.data,
+							existingSlug: existing.slug,
+							fieldTypes,
+							knownFieldSlugs: collectionInfo?.fields ? knownFieldSlugs : null,
+							stagedReferences,
+							stagedReferenceBaselines,
+						})
+					) {
+						if (
+							draftBase?.kind === "autosave" &&
+							existing.draftRevisionId !== existing.liveRevisionId &&
+							bodyWithoutRev.skipRevision !== true
+						) {
+							const marked = await repo.markDraftRevisionKept(collection, resolvedId, existing);
+							if (!marked) {
+								const current = await repo.findById(collection, resolvedId);
+								if (!current) {
+									existing = null;
+									break;
+								}
+								if (
+									current.version !== existing.version ||
+									current.updatedAt !== existing.updatedAt
+								) {
+									if (checksLists) return listConflict();
+									if (body._rev || attempt === MAX_DRAFT_STAGE_ATTEMPTS - 1) {
+										const error = new ContentMutationConflictError();
+										return {
+											success: false as const,
+											error: { code: "CONFLICT", message: error.message },
+										};
+									}
+									existing = current;
+									continue;
+								}
+							}
+						}
+						processedData = attemptData;
+						stagedWrite = {
+							rev: encodeRev(existing),
+							...overlayDraft(existing, draftBase?.data),
+						};
+						break;
 					}
 
 					const entryGroup = existing.translationGroup;
@@ -5103,18 +5205,24 @@ export class EmDashRuntime {
 		// - Otherwise: update everything as before
 		const result =
 			usesDraftRevisions && !liveMetaTouched
-				? await handleContentGet(this.db, collection, resolvedId)
-				: await handleContentUpdate(this.db, collection, resolvedId, {
-						...bodyWithoutRev,
-						// Staging advanced the version a client token holds, so only the lists' own guard
-						// carries over, as the version staging left.
-						_rev: draftStorageChanged ? (checksLists ? stagedWrite?.rev : undefined) : revGuard,
-						data: usesDraftRevisions ? undefined : processedData,
-						slug: usesDraftRevisions ? undefined : bodyWithoutRev.slug,
-						references: usesDraftRevisions ? undefined : bodyWithoutRev.references,
-						authorId: bodyWithoutRev.authorId,
-						bylines: bodyWithoutRev.bylines,
-					});
+				? await handleContentGet(this.db, collection, resolvedId, undefined, undefined, exactId)
+				: await handleContentUpdate(
+						this.db,
+						collection,
+						resolvedId,
+						{
+							...bodyWithoutRev,
+							// Staging advanced the version a client token holds, so only the lists' own guard
+							// carries over, as the version staging left.
+							_rev: draftStorageChanged ? (checksLists ? stagedWrite?.rev : undefined) : revGuard,
+							data: usesDraftRevisions ? undefined : processedData,
+							slug: usesDraftRevisions ? undefined : bodyWithoutRev.slug,
+							references: usesDraftRevisions ? undefined : bodyWithoutRev.references,
+							authorId: bodyWithoutRev.authorId,
+							bylines: bodyWithoutRev.bylines,
+						},
+						exactId,
+					);
 		if (!result.success && checksLists && result.error.code === "CONFLICT") return listConflict();
 		if (result.success && bodyWithoutRev.references) {
 			notifyRoom({ collection, id: resolvedId }, ["references"]);
@@ -5156,7 +5264,7 @@ export class EmDashRuntime {
 		}
 
 		// Run afterSave hooks (fire-and-forget)
-		if (hydrated.success && hydrated.data) {
+		if (!options.skipSaveHooks && hydrated.success && hydrated.data) {
 			const savedLocale = hydrated.data.item.locale;
 			this.runAfterSaveHooks(
 				contentItemToRecord(hydrated.data.item),
@@ -5183,9 +5291,13 @@ export class EmDashRuntime {
 		return this.withRoomHold({ collection, id }, options, () => this.trashEntry(collection, id));
 	}
 
-	private async trashEntry(collection: string, id: string) {
+	private async trashEntry(
+		collection: string,
+		id: string,
+		options: { skipHooks?: boolean; exactId?: boolean } = {},
+	) {
 		// Run beforeDelete hooks (trusted plugins)
-		if (this.hooks.hasHooks("content:beforeDelete")) {
+		if (!options.skipHooks && this.hooks.hasHooks("content:beforeDelete")) {
 			const { allowed } = await this.hooks.runContentBeforeDelete(id, collection);
 			if (!allowed) {
 				return {
@@ -5201,18 +5313,200 @@ export class EmDashRuntime {
 		const policyRejectionRevision = await this.getScheduledPolicyRejectionRevision(collection, id);
 
 		// Delete the content
-		const result = await handleContentDelete(this.db, collection, id);
+		const result = await handleContentDelete(this.db, collection, id, {
+			exactId: options.exactId === true,
+		});
 		if (result.success) {
 			await this.clearScheduledPolicyRejection(collection, result.data.id, policyRejectionRevision);
 			await this.refreshContentUsageAfterSuccessfulWrite(collection, [result.data.id]);
 		}
 
 		// Run afterDelete hooks (deferred past the response via after())
-		if (result.success) {
+		if (!options.skipHooks && result.success) {
 			this.runAfterDeleteHooks(id, collection, false);
 		}
 
 		return result;
+	}
+
+	/**
+	 * The content callbacks a sandbox runner hands to plugins. Each one resolves
+	 * the runtime when it is called, so they can be built before the runtime.
+	 */
+	static sandboxContentCallbacks(
+		requireRuntime: () => EmDashRuntime,
+		currentRuntime: () => EmDashRuntime | null = requireRuntime,
+	): { contentCreate: PluginContentCreateCallback; contentActions: ContentActionCallbacks } {
+		const contentActions: ContentActionCallbacks = {
+			begin: (pluginId, invocationId, invalidateContentCache) =>
+				requireRuntime().beginPluginInvocation(pluginId, invocationId, invalidateContentCache),
+			flush: (pluginId, invocationId, final) =>
+				requireRuntime().flushPluginAfterHooks(pluginId, invocationId, final),
+			invalidateMedia: async (pluginId, storageKey, invocationId, invalidateContentCache) =>
+				currentRuntime()?.invalidatePluginMedia(
+					pluginId,
+					storageKey,
+					invocationId,
+					invalidateContentCache,
+				),
+			getVersioned: (pluginId, collection, id) =>
+				requireRuntime().pluginGetVersioned(pluginId, collection, id),
+			publish: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
+				requireRuntime().pluginPublish(
+					pluginId,
+					collection,
+					id,
+					options,
+					invocationId,
+					invalidateContentCache,
+				),
+			unpublish: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
+				requireRuntime().pluginUnpublish(
+					pluginId,
+					collection,
+					id,
+					options,
+					invocationId,
+					invalidateContentCache,
+				),
+			schedule: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
+				requireRuntime().pluginSchedule(
+					pluginId,
+					collection,
+					id,
+					options,
+					invocationId,
+					invalidateContentCache,
+				),
+			unschedule: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
+				requireRuntime().pluginUnschedule(
+					pluginId,
+					collection,
+					id,
+					options,
+					invocationId,
+					invalidateContentCache,
+				),
+			getTrashedVersioned: (pluginId, collection, id) =>
+				requireRuntime().pluginGetTrashedVersioned(pluginId, collection, id),
+			update: (pluginId, collection, id, data) =>
+				requireRuntime().pluginContentUpdate(pluginId, collection, id, data),
+			delete: (pluginId, collection, id) =>
+				requireRuntime().pluginContentDelete(pluginId, collection, id),
+			restore: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
+				requireRuntime().pluginRestore(
+					pluginId,
+					collection,
+					id,
+					options,
+					invocationId,
+					invalidateContentCache,
+				),
+		};
+		const contentCreate: PluginContentCreateCallback = (pluginId, collection, input, options) =>
+			requireRuntime().pluginContentCreate(pluginId, collection, input, options);
+		return { contentCreate, contentActions };
+	}
+
+	/** Create an entry for a plugin through the same save path as the REST API. */
+	async pluginContentCreate(
+		pluginId: string,
+		collection: string,
+		input: ContentWriteInput,
+		options?: Parameters<PluginContentCreateCallback>[3],
+	): Promise<PluginContentItem> {
+		const { seo, ...data } = input;
+		const result = await this.handleContentCreate(
+			collection,
+			{
+				data,
+				seo,
+				locale: resolveContentCreateLocale(options?.locale),
+				translationOf: options?.translationOf,
+			},
+			{
+				skipSaveHooks: options?.sandboxOrigin
+					? options.originHook !== undefined
+					: getActiveContentSaveHookName() != null,
+				excludeAfterSavePluginId: pluginId,
+			},
+		);
+		if (!result.success) {
+			throw Object.assign(new Error(result.error.message), {
+				name: result.error.code,
+				code: result.error.code,
+			});
+		}
+		return result.data.item;
+	}
+
+	/**
+	 * Whether a sandboxed plugin's write target exists by ID. Plugin writes
+	 * address entries by ID only, never by slug. A missing collection counts
+	 * as present so the write reports it the way the REST API does.
+	 */
+	private async pluginWriteTargetExists(collection: string, id: string): Promise<boolean> {
+		try {
+			return (await new ContentRepository(this.db).findById(collection, id)) !== null;
+		} catch (error) {
+			if (isMissingTableError(error)) return true;
+			throw error;
+		}
+	}
+
+	/**
+	 * Save a sandboxed plugin's update to an entry the way the REST API saves
+	 * one. `slug` in the plugin's data is the entry's slug and a string `status`
+	 * is the entry's status; a `status` of another type is ignored. Every other
+	 * key, including `seo`, is a field value. Content save hooks do not run.
+	 */
+	async pluginContentUpdate(
+		_pluginId: string,
+		collection: string,
+		id: string,
+		input: ContentWriteInput,
+	): Promise<PluginContentItem> {
+		if (!(await this.pluginWriteTargetExists(collection, id))) {
+			throw Object.assign(new Error(`Content item not found: ${id}`), {
+				name: "NOT_FOUND",
+				code: "NOT_FOUND",
+			});
+		}
+		const { slug, status, ...data } = input;
+		const result = await this.handleContentUpdate(
+			collection,
+			id,
+			{
+				data,
+				...(slug === undefined ? {} : { slug: typeof slug === "string" ? slug : null }),
+				...(typeof status === "string" ? { status } : {}),
+			},
+			{ skipSaveHooks: true, exactId: true },
+		);
+		if (!result.success) {
+			throw Object.assign(new Error(result.error.message), {
+				name: result.error.code,
+				code: result.error.code,
+			});
+		}
+		return result.data.item;
+	}
+
+	/**
+	 * Move an entry to Trash for a sandboxed plugin the way the REST API does.
+	 * Resolves `false` when there is no such entry. Content delete hooks do not run.
+	 */
+	async pluginContentDelete(_pluginId: string, collection: string, id: string): Promise<boolean> {
+		if (!(await this.pluginWriteTargetExists(collection, id))) return false;
+		const result = await this.withRoomHold({ collection, id }, {}, () =>
+			this.trashEntry(collection, id, { skipHooks: true, exactId: true }),
+		);
+		if (result.success) return true;
+		if (result.error.code === "NOT_FOUND") return false;
+		throw Object.assign(new Error(result.error.message), {
+			name: result.error.code,
+			code: result.error.code,
+		});
 	}
 
 	// =========================================================================
@@ -5561,9 +5855,6 @@ export class EmDashRuntime {
 		}
 		const id = roomId(entry);
 		if (options.overwrite && (await rooms.isOpen(id))) {
-			// The editor schema loads only where a room is open.
-			const { findUnsupportedPortableTextMarks } =
-				await import("@emdash-cms/admin/internal/portable-text");
 			const values = await options.overwrite();
 			const collection = await this.schemaRegistry.getCollectionWithFields(entry.collection);
 			for (const field of collection?.fields ?? []) {
@@ -6121,11 +6412,20 @@ export class EmDashRuntime {
 		// Run beforeUpload hooks
 		let processedInput = input;
 		if (this.hooks.hasHooks("media:beforeUpload")) {
-			const hookResult = await this.hooks.runMediaBeforeUpload({
-				name: input.filename,
-				type: input.mimeType,
-				size: input.size || 0,
-			});
+			let hookResult: Awaited<ReturnType<HookPipeline["runMediaBeforeUpload"]>>;
+			try {
+				hookResult = await this.hooks.runMediaBeforeUpload({
+					name: input.filename,
+					type: input.mimeType,
+					size: input.size || 0,
+				});
+			} catch (error) {
+				if (!(error instanceof HookResultError)) throw error;
+				return {
+					success: false as const,
+					error: { code: "VALIDATION_ERROR", message: "Invalid media:beforeUpload result" },
+				};
+			}
 			processedInput = {
 				...input,
 				filename: hookResult.file.name,
@@ -6225,6 +6525,9 @@ export class EmDashRuntime {
 				const result = await this.hooks.invokeExclusiveHook("comment:moderate", event);
 				if (!result) return { status: "pending", reason: "No moderator configured" };
 				if (result.error) {
+					if (result.error instanceof HookResultError) {
+						return { status: "pending", reason: "Invalid moderation result" };
+					}
 					console.error(`[comments] Moderation error (${result.pluginId}):`, result.error.message);
 					return { status: "pending", reason: "Moderation error" };
 				}
