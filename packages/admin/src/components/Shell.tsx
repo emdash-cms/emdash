@@ -182,7 +182,7 @@ export function Shell({ children, manifest }: ShellProps) {
 						event.preventDefault();
 						focusMain(mainRef.current);
 					}}
-					className="fixed top-3 start-3 z-50 -translate-y-[calc(100%+--spacing(3))] focus:translate-y-0"
+					className="fixed top-3 start-3 z-50 -translate-y-[calc(100%+--spacing(5))] focus:translate-y-0"
 				>
 					{t`Skip to main content`}
 				</LinkButton>
