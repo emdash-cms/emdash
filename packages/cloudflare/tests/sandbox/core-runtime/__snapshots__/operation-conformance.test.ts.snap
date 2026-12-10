@@ -2978,6 +2978,7 @@ exports[`plugin operation conformance > schema/getCollection: reads a collection
 {
   "reply": {
     "ok": {
+      "autoSlugRedirects": true,
       "dateField": null,
       "description": null,
       "fields": [
@@ -3027,6 +3028,7 @@ exports[`plugin operation conformance > schema/listCollections: lists collection
   "reply": {
     "ok": [
       {
+        "autoSlugRedirects": true,
         "dateField": null,
         "description": null,
         "fields": [
@@ -3067,6 +3069,7 @@ exports[`plugin operation conformance > schema/listCollections: lists collection
         "urlPattern": null,
       },
       {
+        "autoSlugRedirects": true,
         "dateField": null,
         "description": null,
         "fields": [
