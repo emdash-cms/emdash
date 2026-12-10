@@ -36,8 +36,6 @@ export interface ReviewModelEnv {
 	readonly CYBER_API_KEY?: string;
 }
 
-// OpenAI's cyber endpoint serves `cyber/...` models, with safeguards that let a
-// security review describe the vulnerabilities it finds.
 const CYBER_PROJECT = "emdash-ci";
 
 export function reviewModel(env: ReviewModelEnv): string {
