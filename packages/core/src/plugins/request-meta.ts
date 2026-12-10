@@ -92,11 +92,10 @@ function extractGeo(cf: CfProperties | undefined): GeoInfo | null {
  *    request. CF edge overwrites any client-supplied value, so this is the
  *    cryptographically trustworthy path on Workers. Operator-declared
  *    trusted headers cannot override it.
- * 2. `X-Forwarded-For` first entry — trusted only with a `cf` object.
- * 3. Operator-declared trusted proxy headers (from `config.trustedProxyHeaders`
+ * 2. Operator-declared trusted proxy headers (from `config.trustedProxyHeaders`
  *    or the `EMDASH_TRUSTED_PROXY_HEADERS` env var), tried in order. Used as
  *    the primary source off-CF and as a fill-in on CF.
- * 4. `null`
+ * 3. `null`
  *
  * The second argument accepts either the EmDash config or a pre-resolved
  * list of trusted headers, so callers that already have the list don't have
@@ -112,15 +111,11 @@ export function extractRequestMeta(
 
 	let ip: string | null = null;
 
-	// On Cloudflare, prefer the cryptographically trustworthy headers first.
+	// On Cloudflare, prefer the cryptographically trustworthy header first.
 	if (cf) {
 		const cfIp = headers.get("cf-connecting-ip")?.trim();
 		if (cfIp && IP_PATTERN.test(cfIp)) {
 			ip = cfIp;
-		}
-		if (!ip) {
-			const xff = headers.get("x-forwarded-for");
-			ip = xff ? parseFirstForwardedIp(xff) : null;
 		}
 	}
 

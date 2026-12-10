@@ -1,3 +1,5 @@
+import { i18n } from "@lingui/core";
+import { msg } from "@lingui/core/macro";
 import {
 	RouterProvider,
 	createMemoryHistory,
@@ -53,6 +55,7 @@ const SHORT_TEXT_REGEX = /Short Text/;
 const LONG_TEXT_REGEX = /Long Text/;
 const BOOLEAN_REGEX = /Boolean/;
 const RICH_TEXT_REGEX = /Rich Text Rich text editor/;
+const TRANSLATED_SELECT_FIELD_TYPE_REGEX = /^Lista wyboru/;
 const DUPLICATE_SUB_FIELD_SLUG = "Another sub-field already uses this slug. Enter a different one.";
 
 function makeField(overrides: Partial<SchemaField> = {}): SchemaField {
@@ -126,6 +129,23 @@ describe("FieldEditor", () => {
 			}
 		});
 
+		it("translates the Select field type separately from the Select action", async () => {
+			const selectAction = msg`Select`;
+			const selectFieldType = msg({ message: "Select", context: "field type" });
+			i18n.loadAndActivate({
+				locale: "pl",
+				messages: { [selectAction.id]: "Wybierz", [selectFieldType.id]: "Lista wyboru" },
+			});
+			try {
+				const screen = await renderInRouter(<FieldEditor {...defaultProps} />);
+				await expect
+					.element(screen.getByRole("button", { name: TRANSLATED_SELECT_FIELD_TYPE_REGEX }))
+					.toBeInTheDocument();
+			} finally {
+				i18n.loadAndActivate({ locale: "en", messages: {} });
+			}
+		});
+
 		it("does not show config form on initial render", async () => {
 			const screen = await renderInRouter(<FieldEditor {...defaultProps} />);
 			// Label and Slug inputs should NOT be present in type selection step
@@ -167,8 +187,8 @@ describe("FieldEditor", () => {
 		it("shows min/max length validation for string type", async () => {
 			const screen = await renderInRouter(<FieldEditor {...defaultProps} field={stringField} />);
 			await expect.element(screen.getByText("Validation")).toBeInTheDocument();
-			await expect.element(screen.getByLabelText("Min Length")).toBeInTheDocument();
-			await expect.element(screen.getByLabelText("Max Length")).toBeInTheDocument();
+			await expect.element(screen.getByLabelText("Minimum characters")).toBeInTheDocument();
+			await expect.element(screen.getByLabelText("Maximum characters")).toBeInTheDocument();
 		});
 
 		it("shows pattern input for string type", async () => {
@@ -212,8 +232,8 @@ describe("FieldEditor", () => {
 
 		it("does not show min/max length for number type", async () => {
 			const screen = await renderInRouter(<FieldEditor {...defaultProps} field={numberField} />);
-			expect(screen.getByLabelText("Min Length").query()).toBeNull();
-			expect(screen.getByLabelText("Max Length").query()).toBeNull();
+			expect(screen.getByLabelText("Minimum characters").query()).toBeNull();
+			expect(screen.getByLabelText("Maximum characters").query()).toBeNull();
 		});
 	});
 
@@ -229,8 +249,8 @@ describe("FieldEditor", () => {
 
 		it("shows min/max length but no pattern for text type", async () => {
 			const screen = await renderInRouter(<FieldEditor {...defaultProps} field={textField} />);
-			await expect.element(screen.getByLabelText("Min Length")).toBeInTheDocument();
-			await expect.element(screen.getByLabelText("Max Length")).toBeInTheDocument();
+			await expect.element(screen.getByLabelText("Minimum characters")).toBeInTheDocument();
+			await expect.element(screen.getByLabelText("Maximum characters")).toBeInTheDocument();
 			expect(screen.getByLabelText("Pattern (Regex)").query()).toBeNull();
 		});
 
@@ -318,7 +338,7 @@ describe("FieldEditor", () => {
 
 		it("pre-populates validation values", async () => {
 			const screen = await renderInRouter(<FieldEditor {...defaultProps} field={existingField} />);
-			await expect.element(screen.getByLabelText("Max Length")).toHaveValue(200);
+			await expect.element(screen.getByLabelText("Maximum characters")).toHaveValue(200);
 		});
 
 		it("pre-populates slug value", async () => {

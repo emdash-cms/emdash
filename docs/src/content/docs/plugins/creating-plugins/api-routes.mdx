@@ -227,7 +227,11 @@ An MCP tool cannot reference a route with `response: "raw"`. MCP tools use the J
 
 Routes without a `request` declaration keep the original input behavior. EmDash parses JSON request
 bodies for `POST`, `PUT`, and `PATCH`, and query parameters for `GET`, `HEAD`, and `DELETE`. The
-parsed value reaches a sandboxed handler as `routeCtx.input: unknown`.
+parsed value reaches a sandboxed handler as `routeCtx.input: unknown`. The JSON body can be at most
+100 MiB. EmDash stops reading a larger body and responds with `413` and the error code
+`INVALID_PLUGIN_REQUEST`, including when the request has no `Content-Length` header. The limit
+cannot be changed. If a route receives large files, send them in a `bytes` or `form-data` body
+within the declared limits below, or upload them through the media library and pass the media ID.
 
 Declare `request.body` when the route needs another body format or a specific byte limit. The
 available modes are `none`, `json`, `text`, `bytes`, and `form-data`. Request bodies are buffered.
@@ -427,10 +431,17 @@ The response body is `{ kind: "text", value: string }` or
 `{ kind: "bytes", value: Uint8Array }` and is buffered up to 8 MiB. Raw responses may set
 `Accept-Ranges`, `Content-Disposition`, `Content-Encoding`, `Content-Language`, `Content-Range`,
 `Content-Type`, `ETag`, `Last-Modified`, `Location`, and `Retry-After`; the host removes every other
-plugin-supplied header. It adds
+plugin-supplied header. On a public route, `Location` must resolve to the site's own origin, taken
+from `siteUrl` or `EMDASH_SITE_URL` when either is set; any other redirect fails with a 500. It adds
 `X-Content-Type-Options: nosniff`, a sandboxed document content security policy, and
 `Referrer-Policy: no-referrer`. It applies the route's `cacheControl` only to successful public
-`GET` and `HEAD` responses. Other responses use `private, no-store`.
+`GET` and `HEAD` responses to requests without a signed-in user. Other responses use
+`private, no-store`.
+
+A raw redirect cannot make the browser repeat a request other than `GET` or `HEAD`. EmDash answers
+`500` instead when a raw route returns `307` or `308` with a `Location` header for such a request, or
+`301` or `302` for a request other than `POST`. To redirect after a form submission or other write,
+return `303`, which the browser follows with `GET`.
 
 Raw routes cannot serve active same-origin content. EmDash rejects HTML, JavaScript and
 ECMAScript, XHTML, SVG, XML, CSS, WebAssembly, `multipart/related`, and

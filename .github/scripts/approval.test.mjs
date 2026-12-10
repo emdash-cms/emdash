@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
 import { describe, it } from "node:test";
 
 const workflow = readFileSync(new URL("../workflows/approval.yml", import.meta.url), "utf8");
@@ -9,7 +12,12 @@ const script = workflow
 	.map((line) => line.slice(12))
 	.join("\n");
 const AsyncFunction = Object.getPrototypeOf(async () => null).constructor;
-const execute = new AsyncFunction("github", "context", "core", script);
+const execute = new AsyncFunction("github", "context", "core", "require", script);
+const rules = await new AsyncFunction(
+	"context",
+	`${script.split("\nlet governanceFile;")[0]}\nreturn { readOnlyWorkflows, readOnlyScripts, privilegedEvents };`,
+)({ repo: {} });
+const workflowsDir = new URL("../workflows/", import.meta.url);
 const checkName = "Human Maintainer approval";
 
 function review(login, state = "APPROVED", commit = "head", type = "User") {
@@ -70,6 +78,7 @@ function fixture({
 		body: "",
 		user: { login: opener, type: "User" },
 		head: { sha: "head" },
+		base: { ref: "main" },
 		labels: [],
 		draft,
 	};
@@ -77,6 +86,8 @@ function fixture({
 		reviews,
 		files: files.map((file) => (typeof file === "string" ? { filename: file } : file)),
 		commits: [{ sha: "head", parents: [{ sha: "base" }] }],
+		comparisons: {},
+		compareCalls: 0,
 		checks: checks.map((check) => ({ name: checkName, ...check })),
 		comments: [],
 		commentWrites: 0,
@@ -85,6 +96,13 @@ function fixture({
 	const github = {
 		rest: {
 			repos: {
+				compareCommitsWithBasehead: async ({ basehead }) => {
+					state.compareCalls += 1;
+					const comparison = state.comparisons[basehead];
+					assert.ok(comparison, `unexpected comparison ${basehead}`);
+					if (comparison instanceof Error) throw comparison;
+					return { data: comparison };
+				},
 				getContent: async ({ path, ref }) => {
 					const text = path === "GOVERNANCE.md" ? governance : proposals[path];
 					assert.ok(text !== undefined, `unexpected read of ${path}`);
@@ -146,7 +164,7 @@ function fixture({
 		repo: { owner: "emdash-cms", repo: "emdash" },
 		serverUrl: "https://github.com",
 		runId: 123,
-		payload: sweep ? {} : { pull_request: pr },
+		payload: {},
 	};
 	const core = {
 		info: () => null,
@@ -154,7 +172,20 @@ function fixture({
 		warning: (message) => assert.fail(message),
 		setFailed: (message) => assert.fail(message),
 	};
-	return { state, pr, run: () => execute(github, context, core) };
+	const run = async () => {
+		const dir = sweep ? null : mkdtempSync(join(tmpdir(), "approval-"));
+		if (dir) {
+			process.env.PR_FILE = join(dir, "pr.json");
+			writeFileSync(process.env.PR_FILE, JSON.stringify(pr));
+		}
+		try {
+			return await execute(github, context, core, createRequire(import.meta.url));
+		} finally {
+			delete process.env.PR_FILE;
+			if (dir) rmSync(dir, { recursive: true, force: true });
+		}
+	};
+	return { state, pr, run };
 }
 
 function assertStatus(test, conclusion, label) {
@@ -165,6 +196,25 @@ function assertStatus(test, conclusion, label) {
 		label ? [label] : [],
 	);
 	assert.ok(test.state.writes.every((write) => write.status === "completed"));
+}
+
+function workflowEdit(filename, line) {
+	return {
+		filename,
+		status: "modified",
+		patch: `@@ -40,2 +40,3 @@ jobs:\n       - run: pnpm build\n${line}`,
+	};
+}
+
+function changedFiles(paths) {
+	return paths.map((filename) => ({ filename }));
+}
+
+async function assertNeedsTwo(files) {
+	const test = fixture({ reviews: [review("maintainer-one")], files });
+	await test.run();
+	assertStatus(test, "neutral", "review/needs-review");
+	assert.ok(test.state.checks[0].output.summary.includes("❌ 2 human Maintainer approvals"));
 }
 
 describe("Maintainer review status", () => {
@@ -195,6 +245,93 @@ describe("Maintainer review status", () => {
 		assert.equal(test.state.checks.length, 1);
 	});
 
+	it("needs one approval for edits to read-only workflows and their scripts", async () => {
+		const test = fixture({
+			reviews: [review("maintainer-one")],
+			files: [
+				workflowEdit(".github/workflows/ci.yml", "+      - run: pnpm test"),
+				workflowEdit(".github/workflows/visual.yml", "-      - run: pnpm test:e2e"),
+				workflowEdit(".github/workflows/query-counts.yml", "+    name: Measure queries"),
+				{ filename: ".github/scripts/test-plan.mjs", status: "modified" },
+			],
+		});
+		await test.run();
+		assertStatus(test, "success", "review/approved");
+	});
+
+	for (const [change, line] of [
+		["adds a write permission", "+  contents: write"],
+		["requests an OIDC token", "+      id-token: write"],
+		["uses a secret", "+          TOKEN: ${{ secrets.APP_PRIVATE_KEY }}"],
+		["uses a secret in capitals", "+          TOKEN: ${{ SECRETS.APP_PRIVATE_KEY }}"],
+		["spells a secret with a YAML escape", '+          TOKEN: "${{ \\x73ecrets.APP_ID }}"'],
+		["removes its permissions", "-permissions:"],
+		["adds a pull_request_target trigger", "+  pull_request_target:"],
+		["adds a workflow_run trigger", "+  workflow_run:"],
+		["adds an issue_comment trigger", "+  issue_comment:"],
+		["renames the workflow", "+name: Format"],
+		["renames the workflow with a quoted key", '+"name": Format'],
+		["removes its name", "-name: CI"],
+	]) {
+		it(`keeps two approvals when an edit to a read-only workflow ${change}`, async () => {
+			await assertNeedsTwo([workflowEdit(".github/workflows/ci.yml", line)]);
+		});
+	}
+
+	for (const { change, files } of [
+		{
+			change: "adds a workflow under a read-only workflow's name",
+			files: [{ filename: ".github/workflows/ci.yml", status: "added", patch: "+name: CI" }],
+		},
+		{
+			change: "renames a workflow to a read-only workflow's name",
+			files: [
+				{
+					...workflowEdit(".github/workflows/ci.yml", "+      - run: pnpm test"),
+					previous_filename: ".github/workflows/release.yml",
+					status: "renamed",
+				},
+			],
+		},
+		{
+			change: "deletes the test-plan script",
+			files: [{ filename: ".github/scripts/test-plan.mjs", status: "removed" }],
+		},
+		{
+			change: "lists as many files as GitHub returns for a pull request",
+			files: Array.from({ length: 3000 }, (_, index) => `docs/${index}.md`),
+		},
+		{
+			change: "moves a workflow out of the workflows directory",
+			files: [
+				{
+					filename: "archive/release.yml",
+					previous_filename: ".github/workflows/release.yml",
+					status: "renamed",
+				},
+			],
+		},
+		{
+			change: "removes a permission scope from a read-only workflow",
+			files: [workflowEdit(".github/workflows/env-types.yml", "-  contents: read")],
+		},
+		{
+			change: "also edits a privileged workflow",
+			files: [
+				workflowEdit(".github/workflows/ci.yml", "+      - run: pnpm test"),
+				workflowEdit(".github/workflows/release.yml", "+      - run: pnpm test"),
+			],
+		},
+		{
+			change: "edits a read-only workflow so much that GitHub sends no patch",
+			files: [{ filename: ".github/workflows/ci.yml", status: "modified" }],
+		},
+	]) {
+		it(`keeps two approvals when a change ${change}`, async () => {
+			await assertNeedsTwo(files);
+		});
+	}
+
 	it("reports change requests neutrally rather than leaving a running check", async () => {
 		const test = fixture({ reviews: [review("maintainer-one", "CHANGES_REQUESTED")] });
 		await test.run();
@@ -213,14 +350,124 @@ describe("Maintainer review status", () => {
 		assert.equal(test.state.checks.length, 1);
 	});
 
-	it("preserves approval after a merge-only main update", async () => {
+	function mergeUpdate({
+		onBase = "ahead",
+		fromBranch = ["packages/core/src/a.ts"],
+		fromBase = ["packages/core/src/b.ts"],
+		branchSide = ["packages/core/src/b.ts"],
+		baseSide = ["packages/core/src/a.ts"],
+	} = {}) {
 		const test = fixture({ reviews: [review("maintainer-one", "APPROVED", "reviewed")] });
 		test.state.commits = [
 			{ sha: "reviewed", parents: [{ sha: "base" }] },
-			{ sha: "head", parents: [{ sha: "reviewed" }, { sha: "main" }] },
+			{ sha: "head", parents: [{ sha: "reviewed" }, { sha: "main-tip" }] },
 		];
+		test.state.comparisons = {
+			"main-tip...main": { status: onBase, files: [] },
+			"reviewed...head": { status: "ahead", files: changedFiles(fromBranch) },
+			"main-tip...head": { status: "ahead", files: changedFiles(fromBase) },
+			"main-tip...reviewed": { status: "diverged", files: changedFiles(branchSide) },
+			"reviewed...main-tip": { status: "diverged", files: changedFiles(baseSide) },
+		};
+		return test;
+	}
+
+	it("preserves approval after a merge-only main update", async () => {
+		const test = mergeUpdate();
 		await test.run();
 		assertStatus(test, "success", "review/approved");
+	});
+
+	it("needs re-review when a merge commit keeps the branch's copy of a file the base branch changed", async () => {
+		const test = mergeUpdate({
+			fromBranch: [],
+			fromBase: ["packages/core/src/a.ts", "packages/core/src/b.ts"],
+		});
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-rereview");
+	});
+
+	it("needs re-review when both sides changed a file before the merge", async () => {
+		const test = mergeUpdate({
+			branchSide: ["packages/core/src/a.ts", "packages/core/src/b.ts"],
+			fromBase: ["packages/core/src/a.ts", "packages/core/src/b.ts"],
+			fromBranch: [],
+		});
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-rereview");
+	});
+
+	it("needs re-review when a merge commit cannot be compared", async () => {
+		const test = mergeUpdate();
+		test.state.comparisons["reviewed...head"] = Object.assign(new Error("Server Error"), {
+			status: 500,
+		});
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-rereview");
+	});
+
+	it("needs re-review when the commit list ends before the head", async () => {
+		const test = mergeUpdate();
+		test.pr.head.sha = "later";
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-rereview");
+	});
+
+	it("compares each merge once when reviews cover different commits", async () => {
+		const test = mergeUpdate();
+		test.state.reviews.push(review("maintainer-two", "APPROVED", "merged"));
+		test.state.commits = [
+			{ sha: "reviewed", parents: [{ sha: "base" }] },
+			{ sha: "merged", parents: [{ sha: "reviewed" }, { sha: "main-tip" }] },
+			{ sha: "head", parents: [{ sha: "merged" }, { sha: "main-next" }] },
+		];
+		const a = changedFiles(["packages/core/src/a.ts"]);
+		const b = changedFiles(["packages/core/src/b.ts"]);
+		const c = changedFiles(["packages/core/src/c.ts"]);
+		Object.assign(test.state.comparisons, {
+			"reviewed...merged": { status: "ahead", files: a },
+			"main-tip...merged": { status: "ahead", files: b },
+			"main-next...main": { status: "identical", files: [] },
+			"merged...head": { status: "ahead", files: c },
+			"main-next...head": { status: "ahead", files: b },
+			"main-next...merged": { status: "diverged", files: b },
+			"merged...main-next": { status: "diverged", files: c },
+		});
+		await test.run();
+		assertStatus(test, "success", "review/approved");
+		assert.equal(test.state.compareCalls, 10);
+	});
+
+	it("needs re-review when a merge commit also edits a file", async () => {
+		const test = mergeUpdate({
+			fromBranch: ["packages/core/src/a.ts", "packages/core/src/b.ts"],
+		});
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-rereview");
+	});
+
+	it("needs re-review when a merge commit brings in a commit that is not on the base branch", async () => {
+		const test = mergeUpdate({ onBase: "diverged" });
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-rereview");
+	});
+
+	it("needs re-review when a merge commit changes too many files to compare", async () => {
+		const many = Array.from({ length: 300 }, (_, index) => `docs/${index}.md`);
+		const test = mergeUpdate({ fromBranch: many });
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-rereview");
+	});
+
+	it("needs re-review when a merge commit does not build on the reviewed commit", async () => {
+		const test = mergeUpdate();
+		test.state.commits = [
+			{ sha: "unreviewed", parents: [{ sha: "base" }] },
+			{ sha: "reviewed", parents: [{ sha: "base" }] },
+			{ sha: "head", parents: [{ sha: "unreviewed" }, { sha: "main-tip" }] },
+		];
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-rereview");
 	});
 
 	it("finishes all legacy running checks during a sweep", async () => {
@@ -243,6 +490,36 @@ describe("Maintainer review status", () => {
 		await test.run();
 		assertStatus(test, "neutral", null);
 		assert.ok(test.state.checks[0].output.title.includes("Draft"));
+	});
+});
+
+describe("Read-only workflow list", () => {
+	it("lists only workflows without a write permission, a secret or a privileged trigger", () => {
+		const privilege = new RegExp(
+			`secrets|\\bwrite\\b|\\b(?:${rules.privilegedEvents.join("|")})\\b`,
+			"i",
+		);
+		for (const path of rules.readOnlyWorkflows) {
+			const lines = readFileSync(new URL(`../../${path}`, import.meta.url), "utf8")
+				.split("\n")
+				.filter((line) => !line.trimStart().startsWith("#"));
+			assert.ok(
+				lines.some((line) => line.startsWith("permissions:")),
+				`${path} sets no top-level permissions`,
+			);
+			for (const line of lines) assert.doesNotMatch(line, privilege, path);
+		}
+	});
+
+	it("lists only scripts that no other workflow runs", () => {
+		for (const name of readdirSync(workflowsDir)) {
+			const path = `.github/workflows/${name}`;
+			if (name === "approval.yml" || rules.readOnlyWorkflows.has(path)) continue;
+			const text = readFileSync(new URL(name, workflowsDir), "utf8");
+			for (const listed of rules.readOnlyScripts) {
+				assert.ok(!text.includes(basename(listed)), `${path} runs ${listed}`);
+			}
+		}
 	});
 });
 
@@ -375,6 +652,21 @@ describe("Design pull request review status", () => {
 		assert.ok(test.state.checks[0].output.summary.includes("❌ 2 human Maintainer approvals"));
 	});
 
+	it("needs two approvals when a design PR renames a file to the proposal index", async () => {
+		const plan = "---\ntype: feature-plan\nauthors:\n  - Name (@contributor)\n---\n";
+		const test = design({
+			reviews: [review("maintainer-one")],
+			files: [
+				"proposals/example.md",
+				{ ...indexRow, previous_filename: "MAINTAINING.md", status: "renamed" },
+			],
+			proposals: { "proposals/example.md": plan },
+		});
+		await test.run();
+		assertStatus(test, "neutral", "review/needs-review");
+		assert.ok(test.state.checks[0].output.summary.includes("❌ 2 human Maintainer approvals"));
+	});
+
 	it("needs one approval when a design PR only adds a proposal index row", async () => {
 		const plan = "---\ntype: feature-plan\nauthors:\n  - Name (@contributor)\n---\n";
 		const test = design({
@@ -385,7 +677,23 @@ describe("Design pull request review status", () => {
 		assertStatus(test, "success", "review/approved");
 	});
 
-	it("ignores proposal front matter outside design PRs", async () => {
+	for (const file of [
+		{ filename: "proposals/example.md", status: "added" },
+		{ filename: "proposals/example.md", status: "renamed", previous_filename: "notes/example.md" },
+	]) {
+		it(`applies RFC rules when a PR ${file.status === "added" ? "adds" : "moves in"} a proposal without the design marker`, async () => {
+			const test = fixture({
+				files: [file],
+				reviews: [review("maintainer-two")],
+				proposals: { "proposals/example.md": rfc() },
+			});
+			await test.run();
+			assertStatus(test, "neutral", "review/needs-review");
+			assert.ok(test.state.checks[0].output.summary.includes("@project-lead has not accepted"));
+		});
+	}
+
+	it("ignores proposal front matter when a normal PR edits an existing proposal", async () => {
 		const test = fixture({
 			files: ["proposals/example.md"],
 			reviews: [review("maintainer-one")],

@@ -3,7 +3,7 @@ import { sql, type Kysely } from "kysely";
 
 import { after } from "../after.js";
 import { apiError, apiSuccess, handleError } from "../api/error.js";
-import { hashIp } from "../api/handlers/comments.js";
+import { hashIp, publicEntryCondition } from "../api/handlers/comments.js";
 import { isParseError, parseBody } from "../api/parse.js";
 import { createCommentBody } from "../api/schemas/comments.js";
 import { getSiteBaseUrl } from "../api/site-url.js";
@@ -15,6 +15,7 @@ import { CommentRepository } from "../database/repositories/comment.js";
 import type { Database } from "../database/types.js";
 import { validateIdentifier } from "../database/validate.js";
 import type { EmailPipeline } from "../plugins/email.js";
+import { HookResultError } from "../plugins/hook-contract.js";
 import type { HookPipeline } from "../plugins/hooks.js";
 import { extractRequestMeta } from "../plugins/request-meta.js";
 import type { CollectionCommentSettings, ModerationDecision, UserInfo } from "../plugins/types.js";
@@ -83,8 +84,7 @@ export async function submitPublicComment(
 			SELECT id, slug, author_id, published_at
 			FROM ${sql.ref(`ec_${collection}`)}
 			WHERE id = ${contentId}
-			AND status = 'published'
-			AND deleted_at IS NULL
+			AND ${publicEntryCondition}
 		`.execute(runtime.db);
 		const contentRow = contentResult.rows[0];
 
@@ -170,6 +170,9 @@ export async function submitPublicComment(
 				const result = await runtime.hooks.invokeExclusiveHook("comment:moderate", event);
 				if (!result) return { status: "pending", reason: "No moderator configured" };
 				if (result.error) {
+					if (result.error instanceof HookResultError) {
+						return { status: "pending", reason: "Invalid moderation result" };
+					}
 					console.error(`[comments] Moderation error (${result.pluginId}):`, result.error.message);
 					return { status: "pending", reason: "Moderation error" };
 				}
