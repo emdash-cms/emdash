@@ -1,6 +1,6 @@
 {
   "name": "@emdash-cms/admin",
-  "version": "1.4.0",
+  "version": "1.7.1",
   "description": "Admin UI for EmDash CMS",
   "type": "module",
   "main": "dist/index.js",
@@ -11,6 +11,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./internal/app": {
+      "types": "./dist/internal/app.d.ts",
+      "default": "./dist/internal/app.js"
     },
     "./styles.css": "./dist/styles.css",
     "./locales": {
@@ -34,13 +38,53 @@
       "types": "./dist/slugify.d.ts",
       "default": "./dist/slugify.js"
     },
+    "./api-path": {
+      "types": "./dist/api-path.d.ts",
+      "default": "./dist/api-path.js"
+    },
     "./portable-text-table": {
       "types": "./dist/portable-text-table.d.ts",
       "default": "./dist/portable-text-table.js"
     },
+    "./internal/portable-text": {
+      "types": "./dist/internal/portable-text.d.ts",
+      "default": "./dist/internal/portable-text.js"
+    },
+    "./internal/portable-text-links": {
+      "types": "./dist/internal/portable-text-links.d.ts",
+      "default": "./dist/internal/portable-text-links.js"
+    },
+    "./internal/portable-text-y-sync": {
+      "types": "./dist/internal/portable-text-y-sync.d.ts",
+      "default": "./dist/internal/portable-text-y-sync.js"
+    },
+    "./internal/co-editing": {
+      "types": "./dist/internal/co-editing.d.ts",
+      "default": "./dist/internal/co-editing.js"
+    },
+    "./internal/co-editing/types": {
+      "types": "./dist/internal/co-editing/types.d.ts",
+      "default": "./dist/internal/co-editing/types.js"
+    },
     "./html-block": {
       "types": "./dist/html-block.d.ts",
       "default": "./dist/html-block.js"
+    },
+    "./internal/video-block": {
+      "types": "./dist/internal/video-block.d.ts",
+      "default": "./dist/internal/video-block.js"
+    },
+    "./internal/editorial-anchors": {
+      "types": "./dist/internal/editorial-anchors.d.ts",
+      "default": "./dist/internal/editorial-anchors.js"
+    },
+    "./internal/editorial-editor": {
+      "types": "./dist/internal/editorial-editor.d.ts",
+      "default": "./dist/internal/editorial-editor.js"
+    },
+    "./internal/user-avatar": {
+      "types": "./dist/internal/user-avatar.d.ts",
+      "default": "./dist/internal/user-avatar.js"
     }
   },
   "scripts": {
@@ -69,6 +113,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@emdash-cms/blocks": "workspace:*",
+    "@emdash-cms/internal-utils": "workspace:*",
     "@emdash-cms/plugin-types": "workspace:*",
     "@emdash-cms/registry-client": "workspace:*",
     "@emdash-cms/registry-lexicons": "workspace:*",
@@ -111,6 +156,7 @@
     "clsx": "^2.1.1",
     "dompurify": "^3.3.2",
     "highlight.js": "catalog:",
+    "lib0": "catalog:",
     "lowlight": "catalog:",
     "marked": "^17.0.3",
     "modern-tar": "^0.7.5",

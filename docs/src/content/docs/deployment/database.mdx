@@ -17,6 +17,8 @@ Choose one database adapter for each deployment. The database holds the content 
 | **PostgreSQL** | Several Node.js processes need one shared database                  | Node.js              |
 | **libSQL**     | A Node.js deployment needs a remote SQLite-compatible database      | Node.js              |
 
+Built-in full-text search is available only with SQLite-family databases (SQLite, D1, and libSQL) that provide FTS5. It is unavailable with PostgreSQL, including PostgreSQL accessed through Hyperdrive. See the [Search API reference](/reference/rest-api/#search) for the error returned by search endpoints on unsupported databases.
+
 D1 is the default for the Cloudflare templates. SQLite is the simplest Node.js option, but it requires one writable persistent volume and operational database backups.
 
 ## SQLite
@@ -66,6 +68,10 @@ database: sqlite({ url: `file:${process.env.DATABASE_PATH}` });
 EmDash opens SQLite databases in [write-ahead logging (WAL) mode](https://sqlite.org/wal.html). While the site runs, SQLite keeps two extra files next to the database, such as `emdash.db-wal` and `emdash.db-shm`. The process needs write access to the database directory to create them.
 
 The `-wal` file can hold committed changes that are not yet in the main database file. Back up with SQLite's backup command instead of copying only the `.db` file. See [SQLite backup and recovery](/guides/backups/#back-up-sqlite-and-local-libsql).
+
+If the main database file is missing but a `-wal` or `-shm` file remains, EmDash refuses to create a replacement database to protect uncheckpointed content. Stop all processes using the database and restore the original main file, preserving the sidecars. See [restore and reset guidance](/reference/cli/#package-scripts) for accidental renames and intentional resets.
+
+Before moving or restoring a database, stop all processes using it and keep the main file with its matching `-wal` and `-shm` files. Do not pair a restored main file with sidecars from a replacement database: EmDash cannot detect that mismatch, and SQLite can replay unrelated WAL data over the restored file.
 
 WAL requires shared memory, so keep the database on a local disk or block volume rather than a network filesystem such as NFS or SMB.
 
@@ -146,16 +152,17 @@ A session runs the queries of a request one at a time, to keep its bookmark in o
 
 #### Session modes
 
-| Mode             | Behavior                                                                                           |
-| ---------------- | -------------------------------------------------------------------------------------------------- |
-| `"disabled"`     | No sessions. All queries go to primary. Default.                                                   |
-| `"auto"`         | Anonymous requests read from the nearest replica. Authenticated users get read-your-writes consistency via bookmark cookies. |
-| `"primary-first"`| Like `"auto"`, but the first query always goes to the primary. Use for sites with very frequent writes. |
+| Mode              | Behavior                                                                                                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"disabled"`      | No sessions. All queries go to primary. Default.                                                                                                                           |
+| `"auto"`          | Anonymous requests and cold-start init reads use the nearest replica. Authenticated requests get read-your-writes consistency via bookmark cookies (except isolate-level init state; see below). |
+| `"primary-first"` | Like `"auto"`, but each session's first query (including cold-start init reads) goes to the primary. Use when init state must come from the primary or writes are very frequent. |
 
 #### How it works
 
 - **Anonymous visitors** get `first-unconstrained` — reads go to the nearest replica for the lowest latency. Since anonymous users never write, they don't need consistency guarantees.
-- **Authenticated users** (editors, authors) get bookmark-based sessions. After a write, a bookmark cookie ensures the next request sees at least that state.
+- **Authenticated users** (editors, authors) get bookmark-based sessions. After a write, a bookmark cookie ensures the next request sees at least that state for per-request queries.
+- **Cold-start init reads** (plugin enable/disable status, exclusive hook selections, setup flags) run in a bookmark-free session: `first-unconstrained` under `"auto"` and `first-primary` under `"primary-first"`.
 - **Write requests** (`POST`, `PUT`, `DELETE`) always start at the primary database.
 - **Build-time queries** (Astro content collections) bypass sessions entirely and use the primary directly.
 
@@ -187,6 +194,11 @@ A session runs the queries of a request one at a time, to keep its bookmark in o
 	Anonymous visitors may see data that is a few seconds stale. For a CMS this is expected — content
 	changes are not real-time, and if you have route caching enabled the response is already stale by
 	definition.
+
+	With `session: "auto"`, a new Worker isolate also loads init state (plugin status, exclusive hook
+	selections, and setup flags) from a replica without a bookmark and keeps it for the lifetime of
+	that isolate, including when serving authenticated requests. Use `session: "primary-first"` if
+	init state must come from the primary.
 </Aside>
 
 ## libSQL

@@ -9,7 +9,8 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { API_BASE, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
+import { apiPath, withQuery } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
 
 // ---------------------------------------------------------------------------
 // Types — matches the marketplace REST API response shapes
@@ -287,7 +288,7 @@ export interface UninstallPluginOpts {
 // API functions — proxy through site endpoints
 // ---------------------------------------------------------------------------
 
-const MARKETPLACE_BASE = `${API_BASE}/admin/plugins/marketplace`;
+const MARKETPLACE_BASE = apiPath`${API_BASE_PATH}/admin/plugins/marketplace`;
 
 /**
  * Search the marketplace catalog.
@@ -303,9 +304,7 @@ export async function searchMarketplace(
 	if (opts.cursor) params.set("cursor", opts.cursor);
 	if (opts.limit) params.set("limit", String(opts.limit));
 
-	const qs = params.toString();
-	const url = `${MARKETPLACE_BASE}${qs ? `?${qs}` : ""}`;
-	const response = await apiFetch(url);
+	const response = await apiFetch(withQuery(MARKETPLACE_BASE, params));
 	return parseApiResponse<MarketplaceSearchResult>(
 		response,
 		i18n._(msg`Marketplace search failed`),
@@ -317,7 +316,7 @@ export async function searchMarketplace(
  * Proxied through /_emdash/api/admin/plugins/marketplace/:id
  */
 export async function fetchMarketplacePlugin(id: string): Promise<MarketplacePluginDetail> {
-	const response = await apiFetch(`${MARKETPLACE_BASE}/${encodeURIComponent(id)}`);
+	const response = await apiFetch(apiPath`${MARKETPLACE_BASE}/${id}`);
 	if (response.status === 404) {
 		throw new Error(i18n._(msg`Plugin "${id}" not found in marketplace`));
 	}
@@ -332,7 +331,7 @@ export async function installMarketplacePlugin(
 	id: string,
 	opts: InstallPluginOpts = {},
 ): Promise<void> {
-	const response = await apiFetch(`${MARKETPLACE_BASE}/${encodeURIComponent(id)}/install`, {
+	const response = await apiFetch(apiPath`${MARKETPLACE_BASE}/${id}/install`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(opts),
@@ -356,7 +355,7 @@ export async function updateMarketplacePlugin(
 	id: string,
 	opts: UpdatePluginOpts = {},
 ): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/admin/plugins/${encodeURIComponent(id)}/update`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/plugins/${id}/update`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(opts),
@@ -382,7 +381,7 @@ export async function uninstallMarketplacePlugin(
 	id: string,
 	opts: UninstallPluginOpts = {},
 ): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/admin/plugins/${encodeURIComponent(id)}/uninstall`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/plugins/${id}/uninstall`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(opts),
@@ -395,7 +394,7 @@ export async function uninstallMarketplacePlugin(
  * GET /_emdash/api/admin/plugins/updates
  */
 export async function checkPluginUpdates(): Promise<PluginUpdateInfo[]> {
-	const response = await apiFetch(`${API_BASE}/admin/plugins/updates`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/plugins/updates`);
 	const result = await parseApiResponse<{ items: PluginUpdateInfo[] }>(
 		response,
 		i18n._(msg`Failed to check for updates`),

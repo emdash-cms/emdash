@@ -7,6 +7,8 @@ const workerEnv = vi.hoisted(() => ({}) as Record<string, unknown>);
 
 vi.mock("cloudflare:workers", () => ({
 	env: workerEnv,
+	// oxlint-disable-next-line typescript/no-extraneous-class -- Workers RPC base class
+	RpcTarget: class {},
 	// eslint-disable-next-line typescript/no-extraneous-class -- Workers runtime base class
 	DurableObject: class {},
 	WorkerEntrypoint: class {
@@ -40,6 +42,7 @@ vi.mock("virtual:emdash/dialect", async () => {
 });
 
 import { PluginBridge } from "../../src/sandbox/bridge.js";
+import { PluginRuntimeBridge } from "../../src/sandbox/runtime-bridge.js";
 import { BRIDGE_TEST_SCHEMA } from "./bridge-test-schema.js";
 
 type Sqlite = DatabaseSync;
@@ -95,6 +98,7 @@ function statement(db: Sqlite, query: string): Statement {
 type D1TestBinding = {
 	prepare(query: string): Statement;
 	batch(statements: Statement[]): Promise<unknown>;
+	withSession(constraint: string): D1TestBinding;
 };
 
 type DoTestStub = {
@@ -116,12 +120,23 @@ function isDoTestNamespace(binding: D1TestBinding | DoTestNamespace): binding is
 	return "stubCount" in binding;
 }
 
-function d1Binding(db: Sqlite): D1TestBinding {
+function d1Binding(
+	db: Sqlite,
+	stats?: { batches: number; statements: number; constraints: string[] },
+): D1TestBinding {
 	return {
+		withSession(constraint) {
+			stats?.constraints.push(constraint);
+			return this;
+		},
 		prepare(query: string) {
 			return statement(db, query);
 		},
 		async batch(statements: Statement[]) {
+			if (stats) {
+				stats.batches++;
+				stats.statements += statements.length;
+			}
 			return Promise.all(statements.map((item) => item.all()));
 		},
 	};
@@ -192,9 +207,10 @@ afterEach(() => {
 
 describe("PluginBridge configured database adapters", () => {
 	it.each([
-		["d1", "@emdash-cms/cloudflare/db/d1"],
-		["do-sql", "@emdash-cms/cloudflare/db/do-sql"],
-	] as const)("uses the host database for %s storage and KV", async (kind, entrypoint) => {
+		["d1", "@emdash-cms/cloudflare/db/d1", "disabled"],
+		["d1-session", "@emdash-cms/cloudflare/db/d1", "auto"],
+		["do-sql", "@emdash-cms/cloudflare/db/do-sql", "disabled"],
+	] as const)("uses the host database for %s storage and KV", async (kind, entrypoint, session) => {
 		const db = new DatabaseSync(":memory:");
 		schema(db);
 		const decoy = {
@@ -202,15 +218,16 @@ describe("PluginBridge configured database adapters", () => {
 				throw new Error("decoy DB was accessed");
 			},
 		};
-		const binding = kind === "d1" ? d1Binding(db) : doNamespace(db);
+		const batchStats = { batches: 0, statements: 0, constraints: [] as string[] };
+		const binding = kind === "do-sql" ? doNamespace(db) : d1Binding(db, batchStats);
 		const config =
-			kind === "d1"
-				? { binding: "SITE_DATABASE", session: "disabled" }
-				: { binding: "SITE_DATABASE", name: "site", session: "disabled" };
-		const descriptor = { entrypoint, config, type: "sqlite" };
+			kind === "do-sql"
+				? { binding: "SITE_DATABASE", name: "site", session }
+				: { binding: "SITE_DATABASE", session };
+		const descriptor = { entrypoint, config, type: "sqlite" as const };
 		workerEnv.SITE_DATABASE = binding;
 		workerEnv.DB = decoy;
-		const bridge = makeBridge(descriptor, { DB: decoy });
+		const bridge = makeBridge(descriptor, { DB: decoy, SITE_DATABASE: binding });
 
 		await bridge.storagePut("items", "one", { answer: 42 });
 		expect(await bridge.storageGet("items", "one")).toEqual({ answer: 42 });
@@ -222,65 +239,124 @@ describe("PluginBridge configured database adapters", () => {
 		await bridge.kvSet("colour", "blue");
 		expect(await bridge.kvGet("colour")).toBe("blue");
 		const versioned = await bridge.kvGetVersioned("colour");
-		expect(versioned?.value).toBe("blue");
-		const changed = await bridge.kvCompareAndSet("colour", versioned!.revision, "green");
-		expect(changed.applied).toBe(true);
+		expect(versioned).toMatchObject({ value: "blue" });
+		if (
+			!versioned ||
+			typeof versioned !== "object" ||
+			!("revision" in versioned) ||
+			typeof versioned.revision !== "string"
+		) {
+			throw new Error("KV version is missing a revision");
+		}
+		const changed = await bridge.kvCompareAndSet("colour", versioned.revision, "green");
+		expect(changed).toMatchObject({ applied: true });
 		expect(await bridge.kvGet("colour")).toBe("green");
 		const current = await bridge.kvGetVersioned("colour");
-		expect((await bridge.kvCompareAndDelete("colour", current!.revision)).applied).toBe(true);
+		if (
+			!current ||
+			typeof current !== "object" ||
+			!("revision" in current) ||
+			typeof current.revision !== "string"
+		) {
+			throw new Error("current KV version is missing a revision");
+		}
+		expect(await bridge.kvCompareAndDelete("colour", current.revision)).toMatchObject({
+			applied: true,
+		});
 		expect(await bridge.kvGet("colour")).toBeNull();
+
+		await bridge.storagePutMany("items", [
+			{ id: "many-one", data: { value: 1 } },
+			{ id: "many-two", data: { value: 2 } },
+		]);
+		expect(
+			db.prepare("SELECT COUNT(*) AS count FROM _plugin_storage WHERE id LIKE 'many-%'").get()
+				?.count,
+		).toBe(2);
+		if (kind !== "do-sql") {
+			expect(batchStats.batches).toBe(1);
+			expect(batchStats.statements).toBe(2);
+		}
 
 		await bridge.storagePut("items", "cas", { value: 1 });
 		const storedVersion = await bridge.storageGetVersioned("items", "cas");
 		expect(storedVersion).not.toBeNull();
-		expect((await bridge.storageCompareAndSet("items", "cas", "stale", { value: 2 })).applied).toBe(
-			false,
-		);
-		const updated = await bridge.storageCompareAndSet("items", "cas", storedVersion!.revision, {
+		if (
+			!storedVersion ||
+			typeof storedVersion !== "object" ||
+			!("revision" in storedVersion) ||
+			typeof storedVersion.revision !== "string"
+		) {
+			throw new Error("storage version is missing a revision");
+		}
+		expect(await bridge.storageCompareAndSet("items", "cas", "stale", { value: 2 })).toMatchObject({
+			applied: false,
+		});
+		const updated = await bridge.storageCompareAndSet("items", "cas", storedVersion.revision, {
 			value: 2,
 		});
-		expect(updated.applied).toBe(true);
+		expect(updated).toMatchObject({ applied: true });
 		expect(await bridge.storageGet("items", "cas")).toEqual({ value: 2 });
-		expect((await bridge.storageCompareAndDelete("items", "cas", "stale")).applied).toBe(false);
-		expect(updated.applied).toBe(true);
-		if (!updated.applied) throw new Error("storage CAS unexpectedly failed");
-		expect((await bridge.storageCompareAndDelete("items", "cas", updated.revision)).applied).toBe(
-			true,
-		);
+		expect(await bridge.storageCompareAndDelete("items", "cas", "stale")).toMatchObject({
+			applied: false,
+		});
+		if (
+			!updated ||
+			typeof updated !== "object" ||
+			!("revision" in updated) ||
+			typeof updated.revision !== "string"
+		)
+			throw new Error("storage CAS unexpectedly failed");
+		expect(await bridge.storageCompareAndDelete("items", "cas", updated.revision)).toMatchObject({
+			applied: true,
+		});
 		expect(await bridge.storageGet("items", "cas")).toBeNull();
 		expect(await bridge.storageDelete("items", "missing")).toBe(false);
 
 		await bridge.settingsSet("timezone", "UTC");
 		expect(await bridge.settingsGet("timezone")).toBe("UTC");
 		const setting = await bridge.settingsGetVersioned("timezone");
-		expect(setting?.value).toBe("UTC");
-		expect((await bridge.settingsCompareAndSet("timezone", "stale", "PST")).applied).toBe(false);
-		expect((await bridge.settingsCompareAndSet("timezone", setting!.revision, "PST")).applied).toBe(
-			true,
-		);
+		expect(setting).toMatchObject({ value: "UTC" });
+		expect(await bridge.settingsCompareAndSet("timezone", "stale", "PST")).toMatchObject({
+			applied: false,
+		});
+		if (
+			!setting ||
+			typeof setting !== "object" ||
+			!("revision" in setting) ||
+			typeof setting.revision !== "string"
+		) {
+			throw new Error("setting version is missing a revision");
+		}
+		expect(await bridge.settingsCompareAndSet("timezone", setting.revision, "PST")).toMatchObject({
+			applied: true,
+		});
 		expect(await bridge.settingsGet("timezone")).toBe("PST");
 		expect(await bridge.settingsDelete("timezone")).toBe(true);
 		expect(await bridge.settingsGet("timezone")).toBeNull();
 
-		const created = await bridge.contentCreate(
-			"posts",
-			{ slug: "bonjour", title: "Bonjour" },
-			{ locale: "en" },
+		const contentId = "host-content";
+		db.prepare(
+			"INSERT INTO ec_posts (id, slug, status, created_at, updated_at, version, locale, title) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+		).run(
+			contentId,
+			"bonjour",
+			"draft",
+			new Date().toISOString(),
+			new Date().toISOString(),
+			1,
+			"en",
+			"Bonjour",
 		);
-		if ("__emdashContentCreateError" in created) throw new Error(created.error.message);
-		expect(await bridge.contentGet("posts", created.id)).toMatchObject({
+		expect(await bridge.contentGet("posts", contentId)).toMatchObject({
+			id: contentId,
 			data: { title: "Bonjour" },
 			locale: "en",
 		});
-		expect(db.prepare("SELECT title FROM ec_posts WHERE id = ?").get(created.id)?.title).toBe(
-			"Bonjour",
-		);
 		db.exec("DROP TABLE _emdash_collections");
-		expect(await bridge.contentGet("posts", created.id)).toMatchObject({
+		expect(await bridge.contentGet("posts", contentId)).toMatchObject({
 			data: { title: "Bonjour" },
 		});
-		expect(await bridge.contentDelete("posts", created.id)).toBe(true);
-		expect(await bridge.contentGet("posts", created.id)).toBeNull();
 
 		db.prepare(
 			"INSERT INTO media (id, filename, mime_type, size, storage_key, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
@@ -290,6 +366,26 @@ describe("PluginBridge configured database adapters", () => {
 		expect(db.prepare("SELECT alt FROM media WHERE id = 'image'").get()?.alt).toBe("A test image");
 		expect(await bridge.mediaDelete("image")).toBe(true);
 		expect(await bridge.mediaGet("image")).toBeNull();
+
+		db.prepare(
+			"INSERT INTO media (id, storage_key, mime_type) VALUES ('runtime-image', 'runtime.png', 'image/png')",
+		).run();
+		const runtimeBridge = new PluginRuntimeBridge(
+			"adapter-test",
+			["media:write"],
+			"invocation",
+			{ DB: decoy, SITE_DATABASE: binding } as never,
+			{ database: descriptor },
+		);
+		expect(await runtimeBridge.mediaDelete("runtime-image")).toBe(true);
+		expect(db.prepare("SELECT id FROM media WHERE id = 'runtime-image'").get()).toBeUndefined();
+
+		if (kind === "d1-session") {
+			expect(batchStats.constraints.length).toBeGreaterThan(1);
+			expect(batchStats.constraints.every((constraint) => constraint === "first-primary")).toBe(
+				true,
+			);
+		}
 
 		if (isDoTestNamespace(binding)) {
 			expect(binding.stubCount).toBeGreaterThan(1);

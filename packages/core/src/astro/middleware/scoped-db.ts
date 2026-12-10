@@ -28,19 +28,25 @@ interface ScopedDbLifecycle {
  * Whether the request ended authenticated, for the db adapter's `commit()`.
  * `isAuthenticated` is captured before the route runs, so it misses
  * login/signup/invite requests that create the Astro session mid-request;
- * `session.set()` writes the `astro-session` cookie into the jar synchronously,
- * so scanning the outgoing cookies detects them. Only outgoing cookies count —
- * a stale `astro-session` cookie arriving on an anonymous render must not
- * qualify, or its replica-read bookmark would overwrite a fresher one from an
- * earlier authenticated write.
+ * `session.set()` writes the session cookie into the jar synchronously,
+ * so scanning the outgoing cookies detects them. Only cookies the request
+ * issued count — a stale session cookie arriving on an anonymous render, or
+ * moved to its `__Host-` name, must not qualify, or its replica-read bookmark
+ * would overwrite a fresher one from an earlier authenticated write.
  */
 export function requestEndedAuthenticated(
 	isAuthenticated: boolean,
 	cookies: { headers(): Iterable<string> },
+	sessionCookieName = "astro-session",
+	adoptedSessionId?: string,
 ): boolean {
 	if (isAuthenticated) return true;
+	const adopted =
+		adoptedSessionId === undefined ? undefined : `${sessionCookieName}=${adoptedSessionId};`;
 	for (const header of cookies.headers()) {
-		if (header.startsWith("astro-session=")) return true;
+		if (!header.startsWith(`${sessionCookieName}=`)) continue;
+		if (adopted !== undefined && header.startsWith(adopted)) continue;
+		return true;
 	}
 	return false;
 }
@@ -95,10 +101,10 @@ export function wrapResponseForScopedClose(response: Response, close: () => void
 		return response;
 	}
 
-	const transform = new TransformStream<Uint8Array, Uint8Array>({
-		flush: runClose,
-		cancel: runClose,
-	});
+	// The DOM lib's `Transformer` predates the Streams `cancel` callback, so an
+	// inline literal fails its excess-property check.
+	const transformer = { flush: runClose, cancel: runClose };
+	const transform = new TransformStream<Uint8Array, Uint8Array>(transformer);
 	const wrapped = new Response(response.body.pipeThrough(transform), response);
 	const astroCookies = Reflect.get(response, ASTRO_COOKIES_SYMBOL);
 	if (astroCookies !== undefined) {

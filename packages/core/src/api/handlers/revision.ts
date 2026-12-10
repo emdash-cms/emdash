@@ -9,10 +9,12 @@ import { ContentRepository } from "../../database/repositories/content.js";
 import {
 	RevisionRepository,
 	type Revision,
+	type RevisionAuthor,
 	type RevisionWithAuthor,
 } from "../../database/repositories/revision.js";
 import { ContentMutationConflictError } from "../../database/repositories/types.js";
 import type { Database } from "../../database/types.js";
+import { isMissingTableError } from "../../utils/db-errors.js";
 import { encodeRev } from "../rev.js";
 import type { ApiResult, ContentResponse } from "../types.js";
 import {
@@ -38,15 +40,33 @@ export async function handleRevisionList(
 	db: Kysely<Database>,
 	collection: string,
 	entryId: string,
-	params: { limit?: number } = {},
+	params: { limit?: number; locale?: string } = {},
 ): Promise<ApiResult<RevisionListResponse>> {
 	try {
+		const contentRepo = new ContentRepository(db);
+		// Trashed entries keep their history addressable by ID, not by slug.
+		const entry =
+			(await contentRepo.findByIdOrSlug(collection, entryId, params.locale)) ??
+			(await contentRepo.findByIdIncludingTrashed(collection, entryId).catch((error: unknown) => {
+				if (isMissingTableError(error)) return null;
+				throw error;
+			}));
+		if (!entry) {
+			return {
+				success: false,
+				error: {
+					code: "NOT_FOUND",
+					message: `Content item not found: ${entryId}`,
+				},
+			};
+		}
+
 		const repo = new RevisionRepository(db);
 		const [items, total] = await Promise.all([
-			repo.findByEntry(collection, entryId, {
+			repo.findByEntry(collection, entry.id, {
 				limit: Math.max(1, Math.min(params.limit || 50, 100)),
 			}),
-			repo.countByEntry(collection, entryId),
+			repo.countByEntry(collection, entry.id),
 		]);
 
 		return {
@@ -59,6 +79,34 @@ export async function handleRevisionList(
 			error: {
 				code: "REVISION_LIST_ERROR",
 				message: "Failed to list revisions",
+			},
+		};
+	}
+}
+
+export interface RevisionEditorsResponse {
+	items: Array<RevisionAuthor | null>;
+}
+
+/**
+ * Everyone who edited a content entry in the revisions newer than `since`, newest first and once
+ * each. With no `since`, everyone who edited it.
+ */
+export async function handleRevisionEditors(
+	db: Kysely<Database>,
+	collection: string,
+	entryId: string,
+	since: string | null,
+): Promise<ApiResult<RevisionEditorsResponse>> {
+	try {
+		const items = await new RevisionRepository(db).findEditorsSince(collection, entryId, since);
+		return { success: true, data: { items } };
+	} catch {
+		return {
+			success: false,
+			error: {
+				code: "REVISION_EDITORS_ERROR",
+				message: "Failed to list revision editors",
 			},
 		};
 	}

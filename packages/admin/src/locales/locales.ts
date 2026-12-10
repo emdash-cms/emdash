@@ -127,6 +127,13 @@ export const LOCALES: LocaleDefinition[] = [
 		dir: "rtl",
 		dateLocale: () => import("react-day-picker/locale/fa-IR").then((m) => m.faIR),
 	},
+	// Finnish
+	{
+		code: "fi",
+		label: "Suomi",
+		enabled: true,
+		dateLocale: () => import("react-day-picker/locale/fi").then((m) => m.fi),
+	},
 	// French
 	{
 		code: "fr",
@@ -147,6 +154,13 @@ export const LOCALES: LocaleDefinition[] = [
 		label: "Deutsch",
 		enabled: true,
 		dateLocale: () => import("react-day-picker/locale/de").then((m) => m.de),
+	},
+	// Greek
+	{
+		code: "el",
+		label: "Ελληνικά",
+		enabled: false,
+		dateLocale: () => import("react-day-picker/locale/el").then((m) => m.el),
 	},
 	// Hebrew
 	{
@@ -181,7 +195,7 @@ export const LOCALES: LocaleDefinition[] = [
 	{
 		code: "it",
 		label: "Italiano",
-		enabled: false,
+		enabled: true,
 		dateLocale: () => import("react-day-picker/locale/it").then((m) => m.it),
 	},
 	// Japanese
@@ -197,6 +211,13 @@ export const LOCALES: LocaleDefinition[] = [
 		label: "한국어",
 		enabled: false,
 		dateLocale: () => import("react-day-picker/locale/ko").then((m) => m.ko),
+	},
+	// Lithuanian
+	{
+		code: "lt",
+		label: "Lietuvių",
+		enabled: true,
+		dateLocale: () => import("react-day-picker/locale/lt").then((m) => m.lt),
 	},
 	// Norwegian Bokmål
 	{
@@ -281,6 +302,13 @@ export const LOCALES: LocaleDefinition[] = [
 		label: "Українська",
 		enabled: true,
 		dateLocale: () => import("react-day-picker/locale/uk").then((m) => m.uk),
+	},
+	// Vietnamese
+	{
+		code: "vi",
+		label: "Tiếng Việt",
+		enabled: true,
+		dateLocale: () => import("react-day-picker/locale/vi").then((m) => m.vi),
 	},
 	// Pseudo-locale for i18n testing - never enabled in the admin UI by default.
 	// Set EMDASH_PSEUDO_LOCALE=1 in .env to expose it in the locale switcher (dev only).

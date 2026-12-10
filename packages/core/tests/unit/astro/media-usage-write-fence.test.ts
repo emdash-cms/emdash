@@ -71,6 +71,18 @@ describe("media usage activation write fence", () => {
 		expect(next).toHaveBeenCalledTimes(3);
 	});
 
+	it("fences writes under an Astro base", async () => {
+		vi.stubEnv("BASE_URL", "/cms/");
+		await setActivationState("activating");
+		const next = vi.fn(async () => new Response(null, { status: 204 }));
+
+		const response = await invoke("/cms/_emdash/api/content/posts", "POST", next);
+
+		vi.unstubAllEnvs();
+		expect(response.status).toBe(503);
+		expect(next).not.toHaveBeenCalled();
+	});
+
 	async function setActivationState(state: string): Promise<void> {
 		await db
 			.updateTable("_emdash_media_usage_activation")

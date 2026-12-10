@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -11,11 +11,16 @@ import {
 	generateConfigModule,
 	generateDialectModule,
 	generateEnvModule,
+	generateRoomsModule,
 	generateSchedulerModule,
 	generateSeedModule,
+	generateStockImageEndpointModule,
 	RESOLVED_VIRTUAL_BUILD_ID,
+	RESOLVED_VIRTUAL_BUILD_TIME_ID,
 	RESOLVED_VIRTUAL_SANDBOXED_PLUGINS_ID,
 	RESOLVED_VIRTUAL_SCHEDULER_ID,
+	RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID,
+	VIRTUAL_BUILD_TIME_ID,
 } from "../../../../src/astro/integration/virtual-modules.js";
 import {
 	createVirtualModulesPlugin,
@@ -98,6 +103,41 @@ describe("generateDialectModule", () => {
 	});
 });
 
+describe("generateRoomsModule", () => {
+	it("loads the in-process room host on @astrojs/node with co-editing on", () => {
+		expect(generateRoomsModule("@astrojs/node", true, false)).toContain(
+			'export { createRoomHost } from "emdash/internal/co-editing/node"',
+		);
+	});
+
+	it("loads the Durable Object room host on @astrojs/cloudflare with co-editing on", () => {
+		expect(generateRoomsModule("@astrojs/cloudflare", true, true)).toContain(
+			'export { createRoomHost } from "@emdash-cms/cloudflare/internal/rooms"',
+		);
+	});
+
+	it("gives a Cloudflare site that can't resolve @emdash-cms/cloudflare/internal/rooms no room host", () => {
+		const out = generateRoomsModule("@astrojs/cloudflare", true, false);
+		expect(out).toContain("export const createRoomHost = null");
+		expect(out).not.toContain("@emdash-cms/cloudflare");
+	});
+
+	it.each([
+		["@astrojs/node", false, false],
+		["@astrojs/cloudflare", false, true],
+		["@astrojs/netlify", true, true],
+		[undefined, true, true],
+	])(
+		"gives %s with co-editing %s and Cloudflare rooms resolvable %s no room host",
+		(adapter, coEditing, cloudflareRoomsResolves) => {
+			const out = generateRoomsModule(adapter, coEditing, cloudflareRoomsResolves);
+			expect(out).toContain("export const createRoomHost = null");
+			expect(out).not.toContain("co-editing/node");
+			expect(out).not.toContain("@emdash-cms/cloudflare");
+		},
+	);
+});
+
 describe("generateSchedulerModule", () => {
 	it("disables the timer for a Cloudflare production build (Cron Trigger drives it)", () => {
 		const out = generateSchedulerModule("@astrojs/cloudflare");
@@ -141,6 +181,30 @@ describe("generateEnvModule", () => {
 	});
 });
 
+describe("generateStockImageEndpointModule", () => {
+	it("re-exports the endpoint the wrapper replaced", () => {
+		const out = generateStockImageEndpointModule("astro/assets/endpoint/node", false);
+		expect(out).toBe(
+			'export { GET } from "astro/assets/endpoint/node";\nexport const localImagesFromDisk = true;',
+		);
+	});
+
+	it("mirrors Astro's default when no endpoint is configured", () => {
+		expect(generateStockImageEndpointModule(undefined, false)).toBe(
+			'export { GET } from "astro/assets/endpoint/generic";\nexport const localImagesFromDisk = false;',
+		);
+		expect(generateStockImageEndpointModule(undefined, true)).toBe(
+			'export { GET } from "astro/assets/endpoint/dev";\nexport const localImagesFromDisk = true;',
+		);
+	});
+
+	it("reports that the generic endpoint does not read local images from disk", () => {
+		expect(generateStockImageEndpointModule("astro/assets/endpoint/generic", true)).toContain(
+			"export const localImagesFromDisk = false;",
+		);
+	});
+});
+
 describe("createVirtualModulesPlugin scheduler wiring", () => {
 	// Invoke a Vite plugin hook that may be a function or { handler } object.
 	function callHook<T>(hook: unknown, ...args: unknown[]): T {
@@ -181,15 +245,61 @@ describe("createVirtualModulesPlugin scheduler wiring", () => {
 		expect(out).not.toContain("NodeCronScheduler");
 	});
 
-	it("keeps the build timestamp stable across repeated loads", () => {
+	it("keeps the build timestamp stable across repeated loads in its own virtual module", () => {
 		const plugin = buildPlugin("@astrojs/cloudflare");
 		callHook(plugin.configResolved, { command: "build" });
 
-		const first = callHook<string>(plugin.load, RESOLVED_VIRTUAL_BUILD_ID);
-		const second = callHook<string>(plugin.load, RESOLVED_VIRTUAL_BUILD_ID);
+		expect(callHook(plugin.resolveId, VIRTUAL_BUILD_TIME_ID)).toBe(RESOLVED_VIRTUAL_BUILD_TIME_ID);
+		const first = callHook<string>(plugin.load, RESOLVED_VIRTUAL_BUILD_TIME_ID);
+		const second = callHook<string>(plugin.load, RESOLVED_VIRTUAL_BUILD_TIME_ID);
 
 		expect(first).toBe(second);
 		expect(Number(/buildTime = (\d+)/.exec(first)?.[1])).toBeGreaterThan(0);
+
+		const buildModule = callHook<string>(plugin.load, RESOLVED_VIRTUAL_BUILD_ID);
+		expect(buildModule).toBe("export const devServer = false;");
+	});
+
+	it("marks the build module as `devServer` from the Astro command, whatever Vite resolves", () => {
+		const options = {
+			serializableConfig: {},
+			resolvedConfig: {},
+			pluginDescriptors: [],
+			astroConfig: {},
+		} as unknown as VitePluginOptions;
+
+		// `astro build` starts a temporary Vite dev server with the same plugins.
+		const build = createVirtualModulesPlugin(options, false);
+		callHook(build.configResolved, { command: "serve" });
+		expect(callHook<string>(build.load, RESOLVED_VIRTUAL_BUILD_ID)).toContain(
+			"export const devServer = false;",
+		);
+
+		const dev = createVirtualModulesPlugin(options, true);
+		callHook(dev.configResolved, { command: "serve" });
+		expect(callHook<string>(dev.load, RESOLVED_VIRTUAL_BUILD_ID)).toContain(
+			"export const devServer = true;",
+		);
+	});
+
+	it("re-exports the image endpoint the adapter configured before EmDash wrapped it", () => {
+		const plugin = createVirtualModulesPlugin({
+			serializableConfig: {},
+			resolvedConfig: {},
+			pluginDescriptors: [],
+			astroConfig: {
+				adapter: { name: "@astrojs/node" },
+				image: { endpoint: { route: "/_image", entrypoint: "astro/assets/endpoint/node" } },
+			},
+		} as unknown as VitePluginOptions);
+		callHook(plugin.configResolved, { command: "build" });
+
+		expect(callHook(plugin.resolveId, "virtual:emdash/stock-image-endpoint")).toBe(
+			RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID,
+		);
+		expect(callHook(plugin.load, RESOLVED_VIRTUAL_STOCK_IMAGE_ENDPOINT_ID)).toBe(
+			'export { GET } from "astro/assets/endpoint/node";\nexport const localImagesFromDisk = true;',
+		);
 	});
 
 	it("watches resolved sandbox plugin entries", () => {
@@ -284,6 +394,9 @@ describe("generateSeedModule", () => {
 		const out = generateSeedModule(projectRoot);
 		expect(out).toContain(`"name":"dot-emdash"`);
 		expect(out).toContain("export const seed = userSeed;");
+		expect(out).toContain(
+			`export const mediaBasePath = ${JSON.stringify(join(projectRoot, ".emdash"))};`,
+		);
 	});
 
 	it("uses package.json#emdash.seed when .emdash/seed.json is absent", () => {
@@ -296,6 +409,9 @@ describe("generateSeedModule", () => {
 
 		const out = generateSeedModule(projectRoot);
 		expect(out).toContain(`"name":"via-pkg"`);
+		expect(out).toContain(
+			`export const mediaBasePath = ${JSON.stringify(join(projectRoot, "seed"))};`,
+		);
 	});
 
 	it("falls back to seed/seed.json when no pointer is configured", () => {
@@ -309,6 +425,153 @@ describe("generateSeedModule", () => {
 		const out = generateSeedModule(projectRoot);
 		expect(out).toContain(`"name":"conventional-fallback"`);
 		expect(out).toContain("export const seed = userSeed;");
+		expect(out).toContain(
+			`export const mediaBasePath = ${JSON.stringify(join(projectRoot, "seed"))};`,
+		);
+	});
+
+	it("embeds referenced local media and preserves the complete seed through ESM evaluation", async () => {
+		const seedDirectory = join(projectRoot, "seed");
+		mkdirSync(join(seedDirectory, "media"), { recursive: true });
+		const firstBytes = Uint8Array.from([0, 1, 2, 255]);
+		const secondBytes = Uint8Array.from([9, 8, 7]);
+		writeFileSync(join(seedDirectory, "media", "first.bin"), firstBytes);
+		writeFileSync(join(seedDirectory, "media", "second.bin"), secondBytes);
+		writeFileSync(
+			join(seedDirectory, "seed.json"),
+			JSON.stringify({
+				version: "1",
+				settings: { nested: { refs: [{ $media: { file: "media/first.bin" } }] } },
+				collections: [{ slug: "posts", fields: [{ slug: "hero", type: "image" }] }],
+				content: {
+					posts: [
+						{
+							id: "post-1",
+							data: {
+								hero: { $media: { file: "media/first.bin" } },
+								gallery: [{ $media: { file: "media/second.bin" } }],
+							},
+						},
+					],
+				},
+			}),
+		);
+
+		const source = generateSeedModule(projectRoot);
+		const module = await import(`data:text/javascript,${encodeURIComponent(source)}`);
+		expect(module.mediaFiles).toEqual({
+			"media/first.bin": Buffer.from(firstBytes).toString("base64"),
+			"media/second.bin": Buffer.from(secondBytes).toString("base64"),
+		});
+		expect(module.seed.settings.nested.refs[0].$media.file).toBe("media/first.bin");
+		expect(module.seed.content.posts[0].data.gallery[0].$media.file).toBe("media/second.bin");
+		expect(module.seed.collections).toHaveLength(1);
+	});
+
+	it.each([
+		["missing file", "media/missing.bin", false],
+		["absolute path", "__ABSOLUTE_PATH__", true],
+		["traversal", "../outside.bin", true],
+	])("warns and omits a %s instead of embedding it", async (_, file, existsOutsideSeed) => {
+		const seedDirectory = join(projectRoot, "seed");
+		mkdirSync(seedDirectory, { recursive: true });
+		const referencedFile = file === "__ABSOLUTE_PATH__" ? join(projectRoot, "outside.bin") : file;
+		if (existsOutsideSeed)
+			writeFileSync(join(projectRoot, "outside.bin"), Uint8Array.from([1, 2, 3]));
+		writeFileSync(
+			join(seedDirectory, "seed.json"),
+			JSON.stringify({
+				version: "1",
+				content: { posts: [{ data: { image: { $media: { file: referencedFile } } } }] },
+			}),
+		);
+
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+		try {
+			const source = generateSeedModule(projectRoot);
+			const module = await import(`data:text/javascript,${encodeURIComponent(source)}`);
+			expect(module.mediaFiles).toEqual({});
+			expect(module.seed.content.posts[0].data.image.$media.file).toBe(referencedFile);
+			expect(warn).toHaveBeenCalledWith(
+				expect.stringContaining(`[emdash] Could not embed $media.file ${referencedFile}`),
+				expect.anything(),
+			);
+		} finally {
+			warn.mockRestore();
+		}
+	});
+
+	it("warns and omits a symlink that escapes the seed directory", async () => {
+		const seedDirectory = join(projectRoot, "seed");
+		mkdirSync(seedDirectory, { recursive: true });
+		const outside = join(projectRoot, "outside.bin");
+		writeFileSync(outside, Uint8Array.from([1, 2, 3]));
+		symlinkSync(outside, join(seedDirectory, "escape.bin"));
+		writeFileSync(
+			join(seedDirectory, "seed.json"),
+			JSON.stringify({
+				version: "1",
+				content: { posts: [{ data: { image: { $media: { file: "escape.bin" } } } }] },
+			}),
+		);
+
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+		try {
+			const source = generateSeedModule(projectRoot);
+			const module = await import(`data:text/javascript,${encodeURIComponent(source)}`);
+			expect(module.mediaFiles).toEqual({});
+			expect(module.seed.content.posts[0].data.image.$media.file).toBe("escape.bin");
+			expect(warn).toHaveBeenCalledWith(
+				expect.stringContaining("[emdash] Could not embed $media.file escape.bin"),
+				expect.anything(),
+			);
+		} finally {
+			warn.mockRestore();
+		}
+	});
+
+	it.each([
+		["a URL and file", { url: "https://example.com/image.png", file: "media/image.png" }],
+		["an empty file", { file: "" }],
+	])("does not read or warn for %s", async (_, media) => {
+		const seedDirectory = join(projectRoot, "seed");
+		mkdirSync(join(seedDirectory, "media"), { recursive: true });
+		writeFileSync(join(seedDirectory, "media", "image.png"), Uint8Array.from([1, 2, 3]));
+		writeFileSync(
+			join(seedDirectory, "seed.json"),
+			JSON.stringify({
+				version: "1",
+				content: { posts: [{ data: { image: { $media: media } } }] },
+			}),
+		);
+
+		const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+		try {
+			const source = generateSeedModule(projectRoot);
+			const module = await import(`data:text/javascript,${encodeURIComponent(source)}`);
+			expect(module.mediaFiles).toEqual({});
+			expect(module.seed.content.posts[0].data.image.$media).toEqual(media);
+			expect(warn).not.toHaveBeenCalled();
+		} finally {
+			warn.mockRestore();
+		}
+	});
+
+	it("does not embed unreferenced files", () => {
+		const seedDirectory = join(projectRoot, "seed");
+		mkdirSync(join(seedDirectory, "media"), { recursive: true });
+		writeFileSync(join(seedDirectory, "media", "used.bin"), Uint8Array.from([1]));
+		writeFileSync(join(seedDirectory, "media", "unused.bin"), Uint8Array.from([2]));
+		writeFileSync(
+			join(seedDirectory, "seed.json"),
+			JSON.stringify({
+				version: "1",
+				content: { posts: [{ data: { image: { $media: { file: "media/used.bin" } } } }] },
+			}),
+		);
+		const source = generateSeedModule(projectRoot);
+		expect(source).toContain("media/used.bin");
+		expect(source).not.toContain("unused.bin");
 	});
 
 	it("falls through to the default seed when no user seed is found", () => {
@@ -317,5 +580,6 @@ describe("generateSeedModule", () => {
 		const out = generateSeedModule(projectRoot);
 		expect(out).toContain("export const userSeed = null;");
 		expect(out).toContain("export const seed = ");
+		expect(out).toContain("export const mediaBasePath = undefined;");
 	});
 });

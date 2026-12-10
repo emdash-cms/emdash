@@ -37,6 +37,12 @@ and draft pointers. Restoring a revision writes the selected field values direct
 Restoring a revision on a revision-enabled collection does not publish it. Publish the entry after
 reviewing the restored draft.
 
+On a revision-enabled collection, a save that changes only `slug` stages that change in the draft.
+Publish the draft to move the live URL and create its redirect. The REST save response's `item.slug`
+remains the live slug, and a conflicting slug is rejected at publish time. A REST `slug: null` update
+stages slug removal: publication clears the slug for a non-routable collection, but refuses it for a
+routable collection because published entries need a slug.
+
 ## Permissions and write protection
 
 Permissions depend on ownership. An Author can act on an entry they own; an Editor can perform the
@@ -68,9 +74,22 @@ after permanent deletion. Successful after-hooks run after the state change and 
 response has been sent. A plugin can reject save, publish, unpublish, schedule, or move-to-Trash from
 the corresponding before-hook.
 
+A slug-only REST or MCP save runs `content:beforeSave` with an empty `content` field patch in every
+collection. The hook does not receive the submitted slug itself. Publication policies run through
+`content:beforePublish`.
+
+A REST save or an MCP `content_update` that sets `status` to `draft` on a published or scheduled
+entry saves its other fields, then unpublishes the entry. It needs the Unpublish permission as well
+as the Save changes permission. When a `content:beforeUnpublish` hook rejects it, the entry keeps its
+status, live revision, and schedule, and the other fields stay saved. The error's `details._rev` is
+the `_rev` of that save.
+
 When scheduled publication reaches its due time, it uses the publish hooks. If a
 `content:beforePublish` hook rejects that scheduled attempt, EmDash clears the schedule and runs
-`content:afterUnschedule`.
+`content:afterUnschedule`. It does the same when the publish itself refuses the entry with
+`VALIDATION_ERROR` or `SLUG_CONFLICT`, since the next scheduler pass would refuse it again. In both
+cases the dashboard lists the entry with the reason until it is scheduled or published again, or
+the notice is dismissed. Other failures leave the schedule in place for the next pass.
 
 ## Conflicts and retries
 

@@ -1,0 +1,309 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`injected route table > matches the snapshot for astro dev 1`] = `
+"+ /_emdash/api/typegen  api/typegen.ts
++ /_emdash/api/setup/dev-bypass  api/setup/dev-bypass.ts
++ /_emdash/api/auth/dev-bypass  api/auth/dev-bypass.ts
++ /_emdash/api/setup/dev-reset  api/setup/dev-reset.ts
++ /_emdash/api/dev/emails  api/dev/emails.ts"
+`;
+
+exports[`injected route table > matches the snapshot for astro dev on the Cloudflare adapter 1`] = `
+"+ /_emdash/api/typegen  api/typegen.ts
++ /_emdash/api/setup/dev-bypass  api/setup/dev-bypass.ts
++ /_emdash/api/auth/dev-bypass  api/auth/dev-bypass.ts
++ /_emdash/api/setup/dev-reset  api/setup/dev-reset.ts
++ /_emdash/api/dev/emails  api/dev/emails.ts
++ /_emdash/api/dev/scheduled-tasks  api/dev/scheduled-tasks.ts"
+`;
+
+exports[`injected route table > matches the snapshot for astro preview 1`] = `""`;
+
+exports[`injected route table > matches the snapshot for auth provider 1`] = `
+"+ /_emdash/api/auth/example/login  @example/auth/routes/login
++ /_emdash/api/auth/example/callback  @example/auth/routes/callback"
+`;
+
+exports[`injected route table > matches the snapshot for external auth 1`] = `
+"- /_emdash/api/setup/admin  api/setup/admin.ts
+- /_emdash/api/setup/admin/verify  api/setup/admin-verify.ts
+- /_emdash/api/auth/passkey/options  api/auth/passkey/options.ts
+- /_emdash/api/auth/passkey/verify  api/auth/passkey/verify.ts
+- /_emdash/api/auth/passkey  api/auth/passkey/index.ts
+- /_emdash/api/auth/passkey/register/options  api/auth/passkey/register/options.ts
+- /_emdash/api/auth/passkey/register/verify  api/auth/passkey/register/verify.ts
+- /_emdash/api/auth/passkey/[id]  api/auth/passkey/[id].ts
+- /_emdash/api/auth/invite  api/auth/invite/index.ts
+- /_emdash/api/auth/invite/accept  api/auth/invite/accept.ts
+- /_emdash/api/auth/invite/complete  api/auth/invite/complete.ts
+- /_emdash/api/auth/invite/register-options  api/auth/invite/register-options.ts
+- /_emdash/api/auth/magic-link/send  api/auth/magic-link/send.ts
+- /_emdash/api/auth/magic-link/verify  api/auth/magic-link/verify.ts
+- /_emdash/api/auth/handover  api/auth/handover.ts
+- /_emdash/api/auth/oauth/[provider]  api/auth/oauth/[provider].ts
+- /_emdash/api/auth/oauth/[provider]/callback  api/auth/oauth/[provider]/callback.ts
+- /_emdash/api/auth/signup/request  api/auth/signup/request.ts
+- /_emdash/api/auth/signup/verify  api/auth/signup/verify.ts
+- /_emdash/api/auth/signup/register-options  api/auth/signup/register-options.ts
+- /_emdash/api/auth/signup/complete  api/auth/signup/complete.ts
+- /_emdash/api/admin/allowed-domains  api/admin/allowed-domains/index.ts
+- /_emdash/api/admin/allowed-domains/[domain]  api/admin/allowed-domains/[domain].ts"
+`;
+
+exports[`injected route table > matches the snapshot for external auth under astro dev 1`] = `
+"+ /_emdash/api/typegen  api/typegen.ts
++ /_emdash/api/setup/dev-bypass  api/setup/dev-bypass.ts
++ /_emdash/api/auth/dev-bypass  api/auth/dev-bypass.ts
++ /_emdash/api/setup/dev-reset  api/setup/dev-reset.ts
++ /_emdash/api/dev/emails  api/dev/emails.ts
+- /_emdash/api/auth/passkey/options  api/auth/passkey/options.ts
+- /_emdash/api/auth/passkey/verify  api/auth/passkey/verify.ts
+- /_emdash/api/auth/passkey  api/auth/passkey/index.ts
+- /_emdash/api/auth/passkey/register/options  api/auth/passkey/register/options.ts
+- /_emdash/api/auth/passkey/register/verify  api/auth/passkey/register/verify.ts
+- /_emdash/api/auth/passkey/[id]  api/auth/passkey/[id].ts
+- /_emdash/api/auth/invite  api/auth/invite/index.ts
+- /_emdash/api/auth/invite/accept  api/auth/invite/accept.ts
+- /_emdash/api/auth/invite/complete  api/auth/invite/complete.ts
+- /_emdash/api/auth/invite/register-options  api/auth/invite/register-options.ts
+- /_emdash/api/auth/magic-link/send  api/auth/magic-link/send.ts
+- /_emdash/api/auth/magic-link/verify  api/auth/magic-link/verify.ts
+- /_emdash/api/auth/handover  api/auth/handover.ts
+- /_emdash/api/auth/oauth/[provider]  api/auth/oauth/[provider].ts
+- /_emdash/api/auth/oauth/[provider]/callback  api/auth/oauth/[provider]/callback.ts
+- /_emdash/api/auth/signup/request  api/auth/signup/request.ts
+- /_emdash/api/auth/signup/verify  api/auth/signup/verify.ts
+- /_emdash/api/auth/signup/register-options  api/auth/signup/register-options.ts
+- /_emdash/api/auth/signup/complete  api/auth/signup/complete.ts
+- /_emdash/api/admin/allowed-domains  api/admin/allowed-domains/index.ts
+- /_emdash/api/admin/allowed-domains/[domain]  api/admin/allowed-domains/[domain].ts"
+`;
+
+exports[`injected route table > matches the snapshot for marketplace 1`] = `
+"+ /_emdash/api/admin/plugins/marketplace  api/admin/plugins/marketplace/index.ts
++ /_emdash/api/admin/plugins/marketplace/[id]  api/admin/plugins/marketplace/[id]/index.ts
++ /_emdash/api/admin/plugins/marketplace/[id]/icon  api/admin/plugins/marketplace/[id]/icon.ts
++ /_emdash/api/admin/plugins/marketplace/[id]/install  api/admin/plugins/marketplace/[id]/install.ts
++ /_emdash/api/admin/themes/marketplace  api/admin/themes/marketplace/index.ts
++ /_emdash/api/admin/themes/marketplace/[id]  api/admin/themes/marketplace/[id]/index.ts
++ /_emdash/api/admin/themes/marketplace/[id]/thumbnail  api/admin/themes/marketplace/[id]/thumbnail.ts"
+`;
+
+exports[`injected route table > matches the snapshot for mcp disabled 1`] = `"- /_emdash/api/mcp  api/mcp.ts"`;
+
+exports[`injected route table > matches the snapshot for the default build 1`] = `
+"/_emdash/admin/[...path]  admin.astro
+/_emdash/api/manifest  api/manifest.ts
+/_emdash/api/health  api/health.ts
+/_emdash/api/openapi.json  api/openapi.json.ts
+/_emdash/api/visual-editing/action-token  api/visual-editing/action-token.ts
+/_emdash/api/visual-editing/toolbar-labels  api/visual-editing/toolbar-labels.ts
+/_emdash/visual-editing/comments  visual-editing-comments.astro
+/_emdash/api/visual-editing/content/[collection]/[id]/publish  api/visual-editing/content/[collection]/[id]/publish.ts
+/_emdash/api/auth/mode  api/auth/mode.ts
+/_emdash/api/dashboard  api/dashboard.ts
+/_emdash/api/calendar  api/calendar.ts
+/_emdash/api/admin/scheduled-policy-rejections/[collection]/[id]  api/admin/scheduled-policy-rejections/[collection]/[id].ts
+/_emdash/api/content/[collection]  api/content/[collection]/index.ts
+/_emdash/api/content/[collection]/[id]  api/content/[collection]/[id].ts
+/_emdash/api/content/[collection]/[id]/plugin-extensions/[pluginId]/[kind]/[extensionId]  api/content/[collection]/[id]/plugin-extensions/[pluginId]/[kind]/[extensionId].ts
+/_emdash/api/content/[collection]/[id]/revisions  api/content/[collection]/[id]/revisions.ts
+/_emdash/api/content/[collection]/[id]/revisions/editors  api/content/[collection]/[id]/revisions/editors.ts
+/_emdash/api/content/[collection]/[id]/preview-url  api/content/[collection]/[id]/preview-url.ts
+/_emdash/api/content/[collection]/authors  api/content/[collection]/authors.ts
+/_emdash/api/content/[collection]/trash  api/content/[collection]/trash.ts
+/_emdash/api/content/[collection]/[id]/restore  api/content/[collection]/[id]/restore.ts
+/_emdash/api/content/[collection]/[id]/permanent  api/content/[collection]/[id]/permanent.ts
+/_emdash/api/content/[collection]/[id]/duplicate  api/content/[collection]/[id]/duplicate.ts
+/_emdash/api/content/[collection]/[id]/publish  api/content/[collection]/[id]/publish.ts
+/_emdash/api/content/[collection]/[id]/unpublish  api/content/[collection]/[id]/unpublish.ts
+/_emdash/api/content/[collection]/[id]/discard-draft  api/content/[collection]/[id]/discard-draft.ts
+/_emdash/api/content/[collection]/[id]/compare  api/content/[collection]/[id]/compare.ts
+/_emdash/api/content/[collection]/[id]/lock  api/content/[collection]/[id]/lock.ts
+/_emdash/api/content/[collection]/[id]/room  api/content/[collection]/[id]/room.ts
+/_emdash/api/content/[collection]/[id]/threads  api/content/[collection]/[id]/threads/index.ts
+/_emdash/api/content/[collection]/[id]/threads/anchors  api/content/[collection]/[id]/threads/anchors.ts
+/_emdash/api/content/[collection]/[id]/threads/mentionable  api/content/[collection]/[id]/threads/mentionable.ts
+/_emdash/api/content/[collection]/[id]/threads/[threadId]  api/content/[collection]/[id]/threads/[threadId]/index.ts
+/_emdash/api/content/[collection]/[id]/threads/[threadId]/comments  api/content/[collection]/[id]/threads/[threadId]/comments/index.ts
+/_emdash/api/content/[collection]/[id]/threads/[threadId]/comments/[commentId]  api/content/[collection]/[id]/threads/[threadId]/comments/[commentId].ts
+/_emdash/api/content/[collection]/[id]/translations  api/content/[collection]/[id]/translations.ts
+/_emdash/api/content/[collection]/[id]/schedule  api/content/[collection]/[id]/schedule.ts
+/_emdash/api/content/[collection]/[id]/references/[relation]/children  api/content/[collection]/[id]/references/[relation]/children.ts
+/_emdash/api/content/[collection]/[id]/references/[relation]/parents  api/content/[collection]/[id]/references/[relation]/parents.ts
+/_emdash/api/revisions/[revisionId]  api/revisions/[revisionId]/index.ts
+/_emdash/api/revisions/[revisionId]/restore  api/revisions/[revisionId]/restore.ts
+/_emdash/api/media  api/media.ts
+/_emdash/api/media/upload-url  api/media/upload-url.ts
+/_emdash/api/media/file/[...key]  api/media/file/[...key].ts
+/_emdash/api/media/asset/[id]/[filename]  api/media/asset/[id]/[filename].ts
+/_emdash/api/media/folders  api/media/folders/index.ts
+/_emdash/api/media/folders/[id]  api/media/folders/[id].ts
+/_emdash/api/media/[id]  api/media/[id].ts
+/_emdash/api/media/[id]/usage  api/media/[id]/usage.ts
+/_emdash/api/media/[id]/confirm  api/media/[id]/confirm.ts
+/_emdash/api/media/[id]/upload  api/media/[id]/upload.ts
+/_emdash/api/media/[id]/replace  api/media/[id]/replace.ts
+/_emdash/api/media/providers  api/media/providers/index.ts
+/_emdash/api/media/providers/[providerId]  api/media/providers/[providerId]/index.ts
+/_emdash/api/media/providers/[providerId]/[itemId]  api/media/providers/[providerId]/[itemId].ts
+/_emdash/api/admin/media-usage/repair  api/admin/media-usage/repair.ts
+/_emdash/api/admin/media-usage/work  api/admin/media-usage/work/index.ts
+/_emdash/api/admin/media-usage/work/retry  api/admin/media-usage/work/retry.ts
+/_emdash/api/admin/media-usage/activation  api/admin/media-usage/activation.ts
+/_emdash/api/admin/media-usage/progress  api/admin/media-usage/progress.ts
+/_emdash/api/admin/media-usage/collection-deletions  api/admin/media-usage/collection-deletions/index.ts
+/_emdash/api/admin/media-usage/collection-deletions/retry  api/admin/media-usage/collection-deletions/retry.ts
+/_emdash/api/import/probe  api/import/probe.ts
+/_emdash/api/import/wordpress/analyze  api/import/wordpress/analyze.ts
+/_emdash/api/import/wordpress/prepare  api/import/wordpress/prepare.ts
+/_emdash/api/import/wordpress/execute  api/import/wordpress/execute.ts
+/_emdash/api/import/wordpress/media  api/import/wordpress/media.ts
+/_emdash/api/import/wordpress/rewrite-urls  api/import/wordpress/rewrite-urls.ts
+/_emdash/api/import/wordpress-plugin/analyze  api/import/wordpress-plugin/analyze.ts
+/_emdash/api/import/wordpress-plugin/execute  api/import/wordpress-plugin/execute.ts
+/_emdash/api/import/wordpress-plugin/callback  api/import/wordpress-plugin/callback.ts
+/_emdash/api/schema  api/schema/index.ts
+/_emdash/api/schema/collections  api/schema/collections/index.ts
+/_emdash/api/schema/block-types  api/schema/block-types/index.ts
+/_emdash/api/schema/block-types/[slug]/versions/[version]/activate  api/schema/block-types/[slug]/versions/[version]/activate.ts
+/_emdash/api/schema/block-types/[slug]  api/schema/block-types/[slug]/index.ts
+/_emdash/api/schema/collections/reorder  api/schema/collections/reorder.ts
+/_emdash/api/schema/collections/[slug]  api/schema/collections/[slug]/index.ts
+/_emdash/api/schema/collections/[slug]/fields  api/schema/collections/[slug]/fields/index.ts
+/_emdash/api/schema/collections/[slug]/fields/reorder  api/schema/collections/[slug]/fields/reorder.ts
+/_emdash/api/schema/collections/[slug]/fields/[fieldSlug]  api/schema/collections/[slug]/fields/[fieldSlug].ts
+/_emdash/api/schema/orphans  api/schema/orphans/index.ts
+/_emdash/api/schema/orphans/[slug]  api/schema/orphans/[slug].ts
+/_emdash/api/settings  api/settings.ts
+/_emdash/api/settings/email  api/settings/email.ts
+/_emdash/api/settings/domain  api/settings/domain.ts
+/_emdash/api/settings/domain/notify  api/settings/domain-notify.ts
+/_emdash/api/site/domain-proof  api/site/domain-proof.ts
+/_emdash/api/settings/backups  api/settings/backups/index.ts
+/_emdash/api/settings/backups/export  api/settings/backups/export.ts
+/_emdash/api/settings/backups/archives  api/settings/backups/archives/index.ts
+/_emdash/api/settings/backups/archives/[name]  api/settings/backups/archives/[name].ts
+/_emdash/api/admin/transfer/[...path]  api/admin/transfer/[...path].ts
+/_emdash/api/snapshot  api/snapshot.ts
+/_emdash/api/taxonomies  api/taxonomies/index.ts
+/_emdash/api/taxonomies/bulk-tag  api/taxonomies/bulk-tag.ts
+/_emdash/api/taxonomies/[name]  api/taxonomies/[name].ts
+/_emdash/api/taxonomies/[name]/translations  api/taxonomies/[name]/translations.ts
+/_emdash/api/taxonomies/[name]/reorder  api/taxonomies/[name]/reorder.ts
+/_emdash/api/taxonomies/[name]/terms  api/taxonomies/[name]/terms/index.ts
+/_emdash/api/taxonomies/[name]/terms/[slug]  api/taxonomies/[name]/terms/[slug].ts
+/_emdash/api/taxonomies/[name]/terms/[slug]/translations  api/taxonomies/[name]/terms/[slug]/translations.ts
+/_emdash/api/content/[collection]/[id]/terms/[taxonomy]  api/content/[collection]/[id]/terms/[taxonomy].ts
+/_emdash/api/relations  api/relations/index.ts
+/_emdash/api/relations/[id]  api/relations/[id]/index.ts
+/_emdash/api/admin/plugins  api/admin/plugins/index.ts
+/_emdash/api/admin/plugins/[id]  api/admin/plugins/[id]/index.ts
+/_emdash/api/admin/plugins/[id]/enable  api/admin/plugins/[id]/enable.ts
+/_emdash/api/admin/plugins/[id]/disable  api/admin/plugins/[id]/disable.ts
+/_emdash/api/admin/plugins/[id]/mcp  api/admin/plugins/[id]/mcp.ts
+/_emdash/api/admin/plugins/[id]/settings  api/admin/plugins/[id]/settings.ts
+/_emdash/api/admin/plugins/registry/install  api/admin/plugins/registry/install.ts
+/_emdash/api/admin/plugins/registry/verify  api/admin/plugins/registry/verify.ts
+/_emdash/api/admin/plugins/registry/artifact  api/admin/plugins/registry/artifact.ts
+/_emdash/api/admin/plugins/registry/publisher-handle  api/admin/plugins/registry/publisher-handle.ts
+/_emdash/api/admin/plugins/registry/[id]/update  api/admin/plugins/registry/[id]/update.ts
+/_emdash/api/admin/plugins/registry/[id]/uninstall  api/admin/plugins/registry/[id]/uninstall.ts
+/_emdash/api/admin/plugins/[id]/update  api/admin/plugins/[id]/update.ts
+/_emdash/api/admin/plugins/[id]/uninstall  api/admin/plugins/[id]/uninstall.ts
+/_emdash/api/admin/plugins/updates  api/admin/plugins/updates.ts
+/_emdash/api/admin/core-update  api/admin/core-update.ts
+/_emdash/api/admin/hooks/exclusive  api/admin/hooks/exclusive/index.ts
+/_emdash/api/admin/hooks/exclusive/[hookName]  api/admin/hooks/exclusive/[hookName].ts
+/_emdash/api/themes/preview  api/themes/preview.ts
+/_emdash/api/admin/users  api/admin/users/index.ts
+/_emdash/api/admin/bylines  api/admin/bylines/index.ts
+/_emdash/api/admin/bylines/[id]  api/admin/bylines/[id]/index.ts
+/_emdash/api/admin/bylines/[id]/translations  api/admin/bylines/[id]/translations.ts
+/_emdash/api/admin/byline-fields  api/admin/byline-fields/index.ts
+/_emdash/api/admin/byline-fields/reorder  api/admin/byline-fields/reorder.ts
+/_emdash/api/admin/byline-fields/[slug]  api/admin/byline-fields/[slug].ts
+/_emdash/api/admin/byline-fields/[slug]/usage  api/admin/byline-fields/[slug]/usage.ts
+/_emdash/api/admin/users/[id]  api/admin/users/[id]/index.ts
+/_emdash/api/admin/users/[id]/disable  api/admin/users/[id]/disable.ts
+/_emdash/api/admin/users/[id]/enable  api/admin/users/[id]/enable.ts
+/_emdash/api/admin/users/[id]/send-recovery  api/admin/users/[id]/send-recovery.ts
+/_emdash/api/admin/api-tokens  api/admin/api-tokens/index.ts
+/_emdash/api/admin/api-tokens/[id]  api/admin/api-tokens/[id].ts
+/_emdash/api/admin/oauth-clients  api/admin/oauth-clients/index.ts
+/_emdash/api/admin/oauth-clients/[id]  api/admin/oauth-clients/[id].ts
+/_emdash/api/oauth/device/code  api/oauth/device/code.ts
+/_emdash/api/oauth/device/token  api/oauth/device/token.ts
+/_emdash/api/oauth/device/authorize  api/oauth/device/authorize.ts
+/_emdash/api/oauth/token/refresh  api/oauth/token/refresh.ts
+/_emdash/api/oauth/token/revoke  api/oauth/token/revoke.ts
+/_emdash/.well-known/auth  api/well-known/auth.ts
+/_emdash/api/oauth/token  api/oauth/token.ts
+/_emdash/oauth/authorize  api/oauth/authorize.ts
+/_emdash/oauth/authorize-guard  api/oauth/authorize-guard.ts
+/.well-known/oauth-protected-resource  api/well-known/oauth-protected-resource.ts
+/.well-known/oauth-authorization-server/_emdash  api/well-known/oauth-authorization-server.ts
+/_emdash/api/oauth/register  api/oauth/register.ts
+/_emdash/api/plugins/[pluginId]/[...path]  api/plugins/[pluginId]/[...path].ts
+/_emdash/api/menus  api/menus/index.ts
+/_emdash/api/menus/[name]  api/menus/[name].ts
+/_emdash/api/menus/[name]/items  api/menus/[name]/items.ts
+/_emdash/api/menus/[name]/items/[id]  api/menus/[name]/items/[id].ts
+/_emdash/api/menus/[name]/reorder  api/menus/[name]/reorder.ts
+/_emdash/api/menus/[name]/translations  api/menus/[name]/translations.ts
+/_emdash/api/widget-areas  api/widget-areas/index.ts
+/_emdash/api/widget-components  api/widget-components.ts
+/_emdash/api/widget-areas/[name]  api/widget-areas/[name].ts
+/_emdash/api/widget-areas/[name]/widgets  api/widget-areas/[name]/widgets.ts
+/_emdash/api/widget-areas/[name]/widgets/[id]  api/widget-areas/[name]/widgets/[id].ts
+/_emdash/api/widget-areas/[name]/reorder  api/widget-areas/[name]/reorder.ts
+/_emdash/api/sections  api/sections/index.ts
+/_emdash/api/sections/[slug]  api/sections/[slug].ts
+/_emdash/api/redirects  api/redirects/index.ts
+/_emdash/api/redirects/404s/summary  api/redirects/404s/summary.ts
+/_emdash/api/redirects/404s  api/redirects/404s/index.ts
+/_emdash/api/redirects/[id]  api/redirects/[id].ts
+/_emdash/api/search  api/search/index.ts
+/_emdash/api/search/suggest  api/search/suggest.ts
+/_emdash/api/search/stats  api/search/stats.ts
+/_emdash/api/search/rebuild  api/search/rebuild.ts
+/_emdash/api/search/enable  api/search/enable.ts
+/_emdash/api/comments/[collection]/[contentId]  api/comments/[collection]/[contentId]/index.ts
+/_emdash/api/comments/[collection]/[contentId]/reactions  api/comments/[collection]/[contentId]/reactions.ts
+/_emdash/api/admin/comments  api/admin/comments/index.ts
+/_emdash/api/admin/comments/counts  api/admin/comments/counts.ts
+/_emdash/api/admin/comments/bulk  api/admin/comments/bulk.ts
+/_emdash/api/admin/comments/[id]/status  api/admin/comments/[id]/status.ts
+/_emdash/api/admin/comments/[id]  api/admin/comments/[id].ts
+/sitemap.xml  sitemap.xml.ts
+/sitemap-[collection].xml  sitemap-[collection].xml.ts
+/robots.txt  robots.txt.ts
+/_emdash/api/setup/status  api/setup/status.ts
+/_emdash/api/setup  api/setup/index.ts
+/_emdash/api/setup/admin  api/setup/admin.ts
+/_emdash/api/setup/admin/verify  api/setup/admin-verify.ts
+/_emdash/api/auth/me  api/auth/me.ts
+/_emdash/api/auth/logout  api/auth/logout.ts
+/_emdash/api/auth/passkey/options  api/auth/passkey/options.ts
+/_emdash/api/auth/passkey/verify  api/auth/passkey/verify.ts
+/_emdash/api/auth/passkey  api/auth/passkey/index.ts
+/_emdash/api/auth/passkey/register/options  api/auth/passkey/register/options.ts
+/_emdash/api/auth/passkey/register/verify  api/auth/passkey/register/verify.ts
+/_emdash/api/auth/passkey/[id]  api/auth/passkey/[id].ts
+/_emdash/api/auth/invite  api/auth/invite/index.ts
+/_emdash/api/auth/invite/accept  api/auth/invite/accept.ts
+/_emdash/api/auth/invite/complete  api/auth/invite/complete.ts
+/_emdash/api/auth/invite/register-options  api/auth/invite/register-options.ts
+/_emdash/api/auth/magic-link/send  api/auth/magic-link/send.ts
+/_emdash/api/auth/magic-link/verify  api/auth/magic-link/verify.ts
+/_emdash/api/auth/handover  api/auth/handover.ts
+/_emdash/api/auth/oauth/[provider]  api/auth/oauth/[provider].ts
+/_emdash/api/auth/oauth/[provider]/callback  api/auth/oauth/[provider]/callback.ts
+/_emdash/api/auth/signup/request  api/auth/signup/request.ts
+/_emdash/api/auth/signup/verify  api/auth/signup/verify.ts
+/_emdash/api/auth/signup/register-options  api/auth/signup/register-options.ts
+/_emdash/api/auth/signup/complete  api/auth/signup/complete.ts
+/_emdash/api/admin/allowed-domains  api/admin/allowed-domains/index.ts
+/_emdash/api/admin/allowed-domains/[domain]  api/admin/allowed-domains/[domain].ts
+/_emdash/api/mcp  api/mcp.ts"
+`;

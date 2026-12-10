@@ -1,3 +1,4 @@
+import { apiPath, pathSegments, tryPath } from "../api-path.js";
 import type { MediaItem, MediaProviderItem } from "./api/media.js";
 
 export function canonicalMediaProviderId(provider: string | undefined): string {
@@ -135,6 +136,7 @@ export function providerItemToMediaItem(
 		filename: item.filename,
 		mimeType: item.mimeType,
 		url: item.previewUrl || "",
+		playerUrl: item.playerUrl,
 		// Providers may report size as a first-class field or stash it in `meta`
 		// (Cloudflare Stream uses `meta.size`); 0 means "unknown".
 		size: item.size ?? metaNumber(item.meta, "size") ?? 0,
@@ -174,7 +176,8 @@ export function createUploadPreviewUrl(file: File): string | undefined {
 }
 
 /** Root-absolute path prefix for locally stored media served by EmDash. */
-const INTERNAL_MEDIA_PREFIX = "/_emdash/api/media/file/";
+const INTERNAL_MEDIA_PATH = apiPath`/_emdash/api/media/file`;
+const INTERNAL_MEDIA_PREFIX = `${String(INTERNAL_MEDIA_PATH)}/`;
 
 /**
  * URL of the local media file route for a storage key or media ID.
@@ -182,20 +185,29 @@ const INTERNAL_MEDIA_PREFIX = "/_emdash/api/media/file/";
  * Keys can contain `/` (an existing bucket layout such as `2026/08/photo.jpg`), and the
  * `[...key]` route matches them as path segments, so each segment is encoded on its own:
  * `?`, `#` and `%` stay inside the path, but `/` still separates segments. A key with an
- * empty, `.` or `..` segment is encoded whole instead, because the URL parser would
+ * empty, `.` or `..` segment is encoded as one segment instead, because the URL parser would
  * collapse those segments (even percent-encoded ones) and move the request off the route;
  * encoded whole, the slashes become `%2F` and no segment is a dot segment any more.
  *
- * That covers slash-delimited traversal only. A key that is exactly `.` or `..` has no
- * representation as a path segment: the parser collapses `%2e` and `%2e%2e` the same way.
- * Neither is a valid storage key.
+ * A key that cannot be represented as path segments (empty, exactly `.` or `..`, or containing
+ * a backslash or control character) gives an empty string, which callers treat as no URL.
  */
 export function localMediaFileUrl(key: string): string {
 	const segments = key.split("/");
-	if (segments.some((segment) => segment === "" || segment === "." || segment === "..")) {
-		return `${INTERNAL_MEDIA_PREFIX}${encodeURIComponent(key)}`;
-	}
-	return `${INTERNAL_MEDIA_PREFIX}${segments.map(encodeURIComponent).join("/")}`;
+	const wholeKey = segments.some(
+		(segment) => segment === "" || segment === "." || segment === "..",
+	);
+	return (
+		tryPath(() =>
+			wholeKey
+				? apiPath`${INTERNAL_MEDIA_PATH}/${key}`
+				: apiPath`${INTERNAL_MEDIA_PATH}/${pathSegments(key)}`,
+		) ?? ""
+	);
+}
+
+export function isLocalMediaFileUrl(url: string): boolean {
+	return url.startsWith(INTERNAL_MEDIA_PREFIX);
 }
 
 export function getMediaPreviewUrl(originalUrl: string, contentHash?: string | null): string {

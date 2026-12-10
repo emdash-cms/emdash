@@ -4,6 +4,11 @@
 	"main": "./src/worker.ts",
 	"compatibility_date": "2026-02-24",
 	"compatibility_flags": ["nodejs_compat"],
+	// Site imports and exports need Workers Paid; Free's 10 ms CPU limit is unsuitable for media hashing.
+	// For larger transfers, optionally set a higher CPU limit and redeploy after changing the plan or setting.
+	// "limits": {
+	// 	"cpu_ms": 300000,
+	// },
 	"d1_databases": [
 		{
 			"binding": "DB",
@@ -16,6 +21,13 @@
 			"bucket_name": "my-marketing-media",
 		},
 	],
+	// Co-editing rooms, one Durable Object per entry being edited
+	"durable_objects": {
+		"bindings": [{ "name": "EMDASH_ROOMS", "class_name": "EmDashRoom" }],
+	},
+	"exports": {
+		"EmDashRoom": { "type": "durable-object", "storage": "sqlite" },
+	},
 	// Sandboxed plugins require Worker Loader, available on Workers paid plans. Uncomment to enable:
 	// "worker_loaders": [{ "binding": "LOADER" }],
 	// General maintenance cron trigger

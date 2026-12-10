@@ -9,13 +9,12 @@ import type { APIRoute } from "astro";
 import { z } from "zod";
 
 import { requirePerm } from "#api/authorize.js";
-import { apiError } from "#api/error.js";
+import { apiError, unwrapResult } from "#api/error.js";
 import {
 	getPluginSettingsSchema,
 	handlePluginSettingsGet,
 	handlePluginSettingsUpdate,
 } from "#api/handlers/plugin-settings.js";
-import { unwrapResult } from "#api/index.js";
 import { isParseError, parseBody } from "#api/parse.js";
 
 export const prerender = false;

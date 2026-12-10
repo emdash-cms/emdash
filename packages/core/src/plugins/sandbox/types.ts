@@ -34,7 +34,7 @@ export interface ResourceLimits {
 	cpuMs?: number;
 	/** Memory limit in MB (default: 128MB) */
 	memoryMb?: number;
-	/** Maximum subrequests per invocation (default: 10) */
+	/** Maximum subrequests per invocation (default: 30) */
 	subrequests?: number;
 	/** Wall-clock time limit in milliseconds (default: 30000ms) */
 	wallTimeMs?: number;
@@ -93,7 +93,7 @@ export type SandboxContentCreateCallback = (
 	},
 ) => Promise<ContentItem>;
 
-export type SandboxHttpFetchCallback = typeof fetch;
+export type SandboxHttpFetchCallback = typeof globalThis.fetch;
 
 /**
  * Options for creating a sandbox runner
@@ -125,6 +125,8 @@ export interface SandboxOptions {
 		locale: string;
 		trailingSlash?: "always" | "never" | "ignore";
 	};
+	/** Astro's base without its trailing slash, for public URLs the bridge builds. */
+	basePath?: string;
 	/** Email send callback, wired from the EmailPipeline by the runtime */
 	emailSend?: SandboxEmailSendCallback;
 	commentModerate?: SandboxCommentModerateCallback;

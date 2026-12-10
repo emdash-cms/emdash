@@ -62,7 +62,7 @@ import { generatePluginWrapper } from "./wrapper.js";
 const DEFAULT_LIMITS = {
 	cpuMs: 50,
 	memoryMb: 128,
-	subrequests: 10,
+	subrequests: 30,
 	wallTimeMs: 30_000,
 } as const;
 
@@ -280,7 +280,9 @@ export class CloudflareSandboxRunner implements SandboxRunner {
 					manifest.id,
 					normalizePluginCapabilities(manifest.capabilities || []),
 					invocationId,
+					env,
 					{
+						database: this.options.database,
 						contentCreate: this.contentCreate,
 						beforeContentWrite: this.options.beforeContentWrite,
 						contentActions: this.contentActions,

@@ -11,7 +11,7 @@ interface BridgeDialectModule {
 		isWrite: boolean;
 		cookies: { get: () => undefined; set: () => void };
 		url: URL;
-	}) => { db: Kysely<Database>; close?: () => void } | null;
+	}) => { db: Kysely<unknown>; close?: () => void } | null;
 }
 
 let dialectModulePromise: Promise<BridgeDialectModule> | undefined;
@@ -49,9 +49,10 @@ export async function withBridgeDb<T>(
 	if (!scope && !adapter.createDialect)
 		throw new Error("Sandbox database adapter is not configured");
 	const db =
-		scope?.db ?? new Kysely<Database>({ dialect: await adapter.createDialect!(descriptor.config) });
+		scope?.db ?? new Kysely<unknown>({ dialect: await adapter.createDialect!(descriptor.config) });
 	try {
-		return await fn(db);
+		// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The adapter handle addresses the configured site's schema.
+		return await fn(db as Kysely<Database>);
 	} finally {
 		if (scope?.close) scope.close();
 		else await db.destroy();

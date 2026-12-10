@@ -9,6 +9,8 @@ const { workerEnv, pending } = vi.hoisted(() => ({
 }));
 vi.mock("cloudflare:workers", () => ({
 	env: workerEnv,
+	// oxlint-disable-next-line typescript/no-extraneous-class -- Workers RPC base class
+	RpcTarget: class {},
 	waitUntil: (promise: Promise<unknown>) => {
 		pending.push(promise);
 	},
@@ -24,6 +26,7 @@ vi.mock("virtual:emdash/dialect", async () => import("../../src/db/hyperdrive.js
 
 import { withBridgeDb } from "../../src/sandbox/bridge-db.js";
 import { PluginBridge } from "../../src/sandbox/bridge.js";
+import { PluginRuntimeBridge } from "../../src/sandbox/runtime-bridge.js";
 import { BRIDGE_TEST_SCHEMA } from "./bridge-test-schema.js";
 
 const descriptor = {
@@ -127,21 +130,36 @@ describe.skipIf(!process.env.EMDASH_TEST_PG)("PluginBridge Hyperdrive PostgreSQL
 				),
 			).toEqual({ title: "shared" });
 			const version = await bridge.storageGetVersioned("items", "one");
+			if (
+				!version ||
+				typeof version !== "object" ||
+				!("revision" in version) ||
+				typeof version.revision !== "string"
+			)
+				throw new Error("storage version is missing a revision");
 			expect(
-				(await bridge.storageCompareAndSet("items", "one", version!.revision, { title: "updated" }))
-					.applied,
-			).toBe(true);
+				await bridge.storageCompareAndSet("items", "one", version.revision, { title: "updated" }),
+			).toMatchObject({ applied: true });
 			await bridge.settingsSet("timezone", "UTC");
 			expect(await bridge.settingsGet("timezone")).toBe("UTC");
-			const content = await bridge.contentCreate("posts", { title: "A post", slug: "a-post" });
-			if ("__emdashContentCreateError" in content) throw new Error(content.error.message);
-			expect(await bridge.contentGet("posts", content.id)).toMatchObject({
+			const contentId = "host-content";
+			await host.query(
+				"INSERT INTO ec_posts (id, slug, status, created_at, updated_at, version, locale, title) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+				[
+					contentId,
+					"a-post",
+					"draft",
+					new Date().toISOString(),
+					new Date().toISOString(),
+					1,
+					"en",
+					"A post",
+				],
+			);
+			expect(await bridge.contentGet("posts", contentId)).toMatchObject({
+				id: contentId,
 				data: { title: "A post" },
 			});
-			expect(
-				(await host.query("SELECT title FROM ec_posts WHERE id = $1", [content.id])).rows[0].title,
-			).toBe("A post");
-			expect(await bridge.contentDelete("posts", content.id)).toBe(true);
 			await host.query(
 				"INSERT INTO media (id, filename, mime_type, size, storage_key, status, created_at) VALUES ('image', 'test.png', 'image/png', 10, 'test.png', 'ready', $1)",
 				[new Date().toISOString()],
@@ -151,7 +169,15 @@ describe.skipIf(!process.env.EMDASH_TEST_PG)("PluginBridge Hyperdrive PostgreSQL
 			expect((await host.query("SELECT alt FROM media WHERE id = 'image'")).rows[0].alt).toBe(
 				"A test image",
 			);
-			expect(await bridge.mediaDelete("image")).toBe(true);
+			const runtimeBridge = new PluginRuntimeBridge(
+				"test",
+				["media:write"],
+				"invocation",
+				{},
+				{ database: descriptor },
+			);
+			expect(await runtimeBridge.mediaDelete("image")).toBe(true);
+			expect((await host.query("SELECT id FROM media WHERE id = 'image'")).rowCount).toBe(0);
 		} finally {
 			await Promise.all(pending.splice(0));
 			await host.end();

@@ -12,25 +12,27 @@
 
 import { AsyncLocalStorage } from "node:async_hooks";
 
+import type { z } from "zod";
+
+import { applyCommentBeforeCreateResult } from "../comments/before-create.js";
 import type { BylineSummary } from "../database/repositories/types.js";
 import { toBylineInfo } from "./byline-access.js";
 import { inspectContentPolicyDecision } from "./content-policy.js";
 import { PluginContextFactory, type PluginContextFactoryOptions } from "./context.js";
+import {
+	compilePayloadProjection,
+	parseHookResult,
+	warnDroppedResultProperties,
+} from "./hook-contract.js";
+import { HOOK_DECLARATIONS, type DeclaredHookName, type HookEvent } from "./hook-declarations.js";
 import type {
 	ResolvedPlugin,
 	ResolvedHook,
 	PluginContext,
 	ActorInfo,
-	ContentHookEvent,
 	ContentSaveHookDetails,
-	ContentDeleteEvent,
-	ContentStateChangeEvent,
-	MediaUploadEvent,
-	MediaAfterUploadEvent,
-	LifecycleEvent,
-	UninstallEvent,
 	CronEvent,
-	EmailBeforeSendEvent,
+	EmailMessage,
 	EmailBeforeSendHandler,
 	EmailDeliverHandler,
 	EmailAfterSendHandler,
@@ -51,7 +53,6 @@ import type {
 	LifecycleHandler,
 	UninstallHandler,
 	CronHandler,
-	EmailMessage,
 	CommentBeforeCreateEvent,
 	CommentBeforeCreateHandler,
 	CommentModerateHandler,
@@ -61,49 +62,17 @@ import type {
 	CommentAfterModerateHandler,
 	BylineAfterSaveHandler,
 	BylineAfterDeleteHandler,
-	PageMetadataEvent,
 	PageMetadataHandler,
 	PageMetadataContribution,
-	PageFragmentEvent,
 	PageFragmentHandler,
 	PageFragmentContribution,
+	PublicPageContext,
 	ContentPolicyEvent,
-	ContentPolicyDecision,
 	ContentSchedulePolicyEvent,
+	MediaItem,
 } from "./types.js";
 
-// Hook name type for v2
-type HookNameV2 =
-	| "plugin:install"
-	| "plugin:activate"
-	| "plugin:deactivate"
-	| "plugin:uninstall"
-	| "content:beforeSave"
-	| "content:afterSave"
-	| "content:beforeDelete"
-	| "content:afterDelete"
-	| "content:beforePublish"
-	| "content:beforeSchedule"
-	| "content:beforeUnpublish"
-	| "content:afterPublish"
-	| "content:afterUnpublish"
-	| "content:afterRestore"
-	| "content:afterSchedule"
-	| "content:afterUnschedule"
-	| "media:beforeUpload"
-	| "media:afterUpload"
-	| "cron"
-	| "email:beforeSend"
-	| "email:deliver"
-	| "email:afterSend"
-	| "comment:beforeCreate"
-	| "comment:moderate"
-	| "comment:afterCreate"
-	| "comment:afterModerate"
-	| "byline:afterSave"
-	| "byline:afterDelete"
-	| "page:metadata"
-	| "page:fragments";
+type HookNameV2 = DeclaredHookName;
 
 /**
  * Map from hook name to handler type — used for type-safe hook retrieval
@@ -124,11 +93,6 @@ type ContentPolicyRunResult = {
 	cancellation?: { pluginId: string; reason: string };
 	results: HookResult<void>[];
 };
-
-type ContentPolicyHandler<TEvent extends ContentPolicyEvent> = (
-	event: TEvent,
-	ctx: PluginContext,
-) => Promise<ContentPolicyDecision>;
 
 interface HookHandlerMap {
 	"plugin:install": LifecycleHandler;
@@ -163,6 +127,49 @@ interface HookHandlerMap {
 	"page:fragments": PageFragmentHandler;
 }
 
+/** A registered hook with the payload projection for its plugin's capabilities. */
+type RegisteredHook<N extends HookNameV2> = ResolvedHook<HookHandlerMap[N]> & {
+	project: (event: object) => HookEvent<N>;
+};
+
+type StoredHook = ResolvedHook<unknown> & { project: (event: object) => unknown };
+
+/** The parsed value a handler of hook `N` returned. */
+type HookResultValue<N extends HookNameV2> =
+	(typeof HOOK_DECLARATIONS)[N]["result"] extends z.ZodType
+		? z.output<(typeof HOOK_DECLARATIONS)[N]["result"]>
+		: undefined;
+
+/**
+ * Apply a `content:beforeSave` result: the collection's field values and a
+ * `slug`. Properties the received content already carried pass through, so a
+ * handler can return the content it was given with changes. Without the
+ * collection's field list, only those properties and `slug` are applied.
+ */
+function applyBeforeSaveResult(
+	pluginId: string,
+	current: Record<string, unknown>,
+	result: Record<string, unknown>,
+	fieldSlugs: ReadonlySet<string> | undefined,
+): { content: Record<string, unknown>; slug?: string } {
+	const content: Record<string, unknown> = {};
+	const dropped: string[] = [];
+	let slug: string | undefined;
+	for (const [key, value] of Object.entries(result)) {
+		if (Object.hasOwn(current, key) && current[key] === value) {
+			content[key] = value;
+		} else if (key === "slug" && typeof value === "string") {
+			slug = value;
+		} else if (Object.hasOwn(current, key) || fieldSlugs?.has(key)) {
+			content[key] = value;
+		} else {
+			dropped.push(key);
+		}
+	}
+	warnDroppedResultProperties("content:beforeSave", pluginId, dropped);
+	return slug === undefined ? { content } : { content, slug };
+}
+
 /** A host-enforced hook deadline, distinct from an error thrown by plugin code. */
 export class HookTimeoutError extends Error {
 	constructor(timeout: number) {
@@ -193,16 +200,28 @@ export function getActiveContentSaveHookName(): ContentSaveHookName | undefined 
 	return contentSaveHookContext.getStore();
 }
 
-function assignSaveHookDetails(event: ContentHookEvent, details: ContentSaveHookDetails): void {
+function saveHookEvent(
+	content: Record<string, unknown>,
+	collection: string,
+	isNew: boolean,
+	actor: ActorInfo | undefined,
+	details: ContentSaveHookDetails,
+	id?: string,
+): Record<string, unknown> {
+	const event: Record<string, unknown> = { content, collection, isNew };
+	if (id !== undefined) event.id = id;
+	if (actor !== undefined) event.actor = actor;
 	if (details.locale !== undefined) event.locale = details.locale;
 	if (details.translationOf !== undefined) event.translationOf = details.translationOf;
+	if (details.editedBy !== undefined) event.editedBy = [...details.editedBy];
+	return event;
 }
 
 /**
  * Hook pipeline for executing hooks in order
  */
 export class HookPipeline {
-	private hooks: Map<HookNameV2, Array<ResolvedHook<unknown>>> = new Map();
+	private hooks: Map<HookNameV2, StoredHook[]> = new Map();
 	private pluginMap: Map<string, ResolvedPlugin> = new Map();
 	private contextFactory: PluginContextFactory | null = null;
 	/** Stored so setContextFactory can merge incrementally. */
@@ -266,11 +285,11 @@ export class HookPipeline {
 	 * Exclusive hooks that have a selected provider are filtered out — they
 	 * should only run via invokeExclusiveHook(), not in the regular pipeline.
 	 */
-	private getTypedHooks<N extends HookNameV2>(name: N): Array<ResolvedHook<HookHandlerMap[N]>> {
-		// The map stores hooks as ResolvedHook<unknown>. Each hook name corresponds
-		// to a specific handler type. The cast here is the single point where we
+	private getTypedHooks<N extends HookNameV2>(name: N): Array<RegisteredHook<N>> {
+		// The map stores hooks untyped. Each hook name corresponds to a specific
+		// handler and payload type. The cast here is the single point where we
 		// bridge the untyped map to the typed API — callers never need to cast.
-		const all = (this.hooks.get(name) ?? []) as Array<ResolvedHook<HookHandlerMap[N]>>;
+		const all = (this.hooks.get(name) ?? []) as Array<RegisteredHook<N>>;
 
 		// If this hook has an exclusive selection, filter out all exclusive handlers
 		// so they don't run in the regular pipeline
@@ -282,44 +301,12 @@ export class HookPipeline {
 	}
 
 	/**
-	 * Register all hooks from plugins.
-	 *
-	 * Registers each hook name individually to preserve type safety. The
-	 * internal map stores ResolvedHook<unknown> since it's keyed by string,
-	 * but getTypedHooks() restores the correct handler type on retrieval.
+	 * Register all hooks from plugins, in declaration order.
 	 */
 	private registerPlugins(plugins: ResolvedPlugin[]): void {
+		const names = Object.keys(HOOK_DECLARATIONS) as HookNameV2[];
 		for (const plugin of plugins) {
-			this.registerPluginHook(plugin, "plugin:install");
-			this.registerPluginHook(plugin, "plugin:activate");
-			this.registerPluginHook(plugin, "plugin:deactivate");
-			this.registerPluginHook(plugin, "plugin:uninstall");
-			this.registerPluginHook(plugin, "content:beforeSave");
-			this.registerPluginHook(plugin, "content:afterSave");
-			this.registerPluginHook(plugin, "content:beforeDelete");
-			this.registerPluginHook(plugin, "content:afterDelete");
-			this.registerPluginHook(plugin, "content:beforePublish");
-			this.registerPluginHook(plugin, "content:beforeSchedule");
-			this.registerPluginHook(plugin, "content:beforeUnpublish");
-			this.registerPluginHook(plugin, "content:afterPublish");
-			this.registerPluginHook(plugin, "content:afterUnpublish");
-			this.registerPluginHook(plugin, "content:afterRestore");
-			this.registerPluginHook(plugin, "content:afterSchedule");
-			this.registerPluginHook(plugin, "content:afterUnschedule");
-			this.registerPluginHook(plugin, "media:beforeUpload");
-			this.registerPluginHook(plugin, "media:afterUpload");
-			this.registerPluginHook(plugin, "cron");
-			this.registerPluginHook(plugin, "email:beforeSend");
-			this.registerPluginHook(plugin, "email:deliver");
-			this.registerPluginHook(plugin, "email:afterSend");
-			this.registerPluginHook(plugin, "comment:beforeCreate");
-			this.registerPluginHook(plugin, "comment:moderate");
-			this.registerPluginHook(plugin, "comment:afterCreate");
-			this.registerPluginHook(plugin, "comment:afterModerate");
-			this.registerPluginHook(plugin, "byline:afterSave");
-			this.registerPluginHook(plugin, "byline:afterDelete");
-			this.registerPluginHook(plugin, "page:metadata");
-			this.registerPluginHook(plugin, "page:fragments");
+			for (const name of names) this.registerPluginHook(plugin, name);
 		}
 
 		// Sort hooks by priority and dependencies
@@ -329,61 +316,16 @@ export class HookPipeline {
 	}
 
 	/**
-	 * Maps hook names to the capability required to register them.
-	 *
-	 * Hooks not listed here have no capability requirement (e.g. lifecycle
-	 * hooks, cron). Any plugin declaring a listed hook without the required
-	 * capability will have that hook silently skipped at registration time.
-	 */
-	private static readonly HOOK_REQUIRED_CAPABILITY: ReadonlyMap<string, string> = new Map([
-		// Email — registering email:beforeSend/afterSend/deliver requires the
-		// matching `hooks.email-*:register` capability. These are distinct
-		// from `email:send` (which gates ctx.email) so that "this plugin
-		// reads/writes email events" is visible separately from "this
-		// plugin can send email".
-		["email:beforeSend", "hooks.email-events:register"],
-		["email:afterSend", "hooks.email-events:register"],
-		["email:deliver", "hooks.email-transport:register"],
-		// Content — beforeSave can mutate content, so requires content:write.
-		// afterSave is read-only notification, so content:read suffices.
-		["content:beforeSave", "content:write"],
-		["content:afterSave", "content:read"],
-		["content:beforeDelete", "content:read"],
-		["content:afterDelete", "content:read"],
-		["content:beforePublish", "hooks.content-policy:register"],
-		["content:beforeSchedule", "hooks.content-policy:register"],
-		["content:beforeUnpublish", "hooks.content-policy:register"],
-		["content:afterPublish", "content:read"],
-		["content:afterUnpublish", "content:read"],
-		["content:afterRestore", "content:read"],
-		["content:afterSchedule", "content:read"],
-		["content:afterUnschedule", "content:read"],
-		// Media
-		["media:beforeUpload", "media:write"],
-		["media:afterUpload", "media:read"],
-		// Comments — hooks expose author email, IP hash, user agent
-		["comment:beforeCreate", "users:read"],
-		["comment:moderate", "users:read"],
-		["comment:afterCreate", "users:read"],
-		["comment:afterModerate", "users:read"],
-		["byline:afterSave", "bylines:read"],
-		["byline:afterDelete", "bylines:read"],
-		// Page fragments — can inject arbitrary scripts into every public page
-		["page:fragments", "hooks.page-fragments:register"],
-	]);
-
-	/**
-	 * Register a single plugin's hook by name
+	 * Register a single plugin's hook by name. A plugin without the hook's
+	 * declared registration capability has the hook skipped.
 	 */
 	private registerPluginHook(plugin: ResolvedPlugin, name: HookNameV2): void {
 		const hook = plugin.hooks[name];
 		if (!hook) return;
 
-		// Hooks that expose sensitive data or inject into pages require specific
-		// capabilities. Plugins without the required capability have the hook
-		// silently skipped to prevent unauthorized data access or page injection.
-		const requiredCapability = HookPipeline.HOOK_REQUIRED_CAPABILITY.get(name);
-		if (requiredCapability && !plugin.capabilities.includes(requiredCapability as never)) {
+		const declaration = HOOK_DECLARATIONS[name];
+		const requiredCapability = declaration.register;
+		if (requiredCapability && !plugin.capabilities.includes(requiredCapability)) {
 			console.warn(
 				`[hooks] Plugin "${plugin.id}" declares ${name} hook without ${requiredCapability} capability — skipping`,
 			);
@@ -395,15 +337,16 @@ export class HookPipeline {
 			this.exclusiveHookNames.add(name);
 		}
 
-		// ResolvedHook<SpecificHandler> is assignable to ResolvedHook<unknown>
-		// because the handler property is covariant
-		this.registerHook(name, hook);
+		this.registerHook(name, {
+			...hook,
+			project: compilePayloadProjection(declaration, plugin.capabilities),
+		});
 	}
 
 	/**
 	 * Register a single hook
 	 */
-	private registerHook(name: HookNameV2, hook: ResolvedHook<unknown>): void {
+	private registerHook(name: HookNameV2, hook: StoredHook): void {
 		const existing = this.hooks.get(name) || [];
 		existing.push(hook);
 		this.hooks.set(name, existing);
@@ -412,8 +355,8 @@ export class HookPipeline {
 	/**
 	 * Sort hooks by priority and dependencies
 	 */
-	private sortHooks(hooks: Array<ResolvedHook<unknown>>): Array<ResolvedHook<unknown>> {
-		const sorted: Array<ResolvedHook<unknown>> = [];
+	private sortHooks(hooks: StoredHook[]): StoredHook[] {
+		const sorted: StoredHook[] = [];
 		const remaining = [...hooks];
 
 		// Simple topological sort with priority as tiebreaker
@@ -459,6 +402,16 @@ export class HookPipeline {
 		}
 	}
 
+	/** Parse a handler's return value with the result schema of hook `N`. */
+	private parseResult<N extends HookNameV2>(
+		name: N,
+		pluginId: string,
+		value: unknown,
+	): HookResultValue<N> {
+		// eslint-disable-next-line typescript-eslint/no-unsafe-type-assertion -- parseHookResult returns the output of this hook's result schema
+		return parseHookResult(HOOK_DECLARATIONS[name], pluginId, value) as HookResultValue<N>;
+	}
+
 	// =========================================================================
 	// Lifecycle Hooks
 	// =========================================================================
@@ -496,7 +449,7 @@ export class HookPipeline {
 		if (!hook) return results;
 
 		const { handler } = hook;
-		const event: UninstallEvent = { deleteData };
+		const event = hook.project({ deleteData });
 		const ctx = this.getContext(pluginId);
 		const start = Date.now();
 
@@ -531,7 +484,7 @@ export class HookPipeline {
 		if (!hook) return results;
 
 		const { handler } = hook;
-		const event: LifecycleEvent = {};
+		const event = hook.project({});
 		const ctx = this.getContext(pluginId);
 		const start = Date.now();
 
@@ -571,34 +524,35 @@ export class HookPipeline {
 		id?: string,
 		actor?: ActorInfo,
 		details: ContentSaveHookDetails = {},
+		fieldSlugs?: ReadonlySet<string>,
 	): Promise<{
 		content: Record<string, unknown>;
+		/** A slug a handler returned, to save in place of the request's. */
+		slug?: string;
 		results: HookResult<Record<string, unknown>>[];
 	}> {
 		const hooks = this.getTypedHooks("content:beforeSave");
 		const results: HookResult<Record<string, unknown>>[] = [];
 		let currentContent = content;
+		let slug: string | undefined;
 
 		for (const hook of hooks) {
 			const { handler } = hook;
-			const event: ContentHookEvent = {
-				content: currentContent,
-				collection,
-				isNew,
-			};
-			if (id !== undefined) event.id = id;
-			if (actor !== undefined) event.actor = { ...actor };
-			assignSaveHookDetails(event, details);
+			const event = hook.project(
+				saveHookEvent(currentContent, collection, isNew, actor, details, id),
+			);
 			const ctx = this.getContext(hook.pluginId);
 			const start = Date.now();
 
 			try {
-				const result = await contentSaveHookContext.run("content:beforeSave", () =>
+				const value = await contentSaveHookContext.run("content:beforeSave", () =>
 					this.executeWithTimeout(() => handler(event, ctx), hook.timeout),
 				);
-				// Handler can return modified content or void (keep current)
-				if (result !== undefined) {
-					currentContent = result;
+				const result = this.parseResult("content:beforeSave", hook.pluginId, value);
+				if (result != null) {
+					const applied = applyBeforeSaveResult(hook.pluginId, currentContent, result, fieldSlugs);
+					currentContent = applied.content;
+					if (applied.slug !== undefined) slug = applied.slug;
 				}
 				results.push({
 					success: true,
@@ -620,7 +574,9 @@ export class HookPipeline {
 			}
 		}
 
-		return { content: currentContent, results };
+		return slug === undefined
+			? { content: currentContent, results }
+			: { content: currentContent, slug, results };
 	}
 
 	/**
@@ -640,9 +596,7 @@ export class HookPipeline {
 		for (const hook of hooks) {
 			if (hook.pluginId === excludePluginId) continue;
 			const { handler } = hook;
-			const event: ContentHookEvent = { content, collection, isNew };
-			if (actor !== undefined) event.actor = { ...actor };
-			assignSaveHookDetails(event, details);
+			const event = hook.project(saveHookEvent(content, collection, isNew, actor, details));
 			const ctx = this.getContext(hook.pluginId);
 			const start = Date.now();
 
@@ -686,13 +640,14 @@ export class HookPipeline {
 
 		for (const hook of hooks) {
 			const { handler } = hook;
-			const event: ContentDeleteEvent = { id, collection, permanent: false };
+			const event = hook.project({ id, collection, permanent: false });
 			const ctx = this.getContext(hook.pluginId);
 			const start = Date.now();
 
 			try {
-				const result = await this.executeWithTimeout(() => handler(event, ctx), hook.timeout);
-				// Handler returns false to block, true or void to allow
+				const value = await this.executeWithTimeout(() => handler(event, ctx), hook.timeout);
+				const result = this.parseResult("content:beforeDelete", hook.pluginId, value);
+				// Handler returns false to block, true or nothing to allow
 				if (result === false) {
 					allowed = false;
 				}
@@ -732,7 +687,7 @@ export class HookPipeline {
 
 		for (const hook of hooks) {
 			const { handler } = hook;
-			const event: ContentDeleteEvent = { id, collection, permanent };
+			const event = hook.project({ id, collection, permanent });
 			const ctx = this.getContext(hook.pluginId);
 			const start = Date.now();
 
@@ -784,24 +739,25 @@ export class HookPipeline {
 			if (!("scheduledAt" in event)) {
 				throw new Error("content:beforeSchedule requires scheduledAt");
 			}
-			return this.runContentPolicyHooks(name, this.getTypedHooks(name), event);
 		}
 		return this.runContentPolicyHooks(name, this.getTypedHooks(name), event);
 	}
 
-	private async runContentPolicyHooks<TEvent extends ContentPolicyEvent>(
+	private async runContentPolicyHooks(
 		name: ContentPolicyHookName,
-		hooks: Array<ResolvedHook<ContentPolicyHandler<TEvent>>>,
-		event: TEvent,
+		hooks: ReadonlyArray<RegisteredHook<ContentPolicyHookName>>,
+		event: ContentPolicyEvent | ContentSchedulePolicyEvent,
 	): Promise<ContentPolicyRunResult> {
 		const results: HookResult<void>[] = [];
 
 		for (const hook of hooks) {
 			const ctx = this.getContext(hook.pluginId);
 			const start = Date.now();
+			const handler = hook.handler as (event: unknown, ctx: PluginContext) => Promise<unknown>;
+			const payload = hook.project(event);
 			try {
-				const value = await this.executeWithTimeout(() => hook.handler(event, ctx), hook.timeout);
-				const decision = inspectContentPolicyDecision(value);
+				const value = await this.executeWithTimeout(() => handler(payload, ctx), hook.timeout);
+				const decision = inspectContentPolicyDecision(this.parseResult(name, hook.pluginId, value));
 				if (decision.kind === "invalid") {
 					throw new Error(`Plugin "${hook.pluginId}" returned an invalid ${name} decision`);
 				}
@@ -846,7 +802,7 @@ export class HookPipeline {
 
 		for (const hook of hooks) {
 			const { handler } = hook;
-			const event: ContentStateChangeEvent = { content, collection };
+			const event = hook.project({ content, collection });
 			const ctx = this.getContext(hook.pluginId);
 			const start = Date.now();
 
@@ -945,14 +901,14 @@ export class HookPipeline {
 
 		for (const hook of hooks) {
 			const { handler } = hook;
-			const event: MediaUploadEvent = { file: currentFile };
+			const event = hook.project({ file: currentFile });
 			const ctx = this.getContext(hook.pluginId);
 			const start = Date.now();
 
 			try {
-				const result = await this.executeWithTimeout(() => handler(event, ctx), hook.timeout);
-				// Handler can return modified file info or void
-				if (result !== undefined) {
+				const value = await this.executeWithTimeout(() => handler(event, ctx), hook.timeout);
+				const result = this.parseResult("media:beforeUpload", hook.pluginId, value);
+				if (result != null) {
 					currentFile = result;
 				}
 				results.push({
@@ -981,20 +937,13 @@ export class HookPipeline {
 	/**
 	 * Run media:afterUpload hooks
 	 */
-	async runMediaAfterUpload(media: {
-		id: string;
-		filename: string;
-		mimeType: string;
-		size: number | null;
-		url: string;
-		createdAt: string;
-	}): Promise<HookResult<void>[]> {
+	async runMediaAfterUpload(media: MediaItem): Promise<HookResult<void>[]> {
 		const hooks = this.getTypedHooks("media:afterUpload");
 		const results: HookResult<void>[] = [];
 
 		for (const hook of hooks) {
 			const { handler } = hook;
-			const event: MediaAfterUploadEvent = { media };
+			const event = hook.project({ media });
 			const ctx = this.getContext(hook.pluginId);
 			const start = Date.now();
 
@@ -1046,11 +995,12 @@ export class HookPipeline {
 		}
 
 		const { handler } = hook;
+		const payload = hook.project(event);
 		const ctx = this.getContext(pluginId);
 		const start = Date.now();
 
 		try {
-			await this.executeWithTimeout(() => handler(event, ctx), hook.timeout);
+			await this.executeWithTimeout(() => handler(payload, ctx), hook.timeout);
 			return {
 				success: true,
 				pluginId,
@@ -1087,14 +1037,15 @@ export class HookPipeline {
 
 		for (const hook of hooks) {
 			const { handler } = hook;
-			// Shallow-clone message to prevent handlers from mutating
-			// the shared reference and leaking changes to subsequent stages
-			const event: EmailBeforeSendEvent = { message: { ...currentMessage }, source };
+			// The projection copies the message, so a handler that mutates it
+			// does not change what later stages receive.
+			const event = hook.project({ message: currentMessage, source });
 			const ctx = this.getContext(hook.pluginId);
 			const start = Date.now();
 
 			try {
-				const result = await this.executeWithTimeout(() => handler(event, ctx), hook.timeout);
+				const value = await this.executeWithTimeout(() => handler(event, ctx), hook.timeout);
+				const result = this.parseResult("email:beforeSend", hook.pluginId, value);
 
 				if (result === false) {
 					// Cancelled
@@ -1108,7 +1059,7 @@ export class HookPipeline {
 				}
 
 				// Handler returned a modified message
-				if (result && typeof result === "object") {
+				if (result != null) {
 					currentMessage = result;
 				}
 
@@ -1146,7 +1097,7 @@ export class HookPipeline {
 
 		for (const hook of hooks) {
 			const { handler } = hook;
-			const event = { message, source };
+			const event = hook.project({ message, source });
 			const ctx = this.getContext(hook.pluginId);
 			const start = Date.now();
 
@@ -1198,18 +1149,15 @@ export class HookPipeline {
 			const start = Date.now();
 
 			try {
-				const result = await this.executeWithTimeout(
-					() => handler({ ...currentEvent }, ctx),
-					hook.timeout,
-				);
+				const input = hook.project(currentEvent);
+				const value = await this.executeWithTimeout(() => handler(input, ctx), hook.timeout);
+				const result = this.parseResult("comment:beforeCreate", hook.pluginId, value);
 
 				if (result === false) {
 					return false;
 				}
 
-				if (result && typeof result === "object") {
-					currentEvent = result;
-				}
+				currentEvent = applyCommentBeforeCreateResult(currentEvent, result ?? input);
 			} catch (error) {
 				console.error(
 					`[comment:beforeCreate] Plugin "${hook.pluginId}" error (${Date.now() - start}ms):`,
@@ -1238,7 +1186,8 @@ export class HookPipeline {
 			const ctx = this.getContext(hook.pluginId);
 
 			try {
-				await this.executeWithTimeout(() => handler(event, ctx), hook.timeout);
+				const payload = hook.project(event);
+				await this.executeWithTimeout(() => handler(payload, ctx), hook.timeout);
 			} catch (error) {
 				console.error(
 					`[comment:afterCreate] Plugin "${hook.pluginId}" error:`,
@@ -1261,7 +1210,8 @@ export class HookPipeline {
 			const ctx = this.getContext(hook.pluginId);
 
 			try {
-				await this.executeWithTimeout(() => handler(event, ctx), hook.timeout);
+				const payload = hook.project(event);
+				await this.executeWithTimeout(() => handler(payload, ctx), hook.timeout);
 			} catch (error) {
 				console.error(
 					`[comment:afterModerate] Plugin "${hook.pluginId}" error:`,
@@ -1279,7 +1229,9 @@ export class HookPipeline {
 	async runBylineAfterSave(byline: BylineSummary, isNew: boolean): Promise<void> {
 		const event = { byline: toBylineInfo(byline), isNew };
 		for (const hook of this.getTypedHooks("byline:afterSave")) {
-			await this.runLoggedHook("byline:afterSave", hook, (ctx) => hook.handler(event, ctx));
+			await this.runLoggedHook("byline:afterSave", hook, (ctx) =>
+				hook.handler(hook.project(event), ctx),
+			);
 		}
 	}
 
@@ -1287,7 +1239,9 @@ export class HookPipeline {
 	async runBylineAfterDelete(byline: BylineSummary): Promise<void> {
 		const event = { byline: toBylineInfo(byline) };
 		for (const hook of this.getTypedHooks("byline:afterDelete")) {
-			await this.runLoggedHook("byline:afterDelete", hook, (ctx) => hook.handler(event, ctx));
+			await this.runLoggedHook("byline:afterDelete", hook, (ctx) =>
+				hook.handler(hook.project(event), ctx),
+			);
 		}
 	}
 
@@ -1314,9 +1268,9 @@ export class HookPipeline {
 	 * Run page:metadata hooks. Each handler returns contributions that are
 	 * merged by the metadata collector. Errors are logged but don't propagate.
 	 */
-	async runPageMetadata(
-		event: PageMetadataEvent,
-	): Promise<Array<{ pluginId: string; contributions: PageMetadataContribution[] }>> {
+	async runPageMetadata(event: {
+		page: PublicPageContext;
+	}): Promise<Array<{ pluginId: string; contributions: PageMetadataContribution[] }>> {
 		const hooks = this.getTypedHooks("page:metadata");
 		const results: Array<{ pluginId: string; contributions: PageMetadataContribution[] }> = [];
 
@@ -1325,13 +1279,14 @@ export class HookPipeline {
 			const ctx = this.getContext(hook.pluginId);
 
 			try {
-				const result = await this.executeWithTimeout(
-					() => Promise.resolve(handler(event, ctx)),
+				const payload = hook.project(event);
+				const value = await this.executeWithTimeout(
+					() => Promise.resolve(handler(payload, ctx)),
 					hook.timeout,
 				);
+				const contributions = this.parseResult("page:metadata", hook.pluginId, value);
 
-				if (result != null) {
-					const contributions = Array.isArray(result) ? result : [result];
+				if (contributions != null) {
 					results.push({ pluginId: hook.pluginId, contributions });
 				}
 			} catch (error) {
@@ -1349,9 +1304,9 @@ export class HookPipeline {
 	 * Run page:fragments hooks. Only trusted plugins should be registered
 	 * for this hook. Errors are logged but don't propagate.
 	 */
-	async runPageFragments(
-		event: PageFragmentEvent,
-	): Promise<Array<{ pluginId: string; contributions: PageFragmentContribution[] }>> {
+	async runPageFragments(event: {
+		page: PublicPageContext;
+	}): Promise<Array<{ pluginId: string; contributions: PageFragmentContribution[] }>> {
 		const hooks = this.getTypedHooks("page:fragments");
 		const results: Array<{ pluginId: string; contributions: PageFragmentContribution[] }> = [];
 
@@ -1360,13 +1315,14 @@ export class HookPipeline {
 			const ctx = this.getContext(hook.pluginId);
 
 			try {
-				const result = await this.executeWithTimeout(
-					() => Promise.resolve(handler(event, ctx)),
+				const payload = hook.project(event);
+				const value = await this.executeWithTimeout(
+					() => Promise.resolve(handler(payload, ctx)),
 					hook.timeout,
 				);
+				const contributions = this.parseResult("page:fragments", hook.pluginId, value);
 
-				if (result != null) {
-					const contributions = Array.isArray(result) ? result : [result];
+				if (contributions != null) {
 					results.push({ pluginId: hook.pluginId, contributions });
 				}
 			} catch (error) {
@@ -1492,7 +1448,12 @@ export class HookPipeline {
 		try {
 			const ctx = this.getContext(selectedPluginId);
 			const handler = hook.handler as (event: unknown, ctx: PluginContext) => Promise<unknown>;
-			const result = await this.executeWithTimeout(() => handler(event, ctx), hook.timeout);
+			const payload = typeof event === "object" && event !== null ? hook.project(event) : event;
+			const value = await this.executeWithTimeout(() => handler(payload, ctx), hook.timeout);
+			const declaration = HOOK_DECLARATIONS[hookName as HookNameV2];
+			const result = declaration.result
+				? parseHookResult(declaration, selectedPluginId, value)
+				: value;
 			return { result, pluginId: selectedPluginId, duration: Date.now() - start };
 		} catch (error) {
 			return {
