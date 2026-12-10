@@ -24,7 +24,12 @@ export const contentSeoInput = z
 	.object({
 		title: z.string().max(200).nullish(),
 		description: z.string().max(500).nullish(),
-		image: z.string().nullish(),
+		image: z
+			.string()
+			.nullish()
+			.describe(
+				"Sharing image URL: an absolute URL or /_emdash/api/media/file/<storageKey>, not a media ID. Use null to clear.",
+			),
 		canonical: httpUrl.nullish(),
 		noIndex: z.boolean().optional(),
 	})
