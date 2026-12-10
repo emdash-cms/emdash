@@ -466,9 +466,8 @@ async function repairScannedContentSources(
 			buildContentSourceKeysForScan(scan, collectionId),
 		);
 
-		// Read each batch of entries together. Loading them one at a time costs several
-		// queries per entry even when nothing changed, which spent the request's query
-		// budget on entries a previous run had already indexed.
+		// Load snapshots per batch so unchanged sources can be confirmed together and
+		// re-checking already-indexed entries stays cheap within the request's query budget.
 		for (const contentIdBatch of chunks(scan.contentIds, SQL_BATCH_SIZE)) {
 			assertMediaUsageRepairQueryBudget(db, 20);
 			const snapshotsByContentId = await loadContentMediaUsageSnapshotsBatch(
