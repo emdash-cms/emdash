@@ -470,6 +470,29 @@ describeEachDialect("Loader taxonomy pivot-drive", (dialectName: DialectName) =>
 		expect(titles(result)).toEqual(["Keep"]);
 	});
 
+	it.each([undefined, { title: "asc" }] as const)(
+		"keeps taxonomy, field, and visibility predicates on ID-filtered listings (%j)",
+		async (orderBy) => {
+			const news = await term("category", "news");
+			const keep = await createPost("Keep");
+			const untagged = await createPost("Untagged");
+			const wrongField = await createPost("Other");
+			const draft = await createPost("Draft", { status: "draft" });
+			for (const post of [keep, wrongField, draft]) await tax.attachToEntry("post", post.id, news);
+
+			const result = await load(
+				{
+					category: "news",
+					id: [keep.id, untagged.id, wrongField.id, draft.id],
+					title: ["Keep", "Untagged", "Draft"],
+				},
+				{ orderBy, locale: "en" },
+			);
+			expect(result.error).toBeUndefined();
+			expect(titles(result)).toEqual(["Keep"]);
+		},
+	);
+
 	it("returns no entries without an error for a missing custom field", async () => {
 		const news = await term("category", "news");
 		const post = await createPost("Tagged");

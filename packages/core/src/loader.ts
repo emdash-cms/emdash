@@ -1507,7 +1507,12 @@ export function buildTaxonomyPivotQuery(
 		: sql``;
 
 	const firstGroupCond = taxonomyValuesCondition(db, "ct.taxonomy_id", firstGroups, groupsAsJson);
-	// `CROSS JOIN` keeps the pivot as the outer table. A plain `JOIN` lets the
+	const idPinned =
+		!isPostgres(db) &&
+		(typeof fieldFilters.id === "string" ||
+			(Array.isArray(fieldFilters.id) && fieldFilters.id.length > 0));
+	// Without explicit IDs, `CROSS JOIN` keeps the pivot as the outer table.
+	// A plain `JOIN` lets the
 	// planner walk the `(deleted_at, <sort> DESC, id DESC)` index on `ec_*`
 	// whatever the term's size, which reads most of the collection for a
 	// small term. Postgres rejects `CROSS JOIN … ON`, so it always gets the
@@ -1519,7 +1524,13 @@ export function buildTaxonomyPivotQuery(
 	// `deleted_at IS NULL` (a trash with many distinct deletion times): it
 	// walks the collection's `(deleted_at, status)` index and probes the pivot
 	// once per published row.
+
 	const pivotContentJoin = isPostgres(db) || driveFromContent ? sql`JOIN` : sql`CROSS JOIN`;
+	// Explicit IDs bound the candidate set independently of term size and sort.
+	// Keep them outside the pivot loop, including when no LIMIT can stop it.
+	const from = idPinned
+		? sql`${sql.ref(tableName)} AS r CROSS JOIN content_taxonomies ct ON ct.entry_id = r.translation_group`
+		: sql`content_taxonomies ct ${pivotContentJoin} ${sql.ref(tableName)} AS r ON r.translation_group = ct.entry_id`;
 	const {
 		terms: termsSelect,
 		bylines: bylinesSelect,
@@ -1528,9 +1539,14 @@ export function buildTaxonomyPivotQuery(
 	const booleanFieldsSelect = foldedBooleanFieldsSelect(db, collection);
 
 	// Authoritative re-check on the joined `ec_*` row.
-	const deletedR = deletedIsNull ? sql`r.deleted_at IS NULL` : sql`r.deleted_at IS NOT NULL`;
-	const statusR = status !== undefined ? sql`AND ${buildStatusCondition(db, status, "r")}` : sql``;
-	const localeR = locale ? sql`AND ${localeMatches("r.locale", locale)}` : sql``;
+	// Keep skewed deleted/status/locale statistics from overriding the ID seek.
+	const pin = idPinned ? sql`+` : sql``;
+	const deletedR = deletedIsNull
+		? sql`${pin}r.deleted_at IS NULL`
+		: sql`${pin}r.deleted_at IS NOT NULL`;
+	const statusR =
+		status !== undefined ? sql`AND ${pin}${buildStatusCondition(db, status, "r")}` : sql``;
+	const localeR = locale ? sql`AND ${pin}${localeMatches("r.locale", locale)}` : sql``;
 
 	if (isIndexedSort) {
 		const sortRef = sql.ref(`r.${primary.field}`);
@@ -1558,8 +1574,7 @@ export function buildTaxonomyPivotQuery(
 		return sql<Record<string, unknown>>`
 			WITH picked AS (
 				SELECT r.id AS entry_id, ${sortval} AS sortval
-				FROM content_taxonomies ct
-				${pivotContentJoin} ${sql.ref(tableName)} AS r ON r.translation_group = ct.entry_id
+				FROM ${from}
 				WHERE ct.collection = ${collection}
 					AND ${firstGroupCond}
 					AND ${deletedR}
@@ -1588,8 +1603,7 @@ export function buildTaxonomyPivotQuery(
 	return sql<Record<string, unknown>>`
 		WITH picked AS (
 			SELECT DISTINCT r.id AS entry_id
-			FROM content_taxonomies ct
-			${pivotContentJoin} ${sql.ref(tableName)} AS r ON r.translation_group = ct.entry_id
+			FROM ${from}
 			WHERE ct.collection = ${collection}
 				AND ${firstGroupCond}
 				AND ${deletedR}
@@ -1854,8 +1868,8 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 				// Taxonomy filters AND together: each entry constrains the base
 				// row to match at least one of its slugs *within that taxonomy*.
 				// Term slugs are unique only within a taxonomy, so every filter
-				// keeps its own `name` and emits its own `EXISTS` clause rather
-				// than pooling slugs into one `IN`.
+				// resolves its own translation groups rather than pooling slugs
+				// across taxonomies.
 				const taxonomyFilters: { name: string; slugs: string[] }[] = [];
 				// A byline filter matches entries credited to any of the given
 				// byline translation groups via the `_emdash_content_bylines`
@@ -2001,7 +2015,7 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 					// A join fan-out would force `SELECT DISTINCT table.*`, and
 					// Postgres cannot apply DISTINCT to a row containing a `json`
 					// column (no equality operator), so the join approach throws
-					// there. EXISTS matches "credited/tagged at least once"
+					// there. EXISTS matches "credited at least once"
 					// without duplicating rows, needs no DISTINCT, and works on
 					// both SQLite and Postgres. The base query stays a single-
 					// table `SELECT *`, so all field/status/locale/cursor/order

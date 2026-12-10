@@ -238,6 +238,31 @@ describe("a large term", () => {
 		expect(plan).toContain("SEARCH r USING INDEX sqlite_autoindex_ec_post_1 (id=?)");
 	});
 
+	it.each([
+		["custom sort", { orderBy: { title: "asc" } }],
+		["no limit", { limit: undefined }],
+	])("seeks explicit IDs with a large term and %s even after ANALYZE", async (_name, extra) => {
+		await sql`
+			WITH RECURSIVE seq(i) AS (
+				SELECT 1 UNION ALL SELECT i + 1 FROM seq WHERE i < 200
+			)
+			INSERT INTO ec_post (id, slug, status, locale, translation_group, deleted_at)
+			SELECT printf('trash%04d', i), printf('trash-%04d', i), 'published', 'en',
+				printf('trash%04d', i), datetime('2024-01-01', printf('+%d minutes', i))
+			FROM seq
+		`.execute(db);
+		const ids = Array.from({ length: 20 }, (_, i) => `big${String(i + 1).padStart(4, "0")}`);
+		for (const analyzed of [false, true]) {
+			if (analyzed) await sql`ANALYZE`.execute(db);
+			await runLoad({ category: "big", id: ids }, extra);
+			const plan = pickedCtePlan(pivotQueryPlan());
+			expect(plan).toContain("SEARCH r USING INDEX sqlite_autoindex_ec_post_1 (id=?)");
+			expect(plan).toMatch(/SEARCH ct USING COVERING INDEX .*entry_id=/);
+			expect(plan).not.toContain("SCAN r");
+			expect(plan).not.toContain("SCAN ct");
+		}
+	});
+
 	it("walks the created_at index for the default sort", async () => {
 		await runLoad({ category: "big" });
 		expectContentWalk(pivotQueryPlan(), "idx_ec_post_deleted_created_id");
