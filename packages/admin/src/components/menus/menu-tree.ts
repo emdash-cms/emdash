@@ -102,14 +102,16 @@ export interface Projection {
 	minDepth: number;
 	maxDepth: number;
 	parentId: string | null;
+	/** The row the item lands right after, or null at the top of the list. */
+	afterId: string | null;
 }
 
 /**
  * Where a dragged item lands: the depth its horizontal offset asks for,
  * clamped to what its neighbours at the drop position allow and to
- * `maxAllowedDepth`, plus the parent that depth implies. Null when the item
- * can't go there, because the row below it would have to nest under it
- * deeper than `maxAllowedDepth` allows.
+ * `maxAllowedDepth`, plus the parent that depth implies and the row the item
+ * lands after. Null when the item can't go there, because the row below it
+ * would have to nest under it deeper than `maxAllowedDepth` allows.
  */
 export function getProjection(
 	flat: readonly FlatMenuItem[],
@@ -143,7 +145,7 @@ export function getProjection(
 					.find((entry) => entry.depth === depth)?.parentId ?? null;
 		}
 	}
-	return { depth, minDepth, maxDepth, parentId };
+	return { depth, minDepth, maxDepth, parentId, afterId: previous?.id ?? null };
 }
 
 /**

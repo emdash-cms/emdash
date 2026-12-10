@@ -1,6 +1,5 @@
 import { Button, DropdownMenu } from "@cloudflare/kumo";
 import {
-	defaultDropAnimationSideEffects,
 	DndContext,
 	DragOverlay,
 	KeyboardSensor,
@@ -12,13 +11,10 @@ import {
 	type DragEndEvent,
 	type DragMoveEvent,
 	type DragStartEvent,
-	type DropAnimation,
 	type KeyboardCoordinateGetter,
-	type Modifier,
 	type UniqueIdentifier,
 } from "@dnd-kit/core";
-import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import { SortableContext, useSortable, type SortingStrategy } from "@dnd-kit/sortable";
 import { useLingui } from "@lingui/react/macro";
 import {
 	ArrowDown,
@@ -51,19 +47,12 @@ import {
 } from "./menu-tree.js";
 import { MenuItemRowBody, ROW_CLASS } from "./MenuItemRow.js";
 
-const EASE_OUT = "cubic-bezier(0.23, 1, 0.32, 1)";
 const HANDLE_COLUMN = 38;
-
-const dropAnimation: DropAnimation = {
-	duration: 200,
-	easing: EASE_OUT,
-	sideEffects: defaultDropAnimationSideEffects({ styles: { active: { opacity: "0" } } }),
-};
 
 const measuring = { droppable: { strategy: MeasuringStrategy.Always } };
 
-/** The lifted row stays in the list's column; its indent shows the depth it will land at. */
-const lockToVerticalAxis: Modifier = ({ transform }) => ({ ...transform, x: 0 });
+/** Rows stay where they are during a drag; the drop line shows where the lifted row lands. */
+const keepRowsInPlace: SortingStrategy = () => null;
 
 /** What the keyboard sensor and the announcements read, since they run outside render. */
 interface DragState {
@@ -159,7 +148,8 @@ interface MenuTreeProps {
 /**
  * The menu as one sortable tree. Rows drag by their handle; the horizontal
  * offset of a drag picks the depth in `INDENT_WIDTH` steps, and a parent
- * carries its children.
+ * carries its children. A line under the row the item would follow marks the
+ * drop, starting at the depth it would land at.
  */
 export function MenuTree({
 	items,
@@ -338,7 +328,6 @@ export function MenuTree({
 	};
 
 	const activeEntry = activeId ? flat.find((entry) => entry.id === activeId) : undefined;
-	const liftedDepth = projection?.depth ?? activeEntry?.depth ?? 0;
 	const visibleIds = new Set(sortedIds);
 	const activeChildren = activeEntry ? flat.filter((entry) => !visibleIds.has(entry.id)) : [];
 
@@ -354,18 +343,21 @@ export function MenuTree({
 			onDragEnd={handleDragEnd}
 			onDragCancel={reset}
 		>
-			<SortableContext items={sortedIds} strategy={verticalListSortingStrategy}>
+			<SortableContext items={sortedIds} strategy={keepRowsInPlace}>
 				<ul
 					aria-label={t`Menu items`}
-					className="@container/menu-items rounded-xl bg-kumo-base ring ring-kumo-line [&>li:first-child>div]:rounded-t-xl [&>li:last-child>div]:rounded-b-xl [&>li:not(:last-child)]:border-b [&>li]:border-kumo-line"
+					className="rounded-xl bg-kumo-base ring ring-kumo-line [&>li:first-child>div]:rounded-t-xl [&>li:last-child>div]:rounded-b-xl [&>li[data-depth='0']:not(:first-child)]:border-t [&>li]:border-kumo-line"
 				>
-					{visible.map((entry) => (
+					{visible.map((entry, index) => (
 						<SortableMenuRow
 							key={entry.id}
 							entry={entry}
 							locale={locale}
-							depth={entry.id === activeId && projection ? projection.depth : entry.depth}
-							canDrop={entry.id !== activeId || projection !== null}
+							dropDepthAbove={
+								index === 0 && projection?.afterId === null ? projection.depth : undefined
+							}
+							dropDepthBelow={projection?.afterId === entry.id ? projection.depth : undefined}
+							isDropParent={projection?.parentId === entry.id}
 							moves={moves.get(entry.id)!}
 							canAddInside={entry.depth < MAX_DEPTH - 1}
 							onEdit={() => onEdit(entry.item)}
@@ -376,26 +368,23 @@ export function MenuTree({
 					))}
 				</ul>
 			</SortableContext>
-			<DragOverlay dropAnimation={dropAnimation} modifiers={[lockToVerticalAxis]}>
+			{/* Under the drop line (z-20), so the line stays visible where the lifted card overlaps it. */}
+			<DragOverlay dropAnimation={null} zIndex={15}>
 				{activeEntry ? (
 					<div
 						aria-hidden="true"
-						className="@container/menu-items cursor-grabbing overflow-hidden rounded-xl bg-kumo-base shadow-lg ring ring-kumo-line"
+						className="cursor-grabbing overflow-hidden rounded-xl bg-kumo-base shadow-lg ring ring-kumo-line"
 					>
 						<div className={ROW_CLASS}>
 							<span className="grid size-7 shrink-0 place-items-center text-kumo-default">
 								<DotsSixVertical size={16} weight="bold" />
 							</span>
-							<MenuItemRowBody item={activeEntry.item} depth={liftedDepth} locale={locale} />
+							<MenuItemRowBody item={activeEntry.item} depth={activeEntry.depth} locale={locale} />
 						</div>
 						{activeChildren.map((child) => (
-							<div key={child.id} className={cn(ROW_CLASS, "border-t border-kumo-line")}>
+							<div key={child.id} className={ROW_CLASS}>
 								<span className="size-7 shrink-0" />
-								<MenuItemRowBody
-									item={child.item}
-									depth={liftedDepth + child.depth - activeEntry.depth}
-									locale={locale}
-								/>
+								<MenuItemRowBody item={child.item} depth={child.depth} locale={locale} />
 							</div>
 						))}
 					</div>
@@ -408,10 +397,27 @@ export function MenuTree({
 	);
 }
 
+function DropLine({ depth, edge }: { depth: number; edge: "top" | "bottom" }) {
+	return (
+		<div
+			aria-hidden="true"
+			data-drop-line=""
+			className={cn(
+				"pointer-events-none absolute end-2 z-20 h-0.5 rounded-full bg-kumo-brand",
+				edge === "top" ? "top-0 -translate-y-1/2" : "bottom-0 translate-y-1/2",
+			)}
+			style={{ insetInlineStart: HANDLE_COLUMN + 2 + depth * INDENT_WIDTH }}
+		>
+			<span className="absolute -start-[5px] top-1/2 size-2.5 -translate-y-1/2 rounded-full border-2 border-kumo-brand bg-kumo-base" />
+		</div>
+	);
+}
+
 function SortableMenuRow({
 	entry,
-	depth,
-	canDrop,
+	dropDepthAbove,
+	dropDepthBelow,
+	isDropParent,
 	locale,
 	moves,
 	canAddInside,
@@ -421,8 +427,12 @@ function SortableMenuRow({
 	onMove,
 }: {
 	entry: FlatMenuItem;
-	depth: number;
-	canDrop: boolean;
+	/** Draws the drop line above this row, for a drop at the top of the list. */
+	dropDepthAbove?: number;
+	/** Draws the drop line below this row, for a drop right after it. */
+	dropDepthBelow?: number;
+	/** The lifted row would nest under this one. */
+	isDropParent: boolean;
 	locale?: string;
 	moves: Record<MenuMove, boolean>;
 	canAddInside: boolean;
@@ -432,35 +442,23 @@ function SortableMenuRow({
 	onMove: (move: MenuMove) => void;
 }) {
 	const { t } = useLingui();
-	const {
-		attributes,
-		listeners,
-		setNodeRef,
-		setActivatorNodeRef,
-		transform,
-		transition,
-		isDragging,
-	} = useSortable({
+	const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useSortable({
 		id: entry.id,
-		transition: { duration: 200, easing: EASE_OUT },
 		attributes: { roleDescription: t`sortable` },
 	});
 	const label = entry.item.label;
 
 	return (
-		<li
-			ref={setNodeRef}
-			data-menu-item-id={entry.id}
-			style={{ transform: CSS.Translate.toString(transform), transition }}
-			className="relative motion-reduce:transition-none"
-		>
+		<li ref={setNodeRef} data-menu-item-id={entry.id} data-depth={entry.depth} className="relative">
 			<div
 				className={cn(
 					ROW_CLASS,
 					"group/row",
 					isDragging
-						? "[&>*]:opacity-0"
-						: "[@media(hover:hover)]:hover:bg-[color-mix(in_srgb,var(--color-kumo-tint)_40%,var(--color-kumo-base))]",
+						? "[&>*]:opacity-40"
+						: isDropParent
+							? "bg-kumo-brand/5"
+							: "[@media(hover:hover)]:hover:bg-[color-mix(in_srgb,var(--color-kumo-tint)_40%,var(--color-kumo-base))]",
 				)}
 			>
 				<Button
@@ -477,7 +475,7 @@ function SortableMenuRow({
 				/>
 				<MenuItemRowBody
 					item={entry.item}
-					depth={depth}
+					depth={entry.depth}
 					locale={locale}
 					onEdit={onEdit}
 					actions={
@@ -536,13 +534,8 @@ function SortableMenuRow({
 					}
 				/>
 			</div>
-			{isDragging && canDrop && (
-				<div
-					aria-hidden="true"
-					className="pointer-events-none absolute inset-y-1.5 end-1.5 rounded-lg bg-kumo-tint outline-2 -outline-offset-2 outline-dashed outline-kumo-brand"
-					style={{ insetInlineStart: HANDLE_COLUMN - 8 + depth * INDENT_WIDTH }}
-				/>
-			)}
+			{dropDepthAbove !== undefined && <DropLine depth={dropDepthAbove} edge="top" />}
+			{dropDepthBelow !== undefined && <DropLine depth={dropDepthBelow} edge="bottom" />}
 		</li>
 	);
 }

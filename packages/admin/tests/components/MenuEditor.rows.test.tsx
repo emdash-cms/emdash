@@ -248,14 +248,14 @@ describe("MenuEditor rows", () => {
 			"2": "Blog All Posts",
 			"3": "Development Categories · Development",
 			"4": "Resources Heading",
-			"5": "WIP /blog/work-in-progress Draft · hidden on the site",
+			"5": "WIP /blog/work-in-progress Draft",
 			"6": "Docs https://docs.example.com",
-			"7": "Old post In trash · hidden on the site",
-			"8": "Gone Not found · hidden on the site",
+			"7": "Old post In trash",
+			"8": "Gone Not found",
 			"9": "Setup /docs/setup",
-			"10": "Soon /blog/coming-soon Scheduled · hidden on the site",
+			"10": "Soon /blog/coming-soon Scheduled",
 			"11": "Flaky",
-			"12": "Old tag Not found · hidden on the site",
+			"12": "Old tag Not found",
 		};
 		for (const [id, text] of Object.entries(expected)) {
 			await vi.waitFor(() => expect(visibleText(row(id))).toBe(text));
@@ -294,23 +294,8 @@ describe("MenuEditor rows", () => {
 		);
 		await render(<MenuEditor />, { wrapper: Wrapper });
 
-		await vi.waitFor(() =>
-			expect(visibleText(row("7"))).toBe("Old post In trash · hidden on the site"),
-		);
-		expect(visibleText(row("8"))).toBe("Gone Not found · hidden on the site");
-	});
-
-	it("shortens the badges when the list is narrow", async () => {
-		const screen = await render(
-			<div style={{ width: 400 }}>
-				<MenuEditor />
-			</div>,
-			{ wrapper: Wrapper },
-		);
-
-		await expect.element(screen.getByText("Draft", { exact: true }).first()).toBeVisible();
-		await expect.element(screen.getByText("In trash", { exact: true })).toBeVisible();
-		await expect.element(screen.getByText("In trash · hidden on the site")).not.toBeVisible();
+		await vi.waitFor(() => expect(visibleText(row("7"))).toBe("Old post In trash"));
+		expect(visibleText(row("8"))).toBe("Gone Not found");
 	});
 
 	it("shows what an entry links to in Edit, without a URL field", async () => {
@@ -450,9 +435,9 @@ describe("MenuEditor rows", () => {
 		await screen.getByRole("button", { name: "Our pricing", exact: true }).click();
 		const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
 		await expect
-			.element(dialog.getByText("This URL goes to Pricing.", { exact: false }))
+			.element(dialog.getByText("This is a typed URL for the Pricing page.", { exact: false }))
 			.toBeVisible();
-		await dialog.getByRole("button", { name: "Link to it" }).click();
+		await dialog.getByRole("button", { name: "Use the page" }).click();
 		await expect.element(dialog.getByRole("group", { name: "Link" })).toHaveTextContent(/Pricing/);
 		await dialog.getByRole("button", { name: "Save" }).click();
 
@@ -476,7 +461,7 @@ describe("MenuEditor rows", () => {
 		withLinks(["20", "Über uns", "/blog/%C3%BCber"]);
 		const ueber = { ...entry("ueber", "über", "Über uns"), translationGroup: "ueber-group" };
 		vi.mocked(api.fetchContent).mockImplementation(async (slug, id) => {
-			if (slug === "posts" && decodeURIComponent(id) === "über") return ueber;
+			if (slug === "posts" && id === "über") return ueber;
 			throw new ApiResponseError(404, "NOT_FOUND", "Content not found");
 		});
 		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
@@ -484,7 +469,7 @@ describe("MenuEditor rows", () => {
 		await screen.getByRole("button", { name: "Über uns", exact: true }).click();
 		const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
 		await expect
-			.element(dialog.getByText("This URL goes to Über uns.", { exact: false }))
+			.element(dialog.getByText("This is a typed URL for the Über uns page.", { exact: false }))
 			.toBeVisible();
 	});
 
@@ -507,7 +492,7 @@ describe("MenuEditor rows", () => {
 		await screen.getByRole("button", { name: "Plans", exact: true }).click();
 		const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
 		await expect
-			.element(dialog.getByText("This URL goes to Pricing.", { exact: false }))
+			.element(dialog.getByText("This is a typed URL for the Pricing page.", { exact: false }))
 			.toBeVisible();
 	});
 
@@ -524,7 +509,7 @@ describe("MenuEditor rows", () => {
 			const dialog = screen.getByRole("dialog", { name: "Edit menu item" });
 			await expect.element(dialog.getByRole("combobox", { name: "Link" })).toBeVisible();
 			await new Promise((resolve) => setTimeout(resolve, 400));
-			expect(dialog.getByRole("button", { name: "Link to it" }).query()).toBeNull();
+			expect(dialog.getByRole("button", { name: "Use the page" }).query()).toBeNull();
 			await dialog.getByRole("button", { name: "Cancel" }).click();
 			await expect.element(dialog).not.toBeInTheDocument();
 		}
@@ -817,7 +802,7 @@ describe("MenuEditor Add items", () => {
 		const dialog = screen.getByRole("dialog", { name: "Add items" });
 		await chooseSource(screen, dialog, "Custom link");
 		await dialog.getByRole("combobox", { name: "Link" }).fill("/pricing");
-		await dialog.getByRole("button", { name: "Link to it" }).click();
+		await dialog.getByRole("button", { name: "Use the page" }).click();
 		await expect.element(dialog.getByRole("textbox", { name: "Label" })).toHaveValue("Pricing");
 		await dialog.getByRole("button", { name: "Add 1 item" }).click();
 
@@ -862,7 +847,7 @@ describe("MenuEditor Add items", () => {
 		const dialog = screen.getByRole("dialog", { name: "Add items" });
 		await chooseSource(screen, dialog, "Custom link");
 		await dialog.getByRole("combobox", { name: "Link" }).fill("/pricing");
-		await dialog.getByRole("button", { name: "Link to it" }).click();
+		await dialog.getByRole("button", { name: "Use the page" }).click();
 		await dialog.getByRole("button", { name: "Change link" }).click();
 		await userEvent.type(dialog.getByRole("combobox", { name: "Link" }), "https://example.com/x");
 		await dialog.getByRole("button", { name: "Add another link" }).click();

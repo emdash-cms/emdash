@@ -61,7 +61,7 @@ function TargetSummary({
 	const primary = target.title ?? target.destination;
 	const secondary = target.title && target.destination !== target.title ? target.destination : "";
 	return (
-		<div className="@container/menu-items flex min-h-10 items-center gap-2.5 rounded-lg py-1 ps-3 pe-1 ring ring-kumo-line">
+		<div className="flex min-h-10 items-center gap-2.5 rounded-lg py-1 ps-3 pe-1 ring ring-kumo-line">
 			<MenuItemKindIcon target={target} />
 			<span className="min-w-0 truncate text-base">{primary || " "}</span>
 			{secondary &&
@@ -317,7 +317,7 @@ export function LinkField({
 					)}
 				>
 					<span className="min-w-0 flex-1 text-pretty">
-						{t`This URL goes to ${matchName}. Link to it instead, and the menu keeps working when its URL changes.`}
+						{t`This is a typed URL for the ${matchName} page. It stops working if the page's URL changes.`}
 					</span>
 					<Button
 						variant="secondary"
@@ -326,7 +326,7 @@ export function LinkField({
 						disabled={disabled}
 						onClick={() => pick(match.target)}
 					>
-						{t`Link to it`}
+						{t`Use the page`}
 					</Button>
 				</div>
 			)}

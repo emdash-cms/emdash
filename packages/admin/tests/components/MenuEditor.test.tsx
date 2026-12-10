@@ -377,6 +377,60 @@ describe("MenuEditor", () => {
 		await expect.element(screen.getByRole("button", { name: "Move About" })).toHaveFocus();
 	});
 
+	it("marks the drop with a line under the row it follows, starting at the depth it lands at", async () => {
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		const handle = screen.getByRole("button", { name: "Move About" });
+		await expect.element(handle).toBeInTheDocument();
+		handle.element().focus();
+		await userEvent.keyboard(" ");
+		const line = () =>
+			document.querySelector<HTMLElement>('[data-menu-item-id="1"] [data-drop-line]');
+		await vi.waitFor(() => expect(line()).not.toBeNull());
+		const topLevelStart = line()!.getBoundingClientRect().left;
+
+		await userEvent.keyboard("{ArrowRight}");
+		await vi.waitFor(() => expect(line()!.getBoundingClientRect().left - topLevelStart).toBe(24));
+		await userEvent.keyboard("{Escape}");
+		await vi.waitFor(() => expect(document.querySelector("[data-drop-line]")).toBeNull());
+		expect(api.reorderMenuItems).not.toHaveBeenCalled();
+	});
+
+	it("marks a drop at the top of the list above the first row", async () => {
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		const handle = screen.getByRole("button", { name: "Move About" });
+		await expect.element(handle).toBeInTheDocument();
+		handle.element().focus();
+		await userEvent.keyboard(" ");
+		await userEvent.keyboard("{ArrowUp}");
+
+		const home = document.querySelector<HTMLElement>('[data-menu-item-id="1"]')!;
+		await vi.waitFor(() => {
+			const line = home.querySelector<HTMLElement>("[data-drop-line]");
+			expect(line).not.toBeNull();
+			const { top, height } = line!.getBoundingClientRect();
+			expect(top + height / 2).toBeCloseTo(home.getBoundingClientRect().top, 0);
+		});
+		await userEvent.keyboard("{Escape}");
+	});
+
+	it("divides top-level items but keeps nested items in their parent's block", async () => {
+		vi.mocked(api.fetchMenu).mockResolvedValue({
+			...defaultMenu,
+			items: [defaultMenu.items[0]!, services, defaultMenu.items[1]!],
+		});
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await expect
+			.element(screen.getByRole("button", { name: "Services", exact: true }))
+			.toBeVisible();
+		const topBorder = (id: string) =>
+			getComputedStyle(document.querySelector(`[data-menu-item-id="${id}"]`)!).borderTopWidth;
+		expect(topBorder("3")).toBe("0px");
+		expect(topBorder("2")).toBe("1px");
+	});
+
 	it("empty state when no items", async () => {
 		vi.mocked(api.fetchMenu).mockResolvedValue({
 			...defaultMenu,

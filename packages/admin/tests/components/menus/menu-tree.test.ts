@@ -118,6 +118,15 @@ describe("getProjection", () => {
 		expect(getProjection(flat, "a", "a", 3, 2)).toMatchObject({ depth: 0, parentId: null });
 	});
 
+	it("names the row the item lands right after, or none at the top", () => {
+		const flat = flattenMenu(items);
+
+		expect(getProjection(flat, "c", "c", 0, 2)?.afterId).toBe("b1");
+		expect(getProjection(flat, "c", "b1", 0, 2)?.afterId).toBe("b");
+		expect(getProjection(flat, "a", "b", 0, 2)?.afterId).toBe("b");
+		expect(getProjection(flat, "c", "a", 0, 2)?.afterId).toBeNull();
+	});
+
 	it("keeps the row at least as deep as the row it lands above", () => {
 		const flat = flattenMenu(items);
 

@@ -272,7 +272,7 @@ async function findOnSite(
 	const entries = await Promise.all(
 		lookups.map(async ({ collection, identifier }) => {
 			try {
-				const entry = await fetchContent(collection, encodeURIComponent(identifier), { locale });
+				const entry = await fetchContent(collection, identifier, { locale });
 				const linked = sitePath(entryPath(collection, entry, manifest) ?? "", origin);
 				return linked && decodedPaths.has(decodePath(withoutPrefix(linked)))
 					? { collection, entry }

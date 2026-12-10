@@ -330,24 +330,6 @@ export function useMenuItemTarget(item: MenuItemLinkFields, locale?: string): Me
 	}
 }
 
-export function useProblemLabels() {
-	const { t } = useLingui();
-	return {
-		long: {
-			draft: t`Draft · hidden on the site`,
-			scheduled: t`Scheduled · hidden on the site`,
-			trashed: t`In trash · hidden on the site`,
-			missing: t`Not found · hidden on the site`,
-		} satisfies Record<MenuItemProblem, string>,
-		short: {
-			draft: t`Draft`,
-			scheduled: t`Scheduled`,
-			trashed: t`In trash`,
-			missing: t`Not found`,
-		} satisfies Record<MenuItemProblem, string>,
-	};
-}
-
 export function kindIcon(kind: MenuItemKind, hierarchical?: boolean): Icon {
 	if (kind === "term" && hierarchical) return FolderSimple;
 	return MENU_ITEM_KIND_ICONS[kind];

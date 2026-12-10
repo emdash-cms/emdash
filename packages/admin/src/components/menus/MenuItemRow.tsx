@@ -1,14 +1,14 @@
 import { Badge } from "@cloudflare/kumo";
 import { useLingui } from "@lingui/react/macro";
-import { ArrowSquareOut } from "@phosphor-icons/react";
+import { ArrowSquareOut, Trash, WarningCircle } from "@phosphor-icons/react";
 import * as React from "react";
 
 import type { MenuItem } from "../../lib/api";
 import { cn } from "../../lib/utils.js";
+import { ContentStatusBadge } from "../ContentStatusBadge.js";
 import {
 	kindIcon,
 	useMenuItemTarget,
-	useProblemLabels,
 	type MenuItemProblem,
 	type MenuItemTarget,
 } from "./menu-item-target.js";
@@ -16,15 +16,17 @@ import { INDENT_WIDTH } from "./menu-tree.js";
 
 export const ROW_CLASS = "relative flex h-11 items-center gap-1 pe-2 ps-1.5";
 
+/** Why the site leaves an item out: the content list's status badge, or a red badge for a missing target. */
 export function ProblemBadge({ problem }: { problem: MenuItemProblem }) {
-	const labels = useProblemLabels();
+	const { t } = useLingui();
+	if (problem === "draft" || problem === "scheduled") {
+		return <ContentStatusBadge state={problem} className="shrink-0 whitespace-nowrap" />;
+	}
+	const Icon = problem === "trashed" ? Trash : WarningCircle;
 	return (
-		<Badge
-			variant={problem === "draft" ? "warning" : problem === "scheduled" ? "info" : "error"}
-			className="shrink-0 whitespace-nowrap"
-		>
-			<span className="hidden @xl/menu-items:inline">{labels.long[problem]}</span>
-			<span className="@xl/menu-items:hidden">{labels.short[problem]}</span>
+		<Badge variant="error" className="shrink-0 gap-1.5 whitespace-nowrap">
+			<Icon className="h-3 w-3" aria-hidden="true" />
+			{problem === "trashed" ? t`In trash` : t`Not found`}
 		</Badge>
 	);
 }
@@ -88,7 +90,7 @@ export function MenuItemRowBody({
 	return (
 		<>
 			<div
-				className="flex min-w-0 flex-1 items-center gap-2.5 text-base transition-[padding] duration-150 ease-out motion-reduce:transition-none"
+				className="flex min-w-0 flex-1 items-center gap-2.5 text-base"
 				style={{ paddingInlineStart: depth * INDENT_WIDTH }}
 			>
 				<MenuItemKindIcon target={target} />
