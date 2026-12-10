@@ -259,3 +259,40 @@ describe("loadPublicFormDefinition", () => {
 		}
 	});
 });
+
+describe("loadPublicFormDefinition fallback target", () => {
+	it.each([
+		{
+			name: "the configured site origin over the request URL",
+			baseUrl: "http://10.0.0.5:4321/contact",
+			siteUrl: "https://site.example",
+			expected: "https://site.example/_emdash/api/plugins/emdash-forms/definition",
+		},
+		{
+			name: "the request URL when no site origin is configured",
+			baseUrl: "https://example.com/contact",
+			siteUrl: undefined,
+			expected: "https://example.com/_emdash/api/plugins/emdash-forms/definition",
+		},
+	])("requests $name", async ({ baseUrl, siteUrl, expected }) => {
+		const fetch = vi.fn(async (_request: Request) => jsonResponse({ data: activeForm }));
+
+		await loadPublicFormDefinition({
+			formId: "contact",
+			baseUrl: new URL(baseUrl),
+			locals: { emdash: { config: { siteUrl } } },
+			fetch,
+		});
+
+		expect(fetch.mock.calls[0]?.[0].url).toBe(expected);
+	});
+
+	it.each(["http://10.0.0.5:4321/contact", "http://localhost:4321/contact"])(
+		"refuses a non-public request URL %s when no site origin is configured",
+		async (baseUrl) => {
+			await expect(
+				loadPublicFormDefinition({ formId: "contact", baseUrl: new URL(baseUrl) }),
+			).rejects.toThrow(/non-public|internal hosts/);
+		},
+	);
+});

@@ -22,6 +22,7 @@ import {
 	FloppyDisk,
 	Paperclip,
 	X,
+	ChatCircleText,
 	CaretUp,
 	CaretDown,
 	PencilSimple,
@@ -31,7 +32,7 @@ import {
 import { Link } from "@tanstack/react-router";
 import type { Editor } from "@tiptap/react";
 import * as React from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 
 import type { ListLayout } from "../lib/admin-layout.js";
 import type {
@@ -461,11 +462,15 @@ function resolveEditorBylines(item?: ContentItem | null): {
 import type { ContentSeoInput } from "../lib/api";
 import { findUnsupportedPortableTextMarks } from "../lib/portable-text-marks.js";
 import { openBlankPreviewWindow, openPreviewWindow } from "../lib/preview-window.js";
+import { FieldCommentsButton, fieldThreadsByName } from "./editorial/FieldCommentsButton.js";
+import { MarginComments } from "./editorial/MarginComments.js";
+import { useEditorialComments } from "./editorial/useEditorialComments.js";
 import { MediaPickerModal } from "./MediaPickerModal";
 import {
 	PortableTextEditor,
 	type PluginBlockDef,
 	type BlockSidebarPanel,
+	type PortableTextEditorProps,
 } from "./PortableTextEditor";
 
 export interface FieldDescriptor {
@@ -636,10 +641,34 @@ function buildReferencesPayload(
 	return any ? out : undefined;
 }
 
+/**
+ * The lowest role with `editorial:comment` and `content:read_drafts`, which is all
+ * commenting needs: someone who can't edit the entry may still comment on it.
+ */
+const EDITORIAL_COMMENT_MIN_ROLE = 20;
+/** Narrower than this, the comments margin and the settings panel leave too little room to write. */
+const MARGIN_AND_SETTINGS_QUERY = "(min-width: 1680px)";
+
+function useMediaQuery(query: string): boolean {
+	const [matches, setMatches] = React.useState(
+		() => typeof window !== "undefined" && window.matchMedia(query).matches,
+	);
+	React.useEffect(() => {
+		const mq = window.matchMedia(query);
+		const onChange = () => setMatches(mq.matches);
+		onChange();
+		mq.addEventListener("change", onChange);
+		return () => mq.removeEventListener("change", onChange);
+	}, [query]);
+	return matches;
+}
+
 /** Simplified user info for current user context */
 export interface CurrentUserInfo {
 	id: string;
 	role: number;
+	name?: string | null;
+	avatarUrl?: string | null;
 }
 
 export interface ContentEditorProps {
@@ -678,7 +707,7 @@ export interface ContentEditorProps {
 		referenceRows?: Record<string, ReferenceEntryRow[]>;
 		/** Keep the draft revision this autosave replaces, as a manual save does. */
 		keepReplacedRevision?: true;
-	}) => void;
+	}) => void | Promise<unknown>;
 	/** Whether autosave is in progress */
 	isAutosaving?: boolean;
 	/** Whether the current entry's autosave should drive visual feedback. */
@@ -838,7 +867,7 @@ export interface ContentEditorProps {
 	onSaveOutsideValues?: (
 		changes: OutsideListChanges | ((latest: ContentItem) => Promise<OutsideListChanges>),
 	) => Promise<unknown>;
-	/** In a room: Preview didn't open because no save of this tab's edits arrived. */
+	/** Preview didn't open because no save of this tab's edits arrived. */
 	onPreviewNotSaved?: () => void;
 	/** Set to read the form's data and slug, which the page keeps before it joins a room. */
 	readFormRef?: React.RefObject<
@@ -849,6 +878,8 @@ export interface ContentEditorProps {
 	 * server has all of them.
 	 */
 	sendReferencesRef?: React.RefObject<(() => Promise<boolean>) | null>;
+	/** Editorial thread to open on load, from a `?thread=` link. */
+	initialThreadId?: string;
 }
 
 /**
@@ -892,6 +923,7 @@ export function ContentEditor({
 	supportsPreview = false,
 	currentUser,
 	adminLayout,
+	initialThreadId,
 	users,
 	onAuthorChange,
 	availableBylines,
@@ -1156,15 +1188,49 @@ export function ContentEditor({
 	// Track portableText editor for document outline. Only the "content"
 	// field wires its editor into this slot (see onEditorReady below).
 	const [portableTextEditor, setPortableTextEditor] = React.useState<Editor | null>(null);
+	/** Every Portable Text field's editor, by field slug, for editorial comments. */
+	const [editorialEditors, setEditorialEditors] = React.useState<ReadonlyMap<string, Editor>>(
+		() => new Map(),
+	);
+	const editorReadyCallbacks = React.useRef(new Map<string, (editor: Editor | null) => void>());
+	const editorReadyFor = React.useCallback((name: string, isDocumentBody: boolean) => {
+		const key = `${name}:${isDocumentBody}`;
+		let callback = editorReadyCallbacks.current.get(key);
+		if (!callback) {
+			callback = (editor) => {
+				if (isDocumentBody) setPortableTextEditor(editor);
+				setEditorialEditors((current) => {
+					if ((current.get(name) ?? null) === editor) return current;
+					const next = new Map(current);
+					if (editor) next.set(name, editor);
+					else next.delete(name);
+					return next;
+				});
+			};
+			editorReadyCallbacks.current.set(key, callback);
+		}
+		return callback;
+	}, []);
 
 	// Block sidebar state – when a block (e.g. image) requests sidebar space, this holds
 	// the panel data. When non-null the sidebar shows the block panel instead of the
 	// default content settings sections.
 	const [blockSidebarPanel, setBlockSidebarPanel] = React.useState<BlockSidebarPanel | null>(null);
+	const canComment = !isNew && !!item && (currentUser?.role ?? 0) >= EDITORIAL_COMMENT_MIN_ROLE;
+	const [commentsOpen, setCommentsOpen] = React.useState(Boolean(initialThreadId));
+	const threadLink = initialThreadId ? `${editorIdentity}:${initialThreadId}` : null;
+	const [shownThreadLink, setShownThreadLink] = React.useState(threadLink);
+	if (shownThreadLink !== threadLink) {
+		setShownThreadLink(threadLink);
+		if (threadLink) setCommentsOpen(true);
+	}
+	const roomForMarginAndSettings = useMediaQuery(MARGIN_AND_SETTINGS_QUERY);
+	const closeComments = React.useCallback(() => setCommentsOpen(false), []);
 
-	const handleBlockSidebarOpen = React.useCallback((panel: BlockSidebarPanel) => {
+	const handleBlockSidebarOpen = useStableCallback((panel: BlockSidebarPanel) => {
 		setBlockSidebarPanel(panel);
-	}, []);
+		if (!roomForMarginAndSettings) setCommentsOpen(false);
+	});
 
 	const handleBlockSidebarClose = React.useCallback(() => {
 		setBlockSidebarPanel((previous) => {
@@ -1178,6 +1244,7 @@ export function ContentEditor({
 		isBelowLg,
 		blockPanel: blockSidebarPanel,
 		closeBlockPanel: handleBlockSidebarClose,
+		yieldTo: canComment && commentsOpen && !roomForMarginAndSettings ? closeComments : null,
 	});
 
 	const [settingsOpenToken, setSettingsOpenToken] = React.useState(0);
@@ -1199,6 +1266,15 @@ export function ContentEditor({
 	const autosaveTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 	/** Sends the scheduled autosave; set while one is pending. */
 	const runAutosaveRef = React.useRef<(() => void) | null>(null);
+	/** The last save sent, autosave or manual, until it settles. */
+	const saveInFlightRef = React.useRef<Promise<unknown> | null>(null);
+	const trackSaveInFlight = React.useCallback((saved: Promise<unknown>) => {
+		saveInFlightRef.current = saved;
+		const settle = () => {
+			if (saveInFlightRef.current === saved) saveInFlightRef.current = null;
+		};
+		void saved.then(settle, settle);
+	}, []);
 	const flushPendingAutosave = React.useCallback(() => {
 		const runAutosave = runAutosaveRef.current;
 		if (!autosaveTimeoutRef.current || !runAutosave) return;
@@ -1328,6 +1404,7 @@ export function ContentEditor({
 		pendingAutosavePatchesRef.current = null;
 		savedSaveKeyRef.current = null;
 		sentSaveKeyRef.current = null;
+		saveInFlightRef.current = null;
 		entrySwitchesRef.current++;
 		// A late save from the previous entry can't then count as saving a newer patch.
 		keptPatchCountRef.current = patchCountRef.current;
@@ -1587,6 +1664,70 @@ export function ContentEditor({
 	// A new entry is always "dirty" so it can be saved, but one nobody has
 	// touched has nothing to lose on leaving.
 	const [newEntryInitialState] = React.useState(currentData);
+
+	const editorialEntry = React.useMemo(
+		() =>
+			canComment && item ? { collection, id: item.id, locale: entryLocale ?? undefined } : null,
+		[canComment, collection, item?.id, entryLocale],
+	);
+	const editorial = useEditorialComments({
+		entry: editorialEntry,
+		editors: editorialEditors,
+		rev: item?._rev,
+		isDirty,
+		open: commentsOpen,
+		canEdit: !readOnly,
+		initialThreadId,
+	});
+	const showComments = canComment && commentsOpen;
+	const showMargin = showComments && !isBelowLg && !isViewing;
+	const startEditorialComment = editorial.startComment;
+	const openEditorialThread = React.useCallback(
+		(threadId: string) => {
+			setCommentsOpen(true);
+			editorial.setActiveThreadId(threadId);
+		},
+		// oxlint-disable-next-line react-hooks/exhaustive-deps -- setActiveThreadId is a stable state setter
+		[],
+	);
+	const setActiveEditorialThread = editorial.setActiveThreadId;
+	const editorialBridges = React.useMemo(() => {
+		const bridges = new Map<string, PortableTextEditorProps["editorialComments"]>();
+		if (!canComment) return bridges;
+		for (const [name, field] of Object.entries(fields)) {
+			if (field.kind !== "portableText") continue;
+			bridges.set(name, {
+				onComment: () => {
+					setCommentsOpen(true);
+					startEditorialComment(name);
+				},
+				onActivate: openEditorialThread,
+				onDeactivate: () => setActiveEditorialThread(null),
+			});
+		}
+		return bridges;
+	}, [canComment, fields, startEditorialComment, openEditorialThread, setActiveEditorialThread]);
+	const setEditorialDraft = editorial.setDraft;
+	const startFieldComment = React.useCallback(
+		(field: string) => {
+			setCommentsOpen(true);
+			editorial.setActiveThreadId(null);
+			setEditorialDraft({ anchor: { type: "field", field }, range: null });
+		},
+		// oxlint-disable-next-line react-hooks/exhaustive-deps -- setActiveThreadId is a stable state setter
+		[setEditorialDraft],
+	);
+	const fieldThreads = React.useMemo(
+		() => fieldThreadsByName(editorial.threads),
+		[editorial.threads],
+	);
+	const fieldLabels = React.useMemo(
+		() =>
+			Object.fromEntries(
+				Object.entries(fields).map(([name, field]) => [name, field.label ?? name]),
+			),
+		[fields],
+	);
 	const hasUnsavedNewEntry =
 		Boolean(isNew) && (referencesDirty || currentData !== newEntryInitialState);
 	const isDirtyRef = React.useRef(isDirty);
@@ -2047,13 +2188,13 @@ export function ContentEditor({
 			references?: Record<string, string[]>;
 		} = {
 			data: formDataRef.current,
-			slug: slugRef.current || undefined,
+			slug: isNew && !slugTouched ? undefined : slugRef.current || undefined,
 		};
 		if (isNew || bylinesTouched) payload.bylines = activeBylines;
 		const references = buildReferencesPayload(referenceStateRef.current);
 		if (references) payload.references = references;
 		return payload;
-	}, [activeBylines, bylinesTouched, isNew]);
+	}, [activeBylines, bylinesTouched, isNew, slugTouched]);
 	/**
 	 * Records `payload` as the save being sent and returns what `markSaved`
 	 * takes once it succeeds.
@@ -2145,12 +2286,13 @@ export function ContentEditor({
 			pendingAutosaveKeyRef.current = key;
 			pendingAutosavePatchesRef.current = patches;
 			autosaveSwitchesRef.current = switches;
-			onAutosave({
+			const saved = onAutosave({
 				...payload,
 				...(referenceRows && { referenceRows }),
 				// The first save of a patch keeps the revision it replaces, as a manual save does.
 				...(patches > keptPatchCountRef.current && { keepReplacedRevision: true }),
 			});
+			if (saved) trackSaveInFlight(saved);
 		};
 
 		// Schedule autosave
@@ -2189,6 +2331,7 @@ export function ContentEditor({
 		rejectedAutosaveState,
 		hasSaveConflict,
 		room,
+		trackSaveInFlight,
 	]);
 
 	const urlFields = React.useMemo(
@@ -2225,6 +2368,7 @@ export function ContentEditor({
 		const saved = beginSave(payload);
 		const result = onSave?.(payload);
 		if (!result) return;
+		trackSaveInFlight(result);
 		void result.then(
 			() => {
 				markSaved(saved.state, saved.referenceRows, saved.key, saved.switches, saved.patches);
@@ -2237,6 +2381,48 @@ export function ContentEditor({
 		e.preventDefault();
 		submitSave();
 	};
+	const formRef = React.useRef<HTMLFormElement>(null);
+	const submitShortcutSave = useStableCallback(() => {
+		if (isDirty) formRef.current?.requestSubmit();
+	});
+	const handleSaveShortcut = useStableCallback((event: KeyboardEvent) => {
+		if (
+			event.defaultPrevented ||
+			!(event.metaKey || event.ctrlKey) ||
+			!(
+				event.key.toLowerCase() === "s" ||
+				(event.code === "KeyS" && event.key.length === 1 && event.key.charCodeAt(0) > 0x7f)
+			) ||
+			event.altKey ||
+			event.shiftKey
+		)
+			return;
+		// The image panel owns this shortcut, including while its dialogs are open.
+		if (blockSidebarPanel?.type === "image") return;
+		event.preventDefault();
+		if (
+			event.repeat ||
+			document.querySelector(OPENED_DIALOG) ||
+			isContentSaveBlocked ||
+			isAutosaving ||
+			(!onSave && !room)
+		)
+			return;
+		const active = document.activeElement;
+		if (
+			(active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) &&
+			formRef.current?.contains(active)
+		) {
+			// Some fields commit on blur. Flush that commit before checking dirtiness or submitting.
+			flushSync(() => active.blur());
+			if (active.isConnected) active.focus({ preventScroll: true });
+		}
+		submitShortcutSave();
+	});
+	React.useEffect(() => {
+		window.addEventListener("keydown", handleSaveShortcut);
+		return () => window.removeEventListener("keydown", handleSaveShortcut);
+	}, [handleSaveShortcut]);
 	const handlePublish = React.useCallback(() => {
 		setSaveAttempted(true);
 		if (
@@ -2255,8 +2441,10 @@ export function ContentEditor({
 			return;
 		}
 		cancelPendingAutosave();
-		// A room saves the edits itself before it publishes.
-		const payload = room ? undefined : createSavePayload();
+		const payload =
+			!room && (hasPendingSaveRef.current || pendingAutosaveStateRef.current !== null)
+				? createSavePayload()
+				: undefined;
 		const saved = payload && beginSave(payload);
 		isPublishingRef.current = true;
 		setIsPublishing(true);
@@ -2466,15 +2654,18 @@ export function ContentEditor({
 				i18n,
 				id: entry.id,
 				date: entry.publishedAt,
+				basePath: manifest?.basePath,
 			});
 		};
 
-		if (room) {
-			// The tab opens on the click, and loads once the room has saved this tab's edits.
+		flushPendingAutosave();
+		const saving = room ? room.whenCovered({ save: false }) : saveInFlightRef.current;
+		if (saving) {
+			// The tab opens on the click, and loads once this tab's edits are saved.
 			const opened = openBlankPreviewWindow(collection, entry.id);
 			setIsLoadingPreview(true);
 			try {
-				await room.whenCovered({ save: false });
+				await saving;
 			} catch {
 				if (opened?.created) opened.preview.close();
 				setIsLoadingPreview(false);
@@ -2482,7 +2673,7 @@ export function ContentEditor({
 				return;
 			}
 			try {
-				const url = await previewUrl(slugText(room.fields.get("slug")));
+				const url = await previewUrl(room ? slugText(room.fields.get("slug")) : slug);
 				if (opened) {
 					opened.preview.location.href = url;
 					opened.preview.focus();
@@ -2699,6 +2890,7 @@ export function ContentEditor({
 					i18n,
 					id: item.id,
 					date: item.publishedAt,
+					basePath: manifest?.basePath,
 				})
 			: null;
 
@@ -2874,6 +3066,23 @@ export function ContentEditor({
 							disabled={readOnly}
 						/>
 					)}
+					{canComment && (
+						<Button
+							variant="ghost"
+							size="sm"
+							type="button"
+							aria-pressed={showComments}
+							onClick={() => setCommentsOpen(!showComments)}
+							aria-label={showComments ? t`Hide comments` : t`Show comments`}
+							title={showComments ? t`Hide comments` : t`Show comments`}
+							className="gap-1 px-2"
+						>
+							<ChatCircleText className="h-4 w-4" aria-hidden="true" />
+							{editorial.openCount > 0 && (
+								<span className="tabular-nums">{editorial.openCount}</span>
+							)}
+						</Button>
+					)}
 					{settingsPanel.toggle && <SettingsPanelToggle {...settingsPanel.toggle} />}
 				</div>
 			</div>
@@ -2889,6 +3098,7 @@ export function ContentEditor({
 
 	const form = (
 		<form
+			ref={formRef}
 			onSubmit={handleSubmit}
 			data-co-editing-room={room?.id}
 			// A save the browser's own check stopped never reaches onSubmit.
@@ -2951,173 +3161,227 @@ export function ContentEditor({
 							    to fit its widest field. */}
 							<ScrollArea.Content className="flex min-h-full flex-col" style={{ minWidth: 0 }}>
 								{!pinEditorBar && editorBar}
-								<div
-									className={cn(
-										"emdash-editor-page mx-auto w-full max-w-[52rem] space-y-6 pt-8 sm:pt-12",
-										// The revision bar settles under the last block, and stays at the bottom of
-										// the canvas when the version is too short to fill it.
-										isViewing ? "flex flex-1 flex-col pb-0" : "pb-16",
-									)}
-								>
-									{notice}
-									{refusedFieldLabel && !isViewing ? (
-										<Banner
-											variant="error"
-											role="alert"
-											title={t`Your change to ${refusedFieldLabel} wasn’t saved`}
-											description={t`It has formatting this editor can’t keep.`}
-										/>
-									) : null}
-									{/* Hidden, not unmounted, while a version is shown, so unsaved edits,
-									    undo history and the outline survive. */}
-									<fieldset disabled={readOnly} hidden={isViewing} className="contents">
-										{unsupportedFields.length > 0 && (
+								<div className={showMargin ? "flex flex-1 items-stretch gap-6 pe-6" : "contents"}>
+									<div
+										className={cn(
+											"emdash-editor-page mx-auto w-full max-w-[52rem] space-y-6 pt-8 sm:pt-12",
+											showMargin && "min-w-0 flex-1",
+											// The revision bar settles under the last block, and stays at the bottom of
+											// the canvas when the version is too short to fill it.
+											isViewing ? "flex flex-1 flex-col pb-0" : "pb-16",
+										)}
+									>
+										{notice}
+										{refusedFieldLabel && !isViewing ? (
 											<Banner
 												variant="error"
 												role="alert"
-												title={t`This entry is read-only because its schema uses field types this version of EmDash does not support.`}
-												description={unsupportedFields
-													.map(
-														([name, field]) =>
-															`${field.label ?? name}: ${field.unsupportedType?.type ?? field.kind}`,
-													)
-													.join(", ")}
+												title={t`Your change to ${refusedFieldLabel} wasn’t saved`}
+												description={t`It has formatting this editor can’t keep.`}
 											/>
-										)}
-										{hasSaveConflict && (
-											<Banner
-												variant="error"
-												role="alert"
-												title={t`This entry changed somewhere else after you opened it.`}
-												description={t`What you typed is still here. Saving replaces the newer version.`}
-												action={
-													<Button size="sm" variant="secondary" type="button" onClick={submitSave}>
-														{t`Save anyway`}
-													</Button>
-												}
-											/>
-										)}
-										<div
-											ref={fieldsRef}
-											className="space-y-6 [&_input]:text-base [&_input]:font-normal [&_textarea]:text-base [&_textarea]:font-normal [&_[role=combobox]]:text-base"
-											style={
-												fieldsLoading && roomFieldsHeightRef.current !== null
-													? { minHeight: roomFieldsHeightRef.current }
-													: undefined
-											}
-										>
-											{fieldsLoading && (
-												<div className="sticky top-24 flex justify-center py-16">
-													<Loader aria-label={t`Loading`} />
-												</div>
-											)}
-											{(fieldsLoading ? [] : Object.entries(fields)).map(([name, field]) => {
-												// Key by item id so all field editors remount cleanly when the
-												// underlying content item changes (e.g. switching translations).
-												// PortableTextEditor in particular freezes its initial content on
-												// mount; without this key, navigating between translations leaves
-												// the previous locale's body in the editor and silently overwrites
-												// the new translation on the next edit.
-												const fieldKey = `${name}:${item?.id ?? "new"}:${fieldsGeneration}:${fieldGenerations[name] ?? 0}`;
-												const isDocumentBody = field.kind === "portableText" && name === "content";
-												const fieldProps: Omit<FieldRendererProps, "value"> = {
-													name,
-													field,
-													onChange: handleFieldChange,
-													onEditorReady: isDocumentBody ? setPortableTextEditor : undefined,
-													isDocumentTitle: name === documentTitleField,
-													titleInputRef: name === documentTitleField ? documentTitleRef : undefined,
-													onDocumentTitleExit: portableTextEditor ? focusDocumentBody : undefined,
-													isDocumentBody,
-													onArrowUpAtStart:
-														isDocumentBody && hasDocumentTitle ? focusDocumentTitle : undefined,
-													pluginBlocks,
-													onBlockSidebarOpen:
-														field.kind === "portableText" ? handleBlockSidebarOpen : undefined,
-													onBlockSidebarClose:
-														field.kind === "portableText" ? handleBlockSidebarClose : undefined,
-													manifest,
-													readOnly,
-													timezone,
-													blockReveal: field.kind === "blocks" ? blockReveal : undefined,
-													focusField: field.kind === "blocks" ? focusField : undefined,
-													onFieldFocused: field.kind === "blocks" ? onFieldFocused : undefined,
-													referenceState,
-													onReferenceChange: handleReferenceCurrentChange,
-													onLoadMoreReferences: handleLoadMoreReferences,
-													onRetryReferences: handleRetryReferences,
-													// Existing entries carry their locale on `item`; new entries only
-													// have the URL-derived `entryLocale`. Mirror ContentSettingsPanel.
-													entryLocale: item?.locale ?? entryLocale,
-												};
-												const fieldEl = room ? (
-													<RoomFieldRenderer
-														key={`${name}:${item?.id ?? "new"}:${room.id}`}
-														room={room}
-														{...fieldProps}
-													/>
-												) : (
-													<FieldRenderer key={fieldKey} value={formData[name]} {...fieldProps} />
-												);
-												return fieldEl;
-											})}
-										</div>
-									</fieldset>
-									{isViewing ? (
-										<RevisionViewErrorBoundary resetKey={revisionView.viewingId}>
-											{revisionView.diff ? (
-												<RevisionViewCanvas
-													diff={revisionView.diff}
-													fields={fields}
-													titleField={documentTitleField}
-													showChanges={revisionView.showChanges}
-													authorColor={revisionView.authorColor}
-													label={revisionView.label}
-													timezone={timezone}
+										) : null}
+										{/* Hidden, not unmounted, while a version is shown, so unsaved edits,
+									    undo history and the outline survive. Comment controls stay enabled
+									    while the entry is read-only, so each field disables itself. */}
+										<fieldset hidden={isViewing} className="contents">
+											{unsupportedFields.length > 0 && (
+												<Banner
+													variant="error"
+													role="alert"
+													title={t`This entry is read-only because its schema uses field types this version of EmDash does not support.`}
+													description={unsupportedFields
+														.map(
+															([name, field]) =>
+																`${field.label ?? name}: ${field.unsupportedType?.type ?? field.kind}`,
+														)
+														.join(", ")}
 												/>
-											) : revisionView.diffFailed ? (
-												<RevisionViewError />
-											) : (
-												<div className="flex justify-center py-16">
-													<Loader />
-												</div>
 											)}
-										</RevisionViewErrorBoundary>
-									) : null}
-									{item && revisionView.revision ? (
-										<RevisionViewBar
-											collection={collection}
-											entryId={item.id}
-											revision={revisionView.revision}
-											authorColor={revisionView.authorColor}
-											isCurrent={revisionView.isCurrent}
-											isPublished={revisionView.isPublished}
-											sameAsCurrent={revisionView.sameAsCurrent}
-											hasDraft={
-												Boolean(item.draftRevisionId) &&
-												item.draftRevisionId !== item.liveRevisionId
-											}
-											scheduled={hasSchedule}
-											canShowChanges={revisionView.diff?.hasPrevious ?? false}
-											showChanges={revisionView.showChanges}
-											onShowChangesChange={revisionView.setShowChanges}
-											onExit={revisionView.exit}
-											showStepper={!listVisible}
-											hasOlder={revisionView.hasOlder}
-											hasNewer={revisionView.hasNewer}
-											onStep={revisionView.step}
-											readOnly={readOnly}
-											saveBusy={Boolean(isSaving || isAutosaving)}
-											isDirty={isDirty}
-											restorePending={revisionView.restorePending}
-											onRestoreStart={revisionView.beginRestore}
-											onRestoreFailed={revisionView.cancelRestore}
-											onRestoreSettled={revisionView.completeRestore}
-											onRevisionRestored={onRevisionRestored}
-											titleRef={revisionView.barTitleRef}
-											dockRef={revisionView.dockRef}
-										/>
-									) : null}
+											{hasSaveConflict && (
+												<Banner
+													variant="error"
+													role="alert"
+													title={t`This entry changed somewhere else after you opened it.`}
+													description={t`What you typed is still here. Saving replaces the newer version.`}
+													action={
+														<Button
+															size="sm"
+															variant="secondary"
+															type="button"
+															disabled={readOnly}
+															onClick={submitSave}
+														>
+															{t`Save anyway`}
+														</Button>
+													}
+												/>
+											)}
+											<div
+												ref={fieldsRef}
+												className="space-y-6 [&_input]:text-base [&_input]:font-normal [&_textarea]:text-base [&_textarea]:font-normal [&_[role=combobox]]:text-base"
+												style={
+													fieldsLoading && roomFieldsHeightRef.current !== null
+														? { minHeight: roomFieldsHeightRef.current }
+														: undefined
+												}
+											>
+												{fieldsLoading && (
+													<div className="sticky top-24 flex justify-center py-16">
+														<Loader aria-label={t`Loading`} />
+													</div>
+												)}
+												{(fieldsLoading ? [] : Object.entries(fields)).map(([name, field]) => {
+													// Key by item id so all field editors remount cleanly when the
+													// underlying content item changes (e.g. switching translations).
+													// PortableTextEditor in particular freezes its initial content on
+													// mount; without this key, navigating between translations leaves
+													// the previous locale's body in the editor and silently overwrites
+													// the new translation on the next edit.
+													const fieldKey = `${name}:${item?.id ?? "new"}:${fieldsGeneration}:${fieldGenerations[name] ?? 0}`;
+													const isDocumentBody =
+														field.kind === "portableText" && name === "content";
+													const fieldProps: Omit<FieldRendererProps, "value"> = {
+														name,
+														field,
+														onChange: handleFieldChange,
+														onEditorReady:
+															field.kind === "portableText"
+																? editorReadyFor(name, isDocumentBody)
+																: undefined,
+														editorialComments: editorialBridges.get(name),
+														isDocumentTitle: name === documentTitleField,
+														titleInputRef:
+															name === documentTitleField ? documentTitleRef : undefined,
+														onDocumentTitleExit: portableTextEditor ? focusDocumentBody : undefined,
+														isDocumentBody,
+														onArrowUpAtStart:
+															isDocumentBody && hasDocumentTitle ? focusDocumentTitle : undefined,
+														pluginBlocks,
+														onBlockSidebarOpen:
+															field.kind === "portableText" ? handleBlockSidebarOpen : undefined,
+														onBlockSidebarClose:
+															field.kind === "portableText" ? handleBlockSidebarClose : undefined,
+														manifest,
+														readOnly,
+														timezone,
+														blockReveal: field.kind === "blocks" ? blockReveal : undefined,
+														focusField: field.kind === "blocks" ? focusField : undefined,
+														onFieldFocused: field.kind === "blocks" ? onFieldFocused : undefined,
+														referenceState,
+														onReferenceChange: handleReferenceCurrentChange,
+														onLoadMoreReferences: handleLoadMoreReferences,
+														onRetryReferences: handleRetryReferences,
+														// Existing entries carry their locale on `item`; new entries only
+														// have the URL-derived `entryLocale`. Mirror ContentSettingsPanel.
+														entryLocale: item?.locale ?? entryLocale,
+													};
+													const fieldEl = room ? (
+														<RoomFieldRenderer
+															key={`${name}:${item?.id ?? "new"}:${room.id}`}
+															room={room}
+															{...fieldProps}
+														/>
+													) : (
+														<FieldRenderer key={fieldKey} value={formData[name]} {...fieldProps} />
+													);
+													const showFieldComments = canComment && !isViewing && !isDocumentBody;
+													return (
+														<div
+															key={name}
+															data-editorial-field={name}
+															className={showFieldComments ? "group/field relative" : undefined}
+														>
+															{showFieldComments && (
+																<FieldCommentsButton
+																	label={fieldLabels[name] ?? name}
+																	threads={fieldThreads.get(name) ?? []}
+																	activeThreadId={editorial.activeThreadId}
+																	onOpen={openEditorialThread}
+																	onStart={() => startFieldComment(name)}
+																/>
+															)}
+															<fieldset disabled={readOnly} className="contents">
+																{fieldEl}
+															</fieldset>
+														</div>
+													);
+												})}
+											</div>
+										</fieldset>
+										{isViewing ? (
+											<RevisionViewErrorBoundary resetKey={revisionView.viewingId}>
+												{revisionView.diff ? (
+													<RevisionViewCanvas
+														diff={revisionView.diff}
+														fields={fields}
+														titleField={documentTitleField}
+														showChanges={revisionView.showChanges}
+														authorColor={revisionView.authorColor}
+														label={revisionView.label}
+														timezone={timezone}
+													/>
+												) : revisionView.diffFailed ? (
+													<RevisionViewError />
+												) : (
+													<div className="flex justify-center py-16">
+														<Loader />
+													</div>
+												)}
+											</RevisionViewErrorBoundary>
+										) : null}
+										{item && revisionView.revision ? (
+											<RevisionViewBar
+												collection={collection}
+												entryId={item.id}
+												revision={revisionView.revision}
+												authorColor={revisionView.authorColor}
+												isCurrent={revisionView.isCurrent}
+												isPublished={revisionView.isPublished}
+												sameAsCurrent={revisionView.sameAsCurrent}
+												hasDraft={
+													Boolean(item.draftRevisionId) &&
+													item.draftRevisionId !== item.liveRevisionId
+												}
+												scheduled={hasSchedule}
+												canShowChanges={revisionView.diff?.hasPrevious ?? false}
+												showChanges={revisionView.showChanges}
+												onShowChangesChange={revisionView.setShowChanges}
+												onExit={revisionView.exit}
+												showStepper={!listVisible}
+												hasOlder={revisionView.hasOlder}
+												hasNewer={revisionView.hasNewer}
+												onStep={revisionView.step}
+												readOnly={readOnly}
+												saveBusy={Boolean(isSaving || isAutosaving)}
+												isDirty={isDirty}
+												restorePending={revisionView.restorePending}
+												onRestoreStart={revisionView.beginRestore}
+												onRestoreFailed={revisionView.cancelRestore}
+												onRestoreSettled={revisionView.completeRestore}
+												onRevisionRestored={onRevisionRestored}
+												titleRef={revisionView.barTitleRef}
+												dockRef={revisionView.dockRef}
+											/>
+										) : null}
+									</div>
+									{showComments && !isViewing && (
+										<div
+											className={cn(
+												isBelowLg
+													? "mx-auto w-full max-w-[52rem] px-4 pb-16"
+													: "flex w-72 shrink-0 flex-col pt-8 pb-16 sm:pt-12",
+											)}
+										>
+											<MarginComments
+												comments={editorial}
+												currentUser={currentUser}
+												fieldLabels={fieldLabels}
+												fieldsRef={fieldsRef}
+												positioned={!isBelowLg}
+												canComment={canComment}
+											/>
+										</div>
+									)}
 								</div>
 							</ScrollArea.Content>
 						</ScrollArea.Viewport>
@@ -3591,6 +3855,8 @@ interface FieldRendererProps {
 	/** Callback when a portableText editor is ready.
 	 * Called with the editor on mount, and with `null` on unmount. */
 	onEditorReady?: (editor: Editor | null) => void;
+	/** Editorial comment hooks for a Portable Text field's editor. */
+	editorialComments?: PortableTextEditorProps["editorialComments"];
 	/** Minimal chrome - hides toolbar, fades labels, removes borders */
 	minimal?: boolean;
 	/** Plugin block types available for insertion in Portable Text fields */
@@ -3645,17 +3911,30 @@ function quietControlProps(chrome: FieldChrome, required: boolean | undefined) {
 	};
 }
 
-/** Kumo's Select keeps `aria-describedby` and `aria-invalid` off its trigger, so they are set on it here. */
-function DescribedSelect({ chrome, children }: { chrome: FieldChrome; children: React.ReactNode }) {
+/**
+ * Kumo's Select keeps `aria-describedby`, `aria-invalid` and `aria-required` off its trigger, so
+ * they are set on it here. A native `required` would also mark the trigger, but the browser then
+ * shows its message at Base UI's hidden input, away from the field.
+ */
+function DescribedSelect({
+	chrome,
+	required,
+	children,
+}: {
+	chrome?: FieldChrome;
+	required: boolean | undefined;
+	children: React.ReactNode;
+}) {
 	const ref = React.useRef<HTMLDivElement>(null);
-	const { describedBy, invalid } = chrome;
 	React.useLayoutEffect(() => {
 		const trigger = ref.current?.querySelector('[role="combobox"]');
 		if (!trigger) return;
-		if (describedBy) trigger.setAttribute("aria-describedby", describedBy);
-		else trigger.removeAttribute("aria-describedby");
-		if (invalid) trigger.setAttribute("aria-invalid", "true");
-		else trigger.removeAttribute("aria-invalid");
+		if (chrome?.describedBy) trigger.setAttribute("aria-describedby", chrome.describedBy);
+		else if (chrome) trigger.removeAttribute("aria-describedby");
+		if (chrome?.invalid) trigger.setAttribute("aria-invalid", "true");
+		else if (chrome) trigger.removeAttribute("aria-invalid");
+		if (required) trigger.setAttribute("aria-required", "true");
+		else trigger.removeAttribute("aria-required");
 	});
 	return (
 		<div ref={ref} className="contents">
@@ -3736,6 +4015,7 @@ function FieldRenderer({
 	value,
 	onChange,
 	onEditorReady,
+	editorialComments,
 	minimal,
 	pluginBlocks,
 	onBlockSidebarOpen,
@@ -3839,6 +4119,9 @@ function FieldRenderer({
 			const hint = hasBounds(length) ? (
 				<LengthHint count={text.length} bounds={length} />
 			) : undefined;
+			const isSlug = field.type === "slug";
+			const boxDir = isSlug ? "ltr" : text ? "auto" : undefined;
+			const boxPlaceholder = isSlug ? undefined : t`Enter text...`;
 			if (quiet) {
 				return (
 					<QuietControl meta={hint} slotId={chrome?.countSlotId}>
@@ -3880,7 +4163,8 @@ function FieldRenderer({
 						aria-invalid={tooLong || undefined}
 						description={hint}
 						error={boundsError(hint, tooLong)}
-						dir="auto"
+						dir={boxDir}
+						placeholder={boxPlaceholder}
 						className="text-lg!"
 					/>
 				);
@@ -3896,7 +4180,8 @@ function FieldRenderer({
 					aria-invalid={tooLong || undefined}
 					description={hint}
 					error={boundsError(hint, tooLong)}
-					dir="auto"
+					dir={boxDir}
+					placeholder={boxPlaceholder}
 					className={
 						minimal
 							? "border-0 bg-transparent px-0 text-lg font-medium focus-visible:ring-0 focus-visible:ring-offset-0"
@@ -3960,7 +4245,9 @@ function FieldRenderer({
 				);
 			}
 			return (
-				<Switch id={id} label={label} checked={Boolean(value)} onCheckedChange={handleChange} />
+				<div className="w-fit max-w-full">
+					<Switch id={id} label={label} checked={Boolean(value)} onCheckedChange={handleChange} />
+				</div>
 			);
 
 		case "portableText": {
@@ -3980,6 +4267,7 @@ function FieldRenderer({
 							className="bg-kumo-control [--emdash-editor-surface:var(--color-kumo-control)] focus-within:border-kumo-focus/50"
 							pluginBlocks={pluginBlocks}
 							onEditorReady={onEditorReady}
+							editorialComments={editorialComments}
 							onBlockSidebarOpen={onBlockSidebarOpen}
 							onBlockSidebarClose={onBlockSidebarClose}
 							editable={!readOnly}
@@ -4009,6 +4297,7 @@ function FieldRenderer({
 						)}
 						pluginBlocks={pluginBlocks}
 						onEditorReady={onEditorReady}
+						editorialComments={editorialComments}
 						minimal={minimal}
 						onBlockSidebarOpen={onBlockSidebarOpen}
 						onBlockSidebarClose={onBlockSidebarClose}
@@ -4052,8 +4341,8 @@ function FieldRenderer({
 					aria-invalid={tooLong || undefined}
 					description={hint}
 					error={boundsError(hint, tooLong)}
-					dir="auto"
-					placeholder={t`Enter markdown content...`}
+					dir={text ? "auto" : undefined}
+					placeholder={t`Enter plain text...`}
 				/>
 			);
 		}
@@ -4066,7 +4355,7 @@ function FieldRenderer({
 			}
 			if (chrome) {
 				return (
-					<DescribedSelect chrome={chrome}>
+					<DescribedSelect chrome={chrome} required={field.required}>
 						<Select
 							id={id}
 							aria-labelledby={chrome.labelledBy}
@@ -4092,19 +4381,21 @@ function FieldRenderer({
 				);
 			}
 			return (
-				<Select
-					id={id}
-					label={label}
-					value={typeof value === "string" ? value : ""}
-					onValueChange={(v) => handleChange(v ?? "")}
-					items={selectItems}
-				>
-					{selectOptions.map((opt) => (
-						<Select.Option key={opt.value} value={opt.value}>
-							{opt.label}
-						</Select.Option>
-					))}
-				</Select>
+				<DescribedSelect required={field.required}>
+					<Select
+						id={id}
+						label={label}
+						value={typeof value === "string" ? value : ""}
+						onValueChange={(v) => handleChange(v ?? "")}
+						items={selectItems}
+					>
+						{selectOptions.map((opt) => (
+							<Select.Option key={opt.value} value={opt.value}>
+								{opt.label}
+							</Select.Option>
+						))}
+					</Select>
+				</DescribedSelect>
 			);
 		}
 
@@ -4248,9 +4539,13 @@ function FieldRenderer({
 				label: string;
 				required?: boolean;
 				options?: string[];
+				validation?: { allowedMimeTypes?: string[] };
 			}>;
 			return (
 				<RepeaterField
+					fieldId={field.id}
+					blockType={field.blockType}
+					blockVersion={field.blockVersion}
 					label={label}
 					id={id}
 					value={value}

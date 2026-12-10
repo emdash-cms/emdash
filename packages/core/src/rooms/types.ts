@@ -7,17 +7,17 @@ import type {
 	CloseCode,
 	OutsideValue,
 	RoomAccess,
-} from "@emdash-cms/admin/internal/co-editing/types";
+} from "@emdash-cms/internal-utils/co-editing-types";
 
 import type { ContentWrite } from "../api/content-save.js";
 import type { FieldType, FieldValidation } from "../schema/types.js";
 
-export { CLOSE_CODES } from "@emdash-cms/admin/internal/co-editing/types";
+export { CLOSE_CODES } from "@emdash-cms/internal-utils/co-editing-types";
 export type {
 	CloseCode,
 	OutsideValue,
 	RoomAccess,
-} from "@emdash-cms/admin/internal/co-editing/types";
+} from "@emdash-cms/internal-utils/co-editing-types";
 
 export type EntryRef = { collection: string; id: string };
 

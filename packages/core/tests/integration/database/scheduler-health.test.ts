@@ -75,6 +75,23 @@ describeEachDialect("scheduler health heartbeat", (dialect) => {
 		expect(unchanged).toEqual(after);
 	});
 
+	it("refreshes on the third tick when jitter puts the second tick before the interval", async () => {
+		const first = new Date("2030-01-01T00:00:00.200Z");
+		const earlyTick = new Date("2030-01-01T00:02:00.100Z");
+		const nextTick = new Date("2030-01-01T00:03:00.100Z");
+		await recordSchedulerHeartbeat(ctx.db, first);
+		await recordSchedulerHeartbeat(ctx.db, earlyTick);
+		expect(await getSchedulerHealth(ctx.db, earlyTick)).toEqual({
+			status: "healthy",
+			lastCompletedAt: first.toISOString(),
+		});
+		await recordSchedulerHeartbeat(ctx.db, nextTick);
+		expect(await getSchedulerHealth(ctx.db, nextTick)).toEqual({
+			status: "healthy",
+			lastCompletedAt: nextTick.toISOString(),
+		});
+	});
+
 	it("does not let a delayed older tick overwrite a newer heartbeat", async () => {
 		const first = new Date("2030-01-01T00:00:00.000Z");
 		await recordSchedulerHeartbeat(ctx.db, first);

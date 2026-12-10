@@ -111,6 +111,13 @@ jobs:
               );
               return;
             }
+            const run = context.payload.workflow_run;
+            if (pr.head.repo?.id !== run.head_repository?.id || pr.head.ref !== run.head_branch) {
+              core.setFailed(
+                `PR #${prNumber} head (${pr.head.repo?.full_name}:${pr.head.ref}) is not the branch the run formatted (${run.head_repository?.full_name}:${run.head_branch}).`,
+              );
+              return;
+            }
             core.setOutput('number', String(pr.number));
             core.setOutput('ref', pr.head.ref);
             // Push onto the exact commit that was formatted. If the branch
@@ -134,17 +141,14 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
 
-      # --- Same-repo PRs: checkout the measured SHA and push directly ---
+      # --- Same-repo PRs: checkout the measured SHA and commit through the API ---
 
       - name: Checkout (same-repo)
         if: steps.download.outputs.found == 'true' && steps.pr.outputs.is_fork == 'false'
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           ref: ${{ steps.pr.outputs.sha }}
-          token: ${{ steps.app-token.outputs.token }}
-          # The same-repo push step below pushes the formatted commit back to
-          # the PR branch using this credential.
-          persist-credentials: true
+          persist-credentials: false
 
       # --- Fork PRs: checkout the fork at the measured SHA so we can push back ---
 
@@ -167,8 +171,18 @@ jobs:
         if: steps.download.outputs.found == 'true'
         id: apply
         run: |
-          git apply "$RUNNER_TEMP/af-artifact/format.patch"
-          git add -A
+          patch="$RUNNER_TEMP/af-artifact/format.patch"
+          # Formatting only rewrites the text of existing files.
+          if [ -n "$(git apply --summary "$patch")" ]; then
+            echo "::error::The formatting patch creates, deletes, renames or changes the mode of files; refusing to apply it." >&2
+            exit 1
+          fi
+          if git apply --numstat "$patch" | grep -q '^-'; then
+            echo "::error::The formatting patch changes binary files; refusing to apply it." >&2
+            exit 1
+          fi
+          git apply "$patch"
+          git add -u
           if git diff --staged --quiet; then
             echo "no_diff=true" >> "$GITHUB_OUTPUT"
             echo "Patch is a no-op against the checked-out head — nothing to push."
@@ -176,26 +190,72 @@ jobs:
             echo "no_diff=false" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Commit and push (same-repo)
+      - name: Commit (same-repo)
         if: |
           steps.download.outputs.found == 'true'
           && steps.pr.outputs.is_fork == 'false'
           && steps.apply.outputs.no_diff == 'false'
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           HEAD_REF: ${{ steps.pr.outputs.ref }}
           HEAD_SHA: ${{ steps.pr.outputs.sha }}
-        run: |
-          set -e
-          git config user.name "emdashbot[bot]"
-          git config user.email "emdashbot[bot]@users.noreply.github.com"
-          git -c core.hooksPath=/dev/null commit --no-verify -m "style: format"
-          # Detached-HEAD push onto the PR branch. If the branch has advanced
-          # past the measured SHA, this fails non-fast-forward — the next PR
-          # event re-runs format+apply against the new head.
-          if ! git push origin "HEAD:$HEAD_REF"; then
-            echo "::error::Non-fast-forward push — the PR branch moved past the measured SHA $HEAD_SHA. The next PR event will re-run the format check." >&2
-            exit 1
-          fi
+        with:
+          github-token: ${{ steps.app-token.outputs.token }}
+          script: |
+            // The commit is created through the API so that GitHub signs it.
+            const { execFileSync } = require('node:child_process');
+            const { owner, repo } = context.repo;
+            const headSha = process.env.HEAD_SHA;
+            const headRef = process.env.HEAD_REF;
+
+            // Records are ":<old mode> <new mode> <old blob> <new blob> <status>" then the path.
+            const raw = execFileSync('git', ['diff', '--staged', '--raw', '-z', '--no-renames'], {
+              encoding: 'utf8',
+            }).split('\0');
+            const changes = [];
+            for (let i = 0; i + 1 < raw.length; i += 2) {
+              const [, mode, , blob, status] = raw[i].split(' ');
+              const path = raw[i + 1];
+              if (status !== 'M' || (mode !== '100644' && mode !== '100755')) {
+                core.setFailed(`${path} is not a modified regular file; refusing to commit it.`);
+                return;
+              }
+              changes.push({ path, mode, blob });
+            }
+
+            const tree = [];
+            for (const { path, mode, blob } of changes) {
+              const content = execFileSync('git', ['cat-file', 'blob', blob], {
+                maxBuffer: 64 * 1024 * 1024,
+              });
+              const { data } = await github.rest.git.createBlob({
+                owner, repo, content: content.toString('base64'), encoding: 'base64',
+              });
+              tree.push({ path, mode, type: 'blob', sha: data.sha });
+            }
+            const { data: newTree } = await github.rest.git.createTree({
+              owner, repo, base_tree: headSha, tree,
+            });
+            const { data: commit } = await github.rest.git.createCommit({
+              owner, repo, message: 'style: format', tree: newTree.sha, parents: [headSha],
+            });
+            if (!commit.verification?.verified) {
+              core.setFailed(`The formatting commit ${commit.sha} is not signed; not updating ${headRef}.`);
+              return;
+            }
+            // Not forced: if the branch has moved past the measured SHA the update
+            // fails, and the next PR event re-runs format+apply against the new head.
+            try {
+              await github.rest.git.updateRef({
+                owner, repo, ref: `heads/${headRef}`, sha: commit.sha, force: false,
+              });
+            } catch (err) {
+              core.setFailed(
+                `Could not move ${headRef} to the formatting commit; it has likely moved past the measured SHA ${headSha}. The next PR event will re-run the format check. (${err.message})`,
+              );
+              return;
+            }
+            core.info(`Pushed formatting commit ${commit.sha} to ${headRef}.`);
 
       - name: Commit and push (fork)
         if: |
