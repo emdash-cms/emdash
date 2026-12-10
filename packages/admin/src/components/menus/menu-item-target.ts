@@ -20,6 +20,7 @@ import {
 	fetchManifest,
 	fetchTaxonomyDefs,
 	fetchTerms,
+	fetchTranslations,
 	fetchTrashedContent,
 	type MenuItem,
 	type TaxonomyDef,
@@ -206,11 +207,31 @@ async function fetchTrashedIds(collection: string, locale?: string) {
 	return ids;
 }
 
+function sameLocale(a: string | null | undefined, b: string) {
+	return a?.toLowerCase() === b.toLowerCase();
+}
+
+/**
+ * The entry an item links to in the menu's locale. Items store the entry's
+ * translation group, which the content endpoint resolves to the source row in
+ * any locale. Like the site, this prefers the menu locale's translation and
+ * falls back to the source when only the source is published.
+ */
+async function fetchMenuEntry(collection: string, group: string, locale?: string) {
+	const source = await fetchContent(collection, group, { locale });
+	if (!locale || sameLocale(source.locale, locale)) return source;
+	const { translations } = await fetchTranslations(collection, source.id);
+	const translation = translations.find((row) => sameLocale(row.locale, locale));
+	if (!translation) return source;
+	const localized = await fetchContent(collection, translation.id, { locale });
+	return localized.status !== "published" && source.status === "published" ? source : localized;
+}
+
 function useContentMatch(item: MenuItemLinkFields, locale?: string) {
 	const reference = getContentReference(item);
 	const entry = useQuery({
 		queryKey: ["menu-item-entry", reference?.collection, reference?.id, locale],
-		queryFn: () => fetchContent(reference!.collection, reference!.id, { locale }),
+		queryFn: () => fetchMenuEntry(reference!.collection, reference!.id, locale),
 		enabled: !!reference,
 		retry: false,
 		staleTime: 60_000,
@@ -303,7 +324,11 @@ export function useMenuItemTarget(item: MenuItemLinkFields, locale?: string): Me
 			if (!reference) return { kind, destination: "", destinationIsUrl: false, opensInNewTab };
 			if (entry) {
 				const title = getEntryTitle(entry, manifest?.collections[reference.collection]?.titleField);
-				const path = entryPath(reference.collection, entry, manifest);
+				const path = entryPath(
+					reference.collection,
+					{ ...entry, locale: locale ?? entry.locale },
+					manifest,
+				);
 				return {
 					kind,
 					destination: path ?? title,

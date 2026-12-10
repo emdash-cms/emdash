@@ -546,6 +546,27 @@ describe("Navigation Menus", () => {
 			expect((await getMenuWithDb("primary", db))!.items[0].url).toBe("https://example.com/widget");
 		});
 
+		it("clears the old link's fields when an update changes the type", async () => {
+			const { handleMenuCreate, handleMenuItemCreate, handleMenuItemUpdate } =
+				await import("../../../src/api/handlers/menus.js");
+			await setupProjectsCollection();
+			await handleMenuCreate(db, { name: "primary", label: "Primary" });
+			const created = await handleMenuItemCreate(db, "primary", {
+				type: "collection",
+				label: "Widget Co",
+				referenceCollection: "projects",
+				referenceId: "group-proj-1",
+			});
+			if (!created.success) throw new Error(created.error.message);
+
+			const updated = await handleMenuItemUpdate(db, "primary", created.data.id, {
+				type: "collection",
+				referenceCollection: "projects",
+			});
+			expect(updated.success && updated.data).toMatchObject({ referenceId: null });
+			expect((await getMenuWithDb("primary", db))!.items[0].url).toBe("/projects/");
+		});
+
 		it("skips entry references whose content row no longer exists", async () => {
 			// Same contract as page/post items: an unresolvable reference
 			// hides the item instead of rendering a dead link.

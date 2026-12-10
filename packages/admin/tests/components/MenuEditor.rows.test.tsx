@@ -56,6 +56,7 @@ vi.mock("../../src/lib/api", async () => {
 		fetchContent: vi.fn(),
 		fetchContentList: vi.fn(),
 		fetchTrashedContent: vi.fn(),
+		fetchTranslations: vi.fn(),
 		fetchTaxonomyDefs: vi.fn(),
 		fetchTerms: vi.fn(),
 		fetchRedirects: vi.fn(),
@@ -108,7 +109,21 @@ const entries: Record<string, ContentItem> = {
 	wip: entry("wip", "work-in-progress", "Work in progress", "draft"),
 	soon: entry("soon", "coming-soon", "Coming soon", "scheduled"),
 	guide: { ...entry("guide", "setup", "Setup guide"), translationGroup: "guide-group" },
+	"guide-group": { ...entry("guide-group", "einrichtung", "Einrichtung"), locale: "de" },
 };
+
+/** Mocks the translations endpoint over `list`, which looks the group up through the given row. */
+function translationsIn(list: ContentItem[]) {
+	return async (_collection: string, idOrSlug: string) => {
+		const group = list.find((candidate) => candidate.id === idOrSlug)?.translationGroup ?? idOrSlug;
+		return {
+			translationGroup: group,
+			translations: list
+				.filter((candidate) => candidate.translationGroup === group)
+				.map(({ id, locale, slug, status }) => ({ id, locale, slug, status, updatedAt: "" })),
+		};
+	};
+}
 
 function menuItem(id: string, label: string, fields: Partial<MenuItem>): MenuItem {
 	return {
@@ -199,13 +214,12 @@ describe("MenuEditor rows", () => {
 		vi.mocked(api.fetchMenu).mockResolvedValue(menu);
 		vi.mocked(api.fetchManifest).mockResolvedValue(manifest);
 		vi.mocked(api.fetchContent).mockImplementation(async (_collection, id) => {
-			const found =
-				entries[id] ??
-				Object.values(entries).find((candidate) => candidate.translationGroup === id);
+			const found = entries[id];
 			if (found) return found;
 			if (id === "flaky") throw new ApiResponseError(500, "INTERNAL_ERROR", "Server error");
 			throw new ApiResponseError(404, "NOT_FOUND", "Content not found");
 		});
+		vi.mocked(api.fetchTranslations).mockImplementation(translationsIn(Object.values(entries)));
 		vi.mocked(api.fetchTrashedContent).mockResolvedValue({
 			items: [entry("trashed", "old-post", "Old post", "draft")],
 		});
@@ -284,6 +298,46 @@ describe("MenuEditor rows", () => {
 		});
 
 		await vi.waitFor(() => expect(visibleText(row("5"))).toBe("WIP /blog/work-in-progress"));
+	});
+
+	it("shows the translation the site links in a translated menu", async () => {
+		const page = (id: string, slug: string, title: string, locale: string, status?: string) => ({
+			...entry(id, slug, title, status),
+			locale,
+			translationGroup: id.replace("-fr", ""),
+		});
+		const pages = [
+			page("about", "about", "About us", "en", "draft"),
+			page("about-fr", "a-propos", "À propos", "fr"),
+			page("team", "team", "Team", "en"),
+			page("team-fr", "equipe", "Équipe", "fr", "draft"),
+		];
+		vi.mocked(api.fetchContent).mockImplementation(async (_collection, id) => {
+			const found = pages.find((candidate) => candidate.id === id);
+			if (found) return found;
+			throw new ApiResponseError(404, "NOT_FOUND", "Content not found");
+		});
+		vi.mocked(api.fetchTranslations).mockImplementation(translationsIn(pages));
+		const link = (id: string, label: string, group: string) =>
+			menuItem(id, label, {
+				type: "page",
+				referenceCollection: "pages",
+				referenceId: group,
+				locale: "fr",
+			});
+		vi.mocked(api.fetchMenu).mockResolvedValue({
+			...menu,
+			locale: "fr",
+			items: [link("1", "About", "about"), link("2", "Team", "team")],
+		});
+		const screen = await render(<MenuEditor />, { wrapper: Wrapper });
+
+		await vi.waitFor(() => expect(visibleText(row("1"))).toBe("About /a-propos"));
+		await vi.waitFor(() => expect(visibleText(row("2"))).toBe("Team /team"));
+		await screen.getByRole("button", { name: "About", exact: true }).click();
+		await expect
+			.element(screen.getByRole("link", { name: "Open À propos" }))
+			.toHaveAttribute("href", "/content/pages/about-fr?locale=fr");
 	});
 
 	it("finds a trashed entry past the first page of the trash", async () => {
