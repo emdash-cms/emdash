@@ -44,7 +44,35 @@ type InjectRoute = (route: { pattern: string; entrypoint: string }) => void;
 
 interface InjectCoreRoutesOptions {
 	srcDir?: URL;
+	/** Development-only routes are injected only for `dev`. */
+	command?: "dev" | "build" | "preview" | "sync";
 	cloudflareDevScheduler?: boolean;
+	/** Injects the deprecated marketplace browse, install, icon and thumbnail routes. */
+	marketplace?: boolean;
+	/** An `auth` descriptor is configured, so sign-in happens outside EmDash. */
+	externalAuth?: boolean;
+}
+
+export interface InjectRoutesOptions extends InjectCoreRoutesOptions {
+	authProviders?: Array<{ routes?: Array<{ pattern: string; entrypoint: string }> }>;
+	mcp?: boolean;
+}
+
+/**
+ * Injects every EmDash route that applies to the configuration, in
+ * resolution order.
+ */
+export function injectRoutes(injectRoute: InjectRoute, options: InjectRoutesOptions): void {
+	injectCoreRoutes(injectRoute, options);
+	if (options.authProviders?.length) {
+		injectAuthProviderRoutes(injectRoute, options.authProviders);
+	}
+	if (!options.externalAuth) {
+		injectBuiltinAuthRoutes(injectRoute);
+	}
+	if (options.mcp !== false) {
+		injectMcpRoute(injectRoute);
+	}
 }
 
 const ROUTE_OVERRIDE_EXTENSIONS = [
@@ -455,11 +483,12 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/schema/index.ts"),
 	});
 
-	// Typegen endpoint (dev-only)
-	injectRoute({
-		pattern: "/_emdash/api/typegen",
-		entrypoint: resolveRoute("api/typegen.ts"),
-	});
+	if (options.command === "dev") {
+		injectRoute({
+			pattern: "/_emdash/api/typegen",
+			entrypoint: resolveRoute("api/typegen.ts"),
+		});
+	}
 
 	injectRoute({
 		pattern: "/_emdash/api/schema/collections",
@@ -668,26 +697,27 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/admin/plugins/[id]/settings.ts"),
 	});
 
-	// Marketplace plugin routes
-	injectRoute({
-		pattern: "/_emdash/api/admin/plugins/marketplace",
-		entrypoint: resolveRoute("api/admin/plugins/marketplace/index.ts"),
-	});
+	if (options.marketplace) {
+		injectRoute({
+			pattern: "/_emdash/api/admin/plugins/marketplace",
+			entrypoint: resolveRoute("api/admin/plugins/marketplace/index.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/admin/plugins/marketplace/[id]",
-		entrypoint: resolveRoute("api/admin/plugins/marketplace/[id]/index.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/admin/plugins/marketplace/[id]",
+			entrypoint: resolveRoute("api/admin/plugins/marketplace/[id]/index.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/admin/plugins/marketplace/[id]/icon",
-		entrypoint: resolveRoute("api/admin/plugins/marketplace/[id]/icon.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/admin/plugins/marketplace/[id]/icon",
+			entrypoint: resolveRoute("api/admin/plugins/marketplace/[id]/icon.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/admin/plugins/marketplace/[id]/install",
-		entrypoint: resolveRoute("api/admin/plugins/marketplace/[id]/install.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/admin/plugins/marketplace/[id]/install",
+			entrypoint: resolveRoute("api/admin/plugins/marketplace/[id]/install.ts"),
+		});
+	}
 
 	// Experimental registry routes (see RFC 0001)
 	injectRoute({
@@ -752,21 +782,22 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/admin/hooks/exclusive/[hookName].ts"),
 	});
 
-	// Theme marketplace routes
-	injectRoute({
-		pattern: "/_emdash/api/admin/themes/marketplace",
-		entrypoint: resolveRoute("api/admin/themes/marketplace/index.ts"),
-	});
+	if (options.marketplace) {
+		injectRoute({
+			pattern: "/_emdash/api/admin/themes/marketplace",
+			entrypoint: resolveRoute("api/admin/themes/marketplace/index.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/admin/themes/marketplace/[id]",
-		entrypoint: resolveRoute("api/admin/themes/marketplace/[id]/index.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/admin/themes/marketplace/[id]",
+			entrypoint: resolveRoute("api/admin/themes/marketplace/[id]/index.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/admin/themes/marketplace/[id]/thumbnail",
-		entrypoint: resolveRoute("api/admin/themes/marketplace/[id]/thumbnail.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/admin/themes/marketplace/[id]/thumbnail",
+			entrypoint: resolveRoute("api/admin/themes/marketplace/[id]/thumbnail.ts"),
+		});
+	}
 
 	// Theme preview signing (local, not proxied)
 	injectRoute({
@@ -906,6 +937,11 @@ export function injectCoreRoutes(
 	injectRoute({
 		pattern: "/_emdash/oauth/authorize",
 		entrypoint: resolveRoute("api/oauth/authorize.ts"),
+	});
+
+	injectRoute({
+		pattern: "/_emdash/oauth/authorize-guard",
+		entrypoint: resolveRoute("api/oauth/authorize-guard.ts"),
 	});
 
 	// OAuth discovery endpoints (RFC 9728, RFC 8414)
@@ -1122,36 +1158,42 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/setup/index.ts"),
 	});
 
-	// Auth API routes
-	injectRoute({
-		pattern: "/_emdash/api/setup/admin",
-		entrypoint: resolveRoute("api/setup/admin.ts"),
-	});
+	// Passkey admin creation. With an external auth provider the first
+	// identity it verifies becomes the admin, but `astro dev` falls back to
+	// passkey auth.
+	if (!options.externalAuth || options.command === "dev") {
+		injectRoute({
+			pattern: "/_emdash/api/setup/admin",
+			entrypoint: resolveRoute("api/setup/admin.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/setup/admin/verify",
-		entrypoint: resolveRoute("api/setup/admin-verify.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/setup/admin/verify",
+			entrypoint: resolveRoute("api/setup/admin-verify.ts"),
+		});
+	}
 
-	injectRoute({
-		pattern: "/_emdash/api/setup/dev-bypass",
-		entrypoint: resolveRoute("api/setup/dev-bypass.ts"),
-	});
+	if (options.command === "dev") {
+		injectRoute({
+			pattern: "/_emdash/api/setup/dev-bypass",
+			entrypoint: resolveRoute("api/setup/dev-bypass.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/auth/dev-bypass",
-		entrypoint: resolveRoute("api/auth/dev-bypass.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/auth/dev-bypass",
+			entrypoint: resolveRoute("api/auth/dev-bypass.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/setup/dev-reset",
-		entrypoint: resolveRoute("api/setup/dev-reset.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/setup/dev-reset",
+			entrypoint: resolveRoute("api/setup/dev-reset.ts"),
+		});
 
-	injectRoute({
-		pattern: "/_emdash/api/dev/emails",
-		entrypoint: resolveRoute("api/dev/emails.ts"),
-	});
+		injectRoute({
+			pattern: "/_emdash/api/dev/emails",
+			entrypoint: resolveRoute("api/dev/emails.ts"),
+		});
+	}
 
 	if (options.cloudflareDevScheduler) {
 		injectRoute({

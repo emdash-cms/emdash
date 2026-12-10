@@ -147,6 +147,17 @@ export default defineConfig({
 		"src/plugins/secret-redactor.ts",
 		// Binary-safe HTTP transport shared by sandbox runners.
 		"src/plugins/http-wire.ts",
+		// Operation table shared by sandbox bridges.
+		"src/plugins/sandbox/operations.ts",
+		// Bounded request body reader shared with first-party route handlers.
+		"src/api/request-body.ts",
+		// `__Host-` cookie helpers shared with the Cloudflare preview and playground.
+		"src/auth/auth-cookie.ts",
+		// Path encoder shared with server packages that build upstream URLs.
+		"src/utils/api-path.ts",
+		// Outbound HTTP for sibling server packages.
+		"src/egress/index.ts",
+		"src/egress/testing.ts",
 		// Public source-exported subpaths -- compiled so consumers never
 		// type-check our raw .ts (avoids the dual-package identity hazard).
 		// UI runtime exports and the `*-admin.tsx` providers stay source:

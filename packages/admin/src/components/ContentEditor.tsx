@@ -32,7 +32,7 @@ import {
 import { Link } from "@tanstack/react-router";
 import type { Editor } from "@tiptap/react";
 import * as React from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 
 import type { ListLayout } from "../lib/admin-layout.js";
 import type {
@@ -707,7 +707,7 @@ export interface ContentEditorProps {
 		referenceRows?: Record<string, ReferenceEntryRow[]>;
 		/** Keep the draft revision this autosave replaces, as a manual save does. */
 		keepReplacedRevision?: true;
-	}) => void;
+	}) => void | Promise<unknown>;
 	/** Whether autosave is in progress */
 	isAutosaving?: boolean;
 	/** Whether the current entry's autosave should drive visual feedback. */
@@ -867,7 +867,7 @@ export interface ContentEditorProps {
 	onSaveOutsideValues?: (
 		changes: OutsideListChanges | ((latest: ContentItem) => Promise<OutsideListChanges>),
 	) => Promise<unknown>;
-	/** In a room: Preview didn't open because no save of this tab's edits arrived. */
+	/** Preview didn't open because no save of this tab's edits arrived. */
 	onPreviewNotSaved?: () => void;
 	/** Set to read the form's data and slug, which the page keeps before it joins a room. */
 	readFormRef?: React.RefObject<
@@ -1266,6 +1266,15 @@ export function ContentEditor({
 	const autosaveTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 	/** Sends the scheduled autosave; set while one is pending. */
 	const runAutosaveRef = React.useRef<(() => void) | null>(null);
+	/** The last save sent, autosave or manual, until it settles. */
+	const saveInFlightRef = React.useRef<Promise<unknown> | null>(null);
+	const trackSaveInFlight = React.useCallback((saved: Promise<unknown>) => {
+		saveInFlightRef.current = saved;
+		const settle = () => {
+			if (saveInFlightRef.current === saved) saveInFlightRef.current = null;
+		};
+		void saved.then(settle, settle);
+	}, []);
 	const flushPendingAutosave = React.useCallback(() => {
 		const runAutosave = runAutosaveRef.current;
 		if (!autosaveTimeoutRef.current || !runAutosave) return;
@@ -1395,6 +1404,7 @@ export function ContentEditor({
 		pendingAutosavePatchesRef.current = null;
 		savedSaveKeyRef.current = null;
 		sentSaveKeyRef.current = null;
+		saveInFlightRef.current = null;
 		entrySwitchesRef.current++;
 		// A late save from the previous entry can't then count as saving a newer patch.
 		keptPatchCountRef.current = patchCountRef.current;
@@ -2178,13 +2188,13 @@ export function ContentEditor({
 			references?: Record<string, string[]>;
 		} = {
 			data: formDataRef.current,
-			slug: slugRef.current || undefined,
+			slug: isNew && !slugTouched ? undefined : slugRef.current || undefined,
 		};
 		if (isNew || bylinesTouched) payload.bylines = activeBylines;
 		const references = buildReferencesPayload(referenceStateRef.current);
 		if (references) payload.references = references;
 		return payload;
-	}, [activeBylines, bylinesTouched, isNew]);
+	}, [activeBylines, bylinesTouched, isNew, slugTouched]);
 	/**
 	 * Records `payload` as the save being sent and returns what `markSaved`
 	 * takes once it succeeds.
@@ -2276,12 +2286,13 @@ export function ContentEditor({
 			pendingAutosaveKeyRef.current = key;
 			pendingAutosavePatchesRef.current = patches;
 			autosaveSwitchesRef.current = switches;
-			onAutosave({
+			const saved = onAutosave({
 				...payload,
 				...(referenceRows && { referenceRows }),
 				// The first save of a patch keeps the revision it replaces, as a manual save does.
 				...(patches > keptPatchCountRef.current && { keepReplacedRevision: true }),
 			});
+			if (saved) trackSaveInFlight(saved);
 		};
 
 		// Schedule autosave
@@ -2320,6 +2331,7 @@ export function ContentEditor({
 		rejectedAutosaveState,
 		hasSaveConflict,
 		room,
+		trackSaveInFlight,
 	]);
 
 	const urlFields = React.useMemo(
@@ -2356,6 +2368,7 @@ export function ContentEditor({
 		const saved = beginSave(payload);
 		const result = onSave?.(payload);
 		if (!result) return;
+		trackSaveInFlight(result);
 		void result.then(
 			() => {
 				markSaved(saved.state, saved.referenceRows, saved.key, saved.switches, saved.patches);
@@ -2368,6 +2381,48 @@ export function ContentEditor({
 		e.preventDefault();
 		submitSave();
 	};
+	const formRef = React.useRef<HTMLFormElement>(null);
+	const submitShortcutSave = useStableCallback(() => {
+		if (isDirty) formRef.current?.requestSubmit();
+	});
+	const handleSaveShortcut = useStableCallback((event: KeyboardEvent) => {
+		if (
+			event.defaultPrevented ||
+			!(event.metaKey || event.ctrlKey) ||
+			!(
+				event.key.toLowerCase() === "s" ||
+				(event.code === "KeyS" && event.key.length === 1 && event.key.charCodeAt(0) > 0x7f)
+			) ||
+			event.altKey ||
+			event.shiftKey
+		)
+			return;
+		// The image panel owns this shortcut, including while its dialogs are open.
+		if (blockSidebarPanel?.type === "image") return;
+		event.preventDefault();
+		if (
+			event.repeat ||
+			document.querySelector(OPENED_DIALOG) ||
+			isContentSaveBlocked ||
+			isAutosaving ||
+			(!onSave && !room)
+		)
+			return;
+		const active = document.activeElement;
+		if (
+			(active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) &&
+			formRef.current?.contains(active)
+		) {
+			// Some fields commit on blur. Flush that commit before checking dirtiness or submitting.
+			flushSync(() => active.blur());
+			if (active.isConnected) active.focus({ preventScroll: true });
+		}
+		submitShortcutSave();
+	});
+	React.useEffect(() => {
+		window.addEventListener("keydown", handleSaveShortcut);
+		return () => window.removeEventListener("keydown", handleSaveShortcut);
+	}, [handleSaveShortcut]);
 	const handlePublish = React.useCallback(() => {
 		setSaveAttempted(true);
 		if (
@@ -2386,8 +2441,10 @@ export function ContentEditor({
 			return;
 		}
 		cancelPendingAutosave();
-		// A room saves the edits itself before it publishes.
-		const payload = room ? undefined : createSavePayload();
+		const payload =
+			!room && (hasPendingSaveRef.current || pendingAutosaveStateRef.current !== null)
+				? createSavePayload()
+				: undefined;
 		const saved = payload && beginSave(payload);
 		isPublishingRef.current = true;
 		setIsPublishing(true);
@@ -2597,15 +2654,18 @@ export function ContentEditor({
 				i18n,
 				id: entry.id,
 				date: entry.publishedAt,
+				basePath: manifest?.basePath,
 			});
 		};
 
-		if (room) {
-			// The tab opens on the click, and loads once the room has saved this tab's edits.
+		flushPendingAutosave();
+		const saving = room ? room.whenCovered({ save: false }) : saveInFlightRef.current;
+		if (saving) {
+			// The tab opens on the click, and loads once this tab's edits are saved.
 			const opened = openBlankPreviewWindow(collection, entry.id);
 			setIsLoadingPreview(true);
 			try {
-				await room.whenCovered({ save: false });
+				await saving;
 			} catch {
 				if (opened?.created) opened.preview.close();
 				setIsLoadingPreview(false);
@@ -2613,7 +2673,7 @@ export function ContentEditor({
 				return;
 			}
 			try {
-				const url = await previewUrl(slugText(room.fields.get("slug")));
+				const url = await previewUrl(room ? slugText(room.fields.get("slug")) : slug);
 				if (opened) {
 					opened.preview.location.href = url;
 					opened.preview.focus();
@@ -2830,6 +2890,7 @@ export function ContentEditor({
 					i18n,
 					id: item.id,
 					date: item.publishedAt,
+					basePath: manifest?.basePath,
 				})
 			: null;
 
@@ -3037,6 +3098,7 @@ export function ContentEditor({
 
 	const form = (
 		<form
+			ref={formRef}
 			onSubmit={handleSubmit}
 			data-co-editing-room={room?.id}
 			// A save the browser's own check stopped never reaches onSubmit.
@@ -3849,17 +3911,30 @@ function quietControlProps(chrome: FieldChrome, required: boolean | undefined) {
 	};
 }
 
-/** Kumo's Select keeps `aria-describedby` and `aria-invalid` off its trigger, so they are set on it here. */
-function DescribedSelect({ chrome, children }: { chrome: FieldChrome; children: React.ReactNode }) {
+/**
+ * Kumo's Select keeps `aria-describedby`, `aria-invalid` and `aria-required` off its trigger, so
+ * they are set on it here. A native `required` would also mark the trigger, but the browser then
+ * shows its message at Base UI's hidden input, away from the field.
+ */
+function DescribedSelect({
+	chrome,
+	required,
+	children,
+}: {
+	chrome?: FieldChrome;
+	required: boolean | undefined;
+	children: React.ReactNode;
+}) {
 	const ref = React.useRef<HTMLDivElement>(null);
-	const { describedBy, invalid } = chrome;
 	React.useLayoutEffect(() => {
 		const trigger = ref.current?.querySelector('[role="combobox"]');
 		if (!trigger) return;
-		if (describedBy) trigger.setAttribute("aria-describedby", describedBy);
-		else trigger.removeAttribute("aria-describedby");
-		if (invalid) trigger.setAttribute("aria-invalid", "true");
-		else trigger.removeAttribute("aria-invalid");
+		if (chrome?.describedBy) trigger.setAttribute("aria-describedby", chrome.describedBy);
+		else if (chrome) trigger.removeAttribute("aria-describedby");
+		if (chrome?.invalid) trigger.setAttribute("aria-invalid", "true");
+		else if (chrome) trigger.removeAttribute("aria-invalid");
+		if (required) trigger.setAttribute("aria-required", "true");
+		else trigger.removeAttribute("aria-required");
 	});
 	return (
 		<div ref={ref} className="contents">
@@ -4044,6 +4119,9 @@ function FieldRenderer({
 			const hint = hasBounds(length) ? (
 				<LengthHint count={text.length} bounds={length} />
 			) : undefined;
+			const isSlug = field.type === "slug";
+			const boxDir = isSlug ? "ltr" : text ? "auto" : undefined;
+			const boxPlaceholder = isSlug ? undefined : t`Enter text...`;
 			if (quiet) {
 				return (
 					<QuietControl meta={hint} slotId={chrome?.countSlotId}>
@@ -4085,7 +4163,8 @@ function FieldRenderer({
 						aria-invalid={tooLong || undefined}
 						description={hint}
 						error={boundsError(hint, tooLong)}
-						dir="auto"
+						dir={boxDir}
+						placeholder={boxPlaceholder}
 						className="text-lg!"
 					/>
 				);
@@ -4101,7 +4180,8 @@ function FieldRenderer({
 					aria-invalid={tooLong || undefined}
 					description={hint}
 					error={boundsError(hint, tooLong)}
-					dir="auto"
+					dir={boxDir}
+					placeholder={boxPlaceholder}
 					className={
 						minimal
 							? "border-0 bg-transparent px-0 text-lg font-medium focus-visible:ring-0 focus-visible:ring-offset-0"
@@ -4165,7 +4245,9 @@ function FieldRenderer({
 				);
 			}
 			return (
-				<Switch id={id} label={label} checked={Boolean(value)} onCheckedChange={handleChange} />
+				<div className="w-fit max-w-full">
+					<Switch id={id} label={label} checked={Boolean(value)} onCheckedChange={handleChange} />
+				</div>
 			);
 
 		case "portableText": {
@@ -4259,8 +4341,8 @@ function FieldRenderer({
 					aria-invalid={tooLong || undefined}
 					description={hint}
 					error={boundsError(hint, tooLong)}
-					dir="auto"
-					placeholder={t`Enter markdown content...`}
+					dir={text ? "auto" : undefined}
+					placeholder={t`Enter plain text...`}
 				/>
 			);
 		}
@@ -4273,7 +4355,7 @@ function FieldRenderer({
 			}
 			if (chrome) {
 				return (
-					<DescribedSelect chrome={chrome}>
+					<DescribedSelect chrome={chrome} required={field.required}>
 						<Select
 							id={id}
 							aria-labelledby={chrome.labelledBy}
@@ -4299,19 +4381,21 @@ function FieldRenderer({
 				);
 			}
 			return (
-				<Select
-					id={id}
-					label={label}
-					value={typeof value === "string" ? value : ""}
-					onValueChange={(v) => handleChange(v ?? "")}
-					items={selectItems}
-				>
-					{selectOptions.map((opt) => (
-						<Select.Option key={opt.value} value={opt.value}>
-							{opt.label}
-						</Select.Option>
-					))}
-				</Select>
+				<DescribedSelect required={field.required}>
+					<Select
+						id={id}
+						label={label}
+						value={typeof value === "string" ? value : ""}
+						onValueChange={(v) => handleChange(v ?? "")}
+						items={selectItems}
+					>
+						{selectOptions.map((opt) => (
+							<Select.Option key={opt.value} value={opt.value}>
+								{opt.label}
+							</Select.Option>
+						))}
+					</Select>
+				</DescribedSelect>
 			);
 		}
 

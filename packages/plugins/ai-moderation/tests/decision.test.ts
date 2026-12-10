@@ -209,6 +209,20 @@ describe("computeDecision", () => {
 		expect(result.reason).toContain("S99");
 	});
 
+	it("holds an unsafe verdict that names no categories", () => {
+		const guard: GuardResult = { safe: false, categories: [] };
+		const result = computeDecision(
+			guard,
+			undefined,
+			defaultCategories,
+			defaultSettings,
+			defaultCollectionSettings,
+			0,
+			false,
+		);
+		expect(result.status).toBe("pending");
+	});
+
 	it("handles missing guard (no AI)", () => {
 		const result = computeDecision(
 			undefined,

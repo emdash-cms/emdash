@@ -23,6 +23,7 @@ import { getEditMeta } from "../query.js";
 import { pluginBlockComponents } from "virtual:emdash/block-components";
 import { emdashComponents } from "./index.js";
 import InlineEditor from "./InlineEditor.astro";
+import { attachNestedComponents } from "./portable-text-components.js";
 import { groupBlockquoteRuns } from "./portable-text-blockquote-group.js";
 
 export interface Props extends Omit<PortableTextProps, "value"> {
@@ -55,10 +56,12 @@ let renderValue = value;
 if (!editMeta) {
 	const cloned = clonePortableTextValue(Array.isArray(value) ? value : value ? [value] : []);
 	const grouped = groupBlockquoteRuns(cloned);
-	renderValue = buildPortableTextListTree(
+	const tree = buildPortableTextListTree(
 		grouped as Array<Record<string, unknown>>,
 		listNestingMode,
-	) as typeof value;
+	);
+	attachNestedComponents(tree, mergedComponents);
+	renderValue = tree as typeof value;
 }
 ---
 

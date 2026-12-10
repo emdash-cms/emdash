@@ -42,6 +42,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { Element } from "@emdash-cms/blocks";
+import { routeNameSchema } from "@emdash-cms/plugin-types";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, plural } from "@lingui/core/macro";
 import { useLingui as useLinguiContext } from "@lingui/react";
@@ -132,6 +133,7 @@ import { BubbleMenu } from "@tiptap/react/menus";
 import Suggestion, { exitSuggestion, SuggestionPluginKey } from "@tiptap/suggestion";
 import * as React from "react";
 
+import { apiPath, pathSegments, type ApiPath } from "../api-path.js";
 import type { MediaItem } from "../lib/api";
 import type { Section } from "../lib/api";
 import { fetchMediaItem, uploadMedia } from "../lib/api/media.js";
@@ -165,6 +167,7 @@ import {
 	EmDashTableHeader,
 	EmDashTableRow,
 	PortableTextFilledDefaults,
+	PortableTextForgetWrappings,
 	PortableTextIdentityExtension,
 	PortableTextKeys,
 	PortableTextNormalizers,
@@ -631,7 +634,7 @@ const iframeSlashCommand: SlashCommandItem = {
 	title: msg`Iframe`,
 	description: msg`Embed a page from another site`,
 	icon: FrameCorners,
-	aliases: ["embed", "youtube", "vimeo", "map"],
+	aliases: ["iframe", "embed", "youtube", "vimeo", "map"],
 	category: EMBEDS_CATEGORY,
 	command: ({ editor, range }) => insertIframeBlock(editor, range),
 };
@@ -1319,7 +1322,31 @@ function PluginBlockModal({
 	const [touched, setTouched] = React.useState(false);
 	const [submitted, setSubmitted] = React.useState(false);
 	const [insertProblem, setInsertProblem] = React.useState<MessageDescriptor | undefined>();
-	const inputRef = React.useRef<HTMLInputElement>(null);
+	const focusFormRef = React.useCallback((form: HTMLFormElement | null) => {
+		const popup = form?.closest<HTMLElement>('[role="dialog"]');
+		if (!form || !popup || popup.contains(popup.ownerDocument.activeElement)) return;
+		// Wait for the dialog to capture focus so it can restore focus to the opener on close.
+		const focusFirstField = (event: FocusEvent) => {
+			popup.removeEventListener("focusin", focusFirstField);
+			// Safari can keep the editor's DOM selection when focus moves to a non-text control.
+			const selection = popup.ownerDocument.getSelection();
+			if (selection?.anchorNode && !popup.contains(selection.anchorNode)) {
+				selection.removeAllRanges();
+			}
+			if (event.target !== popup) return;
+			const control = [
+				...form.querySelectorAll<HTMLElement>("input, textarea, select, button, [tabindex]"),
+			].find(
+				(element) =>
+					element.tabIndex >= 0 &&
+					!element.matches(":disabled") &&
+					element.getClientRects().length > 0,
+			);
+			control?.focus({ preventScroll: true });
+		};
+		popup.addEventListener("focusin", focusFirstField);
+		return () => popup.removeEventListener("focusin", focusFirstField);
+	}, []);
 	const formId = React.useId();
 	const { t } = useLingui();
 
@@ -1329,9 +1356,6 @@ function PluginBlockModal({
 			setTouched(false);
 			setSubmitted(false);
 			setInsertProblem(undefined);
-			if (!block.fields || block.fields.length === 0) {
-				setTimeout(() => inputRef.current?.focus(), 0);
-			}
 		}
 	}, [block, initialValues]);
 
@@ -1381,7 +1405,7 @@ function PluginBlockModal({
 					{hasFields ? t`Fill in what this block shows.` : t`Paste the address of what to embed.`}
 				</LayerDialog.Description>
 				<LayerDialog.Body>
-					<form id={formId} noValidate onSubmit={handleSubmit}>
+					<form ref={focusFormRef} id={formId} noValidate onSubmit={handleSubmit}>
 						<div className="grid gap-5" data-field-invalid={formError ? true : undefined}>
 							{hasFields ? (
 								block.fields!.map((field) => {
@@ -1414,7 +1438,6 @@ function PluginBlockModal({
 							) : (
 								<Input
 									dir="ltr"
-									ref={inputRef}
 									type="text"
 									inputMode="url"
 									className="w-full"
@@ -1861,6 +1884,22 @@ function BlockKitRepeaterItem({
 	);
 }
 
+/** Every unscoped plugin ID the runtime accepts: lowercase letters, digits, `_` and `-`. */
+const PLUGIN_ID_PATTERN = /^[a-z0-9_-]+$/;
+
+/**
+ * URL of a plugin's options route, or null when the plugin ID or route name is
+ * not valid.
+ */
+function pluginOptionsRouteUrl(pluginId: string, route: string): ApiPath | null {
+	if (!PLUGIN_ID_PATTERN.test(pluginId) || !routeNameSchema.safeParse(route).success) return null;
+	try {
+		return apiPath`/_emdash/api/plugins/${pluginId}/${pathSegments(route)}`;
+	} catch {
+		return null;
+	}
+}
+
 /**
  * Select field that supports loading options dynamically via `optionsRoute`.
  * When `optionsRoute` is set, fetches `{ items: [{ id, name }] }` from the plugin route.
@@ -1886,17 +1925,20 @@ function DynamicSelect({
 
 	React.useEffect(() => {
 		if (!field.optionsRoute || !pluginId) return;
+		const url = pluginOptionsRouteUrl(pluginId, field.optionsRoute);
+		if (!url) return;
 		const controller = new AbortController();
 		setLoading(true);
 		void (async () => {
 			try {
-				const res = await fetch(`/_emdash/api/plugins/${pluginId}/${field.optionsRoute}`, {
+				const res = await fetch(String(url), {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
 						"X-EmDash-Request": "1",
 					},
 					body: JSON.stringify({}),
+					redirect: "error",
 					signal: controller.signal,
 				});
 				if (res.ok) {
@@ -2526,7 +2568,7 @@ export function PortableTextEditor({
 				title: msg`Video`,
 				description: msg`Upload or choose a video`,
 				icon: VideoCamera,
-				aliases: ["movie", "clip", "mp4", "film"],
+				aliases: ["video", "movie", "clip", "mp4", "film"],
 				category: MEDIA_CATEGORY,
 				deferInsertion: true,
 				command: ({ editor, range }) => {
@@ -2540,7 +2582,7 @@ export function PortableTextEditor({
 			title: msg`Section`,
 			description: msg`Insert a reusable section`,
 			icon: Stack,
-			aliases: ["pattern", "block", "template"],
+			aliases: ["section", "pattern", "block", "template"],
 			category: ADVANCED_CATEGORY,
 			deferInsertion: true,
 			command: ({ editor, range }) => {
@@ -2556,7 +2598,7 @@ export function PortableTextEditor({
 		// Add plugin block commands (API labels/descriptions: plain strings, not msg-wrapped).
 		// Plugins can supply a custom `category` (plain string) — falls back to "Embeds".
 		for (const block of pluginBlocks) {
-			cmds.push({
+			const item: SlashCommandItem = {
 				id: `plugin-${block.pluginId}-${block.type}`,
 				title: block.label,
 				description: block.description ?? t(msg`Embed a ${block.label}`),
@@ -2568,7 +2610,22 @@ export function PortableTextEditor({
 					editor.chain().focus().deleteRange(range).run();
 					setPluginBlockModal(block);
 				},
-			});
+			};
+			// Declared empty `fields` leave nothing to fill in; omitted `fields` ask for a URL.
+			if (block.fields?.length === 0) {
+				cmds.push(
+					topLevelInsert(item, (editor, range, position) =>
+						insertTopLevelBlock(
+							editor,
+							editor.schema.nodes.pluginBlock!.create({ blockType: block.type }),
+							range,
+							position,
+						),
+					),
+				);
+			} else {
+				cmds.push(item);
+			}
 		}
 
 		return cmds;
@@ -2718,6 +2775,7 @@ export function PortableTextEditor({
 			PortableTextKeys,
 			PortableTextYSync,
 			PortableTextFilledDefaults,
+			PortableTextForgetWrappings,
 			BlockFormatShortcuts,
 			BlockSelection.configure({
 				onArrowUpAtStart: () => {

@@ -8,7 +8,8 @@ import { useLingui } from "@lingui/react/macro";
 import * as React from "react";
 
 import { useAdminBranding } from "../lib/admin-branding-context.js";
-import { apiFetch } from "../lib/api.js";
+import { apiPath } from "../lib/api.js";
+import { apiFetch } from "../lib/api/client.js";
 import { BrandLogo } from "./Logo.js";
 import { RouterLinkButton } from "./RouterLinkButton.js";
 
@@ -28,7 +29,7 @@ export function MagicLinkConfirmPage({ token, redirectUrl }: MagicLinkConfirmPag
 		setIsLoading(true);
 		setErrorCode(null);
 		try {
-			const response = await apiFetch("/_emdash/api/auth/magic-link/verify", {
+			const response = await apiFetch(apiPath`/_emdash/api/auth/magic-link/verify`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ token }),

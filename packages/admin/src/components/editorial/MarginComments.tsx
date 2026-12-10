@@ -1,13 +1,16 @@
-import { Badge, Banner, Button, DropdownMenu, InputArea } from "@cloudflare/kumo";
+import { Badge, Banner, Button, DropdownMenu, InputArea, Tooltip } from "@cloudflare/kumo";
 import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import {
-	Check,
-	ChatCircleText,
-	DotsThree,
 	ArrowCounterClockwise,
+	ArrowSquareIn,
+	ArrowUp,
+	ChatCircleText,
+	CheckCircle,
+	DotsThree,
 	PencilSimple,
 	Trash,
+	X,
 } from "@phosphor-icons/react";
 import { NodeSelection, TextSelection } from "@tiptap/pm/state";
 import type { Editor } from "@tiptap/react";
@@ -20,7 +23,7 @@ import type {
 	EditorialPerson,
 	EditorialThread,
 } from "../../lib/api/editorial-threads.js";
-import { cn, formatRelativeTime } from "../../lib/utils.js";
+import { cn, formatDate, formatRelativeTime } from "../../lib/utils.js";
 import { ConfirmDialog } from "../ConfirmDialog.js";
 import {
 	editorialCommentsKey,
@@ -28,6 +31,7 @@ import {
 	getEditorialPending,
 	locateAnchor,
 } from "../editor/EditorialCommentsExtension.js";
+import { UserAvatar } from "../UserAvatar.js";
 import {
 	bodyToDraft,
 	draftToBody,
@@ -39,7 +43,8 @@ import {
 import { isEditorAnchor, type EditorialCommentsState } from "./useEditorialComments.js";
 
 const CARD_GAP_PX = 8;
-const WHITESPACE = /\s+/;
+/** A card pushed further than this below its text no longer sits beside it, so it shows the text it's on. */
+const PUSHED_PX = 24;
 const EMPTY_DRAFT: MentionDraft = { text: "", mentions: [] };
 
 export interface EditorialCommentsUser {
@@ -82,28 +87,13 @@ function goToAnchor(
 	return true;
 }
 
-function initials(name: string | null | undefined): string {
-	const trimmed = name?.trim();
-	if (!trimmed) return "?";
-	return trimmed
-		.split(WHITESPACE)
-		.slice(0, 2)
-		.map((part) => part[0]?.toUpperCase() ?? "")
-		.join("");
-}
-
-function Avatar({ person }: { person: Pick<EditorialPerson, "name" | "avatarUrl"> | null }) {
-	if (person?.avatarUrl) {
-		return (
-			<img src={person.avatarUrl} alt="" className="size-6 shrink-0 rounded-full object-cover" />
-		);
-	}
+function Avatar({ person }: { person: EditorialCommentsUser | null }) {
 	return (
 		<span
 			aria-hidden="true"
-			className="flex size-6 shrink-0 items-center justify-center rounded-full bg-kumo-brand/10 text-[10px] font-medium"
+			className="mt-0.5 flex size-6 shrink-0 rounded-full empty:bg-kumo-tint"
 		>
-			{initials(person?.name)}
+			{person && <UserAvatar user={person} size={24} />}
 		</span>
 	);
 }
@@ -177,6 +167,7 @@ function useCardLayout(
 ) {
 	const cardRefs = React.useRef(new Map<string, HTMLElement>());
 	const [tops, setTops] = React.useState<Record<string, number>>({});
+	const [pushed, setPushed] = React.useState<ReadonlySet<string>>(() => new Set());
 	const [version, setVersion] = React.useState(0);
 	const frameRef = React.useRef(0);
 	const bump = React.useCallback(() => {
@@ -234,13 +225,20 @@ function useCardLayout(
 			.toSorted((a, b) => a.top - b.top);
 
 		const next: Record<string, number> = {};
+		const nextPushed: string[] = [];
 		let floor = 0;
 		for (const item of wanted) {
 			const top = Math.max(item.top, floor);
 			next[item.id] = top;
+			if (top - item.top > PUSHED_PX) nextPushed.push(item.id);
 			floor = top + (cardRefs.current.get(item.id)?.offsetHeight ?? 0) + CARD_GAP_PX;
 		}
 		setTops((current) => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
+		setPushed((current) =>
+			current.size === nextPushed.length && nextPushed.every((id) => current.has(id))
+				? current
+				: new Set(nextPushed),
+		);
 	}, [editors, gutterRef, positionedIds, fieldThreads, editorFields, draftField, enabled, version]);
 
 	// One callback per card, so re-rendering doesn't detach and observe it again.
@@ -267,7 +265,7 @@ function useCardLayout(
 		[cardObserver],
 	);
 
-	return { tops, register };
+	return { tops, pushed, register };
 }
 
 /**
@@ -440,7 +438,7 @@ export function MarginComments({
 		() => (editorFieldsKey ? editorFieldsKey.split("\u0000") : []),
 		[editorFieldsKey],
 	);
-	const { tops, register } = useCardLayout(
+	const { tops, pushed, register } = useCardLayout(
 		editors,
 		gutterRef,
 		fieldsRef,
@@ -461,7 +459,11 @@ export function MarginComments({
 			detached={draftLost}
 			body={draftText}
 			onBodyChange={(value) => setDraftBody({ draft, body: value })}
-			quote={draft.anchor.type === "text" ? draft.anchor.quote : null}
+			quote={
+				draft.anchor.type === "text" && (!draftInPlace || pushed.has("draft"))
+					? draft.anchor.quote
+					: null
+			}
 			entry={comments.entry}
 			currentUser={currentUser}
 			pending={comments.actions.createThread.isPending}
@@ -577,6 +579,7 @@ export function MarginComments({
 									thread={thread}
 									comments={comments}
 									inPlace
+									pushed={pushed.has(thread.id)}
 									fieldLabels={fieldLabels}
 									detached={false}
 									canComment={canComment}
@@ -632,15 +635,22 @@ function DraftCard({
 	}, [focusKey]);
 	return (
 		<div ref={cardRef} className="rounded-xl border border-kumo-brand bg-kumo-base p-3 shadow-md">
-			<div className="mb-2 flex items-center gap-2">
-				<Avatar
-					person={
-						currentUser
-							? { name: currentUser.name ?? null, avatarUrl: currentUser.avatarUrl ?? null }
-							: null
-					}
-				/>
-				<span className="truncate text-sm font-medium">{currentUser?.name ?? t`You`}</span>
+			<div className="mb-2 flex min-h-7 items-start gap-2 text-sm">
+				<Avatar person={currentUser ?? null} />
+				<Byline name={currentUser?.name?.trim() || t`You`} />
+				<ActionRow revealed>
+					<Button
+						variant="ghost"
+						size="sm"
+						shape="square"
+						type="button"
+						aria-label={t`Cancel`}
+						title={t`Cancel`}
+						onClick={onCancel}
+					>
+						<X className="size-4" aria-hidden="true" />
+					</Button>
+				</ActionRow>
 			</div>
 			{quote && <Quote text={quote} detached={detached} />}
 			<CommentComposer
@@ -648,7 +658,7 @@ function DraftCard({
 				value={body}
 				onChange={onBodyChange}
 				label={t({ message: "Comment", context: "editorial comment" })}
-				placeholder={t`Add a comment. Type @ to mention someone.`}
+				placeholder={t({ id: "visualEditing.newComment", message: "Write a comment" })}
 				submitLabel={t({ message: "Comment", context: "editorial comment" })}
 				pending={pending}
 				onCancel={onCancel}
@@ -658,16 +668,44 @@ function DraftCard({
 	);
 }
 
-function Quote({ text, detached }: { text: string; detached?: boolean }) {
+function Quote({ text, detached }: { text: string; detached: boolean }) {
 	return (
-		<blockquote
+		<p
+			dir="auto"
+			title={text}
 			className={cn(
-				"mb-2 line-clamp-2 border-s-2 ps-2 text-xs text-kumo-subtle",
-				detached ? "border-kumo-line line-through" : "border-kumo-brand",
+				"mb-2 line-clamp-2 w-fit max-w-full text-xs wrap-anywhere",
+				detached && "text-kumo-subtle line-through",
 			)}
 		>
-			{text}
-		</blockquote>
+			{detached ? text : <mark className="emdash-editorial-quote">{text}</mark>}
+		</p>
+	);
+}
+
+function Byline({ name, children }: { name: string; children?: React.ReactNode }) {
+	return (
+		<div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 py-1">
+			<span dir="auto" title={name} className="line-clamp-2 max-w-full font-medium wrap-anywhere">
+				{name}
+			</span>
+			{children}
+		</div>
+	);
+}
+
+function ActionRow({ revealed, children }: { revealed: boolean; children: React.ReactNode }) {
+	return (
+		<div
+			className={cn(
+				"-ms-1.5 -me-1.5 mt-px flex shrink-0 items-center",
+				!revealed &&
+					"opacity-0 transition-opacity group-focus-within/thread:opacity-100 group-hover/thread:opacity-100 pointer-coarse:opacity-100",
+			)}
+			onClick={(event) => event.stopPropagation()}
+		>
+			{children}
+		</div>
 	);
 }
 
@@ -680,7 +718,6 @@ function CommentComposer({
 	submitLabel,
 	pending,
 	autoFocus,
-	compact,
 	onCancel,
 	onSubmit,
 }: {
@@ -692,64 +729,58 @@ function CommentComposer({
 	submitLabel: string;
 	pending: boolean;
 	autoFocus?: boolean;
-	/** One line that grows with the text, with its buttons shown once there is something to send. */
-	compact?: boolean;
 	onCancel?: () => void;
 	onSubmit: () => void;
 }) {
-	const { t } = useLingui();
 	const textareaRef = React.useRef<HTMLTextAreaElement>(null);
 	const picker = useMentionPicker({ entry, draft: value, onDraftChange: onChange, textareaRef });
 	const empty = value.text.trim().length === 0;
 	return (
 		<div className="flex flex-col gap-2">
-			<InputArea
-				ref={textareaRef}
-				aria-label={label}
-				placeholder={placeholder}
-				value={value.text}
-				rows={compact ? 1 : 2}
-				autoFocus={autoFocus}
-				className="max-h-60 resize-none field-sizing-content"
-				{...picker.textareaProps}
-				onChange={(event) => {
-					onChange(updateDraftText(value, event.target.value, event.target.selectionStart));
-					picker.syncCaret(event);
-				}}
-				onKeyDown={(event) => {
-					// Keys that confirm or move through an IME candidate belong to the input method.
-					if (event.nativeEvent.isComposing || event.keyCode === 229) return;
-					if (picker.handleKeyDown(event)) return;
-					if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !empty && !pending) {
-						event.preventDefault();
-						onSubmit();
-					}
-					if (event.key === "Escape" && onCancel) {
-						event.preventDefault();
-						onCancel();
-					}
-				}}
-			/>
-			{picker.listbox}
-			{(!compact || !empty) && (
-				<div className="flex justify-end gap-2">
-					{onCancel && (
-						<Button variant="ghost" size="sm" type="button" onClick={onCancel}>
-							{t`Cancel`}
-						</Button>
-					)}
+			<div className="relative">
+				<InputArea
+					ref={textareaRef}
+					aria-label={label}
+					placeholder={placeholder}
+					value={value.text}
+					rows={1}
+					autoFocus={autoFocus}
+					className="block max-h-60 w-full resize-none pe-9 field-sizing-content"
+					{...picker.textareaProps}
+					onChange={(event) => {
+						onChange(updateDraftText(value, event.target.value, event.target.selectionStart));
+						picker.syncCaret(event);
+					}}
+					onKeyDown={(event) => {
+						// Keys that confirm or move through an IME candidate belong to the input method.
+						if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+						if (picker.handleKeyDown(event)) return;
+						if (event.key === "Enter" && (event.metaKey || event.ctrlKey) && !empty && !pending) {
+							event.preventDefault();
+							onSubmit();
+						}
+						if (event.key === "Escape" && onCancel) {
+							event.preventDefault();
+							onCancel();
+						}
+					}}
+				/>
+				<div className="absolute end-1.25 bottom-1.25">
 					<Button
-						variant="primary"
+						variant={empty ? "ghost" : "primary"}
 						size="sm"
+						shape="square"
 						type="button"
+						aria-label={submitLabel}
+						title={submitLabel}
+						icon={<ArrowUp weight="bold" className="size-4" aria-hidden="true" />}
 						disabled={empty || pending}
 						loading={pending}
 						onClick={onSubmit}
-					>
-						{submitLabel}
-					</Button>
+					/>
 				</div>
-			)}
+			</div>
+			{picker.listbox}
 		</div>
 	);
 }
@@ -758,6 +789,7 @@ function ThreadCard({
 	thread,
 	comments,
 	inPlace,
+	pushed = false,
 	fieldLabels,
 	detached,
 	canComment,
@@ -765,6 +797,8 @@ function ThreadCard({
 	thread: EditorialThread;
 	comments: EditorialCommentsState;
 	inPlace: boolean;
+	/** An in-place card that other cards pushed away from its text. */
+	pushed?: boolean;
 	fieldLabels: Record<string, string>;
 	detached: boolean;
 	canComment: boolean;
@@ -793,6 +827,12 @@ function ThreadCard({
 		goToAnchor(comments.editors, thread, false);
 	};
 
+	const goToLabel =
+		isEditorAnchor(thread.anchor) && !detached
+			? thread.anchor.type === "block"
+				? t`Go to block`
+				: t`Go to text`
+			: null;
 	const visibleComments = active ? thread.comments : thread.comments.slice(0, 1);
 	const hiddenReplies = thread.comments.length - visibleComments.length;
 
@@ -827,7 +867,7 @@ function ThreadCard({
 					</div>
 				)}
 
-				{thread.anchor.type === "text" && (detached || !active) && (
+				{thread.anchor.type === "text" && (!inPlace || pushed) && (
 					<Quote text={thread.anchor.quote} detached={detached} />
 				)}
 
@@ -838,28 +878,48 @@ function ThreadCard({
 							comment={comment}
 							revealed={active}
 							threadActions={
-								index === 0 && thread.can.resolve ? (
-									<Button
-										variant="ghost"
-										size="sm"
-										shape="square"
-										type="button"
-										aria-label={resolved ? t`Reopen` : t`Resolve`}
-										title={resolved ? t`Reopen` : t`Resolve`}
-										disabled={actions.setStatus.isPending}
-										onClick={() =>
-											actions.setStatus.mutate({
-												threadId: thread.id,
-												status: resolved ? "open" : "resolved",
-											})
-										}
-									>
-										{resolved ? (
-											<ArrowCounterClockwise className="size-4" aria-hidden="true" />
-										) : (
-											<Check className="size-4" aria-hidden="true" />
+								index === 0 ? (
+									<>
+										{goToLabel && (
+											<Button
+												variant="ghost"
+												size="sm"
+												shape="square"
+												type="button"
+												aria-label={goToLabel}
+												title={goToLabel}
+												onClick={() => {
+													comments.setActiveThreadId(thread.id);
+													goToAnchor(comments.editors, thread, true);
+												}}
+											>
+												<ArrowSquareIn className="size-4 rtl:-scale-x-100" aria-hidden="true" />
+											</Button>
 										)}
-									</Button>
+										{thread.can.resolve && (
+											<Button
+												variant="ghost"
+												size="sm"
+												shape="square"
+												type="button"
+												aria-label={resolved ? t`Reopen` : t`Resolve`}
+												title={resolved ? t`Reopen` : t`Resolve`}
+												disabled={actions.setStatus.isPending}
+												onClick={() =>
+													actions.setStatus.mutate({
+														threadId: thread.id,
+														status: resolved ? "open" : "resolved",
+													})
+												}
+											>
+												{resolved ? (
+													<ArrowCounterClockwise className="size-4" aria-hidden="true" />
+												) : (
+													<CheckCircle className="size-4" aria-hidden="true" />
+												)}
+											</Button>
+										)}
+									</>
 								) : null
 							}
 							onDeleteThread={
@@ -891,30 +951,18 @@ function ThreadCard({
 					</p>
 				)}
 
-				{active && isEditorAnchor(thread.anchor) && !detached && (
-					<Button
-						variant="ghost"
-						size="sm"
-						type="button"
-						className="mt-2"
-						onClick={(event) => {
-							event.stopPropagation();
-							goToAnchor(comments.editors, thread, true);
-						}}
-					>
-						{thread.anchor.type === "block" ? t`Go to block` : t`Go to text`}
-					</Button>
-				)}
-
 				{active && canComment && (
 					<div className="mt-3" onClick={(event) => event.stopPropagation()}>
 						<CommentComposer
 							entry={comments.entry}
 							value={reply}
 							onChange={setReply}
-							compact
 							label={t`Reply`}
-							placeholder={resolved ? t`Reply to reopen` : t`Reply`}
+							placeholder={
+								resolved
+									? t`Reply to reopen`
+									: t({ id: "visualEditing.writeReply", message: "Write a reply" })
+							}
 							submitLabel={t`Reply`}
 							pending={actions.reply.isPending}
 							onSubmit={() =>
@@ -1008,76 +1056,92 @@ function CommentItem({
 				: undefined,
 		);
 	const deleted = comment.deletedAt !== null;
-	const name = comment.author?.name ?? (comment.author ? t`Unnamed user` : t`Deleted user`);
+	const name = comment.author ? comment.author.name?.trim() || t`Unnamed user` : t`Deleted user`;
 
 	const hasMenu = comment.can.edit || comment.can.delete || onDeleteThread !== undefined;
 
 	return (
 		<li className="flex flex-col gap-0.5">
-			<div className="flex min-h-7 items-center gap-2">
+			<div className="flex min-h-7 items-start gap-2">
 				<Avatar person={comment.author} />
-				<div className="flex min-w-0 flex-1 items-baseline gap-1.5">
-					<span className="truncate font-medium">{name}</span>
-					<time dateTime={comment.createdAt} className="shrink-0 text-xs text-kumo-subtle">
-						<bdi>{formatRelativeTime(comment.createdAt, locale)}</bdi>
-					</time>
-				</div>
-				{(threadActions || hasMenu) && !editing && (
-					<div
-						className={cn(
-							"-me-1.5 -my-1 flex shrink-0 items-center",
-							!revealed &&
-								"opacity-0 transition-opacity group-focus-within/thread:opacity-100 group-hover/thread:opacity-100 pointer-coarse:opacity-100",
-						)}
-						onClick={(event) => event.stopPropagation()}
+				<Byline name={name}>
+					<Tooltip
+						content={formatDate(comment.createdAt, locale, {
+							dateStyle: "medium",
+							timeStyle: "short",
+						})}
+						render={
+							<time dateTime={comment.createdAt} className="shrink-0 text-xs text-kumo-subtle" />
+						}
 					>
-						{threadActions}
-						{hasMenu && (
-							<DropdownMenu>
-								<DropdownMenu.Trigger
-									render={
-										<Button
-											variant="ghost"
-											size="sm"
-											shape="square"
-											type="button"
-											aria-label={t`Comment actions`}
-										>
-											<DotsThree className="size-4" aria-hidden="true" />
-										</Button>
-									}
-								/>
-								<DropdownMenu.Content align="end">
-									{comment.can.edit && (
-										<DropdownMenu.Item
-											icon={<PencilSimple className="size-4" aria-hidden="true" />}
-											onClick={() => setEditing(true)}
-										>
-											{t`Edit`}
-										</DropdownMenu.Item>
-									)}
-									{comment.can.delete && (
-										<DropdownMenu.Item
-											variant="danger"
-											icon={<Trash className="size-4" aria-hidden="true" />}
-											onClick={onDelete}
-										>
-											{onDeleteThread ? t`Delete comment` : t`Delete`}
-										</DropdownMenu.Item>
-									)}
-									{onDeleteThread && (
-										<DropdownMenu.Item
-											variant="danger"
-											icon={<Trash className="size-4" aria-hidden="true" />}
-											onClick={onDeleteThread}
-										>
-											{t`Delete thread`}
-										</DropdownMenu.Item>
-									)}
-								</DropdownMenu.Content>
-							</DropdownMenu>
-						)}
-					</div>
+						<bdi>{formatRelativeTime(comment.createdAt, locale)}</bdi>
+					</Tooltip>
+				</Byline>
+				{editing ? (
+					<ActionRow revealed>
+						<Button
+							variant="ghost"
+							size="sm"
+							shape="square"
+							type="button"
+							aria-label={t`Cancel`}
+							title={t`Cancel`}
+							onClick={() => setEditing(false)}
+						>
+							<X className="size-4" aria-hidden="true" />
+						</Button>
+					</ActionRow>
+				) : (
+					(threadActions || hasMenu) && (
+						<ActionRow revealed={revealed}>
+							{threadActions}
+							{hasMenu && (
+								<DropdownMenu>
+									<DropdownMenu.Trigger
+										render={
+											<Button
+												variant="ghost"
+												size="sm"
+												shape="square"
+												type="button"
+												aria-label={t`Comment actions`}
+											>
+												<DotsThree className="size-4" aria-hidden="true" />
+											</Button>
+										}
+									/>
+									<DropdownMenu.Content align="end">
+										{comment.can.edit && (
+											<DropdownMenu.Item
+												icon={<PencilSimple className="size-4" aria-hidden="true" />}
+												onClick={() => setEditing(true)}
+											>
+												{t`Edit`}
+											</DropdownMenu.Item>
+										)}
+										{comment.can.delete && (
+											<DropdownMenu.Item
+												variant="danger"
+												icon={<Trash className="size-4" aria-hidden="true" />}
+												onClick={onDelete}
+											>
+												{onDeleteThread ? t`Delete comment` : t`Delete`}
+											</DropdownMenu.Item>
+										)}
+										{onDeleteThread && (
+											<DropdownMenu.Item
+												variant="danger"
+												icon={<Trash className="size-4" aria-hidden="true" />}
+												onClick={onDeleteThread}
+											>
+												{t`Delete thread`}
+											</DropdownMenu.Item>
+										)}
+									</DropdownMenu.Content>
+								</DropdownMenu>
+							)}
+						</ActionRow>
+					)
 				)}
 			</div>
 			{editing ? (
@@ -1098,10 +1162,14 @@ function CommentItem({
 			) : deleted ? (
 				<p className="ps-8 text-kumo-subtle italic">{t`Comment deleted`}</p>
 			) : (
-				<p className="ps-8 whitespace-pre-wrap break-words">
-					<MentionText body={comment.body} people={people} />
-					{comment.editedAt && <span className="ms-1 text-xs text-kumo-subtle">{t`(edited)`}</span>}
-				</p>
+				<div className="ps-8">
+					<p dir="auto" className="whitespace-pre-wrap break-words">
+						<MentionText body={comment.body} people={people} />
+						{comment.editedAt && (
+							<span className="ms-1 text-xs text-kumo-subtle">{t`(edited)`}</span>
+						)}
+					</p>
+				</div>
 			)}
 		</li>
 	);

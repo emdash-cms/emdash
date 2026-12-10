@@ -9,6 +9,7 @@ import type { StateStore, OAuthState } from "@emdash-cms/auth";
 import type { Kysely } from "kysely";
 
 import type { Database } from "../database/types.js";
+import type { AuthCookie } from "./auth-cookie.js";
 
 export const OAUTH_STATE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 
@@ -21,12 +22,19 @@ export const OAUTH_STATE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const OAUTH_STATE_COOKIE_PREFIX = "emdash_oauth_state_";
 const STATE_NAME_LENGTH = 16;
 const STATE_PATTERN = /^[A-Za-z0-9_-]{16,128}$/;
-export const OAUTH_STATE_COOKIE_PATH = "/_emdash/api/auth/oauth/";
 
-/** Cookie name for `state`, or null when `state` is not a state EmDash issues. */
-export function oauthStateCookieName(state: string): string | null {
+/**
+ * The state cookie for `state`, or null when `state` is not a state EmDash
+ * issues. Lax, not Strict: the provider's redirect back is a cross-site
+ * navigation.
+ */
+export function oauthStateCookie(state: string): AuthCookie | null {
 	if (!STATE_PATTERN.test(state)) return null;
-	return OAUTH_STATE_COOKIE_PREFIX + state.slice(0, STATE_NAME_LENGTH);
+	return {
+		name: OAUTH_STATE_COOKIE_PREFIX + state.slice(0, STATE_NAME_LENGTH),
+		sameSite: "lax",
+		unprefixedPath: "/_emdash/api/auth/oauth/",
+	};
 }
 
 export function createOAuthStateStore(db: Kysely<Database>): StateStore {

@@ -17,11 +17,12 @@ import type {
 import { routeNameSchema } from "@emdash-cms/plugin-types";
 import { z } from "zod";
 
+import { BodyTooLargeError, readRequestText } from "../api/request-body.js";
 import { SiteWriteBlockedError } from "../transfer/fence.js";
 import { PluginContextFactory, type PluginContextFactoryOptions } from "./context.js";
 import { extractRequestMeta } from "./request-meta.js";
 import { isPluginRouteError, PluginRouteError } from "./route-error.js";
-import { parseDeclaredPluginRouteInput } from "./route-wire.js";
+import { parseDeclaredPluginRouteInput, PluginRouteRequestError } from "./route-wire.js";
 import type { ResolvedPlugin, RouteContext, PluginRoute, UserInfo } from "./types.js";
 
 export { PluginRouteError };
@@ -110,13 +111,21 @@ export function buildRouteMeta(route: {
 const BODY_METHODS = new Set(["POST", "PUT", "PATCH"]);
 
 /**
+ * Body budget for a plugin route that does not declare `request.body`. Such
+ * routes take any JSON their input schema accepts, including base64 file
+ * payloads (the forms plugin sends each file of up to 10 MiB this way), so the
+ * budget sits well above the declared-route cap.
+ */
+export const UNDECLARED_PLUGIN_ROUTE_BODY_BYTES = 100 * 1024 * 1024;
+
+/**
  * Parse a plugin route's input from the request, by method.
  *
- * Body methods (POST/PUT/PATCH) parse the JSON body as before. Bodyless
- * methods (GET/HEAD/DELETE) have no body, so `request.json()` resolves to
- * undefined and fails schema validation, so parse the query string into
- * an object instead. Repeated keys (`?tag=a&tag=b`) become an array so array
- * schemas work; a single key stays a scalar.
+ * Body methods (POST/PUT/PATCH) parse the JSON body, within
+ * `UNDECLARED_PLUGIN_ROUTE_BODY_BYTES`. Bodyless methods (GET/HEAD/DELETE)
+ * have no body, so parse the query string into an object instead. Repeated
+ * keys (`?tag=a&tag=b`) become an array so array schemas work; a single key
+ * stays a scalar.
  */
 export async function parseRouteInput(
 	request: Request,
@@ -124,8 +133,22 @@ export async function parseRouteInput(
 ): Promise<unknown> {
 	if (declaration) return parseDeclaredPluginRouteInput(request, declaration);
 	if (BODY_METHODS.has(request.method.toUpperCase())) {
+		let text: string;
 		try {
-			return await request.clone().json();
+			text = await readRequestText(request.clone(), UNDECLARED_PLUGIN_ROUTE_BODY_BYTES);
+		} catch (error) {
+			if (error instanceof BodyTooLargeError) {
+				// oxlint-disable-next-line emdash/no-direct-request-body -- cancel the unread tee branch so the bounded reader can cancel the source
+				void request.body?.cancel().catch(() => undefined);
+				throw new PluginRouteRequestError(
+					`Plugin route request body exceeds ${UNDECLARED_PLUGIN_ROUTE_BODY_BYTES} bytes`,
+					413,
+				);
+			}
+			return undefined;
+		}
+		try {
+			return JSON.parse(text);
 		} catch {
 			// No body or not JSON
 			return undefined;
