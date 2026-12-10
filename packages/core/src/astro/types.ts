@@ -586,7 +586,7 @@ export interface EmDashHandlers {
 	handleRevisionList: (
 		collection: string,
 		entryId: string,
-		params?: { limit?: number },
+		params?: { limit?: number; locale?: string },
 	) => Promise<HandlerResponse>;
 
 	handleRevisionEditors: (
