@@ -1,7 +1,8 @@
 import { sql, type Kysely } from "kysely";
 import { ulid } from "ulidx";
 
-import { interpolateUrlPattern, siteBasePath } from "../../i18n/resolve.js";
+import { getBasePath } from "../../api/public-url.js";
+import { interpolateUrlPattern } from "../../i18n/resolve.js";
 import { isSiteRelativeDestination } from "../../redirects/destination.js";
 import {
 	compilePattern,
@@ -587,7 +588,7 @@ export class RedirectRepository {
 		oldPublishedAt?: string | null,
 		newPublishedAt?: string | null,
 	): Promise<Redirect | null> {
-		const base = siteBasePath();
+		const base = getBasePath();
 		const withPatternSlash = (path: string) =>
 			urlPattern?.endsWith("/") && !path.endsWith("/") ? `${path}/` : path;
 		return this.withWriteLock(async (fence, repository) => {

@@ -12,9 +12,15 @@ import type { Plugin } from "vite";
 const SOURCE_LOCALE = "en";
 const MANIFEST_FILE = "locales-manifest.json";
 const QUERY_RE = /[?#].*$/;
+const DATE_LOCALE_PREFIX = "react-day-picker/locale/";
+const DEFAULT_DATE_LOCALE = "react-day-picker/locale/en-US";
+const EMPTY_DATE_LOCALE_ID = "\0emdash-empty-date-locale";
 
 /** Locale code mapped to its catalog chunk, relative to the admin dist directory. */
 export type AdminLocaleManifest = Record<string, string>;
+
+/** Locale code mapped to its `react-day-picker/locale/*` import specifier. */
+export type AdminDateLocaleManifest = Record<string, string>;
 
 function isStringRecord(value: unknown): value is Record<string, string> {
 	return (
@@ -25,16 +31,10 @@ function isStringRecord(value: unknown): value is Record<string, string> {
 	);
 }
 
-/**
- * Read the locale manifest emitted by the `@emdash-cms/admin` build. Throws if
- * it is missing, malformed, lacks the source locale, or names a chunk that is
- * not in the dist directory.
- */
-export function readAdminLocaleManifest(adminDistPath: string): AdminLocaleManifest {
+function readManifestJson(adminDistPath: string): { manifestPath: string; parsed: unknown } {
 	const manifestPath = resolve(adminDistPath, MANIFEST_FILE);
-	let parsed: unknown;
 	try {
-		parsed = JSON.parse(readFileSync(manifestPath, "utf8"));
+		return { manifestPath, parsed: JSON.parse(readFileSync(manifestPath, "utf8")) };
 	} catch (error) {
 		throw new Error(
 			`\`admin.locales\` needs the admin locale manifest at ${manifestPath}, but it could not be read. ` +
@@ -42,6 +42,15 @@ export function readAdminLocaleManifest(adminDistPath: string): AdminLocaleManif
 			{ cause: error },
 		);
 	}
+}
+
+/**
+ * Read the locale manifest emitted by the `@emdash-cms/admin` build. Throws if
+ * it is missing, malformed, lacks the source locale, or names a chunk that is
+ * not in the dist directory.
+ */
+export function readAdminLocaleManifest(adminDistPath: string): AdminLocaleManifest {
+	const { manifestPath, parsed } = readManifestJson(adminDistPath);
 
 	const locales =
 		typeof parsed === "object" && parsed !== null && "locales" in parsed
@@ -65,6 +74,29 @@ export function readAdminLocaleManifest(adminDistPath: string): AdminLocaleManif
 	}
 
 	return locales;
+}
+
+/**
+ * Read the optional `dateLocales` map from the admin locale manifest, mapping
+ * each locale code to its `react-day-picker/locale/*` specifier. Returns
+ * `undefined` if an older manifest does not include `dateLocales`.
+ */
+export function readAdminDateLocaleManifest(
+	adminDistPath: string,
+): AdminDateLocaleManifest | undefined {
+	const { manifestPath, parsed } = readManifestJson(adminDistPath);
+	const dateLocales =
+		typeof parsed === "object" && parsed !== null && "dateLocales" in parsed
+			? parsed.dateLocales
+			: undefined;
+	if (dateLocales === undefined) return undefined;
+	if (!isStringRecord(dateLocales)) {
+		throw new Error(
+			`The admin locale manifest at ${manifestPath} is invalid: expected "dateLocales" to map ` +
+				"locale codes to react-day-picker/locale specifiers. Reinstall or rebuild @emdash-cms/admin.",
+		);
+	}
+	return dateLocales;
 }
 
 function canonicalizeLocale(code: string): string | undefined {
@@ -120,22 +152,77 @@ function toVitePath(path: string): string {
 	return path.replaceAll("\\", "/");
 }
 
+function isInsideDir(filePath: string, dir: string): boolean {
+	return filePath === dir || filePath.startsWith(`${dir}/`);
+}
+
+function isAdminImporter(importer: string, distDir: string, sourceDir?: string): boolean {
+	const cleanImporter = toVitePath(importer).replace(QUERY_RE, "");
+	return (
+		isInsideDir(cleanImporter, distDir) ||
+		(sourceDir !== undefined && isInsideDir(cleanImporter, sourceDir))
+	);
+}
+
+function isSsrResolve(
+	context: { environment?: { config?: { consumer?: string } } },
+	resolveOptions?: { ssr?: boolean },
+): boolean {
+	return resolveOptions?.ssr === true || context.environment?.config?.consumer === "server";
+}
+
+interface AdminDateLocaleSsrOptions {
+	adminDistPath: string;
+	/** Set in dev when the admin package is aliased to its source. */
+	adminSourcePath?: string;
+}
+
+/**
+ * Vite plugin that stubs dynamic `react-day-picker/locale/*` imports from the
+ * admin package during SSR builds. Date locales are only used in the browser
+ * admin UI; stubbing them on the server keeps them out of server bundles even
+ * when `admin.locales` is not configured.
+ */
+export function createAdminDateLocaleSsrPlugin(options: AdminDateLocaleSsrOptions): Plugin {
+	const distDir = toVitePath(options.adminDistPath);
+	const sourceDir = options.adminSourcePath ? toVitePath(options.adminSourcePath) : undefined;
+
+	return {
+		name: "emdash-admin-date-locales-ssr",
+		enforce: "pre",
+		resolveId(source, importer, resolveOptions) {
+			if (!importer || !isSsrResolve(this, resolveOptions)) return;
+			const cleanSource = source.replace(QUERY_RE, "");
+			if (!cleanSource.startsWith(DATE_LOCALE_PREFIX) || cleanSource === DEFAULT_DATE_LOCALE) {
+				return;
+			}
+			if (!isAdminImporter(importer, distDir, sourceDir)) return;
+			return EMPTY_DATE_LOCALE_ID;
+		},
+		load(id) {
+			if (id === EMPTY_DATE_LOCALE_ID) return "export {};\n";
+		},
+	};
+}
+
 interface AdminLocaleResolverOptions {
 	adminDistPath: string;
 	/** Set in dev when the admin package is aliased to its source. */
 	adminSourcePath?: string;
 	locales: readonly string[];
 	manifest: AdminLocaleManifest;
+	dateLocales?: AdminDateLocaleManifest;
 }
 
 /**
  * Vite plugin that resolves imports of excluded admin catalogs to the source
- * locale's catalog, so the excluded catalogs are never bundled. Covers both
- * the built admin package (hashed chunks listed in the manifest) and, in dev,
- * the admin source (`./<code>/messages.mjs`).
+ * locale's catalog and stubs excluded `react-day-picker/locale/*` imports, so
+ * excluded locales are never bundled. Covers both the built admin package
+ * (hashed chunks listed in the manifest) and, in dev, the admin source
+ * (`./<code>/messages.mjs`).
  */
 export function createAdminLocaleResolverPlugin(options: AdminLocaleResolverOptions): Plugin {
-	const { manifest } = options;
+	const { manifest, dateLocales } = options;
 	const sourceLocaleChunk = manifest[SOURCE_LOCALE];
 	if (sourceLocaleChunk === undefined) {
 		throw new Error(`The admin locale manifest has no "${SOURCE_LOCALE}" catalog.`);
@@ -156,13 +243,31 @@ export function createAdminLocaleResolverPlugin(options: AdminLocaleResolverOpti
 		}
 	}
 
+	const allowedDateLocales = dateLocales ? new Set<string>([DEFAULT_DATE_LOCALE]) : undefined;
+	if (dateLocales && allowedDateLocales) {
+		for (const code of allowed) {
+			const specifier = dateLocales[code];
+			if (specifier) allowedDateLocales.add(specifier);
+		}
+	}
+
 	return {
 		name: "emdash-admin-locales",
 		enforce: "pre",
 		resolveId(source, importer) {
-			if (!importer || !source.startsWith(".")) return;
+			if (!importer) return;
+			const cleanSource = source.replace(QUERY_RE, "");
+			if (allowedDateLocales && cleanSource.startsWith(DATE_LOCALE_PREFIX)) {
+				if (allowedDateLocales.has(cleanSource)) return;
+				if (!isAdminImporter(importer, distDir, sourceDir)) return;
+				return EMPTY_DATE_LOCALE_ID;
+			}
+			if (!source.startsWith(".")) return;
 			const importerDir = posix.dirname(toVitePath(importer).replace(QUERY_RE, ""));
-			return redirects.get(posix.join(importerDir, source.replace(QUERY_RE, "")));
+			return redirects.get(posix.join(importerDir, cleanSource));
+		},
+		load(id) {
+			if (id === EMPTY_DATE_LOCALE_ID) return "export {};\n";
 		},
 	};
 }

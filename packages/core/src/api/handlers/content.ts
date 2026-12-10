@@ -45,7 +45,7 @@ import { withTransaction } from "../../database/transaction.js";
 import type { Database } from "../../database/types.js";
 import { validateIdentifier } from "../../database/validate.js";
 import { getI18nConfig, isI18nEnabled, resolveConfiguredLocale } from "../../i18n/config.js";
-import { interpolateUrlPattern, siteBasePath } from "../../i18n/resolve.js";
+import { interpolateUrlPattern } from "../../i18n/resolve.js";
 import {
 	scheduledPolicyRejectionKey,
 	type ScheduledPolicyRejection,
@@ -57,6 +57,7 @@ import { isStoragelessFieldRow } from "../../schema/types.js";
 import { FTSManager } from "../../search/fts-manager.js";
 import { invalidateTermCache } from "../../taxonomies/index.js";
 import { isMissingColumnError, isMissingTableError } from "../../utils/db-errors.js";
+import { getBasePath } from "../public-url.js";
 import { decodeRev, encodeRev, validateRev } from "../rev.js";
 import type { ApiResult, ContentListResponse, ContentResponse } from "../types.js";
 import {
@@ -856,7 +857,7 @@ async function removeShadowingAutoRedirect(
 		.where("slug", "=", collection)
 		.executeTakeFirst();
 
-	const base = siteBasePath();
+	const base = getBasePath();
 	const url = `${base}${interpolateUrlPattern({
 		pattern: collectionRow?.url_pattern ?? null,
 		collection,
@@ -1189,6 +1190,8 @@ export async function handleContentAuthors(
 
 /** Options for resolving the target of a write. */
 export interface ContentGetOptions {
+	/** Address the entry by its ID only, never by slug. */
+	exactId?: boolean;
 	/**
 	 * Fail with AMBIGUOUS_LOCALE when no locale is given and the identifier is a
 	 * slug that rows in more than one locale share.
@@ -1235,11 +1238,13 @@ export async function handleContentGet(
 ): Promise<ApiResult<ContentResponse>> {
 	try {
 		const repo = new ContentRepository(db);
-		const item = await repo.findByIdOrSlug(
-			collection,
-			id,
-			locale ? resolveConfiguredLocale(locale) : undefined,
-		);
+		const item = options.exactId
+			? await repo.findById(collection, id)
+			: await repo.findByIdOrSlug(
+					collection,
+					id,
+					locale ? resolveConfiguredLocale(locale) : undefined,
+				);
 
 		if (!item) {
 			return {
@@ -1433,11 +1438,13 @@ export async function handleContentCreate(
 								"collection.id",
 								"field.collection_id",
 							)
-							.select("field.slug")
+							.select(["field.slug", "field.type", "field.validation"])
 							.where("collection.slug", "=", collection)
 							.where("field.translatable", "=", 0)
 							.execute()
-					).map((field) => field.slug)
+					)
+						.filter((field) => !isStoragelessFieldRow(field))
+						.map((field) => field.slug)
 				: [];
 
 			// Resolve the whole selection before the entry is written. On D1 the
@@ -1695,6 +1702,8 @@ export async function handleContentUpdate(
 		references?: Record<string, string[]>;
 		publishedAt?: string | null;
 	},
+	/** Address the entry by its ID only, never by slug. */
+	options: { exactId?: boolean } = {},
 ): Promise<ApiResult<ContentResponse>> {
 	try {
 		const hasSeo = await collectionHasSeo(db, collection);
@@ -1718,7 +1727,9 @@ export async function handleContentUpdate(
 		const repo = new ContentRepository(db);
 
 		// Resolve slug → ID if needed
-		const resolvedId = (await resolveId(repo, collection, id, body.locale)) ?? id;
+		const resolvedId = options.exactId
+			? id
+			: ((await resolveId(repo, collection, id, body.locale)) ?? id);
 
 		if (body.data) {
 			const storagelessKeys = await storagelessDataKeys(db, collection, body.data);
@@ -2099,11 +2110,13 @@ export async function handleContentDelete(
 	db: Kysely<Database>,
 	collection: string,
 	id: string,
+	/** Address the entry by its ID only, never by slug. */
+	options: { exactId?: boolean } = {},
 ): Promise<ApiResult<{ deleted: true; id: string }>> {
 	try {
 		const result = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
-			const resolvedId = (await resolveId(repo, collection, id)) ?? id;
+			const resolvedId = options.exactId ? id : ((await resolveId(repo, collection, id)) ?? id);
 			const deleted = await repo.delete(collection, resolvedId);
 			if (deleted) {
 				await new EntryLockRepository(trx).releaseEntry(collection, resolvedId);

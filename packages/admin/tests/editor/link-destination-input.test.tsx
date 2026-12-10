@@ -15,7 +15,8 @@ import {
 	type PortableTextEditorProps,
 } from "../../src/components/PortableTextEditor";
 import type { AdminManifest, ContentItem } from "../../src/lib/api";
-import { apiFetch, fetchContent, fetchManifest } from "../../src/lib/api";
+import { fetchContent, fetchManifest } from "../../src/lib/api";
+import { apiFetch } from "../../src/lib/api/client";
 import { render } from "../utils/render.tsx";
 
 // ---------------------------------------------------------------------------
@@ -26,11 +27,15 @@ vi.mock("../../src/lib/api", async (importOriginal) => {
 	const actual = await importOriginal<typeof import("../../src/lib/api")>();
 	return {
 		...actual,
-		apiFetch: vi.fn(),
 		fetchManifest: vi.fn(),
 		fetchContent: vi.fn(),
 	};
 });
+
+vi.mock("../../src/lib/api/client", async (importOriginal) => ({
+	...(await importOriginal<typeof import("../../src/lib/api/client")>()),
+	apiFetch: vi.fn(),
+}));
 
 vi.mock("../../src/components/MediaPickerModal", () => ({
 	MediaPickerModal: () => null,
@@ -112,8 +117,7 @@ function makeManifest(
 
 function mockSearchResponses(published: SearchItem[], drafts: SearchItem[] = []) {
 	vi.mocked(apiFetch).mockImplementation((input) => {
-		const target =
-			typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+		const target = String(input);
 		const url = new URL(target, "http://localhost");
 		const items = url.searchParams.get("status") === "draft" ? drafts : published;
 		return Promise.resolve(
@@ -332,6 +336,23 @@ describe("LinkDestinationInput", () => {
 		(option.element() as HTMLElement).click();
 
 		await vi.waitFor(() => expect(onPick).toHaveBeenCalledWith("/posts/hello-world"));
+	});
+
+	it("puts the site base in front of a picked entry's URL", async () => {
+		vi.mocked(fetchManifest).mockResolvedValue({
+			...makeManifest({ posts: { label: "Posts", urlPattern: "/posts/{slug}" } }),
+			basePath: "/site",
+		});
+		mockSearchResponses([helloPost]);
+		const onPick = vi.fn();
+		const screen = await render(<Harness onPick={onPick} />);
+
+		await typeQuery(screen, "hello");
+		const option = screen.getByRole("option", { name: /Hello World/ });
+		await expect.element(option).toBeVisible();
+		(option.element() as HTMLElement).click();
+
+		await vi.waitFor(() => expect(onPick).toHaveBeenCalledWith("/site/posts/hello-world"));
 	});
 
 	it("prefixes non-default locales when i18n is configured", async () => {

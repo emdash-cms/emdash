@@ -5,7 +5,7 @@
  * Clients depend on this layout.
  */
 
-import { updateYFragment, yXmlFragmentToProsemirrorJSON } from "@tiptap/y-tiptap";
+import { yXmlFragmentToProsemirrorJSON } from "@tiptap/y-tiptap";
 import * as Y from "yjs";
 
 import { findUnsupportedPortableTextMarks } from "../lib/portable-text-marks.js";
@@ -15,6 +15,7 @@ import {
 	type PortableTextBlock,
 } from "../portable-text/convert.js";
 import { portableTextSchema } from "../portable-text/schema.js";
+import { updateYFragmentInPlace } from "../portable-text/y-write.js";
 
 /** A field as the layout needs it. Only the `portableText` type changes how it is stored. */
 export interface LayoutField {
@@ -70,8 +71,9 @@ export function readFields(doc: Y.Doc, fields: readonly LayoutField[]): Record<s
 
 /**
  * Writes a value into the document in one transaction with `origin`. Rich text goes through
- * `updateYFragment`, which keeps the unchanged blocks at both ends, so concurrent edits to them
- * survive. Returns false, writing nothing, for rich text the editor can't represent.
+ * `updateYFragmentInPlace`, which keeps the unchanged blocks at both ends and the text nodes of the
+ * blocks it writes, so concurrent edits to them survive. Returns false, writing nothing, for rich
+ * text the editor can't represent.
  */
 export function writeField(
 	doc: Y.Doc,
@@ -105,7 +107,7 @@ export function fieldWrite(
 	const node = editorNode(value, new Set(pluginTypes));
 	if (!node) return null;
 	return (doc) => {
-		updateYFragment(doc, doc.getXmlFragment(fragmentName(field.slug)), node, {
+		updateYFragmentInPlace(doc, doc.getXmlFragment(fragmentName(field.slug)), node, {
 			mapping: new Map(),
 			isOMark: new Map(),
 		});

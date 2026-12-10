@@ -7,14 +7,6 @@
  */
 
 import type { APIRoute } from "astro";
-import {
-	ContentRepository,
-	SchemaRegistry,
-	type WxrCategory,
-	type WxrPost,
-	type WxrTag,
-	type WxrTerm,
-} from "emdash";
 import type { z } from "zod";
 
 import { requirePerm } from "#api/authorize.js";
@@ -23,6 +15,7 @@ import { handleTaxonomyCreate } from "#api/handlers/taxonomies.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { wpPluginExecuteBody } from "#api/schemas.js";
 import { BylineRepository } from "#db/repositories/byline.js";
+import { ContentRepository } from "#db/repositories/content.js";
 import { importCommentsFromPlugin } from "#import/comments.js";
 import { getSource, SiteChallengeError } from "#import/index.js";
 import { importMenusFromPlugin } from "#import/menus.js";
@@ -44,10 +37,12 @@ import {
 	preImportWxrTaxonomies,
 	type TaxonomyImportPlan,
 } from "#import/wxr-taxonomies.js";
+import { SchemaRegistry } from "#schema/registry.js";
 import type { FieldType } from "#schema/types.js";
 import type { EmDashHandlers, EmDashManifest } from "#types";
 import { slugify } from "#utils/slugify.js";
 
+import type { WxrCategory, WxrPost, WxrTag, WxrTerm } from "../../../../../cli/wxr/parser.js";
 import { importMediaWithProgress } from "../wordpress/media.js";
 
 export const prerender = false;
@@ -708,9 +703,16 @@ async function buildTaxonomyPlan(
 	const terms: WxrTerm[] = [];
 
 	for (const taxonomy of taxonomies) {
+		const slugById = new Map(taxonomy.terms.map((term) => [term.id, term.slug]));
 		for (const term of taxonomy.terms) {
+			const parent = term.parent ? slugById.get(term.parent) : undefined;
 			if (taxonomy.name === "category") {
-				categories.push({ nicename: term.slug, name: term.name, description: term.description });
+				categories.push({
+					nicename: term.slug,
+					name: term.name,
+					description: term.description,
+					parent,
+				});
 			} else if (taxonomy.name === "post_tag") {
 				tags.push({ slug: term.slug, name: term.name, description: term.description });
 			} else if (taxonomy.name !== "nav_menu" && taxonomy.name !== "post_format") {
@@ -720,6 +722,7 @@ async function buildTaxonomyPlan(
 					slug: term.slug,
 					name: term.name,
 					description: term.description,
+					parent,
 				});
 			}
 		}
@@ -773,6 +776,7 @@ async function applySiteSettings(
 			emdash.storage,
 			() => {},
 			emdash.config?.imagePlaceholders ?? true,
+			emdash.config?.maxUploadSize,
 		);
 		for (const item of mediaResult.imported) {
 			if (item.originalUrl === parsed.logo?.url) {
