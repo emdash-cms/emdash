@@ -61,11 +61,11 @@ function expectConforms(
 			continue;
 		}
 		expect(payload, at).toHaveProperty(key);
-		const hostValue = host[key];
+		const hostValue = field.deliver ? field.deliver(host[key], capabilities) : host[key];
 		if (field.fields && isPlainObject(hostValue)) {
 			expectConforms(payload[key], hostValue, field.fields, capabilities, [], `${at}.`);
 		} else {
-			expect(payload[key], at).toEqual(field.deliver ? field.deliver(hostValue) : hostValue);
+			expect(payload[key], at).toEqual(hostValue);
 		}
 	}
 }

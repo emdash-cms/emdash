@@ -432,6 +432,8 @@ interface MediaAfterUploadEvent {
 }
 ```
 
+Without the `media:bytes:read` capability, `media.url` is the authenticated asset URL that `ctx.media.get()` returns, `/_emdash/api/media/asset/{id}/{filename}`. With it, `media.url` is the URL the host stores for the file.
+
 #### Return value
 
 No return value expected.
