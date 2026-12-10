@@ -269,7 +269,7 @@ msgstr "{0, plural, one {# fil lades inte till eftersom uppladdningslistan är f
 #. placeholder {0}: locationFolders.length
 #. placeholder {0}: visibleFolders.length
 #: packages/admin/src/components/MediaDetailPanel.tsx:1525
-#: packages/admin/src/components/MediaLibrary.tsx:963
+#: packages/admin/src/components/MediaLibrary.tsx:979
 msgid "{0, plural, one {# folder loaded} other {# folders loaded}}"
 msgstr "{0, plural, one {# mapp inläst} other {# mappar inlästa}}"
 
@@ -1777,8 +1777,8 @@ msgid "Add New"
 msgstr "Lägg till ny"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:160
-#: packages/admin/src/components/MediaLibrary.tsx:813
-#: packages/admin/src/components/MediaLibrary.tsx:818
+#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:834
 msgid "Add new folder"
 msgstr "Lägg till ny mapp"
 
@@ -2077,7 +2077,7 @@ msgstr "Alla källor"
 msgid "All statuses"
 msgstr "Alla statusar"
 
-#: packages/admin/src/components/MediaLibrary.tsx:945
+#: packages/admin/src/components/MediaLibrary.tsx:961
 #: packages/admin/src/components/MediaPickerModal.tsx:408
 #: packages/admin/src/components/Redirects.tsx:736
 msgid "All types"
@@ -2150,7 +2150,7 @@ msgstr "Alt-text"
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
-#: packages/admin/src/components/MediaLibrary.tsx:1179
+#: packages/admin/src/components/MediaLibrary.tsx:1196
 #: packages/admin/src/components/PortableTextEditor.tsx:4762
 #: packages/admin/src/components/PortableTextEditor.tsx:4828
 msgid "Alt text"
@@ -2162,11 +2162,11 @@ msgstr "Alt-text"
 msgid "Alt Text"
 msgstr "Alt-text"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1479
+#: packages/admin/src/components/MediaLibrary.tsx:1496
 msgid "Alt text is not applicable to folders"
 msgstr "Alt-text gäller inte för mappar"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "Alt text set"
 msgstr "Alt-text angiven"
 
@@ -2494,7 +2494,7 @@ msgid "Attribution"
 msgstr "Koppling"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:98
-#: packages/admin/src/components/MediaLibrary.tsx:948
+#: packages/admin/src/components/MediaLibrary.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:412
 msgid "Audio"
 msgstr "Ljud"
@@ -2682,7 +2682,7 @@ msgstr "Tillbaka i redigeringen."
 msgid "Back to login"
 msgstr "Tillbaka till inloggning"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1060
+#: packages/admin/src/components/MediaLibrary.tsx:1077
 msgid "Back to Main library"
 msgstr "Tillbaka till huvudbiblioteket"
 
@@ -3524,7 +3524,7 @@ msgstr "Rensa slutförda"
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
 #: packages/admin/src/components/ContentList.tsx:1183
-#: packages/admin/src/components/MediaLibrary.tsx:1045
+#: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
 #: packages/admin/src/routes/bylines.tsx:472
@@ -3535,8 +3535,8 @@ msgstr "Rensa filter"
 msgid "Clear formatting"
 msgstr "Rensa formatering"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1045
-#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1062
+#: packages/admin/src/components/MediaLibrary.tsx:1102
 #: packages/admin/src/components/TaxonomyManager.tsx:1349
 msgid "Clear search"
 msgstr "Rensa sökning"
@@ -4349,7 +4349,7 @@ msgstr "Kunde inte läsa in sidofälten"
 msgid "Couldn't map \"{draft}\" to a MIME type. Type the MIME directly."
 msgstr "Kunde inte matcha ”{draft}” mot en MIME-typ. Ange MIME-typen direkt."
 
-#: packages/admin/src/components/MediaLibrary.tsx:643
+#: packages/admin/src/components/MediaLibrary.tsx:657
 msgid "Couldn’t move file"
 msgstr "Kunde inte flytta filen"
 
@@ -4671,7 +4671,7 @@ msgid "Crop selection. Use the Arrow keys to move it."
 msgstr "Beskärningsmarkering. Använd piltangenterna för att flytta den."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:773
-#: packages/admin/src/components/MediaLibrary.tsx:1314
+#: packages/admin/src/components/MediaLibrary.tsx:1331
 msgid "Cropped copy created."
 msgstr "En beskuren kopia har skapats."
 
@@ -5424,7 +5424,7 @@ msgid "Document"
 msgstr "Dokument"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:95
-#: packages/admin/src/components/MediaLibrary.tsx:949
+#: packages/admin/src/components/MediaLibrary.tsx:965
 #: packages/admin/src/components/MediaPickerModal.tsx:413
 msgid "Documents"
 msgstr "Dokument"
@@ -5612,7 +5612,7 @@ msgstr "Släpp en bild här eller <0>bläddra</0>"
 msgid "Drop an image here or browse for {label}"
 msgstr "Släpp en bild här eller bläddra för att välja {label}"
 
-#: packages/admin/src/components/MediaLibrary.tsx:788
+#: packages/admin/src/components/MediaLibrary.tsx:804
 msgid "Drop files to upload"
 msgstr "Släpp filer för att ladda upp dem"
 
@@ -5797,8 +5797,8 @@ msgid "Edit folder"
 msgstr "Redigera mapp"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:1395
-#: packages/admin/src/components/MediaLibrary.tsx:1461
+#: packages/admin/src/components/MediaLibrary.tsx:1412
+#: packages/admin/src/components/MediaLibrary.tsx:1478
 msgid "Edit folder {0}"
 msgstr "Redigera mappen {0}"
 
@@ -7803,7 +7803,7 @@ msgstr "Fil från mediebibliotek"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1444
 #: packages/admin/src/components/MediaDetailPanel.tsx:1449
-#: packages/admin/src/components/MediaLibrary.tsx:1171
+#: packages/admin/src/components/MediaLibrary.tsx:1188
 msgid "Filename"
 msgstr "Filnamn"
 
@@ -7873,7 +7873,7 @@ msgstr "Filtrera efter källa"
 msgid "Filter by status"
 msgstr "Filtrera efter status"
 
-#: packages/admin/src/components/MediaLibrary.tsx:951
+#: packages/admin/src/components/MediaLibrary.tsx:967
 #: packages/admin/src/components/MediaPickerModal.tsx:1346
 #: packages/admin/src/components/Redirects.tsx:737
 msgid "Filter by type"
@@ -7970,14 +7970,14 @@ msgstr "Mappen har uppdaterats"
 msgid "Folder unavailable"
 msgstr "Mappen är inte tillgänglig"
 
-#: packages/admin/src/components/MediaLibrary.tsx:978
+#: packages/admin/src/components/MediaLibrary.tsx:994
 #: packages/admin/src/components/MediaPickerModal.tsx:1387
 msgid "Folders"
 msgstr "Mappar"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1552
-#: packages/admin/src/components/MediaLibrary.tsx:988
-#: packages/admin/src/components/MediaLibrary.tsx:1491
+#: packages/admin/src/components/MediaLibrary.tsx:1004
+#: packages/admin/src/components/MediaLibrary.tsx:1508
 #: packages/admin/src/components/MediaPickerModal.tsx:1392
 msgid "Folders could not be loaded."
 msgstr "Mapparna kunde inte läsas in."
@@ -8139,7 +8139,7 @@ msgstr "Google-verifiering"
 msgid "GraphQL"
 msgstr "GraphQL"
 
-#: packages/admin/src/components/MediaLibrary.tsx:906
+#: packages/admin/src/components/MediaLibrary.tsx:922
 #: packages/admin/src/components/MediaPickerModal.tsx:1302
 msgid "Grid view"
 msgstr "Rutnätsvy"
@@ -8551,7 +8551,7 @@ msgstr "Bild-URL"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:93
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:256
-#: packages/admin/src/components/MediaLibrary.tsx:946
+#: packages/admin/src/components/MediaLibrary.tsx:962
 #: packages/admin/src/components/MediaPickerModal.tsx:410
 msgid "Images"
 msgstr "Bilder"
@@ -8734,7 +8734,7 @@ msgstr "Inkompatibel"
 msgid "Increase column width"
 msgstr "Öka kolumnbredd"
 
-#: packages/admin/src/components/MediaLibrary.tsx:847
+#: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
 msgstr "Indexera befintligt innehåll och håll resultaten under Används i uppdaterade."
 
@@ -9261,10 +9261,10 @@ msgstr "Lämna utan att spara?"
 msgid "Left"
 msgstr "Vänster"
 
-#: packages/admin/src/components/MediaLibrary.tsx:335
-#: packages/admin/src/components/MediaLibrary.tsx:453
-#: packages/admin/src/components/MediaLibrary.tsx:748
-#: packages/admin/src/components/MediaLibrary.tsx:1280
+#: packages/admin/src/components/MediaLibrary.tsx:349
+#: packages/admin/src/components/MediaLibrary.tsx:467
+#: packages/admin/src/components/MediaLibrary.tsx:762
+#: packages/admin/src/components/MediaLibrary.tsx:1297
 #: packages/admin/src/components/MediaPickerModal.tsx:385
 #: packages/admin/src/components/MediaPickerModal.tsx:402
 msgid "Library"
@@ -9383,7 +9383,7 @@ msgstr "Lista"
 msgid "List each option only once."
 msgstr "Ange varje alternativ bara en gång."
 
-#: packages/admin/src/components/MediaLibrary.tsx:915
+#: packages/admin/src/components/MediaLibrary.tsx:931
 #: packages/admin/src/components/MediaPickerModal.tsx:1312
 msgid "List view"
 msgstr "Listvy"
@@ -9417,14 +9417,14 @@ msgstr "Läs in mer"
 
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:1016
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
 msgstr "Läs in mer"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1571
-#: packages/admin/src/components/MediaLibrary.tsx:1017
-#: packages/admin/src/components/MediaLibrary.tsx:1213
+#: packages/admin/src/components/MediaLibrary.tsx:1033
+#: packages/admin/src/components/MediaLibrary.tsx:1230
 #: packages/admin/src/components/MediaPickerModal.tsx:1431
 msgid "Load more folders"
 msgstr "Läs in fler mappar"
@@ -9482,7 +9482,7 @@ msgstr "Läser in redigerare …"
 msgid "Loading exports…"
 msgstr "Läser in exporter …"
 
-#: packages/admin/src/components/MediaLibrary.tsx:962
+#: packages/admin/src/components/MediaLibrary.tsx:978
 msgid "Loading folders"
 msgstr "Läser in mappar"
 
@@ -9494,6 +9494,7 @@ msgstr "Läser in mappar …"
 msgid "Loading imports…"
 msgstr "Läser in importer …"
 
+#: packages/admin/src/components/MediaLibrary.tsx:1048
 #: packages/admin/src/components/MediaPickerModal.tsx:1448
 msgid "Loading media"
 msgstr "Läser in media"
@@ -9573,7 +9574,7 @@ msgstr "Läser in widgetar …"
 #: packages/admin/src/components/MediaDetailPanel.tsx:623
 #: packages/admin/src/components/MediaDetailPanel.tsx:625
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/MediaUsedIn.tsx:245
 #: packages/admin/src/components/PortableTextEditor.tsx:1973
 #: packages/admin/src/components/Redirects.tsx:880
@@ -9870,7 +9871,7 @@ msgid "visualEditing.mediaLibrary"
 msgstr "Mediebibliotek"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:167
-#: packages/admin/src/components/MediaLibrary.tsx:804
+#: packages/admin/src/components/MediaLibrary.tsx:820
 msgid "Media Library"
 msgstr "Mediebibliotek"
 
@@ -9878,7 +9879,7 @@ msgstr "Mediebibliotek"
 msgid "Media links were made relative"
 msgstr "Medielänkar gjordes relativa"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1266
+#: packages/admin/src/components/MediaLibrary.tsx:1283
 #: packages/admin/src/components/MediaPickerModal.tsx:1609
 msgid "Media pagination"
 msgstr "Sidnavigering för media"
@@ -9901,7 +9902,7 @@ msgstr "Medieanvändning"
 msgid "Media usage tracking"
 msgstr "Spårning av mediaanvändning"
 
-#: packages/admin/src/components/MediaLibrary.tsx:844
+#: packages/admin/src/components/MediaLibrary.tsx:860
 msgid "Media usage tracking is indexing existing content"
 msgstr "Spårningen av medieanvändning indexerar befintligt innehåll"
 
@@ -9913,11 +9914,11 @@ msgstr "Spårning av medieanvändning är avstängd"
 msgid "Media usage tracking is ready"
 msgstr "Spårning av medieanvändning är klar"
 
-#: packages/admin/src/components/MediaLibrary.tsx:845
+#: packages/admin/src/components/MediaLibrary.tsx:861
 msgid "Media usage tracking is setting up"
 msgstr "Spårningen av medieanvändning konfigureras"
 
-#: packages/admin/src/components/MediaLibrary.tsx:842
+#: packages/admin/src/components/MediaLibrary.tsx:858
 msgid "Media usage tracking needs attention"
 msgstr "Spårningen av medieanvändning behöver åtgärdas"
 
@@ -10296,7 +10297,7 @@ msgid "Moved an image"
 msgstr "Flyttade en bild"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:636
+#: packages/admin/src/components/MediaLibrary.tsx:650
 msgid "Moved to {0}"
 msgstr "Flyttad till {0}"
 
@@ -10459,7 +10460,7 @@ msgstr "Ny post"
 msgid "New field"
 msgstr "Nytt fält"
 
-#: packages/admin/src/components/MediaLibrary.tsx:817
+#: packages/admin/src/components/MediaLibrary.tsx:833
 msgid "New folder"
 msgstr "Ny mapp"
 
@@ -10580,7 +10581,7 @@ msgstr "Inga {label} hittades."
 msgid "No 404 errors recorded yet."
 msgstr "Inga 404-fel registrerade ännu."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "No alt text"
 msgstr "Ingen alt-text"
 
@@ -10812,8 +10813,8 @@ msgstr "Inga matchande skribenter."
 msgid "No matching content found."
 msgstr "Inget matchande innehåll hittades."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1037
-#: packages/admin/src/components/MediaLibrary.tsx:1081
+#: packages/admin/src/components/MediaLibrary.tsx:1054
+#: packages/admin/src/components/MediaLibrary.tsx:1098
 msgid "No matching media"
 msgstr "Inga matchande mediefiler"
 
@@ -10834,11 +10835,11 @@ msgstr "Inga matchande tidszoner"
 msgid "No maximum"
 msgstr "Inget maxvärde"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1104
+#: packages/admin/src/components/MediaLibrary.tsx:1121
 msgid "No media available from this provider."
 msgstr "Det finns inga medier från den här leverantören."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1103
+#: packages/admin/src/components/MediaLibrary.tsx:1120
 #: packages/admin/src/components/MediaPickerModal.tsx:1469
 msgid "No media found"
 msgstr "Ingen media hittades"
@@ -11190,8 +11191,8 @@ msgstr "Öppna {0} i en ny flik"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
-#: packages/admin/src/components/MediaLibrary.tsx:1379
-#: packages/admin/src/components/MediaLibrary.tsx:1448
+#: packages/admin/src/components/MediaLibrary.tsx:1396
+#: packages/admin/src/components/MediaLibrary.tsx:1465
 msgid "Open folder {0}"
 msgstr "Öppna mappen {0}"
 
@@ -11220,7 +11221,7 @@ msgstr "Öppna i ny flik"
 msgid "Open read-only"
 msgstr "Öppna skrivskyddad"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "Open setup"
 msgstr "Öppna konfigurationen"
 
@@ -11943,7 +11944,7 @@ msgstr "Tryck på blanksteg för att plocka upp en bild. Flytta den med piltange
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:37
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:42
 #: packages/admin/src/components/MediaDetailPanel.tsx:1678
-#: packages/admin/src/components/MediaLibrary.tsx:1169
+#: packages/admin/src/components/MediaLibrary.tsx:1186
 msgid "Preview"
 msgstr "Förhandsgranskning"
 
@@ -12087,11 +12088,6 @@ msgstr "Publicera nu?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Publicera, avpublicera, schemalägga och avboka schemaläggning av innehåll"
 
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
-msgid "visualEditing.published"
-msgstr "Publicerad"
-
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12103,6 +12099,11 @@ msgstr "Publicerad"
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1993
 msgid "Published"
+msgstr "Publicerad"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:91
+msgid "visualEditing.published"
 msgstr "Publicerad"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -13055,8 +13056,8 @@ msgstr "Utfasad"
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
 #: packages/admin/src/components/MediaDetailPanel.tsx:1558
-#: packages/admin/src/components/MediaLibrary.tsx:982
-#: packages/admin/src/components/MediaLibrary.tsx:1494
+#: packages/admin/src/components/MediaLibrary.tsx:998
+#: packages/admin/src/components/MediaLibrary.tsx:1511
 #: packages/admin/src/components/MediaPickerModal.tsx:1277
 #: packages/admin/src/components/MediaPickerModal.tsx:1374
 #: packages/admin/src/components/MediaPickerModal.tsx:1399
@@ -13614,7 +13615,7 @@ msgstr "Sök blocktyper"
 msgid "Search blocks"
 msgstr "Sök block"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search by filename..."
 msgstr "Sök efter filnamn …"
@@ -13692,7 +13693,7 @@ msgstr "Sök efter en IANA-tidszon (t.ex. Europe/Stockholm)"
 msgid "Search form"
 msgstr "Sökformulär"
 
-#: packages/admin/src/components/MediaLibrary.tsx:928
+#: packages/admin/src/components/MediaLibrary.tsx:944
 #: packages/admin/src/components/MediaPickerModal.tsx:1327
 msgid "Search media"
 msgstr "Sök i media"
@@ -13769,7 +13770,7 @@ msgstr "Sök i användare"
 msgid "Search will be turned off for some collections"
 msgstr "Sökning stängs av för vissa samlingar"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search..."
 msgstr "Sök …"
@@ -14219,7 +14220,7 @@ msgstr "Ändra till utkast"
 msgid "Set up an email provider in Email settings to email users."
 msgstr "Lägg till en e-postleverantör under E-postinställningar för att kunna mejla användarna."
 
-#: packages/admin/src/components/MediaLibrary.tsx:840
+#: packages/admin/src/components/MediaLibrary.tsx:856
 msgid "Set up media usage tracking"
 msgstr "Konfigurera spårning av medieanvändning"
 
@@ -14560,12 +14561,12 @@ msgstr "Webbplatskartor och absoluta URL:er i metadata för sökmotorer och soci
 msgid "Sites on Cloudflare D1 can additionally restore the database to any minute within the last 30 days using D1 Time Travel — always on, no setup required."
 msgstr "Webbplatser på Cloudflare D1 kan dessutom återställa databasen till valfri minut inom de senaste 30 dagarna med D1 Time Travel. Funktionen är alltid på och kräver ingen konfiguration."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1176
+#: packages/admin/src/components/MediaLibrary.tsx:1193
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:280
 msgid "Size"
 msgstr "Storlek"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1475
+#: packages/admin/src/components/MediaLibrary.tsx:1492
 msgid "Size is not applicable to folders"
 msgstr "Storlek gäller inte för mappar"
 
@@ -15310,7 +15311,7 @@ msgstr "Det exporterade paketet och den här importen ändrar innehållet på f�
 msgid "The file is not a valid EmDash site package."
 msgstr "Filen är inte ett giltigt webbplatspaket från EmDash."
 
-#: packages/admin/src/components/MediaLibrary.tsx:646
+#: packages/admin/src/components/MediaLibrary.tsx:660
 msgid "The file or folder no longer exists."
 msgstr "Filen eller mappen finns inte längre."
 
@@ -15912,7 +15913,7 @@ msgstr "Den här filen är inte ett läsbart webbplatspaket från EmDash."
 msgid "This file is not an EmDash site package: it must start with manifest.json."
 msgstr "Den här filen är inte ett webbplatspaket från EmDash: den måste börja med manifest.json."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1052
+#: packages/admin/src/components/MediaLibrary.tsx:1069
 msgid "This folder is empty"
 msgstr "Mappen är tom"
 
@@ -16387,7 +16388,7 @@ msgstr "Sidnavigering för papperskorgen"
 msgid "True/false toggle"
 msgstr "Sant/falskt-brytare"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1041
+#: packages/admin/src/components/MediaLibrary.tsx:1058
 msgid "Try a broader media type or clear your filters."
 msgstr "Försök med en bredare mediatyp eller rensa dina filter."
 
@@ -16431,7 +16432,7 @@ msgstr "Försök igen"
 msgid "Try again in a moment."
 msgstr "Försök igen om en stund."
 
-#: packages/admin/src/components/MediaLibrary.tsx:653
+#: packages/admin/src/components/MediaLibrary.tsx:667
 msgid "Try again."
 msgstr "Försök igen."
 
@@ -16443,12 +16444,12 @@ msgstr "Försök igen. Kontrollera serverloggarna om felet kvarstår."
 msgid "Try another code"
 msgstr "Försök med en annan kod"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1082
+#: packages/admin/src/components/MediaLibrary.tsx:1099
 #: packages/admin/src/components/MediaPickerModal.tsx:1472
 msgid "Try another filename or clear your search."
 msgstr "Försök med ett annat filnamn eller rensa din sökning."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1040
+#: packages/admin/src/components/MediaLibrary.tsx:1057
 msgid "Try another filename, or clear your search and filters."
 msgstr "Försök med ett annat filnamn eller rensa sökningen och filtren."
 
@@ -16517,7 +16518,7 @@ msgstr "Två poster har samma värde där det måste vara unikt"
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
 #: packages/admin/src/components/FieldEditor.tsx:1692
-#: packages/admin/src/components/MediaLibrary.tsx:1173
+#: packages/admin/src/components/MediaLibrary.tsx:1190
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
 msgid "Type"
@@ -16548,7 +16549,7 @@ msgstr "Skriv för att filtrera"
 msgid "Type to search"
 msgstr "Skriv för att söka"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1471
+#: packages/admin/src/components/MediaLibrary.tsx:1488
 msgid "Type: Folder"
 msgstr "Typ: mapp"
 
@@ -16836,7 +16837,7 @@ msgstr "Uppdaterar …"
 msgid "visualEditing.uploadImage"
 msgstr "Ladda upp"
 
-#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:845
 msgid "Upload"
 msgstr "Ladda upp"
 
@@ -16879,18 +16880,18 @@ msgstr "Uppladdningen misslyckades"
 msgid "Upload files"
 msgstr "Ladda upp filer"
 
-#: packages/admin/src/components/MediaLibrary.tsx:747
-#: packages/admin/src/components/MediaLibrary.tsx:1057
-#: packages/admin/src/components/MediaLibrary.tsx:1072
-#: packages/admin/src/components/MediaLibrary.tsx:1096
+#: packages/admin/src/components/MediaLibrary.tsx:761
+#: packages/admin/src/components/MediaLibrary.tsx:1074
+#: packages/admin/src/components/MediaLibrary.tsx:1089
+#: packages/admin/src/components/MediaLibrary.tsx:1113
 msgid "Upload Files"
 msgstr "Ladda upp filer"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1053
+#: packages/admin/src/components/MediaLibrary.tsx:1070
 msgid "Upload files here or move media here from Media Details."
 msgstr "Ladda upp filer hit eller flytta media hit från Mediedetaljer."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1069
+#: packages/admin/src/components/MediaLibrary.tsx:1086
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "Ladda upp bilder, videor och dokument för att samla återanvändbara mediefiler på ett ställe."
 
@@ -16898,7 +16899,7 @@ msgstr "Ladda upp bilder, videor och dokument för att samla återanvändbara me
 msgid "Upload Media"
 msgstr "Ladda upp media"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1093
+#: packages/admin/src/components/MediaLibrary.tsx:1110
 msgid "Upload media to keep reusable assets in one place."
 msgstr "Ladda upp media för att samla återanvändbara mediefiler på ett ställe."
 
@@ -16915,7 +16916,7 @@ msgid "Upload site packages and check whether they can be imported. Admin includ
 msgstr "Ladda upp webbplatspaket och kontrollera om de kan importeras. Ingår i Administratör. Välj den här i stället för Administratör om du vill ge en agent mer begränsad åtkomst."
 
 #. placeholder {0}: activeProviderInfo?.name || t`Library`
-#: packages/admin/src/components/MediaLibrary.tsx:748
+#: packages/admin/src/components/MediaLibrary.tsx:762
 msgid "Upload to {0}"
 msgstr "Ladda upp till {0}"
 
@@ -17270,7 +17271,7 @@ msgstr "Vertikal"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:99
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
-#: packages/admin/src/components/MediaLibrary.tsx:947
+#: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
 #: packages/admin/src/components/PortableTextEditor.tsx:2568
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
@@ -17298,7 +17299,7 @@ msgstr "Visa status för e-postleverantör och skicka testmejl"
 msgid "View live"
 msgstr "Visa publicerad"
 
-#: packages/admin/src/components/MediaLibrary.tsx:893
+#: packages/admin/src/components/MediaLibrary.tsx:909
 #: packages/admin/src/components/MediaPickerModal.tsx:1285
 msgid "View mode"
 msgstr "Visningsläge"
@@ -17307,7 +17308,7 @@ msgstr "Visningsläge"
 msgid "View published"
 msgstr "Visa publicerad"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "View setup"
 msgstr "Visa konfigurationen"
 
@@ -17773,7 +17774,7 @@ msgstr "Du kan inte ändra din egen roll"
 msgid "You do not have permission to edit this asset."
 msgstr "Du har inte behörighet att redigera den här mediefilen."
 
-#: packages/admin/src/components/MediaLibrary.tsx:651
+#: packages/admin/src/components/MediaLibrary.tsx:665
 msgid "You don’t have permission to move this file."
 msgstr "Du har inte behörighet att flytta den här filen."
 
@@ -17965,8 +17966,8 @@ msgstr "Dina senaste ändringar kunde inte sparas"
 msgid "Your LinkedIn profile username"
 msgstr "Användarnamnet för din LinkedIn-profil"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1068
-#: packages/admin/src/components/MediaLibrary.tsx:1092
+#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1109
 msgid "Your media library is empty"
 msgstr "Ditt mediebibliotek är tomt"
 

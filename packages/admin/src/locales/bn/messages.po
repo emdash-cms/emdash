@@ -269,7 +269,7 @@ msgstr "{0, plural, one {আপলোড তালিকা পূর্ণ থ�
 #. placeholder {0}: locationFolders.length
 #. placeholder {0}: visibleFolders.length
 #: packages/admin/src/components/MediaDetailPanel.tsx:1525
-#: packages/admin/src/components/MediaLibrary.tsx:963
+#: packages/admin/src/components/MediaLibrary.tsx:979
 msgid "{0, plural, one {# folder loaded} other {# folders loaded}}"
 msgstr "{0, plural, one {#টি ফোল্ডার লোড হয়েছে} other {#টি ফোল্ডার লোড হয়েছে}}"
 
@@ -1777,8 +1777,8 @@ msgid "Add New"
 msgstr "নতুন যোগ করুন"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:160
-#: packages/admin/src/components/MediaLibrary.tsx:813
-#: packages/admin/src/components/MediaLibrary.tsx:818
+#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:834
 msgid "Add new folder"
 msgstr "নতুন ফোল্ডার যোগ করুন"
 
@@ -2077,7 +2077,7 @@ msgstr ""
 msgid "All statuses"
 msgstr "সব স্ট্যাটাস"
 
-#: packages/admin/src/components/MediaLibrary.tsx:945
+#: packages/admin/src/components/MediaLibrary.tsx:961
 #: packages/admin/src/components/MediaPickerModal.tsx:408
 #: packages/admin/src/components/Redirects.tsx:736
 msgid "All types"
@@ -2150,7 +2150,7 @@ msgstr ""
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
-#: packages/admin/src/components/MediaLibrary.tsx:1179
+#: packages/admin/src/components/MediaLibrary.tsx:1196
 #: packages/admin/src/components/PortableTextEditor.tsx:4762
 #: packages/admin/src/components/PortableTextEditor.tsx:4828
 msgid "Alt text"
@@ -2162,11 +2162,11 @@ msgstr "বিকল্প টেক্সট"
 msgid "Alt Text"
 msgstr "বিকল্প টেক্সট"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1479
+#: packages/admin/src/components/MediaLibrary.tsx:1496
 msgid "Alt text is not applicable to folders"
 msgstr "ফোল্ডারের জন্য বিকল্প টেক্সট প্রযোজ্য নয়"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "Alt text set"
 msgstr "বিকল্প টেক্সট সেট করা হয়েছে"
 
@@ -2494,7 +2494,7 @@ msgid "Attribution"
 msgstr ""
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:98
-#: packages/admin/src/components/MediaLibrary.tsx:948
+#: packages/admin/src/components/MediaLibrary.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:412
 msgid "Audio"
 msgstr "অডিও"
@@ -2682,7 +2682,7 @@ msgstr ""
 msgid "Back to login"
 msgstr "লগইনে ফিরে যান"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1060
+#: packages/admin/src/components/MediaLibrary.tsx:1077
 msgid "Back to Main library"
 msgstr "প্রধান লাইব্রেরিতে ফিরে যান"
 
@@ -3524,7 +3524,7 @@ msgstr "সম্পন্নগুলো পরিষ্কার করুন"
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
 #: packages/admin/src/components/ContentList.tsx:1183
-#: packages/admin/src/components/MediaLibrary.tsx:1045
+#: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
 #: packages/admin/src/routes/bylines.tsx:472
@@ -3535,8 +3535,8 @@ msgstr "ফিল্টার পরিষ্কার করুন"
 msgid "Clear formatting"
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:1045
-#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1062
+#: packages/admin/src/components/MediaLibrary.tsx:1102
 #: packages/admin/src/components/TaxonomyManager.tsx:1349
 msgid "Clear search"
 msgstr "অনুসন্ধান পরিষ্কার করুন"
@@ -4349,7 +4349,7 @@ msgstr ""
 msgid "Couldn't map \"{draft}\" to a MIME type. Type the MIME directly."
 msgstr "\"{draft}\"-কে কোনো MIME টাইপে ম্যাপ করা যায়নি। সরাসরি MIME টাইপ লিখুন।"
 
-#: packages/admin/src/components/MediaLibrary.tsx:643
+#: packages/admin/src/components/MediaLibrary.tsx:657
 msgid "Couldn’t move file"
 msgstr "ফাইল সরানো যায়নি"
 
@@ -4671,7 +4671,7 @@ msgid "Crop selection. Use the Arrow keys to move it."
 msgstr "ক্রপ নির্বাচন। এটি সরাতে অ্যারো কী ব্যবহার করুন।"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:773
-#: packages/admin/src/components/MediaLibrary.tsx:1314
+#: packages/admin/src/components/MediaLibrary.tsx:1331
 msgid "Cropped copy created."
 msgstr "ক্রপ করা কপি তৈরি হয়েছে।"
 
@@ -5424,7 +5424,7 @@ msgid "Document"
 msgstr "ডকুমেন্ট"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:95
-#: packages/admin/src/components/MediaLibrary.tsx:949
+#: packages/admin/src/components/MediaLibrary.tsx:965
 #: packages/admin/src/components/MediaPickerModal.tsx:413
 msgid "Documents"
 msgstr "ডকুমেন্ট"
@@ -5612,7 +5612,7 @@ msgstr "এখানে একটি ছবি ছাড়ুন অথবা <
 msgid "Drop an image here or browse for {label}"
 msgstr "এখানে একটি ছবি ছাড়ুন অথবা {label}-এর জন্য ব্রাউজ করুন"
 
-#: packages/admin/src/components/MediaLibrary.tsx:788
+#: packages/admin/src/components/MediaLibrary.tsx:804
 msgid "Drop files to upload"
 msgstr "আপলোড করতে ফাইল ছাড়ুন"
 
@@ -5797,8 +5797,8 @@ msgid "Edit folder"
 msgstr "ফোল্ডার সম্পাদনা করুন"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:1395
-#: packages/admin/src/components/MediaLibrary.tsx:1461
+#: packages/admin/src/components/MediaLibrary.tsx:1412
+#: packages/admin/src/components/MediaLibrary.tsx:1478
 msgid "Edit folder {0}"
 msgstr "ফোল্ডার {0} সম্পাদনা করুন"
 
@@ -7803,7 +7803,7 @@ msgstr "মিডিয়া লাইব্রেরি থেকে ফাই
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1444
 #: packages/admin/src/components/MediaDetailPanel.tsx:1449
-#: packages/admin/src/components/MediaLibrary.tsx:1171
+#: packages/admin/src/components/MediaLibrary.tsx:1188
 msgid "Filename"
 msgstr "ফাইলের নাম"
 
@@ -7873,7 +7873,7 @@ msgstr "উৎস অনুযায়ী ফিল্টার করুন"
 msgid "Filter by status"
 msgstr "স্ট্যাটাস অনুযায়ী ফিল্টার করুন"
 
-#: packages/admin/src/components/MediaLibrary.tsx:951
+#: packages/admin/src/components/MediaLibrary.tsx:967
 #: packages/admin/src/components/MediaPickerModal.tsx:1346
 #: packages/admin/src/components/Redirects.tsx:737
 msgid "Filter by type"
@@ -7970,14 +7970,14 @@ msgstr "ফোল্ডার সফলভাবে সম্পাদিত হ
 msgid "Folder unavailable"
 msgstr "ফোল্ডার উপলব্ধ নয়"
 
-#: packages/admin/src/components/MediaLibrary.tsx:978
+#: packages/admin/src/components/MediaLibrary.tsx:994
 #: packages/admin/src/components/MediaPickerModal.tsx:1387
 msgid "Folders"
 msgstr "ফোল্ডার"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1552
-#: packages/admin/src/components/MediaLibrary.tsx:988
-#: packages/admin/src/components/MediaLibrary.tsx:1491
+#: packages/admin/src/components/MediaLibrary.tsx:1004
+#: packages/admin/src/components/MediaLibrary.tsx:1508
 #: packages/admin/src/components/MediaPickerModal.tsx:1392
 msgid "Folders could not be loaded."
 msgstr "ফোল্ডার লোড করা যায়নি।"
@@ -8139,7 +8139,7 @@ msgstr "Google যাচাইকরণ"
 msgid "GraphQL"
 msgstr "GraphQL"
 
-#: packages/admin/src/components/MediaLibrary.tsx:906
+#: packages/admin/src/components/MediaLibrary.tsx:922
 #: packages/admin/src/components/MediaPickerModal.tsx:1302
 msgid "Grid view"
 msgstr "গ্রিড ভিউ"
@@ -8551,7 +8551,7 @@ msgstr "ছবির URL"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:93
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:256
-#: packages/admin/src/components/MediaLibrary.tsx:946
+#: packages/admin/src/components/MediaLibrary.tsx:962
 #: packages/admin/src/components/MediaPickerModal.tsx:410
 msgid "Images"
 msgstr "ছবি"
@@ -8734,7 +8734,7 @@ msgstr "অসামঞ্জস্যপূর্ণ"
 msgid "Increase column width"
 msgstr "কলামের প্রস্থ বাড়ান"
 
-#: packages/admin/src/components/MediaLibrary.tsx:847
+#: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
 msgstr "বিদ্যমান কনটেন্ট ইনডেক্স করুন এবং \"যেখানে ব্যবহৃত\" ফলাফল হালনাগাদ রাখুন।"
 
@@ -9261,10 +9261,10 @@ msgstr ""
 msgid "Left"
 msgstr "বাম"
 
-#: packages/admin/src/components/MediaLibrary.tsx:335
-#: packages/admin/src/components/MediaLibrary.tsx:453
-#: packages/admin/src/components/MediaLibrary.tsx:748
-#: packages/admin/src/components/MediaLibrary.tsx:1280
+#: packages/admin/src/components/MediaLibrary.tsx:349
+#: packages/admin/src/components/MediaLibrary.tsx:467
+#: packages/admin/src/components/MediaLibrary.tsx:762
+#: packages/admin/src/components/MediaLibrary.tsx:1297
 #: packages/admin/src/components/MediaPickerModal.tsx:385
 #: packages/admin/src/components/MediaPickerModal.tsx:402
 msgid "Library"
@@ -9383,7 +9383,7 @@ msgstr ""
 msgid "List each option only once."
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:915
+#: packages/admin/src/components/MediaLibrary.tsx:931
 #: packages/admin/src/components/MediaPickerModal.tsx:1312
 msgid "List view"
 msgstr "তালিকা ভিউ"
@@ -9417,14 +9417,14 @@ msgstr "আরও লোড করুন"
 
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:1016
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
 msgstr "আরও লোড করুন"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1571
-#: packages/admin/src/components/MediaLibrary.tsx:1017
-#: packages/admin/src/components/MediaLibrary.tsx:1213
+#: packages/admin/src/components/MediaLibrary.tsx:1033
+#: packages/admin/src/components/MediaLibrary.tsx:1230
 #: packages/admin/src/components/MediaPickerModal.tsx:1431
 msgid "Load more folders"
 msgstr "আরও ফোল্ডার লোড করুন"
@@ -9482,7 +9482,7 @@ msgstr "এডিটর লোড হচ্ছে..."
 msgid "Loading exports…"
 msgstr "এক্সপোর্ট লোড হচ্ছে…"
 
-#: packages/admin/src/components/MediaLibrary.tsx:962
+#: packages/admin/src/components/MediaLibrary.tsx:978
 msgid "Loading folders"
 msgstr "ফোল্ডার লোড হচ্ছে"
 
@@ -9494,6 +9494,7 @@ msgstr "ফোল্ডার লোড হচ্ছে..."
 msgid "Loading imports…"
 msgstr "ইমপোর্ট লোড হচ্ছে…"
 
+#: packages/admin/src/components/MediaLibrary.tsx:1048
 #: packages/admin/src/components/MediaPickerModal.tsx:1448
 msgid "Loading media"
 msgstr "মিডিয়া লোড হচ্ছে"
@@ -9573,7 +9574,7 @@ msgstr "উইজেট লোড হচ্ছে..."
 #: packages/admin/src/components/MediaDetailPanel.tsx:623
 #: packages/admin/src/components/MediaDetailPanel.tsx:625
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/MediaUsedIn.tsx:245
 #: packages/admin/src/components/PortableTextEditor.tsx:1973
 #: packages/admin/src/components/Redirects.tsx:880
@@ -9870,7 +9871,7 @@ msgid "visualEditing.mediaLibrary"
 msgstr ""
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:167
-#: packages/admin/src/components/MediaLibrary.tsx:804
+#: packages/admin/src/components/MediaLibrary.tsx:820
 msgid "Media Library"
 msgstr "মিডিয়া লাইব্রেরি"
 
@@ -9878,7 +9879,7 @@ msgstr "মিডিয়া লাইব্রেরি"
 msgid "Media links were made relative"
 msgstr "মিডিয়া লিঙ্কগুলো আপেক্ষিক (relative) করা হয়েছে"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1266
+#: packages/admin/src/components/MediaLibrary.tsx:1283
 #: packages/admin/src/components/MediaPickerModal.tsx:1609
 msgid "Media pagination"
 msgstr "মিডিয়া পেজিনেশন"
@@ -9901,7 +9902,7 @@ msgstr ""
 msgid "Media usage tracking"
 msgstr "মিডিয়া ব্যবহার ট্র্যাকিং"
 
-#: packages/admin/src/components/MediaLibrary.tsx:844
+#: packages/admin/src/components/MediaLibrary.tsx:860
 msgid "Media usage tracking is indexing existing content"
 msgstr "মিডিয়া ব্যবহার ট্র্যাকিং বিদ্যমান কনটেন্ট ইনডেক্স করছে"
 
@@ -9913,11 +9914,11 @@ msgstr "মিডিয়া ব্যবহার ট্র্যাকিং 
 msgid "Media usage tracking is ready"
 msgstr "মিডিয়া ব্যবহার ট্র্যাকিং প্রস্তুত"
 
-#: packages/admin/src/components/MediaLibrary.tsx:845
+#: packages/admin/src/components/MediaLibrary.tsx:861
 msgid "Media usage tracking is setting up"
 msgstr "মিডিয়া ব্যবহার ট্র্যাকিং সেটআপ হচ্ছে"
 
-#: packages/admin/src/components/MediaLibrary.tsx:842
+#: packages/admin/src/components/MediaLibrary.tsx:858
 msgid "Media usage tracking needs attention"
 msgstr "মিডিয়া ব্যবহার ট্র্যাকিংয়ে মনোযোগ প্রয়োজন"
 
@@ -10296,7 +10297,7 @@ msgid "Moved an image"
 msgstr ""
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:636
+#: packages/admin/src/components/MediaLibrary.tsx:650
 msgid "Moved to {0}"
 msgstr "{0}-এ সরানো হয়েছে"
 
@@ -10459,7 +10460,7 @@ msgstr ""
 msgid "New field"
 msgstr "নতুন ফিল্ড"
 
-#: packages/admin/src/components/MediaLibrary.tsx:817
+#: packages/admin/src/components/MediaLibrary.tsx:833
 msgid "New folder"
 msgstr "নতুন ফোল্ডার"
 
@@ -10580,7 +10581,7 @@ msgstr "কোনো {label} পাওয়া যায়নি।"
 msgid "No 404 errors recorded yet."
 msgstr "এখনও কোনো 404 ত্রুটি রেকর্ড হয়নি।"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "No alt text"
 msgstr "বিকল্প টেক্সট নেই"
 
@@ -10812,8 +10813,8 @@ msgstr "মিলে যাওয়া কোনো বাইলাইন ন�
 msgid "No matching content found."
 msgstr "মিলে যাওয়া কোনো কনটেন্ট পাওয়া যায়নি।"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1037
-#: packages/admin/src/components/MediaLibrary.tsx:1081
+#: packages/admin/src/components/MediaLibrary.tsx:1054
+#: packages/admin/src/components/MediaLibrary.tsx:1098
 msgid "No matching media"
 msgstr "মিলে যাওয়া কোনো মিডিয়া নেই"
 
@@ -10834,11 +10835,11 @@ msgstr ""
 msgid "No maximum"
 msgstr "সর্বোচ্চ সীমা নেই"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1104
+#: packages/admin/src/components/MediaLibrary.tsx:1121
 msgid "No media available from this provider."
 msgstr "এই প্রোভাইডার থেকে কোনো মিডিয়া উপলব্ধ নেই।"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1103
+#: packages/admin/src/components/MediaLibrary.tsx:1120
 #: packages/admin/src/components/MediaPickerModal.tsx:1469
 msgid "No media found"
 msgstr "কোনো মিডিয়া পাওয়া যায়নি"
@@ -11190,8 +11191,8 @@ msgstr ""
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
-#: packages/admin/src/components/MediaLibrary.tsx:1379
-#: packages/admin/src/components/MediaLibrary.tsx:1448
+#: packages/admin/src/components/MediaLibrary.tsx:1396
+#: packages/admin/src/components/MediaLibrary.tsx:1465
 msgid "Open folder {0}"
 msgstr "{0} ফোল্ডার খুলুন"
 
@@ -11220,7 +11221,7 @@ msgstr "নতুন ট্যাবে খুলুন"
 msgid "Open read-only"
 msgstr "শুধু পড়ার জন্য খুলুন"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "Open setup"
 msgstr "সেটআপ খুলুন"
 
@@ -11943,7 +11944,7 @@ msgstr "ছবি তুলে নিতে Space চাপুন। সরা�
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:37
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:42
 #: packages/admin/src/components/MediaDetailPanel.tsx:1678
-#: packages/admin/src/components/MediaLibrary.tsx:1169
+#: packages/admin/src/components/MediaLibrary.tsx:1186
 msgid "Preview"
 msgstr "প্রিভিউ"
 
@@ -12087,11 +12088,6 @@ msgstr "এখনই প্রকাশ করবেন?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "কনটেন্ট প্রকাশ, অপ্রকাশিত, সময় নির্ধারণ এবং নির্ধারিত সময় বাতিল করা"
 
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
-msgid "visualEditing.published"
-msgstr ""
-
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12104,6 +12100,11 @@ msgstr ""
 #: packages/admin/src/router.tsx:1993
 msgid "Published"
 msgstr "প্রকাশিত"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:91
+msgid "visualEditing.published"
+msgstr ""
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:348
@@ -13055,8 +13056,8 @@ msgstr "অবসরপ্রাপ্ত"
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
 #: packages/admin/src/components/MediaDetailPanel.tsx:1558
-#: packages/admin/src/components/MediaLibrary.tsx:982
-#: packages/admin/src/components/MediaLibrary.tsx:1494
+#: packages/admin/src/components/MediaLibrary.tsx:998
+#: packages/admin/src/components/MediaLibrary.tsx:1511
 #: packages/admin/src/components/MediaPickerModal.tsx:1277
 #: packages/admin/src/components/MediaPickerModal.tsx:1374
 #: packages/admin/src/components/MediaPickerModal.tsx:1399
@@ -13614,7 +13615,7 @@ msgstr "ব্লকের ধরন অনুসন্ধান করুন"
 msgid "Search blocks"
 msgstr "ব্লক অনুসন্ধান করুন"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search by filename..."
 msgstr "ফাইলের নাম দিয়ে অনুসন্ধান করুন..."
@@ -13692,7 +13693,7 @@ msgstr ""
 msgid "Search form"
 msgstr "অনুসন্ধান ফর্ম"
 
-#: packages/admin/src/components/MediaLibrary.tsx:928
+#: packages/admin/src/components/MediaLibrary.tsx:944
 #: packages/admin/src/components/MediaPickerModal.tsx:1327
 msgid "Search media"
 msgstr "মিডিয়া অনুসন্ধান করুন"
@@ -13769,7 +13770,7 @@ msgstr "ব্যবহারকারী অনুসন্ধান করু�
 msgid "Search will be turned off for some collections"
 msgstr "কিছু কালেকশনের জন্য অনুসন্ধান বন্ধ হয়ে যাবে"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search..."
 msgstr "অনুসন্ধান করুন..."
@@ -14219,7 +14220,7 @@ msgstr "খসড়া হিসেবে সেট করুন"
 msgid "Set up an email provider in Email settings to email users."
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:840
+#: packages/admin/src/components/MediaLibrary.tsx:856
 msgid "Set up media usage tracking"
 msgstr "মিডিয়া ব্যবহার ট্র্যাকিং সেট আপ করুন"
 
@@ -14560,12 +14561,12 @@ msgstr ""
 msgid "Sites on Cloudflare D1 can additionally restore the database to any minute within the last 30 days using D1 Time Travel — always on, no setup required."
 msgstr "Cloudflare D1-এ থাকা সাইটগুলো D1 Time Travel ব্যবহার করে গত 30 দিনের যেকোনো মিনিটে ডেটাবেস পুনরুদ্ধার করতেও পারে — এটি সবসময় চালু থাকে, কোনো সেটআপের প্রয়োজন নেই।"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1176
+#: packages/admin/src/components/MediaLibrary.tsx:1193
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:280
 msgid "Size"
 msgstr "আকার"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1475
+#: packages/admin/src/components/MediaLibrary.tsx:1492
 msgid "Size is not applicable to folders"
 msgstr "ফোল্ডারের ক্ষেত্রে আকার প্রযোজ্য নয়"
 
@@ -15310,7 +15311,7 @@ msgstr "এক্সপোর্ট করা প্যাকেজ এবং �
 msgid "The file is not a valid EmDash site package."
 msgstr "ফাইলটি একটি বৈধ EmDash সাইট প্যাকেজ নয়।"
 
-#: packages/admin/src/components/MediaLibrary.tsx:646
+#: packages/admin/src/components/MediaLibrary.tsx:660
 msgid "The file or folder no longer exists."
 msgstr "ফাইল বা ফোল্ডারটি আর নেই।"
 
@@ -15912,7 +15913,7 @@ msgstr "এই ফাইলটি পাঠযোগ্য কোনো EmDash �
 msgid "This file is not an EmDash site package: it must start with manifest.json."
 msgstr "এই ফাইলটি কোনো EmDash সাইট প্যাকেজ নয়: এটিকে অবশ্যই manifest.json দিয়ে শুরু হতে হবে।"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1052
+#: packages/admin/src/components/MediaLibrary.tsx:1069
 msgid "This folder is empty"
 msgstr "এই ফোল্ডারটি খালি"
 
@@ -16387,7 +16388,7 @@ msgstr ""
 msgid "True/false toggle"
 msgstr "সত্য/মিথ্যা টগল"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1041
+#: packages/admin/src/components/MediaLibrary.tsx:1058
 msgid "Try a broader media type or clear your filters."
 msgstr "আরও বিস্তৃত মিডিয়া টাইপ চেষ্টা করুন অথবা আপনার ফিল্টারগুলো মুছে দিন।"
 
@@ -16431,7 +16432,7 @@ msgstr "আবার চেষ্টা করুন"
 msgid "Try again in a moment."
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:653
+#: packages/admin/src/components/MediaLibrary.tsx:667
 msgid "Try again."
 msgstr "আবার চেষ্টা করুন।"
 
@@ -16443,12 +16444,12 @@ msgstr "আবার চেষ্টা করুন। বারবার ব�
 msgid "Try another code"
 msgstr "অন্য একটি কোড চেষ্টা করুন"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1082
+#: packages/admin/src/components/MediaLibrary.tsx:1099
 #: packages/admin/src/components/MediaPickerModal.tsx:1472
 msgid "Try another filename or clear your search."
 msgstr "অন্য কোনো ফাইলের নাম চেষ্টা করুন অথবা আপনার অনুসন্ধান মুছে দিন।"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1040
+#: packages/admin/src/components/MediaLibrary.tsx:1057
 msgid "Try another filename, or clear your search and filters."
 msgstr "অন্য কোনো ফাইলের নাম চেষ্টা করুন, অথবা আপনার অনুসন্ধান ও ফিল্টারগুলো মুছে দিন।"
 
@@ -16517,7 +16518,7 @@ msgstr "দুটি রেকর্ডে একই মান রয়েছ�
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
 #: packages/admin/src/components/FieldEditor.tsx:1692
-#: packages/admin/src/components/MediaLibrary.tsx:1173
+#: packages/admin/src/components/MediaLibrary.tsx:1190
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
 msgid "Type"
@@ -16548,7 +16549,7 @@ msgstr ""
 msgid "Type to search"
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:1471
+#: packages/admin/src/components/MediaLibrary.tsx:1488
 msgid "Type: Folder"
 msgstr "টাইপ: ফোল্ডার"
 
@@ -16836,7 +16837,7 @@ msgstr "আপডেট করা হচ্ছে..."
 msgid "visualEditing.uploadImage"
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:845
 msgid "Upload"
 msgstr "আপলোড করুন"
 
@@ -16879,18 +16880,18 @@ msgstr "আপলোড ব্যর্থ হয়েছে"
 msgid "Upload files"
 msgstr "ফাইল আপলোড করুন"
 
-#: packages/admin/src/components/MediaLibrary.tsx:747
-#: packages/admin/src/components/MediaLibrary.tsx:1057
-#: packages/admin/src/components/MediaLibrary.tsx:1072
-#: packages/admin/src/components/MediaLibrary.tsx:1096
+#: packages/admin/src/components/MediaLibrary.tsx:761
+#: packages/admin/src/components/MediaLibrary.tsx:1074
+#: packages/admin/src/components/MediaLibrary.tsx:1089
+#: packages/admin/src/components/MediaLibrary.tsx:1113
 msgid "Upload Files"
 msgstr "ফাইল আপলোড করুন"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1053
+#: packages/admin/src/components/MediaLibrary.tsx:1070
 msgid "Upload files here or move media here from Media Details."
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:1069
+#: packages/admin/src/components/MediaLibrary.tsx:1086
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "পুনরায় ব্যবহারযোগ্য অ্যাসেটগুলো এক জায়গায় রাখতে ছবি, ভিডিও এবং ডকুমেন্ট আপলোড করুন।"
 
@@ -16898,7 +16899,7 @@ msgstr "পুনরায় ব্যবহারযোগ্য অ্যা�
 msgid "Upload Media"
 msgstr "মিডিয়া আপলোড করুন"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1093
+#: packages/admin/src/components/MediaLibrary.tsx:1110
 msgid "Upload media to keep reusable assets in one place."
 msgstr "পুনরায় ব্যবহারযোগ্য অ্যাসেটগুলো এক জায়গায় রাখতে মিডিয়া আপলোড করুন।"
 
@@ -16915,7 +16916,7 @@ msgid "Upload site packages and check whether they can be imported. Admin includ
 msgstr "সাইট প্যাকেজ আপলোড করা এবং সেগুলো ইমপোর্ট করা যাবে কিনা তা যাচাই করা। অ্যাডমিন অনুমতিতে এটি অন্তর্ভুক্ত; কোনো এজেন্টকে সীমিত অ্যাক্সেস দিতে অ্যাডমিনের পরিবর্তে এটি বেছে নিন।"
 
 #. placeholder {0}: activeProviderInfo?.name || t`Library`
-#: packages/admin/src/components/MediaLibrary.tsx:748
+#: packages/admin/src/components/MediaLibrary.tsx:762
 msgid "Upload to {0}"
 msgstr "{0}-এ আপলোড করুন"
 
@@ -17270,7 +17271,7 @@ msgstr ""
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:99
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
-#: packages/admin/src/components/MediaLibrary.tsx:947
+#: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
 #: packages/admin/src/components/PortableTextEditor.tsx:2568
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
@@ -17298,7 +17299,7 @@ msgstr "ইমেইল প্রোভাইডারের স্ট্যা�
 msgid "View live"
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:893
+#: packages/admin/src/components/MediaLibrary.tsx:909
 #: packages/admin/src/components/MediaPickerModal.tsx:1285
 msgid "View mode"
 msgstr "দেখার মোড"
@@ -17307,7 +17308,7 @@ msgstr "দেখার মোড"
 msgid "View published"
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "View setup"
 msgstr "সেটআপ দেখুন"
 
@@ -17773,7 +17774,7 @@ msgstr "আপনি নিজের ভূমিকা পরিবর্তন
 msgid "You do not have permission to edit this asset."
 msgstr "এই অ্যাসেটটি সম্পাদনা করার অনুমতি আপনার নেই।"
 
-#: packages/admin/src/components/MediaLibrary.tsx:651
+#: packages/admin/src/components/MediaLibrary.tsx:665
 msgid "You don’t have permission to move this file."
 msgstr "এই ফাইলটি সরানোর অনুমতি আপনার নেই।"
 
@@ -17965,8 +17966,8 @@ msgstr ""
 msgid "Your LinkedIn profile username"
 msgstr "আপনার LinkedIn প্রোফাইলের ইউজারনেম"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1068
-#: packages/admin/src/components/MediaLibrary.tsx:1092
+#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1109
 msgid "Your media library is empty"
 msgstr "আপনার মিডিয়া লাইব্রেরি খালি"
 

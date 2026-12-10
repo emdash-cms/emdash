@@ -269,7 +269,7 @@ msgstr "{0, plural, one {# failas nepridėtas, nes įkėlimo sąrašas pilnas.} 
 #. placeholder {0}: locationFolders.length
 #. placeholder {0}: visibleFolders.length
 #: packages/admin/src/components/MediaDetailPanel.tsx:1525
-#: packages/admin/src/components/MediaLibrary.tsx:963
+#: packages/admin/src/components/MediaLibrary.tsx:979
 msgid "{0, plural, one {# folder loaded} other {# folders loaded}}"
 msgstr "{0, plural, one {Įkeltas # aplankas} few {Įkelti # aplankai} many {Įkelta # aplanko} other {Įkelta # aplankų}}"
 
@@ -1777,8 +1777,8 @@ msgid "Add New"
 msgstr "Pridėti naują"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:160
-#: packages/admin/src/components/MediaLibrary.tsx:813
-#: packages/admin/src/components/MediaLibrary.tsx:818
+#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:834
 msgid "Add new folder"
 msgstr "Pridėti naują aplanką"
 
@@ -2077,7 +2077,7 @@ msgstr "Visi šaltiniai"
 msgid "All statuses"
 msgstr "Visos būsenos"
 
-#: packages/admin/src/components/MediaLibrary.tsx:945
+#: packages/admin/src/components/MediaLibrary.tsx:961
 #: packages/admin/src/components/MediaPickerModal.tsx:408
 #: packages/admin/src/components/Redirects.tsx:736
 msgid "All types"
@@ -2150,7 +2150,7 @@ msgstr "Alternatyvusis tekstas"
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
-#: packages/admin/src/components/MediaLibrary.tsx:1179
+#: packages/admin/src/components/MediaLibrary.tsx:1196
 #: packages/admin/src/components/PortableTextEditor.tsx:4762
 #: packages/admin/src/components/PortableTextEditor.tsx:4828
 msgid "Alt text"
@@ -2162,11 +2162,11 @@ msgstr "Alternatyvusis tekstas"
 msgid "Alt Text"
 msgstr "Alternatyvusis tekstas"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1479
+#: packages/admin/src/components/MediaLibrary.tsx:1496
 msgid "Alt text is not applicable to folders"
 msgstr "Aplankai neturi alternatyviojo teksto"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "Alt text set"
 msgstr "Alternatyvusis tekstas nustatytas"
 
@@ -2494,7 +2494,7 @@ msgid "Attribution"
 msgstr "Autorystės nurodymas"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:98
-#: packages/admin/src/components/MediaLibrary.tsx:948
+#: packages/admin/src/components/MediaLibrary.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:412
 msgid "Audio"
 msgstr "Garsas"
@@ -2682,7 +2682,7 @@ msgstr "Grįžti į redagavimą."
 msgid "Back to login"
 msgstr "Grįžti į prisijungimo puslapį"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1060
+#: packages/admin/src/components/MediaLibrary.tsx:1077
 msgid "Back to Main library"
 msgstr "Grįžti į pagrindinę biblioteką"
 
@@ -3524,7 +3524,7 @@ msgstr "Pašalinti užbaigtus"
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
 #: packages/admin/src/components/ContentList.tsx:1183
-#: packages/admin/src/components/MediaLibrary.tsx:1045
+#: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
 #: packages/admin/src/routes/bylines.tsx:472
@@ -3535,8 +3535,8 @@ msgstr "Išvalyti filtrus"
 msgid "Clear formatting"
 msgstr "Pašalinti formatavimą"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1045
-#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1062
+#: packages/admin/src/components/MediaLibrary.tsx:1102
 #: packages/admin/src/components/TaxonomyManager.tsx:1349
 msgid "Clear search"
 msgstr "Išvalyti paiešką"
@@ -4349,7 +4349,7 @@ msgstr "Nepavyko įkelti jūsų šoninių juostų"
 msgid "Couldn't map \"{draft}\" to a MIME type. Type the MIME directly."
 msgstr "Nepavyko susieti „{draft}“ su MIME tipu. Įveskite MIME tipą tiesiogiai."
 
-#: packages/admin/src/components/MediaLibrary.tsx:643
+#: packages/admin/src/components/MediaLibrary.tsx:657
 msgid "Couldn’t move file"
 msgstr "Nepavyko perkelti failo"
 
@@ -4671,7 +4671,7 @@ msgid "Crop selection. Use the Arrow keys to move it."
 msgstr "Apkirpimo sritis. Perkelkite ją rodyklių klavišais."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:773
-#: packages/admin/src/components/MediaLibrary.tsx:1314
+#: packages/admin/src/components/MediaLibrary.tsx:1331
 msgid "Cropped copy created."
 msgstr "Apkirpta kopija sukurta."
 
@@ -5424,7 +5424,7 @@ msgid "Document"
 msgstr "Dokumentas"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:95
-#: packages/admin/src/components/MediaLibrary.tsx:949
+#: packages/admin/src/components/MediaLibrary.tsx:965
 #: packages/admin/src/components/MediaPickerModal.tsx:413
 msgid "Documents"
 msgstr "Dokumentai"
@@ -5612,7 +5612,7 @@ msgstr "Nuvilkite paveikslėlį čia arba <0>pasirinkite failą</0>"
 msgid "Drop an image here or browse for {label}"
 msgstr "Nuvilkite paveikslėlį čia arba pasirinkite failą laukui „{label}“"
 
-#: packages/admin/src/components/MediaLibrary.tsx:788
+#: packages/admin/src/components/MediaLibrary.tsx:804
 msgid "Drop files to upload"
 msgstr "Nuvilkite failus, kuriuos norite įkelti"
 
@@ -5797,8 +5797,8 @@ msgid "Edit folder"
 msgstr "Redaguoti aplanką"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:1395
-#: packages/admin/src/components/MediaLibrary.tsx:1461
+#: packages/admin/src/components/MediaLibrary.tsx:1412
+#: packages/admin/src/components/MediaLibrary.tsx:1478
 msgid "Edit folder {0}"
 msgstr "Redaguoti aplanką „{0}“"
 
@@ -7803,7 +7803,7 @@ msgstr "Failas iš medijos bibliotekos"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1444
 #: packages/admin/src/components/MediaDetailPanel.tsx:1449
-#: packages/admin/src/components/MediaLibrary.tsx:1171
+#: packages/admin/src/components/MediaLibrary.tsx:1188
 msgid "Filename"
 msgstr "Failo pavadinimas"
 
@@ -7873,7 +7873,7 @@ msgstr "Filtruoti pagal šaltinį"
 msgid "Filter by status"
 msgstr "Filtruoti pagal būseną"
 
-#: packages/admin/src/components/MediaLibrary.tsx:951
+#: packages/admin/src/components/MediaLibrary.tsx:967
 #: packages/admin/src/components/MediaPickerModal.tsx:1346
 #: packages/admin/src/components/Redirects.tsx:737
 msgid "Filter by type"
@@ -7970,14 +7970,14 @@ msgstr "Aplankas atnaujintas"
 msgid "Folder unavailable"
 msgstr "Aplankas nepasiekiamas"
 
-#: packages/admin/src/components/MediaLibrary.tsx:978
+#: packages/admin/src/components/MediaLibrary.tsx:994
 #: packages/admin/src/components/MediaPickerModal.tsx:1387
 msgid "Folders"
 msgstr "Aplankai"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1552
-#: packages/admin/src/components/MediaLibrary.tsx:988
-#: packages/admin/src/components/MediaLibrary.tsx:1491
+#: packages/admin/src/components/MediaLibrary.tsx:1004
+#: packages/admin/src/components/MediaLibrary.tsx:1508
 #: packages/admin/src/components/MediaPickerModal.tsx:1392
 msgid "Folders could not be loaded."
 msgstr "Nepavyko įkelti aplankų."
@@ -8139,7 +8139,7 @@ msgstr "„Google“ patvirtinimas"
 msgid "GraphQL"
 msgstr "GraphQL"
 
-#: packages/admin/src/components/MediaLibrary.tsx:906
+#: packages/admin/src/components/MediaLibrary.tsx:922
 #: packages/admin/src/components/MediaPickerModal.tsx:1302
 msgid "Grid view"
 msgstr "Tinklelio rodinys"
@@ -8551,7 +8551,7 @@ msgstr "Paveikslėlio URL adresas"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:93
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:256
-#: packages/admin/src/components/MediaLibrary.tsx:946
+#: packages/admin/src/components/MediaLibrary.tsx:962
 #: packages/admin/src/components/MediaPickerModal.tsx:410
 msgid "Images"
 msgstr "Paveikslėliai"
@@ -8734,7 +8734,7 @@ msgstr "Nesuderinama"
 msgid "Increase column width"
 msgstr "Padidinti stulpelio plotį"
 
-#: packages/admin/src/components/MediaLibrary.tsx:847
+#: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
 msgstr "Indeksuoti esamą turinį ir atnaujinti skilties „Kur naudojama“ rezultatus."
 
@@ -9261,10 +9261,10 @@ msgstr "Išeiti neišsaugojus?"
 msgid "Left"
 msgstr "Kairėje"
 
-#: packages/admin/src/components/MediaLibrary.tsx:335
-#: packages/admin/src/components/MediaLibrary.tsx:453
-#: packages/admin/src/components/MediaLibrary.tsx:748
-#: packages/admin/src/components/MediaLibrary.tsx:1280
+#: packages/admin/src/components/MediaLibrary.tsx:349
+#: packages/admin/src/components/MediaLibrary.tsx:467
+#: packages/admin/src/components/MediaLibrary.tsx:762
+#: packages/admin/src/components/MediaLibrary.tsx:1297
 #: packages/admin/src/components/MediaPickerModal.tsx:385
 #: packages/admin/src/components/MediaPickerModal.tsx:402
 msgid "Library"
@@ -9383,7 +9383,7 @@ msgstr "Sąrašas"
 msgid "List each option only once."
 msgstr "Kiekvieną parinktį nurodykite tik kartą."
 
-#: packages/admin/src/components/MediaLibrary.tsx:915
+#: packages/admin/src/components/MediaLibrary.tsx:931
 #: packages/admin/src/components/MediaPickerModal.tsx:1312
 msgid "List view"
 msgstr "Sąrašo rodinys"
@@ -9417,14 +9417,14 @@ msgstr "Įkelti daugiau"
 
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:1016
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
 msgstr "Įkelti daugiau"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1571
-#: packages/admin/src/components/MediaLibrary.tsx:1017
-#: packages/admin/src/components/MediaLibrary.tsx:1213
+#: packages/admin/src/components/MediaLibrary.tsx:1033
+#: packages/admin/src/components/MediaLibrary.tsx:1230
 #: packages/admin/src/components/MediaPickerModal.tsx:1431
 msgid "Load more folders"
 msgstr "Įkelti daugiau aplankų"
@@ -9482,7 +9482,7 @@ msgstr "Įkeliama rengyklė..."
 msgid "Loading exports…"
 msgstr "Įkeliami eksporto duomenys…"
 
-#: packages/admin/src/components/MediaLibrary.tsx:962
+#: packages/admin/src/components/MediaLibrary.tsx:978
 msgid "Loading folders"
 msgstr "Įkeliami aplankai"
 
@@ -9494,6 +9494,7 @@ msgstr "Įkeliami aplankai..."
 msgid "Loading imports…"
 msgstr "Įkeliami importo duomenys…"
 
+#: packages/admin/src/components/MediaLibrary.tsx:1048
 #: packages/admin/src/components/MediaPickerModal.tsx:1448
 msgid "Loading media"
 msgstr "Įkeliama medija"
@@ -9573,7 +9574,7 @@ msgstr "Įkeliami valdikliai..."
 #: packages/admin/src/components/MediaDetailPanel.tsx:623
 #: packages/admin/src/components/MediaDetailPanel.tsx:625
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/MediaUsedIn.tsx:245
 #: packages/admin/src/components/PortableTextEditor.tsx:1973
 #: packages/admin/src/components/Redirects.tsx:880
@@ -9870,7 +9871,7 @@ msgid "visualEditing.mediaLibrary"
 msgstr "Medijos biblioteka"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:167
-#: packages/admin/src/components/MediaLibrary.tsx:804
+#: packages/admin/src/components/MediaLibrary.tsx:820
 msgid "Media Library"
 msgstr "Medijos biblioteka"
 
@@ -9878,7 +9879,7 @@ msgstr "Medijos biblioteka"
 msgid "Media links were made relative"
 msgstr "Medijos nuorodos pakeistos santykinėmis"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1266
+#: packages/admin/src/components/MediaLibrary.tsx:1283
 #: packages/admin/src/components/MediaPickerModal.tsx:1609
 msgid "Media pagination"
 msgstr "Medijos puslapių naršymas"
@@ -9901,7 +9902,7 @@ msgstr "Medijos naudojimas"
 msgid "Media usage tracking"
 msgstr "Medijos naudojimo stebėjimas"
 
-#: packages/admin/src/components/MediaLibrary.tsx:844
+#: packages/admin/src/components/MediaLibrary.tsx:860
 msgid "Media usage tracking is indexing existing content"
 msgstr "Indeksuojamas esamas turinys, kad būtų galima stebėti medijos naudojimą"
 
@@ -9913,11 +9914,11 @@ msgstr "Medijos naudojimo stebėjimas išjungtas"
 msgid "Media usage tracking is ready"
 msgstr "Medijos naudojimo stebėjimas paruoštas"
 
-#: packages/admin/src/components/MediaLibrary.tsx:845
+#: packages/admin/src/components/MediaLibrary.tsx:861
 msgid "Media usage tracking is setting up"
 msgstr "Ruošiamas medijos naudojimo stebėjimas"
 
-#: packages/admin/src/components/MediaLibrary.tsx:842
+#: packages/admin/src/components/MediaLibrary.tsx:858
 msgid "Media usage tracking needs attention"
 msgstr "Reikia patikrinti medijos naudojimo stebėjimą"
 
@@ -10296,7 +10297,7 @@ msgid "Moved an image"
 msgstr "Perkeltas paveikslėlis"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:636
+#: packages/admin/src/components/MediaLibrary.tsx:650
 msgid "Moved to {0}"
 msgstr "Perkelta į {0}"
 
@@ -10459,7 +10460,7 @@ msgstr ""
 msgid "New field"
 msgstr "Naujas laukas"
 
-#: packages/admin/src/components/MediaLibrary.tsx:817
+#: packages/admin/src/components/MediaLibrary.tsx:833
 msgid "New folder"
 msgstr "Naujas aplankas"
 
@@ -10580,7 +10581,7 @@ msgstr "Nerasta: {label}."
 msgid "No 404 errors recorded yet."
 msgstr "404 klaidų dar neužfiksuota."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "No alt text"
 msgstr "Nėra alternatyviojo teksto"
 
@@ -10812,8 +10813,8 @@ msgstr "Atitinkančių autorių profilių nėra."
 msgid "No matching content found."
 msgstr "Atitinkančio turinio nerasta."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1037
-#: packages/admin/src/components/MediaLibrary.tsx:1081
+#: packages/admin/src/components/MediaLibrary.tsx:1054
+#: packages/admin/src/components/MediaLibrary.tsx:1098
 msgid "No matching media"
 msgstr "Atitinkančių medijos failų nėra"
 
@@ -10834,11 +10835,11 @@ msgstr "Atitinkančių laiko juostų nėra"
 msgid "No maximum"
 msgstr "Viršutinės ribos nėra"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1104
+#: packages/admin/src/components/MediaLibrary.tsx:1121
 msgid "No media available from this provider."
 msgstr "Šis teikėjas neturi medijos failų."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1103
+#: packages/admin/src/components/MediaLibrary.tsx:1120
 #: packages/admin/src/components/MediaPickerModal.tsx:1469
 msgid "No media found"
 msgstr "Medijos failų nerasta"
@@ -11190,8 +11191,8 @@ msgstr "Atverti „{0}“ naujame skirtuke"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
-#: packages/admin/src/components/MediaLibrary.tsx:1379
-#: packages/admin/src/components/MediaLibrary.tsx:1448
+#: packages/admin/src/components/MediaLibrary.tsx:1396
+#: packages/admin/src/components/MediaLibrary.tsx:1465
 msgid "Open folder {0}"
 msgstr "Atverti aplanką „{0}“"
 
@@ -11220,7 +11221,7 @@ msgstr "Atverti naujame skirtuke"
 msgid "Open read-only"
 msgstr "Atverti tik skaityti"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "Open setup"
 msgstr "Atverti sąranką"
 
@@ -11943,7 +11944,7 @@ msgstr "Paspauskite tarpo klavišą paveikslėliui paimti, rodyklių klavišais 
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:37
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:42
 #: packages/admin/src/components/MediaDetailPanel.tsx:1678
-#: packages/admin/src/components/MediaLibrary.tsx:1169
+#: packages/admin/src/components/MediaLibrary.tsx:1186
 msgid "Preview"
 msgstr "Peržiūra"
 
@@ -12087,11 +12088,6 @@ msgstr "Skelbti dabar?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Skelbti turinį, atšaukti paskelbimą, suplanuoti skelbimą ir atšaukti suplanuotą skelbimą"
 
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
-msgid "visualEditing.published"
-msgstr "Paskelbta"
-
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12103,6 +12099,11 @@ msgstr "Paskelbta"
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1993
 msgid "Published"
+msgstr "Paskelbta"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:91
+msgid "visualEditing.published"
 msgstr "Paskelbta"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -13055,8 +13056,8 @@ msgstr "Nebenaudojama"
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
 #: packages/admin/src/components/MediaDetailPanel.tsx:1558
-#: packages/admin/src/components/MediaLibrary.tsx:982
-#: packages/admin/src/components/MediaLibrary.tsx:1494
+#: packages/admin/src/components/MediaLibrary.tsx:998
+#: packages/admin/src/components/MediaLibrary.tsx:1511
 #: packages/admin/src/components/MediaPickerModal.tsx:1277
 #: packages/admin/src/components/MediaPickerModal.tsx:1374
 #: packages/admin/src/components/MediaPickerModal.tsx:1399
@@ -13614,7 +13615,7 @@ msgstr "Ieškoti blokų tipų"
 msgid "Search blocks"
 msgstr "Ieškoti blokų"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search by filename..."
 msgstr "Ieškoti pagal failo pavadinimą..."
@@ -13692,7 +13693,7 @@ msgstr "Ieškokite IANA laiko juostos (pvz., Europe/Vilnius)"
 msgid "Search form"
 msgstr "Paieškos forma"
 
-#: packages/admin/src/components/MediaLibrary.tsx:928
+#: packages/admin/src/components/MediaLibrary.tsx:944
 #: packages/admin/src/components/MediaPickerModal.tsx:1327
 msgid "Search media"
 msgstr "Ieškoti medijos failų"
@@ -13769,7 +13770,7 @@ msgstr "Ieškoti naudotojų"
 msgid "Search will be turned off for some collections"
 msgstr "Kai kuriose kolekcijose paieška bus išjungta"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search..."
 msgstr "Ieškoti..."
@@ -14219,7 +14220,7 @@ msgstr "Paversti juodraščiu"
 msgid "Set up an email provider in Email settings to email users."
 msgstr "Kad galėtumėte siųsti laiškus naudotojams, el. pašto nustatymuose pasirinkite paslaugos teikėją."
 
-#: packages/admin/src/components/MediaLibrary.tsx:840
+#: packages/admin/src/components/MediaLibrary.tsx:856
 msgid "Set up media usage tracking"
 msgstr "Nustatyti medijos failų naudojimo stebėjimą"
 
@@ -14560,12 +14561,12 @@ msgstr "Svetainės žemėlapiuose ir absoliučiuosiuose paieškos bei socialini�
 msgid "Sites on Cloudflare D1 can additionally restore the database to any minute within the last 30 days using D1 Time Travel — always on, no setup required."
 msgstr "„Cloudflare D1“ naudojančių svetainių duomenų bazę taip pat galima atkurti minutės tikslumu pasirinkus bet kurį pastarųjų 30 dienų laiką. Funkcija „D1 Time Travel“ visada įjungta ir jos konfigūruoti nereikia."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1176
+#: packages/admin/src/components/MediaLibrary.tsx:1193
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:280
 msgid "Size"
 msgstr "Dydis"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1475
+#: packages/admin/src/components/MediaLibrary.tsx:1492
 msgid "Size is not applicable to folders"
 msgstr "Aplankų dydis nenurodomas"
 
@@ -15310,7 +15311,7 @@ msgstr "Toliau nurodyta, kaip eksportuotas paketas ir šis importas keičia turi
 msgid "The file is not a valid EmDash site package."
 msgstr "Failas nėra tinkamas „EmDash“ svetainės paketas."
 
-#: packages/admin/src/components/MediaLibrary.tsx:646
+#: packages/admin/src/components/MediaLibrary.tsx:660
 msgid "The file or folder no longer exists."
 msgstr "Šio failo arba aplanko nebėra."
 
@@ -15912,7 +15913,7 @@ msgstr "Nepavyko nuskaityti šio failo kaip „EmDash“ svetainės paketo."
 msgid "This file is not an EmDash site package: it must start with manifest.json."
 msgstr "Tai nėra „EmDash“ svetainės paketas. Pirmasis failas turi būti manifest.json."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1052
+#: packages/admin/src/components/MediaLibrary.tsx:1069
 msgid "This folder is empty"
 msgstr "Aplankas tuščias"
 
@@ -16387,7 +16388,7 @@ msgstr "Šiukšlinės puslapiai"
 msgid "True/false toggle"
 msgstr "Jungiklis „Taip / Ne“"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1041
+#: packages/admin/src/components/MediaLibrary.tsx:1058
 msgid "Try a broader media type or clear your filters."
 msgstr "Pasirinkite platesnį medijos tipą arba išvalykite filtrus."
 
@@ -16431,7 +16432,7 @@ msgstr "Bandyti dar kartą"
 msgid "Try again in a moment."
 msgstr "Po akimirkos bandykite dar kartą."
 
-#: packages/admin/src/components/MediaLibrary.tsx:653
+#: packages/admin/src/components/MediaLibrary.tsx:667
 msgid "Try again."
 msgstr "Bandykite dar kartą."
 
@@ -16443,12 +16444,12 @@ msgstr "Bandykite dar kartą. Jei klaida kartojasi, patikrinkite serverio žurna
 msgid "Try another code"
 msgstr "Bandyti kitą kodą"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1082
+#: packages/admin/src/components/MediaLibrary.tsx:1099
 #: packages/admin/src/components/MediaPickerModal.tsx:1472
 msgid "Try another filename or clear your search."
 msgstr "Įveskite kitą failo pavadinimą arba išvalykite paiešką."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1040
+#: packages/admin/src/components/MediaLibrary.tsx:1057
 msgid "Try another filename, or clear your search and filters."
 msgstr "Įveskite kitą failo pavadinimą arba išvalykite paiešką ir filtrus."
 
@@ -16517,7 +16518,7 @@ msgstr "Dviejuose įrašuose kartojasi reikšmė, kuri turi būti unikali"
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
 #: packages/admin/src/components/FieldEditor.tsx:1692
-#: packages/admin/src/components/MediaLibrary.tsx:1173
+#: packages/admin/src/components/MediaLibrary.tsx:1190
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
 msgid "Type"
@@ -16548,7 +16549,7 @@ msgstr "Įveskite filtruojamą tekstą"
 msgid "Type to search"
 msgstr "Įveskite paieškos tekstą"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1471
+#: packages/admin/src/components/MediaLibrary.tsx:1488
 msgid "Type: Folder"
 msgstr "Tipas: aplankas"
 
@@ -16836,7 +16837,7 @@ msgstr "Atnaujinama..."
 msgid "visualEditing.uploadImage"
 msgstr "Įkelti"
 
-#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:845
 msgid "Upload"
 msgstr "Įkelti"
 
@@ -16879,18 +16880,18 @@ msgstr "Nepavyko įkelti"
 msgid "Upload files"
 msgstr "Įkelti failus"
 
-#: packages/admin/src/components/MediaLibrary.tsx:747
-#: packages/admin/src/components/MediaLibrary.tsx:1057
-#: packages/admin/src/components/MediaLibrary.tsx:1072
-#: packages/admin/src/components/MediaLibrary.tsx:1096
+#: packages/admin/src/components/MediaLibrary.tsx:761
+#: packages/admin/src/components/MediaLibrary.tsx:1074
+#: packages/admin/src/components/MediaLibrary.tsx:1089
+#: packages/admin/src/components/MediaLibrary.tsx:1113
 msgid "Upload Files"
 msgstr "Įkelti failus"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1053
+#: packages/admin/src/components/MediaLibrary.tsx:1070
 msgid "Upload files here or move media here from Media Details."
 msgstr "Įkelkite failus čia arba perkelkite juos iš medijos failo informacijos lango."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1069
+#: packages/admin/src/components/MediaLibrary.tsx:1086
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "Įkelkite paveikslėlių, vaizdo įrašų ir dokumentų, kad pakartotinai naudojami failai būtų vienoje vietoje."
 
@@ -16898,7 +16899,7 @@ msgstr "Įkelkite paveikslėlių, vaizdo įrašų ir dokumentų, kad pakartotina
 msgid "Upload Media"
 msgstr "Įkelti medijos failus"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1093
+#: packages/admin/src/components/MediaLibrary.tsx:1110
 msgid "Upload media to keep reusable assets in one place."
 msgstr "Įkelkite medijos failus, kad galėtumėte juos rasti vienoje vietoje ir vėl panaudoti."
 
@@ -16915,7 +16916,7 @@ msgid "Upload site packages and check whether they can be imported. Admin includ
 msgstr "Įkelti svetainių paketus ir tikrinti, ar juos galima importuoti. Administratoriaus teisės apima ir šį leidimą. Pasirinkite jį, jei agentui norite suteikti siauresnę prieigą."
 
 #. placeholder {0}: activeProviderInfo?.name || t`Library`
-#: packages/admin/src/components/MediaLibrary.tsx:748
+#: packages/admin/src/components/MediaLibrary.tsx:762
 msgid "Upload to {0}"
 msgstr "Įkelti į {0}"
 
@@ -17270,7 +17271,7 @@ msgstr "Vertikalus"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:99
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
-#: packages/admin/src/components/MediaLibrary.tsx:947
+#: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
 #: packages/admin/src/components/PortableTextEditor.tsx:2568
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
@@ -17298,7 +17299,7 @@ msgstr "Peržiūrėti el. pašto paslaugos būseną ir siųsti bandomuosius lai�
 msgid "View live"
 msgstr "Peržiūrėti svetainėje"
 
-#: packages/admin/src/components/MediaLibrary.tsx:893
+#: packages/admin/src/components/MediaLibrary.tsx:909
 #: packages/admin/src/components/MediaPickerModal.tsx:1285
 msgid "View mode"
 msgstr "Peržiūros veiksena"
@@ -17307,7 +17308,7 @@ msgstr "Peržiūros veiksena"
 msgid "View published"
 msgstr "Peržiūrėti paskelbtą versiją"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "View setup"
 msgstr "Peržiūrėti sąranką"
 
@@ -17773,7 +17774,7 @@ msgstr "Savo rolės pakeisti negalite"
 msgid "You do not have permission to edit this asset."
 msgstr "Neturite leidimo redaguoti šio ištekliaus."
 
-#: packages/admin/src/components/MediaLibrary.tsx:651
+#: packages/admin/src/components/MediaLibrary.tsx:665
 msgid "You don’t have permission to move this file."
 msgstr "Neturite leidimo perkelti šio failo."
 
@@ -17965,8 +17966,8 @@ msgstr "Nepavyko išsaugoti naujausių pakeitimų"
 msgid "Your LinkedIn profile username"
 msgstr "Jūsų „LinkedIn“ profilio naudotojo vardas"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1068
-#: packages/admin/src/components/MediaLibrary.tsx:1092
+#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1109
 msgid "Your media library is empty"
 msgstr "Medijos biblioteka tuščia"
 
