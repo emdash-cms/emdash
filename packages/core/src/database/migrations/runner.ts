@@ -138,7 +138,7 @@ export {
 	MigrationRowLimitError,
 };
 
-const MIGRATIONS: Readonly<Record<MigrationName, Migration>> = Object.freeze({
+const MIGRATIONS = Object.freeze({
 	"001_initial": { up: m001Up, down: m001Down },
 	"002_media_status": { up: m002Up, down: m002Down },
 	"003_schema_registry": { up: m003Up, down: m003Down },
@@ -239,7 +239,7 @@ const MIGRATIONS: Readonly<Record<MigrationName, Migration>> = Object.freeze({
 	"099_editorial_comments": { up: m099Up, down: m099Down },
 	"100_options_prefix_index": { up: m100Up, down: m100Down },
 	"101_verify_setup_owner_email": { up: m101Up, down: m101Down },
-});
+} satisfies Record<MigrationName, Migration>);
 
 /**
  * Migration provider that uses statically imported migrations.

@@ -70,12 +70,12 @@ EmDash is an Astro-native CMS that deploys to Cloudflare Workers or Node.js. The
 
 Key files:
 
-| File                                              | Purpose                                               |
-| ------------------------------------------------- | ----------------------------------------------------- |
-| `packages/core/src/emdash-runtime.ts`             | Central runtime; orchestrates DB, plugins, storage    |
-| `packages/core/src/schema/registry.ts`            | Manages `ec_*` table creation/modification            |
-| `packages/core/src/database/migrations/runner.ts` | StaticMigrationProvider; register new migrations here |
-| `packages/core/src/plugins/manager.ts`            | Loads and orchestrates plugins                        |
+| File                                              | Purpose                                                                                        |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `packages/core/src/emdash-runtime.ts`             | Central runtime; orchestrates DB, plugins, storage                                             |
+| `packages/core/src/schema/registry.ts`            | Manages `ec_*` table creation/modification                                                     |
+| `packages/core/src/database/migrations/runner.ts` | StaticMigrationProvider; import and register new migrations here (add the name to `status.ts`) |
+| `packages/core/src/plugins/manager.ts`            | Loads and orchestrates plugins                                                                 |
 
 # Code Patterns
 
@@ -172,7 +172,7 @@ Migrations live in `packages/core/src/database/migrations/`.
 - **System tables:** Kysely schema builder.
 - **Dynamic content tables (`ec_*`):** `sql` tagged templates with `sql.ref()` for identifiers.
 - **Column types:** SQLite -- `text`, `integer`, `real`, `blob`. Booleans are `integer` defaulting to 0. Timestamps are `text`; a default uses `currentTimestamp(db)` from `database/dialect-helpers.ts`, which emits the SQLite or PostgreSQL expression. IDs are `text` primary keys (ULIDs from `ulidx`).
-- **Registration:** Migrations are statically imported in `runner.ts` and added to `StaticMigrationProvider`. Not auto-discovered (Workers bundler compatibility). When adding: create the file, add a static import in `runner.ts`, add it to `getMigrations()`.
+- **Registration:** Migrations are statically imported in `runner.ts` and registered in `MIGRATIONS`, with matching ordered names in `REGISTERED_MIGRATION_NAMES` in `status.ts`. Not auto-discovered (Workers bundler compatibility). When adding: create the file, add a static `{ up, down }` import and `MIGRATIONS` entry in `runner.ts`, and append the migration name to `REGISTERED_MIGRATION_NAMES` in `status.ts`.
 - **Multi-table migrations:** When altering all content tables, query `_emdash_collections` and loop. See `013_scheduled_publishing.ts`.
 
 Published migrations are immutable. Never edit or reorder one that has shipped; add the next monotonically increasing, zero-padded migration as a correction. Write `up` so it can restart after any completed statement, especially on D1 where a lost response can leave an ambiguous outcome.

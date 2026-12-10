@@ -3,7 +3,7 @@ import { type Kysely, sql } from "kysely";
 import { migrationLockHeldMessage } from "../migration-lock.js";
 import type { Database } from "../types.js";
 
-/** Ordered names of every statically registered migration. */
+/** Registered migration names in execution order. Must match the `MIGRATIONS` map in `runner.ts`. */
 const REGISTERED_MIGRATION_NAMES = [
 	"001_initial",
 	"002_media_status",
@@ -191,7 +191,6 @@ export class MigrationRowLimitError extends Error {
 	}
 }
 
-/** Custom migration table name */
 export const MIGRATION_TABLE = "_emdash_migrations";
 
 export interface MigrationOptions {

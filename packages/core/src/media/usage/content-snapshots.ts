@@ -138,7 +138,6 @@ export async function loadContentMediaUsageSnapshotsBatch(
 			continue;
 		}
 		try {
-			// oxlint-disable-next-line no-await-in-loop -- preserves deterministic snapshot order
 			prepared.set(contentId, {
 				result: await prepareContentMediaUsageSnapshots(
 					row,
