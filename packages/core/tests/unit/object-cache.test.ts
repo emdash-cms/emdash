@@ -179,6 +179,32 @@ describe("cachedQuery", () => {
 		expect(load).toHaveBeenCalledTimes(2);
 	});
 
+	it.each([false, true])(
+		"isolates draft-mode query results from a shared cache (warm: %s)",
+		async (warm) => {
+			const publicLoad = vi.fn(async () => ({ title: "Published" }));
+			const draftLoad = vi.fn(async () => ({ title: "Draft with code block" }));
+			const query = { namespace: "site:posts", key: "post-summary" };
+			if (warm) {
+				await cachedQuery({ ...query, load: publicLoad });
+				await flush();
+			}
+
+			const draft = await runWithContext({ editMode: false, draftMode: true }, () =>
+				cachedQuery({ ...query, load: draftLoad }),
+			);
+			await flush();
+			const publicResult = await runWithContext({ editMode: false }, () =>
+				cachedQuery({ ...query, load: publicLoad }),
+			);
+
+			expect(draft).toEqual({ title: "Draft with code block" });
+			expect(publicResult).toEqual({ title: "Published" });
+			expect(draftLoad).toHaveBeenCalledTimes(1);
+			expect(publicLoad).toHaveBeenCalledTimes(1);
+		},
+	);
+
 	it("bypasses the cache for preview requests", async () => {
 		const load = vi.fn(() => Promise.resolve({ n: 1 }));
 		await runWithContext(

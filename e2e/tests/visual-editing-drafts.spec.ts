@@ -57,9 +57,6 @@ test("View Live keeps a saved code block when editing is disabled or reloaded", 
 		await expect(page.locator("#emdash-toolbar")).toHaveAttribute("data-edit-mode", "false");
 		await expect(page).toHaveURL(new RegExp(`/posts/${slug}\\?_edit=1$`));
 		await expect(page.locator("#emdash-tb-status")).toHaveText("Draft");
-		if (process.env.EMDASH_PREVIEW_SCREENSHOT) {
-			await page.screenshot({ path: process.env.EMDASH_PREVIEW_SCREENSHOT, fullPage: true });
-		}
 		await expect(page.locator("pre")).toContainText("Draft code stays visible");
 		await page.reload();
 		await expect(page.locator("pre")).toContainText("Draft code stays visible");

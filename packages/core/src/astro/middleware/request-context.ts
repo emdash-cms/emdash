@@ -402,7 +402,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		});
 	}
 
-	// Editor without preview/edit-mode signals.
+	// Editor without an edit cookie, `_edit` param, or preview token.
 	if (isEditor) {
 		if (toolbarMode === false) {
 			return next();
@@ -412,13 +412,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		// byte-identical to the anonymous variant (plus the same bootstrap
 		// script), so shared caches serve one entry for everyone. The bootstrap
 		// pill is the editor's entry point into the fresh `_edit` render.
-		if (toolbarMode === "client" && !hasEditParam) {
+		if (toolbarMode === "client") {
 			return injectBootstrap(await next());
 		}
 
-		// Server mode, or an `_edit` request in client mode: inject the full
-		// toolbar (response becomes `private, no-store` and route-cache
-		// opted out).
+		// Server mode: inject the full toolbar (response becomes
+		// `private, no-store` and route-cache opted out).
 		const response = await next();
 		return injectToolbar(
 			response,
