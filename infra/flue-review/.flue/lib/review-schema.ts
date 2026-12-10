@@ -106,16 +106,10 @@ export const securityReviewResultSchema = v.object({
 					v.picklist(["LEFT", "RIGHT"]),
 					v.description("RIGHT for added or changed lines, LEFT for deleted lines."),
 				),
-				change: v.pipe(
-					v.picklist(["introduced", "reopened", "exposed"]),
-					v.description(
-						"introduced: new or changed code is the defect. reopened: the change removes, weakens, moves or bypasses a control. exposed: the change makes older weak code reachable by a less-trusted principal.",
-					),
-				),
-				existing: v.pipe(
+				exploitableAtBase: v.pipe(
 					v.boolean(),
 					v.description(
-						"true when the same weakness can be exploited at the base commit, before this change; false when this change creates it.",
+						"true when an attacker could exploit this weakness at the base commit, before this change; false when this change creates it. When true, path, line and body describe the code at the base.",
 					),
 				),
 				level: v.picklist(["critical", "high", "medium", "low"]),

@@ -41,19 +41,12 @@ If one reviewer fails, the review from the other is posted with a note that a re
 
 ## Security reviewer
 
-On a full review with the AI Gateway, a third reviewer runs the `security-review` skill (`.flue/skills/security-review/SKILL.md`) in its own session, beside the panel. The skill adapts the diff review of [Cloudflare's security-audit skill](https://github.com/cloudflare/security-audit-skill) (`skills/security-audit/diff-review/instructions.md`, as of `b76cf16`) to this bot's `code` tool and review schema, and holds EmDash's threat model. It looks only for security defects, and it labels each one with what the change did:
+On a full review with the AI Gateway, a third reviewer runs the `security-review` skill (`.flue/skills/security-review/SKILL.md`) in its own session, beside the panel. The skill adapts the diff review of [Cloudflare's security-audit skill](https://github.com/cloudflare/security-audit-skill) (`skills/security-audit/diff-review/instructions.md`, as of `b76cf16`) to this bot's `code` tool and review schema, and holds EmDash's threat model. It looks only for security defects that the change creates, reopens, exposes or makes worse, and it says of each one whether the weakness can already be exploited at the base commit. Trusted code sorts the findings before the merge:
 
-- `introduced`: the new or changed code is the defect.
-- `reopened`: the change removes or weakens a control that still guards something reachable.
-- `exposed`: the change makes older weak code reachable by a less-trusted party.
+- **Posted:** a finding that isn't exploitable at the base, so only the pull request creates it. Each is `needs_fixing`, and any one makes the verdict `request_changes`, whatever its rating.
+- **Sent to emdash-red:** a finding that is exploitable at the base. It describes a weakness already in released code, so posting it on a public pull request could disclose it. The reviewer writes it about the base, and the maintainers' private audit service files it for triage and announces it in their private channel, over the `SECURITY_FINDINGS` service binding.
 
-The reviewer also says whether the weakness can already be exploited at the base commit. A `reopened` or `exposed` finding describes a weakness that is already in released code, so posting it on a public pull request could disclose it. So could an `introduced` finding the reviewer says is exploitable at the base, or one anchored on code the pull request didn't touch, which is most likely mislabelled. Trusted code sorts the findings before the merge:
-
-- **Posted:** a finding anchored on lines the pull request adds, changes or deletes, if it is new (`introduced` and not exploitable at the base) or rated low.
-- **Sent to emdash-red:** any other finding rated medium or higher. The maintainers' private audit service files it for triage and announces it in their private channel, over the `SECURITY_FINDINGS` service binding.
-- **Logs only:** any other finding rated low.
-
-The reviewer's own summary is never posted, because it may describe any of them. Every finding, the summary and the outcome of the report to emdash-red go to the Worker's logs as the `security review result` event. A failed report, or one with no answer within 15 seconds, doesn't hold up or fail the review. Each posted finding is `needs_fixing`. Any posted new finding, whatever its rating, makes the verdict `request_changes`. The merged summary calls this reviewer "the security reviewer", and only the footer names its model.
+The reviewer's own summary is never posted, because it may describe any of them. Every finding, the summary and the outcome of the report to emdash-red go to the Worker's logs as the `security review result` event. A failed report, or one with no answer within 15 seconds, doesn't hold up or fail the review. The merged summary calls this reviewer "the security reviewer", and only the footer names its model.
 
 A failed security reviewer is listed as unavailable in the footer, like any other reviewer. It can't complete a review on its own: the run fails when no panel reviewer completes. Automatic follow-up reviews scoped to the latest changes don't run it.
 

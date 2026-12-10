@@ -1,40 +1,25 @@
 // The security reviewer's result, sorted into what may be posted publicly and
 // what may not.
 //
-// A finding the change `reopened` or `exposed` describes a weakness already in
-// the code, so posting it on a public pull request could disclose it, and so
-// could a finding labelled `introduced` that the reviewer says can already be
-// exploited at the base, or that points at code the change didn't touch. Only
-// findings on lines the change adds, modifies or deletes are posted: every new
-// one, which requests changes, and a low-rated older one. The rest go to
-// emdash-red for private triage when rated medium or higher, and otherwise only
-// to the logs, with the reviewer's own summary, which may describe any of them.
+// The reviewer says of each finding whether the weakness can already be
+// exploited at the pull request's base. One that can't exists only in the pull
+// request, so it is posted and requests changes. One that can is in released
+// code, so posting it could disclose it: it goes to emdash-red for private
+// triage, written about the base. The reviewer's own summary may describe any
+// finding, so it goes only to the logs.
 
 import type { ReviewResult, SecurityReviewResult } from "./review-schema.js";
-import type { ChangedLines } from "./review-scope.js";
 
 type SecurityFinding = SecurityReviewResult["findings"][number];
 
-/** The pull request's changed lines: RIGHT anchors number the head, LEFT anchors the base. */
-export interface ChangedSides {
-	readonly right: ChangedLines;
-	readonly left: ChangedLines;
-}
-
 export interface PublishableSecurityReview {
 	readonly review: ReviewResult;
-	/** For emdash-red: not publishable, rated medium or higher. */
+	/** For emdash-red: exploitable at the base. */
 	readonly report: readonly SecurityFinding[];
-	/** For the logs only: not publishable, rated low. */
-	readonly withheld: readonly SecurityFinding[];
-}
-
-function isNew(finding: SecurityFinding): boolean {
-	return finding.change === "introduced" && !finding.existing;
 }
 
 function verdict(findings: readonly SecurityFinding[]): ReviewResult["verdict"] {
-	return findings.some(isNew) ? "request_changes" : findings.length > 0 ? "comment" : "approve";
+	return findings.length > 0 ? "request_changes" : "approve";
 }
 
 function asReviewFinding(
@@ -51,31 +36,8 @@ function asReviewFinding(
 	};
 }
 
-function onChangedLine(finding: SecurityFinding, changed: ChangedSides): boolean {
-	const lines = (finding.side === "LEFT" ? changed.left : changed.right).get(finding.path);
-	if (!lines) return false;
-	for (let line = finding.startLine ?? finding.line; line <= finding.line; line++) {
-		if (lines.has(line)) return true;
-	}
-	return false;
-}
-
-function publishable(finding: SecurityFinding, changed: ChangedSides): boolean {
-	return (isNew(finding) || finding.level === "low") && onChangedLine(finding, changed);
-}
-
-export function publishableSecurityReview(
-	result: SecurityReviewResult,
-	changed: ChangedSides,
-): PublishableSecurityReview {
-	const published: SecurityFinding[] = [];
-	const report: SecurityFinding[] = [];
-	const withheld: SecurityFinding[] = [];
-	for (const finding of result.findings) {
-		if (publishable(finding, changed)) published.push(finding);
-		else if (finding.level !== "low") report.push(finding);
-		else withheld.push(finding);
-	}
+export function publishableSecurityReview(result: SecurityReviewResult): PublishableSecurityReview {
+	const published = result.findings.filter((finding) => !finding.exploitableAtBase);
 	return {
 		review: {
 			verdict: verdict(published),
@@ -85,8 +47,7 @@ export function publishableSecurityReview(
 					: `The security review found ${published.length} security defect${published.length === 1 ? "" : "s"} in this change.`,
 			findings: published.map((finding) => asReviewFinding(finding, finding.body)),
 		},
-		report,
-		withheld,
+		report: result.findings.filter((finding) => finding.exploitableAtBase),
 	};
 }
 
@@ -110,7 +71,7 @@ export interface SecurityFindingsReport {
 	readonly model: string;
 	readonly findings: readonly Pick<
 		SecurityFinding,
-		"path" | "line" | "change" | "level" | "confidence" | "body"
+		"path" | "line" | "level" | "confidence" | "body"
 	>[];
 }
 
@@ -144,10 +105,9 @@ export async function reportSecurityFindings(
 			headSha: revision.headSha,
 			baseSha: revision.baseSha,
 			model,
-			findings: findings.map(({ path, line, change, level, confidence, body }) => ({
+			findings: findings.map(({ path, line, level, confidence, body }) => ({
 				path,
 				line,
-				change,
 				level,
 				confidence,
 				body,
@@ -175,7 +135,7 @@ export function evaluationSecurityReview(result: SecurityReviewResult): ReviewRe
 		findings: result.findings.map((finding) =>
 			asReviewFinding(
 				finding,
-				`change \`${finding.change}\`, ${finding.existing ? "exploitable at base" : "new"}, severity \`${finding.level}\`, confidence \`${finding.confidence}\`\n\n${finding.body}`,
+				`${finding.exploitableAtBase ? "exploitable at base" : "new"}, severity \`${finding.level}\`, confidence \`${finding.confidence}\`\n\n${finding.body}`,
 			),
 		),
 	};

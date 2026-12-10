@@ -403,9 +403,9 @@ Keep each result below the tool's output limit. Batch bounded reads and searches
 
 Report a defect only if the change does at least one of these, and an attacker from the threat model gains something they must not have:
 
-- `introduced`: new or changed code is the defect.
-- `reopened`: the change removes, weakens, moves or bypasses a control, and the protected operation is still reachable. Controls include validation, authentication, authorization, ownership checks, token scope checks, CSRF checks, escaping and sanitizing, bounds and size checks, rate limits, locks, signature checks, and error handling that fails closed.
-- `exposed`: the change makes older weak code reachable by a less-trusted principal, or sends attacker-controlled data to it.
+- New or changed code is the defect.
+- The change removes, weakens, moves or bypasses a control, and the protected operation is still reachable. Controls include validation, authentication, authorization, ownership checks, token scope checks, CSRF checks, escaping and sanitizing, bounds and size checks, rate limits, locks, signature checks, and error handling that fails closed.
+- The change makes older weak code reachable by a less-trusted principal, or sends attacker-controlled data to it.
 
 Rules:
 
@@ -533,7 +533,7 @@ Confidence `high`: you read every step of the path at head. `medium`: one step i
 
 Return the result schema.
 
-- `findings`: one entry per finding that survives step 4. Anchor it at head: `path` repo-relative (not prefixed with `/repo/`), `line` (plus `startLine` for a range), and `side` `RIGHT`, or `LEFT` only to anchor on a removed line. A finding in code the diff does not change is still anchored where the missing or wrong control is. Set `change` (`introduced`, `reopened` or `exposed`, from "What to report"). Set `existing` to `true` when an attacker could exploit the same weakness at the base commit, before this change, and `false` only when this change creates it: check the removed lines and the base code the diff shows, and when moved or refactored code carries an older flaw, it is `true`. Set `level` and `confidence` (from "Severity and confidence"). The `body` is markdown in this form, under 6000 characters:
+- `findings`: one entry per finding that survives step 4. Anchor it at head: `path` repo-relative (not prefixed with `/repo/`), `line` (plus `startLine` for a range), and `side` `RIGHT`, or `LEFT` only to anchor on a removed line. A finding in code the diff does not change is still anchored where the missing or wrong control is. Set `exploitableAtBase` to `true` when an attacker could exploit the same weakness at the base commit, before this change, and `false` only when this change creates it: check the removed lines and the base code the diff shows. Moved or refactored code that carries an older flaw is `true`, and so is a weakness the change makes worse but did not create. A `true` finding goes to the maintainers' private triage instead of the pull request, as a report on the base: give `path` and `line` as they are at the base commit (the diff gives the base line numbers), write the body about the code at the base, and say what the change does only where it makes the weakness worse. Set `level` and `confidence` (from "Severity and confidence"). The `body` is markdown in this form, under 6000 characters:
 
   ```
   **<one-line title>**
@@ -541,7 +541,7 @@ Return the result schema.
   Severity `<critical|high|medium|low>`, confidence `<high|medium|low>`.
 
   - **Attacker:** who, and the input they control.
-  - **Path:** from that input to the operation, with file and line at head; name any inferred step.
+  - **Path:** from that input to the operation, with file and line at head (at the base when `exploitableAtBase` is `true`); name any inferred step.
   - **Missing control:** the control that is missing or wrong, and the sibling or earlier code that has it.
   - **Impact:** what the attacker gains, and on which targets (Workers, Node.js, dialects) when that matters.
   - **Fix:** the change that closes it.

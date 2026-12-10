@@ -67,8 +67,6 @@ import {
 	type ReviewResult,
 } from "../lib/review-schema.js";
 import {
-	changedLines,
-	deletedLines,
 	followUpMaxLines,
 	followUpScope,
 	maxSuggestions,
@@ -617,14 +615,7 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 									model,
 									signal: attemptSignal,
 								});
-								const {
-									review: publishable,
-									report,
-									withheld,
-								} = publishableSecurityReview(security, {
-									right: changedLines(diff),
-									left: deletedLines(diff),
-								});
+								const { review: publishable, report } = publishableSecurityReview(security);
 								const reported = await reportSecurityFindings(
 									securityFindingsService(env.SECURITY_FINDINGS),
 									env.REVIEW_EVAL === "1",
@@ -641,7 +632,6 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 									publishedCount: publishable.findings.length,
 									reportedCount: report.length,
 									reported,
-									withheldCount: withheld.length,
 								});
 								return { data: publishable, usage };
 							},
