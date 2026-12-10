@@ -10941,7 +10941,7 @@ msgid "No results for \"{debouncedQuery}\". Try a different search term."
 msgstr "Brak wyników dla „{debouncedQuery}”. Spróbuj innego zapytania."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:490
-#: packages/admin/src/components/Settings.tsx:179
+#: packages/admin/src/components/Settings.tsx:183
 msgid "No results found"
 msgstr "Nie znaleziono wyników"
 
@@ -13582,8 +13582,8 @@ msgid "SCSS"
 msgstr "SCSS"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:108
-#: packages/admin/src/components/Settings.tsx:178
-#: packages/admin/src/components/Settings.tsx:178
+#: packages/admin/src/components/Settings.tsx:182
+#: packages/admin/src/components/Settings.tsx:182
 #: packages/admin/src/components/Widgets.tsx:167
 msgid "Search"
 msgstr "Szukaj"
@@ -13884,7 +13884,7 @@ msgid "See where this file is used."
 msgstr "Zobacz, gdzie ten plik jest używany."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:905
-#: packages/admin/src/components/Settings.tsx:172
+#: packages/admin/src/components/Settings.tsx:174
 msgid "Select"
 msgstr "Wybierz"
 
