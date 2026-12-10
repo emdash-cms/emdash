@@ -1063,7 +1063,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 					? { ...parent, db: anonScoped.db, deferredTasks }
 					: { editMode: false, db: anonScoped.db, metrics, deferredTasks };
 				// Eagerly warm site-global layout data (menus, widget areas,
-				// taxonomy terms, settings) concurrently so the layout's
+				// taxonomy definitions, settings) concurrently so the layout's
 				// per-component reads overlap into ~one wall-clock round trip and
 				// hit a warm cache instead of serializing. Four guards:
 				//  - request-scoped (remote) backend only -- this branch implies it;
