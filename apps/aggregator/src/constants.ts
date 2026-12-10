@@ -31,4 +31,4 @@ export const WANTED_COLLECTIONS = [
 export const PLC_DIRECTORY_URL = "https://plc.directory";
 
 /** DNS-over-HTTPS endpoint for resolving handles through `_atproto` TXT records. */
-export const HANDLE_DOH_URL = "https://mozilla.cloudflare-dns.com/dns-query";
+export const HANDLE_DOH_URL = "https://cloudflare-dns.com/dns-query";
