@@ -1184,6 +1184,8 @@ export async function handleContentAuthors(
 
 /** Options for resolving the target of a write. */
 export interface ContentGetOptions {
+	/** Address the entry by its ID only, never by slug. */
+	exactId?: boolean;
 	/**
 	 * Fail with AMBIGUOUS_LOCALE when no locale is given and the identifier is a
 	 * slug that rows in more than one locale share.
@@ -1230,11 +1232,13 @@ export async function handleContentGet(
 ): Promise<ApiResult<ContentResponse>> {
 	try {
 		const repo = new ContentRepository(db);
-		const item = await repo.findByIdOrSlug(
-			collection,
-			id,
-			locale ? resolveConfiguredLocale(locale) : undefined,
-		);
+		const item = options.exactId
+			? await repo.findById(collection, id)
+			: await repo.findByIdOrSlug(
+					collection,
+					id,
+					locale ? resolveConfiguredLocale(locale) : undefined,
+				);
 
 		if (!item) {
 			return {
@@ -1692,6 +1696,8 @@ export async function handleContentUpdate(
 		references?: Record<string, string[]>;
 		publishedAt?: string | null;
 	},
+	/** Address the entry by its ID only, never by slug. */
+	options: { exactId?: boolean } = {},
 ): Promise<ApiResult<ContentResponse>> {
 	try {
 		const hasSeo = await collectionHasSeo(db, collection);
@@ -1715,7 +1721,9 @@ export async function handleContentUpdate(
 		const repo = new ContentRepository(db);
 
 		// Resolve slug → ID if needed
-		const resolvedId = (await resolveId(repo, collection, id, body.locale)) ?? id;
+		const resolvedId = options.exactId
+			? id
+			: ((await resolveId(repo, collection, id, body.locale)) ?? id);
 
 		if (body.data) {
 			const storagelessKeys = await storagelessDataKeys(db, collection, body.data);
@@ -2096,11 +2104,13 @@ export async function handleContentDelete(
 	db: Kysely<Database>,
 	collection: string,
 	id: string,
+	/** Address the entry by its ID only, never by slug. */
+	options: { exactId?: boolean } = {},
 ): Promise<ApiResult<{ deleted: true; id: string }>> {
 	try {
 		const result = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
-			const resolvedId = (await resolveId(repo, collection, id)) ?? id;
+			const resolvedId = options.exactId ? id : ((await resolveId(repo, collection, id)) ?? id);
 			const deleted = await repo.delete(collection, resolvedId);
 			if (deleted) {
 				await new EntryLockRepository(trx).releaseEntry(collection, resolvedId);

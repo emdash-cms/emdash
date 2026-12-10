@@ -74,8 +74,9 @@ after permanent deletion. Successful after-hooks run after the state change and 
 response has been sent. A plugin can reject save, publish, unpublish, schedule, or move-to-Trash from
 the corresponding before-hook.
 
-A slug-only save runs `content:beforeSave` with an empty `content` field patch in every collection.
-The hook does not receive the slug itself. Publication policies run through `content:beforePublish`.
+A slug-only REST or MCP save runs `content:beforeSave` with an empty `content` field patch in every
+collection. The hook does not receive the submitted slug itself. Publication policies run through
+`content:beforePublish`.
 
 A REST save or an MCP `content_update` that sets `status` to `draft` on a published or scheduled
 entry saves its other fields, then unpublishes the entry. It needs the Unpublish permission as well

@@ -323,14 +323,16 @@ export function BackupSettings() {
 										</div>
 									</div>
 									<div className="flex shrink-0 self-end items-center gap-2 sm:self-center">
-										<LinkButton
-											variant="outline"
-											size="sm"
-											href={backupArchiveUrl(archive.name)}
-											aria-label={t`Download ${archive.name}`}
-										>
-											<DownloadSimple className="h-4 w-4" />
-										</LinkButton>
+										{backupArchiveUrl(archive.name) && (
+											<LinkButton
+												variant="outline"
+												size="sm"
+												href={backupArchiveUrl(archive.name)}
+												aria-label={t`Download ${archive.name}`}
+											>
+												<DownloadSimple className="h-4 w-4" />
+											</LinkButton>
+										)}
 										<Button
 											type="button"
 											variant="outline"

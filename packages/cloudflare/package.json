@@ -105,7 +105,7 @@
     "test": "vitest run",
     "prepublishOnly": "node --run build",
     "check": "publint && attw --pack --ignore-rules=cjs-resolves-to-esm --ignore-rules=no-resolution",
-    "typecheck": "tsgo --noEmit"
+    "typecheck": "tsgo --noEmit && tsgo --noEmit -p tsconfig.core-runtime.json"
   },
   "dependencies": {
     "@cloudflare/ai-search-snippet": "^0.0.42",

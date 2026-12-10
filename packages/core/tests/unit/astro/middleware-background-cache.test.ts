@@ -42,7 +42,10 @@ vi.mock(
 	{ virtual: true },
 );
 
-vi.mock("virtual:emdash/build", () => ({ buildTime: undefined, devServer: true }), {
+vi.mock("virtual:emdash/build", () => ({ devServer: true }), {
+	virtual: true,
+});
+vi.mock("virtual:emdash/build-time", () => ({ buildTime: undefined }), {
 	virtual: true,
 });
 vi.mock(
@@ -103,7 +106,7 @@ function createContext(
 	return {
 		request,
 		url: new URL(request.url),
-		cookies: { get: vi.fn(() => undefined), set: vi.fn() },
+		cookies: { get: vi.fn(() => undefined), set: vi.fn(), headers: () => [] },
 		locals: {},
 		redirect: vi.fn(),
 		isPrerendered: options.isPrerendered ?? false,

@@ -1,7 +1,7 @@
 import { sql, type Kysely } from "kysely";
 
-import { getConfiguredOrigin, type SiteUrlConfig } from "../../api/public-url.js";
-import { resolveSiteOrigin } from "../../api/site-url.js";
+import type { SiteUrlConfig } from "../../api/site-origin.js";
+import { loadSiteOrigin } from "../../api/site-url.js";
 import { readStagedSlug } from "../../content/staged-slug.js";
 import { jsonTextValues } from "../../database/json-recordset.js";
 import type {
@@ -9,7 +9,6 @@ import type {
 	MediaUsageSourceInput,
 } from "../../database/repositories/media-usage.js";
 import { MediaRepository } from "../../database/repositories/media.js";
-import { OptionsRepository } from "../../database/repositories/options.js";
 import type { Database } from "../../database/types.js";
 import { validateIdentifier } from "../../database/validate.js";
 import {
@@ -27,7 +26,6 @@ import { CONTENT_SOURCE_SCHEMA_VERSION, type ExtractedMediaUsageOccurrence } fro
 
 export { CONTENT_SOURCE_SCHEMA_VERSION } from "./types.js";
 const CONTENT_COLLECTION_ID_RESULT = "__emdash_media_usage_collection_id";
-const SITE_ORIGIN_OPTION_NAMES = ["site:url", "emdash:site_url"] as const;
 
 async function resolveContentMediaUsageOrigin(db: Kysely<Database>): Promise<string | undefined> {
 	let config: SiteUrlConfig | undefined;
@@ -40,10 +38,7 @@ async function resolveContentMediaUsageOrigin(db: Kysely<Database>): Promise<str
 		// Core callers outside Astro do not have the virtual config module.
 	}
 
-	const configuredOrigin = getConfiguredOrigin(config);
-	if (configuredOrigin) return configuredOrigin;
-	const values = await new OptionsRepository(db).getMany([...SITE_ORIGIN_OPTION_NAMES]);
-	return resolveSiteOrigin(config, values.get("site:url"), values.get("emdash:site_url"));
+	return loadSiteOrigin(db, config);
 }
 
 const CONTENT_SYSTEM_COLUMNS = [

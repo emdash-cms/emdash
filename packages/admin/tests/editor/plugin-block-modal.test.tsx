@@ -209,7 +209,7 @@ describe("plugin block modal", () => {
 			"combobox",
 		],
 		["toggle", [{ type: "toggle", action_id: "enabled", label: "Enabled" }], "switch"],
-		["URL fallback", [], "textbox"],
+		["URL fallback", undefined, "textbox"],
 	] as const)(
 		"focuses the first %s when inserted from the slash menu",
 		async (_name, fields, role) => {
@@ -226,7 +226,7 @@ describe("plugin block modal", () => {
 							type: "test.focus",
 							pluginId: "test-blocks",
 							label: "Focus test",
-							fields: [...fields],
+							...(fields ? { fields: [...fields] } : {}),
 						},
 					]}
 				/>,

@@ -25,6 +25,7 @@ describeEachDialect("slug-only content updates", (dialect) => {
 	let handlers: EmDashHandlers;
 	let saveEvents: ContentHookEvent[];
 	let rejectSave: boolean;
+	let hookSlug: string | undefined;
 	let rejectPublish: boolean;
 	let publishCalls: number;
 	let publishedSlugs: unknown[];
@@ -38,6 +39,7 @@ describeEachDialect("slug-only content updates", (dialect) => {
 		});
 		saveEvents = [];
 		rejectSave = false;
+		hookSlug = undefined;
 		rejectPublish = false;
 		publishCalls = 0;
 		publishedSlugs = [];
@@ -51,6 +53,7 @@ describeEachDialect("slug-only content updates", (dialect) => {
 						"content:beforeSave": async (event) => {
 							saveEvents.push(event);
 							if (rejectSave) throw new ContentSaveRejectedError("Save refused");
+							if (hookSlug !== undefined) return { ...event.content, slug: hookSlug };
 						},
 						"content:beforePublish": async (event) => {
 							publishCalls++;
@@ -127,7 +130,8 @@ describeEachDialect("slug-only content updates", (dialect) => {
 		expect(JSON.parse(staged.revisions.at(-1)!.data)).toMatchObject({ _slug: "moved-post" });
 		expect(staged.redirects).toHaveLength(0);
 		expect(saveEvents).toHaveLength(1);
-		expect(saveEvents[0]).toMatchObject({ content: {}, id, isNew: false, locale: "en" });
+		expect(saveEvents[0]).toMatchObject({ id, isNew: false, locale: "en" });
+		expect(saveEvents[0]?.content).toEqual({});
 		expect(publishCalls).toBe(0);
 
 		const publishedResult = await runtime.handleContentPublish("post", id);
@@ -140,6 +144,38 @@ describeEachDialect("slug-only content updates", (dialect) => {
 			source: "/posts/live-post",
 			destination: "/posts/moved-post",
 		});
+	});
+
+	it("preserves the internal save-hook bypass while staging a slug-only save", async () => {
+		const id = await published();
+		saveEvents = [];
+		rejectSave = true;
+
+		const result = await runtime.handleContentUpdate(
+			"post",
+			id,
+			{ slug: "internal-draft" },
+			{ skipSaveHooks: true },
+		);
+
+		expect(result.success).toBe(true);
+		expect(saveEvents).toHaveLength(0);
+		const current = await state("post", id);
+		expect(current.item?.slug).toBe("live-post");
+		expect(JSON.parse(current.revisions.at(-1)!.data)).toMatchObject({ _slug: "internal-draft" });
+		expect(current.redirects).toHaveLength(0);
+	});
+
+	it("stages a slug returned by a save hook instead of moving the live URL", async () => {
+		const id = await published();
+		hookSlug = "hook-draft";
+
+		expect((await put("post", id, { slug: "requested-draft" })).status).toBe(200);
+
+		const current = await state("post", id);
+		expect(current.item?.slug).toBe("live-post");
+		expect(JSON.parse(current.revisions.at(-1)!.data)).toMatchObject({ _slug: "hook-draft" });
+		expect(current.redirects).toHaveLength(0);
 	});
 
 	it("does not write a slug or revision when beforeSave rejects", async () => {
@@ -193,7 +229,8 @@ describeEachDialect("slug-only content updates", (dialect) => {
 		const response = await put("plain_posts", id, { slug: "plain-moved" });
 		expect(response.status).toBe(200);
 		expect(saveEvents).toHaveLength(1);
-		expect(saveEvents[0]).toMatchObject({ collection: "plain_posts", content: {}, id });
+		expect(saveEvents[0]).toMatchObject({ collection: "plain_posts", id });
+		expect(saveEvents[0]?.content).toEqual({});
 		const current = await state("plain_posts", id);
 		expect(current.item).toMatchObject({ slug: "plain-moved", draftRevisionId: null });
 		expect(current.redirects).toHaveLength(1);

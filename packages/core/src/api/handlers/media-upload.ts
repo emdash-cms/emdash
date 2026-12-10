@@ -15,6 +15,7 @@ import { MediaRepository, type MediaItem } from "../../database/repositories/med
 import type { Database } from "../../database/types.js";
 import { enrichImageMetadata } from "../../media/enrich.js";
 import { matchesMimeAllowlist, normalizeMime, resolveUploadMimeType } from "../../media/mime.js";
+import { HookResultError } from "../../plugins/hook-contract.js";
 import type { Storage } from "../../storage/types.js";
 import { decodeBase64Bytes } from "../../utils/base64.js";
 import { computeContentHash } from "../../utils/hash.js";
@@ -191,7 +192,10 @@ export async function handleMediaUpload(
 			}
 			throw error;
 		}
-	} catch {
+	} catch (error) {
+		if (error instanceof HookResultError) {
+			return fail("VALIDATION_ERROR", "Invalid media:beforeUpload result");
+		}
 		return fail("UPLOAD_ERROR", "Upload failed");
 	}
 }

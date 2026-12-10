@@ -5,7 +5,8 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { API_BASE, apiFetch, parseApiResponse } from "./client.js";
+import { apiPath } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse } from "./client.js";
 
 // =============================================================================
 // Types
@@ -43,12 +44,12 @@ export interface EmailSettings {
 // =============================================================================
 
 export async function fetchEmailSettings(): Promise<EmailSettings> {
-	const res = await apiFetch(`${API_BASE}/settings/email`);
+	const res = await apiFetch(apiPath`${API_BASE_PATH}/settings/email`);
 	return parseApiResponse<EmailSettings>(res, i18n._(msg`Failed to fetch email settings`));
 }
 
 export async function sendTestEmail(to: string): Promise<{ success: boolean; message: string }> {
-	const res = await apiFetch(`${API_BASE}/settings/email`, {
+	const res = await apiFetch(apiPath`${API_BASE_PATH}/settings/email`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ to }),
@@ -80,7 +81,7 @@ export interface SaveEmailSettingsInput {
 export async function saveEmailSettings(
 	input: SaveEmailSettingsInput,
 ): Promise<{ success: boolean; message: string }> {
-	const res = await apiFetch(`${API_BASE}/settings/email`, {
+	const res = await apiFetch(apiPath`${API_BASE_PATH}/settings/email`, {
 		method: "PUT",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),

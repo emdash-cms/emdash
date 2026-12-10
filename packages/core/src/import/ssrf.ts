@@ -11,6 +11,7 @@
 export {
 	cloudflareDohResolver,
 	resolveAndValidateExternalUrl,
+	resolveAndValidateExternalUrlTarget,
 	setDefaultDnsResolver,
 	SsrfError,
 	ssrfSafeFetch,
@@ -18,4 +19,5 @@ export {
 	validateExternalUrl,
 	normalizeIPv6MappedToIPv4,
 	type DnsResolver,
+	type ResolvedExternalUrlTarget,
 } from "../security/ssrf.js";

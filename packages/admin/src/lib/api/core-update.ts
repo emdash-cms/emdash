@@ -5,7 +5,8 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { API_BASE, apiFetch, parseApiResponse } from "./client.js";
+import { apiPath } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse } from "./client.js";
 
 export interface CoreUpdateStatus {
 	/** The running EmDash version ("dev" in uncompiled dev runs). */
@@ -25,6 +26,6 @@ export interface CoreUpdateStatus {
  * registry check, so this is always a fast local read.
  */
 export async function fetchCoreUpdateStatus(): Promise<CoreUpdateStatus> {
-	const response = await apiFetch(`${API_BASE}/admin/core-update`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/core-update`);
 	return parseApiResponse<CoreUpdateStatus>(response, i18n._(msg`Failed to fetch update status`));
 }
