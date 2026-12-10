@@ -35,7 +35,11 @@ test.describe("dialog return focus", () => {
 		await admin.devBypassAuth();
 	});
 
-	test("returns focus to the menu delete button after cancelling", async ({ admin, page }) => {
+	test("returns focus to the menu delete button after cancelling", async ({
+		admin,
+		page,
+		serverInfo,
+	}) => {
 		test.setTimeout(90_000);
 		await admin.goToMenus();
 		await admin.waitForLoading();
@@ -44,26 +48,40 @@ test.describe("dialog return focus", () => {
 		const marker = crypto.randomUUID().slice(0, 8);
 		const menuName = `dialog-focus-menu-${marker}`;
 		const menuLabel = `Dialog Focus Menu ${marker}`;
-		await admin.createMenu(menuName, menuLabel);
-		await page.setViewportSize({ width: 1140, height: 700 });
-		await admin.goToMenus();
-		await admin.waitForLoading();
+		try {
+			await admin.createMenu(menuName, menuLabel);
+			await page.setViewportSize({ width: 1140, height: 700 });
+			await admin.goToMenus();
+			await admin.waitForLoading();
 
-		const menuCard = page.getByRole("listitem").filter({ hasText: menuLabel });
-		const deleteButton = menuCard.getByRole("button", { name: `Delete ${menuName} menu` });
-		await activateWithoutFocus(page, deleteButton);
+			const menuCard = page.getByRole("listitem").filter({ hasText: menuLabel });
+			const deleteButton = menuCard.getByRole("button", { name: `Delete ${menuName} menu` });
+			await activateWithoutFocus(page, deleteButton);
 
-		const dialog = page.getByRole("dialog");
-		await expect(dialog).toBeVisible();
-		await dialog.getByRole("button", { name: "Cancel" }).click();
-		await expect(dialog).not.toBeVisible();
-		await expect(deleteButton).toBeFocused();
+			const dialog = page.getByRole("dialog");
+			await expect(dialog).toBeVisible();
+			await dialog.getByRole("button", { name: "Cancel" }).click();
+			await expect(dialog).not.toBeVisible();
+			await expect(deleteButton).toBeFocused();
 
-		await activateVirtually(page, deleteButton);
-		await expect(dialog).toBeVisible();
-		await page.keyboard.press("Escape");
-		await expect(dialog).not.toBeVisible();
-		await expect(deleteButton).toBeFocused();
+			await activateVirtually(page, deleteButton);
+			await expect(dialog).toBeVisible();
+			await page.keyboard.press("Escape");
+			await expect(dialog).not.toBeVisible();
+			await expect(deleteButton).toBeFocused();
+		} finally {
+			const response = await page.request.delete(
+				`${serverInfo.baseUrl}/_emdash/api/menus/${menuName}`,
+				{
+					headers: {
+						Authorization: `Bearer ${serverInfo.token}`,
+						"X-EmDash-Request": "1",
+						Origin: serverInfo.baseUrl,
+					},
+				},
+			);
+			expect([200, 404]).toContain(response.status());
+		}
 	});
 
 	test("returns focus to Replace after cancelling or confirming the featured image picker", async ({
