@@ -5797,7 +5797,7 @@ export class EmDashRuntime {
 			async (resolvedId) =>
 				this.pluginVersionedResult(
 					await this.handleContentUnschedule(collection, resolvedId, {
-						...options,
+						_rev: options._rev,
 						origin: { source: "plugin", pluginId },
 						pluginInvocationId: invocationId,
 					}),
@@ -5823,7 +5823,7 @@ export class EmDashRuntime {
 			async (resolvedId) =>
 				this.pluginVersionedResult(
 					await this.handleContentRestore(collection, resolvedId, {
-						...options,
+						_rev: options._rev,
 						origin: { source: "plugin", pluginId },
 						pluginInvocationId: invocationId,
 					}),
