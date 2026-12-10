@@ -64,7 +64,10 @@ export EMDASH_SITE_URL=https://example.com
 
 Set the variable where the server runs. Pages rendered on demand optimize locally stored media without it. Prerendered pages also need it where `npm run build` runs, or they show those images as unoptimized originals. See [`siteUrl`](/reference/configuration/#siteurl) for how EmDash resolves the public origin.
 
-Passkeys work only on `localhost` or over HTTPS with a hostname, not on an IP address. To complete the setup wizard on a server you reach by IP address on a local network or VPN, either forward the port over SSH (`ssh -L 4321:localhost:4321 server`), set `EMDASH_SITE_URL=http://localhost:4321` on the server, and open `http://localhost:4321/_emdash/admin`, or serve the site over HTTPS with a hostname and set `EMDASH_SITE_URL` to it.
+Passkeys work only on `localhost` or over HTTPS with a hostname, not on an IP address. To complete the setup wizard on a server you reach by IP address on a local network or VPN, choose one of these:
+
+- Serve the site over HTTPS with a hostname and set `EMDASH_SITE_URL` to it.
+- Forward the port over SSH (`ssh -L 4321:localhost:4321 server`), set `EMDASH_SITE_URL=http://localhost:4321` on the server, and open `http://localhost:4321/_emdash/admin`. `EMDASH_SITE_URL` also sets the passkey's relying party ID and the site's public origin, so the passkey works only at `localhost` and every later sign-in needs the tunnel too. If you move to an HTTPS hostname later, change `EMDASH_SITE_URL` and register a new passkey.
 
 The proxy must also forward WebSocket upgrades for co-editing. See [Forward WebSocket upgrades](#forward-websocket-upgrades).
 
@@ -337,7 +340,7 @@ volumes:
   emdash-data:
 ```
 
-`--init` and `init: true` run a minimal init process as PID 1 that forwards signals to Node.js. Without it, Node.js runs as PID 1 and ignores `SIGTERM` unless a co-editing room is open, so `docker stop` waits 10 seconds and then kills the process. See [Stop the process](#stop-the-process).
+`--init` and `init: true` run a minimal init process as PID 1 that forwards signals to Node.js. Without it, Node.js runs as PID 1 and ignores `SIGTERM`, so `docker stop` waits 10 seconds and then kills the process. See [Stop the process](#stop-the-process).
 
 Start the stack in the background:
 

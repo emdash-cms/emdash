@@ -104,7 +104,7 @@ Dynamic Workers are available on the [Workers Paid plan](https://developers.clou
    npm install @emdash-cms/sandbox-workerd workerd
    ```
 
-   The `workerd` package installs the binary for the current platform (Linux, macOS, and Windows on x64; Linux and macOS on arm64) through an optional dependency. Install with optional dependencies enabled, on the platform the server runs on. In a multi-stage Docker build, run the install in a stage with the same platform as the runtime stage. On Linux, the binary requires glibc 2.35 or later, so it does not run on musl-based images such as Alpine; use a Debian- or Ubuntu-based image with the `ca-certificates` package installed. See the [Node.js Docker example](/deployment/nodejs/#docker).
+   The `workerd` package installs the binary for the current platform (Linux, macOS, and Windows on x64; Linux and macOS on arm64) through an optional dependency. Install with optional dependencies enabled, on the platform the server runs on. In a multi-stage Docker build, run the install in a stage with the same platform as the runtime stage. On Linux, the binary requires glibc 2.35 or later, so it does not run on musl-based images such as Alpine; use an image based on Debian 12 or later or Ubuntu 22.04 or later, such as `node:22-slim`, with the `ca-certificates` package installed. Debian 11 and Ubuntu 20.04 ship glibc 2.31. See the [Node.js Docker example](/deployment/nodejs/#docker).
 
 2. Select the runner in the `emdash()` integration:
 
