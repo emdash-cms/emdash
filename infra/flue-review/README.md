@@ -33,10 +33,25 @@ Each reviewer runs the review skill independently, in parallel, on the same chec
 | `REVIEW_FOLLOWUP_MAX_LINES`  | `1000`                                         | A follow-up with more changed lines than this gets a full panel review.                                            |
 | `REVIEW_MAX_SUGGESTIONS`     | `3`                                            | Suggestions kept per review.                                                                                       |
 | `REVIEW_AUTO_REREVIEW_LIMIT` | `5`                                            | Automatic re-reviews per PR in 24 hours. The `bot:review` label is not limited.                                    |
+| `REVIEW_SECURITY_MODEL`      | `openai/gpt-6.1-sol`                           | Gateway model for the security reviewer on full reviews, or `off`.                                                 |
 
 Without the AI Gateway secrets, Kimi K2.7 Code reviews alone over the Workers AI binding, with no merge and no footer.
 
 If one reviewer fails, the review from the other is posted with a note that a reviewer was unavailable. The run fails only when no reviewer completes. If the merge model fails or returns invalid output, the reviews are combined deterministically instead. Rate limit and overload responses from Workers AI, AI Gateway, Anthropic and OpenAI (429, 529, and 503 overloaded) are retried with backoff.
+
+## Security reviewer
+
+On a full review with the AI Gateway, a third reviewer runs the `security-review` skill (`.flue/skills/security-review/SKILL.md`) in its own session, beside the panel. The skill is adapted from Cloudflare's security-audit skill and holds EmDash's threat model. It looks only for security defects, and it labels each one with what the change did:
+
+- `introduced`: the new or changed code is the defect.
+- `reopened`: the change removes or weakens a control that still guards something reachable.
+- `exposed`: the change makes older weak code reachable by a less-trusted party.
+
+Only `introduced` findings are posted. The other two describe a weakness that is already in released code, so posting them on a public pull request would disclose it. Trusted code drops them, and the reviewer's own summary, before the merge; they go to the Worker's logs as the `security review result` event, for the maintainers to triage privately. Each posted finding is `needs_fixing`. A critical finding, or a high one with medium or high confidence, makes the verdict `request_changes`.
+
+A failed security reviewer is listed as unavailable in the footer, like any other reviewer. It can't complete a review on its own: the run fails when no panel reviewer completes. Automatic follow-up reviews scoped to the latest changes don't run it.
+
+The skill's threat model is a copy of the one the maintainers keep for the nightly full-repository audit. When that one changes, update this copy.
 
 ## Secrets
 

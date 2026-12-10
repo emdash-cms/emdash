@@ -45,6 +45,20 @@ describe("reviewPlan", () => {
 		expect(reviewPlan(GATEWAY)).toEqual({
 			reviewers: ["anthropic/claude-opus-5-5", "openai/gpt-6.1-sol"],
 			mergeModel: DEFAULT_MERGE_MODEL,
+			securityReviewer: "openai/gpt-6.1-sol",
+		});
+	});
+
+	it("runs the security reviewer on full reviews only, unless it is off", () => {
+		expect(reviewPlan(GATEWAY, { followUp: true }).securityReviewer).toBeUndefined();
+		expect(reviewPlan({}).securityReviewer).toBeUndefined();
+		expect(
+			reviewPlan({ ...GATEWAY, REVIEW_SECURITY_MODEL: " anthropic/claude-opus-5-5 " })
+				.securityReviewer,
+		).toBe("anthropic/claude-opus-5-5");
+		expect(reviewPlan({ ...GATEWAY, REVIEW_SECURITY_MODEL: "off" })).toEqual({
+			reviewers: ["anthropic/claude-opus-5-5", "openai/gpt-6.1-sol"],
+			mergeModel: DEFAULT_MERGE_MODEL,
 		});
 	});
 
@@ -76,6 +90,7 @@ describe("reviewPlan", () => {
 		).toEqual({
 			reviewers: ["openai/gpt-6.1-sol", "anthropic/claude-opus-5-5"],
 			mergeModel: "openai/gpt-5.6-luna",
+			securityReviewer: "openai/gpt-6.1-sol",
 		});
 		expect(reviewPlan({ ...GATEWAY, REVIEW_MODEL: "anthropic/claude-opus-5-5" }).reviewers).toEqual(
 			["anthropic/claude-opus-5-5"],

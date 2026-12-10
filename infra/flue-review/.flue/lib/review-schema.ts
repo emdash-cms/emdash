@@ -70,3 +70,60 @@ export const reviewResultSchema = v.object({
 });
 
 export type ReviewResult = v.InferOutput<typeof reviewResultSchema>;
+
+export const securityReviewResultSchema = v.object({
+	summary: v.pipe(
+		v.string(),
+		v.maxLength(8000),
+		v.description(
+			"Summary for the repository owners only; it is not posted. State what you checked and the headline conclusion.",
+		),
+	),
+	findings: v.pipe(
+		v.array(
+			v.object({
+				path: v.pipe(
+					v.string(),
+					v.minLength(1),
+					v.maxLength(400),
+					v.description("Repo-relative file path the comment anchors to."),
+				),
+				line: v.pipe(
+					v.number(),
+					v.integer(),
+					v.minValue(1),
+					v.description("Line number to anchor on (the end line for a multi-line range)."),
+				),
+				startLine: v.optional(
+					v.pipe(
+						v.number(),
+						v.integer(),
+						v.minValue(1),
+						v.description("Start line for a multi-line range. Omit for a single-line comment."),
+					),
+				),
+				side: v.pipe(
+					v.picklist(["LEFT", "RIGHT"]),
+					v.description("RIGHT for added or changed lines, LEFT for deleted lines."),
+				),
+				change: v.pipe(
+					v.picklist(["introduced", "reopened", "exposed"]),
+					v.description(
+						"introduced: new or changed code is the defect. reopened: the change removes, weakens, moves or bypasses a control. exposed: the change makes older weak code reachable by a less-trusted principal.",
+					),
+				),
+				level: v.picklist(["critical", "high", "medium", "low"]),
+				confidence: v.picklist(["high", "medium", "low"]),
+				body: v.pipe(
+					v.string(),
+					v.minLength(1),
+					v.maxLength(6000),
+					v.description("The line comment in markdown, in the form the skill gives."),
+				),
+			}),
+		),
+		v.description("Line-anchored security findings. Empty when the change has none."),
+	),
+});
+
+export type SecurityReviewResult = v.InferOutput<typeof securityReviewResultSchema>;

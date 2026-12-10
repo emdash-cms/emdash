@@ -39,12 +39,15 @@ export interface ModelCall<T> {
 
 export interface ReviewPanelDeps {
 	review(model: string, signal: AbortSignal): PromiseLike<ModelCall<ReviewResult>>;
+	/** Runs the security reviewer; its result must hold only what may be posted. */
+	securityReview?(model: string, signal: AbortSignal): PromiseLike<ModelCall<ReviewResult>>;
 	merge?(model: string, prompt: string, signal: AbortSignal): Promise<ModelCall<string>>;
 	log(message: string, fields: Record<string, unknown>): void;
 }
 
 export interface ReviewerRun {
 	readonly model: string;
+	readonly security?: true;
 	readonly durationMs: number;
 	readonly result?: ReviewResult;
 	readonly error?: unknown;
@@ -84,34 +87,39 @@ function anySignal(signals: readonly (AbortSignal | undefined)[]): AbortSignal {
 
 async function runReviewer(
 	model: string,
+	review: ReviewPanelDeps["review"],
 	deps: ReviewPanelDeps,
 	signal: AbortSignal | undefined,
+	security = false,
 ): Promise<ReviewerRun> {
 	const startedAt = Date.now();
 	const phase = anySignal([signal, AbortSignal.timeout(REVIEW_PHASE_LIMIT_MS)]);
+	const role = security ? { security: true as const } : {};
 	let run: ReviewerRun;
 	let usage: Usage | undefined;
 	try {
-		const response = await withCapacityRetry((attemptSignal) => deps.review(model, attemptSignal), {
-			label: `review:${model}`,
+		const response = await withCapacityRetry((attemptSignal) => review(model, attemptSignal), {
+			label: `${security ? "security-review" : "review"}:${model}`,
 			attempts: REVIEWER_ATTEMPTS,
 			perAttemptTimeoutMs: reviewerTimeoutMs(model),
 			signal: phase,
 			onRetry: ({ attempt, delayMs, error }) =>
 				deps.log("reviewer over capacity, backing off", {
 					model,
+					...role,
 					attempt,
 					delayMs,
 					...errorFields(error),
 				}),
 		});
 		usage = response.usage;
-		run = { model, durationMs: Date.now() - startedAt, result: response.data };
+		run = { model, ...role, durationMs: Date.now() - startedAt, result: response.data };
 	} catch (error) {
-		run = { model, durationMs: Date.now() - startedAt, error };
+		run = { model, ...role, durationMs: Date.now() - startedAt, error };
 	}
 	deps.log("reviewer finished", {
 		model,
+		...role,
 		ok: run.result !== undefined,
 		durationMs: run.durationMs,
 		verdict: run.result?.verdict,
@@ -129,16 +137,23 @@ function parseJsonObject(text: string): unknown {
 	return JSON.parse(text.slice(start, end + 1));
 }
 
-function list(models: readonly string[]): string {
-	const quoted = models.map((model) => `\`${model}\``);
-	return quoted.length <= 2
-		? quoted.join(" and ")
-		: `${quoted.slice(0, -1).join(", ")} and ${quoted.at(-1)}`;
+function list(names: readonly string[]): string {
+	return names.length <= 2
+		? names.join(" and ")
+		: `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+}
+
+function reviewerName(run: ReviewerRun): string {
+	return run.security ? `${run.model} (security)` : run.model;
+}
+
+function footerName(run: ReviewerRun): string {
+	return run.security ? `\`${run.model}\` (security)` : `\`${run.model}\``;
 }
 
 function footer(runs: readonly ReviewerRun[]) {
-	const completed = runs.filter((run) => run.result).map((run) => run.model);
-	const unavailable = runs.filter((run) => !run.result).map((run) => run.model);
+	const completed = runs.filter((run) => run.result).map(footerName);
+	const unavailable = runs.filter((run) => !run.result).map(footerName);
 	const sentence = `Reviewed by ${list(completed)}.`;
 	return unavailable.length === 0
 		? sentence
@@ -180,14 +195,24 @@ export async function runReviewPanel(
 	deps: ReviewPanelDeps,
 	options: ReviewPanelOptions = {},
 ): Promise<ReviewPanelOutcome> {
-	const runs = await Promise.all(
-		plan.reviewers.map((model) => runReviewer(model, deps, options.signal)),
-	);
+	const security = plan.securityReviewer;
+	const securityReview = deps.securityReview;
+	const runs = await Promise.all([
+		...plan.reviewers.map((model) => runReviewer(model, deps.review, deps, options.signal)),
+		...(security && securityReview
+			? [runReviewer(security, securityReview, deps, options.signal, true)]
+			: []),
+	]);
 	const completed: ReviewerResult[] = runs.flatMap((run) =>
-		run.result ? [{ reviewer: run.model, result: run.result }] : [],
+		run.result ? [{ reviewer: reviewerName(run), result: run.result }] : [],
 	);
+	// The security reviewer covers only security, so it can't stand in for the review.
+	const general = runs.find((run) => !run.security && run.result);
+	if (!general) {
+		throw runs.find((run) => !run.security)?.error ?? new Error("No reviewer is configured");
+	}
 	const [first] = completed;
-	if (!first) throw runs[0]?.error ?? new Error("No reviewer is configured");
+	if (!first) throw new Error("No reviewer completed");
 
 	if (runs.length === 1) {
 		deps.log("review merge path", { mergePath: "only_reviewer" });

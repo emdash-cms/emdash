@@ -16,6 +16,7 @@ export const DEFAULT_GATEWAY_REVIEWERS = [
 ] as const;
 export const DEFAULT_MERGE_MODEL = "anthropic/claude-sonnet-5-5";
 export const DEFAULT_FOLLOW_UP_REVIEWERS = ["openai/gpt-6.1-sol"] as const;
+export const DEFAULT_SECURITY_REVIEWER = "openai/gpt-6.1-sol";
 
 // Keeps vendor models within the same compaction budget as the default model,
 // so model comparisons do not also compare context sizes.
@@ -26,6 +27,7 @@ export interface ReviewModelEnv {
 	readonly REVIEW_MODELS?: string;
 	readonly REVIEW_MERGE_MODEL?: string;
 	readonly REVIEW_FOLLOWUP_MODELS?: string;
+	readonly REVIEW_SECURITY_MODEL?: string;
 	readonly AI_GATEWAY_ACCOUNT_ID?: string;
 	readonly AI_GATEWAY_NAME?: string;
 	readonly AI_GATEWAY_TOKEN?: string;
@@ -40,6 +42,8 @@ export interface ReviewPlan {
 	readonly reviewers: readonly string[];
 	/** Tool-less model that merges two or more reviews; absent without the gateway. */
 	readonly mergeModel?: string;
+	/** Model that runs the security-review skill beside the reviewers, on full reviews only. */
+	readonly securityReviewer?: string;
 }
 
 function hasGateway(env: ReviewModelEnv): boolean {
@@ -59,7 +63,8 @@ function modelList(value: string | undefined): string[] {
  * has: `REVIEW_MODEL`, or Kimi. With the gateway, a full review uses
  * `REVIEW_MODELS`, then a single `REVIEW_MODEL` (used by the local evaluation),
  * then Opus and Sol; an automatic follow-up uses `REVIEW_FOLLOWUP_MODELS`, then
- * Sol alone.
+ * Sol alone. A full review with the gateway also runs the security reviewer,
+ * `REVIEW_SECURITY_MODEL` or Sol, unless that setting is `off`.
  */
 export function reviewPlan(
 	env: ReviewModelEnv,
@@ -81,7 +86,10 @@ export function reviewPlan(
 			: env.REVIEW_MODEL?.trim()
 				? [reviewModel(env)]
 				: [...DEFAULT_GATEWAY_REVIEWERS];
-	return { reviewers, mergeModel };
+	const security = env.REVIEW_SECURITY_MODEL?.trim() || DEFAULT_SECURITY_REVIEWER;
+	return security === "off"
+		? { reviewers, mergeModel }
+		: { reviewers, mergeModel, securityReviewer: security };
 }
 
 // The bundled catalog predates these models, so Flue would build them as

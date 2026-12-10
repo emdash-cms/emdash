@@ -61,13 +61,18 @@ import { reviewUntilCurrentHead, type PullRequestRevision } from "../lib/review-
 import { linkedIssueSections, type LinkedIssue } from "../lib/review-linked-issues.js";
 import { completeWithGateway, reviewPlan } from "../lib/review-model.js";
 import { MODEL_REVIEW_STAGE_LIMIT_MS, runReviewPanel } from "../lib/review-panel.js";
-import { reviewResultSchema, type ReviewResult } from "../lib/review-schema.js";
+import {
+	reviewResultSchema,
+	securityReviewResultSchema,
+	type ReviewResult,
+} from "../lib/review-schema.js";
 import {
 	followUpMaxLines,
 	followUpScope,
 	maxSuggestions,
 	type ChangedLines,
 } from "../lib/review-scope.js";
+import { publishableSecurityReview } from "../lib/review-security.js";
 import {
 	getReviewWatchdog,
 	withStageHeartbeats,
@@ -77,6 +82,7 @@ import {
 import { untarInto } from "../lib/untar.js";
 import { getDefaultWorkspace, getShellSandbox } from "../sandboxes/cloudflare-shell.js";
 import review from "../skills/review/SKILL.md" with { type: "skill" };
+import securityReview from "../skills/security-review/SKILL.md" with { type: "skill" };
 
 const reviewPayloadSchema = v.object({
 	prNumber: v.number(),
@@ -185,9 +191,9 @@ const reviewAgent = defineAgent<Env>(({ env }) => {
 			"You investigate one PR in depth and return structured, line-anchored findings plus an overall verdict.",
 			"You inspect the checked-out repo with the `code` tool (JavaScript over `state.*`); there is no shell.",
 			"You are read-only: no posting. The orchestrator posts your review after you finish.",
-			"Follow the review skill's protocol exactly and return strictly schema-conformant output.",
+			"Follow the invoked skill's protocol exactly and return strictly schema-conformant output.",
 		].join(" "),
-		skills: [review],
+		skills: [review, securityReview],
 	};
 });
 
@@ -532,6 +538,16 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 					? getReviewWatchdog(env, activePayload.attemptId)
 					: undefined;
 			const attemptId = activePayload.attemptId;
+			const skillArgs = {
+				prContext,
+				owner: activePayload.owner,
+				repo: activePayload.repo,
+				prNumber: activePayload.prNumber,
+				baseRef: activePayload.baseRef,
+				headRef: activePayload.headRef,
+				repoDir: REPO_DIR,
+				diffPath: DIFF_PATH,
+			};
 			const { result: data, mergePath } = await withStageHeartbeats(
 				(signal) =>
 					runReviewPanel(
@@ -545,20 +561,32 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 										: `review-${revision.headSha}-${plan.reviewers.indexOf(model)}`,
 								);
 								return session.skill("review", {
-									args: {
-										prContext,
-										owner: activePayload.owner,
-										repo: activePayload.repo,
-										prNumber: activePayload.prNumber,
-										baseRef: activePayload.baseRef,
-										headRef: activePayload.headRef,
-										repoDir: REPO_DIR,
-										diffPath: DIFF_PATH,
-									},
+									args: skillArgs,
 									result: reviewResultSchema,
 									model,
 									signal: attemptSignal,
 								});
+							},
+							securityReview: async (model, attemptSignal) => {
+								const session = await context.harness.session(
+									`security-review-${revision.headSha}`,
+								);
+								const { data: security, usage } = await session.skill("security-review", {
+									args: skillArgs,
+									result: securityReviewResultSchema,
+									model,
+									signal: attemptSignal,
+								});
+								const { review: publishable, withheld } = publishableSecurityReview(security);
+								// Workers Logs are private to the account, so the whole result goes there.
+								logReviewEvent("log", activePayload, runId, "security review result", {
+									model,
+									summary: security.summary,
+									findings: security.findings,
+									publishedCount: publishable.findings.length,
+									withheldCount: withheld.length,
+								});
+								return { data: publishable, usage };
 							},
 							merge: async (model, prompt, attemptSignal) => {
 								const { text, usage } = await completeWithGateway(env, model, prompt, {

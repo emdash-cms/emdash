@@ -83,6 +83,7 @@ const EVAL_SECRET_KEYS = [
 	"REVIEW_MODELS",
 	"REVIEW_MERGE_MODEL",
 	"REVIEW_FOLLOWUP_MODELS",
+	"REVIEW_SECURITY_MODEL",
 	"REVIEW_FOLLOWUP_MAX_LINES",
 	...GATEWAY_KEYS,
 ];
@@ -195,6 +196,7 @@ const { values: args } = parseArgs({
 		label: { type: "string" },
 		reviewers: { type: "string" },
 		"merge-model": { type: "string" },
+		"security-model": { type: "string" },
 		head: { type: "string" },
 		"prior-head": { type: "string" },
 		"prior-result": { type: "string" },
@@ -411,6 +413,12 @@ function prepareWorkDir(spec: ModelSpec, gateway: Record<string, string> | undef
 					...(args["merge-model"] ? { REVIEW_MERGE_MODEL: args["merge-model"] } : {}),
 				}
 			: { REVIEW_MODEL: spec.model }),
+		// A single-model run measures that model alone; a panel run is production, security reviewer included.
+		...(args["security-model"]
+			? { REVIEW_SECURITY_MODEL: args["security-model"] }
+			: spec.panel
+				? {}
+				: { REVIEW_SECURITY_MODEL: "off" }),
 		...(spec.gateway ? gateway : {}),
 	};
 	const devVars = Object.entries(vars)
