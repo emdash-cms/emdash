@@ -85,7 +85,7 @@ import { Widgets } from "./components/Widgets";
 import { WordPressImport } from "./components/WordPressImport";
 import { useAdminBranding } from "./lib/admin-branding-context.js";
 import {
-	apiFetch,
+	apiPath,
 	parseApiResponse,
 	fetchManifest,
 	fetchContentList,
@@ -157,6 +157,7 @@ import {
 	type UserListItem,
 } from "./lib/api";
 import { useAdminLayout } from "./lib/api/admin-layout.js";
+import { apiFetch } from "./lib/api/client";
 import {
 	fetchComments,
 	fetchCommentCounts,
@@ -3076,7 +3077,7 @@ function CommentsPage() {
 	const { data: currentUser } = useQuery({
 		queryKey: ["currentUser"],
 		queryFn: async (): Promise<{ id: string; role: number }> => {
-			const response = await apiFetch("/_emdash/api/auth/me");
+			const response = await apiFetch(apiPath`/_emdash/api/auth/me`);
 			return parseApiResponse<{ id: string; role: number }>(response, t`Failed to fetch user`);
 		},
 		staleTime: 5 * 60 * 1000,

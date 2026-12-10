@@ -8,7 +8,10 @@ import { runMigrations } from "../../src/database/migrations/runner.js";
 import { MediaUsageRepository } from "../../src/database/repositories/media-usage.js";
 import type { Database } from "../../src/database/types.js";
 import { MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION } from "../../src/media/usage/activation.js";
-import { refreshContentMediaUsage } from "../../src/media/usage/content-refresh.js";
+import {
+	refreshContentMediaUsage,
+	refreshContentMediaUsageForWorkBatch,
+} from "../../src/media/usage/content-refresh.js";
 import {
 	repairContentMediaUsageAll,
 	repairContentMediaUsageCollection,
@@ -324,6 +327,30 @@ it("does not count sources as failed when their collections were never started",
 		});
 	}
 	expect(measurement.rowsWritten).toBe(0);
+});
+
+it("publishes a large work batch with reads in proportion to the batch", async () => {
+	const slug = `d1_batch_${Date.now().toString(36)}`;
+	const count = 400;
+	const collection = await seedRepairCollection(slug, count, 1);
+	const { db, measurement, metrics } = instrumentedD1();
+	const results = await runWithContext({ editMode: false, metrics }, () =>
+		refreshContentMediaUsageForWorkBatch(
+			db,
+			Array.from({ length: count }, (_, index) => ({
+				collectionId: collection.id,
+				collectionSlug: slug,
+				contentId: `${slug}-${index}`,
+			})),
+		),
+	);
+	await db.destroy();
+
+	expect([...results.values()].filter((result) => result.success)).toHaveLength(count);
+	expect(
+		await adminDb.selectFrom("_emdash_media_usage_generation_writes").selectAll().execute(),
+	).toHaveLength(0);
+	expect(measurement.rowsRead).toBeLessThan(20_000);
 });
 
 async function seedRepairCollection(slug: string, count: number, occurrences: number) {

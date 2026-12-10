@@ -147,7 +147,7 @@ function htmlNavigation(
 			headers: { accept: "text/html,application/xhtml+xml" },
 		}),
 		url: new URL(`https://example.com${path}`),
-		cookies: { get: vi.fn(() => undefined), set: vi.fn() },
+		cookies: { get: vi.fn(() => undefined), set: vi.fn(), headers: () => [] },
 		locals,
 		...properties,
 		redirect: vi.fn(),
@@ -622,6 +622,7 @@ describe("layout prefetch on anonymous HTML navigations", () => {
 					cookies: {
 						get: (name: string) => (name === cookieName ? { value: "true" } : undefined),
 						set: vi.fn(),
+						headers: () => [],
 					},
 				},
 			});
@@ -639,6 +640,7 @@ describe("layout prefetch on anonymous HTML navigations", () => {
 				cookies: {
 					get: (name: string) => (name === "astro-session" ? { value: "stale" } : undefined),
 					set: vi.fn(),
+					headers: () => [],
 				},
 			},
 		);

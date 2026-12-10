@@ -57,6 +57,8 @@ import {
 	RESOLVED_VIRTUAL_ENV_ID,
 	VIRTUAL_BUILD_ID,
 	RESOLVED_VIRTUAL_BUILD_ID,
+	VIRTUAL_BUILD_TIME_ID,
+	RESOLVED_VIRTUAL_BUILD_TIME_ID,
 	VIRTUAL_ROOMS_ID,
 	RESOLVED_VIRTUAL_ROOMS_ID,
 	VIRTUAL_ROOM_ENGINE_ID,
@@ -70,6 +72,7 @@ import {
 	generateRoomEngineModule,
 	generateEnvModule,
 	generateBuildModule,
+	generateBuildTimeModule,
 	generateStockImageEndpointModule,
 	generateConfigModule,
 	generateDialectModule,
@@ -300,6 +303,9 @@ export function createVirtualModulesPlugin(options: VitePluginOptions, devServer
 			if (id === VIRTUAL_BUILD_ID) {
 				return RESOLVED_VIRTUAL_BUILD_ID;
 			}
+			if (id === VIRTUAL_BUILD_TIME_ID) {
+				return RESOLVED_VIRTUAL_BUILD_TIME_ID;
+			}
 			if (id === VIRTUAL_ROOMS_ID) {
 				return RESOLVED_VIRTUAL_ROOMS_ID;
 			}
@@ -433,7 +439,10 @@ export function createVirtualModulesPlugin(options: VitePluginOptions, devServer
 				return generateEnvModule(astroConfig.adapter?.name);
 			}
 			if (id === RESOLVED_VIRTUAL_BUILD_ID) {
-				return generateBuildModule(buildTime, devServer);
+				return generateBuildModule(devServer);
+			}
+			if (id === RESOLVED_VIRTUAL_BUILD_TIME_ID) {
+				return generateBuildTimeModule(buildTime);
 			}
 			if (id === RESOLVED_VIRTUAL_ROOMS_ID) {
 				const adapterName = astroConfig.adapter?.name;
@@ -685,7 +694,7 @@ export function createViteConfig(
 		// ssr.external conflicts with @cloudflare/vite-plugin's resolve.external validation.
 		ssr: cloudflare
 			? {
-					noExternal: ["emdash", "@emdash-cms/admin"],
+					noExternal: ["emdash", "@emdash-cms/admin", "@emdash-cms/internal-utils"],
 					// Pre-bundle EmDash's runtime deps for workerd. Without this,
 					// Vite discovers them one-by-one on first request, causing workerd
 					// to enter "worker cancelled" state on cold cache.
@@ -707,7 +716,13 @@ export function createViteConfig(
 						// exist at .../deps_ssr/..." until the dev server restarts.
 						// Their CJS deps are still pre-bundled via the "parent > dep"
 						// include entries below, which resolve through excluded parents.
-						exclude: ["virtual:emdash", "emdash", "@emdash-cms/admin", "@emdash-cms/cloudflare"],
+						exclude: [
+							"virtual:emdash",
+							"emdash",
+							"@emdash-cms/admin",
+							"@emdash-cms/cloudflare",
+							"@emdash-cms/internal-utils",
+						],
 						include: [
 							// EmDash direct deps
 							"emdash > @portabletext/toolkit",
@@ -733,7 +748,7 @@ export function createViteConfig(
 							"emdash > astro-portabletext",
 							"emdash > sax",
 							// Deeper transitive deps
-							"emdash > sanitize-html > parse5",
+							"emdash > @emdash-cms/gutenberg-to-portable-text > parse5",
 							"emdash > @emdash-cms/gutenberg-to-portable-text > @wordpress/block-serialization-default-parser",
 							"emdash > @emdash-cms/auth > @oslojs/crypto/ecdsa",
 							"emdash > @emdash-cms/auth > @oslojs/crypto/sha2",
@@ -810,7 +825,7 @@ export function createViteConfig(
 				}
 			: {
 					external: NODE_NATIVE_EXTERNALS,
-					noExternal: ["emdash", "@emdash-cms/admin"],
+					noExternal: ["emdash", "@emdash-cms/admin", "@emdash-cms/internal-utils"],
 				},
 		optimizeDeps: {
 			// When using source, don't pre-bundle JS — let Vite transform on the fly for HMR.
