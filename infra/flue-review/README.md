@@ -47,13 +47,13 @@ On a full review with the AI Gateway, a third reviewer runs the `security-review
 - `reopened`: the change removes or weakens a control that still guards something reachable.
 - `exposed`: the change makes older weak code reachable by a less-trusted party.
 
-A `reopened` or `exposed` finding describes a weakness that is already in released code, so posting it on a public pull request could disclose it. So could an `introduced` finding anchored on code the pull request didn't touch, which is most likely mislabelled. Trusted code sorts the findings before the merge:
+The reviewer also says whether the weakness can already be exploited at the base commit. A `reopened` or `exposed` finding describes a weakness that is already in released code, so posting it on a public pull request could disclose it. So could an `introduced` finding the reviewer says is exploitable at the base, or one anchored on code the pull request didn't touch, which is most likely mislabelled. Trusted code sorts the findings before the merge:
 
-- **Posted:** a finding anchored on lines the pull request adds, changes or deletes, if it is `introduced` or rated low.
+- **Posted:** a finding anchored on lines the pull request adds, changes or deletes, if it is new (`introduced` and not exploitable at the base) or rated low.
 - **Sent to emdash-red:** any other finding rated medium or higher. The maintainers' private audit service files it for triage and announces it in their private channel, over the `SECURITY_FINDINGS` service binding.
 - **Logs only:** any other finding rated low.
 
-The reviewer's own summary is never posted, because it may describe any of them. Every finding, the summary and the outcome of the report to emdash-red go to the Worker's logs as the `security review result` event. A failed report, or one with no answer within 15 seconds, doesn't hold up or fail the review. Each posted finding is `needs_fixing`. A critical finding, or a high one with medium or high confidence, makes the verdict `request_changes`.
+The reviewer's own summary is never posted, because it may describe any of them. Every finding, the summary and the outcome of the report to emdash-red go to the Worker's logs as the `security review result` event. A failed report, or one with no answer within 15 seconds, doesn't hold up or fail the review. Each posted finding is `needs_fixing`. Any posted new finding, whatever its rating, makes the verdict `request_changes`. The merged summary calls this reviewer "the security reviewer", and only the footer names its model.
 
 A failed security reviewer is listed as unavailable in the footer, like any other reviewer. It can't complete a review on its own: the run fails when no panel reviewer completes. Automatic follow-up reviews scoped to the latest changes don't run it.
 

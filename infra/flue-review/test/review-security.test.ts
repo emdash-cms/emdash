@@ -31,6 +31,7 @@ const finding = (overrides: Partial<Finding>): Finding => ({
 	line: 5,
 	side: "RIGHT",
 	change: "introduced",
+	existing: false,
 	level: "medium",
 	confidence: "high",
 	body: "**Defect**",
@@ -106,6 +107,14 @@ describe("publishableSecurityReview", () => {
 		expect(withheld.map((kept) => kept.body)).toEqual(["**Low elsewhere**"]);
 	});
 
+	it("keeps back an introduced finding the reviewer says is exploitable at the base", () => {
+		const { review, report } = sort([
+			finding({ existing: true, level: "critical", body: "**Moved flaw**" }),
+		]);
+		expect(review.findings).toEqual([]);
+		expect(report.map((kept) => kept.body)).toEqual(["**Moved flaw**"]);
+	});
+
 	it("approves with no findings when every finding is kept back", () => {
 		expect(sort([finding({ change: "exposed", level: "critical" })]).review).toEqual({
 			verdict: "approve",
@@ -114,13 +123,12 @@ describe("publishableSecurityReview", () => {
 		});
 	});
 
-	it("requests changes for a critical finding, or a high one unless its confidence is low", () => {
-		const verdict = (level: Finding["level"], confidence: Finding["confidence"]) =>
-			sort([finding({ level, confidence })]).review.verdict;
-		expect(verdict("critical", "low")).toBe("request_changes");
-		expect(verdict("high", "medium")).toBe("request_changes");
-		expect(verdict("high", "low")).toBe("comment");
-		expect(verdict("medium", "high")).toBe("comment");
+	it("requests changes for any new finding, and only comments on an older low one", () => {
+		const verdict = (overrides: Partial<Finding>) => sort([finding(overrides)]).review.verdict;
+		expect(verdict({ level: "low", confidence: "low" })).toBe("request_changes");
+		expect(verdict({ level: "medium", confidence: "medium" })).toBe("request_changes");
+		expect(verdict({ change: "exposed", level: "low" })).toBe("comment");
+		expect(verdict({ existing: true, level: "low" })).toBe("comment");
 	});
 
 	it("posts each published finding as needs_fixing with its anchor", () => {

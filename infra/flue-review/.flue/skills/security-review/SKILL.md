@@ -533,7 +533,7 @@ Confidence `high`: you read every step of the path at head. `medium`: one step i
 
 Return the result schema.
 
-- `findings`: one entry per finding that survives step 4. Anchor it at head: `path` repo-relative (not prefixed with `/repo/`), `line` (plus `startLine` for a range), and `side` `RIGHT`, or `LEFT` only to anchor on a removed line. A finding in code the diff does not change is still anchored where the missing or wrong control is. Set `change` (`introduced`, `reopened` or `exposed`, from "What to report"), `level` and `confidence` (from "Severity and confidence"). The `body` is markdown in this form, under 6000 characters:
+- `findings`: one entry per finding that survives step 4. Anchor it at head: `path` repo-relative (not prefixed with `/repo/`), `line` (plus `startLine` for a range), and `side` `RIGHT`, or `LEFT` only to anchor on a removed line. A finding in code the diff does not change is still anchored where the missing or wrong control is. Set `change` (`introduced`, `reopened` or `exposed`, from "What to report"). Set `existing` to `true` when an attacker could exploit the same weakness at the base commit, before this change, and `false` only when this change creates it: check the removed lines and the base code the diff shows, and when moved or refactored code carries an older flaw, it is `true`. Set `level` and `confidence` (from "Severity and confidence"). The `body` is markdown in this form, under 6000 characters:
 
   ```
   **<one-line title>**

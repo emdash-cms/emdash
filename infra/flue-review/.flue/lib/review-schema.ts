@@ -112,6 +112,12 @@ export const securityReviewResultSchema = v.object({
 						"introduced: new or changed code is the defect. reopened: the change removes, weakens, moves or bypasses a control. exposed: the change makes older weak code reachable by a less-trusted principal.",
 					),
 				),
+				existing: v.pipe(
+					v.boolean(),
+					v.description(
+						"true when the same weakness can be exploited at the base commit, before this change; false when this change creates it.",
+					),
+				),
 				level: v.picklist(["critical", "high", "medium", "low"]),
 				confidence: v.picklist(["high", "medium", "low"]),
 				body: v.pipe(

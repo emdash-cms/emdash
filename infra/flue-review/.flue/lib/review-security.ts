@@ -3,12 +3,12 @@
 //
 // A finding the change `reopened` or `exposed` describes a weakness already in
 // the code, so posting it on a public pull request could disclose it, and so
-// could a finding labelled `introduced` that points at code the change didn't
-// touch. Only findings on lines the change adds, modifies or deletes are posted:
-// every `introduced` one, and a low-rated reopened or exposed one. The rest go
-// to emdash-red for private triage when rated medium or higher, and otherwise
-// only to the logs, with the reviewer's own summary, which may describe any of
-// them.
+// could a finding labelled `introduced` that the reviewer says can already be
+// exploited at the base, or that points at code the change didn't touch. Only
+// findings on lines the change adds, modifies or deletes are posted: every new
+// one, which requests changes, and a low-rated older one. The rest go to
+// emdash-red for private triage when rated medium or higher, and otherwise only
+// to the logs, with the reviewer's own summary, which may describe any of them.
 
 import type { ReviewResult, SecurityReviewResult } from "./review-schema.js";
 import type { ChangedLines } from "./review-scope.js";
@@ -29,12 +29,12 @@ export interface PublishableSecurityReview {
 	readonly withheld: readonly SecurityFinding[];
 }
 
-function blocks(finding: SecurityFinding): boolean {
-	return finding.level === "critical" || (finding.level === "high" && finding.confidence !== "low");
+function isNew(finding: SecurityFinding): boolean {
+	return finding.change === "introduced" && !finding.existing;
 }
 
 function verdict(findings: readonly SecurityFinding[]): ReviewResult["verdict"] {
-	return findings.some(blocks) ? "request_changes" : findings.length > 0 ? "comment" : "approve";
+	return findings.some(isNew) ? "request_changes" : findings.length > 0 ? "comment" : "approve";
 }
 
 function asReviewFinding(
@@ -61,9 +61,7 @@ function onChangedLine(finding: SecurityFinding, changed: ChangedSides): boolean
 }
 
 function publishable(finding: SecurityFinding, changed: ChangedSides): boolean {
-	return (
-		(finding.change === "introduced" || finding.level === "low") && onChangedLine(finding, changed)
-	);
+	return (isNew(finding) || finding.level === "low") && onChangedLine(finding, changed);
 }
 
 export function publishableSecurityReview(
@@ -177,7 +175,7 @@ export function evaluationSecurityReview(result: SecurityReviewResult): ReviewRe
 		findings: result.findings.map((finding) =>
 			asReviewFinding(
 				finding,
-				`change \`${finding.change}\`, severity \`${finding.level}\`, confidence \`${finding.confidence}\`\n\n${finding.body}`,
+				`change \`${finding.change}\`, ${finding.existing ? "exploitable at base" : "new"}, severity \`${finding.level}\`, confidence \`${finding.confidence}\`\n\n${finding.body}`,
 			),
 		),
 	};

@@ -7,6 +7,7 @@ import type { Usage } from "@earendil-works/pi-ai/compat";
 import { withCapacityRetry } from "./capacity.js";
 import {
 	mergeReviews,
+	SECURITY_REVIEWER,
 	withReviewFooter,
 	type MergeOutcome,
 	type ReviewerResult,
@@ -144,7 +145,7 @@ function list(names: readonly string[]): string {
 }
 
 function reviewerName(run: ReviewerRun): string {
-	return run.security ? `${run.model} (security)` : run.model;
+	return run.security ? SECURITY_REVIEWER : run.model;
 }
 
 function footerName(run: ReviewerRun): string {

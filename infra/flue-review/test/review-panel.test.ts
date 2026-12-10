@@ -238,6 +238,24 @@ describe("runReviewPanel with a security reviewer", () => {
 		);
 	});
 
+	it("gives the merge the security review under its role, not its model", async () => {
+		const { panelDeps } = deps();
+		const merge = panelDeps.merge;
+		let prompt = "";
+		panelDeps.merge = (model, text, signal) => {
+			prompt = text;
+			return merge!(model, text, signal);
+		};
+		panelDeps.securityReview = async () => ({ data: security });
+		const outcome = await runReviewPanel(
+			{ reviewers: [OPUS, SOL], mergeModel: SONNET, securityReviewer: "cyber/gpt-6.2-sol" },
+			panelDeps,
+		);
+		expect(prompt).toContain("## Review by the security reviewer");
+		expect(prompt).not.toContain("cyber/gpt-6.2-sol");
+		expect(outcome.result.summary).toContain("`cyber/gpt-6.2-sol` (security).");
+	});
+
 	it("posts the review without security findings when the security reviewer fails", async () => {
 		const { panelDeps } = deps();
 		panelDeps.securityReview = async () => {
