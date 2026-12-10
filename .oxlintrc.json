@@ -392,14 +392,6 @@
 			}
 		},
 		{
-			// Wraps the global fetch so requests the embed libraries make themselves
-			// go through hostFetch with the public-hosts policy.
-			"files": ["packages/plugins/embeds/src/astro/public-fetch.ts"],
-			"rules": {
-				"no-restricted-properties": "off"
-			}
-		},
-		{
 			// Socket use that is not an outbound HTTP request.
 			"files": [
 				// SMTP to the operator's configured mail server.

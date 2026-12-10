@@ -1,19 +1,13 @@
 import type { Server } from "node:http";
 
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import {
-	createFetchHostTransport,
-	setDefaultDnsResolver,
-	setDefaultHostTransport,
-} from "emdash/internal/egress/testing";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import Bluesky from "../src/astro/Bluesky.astro";
 import Gist from "../src/astro/Gist.astro";
-import LinkPreview from "../src/astro/LinkPreview.astro";
 import Mastodon from "../src/astro/Mastodon.astro";
 import { sanitizeMastodonEmbed } from "../src/sanitize-mastodon.js";
-import { requestCount, startMaliciousServer, XSS } from "./malicious-remote.js";
+import { startMaliciousServer, XSS } from "./malicious-remote.js";
 
 let server: Server;
 let origin: string;
@@ -204,88 +198,27 @@ describe("embeds that render remote HTML", () => {
 		});
 	});
 
-	describe("Mastodon and Link Preview", () => {
-		const realFetch = globalThis.fetch;
-		let previousResolver: ReturnType<typeof setDefaultDnsResolver>;
-		let previousTransport: ReturnType<typeof setDefaultHostTransport>;
-
-		beforeAll(() => {
-			previousResolver = setDefaultDnsResolver(async (hostname) =>
-				hostname === "mastodon.example" ? ["93.184.216.34"] : [],
-			);
-			previousTransport = setDefaultHostTransport(
-				createFetchHostTransport((input) => {
-					const url = new URL(input instanceof Request ? input.url : input);
-					return realFetch(`${origin}${url.pathname}${url.search}`);
-				}),
-			);
+	it("strips scripts and event handlers from a Mastodon post", async () => {
+		const container = await AstroContainer.create();
+		const html = await container.renderToString(Mastodon, {
+			props: { node: { _type: "mastodon", _key: "m", id: `${origin}/@m/123` } },
 		});
+		expectInert(html);
+		expect(html).not.toContain("attacker.example");
+		expect(html).toContain('<template shadowrootmode="open"><link rel="stylesheet"');
+		expect(html).toContain('part="user-display-name">Mallory');
+		expect(html).toContain('<a href="https://example.com/ok">ok</a>');
+		expect(html).toContain('src="https://example.com/a.png"');
+	});
 
-		afterAll(() => {
-			setDefaultDnsResolver(previousResolver);
-			setDefaultHostTransport(previousTransport);
+	it("keeps Mastodon post HTML inside the embed's shadow root", async () => {
+		const container = await AstroContainer.create();
+		const html = await container.renderToString(Mastodon, {
+			props: { node: { _type: "mastodon", _key: "m", id: `${origin}/@m/123` } },
 		});
-
-		async function renderMastodon(id: string) {
-			const container = await AstroContainer.create();
-			return container.renderToString(Mastodon, {
-				props: { node: { _type: "mastodon", _key: "m", id } },
-			});
-		}
-
-		async function renderLinkPreview(id: string) {
-			const container = await AstroContainer.create();
-			return container.renderToString(LinkPreview, {
-				props: { node: { _type: "linkPreview", _key: "l", id } },
-			});
-		}
-
-		it("strips scripts and event handlers from a Mastodon post", async () => {
-			const html = await renderMastodon("https://mastodon.example/@m/123");
-			expectInert(html);
-			expect(html).not.toContain("attacker.example");
-			expect(html).toContain('<template shadowrootmode="open"><link rel="stylesheet"');
-			expect(html).toContain('part="user-display-name">Mallory');
-			expect(html).toContain('<a href="https://example.com/ok">ok</a>');
-			expect(html).toContain('src="https://example.com/a.png"');
-		});
-
-		it("keeps Mastodon post HTML inside the embed's shadow root", async () => {
-			const html = await renderMastodon("https://mastodon.example/@m/124");
-			expect(html.match(/<\/template>/g)).toHaveLength(1);
-			expect(html.match(/<\/astro-embed-mastodon>/g)).toHaveLength(1);
-			expect(html.indexOf("phish")).toBeLessThan(html.indexOf("</template>"));
-		});
-
-		it("does not fetch a post from a non-public address", async () => {
-			const error = vi.spyOn(console, "error").mockImplementation(() => {});
-			try {
-				const before = requestCount();
-				const html = await renderMastodon(`${origin}/@m/125`);
-				expect(requestCount()).toBe(before);
-				expect(html).not.toContain("Mallory");
-			} finally {
-				error.mockRestore();
-			}
-		});
-
-		it("renders a link preview from a public address", async () => {
-			const html = await renderLinkPreview("https://mastodon.example/page");
-			expect(html).toContain("Internal page");
-		});
-
-		it("does not fetch a link preview page from a non-public address", async () => {
-			const error = vi.spyOn(console, "error").mockImplementation(() => {});
-			try {
-				const before = requestCount();
-				const html = await renderLinkPreview(`${origin}/page`);
-				expect(requestCount()).toBe(before);
-				expect(html).not.toContain("Internal page");
-				expect(html).toContain(`href="${origin}/page"`);
-			} finally {
-				error.mockRestore();
-			}
-		});
+		expect(html.match(/<\/template>/g)).toHaveLength(1);
+		expect(html.match(/<\/astro-embed-mastodon>/g)).toHaveLength(1);
+		expect(html.indexOf("phish")).toBeLessThan(html.indexOf("</template>"));
 	});
 
 	it("sanitizes Mastodon markup rendered with whitespace between the wrapper tags", () => {

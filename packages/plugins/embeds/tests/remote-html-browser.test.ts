@@ -1,11 +1,6 @@
 import type { Server } from "node:http";
 
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import {
-	createFetchHostTransport,
-	setDefaultDnsResolver,
-	setDefaultHostTransport,
-} from "emdash/internal/egress/testing";
 import { chromium, type Browser, type Page } from "playwright";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
@@ -16,27 +11,13 @@ import { startMaliciousServer, XSS } from "./malicious-remote.js";
 let server: Server;
 let origin: string;
 let browser: Browser;
-let previousResolver: ReturnType<typeof setDefaultDnsResolver>;
-let previousTransport: ReturnType<typeof setDefaultHostTransport>;
-const realFetch = globalThis.fetch;
 
 beforeAll(async () => {
 	({ server, origin } = await startMaliciousServer());
-	previousResolver = setDefaultDnsResolver(async (hostname) =>
-		hostname === "mastodon.example" ? ["93.184.216.34"] : [],
-	);
-	previousTransport = setDefaultHostTransport(
-		createFetchHostTransport((input) => {
-			const url = new URL(input instanceof Request ? input.url : input);
-			return realFetch(`${origin}${url.pathname}${url.search}`);
-		}),
-	);
 	browser = await chromium.launch();
 }, 60_000);
 
 afterAll(async () => {
-	setDefaultDnsResolver(previousResolver);
-	setDefaultHostTransport(previousTransport);
 	await browser?.close();
 	server?.close();
 });
@@ -70,7 +51,7 @@ describe("embed payloads in a real browser", () => {
 	it("does not execute the payload from a sanitized Mastodon embed", async () => {
 		const container = await AstroContainer.create();
 		const html = await container.renderToString(Mastodon, {
-			props: { node: { _type: "mastodon", _key: "m", id: "https://mastodon.example/@m/123" } },
+			props: { node: { _type: "mastodon", _key: "m", id: `${origin}/@m/123` } },
 		});
 		const page = await openPage(html);
 		await page.waitForTimeout(500);

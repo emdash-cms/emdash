@@ -4,11 +4,9 @@
  *
  * Wraps astro-embed's LinkPreview component, extracting props from the PT block node.
  * astro-portabletext passes `node` (not `value`) for custom type components.
- * The linked page is fetched only from a public address.
  */
 import { LinkPreview as AstroLinkPreview } from "@astro-community/astro-embed-link-preview";
 import type { LinkPreviewBlock } from "../schemas.js";
-import PublicFetch from "./PublicFetch.astro";
 
 interface Props {
 	node: LinkPreviewBlock;
@@ -18,4 +16,4 @@ const { node } = Astro.props;
 const { id, hideMedia } = node;
 ---
 
-<PublicFetch><AstroLinkPreview id={id} hideMedia={hideMedia} /></PublicFetch>
+<AstroLinkPreview id={id} hideMedia={hideMedia} />

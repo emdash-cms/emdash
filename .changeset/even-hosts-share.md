@@ -19,7 +19,7 @@ Updates outbound HTTP requests made by the server so they follow one set of addr
 - AT Protocol sign-in
 - the Cloudflare Images, Stream, D1, Access and preview integrations
 - the forms and AI Search plugins
-- the Bluesky, Mastodon and Link Preview embeds
+- the Bluesky embed
 
 #### Addresses
 
@@ -69,18 +69,10 @@ These requests have their own limits:
 - **Imports:** at most 5 redirects, as before.
 - **Cloudflare Stream uploads:** no time limit, as before.
 - **Marketplace catalogue and download requests:** no time limit, as before. Marketplace install reports get the 15-minute default.
-- **Mastodon and Link Preview embeds:** 10 seconds and 5 MiB per request.
 
 On Node.js, a response whose `Content-Encoding` lists more than five codings is refused, as `fetch` refuses it.
 
 Plain `http://` URLs keep working wherever they worked before. No new configuration is needed.
-
-#### Not covered yet
-
-These still make requests their own way:
-
-- The Gist embed, whose embed library calls `fetch` itself.
-- GitHub, Google and Microsoft sign-in in `@emdash-cms/auth`, including Microsoft's signing-key download.
 
 #### Package requirements
 
