@@ -269,7 +269,7 @@ msgstr "{0, plural, one {アップロード一覧が上限に達しているた�
 #. placeholder {0}: locationFolders.length
 #. placeholder {0}: visibleFolders.length
 #: packages/admin/src/components/MediaDetailPanel.tsx:1525
-#: packages/admin/src/components/MediaLibrary.tsx:963
+#: packages/admin/src/components/MediaLibrary.tsx:979
 msgid "{0, plural, one {# folder loaded} other {# folders loaded}}"
 msgstr "{0, plural, one {#件のフォルダーを読み込みました} other {#件のフォルダーを読み込みました}}"
 
@@ -1777,8 +1777,8 @@ msgid "Add New"
 msgstr "新規追加"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:160
-#: packages/admin/src/components/MediaLibrary.tsx:813
-#: packages/admin/src/components/MediaLibrary.tsx:818
+#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:834
 msgid "Add new folder"
 msgstr "新しいフォルダーを追加"
 
@@ -2077,7 +2077,7 @@ msgstr "すべてのソース"
 msgid "All statuses"
 msgstr "すべてのステータス"
 
-#: packages/admin/src/components/MediaLibrary.tsx:945
+#: packages/admin/src/components/MediaLibrary.tsx:961
 #: packages/admin/src/components/MediaPickerModal.tsx:408
 #: packages/admin/src/components/Redirects.tsx:736
 msgid "All types"
@@ -2150,7 +2150,7 @@ msgstr "代替テキスト"
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
-#: packages/admin/src/components/MediaLibrary.tsx:1179
+#: packages/admin/src/components/MediaLibrary.tsx:1196
 #: packages/admin/src/components/PortableTextEditor.tsx:4762
 #: packages/admin/src/components/PortableTextEditor.tsx:4828
 msgid "Alt text"
@@ -2162,11 +2162,11 @@ msgstr "代替テキスト"
 msgid "Alt Text"
 msgstr "代替テキスト"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1479
+#: packages/admin/src/components/MediaLibrary.tsx:1496
 msgid "Alt text is not applicable to folders"
 msgstr "フォルダーには代替テキストを設定できません"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "Alt text set"
 msgstr "代替テキスト設定済み"
 
@@ -2494,7 +2494,7 @@ msgid "Attribution"
 msgstr "執筆者の設定"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:98
-#: packages/admin/src/components/MediaLibrary.tsx:948
+#: packages/admin/src/components/MediaLibrary.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:412
 msgid "Audio"
 msgstr "音声"
@@ -2682,7 +2682,7 @@ msgstr "編集に戻りました。"
 msgid "Back to login"
 msgstr "ログインに戻る"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1060
+#: packages/admin/src/components/MediaLibrary.tsx:1077
 msgid "Back to Main library"
 msgstr "メインライブラリに戻る"
 
@@ -3524,7 +3524,7 @@ msgstr "完了した項目を一覧から削除"
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
 #: packages/admin/src/components/ContentList.tsx:1183
-#: packages/admin/src/components/MediaLibrary.tsx:1045
+#: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
 #: packages/admin/src/routes/bylines.tsx:472
@@ -3535,8 +3535,8 @@ msgstr "フィルターをクリア"
 msgid "Clear formatting"
 msgstr "書式をクリア"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1045
-#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1062
+#: packages/admin/src/components/MediaLibrary.tsx:1102
 #: packages/admin/src/components/TaxonomyManager.tsx:1349
 msgid "Clear search"
 msgstr "検索をクリア"
@@ -4349,7 +4349,7 @@ msgstr "サイドバーを読み込めませんでした"
 msgid "Couldn't map \"{draft}\" to a MIME type. Type the MIME directly."
 msgstr "「{draft}」をMIMEタイプに変換できませんでした。MIMEタイプを直接入力してください。"
 
-#: packages/admin/src/components/MediaLibrary.tsx:643
+#: packages/admin/src/components/MediaLibrary.tsx:657
 msgid "Couldn’t move file"
 msgstr "ファイルを移動できませんでした"
 
@@ -4671,7 +4671,7 @@ msgid "Crop selection. Use the Arrow keys to move it."
 msgstr "切り抜き範囲。矢印キーで移動できます。"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:773
-#: packages/admin/src/components/MediaLibrary.tsx:1314
+#: packages/admin/src/components/MediaLibrary.tsx:1331
 msgid "Cropped copy created."
 msgstr "切り抜いたコピーを作成しました。"
 
@@ -5424,7 +5424,7 @@ msgid "Document"
 msgstr "文書"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:95
-#: packages/admin/src/components/MediaLibrary.tsx:949
+#: packages/admin/src/components/MediaLibrary.tsx:965
 #: packages/admin/src/components/MediaPickerModal.tsx:413
 msgid "Documents"
 msgstr "ドキュメント"
@@ -5612,7 +5612,7 @@ msgstr "ここに画像をドロップするか、<0>ファイルを選択</0>"
 msgid "Drop an image here or browse for {label}"
 msgstr "ここに画像をドロップするか、{label}のファイルを選択"
 
-#: packages/admin/src/components/MediaLibrary.tsx:788
+#: packages/admin/src/components/MediaLibrary.tsx:804
 msgid "Drop files to upload"
 msgstr "ファイルをドロップしてアップロード"
 
@@ -5797,8 +5797,8 @@ msgid "Edit folder"
 msgstr "フォルダーを編集"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:1395
-#: packages/admin/src/components/MediaLibrary.tsx:1461
+#: packages/admin/src/components/MediaLibrary.tsx:1412
+#: packages/admin/src/components/MediaLibrary.tsx:1478
 msgid "Edit folder {0}"
 msgstr "フォルダー「{0}」を編集"
 
@@ -7803,7 +7803,7 @@ msgstr "メディアライブラリからファイル"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1444
 #: packages/admin/src/components/MediaDetailPanel.tsx:1449
-#: packages/admin/src/components/MediaLibrary.tsx:1171
+#: packages/admin/src/components/MediaLibrary.tsx:1188
 msgid "Filename"
 msgstr "ファイル名"
 
@@ -7873,7 +7873,7 @@ msgstr "ソースで絞り込む"
 msgid "Filter by status"
 msgstr "ステータスで絞り込む"
 
-#: packages/admin/src/components/MediaLibrary.tsx:951
+#: packages/admin/src/components/MediaLibrary.tsx:967
 #: packages/admin/src/components/MediaPickerModal.tsx:1346
 #: packages/admin/src/components/Redirects.tsx:737
 msgid "Filter by type"
@@ -7970,14 +7970,14 @@ msgstr "フォルダーを更新しました"
 msgid "Folder unavailable"
 msgstr "フォルダーを利用できません"
 
-#: packages/admin/src/components/MediaLibrary.tsx:978
+#: packages/admin/src/components/MediaLibrary.tsx:994
 #: packages/admin/src/components/MediaPickerModal.tsx:1387
 msgid "Folders"
 msgstr "フォルダー"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1552
-#: packages/admin/src/components/MediaLibrary.tsx:988
-#: packages/admin/src/components/MediaLibrary.tsx:1491
+#: packages/admin/src/components/MediaLibrary.tsx:1004
+#: packages/admin/src/components/MediaLibrary.tsx:1508
 #: packages/admin/src/components/MediaPickerModal.tsx:1392
 msgid "Folders could not be loaded."
 msgstr "フォルダーを読み込めませんでした。"
@@ -8139,7 +8139,7 @@ msgstr "Googleの所有権確認"
 msgid "GraphQL"
 msgstr "GraphQL"
 
-#: packages/admin/src/components/MediaLibrary.tsx:906
+#: packages/admin/src/components/MediaLibrary.tsx:922
 #: packages/admin/src/components/MediaPickerModal.tsx:1302
 msgid "Grid view"
 msgstr "グリッド表示"
@@ -8551,7 +8551,7 @@ msgstr "画像URL"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:93
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:256
-#: packages/admin/src/components/MediaLibrary.tsx:946
+#: packages/admin/src/components/MediaLibrary.tsx:962
 #: packages/admin/src/components/MediaPickerModal.tsx:410
 msgid "Images"
 msgstr "画像"
@@ -8734,7 +8734,7 @@ msgstr "非互換"
 msgid "Increase column width"
 msgstr "列幅を拡大"
 
-#: packages/admin/src/components/MediaLibrary.tsx:847
+#: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
 msgstr "既存コンテンツを確認し、使用状況を最新の状態に保ちます。"
 
@@ -9261,10 +9261,10 @@ msgstr "保存せずに移動しますか？"
 msgid "Left"
 msgstr "左"
 
-#: packages/admin/src/components/MediaLibrary.tsx:335
-#: packages/admin/src/components/MediaLibrary.tsx:453
-#: packages/admin/src/components/MediaLibrary.tsx:748
-#: packages/admin/src/components/MediaLibrary.tsx:1280
+#: packages/admin/src/components/MediaLibrary.tsx:349
+#: packages/admin/src/components/MediaLibrary.tsx:467
+#: packages/admin/src/components/MediaLibrary.tsx:762
+#: packages/admin/src/components/MediaLibrary.tsx:1297
 #: packages/admin/src/components/MediaPickerModal.tsx:385
 #: packages/admin/src/components/MediaPickerModal.tsx:402
 msgid "Library"
@@ -9383,7 +9383,7 @@ msgstr "リスト"
 msgid "List each option only once."
 msgstr "選択肢が重複しないようにしてください。"
 
-#: packages/admin/src/components/MediaLibrary.tsx:915
+#: packages/admin/src/components/MediaLibrary.tsx:931
 #: packages/admin/src/components/MediaPickerModal.tsx:1312
 msgid "List view"
 msgstr "リスト表示"
@@ -9417,14 +9417,14 @@ msgstr "さらに読み込む"
 
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:1016
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
 msgstr "さらに読み込む"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1571
-#: packages/admin/src/components/MediaLibrary.tsx:1017
-#: packages/admin/src/components/MediaLibrary.tsx:1213
+#: packages/admin/src/components/MediaLibrary.tsx:1033
+#: packages/admin/src/components/MediaLibrary.tsx:1230
 #: packages/admin/src/components/MediaPickerModal.tsx:1431
 msgid "Load more folders"
 msgstr "さらにフォルダーを読み込む"
@@ -9482,7 +9482,7 @@ msgstr "エディターを読み込み中…"
 msgid "Loading exports…"
 msgstr "エクスポートを読み込み中…"
 
-#: packages/admin/src/components/MediaLibrary.tsx:962
+#: packages/admin/src/components/MediaLibrary.tsx:978
 msgid "Loading folders"
 msgstr "フォルダーを読み込み中"
 
@@ -9494,6 +9494,7 @@ msgstr "フォルダーを読み込み中…"
 msgid "Loading imports…"
 msgstr "インポートを読み込み中…"
 
+#: packages/admin/src/components/MediaLibrary.tsx:1048
 #: packages/admin/src/components/MediaPickerModal.tsx:1448
 msgid "Loading media"
 msgstr "メディアを読み込み中"
@@ -9573,7 +9574,7 @@ msgstr "ウィジェットを読み込み中…"
 #: packages/admin/src/components/MediaDetailPanel.tsx:623
 #: packages/admin/src/components/MediaDetailPanel.tsx:625
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/MediaUsedIn.tsx:245
 #: packages/admin/src/components/PortableTextEditor.tsx:1973
 #: packages/admin/src/components/Redirects.tsx:880
@@ -9870,7 +9871,7 @@ msgid "visualEditing.mediaLibrary"
 msgstr "メディアライブラリ"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:167
-#: packages/admin/src/components/MediaLibrary.tsx:804
+#: packages/admin/src/components/MediaLibrary.tsx:820
 msgid "Media Library"
 msgstr "メディアライブラリ"
 
@@ -9878,7 +9879,7 @@ msgstr "メディアライブラリ"
 msgid "Media links were made relative"
 msgstr "メディアのリンクを相対URLに変換しました"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1266
+#: packages/admin/src/components/MediaLibrary.tsx:1283
 #: packages/admin/src/components/MediaPickerModal.tsx:1609
 msgid "Media pagination"
 msgstr "メディア一覧のページ切り替え"
@@ -9901,7 +9902,7 @@ msgstr "メディアの使用状況"
 msgid "Media usage tracking"
 msgstr "メディアの使用状況"
 
-#: packages/admin/src/components/MediaLibrary.tsx:844
+#: packages/admin/src/components/MediaLibrary.tsx:860
 msgid "Media usage tracking is indexing existing content"
 msgstr "既存コンテンツの使用状況を確認しています"
 
@@ -9913,11 +9914,11 @@ msgstr "メディア使用状況の記録は無効です"
 msgid "Media usage tracking is ready"
 msgstr "メディアの使用状況を確認できるようになりました"
 
-#: packages/admin/src/components/MediaLibrary.tsx:845
+#: packages/admin/src/components/MediaLibrary.tsx:861
 msgid "Media usage tracking is setting up"
 msgstr "メディアの使用状況を設定中です"
 
-#: packages/admin/src/components/MediaLibrary.tsx:842
+#: packages/admin/src/components/MediaLibrary.tsx:858
 msgid "Media usage tracking needs attention"
 msgstr "メディア使用状況の設定を確認してください"
 
@@ -10296,7 +10297,7 @@ msgid "Moved an image"
 msgstr "画像を移動しました"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:636
+#: packages/admin/src/components/MediaLibrary.tsx:650
 msgid "Moved to {0}"
 msgstr "{0}に移動しました"
 
@@ -10459,7 +10460,7 @@ msgstr "新しいコンテンツ"
 msgid "New field"
 msgstr "項目を追加"
 
-#: packages/admin/src/components/MediaLibrary.tsx:817
+#: packages/admin/src/components/MediaLibrary.tsx:833
 msgid "New folder"
 msgstr "新しいフォルダー"
 
@@ -10580,7 +10581,7 @@ msgstr "{label}が見つかりません。"
 msgid "No 404 errors recorded yet."
 msgstr "404エラーはまだ記録されていません。"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "No alt text"
 msgstr "代替テキスト未設定"
 
@@ -10812,8 +10813,8 @@ msgstr "一致する執筆者がありません。"
 msgid "No matching content found."
 msgstr "一致するコンテンツが見つかりません。"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1037
-#: packages/admin/src/components/MediaLibrary.tsx:1081
+#: packages/admin/src/components/MediaLibrary.tsx:1054
+#: packages/admin/src/components/MediaLibrary.tsx:1098
 msgid "No matching media"
 msgstr "一致するメディアがありません"
 
@@ -10834,11 +10835,11 @@ msgstr "一致するタイムゾーンがありません"
 msgid "No maximum"
 msgstr "上限なし"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1104
+#: packages/admin/src/components/MediaLibrary.tsx:1121
 msgid "No media available from this provider."
 msgstr "この連携先で利用できるメディアがありません。"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1103
+#: packages/admin/src/components/MediaLibrary.tsx:1120
 #: packages/admin/src/components/MediaPickerModal.tsx:1469
 msgid "No media found"
 msgstr "メディアが見つかりません"
@@ -11190,8 +11191,8 @@ msgstr "{0}を新しいタブで開く"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
-#: packages/admin/src/components/MediaLibrary.tsx:1379
-#: packages/admin/src/components/MediaLibrary.tsx:1448
+#: packages/admin/src/components/MediaLibrary.tsx:1396
+#: packages/admin/src/components/MediaLibrary.tsx:1465
 msgid "Open folder {0}"
 msgstr "フォルダー「{0}」を開く"
 
@@ -11220,7 +11221,7 @@ msgstr "新しいタブで開く"
 msgid "Open read-only"
 msgstr "閲覧のみで開く"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "Open setup"
 msgstr "設定を開始"
 
@@ -11943,7 +11944,7 @@ msgstr "スペースキーを押して画像の移動を開始します。矢印
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:37
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:42
 #: packages/admin/src/components/MediaDetailPanel.tsx:1678
-#: packages/admin/src/components/MediaLibrary.tsx:1169
+#: packages/admin/src/components/MediaLibrary.tsx:1186
 msgid "Preview"
 msgstr "プレビュー"
 
@@ -13055,8 +13056,8 @@ msgstr "使用終了"
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
 #: packages/admin/src/components/MediaDetailPanel.tsx:1558
-#: packages/admin/src/components/MediaLibrary.tsx:982
-#: packages/admin/src/components/MediaLibrary.tsx:1494
+#: packages/admin/src/components/MediaLibrary.tsx:998
+#: packages/admin/src/components/MediaLibrary.tsx:1511
 #: packages/admin/src/components/MediaPickerModal.tsx:1277
 #: packages/admin/src/components/MediaPickerModal.tsx:1374
 #: packages/admin/src/components/MediaPickerModal.tsx:1399
@@ -13614,7 +13615,7 @@ msgstr "ブロックタイプを検索"
 msgid "Search blocks"
 msgstr "ブロックを検索"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search by filename..."
 msgstr "ファイル名で検索…"
@@ -13692,7 +13693,7 @@ msgstr "IANAタイムゾーンを検索（例：Europe/London）"
 msgid "Search form"
 msgstr "検索フォームを表示"
 
-#: packages/admin/src/components/MediaLibrary.tsx:928
+#: packages/admin/src/components/MediaLibrary.tsx:944
 #: packages/admin/src/components/MediaPickerModal.tsx:1327
 msgid "Search media"
 msgstr "メディアを検索"
@@ -13769,7 +13770,7 @@ msgstr "ユーザーを検索"
 msgid "Search will be turned off for some collections"
 msgstr "一部のコンテンツタイプでは検索が無効になります"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search..."
 msgstr "検索…"
@@ -14219,7 +14220,7 @@ msgstr "下書きに設定"
 msgid "Set up an email provider in Email settings to email users."
 msgstr "ユーザーにメールを送るには、メール設定でメールプロバイダーを設定してください。"
 
-#: packages/admin/src/components/MediaLibrary.tsx:840
+#: packages/admin/src/components/MediaLibrary.tsx:856
 msgid "Set up media usage tracking"
 msgstr "メディアの使用状況を設定"
 
@@ -14560,12 +14561,12 @@ msgstr "サイトマップ、検索用・ソーシャル用メタデータの絶
 msgid "Sites on Cloudflare D1 can additionally restore the database to any minute within the last 30 days using D1 Time Travel — always on, no setup required."
 msgstr "Cloudflare D1を使用しているサイトでは、D1 Time Travelを使用して、データベースを過去30日以内の任意の時点に1分単位で復元できます。この機能は常に有効で、設定は必要ありません。"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1176
+#: packages/admin/src/components/MediaLibrary.tsx:1193
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:280
 msgid "Size"
 msgstr "サイズ"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1475
+#: packages/admin/src/components/MediaLibrary.tsx:1492
 msgid "Size is not applicable to folders"
 msgstr "フォルダーにはサイズを表示できません"
 
@@ -15310,7 +15311,7 @@ msgstr "エクスポートされたパッケージと今回のインポートに
 msgid "The file is not a valid EmDash site package."
 msgstr "このファイルは有効なEmDashサイトパッケージではありません。"
 
-#: packages/admin/src/components/MediaLibrary.tsx:646
+#: packages/admin/src/components/MediaLibrary.tsx:660
 msgid "The file or folder no longer exists."
 msgstr "ファイルまたはフォルダーが見つかりません。"
 
@@ -15912,7 +15913,7 @@ msgstr "このファイルは、読み取り可能なEmDashサイトパッケー
 msgid "This file is not an EmDash site package: it must start with manifest.json."
 msgstr "このファイルはEmDashサイトパッケージではありません。先頭にmanifest.jsonが必要です。"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1052
+#: packages/admin/src/components/MediaLibrary.tsx:1069
 msgid "This folder is empty"
 msgstr "このフォルダーは空です"
 
@@ -16387,7 +16388,7 @@ msgstr "ゴミ箱のページ切り替え"
 msgid "True/false toggle"
 msgstr "オン／オフの切り替え"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1041
+#: packages/admin/src/components/MediaLibrary.tsx:1058
 msgid "Try a broader media type or clear your filters."
 msgstr "表示対象を広げるか、フィルターを解除してください。"
 
@@ -16431,7 +16432,7 @@ msgstr "再試行"
 msgid "Try again in a moment."
 msgstr "少し待ってから、もう一度お試しください。"
 
-#: packages/admin/src/components/MediaLibrary.tsx:653
+#: packages/admin/src/components/MediaLibrary.tsx:667
 msgid "Try again."
 msgstr "もう一度お試しください。"
 
@@ -16443,12 +16444,12 @@ msgstr "もう一度お試しください。失敗が続く場合は、サーバ
 msgid "Try another code"
 msgstr "別のコードを試す"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1082
+#: packages/admin/src/components/MediaLibrary.tsx:1099
 #: packages/admin/src/components/MediaPickerModal.tsx:1472
 msgid "Try another filename or clear your search."
 msgstr "別のファイル名で検索するか、検索をクリアしてください。"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1040
+#: packages/admin/src/components/MediaLibrary.tsx:1057
 msgid "Try another filename, or clear your search and filters."
 msgstr "別のファイル名で検索するか、検索条件とフィルターを解除してください。"
 
@@ -16517,7 +16518,7 @@ msgstr "一意である必要がある値が、2つのレコードで重複し�
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
 #: packages/admin/src/components/FieldEditor.tsx:1692
-#: packages/admin/src/components/MediaLibrary.tsx:1173
+#: packages/admin/src/components/MediaLibrary.tsx:1190
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
 msgid "Type"
@@ -16548,7 +16549,7 @@ msgstr "入力して絞り込み"
 msgid "Type to search"
 msgstr "入力して検索"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1471
+#: packages/admin/src/components/MediaLibrary.tsx:1488
 msgid "Type: Folder"
 msgstr "種類：フォルダー"
 
@@ -16836,7 +16837,7 @@ msgstr "更新中…"
 msgid "visualEditing.uploadImage"
 msgstr "アップロード"
 
-#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:845
 msgid "Upload"
 msgstr "アップロード"
 
@@ -16879,18 +16880,18 @@ msgstr "アップロードに失敗しました"
 msgid "Upload files"
 msgstr "ファイルをアップロード"
 
-#: packages/admin/src/components/MediaLibrary.tsx:747
-#: packages/admin/src/components/MediaLibrary.tsx:1057
-#: packages/admin/src/components/MediaLibrary.tsx:1072
-#: packages/admin/src/components/MediaLibrary.tsx:1096
+#: packages/admin/src/components/MediaLibrary.tsx:761
+#: packages/admin/src/components/MediaLibrary.tsx:1074
+#: packages/admin/src/components/MediaLibrary.tsx:1089
+#: packages/admin/src/components/MediaLibrary.tsx:1113
 msgid "Upload Files"
 msgstr "ファイルをアップロード"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1053
+#: packages/admin/src/components/MediaLibrary.tsx:1070
 msgid "Upload files here or move media here from Media Details."
 msgstr "ここにファイルをアップロードするか、メディアの詳細画面からここにメディアを移動してください。"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1069
+#: packages/admin/src/components/MediaLibrary.tsx:1086
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "画像、動画、ドキュメントをアップロードし、再利用できる素材を1か所で管理します。"
 
@@ -16898,7 +16899,7 @@ msgstr "画像、動画、ドキュメントをアップロードし、再利用
 msgid "Upload Media"
 msgstr "メディアをアップロード"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1093
+#: packages/admin/src/components/MediaLibrary.tsx:1110
 msgid "Upload media to keep reusable assets in one place."
 msgstr "メディアをアップロードし、再利用できる素材を1か所で管理します。"
 
@@ -16915,7 +16916,7 @@ msgid "Upload site packages and check whether they can be imported. Admin includ
 msgstr "サイトパッケージをアップロードし、インポートできるか確認します。管理者権限にも含まれています。エージェントのアクセス範囲を制限するには、管理者権限の代わりにこの権限を選択してください。"
 
 #. placeholder {0}: activeProviderInfo?.name || t`Library`
-#: packages/admin/src/components/MediaLibrary.tsx:748
+#: packages/admin/src/components/MediaLibrary.tsx:762
 msgid "Upload to {0}"
 msgstr "{0}にアップロード"
 
@@ -17270,7 +17271,7 @@ msgstr "縦並び"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:99
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
-#: packages/admin/src/components/MediaLibrary.tsx:947
+#: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
 #: packages/admin/src/components/PortableTextEditor.tsx:2568
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
@@ -17298,7 +17299,7 @@ msgstr "メール送信サービスの状態を確認し、テストメールを
 msgid "View live"
 msgstr "公開版を表示"
 
-#: packages/admin/src/components/MediaLibrary.tsx:893
+#: packages/admin/src/components/MediaLibrary.tsx:909
 #: packages/admin/src/components/MediaPickerModal.tsx:1285
 msgid "View mode"
 msgstr "表示モード"
@@ -17307,7 +17308,7 @@ msgstr "表示モード"
 msgid "View published"
 msgstr "公開版を表示"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "View setup"
 msgstr "設定を確認"
 
@@ -17773,7 +17774,7 @@ msgstr "自分のユーザー権限は変更できません"
 msgid "You do not have permission to edit this asset."
 msgstr "この画像を編集する権限がありません。"
 
-#: packages/admin/src/components/MediaLibrary.tsx:651
+#: packages/admin/src/components/MediaLibrary.tsx:665
 msgid "You don’t have permission to move this file."
 msgstr "このファイルを移動する権限がありません。"
 
@@ -17965,8 +17966,8 @@ msgstr "最新の編集内容を保存できませんでした"
 msgid "Your LinkedIn profile username"
 msgstr "LinkedInプロフィールのユーザー名"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1068
-#: packages/admin/src/components/MediaLibrary.tsx:1092
+#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1109
 msgid "Your media library is empty"
 msgstr "メディアライブラリは空です"
 

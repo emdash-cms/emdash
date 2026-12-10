@@ -269,7 +269,7 @@ msgstr "{0, plural, one {# tệp chưa được thêm vì danh sách tải lên 
 #. placeholder {0}: locationFolders.length
 #. placeholder {0}: visibleFolders.length
 #: packages/admin/src/components/MediaDetailPanel.tsx:1525
-#: packages/admin/src/components/MediaLibrary.tsx:963
+#: packages/admin/src/components/MediaLibrary.tsx:979
 msgid "{0, plural, one {# folder loaded} other {# folders loaded}}"
 msgstr "{0, plural, one {Đã tải # thư mục} other {Đã tải # thư mục}}"
 
@@ -1777,8 +1777,8 @@ msgid "Add New"
 msgstr "Thêm mới"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:160
-#: packages/admin/src/components/MediaLibrary.tsx:813
-#: packages/admin/src/components/MediaLibrary.tsx:818
+#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:834
 msgid "Add new folder"
 msgstr "Thêm thư mục mới"
 
@@ -2077,7 +2077,7 @@ msgstr "Tất cả nguồn"
 msgid "All statuses"
 msgstr "Tất cả trạng thái"
 
-#: packages/admin/src/components/MediaLibrary.tsx:945
+#: packages/admin/src/components/MediaLibrary.tsx:961
 #: packages/admin/src/components/MediaPickerModal.tsx:408
 #: packages/admin/src/components/Redirects.tsx:736
 msgid "All types"
@@ -2150,7 +2150,7 @@ msgstr "Văn bản thay thế"
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
-#: packages/admin/src/components/MediaLibrary.tsx:1179
+#: packages/admin/src/components/MediaLibrary.tsx:1196
 #: packages/admin/src/components/PortableTextEditor.tsx:4762
 #: packages/admin/src/components/PortableTextEditor.tsx:4828
 msgid "Alt text"
@@ -2162,11 +2162,11 @@ msgstr "Văn bản thay thế"
 msgid "Alt Text"
 msgstr "Văn bản thay thế"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1479
+#: packages/admin/src/components/MediaLibrary.tsx:1496
 msgid "Alt text is not applicable to folders"
 msgstr "Văn bản thay thế không áp dụng cho thư mục"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "Alt text set"
 msgstr "Đã đặt văn bản thay thế"
 
@@ -2494,7 +2494,7 @@ msgid "Attribution"
 msgstr "Liên kết tài khoản"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:98
-#: packages/admin/src/components/MediaLibrary.tsx:948
+#: packages/admin/src/components/MediaLibrary.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:412
 msgid "Audio"
 msgstr "Âm thanh"
@@ -2682,7 +2682,7 @@ msgstr "Quay lại sửa."
 msgid "Back to login"
 msgstr "Quay lại đăng nhập"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1060
+#: packages/admin/src/components/MediaLibrary.tsx:1077
 msgid "Back to Main library"
 msgstr "Quay lại Thư viện chính"
 
@@ -3524,7 +3524,7 @@ msgstr "Xoá mục đã hoàn tất"
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
 #: packages/admin/src/components/ContentList.tsx:1183
-#: packages/admin/src/components/MediaLibrary.tsx:1045
+#: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
 #: packages/admin/src/routes/bylines.tsx:472
@@ -3535,8 +3535,8 @@ msgstr "Xoá bộ lọc"
 msgid "Clear formatting"
 msgstr "Xoá định dạng"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1045
-#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1062
+#: packages/admin/src/components/MediaLibrary.tsx:1102
 #: packages/admin/src/components/TaxonomyManager.tsx:1349
 msgid "Clear search"
 msgstr "Xoá tìm kiếm"
@@ -4349,7 +4349,7 @@ msgstr "Không tải được các thanh bên của bạn"
 msgid "Couldn't map \"{draft}\" to a MIME type. Type the MIME directly."
 msgstr "Không thể ánh xạ \"{draft}\" sang loại MIME. Hãy nhập trực tiếp MIME."
 
-#: packages/admin/src/components/MediaLibrary.tsx:643
+#: packages/admin/src/components/MediaLibrary.tsx:657
 msgid "Couldn’t move file"
 msgstr "Không thể di chuyển tệp"
 
@@ -4671,7 +4671,7 @@ msgid "Crop selection. Use the Arrow keys to move it."
 msgstr "Vùng cắt. Dùng các phím mũi tên để di chuyển."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:773
-#: packages/admin/src/components/MediaLibrary.tsx:1314
+#: packages/admin/src/components/MediaLibrary.tsx:1331
 msgid "Cropped copy created."
 msgstr "Đã tạo bản sao đã cắt."
 
@@ -5424,7 +5424,7 @@ msgid "Document"
 msgstr "Tài liệu"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:95
-#: packages/admin/src/components/MediaLibrary.tsx:949
+#: packages/admin/src/components/MediaLibrary.tsx:965
 #: packages/admin/src/components/MediaPickerModal.tsx:413
 msgid "Documents"
 msgstr "Tài liệu"
@@ -5612,7 +5612,7 @@ msgstr "Thả ảnh vào đây hoặc <0>chọn tệp</0>"
 msgid "Drop an image here or browse for {label}"
 msgstr "Thả ảnh vào đây hoặc chọn tệp cho {label}"
 
-#: packages/admin/src/components/MediaLibrary.tsx:788
+#: packages/admin/src/components/MediaLibrary.tsx:804
 msgid "Drop files to upload"
 msgstr "Thả tệp vào đây để tải lên"
 
@@ -5797,8 +5797,8 @@ msgid "Edit folder"
 msgstr "Sửa thư mục"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:1395
-#: packages/admin/src/components/MediaLibrary.tsx:1461
+#: packages/admin/src/components/MediaLibrary.tsx:1412
+#: packages/admin/src/components/MediaLibrary.tsx:1478
 msgid "Edit folder {0}"
 msgstr "Sửa thư mục {0}"
 
@@ -7803,7 +7803,7 @@ msgstr "Tệp từ thư viện"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1444
 #: packages/admin/src/components/MediaDetailPanel.tsx:1449
-#: packages/admin/src/components/MediaLibrary.tsx:1171
+#: packages/admin/src/components/MediaLibrary.tsx:1188
 msgid "Filename"
 msgstr "Tên tệp"
 
@@ -7873,7 +7873,7 @@ msgstr "Lọc theo nguồn"
 msgid "Filter by status"
 msgstr "Lọc theo trạng thái"
 
-#: packages/admin/src/components/MediaLibrary.tsx:951
+#: packages/admin/src/components/MediaLibrary.tsx:967
 #: packages/admin/src/components/MediaPickerModal.tsx:1346
 #: packages/admin/src/components/Redirects.tsx:737
 msgid "Filter by type"
@@ -7970,14 +7970,14 @@ msgstr "Đã sửa thư mục"
 msgid "Folder unavailable"
 msgstr "Thư mục không khả dụng"
 
-#: packages/admin/src/components/MediaLibrary.tsx:978
+#: packages/admin/src/components/MediaLibrary.tsx:994
 #: packages/admin/src/components/MediaPickerModal.tsx:1387
 msgid "Folders"
 msgstr "Thư mục"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1552
-#: packages/admin/src/components/MediaLibrary.tsx:988
-#: packages/admin/src/components/MediaLibrary.tsx:1491
+#: packages/admin/src/components/MediaLibrary.tsx:1004
+#: packages/admin/src/components/MediaLibrary.tsx:1508
 #: packages/admin/src/components/MediaPickerModal.tsx:1392
 msgid "Folders could not be loaded."
 msgstr "Không thể tải các thư mục."
@@ -8139,7 +8139,7 @@ msgstr "Xác minh Google"
 msgid "GraphQL"
 msgstr "GraphQL"
 
-#: packages/admin/src/components/MediaLibrary.tsx:906
+#: packages/admin/src/components/MediaLibrary.tsx:922
 #: packages/admin/src/components/MediaPickerModal.tsx:1302
 msgid "Grid view"
 msgstr "Xem dạng lưới"
@@ -8551,7 +8551,7 @@ msgstr "URL ảnh"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:93
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:256
-#: packages/admin/src/components/MediaLibrary.tsx:946
+#: packages/admin/src/components/MediaLibrary.tsx:962
 #: packages/admin/src/components/MediaPickerModal.tsx:410
 msgid "Images"
 msgstr "Hình ảnh"
@@ -8734,7 +8734,7 @@ msgstr "Không tương thích"
 msgid "Increase column width"
 msgstr "Tăng độ rộng cột"
 
-#: packages/admin/src/components/MediaLibrary.tsx:847
+#: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
 msgstr "Lập chỉ mục nội dung hiện có và luôn cập nhật kết quả 'Được dùng ở'."
 
@@ -9261,10 +9261,10 @@ msgstr "Rời đi mà không lưu?"
 msgid "Left"
 msgstr "Trái"
 
-#: packages/admin/src/components/MediaLibrary.tsx:335
-#: packages/admin/src/components/MediaLibrary.tsx:453
-#: packages/admin/src/components/MediaLibrary.tsx:748
-#: packages/admin/src/components/MediaLibrary.tsx:1280
+#: packages/admin/src/components/MediaLibrary.tsx:349
+#: packages/admin/src/components/MediaLibrary.tsx:467
+#: packages/admin/src/components/MediaLibrary.tsx:762
+#: packages/admin/src/components/MediaLibrary.tsx:1297
 #: packages/admin/src/components/MediaPickerModal.tsx:385
 #: packages/admin/src/components/MediaPickerModal.tsx:402
 msgid "Library"
@@ -9383,7 +9383,7 @@ msgstr "Danh sách"
 msgid "List each option only once."
 msgstr "Mỗi lựa chọn chỉ liệt kê một lần."
 
-#: packages/admin/src/components/MediaLibrary.tsx:915
+#: packages/admin/src/components/MediaLibrary.tsx:931
 #: packages/admin/src/components/MediaPickerModal.tsx:1312
 msgid "List view"
 msgstr "Xem dạng danh sách"
@@ -9417,14 +9417,14 @@ msgstr "Tải thêm"
 
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:1016
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
 msgstr "Tải thêm"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1571
-#: packages/admin/src/components/MediaLibrary.tsx:1017
-#: packages/admin/src/components/MediaLibrary.tsx:1213
+#: packages/admin/src/components/MediaLibrary.tsx:1033
+#: packages/admin/src/components/MediaLibrary.tsx:1230
 #: packages/admin/src/components/MediaPickerModal.tsx:1431
 msgid "Load more folders"
 msgstr "Tải thêm thư mục"
@@ -9482,7 +9482,7 @@ msgstr "Đang tải trình soạn thảo..."
 msgid "Loading exports…"
 msgstr "Đang tải các bản xuất…"
 
-#: packages/admin/src/components/MediaLibrary.tsx:962
+#: packages/admin/src/components/MediaLibrary.tsx:978
 msgid "Loading folders"
 msgstr "Đang tải thư mục"
 
@@ -9494,6 +9494,7 @@ msgstr "Đang tải thư mục..."
 msgid "Loading imports…"
 msgstr "Đang tải các lần nhập…"
 
+#: packages/admin/src/components/MediaLibrary.tsx:1048
 #: packages/admin/src/components/MediaPickerModal.tsx:1448
 msgid "Loading media"
 msgstr "Đang tải tệp trong thư viện"
@@ -9573,7 +9574,7 @@ msgstr "Đang tải tiện ích..."
 #: packages/admin/src/components/MediaDetailPanel.tsx:623
 #: packages/admin/src/components/MediaDetailPanel.tsx:625
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/MediaUsedIn.tsx:245
 #: packages/admin/src/components/PortableTextEditor.tsx:1973
 #: packages/admin/src/components/Redirects.tsx:880
@@ -9870,7 +9871,7 @@ msgid "visualEditing.mediaLibrary"
 msgstr "Thư viện"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:167
-#: packages/admin/src/components/MediaLibrary.tsx:804
+#: packages/admin/src/components/MediaLibrary.tsx:820
 msgid "Media Library"
 msgstr "Thư viện"
 
@@ -9878,7 +9879,7 @@ msgstr "Thư viện"
 msgid "Media links were made relative"
 msgstr "Đã chuyển liên kết tới tệp trong thư viện sang dạng tương đối"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1266
+#: packages/admin/src/components/MediaLibrary.tsx:1283
 #: packages/admin/src/components/MediaPickerModal.tsx:1609
 msgid "Media pagination"
 msgstr "Phân trang thư viện"
@@ -9901,7 +9902,7 @@ msgstr "Nơi dùng tệp trong thư viện"
 msgid "Media usage tracking"
 msgstr "Theo dõi nơi dùng tệp trong thư viện"
 
-#: packages/admin/src/components/MediaLibrary.tsx:844
+#: packages/admin/src/components/MediaLibrary.tsx:860
 msgid "Media usage tracking is indexing existing content"
 msgstr "Tính năng theo dõi nơi dùng tệp đang lập chỉ mục nội dung hiện có"
 
@@ -9913,11 +9914,11 @@ msgstr "Theo dõi nơi dùng tệp trong thư viện đang tắt"
 msgid "Media usage tracking is ready"
 msgstr "Đã sẵn sàng theo dõi nơi dùng tệp trong thư viện"
 
-#: packages/admin/src/components/MediaLibrary.tsx:845
+#: packages/admin/src/components/MediaLibrary.tsx:861
 msgid "Media usage tracking is setting up"
 msgstr "Đang thiết lập tính năng theo dõi nơi dùng tệp"
 
-#: packages/admin/src/components/MediaLibrary.tsx:842
+#: packages/admin/src/components/MediaLibrary.tsx:858
 msgid "Media usage tracking needs attention"
 msgstr "Tính năng theo dõi nơi dùng tệp cần được kiểm tra"
 
@@ -10296,7 +10297,7 @@ msgid "Moved an image"
 msgstr "Đã di chuyển một ảnh"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:636
+#: packages/admin/src/components/MediaLibrary.tsx:650
 msgid "Moved to {0}"
 msgstr "Đã chuyển đến {0}"
 
@@ -10459,7 +10460,7 @@ msgstr ""
 msgid "New field"
 msgstr "Trường mới"
 
-#: packages/admin/src/components/MediaLibrary.tsx:817
+#: packages/admin/src/components/MediaLibrary.tsx:833
 msgid "New folder"
 msgstr "Thư mục mới"
 
@@ -10580,7 +10581,7 @@ msgstr "Không tìm thấy {label} nào."
 msgid "No 404 errors recorded yet."
 msgstr "Chưa ghi nhận lỗi 404 nào."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "No alt text"
 msgstr "Không có văn bản thay thế"
 
@@ -10812,8 +10813,8 @@ msgstr "Không có tác giả phù hợp."
 msgid "No matching content found."
 msgstr "Không tìm thấy nội dung phù hợp."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1037
-#: packages/admin/src/components/MediaLibrary.tsx:1081
+#: packages/admin/src/components/MediaLibrary.tsx:1054
+#: packages/admin/src/components/MediaLibrary.tsx:1098
 msgid "No matching media"
 msgstr "Không có tệp thư viện nào khớp"
 
@@ -10834,11 +10835,11 @@ msgstr "Không có múi giờ nào khớp"
 msgid "No maximum"
 msgstr "Không giới hạn"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1104
+#: packages/admin/src/components/MediaLibrary.tsx:1121
 msgid "No media available from this provider."
 msgstr "Nhà cung cấp này chưa có tệp thư viện nào."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1103
+#: packages/admin/src/components/MediaLibrary.tsx:1120
 #: packages/admin/src/components/MediaPickerModal.tsx:1469
 msgid "No media found"
 msgstr "Không tìm thấy tệp thư viện nào"
@@ -11190,8 +11191,8 @@ msgstr "Mở {0} trong tab mới"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
-#: packages/admin/src/components/MediaLibrary.tsx:1379
-#: packages/admin/src/components/MediaLibrary.tsx:1448
+#: packages/admin/src/components/MediaLibrary.tsx:1396
+#: packages/admin/src/components/MediaLibrary.tsx:1465
 msgid "Open folder {0}"
 msgstr "Mở thư mục {0}"
 
@@ -11220,7 +11221,7 @@ msgstr "Mở trong tab mới"
 msgid "Open read-only"
 msgstr "Mở ở chế độ chỉ đọc"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "Open setup"
 msgstr "Mở phần thiết lập"
 
@@ -11943,7 +11944,7 @@ msgstr "Nhấn Space để chọn ảnh. Dùng các phím mũi tên để di chu
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:37
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:42
 #: packages/admin/src/components/MediaDetailPanel.tsx:1678
-#: packages/admin/src/components/MediaLibrary.tsx:1169
+#: packages/admin/src/components/MediaLibrary.tsx:1186
 msgid "Preview"
 msgstr "Xem trước"
 
@@ -13055,8 +13056,8 @@ msgstr "Đã ngừng dùng"
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
 #: packages/admin/src/components/MediaDetailPanel.tsx:1558
-#: packages/admin/src/components/MediaLibrary.tsx:982
-#: packages/admin/src/components/MediaLibrary.tsx:1494
+#: packages/admin/src/components/MediaLibrary.tsx:998
+#: packages/admin/src/components/MediaLibrary.tsx:1511
 #: packages/admin/src/components/MediaPickerModal.tsx:1277
 #: packages/admin/src/components/MediaPickerModal.tsx:1374
 #: packages/admin/src/components/MediaPickerModal.tsx:1399
@@ -13614,7 +13615,7 @@ msgstr "Tìm loại khối"
 msgid "Search blocks"
 msgstr "Tìm khối"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search by filename..."
 msgstr "Tìm theo tên tệp..."
@@ -13692,7 +13693,7 @@ msgstr "Tìm múi giờ IANA (ví dụ: Europe/London)"
 msgid "Search form"
 msgstr "Biểu mẫu tìm kiếm"
 
-#: packages/admin/src/components/MediaLibrary.tsx:928
+#: packages/admin/src/components/MediaLibrary.tsx:944
 #: packages/admin/src/components/MediaPickerModal.tsx:1327
 msgid "Search media"
 msgstr "Tìm trong thư viện"
@@ -13769,7 +13770,7 @@ msgstr "Tìm tài khoản"
 msgid "Search will be turned off for some collections"
 msgstr "Tìm kiếm sẽ bị tắt ở một số bộ sưu tập"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search..."
 msgstr "Tìm kiếm..."
@@ -14219,7 +14220,7 @@ msgstr "Chuyển về nháp"
 msgid "Set up an email provider in Email settings to email users."
 msgstr "Hãy thiết lập nhà cung cấp email trong cài đặt Email để gửi email cho các tài khoản."
 
-#: packages/admin/src/components/MediaLibrary.tsx:840
+#: packages/admin/src/components/MediaLibrary.tsx:856
 msgid "Set up media usage tracking"
 msgstr "Thiết lập theo dõi nơi dùng tệp trong thư viện"
 
@@ -14560,12 +14561,12 @@ msgstr "Sơ đồ trang web (sitemap) và các URL tuyệt đối trong thẻ me
 msgid "Sites on Cloudflare D1 can additionally restore the database to any minute within the last 30 days using D1 Time Travel — always on, no setup required."
 msgstr "Trang web sử dụng Cloudflare D1 có thể khôi phục cơ sở dữ liệu về bất kỳ thời điểm nào trong 30 ngày gần nhất qua D1 Time Travel (mặc định luôn bật, không cần thiết lập)."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1176
+#: packages/admin/src/components/MediaLibrary.tsx:1193
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:280
 msgid "Size"
 msgstr "Kích thước"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1475
+#: packages/admin/src/components/MediaLibrary.tsx:1492
 msgid "Size is not applicable to folders"
 msgstr "Kích thước không áp dụng cho thư mục"
 
@@ -15310,7 +15311,7 @@ msgstr "Quá trình nhập dữ liệu từ gói này sẽ thay đổi nội dun
 msgid "The file is not a valid EmDash site package."
 msgstr "Tệp này không phải là gói dữ liệu trang web EmDash hợp lệ."
 
-#: packages/admin/src/components/MediaLibrary.tsx:646
+#: packages/admin/src/components/MediaLibrary.tsx:660
 msgid "The file or folder no longer exists."
 msgstr "Tệp hoặc thư mục không còn tồn tại."
 
@@ -15912,7 +15913,7 @@ msgstr "Tệp này không phải gói trang web EmDash đọc được."
 msgid "This file is not an EmDash site package: it must start with manifest.json."
 msgstr "Tệp này không phải gói trang web EmDash: nó phải bắt đầu bằng manifest.json."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1052
+#: packages/admin/src/components/MediaLibrary.tsx:1069
 msgid "This folder is empty"
 msgstr "Thư mục này trống"
 
@@ -16387,7 +16388,7 @@ msgstr "Phân trang thùng rác"
 msgid "True/false toggle"
 msgstr "Công tắc đúng/sai"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1041
+#: packages/admin/src/components/MediaLibrary.tsx:1058
 msgid "Try a broader media type or clear your filters."
 msgstr "Hãy thử một loại tệp thư viện rộng hơn hoặc xoá các bộ lọc."
 
@@ -16431,7 +16432,7 @@ msgstr "Thử lại"
 msgid "Try again in a moment."
 msgstr ""
 
-#: packages/admin/src/components/MediaLibrary.tsx:653
+#: packages/admin/src/components/MediaLibrary.tsx:667
 msgid "Try again."
 msgstr "Hãy thử lại."
 
@@ -16443,12 +16444,12 @@ msgstr "Hãy thử lại. Nếu vẫn lỗi, hãy kiểm tra nhật ký máy ch�
 msgid "Try another code"
 msgstr "Thử mã khác"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1082
+#: packages/admin/src/components/MediaLibrary.tsx:1099
 #: packages/admin/src/components/MediaPickerModal.tsx:1472
 msgid "Try another filename or clear your search."
 msgstr "Hãy thử tên tệp khác hoặc xoá nội dung tìm kiếm."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1040
+#: packages/admin/src/components/MediaLibrary.tsx:1057
 msgid "Try another filename, or clear your search and filters."
 msgstr "Hãy thử tên tệp khác, hoặc xoá nội dung tìm kiếm và các bộ lọc."
 
@@ -16517,7 +16518,7 @@ msgstr "Hai bản ghi bị trùng giá trị tại trường bắt buộc duy nh
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
 #: packages/admin/src/components/FieldEditor.tsx:1692
-#: packages/admin/src/components/MediaLibrary.tsx:1173
+#: packages/admin/src/components/MediaLibrary.tsx:1190
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
 msgid "Type"
@@ -16548,7 +16549,7 @@ msgstr "Gõ để lọc"
 msgid "Type to search"
 msgstr "Gõ để tìm"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1471
+#: packages/admin/src/components/MediaLibrary.tsx:1488
 msgid "Type: Folder"
 msgstr "Loại: Thư mục"
 
@@ -16836,7 +16837,7 @@ msgstr "Đang cập nhật..."
 msgid "visualEditing.uploadImage"
 msgstr "Tải lên"
 
-#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:845
 msgid "Upload"
 msgstr "Tải lên"
 
@@ -16879,18 +16880,18 @@ msgstr "Tải lên thất bại"
 msgid "Upload files"
 msgstr "Tải lên tệp"
 
-#: packages/admin/src/components/MediaLibrary.tsx:747
-#: packages/admin/src/components/MediaLibrary.tsx:1057
-#: packages/admin/src/components/MediaLibrary.tsx:1072
-#: packages/admin/src/components/MediaLibrary.tsx:1096
+#: packages/admin/src/components/MediaLibrary.tsx:761
+#: packages/admin/src/components/MediaLibrary.tsx:1074
+#: packages/admin/src/components/MediaLibrary.tsx:1089
+#: packages/admin/src/components/MediaLibrary.tsx:1113
 msgid "Upload Files"
 msgstr "Tải lên tệp"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1053
+#: packages/admin/src/components/MediaLibrary.tsx:1070
 msgid "Upload files here or move media here from Media Details."
 msgstr "Tải tệp lên tại đây hoặc chuyển tệp vào đây từ mục Chi tiết tệp."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1069
+#: packages/admin/src/components/MediaLibrary.tsx:1086
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "Tải lên hình ảnh, video và tài liệu để lưu trữ tập trung các tài nguyên tái sử dụng."
 
@@ -16898,7 +16899,7 @@ msgstr "Tải lên hình ảnh, video và tài liệu để lưu trữ tập tru
 msgid "Upload Media"
 msgstr "Tải lên thư viện"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1093
+#: packages/admin/src/components/MediaLibrary.tsx:1110
 msgid "Upload media to keep reusable assets in one place."
 msgstr "Tải tệp lên để lưu trữ tập trung các tài nguyên tái sử dụng."
 
@@ -16915,7 +16916,7 @@ msgid "Upload site packages and check whether they can be imported. Admin includ
 msgstr "Tải lên gói trang web và kiểm tra khả năng nhập dữ liệu. Quyền Quản trị đã bao gồm phạm vi này; hãy chọn quyền này thay vì Quản trị để cấp quyền vừa đủ cho trợ lý."
 
 #. placeholder {0}: activeProviderInfo?.name || t`Library`
-#: packages/admin/src/components/MediaLibrary.tsx:748
+#: packages/admin/src/components/MediaLibrary.tsx:762
 msgid "Upload to {0}"
 msgstr "Tải lên {0}"
 
@@ -17270,7 +17271,7 @@ msgstr "Dọc"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:99
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
-#: packages/admin/src/components/MediaLibrary.tsx:947
+#: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
 #: packages/admin/src/components/PortableTextEditor.tsx:2568
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
@@ -17298,7 +17299,7 @@ msgstr "Xem trạng thái nhà cung cấp email và gửi email thử"
 msgid "View live"
 msgstr "Xem bản live"
 
-#: packages/admin/src/components/MediaLibrary.tsx:893
+#: packages/admin/src/components/MediaLibrary.tsx:909
 #: packages/admin/src/components/MediaPickerModal.tsx:1285
 msgid "View mode"
 msgstr "Chế độ xem"
@@ -17307,7 +17308,7 @@ msgstr "Chế độ xem"
 msgid "View published"
 msgstr "Xem bản đã xuất bản"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "View setup"
 msgstr "Xem thiết lập"
 
@@ -17773,7 +17774,7 @@ msgstr "Bạn không thể đổi vai trò của chính mình"
 msgid "You do not have permission to edit this asset."
 msgstr "Bạn không có quyền sửa tệp này."
 
-#: packages/admin/src/components/MediaLibrary.tsx:651
+#: packages/admin/src/components/MediaLibrary.tsx:665
 msgid "You don’t have permission to move this file."
 msgstr "Bạn không có quyền di chuyển tệp này."
 
@@ -17965,8 +17966,8 @@ msgstr ""
 msgid "Your LinkedIn profile username"
 msgstr "Tên tài khoản hồ sơ LinkedIn của bạn"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1068
-#: packages/admin/src/components/MediaLibrary.tsx:1092
+#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1109
 msgid "Your media library is empty"
 msgstr "Thư viện của bạn đang trống"
 

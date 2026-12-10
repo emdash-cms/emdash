@@ -269,7 +269,7 @@ msgstr "{0, plural, one {Δεν προστέθηκε # αρχείο επειδή
 #. placeholder {0}: locationFolders.length
 #. placeholder {0}: visibleFolders.length
 #: packages/admin/src/components/MediaDetailPanel.tsx:1525
-#: packages/admin/src/components/MediaLibrary.tsx:963
+#: packages/admin/src/components/MediaLibrary.tsx:979
 msgid "{0, plural, one {# folder loaded} other {# folders loaded}}"
 msgstr "{0, plural, one {Φορτώθηκε # φάκελος} other {Φορτώθηκαν # φάκελοι}}"
 
@@ -1777,8 +1777,8 @@ msgid "Add New"
 msgstr "Προσθήκη νέου"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:160
-#: packages/admin/src/components/MediaLibrary.tsx:813
-#: packages/admin/src/components/MediaLibrary.tsx:818
+#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:834
 msgid "Add new folder"
 msgstr "Προσθήκη νέου φακέλου"
 
@@ -2077,7 +2077,7 @@ msgstr "Όλες οι πηγές"
 msgid "All statuses"
 msgstr "Όλες οι καταστάσεις"
 
-#: packages/admin/src/components/MediaLibrary.tsx:945
+#: packages/admin/src/components/MediaLibrary.tsx:961
 #: packages/admin/src/components/MediaPickerModal.tsx:408
 #: packages/admin/src/components/Redirects.tsx:736
 msgid "All types"
@@ -2150,7 +2150,7 @@ msgstr "Εναλλακτικό κείμενο"
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
-#: packages/admin/src/components/MediaLibrary.tsx:1179
+#: packages/admin/src/components/MediaLibrary.tsx:1196
 #: packages/admin/src/components/PortableTextEditor.tsx:4762
 #: packages/admin/src/components/PortableTextEditor.tsx:4828
 msgid "Alt text"
@@ -2162,11 +2162,11 @@ msgstr "Εναλλακτικό κείμενο"
 msgid "Alt Text"
 msgstr "Εναλλακτικό κείμενο"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1479
+#: packages/admin/src/components/MediaLibrary.tsx:1496
 msgid "Alt text is not applicable to folders"
 msgstr "Το εναλλακτικό κείμενο δεν ισχύει για φακέλους."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "Alt text set"
 msgstr "Εναλλακτική περιγραφή"
 
@@ -2494,7 +2494,7 @@ msgid "Attribution"
 msgstr "Αναφορά δημιουργού"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:98
-#: packages/admin/src/components/MediaLibrary.tsx:948
+#: packages/admin/src/components/MediaLibrary.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:412
 msgid "Audio"
 msgstr "Ήχος"
@@ -2682,7 +2682,7 @@ msgstr "Επιστροφή στην επεξεργασία."
 msgid "Back to login"
 msgstr "Άλλοι τρόποι σύνδεσης"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1060
+#: packages/admin/src/components/MediaLibrary.tsx:1077
 msgid "Back to Main library"
 msgstr "Επιστροφή στην κύρια βιβλιοθήκη"
 
@@ -3524,7 +3524,7 @@ msgstr "Εκκαθάριση ολοκληρωμένων στοιχείων"
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
 #: packages/admin/src/components/ContentList.tsx:1183
-#: packages/admin/src/components/MediaLibrary.tsx:1045
+#: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
 #: packages/admin/src/routes/bylines.tsx:472
@@ -3535,8 +3535,8 @@ msgstr "Καθαρισμός φίλτρων"
 msgid "Clear formatting"
 msgstr "Αφαίρεση μορφοποίησης"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1045
-#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1062
+#: packages/admin/src/components/MediaLibrary.tsx:1102
 #: packages/admin/src/components/TaxonomyManager.tsx:1349
 msgid "Clear search"
 msgstr "Εκκαθάριση αναζήτησης"
@@ -4349,7 +4349,7 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των πλευρικών
 msgid "Couldn't map \"{draft}\" to a MIME type. Type the MIME directly."
 msgstr "Δεν βρέθηκε τύπος MIME που να αντιστοιχεί στο «{draft}». Πληκτρολογήστε απευθείας τον τύπο MIME."
 
-#: packages/admin/src/components/MediaLibrary.tsx:643
+#: packages/admin/src/components/MediaLibrary.tsx:657
 msgid "Couldn’t move file"
 msgstr "Δεν ήταν δυνατή η μετακίνηση του αρχείου."
 
@@ -4671,7 +4671,7 @@ msgid "Crop selection. Use the Arrow keys to move it."
 msgstr "Περιοχή περικοπής. Χρησιμοποιήστε τα πλήκτρα βέλους για να τη μετακινήσετε."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:773
-#: packages/admin/src/components/MediaLibrary.tsx:1314
+#: packages/admin/src/components/MediaLibrary.tsx:1331
 msgid "Cropped copy created."
 msgstr "Δημιουργήθηκε η κομμένη έκδοση."
 
@@ -5424,7 +5424,7 @@ msgid "Document"
 msgstr "Έγγραφο"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:95
-#: packages/admin/src/components/MediaLibrary.tsx:949
+#: packages/admin/src/components/MediaLibrary.tsx:965
 #: packages/admin/src/components/MediaPickerModal.tsx:413
 msgid "Documents"
 msgstr "Έγγραφα"
@@ -5612,7 +5612,7 @@ msgstr "Σύρετε μια εικόνα εδώ ή <0>επιλέξτε αρχε�
 msgid "Drop an image here or browse for {label}"
 msgstr "Σύρετε μια εικόνα εδώ ή επιλέξτε αρχείο για το πεδίο «{label}»"
 
-#: packages/admin/src/components/MediaLibrary.tsx:788
+#: packages/admin/src/components/MediaLibrary.tsx:804
 msgid "Drop files to upload"
 msgstr "Σύρετε εδώ τα αρχεία για μεταφόρτωση"
 
@@ -5797,8 +5797,8 @@ msgid "Edit folder"
 msgstr "Επεξεργαστείτε φάκελο"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:1395
-#: packages/admin/src/components/MediaLibrary.tsx:1461
+#: packages/admin/src/components/MediaLibrary.tsx:1412
+#: packages/admin/src/components/MediaLibrary.tsx:1478
 msgid "Edit folder {0}"
 msgstr "Επεξεργαστείτε τον φάκελο {0}"
 
@@ -7803,7 +7803,7 @@ msgstr "Αρχείο από τη βιβλιοθήκη πολυμέσων"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1444
 #: packages/admin/src/components/MediaDetailPanel.tsx:1449
-#: packages/admin/src/components/MediaLibrary.tsx:1171
+#: packages/admin/src/components/MediaLibrary.tsx:1188
 msgid "Filename"
 msgstr "Όνομα αρχείου"
 
@@ -7873,7 +7873,7 @@ msgstr "Φιλτράρετε ανά πηγή"
 msgid "Filter by status"
 msgstr "Φιλτράρετε με βάση την κατάσταση"
 
-#: packages/admin/src/components/MediaLibrary.tsx:951
+#: packages/admin/src/components/MediaLibrary.tsx:967
 #: packages/admin/src/components/MediaPickerModal.tsx:1346
 #: packages/admin/src/components/Redirects.tsx:737
 msgid "Filter by type"
@@ -7970,14 +7970,14 @@ msgstr "Οι αλλαγές στον φάκελο αποθηκεύτηκαν."
 msgid "Folder unavailable"
 msgstr "Ο φάκελος δεν είναι διαθέσιμος"
 
-#: packages/admin/src/components/MediaLibrary.tsx:978
+#: packages/admin/src/components/MediaLibrary.tsx:994
 #: packages/admin/src/components/MediaPickerModal.tsx:1387
 msgid "Folders"
 msgstr "Φάκελοι"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1552
-#: packages/admin/src/components/MediaLibrary.tsx:988
-#: packages/admin/src/components/MediaLibrary.tsx:1491
+#: packages/admin/src/components/MediaLibrary.tsx:1004
+#: packages/admin/src/components/MediaLibrary.tsx:1508
 #: packages/admin/src/components/MediaPickerModal.tsx:1392
 msgid "Folders could not be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση των φακέλων."
@@ -8139,7 +8139,7 @@ msgstr "Επαλήθευση Google"
 msgid "GraphQL"
 msgstr "GraphQL"
 
-#: packages/admin/src/components/MediaLibrary.tsx:906
+#: packages/admin/src/components/MediaLibrary.tsx:922
 #: packages/admin/src/components/MediaPickerModal.tsx:1302
 msgid "Grid view"
 msgstr "Προβολή σε πλέγμα"
@@ -8551,7 +8551,7 @@ msgstr "Διεύθυνση εικόνας"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:93
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:256
-#: packages/admin/src/components/MediaLibrary.tsx:946
+#: packages/admin/src/components/MediaLibrary.tsx:962
 #: packages/admin/src/components/MediaPickerModal.tsx:410
 msgid "Images"
 msgstr "Εικόνες"
@@ -8734,7 +8734,7 @@ msgstr "Μη συμβατό"
 msgid "Increase column width"
 msgstr "Αυξήστε το πλάτος της στήλης"
 
-#: packages/admin/src/components/MediaLibrary.tsx:847
+#: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
 msgstr "Στην ενότητα «Χρησιμοποιείται σε» θα βλέπετε πού εμφανίζεται κάθε αρχείο. Η λίστα ενημερώνεται αυτόματα όταν αλλάζει το περιεχόμενο."
 
@@ -9261,10 +9261,10 @@ msgstr "Έξοδος χωρίς αποθήκευση;"
 msgid "Left"
 msgstr "Αριστερά"
 
-#: packages/admin/src/components/MediaLibrary.tsx:335
-#: packages/admin/src/components/MediaLibrary.tsx:453
-#: packages/admin/src/components/MediaLibrary.tsx:748
-#: packages/admin/src/components/MediaLibrary.tsx:1280
+#: packages/admin/src/components/MediaLibrary.tsx:349
+#: packages/admin/src/components/MediaLibrary.tsx:467
+#: packages/admin/src/components/MediaLibrary.tsx:762
+#: packages/admin/src/components/MediaLibrary.tsx:1297
 #: packages/admin/src/components/MediaPickerModal.tsx:385
 #: packages/admin/src/components/MediaPickerModal.tsx:402
 msgid "Library"
@@ -9383,7 +9383,7 @@ msgstr "Λίστα"
 msgid "List each option only once."
 msgstr "Αναφέρετε κάθε επιλογή μόνο μία φορά."
 
-#: packages/admin/src/components/MediaLibrary.tsx:915
+#: packages/admin/src/components/MediaLibrary.tsx:931
 #: packages/admin/src/components/MediaPickerModal.tsx:1312
 msgid "List view"
 msgstr "Προβολή σε μορφή λίστας"
@@ -9417,14 +9417,14 @@ msgstr "Φόρτωση περισσότερων"
 
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:1016
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
 msgstr "Φόρτωση περισσότερων"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1571
-#: packages/admin/src/components/MediaLibrary.tsx:1017
-#: packages/admin/src/components/MediaLibrary.tsx:1213
+#: packages/admin/src/components/MediaLibrary.tsx:1033
+#: packages/admin/src/components/MediaLibrary.tsx:1230
 #: packages/admin/src/components/MediaPickerModal.tsx:1431
 msgid "Load more folders"
 msgstr "Φόρτωση περισσότερων φακέλων"
@@ -9482,7 +9482,7 @@ msgstr "Φόρτωση επεξεργαστή..."
 msgid "Loading exports…"
 msgstr "Φόρτωση εξαγωγών…"
 
-#: packages/admin/src/components/MediaLibrary.tsx:962
+#: packages/admin/src/components/MediaLibrary.tsx:978
 msgid "Loading folders"
 msgstr "Φόρτωση φακέλων"
 
@@ -9494,6 +9494,7 @@ msgstr "Φόρτωση φακέλων..."
 msgid "Loading imports…"
 msgstr "Φόρτωση εισαγωγών…"
 
+#: packages/admin/src/components/MediaLibrary.tsx:1048
 #: packages/admin/src/components/MediaPickerModal.tsx:1448
 msgid "Loading media"
 msgstr "Φόρτωση πολυμέσων"
@@ -9573,7 +9574,7 @@ msgstr "Φόρτωση μικροεφαρμογών…"
 #: packages/admin/src/components/MediaDetailPanel.tsx:623
 #: packages/admin/src/components/MediaDetailPanel.tsx:625
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/MediaUsedIn.tsx:245
 #: packages/admin/src/components/PortableTextEditor.tsx:1973
 #: packages/admin/src/components/Redirects.tsx:880
@@ -9870,7 +9871,7 @@ msgid "visualEditing.mediaLibrary"
 msgstr "Βιβλιοθήκη πολυμέσων"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:167
-#: packages/admin/src/components/MediaLibrary.tsx:804
+#: packages/admin/src/components/MediaLibrary.tsx:820
 msgid "Media Library"
 msgstr "Βιβλιοθήκη πολυμέσων"
 
@@ -9878,7 +9879,7 @@ msgstr "Βιβλιοθήκη πολυμέσων"
 msgid "Media links were made relative"
 msgstr "Οι σύνδεσμοι πολυμέσων μετατράπηκαν σε σχετικές διευθύνσεις"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1266
+#: packages/admin/src/components/MediaLibrary.tsx:1283
 #: packages/admin/src/components/MediaPickerModal.tsx:1609
 msgid "Media pagination"
 msgstr "Σελιδοποίηση πολυμέσων"
@@ -9901,7 +9902,7 @@ msgstr "Χρήση πολυμέσων"
 msgid "Media usage tracking"
 msgstr "Παρακολούθηση χρήσης πολυμέσων"
 
-#: packages/admin/src/components/MediaLibrary.tsx:844
+#: packages/admin/src/components/MediaLibrary.tsx:860
 msgid "Media usage tracking is indexing existing content"
 msgstr "Το EmDash ελέγχει πού χρησιμοποιούνται τα αρχεία σας"
 
@@ -9913,11 +9914,11 @@ msgstr "Η παρακολούθηση χρήσης πολυμέσων είναι
 msgid "Media usage tracking is ready"
 msgstr "Η παρακολούθηση χρήσης πολυμέσων είναι έτοιμη"
 
-#: packages/admin/src/components/MediaLibrary.tsx:845
+#: packages/admin/src/components/MediaLibrary.tsx:861
 msgid "Media usage tracking is setting up"
 msgstr "Ρύθμιση της παρακολούθησης χρήσης πολυμέσων σε εξέλιξη"
 
-#: packages/admin/src/components/MediaLibrary.tsx:842
+#: packages/admin/src/components/MediaLibrary.tsx:858
 msgid "Media usage tracking needs attention"
 msgstr "Η παρακολούθηση χρήσης πολυμέσων χρειάζεται έλεγχο"
 
@@ -10296,7 +10297,7 @@ msgid "Moved an image"
 msgstr "Μετακινήθηκε εικόνα"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:636
+#: packages/admin/src/components/MediaLibrary.tsx:650
 msgid "Moved to {0}"
 msgstr "Μετακίνηθηκε στην {0}"
 
@@ -10459,7 +10460,7 @@ msgstr ""
 msgid "New field"
 msgstr "Νέο πεδίο"
 
-#: packages/admin/src/components/MediaLibrary.tsx:817
+#: packages/admin/src/components/MediaLibrary.tsx:833
 msgid "New folder"
 msgstr "Νέος φάκελος"
 
@@ -10580,7 +10581,7 @@ msgstr "Δεν βρέθηκε το {label}."
 msgid "No 404 errors recorded yet."
 msgstr "Δεν έχουν καταγραφεί ακόμη σφάλματα 404."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "No alt text"
 msgstr "Χωρίς εναλλακτικό κείμενο"
 
@@ -10812,8 +10813,8 @@ msgstr "Δεν βρέθηκαν αντίστοιχες υπογραφές συν
 msgid "No matching content found."
 msgstr "Δεν βρέθηκε περιεχόμενο που να ταιριάζει."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1037
-#: packages/admin/src/components/MediaLibrary.tsx:1081
+#: packages/admin/src/components/MediaLibrary.tsx:1054
+#: packages/admin/src/components/MediaLibrary.tsx:1098
 msgid "No matching media"
 msgstr "Δεν βρέθηκαν αντίστοιχα πολυμέσα"
 
@@ -10834,11 +10835,11 @@ msgstr "Δεν βρέθηκαν αντίστοιχες ζώνες ώρας."
 msgid "No maximum"
 msgstr "Χωρίς όριο"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1104
+#: packages/admin/src/components/MediaLibrary.tsx:1121
 msgid "No media available from this provider."
 msgstr "Ο συγκεκριμένος πάροχος δεν διαθέτει πολυμέσα."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1103
+#: packages/admin/src/components/MediaLibrary.tsx:1120
 #: packages/admin/src/components/MediaPickerModal.tsx:1469
 msgid "No media found"
 msgstr "Δεν βρέθηκαν πολυμέσα"
@@ -11190,8 +11191,8 @@ msgstr "Ανοίξτε το {0} σε μια νέα καρτέλα"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
-#: packages/admin/src/components/MediaLibrary.tsx:1379
-#: packages/admin/src/components/MediaLibrary.tsx:1448
+#: packages/admin/src/components/MediaLibrary.tsx:1396
+#: packages/admin/src/components/MediaLibrary.tsx:1465
 msgid "Open folder {0}"
 msgstr "Άνοιγμα φακέλου {0}"
 
@@ -11220,7 +11221,7 @@ msgstr "Άνοιγμα σε νέα καρτέλα"
 msgid "Open read-only"
 msgstr "Άνοιγμα μόνο για ανάγνωση"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "Open setup"
 msgstr "Άνοιγμα αρχικής ρύθμισης"
 
@@ -11943,7 +11944,7 @@ msgstr "Πατήστε το πλήκτρο διαστήματος για να π
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:37
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:42
 #: packages/admin/src/components/MediaDetailPanel.tsx:1678
-#: packages/admin/src/components/MediaLibrary.tsx:1169
+#: packages/admin/src/components/MediaLibrary.tsx:1186
 msgid "Preview"
 msgstr "Προεπισκόπηση"
 
@@ -13055,8 +13056,8 @@ msgstr "Αποσύρθηκε"
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
 #: packages/admin/src/components/MediaDetailPanel.tsx:1558
-#: packages/admin/src/components/MediaLibrary.tsx:982
-#: packages/admin/src/components/MediaLibrary.tsx:1494
+#: packages/admin/src/components/MediaLibrary.tsx:998
+#: packages/admin/src/components/MediaLibrary.tsx:1511
 #: packages/admin/src/components/MediaPickerModal.tsx:1277
 #: packages/admin/src/components/MediaPickerModal.tsx:1374
 #: packages/admin/src/components/MediaPickerModal.tsx:1399
@@ -13614,7 +13615,7 @@ msgstr "Αναζήτηση τύπων μπλοκ"
 msgid "Search blocks"
 msgstr "Αναζήτηση μπλοκ"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search by filename..."
 msgstr "Αναζητήστε με όνομα αρχείου..."
@@ -13692,7 +13693,7 @@ msgstr "Αναζητήστε μια ζώνη ώρας IANA (π.χ. Europe/London
 msgid "Search form"
 msgstr "Φόρμα αναζήτησης"
 
-#: packages/admin/src/components/MediaLibrary.tsx:928
+#: packages/admin/src/components/MediaLibrary.tsx:944
 #: packages/admin/src/components/MediaPickerModal.tsx:1327
 msgid "Search media"
 msgstr "Αναζήτηση πολυμέσων"
@@ -13769,7 +13770,7 @@ msgstr "Αναζητήστε χρήστες"
 msgid "Search will be turned off for some collections"
 msgstr "Η αναζήτηση θα απενεργοποιηθεί για ορισμένες συλλογές."
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search..."
 msgstr "Αναζήτηση…"
@@ -14219,7 +14220,7 @@ msgstr "Μετατροπή σε πρόχειρο"
 msgid "Set up an email provider in Email settings to email users."
 msgstr "Ρυθμίστε έναν πάροχο email στις ρυθμίσεις email για να στέλνετε email στους χρήστες."
 
-#: packages/admin/src/components/MediaLibrary.tsx:840
+#: packages/admin/src/components/MediaLibrary.tsx:856
 msgid "Set up media usage tracking"
 msgstr "Ρύθμιση παρακολούθησης χρήσης πολυμέσων"
 
@@ -14560,12 +14561,12 @@ msgstr "Οι χάρτες ιστοτόπου και τα απόλυτα URL στ
 msgid "Sites on Cloudflare D1 can additionally restore the database to any minute within the last 30 days using D1 Time Travel — always on, no setup required."
 msgstr "Οι ιστοσελίδες στο Cloudflare D1 μπορούν επίσης να επαναφέρουν τη βάση δεδομένων σε οποιαδήποτε στιγμή κατά τη διάρκεια των τελευταίων 30 ημερών χρησιμοποιώντας το \"D1 Time Travel\" – είναι διαθέσιμο συνεχώς, χωρίς να απαιτείται κάποια ρύθμιση."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1176
+#: packages/admin/src/components/MediaLibrary.tsx:1193
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:280
 msgid "Size"
 msgstr "Μέγεθος"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1475
+#: packages/admin/src/components/MediaLibrary.tsx:1492
 msgid "Size is not applicable to folders"
 msgstr "Το μέγεθος δεν ισχύει για τους φακέλους."
 
@@ -15310,7 +15311,7 @@ msgstr "Το εξαγόμενο πακέτο και αυτή η αλλαγή ε�
 msgid "The file is not a valid EmDash site package."
 msgstr "Το αρχείο δεν είναι έγκυρο πακέτο για την πλατφόρμα EmDash."
 
-#: packages/admin/src/components/MediaLibrary.tsx:646
+#: packages/admin/src/components/MediaLibrary.tsx:660
 msgid "The file or folder no longer exists."
 msgstr "Το αρχείο ή ο φάκελος δεν υπάρχει πλέον."
 
@@ -15912,7 +15913,7 @@ msgstr "Το EmDash δεν μπορεί να διαβάσει αυτό το αρ
 msgid "This file is not an EmDash site package: it must start with manifest.json."
 msgstr "Το αρχείο δεν είναι πακέτο ιστοτόπου EmDash. Το πρώτο αρχείο του πακέτου πρέπει να είναι το manifest.json."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1052
+#: packages/admin/src/components/MediaLibrary.tsx:1069
 msgid "This folder is empty"
 msgstr "Ο φάκελος είναι κενός."
 
@@ -16387,7 +16388,7 @@ msgstr "Σελιδοποίηση κάδου"
 msgid "True/false toggle"
 msgstr "Διακόπτης αληθές/ψευδές"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1041
+#: packages/admin/src/components/MediaLibrary.tsx:1058
 msgid "Try a broader media type or clear your filters."
 msgstr "Επιλέξτε έναν ευρύτερο τύπο πολυμέσων ή καταργήστε τα φίλτρα σας."
 
@@ -16431,7 +16432,7 @@ msgstr "Δοκιμάστε ξανά"
 msgid "Try again in a moment."
 msgstr "Δοκιμάστε ξανά σύντομα."
 
-#: packages/admin/src/components/MediaLibrary.tsx:653
+#: packages/admin/src/components/MediaLibrary.tsx:667
 msgid "Try again."
 msgstr "Δοκιμάστε ξανά."
 
@@ -16443,12 +16444,12 @@ msgstr "Δοκιμάστε ξανά. Εάν συνεχίζει να αποτυγ
 msgid "Try another code"
 msgstr "Δοκιμάστε έναν άλλο κωδικό"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1082
+#: packages/admin/src/components/MediaLibrary.tsx:1099
 #: packages/admin/src/components/MediaPickerModal.tsx:1472
 msgid "Try another filename or clear your search."
 msgstr "Δοκιμάστε ένα άλλο όνομα αρχείου ή καθαρίστε την αναζήτησή σας."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1040
+#: packages/admin/src/components/MediaLibrary.tsx:1057
 msgid "Try another filename, or clear your search and filters."
 msgstr "Δοκιμάστε ένα άλλο όνομα αρχείου, ή διαγράψτε την αναζήτησή σας και τα φίλτρα."
 
@@ -16517,7 +16518,7 @@ msgstr "Δύο καταχωρίσεις έχουν την ίδια τιμή, ε�
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
 #: packages/admin/src/components/FieldEditor.tsx:1692
-#: packages/admin/src/components/MediaLibrary.tsx:1173
+#: packages/admin/src/components/MediaLibrary.tsx:1190
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
 msgid "Type"
@@ -16548,7 +16549,7 @@ msgstr "Εισαγάγετε κείμενο για φιλτράρισμα"
 msgid "Type to search"
 msgstr "Εισαγάγετε κείμενο για αναζήτηση"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1471
+#: packages/admin/src/components/MediaLibrary.tsx:1488
 msgid "Type: Folder"
 msgstr "Τύπος: Φάκελος"
 
@@ -16836,7 +16837,7 @@ msgstr "Ενημέρωση…"
 msgid "visualEditing.uploadImage"
 msgstr "Μεταφόρτωση"
 
-#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:845
 msgid "Upload"
 msgstr "Μεταφόρτωση"
 
@@ -16879,18 +16880,18 @@ msgstr "Η μεταφόρτωση απέτυχε"
 msgid "Upload files"
 msgstr "Ανεβάστε αρχεία"
 
-#: packages/admin/src/components/MediaLibrary.tsx:747
-#: packages/admin/src/components/MediaLibrary.tsx:1057
-#: packages/admin/src/components/MediaLibrary.tsx:1072
-#: packages/admin/src/components/MediaLibrary.tsx:1096
+#: packages/admin/src/components/MediaLibrary.tsx:761
+#: packages/admin/src/components/MediaLibrary.tsx:1074
+#: packages/admin/src/components/MediaLibrary.tsx:1089
+#: packages/admin/src/components/MediaLibrary.tsx:1113
 msgid "Upload Files"
 msgstr "Ανεβάστε αρχεία"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1053
+#: packages/admin/src/components/MediaLibrary.tsx:1070
 msgid "Upload files here or move media here from Media Details."
 msgstr "Μεταφορτώστε αρχεία εδώ ή μετακινήστε τα από την ενότητα «Στοιχεία πολυμέσου»."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1069
+#: packages/admin/src/components/MediaLibrary.tsx:1086
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "Ανεβάστε εικόνες, βίντεο και έγγραφα για να διατηρείτε τα επαναχρησιμοποιούμενα στοιχεία σε ένα μέρος."
 
@@ -16898,7 +16899,7 @@ msgstr "Ανεβάστε εικόνες, βίντεο και έγγραφα γι
 msgid "Upload Media"
 msgstr "Μεταφόρτωση πολυμέσων"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1093
+#: packages/admin/src/components/MediaLibrary.tsx:1110
 msgid "Upload media to keep reusable assets in one place."
 msgstr "Μεταφορτώστε τα πολυμέσα σας για να βρίσκετε σε ένα σημείο όσα αρχεία χρησιμοποιείτε ξανά."
 
@@ -16915,7 +16916,7 @@ msgid "Upload site packages and check whether they can be imported. Admin includ
 msgstr "Μεταφόρτωση πακέτων ιστοτόπου και έλεγχος δυνατότητας εισαγωγής. Το δικαίωμα διαχειριστή περιλαμβάνει αυτή τη δυνατότητα. Για να περιορίσετε την πρόσβαση ενός πράκτορα AI, εκχωρήστε μόνο αυτό το δικαίωμα."
 
 #. placeholder {0}: activeProviderInfo?.name || t`Library`
-#: packages/admin/src/components/MediaLibrary.tsx:748
+#: packages/admin/src/components/MediaLibrary.tsx:762
 msgid "Upload to {0}"
 msgstr "Ανεβάστε στο {0}"
 
@@ -17270,7 +17271,7 @@ msgstr "Κατακόρυφα"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:99
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
-#: packages/admin/src/components/MediaLibrary.tsx:947
+#: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
 #: packages/admin/src/components/PortableTextEditor.tsx:2568
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
@@ -17298,7 +17299,7 @@ msgstr "Ελέγξτε την κατάσταση του παρόχου email κ�
 msgid "View live"
 msgstr "Προβολή στον ιστότοπο"
 
-#: packages/admin/src/components/MediaLibrary.tsx:893
+#: packages/admin/src/components/MediaLibrary.tsx:909
 #: packages/admin/src/components/MediaPickerModal.tsx:1285
 msgid "View mode"
 msgstr "Λειτουργία προβολής"
@@ -17307,7 +17308,7 @@ msgstr "Λειτουργία προβολής"
 msgid "View published"
 msgstr "Προβολή δημοσιευμένων"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "View setup"
 msgstr "Προβολή ρυθμίσεων"
 
@@ -17773,7 +17774,7 @@ msgstr "Δεν μπορείτε να αλλάξετε τον δικό σας ρ�
 msgid "You do not have permission to edit this asset."
 msgstr "Δεν έχετε δικαίωμα να επεξεργαστείτε αυτό το στοιχείο."
 
-#: packages/admin/src/components/MediaLibrary.tsx:651
+#: packages/admin/src/components/MediaLibrary.tsx:665
 msgid "You don’t have permission to move this file."
 msgstr "Δεν έχετε άδεια να μετακινήσετε αυτό το αρχείο."
 
@@ -17965,8 +17966,8 @@ msgstr "Οι τελευταίες αλλαγές σας δεν μπόρεσαν 
 msgid "Your LinkedIn profile username"
 msgstr "Όνομα χρήστη για το προφίλ σας στο LinkedIn"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1068
-#: packages/admin/src/components/MediaLibrary.tsx:1092
+#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1109
 msgid "Your media library is empty"
 msgstr "Η βιβλιοθήκη πολυμέσων σας είναι άδεια"
 

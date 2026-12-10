@@ -269,7 +269,7 @@ msgstr "{0, plural, one {# file non è stato aggiunto perché l'elenco dei caric
 #. placeholder {0}: locationFolders.length
 #. placeholder {0}: visibleFolders.length
 #: packages/admin/src/components/MediaDetailPanel.tsx:1525
-#: packages/admin/src/components/MediaLibrary.tsx:963
+#: packages/admin/src/components/MediaLibrary.tsx:979
 msgid "{0, plural, one {# folder loaded} other {# folders loaded}}"
 msgstr "{0, plural, one {# cartella caricata} other {# cartelle caricate}}"
 
@@ -1777,8 +1777,8 @@ msgid "Add New"
 msgstr "Aggiungi nuovo"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:160
-#: packages/admin/src/components/MediaLibrary.tsx:813
-#: packages/admin/src/components/MediaLibrary.tsx:818
+#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:834
 msgid "Add new folder"
 msgstr "Aggiungi nuova cartella"
 
@@ -2077,7 +2077,7 @@ msgstr "Tutte le fonti"
 msgid "All statuses"
 msgstr "Tutti gli stati"
 
-#: packages/admin/src/components/MediaLibrary.tsx:945
+#: packages/admin/src/components/MediaLibrary.tsx:961
 #: packages/admin/src/components/MediaPickerModal.tsx:408
 #: packages/admin/src/components/Redirects.tsx:736
 msgid "All types"
@@ -2150,7 +2150,7 @@ msgstr "Testo alternativo"
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
-#: packages/admin/src/components/MediaLibrary.tsx:1179
+#: packages/admin/src/components/MediaLibrary.tsx:1196
 #: packages/admin/src/components/PortableTextEditor.tsx:4762
 #: packages/admin/src/components/PortableTextEditor.tsx:4828
 msgid "Alt text"
@@ -2162,11 +2162,11 @@ msgstr "Testo alternativo"
 msgid "Alt Text"
 msgstr "Testo alternativo"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1479
+#: packages/admin/src/components/MediaLibrary.tsx:1496
 msgid "Alt text is not applicable to folders"
 msgstr "Il testo alternativo non si applica alle cartelle"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "Alt text set"
 msgstr "Testo alternativo impostato"
 
@@ -2494,7 +2494,7 @@ msgid "Attribution"
 msgstr "Attribuzione"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:98
-#: packages/admin/src/components/MediaLibrary.tsx:948
+#: packages/admin/src/components/MediaLibrary.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:412
 msgid "Audio"
 msgstr "Audio"
@@ -2682,7 +2682,7 @@ msgstr "Torna alla modifica."
 msgid "Back to login"
 msgstr "Torna all'accesso"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1060
+#: packages/admin/src/components/MediaLibrary.tsx:1077
 msgid "Back to Main library"
 msgstr "Torna alla libreria principale"
 
@@ -3524,7 +3524,7 @@ msgstr "Rimuovi completati"
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
 #: packages/admin/src/components/ContentList.tsx:1183
-#: packages/admin/src/components/MediaLibrary.tsx:1045
+#: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
 #: packages/admin/src/routes/bylines.tsx:472
@@ -3535,8 +3535,8 @@ msgstr "Cancella filtri"
 msgid "Clear formatting"
 msgstr "Cancella formattazione"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1045
-#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1062
+#: packages/admin/src/components/MediaLibrary.tsx:1102
 #: packages/admin/src/components/TaxonomyManager.tsx:1349
 msgid "Clear search"
 msgstr "Cancella ricerca"
@@ -4349,7 +4349,7 @@ msgstr "Impossibile caricare le impostazioni delle barre laterali"
 msgid "Couldn't map \"{draft}\" to a MIME type. Type the MIME directly."
 msgstr "Impossibile associare \"{draft}\" a un tipo MIME. Inserisci direttamente il tipo MIME."
 
-#: packages/admin/src/components/MediaLibrary.tsx:643
+#: packages/admin/src/components/MediaLibrary.tsx:657
 msgid "Couldn’t move file"
 msgstr "Impossibile spostare il file"
 
@@ -4671,7 +4671,7 @@ msgid "Crop selection. Use the Arrow keys to move it."
 msgstr "Selezione di ritaglio. Usa i tasti freccia per spostarla."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:773
-#: packages/admin/src/components/MediaLibrary.tsx:1314
+#: packages/admin/src/components/MediaLibrary.tsx:1331
 msgid "Cropped copy created."
 msgstr "Copia ritagliata creata."
 
@@ -5424,7 +5424,7 @@ msgid "Document"
 msgstr "Documento"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:95
-#: packages/admin/src/components/MediaLibrary.tsx:949
+#: packages/admin/src/components/MediaLibrary.tsx:965
 #: packages/admin/src/components/MediaPickerModal.tsx:413
 msgid "Documents"
 msgstr "Documenti"
@@ -5612,7 +5612,7 @@ msgstr "Trascina un'immagine qui oppure <0>selezionala</0>"
 msgid "Drop an image here or browse for {label}"
 msgstr "Trascina un'immagine qui oppure selezionala per {label}"
 
-#: packages/admin/src/components/MediaLibrary.tsx:788
+#: packages/admin/src/components/MediaLibrary.tsx:804
 msgid "Drop files to upload"
 msgstr "Rilascia i file per caricarli"
 
@@ -5797,8 +5797,8 @@ msgid "Edit folder"
 msgstr "Modifica la cartella"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:1395
-#: packages/admin/src/components/MediaLibrary.tsx:1461
+#: packages/admin/src/components/MediaLibrary.tsx:1412
+#: packages/admin/src/components/MediaLibrary.tsx:1478
 msgid "Edit folder {0}"
 msgstr "Modifica la cartella {0}"
 
@@ -7803,7 +7803,7 @@ msgstr "File dalla libreria multimediale"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1444
 #: packages/admin/src/components/MediaDetailPanel.tsx:1449
-#: packages/admin/src/components/MediaLibrary.tsx:1171
+#: packages/admin/src/components/MediaLibrary.tsx:1188
 msgid "Filename"
 msgstr "Nome del file"
 
@@ -7873,7 +7873,7 @@ msgstr "Filtra per origine"
 msgid "Filter by status"
 msgstr "Filtra per stato"
 
-#: packages/admin/src/components/MediaLibrary.tsx:951
+#: packages/admin/src/components/MediaLibrary.tsx:967
 #: packages/admin/src/components/MediaPickerModal.tsx:1346
 #: packages/admin/src/components/Redirects.tsx:737
 msgid "Filter by type"
@@ -7970,14 +7970,14 @@ msgstr "Cartella modificata correttamente"
 msgid "Folder unavailable"
 msgstr "Cartella non disponibile"
 
-#: packages/admin/src/components/MediaLibrary.tsx:978
+#: packages/admin/src/components/MediaLibrary.tsx:994
 #: packages/admin/src/components/MediaPickerModal.tsx:1387
 msgid "Folders"
 msgstr "Cartelle"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1552
-#: packages/admin/src/components/MediaLibrary.tsx:988
-#: packages/admin/src/components/MediaLibrary.tsx:1491
+#: packages/admin/src/components/MediaLibrary.tsx:1004
+#: packages/admin/src/components/MediaLibrary.tsx:1508
 #: packages/admin/src/components/MediaPickerModal.tsx:1392
 msgid "Folders could not be loaded."
 msgstr "Impossibile caricare le cartelle."
@@ -8139,7 +8139,7 @@ msgstr "Verifica Google"
 msgid "GraphQL"
 msgstr "GraphQL"
 
-#: packages/admin/src/components/MediaLibrary.tsx:906
+#: packages/admin/src/components/MediaLibrary.tsx:922
 #: packages/admin/src/components/MediaPickerModal.tsx:1302
 msgid "Grid view"
 msgstr "Vista a griglia"
@@ -8551,7 +8551,7 @@ msgstr "URL dell'immagine"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:93
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:256
-#: packages/admin/src/components/MediaLibrary.tsx:946
+#: packages/admin/src/components/MediaLibrary.tsx:962
 #: packages/admin/src/components/MediaPickerModal.tsx:410
 msgid "Images"
 msgstr "Immagini"
@@ -8734,7 +8734,7 @@ msgstr "Incompatibile"
 msgid "Increase column width"
 msgstr "Aumenta la larghezza della colonna"
 
-#: packages/admin/src/components/MediaLibrary.tsx:847
+#: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
 msgstr "Indicizza i contenuti esistenti e mantieni aggiornati i risultati di Usato in."
 
@@ -9261,10 +9261,10 @@ msgstr "Uscire senza salvare?"
 msgid "Left"
 msgstr "Sinistra"
 
-#: packages/admin/src/components/MediaLibrary.tsx:335
-#: packages/admin/src/components/MediaLibrary.tsx:453
-#: packages/admin/src/components/MediaLibrary.tsx:748
-#: packages/admin/src/components/MediaLibrary.tsx:1280
+#: packages/admin/src/components/MediaLibrary.tsx:349
+#: packages/admin/src/components/MediaLibrary.tsx:467
+#: packages/admin/src/components/MediaLibrary.tsx:762
+#: packages/admin/src/components/MediaLibrary.tsx:1297
 #: packages/admin/src/components/MediaPickerModal.tsx:385
 #: packages/admin/src/components/MediaPickerModal.tsx:402
 msgid "Library"
@@ -9383,7 +9383,7 @@ msgstr "Elenco"
 msgid "List each option only once."
 msgstr "Inserisci ogni opzione una sola volta."
 
-#: packages/admin/src/components/MediaLibrary.tsx:915
+#: packages/admin/src/components/MediaLibrary.tsx:931
 #: packages/admin/src/components/MediaPickerModal.tsx:1312
 msgid "List view"
 msgstr "Vista elenco"
@@ -9417,14 +9417,14 @@ msgstr "Carica altri"
 
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:1016
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
 msgstr "Carica altri"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1571
-#: packages/admin/src/components/MediaLibrary.tsx:1017
-#: packages/admin/src/components/MediaLibrary.tsx:1213
+#: packages/admin/src/components/MediaLibrary.tsx:1033
+#: packages/admin/src/components/MediaLibrary.tsx:1230
 #: packages/admin/src/components/MediaPickerModal.tsx:1431
 msgid "Load more folders"
 msgstr "Carica altre cartelle"
@@ -9482,7 +9482,7 @@ msgstr "Caricamento dell'editor in corso..."
 msgid "Loading exports…"
 msgstr "Caricamento delle esportazioni in corso…"
 
-#: packages/admin/src/components/MediaLibrary.tsx:962
+#: packages/admin/src/components/MediaLibrary.tsx:978
 msgid "Loading folders"
 msgstr "Caricamento delle cartelle in corso"
 
@@ -9494,6 +9494,7 @@ msgstr "Caricamento delle cartelle in corso..."
 msgid "Loading imports…"
 msgstr "Caricamento delle importazioni in corso…"
 
+#: packages/admin/src/components/MediaLibrary.tsx:1048
 #: packages/admin/src/components/MediaPickerModal.tsx:1448
 msgid "Loading media"
 msgstr "Caricamento dei media in corso"
@@ -9573,7 +9574,7 @@ msgstr "Caricamento dei widget in corso..."
 #: packages/admin/src/components/MediaDetailPanel.tsx:623
 #: packages/admin/src/components/MediaDetailPanel.tsx:625
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/MediaUsedIn.tsx:245
 #: packages/admin/src/components/PortableTextEditor.tsx:1973
 #: packages/admin/src/components/Redirects.tsx:880
@@ -9870,7 +9871,7 @@ msgid "visualEditing.mediaLibrary"
 msgstr "Libreria multimediale"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:167
-#: packages/admin/src/components/MediaLibrary.tsx:804
+#: packages/admin/src/components/MediaLibrary.tsx:820
 msgid "Media Library"
 msgstr "Libreria multimediale"
 
@@ -9878,7 +9879,7 @@ msgstr "Libreria multimediale"
 msgid "Media links were made relative"
 msgstr "I link ai media sono stati resi relativi"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1266
+#: packages/admin/src/components/MediaLibrary.tsx:1283
 #: packages/admin/src/components/MediaPickerModal.tsx:1609
 msgid "Media pagination"
 msgstr "Paginazione dei media"
@@ -9901,7 +9902,7 @@ msgstr "Utilizzo dei media"
 msgid "Media usage tracking"
 msgstr "Tracciamento dell'utilizzo dei media"
 
-#: packages/admin/src/components/MediaLibrary.tsx:844
+#: packages/admin/src/components/MediaLibrary.tsx:860
 msgid "Media usage tracking is indexing existing content"
 msgstr "Il tracciamento dell'utilizzo dei media sta indicizzando i contenuti esistenti"
 
@@ -9913,11 +9914,11 @@ msgstr "Il tracciamento dell'utilizzo dei media è disattivato"
 msgid "Media usage tracking is ready"
 msgstr "Il tracciamento dell'utilizzo dei media è pronto"
 
-#: packages/admin/src/components/MediaLibrary.tsx:845
+#: packages/admin/src/components/MediaLibrary.tsx:861
 msgid "Media usage tracking is setting up"
 msgstr "Configurazione del tracciamento dell'utilizzo dei media in corso"
 
-#: packages/admin/src/components/MediaLibrary.tsx:842
+#: packages/admin/src/components/MediaLibrary.tsx:858
 msgid "Media usage tracking needs attention"
 msgstr "Il tracciamento dell'utilizzo dei media richiede attenzione"
 
@@ -10296,7 +10297,7 @@ msgid "Moved an image"
 msgstr "Immagine spostata"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:636
+#: packages/admin/src/components/MediaLibrary.tsx:650
 msgid "Moved to {0}"
 msgstr "Spostamento in {0} completato"
 
@@ -10459,7 +10460,7 @@ msgstr "Nuovo elemento"
 msgid "New field"
 msgstr "Nuovo campo"
 
-#: packages/admin/src/components/MediaLibrary.tsx:817
+#: packages/admin/src/components/MediaLibrary.tsx:833
 msgid "New folder"
 msgstr "Nuova cartella"
 
@@ -10580,7 +10581,7 @@ msgstr "Nessun risultato per {label}."
 msgid "No 404 errors recorded yet."
 msgstr "Nessun errore 404 registrato."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "No alt text"
 msgstr "Nessun testo alternativo"
 
@@ -10812,8 +10813,8 @@ msgstr "Nessun profilo corrispondente."
 msgid "No matching content found."
 msgstr "Nessun contenuto corrispondente trovato."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1037
-#: packages/admin/src/components/MediaLibrary.tsx:1081
+#: packages/admin/src/components/MediaLibrary.tsx:1054
+#: packages/admin/src/components/MediaLibrary.tsx:1098
 msgid "No matching media"
 msgstr "Nessun media corrispondente"
 
@@ -10834,11 +10835,11 @@ msgstr "Nessun fuso orario corrispondente"
 msgid "No maximum"
 msgstr "Nessun massimo"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1104
+#: packages/admin/src/components/MediaLibrary.tsx:1121
 msgid "No media available from this provider."
 msgstr "Nessun media disponibile da questo fornitore."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1103
+#: packages/admin/src/components/MediaLibrary.tsx:1120
 #: packages/admin/src/components/MediaPickerModal.tsx:1469
 msgid "No media found"
 msgstr "Nessun media trovato"
@@ -11190,8 +11191,8 @@ msgstr "Apri {0} in una nuova scheda"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
-#: packages/admin/src/components/MediaLibrary.tsx:1379
-#: packages/admin/src/components/MediaLibrary.tsx:1448
+#: packages/admin/src/components/MediaLibrary.tsx:1396
+#: packages/admin/src/components/MediaLibrary.tsx:1465
 msgid "Open folder {0}"
 msgstr "Apri la cartella {0}"
 
@@ -11220,7 +11221,7 @@ msgstr "Apri in una nuova scheda"
 msgid "Open read-only"
 msgstr "Apri in sola lettura"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "Open setup"
 msgstr "Apri la configurazione iniziale"
 
@@ -11943,7 +11944,7 @@ msgstr "Premi la barra spaziatrice per selezionare un'immagine. Usa i tasti frec
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:37
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:42
 #: packages/admin/src/components/MediaDetailPanel.tsx:1678
-#: packages/admin/src/components/MediaLibrary.tsx:1169
+#: packages/admin/src/components/MediaLibrary.tsx:1186
 msgid "Preview"
 msgstr "Anteprima"
 
@@ -13055,8 +13056,8 @@ msgstr "Ritirato"
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
 #: packages/admin/src/components/MediaDetailPanel.tsx:1558
-#: packages/admin/src/components/MediaLibrary.tsx:982
-#: packages/admin/src/components/MediaLibrary.tsx:1494
+#: packages/admin/src/components/MediaLibrary.tsx:998
+#: packages/admin/src/components/MediaLibrary.tsx:1511
 #: packages/admin/src/components/MediaPickerModal.tsx:1277
 #: packages/admin/src/components/MediaPickerModal.tsx:1374
 #: packages/admin/src/components/MediaPickerModal.tsx:1399
@@ -13614,7 +13615,7 @@ msgstr "Cerca tipi di blocco"
 msgid "Search blocks"
 msgstr "Cerca blocchi"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search by filename..."
 msgstr "Cerca per nome file…"
@@ -13692,7 +13693,7 @@ msgstr "Cerca un fuso orario IANA (ad es. Europe/London)"
 msgid "Search form"
 msgstr "Modulo di ricerca"
 
-#: packages/admin/src/components/MediaLibrary.tsx:928
+#: packages/admin/src/components/MediaLibrary.tsx:944
 #: packages/admin/src/components/MediaPickerModal.tsx:1327
 msgid "Search media"
 msgstr "Cerca media"
@@ -13769,7 +13770,7 @@ msgstr "Cerca utenti"
 msgid "Search will be turned off for some collections"
 msgstr "La ricerca verrà disattivata per alcune collezioni"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search..."
 msgstr "Cerca..."
@@ -14219,7 +14220,7 @@ msgstr "Imposta come bozza"
 msgid "Set up an email provider in Email settings to email users."
 msgstr "Configura un fornitore email nelle impostazioni email per inviare email agli utenti."
 
-#: packages/admin/src/components/MediaLibrary.tsx:840
+#: packages/admin/src/components/MediaLibrary.tsx:856
 msgid "Set up media usage tracking"
 msgstr "Configura il monitoraggio dell'utilizzo dei media"
 
@@ -14560,12 +14561,12 @@ msgstr "Le sitemap e gli URL assoluti nei metadati per la ricerca e i social use
 msgid "Sites on Cloudflare D1 can additionally restore the database to any minute within the last 30 days using D1 Time Travel — always on, no setup required."
 msgstr "I siti su Cloudflare D1 possono anche ripristinare il database a qualsiasi minuto degli ultimi 30 giorni con D1 Time Travel, sempre attivo e senza configurazione."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1176
+#: packages/admin/src/components/MediaLibrary.tsx:1193
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:280
 msgid "Size"
 msgstr "Dimensioni"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1475
+#: packages/admin/src/components/MediaLibrary.tsx:1492
 msgid "Size is not applicable to folders"
 msgstr "Le dimensioni non si applicano alle cartelle"
 
@@ -15310,7 +15311,7 @@ msgstr "Il pacchetto esportato e questa importazione modificano i contenuti nei 
 msgid "The file is not a valid EmDash site package."
 msgstr "Il file non è un pacchetto di sito EmDash valido."
 
-#: packages/admin/src/components/MediaLibrary.tsx:646
+#: packages/admin/src/components/MediaLibrary.tsx:660
 msgid "The file or folder no longer exists."
 msgstr "Il file o la cartella non esiste più."
 
@@ -15912,7 +15913,7 @@ msgstr "Questo file non è un pacchetto di sito EmDash leggibile."
 msgid "This file is not an EmDash site package: it must start with manifest.json."
 msgstr "Questo file non è un pacchetto di sito EmDash: deve iniziare con manifest.json."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1052
+#: packages/admin/src/components/MediaLibrary.tsx:1069
 msgid "This folder is empty"
 msgstr "Questa cartella è vuota"
 
@@ -16387,7 +16388,7 @@ msgstr "Paginazione del cestino"
 msgid "True/false toggle"
 msgstr "Interruttore vero/falso"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1041
+#: packages/admin/src/components/MediaLibrary.tsx:1058
 msgid "Try a broader media type or clear your filters."
 msgstr "Prova un tipo di media più generico oppure azzera i filtri."
 
@@ -16431,7 +16432,7 @@ msgstr "Riprova"
 msgid "Try again in a moment."
 msgstr "Riprova tra poco."
 
-#: packages/admin/src/components/MediaLibrary.tsx:653
+#: packages/admin/src/components/MediaLibrary.tsx:667
 msgid "Try again."
 msgstr "Riprova."
 
@@ -16443,12 +16444,12 @@ msgstr "Riprova. Se l'errore persiste, controlla i log del server."
 msgid "Try another code"
 msgstr "Prova un altro codice"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1082
+#: packages/admin/src/components/MediaLibrary.tsx:1099
 #: packages/admin/src/components/MediaPickerModal.tsx:1472
 msgid "Try another filename or clear your search."
 msgstr "Prova un altro nome di file oppure azzera la ricerca."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1040
+#: packages/admin/src/components/MediaLibrary.tsx:1057
 msgid "Try another filename, or clear your search and filters."
 msgstr "Prova un altro nome di file oppure azzera la ricerca e i filtri."
 
@@ -16517,7 +16518,7 @@ msgstr "Due record hanno lo stesso valore dove è richiesto un valore univoco"
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
 #: packages/admin/src/components/FieldEditor.tsx:1692
-#: packages/admin/src/components/MediaLibrary.tsx:1173
+#: packages/admin/src/components/MediaLibrary.tsx:1190
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
 msgid "Type"
@@ -16548,7 +16549,7 @@ msgstr "Digita per filtrare"
 msgid "Type to search"
 msgstr "Digita per cercare"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1471
+#: packages/admin/src/components/MediaLibrary.tsx:1488
 msgid "Type: Folder"
 msgstr "Tipo: cartella"
 
@@ -16836,7 +16837,7 @@ msgstr "Aggiornamento in corso..."
 msgid "visualEditing.uploadImage"
 msgstr "Carica"
 
-#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:845
 msgid "Upload"
 msgstr "Carica"
 
@@ -16879,18 +16880,18 @@ msgstr "Caricamento non riuscito"
 msgid "Upload files"
 msgstr "Carica file"
 
-#: packages/admin/src/components/MediaLibrary.tsx:747
-#: packages/admin/src/components/MediaLibrary.tsx:1057
-#: packages/admin/src/components/MediaLibrary.tsx:1072
-#: packages/admin/src/components/MediaLibrary.tsx:1096
+#: packages/admin/src/components/MediaLibrary.tsx:761
+#: packages/admin/src/components/MediaLibrary.tsx:1074
+#: packages/admin/src/components/MediaLibrary.tsx:1089
+#: packages/admin/src/components/MediaLibrary.tsx:1113
 msgid "Upload Files"
 msgstr "Carica file"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1053
+#: packages/admin/src/components/MediaLibrary.tsx:1070
 msgid "Upload files here or move media here from Media Details."
 msgstr "Carica qui i file oppure sposta qui i media dai dettagli del media."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1069
+#: packages/admin/src/components/MediaLibrary.tsx:1086
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "Carica immagini, video e documenti per conservare risorse riutilizzabili in un unico posto."
 
@@ -16898,7 +16899,7 @@ msgstr "Carica immagini, video e documenti per conservare risorse riutilizzabili
 msgid "Upload Media"
 msgstr "Carica media"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1093
+#: packages/admin/src/components/MediaLibrary.tsx:1110
 msgid "Upload media to keep reusable assets in one place."
 msgstr "Carica media per conservare risorse riutilizzabili in un unico posto."
 
@@ -16915,7 +16916,7 @@ msgid "Upload site packages and check whether they can be imported. Admin includ
 msgstr "Carica pacchetti di sito e verifica se possono essere importati. L'ambito Admin include già questa autorizzazione; scegli questo ambito al posto di Admin per concedere a un agente un accesso più limitato."
 
 #. placeholder {0}: activeProviderInfo?.name || t`Library`
-#: packages/admin/src/components/MediaLibrary.tsx:748
+#: packages/admin/src/components/MediaLibrary.tsx:762
 msgid "Upload to {0}"
 msgstr "Carica in {0}"
 
@@ -17270,7 +17271,7 @@ msgstr "Verticale"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:99
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
-#: packages/admin/src/components/MediaLibrary.tsx:947
+#: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
 #: packages/admin/src/components/PortableTextEditor.tsx:2568
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
@@ -17298,7 +17299,7 @@ msgstr "Visualizza lo stato del fornitore email e invia email di prova"
 msgid "View live"
 msgstr "Visualizza sul sito"
 
-#: packages/admin/src/components/MediaLibrary.tsx:893
+#: packages/admin/src/components/MediaLibrary.tsx:909
 #: packages/admin/src/components/MediaPickerModal.tsx:1285
 msgid "View mode"
 msgstr "Modalità di visualizzazione"
@@ -17307,7 +17308,7 @@ msgstr "Modalità di visualizzazione"
 msgid "View published"
 msgstr "Visualizza pubblicato"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "View setup"
 msgstr "Visualizza configurazione"
 
@@ -17773,7 +17774,7 @@ msgstr "Non puoi modificare il tuo ruolo"
 msgid "You do not have permission to edit this asset."
 msgstr "Non hai l'autorizzazione per modificare questa risorsa."
 
-#: packages/admin/src/components/MediaLibrary.tsx:651
+#: packages/admin/src/components/MediaLibrary.tsx:665
 msgid "You don’t have permission to move this file."
 msgstr "Non hai l'autorizzazione per spostare questo file."
 
@@ -17965,8 +17966,8 @@ msgstr "Impossibile salvare le tue ultime modifiche"
 msgid "Your LinkedIn profile username"
 msgstr "Il nome utente del tuo profilo LinkedIn"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1068
-#: packages/admin/src/components/MediaLibrary.tsx:1092
+#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1109
 msgid "Your media library is empty"
 msgstr "La tua libreria multimediale è vuota"
 
