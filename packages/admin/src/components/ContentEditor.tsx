@@ -2188,13 +2188,13 @@ export function ContentEditor({
 			references?: Record<string, string[]>;
 		} = {
 			data: formDataRef.current,
-			slug: slugRef.current || undefined,
+			slug: isNew && !slugTouched ? undefined : slugRef.current || undefined,
 		};
 		if (isNew || bylinesTouched) payload.bylines = activeBylines;
 		const references = buildReferencesPayload(referenceStateRef.current);
 		if (references) payload.references = references;
 		return payload;
-	}, [activeBylines, bylinesTouched, isNew]);
+	}, [activeBylines, bylinesTouched, isNew, slugTouched]);
 	/**
 	 * Records `payload` as the save being sent and returns what `markSaved`
 	 * takes once it succeeds.
@@ -2441,8 +2441,10 @@ export function ContentEditor({
 			return;
 		}
 		cancelPendingAutosave();
-		// A room saves the edits itself before it publishes.
-		const payload = room ? undefined : createSavePayload();
+		const payload =
+			!room && (hasPendingSaveRef.current || pendingAutosaveStateRef.current !== null)
+				? createSavePayload()
+				: undefined;
 		const saved = payload && beginSave(payload);
 		isPublishingRef.current = true;
 		setIsPublishing(true);
@@ -3909,17 +3911,30 @@ function quietControlProps(chrome: FieldChrome, required: boolean | undefined) {
 	};
 }
 
-/** Kumo's Select keeps `aria-describedby` and `aria-invalid` off its trigger, so they are set on it here. */
-function DescribedSelect({ chrome, children }: { chrome: FieldChrome; children: React.ReactNode }) {
+/**
+ * Kumo's Select keeps `aria-describedby`, `aria-invalid` and `aria-required` off its trigger, so
+ * they are set on it here. A native `required` would also mark the trigger, but the browser then
+ * shows its message at Base UI's hidden input, away from the field.
+ */
+function DescribedSelect({
+	chrome,
+	required,
+	children,
+}: {
+	chrome?: FieldChrome;
+	required: boolean | undefined;
+	children: React.ReactNode;
+}) {
 	const ref = React.useRef<HTMLDivElement>(null);
-	const { describedBy, invalid } = chrome;
 	React.useLayoutEffect(() => {
 		const trigger = ref.current?.querySelector('[role="combobox"]');
 		if (!trigger) return;
-		if (describedBy) trigger.setAttribute("aria-describedby", describedBy);
-		else trigger.removeAttribute("aria-describedby");
-		if (invalid) trigger.setAttribute("aria-invalid", "true");
-		else trigger.removeAttribute("aria-invalid");
+		if (chrome?.describedBy) trigger.setAttribute("aria-describedby", chrome.describedBy);
+		else if (chrome) trigger.removeAttribute("aria-describedby");
+		if (chrome?.invalid) trigger.setAttribute("aria-invalid", "true");
+		else if (chrome) trigger.removeAttribute("aria-invalid");
+		if (required) trigger.setAttribute("aria-required", "true");
+		else trigger.removeAttribute("aria-required");
 	});
 	return (
 		<div ref={ref} className="contents">
@@ -4230,7 +4245,9 @@ function FieldRenderer({
 				);
 			}
 			return (
-				<Switch id={id} label={label} checked={Boolean(value)} onCheckedChange={handleChange} />
+				<div className="w-fit max-w-full">
+					<Switch id={id} label={label} checked={Boolean(value)} onCheckedChange={handleChange} />
+				</div>
 			);
 
 		case "portableText": {
@@ -4338,7 +4355,7 @@ function FieldRenderer({
 			}
 			if (chrome) {
 				return (
-					<DescribedSelect chrome={chrome}>
+					<DescribedSelect chrome={chrome} required={field.required}>
 						<Select
 							id={id}
 							aria-labelledby={chrome.labelledBy}
@@ -4364,19 +4381,21 @@ function FieldRenderer({
 				);
 			}
 			return (
-				<Select
-					id={id}
-					label={label}
-					value={typeof value === "string" ? value : ""}
-					onValueChange={(v) => handleChange(v ?? "")}
-					items={selectItems}
-				>
-					{selectOptions.map((opt) => (
-						<Select.Option key={opt.value} value={opt.value}>
-							{opt.label}
-						</Select.Option>
-					))}
-				</Select>
+				<DescribedSelect required={field.required}>
+					<Select
+						id={id}
+						label={label}
+						value={typeof value === "string" ? value : ""}
+						onValueChange={(v) => handleChange(v ?? "")}
+						items={selectItems}
+					>
+						{selectOptions.map((opt) => (
+							<Select.Option key={opt.value} value={opt.value}>
+								{opt.label}
+							</Select.Option>
+						))}
+					</Select>
+				</DescribedSelect>
 			);
 		}
 

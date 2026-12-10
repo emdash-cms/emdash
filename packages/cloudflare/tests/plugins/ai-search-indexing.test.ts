@@ -19,6 +19,7 @@ const { uploads, deletions, createConfigs, updates, controls, pendingUploads, fa
 			createError: null as Error | null,
 			searchError: null as Error | null,
 			searchChunks: [] as Array<Record<string, unknown>>,
+			searchUploads: false,
 			searchRequests: [] as Array<Record<string, unknown>>,
 			instanceInfo: { id: "emdash-content" } as Record<string, unknown>,
 		};
@@ -26,6 +27,18 @@ const { uploads, deletions, createConfigs, updates, controls, pendingUploads, fa
 			string,
 			{ resolve: (item: { id: string }) => void; reject: (error: Error) => void }
 		>();
+		const latestUploads = () => [
+			...new Map(captured.map((upload) => [upload.key, upload] as const)).values(),
+		];
+		const matchesVisibleAfter = (request: Record<string, unknown>, value: number): boolean => {
+			const options = request.ai_search_options as {
+				retrieval?: { filters?: { visible_after?: Record<string, number> } };
+			};
+			const filter = options.retrieval?.filters?.visible_after ?? {};
+			if (filter.$eq !== undefined && value !== filter.$eq) return false;
+			if (filter.$lte !== undefined && value > filter.$lte) return false;
+			return true;
+		};
 		const instance = {
 			info: () => {
 				if (state.infoError) return Promise.reject(state.infoError);
@@ -41,9 +54,21 @@ const { uploads, deletions, createConfigs, updates, controls, pendingUploads, fa
 			},
 			search: (request: Record<string, unknown>) => {
 				state.searchRequests.push(request);
-				return state.searchError
-					? Promise.reject(state.searchError)
-					: Promise.resolve({ search_query: "query", chunks: state.searchChunks });
+				if (state.searchError) return Promise.reject(state.searchError);
+				const chunks = state.searchUploads
+					? latestUploads()
+							.filter((upload) =>
+								matchesVisibleAfter(request, Number(upload.metadata.visible_after)),
+							)
+							.map((upload) => ({
+								id: upload.key,
+								type: "text",
+								score: 1,
+								text: upload.content,
+								item: { key: upload.key, metadata: upload.metadata },
+							}))
+					: state.searchChunks;
+				return Promise.resolve({ search_query: "query", chunks });
 			},
 			items: {
 				upload: (
@@ -382,6 +407,41 @@ describe("AI Search snippet endpoint", () => {
 			},
 		});
 		expect(body.result.chunks[0]?.item).not.toHaveProperty("timestamp");
+	});
+
+	it("returns scheduled content only after it has been published", async () => {
+		uploads.length = 0;
+		controls.searchUploads = true;
+		try {
+			const plugin = createPlugin();
+			const ctx = makeContext();
+			const content = {
+				id: "01SCHEDULED",
+				slug: "launch",
+				status: "scheduled",
+				scheduledAt: "2020-01-01T00:00:00.000Z",
+				data: { title: "Launch", body: "Announcing the launch" },
+			};
+			const search = async () => {
+				const response = await handleAISearchSnippetRequest(
+					snippetRequest({ messages: [{ role: "user", content: "launch" }] }),
+					snippetOptions(ctx),
+				);
+				const body = (await response.json()) as { result: { chunks: unknown[] } };
+				return body.result.chunks;
+			};
+
+			await plugin.hooks["content:afterSchedule"]!.handler({ content, collection: "posts" }, ctx);
+			expect(await search()).toHaveLength(0);
+
+			await plugin.hooks["content:afterPublish"]!.handler(
+				{ content: { ...content, status: "published" }, collection: "posts" },
+				ctx,
+			);
+			expect(await search()).toHaveLength(1);
+		} finally {
+			controls.searchUploads = false;
+		}
 	});
 
 	it.each([0, 51, 1.5, "5"])("rejects invalid max_num_results value %j", async (value) => {
@@ -1099,5 +1159,30 @@ describe("ai-search instance creation", () => {
 
 		expect(response.status).toBe(200);
 		expect(createConfigs).toHaveLength(1);
+	});
+});
+
+describe("ai-search snippet request body", () => {
+	it("refuses a chunked body over 10 MiB without reading all of it", async () => {
+		const total = 64 * 1024 * 1024;
+		let sent = 0;
+		const request = new Request("https://example.com/api/ai-search/search", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: new ReadableStream<Uint8Array>({
+				pull(controller) {
+					if (sent >= total) return controller.close();
+					controller.enqueue(new Uint8Array(64 * 1024).fill(0x20));
+					sent += 64 * 1024;
+				},
+			}),
+			duplex: "half",
+		} as RequestInit);
+
+		const response = await handleAISearchSnippetRequest(request, snippetOptions(makeContext()));
+
+		expect(response.status).toBe(413);
+		expect(await response.json()).toEqual({ success: false, error: "Request body too large" });
+		expect(sent).toBeLessThan(total);
 	});
 });

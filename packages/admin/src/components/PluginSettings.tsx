@@ -98,8 +98,11 @@ export function PluginSettings({ pluginId }: PluginSettingsProps) {
 			// the server deletes the stored value. Sending "" would persist
 			// an empty string and shadow the default; skipping the key would
 			// leave the old stored value in place. Never-set fields also send
-			// null — deleting a missing key is a no-op.
-			const cleared = value === null || value === undefined || value === "";
+			// null — deleting a missing key is a no-op. An empty select option
+			// is a real value, not a cleared field.
+			const hasEmptyOption =
+				field.type === "select" && field.options.some((option) => option.value === "");
+			const cleared = value === null || value === undefined || (value === "" && !hasEmptyOption);
 			updates[key] = cleared ? null : value;
 		}
 		saveMutation.mutate(updates);
@@ -210,6 +213,12 @@ interface SettingFieldInputProps {
 	onSecretClear: () => void;
 }
 
+// Base UI treats "" as a placeholder. Prefix every value so empty
+// options stay selected without colliding with plugin-defined values.
+function toSelectValue(value: string) {
+	return `select:${value}`;
+}
+
 function SettingFieldInput({
 	fieldKey,
 	field,
@@ -289,20 +298,25 @@ function SettingFieldInput({
 			);
 
 		case "select": {
+			const selectedValue =
+				typeof value === "string"
+					? value
+					: (field.default ??
+						(field.options.some((option) => option.value === "") ? "" : undefined));
 			// Kumo Select.items is a value->label record, not {value,label}[].
 			const items: Record<string, string> = {};
 			for (const option of field.options) {
-				items[option.value] = option.label;
+				items[toSelectValue(option.value)] = option.label;
 			}
 			return (
 				<Select
 					label={field.label}
-					value={typeof value === "string" ? value : (field.default ?? "")}
-					onValueChange={(v) => v !== null && onChange(v)}
+					value={selectedValue === undefined ? null : toSelectValue(selectedValue)}
+					onValueChange={(v) => v !== null && onChange(v.slice("select:".length))}
 					items={items}
 				>
 					{field.options.map((option) => (
-						<Select.Option key={option.value} value={option.value}>
+						<Select.Option key={option.value} value={toSelectValue(option.value)}>
 							{option.label}
 						</Select.Option>
 					))}

@@ -529,6 +529,7 @@ async function exportTaxonomies(
 	// Taxonomy name -> seed-local id of the first def emitted for it. Every locale
 	// of a name is one taxonomy, whatever translation_group its rows carry.
 	const anchorByName = new Map<string, string>();
+	const termAnchorByGroup = new Map<string, string>();
 
 	for (const def of defs) {
 		const defSeedId =
@@ -541,9 +542,6 @@ async function exportTaxonomies(
 		// `parentId` stores the parent's translation_group, not a row id.
 		const groupToSlug = new Map<string, string>();
 		for (const term of terms) groupToSlug.set(term.translationGroup ?? term.id, term.slug);
-
-		// translation_group -> seed id of the anchor term.
-		const termGroupToSeedId = new Map<string, string>();
 
 		const seedTerms: SeedTaxonomyTerm[] = [];
 		for (const term of terms) {
@@ -564,9 +562,10 @@ async function exportTaxonomies(
 			if (i18nEnabled && term.locale) {
 				seedTerm.locale = term.locale;
 				if (term.translationGroup) {
-					const anchor = termGroupToSeedId.get(term.translationGroup);
+					const key = `${def.name}\u0000${term.translationGroup}`;
+					const anchor = termAnchorByGroup.get(key);
 					if (anchor) seedTerm.translationOf = anchor;
-					else termGroupToSeedId.set(term.translationGroup, termSeedId);
+					else termAnchorByGroup.set(key, termSeedId);
 				}
 			}
 
@@ -1392,6 +1391,49 @@ function toSeedMedia(
 	};
 }
 
+function exportNestedMedia(
+	value: unknown,
+	mediaMap: Map<string, MediaInfo>,
+	mediaCounter: { count: number },
+	isGalleryImage = false,
+): unknown {
+	if (Array.isArray(value)) {
+		return value.map((item) => exportNestedMedia(item, mediaMap, mediaCounter));
+	}
+	if (!value || typeof value !== "object") return value;
+
+	const record = value as Record<string, unknown>;
+	if (
+		typeof record.provider === "string" &&
+		typeof record.id === "string" &&
+		mediaMap.has(record.id)
+	) {
+		return toSeedMedia(record, mediaMap, mediaCounter);
+	}
+
+	const result: Record<string, unknown> = {};
+	for (const [key, nested] of Object.entries(record)) {
+		result[key] =
+			record._type === "gallery" && key === "images" && Array.isArray(nested)
+				? nested.map((image) => exportNestedMedia(image, mediaMap, mediaCounter, true))
+				: exportNestedMedia(nested, mediaMap, mediaCounter);
+	}
+	const asset = result.asset;
+	// Only image assets have their reference shape restored by the seed importer.
+	if (
+		(record._type === "image" || isGalleryImage) &&
+		asset &&
+		typeof asset === "object" &&
+		"_ref" in asset &&
+		typeof asset._ref === "string"
+	) {
+		result.asset = mediaMap.has(asset._ref)
+			? toSeedMedia({ id: asset._ref }, mediaMap, mediaCounter)
+			: asset;
+	}
+	return result;
+}
+
 /** Slugs of a repeater field's `image` sub-fields. */
 function repeaterImageSubFields(field: SeedField): Set<string> {
 	const subFields = field.validation?.subFields;
@@ -1441,7 +1483,7 @@ function processDataForExport(
 				for (const [subKey, subValue] of Object.entries(row)) {
 					exportedRow[subKey] = imageSubFields.has(subKey)
 						? toSeedMedia(subValue, mediaMap, mediaCounter)
-						: subValue;
+						: exportNestedMedia(subValue, mediaMap, mediaCounter);
 				}
 				return exportedRow;
 			});
@@ -1451,7 +1493,7 @@ function processDataForExport(
 			// against nothing on apply.
 			continue;
 		} else {
-			result[key] = value;
+			result[key] = exportNestedMedia(value, mediaMap, mediaCounter);
 		}
 	}
 

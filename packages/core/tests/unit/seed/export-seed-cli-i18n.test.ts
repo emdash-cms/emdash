@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { exportSeed } from "../../../src/cli/commands/export-seed.js";
 import type { Database } from "../../../src/database/types.js";
 import { setI18nConfig } from "../../../src/i18n/config.js";
+import { applySeed } from "../../../src/seed/apply.js";
 import { validateSeed } from "../../../src/seed/validate.js";
 import {
 	setupTestDatabase,
@@ -44,7 +45,15 @@ async function insertTaxonomyDef(
 
 async function insertTerm(
 	db: Kysely<Database>,
-	args: { id: string; name: string; slug: string; label: string; locale: string; group: string },
+	args: {
+		id: string;
+		name: string;
+		slug: string;
+		label: string;
+		locale: string;
+		group: string;
+		parentGroup?: string;
+	},
 ) {
 	await db
 		.insertInto("taxonomies")
@@ -53,7 +62,7 @@ async function insertTerm(
 			name: args.name,
 			slug: args.slug,
 			label: args.label,
-			parent_id: null,
+			parent_id: args.parentGroup ?? null,
 			data: null,
 			locale: args.locale,
 			translation_group: args.group,
@@ -158,6 +167,107 @@ describe("exportSeed: CLI (no runtime i18n config) stays locale-aware (#1330)", 
 		expect(result.errors).toEqual([]);
 		expect(result.valid).toBe(true);
 	});
+
+	it.each([false, true])(
+		"preserves term translations across locales (hierarchical: %s)",
+		async (hierarchical) => {
+			db = await setupTestDatabase();
+			for (const name of ["genre", "mood"]) {
+				const termGroup = ulid();
+				const childGroup = ulid();
+				const defGroup = ulid();
+				for (const locale of ["en", "de", "fr"]) {
+					await insertTaxonomyDef(db, {
+						id: ulid(),
+						name,
+						label: name,
+						locale,
+						group: defGroup,
+					});
+					await insertTerm(db, {
+						id: locale === "en" ? termGroup : ulid(),
+						name,
+						slug: `news-${locale}`,
+						label: `News ${locale}`,
+						locale,
+						group: termGroup,
+					});
+					if (hierarchical) {
+						await insertTerm(db, {
+							id: ulid(),
+							name,
+							slug: `child-${locale}`,
+							label: `Child ${locale}`,
+							locale,
+							group: childGroup,
+							parentGroup: termGroup,
+						});
+					}
+				}
+				await db
+					.updateTable("_emdash_taxonomy_defs")
+					.set({ hierarchical: hierarchical ? 1 : 0 })
+					.where("name", "=", name)
+					.execute();
+			}
+			await insertTerm(db, {
+				id: ulid(),
+				name: "genre",
+				slug: "untranslated",
+				label: "Untranslated",
+				locale: "en",
+				group: ulid(),
+			});
+
+			const seed = await exportSeed(db);
+			expect(validateSeed(seed).errors).toEqual([]);
+			for (const name of ["genre", "mood"]) {
+				const terms =
+					seed.taxonomies?.filter((t) => t.name === name).flatMap((t) => t.terms ?? []) ?? [];
+				const anchorId = `term:${name}:news-de:de`;
+				expect(terms.find((t) => t.id === anchorId)?.translationOf).toBeUndefined();
+				for (const locale of ["en", "fr"]) {
+					expect(
+						terms.find((t) => t.id === `term:${name}:news-${locale}:${locale}`)?.translationOf,
+					).toBe(anchorId);
+				}
+				expect(terms.find((t) => t.slug === "untranslated")?.translationOf).toBeUndefined();
+			}
+
+			const restored = await setupTestDatabase();
+			try {
+				await applySeed(restored, seed, { includeContent: true });
+				const groups: string[] = [];
+				for (const name of ["genre", "mood"]) {
+					const terms = await restored
+						.selectFrom("taxonomies")
+						.select(["slug", "locale", "translation_group", "parent_id"])
+						.where("name", "=", name)
+						.execute();
+					const translated = terms.filter((t) => t.slug.startsWith("news-"));
+					expect(translated.map((t) => t.locale).toSorted()).toEqual(["de", "en", "fr"]);
+					const group = translated[0].translation_group;
+					expect(group).toBeTruthy();
+					expect(new Set(translated.map((t) => t.translation_group))).toEqual(new Set([group]));
+					groups.push(group!);
+					if (hierarchical) {
+						const children = terms.filter((t) => t.slug.startsWith("child-"));
+						expect(children.map((t) => t.locale).toSorted()).toEqual(["de", "en", "fr"]);
+						expect(new Set(children.map((t) => t.translation_group)).size).toBe(1);
+						expect(children[0].translation_group).toBeTruthy();
+						expect(children[0].translation_group).not.toBe(group);
+						expect(new Set(children.map((t) => t.parent_id))).toEqual(new Set([group]));
+					}
+					if (name === "genre") {
+						expect(terms.find((t) => t.slug === "untranslated")?.translation_group).not.toBe(group);
+					}
+				}
+				expect(new Set(groups).size).toBe(2);
+			} finally {
+				await teardownTestDatabase(restored);
+			}
+		},
+	);
 
 	it("writes a taxonomy's structure once, on the entry its translations point at", async () => {
 		db = await setupTestDatabase();

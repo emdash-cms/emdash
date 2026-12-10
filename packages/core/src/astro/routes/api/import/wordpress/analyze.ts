@@ -8,20 +8,26 @@
  */
 
 import type { APIRoute } from "astro";
-import { parseWxrString, SchemaRegistry, type WxrData } from "emdash";
 import mime from "mime/lite";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
+import { BodyTooLargeError, bodyTooLargeResponse, readRequestFormData } from "#api/request-body.js";
 import type { NavMenuAnalysis } from "#import/types.js";
 import {
 	isInternalPostType,
 	mapPostTypeToCollection,
 	sanitizeCollectionSlug as sanitizeSlug,
 } from "#import/utils.js";
+import { SchemaRegistry } from "#schema/registry.js";
 import type { EmDashHandlers } from "#types";
 
+import { parseWxrString, type WxrData } from "../../../../../cli/wxr/parser.js";
+
 export const prerender = false;
+
+/** Budget for a WXR upload: the whole export file plus multipart framing. */
+export const WXR_UPLOAD_BODY_BYTES = 256 * 1024 * 1024;
 
 const NUMERIC_PATTERN = /^-?\d+(\.\d+)?$/;
 
@@ -125,7 +131,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	if (denied) return denied;
 
 	try {
-		const formData = await request.formData();
+		const formData = await readRequestFormData(request, WXR_UPLOAD_BODY_BYTES);
 		const fileEntry = formData.get("file");
 		const file = fileEntry instanceof File ? fileEntry : null;
 
@@ -145,6 +151,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
 		return apiSuccess(analysis);
 	} catch (error) {
+		if (error instanceof BodyTooLargeError) return bodyTooLargeResponse();
 		return handleError(error, "Failed to analyze file", "WXR_ANALYZE_ERROR");
 	}
 };

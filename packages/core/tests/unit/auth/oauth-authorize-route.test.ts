@@ -424,6 +424,46 @@ describe("OAuth authorization consent", () => {
 		return session as unknown as Session;
 	}
 
+	it("returns mutable no-store redirect responses for login, approval, denial, and error", async () => {
+		const unauthUrl = consentUrl(["content:read"]);
+		const loginRedirect = await getAuthorizationConsent({
+			url: unauthUrl,
+			request: new Request(unauthUrl),
+			session: createSession(),
+			locals: { emdash: { db, config: {} }, user: undefined },
+		} as Parameters<typeof getAuthorizationConsent>[0]);
+
+		expect(loginRedirect.status).toBe(302);
+		expect(loginRedirect.headers.get("Cache-Control")).toBe("no-store");
+		expect(() => loginRedirect.headers.set("X-Middleware-Header", "ok")).not.toThrow();
+
+		const approvedConsent = await renderConsent(["content:read"]);
+		const approveRedirect = await submitConsent(approvedConsent, ["content:read"]);
+
+		expect(approveRedirect.status).toBe(302);
+		expect(approveRedirect.headers.get("Cache-Control")).toBe("no-store");
+		expect(approveRedirect.headers.get("Location")).toContain("code=");
+		expect(() => approveRedirect.headers.set("X-Middleware-Header", "ok")).not.toThrow();
+
+		const deniedConsent = await renderConsent(["content:read"]);
+		const denyRedirect = await submitConsent(deniedConsent, ["content:read"], 50, {
+			action: "deny",
+		});
+
+		expect(denyRedirect.status).toBe(302);
+		expect(denyRedirect.headers.get("Cache-Control")).toBe("no-store");
+		expect(denyRedirect.headers.get("Location")).toContain("error=access_denied");
+		expect(() => denyRedirect.headers.set("X-Middleware-Header", "ok")).not.toThrow();
+
+		const errorConsent = await renderConsent(["content:read"]);
+		const errorRedirect = await submitConsent(errorConsent, []);
+
+		expect(errorRedirect.status).toBe(302);
+		expect(errorRedirect.headers.get("Cache-Control")).toBe("no-store");
+		expect(errorRedirect.headers.get("Location")).toContain("error=invalid_scope");
+		expect(() => errorRedirect.headers.set("X-Middleware-Header", "ok")).not.toThrow();
+	});
+
 	function consentUrl(scopes: string[]): URL {
 		const url = new URL("http://localhost:4321/_emdash/oauth/authorize");
 		url.searchParams.set("response_type", "code");
@@ -480,7 +520,14 @@ describe("OAuth authorization consent", () => {
 			siteUrl,
 			cookie,
 			userId = "user-1",
-		}: { origin?: string | null; siteUrl?: string; cookie?: string; userId?: string } = {},
+			action = "approve",
+		}: {
+			origin?: string | null;
+			siteUrl?: string;
+			cookie?: string;
+			userId?: string;
+			action?: "approve" | "deny";
+		} = {},
 	): Promise<Response> {
 		const body = new URLSearchParams({
 			csrf_token: consent.csrfToken,
@@ -490,7 +537,7 @@ describe("OAuth authorization consent", () => {
 			state: "state-1",
 			code_challenge: "challenge",
 			code_challenge_method: "S256",
-			action: "approve",
+			action,
 		});
 		for (const scope of selectedScopes) body.append("scope", scope);
 
