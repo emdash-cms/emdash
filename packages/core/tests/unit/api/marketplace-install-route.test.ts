@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const { installCalls } = vi.hoisted(() => ({ installCalls: [] as unknown[][] }));
 
-vi.mock("../../../src/api/index.js", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("../../../src/api/index.js")>();
+vi.mock("../../../src/api/handlers/marketplace.js", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("../../../src/api/handlers/marketplace.js")>();
 	return {
 		...actual,
 		handleMarketplaceInstall: (...args: Parameters<typeof actual.handleMarketplaceInstall>) => {
