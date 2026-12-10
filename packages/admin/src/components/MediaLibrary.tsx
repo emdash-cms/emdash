@@ -1,9 +1,9 @@
 import {
-	Banner,
 	Button,
 	Grid,
 	LayerCard,
 	Loader,
+	Popover,
 	Select,
 	Tabs,
 	Toasty,
@@ -36,6 +36,7 @@ import {
 	Plus,
 	SquaresFour,
 	Upload,
+	WarningCircle,
 } from "@phosphor-icons/react";
 import type { Icon } from "@phosphor-icons/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -249,12 +250,25 @@ export function MediaLibrary({
 		refetchOnWindowFocus: false,
 		refetchOnReconnect: false,
 	});
+	// A cached warning can disappear when the refreshed status returns.
+	const refreshingSetupStatus =
+		activationQuery.isFetching || (setupStatus?.state === "active" && progressQuery.isFetching);
 	const setupProgress = progressQuery.data;
 	const setupIncomplete =
 		setupStatus &&
+		!refreshingSetupStatus &&
 		(setupStatus.state !== "active" ||
 			progressQuery.isError ||
 			(progressQuery.isSuccess && setupProgress?.status !== "ready"));
+	const setupNoticeTitle = setupIncomplete
+		? setupStatus.state === "expanded"
+			? t`Set up media usage tracking`
+			: progressQuery.isError || setupProgress?.status === "needs_attention"
+				? t`Media usage tracking needs attention`
+				: setupStatus.state === "active"
+					? t`Media usage tracking is indexing existing content`
+					: t`Media usage tracking is setting up`
+		: undefined;
 	const [toastManager] = React.useState(createKumoToastManager);
 	const [viewMode, setViewMode] = React.useState<"grid" | "list">("grid");
 	const [detailItem, setDetailItem] = React.useState<MediaItem | null>(null);
@@ -791,7 +805,7 @@ export function MediaLibrary({
 				</div>
 			)}
 			{/* Header: page title (start) + primary actions (end) */}
-			<div className="flex items-center justify-between gap-2 sm:gap-4">
+			<div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4">
 				<div className="min-w-0">
 					{activeProvider === "local" && folderId && (currentFolderLoading || currentFolder) && (
 						<NestedBreadcrumb label={currentFolder?.name} />
@@ -804,7 +818,37 @@ export function MediaLibrary({
 						{t`Media Library`}
 					</h1>
 				</div>
-				<div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+				<div className="ms-auto flex max-w-full flex-wrap items-center gap-1.5 sm:gap-2">
+					{isAdmin && activeProvider === "local" && (
+						<div className="flex size-9 shrink-0 items-center justify-center">
+							{setupIncomplete && setupNoticeTitle && (
+								<Popover>
+									<Popover.Trigger
+										render={
+											<Button
+												size="base"
+												shape="square"
+												variant="secondary"
+												icon={<WarningCircle aria-hidden="true" />}
+												aria-label={setupNoticeTitle}
+												title={setupNoticeTitle}
+												className="bg-kumo-warning-tint text-kumo-warning ring-kumo-warning/50 hover:bg-kumo-warning/10 hover:text-kumo-warning hover:ring-kumo-warning/50"
+											/>
+										}
+									/>
+									<Popover.Content align="end" className="w-72 max-w-[calc(100vw-2rem)] space-y-3">
+										<Popover.Title>{setupNoticeTitle}</Popover.Title>
+										<Popover.Description>
+											{t`Index existing content and keep Used in results up to date.`}
+										</Popover.Description>
+										<RouterLinkButton to="/settings/media-usage" size="sm" variant="secondary">
+											{setupStatus.state === "expanded" ? t`Open setup` : t`View setup`}
+										</RouterLinkButton>
+									</Popover.Content>
+								</Popover>
+							)}
+						</div>
+					)}
 					{activeProvider === "local" && !folderId && folderActionsAvailable && (
 						<Button
 							variant="secondary"
@@ -832,26 +876,6 @@ export function MediaLibrary({
 					)}
 				</div>
 			</div>
-			{activeProvider === "local" && setupIncomplete ? (
-				<Banner
-					variant="alert"
-					title={
-						setupStatus.state === "expanded"
-							? t`Set up media usage tracking`
-							: progressQuery.isError || setupProgress?.status === "needs_attention"
-								? t`Media usage tracking needs attention`
-								: setupStatus.state === "active"
-									? t`Media usage tracking is indexing existing content`
-									: t`Media usage tracking is setting up`
-					}
-					description={t`Index existing content and keep Used in results up to date.`}
-					action={
-						<RouterLinkButton to="/settings/media-usage" size="sm" variant="secondary">
-							{setupStatus.state === "expanded" ? t`Open setup` : t`View setup`}
-						</RouterLinkButton>
-					}
-				/>
-			) : null}
 
 			{/* Provider tabs (only when an external provider is configured) */}
 			{providerTabs.length > 1 && (

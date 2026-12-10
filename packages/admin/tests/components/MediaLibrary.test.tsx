@@ -2,7 +2,7 @@ import { Toasty } from "@cloudflare/kumo";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import * as React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { userEvent } from "vitest/browser";
+import { page as browserPage, userEvent } from "vitest/browser";
 
 import { MediaLibrary } from "../../src/components/MediaLibrary";
 import type { LocalMediaItem, MediaFolder, MediaItem, MediaProviderItem } from "../../src/lib/api";
@@ -12,6 +12,8 @@ import {
 	MEDIA_USAGE_PROGRESS_QUERY_KEY,
 } from "../../src/lib/api/media-usage-activation.js";
 import { render } from "../utils/render.tsx";
+
+import adminStyles from "../../dist/styles.css?inline";
 
 const dndState = vi.hoisted(() => ({
 	props: null as null | {
@@ -233,8 +235,11 @@ describe("MediaLibrary", () => {
 			setupMocks.fetchStatus.mockResolvedValue({ state: "expanded" });
 
 			const screen = await renderLibrary();
+			await screen.getByRole("button", { name: /media usage tracking/i }).click();
 
-			await expect.element(screen.getByText("Set up media usage tracking")).toBeInTheDocument();
+			await expect
+				.element(screen.getByRole("dialog").getByText("Set up media usage tracking"))
+				.toBeInTheDocument();
 			await expect.element(screen.getByRole("link", { name: "Open setup" })).toBeInTheDocument();
 		});
 
@@ -243,9 +248,10 @@ describe("MediaLibrary", () => {
 			setupMocks.fetchStatus.mockResolvedValue({ state: "activating" });
 
 			const screen = await renderLibrary();
+			await screen.getByRole("button", { name: /media usage tracking/i }).click();
 
 			await expect
-				.element(screen.getByText("Media usage tracking is setting up"))
+				.element(screen.getByRole("dialog").getByText("Media usage tracking is setting up"))
 				.toBeInTheDocument();
 			await expect.element(screen.getByRole("link", { name: "View setup" })).toBeInTheDocument();
 		});
@@ -260,9 +266,12 @@ describe("MediaLibrary", () => {
 			});
 
 			const screen = await renderLibrary();
+			await screen.getByRole("button", { name: /media usage tracking/i }).click();
 
 			await expect
-				.element(screen.getByText("Media usage tracking is indexing existing content"))
+				.element(
+					screen.getByRole("dialog").getByText("Media usage tracking is indexing existing content"),
+				)
 				.toBeVisible();
 			await expect.element(screen.getByRole("link", { name: "View setup" })).toBeVisible();
 		});
@@ -288,7 +297,41 @@ describe("MediaLibrary", () => {
 			).toBeNull();
 
 			finishProgress({ status: "indexing", readyCollections: 1, totalCollections: 2 });
+			await screen.getByRole("button", { name: /media usage tracking/i }).click();
 			await expect.element(screen.getByRole("link", { name: "View setup" })).toBeVisible();
+		});
+
+		it("keeps local search and results in place as media usage status arrives", async () => {
+			const styles = document.createElement("style");
+			styles.textContent = adminStyles;
+			document.head.append(styles);
+			await browserPage.viewport(390, 844);
+			try {
+				setupMocks.role = 50;
+				const activation = Promise.withResolvers<{ state: "expanded" }>();
+				setupMocks.fetchStatus.mockReturnValue(activation.promise);
+				const screen = await renderLibrary({
+					items: [makeMediaItem({ filename: "fixture.jpg" })],
+				});
+				const search = screen.getByLabelText("Search media");
+				const item = screen.getByAltText("fixture.jpg");
+				const setup = screen.getByRole("button", { name: /media usage tracking/i });
+				await expect.element(search).toBeVisible();
+				await expect.element(item).toBeVisible();
+				await expect.element(setup).not.toBeInTheDocument();
+				const searchTop = search.element().getBoundingClientRect().top;
+				const itemTop = item.element().getBoundingClientRect().top;
+
+				activation.resolve({ state: "expanded" });
+				await expect.element(setup).toBeVisible();
+				expect(search.element().getBoundingClientRect().top).toBeCloseTo(searchTop, 1);
+				expect(item.element().getBoundingClientRect().top).toBeCloseTo(itemTop, 1);
+				await setup.click();
+				await expect.element(screen.getByRole("link", { name: "Open setup" })).toBeVisible();
+			} finally {
+				styles.remove();
+				await browserPage.viewport(1280, 800);
+			}
 		});
 
 		it("does not label an unreadable progress state as indexing", async () => {
@@ -297,8 +340,11 @@ describe("MediaLibrary", () => {
 			setupMocks.fetchProgress.mockRejectedValue(new Error("status unavailable"));
 
 			const screen = await renderLibrary();
+			await screen.getByRole("button", { name: /media usage tracking/i }).click();
 
-			await expect.element(screen.getByText("Media usage tracking needs attention")).toBeVisible();
+			await expect
+				.element(screen.getByRole("dialog").getByText("Media usage tracking needs attention"))
+				.toBeVisible();
 			await expect.element(screen.getByRole("link", { name: "View setup" })).toBeVisible();
 		});
 
@@ -314,19 +360,27 @@ describe("MediaLibrary", () => {
 				totalCollections: 2,
 			});
 			setupMocks.fetchStatus.mockResolvedValue({ state: "active" });
-			setupMocks.fetchProgress.mockResolvedValue({
-				status: "ready",
-				readyCollections: 2,
-				totalCollections: 2,
-			});
+			const refreshed = Promise.withResolvers<{
+				status: "ready";
+				readyCollections: number;
+				totalCollections: number;
+			}>();
+			setupMocks.fetchProgress.mockReturnValue(refreshed.promise);
 
 			const screen = await renderLibrary({}, queryClient);
 
 			await vi.waitFor(() => expect(setupMocks.fetchStatus).toHaveBeenCalledOnce());
 			await vi.waitFor(() => expect(setupMocks.fetchProgress).toHaveBeenCalledOnce());
 			await expect
-				.element(screen.getByRole("link", { name: "View setup" }))
+				.element(screen.getByRole("button", { name: /media usage tracking/i }))
 				.not.toBeInTheDocument();
+			refreshed.resolve({ status: "ready", readyCollections: 2, totalCollections: 2 });
+			await vi.waitFor(() =>
+				expect(queryClient.getQueryData(MEDIA_USAGE_PROGRESS_QUERY_KEY)).toMatchObject({
+					status: "ready",
+				}),
+			);
+			expect(screen.getByRole("button", { name: /media usage tracking/i }).query()).toBeNull();
 		});
 
 		it("keeps the library usable when optional setup discovery fails", async () => {
