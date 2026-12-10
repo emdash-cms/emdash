@@ -43,6 +43,17 @@ afterEach(async () => {
 	await db.destroy();
 });
 
+it("indexes the parameterized exact-match statement with a limit without ANALYZE", () => {
+	const plan = sqlite
+		.prepare(
+			'EXPLAIN QUERY PLAN select * from "_emdash_redirects" where "source" = ? and "enabled" = ? and "is_pattern" = ? limit ?',
+		)
+		.all("/missing", 1, 0, 1) as { detail: string }[];
+	expect(plan.map((row) => row.detail).join("\n")).toContain(
+		"SEARCH _emdash_redirects USING INDEX idx_redirects_source_enabled (source=? AND enabled=?)",
+	);
+});
+
 it("searches by source and enabled without ANALYZE for exact hits and misses", async () => {
 	const repo = new RedirectRepository(db);
 	for (const path of ["/missing", "/missing/", "/redirect-1"]) {

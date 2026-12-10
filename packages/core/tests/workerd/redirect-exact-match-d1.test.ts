@@ -75,6 +75,24 @@ afterEach(async () => {
 });
 
 describe("redirect exact-match index on D1", () => {
+	it("reduces rows read by write guards when saving an enabled redirect", async () => {
+		const insert = (id: string) =>
+			env.DB.prepare(
+				"INSERT INTO _emdash_redirects (id, source, destination, enabled, is_pattern) VALUES (?, ?, ?, 1, 0)",
+			)
+				.bind(id, `/${id}`, "/terminal-destination")
+				.run();
+
+		const indexed = await insert("indexed-save");
+		await env.DB.prepare("DELETE FROM _emdash_redirects WHERE id = ?").bind("indexed-save").run();
+		await removeRedirectIndex(db);
+		const unindexed = await insert("unindexed-save");
+		expect(indexed.meta.rows_read).toEqual(expect.any(Number));
+		expect(unindexed.meta.rows_read).toEqual(expect.any(Number));
+		expect(indexed.meta.rows_read!).toBeLessThan(unindexed.meta.rows_read!);
+		await addRedirectIndex(db);
+	});
+
 	it("uses source and enabled without ANALYZE, and avoids the enabled-only scan", async () => {
 		const stats = await env.DB.prepare(
 			"SELECT name FROM sqlite_master WHERE name = 'sqlite_stat1'",
