@@ -193,6 +193,8 @@ export interface EmDashManifest {
 	basePath?: string;
 	/** Whether this host runs co-editing rooms. When false, the editor doesn't ask to join one. */
 	coEditing?: boolean;
+	/** Whether requests that end in a 404 are recorded in the 404 log. False when `notFoundLog: false` is set. */
+	notFoundLog?: boolean;
 	/**
 	 * i18n configuration from Astro config.
 	 * Only present when i18n is enabled (multiple locales configured).

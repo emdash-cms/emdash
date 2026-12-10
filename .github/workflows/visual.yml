@@ -25,6 +25,8 @@ on:
       - "packages/admin/src/locales/ar/messages.po"
       - "packages/core/**"
       - "!packages/core/tests/**"
+      - "packages/internal-utils/**"
+      - "!packages/internal-utils/tests/**"
       - "e2e/**"
       - "!e2e/tests/**"
       - "e2e/tests/visual-regression.spec.ts"

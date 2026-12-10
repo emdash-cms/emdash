@@ -14,7 +14,6 @@
  *   renders; the backend verifies the `_edit` param and redirects non-editors
  */
 
-import { loadVisualEditingToolbarLabels } from "@emdash-cms/admin/locales/server";
 import type { APIContext } from "astro";
 import { defineMiddleware } from "astro:middleware";
 import type { Kysely } from "kysely";
@@ -31,6 +30,7 @@ import { getRequestContext, runWithContext } from "../../request-context.js";
 import { generateVisualEditingActionToken } from "../../visual-editing/action-token.js";
 import { EDIT_PARAM, renderToolbarBootstrap } from "../../visual-editing/toolbar-bootstrap.js";
 import { renderToolbar } from "../../visual-editing/toolbar.js";
+import { markDraftAccess } from "./response-headers.js";
 
 type ToolbarMode = "server" | "client" | false;
 
@@ -43,11 +43,16 @@ const toolbarMode: ToolbarMode = virtualConfig?.toolbar ?? "server";
  */
 type RouteCache = APIContext["cache"] | undefined;
 
+async function loadToolbarLabels(request: Request) {
+	const { loadVisualEditingToolbarLabels } = await import("@emdash-cms/admin/locales/server");
+	return loadVisualEditingToolbarLabels(request);
+}
+
 async function renderEditorToolbar(
 	context: APIContext,
 	config: { editMode: boolean; isPreview: boolean },
 ): Promise<string> {
-	const labels = await loadVisualEditingToolbarLabels(context.request);
+	const labels = await loadToolbarLabels(context.request);
 	const { emdash, user } = context.locals;
 	if (!emdash?.db || !user) return renderToolbar({ ...config, labels });
 	const { previewSecret } = await resolveSecretsCached(emdash.db);
@@ -111,12 +116,18 @@ function isStoredMediaImageRequest(context: APIContext): boolean {
  */
 function keepDraftsUncached(
 	response: Response,
-	opts: { hasPreviewToken: boolean; servesDrafts: boolean; routeCache: RouteCache },
+	opts: {
+		hasPreviewToken: boolean;
+		servesDrafts: boolean;
+		routeCache: RouteCache;
+		locals: object;
+	},
 ): Response {
 	if (opts.hasPreviewToken || opts.servesDrafts) {
 		optOutOfRouteCache(opts.routeCache);
 	}
 	if (!opts.servesDrafts) return response;
+	markDraftAccess(opts.locals);
 	// Clone before modifying headers -- the original may be immutable.
 	const uncached = new Response(response.body, response);
 	uncached.headers.set("Cache-Control", "private, no-store");
@@ -141,7 +152,7 @@ const DOCUMENT_START_RE = /^\s*<(?:!doctype|html)\b/i;
  */
 async function injectBeforeBodyEnd(
 	response: Response,
-	htmlToInject: string,
+	renderHtmlToInject: string | (() => Promise<string>),
 	marker: string,
 ): Promise<{ response: Response; injected: boolean }> {
 	if (!isHtmlResponse(response)) return { response, injected: false };
@@ -159,6 +170,8 @@ async function injectBeforeBodyEnd(
 		return { response: new Response(html, response), injected: false };
 	}
 
+	const htmlToInject =
+		typeof renderHtmlToInject === "function" ? await renderHtmlToInject() : renderHtmlToInject;
 	const injected = html.slice(0, bodyEnd) + htmlToInject + html.slice(bodyEnd);
 	return {
 		response: new Response(injected, {
@@ -181,11 +194,7 @@ async function injectToolbar(
 	routeCache: RouteCache,
 ): Promise<Response> {
 	if (!isHtmlResponse(response)) return response;
-	const result = await injectBeforeBodyEnd(
-		response,
-		await renderToolbarHtml(),
-		'id="emdash-toolbar"',
-	);
+	const result = await injectBeforeBodyEnd(response, renderToolbarHtml, 'id="emdash-toolbar"');
 	if (result.injected) {
 		// Toolbar-injected HTML is session-specific (its presence reveals an
 		// active editor session); it must never be stored in a shared CDN cache
@@ -272,6 +281,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 					hasPreviewToken,
 					servesDrafts: !!preview || (hasEditCookie && !isStoredMediaImageRequest(context)),
 					routeCache: context.cache,
+					locals: context.locals,
 				});
 				if (!hasEditCookie || toolbarMode === false) return response;
 				// The Playground shows its own bar, so the editor toolbar is hidden and
@@ -282,7 +292,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 						renderToolbar({
 							editMode: true,
 							isPreview: false,
-							labels: await loadVisualEditingToolbarLabels(context.request),
+							labels: await loadToolbarLabels(context.request),
 							hidden: true,
 						}),
 					context.cache,
@@ -368,6 +378,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				hasPreviewToken,
 				servesDrafts: !!preview || (editMode && !isStoredMediaImageRequest(context)),
 				routeCache,
+				locals: context.locals,
 			});
 
 			// Inject toolbar for authenticated editors. Preview and edit-mode

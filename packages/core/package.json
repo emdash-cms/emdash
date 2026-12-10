@@ -1,6 +1,6 @@
 {
   "name": "emdash",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "description": "Astro-native CMS with WordPress migration support",
   "type": "module",
   "main": "dist/index.mjs",
@@ -256,6 +256,30 @@
     "./internal/plugins/http-wire": {
       "types": "./dist/plugins/http-wire.d.mts",
       "default": "./dist/plugins/http-wire.mjs"
+    },
+    "./internal/plugins/operations": {
+      "types": "./dist/plugins/sandbox/operations.d.mts",
+      "default": "./dist/plugins/sandbox/operations.mjs"
+    },
+    "./internal/request-body": {
+      "types": "./dist/api/request-body.d.mts",
+      "default": "./dist/api/request-body.mjs"
+    },
+    "./internal/auth-cookie": {
+      "types": "./dist/auth/auth-cookie.d.mts",
+      "default": "./dist/auth/auth-cookie.mjs"
+    },
+    "./internal/api-path": {
+      "types": "./dist/utils/api-path.d.mts",
+      "default": "./dist/utils/api-path.mjs"
+    },
+    "./internal/egress": {
+      "types": "./dist/egress/index.d.mts",
+      "default": "./dist/egress/index.mjs"
+    },
+    "./internal/egress/testing": {
+      "types": "./dist/egress/testing.d.mts",
+      "default": "./dist/egress/testing.mjs"
     }
   },
   "imports": {
@@ -308,6 +332,7 @@
     "@emdash-cms/auth": "workspace:*",
     "@emdash-cms/blocks": "workspace:*",
     "@emdash-cms/gutenberg-to-portable-text": "workspace:*",
+    "@emdash-cms/internal-utils": "workspace:*",
     "@emdash-cms/plugin-types": "workspace:*",
     "@emdash-cms/registry-client": "workspace:*",
     "@emdash-cms/registry-lexicons": "workspace:*",

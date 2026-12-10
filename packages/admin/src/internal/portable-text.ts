@@ -22,5 +22,5 @@ export type { PortableTextBlock } from "../portable-text/convert.js";
 export {
 	findUnsupportedPortableTextMarks,
 	UnsupportedPortableTextMarksError,
-} from "../lib/portable-text-marks.js";
-export { UnsafePortableTextTableError } from "../portable-text-table.js";
+} from "@emdash-cms/internal-utils/portable-text-marks";
+export { UnsafePortableTextTableError } from "@emdash-cms/internal-utils/portable-text-table";
