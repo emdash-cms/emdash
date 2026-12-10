@@ -956,6 +956,11 @@ export interface ContentBylineTable {
 	sort_order: number;
 	role_label: string | null;
 	created_at: Generated<string>;
+	content_status: string | null;
+	content_deleted_at: string | null;
+	content_locale: string | null;
+	content_published_at: string | null;
+	content_created_at: string | null;
 }
 
 // Byline custom fields (migration 041, Discussion #1174)

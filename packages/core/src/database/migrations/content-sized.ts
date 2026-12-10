@@ -95,4 +95,11 @@ async function countDatetimeNormalizationRows(db: Kysely<Database>, cap: number)
 export const CONTENT_SIZED_MIGRATIONS: ReadonlyMap<string, ContentSizedMigration> = new Map([
 	["079_datetime_normalization", { countRows: countDatetimeNormalizationRows }],
 	["092_plugin_kv_options", { countRows: countPluginKvOptionsRows }],
+	[
+		"102_content_byline_metadata",
+		{
+			countRows: async (db, cap) =>
+				5 * (await countCapped(db, sql`SELECT 1 FROM _emdash_content_bylines`, Math.ceil(cap / 5))),
+		},
+	],
 ]);

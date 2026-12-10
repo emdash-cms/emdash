@@ -40,7 +40,7 @@ import { ulidFromHash } from "./ids.js";
 
 const FTS_ROWS_PER_UNIT = 500;
 const FTS_SETUP_STATEMENTS = 20;
-const FTS_POPULATE_STATEMENTS = 4;
+const FTS_POPULATE_STATEMENTS = 8;
 const STALE_STATEMENTS = 4;
 const OPTION_STATEMENTS = 4;
 const TAXONOMY_STATEMENTS = 4;

@@ -88,7 +88,11 @@ describeEachDialect("content row limit for runtime migrations", (dialect) => {
 
 			await expect(result).rejects.toBeInstanceOf(MigrationRowLimitError);
 			await expect(result).rejects.toMatchObject({
-				migrations: ["079_datetime_normalization", "092_plugin_kv_options"],
+				migrations: [
+					"079_datetime_normalization",
+					"092_plugin_kv_options",
+					"102_content_byline_metadata",
+				],
 				rowLimit: 2,
 			});
 			const status = await getExactMigrationStatus(ctx.db, {
@@ -150,6 +154,79 @@ describeEachDialect("content row limit for runtime migrations", (dialect) => {
 
 			await expect(run(1)).rejects.toBeInstanceOf(MigrationRowLimitError);
 		});
+	});
+});
+
+describeEachDialect("byline metadata migration row limit", (dialect) => {
+	let ctx: DialectTestContext;
+
+	beforeEach(async () => {
+		ctx = await createForDialect(dialect);
+		const { error } = await createMigrator(ctx.db, {
+			migrationTableSchema: ctx.pgCtx?.schemaName,
+		}).migrateTo("101_verify_setup_owner_email");
+		if (error) throw error;
+		await ctx.db
+			.insertInto("_emdash_collections")
+			.values({
+				id: "upgrade-collection",
+				slug: "upgrade",
+				label: "Upgrade",
+				label_singular: "Upgrade",
+			})
+			.execute();
+		await sql`
+			CREATE TABLE ec_upgrade (
+				id TEXT PRIMARY KEY,
+				status TEXT NOT NULL,
+				locale TEXT NOT NULL,
+				deleted_at TEXT,
+				published_at TEXT,
+				created_at TEXT NOT NULL
+			)
+		`.execute(ctx.db);
+		await sql`
+			INSERT INTO ec_upgrade (id, status, locale, deleted_at, published_at, created_at)
+			VALUES ('upgrade-entry', 'published', 'en', NULL, '2024-02-01T00:00:00Z', '2024-01-01T00:00:00Z')
+		`.execute(ctx.db);
+		await ctx.db
+			.insertInto("_emdash_content_bylines")
+			.values({
+				id: "upgrade-credit",
+				collection_slug: "upgrade",
+				content_id: "upgrade-entry",
+				byline_id: "upgrade-byline",
+				sort_order: 0,
+				role_label: null,
+				created_at: "2019-01-01T00:00:00Z",
+			})
+			.execute();
+	});
+
+	afterEach(async () => {
+		await teardownForDialect(ctx);
+	});
+
+	it("counts five rows per credit and checks the limit before migration 102 DDL", async () => {
+		await expect(
+			runMigrations(ctx.db, {
+				migrationTableSchema: ctx.pgCtx?.schemaName,
+				contentRowLimit: 4,
+			}),
+		).rejects.toMatchObject({ migrations: ["102_content_byline_metadata"], rowLimit: 4 });
+		await expect(
+			sql`SELECT content_status FROM _emdash_content_bylines`.execute(ctx.db),
+		).rejects.toThrow();
+
+		const { applied } = await runMigrations(ctx.db, {
+			migrationTableSchema: ctx.pgCtx?.schemaName,
+			contentRowLimit: 5,
+		});
+		expect(applied[0]).toBe("102_content_byline_metadata");
+		const row = await sql<{ content_status: string }>`
+			SELECT content_status FROM _emdash_content_bylines WHERE id = 'upgrade-credit'
+		`.execute(ctx.db);
+		expect(row.rows).toEqual([{ content_status: "published" }]);
 	});
 });
 

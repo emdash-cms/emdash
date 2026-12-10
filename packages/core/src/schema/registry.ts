@@ -12,6 +12,11 @@ import { ulid } from "ulidx";
 import { refreshDevTypes } from "../astro/dev-typegen.js";
 import { deleteSharedCollectionRecords } from "../database/collection-cleanup.js";
 import {
+	backfillContentBylineMetadata,
+	installContentBylineMetadataTriggers,
+	removeContentBylineMetadataTriggers,
+} from "../database/content-byline-metadata.js";
+import {
 	columnExists,
 	currentTimestamp,
 	isPostgres,
@@ -1223,10 +1228,11 @@ export class SchemaRegistry {
 				const ftsManager = new FTSManager(trx);
 				await ftsManager.dropFtsTable(slug);
 
+				const tableName = this.getTableName(slug);
+				await removeContentBylineMetadataTriggers(trx, slug);
 				// Drop the content table first: ec_* rows hold foreign keys to
 				// revisions.id, so the content table must go before revisions can
 				// be removed.
-				const tableName = this.getTableName(slug);
 				await sql`DROP TABLE IF EXISTS ${sql.ref(tableName)}`.execute(trx);
 				contentTableDropped = true;
 
@@ -2034,6 +2040,10 @@ export class SchemaRegistry {
 			${createIndex} ${sql.ref(`idx_${tableName}_loc_crt`)}
 			ON ${sql.ref(tableName)} (deleted_at, locale, created_at DESC, id DESC)
 		`.execute(conn);
+
+		if (await columnExists(conn, "_emdash_content_bylines", "content_created_at")) {
+			await installContentBylineMetadataTriggers(conn, slug);
+		}
 	}
 
 	private getFieldIndexName(fieldId: string): string {
@@ -2628,6 +2638,12 @@ export class SchemaRegistry {
 			}))
 		) {
 			throw new SchemaError(`Collection "${slug}" is already registered`, "COLLECTION_EXISTS");
+		}
+
+		if (await columnExists(this.db, "_emdash_content_bylines", "content_created_at")) {
+			if (await installContentBylineMetadataTriggers(this.db, slug)) {
+				await backfillContentBylineMetadata(this.db, slug);
+			}
 		}
 
 		// Create collection entry

@@ -333,6 +333,11 @@ const PORTABLE_TABLE_LIST: PortableTableSpec[] = [
 			sort_order: f("sortOrder", "integer"),
 			role_label: f("roleLabel"),
 			created_at: f("createdAt"),
+			content_status: DERIVED,
+			content_deleted_at: DERIVED,
+			content_locale: DERIVED,
+			content_published_at: DERIVED,
+			content_created_at: DERIVED,
 		},
 	},
 	{
