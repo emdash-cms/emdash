@@ -64,7 +64,11 @@ export function MenuCard({ menu, showLocale, onDelete }: MenuCardProps) {
 					size="base"
 					icon={<Trash size={16} aria-hidden="true" />}
 					aria-label={t`Delete ${menu.name} menu`}
-					onClick={onDelete}
+					onClick={(event) => {
+						// Safari and virtual clicks do not focus buttons; the dialog remembers focus on open.
+						event.currentTarget.focus({ preventScroll: true });
+						onDelete();
+					}}
 				/>
 			</div>
 		</LayerCard>
