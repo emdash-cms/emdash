@@ -131,6 +131,7 @@ export function isCacheableMediaSource(href: string | null, requestUrl: URL): bo
 	const key = matchInternalMediaKey(href);
 	if (!key) return false;
 	const pathname = `${INTERNAL_MEDIA_PREFIX}${key}`;
+	// oxlint-disable-next-line emdash/no-request-origin -- request-local: matches an href that names this request's own host
 	return href === pathname || href === `${requestUrl.origin}${pathname}`;
 }
 

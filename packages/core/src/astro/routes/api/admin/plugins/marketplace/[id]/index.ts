@@ -8,7 +8,7 @@ import type { APIRoute } from "astro";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, unwrapResult } from "#api/error.js";
-import { handleMarketplaceGetPlugin } from "#api/index.js";
+import { handleMarketplaceGetPlugin } from "#api/handlers/marketplace.js";
 
 export const prerender = false;
 

@@ -27,7 +27,7 @@
 	"peerDependencies": {
 		"@lingui/react": "catalog:",
 		"astro": ">=5",
-		"emdash": "workspace:>=1.7.0",
+		"emdash": "workspace:>=1.8.0",
 		"react": ">=18"
 	},
 	"devDependencies": {

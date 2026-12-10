@@ -30,6 +30,8 @@ import type { Sha256Digest } from "../transfer/format/digest.js";
 import type { SiteImportDecisionsInput, SiteImportPlan } from "../transfer/format/plan.js";
 import type { SiteImportReceipt } from "../transfer/format/receipt.js";
 import type { PublicTransferOperation } from "../transfer/ops/operations.js";
+import type { ApiPath } from "../utils/api-path.js";
+import { apiPath, pathSegments, withQuery } from "../utils/api-path.js";
 import type { FieldSchema } from "./portable-text.js";
 import { convertDataForRead, convertDataForWrite } from "./portable-text.js";
 import type { Interceptor } from "./transport.js";
@@ -58,21 +60,12 @@ function idempotencyHeader(request: { idempotencyKey?: string }): Record<string,
 	return request.idempotencyKey === undefined ? {} : { "Idempotency-Key": request.idempotencyKey };
 }
 
-function pageQuery(options?: { limit?: number; cursor?: string }): string {
-	const params = new URLSearchParams();
-	if (options?.limit !== undefined) params.set("limit", String(options.limit));
-	if (options?.cursor !== undefined) params.set("cursor", options.cursor);
-	const qs = params.toString();
-	return qs ? `?${qs}` : "";
+function withPage(path: ApiPath, options?: { limit?: number; cursor?: string }): ApiPath {
+	return withQuery(path, { limit: options?.limit, cursor: options?.cursor });
 }
 
-function localeQuery(locale: string | undefined): string {
-	return locale ? `?${new URLSearchParams({ locale })}` : "";
-}
-
-/** Encode a site package path (`records/post/000000.ndjson`) segment by segment */
-function encodePackagePath(path: string): string {
-	return path.split("/").map(encodeURIComponent).join("/");
+function withLocale(path: ApiPath, locale: string | undefined): ApiPath {
+	return locale ? withQuery(path, { locale }) : path;
 }
 
 // ---------------------------------------------------------------------------
@@ -637,7 +630,7 @@ export class EmDashClient {
 
 	/** List all collections */
 	async collections(): Promise<Collection[]> {
-		const data = await this.request<{ items: Collection[] }>("GET", "/schema/collections");
+		const data = await this.request<{ items: Collection[] }>("GET", apiPath`/schema/collections`);
 		return data.items;
 	}
 
@@ -645,7 +638,7 @@ export class EmDashClient {
 	async collection(slug: string): Promise<CollectionWithFields> {
 		const data = await this.request<{ item: CollectionWithFields }>(
 			"GET",
-			`/schema/collections/${encodeURIComponent(slug)}?includeFields=true`,
+			apiPath`/schema/collections/${slug}?includeFields=true`,
 		);
 		const col = data.item;
 		// Cache field schemas for PT conversion
@@ -664,27 +657,31 @@ export class EmDashClient {
 	}
 
 	async blockTypes(): Promise<BlockType[]> {
-		const data = await this.request<{ items: BlockType[] }>("GET", "/schema/block-types");
+		const data = await this.request<{ items: BlockType[] }>("GET", apiPath`/schema/block-types`);
 		return data.items;
 	}
 
 	async blockType(slug: string): Promise<BlockType> {
 		const data = await this.request<{ item: BlockType }>(
 			"GET",
-			`/schema/block-types/${encodeURIComponent(slug)}`,
+			apiPath`/schema/block-types/${slug}`,
 		);
 		return data.item;
 	}
 
 	async createBlockType(input: CreateBlockTypeInput): Promise<BlockType> {
-		const data = await this.request<{ item: BlockType }>("POST", "/schema/block-types", input);
+		const data = await this.request<{ item: BlockType }>(
+			"POST",
+			apiPath`/schema/block-types`,
+			input,
+		);
 		return data.item;
 	}
 
 	async updateBlockType(slug: string, input: UpdateBlockTypeInput): Promise<BlockType> {
 		const data = await this.request<{ item: BlockType }>(
 			"PUT",
-			`/schema/block-types/${encodeURIComponent(slug)}`,
+			apiPath`/schema/block-types/${slug}`,
 			input,
 		);
 		return data.item;
@@ -697,7 +694,7 @@ export class EmDashClient {
 	): Promise<BlockType> {
 		const data = await this.request<{ item: BlockType }>(
 			"POST",
-			`/schema/block-types/${encodeURIComponent(slug)}/versions/${version}/activate`,
+			apiPath`/schema/block-types/${slug}/versions/${version}/activate`,
 			{ expectedFingerprint },
 		);
 		return data.item;
@@ -713,7 +710,11 @@ export class EmDashClient {
 		supports?: string[];
 		autoSlugRedirects?: boolean;
 	}): Promise<Collection> {
-		const data = await this.request<{ item: Collection }>("POST", "/schema/collections", input);
+		const data = await this.request<{ item: Collection }>(
+			"POST",
+			apiPath`/schema/collections`,
+			input,
+		);
 		return data.item;
 	}
 
@@ -722,10 +723,10 @@ export class EmDashClient {
 	 * unless `force` is set, which the route reads as `?force=true`.
 	 */
 	async deleteCollection(slug: string, options?: { force?: boolean }): Promise<void> {
-		const query = options?.force ? "?force=true" : "";
+		const path = apiPath`/schema/collections/${slug}`;
 		await this.request<unknown>(
 			"DELETE",
-			`/schema/collections/${encodeURIComponent(slug)}${query}`,
+			options?.force ? withQuery(path, { force: "true" }) : path,
 		);
 	}
 
@@ -747,7 +748,7 @@ export class EmDashClient {
 	): Promise<Field> {
 		const data = await this.request<{ item: Field }>(
 			"POST",
-			`/schema/collections/${encodeURIComponent(collection)}/fields`,
+			apiPath`/schema/collections/${collection}/fields`,
 			input,
 		);
 		// Invalidate field cache
@@ -759,24 +760,24 @@ export class EmDashClient {
 	async deleteField(collection: string, fieldSlug: string): Promise<void> {
 		await this.request<unknown>(
 			"DELETE",
-			`/schema/collections/${encodeURIComponent(collection)}/fields/${encodeURIComponent(fieldSlug)}`,
+			apiPath`/schema/collections/${collection}/fields/${fieldSlug}`,
 		);
 		this.fieldSchemaCache.delete(collection);
 	}
 
 	/** Get full manifest (schema + field descriptors + features) */
 	async manifest(): Promise<Manifest> {
-		return this.request<Manifest>("GET", "/manifest");
+		return this.request<Manifest>("GET", apiPath`/manifest`);
 	}
 
 	/** Export full schema as JSON (used by `emdash types`) */
 	async schemaExport(): Promise<SchemaExport> {
-		return this.request<SchemaExport>("GET", "/schema");
+		return this.request<SchemaExport>("GET", apiPath`/schema`);
 	}
 
 	/** Export schema as TypeScript type definitions (used by `emdash types`) */
 	async schemaTypes(): Promise<string> {
-		const response = await this.requestRaw("GET", "/schema?format=typescript");
+		const response = await this.requestRaw("GET", apiPath`/schema?format=typescript`);
 		await this.assertOk(response);
 		return response.text();
 	}
@@ -810,8 +811,7 @@ export class EmDashClient {
 			params.set("fieldFilters", JSON.stringify(options.fieldFilters));
 		}
 
-		const qs = params.toString();
-		const path = `/content/${encodeURIComponent(collection)}${qs ? `?${qs}` : ""}`;
+		const path = withQuery(apiPath`/content/${collection}`, params);
 		return this.request<ListResult<ContentItem>>("GET", path);
 	}
 
@@ -852,10 +852,9 @@ export class EmDashClient {
 	): Promise<ContentItem> {
 		const params = new URLSearchParams();
 		if (options?.locale) params.set("locale", options.locale);
-		const qs = params.size > 0 ? `?${params}` : "";
 		const result = await this.requestRaw(
 			"GET",
-			`/content/${encodeURIComponent(collection)}/${encodeURIComponent(id)}${qs}`,
+			withQuery(apiPath`/content/${collection}/${id}`, params),
 		);
 		if (!result.ok) {
 			await this.assertOk(result);
@@ -909,7 +908,7 @@ export class EmDashClient {
 
 		const result = await this.request<{ item: ContentItem }>(
 			"POST",
-			`/content/${encodeURIComponent(collection)}`,
+			apiPath`/content/${collection}`,
 			{ ...input, data },
 		);
 		return result.item;
@@ -958,7 +957,7 @@ export class EmDashClient {
 		if (input.locale) params.set("locale", input.locale);
 		const result = await this.request<{ item: ContentItem; _rev?: string }>(
 			"PUT",
-			`/content/${encodeURIComponent(collection)}/${encodeURIComponent(id)}${params.toString() ? `?${params}` : ""}`,
+			withQuery(apiPath`/content/${collection}/${id}`, params),
 			body,
 		);
 
@@ -978,11 +977,7 @@ export class EmDashClient {
 		const params = new URLSearchParams();
 		if (options.overrideLock) params.set("overrideLock", "true");
 		if (options.locale) params.set("locale", options.locale);
-		const query = params.size > 0 ? `?${params}` : "";
-		await this.request<unknown>(
-			"DELETE",
-			`/content/${encodeURIComponent(collection)}/${encodeURIComponent(id)}${query}`,
-		);
+		await this.request<unknown>("DELETE", withQuery(apiPath`/content/${collection}/${id}`, params));
 	}
 
 	/** Publish a content item */
@@ -1003,7 +998,7 @@ export class EmDashClient {
 		};
 		await this.request<unknown>(
 			"POST",
-			`/content/${encodeURIComponent(collection)}/${encodeURIComponent(id)}/publish${localeQuery(options.locale)}`,
+			withLocale(apiPath`/content/${collection}/${id}/publish`, options.locale),
 			Object.keys(body).length > 0 ? body : undefined,
 		);
 	}
@@ -1016,7 +1011,7 @@ export class EmDashClient {
 	): Promise<void> {
 		await this.request<unknown>(
 			"POST",
-			`/content/${encodeURIComponent(collection)}/${encodeURIComponent(id)}/unpublish${localeQuery(options.locale)}`,
+			withLocale(apiPath`/content/${collection}/${id}/unpublish`, options.locale),
 			options.overrideLock ? { overrideLock: true } : undefined,
 		);
 	}
@@ -1029,7 +1024,7 @@ export class EmDashClient {
 	): Promise<void> {
 		await this.request<unknown>(
 			"POST",
-			`/content/${encodeURIComponent(collection)}/${encodeURIComponent(id)}/schedule${localeQuery(options.locale)}`,
+			withLocale(apiPath`/content/${collection}/${id}/schedule`, options.locale),
 			{ scheduledAt: options.at, ...(options.overrideLock ? { overrideLock: true } : {}) },
 		);
 	}
@@ -1038,7 +1033,7 @@ export class EmDashClient {
 	async restore(collection: string, id: string, options: { locale?: string } = {}): Promise<void> {
 		await this.request<unknown>(
 			"POST",
-			`/content/${encodeURIComponent(collection)}/${encodeURIComponent(id)}/restore${localeQuery(options.locale)}`,
+			withLocale(apiPath`/content/${collection}/${id}/restore`, options.locale),
 		);
 	}
 
@@ -1055,7 +1050,7 @@ export class EmDashClient {
 			hasChanges: boolean;
 			live: Record<string, unknown> | null;
 			draft: Record<string, unknown> | null;
-		}>("GET", `/content/${encodeURIComponent(collection)}/${encodeURIComponent(id)}/compare`);
+		}>("GET", apiPath`/content/${collection}/${id}/compare`);
 	}
 
 	/** Discard draft revision, reverting to the published version */
@@ -1066,7 +1061,7 @@ export class EmDashClient {
 	): Promise<void> {
 		await this.request<unknown>(
 			"POST",
-			`/content/${encodeURIComponent(collection)}/${encodeURIComponent(id)}/discard-draft`,
+			apiPath`/content/${collection}/${id}/discard-draft`,
 			options.overrideLock ? { overrideLock: true } : undefined,
 		);
 	}
@@ -1088,10 +1083,7 @@ export class EmDashClient {
 			updatedAt: string;
 		}>;
 	}> {
-		return this.request(
-			"GET",
-			`/content/${encodeURIComponent(collection)}/${encodeURIComponent(id)}/translations`,
-		);
+		return this.request("GET", apiPath`/content/${collection}/${id}/translations`);
 	}
 
 	// -----------------------------------------------------------------------
@@ -1119,10 +1111,9 @@ export class EmDashClient {
 			params.set("folderId", options.folderId);
 		}
 
-		const qs = params.toString();
 		return this.request<ListResult<MediaItemWithUrl> & { totalCount?: number }>(
 			"GET",
-			`/media${qs ? `?${qs}` : ""}`,
+			withQuery(apiPath`/media`, params),
 		);
 	}
 
@@ -1131,10 +1122,9 @@ export class EmDashClient {
 		const params = new URLSearchParams();
 		if (options?.includeUsage === true) params.set("includeUsage", "1");
 
-		const qs = params.toString();
 		const data = await this.request<{ item: MediaItem }>(
 			"GET",
-			`/media/${encodeURIComponent(id)}${qs ? `?${qs}` : ""}`,
+			withQuery(apiPath`/media/${id}`, params),
 		);
 		return data.item;
 	}
@@ -1147,47 +1137,41 @@ export class EmDashClient {
 		if (options.limit !== undefined) params.set("limit", String(options.limit));
 		if (options.cursor !== undefined) params.set("cursor", options.cursor);
 		if (options.q !== undefined) params.set("q", options.q);
-		const qs = params.toString();
-		return this.request<ListResult<MediaFolder>>("GET", `/media/folders${qs ? `?${qs}` : ""}`);
+		return this.request<ListResult<MediaFolder>>("GET", withQuery(apiPath`/media/folders`, params));
 	}
 
 	/** Get one media folder */
 	async mediaFolderGet(id: string): Promise<MediaFolder> {
-		const data = await this.request<{ item: MediaFolder }>(
-			"GET",
-			`/media/folders/${encodeURIComponent(id)}`,
-		);
+		const data = await this.request<{ item: MediaFolder }>("GET", apiPath`/media/folders/${id}`);
 		return data.item;
 	}
 
 	/** Create a media folder */
 	async mediaFolderCreate(name: string): Promise<MediaFolder> {
-		const data = await this.request<{ item: MediaFolder }>("POST", "/media/folders", { name });
+		const data = await this.request<{ item: MediaFolder }>("POST", apiPath`/media/folders`, {
+			name,
+		});
 		return data.item;
 	}
 
 	/** Rename a media folder */
 	async mediaFolderUpdate(id: string, name: string): Promise<MediaFolder> {
-		const data = await this.request<{ item: MediaFolder }>(
-			"PUT",
-			`/media/folders/${encodeURIComponent(id)}`,
-			{ name },
-		);
+		const data = await this.request<{ item: MediaFolder }>("PUT", apiPath`/media/folders/${id}`, {
+			name,
+		});
 		return data.item;
 	}
 
 	/** Delete a media folder */
 	async mediaFolderDelete(id: string): Promise<void> {
-		await this.request<unknown>("DELETE", `/media/folders/${encodeURIComponent(id)}`);
+		await this.request<unknown>("DELETE", apiPath`/media/folders/${id}`);
 	}
 
 	/** Assign media to a folder, or return it to the Main library */
 	async mediaSetFolder(id: string, folderId: string | null): Promise<MediaFolderAssignment> {
-		const data = await this.request<{ item: MediaFolderAssignment }>(
-			"PUT",
-			`/media/${encodeURIComponent(id)}`,
-			{ folderId },
-		);
+		const data = await this.request<{ item: MediaFolderAssignment }>("PUT", apiPath`/media/${id}`, {
+			folderId,
+		});
 		return { id: data.item.id, folderId: data.item.folderId };
 	}
 
@@ -1200,10 +1184,9 @@ export class EmDashClient {
 		if (options?.limit !== undefined) params.set("limit", String(options.limit));
 		if (options?.cursor !== undefined) params.set("cursor", options.cursor);
 
-		const qs = params.toString();
 		return this.request<MediaUsageDetailsResponse>(
 			"GET",
-			`/media/${encodeURIComponent(id)}/usage${qs ? `?${qs}` : ""}`,
+			withQuery(apiPath`/media/${id}/usage`, params),
 		);
 	}
 
@@ -1241,27 +1224,34 @@ export class EmDashClient {
 
 	/** Delete a media item */
 	async mediaDelete(id: string): Promise<void> {
-		await this.request<unknown>("DELETE", `/media/${encodeURIComponent(id)}`);
+		await this.request<unknown>("DELETE", apiPath`/media/${id}`);
 	}
 
 	/** Repair content media usage indexes for one collection or all collections */
 	async mediaRepairUsage(input: MediaUsageRepairInput): Promise<MediaUsageRepairResponse> {
-		return this.request<MediaUsageRepairResponse>("POST", "/admin/media-usage/repair", input);
+		return this.request<MediaUsageRepairResponse>(
+			"POST",
+			apiPath`/admin/media-usage/repair`,
+			input,
+		);
 	}
 
 	/** Read aggregate Media Usage indexing progress */
 	async mediaGetUsageProgress(): Promise<MediaUsageProgress> {
-		return this.request<MediaUsageProgress>("GET", "/admin/media-usage/progress");
+		return this.request<MediaUsageProgress>("GET", apiPath`/admin/media-usage/progress`);
 	}
 
 	/** Advance exactly one Media Usage maintenance step */
 	async mediaAdvanceUsageProgress(): Promise<MediaUsageProgressAdvanceResponse> {
-		return this.request<MediaUsageProgressAdvanceResponse>("POST", "/admin/media-usage/progress");
+		return this.request<MediaUsageProgressAdvanceResponse>(
+			"POST",
+			apiPath`/admin/media-usage/progress`,
+		);
 	}
 
 	/** Read the redacted controlled-activation status */
 	async mediaGetUsageActivation(): Promise<MediaUsageActivationStatus> {
-		return this.request<MediaUsageActivationStatus>("GET", "/admin/media-usage/activation");
+		return this.request<MediaUsageActivationStatus>("GET", apiPath`/admin/media-usage/activation`);
 	}
 
 	/** Advance exactly one controlled-activation batch */
@@ -1270,7 +1260,7 @@ export class EmDashClient {
 	): Promise<MediaUsageActivationAdvanceResponse> {
 		return this.request<MediaUsageActivationAdvanceResponse>(
 			"POST",
-			"/admin/media-usage/activation",
+			apiPath`/admin/media-usage/activation`,
 			input,
 		);
 	}
@@ -1283,14 +1273,17 @@ export class EmDashClient {
 		if (options.state) params.set("state", options.state);
 		if (options.limit !== undefined) params.set("limit", String(options.limit));
 		if (options.cursor) params.set("cursor", options.cursor);
-		return this.request<MediaUsageWorkListResponse>("GET", `/admin/media-usage/work?${params}`);
+		return this.request<MediaUsageWorkListResponse>(
+			"GET",
+			withQuery(apiPath`/admin/media-usage/work`, params),
+		);
 	}
 
 	/** Explicitly retry one durable media usage entry job */
 	async mediaRetryUsageWork(input: MediaUsageWorkRetryInput): Promise<MediaUsageWorkRetryResponse> {
 		return this.request<MediaUsageWorkRetryResponse>(
 			"POST",
-			"/admin/media-usage/work/retry",
+			apiPath`/admin/media-usage/work/retry`,
 			input,
 		);
 	}
@@ -1306,14 +1299,14 @@ export class EmDashClient {
 		if (options.state) params.set("state", options.state);
 		if (options.limit !== undefined) params.set("limit", String(options.limit));
 		if (options.cursor) params.set("cursor", options.cursor);
-		return this.request("GET", `/admin/media-usage/collection-deletions?${params}`);
+		return this.request("GET", withQuery(apiPath`/admin/media-usage/collection-deletions`, params));
 	}
 
 	async mediaRetryCollectionDeletion(collectionId: string): Promise<{
 		changed: boolean;
 		item: MediaUsageCollectionDeletionItem;
 	}> {
-		return this.request("POST", "/admin/media-usage/collection-deletions/retry", {
+		return this.request("POST", apiPath`/admin/media-usage/collection-deletions/retry`, {
 			collectionId,
 		});
 	}
@@ -1332,7 +1325,10 @@ export class EmDashClient {
 		if (options?.locale) params.set("locale", options.locale);
 		if (options?.limit) params.set("limit", String(options.limit));
 
-		const data = await this.request<{ items: SearchResult[] }>("GET", `/search?${params}`);
+		const data = await this.request<{ items: SearchResult[] }>(
+			"GET",
+			withQuery(apiPath`/search`, params),
+		);
 		return data.items;
 	}
 
@@ -1342,7 +1338,7 @@ export class EmDashClient {
 
 	/** List taxonomies */
 	async taxonomies(): Promise<Taxonomy[]> {
-		const data = await this.request<{ taxonomies: Taxonomy[] }>("GET", "/taxonomies");
+		const data = await this.request<{ taxonomies: Taxonomy[] }>("GET", apiPath`/taxonomies`);
 		return data.taxonomies;
 	}
 
@@ -1361,10 +1357,9 @@ export class EmDashClient {
 		if (options?.includeCounts !== undefined)
 			params.set("includeCounts", String(options.includeCounts));
 
-		const qs = params.toString();
 		const data = await this.request<{ terms: Term[] }>(
 			"GET",
-			`/taxonomies/${encodeURIComponent(taxonomy)}/terms${qs ? `?${qs}` : ""}`,
+			withQuery(apiPath`/taxonomies/${taxonomy}/terms`, params),
 		);
 		return { items: data.terms };
 	}
@@ -1374,7 +1369,7 @@ export class EmDashClient {
 		taxonomy: string,
 		input: { slug: string; label: string; parentId?: string; description?: string },
 	): Promise<Term> {
-		return this.request<Term>("POST", `/taxonomies/${encodeURIComponent(taxonomy)}/terms`, input);
+		return this.request<Term>("POST", apiPath`/taxonomies/${taxonomy}/terms`, input);
 	}
 
 	// -----------------------------------------------------------------------
@@ -1384,12 +1379,12 @@ export class EmDashClient {
 	/** List menus */
 	async menus(): Promise<Menu[]> {
 		// Handler returns a bare array, not { items: [...] }
-		return this.request<Menu[]>("GET", "/menus");
+		return this.request<Menu[]>("GET", apiPath`/menus`);
 	}
 
 	/** Get a menu with its items */
 	async menu(name: string): Promise<MenuWithItems> {
-		return this.request<MenuWithItems>("GET", `/menus/${encodeURIComponent(name)}`);
+		return this.request<MenuWithItems>("GET", apiPath`/menus/${name}`);
 	}
 
 	// -----------------------------------------------------------------------
@@ -1406,8 +1401,7 @@ export class EmDashClient {
 		if (options?.search) params.set("search", options.search);
 		if (options?.limit) params.set("limit", String(options.limit));
 		if (options?.cursor) params.set("cursor", options.cursor);
-		const qs = params.toString();
-		return this.request<ListResult<UserSummary>>("GET", `/admin/users${qs ? `?${qs}` : ""}`);
+		return this.request<ListResult<UserSummary>>("GET", withQuery(apiPath`/admin/users`, params));
 	}
 
 	// -----------------------------------------------------------------------
@@ -1416,7 +1410,7 @@ export class EmDashClient {
 
 	/** Formats, features, limits, and whether this site can receive an import */
 	async transferCapabilities(): Promise<TransferCapabilities> {
-		return this.request<TransferCapabilities>("GET", "/admin/transfer/capabilities");
+		return this.request<TransferCapabilities>("GET", apiPath`/admin/transfer/capabilities`);
 	}
 
 	/**
@@ -1427,7 +1421,12 @@ export class EmDashClient {
 		options: { comments?: boolean } = {},
 		request: { idempotencyKey?: string } = {},
 	): Promise<{ operation: TransferOperation; created: boolean }> {
-		return this.request("POST", "/admin/transfer/exports", options, idempotencyHeader(request));
+		return this.request(
+			"POST",
+			apiPath`/admin/transfer/exports`,
+			options,
+			idempotencyHeader(request),
+		);
 	}
 
 	/** List exports, newest first */
@@ -1435,24 +1434,21 @@ export class EmDashClient {
 		limit?: number;
 		cursor?: string;
 	}): Promise<ListResult<TransferOperation>> {
-		return this.request("GET", `/admin/transfer/exports${pageQuery(options)}`);
+		return this.request("GET", withPage(apiPath`/admin/transfer/exports`, options));
 	}
 
 	async transferExportGet(id: string): Promise<{ operation: TransferOperation }> {
-		return this.request("GET", `/admin/transfer/exports/${encodeURIComponent(id)}`);
+		return this.request("GET", apiPath`/admin/transfer/exports/${id}`);
 	}
 
 	/** Run one bounded export step */
 	async transferExportAdvance(id: string): Promise<TransferAdvanceResult> {
-		return this.request("POST", `/admin/transfer/exports/${encodeURIComponent(id)}/advance`);
+		return this.request("POST", apiPath`/admin/transfer/exports/${id}/advance`);
 	}
 
 	/** The complete export's `manifest.json`, byte for byte */
 	async transferExportManifest(id: string): Promise<Uint8Array> {
-		const response = await this.requestRaw(
-			"GET",
-			`/admin/transfer/exports/${encodeURIComponent(id)}/manifest`,
-		);
+		const response = await this.requestRaw("GET", apiPath`/admin/transfer/exports/${id}/manifest`);
 		await this.assertOk(response);
 		return new Uint8Array(await response.arrayBuffer());
 	}
@@ -1465,7 +1461,7 @@ export class EmDashClient {
 	async transferExportFile(id: string, path: string): Promise<TransferFileDownload> {
 		const response = await this.requestRaw(
 			"GET",
-			`/admin/transfer/exports/${encodeURIComponent(id)}/files/${encodePackagePath(path)}`,
+			apiPath`/admin/transfer/exports/${id}/files/${pathSegments(path)}`,
 		);
 		await this.assertOk(response);
 		if (!response.body) throw new EmDashClientError(`Empty response for ${path}`);
@@ -1487,7 +1483,7 @@ export class EmDashClient {
 		manifest: Uint8Array,
 		request: { idempotencyKey?: string } = {},
 	): Promise<TransferImportCreateResult> {
-		const response = await this.send("POST", "/admin/transfer/imports", {
+		const response = await this.send("POST", apiPath`/admin/transfer/imports`, {
 			body: manifest,
 			headers: { "Content-Type": "application/json", ...idempotencyHeader(request) },
 		});
@@ -1501,11 +1497,11 @@ export class EmDashClient {
 		limit?: number;
 		cursor?: string;
 	}): Promise<ListResult<TransferOperation>> {
-		return this.request("GET", `/admin/transfer/imports${pageQuery(options)}`);
+		return this.request("GET", withPage(apiPath`/admin/transfer/imports`, options));
 	}
 
 	async transferImportGet(id: string): Promise<TransferImportStatus> {
-		return this.request("GET", `/admin/transfer/imports/${encodeURIComponent(id)}`);
+		return this.request("GET", apiPath`/admin/transfer/imports/${id}`);
 	}
 
 	/** Declared package files not uploaded yet, in path order */
@@ -1513,10 +1509,7 @@ export class EmDashClient {
 		id: string,
 		options?: { limit?: number; cursor?: string },
 	): Promise<ListResult<TransferPackageFile>> {
-		return this.request(
-			"GET",
-			`/admin/transfer/imports/${encodeURIComponent(id)}/missing${pageQuery(options)}`,
-		);
+		return this.request("GET", withPage(apiPath`/admin/transfer/imports/${id}/missing`, options));
 	}
 
 	/**
@@ -1531,7 +1524,7 @@ export class EmDashClient {
 	): Promise<TransferFileUploadResult> {
 		const response = await this.send(
 			"PUT",
-			`/admin/transfer/imports/${encodeURIComponent(id)}/files/${encodePackagePath(path)}`,
+			apiPath`/admin/transfer/imports/${id}/files/${pathSegments(path)}`,
 			{
 				body,
 				headers: {
@@ -1556,7 +1549,7 @@ export class EmDashClient {
 	): Promise<TransferImportAnalyzeResult> {
 		return this.request(
 			"POST",
-			`/admin/transfer/imports/${encodeURIComponent(id)}/analyze`,
+			apiPath`/admin/transfer/imports/${id}/analyze`,
 			decisions === undefined ? undefined : { decisions },
 		);
 	}
@@ -1564,7 +1557,7 @@ export class EmDashClient {
 	async transferImportPlan(
 		id: string,
 	): Promise<{ plan: SiteImportPlan; planDigest: Sha256Digest }> {
-		return this.request("GET", `/admin/transfer/imports/${encodeURIComponent(id)}/plan`);
+		return this.request("GET", apiPath`/admin/transfer/imports/${id}/plan`);
 	}
 
 	/** Start a planned import. Both digests must match the reviewed package and plan. */
@@ -1572,7 +1565,7 @@ export class EmDashClient {
 		id: string,
 		input: { packageDigest: string; planDigest: string },
 	): Promise<{ operation: TransferOperation }> {
-		return this.request("POST", `/admin/transfer/imports/${encodeURIComponent(id)}/execute`, {
+		return this.request("POST", apiPath`/admin/transfer/imports/${id}/execute`, {
 			packageDigest: input.packageDigest,
 			planDigest: input.planDigest,
 		});
@@ -1580,11 +1573,11 @@ export class EmDashClient {
 
 	/** Run one bounded step of an executing import */
 	async transferImportAdvance(id: string): Promise<TransferAdvanceResult> {
-		return this.request("POST", `/admin/transfer/imports/${encodeURIComponent(id)}/advance`);
+		return this.request("POST", apiPath`/admin/transfer/imports/${id}/advance`);
 	}
 
 	async transferImportReceipt(id: string): Promise<{ receipt: SiteImportReceipt }> {
-		return this.request("GET", `/admin/transfer/imports/${encodeURIComponent(id)}/receipt`);
+		return this.request("GET", apiPath`/admin/transfer/imports/${id}/receipt`);
 	}
 
 	/**
@@ -1593,7 +1586,7 @@ export class EmDashClient {
 	 * still be executing with `cancelRequestedAt` set.
 	 */
 	async transferImportCancel(id: string): Promise<{ operation: TransferOperation }> {
-		return this.request("POST", `/admin/transfer/imports/${encodeURIComponent(id)}/cancel`);
+		return this.request("POST", apiPath`/admin/transfer/imports/${id}/cancel`);
 	}
 
 	/**
@@ -1601,7 +1594,7 @@ export class EmDashClient {
 	 * holds. Data the import already wrote stays in place.
 	 */
 	async transferImportAbandon(id: string): Promise<{ operation: TransferOperation }> {
-		return this.request("POST", `/admin/transfer/imports/${encodeURIComponent(id)}/abandon`);
+		return this.request("POST", apiPath`/admin/transfer/imports/${id}/abandon`);
 	}
 
 	// -----------------------------------------------------------------------
@@ -1611,7 +1604,7 @@ export class EmDashClient {
 	/** Make a typed JSON request to the API */
 	private async request<T>(
 		method: string,
-		path: string,
+		path: ApiPath,
 		body?: unknown,
 		extraHeaders?: Record<string, string>,
 	): Promise<T> {
@@ -1624,7 +1617,7 @@ export class EmDashClient {
 	/** Make a raw request — caller handles response */
 	private async requestRaw(
 		method: string,
-		path: string,
+		path: ApiPath,
 		body?: unknown,
 		extraHeaders?: Record<string, string>,
 	): Promise<Response> {
@@ -1642,13 +1635,13 @@ export class EmDashClient {
 	/** Send a request with an arbitrary body; the caller handles the response */
 	private async send(
 		method: string,
-		path: string,
+		path: ApiPath,
 		init: {
 			body?: string | Uint8Array | ReadableStream<Uint8Array>;
 			headers?: Record<string, string>;
 		},
 	): Promise<Response> {
-		const url = `${this.baseUrl}/_emdash/api${path}`;
+		const url = `${this.baseUrl}/_emdash/api${String(path)}`;
 		const request = new Request(url, {
 			method,
 			headers: { Accept: "application/json", ...init.headers },

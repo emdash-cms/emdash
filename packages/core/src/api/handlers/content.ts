@@ -7,6 +7,7 @@ import { sql } from "kysely";
 
 import { after } from "../../after.js";
 import type { ContentFieldFilters } from "../../content-list-query.js";
+import { readStagedSlug } from "../../content/staged-slug.js";
 import { isSqlite } from "../../database/dialect-helpers.js";
 import { BylineRepository } from "../../database/repositories/byline.js";
 import type { ContentBylineInput } from "../../database/repositories/byline.js";
@@ -57,6 +58,7 @@ import { isStoragelessFieldRow } from "../../schema/types.js";
 import { FTSManager } from "../../search/fts-manager.js";
 import { invalidateTermCache } from "../../taxonomies/index.js";
 import { isMissingColumnError, isMissingTableError } from "../../utils/db-errors.js";
+import { getBasePath } from "../public-url.js";
 import { decodeRev, encodeRev, validateRev } from "../rev.js";
 import type { ApiResult, ContentListResponse, ContentResponse } from "../types.js";
 import {
@@ -120,11 +122,6 @@ function throwIfReferenceLimitRefused(rejected: string[], farSide: "parent" | "c
 	);
 }
 
-/** The slug a draft revision stages, when it stages one. */
-function readStagedSlug(data: Record<string, unknown> | undefined): string | null {
-	return typeof data?._slug === "string" ? data._slug : null;
-}
-
 /**
  * Make every refusal `publish()` decides before it writes, ahead of it.
  *
@@ -144,7 +141,7 @@ async function assertPublishWillNotBeRefused(
 	id: string,
 	existing: ContentItem,
 	options: {
-		stagedSlug: string | null;
+		stagedSlug: string | null | undefined;
 		requireSlug: boolean;
 		requireDue?: boolean;
 		expectedScheduledAt?: string;
@@ -168,7 +165,7 @@ async function assertPublishWillNotBeRefused(
 		throw new ScheduledNotDueError();
 	}
 
-	const intendedSlug = options.stagedSlug ?? existing.slug;
+	const intendedSlug = options.stagedSlug !== undefined ? options.stagedSlug : existing.slug;
 	if (options.requireSlug && !intendedSlug?.trim()) {
 		throw new EmDashValidationError("Cannot publish routable content without a slug");
 	}
@@ -176,7 +173,7 @@ async function assertPublishWillNotBeRefused(
 	// Only a publish that moves the slug can collide, so this costs a read on
 	// that path alone.
 	if (
-		options.stagedSlug !== null &&
+		typeof options.stagedSlug === "string" &&
 		options.stagedSlug !== existing.slug &&
 		existing.locale !== null
 	) {
@@ -857,13 +854,14 @@ async function removeShadowingAutoRedirect(
 		.where("slug", "=", collection)
 		.executeTakeFirst();
 
-	const url = interpolateUrlPattern({
+	const base = getBasePath();
+	const url = `${base}${interpolateUrlPattern({
 		pattern: collectionRow?.url_pattern ?? null,
 		collection,
 		slug,
 		id: contentId,
 		date: publishedAt,
-	});
+	})}`;
 
 	const result = await db
 		.deleteFrom("_emdash_redirects")
@@ -1189,6 +1187,8 @@ export async function handleContentAuthors(
 
 /** Options for resolving the target of a write. */
 export interface ContentGetOptions {
+	/** Address the entry by its ID only, never by slug. */
+	exactId?: boolean;
 	/**
 	 * Fail with AMBIGUOUS_LOCALE when no locale is given and the identifier is a
 	 * slug that rows in more than one locale share.
@@ -1235,11 +1235,13 @@ export async function handleContentGet(
 ): Promise<ApiResult<ContentResponse>> {
 	try {
 		const repo = new ContentRepository(db);
-		const item = await repo.findByIdOrSlug(
-			collection,
-			id,
-			locale ? resolveConfiguredLocale(locale) : undefined,
-		);
+		const item = options.exactId
+			? await repo.findById(collection, id)
+			: await repo.findByIdOrSlug(
+					collection,
+					id,
+					locale ? resolveConfiguredLocale(locale) : undefined,
+				);
 
 		if (!item) {
 			return {
@@ -1697,6 +1699,8 @@ export async function handleContentUpdate(
 		references?: Record<string, string[]>;
 		publishedAt?: string | null;
 	},
+	/** Address the entry by its ID only, never by slug. */
+	options: { exactId?: boolean } = {},
 ): Promise<ApiResult<ContentResponse>> {
 	try {
 		const hasSeo = await collectionHasSeo(db, collection);
@@ -1720,7 +1724,9 @@ export async function handleContentUpdate(
 		const repo = new ContentRepository(db);
 
 		// Resolve slug → ID if needed
-		const resolvedId = (await resolveId(repo, collection, id, body.locale)) ?? id;
+		const resolvedId = options.exactId
+			? id
+			: ((await resolveId(repo, collection, id, body.locale)) ?? id);
 
 		if (body.data) {
 			const storagelessKeys = await storagelessDataKeys(db, collection, body.data);
@@ -2101,11 +2107,13 @@ export async function handleContentDelete(
 	db: Kysely<Database>,
 	collection: string,
 	id: string,
+	/** Address the entry by its ID only, never by slug. */
+	options: { exactId?: boolean } = {},
 ): Promise<ApiResult<{ deleted: true; id: string }>> {
 	try {
 		const result = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
-			const resolvedId = (await resolveId(repo, collection, id)) ?? id;
+			const resolvedId = options.exactId ? id : ((await resolveId(repo, collection, id)) ?? id);
 			const deleted = await repo.delete(collection, resolvedId);
 			if (deleted) {
 				await new EntryLockRepository(trx).releaseEntry(collection, resolvedId);

@@ -1,4 +1,4 @@
-import { MAX_TABLE_REPAIRED_SLOTS } from "@emdash-cms/admin/portable-text-table";
+import { MAX_TABLE_REPAIRED_SLOTS } from "@emdash-cms/internal-utils/portable-text-table";
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { describe, expect, it } from "vitest";
 

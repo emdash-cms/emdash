@@ -9,9 +9,9 @@
  * The handlers instance is passed per-request via authInfo on the transport.
  */
 
-import { blockText, locateQuote } from "@emdash-cms/admin/internal/editorial-anchors";
 import type { Permission, RoleLevel } from "@emdash-cms/auth";
 import { canActOnOwn, hasPermission, Permissions, Role } from "@emdash-cms/auth";
+import { blockText, locateQuote } from "@emdash-cms/internal-utils/editorial-anchors";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { APIContext } from "astro";
 import { z } from "zod";
@@ -3769,6 +3769,12 @@ export function createMcpServer(
 			inputSchema: z.object({
 				collection: z.string().describe("Collection slug"),
 				id: z.string().describe("Content item ID or slug"),
+				locale: z
+					.string()
+					.optional()
+					.describe(
+						"Locale to scope slug lookup (e.g. 'fr'). Only affects slug resolution; IDs are globally unique.",
+					),
 				limit: z.number().int().min(1).max(50).optional().describe("Max revisions (default 20)"),
 			}),
 			annotations: { readOnlyHint: true },
@@ -3780,6 +3786,7 @@ export function createMcpServer(
 			return unwrap(
 				await ec.handleRevisionList(args.collection, args.id, {
 					limit: args.limit,
+					locale: args.locale,
 				}),
 			);
 		},

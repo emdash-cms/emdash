@@ -75,35 +75,38 @@ describeEachDialect("content update schema read failures", (dialect) => {
 		return { item, revisions };
 	}
 
-	it("refuses a data+slug save without changing live content or revisions", async () => {
-		const id = await publishedPost();
-		const before = await snapshot(id);
-		const error = new Error("transient schema database failure");
-		const logged = vi.spyOn(console, "error").mockImplementation(() => {});
-		vi.spyOn(SchemaRegistry.prototype, "getCollectionWithFields").mockRejectedValueOnce(error);
+	it.each([{ slug: "draft-post", data: { title: "Draft title" } }, { slug: "draft-post" }])(
+		"refuses a save without changing live content or revisions when schema loading fails: %j",
+		async (body) => {
+			const id = await publishedPost();
+			const before = await snapshot(id);
+			const error = new Error("transient schema database failure");
+			const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+			vi.spyOn(SchemaRegistry.prototype, "getCollectionWithFields").mockRejectedValueOnce(error);
 
-		const response = await put("post", id, { data: { title: "Draft title" }, slug: "draft-post" });
+			const response = await put("post", id, body);
 
-		expect(response.status).toBe(500);
-		expect(await response.json()).toEqual({
-			success: false,
-			error: { code: "CONTENT_UPDATE_ERROR", message: "Failed to update content" },
-		});
-		expect(logged).toHaveBeenCalledWith("Content update error:", error);
-		expect(await snapshot(id)).toEqual(before);
+			expect(response.status).toBe(500);
+			expect(await response.json()).toEqual({
+				success: false,
+				error: { code: "CONTENT_UPDATE_ERROR", message: "Failed to update content" },
+			});
+			expect(logged).toHaveBeenCalledWith("Content update error:", error);
+			expect(await snapshot(id)).toEqual(before);
 
-		const retry = await put("post", id, { data: { title: "Draft title" }, slug: "draft-post" });
-		expect(retry.status).toBe(200);
-		const afterRetry = await snapshot(id);
-		expect(afterRetry.item).toMatchObject({ slug: "live-post", status: "published" });
-		expect(afterRetry.item?.data).toEqual({ title: "Live title" });
-		expect(afterRetry.item?.draftRevisionId).toBeTruthy();
-		expect(afterRetry.revisions).toHaveLength(before.revisions.length + 1);
-		expect(JSON.parse(afterRetry.revisions.at(-1)!.data)).toEqual({
-			title: "Draft title",
-			_slug: "draft-post",
-		});
-	});
+			const retry = await put("post", id, body);
+			expect(retry.status).toBe(200);
+			const afterRetry = await snapshot(id);
+			expect(afterRetry.item).toMatchObject({ slug: "live-post", status: "published" });
+			expect(afterRetry.item?.data).toEqual({ title: "Live title" });
+			expect(afterRetry.item?.draftRevisionId).toBeTruthy();
+			expect(afterRetry.revisions).toHaveLength(before.revisions.length + 1);
+			expect(JSON.parse(afterRetry.revisions.at(-1)!.data)).toEqual({
+				title: body.data?.title ?? "Live title",
+				_slug: "draft-post",
+			});
+		},
+	);
 
 	it("refuses a references-only save when the schema read fails", async () => {
 		const id = await publishedPost();

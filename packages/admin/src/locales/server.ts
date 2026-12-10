@@ -323,6 +323,8 @@ export function translateVisualEditingToolbarLabels(
 	};
 }
 
+export { loadMessages } from "./loadMessages.js";
+
 export async function loadVisualEditingToolbarLabels(
 	request: Request,
 ): Promise<VisualEditingToolbarLabels> {

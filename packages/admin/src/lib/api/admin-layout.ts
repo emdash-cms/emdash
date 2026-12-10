@@ -20,6 +20,7 @@ import { useLingui } from "@lingui/react/macro";
 import { useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
+import { apiPath } from "../../api-path.js";
 import {
 	arrangeEditor,
 	arrangeNav,
@@ -105,7 +106,7 @@ export function stepSaveQueue(queue: SaveQueue, event: SaveQueueEvent): SaveQueu
 }
 
 async function postAdminLayout(layout: AdminLayout): Promise<void> {
-	const response = await apiFetch("/_emdash/api/auth/me", {
+	const response = await apiFetch(apiPath`/_emdash/api/auth/me`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ action: "setAdminLayout", adminLayout: toStoredAdminLayout(layout) }),

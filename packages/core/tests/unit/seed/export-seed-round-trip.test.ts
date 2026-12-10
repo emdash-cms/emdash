@@ -567,7 +567,7 @@ describe("exportSeed → applySeed round trip", () => {
 							height: 800,
 						},
 						{ _type: "gallery", images: [{ asset: inlineAsset, caption: "Gallery caption" }] },
-						{ nested: { stored: mediaValue } },
+						{ _type: "custom", nested: { stored: mediaValue } },
 						...nonImageBlocks,
 					],
 					layout: [{ _type: "hero", image: mediaValue, heading: "Keep metadata" }],
@@ -613,7 +613,7 @@ describe("exportSeed → applySeed round trip", () => {
 				_type: "gallery",
 				images: [{ asset: exportedAsset, caption: "Gallery caption" }],
 			});
-			expect(body[2]).toEqual({ nested: { stored: exportedMedia } });
+			expect(body[2]).toEqual({ _type: "custom", nested: { stored: exportedMedia } });
 			expect(body.slice(3)).toEqual(nonImageBlocks);
 			expect(exported?.layout).toEqual([
 				{ _type: "hero", image: exportedMedia, heading: "Keep metadata" },
