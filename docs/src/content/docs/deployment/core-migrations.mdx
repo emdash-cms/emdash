@@ -186,9 +186,15 @@ Migration `102_content_byline_metadata` builds the shared per-content metadata t
 numberContentEntries + 5 × numberCredits
 ```
 
-The five credit rows represent the credit backfill and four index builds. The fixed 5,000-weighted-row limit is not an exact credit threshold: more than 1,000 credits always exceeds it, and a site with fewer credits can also exceed it because every content entry counts. Content-owned triggers are removed automatically when their content table is dropped; global credit triggers reference only the fixed metadata table.
+The five credit rows represent the credit backfill and four index builds. The fixed 5,000-weighted-row limit is not an exact credit threshold: more than 1,000 credits always exceeds it, and a site with fewer credits can also exceed it because every content entry counts.
 
 In `auto` mode, a deployed Worker counts pending content-sized migrations before applying them. The 5,000-row limit applies to any database when EmDash is deployed on Workers; it is not configurable. If the count is over the limit, the Worker applies none of the pending migrations and requests return 503 with `MigrationRowLimitError` until the migration is applied with the CLI. The error names the migration.
+
+For example, the Worker log can report:
+
+```text
+Pending migration 102_content_byline_metadata processes more than 5000 content rows, too many to apply while serving a request. Apply it with `emdash migrate`: https://docs.emdashcms.com/deployment/core-migrations/#apply-large-content-migrations-from-the-cli
+```
 
 If the new build would exceed the limit, apply the pending migrations from the deployment machine before deploying that build. Use `emdash migrate` as described in [Build, migrate, deploy, check](#build-migrate-deploy-check). A Worker instance checks again 30 seconds after its last check, so pages return within 30 seconds of the command finishing.
 
@@ -275,6 +281,8 @@ A conservative rollout is `auto` while introducing the deployment job, then `che
 ## Compatibility during rolling deploys
 
 Core migrations follow expand/deploy/contract sequencing. A deployment may temporarily run old and new application isolates against the expanded database, and a backfill may still be in progress. Do not contract a schema until every deployed version has stopped using it.
+
+Collections created by an older build after migration 102 has run remain readable, but their byline listings keep the slower fallback. This upgrade does not automatically install metadata synchronization on those already-registered collections. To keep new collections on the faster path, create them with the upgraded build after deployment finishes.
 
 Migration `095_plugin_storage_unique_scope` is an exception: older builds can recreate the constraints it replaces. Follow the [plugin storage uniqueness maintenance-window sequence](/deployment/updating/#fixed-plugin-storage-uniqueness) instead of applying that migration in a pre-deploy job while older code serves traffic.
 

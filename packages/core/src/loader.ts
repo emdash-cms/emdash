@@ -1611,7 +1611,13 @@ export function buildBylinePivotQuery(
 	const groups = [...new Set(opts.bylineGroups)];
 	const primary = getPrimarySort(orderBy);
 	const dir = primary.direction === "asc" ? sql`ASC` : sql`DESC`;
-	const groupsCondition = taxonomyValuesCondition(db, "cb.byline_id", groups);
+	// Indexed listings embed this predicate in both candidate CTEs.
+	const groupsCondition = taxonomyValuesCondition(
+		db,
+		"cb.byline_id",
+		groups,
+		groups.length * 2 > SQL_BATCH_SIZE,
+	);
 	const localeCb = locale ? sql`AND ${localeMatches("cb.content_locale", locale)}` : sql``;
 	const localeR = locale ? sql`AND ${localeMatches("r.locale", locale)}` : sql``;
 	const visibleR = sql`r.deleted_at IS NULL AND ${buildStatusCondition(db, status, "r")} ${localeR}`;

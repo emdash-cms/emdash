@@ -326,6 +326,15 @@ describeEachDialect("byline pivot collection loading", (dialect: DialectName) =>
 		expect(await titles({ where: { byline: "writer" } })).toEqual(["post result"]);
 	});
 
+	it("matches a byline in a large requested group set", async () => {
+		const post = await createPost("long byline filter", { byline: "many-groups" });
+		const result = await load({
+			where: { byline: ["many-groups", ...Array.from({ length: 49 }, (_, i) => `unused-${i}`)] },
+		});
+		if (result.error) throw result.error;
+		expect(result.entries.map((entry) => entry.data.title)).toEqual([post.data.title]);
+	});
+
 	it("loads credits from an old-style table without per-content metadata triggers", async () => {
 		const registry = new SchemaRegistry(db);
 		await registry.createCollection({ slug: "legacy", label: "Legacy" });

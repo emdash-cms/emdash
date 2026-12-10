@@ -69,7 +69,7 @@ afterAll(async () => {
 });
 
 async function queryRows(
-	byline: string,
+	byline: string | string[],
 	fetchLimit: number,
 	orderBy?: Record<string, "asc" | "desc">,
 ) {
@@ -77,7 +77,7 @@ async function queryRows(
 		db,
 		collection: COLLECTION,
 		tableName: TABLE,
-		bylineGroups: [byline],
+		bylineGroups: Array.isArray(byline) ? byline : [byline],
 		status: "published",
 		locale: "en",
 		orderBy,
@@ -118,6 +118,72 @@ describe("byline pivot query on D1", () => {
 
 		expect(result.results).toHaveLength(0);
 		expect(rowsRead(result)).toBeLessThan(100);
+	});
+
+	it("loads fifty distinct requested bylines within D1's bind limit", async () => {
+		try {
+			await db
+				.insertInto("_emdash_content_bylines")
+				.values([
+					{
+						id: "many-1",
+						collection_slug: COLLECTION,
+						content_id: "post-0003",
+						byline_id: "many",
+						sort_order: 0,
+						role_label: null,
+					},
+					{
+						id: "many-2",
+						collection_slug: COLLECTION,
+						content_id: "post-0004",
+						byline_id: "many",
+						sort_order: 0,
+						role_label: null,
+					},
+					{
+						id: "many-overlap",
+						collection_slug: COLLECTION,
+						content_id: "post-0003",
+						byline_id: "many-overlap",
+						sort_order: 1,
+						role_label: null,
+					},
+					{
+						id: "many-unstamped",
+						collection_slug: COLLECTION,
+						content_id: "post-0005",
+						byline_id: "many-unstamped",
+						sort_order: 0,
+						role_label: null,
+					},
+				])
+				.execute();
+			await db
+				.updateTable("_emdash_content_bylines")
+				.set({ content_status: null })
+				.where("id", "=", "many-unstamped")
+				.execute();
+			const groups = [
+				"many",
+				"many-overlap",
+				"many-unstamped",
+				...Array.from({ length: 47 }, (_, i) => `missing-${i}`),
+			];
+			for (const orderBy of [undefined, { published_at: "asc" }, { updated_at: "desc" }] as const) {
+				const result = await queryRows(groups, 10, orderBy);
+				expect(result.results.map((row) => row.id).toSorted()).toEqual([
+					"post-0003",
+					"post-0004",
+					"post-0005",
+				]);
+			}
+		} finally {
+			await db
+				.deleteFrom("_emdash_content_bylines")
+				.where("id", "in", ["many-1", "many-2", "many-overlap", "many-unstamped"])
+				.execute();
+		}
 	});
 
 	it("keeps other collections writable after the old raw-drop cleanup path", async () => {

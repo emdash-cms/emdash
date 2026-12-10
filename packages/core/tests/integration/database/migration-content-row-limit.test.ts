@@ -230,6 +230,84 @@ describeEachDialect("byline metadata migration row limit", (dialect) => {
 	});
 });
 
+describeEachDialect("content byline metadata migration with missing collections", (dialect) => {
+	let ctx: DialectTestContext;
+
+	beforeEach(async () => {
+		ctx = await createForDialect(dialect);
+		const { error } = await createMigrator(ctx.db, {
+			migrationTableSchema: ctx.pgCtx?.schemaName,
+		}).migrateTo("101_verify_setup_owner_email");
+		if (error) throw error;
+		await ctx.db
+			.insertInto("_emdash_collections")
+			.values([
+				{
+					id: "missing-collection",
+					slug: "missing",
+					label: "Missing",
+					label_singular: "Missing",
+				},
+				{
+					id: "later-collection",
+					slug: "later",
+					label: "Later",
+					label_singular: "Later",
+				},
+			])
+			.execute();
+		await sql`
+			CREATE TABLE ec_later (
+				id TEXT PRIMARY KEY,
+				status TEXT NOT NULL,
+				locale TEXT NOT NULL,
+				deleted_at TEXT,
+				published_at TEXT,
+				created_at TEXT NOT NULL
+			)
+		`.execute(ctx.db);
+		await sql`
+			INSERT INTO ec_later (id, status, locale, deleted_at, published_at, created_at)
+			VALUES
+				('later-1', 'published', 'en', NULL, '2024-02-03T00:00:00Z', '2024-01-03T00:00:00Z'),
+				('later-2', 'published', 'en', NULL, '2024-02-02T00:00:00Z', '2024-01-02T00:00:00Z'),
+				('later-3', 'published', 'en', NULL, '2024-02-01T00:00:00Z', '2024-01-01T00:00:00Z')
+		`.execute(ctx.db);
+	});
+
+	afterEach(async () => {
+		await teardownForDialect(ctx);
+	});
+
+	it("counts registered tables after a missing table", async () => {
+		await expect(
+			runMigrations(ctx.db, {
+				migrationTableSchema: ctx.pgCtx?.schemaName,
+				contentRowLimit: 2,
+			}),
+		).rejects.toMatchObject({ migrations: ["102_content_byline_metadata"], rowLimit: 2 });
+		await expect(
+			sql`SELECT 1 FROM _emdash_content_byline_metadata`.execute(ctx.db),
+		).rejects.toThrow();
+
+		const { applied } = await runMigrations(ctx.db, {
+			migrationTableSchema: ctx.pgCtx?.schemaName,
+			contentRowLimit: 3,
+		});
+		expect(applied[0]).toBe("102_content_byline_metadata");
+		const metadata = await sql<{ collection_slug: string; content_id: string }>`
+			SELECT collection_slug, content_id
+			FROM _emdash_content_byline_metadata
+			ORDER BY content_id
+		`.execute(ctx.db);
+		expect(metadata.rows).toEqual([
+			{ collection_slug: "later", content_id: "later-1" },
+			{ collection_slug: "later", content_id: "later-2" },
+			{ collection_slug: "later", content_id: "later-3" },
+		]);
+	});
+});
+
 describeEachDialect("plugin KV options migration row limit", (dialect) => {
 	let ctx: DialectTestContext;
 
