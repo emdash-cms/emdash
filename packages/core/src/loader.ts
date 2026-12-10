@@ -1512,19 +1512,17 @@ export function buildTaxonomyPivotQuery(
 		(typeof fieldFilters.id === "string" ||
 			(Array.isArray(fieldFilters.id) && fieldFilters.id.length > 0));
 	// Without explicit IDs, `CROSS JOIN` keeps the pivot as the outer table.
-	// A plain `JOIN` lets the
-	// planner walk the `(deleted_at, <sort> DESC, id DESC)` index on `ec_*`
-	// whatever the term's size, which reads most of the collection for a
-	// small term. Postgres rejects `CROSS JOIN … ON`, so it always gets the
-	// plain `JOIN`.
+	// A plain `JOIN` lets the planner walk the
+	// `(deleted_at, <sort> DESC, id DESC)` index on `ec_*` whatever the term's
+	// size, which reads most of the collection for a small term. Postgres
+	// rejects `CROSS JOIN … ON`, so it always gets the plain `JOIN`.
 	//
-	// The temp-sort branch keeps the pin. Its `picked` collects every tagged
+	// The temp-sort branch keeps the `CROSS JOIN`. Its `picked` collects every tagged
 	// entry with no `LIMIT`, so starting from `ec_*` can never stop early, and
 	// D1 does start there when `ANALYZE` has underestimated
 	// `deleted_at IS NULL` (a trash with many distinct deletion times): it
 	// walks the collection's `(deleted_at, status)` index and probes the pivot
 	// once per published row.
-
 	const pivotContentJoin = isPostgres(db) || driveFromContent ? sql`JOIN` : sql`CROSS JOIN`;
 	// Explicit IDs bound the candidate set independently of term size and sort.
 	// Keep them outside the pivot loop, including when no LIMIT can stop it.

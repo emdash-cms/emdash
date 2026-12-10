@@ -2,4 +2,4 @@
 "emdash": patch
 ---
 
-Improves taxonomy-filtered collection loading when `where` also includes content-field filters, avoiding a full collection scan for selective terms. Makes the choice of driving taxonomy independent of `where` key order when estimated term sizes tie.
+Improves `getEmDashCollection` performance when `where` combines taxonomy and content-field filters, avoiding a full collection scan for selective terms. When several taxonomy filters have the same estimated size, the order of keys in `where` no longer changes which taxonomy is looked up first.
