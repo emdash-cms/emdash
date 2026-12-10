@@ -1,4 +1,4 @@
-import type { Kysely } from "kysely";
+import { sql, type Kysely } from "kysely";
 import { afterEach, beforeEach, expect, it } from "vitest";
 
 import { handleContentCreate } from "../../src/api/index.js";
@@ -324,6 +324,71 @@ describeEachDialect("byline pivot collection loading", (dialect: DialectName) =>
 			} as never)
 			.execute();
 		expect(await titles({ where: { byline: "writer" } })).toEqual(["post result"]);
+	});
+
+	it("loads credits from an old-style table without per-content metadata triggers", async () => {
+		const registry = new SchemaRegistry(db);
+		await registry.createCollection({ slug: "legacy", label: "Legacy" });
+		await db.schema.dropTable("ec_legacy").execute();
+		await sql`
+			CREATE TABLE ec_legacy (
+				id TEXT PRIMARY KEY, slug TEXT NOT NULL, status TEXT NOT NULL,
+				author_id TEXT, primary_byline_id TEXT, created_at TEXT NOT NULL,
+				updated_at TEXT NOT NULL, published_at TEXT, scheduled_at TEXT,
+				deleted_at TEXT, version INTEGER NOT NULL DEFAULT 1,
+				live_revision_id TEXT, draft_revision_id TEXT, locale TEXT NOT NULL,
+				translation_group TEXT
+			)
+		`.execute(db);
+		await sql`
+			INSERT INTO ec_legacy
+				(id, slug, status, created_at, updated_at, published_at, locale, translation_group)
+			VALUES
+				('legacy-old', 'legacy-old', 'published', '2024-01-01T00:00:00Z', '2024-01-01T00:00:00Z', '2024-01-01T00:00:00Z', 'en', 'legacy-old'),
+				('legacy-new', 'legacy-new', 'published', '2024-02-01T00:00:00Z', '2024-02-01T00:00:00Z', '2024-02-01T00:00:00Z', 'en', 'legacy-new')
+		`.execute(db);
+		// An older drop can leave metadata for a row ID reused by a new table.
+		await db
+			.insertInto("_emdash_content_byline_metadata")
+			.values({
+				collection_slug: "legacy",
+				content_id: "legacy-new",
+				status: "draft",
+			})
+			.execute();
+		await db
+			.insertInto("_emdash_content_bylines" as never)
+			.values([
+				{
+					id: "legacy-credit-old",
+					collection_slug: "legacy",
+					content_id: "legacy-old",
+					byline_id: "legacy-writer",
+					sort_order: 0,
+				},
+				{
+					id: "legacy-credit-new",
+					collection_slug: "legacy",
+					content_id: "legacy-new",
+					byline_id: "legacy-writer",
+					sort_order: 0,
+				},
+			] as never)
+			.execute();
+		expect(
+			await db
+				.selectFrom("_emdash_content_bylines")
+				.select("content_status")
+				.where("collection_slug", "=", "legacy")
+				.execute(),
+		).toEqual([{ content_status: null }, { content_status: null }]);
+		const result = await load({
+			type: "legacy",
+			where: { byline: "legacy-writer" },
+			orderBy: { published_at: "desc" },
+		});
+		if (result.error) throw result.error;
+		expect(result.entries.map((entry) => entry.id)).toEqual(["legacy-new", "legacy-old"]);
 	});
 
 	it("does not return rows when the requested sort field is missing", async () => {

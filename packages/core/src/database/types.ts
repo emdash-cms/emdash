@@ -817,6 +817,7 @@ export interface Database {
 	_emdash_404_log: NotFoundLogTable;
 	_emdash_bylines: BylineTable;
 	_emdash_content_bylines: ContentBylineTable;
+	_emdash_content_byline_metadata: ContentBylineMetadataTable;
 	_emdash_byline_fields: BylineFieldTable;
 	_emdash_byline_field_values: BylineFieldValueTable;
 	_emdash_byline_field_group_values: BylineFieldGroupValueTable;
@@ -946,6 +947,16 @@ export interface BylineTable {
 	 * always populate it.
 	 */
 	translation_group: string | null;
+}
+
+export interface ContentBylineMetadataTable {
+	collection_slug: string;
+	content_id: string;
+	status: string | null;
+	deleted_at: string | null;
+	locale: string | null;
+	published_at: string | null;
+	created_at: string | null;
 }
 
 export interface ContentBylineTable {

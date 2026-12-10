@@ -105,29 +105,29 @@ async function load(options: { locale?: string; orderBy: Record<string, string> 
 	return plan.map((row) => row.detail).join("\n");
 }
 
-function pickedPlan(plan: string): string {
-	const start = plan.indexOf("CO-ROUTINE picked\n");
+function indexedPlan(plan: string): string {
+	const start = plan.indexOf("CO-ROUTINE indexed\n");
 	if (start === -1) return plan;
-	const end = plan.indexOf("\nSCAN picked", start);
+	const end = plan.indexOf("\nSCAN indexed", start);
 	return end === -1 ? plan.slice(start) : plan.slice(start, end);
 }
 
 it("seeks the byline pivot with the locale-aware published_at index", async () => {
 	const plan = await load({ locale: "en", orderBy: { published_at: "desc" } });
-	const picked = pickedPlan(plan);
+	const indexed = indexedPlan(plan);
 
-	expect(picked).toContain("SEARCH cb USING COVERING INDEX idx_content_bylines_loc_pub");
-	expect(picked).toMatch(/SEARCH r USING INDEX .*\(id=\?\)/);
-	expect(picked).not.toContain("SCAN r");
-	expect(picked).not.toContain("USE TEMP B-TREE FOR ORDER BY");
+	expect(indexed).toContain("SEARCH cb USING COVERING INDEX idx_content_bylines_loc_pub");
+	expect(indexed).toMatch(/SEARCH r USING INDEX .*\(id=\?\)/);
+	expect(indexed).not.toContain("SCAN r");
+	expect(indexed).not.toContain("USE TEMP B-TREE FOR ORDER BY");
 });
 
 it("uses the non-locale created_at index when locale is omitted", async () => {
 	const plan = await load({ orderBy: { created_at: "asc" } });
-	const picked = pickedPlan(plan);
+	const indexed = indexedPlan(plan);
 
-	expect(picked).toContain("SEARCH cb USING COVERING INDEX idx_content_bylines_crt");
-	expect(picked).toMatch(/SEARCH r USING INDEX .*\(id=\?\)/);
-	expect(picked).not.toContain("SCAN r");
-	expect(picked).not.toContain("USE TEMP B-TREE FOR ORDER BY");
+	expect(indexed).toContain("SEARCH cb USING COVERING INDEX idx_content_bylines_crt");
+	expect(indexed).toMatch(/SEARCH r USING INDEX .*\(id=\?\)/);
+	expect(indexed).not.toContain("SCAN r");
+	expect(indexed).not.toContain("USE TEMP B-TREE FOR ORDER BY");
 });

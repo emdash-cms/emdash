@@ -51,6 +51,9 @@ const READ_ONLY_REVISIONS_PER_ROW = 16;
 const PLUGIN_KV_ROWS_PER_BATCH = 33;
 const PLUGIN_KV_STATEMENTS_PER_BATCH = 2;
 
+// One credit backfill and four credit indexes write five rows per credit.
+const BYLINE_CREDIT_MIGRATION_WRITES = 5;
+
 async function countPluginKvOptionsRows(db: Kysely<Database>, cap: number): Promise<number> {
 	const rawRowCap = PLUGIN_KV_ROWS_PER_BATCH * Math.ceil(cap / PLUGIN_KV_STATEMENTS_PER_BATCH);
 	const rows = await countCapped(
@@ -98,8 +101,32 @@ export const CONTENT_SIZED_MIGRATIONS: ReadonlyMap<string, ContentSizedMigration
 	[
 		"102_content_byline_metadata",
 		{
-			countRows: async (db, cap) =>
-				5 * (await countCapped(db, sql`SELECT 1 FROM _emdash_content_bylines`, Math.ceil(cap / 5))),
+			countRows: async (db, cap) => {
+				const creditRows = await countCapped(
+					db,
+					sql`SELECT 1 FROM _emdash_content_bylines`,
+					Math.ceil(cap / BYLINE_CREDIT_MIGRATION_WRITES),
+				);
+				const creditWrites = BYLINE_CREDIT_MIGRATION_WRITES * creditRows;
+				if (creditWrites >= cap) return cap;
+				const remaining = cap - creditWrites;
+				let contentRows = 0;
+				try {
+					const collections = await db.selectFrom("_emdash_collections").select("slug").execute();
+					for (const { slug } of collections) {
+						if (contentRows >= remaining) break;
+						validateIdentifier(slug, "collection slug");
+						contentRows += await countCapped(
+							db,
+							sql`SELECT 1 FROM ${sql.ref(`ec_${slug}`)}`,
+							remaining - contentRows,
+						);
+					}
+				} catch (error) {
+					if (!isMissingTableError(error)) throw error;
+				}
+				return creditWrites + contentRows;
+			},
 		},
 	],
 ]);

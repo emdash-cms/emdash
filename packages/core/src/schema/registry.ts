@@ -14,7 +14,6 @@ import { deleteSharedCollectionRecords } from "../database/collection-cleanup.js
 import {
 	backfillContentBylineMetadata,
 	installContentBylineMetadataTriggers,
-	removeContentBylineMetadataTriggers,
 } from "../database/content-byline-metadata.js";
 import {
 	columnExists,
@@ -1229,7 +1228,6 @@ export class SchemaRegistry {
 				await ftsManager.dropFtsTable(slug);
 
 				const tableName = this.getTableName(slug);
-				await removeContentBylineMetadataTriggers(trx, slug);
 				// Drop the content table first: ec_* rows hold foreign keys to
 				// revisions.id, so the content table must go before revisions can
 				// be removed.
@@ -2041,7 +2039,7 @@ export class SchemaRegistry {
 			ON ${sql.ref(tableName)} (deleted_at, locale, created_at DESC, id DESC)
 		`.execute(conn);
 
-		if (await columnExists(conn, "_emdash_content_bylines", "content_created_at")) {
+		if (await tableExists(conn, "_emdash_content_byline_metadata")) {
 			await installContentBylineMetadataTriggers(conn, slug);
 		}
 	}
@@ -2640,7 +2638,7 @@ export class SchemaRegistry {
 			throw new SchemaError(`Collection "${slug}" is already registered`, "COLLECTION_EXISTS");
 		}
 
-		if (await columnExists(this.db, "_emdash_content_bylines", "content_created_at")) {
+		if (await tableExists(this.db, "_emdash_content_byline_metadata")) {
 			if (await installContentBylineMetadataTriggers(this.db, slug)) {
 				await backfillContentBylineMetadata(this.db, slug);
 			}

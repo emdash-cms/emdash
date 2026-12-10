@@ -2,7 +2,6 @@ import { sql, type Kysely, type RawBuilder, type Selectable, type Transaction } 
 import { ulid } from "ulidx";
 
 import { deleteSharedCollectionRecords } from "../../database/collection-cleanup.js";
-import { removeContentBylineMetadataTriggers } from "../../database/content-byline-metadata.js";
 import { isPostgres } from "../../database/dialect-helpers.js";
 import {
 	decodeCursor,
@@ -629,9 +628,6 @@ async function executeCollectionDeletionGuard(
 ): Promise<CollectionDeletionGuardResult> {
 	const executeAdapterGuard = await loadAdapterCollectionDeletionGuard();
 	if (executeAdapterGuard) {
-		if (input.action === "drop") {
-			await removeContentBylineMetadataTriggers(db, input.collectionSlug);
-		}
 		const { default: config } = await import("virtual:emdash/config");
 		return executeAdapterGuard(config.database?.config, input);
 	}
@@ -670,7 +666,6 @@ export async function executeLocalCollectionDeletionGuard(
 
 		const fts = new FTSManager(trx);
 		await fts.dropFtsTable(input.collectionSlug);
-		await removeContentBylineMetadataTriggers(trx, input.collectionSlug);
 		await sql`DROP TABLE IF EXISTS ${sql.ref(`ec_${input.collectionSlug}`)}`.execute(trx);
 		return { outcome: "dropped" };
 	});

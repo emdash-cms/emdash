@@ -178,15 +178,21 @@ Update `EMDASH_TARGET_FINGERPRINT` only after reviewing a changed target locally
 
 ## Apply large content migrations from the CLI
 
-Some core migrations process every content entry and revision, so their work grows with the size of the site. A deployed Cloudflare Worker stops a request when it reaches its subrequest or CPU limit, and on a large site such a migration reaches that limit before it finishes.
+Some core migrations process content entries, revisions, or byline credits, so their work grows with the size of the site. A deployed Cloudflare Worker stops a request when it reaches its subrequest or CPU limit, and on a large site such a migration reaches that limit before it finishes.
 
-In `auto` mode, a deployed Worker counts the rows first. When the pending migrations of this kind would process more than about 5,000 content entries and revisions, the Worker applies none of the pending migrations and answers requests with a 503 response. The Worker log shows the following error, which names the migration.
+Migration `102_content_byline_metadata` builds the shared per-content metadata table, adds per-credit sort and visibility fields and indexes, and installs synchronization triggers for SQLite, D1, and PostgreSQL. The migration backfills all content entries and credits in bounded batches. Its row-limit weight is:
 
 ```text
-Pending migration 079_datetime_normalization processes more than 5000 content rows, too many to apply while serving a request. Apply it with `emdash migrate`: https://docs.emdashcms.com/deployment/core-migrations/#apply-large-content-migrations-from-the-cli
+numberContentEntries + 5 × numberCredits
 ```
 
-Apply the pending migrations from the deployment machine with `emdash migrate`, as described in [Build, migrate, deploy, check](#build-migrate-deploy-check). A Worker instance checks again 30 seconds after its last check, so pages return within 30 seconds of the command finishing.
+The five credit rows represent the credit backfill and four index builds. The fixed 5,000-weighted-row limit is not an exact credit threshold: more than 1,000 credits always exceeds it, and a site with fewer credits can also exceed it because every content entry counts. Content-owned triggers are removed automatically when their content table is dropped; global credit triggers reference only the fixed metadata table.
+
+In `auto` mode, a deployed Worker counts pending content-sized migrations before applying them. The 5,000-row limit applies to any database when EmDash is deployed on Workers; it is not configurable. If the count is over the limit, the Worker applies none of the pending migrations and requests return 503 with `MigrationRowLimitError` until the migration is applied with the CLI. The error names the migration.
+
+If the new build would exceed the limit, apply the pending migrations from the deployment machine before deploying that build. Use `emdash migrate` as described in [Build, migrate, deploy, check](#build-migrate-deploy-check). A Worker instance checks again 30 seconds after its last check, so pages return within 30 seconds of the command finishing.
+
+Migration 102 does not require a maintenance window: older application versions can still drop collections without leaving triggers that block credit writes to other collections. The separate [maintenance-window requirement for migration 095](#compatibility-during-rolling-deploys) still applies.
 
 Node deployments and the development server apply these migrations at startup regardless of size.
 
@@ -335,6 +341,6 @@ For a non-superuser to transfer ownership, it must own or inherit ownership of t
 - **The target is missing or ambiguous.** Provision it first, then supply an explicit database path, connection-variable name, D1 selector, or selected Wrangler config and environment. EmDash does not guess from unrelated environment variables or bindings.
 - **The target fingerprint changed.** Stop and review the displayed account, environment, database name, UUID, or path. Update the expected fingerprint only after confirming the intended target.
 - **Unknown migration records are present.** Do not delete the records or rerun apply. Confirm that the application artifact is the intended version and investigate whether a newer or divergent build migrated the database.
-- **A D1 write outcome is ambiguous.** Do not replay the migration command. Run `emdash migrate --status` against the same account and database UUID, inspect the result, and escalate if the migration stopped part-way through. The exception is `079_datetime_normalization`: when it is the next pending migration, run the migration command again. The datetime normalization continues after the last rows it wrote, or starts over with a full check if the site timezone changed in between.
+- **A D1 write outcome is ambiguous.** Run `emdash migrate --status` against the same account and database UUID before deciding what to do. For `102_content_byline_metadata`, rerun `emdash migrate` after inspecting the status; its bounded, idempotent backfill and `IF NOT EXISTS` schema operations safely continue or repeat completed work. For `079_datetime_normalization`, when it is the next pending migration, also run the migration command again. The datetime normalization continues after the last rows it wrote, or starts over with a full check if the site timezone changed in between. For any other migration, do not replay the command without inspecting the result and escalating if it stopped part-way through.
 - **Datetime normalization requires manual review.** A legacy datetime falls in a repeated or skipped daylight-saving hour in the site's configured timezone. The error lists each affected content row or revision. Correct those values with an explicit UTC offset, then retry the migration. A first run of the migration writes no datetime until every stored value can be resolved. A run that continues an interrupted normalization skips that check, writes the remaining rows, and then reports the values that need review.
 - **Hyperdrive cannot connect.** Test reachability from the deployment runner to the PostgreSQL origin and verify the direct-origin variable. Worker-to-Hyperdrive connectivity does not prove the runner can reach the origin.

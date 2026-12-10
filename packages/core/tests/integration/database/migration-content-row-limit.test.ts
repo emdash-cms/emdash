@@ -106,7 +106,7 @@ describeEachDialect("content row limit for runtime migrations", (dialect) => {
 		});
 
 		it("applies the pending migrations when entries and revisions fit the limit", async () => {
-			const { applied } = await run(3);
+			const { applied } = await run(5);
 
 			expect(applied).toEqual(
 				MIGRATION_NAMES.slice(MIGRATION_NAMES.indexOf("079_datetime_normalization")),
@@ -133,7 +133,7 @@ describeEachDialect("content row limit for runtime migrations", (dialect) => {
 		it("counts revisions it only reads at a fraction of a row", async () => {
 			await insertRevisions("pages", 15);
 
-			const { applied } = await run(3);
+			const { applied } = await run(5);
 
 			expect(applied[0]).toBe("079_datetime_normalization");
 		});
@@ -207,20 +207,20 @@ describeEachDialect("byline metadata migration row limit", (dialect) => {
 		await teardownForDialect(ctx);
 	});
 
-	it("counts five rows per credit and checks the limit before migration 102 DDL", async () => {
+	it("counts five rows per credit plus content rows before migration 102 DDL", async () => {
 		await expect(
 			runMigrations(ctx.db, {
 				migrationTableSchema: ctx.pgCtx?.schemaName,
-				contentRowLimit: 4,
+				contentRowLimit: 5,
 			}),
-		).rejects.toMatchObject({ migrations: ["102_content_byline_metadata"], rowLimit: 4 });
+		).rejects.toMatchObject({ migrations: ["102_content_byline_metadata"], rowLimit: 5 });
 		await expect(
 			sql`SELECT content_status FROM _emdash_content_bylines`.execute(ctx.db),
 		).rejects.toThrow();
 
 		const { applied } = await runMigrations(ctx.db, {
 			migrationTableSchema: ctx.pgCtx?.schemaName,
-			contentRowLimit: 5,
+			contentRowLimit: 6,
 		});
 		expect(applied[0]).toBe("102_content_byline_metadata");
 		const row = await sql<{ content_status: string }>`

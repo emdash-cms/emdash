@@ -120,6 +120,49 @@ describe("byline pivot query on D1", () => {
 		expect(rowsRead(result)).toBeLessThan(100);
 	});
 
+	it("keeps other collections writable after the old raw-drop cleanup path", async () => {
+		const registry = new SchemaRegistry(db);
+		await registry.createCollection({ slug: "legacy_drop", label: "Legacy drop" });
+		await sql`
+			INSERT INTO ec_legacy_drop
+				(id, slug, status, created_at, updated_at, published_at, deleted_at, locale, translation_group)
+			VALUES ('legacy-entry', 'legacy-entry', 'published', '2024-01-01T00:00:00Z',
+				'2024-01-01T00:00:00Z', '2024-01-01T00:00:00Z', NULL, 'en', 'legacy-entry')
+		`.execute(db);
+		await sql`
+			INSERT INTO _emdash_content_bylines
+				(id, collection_slug, content_id, byline_id, sort_order)
+			VALUES ('legacy-credit', 'legacy_drop', 'legacy-entry', 'legacy-byline', 0)
+		`.execute(db);
+
+		await sql`DROP TABLE ec_legacy_drop`.execute(db);
+		await db
+			.deleteFrom("_emdash_content_bylines")
+			.where("collection_slug", "=", "legacy_drop")
+			.execute();
+		await db.deleteFrom("_emdash_collections").where("slug", "=", "legacy_drop").execute();
+
+		await registry.createCollection({ slug: "survivor", label: "Survivor" });
+		await registry.createField("survivor", { slug: "headline", label: "Headline", type: "text" });
+		await sql`
+			INSERT INTO ec_survivor
+				(id, slug, status, created_at, updated_at, published_at, deleted_at, locale, translation_group, headline)
+			VALUES ('survivor-entry', 'survivor-entry', 'published', '2024-01-01T00:00:00Z',
+				'2024-01-01T00:00:00Z', '2024-01-01T00:00:00Z', NULL, 'en', 'survivor-entry', 'Survivor')
+		`.execute(db);
+		await sql`
+			INSERT INTO _emdash_content_bylines
+				(id, collection_slug, content_id, byline_id, sort_order)
+			VALUES ('survivor-credit', 'survivor', 'survivor-entry', 'survivor-byline', 0)
+		`.execute(db);
+		const credit = await db
+			.selectFrom("_emdash_content_bylines")
+			.select("content_status")
+			.where("id", "=", "survivor-credit")
+			.executeTakeFirstOrThrow();
+		expect(credit.content_status).toBe("published");
+	});
+
 	it("keeps other collections writable after a lost DROP TABLE response", async () => {
 		await new SchemaRegistry(db).createCollection({ slug: "dropme", label: "Drop me" });
 		const executor = db.getExecutor();

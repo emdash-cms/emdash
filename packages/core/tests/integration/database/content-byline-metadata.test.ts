@@ -1,11 +1,6 @@
 import { sql } from "kysely";
 import { afterEach, beforeEach, expect, it } from "vitest";
 
-import {
-	backfillContentBylineMetadata,
-	installContentBylineMetadataTriggers,
-	removeContentBylineMetadataTriggers,
-} from "../../../src/database/content-byline-metadata.js";
 import * as migration102 from "../../../src/database/migrations/102_content_byline_metadata.js";
 import { createMigrator } from "../../../src/database/migrations/runner.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
@@ -170,7 +165,7 @@ describeEachDialect("content byline metadata", (dialect) => {
 		});
 	});
 
-	it("cleans credit triggers when a collection is deleted and recreated", async () => {
+	it("keeps credits writable when a collection is deleted and recreated", async () => {
 		const registry = new SchemaRegistry(ctx.db);
 		await content("old");
 		await credit("old-credit", "old");
@@ -180,17 +175,20 @@ describeEachDialect("content byline metadata", (dialect) => {
 		await content("new");
 		await credit("new-credit", "new");
 		expect((await metadata("new-credit")).content_status).toBe("published");
-
-		await removeContentBylineMetadataTriggers(ctx.db, "post");
-		await installContentBylineMetadataTriggers(ctx.db, "post");
-		await backfillContentBylineMetadata(ctx.db, "post");
 	});
 
 	it("installs and backfills triggers when registering an orphaned table", async () => {
 		const registry = new SchemaRegistry(ctx.db);
-		await registry.createCollection({ slug: "orphan", label: "Orphan", labelSingular: "Orphan" });
-		await removeContentBylineMetadataTriggers(ctx.db, "orphan");
-		await ctx.db.deleteFrom("_emdash_collections").where("slug", "=", "orphan").execute();
+		await sql`
+			CREATE TABLE ec_orphan (
+				id TEXT PRIMARY KEY, slug TEXT NOT NULL, status TEXT NOT NULL,
+				author_id TEXT, primary_byline_id TEXT, created_at TEXT NOT NULL,
+				updated_at TEXT NOT NULL, published_at TEXT, scheduled_at TEXT,
+				deleted_at TEXT, version INTEGER NOT NULL DEFAULT 1,
+				live_revision_id TEXT, draft_revision_id TEXT, locale TEXT NOT NULL,
+				translation_group TEXT
+			)
+		`.execute(ctx.db);
 		await sql`
 			INSERT INTO ec_orphan
 			(id, slug, status, locale, translation_group, created_at, updated_at, published_at, deleted_at)
