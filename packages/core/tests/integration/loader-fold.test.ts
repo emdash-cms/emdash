@@ -273,40 +273,47 @@ describeEachDialect("loader hydration fold", (dialect) => {
 		}
 	});
 
-	it("folds the default-locale variant when the entry-locale term is missing", async () => {
-		// eslint-disable-next-line typescript/no-explicit-any -- schema type vs Database type
-		const db = ctx.db as any;
-		const content = new ContentRepository(db);
-		const tax = new TaxonomyRepository(db);
-		setI18nConfig({ defaultLocale: "en", locales: ["en", "fr"] });
-		try {
-			const post = await content.create({
-				type: "post",
-				slug: "bonjour",
-				data: { title: "Bonjour" },
-				locale: "fr",
+	it.each([false, true])(
+		"folds the default-locale variant when the entry-locale term is missing (aliases: %s)",
+		async (withAliases) => {
+			// eslint-disable-next-line typescript/no-explicit-any -- schema type vs Database type
+			const db = ctx.db as any;
+			const content = new ContentRepository(db);
+			const tax = new TaxonomyRepository(db);
+			setI18nConfig({
+				defaultLocale: "en",
+				locales: ["en", "fr"],
+				localeAliases: withAliases ? { "en-US": "en", "fr-FR": "fr" } : undefined,
 			});
-			const tag = await tax.create({
-				name: "tag",
-				slug: "news",
-				label: "News",
-				locale: "en",
-			});
-			await tax.attachToEntry("post", post.id, tag.id);
+			try {
+				const post = await content.create({
+					type: "post",
+					slug: "bonjour",
+					data: { title: "Bonjour" },
+					locale: "fr",
+				});
+				const tag = await tax.create({
+					name: "tag",
+					slug: "news",
+					label: "News",
+					locale: "en",
+				});
+				await tax.attachToEntry("post", post.id, tag.id);
 
-			const loader = emdashLoader();
-			const result = await runWithContext({ editMode: false, db: ctx.db }, () =>
-				loader.loadEntry({ filter: { type: "post", id: "bonjour", locale: "fr" } }),
-			);
-			// eslint-disable-next-line typescript/no-explicit-any -- loader result union
-			const terms = read<FoldedTerm[]>((result as any).data, FOLDED_TERMS);
-			expect(terms).toEqual([
-				expect.objectContaining({ slug: "news", label: "News", locale: "en" }),
-			]);
-		} finally {
-			setI18nConfig(null);
-		}
-	});
+				const loader = emdashLoader();
+				const result = await runWithContext({ editMode: false, db: ctx.db }, () =>
+					loader.loadEntry({ filter: { type: "post", id: "bonjour", locale: "fr" } }),
+				);
+				// eslint-disable-next-line typescript/no-explicit-any -- loader result union
+				const terms = read<FoldedTerm[]>((result as any).data, FOLDED_TERMS);
+				expect(terms).toEqual([
+					expect.objectContaining({ slug: "news", label: "News", locale: "en" }),
+				]);
+			} finally {
+				setI18nConfig(null);
+			}
+		},
+	);
 
 	it("does not fold an arbitrary locale when exact and default variants are missing", async () => {
 		// eslint-disable-next-line typescript/no-explicit-any -- schema type vs Database type
@@ -340,6 +347,121 @@ describeEachDialect("loader hydration fold", (dialect) => {
 			setI18nConfig(null);
 		}
 	});
+
+	it.each([
+		{ name: "single configured locale", locales: ["en"] },
+		{ name: "multiple configured locales", locales: ["en", "fr"] },
+	])("uses the exact term for a default-locale entry ($name)", async ({ locales }) => {
+		// eslint-disable-next-line typescript/no-explicit-any -- schema type vs Database type
+		const db = ctx.db as any;
+		const content = new ContentRepository(db);
+		const tax = new TaxonomyRepository(db);
+		setI18nConfig({ defaultLocale: "en", locales });
+		try {
+			const post = await content.create({
+				type: "post",
+				slug: "default-term",
+				data: {},
+				locale: "en",
+			});
+			const term = await tax.create({
+				name: "tag",
+				slug: "default",
+				label: "Default",
+				locale: "en",
+			});
+			await tax.attachToEntry("post", post.id, term.id);
+
+			const result = await runWithContext({ editMode: false, db: ctx.db }, () =>
+				emdashLoader().loadEntry({ filter: { type: "post", id: post.id } }),
+			);
+			const terms = read<FoldedTerm[]>((result as any).data, FOLDED_TERMS);
+			expect(terms).toEqual([expect.objectContaining({ slug: "default", locale: "en" })]);
+		} finally {
+			setI18nConfig(null);
+		}
+	});
+
+	it("hydrates the configured default translation when its id differs from the source term", async () => {
+		// eslint-disable-next-line typescript/no-explicit-any -- schema type vs Database type
+		const db = ctx.db as any;
+		const content = new ContentRepository(db);
+		const tax = new TaxonomyRepository(db);
+		setI18nConfig({ defaultLocale: "en", locales: ["en", "fr"] });
+		try {
+			const source = await tax.create({
+				name: "tag",
+				slug: "source",
+				label: "Source",
+				locale: "fr",
+			});
+			const english = await tax.create({
+				name: "tag",
+				slug: "english",
+				label: "English",
+				locale: "en",
+				translationOf: source.id,
+			});
+			const post = await content.create({
+				type: "post",
+				slug: "translated-term",
+				data: {},
+				locale: "en",
+			});
+			await tax.attachToEntry("post", post.id, english.id);
+			setI18nConfig({ defaultLocale: "en", locales: ["en"] });
+
+			const result = await runWithContext({ editMode: false, db: ctx.db }, () =>
+				emdashLoader().loadEntry({ filter: { type: "post", id: post.id } }),
+			);
+			const terms = read<FoldedTerm[]>((result as any).data, FOLDED_TERMS);
+			expect(terms).toEqual([expect.objectContaining({ slug: "english", locale: "en" })]);
+		} finally {
+			setI18nConfig(null);
+		}
+	});
+
+	it.each(["en-US", "en"])(
+		"prefers canonical taxonomy locale for a default entry stored as %s",
+		async (locale) => {
+			// eslint-disable-next-line typescript/no-explicit-any -- schema type vs Database type
+			const db = ctx.db as any;
+			const content = new ContentRepository(db);
+			const tax = new TaxonomyRepository(db);
+			setI18nConfig({
+				defaultLocale: "en-US",
+				locales: ["en-US", "fr-FR"],
+				localeAliases: { en: "en-US", fr: "fr-FR" },
+			});
+			try {
+				const post = await content.create({ type: "post", slug: "aliased-term", data: {}, locale });
+				const canonical = await tax.create({
+					name: "tag",
+					slug: "canonical",
+					label: "Canonical",
+					locale: "en-US",
+				});
+				await tax.create({
+					name: "tag",
+					slug: "legacy",
+					label: "Legacy",
+					locale: "en",
+					translationOf: canonical.id,
+				});
+				await tax.attachToEntry("post", post.id, canonical.id);
+
+				const result = await runWithContext({ editMode: false, db: ctx.db }, () =>
+					emdashLoader().loadEntry({ filter: { type: "post", id: post.id } }),
+				);
+				const terms = read<FoldedTerm[]>((result as any).data, FOLDED_TERMS);
+				expect(terms).toEqual([
+					expect.objectContaining({ slug: "canonical", label: "Canonical", locale: "en-US" }),
+				]);
+			} finally {
+				setI18nConfig(null);
+			}
+		},
+	);
 
 	it("returns empty folded arrays for content with no bylines/terms", async () => {
 		// eslint-disable-next-line typescript/no-explicit-any -- schema type vs Database type

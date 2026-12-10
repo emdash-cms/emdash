@@ -173,31 +173,52 @@ function foldedHydrationSelects(db: Kysely<any>, type: string, outer: string) {
 	// keeps statistics and rejects `CROSS JOIN … ON`, so it stays a plain JOIN.
 	const foldJoin = pg ? sql`JOIN` : sql`CROSS JOIN`;
 
-	const termObj = obj(
-		"'id', coalesce(exact_term.id, default_term.id), 'name', coalesce(exact_term.name, default_term.name), 'slug', coalesce(exact_term.slug, default_term.slug), 'label', coalesce(exact_term.label, default_term.label), 'parent_id', coalesce(exact_term.parent_id, default_term.parent_id), 'locale', coalesce(exact_term.locale, default_term.locale), 'translation_group', coalesce(exact_term.translation_group, default_term.translation_group)",
-	);
 	const defaultLocale = getI18nConfig()?.defaultLocale ?? "en";
-	const selectedTermId = sql`coalesce(exact_term.id, default_term.id)`;
-	const termAgg = pg
-		? sql`coalesce(json_agg(${termObj}) FILTER (WHERE ${selectedTermId} IS NOT NULL), '[]'::json)`
-		: sql`json_group_array(${termObj}) FILTER (WHERE ${selectedTermId} IS NOT NULL)`;
 	const hasLocaleAliases = Object.keys(getI18nConfig()?.localeAliases ?? {}).length > 0;
-	const terms = hasLocaleAliases
-		? sql`(SELECT ${termAgg} FROM ${sql.ref("content_taxonomies")} AS ct
-		LEFT JOIN ${sql.ref("taxonomies")} AS exact_term ON exact_term.id = (
+	const exactTermJoin = hasLocaleAliases
+		? sql`LEFT JOIN ${sql.ref("taxonomies")} AS exact_term ON exact_term.id = (
 			SELECT candidate.id FROM taxonomies AS candidate
 			WHERE candidate.translation_group = ct.taxonomy_id
 				AND ${canonicalLocaleColumn("candidate.locale")} = ${canonicalLocaleColumn(`${outer}.locale`)}
 			ORDER BY ${storedLocaleOrder("candidate.locale")}, candidate.id LIMIT 1
-		)
-		LEFT JOIN ${sql.ref("taxonomies")} AS default_term ON default_term.id = (
+		)`
+		: sql`LEFT JOIN ${sql.ref("taxonomies")} AS exact_term ON exact_term.translation_group = ct.taxonomy_id AND exact_term.locale = ${o}.locale`;
+	const isDefaultLocale = hasLocaleAliases
+		? localeMatches(`${outer}.locale`, defaultLocale)
+		: sql`${o}.locale = ${defaultLocale}`;
+	// A NULL primary-key join key skips both the alias candidate lookup and
+	// the fallback row probe, without duplicating the alias bindings.
+	const defaultTermJoin = hasLocaleAliases
+		? sql`LEFT JOIN ${sql.ref("taxonomies")} AS default_term ON default_term.id = CASE WHEN ${isDefaultLocale} THEN NULL ELSE (
 			SELECT candidate.id FROM taxonomies AS candidate
 			WHERE candidate.translation_group = ct.taxonomy_id
 				AND ${localeMatches("candidate.locale", defaultLocale)}
 			ORDER BY ${localeOrder("candidate.locale", defaultLocale)}, candidate.id LIMIT 1
-		)
-		WHERE ct.collection = ${type} AND ct.entry_id = ${o}.translation_group) AS ${sql.ref("_emdash_terms")}`
-		: sql`(SELECT ${termAgg} FROM ${sql.ref("content_taxonomies")} AS ct LEFT JOIN ${sql.ref("taxonomies")} AS exact_term ON exact_term.translation_group = ct.taxonomy_id AND exact_term.locale = ${o}.locale LEFT JOIN ${sql.ref("taxonomies")} AS default_term ON default_term.translation_group = ct.taxonomy_id AND default_term.locale = ${defaultLocale} WHERE ct.collection = ${type} AND ct.entry_id = ${o}.translation_group) AS ${sql.ref("_emdash_terms")}`;
+		) END`
+		: sql`LEFT JOIN ${sql.ref("taxonomies")} AS default_term ON default_term.translation_group = ct.taxonomy_id AND default_term.locale = ${defaultLocale}`;
+	const foldTerms = (withFallback: boolean) => {
+		const value = (column: string) =>
+			withFallback
+				? sql`coalesce(${sql.ref(`exact_term.${column}`)}, ${sql.ref(`default_term.${column}`)})`
+				: sql`${sql.ref(`exact_term.${column}`)}`;
+		const pairs = sql.join(
+			["id", "name", "slug", "label", "parent_id", "locale", "translation_group"].map(
+				(column) => sql`${sql.lit(column)}, ${value(column)}`,
+			),
+		);
+		const termObj = pg ? sql`json_build_object(${pairs})` : sql`json_object(${pairs})`;
+		const termAgg = pg
+			? sql`coalesce(json_agg(${termObj}) FILTER (WHERE ${value("id")} IS NOT NULL), '[]'::json)`
+			: sql`json_group_array(${termObj}) FILTER (WHERE ${value("id")} IS NOT NULL)`;
+		return sql`(SELECT ${termAgg} FROM ${sql.ref("content_taxonomies")} AS ct
+			${exactTermJoin} ${withFallback ? defaultTermJoin : sql``}
+			WHERE ct.collection = ${type} AND ct.entry_id = ${o}.translation_group)`;
+	};
+	// CASE evaluates only the selected subquery. A guard on the fallback JOIN's
+	// ON clause still lets SQLite probe the same taxonomy index twice.
+	const terms = hasLocaleAliases
+		? sql`${foldTerms(true)} AS ${sql.ref("_emdash_terms")}`
+		: sql`CASE WHEN ${isDefaultLocale} THEN ${foldTerms(false)} ELSE ${foldTerms(true)} END AS ${sql.ref("_emdash_terms")}`;
 
 	const bylineInner = obj(
 		"'id', b.id, 'slug', b.slug, 'displayName', b.display_name, 'bio', b.bio, 'avatarMediaId', b.avatar_media_id, 'avatarStorageKey', m.storage_key, 'avatarAlt', m.alt, 'avatarBlurhash', m.blurhash, 'avatarDominantColor', m.dominant_color, 'websiteUrl', b.website_url, 'userId', b.user_id, 'isGuest', b.is_guest, 'createdAt', b.created_at, 'updatedAt', b.updated_at, 'locale', b.locale, 'translationGroup', b.translation_group",
