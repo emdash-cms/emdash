@@ -56,6 +56,8 @@ Imported or programmatically written SEO data can store a bare media ID. The edi
 
 ## Render SEO metadata on a content page
 
+Import layout hooks (`EmDashHead`, `EmDashBodyStart`, and `EmDashBodyEnd`) from `emdash/ui/hooks` to avoid loading Portable Text styles through the layout. Other imports from `emdash/ui`, including `Image`, `Media`, and `WidgetArea`, still bring those styles into the page. The hooks remain available from `emdash/ui` for compatibility.
+
 `<EmDashHead>` renders the SEO metadata for a page context. On a content page, pass the entry's collection and database ID as `content`, so `<EmDashHead>` applies the entry's SEO panel values.
 
 The following example renders the head of a post page. `getSeoMeta()` resolves the `<title>` and canonical URL, and `<EmDashHead>` renders the remaining tags:
@@ -64,7 +66,7 @@ The following example renders the head of a post page. `getSeoMeta()` resolves t
 ---
 import { decodeSlug, getEmDashEntry, getSeoMeta, getSiteSettings } from "emdash";
 import { createPublicPageContext } from "emdash/page";
-import { EmDashHead } from "emdash/ui";
+import { EmDashHead } from "emdash/ui/hooks";
 
 const slug = decodeSlug(Astro.params.slug);
 if (!slug) return Astro.rewrite("/404");
