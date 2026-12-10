@@ -78,16 +78,21 @@ function bindable(value: unknown): unknown {
 	return value;
 }
 
-async function load(options: { locale?: string; orderBy: Record<string, string> }) {
+async function load(options: {
+	locale?: string;
+	orderBy: Record<string, string>;
+	bylineGroups?: string[];
+}) {
+	const { bylineGroups = ["writer"], ...filter } = options;
 	captured = [];
 	const result = await runWithContext({ editMode: false, db }, () =>
 		emdashLoader().loadCollection!({
 			filter: {
 				type: "post",
-				where: { byline: "writer" },
+				where: { byline: bylineGroups },
 				status: "published",
 				limit: 13,
-				...options,
+				...filter,
 			} as never,
 		}),
 	);
@@ -105,16 +110,17 @@ async function load(options: { locale?: string; orderBy: Record<string, string> 
 	return plan.map((row) => row.detail).join("\n");
 }
 
-function indexedPlan(plan: string): string {
-	const start = plan.indexOf("CO-ROUTINE indexed\n");
-	if (start === -1) return plan;
-	const end = plan.indexOf("\nSCAN indexed", start);
-	return end === -1 ? plan.slice(start) : plan.slice(start, end);
+function candidatePlan(plan: string, name: "indexed" | "unstamped"): string {
+	const start = plan.indexOf(`CO-ROUTINE ${name}\n`);
+	expect(start, `expected a separate ${name} candidate plan`).toBeGreaterThanOrEqual(0);
+	const end = plan.indexOf(`\nSCAN ${name}`, start);
+	expect(end, `expected to find the ${name} output scan`).toBeGreaterThan(start);
+	return plan.slice(start, end);
 }
 
 it("seeks the byline pivot with the locale-aware published_at index", async () => {
 	const plan = await load({ locale: "en", orderBy: { published_at: "desc" } });
-	const indexed = indexedPlan(plan);
+	const indexed = candidatePlan(plan, "indexed");
 
 	expect(indexed).toContain("SEARCH cb USING COVERING INDEX idx_content_bylines_loc_pub");
 	expect(indexed).toMatch(/SEARCH r USING INDEX .*\(id=\?\)/);
@@ -124,10 +130,34 @@ it("seeks the byline pivot with the locale-aware published_at index", async () =
 
 it("uses the non-locale created_at index when locale is omitted", async () => {
 	const plan = await load({ orderBy: { created_at: "asc" } });
-	const indexed = indexedPlan(plan);
+	const indexed = candidatePlan(plan, "indexed");
 
 	expect(indexed).toContain("SEARCH cb USING COVERING INDEX idx_content_bylines_crt");
 	expect(indexed).toMatch(/SEARCH r USING INDEX .*\(id=\?\)/);
 	expect(indexed).not.toContain("SCAN r");
 	expect(indexed).not.toContain("USE TEMP B-TREE FOR ORDER BY");
+});
+
+it.each([
+	{ name: "one group", groups: ["writer"] },
+	{ name: "multiple groups", groups: ["writer", "another"] },
+	{
+		name: "JSON-bound groups",
+		groups: ["writer", ...Array.from({ length: 49 }, (_, i) => `missing-${i}`)],
+	},
+])("seeks both candidate sets by byline for $name", async ({ groups }) => {
+	const plan = await load({
+		locale: "en",
+		orderBy: { published_at: "desc" },
+		bylineGroups: groups,
+	});
+	for (const name of ["indexed", "unstamped"] as const) {
+		const candidate = candidatePlan(plan, name);
+		expect(candidate).toMatch(
+			/SEARCH cb USING .*INDEX idx_content_bylines_.*\(byline_id=\? AND collection_slug=\? AND content_deleted_at=\? AND content_status=\?(?: AND content_locale=\?)?\)/,
+		);
+		expect(candidate).not.toContain("SCAN cb");
+		expect(candidate).not.toContain("SCAN r");
+		expect(candidate).toMatch(/SEARCH r USING INDEX .*\(id=\?\)/);
+	}
 });

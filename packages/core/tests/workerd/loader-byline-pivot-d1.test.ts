@@ -120,7 +120,7 @@ describe("byline pivot query on D1", () => {
 		expect(rowsRead(result)).toBeLessThan(100);
 	});
 
-	it("loads fifty distinct requested bylines within D1's bind limit", async () => {
+	it("loads fifty distinct requested bylines within D1 bind and row-read budgets", async () => {
 		try {
 			await db
 				.insertInto("_emdash_content_bylines")
@@ -172,6 +172,7 @@ describe("byline pivot query on D1", () => {
 			];
 			for (const orderBy of [undefined, { published_at: "asc" }, { updated_at: "desc" }] as const) {
 				const result = await queryRows(groups, 10, orderBy);
+				expect(rowsRead(result)).toBeLessThan(500);
 				expect(result.results.map((row) => row.id).toSorted()).toEqual([
 					"post-0003",
 					"post-0004",

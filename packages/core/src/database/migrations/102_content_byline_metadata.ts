@@ -1,7 +1,6 @@
 import { sql, type Kysely } from "kysely";
 
 import { columnExists, isPostgres, listTableColumns, listTablesLike } from "../dialect-helpers.js";
-import type { Database } from "../types.js";
 import { validateIdentifier } from "../validate.js";
 
 const CREDIT = "_emdash_content_bylines";
@@ -31,19 +30,14 @@ export async function up(db: Kysely<unknown>): Promise<void> {
 		if (!(await columnExists(db, CREDIT, column)))
 			await sql`ALTER TABLE ${sql.ref(CREDIT)} ADD COLUMN ${sql.ref(column)} TEXT`.execute(db);
 	}
-	await installGlobalContentBylineMetadataTriggers(db as Kysely<Database>);
-	const registered = await (db as Kysely<Database>)
-		.selectFrom("_emdash_collections")
-		.select("slug")
-		.execute();
+	await installGlobalContentBylineMetadataTriggers(db);
+	const registered = (await sql<{ slug: string }>`SELECT slug FROM _emdash_collections`.execute(db))
+		.rows;
 	const tables = new Set(await listTablesLike(db, "ec_%"));
 	for (const { slug } of registered) {
-		if (
-			!tables.has(`ec_${slug}`) ||
-			!(await installContentBylineMetadataTriggers(db as Kysely<Database>, slug))
-		)
+		if (!tables.has(`ec_${slug}`) || !(await installContentBylineMetadataTriggers(db, slug)))
 			continue;
-		await backfillContentBylineMetadata(db as Kysely<Database>, slug);
+		await backfillContentBylineMetadata(db, slug);
 	}
 	await sql`CREATE INDEX IF NOT EXISTS idx_content_bylines_pub ON ${sql.ref(CREDIT)} (byline_id, collection_slug, content_deleted_at, content_status, content_published_at DESC, content_id DESC)`.execute(
 		db,
@@ -80,7 +74,7 @@ async function triggerNames(slug: string) {
 
 /** Content-owned triggers disappear with the table, including drops by older application versions. */
 async function installContentBylineMetadataTriggers(
-	db: Kysely<Database>,
+	db: Kysely<unknown>,
 	slug: string,
 ): Promise<boolean> {
 	const n = await triggerNames(slug);
@@ -154,7 +148,7 @@ END;
 }
 
 /** Shared-table triggers must not depend on the existence of any dynamic content table. */
-async function installGlobalContentBylineMetadataTriggers(db: Kysely<Database>): Promise<void> {
+async function installGlobalContentBylineMetadataTriggers(db: Kysely<unknown>): Promise<void> {
 	if (isPostgres(db)) {
 		await sql`
 			CREATE OR REPLACE FUNCTION emdash_content_byline_metadata_sync() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -211,7 +205,7 @@ async function installGlobalContentBylineMetadataTriggers(db: Kysely<Database>):
 }
 
 /** Refresh all content metadata, then credits, in restartable bounded batches. */
-async function backfillContentBylineMetadata(db: Kysely<Database>, slug: string): Promise<void> {
+async function backfillContentBylineMetadata(db: Kysely<unknown>, slug: string): Promise<void> {
 	validateIdentifier(slug, "collection slug");
 	let after: string | undefined;
 	for (;;) {

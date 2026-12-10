@@ -1623,6 +1623,9 @@ export function buildBylinePivotQuery(
 	const visibleR = sql`r.deleted_at IS NULL AND ${buildStatusCondition(db, status, "r")} ${localeR}`;
 	// SQLite otherwise reorders the join to walk the collection's sort index.
 	const join = isPostgres(db) ? sql`JOIN` : sql`CROSS JOIN`;
+	// SQLite otherwise prefers scanning the collection's credits in content_id
+	// order to avoid the GROUP BY / DISTINCT sort for multiple bylines.
+	const contentId = isPostgres(db) ? sql.ref("cb.content_id") : sql`+cb.content_id`;
 	const { terms, bylines, bylinesExist } = foldedHydrationSelects(db, collection, "r");
 	const booleanFields = foldedBooleanFieldsSelect(db, collection);
 	const limit = buildPivotLimitOffset(db, fetchLimit, offset);
@@ -1653,19 +1656,19 @@ export function buildBylinePivotQuery(
 			: sql``;
 		return sql<Record<string, unknown>>`
 			WITH indexed AS (
-				SELECT cb.content_id AS entry_id, ${sortval} AS sortval
+				SELECT ${contentId} AS entry_id, ${sortval} AS sortval
 				FROM _emdash_content_bylines cb
 				${join} ${sql.ref(tableName)} r ON r.id = cb.content_id
 				WHERE cb.collection_slug = ${collection} AND ${groupsCondition}
 					AND cb.content_deleted_at IS NULL AND cb.content_status = ${status}
 					${localeCb} AND ${visibleR}
 					${cursorCond && !multiGroup ? sql`AND ${cursorCond}` : sql``}
-				${multiGroup ? sql`GROUP BY cb.content_id` : sql``}
+				${multiGroup ? sql`GROUP BY ${contentId}` : sql``}
 				${cursorCond && multiGroup ? sql`HAVING ${cursorCond}` : sql``}
 				ORDER BY sortval ${dir}, cb.content_id ${dir}
 				${candidateLimit}
 			), unstamped AS (
-				SELECT DISTINCT r.id AS entry_id, ${unstampedSort} AS sortval
+				SELECT DISTINCT ${contentId} AS entry_id, ${unstampedSort} AS sortval
 				FROM _emdash_content_bylines cb
 				${join} ${sql.ref(tableName)} r ON r.id = cb.content_id
 				WHERE cb.collection_slug = ${collection} AND ${groupsCondition}
@@ -1689,7 +1692,7 @@ export function buildBylinePivotQuery(
 
 	return sql<Record<string, unknown>>`
 		WITH picked AS (
-			SELECT DISTINCT cb.content_id AS entry_id
+			SELECT DISTINCT ${contentId} AS entry_id
 			FROM _emdash_content_bylines cb
 			${join} ${sql.ref(tableName)} r ON r.id = cb.content_id
 			WHERE cb.collection_slug = ${collection} AND ${groupsCondition}
