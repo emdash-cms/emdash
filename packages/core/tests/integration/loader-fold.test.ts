@@ -25,6 +25,7 @@ import {
 } from "../../src/loader.js";
 import { runWithContext } from "../../src/request-context.js";
 import { BylineSchemaRegistry } from "../../src/schema/byline-registry.js";
+import { SchemaRegistry } from "../../src/schema/registry.js";
 import {
 	type DialectTestContext,
 	describeEachDialect,
@@ -339,6 +340,89 @@ describeEachDialect("loader hydration fold", (dialect) => {
 		} finally {
 			setI18nConfig(null);
 		}
+	});
+
+	it("pages a filtered custom-field order without losing the id tiebreaker", async () => {
+		// eslint-disable-next-line typescript/no-explicit-any -- schema type vs Database type
+		const db = ctx.db as any;
+		const content = new ContentRepository(db);
+		await new SchemaRegistry(ctx.db).createField("post", {
+			slug: "entry_id",
+			label: "Entry ID",
+			type: "string",
+		});
+
+		const entries = [
+			["t1", "c"],
+			["t2", "a"],
+			["t3", "b"],
+			["t4", "a"],
+			["t5", "d"],
+		] as const;
+		for (const [id, entryId] of entries) {
+			await content.create({
+				id,
+				type: "post",
+				slug: id,
+				data: { title: "Match", entry_id: entryId },
+				status: "published",
+				locale: "en",
+			});
+		}
+		await content.create({
+			id: "draft",
+			type: "post",
+			slug: "draft",
+			data: { title: "Match", entry_id: "aa" },
+			locale: "en",
+		});
+		await content.create({
+			id: "fr",
+			type: "post",
+			slug: "fr",
+			data: { title: "Match", entry_id: "aa" },
+			status: "published",
+			locale: "fr",
+		});
+
+		const loader = emdashLoader();
+		const load = (options: Record<string, unknown>) =>
+			runWithContext({ editMode: false, db: ctx.db }, () =>
+				loader.loadCollection!({
+					filter: {
+						type: "post",
+						where: { title: "Match" },
+						locale: "en",
+						orderBy: { entry_id: "asc" },
+						...options,
+					},
+				}),
+			);
+		const ids = (result: { entries: Array<{ id: string }> }) =>
+			result.entries.map((entry) => entry.id);
+
+		const page1 = await load({ limit: 2 });
+		expect(ids(page1)).toEqual(["t2", "t4"]);
+		expect(page1.nextCursor).toEqual(expect.any(String));
+		expect(
+			page1.entries.every((entry) => read<FoldedTerm[]>(entry.data, FOLDED_TERMS).length === 0),
+		).toBe(true);
+
+		const page2 = await load({ limit: 2, cursor: page1.nextCursor });
+		expect(ids(page2)).toEqual(["t3", "t1"]);
+		expect(page2.nextCursor).toEqual(expect.any(String));
+
+		const finalPage = await load({ limit: 2, cursor: page2.nextCursor });
+		expect(ids(finalPage)).toEqual(["t5"]);
+		expect(finalPage.nextCursor).toBeUndefined();
+
+		const offsetPage = await load({ limit: 2, offset: 2 });
+		expect(ids(offsetPage)).toEqual(["t3", "t1"]);
+		expect(offsetPage.nextCursor).toEqual(expect.any(String));
+
+		const bareOffset = await load({ offset: 2 });
+		expect(ids(bareOffset)).toEqual(["t3", "t1", "t5"]);
+		expect(bareOffset.nextCursor).toBeUndefined();
 	});
 
 	it("returns empty folded arrays for content with no bylines/terms", async () => {

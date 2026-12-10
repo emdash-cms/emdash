@@ -1990,9 +1990,9 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 					// column (no equality operator), so the join approach throws
 					// there. EXISTS matches "credited/tagged at least once"
 					// without duplicating rows, needs no DISTINCT, and works on
-					// both SQLite and Postgres. The base query stays a single-
-					// table `SELECT *`, so all field/status/locale/cursor/order
-					// conditions reference unprefixed columns as before.
+					// both SQLite and Postgres. The candidate query stays single-
+					// table, so all field/status/locale/cursor/order conditions
+					// reference unprefixed columns as before.
 					const orderByClause = buildOrderByClause(orderBy);
 					// A caller naming its entries by id wants a primary-key seek,
 					// but SQLite's ANALYZE averages `deleted_at` over its distinct
@@ -2076,17 +2076,27 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 							? sql`OFFSET ${offset}`
 							: sql`LIMIT -1 OFFSET ${offset}`;
 					}
+					// Keep hydration outside the limited candidate query: SQLite can
+					// otherwise evaluate correlated folds before a temp sort discards rows.
+					const hydratedOrderByClause = buildOrderByClause(orderBy, tableName);
+					// Drive from the bounded page even when statistics favour a content scan.
+					const pickedJoin = isPostgres(db) ? sql`JOIN` : sql`CROSS JOIN`;
 					result = await sql<Record<string, unknown>>`
-						SELECT *, ${termsSelect}, ${bylinesSelect}, ${bylinesExistSelect}, ${booleanFieldsSelect} FROM ${sql.ref(tableName)}
-						WHERE ${pin}deleted_at IS NULL
-						AND ${statusCondition}
-						${localeFilter}
-						${cursorCond}
-						${taxonomyCond}
-						${bylineCond}
-						${fieldCondsSQL ? sql`AND ${fieldCondsSQL}` : sql``}
-						${orderByClause}
-						${limitOffsetClause}
+						WITH picked AS (
+							SELECT id FROM ${sql.ref(tableName)}
+							WHERE ${pin}deleted_at IS NULL
+							AND ${statusCondition}
+							${localeFilter}
+							${cursorCond}
+							${taxonomyCond}
+							${bylineCond}
+							${fieldCondsSQL ? sql`AND ${fieldCondsSQL}` : sql``}
+							${orderByClause}
+							${limitOffsetClause}
+						)
+						SELECT ${sql.ref(tableName)}.*, ${termsSelect}, ${bylinesSelect}, ${bylinesExistSelect}, ${booleanFieldsSelect}
+						FROM picked ${pickedJoin} ${sql.ref(tableName)} ON ${sql.ref(tableName)}.id = picked.id
+						${hydratedOrderByClause}
 					`.execute(db);
 				}
 
