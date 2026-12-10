@@ -3541,11 +3541,11 @@ msgstr "Очистити форматування"
 msgid "Clear search"
 msgstr "Очистити пошук"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "Очистити збережене значення"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "Очистити збережене значення поля {fieldKey}"
 
@@ -4708,7 +4708,7 @@ msgstr "Поточна клітинка"
 msgid "Current version"
 msgstr "Поточна версія"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "Значення задано — введіть нове, щоб замінити"
 
@@ -9510,7 +9510,7 @@ msgstr "Завантаження меню..."
 msgid "Loading menus..."
 msgstr "Завантаження меню..."
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:380
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:435
 msgid "Loading plugin panel"
 msgstr "Завантаження панелі плагіна"
 
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "Ще не збережено"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Не вказано"
@@ -11786,8 +11786,8 @@ msgstr "Плагін не знайдено. Можливо, видавця аб�
 msgid "Plugin pages"
 msgstr "Сторінки плагіна"
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:256
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:393
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:281
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:452
 #: packages/admin/src/lib/content-editor-panels.tsx:310
 msgid "Plugin panel unavailable."
 msgstr "Панель плагіна недоступна."
@@ -13062,7 +13062,7 @@ msgstr "Виведено з ужитку"
 #: packages/admin/src/components/MediaPickerModal.tsx:1399
 #: packages/admin/src/components/MediaPickerModal.tsx:1462
 #: packages/admin/src/components/PluginFieldErrorBoundary.tsx:44
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:401
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:460
 #: packages/admin/src/components/Sections.tsx:352
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:123
@@ -17621,7 +17621,7 @@ msgstr "Ширина"
 msgid "Widths"
 msgstr "Ширина стовпців"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "Буде очищено під час збереження"
 

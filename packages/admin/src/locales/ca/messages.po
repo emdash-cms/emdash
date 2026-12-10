@@ -3541,11 +3541,11 @@ msgstr ""
 msgid "Clear search"
 msgstr "Neteja la cerca"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "Esborra el valor emmagatzemat"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "Esborra el valor emmagatzemat de {fieldKey}"
 
@@ -4708,7 +4708,7 @@ msgstr "Cel·la actual"
 msgid "Current version"
 msgstr ""
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "Ja definit — introdueix un valor nou per substituir-lo"
 
@@ -9510,7 +9510,7 @@ msgstr "S'està carregant el menú..."
 msgid "Loading menus..."
 msgstr "S'estan carregant els menús..."
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:380
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:435
 msgid "Loading plugin panel"
 msgstr "S'està carregant el tauler del connector"
 
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "No definit"
@@ -11786,8 +11786,8 @@ msgstr "No s'ha trobat el connector. L'editor o el slug poden ser incorrectes."
 msgid "Plugin pages"
 msgstr "Pàgines del connector"
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:256
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:393
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:281
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:452
 #: packages/admin/src/lib/content-editor-panels.tsx:310
 msgid "Plugin panel unavailable."
 msgstr "Tauler del connector no disponible."
@@ -13062,7 +13062,7 @@ msgstr "Retirat"
 #: packages/admin/src/components/MediaPickerModal.tsx:1399
 #: packages/admin/src/components/MediaPickerModal.tsx:1462
 #: packages/admin/src/components/PluginFieldErrorBoundary.tsx:44
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:401
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:460
 #: packages/admin/src/components/Sections.tsx:352
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:123
@@ -17621,7 +17621,7 @@ msgstr "Amplada"
 msgid "Widths"
 msgstr "Amplades"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "S'esborrarà en desar"
 

@@ -3541,11 +3541,11 @@ msgstr "清除格式"
 msgid "Clear search"
 msgstr "清除搜索"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "清除已存储的值"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "清除 {fieldKey} 已存储的值"
 
@@ -4708,7 +4708,7 @@ msgstr "当前单元格"
 msgid "Current version"
 msgstr "当前版本"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "当前已设置 — 输入新值以替换"
 
@@ -9510,7 +9510,7 @@ msgstr "正在加载菜单……"
 msgid "Loading menus..."
 msgstr "正在加载菜单……"
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:380
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:435
 msgid "Loading plugin panel"
 msgstr "正在加载插件面板"
 
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "尚未保存"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "未设置"
@@ -11786,8 +11786,8 @@ msgstr "未找到插件。发布者或标识符可能有误。"
 msgid "Plugin pages"
 msgstr "插件页面"
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:256
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:393
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:281
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:452
 #: packages/admin/src/lib/content-editor-panels.tsx:310
 msgid "Plugin panel unavailable."
 msgstr "插件面板不可用。"
@@ -13062,7 +13062,7 @@ msgstr "已退役"
 #: packages/admin/src/components/MediaPickerModal.tsx:1399
 #: packages/admin/src/components/MediaPickerModal.tsx:1462
 #: packages/admin/src/components/PluginFieldErrorBoundary.tsx:44
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:401
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:460
 #: packages/admin/src/components/Sections.tsx:352
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:123
@@ -17621,7 +17621,7 @@ msgstr "宽度"
 msgid "Widths"
 msgstr "宽度"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "将在保存时清除"
 

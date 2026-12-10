@@ -3541,11 +3541,11 @@ msgstr "फ़ॉर्मेटिंग साफ़ करें"
 msgid "Clear search"
 msgstr "स्पष्ट खोज"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "संग्रहित मूल्य साफ़ करें"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "{fieldKey} के लिए संग्रहीत मान साफ़ करें"
 
@@ -4708,7 +4708,7 @@ msgstr "वर्तमान सेल"
 msgid "Current version"
 msgstr "मौजूदा वर्शन"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "वर्तमान में सेट - प्रतिस्थापित करने के लिए एक नया मान दर्ज करें"
 
@@ -9510,7 +9510,7 @@ msgstr "मेनू लोड हो रहा है..."
 msgid "Loading menus..."
 msgstr "मेनू लोड हो रहा है..."
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:380
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:435
 msgid "Loading plugin panel"
 msgstr "प्लगइन पैनल लोड हो रहा है"
 
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "अभी तक सहेजा नहीं गया"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "सेट नहीं"
@@ -11786,8 +11786,8 @@ msgstr "प्लगइन नहीं मिला। प्रकाशक �
 msgid "Plugin pages"
 msgstr "प्लगइन पेज"
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:256
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:393
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:281
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:452
 #: packages/admin/src/lib/content-editor-panels.tsx:310
 msgid "Plugin panel unavailable."
 msgstr "प्लगइन पैनल उपलब्ध नहीं है।"
@@ -13062,7 +13062,7 @@ msgstr "सेवानिवृत्त"
 #: packages/admin/src/components/MediaPickerModal.tsx:1399
 #: packages/admin/src/components/MediaPickerModal.tsx:1462
 #: packages/admin/src/components/PluginFieldErrorBoundary.tsx:44
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:401
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:460
 #: packages/admin/src/components/Sections.tsx:352
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:123
@@ -17621,7 +17621,7 @@ msgstr "चौड़ाई"
 msgid "Widths"
 msgstr "चौड़ाई"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "सेव करने पर साफ़ हो जाएगा"
 

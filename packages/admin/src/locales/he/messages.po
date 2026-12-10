@@ -3542,11 +3542,11 @@ msgstr ""
 msgid "Clear search"
 msgstr "ניקוי חיפוש"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "ניקוי ערך שמור"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "ניקוי ערך שמור עבור {fieldKey}"
 
@@ -4709,7 +4709,7 @@ msgstr "תא נוכחי"
 msgid "Current version"
 msgstr ""
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "מוגדר כעת — הזינו ערך חדש להחלפה"
 
@@ -9511,7 +9511,7 @@ msgstr "מתבצעת טעינת תפריט..."
 msgid "Loading menus..."
 msgstr "מתבצעת טעינת תפריטים..."
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:380
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:435
 msgid "Loading plugin panel"
 msgstr "מתבצעת טעינת חלונית תוסף"
 
@@ -11040,7 +11040,7 @@ msgid "Not saved yet"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "לא הוגדר"
@@ -11787,8 +11787,8 @@ msgstr "התוסף לא נמצא. ייתכן שהמפרסם או ה-slug אינ�
 msgid "Plugin pages"
 msgstr "עמודי תוסף"
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:256
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:393
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:281
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:452
 #: packages/admin/src/lib/content-editor-panels.tsx:310
 msgid "Plugin panel unavailable."
 msgstr "חלונית התוסף אינה זמינה."
@@ -13063,7 +13063,7 @@ msgstr "הוצא משימוש"
 #: packages/admin/src/components/MediaPickerModal.tsx:1399
 #: packages/admin/src/components/MediaPickerModal.tsx:1462
 #: packages/admin/src/components/PluginFieldErrorBoundary.tsx:44
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:401
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:460
 #: packages/admin/src/components/Sections.tsx:352
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:123
@@ -17622,7 +17622,7 @@ msgstr "רוחב"
 msgid "Widths"
 msgstr "רוחבים"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "יימחק בעת השמירה"
 

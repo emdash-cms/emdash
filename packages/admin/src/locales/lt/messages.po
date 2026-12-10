@@ -3541,11 +3541,11 @@ msgstr "Pašalinti formatavimą"
 msgid "Clear search"
 msgstr "Išvalyti paiešką"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "Išvalyti išsaugotą reikšmę"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "Išvalyti išsaugotą lauko „{fieldKey}“ reikšmę"
 
@@ -4708,7 +4708,7 @@ msgstr "Dabartinis langelis"
 msgid "Current version"
 msgstr "Dabartinė versija"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "Reikšmė jau nustatyta. Norėdami ją pakeisti, įveskite naują"
 
@@ -9510,7 +9510,7 @@ msgstr "Įkeliamas meniu..."
 msgid "Loading menus..."
 msgstr "Įkeliami meniu..."
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:380
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:435
 msgid "Loading plugin panel"
 msgstr "Įkeliamas įskiepio skydelis"
 
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "Dar neišsaugota"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Nenustatyta"
@@ -11786,8 +11786,8 @@ msgstr "Įskiepis nerastas. Patikrinkite leidėją ir identifikatorių."
 msgid "Plugin pages"
 msgstr "Įskiepio puslapiai"
 
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:256
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:393
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:281
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:452
 #: packages/admin/src/lib/content-editor-panels.tsx:310
 msgid "Plugin panel unavailable."
 msgstr "Įskiepio skydelis nepasiekiamas."
@@ -13062,7 +13062,7 @@ msgstr "Nebenaudojama"
 #: packages/admin/src/components/MediaPickerModal.tsx:1399
 #: packages/admin/src/components/MediaPickerModal.tsx:1462
 #: packages/admin/src/components/PluginFieldErrorBoundary.tsx:44
-#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:401
+#: packages/admin/src/components/SandboxedContentEditorPanel.tsx:460
 #: packages/admin/src/components/Sections.tsx:352
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:92
 #: packages/admin/src/components/ThemeMarketplaceBrowse.tsx:123
@@ -17621,7 +17621,7 @@ msgstr "Plotis"
 msgid "Widths"
 msgstr "Pločiai"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "Bus išvalyta išsaugant"
 
