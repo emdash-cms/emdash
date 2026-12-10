@@ -255,7 +255,7 @@ export async function handleSitemapData(
 				// Drive sibling lookups from the page's groups. SQLite preserves CROSS JOIN
 				// order, avoiding a scan of all published rows when statistics are absent.
 				const groups = sql`(SELECT DISTINCT translation_group FROM page
-					WHERE translation_group IS NOT NULL) groups CROSS JOIN`;
+					WHERE translation_group IS NOT NULL) page_groups CROSS JOIN`;
 				const siblings =
 					options.includeTranslations === false
 						? sql``
@@ -263,7 +263,7 @@ export async function handleSitemapData(
 					UNION ALL
 					SELECT ${columns}, 0 AS on_page
 					${indexableRows(col.slug, groups)}
-					AND c.translation_group = groups.translation_group
+					AND c.translation_group = page_groups.translation_group
 					AND c.id NOT IN (SELECT id FROM page)
 				`;
 				const rows = await sql<{
