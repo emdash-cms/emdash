@@ -2076,28 +2076,37 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 							? sql`OFFSET ${offset}`
 							: sql`LIMIT -1 OFFSET ${offset}`;
 					}
-					// Keep hydration outside the limited candidate query: SQLite can
-					// otherwise evaluate correlated folds before a temp sort discards rows.
-					const hydratedOrderByClause = buildOrderByClause(orderBy, tableName);
-					// Drive from the bounded page even when statistics favour a content scan.
-					const pickedJoin = isPostgres(db) ? sql`JOIN` : sql`CROSS JOIN`;
-					result = await sql<Record<string, unknown>>`
-						WITH picked AS (
-							SELECT id FROM ${sql.ref(tableName)}
-							WHERE ${pin}deleted_at IS NULL
-							AND ${statusCondition}
-							${localeFilter}
-							${cursorCond}
-							${taxonomyCond}
-							${bylineCond}
-							${fieldCondsSQL ? sql`AND ${fieldCondsSQL}` : sql``}
-							${orderByClause}
-							${limitOffsetClause}
-						)
-						SELECT ${sql.ref(tableName)}.*, ${termsSelect}, ${bylinesSelect}, ${bylinesExistSelect}, ${booleanFieldsSelect}
-						FROM picked ${pickedJoin} ${sql.ref(tableName)} ON ${sql.ref(tableName)}.id = picked.id
-						${hydratedOrderByClause}
-					`.execute(db);
+					const pageFirst = fetchLimit != null || offset != null;
+					const selection = pageFirst
+						? sql`id`
+						: sql`*, ${termsSelect}, ${bylinesSelect}, ${bylinesExistSelect}, ${booleanFieldsSelect}`;
+					const listQuery = sql<Record<string, unknown>>`
+						SELECT ${selection} FROM ${sql.ref(tableName)}
+						WHERE ${pin}deleted_at IS NULL
+						AND ${statusCondition}
+						${localeFilter}
+						${cursorCond}
+						${taxonomyCond}
+						${bylineCond}
+						${fieldCondsSQL ? sql`AND ${fieldCondsSQL}` : sql``}
+						${orderByClause}
+						${limitOffsetClause}
+					`;
+					if (pageFirst) {
+						// Keep hydration outside the limited candidate query: SQLite can
+						// otherwise evaluate correlated folds before a temp sort discards rows.
+						const hydratedOrderByClause = buildOrderByClause(orderBy, tableName);
+						// Drive from the bounded page even when statistics favour a content scan.
+						const pickedJoin = isPostgres(db) ? sql`JOIN` : sql`CROSS JOIN`;
+						result = await sql<Record<string, unknown>>`
+							WITH picked AS (${listQuery})
+							SELECT ${sql.ref(tableName)}.*, ${termsSelect}, ${bylinesSelect}, ${bylinesExistSelect}, ${booleanFieldsSelect}
+							FROM picked ${pickedJoin} ${sql.ref(tableName)} ON ${sql.ref(tableName)}.id = picked.id
+							${hydratedOrderByClause}
+						`.execute(db);
+					} else {
+						result = await listQuery.execute(db);
+					}
 				}
 
 				// Detect whether there are more results (over-fetched by 1)

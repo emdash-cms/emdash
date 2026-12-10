@@ -30,11 +30,18 @@ interface FoldCounts {
 	credit: number;
 }
 
+interface CapturedQuery {
+	sql: string;
+	parameters: readonly unknown[];
+}
+
 const counts: FoldCounts = { term: 0, credit: 0 };
 let sqlite: DatabaseSync;
 let db: Kysely<DatabaseSchema>;
+let captured: CapturedQuery[];
 
 beforeEach(async () => {
+	captured = [];
 	sqlite = new DatabaseSync(":memory:");
 	// Count one assignment per post for each hydration invocation; keep json_object built in.
 	sqlite.aggregate("json_group_array", {
@@ -64,6 +71,11 @@ beforeEach(async () => {
 				},
 			},
 		}),
+		log(event) {
+			if (event.level === "query") {
+				captured.push({ sql: event.query.sql, parameters: event.query.parameters });
+			}
+		},
 	});
 
 	await runMigrations(db);
@@ -123,6 +135,18 @@ type PageCase = {
 	where?: CollectionFilter["where"];
 };
 
+function unboundedListQueryPlan(): string {
+	const query = captured.find(
+		(candidate) =>
+			/from "ec_post"/i.test(candidate.sql) && candidate.sql.includes('AS "_emdash_terms"'),
+	);
+	expect(query, "expected the loader to emit the unbounded hydrated list query").toBeDefined();
+	const rows = sqlite.prepare(`EXPLAIN QUERY PLAN ${query!.sql}`).all(...query!.parameters) as {
+		detail: string;
+	}[];
+	return rows.map((row) => row.detail).join("\n");
+}
+
 const cases: PageCase[] = [
 	{ name: "ascending", orderBy: { title: "asc" }, limit: PAGE_SIZE, offset: 0 },
 	{ name: "descending", orderBy: { title: "desc" }, limit: PAGE_SIZE, offset: 0 },
@@ -144,6 +168,7 @@ describe.each(cases)("$name", ({ name, orderBy, limit, offset, where }) => {
 	it("hydrates only rows needed by the page", async () => {
 		counts.term = 0;
 		counts.credit = 0;
+		captured = [];
 		const result = await runWithContext({ editMode: false, db }, () =>
 			emdashLoader().loadCollection!({
 				filter: {
@@ -158,6 +183,11 @@ describe.each(cases)("$name", ({ name, orderBy, limit, offset, where }) => {
 
 		if ("error" in result) throw result.error;
 		const entries = result.entries;
+		if (name === "unbounded") {
+			const plan = unboundedListQueryPlan();
+			expect(plan.match(/(?:SCAN|SEARCH) ec_post/g)).toHaveLength(1);
+			expect(plan.match(/USE TEMP B-TREE FOR ORDER BY/g) ?? []).toHaveLength(1);
+		}
 		const available = where ? 0 : Math.max(0, ROWS - (offset ?? 0));
 		const expectedCount = limit === undefined ? available : Math.min(limit + 1, available);
 		const expectedEntries = limit === undefined ? available : Math.min(limit, available);
