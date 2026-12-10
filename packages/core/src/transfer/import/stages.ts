@@ -224,10 +224,16 @@ async function importCollection(
 	const deletions = new MediaUsageCollectionDeletionRepository(context.db);
 	let deletion = await deletions.findBySlug(record.slug);
 	const hadDeletion = deletion !== null;
+	let firstDeletion = true;
 	while (deletion) {
-		if (!context.budget.canStart({ queries: COLLECTION_DELETION_STATEMENTS })) {
+		// The collection unit is already admitted; slow setup must not starve its first cleanup.
+		const canDelete = firstDeletion
+			? context.budget.remaining().queries >= COLLECTION_DELETION_STATEMENTS
+			: context.budget.canStart({ queries: COLLECTION_DELETION_STATEMENTS });
+		if (!canDelete) {
 			throw new ImportCollectionDeletionSignal(false);
 		}
+		firstDeletion = false;
 		context.budget.start();
 		const operation = await context.ops.require(context.operationId);
 		if (operation.cancelRequestedAt !== null) throw new ImportCancelledSignal();

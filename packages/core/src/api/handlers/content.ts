@@ -7,6 +7,7 @@ import { sql } from "kysely";
 
 import { after } from "../../after.js";
 import type { ContentFieldFilters } from "../../content-list-query.js";
+import { readStagedSlug } from "../../content/staged-slug.js";
 import { isSqlite } from "../../database/dialect-helpers.js";
 import { BylineRepository } from "../../database/repositories/byline.js";
 import type { ContentBylineInput } from "../../database/repositories/byline.js";
@@ -121,11 +122,6 @@ function throwIfReferenceLimitRefused(rejected: string[], farSide: "parent" | "c
 	);
 }
 
-/** The slug a draft revision stages, when it stages one. */
-function readStagedSlug(data: Record<string, unknown> | undefined): string | null {
-	return typeof data?._slug === "string" ? data._slug : null;
-}
-
 /**
  * Make every refusal `publish()` decides before it writes, ahead of it.
  *
@@ -145,7 +141,7 @@ async function assertPublishWillNotBeRefused(
 	id: string,
 	existing: ContentItem,
 	options: {
-		stagedSlug: string | null;
+		stagedSlug: string | null | undefined;
 		requireSlug: boolean;
 		requireDue?: boolean;
 		expectedScheduledAt?: string;
@@ -169,7 +165,7 @@ async function assertPublishWillNotBeRefused(
 		throw new ScheduledNotDueError();
 	}
 
-	const intendedSlug = options.stagedSlug ?? existing.slug;
+	const intendedSlug = options.stagedSlug !== undefined ? options.stagedSlug : existing.slug;
 	if (options.requireSlug && !intendedSlug?.trim()) {
 		throw new EmDashValidationError("Cannot publish routable content without a slug");
 	}
@@ -177,7 +173,7 @@ async function assertPublishWillNotBeRefused(
 	// Only a publish that moves the slug can collide, so this costs a read on
 	// that path alone.
 	if (
-		options.stagedSlug !== null &&
+		typeof options.stagedSlug === "string" &&
 		options.stagedSlug !== existing.slug &&
 		existing.locale !== null
 	) {
