@@ -394,9 +394,13 @@ describe("EmDashRuntime sandboxed plugin host wiring", () => {
 			downloadStarted = resolve;
 		});
 		const originalDownload = storage.download.bind(storage);
+		let gateFirstDownload = true;
 		vi.spyOn(storage, "download").mockImplementation(async (key) => {
 			downloadStarted();
-			await downloadGate;
+			if (gateFirstDownload) {
+				gateFirstDownload = false;
+				await downloadGate;
+			}
 			return originalDownload(key);
 		});
 		const now = Date.now();
@@ -405,7 +409,7 @@ describe("EmDashRuntime sandboxed plugin host wiring", () => {
 			const sync = runtime.syncRegistryPlugins();
 			void sync.catch(() => undefined);
 			await downloadStartedPromise;
-			dateNow.mockReturnValue(now + 5_001);
+			dateNow.mockReturnValue(now + 1);
 			let refreshed = false;
 			const refresh = runtime.ensurePluginStateFresh().then(() => {
 				refreshed = true;
@@ -417,6 +421,9 @@ describe("EmDashRuntime sandboxed plugin host wiring", () => {
 			await states.delete(pluginId);
 			dateNow.mockReturnValue(now + 30_001);
 			await refresh;
+			// The waiting refresh read its marker before the uninstall; the next
+			// dispatch checks the newer generation before the old owner resumes.
+			await runtime.ensurePluginStateFresh();
 			expect(
 				(
 					await runtime.handlePluginApiRoute(
@@ -439,7 +446,7 @@ describe("EmDashRuntime sandboxed plugin host wiring", () => {
 			).toHaveLength(0);
 
 			releaseDownload();
-			await expect(sync).rejects.toThrow();
+			await expect(sync).resolves.toBeUndefined();
 			await expect(runtime.syncRegistryPlugins()).resolves.toBeUndefined();
 			expect(
 				(
@@ -461,7 +468,7 @@ describe("EmDashRuntime sandboxed plugin host wiring", () => {
 					createdAt: new Date().toISOString(),
 				}),
 			).toHaveLength(0);
-			expect(loadedSandboxVersions).toEqual(["1.0.0"]);
+			expect(loadedSandboxVersions).toEqual(["1.0.0", "2.0.0"]);
 		} finally {
 			releaseDownload();
 			dateNow.mockRestore();
@@ -517,7 +524,7 @@ describe("EmDashRuntime sandboxed plugin host wiring", () => {
 							registryPublisherDid: "did:plc:test",
 							registrySlug: id,
 						};
-			const advanceRefresh = async () => {
+			const refreshAfterRetryDelay = async () => {
 				dateNow.mockReturnValue(dateNow() + 5_001);
 				await runtime!.ensurePluginStateFresh();
 			};
@@ -532,7 +539,7 @@ describe("EmDashRuntime sandboxed plugin host wiring", () => {
 				await states.upsert("a-broken", "1.0.0", "active", stateOptions("a-broken"));
 				await states.upsert("z-valid", "1.0.0", "active", stateOptions("z-valid"));
 				putBundle("z-valid");
-				await advanceRefresh();
+				await refreshAfterRetryDelay();
 
 				expect((await route("a-broken")).success).toBe(false);
 				expect((await route("z-valid")).success).toBe(true);
@@ -548,7 +555,7 @@ describe("EmDashRuntime sandboxed plugin host wiring", () => {
 				).toHaveLength(1);
 
 				putBundle("a-broken");
-				await advanceRefresh();
+				await refreshAfterRetryDelay();
 				expect((await route("a-broken")).success).toBe(true);
 				expect((await route("z-valid")).success).toBe(true);
 				expect(
@@ -608,7 +615,7 @@ describe("EmDashRuntime sandboxed plugin host wiring", () => {
 				storage.putText(`marketplace/${id}/1.0.0/backend.js`, backendCode);
 			};
 			const validBackend = `export default { routes: { ping: { public: true, handler: async () => ({ ok: true }) } }, hooks: { "media:afterUpload": async () => ({ ok: true }) } };`;
-			const advanceRefresh = async () => {
+			const retryAfterBackoff = async () => {
 				dateNow.mockReturnValue(dateNow() + 5_001);
 				await runtime!.ensurePluginStateFresh();
 			};
@@ -630,7 +637,7 @@ describe("EmDashRuntime sandboxed plugin host wiring", () => {
 				});
 				putBundle("z-valid", validBackend);
 				if (failure === "invalid") putBundle("a-broken", "export default 1;");
-				await advanceRefresh();
+				await retryAfterBackoff();
 
 				expect((await route("a-broken")).success).toBe(false);
 				expect((await route("z-valid")).success).toBe(true);
@@ -646,7 +653,11 @@ describe("EmDashRuntime sandboxed plugin host wiring", () => {
 				).toHaveLength(1);
 
 				putBundle("a-broken", validBackend);
-				await advanceRefresh();
+				await states.upsert("a-broken", "1.0.0", "active", {
+					source: "marketplace",
+					marketplaceVersion: "1.0.0",
+				});
+				await retryAfterBackoff();
 				expect((await route("a-broken")).success).toBe(true);
 				expect((await route("z-valid")).success).toBe(true);
 				expect(
@@ -695,12 +706,6 @@ describe("EmDashRuntime sandboxed plugin host wiring", () => {
 			);
 			runtime = await EmDashRuntime.create(deps);
 			const states = new PluginStateRepository(runtime.db);
-			const now = Date.now();
-			const dateNow = vi.spyOn(Date, "now").mockReturnValue(now);
-			const advanceRefresh = async () => {
-				dateNow.mockReturnValue(dateNow() + 5_001);
-				await runtime!.ensurePluginStateFresh();
-			};
 			const manifest = (version: string) => ({
 				id: pluginId,
 				version,
@@ -734,52 +739,48 @@ describe("EmDashRuntime sandboxed plugin host wiring", () => {
 					url: "/image.png",
 					createdAt: new Date().toISOString(),
 				});
-			try {
-				putBundle("1.0.0");
-				await states.upsert(pluginId, "1.0.0", "active", {
-					source,
-					...(source === "marketplace"
-						? { marketplaceVersion: "1.0.0" }
-						: { registryPublisherDid: "did:plc:test", registrySlug: pluginId }),
-				});
-				await advanceRefresh();
-				expect((await route()).success).toBe(true);
-				expect(await hook()).toHaveLength(1);
-				expect(loadedSandboxVersions).toEqual(["1.0.0"]);
+			putBundle("1.0.0");
+			await states.upsert(pluginId, "1.0.0", "active", {
+				source,
+				...(source === "marketplace"
+					? { marketplaceVersion: "1.0.0" }
+					: { registryPublisherDid: "did:plc:test", registrySlug: pluginId }),
+			});
+			await runtime.ensurePluginStateFresh();
+			expect((await route()).success).toBe(true);
+			expect(await hook()).toHaveLength(1);
+			expect(loadedSandboxVersions).toEqual(["1.0.0"]);
 
-				putBundle("2.0.0");
-				await states.upsert(pluginId, "2.0.0", "active", {
-					source,
-					...(source === "marketplace"
-						? { marketplaceVersion: "2.0.0" }
-						: { registryPublisherDid: "did:plc:test", registrySlug: pluginId }),
-				});
-				await advanceRefresh();
-				expect(loadedSandboxVersions).toEqual(["1.0.0", "2.0.0"]);
-				expect((await route()).success).toBe(true);
+			putBundle("2.0.0");
+			await states.upsert(pluginId, "2.0.0", "active", {
+				source,
+				...(source === "marketplace"
+					? { marketplaceVersion: "2.0.0" }
+					: { registryPublisherDid: "did:plc:test", registrySlug: pluginId }),
+			});
+			await runtime.ensurePluginStateFresh();
+			expect(loadedSandboxVersions).toEqual(["1.0.0", "2.0.0"]);
+			expect((await route()).success).toBe(true);
 
-				await states.upsert(pluginId, "2.0.0", "inactive", { source });
-				await advanceRefresh();
-				expect((await route()).success).toBe(false);
-				expect(await hook()).toHaveLength(0);
+			await states.upsert(pluginId, "2.0.0", "inactive", { source });
+			await runtime.ensurePluginStateFresh();
+			expect((await route()).success).toBe(false);
+			expect(await hook()).toHaveLength(0);
 
-				await states.upsert(pluginId, "2.0.0", "active", {
-					source,
-					...(source === "marketplace"
-						? { marketplaceVersion: "2.0.0" }
-						: { registryPublisherDid: "did:plc:test", registrySlug: pluginId }),
-				});
-				await advanceRefresh();
-				expect((await route()).success).toBe(true);
-				expect(await hook()).toHaveLength(1);
+			await states.upsert(pluginId, "2.0.0", "active", {
+				source,
+				...(source === "marketplace"
+					? { marketplaceVersion: "2.0.0" }
+					: { registryPublisherDid: "did:plc:test", registrySlug: pluginId }),
+			});
+			await runtime.ensurePluginStateFresh();
+			expect((await route()).success).toBe(true);
+			expect(await hook()).toHaveLength(1);
 
-				await states.delete(pluginId);
-				await advanceRefresh();
-				expect((await route()).success).toBe(false);
-				expect(await hook()).toHaveLength(0);
-			} finally {
-				dateNow.mockRestore();
-			}
+			await states.delete(pluginId);
+			await runtime.ensurePluginStateFresh();
+			expect((await route()).success).toBe(false);
+			expect(await hook()).toHaveLength(0);
 		},
 	);
 
@@ -871,7 +872,7 @@ describe("EmDashRuntime sandboxed plugin host wiring", () => {
 			const failedRefreshDownloads = downloads.mock.calls.length;
 
 			await runtime.ensurePluginStateFresh();
-			expect(stateQueries.mock.calls.length).toBe(failedRefreshQueries);
+			expect(stateQueries.mock.calls.length).toBe(failedRefreshQueries + 1);
 			expect(downloads.mock.calls.length).toBe(failedRefreshDownloads);
 
 			putBundle("marketplace", marketplaceId);
@@ -890,31 +891,23 @@ describe("EmDashRuntime sandboxed plugin host wiring", () => {
 			createDeps(async (name) => calls.push(name), {}, "external-config-plugin"),
 		);
 		const states = new PluginStateRepository(runtime.db);
-		const now = Date.now();
-		const dateNow = vi.spyOn(Date, "now").mockReturnValue(now);
-		try {
-			await states.upsert("external-config-plugin", "1.0.0", "inactive");
-			dateNow.mockReturnValue(now + 5_001);
-			await runtime.ensurePluginStateFresh();
-			expect(sandboxActive).toBe(false);
-			await runtime.hooks.runMediaAfterUpload({
-				id: "media-1",
-				filename: "image.png",
-				mimeType: "image/png",
-				size: 1,
-				url: "/image.png",
-				createdAt: new Date().toISOString(),
-			});
-			expect(calls).toEqual(["plugin:activate"]);
+		await states.upsert("external-config-plugin", "1.0.0", "inactive");
+		await runtime.ensurePluginStateFresh();
+		expect(sandboxActive).toBe(false);
+		await runtime.hooks.runMediaAfterUpload({
+			id: "media-1",
+			filename: "image.png",
+			mimeType: "image/png",
+			size: 1,
+			url: "/image.png",
+			createdAt: new Date().toISOString(),
+		});
+		expect(calls).toEqual(["plugin:activate"]);
 
-			await states.upsert("external-config-plugin", "1.0.0", "active");
-			dateNow.mockReturnValue(now + 10_002);
-			await runtime.ensurePluginStateFresh();
-			expect(sandboxActive).toBe(true);
-			expect(runtime.hooks.getHookCount("media:afterUpload")).toBeGreaterThan(0);
-		} finally {
-			dateNow.mockRestore();
-		}
+		await states.upsert("external-config-plugin", "1.0.0", "active");
+		await runtime.ensurePluginStateFresh();
+		expect(sandboxActive).toBe(true);
+		expect(runtime.hooks.getHookCount("media:afterUpload")).toBeGreaterThan(0);
 	});
 
 	it("runs the first-install lifecycle automatically on boot and only once", async () => {

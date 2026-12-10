@@ -2,6 +2,6 @@
 "emdash": patch
 ---
 
-Fixes plugin enable, disable, install, update, and uninstall changes leaving other warm Cloudflare Workers on an outdated plugin set until redeployment. Workers now check persisted plugin state at five-second intervals before handling requests or scheduled tasks, updating routes and hooks without replaying installation or activation hooks. Changes can still take up to five seconds to be detected by a warm worker. When read replicas are enabled, an outdated read can delay or temporarily reverse a plugin-state change until a later check observes the updated state. Each worker loads an installed or updated bundle before dispatching that plugin.
+Fixes plugin hooks remaining active or missing on other warm runtimes after admin enable, disable, install, update, or uninstall actions. Writes and scheduled work check the plugin-state generation before dispatch; signed-in reads check at most once per second. Anonymous pages that read site settings refresh their contributions in the background when the roughly 30-second settings cache expires, without a foreground plugin-state query.
 
-If a worker cannot read plugin state, it rejects requests until a subsequent check succeeds rather than running plugins against stale state. Failed checks and bundle loads are retried at the next five-second interval.
+Runtimes apply only newer generations, so lagging replica reads cannot undo state already applied. If a generation or snapshot read fails, ordinary requests and scheduled work retain their last applied state and log the error; plugin routes return HTTP 503 instead. Observer refreshes do not replay lifecycle hooks.

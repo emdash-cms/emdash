@@ -88,6 +88,8 @@ export interface EmDashRequestContext {
 	};
 	/** Current locale from Astro's i18n routing (when configured) */
 	locale?: string;
+	/** Refreshes the runtime when a newer plugin-state generation is observed. */
+	onPluginStateGeneration?: (generation: bigint) => Promise<void>;
 	/**
 	 * Per-request database override.
 	 *
@@ -121,6 +123,11 @@ export interface EmDashRequestContext {
 	metrics?: RequestMetrics;
 	/** Deferred work that owns resources scoped to this request. */
 	deferredTasks?: DeferredTaskTracker;
+	/**
+	 * Looks up the host's per-request lifetime extender on `locals`. Read when
+	 * called, so a value a site's own middleware sets later is still found.
+	 */
+	hostWaitUntil?: () => ((promise: Promise<unknown>) => void) | undefined;
 	/**
 	 * Resolves a storage key to its public URL through the configured storage
 	 * adapter, so code without `Astro.locals` (site settings) honors `publicUrl`.

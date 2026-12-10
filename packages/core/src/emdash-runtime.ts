@@ -7,7 +7,7 @@
  * Created once per worker lifetime, cached and reused across requests.
  */
 
-import { getLocaleDir, resolveLocale } from "@emdash-cms/admin/locales";
+import { getLocaleDir, resolveLocale } from "@emdash-cms/admin/locales/config";
 import { Permissions, toRoleLevel, type RoleLevel } from "@emdash-cms/auth";
 import type { Element } from "@emdash-cms/blocks";
 import {
@@ -19,12 +19,13 @@ import {
 } from "@emdash-cms/blocks/server";
 import { isJsonPostRouteContract } from "@emdash-cms/plugin-types";
 import { Kysely, type Dialect } from "kysely";
+import { devServer } from "virtual:emdash/build";
 import virtualConfig from "virtual:emdash/config";
 import { z } from "zod";
 
 import { overlayDraft, saveContent, type ContentWrite } from "./api/content-save.js";
 import { ErrorCode, mapErrorStatus } from "./api/errors.js";
-import { buildManifestCollections } from "./api/handlers/manifest.js";
+import { buildManifestCollections, collectionsForHash } from "./api/handlers/manifest.js";
 import {
 	handleMediaUpload as uploadMedia,
 	type MediaUploadInput,
@@ -36,6 +37,7 @@ import {
 	liveReferenceSelection,
 	mergeStagedReferenceBaselines,
 	mergeStagedReferences,
+	readStagedReferences,
 	STAGED_REFERENCES_BASELINE_KEY,
 	STAGED_REFERENCES_KEY,
 	type StagedReferenceBaselines,
@@ -46,9 +48,11 @@ import {
 	listsMatch,
 	type ListPreconditions,
 } from "./api/list-preconditions.js";
+import { getBasePath } from "./api/public-url.js";
 import { encodeRev, validateRev } from "./api/rev.js";
+import { resolveSiteOrigin } from "./api/site-origin.js";
 import { resolveSiteTitle } from "./api/site-title.js";
-import { getSiteBaseUrl, resolveSiteOrigin } from "./api/site-url.js";
+import { getSiteBaseUrl } from "./api/site-url.js";
 import type {
 	EmDashConfig,
 	PluginAdminPage,
@@ -59,7 +63,9 @@ import { getAuthMode } from "./auth/mode.js";
 import { getTrustedProxyHeaders } from "./auth/trusted-proxy.js";
 import { lookupContentAuthor, sendCommentNotification } from "./comments/notifications.js";
 import type { ContentFieldFilters } from "./content-list-query.js";
+import { findUnsupportedPortableTextMarks } from "./content/converters/mark-safety.js";
 import { keepKnownFields, staleStoredKeys } from "./content/known-fields.js";
+import { readStagedSlug } from "./content/staged-slug.js";
 import { isSqlite } from "./database/dialect-helpers.js";
 import { kyselyLogOption } from "./database/instrumentation.js";
 import {
@@ -91,12 +97,16 @@ import type {
 	ContentItem as ContentItemInternal,
 	ContentDateField,
 } from "./database/repositories/types.js";
+// oxlint-disable-next-line no-restricted-imports -- marks astro dev, guarded in create()
+import { markDevServer } from "./egress/host-fetch.js";
 import type { ImageValue } from "./fields/types.js";
 import { getI18nConfig, resolveContentCreateLocale } from "./i18n/config.js";
 import { repairLocaleCasing } from "./i18n/repair-locale-casing.js";
 import { warnAboutUnconfiguredTaxonomyLocales } from "./i18n/taxonomy-locale-diagnostic.js";
 import { safeJsonSchemaToZod } from "./mcp/json-schema.js";
 import { pluginToolName } from "./mcp/plugin-tool-name.js";
+import { normalizeFocalPoint } from "./media/focal-point.js";
+import { mediaCacheTag } from "./media/image-endpoint.js";
 import { normalizeMediaValue } from "./media/normalize.js";
 import { linkPortableTextFileUrls } from "./media/portable-text-file-refs.js";
 import type { MediaProvider, MediaProviderCapabilities } from "./media/types.js";
@@ -227,6 +237,7 @@ import {
 	handleContentAuthors,
 	handleContentGet,
 	handleContentGetIncludingTrashed,
+	handleContentGetById,
 	handleContentCreate,
 	handleContentUpdate,
 	handleContentDelete,
@@ -291,6 +302,7 @@ import {
 	SMTP_EMAIL_PLUGIN_ID,
 } from "./plugins/email-smtp.js";
 import { EmailPipeline } from "./plugins/email.js";
+import { HookResultError } from "./plugins/hook-contract.js";
 import {
 	createHookPipeline,
 	EXCLUSIVE_HOOK_KEY_PREFIX,
@@ -312,10 +324,11 @@ import {
 	type RouteCallerInput,
 	type RouteMeta,
 } from "./plugins/routes.js";
+import { setDevServer } from "./plugins/sandbox/dev-server.js";
 import { isContentSaveRejection } from "./plugins/save-rejection.js";
 import type { CronScheduler } from "./plugins/scheduler/types.js";
-import { PluginStateRepository, rowToPluginState } from "./plugins/state.js";
-import type { PluginState } from "./plugins/state.js";
+import { PluginStateRepository } from "./plugins/state.js";
+import type { PluginState, PluginStateSnapshot } from "./plugins/state.js";
 import {
 	generateIndexName,
 	getStorageIndexDefinitions,
@@ -349,6 +362,113 @@ const DRAFT_ONLY_UPDATE_KEYS = new Set([
 	"migrateBlocks",
 	"replaceBlocks",
 ]);
+
+function sameJsonValue(left: unknown, right: unknown): boolean {
+	if (left === right) return true;
+	if (
+		typeof left === "number" &&
+		typeof right === "number" &&
+		Number.isNaN(left) &&
+		Number.isNaN(right)
+	) {
+		return true;
+	}
+	if (left instanceof Date || right instanceof Date) {
+		return left instanceof Date && right instanceof Date && left.getTime() === right.getTime();
+	}
+	if (left === null || right === null || typeof left !== "object" || typeof right !== "object") {
+		return false;
+	}
+	if (Array.isArray(left) || Array.isArray(right)) {
+		if (!Array.isArray(left) || !Array.isArray(right) || left.length !== right.length) {
+			return false;
+		}
+		return left.every((item, index) => sameJsonValue(item, right[index]));
+	}
+	const leftEntries = Object.entries(left).filter(([, value]) => value !== undefined);
+	const rightEntries = new Map(Object.entries(right).filter(([, value]) => value !== undefined));
+	if (leftEntries.length !== rightEntries.size) return false;
+	return leftEntries.every(
+		([key, value]) => rightEntries.has(key) && sameJsonValue(value, rightEntries.get(key)),
+	);
+}
+
+function normalizeDraftFieldValue(value: unknown, fieldType: string | undefined): unknown {
+	if (value === undefined || value === null) return null;
+	if (fieldType === "boolean") {
+		if (value === true || value === 1) return true;
+		if (value === false || value === 0) return false;
+	}
+	return value;
+}
+
+function hasDraftDataChanged(params: {
+	baseData: Record<string, unknown>;
+	mergedData: Record<string, unknown>;
+	existingData: Record<string, unknown>;
+	existingSlug: string | null;
+	fieldTypes: ReadonlyMap<string, string>;
+	knownFieldSlugs: ReadonlySet<string> | null;
+	stagedReferences: StagedReferences | undefined;
+	stagedReferenceBaselines: StagedReferenceBaselines | undefined;
+}): boolean {
+	const {
+		baseData,
+		mergedData,
+		existingData,
+		existingSlug,
+		fieldTypes,
+		knownFieldSlugs,
+		stagedReferences,
+		stagedReferenceBaselines,
+	} = params;
+
+	if (knownFieldSlugs) {
+		for (const key of Object.keys(baseData)) {
+			if (!key.startsWith("_") && !knownFieldSlugs.has(key)) return true;
+		}
+	}
+
+	const keys = new Set<string>();
+	for (const key of Object.keys(baseData)) {
+		if (!key.startsWith("_")) keys.add(key);
+	}
+	for (const key of Object.keys(mergedData)) {
+		if (!key.startsWith("_")) keys.add(key);
+	}
+	for (const key of keys) {
+		const fieldType = fieldTypes.get(key);
+		const baseValue = Object.hasOwn(baseData, key) ? baseData[key] : existingData[key];
+		const nextValue = Object.hasOwn(mergedData, key) ? mergedData[key] : existingData[key];
+		if (
+			!sameJsonValue(
+				normalizeDraftFieldValue(baseValue, fieldType),
+				normalizeDraftFieldValue(nextValue, fieldType),
+			)
+		) {
+			return true;
+		}
+	}
+
+	const baseSlug = Object.hasOwn(baseData, "_slug") ? baseData._slug : existingSlug;
+	const nextSlug = Object.hasOwn(mergedData, "_slug") ? mergedData._slug : existingSlug;
+	if (!sameJsonValue(baseSlug ?? null, nextSlug ?? null)) return true;
+
+	if (stagedReferences) {
+		const prevStaged = readStagedReferences(baseData);
+		for (const [fieldSlug, nextGroups] of Object.entries(stagedReferences)) {
+			const prevGroups = prevStaged?.[fieldSlug] ?? stagedReferenceBaselines?.[fieldSlug] ?? [];
+			if (
+				prevGroups.length !== nextGroups.length ||
+				prevGroups.some((group, index) => group !== nextGroups[index])
+			) {
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
 
 /** Field types whose schema is an array, so a stored blank string can never validate. */
 const ARRAY_FIELD_TYPES = new Set<string>(["portableText", "multiSelect", "repeater"]);
@@ -585,6 +705,8 @@ export interface RuntimeDependencies {
  * passes for that field as the canonical default.
  */
 export interface EmDashRuntimeParts {
+	installedPluginSandboxAvailable?: boolean;
+	pluginStateSnapshot?: PluginStateSnapshot;
 	db: Kysely<Database>;
 	storage: Storage | null;
 	configuredPlugins: ResolvedPlugin[];
@@ -842,6 +964,7 @@ const sandboxedManifestCache = new Map<string, PluginManifest>();
  */
 const marketplacePluginKeys = new Set<string>();
 const registryPluginKeys = new Set<string>();
+const INSTALLED_PLUGIN_REFRESH_RETRY_MS = 5_000;
 /**
  * Manifest metadata for runtime-installed sandboxed plugins (marketplace
  * and registry both). Keyed by `pluginId`; readers don't care which
@@ -924,10 +1047,6 @@ export class EmDashRuntime {
 	private _rooms: RuntimeRoomHost | null = null;
 	private enabledPlugins: Set<string>;
 	private pluginStates: Map<string, string>;
-	private pluginStateCheckedAt = Date.now();
-	private readonly pluginStateLock = createInitLock();
-	private pluginStateReadError: unknown;
-	private pluginPipelineDirty = false;
 	private readonly activePluginContentActions = new Map<string, number>();
 	private readonly pendingPluginAfterHooks = new Map<string, Array<() => Promise<void>>>();
 	private readonly activePluginInvocations = new Set<string>();
@@ -962,9 +1081,25 @@ export class EmDashRuntime {
 	 * from being treated as ready before their own indexes exist.
 	 */
 	private storageIndexesReady = new Set<string>();
-	private storageIndexesSyncPromises = new Map<
+	private readonly pluginStateLock = createInitLock();
+	private appliedPluginGeneration = -1n;
+	private lastPluginGenerationCheckAt = -Infinity;
+	private pluginStateSnapshot?: PluginStateSnapshot;
+	private installedPluginSandboxAvailable: boolean;
+	// Cache changes can outlive a cancelled or superseded pipeline rebuild.
+	private pluginPipelineDirty = false;
+	private readonly pluginRefreshFailures = new Map<
 		string,
-		{ declaration: object; promise: Promise<StorageIndexSyncResult> }
+		{ stateKey: string; retryAt: number; error: unknown }
+	>();
+	private readonly storageIndexSyncStates = new Map<
+		string,
+		{
+			lock: InitLock;
+			needsReconciliation: boolean;
+			pendingDrops: number;
+			lastFailure?: { declaration: object };
+		}
 	>();
 	/** Factory options for the hook pipeline context factory */
 	private pipelineFactoryOptions: {
@@ -1023,6 +1158,9 @@ export class EmDashRuntime {
 	}
 
 	constructor(parts: EmDashRuntimeParts) {
+		this.installedPluginSandboxAvailable = parts.installedPluginSandboxAvailable ?? false;
+		this.pluginStateSnapshot = parts.pluginStateSnapshot;
+		this.appliedPluginGeneration = parts.pluginStateSnapshot?.generation ?? -1n;
 		this._db = parts.db;
 		this.storage = parts.storage;
 		this.configuredPlugins = parts.configuredPlugins;
@@ -1065,6 +1203,7 @@ export class EmDashRuntime {
 	 * Returns the items promoted so callers can invalidate their cache tags.
 	 */
 	async publishScheduled(): Promise<PublishedRef[]> {
+		await this.ensurePluginStateFresh();
 		const { published } = await this.publishScheduledWithFence();
 		return published;
 	}
@@ -1074,15 +1213,20 @@ export class EmDashRuntime {
 		upcomingUntil?: Date,
 		currentTime: Date = this.runtimeDeps.now?.() ?? new Date(),
 	): Promise<ScheduledSweepResult> {
-		await this.ensurePluginStateFresh();
 		const recordWrite = await assertSiteWriteAllowed(this.db);
+		const invalidate = this.pluginContentCacheInvalidator;
 		const result = await sweepScheduledContent(this.db, {
 			publish: (collection, id, options) =>
 				this.handleContentPublish(collection, id, {
 					...options,
 					origin: { source: "scheduler" },
 				}),
-			onPublished,
+			onPublished:
+				onPublished ??
+				(invalidate
+					? (refs) =>
+							invalidate([...new Set(refs.flatMap(({ collection, id }) => [collection, id]))])
+					: undefined),
 			currentTime,
 			upcomingUntil,
 		});
@@ -1115,6 +1259,7 @@ export class EmDashRuntime {
 				currentTime = now();
 			}
 			if (currentTime < next) break;
+			await this.ensurePluginStateFresh();
 			const result = await this.publishScheduledWithFence(onPublished, until, currentTime);
 			published.push(...result.published);
 			// A `scheduled_at` stored in a non-canonical format can sort after the
@@ -1135,9 +1280,8 @@ export class EmDashRuntime {
 	 * proportional to what is due; the heartbeat and scheduled publish sweep
 	 * still run every tick.
 	 *
-	 * Plugin state must be readable before dispatch. After that check, each
-	 * maintenance step is independent and non-fatal. Returns the content
-	 * promoted by the publishing sweep so the caller can purge edge-cache tags.
+	 * Each step is independent and non-fatal. Returns the content promoted
+	 * by the publishing sweep so the caller can purge edge-cache tags.
 	 *
 	 * `onPublished` (optional) is awaited after each collection's batch so a
 	 * request-less driver can invalidate edge-cache tags incrementally rather
@@ -1273,7 +1417,11 @@ export class EmDashRuntime {
 		if (!this.shouldRunSystemCleanup(currentTime)) return;
 		this.lastSystemCleanupAt = currentTime;
 		try {
-			await runSystemCleanup(this.db, this.storage ?? undefined);
+			await runSystemCleanup(
+				this.db,
+				this.storage ?? undefined,
+				this.pluginContentCacheInvalidator,
+			);
 		} catch (error) {
 			console.error("[cleanup] System cleanup failed:", error);
 		}
@@ -1323,19 +1471,39 @@ export class EmDashRuntime {
 		return map;
 	}
 
-	private async runStorageIndexSync(pluginId: string): Promise<StorageIndexSyncResult> {
+	private async runStorageIndexSync(
+		pluginId: string,
+		isCurrentClaim: () => boolean,
+		syncState: { needsReconciliation: boolean; pendingDrops: number },
+	): Promise<StorageIndexSyncResult> {
 		const candidates = [...this.getStorageIndexPlugins().values()].filter(
 			(plugin) => !this.storageIndexesReady.has(plugin.id) && plugin.id === pluginId,
 		);
 		const errors: StorageIndexSyncResult["errors"] = [];
+		// Reclamation cannot cancel an issued statement, but must stop an old pass
+		// from issuing more DDL or registry writes after its replacement takes over.
+		const db = this.db.withPlugin({
+			transformQuery: ({ node }) => {
+				if (!isCurrentClaim()) {
+					// An already-issued DROP may finish after the replacement's pass.
+					syncState.needsReconciliation = true;
+					this.storageIndexesReady.delete(pluginId);
+					throw new Error("Storage index synchronization superseded");
+				}
+				return node;
+			},
+			transformResult: async ({ result }) => result,
+		});
 
 		for (const plugin of candidates) {
 			try {
-				const stored = await this.db
+				const stored = await db
 					.selectFrom("_plugin_indexes")
 					.select(["collection", "index_name"])
 					.where("plugin_id", "=", plugin.id)
 					.execute();
+				// A reclaimed owner must not resume DDL after its replacement has synchronized.
+				if (!isCurrentClaim()) continue;
 				const storage = { ...plugin.storage };
 				const expected = new Map<string, Set<string>>();
 				for (const [collection, config] of Object.entries(storage)) {
@@ -1357,14 +1525,31 @@ export class EmDashRuntime {
 					if (!Object.hasOwn(storage, row.collection)) storage[row.collection] = { indexes: [] };
 				}
 				const hasMissing = [...expected.values()].some((names) => names.size > 0);
-				if (hasExtra || hasMissing) {
-					const result = await syncDeclaredStorageIndexes(this.db, [{ id: plugin.id, storage }]);
+				if (syncState.needsReconciliation || hasExtra || hasMissing) {
+					// A cancelled DROP can leave its registry row behind. Until a full
+					// pass finishes, registry names alone cannot establish readiness.
+					syncState.needsReconciliation = true;
+					const result = await syncDeclaredStorageIndexes(db, [{ id: plugin.id, storage }], {
+						trackDrop: async (drop) => {
+							syncState.pendingDrops++;
+							try {
+								return await drop();
+							} finally {
+								syncState.pendingDrops--;
+							}
+						},
+					});
 					errors.push(...result.errors);
 					if (!result.ok) continue;
+					if (isCurrentClaim()) syncState.needsReconciliation = false;
 				}
 
 				// A version change can invalidate a pass while its database work is in flight.
-				if (this.getStorageIndexPlugins().get(plugin.id) === plugin) {
+				if (
+					isCurrentClaim() &&
+					syncState.pendingDrops === 0 &&
+					this.getStorageIndexPlugins().get(plugin.id) === plugin
+				) {
 					this.storageIndexesReady.add(plugin.id);
 				}
 			} catch (error) {
@@ -1382,7 +1567,7 @@ export class EmDashRuntime {
 	}
 
 	private invalidateStorageIndexReadiness(pluginId: string): void {
-		// Keep the flight: its DDL must finish before a replacement version can sync.
+		// Preserve the lock so a version change alone cannot start overlapping DDL.
 		this.storageIndexesReady.delete(pluginId);
 	}
 
@@ -1390,7 +1575,8 @@ export class EmDashRuntime {
 	 * Ensure declared storage indexes are ready before state-changing plugin
 	 * work runs. Returns `true` only when the requested plugin (or all plugins,
 	 * when no ID is given) has been successfully synchronized. Uses a single
-	 * in-flight sync per plugin, shared by targeted and all-plugin callers.
+	 * reclaimable lock per plugin. Waiters poll readiness rather than awaiting
+	 * another request's promise, which can be stranded by cancellation on Workers.
 	 */
 	async ensureStorageIndexesSynced(pluginId?: string): Promise<boolean> {
 		if (!pluginId) {
@@ -1405,23 +1591,46 @@ export class EmDashRuntime {
 
 		const declaration = this.getStorageIndexPlugins().get(pluginId);
 		if (!declaration) return false;
-		let flight = this.storageIndexesSyncPromises.get(pluginId);
-		if (!flight) {
-			const promise = this.runStorageIndexSync(pluginId).finally(() => {
-				if (this.storageIndexesSyncPromises.get(pluginId)?.promise === promise) {
-					this.storageIndexesSyncPromises.delete(pluginId);
-				}
-			});
-			flight = { declaration, promise };
-			this.storageIndexesSyncPromises.set(pluginId, flight);
+		let state = this.storageIndexSyncStates.get(pluginId);
+		if (!state) {
+			state = { lock: createInitLock(), needsReconciliation: false, pendingDrops: 0 };
+			this.storageIndexSyncStates.set(pluginId, state);
 		}
+		const syncState = state;
+		const failureAtCall = syncState.lastFailure;
+		const isReady = () =>
+			this.getStorageIndexPlugins().get(pluginId) === declaration &&
+			this.storageIndexesReady.has(pluginId);
 
-		await flight.promise;
-		if (this.getStorageIndexPlugins().get(pluginId) !== declaration) return false;
-		if (flight.declaration !== declaration) {
-			return this.ensureStorageIndexesSynced(pluginId);
+		try {
+			return await initWithLock(
+				syncState.lock,
+				() => {
+					if (this.getStorageIndexPlugins().get(pluginId) !== declaration) return false;
+					if (isReady()) return true;
+					// Share a failed attempt with existing waiters, but let later calls retry.
+					if (
+						syncState.lastFailure !== failureAtCall &&
+						syncState.lastFailure?.declaration === declaration
+					)
+						return false;
+					return null;
+				},
+				async (isCurrentClaim) => {
+					// An issued DROP can still execute even if its request never resumes.
+					// Reclaiming the JS lock cannot fence that database-side operation.
+					if (syncState.pendingDrops > 0) return false;
+					await this.runStorageIndexSync(pluginId, isCurrentClaim, syncState);
+					const ready = isReady();
+					if (isCurrentClaim() && !ready) syncState.lastFailure = { declaration };
+					return ready;
+				},
+				{ anchor: (promise) => after(() => promise) },
+			);
+		} catch (error) {
+			console.error(`[plugins] Storage index sync failed for ${pluginId}:`, error);
+			return false;
 		}
-		return this.storageIndexesReady.has(pluginId);
 	}
 
 	/**
@@ -1450,138 +1659,170 @@ export class EmDashRuntime {
 	}
 
 	/**
-	 * Await cross-worker plugin state reconciliation before dispatching a request.
-	 * One snapshot read per five seconds is shared by concurrent requests; sites
-	 * without configured plugins or runtime plugin sources need no polling.
-	 */
-	async ensurePluginStateFresh(): Promise<void> {
-		if (
-			this.runtimeDeps.plugins.length === 0 &&
-			this.sandboxedPluginEntries.length === 0 &&
-			!this.config.marketplace &&
-			!getRegistryConfigInput(this.config.registry)
-		)
-			return;
-		const isFresh = () => Date.now() - this.pluginStateCheckedAt < 5_000;
-		const refresh = async (assertCurrent: () => void) => {
-			const checkedAt = Date.now();
-			let states: PluginState[];
-			try {
-				states = await new PluginStateRepository(this.db).getAll();
-			} catch (error) {
-				assertCurrent();
-				this.pluginStateReadError = error;
-				this.pluginStateCheckedAt = checkedAt;
-				return;
-			}
-			assertCurrent();
-			this.pluginStateReadError = undefined;
-			const byId = new Map(states.map((state) => [state.pluginId, state]));
-			let pipelineChanged = false;
-			// Persisted lifecycle hooks belong to the admin mutation, not to each
-			// worker that observes it. Only update dispatch state here.
-			for (const plugin of [...this.runtimeDeps.plugins, ...this.sandboxedPluginEntries]) {
-				const status = byId.get(plugin.id)?.status ?? "active";
-				this.pluginStates.set(plugin.id, status);
-				const active = status === "active";
-				if (this.enabledPlugins.has(plugin.id) !== active) {
-					pipelineChanged = true;
-					if (active) this.enabledPlugins.add(plugin.id);
-					else this.enabledPlugins.delete(plugin.id);
-					this.setSandboxedPluginActive(plugin.id, active);
-				}
-			}
-			if (pipelineChanged || this.pluginPipelineDirty)
-				await this.rebuildHookPipeline(assertCurrent);
-			for (const sync of [
-				() => this.syncMarketplacePluginState(states, assertCurrent),
-				() => this.syncRegistryPluginState(states, assertCurrent),
-			]) {
-				try {
-					await sync();
-				} catch {
-					// A broken bundle must not prevent uninstalling it or reconciling
-					// the other source. Retry loading at the next polling interval.
-					assertCurrent();
-				}
-			}
-			if (this.pluginPipelineDirty) await this.rebuildHookPipeline(assertCurrent);
-			assertCurrent();
-			this.pluginStateCheckedAt = checkedAt;
-		};
-		await this.serializePluginStateUpdate(refresh, isFresh);
-		if (this.pluginStateReadError !== undefined) throw this.pluginStateReadError;
-	}
-
-	private async serializePluginStateUpdate(
-		update: (assertCurrent: () => void) => Promise<void>,
-		isComplete: () => boolean = () => false,
-	): Promise<void> {
-		await initWithLock(
-			this.pluginStateLock,
-			() => (isComplete() ? true : null),
-			async (isCurrentClaim) => {
-				const assertCurrent = () => {
-					if (!isCurrentClaim()) throw new Error("Plugin state update was superseded");
-				};
-				await update(assertCurrent);
-				return true;
-			},
-			{
-				deadlineMs: 30_000,
-				anchor: (promise) => after(() => promise),
-			},
-		);
-	}
-
-	/**
 	 * Update in-memory plugin status and rebuild the hook pipeline.
 	 *
 	 * Rebuilding the pipeline ensures disabled plugins' hooks stop firing
 	 * and re-enabled plugins' hooks start firing again without a restart.
 	 * Exclusive hook selections are re-resolved after each rebuild.
 	 */
-	async setPluginStatus(pluginId: string, status: "active" | "inactive"): Promise<void> {
-		return this.serializePluginStateUpdate((assertCurrent) =>
-			this.applyPluginStatus(pluginId, status, assertCurrent),
-		);
-	}
-
-	private async applyPluginStatus(
+	async setPluginStatus(
 		pluginId: string,
 		status: "active" | "inactive",
-		assertCurrent: () => void,
+		generation?: bigint,
+	): Promise<void> {
+		const repo = new PluginStateRepository(this.db);
+		await this.withPluginStateLock(async (isCurrentClaim) => {
+			const previousPlugin = this.allPipelinePlugins.find((plugin) => plugin.id === pluginId);
+			const deactivation =
+				status === "inactive" && this.isPluginEnabled(pluginId) && previousPlugin
+					? { plugin: previousPlugin, pipeline: this._hooks }
+					: undefined;
+			try {
+				let snapshot: PluginStateSnapshot | undefined;
+				if (generation !== undefined) {
+					snapshot = await repo.getSnapshot();
+					if (!isCurrentClaim()) return;
+					if (
+						this.pluginStateSnapshot &&
+						this.pluginStateSnapshot.generation > snapshot.generation
+					) {
+						snapshot = this.pluginStateSnapshot;
+					}
+					if (snapshot.generation < generation)
+						throw new Error("Plugin snapshot precedes the committed mutation");
+					if (snapshot.states.find((state) => state.pluginId === pluginId)?.status !== status) {
+						await this.applyPluginStateSnapshot(snapshot, isCurrentClaim, pluginId);
+						return;
+					}
+				}
+				await this.updatePluginStatus(pluginId, status, isCurrentClaim, snapshot, deactivation);
+				if (isCurrentClaim() && snapshot)
+					await this.applyPluginStateSnapshot(snapshot, isCurrentClaim, pluginId);
+			} catch (error) {
+				if (isCurrentClaim()) throw error;
+				// Activation callers roll back on errors; a superseded owner must not undo newer state.
+			}
+		});
+	}
+
+	private async updatePluginStatus(
+		pluginId: string,
+		status: "active" | "inactive",
+		isCurrentClaim: () => boolean,
+		snapshot?: PluginStateSnapshot,
+		deactivation?: { plugin: ResolvedPlugin; pipeline: HookPipeline },
 	): Promise<void> {
 		this.pluginStates.set(pluginId, status);
+		this.pluginPipelineDirty = true;
 		if (status === "active") {
 			try {
+				await this.pluginForStatusLifecycle(pluginId, isCurrentClaim, snapshot);
+				if (!isCurrentClaim()) return;
 				this.setSandboxedPluginActive(pluginId, true);
 				this.enabledPlugins.add(pluginId);
-				await this.rebuildHookPipeline(assertCurrent);
-				assertCurrent();
+				await this.finishPluginPipeline(isCurrentClaim);
+				if (!isCurrentClaim()) return;
 				const results = await this._hooks.runPluginActivate(pluginId);
-				assertCurrent();
+				if (!isCurrentClaim()) return;
 				const failure = results.find((result) => !result.success);
 				if (failure) throw failure.error ?? new Error("Plugin activation failed");
 			} catch (error) {
-				assertCurrent();
+				if (!isCurrentClaim()) return;
 				this.pluginStates.set(pluginId, "inactive");
 				this.setSandboxedPluginActive(pluginId, false);
 				this.enabledPlugins.delete(pluginId);
-				await this.rebuildHookPipeline(assertCurrent);
+				this.pluginPipelineDirty = true;
+				await this.finishPluginPipeline(isCurrentClaim);
 				throw error;
 			}
 		} else {
 			try {
-				// Deactivate hooks retain access until their cleanup has finished.
-				await this._hooks.runPluginDeactivate(pluginId);
+				const plugin = await this.pluginForStatusLifecycle(
+					pluginId,
+					isCurrentClaim,
+					snapshot,
+					false,
+				);
+				if (!isCurrentClaim()) return;
+				// Snapshot reconciliation may already have disabled this isolate; cleanup still needs its capabilities.
+				this.setSandboxedPluginActive(pluginId, true);
+				const pipeline =
+					deactivation && deactivation.plugin === plugin
+						? deactivation.pipeline
+						: plugin
+							? this.statusLifecyclePipeline(plugin)
+							: this._hooks;
+				await pipeline.runPluginDeactivate(pluginId);
 			} finally {
-				assertCurrent();
-				this.setSandboxedPluginActive(pluginId, false);
-				this.enabledPlugins.delete(pluginId);
-				await this.rebuildHookPipeline(assertCurrent);
+				if (isCurrentClaim()) {
+					this.setSandboxedPluginActive(pluginId, false);
+					this.enabledPlugins.delete(pluginId);
+					for (const key of [...registryPluginKeys, ...marketplacePluginKeys]) {
+						if (key.slice(0, key.lastIndexOf(":")) === pluginId) {
+							await this.discardRuntimePlugin(key, isCurrentClaim);
+						}
+					}
+					await this.finishPluginPipeline(isCurrentClaim);
+				}
 			}
 		}
+	}
+
+	private async pluginForStatusLifecycle(
+		pluginId: string,
+		isCurrentClaim: () => boolean,
+		snapshot = this.pluginStateSnapshot,
+		required = true,
+	): Promise<ResolvedPlugin | undefined> {
+		const state = snapshot?.states.find((item) => item.pluginId === pluginId);
+		const matches = (plugin: ResolvedPlugin) =>
+			plugin.id === pluginId &&
+			(!state ||
+				!this.isRuntimePluginState(state) ||
+				plugin.version === this.runtimePluginVersion(state));
+		let plugin = this.allPipelinePlugins.find(matches);
+		if (!plugin && snapshot && state && this.isRuntimePluginState(state)) {
+			if (this.runtimeDeps.sandboxBypassed) {
+				if (!required && state.source === "marketplace" && this.storage) {
+					try {
+						const bundle = await loadBundleFromR2(
+							this.storage,
+							pluginId,
+							this.runtimePluginVersion(state),
+						);
+						if (!isCurrentClaim()) return;
+						if (bundle) {
+							const restored = await this.adaptBypassedRuntimePlugin(bundle);
+							if (isCurrentClaim()) return restored;
+						}
+					} catch (error) {
+						console.warn(`EmDash: Bypassed teardown unavailable for ${pluginId}:`, error);
+					}
+				}
+				return;
+			}
+			if (!this.installedPluginSandboxAvailable || !this.storage || !sandboxRunner) return;
+			await this.retryRuntimePlugins(snapshot, isCurrentClaim, pluginId, true);
+			if (!isCurrentClaim()) return;
+			plugin = this.allPipelinePlugins.find(matches);
+			if (!plugin) {
+				const error =
+					this.pluginRefreshFailures.get(pluginId)?.error ??
+					new Error("Plugin lifecycle is unavailable");
+				if (required) throw error;
+				console.warn(`EmDash: Skipping unavailable deactivation cleanup for ${pluginId}:`, error);
+			}
+		}
+		return plugin;
+	}
+
+	private statusLifecyclePipeline(plugin: ResolvedPlugin): HookPipeline {
+		const pipeline = createHookPipeline([plugin], this.pipelineFactoryOptions);
+		pipeline.setContextFactory({
+			emailPipeline: this.email ?? undefined,
+			cronReschedule: () => this.cronScheduler?.reschedule(),
+		});
+		return pipeline;
 	}
 
 	private setSandboxedPluginActive(pluginId: string, active: boolean): void {
@@ -1597,54 +1838,68 @@ export class EmDashRuntime {
 	}
 
 	async handlePluginDisable(pluginId: string) {
-		return this.disablePlugin(pluginId);
+		return disableRuntimePlugin(this, pluginId);
 	}
 
-	async disablePlugin(pluginId: string): ReturnType<typeof disableRuntimePlugin> {
-		return initWithLock(
-			this.pluginStateLock,
-			() => null,
-			async (isCurrentClaim) => {
-				const assertCurrent = () => {
-					if (!isCurrentClaim()) throw new Error("Plugin state update was superseded");
-				};
-				return disableRuntimePlugin(
-					{
-						db: this.db,
-						configuredPlugins: this.configuredPlugins,
-						sandboxedPluginEntries: this.sandboxedPluginEntries,
-						setPluginStatus: (id, status) => {
-							assertCurrent();
-							return this.applyPluginStatus(id, status, assertCurrent);
-						},
-						syncMarketplacePlugins: () => this.syncMarketplacePluginState(undefined, assertCurrent),
-						syncRegistryPlugins: () => this.syncRegistryPluginState(undefined, assertCurrent),
-					},
-					pluginId,
-				);
-			},
-			{
-				deadlineMs: 30_000,
-				anchor: (promise) => after(() => promise),
-			},
-		);
-	}
-
-	/** Dispatch teardown lifecycle while the runtime-installed isolate is still loaded. */
+	/** Run teardown before bundle deletion, including plugins already disabled in this isolate. */
 	async runPluginUninstallLifecycle(pluginId: string, deleteData: boolean): Promise<void> {
-		const active = this.isPluginEnabled(pluginId);
-		if (active) {
-			try {
-				await this._hooks.runPluginDeactivate(pluginId);
-			} catch (error) {
-				console.error(`EmDash: Plugin ${pluginId} deactivate hook failed during uninstall:`, error);
-			}
-		}
-
 		try {
-			const results = await this._hooks.runPluginUninstall(pluginId, deleteData);
-			if (results.length > 0) return;
-			await this.findSandboxedPlugin(pluginId)?.invokeHook("plugin:uninstall", { deleteData });
+			await this.withPluginStateLock(async (isCurrentClaim) => {
+				let warned = false;
+				const current = () => {
+					const held = isCurrentClaim();
+					if (!held && !warned) {
+						warned = true;
+						console.warn(
+							`EmDash: Uninstall cleanup for ${pluginId} was superseded; remaining cleanup was skipped`,
+						);
+					}
+					return held;
+				};
+				let snapshot = await new PluginStateRepository(this.db).getSnapshot();
+				if (!current()) return;
+				if (this.pluginStateSnapshot && this.pluginStateSnapshot.generation > snapshot.generation) {
+					snapshot = this.pluginStateSnapshot;
+				}
+				await this.applyPluginStateSnapshot(snapshot, current, pluginId);
+				if (!current()) return;
+				const active =
+					snapshot.states.find((state) => state.pluginId === pluginId)?.status === "active";
+				try {
+					const plugin = await this.pluginForStatusLifecycle(pluginId, current, snapshot, false);
+					if (!current()) return;
+					const pipeline = plugin ? this.statusLifecyclePipeline(plugin) : this._hooks;
+					this.setSandboxedPluginActive(pluginId, true);
+					if (active) {
+						try {
+							await pipeline.runPluginDeactivate(pluginId);
+						} catch (error) {
+							console.error(
+								`EmDash: Plugin ${pluginId} deactivate hook failed during uninstall:`,
+								error,
+							);
+						}
+					}
+					if (!current()) return;
+					const results = await pipeline.runPluginUninstall(pluginId, deleteData);
+					if (results.length === 0) {
+						await this.findSandboxedPlugin(pluginId)?.invokeHook("plugin:uninstall", {
+							deleteData,
+						});
+					}
+				} finally {
+					if (current()) {
+						this.setSandboxedPluginActive(pluginId, active);
+						if (!active) {
+							for (const key of [...registryPluginKeys, ...marketplacePluginKeys]) {
+								if (key.slice(0, key.lastIndexOf(":")) === pluginId)
+									await this.discardRuntimePlugin(key, current);
+							}
+						}
+						await this.finishPluginPipeline(current);
+					}
+				}
+			});
 		} catch (error) {
 			console.error(`EmDash: Plugin ${pluginId} uninstall hook failed:`, error);
 		}
@@ -1687,13 +1942,11 @@ export class EmDashRuntime {
 					(error instanceof HookTimeoutError && sandboxRunner && !sandboxRunner.isHealthy()))
 			) {
 				sandboxReadiness = undefined;
-				await this.db
-					.deleteFrom("_plugin_state")
-					.where("plugin_id", "=", plugin.id)
-					.where("version", "=", plugin.version)
-					.where("source", "=", "config")
-					.where("status", "=", "active")
-					.execute();
+				await stateRepo.delete(plugin.id, {
+					version: plugin.version,
+					source: "config",
+					status: "active",
+				});
 				this.pluginStates.delete(plugin.id);
 				console.warn(
 					`EmDash: Sandbox unavailable for config plugin "${plugin.id}"; retrying on next boot:`,
@@ -1795,14 +2048,13 @@ export class EmDashRuntime {
 	 * and re-wires the context factory so existing references (cron
 	 * callbacks, email pipeline) use the new pipeline.
 	 */
-	private async rebuildHookPipeline(assertCurrent: () => void = () => {}): Promise<void> {
-		this.pluginPipelineDirty = true;
+	private async rebuildHookPipeline(isCurrentClaim: () => boolean = () => true): Promise<void> {
 		const enabledList = this.allPipelinePlugins.filter((p) => this.enabledPlugins.has(p.id));
 		const newPipeline = createHookPipeline(enabledList, this.pipelineFactoryOptions);
 
 		// Re-resolve exclusive hooks against the new pipeline
 		await EmDashRuntime.resolveExclusiveHooks(newPipeline, this.db, this.runtimeDeps);
-		assertCurrent();
+		if (!isCurrentClaim()) return;
 
 		// Carry over context factory options from the old pipeline so that
 		// email, cron reschedule, and other wired-in options are preserved.
@@ -1829,220 +2081,347 @@ export class EmDashRuntime {
 		this.pipelineRef.current = newPipeline;
 
 		this._hooks = newPipeline;
-		this.pluginPipelineDirty = false;
 	}
 
-	/**
-	 * Synchronize marketplace plugin runtime state with DB + storage.
-	 *
-	 * Ensures install/update/uninstall changes take effect immediately in the
-	 * current worker: loads newly active plugins and removes uninstalled ones.
-	 */
+	/** Reconcile locally committed marketplace mutations through the shared state lock. */
 	async syncMarketplacePlugins(): Promise<void> {
-		return this.serializePluginStateUpdate((assertCurrent) =>
-			this.syncMarketplacePluginState(undefined, assertCurrent),
+		if (!this.config.marketplace) return;
+		await this.syncPluginState();
+	}
+
+	/** Reconcile locally committed registry mutations through the shared state lock. */
+	async syncRegistryPlugins(): Promise<void> {
+		if (!getRegistryConfigInput(this.config.registry)) return;
+		await this.syncPluginState();
+	}
+
+	private withPluginStateLock<T>(run: (isCurrentClaim: () => boolean) => Promise<T>): Promise<T> {
+		return initWithLock(this.pluginStateLock, () => null, run, {
+			anchor: (promise) => after(() => promise),
+		});
+	}
+
+	private async syncPluginState(): Promise<void> {
+		const repo = new PluginStateRepository(this.db);
+		const writtenGeneration = repo.getLastWrittenGeneration();
+		if (!this.runtimeDeps.sandboxBypassed && sandboxRunner) {
+			this.installedPluginSandboxAvailable = sandboxRunner.isAvailable();
+		}
+		try {
+			await this.withPluginStateLock(async (isCurrentClaim) => {
+				const snapshot = await repo.getSnapshot();
+				if (!isCurrentClaim()) return;
+				if (writtenGeneration !== undefined && snapshot.generation < writtenGeneration) {
+					throw new Error("Plugin snapshot precedes the committed mutation");
+				}
+				await this.applyPluginStateSnapshot(snapshot, isCurrentClaim);
+				if (!isCurrentClaim()) return;
+				if (this.pluginStateSnapshot) {
+					await this.retryRuntimePlugins(this.pluginStateSnapshot, isCurrentClaim);
+				}
+				await this.finishPluginPipeline(isCurrentClaim);
+			});
+		} catch (error) {
+			console.error("EmDash: Failed to synchronize plugin state:", error);
+		}
+	}
+
+	/** Whether route lookup may need runtime-installed plugin state. Does no I/O. */
+	mayNeedInstalledPluginRefresh(pluginId: string): boolean {
+		if (this.runtimeDeps.sandboxBypassed || !this.storage || !this.installedPluginSandboxAvailable)
+			return false;
+		if (!this.config.marketplace && !getRegistryConfigInput(this.config.registry)) return false;
+		return !(
+			this.sandboxedPluginEntries.some((entry) => entry.id === pluginId) ||
+			(this.configuredPlugins.some((plugin) => plugin.id === pluginId) &&
+				!marketplaceManifestCache.has(pluginId))
 		);
 	}
 
-	private async syncMarketplacePluginState(
-		states?: PluginState[],
-		assertCurrent: () => void = () => {},
-	): Promise<void> {
-		if (!this.config.marketplace) return;
+	/** Refresh route state before authentication without polling on ordinary pages. */
+	async refreshInstalledPluginRoute(pluginId: string): Promise<void> {
+		if (!this.mayNeedInstalledPluginRefresh(pluginId)) return;
+		await this.refreshPluginState(pluginId);
+	}
 
-		// In sandbox bypass mode (sandbox: false), the noop runner reports
-		// unavailable but we still want admin metadata for newly installed
-		// marketplace plugins to refresh in-process. Hooks/routes still won't
-		// execute (matches the cold-start bypass behavior), but Configure
-		// links and admin pages appear immediately.
-		if (this.runtimeDeps.sandboxBypassed) {
-			await this.syncMarketplacePluginsBypassed(states, assertCurrent);
+	/** Refresh dispatch state without making ordinary requests fail on a read error. */
+	async ensurePluginStateFresh(
+		options: { throttle?: boolean; generation?: bigint } = {},
+	): Promise<void> {
+		if (
+			this.runtimeDeps.plugins.length === 0 &&
+			this.sandboxedPluginEntries.length === 0 &&
+			!this.config.marketplace &&
+			!getRegistryConfigInput(this.config.registry)
+		)
+			return;
+		if (options.throttle && Date.now() - this.lastPluginGenerationCheckAt < 1_000) return;
+		if (options.throttle) this.lastPluginGenerationCheckAt = Date.now();
+		try {
+			await this.refreshPluginState(undefined, options.generation);
+		} catch (error) {
+			console.error(
+				"EmDash: Failed to refresh plugin state; retaining the last applied state:",
+				error,
+			);
+		}
+	}
+
+	/** Apply newer generation-tagged snapshots; callers choose their freshness boundary. */
+	async refreshPluginState(requestedPluginId?: string, observedGeneration?: bigint): Promise<void> {
+		const repo = new PluginStateRepository(this.db);
+		const generation = observedGeneration ?? (await repo.getGeneration());
+		const pending = this.pluginStateSnapshot;
+		if (
+			generation > this.appliedPluginGeneration ||
+			(pending && pending.generation > this.appliedPluginGeneration) ||
+			this.pluginPipelineDirty ||
+			(requestedPluginId
+				? this.needsPluginRetry(requestedPluginId)
+				: pending?.states.some((state) => this.needsPluginRetry(state.pluginId)))
+		) {
+			await this.withPluginStateLock(async (isCurrentClaim) => {
+				let snapshot = this.pluginStateSnapshot;
+				if (!snapshot || generation > snapshot.generation) {
+					snapshot = await repo.getSnapshot();
+					if (!isCurrentClaim()) return;
+					if (snapshot.generation < generation) {
+						throw new Error("Plugin snapshot precedes its generation");
+					}
+				}
+				await this.applyPluginStateSnapshot(snapshot, isCurrentClaim, requestedPluginId);
+				if (!isCurrentClaim()) return;
+				if (this.pluginStateSnapshot) {
+					await this.retryRuntimePlugins(
+						this.pluginStateSnapshot,
+						isCurrentClaim,
+						requestedPluginId,
+					);
+				}
+				await this.finishPluginPipeline(isCurrentClaim);
+			});
+		}
+		if (requestedPluginId) {
+			const state = this.pluginStateSnapshot?.states.find(
+				(item) => item.pluginId === requestedPluginId,
+			);
+			if (state?.status === "active") {
+				const failure = this.pluginRefreshFailures.get(requestedPluginId);
+				if (failure?.stateKey === this.pluginStateFingerprint(state)) throw failure.error;
+			}
+		}
+	}
+
+	private pluginStateFingerprint(state: PluginState): string {
+		return JSON.stringify([
+			state.source,
+			state.status,
+			state.version,
+			state.marketplaceVersion,
+			state.installedAt,
+			state.activatedAt,
+			state.deactivatedAt,
+		]);
+	}
+
+	private runtimePluginVersion(state: PluginState): string {
+		return state.source === "marketplace"
+			? (state.marketplaceVersion ?? state.version)
+			: state.version;
+	}
+
+	private isRuntimePluginState(state: PluginState): boolean {
+		return (
+			(state.source === "marketplace" && !!this.config.marketplace) ||
+			(state.source === "registry" && !!getRegistryConfigInput(this.config.registry))
+		);
+	}
+
+	private needsPluginRetry(pluginId: string): boolean {
+		const state = this.pluginStateSnapshot?.states.find((item) => item.pluginId === pluginId);
+		if (!state || state.status !== "active" || !this.isRuntimePluginState(state)) return false;
+		const failure = this.pluginRefreshFailures.get(pluginId);
+		if (failure?.stateKey === this.pluginStateFingerprint(state) && Date.now() < failure.retryAt)
+			return false;
+		return !sandboxedPluginCache.has(`${pluginId}:${this.runtimePluginVersion(state)}`);
+	}
+
+	private async finishPluginPipeline(isCurrentClaim: () => boolean): Promise<void> {
+		if (this.pluginPipelineDirty) {
+			await this.rebuildHookPipeline(isCurrentClaim);
+			if (!isCurrentClaim()) throw new Error("Plugin synchronization was superseded");
+			this.pluginPipelineDirty = false;
+		}
+	}
+
+	private async applyPluginStateSnapshot(
+		snapshot: PluginStateSnapshot,
+		isCurrentClaim: () => boolean,
+		requestedPluginId?: string,
+	): Promise<void> {
+		if (!isCurrentClaim()) return;
+		if (this.pluginStateSnapshot && snapshot.generation < this.pluginStateSnapshot.generation) {
+			snapshot = this.pluginStateSnapshot;
+		}
+		const states = new Map(snapshot.states.map((state) => [state.pluginId, state]));
+		if (snapshot.generation <= this.appliedPluginGeneration) {
+			if (!this.runtimeDeps.sandboxBypassed)
+				await this.discardInactiveRuntimePlugins(states, isCurrentClaim);
 			return;
 		}
+		this.pluginStateSnapshot = snapshot;
+		for (const pluginId of this.pluginStates.keys()) {
+			if (states.has(pluginId)) continue;
+			this.pluginStates.delete(pluginId);
+			this.pluginRefreshFailures.delete(pluginId);
+			const configured =
+				this.runtimeDeps.plugins.some((plugin) => plugin.id === pluginId) ||
+				this.sandboxedPluginEntries.some((plugin) => plugin.id === pluginId);
+			if (this.enabledPlugins.has(pluginId) !== configured) this.pluginPipelineDirty = true;
+			if (configured) this.enabledPlugins.add(pluginId);
+			else this.enabledPlugins.delete(pluginId);
+			this.setSandboxedPluginActive(pluginId, configured);
+		}
+		for (const state of snapshot.states) {
+			const enabled = state.status === "active";
+			if (this.enabledPlugins.has(state.pluginId) !== enabled) this.pluginPipelineDirty = true;
+			this.pluginStates.set(state.pluginId, state.status);
+			if (enabled) this.enabledPlugins.add(state.pluginId);
+			else this.enabledPlugins.delete(state.pluginId);
+			this.setSandboxedPluginActive(state.pluginId, enabled);
+			const failure = this.pluginRefreshFailures.get(state.pluginId);
+			if (failure && failure.stateKey !== this.pluginStateFingerprint(state)) {
+				this.pluginRefreshFailures.delete(state.pluginId);
+			}
+		}
 
-		await this.syncSandboxedSourcePlugins("marketplace", states, assertCurrent);
+		if (this.runtimeDeps.sandboxBypassed) {
+			if (this.config.marketplace) {
+				await this.syncMarketplacePluginsBypassed(snapshot.states, isCurrentClaim);
+			}
+		} else {
+			await this.discardInactiveRuntimePlugins(states, isCurrentClaim);
+			await this.retryRuntimePlugins(snapshot, isCurrentClaim, requestedPluginId);
+		}
+		await this.finishPluginPipeline(isCurrentClaim);
+		if (!isCurrentClaim()) throw new Error("Plugin synchronization was superseded");
+		this.appliedPluginGeneration = snapshot.generation;
 	}
 
-	/**
-	 * Synchronize registry plugin runtime state with DB + storage.
-	 *
-	 * Mirrors {@link syncMarketplacePlugins} for plugins installed via the
-	 * experimental decentralized plugin registry. Called after install,
-	 * update, and uninstall handlers complete.
-	 */
-	async syncRegistryPlugins(): Promise<void> {
-		return this.serializePluginStateUpdate((assertCurrent) =>
-			this.syncRegistryPluginState(undefined, assertCurrent),
-		);
-	}
-
-	private async syncRegistryPluginState(
-		states?: PluginState[],
-		assertCurrent: () => void = () => {},
+	private async discardInactiveRuntimePlugins(
+		states: ReadonlyMap<string, PluginState>,
+		isCurrentClaim: () => boolean,
 	): Promise<void> {
-		if (!getRegistryConfigInput(this.config.registry)) return;
-		await this.syncSandboxedSourcePlugins("registry", states, assertCurrent);
+		for (const key of [...registryPluginKeys, ...marketplacePluginKeys]) {
+			const pluginId = key.slice(0, key.lastIndexOf(":"));
+			const desired = states.get(pluginId);
+			const source = registryPluginKeys.has(key) ? "registry" : "marketplace";
+			if (
+				desired?.status === "active" &&
+				this.isRuntimePluginState(desired) &&
+				desired.source === source
+			)
+				continue;
+			await this.discardRuntimePlugin(key, isCurrentClaim);
+		}
 	}
 
-	/**
-	 * Internal: reconcile in-memory sandboxed-plugin state with the
-	 * `_plugin_state` table for the given source tier. Shared
-	 * implementation behind {@link syncMarketplacePlugins} and
-	 * {@link syncRegistryPlugins}.
-	 *
-	 * Each source tier has its own key set in `${source}PluginKeys` so a
-	 * sync for one tier doesn't invalidate the other.
-	 */
-	private async syncSandboxedSourcePlugins(
-		source: "marketplace" | "registry",
-		snapshot?: PluginState[],
-		assertCurrent: () => void = () => {},
-	): Promise<void> {
-		if (!this.storage) return;
-		if (!sandboxRunner || !sandboxRunner.isAvailable()) return;
-
-		const keySet = source === "marketplace" ? marketplacePluginKeys : registryPluginKeys;
-		let pipelineChanged = false;
-
+	private async discardRuntimePlugin(key: string, isCurrentClaim: () => boolean): Promise<void> {
+		const pluginId = key.slice(0, key.lastIndexOf(":"));
 		try {
-			const stateRepo = new PluginStateRepository(this.db);
-			const states = snapshot
-				? snapshot.filter((state) => state.source === source)
-				: source === "marketplace"
-					? await stateRepo.getMarketplacePlugins()
-					: await stateRepo.getRegistryPlugins();
-
-			assertCurrent();
-			const desired = new Map<string, string>();
-			for (const state of states) {
-				const wasEnabled = this.enabledPlugins.has(state.pluginId);
-				this.pluginPipelineDirty ||= wasEnabled !== (state.status === "active");
-				this.pluginStates.set(state.pluginId, state.status);
-				if (state.status === "active") {
-					this.enabledPlugins.add(state.pluginId);
-				} else {
-					this.enabledPlugins.delete(state.pluginId);
-				}
-				pipelineChanged ||= wasEnabled !== (state.status === "active");
-				if (state.status !== "active") continue;
-				// Marketplace plugins use `marketplaceVersion` when present;
-				// registry plugins always use `version`.
-				const desiredVersion =
-					source === "marketplace" ? (state.marketplaceVersion ?? state.version) : state.version;
-				desired.set(state.pluginId, desiredVersion);
-			}
-
-			// Remove uninstalled or no-longer-active plugins from memory.
-			const keysToRemove: string[] = [];
-			for (const key of keySet) {
-				const [pluginId] = key.split(":");
-				if (!pluginId) continue;
-				const desiredVersion = desired.get(pluginId);
-				if (desiredVersion && key === `${pluginId}:${desiredVersion}`) continue;
-				keysToRemove.push(key);
-			}
-
-			for (const key of keysToRemove) {
-				const [pluginId] = key.split(":");
-				if (!pluginId) continue;
-				const desiredVersion = desired.get(pluginId);
-				if (!desiredVersion) {
-					this.pluginPipelineDirty ||= this.enabledPlugins.has(pluginId);
-					this.pluginStates.delete(pluginId);
-					this.enabledPlugins.delete(pluginId);
-				}
-
-				const existing = sandboxedPluginCache.get(key);
-				if (existing) {
-					try {
-						await existing.terminate();
-					} catch (error) {
-						console.warn(`EmDash: Failed to terminate sandboxed plugin ${key}:`, error);
-					}
-				}
-
-				assertCurrent();
-				sandboxedPluginCache.delete(key);
-				sandboxedManifestCache.delete(key);
-				this.sandboxedPlugins.delete(key);
-				this.removePluginFromLists(pluginId);
-				keySet.delete(key);
-				pipelineChanged = true;
-				if (pluginId) {
-					sandboxedRouteMetaCache.delete(pluginId);
-					marketplaceManifestCache.delete(pluginId);
-				}
-			}
-
-			// Load newly active plugins.
-			for (const [pluginId, version] of desired) {
-				try {
-					const key = `${pluginId}:${version}`;
-					if (sandboxedPluginCache.has(key)) {
-						keySet.add(key);
-						continue;
-					}
-
-					const bundle = await loadBundleFromR2(this.storage, pluginId, version, source);
-					assertCurrent();
-					if (!bundle) {
-						console.warn(`EmDash: ${source} plugin ${pluginId}@${version} not found in R2`);
-						continue;
-					}
-
-					const routeMetaMap = new Map<string, RouteMeta>();
-					for (const entry of bundle.manifest.routes) {
-						const normalized = normalizeManifestRoute(entry);
-						routeMetaMap.set(normalized.name, buildRouteMeta(normalized));
-					}
-					const loaded = await sandboxRunner.load(bundle.manifest, bundle.backendCode);
-					let proxy: ResolvedPlugin;
-					try {
-						assertCurrent();
-						proxy = createSandboxedPluginProxy(bundle.manifest, loaded);
-					} catch (error) {
-						// Runners can share an instance by key with the newer owner.
-						if (!sandboxedPluginCache.has(key)) await loaded.terminate();
-						throw error;
-					}
-					this.invalidateStorageIndexReadiness(pluginId);
-					sandboxedPluginCache.set(key, loaded);
-					sandboxedManifestCache.set(key, bundle.manifest);
-					this.sandboxedPlugins.set(key, loaded);
-					this.pluginPipelineDirty = true;
-					this.allPipelinePlugins.push(proxy);
-					keySet.add(key);
-					pipelineChanged = true;
-
-					// Cache manifest admin config for getManifest()
-					marketplaceManifestCache.set(pluginId, {
-						id: bundle.manifest.id,
-						version: bundle.manifest.version,
-						admin: bundle.manifest.admin,
-						mcp: bundle.manifest.mcp,
-						storage: bundle.manifest.storage,
-						allowedHosts: bundle.manifest.allowedHosts,
-						capabilities: bundle.manifest.capabilities,
-					});
-
-					// Cache route metadata from manifest for auth decisions
-					if (routeMetaMap.size > 0) {
-						sandboxedRouteMetaCache.set(pluginId, routeMetaMap);
-					} else {
-						sandboxedRouteMetaCache.delete(pluginId);
-					}
-				} catch (error) {
-					assertCurrent();
-					console.error(`EmDash: Failed to load ${source} plugin ${pluginId}@${version}:`, error);
-				}
-			}
+			const instance = sandboxedPluginCache.get(key);
+			instance?.setActive?.(false);
+			await instance?.terminate();
 		} catch (error) {
-			console.error(`EmDash: Failed to sync ${source} plugins:`, error);
-			if (snapshot) throw error;
-		} finally {
-			if (pipelineChanged) {
-				assertCurrent();
-				await this.rebuildHookPipeline(assertCurrent);
+			console.warn(`EmDash: Failed to terminate sandboxed plugin ${key}:`, error);
+		}
+		if (!isCurrentClaim()) throw new Error("Plugin synchronization was superseded");
+		sandboxedPluginCache.delete(key);
+		sandboxedManifestCache.delete(key);
+		this.sandboxedPlugins.delete(key);
+		registryPluginKeys.delete(key);
+		marketplacePluginKeys.delete(key);
+		sandboxedRouteMetaCache.delete(pluginId);
+		marketplaceManifestCache.delete(pluginId);
+		this.removePluginFromLists(pluginId);
+		this.pluginPipelineDirty = true;
+	}
+
+	private async retryRuntimePlugins(
+		snapshot: PluginStateSnapshot,
+		isCurrentClaim: () => boolean,
+		requestedPluginId?: string,
+		includeInactive = false,
+	): Promise<void> {
+		if (
+			this.runtimeDeps.sandboxBypassed ||
+			!this.storage ||
+			!sandboxRunner ||
+			!this.installedPluginSandboxAvailable
+		)
+			return;
+		for (const state of snapshot.states) {
+			if (requestedPluginId && state.pluginId !== requestedPluginId) continue;
+			if ((!includeInactive && state.status !== "active") || !this.isRuntimePluginState(state))
+				continue;
+			const pluginId = state.pluginId;
+			const version = this.runtimePluginVersion(state);
+			const key = `${pluginId}:${version}`;
+			if (sandboxedPluginCache.has(key)) continue;
+			const stateKey = this.pluginStateFingerprint(state);
+			const failed = this.pluginRefreshFailures.get(pluginId);
+			if (failed?.stateKey === stateKey && Date.now() < failed.retryAt) continue;
+			try {
+				const bundle = await loadBundleFromR2(
+					this.storage,
+					pluginId,
+					version,
+					state.source === "registry" ? "registry" : "marketplace",
+				);
+				if (!isCurrentClaim()) throw new Error("Plugin synchronization was superseded");
+				if (!bundle) throw new Error(`Plugin bundle unavailable: ${pluginId}@${version}`);
+				const loaded = await sandboxRunner.load(bundle.manifest, bundle.backendCode);
+				if (!isCurrentClaim()) {
+					if (sandboxedPluginCache.get(key) !== loaded) await loaded.terminate();
+					throw new Error("Plugin synchronization was superseded");
+				}
+				for (const previous of [...registryPluginKeys, ...marketplacePluginKeys]) {
+					if (previous !== key && previous.slice(0, previous.lastIndexOf(":")) === pluginId) {
+						await this.discardRuntimePlugin(previous, isCurrentClaim);
+					}
+				}
+				this.invalidateStorageIndexReadiness(pluginId);
+				sandboxedPluginCache.set(key, loaded);
+				sandboxedManifestCache.set(key, bundle.manifest);
+				this.sandboxedPlugins.set(key, loaded);
+				this.allPipelinePlugins.push(createSandboxedPluginProxy(bundle.manifest, loaded));
+				(state.source === "registry" ? registryPluginKeys : marketplacePluginKeys).add(key);
+				this.pluginRefreshFailures.delete(pluginId);
+				this.pluginPipelineDirty = true;
+				marketplaceManifestCache.set(pluginId, {
+					id: bundle.manifest.id,
+					version: bundle.manifest.version,
+					admin: bundle.manifest.admin,
+					mcp: bundle.manifest.mcp,
+					storage: bundle.manifest.storage,
+					allowedHosts: bundle.manifest.allowedHosts,
+					capabilities: bundle.manifest.capabilities,
+				});
+				const routeMeta = new Map<string, RouteMeta>();
+				for (const entry of bundle.manifest.routes) {
+					const normalized = normalizeManifestRoute(entry);
+					routeMeta.set(normalized.name, buildRouteMeta(normalized));
+				}
+				if (routeMeta.size > 0) sandboxedRouteMetaCache.set(pluginId, routeMeta);
+				else sandboxedRouteMetaCache.delete(pluginId);
+			} catch (error) {
+				if (!isCurrentClaim()) throw error;
+				this.pluginRefreshFailures.set(pluginId, {
+					stateKey,
+					retryAt: Date.now() + INSTALLED_PLUGIN_REFRESH_RETRY_MS,
+					error,
+				});
+				console.error(`EmDash: Failed to load plugin ${pluginId}@${version}:`, error);
 			}
 		}
 	}
@@ -2052,10 +2431,12 @@ export class EmDashRuntime {
 	 * Mutates allPipelinePlugins and configuredPlugins in place.
 	 */
 	private removePluginFromLists(pluginId: string): void {
-		this.pluginPipelineDirty = true;
 		this.invalidateStorageIndexReadiness(pluginId);
 		const allIdx = this.allPipelinePlugins.findIndex((p) => p.id === pluginId);
-		if (allIdx !== -1) this.allPipelinePlugins.splice(allIdx, 1);
+		if (allIdx !== -1) {
+			this.allPipelinePlugins.splice(allIdx, 1);
+			this.pluginPipelineDirty = true;
+		}
 		const configIdx = this.configuredPlugins.findIndex((p) => p.id === pluginId);
 		if (configIdx !== -1) this.configuredPlugins.splice(configIdx, 1);
 	}
@@ -2068,8 +2449,7 @@ export class EmDashRuntime {
 	 * admin installs/updates/uninstalls a marketplace plugin. Otherwise the
 	 * admin UI shows stale data until the server restarts.
 	 *
-	 * Hooks and routes still won't execute under bypass (matches the
-	 * cold-start bypass behavior in loadMarketplacePluginsBypassed).
+	 * Lifecycle hooks belong to the mutation owner, not snapshot materialization.
 	 *
 	 * Known limitation: bypass plugins are loaded via `import(dataUrl)`,
 	 * which Node's ESM cache keys on the full URL. Updates create fresh
@@ -2079,29 +2459,21 @@ export class EmDashRuntime {
 	 * fix would be vm.SourceTextModule for explicit lifecycle management.
 	 */
 	private async syncMarketplacePluginsBypassed(
-		snapshot?: PluginState[],
-		assertCurrent: () => void = () => {},
+		states: readonly PluginState[],
+		isCurrentClaim: () => boolean,
 	): Promise<void> {
 		if (!this.storage) return;
-		let pipelineChanged = false;
 		try {
-			const stateRepo = new PluginStateRepository(this.db);
-			const marketplaceStates = snapshot
-				? snapshot.filter((state) => state.source === "marketplace")
-				: await stateRepo.getMarketplacePlugins();
+			const marketplaceStates = states.filter((state) => state.source === "marketplace");
 
-			assertCurrent();
 			const desired = new Map<string, string>();
 			for (const state of marketplaceStates) {
-				const wasEnabled = this.enabledPlugins.has(state.pluginId);
-				this.pluginPipelineDirty ||= wasEnabled !== (state.status === "active");
 				this.pluginStates.set(state.pluginId, state.status);
 				if (state.status === "active") {
 					this.enabledPlugins.add(state.pluginId);
 				} else {
 					this.enabledPlugins.delete(state.pluginId);
 				}
-				pipelineChanged ||= wasEnabled !== (state.status === "active");
 				if (state.status !== "active") continue;
 				desired.set(state.pluginId, state.marketplaceVersion ?? state.version);
 			}
@@ -2112,31 +2484,7 @@ export class EmDashRuntime {
 				if (!desired.has(pluginId)) toRemove.push(pluginId);
 			}
 			for (const pluginId of toRemove) {
-				pipelineChanged = true;
-				// Fire plugin:deactivate hook before removal
-				const resolved = snapshot
-					? undefined
-					: this.allPipelinePlugins.find((p) => p.id === pluginId);
-				if (resolved) {
-					try {
-						const deactivateHook = resolved.hooks?.["plugin:deactivate"];
-						if (deactivateHook) {
-							const handler =
-								typeof deactivateHook === "function" ? deactivateHook : deactivateHook.handler;
-							if (typeof handler === "function") {
-								// Sandbox-bypass cleanup: the plugin context isn't constructable
-								// here (no DB binding, no media, etc.), but well-behaved
-								// deactivate hooks should be no-op safe. If a hook does require
-								// ctx, it throws and the surrounding catch logs it.
-								// eslint-disable-next-line typescript-eslint/no-unsafe-type-assertion -- best-effort cleanup; see comment above
-								await handler({ pluginId }, {} as never);
-							}
-						}
-					} catch (err) {
-						console.warn(`[emdash] plugin:deactivate hook failed for ${pluginId}:`, err);
-					}
-				}
-				assertCurrent();
+				if (!isCurrentClaim()) throw new Error("Plugin synchronization was superseded");
 				marketplaceManifestCache.delete(pluginId);
 				sandboxedRouteMetaCache.delete(pluginId);
 				// Remove from pipeline lists too (mutate in place since the
@@ -2146,13 +2494,16 @@ export class EmDashRuntime {
 			}
 
 			// Load plugin code, adapt as trusted plugins, and add to pipeline lists
-			const { adaptSandboxEntry } = await import("./plugins/adapt-sandbox-entry.js");
-			assertCurrent();
 			for (const [pluginId, version] of desired) {
-				const existing = this.allPipelinePlugins.find((p) => p.id === pluginId);
-				if (existing?.version === version) continue;
+				if (
+					marketplaceManifestCache.get(pluginId)?.version === version &&
+					this.configuredPlugins.some(
+						(plugin) => plugin.id === pluginId && plugin.version === version,
+					)
+				)
+					continue;
 				const bundle = await loadBundleFromR2(this.storage, pluginId, version);
-				assertCurrent();
+				if (!isCurrentClaim()) throw new Error("Plugin synchronization was superseded");
 				if (!bundle) {
 					console.warn(`EmDash: Marketplace plugin ${pluginId}@${version} not found in R2`);
 					continue;
@@ -2177,48 +2528,19 @@ export class EmDashRuntime {
 					sandboxedRouteMetaCache.delete(pluginId);
 				}
 
+				// Skip if already in the pipeline at this version
+				const existing = this.allPipelinePlugins.find((p) => p.id === pluginId);
+				if (existing && existing.version === bundle.manifest.version) continue;
+
 				this.invalidateStorageIndexReadiness(pluginId);
 				// Remove any older version
 				if (existing) {
-					pipelineChanged = true;
 					this.removePluginFromLists(pluginId);
 				}
 
 				try {
-					const dataUrl = `data:text/javascript;base64,${Buffer.from(bundle.backendCode).toString("base64")}`;
-					// Dynamic data: import returns `any` from a base64-encoded module.
-					// We trust the bundle to be shaped like a plugin (built by plugin-cli);
-					// adaptSandboxEntry then validates fields it cares about.
-					// eslint-disable-next-line typescript-eslint/no-unsafe-type-assertion -- dynamic module from trusted bundle
-					const pluginModule = (await import(/* @vite-ignore */ dataUrl)) as Record<
-						string,
-						unknown
-					>;
-					assertCurrent();
-					const pluginDef = (pluginModule.default ?? pluginModule) as Parameters<
-						typeof adaptSandboxEntry
-					>[0];
-					const adapted = adaptSandboxEntry(pluginDef, {
-						id: bundle.manifest.id,
-						version: bundle.manifest.version,
-						entrypoint: "",
-						capabilities: bundle.manifest.capabilities ?? [],
-						allowedHosts: bundle.manifest.allowedHosts ?? [],
-						// eslint-disable-next-line typescript-eslint/no-unsafe-type-assertion -- adaptSandboxEntry copies storage through
-						storage: (bundle.manifest.storage ?? {}) as never,
-						adminPages: bundle.manifest.admin?.pages,
-						adminWidgets: bundle.manifest.admin?.widgets?.map((w) => ({
-							id: w.id,
-							title: w.title,
-							size:
-								w.size === "full" || w.size === "half" || w.size === "third" ? w.size : undefined,
-						})),
-						settingsSchema: bundle.manifest.admin?.settingsSchema,
-						editorPanels: bundle.manifest.admin?.editorPanels,
-						editorActions: bundle.manifest.admin?.editorActions,
-						mcp: bundle.manifest.mcp,
-					});
-					pipelineChanged = true;
+					const adapted = await this.adaptBypassedRuntimePlugin(bundle);
+					if (!isCurrentClaim()) throw new Error("Plugin synchronization was superseded");
 					this.pluginPipelineDirty = true;
 					this.allPipelinePlugins.push(adapted);
 					this.configuredPlugins.push(adapted);
@@ -2228,18 +2550,46 @@ export class EmDashRuntime {
 						`EmDash: Failed to load marketplace plugin ${pluginId}@${version} in-process:`,
 						error,
 					);
-					assertCurrent();
 				}
 			}
 		} catch (error) {
 			console.error("EmDash: Failed to sync marketplace plugins (bypass):", error);
-			if (snapshot) throw error;
-		} finally {
-			if (pipelineChanged) {
-				assertCurrent();
-				await this.rebuildHookPipeline(assertCurrent);
-			}
 		}
+	}
+
+	private async adaptBypassedRuntimePlugin(bundle: {
+		manifest: PluginManifest;
+		backendCode: string;
+	}): Promise<ResolvedPlugin> {
+		const { adaptSandboxEntry } = await import("./plugins/adapt-sandbox-entry.js");
+		const dataUrl = `data:text/javascript;base64,${Buffer.from(bundle.backendCode).toString("base64")}`;
+		// Dynamic data: import returns `any` from a base64-encoded module.
+		// We trust the bundle to be shaped like a plugin (built by plugin-cli);
+		// adaptSandboxEntry then validates fields it cares about.
+		// eslint-disable-next-line typescript-eslint/no-unsafe-type-assertion -- dynamic module from trusted bundle
+		const pluginModule = (await import(/* @vite-ignore */ dataUrl)) as Record<string, unknown>;
+		const pluginDef = (pluginModule.default ?? pluginModule) as Parameters<
+			typeof adaptSandboxEntry
+		>[0];
+		return adaptSandboxEntry(pluginDef, {
+			id: bundle.manifest.id,
+			version: bundle.manifest.version,
+			entrypoint: "",
+			capabilities: bundle.manifest.capabilities ?? [],
+			allowedHosts: bundle.manifest.allowedHosts ?? [],
+			// eslint-disable-next-line typescript-eslint/no-unsafe-type-assertion -- adaptSandboxEntry copies storage through
+			storage: (bundle.manifest.storage ?? {}) as never,
+			adminPages: bundle.manifest.admin?.pages,
+			adminWidgets: bundle.manifest.admin?.widgets?.map((w) => ({
+				id: w.id,
+				title: w.title,
+				size: w.size === "full" || w.size === "half" || w.size === "third" ? w.size : undefined,
+			})),
+			settingsSchema: bundle.manifest.admin?.settingsSchema,
+			editorPanels: bundle.manifest.admin?.editorPanels,
+			editorActions: bundle.manifest.admin?.editorActions,
+			mcp: bundle.manifest.mcp,
+		});
 	}
 
 	/**
@@ -2249,6 +2599,8 @@ export class EmDashRuntime {
 		deps: RuntimeDependencies,
 		timings?: Array<{ name: string; dur: number; desc?: string }>,
 	): Promise<EmDashRuntime> {
+		setDevServer(import.meta.env.DEV && devServer);
+		if (import.meta.env.DEV && devServer) markDevServer();
 		// Helper: time a phase and push into the shared timings array when
 		// provided. Uses performance.now() — monotonic across async boundaries.
 		// No-op when `timings` wasn't passed (preserves backwards compatibility
@@ -2337,11 +2689,11 @@ export class EmDashRuntime {
 				siteOpts.get("site:title"),
 				siteOpts.get("emdash:site_title"),
 			);
-			const siteUrl = resolveSiteOrigin(
-				deps.config,
-				siteOpts.get("site:url"),
-				siteOpts.get("emdash:site_url"),
-			);
+			const siteUrl = resolveSiteOrigin({
+				config: deps.config,
+				siteUrlSetting: siteOpts.get("site:url"),
+				setupUrl: siteOpts.get("emdash:site_url"),
+			});
 			const locale = siteOpts.get("emdash:locale");
 			const repairVersion = siteOpts.get(LOCALE_CASING_REPAIR_OPTION);
 			return {
@@ -2368,6 +2720,7 @@ export class EmDashRuntime {
 				pluginStates: Map<string, string>;
 				pluginStatesRead: boolean;
 				installedPluginStates: PluginState[];
+				pluginStateSnapshot?: PluginStateSnapshot;
 				exclusiveHookSelections?: Map<string, string | undefined>;
 				site?: Awaited<ReturnType<typeof readSiteInfo>>;
 				seedCollectionsReadable: boolean;
@@ -2380,12 +2733,15 @@ export class EmDashRuntime {
 			const coldStartReads: Array<Promise<void>> = [
 				phase("rt.plugins", "Plugin states", async () => {
 					try {
-						const states = await readDb.selectFrom("_plugin_state").selectAll().execute();
-						reads.pluginStates = new Map(states.map((s) => [s.plugin_id, s.status]));
+						const snapshot = await new PluginStateRepository(readDb).getSnapshot();
+						reads.pluginStates = new Map(
+							snapshot.states.map((state) => [state.pluginId, state.status]),
+						);
 						reads.pluginStatesRead = true;
-						reads.installedPluginStates = states
-							.filter((s) => s.source === "marketplace" || s.source === "registry")
-							.map(rowToPluginState);
+						reads.pluginStateSnapshot = snapshot;
+						reads.installedPluginStates = snapshot.states.filter(
+							(state) => state.source === "marketplace" || state.source === "registry",
+						);
 					} catch (error) {
 						captureMissingManualSchema(error);
 						// _plugin_state may not exist yet on a pre-migration db.
@@ -2507,7 +2863,10 @@ export class EmDashRuntime {
 
 		const readDb = coalescingDb ?? db;
 		const foldedReads = await foldedColdStartReads;
-		const reads = foldedReads && migrationsCurrent ? foldedReads : await runColdStartReads(readDb);
+		const reads =
+			foldedReads && migrationsCurrent
+				? foldedReads
+				: await runColdStartReads(foldedReads ? db : readDb);
 		const {
 			pluginStates,
 			pluginStatesRead,
@@ -2566,7 +2925,7 @@ export class EmDashRuntime {
 						const { validateSeed } = await import("./seed/validate.js");
 
 						const seed = await loadSeed();
-						const validation = validateSeed(seed);
+						const validation = validateSeed(seed, { validateContent: false });
 						if (!validation.valid) return false;
 
 						const seedResult = await applySeed(db, seed, { onConflict: "skip" });
@@ -2582,10 +2941,10 @@ export class EmDashRuntime {
 					},
 					{ deadlineMs: DB_INIT_DEADLINE_MS, anchor: (promise) => after(() => promise) },
 				);
-				// The site-info read ran before the seed wrote its defaults, so
-				// refresh the snapshot the plugin context sees.
+				// The site-info read ran before the seed wrote its defaults to `db`, so
+				// refresh from `db` rather than the coalescing read connection.
 				try {
-					siteInfo = (await readSiteInfo(readDb)).siteInfo;
+					siteInfo = (await readSiteInfo(db)).siteInfo;
 				} catch {
 					// Non-fatal — plugin context falls back to undefined fields.
 				}
@@ -2616,11 +2975,12 @@ export class EmDashRuntime {
 		// configuredPlugins list (for route dispatch).
 		const bypassedPluginsList: ResolvedPlugin[] = [];
 
-		// In dev mode, register a built-in console email provider.
+		// Under `astro dev`, register a built-in console email provider.
 		// It participates in exclusive hook resolution like any other plugin —
 		// auto-selected when it's the sole provider, overridden when a real one is configured.
-		// Gated by import.meta.env.DEV to prevent silent email loss in production.
-		if (import.meta.env.DEV) {
+		// Built output never registers it, whatever NODE_ENV the build had, so
+		// email is not silently dropped in a deployment.
+		if (import.meta.env.DEV && devServer) {
 			try {
 				const devConsolePlugin = definePlugin({
 					id: DEV_CONSOLE_EMAIL_PLUGIN_ID,
@@ -2757,7 +3117,7 @@ export class EmDashRuntime {
 		// sandbox phase above, not on each other, so when both are enabled
 		// they run concurrently instead of paying two sequential loads.
 		// In bypass mode marketplace plugins were already handled above.
-		const installedTierPhases: Promise<void>[] = [];
+		const installedTierPhases: Promise<boolean>[] = [];
 		if (deps.config.marketplace && storage && !deps.sandboxBypassed) {
 			installedTierPhases.push(
 				phase("rt.market", "Marketplace plugins", () =>
@@ -2790,9 +3150,7 @@ export class EmDashRuntime {
 				),
 			);
 		}
-		if (installedTierPhases.length > 0) {
-			await Promise.all(installedTierPhases);
-		}
+		const installedPluginSandboxAvailable = (await Promise.all(installedTierPhases)).some(Boolean);
 
 		const configuredSandboxIds = new Set(deps.sandboxedPluginEntries.map((entry) => entry.id));
 		const sandboxedPlugins = new Map(
@@ -2824,61 +3182,10 @@ export class EmDashRuntime {
 			if (!runtimeRef.current) throw new Error("EmDash runtime is not ready");
 			return runtimeRef.current;
 		};
-		const contentActions: ContentActionCallbacks = {
-			begin: (pluginId, invocationId, invalidateContentCache) =>
-				requireRuntime().beginPluginInvocation(pluginId, invocationId, invalidateContentCache),
-			flush: (pluginId, invocationId, final) =>
-				requireRuntime().flushPluginAfterHooks(pluginId, invocationId, final),
-			getVersioned: (pluginId, collection, id) =>
-				requireRuntime().pluginGetVersioned(pluginId, collection, id),
-			publish: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
-				requireRuntime().pluginPublish(
-					pluginId,
-					collection,
-					id,
-					options,
-					invocationId,
-					invalidateContentCache,
-				),
-			unpublish: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
-				requireRuntime().pluginUnpublish(
-					pluginId,
-					collection,
-					id,
-					options,
-					invocationId,
-					invalidateContentCache,
-				),
-			schedule: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
-				requireRuntime().pluginSchedule(
-					pluginId,
-					collection,
-					id,
-					options,
-					invocationId,
-					invalidateContentCache,
-				),
-			unschedule: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
-				requireRuntime().pluginUnschedule(
-					pluginId,
-					collection,
-					id,
-					options,
-					invocationId,
-					invalidateContentCache,
-				),
-			getTrashedVersioned: (pluginId, collection, id) =>
-				requireRuntime().pluginGetTrashedVersioned(pluginId, collection, id),
-			restore: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
-				requireRuntime().pluginRestore(
-					pluginId,
-					collection,
-					id,
-					options,
-					invocationId,
-					invalidateContentCache,
-				),
-		};
+		const { contentActions, contentCreate } = EmDashRuntime.sandboxContentCallbacks(
+			requireRuntime,
+			() => runtimeRef.current,
+		);
 		const pipelineFactoryOptions = {
 			db,
 			getDb: resolveDb,
@@ -2958,7 +3265,7 @@ export class EmDashRuntime {
 		// so the timer scheduler's cleanup can route scheduled publishing through
 		// the runtime wrapper (firing content:afterPublish hooks). The first tick
 		// is ≥1s out, well after the synchronous assignment below.
-		await phase("rt.cron", "Cron init (recovery deferred post-response)", async () => {
+		await phase("rt.cron", "Cron init", async () => {
 			try {
 				cronExecutor = new CronExecutor(resolveDb, invokeCronHook, deps.now);
 				// Plugin schedules are always database-backed. On long-lived runtimes this
@@ -2966,26 +3273,6 @@ export class EmDashRuntime {
 				// drives execution, so rescheduling is intentionally a no-op.
 				pipeline.setContextFactory({
 					cronReschedule: () => cronScheduler?.reschedule(),
-				});
-
-				// Recover stale locks from previous crashes. Pure bookkeeping
-				// against the _emdash_cron_tasks table — no request needs the
-				// result — so we defer it past the response via after(). On
-				// Cloudflare this goes into waitUntil (extending the worker
-				// lifetime); on Node it's fire-and-forget (the process stays
-				// up anyway). Saves one cold-start write per D1 isolate.
-				const executorForRecovery = cronExecutor;
-				after(async () => {
-					try {
-						const recovered = await executorForRecovery.recoverStaleLocks();
-						if (recovered > 0) {
-							console.log(`[cron] Recovered ${recovered} stale task lock(s)`);
-						}
-					} catch (error) {
-						// Keep the `[cron]` prefix so a failure is easy to trace back
-						// rather than surfacing as a generic deferred-task error.
-						console.error("[cron] Failed to recover stale task locks:", error);
-					}
 				});
 
 				// The platform decides whether a long-lived timer heartbeat exists.
@@ -3007,6 +3294,7 @@ export class EmDashRuntime {
 						if (!runtime) return;
 						const currentTime = deps.now?.() ?? new Date();
 						try {
+							await runtime.ensurePluginStateFresh();
 							await runtime.runScheduledMaintenanceTick({}, currentTime);
 						} catch (error) {
 							console.error("[scheduled] Maintenance tick failed:", error);
@@ -3024,6 +3312,8 @@ export class EmDashRuntime {
 		sandboxRunner?.setCronReschedule?.(() => cronScheduler?.reschedule());
 
 		const runtime = new EmDashRuntime({
+			installedPluginSandboxAvailable,
+			pluginStateSnapshot: reads.pluginStateSnapshot,
 			db,
 			storage,
 			// Include bypassed sandboxed plugins in configuredPlugins so route
@@ -3046,36 +3336,6 @@ export class EmDashRuntime {
 			runtimeDeps: deps,
 			pipelineRef,
 		});
-		const contentCreate: PluginContentCreateCallback = async (
-			_pluginId,
-			collection,
-			input,
-			options,
-		) => {
-			const { seo, ...data } = input;
-			const result = await runtime.handleContentCreate(
-				collection,
-				{
-					data,
-					seo,
-					locale: resolveContentCreateLocale(options?.locale),
-					translationOf: options?.translationOf,
-				},
-				{
-					skipSaveHooks: options?.sandboxOrigin
-						? options.originHook !== undefined
-						: getActiveContentSaveHookName() != null,
-					excludeAfterSavePluginId: _pluginId,
-				},
-			);
-			if (!result.success) {
-				throw Object.assign(new Error(result.error.message), {
-					name: result.error.code,
-					code: result.error.code,
-				});
-			}
-			return result.data.item;
-		};
 		runtime.pipelineFactoryOptions.contentCreate = contentCreate;
 		pipeline.setContextFactory({ contentCreate });
 		sandboxRunner?.setContentCreate?.(contentCreate);
@@ -3521,7 +3781,7 @@ export class EmDashRuntime {
 	 * Cold-start load of all active sandboxed plugins for one install
 	 * tier (marketplace or registry) from site-local R2.
 	 *
-	 * Mirrors {@link syncSandboxedSourcePlugins} but runs once at runtime
+	 * Mirrors the runtime snapshot reconciler but runs once at runtime
 	 * creation, before request traffic arrives; the sync method runs on
 	 * demand after install / update / uninstall handlers. `states` are the
 	 * `_plugin_state` rows read in the cold-start batch.
@@ -3539,7 +3799,7 @@ export class EmDashRuntime {
 			locale?: string;
 			trailingSlash?: "always" | "never" | "ignore";
 		},
-	): Promise<void> {
+	): Promise<boolean> {
 		// Ensure sandbox runner exists with media storage wired up.
 		// (storage here is the media Storage adapter from the runtime.)
 		if (!sandboxRunner && deps.createSandboxRunner) {
@@ -3567,10 +3827,10 @@ export class EmDashRuntime {
 		}
 		// In sandbox bypass mode, marketplace plugins are loaded in-process
 		// BEFORE pipeline creation by EmDashRuntime.create(). Skip here.
-		if (deps.sandboxBypassed) return;
+		if (deps.sandboxBypassed) return false;
 
 		if (!sandboxRunner || !sandboxRunner.isAvailable()) {
-			return;
+			return false;
 		}
 
 		const keySet = source === "marketplace" ? marketplacePluginKeys : registryPluginKeys;
@@ -3627,6 +3887,7 @@ export class EmDashRuntime {
 				console.error(`EmDash: Failed to load ${source} plugin ${plugin.pluginId}:`, error);
 			}
 		}
+		return true;
 	}
 
 	/**
@@ -3993,7 +4254,7 @@ export class EmDashRuntime {
 
 		// Build manifest hash
 		const manifestHash = await hashString(
-			JSON.stringify(manifestCollections) +
+			JSON.stringify(collectionsForHash(manifestCollections)) +
 				JSON.stringify(manifestPlugins) +
 				JSON.stringify(manifestTaxonomies),
 		);
@@ -4032,6 +4293,7 @@ export class EmDashRuntime {
 			taxonomies: manifestTaxonomies,
 			authMode: authModeValue,
 			i18n,
+			basePath: getBasePath(),
 			contentLocale: {
 				defaultLocale: i18nConfig?.defaultLocale ?? "en",
 				implicit: i18nConfig === null,
@@ -4044,18 +4306,10 @@ export class EmDashRuntime {
 	}
 
 	/**
-	 * Verify and repair FTS indexes on demand. Runs at most once per worker
-	 * lifetime.
-	 *
-	 * Originally called from `EmDashRuntime.create()`, but on a busy D1 link
-	 * (e.g. SIN replica ~80-150ms per query) it added ~1.5s to every cold
-	 * start for a modest-sized site — more than every other init phase
-	 * combined. Anonymous public reads never touch the search write path,
-	 * so the cost isn't paid back for the vast majority of requests.
-	 *
-	 * Instead, search endpoints call this lazily: the first request that
-	 * actually needs the index pays the verify cost (usually fast — no
-	 * rebuild needed), everyone else runs cold-free.
+	 * Repair missing or empty FTS indexes on demand, at most once per worker
+	 * lifetime. Search endpoints check existence and emptiness only: row-count
+	 * verification scans entire content and FTS tables on D1, even for healthy indexes.
+	 * Full drift checks remain available through FTSManager.verifyAndRepairAll().
 	 *
 	 * Uses the runtime's singleton database (`this._db`) rather than the
 	 * request-scoped DB. Verify reads only, but `rebuildIndex` writes, and
@@ -4078,9 +4332,9 @@ export class EmDashRuntime {
 				async () => {
 					try {
 						const ftsManager = new FTSManager(this._db);
-						const repaired = await ftsManager.verifyAndRepairAll();
+						const repaired = await ftsManager.verifyAndRepairAll({ checkRowCounts: false });
 						if (repaired > 0) {
-							console.log(`Repaired ${repaired} corrupted FTS index(es)`);
+							console.log(`Repaired ${repaired} missing or empty FTS index(es)`);
 						}
 					} catch {
 						// FTS tables may not exist yet (pre-setup). Non-fatal — cache
@@ -4125,8 +4379,8 @@ export class EmDashRuntime {
 		return handleContentList(this.db, collection, params);
 	}
 
-	async handleContentAuthors(collection: string) {
-		return handleContentAuthors(this.db, collection);
+	async handleContentAuthors(collection: string, options?: { includeEmail?: boolean }) {
+		return handleContentAuthors(this.db, collection, options);
 	}
 
 	async handleContentGet(
@@ -4140,8 +4394,32 @@ export class EmDashRuntime {
 		return this.hydrateDraftData(result, draftOptions);
 	}
 
+	async handleContentGetById(collection: string, id: string) {
+		return handleContentGetById(this.db, collection, id);
+	}
+
 	async handleContentGetIncludingTrashed(collection: string, id: string, locale?: string) {
 		const result = await handleContentGetIncludingTrashed(this.db, collection, id, locale);
+		return this.hydrateDraftData(result);
+	}
+
+	/**
+	 * Resolve the entry a write targets. A slug shared by more than one locale
+	 * fails with AMBIGUOUS_LOCALE unless `locale` is given.
+	 */
+	async handleContentGetForWrite(
+		collection: string,
+		id: string,
+		locale?: string,
+		options: { includeTrashed?: boolean } = {},
+	) {
+		const result = options.includeTrashed
+			? await handleContentGetIncludingTrashed(this.db, collection, id, locale, {
+					refuseAmbiguousSlug: true,
+				})
+			: await handleContentGet(this.db, collection, id, locale, undefined, {
+					refuseAmbiguousSlug: true,
+				});
 		return this.hydrateDraftData(result);
 	}
 
@@ -4157,7 +4435,7 @@ export class EmDashRuntime {
 	 */
 	private async hydrateDraftData<T>(
 		result: T,
-		options: { includeStagedSlug?: boolean; strict?: boolean } = {},
+		options: { includeStagedSlug?: boolean; strict?: boolean; stagedRevision?: Revision } = {},
 	): Promise<T> {
 		if (!result || typeof result !== "object") return result;
 		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- shape probed below
@@ -4170,7 +4448,10 @@ export class EmDashRuntime {
 		const draftRevisionId = typeof item.draftRevisionId === "string" ? item.draftRevisionId : null;
 		if (!draftRevisionId) return result;
 		try {
-			const revision = await new RevisionRepository(this.db).findById(draftRevisionId);
+			const revision =
+				options.stagedRevision?.id === draftRevisionId
+					? options.stagedRevision
+					: await new RevisionRepository(this.db).findById(draftRevisionId);
 			if (!revision) {
 				if (options.strict) throw new Error(`Draft revision not found: ${draftRevisionId}`);
 				return result;
@@ -4196,6 +4477,7 @@ export class EmDashRuntime {
 			// `r.data` was narrowed to `{ item?: ... }` at the top of this
 			// method; spread its other keys (e.g. `_rev`) alongside the
 			// hydrated item without going back through `unknown`.
+			const stagedSlug = readStagedSlug(revision.data);
 			return {
 				...result,
 				// eslint-disable-next-line typescript/no-unsafe-type-assertion -- shape preserved; result has been narrowed to the {success,data:{item}} envelope
@@ -4203,9 +4485,7 @@ export class EmDashRuntime {
 					...r.data,
 					item: {
 						...item,
-						...(options.includeStagedSlug && typeof revision.data._slug === "string"
-							? { slug: revision.data._slug }
-							: {}),
+						...(options.includeStagedSlug && stagedSlug !== undefined ? { slug: stagedSlug } : {}),
 						data: mergedData,
 						liveData,
 					},
@@ -4309,6 +4589,7 @@ export class EmDashRuntime {
 
 		// Run beforeSave hooks (trusted plugins)
 		let processedData = body.data;
+		let hookSlug: string | undefined;
 		if (!options.skipSaveHooks && this.hooks.hasHooks("content:beforeSave")) {
 			const hookData = collectionInfo
 				? await inferBlockTypes(collectionInfo, body.data, () =>
@@ -4323,8 +4604,10 @@ export class EmDashRuntime {
 					undefined,
 					actor,
 					saveHookDetails,
+					collectionInfo ? new Set(collectionInfo.fields.map((field) => field.slug)) : undefined,
 				);
 				processedData = hookResult.content;
+				hookSlug = hookResult.slug;
 			} catch (error) {
 				return beforeSaveFailure(error);
 			}
@@ -4381,6 +4664,7 @@ export class EmDashRuntime {
 		const { validateContentData } = await import("./api/handlers/validation.js");
 		const validation = await validateContentData(this.db, collection, processedData, {
 			partial: false,
+			collectionWithFields: collectionInfo,
 		});
 		if (!validation.ok) {
 			return {
@@ -4398,6 +4682,7 @@ export class EmDashRuntime {
 		} = body;
 		const result = await handleContentCreate(this.db, collection, {
 			...contentBody,
+			...(hookSlug === undefined ? {} : { slug: hookSlug }),
 			data: processedData,
 			locale,
 			authorId: body.authorId,
@@ -4457,19 +4742,35 @@ export class EmDashRuntime {
 			migrateBlocks?: boolean;
 			replaceBlocks?: boolean;
 		},
+		/** `exactId` addresses the entry by its ID only, never by slug. */
+		options: { skipSaveHooks?: boolean; exactId?: boolean } = {},
 	) {
 		const actor = body.actor ? { ...body.actor } : undefined;
+		const exactId = { exactId: options.exactId === true };
 
 		// Resolve slug → ID if needed (before any lookups)
 		const repo = new ContentRepository(this.db);
-		const resolvedItem = await repo.findByIdOrSlug(collection, id, body.locale);
+		const resolvedItem = exactId.exactId
+			? await repo.findById(collection, id)
+			: await repo.findByIdOrSlug(collection, id, body.locale);
 		const resolvedId = resolvedItem?.id ?? id;
+		// The entry's draft revision as read before any write here, shared by the steps that read it.
+		const draftBaseReads = new Map<string, ReturnType<RevisionRepository["findDraftBase"]>>();
+		const loadFirstDraftBase = (revisionId: string) => {
+			let read = draftBaseReads.get(revisionId);
+			if (!read) {
+				read = new RevisionRepository(this.db).findDraftBase(revisionId);
+				read.catch(() => draftBaseReads.delete(revisionId));
+				draftBaseReads.set(revisionId, read);
+			}
+			return read;
+		};
 		const checksLists = Boolean(body.expected?.bylines || body.expected?.references);
 
 		// Validate _rev early — before draft revision writes which modify the version.
-		// The token is checked again against the row the draft UPDATE is conditioned
-		// on, and reaches the column handler only when no draft revision was staged,
-		// since staging advances the version the token encodes.
+		// The draft UPDATE is conditioned on the row checked here, and the token
+		// reaches the column handler only when no draft revision was staged, since
+		// staging advances the version the token encodes.
 		if (body._rev) {
 			if (!resolvedItem) {
 				return {
@@ -4516,12 +4817,19 @@ export class EmDashRuntime {
 
 		// Loaded once and threaded through normalization, the stale-key drop and the draft
 		// merge below: each of those needs the field list and the registry does not cache.
-		// A save carrying only a reference selection reaches the draft merge without any
-		// data, so it needs the collection loaded just the same.
-		const collectionInfo =
-			bodyWithoutRev.data || bodyWithoutRev.references
-				? await this.schemaRegistry.getCollectionWithFields(collection).catch(() => null)
-				: null;
+		// Slug-only and reference-only saves also need the collection's revision support.
+		let collectionInfo: CollectionWithFields | null = null;
+		if (bodyWithoutRev.data || bodyWithoutRev.references || bodyWithoutRev.slug !== undefined) {
+			try {
+				collectionInfo = await this.schemaRegistry.getCollectionWithFields(collection);
+			} catch (error) {
+				console.error("Content update error:", error);
+				return {
+					success: false as const,
+					error: { code: "CONTENT_UPDATE_ERROR", message: "Failed to update content" },
+				};
+			}
+		}
 		const knownFieldSlugs = new Set((collectionInfo?.fields ?? []).map((f) => f.slug));
 		// Staging a draft and writing live columns are two writes, so a list conflict between them
 		// would leave the draft staged. A save based on a read of the lists makes only one of them.
@@ -4558,22 +4866,21 @@ export class EmDashRuntime {
 			if (changed.length > 0) return storagelessDataKeyError(changed);
 		}
 
-		// Run beforeSave hooks if data is provided
-		let processedData = bodyWithoutRev.data;
+		const submittedData =
+			bodyWithoutRev.data ?? (bodyWithoutRev.slug !== undefined ? {} : undefined);
+		let processedData = submittedData;
 		let resolvedBlockTypes: Awaited<ReturnType<typeof resolveBlockTypes>> | undefined;
-		if (bodyWithoutRev.data) {
-			if (this.hooks.hasHooks("content:beforeSave")) {
+		if (submittedData) {
+			if (!options.skipSaveHooks && this.hooks.hasHooks("content:beforeSave")) {
 				const hookData = collectionInfo
-					? await inferBlockTypes(collectionInfo, bodyWithoutRev.data, async () => {
+					? await inferBlockTypes(collectionInfo, submittedData, async () => {
 							if (resolvedItem?.draftRevisionId && collectionInfo.supports?.includes("revisions")) {
-								const draft = await new RevisionRepository(this.db).findById(
-									resolvedItem.draftRevisionId,
-								);
+								const draft = await loadFirstDraftBase(resolvedItem.draftRevisionId);
 								return draft?.data ?? resolvedItem.data;
 							}
 							return resolvedItem?.data;
 						})
-					: bodyWithoutRev.data;
+					: submittedData;
 				try {
 					const hookResult = await this.hooks.runContentBeforeSave(
 						hookData,
@@ -4584,8 +4891,10 @@ export class EmDashRuntime {
 						resolvedItem?.locale
 							? { ...saveHookEditors, locale: resolvedItem.locale }
 							: saveHookEditors,
+						collectionInfo ? knownFieldSlugs : undefined,
 					);
 					processedData = hookResult.content;
+					if (hookResult.slug !== undefined) bodyWithoutRev.slug = hookResult.slug;
 				} catch (error) {
 					return beforeSaveFailure(error);
 				}
@@ -4607,6 +4916,7 @@ export class EmDashRuntime {
 					processedData,
 					resolvedItem,
 					knownFieldSlugs,
+					loadFirstDraftBase,
 				);
 			}
 			if (
@@ -4648,6 +4958,7 @@ export class EmDashRuntime {
 				const { validateContentData } = await import("./api/handlers/validation.js");
 				const validation = await validateContentData(this.db, collection, processedData, {
 					partial: true,
+					collectionWithFields: collectionInfo,
 				});
 				if (!validation.ok) {
 					return {
@@ -4664,6 +4975,7 @@ export class EmDashRuntime {
 		let usesDraftRevisions = false;
 		let draftStorageChanged = false;
 		let stagedWrite: ContentWrite | undefined;
+		let stagedRevision: Revision | undefined;
 		if (processedData || bodyWithoutRev.references) {
 			if (collectionInfo?.supports?.includes("revisions")) {
 				usesDraftRevisions = true;
@@ -4700,22 +5012,20 @@ export class EmDashRuntime {
 					}
 				}
 
+				const fieldTypes = new Map(
+					(collectionInfo?.fields ?? []).map((field) => [field.slug, field.type]),
+				);
 				const revisionRepo = new RevisionRepository(this.db);
-				let existing = await repo.findById(collection, resolvedId);
-				if (revGuard && existing) {
-					const revCheck = validateRev(revGuard, existing);
-					if (!revCheck.valid) {
-						if (checksLists) return listConflict();
-						return {
-							success: false as const,
-							error: { code: "CONFLICT", message: revCheck.message },
-						};
-					}
-				}
+				// Staging is conditioned on the row's version and updatedAt, so the first attempt can
+				// stage against the row read above: a write since then fails it, which returns CONFLICT
+				// for a `_rev` save and otherwise retries against a fresh read.
+				let existing = resolvedItem;
 
 				for (let attempt = 0; existing && attempt < MAX_DRAFT_STAGE_ATTEMPTS; attempt++) {
 					const draftBase = existing.draftRevisionId
-						? await revisionRepo.findDraftBase(existing.draftRevisionId)
+						? await (attempt === 0
+								? loadFirstDraftBase(existing.draftRevisionId)
+								: revisionRepo.findDraftBase(existing.draftRevisionId))
 						: null;
 					const baseData = draftBase?.data ?? existing.data;
 					let attemptData = processedData ?? {};
@@ -4747,6 +5057,7 @@ export class EmDashRuntime {
 					const { validateContentData } = await import("./api/handlers/validation.js");
 					const validation = await validateContentData(this.db, collection, attemptData, {
 						partial: true,
+						collectionWithFields: collectionInfo,
 					});
 					if (!validation.ok) {
 						return { success: false as const, error: validation.error };
@@ -4769,6 +5080,55 @@ export class EmDashRuntime {
 							baseData,
 							stagedReferenceBaselines,
 						);
+					}
+
+					if (
+						!hasDraftDataChanged({
+							baseData,
+							mergedData,
+							existingData: existing.data,
+							existingSlug: existing.slug,
+							fieldTypes,
+							knownFieldSlugs: collectionInfo?.fields ? knownFieldSlugs : null,
+							stagedReferences,
+							stagedReferenceBaselines,
+						})
+					) {
+						if (
+							draftBase?.kind === "autosave" &&
+							existing.draftRevisionId !== existing.liveRevisionId &&
+							bodyWithoutRev.skipRevision !== true
+						) {
+							const marked = await repo.markDraftRevisionKept(collection, resolvedId, existing);
+							if (!marked) {
+								const current = await repo.findById(collection, resolvedId);
+								if (!current) {
+									existing = null;
+									break;
+								}
+								if (
+									current.version !== existing.version ||
+									current.updatedAt !== existing.updatedAt
+								) {
+									if (checksLists) return listConflict();
+									if (body._rev || attempt === MAX_DRAFT_STAGE_ATTEMPTS - 1) {
+										const error = new ContentMutationConflictError();
+										return {
+											success: false as const,
+											error: { code: "CONFLICT", message: error.message },
+										};
+									}
+									existing = current;
+									continue;
+								}
+							}
+						}
+						processedData = attemptData;
+						stagedWrite = {
+							rev: encodeRev(existing),
+							...overlayDraft(existing, draftBase?.data),
+						};
+						break;
 					}
 
 					const entryGroup = existing.translationGroup;
@@ -4828,6 +5188,7 @@ export class EmDashRuntime {
 
 					draftStorageChanged = true;
 					processedData = attemptData;
+					stagedRevision = revision;
 					stagedWrite = {
 						rev: encodeRev({ ...existing, ...staged }),
 						...overlayDraft(existing, revision.data),
@@ -4874,18 +5235,24 @@ export class EmDashRuntime {
 		// - Otherwise: update everything as before
 		const result =
 			usesDraftRevisions && !liveMetaTouched
-				? await handleContentGet(this.db, collection, resolvedId)
-				: await handleContentUpdate(this.db, collection, resolvedId, {
-						...bodyWithoutRev,
-						// Staging advanced the version a client token holds, so only the lists' own guard
-						// carries over, as the version staging left.
-						_rev: draftStorageChanged ? (checksLists ? stagedWrite?.rev : undefined) : revGuard,
-						data: usesDraftRevisions ? undefined : processedData,
-						slug: usesDraftRevisions ? undefined : bodyWithoutRev.slug,
-						references: usesDraftRevisions ? undefined : bodyWithoutRev.references,
-						authorId: bodyWithoutRev.authorId,
-						bylines: bodyWithoutRev.bylines,
-					});
+				? await handleContentGet(this.db, collection, resolvedId, undefined, undefined, exactId)
+				: await handleContentUpdate(
+						this.db,
+						collection,
+						resolvedId,
+						{
+							...bodyWithoutRev,
+							// Staging advanced the version a client token holds, so only the lists' own guard
+							// carries over, as the version staging left.
+							_rev: draftStorageChanged ? (checksLists ? stagedWrite?.rev : undefined) : revGuard,
+							data: usesDraftRevisions ? undefined : processedData,
+							slug: usesDraftRevisions ? undefined : bodyWithoutRev.slug,
+							references: usesDraftRevisions ? undefined : bodyWithoutRev.references,
+							authorId: bodyWithoutRev.authorId,
+							bylines: bodyWithoutRev.bylines,
+						},
+						exactId,
+					);
 		if (!result.success && checksLists && result.error.code === "CONFLICT") return listConflict();
 		if (result.success && bodyWithoutRev.references) {
 			notifyRoom({ collection, id: resolvedId }, ["references"]);
@@ -4904,7 +5271,7 @@ export class EmDashRuntime {
 		// the same effective data the response surfaces — for revision-
 		// supporting collections, that's the just-saved draft, not the live
 		// columns.
-		const hydrated = await this.hydrateDraftData(result);
+		const hydrated = await this.hydrateDraftData(result, { stagedRevision });
 		if (hydrated.success && hydrated.data) {
 			const contentIdsToRefresh = [resolvedId];
 			if (!usesDraftRevisions && processedData) {
@@ -4927,7 +5294,7 @@ export class EmDashRuntime {
 		}
 
 		// Run afterSave hooks (fire-and-forget)
-		if (hydrated.success && hydrated.data) {
+		if (!options.skipSaveHooks && hydrated.success && hydrated.data) {
 			const savedLocale = hydrated.data.item.locale;
 			this.runAfterSaveHooks(
 				contentItemToRecord(hydrated.data.item),
@@ -4954,13 +5321,17 @@ export class EmDashRuntime {
 		return this.withRoomHold({ collection, id }, options, () => this.trashEntry(collection, id));
 	}
 
-	private async trashEntry(collection: string, id: string) {
+	private async trashEntry(
+		collection: string,
+		id: string,
+		options: { skipHooks?: boolean; exactId?: boolean } = {},
+	) {
 		// Run beforeDelete hooks (trusted plugins)
-		if (this.hooks.hasHooks("content:beforeDelete")) {
+		if (!options.skipHooks && this.hooks.hasHooks("content:beforeDelete")) {
 			const { allowed } = await this.hooks.runContentBeforeDelete(id, collection);
 			if (!allowed) {
 				return {
-					success: false,
+					success: false as const,
 					error: {
 						code: "DELETE_BLOCKED",
 						message: "Delete blocked by plugin hook",
@@ -4972,18 +5343,200 @@ export class EmDashRuntime {
 		const policyRejectionRevision = await this.getScheduledPolicyRejectionRevision(collection, id);
 
 		// Delete the content
-		const result = await handleContentDelete(this.db, collection, id);
+		const result = await handleContentDelete(this.db, collection, id, {
+			exactId: options.exactId === true,
+		});
 		if (result.success) {
 			await this.clearScheduledPolicyRejection(collection, result.data.id, policyRejectionRevision);
 			await this.refreshContentUsageAfterSuccessfulWrite(collection, [result.data.id]);
 		}
 
 		// Run afterDelete hooks (deferred past the response via after())
-		if (result.success) {
+		if (!options.skipHooks && result.success) {
 			this.runAfterDeleteHooks(id, collection, false);
 		}
 
 		return result;
+	}
+
+	/**
+	 * The content callbacks a sandbox runner hands to plugins. Each one resolves
+	 * the runtime when it is called, so they can be built before the runtime.
+	 */
+	static sandboxContentCallbacks(
+		requireRuntime: () => EmDashRuntime,
+		currentRuntime: () => EmDashRuntime | null = requireRuntime,
+	): { contentCreate: PluginContentCreateCallback; contentActions: ContentActionCallbacks } {
+		const contentActions: ContentActionCallbacks = {
+			begin: (pluginId, invocationId, invalidateContentCache) =>
+				requireRuntime().beginPluginInvocation(pluginId, invocationId, invalidateContentCache),
+			flush: (pluginId, invocationId, final) =>
+				requireRuntime().flushPluginAfterHooks(pluginId, invocationId, final),
+			invalidateMedia: async (pluginId, storageKey, invocationId, invalidateContentCache) =>
+				currentRuntime()?.invalidatePluginMedia(
+					pluginId,
+					storageKey,
+					invocationId,
+					invalidateContentCache,
+				),
+			getVersioned: (pluginId, collection, id) =>
+				requireRuntime().pluginGetVersioned(pluginId, collection, id),
+			publish: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
+				requireRuntime().pluginPublish(
+					pluginId,
+					collection,
+					id,
+					options,
+					invocationId,
+					invalidateContentCache,
+				),
+			unpublish: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
+				requireRuntime().pluginUnpublish(
+					pluginId,
+					collection,
+					id,
+					options,
+					invocationId,
+					invalidateContentCache,
+				),
+			schedule: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
+				requireRuntime().pluginSchedule(
+					pluginId,
+					collection,
+					id,
+					options,
+					invocationId,
+					invalidateContentCache,
+				),
+			unschedule: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
+				requireRuntime().pluginUnschedule(
+					pluginId,
+					collection,
+					id,
+					options,
+					invocationId,
+					invalidateContentCache,
+				),
+			getTrashedVersioned: (pluginId, collection, id) =>
+				requireRuntime().pluginGetTrashedVersioned(pluginId, collection, id),
+			update: (pluginId, collection, id, data) =>
+				requireRuntime().pluginContentUpdate(pluginId, collection, id, data),
+			delete: (pluginId, collection, id) =>
+				requireRuntime().pluginContentDelete(pluginId, collection, id),
+			restore: (pluginId, collection, id, options, invocationId, invalidateContentCache) =>
+				requireRuntime().pluginRestore(
+					pluginId,
+					collection,
+					id,
+					options,
+					invocationId,
+					invalidateContentCache,
+				),
+		};
+		const contentCreate: PluginContentCreateCallback = (pluginId, collection, input, options) =>
+			requireRuntime().pluginContentCreate(pluginId, collection, input, options);
+		return { contentCreate, contentActions };
+	}
+
+	/** Create an entry for a plugin through the same save path as the REST API. */
+	async pluginContentCreate(
+		pluginId: string,
+		collection: string,
+		input: ContentWriteInput,
+		options?: Parameters<PluginContentCreateCallback>[3],
+	): Promise<PluginContentItem> {
+		const { seo, ...data } = input;
+		const result = await this.handleContentCreate(
+			collection,
+			{
+				data,
+				seo,
+				locale: resolveContentCreateLocale(options?.locale),
+				translationOf: options?.translationOf,
+			},
+			{
+				skipSaveHooks: options?.sandboxOrigin
+					? options.originHook !== undefined
+					: getActiveContentSaveHookName() != null,
+				excludeAfterSavePluginId: pluginId,
+			},
+		);
+		if (!result.success) {
+			throw Object.assign(new Error(result.error.message), {
+				name: result.error.code,
+				code: result.error.code,
+			});
+		}
+		return result.data.item;
+	}
+
+	/**
+	 * Whether a sandboxed plugin's write target exists by ID. Plugin writes
+	 * address entries by ID only, never by slug. A missing collection counts
+	 * as present so the write reports it the way the REST API does.
+	 */
+	private async pluginWriteTargetExists(collection: string, id: string): Promise<boolean> {
+		try {
+			return (await new ContentRepository(this.db).findById(collection, id)) !== null;
+		} catch (error) {
+			if (isMissingTableError(error)) return true;
+			throw error;
+		}
+	}
+
+	/**
+	 * Save a sandboxed plugin's update to an entry the way the REST API saves
+	 * one. `slug` in the plugin's data is the entry's slug and a string `status`
+	 * is the entry's status; a `status` of another type is ignored. Every other
+	 * key, including `seo`, is a field value. Content save hooks do not run.
+	 */
+	async pluginContentUpdate(
+		_pluginId: string,
+		collection: string,
+		id: string,
+		input: ContentWriteInput,
+	): Promise<PluginContentItem> {
+		if (!(await this.pluginWriteTargetExists(collection, id))) {
+			throw Object.assign(new Error(`Content item not found: ${id}`), {
+				name: "NOT_FOUND",
+				code: "NOT_FOUND",
+			});
+		}
+		const { slug, status, ...data } = input;
+		const result = await this.handleContentUpdate(
+			collection,
+			id,
+			{
+				data,
+				...(slug === undefined ? {} : { slug: typeof slug === "string" ? slug : null }),
+				...(typeof status === "string" ? { status } : {}),
+			},
+			{ skipSaveHooks: true, exactId: true },
+		);
+		if (!result.success) {
+			throw Object.assign(new Error(result.error.message), {
+				name: result.error.code,
+				code: result.error.code,
+			});
+		}
+		return result.data.item;
+	}
+
+	/**
+	 * Move an entry to Trash for a sandboxed plugin the way the REST API does.
+	 * Resolves `false` when there is no such entry. Content delete hooks do not run.
+	 */
+	async pluginContentDelete(_pluginId: string, collection: string, id: string): Promise<boolean> {
+		if (!(await this.pluginWriteTargetExists(collection, id))) return false;
+		const result = await this.withRoomHold({ collection, id }, {}, () =>
+			this.trashEntry(collection, id, { skipHooks: true, exactId: true }),
+		);
+		if (result.success) return true;
+		if (result.error.code === "NOT_FOUND") return false;
+		throw Object.assign(new Error(result.error.message), {
+			name: result.error.code,
+			code: result.error.code,
+		});
 	}
 
 	// =========================================================================
@@ -5096,6 +5649,12 @@ export class EmDashRuntime {
 			action === "restore"
 				? await repo.findByIdOrSlugIncludingTrashed(collection, id)
 				: await repo.findByIdOrSlug(collection, id);
+		// Must run before the re-entrancy guard, whose error would also tell a live entry from a missing one.
+		if (action === "restore" && !(item && (await repo.isTrashed(collection, item.id)))) {
+			throw Object.assign(new Error(`Trashed content item not found: ${id}`), {
+				code: "NOT_FOUND",
+			});
+		}
 		const resolvedId = item?.id ?? id;
 		const key = this.pluginContentActionKey(collection, resolvedId);
 		if ((this.activePluginContentActions.get(key) ?? 0) > 0) {
@@ -5326,9 +5885,6 @@ export class EmDashRuntime {
 		}
 		const id = roomId(entry);
 		if (options.overwrite && (await rooms.isOpen(id))) {
-			// The editor schema loads only where a room is open.
-			const { findUnsupportedPortableTextMarks } =
-				await import("@emdash-cms/admin/internal/portable-text");
 			const values = await options.overwrite();
 			const collection = await this.schemaRegistry.getCollectionWithFields(entry.collection);
 			for (const field of collection?.fields ?? []) {
@@ -5886,11 +6442,20 @@ export class EmDashRuntime {
 		// Run beforeUpload hooks
 		let processedInput = input;
 		if (this.hooks.hasHooks("media:beforeUpload")) {
-			const hookResult = await this.hooks.runMediaBeforeUpload({
-				name: input.filename,
-				type: input.mimeType,
-				size: input.size || 0,
-			});
+			let hookResult: Awaited<ReturnType<HookPipeline["runMediaBeforeUpload"]>>;
+			try {
+				hookResult = await this.hooks.runMediaBeforeUpload({
+					name: input.filename,
+					type: input.mimeType,
+					size: input.size || 0,
+				});
+			} catch (error) {
+				if (!(error instanceof HookResultError)) throw error;
+				return {
+					success: false as const,
+					error: { code: "VALIDATION_ERROR", message: "Invalid media:beforeUpload result" },
+				};
+			}
 			processedInput = {
 				...input,
 				filename: hookResult.file.name,
@@ -5955,6 +6520,18 @@ export class EmDashRuntime {
 		const result = await handleMediaReplaceMetadata(this.db, id, expectedStorageKey, input);
 		if (result.success) {
 			invalidateSiteSettingsCache();
+			if (this.hooks.hasHooks("media:afterUpload")) {
+				const item = result.data.item;
+				const mediaItem: MediaItem = {
+					id: item.id,
+					filename: item.filename,
+					mimeType: item.mimeType,
+					size: item.size,
+					url: `/media/${item.id}/${item.filename}`,
+					createdAt: item.createdAt,
+				};
+				this.runMediaAfterUploadHook(mediaItem);
+			}
 		}
 		return result;
 	}
@@ -5978,6 +6555,9 @@ export class EmDashRuntime {
 				const result = await this.hooks.invokeExclusiveHook("comment:moderate", event);
 				if (!result) return { status: "pending", reason: "No moderator configured" };
 				if (result.error) {
+					if (result.error instanceof HookResultError) {
+						return { status: "pending", reason: "Invalid moderation result" };
+					}
 					console.error(`[comments] Moderation error (${result.pluginId}):`, result.error.message);
 					return { status: "pending", reason: "Moderation error" };
 				}
@@ -6136,7 +6716,11 @@ export class EmDashRuntime {
 	// Revision Handlers
 	// =========================================================================
 
-	async handleRevisionList(collection: string, entryId: string, params: { limit?: number } = {}) {
+	async handleRevisionList(
+		collection: string,
+		entryId: string,
+		params: { limit?: number; locale?: string } = {},
+	) {
 		return handleRevisionList(this.db, collection, entryId, params);
 	}
 
@@ -6804,6 +7388,9 @@ export class EmDashRuntime {
 			...actions,
 			begin: (pluginId, invocationId, invocationInvalidator) =>
 				actions.begin?.(pluginId, invocationId, invocationInvalidator ?? invalidateContentCache),
+			invalidateMedia: (pluginId, storageKey, invocationId) =>
+				actions.invalidateMedia?.(pluginId, storageKey, invocationId, invalidateContentCache) ??
+				Promise.resolve(),
 			publish: (pluginId, collection, id, options, invocationId) =>
 				actions.publish(pluginId, collection, id, options, invocationId, invalidateContentCache),
 			unpublish: (pluginId, collection, id, options, invocationId) =>
@@ -7029,14 +7616,13 @@ export class EmDashRuntime {
 		data: Record<string, unknown>,
 		existing: { data: Record<string, unknown>; draftRevisionId?: string | null } | null,
 		knownFieldSlugs: ReadonlySet<string>,
+		loadDraft: (revisionId: string) => Promise<{ data: Record<string, unknown> } | null>,
 	): Promise<Record<string, unknown>> {
 		if (!existing) return data;
 
 		let stored: Record<string, unknown> = existing.data ?? {};
 		if (existing.draftRevisionId) {
-			const draft = await new RevisionRepository(this.db)
-				.findById(existing.draftRevisionId)
-				.catch(() => null);
+			const draft = await loadDraft(existing.draftRevisionId).catch(() => null);
 			// A retired key may survive in the published row while the draft
 			// revision has already shed it, so the baseline has to cover both.
 			if (draft?.data) stored = { ...stored, ...draft.data };
@@ -7362,6 +7948,36 @@ export class EmDashRuntime {
 		return JSON.stringify([pluginId, invocationId]);
 	}
 
+	private async invalidatePluginMedia(
+		pluginId: string,
+		storageKey: string,
+		invocationId?: string,
+		invalidateContentCache?: PluginContentCacheInvalidator,
+	): Promise<void> {
+		const key = invocationId ? this.pluginInvocationKey(pluginId, invocationId) : undefined;
+		const invalidator =
+			invalidateContentCache ??
+			(key ? this.pluginInvocationCacheInvalidators.get(key) : undefined) ??
+			this.pluginContentCacheInvalidator;
+		if (!invalidator) return;
+		const purge = async () => {
+			try {
+				await invalidator([mediaCacheTag(storageKey)]);
+			} catch (error) {
+				console.error(`[plugin-media] Cache invalidation failed for ${storageKey}:`, error);
+			}
+		};
+		// Workers Cache purges only the calling entrypoint's entries, and a sandbox
+		// bridge call runs in its own entrypoint, so purge when the host flushes the invocation.
+		if (key && this.activePluginInvocations.has(key)) {
+			const pending = this.pendingPluginAfterHooks.get(key) ?? [];
+			pending.push(purge);
+			this.pendingPluginAfterHooks.set(key, pending);
+			return;
+		}
+		await purge();
+	}
+
 	private beginPluginInvocation(
 		pluginId: string,
 		invocationId: string,
@@ -7393,6 +8009,9 @@ export class EmDashRuntime {
 			this.pluginInvocationCacheInvalidators.delete(key);
 		} else {
 			const timer = setTimeout(() => {
+				const late = this.pendingPluginAfterHooks.get(key) ?? [];
+				this.pendingPluginAfterHooks.delete(key);
+				for (const invoke of late) after(invoke);
 				this.releasedPluginInvocations.delete(key);
 				this.activePluginInvocations.delete(key);
 				this.pluginInvocationCacheInvalidators.delete(key);
@@ -7646,7 +8265,21 @@ async function normalizePrimaryImageValue(
 	getProvider: (id: string) => MediaProvider | undefined,
 ): Promise<ImageValue | null> {
 	if (isRecord(value) && !value.id && typeof value.src === "string" && !value.provider) {
-		return normalizeMediaValue(value.src, getProvider);
+		const normalized = await normalizeMediaValue(value.src, getProvider);
+		if (!normalized) return null;
+		const focalPoint =
+			normalizeFocalPoint(value.focalX, value.focalY) ??
+			normalizeFocalPoint(normalized.focalX, normalized.focalY);
+		return normalizeMediaValue(
+			{
+				...value,
+				...focalPoint,
+				provider: normalized.provider,
+				id: normalized.id,
+				src: normalized.src,
+			},
+			getProvider,
+		);
 	}
 	return normalizeMediaValue(value, getProvider);
 }

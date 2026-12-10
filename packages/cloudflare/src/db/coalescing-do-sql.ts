@@ -29,7 +29,7 @@ import {
 } from "kysely";
 
 import { D1Introspector } from "./d1-introspector.js";
-import type { DOSqlDialectConfig } from "./do-sql-dialect.js";
+import { DOSqlAdapter, type DOSqlDialectConfig } from "./do-sql-dialect.js";
 import type { DOQueryOptions, EmDashDBStub } from "./do-sql-types.js";
 import { isReadStatement } from "./do-sql-types.js";
 
@@ -201,7 +201,16 @@ class CoalescingDOSqlConnection implements DatabaseConnection {
 					pending.map((p) => ({ sql: p.sql, params: p.params })),
 					opts,
 				);
-			} catch {
+			} catch (batchError) {
+				if (
+					typeof batchError === "object" &&
+					batchError !== null &&
+					"overloaded" in batchError &&
+					batchError.overloaded === true
+				) {
+					for (const p of pending) p.reject(batchError);
+					return;
+				}
 				// The batch RPC failed as a unit. Fall back to running each buffered
 				// statement individually (all SELECTs, safe to re-run) so innocent
 				// queries still resolve and only a genuinely failing one rejects with
@@ -285,7 +294,7 @@ class CoalescingDOSqlDriver implements Driver {
  * `executeQuery` calls (that is the point), so report `true`. Transactions are
  * rejected by the driver regardless.
  */
-class CoalescingDOSqlAdapter extends SqliteAdapter {
+class CoalescingDOSqlAdapter extends DOSqlAdapter {
 	override get supportsMultipleConnections(): boolean {
 		return true;
 	}
@@ -299,7 +308,7 @@ export class CoalescingDOSqlDialect implements Dialect {
 	}
 
 	createAdapter(): SqliteAdapter {
-		return new CoalescingDOSqlAdapter();
+		return new CoalescingDOSqlAdapter(this.#config);
 	}
 
 	createDriver(): Driver {

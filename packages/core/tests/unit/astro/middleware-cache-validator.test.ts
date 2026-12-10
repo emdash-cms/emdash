@@ -14,34 +14,93 @@ const { BUILD_TIME, MOCK_RUNTIME } = vi.hoisted(() => {
 			hooks: {},
 			email: null,
 			configuredPlugins: [],
+			handleContentGet: ok,
+			handleContentAuthors: ok,
+			handleContentCreate: ok,
+			handleContentUpdate: ok,
+			handleContentDelete: ok,
+			handleContentListTrashed: ok,
+			handleContentRestore: ok,
+			handleContentPermanentDelete: ok,
+			handleContentCountTrashed: ok,
+			handleContentGetIncludingTrashed: ok,
+			handleContentGetForWrite: ok,
+			handleContentGetById: ok,
+			handleContentDuplicate: ok,
+			handleContentPublish: ok,
+			handleContentUnpublish: ok,
+			handleContentSchedule: ok,
+			handleContentUnschedule: ok,
+			handleContentCountScheduled: ok,
+			handleContentDiscardDraft: ok,
+			handleContentCompare: ok,
+			handleContentTranslations: ok,
+			handleMediaList: ok,
+			handleMediaGet: ok,
+			handleMediaUpload: ok,
+			handleMediaCreate: ok,
+			handleMediaRegisterUpload: ok,
+			handleMediaUpdate: ok,
+			handleMediaDelete: ok,
+			handleRevisionList: ok,
+			handleRevisionEditors: ok,
+			handleRevisionGet: ok,
+			handleRevisionRestore: ok,
 			getPluginRouteMeta: () => null,
+			getPluginEditorExtension: () => null,
+			getPluginEditorDraftSchema: async () => null,
 			handlePluginApiRoute: async () => ({ success: true }),
+			getPluginMcpTools: async () => [],
+			getEnabledPluginMcpTools: async () => [],
+			serializePluginMcpConsent: () => "[]",
+			handlePluginMcpTool: ok,
+			handlePluginMcpDenied: async () => undefined,
 			getMediaProvider: () => undefined,
 			getMediaProviderList: () => [],
 			collectPageMetadata: async () => [],
 			collectPageFragments: async () => [],
 			ensureSearchHealthy: async () => undefined,
 			ensurePluginStateFresh: async () => undefined,
+			refreshPluginState: async () => undefined,
+			getRuntimePluginSettingsSchema: () => ({}),
+			runPluginInstallLifecycle: async () => undefined,
+			runPluginActivateLifecycle: async () => undefined,
+			runPluginUninstallLifecycle: async () => undefined,
+			setPluginStatus: async () => undefined,
 			getManifest: async () => ({}),
 			getSandboxRunner: () => null,
 			isSandboxBypassed: () => false,
 			syncMarketplacePlugins: async () => undefined,
 			syncRegistryPlugins: async () => undefined,
-			setPluginStatus: async () => undefined,
 			handleContentList: ok,
 		},
 	};
 });
 
-vi.mock("virtual:emdash/build", () => ({ buildTime: BUILD_TIME }), { virtual: true });
+vi.mock("virtual:emdash/build", () => ({ devServer: true }), {
+	virtual: true,
+});
+vi.mock("virtual:emdash/build-time", () => ({ buildTime: BUILD_TIME }), {
+	virtual: true,
+});
 vi.mock(
 	"virtual:emdash/config",
-	() => ({ default: { database: { config: { binding: "DB" } }, auth: { mode: "none" } } }),
+	() => ({
+		default: {
+			database: { config: { binding: "DB" } },
+			auth: { mode: "none" },
+			imageRoute: "/_image",
+		},
+	}),
 	{ virtual: true },
 );
 vi.mock(
 	"virtual:emdash/dialect",
-	() => ({ createDialect: vi.fn(), createRequestScopedDb: vi.fn().mockReturnValue(null) }),
+	() => ({
+		createDialect: vi.fn(),
+		createCoalescingDialect: undefined,
+		createRequestScopedDb: vi.fn().mockReturnValue(null),
+	}),
 	{ virtual: true },
 );
 vi.mock("virtual:emdash/media-providers", () => ({ mediaProviders: [] }), { virtual: true });
@@ -118,7 +177,7 @@ function anonymousPublicPageContext(cache: TestCache) {
 	return {
 		request: new Request("https://example.com/posts/hello"),
 		url: new URL("https://example.com/posts/hello"),
-		cookies: { get: vi.fn(() => undefined), set: vi.fn() },
+		cookies: { get: vi.fn(() => undefined), set: vi.fn(), headers: () => [] },
 		locals: {} as Record<string, unknown>,
 		redirect: vi.fn(),
 		isPrerendered: false,
@@ -237,6 +296,7 @@ describe("astro middleware route cache sharing", () => {
 		context.cookies = {
 			get: vi.fn((name: string) => (name === "astro-session" ? { value: "s1" } : undefined)),
 			set: vi.fn(),
+			headers: () => [],
 		};
 		const locals = context.locals as Record<string, unknown>;
 		const renderPage = pageSetting(cache, { tags: ["posts"] });
@@ -261,6 +321,75 @@ describe("astro middleware route cache sharing", () => {
 			async () =>
 				new Response("image", {
 					headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=31536000" },
+				}),
+		);
+
+		expect(cache.disabled).toBe(false);
+	});
+
+	it.each([
+		["the media file route", "https://example.com/_emdash/api/media/file/photo.jpg"],
+		[
+			"an image rendition",
+			"https://example.com/_image?href=/_emdash/api/media/file/photo.jpg&w=32",
+		],
+		["a page", "https://example.com/posts/hello"],
+	])("keeps a not-modified answer from %s out of the shared cache", async (_label, url) => {
+		const cache = createCache();
+		cache.set({ maxAge: 300 });
+		const context = anonymousPublicPageContext(cache);
+		context.request = new Request(url, { headers: { "If-None-Match": "*" } });
+		context.url = new URL(url);
+
+		await onRequest(
+			context as Parameters<typeof onRequest>[0],
+			async () =>
+				new Response(null, {
+					status: 304,
+					headers: { "Cache-Control": "public, max-age=0, must-revalidate", ETag: '"v1"' },
+				}),
+		);
+
+		expect(cache.disabled).toBe(true);
+	});
+
+	it.each([
+		[404, "Not Found"],
+		[500, "Internal Server Error"],
+	])("keeps a %i image rendition out of the shared cache", async (status, body) => {
+		const url = "https://example.com/_image?href=/_emdash/api/media/file/missing.jpg&w=32";
+		const cache = createCache();
+		cache.set({ maxAge: 300 });
+		const context = anonymousPublicPageContext(cache);
+		context.request = new Request(url);
+		context.url = new URL(url);
+		context.routePattern = "/_image";
+
+		await onRequest(
+			context as Parameters<typeof onRequest>[0],
+			async () => new Response(body, { status }),
+		);
+
+		expect(cache.disabled).toBe(true);
+	});
+
+	it("keeps an image rendition cacheable", async () => {
+		const url = "https://example.com/_image?href=/_emdash/api/media/file/photo.jpg&w=32";
+		const cache = createCache();
+		cache.set({ maxAge: 300 });
+		const context = anonymousPublicPageContext(cache);
+		context.request = new Request(url);
+		context.url = new URL(url);
+		context.routePattern = "/_image";
+
+		await onRequest(
+			context as Parameters<typeof onRequest>[0],
+			async () =>
+				new Response("image", {
+					headers: {
+						"Content-Type": "image/webp",
+						"Cache-Control": "public, max-age=0, must-revalidate",
+					},
 				}),
 		);
 

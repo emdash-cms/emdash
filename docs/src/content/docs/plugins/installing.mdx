@@ -74,15 +74,15 @@ EmDash verifies the publisher's current signed records and checks the downloaded
 
 ## When plugin changes take effect
 
-Admin enable, disable, install, update, and uninstall actions are persisted in the database. Each warm runtime checks the persisted plugin state before dispatching a request or scheduled work when its previous check is at least five seconds old. After a successful check, the runtime reconciles its loaded plugins and hook pipeline.
+Plugin routes and write requests check the persisted plugin-state generation before dispatching, so they pick up enable, disable, install, update, and uninstall changes without redeployment. Signed-in GET and HEAD requests, including admin page reads, check at most once per second on each runtime. MCP uses POST, so its requests check every time. Scheduled work checks before dispatch too.
 
-After you select **Disable** or **Uninstall**, another warm worker can continue dispatching that plugin until its next check. Loading a plugin bundle can add to propagation delays. An in-flight request or plugin invocation is not canceled when the state changes.
+Anonymous pages do not wait for a plugin-state query. On pages that read site settings, including those using `EmDashHead`, the `page:metadata` and `page:fragments` contributions refresh through the site-settings background check. The first settings read after the roughly 30-second cache interval starts that refresh; the triggering page can still use the previous state. Pages that do not read site settings do not trigger this background check. An in-flight request or plugin invocation is not canceled by **Disable** or **Uninstall**.
 
-If D1 read replicas are enabled, a check can read outdated plugin state. This can temporarily reverse a change, including on the worker that handled the admin action, until a later check reads the updated state. Use [primary-only D1 reads](/deployment/database/#read-replicas) when plugin-state changes must not revert because of replica lag.
+Database replica lag and bundle loading can delay propagation. A runtime only applies newer generations, so an outdated replica read cannot undo a plugin-state change it has already applied.
 
-Changing a configured npm dependency or plugin code requires a new deployment. Admin state changes do not replace that deployment.
+If a generation or snapshot read fails, ordinary requests and scheduled work keep the last applied state and log the error. A later check retries. Plugin routes instead return HTTP 503 when they cannot establish their state. Observing runtimes update routes and hooks without replaying installation, activation, or deactivation hooks.
 
-If a runtime cannot read the plugin-state snapshot, requests on that runtime fail until a later check succeeds. Scheduled work also requires a successful check, so a read failure can delay publication until a later tick. The runtime retries the read after the five-second check interval. If a plugin bundle cannot load, EmDash skips that bundle for the check and retries it at the next interval; other plugins continue to reconcile.
+Changing a configured npm dependency or plugin code still requires a new deployment.
 
 ## Review permissions
 

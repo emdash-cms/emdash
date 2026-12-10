@@ -1,6 +1,6 @@
 import { env } from "cloudflare:test";
 import { Kysely } from "kysely";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { RawBindingD1Dialect } from "../../../cloudflare/src/db/d1-dialect.js";
 import { runMigrations } from "../../src/database/migrations/runner.js";
@@ -20,7 +20,7 @@ const pluginId = "d1-refreshable-plugin";
 const runtimes: EmDashRuntime[] = [];
 let db: Kysely<import("../../src/database/types.js").Database>;
 
-function deps(counters: { activate: () => void; deactivate: () => void }): RuntimeDependencies {
+function deps(counters: { activate: number; deactivate: number }): RuntimeDependencies {
 	return {
 		config: { database: { entrypoint: "plugin-state-refresh-d1", config: {}, type: "d1" } },
 		plugins: [
@@ -33,8 +33,12 @@ function deps(counters: { activate: () => void; deactivate: () => void }): Runti
 				},
 				hooks: {
 					"media:afterUpload": async () => {},
-					"plugin:activate": async (_event, _context: PluginContext) => counters.activate(),
-					"plugin:deactivate": async (_event, _context: PluginContext) => counters.deactivate(),
+					"plugin:activate": async (_event, _context: PluginContext) => {
+						counters.activate++;
+					},
+					"plugin:deactivate": async (_event, _context: PluginContext) => {
+						counters.deactivate++;
+					},
 				},
 			}),
 		],
@@ -74,7 +78,6 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
-	vi.useRealTimers();
 	for (const runtime of runtimes.splice(0)) {
 		await runtime.shutdown();
 		await runtime.db.destroy();
@@ -83,48 +86,30 @@ afterEach(async () => {
 });
 
 describe("Cloudflare plugin state refresh on D1", () => {
-	it("refreshes a second warm runtime after external state writes without replaying lifecycle hooks", async () => {
+	it("refreshes a second warm runtime immediately after an external state write", async () => {
 		const writerLifecycle = { activate: 0, deactivate: 0 };
 		const readerLifecycle = { activate: 0, deactivate: 0 };
-		const writer = await EmDashRuntime.create(
-			deps({
-				activate: () => writerLifecycle.activate++,
-				deactivate: () => writerLifecycle.deactivate++,
-			}),
-		);
+		const writer = await EmDashRuntime.create(deps(writerLifecycle));
 		runtimes.push(writer);
-		const reader = await EmDashRuntime.create(
-			deps({
-				activate: () => readerLifecycle.activate++,
-				deactivate: () => readerLifecycle.deactivate++,
-			}),
-		);
+		const reader = await EmDashRuntime.create(deps(readerLifecycle));
 		runtimes.push(reader);
 		const repo = new PluginStateRepository(db);
-		vi.useFakeTimers({ toFake: ["Date"] });
 
 		expect((await route(reader)).success).toBe(true);
 		expect(await mediaHook(reader)).toHaveLength(1);
 		await repo.upsert(pluginId, "1.0.0", "inactive");
 
-		// A warm isolate remains stale until its refresh interval elapses.
-		expect((await route(reader)).success).toBe(true);
-		expect(await mediaHook(reader)).toHaveLength(1);
-		vi.advanceTimersByTime(5_001);
-		await Promise.all([reader.ensurePluginStateFresh(), reader.ensurePluginStateFresh()]);
-
+		// The generation changes synchronously with the state write; no timer is required.
+		await reader.ensurePluginStateFresh();
 		expect((await route(reader)).success).toBe(false);
 		expect(await mediaHook(reader)).toHaveLength(0);
 		expect(readerLifecycle).toEqual({ activate: 0, deactivate: 0 });
 		expect(writerLifecycle).toEqual({ activate: 1, deactivate: 0 });
 
 		await repo.upsert(pluginId, "1.0.0", "active");
-		vi.advanceTimersByTime(5_001);
 		await reader.ensurePluginStateFresh();
-
 		expect((await route(reader)).success).toBe(true);
 		expect(await mediaHook(reader)).toHaveLength(1);
 		expect(readerLifecycle).toEqual({ activate: 0, deactivate: 0 });
-		expect(writerLifecycle).toEqual({ activate: 1, deactivate: 0 });
 	});
 });

@@ -3,15 +3,18 @@ import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { type KyselyPlugin, SqliteDialect } from "kysely";
+import { SqliteDialect } from "kysely";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { NodeSqliteCompatDatabase as Database } from "#node-sqlite";
 
+import { waitForDeferredTasks } from "../../../src/deferred-tasks.js";
 import { EmDashRuntime, type RuntimeDependencies } from "../../../src/emdash-runtime.js";
 import { definePlugin, definePluginRoute } from "../../../src/plugins/define-plugin.js";
+import { PluginStateRepository } from "../../../src/plugins/state.js";
 import type { PluginContext } from "../../../src/plugins/types.js";
 import { runWithContext } from "../../../src/request-context.js";
+import { getSiteSettings, invalidateSiteSettingsCache } from "../../../src/settings/index.js";
 
 const pluginId = "refreshable-plugin";
 const runtimes: EmDashRuntime[] = [];
@@ -26,7 +29,7 @@ function databasePath() {
 function deps(
 	path: string,
 	entrypoint: string,
-	handlers: { activate: () => void; deactivate: () => void },
+	handlers: { activate: number; deactivate: number },
 	database?: Database,
 ): RuntimeDependencies {
 	return {
@@ -41,8 +44,12 @@ function deps(
 				},
 				hooks: {
 					"media:afterUpload": async () => {},
-					"plugin:activate": async (_event, _ctx: PluginContext) => handlers.activate(),
-					"plugin:deactivate": async (_event, _ctx: PluginContext) => handlers.deactivate(),
+					"plugin:activate": async (_event, _ctx: PluginContext) => {
+						handlers.activate++;
+					},
+					"plugin:deactivate": async (_event, _ctx: PluginContext) => {
+						handlers.deactivate++;
+					},
 				},
 			}),
 		],
@@ -85,164 +92,192 @@ afterEach(async () => {
 });
 
 describe("runtime plugin state refresh", () => {
-	it("refreshes an independent warm runtime without replaying lifecycle hooks", async () => {
+	it("refreshes an independent warm runtime immediately without replaying lifecycle hooks", async () => {
 		const path = databasePath();
 		const entrypoint = randomUUID();
 		const database = new Database(path);
-		const writerActivations = { value: 0 };
-		const writerDeactivations = { value: 0 };
-		const readerActivations = { value: 0 };
-		const readerDeactivations = { value: 0 };
-		const writer = await EmDashRuntime.create(
-			deps(
-				path,
-				entrypoint,
-				{
-					activate: () => writerActivations.value++,
-					deactivate: () => writerDeactivations.value++,
-				},
-				database,
-			),
-		);
+		const writerLifecycle = { activate: 0, deactivate: 0 };
+		const readerLifecycle = { activate: 0, deactivate: 0 };
+		const writer = await EmDashRuntime.create(deps(path, entrypoint, writerLifecycle, database));
 		runtimes.push(writer);
-		const reader = await EmDashRuntime.create(
-			deps(
-				path,
-				entrypoint,
-				{
-					activate: () => readerActivations.value++,
-					deactivate: () => readerDeactivations.value++,
-				},
-				database,
-			),
-		);
+		const reader = await EmDashRuntime.create(deps(path, entrypoint, readerLifecycle, database));
 		runtimes.push(reader);
-		vi.useFakeTimers({ toFake: ["Date"] });
 
-		const before = await mediaHook(reader);
 		expect((await route(reader)).success).toBe(true);
-		expect(before).toHaveLength(1);
 		await writer.handlePluginDisable(pluginId);
 		expect((await route(reader)).success).toBe(true);
-		const staleHook = await mediaHook(reader);
-		expect(staleHook).toHaveLength(1);
 
-		vi.advanceTimersByTime(5_000);
 		await reader.ensurePluginStateFresh();
 		expect((await route(reader)).success).toBe(false);
 		expect(await mediaHook(reader)).toHaveLength(0);
-		expect(readerDeactivations.value).toBe(0);
-		expect(writerDeactivations.value).toBe(1);
+		expect(readerLifecycle.deactivate).toBe(0);
+		expect(writerLifecycle.deactivate).toBe(1);
 
 		await writer.handlePluginEnable(pluginId);
-		vi.advanceTimersByTime(5_000);
-		await reader.runScheduledTasksWithStats();
+		await reader.ensurePluginStateFresh();
 		expect((await route(reader)).success).toBe(true);
 		expect(await mediaHook(reader)).toHaveLength(1);
-		expect(readerActivations.value).toBe(0);
-		expect(writerActivations.value).toBe(2);
+		expect(readerLifecycle.activate).toBe(0);
+		expect(writerLifecycle.activate).toBe(2);
 	}, 15_000);
 
-	it("does not refresh while a disable is waiting for its database write", async () => {
+	it("refreshes the hook pipeline from anonymous settings revalidation", async () => {
 		const path = databasePath();
 		const entrypoint = randomUUID();
 		const database = new Database(path);
 		const lifecycle = { activate: 0, deactivate: 0 };
-		const runtime = await EmDashRuntime.create(
-			deps(
-				path,
-				entrypoint,
-				{
-					activate: () => lifecycle.activate++,
-					deactivate: () => lifecycle.deactivate++,
-				},
-				database,
-			),
-		);
+		const runtime = await EmDashRuntime.create(deps(path, entrypoint, lifecycle, database));
 		runtimes.push(runtime);
-		vi.useFakeTimers({ toFake: ["Date"] });
+		invalidateSiteSettingsCache();
 
-		let releaseUpdate!: () => void;
-		const updateCommitted = new Promise<void>((resolve) => {
-			releaseUpdate = resolve;
-		});
-		let updateSeen!: () => void;
-		const updateStarted = new Promise<void>((resolve) => {
-			updateSeen = resolve;
-		});
-		const updateQueryIds = new Set<unknown>();
-		const gatedDb = runtime.db.withPlugin({
-			transformQuery: ({ node, queryId }) => {
-				if (node.kind === "UpdateQueryNode") {
-					updateQueryIds.add(queryId);
-					updateSeen();
-				}
-				return node;
-			},
-			async transformResult({ queryId, result }) {
-				if (updateQueryIds.has(queryId)) await updateCommitted;
-				return result;
-			},
-		} satisfies KyselyPlugin);
+		let releaseRefresh!: () => void;
+		let refreshGate: Promise<void> | undefined;
+		let refreshStarted = () => {};
+		let refreshReached = Promise.resolve();
+		const readSettings = () =>
+			runWithContext(
+				{
+					db: runtime.db,
+					editMode: false,
+					onPluginStateGeneration: async (generation) => {
+						if (refreshGate) refreshStarted();
+						if (refreshGate) await refreshGate;
+						await runtime.ensurePluginStateFresh({ generation });
+					},
+				},
+				() => getSiteSettings(),
+			);
 
-		const disable = runWithContext({ editMode: false, db: gatedDb }, () =>
-			runtime.handlePluginDisable(pluginId),
-		);
 		try {
-			await updateStarted;
-			vi.advanceTimersByTime(5_000);
-			let refreshFinished = false;
-			const refresh = runtime.ensurePluginStateFresh().then(() => {
-				refreshFinished = true;
-				return undefined;
-			});
-			await new Promise((resolve) => setTimeout(resolve, 0));
-			expect(refreshFinished).toBe(false);
-			expect(lifecycle.deactivate).toBe(0);
+			await readSettings();
+			await waitForDeferredTasks();
+			expect((await mediaHook(runtime)).length).toBe(1);
 
-			releaseUpdate();
-			await Promise.all([disable, refresh]);
-			expect(lifecycle.deactivate).toBe(1);
+			const state = await new PluginStateRepository(runtime.db).get(pluginId);
+			expect(state).not.toBeNull();
+			await new PluginStateRepository(runtime.db).disable(pluginId, state!.version);
+
+			const now = Date.now();
+			vi.spyOn(Date, "now").mockReturnValue(now + 30_000);
+			const gate = new Promise<void>((resolve) => {
+				releaseRefresh = resolve;
+			});
+			refreshGate = gate;
+			refreshReached = new Promise<void>((resolve) => {
+				refreshStarted = resolve;
+			});
+			const staleSettings = await readSettings();
+			expect(staleSettings).toEqual(await readSettings());
+			await refreshReached;
+			expect(await mediaHook(runtime)).toHaveLength(1);
+
+			releaseRefresh();
+			await waitForDeferredTasks();
 			expect(await mediaHook(runtime)).toHaveLength(0);
 		} finally {
-			releaseUpdate();
-			await disable;
+			releaseRefresh?.();
+			await waitForDeferredTasks();
+			invalidateSiteSettingsCache();
 		}
-	}, 30_000);
+	}, 15_000);
 
-	it("coalesces refresh reads and retries after a failed state read", async () => {
+	it("does not run deactivation twice when refresh observes the committed disable first", async () => {
 		const path = databasePath();
 		const entrypoint = randomUUID();
 		const database = new Database(path);
-		const prepare = vi.spyOn(database, "prepare");
-		const stateQueries = () =>
-			prepare.mock.calls.filter(([query]) => query.includes('"_plugin_state"')).length;
-		const handlers = { activate: () => {}, deactivate: () => {} };
-		const writer = await EmDashRuntime.create(deps(path, entrypoint, handlers, database));
+		const lifecycle = { activate: 0, deactivate: 0 };
+		const runtime = await EmDashRuntime.create(deps(path, entrypoint, lifecycle, database));
+		runtimes.push(runtime);
+
+		expect((await route(runtime)).success).toBe(true);
+		expect(lifecycle.activate).toBe(1);
+		const repository = new PluginStateRepository(runtime.db);
+		const state = await repository.get(pluginId);
+		expect(state).not.toBeNull();
+		await repository.disable(pluginId, state!.version);
+		const generation = repository.getLastWrittenGeneration();
+		expect(generation).toBeDefined();
+
+		await runtime.ensurePluginStateFresh();
+		expect((await route(runtime)).success).toBe(false);
+		expect(lifecycle.deactivate).toBe(0);
+		await runtime.setPluginStatus(pluginId, "inactive", generation);
+		expect(lifecycle.deactivate).toBe(1);
+
+		await runtime.refreshPluginState(undefined, generation);
+		expect(lifecycle.deactivate).toBe(1);
+		expect(await mediaHook(runtime)).toHaveLength(0);
+	}, 30_000);
+
+	it("logs and retains the last state on a snapshot read error, then recovers", async () => {
+		const path = databasePath();
+		const entrypoint = randomUUID();
+		const database = new Database(path);
+		const writer = await EmDashRuntime.create(
+			deps(path, entrypoint, { activate: 0, deactivate: 0 }, database),
+		);
 		runtimes.push(writer);
-		const readerDeps = deps(path, entrypoint, handlers, database);
-		const reader = await EmDashRuntime.create(readerDeps);
+		const reader = await EmDashRuntime.create(
+			deps(path, entrypoint, { activate: 0, deactivate: 0 }, database),
+		);
 		runtimes.push(reader);
-		vi.useFakeTimers({ toFake: ["Date"] });
-		const before = stateQueries();
-		vi.advanceTimersByTime(5_000);
-		await Promise.all([reader.ensurePluginStateFresh(), reader.ensurePluginStateFresh()]);
-		expect(stateQueries() - before).toBe(1);
+		const error = vi.spyOn(console, "error").mockImplementation(() => {});
 
 		await writer.handlePluginDisable(pluginId);
-		vi.advanceTimersByTime(5_000);
 		database.exec('ALTER TABLE "_plugin_state" RENAME TO "_plugin_state_unavailable"');
-		await expect(reader.ensurePluginStateFresh()).rejects.toThrow();
+		database.exec(
+			'UPDATE "options" SET "value" = \'2\' WHERE "name" = \'emdash:plugins:generation\'',
+		);
+		await expect(reader.refreshPluginState(pluginId)).rejects.toThrow();
+		await reader.ensurePluginStateFresh();
+		expect(error).toHaveBeenCalledWith(
+			"EmDash: Failed to refresh plugin state; retaining the last applied state:",
+			expect.anything(),
+		);
+		expect((await route(reader)).success).toBe(true);
+
 		database.exec('ALTER TABLE "_plugin_state_unavailable" RENAME TO "_plugin_state"');
-		const failedReadQueries = stateQueries();
-		await expect(reader.ensurePluginStateFresh()).rejects.toThrow();
-		expect(stateQueries()).toBe(failedReadQueries);
-		vi.advanceTimersByTime(5_000);
+		database.exec(
+			'UPDATE "options" SET "value" = \'3\' WHERE "name" = \'emdash:plugins:generation\'',
+		);
 		await reader.ensurePluginStateFresh();
 		expect((await route(reader)).success).toBe(false);
 	}, 15_000);
 
-	it("does not poll sites without plugin sources", async () => {
+	it("throttles signed-in checks but not writes or configured plugin routes", async () => {
+		const path = databasePath();
+		const entrypoint = randomUUID();
+		const database = new Database(path);
+		const runtime = await EmDashRuntime.create(
+			deps(path, entrypoint, { activate: 0, deactivate: 0 }, database),
+		);
+		runtimes.push(runtime);
+		const optionsQueries = () =>
+			vi.mocked(database.prepare).mock.calls.filter(([query]) => query.includes('"options"'))
+				.length;
+		vi.spyOn(database, "prepare");
+		vi.useFakeTimers({ toFake: ["Date"] });
+
+		await runtime.ensurePluginStateFresh({ generation: 0n });
+		expect(optionsQueries()).toBe(0);
+		await runtime.ensurePluginStateFresh({ throttle: true });
+		await runtime.ensurePluginStateFresh({ throttle: true });
+		expect(optionsQueries()).toBe(1);
+		vi.advanceTimersByTime(1_000);
+		await runtime.ensurePluginStateFresh({ throttle: true });
+		expect(optionsQueries()).toBe(2);
+
+		await runtime.ensurePluginStateFresh({ throttle: false });
+		await runtime.ensurePluginStateFresh({ throttle: false });
+		expect(optionsQueries()).toBe(4);
+
+		await runtime.refreshPluginState(pluginId);
+		expect((await route(runtime)).success).toBe(true);
+		await runtime.refreshPluginState(pluginId);
+		expect(optionsQueries()).toBe(6);
+	}, 15_000);
+
+	it("does not query sites without plugin sources", async () => {
 		const sqlite = new Database(":memory:");
 		const runtime = await EmDashRuntime.create({
 			config: { database: { entrypoint: randomUUID(), config: {}, type: "sqlite" } },
@@ -254,9 +289,7 @@ describe("runtime plugin state refresh", () => {
 			createSandboxRunner: null,
 		});
 		runtimes.push(runtime);
-		vi.useFakeTimers({ toFake: ["Date"] });
 		const prepare = vi.spyOn(sqlite, "prepare");
-		vi.advanceTimersByTime(5_000);
 		await runtime.ensurePluginStateFresh();
 		expect(prepare.mock.calls.some(([query]) => query.includes('"_plugin_state"'))).toBe(false);
 	});

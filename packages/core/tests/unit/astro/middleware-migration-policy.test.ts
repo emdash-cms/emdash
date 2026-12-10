@@ -66,7 +66,7 @@ function contextFor(pathname: string) {
 	return {
 		request: new Request(url),
 		url,
-		cookies: { get: vi.fn(() => undefined), set: vi.fn() },
+		cookies: { get: vi.fn(() => undefined), set: vi.fn(), headers: () => [] },
 		locals: {} as Record<string, unknown>,
 		redirect: vi.fn(),
 		isPrerendered: false,

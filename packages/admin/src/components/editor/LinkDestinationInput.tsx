@@ -17,8 +17,16 @@ import { useLingui } from "@lingui/react/macro";
 import { useQuery } from "@tanstack/react-query";
 import * as React from "react";
 
-import { apiFetch, fetchContent, fetchManifest, throwResponseError } from "../../lib/api";
+import {
+	apiPath,
+	ApiResponseError,
+	fetchContent,
+	fetchManifest,
+	throwResponseError,
+	withQuery,
+} from "../../lib/api";
 import type { ContentItem } from "../../lib/api";
+import { apiFetch } from "../../lib/api/client";
 import { useDebouncedValue } from "../../lib/hooks";
 import { contentUrl } from "../../lib/url.js";
 import { cn } from "../../lib/utils";
@@ -75,7 +83,7 @@ async function searchByStatus(query: string, status?: string): Promise<LinkSearc
 	// Title-scoped: body-text matches surprise authors picking a link target.
 	const params = new URLSearchParams({ q: query, limit: String(RESULT_LIMIT), scope: "title" });
 	if (status) params.set("status", status);
-	const response = await apiFetch(`/_emdash/api/search?${params}`);
+	const response = await apiFetch(withQuery(apiPath`/_emdash/api/search`, params));
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Search failed`));
 	const body = (await response.json()) as { data?: { items?: Omit<LinkSearchResult, "status">[] } };
 	return (body.data?.items ?? []).map((item) => ({
@@ -143,11 +151,18 @@ export function LinkDestinationInput({
 		data: rawResults,
 		isFetching,
 		isError,
+		error: searchError,
 	} = useQuery({
 		queryKey: ["link-content-search", query],
 		queryFn: () => searchLinkTargets(query),
 		enabled: searchEnabled,
+		retry: (failureCount, error) =>
+			!(error instanceof ApiResponseError && error.code === "SEARCH_UNAVAILABLE") &&
+			failureCount < 1,
 	});
+
+	const searchUnavailable =
+		searchError instanceof ApiResponseError && searchError.code === "SEARCH_UNAVAILABLE";
 
 	// Entries in non-routable collections have no public URL to link to.
 	const results = React.useMemo(
@@ -199,12 +214,14 @@ export function LinkDestinationInput({
 					i18n: manifest?.i18n,
 					id: item.id,
 					date,
+					basePath: manifest?.basePath,
 				});
 			}
 			return contentUrl(item.collection, item.slug || item.id, urlPattern, {
 				locale: item.locale,
 				i18n: manifest?.i18n,
 				id: item.id,
+				basePath: manifest?.basePath,
 			});
 		},
 		[manifest],
@@ -334,7 +351,9 @@ export function LinkDestinationInput({
 			)}
 			{searchEnabled && isError && (
 				<p role="alert" className="px-2 py-1 text-xs text-kumo-danger">
-					{t`Search failed. Check your connection and try again.`}
+					{searchUnavailable
+						? t`Content search is unavailable. Paste a URL instead.`
+						: t`Search failed. Check your connection and try again.`}
 				</p>
 			)}
 			{searchEnabled && !isFetching && !isError && results.length === 0 && (
