@@ -154,6 +154,26 @@ describe("presence avatars", () => {
 		await expect.element(ana).not.toHaveAttribute("aria-disabled");
 	});
 
+	it("calls a person without a name an unnamed user", async () => {
+		const fake = createRoom({});
+		fake.present("u-anon", "", "title");
+		const screen = await render(
+			<>
+				<PresenceAvatars room={fake.room} fieldLabel={fieldLabel} />
+				<div data-co-editing-room={fake.room.id} data-co-editing-field="title" className="relative">
+					<FieldPresence room={fake.room} field="title" />
+				</div>
+			</>,
+		);
+
+		await expect
+			.element(screen.getByRole("button", { name: "Unnamed user · Editing Title" }))
+			.toBeVisible();
+		expect(
+			Array.from(document.querySelectorAll(".emdash-presence-pill"), (pill) => pill.textContent),
+		).toEqual(["Unnamed user"]);
+	});
+
 	it("brings a person's field into view, at their caret in rich text, at once under reduced motion", async () => {
 		const fake = createRoom({});
 		fake.present("u-ana", "Ana Lima", "excerpt");

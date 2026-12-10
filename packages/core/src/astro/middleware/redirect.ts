@@ -12,11 +12,14 @@
  * File paths (with extensions) only match exact rules and skip 404 logging.
  *
  * 404 logging happens post-response: if next() returns 404 and the path
- * wasn't already matched by a redirect, log it.
+ * wasn't already matched by a redirect, log it. `notFoundLog: false` in the
+ * EmDash config turns logging off.
  */
 
 import type { APIContext } from "astro";
 import { defineMiddleware } from "astro:middleware";
+// @ts-ignore - virtual module
+import virtualConfig from "virtual:emdash/config";
 
 import { after } from "../../after.js";
 import { stripBasePath } from "../../api/public-url.js";
@@ -214,8 +217,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			// A response the route cache stores is served to every visitor until it
 			// is purged, so before one is returned the rules are verified current.
 			cached = await loadCachedRedirects(source);
+			// A cold load already observes redirect and settings state. A caller
+			// sharing another request's in-flight load has no settings observation.
+			verified = currentSettingsVersion !== undefined;
 			match = matchRedirect(cached, pathname, !isFilePath);
-			if (match && routeCacheStores(routeCache)) {
+			if (!verified && match && routeCacheStores(routeCache)) {
 				cached = await loadCachedRedirects(source, { verify: true });
 				verified = true;
 				match = matchRedirect(cached, pathname, !isFilePath);
@@ -287,7 +293,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			const missedByRedirect =
 				isRedirectCode(response.status) && (location === "/404" || location === "/404/");
 			const missedDirectly = response.status === 404 && pathname !== "/404" && pathname !== "/404/";
-			if (missedDirectly || missedByRedirect) {
+			if (virtualConfig?.notFoundLog !== false && (missedDirectly || missedByRedirect)) {
 				const referrer = context.isPrerendered
 					? null
 					: (context.request.headers.get("referer") ?? null);

@@ -391,6 +391,32 @@ describeEachDialect("shared content save", (dialect) => {
 				"Original",
 			);
 		});
+
+		it("fails a draft-only editor's slug save with an empty _rev when the entry is published after the check", async () => {
+			const id = await createEntry("note", { authorId: CONTRIBUTOR.id });
+			const before = await new ContentRepository(ctx.db).findById("note", id);
+			const handlers = handlersFromRuntime(runtime);
+			const site: ContentSaveSite = {
+				db: ctx.db,
+				handleContentUpdate: handlers.handleContentUpdate,
+				handleContentGetForWrite: async (...args) => {
+					const result = await handlers.handleContentGetForWrite(...args);
+					const published = await runtime.handleContentPublish("note", id, {});
+					if (!published.success) throw new Error(published.error.message);
+					return result;
+				},
+			};
+
+			const result = await saveContent(site, {
+				collection: "note",
+				id,
+				user: CONTRIBUTOR,
+				body: { slug: "renamed-after-publish", _rev: "" },
+			});
+
+			expect(result).toMatchObject({ success: false, error: { code: "CONFLICT" } });
+			expect((await new ContentRepository(ctx.db).findById("note", id))?.slug).toBe(before?.slug);
+		});
 	});
 
 	it("PUT answers a user without edit access with 403 while another user holds the lock", async () => {

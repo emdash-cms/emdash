@@ -181,12 +181,11 @@ export interface ContentListProps {
 	 * Filter controls. The whole bar is opt-in: it only renders when
 	 * `onStatusFilterChange` is provided, keeping the component
 	 * backward-compatible for callers that haven't wired filters yet. Each
-	 * control renders independently based on the presence of its callback
-	 * (and, for the author filter, a non-empty `authors` list).
+	 * control renders independently based on the presence of its callback.
 	 */
 	statusFilter?: ContentStatusFilter;
 	onStatusFilterChange?: (status: ContentStatusFilter) => void;
-	/** Authors who have content in this collection, for the author filter. */
+	/** Authors who have content in this collection; the filter is disabled until non-empty. */
 	authors?: ContentAuthor[];
 	/** Selected author id; empty string means "all authors". */
 	authorFilter?: string;
@@ -1068,7 +1067,7 @@ function FilterBar({
 }: FilterBarProps) {
 	const { t } = useLingui();
 
-	const showAuthorFilter = !!onAuthorFilterChange && !!authors && authors.length > 0;
+	const showAuthorFilter = !!onAuthorFilterChange;
 	const showDateFilter = !!onDateFilterChange;
 
 	const statusItems: Record<ContentStatusFilter, string> = {
@@ -1130,15 +1129,18 @@ function FilterBar({
 				<Select
 					size="sm"
 					aria-label={t`Filter by author`}
+					disabled={!authors?.length}
 					value={authorFilter}
 					onValueChange={(v) => onAuthorFilterChange?.(v ?? "")}
 					items={{
 						"": t`All authors`,
-						...Object.fromEntries(authors.map((a) => [a.id, a.name || a.email || t`Unnamed user`])),
+						...Object.fromEntries(
+							(authors ?? []).map((a) => [a.id, a.name || a.email || t`Unnamed user`]),
+						),
 					}}
 				>
 					<Select.Option value="">{t`All authors`}</Select.Option>
-					{authors.map((a) => (
+					{authors?.map((a) => (
 						<Select.Option key={a.id} value={a.id}>
 							{a.name || a.email || t`Unnamed user`}
 						</Select.Option>

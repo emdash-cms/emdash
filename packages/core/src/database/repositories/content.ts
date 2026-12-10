@@ -89,6 +89,9 @@ function outsideValuesWritten(input: UpdateContentInput): OutsideValue[] {
 	return outside;
 }
 
+type DraftStagePrecondition = Pick<ContentItem, "version" | "liveRevisionId" | "draftRevisionId"> &
+	Partial<Pick<ContentItem, "updatedAt">>;
+
 function nullableColumnMatch(column: string, value: string | null): ReturnType<typeof sql> {
 	validateIdentifier(column, "content column");
 	return value === null ? sql`${sql.ref(column)} IS NULL` : sql`${sql.ref(column)} = ${value}`;
@@ -224,9 +227,7 @@ function decodeNullableOrderCursor(
 
 /**
  * Keyset condition for the rows after (`value`, `cursorId`) in a sort by the
- * nullable `column`, then `id`. The ORDER BY keeps each dialect's own NULL
- * position, lowest on SQLite and highest on Postgres, so the condition follows
- * it.
+ * nullable `column`, then `id`, with the same NULL position as the ORDER BY.
  */
 function nullableOrderCondition(
 	db: Kysely<Database>,
@@ -234,11 +235,11 @@ function nullableOrderCondition(
 	direction: "ASC" | "DESC",
 	value: NullableOrderValue,
 	cursorId: string,
+	nullsFirst = (direction === "ASC") !== isPostgres(db),
 ): RawBuilder<boolean> {
 	const sort = sql.ref(column);
 	const id = sql.ref("id");
 	const cmp = direction === "ASC" ? sql.raw(">") : sql.raw("<");
-	const nullsFirst = (direction === "ASC") !== isPostgres(db);
 	if (value === null) {
 		return nullsFirst
 			? sql<boolean>`(${sort} IS NOT NULL OR ${id} ${cmp} ${cursorId})`
@@ -1077,7 +1078,14 @@ export class ContentRepository {
 					acceptPlain: true,
 				});
 				query = query.where(
-					nullableOrderCondition(this.db, dbField, safeOrderDirection, value, cursorId),
+					nullableOrderCondition(
+						this.db,
+						dbField,
+						safeOrderDirection,
+						value,
+						cursorId,
+						dbField === "published_at" ? safeOrderDirection === "DESC" : undefined,
+					),
 				);
 			} else {
 				const { orderValue, id: cursorId } = decodeCursor(options.cursor);
@@ -1110,7 +1118,12 @@ export class ContentRepository {
 				safeOrderDirection === "ASC" ? "asc" : "desc",
 			);
 		}
-		if (indexedOrderFilter?.kind !== "null") {
+		if (dbField === "published_at") {
+			// Unpublished drafts first in newest-first lists on every dialect.
+			query = query.orderBy(dbField as any, (ob) =>
+				safeOrderDirection === "ASC" ? ob.asc().nullsLast() : ob.desc().nullsFirst(),
+			);
+		} else if (indexedOrderFilter?.kind !== "null") {
 			query = query.orderBy(dbField as any, safeOrderDirection === "ASC" ? "asc" : "desc");
 		}
 		query = query.orderBy("id", safeOrderDirection === "ASC" ? "asc" : "desc");
@@ -2296,16 +2309,23 @@ export class ContentRepository {
 		const tableName = getTableName(type);
 		const nowIso = now.toISOString();
 
+		// Keep the status aggregate covered by (deleted_at, status). Reading IDs or
+		// scheduled_at here forces a content-row lookup for every live entry on D1.
+		// Schedule counts use the smaller partial (deleted_at, scheduled_at) index.
+		const schedules = this.db
+			.selectFrom(tableName as keyof Database)
+			.select((eb) => eb.fn.countAll().as("count"))
+			.where("deleted_at" as never, "is", null)
+			.where("scheduled_at" as never, "is not", null);
+
 		const result = await this.db
 			.selectFrom(tableName as keyof Database)
 			.select((eb) => [
-				eb.fn.count("id").as("total"),
+				eb.fn.countAll().as("total"),
 				eb.fn.sum(eb.case().when("status", "=", "published").then(1).else(0).end()).as("published"),
 				eb.fn.sum(eb.case().when("status", "=", "draft").then(1).else(0).end()).as("draft"),
-				sql<number>`SUM(CASE WHEN scheduled_at IS NOT NULL THEN 1 ELSE 0 END)`.as("scheduled"),
-				sql<number>`SUM(CASE WHEN scheduled_at IS NOT NULL AND scheduled_at <= ${nowIso} THEN 1 ELSE 0 END)`.as(
-					"overdue_scheduled",
-				),
+				schedules.as("scheduled"),
+				schedules.where("scheduled_at" as never, "<=", nowIso as never).as("overdue_scheduled"),
 			])
 			.where("deleted_at" as never, "is", null)
 			.executeTakeFirst();
@@ -3073,7 +3093,7 @@ export class ContentRepository {
 		type: string,
 		id: string,
 		revisionId: string,
-		expected: Pick<ContentItem, "version" | "liveRevisionId" | "draftRevisionId">,
+		expected: DraftStagePrecondition,
 	): Promise<boolean> {
 		return (await this.stageDraftRevision(type, id, revisionId, expected)) !== null;
 	}
@@ -3081,15 +3101,20 @@ export class ContentRepository {
 	/**
 	 * `replaceDraftRevision`, returning the `version` and `updatedAt` the entry has after the
 	 * update, or null when the entry no longer matches `expected`. Scheduling moves `updatedAt`
-	 * without bumping `version`, so the entry's `_rev` can't be derived from `expected`.
+	 * without bumping `version`, so pass `expected.updatedAt` to also reject a schedule or
+	 * unschedule since the entry was read.
 	 */
 	async stageDraftRevision(
 		type: string,
 		id: string,
 		revisionId: string,
-		expected: Pick<ContentItem, "version" | "liveRevisionId" | "draftRevisionId">,
+		expected: DraftStagePrecondition,
 	): Promise<Pick<ContentItem, "version" | "updatedAt"> | null> {
 		const tableName = getTableName(type);
+		const updatedAtMatch =
+			expected.updatedAt === undefined
+				? sql``
+				: sql`AND ${nullableColumnMatch("updated_at", expected.updatedAt)}`;
 		const result = await sql<{ version: number; updated_at: string }>`
 			UPDATE ${sql.ref(tableName)}
 			SET draft_revision_id = ${revisionId},
@@ -3097,6 +3122,7 @@ export class ContentRepository {
 			WHERE id = ${id}
 			AND deleted_at IS NULL
 			AND version = ${expected.version}
+			${updatedAtMatch}
 			AND ${nullableColumnMatch("live_revision_id", expected.liveRevisionId)}
 			AND ${nullableColumnMatch("draft_revision_id", expected.draftRevisionId)}
 			AND EXISTS (

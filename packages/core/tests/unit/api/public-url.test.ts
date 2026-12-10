@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import {
 	getPublicOrigin,
 	getPublicSiteUrl,
-	getPublicUrl,
 	getEnvAllowedOrigins,
 	stripBasePath,
 	_resetEnvCache,
@@ -151,23 +150,6 @@ describe("getEnvAllowedOrigins()", () => {
 		_resetEnvCache();
 		process.env.EMDASH_ALLOWED_ORIGINS = "https://second.example.com";
 		expect(getEnvAllowedOrigins()).toEqual(["https://second.example.com"]);
-	});
-});
-
-describe("getPublicUrl()", () => {
-	it("builds full URL from siteUrl + path", () => {
-		const url = new URL("http://localhost:4321/x");
-		const config: EmDashConfig = { siteUrl: "https://mysite.example.com" };
-		expect(getPublicUrl(url, config, "/_emdash/admin/login")).toBe(
-			"https://mysite.example.com/_emdash/admin/login",
-		);
-	});
-
-	it("builds full URL from request origin when no siteUrl", () => {
-		const url = new URL("http://localhost:4321/x");
-		expect(getPublicUrl(url, undefined, "/_emdash/admin/login")).toBe(
-			"http://localhost:4321/_emdash/admin/login",
-		);
 	});
 });
 
