@@ -35,9 +35,9 @@ function linkOccurrence(
 }
 
 describe("extractMediaUsageOccurrences", () => {
-	it("counts same-origin absolute links across fields, marks, and HTML without merging distinct uses", () => {
+	it("counts same-origin absolute links across fields, marks, and HTML without merging distinct uses", async () => {
 		const url = "https://site.example/_emdash/api/media/file/guide.pdf?download=1#page=2";
-		const occurrences = extractMediaUsageOccurrences({
+		const occurrences = await extractMediaUsageOccurrences({
 			siteOrigin: "https://site.example",
 			fields: [field("download", "url"), field("body", "portableText")],
 			data: {
@@ -58,7 +58,7 @@ describe("extractMediaUsageOccurrences", () => {
 		]);
 	});
 
-	it("uses block keys and retained version definitions for nested media", () => {
+	it("uses block keys and retained version definitions for nested media", async () => {
 		const now = new Date().toISOString();
 		const layout: MediaUsageExtractionField = {
 			slug: "layout",
@@ -112,7 +112,7 @@ describe("extractMediaUsageOccurrences", () => {
 		const extract = (blocks: unknown[]) =>
 			extractMediaUsageOccurrences({ fields: [layout], data: { layout: blocks } });
 
-		const paths = extract([first, second])
+		const paths = (await extract([first, second]))
 			.map((occurrence) => occurrence.fieldPath)
 			.toSorted();
 		expect(paths).toEqual([
@@ -124,15 +124,15 @@ describe("extractMediaUsageOccurrences", () => {
 			"layout.second.image",
 		]);
 		expect(
-			extract([second, first])
-				.map((occurrence) => occurrence.fieldPath)
-				.toSorted(),
+			(await extract([second, first])).map((occurrence) => occurrence.fieldPath).toSorted(),
 		).toEqual(paths);
-		expect(() => extract([{ ...first, _version: 99 }])).toThrow(MediaUsageBlockResolutionError);
+		await expect(extract([{ ...first, _version: 99 }])).rejects.toThrow(
+			MediaUsageBlockResolutionError,
+		);
 	});
 
-	it("extracts top-level image and file field references", () => {
-		const occurrences = extractMediaUsageOccurrences({
+	it("extracts top-level image and file field references", async () => {
+		const occurrences = await extractMediaUsageOccurrences({
 			fields: [field("hero", "image"), field("attachment", "file"), field("title", "string")],
 			data: {
 				hero: {
@@ -175,8 +175,8 @@ describe("extractMediaUsageOccurrences", () => {
 		]);
 	});
 
-	it("extracts legacy bare local IDs and skips URLs or internal file routes", () => {
-		const occurrences = extractMediaUsageOccurrences({
+	it("extracts legacy bare local IDs and skips URLs or internal file routes", async () => {
+		const occurrences = await extractMediaUsageOccurrences({
 			fields: [
 				field("hero", "image"),
 				field("attachment", "file"),
@@ -225,8 +225,8 @@ describe("extractMediaUsageOccurrences", () => {
 		]);
 	});
 
-	it("extracts structured external provider references without local media IDs", () => {
-		const occurrences = extractMediaUsageOccurrences({
+	it("extracts structured external provider references without local media IDs", async () => {
+		const occurrences = await extractMediaUsageOccurrences({
 			fields: [field("hero", "image"), field("video", "file")],
 			data: {
 				hero: {
@@ -268,8 +268,8 @@ describe("extractMediaUsageOccurrences", () => {
 		]);
 	});
 
-	it("extracts repeater image subfields with stable paths", () => {
-		const occurrences = extractMediaUsageOccurrences({
+	it("extracts repeater image subfields with stable paths", async () => {
+		const occurrences = await extractMediaUsageOccurrences({
 			fields: [
 				field("sections", "repeater", {
 					subFields: [{ slug: "image", type: "image", label: "Image" }],
@@ -311,8 +311,8 @@ describe("extractMediaUsageOccurrences", () => {
 		]);
 	});
 
-	it("extracts the dark variant of an image field and of a repeater image subfield", () => {
-		const occurrences = extractMediaUsageOccurrences({
+	it("extracts the dark variant of an image field and of a repeater image subfield", async () => {
+		const occurrences = await extractMediaUsageOccurrences({
 			fields: [
 				field("hero", "image"),
 				field("sections", "repeater", {
@@ -339,8 +339,8 @@ describe("extractMediaUsageOccurrences", () => {
 		expect(occurrences.every((o) => o.referenceType === "image_field")).toBe(true);
 	});
 
-	it("ignores unsupported repeater file subfields", () => {
-		const occurrences = extractMediaUsageOccurrences({
+	it("ignores unsupported repeater file subfields", async () => {
+		const occurrences = await extractMediaUsageOccurrences({
 			fields: [
 				field("sections", "repeater", {
 					subFields: [{ slug: "download", type: "file", label: "Download" }],
@@ -363,8 +363,8 @@ describe("extractMediaUsageOccurrences", () => {
 		expect(occurrences).toEqual([]);
 	});
 
-	it("extracts Portable Text image block asset refs", () => {
-		const occurrences = extractMediaUsageOccurrences({
+	it("extracts Portable Text image block asset refs", async () => {
+		const occurrences = await extractMediaUsageOccurrences({
 			fields: [field("body", "portableText")],
 			data: {
 				body: [
@@ -418,8 +418,8 @@ describe("extractMediaUsageOccurrences", () => {
 		]);
 	});
 
-	it("extracts Portable Text video block asset refs", () => {
-		const occurrences = extractMediaUsageOccurrences({
+	it("extracts Portable Text video block asset refs", async () => {
+		const occurrences = await extractMediaUsageOccurrences({
 			fields: [field("body", "portableText")],
 			data: {
 				body: [
@@ -460,8 +460,8 @@ describe("extractMediaUsageOccurrences", () => {
 		]);
 	});
 
-	it("extracts the images inside a Portable Text gallery block (#2872)", () => {
-		const occurrences = extractMediaUsageOccurrences({
+	it("extracts the images inside a Portable Text gallery block", async () => {
+		const occurrences = await extractMediaUsageOccurrences({
 			fields: [field("body", "portableText")],
 			data: {
 				body: [
@@ -512,8 +512,8 @@ describe("extractMediaUsageOccurrences", () => {
 		]);
 	});
 
-	it("counts an image used both in a gallery and as an image block as two uses", () => {
-		const occurrences = extractMediaUsageOccurrences({
+	it("counts an image used both in a gallery and as an image block as two uses", async () => {
+		const occurrences = await extractMediaUsageOccurrences({
 			fields: [field("body", "portableText")],
 			data: {
 				body: [
@@ -529,8 +529,8 @@ describe("extractMediaUsageOccurrences", () => {
 		]);
 	});
 
-	it("skips URL-only and malformed media values", () => {
-		const occurrences = extractMediaUsageOccurrences({
+	it("skips URL-only and malformed media values", async () => {
+		const occurrences = await extractMediaUsageOccurrences({
 			fields: [
 				field("hero", "image"),
 				field("srcOnly", "image"),
@@ -559,8 +559,8 @@ describe("extractMediaUsageOccurrences", () => {
 		expect(occurrences).toEqual([]);
 	});
 
-	it("keeps the storage key of rich text media named by a local file URL", () => {
-		const occurrences = extractMediaUsageOccurrences({
+	it("keeps the storage key of rich text media named by a local file URL", async () => {
+		const occurrences = await extractMediaUsageOccurrences({
 			fields: [field("body", "portableText")],
 			data: {
 				body: [
@@ -604,8 +604,8 @@ describe("extractMediaUsageOccurrences", () => {
 		]);
 	});
 
-	it("dedupes exact duplicate occurrence identities without collapsing repeated media uses", () => {
-		const occurrences = extractMediaUsageOccurrences({
+	it("dedupes exact duplicate occurrence identities without collapsing repeated media uses", async () => {
+		const occurrences = await extractMediaUsageOccurrences({
 			fields: [
 				field("hero", "image"),
 				field("hero", "image"),
@@ -658,8 +658,8 @@ describe("extractMediaUsageOccurrences", () => {
 		]);
 	});
 
-	it("extracts media-file links from whole string and URL fields and Portable Text marks", () => {
-		const occurrences = extractMediaUsageOccurrences({
+	it("extracts media-file links from whole string and URL fields and Portable Text marks", async () => {
+		const occurrences = await extractMediaUsageOccurrences({
 			fields: [field("cta", "string"), field("download", "url"), field("body", "portableText")],
 			data: {
 				cta: "/_emdash/api/media/file/cta.pdf?download=1#top",
@@ -684,8 +684,8 @@ describe("extractMediaUsageOccurrences", () => {
 		]);
 	});
 
-	it("extracts href and src media links from HTML blocks", () => {
-		const occurrences = extractMediaUsageOccurrences({
+	it("extracts href and src media links from HTML blocks", async () => {
+		const occurrences = await extractMediaUsageOccurrences({
 			fields: [field("body", "portableText")],
 			data: {
 				body: [
@@ -707,8 +707,8 @@ describe("extractMediaUsageOccurrences", () => {
 		]);
 	});
 
-	it("ignores non-media URLs, embedded prose, and malformed media URLs", () => {
-		const occurrences = extractMediaUsageOccurrences({
+	it("ignores non-media URLs, embedded prose, and malformed media URLs", async () => {
+		const occurrences = await extractMediaUsageOccurrences({
 			fields: [field("string", "string"), field("url", "url"), field("body", "portableText")],
 			data: {
 				string: "See /_emdash/api/media/file/embedded.pdf in this sentence",
@@ -728,8 +728,8 @@ describe("extractMediaUsageOccurrences", () => {
 		expect(occurrences).toEqual([]);
 	});
 
-	it("extracts links from repeater string and URL subfields", () => {
-		const occurrences = extractMediaUsageOccurrences({
+	it("extracts links from repeater string and URL subfields", async () => {
+		const occurrences = await extractMediaUsageOccurrences({
 			fields: [
 				field("downloads", "repeater", {
 					subFields: [
@@ -753,7 +753,7 @@ describe("extractMediaUsageOccurrences", () => {
 		]);
 	});
 
-	it("extracts links from block fields and nested repeater subfields", () => {
+	it("extracts links from block fields and nested repeater subfields", async () => {
 		const now = new Date().toISOString();
 		const fields = [
 			{
@@ -794,7 +794,7 @@ describe("extractMediaUsageOccurrences", () => {
 				],
 			},
 		];
-		const occurrences = extractMediaUsageOccurrences({
+		const occurrences = await extractMediaUsageOccurrences({
 			fields,
 			data: {
 				content: [
