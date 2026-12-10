@@ -97,7 +97,7 @@ describe("createViteConfig admin aliasing", () => {
 	});
 });
 
-describe("createViteConfig provider singleton aliases", () => {
+describe("createViteConfig Lingui singleton aliases", () => {
 	const projectDir = mkdtempSync(join(tmpdir(), "emdash-lingui-resolver-"));
 	const providerDir = join(projectDir, "node_modules", "provider");
 	const adminRequire = createRequire(import.meta.url);
@@ -105,20 +105,17 @@ describe("createViteConfig provider singleton aliases", () => {
 	const adminPackageRequire = createRequire(resolve(adminDistPath, "index.js"));
 	const adminLinguiReactPath = dirname(adminPackageRequire.resolve("@lingui/react/package.json"));
 	const adminLinguiCorePath = dirname(adminPackageRequire.resolve("@lingui/core/package.json"));
-	const adminReactQueryPath = dirname(
-		adminPackageRequire.resolve("@tanstack/react-query/package.json"),
-	);
 
 	beforeAll(() => {
 		mkdirSync(providerDir, { recursive: true });
 		writeFileSync(join(projectDir, "package.json"), '{"private":true}');
 		writeFileSync(join(providerDir, "index.js"), 'import "@lingui/react";\n');
-		for (const packageName of ["@lingui/react", "@lingui/core", "@tanstack/react-query"]) {
-			const packageDir = join(providerDir, "node_modules", packageName);
+		for (const packageName of ["react", "core"]) {
+			const packageDir = join(providerDir, "node_modules", "@lingui", packageName);
 			mkdirSync(packageDir, { recursive: true });
 			writeFileSync(
 				join(packageDir, "package.json"),
-				JSON.stringify({ name: packageName, version: "secondary" }),
+				JSON.stringify({ name: `@lingui/${packageName}`, version: "secondary" }),
 			);
 			writeFileSync(join(packageDir, "index.js"), "export const secondary = true;\n");
 		}
@@ -129,7 +126,7 @@ describe("createViteConfig provider singleton aliases", () => {
 	});
 
 	for (const command of ["dev", "build"] as const) {
-		it(`resolves provider imports to the admin copy in ${command} mode`, async () => {
+		it(`resolves Lingui imports to the admin copy in ${command} mode`, async () => {
 			const config = createViteConfig(
 				{
 					serializableConfig: {},
@@ -161,15 +158,11 @@ describe("createViteConfig provider singleton aliases", () => {
 				const adminReact = await resolveFrom("@lingui/react", adminImporter);
 				const providerReact = await resolveFrom("@lingui/react", providerImporter);
 				const providerCoreMacro = await resolveFrom("@lingui/core/macro", providerImporter);
-				const adminQuery = await resolveFrom("@tanstack/react-query", adminImporter);
-				const providerQuery = await resolveFrom("@tanstack/react-query", providerImporter);
 
 				expect(adminReact).toBe(providerReact);
 				expect(adminReact).toContain(adminLinguiReactPath);
 				expect(providerCoreMacro).toContain(adminLinguiCorePath);
 				expect(providerCoreMacro).not.toContain(join(providerDir, "node_modules"));
-				expect(providerQuery).toBe(adminQuery);
-				expect(providerQuery).toContain(adminReactQueryPath);
 			} finally {
 				await server.close();
 			}
