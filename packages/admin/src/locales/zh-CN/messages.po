@@ -3541,11 +3541,11 @@ msgstr "清除格式"
 msgid "Clear search"
 msgstr "清除搜索"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "清除已存储的值"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "清除 {fieldKey} 已存储的值"
 
@@ -4708,7 +4708,7 @@ msgstr "当前单元格"
 msgid "Current version"
 msgstr "当前版本"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "当前已设置 — 输入新值以替换"
 
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "尚未保存"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "未设置"
@@ -17621,7 +17621,7 @@ msgstr "宽度"
 msgid "Widths"
 msgstr "宽度"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "将在保存时清除"
 

@@ -3541,11 +3541,11 @@ msgstr "Xoá định dạng"
 msgid "Clear search"
 msgstr "Xoá tìm kiếm"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "Xoá giá trị đã lưu"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "Xoá giá trị đã lưu của {fieldKey}"
 
@@ -4708,7 +4708,7 @@ msgstr "Ô hiện tại"
 msgid "Current version"
 msgstr "Phiên bản hiện tại"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "Đang được đặt — nhập giá trị mới để thay thế"
 
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "Chưa lưu"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Chưa đặt"
@@ -17621,7 +17621,7 @@ msgstr "Chiều rộng"
 msgid "Widths"
 msgstr "Độ rộng"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "Sẽ bị xoá khi lưu"
 

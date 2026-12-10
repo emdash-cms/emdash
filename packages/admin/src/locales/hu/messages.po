@@ -3541,11 +3541,11 @@ msgstr "Formázás törlése"
 msgid "Clear search"
 msgstr "Keresés törlése"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "Tárolt érték törlése"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "{fieldKey} tárolt értékének törlése"
 
@@ -4708,7 +4708,7 @@ msgstr "Aktuális cella"
 msgid "Current version"
 msgstr "Jelenlegi verzió"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "Jelenleg beállítva – a cseréhez adj meg új értéket"
 
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "Még nincs mentve"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Nincs beállítva"
@@ -17621,7 +17621,7 @@ msgstr "Szélesség"
 msgid "Widths"
 msgstr "Szélességek"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "Mentéskor törlődik"
 

@@ -3541,11 +3541,11 @@ msgstr "Очистити форматування"
 msgid "Clear search"
 msgstr "Очистити пошук"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "Очистити збережене значення"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "Очистити збережене значення поля {fieldKey}"
 
@@ -4708,7 +4708,7 @@ msgstr "Поточна клітинка"
 msgid "Current version"
 msgstr "Поточна версія"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "Значення задано — введіть нове, щоб замінити"
 
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "Ще не збережено"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Не вказано"
@@ -17621,7 +17621,7 @@ msgstr "Ширина"
 msgid "Widths"
 msgstr "Ширина стовпців"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "Буде очищено під час збереження"
 

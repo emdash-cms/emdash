@@ -3541,11 +3541,11 @@ msgstr "Αφαίρεση μορφοποίησης"
 msgid "Clear search"
 msgstr "Εκκαθάριση αναζήτησης"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "Διαγραφή αποθηκευμένης τιμής"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "Διαγραφή της αποθηκευμένης τιμής του πεδίου {fieldKey}"
 
@@ -4708,7 +4708,7 @@ msgstr "Τρέχον κελί"
 msgid "Current version"
 msgstr "Τρέχουσα έκδοση"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "Έχει ήδη οριστεί τιμή. Πληκτρολογήστε μια νέα τιμή για να την αντικαταστήσετε."
 
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "Δεν έχει αποθηκευτεί ακόμα"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "Δεν έχει οριστεί"
@@ -17621,7 +17621,7 @@ msgstr "Πλάτος"
 msgid "Widths"
 msgstr "Πλάτη"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "Θα διαγραφούν κατά την αποθήκευση."
 
