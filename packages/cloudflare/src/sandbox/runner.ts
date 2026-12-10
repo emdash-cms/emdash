@@ -32,7 +32,6 @@ import {
 	type I18nConfig,
 } from "emdash";
 
-import { deleteMedia } from "./bridge-media.js";
 import {
 	setCommentModerateCallback,
 	setContentCreateCallback,
@@ -279,12 +278,12 @@ export class CloudflareSandboxRunner implements SandboxRunner {
 					manifest.id,
 					normalizePluginCapabilities(manifest.capabilities || []),
 					invocationId,
+					// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- host bindings are accessed from the untyped cloudflare:workers env
+					env as PluginBridgeEnv,
 					{
 						contentCreate: this.contentCreate,
 						beforeContentWrite: this.options.beforeContentWrite,
 						contentActions: this.contentActions,
-						// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- host bindings are accessed from the untyped cloudflare:workers env
-						mediaDelete: (id) => deleteMedia(env as PluginBridgeEnv, id),
 						taxonomyWrite: this.options.taxonomyWrite,
 						commentModerate: this.commentModerate,
 						i18nConfig: getI18nConfig(),

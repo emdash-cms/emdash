@@ -24,6 +24,10 @@ import { parseArgs, parseEnv } from "node:util";
 
 import * as v from "valibot";
 
+import { REVIEW_POLICY_PATHS } from "../.flue/lib/review-context.ts";
+
+// Per run: one contents request per review policy file, the tarball and the diff.
+const GITHUB_CALLS_PER_RUN = REVIEW_POLICY_PATHS.length + 2;
 const EVAL_DIR = dirname(fileURLToPath(import.meta.url));
 const PACKAGE_DIR = resolve(EVAL_DIR, "..");
 const RESULTS_DIR = join(EVAL_DIR, "results");
@@ -561,7 +565,7 @@ async function runOnce(
 	payload: ReviewPayload,
 	attempt: number,
 ): Promise<RunOutcome> {
-	await reserveGitHubCalls(2);
+	await reserveGitHubCalls(GITHUB_CALLS_PER_RUN);
 	const started = Date.now();
 	const admitted = await fetch(`${base}/eval/workflows/review`, {
 		method: "POST",

@@ -101,4 +101,17 @@ describe("Content-Security-Policy on anonymous admin pages", () => {
 		expect(adminCsp).toContain("frame-ancestors 'none'");
 		expect(setup.headers.get("Content-Security-Policy")).toBe(adminCsp);
 	});
+
+	it.each(["/_emdash/admin/login", "/_emdash/admin/setup"])(
+		"keeps the sandbox policy a route set on %s",
+		async (pathname) => {
+			const sandbox = "sandbox; default-src 'none'";
+			const { response } = await visit(
+				pathname,
+				() => new Response("ok", { headers: { "Content-Security-Policy": sandbox } }),
+			);
+
+			expect(response.headers.get("Content-Security-Policy")).toBe(sandbox);
+		},
+	);
 });

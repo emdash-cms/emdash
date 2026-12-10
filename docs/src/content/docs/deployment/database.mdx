@@ -152,16 +152,17 @@ A session runs the queries of a request one at a time, to keep its bookmark in o
 
 #### Session modes
 
-| Mode             | Behavior                                                                                           |
-| ---------------- | -------------------------------------------------------------------------------------------------- |
-| `"disabled"`     | No sessions. All queries go to primary. Default.                                                   |
-| `"auto"`         | Anonymous requests read from the nearest replica. Authenticated users get read-your-writes consistency via bookmark cookies. |
-| `"primary-first"`| Like `"auto"`, but the first query always goes to the primary. Use for sites with very frequent writes. |
+| Mode              | Behavior                                                                                                                                                                   |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `"disabled"`      | No sessions. All queries go to primary. Default.                                                                                                                           |
+| `"auto"`          | Anonymous requests and cold-start init reads use the nearest replica. Authenticated requests get read-your-writes consistency via bookmark cookies (except isolate-level init state; see below). |
+| `"primary-first"` | Like `"auto"`, but each session's first query (including cold-start init reads) goes to the primary. Use when init state must come from the primary or writes are very frequent. |
 
 #### How it works
 
 - **Anonymous visitors** get `first-unconstrained` — reads go to the nearest replica for the lowest latency. Since anonymous users never write, they don't need consistency guarantees.
-- **Authenticated users** (editors, authors) get bookmark-based sessions. After a write, a bookmark cookie ensures the next request sees at least that state.
+- **Authenticated users** (editors, authors) get bookmark-based sessions. After a write, a bookmark cookie ensures the next request sees at least that state for per-request queries.
+- **Cold-start init reads** (plugin enable/disable status, exclusive hook selections, setup flags) run in a bookmark-free session: `first-unconstrained` under `"auto"` and `first-primary` under `"primary-first"`.
 - **Write requests** (`POST`, `PUT`, `DELETE`) always start at the primary database.
 - **Build-time queries** (Astro content collections) bypass sessions entirely and use the primary directly.
 
@@ -193,6 +194,11 @@ A session runs the queries of a request one at a time, to keep its bookmark in o
 	Anonymous visitors may see data that is a few seconds stale. For a CMS this is expected — content
 	changes are not real-time, and if you have route caching enabled the response is already stale by
 	definition.
+
+	With `session: "auto"`, a new Worker isolate also loads init state (plugin status, exclusive hook
+	selections, and setup flags) from a replica without a bookmark and keeps it for the lifetime of
+	that isolate, including when serving authenticated requests. Use `session: "primary-first"` if
+	init state must come from the primary.
 </Aside>
 
 ## libSQL

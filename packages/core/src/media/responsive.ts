@@ -121,6 +121,7 @@ export function mediaOrigin(astro: {
 			return undefined;
 		}
 	}
+	// oxlint-disable-next-line emdash/no-request-origin -- request-local: this request's own image endpoint reads the URL back
 	return astro.isPrerendered ? undefined : astro.url.origin;
 }
 

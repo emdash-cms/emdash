@@ -2,6 +2,19 @@ import { Role } from "@emdash-cms/auth";
 import type { Kysely } from "kysely";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+const { installCalls } = vi.hoisted(() => ({ installCalls: [] as unknown[][] }));
+
+vi.mock("../../../src/api/handlers/marketplace.js", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("../../../src/api/handlers/marketplace.js")>();
+	return {
+		...actual,
+		handleMarketplaceInstall: (...args: Parameters<typeof actual.handleMarketplaceInstall>) => {
+			installCalls.push(args);
+			return actual.handleMarketplaceInstall(...args);
+		},
+	};
+});
+
 import { POST as installPlugin } from "../../../src/astro/routes/api/admin/plugins/marketplace/[id]/install.js";
 import type { Database } from "../../../src/database/types.js";
 import { PluginStateRepository } from "../../../src/plugins/state.js";
@@ -27,6 +40,7 @@ describe("marketplace install route", () => {
 	const makeContext = (
 		id: string,
 		plugins: { configuredPlugins?: { id: string }[]; sandboxedPluginEntries?: { id: string }[] },
+		config: Record<string, unknown> = {},
 	) =>
 		({
 			params: { id },
@@ -37,7 +51,7 @@ describe("marketplace install route", () => {
 				emdash: {
 					db,
 					storage: {},
-					config: { marketplace: "https://marketplace.example.com" },
+					config: { marketplace: "https://marketplace.example.com", ...config },
 					configuredPlugins: plugins.configuredPlugins ?? [],
 					sandboxedPluginEntries: plugins.sandboxedPluginEntries ?? [],
 					getSandboxRunner: () => ({ isAvailable: () => true }),
@@ -61,5 +75,14 @@ describe("marketplace install route", () => {
 		expect(fetchSpy).not.toHaveBeenCalled();
 		expect(syncMarketplacePlugins).not.toHaveBeenCalled();
 		expect(await new PluginStateRepository(db).get("newsletter")).toBeNull();
+	});
+
+	it("identifies the site to the marketplace by the request origin, even with a siteUrl", async () => {
+		installCalls.length = 0;
+
+		await installPlugin(makeContext("newsletter", {}, { siteUrl: "https://cms.example.com" }));
+
+		expect(installCalls).toHaveLength(1);
+		expect(installCalls[0]![5]).toMatchObject({ siteOrigin: "http://localhost" });
 	});
 });

@@ -3,6 +3,8 @@
  * or a link) and writes the canonical embed code back.
  */
 
+import { upstreamPath } from "../../api-path.js";
+
 export interface IframeEmbed {
 	/** An absolute https URL. */
 	src: string;
@@ -155,7 +157,7 @@ function playerEmbed(url: URL): IframeEmbed | undefined {
 				: undefined;
 	if (youtubeId && YOUTUBE_ID_RE.test(youtubeId)) {
 		return {
-			src: `https://www.youtube.com/embed/${youtubeId}`,
+			src: String(upstreamPath`https://www.youtube.com/embed/${youtubeId}`),
 			...PLAYER_SIZE,
 			allow: YOUTUBE_ALLOW,
 			allowFullscreen: true,
@@ -165,7 +167,7 @@ function playerEmbed(url: URL): IframeEmbed | undefined {
 		host === "vimeo.com" || host === "www.vimeo.com" ? VIMEO_PATH_RE.exec(url.pathname)?.[1] : null;
 	if (vimeoId) {
 		return {
-			src: `https://player.vimeo.com/video/${vimeoId}`,
+			src: String(upstreamPath`https://player.vimeo.com/video/${vimeoId}`),
 			...PLAYER_SIZE,
 			allow: VIMEO_ALLOW,
 			allowFullscreen: true,

@@ -2,9 +2,13 @@ import { createRequire } from "node:module";
 import { isAbsolute, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
+import { upstreamPath, withQuery } from "emdash/internal/api-path";
+import { configuredOrigin, createGuardedFetch } from "emdash/internal/egress";
 import type { MigrationExecutorFactoryContext, MigrationTarget } from "emdash/migrations";
 
 import { readBoundedJson } from "./d1-rest-dialect.js";
+
+const CLOUDFLARE_API = configuredOrigin("https://api.cloudflare.com");
 
 const ACCOUNT_ID_PATTERN = /^[a-f0-9]{32}$/i;
 const DATABASE_ID_PATTERN = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
@@ -171,7 +175,7 @@ async function databaseById(
 	const metadata = metadataDatabase(
 		(
 			await metadataRequest(
-				`/accounts/${encodeURIComponent(accountId)}/d1/database/${encodeURIComponent(databaseId)}`,
+				String(upstreamPath`/accounts/${accountId}/d1/database/${databaseId}`),
 				token,
 				fetch,
 			)
@@ -195,7 +199,13 @@ async function databaseByName(
 	let seenCount = 0;
 	while (page <= totalPages) {
 		const envelope = await metadataRequest(
-			`/accounts/${encodeURIComponent(accountId)}/d1/database?name=${encodeURIComponent(name)}&page=${page}&per_page=${DATABASE_LIST_PAGE_SIZE}`,
+			String(
+				withQuery(upstreamPath`/accounts/${accountId}/d1/database`, {
+					name,
+					page,
+					per_page: DATABASE_LIST_PAGE_SIZE,
+				}),
+			),
 			token,
 			fetch,
 		);
@@ -357,7 +367,7 @@ export async function resolveD1MigrationTarget(
 	);
 	const token = context.env.CLOUDFLARE_API_TOKEN;
 	if (!token) throw new Error("CLOUDFLARE_API_TOKEN is required for D1 migrations.");
-	const fetch = dependencies.fetch ?? globalThis.fetch;
+	const fetch = dependencies.fetch ?? createGuardedFetch(CLOUDFLARE_API);
 	const selector = context.overrides?.d1;
 	let metadata: { uuid: string; name: string };
 

@@ -113,6 +113,8 @@ Replace the URL with your site's URL. Remote repair requires an Admin user and a
 
 You can also use the [`media_usage_repair` MCP tool](/reference/mcp-server/#media-tools) or send `POST /_emdash/api/admin/media-usage/repair` with a JSON body of `{ "scope": "all" }`. The REST request requires authorization and the `X-EmDash-Request: 1` header; see [REST authentication](/reference/rest-api/#authentication-and-authorization).
 
+If repair cannot finish or leaves coverage at `running`, follow [incremental maintenance recovery](/guides/media-library/#recover-an-interrupted-usage-repair). Keep maintenance advancing; it can take over an abandoned collection repair 15 minutes after that attempt started. Starting another bulk repair restarts the wait and can restart the maintenance scan from the first entry.
+
 Inspect the returned status and counts: a CLI exit code of `0` can also mean `partial` or `stale`. After repair reports `complete`, open a linked file's **Used in** tab and check that its content entry appears. Usage tracking does not prevent deletion; review references before deleting a file.
 
 ### Fixed: plugin storage uniqueness

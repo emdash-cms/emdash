@@ -769,12 +769,12 @@ export function changedStoragelessDataKeys(
 
 /**
  * Decide whether the content-list `q` filter can be served from the
- * collection's FTS5 index instead of a full-scan substring LIKE (#1517).
+ * collection's FTS5 index instead of a full-scan substring comparison.
  *
  * Requires SQLite (FTS5 is SQLite-only), search enabled on the collection,
  * every non-slug display column present in the searchable-field set (or the
- * index would miss matches the LIKE finds), and the index table actually
- * existing.
+ * index would miss matches the substring comparison finds), and the index
+ * table actually existing.
  */
 async function canUseFtsForListFilter(
 	db: Kysely<Database>,
@@ -1188,6 +1188,8 @@ export async function handleContentAuthors(
 
 /** Options for resolving the target of a write. */
 export interface ContentGetOptions {
+	/** Address the entry by its ID only, never by slug. */
+	exactId?: boolean;
 	/**
 	 * Fail with AMBIGUOUS_LOCALE when no locale is given and the identifier is a
 	 * slug that rows in more than one locale share.
@@ -1234,11 +1236,13 @@ export async function handleContentGet(
 ): Promise<ApiResult<ContentResponse>> {
 	try {
 		const repo = new ContentRepository(db);
-		const item = await repo.findByIdOrSlug(
-			collection,
-			id,
-			locale ? resolveConfiguredLocale(locale) : undefined,
-		);
+		const item = options.exactId
+			? await repo.findById(collection, id)
+			: await repo.findByIdOrSlug(
+					collection,
+					id,
+					locale ? resolveConfiguredLocale(locale) : undefined,
+				);
 
 		if (!item) {
 			return {
@@ -1432,11 +1436,13 @@ export async function handleContentCreate(
 								"collection.id",
 								"field.collection_id",
 							)
-							.select("field.slug")
+							.select(["field.slug", "field.type", "field.validation"])
 							.where("collection.slug", "=", collection)
 							.where("field.translatable", "=", 0)
 							.execute()
-					).map((field) => field.slug)
+					)
+						.filter((field) => !isStoragelessFieldRow(field))
+						.map((field) => field.slug)
 				: [];
 
 			// Resolve the whole selection before the entry is written. On D1 the
@@ -1694,6 +1700,8 @@ export async function handleContentUpdate(
 		references?: Record<string, string[]>;
 		publishedAt?: string | null;
 	},
+	/** Address the entry by its ID only, never by slug. */
+	options: { exactId?: boolean } = {},
 ): Promise<ApiResult<ContentResponse>> {
 	try {
 		const hasSeo = await collectionHasSeo(db, collection);
@@ -1717,7 +1725,9 @@ export async function handleContentUpdate(
 		const repo = new ContentRepository(db);
 
 		// Resolve slug → ID if needed
-		const resolvedId = (await resolveId(repo, collection, id, body.locale)) ?? id;
+		const resolvedId = options.exactId
+			? id
+			: ((await resolveId(repo, collection, id, body.locale)) ?? id);
 
 		if (body.data) {
 			const storagelessKeys = await storagelessDataKeys(db, collection, body.data);
@@ -2098,11 +2108,13 @@ export async function handleContentDelete(
 	db: Kysely<Database>,
 	collection: string,
 	id: string,
+	/** Address the entry by its ID only, never by slug. */
+	options: { exactId?: boolean } = {},
 ): Promise<ApiResult<{ deleted: true; id: string }>> {
 	try {
 		const result = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
-			const resolvedId = (await resolveId(repo, collection, id)) ?? id;
+			const resolvedId = options.exactId ? id : ((await resolveId(repo, collection, id)) ?? id);
 			const deleted = await repo.delete(collection, resolvedId);
 			if (deleted) {
 				await new EntryLockRepository(trx).releaseEntry(collection, resolvedId);

@@ -9,6 +9,7 @@ import {
 } from "../../lib/api/editorial-threads.js";
 import { useDebouncedValue } from "../../lib/hooks.js";
 import { cn } from "../../lib/utils.js";
+import { UserAvatar } from "../UserAvatar.js";
 
 const MENTION_TOKEN = /<@([^<>\s]{1,64})>/g;
 const SEARCH_DEBOUNCE_MS = 200;
@@ -121,7 +122,7 @@ export function updateDraftText(draft: MentionDraft, text: string, caret: number
 	return editDraft(draft, prefix, before.length - suffix, text.slice(prefix, text.length - suffix));
 }
 
-/** A comment body with its mention tokens shown as names. */
+/** A comment body with its mention tokens shown as names, each kept whole on one line. */
 export function MentionText({ body, people }: { body: string; people: EditorialPerson[] }) {
 	const { t } = useLingui();
 	const byId = new Map(people.map((person) => [person.id, person]));
@@ -131,8 +132,12 @@ export function MentionText({ body, people }: { body: string; people: EditorialP
 		if (match.index > last) parts.push(body.slice(last, match.index));
 		const person = byId.get(match[1]!);
 		parts.push(
-			<span key={match.index} className="font-medium text-kumo-brand">
-				@<bdi>{person ? mentionLabel(person, t`Unnamed user`) : t`Unknown user`}</bdi>
+			<span
+				key={match.index}
+				dir="auto"
+				className="inline-block max-w-full font-medium text-kumo-link"
+			>
+				@{person ? mentionLabel(person, t`Unnamed user`) : t`Unknown user`}
 			</span>,
 		);
 		last = match.index + match[0].length;
@@ -326,10 +331,10 @@ function MentionListbox({
 					onMouseDown={(event) => event.preventDefault()}
 					onClick={() => onPick(person)}
 				>
-					{person.avatarUrl ? (
-						<img src={person.avatarUrl} alt="" className="size-5 rounded-full object-cover" />
-					) : null}
-					<span className="truncate">{mentionLabel(person, t`Unnamed user`)}</span>
+					<UserAvatar user={person} size={20} />
+					<span className="truncate" dir="auto">
+						{mentionLabel(person, t`Unnamed user`)}
+					</span>
 				</li>
 			))}
 		</ul>

@@ -121,12 +121,13 @@ describe("playground loading progress", () => {
 		};
 		const fetchMock = vi
 			.fn()
-			.mockResolvedValue(
+			.mockResolvedValueOnce(
 				Response.json(
 					{ error: { code: "PLAYGROUND_INIT_ERROR", message: "Failed to initialize playground" } },
 					{ status: 500 },
 				),
-			);
+			)
+			.mockResolvedValueOnce(Response.json({ ok: true }));
 		const replace = vi.fn();
 
 		vi.stubGlobal("document", {
@@ -144,8 +145,13 @@ describe("playground loading progress", () => {
 
 		expect(elements.get("pg-message")!.textContent).toBe("Something went wrong");
 		retry();
+		await vi.advanceTimersByTimeAsync(0);
 
-		expect(replace).toHaveBeenCalledWith("/_playground/reset");
-		expect(fetchMock).toHaveBeenCalledTimes(1);
+		expect(fetchMock).toHaveBeenCalledTimes(2);
+		expect(fetchMock).toHaveBeenLastCalledWith(
+			"/_playground/reset",
+			expect.objectContaining({ method: "POST", headers: { "X-EmDash-Request": "1" } }),
+		);
+		expect(replace).toHaveBeenCalledWith("/playground");
 	});
 });

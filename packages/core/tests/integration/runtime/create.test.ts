@@ -950,6 +950,34 @@ describe("EmDashRuntime.create — cold boot", () => {
 				await second.stopCron();
 			}
 		});
+
+		it("re-reads from the primary singleton when folded reads hit a lagging replica", async () => {
+			const primarySqlite = sharedDatabase();
+			const primarySetup = new Kysely<EmDashDatabase>({
+				dialect: new SqliteDialect({ database: primarySqlite }),
+			});
+			await runMigrations(primarySetup);
+			await primarySetup
+				.insertInto("_plugin_state")
+				.values({ plugin_id: "test-exclusive-provider", version: "1.0.0", status: "inactive" })
+				.execute();
+			await primarySetup
+				.insertInto("options")
+				.values({ name: "emdash:setup_complete", value: "true" })
+				.execute();
+
+			const laggingReplica = sharedDatabase();
+			const runtime = await EmDashRuntime.create({
+				...createDeps(),
+				createDialect: () => new SqliteDialect({ database: primarySqlite }),
+				createCoalescingDialect: () => new SqliteDialect({ database: laggingReplica }),
+			});
+			try {
+				expect(runtime.hooks.getExclusiveSelection("content:beforeSave")).toBeUndefined();
+			} finally {
+				await runtime.stopCron();
+			}
+		});
 	});
 
 	// A failed migration must not be retried on every create() call: on

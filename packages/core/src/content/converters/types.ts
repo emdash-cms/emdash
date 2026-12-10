@@ -4,14 +4,14 @@
  * Defines the structure of Portable Text blocks used in EmDash.
  */
 
-import type { PortableTextTableBlock } from "@emdash-cms/admin/portable-text-table";
+import type { PortableTextTableBlock } from "@emdash-cms/internal-utils/portable-text-table";
 
 export type {
 	PortableTextTableAlignment,
 	PortableTextTableBlock,
 	PortableTextTableCell,
 	PortableTextTableRow,
-} from "@emdash-cms/admin/portable-text-table";
+} from "@emdash-cms/internal-utils/portable-text-table";
 
 /**
  * Base span (inline text)

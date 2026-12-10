@@ -18,7 +18,8 @@ import { componentDataByCssVariable } from "virtual:astro:assets/fonts/internal"
 
 export const prerender = false;
 
-import { resolveLocale, loadMessages, getLocaleDir } from "@emdash-cms/admin/locales";
+import { resolveLocale, getLocaleDir } from "@emdash-cms/admin/locales/config";
+import { loadMessages } from "@emdash-cms/admin/locales/server";
 import { getSiteSettingsWithDb } from "#settings/index.js";
 
 const resolvedLocale = resolveLocale(Astro.request);

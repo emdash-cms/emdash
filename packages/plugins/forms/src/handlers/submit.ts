@@ -8,6 +8,7 @@
 import { z } from "astro/zod";
 import type { RouteContext, StorageCollection } from "emdash";
 import { after, PluginRouteError } from "emdash";
+import mime from "mime";
 import { ulid } from "ulidx";
 
 import { formatSubmissionText, formatWebhookPayload } from "../format.js";
@@ -16,6 +17,30 @@ import { verifyTurnstile } from "../turnstile.js";
 import type { FormDefinition, Submission, SubmissionFile } from "../types.js";
 import { getFormFields } from "../types.js";
 import { evaluateCondition, validateSubmission } from "../validation.js";
+
+/**
+ * Whether a file satisfies a field's `accept` list. The declared content type is
+ * what the file is stored and served as, so every entry is checked against it:
+ * an extension entry also requires the filename to carry that extension.
+ */
+function fileMatchesAccept(accept: string, filename: string, contentType: string): boolean {
+	const type = contentType.split(";")[0]!.trim().toLowerCase();
+	const dot = filename.lastIndexOf(".");
+	const ext = dot > 0 ? filename.slice(dot + 1).toLowerCase() : "";
+	return accept
+		.split(",")
+		.map((s) => s.trim().toLowerCase())
+		.some((entry) => {
+			if (entry.startsWith(".")) {
+				const entryExt = entry.slice(1);
+				return entryExt === ext && (mime.getAllExtensions(type)?.has(entryExt) ?? false);
+			}
+			if (entry.endsWith("/*")) {
+				return type.startsWith(entry.slice(0, -1));
+			}
+			return entry === type;
+		});
+}
 
 /** Typed access to plugin storage collections */
 function forms(ctx: RouteContext): StorageCollection<FormDefinition> {
@@ -87,6 +112,7 @@ export async function submitHandler(ctx: RouteContext<SubmitInput>) {
 
 		const secretKey = await ctx.kv.get<string>("settings:turnstileSecretKey");
 		if (!secretKey || !ctx.http) {
+			ctx.log.error("Turnstile is not configured");
 			throw PluginRouteError.internal("Turnstile is not configured");
 		}
 
@@ -98,9 +124,22 @@ export async function submitHandler(ctx: RouteContext<SubmitInput>) {
 		);
 
 		if (!result.success) {
-			ctx.log.warn("Turnstile verification failed", {
-				errorCodes: result.errorCodes,
-			});
+			if (
+				result.errorCodes.some(
+					(code) =>
+						code === "missing-input-secret" ||
+						code === "invalid-input-secret" ||
+						code === "bad-request",
+				)
+			) {
+				ctx.log.error("Turnstile verification request failed", {
+					errorCodes: result.errorCodes,
+				});
+			} else {
+				ctx.log.warn("Turnstile verification failed", {
+					errorCodes: result.errorCodes,
+				});
+			}
 			throw PluginRouteError.forbidden("Spam verification failed. Please try again.");
 		}
 	}
@@ -147,15 +186,7 @@ export async function submitHandler(ctx: RouteContext<SubmitInput>) {
 		for (const { field, fileData } of pending) {
 			// Validate file type
 			if (field.validation?.accept) {
-				const allowed = field.validation.accept.split(",").map((s) => s.trim().toLowerCase());
-				const ext = `.${fileData.filename.split(".").pop()?.toLowerCase()}`;
-				const typeMatch = allowed.some(
-					(a) =>
-						a === ext ||
-						a === fileData.contentType ||
-						fileData.contentType.startsWith(a.replace("/*", "/")),
-				);
-				if (!typeMatch) {
+				if (!fileMatchesAccept(field.validation.accept, fileData.filename, fileData.contentType)) {
 					throw PluginRouteError.badRequest(`File type not allowed for ${field.label}`);
 				}
 			}

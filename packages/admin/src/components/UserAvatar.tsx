@@ -20,6 +20,7 @@ export interface UserAvatarProps {
 const RING_COLOR = "light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1))";
 const ID_UNSAFE_CHARS = /[^A-Za-z0-9_-]/g;
 
+/** Styled inline rather than with Tailwind, so the page editor's comments can show it too. */
 export function UserAvatar({ user, size, label }: UserAvatarProps) {
 	const [loadedSrc, setLoadedSrc] = React.useState<string | null>(null);
 	const [failedSrc, setFailedSrc] = React.useState<string | null>(null);
@@ -32,8 +33,14 @@ export function UserAvatar({ user, size, label }: UserAvatarProps) {
 	return (
 		<span
 			{...a11y}
-			className="relative inline-block shrink-0 rounded-full"
-			style={{ width: size, height: size }}
+			style={{
+				position: "relative",
+				display: "inline-block",
+				flexShrink: 0,
+				width: size,
+				height: size,
+				borderRadius: "50%",
+			}}
 		>
 			{!loaded && <GeneratedAvatar id={user.id} name={user.name} size={size} />}
 			{src && (
@@ -45,7 +52,15 @@ export function UserAvatar({ user, size, label }: UserAvatarProps) {
 					draggable={false}
 					onLoad={() => setLoadedSrc(src)}
 					onError={() => setFailedSrc(src)}
-					className={`absolute inset-0 size-full rounded-full object-cover ${loaded ? "opacity-100" : "opacity-0"}`}
+					style={{
+						position: "absolute",
+						inset: 0,
+						width: "100%",
+						height: "100%",
+						borderRadius: "50%",
+						objectFit: "cover",
+						opacity: loaded ? 1 : 0,
+					}}
 				/>
 			)}
 		</span>
@@ -74,7 +89,7 @@ function GeneratedAvatar({
 		<svg
 			viewBox="0 0 100 100"
 			aria-hidden="true"
-			className="block size-full forced-color-adjust-none"
+			style={{ display: "block", width: "100%", height: "100%", forcedColorAdjust: "none" }}
 		>
 			<defs>
 				<clipPath id={`${uid}c`}>

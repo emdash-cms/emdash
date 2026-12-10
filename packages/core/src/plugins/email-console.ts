@@ -3,7 +3,7 @@
  *
  * Built-in plugin that registers email:deliver as an exclusive hook.
  * Logs emails to console and stores them in memory (capped at 100).
- * Auto-activated when import.meta.env.DEV is true and no other provider is selected.
+ * Auto-activated under `astro dev` when no other provider is selected.
  *
  */
 

@@ -81,6 +81,38 @@ describe("D1RestDialect", () => {
 	});
 
 	it.each([
+		["ordinary IDs", "account-1", "database-1"],
+		["reserved characters", "acc/ount?x", "data#base%"],
+	])(
+		"puts the account and database IDs in one segment each (%s)",
+		async (_, accountId, databaseId) => {
+			const fetch = vi.fn<typeof globalThis.fetch>(async () =>
+				jsonResponse(queryEnvelope([{ value: "ok" }])),
+			);
+			const db = new Kysely<Record<string, never>>({
+				dialect: new D1RestDialect({ accountId, databaseId, token: TOKEN, fetch }),
+			});
+
+			await sql`select 1`.execute(db);
+			const input = fetch.mock.calls[0]![0];
+			const url = new URL(input instanceof Request ? input.url : input);
+			expect(url.origin).toBe("https://api.cloudflare.com");
+			expect(url.pathname.split("/").map(decodeURIComponent)).toEqual([
+				"",
+				"client",
+				"v4",
+				"accounts",
+				accountId,
+				"d1",
+				"database",
+				databaseId,
+				"query",
+			]);
+			await db.destroy();
+		},
+	);
+
+	it.each([
 		[Number.NaN],
 		[Number.POSITIVE_INFINITY],
 		[Number.MAX_SAFE_INTEGER + 1],

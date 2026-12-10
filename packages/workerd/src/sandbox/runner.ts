@@ -48,6 +48,7 @@ import {
 	getSandboxRouteErrorEnvelope,
 	SandboxUnavailableError,
 } from "emdash";
+import { apiPath, pathSegments } from "emdash/internal/api-path";
 
 import { createBackingServiceHandler } from "./backing-service.js";
 import type { BackingServiceHandler } from "./backing-service.js";
@@ -451,6 +452,9 @@ export class WorkerdSandboxRunner implements SandboxRunner {
 	/** True when the last isAvailable() call could not run the workerd binary. */
 	private binaryFailed = false;
 
+	/** Plugins left out of workerd because they cannot start on their own, until the plugin set changes. */
+	private failedToStart = new Set<string>();
+
 	/**
 	 * True when stopWorkerd() is intentionally tearing down the child
 	 * (e.g., on intentional restart() to reload plugins). The exit handler
@@ -664,6 +668,7 @@ export class WorkerdSandboxRunner implements SandboxRunner {
 		this.gaveUp = false;
 		this.crashCount = 0;
 		this.crashWindowStart = 0;
+		this.failedToStart.clear();
 		this.scheduleEagerStart();
 
 		return new WorkerdSandboxedPlugin(pluginId, manifest, this.limits, this);
@@ -681,6 +686,7 @@ export class WorkerdSandboxRunner implements SandboxRunner {
 			this.gaveUp = false;
 			this.crashCount = 0;
 			this.crashWindowStart = 0;
+			this.failedToStart.clear();
 			this.scheduleEagerStart();
 		}
 	}
@@ -706,6 +712,7 @@ export class WorkerdSandboxRunner implements SandboxRunner {
 			this.gaveUp = false;
 			this.crashCount = 0;
 			this.crashWindowStart = 0;
+			this.failedToStart.clear();
 			this.scheduleEagerStart();
 		}
 	}
@@ -886,9 +893,10 @@ export class WorkerdSandboxRunner implements SandboxRunner {
 	 * Start or restart workerd with current plugin configuration.
 	 */
 	private async restart(): Promise<void> {
+		const configurationVersion = this.configurationVersion;
 		const plugins = new Map<string, LoadedPlugin>();
 		for (const [pluginId, plugin] of this.plugins) {
-			plugins.set(pluginId, { ...plugin });
+			if (!this.failedToStart.has(pluginId)) plugins.set(pluginId, { ...plugin });
 		}
 		await this.stopWorkerd();
 		if (this.shuttingDown) return;
@@ -923,28 +931,52 @@ export class WorkerdSandboxRunner implements SandboxRunner {
 			await writeFile(join(this.configDir, `${safeId}-plugin.js`), plugin.code);
 		}
 
-		// Generate capnp config. Note: cpuMs/memoryMb/subrequests from
-		// this.limits are NOT passed here because standalone workerd doesn't
-		// support per-worker enforcement of those limits (Cloudflare-only).
-		// Wall-time enforcement restarts workerd for unresponsive listeners or
-		// invocations that remain unsettled beyond the grace period.
-		const capnpConfig = generateCapnpConfig({
-			plugins,
-			backingServiceAddress: this.backingServiceAddress,
-			configDir: this.configDir,
-			emdashShimFile: EMDASH_SHIM_FILE,
-		});
+		try {
+			if (!(await this.startConfiguration(plugins))) return;
+		} catch (error) {
+			const failing = await this.pluginsThatFailAlone(plugins);
+			const stale = configurationVersion !== this.configurationVersion;
+			if (!stale && (failing.length === 0 || failing.length === plugins.size)) throw error;
+			// The failed start's exit scheduled a crash restart. The start below replaces it, and
+			// after a configuration change ensureRunning() starts the newer plugin set instead.
+			if (this.restartTimer) {
+				clearTimeout(this.restartTimer);
+				this.restartTimer = null;
+				this.resolveRestartWaiters();
+			}
+			if (stale) return;
+			for (const pluginId of failing) {
+				this.failedToStart.add(pluginId);
+				plugins.delete(pluginId);
+				console.error(
+					`[emdash:workerd] plugin ${pluginId} failed to start and was left out. ` +
+						"Its hooks and routes fail with SandboxUnavailableError until the plugins change or the server restarts.",
+				);
+			}
+			if (!(await this.startConfiguration(plugins))) return;
+		}
+		for (const [id, current] of this.plugins) {
+			const started = plugins.get(id);
+			if (!started) current.port = 0;
+			else if (current.token === started.token) current.port = started.port;
+		}
+		this.healthy = true;
+	}
 
-		const configPath = join(this.configDir, "workerd.capnp");
-		await writeFile(configPath, capnpConfig);
-		if (this.shuttingDown) return;
+	/**
+	 * Spawn workerd for `plugins` and wait until every plugin answers, recording
+	 * each one's port in `plugins`. Returns false when shutdown began first.
+	 */
+	private async startConfiguration(plugins: Map<string, LoadedPlugin>): Promise<boolean> {
+		const configPath = await this.writeConfiguration(plugins, "workerd.capnp");
+		if (!configPath || this.shuttingDown) return false;
 
 		// Spawn workerd using resolved binary (not npx). Capture into a local
 		// `proc` immediately so the exit handler closure can gate on identity
 		// and ignore late exits from a previous workerd if another restart()
 		// has already reassigned this.workerdProcess.
 		const workerdBin = this.resolveWorkerdBinary();
-		if (this.shuttingDown) return;
+		if (this.shuttingDown) return false;
 		const proc = spawnWorkerd(
 			workerdBin,
 			["serve", configPath, "--control-fd=3"],
@@ -979,15 +1011,80 @@ export class WorkerdSandboxRunner implements SandboxRunner {
 			await this.stopWorkerd();
 			throw error;
 		}
-		for (const [id, plugin] of plugins) {
-			const current = this.plugins.get(id);
-			if (current?.token === plugin.token) current.port = plugin.port;
+		return true;
+	}
+
+	private async writeConfiguration(
+		plugins: Map<string, LoadedPlugin>,
+		fileName: string,
+	): Promise<string | null> {
+		if (!this.configDir) return null;
+		// Generate capnp config. Note: cpuMs/memoryMb/subrequests from
+		// this.limits are NOT passed here because standalone workerd doesn't
+		// support per-worker enforcement of those limits (Cloudflare-only).
+		// Wall-time enforcement restarts workerd for unresponsive listeners or
+		// invocations that remain unsettled beyond the grace period.
+		const capnpConfig = generateCapnpConfig({
+			plugins,
+			backingServiceAddress: this.backingServiceAddress,
+			configDir: this.configDir,
+			emdashShimFile: EMDASH_SHIM_FILE,
+		});
+		const configPath = join(this.configDir, fileName);
+		await writeFile(configPath, capnpConfig);
+		return configPath;
+	}
+
+	/**
+	 * After a failed start, the plugins that also fail when started without the
+	 * others. Empty when there is only one plugin, since the failure is then the
+	 * whole start's.
+	 */
+	private async pluginsThatFailAlone(plugins: Map<string, LoadedPlugin>): Promise<string[]> {
+		if (plugins.size < 2) return [];
+		const failing: string[] = [];
+		for (const [pluginId, plugin] of plugins) {
+			if (this.shuttingDown) return [];
+			// oxlint-disable-next-line no-await-in-loop -- one check process at a time
+			if (!(await this.startsAlone(pluginId, plugin))) failing.push(pluginId);
 		}
-		this.healthy = true;
+		return failing;
+	}
+
+	/** Start `plugin` in a workerd of its own, report whether it became ready, and stop it. */
+	private async startsAlone(pluginId: string, plugin: LoadedPlugin): Promise<boolean> {
+		const single = new Map([[pluginId, { ...plugin }]]);
+		const fileName = `check-${pluginId.replace(SAFE_ID_RE, "_")}.capnp`;
+		const configPath = await this.writeConfiguration(single, fileName);
+		if (!configPath || this.shuttingDown) return true;
+		const proc = spawnWorkerd(
+			this.resolveWorkerdBinary(),
+			["serve", configPath, "--control-fd=3"],
+			minimalWorkerdEnv(),
+		);
+		proc.stdout?.resume();
+		proc.on("error", () => {});
+		const sockets = new Map(Array.from(single, ([id, entry]) => [pluginSocketName(id), entry]));
+		try {
+			await waitForWorkerdReady(proc, sockets, () =>
+				probeAllReady(single.values(), this.invokeToken),
+			);
+			return true;
+		} catch {
+			return false;
+		} finally {
+			if (proc.pid !== undefined && proc.exitCode === null && proc.signalCode == null) {
+				await waitForProcessExit(proc, 5000, { force: true });
+			}
+			await unlink(configPath).catch(() => {});
+		}
 	}
 
 	/** Resolve the current listener after ensureRunning(), including after restarts. */
 	getPluginPort(pluginId: string): number {
+		if (this.failedToStart.has(pluginId)) {
+			throw new SandboxUnavailableError(pluginId, "plugin failed to start");
+		}
 		const port = this.plugins.get(pluginId)?.port;
 		if (!port) throw new SandboxUnavailableError(pluginId, "plugin listener is not running");
 		return port;
@@ -1098,6 +1195,10 @@ export class WorkerdSandboxRunner implements SandboxRunner {
 			});
 			this.backingServer = null;
 		});
+	}
+
+	get basePath() {
+		return this.options.basePath;
 	}
 
 	/** Get the database for backing service operations */
@@ -1271,7 +1372,7 @@ class WorkerdSandboxedPlugin implements SandboxedPluginInstance {
 		await this.ensureReady();
 		return this.withWallTimeLimit(`hook:${hookName}`, async (invocationId) => {
 			const res = await fetch(
-				`http://127.0.0.1:${this.runner.getPluginPort(this.id)}/hook/${hookName}`,
+				String(apiPath`http://127.0.0.1:${this.runner.getPluginPort(this.id)}/hook/${hookName}`),
 				{
 					method: "POST",
 					headers: {
@@ -1312,7 +1413,9 @@ class WorkerdSandboxedPlugin implements SandboxedPluginInstance {
 			`route:${routeName}`,
 			async (invocationId) => {
 				const res = await fetch(
-					`http://127.0.0.1:${this.runner.getPluginPort(this.id)}/route/${routeName}`,
+					String(
+						apiPath`http://127.0.0.1:${this.runner.getPluginPort(this.id)}/route/${pathSegments(routeName)}`,
+					),
 					{
 						method: "POST",
 						headers: {

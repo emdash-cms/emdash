@@ -8,7 +8,6 @@
  */
 
 import type { APIRoute } from "astro";
-import type { DownloadResult } from "emdash";
 
 import { requireOwnerPerm, requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
@@ -28,6 +27,7 @@ import { decodeBase64Bytes } from "#utils/base64.js";
 import { computeContentHash, MAX_CONTENT_HASH_BYTES } from "#utils/hash.js";
 
 import { after } from "../../../../../after.js";
+import type { DownloadResult } from "../../../../../storage/types.js";
 
 export const prerender = false;
 

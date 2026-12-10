@@ -29,9 +29,11 @@ import {
 import * as React from "react";
 
 import { INTERNAL_MEDIA_PREFIX } from "../media/normalize.js";
+import type { ApiPath } from "../utils/api-path.js";
+import { apiPath, withQuery } from "../utils/api-path.js";
 import { TOOLBAR_POPUP_ATTR, originStyle, transformOrigin } from "./inline-editor-ui.js";
 
-const API_BASE = "/_emdash/api";
+const API_BASE = apiPath`/_emdash/api`;
 const MEDIA_LIBRARY_PATH = "/_emdash/admin/media";
 const PAGE_SIZE = 9;
 const COLUMNS = 3;
@@ -110,8 +112,8 @@ function dimension(value: unknown): number | null {
 }
 
 /** The `data` of a media API response. */
-async function fetchData(url: string, signal: AbortSignal): Promise<Record<string, unknown>> {
-	const response = await fetch(url, {
+async function fetchData(url: ApiPath, signal: AbortSignal): Promise<Record<string, unknown>> {
+	const response = await fetch(String(url), {
 		credentials: "same-origin",
 		headers: { "X-EmDash-Request": "1" },
 		signal,
@@ -176,14 +178,14 @@ function toPickerImage(item: unknown, source: Source): PickerImage | null {
 async function loadListing(source: Source, page: number, signal: AbortSignal): Promise<Listing> {
 	const fromLibrary = source.id === LIBRARY.id;
 	const params = new URLSearchParams({ mimeType: "image/" });
-	let url: string;
+	let url: ApiPath;
 	if (fromLibrary) {
 		params.set("page", String(page));
 		params.set("limit", String(PAGE_SIZE));
-		url = `${API_BASE}/media?${params}`;
+		url = withQuery(apiPath`${API_BASE}/media`, params);
 	} else {
 		params.set("limit", String(PROVIDER_LIMIT));
-		url = `${API_BASE}/media/providers/${encodeURIComponent(source.id)}?${params}`;
+		url = withQuery(apiPath`${API_BASE}/media/providers/${source.id}`, params);
 	}
 	const data = await fetchData(url, signal);
 	const images = (Array.isArray(data.items) ? data.items : []).flatMap(
@@ -205,7 +207,7 @@ function useSources(): Source[] {
 		const controller = new AbortController();
 		void (async () => {
 			try {
-				const data = await fetchData(`${API_BASE}/media/providers`, controller.signal);
+				const data = await fetchData(apiPath`${API_BASE}/media/providers`, controller.signal);
 				const providers = (Array.isArray(data.items) ? data.items : []).flatMap(
 					(item): Source[] => {
 						if (!isRecord(item)) return [];

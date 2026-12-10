@@ -90,9 +90,10 @@ function failure(code: string, message: string): ContentSaveResult {
  * - Send `data` with every save, `{}` when only the slug changes. A body
  *   without `data` or `references` skips draft staging and writes the live
  *   slug.
- * - `saved` is present only when the save staged a draft revision and wrote no
- *   live metadata. Take the write's `_rev` and stored values from it: reading
- *   the entry again can pick up another write.
+ * - `saved` is present when the save went through the draft path (staging a
+ *   revision, or matching the current draft) and wrote no live metadata. Take
+ *   the write's `_rev` and stored values from it: reading the entry again can
+ *   pick up another write.
  * - Nothing here purges route caches. `liveContentChanged: false` means the
  *   save changed no live content.
  */
@@ -108,7 +109,10 @@ export async function saveContent(
 	// A draft-only grant covers the entry only while it is a draft. Conditioning
 	// the save on the checked revision makes it fail if the entry is published
 	// between this check and the write.
-	const rev = access === "draft" ? (body._rev ?? checkedRev) : body._rev;
+	if (access === "draft" && (!checkedRev || (body._rev && body._rev !== checkedRev))) {
+		return failure("CONFLICT", "Content has been modified since last read (version conflict)");
+	}
+	const rev = access === "draft" ? checkedRev : body._rev;
 
 	// Only EDITOR+ can write publishedAt directly — incl. clearing to null.
 	if (body.publishedAt !== undefined && !hasPermission(user, "content:publish_any")) {

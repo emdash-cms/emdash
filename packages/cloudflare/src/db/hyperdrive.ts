@@ -69,6 +69,8 @@ import { type Dialect, Kysely, PostgresDialect } from "kysely";
 // kept external from this package's bundle.
 import { Pool } from "pg";
 
+import { stripBasePath } from "../base-path.js";
+
 /**
  * Hyperdrive configuration (runtime type — matches the config-time type in
  * index.ts).
@@ -257,7 +259,8 @@ export function createRequestScopedDb(opts: RequestScopedDbOpts): RequestScopedD
 const EMDASH_BASE_PATH = "/_emdash";
 
 function isEmDashInternalPath(url: URL): boolean {
-	return url.pathname === EMDASH_BASE_PATH || url.pathname.startsWith(`${EMDASH_BASE_PATH}/`);
+	const pathname = stripBasePath(url.pathname);
+	return pathname === EMDASH_BASE_PATH || pathname.startsWith(`${EMDASH_BASE_PATH}/`);
 }
 
 /**

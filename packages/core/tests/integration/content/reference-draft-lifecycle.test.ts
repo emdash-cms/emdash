@@ -332,7 +332,7 @@ describeEachDialect("versioned reference selections", (dialect) => {
 
 	it("restores an older revision's selection as live links", async () => {
 		const [a, b] = [await createPage("A"), await createPage("B")];
-		const id = await publishedPost("Restored", [a.id]);
+		const id = await publishedPost("Restored", []);
 
 		await runtime.handleContentUpdate("posts", id, { references: { related_pages: [a.id] } });
 		const olderRevisionId = (await new ContentRepository(ctx.db).findById("posts", id))!

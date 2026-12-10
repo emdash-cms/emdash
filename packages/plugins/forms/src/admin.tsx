@@ -51,6 +51,7 @@ const LEADING_DIGIT = /^(\d)/;
 
 /** POST to a forms plugin API route with CSRF header. */
 function apiFetch(route: string, body?: unknown): Promise<Response> {
+	// oxlint-disable-next-line emdash/no-raw-url-path -- route is a literal path tail, which may contain slashes
 	return baseFetch(`${API}/${route}`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },

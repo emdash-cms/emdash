@@ -45,6 +45,7 @@ import {
 	handlePluginSettingsUpdate,
 	RedirectRepository,
 	saveTaxonomyStructure,
+	setDefaultDnsResolver,
 	setI18nConfig,
 	TaxonomyRepository,
 	validateEditorDraftPatch,
@@ -55,6 +56,8 @@ import {
 import { Kysely } from "kysely";
 
 import type { PluginStorageTestEntry, PluginTestCollection, PluginTestRequest } from "./index.js";
+
+const TEST_HOST_ADDRESS = "93.184.216.34";
 
 interface RuntimeBindings {
 	DB: D1Database;
@@ -429,6 +432,9 @@ export async function createPluginRuntimeTestHost(
 	const siteInfo = { ...options.site };
 	const previousI18n = getI18nConfig();
 	setI18nConfig(options.i18n ?? null);
+	// Every plugin request is answered by httpFetch above, so the host check
+	// must not depend on whether a test hostname exists in public DNS.
+	const previousDnsResolver = setDefaultDnsResolver(async () => [TEST_HOST_ADDRESS]);
 	let currentTime = new Date();
 	let disposed = false;
 	let isolateGeneration = 0;
@@ -1225,6 +1231,7 @@ export async function createPluginRuntimeTestHost(
 			await runtime.shutdown();
 			await runtime.db.destroy();
 			setI18nConfig(previousI18n);
+			setDefaultDnsResolver(previousDnsResolver);
 			await db.destroy();
 			await reset();
 		},

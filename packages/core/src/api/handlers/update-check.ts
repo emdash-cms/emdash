@@ -12,6 +12,7 @@ import type { Kysely } from "kysely";
 import { after } from "../../after.js";
 import { OptionsRepository } from "../../database/repositories/options.js";
 import type { Database } from "../../database/types.js";
+import { configuredOrigin, createGuardedFetch } from "../../egress/host-fetch.js";
 import { parseDurationSeconds } from "../../registry/config.js";
 import { VERSION } from "../../version.js";
 import { ErrorCode } from "../errors.js";
@@ -25,6 +26,7 @@ const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
 
 /** npm packument for `emdash`: the `latest` dist-tag and each version's publish time. */
 const REGISTRY_URL = "https://registry.npmjs.org/emdash";
+const registryFetch = createGuardedFetch(configuredOrigin(REGISTRY_URL));
 
 /** Default time a release must be public before admins are told about it. */
 export const DEFAULT_MINIMUM_RELEASE_AGE = "24h";
@@ -90,7 +92,7 @@ function field(value: unknown, key: string): unknown {
  */
 export async function refreshCoreUpdateCache(
 	db: Kysely<Database>,
-	fetchImpl: typeof fetch = fetch,
+	fetchImpl: typeof globalThis.fetch = registryFetch,
 ): Promise<void> {
 	const response = await fetchImpl(REGISTRY_URL, {
 		headers: { accept: "application/json" },

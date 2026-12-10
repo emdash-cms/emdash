@@ -602,12 +602,12 @@ test.describe("Media Library", () => {
 			await expect(page.getByRole("heading", { name: "Media Library" })).toBeVisible();
 			await page.getByRole("tab", { name: "List view" }).click();
 			const table = page.getByRole("table");
-			const loadingRow = table.getByRole("row").filter({ hasText: "Loading folders" });
-			await expect(loadingRow).toBeVisible();
-			await expect(loadingRow.locator("td")).toHaveAttribute("colspan", "5");
+			const loadingFolders = page.getByText("Loading folders");
+			await expect(loadingFolders).toBeAttached();
+			await expect(table).toHaveCount(0);
 
 			releaseFolders();
-			await expect(loadingRow).not.toBeVisible();
+			await expect(loadingFolders).toHaveCount(0);
 			await page.unroute(folderPattern);
 			const folderName = `List folder ${Date.now()}`;
 			await createFolder(page, folderName);

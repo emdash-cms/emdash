@@ -47,10 +47,22 @@ export const GERMAN_TOOLBAR_LABELS: ToolbarLabels = {
 	unknownUser: "Unbekannter Benutzer",
 	unnamedUser: "Unbenannter Benutzer",
 	onField: "Zu {field}",
-	onQuote: "Zu „{quote}“",
 	onBlock: "Zu einem Block",
 	commentsLoadFailed: "Kommentare konnten nicht geladen werden",
 	commentActionFailed: "Speichern fehlgeschlagen. Versuche es erneut.",
+	showMoreReplies: {
+		locale: "de",
+		forms: {
+			one: "{count} weitere Antwort anzeigen",
+			other: "{count} weitere Antworten anzeigen",
+		},
+	},
+	commentOnSelection: "Auswahl kommentieren",
+	selectionTooLong: "Die Auswahl ist zu lang für einen Kommentar",
+	selectionOneParagraph: "Wähle Text in einem Absatz aus, um ihn zu kommentieren",
+	selectionUnsupported: "Dieser Text kann nicht kommentiert werden. Kommentiere das ganze Feld.",
+	selectionUnkeyed:
+		"Dieser Block kann noch nicht kommentiert werden. Speichere den Eintrag und versuche es erneut.",
 };
 
 /** English labels for the editorial comment controls, for tests that write the rest themselves. */
@@ -73,8 +85,16 @@ export const EDITORIAL_TOOLBAR_LABELS = {
 	unknownUser: "Unknown user",
 	unnamedUser: "Unnamed user",
 	onField: "On {field}",
-	onQuote: "On “{quote}”",
 	onBlock: "On a block",
-	commentsLoadFailed: "Couldn't load comments",
+	commentsLoadFailed: "Couldn’t load comments. Reload the page to try again.",
 	commentActionFailed: "Couldn't save. Try again.",
+	showMoreReplies: {
+		locale: "en",
+		forms: { one: "Show {count} more reply", other: "Show {count} more replies" },
+	},
+	commentOnSelection: "Comment on the selection",
+	selectionTooLong: "That selection is too long to comment on",
+	selectionOneParagraph: "Select text within one paragraph to comment on it",
+	selectionUnsupported: "Text here can’t take a comment. Comment on the whole field instead.",
+	selectionUnkeyed: "This block can’t take a comment yet. Save the entry, then try again.",
 };

@@ -47,6 +47,7 @@ interface Props {
 }
 
 import { getCollectionInfo } from "../schema/query.js";
+import { apiPath, tryPath } from "../utils/api-path.js";
 
 const {
 	collection,
@@ -72,7 +73,7 @@ const labels = {
 const enabled = (await getCollectionInfo(collection))?.commentsEnabled ?? false;
 const { user } = Astro.locals;
 const formId = `ec-comment-form-${parentId ?? "root"}`;
-const endpoint = `/_emdash/api/comments/${encodeURIComponent(collection)}/${encodeURIComponent(contentId)}`;
+const endpoint = tryPath(() => apiPath`/_emdash/api/comments/${collection}/${contentId}`);
 ---
 
 {
@@ -95,12 +96,12 @@ const endpoint = `/_emdash/api/comments/${encodeURIComponent(collection)}/${enco
 				<div class="ec-comment-form-fields">
 					<label class="ec-comment-form-field">
 						<span>{labels.name}</span>
-						<input type="text" name="authorName" required maxlength="100" />
+						<input type="text" name="authorName" required maxlength="100" autocomplete="name" />
 					</label>
 
 					<label class="ec-comment-form-field">
 						<span>{labels.email}</span>
-						<input type="email" name="authorEmail" required maxlength="254" />
+						<input type="email" name="authorEmail" required maxlength="254" autocomplete="email" />
 					</label>
 				</div>
 			)}
@@ -206,6 +207,7 @@ const endpoint = `/_emdash/api/comments/${encodeURIComponent(collection)}/${enco
 		}
 
 		try {
+			// oxlint-disable-next-line no-restricted-globals -- runs in the browser
 			const res = await fetch(endpoint, {
 				method: "POST",
 				headers: {

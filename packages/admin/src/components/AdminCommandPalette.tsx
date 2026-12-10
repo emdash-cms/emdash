@@ -17,6 +17,7 @@ import { useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 import { useHotkeys } from "react-hotkeys-hook";
 
+import { apiPath, withQuery } from "../api-path.js";
 import { apiFetch, type AdminManifest } from "../lib/api/client.js";
 import { useCurrentUser } from "../lib/api/current-user";
 import { ADMIN_NAV_ICONS, getCollectionNavIcon, resolveNavIcon } from "./admin-navigation-icons.js";
@@ -116,7 +117,7 @@ async function searchContent(query: string): Promise<SearchResponse> {
 	if (!query || query.length < 2) {
 		return { items: [], total: 0 };
 	}
-	const response = await apiFetch(`/_emdash/api/search?q=${encodeURIComponent(query)}&limit=10`);
+	const response = await apiFetch(withQuery(apiPath`/_emdash/api/search`, { q: query, limit: 10 }));
 	if (!response.ok) {
 		return { items: [], total: 0 };
 	}

@@ -61,6 +61,23 @@ const EDITOR = { id: "u1", role: 30 };
 const HIDDEN_EDIT_TOOLBAR = /<div id="emdash-toolbar" data-edit-mode="true"[^>]* hidden>/;
 
 describe("toolbar: server (default)", () => {
+	it.each([
+		{ base: "/", pathname: "/_emdash/admin" },
+		{ base: "/cms/", pathname: "/cms/_emdash/admin" },
+	])("leaves $pathname to the admin", async ({ base, pathname }) => {
+		vi.stubEnv("BASE_URL", base);
+		const onRequest = await loadMiddleware(undefined);
+
+		const res = await onRequest(
+			buildContext({ pathname, user: EDITOR, editCookie: true }),
+			async () => htmlResponse(),
+		);
+
+		vi.unstubAllEnvs();
+		expect(await res.text()).not.toContain("emdash-toolbar");
+		expect(res.headers.get("Cache-Control")).toBeNull();
+	});
+
 	it("injects the toolbar for editors and leaves anonymous HTML untouched", async () => {
 		const onRequest = await loadMiddleware(undefined);
 
@@ -396,5 +413,108 @@ describe("toolbar: rewritten pages", () => {
 		const res = await onRequest(context, rewriteTo404(onRequest, context));
 
 		expect((await res.text()).match(/<!-- EmDash Toolbar Bootstrap -->/g)).toHaveLength(1);
+	});
+});
+
+describe("toolbar label module loading", () => {
+	it("defers loading @emdash-cms/admin/locales/server until the toolbar is actually injected", async () => {
+		let serverLocalesLoaded = false;
+		const loadLabels = vi.fn(async () => ({
+			publish: "Publish",
+			publishing: "Publishing...",
+			sessionExpired: "Session expired",
+			refreshPage: "Refresh",
+			publishFailed: "Publish failed",
+			editMode: "Edit",
+			openInAdmin: "Open in admin",
+			hideToolbar: "Hide",
+			draft: "Draft",
+			published: "Published",
+			unpublishedChanges: "Unpublished changes",
+			unsaved: "Unsaved",
+			saving: "Saving...",
+			saved: "Saved",
+			saveFailed: "Save failed",
+		}));
+		vi.resetModules();
+		vi.doMock("astro:middleware", () => ({
+			defineMiddleware: (handler: unknown) => handler,
+		}));
+		vi.doMock("virtual:emdash/config", () => ({ default: { toolbar: "server" } }));
+		vi.doMock("@emdash-cms/admin/locales/server", () => {
+			serverLocalesLoaded = true;
+			return { loadVisualEditingToolbarLabels: loadLabels };
+		});
+
+		try {
+			const mod = await import("../../../src/astro/middleware/request-context.js");
+			// eslint-disable-next-line typescript/no-unsafe-type-assertion -- test harness casts the middleware to a plain function
+			const onRequest = mod.default as unknown as Middleware;
+
+			expect(serverLocalesLoaded).toBe(false);
+
+			const anonRes = await onRequest(buildContext({}), async () => htmlResponse());
+			expect(await anonRes.text()).not.toContain("emdash-toolbar");
+			expect(serverLocalesLoaded).toBe(false);
+
+			const jsonBody = JSON.stringify({ ok: true });
+			const jsonRes = await onRequest(
+				buildContext({ user: EDITOR }),
+				async () =>
+					new Response(jsonBody, {
+						headers: { "content-type": "application/json" },
+					}),
+			);
+			expect(await jsonRes.text()).toBe(jsonBody);
+			expect(serverLocalesLoaded).toBe(false);
+
+			const fragmentHtml = "<div>fragment without body</div>";
+			const fragmentRes = await onRequest(
+				buildContext({ user: EDITOR }),
+				async () =>
+					new Response(fragmentHtml, {
+						headers: { "content-type": "text/html" },
+					}),
+			);
+			expect(await fragmentRes.text()).toBe(fragmentHtml);
+			expect(serverLocalesLoaded).toBe(false);
+
+			const alreadyMarkedHtml =
+				'<!doctype html><html><body><div id="emdash-toolbar"></div></body></html>';
+			const markedCacheSet = vi.fn();
+			const markedCtx = buildContext({ user: EDITOR });
+			markedCtx.cache = { set: markedCacheSet };
+			const markedRes = await onRequest(
+				markedCtx,
+				async () =>
+					new Response(alreadyMarkedHtml, {
+						headers: { "content-type": "text/html" },
+					}),
+			);
+			expect(await markedRes.text()).toBe(alreadyMarkedHtml);
+			expect(markedRes.headers.get("Cache-Control")).toBe("private, no-store");
+			expect(markedCacheSet).toHaveBeenCalledWith(false);
+			expect(serverLocalesLoaded).toBe(false);
+			expect(loadLabels).not.toHaveBeenCalled();
+
+			const editorRes = await onRequest(buildContext({ user: EDITOR }), async () => htmlResponse());
+			expect(await editorRes.text()).toContain('id="emdash-toolbar"');
+			expect(serverLocalesLoaded).toBe(true);
+			expect(loadLabels).toHaveBeenCalledTimes(1);
+
+			// A second pass over an already-marked response (e.g. rewrite to /404)
+			// still skips label loading even after the module has been imported.
+			const secondMarkedRes = await onRequest(
+				buildContext({ user: EDITOR }),
+				async () =>
+					new Response(alreadyMarkedHtml, {
+						headers: { "content-type": "text/html" },
+					}),
+			);
+			expect(await secondMarkedRes.text()).toBe(alreadyMarkedHtml);
+			expect(loadLabels).toHaveBeenCalledTimes(1);
+		} finally {
+			vi.doUnmock("@emdash-cms/admin/locales/server");
+		}
 	});
 });

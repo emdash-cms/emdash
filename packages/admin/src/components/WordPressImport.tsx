@@ -60,6 +60,8 @@ import {
 	type AuthorMapping,
 	type NavMenu,
 	type UserListItem,
+	apiPath,
+	withQuery,
 } from "../lib/api";
 import { cn } from "../lib/utils";
 import { CaretNext } from "./ArrowIcons.js";
@@ -555,7 +557,7 @@ export function WordPressImport() {
 		).join("");
 		const secure = window.location.protocol === "https:" ? "; secure" : "";
 		document.cookie = `emdash_wp_auth_state=${state}; path=/_emdash/; max-age=600; samesite=lax${secure}`;
-		const callbackUrl = `${window.location.origin}/_emdash/api/import/wordpress-plugin/callback?state=${state}`;
+		const callbackUrl = `${window.location.origin}${String(withQuery(apiPath`/_emdash/api/import/wordpress-plugin/callback`, { state }))}`;
 
 		// WordPress requires a valid UUID for app_id
 		const appId = "a1b2c3d4-e5f6-7890-abcd-ef1234567890";

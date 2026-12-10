@@ -22,8 +22,8 @@ import type {
 	AstroIntegrationMiddleware,
 } from "astro";
 
-import { getEnvSiteUrl } from "../../api/public-url.js";
 import { validateAllowedOrigins, validateOriginShape } from "../../auth/allowed-origins.js";
+import { hostSessionCookieSettings, resolveSessionCookie } from "../../auth/auth-cookie.js";
 import { unknownOptionWarning, validateConfigShape } from "../../config/options-schema.js";
 import { normalizeMigrationConfig } from "../../database/migrations/policy.js";
 import { normalizeAstroI18n } from "../../i18n/normalize.js";
@@ -49,13 +49,7 @@ import { loadDevEnv } from "./dev-env.js";
 import { startDevSchedulerBridge } from "./dev-scheduler-bridge.js";
 import { createDebouncedTypegenRefresh, listenForDevTypegenRefresh } from "./dev-typegen.js";
 import { notoSans } from "./font-provider.js";
-import {
-	hasUserDefinedPublicRoute,
-	injectCoreRoutes,
-	injectBuiltinAuthRoutes,
-	injectAuthProviderRoutes,
-	injectMcpRoute,
-} from "./routes.js";
+import { hasUserDefinedPublicRoute, injectRoutes } from "./routes.js";
 import type { EmDashConfig } from "./runtime.js";
 import { createViteConfig, resolveAdminDist } from "./vite-config.js";
 
@@ -131,19 +125,6 @@ export interface ImageRemotePattern {
 }
 
 /**
- * Resolve the site origin for `image.remotePatterns`: the configured `siteUrl`,
- * then `EMDASH_SITE_URL` / `SITE_URL`. Astro bakes `remotePatterns` into the
- * build output, so the env vars only take effect if they are set when
- * `astro build` runs.
- *
- * @internal Exported for unit testing.
- */
-export function resolveBuildTimeSiteUrl(configuredSiteUrl: string | undefined): string | undefined {
-	if (configuredSiteUrl) return configuredSiteUrl;
-	return getEnvSiteUrl();
-}
-
-/**
  * Build `image.remotePatterns` entries so Astro will optimize EmDash media.
  *
  * Astro's image services only build a transform URL for sources allowed via
@@ -151,25 +132,20 @@ export function resolveBuildTimeSiteUrl(configuredSiteUrl: string | undefined): 
  * see `isRemoteAllowed`). We authorize the media sources automatically:
  *
  *  1. The storage adapter's public URL host (R2 custom domain, S3/CDN).
- *  2. The site's own origin, scoped to the media proxy route
- *     (`/_emdash/api/media/file/**`), so same-origin proxied media is optimized.
- *     The components absolutize the media URL against this origin; EmDash's
- *     wrapped image endpoint then serves the bytes from storage (so the absolute
- *     URL is never fetched). Only registered when `siteUrl` is known at build.
- *  3. A host-agnostic pattern scoped to the media route, when EmDash installs
- *     its image endpoint (`storageEndpoint`) or in `astro dev`. That endpoint
- *     reads media keys from storage and never fetches the `href` host, so the
- *     public origin doesn't have to be known when `astro build` runs.
+ *  2. A host-agnostic pattern scoped to the media route
+ *     (`/_emdash/api/media/file/**`), when EmDash installs its image endpoint
+ *     (`storageEndpoint`) or in `astro dev`. That endpoint reads media keys
+ *     from storage and never fetches the `href` host. Without it the stock
+ *     endpoint would fetch the media route over HTTP, so nothing is added.
  *
  * Returns an empty array when no source is statically known (custom or
- * disabled image endpoint, no `publicUrl` or `siteUrl`), in which case media
- * renders as a plain `<img>`.
+ * disabled image endpoint, no `publicUrl`), in which case media renders as a
+ * plain `<img>`.
  *
  * @internal Exported for unit testing.
  */
 export function buildImageRemotePatterns(
 	storage: { config?: unknown } | undefined,
-	siteUrl: string | undefined,
 	command: "dev" | "build" | "preview" | "sync",
 	storageEndpoint = false,
 ): ImageRemotePattern[] {
@@ -204,19 +180,6 @@ export function buildImageRemotePatterns(
 		}
 	}
 
-	if (siteUrl) {
-		try {
-			const { hostname } = new URL(siteUrl);
-			// WHATWG URL accepts `*` in a hostname, which Astro's matcher treats
-			// as a wildcard that would allowlist other hosts.
-			if (!hostname.includes("*")) {
-				patterns.push({ hostname, pathname: `${INTERNAL_MEDIA_PREFIX}**` });
-			}
-		} catch {
-			// ignore an unparseable site URL
-		}
-	}
-
 	if (storageEndpoint || command === "dev") {
 		patterns.push({ pathname: `${INTERNAL_MEDIA_PREFIX}**` });
 	}
@@ -247,6 +210,7 @@ export function buildSerializableConfig(resolvedConfig: EmDashConfig): Record<st
 		imagePlaceholders: resolvedConfig.imagePlaceholders,
 		admin: resolvedConfig.admin,
 		toolbar: resolvedConfig.toolbar,
+		notFoundLog: resolvedConfig.notFoundLog,
 		updateCheck: resolvedConfig.updateCheck,
 		objectCacheEnabled: resolvedConfig.objectCache !== undefined,
 	};
@@ -542,7 +506,7 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 
 	// Validate siteUrl if provided in astro.config.mjs.
 	// Env-var fallback (EMDASH_SITE_URL / SITE_URL) is handled at runtime by
-	// getPublicOrigin() in api/public-url.ts — don't fold it into
+	// getConfiguredOrigin() in api/site-origin.ts — don't fold it into
 	// resolvedConfig.siteUrl here — so Docker images built without a domain can
 	// pick it up at container start via process.env.
 	if (resolvedConfig.siteUrl) {
@@ -643,6 +607,7 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 	// whether we're running `astro dev` (where the dev-bypass shortcut applies).
 	let astroCommand: "dev" | "build" | "preview" | "sync" | undefined;
 	let usesCloudflareAdapter = false;
+	let renamedSessionCookie = false;
 	let normalizedI18n: ReturnType<typeof normalizeAstroI18n> = null;
 	const migrationMetadata = createMigrationIntegrationMetadata(resolvedConfig.database);
 
@@ -700,7 +665,7 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 				// Disable Astro's built-in checkOrigin -- EmDash's own CSRF
 				// layer (checkPublicCsrf in api/csrf.ts) handles origin
 				// validation with dual-origin support: it accepts both the
-				// internal origin AND the public origin from getPublicOrigin(),
+				// internal origin AND the site origin from resolveSiteOrigin(),
 				// which resolves siteUrl from config or env vars at runtime.
 				// Astro's check can't do this because allowedDomains is baked
 				// at build time, which breaks Docker deployments where the
@@ -769,13 +734,15 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 				// merges arrays, so user-configured remotePatterns are preserved.
 				const imageRemotePatterns = buildImageRemotePatterns(
 					resolvedConfig.storage,
-					resolveBuildTimeSiteUrl(resolvedConfig.siteUrl),
 					command,
 					imageEndpoint !== undefined,
 				);
 
 				const imageConfig: Record<string, unknown> = {};
 				if (imageRemotePatterns.length) imageConfig.remotePatterns = imageRemotePatterns;
+				serializableConfig.imageRoute = imageEndpointRoutePattern(
+					astroConfig.image?.endpoint?.route,
+				);
 				if (imageEndpoint) {
 					imageConfig.endpoint = { entrypoint: imageEndpoint };
 					serializableConfig.imageEndpointRoute = imageEndpointRoutePattern(
@@ -783,8 +750,11 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 					);
 				}
 
+				const sessionCookie = hostSessionCookieSettings(astroConfig.session, command);
+				renamedSessionCookie = sessionCookie !== undefined;
 				updateConfig({
 					security: securityConfig,
+					...(sessionCookie ? { session: { cookie: sessionCookie } } : {}),
 					...(Object.keys(imageConfig).length ? { image: imageConfig } : {}),
 					// fonts is a valid AstroConfig key but may not be in the
 					// type definition for the minimum supported Astro version
@@ -806,26 +776,15 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 				const injectRoute: typeof astroInjectRoute = (route) =>
 					astroInjectRoute({ ...route, prerender: false });
 
-				// Inject all core routes
-				injectCoreRoutes(injectRoute, {
+				injectRoutes(injectRoute, {
 					srcDir: astroConfig.srcDir,
+					command,
 					cloudflareDevScheduler: command === "dev" && usesCloudflareAdapter,
+					marketplace: !!resolvedConfig.marketplace,
+					externalAuth: useExternalAuth,
+					authProviders: resolvedConfig.authProviders,
+					mcp: resolvedConfig.mcp,
 				});
-
-				// Inject routes from pluggable auth providers (authProviders config)
-				if (resolvedConfig.authProviders?.length) {
-					injectAuthProviderRoutes(injectRoute, resolvedConfig.authProviders);
-				}
-
-				// Inject passkey/oauth/magic-link routes unless transparent external auth is active
-				if (!useExternalAuth) {
-					injectBuiltinAuthRoutes(injectRoute);
-				}
-
-				// Inject MCP endpoint (always on — bearer-token-only, no cost if unused)
-				if (resolvedConfig.mcp !== false) {
-					injectMcpRoute(injectRoute);
-				}
 
 				for (const middleware of buildMiddlewareEntries(resolvedConfig, astroConfig.root)) {
 					addMiddleware(middleware);
@@ -836,11 +795,11 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 				// port isn't known yet here. Nothing useful to print for build.
 			},
 			"astro:config:done": async ({ config: finalConfig, logger }) => {
-				const cookie = finalConfig.session ? finalConfig.session.cookie : undefined;
-				serializableConfig.sessionCookieName =
-					typeof cookie === "string"
-						? cookie || "astro-session"
-						: (cookie?.name ?? "astro-session");
+				const sessionCookie = resolveSessionCookie(finalConfig.session, renamedSessionCookie);
+				serializableConfig.sessionCookieName = sessionCookie.name;
+				if (sessionCookie.carryOver) {
+					serializableConfig.sessionCookieCarryOver = sessionCookie.carryOver;
+				}
 				serializableConfig.routeCacheProvider = routeCacheProviderName(finalConfig);
 				const warning = missingReactIntegrationWarning(finalConfig.integrations);
 				if (warning) logger.warn(warning);

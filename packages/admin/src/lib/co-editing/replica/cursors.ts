@@ -2,6 +2,7 @@ import type { DecorationAttrs } from "@tiptap/pm/view";
 import type { Awareness } from "y-protocols/awareness";
 
 import { userColor, userColorProperties, type UserColor } from "../../user-color.js";
+import { presenceName } from "../presence-name.js";
 import type { Clock } from "../session.js";
 
 /** How long a person's name shows over their caret after their cursor moves. */
@@ -59,7 +60,7 @@ export class RemoteCursors {
 		// The label itself keeps the paragraph's direction, which places it.
 		const name = document.createElement("span");
 		name.dir = "auto";
-		name.textContent = typeof user.name === "string" ? user.name : "";
+		name.textContent = presenceName(typeof user.name === "string" ? user.name : "");
 		label.append(name);
 		// Word joiners keep the caret from opening a line break where it sits.
 		caret.append("\u2060", label, "\u2060");

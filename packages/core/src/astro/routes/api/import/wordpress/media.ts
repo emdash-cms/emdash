@@ -11,17 +11,19 @@
 import * as path from "node:path";
 
 import type { APIRoute } from "astro";
-import { MediaRepository, computeContentHash } from "emdash";
 import mime from "mime/lite";
 import { ulid } from "ulidx";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { isParseError, parseBody } from "#api/parse.js";
-import { wpMediaImportBody } from "#api/schemas.js";
+import { wpMediaImportBody, DEFAULT_MAX_UPLOAD_SIZE } from "#api/schemas.js";
+import { MediaRepository } from "#db/repositories/media.js";
 import { validateExternalUrl, ssrfSafeFetch, SsrfError } from "#import/ssrf.js";
 import { enrichImageMetadata } from "#media/enrich.js";
 import type { EmDashHandlers } from "#types";
+import { computeContentHash } from "#utils/hash.js";
+import { BodyTooLargeError, readBodyWithLimit } from "#utils/read-limited.js";
 
 import type { AttachmentInfo } from "./analyze.js";
 
@@ -96,6 +98,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 						storage,
 						sendProgress,
 						emdash.config?.imagePlaceholders ?? true,
+						emdash.config?.maxUploadSize,
 					);
 
 					// Send final result
@@ -121,6 +124,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			storage,
 			() => {}, // No-op progress callback
 			emdash.config?.imagePlaceholders ?? true,
+			emdash.config?.maxUploadSize,
 		);
 
 		return apiSuccess(result);
@@ -135,6 +139,7 @@ export async function importMediaWithProgress(
 	storage: NonNullable<EmDashHandlers["storage"]>,
 	onProgress: (progress: MediaImportProgress) => void,
 	imagePlaceholders = true,
+	maxUploadSize = DEFAULT_MAX_UPLOAD_SIZE,
 ): Promise<MediaImportResult> {
 	const repo = new MediaRepository(db);
 	const total = attachments.length;
@@ -227,7 +232,7 @@ export async function importMediaWithProgress(
 				response.headers.get("content-type") || attachment.mimeType || "application/octet-stream";
 
 			// Get the file data
-			const buffer = await response.arrayBuffer();
+			const buffer = await readBodyWithLimit(response, maxUploadSize);
 			const size = buffer.byteLength;
 
 			// Compute content hash for deduplication
@@ -274,12 +279,12 @@ export async function importMediaWithProgress(
 			// Upload to storage
 			await storage.upload({
 				key: storageKey,
-				body: new Uint8Array(buffer),
+				body: buffer,
 				contentType,
 			});
 
 			// Derive dimensions + LQIP placeholders (no-op for non-images).
-			const enriched = await enrichImageMetadata(new Uint8Array(buffer), contentType, {
+			const enriched = await enrichImageMetadata(buffer, contentType, {
 				placeholders: imagePlaceholders,
 			});
 
@@ -294,6 +299,8 @@ export async function importMediaWithProgress(
 				height: enriched.height,
 				blurhash: enriched.blurhash,
 				dominantColor: enriched.dominantColor,
+				alt: attachment.alt || undefined,
+				caption: attachment.caption || undefined,
 			});
 
 			// Build the new URL
@@ -319,7 +326,10 @@ export async function importMediaWithProgress(
 			});
 		} catch (error) {
 			console.error(`Media import error for "${filename}":`, error);
-			const errorMsg = "Failed to import media";
+			const errorMsg =
+				error instanceof BodyTooLargeError
+					? "File exceeds the upload size limit"
+					: "Failed to import media";
 			result.failed.push({
 				wpId: attachment.id,
 				originalUrl: attachment.url,

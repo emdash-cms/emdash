@@ -300,6 +300,50 @@ describe("Self-Signup", () => {
 			]);
 		});
 
+		it("refuses the signup when its domain is disabled after the token was sent", async () => {
+			await adapter.createAllowedDomain("allowed.com", Role.AUTHOR);
+			await requestSignup(
+				{ baseUrl: "https://example.com", email: mockEmailSend, siteName: "Test Site" },
+				adapter,
+				"newuser@allowed.com",
+			);
+			await adapter.updateAllowedDomain("allowed.com", false);
+
+			await expect(completeSignup(adapter, capturedToken!, { name: "New" })).rejects.toMatchObject({
+				code: "domain_not_allowed",
+			});
+			expect(await adapter.getUserByEmail("newuser@allowed.com")).toBeNull();
+		});
+
+		it("refuses the signup when its domain is removed after the token was sent", async () => {
+			await adapter.createAllowedDomain("allowed.com", Role.AUTHOR);
+			await requestSignup(
+				{ baseUrl: "https://example.com", email: mockEmailSend, siteName: "Test Site" },
+				adapter,
+				"newuser@allowed.com",
+			);
+			await adapter.deleteAllowedDomain("allowed.com");
+
+			await expect(completeSignup(adapter, capturedToken!, { name: "New" })).rejects.toMatchObject({
+				code: "domain_not_allowed",
+			});
+			expect(await adapter.getUserByEmail("newuser@allowed.com")).toBeNull();
+		});
+
+		it("gives the domain's current role when it was lowered after the token was sent", async () => {
+			await adapter.createAllowedDomain("allowed.com", Role.EDITOR);
+			await requestSignup(
+				{ baseUrl: "https://example.com", email: mockEmailSend, siteName: "Test Site" },
+				adapter,
+				"newuser@allowed.com",
+			);
+			await adapter.updateAllowedDomain("allowed.com", true, Role.CONTRIBUTOR);
+
+			const user = await completeSignup(adapter, capturedToken!, { name: "New" });
+
+			expect(user.role).toBe(Role.CONTRIBUTOR);
+		});
+
 		it("should throw user_exists if user created during signup flow (race condition)", async () => {
 			await adapter.createAllowedDomain("allowed.com", Role.AUTHOR);
 
