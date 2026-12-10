@@ -84,7 +84,7 @@ import {
 	selectEditorDraftFields,
 	type EditorDraftAccessDeclaration,
 } from "../lib/sandboxed-editor-extensions.js";
-import { contentUrl, isSafeUrl } from "../lib/url.js";
+import { contentUrl, editorPreviewUrl, isSafeUrl } from "../lib/url.js";
 import { cn, slugify } from "../lib/utils";
 import { getLocaleDir } from "../locales/config.js";
 import { useLocale } from "../locales/useLocale.js";
@@ -2885,13 +2885,15 @@ export function ContentEditor({
 	const isLive = draftStatus === "published" || draftStatus === "published_with_changes";
 	const liveViewUrl =
 		isLive && item?.slug
-			? contentUrl(collection, item.slug, urlPattern, {
-					locale: item.locale,
-					i18n,
-					id: item.id,
-					date: item.publishedAt,
-					basePath: manifest?.basePath,
-				})
+			? editorPreviewUrl(
+					contentUrl(collection, item.slug, urlPattern, {
+						locale: item.locale,
+						i18n,
+						id: item.id,
+						date: item.publishedAt,
+						basePath: manifest?.basePath,
+					}),
+				)
 			: null;
 
 	// Scheduling — keyed off scheduledAt rather than status, since published
