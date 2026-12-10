@@ -233,7 +233,7 @@ describe("media usage maintenance engine and Node heartbeat", () => {
 		runtime = await EmDashRuntime.create(createDeps(() => scheduler));
 		await new OptionsRepository(runtime.db).set(
 			SCHEDULER_HEARTBEAT_OPTION,
-			"2026-08-16T00:00:00.000Z",
+			new Date(Date.now() - 10 * 60 * 1000).toISOString(),
 		);
 		await sql`
 			CREATE TRIGGER fail_scheduler_heartbeat

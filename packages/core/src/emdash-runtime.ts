@@ -67,8 +67,7 @@ import {
 	type RuntimeMigrationMode,
 } from "./database/migrations/policy.js";
 import {
-	getAppliedMigrationCount,
-	isMigrationCountCurrent,
+	isLatestMigrationApplied,
 	MIGRATION_RACE_WAIT_MS,
 	MigrationFailedError,
 	MigrationLockHeldError,
@@ -213,6 +212,12 @@ function isModerationDecision(value: unknown): value is ModerationDecision {
 	}
 	return !("reason" in value) || value.reason === undefined || typeof value.reason === "string";
 }
+
+type StorageIndexRegistryRow = {
+	plugin_id: string;
+	collection: string;
+	index_name: string;
+};
 
 /** Combined result from a single-pass page contribution collection */
 interface PageContributions {
@@ -1215,7 +1220,7 @@ export class EmDashRuntime {
 
 	/**
 	 * Time-gated maintenance pass shared by Cloudflare `scheduled()` and the
-	 * Node timer scheduler. Scheduled publishing and the heartbeat run every
+	 * Node timer scheduler. Scheduled publishing and the heartbeat check run every
 	 * tick; the heavier bookkeeping cleanups run only on the top of the hour so
 	 * per-minute work stays proportional to what is actually due. This keeps the
 	 * cold-start CPU budget on Workers Free from being consumed by cleanup
@@ -1336,7 +1341,10 @@ export class EmDashRuntime {
 		return map;
 	}
 
-	private async runStorageIndexSync(pluginId: string): Promise<StorageIndexSyncResult> {
+	private async runStorageIndexSync(
+		pluginId: string,
+		readRegistry?: () => Promise<StorageIndexRegistryRow[]>,
+	): Promise<StorageIndexSyncResult> {
 		const candidates = [...this.getStorageIndexPlugins().values()].filter(
 			(plugin) => !this.storageIndexesReady.has(plugin.id) && plugin.id === pluginId,
 		);
@@ -1344,11 +1352,13 @@ export class EmDashRuntime {
 
 		for (const plugin of candidates) {
 			try {
-				const stored = await this.db
-					.selectFrom("_plugin_indexes")
-					.select(["collection", "index_name"])
-					.where("plugin_id", "=", plugin.id)
-					.execute();
+				const stored = readRegistry
+					? (await readRegistry()).filter((row) => row.plugin_id === plugin.id)
+					: await this.db
+							.selectFrom("_plugin_indexes")
+							.select(["collection", "index_name"])
+							.where("plugin_id", "=", plugin.id)
+							.execute();
 				const storage = { ...plugin.storage };
 				const expected = new Map<string, Set<string>>();
 				for (const [collection, config] of Object.entries(storage)) {
@@ -1406,21 +1416,35 @@ export class EmDashRuntime {
 	 * in-flight sync per plugin, shared by targeted and all-plugin callers.
 	 */
 	async ensureStorageIndexesSynced(pluginId?: string): Promise<boolean> {
-		if (!pluginId) {
-			const results = await Promise.all(
-				Array.from(this.getStorageIndexPlugins().keys(), (id) =>
-					this.ensureStorageIndexesSynced(id),
-				),
-			);
-			return results.every(Boolean);
-		}
+		if (pluginId) return this.ensurePluginStorageIndexesSynced(pluginId);
+
+		// Share only this pass's snapshot: retries and version changes must read
+		// the registry again after any in-flight DDL has finished.
+		let registry: Promise<StorageIndexRegistryRow[]> | undefined;
+		const readRegistry = () =>
+			(registry ??= this.db
+				.selectFrom("_plugin_indexes")
+				.select(["plugin_id", "collection", "index_name"])
+				.execute());
+		const results = await Promise.all(
+			Array.from(this.getStorageIndexPlugins().keys(), (id) =>
+				this.ensurePluginStorageIndexesSynced(id, readRegistry),
+			),
+		);
+		return results.every(Boolean);
+	}
+
+	private async ensurePluginStorageIndexesSynced(
+		pluginId: string,
+		readRegistry?: () => Promise<StorageIndexRegistryRow[]>,
+	): Promise<boolean> {
 		if (this.storageIndexesReady.has(pluginId)) return true;
 
 		const declaration = this.getStorageIndexPlugins().get(pluginId);
 		if (!declaration) return false;
 		let flight = this.storageIndexesSyncPromises.get(pluginId);
 		if (!flight) {
-			const promise = this.runStorageIndexSync(pluginId).finally(() => {
+			const promise = this.runStorageIndexSync(pluginId, readRegistry).finally(() => {
 				if (this.storageIndexesSyncPromises.get(pluginId)?.promise === promise) {
 					this.storageIndexesSyncPromises.delete(pluginId);
 				}
@@ -2587,24 +2611,24 @@ export class EmDashRuntime {
 			return reads;
 		};
 
-		// The applied-migration count rides in the cold-start batch on the
+		// The latest-migration check rides in the cold-start batch on the
 		// coalescing connection instead of costing its own round trip first. In
 		// auto mode the policy uses it for its fast path. Reads in a batch whose
-		// count was current saw a fully migrated schema; otherwise they run again
+		// check passed saw a fully migrated schema; otherwise they run again
 		// once the policy has finished.
 		let migrationsCurrent = false;
 		let foldedColdStartReads: ReturnType<typeof runColdStartReads> | undefined;
-		let appliedMigrationCount: Promise<number | null | undefined> | undefined;
+		let latestMigrationApplied: Promise<boolean | null | undefined> | undefined;
 		// Only fold when getDatabase will actually initialize: a cached db needs
-		// no count, and during a backoff getDatabase throws without touching the
+		// no check, and during a backoff getDatabase throws without touching the
 		// database, so neither should the reads.
 		if (
 			coalescingDb &&
 			(deps.migrationMode ?? "auto") === "auto" &&
 			EmDashRuntime.databaseNeedsInit(deps)
 		) {
-			// A read error leaves the policy to read the count itself.
-			appliedMigrationCount = getAppliedMigrationCount(coalescingDb).catch(() => undefined);
+			// A read error leaves the policy to retry the check itself.
+			latestMigrationApplied = isLatestMigrationApplied(coalescingDb).catch(() => undefined);
 			foldedColdStartReads = runColdStartReads(coalescingDb);
 		}
 
@@ -2612,9 +2636,9 @@ export class EmDashRuntime {
 		let db: Kysely<Database>;
 		try {
 			db = await phase("rt.db", "DB init + migration policy", async () => {
-				const count = await appliedMigrationCount;
-				migrationsCurrent = isMigrationCountCurrent(count);
-				return EmDashRuntime.getDatabase(deps, { appliedMigrationCount: count });
+				const latestApplied = await latestMigrationApplied;
+				migrationsCurrent = latestApplied === true;
+				return EmDashRuntime.getDatabase(deps, { latestMigrationApplied: latestApplied });
 			});
 		} catch (error) {
 			// Drain the folded reads without letting a secondary read failure
@@ -3263,12 +3287,12 @@ export class EmDashRuntime {
 	/**
 	 * Get or create database instance
 	 *
-	 * `appliedMigrationCount` is a count the caller already read from this
+	 * `latestMigrationApplied` is a check the caller already ran against this
 	 * database; the migration policy uses it rather than reading its own.
 	 */
 	private static async getDatabase(
 		deps: RuntimeDependencies,
-		options?: { appliedMigrationCount?: number | null },
+		options?: { latestMigrationApplied?: boolean | null },
 	): Promise<Kysely<Database>> {
 		// Only use the per-request `ctx.db` when it's an isolated instance
 		// (playground / DO preview). Plain D1 Sessions set `ctx.db` on every
@@ -3332,7 +3356,7 @@ export class EmDashRuntime {
 				try {
 					await enforceRuntimeMigrationPolicy(db, deps.migrationMode ?? "auto", {
 						contentRowLimit: autoMigrationContentRowLimit(),
-						appliedCount: options?.appliedMigrationCount,
+						latestMigrationApplied: options?.latestMigrationApplied,
 					});
 				} catch (error) {
 					// Only a failed migration run, a lock its holder left behind, or

@@ -108,6 +108,69 @@ async function dispatchWithRecorder(
 }
 
 describe("plugin storage index readiness", () => {
+	it("checks unchanged indexes for all plugins with one registry read per cold pass", async () => {
+		const plugins = Array.from({ length: 19 }, (_, i) => ({
+			id: `plugin-${i}`,
+			storage: i % 2 === 0 ? { records: { indexes: ["status"] } } : {},
+		}));
+		const runtime = await createMultiPluginRuntime(plugins);
+		runtimes.push(runtime);
+		await syncDeclaredStorageIndexes(runtime.db, plugins);
+		// An unrelated plugin's indexes must not be removed by the batched check.
+		await syncDeclaredStorageIndexes(runtime.db, [
+			{ id: "unconfigured", storage: { archive: { indexes: ["old"] } } },
+		]);
+
+		const cold = createRecorder("scheduled", "POST", "cold");
+		expect(
+			await runWithContext({ editMode: false, queryRecorder: cold }, () =>
+				runtime.ensureStorageIndexesSynced(),
+			),
+		).toBe(true);
+		expect(pluginIndexQueries(cold)).toHaveLength(1);
+		expect(ddlQueries(cold)).toHaveLength(0);
+
+		const warm = createRecorder("scheduled", "POST", "warm");
+		expect(
+			await runWithContext({ editMode: false, queryRecorder: warm }, () =>
+				runtime.ensureStorageIndexesSynced(),
+			),
+		).toBe(true);
+		expect(pluginIndexQueries(warm)).toHaveLength(0);
+		expect(
+			await runtime.db.selectFrom("_plugin_indexes").select("index_name").execute(),
+		).toHaveLength(11);
+	});
+
+	it("retries the shared registry read after a database failure", async () => {
+		const plugins = [
+			{ id: "shop", storage: { orders: { indexes: ["status"] } } },
+			{ id: "forum", storage: { threads: { indexes: ["pinned"] } } },
+		];
+		const runtime = await createMultiPluginRuntime(plugins);
+		runtimes.push(runtime);
+		await syncDeclaredStorageIndexes(runtime.db, plugins);
+		await sql`ALTER TABLE _plugin_indexes RENAME TO _plugin_indexes_unavailable`.execute(
+			runtime.db,
+		);
+		try {
+			expect(await runtime.ensureStorageIndexesSynced()).toBe(false);
+		} finally {
+			await sql`ALTER TABLE _plugin_indexes_unavailable RENAME TO _plugin_indexes`.execute(
+				runtime.db,
+			);
+		}
+
+		const retry = createRecorder("scheduled", "POST", "retry");
+		expect(
+			await runWithContext({ editMode: false, queryRecorder: retry }, () =>
+				runtime.ensureStorageIndexesSynced(),
+			),
+		).toBe(true);
+		expect(pluginIndexQueries(retry)).toHaveLength(1);
+		expect(ddlQueries(retry)).toHaveLength(0);
+	});
+
 	it("materializes declared indexes before a state-changing plugin route runs", async () => {
 		const runtime = await createRuntime({
 			orders: { indexes: ["status"], uniqueIndexes: ["externalId"] },
