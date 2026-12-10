@@ -74,7 +74,10 @@ export function changedLines(diff: string): ChangedLines {
 	return changed;
 }
 
-function touchesChange(finding: Finding, changed: ChangedLines): boolean {
+export function touchesChange(
+	finding: Pick<Finding, "path" | "side" | "startLine" | "line">,
+	changed: ChangedLines,
+): boolean {
 	const lines = changed.get(finding.path);
 	if (!lines) return false;
 	// LEFT anchors number the base version, which the inter-head diff does not.

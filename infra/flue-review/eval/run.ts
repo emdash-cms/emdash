@@ -406,21 +406,26 @@ function basePayloadFor(file: CasesFile, evalCase: EvalCase): ReviewPayload {
 // dev loads only listed secrets from .dev.vars. The scratch copy lists the
 // evaluation settings instead, so GitHub App secrets cannot load at all.
 const AI_BINDING = '\t"ai": {\n\t\t"binding": "AI",\n\t},\n';
+const SERVICES = /\t\/\/ emdash-red files[^\n]*\n\t"services": \[[\s\S]*?\n\t\],\n/;
 
 function evalWranglerConfig(key: string): string {
 	const source = readFileSync(join(PACKAGE_DIR, "wrangler.jsonc"), "utf8");
 	const secrets = `"required": ${JSON.stringify(EVAL_SECRET_KEYS)}`;
-	// The eval reviews through the gateway; the Workers AI binding only makes the dev server open a remote connection.
+	// The eval reviews through the gateway and reports nothing to emdash-red; both bindings only make the dev server open remote connections.
 	const out = source
 		.replace(WORKER_NAME, `"name": "emdash-flue-review-eval-${key}"`)
 		.replace(REQUIRED_SECRETS, secrets)
-		.replace(AI_BINDING, "");
+		.replace(AI_BINDING, "")
+		.replace(SERVICES, "");
 	if (
 		!out.includes(`emdash-flue-review-eval-${key}`) ||
 		!out.includes(secrets) ||
-		out.includes('"binding": "AI"')
+		out.includes('"binding": "AI"') ||
+		out.includes('"services"')
 	) {
-		throw new Error("wrangler.jsonc no longer has the expected name, secrets and AI binding shape");
+		throw new Error(
+			"wrangler.jsonc no longer has the expected name, secrets, AI binding and services shape",
+		);
 	}
 	return out;
 }

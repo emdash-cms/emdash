@@ -67,12 +67,18 @@ import {
 	type ReviewResult,
 } from "../lib/review-schema.js";
 import {
+	changedLines,
 	followUpMaxLines,
 	followUpScope,
 	maxSuggestions,
 	type ChangedLines,
 } from "../lib/review-scope.js";
-import { evaluationSecurityReview, publishableSecurityReview } from "../lib/review-security.js";
+import {
+	evaluationSecurityReview,
+	publishableSecurityReview,
+	reportSecurityFindings,
+	securityFindingsService,
+} from "../lib/review-security.js";
 import {
 	getReviewWatchdog,
 	withStageHeartbeats,
@@ -610,13 +616,27 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 									model,
 									signal: attemptSignal,
 								});
-								const { review: publishable, withheld } = publishableSecurityReview(security);
+								const {
+									review: publishable,
+									report,
+									withheld,
+								} = publishableSecurityReview(security, changedLines(diff));
+								const reported = await reportSecurityFindings(
+									securityFindingsService(env.SECURITY_FINDINGS),
+									env.REVIEW_EVAL === "1",
+									activePayload,
+									revision,
+									model,
+									report,
+								);
 								// Workers Logs are private to the account, so the whole result goes there.
 								logReviewEvent("log", activePayload, runId, "security review result", {
 									model,
 									summary: security.summary,
 									findings: security.findings,
 									publishedCount: publishable.findings.length,
+									reportedCount: report.length,
+									reported,
 									withheldCount: withheld.length,
 								});
 								return { data: publishable, usage };

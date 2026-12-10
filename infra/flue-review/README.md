@@ -47,7 +47,13 @@ On a full review with the AI Gateway, a third reviewer runs the `security-review
 - `reopened`: the change removes or weakens a control that still guards something reachable.
 - `exposed`: the change makes older weak code reachable by a less-trusted party.
 
-Only `introduced` findings are posted. The other two describe a weakness that is already in released code, so posting them on a public pull request would disclose it. Trusted code drops them, and the reviewer's own summary, before the merge; they go to the Worker's logs as the `security review result` event, for the maintainers to triage privately. Each posted finding is `needs_fixing`. A critical finding, or a high one with medium or high confidence, makes the verdict `request_changes`.
+A `reopened` or `exposed` finding describes a weakness that is already in released code, so posting it on a public pull request could disclose it. Trusted code sorts the findings before the merge:
+
+- **Posted:** every `introduced` finding, and a `reopened` or `exposed` finding rated low that is anchored on lines the pull request changes.
+- **Sent to emdash-red:** a `reopened` or `exposed` finding rated medium or higher. The maintainers' private audit service files it for triage and announces it in their private channel, over the `SECURITY_FINDINGS` service binding.
+- **Logs only:** a `reopened` or `exposed` finding rated low that points outside the change.
+
+The reviewer's own summary is never posted, because it may describe any of them. Every finding, the summary and the outcome of the report to emdash-red go to the Worker's logs as the `security review result` event. A failed report doesn't fail the review. Each posted finding is `needs_fixing`. A critical finding, or a high one with medium or high confidence, makes the verdict `request_changes`.
 
 A failed security reviewer is listed as unavailable in the footer, like any other reviewer. It can't complete a review on its own: the run fails when no panel reviewer completes. Automatic follow-up reviews scoped to the latest changes don't run it.
 
