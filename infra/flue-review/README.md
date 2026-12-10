@@ -33,7 +33,7 @@ Each reviewer runs the review skill independently, in parallel, on the same chec
 | `REVIEW_FOLLOWUP_MAX_LINES`  | `1000`                                         | A follow-up with more changed lines than this gets a full panel review.                                            |
 | `REVIEW_MAX_SUGGESTIONS`     | `3`                                            | Suggestions kept per review.                                                                                       |
 | `REVIEW_AUTO_REREVIEW_LIMIT` | `5`                                            | Automatic re-reviews per PR in 24 hours. The `bot:review` label is not limited.                                    |
-| `REVIEW_SECURITY_MODEL`      | `openai/gpt-6.1-sol`                           | Gateway model for the security reviewer on full reviews, or `off`.                                                 |
+| `REVIEW_SECURITY_MODEL`      | `openai/gpt-6.1-sol`                           | Model for the security reviewer on full reviews: a gateway model, a `cyber/` model, or `off`.                      |
 
 Without the AI Gateway secrets, Kimi K2.7 Code reviews alone over the Workers AI binding, with no merge and no footer.
 
@@ -62,8 +62,10 @@ The skill's threat model is a copy of the one the maintainers keep for the night
 | `AI_GATEWAY_ACCOUNT_ID`  | No       | Cloudflare account that owns the AI Gateway.                     |
 | `AI_GATEWAY_NAME`        | No       | AI Gateway name.                                                 |
 | `AI_GATEWAY_TOKEN`       | No       | AI Gateway token, with Unified Billing for Anthropic and OpenAI. |
+| `CYBER_URL`              | No       | OpenAI's cyber endpoint, including `/v1`.                        |
+| `CYBER_API_KEY`          | No       | Key for the `emdash-ci` project on the cyber endpoint.           |
 
-Set each with `wrangler secret put <NAME>`. All three `AI_GATEWAY_*` secrets must be set to enable the gateway reviewers.
+Set each with `wrangler secret put <NAME>`. All three `AI_GATEWAY_*` secrets must be set to enable the gateway reviewers. With both `CYBER_*` secrets set as well, `cyber/` models such as `cyber/gpt-6.2-sol` go to the cyber endpoint. Its safeguards let a security review describe the vulnerabilities it finds, where the standard endpoint can refuse.
 
 ## Development
 

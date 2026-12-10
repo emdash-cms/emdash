@@ -72,7 +72,7 @@ import {
 	maxSuggestions,
 	type ChangedLines,
 } from "../lib/review-scope.js";
-import { publishableSecurityReview } from "../lib/review-security.js";
+import { evaluationSecurityReview, publishableSecurityReview } from "../lib/review-security.js";
 import {
 	getReviewWatchdog,
 	withStageHeartbeats,
@@ -435,6 +435,8 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 			);
 			linkedIssues = await fetchLinkedIssues(token, payload.owner, payload.repo, payload.prNumber);
 		}
+		const readToken =
+			token ?? ((env.REVIEW_EVAL === "1" && env.REVIEW_EVAL_GITHUB_TOKEN) || undefined);
 
 		const initialRevision = { headSha: payload.headSha, baseSha: payload.baseSha };
 		const reviewRevision = async (revision: PullRequestRevision): Promise<ReviewResult> => {
@@ -453,7 +455,7 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 			) {
 				throw new Error("Review attempt is no longer active");
 			}
-			await hydrate(env, activePayload, token);
+			await hydrate(env, activePayload, readToken);
 
 			stage = "fetching_diff";
 			if (
@@ -472,7 +474,7 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 				activePayload.owner,
 				activePayload.repo,
 				activePayload.prNumber,
-				token,
+				readToken,
 				revision.baseSha,
 				revision.headSha,
 			);
@@ -488,7 +490,7 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 						activePayload.owner,
 						activePayload.repo,
 						activePayload.prNumber,
-						token,
+						readToken,
 						followUpFrom,
 						revision.headSha,
 					));
@@ -548,6 +550,37 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 				repoDir: REPO_DIR,
 				diffPath: DIFF_PATH,
 			};
+			if (env.REVIEW_EVAL === "1" && env.REVIEW_SECURITY_ONLY === "1") {
+				const model = plan.securityReviewer;
+				if (!model) throw new Error("The security reviewer needs the AI Gateway settings");
+				const session = await context.harness.session(`security-review-${revision.headSha}`);
+				const startedAt = Date.now();
+				try {
+					const { data: security, usage } = await session.skill("security-review", {
+						args: skillArgs,
+						result: securityReviewResultSchema,
+						model,
+					});
+					logReviewEvent("log", activePayload, runId, "reviewer finished", {
+						model,
+						security: true,
+						ok: true,
+						durationMs: Date.now() - startedAt,
+						findingCount: security.findings.length,
+						costUsd: usage ? Number(usage.cost.total.toFixed(4)) : undefined,
+					});
+					return evaluationSecurityReview(security);
+				} catch (error) {
+					logReviewEvent("error", activePayload, runId, "reviewer finished", {
+						model,
+						security: true,
+						ok: false,
+						durationMs: Date.now() - startedAt,
+						error: error instanceof Error ? error.message : String(error),
+					});
+					throw error;
+				}
+			}
 			const { result: data, mergePath } = await withStageHeartbeats(
 				(signal) =>
 					runReviewPanel(

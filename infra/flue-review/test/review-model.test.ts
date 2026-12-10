@@ -121,6 +121,54 @@ describe("registerGatewayProviders", () => {
 		expect(sol.contextWindow).toBe(opus.contextWindow);
 	});
 
+	it("routes cyber models to the cyber endpoint only when its settings are present", async () => {
+		registerGatewayProviders(GATEWAY);
+		expect(() => resolveModel("cyber/gpt-6.2-sol")).toThrow(/Unknown model specifier/);
+		resetProviderRuntime();
+
+		registerGatewayProviders({
+			...GATEWAY,
+			CYBER_URL: "https://cyber.example/v1",
+			CYBER_API_KEY: "cyber-key",
+		});
+		const model = resolveModel("cyber/gpt-6.2-sol");
+		expect(model.baseUrl).toBe("https://cyber.example/v1");
+		expect(model.headers).toMatchObject({ "x-ai-proxy-project": "emdash-ci" });
+		expect(model.headers).not.toHaveProperty("cf-aig-authorization");
+
+		const requests: Array<{ url: string; body: unknown; auth: string | null }> = [];
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+				const request = new Request(input, init);
+				requests.push({
+					url: request.url,
+					body: JSON.parse(await request.text()),
+					auth: request.headers.get("authorization"),
+				});
+				return new Response(JSON.stringify({ error: { message: "stop" } }), { status: 400 });
+			}),
+		);
+		try {
+			const events = getApiProvider(model.api)?.streamSimple(
+				model,
+				{ messages: [{ role: "user", content: "hi", timestamp: 0 }] },
+				{ apiKey: "cyber-key", reasoning: "medium" },
+			);
+			for await (const _event of events ?? []) {
+				// Drain until the stubbed error ends the stream.
+			}
+		} finally {
+			vi.unstubAllGlobals();
+		}
+		expect(requests[0]?.url).toBe("https://cyber.example/v1/responses");
+		expect(requests[0]?.auth).toBe("Bearer cyber-key");
+		expect(requests[0]?.body).toMatchObject({
+			model: "gpt-6.2-sol",
+			reasoning: { effort: "medium" },
+		});
+	});
+
 	it.each([
 		[
 			"anthropic/claude-opus-5-5",

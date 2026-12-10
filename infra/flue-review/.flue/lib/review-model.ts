@@ -31,7 +31,13 @@ export interface ReviewModelEnv {
 	readonly AI_GATEWAY_ACCOUNT_ID?: string;
 	readonly AI_GATEWAY_NAME?: string;
 	readonly AI_GATEWAY_TOKEN?: string;
+	readonly CYBER_URL?: string;
+	readonly CYBER_API_KEY?: string;
 }
+
+// OpenAI's cyber endpoint serves `cyber/...` models, with safeguards that let a
+// security review describe the vulnerabilities it finds.
+const CYBER_PROJECT = "emdash-ci";
 
 export function reviewModel(env: ReviewModelEnv): string {
 	return env.REVIEW_MODEL?.trim() || DEFAULT_REVIEW_MODEL;
@@ -134,6 +140,21 @@ const GATEWAY_MODELS: Record<string, Partial<Model<Api>>> = {
 		},
 		compat: { supportsStrictMode: true },
 	},
+	"gpt-6.2-sol": {
+		reasoning: true,
+		input: ["text", "image"],
+		cost: { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
+		thinkingLevelMap: {
+			off: null,
+			minimal: null,
+			low: "low",
+			medium: "medium",
+			high: "high",
+			xhigh: "xhigh",
+			max: "max",
+		},
+		compat: { supportsStrictMode: true },
+	},
 };
 
 const GATEWAY_PROTOCOLS: Record<GatewayProvider, { api: Api; streams: () => ProviderStreams }> = {
@@ -186,6 +207,15 @@ export function registerGatewayProviders(env: ReviewModelEnv): boolean {
 			baseUrl: `${gatewayBase(env)}/${provider}`,
 			apiKey: env.AI_GATEWAY_TOKEN,
 			headers: gatewayHeaders(env),
+			...GATEWAY_MODEL_LIMITS,
+		});
+	}
+	if (env.CYBER_URL && env.CYBER_API_KEY) {
+		registerProvider("cyber", {
+			api: `${GATEWAY_API_PREFIX}openai`,
+			baseUrl: env.CYBER_URL,
+			apiKey: env.CYBER_API_KEY,
+			headers: { "x-ai-proxy-project": CYBER_PROJECT },
 			...GATEWAY_MODEL_LIMITS,
 		});
 	}
