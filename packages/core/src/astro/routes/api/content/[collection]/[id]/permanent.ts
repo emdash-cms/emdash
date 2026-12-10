@@ -23,7 +23,11 @@ export const DELETE: APIRoute = async ({ params, locals, cache }) => {
 	const denied = requirePerm(user, "content:delete_permanent");
 	if (denied) return denied;
 
-	const result = await emdash.handleContentPermanentDelete(collection, id);
+	const result = await emdash.handleContentPermanentDelete(
+		collection,
+		id,
+		user ? { id: user.id, role: user.role, source: "api" } : undefined,
+	);
 
 	if (!result.success) return unwrapResult(result);
 

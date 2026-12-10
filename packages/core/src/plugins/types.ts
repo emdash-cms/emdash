@@ -1385,8 +1385,8 @@ export interface HookConfig<THandler> {
 }
 
 /**
- * Acting user that triggered a content hook. Present for authenticated
- * saves; absent for unauthenticated or internal writes.
+ * Acting user that triggered a content or media hook. Present for authenticated
+ * actions; absent for unauthenticated or internal writes.
  */
 export interface ActorInfo {
 	readonly id: string;
@@ -1447,6 +1447,7 @@ export interface ContentDeleteEvent {
 	collection: string;
 	/** `true` when the content is permanently deleted (not just trashed). */
 	permanent: boolean;
+	actor?: ActorInfo;
 }
 
 /**
@@ -1456,6 +1457,7 @@ export interface ContentDeleteEvent {
 export interface ContentStateChangeEvent {
 	content: Record<string, unknown>;
 	collection: string;
+	actor?: ActorInfo;
 }
 
 /**
@@ -1494,6 +1496,7 @@ export interface MediaUploadEvent {
  */
 export interface MediaAfterUploadEvent {
 	media: MediaItem;
+	actor?: ActorInfo;
 }
 
 /**

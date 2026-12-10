@@ -211,7 +211,11 @@ export const DELETE: APIRoute = async ({ params, locals, url, cache }) => {
 		});
 	}
 
-	const result = await emdash.handleContentDelete(collection, resolvedId);
+	const result = await emdash.handleContentDelete(
+		collection,
+		resolvedId,
+		user ? { id: user.id, role: user.role, source: "api" } : undefined,
+	);
 
 	if (!result.success) return unwrapResult(result);
 

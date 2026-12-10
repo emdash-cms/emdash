@@ -4489,10 +4489,10 @@ export class EmDashRuntime {
 		return hydrated;
 	}
 
-	async handleContentDelete(collection: string, id: string) {
+	async handleContentDelete(collection: string, id: string, actor?: ActorInfo) {
 		// Run beforeDelete hooks (trusted plugins)
 		if (this.hooks.hasHooks("content:beforeDelete")) {
-			const { allowed } = await this.hooks.runContentBeforeDelete(id, collection);
+			const { allowed } = await this.hooks.runContentBeforeDelete(id, collection, actor);
 			if (!allowed) {
 				return {
 					success: false,
@@ -4515,7 +4515,7 @@ export class EmDashRuntime {
 
 		// Run afterDelete hooks (deferred past the response via after())
 		if (result.success) {
-			this.runAfterDeleteHooks(id, collection, false);
+			this.runAfterDeleteHooks(id, collection, false, actor);
 		}
 
 		return result;
@@ -4537,6 +4537,7 @@ export class EmDashRuntime {
 		id: string,
 		options: {
 			_rev?: string;
+			actor?: ActorInfo;
 			origin?: ContentActionOrigin;
 			pluginInvocationId?: string;
 		} = {},
@@ -4553,13 +4554,14 @@ export class EmDashRuntime {
 				collection,
 				options.origin?.source === "plugin" ? options.origin.pluginId : undefined,
 				options.pluginInvocationId,
+				options.actor,
 			);
 		}
 
 		return result;
 	}
 
-	async handleContentPermanentDelete(collection: string, id: string) {
+	async handleContentPermanentDelete(collection: string, id: string, actor?: ActorInfo) {
 		const policyRejectionRevision = await this.getScheduledPolicyRejectionRevision(collection, id);
 		const result = await handleContentPermanentDelete(this.db, collection, id);
 		if (result.success) {
@@ -4569,7 +4571,7 @@ export class EmDashRuntime {
 
 		// Run afterDelete hooks so plugins (e.g. AI Search) can clean up
 		if (result.success) {
-			this.runAfterDeleteHooks(id, collection, true);
+			this.runAfterDeleteHooks(id, collection, true, actor);
 		}
 
 		return result;
@@ -5001,7 +5003,13 @@ export class EmDashRuntime {
 				});
 				if (!unscheduled.success) return unscheduled;
 				await this.refreshContentUsageAfterSuccessfulWrite(collection, [unscheduled.data.item.id]);
-				this.runAfterUnscheduleHooks(contentItemToRecord(unscheduled.data.item), collection);
+				this.runAfterUnscheduleHooks(
+					contentItemToRecord(unscheduled.data.item),
+					collection,
+					undefined,
+					undefined,
+					options.actor,
+				);
 			}
 			return { success: false as const, error: policy.error };
 		}
@@ -5042,6 +5050,7 @@ export class EmDashRuntime {
 				collection,
 				options.origin?.source === "plugin" ? options.origin.pluginId : undefined,
 				options.pluginInvocationId,
+				options.actor,
 			);
 		}
 
@@ -5076,6 +5085,7 @@ export class EmDashRuntime {
 				collection,
 				options.origin?.source === "plugin" ? options.origin.pluginId : undefined,
 				options.pluginInvocationId,
+				options.actor,
 			);
 		}
 
@@ -5123,6 +5133,7 @@ export class EmDashRuntime {
 				collection,
 				options.origin?.source === "plugin" ? options.origin.pluginId : undefined,
 				options.pluginInvocationId,
+				options.actor,
 			);
 		}
 
@@ -5134,6 +5145,7 @@ export class EmDashRuntime {
 		id: string,
 		options: {
 			_rev?: string;
+			actor?: ActorInfo;
 			origin?: ContentActionOrigin;
 			pluginInvocationId?: string;
 		} = {},
@@ -5150,6 +5162,7 @@ export class EmDashRuntime {
 				collection,
 				options.origin?.source === "plugin" ? options.origin.pluginId : undefined,
 				options.pluginInvocationId,
+				options.actor,
 			);
 		}
 
@@ -5195,7 +5208,7 @@ export class EmDashRuntime {
 		return handleMediaGet(this.db, id);
 	}
 
-	async handleMediaUpload(input: MediaUploadInput) {
+	async handleMediaUpload(input: MediaUploadInput, actor?: ActorInfo) {
 		if (!this.storage) {
 			return {
 				success: false as const,
@@ -5215,19 +5228,25 @@ export class EmDashRuntime {
 		);
 		if (result.success && !result.data.deduplicated && this.hooks.hasHooks("media:afterUpload")) {
 			const item = result.data.item;
-			await this.hooks.runMediaAfterUpload({
-				id: item.id,
-				filename: item.filename,
-				mimeType: item.mimeType,
-				size: item.size,
-				url: item.url,
-				createdAt: item.createdAt,
-			});
+			await this.hooks.runMediaAfterUpload(
+				{
+					id: item.id,
+					filename: item.filename,
+					mimeType: item.mimeType,
+					size: item.size,
+					url: item.url,
+					createdAt: item.createdAt,
+				},
+				actor,
+			);
 		}
 		return result;
 	}
 
-	async handleMediaRegisterUpload(input: { storageKey: string; authorId?: string }) {
+	async handleMediaRegisterUpload(
+		input: { storageKey: string; authorId?: string },
+		actor?: ActorInfo,
+	) {
 		if (!this.storage) {
 			return {
 				success: false as const,
@@ -5246,27 +5265,30 @@ export class EmDashRuntime {
 				url: `/media/${item.id}/${item.filename}`,
 				createdAt: item.createdAt,
 			};
-			this.runMediaAfterUploadHook(mediaItem);
+			this.runMediaAfterUploadHook(mediaItem, actor);
 		}
 
 		return result;
 	}
 
-	async handleMediaCreate(input: {
-		filename: string;
-		mimeType: string;
-		size?: number;
-		width?: number;
-		height?: number;
-		alt?: string;
-		caption?: string;
-		storageKey: string;
-		contentHash?: string;
-		blurhash?: string;
-		dominantColor?: string;
-		authorId?: string;
-		folderId?: string | null;
-	}) {
+	async handleMediaCreate(
+		input: {
+			filename: string;
+			mimeType: string;
+			size?: number;
+			width?: number;
+			height?: number;
+			alt?: string;
+			caption?: string;
+			storageKey: string;
+			contentHash?: string;
+			blurhash?: string;
+			dominantColor?: string;
+			authorId?: string;
+			folderId?: string | null;
+		},
+		actor?: ActorInfo,
+	) {
 		// Run beforeUpload hooks
 		let processedInput = input;
 		if (this.hooks.hasHooks("media:beforeUpload")) {
@@ -5296,7 +5318,7 @@ export class EmDashRuntime {
 				url: `/media/${item.id}/${item.filename}`,
 				createdAt: item.createdAt,
 			};
-			this.runMediaAfterUploadHook(mediaItem);
+			this.runMediaAfterUploadHook(mediaItem, actor);
 		}
 
 		return result;
@@ -6591,12 +6613,17 @@ export class EmDashRuntime {
 		});
 	}
 
-	private runAfterDeleteHooks(id: string, collection: string, permanent: boolean): void {
+	private runAfterDeleteHooks(
+		id: string,
+		collection: string,
+		permanent: boolean,
+		actor?: ActorInfo,
+	): void {
 		after(async () => {
 			// Trusted plugins
 			if (this.hooks.hasHooks("content:afterDelete")) {
 				try {
-					await this.hooks.runContentAfterDelete(id, collection, permanent);
+					await this.hooks.runContentAfterDelete(id, collection, permanent, actor);
 				} catch (err) {
 					console.error("EmDash afterDelete hook error:", err);
 				}
@@ -6604,10 +6631,10 @@ export class EmDashRuntime {
 		});
 	}
 
-	private runMediaAfterUploadHook(mediaItem: MediaItem): void {
+	private runMediaAfterUploadHook(mediaItem: MediaItem, actor?: ActorInfo): void {
 		after(async () => {
 			try {
-				await this.hooks.runMediaAfterUpload(mediaItem);
+				await this.hooks.runMediaAfterUpload(mediaItem, actor);
 			} catch (err) {
 				console.error("EmDash afterUpload hook error:", err);
 			}
@@ -6625,6 +6652,7 @@ export class EmDashRuntime {
 		collection: string,
 		afterPluginId?: string,
 		pluginInvocationId?: string,
+		actor?: ActorInfo,
 	): void {
 		const label = name.slice("content:".length);
 
@@ -6634,19 +6662,19 @@ export class EmDashRuntime {
 				try {
 					switch (name) {
 						case "content:afterPublish":
-							await this.hooks.runContentAfterPublish(content, collection);
+							await this.hooks.runContentAfterPublish(content, collection, actor);
 							break;
 						case "content:afterUnpublish":
-							await this.hooks.runContentAfterUnpublish(content, collection);
+							await this.hooks.runContentAfterUnpublish(content, collection, actor);
 							break;
 						case "content:afterRestore":
-							await this.hooks.runContentAfterRestore(content, collection);
+							await this.hooks.runContentAfterRestore(content, collection, actor);
 							break;
 						case "content:afterSchedule":
-							await this.hooks.runContentAfterSchedule(content, collection);
+							await this.hooks.runContentAfterSchedule(content, collection, actor);
 							break;
 						case "content:afterUnschedule":
-							await this.hooks.runContentAfterUnschedule(content, collection);
+							await this.hooks.runContentAfterUnschedule(content, collection, actor);
 							break;
 					}
 				} catch (err) {
@@ -6728,6 +6756,7 @@ export class EmDashRuntime {
 		collection: string,
 		afterPluginId?: string,
 		pluginInvocationId?: string,
+		actor?: ActorInfo,
 	): void {
 		this.runDeferredContentHook(
 			"content:afterPublish",
@@ -6735,6 +6764,7 @@ export class EmDashRuntime {
 			collection,
 			afterPluginId,
 			pluginInvocationId,
+			actor,
 		);
 	}
 
@@ -6743,6 +6773,7 @@ export class EmDashRuntime {
 		collection: string,
 		afterPluginId?: string,
 		pluginInvocationId?: string,
+		actor?: ActorInfo,
 	): void {
 		this.runDeferredContentHook(
 			"content:afterUnpublish",
@@ -6750,6 +6781,7 @@ export class EmDashRuntime {
 			collection,
 			afterPluginId,
 			pluginInvocationId,
+			actor,
 		);
 	}
 
@@ -6758,6 +6790,7 @@ export class EmDashRuntime {
 		collection: string,
 		afterPluginId?: string,
 		pluginInvocationId?: string,
+		actor?: ActorInfo,
 	): void {
 		this.runDeferredContentHook(
 			"content:afterRestore",
@@ -6765,6 +6798,7 @@ export class EmDashRuntime {
 			collection,
 			afterPluginId,
 			pluginInvocationId,
+			actor,
 		);
 	}
 
@@ -6773,6 +6807,7 @@ export class EmDashRuntime {
 		collection: string,
 		afterPluginId?: string,
 		pluginInvocationId?: string,
+		actor?: ActorInfo,
 	): void {
 		this.runDeferredContentHook(
 			"content:afterSchedule",
@@ -6780,6 +6815,7 @@ export class EmDashRuntime {
 			collection,
 			afterPluginId,
 			pluginInvocationId,
+			actor,
 		);
 	}
 
@@ -6788,6 +6824,7 @@ export class EmDashRuntime {
 		collection: string,
 		afterPluginId?: string,
 		pluginInvocationId?: string,
+		actor?: ActorInfo,
 	): void {
 		this.runDeferredContentHook(
 			"content:afterUnschedule",
@@ -6795,6 +6832,7 @@ export class EmDashRuntime {
 			collection,
 			afterPluginId,
 			pluginInvocationId,
+			actor,
 		);
 	}
 

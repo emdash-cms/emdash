@@ -158,18 +158,50 @@ describe("audit-log plugin", () => {
 		expect(entry?.changes?.after).toEqual({ title: "After" });
 	});
 
-	it("records media uploads", async () => {
-		await hooks.runMediaAfterUpload({
-			id: "media-1",
-			filename: "photo.jpg",
-			mimeType: "image/jpeg",
-			size: 1234,
-			url: "/media/media-1/photo.jpg",
-			createdAt: new Date().toISOString(),
+	it.each([false, true])("records the actor on deletes (permanent: %s)", async (permanent) => {
+		const created = await runtime.handleContentCreate("post", {
+			data: { title: "Delete me" },
+			slug: "audited-delete",
 		});
+		if (!created.success) throw new Error("create failed");
+		await waitForDeferredTasks();
 
-		expect(await readEntries()).toContainEqual(
-			expect.objectContaining({ action: "media:upload", resourceId: "media-1" }),
-		);
+		const id = created.data.item.id;
+		const actor = { id: "deleting-user", role: Role.ADMIN, source: "api" as const };
+		const deleted = await runtime.handleContentDelete("post", id, permanent ? undefined : actor);
+		expect(deleted.success).toBe(true);
+		await waitForDeferredTasks();
+		if (permanent) {
+			// Keep the permanent delete's audit record separate from the trash record.
+			await db.deleteFrom("_plugin_storage").where("plugin_id", "=", "audit-log").execute();
+			const result = await runtime.handleContentPermanentDelete("post", id, actor);
+			expect(result.success).toBe(true);
+			await waitForDeferredTasks();
+		}
+
+		const entry = (await readEntries()).find((e) => e.action === "delete");
+		expect(entry).toMatchObject({ resourceId: id, userId: actor.id });
 	});
+
+	it.each([true, false])(
+		"records media uploads with optional attribution (actor: %s)",
+		async (authenticated) => {
+			const result = await runtime.handleMediaCreate(
+				{
+					filename: "photo.jpg",
+					mimeType: "image/jpeg",
+					size: 1234,
+					storageKey: "uploads/photo.jpg",
+				},
+				authenticated ? { id: "uploading-user", role: Role.AUTHOR, source: "api" } : undefined,
+			);
+			if (!result.success) throw new Error("media create failed");
+			await waitForDeferredTasks();
+
+			const entry = (await readEntries()).find((e) => e.action === "media:upload");
+			expect(entry).toMatchObject({ action: "media:upload", resourceId: result.data.item.id });
+			if (authenticated) expect(entry?.userId).toBe("uploading-user");
+			else expect(entry).not.toHaveProperty("userId");
+		},
+	);
 });

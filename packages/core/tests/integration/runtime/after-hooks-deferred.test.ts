@@ -38,12 +38,22 @@ import type { RuntimeDependencies } from "../../../src/emdash-runtime.js";
 import { definePlugin } from "../../../src/plugins/define-plugin.js";
 import type {
 	ContentAfterDeleteHandler,
+	ContentBeforeDeleteHandler,
+	ContentAfterPublishHandler,
+	ContentAfterRestoreHandler,
+	ContentAfterScheduleHandler,
 	ContentAfterUnpublishHandler,
+	ContentAfterUnscheduleHandler,
 } from "../../../src/plugins/types.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 
+const beforeDeleteHandler = vi.fn<ContentBeforeDeleteHandler>(async () => true);
 const afterDeleteHandler = vi.fn<ContentAfterDeleteHandler>(async () => {});
+const afterPublishHandler = vi.fn<ContentAfterPublishHandler>(async () => {});
+const afterRestoreHandler = vi.fn<ContentAfterRestoreHandler>(async () => {});
+const afterScheduleHandler = vi.fn<ContentAfterScheduleHandler>(async () => {});
 const afterUnpublishHandler = vi.fn<ContentAfterUnpublishHandler>(async () => {});
+const afterUnscheduleHandler = vi.fn<ContentAfterUnscheduleHandler>(async () => {});
 
 function createDeps(sqlite: Database): RuntimeDependencies {
 	return {
@@ -62,8 +72,13 @@ function createDeps(sqlite: Database): RuntimeDependencies {
 				// require content:read to register.
 				capabilities: ["content:read"],
 				hooks: {
+					"content:beforeDelete": { handler: beforeDeleteHandler },
 					"content:afterDelete": { handler: afterDeleteHandler },
+					"content:afterPublish": { handler: afterPublishHandler },
+					"content:afterRestore": { handler: afterRestoreHandler },
+					"content:afterSchedule": { handler: afterScheduleHandler },
 					"content:afterUnpublish": { handler: afterUnpublishHandler },
+					"content:afterUnschedule": { handler: afterUnscheduleHandler },
 				},
 			}),
 		],
@@ -90,8 +105,13 @@ describe("runtime defers lifecycle hooks through after()", () => {
 
 	beforeEach(async () => {
 		deferred.length = 0;
+		beforeDeleteHandler.mockReset().mockResolvedValue(true);
 		afterDeleteHandler.mockClear();
+		afterPublishHandler.mockClear();
+		afterRestoreHandler.mockClear();
+		afterScheduleHandler.mockClear();
 		afterUnpublishHandler.mockClear();
+		afterUnscheduleHandler.mockClear();
 
 		const sqlite = new Database(":memory:");
 		runtime = await EmDashRuntime.create(createDeps(sqlite));
@@ -108,6 +128,109 @@ describe("runtime defers lifecycle hooks through after()", () => {
 
 	afterEach(async () => {
 		await runtime.stopCron();
+	});
+
+	it("attributes a blocked delete without sending an afterDelete notification", async () => {
+		const item = await repo.create({ type: "post", data: { title: "Keep me" } });
+		const actor = { id: "deleting-user", role: 30, source: "api" as const };
+		beforeDeleteHandler.mockResolvedValueOnce(false);
+
+		const result = await runtime.handleContentDelete("post", item.id, actor);
+		expect(result).toMatchObject({ success: false, error: { code: "DELETE_BLOCKED" } });
+		await flushDeferred();
+		expect(beforeDeleteHandler.mock.calls[0]?.[0]).toMatchObject({
+			id: item.id,
+			actor,
+			permanent: false,
+		});
+		expect(afterDeleteHandler).not.toHaveBeenCalled();
+		expect((await runtime.handleContentGet("post", item.id)).success).toBe(true);
+	});
+
+	it("passes the actor through all content state-change hooks", async () => {
+		const item = await repo.create({
+			type: "post",
+			slug: "lifecycle",
+			data: { title: "Lifecycle" },
+		});
+		const actor = { id: "actor-1", role: 30, source: "api" as const };
+
+		const published = await runtime.handleContentPublish("post", item.id, { actor });
+		expect(published.success).toBe(true);
+		await flushDeferred();
+		expect(afterPublishHandler.mock.calls[0]?.[0]).toEqual(
+			expect.objectContaining({
+				actor,
+				collection: "post",
+				content: expect.objectContaining({ id: item.id }),
+			}),
+		);
+
+		const unpublished = await runtime.handleContentUnpublish("post", item.id, { actor });
+		expect(unpublished.success).toBe(true);
+		await flushDeferred();
+		expect(afterUnpublishHandler.mock.calls[0]?.[0]).toEqual(
+			expect.objectContaining({
+				actor,
+				collection: "post",
+				content: expect.objectContaining({ id: item.id }),
+			}),
+		);
+
+		const scheduledAt = new Date(Date.now() + 86_400_000).toISOString();
+		const scheduled = await runtime.handleContentSchedule("post", item.id, scheduledAt, { actor });
+		expect(scheduled.success).toBe(true);
+		await flushDeferred();
+		expect(afterScheduleHandler.mock.calls[0]?.[0]).toEqual(
+			expect.objectContaining({
+				actor,
+				collection: "post",
+				content: expect.objectContaining({ id: item.id }),
+			}),
+		);
+
+		const unscheduled = await runtime.handleContentUnschedule("post", item.id, { actor });
+		expect(unscheduled.success).toBe(true);
+		await flushDeferred();
+		expect(afterUnscheduleHandler.mock.calls[0]?.[0]).toEqual(
+			expect.objectContaining({
+				actor,
+				collection: "post",
+				content: expect.objectContaining({ id: item.id }),
+			}),
+		);
+
+		const trashed = await runtime.handleContentDelete("post", item.id, actor);
+		expect(trashed.success).toBe(true);
+		await flushDeferred();
+
+		const restored = await runtime.handleContentRestore("post", item.id, { actor });
+		expect(restored.success).toBe(true);
+		await flushDeferred();
+		expect(afterRestoreHandler.mock.calls[0]?.[0]).toEqual(
+			expect.objectContaining({
+				actor,
+				collection: "post",
+				content: expect.objectContaining({ id: item.id }),
+			}),
+		);
+	});
+
+	it("leaves the actor absent for internal transitions", async () => {
+		const item = await repo.create({
+			type: "post",
+			slug: "internal",
+			data: { title: "Internal" },
+		});
+
+		const result = await runtime.handleContentPublish("post", item.id);
+		expect(result.success).toBe(true);
+		await flushDeferred();
+
+		expect(afterPublishHandler.mock.calls[0]?.[0]).toEqual(
+			expect.objectContaining({ collection: "post" }),
+		);
+		expect(afterPublishHandler.mock.calls[0]?.[0]?.actor).toBeUndefined();
 	});
 
 	it("schedules the afterDelete hook via after() on soft delete", async () => {

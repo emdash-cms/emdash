@@ -386,7 +386,11 @@ export interface EmDashHandlers {
 		},
 	) => Promise<HandlerResponse>;
 
-	handleContentDelete: (collection: string, id: string) => Promise<HandlerResponse>;
+	handleContentDelete: (
+		collection: string,
+		id: string,
+		actor?: ActorInfo,
+	) => Promise<HandlerResponse>;
 
 	// Trash handlers
 	handleContentListTrashed: (
@@ -394,9 +398,17 @@ export interface EmDashHandlers {
 		params?: { cursor?: string; page?: number; limit?: number; locale?: string },
 	) => Promise<HandlerResponse>;
 
-	handleContentRestore: (collection: string, id: string) => Promise<HandlerResponse>;
+	handleContentRestore: (
+		collection: string,
+		id: string,
+		options?: { _rev?: string; actor?: ActorInfo; origin?: ContentActionOrigin },
+	) => Promise<HandlerResponse>;
 
-	handleContentPermanentDelete: (collection: string, id: string) => Promise<HandlerResponse>;
+	handleContentPermanentDelete: (
+		collection: string,
+		id: string,
+		actor?: ActorInfo,
+	) => Promise<HandlerResponse>;
 
 	handleContentCountTrashed: (
 		collection: string,
@@ -442,7 +454,7 @@ export interface EmDashHandlers {
 	handleContentUnschedule: (
 		collection: string,
 		id: string,
-		options?: { _rev?: string },
+		options?: { _rev?: string; actor?: ActorInfo; origin?: ContentActionOrigin },
 	) => Promise<HandlerResponse>;
 
 	handleContentCountScheduled: (collection: string) => Promise<HandlerResponse>;
@@ -468,37 +480,46 @@ export interface EmDashHandlers {
 
 	handleMediaGet: (id: string) => Promise<HandlerResponse>;
 
-	handleMediaUpload: (input: {
-		filename: string;
-		base64?: string;
-		url?: string;
-		contentType?: string;
-		alt?: string;
-		caption?: string;
-		authorId?: string;
-		maxUploadSize?: number;
-	}) => Promise<HandlerResponse>;
+	handleMediaUpload: (
+		input: {
+			filename: string;
+			base64?: string;
+			url?: string;
+			contentType?: string;
+			alt?: string;
+			caption?: string;
+			authorId?: string;
+			maxUploadSize?: number;
+		},
+		actor?: ActorInfo,
+	) => Promise<HandlerResponse>;
 
-	handleMediaCreate: (input: {
-		filename: string;
-		mimeType: string;
-		size?: number;
-		width?: number;
-		height?: number;
-		alt?: string;
-		caption?: string;
-		storageKey: string;
-		contentHash?: string;
-		blurhash?: string;
-		dominantColor?: string;
-		authorId?: string;
-		folderId?: string | null;
-	}) => Promise<HandlerResponse>;
+	handleMediaCreate: (
+		input: {
+			filename: string;
+			mimeType: string;
+			size?: number;
+			width?: number;
+			height?: number;
+			alt?: string;
+			caption?: string;
+			storageKey: string;
+			contentHash?: string;
+			blurhash?: string;
+			dominantColor?: string;
+			authorId?: string;
+			folderId?: string | null;
+		},
+		actor?: ActorInfo,
+	) => Promise<HandlerResponse>;
 
-	handleMediaRegisterUpload: (input: {
-		storageKey: string;
-		authorId?: string;
-	}) => Promise<HandlerResponse>;
+	handleMediaRegisterUpload: (
+		input: {
+			storageKey: string;
+			authorId?: string;
+		},
+		actor?: ActorInfo,
+	) => Promise<HandlerResponse>;
 
 	handleMediaUpdate: (
 		id: string,

@@ -679,6 +679,7 @@ export class HookPipeline {
 	async runContentBeforeDelete(
 		id: string,
 		collection: string,
+		actor?: ActorInfo,
 	): Promise<{ allowed: boolean; results: HookResult<boolean>[] }> {
 		const hooks = this.getTypedHooks("content:beforeDelete");
 		const results: HookResult<boolean>[] = [];
@@ -686,7 +687,12 @@ export class HookPipeline {
 
 		for (const hook of hooks) {
 			const { handler } = hook;
-			const event: ContentDeleteEvent = { id, collection, permanent: false };
+			const event: ContentDeleteEvent = {
+				id,
+				collection,
+				permanent: false,
+				...(actor !== undefined ? { actor: { ...actor } } : {}),
+			};
 			const ctx = this.getContext(hook.pluginId);
 			const start = Date.now();
 
@@ -726,13 +732,19 @@ export class HookPipeline {
 		id: string,
 		collection: string,
 		permanent: boolean,
+		actor?: ActorInfo,
 	): Promise<HookResult<void>[]> {
 		const hooks = this.getTypedHooks("content:afterDelete");
 		const results: HookResult<void>[] = [];
 
 		for (const hook of hooks) {
 			const { handler } = hook;
-			const event: ContentDeleteEvent = { id, collection, permanent };
+			const event: ContentDeleteEvent = {
+				id,
+				collection,
+				permanent,
+				...(actor !== undefined ? { actor: { ...actor } } : {}),
+			};
 			const ctx = this.getContext(hook.pluginId);
 			const start = Date.now();
 
@@ -840,13 +852,18 @@ export class HookPipeline {
 		name: ContentStateChangeHookName,
 		content: Record<string, unknown>,
 		collection: string,
+		actor?: ActorInfo,
 	): Promise<HookResult<void>[]> {
 		const hooks = this.getTypedHooks(name);
 		const results: HookResult<void>[] = [];
 
 		for (const hook of hooks) {
 			const { handler } = hook;
-			const event: ContentStateChangeEvent = { content, collection };
+			const event: ContentStateChangeEvent = {
+				content,
+				collection,
+				...(actor !== undefined ? { actor: { ...actor } } : {}),
+			};
 			const ctx = this.getContext(hook.pluginId);
 			const start = Date.now();
 
@@ -880,8 +897,9 @@ export class HookPipeline {
 	async runContentAfterPublish(
 		content: Record<string, unknown>,
 		collection: string,
+		actor?: ActorInfo,
 	): Promise<HookResult<void>[]> {
-		return this.runContentStateChangeHook("content:afterPublish", content, collection);
+		return this.runContentStateChangeHook("content:afterPublish", content, collection, actor);
 	}
 
 	/**
@@ -890,8 +908,9 @@ export class HookPipeline {
 	async runContentAfterUnpublish(
 		content: Record<string, unknown>,
 		collection: string,
+		actor?: ActorInfo,
 	): Promise<HookResult<void>[]> {
-		return this.runContentStateChangeHook("content:afterUnpublish", content, collection);
+		return this.runContentStateChangeHook("content:afterUnpublish", content, collection, actor);
 	}
 
 	/**
@@ -900,8 +919,9 @@ export class HookPipeline {
 	async runContentAfterRestore(
 		content: Record<string, unknown>,
 		collection: string,
+		actor?: ActorInfo,
 	): Promise<HookResult<void>[]> {
-		return this.runContentStateChangeHook("content:afterRestore", content, collection);
+		return this.runContentStateChangeHook("content:afterRestore", content, collection, actor);
 	}
 
 	/**
@@ -910,8 +930,9 @@ export class HookPipeline {
 	async runContentAfterSchedule(
 		content: Record<string, unknown>,
 		collection: string,
+		actor?: ActorInfo,
 	): Promise<HookResult<void>[]> {
-		return this.runContentStateChangeHook("content:afterSchedule", content, collection);
+		return this.runContentStateChangeHook("content:afterSchedule", content, collection, actor);
 	}
 
 	/**
@@ -920,8 +941,9 @@ export class HookPipeline {
 	async runContentAfterUnschedule(
 		content: Record<string, unknown>,
 		collection: string,
+		actor?: ActorInfo,
 	): Promise<HookResult<void>[]> {
-		return this.runContentStateChangeHook("content:afterUnschedule", content, collection);
+		return this.runContentStateChangeHook("content:afterUnschedule", content, collection, actor);
 	}
 
 	// =========================================================================
@@ -981,20 +1003,26 @@ export class HookPipeline {
 	/**
 	 * Run media:afterUpload hooks
 	 */
-	async runMediaAfterUpload(media: {
-		id: string;
-		filename: string;
-		mimeType: string;
-		size: number | null;
-		url: string;
-		createdAt: string;
-	}): Promise<HookResult<void>[]> {
+	async runMediaAfterUpload(
+		media: {
+			id: string;
+			filename: string;
+			mimeType: string;
+			size: number | null;
+			url: string;
+			createdAt: string;
+		},
+		actor?: ActorInfo,
+	): Promise<HookResult<void>[]> {
 		const hooks = this.getTypedHooks("media:afterUpload");
 		const results: HookResult<void>[] = [];
 
 		for (const hook of hooks) {
 			const { handler } = hook;
-			const event: MediaAfterUploadEvent = { media };
+			const event: MediaAfterUploadEvent = {
+				media,
+				...(actor !== undefined ? { actor: { ...actor } } : {}),
+			};
 			const ctx = this.getContext(hook.pluginId);
 			const start = Date.now();
 
