@@ -41,7 +41,7 @@ If one reviewer fails, the review from the other is posted with a note that a re
 
 ## Security reviewer
 
-On a full review with the AI Gateway, a third reviewer runs the `security-review` skill (`.flue/skills/security-review/SKILL.md`) in its own session, beside the panel. The skill is adapted from Cloudflare's security-audit skill and holds EmDash's threat model. It looks only for security defects, and it labels each one with what the change did:
+On a full review with the AI Gateway, a third reviewer runs the `security-review` skill (`.flue/skills/security-review/SKILL.md`) in its own session, beside the panel. The skill adapts the diff review of [Cloudflare's security-audit skill](https://github.com/cloudflare/security-audit-skill) (`skills/security-audit/diff-review/instructions.md`, as of `b76cf16`) to this bot's `code` tool and review schema, and holds EmDash's threat model. It looks only for security defects, and it labels each one with what the change did:
 
 - `introduced`: the new or changed code is the defect.
 - `reopened`: the change removes or weakens a control that still guards something reachable.
@@ -51,7 +51,7 @@ Only `introduced` findings are posted. The other two describe a weakness that is
 
 A failed security reviewer is listed as unavailable in the footer, like any other reviewer. It can't complete a review on its own: the run fails when no panel reviewer completes. Automatic follow-up reviews scoped to the latest changes don't run it.
 
-The skill's threat model is a copy of the one the maintainers keep for the nightly full-repository audit. When that one changes, update this copy.
+The skill's threat model is a copy of the one the maintainers keep for the nightly full-repository audit. When that one changes, or the upstream diff review instructions do, update this copy.
 
 ## Secrets
 
