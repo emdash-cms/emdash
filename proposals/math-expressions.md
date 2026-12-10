@@ -6,7 +6,9 @@ authors:
   - Kaavya Iyer (@CacheMeOwside)
 champion: Kaavya Iyer (@CacheMeOwside)
 sponsor:
-discussions: https://github.com/emdash-cms/emdash/discussions/323
+discussions:
+  - https://github.com/emdash-cms/emdash/discussions/323
+  - https://github.com/emdash-cms/emdash/discussions/4767
 created: 2026-12-01
 ---
 
@@ -16,7 +18,7 @@ created: 2026-12-01
 
 Add readable mathematical expressions, such as fractions and equations, to EmDash's rich-text content. Authors describe the mathematics using typed commands, and the editor turns those commands into a formatted expression. Authors can edit it in either the admin editor or the frontend visual editor, which edits content directly on the site.
 
-The proposal uses **KaTeX**, a library that turns those commands into formatted mathematics. EmDash keeps the original commands so authors can edit them later. Public pages are rendered on the server, so visitors do not need to download JavaScript to format the equations. The editors load KaTeX when they need to show previews.
+The proposal uses **Temml**, a library that converts those commands into **MathML**, the markup browsers use to display mathematics. When content is saved, the server converts each equation once and stores the MathML next to the original commands. Public pages output the stored MathML, so visitors download no math JavaScript, CSS or fonts, and the server does no math work per request. EmDash keeps the original commands so authors can edit them later. The editors load Temml when they need to show previews.
 
 Before equations can be created, a separate release makes EmDash's editors and tools keep content objects they do not recognize, so software from that release onward does not delete equations it cannot display. This also fixes a current loss of unrecognized inline objects.
 
@@ -32,7 +34,7 @@ Equation support must cover storage, both editors, and public rendering. The sam
 
 ## How authors write mathematics
 
-TeX and LaTeX provide text notation for describing how mathematics should look. For example, `\frac{1}{2}` means “draw a fraction with 1 above 2.” The command `\frac` requests a fraction, and the two pairs of braces contain its numerator and denominator. The typed notation is called the **source**. A renderer such as KaTeX converts that source into the visible fraction.
+TeX and LaTeX provide text notation for describing how mathematics should look. For example, `\frac{1}{2}` means “draw a fraction with 1 above 2.” The command `\frac` requests a fraction, and the two pairs of braces contain its numerator and denominator. The typed notation is called the **source**. A converter such as Temml turns that source into MathML, which the browser displays as the visible fraction.
 
 The editor also needs to distinguish mathematical source from ordinary prose. Authors do this with opening and closing markers, called **delimiters**. This proposal uses two pairs:
 
@@ -47,7 +49,7 @@ Some mathematical editors use dollar signs as markers: `$...$` means inline math
 
 That convention is unsuitable as an automatic rule in a general-purpose CMS. In `Prices range from $5 to $10`, the two currency symbols could be interpreted as a pair of math markers, causing the editor to treat `5 to ` as mathematics. The author intended prices, not an equation.
 
-EmDash therefore leaves both `$` and `$$` as ordinary text. The proposed `\(...\)` and `\[...\]` combinations are less likely to occur in everyday prose and let authors deliberately mark mathematics. They are also established mathematical delimiters supported by [KaTeX's auto-render extension](https://katex.org/docs/autorender).
+EmDash therefore leaves both `$` and `$$` as ordinary text. The proposed `\(...\)` and `\[...\]` combinations are less likely to occur in everyday prose and let authors deliberately mark mathematics. They are also established mathematical delimiters supported by [Temml's auto-render extension](https://temml.org/docs/en/administration).
 
 ## Example
 
@@ -74,8 +76,8 @@ After publication, the page contains the formatted fraction. The visitor does no
 | TeX                         | A typesetting system and language whose mathematical notation is used here. EmDash will not run a TeX executable.                                                                                                             |
 | LaTeX                       | A document preparation system built on TeX. This proposal uses its mathematical expression syntax, such as `\frac{x}{2}`, rather than complete documents. See the [LaTeX introduction](https://www.latex-project.org/about/). |
 | Source                      | The notation an author types to describe an equation. For example, `\frac{x}{2}` is source for a fraction with x above 2.                                                                                                     |
-| KaTeX                       | The proposed library for rendering supported TeX/LaTeX-style expressions. See the [KaTeX API](https://katex.org/docs/api).                                                                                                    |
-| MathML                      | Markup that describes mathematical structure and can be read by assistive technologies. KaTeX can generate it alongside HTML. Screen-reader support still needs testing.                                                      |
+| Temml                       | The proposed library for converting supported TeX/LaTeX-style expressions to MathML. See [Temml](https://temml.org/).                                                                                                          |
+| MathML                      | Markup that describes mathematical structure. Current versions of Chrome, Firefox and Safari display it natively, and assistive technologies can read it. Screen-reader support still needs testing.                          |
 | Inline / display equation   | An inline equation is part of a sentence. A display equation is a standalone block and may contain multiple aligned lines or a matrix.                                                                                        |
 | Portable Text               | The structured JSON format EmDash uses to store rich-text content, as a list of blocks such as paragraphs.                                                                                                                    |
 | Span                        | A run of plain text inside a paragraph, with optional marks such as bold. EmDash's editors currently keep only spans inside paragraphs.                                                                                                              |
@@ -83,13 +85,13 @@ After publication, the page contains the formatted fraction. The visitor does no
 | TipTap / ProseMirror        | TipTap is EmDash's editor framework. It uses ProseMirror to represent documents as objects called nodes and to apply changes called transactions.                                                                             |
 | Converter                   | Code that turns stored Portable Text into an editor's document when content is opened, and back into Portable Text when it is saved. Core also converts Portable Text to and from Markdown.                                   |
 | Mark                        | An annotation for formatting text, such as bold, italic, or a link. Mathematical formatting is instead written in the equation source.                                                                                        |
-| Server-side rendering (SSR) | Generating equation markup before sending a page to a visitor. Astro, the framework that renders EmDash pages, can do this when building a static site or responding to a page request.                                       |
+| Save-time conversion        | Generating an equation's MathML on the server when content is saved, rather than when a page is requested. Public pages then output the stored result.                                                                       |
 
 ## Goals
 
 - Insert and edit inline and display equations in both EmDash editors.
 - Preserve equation source when content is edited, copied, moved, saved, reopened, or read and written as Markdown by the CLI, the API client or MCP, including by clients that cannot display equations.
-- Render public equations on the server, without adding math-rendering JavaScript or database queries to public pages.
+- Convert equations to MathML on the server when content is saved, so public pages output stored markup without adding math-rendering logic, per-request rendering or extra database queries.
 - Load editor preview code on demand rather than adding it to the editor's initial JavaScript download.
 - **Accessibility (TBD):** Explore keyboard-only equation editing, translated controls, and how published equations work with screen readers.
 - Keep content recoverable when a preview, render, or save fails.
@@ -110,36 +112,48 @@ After publication, the page contains the formatted fraction. The visitor does no
 
 ### Store source as an equation object
 
-A rendered fraction contains generated HTML that is unsuitable for editing. Store its original source instead, so the author can reopen it and EmDash can render it again. The proposed Portable Text format has two object types: `mathInline` for an equation among a paragraph's children, and `mathBlock` for a standalone equation.
+Generated MathML is unsuitable for editing. Store the original source as the authoritative value, so the author can reopen it, and store the MathML generated from it for display. The proposed Portable Text format has two object types: `mathInline` for an equation among a paragraph's children, and `mathBlock` for a standalone equation.
 
 The following example stores “The result is”, an inline equation, and a full stop in one paragraph, followed by a display equation:
 
 ```json
 [
-	{
-		"_type": "block",
-		"_key": "paragraph-1",
-		"style": "normal",
-		"children": [
-			{ "_type": "span", "_key": "text-1", "text": "The result is " },
-			{ "_type": "mathInline", "_key": "equation-1", "latex": "x^n" },
-			{ "_type": "span", "_key": "text-2", "text": "." }
-		],
-		"markDefs": []
-	},
-	{
-		"_type": "mathBlock",
-		"_key": "equation-2",
-		"latex": "\\int_0^1 x^2\\,dx = \\frac{1}{3}"
-	}
+  {
+    "_type": "block",
+    "_key": "paragraph-1",
+    "style": "normal",
+    "children": [
+      { "_type": "span", "_key": "text-1", "text": "The result is " },
+      {
+        "_type": "mathInline",
+        "_key": "equation-1",
+        "latex": "x^n",
+        "mathml": "<math>…</math>"
+      },
+      { "_type": "span", "_key": "text-2", "text": "." }
+    ],
+    "markDefs": []
+  },
+  {
+    "_type": "mathBlock",
+    "_key": "equation-2",
+    "latex": "\\int_0^1 x^2\\,dx = \\frac{1}{3}",
+    "mathml": "<math display=\"block\">…</math>"
+  }
 ]
 ```
 
-The `latex` field holds the source without the enclosing `\(...\)` or `\[...\]` markers. Preserve its whitespace and command spelling; do not rewrite or simplify the expression. The object type determines whether it is inline or standalone, so a separate display-mode field is unnecessary. The type names describe the content rather than the rendering library, so changing renderers does not require renaming stored data, and `latex` names the notation of the source. Later format changes are additive: they may add optional fields, but never change the meaning of an existing field. A change that cannot be made this way requires a new `_type`. An older editor may not know a field added later, so editors and converters must keep unrecognized fields on an equation unchanged when they save, just as the [preservation release](#compatibility-and-migration) keeps unrecognized objects.
+The `latex` field holds the source without the enclosing `\(...\)` or `\[...\]` markers. Preserve its whitespace and command spelling; do not rewrite or simplify the expression. The object type determines whether it is inline or standalone, so a separate display-mode field is unnecessary.
+
+The `mathml` field holds the MathML that the server generated from `latex` (shortened to `…` above). Only the server writes it: whenever content data is stored, Core regenerates `mathml` from `latex` and replaces any value the client sent. `latex` remains the source of truth, so `mathml` can be regenerated at any time, for example after a Temml upgrade. If the source cannot be converted, the server stores the equation without `mathml`.
+
+The server also stores `mathmlGenerator` with `mathml`, identifying the Temml version and settings that produced it. Stored `mathml` is still not trusted when it is output. The server already stores any object a writer sends: today the content API accepts an equation object with an arbitrary `mathml` value from any role that can create content, including Contributor, and so do servers running the preservation release. If that markup were output unchanged, it would run as soon as the equation release is installed. Every place that outputs stored MathML therefore passes it through a strict MathML allowlist sanitizer first, as described under [Security and privacy](#security-and-privacy).
+
+The type names describe the content rather than the rendering library, so changing renderers does not require renaming stored data, and `latex` names the notation of the source. Later format changes are additive: they may add optional fields, but never change the meaning of an existing field. A change that cannot be made this way requires a new `_type`. An older editor may not know a field added later, so editors and converters must keep unrecognized fields on an equation unchanged when they save, just as the [preservation release](#compatibility-and-migration) keeps unrecognized objects.
 
 Every equation has a Portable Text `_key`, unique within its field. Editors keep an equation's key wherever they already keep block keys, and inserted or copied equations get new keys. Keys follow existing Portable Text behavior, so they can still change, for example when the frontend visual editor assigns new keys to every block on save. The server does not check that Portable Text keys are present or unique, so an API client can send duplicates; equations follow the same rule as other Portable Text objects.
 
-EmDash's exported TypeScript types must allow equations alongside text spans in paragraph children. Core must validate the equation fields and source limits when accepting content through any supported save or import path. The numeric limits are still to be determined under [Security and privacy](#security-and-privacy) and [Performance](#performance). Interfaces are in [Appendix A.1](#a1-stored-objects), [A.2](#a2-paragraph-child-type-and-type-guard) and [A.6](#a6-editor-nodes).
+EmDash's exported TypeScript types must allow equations alongside text spans in paragraph children. Core must validate the equation fields and source limits, and generate `mathml`, when accepting content through any supported save or import path. The numeric limits are still to be determined under [Security and privacy](#security-and-privacy) and [Performance](#performance). Interfaces are in [Appendix A.1](#a1-stored-objects), [A.2](#a2-paragraph-child-type-and-type-guard) and [A.6](#a6-editor-nodes).
 
 ### Delimiters for entering equations
 
@@ -152,7 +166,7 @@ A **delimiter** marks where an expression starts or ends. Recognize these pairs 
 
 Dollar signs are not recognized as markers, for the currency ambiguity explained under [Why dollar signs remain ordinary text](#why-dollar-signs-remain-ordinary-text).
 
-EmDash must recognize the marker pairs while the author types in its editors. KaTeX's auto-render extension scans HTML for markers; it does not implement this editing interaction. Public pages continue to render the stored equation objects on the server rather than scanning prose for markers.
+EmDash must recognize the marker pairs while the author types in its editors. Temml's auto-render extension scans HTML for markers; it does not implement this editing interaction. Public pages output the stored MathML rather than scanning prose for markers.
 
 Recognize an expression only after its matching closing delimiter is entered. Until then, preserve the input as text. Conversion must be one undoable change. If the source is invalid, exceeds limits, or appears in an unsupported location, retain the typed text rather than deleting or partially converting it. A display expression must also satisfy the placement rules below; how to handle surrounding prose in the same paragraph remains open ([question 6](#open-questions)).
 
@@ -201,7 +215,7 @@ Authors insert equations by typing the delimiter pairs described above. Rendered
 
 ### Compatibility with existing editor features
 
-An author may select a whole paragraph containing prose and an equation, then press Bold. That action should format the prose without changing the equation. Mathematical styling belongs in its source: `\mathbf{x}` produces a bold mathematical x, `\mathit{x}` an italic x, `x_i` a subscript, and `x^2` a superscript. KaTeX supports these forms; see its [supported functions](https://katex.org/docs/supported).
+An author may select a whole paragraph containing prose and an equation, then press Bold. That action should format the prose without changing the equation. Mathematical styling belongs in its source: `\mathbf{x}` produces a bold mathematical x, `\mathit{x}` an italic x, `x_i` a subscript, and `x^2` a superscript. Temml supports these forms; see its [supported functions](https://temml.org/docs/en/supported).
 
 The proposed rule is that ordinary bold, italic, underline, strike, inline-code, subscript, superscript, and link marks do not attach to equations. An equation-only selection disables those controls. With the cursor beside an equation, formatting still applies to subsequently typed prose. Clear formatting removes prose marks, not commands such as `\mathbf` inside an equation.
 
@@ -212,7 +226,7 @@ The table describes the proposed interaction with each existing editor feature. 
 | Bold, italic, underline, strikethrough                               | Both; formatting commands in the toolbar and the menu shown next to selected text [E1, E2].                                                          | Apply only to selected text spans. A mixed text/equation selection leaves the equation's source and presentation unchanged. Disable these controls for an equation-only selection.                                                                                                                                                                                                                                                 |
 | Subscript and superscript                                            | Both; More formatting menus and registered extensions [E1, E2].                                                                                      | Do not raise/lower the entire equation using text marks. Use source notation such as `x_i` or `x^2` for mathematical subscripts and superscripts.                                                                                                                                                                                                                                                                                  |
 | Inline code                                                          | Both [E1, E2].                                                                                                                                       | Do not wrap an equation in a code mark. Literal TeX in code-marked text remains literal; do not auto-render it.                                                                                                                                                                                                                                                                                                                    |
-| Links, link removal, link input rules/autolinking                    | Both support links and automatic linking; admin also recognizes Markdown-style links [E1, E2].                                                       | Link surrounding text only. Equations must not become part of a rich-text link or cause source text to be interpreted as a URL. Commands that create links within equation source remain subject to the KaTeX `trust: false` setting described under Security and privacy.                                                                                                                                                         |
+| Links, link removal, link input rules/autolinking                    | Both support links and automatic linking; admin also recognizes Markdown-style links [E1, E2].                                                       | Link surrounding text only. Equations must not become part of a rich-text link or cause source text to be interpreted as a URL. Commands that create links within equation source remain subject to the Temml `trust: false` setting described under Security and privacy.                                                                                                                                                         |
 | Clear formatting                                                     | Both; removes named formatting marks, with link removal handled separately [E1, E2].                                                                 | Remove formatting from selected prose without deleting equations, or removing math commands. Preserve the existing distinction between clearing formatting and removing links.                                                                                                                                                                                                                                                     |
 | Paragraph and headings H1–H6; Turn into                              | Both [E3].                                                                                                                                           | Preserve inline equations when changing a paragraph to a heading or a heading to a paragraph. Allow typography appropriate to heading size, but do not inherit heading bold or quote italics as mathematical font commands. Do not turn a selected display equation into a text block implicitly.                                                                                                                                  |
 | Bullet/numbered lists and blockquotes                                | Both; container rules differ between implementations [E1, E3].                                                                                       | Inline equations travel with their paragraph when adding or removing a list or quote, changing indentation, or changing list type. Keep display equations top-level; reject unsupported nesting without losing content.                                                                                                                                                                                                            |
@@ -229,7 +243,7 @@ The table describes the proposed interaction with each existing editor feature. 
 | Block selection, duplicate, move, delete and drag/drop               | Admin has dedicated block commands/menu; both use ProseMirror selection and editing [E4].                                                            | Authors can deliberately delete or replace equations and undo that action. Display equations may move only to supported top-level positions.                                                                                                                                                                                                                                                                                       |
 | Copy, cut and paste                                                  | Both; admin has additional table/pasted-block handling [E1, E5].                                                                                     | Copying an equation as structured editor content preserves its source; pasted copies get fresh keys. External formatting must not introduce marks onto math. A **Copy source** action copies the stored LaTeX text, never text extracted from the rendered equation. When a selection is copied to another application, each equation becomes `\(source\)` or `\[source\]` in the plain-text clipboard rather than being left out. |
 | Undo/redo and formatting shortcuts                                   | Both; admin overrides block/alignment shortcuts [E1, E4].                                                                                            | Commands invoked by keyboard obey the same rules as menus. Delimiter conversion and Apply are each one undoable change; Cancel makes none. Formatting shortcuts while the source field has focus must not format the outer document.                                                                                                                                                                                               |
-| Word/character counts and reading-time display                       | Admin [E1].                                                                                                                                          | Count prose without counting hidden MathML, generated HTML, or TeX commands as ordinary prose. Equations add zero words or characters to prose counts and do not increase estimated reading time. Do not derive these counts from equation previews.                                                                                                                                                                               |
+| Word/character counts and reading-time display                       | Admin [E1].                                                                                                                                          | Count prose without counting stored MathML or TeX commands as ordinary prose. Equations add zero words or characters to prose counts and do not increase estimated reading time. Do not derive these counts from equation previews.                                                                                                                                                                               |
 | Focus/distraction-free presentation and contextual controls          | Admin supports document and field editing layouts; both editors show controls next to selected content [E1, E2].                                     | Equation controls must remain keyboard reachable, restore focus correctly, and work without the main toolbar. Changing the editor layout must not change equation source.                                                                                                                                                                                                                                                          |
 | Save/autosave, saving when focus leaves the visual editor, revisions | Both have existing save behavior; the visual editor avoids saving on some focus changes within its controls [E1, E7].                                | Moving focus from the document to an equation control must not save unfinished source or lose an edit. A completed delimiter conversion or **Apply** updates the local document; the existing save mechanism must still confirm that the server stored it. Revisions retain source and keys.                                                                                                                                       |
 | Co-editing                                                           | Admin; off by default.                                                                                                                               | Each equation syncs as one object whose source is a single value. If two people apply changes to the same equation at the same time, both see the same result, but only one change is kept. If one person deletes an equation while another edits it, the deletion is kept.                                                                                                                                                        |
@@ -261,37 +275,43 @@ HTML and CSS can reintroduce formatting even when stored marks are correct. For 
 
 EmDash has converter implementations in the admin editor, Core's public conversion API, and the frontend visual editor. Each must explicitly handle the proposed equation objects. Opening content must reconstruct an editable equation from its source and key; saving must preserve its source, including when only neighboring text changes, and keep its key wherever that editor already keeps block keys. A generic placeholder for an unknown block cannot provide that behavior. The Markdown conversion used by the CLI, the API client and MCP, and co-editing, are covered in [Compatibility and migration](#compatibility-and-migration).
 
-Public page rendering is separate from editor previewing. Register default Astro components for `mathInline` and `mathBlock` in EmDash's Portable Text renderer. Each component reads `latex`, checks the rendering limits, and calls KaTeX's `renderToString()` to produce HTML and MathML. Catch failures for each equation and display its source as plain text, leaving the rest of the page intact.
+Conversion happens when content is saved, not when a page is requested. Content reaches storage through several paths that do not share one handler: the content API used by the editors, the CLI and MCP; co-editing saves; seeds and plugins, which write through `ContentRepository`; draft revisions, written through `RevisionRepository`; and the site transfer import, which writes rows with its own SQL. Conversion must therefore run in one shared function called by each of those storage layers, not in a single route handler. Running it at the storage layer also places it after `content:beforeSave` plugin hooks, so a plugin cannot change `mathml` after conversion. The function runs Temml on each equation's `latex`, within the input limits, and stores the result in `mathml`. Autosaves resend unchanged equations, so cache conversions in memory per isolate, keyed by Temml version, settings, display mode and source; a cache hit reuses MathML the server generated, never a client's value. Register default Astro components for `mathInline` and `mathBlock` in EmDash's Portable Text renderer. Each component checks that the stored generator is accepted, passes the stored `mathml` through the MathML allowlist sanitizer, and outputs the result; it runs no math library. If an equation has no `mathml`, or its generator is not accepted, the component displays its source as escaped plain text, leaving the rest of the page intact.
 
 ```mermaid
 flowchart TD
     A[Author completes a delimiter pair] --> B[Editor validates source and placement]
     B --> C[Valid expression becomes an equation object]
     B --> M[Invalid or unsupported input remains text]
-    C --> N[Editor loads KaTeX to show the equation]
+    C --> N[Editor loads Temml to show the equation]
     O[Author edits an existing equation source] --> P[Preview and Apply]
     P --> C
     C --> D[Save converts the equation to Portable Text]
-    D --> E[Server validates and stores the content]
-    E --> F[Reopen content in either editor]
+    D --> E[Server validates the source]
+    E --> Q[Server generates MathML with Temml]
+    Q --> R[Success: store source and MathML]
+    Q --> S[Failure: store source without MathML]
+    R --> F[Reopen content in either editor]
+    S --> F
     F --> G[Reconstruct equation from stored source and key]
-    E --> H[Astro renders a public page]
-    H --> I[KaTeX renders stored source on the server]
-    I --> J[Success: HTML and MathML]
-    I --> K[Failure: source displayed as plain text]
-    J --> L[Visitor receives the page without math-rendering JavaScript]
+    R --> H[Astro renders a public page]
+    S --> H
+    H --> J[MathML from an accepted generator is sanitized and output]
+    H --> K[No MathML or unaccepted generator: source displayed as plain text]
+    J --> L[Visitor receives the page without math JavaScript, CSS or fonts]
     K --> L
 ```
 
-Editor previews and public rendering must accept the same commands and use the same security and input limits. Load KaTeX in the editor when a completed expression needs rendering or an existing equation is opened for editing. Do not add a public script that scans page text for dollar signs or other equation delimiters.
+Editor previews and save-time conversion must accept the same commands and use the same security and input limits. Load Temml in the editor when a completed expression needs rendering or an existing equation is opened for editing. The preview is for the author only; the server never stores MathML sent by an editor. Editors and the revision view display every equation by converting its `latex` with Temml in the browser, including equations that are only being viewed. They never insert stored `mathml` into the page, so the admin does not depend on the public sanitizer, and an editor always shows what the current source produces. Do not add a public script that scans page text for dollar signs or other equation delimiters.
 
 Render inline equations with isolated left-to-right direction, in both editors and on public pages, so surrounding right-to-left text such as Arabic or Hebrew does not reorder around them.
 
-The admin editor and Core are separate packages, and each needs KaTeX. Both must depend on it through the repository's pnpm catalog, so they publish the same version range and previews match public pages. The shared KaTeX settings and limits must come from one source that both packages can import. Core already depends on the admin package, not the reverse, so that source must be a React-free admin subpath export that Core imports, as it already does for `@emdash-cms/admin/html-block`.
+The admin editor and Core are separate packages, and each needs Temml: the admin for previews, and Core for visual-editor previews and save-time conversion. Both must depend on it through the repository's pnpm catalog, so they publish the same version range and previews match public pages. The shared Temml settings and limits must come from one source that both packages can import. Core already depends on the admin package, not the reverse, so that source must be a React-free admin subpath export that Core imports, as it already does for `@emdash-cms/admin/html-block`.
 
-EmDash already permits plugins and sites to supply rendering components. Math defaults must follow those existing override rules. A theme using a different Portable Text renderer must implement the documented equation objects itself. Replacing the public equation component does not automatically replace the preview inside the visual editor; those are separate implementations.
+EmDash already permits plugins and sites to supply rendering components. Math defaults must follow those existing override rules. A theme using a different Portable Text renderer must implement the documented equation objects itself, typically by calling the exported helper described below, which sanitizes MathML before returning it. Replacing the public equation component does not automatically replace the preview inside the visual editor; those are separate implementations.
 
-A site or plugin component registered for `mathInline` or `mathBlock` replaces EmDash's renderer and receives the raw source. Limits checked when content is saved still apply, but render-time protections do not: the disabled `trust` option, macro and size limits, escaping of failed source, and caching. Overriding the equation component therefore makes the override responsible for safe rendering. Export a render helper from `emdash` that applies EmDash's KaTeX settings, limits and cache, so overrides that only change the surrounding markup call it rather than KaTeX directly, and document the settings an override must keep if it calls KaTeX itself. See [Appendix A.3](#a3-render-helper).
+A site or plugin component registered for `mathInline` or `mathBlock` replaces EmDash's renderer and receives the stored object, including `latex` and `mathml`. Outputting `mathml` read directly from the object skips the sanitizer, so overrides must obtain it through the exported helper. An override that converts `latex` itself, for example with another library, is responsible for its own safety settings and limits. Export a helper from `emdash` that returns an equation's sanitized MathML when its generator is accepted, or its escaped source otherwise, so overrides that only change the surrounding markup do not handle sanitizing or escaping themselves. See [Appendix A.3](#a3-render-helper).
+
+Native MathML looks plainer than typeset mathematics in some browsers. Sites that want better typography can add Temml's stylesheet and a math font, such as `Temml-Local.css` or Latin Modern, in their own theme. Verification must check which expression samples display acceptably without them. EmDash does not add math CSS or fonts to public pages by default.
 
 Use EmDash-owned TipTap nodes to control keys, placement, formatting, and preview loading. The official TipTap Mathematics extension is an alternative, but it would still require the EmDash conversion and compatibility work described here.
 
@@ -299,11 +319,11 @@ Use EmDash-owned TipTap nodes to control keys, placement, formatting, and previe
 
 Equations introduce objects where some content-processing code expects text. Search must decide what to index, revision comparison must show what changed, and import/export must preserve enough information to edit the equation again.
 
-The proposed search behavior is to index the stored source rather than generated HTML or hidden MathML. Revision comparison should show changes to that source alongside changes to prose. The exact search matching rules and presentation of source changes remain open decisions.
+The proposed search behavior is to index the stored source rather than the stored MathML. Revision comparison should show changes to that source alongside changes to prose. The exact search matching rules and presentation of source changes remain open decisions.
 
 Revision comparison currently treats a paragraph as text only when every child is a span, so a paragraph containing an inline equation is shown as a generic block without its words, and a display equation is shown without its source. Equation support must extend the comparison (`packages/admin/src/lib/revision-diff/normalize.ts`) to show surrounding prose and equation source.
 
-Exports must include each equation's type, key, and source. Imports must preserve them under the same validation rules as other writes. Dollar signs remain unchanged. Existing text containing `\(...\)` or `\[...\]` is also not automatically migrated to equation objects; delimiter recognition is an authoring action, not a render-time scan.
+Exports must include each equation's type, key, source and MathML. Imports must preserve the type, key and source under the same validation rules as other writes, and regenerate MathML rather than trusting the imported value. Dollar signs remain unchanged. Existing text containing `\(...\)` or `\[...\]` is also not automatically migrated to equation objects; delimiter recognition is an authoring action, not a render-time scan.
 
 ## Compatibility and migration
 
@@ -323,37 +343,39 @@ Co-editing, which sites can turn on in the admin editor, loads and saves rich te
 
 The same loss happens outside the editors, in current code. The CLI (`emdash content get`) and the API client (`EmDashClient`) return rich-text fields as Markdown by default, and MCP read tools do so when called with `markdown: true`. The conversion in `packages/core/src/client/portable-text.ts` skips every paragraph child that is not a text span, so `The result is \(x^n\).` becomes `The result is .`. Writing that Markdown back converts it to Portable Text and replaces the whole field, which deletes the equation without a warning. Display equations are not affected: unrecognized top-level blocks are written as `<!--ec:block {...} -->` comments and restored on write.
 
-The preservation release also changes this conversion. Write each unrecognized paragraph child as an inline comment in the same form as the existing block comment, for example `<!--ec:inline {"_type":"mathInline","_key":"eq1","latex":"x^n"}-->`, and restore it on write. This keeps the object's type, key and fields, works for any inline object, and cannot be confused with literal `\(...\)` text. The block comment is recognized only on its own line, so the inline comment needs new parsing within paragraph text. As a further safeguard, reject a Markdown write that would remove inline objects present in the stored field. The format is in [Appendix A.4](#a4-markdown-inline-comment).
+The preservation release also changes this conversion. Write each unrecognized paragraph child as an inline comment in the same form as the existing block comment, for example `<!--ec:inline {"_type":"mathInline","_key":"eq1","latex":"x^n"}-->`, and restore it on write. This keeps the object's type, key and fields, works for any inline object, and cannot be confused with literal `\(...\)` text. The block comment is recognized only on its own line, so the inline comment needs new parsing within paragraph text. As a further safeguard, reject a Markdown write that would remove inline objects present in the stored field. A `mathml` value in the comment has no effect on write, because the server regenerates it. The format is in [Appendix A.4](#a4-markdown-inline-comment).
 
 Writing `\(...\)` itself in Markdown is not used for this conversion. The converter does not escape text, so existing literal `\(x\)` text would become an equation after a round trip, which contradicts the rule against converting existing delimiter text. Standard Markdown also reads `\(` as an escaped parenthesis. Accepting `\(...\)` on write as a shortcut for creating equations would need its own escaping rules.
 
 Clients older than the preservation release can still drop equations, and revision history does not always keep a copy. Visual editor saves set `skipRevision: true`. Such a save replaces the previous draft revision when that revision is also an autosave and is not the live revision. If an equation was added in an autosaved draft of a published entry, a visual editor save that drops it removes the only stored copy. An equation in the published version survives in the live revision. Whether this remaining risk needs server-side protection is a separate decision. If it does, prefer a declaration that a client supports equations, which the server checks before accepting a save to content that contains them. Such a rejection must leave stored content intact and tell the author or API caller how to proceed.
 
+Stored MathML reflects the Temml version that generated it, recorded in `mathmlGenerator`. Valid markup is not necessarily safe markup: if a Temml release fixes an escaping or security bug, MathML produced by the affected versions stays in stored content until it is regenerated. Each EmDash release therefore lists the generators whose output it accepts. A release that fixes such a bug removes the affected generators from that list, so their equations display escaped source, and runs a bounded maintenance task that regenerates MathML from `latex`. Upgrades without a security fix keep older generators on the list, and equations update when they are next saved.
+
 Do not detect deletions by comparing equation keys before and after a save. No existing save path compares content this way, the frontend visual editor currently replaces every block key when it saves, and a missing key cannot show whether the author deleted the equation deliberately.
 
 Upgrade testing must include older browser tabs, API clients, command-line tools, plugins, imports, and deployments running multiple application versions. Existing content without equations must retain its behavior.
 
-Returning to an older release creates the same preservation risk. Disabling equation creation must leave existing equations readable and renderable. A rollback plan must explain how operators retain that support or restore compatible software; removing an insertion button is insufficient. Do not automatically replace equation objects with plain text during rollback.
+Returning to an older release creates the same preservation risk. Disabling equation creation must leave existing equations readable and renderable; stored MathML lets public pages keep displaying them without Temml. A rollback plan must explain how operators retain that support or restore compatible software; removing an insertion button is insufficient. Do not automatically replace equation objects with plain text during rollback.
 
 ## Security and privacy
 
-Equation source can arrive through an API or import as well as the editor, so it must be treated as untrusted input. Keep existing content permissions and protections against cross-site request forgery, where another site tries to submit changes using an author's session. Rendering requires no third-party service and does not send source outside the site.
+Equation source can arrive through an API or import as well as the editor, so it must be treated as untrusted input. Keep existing content permissions and protections against cross-site request forgery, where another site tries to submit changes using an author's session. Conversion requires no third-party service and does not send source outside the site.
 
-KaTeX supports commands that interact with HTML or external resources. Keep its `trust` option disabled to restrict those commands. If rendering fails, escape HTML special characters such as `<` and `&` in the source before displaying it as text, so the browser cannot interpret the source as markup or scripts. Never treat source or exception messages as HTML. Only insert generated markup from KaTeX configured with the agreed security settings. If an HTML sanitizer is used, verify that it preserves the MathML and SVG needed for equations. See [KaTeX security guidance](https://katex.org/docs/security).
+Public pages output stored MathML as markup, so it must be safe. Only the server generates `mathml`, using Temml with the agreed security settings. Every storage layer described under [Convert and render stored equations](#convert-and-render-stored-equations) regenerates it from `latex` and discards any supplied value, including values in a site transfer package from another site. Temml supports commands that interact with HTML or external resources. Keep its `trust` option disabled to restrict those commands. Set its `throwOnError` option to `true`, so a failed conversion is detected and the equation is stored without MathML, instead of storing Temml's error output. When no MathML is stored, escape HTML special characters such as `<` and `&` in the source before displaying it as text, so the browser cannot interpret the source as markup or scripts. Never treat source or exception messages as HTML. Save-time conversion alone does not make stored MathML trustworthy, because content can reach the database without it: equation objects written through the API before the equation release, writes handled by servers running the preservation release during an upgrade, rollback or gradual deployment, and direct database edits. Public rendering therefore treats stored MathML as untrusted and passes it through a strict allowlist sanitizer before output. The sanitizer parses the markup rather than matching patterns. It keeps only a single `<math>` root, MathML elements and attributes that Temml's output for the agreed expression samples requires, and text. It removes everything else, including any non-MathML element, event-handler attribute, `href`, `src` and `style` attribute. Elements that could leave the MathML context, such as a closing `</math>` followed by HTML, are removed with their content. Sanitizing needs no secret and no database query, so it adds no query to logged-out requests on any installation. Its cost is CPU per equation, which a bounded in-memory cache per isolate, keyed by the stored string, can reduce. A signature computed with a server secret was considered instead. It was rejected because EmDash stores its secrets in the database unless an operator sets an environment variable, and anonymous page requests do not load a secret today. Checking a signature on those pages would add a database query on each cold start.
 
 An expression can also consume excessive CPU or produce an extremely large layout. A **macro** is a command that expands into other notation; repeated expansion can make short input expensive to process. Bound macro expansion and rendered dimensions, and do not let definitions changed by one equation affect another. Also set source-length, nesting, rendering-work, and total-document limits: a macro limit alone does not bound all rendering cost. Numeric limits and their enforcement still need to be specified.
 
-Apply these limits to saves from every supported client and to rendering stored or imported content. Log error categories and content locations rather than full authored source by default, so diagnostics do not unnecessarily expose private content.
+Apply these limits to saves from every supported client, to imports, and to editor previews. Log error categories and content locations rather than full authored source by default, so diagnostics do not unnecessarily expose private content.
 
 ## Performance
 
-The visitor should not download KaTeX JavaScript, and rendering an equation should not require an additional database query: its source is already in the fetched content. Server CPU, generated HTML, CSS, fonts, and editor previews still add costs.
+The visitor downloads no math JavaScript, CSS or fonts, and displaying an equation requires no additional database query or math rendering: its MathML is already in the fetched content. Sanitizing the stored MathML costs CPU per equation, reduced by an in-memory cache. The costs move to saving, to stored content size, and to editor previews.
 
-Serve CSS and fonts from the site using the same KaTeX version as the renderer. Avoid preloading every font. Check production pages both with and without equations: importing CSS from a globally registered component can cause that CSS to load even on pages without math. Likewise, verify that preview code loaded on demand is not also bundled into the editor's initial download.
+Verify that preview code loaded on demand is not also bundled into the editor's initial download, and that Temml is not bundled into code that public pages load. Load Temml on the server only in the write paths that need it, so it does not add to the startup cost of public page requests.
 
-Measure the actual EmDash production build rather than treating a library's published package size as the site's download cost. EmDash supports Node.js and Cloudflare Workers as server environments. In both, measure pages with zero, one, and many equations, plus oversized or deliberately expensive input. Record additional editor JavaScript, public CSS and fonts, generated markup, Worker startup time, and rendering CPU and latency.
+Measure the actual EmDash production build rather than treating a library's published package size as the site's download cost. EmDash supports Node.js and Cloudflare Workers as server environments. In both, measure pages with zero, one, and many equations, plus oversized or deliberately expensive input. Record additional editor JavaScript, stored MathML size, Worker startup time, and conversion CPU and latency on save.
 
-Public pages render on every request unless a site has configured Astro's route cache, which is off by default. EmDash's object cache stores query results, not rendered output. Without a further plan, every visit to a page re-renders each of its equations, and a page with many or expensive equations could exceed the CPU limit of a Worker request. How to avoid repeated rendering remains an open decision. One candidate is a bounded in-memory cache per isolate, keyed by KaTeX version, options, display mode and source, which adds no database or KV round trip. Recommending the route cache for sites with a lot of math would reduce the cost further but cannot be relied on. Storing rendered HTML with the content or in KV is not proposed: stored HTML becomes stale when KaTeX is upgraded and must never be accepted from clients, and a KV read adds a round trip to logged-out page requests. A per-page limit on the number of equations or the total source size would also bound the CPU a single page can use.
+Converting at save time means a page with many equations costs no more CPU per visit than any other page of the same size. A save that contains many or expensive equations does the conversion work instead, so the input limits must keep a single save within the CPU limit of a Worker request. MathML is larger than its source, which increases stored content and page size; a per-field limit on the number of equations or total source size bounds both.
 
 The maximum input sizes and acceptable performance costs remain open. Set numeric budgets using a representative set of expressions and enforce those budgets before enabling equation creation.
 
@@ -363,9 +385,9 @@ Failures should preserve the source and explain the action available to the auth
 
 | Failure                                                                                                                | Required behavior                                                                                                                                |
 | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Malformed or unsupported stored source                                                                                 | Display escaped source for that equation and continue rendering the page. Let the author reopen it for correction.                               |
+| Malformed or unsupported source, no stored MathML, or an unaccepted generator                                          | Store the source without MathML. Display escaped source for that equation and continue rendering the page. Let the author reopen it for correction. |
 | Preview code or styles cannot load                                                                                     | Keep the source input and existing equation; offer retry or cancel.                                                                              |
-| Public CSS or fonts cannot load                                                                                        | Provide diagnostics that let a site maintainer identify and restore the missing assets. Generated HTML alone does not ensure readable equations. |
+| Conversion fails or exceeds limits during a save                                                                       | Save the rest of the content and store the equation without MathML. Report which equation failed to the author or API caller.                    |
 | Content save fails                                                                                                     | Retain the local edit and follow existing permission, conflict, and retry handling. Do not mark it as saved.                                     |
 | A save is rejected because its client cannot preserve equations (only if a server-side compatibility check is adopted) | Keep server content unchanged. Retrying must not bypass the compatibility check.                                                                 |
 
@@ -382,13 +404,14 @@ The implementation needs tests of complete author actions as well as converters.
 | Delimiter recognition    | Verify inline and display pairs, unfinished and mismatched pairs, invalid source, unsupported placement, and the chosen paste and literal-marker rules. Confirm that prices, `$...$`, `$$...$$`, code, and existing saved delimiter text remain unchanged. Type expressions that existing input rules would rewrite, such as `\(x^2\)`, `\(f(c)\)`, `\(f'(x)\)`, `\(a * b * c\)`, `\("x"\)` and `\(a -- b\)`, including with IME input, and confirm the stored source matches what was typed. |
 | Existing editor features | Exercise every applicable row of the compatibility table. Test selections containing an equation alone, prose and equations together, or the whole document; also test a text cursor beside an equation. Check active formatting during insertion, shortcuts, paste, plugin changes, saved JSON, and visible styling.                                                                                                                                                                         |
 | Placement                | Test supported paragraphs, headings, lists, and quotes. Reject unsupported moves or insertions without changing the original content; preserve already stored unsupported tables.                                                                                                                                                                                                                                                                                                             |
-| Public rendering         | Production Astro builds for Node.js and Cloudflare render the agreed expression samples in initial page HTML, without browser math-rendering JavaScript.                                                                                                                                                                                                                                                                                                                                      |
+| Public rendering         | Production Astro builds for Node.js and Cloudflare output the stored MathML for the agreed expression samples in initial page HTML, without math-rendering JavaScript, CSS or fonts. Check how the samples display in current Chrome, Firefox and Safari.                                                                                                                                                                                                                                      |
+| Stored MathML            | Every storage path (content API from both editors, CLI and MCP; co-editing; seeds; plugin content writes; draft revisions; site transfer import) regenerates `mathml` from `latex` and discards a supplied value, including one set by a `content:beforeSave` hook. Source that cannot be converted is stored without `mathml`. An equation object with planted `mathml`, such as `</math><img src=x onerror=…>`, written through the API before the upgrade or by a preservation-release server, outputs no element or attribute outside the allowlist after the upgrade, both on public pages and in draft previews. Test the sanitizer against known MathML and HTML parsing tricks. Editors and the revision view never insert stored `mathml`. Removing a generator from the accepted list makes its equations display source until regenerated.                                                                                                                                                                                                                                                                                             |
 | Markdown round trip      | Read an entry with inline and display equations through the CLI, the API client, and MCP with `markdown: true`. Write the Markdown back unchanged and after editing nearby text, and confirm each equation's type, key and source survive. Confirm that existing literal `\(...\)` text stays text, and that a Markdown write removing an inline object is rejected.                                                                                                                          |
 | Upgrades and rollback    | Older editor tabs, tools, imports, and mixed-version deployments cannot silently remove equations. Verify the documented procedure for disabling creation or returning to an earlier release.                                                                                                                                                                                                                                                                                                 |
 | Co-editing               | With co-editing turned on, equations survive a session with several editors and are saved unchanged. After an upgrade, a client rejoining a room from the previous build gets the stored equations back, and no equation is lost when the room drops its old state.                                                                                                                                                                                                      |
 | Security and limits      | Test malformed source, unsafe commands and URLs, oversized layouts, repeated or nested macros, and large documents against the chosen limits.                                                                                                                                                                                                                                                                                                                                                 |
 | Accessibility (TBD)      | Determine the accessibility approach and test requirements, including keyboard editing, screen readers, focus return, error announcements, translated controls, right-to-left text, and equations wider than a mobile screen.                                                                                                                                                                                                                                                                 |
-| Performance              | Verify no added public database queries or rendering JavaScript, and measure assets, startup, and rendering against the chosen budgets.                                                                                                                                                                                                                                                                                                                                                       |
+| Performance              | Verify no added public database queries, math JavaScript, CSS or fonts, and measure editor assets, stored size, startup, and save-time conversion against the chosen budgets.                                                                                                                                                                                                                                                                                                                                                       |
 | Other content features   | Verify search, revision comparison, import/export, and site rendering overrides against their specified equation behavior.                                                                                                                                                                                                                                                                                                                                                                    |
 
 The expression samples, numeric budgets, and supported browser/screen-reader test combinations still need to be selected. This table states validation requirements, not completed results.
@@ -399,8 +422,8 @@ Implementation spans `packages/admin` for the admin editor and its conversions, 
 
 1. Resolve the invalid-source policy, whether older clients need server-side save protection, and numeric resource limits.
 2. Release converter changes in both editors and in Core that preserve unrecognized paragraph children, including the shared admin converter (`packages/admin/src/portable-text/convert.ts`), before any release that can create equations. Include the Markdown conversion used by the CLI, the API client and MCP (`packages/core/src/client/portable-text.ts`).
-3. Build a prototype that inserts and edits inline and display equations in both editors, preserves them through the converters, and renders them on the server.
-4. Implement validation, and any agreed save protection, before enabling creation of equation objects. Add the renderer and asset delivery, editor controls, and the agreed search, revision, import, and export behavior.
+3. Build a prototype that inserts and edits inline and display equations in both editors, preserves them through the converters, generates MathML on save, and outputs it on public pages.
+4. Implement validation, and any agreed save protection, before enabling creation of equation objects. Add save-time conversion, the public components, editor controls, and the agreed search, revision, import, and export behavior.
 5. Run the verification checks above. Specify compatible package versions and the upgrade and rollback procedure. Decide whether equation creation requires an administrator to opt in.
 6. Document supported notation, theme integration, limits, and recovery. Include changesets, the repository's release-note files, for affected published packages.
 
@@ -410,8 +433,9 @@ The proposal separates the rendering library from the editor controls because ne
 
 | Alternative                                      | Benefit                                                                                        | Trade-off for this feature                                                                                                                                                                  |
 | ------------------------------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Official TipTap Mathematics extension with KaTeX | Reuses equation commands and previews.                                                         | Still needs EmDash's converters and formatting rules, plus compatible TipTap and KaTeX versions. Prefer it over custom nodes if it reduces maintenance while satisfying those requirements. |
-| Temml                                            | Generates MathML for browser-native mathematical layout, with potentially smaller asset costs. | Browser and font differences need validation before choosing it as the default renderer.                                                                                                    |
+| Official TipTap Mathematics extension with KaTeX | Reuses equation commands and previews.                                                         | Still needs EmDash's converters and formatting rules, and uses KaTeX rather than Temml for previews. Prefer it over custom nodes only if it reduces maintenance while satisfying those requirements and matching save-time output. |
+| KaTeX rendering on each request                  | Polished typography with KaTeX's fonts.                                                        | A large dependency that runs on every page request, and its HTML output needs KaTeX's CSS and fonts to be readable. Needs a cache to bound Worker CPU.                                    |
+| Editor-generated MathML stored as sent           | Matches the WordPress Math block, which stores MathML from the editor.                         | MathML from a client is untrusted markup on public pages. The server regenerates it instead.                                                                                                |
 | MathLive                                         | Provides visual equation entry and a mathematical keyboard.                                    | Adds another editing system beyond the proposed source input and preview.                                                                                                                   |
 | MathJax server-side rendering                    | Offers broader rendering options, including SVG output.                                        | Adds setup and dependencies for capabilities this expression-only proposal does not currently require.                                                                                      |
 | Markdown math plugins                            | Parse familiar math notation in Markdown.                                                      | EmDash stores rich text as Portable Text; parsing Markdown does not make its editors preserve equation objects.                                                                             |
@@ -419,7 +443,7 @@ The proposal separates the rendering library from the editor controls because ne
 
 ## Drawbacks
 
-EmDash must maintain equation editing and conversion behavior. KaTeX supports only a subset of LaTeX mathematics, and source input assumes authors know enough notation to use it. Equations add markup, fonts, preview code, and server work. Search, revisions, and content-transfer tools need to understand the new objects. Once content contains equations, older software cannot safely edit it without a compatibility strategy.
+EmDash must maintain equation editing and conversion behavior. Temml supports only a subset of LaTeX mathematics, and source input assumes authors know enough notation to use it. Native MathML looks plainer than typeset mathematics unless a site adds a math font. Equations add stored markup, preview code, and conversion work on save. Stored MathML reflects the Temml version that generated it until the content is saved again. Search, revisions, and content-transfer tools need to understand the new objects. Once content contains equations, older software cannot safely edit it without a compatibility strategy.
 
 ## Open questions
 
@@ -435,7 +459,7 @@ The following decisions remain unresolved; the suggested behavior above does not
 
 7. **Accessibility (TBD):** How should authors insert and edit equations using only a keyboard? How should screen readers present equations and editing errors? Which translated controls, browser/screen-reader combinations, and right-to-left layouts need support and testing?
 
-8. **Rendering cost and caching:** How should public pages avoid re-rendering equations on every request, particularly on Cloudflare Workers? Is a bounded in-memory cache per isolate sufficient, and should there be a per-page limit on equations or total source size?
+8. **Stored MathML:** Which MathML elements and attributes does the allowlist keep, which parser runs on both Node.js and Workers, and what does sanitizing cost per equation? How does the regeneration task run in bounded batches on large sites? What per-field limit on equations or total source size keeps saves within Worker CPU limits?
 
 ## Appendix A: Interfaces
 
@@ -445,17 +469,23 @@ Proposed names and signatures. Export paths are left to implementation.
 
 ```ts
 export interface PortableTextMathInline {
-	_type: "mathInline";
-	_key: string;
-	latex: string;
-	[field: string]: unknown;
+  _type: "mathInline";
+  _key: string;
+  latex: string;
+  /** Generated by the server from `latex` on save; absent when conversion failed. */
+  mathml?: string;
+  /** Temml version and settings that produced `mathml`. */
+  mathmlGenerator?: string;
+  [field: string]: unknown;
 }
 
 export interface PortableTextMathBlock {
-	_type: "mathBlock";
-	_key: string;
-	latex: string;
-	[field: string]: unknown;
+  _type: "mathBlock";
+  _key: string;
+  latex: string;
+  mathml?: string;
+  mathmlGenerator?: string;
+  [field: string]: unknown;
 }
 ```
 
@@ -465,27 +495,26 @@ export interface PortableTextMathBlock {
 
 ```ts
 export type PortableTextInlineChild =
-	| PortableTextSpan
-	| PortableTextMathInline
-	| { _type: string; _key: string; [key: string]: unknown };
+  | PortableTextSpan
+  | PortableTextMathInline
+  | { _type: string; _key: string; [key: string]: unknown };
 
 export function isPortableTextSpan(child: unknown): child is PortableTextSpan;
 ```
 
 ### A.3 Render helper
 
-Applies EmDash's KaTeX settings, including the disabled `trust` option, the limits and the cache. Failures return escaped source instead of throwing, so an override cannot forget to escape them.
+Returns an equation's stored MathML, passed through the MathML allowlist sanitizer, when its generator is accepted, or its escaped source otherwise, so an override cannot forget to sanitize or escape it. It runs no math library.
 
 ```ts
-export interface RenderMathOptions {
-	displayMode: boolean;
-}
+export type StoredMathResult = { ok: true; mathml: string } | { ok: false; escapedSource: string };
 
-export type RenderMathResult =
-	{ ok: true; html: string } | { ok: false; escapedSource: string; reason: "parse" | "limit" };
-
-export function renderMath(latex: string, options: RenderMathOptions): RenderMathResult;
+export function renderStoredMath(
+  equation: PortableTextMathInline | PortableTextMathBlock,
+): StoredMathResult;
 ```
+
+Core's save path uses an internal conversion function with the shared Temml settings, including the disabled `trust` option and the limits. It is not part of the public API.
 
 ### A.4 Markdown inline comment
 
