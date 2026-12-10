@@ -1,7 +1,7 @@
 ---
 title: A simpler menu editor and Menus list
 type: feature-plan
-status: proposed
+status: accepted
 authors:
   - Noah Pham (@khoinguyenpham04)
 discussion: null
