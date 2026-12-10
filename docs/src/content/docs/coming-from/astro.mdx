@@ -3,7 +3,7 @@ title: EmDash for Astro Developers
 description: Add database-backed, editor-managed content to a server-rendered Astro site.
 ---
 
-import { Aside, Card, CardGrid } from "@astrojs/starlight/components";
+import { Aside, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 EmDash adds an admin application, database-backed collections, media, menus, taxonomies, settings, revisions, and previews to an Astro site. Pages and components remain ordinary Astro files.
 
@@ -108,7 +108,7 @@ const { entries: posts, error, cacheHint } = await getEmDashCollection("posts", 
   limit: 10,
 });
 
-if (error) return new Response("Could not load posts", { status: 500 });
+if (error) throw error;
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 ---
 
@@ -134,7 +134,7 @@ const slug = decodeSlug(Astro.params.slug);
 if (!slug) return Astro.rewrite("/404");
 
 const { entry: post, error, cacheHint } = await getEmDashEntry("posts", slug);
-if (error) return new Response("Could not load the post", { status: 500 });
+if (error) throw error;
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 if (!post) return Astro.rewrite("/404");
 ---
@@ -186,10 +186,14 @@ Read [Choosing a plugin format](/plugins/creating-plugins/choosing-a-format/) be
 ## Next steps
 
 <CardGrid>
-  <Card title="Query content" icon="document" href="/guides/querying-content/">
-    Use filters, pagination, locales, and cache hints.
-  </Card>
-  <Card title="Create a theme" icon="puzzle" href="/themes/creating-themes/">
-    Package an Astro site and its seed file as a reusable template.
-  </Card>
+  <LinkCard
+    title="Query content"
+    href="/guides/querying-content/"
+    description="Use filters, pagination, locales, and cache hints."
+  />
+  <LinkCard
+    title="Create a theme"
+    href="/themes/creating-themes/"
+    description="Package an Astro site and its seed file as a reusable template."
+  />
 </CardGrid>

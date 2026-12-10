@@ -22,19 +22,25 @@ declare module "virtual:emdash/config" {
 		authProviders?: AuthProviderDescriptor[];
 		i18n?: I18nConfig | null;
 		toolbar?: "server" | "client" | false;
+		notFoundLog?: boolean;
 		/** Whether an object-cache adapter was configured at build time. */
 		objectCacheEnabled?: boolean;
 		updateCheck?: boolean | { minimumReleaseAge?: string | number };
 		/** Public origin from astro.config.mjs, origin-normalized at startup. */
 		siteUrl?: string;
+		maxUploadSize?: number;
 		astroCspEnabled?: boolean;
 		/** `name` of the Astro route cache provider, e.g. `"memory"` for `memoryCache()`. */
 		routeCacheProvider?: string;
 		trailingSlash?: "always" | "never" | "ignore";
 		robotsTxtOverridden?: boolean;
 		sessionCookieName?: string;
+		/** Set when EmDash renamed the session cookie to `__Host-astro-session`. */
+		sessionCookieCarryOver?: import("./auth/auth-cookie.js").SessionCookieCarryOver;
 		/** `routePattern` of the image endpoint EmDash installed; absent when it installed none. */
 		imageEndpointRoute?: string;
+		/** `routePattern` of Astro's image endpoint, whichever endpoint serves it. */
+		imageRoute?: string;
 	}
 
 	const config: VirtualConfig;
@@ -209,12 +215,36 @@ declare module "virtual:emdash/env" {
 
 declare module "virtual:emdash/build" {
 	/**
+	 * `true` only when the Astro command is `astro dev`; always `false` in
+	 * `astro build` output.
+	 * Dev-only endpoints gate on this in addition to `import.meta.env.DEV`,
+	 * which follows the build process's `NODE_ENV` and so stays `true` in a
+	 * build made with `NODE_ENV` set to anything but `production`.
+	 */
+	export const devServer: boolean;
+}
+
+declare module "virtual:emdash/build-time" {
+	/**
 	 * Epoch milliseconds at which this build's virtual modules were generated.
-	 * Folded into the route cache validator so a code-only deploy — which
-	 * renames `/_astro/*` without touching content — still invalidates HTML a
-	 * browser cached from an earlier deployment.
+	 * Folded into the cache validator for on-demand routes that already have a
+	 * content validator, so a forward code-only deploy that renames `/_astro/*`
+	 * stops answering conditional requests with 304 for stale cached HTML.
 	 */
 	export const buildTime: number;
+}
+
+declare module "virtual:emdash/stock-image-endpoint" {
+	import type { APIRoute } from "astro";
+	/**
+	 * The image endpoint EmDash's Node wrapper (`emdash/internal/image-endpoint`)
+	 * replaced: `astro/assets/endpoint/node` under @astrojs/node, Astro's
+	 * default when the adapter configures none. The wrapper delegates every
+	 * non-EmDash image to it.
+	 */
+	export const GET: APIRoute;
+	/** Whether `GET` reads a relative `href` from disk rather than over HTTP. */
+	export const localImagesFromDisk: boolean;
 }
 
 declare module "virtual:emdash/scheduler" {

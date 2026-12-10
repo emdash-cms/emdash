@@ -9,6 +9,8 @@ import { GET as schemaGET } from "../../../src/astro/routes/api/schema/index.js"
 import { customHeadersInterceptor } from "../../../src/client/cf-access.js";
 import { EmDashClient, EmDashApiError } from "../../../src/client/index.js";
 import type { Interceptor } from "../../../src/client/transport.js";
+import { BlockTypeRegistry } from "../../../src/schema/block-type-registry.js";
+import { SchemaRegistry } from "../../../src/schema/registry.js";
 import { setupTestDatabaseWithCollections, teardownTestDatabase } from "../../utils/test-db.js";
 
 // Regex patterns for route matching
@@ -827,6 +829,54 @@ describe("EmDashClient", () => {
 				expect(body).toContain("byline?: BylineSummary | null;");
 				expect(body).toContain("bylines?: ContentBylineCredit[];");
 				expect(body).toContain("terms?: Record<string, TaxonomyTerm[]>;");
+			} finally {
+				await teardownTestDatabase(db);
+			}
+		});
+
+		it("schema TypeScript export types a blocks field as the union of its retained block versions", async () => {
+			const db = await setupTestDatabaseWithCollections();
+
+			try {
+				const blocks = new BlockTypeRegistry(db);
+				const hero = await blocks.createBlockType({
+					slug: "hero",
+					label: "Hero",
+					fields: [{ slug: "heading", label: "Heading", type: "string", required: true }],
+				});
+				await blocks.updateBlockType("hero", {
+					expectedFingerprint: hero.versions[0]!.fingerprint,
+					breaking: true,
+					fields: [
+						{ slug: "heading", label: "Heading", type: "string", required: true },
+						{ slug: "body", label: "Body", type: "portableText", required: true },
+					],
+				});
+				await new SchemaRegistry(db).createField("page", {
+					slug: "layout",
+					label: "Layout",
+					type: "blocks",
+					validation: { allowedTypes: ["hero"] },
+				});
+
+				const response = await schemaGET({
+					request: new Request("http://localhost:4321/_emdash/api/schema?format=typescript"),
+					locals: {
+						emdash: { db },
+						user: { id: "user_1", role: Role.EDITOR },
+					},
+				} as never);
+
+				expect(response.status).toBe(200);
+				const body = await response.text();
+				expect(body).toContain("  layout?: PageLayoutBlock[];");
+				expect(body).toContain("export type PageLayoutBlock = PageLayoutHeroBlock;");
+				expect(body).toContain(
+					"export type PageLayoutHeroBlock = PageLayoutHeroV1Block | PageLayoutHeroV2Block;",
+				);
+				expect(body).toContain('  _type: "hero";');
+				expect(body).toContain('  "body": PortableTextBlock[];');
+				expect(body).not.toContain("unknown[]");
 			} finally {
 				await teardownTestDatabase(db);
 			}
@@ -2106,6 +2156,54 @@ describe("EmDashClient", () => {
 			expect(Array.isArray(result)).toBe(true);
 			expect(result.length).toBe(1);
 			expect(result[0]!.name).toBe("primary");
+		});
+	});
+
+	describe("request paths", () => {
+		function capturingClient(): { client: EmDashClient; urls: string[] } {
+			const urls: string[] = [];
+			const client = new EmDashClient({
+				baseUrl: "http://localhost:4321/",
+				token: "test",
+				interceptors: [
+					async (req) => {
+						urls.push(req.url);
+						return jsonResponse({ item: { id: "x", data: {} } });
+					},
+				],
+			});
+			return { client, urls };
+		}
+
+		const BASE = "http://localhost:4321/_emdash/api/content/posts/";
+
+		it.each([
+			["abc123", "abc123"],
+			["c++", "c++"],
+			["a:b", "a:b"],
+			["user@host", "user@host"],
+			["a/b", "a%2Fb"],
+			["a?b#c", "a%3Fb%23c"],
+			["100%", "100%25"],
+			["über", "%C3%BCber"],
+		])("sends id %j as the segment %j", async (id, segment) => {
+			const { client, urls } = capturingClient();
+			await client.get("posts", id, { raw: true });
+			await client.get("posts", id, { raw: true, locale: "fr" });
+			await client.publish("posts", id);
+			expect(urls).toEqual([
+				`${BASE}${segment}`,
+				`${BASE}${segment}?locale=fr`,
+				`${BASE}${segment}/publish`,
+			]);
+		});
+
+		it("sends each part of a package path as its own segment", async () => {
+			const { client, urls } = capturingClient();
+			await client.transferExportFile("op 1", "records/c++/000000.ndjson");
+			expect(urls).toEqual([
+				"http://localhost:4321/_emdash/api/admin/transfer/exports/op%201/files/records/c++/000000.ndjson",
+			]);
 		});
 	});
 

@@ -33,6 +33,7 @@ export const GET: APIRoute = async ({ params, url, locals }) => {
 	const parsedLimit = limitParam ? parseInt(limitParam, 10) : undefined;
 	const result = await emdash.handleRevisionList(collection, id, {
 		limit: parsedLimit ? Math.max(1, Math.min(parsedLimit, 100)) : undefined,
+		locale: url.searchParams.get("locale") || undefined,
 	});
 
 	return unwrapResult(result);

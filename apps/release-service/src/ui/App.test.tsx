@@ -477,6 +477,76 @@ describe("release-service web surfaces", () => {
 		).toBe(true);
 	});
 
+	it("disables every package of a repository across workload pages", async () => {
+		document.cookie = `__Host-emdash_publisher_csrf=${"C".repeat(43)}; Path=/; Secure`;
+		const disabled: string[] = [];
+		const workload = (packageSlug: string) => ({
+			packageSlug,
+			repository: "example/gallery",
+			repositoryId: "123",
+			repositoryOwnerId: "456",
+			workflowRef: "example/gallery/.github/workflows/release.yml@refs/heads/main",
+			allowedRefs: ["refs/heads/main"],
+			allowedEnvironments: [],
+			repositoryConnection: true,
+			active: !disabled.includes(packageSlug),
+			stateVersion: disabled.includes(packageSlug) ? 2 : 1,
+			authorizedBy: PUBLISHER_DID,
+			createdAt: 1_799_999_000_000,
+			updatedAt: 1_799_999_000_000,
+		});
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+				const request = new Request(input instanceof Request ? input.url : input.toString(), init);
+				const url = new URL(request.url);
+				if (url.pathname === "/v1/publisher") {
+					return success({
+						publisher: {
+							did: PUBLISHER_DID,
+							handle: "publisher.example.com",
+							delegation: {
+								releaseNsid: "com.emdashcms.experimental.package.release",
+								scope:
+									"atproto repo:com.emdashcms.experimental.package.release?action=create blob:application/gzip blob:image/*",
+								issuer: "https://authorization.example.com",
+								pdsUrl: "https://pds.example.com",
+								expiresAt: null,
+								refreshBefore: null,
+								status: "active",
+								stateVersion: 1,
+							},
+						},
+					});
+				}
+				if (url.pathname === "/v1/publisher/workloads") {
+					return url.searchParams.get("cursor") === "page-2"
+						? success({ items: [workload("lightbox")] })
+						: success({ items: [workload("gallery")], nextCursor: "page-2" });
+				}
+				if (request.method === "DELETE" && url.pathname.startsWith("/v1/publisher/workloads/")) {
+					const packageSlug = url.pathname.split("/").at(-1) ?? "";
+					disabled.push(packageSlug);
+					return success({ policy: workload(packageSlug), replayed: false });
+				}
+				if (
+					url.pathname === "/v1/publisher/workflow-connections" ||
+					url.pathname === "/v1/publisher/intents" ||
+					url.pathname === "/v1/publisher/audit" ||
+					url.pathname === "/v1/approver/credentials"
+				) {
+					return success({ items: [] });
+				}
+				throw new Error(`Unexpected request: ${request.method} ${url.pathname}`);
+			}),
+		);
+		renderApp("/publisher");
+
+		fireEvent.click(await screen.findByRole("button", { name: "Disable repository" }));
+		await screen.findByText("Disabled");
+		expect(disabled.toSorted()).toEqual(["gallery", "lightbox"]);
+	});
+
 	it("focuses and polls a requested workflow until it is no longer pending", async () => {
 		vi.useFakeTimers();
 		const connectionId = "01JABCDEFGHJKMNPQRSTVWXYZ1";

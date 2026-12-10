@@ -5,16 +5,13 @@
  * Auth middleware handles authentication; these handle authorization.
  */
 
-import type { Permission, RoleLevel } from "@emdash-cms/auth";
-import { hasPermission, canActOnOwn, hasScope } from "@emdash-cms/auth";
+import type { Actor, Permission, PermissionResource } from "@emdash-cms/auth";
+import { hasPermission, canActOnOwn, hasScope, Permissions } from "@emdash-cms/auth";
 
 import { isRecord } from "../plugin-utils.js";
 import { apiError } from "./error.js";
 
-interface UserLike {
-	id: string;
-	role: RoleLevel;
-}
+type UserLike = Actor;
 
 /**
  * A content item as a caller without `content:read_drafts` may see it: the
@@ -71,11 +68,12 @@ export function canReadUserEmails(
 export function requirePerm(
 	user: UserLike | null | undefined,
 	permission: Permission,
+	resource?: PermissionResource,
 ): Response | null {
 	if (!user) {
 		return apiError("UNAUTHORIZED", "Authentication required", 401);
 	}
-	if (!hasPermission(user, permission)) {
+	if (!hasPermission(user, permission, resource)) {
 		return apiError("FORBIDDEN", "Insufficient permissions", 403);
 	}
 	return null;
@@ -96,11 +94,12 @@ export function requireOwnerPerm(
 	ownerId: string,
 	ownPermission: Permission,
 	anyPermission: Permission,
+	resource?: PermissionResource,
 ): Response | null {
 	if (!user) {
 		return apiError("UNAUTHORIZED", "Authentication required", 401);
 	}
-	if (!canActOnOwn(user, ownerId, ownPermission, anyPermission)) {
+	if (!canActOnOwn(user, ownerId, ownPermission, anyPermission, resource)) {
 		return apiError("FORBIDDEN", "Insufficient permissions", 403);
 	}
 	return null;
@@ -118,11 +117,14 @@ export function requireOwnerPerm(
 export function entryEditAccess(
 	user: UserLike | null | undefined,
 	entry: { authorId: string; status: unknown },
+	resource?: PermissionResource,
 ): "full" | "draft" | null {
-	if (canActOnOwn(user, entry.authorId, "content:edit_own", "content:edit_any")) return "full";
+	if (canActOnOwn(user, entry.authorId, "content:edit_own", "content:edit_any", resource)) {
+		return "full";
+	}
 	if (
 		entry.status === "draft" &&
-		canActOnOwn(user, entry.authorId, "content:edit_own_drafts", "content:edit_any")
+		canActOnOwn(user, entry.authorId, "content:edit_own_drafts", "content:edit_any", resource)
 	) {
 		return "draft";
 	}
@@ -138,11 +140,12 @@ export function entryEditAccess(
 export function requireEntryEditPerm(
 	user: UserLike | null | undefined,
 	entry: { authorId: string; status: unknown },
+	resource?: PermissionResource,
 ): Response | null {
 	if (!user) {
 		return apiError("UNAUTHORIZED", "Authentication required", 401);
 	}
-	if (!entryEditAccess(user, entry)) {
+	if (!entryEditAccess(user, entry, resource)) {
 		return apiError("FORBIDDEN", "Insufficient permissions", 403);
 	}
 	return null;
@@ -155,12 +158,35 @@ export function requireEntryEditPerm(
 export function requireAnyPerm(
 	user: UserLike | null | undefined,
 	permissions: readonly Permission[],
+	resource?: PermissionResource,
 ): Response | null {
 	if (!user) {
 		return apiError("UNAUTHORIZED", "Authentication required", 401);
 	}
-	if (!permissions.some((permission) => hasPermission(user, permission))) {
+	if (!permissions.some((permission) => hasPermission(user, permission, resource))) {
 		return apiError("FORBIDDEN", "Insufficient permissions", 403);
+	}
+	return null;
+}
+
+const EDITORIAL_PERMISSIONS = [
+	"content:read_drafts",
+	"editorial:comment",
+] as const satisfies readonly Permission[];
+
+/** The lowest role that holds every permission editorial threads need. */
+export function editorialMinRole(): number {
+	return Math.max(...EDITORIAL_PERMISSIONS.map((permission) => Permissions[permission]));
+}
+
+/**
+ * Editorial threads discuss unpublished content, so every editorial route needs
+ * `content:read_drafts` as well as `editorial:comment`.
+ */
+export function requireEditorialPerm(user: UserLike | null | undefined): Response | null {
+	for (const permission of EDITORIAL_PERMISSIONS) {
+		const denied = requirePerm(user, permission);
+		if (denied) return denied;
 	}
 	return null;
 }

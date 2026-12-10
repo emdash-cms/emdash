@@ -13,12 +13,12 @@ import { getMediaProvider } from "../media/provider-loader.js";
 import { buildRenderMediaUrl } from "../media/url.js";
 import {
 	canOptimizeImage,
-	toAbsoluteMediaUrl,
 	galleryColumns,
+	mediaOrigin,
+	optimizableMediaUrl,
 	gallerySizes,
 	responsiveWidths,
 } from "../media/responsive.js";
-import { getPublicOrigin } from "../api/public-url.js";
 import { sanitizeGalleryImages } from "../content/converters/gallery.js";
 import { focalPointToObjectPosition } from "../media/focal-point.js";
 import { cssColor } from "../utils/css-value.js";
@@ -138,11 +138,8 @@ const resolvedImages = await Promise.all(
 				id: asset._ref,
 			});
 			if (width && height) {
-				const absoluteSrc = toAbsoluteMediaUrl(
-					src,
-					getPublicOrigin(Astro.url, Astro.locals.emdash?.config),
-				);
-				if (await canOptimizeImage(getImage, { src: absoluteSrc, width, height })) {
+				const absoluteSrc = optimizableMediaUrl(src, mediaOrigin(Astro));
+				if (absoluteSrc && (await canOptimizeImage(getImage, { src: absoluteSrc, width, height }))) {
 					astroImageSrc = absoluteSrc;
 				}
 			}
@@ -154,8 +151,8 @@ const resolvedImages = await Promise.all(
 		// Image.astro.
 		let placeholderStyle = "";
 		if (placeholder && image.blurhash) {
-			const { blurhashToImageCssString } = await import("@unpic/placeholder");
-			placeholderStyle = blurhashToImageCssString(image.blurhash);
+			const { blurhashToDataUri } = await import("@unpic/placeholder");
+			placeholderStyle = `background-image: url("${blurhashToDataUri(image.blurhash)}"); background-size: cover;${objectPosition ? ` background-position: ${objectPosition};` : ""}`;
 		} else if (placeholder && dominantColor) {
 			placeholderStyle = `background-color: ${dominantColor};`;
 		}
@@ -170,8 +167,11 @@ const resolvedImages = await Promise.all(
 			srcset,
 			sizes,
 			astroImageSrc,
-			placeholderStyle,
-			objectPosition,
+			hasPlaceholder: Boolean(placeholderStyle),
+			style:
+				[placeholderStyle, objectPosition ? `object-position: ${objectPosition};` : ""]
+					.filter(Boolean)
+					.join(" ") || undefined,
 		};
 	}),
 );
@@ -180,7 +180,7 @@ const resolvedImages = await Promise.all(
 <div class="emdash-gallery" style={`--columns: ${columns}`}>
 	{
 		resolvedImages.map((image) => (
-			<figure class="emdash-gallery-item" style={image.placeholderStyle || undefined}>
+			<figure class="emdash-gallery-item">
 				{image.astroImageSrc ? (
 					<AstroImage
 						src={image.astroImageSrc}
@@ -189,7 +189,8 @@ const resolvedImages = await Promise.all(
 						height={image.height!}
 						layout="constrained"
 						sizes={cellSizes}
-						style={image.objectPosition ? `object-position: ${image.objectPosition};` : undefined}
+						style={image.style}
+						data-emdash-placeholder={image.hasPlaceholder ? "" : undefined}
 					/>
 				) : (
 					<img
@@ -201,7 +202,8 @@ const resolvedImages = await Promise.all(
 						height={image.height}
 						loading="lazy"
 						decoding="async"
-						style={image.objectPosition ? `object-position: ${image.objectPosition};` : undefined}
+						style={image.style}
+						data-emdash-placeholder={image.hasPlaceholder ? "" : undefined}
 					/>
 				)}
 				{image.caption && <figcaption>{image.caption}</figcaption>}
@@ -209,6 +211,14 @@ const resolvedImages = await Promise.all(
 		))
 	}
 </div>
+
+<script>
+	import { clearImagePlaceholders } from "./image-placeholder.js";
+
+	clearImagePlaceholders();
+	// Sites with Astro's client router swap pages without reloading this module.
+	document.addEventListener("astro:page-load", () => clearImagePlaceholders());
+</script>
 
 <style>
 	.emdash-gallery {

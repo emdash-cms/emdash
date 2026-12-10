@@ -358,3 +358,25 @@ describe("loadProjectWranglerConfig", () => {
 		});
 	});
 });
+
+describe("control-plane request URLs", () => {
+	it("requests the database list for the account with the name in the query", async () => {
+		const fetch = vi.fn<typeof globalThis.fetch>(async () =>
+			listApiResponse([database(DATABASE_ID, "site-db")], 1, 1, 1),
+		);
+		await resolveD1MigrationTarget(
+			{ binding: "DB" },
+			{
+				projectRoot: "/project",
+				env: { CLOUDFLARE_ACCOUNT_ID: ACCOUNT_ID, CLOUDFLARE_API_TOKEN: TOKEN },
+				overrides: { d1: "site-db" },
+			},
+			{ fetch },
+		);
+
+		const input = fetch.mock.calls[0]![0];
+		expect(input instanceof Request ? input.url : input.toString()).toBe(
+			`https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/d1/database?name=site-db&page=1&per_page=100`,
+		);
+	});
+});
