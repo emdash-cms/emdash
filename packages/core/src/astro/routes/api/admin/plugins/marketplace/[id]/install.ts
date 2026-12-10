@@ -9,7 +9,7 @@ import { z } from "zod";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, handleError, unwrapResult } from "#api/error.js";
-import { handleMarketplaceInstall, handleMarketplaceUninstall } from "#api/index.js";
+import { handleMarketplaceInstall, handleMarketplaceUninstall } from "#api/handlers/marketplace.js";
 import { isParseError, parseOptionalBody } from "#api/parse.js";
 import { finalizePluginInstall } from "#plugins/install-finalization.js";
 import { pluginPublicRouteAcknowledgementSchema } from "#plugins/routes.js";

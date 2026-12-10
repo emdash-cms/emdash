@@ -10,13 +10,13 @@
  */
 
 import type { APIRoute } from "astro";
-import { hashString } from "emdash";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { expandCollectionBlockFields } from "#schema/block-values.js";
 import { SchemaRegistry } from "#schema/registry.js";
 import { generateCollectionsTypeScript } from "#schema/zod-generator.js";
+import { hashString } from "#utils/hash.js";
 
 export const prerender = false;
 
