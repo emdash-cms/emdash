@@ -180,6 +180,7 @@ describe("PluginBridge content writes", () => {
 describe("PluginBridge content writes and content hooks", () => {
 	let db: Kysely<any>;
 	let calls: string[];
+	let blockDelete: boolean;
 	let contentActions: ContentActionCallbacks;
 
 	function hook(name: string): never {
@@ -192,6 +193,7 @@ describe("PluginBridge content writes and content hooks", () => {
 			exclusive: false,
 			handler: async () => {
 				calls.push(name);
+				if (name === "content:beforeDelete" && blockDelete) return false;
 			},
 		} as never;
 	}
@@ -199,6 +201,7 @@ describe("PluginBridge content writes and content hooks", () => {
 	beforeEach(async () => {
 		db = await setupTestDatabaseWithCollections();
 		calls = [];
+		blockDelete = false;
 		const watcher: ResolvedPlugin = {
 			id: "watcher",
 			version: "1.0.0",
@@ -270,6 +273,22 @@ describe("PluginBridge content writes and content hooks", () => {
 		await expect(makeBridge().contentDelete("post", post.id)).resolves.toBe(true);
 
 		await vi.waitFor(() => expect(calls).toEqual(["content:beforeDelete", "content:afterDelete"]));
+	});
+
+	it("contentDelete returns DELETE_BLOCKED when a beforeDelete hook blocks the delete", async () => {
+		const post = await new ContentRepository(db).create({ type: "post", data: { title: "x" } });
+		blockDelete = true;
+
+		await expect(makeBridge().contentDelete("post", post.id)).resolves.toMatchObject({
+			__emdashContentCreateError: true,
+			error: { code: "DELETE_BLOCKED" },
+		});
+		const rows = await db
+			.selectFrom("ec_post")
+			.select("deleted_at")
+			.where("id", "=", post.id)
+			.execute();
+		expect(rows).toEqual([{ deleted_at: null }]);
 	});
 
 	it("contentDelete skips the delete hooks for an invocation the host started for a delete hook", async () => {

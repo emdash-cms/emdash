@@ -32,7 +32,7 @@ Declare only what the plugin actually needs. The registry shows these capabiliti
 | `content:read`                      | `ctx.content.get()`, `ctx.content.list()`, `ctx.content.getTranslations()`, `ctx.content.getPublicUrl()` |
 | `content:revisions:read`            | `ctx.content.listRevisions()`, `ctx.content.getRevision()` (implies `content:read`) |
 | `content:write`                     | `ctx.content.create()`, `ctx.content.update()`, `ctx.content.delete()` (implies `content:read`) |
-| `content:publish`                   | Versioned publish, unpublish, schedule, and unschedule operations (implies `content:read`) |
+| `content:publish`                   | Versioned publish, unpublish, schedule, and unschedule operations, and changing an entry's status through `ctx.content.update()` (implies `content:read`) |
 | `content:restore`                   | Read and restore trashed content                                                   |
 | `comments:read`                     | `ctx.comments.get()`, `ctx.comments.list()`, `ctx.comments.count()` and comment personal data |
 | `comments:moderate`                 | `ctx.comments.setStatus()` with expected-status concurrency control (implies `comments:read`) |
@@ -243,7 +243,7 @@ Plugins with `network:request` can only fetch hosts listed in `allowedHosts`. A 
 
 The bridge checks the request URL's host against the allowlist before forwarding the request. A request to a host that wasn't declared throws inside the plugin without ever leaving the sandbox.
 
-An entry that is not a hostname or a `*.` pattern, such as one with a scheme, path, port or whitespace, matches no host.
+An entry can be a hostname, an IP address (an IPv6 address goes in brackets, such as `[2001:db8::1]`), a `*.` pattern followed by a hostname, or `*`, which allows every host. Any other entry, such as one with a scheme, path, port or whitespace, matches no host.
 
 `network:request:unrestricted` skips the manifest host allowlist. The sandbox bridge still accepts only HTTP and HTTPS, blocks known internal hosts and private literal addresses, rechecks every redirect, and removes credential headers when a redirect crosses origins. Use unrestricted access only when an operator supplies the destination at runtime. For fixed destinations, declare `network:request` with explicit hosts so the consent dialog names them.
 

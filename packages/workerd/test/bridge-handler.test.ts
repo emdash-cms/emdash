@@ -2078,6 +2078,58 @@ describe("Bridge Handler Conformance", () => {
 			expect(rows).toEqual([{ deleted_at: expect.any(String) }]);
 		});
 
+		it("content/delete returns DELETE_BLOCKED when a beforeDelete hook blocks the delete", async () => {
+			const post = await new ContentRepository(migrated).create({
+				type: "post",
+				slug: "seeded",
+				data: { title: "Seeded" },
+			});
+			const blocker = {
+				id: "blocker",
+				version: "1.0.0",
+				capabilities: ["content:read"],
+				allowedHosts: [],
+				storage: {},
+				admin: { pages: [], widgets: [] },
+				routes: {},
+				hooks: {
+					"content:beforeDelete": {
+						pluginId: "blocker",
+						priority: 100,
+						timeout: 5000,
+						dependencies: [],
+						errorPolicy: "continue",
+						exclusive: false,
+						handler: async () => false,
+					},
+				},
+			} as never;
+			const { contentCreate, contentActions } = createSandboxTestRuntime(migrated, {
+				plugins: [blocker],
+			});
+			const blocked = createBridgeHandler({
+				pluginId: "test-plugin",
+				version: "1.0.0",
+				capabilities: ["content:write"],
+				allowedHosts: [],
+				storageCollections: [],
+				db: migrated,
+				emailSend: () => null,
+				contentCreate,
+				contentActions: () => contentActions,
+			});
+
+			const result = await call(blocked, "content/delete", { collection: "post", id: post.id });
+
+			expect(result.error).toMatchObject({ code: "DELETE_BLOCKED" });
+			const rows = await migrated
+				.selectFrom("ec_post")
+				.select("deleted_at")
+				.where("id", "=", post.id)
+				.execute();
+			expect(rows).toEqual([{ deleted_at: null }]);
+		});
+
 		it("content/update and content/delete address an entry by ID, not by slug", async () => {
 			const post = await new ContentRepository(migrated).create({
 				type: "post",
