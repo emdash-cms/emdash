@@ -294,7 +294,7 @@ describe("Cloudflare sandbox runner runtime targets", () => {
 			[b, "b"],
 		] as const) {
 			instance.setContentCreate(async (_plugin, _collection, _data, options) => {
-				if (options?.originHook !== "content:beforeSave") throw new Error("Lost save hook origin");
+				if (typeof options?.invocationId !== "string") throw new Error("Lost hook invocation");
 				created.push(name);
 				return { id: name } as never;
 			});
@@ -360,6 +360,7 @@ describe("Cloudflare sandbox runner runtime targets", () => {
 				{
 					locale: "fr",
 					translationOf: "source",
+					invocationId: expect.any(String),
 					sandboxOrigin: true,
 				},
 			],

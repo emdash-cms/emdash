@@ -496,7 +496,13 @@ class CloudflareSandboxedPlugin implements SandboxedPluginInstance {
 	 */
 	async invokeHook(hookName: string, event: unknown): Promise<unknown> {
 		const invocationId = crypto.randomUUID();
-		beginContentActionCallbacks(this.contentActionsRuntimeId ?? "", this.manifest.id, invocationId);
+		beginContentActionCallbacks(
+			this.contentActionsRuntimeId ?? "",
+			this.manifest.id,
+			invocationId,
+			undefined,
+			hookName,
+		);
 		const invocation = Promise.resolve().then(() => {
 			const worker = this.createWorker();
 			const entrypoint = worker.getEntrypoint<PluginEntrypoint>("default");

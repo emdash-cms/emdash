@@ -1798,6 +1798,7 @@ describe.skipIf(!workerdAvailable)("WorkerdSandboxRunner integration", () => {
 				"test-publication-hang",
 				invocationId,
 				invalidateContentCache,
+				undefined,
 			);
 			expect(contentActions.publish.mock.calls[0]?.[4]).toBe(invocationId);
 			expect(contentActions.flush).toHaveBeenCalledWith(

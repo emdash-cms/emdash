@@ -87,7 +87,7 @@ export type SandboxContentCreateCallback = (
 	collection: string,
 	data: ContentWriteInput,
 	options?: ContentCreateOptions & {
-		originHook?: "content:beforeSave" | "content:afterSave";
+		invocationId?: string;
 		sandboxOrigin?: true;
 	},
 ) => Promise<ContentItem>;

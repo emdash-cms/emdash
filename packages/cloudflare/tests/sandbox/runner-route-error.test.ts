@@ -234,6 +234,7 @@ describe("Cloudflare sandbox route errors", () => {
 			"content-hanger",
 			expect.any(String),
 			invalidateContentCache,
+			undefined,
 		);
 		const invocationId = contentActions.begin.mock.calls[0]?.[1];
 		expect(contentActions.flush).toHaveBeenCalledWith("content-hanger", invocationId, false);

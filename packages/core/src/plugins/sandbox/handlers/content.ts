@@ -141,15 +141,6 @@ function resolveLocale(locale: string | undefined, context: PluginOperationConte
 	}
 }
 
-/** Read inside the guarded write, so a blocked write reports the site write fence instead. */
-function originHookOf(value: unknown) {
-	if (value === undefined) return undefined;
-	if (typeof value !== "string") {
-		throw new Error("Parameter originHook must be a string when provided");
-	}
-	return value === "content:beforeSave" || value === "content:afterSave" ? value : undefined;
-}
-
 type EntryTransition = { collection: string; id: string; revision: string; invocationId?: string };
 
 function contentAction(
@@ -222,26 +213,37 @@ export const contentHandlers = {
 		contentAccess(context).listRevisions!(collection, id, options),
 	"content/getRevision": ({ collection, id, revisionId }, context) =>
 		contentAccess(context).getRevision!(collection, id, revisionId),
-	"content/create": ({ collection, data, options, originHook }, context) => {
+	"content/create": ({ collection, data, options, invocationId }, context) => {
 		const locale = resolveLocale(options?.locale, context);
 		return guardedContentWrite(context, () =>
 			requireContentCreate(context)(context.plugin.pluginId, collection, data, {
 				locale,
 				translationOf: options?.translationOf,
-				originHook: originHookOf(originHook),
+				invocationId: invocationIdOf({ invocationId }, context.plugin),
 				sandboxOrigin: true,
 			}),
 		);
 	},
 	"content/update": async ({ collection, id, data }, context) => {
+		if (
+			typeof data.status === "string" &&
+			!context.plugin.capabilities.includes("content:publish")
+		) {
+			throw new Error("Missing capability: content:publish");
+		}
 		const item = await guardedContentWrite(context, () =>
 			requireContentUpdate(context)(context.plugin.pluginId, collection, id, data),
 		);
 		return updatedItemReply(collection, item);
 	},
-	"content/delete": ({ collection, id }, context) =>
+	"content/delete": ({ collection, id, invocationId }, context) =>
 		guardedContentWrite(context, () =>
-			requireContentDelete(context)(context.plugin.pluginId, collection, id),
+			requireContentDelete(context)(
+				context.plugin.pluginId,
+				collection,
+				id,
+				invocationIdOf({ invocationId }, context.plugin),
+			),
 		),
 	"content/getVersioned": (input, context) =>
 		contentAction(input, context, (actions, collection, id) =>

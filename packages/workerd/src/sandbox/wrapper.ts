@@ -378,7 +378,7 @@ async function bridgeCall(method, body) {
 // Context Factory
 // -----------------------------------------------------------------------------
 
-function createContext(originHook, invocationId) {
+function createContext(invocationId) {
 	const kv = {
 		get: (key) => bridgeCall("kv/get", { key }),
 		set: (key, value) => bridgeCall("kv/set", { key, value }),
@@ -453,9 +453,9 @@ function createContext(originHook, invocationId) {
 			} : {})
 		} : {}),
 		...(${hasContentWrite} ? {
-			create: (collection, data, options) => bridgeCall("content/create", { collection, data, options, originHook }),
+			create: (collection, data, options) => bridgeCall("content/create", { collection, data, options, invocationId }),
 			update: (collection, id, data) => bridgeCall("content/update", { collection, id, data }),
-			delete: (collection, id) => bridgeCall("content/delete", { collection, id })
+			delete: (collection, id) => bridgeCall("content/delete", { collection, id, invocationId })
 		} : {}),
 		...(${hasContentPublish} ? {
 			getVersioned: (collection, id) => contentAction(bridgeCall("content/getVersioned", { collection, id })),
@@ -698,7 +698,7 @@ export default {
 		if (url.pathname.startsWith("/hook/")) {
 			const hookName = url.pathname.slice(6); // Remove "/hook/"
 			const { event, invocationId } = await request.json();
-			const ctx = createContext(hookName, invocationId);
+			const ctx = createContext(invocationId);
 
 			const hookDef = hooks[hookName];
 			if (!hookDef) {
@@ -725,7 +725,7 @@ export default {
 				await request.text(),
 				transportReviver,
 			);
-			const ctx = createContext(undefined, invocationId);
+			const ctx = createContext(invocationId);
 
 			const route = routes[routeName];
 			if (!route) {

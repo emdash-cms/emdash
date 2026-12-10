@@ -264,19 +264,6 @@ describe("PluginBridge content write fence", () => {
 		expect(await db.selectFrom("ec_post").selectAll().execute()).toEqual([]);
 	});
 
-	it("checks the site write fence before a non-string originHook", async () => {
-		await insertTransfer("import", "running");
-		await expect(
-			makeBridge().contentCreate("post", { title: "Blocked" }, undefined, 1 as never),
-		).rejects.toMatchObject({ code: "TRANSFER_IMPORT_IN_PROGRESS" });
-
-		await db.deleteFrom("_emdash_transfer_operations").execute();
-		await expect(
-			makeBridge().contentCreate("post", { title: "Hooked" }, undefined, 1 as never),
-		).rejects.toThrow(/^Parameter originHook must be a string when provided$/);
-		expect(await db.selectFrom("ec_post").selectAll().execute()).toEqual([]);
-	});
-
 	describe("PluginRuntimeBridge without a beforeContentWrite option", () => {
 		function makeRuntimeBridge() {
 			return new PluginRuntimeBridge(
