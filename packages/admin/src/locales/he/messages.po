@@ -696,7 +696,7 @@ msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {פריט אחד} two {שני פריטים} other {# פריטים}}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:149
+#: packages/admin/src/locales/server.ts:186
 msgid "visualEditing.showMoreReplies"
 msgstr ""
 
@@ -1085,6 +1085,11 @@ msgstr ""
 #: packages/admin/src/components/settings/GeneralSettings.tsx:235
 msgid "{sent, plural, one {Emailed # user} other {Emailed # users}}"
 msgstr "{sent, plural, one {נשלח אימייל למשתמש אחד} two {נשלח אימייל לשני משתמשים} other {נשלח אימייל ל-# משתמשים}}"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:13
+msgid "adminShell.pageTitle"
+msgstr ""
 
 #: packages/admin/src/locales/emails.ts:71
 msgid "{siteName} has moved to {siteHost}"
@@ -2144,7 +2149,7 @@ msgid "Also requested, but not available to your role:"
 msgstr "התבקשו גם, אבל אינם זמינים לתפקיד שלכם:"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:102
+#: packages/admin/src/locales/server.ts:139
 msgid "visualEditing.altText"
 msgstr "טקסט חלופי"
 
@@ -2642,7 +2647,7 @@ msgid "Avatar"
 msgstr "אווטאר"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:111
+#: packages/admin/src/locales/server.ts:148
 msgid "visualEditing.back"
 msgstr "חזרה"
 
@@ -3583,7 +3588,7 @@ msgid "Click to copy"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:134
+#: packages/admin/src/locales/server.ts:171
 msgid "visualEditing.close"
 msgstr ""
 
@@ -3749,7 +3754,7 @@ msgid "Comma-separated keywords for search."
 msgstr "מילות מפתח מופרדות בפסיקים לחיפוש."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:130
+#: packages/admin/src/locales/server.ts:167
 msgid "visualEditing.comment"
 msgstr ""
 
@@ -3774,7 +3779,7 @@ msgid "Comment actions"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:135
+#: packages/admin/src/locales/server.ts:172
 msgid "visualEditing.commentDeleted"
 msgstr ""
 
@@ -3797,7 +3802,7 @@ msgid "Comment not saved"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:117
+#: packages/admin/src/locales/server.ts:154
 msgid "visualEditing.commentOnField"
 msgstr ""
 
@@ -3807,7 +3812,7 @@ msgid "Comment on {label}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:153
+#: packages/admin/src/locales/server.ts:190
 msgid "visualEditing.commentOnSelection"
 msgstr ""
 
@@ -3816,7 +3821,7 @@ msgid "Comment on the whole field instead."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:116
+#: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.commentOnEntry"
 msgstr ""
 
@@ -3853,22 +3858,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "תגובות ממשתמשי CMS מחוברים מאושרות אוטומטית"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:164
 msgid "visualEditing.commentsOnField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:122
+#: packages/admin/src/locales/server.ts:159
 msgid "visualEditing.commentsOnFieldCount"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:163
 msgid "visualEditing.commentsOnEntry"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:118
+#: packages/admin/src/locales/server.ts:155
 msgid "visualEditing.commentsOnEntryCount"
 msgstr ""
 
@@ -4298,7 +4303,7 @@ msgid "Couldn't load byline fields."
 msgstr "לא ניתן לטעון שדות קרדיט."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:141
+#: packages/admin/src/locales/server.ts:178
 msgid "visualEditing.commentsLoadFailedReload"
 msgstr ""
 
@@ -4363,7 +4368,7 @@ msgid "Couldn't save your sidebars"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:145
+#: packages/admin/src/locales/server.ts:182
 msgid "visualEditing.commentActionFailed"
 msgstr ""
 
@@ -5096,7 +5101,7 @@ msgid "Deleted {name}"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:136
+#: packages/admin/src/locales/server.ts:173
 msgid "visualEditing.deletedUser"
 msgstr ""
 
@@ -5181,7 +5186,7 @@ msgid "Descending"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:103
+#: packages/admin/src/locales/server.ts:140
 msgid "visualEditing.altTextPlaceholder"
 msgstr "תיאור התמונה"
 
@@ -5534,7 +5539,7 @@ msgid "Downloading the package"
 msgstr "מתבצעת הורדת החבילה"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:90
+#: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.draft"
 msgstr "טיוטה"
 
@@ -5842,7 +5847,7 @@ msgid "Edit menu items"
 msgstr "עריכת פריטי תפריט"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:87
+#: packages/admin/src/locales/server.ts:124
 msgid "visualEditing.editMode"
 msgstr "מצב עריכה חזותית"
 
@@ -5934,7 +5939,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "העריכה באתר הזה מושהית עד שהייבוא יסתיים."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:78
+#: packages/admin/src/locales/server.ts:115
 msgid "visualEditing.sessionExpired"
 msgstr "פג תוקף הפעלת העריכה החזותית"
 
@@ -7308,7 +7313,7 @@ msgid "Failed to load imports"
 msgstr "טעינת הייבואים נכשלה"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:151
 msgid "visualEditing.mediaLoadFailed"
 msgstr "טעינת המדיה נכשלה"
 
@@ -8302,7 +8307,7 @@ msgid "Hide token"
 msgstr "הסתרת אסימון"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:89
+#: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.hideToolbar"
 msgstr "הסתרת סרגל עריכה חזותית"
 
@@ -8469,7 +8474,7 @@ msgid "Iframe block options"
 msgstr "אפשרויות בלוק Iframe"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:100
+#: packages/admin/src/locales/server.ts:137
 msgid "visualEditing.image"
 msgstr "תמונה"
 
@@ -9444,6 +9449,11 @@ msgstr "בטעינה"
 msgid "Loading {pluralLower}…"
 msgstr "מתבצעת טעינת {pluralLower}…"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:14
+msgid "adminShell.loading"
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:59
 msgid "Loading approval requests…"
 msgstr "מתבצעת טעינת בקשות אישור…"
@@ -9597,7 +9607,7 @@ msgid "Loading..."
 msgstr "בטעינה..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:112
+#: packages/admin/src/locales/server.ts:149
 msgid "visualEditing.loading"
 msgstr "בטעינה…"
 
@@ -9867,7 +9877,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "המדיה בתיקייה זו תחזור לספרייה הראשית. לא יימחקו קבצים."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:110
+#: packages/admin/src/locales/server.ts:147
 msgid "visualEditing.mediaLibrary"
 msgstr "ספריית המדיה"
 
@@ -10749,12 +10759,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "לא נמצא iframe בקוד הזה. להטמעה שמריצה סקריפט, השתמשו בבלוק HTML."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:101
+#: packages/admin/src/locales/server.ts:138
 msgid "visualEditing.noImageSelected"
 msgstr "לא נבחרה תמונה"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:150
 msgid "visualEditing.noImagesFound"
 msgstr "לא נמצאו תמונות"
 
@@ -10863,7 +10873,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "ללא ניהול תגובות (אישור אוטומטי של הכול)"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
+#: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.noOpenComments"
 msgstr ""
 
@@ -11122,12 +11132,12 @@ msgid "On"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:139
+#: packages/admin/src/locales/server.ts:176
 msgid "visualEditing.onField"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:140
+#: packages/admin/src/locales/server.ts:177
 msgid "visualEditing.onBlock"
 msgstr ""
 
@@ -11198,7 +11208,7 @@ msgid "Open folder {0}"
 msgstr "פתיחת תיקייה {0}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:88
+#: packages/admin/src/locales/server.ts:125
 msgid "visualEditing.openInAdmin"
 msgstr "פתיחה בניהול העריכה החזותית"
 
@@ -12050,7 +12060,7 @@ msgid "Publication date"
 msgstr "תאריך פרסום"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:76
+#: packages/admin/src/locales/server.ts:113
 msgid "visualEditing.publish"
 msgstr "פרסום בעריכה חזותית"
 
@@ -12072,7 +12082,7 @@ msgid "Publish changes?"
 msgstr "לפרסם שינויים?"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:83
+#: packages/admin/src/locales/server.ts:120
 msgid "visualEditing.publishFailed"
 msgstr "פרסום בעריכה חזותית נכשל"
 
@@ -12090,7 +12100,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "פרסום, ביטול פרסום, תזמון וביטול תזמון של תוכן"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.published"
 msgstr "פורסם"
 
@@ -12153,7 +12163,7 @@ msgid "Publishing summary"
 msgstr "סיכום פרסום"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:77
+#: packages/admin/src/locales/server.ts:114
 msgid "visualEditing.publishing"
 msgstr "מתבצע פרסום בעריכה חזותית"
 
@@ -12378,7 +12388,7 @@ msgid "Referenced favicon unavailable."
 msgstr "סמל האתר המקושר אינו זמין."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:82
+#: packages/admin/src/locales/server.ts:119
 msgid "visualEditing.refreshPage"
 msgstr "רענון עמוד העריכה החזותית"
 
@@ -12472,7 +12482,7 @@ msgid "Reloading the plan…"
 msgstr "מתבצעת טעינה מחדש של התוכנית…"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:109
+#: packages/admin/src/locales/server.ts:146
 msgid "visualEditing.removeImage"
 msgstr "הסרה"
 
@@ -12740,7 +12750,7 @@ msgid "Repeating group of fields"
 msgstr "קבוצת שדות חוזרת"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:107
+#: packages/admin/src/locales/server.ts:144
 msgid "visualEditing.replaceImage"
 msgstr "החלפה"
 
@@ -12842,7 +12852,7 @@ msgid "Replacing original..."
 msgstr "מתבצעת החלפת המקור..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:132
+#: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.reply"
 msgstr ""
 
@@ -12986,7 +12996,7 @@ msgid "Resize settings panel"
 msgstr "שינוי גודל חלונית הגדרות"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:133
+#: packages/admin/src/locales/server.ts:170
 msgid "visualEditing.resolve"
 msgstr ""
 
@@ -13368,7 +13378,7 @@ msgid "Save draft"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:99
+#: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.saveFailed"
 msgstr "השמירה נכשלה"
 
@@ -13399,7 +13409,7 @@ msgid "Save Settings"
 msgstr "שמירת הגדרות"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:98
+#: packages/admin/src/locales/server.ts:135
 msgid "visualEditing.saved"
 msgstr "נשמר"
 
@@ -13448,7 +13458,7 @@ msgid "Saving..."
 msgstr "בשמירה..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:97
+#: packages/admin/src/locales/server.ts:134
 msgid "visualEditing.saving"
 msgstr "בשמירה…"
 
@@ -14029,7 +14039,7 @@ msgid "Select text and press Comment, or comment on the whole entry."
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:161
+#: packages/admin/src/locales/server.ts:198
 msgid "visualEditing.selectionOneParagraph"
 msgstr ""
 
@@ -15191,12 +15201,12 @@ msgid "Text here can’t take a comment"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:165
+#: packages/admin/src/locales/server.ts:202
 msgid "visualEditing.selectionUnsupported"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:157
+#: packages/admin/src/locales/server.ts:194
 msgid "visualEditing.selectionTooLong"
 msgstr ""
 
@@ -15712,7 +15722,7 @@ msgid "This block can’t take a comment yet"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:169
+#: packages/admin/src/locales/server.ts:206
 msgid "visualEditing.selectionUnkeyed"
 msgstr ""
 
@@ -16620,7 +16630,7 @@ msgid "Unknown role"
 msgstr "תפקיד לא ידוע"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:137
+#: packages/admin/src/locales/server.ts:174
 msgid "visualEditing.unknownUser"
 msgstr ""
 
@@ -16644,7 +16654,7 @@ msgid "Unnamed passkey"
 msgstr "מפתח גישה ללא שם"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:138
+#: packages/admin/src/locales/server.ts:175
 msgid "visualEditing.unnamedUser"
 msgstr ""
 
@@ -16678,7 +16688,7 @@ msgid "Unpublished"
 msgstr "לא פורסם"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:92
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.unpublishedChanges"
 msgstr "שינויים שלא פורסמו"
 
@@ -16691,7 +16701,7 @@ msgid "Unresolved assignment"
 msgstr "שיוך שלא נפתר"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:96
+#: packages/admin/src/locales/server.ts:133
 msgid "visualEditing.unsaved"
 msgstr "לא נשמר"
 
@@ -16834,7 +16844,7 @@ msgid "Updating..."
 msgstr "בעדכון..."
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:108
+#: packages/admin/src/locales/server.ts:145
 msgid "visualEditing.uploadImage"
 msgstr "העלאה"
 
@@ -16944,7 +16954,7 @@ msgid "Uploading"
 msgstr "בהעלאה"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:152
 msgid "visualEditing.uploadingFile"
 msgstr "מתבצעת העלאה של {filename}…"
 
@@ -17665,13 +17675,13 @@ msgstr "בעבודה…"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:661
-#: packages/admin/src/locales/server.ts:129
+#: packages/admin/src/locales/server.ts:166
 msgid "visualEditing.newComment"
 msgstr ""
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:964
-#: packages/admin/src/locales/server.ts:131
+#: packages/admin/src/locales/server.ts:168
 msgid "visualEditing.writeReply"
 msgstr ""
 

@@ -695,7 +695,7 @@ msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# 个项目} other {# 个项目}}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:149
+#: packages/admin/src/locales/server.ts:186
 msgid "visualEditing.showMoreReplies"
 msgstr ""
 
@@ -1084,6 +1084,11 @@ msgstr "{selectedCount, plural, one {再次发布前将对访客不可见。} ot
 #: packages/admin/src/components/settings/GeneralSettings.tsx:235
 msgid "{sent, plural, one {Emailed # user} other {Emailed # users}}"
 msgstr "{sent, plural, one {已向 # 个用户发送邮件} other {已向 # 个用户发送邮件}}"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:13
+msgid "adminShell.pageTitle"
+msgstr ""
 
 #: packages/admin/src/locales/emails.ts:71
 msgid "{siteName} has moved to {siteHost}"
@@ -2143,7 +2148,7 @@ msgid "Also requested, but not available to your role:"
 msgstr "也请求了，但您的角色不可用："
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:102
+#: packages/admin/src/locales/server.ts:139
 msgid "visualEditing.altText"
 msgstr "替代文本"
 
@@ -2641,7 +2646,7 @@ msgid "Avatar"
 msgstr "头像"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:111
+#: packages/admin/src/locales/server.ts:148
 msgid "visualEditing.back"
 msgstr "返回"
 
@@ -3582,7 +3587,7 @@ msgid "Click to copy"
 msgstr "点击复制"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:134
+#: packages/admin/src/locales/server.ts:171
 msgid "visualEditing.close"
 msgstr "关闭"
 
@@ -3748,7 +3753,7 @@ msgid "Comma-separated keywords for search."
 msgstr "用于搜索的关键词，请用半角逗号（,）分隔。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:130
+#: packages/admin/src/locales/server.ts:167
 msgid "visualEditing.comment"
 msgstr "批注"
 
@@ -3773,7 +3778,7 @@ msgid "Comment actions"
 msgstr "批注操作"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:135
+#: packages/admin/src/locales/server.ts:172
 msgid "visualEditing.commentDeleted"
 msgstr "批注已删除"
 
@@ -3796,7 +3801,7 @@ msgid "Comment not saved"
 msgstr "批注未保存"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:117
+#: packages/admin/src/locales/server.ts:154
 msgid "visualEditing.commentOnField"
 msgstr "为 {field} 添加批注"
 
@@ -3806,7 +3811,7 @@ msgid "Comment on {label}"
 msgstr "为 {label} 添加批注"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:153
+#: packages/admin/src/locales/server.ts:190
 msgid "visualEditing.commentOnSelection"
 msgstr ""
 
@@ -3815,7 +3820,7 @@ msgid "Comment on the whole field instead."
 msgstr "请改为批注整个字段。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:116
+#: packages/admin/src/locales/server.ts:153
 msgid "visualEditing.commentOnEntry"
 msgstr "为此条目添加批注"
 
@@ -3852,22 +3857,22 @@ msgid "Comments from logged-in CMS users are approved automatically"
 msgstr "登录用户的评论将自动批准"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:127
+#: packages/admin/src/locales/server.ts:164
 msgid "visualEditing.commentsOnField"
 msgstr "{field} 的批注"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:122
+#: packages/admin/src/locales/server.ts:159
 msgid "visualEditing.commentsOnFieldCount"
 msgstr "{field} 的批注：{count} 条未解决"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:126
+#: packages/admin/src/locales/server.ts:163
 msgid "visualEditing.commentsOnEntry"
 msgstr "此条目的批注"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:118
+#: packages/admin/src/locales/server.ts:155
 msgid "visualEditing.commentsOnEntryCount"
 msgstr "此条目的批注：{count} 条未解决"
 
@@ -4297,7 +4302,7 @@ msgid "Couldn't load byline fields."
 msgstr "无法加载署名字段。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:141
+#: packages/admin/src/locales/server.ts:178
 msgid "visualEditing.commentsLoadFailedReload"
 msgstr ""
 
@@ -4362,7 +4367,7 @@ msgid "Couldn't save your sidebars"
 msgstr "无法保存您的侧栏"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:145
+#: packages/admin/src/locales/server.ts:182
 msgid "visualEditing.commentActionFailed"
 msgstr "保存失败，请重试。"
 
@@ -5095,7 +5100,7 @@ msgid "Deleted {name}"
 msgstr "已删除 {name}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:136
+#: packages/admin/src/locales/server.ts:173
 msgid "visualEditing.deletedUser"
 msgstr "已删除的用户"
 
@@ -5180,7 +5185,7 @@ msgid "Descending"
 msgstr "降序"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:103
+#: packages/admin/src/locales/server.ts:140
 msgid "visualEditing.altTextPlaceholder"
 msgstr "描述这张图片"
 
@@ -5533,7 +5538,7 @@ msgid "Downloading the package"
 msgstr "正在下载站点包"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:90
+#: packages/admin/src/locales/server.ts:127
 msgid "visualEditing.draft"
 msgstr "草稿"
 
@@ -5841,7 +5846,7 @@ msgid "Edit menu items"
 msgstr "编辑菜单项"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:87
+#: packages/admin/src/locales/server.ts:124
 msgid "visualEditing.editMode"
 msgstr "编辑模式"
 
@@ -5933,7 +5938,7 @@ msgid "Editing on this site is paused until the import finishes."
 msgstr "导入完成前此站点的编辑已暂停。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:78
+#: packages/admin/src/locales/server.ts:115
 msgid "visualEditing.sessionExpired"
 msgstr "编辑会话已过期。请刷新页面以继续。"
 
@@ -7307,7 +7312,7 @@ msgid "Failed to load imports"
 msgstr "加载导入失败"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:114
+#: packages/admin/src/locales/server.ts:151
 msgid "visualEditing.mediaLoadFailed"
 msgstr "媒体加载失败"
 
@@ -8301,7 +8306,7 @@ msgid "Hide token"
 msgstr "隐藏令牌"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:89
+#: packages/admin/src/locales/server.ts:126
 msgid "visualEditing.hideToolbar"
 msgstr "隐藏工具栏"
 
@@ -8468,7 +8473,7 @@ msgid "Iframe block options"
 msgstr "Iframe 区块选项"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:100
+#: packages/admin/src/locales/server.ts:137
 msgid "visualEditing.image"
 msgstr "图片"
 
@@ -9443,6 +9448,11 @@ msgstr "正在加载"
 msgid "Loading {pluralLower}…"
 msgstr "正在加载{pluralLower}……"
 
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:14
+msgid "adminShell.loading"
+msgstr ""
+
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:59
 msgid "Loading approval requests…"
 msgstr "正在加载审批请求……"
@@ -9596,7 +9606,7 @@ msgid "Loading..."
 msgstr "加载中……"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:112
+#: packages/admin/src/locales/server.ts:149
 msgid "visualEditing.loading"
 msgstr "正在加载"
 
@@ -9866,7 +9876,7 @@ msgid "Media in this folder will return to Main library. No files will be delete
 msgstr "此文件夹中的媒体将回到主库。不会删除任何文件。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:110
+#: packages/admin/src/locales/server.ts:147
 msgid "visualEditing.mediaLibrary"
 msgstr "媒体库"
 
@@ -10748,12 +10758,12 @@ msgid "No iframe found in this code. For an embed that runs a script, use an HTM
 msgstr "代码中未找到 iframe。若要嵌入运行脚本的内容，请使用 HTML 区块。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:101
+#: packages/admin/src/locales/server.ts:138
 msgid "visualEditing.noImageSelected"
 msgstr "未选择图片"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:113
+#: packages/admin/src/locales/server.ts:150
 msgid "visualEditing.noImagesFound"
 msgstr "未找到图片"
 
@@ -10862,7 +10872,7 @@ msgid "No moderation (auto-approve all)"
 msgstr "无审核（自动批准所有）"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
+#: packages/admin/src/locales/server.ts:165
 msgid "visualEditing.noOpenComments"
 msgstr "没有未解决的批注"
 
@@ -11121,12 +11131,12 @@ msgid "On"
 msgstr "开"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:139
+#: packages/admin/src/locales/server.ts:176
 msgid "visualEditing.onField"
 msgstr "针对 {field}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:140
+#: packages/admin/src/locales/server.ts:177
 msgid "visualEditing.onBlock"
 msgstr "针对某个区块"
 
@@ -11197,7 +11207,7 @@ msgid "Open folder {0}"
 msgstr "打开文件夹 {0}"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:88
+#: packages/admin/src/locales/server.ts:125
 msgid "visualEditing.openInAdmin"
 msgstr "在管理后台打开"
 
@@ -12049,7 +12059,7 @@ msgid "Publication date"
 msgstr "发布日期"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:76
+#: packages/admin/src/locales/server.ts:113
 msgid "visualEditing.publish"
 msgstr "发布"
 
@@ -12071,7 +12081,7 @@ msgid "Publish changes?"
 msgstr "发布更改？"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:83
+#: packages/admin/src/locales/server.ts:120
 msgid "visualEditing.publishFailed"
 msgstr "发布失败"
 
@@ -12089,7 +12099,7 @@ msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "发布、取消发布、定时发布和取消定时发布内容"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
+#: packages/admin/src/locales/server.ts:128
 msgid "visualEditing.published"
 msgstr "已发布"
 
@@ -12152,7 +12162,7 @@ msgid "Publishing summary"
 msgstr "发布摘要"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:77
+#: packages/admin/src/locales/server.ts:114
 msgid "visualEditing.publishing"
 msgstr "发布中"
 
@@ -12377,7 +12387,7 @@ msgid "Referenced favicon unavailable."
 msgstr "引用的网站图标无法使用。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:82
+#: packages/admin/src/locales/server.ts:119
 msgid "visualEditing.refreshPage"
 msgstr "刷新页面"
 
@@ -12471,7 +12481,7 @@ msgid "Reloading the plan…"
 msgstr "正在重新加载计划……"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:109
+#: packages/admin/src/locales/server.ts:146
 msgid "visualEditing.removeImage"
 msgstr "移除图片"
 
@@ -12739,7 +12749,7 @@ msgid "Repeating group of fields"
 msgstr "重复的字段组"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:107
+#: packages/admin/src/locales/server.ts:144
 msgid "visualEditing.replaceImage"
 msgstr "替换图片"
 
@@ -12841,7 +12851,7 @@ msgid "Replacing original..."
 msgstr "正在替换原图……"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:132
+#: packages/admin/src/locales/server.ts:169
 msgid "visualEditing.reply"
 msgstr "回复"
 
@@ -12985,7 +12995,7 @@ msgid "Resize settings panel"
 msgstr "调整设置面板大小"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:133
+#: packages/admin/src/locales/server.ts:170
 msgid "visualEditing.resolve"
 msgstr "解决"
 
@@ -13367,7 +13377,7 @@ msgid "Save draft"
 msgstr "保存草稿"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:99
+#: packages/admin/src/locales/server.ts:136
 msgid "visualEditing.saveFailed"
 msgstr "保存失败"
 
@@ -13398,7 +13408,7 @@ msgid "Save Settings"
 msgstr "保存设置"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:98
+#: packages/admin/src/locales/server.ts:135
 msgid "visualEditing.saved"
 msgstr "已保存"
 
@@ -13447,7 +13457,7 @@ msgid "Saving..."
 msgstr "保存中……"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:97
+#: packages/admin/src/locales/server.ts:134
 msgid "visualEditing.saving"
 msgstr "正在保存"
 
@@ -14028,7 +14038,7 @@ msgid "Select text and press Comment, or comment on the whole entry."
 msgstr "选中文本后点击“批注”，或为整个条目添加批注。"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:161
+#: packages/admin/src/locales/server.ts:198
 msgid "visualEditing.selectionOneParagraph"
 msgstr ""
 
@@ -15190,12 +15200,12 @@ msgid "Text here can’t take a comment"
 msgstr "此处的文本无法添加批注"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:165
+#: packages/admin/src/locales/server.ts:202
 msgid "visualEditing.selectionUnsupported"
 msgstr ""
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:157
+#: packages/admin/src/locales/server.ts:194
 msgid "visualEditing.selectionTooLong"
 msgstr ""
 
@@ -15711,7 +15721,7 @@ msgid "This block can’t take a comment yet"
 msgstr "此区块暂时无法添加批注"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:169
+#: packages/admin/src/locales/server.ts:206
 msgid "visualEditing.selectionUnkeyed"
 msgstr ""
 
@@ -16619,7 +16629,7 @@ msgid "Unknown role"
 msgstr "未知角色"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:137
+#: packages/admin/src/locales/server.ts:174
 msgid "visualEditing.unknownUser"
 msgstr "未知用户"
 
@@ -16643,7 +16653,7 @@ msgid "Unnamed passkey"
 msgstr "未命名通行密钥"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:138
+#: packages/admin/src/locales/server.ts:175
 msgid "visualEditing.unnamedUser"
 msgstr "未命名用户"
 
@@ -16677,7 +16687,7 @@ msgid "Unpublished"
 msgstr "已取消发布"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:92
+#: packages/admin/src/locales/server.ts:129
 msgid "visualEditing.unpublishedChanges"
 msgstr "未发布的更改"
 
@@ -16690,7 +16700,7 @@ msgid "Unresolved assignment"
 msgstr "未解决的分配"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:96
+#: packages/admin/src/locales/server.ts:133
 msgid "visualEditing.unsaved"
 msgstr "未保存"
 
@@ -16833,7 +16843,7 @@ msgid "Updating..."
 msgstr "更新中……"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:108
+#: packages/admin/src/locales/server.ts:145
 msgid "visualEditing.uploadImage"
 msgstr "上传"
 
@@ -16943,7 +16953,7 @@ msgid "Uploading"
 msgstr "上传中"
 
 #. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:115
+#: packages/admin/src/locales/server.ts:152
 msgid "visualEditing.uploadingFile"
 msgstr "正在上传 {filename}……"
 
@@ -17664,13 +17674,13 @@ msgstr "处理中……"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:661
-#: packages/admin/src/locales/server.ts:129
+#: packages/admin/src/locales/server.ts:166
 msgid "visualEditing.newComment"
 msgstr "撰写批注"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/components/editorial/MarginComments.tsx:964
-#: packages/admin/src/locales/server.ts:131
+#: packages/admin/src/locales/server.ts:168
 msgid "visualEditing.writeReply"
 msgstr "撰写回复"
 
