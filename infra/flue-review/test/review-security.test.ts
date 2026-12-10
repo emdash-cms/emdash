@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import type { SecurityReviewResult } from "../.flue/lib/review-schema.js";
-import type { ChangedLines } from "../.flue/lib/review-scope.js";
+import { changedLines, deletedLines } from "../.flue/lib/review-scope.js";
 import {
+	type ChangedSides,
 	publishableSecurityReview,
 	reportSecurityFindings,
 	type SecurityFindingsReport,
@@ -10,9 +11,24 @@ import {
 
 type Finding = SecurityReviewResult["findings"][number];
 
+// Base lines 4-6 of changed.ts become head lines 4-5: line 5 is deleted and line 5 of the head is added.
+const DIFF = [
+	"diff --git a/changed.ts b/changed.ts",
+	"--- a/changed.ts",
+	"+++ b/changed.ts",
+	"@@ -4,3 +4,3 @@",
+	" keep",
+	"-if (!allowed) throw new Error();",
+	"+run();",
+	" keep",
+	"",
+].join("\n");
+
+const changed: ChangedSides = { right: changedLines(DIFF), left: deletedLines(DIFF) };
+
 const finding = (overrides: Partial<Finding>): Finding => ({
-	path: "packages/core/src/a.ts",
-	line: 10,
+	path: "changed.ts",
+	line: 5,
 	side: "RIGHT",
 	change: "introduced",
 	level: "medium",
@@ -21,29 +37,30 @@ const finding = (overrides: Partial<Finding>): Finding => ({
 	...overrides,
 });
 
-const changed: ChangedLines = new Map([["changed.ts", new Set([5, 6])]]);
+describe("deletedLines", () => {
+	it("numbers deleted lines in the base version", () => {
+		expect(deletedLines(DIFF)).toEqual(new Map([["changed.ts", new Set([5])]]));
+	});
+});
 
 describe("publishableSecurityReview", () => {
+	const sort = (findings: Finding[]) =>
+		publishableSecurityReview({ summary: "", findings }, changed);
+
 	it("posts introduced findings and lows on changed lines, reports the rest at medium and above, and never publishes the summary", () => {
 		const { review, report, withheld } = publishableSecurityReview(
 			{
 				summary: "The importer has an older prototype pollution flaw that this change exposes.",
 				findings: [
-					finding({ path: "new.ts", body: "**New defect**" }),
-					finding({ path: "old.ts", change: "exposed", body: "**Older flaw**" }),
+					finding({ body: "**New defect**" }),
+					finding({ change: "exposed", body: "**Older flaw**" }),
 					finding({
 						path: "check.ts",
 						change: "reopened",
 						level: "high",
 						body: "**Removed check**",
 					}),
-					finding({
-						path: "changed.ts",
-						line: 6,
-						change: "exposed",
-						level: "low",
-						body: "**Low here**",
-					}),
+					finding({ change: "exposed", level: "low", body: "**Low here**" }),
 					finding({
 						path: "elsewhere.ts",
 						change: "reopened",
@@ -54,9 +71,9 @@ describe("publishableSecurityReview", () => {
 			},
 			changed,
 		);
-		expect(review.findings.map((kept) => kept.path)).toEqual(["new.ts", "changed.ts"]);
-		expect(report.map((kept) => kept.path)).toEqual(["old.ts", "check.ts"]);
-		expect(withheld.map((kept) => kept.path)).toEqual(["elsewhere.ts"]);
+		expect(review.findings.map((kept) => kept.body)).toEqual(["**New defect**", "**Low here**"]);
+		expect(report.map((kept) => kept.body)).toEqual(["**Older flaw**", "**Removed check**"]);
+		expect(withheld.map((kept) => kept.body)).toEqual(["**Low elsewhere**"]);
 		const published = JSON.stringify(review);
 		expect(published).not.toContain("Older flaw");
 		expect(published).not.toContain("Removed check");
@@ -64,15 +81,33 @@ describe("publishableSecurityReview", () => {
 		expect(published).not.toContain("prototype pollution");
 	});
 
+	it("keeps back a LEFT anchor on a base line the change didn't delete, even in a changed file", () => {
+		const { review, withheld } = sort([
+			finding({ side: "LEFT", line: 5, change: "exposed", level: "low", body: "**Deleted line**" }),
+			finding({
+				side: "LEFT",
+				line: 200,
+				change: "exposed",
+				level: "low",
+				body: "**Unchanged line**",
+			}),
+		]);
+		expect(review.findings.map((kept) => kept.body)).toEqual(["**Deleted line**"]);
+		expect(withheld.map((kept) => kept.body)).toEqual(["**Unchanged line**"]);
+	});
+
+	it("treats an introduced finding outside the change like an older weakness", () => {
+		const { review, report, withheld } = sort([
+			finding({ line: 40, body: "**Medium elsewhere**" }),
+			finding({ line: 40, level: "low", body: "**Low elsewhere**" }),
+		]);
+		expect(review.findings).toEqual([]);
+		expect(report.map((kept) => kept.body)).toEqual(["**Medium elsewhere**"]);
+		expect(withheld.map((kept) => kept.body)).toEqual(["**Low elsewhere**"]);
+	});
+
 	it("approves with no findings when every finding is kept back", () => {
-		const { review } = publishableSecurityReview(
-			{
-				summary: "One exposed flaw.",
-				findings: [finding({ change: "exposed", level: "critical" })],
-			},
-			changed,
-		);
-		expect(review).toEqual({
+		expect(sort([finding({ change: "exposed", level: "critical" })]).review).toEqual({
 			verdict: "approve",
 			summary: "The security review found no security defect in this change.",
 			findings: [],
@@ -81,10 +116,7 @@ describe("publishableSecurityReview", () => {
 
 	it("requests changes for a critical finding, or a high one unless its confidence is low", () => {
 		const verdict = (level: Finding["level"], confidence: Finding["confidence"]) =>
-			publishableSecurityReview(
-				{ summary: "", findings: [finding({ level, confidence })] },
-				changed,
-			).review.verdict;
+			sort([finding({ level, confidence })]).review.verdict;
 		expect(verdict("critical", "low")).toBe("request_changes");
 		expect(verdict("high", "medium")).toBe("request_changes");
 		expect(verdict("high", "low")).toBe("comment");
@@ -92,15 +124,11 @@ describe("publishableSecurityReview", () => {
 	});
 
 	it("posts each published finding as needs_fixing with its anchor", () => {
-		const { review } = publishableSecurityReview(
-			{ summary: "", findings: [finding({ startLine: 4, line: 9, side: "LEFT" })] },
-			changed,
-		);
-		expect(review.findings).toEqual([
+		expect(sort([finding({ startLine: 4, line: 5, side: "LEFT" })]).review.findings).toEqual([
 			{
-				path: "packages/core/src/a.ts",
+				path: "changed.ts",
 				startLine: 4,
-				line: 9,
+				line: 5,
 				side: "LEFT",
 				severity: "needs_fixing",
 				body: "**Defect**",
@@ -111,7 +139,7 @@ describe("publishableSecurityReview", () => {
 
 describe("reportSecurityFindings", () => {
 	const head = { headSha: "b".repeat(40), baseSha: "a".repeat(40) };
-	const exposed = finding({ change: "exposed", startLine: 8, side: "LEFT" });
+	const exposed = finding({ change: "exposed", startLine: 4, side: "LEFT" });
 
 	it("sends each finding's anchor, labels and body to emdash-red", async () => {
 		const sent: SecurityFindingsReport[] = [];
@@ -133,8 +161,8 @@ describe("reportSecurityFindings", () => {
 				model: "cyber/gpt-6.2-sol",
 				findings: [
 					{
-						path: "packages/core/src/a.ts",
-						line: 10,
+						path: "changed.ts",
+						line: 5,
 						change: "exposed",
 						level: "medium",
 						confidence: "high",
@@ -174,5 +202,12 @@ describe("reportSecurityFindings", () => {
 		expect(
 			await reportSecurityFindings(service, false, { prNumber: 1 }, head, "m", [exposed]),
 		).toBe("failed: malformed pull request findings report");
+	});
+
+	it("gives up on a report that never answers", async () => {
+		const service = { report: () => new Promise<{ added: string[] }>(() => {}) };
+		expect(
+			await reportSecurityFindings(service, false, { prNumber: 1 }, head, "m", [exposed], 20),
+		).toBe("failed: no answer within 20ms");
 	});
 });

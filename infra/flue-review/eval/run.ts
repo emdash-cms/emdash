@@ -408,19 +408,20 @@ function basePayloadFor(file: CasesFile, evalCase: EvalCase): ReviewPayload {
 const AI_BINDING = '\t"ai": {\n\t\t"binding": "AI",\n\t},\n';
 const SERVICES = /\t\/\/ emdash-red files[^\n]*\n\t"services": \[[\s\S]*?\n\t\],\n/;
 
-function evalWranglerConfig(key: string): string {
+function evalWranglerConfig(spec: ModelSpec): string {
+	const key = runKey(spec);
 	const source = readFileSync(join(PACKAGE_DIR, "wrangler.jsonc"), "utf8");
 	const secrets = `"required": ${JSON.stringify(EVAL_SECRET_KEYS)}`;
-	// The eval reviews through the gateway and reports nothing to emdash-red; both bindings only make the dev server open remote connections.
+	// The eval reports nothing to emdash-red, and a gateway run doesn't use Workers AI; those bindings would only make the dev server open remote connections.
 	const out = source
 		.replace(WORKER_NAME, `"name": "emdash-flue-review-eval-${key}"`)
 		.replace(REQUIRED_SECRETS, secrets)
-		.replace(AI_BINDING, "")
+		.replace(AI_BINDING, spec.gateway ? "" : AI_BINDING)
 		.replace(SERVICES, "");
 	if (
 		!out.includes(`emdash-flue-review-eval-${key}`) ||
 		!out.includes(secrets) ||
-		out.includes('"binding": "AI"') ||
+		out.includes('"binding": "AI"') === spec.gateway ||
 		out.includes('"services"')
 	) {
 		throw new Error(
@@ -453,7 +454,7 @@ function prepareWorkDir(spec: ModelSpec, gateway: Record<string, string> | undef
 	for (const file of ["package.json", "tsconfig.json"]) {
 		copyFileSync(join(PACKAGE_DIR, file), join(dir, file));
 	}
-	writeFileSync(join(dir, "wrangler.jsonc"), evalWranglerConfig(runKey(spec)));
+	writeFileSync(join(dir, "wrangler.jsonc"), evalWranglerConfig(spec));
 	writeFileSync(join(dir, "flue.config.ts"), evalFlueConfig(runKey(spec)));
 	const vars: Record<string, string> = {
 		REVIEW_EVAL: "1",

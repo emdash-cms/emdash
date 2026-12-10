@@ -13,6 +13,7 @@ export const MISSED_EARLIER_PREFIX =
 const DIFF_FILE = /^diff --git a\/.+ b\/(.+)$/;
 const NEW_FILE = /^\+\+\+ (?:b\/(.+)|\/dev\/null)$/;
 const HUNK = /^@@ -\d+(?:,\d+)? \+(\d+)(?:,\d+)? @@/;
+const HUNK_BASE = /^@@ -(\d+)(?:,\d+)? \+\d+(?:,\d+)? @@/;
 
 export const DEFAULT_FOLLOW_UP_MAX_LINES = 1_000;
 
@@ -74,10 +75,44 @@ export function changedLines(diff: string): ChangedLines {
 	return changed;
 }
 
-export function touchesChange(
-	finding: Pick<Finding, "path" | "side" | "startLine" | "line">,
-	changed: ChangedLines,
-): boolean {
+/**
+ * Lines of each file, numbered in the base version, that a unified diff
+ * deletes: the lines a LEFT anchor can point at in the change.
+ */
+export function deletedLines(diff: string): ChangedLines {
+	const deleted = new Map<string, Set<number>>();
+	let path: string | undefined;
+	let line = 0;
+	let inHunk = false;
+	for (const text of diff.split("\n")) {
+		const file = DIFF_FILE.exec(text);
+		if (file) {
+			path = file[1];
+			inHunk = false;
+			continue;
+		}
+		const hunk = HUNK_BASE.exec(text);
+		if (hunk) {
+			line = Number(hunk[1]);
+			inHunk = true;
+			continue;
+		}
+		if (!inHunk || !path) continue;
+		if (text.startsWith("-")) {
+			const lines = deleted.get(path) ?? new Set<number>();
+			lines.add(line);
+			deleted.set(path, lines);
+			line++;
+		} else if (text.startsWith(" ")) {
+			line++;
+		} else if (!text.startsWith("+") && !text.startsWith("\\")) {
+			inHunk = false;
+		}
+	}
+	return deleted;
+}
+
+function touchesChange(finding: Finding, changed: ChangedLines): boolean {
 	const lines = changed.get(finding.path);
 	if (!lines) return false;
 	// LEFT anchors number the base version, which the inter-head diff does not.

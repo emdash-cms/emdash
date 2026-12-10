@@ -68,6 +68,7 @@ import {
 } from "../lib/review-schema.js";
 import {
 	changedLines,
+	deletedLines,
 	followUpMaxLines,
 	followUpScope,
 	maxSuggestions,
@@ -620,7 +621,10 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 									review: publishable,
 									report,
 									withheld,
-								} = publishableSecurityReview(security, changedLines(diff));
+								} = publishableSecurityReview(security, {
+									right: changedLines(diff),
+									left: deletedLines(diff),
+								});
 								const reported = await reportSecurityFindings(
 									securityFindingsService(env.SECURITY_FINDINGS),
 									env.REVIEW_EVAL === "1",
