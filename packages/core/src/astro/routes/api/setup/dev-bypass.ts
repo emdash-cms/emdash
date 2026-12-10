@@ -29,8 +29,8 @@ import { devServer } from "virtual:emdash/build";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { escapeHtml } from "#api/escape.js";
 import { deleteApiTokensByName, handleApiTokenCreate } from "#api/handlers/api-tokens.js";
-import { getPublicOrigin } from "#api/public-url.js";
 import { isSafeRedirect } from "#api/redirect.js";
+import { getSiteOrigin } from "#api/site-origin.js";
 import { OptionsRepository } from "#db/repositories/options.js";
 import { repairContentMediaUsageCollection } from "#media/usage/content-repair.js";
 import { applySeed } from "#seed/apply.js";
@@ -139,7 +139,7 @@ async function handleDevBypass(context: Parameters<APIRoute>[0]): Promise<Respon
 		}
 
 		// Store canonical site URL (used by magic-link/recovery emails)
-		await options.set("emdash:site_url", getPublicOrigin(url, emdash?.config));
+		await options.set("emdash:site_url", getSiteOrigin(url, emdash?.config));
 
 		// Mark setup complete
 		await options.set("emdash:setup_complete", true);

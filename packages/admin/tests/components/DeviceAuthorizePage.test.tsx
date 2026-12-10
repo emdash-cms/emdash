@@ -5,11 +5,11 @@ import { render } from "../utils/render.tsx";
 
 const mockApiFetch = vi.fn();
 
-vi.mock("../../src/lib/api", async () => {
-	const actual = await vi.importActual("../../src/lib/api");
+vi.mock("../../src/lib/api/client", async () => {
+	const actual = await vi.importActual("../../src/lib/api/client");
 	return {
 		...actual,
-		apiFetch: (...args: unknown[]) => mockApiFetch(...args),
+		apiFetch: (path: unknown, ...rest: unknown[]) => mockApiFetch(String(path), ...rest),
 	};
 });
 

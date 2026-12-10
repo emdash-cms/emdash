@@ -61,6 +61,7 @@ function getTenantKeys(tenant: string): JWTVerifyGetKey {
 	}
 	let keys = cache.get(tenant);
 	if (!keys) {
+		// oxlint-disable-next-line emdash/no-raw-url-path -- this package cannot import the path encoder
 		keys = createRemoteJWKSet(new URL(`${LOGIN_HOST}/${tenant}/discovery/v2.0/keys`));
 		cache.set(tenant, keys);
 	}
@@ -97,6 +98,7 @@ export function createMicrosoftProvider(
 	const specificTenant =
 		!MULTI_TENANT_SEGMENTS.has(config.tenant) &&
 		config.tenant.toLowerCase() !== CONSUMERS_TENANT_ID;
+	// oxlint-disable-next-line emdash/no-raw-url-path -- this package cannot import the path encoder
 	const endpoint = `${LOGIN_HOST}/${config.tenant}/oauth2/v2.0`;
 
 	return {
@@ -115,6 +117,7 @@ export function createMicrosoftProvider(
 			const claims = idTokenClaimsSchema.parse(payload);
 			// With `common` and `organizations` the issuer names the user's
 			// tenant, so it can only be checked against the token's own `tid`.
+			// oxlint-disable-next-line emdash/no-raw-url-path -- compares the issuer claim; no request is made
 			if (claims.iss !== `${LOGIN_HOST}/${claims.tid}/v2.0`) {
 				throw new Error("ID token issuer does not match its tenant");
 			}

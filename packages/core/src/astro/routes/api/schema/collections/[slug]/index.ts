@@ -14,7 +14,7 @@ import {
 	handleSchemaCollectionGet,
 	handleSchemaCollectionUpdate,
 	handleSchemaCollectionDelete,
-} from "#api/index.js";
+} from "#api/handlers/schema.js";
 import { parseBody, parseQuery, isParseError } from "#api/parse.js";
 import { collectionGetQuery, updateCollectionBody } from "#api/schemas.js";
 

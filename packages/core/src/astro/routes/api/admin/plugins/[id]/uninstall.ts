@@ -9,7 +9,7 @@ import { z } from "zod";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, unwrapResult } from "#api/error.js";
-import { handleMarketplaceUninstall } from "#api/index.js";
+import { handleMarketplaceUninstall } from "#api/handlers/marketplace.js";
 import { isParseError, parseOptionalBody } from "#api/parse.js";
 
 import { checkSiteWriteFence } from "../../../../../../transfer/fence.js";
