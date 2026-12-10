@@ -2,6 +2,8 @@
  * Shared utility helpers used across multiple modules.
  */
 
+import { configuredOrigin, createGuardedFetch, PUBLIC_HOSTS } from "emdash/internal/egress";
+
 /**
  * Type guard for narrowing `unknown` to `Record<string, unknown>` so
  * subsequent `value["key"]` accesses are typesafe without an `as` cast.
@@ -13,12 +15,21 @@ export function isPlainObject(value: unknown): value is Record<string, unknown> 
 }
 
 /**
- * `globalThis.fetch` pre-bound. Pass this whenever a library wants a
- * `fetch` callable (resolver constructors, deps objects); the bare
- * global trips workerd's "Illegal invocation" check when called via a
- * stored reference.
+ * A `fetch` for hosts that records, DID documents and handles name: PDSes,
+ * `did:web` hosts, handle domains and labelers. Every hop must reach a public
+ * address. Pass it wherever a library wants a `fetch` callable.
  */
-export const boundFetch: typeof fetch = globalThis.fetch.bind(globalThis);
+export const publicFetch: typeof globalThis.fetch = createGuardedFetch(PUBLIC_HOSTS, {
+	label: "Aggregator",
+});
+
+/**
+ * A `fetch` limited to the origins of the given URLs, for fixed services and
+ * services the operator configures, such as the PLC directory or the relay.
+ */
+export function configuredFetch(...urls: string[]): typeof globalThis.fetch {
+	return createGuardedFetch(configuredOrigin(...urls), { label: "Aggregator" });
+}
 
 /**
  * Pull the verified record's CID out of a JSON-stringified

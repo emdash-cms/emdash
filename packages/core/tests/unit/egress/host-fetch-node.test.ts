@@ -228,6 +228,42 @@ describe("Node host transport", () => {
 		expect(await result.response.text()).toBe("layered");
 	});
 
+	it("refuses a response that lists more than five content codings", async () => {
+		const { port } = await serve((_req, res) => {
+			res.writeHead(200, { "Content-Encoding": "gzip, gzip, gzip, gzip, gzip, gzip" });
+			res.end("x");
+		});
+		const transport = await createNodeHostTransport({ label: "Test" });
+
+		await expect(
+			transport.fetch({
+				url: new URL(`http://codings.invalid:${port}/`),
+				allowedAddresses: ["127.0.0.1"],
+				maxResponseBytes: 1024,
+			}),
+		).rejects.toMatchObject({
+			cause: expect.objectContaining({
+				message: "Test response lists too many content codings",
+			}),
+		});
+	});
+
+	it("decodes a response that lists five content codings", async () => {
+		const { port } = await serve((_req, res) => {
+			res.writeHead(200, { "Content-Encoding": "gzip, gzip, gzip, gzip, gzip" });
+			res.end(gzipSync(gzipSync(gzipSync(gzipSync(gzipSync("five"))))));
+		});
+		const transport = await createNodeHostTransport();
+
+		const result = await transport.fetch({
+			url: new URL(`http://five.invalid:${port}/`),
+			allowedAddresses: ["127.0.0.1"],
+			maxResponseBytes: 1024,
+		});
+
+		expect(await result.response.text()).toBe("five");
+	});
+
 	it("verifies TLS for the URL's hostname while connecting to the pinned address", async () => {
 		const names: (string | false)[] = [];
 		const server = createHttpsServer({ cert: TEST_TLS_CERT, key: TEST_TLS_KEY }, (req, res) => {

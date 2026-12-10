@@ -3,9 +3,27 @@ import type { AddressInfo } from "node:net";
 
 export const XSS = `<img src=x onerror="alert(1)"><script>alert(2)</script><a href="javascript:alert(3)">x</a>`;
 
-/** Serves Gist and Mastodon API responses whose HTML fields carry script payloads. */
+let requests = 0;
+
+/** How many requests the server has received. */
+export function requestCount(): number {
+	return requests;
+}
+
+/**
+ * Serves Gist and Mastodon API responses whose HTML fields carry script
+ * payloads, and an HTML page with Open Graph metadata at `/page`.
+ */
 export async function startMaliciousServer(): Promise<{ server: Server; origin: string }> {
 	const server = createServer((req, res) => {
+		requests++;
+		if (req.url === "/page") {
+			res.setHeader("Content-Type", "text/html");
+			res.end(
+				'<html><head><meta property="og:title" content="Internal page"><title>Internal page</title></head></html>',
+			);
+			return;
+		}
 		res.setHeader("Content-Type", "application/json");
 		if (req.url?.startsWith("/gist.json")) {
 			res.end(JSON.stringify({ div: XSS, stylesheet: "https://attacker.example/x.css" }));

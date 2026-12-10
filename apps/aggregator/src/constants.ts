@@ -26,3 +26,9 @@ export const WANTED_COLLECTIONS = [
 	"com.emdashcms.experimental.publisher.profile",
 	"com.emdashcms.experimental.publisher.verification",
 ] as const;
+
+/** The PLC directory that resolves `did:plc` identifiers. */
+export const PLC_DIRECTORY_URL = "https://plc.directory";
+
+/** DNS-over-HTTPS endpoint for resolving handles through `_atproto` TXT records. */
+export const HANDLE_DOH_URL = "https://mozilla.cloudflare-dns.com/dns-query";

@@ -217,7 +217,8 @@
 				"packages/auth/src/**/*.{ts,astro}",
 				"packages/auth-atproto/src/**/*.{ts,astro}",
 				"packages/workerd/src/**/*.{ts,astro}",
-				"packages/plugins/*/src/**/*.{ts,astro}"
+				"packages/plugins/*/src/**/*.{ts,astro}",
+				"apps/aggregator/src/**/*.ts"
 			],
 			"rules": {
 				"no-restricted-globals": [
@@ -388,6 +389,14 @@
 				"no-restricted-globals": "off",
 				"no-restricted-properties": "off",
 				"no-restricted-imports": "off"
+			}
+		},
+		{
+			// Wraps the global fetch so requests the embed libraries make themselves
+			// go through hostFetch with the public-hosts policy.
+			"files": ["packages/plugins/embeds/src/astro/public-fetch.ts"],
+			"rules": {
+				"no-restricted-properties": "off"
 			}
 		},
 		{

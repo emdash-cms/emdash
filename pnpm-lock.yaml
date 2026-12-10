@@ -473,6 +473,9 @@ importers:
       '@emdash-cms/registry-verification':
         specifier: workspace:*
         version: link:../../packages/registry-verification
+      emdash:
+        specifier: workspace:*
+        version: link:../../packages/core
     devDependencies:
       '@cloudflare/vite-plugin':
         specifier: 'catalog:'

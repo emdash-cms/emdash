@@ -29,7 +29,7 @@ import { processBackfillJob, type ProcessBackfillJobDeps } from "./backfill.js";
 import { createProductionDidResolver } from "./did-resolver.js";
 import type { BackfillJob } from "./env.js";
 import type { MessageBatchLike } from "./records-consumer.js";
-import { boundFetch } from "./utils.js";
+import { publicFetch } from "./utils.js";
 
 /**
  * Process one batch of backfill jobs. Mirrors `records-consumer.processBatch`'s
@@ -120,10 +120,7 @@ function createProductionDeps(env: Env): ProcessBackfillJobDeps {
 	return {
 		resolver: createProductionDidResolver(env),
 		queue: env.RECORDS_QUEUE,
-		// listRecords + sendBatch use this fetch for the PDS calls. Same
-		// bound-wrapper requirement as the resolver constructors —
-		// workerd's `fetch` rejects calls made through a stored
-		// reference (`const fetchImpl = deps.fetch ?? fetch; fetchImpl(url)`).
-		fetch: boundFetch,
+		// listRecords + sendBatch use this fetch for the PDS calls.
+		fetch: publicFetch,
 	};
 }

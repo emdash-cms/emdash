@@ -1,0 +1,10 @@
+---
+/**
+ * Renders the slot with every request it makes limited to public addresses.
+ */
+import { withPublicFetch } from "./public-fetch.js";
+
+const html = await withPublicFetch(() => Astro.slots.render("default"));
+---
+
+<Fragment set:html={html} />

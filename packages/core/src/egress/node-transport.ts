@@ -31,6 +31,8 @@ const WHITESPACE = /\s+/;
 const BASE64_PADDING = /=+$/;
 /** undici's default, which `fetch` used before requests went through this transport. */
 const DEFAULT_CONNECT_TIMEOUT_MS = 10_000;
+/** undici refuses a response that lists more content codings than this. */
+const MAX_CONTENT_CODINGS = 5;
 
 /** A failure before the request was written, so another address may be tried. */
 class ConnectError extends Error {}
@@ -105,6 +107,9 @@ export async function createNodeHostTransport(
 			.filter((coding) => coding !== "" && coding !== "identity");
 		if (codings.length === 0) return upstream;
 		if (identityOnly) throw new Error(`${label} response content encoding is unsupported`);
+		if (codings.length > MAX_CONTENT_CODINGS) {
+			throw new Error(`${label} response lists too many content codings`);
+		}
 		const decoders: Transform[] = [];
 		for (const coding of codings.toReversed()) {
 			const decoder = decoderFor(coding);

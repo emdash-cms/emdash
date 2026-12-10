@@ -19,7 +19,7 @@ Updates outbound HTTP requests made by the server so they follow one set of addr
 - AT Protocol sign-in
 - the Cloudflare Images, Stream, D1, Access and preview integrations
 - the forms and AI Search plugins
-- the Bluesky embed
+- the Bluesky, Mastodon and Link Preview embeds
 
 #### Addresses
 
@@ -32,6 +32,10 @@ URLs you configure yourself keep working on private and loopback addresses. Thes
 Under `astro dev`, AT Protocol sign-in and the Cloudflare preview source may also reach loopback addresses, so a local PDS keeps working.
 
 When the forms plugin cannot load a form definition in-process, it requests it from the site's configured origin (`siteUrl`, `EMDASH_SITE_URL` or `SITE_URL`). With no configured origin it uses the page's request URL, which must then reach a public address. Plugins can read the same origin with the new `getConfiguredSiteOrigin(locals)` from `emdash/plugin-utils`.
+
+#### Plugin host allowlists
+
+An `allowedHosts` entry now allows a host only when it is a hostname, an IP address, `*.` followed by a hostname, or `*`. A malformed entry matches no host instead of being reduced to a pattern; previously `*.` was read as `*` and allowed every host. This includes entries with a scheme, path, port or whitespace, and an empty entry. Manifests with such entries still load, and their valid entries keep working. To keep a host reachable, list it as a bare hostname, such as `api.example.com`.
 
 #### Redirects
 
@@ -65,6 +69,9 @@ These requests have their own limits:
 - **Imports:** at most 5 redirects, as before.
 - **Cloudflare Stream uploads:** no time limit, as before.
 - **Marketplace catalogue and download requests:** no time limit, as before. Marketplace install reports get the 15-minute default.
+- **Mastodon and Link Preview embeds:** 10 seconds and 5 MiB per request.
+
+On Node.js, a response whose `Content-Encoding` lists more than five codings is refused, as `fetch` refuses it.
 
 Plain `http://` URLs keep working wherever they worked before. No new configuration is needed.
 
@@ -72,7 +79,7 @@ Plain `http://` URLs keep working wherever they worked before. No new configurat
 
 These still make requests their own way:
 
-- The Link Preview, Mastodon and Gist embeds, whose embed libraries call `fetch` themselves.
+- The Gist embed, whose embed library calls `fetch` itself.
 - GitHub, Google and Microsoft sign-in in `@emdash-cms/auth`, including Microsoft's signing-key download.
 
 #### Package requirements
