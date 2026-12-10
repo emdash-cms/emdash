@@ -17,7 +17,6 @@ export const DEFAULT_GATEWAY_REVIEWERS = [
 export const DEFAULT_MERGE_MODEL = "anthropic/claude-sonnet-5-5";
 export const DEFAULT_FOLLOW_UP_REVIEWERS = ["openai/gpt-6.1-sol"] as const;
 export const DEFAULT_SECURITY_REVIEWER = "openai/gpt-6.1-sol";
-// The standard OpenAI endpoint refuses many security reviews of a real flaw; the cyber endpoint doesn't.
 export const DEFAULT_CYBER_SECURITY_REVIEWER = "cyber/gpt-6.2-sol";
 
 // Keeps vendor models within the same compaction budget as the default model,
