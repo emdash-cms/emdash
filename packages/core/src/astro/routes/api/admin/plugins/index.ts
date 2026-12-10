@@ -8,7 +8,7 @@ import type { APIRoute } from "astro";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, unwrapResult } from "#api/error.js";
-import { handlePluginList } from "#api/index.js";
+import { handlePluginList } from "#api/handlers/plugins.js";
 
 export const prerender = false;
 

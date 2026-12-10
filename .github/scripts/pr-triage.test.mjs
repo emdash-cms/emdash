@@ -4,6 +4,7 @@ import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { inlineScript } from "./inline-script.mjs";
 
@@ -13,6 +14,12 @@ const checkTemplate = inlineScript(
 	"      - name: Check PR template",
 	import.meta.url,
 );
+const triage = inlineScript(
+	"../workflows/pr-triage.yml",
+	"      - name: Triage PR",
+	import.meta.url,
+);
+const WORKSPACE = fileURLToPath(new URL("../..", import.meta.url));
 
 const INITIATIVE = 12;
 const TASK = 34;
@@ -39,8 +46,15 @@ function harness() {
 		rest: {
 			issues: {
 				get: async ({ issue_number }) => {
-					if (issue_number === INITIATIVE) return { data: { type: { name: "Initiative" } } };
-					if (issue_number === TASK) return { data: { type: { name: "Task" } } };
+					if (issue_number === INITIATIVE)
+						return {
+							data: {
+								type: { name: "Initiative" },
+								labels: [{ name: "theme/hosting" }, { name: "priority/normal" }],
+							},
+						};
+					if (issue_number === TASK)
+						return { data: { type: { name: "Task" }, labels: [{ name: "theme/editorial" }] } };
 					const error = new Error("Not Found");
 					error.status = 404;
 					throw error;
@@ -105,6 +119,65 @@ describe("closing keywords on roadmap initiatives", () => {
 	]) {
 		it(`accepts "${description}"`, async () => {
 			assert.equal(await run(description), "");
+		});
+	}
+});
+
+async function triageLabels(description) {
+	const file = join(temp, "pr.json");
+	writeFileSync(
+		file,
+		JSON.stringify({
+			number: 99,
+			title: "docs: example",
+			body: description,
+			user: { login: "contributor" },
+			labels: [],
+		}),
+	);
+	process.env.PR_FILE = file;
+	process.env.GITHUB_WORKSPACE = WORKSPACE;
+	const { github, context, core } = harness();
+	const added = [];
+	github.rest.pulls = {
+		listFiles: async () => ({
+			data: [{ filename: "docs/example.md", additions: 1, deletions: 0 }],
+		}),
+		get: async () => ({ data: { mergeable: true } }),
+	};
+	Object.assign(github.rest.issues, {
+		listLabelsForRepo: () => {},
+		createLabel: async () => {},
+		removeLabel: async () => {},
+		addLabels: async ({ labels }) => added.push(...labels),
+	});
+	github.paginate = async () => [];
+	github.paginate.iterator = async function* () {
+		yield { data: [] };
+	};
+	core.info = () => {};
+	await triage(github, context, core, require);
+	return added.filter((label) => label.startsWith("theme/"));
+}
+
+describe("theme labels from roadmap initiatives", () => {
+	afterEach(() => {
+		delete process.env.GITHUB_WORKSPACE;
+	});
+
+	for (const description of [
+		`Part of #${INITIATIVE}`,
+		`part of emdash-cms/emdash#${INITIATIVE}`,
+		`Part of https://github.com/emdash-cms/emdash/issues/${INITIATIVE}`,
+	]) {
+		it(`copies the initiative's theme label for "${description}"`, async () => {
+			assert.deepEqual(await triageLabels(description), ["theme/hosting"]);
+		});
+	}
+
+	for (const description of [`Part of #${TASK}`, "Part of #404", `Closes #${INITIATIVE}`]) {
+		it(`copies no theme label for "${description}"`, async () => {
+			assert.deepEqual(await triageLabels(description), []);
 		});
 	}
 });

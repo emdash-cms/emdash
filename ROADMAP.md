@@ -81,9 +81,9 @@ Roadmap work is tracked in GitHub:
 
 - **Theme issues** use the [Roadmap theme](https://github.com/emdash-cms/emdash/issues/new?template=roadmap_theme.yml) form and have the Theme issue type.
 - **Initiative issues** use the [Roadmap initiative](https://github.com/emdash-cms/emdash/issues/new?template=roadmap_initiative.yml) form, have the Initiative issue type, and are sub-issues of their theme issue.
-- **Theme labels** (`theme/…`) go on the theme issue, its initiatives, and every issue and pull request that does their work.
+- **Theme labels** (`theme/…`) go on the theme issue, its initiatives, and every issue and pull request that does their work. A pull request that says `Part of #N`, where `#N` is an initiative, gets that initiative's theme label automatically when it is opened or pushed to.
 - **The EmDash Roadmap project** lists every initiative with its theme, horizon, stage, champion, and sponsor. The project, not the issue body, holds the current horizon and stage. The stage is in the project's Status field, because GitHub doesn't allow that field to be renamed.
-- **The EmDash Kanban project** is the delivery board for issues and pull requests that belong to Now initiatives. Its Status field tracks each item and its Waiting on field names who acts next.
+- **The EmDash Kanban project** is the delivery board for issues and pull requests that belong to Now initiatives. Open issues and pull requests with a theme label are added automatically; theme and initiative issues are not. Its Status field tracks each item and its Waiting on field names who acts next.
 
 An initiative's tracking issue records:
 
@@ -104,12 +104,12 @@ Most initiatives start as an Ideas Discussion, become a design pull request, and
 | When                                 | Do this                                                                                                                          | Stage     |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- | --------- |
 | The project decides to drive an Idea | File an initiative issue, add it as a sub-issue of its theme, apply the theme label, and link the Discussion under Related work. | Discovery |
-| A design pull request opens          | Set `initiative` in the proposal's front matter, apply the theme label to the pull request, and link it from the initiative.     | Design    |
+| A design pull request opens          | Set `initiative` in the proposal's front matter, write `Part of #N` in the pull request, and link it from the initiative.        | Design    |
 | The design pull request merges       | Set the stage to Ready. The design pull request has already added its row to the proposals index.                                | Ready     |
-| Implementation starts                | Write `Part of #N` in each implementation pull request, where `#N` is the initiative, and apply the theme label.                 | Building  |
+| Implementation starts                | Write `Part of #N` in each implementation pull request, where `#N` is the initiative.                                            | Building  |
 | The intended outcome has landed      | Close the initiative.                                                                                                            | Shipped   |
 
-The [proposal process](proposals/README.md#linked-ideas-discussions) comments on the linked Ideas Discussion at each step and closes it when the proposal is implemented.
+The [proposal process](proposals/README.md#linked-ideas-discussions) comments on the linked Ideas Discussion at each step and closes it when the proposal is implemented. It also comments on the linked initiative when the design pull request opens, when the proposal is accepted, and when it is implemented, saying which stage to set or whether to close the initiative.
 
 Never use a closing keyword such as `Closes #N` for an initiative. GitHub would close the initiative when the first of its pull requests merges, and PR checks report it as an error. When an initiative needs several implementation pull requests, create a Task sub-issue under the initiative for each piece and have each pull request close its own task.
 

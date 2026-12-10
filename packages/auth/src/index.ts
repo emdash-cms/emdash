@@ -47,6 +47,7 @@ export {
 	clampScopes,
 	type Permission,
 } from "./rbac.js";
+export type { Actor, PermissionResource } from "./rbac.js";
 
 // Tokens
 export {

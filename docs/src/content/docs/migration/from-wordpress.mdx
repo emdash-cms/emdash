@@ -31,6 +31,8 @@ Entering a site URL without the exporter only probes the public WordPress REST A
 
 In WordPress, open **Tools → Export**, select **All content**, and download the XML export file. A WXR file points to media on the WordPress origin; it does not contain the attachment bytes.
 
+EmDash accepts a WXR upload of up to 256 MiB, and the limit cannot be changed in configuration. A larger upload is refused with `413 PAYLOAD_TOO_LARGE`. For a larger site, [connect the EmDash Exporter](#connect-the-emdash-exporter) instead. Reading a WXR file takes about three times its size in memory, and a Cloudflare Worker has 128 MB, so on Workers use the exporter for an export larger than about 30 MB.
+
 ### Connect the EmDash Exporter
 
 Check the exporter version on the WordPress **Plugins** screen. Comments, menus, the logo, and the favicon need exporter 1.2.0 or later. With an earlier version, the import completes without them and does not report them as missing.

@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 
 import { requireOwnerPerm, requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError, unwrapResult } from "#api/error.js";
+import { BodyTooLargeError, multipartBudget, readRequestFormData } from "#api/request-body.js";
 import { DEFAULT_MAX_UPLOAD_SIZE, mediaReplaceMetadataForm } from "#api/schemas.js";
 import { invalidateRouteCache } from "#cache/route-cache.js";
 import { MediaRepository } from "#db/repositories/media.js";
@@ -13,7 +14,6 @@ import {
 import { normalizeMime } from "#media/mime.js";
 import { removeUploadAttempt } from "#media/upload-attempts.js";
 import { computeContentHash } from "#utils/hash.js";
-import { BodyTooLargeError, readFormDataWithLimit } from "#utils/read-limited.js";
 
 export const prerender = false;
 
@@ -68,7 +68,7 @@ export const PUT: APIRoute = async ({ params, request, locals, cache }) => {
 	try {
 		// The client paces the body, so check the item again once it has
 		// arrived: it can be deleted, with its stored file, in the meantime.
-		const formData = await readFormDataWithLimit(request, maxUploadSize);
+		const formData = await readRequestFormData(request, multipartBudget(maxUploadSize));
 
 		const target = await loadTarget();
 		if (target instanceof Response) return target;

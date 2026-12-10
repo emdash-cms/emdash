@@ -11,6 +11,15 @@ function hook(integration: AstroIntegration, name: "astro:config:setup" | "astro
 }
 
 async function sessionCookieNameFor(finalSession: unknown) {
+	return (await runHooks(finalSession)).virtualConfig.sessionCookieName;
+}
+
+async function runHooks(
+	finalSession: unknown,
+	command: "dev" | "build" = "dev",
+	// Later integrations may change session.cookie before config is finalized.
+	setupSession: unknown = { cookie: "setup-cookie" },
+) {
 	const integration = emdash({});
 	const root = new URL("file:///tmp/emdash-session-cookie/");
 	const logger = { debug: vi.fn(), error: vi.fn(), info: vi.fn(), warn: vi.fn() };
@@ -21,15 +30,14 @@ async function sessionCookieNameFor(finalSession: unknown) {
 		security: {},
 		trailingSlash: "ignore",
 		integrations: [{ name: "@astrojs/react", hooks: {} }],
-		// Later integrations may change session.cookie before config is finalized.
-		session: { cookie: "setup-cookie" },
+		session: setupSession,
 	};
 
 	await hook(
 		integration,
 		"astro:config:setup",
 	)({
-		command: "dev",
+		command,
 		config: setupConfig,
 		logger,
 		injectRoute: vi.fn(),
@@ -47,8 +55,33 @@ async function sessionCookieNameFor(finalSession: unknown) {
 	if (!virtualModules) throw new Error("Missing EmDash virtual modules plugin");
 
 	const source = virtualModules.load(RESOLVED_VIRTUAL_CONFIG_ID);
-	return JSON.parse(source.replace(/^export default /, "").replace(/;$/, "")).sessionCookieName;
+	return {
+		virtualConfig: JSON.parse(source.replace(/^export default /, "").replace(/;$/, "")),
+		sessionUpdates: updateConfig.mock.calls.flatMap(([update]) =>
+			update?.session ? [update.session] : [],
+		),
+	};
 }
+
+describe("session cookie in a production build", () => {
+	it("names the default session cookie __Host-astro-session and carries over astro-session", async () => {
+		const renamed = { cookie: { name: "__Host-astro-session", secure: true } };
+		const { virtualConfig, sessionUpdates } = await runHooks(renamed, "build", {});
+
+		expect(sessionUpdates).toEqual([renamed]);
+		expect(virtualConfig.sessionCookieName).toBe("__Host-astro-session");
+		expect(virtualConfig.sessionCookieCarryOver).toEqual({ from: "astro-session" });
+	});
+
+	it("leaves a cookie name the site chose alone", async () => {
+		const own = { cookie: { name: "site-session" } };
+		const { virtualConfig, sessionUpdates } = await runHooks(own, "build", own);
+
+		expect(sessionUpdates).toEqual([]);
+		expect(virtualConfig.sessionCookieName).toBe("site-session");
+		expect(virtualConfig.sessionCookieCarryOver).toBeUndefined();
+	});
+});
 
 describe("session cookie in the config virtual module", () => {
 	it.each([
