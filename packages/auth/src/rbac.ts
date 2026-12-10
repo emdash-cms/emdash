@@ -49,6 +49,12 @@ export const Permissions = {
 	"comments:delete": Role.ADMIN,
 	"comments:settings": Role.ADMIN,
 
+	// Editorial comments: threads staff leave on entries while reviewing them.
+	// Every editorial route also needs content:read_drafts, because threads
+	// discuss unpublished content.
+	"editorial:comment": Role.CONTRIBUTOR,
+	"editorial:manage": Role.EDITOR,
+
 	// Menus
 	"menus:read": Role.SUBSCRIBER,
 	"menus:manage": Role.EDITOR,
@@ -111,14 +117,33 @@ export const Permissions = {
 export type Permission = keyof typeof Permissions;
 
 /**
- * Check if a user has a specific permission
+ * The principal an authorization check is about: a signed-in user, possibly
+ * calling through an API token or on behalf of a plugin.
+ */
+export interface Actor {
+	id: string;
+	role: RoleLevel;
+	/** Scopes of the API token the request was made with, if any. */
+	tokenScopes?: readonly string[];
+	/** Id of the plugin making the call, if any. */
+	pluginId?: string;
+}
+
+/** What a check applies to. A check that names no collection applies site-wide. */
+export interface PermissionResource {
+	collection?: string;
+}
+
+/**
+ * Check if an actor has a specific permission
  */
 export function hasPermission(
-	user: { role: RoleLevel } | null | undefined,
+	actor: (Partial<Actor> & Pick<Actor, "role">) | null | undefined,
 	permission: Permission,
+	_resource?: PermissionResource,
 ): boolean {
-	if (!user) return false;
-	return user.role >= Permissions[permission];
+	if (!actor) return false;
+	return actor.role >= Permissions[permission];
 }
 
 /**
@@ -140,10 +165,11 @@ export function requirePermission(
  * Check if user can perform action on a resource they own
  */
 export function canActOnOwn(
-	user: { role: RoleLevel; id: string } | null | undefined,
+	user: Actor | null | undefined,
 	ownerId: string,
 	ownPermission: Permission,
 	anyPermission: Permission,
+	resource?: PermissionResource,
 ): boolean {
 	if (!user) return false;
 	// Defense in depth: an empty-string ownerId means "no recorded owner"
@@ -152,9 +178,9 @@ export function canActOnOwn(
 	// ownerId are "", treating them as a match would accidentally grant
 	// edit-own — fall through to the any-permission check instead.
 	if (ownerId !== "" && user.id === ownerId) {
-		return hasPermission(user, ownPermission);
+		return hasPermission(user, ownPermission, resource);
 	}
-	return hasPermission(user, anyPermission);
+	return hasPermission(user, anyPermission, resource);
 }
 
 /**

@@ -1,5 +1,6 @@
 import {
 	Badge,
+	Banner,
 	Button,
 	DropdownMenu,
 	Input,
@@ -10,7 +11,7 @@ import {
 } from "@cloudflare/kumo";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, plural } from "@lingui/core/macro";
-import { useLingui } from "@lingui/react/macro";
+import { Trans, useLingui } from "@lingui/react/macro";
 import {
 	Plus,
 	ArrowsLeftRight,
@@ -24,7 +25,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 
-import { ApiResponseError } from "../lib/api/client.js";
+import { ApiResponseError, fetchManifest } from "../lib/api/client.js";
 import {
 	createRedirect,
 	deleteRedirect,
@@ -423,6 +424,17 @@ function NotFoundPanel({
 	);
 }
 
+const BRACKETS = /[[\]]/g;
+
+/**
+ * The rule source that matches a logged 404 path and nothing else. Brackets in
+ * a source are pattern placeholders, and sources are compared percent-decoded,
+ * so encoding them keeps the rule an exact match.
+ */
+function literalSource(path: string): string {
+	return path.replace(BRACKETS, encodeURIComponent);
+}
+
 // ---------------------------------------------------------------------------
 // Redirect row
 // ---------------------------------------------------------------------------
@@ -614,6 +626,12 @@ export function Redirects() {
 		enabled: tab === "404s",
 	});
 
+	const { data: manifest } = useQuery({
+		queryKey: ["manifest"],
+		queryFn: fetchManifest,
+		enabled: tab === "404s",
+	});
+
 	// Delete mutation. A redirect that is already gone counts as deleted.
 	const deleteMutation = useMutation({
 		mutationFn: async (id: string) => {
@@ -649,14 +667,19 @@ export function Redirects() {
 	// One-click "Gone": create a 410 rule (no destination) for a 404 path.
 	const markGoneMutation = useMutation({
 		mutationFn: (path: string) =>
-			createRedirect({ source: path, destination: "", type: 410, enabled: true }),
+			createRedirect({
+				source: literalSource(path),
+				destination: "",
+				type: 410,
+				enabled: true,
+			}),
 		onSuccess: () => {
 			void refreshRedirects(queryClient);
 		},
 	});
 
 	function handleCreateFrom404(path: string) {
-		openForm({ defaultSource: path });
+		openForm({ defaultSource: literalSource(path) });
 		setTab("redirects");
 	}
 
@@ -729,11 +752,17 @@ export function Redirects() {
 									aria-hidden="true"
 								/>
 								{t`Redirects`}
-								{redirectsQuery.data && (
+								{redirectsQuery.data ? (
 									<Badge variant="secondary">
 										{redirects.length}
 										{redirectsQuery.hasNextPage ? "+" : ""}
 									</Badge>
+								) : (
+									redirectsQuery.isPending && (
+										<Badge variant="secondary">
+											<span className="invisible">0</span>
+										</Badge>
+									)
 								)}
 							</span>
 						),
@@ -855,6 +884,18 @@ export function Redirects() {
 						</>
 					)}
 				</>
+			)}
+
+			{tab === "404s" && manifest?.notFoundLog === false && (
+				<Banner
+					title={t`404 logging is turned off`}
+					description={
+						<Trans>
+							New 404 errors aren’t recorded because the site configuration sets{" "}
+							<code dir="ltr">notFoundLog: false</code>.
+						</Trans>
+					}
+				/>
 			)}
 
 			{tab === "404s" && (

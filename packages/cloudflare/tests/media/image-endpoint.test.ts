@@ -25,20 +25,22 @@ const sourceBytes = new TextEncoder().encode("source");
 const transformedBytes = new TextEncoder().encode("transformed");
 
 function context(query: string, contentType = "image/jpeg") {
-	const input = {
-		body: new ReadableStream({
+	const sourceStream = () =>
+		new ReadableStream({
 			start(controller) {
 				controller.enqueue(sourceBytes);
 				controller.close();
 			},
-		}),
+		});
+	const input = {
+		body: sourceStream(),
 		contentType,
 		size: sourceBytes.length,
 		downloads: 0,
 	};
 	const storage = {
 		download: vi.fn(async () => {
-			input.downloads++;
+			if (input.downloads++ > 0) input.body = sourceStream();
 			return input;
 		}),
 	};
@@ -81,9 +83,31 @@ afterEach(() => {
 	imageConfig.service.entrypoint = "@astrojs/cloudflare/image-service-workerd";
 	delete virtualConfig.routeCacheProvider;
 	vi.clearAllMocks();
+	vi.restoreAllMocks();
 });
 
 describe("Cloudflare image endpoint", () => {
+	it.each(["jpg", "jpeg"])(
+		"transforms JPEG requests with f=%s instead of serving the original",
+		async (format) => {
+			const { transform, output } = installImages();
+			const { ctx } = context(`w=1200&h=630&q=80&f=${format}&fit=cover&position=center`);
+
+			const response = await GET(ctx as never);
+
+			expect(response.status).toBe(200);
+			expect(response.headers.get("Content-Type")).toBe("image/jpeg");
+			expect(await response.text()).toBe("transformed");
+			expect(transform).toHaveBeenCalledWith({
+				width: 1200,
+				height: 630,
+				fit: "crop",
+				gravity: "center",
+			});
+			expect(output).toHaveBeenCalledWith({ format: "image/jpeg", quality: 80 });
+		},
+	);
+
 	it.each([
 		["low", 25],
 		["mid", 50],
@@ -237,7 +261,7 @@ describe("Cloudflare image endpoint", () => {
 		expect(ctx.cache.set).not.toHaveBeenCalled();
 	});
 
-	it("does not cache a failed transform", async () => {
+	it("serves the original uncached when the transform fails", async () => {
 		const { output } = installImages();
 		output.mockRejectedValueOnce(new Error("Images unavailable"));
 		vi.spyOn(console, "error").mockImplementation(() => {});
@@ -245,8 +269,95 @@ describe("Cloudflare image endpoint", () => {
 
 		const response = await GET(ctx as never);
 
-		expect(response.status).toBe(500);
+		expect(response.status).toBe(200);
+		expect(await response.text()).toBe("source");
+		expect(ctx.cache.set.mock.calls).toEqual([[false]]);
+	});
+
+	describe.each(["transform", "storage"])("%s error diagnostics", (stage) => {
+		it.each([
+			...([9422, 9432, 9413] as const).map((code) => ({
+				label: `non-enumerable Images error ${code}`,
+				error: Object.defineProperty(new Error(`Images error ${code}`), "code", { value: code }),
+				code,
+				message: `Images error ${code}`,
+			})),
+			{
+				label: "plain Error",
+				error: new Error("unavailable"),
+				code: undefined,
+				message: "unavailable",
+			},
+			{ label: "string", error: "unavailable", code: undefined, message: "unavailable" },
+			{ label: "null", error: null, code: undefined, message: "null" },
+			{ label: "undefined", error: undefined, code: undefined, message: "undefined" },
+		])("logs serializable details for $label", async ({ error, code, message }) => {
+			const { output } = installImages();
+			const { ctx, storage } = context("w=120");
+			const log = vi.spyOn(console, "error").mockImplementation(() => {});
+			if (stage === "transform") output.mockRejectedValueOnce(error);
+			else storage.download.mockRejectedValueOnce(error);
+
+			const response = await GET(ctx as never);
+
+			expect(response.status).toBe(stage === "transform" ? 200 : 500);
+			expect(await response.text()).toBe(
+				stage === "transform" ? "source" : "Internal Server Error",
+			);
+			expect(log).toHaveBeenCalledExactlyOnceWith(
+				stage === "transform"
+					? "[emdash] image transform failed, serving the original:"
+					: "[emdash] image transform failed:",
+				{ key: "photo.jpg", code, message },
+				error,
+			);
+			expect(JSON.parse(JSON.stringify(log.mock.calls[0]![1]))).toEqual({
+				key: "photo.jpg",
+				...(code === undefined ? {} : { code }),
+				message,
+			});
+		});
+	});
+
+	it("does not log missing storage objects as transform failures", async () => {
+		const { ctx, storage } = context("w=120");
+		storage.download.mockRejectedValueOnce(new Error("NOT_FOUND"));
+		const log = vi.spyOn(console, "error").mockImplementation(() => {});
+
+		const response = await GET(ctx as never);
+
+		expect(response.status).toBe(404);
+		expect(log).not.toHaveBeenCalled();
+	});
+
+	it("leaves a disabled route cache untouched when the transform fails", async () => {
+		const { output } = installImages();
+		output.mockRejectedValueOnce(new Error("Images unavailable"));
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		const { ctx } = context("w=120");
+		ctx.cache.enabled = false;
+
+		const response = await GET(ctx as never);
+
+		expect(response.status).toBe(200);
+		expect(await response.text()).toBe("source");
 		expect(ctx.cache.set).not.toHaveBeenCalled();
+	});
+
+	it("does not cache a failed transform when the original can't be read again", async () => {
+		const { output } = installImages();
+		output.mockRejectedValueOnce(new Error("Images unavailable"));
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		const { ctx, storage } = context("w=120");
+		const download = storage.download.getMockImplementation()!;
+		storage.download
+			.mockImplementationOnce(download)
+			.mockRejectedValueOnce(new Error("R2 unavailable"));
+
+		const response = await GET(ctx as never);
+
+		expect(response.status).toBe(500);
+		expect(ctx.cache.set.mock.calls).toEqual([[false]]);
 	});
 
 	it("uses the Images default quality for an omitted q", async () => {
@@ -338,24 +449,35 @@ async function request(options: {
 	query: string;
 	method?: string;
 	headers?: Record<string, string>;
-}): Promise<{ response: Response; body: TrackedBody }> {
-	const body = trackedBody();
+}): Promise<{
+	response: Response;
+	body: TrackedBody;
+	downloads: TrackedBody[];
+	cacheSet: ReturnType<typeof vi.fn>;
+}> {
+	const downloads: TrackedBody[] = [];
 	const storage = {
-		download: async () => ({
-			body: body.stream,
-			contentType: options.contentType,
-			size: 3,
-			lastModified: new Date("2026-01-01T00:00:00Z"),
-		}),
+		download: async () => {
+			const tracked = trackedBody();
+			downloads.push(tracked);
+			return {
+				body: tracked.stream,
+				contentType: options.contentType,
+				size: 3,
+				lastModified: new Date("2026-01-01T00:00:00Z"),
+			};
+		},
 	};
 	const url = `https://site.test/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fa.bin&${options.query}`;
-	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- the endpoint reads only request and locals
+	const cacheSet = vi.fn();
+	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- the endpoint reads only request, locals and cache
 	const ctx = {
 		request: new Request(url, { method: options.method ?? "GET", headers: options.headers }),
 		locals: { emdash: { storage } },
+		cache: { enabled: true, set: cacheSet },
 	} as unknown as APIContext;
 	const response = await GET(ctx);
-	return { response, body };
+	return { response, body: downloads[0]!, downloads, cacheSet };
 }
 
 describe("cloudflare image endpoint storage body", () => {
@@ -410,11 +532,103 @@ describe("cloudflare image endpoint storage body", () => {
 		expect(body.cancelled()).toBe(false);
 	});
 
-	it("cancels the download when the Images binding fails without reading it", async () => {
+	it("serves the original when the Images binding fails", async () => {
 		fakeEnv.IMAGES = failingImages;
 		vi.spyOn(console, "error").mockImplementation(() => {});
-		const { response, body } = await request({ contentType: "image/png", query: "w=100&f=webp" });
-		expect(response.status).toBe(500);
-		expect(body.cancelled()).toBe(true);
+		const { response, downloads, cacheSet } = await request({
+			contentType: "image/png",
+			query: "w=100&f=webp",
+		});
+		expect(response.status).toBe(200);
+		expect(cacheSet.mock.calls).toEqual([[false]]);
+		expect(response.headers.get("Last-Modified")).toBeNull();
+		expect(response.headers.get("Content-Type")).toBe("image/png");
+		expect(new Uint8Array(await response.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+		expect(downloads[0]!.cancelled()).toBe(true);
+		expect(downloads[1]!.cancelled()).toBe(false);
 	});
+
+	it("revalidates the original served after the Images binding fails", async () => {
+		fakeEnv.IMAGES = failingImages;
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		const first = await request({ contentType: "image/png", query: "w=100&f=webp" });
+		const etag = first.response.headers.get("ETag")!;
+		const { response, downloads } = await request({
+			contentType: "image/png",
+			query: "w=100&f=webp",
+			headers: { "If-None-Match": etag },
+		});
+		expect(response.status).toBe(304);
+		expect(response.headers.get("Last-Modified")).toBeNull();
+		expect(downloads.every((download) => download.cancelled())).toBe(true);
+	});
+
+	it("transforms again once the Images binding recovers", async () => {
+		fakeEnv.IMAGES = failingImages;
+		vi.spyOn(console, "error").mockImplementation(() => {});
+		const first = await request({ contentType: "image/png", query: "w=100&f=webp" });
+		fakeEnv.IMAGES = fakeImages;
+		const { response } = await request({
+			contentType: "image/png",
+			query: "w=100&f=webp",
+			headers: { "If-None-Match": first.response.headers.get("ETag")! },
+		});
+		expect(response.status).toBe(200);
+		expect(response.headers.get("ETag")).not.toBe(first.response.headers.get("ETag"));
+	});
+});
+
+describe("Cloudflare image endpoint outside EmDash storage", () => {
+	function imageContext(
+		href: string,
+		locals: object = { emdash: { storage: { download: vi.fn() } } },
+	) {
+		return {
+			request: new Request(
+				`https://example.test/_image?href=${encodeURIComponent(href)}&w=120&f=webp`,
+			),
+			locals,
+		};
+	}
+
+	it.each([
+		"https://attacker.example/_emdash/api/media/file/nested/photo.jpg",
+		"//attacker.example/_emdash/api/media/file/nested/photo.jpg",
+		"http:attacker.example/_emdash/api/media/file/nested/photo.jpg",
+		"http:/attacker.example/_emdash/api/media/file/nested/photo.jpg",
+	])("does not load internal media from another host (%s)", async (href) => {
+		const response = await GET(imageContext(href) as never);
+
+		expect(response.status).toBe(404);
+		expect(adapterGET).not.toHaveBeenCalled();
+	});
+
+	it("does not load cross-host internal media when storage is unavailable", async () => {
+		const response = await GET(
+			imageContext("https://attacker.example/_emdash/api/media/file/photo.jpg", {}) as never,
+		);
+
+		expect(response.status).toBe(404);
+		expect(adapterGET).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		"/_emdash/api/media/file/nested/photo.jpg",
+		"https://example.test/_emdash/api/media/file/nested/photo.jpg",
+	])("does not fetch internal media it cannot read from storage (%s)", async (href) => {
+		const response = await GET(imageContext(href) as never);
+
+		expect(response.status).toBe(404);
+		expect(adapterGET).not.toHaveBeenCalled();
+	});
+
+	it.each(["https://cdn.example.com/photo.jpg", "/_astro/logo.png"])(
+		"delegates other sources to the adapter endpoint (%s)",
+		async (href) => {
+			const response = await GET(imageContext(href) as never);
+
+			expect(response.status).toBe(418);
+			expect(adapterGET).toHaveBeenCalledOnce();
+		},
+	);
 });

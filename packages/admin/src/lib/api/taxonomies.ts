@@ -10,7 +10,8 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { API_BASE, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
+import { apiPath, withQuery, type ApiPath } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
 
 export interface TaxonomyTerm {
 	id: string;
@@ -110,7 +111,7 @@ export async function bulkTagPosts(
 	apply = false,
 	refreshOnly = false,
 ): Promise<{ results: BulkTagResult[]; cacheRefreshFailed: boolean }> {
-	const response = await apiFetch(`${API_BASE}/taxonomies/bulk-tag`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/taxonomies/bulk-tag`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ termId, items, apply, ...(refreshOnly ? { refreshOnly: true } : {}) }),
@@ -121,17 +122,15 @@ export async function bulkTagPosts(
 	);
 }
 
-export function withLocale(path: string, locale?: string): string {
-	return locale
-		? `${path}${path.includes("?") ? "&" : "?"}locale=${encodeURIComponent(locale)}`
-		: path;
+export function withLocale(path: ApiPath, locale?: string): ApiPath {
+	return locale ? withQuery(path, { locale }) : path;
 }
 
 /**
  * Fetch all taxonomy definitions
  */
 export async function fetchTaxonomyDefs(options: LocaleOptions = {}): Promise<TaxonomyDef[]> {
-	const response = await apiFetch(withLocale(`${API_BASE}/taxonomies`, options.locale));
+	const response = await apiFetch(withLocale(apiPath`${API_BASE_PATH}/taxonomies`, options.locale));
 	const data = await parseApiResponse<{ taxonomies: TaxonomyDef[] }>(
 		response,
 		i18n._(msg`Failed to fetch taxonomies`),
@@ -154,7 +153,7 @@ export async function fetchTaxonomyDef(
  * Create a custom taxonomy definition
  */
 export async function createTaxonomy(input: CreateTaxonomyInput): Promise<TaxonomyDef> {
-	const response = await apiFetch(`${API_BASE}/taxonomies`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/taxonomies`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
@@ -172,7 +171,9 @@ export async function createTaxonomy(input: CreateTaxonomyInput): Promise<Taxono
  * Takes no locale — the route removes the taxonomy in every language.
  */
 export async function deleteTaxonomy(name: string): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/taxonomies/${name}`, { method: "DELETE" });
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/taxonomies/${name}`, {
+		method: "DELETE",
+	});
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete taxonomy`));
 }
 
@@ -189,8 +190,9 @@ export async function fetchTerms(
 		params.set("includeCounts", String(options.includeCounts));
 	if (options.resolveFallback !== undefined)
 		params.set("resolveFallback", String(options.resolveFallback));
-	const query = params.size > 0 ? `?${params}` : "";
-	const response = await apiFetch(`${API_BASE}/taxonomies/${taxonomyName}/terms${query}`);
+	const response = await apiFetch(
+		withQuery(apiPath`${API_BASE_PATH}/taxonomies/${taxonomyName}/terms`, params),
+	);
 	const data = await parseApiResponse<{ terms: TaxonomyTerm[] }>(
 		response,
 		i18n._(msg`Failed to fetch terms`),
@@ -205,7 +207,7 @@ export async function createTerm(
 	taxonomyName: string,
 	input: CreateTermInput,
 ): Promise<TaxonomyTerm> {
-	const response = await apiFetch(`${API_BASE}/taxonomies/${taxonomyName}/terms`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/taxonomies/${taxonomyName}/terms`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
@@ -227,10 +229,7 @@ export async function updateTerm(
 	options: LocaleOptions = {},
 ): Promise<TaxonomyTerm> {
 	const response = await apiFetch(
-		withLocale(
-			`${API_BASE}/taxonomies/${taxonomyName}/terms/${encodeURIComponent(slug)}`,
-			options.locale,
-		),
+		withLocale(apiPath`${API_BASE_PATH}/taxonomies/${taxonomyName}/terms/${slug}`, options.locale),
 		{
 			method: "PUT",
 			headers: { "Content-Type": "application/json" },
@@ -256,7 +255,7 @@ export async function reorderTerms(
 	taxonomyName: string,
 	input: { parentId: string | null; ids: string[] },
 ): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/taxonomies/${taxonomyName}/reorder`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/taxonomies/${taxonomyName}/reorder`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
@@ -273,10 +272,7 @@ export async function deleteTerm(
 	options: LocaleOptions = {},
 ): Promise<void> {
 	const response = await apiFetch(
-		withLocale(
-			`${API_BASE}/taxonomies/${taxonomyName}/terms/${encodeURIComponent(slug)}`,
-			options.locale,
-		),
+		withLocale(apiPath`${API_BASE_PATH}/taxonomies/${taxonomyName}/terms/${slug}`, options.locale),
 		{ method: "DELETE" },
 	);
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete term`));
@@ -290,7 +286,7 @@ export async function fetchTermTranslations(
 ): Promise<TermTranslationsResponse> {
 	const response = await apiFetch(
 		withLocale(
-			`${API_BASE}/taxonomies/${taxonomyName}/terms/${encodeURIComponent(slug)}/translations`,
+			apiPath`${API_BASE_PATH}/taxonomies/${taxonomyName}/terms/${slug}/translations`,
 			options.locale,
 		),
 	);
@@ -312,7 +308,7 @@ export async function createTermTranslation(
 ): Promise<TaxonomyTerm> {
 	const response = await apiFetch(
 		withLocale(
-			`${API_BASE}/taxonomies/${taxonomyName}/terms/${encodeURIComponent(slug)}/translations`,
+			apiPath`${API_BASE_PATH}/taxonomies/${taxonomyName}/terms/${slug}/translations`,
 			options.locale,
 		),
 		{
