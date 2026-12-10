@@ -1,3 +1,5 @@
+import { configuredOrigin, createGuardedFetch } from "emdash/internal/egress";
+
 import {
 	type AiSearchProvider,
 	type ItemQuery,
@@ -19,6 +21,7 @@ import {
 } from "./shared.js";
 
 const API = "https://api.cloudflare.com/client/v4";
+const cloudflareApiFetch = createGuardedFetch(configuredOrigin(API));
 const REQUEST_TIMEOUT_MS = 15_000;
 
 /** Cloudflare API error codes for a missing, malformed, or rejected token. */
@@ -46,8 +49,7 @@ export class RestAiSearch implements AiSearchProvider {
 	constructor(
 		private readonly credentials: RestCredentials,
 		private readonly name: string,
-		// Workers rejects `fetch` called as a method of another object.
-		private readonly fetcher: typeof fetch = (input, init) => fetch(input, init),
+		private readonly fetcher: typeof globalThis.fetch = cloudflareApiFetch,
 	) {}
 
 	limitRequests(remaining: number): void {

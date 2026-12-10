@@ -2,48 +2,15 @@ import { adaptSandboxEntry } from "../adapt-sandbox-entry.js";
 import { normalizeManifestHook } from "../manifest-schema.js";
 import { ContentSaveRejectedError } from "../save-rejection.js";
 import type { PluginManifest, ResolvedPlugin } from "../types.js";
-import type { PageMetadataContribution } from "../types.js";
 import { inspectSandboxHookResult } from "./hook-result.js";
 import type { SandboxedPluginInstance } from "./types.js";
 
 const SANDBOX_REJECTION = Symbol("emdash:sandbox-save-rejection");
 
-export interface SandboxSaveRejectionDetails {
+export type SandboxSaveRejectionDetails = {
 	pluginId: string;
 	reason: string;
-}
-
-const VALID_METADATA_KINDS = new Set(["meta", "property", "link", "jsonld"]);
-const VALID_LINK_REL = new Set([
-	"canonical",
-	"alternate",
-	"author",
-	"license",
-	"nlweb",
-	"site.standard.document",
-]);
-
-function isValidMetadataContribution(value: unknown): value is PageMetadataContribution {
-	if (!value || typeof value !== "object" || !("kind" in value)) return false;
-	const contribution = value as Record<string, unknown>;
-	if (typeof contribution.kind !== "string" || !VALID_METADATA_KINDS.has(contribution.kind)) {
-		return false;
-	}
-	if (contribution.kind === "meta") {
-		return typeof contribution.name === "string" && typeof contribution.content === "string";
-	}
-	if (contribution.kind === "property") {
-		return typeof contribution.property === "string" && typeof contribution.content === "string";
-	}
-	if (contribution.kind === "link") {
-		return (
-			typeof contribution.href === "string" &&
-			typeof contribution.rel === "string" &&
-			VALID_LINK_REL.has(contribution.rel)
-		);
-	}
-	return contribution.graph != null && typeof contribution.graph === "object";
-}
+};
 
 export function getSandboxSaveRejectionDetails(error: unknown): SandboxSaveRejectionDetails | null {
 	if (!(error instanceof ContentSaveRejectedError) || !(SANDBOX_REJECTION in error)) return null;
@@ -57,7 +24,8 @@ export function getSandboxSaveRejectionDetails(error: unknown): SandboxSaveRejec
 /**
  * Represent an isolate-backed plugin inside the normal host hook pipeline.
  * The proxy contains metadata and RPC handlers only; plugin code remains in
- * the runner isolate.
+ * the runner isolate. The pipeline builds each payload and parses each result
+ * from the hook's declaration, as it does for native plugins.
  */
 export function createSandboxedPluginProxy(
 	manifest: PluginManifest,
@@ -72,13 +40,6 @@ export function createSandboxedPluginProxy(
 		hooks[hook.name] = {
 			handler: async (event: unknown) => {
 				const result = await instance.invokeHook(hook.name, event);
-				if (hook.name === "page:metadata") {
-					if (result == null) return null;
-					const contributions = (Array.isArray(result) ? result : [result]).filter(
-						isValidMetadataContribution,
-					);
-					return contributions.length > 0 ? contributions : null;
-				}
 				if (hook.name !== "content:beforeSave") return result;
 
 				const inspection = inspectSandboxHookResult(result);

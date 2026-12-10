@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 
 import { requirePerm } from "#api/authorize.js";
-import { apiError, apiSuccess, handleError, requireDb, unwrapResult } from "#api/error.js";
+import { apiError, apiSuccess, handleError, unwrapResult } from "#api/error.js";
 import { handleBylineUpdate } from "#api/handlers/bylines.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { bylineUpdateBody } from "#api/schemas.js";
@@ -36,8 +36,9 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
 	const denied = requirePerm(user, "bylines:manage");
 	if (denied) return denied;
 
-	const dbErr = requireDb(emdash?.db);
-	if (dbErr) return dbErr;
+	if (!emdash?.db) {
+		return apiError("NOT_CONFIGURED", "EmDash is not initialized", 500);
+	}
 
 	const body = await parseBody(request, bylineUpdateBody);
 	if (isParseError(body)) return body;
@@ -45,10 +46,10 @@ export const PUT: APIRoute = async ({ params, request, locals }) => {
 	const result = await handleBylineUpdate(emdash.db, params.id!, {
 		slug: body.slug,
 		displayName: body.displayName,
-		bio: body.bio ?? null,
-		avatarMediaId: body.avatarMediaId ?? null,
-		websiteUrl: body.websiteUrl ?? null,
-		userId: body.userId ?? null,
+		bio: body.bio,
+		avatarMediaId: body.avatarMediaId,
+		websiteUrl: body.websiteUrl,
+		userId: body.userId,
 		isGuest: body.isGuest,
 		// Forward `customFields` only when present so the repo treats an
 		// omitted key as "leave existing values untouched". An empty

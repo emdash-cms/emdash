@@ -20,13 +20,17 @@ import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
 import { useAdminBranding } from "../lib/admin-branding-context";
-import { apiFetch, fetchAuthMode } from "../lib/api";
+import { apiPath, fetchAuthMode } from "../lib/api";
+import { apiFetch } from "../lib/api/client";
 import { useAuthProviderList } from "../lib/auth-provider-context";
 import { sanitizeRedirectUrl } from "../lib/url";
 import { SUPPORTED_LOCALES } from "../locales/index.js";
 import { useLocale } from "../locales/useLocale.js";
 import { PasskeyLogin } from "./auth/PasskeyLogin";
 import { BrandLogo } from "./Logo.js";
+
+const PASSKEY_OPTIONS_PATH = apiPath`/_emdash/api/auth/passkey/options`;
+const PASSKEY_VERIFY_PATH = apiPath`/_emdash/api/auth/passkey/verify`;
 
 // ============================================================================
 // Types
@@ -60,7 +64,7 @@ function MagicLinkForm({ onBack }: MagicLinkFormProps) {
 		setIsLoading(true);
 
 		try {
-			const response = await apiFetch("/_emdash/api/auth/magic-link/send", {
+			const response = await apiFetch(apiPath`/_emdash/api/auth/magic-link/send`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ email: email.trim().toLowerCase() }),
@@ -267,8 +271,8 @@ export function LoginPage({ redirectUrl = "/_emdash/admin" }: LoginPageProps) {
 						<div className="space-y-6">
 							{/* Passkey Login */}
 							<PasskeyLogin
-								optionsEndpoint="/_emdash/api/auth/passkey/options"
-								verifyEndpoint="/_emdash/api/auth/passkey/verify"
+								optionsEndpoint={PASSKEY_OPTIONS_PATH}
+								verifyEndpoint={PASSKEY_VERIFY_PATH}
 								onSuccess={handleSuccess}
 								buttonText={t`Sign in with Passkey`}
 							/>

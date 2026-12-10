@@ -13,6 +13,7 @@ import { OptionsRepository } from "emdash";
 import { Kysely, SqliteDialect } from "kysely";
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 
+import { ContentRepository } from "../../core/src/database/repositories/content.js";
 import { NodeSqliteCompatDatabase as Database } from "../../core/src/db/node-sqlite-compat.js";
 import { waitForDeferredTasks } from "../../core/src/deferred-tasks.js";
 import { createKVAccess } from "../../core/src/plugins/context.js";
@@ -21,6 +22,11 @@ import {
 	bytesOverLimit,
 	INVALID_PLUGIN_HTTP_BYTES,
 } from "../../core/tests/fixtures/plugin-http.js";
+import { createSandboxTestRuntime } from "../../core/tests/utils/sandbox-runtime.js";
+import {
+	setupTestDatabaseWithCollections,
+	teardownTestDatabase,
+} from "../../core/tests/utils/test-db.js";
 import { createBridgeHandler, type BridgeHandlerOptions } from "../src/sandbox/bridge-handler.js";
 
 // Set up an in-memory SQLite database with the minimum tables needed
@@ -127,6 +133,7 @@ describe("Bridge Handler Conformance", () => {
 		) => Promise<unknown>;
 		taxonomyWrite?: BridgeHandlerOptions["taxonomyWrite"];
 		contentActions?: BridgeHandlerOptions["contentActions"];
+		storage?: BridgeHandlerOptions["storage"];
 	}) {
 		return createBridgeHandler({
 			pluginId: opts.pluginId ?? "test-plugin",
@@ -141,6 +148,7 @@ describe("Bridge Handler Conformance", () => {
 			commentModerate: opts.commentModerate,
 			taxonomyWrite: opts.taxonomyWrite,
 			contentActions: opts.contentActions,
+			storage: opts.storage,
 		});
 	}
 
@@ -1435,28 +1443,32 @@ describe("Bridge Handler Conformance", () => {
 			);
 		});
 		it("content/list clamps negative limit to 1", async () => {
-			await db.schema
-				.createTable("ec_posts")
-				.addColumn("id", "text", (col) => col.primaryKey())
-				.addColumn("deleted_at", "text")
-				.addColumn("title", "text")
-				.execute();
-			for (const id of ["post-1", "post-2", "post-3"]) {
-				await db
-					.insertInto("ec_posts" as any)
-					.values({ id, deleted_at: null, title: `Title ${id}` })
-					.execute();
-			}
+			const migrated = await setupTestDatabaseWithCollections();
+			try {
+				const repo = new ContentRepository(migrated);
+				for (const slug of ["post-1", "post-2", "post-3"]) {
+					await repo.create({ type: "post", slug, data: { title: `Title ${slug}` } });
+				}
 
-			const handler = makeHandler({ capabilities: ["read:content"] });
-			const result = await call(handler, "content/list", {
-				collection: "posts",
-				limit: -5,
-			});
-			expect(result.error).toBeUndefined();
-			const list = result.result as { items: unknown[] };
-			expect(list.items.length).toBeGreaterThanOrEqual(1);
-			expect(list.items.length).toBeLessThanOrEqual(1);
+				const handler = createBridgeHandler({
+					pluginId: "test-plugin",
+					version: "1.0.0",
+					capabilities: ["read:content"],
+					allowedHosts: [],
+					storageCollections: [],
+					db: migrated,
+					emailSend: () => null,
+				});
+				const result = await call(handler, "content/list", {
+					collection: "post",
+					limit: -5,
+				});
+				expect(result.error).toBeUndefined();
+				const list = result.result as { items: unknown[] };
+				expect(list.items).toHaveLength(1);
+			} finally {
+				await teardownTestDatabase(migrated);
+			}
 		});
 
 		it.each([-5, 0])("media/list clamps a %s limit to 1", async (limit) => {
@@ -1491,6 +1503,80 @@ describe("Bridge Handler Conformance", () => {
 			const list = result.result as { items: unknown[] };
 			expect(list.items.length).toBeGreaterThanOrEqual(1);
 			expect(list.items.length).toBeLessThanOrEqual(1);
+		});
+
+		it.each([
+			{ deleted: true, purges: true },
+			{ deleted: false, purges: false },
+		])(
+			"media/delete purges the route cache only when storage delete succeeds ($deleted)",
+			async ({ deleted, purges }) => {
+				await db.schema
+					.createTable("media")
+					.addColumn("id", "text", (col) => col.primaryKey())
+					.addColumn("storage_key", "text", (col) => col.notNull())
+					.addColumn("mime_type", "text", (col) => col.notNull())
+					.execute();
+				await db
+					.insertInto("media" as any)
+					.values({ id: "m-1", storage_key: "photo.png", mime_type: "image/png" })
+					.execute();
+				const storage = {
+					upload: vi.fn(),
+					download: vi.fn(),
+					delete: deleted
+						? vi.fn().mockResolvedValue(undefined)
+						: vi.fn().mockRejectedValue(new Error("bucket unavailable")),
+				};
+				const invalidateMedia = vi.fn().mockResolvedValue(undefined);
+				const handler = makeHandler({
+					capabilities: ["media:write"],
+					storage,
+					// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- media deletes only call invalidateMedia
+					contentActions: () => ({ invalidateMedia }) as any,
+				});
+
+				const result = await call(handler, "media/delete", { id: "m-1", invocationId: "inv-1" });
+
+				expect(result).toEqual({ result: true });
+				expect(storage.delete).toHaveBeenCalledWith("photo.png");
+				if (purges) {
+					expect(invalidateMedia).toHaveBeenCalledWith("test-plugin", "photo.png", "inv-1");
+				} else {
+					expect(invalidateMedia).not.toHaveBeenCalled();
+				}
+			},
+		);
+
+		it("media/delete removes a document without purging the route cache", async () => {
+			await db.schema
+				.createTable("media")
+				.addColumn("id", "text", (col) => col.primaryKey())
+				.addColumn("storage_key", "text", (col) => col.notNull())
+				.addColumn("mime_type", "text", (col) => col.notNull())
+				.execute();
+			await db
+				.insertInto("media" as any)
+				.values({ id: "m-1", storage_key: "report.pdf", mime_type: "application/pdf" })
+				.execute();
+			const storage = {
+				upload: vi.fn(),
+				download: vi.fn(),
+				delete: vi.fn().mockResolvedValue(undefined),
+			};
+			const invalidateMedia = vi.fn().mockResolvedValue(undefined);
+			const handler = makeHandler({
+				capabilities: ["media:write"],
+				storage,
+				// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- media deletes only call invalidateMedia
+				contentActions: () => ({ invalidateMedia }) as any,
+			});
+
+			const result = await call(handler, "media/delete", { id: "m-1", invocationId: "inv-1" });
+
+			expect(result).toEqual({ result: true });
+			expect(storage.delete).toHaveBeenCalledWith("report.pdf");
+			expect(invalidateMedia).not.toHaveBeenCalled();
 		});
 
 		it("media/list defaults a non-number limit", async () => {
@@ -1834,134 +1920,229 @@ describe("Bridge Handler Conformance", () => {
 		expect(beforeContentWrite).toHaveBeenCalledOnce();
 	});
 
-	describe("batch operations are transactional", () => {
+	describe("content writes through the runtime", () => {
+		let migrated: Kysely<any>;
+		let handler: ReturnType<typeof createBridgeHandler>;
+
 		beforeEach(async () => {
-			await db.schema
-				.createTable("ec_atomic_posts")
-				.addColumn("id", "text", (col) => col.primaryKey())
-				.addColumn("slug", "text", (col) => col.unique())
-				.addColumn("status", "text", (col) => col.defaultTo("draft"))
-				.addColumn("title", "text")
-				.addColumn("created_at", "text")
-				.addColumn("updated_at", "text")
-				.addColumn("deleted_at", "text")
-				.addColumn("version", "integer", (col) => col.defaultTo(1))
-				.addColumn("author_id", "text")
-				.addColumn("locale", "text", (col) => col.notNull().defaultTo("en"))
-				.addColumn("translation_group", "text")
-				.execute();
+			migrated = await setupTestDatabaseWithCollections();
+			const { contentCreate, contentActions } = createSandboxTestRuntime(migrated);
+			handler = createBridgeHandler({
+				pluginId: "test-plugin",
+				version: "1.0.0",
+				capabilities: ["write:content"],
+				allowedHosts: [],
+				storageCollections: [],
+				db: migrated,
+				emailSend: () => null,
+				contentCreate,
+				contentActions: () => contentActions,
+			});
 		});
 
-		it("contentCreateMany rolls back when a mid-batch insert fails", async () => {
-			const handler = makeHandler({ capabilities: ["write:content"] });
-			// Pre-insert a row that will collide with item index 2's slug.
-			await call(handler, "content/create", {
-				collection: "atomic_posts",
-				data: { slug: "conflict", title: "existing" },
+		afterEach(async () => {
+			await teardownTestDatabase(migrated);
+		});
+
+		it("content/update sets the entry's status from a status in data", async () => {
+			const post = await new ContentRepository(migrated).create({
+				type: "post",
+				slug: "seeded",
+				data: { title: "Seeded" },
 			});
 
-			const before = await db
-				.selectFrom("ec_atomic_posts" as any)
-				.selectAll()
-				.execute();
-			expect(before).toHaveLength(1);
-
-			const result = await call(handler, "content/createMany", {
-				collection: "atomic_posts",
-				items: [
-					{ slug: "a", title: "ok 1" },
-					{ slug: "b", title: "ok 2" },
-					{ slug: "conflict", title: "should fail" },
-					{ slug: "d", title: "would be ok" },
-				],
+			const result = await call(handler, "content/update", {
+				collection: "post",
+				id: post.id,
+				data: { status: "published" },
 			});
-			expect(result.error).toBeDefined();
 
-			// After the failed batch, only the pre-existing row should remain.
-			const after = await db
-				.selectFrom("ec_atomic_posts" as any)
-				.selectAll()
+			expect(result.result).toMatchObject({ id: post.id, status: "published" });
+			const rows = await migrated
+				.selectFrom("ec_post")
+				.select("status")
+				.where("id", "=", post.id)
 				.execute();
-			expect(after).toHaveLength(1);
-			expect((after[0] as any).slug).toBe("conflict");
+			expect(rows).toEqual([{ status: "published" }]);
+		});
+
+		it("content/create reports that creation is not configured without a runtime", async () => {
+			const unconfigured = createBridgeHandler({
+				pluginId: "test-plugin",
+				version: "1.0.0",
+				capabilities: ["write:content"],
+				allowedHosts: [],
+				storageCollections: [],
+				db: migrated,
+				emailSend: () => null,
+			});
+
+			const result = await call(unconfigured, "content/create", {
+				collection: "post",
+				data: { title: "x" },
+			});
+
+			expect(result.error).toBe("Content creation is not configured");
+			expect(await migrated.selectFrom("ec_post").select("id").execute()).toEqual([]);
 		});
 
 		it("reports a content write to the guard only once it has succeeded", async () => {
 			const rowsWhenRecorded: number[] = [];
 			const recordWrite = vi.fn(async () => {
-				const rows = await db
-					.selectFrom("ec_atomic_posts" as any)
-					.selectAll()
-					.execute();
+				const rows = await migrated.selectFrom("ec_post").selectAll().execute();
 				rowsWhenRecorded.push(rows.length);
 			});
-			const handler = makeHandler({
+			const { contentCreate, contentActions } = createSandboxTestRuntime(migrated);
+			const guarded = createBridgeHandler({
+				pluginId: "test-plugin",
+				version: "1.0.0",
 				capabilities: ["write:content"],
+				allowedHosts: [],
+				storageCollections: [],
+				db: migrated,
+				emailSend: () => null,
+				contentCreate,
+				contentActions: () => contentActions,
 				beforeContentWrite: async () => recordWrite,
 			});
 
-			await call(handler, "content/create", {
-				collection: "atomic_posts",
-				data: { slug: "taken", title: "first" },
-			});
-			const refused = await call(handler, "content/createMany", {
-				collection: "atomic_posts",
-				items: [{ slug: "fresh" }, { slug: "taken" }],
+			const refused = await call(guarded, "content/create", {
+				collection: "post",
+				data: { title: "Refused", unknown_field: "x" },
 			});
 			expect(refused.error).toBeDefined();
+			const created = await call(guarded, "content/create", {
+				collection: "post",
+				data: { title: "Created" },
+			});
+			expect(created.error).toBeUndefined();
 			expect(rowsWhenRecorded).toEqual([1]);
 		});
 
-		it("contentCreateMany commits all when no item fails", async () => {
-			const handler = makeHandler({ capabilities: ["write:content"] });
-			const result = await call(handler, "content/createMany", {
-				collection: "atomic_posts",
-				items: [
-					{ slug: "x1", title: "1" },
-					{ slug: "x2", title: "2" },
-					{ slug: "x3", title: "3" },
-				],
+		it("content/delete moves the entry to Trash and notifies its room", async () => {
+			const post = await new ContentRepository(migrated).create({
+				type: "post",
+				slug: "seeded",
+				data: { title: "Seeded" },
 			});
-			expect(result.result).toBeDefined();
-			const rows = await db
-				.selectFrom("ec_atomic_posts" as any)
-				.selectAll()
-				.execute();
-			expect(rows).toHaveLength(3);
-		});
-
-		it("contentDeleteMany moves each entry to Trash and notifies its room", async () => {
-			await db
-				.insertInto("ec_atomic_posts" as any)
-				.values([
-					{ id: "p1", slug: "p1" },
-					{ id: "p2", slug: "p2" },
-				])
-				.execute();
 			const notified: string[] = [];
 			setRoomNotifier({ notify: async (roomId) => void notified.push(roomId) });
 			try {
-				const result = await call(
-					makeHandler({ capabilities: ["write:content"] }),
-					"content/deleteMany",
-					{
-						collection: "atomic_posts",
-						ids: ["p1", "p2"],
-					},
-				);
-				expect(result.result).toBe(2);
+				const result = await call(handler, "content/delete", { collection: "post", id: post.id });
+				expect(result.result).toBe(true);
 				await waitForDeferredTasks();
 			} finally {
 				setRoomNotifier(null);
 			}
 
-			expect(notified).toEqual(["atomic_posts:p1", "atomic_posts:p2"]);
-			const rows = await db
-				.selectFrom("ec_atomic_posts" as any)
+			expect(notified).toEqual([`post:${post.id}`]);
+			const rows = await migrated
+				.selectFrom("ec_post")
 				.select("deleted_at")
-				.where("deleted_at", "is", null)
+				.where("id", "=", post.id)
 				.execute();
-			expect(rows).toEqual([]);
+			expect(rows).toEqual([{ deleted_at: expect.any(String) }]);
+		});
+
+		it("content/update and content/delete address an entry by ID, not by slug", async () => {
+			const post = await new ContentRepository(migrated).create({
+				type: "post",
+				slug: "seeded",
+				data: { title: "Seeded" },
+			});
+
+			const updated = await call(handler, "content/update", {
+				collection: "post",
+				id: "seeded",
+				data: { title: "Changed" },
+			});
+			expect(updated.error).toMatchObject({ code: "NOT_FOUND" });
+			const deleted = await call(handler, "content/delete", { collection: "post", id: "seeded" });
+			expect(deleted.result).toBe(false);
+			const rows = await migrated
+				.selectFrom("ec_post")
+				.select(["title", "deleted_at"])
+				.where("id", "=", post.id)
+				.execute();
+			expect(rows).toEqual([{ title: "Seeded", deleted_at: null }]);
+		});
+
+		it("content/update and content/delete act on the entry with that ID when another entry has it as its slug", async () => {
+			const repo = new ContentRepository(migrated);
+			await repo.create({ id: "home", type: "post", data: { title: "By ID" } });
+			const bySlug = await repo.create({ type: "post", slug: "home", data: { title: "By slug" } });
+
+			const updated = await call(handler, "content/update", {
+				collection: "post",
+				id: "home",
+				data: { title: "Changed" },
+			});
+			expect(updated.result).toMatchObject({ id: "home", data: { title: "Changed" } });
+			const deleted = await call(handler, "content/delete", { collection: "post", id: "home" });
+			expect(deleted.result).toBe(true);
+			const rows = await migrated
+				.selectFrom("ec_post")
+				.select(["id", "title", "draft_revision_id", "deleted_at"])
+				.where("id", "in", ["home", bySlug.id])
+				.orderBy("title")
+				.execute();
+			expect(rows).toEqual([
+				{
+					id: "home",
+					title: "By ID",
+					draft_revision_id: expect.any(String),
+					deleted_at: expect.any(String),
+				},
+				{ id: bySlug.id, title: "By slug", draft_revision_id: null, deleted_at: null },
+			]);
+		});
+
+		it("content/update refuses an seo key in data", async () => {
+			await migrated
+				.updateTable("_emdash_collections")
+				.set({ has_seo: 1 })
+				.where("slug", "=", "post")
+				.execute();
+			const post = await new ContentRepository(migrated).create({
+				type: "post",
+				slug: "seeded",
+				data: { title: "Seeded" },
+			});
+
+			const result = await call(handler, "content/update", {
+				collection: "post",
+				id: post.id,
+				data: { title: "Changed", seo: { title: "SEO title" } },
+			});
+
+			expect(result.error).toMatchObject({ code: "VALIDATION_ERROR" });
+			expect(await migrated.selectFrom("_emdash_seo").selectAll().execute()).toEqual([]);
+		});
+
+		it("users/list treats an empty cursor as the first page", async () => {
+			await migrated
+				.insertInto("users")
+				.values({
+					id: "user-1",
+					email: "person@example.com",
+					name: "Person",
+					role: 50,
+					created_at: new Date().toISOString(),
+				})
+				.execute();
+			const users = createBridgeHandler({
+				pluginId: "test-plugin",
+				version: "1.0.0",
+				capabilities: ["users:read"],
+				allowedHosts: [],
+				storageCollections: [],
+				db: migrated,
+				emailSend: () => null,
+			});
+
+			const result = await call(users, "users/list", { cursor: "" });
+
+			expect(result.result).toMatchObject({ items: [{ id: "user-1" }] });
 		});
 	});
 });

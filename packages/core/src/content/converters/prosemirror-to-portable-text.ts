@@ -4,11 +4,12 @@
  * Converts TipTap's ProseMirror JSON format to Portable Text for storage.
  */
 
-import { htmlBlockFields } from "@emdash-cms/admin/html-block";
+import { htmlBlockFields } from "@emdash-cms/internal-utils/html-block";
+import { normalizeAdjacentLinks } from "@emdash-cms/internal-utils/portable-text-links";
 import {
 	UnsafePortableTextTableError,
 	proseMirrorTableToPortableText,
-} from "@emdash-cms/admin/portable-text-table";
+} from "@emdash-cms/internal-utils/portable-text-table";
 
 import { sanitizeGalleryImages } from "./gallery.js";
 import {
@@ -566,7 +567,16 @@ function convertInlineContent(
 		});
 	}
 
-	return { children, markDefs };
+	return {
+		children,
+		markDefs: normalizeAdjacentLinks(
+			children,
+			markDefs,
+			new Set(
+				nodes.flatMap((node) => portableTextMarkDefsFromMarks(node.marks).map((def) => def._key)),
+			),
+		),
+	};
 }
 
 /**

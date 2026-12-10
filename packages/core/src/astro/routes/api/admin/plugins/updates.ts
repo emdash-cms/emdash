@@ -16,7 +16,8 @@ import type { APIRoute } from "astro";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess } from "#api/error.js";
-import { handleMarketplaceUpdateCheck, handleRegistryUpdateCheck } from "#api/index.js";
+import { handleMarketplaceUpdateCheck } from "#api/handlers/marketplace.js";
+import { handleRegistryUpdateCheck } from "#api/handlers/registry.js";
 
 import { getRegistryConfigInput } from "../../../../../registry/config.js";
 

@@ -12,6 +12,8 @@
  * precompiled package and can be unit-tested directly.
  */
 
+import mime from "mime/lite";
+
 import { INTERNAL_MEDIA_PREFIX } from "./normalize.js";
 
 /** Output formats the wrapped endpoint can produce on Cloudflare. */
@@ -48,6 +50,27 @@ function stripWeakEtagPrefix(value: string): string {
 /** A format string accepted by {@link ImageTransformOptions.format}. */
 export type ImageTransformFormat = (typeof ALLOWED_TRANSFORM_FORMATS)[number];
 
+/**
+ * Fit values Astro's image service may emit. Unknown values are dropped so
+ * backends keep their default behaviour.
+ */
+export const ALLOWED_TRANSFORM_FITS = [
+	"fill",
+	"contain",
+	"cover",
+	"scale-down",
+	"inside",
+	"outside",
+] as const;
+
+/** A fit string accepted by {@link ImageTransformOptions.fit}. */
+export type ImageTransformFit = (typeof ALLOWED_TRANSFORM_FITS)[number];
+
+/** Type guard for {@link ImageTransformFit}. */
+export function isTransformFit(value: string): value is ImageTransformFit {
+	return (ALLOWED_TRANSFORM_FITS as readonly string[]).includes(value);
+}
+
 /** Validated options for a single transform. */
 export interface ImageTransformOptions {
 	width?: number;
@@ -59,6 +82,19 @@ export interface ImageTransformOptions {
 	 * {@link DEFAULT_TRANSFORM_QUALITY}); lossless PNG deliberately gets none.
 	 */
 	quality?: number;
+	/**
+	 * How the rendition fills the requested box, from Astro's `fit`. Left
+	 * `undefined` when the request carried none or carried a value outside
+	 * {@link ALLOWED_TRANSFORM_FITS}, so callers keep their backend's default.
+	 */
+	fit?: ImageTransformFit;
+	/**
+	 * Which part of the image survives a crop, from Astro's `position`. Only
+	 * meaningful for fits that crop. Kept as the raw string: the vocabulary is
+	 * the backend's (a keyword like `center`, or coordinates), so mapping it is
+	 * the adapter's job.
+	 */
+	position?: string;
 }
 
 /** Long-lived cache for content-addressed image URLs. */
@@ -66,6 +102,89 @@ export const IMMUTABLE_IMAGE_CACHE = "public, max-age=31536000, immutable";
 
 /** Cache policy for media keys that Replace original may overwrite. */
 export const MUTABLE_MEDIA_CACHE_CONTROL = "public, max-age=0, must-revalidate";
+
+/** Route cache lifetime for media responses; replace and delete purge them sooner. */
+export const MEDIA_ROUTE_CACHE_MAX_AGE = 31_536_000;
+
+/** Route cache tag for the original file and every variant of a storage key. */
+export function mediaCacheTag(storageKey: string): string {
+	return `emdash:media:${storageKey}`;
+}
+
+/** Cloudflare drops tags longer than 1024 characters but still caches the response. */
+export function isCacheableMediaKey(storageKey: string): boolean {
+	return isSafeTransformKey(storageKey) && mediaCacheTag(storageKey).length <= 1024;
+}
+
+/**
+ * Whether media of this type and key can be in the route cache, so deleting its file needs a purge.
+ * Storage backends that infer the served type from the key's extension can serve an image even
+ * when the stored MIME type is not one.
+ */
+export function isRouteCachedMedia(storageKey: string, mimeType: string): boolean {
+	if (!isCacheableMediaKey(storageKey)) return false;
+	return mimeType.startsWith("image/") || (mime.getType(storageKey) ?? "").startsWith("image/");
+}
+
+/** Cache only plain local source URLs; preview queries still reach the transformer unchanged. */
+export function isCacheableMediaSource(href: string | null, requestUrl: URL): boolean {
+	const key = matchInternalMediaKey(href);
+	if (!key) return false;
+	const pathname = `${INTERNAL_MEDIA_PREFIX}${key}`;
+	// oxlint-disable-next-line emdash/no-request-origin -- request-local: matches an href that names this request's own host
+	return href === pathname || href === `${requestUrl.origin}${pathname}`;
+}
+
+/** Store the current response in the route cache only when its tag can be purged. */
+export function cacheMediaResponse(
+	cache: { enabled: boolean; set(options: { maxAge: number; tags: string[] }): void } | undefined,
+	storageKey: string,
+): void {
+	if (!cache?.enabled || !isCacheableMediaKey(storageKey)) return;
+	cache.set({ maxAge: MEDIA_ROUTE_CACHE_MAX_AGE, tags: [mediaCacheTag(storageKey)] });
+}
+
+/**
+ * Query parameters of an image endpoint URL, in the order Astro's `getURL`
+ * writes them. Stock-service endpoints redirect to this order without changing
+ * the source `href` value.
+ */
+const CANONICAL_TRANSFORM_PARAMS = ["href", "w", "h", "q", "f", "fit", "position", "background"];
+
+/**
+ * The canonical query for an image endpoint request, or `null` when the
+ * request already uses it. Known parameters keep their first value (the one
+ * the endpoint reads) in canonical order, followed by the parameters named in
+ * the adapter's `assetQueryParams` with the request's own values; everything
+ * else is dropped.
+ */
+export function canonicalTransformSearch(
+	url: URL,
+	assetQueryParams?: URLSearchParams,
+): string | null {
+	const params = url.searchParams;
+	const names = [...CANONICAL_TRANSFORM_PARAMS];
+	for (const name of assetQueryParams?.keys() ?? []) {
+		if (!names.includes(name)) names.push(name);
+	}
+	const canonical = new URLSearchParams();
+	for (const name of names) {
+		const value = params.get(name);
+		if (value !== null) canonical.append(name, value);
+	}
+	// Compared as serialized text: Workers Cache keys on the raw URL, so an
+	// equal query with different percent-encoding would be a separate entry.
+	const search = canonical.toString();
+	return search === url.search.slice(1) ? null : search;
+}
+
+/** `301` to the canonical form of an image endpoint URL. */
+export function canonicalTransformRedirect(url: URL, search: string): Response {
+	return new Response(null, {
+		status: 301,
+		headers: { Location: `${url.pathname}?${search}` },
+	});
+}
 
 /**
  * Format a Date as an HTTP-date (RFC 7231).
@@ -88,19 +207,21 @@ export function makeWeakEtag(size: number, lastModified?: Date, suffix?: string)
 
 /**
  * Build a canonical fingerprint of the transform query params that affect the
- * derived /_image bytes. Used as the suffix of a transform's weak ETag.
+ * derived /_image bytes. Used as the suffix of a transform's weak ETag, so
+ * values are percent-encoded to stay valid in a header.
  */
 export function getTransformFingerprint(params: URLSearchParams): string {
 	const parts: string[] = [];
 	const append = (name: string) => {
 		const value = params.get(name);
-		if (value !== null) parts.push(`${name}=${value}`);
+		if (value !== null) parts.push(`${name}=${encodeURIComponent(value)}`);
 	};
 	append("w");
 	append("h");
 	append("f");
 	append("q");
 	append("fit");
+	append("position");
 	return parts.join("&");
 }
 
@@ -167,11 +288,24 @@ const SAFE_INLINE_IMAGE_TYPES = new Set([
 ]);
 
 /**
- * Headers for streaming **original** stored bytes (the no-transform fallback).
- * Carries the same stored-XSS protections as the media file route: a sandbox
- * CSP, `nosniff`, and `Content-Disposition: attachment` for anything not on the
- * inline raster allowlist (so a stored SVG can't run scripts in the site
- * origin). Transformed output is always generated raster and doesn't need this.
+ * The media file route's stored-XSS protections: a sandbox CSP, `nosniff`, and
+ * `Content-Disposition: attachment` for anything not on the inline raster
+ * allowlist (so a stored SVG can't run scripts in the site origin).
+ */
+export function storedMediaProtectionHeaders(contentType: string): Record<string, string> {
+	return {
+		"X-Content-Type-Options": "nosniff",
+		"Content-Security-Policy":
+			"sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'",
+		"Content-Disposition": SAFE_INLINE_IMAGE_TYPES.has(contentType) ? "inline" : "attachment",
+	};
+}
+
+/**
+ * Headers for streaming **original** stored bytes (the no-transform fallback,
+ * and sources an image service hands back without rasterizing them). Carries
+ * the same stored-XSS protections as the media file route. Output the endpoint
+ * generated as raster doesn't need this.
  */
 export function originalMediaHeaders(
 	contentType: string,
@@ -181,10 +315,7 @@ export function originalMediaHeaders(
 	return {
 		"Content-Type": contentType,
 		"Cache-Control": MUTABLE_MEDIA_CACHE_CONTROL,
-		"X-Content-Type-Options": "nosniff",
-		"Content-Security-Policy":
-			"sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'",
-		"Content-Disposition": SAFE_INLINE_IMAGE_TYPES.has(contentType) ? "inline" : "attachment",
+		...storedMediaProtectionHeaders(contentType),
 		...(size !== undefined ? validatorHeaders(size, lastModified) : {}),
 	};
 }
@@ -211,11 +342,53 @@ export function isSafeTransformKey(key: string): boolean {
  * The component absolutizes same-origin media (Astro only optimizes absolute,
  * remote-allowed URLs), so `href` is typically `https://site/_emdash/...` but
  * may be relative. We match on the **pathname** only and never fetch `href` —
- * the key is read from our own storage — so the host is irrelevant and can't be
- * an SSRF vector. A dummy base resolves both absolute and relative forms and
- * strips any query/fragment.
+ * the key is read from our own storage. Hrefs that don't match are checked by
+ * {@link canDelegateImageHref} before the stock endpoint may fetch them. A
+ * dummy base resolves both absolute and relative forms and strips any
+ * query/fragment.
  */
 export function matchInternalMediaKey(href: string | null | undefined): string | null {
+	const pathname = internalMediaPathname(href);
+	if (pathname === null) return null;
+	const key = pathname.slice(INTERNAL_MEDIA_PREFIX.length);
+	if (!key || !isSafeTransformKey(key)) return null;
+	return key;
+}
+
+/**
+ * Whether the stock endpoint may load `href`, given the request's `origin`.
+ *
+ * `image.remotePatterns` allows the internal media route on every host, so the
+ * stock endpoint would fetch such an `href` from whatever host it names, and
+ * the request's own origin comes from a client-supplied `Host` header. EmDash
+ * media is only ever served from storage, so the internal media route is never
+ * delegated; other images are left to the stock endpoint's own checks. This
+ * checks `href` only: a redirect from an allowed host to a media path on
+ * another host is still followed by the stock endpoint.
+ */
+export function canDelegateImageHref(href: string | null | undefined, origin: string): boolean {
+	if (!href) return true;
+	const target = parseUrl(href, origin);
+	if (!target) return false;
+	// Astro matches `remotePatterns` against `href` parsed on its own, but fetches
+	// it resolved against the request origin. These differ for forms such as
+	// `http:host/path` on an https origin, so both readings are checked.
+	return !isInternalMediaUrl(target) && !isInternalMediaUrl(parseUrl(href));
+}
+
+function parseUrl(href: string, base?: string): URL | null {
+	try {
+		return new URL(href, base);
+	} catch {
+		return null;
+	}
+}
+
+function isInternalMediaUrl(url: URL | null): boolean {
+	return url?.pathname.startsWith(INTERNAL_MEDIA_PREFIX) ?? false;
+}
+
+function internalMediaPathname(href: string | null | undefined): string | null {
 	if (!href) return null;
 	let pathname: string;
 	try {
@@ -223,10 +396,7 @@ export function matchInternalMediaKey(href: string | null | undefined): string |
 	} catch {
 		return null;
 	}
-	if (!pathname.startsWith(INTERNAL_MEDIA_PREFIX)) return null;
-	const key = pathname.slice(INTERNAL_MEDIA_PREFIX.length);
-	if (!key || !isSafeTransformKey(key)) return null;
-	return key;
+	return pathname.startsWith(INTERNAL_MEDIA_PREFIX) ? pathname : null;
 }
 
 /** Type guard for {@link ImageTransformFormat}. */
@@ -256,14 +426,18 @@ export function resolveTransformQuality(
 }
 
 /**
- * Parse and validate `?w=&h=&f=&q=` query params. Width is required (it sizes
- * the rendition); dimensions are bounded so a request can't ask for an
- * unbounded or nonsensical transform. Format falls back to
+ * Parse and validate `?w=&h=&f=&q=&fit=&position=` query params. Width is
+ * required (it sizes the rendition); dimensions are bounded so a request can't
+ * ask for an unbounded or nonsensical transform. Format falls back to
  * {@link DEFAULT_TRANSFORM_FORMAT} when not requested. `q` accepts Astro presets
  * or finite numbers rounded and clamped to 1-100. It is otherwise left
- * `undefined` so the caller can apply a per-format
- * default (lossy formats get one, lossless PNG does not — see
+ * `undefined` so the caller can apply a per-format default (lossy formats get
+ * one, lossless PNG does not; see
  * {@link DEFAULT_TRANSFORM_QUALITY}).
+ *
+ * `fit` and `position` describe how the rendition fills its box. Each is left
+ * `undefined` when missing or unrecognised, and the platform endpoint maps it
+ * onto its backend's vocabulary.
  */
 export function parseTransformParams(params: URLSearchParams): ParsedTransformParams {
 	const width = parseDimension(params.get("w"));
@@ -273,7 +447,8 @@ export function parseTransformParams(params: URLSearchParams): ParsedTransformPa
 	const height = parseDimension(params.get("h"));
 	if (height === null) return { ok: false, message: "Invalid 'h' (height)" };
 
-	const formatRaw = params.get("f");
+	const requestedFormat = params.get("f");
+	const formatRaw = requestedFormat === "jpg" ? "jpeg" : requestedFormat;
 	let format: ImageTransformFormat = DEFAULT_TRANSFORM_FORMAT;
 	if (formatRaw !== null) {
 		if (!isTransformFormat(formatRaw)) {
@@ -296,7 +471,13 @@ export function parseTransformParams(params: URLSearchParams): ParsedTransformPa
 		}
 	}
 
-	return { ok: true, options: { width, height, format, quality } };
+	const fitRaw = params.get("fit");
+	const fit = fitRaw !== null && isTransformFit(fitRaw) ? fitRaw : undefined;
+
+	const positionRaw = params.get("position")?.trim();
+	const position = positionRaw ? positionRaw : undefined;
+
+	return { ok: true, options: { width, height, format, quality, fit, position } };
 }
 
 /**
