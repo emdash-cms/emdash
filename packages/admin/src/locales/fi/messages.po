@@ -269,7 +269,7 @@ msgstr "{0, plural, one {# tiedosto jäi lisäämättä, koska lähetyslista on 
 #. placeholder {0}: locationFolders.length
 #. placeholder {0}: visibleFolders.length
 #: packages/admin/src/components/MediaDetailPanel.tsx:1525
-#: packages/admin/src/components/MediaLibrary.tsx:963
+#: packages/admin/src/components/MediaLibrary.tsx:979
 msgid "{0, plural, one {# folder loaded} other {# folders loaded}}"
 msgstr "{0, plural, one {# kansio ladattu} other {# kansiota ladattu}}"
 
@@ -1777,8 +1777,8 @@ msgid "Add New"
 msgstr "Lisää uusi"
 
 #: packages/admin/src/components/MediaFolderDialog.tsx:160
-#: packages/admin/src/components/MediaLibrary.tsx:813
-#: packages/admin/src/components/MediaLibrary.tsx:818
+#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:834
 msgid "Add new folder"
 msgstr "Lisää uusi kansio"
 
@@ -2077,7 +2077,7 @@ msgstr "Kaikki lähteet"
 msgid "All statuses"
 msgstr "Kaikki tilat"
 
-#: packages/admin/src/components/MediaLibrary.tsx:945
+#: packages/admin/src/components/MediaLibrary.tsx:961
 #: packages/admin/src/components/MediaPickerModal.tsx:408
 #: packages/admin/src/components/Redirects.tsx:736
 msgid "All types"
@@ -2150,7 +2150,7 @@ msgstr "Alt-teksti"
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
-#: packages/admin/src/components/MediaLibrary.tsx:1179
+#: packages/admin/src/components/MediaLibrary.tsx:1196
 #: packages/admin/src/components/PortableTextEditor.tsx:4762
 #: packages/admin/src/components/PortableTextEditor.tsx:4828
 msgid "Alt text"
@@ -2162,11 +2162,11 @@ msgstr "Vaihtoehtoinen teksti"
 msgid "Alt Text"
 msgstr "Vaihtoehtoinen teksti"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1479
+#: packages/admin/src/components/MediaLibrary.tsx:1496
 msgid "Alt text is not applicable to folders"
 msgstr "Alt-teksti ei sovellu kansioihin"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "Alt text set"
 msgstr "Alt-teksti asetettu"
 
@@ -2494,7 +2494,7 @@ msgid "Attribution"
 msgstr "Tekijätieto"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:98
-#: packages/admin/src/components/MediaLibrary.tsx:948
+#: packages/admin/src/components/MediaLibrary.tsx:964
 #: packages/admin/src/components/MediaPickerModal.tsx:412
 msgid "Audio"
 msgstr "Ääni"
@@ -2682,7 +2682,7 @@ msgstr "Takaisin muokkaukseen."
 msgid "Back to login"
 msgstr "Takaisin kirjautumiseen"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1060
+#: packages/admin/src/components/MediaLibrary.tsx:1077
 msgid "Back to Main library"
 msgstr "Takaisin pääkirjastoon"
 
@@ -3524,7 +3524,7 @@ msgstr "Tyhjennä valmiit"
 #: packages/admin/src/components/calendar/CalendarFilters.tsx:185
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:88
 #: packages/admin/src/components/ContentList.tsx:1183
-#: packages/admin/src/components/MediaLibrary.tsx:1045
+#: packages/admin/src/components/MediaLibrary.tsx:1062
 #: packages/admin/src/components/Sections.tsx:369
 #: packages/admin/src/components/users/UserList.tsx:126
 #: packages/admin/src/routes/bylines.tsx:472
@@ -3535,8 +3535,8 @@ msgstr "Tyhjennä suodattimet"
 msgid "Clear formatting"
 msgstr "Poista muotoilu"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1045
-#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1062
+#: packages/admin/src/components/MediaLibrary.tsx:1102
 #: packages/admin/src/components/TaxonomyManager.tsx:1349
 msgid "Clear search"
 msgstr "Tyhjennä haku"
@@ -4349,7 +4349,7 @@ msgstr "Omia sivupalkkeja ei voitu ladata"
 msgid "Couldn't map \"{draft}\" to a MIME type. Type the MIME directly."
 msgstr "Arvoa \"{draft}\" ei voitu yhdistää MIME-tyyppiin. Kirjoita MIME suoraan."
 
-#: packages/admin/src/components/MediaLibrary.tsx:643
+#: packages/admin/src/components/MediaLibrary.tsx:657
 msgid "Couldn’t move file"
 msgstr "Tiedostoa ei voitu siirtää"
 
@@ -4671,7 +4671,7 @@ msgid "Crop selection. Use the Arrow keys to move it."
 msgstr "Rajausvalinta. Siirrä sitä nuolinäppäimillä."
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:773
-#: packages/admin/src/components/MediaLibrary.tsx:1314
+#: packages/admin/src/components/MediaLibrary.tsx:1331
 msgid "Cropped copy created."
 msgstr "Rajattu kopio luotu."
 
@@ -5424,7 +5424,7 @@ msgid "Document"
 msgstr "Asiakirja"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:95
-#: packages/admin/src/components/MediaLibrary.tsx:949
+#: packages/admin/src/components/MediaLibrary.tsx:965
 #: packages/admin/src/components/MediaPickerModal.tsx:413
 msgid "Documents"
 msgstr "Asiakirjat"
@@ -5612,7 +5612,7 @@ msgstr "Pudota kuva tähän tai <0>selaa</0>"
 msgid "Drop an image here or browse for {label}"
 msgstr "Pudota kuva tähän tai selaa ({label})"
 
-#: packages/admin/src/components/MediaLibrary.tsx:788
+#: packages/admin/src/components/MediaLibrary.tsx:804
 msgid "Drop files to upload"
 msgstr "Pudota tiedostot lähetystä varten"
 
@@ -5797,8 +5797,8 @@ msgid "Edit folder"
 msgstr "Muokkaa kansiota"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:1395
-#: packages/admin/src/components/MediaLibrary.tsx:1461
+#: packages/admin/src/components/MediaLibrary.tsx:1412
+#: packages/admin/src/components/MediaLibrary.tsx:1478
 msgid "Edit folder {0}"
 msgstr "Muokkaa kansiota {0}"
 
@@ -7803,7 +7803,7 @@ msgstr "Tiedosto mediakirjastosta"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1444
 #: packages/admin/src/components/MediaDetailPanel.tsx:1449
-#: packages/admin/src/components/MediaLibrary.tsx:1171
+#: packages/admin/src/components/MediaLibrary.tsx:1188
 msgid "Filename"
 msgstr "Tiedostonimi"
 
@@ -7873,7 +7873,7 @@ msgstr "Suodata lähteen mukaan"
 msgid "Filter by status"
 msgstr "Suodata tilan mukaan"
 
-#: packages/admin/src/components/MediaLibrary.tsx:951
+#: packages/admin/src/components/MediaLibrary.tsx:967
 #: packages/admin/src/components/MediaPickerModal.tsx:1346
 #: packages/admin/src/components/Redirects.tsx:737
 msgid "Filter by type"
@@ -7970,14 +7970,14 @@ msgstr "Kansio muokattu onnistuneesti"
 msgid "Folder unavailable"
 msgstr "Kansio ei ole käytettävissä"
 
-#: packages/admin/src/components/MediaLibrary.tsx:978
+#: packages/admin/src/components/MediaLibrary.tsx:994
 #: packages/admin/src/components/MediaPickerModal.tsx:1387
 msgid "Folders"
 msgstr "Kansiot"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1552
-#: packages/admin/src/components/MediaLibrary.tsx:988
-#: packages/admin/src/components/MediaLibrary.tsx:1491
+#: packages/admin/src/components/MediaLibrary.tsx:1004
+#: packages/admin/src/components/MediaLibrary.tsx:1508
 #: packages/admin/src/components/MediaPickerModal.tsx:1392
 msgid "Folders could not be loaded."
 msgstr "Kansioita ei voitu ladata."
@@ -8139,7 +8139,7 @@ msgstr "Google-vahvistus"
 msgid "GraphQL"
 msgstr "GraphQL"
 
-#: packages/admin/src/components/MediaLibrary.tsx:906
+#: packages/admin/src/components/MediaLibrary.tsx:922
 #: packages/admin/src/components/MediaPickerModal.tsx:1302
 msgid "Grid view"
 msgstr "Ruudukkonäkymä"
@@ -8551,7 +8551,7 @@ msgstr "Kuvan URL-osoite"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:93
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:256
-#: packages/admin/src/components/MediaLibrary.tsx:946
+#: packages/admin/src/components/MediaLibrary.tsx:962
 #: packages/admin/src/components/MediaPickerModal.tsx:410
 msgid "Images"
 msgstr "Kuvat"
@@ -8734,7 +8734,7 @@ msgstr "Yhteensopimaton"
 msgid "Increase column width"
 msgstr "Levennä saraketta"
 
-#: packages/admin/src/components/MediaLibrary.tsx:847
+#: packages/admin/src/components/MediaLibrary.tsx:863
 msgid "Index existing content and keep Used in results up to date."
 msgstr "Indeksoi olemassa oleva sisältö ja pidä Käytössä-tulokset ajan tasalla."
 
@@ -9261,10 +9261,10 @@ msgstr "Poistutaanko tallentamatta?"
 msgid "Left"
 msgstr "Vasen"
 
-#: packages/admin/src/components/MediaLibrary.tsx:335
-#: packages/admin/src/components/MediaLibrary.tsx:453
-#: packages/admin/src/components/MediaLibrary.tsx:748
-#: packages/admin/src/components/MediaLibrary.tsx:1280
+#: packages/admin/src/components/MediaLibrary.tsx:349
+#: packages/admin/src/components/MediaLibrary.tsx:467
+#: packages/admin/src/components/MediaLibrary.tsx:762
+#: packages/admin/src/components/MediaLibrary.tsx:1297
 #: packages/admin/src/components/MediaPickerModal.tsx:385
 #: packages/admin/src/components/MediaPickerModal.tsx:402
 msgid "Library"
@@ -9383,7 +9383,7 @@ msgstr "Luettelo"
 msgid "List each option only once."
 msgstr "Listaa kukin vaihtoehto vain kerran."
 
-#: packages/admin/src/components/MediaLibrary.tsx:915
+#: packages/admin/src/components/MediaLibrary.tsx:931
 #: packages/admin/src/components/MediaPickerModal.tsx:1312
 msgid "List view"
 msgstr "Listanäkymä"
@@ -9417,14 +9417,14 @@ msgstr "Lataa lisää"
 
 #: packages/admin/src/components/ContentList.tsx:953
 #: packages/admin/src/components/ContentList.tsx:1016
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/users/UserList.tsx:158
 msgid "Load More"
 msgstr "Lataa lisää"
 
 #: packages/admin/src/components/MediaDetailPanel.tsx:1571
-#: packages/admin/src/components/MediaLibrary.tsx:1017
-#: packages/admin/src/components/MediaLibrary.tsx:1213
+#: packages/admin/src/components/MediaLibrary.tsx:1033
+#: packages/admin/src/components/MediaLibrary.tsx:1230
 #: packages/admin/src/components/MediaPickerModal.tsx:1431
 msgid "Load more folders"
 msgstr "Lataa lisää kansioita"
@@ -9482,7 +9482,7 @@ msgstr "Ladataan editoria..."
 msgid "Loading exports…"
 msgstr "Ladataan vientejä…"
 
-#: packages/admin/src/components/MediaLibrary.tsx:962
+#: packages/admin/src/components/MediaLibrary.tsx:978
 msgid "Loading folders"
 msgstr "Ladataan kansioita"
 
@@ -9494,6 +9494,7 @@ msgstr "Ladataan kansioita..."
 msgid "Loading imports…"
 msgstr "Ladataan tuonteja…"
 
+#: packages/admin/src/components/MediaLibrary.tsx:1048
 #: packages/admin/src/components/MediaPickerModal.tsx:1448
 msgid "Loading media"
 msgstr "Ladataan mediaa"
@@ -9573,7 +9574,7 @@ msgstr "Ladataan vimpaimia..."
 #: packages/admin/src/components/MediaDetailPanel.tsx:623
 #: packages/admin/src/components/MediaDetailPanel.tsx:625
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
-#: packages/admin/src/components/MediaLibrary.tsx:1273
+#: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/MediaUsedIn.tsx:245
 #: packages/admin/src/components/PortableTextEditor.tsx:1973
 #: packages/admin/src/components/Redirects.tsx:880
@@ -9870,7 +9871,7 @@ msgid "visualEditing.mediaLibrary"
 msgstr "Mediakirjasto"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:167
-#: packages/admin/src/components/MediaLibrary.tsx:804
+#: packages/admin/src/components/MediaLibrary.tsx:820
 msgid "Media Library"
 msgstr "Mediakirjasto"
 
@@ -9878,7 +9879,7 @@ msgstr "Mediakirjasto"
 msgid "Media links were made relative"
 msgstr "Medialinkit muutettiin suhteellisiksi"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1266
+#: packages/admin/src/components/MediaLibrary.tsx:1283
 #: packages/admin/src/components/MediaPickerModal.tsx:1609
 msgid "Media pagination"
 msgstr "Median sivutus"
@@ -9901,7 +9902,7 @@ msgstr "Median käyttö"
 msgid "Media usage tracking"
 msgstr "Median käytön seuranta"
 
-#: packages/admin/src/components/MediaLibrary.tsx:844
+#: packages/admin/src/components/MediaLibrary.tsx:860
 msgid "Media usage tracking is indexing existing content"
 msgstr "Median käytön seuranta indeksoi olemassa olevaa sisältöä"
 
@@ -9913,11 +9914,11 @@ msgstr "Median käytön seuranta on pois käytöstä"
 msgid "Media usage tracking is ready"
 msgstr "Median käytön seuranta on valmis"
 
-#: packages/admin/src/components/MediaLibrary.tsx:845
+#: packages/admin/src/components/MediaLibrary.tsx:861
 msgid "Media usage tracking is setting up"
 msgstr "Median käytön seurantaa valmistellaan"
 
-#: packages/admin/src/components/MediaLibrary.tsx:842
+#: packages/admin/src/components/MediaLibrary.tsx:858
 msgid "Media usage tracking needs attention"
 msgstr "Median käytön seuranta vaatii huomiota"
 
@@ -10296,7 +10297,7 @@ msgid "Moved an image"
 msgstr "Kuva siirretty"
 
 #. placeholder {0}: folder.name
-#: packages/admin/src/components/MediaLibrary.tsx:636
+#: packages/admin/src/components/MediaLibrary.tsx:650
 msgid "Moved to {0}"
 msgstr "Siirretty kohteeseen {0}"
 
@@ -10459,7 +10460,7 @@ msgstr "Uusi kohde"
 msgid "New field"
 msgstr "Uusi kenttä"
 
-#: packages/admin/src/components/MediaLibrary.tsx:817
+#: packages/admin/src/components/MediaLibrary.tsx:833
 msgid "New folder"
 msgstr "Uusi kansio"
 
@@ -10580,7 +10581,7 @@ msgstr "Ei löydy: {label}."
 msgid "No 404 errors recorded yet."
 msgstr "404-virheitä ei ole vielä kirjattu."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1778
+#: packages/admin/src/components/MediaLibrary.tsx:1795
 msgid "No alt text"
 msgstr "Ei alt-tekstiä"
 
@@ -10812,8 +10813,8 @@ msgstr "Ei vastaavia kirjoittajia."
 msgid "No matching content found."
 msgstr "Vastaavaa sisältöä ei löytynyt."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1037
-#: packages/admin/src/components/MediaLibrary.tsx:1081
+#: packages/admin/src/components/MediaLibrary.tsx:1054
+#: packages/admin/src/components/MediaLibrary.tsx:1098
 msgid "No matching media"
 msgstr "Ei vastaavaa mediaa"
 
@@ -10834,11 +10835,11 @@ msgstr "Ei vastaavia aikavyöhykkeitä"
 msgid "No maximum"
 msgstr "Ei enimmäisarvoa"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1104
+#: packages/admin/src/components/MediaLibrary.tsx:1121
 msgid "No media available from this provider."
 msgstr "Tältä palveluntarjoajalta ei ole mediaa saatavilla."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1103
+#: packages/admin/src/components/MediaLibrary.tsx:1120
 #: packages/admin/src/components/MediaPickerModal.tsx:1469
 msgid "No media found"
 msgstr "Mediaa ei löydy"
@@ -11190,8 +11191,8 @@ msgstr "Avaa {0} uuteen välilehteen"
 
 #. placeholder {0}: folder.name
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:182
-#: packages/admin/src/components/MediaLibrary.tsx:1379
-#: packages/admin/src/components/MediaLibrary.tsx:1448
+#: packages/admin/src/components/MediaLibrary.tsx:1396
+#: packages/admin/src/components/MediaLibrary.tsx:1465
 msgid "Open folder {0}"
 msgstr "Avaa kansio {0}"
 
@@ -11220,7 +11221,7 @@ msgstr "Avaa uuteen välilehteen"
 msgid "Open read-only"
 msgstr "Avaa vain luettavaksi"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "Open setup"
 msgstr "Avaa määritys"
 
@@ -11943,7 +11944,7 @@ msgstr "Paina välilyöntiä ja poimi kuva. Siirrä kuvaa nuolinäppäimillä. P
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:37
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:42
 #: packages/admin/src/components/MediaDetailPanel.tsx:1678
-#: packages/admin/src/components/MediaLibrary.tsx:1169
+#: packages/admin/src/components/MediaLibrary.tsx:1186
 msgid "Preview"
 msgstr "Esikatselu"
 
@@ -12087,11 +12088,6 @@ msgstr "Julkaistaanko nyt?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Julkaise sisältöä, poista se julkaisusta, ajoita se ja poista ajoitus"
 
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:91
-msgid "visualEditing.published"
-msgstr "Julkaistu"
-
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12103,6 +12099,11 @@ msgstr "Julkaistu"
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1993
 msgid "Published"
+msgstr "Julkaistu"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:91
+msgid "visualEditing.published"
 msgstr "Julkaistu"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -13055,8 +13056,8 @@ msgstr "Käytöstä poistettu"
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
 #: packages/admin/src/components/MediaDetailPanel.tsx:1558
-#: packages/admin/src/components/MediaLibrary.tsx:982
-#: packages/admin/src/components/MediaLibrary.tsx:1494
+#: packages/admin/src/components/MediaLibrary.tsx:998
+#: packages/admin/src/components/MediaLibrary.tsx:1511
 #: packages/admin/src/components/MediaPickerModal.tsx:1277
 #: packages/admin/src/components/MediaPickerModal.tsx:1374
 #: packages/admin/src/components/MediaPickerModal.tsx:1399
@@ -13614,7 +13615,7 @@ msgstr "Hae lohkotyyppejä"
 msgid "Search blocks"
 msgstr "Hae lohkoja"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search by filename..."
 msgstr "Hae tiedostonimellä..."
@@ -13692,7 +13693,7 @@ msgstr "Hae IANA-aikavyöhykettä (esim. Europe/London)"
 msgid "Search form"
 msgstr "Hakulomake"
 
-#: packages/admin/src/components/MediaLibrary.tsx:928
+#: packages/admin/src/components/MediaLibrary.tsx:944
 #: packages/admin/src/components/MediaPickerModal.tsx:1327
 msgid "Search media"
 msgstr "Hae mediaa"
@@ -13769,7 +13770,7 @@ msgstr "Hae käyttäjiä"
 msgid "Search will be turned off for some collections"
 msgstr "Haku poistetaan käytöstä joistakin kokoelmista"
 
-#: packages/admin/src/components/MediaLibrary.tsx:927
+#: packages/admin/src/components/MediaLibrary.tsx:943
 #: packages/admin/src/components/MediaPickerModal.tsx:1325
 msgid "Search..."
 msgstr "Hae..."
@@ -14219,7 +14220,7 @@ msgstr "Aseta luonnokseksi"
 msgid "Set up an email provider in Email settings to email users."
 msgstr "Määritä sähköpostipalvelu Sähköposti-asetuksissa, jotta käyttäjille voi lähettää sähköpostia."
 
-#: packages/admin/src/components/MediaLibrary.tsx:840
+#: packages/admin/src/components/MediaLibrary.tsx:856
 msgid "Set up media usage tracking"
 msgstr "Määritä median käytön seuranta"
 
@@ -14560,12 +14561,12 @@ msgstr "Sivustokartat sekä absoluuttiset URL-osoitteet haun ja sosiaalisen medi
 msgid "Sites on Cloudflare D1 can additionally restore the database to any minute within the last 30 days using D1 Time Travel — always on, no setup required."
 msgstr "Cloudflare D1 -sivustoilla tietokannan voi lisäksi palauttaa mihin tahansa minuuttiin viimeisten 30 päivän ajalta D1 Time Travel -toiminnolla — aina käytössä, käyttöönottoa ei tarvita."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1176
+#: packages/admin/src/components/MediaLibrary.tsx:1193
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:280
 msgid "Size"
 msgstr "Koko"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1475
+#: packages/admin/src/components/MediaLibrary.tsx:1492
 msgid "Size is not applicable to folders"
 msgstr "Koko ei koske kansioita"
 
@@ -15310,7 +15311,7 @@ msgstr "Viety paketti ja tämä tuonti muuttavat sisältöä seuraavasti."
 msgid "The file is not a valid EmDash site package."
 msgstr "Tiedosto ei ole kelvollinen EmDash-sivustopaketti."
 
-#: packages/admin/src/components/MediaLibrary.tsx:646
+#: packages/admin/src/components/MediaLibrary.tsx:660
 msgid "The file or folder no longer exists."
 msgstr "Tiedostoa tai kansiota ei enää ole."
 
@@ -15912,7 +15913,7 @@ msgstr "Tämä tiedosto ei ole luettava EmDash-sivustopaketti."
 msgid "This file is not an EmDash site package: it must start with manifest.json."
 msgstr "Tämä tiedosto ei ole EmDash-sivustopaketti: sen on alettava tiedostolla manifest.json."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1052
+#: packages/admin/src/components/MediaLibrary.tsx:1069
 msgid "This folder is empty"
 msgstr "Tämä kansio on tyhjä"
 
@@ -16387,7 +16388,7 @@ msgstr "Roskakorin sivutus"
 msgid "True/false toggle"
 msgstr "Tosi/epätosi-kytkin"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1041
+#: packages/admin/src/components/MediaLibrary.tsx:1058
 msgid "Try a broader media type or clear your filters."
 msgstr "Kokeile laajempaa mediatyyppiä tai tyhjennä suodattimet."
 
@@ -16431,7 +16432,7 @@ msgstr "Yritä uudelleen"
 msgid "Try again in a moment."
 msgstr "Yritä hetken kuluttua uudelleen."
 
-#: packages/admin/src/components/MediaLibrary.tsx:653
+#: packages/admin/src/components/MediaLibrary.tsx:667
 msgid "Try again."
 msgstr "Yritä uudelleen."
 
@@ -16443,12 +16444,12 @@ msgstr "Yritä uudelleen. Jos virhe toistuu, tarkista palvelimen lokit."
 msgid "Try another code"
 msgstr "Kokeile toista koodia"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1082
+#: packages/admin/src/components/MediaLibrary.tsx:1099
 #: packages/admin/src/components/MediaPickerModal.tsx:1472
 msgid "Try another filename or clear your search."
 msgstr "Kokeile toista tiedostonimeä tai tyhjennä haku."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1040
+#: packages/admin/src/components/MediaLibrary.tsx:1057
 msgid "Try another filename, or clear your search and filters."
 msgstr "Kokeile toista tiedostonimeä, tai tyhjennä haku ja suodattimet."
 
@@ -16517,7 +16518,7 @@ msgstr "Kahdella tietueella on sama arvo kohdassa, jonka on oltava yksilöllinen
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
 #: packages/admin/src/components/FieldEditor.tsx:1692
-#: packages/admin/src/components/MediaLibrary.tsx:1173
+#: packages/admin/src/components/MediaLibrary.tsx:1190
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
 msgid "Type"
@@ -16548,7 +16549,7 @@ msgstr "Suodata kirjoittamalla"
 msgid "Type to search"
 msgstr "Hae kirjoittamalla"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1471
+#: packages/admin/src/components/MediaLibrary.tsx:1488
 msgid "Type: Folder"
 msgstr "Tyyppi: Kansio"
 
@@ -16836,7 +16837,7 @@ msgstr "Päivitetään..."
 msgid "visualEditing.uploadImage"
 msgstr "Lähetä"
 
-#: packages/admin/src/components/MediaLibrary.tsx:829
+#: packages/admin/src/components/MediaLibrary.tsx:845
 msgid "Upload"
 msgstr "Lähetä"
 
@@ -16879,18 +16880,18 @@ msgstr "Lähetys epäonnistui"
 msgid "Upload files"
 msgstr "Lähetä tiedostoja"
 
-#: packages/admin/src/components/MediaLibrary.tsx:747
-#: packages/admin/src/components/MediaLibrary.tsx:1057
-#: packages/admin/src/components/MediaLibrary.tsx:1072
-#: packages/admin/src/components/MediaLibrary.tsx:1096
+#: packages/admin/src/components/MediaLibrary.tsx:761
+#: packages/admin/src/components/MediaLibrary.tsx:1074
+#: packages/admin/src/components/MediaLibrary.tsx:1089
+#: packages/admin/src/components/MediaLibrary.tsx:1113
 msgid "Upload Files"
 msgstr "Lähetä tiedostoja"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1053
+#: packages/admin/src/components/MediaLibrary.tsx:1070
 msgid "Upload files here or move media here from Media Details."
 msgstr "Lähetä tiedostoja tähän tai siirrä mediaa tähän Median tiedoista."
 
-#: packages/admin/src/components/MediaLibrary.tsx:1069
+#: packages/admin/src/components/MediaLibrary.tsx:1086
 msgid "Upload images, videos, and documents to keep reusable assets in one place."
 msgstr "Lähetä kuvia, videoita ja asiakirjoja, jotta uudelleenkäytettävät aineistot pysyvät yhdessä paikassa."
 
@@ -16898,7 +16899,7 @@ msgstr "Lähetä kuvia, videoita ja asiakirjoja, jotta uudelleenkäytettävät a
 msgid "Upload Media"
 msgstr "Lähetä media"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1093
+#: packages/admin/src/components/MediaLibrary.tsx:1110
 msgid "Upload media to keep reusable assets in one place."
 msgstr "Lähetä mediaa, jotta uudelleenkäytettävät aineistot pysyvät yhdessä paikassa."
 
@@ -16915,7 +16916,7 @@ msgid "Upload site packages and check whether they can be imported. Admin includ
 msgstr "Lähetä sivustopaketteja ja tarkista, voidaanko ne tuoda. Pääkäyttäjän oikeudet sisältävät tämän. Valitse tämä pääkäyttäjän sijaan, jotta agentille annetaan suppeammat oikeudet."
 
 #. placeholder {0}: activeProviderInfo?.name || t`Library`
-#: packages/admin/src/components/MediaLibrary.tsx:748
+#: packages/admin/src/components/MediaLibrary.tsx:762
 msgid "Upload to {0}"
 msgstr "Lähetä kohteeseen {0}"
 
@@ -17270,7 +17271,7 @@ msgstr "Pystysuunta"
 
 #: packages/admin/src/components/AllowedTypesEditor.tsx:99
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
-#: packages/admin/src/components/MediaLibrary.tsx:947
+#: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
 #: packages/admin/src/components/PortableTextEditor.tsx:2568
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
@@ -17298,7 +17299,7 @@ msgstr "Näytä sähköpostipalvelun tila ja lähetä testisähköposteja"
 msgid "View live"
 msgstr "Näytä julkaistu"
 
-#: packages/admin/src/components/MediaLibrary.tsx:893
+#: packages/admin/src/components/MediaLibrary.tsx:909
 #: packages/admin/src/components/MediaPickerModal.tsx:1285
 msgid "View mode"
 msgstr "Näkymätila"
@@ -17307,7 +17308,7 @@ msgstr "Näkymätila"
 msgid "View published"
 msgstr "Näytä julkaistu"
 
-#: packages/admin/src/components/MediaLibrary.tsx:850
+#: packages/admin/src/components/MediaLibrary.tsx:866
 msgid "View setup"
 msgstr "Näytä asetukset"
 
@@ -17773,7 +17774,7 @@ msgstr "Omaa roolia ei voi muuttaa"
 msgid "You do not have permission to edit this asset."
 msgstr "Oikeus tämän aineiston muokkaukseen puuttuu."
 
-#: packages/admin/src/components/MediaLibrary.tsx:651
+#: packages/admin/src/components/MediaLibrary.tsx:665
 msgid "You don’t have permission to move this file."
 msgstr "Oikeus tämän tiedoston siirtoon puuttuu."
 
@@ -17965,8 +17966,8 @@ msgstr "Viimeisimpiä muokkauksia ei voitu tallentaa"
 msgid "Your LinkedIn profile username"
 msgstr "LinkedIn-profiilin käyttäjätunnus"
 
-#: packages/admin/src/components/MediaLibrary.tsx:1068
-#: packages/admin/src/components/MediaLibrary.tsx:1092
+#: packages/admin/src/components/MediaLibrary.tsx:1085
+#: packages/admin/src/components/MediaLibrary.tsx:1109
 msgid "Your media library is empty"
 msgstr "Mediakirjasto on tyhjä"
 
