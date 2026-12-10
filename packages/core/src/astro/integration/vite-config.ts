@@ -578,6 +578,7 @@ export function createViteConfig(
 	const adminRequire = createRequire(resolve(adminDistPath, "index.js"));
 	const adminLinguiReactPath = dirname(adminRequire.resolve("@lingui/react/package.json"));
 	const adminLinguiCorePath = dirname(adminRequire.resolve("@lingui/core/package.json"));
+	const adminReactQueryPath = dirname(adminRequire.resolve("@tanstack/react-query/package.json"));
 	const cloudflare = isCloudflareAdapter(options.astroConfig);
 	const isDev = command === "dev";
 	const projectRoot = fileURLToPath(options.astroConfig.root);
@@ -610,12 +611,13 @@ export function createViteConfig(
 		},
 		resolve: {
 			dedupe: ["@emdash-cms/admin", "react", "react-dom"],
-			// Admin and auth providers must share Lingui's React context. In pnpm
+			// Admin, auth providers, and plugins must share provider contexts. In pnpm
 			// installs, resolving each package from its importer can otherwise load
 			// separate copies even when the versions match.
 			alias: [
 				{ find: "@lingui/react", replacement: adminLinguiReactPath },
 				{ find: "@lingui/core", replacement: adminLinguiCorePath },
+				{ find: "@tanstack/react-query", replacement: adminReactQueryPath },
 				// Array form so more-specific entries are checked first. The styles.css
 				// alias must come before the package alias, otherwise Vite's prefix
 				// matching on "@emdash-cms/admin" would resolve
@@ -856,6 +858,11 @@ export function createViteConfig(
 					]
 				: [
 						"@emdash-cms/admin",
+						// Plugin admin entries load as source. Optimize their shared providers
+						// separately so the admin bundle cannot inline private contexts.
+						"@lingui/core",
+						"@lingui/react",
+						"@tanstack/react-query",
 						"@astrojs/react/client.js",
 						// The admin route hydrates this wrapper, which also pulls in
 						// emdash/plugin-utils from plugin admin pages. The dep scan never
