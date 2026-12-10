@@ -91,7 +91,7 @@ pnpm wrangler deploy
 
 With the default runtime migration mode, `auto`, the deployed site applies pending core migrations on its first request. A Cloudflare Worker leaves [large content migrations](/deployment/core-migrations/#apply-large-content-migrations-from-the-cli) to `emdash migrate` and answers with 503 until they are applied. Do not deploy a build with pending migrations until the required recovery point exists. To apply migrations before the new code receives traffic, and to verify the deployed database afterwards, follow [Manage Core Database Migrations](/deployment/core-migrations/). Its `emdash migrate --check` command exits non-zero when the deployed database has pending or unknown migrations for the installed version.
 
-After the deploy, open the admin, load at least one public page, edit and publish a disposable entry, and upload and retrieve a disposable media file. If the site uses scheduled tasks or sandboxed plugins, verify those paths too.
+After the deploy, open the admin, load at least one public page, edit and publish a disposable entry, and upload and retrieve a disposable media file. If the site uses MCP, reconnect a client and call `tools/list` to verify that it returns a nonempty set of unique tools without a JSON-RPC error. If the site uses scheduled tasks or sandboxed plugins, verify those paths too.
 
 ## Notes for specific releases
 
@@ -156,4 +156,5 @@ If creating or saving entries in a collection fails and the server log shows `no
 - The build fails, or a page of your own errors at runtime: read the release entries marked **Breaking** for the versions you skipped and make the changes they state.
 - A plugin fails to load: read the plugin's own release entry and [Upgrading plugins on your site](/plugins/upgrading-sites/).
 - An error names an Astro API or an `@astrojs/*` package: EmDash requires Astro 6 or later. Astro's [upgrade guide](https://docs.astro.build/en/upgrade-astro/) explains how to update `astro` and its official integrations together.
+- OAuth succeeds but an MCP client connects with zero tools: follow [MCP's zero-tools troubleshooting](/reference/mcp-server/#troubleshoot-oauth-connections-with-zero-tools).
 - To return to the previous release, reinstall the matching previous package versions and redeploy that artifact. Reinstalling does not undo core migrations. If the previous artifact cannot use the migrated database, stop traffic and restore the pre-update database and artifact together; restore media only if the update changed it.

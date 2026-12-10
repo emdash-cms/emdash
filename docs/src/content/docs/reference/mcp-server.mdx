@@ -376,4 +376,27 @@ A refusal from an entry's edit lock carries the holder in `_meta.details`:
 }
 ```
 
-Authentication failures use codes such as `INSUFFICIENT_SCOPE` and `INSUFFICIENT_PERMISSIONS`. Transport failures use the JSON-RPC internal-error code `-32603` and do not expose the underlying exception.
+Authentication failures use codes such as `INSUFFICIENT_SCOPE` and `INSUFFICIENT_PERMISSIONS`. Internal exceptions handled by the MCP SDK, including schema conversion failures during `tools/list`, return JSON-RPC code `-32603` with the exception message. The SDK returns this error to the client; `wrangler tail` may not show an uncaught exception.
+
+## Troubleshoot OAuth connections with zero tools
+
+If OAuth succeeds but the client reports a connection with zero tools, and `tools/list` returns HTTP 200 with an SSE JSON-RPC error containing `-32603` and `Cannot read properties of undefined (reading 'push')`, check the installed Zod and MCP SDK versions. One affected combination is EmDash `1.5.0` with tool schemas built by Zod `4.6.7`, while `@modelcontextprotocol/sdk` `1.29.0` resolves a nested Zod `4.3.6` in Yarn Classic workspaces. The SDK's schema converter must be compatible with the Zod version that created the schemas. Duplicate Zod installations do not all produce this failure.
+
+Inspect the dependency tree from the workspace root:
+
+```bash
+yarn why zod
+yarn why @modelcontextprotocol/sdk
+```
+
+For the affected versions, add this entry to `resolutions` in the workspace root's `package.json`. Create the object if it is absent, and preserve any existing entries.
+
+```json title="package.json"
+{
+	"resolutions": {
+		"**/@modelcontextprotocol/sdk/zod": "4.6.7"
+	}
+}
+```
+
+This targeted resolution aligns the SDK's nested converter with EmDash's schemas; pinning only the MCP SDK version does not guarantee that alignment. Run `yarn install`, confirm that the dependency tree uses the compatible Zod version, then rebuild and redeploy the site. Reconnect the client and call `tools/list`; it should return a nonempty set of unique tools without a JSON-RPC error. For other dependency installations, use the Zod version required by `emdash` in the `yarn why zod` output rather than keeping an old Zod version pinned permanently. See Yarn's [selective dependency resolutions](https://classic.yarnpkg.com/en/docs/selective-version-resolutions/) documentation for the resolution syntax.
