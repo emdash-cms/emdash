@@ -3,10 +3,11 @@ import type { Kysely } from "kysely";
 import type { Database } from "../types.js";
 import {
 	getExactMigrationStatus,
+	isLatestMigrationApplied,
+	isMigrationCountCurrent,
 	MigrationLockHeldError,
 	MigrationRowLimitError,
-	runMigrations,
-} from "./runner.js";
+} from "./status.js";
 
 export type RuntimeMigrationMode = "auto" | "check" | "manual";
 
@@ -89,10 +90,20 @@ export async function enforceRuntimeMigrationPolicy(
 ): Promise<void> {
 	if (mode === "manual") return;
 	if (mode === "auto") {
+		const latestMigrationApplied =
+			options.latestMigrationApplied !== undefined
+				? options.latestMigrationApplied
+				: options.appliedCount !== undefined
+					? isMigrationCountCurrent(options.appliedCount)
+					: await isLatestMigrationApplied(db);
+		if (latestMigrationApplied === true) {
+			return;
+		}
+		const { runMigrations } = await import("./runner.js");
 		await runMigrations(db, {
 			contentRowLimit: options.contentRowLimit,
 			appliedCount: options.appliedCount,
-			latestMigrationApplied: options.latestMigrationApplied,
+			latestMigrationApplied,
 		});
 		return;
 	}
