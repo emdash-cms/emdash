@@ -3541,11 +3541,11 @@ msgstr ""
 msgid "Clear search"
 msgstr "검색 초기화"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "저장된 값 지우기"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "{fieldKey}의 저장된 값 지우기"
 
@@ -4708,7 +4708,7 @@ msgstr "현재 셀"
 msgid "Current version"
 msgstr ""
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "이미 설정됨 — 변경하려면 새 값을 입력하세요"
 
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr ""
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "설정되지 않음"
@@ -17621,7 +17621,7 @@ msgstr "너비"
 msgid "Widths"
 msgstr "너비"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "저장 시 지워집니다"
 

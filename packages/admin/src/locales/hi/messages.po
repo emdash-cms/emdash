@@ -3541,11 +3541,11 @@ msgstr "फ़ॉर्मेटिंग साफ़ करें"
 msgid "Clear search"
 msgstr "स्पष्ट खोज"
 
-#: packages/admin/src/components/PluginSettings.tsx:353
+#: packages/admin/src/components/PluginSettings.tsx:354
 msgid "Clear stored value"
 msgstr "संग्रहित मूल्य साफ़ करें"
 
-#: packages/admin/src/components/PluginSettings.tsx:351
+#: packages/admin/src/components/PluginSettings.tsx:352
 msgid "Clear stored value for {fieldKey}"
 msgstr "{fieldKey} के लिए संग्रहीत मान साफ़ करें"
 
@@ -4708,7 +4708,7 @@ msgstr "वर्तमान सेल"
 msgid "Current version"
 msgstr "मौजूदा वर्शन"
 
-#: packages/admin/src/components/PluginSettings.tsx:339
+#: packages/admin/src/components/PluginSettings.tsx:340
 msgid "Currently set — enter a new value to replace"
 msgstr "वर्तमान में सेट - प्रतिस्थापित करने के लिए एक नया मान दर्ज करें"
 
@@ -11039,7 +11039,7 @@ msgid "Not saved yet"
 msgstr "अभी तक सहेजा नहीं गया"
 
 #: packages/admin/src/components/ContentList.tsx:1716
-#: packages/admin/src/components/PluginSettings.tsx:340
+#: packages/admin/src/components/PluginSettings.tsx:341
 #: packages/admin/src/components/settings/GeneralSettings.tsx:384
 msgid "Not set"
 msgstr "सेट नहीं"
@@ -17621,7 +17621,7 @@ msgstr "चौड़ाई"
 msgid "Widths"
 msgstr "चौड़ाई"
 
-#: packages/admin/src/components/PluginSettings.tsx:337
+#: packages/admin/src/components/PluginSettings.tsx:338
 msgid "Will be cleared on save"
 msgstr "सेव करने पर साफ़ हो जाएगा"
 
