@@ -379,6 +379,47 @@ describe("GET /_image over EmDash media", () => {
 		},
 	);
 
+	describe("crop position", () => {
+		const halves = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="20" height="20" fill="red"/><rect x="20" width="20" height="20" fill="blue"/></svg>`;
+
+		async function crop(position: string): Promise<Response> {
+			configuredService = sharpService;
+			const download = vi.fn(() =>
+				Promise.resolve({
+					body: new Response(halves).body!,
+					contentType: "image/svg+xml",
+					size: new TextEncoder().encode(halves).byteLength,
+					lastModified: new Date("2026-01-15T12:00:00.000Z"),
+				}),
+			);
+			const request = new Request(
+				`http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fhalves.svg&w=8&h=8&f=png&fit=cover&position=${position}`,
+			);
+			return GET(buildContext(request, { download }));
+		}
+
+		async function bytes(response: Response): Promise<Uint8Array> {
+			expect(response.status).toBe(200);
+			return new Uint8Array(await response.arrayBuffer());
+		}
+
+		it("crops to the position sharp knows", async () => {
+			const left = await bytes(await crop("left"));
+			const right = await bytes(await crop("right"));
+
+			expect(left).not.toEqual(right);
+		});
+
+		it.each(["bogus", "top+left", "%0A"])(
+			"crops from the centre when sharp does not know position=%s",
+			async (position) => {
+				const centre = await bytes(await crop("centre"));
+
+				expect(await bytes(await crop(position))).toEqual(centre);
+			},
+		);
+	});
+
 	it("labels AVIF output from the image service as AVIF", async () => {
 		configuredService = sharpService;
 		const request = new Request(
@@ -1090,6 +1131,26 @@ describe("GET /_image for an image fetched over the network", () => {
 		const bytes = new Uint8Array(await response.arrayBuffer());
 		expect(new TextDecoder().decode(bytes.subarray(4, 12))).toBe("ftypavif");
 	});
+
+	it.each(["bogus", "top+left"])(
+		"crops a fetched image from the centre when sharp does not know position=%s",
+		async (position) => {
+			configuredService = sharpService;
+			const halves = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="20" height="20" fill="red"/><rect x="20" width="20" height="20" fill="blue"/></svg>`;
+			fetchMock.mockImplementation(() => Promise.resolve(new Response(halves)));
+			const crop = async (value: string) => {
+				const response = await send(
+					"https://cdn.example.com/halves.svg",
+					undefined,
+					`&w=8&h=8&f=png&fit=cover&position=${value}`,
+				);
+				expect(response.status).toBe(200);
+				return new Uint8Array(await response.arrayBuffer());
+			};
+
+			expect(await crop(position)).toEqual(await crop("centre"));
+		},
+	);
 
 	it.each([
 		{ maxUploadSize: 8 * 1024, status: 404 },
