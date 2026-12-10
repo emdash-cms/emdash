@@ -54,6 +54,7 @@ const CONTENT_WRITE_OPERATIONS = new Set<PluginOperationName>([
 ]);
 const CONTENT_WRITE_ERROR_CODES = new Set([
 	"CONFLICT",
+	"DELETE_BLOCKED",
 	"NOT_FOUND",
 	"SAVE_REJECTED",
 	"VALIDATION_ERROR",

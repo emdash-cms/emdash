@@ -189,7 +189,7 @@ describe("runtime defers media:afterUpload hooks through after()", () => {
 			filename: original.filename,
 			mimeType: original.mimeType,
 			size: 8,
-			url: `/media/${original.id}/${original.filename}`,
+			url: `/_emdash/api/media/asset/${original.id}/${original.filename}`,
 			createdAt: original.createdAt,
 		});
 	});

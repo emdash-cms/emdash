@@ -1688,9 +1688,8 @@ function isDeclaredObject(op: PluginOperationName, key: string, value: Record<st
 
 /**
  * Arguments whose schema takes a value of any type, or a page size outside
- * 1–100: open values, request options the handler parses, arguments the
- * operation coerces, ignores or clamps, and `originHook`, which `content/create`
- * checks after the site write fence.
+ * 1–100: open values, request options the handler parses, and arguments the
+ * operation coerces, ignores or clamps.
  */
 const ACCEPTS_ANY_VALUE = [
 	'kv/set value: ["not-an-object"]',
@@ -1710,7 +1709,6 @@ const ACCEPTS_ANY_VALUE = [
 	"content/list limit: 101",
 	"content/list limit: 1.5",
 	'content/listRevisions options.limit: ["12"]',
-	'content/create originHook: [12345,"wrong"]',
 	"redirect/list limit: 0",
 	"redirect/list limit: 101",
 	"redirect/list limit: 1.5",

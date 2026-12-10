@@ -5,6 +5,7 @@
 Adds a declared contract for every plugin hook. Native and sandboxed plugins receive the same event: the fields documented for the hook, filtered by the capabilities the plugin declares. EmDash reads each handler's return value against the shape the hook accepts.
 
 - A content entry's `byline` and `bylines` in content hook events need the `bylines:read` capability. Entry IDs, revision IDs, other entry metadata, and `actor` are delivered as before.
+- In `media:afterUpload` events, `media.url` for a plugin without the `media:bytes:read` capability is the authenticated asset URL that `ctx.media.get()` returns, `/_emdash/api/media/asset/{id}/{filename}`. Plugins with `media:bytes:read` receive the file URL the host stores, which can name the file's storage key.
 - `page:metadata` and `page:fragments` events gain `page.preview`, which is `true` when the page renders a draft through a preview link. `page.url` keeps its query string. The `_preview` parameter keeps its name and loses its value.
 - Each plugin receives its own copy of the page context, so a handler that changes it does not affect other plugins or the rendered page.
 - `content:beforeSave` applies a returned string `slug` along with the field values. Other keys that are not collection fields, such as `status` or `authorId`, are ignored and no longer fail the save.

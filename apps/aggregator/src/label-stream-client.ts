@@ -2,7 +2,7 @@ import { decodeFirst, fromBytes, isBytes } from "@atcute/cbor";
 import { fromBase64Pad, fromBase64Url } from "@atcute/multibase";
 import { parseSignedListingLabel, type SignedListingLabel } from "@emdash-cms/registry-moderation";
 
-import { isPlainObject } from "./utils.js";
+import { isPlainObject, publicFetch } from "./utils.js";
 
 const MAX_LABELS_PER_FRAME = 200;
 const MAX_BUFFERED_FRAMES = 256;
@@ -140,6 +140,7 @@ export class RealLabelStreamClient implements LabelStreamClient {
 			try {
 				const url = new URL("/xrpc/com.atproto.label.subscribeLabels", `${endpoint}/`);
 				url.searchParams.set("cursor", String(cursor));
+				// oxlint-disable-next-line no-restricted-globals -- WebSocket upgrade; hostFetch does not return the upgraded socket
 				const response = await fetch(url, { headers: { upgrade: "websocket" } });
 				if (response.status !== 101 || !response.webSocket) {
 					throw new Error(`subscribeLabels upgrade failed with status ${response.status}`);
@@ -199,7 +200,7 @@ export class RealLabelStreamClient implements LabelStreamClient {
 
 export class RealLabelQueryClient implements LabelQueryClient {
 	constructor(
-		private readonly fetcher: typeof fetch = (input, init) => fetch(input, init),
+		private readonly fetcher: typeof globalThis.fetch = publicFetch,
 		private readonly timeoutMs = QUERY_TIMEOUT_MS,
 		private readonly maxResponseBytes = MAX_QUERY_RESPONSE_BYTES,
 	) {}

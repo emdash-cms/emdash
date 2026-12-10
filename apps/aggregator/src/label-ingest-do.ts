@@ -5,6 +5,7 @@ import {
 } from "@atcute/identity-resolver";
 import { DurableObject } from "cloudflare:workers";
 
+import { PLC_DIRECTORY_URL } from "./constants.js";
 import { LabelIngestor } from "./label-ingestor.js";
 import {
 	markLabelSourceFailure,
@@ -19,7 +20,7 @@ import { getListingPolicy } from "./listing-policy.js";
 import { acknowledgeProjectionWork, readProjectionWork } from "./projection-work.js";
 import { rebuildPublicProjection, StaleProjectionRebuildError } from "./public-projection.js";
 import { RestartableRunLoop } from "./run-loop-lifecycle.js";
-import { boundFetch } from "./utils.js";
+import { configuredFetch, publicFetch } from "./utils.js";
 
 const DID_KEY = "labeler:did";
 const DIRTY_EPOCH_KEY = "projection:dirty-epoch";
@@ -152,8 +153,11 @@ export class LabelIngestDO extends DurableObject<Env> {
 			this.env.DB,
 			new CompositeDidDocumentResolver({
 				methods: {
-					plc: new PlcDidDocumentResolver({ fetch: boundFetch }),
-					web: new AtprotoWebDidDocumentResolver({ fetch: boundFetch }),
+					plc: new PlcDidDocumentResolver({
+						apiUrl: PLC_DIRECTORY_URL,
+						fetch: configuredFetch(PLC_DIRECTORY_URL),
+					}),
+					web: new AtprotoWebDidDocumentResolver({ fetch: publicFetch }),
 				},
 			}),
 		);

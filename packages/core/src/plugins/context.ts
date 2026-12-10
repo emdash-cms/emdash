@@ -1156,15 +1156,40 @@ function stripTrailingDots(value: string): string {
 	return end === value.length ? value : value.slice(0, end);
 }
 
+const HOST_LABEL = /^[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?$/;
+const IPV6_LITERAL = /^\[[0-9a-f:.]+\]$/;
+
+function isHostnameOrAddress(name: string): boolean {
+	if (IPV6_LITERAL.test(name)) return true;
+	return name.length > 0 && name.length <= 253 && name.split(".").every((l) => HOST_LABEL.test(l));
+}
+
+/**
+ * The comparable form of an allowlist entry, or null when the entry is not a
+ * hostname, an address, `*.` followed by a hostname, or `*`. A single trailing
+ * dot is ignored.
+ */
+function normalizeHostPattern(pattern: string): string | null {
+	const lower = pattern.toLowerCase();
+	if (lower === "*") return lower;
+	const name = lower.endsWith(".") ? lower.slice(0, -1) : lower;
+	const wildcard = name.startsWith("*.");
+	const host = wildcard ? name.slice(2) : name;
+	if (!isHostnameOrAddress(host)) return null;
+	return wildcard ? `*.${host}` : host;
+}
+
 /**
  * Check if a hostname matches any pattern in the allowed list.
  * Patterns: "*" matches all, "*.example.com" matches subdomains AND bare "example.com",
- * "api.example.com" matches exactly.
+ * "api.example.com" matches exactly. A malformed pattern, such as one with a
+ * scheme, path, port or whitespace, or "*." alone, matches nothing.
  */
 function isHostAllowed(host: string, allowedHosts: readonly string[]): boolean {
 	const normalizedHost = stripTrailingDots(host.toLowerCase());
 	return allowedHosts.some((pattern) => {
-		const normalizedPattern = stripTrailingDots(pattern.toLowerCase());
+		const normalizedPattern = normalizeHostPattern(pattern);
+		if (normalizedPattern === null) return false;
 		if (normalizedPattern === "*") return true;
 		if (normalizedPattern.startsWith("*.")) {
 			const suffix = normalizedPattern.slice(1); // ".example.com"
@@ -1593,11 +1618,15 @@ export interface PluginContextFactoryOptions {
 }
 
 export interface ContentActionCallbacks {
-	/** Register a sandbox invocation before it can call a content action. */
+	/**
+	 * Register a sandbox invocation before it can call a content action.
+	 * `hookName` is the hook the host invoked, when the invocation runs one.
+	 */
 	begin?(
 		pluginId: string,
 		invocationId: string,
 		invalidateContentCache?: (tags: string[]) => Promise<void>,
+		hookName?: string,
 	): void;
 	/** Release queued after-hooks; `final: false` keeps late content hooks self-scheduling after timeout. */
 	flush(pluginId: string, invocationId?: string, final?: boolean): Promise<void>;
@@ -1670,7 +1699,12 @@ export interface ContentActionCallbacks {
 		data: ContentWriteInput,
 	): Promise<ContentItem>;
 	/** Move an entry to Trash for a plugin; resolves `false` when there is no such entry. */
-	delete?(pluginId: string, collection: string, id: string): Promise<boolean>;
+	delete?(
+		pluginId: string,
+		collection: string,
+		id: string,
+		invocationId?: string,
+	): Promise<boolean>;
 }
 
 /**

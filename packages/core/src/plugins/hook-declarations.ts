@@ -15,6 +15,7 @@ import {
 	type NestedField,
 	type PayloadOf,
 } from "./hook-contract.js";
+import { mediaAssetUrl } from "./media.js";
 import type {
 	ActorInfo,
 	BylineInfo,
@@ -148,6 +149,20 @@ const mediaItemFields = {
 	folderId: anyValue,
 	status: anyValue,
 } as const satisfies FieldsOf<MediaItem>;
+
+/**
+ * The host's media URL can name the storage key, which serves the file
+ * without authentication. Plugins that cannot read media bytes receive the
+ * asset route URL that `ctx.media.get()` returns instead.
+ */
+function withoutStorageKeyUrl(value: unknown, capabilities: ReadonlySet<string>): unknown {
+	if (capabilities.has("media:bytes:read")) return value;
+	if (typeof value !== "object" || value === null) return value;
+	const id = "id" in value ? value.id : undefined;
+	const filename = "filename" in value ? value.filename : undefined;
+	if (typeof id !== "string" || typeof filename !== "string") return { ...value, url: "" };
+	return { ...value, url: mediaAssetUrl({ id, filename }) };
+}
 
 const emailMessageFields = {
 	to: anyValue,
@@ -501,7 +516,10 @@ const mediaAfterUpload = definePluginHook({
 	name: "media:afterUpload",
 	register: "media:read",
 	payload: {
-		media: field(z.custom<MediaItem>(), { fields: mediaItemFields }),
+		media: field(z.custom<MediaItem>(), {
+			fields: mediaItemFields,
+			deliver: withoutStorageKeyUrl,
+		}),
 	},
 	result: null,
 });

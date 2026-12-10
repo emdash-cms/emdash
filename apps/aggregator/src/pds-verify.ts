@@ -21,6 +21,8 @@ import type { PublicKey } from "@atcute/crypto";
 import { type AtprotoDid, isDid } from "@atcute/lexicons/syntax";
 import { verifyRecord } from "@atcute/repo";
 
+import { publicFetch } from "./utils.js";
+
 const DEFAULT_TIMEOUT_MS = 15_000;
 /** 5 MB ceiling. Records and their proofs are tiny (sub-KB typical); this is
  * a defence against a hostile or broken PDS streaming an unbounded body. */
@@ -55,8 +57,8 @@ export interface FetchAndVerifyOptions {
 	timeoutMs?: number;
 	/** Default 5 MB. Rejects with `RESPONSE_TOO_LARGE` if exceeded. */
 	maxResponseBytes?: number;
-	/** Inject for tests; defaults to `globalThis.fetch`. */
-	fetch?: typeof fetch;
+	/** Inject for tests; defaults to a fetch limited to public addresses. */
+	fetch?: typeof globalThis.fetch;
 }
 
 export interface VerifiedPdsRecord {
@@ -70,7 +72,7 @@ export interface VerifiedPdsRecord {
 export async function fetchAndVerifyRecord(
 	opts: FetchAndVerifyOptions,
 ): Promise<VerifiedPdsRecord> {
-	const fetchImpl = opts.fetch ?? fetch;
+	const fetchImpl = opts.fetch ?? publicFetch;
 	const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 	const maxResponseBytes = opts.maxResponseBytes ?? DEFAULT_MAX_RESPONSE_BYTES;
 
@@ -118,7 +120,7 @@ function buildGetRecordUrl(pds: string, did: string, collection: string, rkey: s
 }
 
 async function fetchCar(
-	fetchImpl: typeof fetch,
+	fetchImpl: typeof globalThis.fetch,
 	url: string,
 	timeoutMs: number,
 	maxBytes: number,
@@ -133,7 +135,7 @@ async function fetchCar(
 }
 
 async function fetchCarWithin(
-	fetchImpl: typeof fetch,
+	fetchImpl: typeof globalThis.fetch,
 	url: string,
 	timeoutMs: number,
 	maxBytes: number,

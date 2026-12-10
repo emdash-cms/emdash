@@ -32,7 +32,8 @@ import {
 } from "@atcute/identity-resolver";
 import { type Did, type Handle, isDid, isHandle } from "@atcute/lexicons/syntax";
 
-import { boundFetch, isPlainObject } from "./utils.js";
+import { HANDLE_DOH_URL, PLC_DIRECTORY_URL } from "./constants.js";
+import { configuredFetch, isPlainObject, publicFetch } from "./utils.js";
 
 const DEFAULT_TTL_MS = 24 * 60 * 60 * 1000;
 const DEFAULT_IDENTITY_TIMEOUT_MS = 5_000;
@@ -240,13 +241,13 @@ export class DidResolver {
 
 export interface SlingshotIdentityResolverOptions {
 	serviceUrl: string;
-	fetch?: typeof fetch;
+	fetch?: typeof globalThis.fetch;
 	timeoutMs?: number;
 }
 
 export class SlingshotIdentityResolver implements IdentityResolverLike {
 	readonly serviceUrl: string;
-	private readonly fetch: typeof fetch;
+	private readonly fetch: typeof globalThis.fetch;
 	private readonly timeoutMs: number;
 
 	constructor(options: SlingshotIdentityResolverOptions) {
@@ -255,7 +256,7 @@ export class SlingshotIdentityResolver implements IdentityResolverLike {
 			throw new TypeError("identity resolver URL must be an HTTPS service");
 		}
 		this.serviceUrl = service.href;
-		this.fetch = options.fetch ?? globalThis.fetch.bind(globalThis);
+		this.fetch = options.fetch ?? configuredFetch(service.href);
 		this.timeoutMs = options.timeoutMs ?? DEFAULT_IDENTITY_TIMEOUT_MS;
 	}
 
@@ -303,22 +304,25 @@ export function createProductionDidResolver(env: Env): DidResolver {
 		cache: createD1DidDocCache(env.DB),
 		identityResolver: new SlingshotIdentityResolver({
 			serviceUrl: env.IDENTITY_RESOLVER_URL,
-			fetch: boundFetch,
+			fetch: configuredFetch(env.IDENTITY_RESOLVER_URL),
 		}),
 		handleResolver: new CompositeHandleResolver({
 			strategy: "race",
 			methods: {
 				dns: new DohJsonHandleResolver({
-					dohUrl: "https://mozilla.cloudflare-dns.com/dns-query",
-					fetch: boundFetch,
+					dohUrl: HANDLE_DOH_URL,
+					fetch: configuredFetch(HANDLE_DOH_URL),
 				}),
-				http: new WellKnownHandleResolver({ fetch: boundFetch }),
+				http: new WellKnownHandleResolver({ fetch: publicFetch }),
 			},
 		}),
 		resolver: new CompositeDidDocumentResolver({
 			methods: {
-				plc: new PlcDidDocumentResolver({ fetch: boundFetch }),
-				web: new AtprotoWebDidDocumentResolver({ fetch: boundFetch }),
+				plc: new PlcDidDocumentResolver({
+					apiUrl: PLC_DIRECTORY_URL,
+					fetch: configuredFetch(PLC_DIRECTORY_URL),
+				}),
+				web: new AtprotoWebDidDocumentResolver({ fetch: publicFetch }),
 			},
 		}),
 	});
