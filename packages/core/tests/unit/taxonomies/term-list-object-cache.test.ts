@@ -145,8 +145,6 @@ describe("taxonomy term cache invalidation", () => {
 		expect((await getTaxonomyTerms("category")).find((term) => term.id === zebra.id)?.count).toBe(
 			1,
 		);
-		// Exercise the public hydration helper, rather than the repository's
-		// uncached getTermsForEntry helper.
 		expect(await readEntryLabels(post.id)).toEqual(["Zebra"]);
 
 		termListReads.count = 0;
