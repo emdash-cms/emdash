@@ -17,6 +17,8 @@ export const DEFAULT_GATEWAY_REVIEWERS = [
 export const DEFAULT_MERGE_MODEL = "anthropic/claude-sonnet-5-5";
 export const DEFAULT_FOLLOW_UP_REVIEWERS = ["openai/gpt-6.1-sol"] as const;
 export const DEFAULT_SECURITY_REVIEWER = "openai/gpt-6.1-sol";
+// The standard OpenAI endpoint refuses many security reviews of a real flaw; the cyber endpoint doesn't.
+export const DEFAULT_CYBER_SECURITY_REVIEWER = "cyber/gpt-6.2-sol";
 
 // Keeps vendor models within the same compaction budget as the default model,
 // so model comparisons do not also compare context sizes.
@@ -56,6 +58,10 @@ function hasGateway(env: ReviewModelEnv): boolean {
 	return Boolean(env.AI_GATEWAY_ACCOUNT_ID && env.AI_GATEWAY_NAME && env.AI_GATEWAY_TOKEN);
 }
 
+function hasCyber(env: ReviewModelEnv): boolean {
+	return Boolean(env.CYBER_URL && env.CYBER_API_KEY);
+}
+
 function modelList(value: string | undefined): string[] {
 	const models = (value ?? "")
 		.split(",")
@@ -70,7 +76,8 @@ function modelList(value: string | undefined): string[] {
  * `REVIEW_MODELS`, then a single `REVIEW_MODEL` (used by the local evaluation),
  * then Opus and Sol; an automatic follow-up uses `REVIEW_FOLLOWUP_MODELS`, then
  * Sol alone. A full review with the gateway also runs the security reviewer,
- * `REVIEW_SECURITY_MODEL` or Sol, unless that setting is `off`.
+ * `REVIEW_SECURITY_MODEL`, unless that setting is `off`, then GPT-6.2 Sol on the
+ * cyber endpoint when its settings are present, then GPT-6.1 Sol.
  */
 export function reviewPlan(
 	env: ReviewModelEnv,
@@ -92,7 +99,9 @@ export function reviewPlan(
 			: env.REVIEW_MODEL?.trim()
 				? [reviewModel(env)]
 				: [...DEFAULT_GATEWAY_REVIEWERS];
-	const security = env.REVIEW_SECURITY_MODEL?.trim() || DEFAULT_SECURITY_REVIEWER;
+	const security =
+		env.REVIEW_SECURITY_MODEL?.trim() ||
+		(hasCyber(env) ? DEFAULT_CYBER_SECURITY_REVIEWER : DEFAULT_SECURITY_REVIEWER);
 	return security === "off"
 		? { reviewers, mergeModel }
 		: { reviewers, mergeModel, securityReviewer: security };
@@ -210,7 +219,7 @@ export function registerGatewayProviders(env: ReviewModelEnv): boolean {
 			...GATEWAY_MODEL_LIMITS,
 		});
 	}
-	if (env.CYBER_URL && env.CYBER_API_KEY) {
+	if (hasCyber(env)) {
 		registerProvider("cyber", {
 			api: `${GATEWAY_API_PREFIX}openai`,
 			baseUrl: env.CYBER_URL,

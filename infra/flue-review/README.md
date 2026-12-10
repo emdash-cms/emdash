@@ -25,15 +25,15 @@ The webhook needs the `pull_request` and `pull_request_review` events.
 
 Each reviewer runs the review skill independently, in parallel, on the same checked-out head with the same context: the PR title and description, any issues the PR says it closes (title and body only), the accepted design proposals it links, and the bot's previous review on a re-review. The review conventions they check against (`AGENTS.md`, `CONTRIBUTING.md`, `AI_POLICY.md`, `.changeset/README.md`, the docs style guide and the `writing-emdash-docs` skill) are read from the PR's base commit, not from the PR head. A tool-less merge model then combines the completed reviews into one, and trusted code checks every anchor and decides the verdict. On a first review, trusted code also adds back any reviewer's finding that the merge left out, and restores `needs_fixing` where the merge lowered it to a suggestion. Only findings on overlapping lines of the same side count as duplicates. When it restores anything, the review body is the reviewers' own summaries instead of the merged summary. The posted review ends with a footer naming the reviewers and whether one was unavailable.
 
-| Setting                      | Default                                        | Meaning                                                                                                            |
-| ---------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `REVIEW_MODELS`              | `anthropic/claude-opus-5-5,openai/gpt-6.1-sol` | Comma-separated reviewer model IDs. Read only when the AI Gateway secrets are set.                                 |
-| `REVIEW_MERGE_MODEL`         | `anthropic/claude-sonnet-5-5`                  | Gateway model that merges two or more reviews, at low reasoning effort.                                            |
-| `REVIEW_FOLLOWUP_MODELS`     | `openai/gpt-6.1-sol`                           | Comma-separated reviewer model IDs for automatic follow-up reviews. Read only when the AI Gateway secrets are set. |
-| `REVIEW_FOLLOWUP_MAX_LINES`  | `1000`                                         | A follow-up with more changed lines than this gets a full panel review.                                            |
-| `REVIEW_MAX_SUGGESTIONS`     | `3`                                            | Suggestions kept per review.                                                                                       |
-| `REVIEW_AUTO_REREVIEW_LIMIT` | `5`                                            | Automatic re-reviews per PR in 24 hours. The `bot:review` label is not limited.                                    |
-| `REVIEW_SECURITY_MODEL`      | `openai/gpt-6.1-sol`                           | Model for the security reviewer on full reviews: a gateway model, a `cyber/` model, or `off`.                      |
+| Setting                      | Default                                                                        | Meaning                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `REVIEW_MODELS`              | `anthropic/claude-opus-5-5,openai/gpt-6.1-sol`                                 | Comma-separated reviewer model IDs. Read only when the AI Gateway secrets are set.                                 |
+| `REVIEW_MERGE_MODEL`         | `anthropic/claude-sonnet-5-5`                                                  | Gateway model that merges two or more reviews, at low reasoning effort.                                            |
+| `REVIEW_FOLLOWUP_MODELS`     | `openai/gpt-6.1-sol`                                                           | Comma-separated reviewer model IDs for automatic follow-up reviews. Read only when the AI Gateway secrets are set. |
+| `REVIEW_FOLLOWUP_MAX_LINES`  | `1000`                                                                         | A follow-up with more changed lines than this gets a full panel review.                                            |
+| `REVIEW_MAX_SUGGESTIONS`     | `3`                                                                            | Suggestions kept per review.                                                                                       |
+| `REVIEW_AUTO_REREVIEW_LIMIT` | `5`                                                                            | Automatic re-reviews per PR in 24 hours. The `bot:review` label is not limited.                                    |
+| `REVIEW_SECURITY_MODEL`      | `cyber/gpt-6.2-sol` with the `CYBER_*` secrets, otherwise `openai/gpt-6.1-sol` | Model for the security reviewer on full reviews: a gateway model, a `cyber/` model, or `off`.                      |
 
 Without the AI Gateway secrets, Kimi K2.7 Code reviews alone over the Workers AI binding, with no merge and no footer.
 
@@ -71,7 +71,7 @@ The skill's threat model is a copy of the one the maintainers keep for the night
 | `CYBER_URL`              | No       | OpenAI's cyber endpoint, including `/v1`.                        |
 | `CYBER_API_KEY`          | No       | Key for the `emdash-ci` project on the cyber endpoint.           |
 
-Set each with `wrangler secret put <NAME>`. All three `AI_GATEWAY_*` secrets must be set to enable the gateway reviewers. With both `CYBER_*` secrets set as well, `cyber/` models such as `cyber/gpt-6.2-sol` go to the cyber endpoint. Its safeguards let a security review describe the vulnerabilities it finds, where the standard endpoint can refuse.
+Set each with `wrangler secret put <NAME>`. All three `AI_GATEWAY_*` secrets must be set to enable the gateway reviewers. With both `CYBER_*` secrets set as well, `cyber/` models such as `cyber/gpt-6.2-sol` go to the cyber endpoint. Its safeguards let a security review describe the vulnerabilities it finds, where the standard endpoint can refuse. The security reviewer then defaults to `cyber/gpt-6.2-sol`.
 
 ## Development
 

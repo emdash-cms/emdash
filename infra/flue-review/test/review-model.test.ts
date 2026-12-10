@@ -62,6 +62,16 @@ describe("reviewPlan", () => {
 		});
 	});
 
+	it("defaults the security reviewer to GPT-6.2 Sol on the cyber endpoint when it is configured", () => {
+		const cyber = { ...GATEWAY, CYBER_URL: "https://cyber.example/v1", CYBER_API_KEY: "key" };
+		expect(reviewPlan(cyber).securityReviewer).toBe("cyber/gpt-6.2-sol");
+		expect(reviewPlan({ ...cyber, CYBER_API_KEY: "" }).securityReviewer).toBe("openai/gpt-6.1-sol");
+		expect(
+			reviewPlan({ ...cyber, REVIEW_SECURITY_MODEL: "openai/gpt-6.1-sol" }).securityReviewer,
+		).toBe("openai/gpt-6.1-sol");
+		expect(reviewPlan({ ...cyber, REVIEW_SECURITY_MODEL: "off" }).securityReviewer).toBeUndefined();
+	});
+
 	it("follows up with Sol alone, and full reviews keep the panel", () => {
 		expect(reviewPlan(GATEWAY, { followUp: true })).toEqual({
 			reviewers: ["openai/gpt-6.1-sol"],
