@@ -22,6 +22,7 @@ import { useInfiniteQuery, useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
+import { apiPath, tryPath } from "../api-path.js";
 import {
 	searchThemes,
 	generatePreviewUrl,
@@ -186,7 +187,7 @@ export function ThemeMarketplaceBrowse() {
 function ThemeCard({ theme }: { theme: ThemeSummary }) {
 	const { t } = useLingui();
 	const thumbnailUrl = theme.thumbnailUrl
-		? `/_emdash/api/admin/themes/marketplace/${encodeURIComponent(theme.id)}/thumbnail`
+		? (tryPath(() => apiPath`/_emdash/api/admin/themes/marketplace/${theme.id}/thumbnail`) ?? null)
 		: null;
 
 	const previewMutation = useMutation({

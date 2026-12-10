@@ -51,14 +51,18 @@ import {
 } from "../object-cache/index.js";
 import { BlockTypeRegistry } from "../schema/block-type-registry.js";
 import { normalizeBlocksData, resolveBlockTypes } from "../schema/block-values.js";
+import type { ContentFieldDefinition } from "../schema/content-validation.js";
 import { SchemaError, SchemaRegistry } from "../schema/registry.js";
-import type { CollectionWithFields, Field } from "../schema/types.js";
+import { FIELD_TYPE_TO_COLUMN, type CollectionWithFields, type Field } from "../schema/types.js";
 import { FTSManager } from "../search/fts-manager.js";
 import { invalidateSiteSettingsCache, setSiteSettings } from "../settings/index.js";
 import type { SiteSettings } from "../settings/types.js";
 import type { Storage } from "../storage/types.js";
 import { chunks, SQL_BATCH_SIZE } from "../utils/chunks.js";
 import { computeContentHash } from "../utils/hash.js";
+import { seedContentFields, validateSeedContentData } from "./content-validation.js";
+import { SeedValidationError } from "./errors.js";
+import { claimExplicitSeedOwnership } from "./ownership.js";
 import type {
 	SeedFile,
 	SeedField,
@@ -225,6 +229,18 @@ export async function applySeed(
 	return result;
 }
 
+/** CLI application claims ownership after preflight, before any seed writes. */
+export async function applyExplicitSeed(
+	db: Kysely<Database>,
+	seed: SeedFile,
+	options: SeedApplyOptions,
+): Promise<SeedApplyResult> {
+	const { result } = await coalesceObjectCacheWrites(() =>
+		applySeedWrites(db, seed, options, null, () => claimExplicitSeedOwnership(db, seed)),
+	);
+	return result;
+}
+
 /** Per-call limits for `applySeedWithinBudget`. A limit that is left out is not checked. */
 export interface SeedApplyBudget {
 	queries?: number;
@@ -303,11 +319,12 @@ async function applySeedWrites(
 	seed: SeedFile,
 	options: SeedApplyOptions,
 	budget: SeedBudget | null,
+	beforeWrites?: () => Promise<void>,
 ): Promise<{ result: SeedApplyResult; complete: boolean; progress: SeedApplyProgress }> {
 	// Validate seed first
-	const validation = validateSeed(seed);
+	const validation = validateSeed(seed, { validateContent: false });
 	if (!validation.valid) {
-		throw new Error(`Invalid seed file:\n${validation.errors.join("\n")}`);
+		throw new SeedValidationError(validation.errors);
 	}
 
 	const {
@@ -320,6 +337,97 @@ async function applySeedWrites(
 	if (budget && onConflict !== "skip") {
 		throw new Error('A seed budget requires onConflict: "skip"');
 	}
+
+	const contentFields = new Map<string, readonly ContentFieldDefinition[]>();
+	const validationRegistry = new SchemaRegistry(db);
+	const partialEntries = new Set<SeedContentEntry>();
+	for (const slug of includeContent ? Object.keys(seed.content ?? {}) : []) {
+		const existing = await validationRegistry.getCollectionWithFields(slug);
+		const declared = seed.collections?.find((collection) => collection.slug === slug);
+		if (!existing && !declared) {
+			throw new SeedValidationError([`collection "${slug}" not found`]);
+		}
+		let fields: readonly ContentFieldDefinition[] = existing?.fields ?? [];
+		if (declared && (!existing || onConflict === "update")) {
+			for (const field of declared.fields) {
+				const previous = existing?.fields.find((candidate) => candidate.slug === field.slug);
+				if (previous && FIELD_TYPE_TO_COLUMN[field.type] !== previous.columnType) {
+					throw new Error(
+						`Cannot change field "${field.slug}": the underlying column type would change`,
+					);
+				}
+			}
+			const merged = new Map(fields.map((field) => [field.slug, field]));
+			for (const field of seedContentFields(declared.fields)) {
+				const previous = merged.get(field.slug);
+				if (field.validation === undefined) field.validation = previous?.validation;
+				if (field.defaultValue === undefined) field.defaultValue = previous?.defaultValue;
+				if (
+					field.type === "reference" &&
+					previous?.validation?.relation &&
+					!field.validation?.relation
+				) {
+					field.validation = {
+						...field.validation,
+						relation: previous.validation.relation,
+						relationSide: previous.validation.relationSide,
+						targetCollection: previous.validation.targetCollection,
+					};
+				}
+				merged.set(field.slug, field);
+			}
+			fields = [...merged.values()];
+		}
+		if (existing && onConflict === "update") {
+			const entries = seed.content?.[slug] ?? [];
+			const defaultLocale = getI18nConfig()?.defaultLocale ?? seed.defaultLocale ?? "en";
+			const matches = await findExistingSeedEntries(
+				new ContentRepository(db),
+				slug,
+				entries,
+				defaultLocale,
+			);
+			for (const entry of entries) {
+				const { slug: entrySlug, locale } = seedEntryIdentity(entry, defaultLocale);
+				if (matches.has(seedEntryKey(entry, entrySlug, locale))) partialEntries.add(entry);
+			}
+		}
+		contentFields.set(slug, fields);
+	}
+	let timezone = seed.settings?.timezone ?? "UTC";
+	if (
+		[...contentFields.values()].some((fields) =>
+			fields.some(
+				(field) =>
+					field.type === "datetime" ||
+					field.validation?.subFields?.some((subField) => subField.type === "datetime"),
+			),
+		)
+	) {
+		const storedTimezone = await new OptionsRepository(db).get<string>("site:timezone");
+		if (storedTimezone && (onConflict !== "update" || !seed.settings?.timezone))
+			timezone = storedTimezone;
+	}
+	const contentErrors: string[] = [];
+	for (const [slug, fields] of contentFields) {
+		for (const [index, entry] of (seed.content?.[slug] ?? []).entries()) {
+			contentErrors.push(
+				...validateSeedContentData(
+					slug,
+					fields,
+					entry.data,
+					`content.${slug}[${index}].data`,
+					timezone,
+					partialEntries.has(entry),
+				),
+			);
+		}
+	}
+	if (contentErrors.length > 0) {
+		throw new SeedValidationError(contentErrors);
+	}
+
+	await beforeWrites?.();
 
 	// Result counters
 	const result: SeedApplyResult = {
@@ -350,7 +458,9 @@ async function applySeedWrites(
 		db,
 		storage: storage ?? null,
 		skipMediaDownload,
-		mediaCache: new Map(), // Cache downloaded media by URL to avoid re-downloading
+		mediaBasePath: options.mediaBasePath,
+		mediaFiles: options.mediaFiles,
+		mediaCache: new Map(),
 		budget,
 	};
 
@@ -2280,7 +2390,9 @@ interface MediaContext {
 	db: Kysely<Database>;
 	storage: Storage | null;
 	skipMediaDownload: boolean;
-	mediaCache: Map<string, MediaValue>; // URL -> resolved MediaValue
+	mediaBasePath?: string;
+	mediaFiles?: Record<string, string>;
+	mediaCache: Map<string, MediaValue>;
 	budget: SeedBudget | null;
 }
 
@@ -2295,8 +2407,8 @@ function isSeedMediaReference(value: unknown): value is SeedMediaReference {
 	return (
 		typeof media === "object" &&
 		media !== null &&
-		"url" in media &&
-		typeof (media as Record<string, unknown>).url === "string"
+		(("url" in media && typeof media.url === "string") ||
+			("file" in media && typeof media.file === "string"))
 	);
 }
 
@@ -2424,18 +2536,27 @@ async function deleteMediaRow(db: Kysely<Database>, id: string): Promise<void> {
 }
 
 /**
- * Resolve a $media reference by downloading and uploading the media
+ * Resolve a $media reference by reading or downloading and uploading the media
  */
 async function resolveMedia(
 	ref: SeedMediaReference,
 	ctx: MediaContext,
 	result: SeedApplyResult,
 ): Promise<MediaValue | null> {
-	const { url, alt, filename, caption, libraryCaption } = ref.$media;
+	const { alt, filename, caption, libraryCaption } = ref.$media;
+	const url = ref.$media.url ?? undefined;
+	const file = ref.$media.file ?? undefined;
+	const source = file ?? url;
+	const cacheKey = file === undefined ? `url:${url}` : `file:${file}`;
+	if ((file !== undefined && url !== undefined) || !source) {
+		console.warn("  ⚠️ $media requires exactly one non-empty url or file");
+		result.media.skipped++;
+		return null;
+	}
 
 	// Check cache first. The cached caption is the library default; a reference's
 	// caption is only an override for the content value being resolved.
-	const cached = ctx.mediaCache.get(url);
+	const cached = ctx.mediaCache.get(cacheKey);
 	if (cached) {
 		result.media.skipped++;
 		return {
@@ -2448,54 +2569,86 @@ async function resolveMedia(
 	// When skipMediaDownload is set, resolve $media to an external URL reference
 	// without downloading or storing anything. Used by playground mode.
 	if (ctx.skipMediaDownload) {
+		if (file !== undefined) {
+			console.warn(`Skipping local $media file (skipMediaDownload is enabled): ${file}`);
+			result.media.skipped++;
+			return null;
+		}
 		const defaultCaption = libraryCaption ?? undefined;
 		const mediaValue: MediaValue = {
 			provider: "external",
 			id: ulid(),
-			src: url,
+			src: source,
 			alt: alt ?? undefined,
 			caption: caption ?? defaultCaption,
 			filename: filename ?? undefined,
 		};
-		ctx.mediaCache.set(url, { ...mediaValue, caption: defaultCaption });
+		ctx.mediaCache.set(cacheKey, { ...mediaValue, caption: defaultCaption });
 		result.media.skipped++;
 		return mediaValue;
 	}
 
 	// Storage is required for $media resolution
 	if (!ctx.storage) {
-		console.warn(`Skipping $media reference (no storage configured): ${url}`);
+		console.warn(`Skipping $media reference (no storage configured): ${source}`);
 		result.media.skipped++;
 		return null;
 	}
 
 	try {
-		// SSRF protection: validate URL before downloading
-		validateExternalUrl(url);
-
-		// Download the media (ssrfSafeFetch re-validates redirect targets)
-		console.log(`  📥 Downloading: ${url}`);
-		ctx.budget?.countMediaDownload();
-		const response = await ssrfSafeFetch(url, {
-			headers: {
-				// Some services like Unsplash require a user-agent
-				"User-Agent": "EmDash-CMS/1.0",
-			},
-		});
-
-		if (!response.ok) {
-			console.warn(`  ⚠️ Failed to download ${url}: ${response.status}`);
-			result.media.skipped++;
-			return null;
+		let body: Uint8Array;
+		let contentType: string;
+		let ext: string;
+		let sourceFilename: string;
+		if (file !== undefined) {
+			const { basename, extname } = await import("node:path");
+			ctx.budget?.countMediaDownload();
+			if (ctx.mediaFiles && Object.hasOwn(ctx.mediaFiles, file)) {
+				const binary = atob(ctx.mediaFiles[file]);
+				body = new Uint8Array(binary.length);
+				for (let i = 0; i < binary.length; i++) body[i] = binary.charCodeAt(i);
+			} else {
+				if (!ctx.mediaBasePath) {
+					throw new Error("$media.file requires mediaBasePath");
+				}
+				const { readFile, realpath } = await import("node:fs/promises");
+				const { isAbsolute, relative, resolve, sep } = await import("node:path");
+				const base = await realpath(ctx.mediaBasePath);
+				const withinBase = (target: string) => {
+					const path = relative(base, target);
+					return path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
+				};
+				const target = resolve(base, file);
+				if (isAbsolute(file) || !withinBase(target)) {
+					throw new Error("$media.file must be relative to and remain within mediaBasePath");
+				}
+				const realTarget = await realpath(target);
+				if (!withinBase(realTarget)) {
+					throw new Error("$media.file must remain within mediaBasePath after resolving symlinks");
+				}
+				body = new Uint8Array(await readFile(realTarget));
+			}
+			contentType = mime.getType(file) || "application/octet-stream";
+			ext = getExtensionFromContentType(contentType) || extname(file) || ".bin";
+			sourceFilename = basename(file);
+		} else {
+			// ssrfSafeFetch also validates redirect targets.
+			validateExternalUrl(source);
+			console.log(`  📥 Downloading: ${url}`);
+			ctx.budget?.countMediaDownload();
+			const response = await ssrfSafeFetch(source, {
+				headers: { "User-Agent": "EmDash-CMS/1.0" },
+			});
+			if (!response.ok) {
+				console.warn(`  ⚠️ Failed to download ${url}: ${response.status}`);
+				result.media.skipped++;
+				return null;
+			}
+			contentType = response.headers.get("content-type") || "application/octet-stream";
+			ext = getExtensionFromContentType(contentType) || getExtensionFromUrl(source) || ".bin";
+			body = new Uint8Array(await response.arrayBuffer());
+			sourceFilename = generateFilename(source, ext);
 		}
-
-		// Get content type and determine extension
-		const contentType = response.headers.get("content-type") || "application/octet-stream";
-		const ext = getExtensionFromContentType(contentType) || getExtensionFromUrl(url) || ".bin";
-
-		// Get the body as buffer
-		const arrayBuffer = await response.arrayBuffer();
-		const body = new Uint8Array(arrayBuffer);
 
 		// Deduplicate by content hash so re-running a seed does not mint a
 		// fresh media row for a file that already exists in the library.
@@ -2514,7 +2667,7 @@ async function resolveMedia(
 				filename: existing.filename,
 				meta: { storageKey: existing.storageKey },
 			};
-			ctx.mediaCache.set(url, { ...mediaValue, caption: existing.caption ?? undefined });
+			ctx.mediaCache.set(cacheKey, { ...mediaValue, caption: existing.caption ?? undefined });
 			result.media.skipped++;
 			console.log(`  ✅ Reused: ${existing.filename}`);
 			return mediaValue;
@@ -2522,7 +2675,7 @@ async function resolveMedia(
 
 		// Generate filename and storage key
 		const storageId = ulid();
-		const finalFilename = filename || generateFilename(url, ext);
+		const finalFilename = filename || sourceFilename;
 		const storageKey = `${storageId}${ext}`;
 
 		// Get image dimensions if it's an image
@@ -2569,7 +2722,7 @@ async function resolveMedia(
 		};
 
 		// Cache the library default for reuse; this reference may have a per-use override.
-		ctx.mediaCache.set(url, {
+		ctx.mediaCache.set(cacheKey, {
 			...mediaValue,
 			caption: media.caption ?? undefined,
 		});
@@ -2579,7 +2732,7 @@ async function resolveMedia(
 		return mediaValue;
 	} catch (error) {
 		console.warn(
-			`  ⚠️ Error processing $media ${url}:`,
+			`  ⚠️ Error processing $media ${source}:`,
 			error instanceof Error ? error.message : error,
 		);
 		result.media.skipped++;

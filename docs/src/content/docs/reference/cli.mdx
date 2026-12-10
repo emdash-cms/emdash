@@ -26,9 +26,15 @@ Commands that connect to a running EmDash instance resolve authentication in thi
 1. **`--token` flag** — explicit token on the command line
 2. **`EMDASH_TOKEN` env var**
 3. **Stored credentials** from `~/.config/emdash/auth.json` (saved by `emdash login`)
-4. **Dev bypass** — if the URL is localhost and no token is available, automatically authenticates via the dev bypass endpoint
+4. **Dev bypass** — if the URL is localhost and no token is available, automatically authenticates via the dev bypass endpoint after setup is complete
 
 The `types`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, and `site` commands connect to a running instance. Authentication commands have their own connection options. When targeting a local development server, no token is needed.
+
+Commands follow an HTTP redirect only when it stays on the instance's origin: the same scheme, host, and port. They do not send tokens or `--header` values to another origin. If the instance URL redirects elsewhere, for example from `http://` to `https://` or from `example.com` to `www.example.com`, the command fails with the redirect status, and `emdash login` names the origin it was redirected to. Pass the final URL with `--url` or `EMDASH_URL`, and run `emdash login` for that URL.
+
+The local development bypass requires setup to be complete. In passkey mode, it also requires an existing user. Before setup is complete, it creates no account or session and returns `409 SETUP_REQUIRED`. Finish the wizard at `/_emdash/admin/setup`, or explicitly skip it under `astro dev` with `/_emdash/api/setup/dev-bypass?content=0`. Skipping applies the schema and structure but does not add sample entries, bylines, or taxonomy terms.
+
+If the setup wizard is blocked by `Admin user already exists` because an earlier dev bypass created `dev@emdash.local`, open `/_emdash/api/setup/dev-bypass?content=0` under `astro dev`. This reuses the existing dev account and completes setup; it does not replace the dev account with a personal account.
 
 ## Common flags
 
@@ -96,7 +102,7 @@ npx emdash seed [path] [options]
 | `--on-conflict`    |       | Handle existing records with `skip`, `update`, or `error` | `skip`                         |
 | `--uploads-dir`    |       | Local directory used for seed media                    | `./uploads`                      |
 | `--media-base-url` |       | Base URL stored for local seed media                   | `/_emdash/api/media/file`        |
-| `--skip-media`     |       | Resolve `$media` references to external URLs instead of downloading and storing them | `false` |
+| `--skip-media`     |       | Keep `$media` URLs as external references; skip local files and leave their fields unset | `false` |
 
 Applying a seed runs core migrations first. Use `--validate` in continuous integration when you need to check the file without opening or creating the database.
 
@@ -210,7 +216,7 @@ npx emdash login [options]
 3. Otherwise initiates OAuth Device Flow — displays a code and opens your browser. After you enter the code, the admin page lists the permissions the CLI will receive, and any requested permissions your role does not allow, before you approve.
 4. Polls for authorization, then saves credentials to `~/.config/emdash/auth.json`
 
-Saved credentials are used automatically by all subsequent commands targeting the same instance.
+Saved credentials are used automatically by all subsequent commands targeting the same instance. For a local development server, the instance is the exact URL origin, so servers on different ports in one project each need their own login.
 
 ### `emdash logout`
 
@@ -243,7 +249,9 @@ npx emdash whoami [options]
 | `--header "Name: Value"` | `-H`  | Custom header, repeatable | Merged with `EMDASH_HEADERS`         |
 | `--json`                 |       | Output as JSON        |                                          |
 
-Displays email, name, role, auth method, and instance URL. On localhost with no token or stored credentials, `whoami` signs in through the dev bypass, which creates the `dev@emdash.local` admin user if it doesn't exist, and reports that user. It exits with a non-zero status when the instance can't be reached or the dev bypass is unavailable, for example when the site isn't running under `astro dev`.
+Displays email, name, role, auth method, and instance URL. On localhost with no token or stored credentials, `whoami` signs in through the dev bypass after setup is complete. It creates `dev@emdash.local` if needed and reports that user. Before setup is complete, `whoami` exits with status `1` and prints setup guidance. See [Authentication](#authentication) for setup prerequisites, the wizard and explicit setup-bypass paths, and recovery advice.
+
+It also exits with a non-zero status when the instance can't be reached or the dev bypass is unavailable, for example when the site isn't running under `astro dev`.
 
 ### `emdash content`
 
@@ -328,6 +336,13 @@ If someone has the entry open in the admin, the server returns 409 with code
 pass `--override-lock`. The same flag is available on `content delete`,
 `content publish`, `content unpublish` and `content schedule`.
 
+`content delete`, `content publish`, `content unpublish`, `content schedule`
+and `content restore` also accept `--locale`. When the ID argument is a slug
+that exists in more than one locale, these commands and `content update` fail
+with `AMBIGUOUS_LOCALE` until you pass `--locale` or use the entry's ID.
+`content get` without `--locale` returns the default locale's entry, or the
+entry with the lowest locale code when the default locale has none.
+
 #### `content delete <collection> <id>`
 
 ```bash
@@ -338,6 +353,8 @@ Soft-deletes the content item (moves to trash).
 
 Pass `--override-lock` to delete an entry that another editor has open.
 
+Pass `--locale` to choose the entry when the ID argument is a slug that exists in more than one locale.
+
 #### `content publish <collection> <id>`
 
 ```bash
@@ -346,6 +363,8 @@ npx emdash content publish posts 01ABC123
 
 Pass `--override-lock` to publish an entry that another editor has open.
 
+Pass `--locale` to choose the entry when the ID argument is a slug that exists in more than one locale.
+
 #### `content unpublish <collection> <id>`
 
 ```bash
@@ -353,6 +372,8 @@ npx emdash content unpublish posts 01ABC123
 ```
 
 Pass `--override-lock` to unpublish an entry that another editor has open.
+
+Pass `--locale` to choose the entry when the ID argument is a slug that exists in more than one locale.
 
 #### `content schedule <collection> <id>`
 
@@ -366,6 +387,8 @@ npx emdash content schedule posts 01ABC123 --at 2026-03-01T09:00:00Z
 
 Pass `--override-lock` to schedule an entry that another editor has open.
 
+Pass `--locale` to choose the entry when the ID argument is a slug that exists in more than one locale.
+
 #### `content restore <collection> <id>`
 
 ```bash
@@ -373,6 +396,8 @@ npx emdash content restore posts 01ABC123
 ```
 
 Restores a trashed content item.
+
+Pass `--locale` to choose the entry when the ID argument is a slug that exists in more than one locale.
 
 #### `content translations <collection> <id>`
 
@@ -507,7 +532,11 @@ npx emdash media repair-usage --all --json
 
 Pass exactly one of `--collection` or `--all`. Remote repair requires an Admin user and an auth token with the `admin` scope.
 
-All-content repair runs synchronously and can be slow or expensive on large sites. Prefer `--collection` when you only need to repair one collection.
+Repair runs synchronously, including with `--collection`. There are no cursor or limit options. Prefer `--collection` when you only need to repair one collection.
+
+On D1 with Workers Paid, if repair reaches its per-request database query budget, it stops with `CONTENT_USAGE_QUERY_LIMIT` in the affected collection's `lastErrorCode`. The result preserves the number of sources already indexed and reports `partial` (or `failed` if no progress was made), leaving queries available to release write leases and save status. This does not establish complete coverage. A single large collection can still exceed this budget; this command does not yet support resumable batches. Rerunning restarts at the first entry, so repeated runs may also be unable to finish the collection. This safeguard does not account for the lower D1 query allowance on Workers Free.
+
+If bulk repair cannot finish or was interrupted, use [incremental maintenance recovery](/guides/media-library/#recover-an-interrupted-usage-repair) rather than repeatedly restarting it. That guide covers advancing maintenance, the 15-minute abandoned-repair takeover delay, and verifying complete coverage.
 
 Structured `complete`, `partial`, and `stale` repair results exit `0`; structured `failed` results exit `1`. Automation and cron jobs should use `--json` and parse `status`, `failedSourceCount`, `skippedSourceCount`, and per-collection summaries instead of treating exit `0` as complete coverage.
 
@@ -691,7 +720,7 @@ The prepare step writes these files to the output directory:
 - `migration-config.json` maps each WordPress post type to a collection and each post-meta key to a field. Set `enabled` to `false` to leave a post type or field out, or change `collection` or `field` to rename the target.
 - `suggested-live.config.ts` lists the collections and fields to create in the admin under **Content Types**.
 
-The execute step converts Gutenberg and Classic Editor markup to Portable Text and writes one file per entry to `<output-dir>/<collection>/<slug>.json`. Each `collection` value is converted to a valid collection slug before it is used as a directory name. WordPress posts with the status `future` are written with the status `scheduled` and a `scheduledAt` date. Entries are named by slug, so two entries in the same collection with the same slug, such as translations, write the same file. The step also writes `_redirects.json`, which maps each WordPress URL to its converted path, and `.wp-migration-progress.json`.
+The execute step converts Gutenberg and Classic Editor markup to Portable Text and writes one file per entry to `<output-dir>/<collection>/<slug>.json`. Each `collection` value is converted to a valid collection slug before it is used as a directory name. WordPress posts with the status `future` are written with the status `scheduled` and a `scheduledAt` date. Password-protected posts are written with the status `draft` whatever their WordPress status, and the step lists them in its output and in the `passwordProtected` field of the `--json` result. Entries are named by slug, so two entries in the same collection with the same slug, such as translations, write the same file. The step also writes `_redirects.json`, which maps each WordPress URL to its converted path, and `.wp-migration-progress.json`.
 
 Unless you pass `--skip-media`, the execute step downloads every attachment URL into the media directory. An attachment under `/wp-content/uploads/` keeps its upload path, such as `<media-dir>/2025/01/hero.jpg`; any other attachment is saved under a directory named after its WordPress ID. The WordPress site must be reachable, and URLs that resolve to private network addresses are refused.
 
@@ -720,11 +749,23 @@ npx emdash export-seed [options] > seed.json
 
 | Option           | Alias | Description                                          | Default           |
 | ---------------- | ----- | ---------------------------------------------------- | ----------------- |
-| `--database`     | `-d`  | Database file path                                   | `./data.db`       |
+| `--database`     | `-d`  | Database file path, relative to `--cwd`               | `./data.db`, then local D1 discovery |
 | `--cwd`          |       | Working directory                                    | Current directory |
 | `--with-content` |       | Include content (all or comma-separated collections) |                   |
 | `--pretty` / `--no-pretty` |       | Enable or disable indented JSON output              | Pretty output enabled |
 | `--media-base-url` |     | Public URL of the site, used to write absolute `$media` URLs |           |
+
+#### Local Cloudflare D1
+
+When you omit `--database`, the command uses `data.db` in the working directory if it exists. Otherwise, it looks for a single D1 SQLite database in `.wrangler/state/v3/d1/miniflare-D1DatabaseObject/`, ignoring Wrangler's internal `metadata.sqlite` file. Run your site's dev server and open the site first so Wrangler initializes the local D1 database.
+
+If multiple files exist, the command lists them and stops. Pass `--database <path>` to select one. An explicit `--database` always takes precedence, even if that file is missing. Custom Wrangler persistence directories require an explicit path. This command does not connect to remote D1 databases.
+
+Shell redirection truncates the destination before the command runs, even if the export fails. To preserve an existing seed on failure, export to a temporary file and replace the seed only after a successful export:
+
+```bash
+pnpm emdash export-seed --with-content=all > ./seed/seed.json.tmp && mv ./seed/seed.json.tmp ./seed/seed.json
+```
 
 #### Output format
 
@@ -752,7 +793,9 @@ npx emdash export-seed --with-content=all --media-base-url=https://example.com >
 
 The site must serve its media from `/_emdash/api/media/file/` under that URL while the seed is applied, and the URL must not point at `localhost` or a private network address, which `emdash seed` refuses to download from. Without `--media-base-url`, `$media` URLs are site-relative paths that `emdash seed` skips, leaving the fields empty, and the export prints a warning on stderr.
 
-Image and file fields, and image sub-fields of repeaters, are exported as `$media` references. Images inside Portable Text fields keep their stored media ID and URL, which do not resolve on a different site.
+Image and file fields, image sub-fields of repeaters, and images inside Portable Text fields (including galleries) are exported as `$media` references when their media ID exists in the source database. Stored image and file values nested in content blocks, JSON, or repeater values are also converted when they include a `provider` and a known media ID.
+
+Unknown media IDs, nested stored values without a `provider`, media URL strings (including plugin media picker values), and asset references in video or plugin blocks are left unchanged. These values may still point at the source site and need to be updated for the destination site.
 
 ### `emdash secrets`
 
@@ -869,10 +912,12 @@ Add common commands as `package.json` scripts for convenience:
 		"dev": "astro dev",
 		"types": "emdash types",
 		"export-seed": "emdash export-seed",
-		"db:reset": "rm -f data.db"
+		"db:reset": "rm -f data.db data.db-wal data.db-shm"
 	}
 }
 ```
+
+Stop the dev server and any other processes using the database before running `db:reset`. This permanently deletes the local SQLite database, including committed data in its write-ahead log (`data.db-wal`). If the main file is missing but `data.db-wal` or `data.db-shm` remains, EmDash refuses to create a replacement database. To recover from an accidental rename, restore the original main file and preserve these sidecars instead of running `db:reset`.
 
 ## General exit codes
 

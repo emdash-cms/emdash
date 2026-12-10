@@ -15,6 +15,7 @@ import { apiError, apiSuccess, handleError, unwrapResult } from "#api/error.js";
 import { GLOBAL_UPLOAD_ALLOWLIST, resolveFieldAllowlist } from "#api/handlers/media-allowlist.js";
 import { handleMediaUsageSummaries } from "#api/handlers/media-usage.js";
 import { isParseError, parseQuery } from "#api/parse.js";
+import { BodyTooLargeError, multipartBudget, readRequestFormData } from "#api/request-body.js";
 import {
 	DEFAULT_MAX_UPLOAD_SIZE,
 	formatFileSize,
@@ -138,7 +139,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			return apiError("PAYLOAD_TOO_LARGE", "Upload too large", 413);
 		}
 
-		const formData = await request.formData();
+		const formData = await readRequestFormData(request, multipartBudget(maxUploadSize));
 		const fileEntry = formData.get("file");
 		const file = fileEntry instanceof File ? fileEntry : null;
 
@@ -314,6 +315,9 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
 		return apiSuccess({ item: itemWithUrl }, 201);
 	} catch (error) {
+		if (error instanceof BodyTooLargeError) {
+			return apiError("PAYLOAD_TOO_LARGE", "Upload too large", 413);
+		}
 		return handleError(error, "Upload failed", "UPLOAD_ERROR");
 	}
 };

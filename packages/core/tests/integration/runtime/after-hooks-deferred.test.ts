@@ -135,7 +135,7 @@ describe("runtime defers lifecycle hooks through after()", () => {
 		const actor = { id: "deleting-user", role: 30, source: "api" as const };
 		beforeDeleteHandler.mockResolvedValueOnce(false);
 
-		const result = await runtime.handleContentDelete("post", item.id, actor);
+		const result = await runtime.handleContentDelete("post", item.id, { actor });
 		expect(result).toMatchObject({ success: false, error: { code: "DELETE_BLOCKED" } });
 		await flushDeferred();
 		expect(beforeDeleteHandler.mock.calls[0]?.[0]).toMatchObject({
@@ -200,7 +200,7 @@ describe("runtime defers lifecycle hooks through after()", () => {
 			}),
 		);
 
-		const trashed = await runtime.handleContentDelete("post", item.id, actor);
+		const trashed = await runtime.handleContentDelete("post", item.id, { actor });
 		expect(trashed.success).toBe(true);
 		await flushDeferred();
 

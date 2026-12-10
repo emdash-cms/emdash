@@ -44,6 +44,7 @@ import {
 	setMediaStorageCallback,
 	setTaxonomyWriteCallback,
 	setHttpFetchCallback,
+	type PluginBridgeEnv,
 } from "./bridge.js";
 import { PluginRuntimeBridge } from "./runtime-bridge.js";
 import type { WorkerLoader, WorkerStub, PluginBridgeBinding, WorkerLoaderLimits } from "./types.js";
@@ -61,7 +62,7 @@ import { generatePluginWrapper } from "./wrapper.js";
 const DEFAULT_LIMITS = {
 	cpuMs: 50,
 	memoryMb: 128,
-	subrequests: 10,
+	subrequests: 30,
 	wallTimeMs: 30_000,
 } as const;
 
@@ -277,6 +278,8 @@ export class CloudflareSandboxRunner implements SandboxRunner {
 					manifest.id,
 					normalizePluginCapabilities(manifest.capabilities || []),
 					invocationId,
+					// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- host bindings are accessed from the untyped cloudflare:workers env
+					env as PluginBridgeEnv,
 					{
 						contentCreate: this.contentCreate,
 						beforeContentWrite: this.options.beforeContentWrite,

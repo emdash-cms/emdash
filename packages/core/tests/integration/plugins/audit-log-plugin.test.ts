@@ -168,7 +168,7 @@ describe("audit-log plugin", () => {
 
 		const id = created.data.item.id;
 		const actor = { id: "deleting-user", role: Role.ADMIN, source: "api" as const };
-		const deleted = await runtime.handleContentDelete("post", id, permanent ? undefined : actor);
+		const deleted = await runtime.handleContentDelete("post", id, permanent ? {} : { actor });
 		expect(deleted.success).toBe(true);
 		await waitForDeferredTasks();
 		if (permanent) {

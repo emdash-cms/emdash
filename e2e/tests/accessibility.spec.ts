@@ -112,13 +112,13 @@ test.describe("Accessibility Audit", () => {
 				const metrics = Array.from(
 					main.querySelectorAll('[data-testid="dashboard-metric"]'),
 					(card) => {
-						const heading = card.querySelector("h2");
+						const label = card.querySelector("dt");
 						const value = card.querySelector('[data-testid="dashboard-metric-value"]');
-						if (!heading || !value) throw new Error("Metric label or value is missing");
+						if (!label || !value) throw new Error("Metric label or value is missing");
 
 						return {
-							headingInset: Math.abs(textStart(heading) - cardStart(card)),
-							labelValueGap: Math.abs(textStart(heading) - textStart(value)),
+							headingInset: Math.abs(textStart(label) - cardStart(card)),
+							labelValueGap: Math.abs(textStart(label) - textStart(value)),
 						};
 					},
 				);
@@ -287,7 +287,9 @@ test.describe("Accessibility Audit", () => {
 			await expect(page.getByRole("heading", { name: "Media Library" })).toBeVisible();
 			await page.getByRole("tab", { name: "List view" }).click();
 			const table = page.getByRole("table");
-			await expect(table.getByText("Loading folders")).toBeVisible();
+			const loadingFolders = page.getByText("Loading folders");
+			await expect(loadingFolders).toBeAttached();
+			await expect(table).toHaveCount(0);
 			const analyze = () =>
 				new AxeBuilder({ page })
 					.withTags(["wcag2a", "wcag2aa", "wcag21aa"])
@@ -296,7 +298,7 @@ test.describe("Accessibility Audit", () => {
 			expect((await analyze()).violations).toEqual([]);
 
 			releaseFolders();
-			await expect(table.getByText("Loading folders")).not.toBeVisible();
+			await expect(loadingFolders).toHaveCount(0);
 			await page.unroute(folderPattern);
 			const folderName = `List accessibility ${Date.now()}`;
 			await page.getByRole("button", { name: "Add new folder" }).click();
@@ -423,6 +425,24 @@ test.describe("Accessibility Audit", () => {
 				.analyze();
 
 			expect(results.violations).toEqual([]);
+		});
+
+		test("sidebars settings page should have no WCAG 2.x AA violations", async ({
+			admin,
+			page,
+		}) => {
+			for (const tab of ["", "?tab=editor"]) {
+				await admin.goto(`/settings/sidebars${tab}`);
+				await admin.waitForShell();
+				await expect(page.getByRole("switch").filter({ visible: true }).last()).toBeEnabled();
+
+				const results = await new AxeBuilder({ page })
+					.withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+					.disableRules(KNOWN_A11Y_EXCLUSIONS)
+					.analyze();
+
+				expect(results.violations).toEqual([]);
+			}
 		});
 
 		test("page descriptions meet regular-text contrast in the classic light theme", async ({

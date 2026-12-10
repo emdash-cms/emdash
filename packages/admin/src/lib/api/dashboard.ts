@@ -5,7 +5,8 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { API_BASE, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
+import { apiPath, withQuery } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
 
 export interface CollectionStats {
 	slug: string;
@@ -43,7 +44,10 @@ export interface DashboardStats {
 	policyRejections?: Array<{
 		collection: string;
 		id: string;
-		pluginId: string;
+		/** Absent when the publish itself was refused rather than a plugin. */
+		pluginId?: string;
+		/** The refused publish's error code, when there was one. */
+		code?: string;
 		reason: string;
 		rejectedAt: string;
 		_rev: string;
@@ -54,7 +58,7 @@ export interface DashboardStats {
  * Fetch dashboard statistics
  */
 export async function fetchDashboardStats(): Promise<DashboardStats> {
-	const response = await apiFetch(`${API_BASE}/dashboard`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/dashboard`);
 	return parseApiResponse<DashboardStats>(response, i18n._(msg`Failed to fetch dashboard stats`));
 }
 
@@ -64,7 +68,9 @@ export async function dismissScheduledPolicyRejection(
 	revision: string,
 ): Promise<void> {
 	const response = await apiFetch(
-		`${API_BASE}/admin/scheduled-policy-rejections/${encodeURIComponent(collection)}/${encodeURIComponent(id)}?rev=${encodeURIComponent(revision)}`,
+		withQuery(apiPath`${API_BASE_PATH}/admin/scheduled-policy-rejections/${collection}/${id}`, {
+			rev: revision,
+		}),
 		{ method: "DELETE" },
 	);
 	if (!response.ok) {

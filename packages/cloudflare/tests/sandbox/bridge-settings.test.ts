@@ -94,7 +94,7 @@ describe("PluginBridge settings", () => {
 		expect(JSON.parse(stored!.value)).toMatchObject({ v: 1, kid: expect.any(String) });
 
 		const errorLog = vi.spyOn(console, "error").mockImplementation(() => undefined);
-		bridge.log("error", "credential=worker-binding-secret", {
+		await bridge.log("error", "credential=worker-binding-secret", {
 			token: "worker-binding-secret",
 		});
 		expect(JSON.stringify(errorLog.mock.calls)).toContain("[REDACTED]");
