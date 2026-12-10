@@ -2834,7 +2834,10 @@ export class EmDashRuntime {
 
 		const readDb = coalescingDb ?? db;
 		const foldedReads = await foldedColdStartReads;
-		const reads = foldedReads && migrationsCurrent ? foldedReads : await runColdStartReads(readDb);
+		const reads =
+			foldedReads && migrationsCurrent
+				? foldedReads
+				: await runColdStartReads(foldedReads ? db : readDb);
 		const {
 			pluginStates,
 			pluginStatesRead,
@@ -2909,10 +2912,10 @@ export class EmDashRuntime {
 					},
 					{ deadlineMs: DB_INIT_DEADLINE_MS, anchor: (promise) => after(() => promise) },
 				);
-				// The site-info read ran before the seed wrote its defaults, so
-				// refresh the snapshot the plugin context sees.
+				// The site-info read ran before the seed wrote its defaults to `db`, so
+				// refresh from `db` rather than the coalescing read connection.
 				try {
-					siteInfo = (await readSiteInfo(readDb)).siteInfo;
+					siteInfo = (await readSiteInfo(db)).siteInfo;
 				} catch {
 					// Non-fatal — plugin context falls back to undefined fields.
 				}
