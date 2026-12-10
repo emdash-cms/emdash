@@ -227,6 +227,17 @@ describe("a large term", () => {
 		expectContentWalk(pivotQueryPlan(), "idx_ec_post_deleted_published_id");
 	});
 
+	it("keeps a large term's early-LIMIT walk with a broad field filter", async () => {
+		await runLoad({ category: "big", title: { gte: "Big" } });
+		expectContentWalk(pivotQueryPlan(), "idx_ec_post_deleted_created_id");
+	});
+
+	it("can seek a primary key instead of walking a large term's assignments", async () => {
+		await runLoad({ category: "big", id: "big0001" });
+		const plan = pickedCtePlan(pivotQueryPlan());
+		expect(plan).toContain("SEARCH r USING INDEX sqlite_autoindex_ec_post_1 (id=?)");
+	});
+
 	it("walks the created_at index for the default sort", async () => {
 		await runLoad({ category: "big" });
 		expectContentWalk(pivotQueryPlan(), "idx_ec_post_deleted_created_id");
@@ -275,3 +286,45 @@ describe("a large term", () => {
 		expect(pickedJoin()).toBe("JOIN");
 	});
 });
+
+it.each([{ created_at: "desc" }, { title: "asc" }])(
+	"keeps a field-filtered selective taxonomy on the pivot under %j",
+	async (orderBy) => {
+		await runLoad({ category: "news", title: ["Post 0", "Post 1"] }, { orderBy });
+		expectPivotSeek(pivotQueryPlan());
+	},
+);
+
+it.each([1, LARGE_TERM_ASSIGNMENTS + 1])(
+	"uses the same driving taxonomy when estimates tie at %i assignments",
+	async (assignments) => {
+		const tax = new TaxonomyRepository(db);
+		const featured = await tax.create({ name: "tag", slug: "featured", label: "Featured" });
+		const news = await db
+			.selectFrom("taxonomies")
+			.select("translation_group")
+			.where("slug", "=", "news")
+			.executeTakeFirstOrThrow();
+		for (let i = 1; i < assignments; i++) {
+			await db
+				.insertInto("content_taxonomies")
+				.values([
+					{ collection: "post", entry_id: `tie_${i}`, taxonomy_id: news.translation_group! },
+					{ collection: "post", entry_id: `tie_${i}`, taxonomy_id: featured.translationGroup! },
+				])
+				.execute();
+		}
+		const post = await db
+			.selectFrom("ec_post" as never)
+			.select("id" as never)
+			.executeTakeFirstOrThrow();
+		await tax.attachToEntry("post", (post as { id: string }).id, featured.id);
+
+		await runLoad({ category: "news", tag: "featured" });
+		const categoryFirst = captured.find((q) => q.sql.includes("picked"));
+		await runLoad({ tag: "featured", category: "news" });
+		const tagFirst = captured.find((q) => q.sql.includes("picked"));
+		expect(categoryFirst).toBeDefined();
+		expect(tagFirst).toEqual(categoryFirst);
+	},
+);

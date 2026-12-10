@@ -22,6 +22,7 @@ import {
 	resetTaxonomyNamesCache,
 } from "../../src/loader.js";
 import { runWithContext } from "../../src/request-context.js";
+import { SchemaRegistry } from "../../src/schema/registry.js";
 import {
 	describeEachDialect,
 	setupForDialectWithCollections,
@@ -74,12 +75,13 @@ describeEachDialect("Loader taxonomy pivot-drive", (dialectName: DialectName) =>
 			publishedAt?: string;
 			createdAt?: string;
 			locale?: string;
+			priority?: number;
 		} = {},
 	) {
 		return content.create({
 			type: "post",
 			slug: `${title.toLowerCase().replace(/\s+/g, "-")}-${termSeq}`,
-			data: { title },
+			data: { title, ...(opts.priority === undefined ? {} : { priority: opts.priority }) },
 			status: opts.status ?? "published",
 			publishedAt: opts.publishedAt,
 			createdAt: opts.createdAt,
@@ -141,6 +143,22 @@ describeEachDialect("Loader taxonomy pivot-drive", (dialectName: DialectName) =>
 		const result = await load({ category: ["news", "sports"] });
 		// One row despite matching two groups (GROUP BY dedup).
 		expect(titles(result)).toEqual(["Both"]);
+	});
+
+	it("mixed taxonomy groups with a numeric field list load without an error", async () => {
+		const registry = new SchemaRegistry(db);
+		await registry.createField("post", { slug: "priority", label: "Priority", type: "integer" });
+		const slugs = Array.from({ length: 45 }, (_, index) => String(index + 1));
+		const termIds: string[] = [];
+		for (const slug of slugs) termIds.push(await term("category", slug));
+
+		const matching = await createPost("Matching", { priority: 2 });
+		const nonmatching = await createPost("Nonmatching", { priority: 9 });
+		await tax.attachToEntry("post", matching.id, termIds[0]);
+		await tax.attachToEntry("post", nonmatching.id, termIds[0]);
+
+		const result = await load({ category: slugs, priority: ["1", "2", "3", "4", "5", "6"] });
+		expect(titles(result)).toEqual(["Matching"]);
 	});
 
 	it("multi-term AND: only entries tagged in every requested taxonomy match", async () => {
@@ -355,6 +373,111 @@ describeEachDialect("Loader taxonomy pivot-drive", (dialectName: DialectName) =>
 
 		expect(titles(await load({ category: "news" }, { status: "published" }))).toEqual([]);
 		expect(titles(await load({ category: "news" }, { status: "scheduled" }))).toEqual(["Later"]);
+	});
+
+	// --- Taxonomy + field filters -------------------------------------------
+
+	it("filters a taxonomy listing by an exact title", async () => {
+		const news = await term("category", "news");
+		const match = await createPost("Guide");
+		const other = await createPost("Other");
+		await tax.attachToEntry("post", match.id, news);
+		await tax.attachToEntry("post", other.id, news);
+
+		const result = await load({ category: "news", title: "Guide" });
+		expect(result.error).toBeUndefined();
+		expect(titles(result)).toEqual(["Guide"]);
+	});
+
+	it("filters a taxonomy listing by a title IN list", async () => {
+		const news = await term("category", "news");
+		const keep = await createPost("Keep");
+		const alsoKeep = await createPost("Also Keep");
+		const omit = await createPost("Omit");
+		for (const post of [keep, alsoKeep, omit]) await tax.attachToEntry("post", post.id, news);
+
+		const result = await load({ category: "news", title: ["Keep", "Also Keep"] });
+		expect(result.error).toBeUndefined();
+		expect(sortAsc(titles(result))).toEqual(["Also Keep", "Keep"]);
+	});
+
+	it("filters a taxonomy listing by a created_at range", async () => {
+		const news = await term("category", "news");
+		const old = await createPost("Old", { createdAt: "2020-01-01T00:00:00Z" });
+		const match = await createPost("Match", { createdAt: "2022-01-01T00:00:00Z" });
+		const recent = await createPost("Recent", { createdAt: "2024-01-01T00:00:00Z" });
+		for (const post of [old, match, recent]) await tax.attachToEntry("post", post.id, news);
+
+		const result = await load({
+			category: "news",
+			created_at: { gte: "2021-01-01T00:00:00Z", lt: "2023-01-01T00:00:00Z" },
+		});
+		expect(result.error).toBeUndefined();
+		expect(titles(result)).toEqual(["Match"]);
+	});
+
+	it.each([
+		["default created_at", undefined],
+		["temporary title sort", { title: "asc" }],
+	] as const)("applies taxonomy and field filters before %s pagination", async (_name, orderBy) => {
+		const news = await term("category", "news");
+		const first = await createPost("Match A", { createdAt: "2020-01-01T00:00:00Z" });
+		const second = await createPost("Match B", { createdAt: "2021-01-01T00:00:00Z" });
+		const newerWrong = await createPost("A Wrong", { createdAt: "2025-01-01T00:00:00Z" });
+		for (const post of [first, second, newerWrong]) await tax.attachToEntry("post", post.id, news);
+
+		const page1 = await load(
+			{ category: "news", title: ["Match A", "Match B"] },
+			{ limit: 1, orderBy },
+		);
+		expect(page1.error).toBeUndefined();
+		expect(titles(page1)).toEqual(orderBy ? ["Match A"] : ["Match B"]);
+		expect(page1.nextCursor).toBeTruthy();
+
+		const page2 = await load(
+			{ category: "news", title: ["Match A", "Match B"] },
+			{ limit: 1, cursor: page1.nextCursor, offset: 99, orderBy },
+		);
+		expect(page2.error).toBeUndefined();
+		expect(titles(page2)).toEqual(orderBy ? ["Match B"] : ["Match A"]);
+
+		const offsetPage = await load(
+			{ category: "news", title: ["Match A", "Match B"] },
+			{ limit: 1, offset: 1, orderBy },
+		);
+		expect(offsetPage.error).toBeUndefined();
+		expect(titles(offsetPage)).toEqual(titles(page2));
+	});
+
+	it("deduplicates mixed OR taxonomy groups while applying fields", async () => {
+		const news = await term("category", "news");
+		const sports = await term("category", "sports");
+		const featured = await term("tag", "featured");
+		const match = await createPost("Keep");
+		const omit = await createPost("Omit");
+		await tax.attachToEntry("post", match.id, news);
+		await tax.attachToEntry("post", match.id, sports);
+		await tax.attachToEntry("post", match.id, featured);
+		await tax.attachToEntry("post", omit.id, sports);
+		await tax.attachToEntry("post", omit.id, featured);
+		for (let i = 0; i < 3; i++) {
+			const filler = await createPost(`Featured ${i}`);
+			await tax.attachToEntry("post", filler.id, featured);
+		}
+
+		const result = await load({ category: ["news", "sports"], tag: "featured", title: "Keep" });
+		expect(result.error).toBeUndefined();
+		expect(titles(result)).toEqual(["Keep"]);
+	});
+
+	it("returns no entries without an error for a missing custom field", async () => {
+		const news = await term("category", "news");
+		const post = await createPost("Tagged");
+		await tax.attachToEntry("post", post.id, news);
+
+		const result = await load({ category: "news", missing_custom_field: "value" });
+		expect(result.error).toBeUndefined();
+		expect(result.entries).toEqual([]);
 	});
 
 	// --- Pagination ---------------------------------------------------------

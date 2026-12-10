@@ -8,6 +8,7 @@ import { runMigrations } from "../../src/database/migrations/runner.js";
 import { TaxonomyRepository } from "../../src/database/repositories/taxonomy.js";
 import type { Database } from "../../src/database/types.js";
 import { emdashLoader } from "../../src/loader.js";
+import type { WhereValue } from "../../src/loader.js";
 import { runWithContext } from "../../src/request-context.js";
 import { SchemaRegistry } from "../../src/schema/registry.js";
 import { resetD1Schema } from "./d1-schema.js";
@@ -97,7 +98,7 @@ afterAll(async () => {
 	await db.destroy();
 });
 
-async function load(where: Record<string, string[]>) {
+async function load(where: Record<string, WhereValue>) {
 	const counted = new Kysely<Database>({
 		dialect: new RawBindingD1Dialect({ database: countRows(env.DB) }),
 	});
@@ -121,5 +122,29 @@ describe("two taxonomy filters on D1", () => {
 		expect(broadFirst.titles).toEqual(narrowFirst.titles);
 		expect(broadFirst.rowsRead).toBeLessThan(BROAD_ENTRIES);
 		expect(narrowFirst.rowsRead).toBeLessThan(BROAD_ENTRIES);
+	});
+
+	it("keeps the selective taxonomy path when filtering a field", async () => {
+		await load({ tag: ["narrow"], title: ["Entry 0", "Entry 1"] });
+
+		const result = await load({ tag: ["narrow"], title: ["Entry 0", "Entry 1"] });
+
+		expect(result.titles.toSorted()).toEqual(["Entry 0", "Entry 1"]);
+		expect(result.rowsRead).toBeLessThan(BROAD_ENTRIES);
+	});
+
+	it("stops early for a large term with a broad field filter", async () => {
+		await load({ category: ["broad"], title: { gte: "Entry" } });
+		const result = await load({ category: ["broad"], title: { gte: "Entry" } });
+		expect(result.titles).toHaveLength(10);
+		expect(result.rowsRead).toBeLessThan(BROAD_ENTRIES);
+	});
+
+	it("supports a large field IN list alongside a taxonomy filter", async () => {
+		const titles = ["Entry 0", "Entry 1", ...Array.from({ length: 53 }, (_, i) => `Missing ${i}`)];
+
+		const result = await load({ tag: ["narrow"], title: titles });
+
+		expect(result.titles.toSorted()).toEqual(["Entry 0", "Entry 1"]);
 	});
 });
