@@ -412,15 +412,11 @@ describe("ContentEditPage revision token handling", () => {
 		await vi.waitFor(() => {
 			expect(contentMutations(server.requests).map(({ method }) => method)).toEqual([
 				"POST",
-				"PUT",
 				"POST",
 			]);
 		});
 		const mutations = contentMutations(server.requests);
-		// The flush save after unpublish uses the token returned by unpublish.
 		expect(mutations[1]?.body).toMatchObject({ _rev: "rev-unpublish-1" });
-		// Publish uses the token returned by that flush save.
-		expect(mutations[2]?.body).toMatchObject({ _rev: "rev-save-1" });
 	});
 
 	it("advances the revision token after discarding draft changes", async () => {

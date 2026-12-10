@@ -1,8 +1,55 @@
-import type { MessageDescriptor, Messages } from "@lingui/core";
+import { setupI18n, type MessageDescriptor, type Messages } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { resolveLocale } from "./config.js";
+import { DEFAULT_LOCALE, resolveLocale } from "./config.js";
 import { loadMessages } from "./loadMessages.js";
+
+export interface AdminShellStrings {
+	pageTitle: string;
+	loading: string;
+}
+
+const ADMIN_SHELL_MESSAGES = {
+	pageTitle: msg({ id: "adminShell.pageTitle", message: "{siteName} Admin" }),
+	loading: msg({ id: "adminShell.loading", message: "Loading {siteName}..." }),
+} satisfies Record<keyof AdminShellStrings, MessageDescriptor>;
+
+// Pre-compiled English defaults so fallback interpolation works in production
+// builds where Lingui omits the runtime ICU message compiler.
+const ADMIN_SHELL_DEFAULTS: Messages = {
+	[ADMIN_SHELL_MESSAGES.pageTitle.id]: [["siteName"], " Admin"],
+	[ADMIN_SHELL_MESSAGES.loading.id]: ["Loading ", ["siteName"], "..."],
+};
+
+export function translateAdminShellStrings(
+	locale: string,
+	messages: Messages,
+	siteName?: string,
+): AdminShellStrings {
+	const brand = siteName?.trim() || "EmDash";
+	const catalog: Messages = { ...ADMIN_SHELL_DEFAULTS };
+	for (const key of Object.keys(ADMIN_SHELL_DEFAULTS)) {
+		const entry = messages[key];
+		if (entry !== undefined && entry !== "" && (!Array.isArray(entry) || entry.length > 0)) {
+			catalog[key] = entry;
+		}
+	}
+	const i18n = setupI18n({ locale, messages: { [locale]: catalog } });
+	return {
+		pageTitle: i18n._(ADMIN_SHELL_MESSAGES.pageTitle.id, { siteName: brand }),
+		loading: i18n._(ADMIN_SHELL_MESSAGES.loading.id, { siteName: brand }),
+	};
+}
+
+/**
+ * A label with a count in it: its text for each plural category, or for an
+ * exact count such as `=0`, with `{count}` where the number goes. `locale`
+ * chooses the category, and is English when the label fell back to English.
+ */
+export interface VisualEditingCountLabel {
+	locale: string;
+	forms: Record<string, string>;
+}
 
 export interface VisualEditingToolbarLabels {
 	publish: string;
@@ -51,10 +98,15 @@ export interface VisualEditingToolbarLabels {
 	unknownUser: string;
 	unnamedUser: string;
 	onField: string;
-	onQuote: string;
 	onBlock: string;
 	commentsLoadFailed: string;
 	commentActionFailed: string;
+	showMoreReplies: VisualEditingCountLabel;
+	commentOnSelection: string;
+	selectionTooLong: string;
+	selectionOneParagraph: string;
+	selectionUnsupported: string;
+	selectionUnkeyed: string;
 }
 
 const TOOLBAR_MESSAGES = {
@@ -122,15 +174,38 @@ const TOOLBAR_MESSAGES = {
 	unknownUser: msg({ id: "visualEditing.unknownUser", message: "Unknown user" }),
 	unnamedUser: msg({ id: "visualEditing.unnamedUser", message: "Unnamed user" }),
 	onField: msg({ id: "visualEditing.onField", message: "On {field}" }),
-	onQuote: msg({ id: "visualEditing.onQuote", message: "On “{quote}”" }),
 	onBlock: msg({ id: "visualEditing.onBlock", message: "On a block" }),
 	commentsLoadFailed: msg({
-		id: "visualEditing.commentsLoadFailed",
-		message: "Couldn't load comments",
+		id: "visualEditing.commentsLoadFailedReload",
+		message: "Couldn’t load comments. Reload the page to try again.",
 	}),
 	commentActionFailed: msg({
 		id: "visualEditing.commentActionFailed",
 		message: "Couldn't save. Try again.",
+	}),
+	showMoreReplies: msg({
+		id: "visualEditing.showMoreReplies",
+		message: "{count, plural, one {Show # more reply} other {Show # more replies}}",
+	}),
+	commentOnSelection: msg({
+		id: "visualEditing.commentOnSelection",
+		message: "Comment on the selection",
+	}),
+	selectionTooLong: msg({
+		id: "visualEditing.selectionTooLong",
+		message: "That selection is too long to comment on",
+	}),
+	selectionOneParagraph: msg({
+		id: "visualEditing.selectionOneParagraph",
+		message: "Select text within one paragraph to comment on it",
+	}),
+	selectionUnsupported: msg({
+		id: "visualEditing.selectionUnsupported",
+		message: "Text here can’t take a comment. Comment on the whole field instead.",
+	}),
+	selectionUnkeyed: msg({
+		id: "visualEditing.selectionUnkeyed",
+		message: "This block can’t take a comment yet. Save the entry, then try again.",
 	}),
 } satisfies Record<keyof VisualEditingToolbarLabels, MessageDescriptor>;
 
@@ -149,8 +224,82 @@ function resolveToolbarMessage(messages: Messages, descriptor: MessageDescriptor
 	return descriptor.message ?? "";
 }
 
+const ICU_PLURAL_RE = /^\{\s*\w+\s*,\s*plural\s*,(.*)\}$/s;
+const EXACT_COUNT_RE = /^\d+$/;
+
+/** The forms of an ICU plural message whose forms hold only text and `#`. */
+function icuCountForms(message: string): Record<string, string> {
+	const [, cases = ""] = ICU_PLURAL_RE.exec(message) ?? [];
+	const forms: Record<string, string> = {};
+	let at = 0;
+	while (cases.slice(at).trim()) {
+		const open = cases.indexOf("{", at);
+		const close = cases.indexOf("}", open);
+		const key = cases.slice(at, open).trim();
+		const text = cases.slice(open + 1, close);
+		if (open === -1 || close === -1 || !key || text.includes("{")) return {};
+		forms[key] = text.replaceAll("#", "{count}");
+		at = close + 1;
+	}
+	return forms;
+}
+
+/** The forms of a compiled plural message, or `null` if it has anything the toolbar can't fill in. */
+function compiledCountForms(message: unknown): Record<string, string> | null {
+	if (!Array.isArray(message)) return null;
+	const parts: unknown[] = message;
+	const at = parts.findIndex((part) => Array.isArray(part) && part[1] === "plural");
+	const plural = parts[at];
+	if (
+		!Array.isArray(plural) ||
+		parts.some((part, index) => index !== at && typeof part !== "string")
+	) {
+		return null;
+	}
+	const before = parts.slice(0, at).join("");
+	const after = parts.slice(at + 1).join("");
+	const [count, , cases]: unknown[] = plural;
+	if (typeof cases !== "object" || cases === null) return null;
+	const forms: Record<string, string> = {};
+	for (const [key, tokens] of Object.entries(cases)) {
+		// Skips `offset`, the only entry that isn't a form.
+		if (!Array.isArray(tokens)) continue;
+		let text = before;
+		for (const token of tokens) {
+			if (typeof token === "string") text += token === "#" ? "{count}" : token;
+			else if (Array.isArray(token) && token.length === 1 && typeof token[0] === "string") {
+				text += token[0] === count ? "{count}" : `{${token[0]}}`;
+			} else return null;
+		}
+		forms[EXACT_COUNT_RE.test(key) ? `=${key}` : key] = text + after;
+	}
+	return forms;
+}
+
+function sameForms(a: Record<string, string>, b: Record<string, string>): boolean {
+	const keys = Object.keys(a);
+	return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
+}
+
+function resolveToolbarCountMessage(
+	messages: Messages,
+	descriptor: MessageDescriptor,
+	locale: string,
+): VisualEditingCountLabel {
+	const source = icuCountForms(descriptor.message ?? "");
+	const translated = descriptor.id ? messages[descriptor.id] : undefined;
+	const forms =
+		typeof translated === "string" ? icuCountForms(translated) : compiledCountForms(translated);
+	// An untranslated message compiles to the English source, whose forms follow English plural rules.
+	if (forms?.other === undefined || sameForms(forms, source)) {
+		return { locale: DEFAULT_LOCALE, forms: source };
+	}
+	return { locale, forms };
+}
+
 export function translateVisualEditingToolbarLabels(
 	messages: Messages,
+	locale: string = DEFAULT_LOCALE,
 ): VisualEditingToolbarLabels {
 	return {
 		publish: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.publish),
@@ -199,17 +348,24 @@ export function translateVisualEditingToolbarLabels(
 		unknownUser: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.unknownUser),
 		unnamedUser: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.unnamedUser),
 		onField: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.onField),
-		onQuote: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.onQuote),
 		onBlock: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.onBlock),
 		commentsLoadFailed: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.commentsLoadFailed),
 		commentActionFailed: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.commentActionFailed),
+		showMoreReplies: resolveToolbarCountMessage(messages, TOOLBAR_MESSAGES.showMoreReplies, locale),
+		commentOnSelection: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.commentOnSelection),
+		selectionTooLong: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.selectionTooLong),
+		selectionOneParagraph: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.selectionOneParagraph),
+		selectionUnsupported: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.selectionUnsupported),
+		selectionUnkeyed: resolveToolbarMessage(messages, TOOLBAR_MESSAGES.selectionUnkeyed),
 	};
 }
+
+export { loadMessages } from "./loadMessages.js";
 
 export async function loadVisualEditingToolbarLabels(
 	request: Request,
 ): Promise<VisualEditingToolbarLabels> {
 	const locale = resolveLocale(request);
 	const messages: Messages = await loadMessages(locale);
-	return translateVisualEditingToolbarLabels(messages);
+	return translateVisualEditingToolbarLabels(messages, locale);
 }

@@ -9,7 +9,8 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { API_BASE, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
+import { apiPath, withQuery, type ApiPath } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
 
 export interface Menu {
 	id: string;
@@ -107,17 +108,15 @@ export interface LocaleOptions {
 	locale?: string;
 }
 
-function withLocale(path: string, locale?: string): string {
-	return locale
-		? `${path}${path.includes("?") ? "&" : "?"}locale=${encodeURIComponent(locale)}`
-		: path;
+function withLocale(path: ApiPath, locale?: string): ApiPath {
+	return locale ? withQuery(path, { locale }) : path;
 }
 
 /**
  * Fetch all menus
  */
 export async function fetchMenus(options: LocaleOptions = {}): Promise<Menu[]> {
-	const response = await apiFetch(withLocale(`${API_BASE}/menus`, options.locale));
+	const response = await apiFetch(withLocale(apiPath`${API_BASE_PATH}/menus`, options.locale));
 	return parseApiResponse<Menu[]>(response, i18n._(msg`Failed to fetch menus`));
 }
 
@@ -125,7 +124,9 @@ export async function fetchMenus(options: LocaleOptions = {}): Promise<Menu[]> {
  * Fetch a single menu with items
  */
 export async function fetchMenu(name: string, options: LocaleOptions = {}): Promise<MenuWithItems> {
-	const response = await apiFetch(withLocale(`${API_BASE}/menus/${name}`, options.locale));
+	const response = await apiFetch(
+		withLocale(apiPath`${API_BASE_PATH}/menus/${name}`, options.locale),
+	);
 	return parseApiResponse<MenuWithItems>(response, i18n._(msg`Failed to fetch menu`));
 }
 
@@ -133,7 +134,7 @@ export async function fetchMenu(name: string, options: LocaleOptions = {}): Prom
  * Create a menu
  */
 export async function createMenu(input: CreateMenuInput): Promise<Menu> {
-	const response = await apiFetch(`${API_BASE}/menus`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/menus`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
@@ -149,11 +150,14 @@ export async function updateMenu(
 	input: UpdateMenuInput,
 	options: LocaleOptions = {},
 ): Promise<Menu> {
-	const response = await apiFetch(withLocale(`${API_BASE}/menus/${name}`, options.locale), {
-		method: "PUT",
-		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify(input),
-	});
+	const response = await apiFetch(
+		withLocale(apiPath`${API_BASE_PATH}/menus/${name}`, options.locale),
+		{
+			method: "PUT",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify(input),
+		},
+	);
 	return parseApiResponse<Menu>(response, i18n._(msg`Failed to update menu`));
 }
 
@@ -161,9 +165,12 @@ export async function updateMenu(
  * Delete a menu
  */
 export async function deleteMenu(name: string, options: LocaleOptions = {}): Promise<void> {
-	const response = await apiFetch(withLocale(`${API_BASE}/menus/${name}`, options.locale), {
-		method: "DELETE",
-	});
+	const response = await apiFetch(
+		withLocale(apiPath`${API_BASE_PATH}/menus/${name}`, options.locale),
+		{
+			method: "DELETE",
+		},
+	);
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete menu`));
 }
 
@@ -176,7 +183,7 @@ export async function createMenuItem(
 	options: LocaleOptions = {},
 ): Promise<MenuItem> {
 	const response = await apiFetch(
-		withLocale(`${API_BASE}/menus/${menuName}/items`, options.locale),
+		withLocale(apiPath`${API_BASE_PATH}/menus/${menuName}/items`, options.locale),
 		{
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
@@ -196,7 +203,7 @@ export async function updateMenuItem(
 	options: LocaleOptions = {},
 ): Promise<MenuItem> {
 	const response = await apiFetch(
-		withLocale(`${API_BASE}/menus/${menuName}/items/${itemId}`, options.locale),
+		withLocale(apiPath`${API_BASE_PATH}/menus/${menuName}/items/${itemId}`, options.locale),
 		{
 			method: "PUT",
 			headers: { "Content-Type": "application/json" },
@@ -215,7 +222,7 @@ export async function deleteMenuItem(
 	options: LocaleOptions = {},
 ): Promise<void> {
 	const response = await apiFetch(
-		withLocale(`${API_BASE}/menus/${menuName}/items/${itemId}`, options.locale),
+		withLocale(apiPath`${API_BASE_PATH}/menus/${menuName}/items/${itemId}`, options.locale),
 		{ method: "DELETE" },
 	);
 	if (!response.ok) await throwResponseError(response, i18n._(msg`Failed to delete menu item`));
@@ -230,7 +237,7 @@ export async function reorderMenuItems(
 	options: LocaleOptions = {},
 ): Promise<MenuItem[]> {
 	const response = await apiFetch(
-		withLocale(`${API_BASE}/menus/${menuName}/reorder`, options.locale),
+		withLocale(apiPath`${API_BASE_PATH}/menus/${menuName}/reorder`, options.locale),
 		{
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
@@ -246,7 +253,7 @@ export async function fetchMenuTranslations(
 	options: LocaleOptions = {},
 ): Promise<MenuTranslationsResponse> {
 	const response = await apiFetch(
-		withLocale(`${API_BASE}/menus/${name}/translations`, options.locale),
+		withLocale(apiPath`${API_BASE_PATH}/menus/${name}/translations`, options.locale),
 	);
 	return parseApiResponse<MenuTranslationsResponse>(
 		response,
@@ -264,7 +271,7 @@ export async function createMenuTranslation(
 	options: LocaleOptions = {},
 ): Promise<Menu> {
 	const response = await apiFetch(
-		withLocale(`${API_BASE}/menus/${name}/translations`, options.locale),
+		withLocale(apiPath`${API_BASE_PATH}/menus/${name}/translations`, options.locale),
 		{
 			method: "POST",
 			headers: { "Content-Type": "application/json" },

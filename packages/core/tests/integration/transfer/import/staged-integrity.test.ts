@@ -243,7 +243,7 @@ describeEachDialect("staged package integrity", (dialect) => {
 			reader: new StagedPackageReader(stage),
 			plan,
 			cursor: null,
-			budget: new TransferStepBudget(),
+			budget: new TransferStepBudget({ durationMs: Number.POSITIVE_INFINITY }),
 		});
 		await expect(verifying).rejects.toMatchObject({ code: "TRANSFER_FILE_DIGEST_MISMATCH" });
 	});

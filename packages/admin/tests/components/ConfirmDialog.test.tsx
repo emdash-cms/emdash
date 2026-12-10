@@ -360,4 +360,75 @@ describe("ConfirmDialog", () => {
 		expect(content.top - description.bottom).toBeGreaterThanOrEqual(16);
 		expect(actions.top - content.bottom).toBeGreaterThanOrEqual(20);
 	});
+
+	it.each([
+		["a phone", 390],
+		["a desktop", 1280],
+	])("keeps both buttons in place on %s while its request runs", async (_device, width) => {
+		await page.viewport(width, 800);
+		try {
+			const screen = await render(<ConfirmDialog {...props(undoableProps)} />);
+			const boxes = () =>
+				["Cancel", undoableProps.confirmLabel, undoableProps.pendingLabel]
+					.map((name) => screen.getByRole("button", { name, exact: true }).query())
+					.filter((button) => button !== null)
+					.map((button) => {
+						const box = button.getBoundingClientRect();
+						return { left: box.left, width: box.width };
+					});
+			await expect
+				.element(screen.getByRole("button", { name: undoableProps.confirmLabel, exact: true }))
+				.toBeVisible();
+			const idle = boxes();
+
+			await screen.rerender(<ConfirmDialog {...props({ ...undoableProps, isPending: true })} />);
+			await expect
+				.element(screen.getByRole("button", { name: undoableProps.pendingLabel, exact: true }))
+				.toBeDisabled();
+
+			expect(boxes()).toEqual(idle);
+		} finally {
+			await page.viewport(1280, 800);
+		}
+	});
+
+	it("keeps a long pending label inside a small phone's dialog", async () => {
+		await page.viewport(320, 800);
+		try {
+			const longProps = {
+				confirmLabel: "Scarta",
+				pendingLabel: "Eliminazione delle modifiche in corso...",
+			};
+			const screen = await render(<ConfirmDialog {...props(longProps)} />);
+			const confirm = (name: string) =>
+				screen.getByRole("button", { name, exact: true }).element() as HTMLElement;
+			const expectInside = (name: string) => {
+				const button = confirm(name);
+				const label = button.querySelector<HTMLElement>(".truncate:not(.invisible)")!;
+				const buttonBox = button.getBoundingClientRect();
+				const labelBox = label.getBoundingClientRect();
+				expect(buttonBox.right).toBeLessThanOrEqual(
+					button.parentElement!.getBoundingClientRect().right,
+				);
+				expect(labelBox.left).toBeGreaterThanOrEqual(buttonBox.left);
+				expect(labelBox.right).toBeLessThanOrEqual(buttonBox.right);
+				return { button: buttonBox, label };
+			};
+			await expect
+				.element(screen.getByRole("button", { name: "Scarta", exact: true }))
+				.toBeVisible();
+			const idle = expectInside("Scarta");
+
+			await screen.rerender(<ConfirmDialog {...props({ ...longProps, isPending: true })} />);
+			await expect
+				.element(screen.getByRole("button", { name: longProps.pendingLabel, exact: true }))
+				.toBeDisabled();
+
+			const pending = expectInside(longProps.pendingLabel);
+			expect(pending.button.width).toBe(idle.button.width);
+			expect(pending.label.scrollWidth).toBeGreaterThan(pending.label.clientWidth);
+		} finally {
+			await page.viewport(1280, 800);
+		}
+	});
 });
