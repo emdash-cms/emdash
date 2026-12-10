@@ -31,7 +31,8 @@ vi.mock("../../src/lib/api/client", async () => {
 	const actual = await vi.importActual("../../src/lib/api/client");
 	return {
 		...actual,
-		apiFetch: vi.fn().mockImplementation((url: string) => {
+		apiFetch: vi.fn().mockImplementation((path: unknown) => {
+			const url = String(path);
 			if (url.includes("/auth/me")) {
 				return Promise.resolve(
 					new Response(
@@ -126,6 +127,17 @@ describe("Header", () => {
 			</TestWrapper>,
 		);
 		await expect.element(screen.getByText("View Site")).toBeInTheDocument();
+	});
+
+	it("links View Site to the site base", async () => {
+		const screen = await render(
+			<TestWrapper>
+				<Header basePath="/blog" />
+			</TestWrapper>,
+		);
+		await expect
+			.element(screen.getByRole("link", { name: "View Site" }))
+			.toHaveAttribute("href", "/blog/");
 	});
 
 	it("links a staging site to its status setting and hides the badge once live", async () => {

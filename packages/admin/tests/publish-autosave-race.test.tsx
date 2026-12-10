@@ -66,6 +66,7 @@ interface RecordedRequest {
 }
 
 interface MockServerOptions {
+	manifest?: AdminManifest;
 	initialBylines?: ContentItem["bylines"];
 	initialScheduledAt?: string;
 	omitScheduleChangeRevision?: boolean;
@@ -112,7 +113,7 @@ function createMockServer(options: MockServerOptions = {}) {
 		requests.push(request);
 
 		if (method === "GET" && url === "/_emdash/api/manifest") {
-			return jsonResponse({ data: MANIFEST });
+			return jsonResponse({ data: options.manifest ?? MANIFEST });
 		}
 		if (method === "GET" && url === "/_emdash/api/auth/me") {
 			return jsonResponse({ data: { id: "user_1", role: 40 } });
@@ -167,6 +168,9 @@ function createMockServer(options: MockServerOptions = {}) {
 					scheduledAt: currentScheduledAt,
 				}),
 			);
+		}
+		if (method === "POST" && url === "/_emdash/api/content/posts/post_1/preview-url") {
+			return jsonResponse({ data: { url: "https://example.com/preview", expiresAt: 0 } });
 		}
 		if (method === "POST" && url.startsWith("/_emdash/api/content/posts/post_1/publish")) {
 			const index = publishCount++;
@@ -353,6 +357,64 @@ describe("ContentEditPage publish and autosave ordering", () => {
 
 		await vi.advanceTimersByTimeAsync(2500);
 		expect(contentMutations(server.requests)).toHaveLength(2);
+	});
+
+	it("publishes without sending a redundant PUT when there are no pending edits", async () => {
+		server = createMockServer();
+		const screen = await renderEditPage();
+
+		await publishNow(screen);
+		await vi.advanceTimersByTimeAsync(0);
+
+		const mutations = contentMutations(server.requests);
+		expect(mutations.map(({ method }) => method)).toEqual(["POST"]);
+		expect(mutations[0]?.body).toEqual({ _rev: "rev-initial" });
+	});
+
+	it("flushes a clean-looking value before publish after an older autosave", async () => {
+		const autosave = deferredResponse();
+		server = createMockServer({
+			onPut: (request, index) =>
+				index === 0
+					? autosave.promise
+					: contentResponse(
+							makeItem({
+								_rev: "rev-corrective",
+								data: request.body?.data as Record<string, unknown>,
+							}),
+						),
+		});
+		const screen = await renderEditPage();
+		const title = screen.getByRole("textbox", { name: "Title" });
+
+		await title.fill("Autosave title");
+		await vi.advanceTimersByTimeAsync(2000);
+		await title.fill("Draft title");
+		(await getPublishAction(screen)).element().click();
+		await vi.advanceTimersByTimeAsync(0);
+		expect(contentMutations(server.requests).map(({ method }) => method)).toEqual(["PUT"]);
+
+		autosave.resolve(
+			contentResponse(
+				makeItem({
+					_rev: "rev-autosave",
+					data: { title: "Autosave title", website: "" },
+				}),
+			),
+		);
+		await vi.waitFor(() => {
+			expect(contentMutations(server!.requests).map(({ method }) => method)).toEqual([
+				"PUT",
+				"PUT",
+				"POST",
+			]);
+		});
+		const mutations = contentMutations(server.requests);
+		expect(mutations[1]?.body).toMatchObject({
+			data: { title: "Draft title" },
+			_rev: "rev-autosave",
+		});
+		expect(mutations[2]?.body).toEqual({ _rev: "rev-corrective" });
 	});
 
 	it.each([
@@ -985,6 +1047,35 @@ describe("ContentEditPage publish and autosave ordering", () => {
 			data: { title: "After schedule" },
 			_rev: "rev-schedule-1",
 		});
+	});
+
+	it("Preview loads its tab only once the autosave it sends has saved", async () => {
+		const posts = MANIFEST.collections.posts!;
+		const autosave = deferredResponse();
+		server = createMockServer({
+			manifest: {
+				...MANIFEST,
+				collections: { posts: { ...posts, supports: [...posts.supports, "preview"] } },
+			},
+			onPut: () => autosave.promise,
+		});
+		const tab = { location: { href: "about:blank" }, opener: window, focus: vi.fn() };
+		const open = vi.spyOn(window, "open").mockReturnValue(tab as unknown as Window);
+		try {
+			const screen = await renderEditPage();
+			await screen.getByRole("textbox", { name: "Title" }).fill("Typed just now");
+			await screen.getByRole("button", { name: "Preview" }).click();
+
+			await vi.waitFor(() => expect(contentMutations(server!.requests)).toHaveLength(1));
+			expect(open).toHaveBeenCalledExactlyOnceWith("", "emdash-preview-posts-post_1");
+			await vi.advanceTimersByTimeAsync(100);
+			expect(tab.location.href).toBe("about:blank");
+
+			autosave.resolve(contentResponse(makeItem({ _rev: "rev-autosave" })));
+			await vi.waitFor(() => expect(tab.location.href).toBe("https://example.com/preview"));
+		} finally {
+			open.mockRestore();
+		}
 	});
 });
 

@@ -18,7 +18,8 @@
 import type { HandleResolver } from "@atcute/identity-resolver";
 import { isHandle, type Did, type Handle } from "@atcute/lexicons/syntax";
 
-import { resolveAndValidateExternalUrl, SsrfError } from "../security/ssrf.js";
+import { configuredUrls, hostFetch, PUBLIC_HOSTS } from "../egress/host-fetch.js";
+import { SsrfError } from "../egress/validate.js";
 
 export type PublisherHandleResolution =
 	| { status: "ok"; handle: string }
@@ -28,6 +29,7 @@ export type PublisherHandleResolution =
 const PLC_DIRECTORY_URL = "https://plc.directory";
 const DOH_URL = "https://cloudflare-dns.com/dns-query";
 const DIRECTORY_ORIGINS = new Set([PLC_DIRECTORY_URL, new URL(DOH_URL).origin]);
+const DIRECTORIES = configuredUrls((url) => DIRECTORY_ORIGINS.has(url.origin));
 
 const PLC_DID_PATTERN = /^did:plc:[a-z2-7]{24}$/;
 const WEB_DID_PREFIX = "did:web:";
@@ -222,52 +224,28 @@ function resolveHandleDid(
  * host the SSRF policy refuses still throws: it was never asked, so the
  * lookup stays indeterminate.
  */
-function boundedFetch(deadline: AbortSignal): typeof fetch {
+function boundedFetch(deadline: AbortSignal): typeof globalThis.fetch {
 	return async (input, init) => {
 		const url = new URL(input instanceof Request ? input.url : input);
 		if (url.protocol !== "https:" || url.username || url.password) {
 			throw new TypeError("Identity lookups require an HTTPS URL without credentials");
 		}
-		if (!DIRECTORY_ORIGINS.has(url.origin)) {
-			try {
-				await resolveAndValidateExternalUrl(url.href);
-			} catch (error) {
-				if (error instanceof SsrfError && error.message === NO_ADDRESSES_MESSAGE) {
-					return new Response(null, { status: 404 });
-				}
-				throw error;
-			}
-		}
 
 		const accept = new Headers(init?.headers).get("accept");
-		const response = await globalThis.fetch(url, {
-			method: "GET",
-			headers: accept ? { accept } : {},
-			redirect: "manual",
-			signal: init?.signal ? AbortSignal.any([init.signal, deadline]) : deadline,
-		});
-		return limitResponseBody(response, MAX_RESPONSE_BYTES);
+		try {
+			return await hostFetch(url, DIRECTORY_ORIGINS.has(url.origin) ? DIRECTORIES : PUBLIC_HOSTS, {
+				method: "GET",
+				headers: accept ? { accept } : {},
+				redirect: "manual",
+				signal: init?.signal ? AbortSignal.any([init.signal, deadline]) : deadline,
+				maxResponseBytes: MAX_RESPONSE_BYTES,
+				label: "Identity",
+			});
+		} catch (error) {
+			if (error instanceof SsrfError && error.message === NO_ADDRESSES_MESSAGE) {
+				return new Response(null, { status: 404 });
+			}
+			throw error;
+		}
 	};
-}
-
-function limitResponseBody(response: Response, maxBytes: number): Response {
-	if (!response.body) return response;
-	let received = 0;
-	const body = response.body.pipeThrough(
-		new TransformStream<Uint8Array, Uint8Array>({
-			transform(chunk, controller) {
-				received += chunk.byteLength;
-				if (received > maxBytes) {
-					controller.error(new RangeError("Identity response exceeds its size limit"));
-					return;
-				}
-				controller.enqueue(chunk);
-			},
-		}),
-	);
-	return new Response(body, {
-		status: response.status,
-		statusText: response.statusText,
-		headers: response.headers,
-	});
 }

@@ -5,7 +5,8 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { API_BASE, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
+import { apiPath } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
 
 // =============================================================================
 // WordPress Import API
@@ -177,7 +178,7 @@ export interface ImportResult {
 	/** Custom taxonomy defs auto-created during the import (plugin import) */
 	taxonomiesCreated?: string[];
 	/** Navigation menu import summary */
-	menus?: { created: number; items: number };
+	menus?: { created: number; skipped: number; items: number };
 	/** Comment import summary (plugin import) */
 	comments?: { imported: number; skipped: number };
 	/** Site settings applied from the source (plugin import) */
@@ -243,7 +244,7 @@ async function executeWpPluginImportChunk(
 	cursor: WpImportCursor | undefined,
 	state: WpImportChunkState,
 ): Promise<WpImportChunkResponse> {
-	const response = await apiFetch(`${API_BASE}/import/wordpress-plugin/execute`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress-plugin/execute`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({
@@ -379,7 +380,7 @@ export async function analyzeWxr(file: File): Promise<WxrAnalysis> {
 	const formData = new FormData();
 	formData.append("file", file);
 
-	const response = await apiFetch(`${API_BASE}/import/wordpress/analyze`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/analyze`, {
 		method: "POST",
 		body: formData,
 	});
@@ -390,7 +391,7 @@ export async function analyzeWxr(file: File): Promise<WxrAnalysis> {
  * Prepare WordPress import (create collections/fields)
  */
 export async function prepareWxrImport(request: PrepareRequest): Promise<PrepareResult> {
-	const response = await apiFetch(`${API_BASE}/import/wordpress/prepare`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/prepare`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(request),
@@ -433,7 +434,7 @@ async function executeWxrImportChunk(
 	if (cursor) formData.append("cursor", JSON.stringify(cursor));
 	if (chunk) formData.append("chunk", JSON.stringify(chunk));
 
-	const response = await apiFetch(`${API_BASE}/import/wordpress/execute`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/execute`, {
 		method: "POST",
 		body: formData,
 	});
@@ -533,7 +534,7 @@ export async function importWxrMedia(
 	attachments: AttachmentInfo[],
 	onProgress?: (progress: MediaImportProgress) => void,
 ): Promise<MediaImportResult> {
-	const response = await apiFetch(`${API_BASE}/import/wordpress/media`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/media`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ attachments, stream: !!onProgress }),
@@ -710,7 +711,7 @@ export interface ProbeResult {
  * Probe a URL to detect import source
  */
 export async function probeImportUrl(url: string): Promise<ProbeResult> {
-	const response = await apiFetch(`${API_BASE}/import/probe`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/probe`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ url }),
@@ -729,7 +730,7 @@ export async function rewriteContentUrls(
 	urlMap: Record<string, string>,
 	collections?: string[],
 ): Promise<RewriteUrlsResult> {
-	const response = await apiFetch(`${API_BASE}/import/wordpress/rewrite-urls`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress/rewrite-urls`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ urlMap, collections }),
@@ -766,7 +767,7 @@ export interface WpPluginAnalysis {
  * Analyze a WordPress site with EmDash Exporter plugin
  */
 export async function analyzeWpPluginSite(url: string, token: string): Promise<WpPluginAnalysis> {
-	const response = await apiFetch(`${API_BASE}/import/wordpress-plugin/analyze`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/import/wordpress-plugin/analyze`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ url, token }),

@@ -14,6 +14,7 @@
 import type { LiveLoader } from "astro/loaders";
 import { Kysely, type RawBuilder, sql, type Dialect, type SqlBool } from "kysely";
 
+import { readStagedSlug } from "./content/staged-slug.js";
 import { buildStatusCondition, isPostgres } from "./database/dialect-helpers.js";
 import { kyselyLogOption } from "./database/instrumentation.js";
 import { jsonTextValues } from "./database/json-recordset.js";
@@ -27,6 +28,7 @@ import { validateIdentifier } from "./database/validate.js";
 import { getI18nConfig, getLocaleCandidates, type I18nConfig } from "./i18n/config.js";
 import {
 	canonicalLocaleColumn,
+	defaultLocaleFirst,
 	storedLocaleOrder,
 	localeMatches,
 	localeOrder,
@@ -582,6 +584,10 @@ function normalizeLocalMediaValue(value: unknown): unknown {
 
 	const normalized: Record<string, unknown> = {};
 	for (const [key, child] of Object.entries(value)) {
+		// `JSON.parse` keeps a stored `__proto__` key as an own property, which no
+		// write check reads as a field. Assigning it would make it the copy's
+		// prototype instead and expose its contents as the copy's own fields.
+		if (key === "__proto__") continue;
 		normalized[key] = normalizeLocalMediaValue(child);
 	}
 
@@ -746,7 +752,8 @@ function revisionEntry(
 		}
 	}
 	// Use slug from revision metadata if present, else from content table
-	const slug = typeof parsed._slug === "string" ? parsed._slug : rowStr(row, "slug");
+	const stagedSlug = readStagedSlug(parsed);
+	const slug = stagedSlug !== undefined ? stagedSlug : rowStr(row, "slug");
 	const revSlug = slug || rowStr(row, "id");
 	const i18nConfig = virtualConfig?.i18n;
 	const i18nEnabled = i18nConfig && i18nConfig.locales.length > 1;
@@ -2246,6 +2253,7 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 							FROM ${sql.ref(tableName)} AS c
 							WHERE c.deleted_at IS NULL
 							AND ((c.slug = ${id} ${slugVisibility}) OR c.id = ${id})
+							ORDER BY CASE WHEN c.id = ${id} THEN 0 ELSE 1 END, ${defaultLocaleFirst("c.locale")}, c.locale, c.id
 							LIMIT 1
 						`.execute(db);
 
