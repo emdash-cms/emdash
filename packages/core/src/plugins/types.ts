@@ -51,6 +51,7 @@ import type { z } from "astro/zod";
 
 import type { ContentFieldFilters } from "../content-list-query.js";
 import type { FieldType, FieldValidation, FieldWidgetOptions } from "../schema/types.js";
+import type { HookEvent } from "./hook-declarations.js";
 
 export type {
 	ContentFieldFilterScalar,
@@ -81,9 +82,7 @@ export {
 	type StorageCollectionConfig,
 };
 
-export const PLUGIN_CAPABILITY_IMPLICATIONS: ReadonlyArray<
-	readonly [PluginCapability, PluginCapability]
-> = [
+export const PLUGIN_CAPABILITY_IMPLICATIONS = [
 	["content:write", "content:read"],
 	["content:revisions:read", "content:read"],
 	["taxonomies:write", "taxonomies:read"],
@@ -92,7 +91,7 @@ export const PLUGIN_CAPABILITY_IMPLICATIONS: ReadonlyArray<
 	["comments:moderate", "comments:read"],
 	["redirects:write", "redirects:read"],
 	["network:request:unrestricted", "network:request"],
-];
+] as const satisfies ReadonlyArray<readonly [PluginCapability, PluginCapability]>;
 
 export function normalizePluginCapabilities(
 	capabilities: readonly PluginCapability[],
@@ -1141,11 +1140,7 @@ export interface CronTaskInfo {
 /**
  * Event passed to the `cron` hook handler
  */
-export interface CronEvent {
-	name: string;
-	data?: Record<string, unknown>;
-	scheduledAt: string;
-}
+export type CronEvent = HookEvent<"cron">;
 
 /**
  * Cron hook handler type
@@ -1186,27 +1181,17 @@ export interface EmailMessage {
 /**
  * Event passed to email:beforeSend hooks (middleware — transform, validate, cancel)
  */
-export interface EmailBeforeSendEvent {
-	message: EmailMessage;
-	/** Where the email originated — "system" for auth emails, plugin ID for plugin emails */
-	source: string;
-}
+export type EmailBeforeSendEvent = HookEvent<"email:beforeSend">;
 
 /**
  * Event passed to email:deliver hook (exclusive — exactly one provider delivers)
  */
-export interface EmailDeliverEvent {
-	message: EmailMessage;
-	source: string;
-}
+export type EmailDeliverEvent = HookEvent<"email:deliver">;
 
 /**
  * Event passed to email:afterSend hooks (logging, analytics, fire-and-forget)
  */
-export interface EmailAfterSendEvent {
-	message: EmailMessage;
-	source: string;
-}
+export type EmailAfterSendEvent = HookEvent<"email:afterSend">;
 
 /**
  * Handler type for email:beforeSend hooks.
@@ -1244,35 +1229,28 @@ export interface CollectionCommentSettings {
 	commentsAutoApproveUsers: boolean;
 }
 
+/** A submitted comment before it is stored. */
+export interface CommentSubmission {
+	collection: string;
+	contentId: string;
+	parentId: string | null;
+	authorName: string;
+	authorEmail: string;
+	authorUserId: string | null;
+	body: string;
+	ipHash: string | null;
+	userAgent: string | null;
+}
+
 /**
  * Event passed to comment:beforeCreate hooks (middleware — transform, enrich, reject)
  */
-export interface CommentBeforeCreateEvent {
-	comment: {
-		collection: string;
-		contentId: string;
-		parentId: string | null;
-		authorName: string;
-		authorEmail: string;
-		authorUserId: string | null;
-		body: string;
-		ipHash: string | null;
-		userAgent: string | null;
-	};
-	/** Metadata bag — plugins can attach signals for the moderator */
-	metadata: Record<string, unknown>;
-}
+export type CommentBeforeCreateEvent = HookEvent<"comment:beforeCreate">;
 
 /**
  * Event passed to comment:moderate hook (exclusive — decides initial status)
  */
-export interface CommentModerateEvent {
-	comment: CommentBeforeCreateEvent["comment"];
-	metadata: Record<string, unknown>;
-	collectionSettings: CollectionCommentSettings;
-	/** Number of prior approved comments from this email address */
-	priorApprovedCount: number;
-}
+export type CommentModerateEvent = HookEvent<"comment:moderate">;
 
 /**
  * Moderation decision returned by the comment:moderate handler
@@ -1304,31 +1282,17 @@ export interface StoredComment {
 /**
  * Event passed to comment:afterCreate hooks (fire-and-forget)
  */
-export interface CommentAfterCreateEvent {
-	comment: StoredComment;
-	metadata: Record<string, unknown>;
-	/** The content item the comment is on */
-	content: { id: string; collection: string; slug: string; title?: string };
-	/** The content author (for notifications) */
-	contentAuthor?: { id: string; name: string | null; email: string };
-}
+export type CommentAfterCreateEvent = HookEvent<"comment:afterCreate">;
 
 /**
  * Event passed to comment:afterModerate hooks (fire-and-forget, admin status change)
  */
-export interface CommentAfterModerateEvent {
-	comment: StoredComment;
-	previousStatus: string;
-	newStatus: string;
-	/** The admin who moderated */
-	moderator: { id: string; name: string | null };
-	/** Identifies whether an administrator or a plugin initiated the transition. */
-	origin?: { source: "admin"; userId: string } | { source: "plugin"; pluginId: string };
-}
+export type CommentAfterModerateEvent = HookEvent<"comment:afterModerate">;
 
 /**
  * Handler type for comment:beforeCreate hooks.
- * Returns modified event, or false to reject the comment.
+ * Returns modified event, or false to reject the comment. Only `authorName`,
+ * `authorEmail`, `body` and `metadata` are taken from a returned event.
  */
 export type CommentBeforeCreateHandler = (
 	event: CommentBeforeCreateEvent,
@@ -1406,40 +1370,7 @@ export type ContentPolicyDecision = void | { cancel: true; reason: string };
 /**
  * Content hook event
  */
-export interface ContentHookEvent {
-	content: Record<string, unknown>;
-	collection: string;
-	isNew: boolean;
-	/**
-	 * ID of the existing item on `content:beforeSave` for an update. Absent on
-	 * creates, where the ID is assigned when the save completes, and on
-	 * `content:afterSave`, where `content.id` carries it.
-	 */
-	id?: string;
-	/**
-	 * The acting user for this save. Carries the same authenticated identity
-	 * used to set the revision author, so plugins (e.g. audit logs) can record
-	 * who made the change.
-	 */
-	actor?: ActorInfo;
-	/**
-	 * Locale of the entry being saved: the resolved target locale on a create,
-	 * the stored entry's locale on an update.
-	 */
-	locale?: string;
-	/**
-	 * ID of the source entry when a create comes from the translation flow.
-	 * Absent on updates and on creates that start a new translation group.
-	 */
-	translationOf?: string;
-	/**
-	 * Users whose edits this save holds, latest first. An ordinary save lists
-	 * only its actor. A hook that checks the actor's role before accepting
-	 * content must check everyone here. Absent when the save names no editors,
-	 * such as an internal write without an authenticated user.
-	 */
-	editedBy?: readonly string[];
-}
+export type ContentHookEvent = HookEvent<"content:beforeSave">;
 
 /** Details a save passes to its `content:beforeSave` and `content:afterSave` hooks. */
 export interface ContentSaveHookDetails {
@@ -1451,21 +1382,13 @@ export interface ContentSaveHookDetails {
 /**
  * Content delete hook event
  */
-export interface ContentDeleteEvent {
-	id: string;
-	collection: string;
-	/** `true` when the content is permanently deleted (not just trashed). */
-	permanent: boolean;
-}
+export type ContentDeleteEvent = HookEvent<"content:beforeDelete">;
 
 /**
  * Content state-change hook event (fired after publish, unpublish, restore,
  * schedule, or unschedule).
  */
-export interface ContentStateChangeEvent {
-	content: Record<string, unknown>;
-	collection: string;
-}
+export type ContentStateChangeEvent = HookEvent<"content:afterPublish">;
 
 /**
  * Content publish/unpublish hook event.
@@ -1482,42 +1405,29 @@ export type ContentRestoreStateChangeEvent = ContentStateChangeEvent;
  */
 export type ContentScheduleStateChangeEvent = ContentStateChangeEvent;
 
-export interface ContentPolicyEvent extends ContentStateChangeEvent {
-	origin: ContentActionOrigin;
-	actor?: ActorInfo;
-}
+export type ContentPolicyEvent = HookEvent<"content:beforePublish">;
 
-export interface ContentSchedulePolicyEvent extends ContentPolicyEvent {
-	scheduledAt: string;
-}
+export type ContentSchedulePolicyEvent = HookEvent<"content:beforeSchedule">;
 
 /**
  * Media hook event
  */
-export interface MediaUploadEvent {
-	file: { name: string; type: string; size: number };
-}
+export type MediaUploadEvent = HookEvent<"media:beforeUpload">;
 
 /**
  * Media after upload event
  */
-export interface MediaAfterUploadEvent {
-	media: MediaItem;
-}
+export type MediaAfterUploadEvent = HookEvent<"media:afterUpload">;
 
 /**
- * Lifecycle hook event
+ * Lifecycle hook event. Empty for install, activate and deactivate.
  */
-export interface LifecycleEvent {
-	// Empty for install/activate/deactivate
-}
+export type LifecycleEvent = HookEvent<"plugin:install">;
 
 /**
  * Uninstall hook event
  */
-export interface UninstallEvent {
-	deleteData: boolean;
-}
+export type UninstallEvent = HookEvent<"plugin:uninstall">;
 
 // Hook handler types - all receive (event, ctx) with unified context
 export type ContentBeforeSaveHandler = (
@@ -1584,19 +1494,14 @@ export type ContentAfterUnscheduleHandler = (
  * Event for `byline:afterSave`, fired after a byline profile or one of its
  * locale translations is created or updated.
  */
-export interface BylineAfterSaveEvent {
-	byline: BylineInfo;
-	isNew: boolean;
-}
+export type BylineAfterSaveEvent = HookEvent<"byline:afterSave">;
 
 /**
  * Event for `byline:afterDelete`, fired after a byline row is deleted. When it
  * was the last locale of its translation group, its credits have already been
  * removed from every entry.
  */
-export interface BylineAfterDeleteEvent {
-	byline: BylineInfo;
-}
+export type BylineAfterDeleteEvent = HookEvent<"byline:afterDelete">;
 
 export type BylineAfterSaveHandler = (
 	event: BylineAfterSaveEvent,
@@ -1698,9 +1603,7 @@ export interface PublicPageContext {
 
 // ── page:metadata ───────────────────────────────────────────────
 
-export interface PageMetadataEvent {
-	page: PublicPageContext;
-}
+export type PageMetadataEvent = HookEvent<"page:metadata">;
 
 /**
  * Allowed rel values for link contributions.
@@ -1737,9 +1640,7 @@ export type PageMetadataHandler = (
 
 // ── page:fragments (trusted-only) ──────────────────────────────
 
-export interface PageFragmentEvent {
-	page: PublicPageContext;
-}
+export type PageFragmentEvent = HookEvent<"page:fragments">;
 
 export type PageFragmentContribution =
 	| {

@@ -8,19 +8,16 @@
 
 import { gutenbergToPortableText } from "@emdash-cms/gutenberg-to-portable-text";
 import type { APIRoute } from "astro";
-import {
-	parseWxrString,
-	ContentRepository,
-	importReusableBlocksAsSections,
-	type WxrPost,
-	parseWxrDate,
-} from "emdash";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
+import { BodyTooLargeError, bodyTooLargeResponse, readRequestFormData } from "#api/request-body.js";
 import { wxrChunkCursor, wxrChunkState, wxrImportConfig } from "#api/schemas.js";
 import { BylineRepository } from "#db/repositories/byline.js";
+import { ContentRepository } from "#db/repositories/content.js";
 import { importMenusFromWxr, type WxrMenuArchive, type WxrMenuTarget } from "#import/menus.js";
+import { importReusableBlocksAsSections } from "#import/sections.js";
+import { parseWxrDate } from "#import/sources/wxr.js";
 import { relativizeContentLinks, resolveImportByline } from "#import/utils.js";
 import {
 	attachPostTaxonomies,
@@ -34,8 +31,9 @@ import {
 import type { EmDashHandlers, EmDashManifest } from "#types";
 import { slugify } from "#utils/slugify.js";
 
+import { parseWxrString, type WxrPost } from "../../../../../cli/wxr/parser.js";
 import { resolveContentCreateLocale } from "../../../../../i18n/config.js";
-import { sanitizeSlug } from "./analyze.js";
+import { sanitizeSlug, WXR_UPLOAD_BODY_BYTES } from "./analyze.js";
 
 export const prerender = false;
 
@@ -138,7 +136,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	try {
 		const emdashManifest = await emdash.getManifest();
 
-		const formData = await request.formData();
+		const formData = await readRequestFormData(request, WXR_UPLOAD_BODY_BYTES);
 		const fileEntry = formData.get("file");
 		const file = fileEntry instanceof File ? fileEntry : null;
 		const configEntry = formData.get("config");
@@ -246,16 +244,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			if (cursor || incomingChunk) {
 				return apiError("VALIDATION_ERROR", "Taxonomy preparation cannot be resumed", 400);
 			}
-			let taxonomyPlan: TaxonomyImportPlan;
-			try {
-				taxonomyPlan = await prepareTaxonomies(wxr, emdash, config.locale);
-			} catch (error) {
-				if (isWxrTaxonomyConflictError(error)) {
-					console.error("[WXR_IMPORT_TAXONOMY_CONFLICT]", error);
-					return apiError("WXR_IMPORT_TAXONOMY_CONFLICT", error.publicMessage, 409);
-				}
-				throw error;
-			}
+			const taxonomyPlan = await prepareTaxonomies(wxr, emdash, config.locale);
+			if (taxonomyPlan instanceof Response) return taxonomyPlan;
 			const result = emptyImportResult();
 			result.taxonomies = {
 				termsCreated: taxonomyPlan.termsCreated,
@@ -299,48 +289,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			);
 		}
 
-		// Pre-create taxonomy terms (categories, tags, custom taxonomies) so
-		// per-post assignments can resolve to existing rows. Done before any
-		// content insert because WXR exports list terms at the top of the
-		// file but per-item assignments only reference them by slug.
-		const taxonomyPlan = await preImportWxrTaxonomies(
-			emdash.db,
-			wxr.posts,
-			wxr.categories,
-			wxr.tags,
-			wxr.terms,
-			config.locale,
-		);
-
-		// Multilingual imports (WPML / Polylang -- see #1080) need a term
-		// row at each per-post locale, all sharing the canonical term's
-		// `translation_group`. Without this, `getTermsForEntry(..., locale)`
-		// on non-canonical translations comes back empty.
-		//
-		// The mirror raises `WxrTaxonomyConflictError` with an operator-
-		// actionable message when an existing locale row has an
-		// incompatible group. Surface its `publicMessage` directly so the
-		// admin UI can tell the user which (taxonomy, slug, locale) needs
-		// reconciliation. Other errors (DB connectivity, unexpected
-		// repository failures) re-throw to the outer catch where
-		// `handleError` masks them with the generic "Failed to import
-		// content" -- exposing raw DB errors to clients would leak schema
-		// names and bypass the AGENTS.md "never expose error.message" rule.
-		const postLocales = new Set<string>();
-		for (const post of wxr.posts) {
-			if (post.locale) postLocales.add(post.locale);
-		}
-		if (postLocales.size > 0) {
-			try {
-				await mirrorTermsToLocales(emdash.db, taxonomyPlan, postLocales, config.locale);
-			} catch (mirrorError) {
-				if (isWxrTaxonomyConflictError(mirrorError)) {
-					console.error("[WXR_IMPORT_TAXONOMY_CONFLICT]", mirrorError);
-					return apiError("WXR_IMPORT_TAXONOMY_CONFLICT", mirrorError.publicMessage, 409);
-				}
-				throw mirrorError;
-			}
-		}
+		const taxonomyPlan = await prepareTaxonomies(wxr, emdash, config.locale);
+		if (taxonomyPlan instanceof Response) return taxonomyPlan;
 
 		// Import content (locale from config scopes all items)
 		const result = await importContent(
@@ -374,6 +324,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 
 		return apiSuccess(result);
 	} catch (error) {
+		if (error instanceof BodyTooLargeError) return bodyTooLargeResponse();
 		return handleError(error, "Failed to import content", "WXR_IMPORT_ERROR");
 	}
 };
@@ -462,27 +413,42 @@ async function runContentChunk(
 	};
 }
 
+/**
+ * Create the export's terms before any entry, since entries reference them by
+ * slug only, and mirror them into the locales the entries use. A taxonomy
+ * conflict comes back as a 409 carrying its operator-facing message; any
+ * other error reaches the route's generic import error, which keeps database
+ * details out of the response.
+ */
 async function prepareTaxonomies(
 	wxr: Awaited<ReturnType<typeof parseWxrString>>,
 	emdash: EmDashHandlers,
 	locale: string | undefined,
-): Promise<TaxonomyImportPlan> {
-	const taxonomyPlan = await preImportWxrTaxonomies(
-		emdash.db,
-		wxr.posts,
-		wxr.categories,
-		wxr.tags,
-		wxr.terms,
-		locale,
-	);
-	const postLocales = new Set<string>();
-	for (const post of wxr.posts) {
-		if (post.locale) postLocales.add(post.locale);
+): Promise<TaxonomyImportPlan | Response> {
+	try {
+		const taxonomyPlan = await preImportWxrTaxonomies(
+			emdash.db,
+			wxr.posts,
+			wxr.categories,
+			wxr.tags,
+			wxr.terms,
+			locale,
+		);
+		const postLocales = new Set<string>();
+		for (const post of wxr.posts) {
+			if (post.locale) postLocales.add(post.locale);
+		}
+		if (postLocales.size > 0) {
+			await mirrorTermsToLocales(emdash.db, taxonomyPlan, postLocales, locale);
+		}
+		return taxonomyPlan;
+	} catch (error) {
+		if (isWxrTaxonomyConflictError(error)) {
+			console.error("[WXR_IMPORT_TAXONOMY_CONFLICT]", error);
+			return apiError("WXR_IMPORT_TAXONOMY_CONFLICT", error.publicMessage, 409);
+		}
+		throw error;
 	}
-	if (postLocales.size > 0) {
-		await mirrorTermsToLocales(emdash.db, taxonomyPlan, postLocales, locale);
-	}
-	return taxonomyPlan;
 }
 
 export async function importContent(

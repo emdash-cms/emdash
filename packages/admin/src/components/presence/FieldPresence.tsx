@@ -2,6 +2,7 @@ import { useLingui } from "@lingui/react/macro";
 import * as React from "react";
 
 import { useRoomPeers } from "../../lib/co-editing/hooks.js";
+import { presenceName } from "../../lib/co-editing/presence-name.js";
 import type { RoomEditing } from "../../lib/co-editing/types.js";
 import { userColor, userColorProps } from "../../lib/user-color.js";
 import { cn } from "../../lib/utils.js";
@@ -41,7 +42,7 @@ export function FieldPresence({ room, field }: { room: RoomEditing; field: strin
 						leaving && "opacity-0",
 					)}
 				>
-					{user.name}
+					{presenceName(user.name)}
 				</span>
 			))}
 			{more > 0 && (

@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 const catalogOverrides = new Map<string, Messages>();
 
-vi.mock("@emdash-cms/admin/locales", async (importOriginal) => {
-	const actual = await importOriginal<typeof import("@emdash-cms/admin/locales")>();
+vi.mock("@emdash-cms/admin/locales/server", async (importOriginal) => {
+	const actual = await importOriginal<typeof import("@emdash-cms/admin/locales/server")>();
 	return {
 		...actual,
 		loadMessages: async (locale: string) =>

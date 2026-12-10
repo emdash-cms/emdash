@@ -14,7 +14,7 @@ import {
 	handleSchemaFieldGet,
 	handleSchemaFieldUpdate,
 	handleSchemaFieldDelete,
-} from "#api/index.js";
+} from "#api/handlers/schema.js";
 import { parseBody, isParseError } from "#api/parse.js";
 import { updateFieldBody } from "#api/schemas.js";
 

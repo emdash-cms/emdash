@@ -23,7 +23,10 @@ import { createRedirectBody, updateRedirectBody } from "../api/schemas/redirects
 import { CommentRepository, type Comment } from "../database/repositories/comment.js";
 import { ContentRepository } from "../database/repositories/content.js";
 import { EntryLockRepository } from "../database/repositories/entry-locks.js";
-import { MediaRepository } from "../database/repositories/media.js";
+import {
+	MediaRepository,
+	SIGNED_UPLOAD_URL_EXPIRES_IN_SECONDS,
+} from "../database/repositories/media.js";
 import { OptionsRepository } from "../database/repositories/options.js";
 import { PluginStorageRepository } from "../database/repositories/plugin-storage.js";
 import {
@@ -40,9 +43,12 @@ import { TaxonomyRepository, type Taxonomy } from "../database/repositories/taxo
 import { UserRepository } from "../database/repositories/user.js";
 import { withTransaction } from "../database/transaction.js";
 import type { Database } from "../database/types.js";
+// oxlint-disable-next-line no-restricted-imports -- plugin HTTP access keeps its own redirect rules
+import { fetchResolvedTarget } from "../egress/host-fetch.js";
 import { getI18nConfig, resolveContentCreateLocale } from "../i18n/config.js";
 import {
-	resolveAndValidateExternalUrl,
+	resolveAndValidateExternalUrlTarget,
+	type ResolvedExternalUrlTarget,
 	SsrfError,
 	stripCredentialHeaders,
 } from "../import/ssrf.js";
@@ -1047,7 +1053,7 @@ export function createMediaAccessWithWrite(
 				const signed = await storage.getSignedUploadUrl({
 					key: storageKey,
 					contentType: mimeType,
-					expiresIn: 3600,
+					expiresIn: SIGNED_UPLOAD_URL_EXPIRES_IN_SECONDS,
 				});
 
 				return { uploadUrl: signed.url, mediaId: media.id };
@@ -1155,7 +1161,7 @@ function stripTrailingDots(value: string): string {
  * Patterns: "*" matches all, "*.example.com" matches subdomains AND bare "example.com",
  * "api.example.com" matches exactly.
  */
-function isHostAllowed(host: string, allowedHosts: string[]): boolean {
+function isHostAllowed(host: string, allowedHosts: readonly string[]): boolean {
 	const normalizedHost = stripTrailingDots(host.toLowerCase());
 	return allowedHosts.some((pattern) => {
 		const normalizedPattern = stripTrailingDots(pattern.toLowerCase());
@@ -1177,15 +1183,45 @@ function tryParsePluginHttpTarget(url: string): URL | null {
 	}
 }
 
-async function validatePluginHttpTarget(pluginId: string, url: string): Promise<URL> {
+async function validatePluginHttpTarget(
+	pluginId: string,
+	url: string,
+): Promise<ResolvedExternalUrlTarget> {
+	const target = tryParsePluginHttpTarget(url);
+	// RFC 6761 reserves .localhost and its subdomains for loopback.
+	if (target && stripTrailingDots(target.hostname.toLowerCase()).endsWith(".localhost")) {
+		throw new Error(
+			`Plugin "${pluginId}": blocked fetch to "${target.hostname}": URLs targeting internal hosts are not allowed`,
+		);
+	}
 	try {
-		return await resolveAndValidateExternalUrl(url);
+		return await resolveAndValidateExternalUrlTarget(url);
 	} catch (error) {
 		const message = error instanceof SsrfError ? error.message : "SSRF validation failed";
-		const target = tryParsePluginHttpTarget(url);
 		throw new Error(
 			`Plugin "${pluginId}": blocked fetch to "${target ? target.hostname : "invalid URL"}": ${message}`,
 			{ cause: error },
+		);
+	}
+}
+
+/** Throws unless `url` targets a host the plugin's allowlist permits. */
+export function assertPluginHttpHostAllowed(
+	pluginId: string,
+	allowedHosts: readonly string[],
+	url: string,
+): void {
+	if (allowedHosts.length === 0) {
+		throw new Error(
+			`Plugin "${pluginId}" has no allowed hosts configured. ` +
+				`Add hosts to the plugin's allowedHosts array to enable HTTP requests.`,
+		);
+	}
+	const target = tryParsePluginHttpTarget(url);
+	if (target && !isHostAllowed(target.hostname, allowedHosts)) {
+		throw new Error(
+			`Plugin "${pluginId}" is not allowed to fetch from host "${target.hostname}". ` +
+				`Allowed hosts: ${allowedHosts.join(", ")}`,
 		);
 	}
 }
@@ -1198,41 +1234,26 @@ async function validatePluginHttpTarget(pluginId: string, url: string): Promise<
 export function createHttpAccess(
 	pluginId: string,
 	allowedHosts: string[],
-	fetchImpl: typeof fetch = globalThis.fetch,
+	fetchImpl?: typeof globalThis.fetch,
 ): HttpAccess {
 	return {
 		async fetch(url: string, init?: RequestInit): Promise<Response> {
-			// Deny by default — plugins must declare allowed hosts
-			if (allowedHosts.length === 0) {
-				throw new Error(
-					`Plugin "${pluginId}" has no allowed hosts configured. ` +
-						`Add hosts to the plugin's allowedHosts array to enable HTTP requests.`,
-				);
-			}
-
 			let currentUrl = url;
 			let currentInit = init;
 			let requestBuffered = false;
 			let redirected = false;
 
 			for (let i = 0; i <= MAX_PLUGIN_REDIRECTS; i++) {
-				const target = tryParsePluginHttpTarget(currentUrl);
-				if (target && !isHostAllowed(target.hostname, allowedHosts)) {
-					throw new Error(
-						`Plugin "${pluginId}" is not allowed to fetch from host "${target.hostname}". ` +
-							`Allowed hosts: ${allowedHosts.join(", ")}`,
-					);
-				}
-				await validatePluginHttpTarget(pluginId, currentUrl);
+				assertPluginHttpHostAllowed(pluginId, allowedHosts, currentUrl);
+				const approved = await validatePluginHttpTarget(pluginId, currentUrl);
 				if (!requestBuffered) {
 					currentInit = await bufferPluginHttpRequest(currentInit);
 					requestBuffered = true;
 				}
 
-				const response = await fetchImpl(currentUrl, {
-					...currentInit,
-					redirect: "manual",
-				});
+				const response = fetchImpl
+					? await fetchImpl(currentUrl, { ...currentInit, redirect: "manual" })
+					: await fetchResolvedTarget(approved, currentInit);
 
 				const location = response.headers.get("Location");
 				if (location === null) {
@@ -1275,7 +1296,7 @@ export function createHttpAccess(
  */
 export function createUnrestrictedHttpAccess(
 	pluginId: string,
-	fetchImpl: typeof fetch = globalThis.fetch,
+	fetchImpl?: typeof globalThis.fetch,
 ): HttpAccess {
 	return {
 		async fetch(url: string, init?: RequestInit): Promise<Response> {
@@ -1285,16 +1306,15 @@ export function createUnrestrictedHttpAccess(
 			let redirected = false;
 
 			for (let i = 0; i <= MAX_PLUGIN_REDIRECTS; i++) {
-				await validatePluginHttpTarget(pluginId, currentUrl);
+				const approved = await validatePluginHttpTarget(pluginId, currentUrl);
 				if (!requestBuffered) {
 					currentInit = await bufferPluginHttpRequest(currentInit);
 					requestBuffered = true;
 				}
 
-				const response = await fetchImpl(currentUrl, {
-					...currentInit,
-					redirect: "manual",
-				});
+				const response = fetchImpl
+					? await fetchImpl(currentUrl, { ...currentInit, redirect: "manual" })
+					: await fetchResolvedTarget(approved, currentInit);
 
 				const location = response.headers.get("Location");
 				if (location === null) {
@@ -1642,6 +1662,15 @@ export interface ContentActionCallbacks {
 		invocationId?: string,
 		invalidateContentCache?: (tags: string[]) => Promise<void>,
 	): Promise<VersionedContentItem>;
+	/** Save a plugin's update to an entry through the same path as the REST API. */
+	update?(
+		pluginId: string,
+		collection: string,
+		id: string,
+		data: ContentWriteInput,
+	): Promise<ContentItem>;
+	/** Move an entry to Trash for a plugin; resolves `false` when there is no such entry. */
+	delete?(pluginId: string, collection: string, id: string): Promise<boolean>;
 }
 
 /**
