@@ -94,6 +94,9 @@ async function handleSubmit(e: Event) {
 	if (!form) return;
 	e.preventDefault();
 
+	// Errors from an earlier attempt may no longer apply; validation below shows the current ones
+	clearAllFieldErrors(form);
+
 	// Validate current (or last) page
 	if (!validateVisibleFields(form)) {
 		focusFirstInvalid(form);
@@ -125,11 +128,11 @@ async function handleSubmit(e: Event) {
 					window.location.href = result.redirect;
 				} else {
 					showStatus(form, result.message || "Submitted successfully.", "success");
-					form.reset();
+					resetForm(form);
 				}
 			} else {
 				showStatus(form, result.message || "Submitted successfully.", "success");
-				form.reset();
+				resetForm(form);
 			}
 		} else if (result.errors) {
 			showErrors(form, result.errors);
@@ -425,8 +428,46 @@ function fieldControls(form: HTMLFormElement, fieldName: string): Element[] {
 	return item instanceof RadioNodeList ? [...item].filter((n) => n instanceof Element) : [item];
 }
 
+/** Clears every field's error and invalid state, e.g. before a new attempt or after a reset */
+function clearAllFieldErrors(form: HTMLFormElement) {
+	form.querySelectorAll("[data-error-for]").forEach((el) => {
+		el.textContent = "";
+	});
+	form.querySelectorAll("[aria-invalid]").forEach((el) => {
+		el.removeAttribute("aria-invalid");
+	});
+}
+
+/** `form.reset()` fires no input events, so the error state is cleared alongside it */
+function resetForm(form: HTMLFormElement) {
+	form.reset();
+	clearAllFieldErrors(form);
+}
+
+const INVALID_CONTROL = '[aria-invalid="true"]:not([type="hidden"]):not(:disabled)';
+
+/**
+ * Focuses the first invalid control, preferring the page the reader is on. A server error can name a field on
+ * another page of a multi-page form; that page is shown first, since a control inside a hidden page cannot take focus.
+ */
 function focusFirstInvalid(form: HTMLFormElement) {
-	form.querySelector<HTMLElement>('[aria-invalid="true"]:not([type="hidden"])')?.focus();
+	const visible = form.querySelector<HTMLElement>(`[data-page]:not([hidden]) ${INVALID_CONTROL}`);
+	if (visible) {
+		visible.focus();
+		return;
+	}
+
+	const control = form.querySelector<HTMLElement>(INVALID_CONTROL);
+	if (!control) return;
+
+	const page = control.closest<HTMLElement>("[data-page]");
+	if (page?.hidden) {
+		const index = Number(page.dataset.page);
+		showPage(form, index);
+		saveState(form);
+		history.pushState({ ecFormPage: index, ecFormId: form.dataset.formId }, "");
+	}
+	control.focus();
 }
 
 function showErrors(form: HTMLFormElement, errors: Array<{ field: string; message: string }>) {
