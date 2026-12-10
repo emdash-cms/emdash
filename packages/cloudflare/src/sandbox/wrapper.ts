@@ -215,6 +215,18 @@ function createContext(env, originHook, invocationId, runtimeBridge) {
 		return result;
 	}
 
+	async function contentWrite(promise) {
+		const result = await promise;
+		if (result && result.__emdashContentCreateError === true && result.error) {
+			const error = new Error(result.error.message);
+			error.name = result.error.code;
+			error.code = result.error.code;
+			error.details = result.error.details;
+			throw error;
+		}
+		return result;
+	}
+
 	// Content access - proxies to bridge (capability enforced by bridge)
 	const content = ${hasContentAccess} ? {
 		get: (collection, id) => bridge.contentGet(collection, id),
@@ -228,19 +240,9 @@ function createContext(env, originHook, invocationId, runtimeBridge) {
 			} : {})
 		} : {}),
 		...(${hasContentWrite} ? {
-			create: async (collection, data, options) => {
-				const result = await runtime.contentCreate(collection, data, options, originHook);
-				if (result && result.__emdashContentCreateError === true && result.error) {
-					const error = new Error(result.error.message);
-					error.name = result.error.code;
-					error.code = result.error.code;
-					error.details = result.error.details;
-					throw error;
-				}
-				return result;
-			},
-			update: (collection, id, data) => bridge.contentUpdate(collection, id, data),
-			delete: (collection, id) => bridge.contentDelete(collection, id)
+			create: (collection, data, options) => contentWrite(runtime.contentCreate(collection, data, options, originHook)),
+			update: (collection, id, data) => contentWrite(runtime.contentUpdate(collection, id, data)),
+			delete: (collection, id) => contentWrite(runtime.contentDelete(collection, id))
 		} : {}),
 		...(${hasContentPublish} ? {
 			getVersioned: (collection, id) => contentAction(runtime.contentGetVersioned(collection, id)),
@@ -297,7 +299,7 @@ function createContext(env, originHook, invocationId, runtimeBridge) {
 		updateMetadata: (id, patch) => bridge.mediaUpdateMetadata(id, patch),
 		upload: (filename, contentType, bytes) => bridge.mediaUpload(filename, contentType, bytes),
 		getUploadUrl: () => { throw new Error("getUploadUrl is not available in sandbox mode. Use media.upload(filename, contentType, bytes) instead."); },
-		delete: (id) => bridge.mediaDelete(id)
+		delete: (id) => runtime.mediaDelete(id, invocationId)
 	};
 	
 	// HTTP access - proxies to bridge (capability + host enforced by bridge)

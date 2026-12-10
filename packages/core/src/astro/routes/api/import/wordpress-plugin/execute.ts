@@ -7,14 +7,6 @@
  */
 
 import type { APIRoute } from "astro";
-import {
-	ContentRepository,
-	SchemaRegistry,
-	type WxrCategory,
-	type WxrPost,
-	type WxrTag,
-	type WxrTerm,
-} from "emdash";
 import type { z } from "zod";
 
 import { requirePerm } from "#api/authorize.js";
@@ -23,6 +15,7 @@ import { handleTaxonomyCreate } from "#api/handlers/taxonomies.js";
 import { isParseError, parseBody } from "#api/parse.js";
 import { wpPluginExecuteBody } from "#api/schemas.js";
 import { BylineRepository } from "#db/repositories/byline.js";
+import { ContentRepository } from "#db/repositories/content.js";
 import { importCommentsFromPlugin } from "#import/comments.js";
 import { getSource, SiteChallengeError } from "#import/index.js";
 import { importMenusFromPlugin } from "#import/menus.js";
@@ -44,10 +37,12 @@ import {
 	preImportWxrTaxonomies,
 	type TaxonomyImportPlan,
 } from "#import/wxr-taxonomies.js";
+import { SchemaRegistry } from "#schema/registry.js";
 import type { FieldType } from "#schema/types.js";
 import type { EmDashHandlers, EmDashManifest } from "#types";
 import { slugify } from "#utils/slugify.js";
 
+import type { WxrCategory, WxrPost, WxrTag, WxrTerm } from "../../../../../cli/wxr/parser.js";
 import { importMediaWithProgress } from "../wordpress/media.js";
 
 export const prerender = false;
@@ -297,6 +292,7 @@ async function importMenusInto(
 			);
 			result.menus = {
 				created: menuResult.menusCreated,
+				skipped: menuResult.menusSkipped,
 				items: menuResult.itemsCreated,
 			};
 			for (const menuError of menuResult.errors) {
@@ -707,9 +703,16 @@ async function buildTaxonomyPlan(
 	const terms: WxrTerm[] = [];
 
 	for (const taxonomy of taxonomies) {
+		const slugById = new Map(taxonomy.terms.map((term) => [term.id, term.slug]));
 		for (const term of taxonomy.terms) {
+			const parent = term.parent ? slugById.get(term.parent) : undefined;
 			if (taxonomy.name === "category") {
-				categories.push({ nicename: term.slug, name: term.name, description: term.description });
+				categories.push({
+					nicename: term.slug,
+					name: term.name,
+					description: term.description,
+					parent,
+				});
 			} else if (taxonomy.name === "post_tag") {
 				tags.push({ slug: term.slug, name: term.name, description: term.description });
 			} else if (taxonomy.name !== "nav_menu" && taxonomy.name !== "post_format") {
@@ -719,6 +722,7 @@ async function buildTaxonomyPlan(
 					slug: term.slug,
 					name: term.name,
 					description: term.description,
+					parent,
 				});
 			}
 		}
@@ -772,6 +776,7 @@ async function applySiteSettings(
 			emdash.storage,
 			() => {},
 			emdash.config?.imagePlaceholders ?? true,
+			emdash.config?.maxUploadSize,
 		);
 		for (const item of mediaResult.imported) {
 			if (item.originalUrl === parsed.logo?.url) {
@@ -1051,7 +1056,10 @@ export async function importContent(
 				itemDateTime !== undefined && !Number.isNaN(itemDateTime)
 					? item.date.toISOString()
 					: undefined;
-			const publishedAt = status === "published" && createdAt ? createdAt : undefined;
+			const scheduledAt =
+				item.status === "future" && createdAt && Date.parse(createdAt) > Date.now()
+					? createdAt
+					: undefined;
 
 			// Create the content item
 			const createResult = await emdash.handleContentCreate(collection, {
@@ -1063,7 +1071,8 @@ export async function importContent(
 				locale: item.locale,
 				translationOf,
 				createdAt,
-				publishedAt,
+				// Scheduled posts get their publication date from the final schedule.
+				publishedAt: scheduledAt ? undefined : createdAt,
 			});
 
 			if (createResult.success) {
@@ -1105,13 +1114,8 @@ export async function importContent(
 					translationGroupMap.set(item.translationGroup, createdId);
 				}
 
-				if (
-					createdId &&
-					item.status === "future" &&
-					createdAt &&
-					Date.parse(createdAt) > Date.now()
-				) {
-					const scheduled = await emdash.handleContentSchedule(collection, createdId, createdAt);
+				if (createdId && scheduledAt) {
+					const scheduled = await emdash.handleContentSchedule(collection, createdId, scheduledAt);
 					if (!scheduled.success) {
 						result.errors.push({
 							title: item.title || "Untitled",
@@ -1122,10 +1126,7 @@ export async function importContent(
 			} else {
 				result.errors.push({
 					title: item.title || "Untitled",
-					error:
-						typeof createResult.error === "object" && createResult.error !== null
-							? (createResult.error as { message?: string }).message || "Unknown error"
-							: String(createResult.error),
+					error: createResult.error.message || "Unknown error",
 				});
 			}
 		} catch (error) {

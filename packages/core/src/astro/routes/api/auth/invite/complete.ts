@@ -15,12 +15,13 @@ import { verifyRegistrationResponse, registerPasskey } from "@emdash-cms/auth/pa
 
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { isParseError, parseBody } from "#api/parse.js";
-import { getPublicOrigin } from "#api/public-url.js";
 import { inviteCompleteBody } from "#api/schemas.js";
+import { getBrowserOrigin } from "#api/site-origin.js";
 import { getSiteTitle } from "#api/site-title.js";
 import { getConfiguredAllowedOrigins, validateAllowedOrigins } from "#auth/allowed-origins.js";
 import { createChallengeStore } from "#auth/challenge-store.js";
 import { getPasskeyConfig } from "#auth/passkey-config.js";
+import { startUserSession } from "#auth/start-user-session.js";
 import { OptionsRepository } from "#db/repositories/options.js";
 
 import { sessionUnavailableError } from "../../../../session-user.js";
@@ -43,7 +44,7 @@ export const POST: APIRoute = async ({ request, locals, session }) => {
 		const url = new URL(request.url);
 		const options = new OptionsRepository(emdash.db);
 		const siteName = await getSiteTitle(options);
-		const siteUrl = getPublicOrigin(url, emdash?.config);
+		const siteUrl = getBrowserOrigin(url, emdash?.config);
 		const allowedOrigins = validateAllowedOrigins(
 			siteUrl,
 			getConfiguredAllowedOrigins(emdash?.config),
@@ -66,7 +67,7 @@ export const POST: APIRoute = async ({ request, locals, session }) => {
 		// Register the passkey for the new user
 		await registerPasskey(adapter, user.id, verified, "Initial passkey");
 
-		session.set("user", { id: user.id });
+		await startUserSession(emdash.db, session, user.id);
 
 		return apiSuccess({
 			success: true,

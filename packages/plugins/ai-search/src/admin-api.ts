@@ -102,6 +102,7 @@ export async function call<T>(route: string, body?: unknown): Promise<T> {
 					headers: { "Content-Type": "application/json" },
 					body: JSON.stringify(body),
 				};
+	// oxlint-disable-next-line emdash/no-raw-url-path -- route is a literal path tail, which may contain slashes
 	const response = await apiFetch(`${API}/${route}`, init);
 	if (!response.ok) {
 		throw new ApiError(await getErrorMessage(response, "Request failed"), response.status);

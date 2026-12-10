@@ -5,15 +5,14 @@
  */
 
 import { readFile, access, mkdir } from "node:fs/promises";
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 
 import { defineCommand } from "citty";
 import consola from "consola";
 
 import { createDatabase } from "../../database/connection.js";
 import { runMigrations } from "../../database/migrations/runner.js";
-import { applySeed } from "../../seed/apply.js";
-import { claimExplicitSeedOwnership } from "../../seed/ownership.js";
+import { applyExplicitSeed } from "../../seed/apply.js";
 import type { SeedFile, SeedApplyOptions } from "../../seed/types.js";
 import { validateSeed } from "../../seed/validate.js";
 import { LocalStorage } from "../../storage/local.js";
@@ -131,8 +130,7 @@ export const seedCommand = defineCommand({
 		},
 		"skip-media": {
 			type: "boolean",
-			description:
-				"Resolve $media references to external URLs instead of downloading and storing files",
+			description: "Keep $media URLs as external references and skip local files without uploading",
 			default: false,
 		},
 	},
@@ -162,7 +160,7 @@ export const seedCommand = defineCommand({
 
 		// Validate seed
 		consola.start("Validating seed file...");
-		const validation = validateSeed(seed);
+		const validation = validateSeed(seed, { validateContent: args.validate && args.content });
 
 		if (validation.warnings.length > 0) {
 			for (const warning of validation.warnings) {
@@ -230,6 +228,7 @@ export const seedCommand = defineCommand({
 		const options: SeedApplyOptions = {
 			includeContent: args.content,
 			onConflict: onConflictRaw,
+			mediaBasePath: dirname(seedPath),
 			storage,
 			skipMediaDownload: args["skip-media"],
 		};
@@ -237,8 +236,7 @@ export const seedCommand = defineCommand({
 		// Apply seed
 		consola.start("Applying seed...");
 		try {
-			await claimExplicitSeedOwnership(db, seed);
-			const result = await applySeed(db, seed, options);
+			const result = await applyExplicitSeed(db, seed, options);
 
 			consola.success("Seed applied successfully!");
 			consola.log("");

@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { runCommand } from "citty";
 import { consola } from "consola";
 import { sql } from "kysely";
-import { describe, it, expect, beforeEach, afterEach, beforeAll, afterAll } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, beforeAll, afterAll, vi } from "vitest";
 
 import { exportSeed } from "../../../src/cli/commands/export-seed.js";
 import { seedCommand } from "../../../src/cli/commands/seed.js";
@@ -18,6 +18,7 @@ import { runMigrations } from "../../../src/database/migrations/runner.js";
 import { ContentRepository } from "../../../src/database/repositories/content.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import { applySeed } from "../../../src/seed/apply.js";
+import { AUTO_SEED_COMPLETE_OPTION } from "../../../src/seed/ownership.js";
 import type { SeedFile } from "../../../src/seed/types.js";
 import { validateSeed } from "../../../src/seed/validate.js";
 
@@ -269,11 +270,17 @@ describe("CLI Seed Commands", () => {
 					const { rows } = await query.execute(db);
 					return rows[0]?.n;
 				};
+				const ownership = await db
+					.selectFrom("options")
+					.select("value")
+					.where("name", "=", AUTO_SEED_COMPLETE_OPTION)
+					.executeTakeFirst();
 				return {
 					collections: await count("_emdash_collections"),
 					posts: await count("ec_posts"),
 					bylines: await count("_emdash_bylines"),
 					terms: await count("taxonomies"),
+					seedComplete: ownership?.value === "true",
 				};
 			} finally {
 				await db.destroy();
@@ -281,7 +288,12 @@ describe("CLI Seed Commands", () => {
 		}
 
 		it("applies sample content by default", async () => {
-			expect(await seedAndCount()).toMatchObject({ posts: 1, bylines: 1, terms: 1 });
+			expect(await seedAndCount()).toMatchObject({
+				posts: 1,
+				bylines: 1,
+				terms: 1,
+				seedComplete: true,
+			});
 		});
 
 		it("skips sample content with --no-content", async () => {
@@ -290,7 +302,143 @@ describe("CLI Seed Commands", () => {
 				posts: 0,
 				bylines: 0,
 				terms: 0,
+				seedComplete: true,
 			});
+		});
+
+		it("validates structure without checking excluded content", async () => {
+			const input = structuredClone(seed);
+			input.content!.posts![0]!.data.title = 123;
+			const seedPath = join(tempDir, "excluded-content.json");
+			const dbPath = join(tempDir, "excluded-content.db");
+			await writeFile(seedPath, JSON.stringify(input));
+			await runCommand(seedCommand, {
+				rawArgs: [seedPath, "--cwd", tempDir, "--database", dbPath, "--validate", "--no-content"],
+			});
+			await expect(readFile(dbPath)).rejects.toMatchObject({ code: "ENOENT" });
+		});
+
+		it("does not claim ownership or apply schema when content validation fails", async () => {
+			const dbPath = join(tempDir, "invalid.db");
+			const seedPath = join(tempDir, "invalid-seed.json");
+			await writeFile(
+				seedPath,
+				JSON.stringify({
+					version: "1",
+					settings: { title: "must not write" },
+					collections: [
+						{
+							slug: "items",
+							label: "Items",
+							fields: [
+								{
+									slug: "year",
+									label: "Year",
+									type: "integer",
+									validation: { min: 2000 },
+								},
+							],
+						},
+					],
+					content: { items: [{ id: "item-1", slug: "item-1", data: { year: 1900 } }] },
+				}),
+			);
+
+			const exit = vi.spyOn(process, "exit").mockImplementation((code): never => {
+				throw new Error(`process.exit(${code})`);
+			});
+			try {
+				await expect(
+					runCommand(seedCommand, {
+						rawArgs: [seedPath, "--cwd", tempDir, "--database", dbPath],
+					}),
+				).rejects.toThrow("process.exit(1)");
+			} finally {
+				exit.mockRestore();
+			}
+
+			const db = createDatabase({ url: `file:${dbPath}` });
+			try {
+				expect(
+					await db
+						.selectFrom("options")
+						.select("value")
+						.where("name", "=", AUTO_SEED_COMPLETE_OPTION)
+						.executeTakeFirst(),
+				).toBeUndefined();
+				expect(await db.selectFrom("_emdash_collections").selectAll().execute()).toEqual([]);
+				expect(
+					await db.selectFrom("options").where("name", "=", "site:title").selectAll().execute(),
+				).toEqual([]);
+			} finally {
+				await db.destroy();
+			}
+		});
+
+		it("resolves local media relative to the seed file", async () => {
+			const seedDir = join(tempDir, "nested", "migration");
+			const assetDir = join(seedDir, "assets");
+			const uploadsDir = join(tempDir, "uploads");
+			await mkdir(assetDir, { recursive: true });
+			const asset = Buffer.from("local migration image");
+			await writeFile(join(assetDir, "photo.jpg"), asset);
+			const seedPath = join(seedDir, "seed.json");
+			await writeFile(
+				seedPath,
+				JSON.stringify({
+					version: "1",
+					collections: [
+						{
+							slug: "posts",
+							label: "Posts",
+							fields: [{ slug: "featured_image", label: "Featured image", type: "image" }],
+						},
+					],
+					content: {
+						posts: [
+							{
+								id: "local-image-id",
+								slug: "local-image",
+								status: "published",
+								data: {
+									featured_image: { $media: { file: "assets/photo.jpg", alt: "Local photo" } },
+								},
+							},
+						],
+					},
+				}),
+			);
+
+			await runCommand(seedCommand, {
+				rawArgs: [
+					seedPath,
+					"--cwd",
+					tempDir,
+					"--database",
+					"local-media.db",
+					"--uploads-dir",
+					uploadsDir,
+				],
+			});
+
+			const db = createDatabase({ url: `file:${join(tempDir, "local-media.db")}` });
+			try {
+				const post = await new ContentRepository(db).findBySlug("posts", "local-image");
+				const media = post?.data.featured_image as {
+					provider: string;
+					filename: string;
+					alt: string;
+					meta: { storageKey: string };
+				};
+				expect(media).toMatchObject({
+					provider: "local",
+					filename: "photo.jpg",
+					alt: "Local photo",
+				});
+				expect(await readFile(join(uploadsDir, media.meta.storageKey))).toEqual(asset);
+			} finally {
+				await db.destroy();
+			}
 		});
 	});
 

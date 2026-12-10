@@ -1,5 +1,36 @@
 # @emdash-cms/plugin-embeds
 
+## 0.1.62
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @emdash-cms/blocks@1.7.1
+
+## 0.1.61
+
+### Patch Changes
+
+- Updated dependencies [[`c78e210`](https://github.com/emdash-cms/emdash/commit/c78e210cee2e68b9f7d28fc91cbf58222812af14), [`7afb693`](https://github.com/emdash-cms/emdash/commit/7afb6932194b93d54de7fc7ceaa1a467a1e8fea0), [`2072b22`](https://github.com/emdash-cms/emdash/commit/2072b2234d37016508ed72b958e07208f4d36775)]:
+  - @emdash-cms/blocks@1.7.0
+
+## 0.1.60
+
+### Patch Changes
+
+- Updated dependencies [[`a570e5d`](https://github.com/emdash-cms/emdash/commit/a570e5d8b6bcac947483ba01ffa61fbb8c34ebc5), [`c55e559`](https://github.com/emdash-cms/emdash/commit/c55e5595dc15f677ffa1d37620dc33092646aa02)]:
+  - @emdash-cms/blocks@1.6.0
+
+## 0.1.59
+
+### Patch Changes
+
+- [#4254](https://github.com/emdash-cms/emdash/pull/4254) [`c3e71b3`](https://github.com/emdash-cms/emdash/commit/c3e71b3e6bea7d20a500a3b7f1e537d23564f6ee) Thanks [@swissky](https://github.com/swissky)! - Fixes `astro dev` on the Cloudflare adapter crashing with `exports is not defined` on every page that renders Portable Text while the embeds plugin is installed.
+  
+  Bluesky posts now use Bluesky's own embed instead of a server-rendered card without client-side JavaScript. Visitors' browsers load Bluesky's embed script and iframe from `embed.bsky.app`, and the `--bluesky-*` CSS custom properties that styled the old card no longer have any effect. Sites with a Content Security Policy need to allow `embed.bsky.app` in `script-src` and `frame-src`; otherwise the post shows as a plain quote. If Bluesky can't be reached while the page renders, the post shows as a link.
+- Updated dependencies [[`76f0f53`](https://github.com/emdash-cms/emdash/commit/76f0f53221c380cc77b73da5e455408dca720902), [`4df65eb`](https://github.com/emdash-cms/emdash/commit/4df65eba3e4dd2f990c92f65a4748117182949d5), [`34ff31a`](https://github.com/emdash-cms/emdash/commit/34ff31af2aa096d948ed5657cc409b679df393a9)]:
+  - @emdash-cms/blocks@1.5.0
+
 ## 0.1.58
 
 ### Patch Changes

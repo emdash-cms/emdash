@@ -8,18 +8,16 @@
 
 import { gutenbergToPortableText } from "@emdash-cms/gutenberg-to-portable-text";
 import type { APIRoute } from "astro";
-import {
-	parseWxrString,
-	ContentRepository,
-	importReusableBlocksAsSections,
-	type WxrPost,
-	parseWxrDate,
-} from "emdash";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError } from "#api/error.js";
+import { BodyTooLargeError, bodyTooLargeResponse, readRequestFormData } from "#api/request-body.js";
 import { wxrChunkCursor, wxrChunkState, wxrImportConfig } from "#api/schemas.js";
 import { BylineRepository } from "#db/repositories/byline.js";
+import { ContentRepository } from "#db/repositories/content.js";
+import { importMenusFromWxr, type WxrMenuArchive, type WxrMenuTarget } from "#import/menus.js";
+import { importReusableBlocksAsSections } from "#import/sections.js";
+import { parseWxrDate } from "#import/sources/wxr.js";
 import { relativizeContentLinks, resolveImportByline } from "#import/utils.js";
 import {
 	attachPostTaxonomies,
@@ -33,7 +31,9 @@ import {
 import type { EmDashHandlers, EmDashManifest } from "#types";
 import { slugify } from "#utils/slugify.js";
 
-import { sanitizeSlug } from "./analyze.js";
+import { parseWxrString, type WxrPost } from "../../../../../cli/wxr/parser.js";
+import { resolveContentCreateLocale } from "../../../../../i18n/config.js";
+import { sanitizeSlug, WXR_UPLOAD_BODY_BYTES } from "./analyze.js";
 
 export const prerender = false;
 
@@ -79,6 +79,8 @@ export interface ImportConfig {
 	authorMappings?: Record<string, string | null>;
 	/** BCP 47 locale for all imported items. When omitted, defaults to defaultLocale. */
 	locale?: string;
+	/** Whether to import the export's menus. Defaults to true. */
+	importMenus?: boolean;
 }
 
 export interface ImportResult {
@@ -88,10 +90,21 @@ export interface ImportResult {
 	skipped: number;
 	errors: Array<{ title: string; error: string }>;
 	byCollection: Record<string, number>;
+	/** Entries imported as drafts because they had a password in WordPress */
+	passwordProtected?: Array<{ id: string; collection: string; title: string }>;
 	/** Sections import results (if enabled) */
 	sections?: {
 		created: number;
 		skipped: number;
+	};
+	/** Menu import results (if the export has menus) */
+	menus?: {
+		created: number;
+		items: number;
+		/** Menus left as they were because the site has one with the same name in that locale */
+		skipped: number;
+		/** Items left out because what they link to wasn't imported */
+		itemsSkipped: number;
 	};
 	/** Taxonomy import results (categories, tags, custom taxonomies). */
 	taxonomies?: {
@@ -123,7 +136,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 	try {
 		const emdashManifest = await emdash.getManifest();
 
-		const formData = await request.formData();
+		const formData = await readRequestFormData(request, WXR_UPLOAD_BODY_BYTES);
 		const fileEntry = formData.get("file");
 		const file = fileEntry instanceof File ? fileEntry : null;
 		const configEntry = formData.get("config");
@@ -231,16 +244,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			if (cursor || incomingChunk) {
 				return apiError("VALIDATION_ERROR", "Taxonomy preparation cannot be resumed", 400);
 			}
-			let taxonomyPlan: TaxonomyImportPlan;
-			try {
-				taxonomyPlan = await prepareTaxonomies(wxr, emdash, config.locale);
-			} catch (error) {
-				if (isWxrTaxonomyConflictError(error)) {
-					console.error("[WXR_IMPORT_TAXONOMY_CONFLICT]", error);
-					return apiError("WXR_IMPORT_TAXONOMY_CONFLICT", error.publicMessage, 409);
-				}
-				throw error;
-			}
+			const taxonomyPlan = await prepareTaxonomies(wxr, emdash, config.locale);
+			if (taxonomyPlan instanceof Response) return taxonomyPlan;
 			const result = emptyImportResult();
 			result.taxonomies = {
 				termsCreated: taxonomyPlan.termsCreated,
@@ -271,6 +276,7 @@ export const POST: APIRoute = async ({ request, locals }) => {
 				result.errors.push(...sectionsResult.errors);
 				result.success = result.errors.length === 0;
 			}
+			await importWxrMenus(wxr, config, emdash.db, emdashManifest, result);
 			return apiSuccess({ success: result.success, result, done: true });
 		}
 
@@ -283,48 +289,8 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			);
 		}
 
-		// Pre-create taxonomy terms (categories, tags, custom taxonomies) so
-		// per-post assignments can resolve to existing rows. Done before any
-		// content insert because WXR exports list terms at the top of the
-		// file but per-item assignments only reference them by slug.
-		const taxonomyPlan = await preImportWxrTaxonomies(
-			emdash.db,
-			wxr.posts,
-			wxr.categories,
-			wxr.tags,
-			wxr.terms,
-			config.locale,
-		);
-
-		// Multilingual imports (WPML / Polylang -- see #1080) need a term
-		// row at each per-post locale, all sharing the canonical term's
-		// `translation_group`. Without this, `getTermsForEntry(..., locale)`
-		// on non-canonical translations comes back empty.
-		//
-		// The mirror raises `WxrTaxonomyConflictError` with an operator-
-		// actionable message when an existing locale row has an
-		// incompatible group. Surface its `publicMessage` directly so the
-		// admin UI can tell the user which (taxonomy, slug, locale) needs
-		// reconciliation. Other errors (DB connectivity, unexpected
-		// repository failures) re-throw to the outer catch where
-		// `handleError` masks them with the generic "Failed to import
-		// content" -- exposing raw DB errors to clients would leak schema
-		// names and bypass the AGENTS.md "never expose error.message" rule.
-		const postLocales = new Set<string>();
-		for (const post of wxr.posts) {
-			if (post.locale) postLocales.add(post.locale);
-		}
-		if (postLocales.size > 0) {
-			try {
-				await mirrorTermsToLocales(emdash.db, taxonomyPlan, postLocales, config.locale);
-			} catch (mirrorError) {
-				if (isWxrTaxonomyConflictError(mirrorError)) {
-					console.error("[WXR_IMPORT_TAXONOMY_CONFLICT]", mirrorError);
-					return apiError("WXR_IMPORT_TAXONOMY_CONFLICT", mirrorError.publicMessage, 409);
-				}
-				throw mirrorError;
-			}
-		}
+		const taxonomyPlan = await prepareTaxonomies(wxr, emdash, config.locale);
+		if (taxonomyPlan instanceof Response) return taxonomyPlan;
 
 		// Import content (locale from config scopes all items)
 		const result = await importContent(
@@ -354,8 +320,11 @@ export const POST: APIRoute = async ({ request, locals }) => {
 			}
 		}
 
+		await importWxrMenus(wxr, config, emdash.db, emdashManifest, result);
+
 		return apiSuccess(result);
 	} catch (error) {
+		if (error instanceof BodyTooLargeError) return bodyTooLargeResponse();
 		return handleError(error, "Failed to import content", "WXR_IMPORT_ERROR");
 	}
 };
@@ -444,27 +413,42 @@ async function runContentChunk(
 	};
 }
 
+/**
+ * Create the export's terms before any entry, since entries reference them by
+ * slug only, and mirror them into the locales the entries use. A taxonomy
+ * conflict comes back as a 409 carrying its operator-facing message; any
+ * other error reaches the route's generic import error, which keeps database
+ * details out of the response.
+ */
 async function prepareTaxonomies(
 	wxr: Awaited<ReturnType<typeof parseWxrString>>,
 	emdash: EmDashHandlers,
 	locale: string | undefined,
-): Promise<TaxonomyImportPlan> {
-	const taxonomyPlan = await preImportWxrTaxonomies(
-		emdash.db,
-		wxr.posts,
-		wxr.categories,
-		wxr.tags,
-		wxr.terms,
-		locale,
-	);
-	const postLocales = new Set<string>();
-	for (const post of wxr.posts) {
-		if (post.locale) postLocales.add(post.locale);
+): Promise<TaxonomyImportPlan | Response> {
+	try {
+		const taxonomyPlan = await preImportWxrTaxonomies(
+			emdash.db,
+			wxr.posts,
+			wxr.categories,
+			wxr.tags,
+			wxr.terms,
+			locale,
+		);
+		const postLocales = new Set<string>();
+		for (const post of wxr.posts) {
+			if (post.locale) postLocales.add(post.locale);
+		}
+		if (postLocales.size > 0) {
+			await mirrorTermsToLocales(emdash.db, taxonomyPlan, postLocales, locale);
+		}
+		return taxonomyPlan;
+	} catch (error) {
+		if (isWxrTaxonomyConflictError(error)) {
+			console.error("[WXR_IMPORT_TAXONOMY_CONFLICT]", error);
+			return apiError("WXR_IMPORT_TAXONOMY_CONFLICT", error.publicMessage, 409);
+		}
+		throw error;
 	}
-	if (postLocales.size > 0) {
-		await mirrorTermsToLocales(emdash.db, taxonomyPlan, postLocales, locale);
-	}
-	return taxonomyPlan;
 }
 
 export async function importContent(
@@ -525,8 +509,7 @@ export async function importContent(
 			const content = post.content ? gutenbergToPortableText(post.content) : [];
 			if (siteUrl) relativizeContentLinks(content, siteUrl);
 
-			// Generate slug from post name or title
-			const slug = post.postName || slugify(post.title || `post-${post.id || Date.now()}`);
+			const slug = wxrPostSlug(post);
 
 			// Per-post locale: prefer the value extracted from WPML/Polylang
 			// metadata; fall back to the upload-wide locale. Two translations
@@ -567,8 +550,8 @@ export async function importContent(
 				translationOf = translationGroupMap.get(post.translationGroup);
 			}
 
-			// Map WordPress status to EmDash status
-			const status = mapStatus(post.status);
+			const passwordProtected = Boolean(post.postPassword);
+			const status = passwordProtected ? "draft" : mapStatus(post.status);
 
 			// Build data object with required fields
 			const data: Record<string, unknown> = {
@@ -611,7 +594,9 @@ export async function importContent(
 			// Fallback chain: postDateGmt (UTC) → pubDate (RFC 2822) → postDate (site-local).
 			const parsedDate = parseWxrDate(post.postDateGmt, post.pubDate, post.postDate);
 			const createdAt = parsedDate ? parsedDate.toISOString() : undefined;
-			const publishedAt = status === "published" && createdAt ? createdAt : undefined;
+			const futureDated =
+				post.status === "future" && createdAt !== undefined && Date.parse(createdAt) > Date.now();
+			const scheduledAt = futureDated && !passwordProtected ? createdAt : undefined;
 
 			// Create the content item
 			const createResult = await emdash.handleContentCreate(collection, {
@@ -623,7 +608,8 @@ export async function importContent(
 				locale: postLocale,
 				translationOf,
 				createdAt,
-				publishedAt,
+				// Future-dated posts get their publication date when they are published.
+				publishedAt: futureDated ? undefined : createdAt,
 			});
 
 			if (createResult.success) {
@@ -646,6 +632,14 @@ export async function importContent(
 					!translationGroupMap.has(post.translationGroup)
 				) {
 					translationGroupMap.set(post.translationGroup, createdItem.id);
+				}
+
+				if (createdItem && passwordProtected) {
+					(result.passwordProtected ??= []).push({
+						id: createdItem.id,
+						collection,
+						title: post.title || "Untitled",
+					});
 				}
 
 				// Attach taxonomy assignments parsed from the WXR's per-item
@@ -692,16 +686,11 @@ export async function importContent(
 					}
 				}
 
-				if (
-					createdItem &&
-					post.status === "future" &&
-					createdAt &&
-					Date.parse(createdAt) > Date.now()
-				) {
+				if (createdItem && scheduledAt) {
 					const scheduled = await emdash.handleContentSchedule(
 						collection,
 						createdItem.id,
-						createdAt,
+						scheduledAt,
 					);
 					if (!scheduled.success) {
 						result.errors.push({
@@ -713,10 +702,7 @@ export async function importContent(
 			} else {
 				result.errors.push({
 					title: post.title || "Untitled",
-					error:
-						typeof createResult.error === "object" && createResult.error !== null
-							? (createResult.error as { message?: string }).message || "Unknown error"
-							: String(createResult.error),
+					error: createResult.error.message || "Unknown error",
 				});
 			}
 		} catch (error) {
@@ -730,6 +716,153 @@ export async function importContent(
 
 	result.success = result.errors.length === 0;
 	return result;
+}
+
+/** The slug the content import gives a post: its post name, or one made from its title. */
+function wxrPostSlug(post: WxrPost): string {
+	return post.postName || slugify(post.title || `post-${post.id || Date.now()}`);
+}
+
+/**
+ * Import the export's menus once its content is in, linking their items to the
+ * entries the content import created.
+ */
+async function importWxrMenus(
+	wxr: Awaited<ReturnType<typeof parseWxrString>>,
+	config: ImportConfig,
+	db: EmDashHandlers["db"],
+	manifest: EmDashManifest,
+	result: ImportResult,
+): Promise<void> {
+	if (config.importMenus === false || wxr.navMenus.length === 0) return;
+
+	let menuResult: Awaited<ReturnType<typeof importMenusFromWxr>>;
+	try {
+		menuResult = await importMenusFromWxr(
+			wxr.navMenus,
+			db,
+			await findWxrMenuTargets(wxr, config, db, manifest),
+			resolveContentCreateLocale(config.locale),
+			wxrMenuArchives(config, manifest),
+		);
+	} catch (error) {
+		// The content is in by now, so report the failure with the rest of the result
+		console.error("[WXR_IMPORT_MENUS]", error);
+		result.errors.push({ title: "Menus", error: "Failed to import menus" });
+		result.success = false;
+		return;
+	}
+	result.menus = {
+		created: menuResult.menusCreated,
+		items: menuResult.itemsCreated,
+		skipped: menuResult.menusSkipped,
+		itemsSkipped: menuResult.itemsSkipped,
+	};
+	for (const menuError of menuResult.errors) {
+		// The detail can carry database and adapter messages, so it stays in the log
+		console.error("[WXR_IMPORT_MENUS]", menuError.menu, menuError.error);
+		result.errors.push({ title: `Menu: ${menuError.menu}`, error: "Failed to import menu" });
+	}
+	if (menuResult.errors.length > 0) result.success = false;
+}
+
+/**
+ * Find the entries that menu items link to: the ones the content import made
+ * from those posts, looked up by the collection, slug and locale it gave them.
+ * This also finds entries an earlier import created and this one skipped.
+ *
+ * Posts that share a slug in a collection and locale are left out: the content
+ * import creates the first and skips the others, so the one entry with that
+ * slug can't be matched to the right post.
+ */
+async function findWxrMenuTargets(
+	wxr: Awaited<ReturnType<typeof parseWxrString>>,
+	config: ImportConfig,
+	db: EmDashHandlers["db"],
+	manifest: EmDashManifest,
+): Promise<Map<number, WxrMenuTarget>> {
+	const linked = new Set<number>();
+	for (const menu of wxr.navMenus) {
+		for (const item of menu.items) {
+			if (item.type === "post_type" && item.objectId) linked.add(item.objectId);
+		}
+	}
+
+	// Every post the content import takes, by collection and locale, then by slug
+	const groups = new Map<
+		string,
+		{ collection: string; locale: string; postsBySlug: Map<string, WxrPost[]> }
+	>();
+	for (const post of wxr.posts) {
+		const mapping = config.postTypeMappings[post.postType || "post"];
+		if (!mapping?.enabled) continue;
+		const collection = sanitizeSlug(mapping.collection);
+		if (!manifest.collections[collection]) continue;
+		let locale: string;
+		try {
+			locale = resolveContentCreateLocale(post.locale ?? config.locale);
+		} catch {
+			// The content import couldn't create the entry in this locale either
+			continue;
+		}
+		const key = `${collection}\u0000${locale}`;
+		let group = groups.get(key);
+		if (!group) {
+			group = { collection, locale, postsBySlug: new Map() };
+			groups.set(key, group);
+		}
+		const slug = wxrPostSlug(post);
+		const posts = group.postsBySlug.get(slug);
+		if (posts) posts.push(post);
+		else group.postsBySlug.set(slug, [post]);
+	}
+
+	const contentRepo = new ContentRepository(db);
+	const targets = new Map<number, WxrMenuTarget>();
+	for (const { collection, locale, postsBySlug } of groups.values()) {
+		// The linked posts that have their slug to themselves
+		const linkedBySlug = new Map<string, { id: number; title: string }>();
+		for (const [slug, [post, ...others]] of postsBySlug) {
+			if (post?.id && others.length === 0 && linked.has(post.id)) {
+				linkedBySlug.set(slug, { id: post.id, title: post.title ?? "" });
+			}
+		}
+		if (linkedBySlug.size === 0) continue;
+		const entries = await contentRepo.findManyBySlugsInLocale(
+			collection,
+			[...linkedBySlug.keys()],
+			locale,
+		);
+		for (const [slug, post] of linkedBySlug) {
+			const entry = entries.get(slug);
+			if (!entry) continue;
+			targets.set(post.id, {
+				collection,
+				translationGroup: entry.translationGroup ?? entry.id,
+				locale: entry.locale ?? locale,
+				title: typeof entry.data.title === "string" ? entry.data.title : post.title,
+			});
+		}
+	}
+	return targets;
+}
+
+/**
+ * The collections that menu items for post type archives link to: each imported
+ * post type's collection, by WordPress post type.
+ */
+function wxrMenuArchives(
+	config: ImportConfig,
+	manifest: EmDashManifest,
+): Map<string, WxrMenuArchive> {
+	const archives = new Map<string, WxrMenuArchive>();
+	for (const [postType, mapping] of Object.entries(config.postTypeMappings)) {
+		if (!mapping.enabled) continue;
+		const collection = sanitizeSlug(mapping.collection);
+		const definition = manifest.collections[collection];
+		if (definition) archives.set(postType, { collection, label: definition.label });
+	}
+	return archives;
 }
 
 function mapStatus(wpStatus: string | undefined): string {
