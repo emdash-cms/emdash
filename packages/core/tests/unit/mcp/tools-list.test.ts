@@ -5,8 +5,8 @@ import { z } from "zod";
 
 import { createMcpServer } from "../../../src/mcp/server.js";
 
-// Exercise schema conversion through the SDK, not just Zod's local converter:
-// the SDK can resolve a different Zod version in a consumer's dependency tree.
+// Exercise schema conversion through the SDK's tools/list path, including
+// record-typed and plugin output schemas, for the installed dependency graph.
 describe("MCP tools/list schema conversion", () => {
 	it("lists core tools and plugin record input/output schemas without a JSON-RPC error", async () => {
 		const server = createMcpServer([
