@@ -2982,7 +2982,9 @@ describe("ContentEditor", () => {
 				await screen.getByRole("button", { name: "Copy a longer draft link" }).click();
 				await page.getByText("Copy 7-day link").click();
 
-				await expect.element(page.getByText("Copied 7-day link")).toBeInTheDocument();
+				await expect
+					.element(page.getByText("Copied a 7-day draft link"))
+					.toBeInTheDocument();
 				await vi.waitFor(() => expect(clipboard).toBe("https://example.com/preview"));
 				expect(vi.mocked(getPreviewUrl)).toHaveBeenCalledWith("posts", "item-1", {
 					expiresIn: "7d",
@@ -3008,8 +3010,10 @@ describe("ContentEditor", () => {
 				await screen.getByRole("button", { name: "Copy a longer draft link" }).click();
 				await page.getByText("Copy 7-day link").click();
 
-				await expect.element(page.getByText("Copying failed")).toBeInTheDocument();
-				expect(screen.container.textContent).not.toContain("Copied");
+				await expect
+					.element(page.getByText("Couldn't copy a draft link"))
+					.toBeInTheDocument();
+				expect(screen.container.textContent).not.toContain("Copied a 7-day draft link");
 			} finally {
 				Object.defineProperty(navigator, "clipboard", {
 					value: originalClipboard,

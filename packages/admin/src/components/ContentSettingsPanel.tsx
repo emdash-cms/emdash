@@ -10,6 +10,7 @@ import {
 	Loader,
 	Select,
 	Text,
+	useKumoToastManager,
 } from "@cloudflare/kumo";
 import { Trans, useLingui } from "@lingui/react/macro";
 import {
@@ -425,42 +426,8 @@ export function PreviewButton({
 }: PreviewButtonProps) {
 	const { t } = useLingui();
 	const { blocked } = useRoomOperations();
-	const disabled = isLoadingPreview || blocked;
-	const [copyState, setCopyState] = React.useState<
-		{ expiresIn: "24h" | "7d"; copied: boolean } | null
-	>(null);
-	const copyTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-	React.useEffect(() => {
-		return () => {
-			if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
-		};
-	}, []);
 
-	const copyLink = (expiresIn: "24h" | "7d") => {
-		if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
-		const minted = onCopyPreviewLink?.(expiresIn) ?? Promise.reject(new Error("no handler"));
-		const write =
-			typeof ClipboardItem === "function" && navigator.clipboard?.write
-				? navigator.clipboard
-						.write([
-							new ClipboardItem({
-								"text/plain": minted.then(
-									(url) => new Blob([url], { type: "text/plain" }),
-								),
-							}),
-						])
-						// ClipboardItem with a pending value is unsupported in some browsers.
-						.catch(() => minted.then((url) => navigator.clipboard.writeText(url)))
-				: minted.then((url) => navigator.clipboard.writeText(url));
-		void write
-			.then(
-				() => setCopyState({ expiresIn, copied: true }),
-				() => setCopyState({ expiresIn, copied: false }),
-			)
-			.then(() => {
-				copyTimeoutRef.current = setTimeout(() => setCopyState(null), 2000);
-			});
-	};
+	const disabled = isLoadingPreview || blocked;
 
 	const mainButton = (
 		<Button
@@ -486,54 +453,81 @@ export function PreviewButton({
 	return (
 		<div className="inline-flex">
 			{mainButton}
-			<DropdownMenu>
-				<DropdownMenu.Trigger
-					render={
-						<Button
-							type="button"
-							variant={variant}
-							size={size}
-							className={cn(
-								compact ? compactBarButtonClassName : undefined,
-								"w-7 rounded-s-none px-2",
-							)}
-							disabled={disabled}
-							aria-label={t`Copy a longer draft link`}
-							icon={<CaretDown className="size-3.5" aria-hidden="true" />}
-						/>
-					}
-				/>
-				<DropdownMenu.Content align="end" className="min-w-44">
-					{(
-						[
-							{
-								expiresIn: "24h" as const,
-								copy: t`Copy 24-hour link`,
-								copied: t`Copied 24-hour link`,
-							},
-							{
-								expiresIn: "7d" as const,
-								copy: t`Copy 7-day link`,
-								copied: t`Copied 7-day link`,
-							},
-						] as const
-					).map(({ expiresIn, copy, copied }) => (
-						<DropdownMenu.Item
-							key={expiresIn}
-							// Keep the menu open so the copied state stays visible.
-							closeOnClick={false}
-							onClick={() => copyLink(expiresIn)}
-						>
-							{copyState?.expiresIn === expiresIn
-								? copyState.copied
-									? copied
-									: t`Copying failed`
-								: copy}
-						</DropdownMenu.Item>
-					))}
-				</DropdownMenu.Content>
-			</DropdownMenu>
+			<PreviewLinkMenu onCopyPreviewLink={onCopyPreviewLink} disabled={disabled} />
 		</div>
+	);
+}
+
+/**
+ * The split Preview button's duration menu. Selecting a duration closes the menu and
+ * reports the result by toast, since the clipboard write must start inside the item's
+ * click (some browsers expire clipboard access when the write is reached through a
+ * promise chain).
+ */
+function PreviewLinkMenu({
+	onCopyPreviewLink,
+	disabled,
+}: {
+	onCopyPreviewLink: (expiresIn: "24h" | "7d") => Promise<string>;
+	disabled: boolean;
+}) {
+	const { t } = useLingui();
+	const { add } = useKumoToastManager();
+
+	const copyLink = (expiresIn: "24h" | "7d") => {
+		const minted = onCopyPreviewLink(expiresIn);
+		const write =
+			typeof ClipboardItem === "function" && navigator.clipboard?.write
+				? navigator.clipboard
+						.write([
+							new ClipboardItem({
+								"text/plain": minted.then(
+									(url) => new Blob([url], { type: "text/plain" }),
+								),
+							}),
+						])
+						// ClipboardItem with a pending value is unsupported in some browsers.
+						.catch(() => minted.then((url) => navigator.clipboard.writeText(url)))
+				: minted.then((url) => navigator.clipboard.writeText(url));
+		void write.then(
+			() =>
+				add({
+					title:
+						expiresIn === "24h"
+							? t`Copied a 24-hour draft link`
+							: t`Copied a 7-day draft link`,
+					variant: "success",
+					timeout: 4000,
+				}),
+			() =>
+				add({
+					title: t`Couldn't copy a draft link`,
+					description: t`The draft link couldn't be copied. Try again.`,
+					variant: "error",
+				}),
+		);
+	};
+
+	return (
+		<DropdownMenu>
+			<DropdownMenu.Trigger
+				render={
+					<Button
+						type="button"
+						variant="ghost"
+						size="sm"
+						className="w-7"
+						disabled={disabled}
+						aria-label={t`Copy a longer draft link`}
+						icon={<CaretDown className="size-3.5" aria-hidden="true" />}
+					/>
+				}
+			/>
+			<DropdownMenu.Content align="end" className="min-w-44">
+				<DropdownMenu.Item onClick={() => copyLink("24h")}>{t`Copy 24-hour link`}</DropdownMenu.Item>
+				<DropdownMenu.Item onClick={() => copyLink("7d")}>{t`Copy 7-day link`}</DropdownMenu.Item>
+			</DropdownMenu.Content>
+		</DropdownMenu>
 	);
 }
 
