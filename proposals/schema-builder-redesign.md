@@ -94,7 +94,7 @@ Save sends one `PUT /_emdash/api/schema/collections/{slug}` with the same keys a
 
 The dialog has two steps and keeps one size between them.
 
-**Choose a type.** A search field, focused when the dialog opens, filters a list of types grouped as Text (Short Text, Long Text, Rich Text, URL, Slug), Numbers (Number, Integer), Choices (Boolean, Select, Multi Select), Date (Date & Time), Media (Image, File), Links (Reference) and Structure (Repeater, Blocks, JSON). Each type shows a small drawing of its input and a one-line description. The arrow keys move between types and Enter picks one; Enter in the search field picks the first match.
+**Choose a type.** A search field, focused when the dialog opens, filters a list of types grouped as Text (Short Text, Long Text, Rich Text, URL, Slug), Numbers (Number, Integer), Choices (Boolean, Select, Multi Select), Date (Date & Time), Media (Image, File), Links (Reference) and Structure (Repeater, Blocks, JSON). Each type shows its icon and a one-line description. A field type has one icon wherever it appears: here, in the field table and in the dialog's header. The arrow keys move between types and Enter picks one; Enter in the search field picks the first match.
 
 **Configure the field.** The chosen type sits at the top as **Editors see**: the type's name, **Change** (on new fields), and a still preview of the input as it renders in the entry editor. The preview follows the label, the required marker, a Long Text field's height, a select's options and the default value. Under it:
 
@@ -146,7 +146,7 @@ The up and down arrow keys move through the results, Enter adds the highlighted 
 
 ### Block types page
 
-**Block Types** gets its own page at `/block-types`, with an entry after **Content Types** in the admin-only part of the navigation and in the command palette. The page header reads "Block Types", "Reusable sections for blocks fields.", with **New Block Type**. The breadcrumb trail on a block type's page is "Block Types › {block type}", and on a new one "Block Types › New block type".
+**Block Types** gets its own page at `/block-types`, with an entry after **Content Types** in the admin-only part of the navigation and in the command palette. Its icon is a cube, the editor's default block type icon. The page header reads "Block Types", "Reusable sections for blocks fields.", with **New Block Type**. The breadcrumb trail on a block type's page is "Block Types › {block type}", and on a new one "Block Types › New block type".
 
 The table lists block types by label:
 
