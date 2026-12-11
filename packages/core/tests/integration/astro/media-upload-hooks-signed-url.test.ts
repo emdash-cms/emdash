@@ -207,6 +207,11 @@ describe("signed-url media upload hooks", () => {
 			mimeType: "image/png",
 			size: bytes.byteLength,
 		});
+		expect(afterUploadEvents[0]?.actor).toEqual({
+			id: "user-1",
+			role: 30,
+			source: "api",
+		});
 
 		const repeated = await postConfirm(
 			buildContext({ db, id: mediaId, request: confirmRequest(mediaId), storage, hooks }),

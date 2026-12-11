@@ -246,7 +246,7 @@ Runs before content is deleted. Return `false` to cancel; `true` or `void` allow
 },
 ```
 
-**Event:** `{ id, collection, permanent: false }` — **Returns:** `boolean | void`
+**Event:** `{ id, collection, permanent: false, actor? }` — **Returns:** `boolean | void`. Authenticated deletions include `actor` with `id`, numeric `role`, and optional `source`; internal deletions omit it.
 
 This hook runs before an entry is moved to trash. Removing an entry permanently from trash does not run `content:beforeDelete` again.
 
@@ -260,7 +260,7 @@ Runs after content is successfully deleted.
 },
 ```
 
-**Event:** `{ id, collection, permanent }` — **Returns:** `Promise<void>`. `permanent` is `false` when the entry was moved to trash and `true` when the entry was removed permanently.
+**Event:** `{ id, collection, permanent, actor? }` — **Returns:** `Promise<void>`. `permanent` is `false` when the entry was moved to trash and `true` when the entry was removed permanently. Authenticated deletions include `actor` with `id`, numeric `role`, and optional `source`; internal deletions omit it.
 
 Declare `hooks.content-policy:register` to inspect and reject publication, scheduling, or unpublication without receiving content read, write, or publication-action access.
 
@@ -303,31 +303,31 @@ Runs before live content is removed.
 
 Runs after content is promoted from draft to live. Requires `content:read` capability.
 
-**Event:** `{ content, collection }` — **Returns:** `Promise<void>`
+**Event:** `{ content, collection, actor? }` — **Returns:** `Promise<void>`. Authenticated state changes include `actor` with `id`, numeric `role`, and optional `source`; internal and system state changes omit it.
 
 ### `content:afterUnpublish`
 
 Runs after content is reverted from live to draft. Requires `content:read` capability.
 
-**Event:** `{ content, collection }` — **Returns:** `Promise<void>`
+**Event:** `{ content, collection, actor? }` — **Returns:** `Promise<void>`. Authenticated state changes include `actor` with `id`, numeric `role`, and optional `source`; internal and system state changes omit it.
 
 ### `content:afterRestore`
 
 Runs after trashed content is restored. Requires `content:read` capability.
 
-**Event:** `{ content, collection }` — **Returns:** `Promise<void>`
+**Event:** `{ content, collection, actor? }` — **Returns:** `Promise<void>`. Authenticated state changes include `actor` with `id`, numeric `role`, and optional `source`; internal and system state changes omit it.
 
 ### `content:afterSchedule`
 
 Runs after content is scheduled for future publishing. Requires `content:read` capability.
 
-**Event:** `{ content, collection }` — **Returns:** `Promise<void>`
+**Event:** `{ content, collection, actor? }` — **Returns:** `Promise<void>`. Authenticated state changes include `actor` with `id`, numeric `role`, and optional `source`; internal and system state changes omit it.
 
 ### `content:afterUnschedule`
 
 Runs after scheduled content is unscheduled. Requires `content:read` capability.
 
-**Event:** `{ content, collection }` — **Returns:** `Promise<void>`
+**Event:** `{ content, collection, actor? }` — **Returns:** `Promise<void>`. Authenticated state changes include `actor` with `id`, numeric `role`, and optional `source`; internal and system state changes omit it.
 
 ## Media hooks
 
@@ -353,7 +353,7 @@ Runs before a file is uploaded. Return modified file metadata or throw to cancel
 
 Runs after a file is successfully uploaded.
 
-**Event:** `{ media: { id, filename, mimeType, size, url, createdAt } }` — **Returns:** `Promise<void>`
+**Event:** `{ media: { id, filename, mimeType, size, url, createdAt }, actor? }` — **Returns:** `Promise<void>`. Authenticated uploads include `actor` with `id`, numeric `role`, and optional `source`; internal and system uploads omit it.
 
 ## Public-page hooks
 
