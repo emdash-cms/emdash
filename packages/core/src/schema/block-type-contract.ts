@@ -382,7 +382,6 @@ function repeaterFields(fields: readonly RepeaterSubField[] | undefined): BlockF
 					},
 				}
 			: {}),
-		...(field.darkVariant !== undefined ? { options: { darkVariant: field.darkVariant } } : {}),
 	}));
 }
 
@@ -446,12 +445,28 @@ function compareValidation(
 		afterValidation?.allowedMimeTypes,
 	);
 	if (before.type === "repeater" && after.type === "repeater") {
+		const subFieldsPath = `${path}.validation.subFields`;
 		compareFields(
 			differences,
-			`${path}.validation.subFields`,
+			subFieldsPath,
 			repeaterFields(beforeValidation?.subFields),
 			repeaterFields(afterValidation?.subFields),
 		);
+		const beforeSubBySlug = new Map(
+			(beforeValidation?.subFields ?? []).map((sub) => [sub.slug, sub]),
+		);
+		for (const afterSub of afterValidation?.subFields ?? []) {
+			const beforeSub = beforeSubBySlug.get(afterSub.slug);
+			if (!beforeSub || beforeSub.type !== afterSub.type) continue;
+			if ((beforeSub.darkVariant ?? false) !== (afterSub.darkVariant ?? false)) {
+				difference(
+					differences,
+					`${subFieldsPath}.${afterSub.slug}.darkVariant`,
+					"dark variant changed",
+					afterSub.darkVariant ? "compatible" : "breaking",
+				);
+			}
+		}
 	}
 }
 

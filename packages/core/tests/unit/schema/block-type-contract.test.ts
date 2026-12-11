@@ -253,7 +253,7 @@ describe("block type contracts", () => {
 				compatible: true,
 				differences: [
 					{
-						path: "fields.logos.validation.subFields.logo.options.darkVariant",
+						path: "fields.logos.validation.subFields.logo.darkVariant",
 						change: "dark variant changed",
 						compatibility: "compatible",
 					},
@@ -266,7 +266,7 @@ describe("block type contracts", () => {
 			expect(result.compatible).toBe(false);
 			expect(result.differences).toEqual([
 				expect.objectContaining({
-					path: "fields.logos.validation.subFields.logo.options.darkVariant",
+					path: "fields.logos.validation.subFields.logo.darkVariant",
 					compatibility: "breaking",
 				}),
 			]);
