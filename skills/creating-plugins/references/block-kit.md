@@ -436,7 +436,7 @@ The following repeater captures images and captions. Each `image` value is the s
 }
 ```
 
-Set `dark_action_id` (builder: `mediaPicker("hero", "Hero", { darkActionId: "hero_dark" })`) to let editors add a second image for dark color schemes once a primary is chosen. The URL is stored under the configured `dark_action_id` key (must be a non-empty string different from `action_id`). Removing the primary clears it. Render with `<Image image={node.hero} darkVariant={node.hero_dark} />`.
+Set `dark_action_id` (builder: `mediaPicker("hero", "Hero", { darkActionId: "hero_dark" })`) to let editors add a second image for dark color schemes once a primary is chosen. The URL is stored under the configured `dark_action_id` key (must be a non-empty string distinct from `action_id`, from every other field's `action_id` or `dark_action_id` in the same block or repeater, and from reserved keys `url`, `id`, and `_`-prefixed keys; invalid or colliding keys throw when the plugin is defined and fail Block Kit validation). Removing the primary clears it. Render with `<Image image={node.hero} darkVariant={node.hero_dark} />`.
 
 ## Dynamic select options (`optionsRoute`)
 

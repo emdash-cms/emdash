@@ -109,4 +109,16 @@ describe("media picker dark variant", () => {
 			expect.objectContaining({ path: "blocks[0].elements[0].fields[1].dark_action_id" }),
 		]);
 	});
+
+	it("rejects reserved dark_action_id keys (url, id, _-prefixed)", () => {
+		for (const reserved of ["url", "id", "_type", "_key"]) {
+			const result = validateBlocks(
+				actions(elements.mediaPicker("logo", "Logo", { darkActionId: reserved })),
+			);
+			expect(result.valid).toBe(false);
+			expect(result.errors).toEqual([
+				expect.objectContaining({ path: "blocks[0].elements[0].dark_action_id" }),
+			]);
+		}
+	});
 });

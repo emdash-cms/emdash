@@ -1,8 +1,11 @@
 export type DarkVariantErrorKind =
 	| "invalid"
+	| "reserved"
 	| "self_collision"
 	| "sibling_action_id"
 	| "duplicate_dark_action_id";
+
+const RESERVED_DARK_ACTION_IDS = new Set(["url", "id"]);
 
 export interface DarkVariantError {
 	/** Index of the `media_picker` element with an invalid or colliding `dark_action_id`. */
@@ -17,8 +20,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /**
  * Find `media_picker` elements whose `dark_action_id` is empty/non-string,
- * equal to its own `action_id`, equal to another element's `action_id`, or
- * shared with another `media_picker`'s `dark_action_id` in the same list.
+ * uses a reserved editor key (`url`, `id`, or `_`-prefixed), equals its own
+ * `action_id`, equals another element's `action_id`, or is shared with another
+ * `media_picker`'s `dark_action_id` in the same list.
  * Does not descend into repeaters.
  */
 export function findDarkVariantErrors(elements: readonly unknown[]): DarkVariantError[] {
@@ -38,6 +42,14 @@ export function findDarkVariantErrors(elements: readonly unknown[]): DarkVariant
 				index,
 				kind: "invalid",
 				message: "Field 'dark_action_id' must be a non-empty string",
+			});
+			continue;
+		}
+		if (RESERVED_DARK_ACTION_IDS.has(el.dark_action_id) || el.dark_action_id.startsWith("_")) {
+			issues.push({
+				index,
+				kind: "reserved",
+				message: `Field 'dark_action_id' ('${el.dark_action_id}') cannot be 'url', 'id', or start with '_'`,
 			});
 			continue;
 		}

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+import { BlockKitFieldWidget } from "../../src/components/BlockKitFieldWidget";
 import { BlockKitMediaPickerField } from "../../src/components/BlockKitMediaPickerField";
 import { BlockKitRepeater } from "../../src/components/PortableTextEditor";
 import { render } from "../utils/render";
@@ -361,10 +362,40 @@ describe("BlockKitMediaPickerField dark variant", () => {
 			},
 		]);
 
+		await expect.element(screen.getByLabelText("Remove Mark (dark mode)")).toBeInTheDocument();
+
 		(screen.getByLabelText("Remove Mark", { exact: true }).element() as HTMLElement).click();
 		expect(onChange).toHaveBeenLastCalledWith("partners", [
 			{ mark: "/media/other.png", mark_dark: "/media/other-dark.png" },
-			{ mark: "" },
+			{ mark: "", mark_dark: "" },
 		]);
+	});
+
+	it("hides the dark variant slot in BlockKitFieldWidget when dark_action_id collides with a sibling", async () => {
+		const onChange = vi.fn();
+		const screen = await render(
+			<BlockKitFieldWidget
+				label="Branding"
+				elements={[
+					{
+						type: "media_picker",
+						action_id: "logo",
+						label: "Logo",
+						dark_action_id: "caption",
+					},
+					{
+						type: "text_input",
+						action_id: "caption",
+						label: "Caption",
+					},
+				]}
+				value={{ logo: "/media/logo.png", caption: "Keep me" }}
+				onChange={onChange}
+			/>,
+		);
+
+		await expect.element(screen.getByText("Add dark mode variant")).not.toBeInTheDocument();
+		(screen.getByLabelText("Remove Logo", { exact: true }).element() as HTMLElement).click();
+		expect(onChange).toHaveBeenLastCalledWith({ logo: "", caption: "Keep me" });
 	});
 });

@@ -1,5 +1,5 @@
 import { Input, Select, Switch } from "@cloudflare/kumo";
-import type { Element } from "@emdash-cms/blocks";
+import { findDarkVariantErrors, type Element } from "@emdash-cms/blocks";
 import { useLingui } from "@lingui/react/macro";
 import * as React from "react";
 
@@ -48,23 +48,32 @@ export function BlockKitFieldWidget({
 
 	// Filter out elements without action_id -- they can't be mapped to values
 	const validElements = elements.filter((el) => el.action_id);
+	const invalidDarkIndices = React.useMemo(
+		() => new Set(findDarkVariantErrors(validElements).map((issue) => issue.index)),
+		[validElements],
+	);
 
 	return (
 		<div>
 			<span className="text-base font-medium leading-5 text-kumo-default">{label}</span>
 			<div className="mt-2 space-y-3">
-				{validElements.map((el) => (
-					<BlockKitFieldElement
-						key={el.action_id}
-						element={el}
-						value={obj[el.action_id]}
-						darkValue={
-							el.type === "media_picker" && el.dark_action_id ? obj[el.dark_action_id] : undefined
-						}
-						onChange={handleElementChange}
-						onChangeMany={handleElementChangeMany}
-					/>
-				))}
+				{validElements.map((el, index) => {
+					const darkActionId =
+						el.type === "media_picker" && el.dark_action_id && !invalidDarkIndices.has(index)
+							? el.dark_action_id
+							: undefined;
+					return (
+						<BlockKitFieldElement
+							key={el.action_id}
+							element={el}
+							value={obj[el.action_id]}
+							darkActionId={darkActionId}
+							darkValue={darkActionId ? obj[darkActionId] : undefined}
+							onChange={handleElementChange}
+							onChangeMany={handleElementChangeMany}
+						/>
+					);
+				})}
 			</div>
 		</div>
 	);
@@ -73,12 +82,14 @@ export function BlockKitFieldWidget({
 function BlockKitFieldElement({
 	element,
 	value,
+	darkActionId,
 	darkValue,
 	onChange,
 	onChangeMany,
 }: {
 	element: Element;
 	value: unknown;
+	darkActionId?: string;
 	darkValue?: unknown;
 	onChange: (actionId: string, value: unknown) => void;
 	onChangeMany?: (patch: Record<string, unknown>) => void;
@@ -140,7 +151,7 @@ function BlockKitFieldElement({
 					mimeTypeFilter={element.mime_type_filter}
 					value={value}
 					onChange={onChange}
-					darkActionId={element.dark_action_id}
+					darkActionId={darkActionId}
 					darkValue={darkValue}
 					onChangeMany={onChangeMany}
 				/>

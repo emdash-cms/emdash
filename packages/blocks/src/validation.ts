@@ -1010,18 +1010,11 @@ function validateElement(
 					message: "Field 'placeholder' must be a string",
 				});
 			}
-			if (value.dark_action_id !== undefined) {
-				if (typeof value.dark_action_id !== "string" || value.dark_action_id.length === 0) {
-					errors.push({
-						path: `${path}.dark_action_id`,
-						message: "Field 'dark_action_id' must be a non-empty string",
-					});
-				} else if (value.dark_action_id === value.action_id) {
-					errors.push({
-						path: `${path}.dark_action_id`,
-						message: "Field 'dark_action_id' must differ from 'action_id'",
-					});
-				}
+			for (const issue of findDarkVariantErrors([value])) {
+				errors.push({
+					path: `${path}.dark_action_id`,
+					message: issue.message,
+				});
 			}
 			break;
 		}
