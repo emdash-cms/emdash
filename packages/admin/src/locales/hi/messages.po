@@ -190,17 +190,17 @@ msgstr "(बहुत नया)"
 #. placeholder {0}: items.length
 #. placeholder {0}: orphan.rowCount
 #: packages/admin/src/components/ContentTypeList.tsx:213
-#: packages/admin/src/components/RepeaterField.tsx:166
+#: packages/admin/src/components/RepeaterField.tsx:167
 msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# आइटम)} other {(# आइटम)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5115
+#: packages/admin/src/components/ContentEditor.tsx:5116
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {# में से {counted} अक्षर, कम से कम {min}} other {# में से {counted} अक्षर, कम से कम {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5120
+#: packages/admin/src/components/ContentEditor.tsx:5121
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {# में से {counted} अक्षर} other {# में से {counted} अक्षर}}"
 
@@ -247,7 +247,7 @@ msgid "{0, plural, one {# entry} other {# entries}}"
 msgstr "{0, plural, one {# एंट्री} other {# एंट्रीज़}}"
 
 #. placeholder {0}: count ?? issues.length
-#: packages/admin/src/components/BlocksField.tsx:579
+#: packages/admin/src/components/BlocksField.tsx:582
 msgid "{0, plural, one {# field needs attention} other {# fields need attention}}"
 msgstr "{0, plural, one {# फ़ील्ड पर ध्यान दें} other {# फ़ील्ड पर ध्यान दें}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {# वीडियो जोड़ें} other {# वीडियो जोड़ें}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5125
+#: packages/admin/src/components/ContentEditor.tsx:5126
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {कम से कम # अक्षर} other {कम से कम # अक्षर}}"
 
@@ -773,7 +773,7 @@ msgstr "{label} - कोई अनुवाद नहीं"
 msgid "{label} — view translation"
 msgstr "{label} - अनुवाद देखें"
 
-#: packages/admin/src/components/BlocksField.tsx:1755
+#: packages/admin/src/components/BlocksField.tsx:1758
 msgid "{label} · version {versionNumber}"
 msgstr "{label} · वर्शन {versionNumber}"
 
@@ -783,7 +783,7 @@ msgid "{label} {position}"
 msgstr "{label} {position}"
 
 #: packages/admin/src/components/BlockListField.tsx:1037
-#: packages/admin/src/components/BlocksField.tsx:1706
+#: packages/admin/src/components/BlocksField.tsx:1709
 msgid "{label} actions"
 msgstr "{label} एक्शन"
 
@@ -819,7 +819,7 @@ msgstr "{label} के विकल्प"
 msgid "{label}, {restored}"
 msgstr "{label}, {restored}"
 
-#: packages/admin/src/components/BlocksField.tsx:2390
+#: packages/admin/src/components/BlocksField.tsx:2393
 msgid "{label}: {value}"
 msgstr "{label}: {value}"
 
@@ -827,7 +827,7 @@ msgstr "{label}: {value}"
 msgid "{lateness} late"
 msgstr "{lateness} देर से"
 
-#: packages/admin/src/components/BlocksField.tsx:1334
+#: packages/admin/src/components/BlocksField.tsx:1337
 msgid "{list} +{more}"
 msgstr "{list} +{more}"
 
@@ -859,7 +859,7 @@ msgstr "{maximum, plural, one {ज़्यादा से ज़्याद�
 msgid "{maximum, plural, one {Use at most # character} other {Use at most # characters}}"
 msgstr "{maximum, plural, one {ज़्यादा से ज़्यादा # अक्षर इस्तेमाल करें} other {ज़्यादा से ज़्यादा # अक्षर इस्तेमाल करें}}"
 
-#: packages/admin/src/components/BlocksField.tsx:517
+#: packages/admin/src/components/BlocksField.tsx:520
 msgid "{maxItems, plural, one {This field holds up to # block.} other {This field holds up to # blocks.}}"
 msgstr "{maxItems, plural, one {इस फ़ील्ड में ज़्यादा से ज़्यादा # ब्लॉक हो सकता है।} other {इस फ़ील्ड में ज़्यादा से ज़्यादा # ब्लॉक हो सकते हैं।}}"
 
@@ -884,12 +884,12 @@ msgid "{more, plural, one {Show # more person} other {Show # more people}}"
 msgstr "{more, plural, one {# और व्यक्ति दिखाएँ} other {# और लोग दिखाएँ}}"
 
 #: packages/admin/src/components/BlockListField.tsx:677
-#: packages/admin/src/components/BlocksField.tsx:1141
+#: packages/admin/src/components/BlocksField.tsx:1144
 msgid "{moved} is already first"
 msgstr "{moved} पहले से ही सबसे ऊपर है"
 
 #: packages/admin/src/components/BlockListField.tsx:677
-#: packages/admin/src/components/BlocksField.tsx:1142
+#: packages/admin/src/components/BlocksField.tsx:1145
 msgid "{moved} is already last"
 msgstr "{moved} पहले से ही सबसे नीचे है"
 
@@ -1130,11 +1130,11 @@ msgstr "{title} अब लाइव है।"
 msgid "{title} now goes live {when}."
 msgstr "{title} अब {when} लाइव होगा।"
 
-#: packages/admin/src/components/BlocksField.tsx:1035
+#: packages/admin/src/components/BlocksField.tsx:1038
 msgid "{toFix, plural, one {# to fix. Go to the problem} other {# to fix. Go to the next problem}}"
 msgstr "{toFix, plural, one {# ठीक करना है। समस्या पर जाएँ} other {# ठीक करने हैं। अगली समस्या पर जाएँ}}"
 
-#: packages/admin/src/components/BlocksField.tsx:1041
+#: packages/admin/src/components/BlocksField.tsx:1044
 msgid "{toFix, plural, one {# to fix} other {# to fix}}"
 msgstr "{toFix, plural, one {# ठीक करना है} other {# ठीक करने हैं}}"
 
@@ -1222,7 +1222,7 @@ msgstr "<0>{name}</0> इस एंट्री को संपादित क
 msgid "<0>{name}</0> now holds this entry, so your changes are no longer being saved. Take it back to carry on."
 msgstr "इस एंट्री का संपादन अब <0>{name}</0> के नियंत्रण में है, इसलिए आपके बदलाव अब सहेजे नहीं जा रहे हैं। जारी रखने के लिए संपादन का नियंत्रण वापस लें।"
 
-#: packages/admin/src/components/BlocksField.tsx:1515
+#: packages/admin/src/components/BlocksField.tsx:1518
 #: packages/admin/src/components/editor/DragHandleWrapper.tsx:242
 msgid "<0>Alt-click</0> to add above"
 msgstr "ऊपर जोड़ने के लिए <0>Alt-क्लिक</0> करें"
@@ -1231,12 +1231,12 @@ msgstr "ऊपर जोड़ने के लिए <0>Alt-क्लिक</0>
 msgid "<0>Click</0> to add below"
 msgstr "नीचे जोड़ने के लिए <0>क्लिक</0> करें"
 
-#: packages/admin/src/components/BlocksField.tsx:1561
+#: packages/admin/src/components/BlocksField.tsx:1564
 #: packages/admin/src/components/editor/DragHandleWrapper.tsx:284
 msgid "<0>Click</0> to open menu"
 msgstr "मेनू खोलने के लिए <0>क्लिक</0> करें"
 
-#: packages/admin/src/components/BlocksField.tsx:1557
+#: packages/admin/src/components/BlocksField.tsx:1560
 #: packages/admin/src/components/editor/DragHandleWrapper.tsx:280
 msgid "<0>Drag</0> to move"
 msgstr "ले जाने के लिए <0>खींचें</0>"
@@ -1427,13 +1427,13 @@ msgstr "इन भूमिका नामों से स्लग नही�
 #: packages/admin/src/components/BylineFieldEditor.tsx:128
 #: packages/admin/src/components/BylineFieldEditor.tsx:372
 #: packages/admin/src/components/ContentTypeEditor.tsx:238
-#: packages/admin/src/components/FieldEditor.tsx:440
-#: packages/admin/src/components/FieldEditor.tsx:1180
+#: packages/admin/src/components/FieldEditor.tsx:441
+#: packages/admin/src/components/FieldEditor.tsx:1182
 msgid "A slug cannot be generated from this label. Type one manually using lowercase letters, numbers, and underscores."
 msgstr "इस लेबल से स्लग नहीं बनाया जा सकता। छोटे अक्षरों, संख्याओं और अंडरस्कोर का उपयोग करके मैन्युअल रूप से टाइप करें।"
 
-#: packages/admin/src/components/FieldEditor.tsx:484
-#: packages/admin/src/components/FieldEditor.tsx:1685
+#: packages/admin/src/components/FieldEditor.tsx:485
+#: packages/admin/src/components/FieldEditor.tsx:1687
 msgid "A slug cannot be generated from this label. Type one manually."
 msgstr "इस लेबल से स्लग नहीं बनाया जा सकता। मैन्युअल रूप से टाइप करें।"
 
@@ -1579,7 +1579,7 @@ msgstr "सक्रिय"
 #. placeholder {0}: blockType.currentVersion
 #. placeholder {0}: version.version
 #: packages/admin/src/components/BlockTypeList.tsx:81
-#: packages/admin/src/components/FieldEditor.tsx:1538
+#: packages/admin/src/components/FieldEditor.tsx:1540
 msgid "Active v{0}"
 msgstr "एक्टिव v{0}"
 
@@ -1612,7 +1612,7 @@ msgstr "1 पोस्ट में {singularLower} जोड़ें"
 msgid "Add {singularLower} to posts"
 msgstr "पोस्ट में {singularLower} जोड़ें"
 
-#: packages/admin/src/components/BlocksField.tsx:2329
+#: packages/admin/src/components/BlocksField.tsx:2332
 msgid "Add a caption"
 msgstr "कैप्शन जोड़ें"
 
@@ -1637,35 +1637,35 @@ msgstr "अपने कंटेंट पर श्रेय देने क�
 msgid "Add another byline"
 msgstr "एक और बायलाइन जोड़ें"
 
-#: packages/admin/src/components/BlocksField.tsx:1163
+#: packages/admin/src/components/BlocksField.tsx:1166
 msgid "Add at least {minItems} blocks."
 msgstr "कम से कम {minItems} ब्लॉक जोड़ें।"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:138
-#: packages/admin/src/components/FieldEditor.tsx:388
+#: packages/admin/src/components/FieldEditor.tsx:389
 msgid "Add at least one option."
 msgstr "कम से कम एक विकल्प जोड़ें।"
 
-#: packages/admin/src/components/FieldEditor.tsx:475
-#: packages/admin/src/components/FieldEditor.tsx:1623
+#: packages/admin/src/components/FieldEditor.tsx:476
+#: packages/admin/src/components/FieldEditor.tsx:1625
 msgid "Add at least one sub-field to define the repeater structure."
 msgstr "पुनरावर्तक संरचना को परिभाषित करने के लिए कम से कम एक उप-फ़ील्ड जोड़ें।"
 
-#: packages/admin/src/components/BlocksField.tsx:998
+#: packages/admin/src/components/BlocksField.tsx:1001
 #: packages/admin/src/components/BlockTypePicker.tsx:80
 msgid "Add block"
 msgstr "ब्लॉक जोड़ें"
 
-#: packages/admin/src/components/BlocksField.tsx:1736
+#: packages/admin/src/components/BlocksField.tsx:1739
 msgid "Add block above"
 msgstr "ऊपर ब्लॉक जोड़ें"
 
-#: packages/admin/src/components/BlocksField.tsx:1513
-#: packages/admin/src/components/BlocksField.tsx:1737
+#: packages/admin/src/components/BlocksField.tsx:1516
+#: packages/admin/src/components/BlocksField.tsx:1740
 msgid "Add block below"
 msgstr "नीचे ब्लॉक जोड़ें"
 
-#: packages/admin/src/components/BlocksField.tsx:1532
+#: packages/admin/src/components/BlocksField.tsx:1535
 msgid "Add block below {label}"
 msgstr "{label} के नीचे ब्लॉक जोड़ें"
 
@@ -1699,7 +1699,7 @@ msgstr "कंटेंट जोड़ें"
 msgid "Add Custom Link"
 msgstr "कस्टम लिंक जोड़ें"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:618
+#: packages/admin/src/components/ImageFieldRenderer.tsx:619
 msgid "Add dark mode variant"
 msgstr "डार्क मोड वेरिएंट जोड़ें"
 
@@ -1709,8 +1709,8 @@ msgid "Add Domain"
 msgstr "डोमेन जोड़ें"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:808
-#: packages/admin/src/components/FieldEditor.tsx:1010
-#: packages/admin/src/components/FieldEditor.tsx:1832
+#: packages/admin/src/components/FieldEditor.tsx:1012
+#: packages/admin/src/components/FieldEditor.tsx:1852
 msgid "Add Field"
 msgstr "क्षेत्र जोड़ें"
 
@@ -1730,7 +1730,7 @@ msgstr "अपने कंटेंट की संरचना को पर�
 msgid "Add First Field"
 msgstr "प्रथम फ़ील्ड जोड़ें"
 
-#: packages/admin/src/components/RepeaterField.tsx:188
+#: packages/admin/src/components/RepeaterField.tsx:189
 msgid "Add First Item"
 msgstr "पहला आइटम जोड़ें"
 
@@ -1747,7 +1747,7 @@ msgstr "गैलरी में छवियाँ जोड़ें"
 msgid "Add item"
 msgstr "मद जोड़ें"
 
-#: packages/admin/src/components/RepeaterField.tsx:172
+#: packages/admin/src/components/RepeaterField.tsx:173
 msgid "Add Item"
 msgstr "मद जोड़ें"
 
@@ -1799,8 +1799,8 @@ msgstr "एक या ज़्यादा लिंक बटन जोड़�
 msgid "Add Passkey"
 msgstr "पासकी जोड़ें"
 
-#: packages/admin/src/components/ContentEditor.tsx:5029
-#: packages/admin/src/components/ContentEditor.tsx:5029
+#: packages/admin/src/components/ContentEditor.tsx:5030
+#: packages/admin/src/components/ContentEditor.tsx:5030
 msgid "Add reference"
 msgstr "संदर्भ जोड़ें"
 
@@ -1830,7 +1830,7 @@ msgstr "चयनित जोड़ें"
 msgid "Add SEO metadata fields (title, description, image) and include in sitemap"
 msgstr "SEO मेटाडेटा फ़ील्ड (शीर्षक, विवरण, छवि) जोड़ें और साइटमैप में शामिल करें"
 
-#: packages/admin/src/components/FieldEditor.tsx:1610
+#: packages/admin/src/components/FieldEditor.tsx:1612
 msgid "Add Sub-Field"
 msgstr "उप-फ़ील्ड जोड़ें"
 
@@ -1968,12 +1968,12 @@ msgstr "व्यवस्थापक नेविगेशन"
 msgid "Administrator"
 msgstr "प्रशासक"
 
-#: packages/admin/src/components/BlocksField.tsx:2451
+#: packages/admin/src/components/BlocksField.tsx:2454
 #: packages/admin/src/components/PortableTextEditor.tsx:510
 msgid "Advanced"
 msgstr "उन्नत"
 
-#: packages/admin/src/components/BlocksField.tsx:2434
+#: packages/admin/src/components/BlocksField.tsx:2437
 msgid "Advanced: {blockLabel}"
 msgstr "एडवांस्ड: {blockLabel}"
 
@@ -2096,7 +2096,7 @@ msgstr "सभी अपलोड पूरे हुए"
 msgid "Allow MCP tokens with plugin-tool scope to invoke these routes."
 msgstr "इन मार्गों को लागू करने के लिए प्लगइन-टूल स्कोप वाले एमसीपी टोकन की अनुमति दें।"
 
-#: packages/admin/src/components/FieldEditor.tsx:1414
+#: packages/admin/src/components/FieldEditor.tsx:1416
 msgid "Allow multiple references"
 msgstr "एक से अधिक संदर्भ की अनुमति दें"
 
@@ -2109,8 +2109,8 @@ msgstr "विशिष्ट डोमेन के उपयोगकर्त
 msgid "Allow visitors to leave comments on this collection's content"
 msgstr "विज़िटर्स को इस कलेक्शन के कंटेंट पर कमेंट छोड़ने की अनुमति दें"
 
-#: packages/admin/src/components/FieldEditor.tsx:1441
-#: packages/admin/src/components/FieldEditor.tsx:1458
+#: packages/admin/src/components/FieldEditor.tsx:1443
+#: packages/admin/src/components/FieldEditor.tsx:1460
 msgid "Allowed block types"
 msgstr "अनुमत ब्लॉक प्रकार"
 
@@ -2281,7 +2281,7 @@ msgid "Another editor"
 msgstr "कोई अन्य संपादक"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:151
-#: packages/admin/src/components/FieldEditor.tsx:520
+#: packages/admin/src/components/FieldEditor.tsx:521
 msgid "Another field already uses this slug. Enter a different one."
 msgstr "यह स्लग किसी और फ़ील्ड में पहले से इस्तेमाल हो रहा है। कोई दूसरा स्लग दर्ज करें।"
 
@@ -2309,7 +2309,7 @@ msgstr "यह स्लग किसी और रिलेशन में प
 msgid "Another section already uses this slug. Enter a different one."
 msgstr "यह स्लग किसी और सेक्शन में पहले से इस्तेमाल हो रहा है। कोई दूसरा स्लग दर्ज करें।"
 
-#: packages/admin/src/components/FieldEditor.tsx:490
+#: packages/admin/src/components/FieldEditor.tsx:491
 msgid "Another sub-field already uses this slug. Enter a different one."
 msgstr "यह स्लग किसी और सब-फ़ील्ड में पहले से इस्तेमाल हो रहा है। कोई दूसरा स्लग दर्ज करें।"
 
@@ -2416,7 +2416,7 @@ msgstr "अनुमत"
 msgid "Approving…"
 msgstr "स्वीकृत किया जा रहा है…"
 
-#: packages/admin/src/components/FieldEditor.tsx:730
+#: packages/admin/src/components/FieldEditor.tsx:731
 msgid "Arbitrary JSON data"
 msgstr "मनमाना JSON डेटा"
 
@@ -2477,11 +2477,11 @@ msgstr "MCP के माध्यम से जुड़े असिस्ट�
 msgid "Astro"
 msgstr "खगोल"
 
-#: packages/admin/src/components/ContentEditor.tsx:5148
+#: packages/admin/src/components/ContentEditor.tsx:5149
 msgid "At least {min}"
 msgstr "कम से कम {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5145
+#: packages/admin/src/components/ContentEditor.tsx:5146
 msgid "At most {max}"
 msgstr "अधिकतम {max}"
 
@@ -2655,7 +2655,7 @@ msgstr "वापस"
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
 #: packages/admin/src/components/BulkTagDialog.tsx:501
-#: packages/admin/src/components/FieldEditor.tsx:1820
+#: packages/admin/src/components/FieldEditor.tsx:1840
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
 #: packages/admin/src/components/WordPressImport.tsx:1586
 #: packages/admin/src/components/WordPressImport.tsx:2638
@@ -2748,7 +2748,7 @@ msgstr "भेजने से पहले:"
 msgid "Before you continue:"
 msgstr "जारी रखने से पहले:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5142
+#: packages/admin/src/components/ContentEditor.tsx:5143
 msgid "Between {min} and {max}"
 msgstr "{min} और {max} के बीच"
 
@@ -2788,7 +2788,7 @@ msgstr "ब्लॉक प्रकार के संस्करण"
 msgid "Block types"
 msgstr "ब्लॉक प्रकार"
 
-#: packages/admin/src/components/FieldEditor.tsx:1448
+#: packages/admin/src/components/FieldEditor.tsx:1450
 msgid "Block types could not be loaded."
 msgstr "ब्लॉक प्रकार लोड नहीं किए जा सके।"
 
@@ -2796,7 +2796,7 @@ msgstr "ब्लॉक प्रकार लोड नहीं किए ज�
 msgid "Blockers"
 msgstr "बाधाएँ"
 
-#: packages/admin/src/components/FieldEditor.tsx:753
+#: packages/admin/src/components/FieldEditor.tsx:754
 msgid "Blocks"
 msgstr "ब्लॉक"
 
@@ -2806,8 +2806,8 @@ msgid "Bold"
 msgstr "बोल्ड"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:58
-#: packages/admin/src/components/FieldEditor.tsx:681
-#: packages/admin/src/components/FieldEditor.tsx:1704
+#: packages/admin/src/components/FieldEditor.tsx:682
+#: packages/admin/src/components/FieldEditor.tsx:1706
 msgid "Boolean"
 msgstr "बूलियन"
 
@@ -2997,7 +2997,7 @@ msgstr "EmDash तक नहीं पहुँचा जा सका"
 #: packages/admin/src/components/editorial/MarginComments.tsx:648
 #: packages/admin/src/components/editorial/MarginComments.tsx:1087
 #: packages/admin/src/components/editorial/MarginComments.tsx:1088
-#: packages/admin/src/components/FieldEditor.tsx:1825
+#: packages/admin/src/components/FieldEditor.tsx:1845
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
 #: packages/admin/src/components/MediaPickerModal.tsx:1654
@@ -3126,7 +3126,7 @@ msgstr "सेल मर्ज किए गए"
 msgid "Center"
 msgstr "केंद्र"
 
-#: packages/admin/src/components/FieldEditor.tsx:1068
+#: packages/admin/src/components/FieldEditor.tsx:1070
 msgid "Change"
 msgstr "परिवर्तन"
 
@@ -3172,7 +3172,7 @@ msgstr "प्रकाशित करने की तारीख बदल�
 msgid "Change schedule"
 msgstr "शेड्यूल बदलें"
 
-#: packages/admin/src/components/FieldEditor.tsx:1014
+#: packages/admin/src/components/FieldEditor.tsx:1016
 msgid "Change the field's label and what it accepts."
 msgstr "फ़ील्ड का लेबल और वह क्या स्वीकार करता है, बदलें।"
 
@@ -3371,7 +3371,7 @@ msgstr "जाँचा जा रहा है…"
 msgid "Choose {label}"
 msgstr "{label} चुनें"
 
-#: packages/admin/src/components/FieldEditor.tsx:427
+#: packages/admin/src/components/FieldEditor.tsx:428
 msgid "Choose a collection."
 msgstr "कोई कलेक्शन चुनें।"
 
@@ -3406,7 +3406,7 @@ msgstr "कोई नॉन-एम्प्टी {0} छवि चुनें�
 msgid "Choose a recognized timezone for reliable date display."
 msgstr "तारीख़ दिखाने के लिए एक मान्यता प्राप्त टाइमज़ोन चुनें"
 
-#: packages/admin/src/components/FieldEditor.tsx:426
+#: packages/admin/src/components/FieldEditor.tsx:427
 msgid "Choose a relationship."
 msgstr "कोई रिलेशनशिप चुनें।"
 
@@ -3434,7 +3434,7 @@ msgstr "लाइब्रेरी से कोई छवि चुनें �
 msgid "Choose another option"
 msgstr "कोई अन्य विकल्प चुनें"
 
-#: packages/admin/src/components/FieldEditor.tsx:503
+#: packages/admin/src/components/FieldEditor.tsx:504
 msgid "Choose at least one block type."
 msgstr "कम से कम एक ब्लॉक टाइप चुनें।"
 
@@ -3476,7 +3476,7 @@ msgstr "इसका अपलोड पूरा करने के लिए 
 msgid "Choose Touch ID or another available credential manager, then confirm with your fingerprint or Mac password."
 msgstr "Touch ID या कोई अन्य उपलब्ध क्रेडेंशियल मैनेजर चुनें, फिर अपने फ़िंगरप्रिंट या Mac पासवर्ड से पुष्टि करें।"
 
-#: packages/admin/src/components/FieldEditor.tsx:1016
+#: packages/admin/src/components/FieldEditor.tsx:1018
 msgid "Choose what kind of content the field holds."
 msgstr "चुनें कि फ़ील्ड में किस तरह का कंटेंट होगा।"
 
@@ -3658,7 +3658,7 @@ msgstr "कोड ब्लॉक"
 msgid "Code block actions"
 msgstr "कोड ब्लॉक क्रियाएँ"
 
-#: packages/admin/src/components/BlocksField.tsx:1074
+#: packages/admin/src/components/BlocksField.tsx:1077
 msgid "Collapse all"
 msgstr "सभी को समेटें"
 
@@ -3892,7 +3892,7 @@ msgstr "पूर्ण साइनअप"
 msgid "Component"
 msgstr "अवयव"
 
-#: packages/admin/src/components/FieldEditor.tsx:1010
+#: packages/admin/src/components/FieldEditor.tsx:1012
 msgid "Configure Field"
 msgstr "फ़ील्ड कॉन्फ़िगर करें"
 
@@ -4289,7 +4289,7 @@ msgstr "वर्डप्रेस का पता नहीं लगाय�
 msgid "Couldn’t join. Try again."
 msgstr "शामिल नहीं हो सके। फिर से कोशिश करें।"
 
-#: packages/admin/src/components/ContentEditor.tsx:5006
+#: packages/admin/src/components/ContentEditor.tsx:5007
 msgid "Couldn't load all references."
 msgstr "सभी संदर्भ लोड नहीं किए जा सके।"
 
@@ -4433,7 +4433,7 @@ msgstr "{0} अनुवाद बनाएं"
 msgid "Create {singularLower}"
 msgstr "{singularLower} बनाएं"
 
-#: packages/admin/src/components/FieldEditor.tsx:1452
+#: packages/admin/src/components/FieldEditor.tsx:1454
 msgid "Create a block type before adding a blocks field."
 msgstr "ब्लॉक फ़ील्ड जोड़ने से पहले कोई ब्लॉक प्रकार बनाएं।"
 
@@ -4527,7 +4527,7 @@ msgstr "इस पथ के लिए रीडायरेक्ट बना�
 msgid "Create redirect rules to manage URL changes."
 msgstr "URL परिवर्तनों को प्रबंधित करने के लिए रीडायरेक्ट नियम बनाएं।"
 
-#: packages/admin/src/components/FieldEditor.tsx:1091
+#: packages/admin/src/components/FieldEditor.tsx:1093
 msgid "Create relation"
 msgstr "रिलेशन बनाएं"
 
@@ -4746,9 +4746,11 @@ msgstr "साइडबार कस्टमाइज़ करें"
 msgid "Daily automatic backups"
 msgstr "दैनिक स्वचालित बैकअप"
 
-#: packages/admin/src/components/FieldEditor.tsx:1798
-#: packages/admin/src/components/FieldEditor.tsx:1801
-#: packages/admin/src/components/ImageFieldRenderer.tsx:562
+#: packages/admin/src/components/FieldEditor.tsx:1751
+#: packages/admin/src/components/FieldEditor.tsx:1754
+#: packages/admin/src/components/FieldEditor.tsx:1818
+#: packages/admin/src/components/FieldEditor.tsx:1821
+#: packages/admin/src/components/ImageFieldRenderer.tsx:563
 msgid "Dark mode variant"
 msgstr "डार्क मोड वेरिएंट"
 
@@ -4772,12 +4774,12 @@ msgstr "डेटाबेस में मैनेज की जाने व�
 msgid "Date"
 msgstr "तारीख"
 
-#: packages/admin/src/components/FieldEditor.tsx:687
-#: packages/admin/src/components/FieldEditor.tsx:1705
+#: packages/admin/src/components/FieldEditor.tsx:688
+#: packages/admin/src/components/FieldEditor.tsx:1707
 msgid "Date & Time"
 msgstr "दिनांक समय"
 
-#: packages/admin/src/components/FieldEditor.tsx:688
+#: packages/admin/src/components/FieldEditor.tsx:689
 msgid "Date and time picker"
 msgstr "दिनांक और समय चयनकर्ता"
 
@@ -4797,7 +4799,7 @@ msgstr "तारिख का प्रारूप"
 msgid "Date range"
 msgstr "तारीख सीमा"
 
-#: packages/admin/src/components/FieldEditor.tsx:670
+#: packages/admin/src/components/FieldEditor.tsx:671
 msgid "Decimal number"
 msgstr "दशमलव संख्या"
 
@@ -4852,7 +4854,7 @@ msgstr "अपने कंटेंट की संरचना परिभ�
 msgid "Defined in code"
 msgstr "कोड में परिभाषित"
 
-#: packages/admin/src/components/BlocksField.tsx:1193
+#: packages/admin/src/components/BlocksField.tsx:1196
 #: packages/admin/src/components/BylineFormDialog.tsx:549
 #: packages/admin/src/components/comments/CommentInbox.tsx:337
 #: packages/admin/src/components/comments/CommentInbox.tsx:463
@@ -4935,7 +4937,7 @@ msgstr "{0} विजेट क्षेत्र हटाएँ"
 msgid "Delete {0}?"
 msgstr "{0} हटाएं?"
 
-#: packages/admin/src/components/BlocksField.tsx:1191
+#: packages/admin/src/components/BlocksField.tsx:1194
 msgid "Delete {confirmName}?"
 msgstr "{confirmName} हटाएँ?"
 
@@ -5094,8 +5096,8 @@ msgstr "विजेट हटाएँ?"
 msgid "Deleted"
 msgstr "हटाए गए"
 
-#: packages/admin/src/components/BlocksField.tsx:914
-#: packages/admin/src/components/BlocksField.tsx:940
+#: packages/admin/src/components/BlocksField.tsx:917
+#: packages/admin/src/components/BlocksField.tsx:943
 msgid "Deleted {name}"
 msgstr "{name} हटाया गया"
 
@@ -5119,7 +5121,7 @@ msgstr "\"{0}\" को हटाने से इसका हर टर्म �
 msgid "Deleting \"{0}\" will also remove {1, plural, one {# stored value} other {# stored values}} across all bylines. This cannot be undone."
 msgstr "\"{0}\" को हटाने से सभी बायलाइन में {1, plural, one {# संग्रहीत वैल्यू भी हट जाएगी} other {# संग्रहीत वैल्यूज भी हट जाएँगी}}। इसे वापस नहीं किया जा सकता।"
 
-#: packages/admin/src/components/BlocksField.tsx:1194
+#: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
 #: packages/admin/src/components/ContentList.tsx:1862
@@ -5655,7 +5657,7 @@ msgstr "डुप्लिकेट रीडायरेक्ट्स छो�
 msgid "Duplicated {copied}"
 msgstr "{copied} डुप्लिकेट किया गया"
 
-#: packages/admin/src/components/BlocksField.tsx:856
+#: packages/admin/src/components/BlocksField.tsx:859
 msgid "Duplicated {name}"
 msgstr "{name} डुप्लिकेट किया गया"
 
@@ -5752,7 +5754,7 @@ msgstr "{label} संपादित करें"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:461
 #: packages/admin/src/components/ImageFieldRenderer.tsx:462
 #: packages/admin/src/components/ImageFieldRenderer.tsx:525
-#: packages/admin/src/components/ImageFieldRenderer.tsx:593
+#: packages/admin/src/components/ImageFieldRenderer.tsx:594
 #: packages/admin/src/components/MediaPickerModal.tsx:1650
 msgid "Edit asset"
 msgstr "एसेट संपादित करें"
@@ -5785,7 +5787,7 @@ msgstr "कंटेंट एडिट करें"
 msgid "Edit content type"
 msgstr "कंटेंट टाइप एडिट करें"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:591
+#: packages/admin/src/components/ImageFieldRenderer.tsx:592
 msgid "Edit dark mode asset"
 msgstr "डार्क मोड एसेट संपादित करें"
 
@@ -5793,7 +5795,7 @@ msgstr "डार्क मोड एसेट संपादित करे�
 msgid "Edit Domain"
 msgstr "डोमेन संपादित करें"
 
-#: packages/admin/src/components/FieldEditor.tsx:1010
+#: packages/admin/src/components/FieldEditor.tsx:1012
 msgid "Edit Field"
 msgstr "फ़ील्ड संपादित करें"
 
@@ -5969,7 +5971,8 @@ msgstr "एडिटर साइडबार रीसेट किया ग�
 msgid "Editor sidebar sections"
 msgstr "एडिटर साइडबार अनुभाग"
 
-#: packages/admin/src/components/FieldEditor.tsx:1796
+#: packages/admin/src/components/FieldEditor.tsx:1749
+#: packages/admin/src/components/FieldEditor.tsx:1816
 msgid "Editors can select a second image that the site shows in dark mode."
 msgstr "संपादक एक दूसरी छवि चुन सकते हैं, जिसे साइट डार्क मोड में दिखाती है।"
 
@@ -6227,7 +6230,7 @@ msgid "Enter a full URL, such as https://example.com."
 msgstr "पूरा URL दर्ज करें, जैसे https://example.com।"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:119
-#: packages/admin/src/components/FieldEditor.tsx:342
+#: packages/admin/src/components/FieldEditor.tsx:343
 #: packages/admin/src/components/MenuEditor.tsx:136
 #: packages/admin/src/components/MenuEditor.tsx:254
 #: packages/admin/src/components/MenuList.tsx:40
@@ -6236,7 +6239,7 @@ msgstr "पूरा URL दर्ज करें, जैसे https://example
 msgid "Enter a label."
 msgstr "लेबल दर्ज करें।"
 
-#: packages/admin/src/components/FieldEditor.tsx:345
+#: packages/admin/src/components/FieldEditor.tsx:346
 msgid "Enter a maximum that is at least the minimum."
 msgstr "ऐसी अधिकतम संख्या दर्ज करें जो न्यूनतम से कम न हो।"
 
@@ -6261,11 +6264,11 @@ msgstr "{max} या उससे कम संख्या दर्ज कर�
 msgid "Enter a number of {min} or more."
 msgstr "{min} या उससे ज़्यादा संख्या दर्ज करें।"
 
-#: packages/admin/src/components/FieldEditor.tsx:346
+#: packages/admin/src/components/FieldEditor.tsx:347
 msgid "Enter a number of 100 or less."
 msgstr "100 या उससे कम संख्या दर्ज करें।"
 
-#: packages/admin/src/components/FieldEditor.tsx:344
+#: packages/admin/src/components/FieldEditor.tsx:345
 msgid "Enter a number."
 msgstr "कोई संख्या दर्ज करें।"
 
@@ -6280,7 +6283,7 @@ msgstr "सेव करने के लिए ऐसा टाइमज़ो�
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:127
 #: packages/admin/src/components/BylineFormDialog.tsx:317
-#: packages/admin/src/components/FieldEditor.tsx:341
+#: packages/admin/src/components/FieldEditor.tsx:342
 #: packages/admin/src/components/RelationForm.tsx:173
 #: packages/admin/src/components/Sections.tsx:98
 #: packages/admin/src/components/TaxonomyManager.tsx:106
@@ -6311,7 +6314,7 @@ msgstr "URL दर्ज करें।"
 msgid "Enter a valid email address, such as name@example.com."
 msgstr "मान्य ईमेल पता दर्ज करें, जैसे name@example.com।"
 
-#: packages/admin/src/components/FieldEditor.tsx:454
+#: packages/admin/src/components/FieldEditor.tsx:455
 msgid "Enter a valid regular expression."
 msgstr "मान्य रेगुलर एक्सप्रेशन दर्ज करें।"
 
@@ -6320,7 +6323,7 @@ msgid "Enter a valid time"
 msgstr "सही समय दर्ज करें"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5196
+#: packages/admin/src/components/ContentEditor.tsx:5197
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "एक मान्य URL दर्ज करें (उदा. https://example.com)"
 
@@ -6328,11 +6331,11 @@ msgstr "एक मान्य URL दर्ज करें (उदा. https:/
 msgid "Enter a whole number"
 msgstr "पूर्ण संख्या दर्ज करें"
 
-#: packages/admin/src/components/FieldEditor.tsx:343
+#: packages/admin/src/components/FieldEditor.tsx:344
 msgid "Enter a whole number of 0 or more."
 msgstr "0 या उससे ज़्यादा की पूर्ण संख्या दर्ज करें।"
 
-#: packages/admin/src/components/FieldEditor.tsx:413
+#: packages/admin/src/components/FieldEditor.tsx:414
 msgid "Enter a whole number of 1 or more."
 msgstr "1 या उससे ज़्यादा की पूर्ण संख्या दर्ज करें।"
 
@@ -6400,13 +6403,13 @@ msgstr "अपना वर्डप्रेस साइट URL दर्ज �
 msgid "Entries"
 msgstr "एंट्रीज़"
 
-#: packages/admin/src/components/FieldEditor.tsx:1128
-#: packages/admin/src/components/FieldEditor.tsx:1381
+#: packages/admin/src/components/FieldEditor.tsx:1130
+#: packages/admin/src/components/FieldEditor.tsx:1383
 msgid "Entries that link to this one"
 msgstr "इस एंट्री से लिंक करने वाली एंट्रीज़"
 
-#: packages/admin/src/components/FieldEditor.tsx:1127
-#: packages/admin/src/components/FieldEditor.tsx:1380
+#: packages/admin/src/components/FieldEditor.tsx:1129
+#: packages/admin/src/components/FieldEditor.tsx:1382
 msgid "Entries this one links to"
 msgstr "वे एंट्रीज़ जिनसे यह एंट्री लिंक करती है"
 
@@ -6503,7 +6506,7 @@ msgstr "मौजूदा कंटेंट इंडेक्स हो ग�
 msgid "Exists"
 msgstr "मौजूद है"
 
-#: packages/admin/src/components/BlocksField.tsx:1074
+#: packages/admin/src/components/BlocksField.tsx:1077
 msgid "Expand all"
 msgstr "सभी को फैलाएँ"
 
@@ -7759,15 +7762,15 @@ msgstr "फ़ील्ड बनाया गया"
 msgid "Field deleted"
 msgstr "फ़ील्ड हटा दी गई"
 
-#: packages/admin/src/components/FieldEditor.tsx:1650
+#: packages/admin/src/components/FieldEditor.tsx:1652
 msgid "Field label"
 msgstr "फील्ड लेबल"
 
-#: packages/admin/src/components/FieldEditor.tsx:1156
+#: packages/admin/src/components/FieldEditor.tsx:1158
 msgid "Field Label"
 msgstr "फील्ड लेबल"
 
-#: packages/admin/src/components/FieldEditor.tsx:1165
+#: packages/admin/src/components/FieldEditor.tsx:1167
 msgid "Field slugs cannot be changed after creation"
 msgstr "फ़ील्ड स्लग को निर्माण के बाद बदला नहीं जा सकता"
 
@@ -7779,7 +7782,7 @@ msgstr "निर्माण के बाद फ़ील्ड प्रक�
 msgid "Field updated"
 msgstr "फ़ील्ड अद्यतन किया गया"
 
-#: packages/admin/src/components/FieldEditor.tsx:1681
+#: packages/admin/src/components/FieldEditor.tsx:1683
 msgid "field_slug"
 msgstr "field_slug"
 
@@ -7793,7 +7796,7 @@ msgstr "खेत"
 msgid "Fields created:"
 msgstr "फ़ील्ड बनाए गए:"
 
-#: packages/admin/src/components/FieldEditor.tsx:717
+#: packages/admin/src/components/FieldEditor.tsx:718
 msgid "File"
 msgstr "फ़ाइल"
 
@@ -7802,7 +7805,7 @@ msgstr "फ़ाइल"
 msgid "File {0}"
 msgstr "फ़ाइल {0}"
 
-#: packages/admin/src/components/FieldEditor.tsx:718
+#: packages/admin/src/components/FieldEditor.tsx:719
 msgid "File from media library"
 msgstr "मीडिया लाइब्रेरी से फ़ाइल"
 
@@ -8124,7 +8127,7 @@ msgstr "साइन इन पर जाएँ"
 msgid "Go to text"
 msgstr "टेक्स्ट पर जाएँ"
 
-#: packages/admin/src/components/BlocksField.tsx:1028
+#: packages/admin/src/components/BlocksField.tsx:1031
 msgid "Go to the next problem"
 msgstr "अगली समस्या पर जाएँ"
 
@@ -8327,7 +8330,7 @@ msgstr "हिट्स"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "जब कोई एंट्री संपादित कर रहा हो तो उसे लॉक रखें और अन्य लेखकों को रोकें"
 
-#: packages/admin/src/components/ContentEditor.tsx:4580
+#: packages/admin/src/components/ContentEditor.tsx:4581
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "इसमें एक एंट्री ID रहती है। इसके बजाय एंट्रीज़ चुनने के लिए कंटेंट टाइप के अंतर्गत एक लक्ष्य कलेक्शन सेट करें।"
 
@@ -8478,8 +8481,8 @@ msgid "visualEditing.image"
 msgstr "इमेज"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
-#: packages/admin/src/components/FieldEditor.tsx:711
-#: packages/admin/src/components/FieldEditor.tsx:1708
+#: packages/admin/src/components/FieldEditor.tsx:712
+#: packages/admin/src/components/FieldEditor.tsx:1710
 #: packages/admin/src/components/PortableTextEditor.tsx:2539
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
@@ -8506,7 +8509,7 @@ msgstr "इमेज एक्शन"
 msgid "Image controls"
 msgstr "इमेज नियंत्रण"
 
-#: packages/admin/src/components/FieldEditor.tsx:712
+#: packages/admin/src/components/FieldEditor.tsx:713
 msgid "Image from media library"
 msgstr "मीडिया लाइब्रेरी से छवि"
 
@@ -8515,10 +8518,10 @@ msgid "Image link"
 msgstr "इमेज लिंक"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:87
-#: packages/admin/src/components/ImageFieldRenderer.tsx:638
-#: packages/admin/src/components/ImageFieldRenderer.tsx:677
-#: packages/admin/src/components/ImageFieldRenderer.tsx:884
-#: packages/admin/src/components/ImageFieldRenderer.tsx:917
+#: packages/admin/src/components/ImageFieldRenderer.tsx:640
+#: packages/admin/src/components/ImageFieldRenderer.tsx:679
+#: packages/admin/src/components/ImageFieldRenderer.tsx:886
+#: packages/admin/src/components/ImageFieldRenderer.tsx:919
 #: packages/admin/src/components/SeoImageField.tsx:146
 msgid "Image not found"
 msgstr "छवि नहीं मिली"
@@ -8718,7 +8721,7 @@ msgstr "ट्रैश में"
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "Windows सेटिंग्स में Accounts खोलें, फिर Sign-in options पर जाएँ और एक PIN सेट करें। फ़िंगरप्रिंट और फेस रिकग्निशन वैकल्पिक हैं।"
 
-#: packages/admin/src/components/BlocksField.tsx:1362
+#: packages/admin/src/components/BlocksField.tsx:1365
 msgid "Inactive version"
 msgstr "निष्क्रिय संस्करण"
 
@@ -8743,7 +8746,7 @@ msgstr "कॉलम की चौड़ाई बढ़ाएँ"
 msgid "Index existing content and keep Used in results up to date."
 msgstr "मौजूदा कंटेंट को इंडेक्स करें और उपयोग स्थान के परिणामों को अपडेट रखें।"
 
-#: packages/admin/src/components/FieldEditor.tsx:1215
+#: packages/admin/src/components/FieldEditor.tsx:1217
 #: packages/admin/src/components/RegistryPluginDetail.tsx:594
 msgid "Indexed"
 msgstr "इंडेक्स किए गए"
@@ -8902,8 +8905,8 @@ msgstr "स्थापित:"
 msgid "Installing..."
 msgstr "स्थापित किया जा रहा है..."
 
-#: packages/admin/src/components/FieldEditor.tsx:675
-#: packages/admin/src/components/FieldEditor.tsx:1703
+#: packages/admin/src/components/FieldEditor.tsx:676
+#: packages/admin/src/components/FieldEditor.tsx:1705
 msgid "Integer"
 msgstr "पूर्णांक"
 
@@ -8915,7 +8918,7 @@ msgstr "अमान्य हैंडल"
 msgid "Invalid invite link"
 msgstr "अमान्य आमंत्रण लिंक"
 
-#: packages/admin/src/components/ContentEditor.tsx:5289
+#: packages/admin/src/components/ContentEditor.tsx:5290
 msgid "Invalid JSON"
 msgstr "अमान्य JSON"
 
@@ -9001,7 +9004,7 @@ msgstr "तिरछा"
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/BlockListField.tsx:401
 #: packages/admin/src/components/PortableTextEditor.tsx:1824
-#: packages/admin/src/components/RepeaterField.tsx:268
+#: packages/admin/src/components/RepeaterField.tsx:269
 msgid "Item {0}"
 msgstr "आइटम {0}"
 
@@ -9074,7 +9077,7 @@ msgid "JS"
 msgstr "JS"
 
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:41
-#: packages/admin/src/components/FieldEditor.tsx:729
+#: packages/admin/src/components/FieldEditor.tsx:730
 msgid "JSON"
 msgstr "JSON"
 
@@ -9146,8 +9149,8 @@ msgid "Kotlin"
 msgstr "Kotlin"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:341
-#: packages/admin/src/components/FieldEditor.tsx:1153
-#: packages/admin/src/components/FieldEditor.tsx:1636
+#: packages/admin/src/components/FieldEditor.tsx:1155
+#: packages/admin/src/components/FieldEditor.tsx:1638
 #: packages/admin/src/components/MenuEditor.tsx:550
 #: packages/admin/src/components/MenuEditor.tsx:553
 #: packages/admin/src/components/MenuEditor.tsx:615
@@ -9283,7 +9286,7 @@ msgstr "लाइसेंस"
 msgid "Limit"
 msgstr "आप LIMIT"
 
-#: packages/admin/src/components/BlocksField.tsx:2345
+#: packages/admin/src/components/BlocksField.tsx:2348
 #: packages/admin/src/components/PortableTextEditor.tsx:5525
 msgid "Link"
 msgstr "लिंक"
@@ -9300,7 +9303,7 @@ msgstr "लिंक विकल्प"
 msgid "Link this byline to a user or mark it as a guest profile."
 msgstr "इस बायलाइन को किसी उपयोगकर्ता से लिंक करें या इसे अतिथि प्रोफ़ाइल के रूप में चिह्नित करें।"
 
-#: packages/admin/src/components/FieldEditor.tsx:724
+#: packages/admin/src/components/FieldEditor.tsx:725
 msgid "Link to another content item"
 msgstr "किसी अन्य कंटेंट आइटम से लिंक करें"
 
@@ -9458,7 +9461,7 @@ msgid "Loading approval requests…"
 msgstr "स्वीकृति अनुरोध लोड हो रहे हैं…"
 
 #: packages/admin/src/components/BlockTypeList.tsx:51
-#: packages/admin/src/components/FieldEditor.tsx:1445
+#: packages/admin/src/components/FieldEditor.tsx:1447
 msgid "Loading block types…"
 msgstr "ब्लॉक प्रकार लोड हो रहे हैं…"
 
@@ -9533,7 +9536,7 @@ msgstr "प्लगइन लोड हो रहा है..."
 msgid "Loading redirects..."
 msgstr "रीडायरेक्ट लोड हो रहे हैं..."
 
-#: packages/admin/src/components/ContentEditor.tsx:5014
+#: packages/admin/src/components/ContentEditor.tsx:5015
 msgid "Loading references..."
 msgstr "संदर्भ लोड हो रहे हैं..."
 
@@ -9676,8 +9679,8 @@ msgstr "लोगो और फ़ेविकॉन"
 msgid "Long text"
 msgstr "लंबा पाठ"
 
-#: packages/admin/src/components/FieldEditor.tsx:663
-#: packages/admin/src/components/FieldEditor.tsx:1701
+#: packages/admin/src/components/FieldEditor.tsx:664
+#: packages/admin/src/components/FieldEditor.tsx:1703
 msgid "Long Text"
 msgstr "लंबा पाठ"
 
@@ -9804,11 +9807,11 @@ msgstr "मार्केटप्लेस खोज असफल रही"
 msgid "Matched by email"
 msgstr "ईमेल द्वारा मिलान किया गया"
 
-#: packages/admin/src/components/FieldEditor.tsx:1767
+#: packages/admin/src/components/FieldEditor.tsx:1787
 msgid "Max Items"
 msgstr "अधिकतम आइटम"
 
-#: packages/admin/src/components/FieldEditor.tsx:1277
+#: packages/admin/src/components/FieldEditor.tsx:1279
 msgid "Max Value"
 msgstr "अधिकतम मूल्य"
 
@@ -9816,11 +9819,11 @@ msgstr "अधिकतम मूल्य"
 msgid "Maximum"
 msgstr "अधिकतम"
 
-#: packages/admin/src/components/FieldEditor.tsx:1567
+#: packages/admin/src/components/FieldEditor.tsx:1569
 msgid "Maximum blocks"
 msgstr "अधिकतम ब्लॉक"
 
-#: packages/admin/src/components/FieldEditor.tsx:1239
+#: packages/admin/src/components/FieldEditor.tsx:1241
 msgid "Maximum characters"
 msgstr "अधिकतम अक्षर"
 
@@ -10042,19 +10045,19 @@ msgstr "माइग्रेशन गाइड"
 msgid "Migration key"
 msgstr "माइग्रेशन कुंजी"
 
-#: packages/admin/src/components/FieldEditor.tsx:1757
+#: packages/admin/src/components/FieldEditor.tsx:1777
 msgid "Min Items"
 msgstr "न्यूनतम आइटम"
 
-#: packages/admin/src/components/FieldEditor.tsx:1267
+#: packages/admin/src/components/FieldEditor.tsx:1269
 msgid "Min Value"
 msgstr "न्यूनतम मूल्य"
 
-#: packages/admin/src/components/FieldEditor.tsx:1556
+#: packages/admin/src/components/FieldEditor.tsx:1558
 msgid "Minimum blocks"
 msgstr "न्यूनतम ब्लॉक"
 
-#: packages/admin/src/components/FieldEditor.tsx:1229
+#: packages/admin/src/components/FieldEditor.tsx:1231
 msgid "Minimum characters"
 msgstr "न्यूनतम अक्षर"
 
@@ -10121,7 +10124,7 @@ msgstr "अधिक जानकारी"
 
 #: packages/admin/src/components/DialogSection.tsx:28
 #: packages/admin/src/components/FieldHelpLabel.tsx:110
-#: packages/admin/src/components/ImageFieldRenderer.tsx:867
+#: packages/admin/src/components/ImageFieldRenderer.tsx:869
 msgid "More information about {label}"
 msgstr "{label} के बारे में अधिक जानकारी"
 
@@ -10155,8 +10158,8 @@ msgstr "\"{title}\" को कूड़ेदान में ले जाए�
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4981
-#: packages/admin/src/components/FieldEditor.tsx:1527
+#: packages/admin/src/components/ContentEditor.tsx:4982
+#: packages/admin/src/components/FieldEditor.tsx:1529
 msgid "Move {0} down"
 msgstr "{0} को नीचे ले जाएँ"
 
@@ -10172,8 +10175,8 @@ msgstr "{0} को बाद में ले जाएँ"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4970
-#: packages/admin/src/components/FieldEditor.tsx:1508
+#: packages/admin/src/components/ContentEditor.tsx:4971
+#: packages/admin/src/components/FieldEditor.tsx:1510
 msgid "Move {0} up"
 msgstr "{0} को ऊपर ले जाएँ"
 
@@ -10245,7 +10248,7 @@ msgstr "{filename} को स्थान {0} पर ले जाया गय�
 msgid "Moved {moved} to position {position} of {total}"
 msgstr "{moved} को {total} में से स्थान {position} पर ले जाया गया"
 
-#: packages/admin/src/components/BlocksField.tsx:867
+#: packages/admin/src/components/BlocksField.tsx:870
 #: packages/admin/src/components/useDragAnnouncements.ts:72
 msgid "Moved {name} to position {position} of {total}"
 msgstr "{name} को {total} में से स्थान {position} पर ले जाया गया"
@@ -10339,15 +10342,15 @@ msgstr "किसी अन्य EmDash साइट से ट्रांस�
 msgid "Moving to trash..."
 msgstr "ट्रैश में ले जाया जा रहा है..."
 
-#: packages/admin/src/components/FieldEditor.tsx:699
+#: packages/admin/src/components/FieldEditor.tsx:700
 msgid "Multi Select"
 msgstr "बहु चयन"
 
-#: packages/admin/src/components/FieldEditor.tsx:664
+#: packages/admin/src/components/FieldEditor.tsx:665
 msgid "Multi-line plain text"
 msgstr "बहु-पंक्ति सादा पाठ"
 
-#: packages/admin/src/components/FieldEditor.tsx:700
+#: packages/admin/src/components/FieldEditor.tsx:701
 msgid "Multiple choices from options"
 msgstr "विकल्पों में से अनेक विकल्प"
 
@@ -10372,7 +10375,7 @@ msgstr "मेरा अद्भुत ब्लॉग"
 msgid "Name"
 msgstr "नाम"
 
-#: packages/admin/src/components/FieldEditor.tsx:1017
+#: packages/admin/src/components/FieldEditor.tsx:1019
 msgid "Name the field and choose what it accepts."
 msgstr "फ़ील्ड को नाम दें और चुनें कि वह क्या स्वीकार करता है।"
 
@@ -10533,7 +10536,7 @@ msgstr "नवीनतम"
 msgid "News"
 msgstr "समाचार"
 
-#: packages/admin/src/components/FieldEditor.tsx:1828
+#: packages/admin/src/components/FieldEditor.tsx:1848
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:316
 msgid "Next"
 msgstr "अगला"
@@ -10607,7 +10610,7 @@ msgstr "अभी तक कोई स्वीकृत कमेंट नह�
 msgid "No block types defined"
 msgstr "कोई ब्लॉक प्रकार परिभाषित नहीं है"
 
-#: packages/admin/src/components/BlocksField.tsx:1156
+#: packages/admin/src/components/BlocksField.tsx:1159
 msgid "No blocks yet"
 msgstr "अभी कोई ब्लॉक नहीं"
 
@@ -10781,12 +10784,12 @@ msgstr "कोई आमंत्रण टोकन प्रदान नह�
 
 #: packages/admin/src/components/BlockListField.tsx:885
 #: packages/admin/src/components/PortableTextEditor.tsx:1747
-#: packages/admin/src/components/RepeaterField.tsx:179
+#: packages/admin/src/components/RepeaterField.tsx:180
 #: packages/admin/src/components/settings/BackupSettings.tsx:307
 msgid "No items yet"
 msgstr "अभी तक कोई आइटम नहीं"
 
-#: packages/admin/src/components/FieldEditor.tsx:1772
+#: packages/admin/src/components/FieldEditor.tsx:1792
 msgid "No limit"
 msgstr "कोई सीमा नहीं"
 
@@ -10840,8 +10843,8 @@ msgstr "कोई मेल खाने वाले टैग नहीं"
 msgid "No matching timezones"
 msgstr "कोई मेल खाने वाले टाइमज़ोन नहीं"
 
-#: packages/admin/src/components/FieldEditor.tsx:1244
-#: packages/admin/src/components/FieldEditor.tsx:1282
+#: packages/admin/src/components/FieldEditor.tsx:1246
+#: packages/admin/src/components/FieldEditor.tsx:1284
 msgid "No maximum"
 msgstr "कोई अधिकतम नहीं"
 
@@ -10862,8 +10865,8 @@ msgstr "अभी तक कोई मेनू आइटम नहीं"
 msgid "No menus yet"
 msgstr "अभी तक कोई मेनू नहीं"
 
-#: packages/admin/src/components/FieldEditor.tsx:1234
-#: packages/admin/src/components/FieldEditor.tsx:1272
+#: packages/admin/src/components/FieldEditor.tsx:1236
+#: packages/admin/src/components/FieldEditor.tsx:1274
 msgid "No minimum"
 msgstr "कोई न्यूनतम नहीं"
 
@@ -10924,7 +10927,7 @@ msgstr "इन फ़िल्टर्स से कोई रीडायर�
 msgid "No redirects yet"
 msgstr "अभी तक कोई रीडायरेक्ट नहीं"
 
-#: packages/admin/src/components/ContentEditor.tsx:4924
+#: packages/admin/src/components/ContentEditor.tsx:4925
 msgid "No references selected."
 msgstr "कोई संदर्भ चयनित नहीं।"
 
@@ -10937,7 +10940,7 @@ msgid "No relations yet."
 msgstr "अभी कोई रिलेशन नहीं।"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:1073
-#: packages/admin/src/components/RepeaterField.tsx:434
+#: packages/admin/src/components/RepeaterField.tsx:435
 msgid "No results"
 msgstr "कोई परिणाम नहीं"
 
@@ -11085,8 +11088,8 @@ msgstr "आप यहाँ जो भी बदलेंगे वह सहे
 msgid "Now · {time}"
 msgstr "अभी · {time}"
 
-#: packages/admin/src/components/FieldEditor.tsx:669
-#: packages/admin/src/components/FieldEditor.tsx:1702
+#: packages/admin/src/components/FieldEditor.tsx:670
+#: packages/admin/src/components/FieldEditor.tsx:1704
 msgid "Number"
 msgstr "संख्या"
 
@@ -11195,7 +11198,7 @@ msgid "Open"
 msgstr "खोलें"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4959
+#: packages/admin/src/components/ContentEditor.tsx:4960
 msgid "Open {0} in a new tab"
 msgstr "नए टैब में {0} खोलें"
 
@@ -11253,8 +11256,8 @@ msgstr "Windows सेटिंग्स खोलें"
 msgid "Open WordPress Profile"
 msgstr "वर्डप्रेस प्रोफ़ाइल खोलें"
 
-#: packages/admin/src/components/FieldEditor.tsx:1295
-#: packages/admin/src/components/FieldEditor.tsx:1721
+#: packages/admin/src/components/FieldEditor.tsx:1297
+#: packages/admin/src/components/FieldEditor.tsx:1723
 msgid ""
 "Option 1\n"
 "Option 2\n"
@@ -11290,8 +11293,8 @@ msgid "Optional tooltip on hover"
 msgstr "होवर पर वैकल्पिक टूलटिप"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:432
-#: packages/admin/src/components/FieldEditor.tsx:1292
-#: packages/admin/src/components/FieldEditor.tsx:1714
+#: packages/admin/src/components/FieldEditor.tsx:1294
+#: packages/admin/src/components/FieldEditor.tsx:1716
 msgid "Options (one per line)"
 msgstr "विकल्प (प्रति पंक्ति एक)"
 
@@ -11329,7 +11332,7 @@ msgstr "क्रम"
 msgid "Order saved"
 msgstr "ऑर्डर सहेजा गया"
 
-#: packages/admin/src/components/FieldEditor.tsx:754
+#: packages/admin/src/components/FieldEditor.tsx:755
 msgid "Ordered page-building blocks"
 msgstr "क्रमबद्ध पेज-निर्माण ब्लॉक"
 
@@ -11563,7 +11566,7 @@ msgstr "अपनी माइग्रेशन कुंजी चिपका
 msgid "Path"
 msgstr "पथ"
 
-#: packages/admin/src/components/FieldEditor.tsx:1252
+#: packages/admin/src/components/FieldEditor.tsx:1254
 msgid "Pattern (Regex)"
 msgstr "पैटर्न (रेगेक्स)"
 
@@ -11663,7 +11666,7 @@ msgstr "{label} उठाया गया।"
 msgid "Picked up {name}, position {position} of {total}"
 msgstr "{name} उठाया गया, {total} में से स्थान {position}"
 
-#: packages/admin/src/components/FieldEditor.tsx:1885
+#: packages/admin/src/components/FieldEditor.tsx:1905
 msgid "Picking entries this one links to lets editors drag them into an order. The other direction lists whatever points at the entry and cannot be reordered."
 msgstr "यह एंट्री जिन एंट्रीज़ से लिंक होती है उन्हें चुनने देने पर संपादक उन्हें क्रम में ड्रैग कर सकते हैं। दूसरी दिशा केवल उन एंट्रीज़ को सूचीबद्ध करती है जो इस एंट्री की ओर संकेत करती हैं और जिन्हें पुनः क्रमबद्ध नहीं किया जा सकता।"
 
@@ -12098,11 +12101,6 @@ msgstr "अभी प्रकाशित करें?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "कंटेंट प्रकाशित, अप्रकाशित, शेड्यूल और अनशेड्यूल करें"
 
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
-msgid "visualEditing.published"
-msgstr "प्रकाशित"
-
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12114,6 +12112,11 @@ msgstr "प्रकाशित"
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1993
 msgid "Published"
+msgstr "प्रकाशित"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:128
+msgid "visualEditing.published"
 msgstr "प्रकाशित"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12178,11 +12181,11 @@ msgstr "कतार में"
 msgid "Quick action on the dashboard"
 msgstr "डैशबोर्ड पर त्वरित एक्शन"
 
-#: packages/admin/src/components/FieldEditor.tsx:1345
+#: packages/admin/src/components/FieldEditor.tsx:1347
 msgid "Quick create a relationship"
 msgstr "तुरंत एक रिलेशनशिप बनाएँ"
 
-#: packages/admin/src/components/FieldEditor.tsx:1417
+#: packages/admin/src/components/FieldEditor.tsx:1419
 msgid "Quick create names the relationship after this field and this collection, takes how many entries it holds from the switch above, and puts no limit on how many entries link back the other way. <0>Create the relationship yourself</0> to set its slug, the name each side goes by, and both limits, then pick it above."
 msgstr "क्विक क्रिएट इस फ़ील्ड और इस कलेक्शन के नाम पर रिलेशनशिप का नाम रखता है, ऊपर के स्विच से एंट्री सीमा लेता है, और दूसरी दिशा में लिंक होने वाली एंट्रीज़ की संख्या पर कोई सीमा नहीं लगाता। इसका स्लग, दोनों पक्षों के नाम और दोनों सीमाएँ सेट करने के लिए <0>रिलेशनशिप स्वयं बनाएँ</0>, फिर ऊपर से इसे चुनें।"
 
@@ -12368,17 +12371,17 @@ msgstr "लूप बनाने वाले रीडायरेक्ट �
 msgid "Redo"
 msgstr "फिर से करना"
 
-#: packages/admin/src/components/FieldEditor.tsx:723
-#: packages/admin/src/components/FieldEditor.tsx:1304
+#: packages/admin/src/components/FieldEditor.tsx:724
+#: packages/admin/src/components/FieldEditor.tsx:1306
 msgid "Reference"
 msgstr "संदर्भ"
 
-#: packages/admin/src/components/FieldEditor.tsx:1107
-#: packages/admin/src/components/FieldEditor.tsx:1110
-#: packages/admin/src/components/FieldEditor.tsx:1325
-#: packages/admin/src/components/FieldEditor.tsx:1360
-#: packages/admin/src/components/FieldEditor.tsx:1363
-#: packages/admin/src/components/FieldEditor.tsx:1396
+#: packages/admin/src/components/FieldEditor.tsx:1109
+#: packages/admin/src/components/FieldEditor.tsx:1112
+#: packages/admin/src/components/FieldEditor.tsx:1327
+#: packages/admin/src/components/FieldEditor.tsx:1362
+#: packages/admin/src/components/FieldEditor.tsx:1365
+#: packages/admin/src/components/FieldEditor.tsx:1398
 msgid "Referenced collection"
 msgstr "संदर्भित कलेक्शन"
 
@@ -12440,10 +12443,10 @@ msgstr "रजिस्ट्री"
 msgid "Relations"
 msgstr "रिलेशन"
 
-#: packages/admin/src/components/FieldEditor.tsx:1081
-#: packages/admin/src/components/FieldEditor.tsx:1312
-#: packages/admin/src/components/FieldEditor.tsx:1315
-#: packages/admin/src/components/FieldEditor.tsx:1340
+#: packages/admin/src/components/FieldEditor.tsx:1083
+#: packages/admin/src/components/FieldEditor.tsx:1314
+#: packages/admin/src/components/FieldEditor.tsx:1317
+#: packages/admin/src/components/FieldEditor.tsx:1342
 msgid "Relationship"
 msgstr "रिलेशनशिप"
 
@@ -12486,15 +12489,15 @@ msgid "visualEditing.removeImage"
 msgstr "हटाएँ"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5482
-#: packages/admin/src/components/ContentEditor.tsx:5548
+#: packages/admin/src/components/ContentEditor.tsx:5483
+#: packages/admin/src/components/ContentEditor.tsx:5549
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
 #: packages/admin/src/components/ImageFieldRenderer.tsx:431
 #: packages/admin/src/components/ImageFieldRenderer.tsx:534
-#: packages/admin/src/components/ImageFieldRenderer.tsx:605
-#: packages/admin/src/components/ImageFieldRenderer.tsx:846
+#: packages/admin/src/components/ImageFieldRenderer.tsx:606
+#: packages/admin/src/components/ImageFieldRenderer.tsx:848
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
 #: packages/admin/src/components/PortableTextEditor.tsx:5560
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
@@ -12508,7 +12511,7 @@ msgstr "निकालना"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4994
+#: packages/admin/src/components/ContentEditor.tsx:4995
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12526,9 +12529,9 @@ msgid "Remove {entry}"
 msgstr "{entry} हटाएं"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5480
-#: packages/admin/src/components/ContentEditor.tsx:5546
-#: packages/admin/src/components/ImageFieldRenderer.tsx:833
+#: packages/admin/src/components/ContentEditor.tsx:5481
+#: packages/admin/src/components/ContentEditor.tsx:5547
+#: packages/admin/src/components/ImageFieldRenderer.tsx:835
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
 msgid "Remove {label}"
@@ -12538,7 +12541,7 @@ msgstr "{label} हटाएं"
 msgid "Remove assignment"
 msgstr "असाइनमेंट हटाएँ"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:603
+#: packages/admin/src/components/ImageFieldRenderer.tsx:604
 msgid "Remove dark mode variant"
 msgstr "डार्क मोड वेरिएंट हटाएँ"
 
@@ -12572,7 +12575,7 @@ msgstr "इमेज हटाएँ?"
 
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/PortableTextEditor.tsx:1863
-#: packages/admin/src/components/RepeaterField.tsx:304
+#: packages/admin/src/components/RepeaterField.tsx:305
 msgid "Remove item {0}"
 msgstr "आइटम हटाएं {0}"
 
@@ -12595,7 +12598,7 @@ msgstr "पासकी हटाएँ?"
 msgid "Remove schedule"
 msgstr "शेड्यूल हटाएँ"
 
-#: packages/admin/src/components/FieldEditor.tsx:1747
+#: packages/admin/src/components/FieldEditor.tsx:1767
 msgid "Remove sub-field"
 msgstr "उप-फ़ील्ड हटाएँ"
 
@@ -12730,7 +12733,7 @@ msgstr "पुनः क्रमबद्ध करें"
 #. placeholder {0}: blockType?.label ?? block._type
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: collection.label
-#: packages/admin/src/components/BlocksField.tsx:1574
+#: packages/admin/src/components/BlocksField.tsx:1577
 #: packages/admin/src/components/BylineCreditsEditor.tsx:693
 #: packages/admin/src/components/ContentTypeList.tsx:364
 msgid "Reorder {0}"
@@ -12740,11 +12743,11 @@ msgstr "{0} को पुनः क्रमबद्ध करें"
 msgid "Reorder {label}"
 msgstr "{label} को पुनः क्रमबद्ध करें"
 
-#: packages/admin/src/components/FieldEditor.tsx:747
+#: packages/admin/src/components/FieldEditor.tsx:748
 msgid "Repeater"
 msgstr "अपराधी"
 
-#: packages/admin/src/components/FieldEditor.tsx:748
+#: packages/admin/src/components/FieldEditor.tsx:749
 msgid "Repeating group of fields"
 msgstr "फ़ील्ड का दोहराव वाला समूह"
 
@@ -12755,9 +12758,9 @@ msgstr "बदलें"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5437
-#: packages/admin/src/components/ContentEditor.tsx:5472
-#: packages/admin/src/components/ContentEditor.tsx:5538
+#: packages/admin/src/components/ContentEditor.tsx:5438
+#: packages/admin/src/components/ContentEditor.tsx:5473
+#: packages/admin/src/components/ContentEditor.tsx:5539
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12766,10 +12769,10 @@ msgstr "बदलें"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:405
 #: packages/admin/src/components/ImageFieldRenderer.tsx:450
 #: packages/admin/src/components/ImageFieldRenderer.tsx:515
-#: packages/admin/src/components/ImageFieldRenderer.tsx:578
-#: packages/admin/src/components/ImageFieldRenderer.tsx:739
-#: packages/admin/src/components/ImageFieldRenderer.tsx:742
-#: packages/admin/src/components/ImageFieldRenderer.tsx:821
+#: packages/admin/src/components/ImageFieldRenderer.tsx:579
+#: packages/admin/src/components/ImageFieldRenderer.tsx:741
+#: packages/admin/src/components/ImageFieldRenderer.tsx:744
+#: packages/admin/src/components/ImageFieldRenderer.tsx:823
 #: packages/admin/src/components/PortableTextEditor.tsx:4818
 #: packages/admin/src/components/PortableTextEditor.tsx:4900
 #: packages/admin/src/components/SeoImageField.tsx:194
@@ -12779,19 +12782,19 @@ msgstr "बदलें"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5436
-#: packages/admin/src/components/ImageFieldRenderer.tsx:733
-#: packages/admin/src/components/ImageFieldRenderer.tsx:796
+#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ImageFieldRenderer.tsx:735
+#: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:191
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Replace {label}"
 msgstr "{label} बदलें"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:576
+#: packages/admin/src/components/ImageFieldRenderer.tsx:577
 msgid "Replace dark mode image"
 msgstr "डार्क मोड इमेज बदलें"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:730
+#: packages/admin/src/components/ImageFieldRenderer.tsx:732
 msgid "Replace dark mode variant for {label}"
 msgstr "{label} के लिए डार्क मोड वेरिएंट बदलें"
 
@@ -12817,7 +12820,7 @@ msgstr "मूल इमेज बदलें?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "\"मूल बदलें\" विकल्प \"मूल\" आस्पेक्ट रेशियो के साथ उपलब्ध है।"
 
-#: packages/admin/src/components/ContentEditor.tsx:5029
+#: packages/admin/src/components/ContentEditor.tsx:5030
 msgid "Replace reference"
 msgstr "संदर्भ बदलें"
 
@@ -12896,8 +12899,8 @@ msgstr "कंटेंट प्रकाशित करने से पह�
 #: packages/admin/src/components/block-field-notes.tsx:159
 #: packages/admin/src/components/BylineFieldEditor.tsx:406
 #: packages/admin/src/components/ContentTypeEditor.tsx:984
-#: packages/admin/src/components/FieldEditor.tsx:1195
-#: packages/admin/src/components/FieldEditor.tsx:1729
+#: packages/admin/src/components/FieldEditor.tsx:1197
+#: packages/admin/src/components/FieldEditor.tsx:1731
 #: packages/admin/src/routes/byline-schema.tsx:235
 msgid "Required"
 msgstr "आवश्यक"
@@ -13055,13 +13058,13 @@ msgstr "पुनर्स्थापित किया जा रहा ह�
 msgid "Results"
 msgstr "परिणाम"
 
-#: packages/admin/src/components/BlocksField.tsx:1363
-#: packages/admin/src/components/FieldEditor.tsx:1491
+#: packages/admin/src/components/BlocksField.tsx:1366
+#: packages/admin/src/components/FieldEditor.tsx:1493
 msgid "Retired"
 msgstr "सेवानिवृत्त"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:5008
+#: packages/admin/src/components/ContentEditor.tsx:5009
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13210,7 +13213,7 @@ msgstr "रद्द करना?"
 msgid "Revoking..."
 msgstr "निरस्त किया जा रहा है..."
 
-#: packages/admin/src/components/FieldEditor.tsx:705
+#: packages/admin/src/components/FieldEditor.tsx:706
 msgid "Rich Text"
 msgstr "रिच पाठ"
 
@@ -13218,7 +13221,7 @@ msgstr "रिच पाठ"
 msgid "Rich text content"
 msgstr "रिच टेक्स्ट कंटेंट"
 
-#: packages/admin/src/components/FieldEditor.tsx:706
+#: packages/admin/src/components/FieldEditor.tsx:707
 #: packages/admin/src/components/PortableTextEditor.tsx:2819
 msgid "Rich text editor"
 msgstr "समृद्ध पाठ संपादक"
@@ -13427,7 +13430,7 @@ msgstr "\"{0}\" सहेजा गया।"
 msgid "Saved immediately; term changes do not wait for Publish changes."
 msgstr "तुरंत सहेजा गया; टर्म में बदलाव \"बदलाव प्रकाशित करें\" का इंतज़ार नहीं करते।"
 
-#: packages/admin/src/components/FieldEditor.tsx:1408
+#: packages/admin/src/components/FieldEditor.tsx:1410
 msgid "Saving a collection here turns this field into an entry picker. Its stored entry IDs move to the relationship, and the field can no longer be searched or filtered on."
 msgstr "यहाँ कलेक्शन सहेजने से यह फ़ील्ड एंट्री पिकर में बदल जाता है। इसमें संग्रहीत एंट्री ID रिलेशनशिप में चली जाती हैं, और इस फ़ील्ड पर अब खोज या फ़िल्टर नहीं किया जा सकता।"
 
@@ -13438,7 +13441,7 @@ msgstr "सहेजने से एक ड्राफ़्ट बनता �
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/ContentEditor.tsx:3532
 #: packages/admin/src/components/ContentEditor.tsx:3537
-#: packages/admin/src/components/FieldEditor.tsx:1832
+#: packages/admin/src/components/FieldEditor.tsx:1852
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
@@ -13786,7 +13789,7 @@ msgid "Search..."
 msgstr "खोज..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:986
-#: packages/admin/src/components/FieldEditor.tsx:1208
+#: packages/admin/src/components/FieldEditor.tsx:1210
 msgid "Searchable"
 msgstr "खोज सकने"
 
@@ -13900,18 +13903,18 @@ msgid "Select"
 msgstr "चुनना"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:59
-#: packages/admin/src/components/FieldEditor.tsx:693
-#: packages/admin/src/components/FieldEditor.tsx:1706
+#: packages/admin/src/components/FieldEditor.tsx:694
+#: packages/admin/src/components/FieldEditor.tsx:1708
 msgctxt "field type"
 msgid "Select"
 msgstr "सेलेक्ट"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5436
-#: packages/admin/src/components/ContentEditor.tsx:5497
-#: packages/admin/src/components/ContentEditor.tsx:5558
-#: packages/admin/src/components/ImageFieldRenderer.tsx:734
-#: packages/admin/src/components/ImageFieldRenderer.tsx:796
+#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ContentEditor.tsx:5498
+#: packages/admin/src/components/ContentEditor.tsx:5559
+#: packages/admin/src/components/ImageFieldRenderer.tsx:736
+#: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Select {label}"
 msgstr "{label} चुनें"
@@ -13920,7 +13923,7 @@ msgstr "{label} चुनें"
 msgid "Select {title}"
 msgstr "{title} चुनें"
 
-#: packages/admin/src/components/FieldEditor.tsx:1401
+#: packages/admin/src/components/FieldEditor.tsx:1403
 msgid "Select a collection"
 msgstr "एक कलेक्शन चुनें"
 
@@ -13941,7 +13944,7 @@ msgstr "एक स्थान चुनें"
 msgid "Select a menu..."
 msgstr "एक मेनू चुनें..."
 
-#: packages/admin/src/components/FieldEditor.tsx:1094
+#: packages/admin/src/components/FieldEditor.tsx:1096
 msgid "Select a relationship"
 msgstr "एक रिलेशनशिप चुनें"
 
@@ -13958,7 +13961,7 @@ msgstr "इस पृष्ठ पर सभी का चयन करें"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "सभी आउटगोइंग ईमेल भेजने वाले प्रदाता को चुनें और कॉन्फ़िगर करें।"
 
-#: packages/admin/src/components/ContentEditor.tsx:5032
+#: packages/admin/src/components/ContentEditor.tsx:5033
 msgid "Select at least one entry."
 msgstr "कम से कम एक एंट्री चुनें।"
 
@@ -13975,7 +13978,7 @@ msgstr "{0} का कमेंट चुनें"
 msgid "Select content"
 msgstr "कंटेंट चुनें"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:731
+#: packages/admin/src/components/ImageFieldRenderer.tsx:733
 msgid "Select dark mode variant for {label}"
 msgstr "{label} के लिए डार्क मोड वेरिएंट चुनें"
 
@@ -13991,8 +13994,8 @@ msgstr "फ़ेविकॉन चुनें"
 msgid "Select Favicon"
 msgstr "फ़ेविकॉन चुनें"
 
-#: packages/admin/src/components/ContentEditor.tsx:5499
-#: packages/admin/src/components/ContentEditor.tsx:5564
+#: packages/admin/src/components/ContentEditor.tsx:5500
+#: packages/admin/src/components/ContentEditor.tsx:5565
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 msgid "Select file"
 msgstr "फ़ाइल का चयन करें"
@@ -14001,9 +14004,9 @@ msgstr "फ़ाइल का चयन करें"
 msgid "Select gallery images"
 msgstr "गैलरी इमेज चुनें"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:655
-#: packages/admin/src/components/ImageFieldRenderer.tsx:821
-#: packages/admin/src/components/ImageFieldRenderer.tsx:964
+#: packages/admin/src/components/ImageFieldRenderer.tsx:657
+#: packages/admin/src/components/ImageFieldRenderer.tsx:823
+#: packages/admin/src/components/ImageFieldRenderer.tsx:966
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 #: packages/admin/src/components/PortableTextEditor.tsx:3648
 msgid "Select image"
@@ -14062,7 +14065,7 @@ msgstr "चुनें कि किस कंटेंट टाइप को 
 
 #: packages/admin/src/components/BlockKitFieldWidget.tsx:111
 #: packages/admin/src/components/PortableTextEditor.tsx:1981
-#: packages/admin/src/components/RepeaterField.tsx:432
+#: packages/admin/src/components/RepeaterField.tsx:433
 msgid "Select..."
 msgstr "चुनना..."
 
@@ -14306,8 +14309,8 @@ msgstr "शेयरिंग इमेज के लिए URL आवश्य�
 msgid "Short text"
 msgstr "लघु पाठ"
 
-#: packages/admin/src/components/FieldEditor.tsx:657
-#: packages/admin/src/components/FieldEditor.tsx:1700
+#: packages/admin/src/components/FieldEditor.tsx:658
+#: packages/admin/src/components/FieldEditor.tsx:1702
 msgid "Short Text"
 msgstr "लघु पाठ"
 
@@ -14470,11 +14473,11 @@ msgstr "साइनअप पूरा नहीं हो सका"
 msgid "Signup request failed"
 msgstr "साइनअप अनुरोध असफल रहा"
 
-#: packages/admin/src/components/FieldEditor.tsx:694
+#: packages/admin/src/components/FieldEditor.tsx:695
 msgid "Single choice from options"
 msgstr "विकल्पों में से एकल विकल्प"
 
-#: packages/admin/src/components/FieldEditor.tsx:658
+#: packages/admin/src/components/FieldEditor.tsx:659
 msgid "Single line text input"
 msgstr "सिंगल लाइन टेक्स्ट इनपुट"
 
@@ -14603,13 +14606,13 @@ msgstr "छोड़ा गया"
 #: packages/admin/src/components/ContentTypeEditor.tsx:133
 #: packages/admin/src/components/ContentTypeEditor.tsx:507
 #: packages/admin/src/components/ContentTypeList.tsx:244
-#: packages/admin/src/components/FieldEditor.tsx:735
-#: packages/admin/src/components/FieldEditor.tsx:1166
-#: packages/admin/src/components/FieldEditor.tsx:1169
-#: packages/admin/src/components/FieldEditor.tsx:1172
-#: packages/admin/src/components/FieldEditor.tsx:1662
-#: packages/admin/src/components/FieldEditor.tsx:1665
-#: packages/admin/src/components/FieldEditor.tsx:1668
+#: packages/admin/src/components/FieldEditor.tsx:736
+#: packages/admin/src/components/FieldEditor.tsx:1168
+#: packages/admin/src/components/FieldEditor.tsx:1171
+#: packages/admin/src/components/FieldEditor.tsx:1174
+#: packages/admin/src/components/FieldEditor.tsx:1664
+#: packages/admin/src/components/FieldEditor.tsx:1667
+#: packages/admin/src/components/FieldEditor.tsx:1670
 #: packages/admin/src/components/RelationForm.tsx:435
 #: packages/admin/src/components/RelationForm.tsx:440
 #: packages/admin/src/components/RelationForm.tsx:444
@@ -14955,11 +14958,11 @@ msgstr "स्टाइल"
 msgid "Style changed:"
 msgstr "स्टाइल बदला गया:"
 
-#: packages/admin/src/components/FieldEditor.tsx:1660
+#: packages/admin/src/components/FieldEditor.tsx:1662
 msgid "Sub-field slugs cannot be changed after creation."
 msgstr "निर्माण के बाद उप-फ़ील्ड के स्लग नहीं बदले जा सकते।"
 
-#: packages/admin/src/components/FieldEditor.tsx:1584
+#: packages/admin/src/components/FieldEditor.tsx:1586
 msgid "Sub-Fields"
 msgstr "उप क्षेत्रों"
 
@@ -15186,7 +15189,7 @@ msgstr "{to} को परीक्षण ईमेल भेजा गया"
 msgid "test@example.com"
 msgstr "test@example.com"
 
-#: packages/admin/src/components/BlocksField.tsx:2344
+#: packages/admin/src/components/BlocksField.tsx:2347
 #: packages/admin/src/components/PortableTextEditor.tsx:2493
 msgid "Text"
 msgstr "टेक्स्ट"
@@ -15424,7 +15427,7 @@ msgstr "मेनू को अब \"{0}\" कहा जाता है।"
 msgid "The name of your site, used in the header and metadata"
 msgstr "आपकी साइट का नाम, हेडर और मेटाडेटा में उपयोग किया जाता है"
 
-#: packages/admin/src/components/FieldEditor.tsx:1442
+#: packages/admin/src/components/FieldEditor.tsx:1444
 msgid "The order controls how block types appear in the picker."
 msgstr "यह क्रम नियंत्रित करता है कि पिकर में ब्लॉक प्रकार कैसे दिखाई देते हैं।"
 
@@ -15558,12 +15561,12 @@ msgstr "संदर्भित छवि अब उपलब्ध नही�
 msgid "The referenced logo is no longer available. Pick a new one or remove the reference."
 msgstr "संदर्भित लोगो अब उपलब्ध नहीं है. कोई नया चुनें या संदर्भ हटा दें."
 
-#: packages/admin/src/components/FieldEditor.tsx:1310
+#: packages/admin/src/components/FieldEditor.tsx:1312
 msgid "The relationship and the referenced collection cannot be changed after creation. How many entries this field accepts is set on the relationship."
 msgstr "निर्माण के बाद रिलेशनशिप और संदर्भित कलेक्शन नहीं बदले जा सकते। यह फ़ील्ड कितनी एंट्रीज़ स्वीकार करता है, यह रिलेशनशिप पर सेट होता है।"
 
-#: packages/admin/src/components/FieldEditor.tsx:1105
-#: packages/admin/src/components/FieldEditor.tsx:1358
+#: packages/admin/src/components/FieldEditor.tsx:1107
+#: packages/admin/src/components/FieldEditor.tsx:1360
 msgid "The relationship decides the referenced collection and how many entries this field accepts."
 msgstr "रिलेशनशिप तय करता है कि कौन-सा कलेक्शन संदर्भित है और यह फ़ील्ड कितनी एंट्रीज़ स्वीकार करता है।"
 
@@ -15725,7 +15728,7 @@ msgstr "इस ब्लॉक पर अभी कमेंट नहीं क
 msgid "visualEditing.selectionUnkeyed"
 msgstr "इस ब्लॉक पर अभी कमेंट नहीं किया जा सकता। एंट्री सहेजें, फिर दोबारा कोशिश करें।"
 
-#: packages/admin/src/components/BlocksField.tsx:1784
+#: packages/admin/src/components/BlocksField.tsx:1787
 msgid "This block cannot be edited because its stored definition is unavailable."
 msgstr "इस ब्लॉक को संपादित नहीं किया जा सकता क्योंकि इसकी संग्रहीत परिभाषा उपलब्ध नहीं है।"
 
@@ -15734,7 +15737,7 @@ msgstr "इस ब्लॉक को संपादित नहीं कि�
 msgid "This block embeds a page from {0}."
 msgstr "यह ब्लॉक {0} से एक पेज एम्बेड करता है।"
 
-#: packages/admin/src/components/BlocksField.tsx:2176
+#: packages/admin/src/components/BlocksField.tsx:2179
 msgid "This block has no fields."
 msgstr "इस ब्लॉक में कोई फ़ील्ड नहीं हैं।"
 
@@ -15742,11 +15745,11 @@ msgstr "इस ब्लॉक में कोई फ़ील्ड नही�
 msgid "This block runs JavaScript."
 msgstr "यह ब्लॉक JavaScript चलाता है।"
 
-#: packages/admin/src/components/BlocksField.tsx:971
+#: packages/admin/src/components/BlocksField.tsx:974
 msgid "This block type can no longer be added to this field, so the block can't be restored after you delete it."
 msgstr "इस ब्लॉक प्रकार को अब इस फ़ील्ड में जोड़ा नहीं जा सकता, इसलिए हटाने के बाद ब्लॉक को पुनर्स्थापित नहीं किया जा सकता।"
 
-#: packages/admin/src/components/BlocksField.tsx:964
+#: packages/admin/src/components/BlocksField.tsx:967
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr "यह ब्लॉक अपने प्रकार के पुराने संस्करण का उपयोग करता है, इसलिए हटाने के बाद इसे पुनर्स्थापित नहीं किया जा सकता।"
 
@@ -15754,7 +15757,7 @@ msgstr "यह ब्लॉक अपने प्रकार के पुर�
 msgid "This block was deleted, so your changes can't be saved."
 msgstr "यह ब्लॉक हटा दिया गया था, इसलिए आपके बदलाव सहेजे नहीं जा सकते।"
 
-#: packages/admin/src/components/BlocksField.tsx:966
+#: packages/admin/src/components/BlocksField.tsx:969
 msgid "This block's stored definition is unavailable, so it can't be restored after you delete it."
 msgstr "इस ब्लॉक की संग्रहीत परिभाषा उपलब्ध नहीं है, इसलिए हटाने के बाद इसे पुनर्स्थापित नहीं किया जा सकता।"
 
@@ -15888,30 +15891,30 @@ msgstr "यह फ़ील्ड {mimeType} फ़ाइलें स्वी�
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "यह फ़ील्ड एक सूची की अपेक्षा करता है। संग्रहीत मान तब तक अपरिवर्तित रहता है जब तक आप इसे खाली सूची से नहीं बदलते, जिससे वह हट जाता है। पहले इसमें से जो भी ज़रूरी हो उसे कॉपी कर लें।"
 
-#: packages/admin/src/components/ContentEditor.tsx:5570
-#: packages/admin/src/components/ImageFieldRenderer.tsx:977
+#: packages/admin/src/components/ContentEditor.tsx:5571
+#: packages/admin/src/components/ImageFieldRenderer.tsx:979
 msgid "This field is required"
 msgstr "यह फ़ील्ड आवश्यक है"
 
-#: packages/admin/src/components/FieldEditor.tsx:1855
+#: packages/admin/src/components/FieldEditor.tsx:1875
 msgid "This field lists entries that link to this one."
 msgstr "यह फ़ील्ड इस एंट्री से लिंक होने वाली एंट्रीज़ को सूचीबद्ध करता है।"
 
-#: packages/admin/src/components/FieldEditor.tsx:1120
-#: packages/admin/src/components/FieldEditor.tsx:1373
+#: packages/admin/src/components/FieldEditor.tsx:1122
+#: packages/admin/src/components/FieldEditor.tsx:1375
 msgid "This field picks"
 msgstr "यह फ़ील्ड चुनता है"
 
-#: packages/admin/src/components/FieldEditor.tsx:1854
+#: packages/admin/src/components/FieldEditor.tsx:1874
 msgid "This field picks entries this one links to."
 msgstr "यह फ़ील्ड उन एंट्रीज़ को चुनता है जिनसे यह एंट्री लिंक होती है।"
 
 #. placeholder {0}: relation.childLabel
-#: packages/admin/src/components/FieldEditor.tsx:1866
+#: packages/admin/src/components/FieldEditor.tsx:1886
 msgid "This field will show the <0>{0}</0> this {linkingSide} links to"
 msgstr "यह फ़ील्ड उन <0>{0}</0> को दिखाएगा जिनसे यह {linkingSide} लिंक होता है"
 
-#: packages/admin/src/components/FieldEditor.tsx:1871
+#: packages/admin/src/components/FieldEditor.tsx:1891
 msgid "This field will show the <0>{linkingSide}</0> linking to this {linkedSide}"
 msgstr "यह फ़ील्ड इस {linkedSide} से लिंक होने वाले <0>{linkingSide}</0> को दिखाएगा"
 
@@ -16140,7 +16143,7 @@ msgid "This site was set up with starter content. It has no entries of its own, 
 msgstr "यह साइट शुरुआती कंटेंट के साथ सेट की गई थी। इसमें इसकी अपनी कोई एंट्री नहीं है, और आयात पैकेज का कंटेंट जोड़ने से पहले इस शुरुआती कंटेंट को हटा देता है।"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:161
-#: packages/admin/src/components/FieldEditor.tsx:522
+#: packages/admin/src/components/FieldEditor.tsx:523
 msgid "This slug is reserved. Enter a different one."
 msgstr "यह स्लग आरक्षित है। कोई दूसरा स्लग दर्ज करें।"
 
@@ -16394,7 +16397,7 @@ msgstr "कचरा खाली है."
 msgid "Trash pagination"
 msgstr "ट्रैश पेजिनेशन"
 
-#: packages/admin/src/components/FieldEditor.tsx:682
+#: packages/admin/src/components/FieldEditor.tsx:683
 msgid "True/false toggle"
 msgstr "सही/गलत टॉगल करें"
 
@@ -16527,7 +16530,7 @@ msgstr "दो रिकॉर्ड में एक ऐसा मान सम
 #: packages/admin/src/components/BylineFieldEditor.tsx:385
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
-#: packages/admin/src/components/FieldEditor.tsx:1692
+#: packages/admin/src/components/FieldEditor.tsx:1694
 #: packages/admin/src/components/MediaLibrary.tsx:1190
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
@@ -16607,7 +16610,7 @@ msgid "Uninstalling..."
 msgstr "अनइंस्टॉल किया जा रहा है..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:985
-#: packages/admin/src/components/FieldEditor.tsx:1200
+#: packages/admin/src/components/FieldEditor.tsx:1202
 msgid "Unique"
 msgstr "अद्वितीय"
 
@@ -16717,7 +16720,7 @@ msgstr "असहेजा कंटेंट आपकी साइट से �
 msgid "Unscheduled"
 msgstr "अनिर्धारित"
 
-#: packages/admin/src/components/BlocksField.tsx:1364
+#: packages/admin/src/components/BlocksField.tsx:1367
 #: packages/admin/src/components/ContentTypeEditor.tsx:983
 msgid "Unsupported"
 msgstr "असमर्थित"
@@ -16738,7 +16741,7 @@ msgstr "{0} तक"
 msgid "Untitled"
 msgstr "शीर्षकहीन"
 
-#: packages/admin/src/components/ContentEditor.tsx:5396
+#: packages/admin/src/components/ContentEditor.tsx:5397
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "शीर्षक रहित फ़ाइल"
@@ -16770,7 +16773,7 @@ msgctxt "A published entry's scheduled changes"
 msgid "Update"
 msgstr "अपडेट"
 
-#: packages/admin/src/components/FieldEditor.tsx:1832
+#: packages/admin/src/components/FieldEditor.tsx:1852
 msgid "Update Field"
 msgstr "फ़ील्ड अद्यतन करें"
 
@@ -16972,8 +16975,8 @@ msgid "Uploading video…"
 msgstr "वीडियो अपलोड हो रहा है…"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:57
-#: packages/admin/src/components/FieldEditor.tsx:741
-#: packages/admin/src/components/FieldEditor.tsx:1707
+#: packages/admin/src/components/FieldEditor.tsx:742
+#: packages/admin/src/components/FieldEditor.tsx:1709
 #: packages/admin/src/components/MenuEditor.tsx:626
 #: packages/admin/src/components/MenuEditor.tsx:848
 #: packages/admin/src/components/PortableTextEditor.tsx:1444
@@ -16995,7 +16998,7 @@ msgid "URL template (e.g. /blog/:slug)"
 msgstr "URL टेम्पलेट (जैसे /blog/:slug)"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:135
-#: packages/admin/src/components/FieldEditor.tsx:736
+#: packages/admin/src/components/FieldEditor.tsx:737
 msgid "URL-friendly identifier"
 msgstr "URL-अनुकूल पहचानकर्ता"
 
@@ -17059,7 +17062,7 @@ msgid "Use 587 (STARTTLS) or 465 (implicit TLS)."
 msgstr "587 (STARTTLS) या 465 (इम्प्लिसिट TLS) का उपयोग करें।"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:133
-#: packages/admin/src/components/FieldEditor.tsx:352
+#: packages/admin/src/components/FieldEditor.tsx:353
 #: packages/admin/src/components/RelationForm.tsx:178
 #: packages/admin/src/components/TaxonomyManager.tsx:131
 msgid "Use 63 characters or fewer."
@@ -17093,7 +17096,7 @@ msgid "Use lowercase letters, numbers, and hyphens."
 msgstr "छोटे अक्षरों, संख्याओं और हाइफ़न का उपयोग करें।"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:131
-#: packages/admin/src/components/FieldEditor.tsx:350
+#: packages/admin/src/components/FieldEditor.tsx:351
 #: packages/admin/src/components/RelationForm.tsx:176
 #: packages/admin/src/components/TaxonomyManager.tsx:129
 msgid "Use lowercase letters, numbers, and underscores, starting with a letter."
@@ -17198,7 +17201,7 @@ msgid "Users with email addresses from these domains can sign up without an invi
 msgstr "इन डोमेन के ईमेल पते वाले उपयोगकर्ता बिना आमंत्रण के साइन अप कर सकते हैं। उन्हें स्वचालित रूप से निर्दिष्ट भूमिका सौंपी जाएगी।"
 
 #. placeholder {0}: version.version
-#: packages/admin/src/components/FieldEditor.tsx:1539
+#: packages/admin/src/components/FieldEditor.tsx:1541
 msgid "v{0}"
 msgstr "v{0}"
 
@@ -17211,8 +17214,8 @@ msgstr "v{0} उपलब्ध"
 msgid "Validating the package"
 msgstr "पैकेज सत्यापित किया जा रहा है"
 
-#: packages/admin/src/components/FieldEditor.tsx:1226
-#: packages/admin/src/components/FieldEditor.tsx:1264
+#: packages/admin/src/components/FieldEditor.tsx:1228
+#: packages/admin/src/components/FieldEditor.tsx:1266
 msgid "Validation"
 msgstr "मान्यकरण"
 
@@ -17256,7 +17259,7 @@ msgstr "संस्करण"
 #. placeholder {0}: block._version
 #. placeholder {0}: release.version
 #. placeholder {0}: version.version
-#: packages/admin/src/components/BlocksField.tsx:1765
+#: packages/admin/src/components/BlocksField.tsx:1768
 #: packages/admin/src/components/BlockTypeList.tsx:89
 #: packages/admin/src/components/RegistryPluginDetail.tsx:563
 msgid "Version {0}"
@@ -17427,7 +17430,7 @@ msgstr "हम आपको बिना पासवर्ड के साइ�
 msgid "We've sent a verification link to <0>{email}</0>"
 msgstr "हमने <0>{email}</0> पर एक सत्यापन लिंक भेजा है"
 
-#: packages/admin/src/components/FieldEditor.tsx:742
+#: packages/admin/src/components/FieldEditor.tsx:743
 msgid "Web address"
 msgstr "वेब पते"
 
@@ -17482,7 +17485,7 @@ msgstr "पासकी क्या है?"
 msgid "What it leaves out"
 msgstr "यह क्या बाहर छोड़ता है"
 
-#: packages/admin/src/components/FieldEditor.tsx:1886
+#: packages/admin/src/components/FieldEditor.tsx:1906
 msgid "What the direction changes"
 msgstr "दिशा क्या बदलती है"
 
@@ -17535,7 +17538,7 @@ msgstr "कौन से कंटेंट टाइप इस वर्गी�
 msgid "Whole entry"
 msgstr "पूरी एंट्री"
 
-#: packages/admin/src/components/FieldEditor.tsx:676
+#: packages/admin/src/components/FieldEditor.tsx:677
 msgid "Whole number"
 msgstr "पूरा नंबर"
 

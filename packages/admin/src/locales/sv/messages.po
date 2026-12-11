@@ -190,17 +190,17 @@ msgstr "(för ny)"
 #. placeholder {0}: items.length
 #. placeholder {0}: orphan.rowCount
 #: packages/admin/src/components/ContentTypeList.tsx:213
-#: packages/admin/src/components/RepeaterField.tsx:166
+#: packages/admin/src/components/RepeaterField.tsx:167
 msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# objekt)} other {(# objekt)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5115
+#: packages/admin/src/components/ContentEditor.tsx:5116
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} av # tecken, minst {min}} other {{counted} av # tecken, minst {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5120
+#: packages/admin/src/components/ContentEditor.tsx:5121
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} av # tecken} other {{counted} av # tecken}}"
 
@@ -247,7 +247,7 @@ msgid "{0, plural, one {# entry} other {# entries}}"
 msgstr "{0, plural, one {# post} other {# poster}}"
 
 #. placeholder {0}: count ?? issues.length
-#: packages/admin/src/components/BlocksField.tsx:579
+#: packages/admin/src/components/BlocksField.tsx:582
 msgid "{0, plural, one {# field needs attention} other {# fields need attention}}"
 msgstr "{0, plural, one {# fält behöver åtgärdas} other {# fält behöver åtgärdas}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {Lägg till # video} other {Lägg till # videor}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5125
+#: packages/admin/src/components/ContentEditor.tsx:5126
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Minst # tecken} other {Minst # tecken}}"
 
@@ -773,7 +773,7 @@ msgstr "{label}: ingen översättning"
 msgid "{label} — view translation"
 msgstr "{label}: visa översättning"
 
-#: packages/admin/src/components/BlocksField.tsx:1755
+#: packages/admin/src/components/BlocksField.tsx:1758
 msgid "{label} · version {versionNumber}"
 msgstr "{label} · version {versionNumber}"
 
@@ -783,7 +783,7 @@ msgid "{label} {position}"
 msgstr "{label} {position}"
 
 #: packages/admin/src/components/BlockListField.tsx:1037
-#: packages/admin/src/components/BlocksField.tsx:1706
+#: packages/admin/src/components/BlocksField.tsx:1709
 msgid "{label} actions"
 msgstr "Åtgärder för {label}"
 
@@ -819,7 +819,7 @@ msgstr "Alternativ för {label}"
 msgid "{label}, {restored}"
 msgstr "{label}, {restored}"
 
-#: packages/admin/src/components/BlocksField.tsx:2390
+#: packages/admin/src/components/BlocksField.tsx:2393
 msgid "{label}: {value}"
 msgstr "{label}: {value}"
 
@@ -827,7 +827,7 @@ msgstr "{label}: {value}"
 msgid "{lateness} late"
 msgstr "{lateness} försenad"
 
-#: packages/admin/src/components/BlocksField.tsx:1334
+#: packages/admin/src/components/BlocksField.tsx:1337
 msgid "{list} +{more}"
 msgstr "{list} +{more}"
 
@@ -859,7 +859,7 @@ msgstr "{maximum, plural, one {Max # objekt} other {Max # objekt}}"
 msgid "{maximum, plural, one {Use at most # character} other {Use at most # characters}}"
 msgstr "{maximum, plural, one {Använd högst # tecken} other {Använd högst # tecken}}"
 
-#: packages/admin/src/components/BlocksField.tsx:517
+#: packages/admin/src/components/BlocksField.tsx:520
 msgid "{maxItems, plural, one {This field holds up to # block.} other {This field holds up to # blocks.}}"
 msgstr "{maxItems, plural, one {Fältet rymmer upp till # block.} other {Fältet rymmer upp till # block.}}"
 
@@ -884,12 +884,12 @@ msgid "{more, plural, one {Show # more person} other {Show # more people}}"
 msgstr "{more, plural, one {Visa # person till} other {Visa # personer till}}"
 
 #: packages/admin/src/components/BlockListField.tsx:677
-#: packages/admin/src/components/BlocksField.tsx:1141
+#: packages/admin/src/components/BlocksField.tsx:1144
 msgid "{moved} is already first"
 msgstr "{moved} är redan först"
 
 #: packages/admin/src/components/BlockListField.tsx:677
-#: packages/admin/src/components/BlocksField.tsx:1142
+#: packages/admin/src/components/BlocksField.tsx:1145
 msgid "{moved} is already last"
 msgstr "{moved} är redan sist"
 
@@ -1130,11 +1130,11 @@ msgstr "{title} är nu publicerad."
 msgid "{title} now goes live {when}."
 msgstr "Ny publiceringstid för {title}: {when}."
 
-#: packages/admin/src/components/BlocksField.tsx:1035
+#: packages/admin/src/components/BlocksField.tsx:1038
 msgid "{toFix, plural, one {# to fix. Go to the problem} other {# to fix. Go to the next problem}}"
 msgstr "{toFix, plural, one {# att åtgärda. Gå till problemet} other {# att åtgärda. Gå till nästa problem}}"
 
-#: packages/admin/src/components/BlocksField.tsx:1041
+#: packages/admin/src/components/BlocksField.tsx:1044
 msgid "{toFix, plural, one {# to fix} other {# to fix}}"
 msgstr "{toFix, plural, one {# att åtgärda} other {# att åtgärda}}"
 
@@ -1222,7 +1222,7 @@ msgstr "<0>{name}</0> redigerar den här posten. Öppna den skrivskyddad eller t
 msgid "<0>{name}</0> now holds this entry, so your changes are no longer being saved. Take it back to carry on."
 msgstr "<0>{name}</0> har nu låst posten, så dina ändringar sparas inte längre. Ta tillbaka den för att fortsätta."
 
-#: packages/admin/src/components/BlocksField.tsx:1515
+#: packages/admin/src/components/BlocksField.tsx:1518
 #: packages/admin/src/components/editor/DragHandleWrapper.tsx:242
 msgid "<0>Alt-click</0> to add above"
 msgstr "<0>Alt-klicka</0> för att lägga till ovanför"
@@ -1231,12 +1231,12 @@ msgstr "<0>Alt-klicka</0> för att lägga till ovanför"
 msgid "<0>Click</0> to add below"
 msgstr "<0>Klicka</0> för att lägga till nedanför"
 
-#: packages/admin/src/components/BlocksField.tsx:1561
+#: packages/admin/src/components/BlocksField.tsx:1564
 #: packages/admin/src/components/editor/DragHandleWrapper.tsx:284
 msgid "<0>Click</0> to open menu"
 msgstr "<0>Klicka</0> för att öppna menyn"
 
-#: packages/admin/src/components/BlocksField.tsx:1557
+#: packages/admin/src/components/BlocksField.tsx:1560
 #: packages/admin/src/components/editor/DragHandleWrapper.tsx:280
 msgid "<0>Drag</0> to move"
 msgstr "<0>Dra</0> för att flytta"
@@ -1427,13 +1427,13 @@ msgstr "Det går inte att skapa en slug från de här rollnamnen. Skriv en manue
 #: packages/admin/src/components/BylineFieldEditor.tsx:128
 #: packages/admin/src/components/BylineFieldEditor.tsx:372
 #: packages/admin/src/components/ContentTypeEditor.tsx:238
-#: packages/admin/src/components/FieldEditor.tsx:440
-#: packages/admin/src/components/FieldEditor.tsx:1180
+#: packages/admin/src/components/FieldEditor.tsx:441
+#: packages/admin/src/components/FieldEditor.tsx:1182
 msgid "A slug cannot be generated from this label. Type one manually using lowercase letters, numbers, and underscores."
 msgstr "Det går inte att skapa en slug från den här etiketten. Skriv en manuellt med gemener, siffror och understreck."
 
-#: packages/admin/src/components/FieldEditor.tsx:484
-#: packages/admin/src/components/FieldEditor.tsx:1685
+#: packages/admin/src/components/FieldEditor.tsx:485
+#: packages/admin/src/components/FieldEditor.tsx:1687
 msgid "A slug cannot be generated from this label. Type one manually."
 msgstr "Det går inte att skapa en slug från den här etiketten. Skriv en manuellt."
 
@@ -1579,7 +1579,7 @@ msgstr "Aktiv"
 #. placeholder {0}: blockType.currentVersion
 #. placeholder {0}: version.version
 #: packages/admin/src/components/BlockTypeList.tsx:81
-#: packages/admin/src/components/FieldEditor.tsx:1538
+#: packages/admin/src/components/FieldEditor.tsx:1540
 msgid "Active v{0}"
 msgstr "Aktiv v{0}"
 
@@ -1612,7 +1612,7 @@ msgstr "Lägg till {singularLower} i 1 inlägg"
 msgid "Add {singularLower} to posts"
 msgstr "Lägg till {singularLower} i inlägg"
 
-#: packages/admin/src/components/BlocksField.tsx:2329
+#: packages/admin/src/components/BlocksField.tsx:2332
 msgid "Add a caption"
 msgstr "Lägg till en bildtext"
 
@@ -1637,35 +1637,35 @@ msgstr "Lägg till en person eller ett team som ska krediteras för ditt innehå
 msgid "Add another byline"
 msgstr "Lägg till ytterligare en skribent"
 
-#: packages/admin/src/components/BlocksField.tsx:1163
+#: packages/admin/src/components/BlocksField.tsx:1166
 msgid "Add at least {minItems} blocks."
 msgstr "Lägg till minst {minItems} block."
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:138
-#: packages/admin/src/components/FieldEditor.tsx:388
+#: packages/admin/src/components/FieldEditor.tsx:389
 msgid "Add at least one option."
 msgstr "Lägg till minst ett alternativ."
 
-#: packages/admin/src/components/FieldEditor.tsx:475
-#: packages/admin/src/components/FieldEditor.tsx:1623
+#: packages/admin/src/components/FieldEditor.tsx:476
+#: packages/admin/src/components/FieldEditor.tsx:1625
 msgid "Add at least one sub-field to define the repeater structure."
 msgstr "Lägg till minst ett underfält för att definiera repeaterstrukturen."
 
-#: packages/admin/src/components/BlocksField.tsx:998
+#: packages/admin/src/components/BlocksField.tsx:1001
 #: packages/admin/src/components/BlockTypePicker.tsx:80
 msgid "Add block"
 msgstr "Lägg till block"
 
-#: packages/admin/src/components/BlocksField.tsx:1736
+#: packages/admin/src/components/BlocksField.tsx:1739
 msgid "Add block above"
 msgstr "Lägg till block ovanför"
 
-#: packages/admin/src/components/BlocksField.tsx:1513
-#: packages/admin/src/components/BlocksField.tsx:1737
+#: packages/admin/src/components/BlocksField.tsx:1516
+#: packages/admin/src/components/BlocksField.tsx:1740
 msgid "Add block below"
 msgstr "Lägg till block nedanför"
 
-#: packages/admin/src/components/BlocksField.tsx:1532
+#: packages/admin/src/components/BlocksField.tsx:1535
 msgid "Add block below {label}"
 msgstr "Lägg till block under {label}"
 
@@ -1699,7 +1699,7 @@ msgstr "Lägg till innehåll"
 msgid "Add Custom Link"
 msgstr "Lägg till anpassad länk"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:618
+#: packages/admin/src/components/ImageFieldRenderer.tsx:619
 msgid "Add dark mode variant"
 msgstr "Lägg till variant för mörkt läge"
 
@@ -1709,8 +1709,8 @@ msgid "Add Domain"
 msgstr "Lägg till domän"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:808
-#: packages/admin/src/components/FieldEditor.tsx:1010
-#: packages/admin/src/components/FieldEditor.tsx:1832
+#: packages/admin/src/components/FieldEditor.tsx:1012
+#: packages/admin/src/components/FieldEditor.tsx:1852
 msgid "Add Field"
 msgstr "Lägg till fält"
 
@@ -1730,7 +1730,7 @@ msgstr "Lägg till fält för att definiera strukturen på ditt innehåll"
 msgid "Add First Field"
 msgstr "Lägg till första fältet"
 
-#: packages/admin/src/components/RepeaterField.tsx:188
+#: packages/admin/src/components/RepeaterField.tsx:189
 msgid "Add First Item"
 msgstr "Lägg till första objektet"
 
@@ -1747,7 +1747,7 @@ msgstr "Lägg till bilder i galleriet"
 msgid "Add item"
 msgstr "Lägg till objekt"
 
-#: packages/admin/src/components/RepeaterField.tsx:172
+#: packages/admin/src/components/RepeaterField.tsx:173
 msgid "Add Item"
 msgstr "Lägg till objekt"
 
@@ -1799,8 +1799,8 @@ msgstr "Lägg till en eller flera länkknappar"
 msgid "Add Passkey"
 msgstr "Lägg till passkey"
 
-#: packages/admin/src/components/ContentEditor.tsx:5029
-#: packages/admin/src/components/ContentEditor.tsx:5029
+#: packages/admin/src/components/ContentEditor.tsx:5030
+#: packages/admin/src/components/ContentEditor.tsx:5030
 msgid "Add reference"
 msgstr "Lägg till referens"
 
@@ -1830,7 +1830,7 @@ msgstr "Lägg till valda"
 msgid "Add SEO metadata fields (title, description, image) and include in sitemap"
 msgstr "Lägg till SEO-metadatafält (titel, beskrivning, bild) och inkludera i webbplatskartan"
 
-#: packages/admin/src/components/FieldEditor.tsx:1610
+#: packages/admin/src/components/FieldEditor.tsx:1612
 msgid "Add Sub-Field"
 msgstr "Lägg till underfält"
 
@@ -1968,12 +1968,12 @@ msgstr "Administrationsnavigering"
 msgid "Administrator"
 msgstr "Administratör"
 
-#: packages/admin/src/components/BlocksField.tsx:2451
+#: packages/admin/src/components/BlocksField.tsx:2454
 #: packages/admin/src/components/PortableTextEditor.tsx:510
 msgid "Advanced"
 msgstr "Avancerat"
 
-#: packages/admin/src/components/BlocksField.tsx:2434
+#: packages/admin/src/components/BlocksField.tsx:2437
 msgid "Advanced: {blockLabel}"
 msgstr "Avancerat: {blockLabel}"
 
@@ -2096,7 +2096,7 @@ msgstr "Alla uppladdningar är klara"
 msgid "Allow MCP tokens with plugin-tool scope to invoke these routes."
 msgstr "Låt MCP-tokens med behörigheten plugin-tool anropa de här rutterna."
 
-#: packages/admin/src/components/FieldEditor.tsx:1414
+#: packages/admin/src/components/FieldEditor.tsx:1416
 msgid "Allow multiple references"
 msgstr "Tillåt flera referenser"
 
@@ -2109,8 +2109,8 @@ msgstr "Tillåt användare från specifika domäner att registrera sig"
 msgid "Allow visitors to leave comments on this collection's content"
 msgstr "Låt besökare kommentera innehållet i den här samlingen"
 
-#: packages/admin/src/components/FieldEditor.tsx:1441
-#: packages/admin/src/components/FieldEditor.tsx:1458
+#: packages/admin/src/components/FieldEditor.tsx:1443
+#: packages/admin/src/components/FieldEditor.tsx:1460
 msgid "Allowed block types"
 msgstr "Tillåtna blocktyper"
 
@@ -2281,7 +2281,7 @@ msgid "Another editor"
 msgstr "En annan redaktör"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:151
-#: packages/admin/src/components/FieldEditor.tsx:520
+#: packages/admin/src/components/FieldEditor.tsx:521
 msgid "Another field already uses this slug. Enter a different one."
 msgstr "Ett annat fält använder redan den här slugen. Ange en annan."
 
@@ -2309,7 +2309,7 @@ msgstr "En annan relation använder redan den här slugen. Ange en annan."
 msgid "Another section already uses this slug. Enter a different one."
 msgstr "En annan sektion använder redan den här slugen. Ange en annan."
 
-#: packages/admin/src/components/FieldEditor.tsx:490
+#: packages/admin/src/components/FieldEditor.tsx:491
 msgid "Another sub-field already uses this slug. Enter a different one."
 msgstr "Ett annat underfält använder redan den här slugen. Ange en annan."
 
@@ -2416,7 +2416,7 @@ msgstr "Godkänd"
 msgid "Approving…"
 msgstr "Godkänner …"
 
-#: packages/admin/src/components/FieldEditor.tsx:730
+#: packages/admin/src/components/FieldEditor.tsx:731
 msgid "Arbitrary JSON data"
 msgstr "Godtycklig JSON-data"
 
@@ -2477,11 +2477,11 @@ msgstr "Assistenter som är anslutna via MCP behöver godkännande från en admi
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5148
+#: packages/admin/src/components/ContentEditor.tsx:5149
 msgid "At least {min}"
 msgstr "Minst {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5145
+#: packages/admin/src/components/ContentEditor.tsx:5146
 msgid "At most {max}"
 msgstr "Högst {max}"
 
@@ -2655,7 +2655,7 @@ msgstr "Tillbaka"
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
 #: packages/admin/src/components/BulkTagDialog.tsx:501
-#: packages/admin/src/components/FieldEditor.tsx:1820
+#: packages/admin/src/components/FieldEditor.tsx:1840
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
 #: packages/admin/src/components/WordPressImport.tsx:1586
 #: packages/admin/src/components/WordPressImport.tsx:2638
@@ -2748,7 +2748,7 @@ msgstr "Före sändning:"
 msgid "Before you continue:"
 msgstr "Innan du fortsätter:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5142
+#: packages/admin/src/components/ContentEditor.tsx:5143
 msgid "Between {min} and {max}"
 msgstr "Mellan {min} och {max}"
 
@@ -2788,7 +2788,7 @@ msgstr "Blocktypsversioner"
 msgid "Block types"
 msgstr "Blocktyper"
 
-#: packages/admin/src/components/FieldEditor.tsx:1448
+#: packages/admin/src/components/FieldEditor.tsx:1450
 msgid "Block types could not be loaded."
 msgstr "Blocktyperna kunde inte läsas in."
 
@@ -2796,7 +2796,7 @@ msgstr "Blocktyperna kunde inte läsas in."
 msgid "Blockers"
 msgstr "Hinder"
 
-#: packages/admin/src/components/FieldEditor.tsx:753
+#: packages/admin/src/components/FieldEditor.tsx:754
 msgid "Blocks"
 msgstr "Block"
 
@@ -2806,8 +2806,8 @@ msgid "Bold"
 msgstr "Fet"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:58
-#: packages/admin/src/components/FieldEditor.tsx:681
-#: packages/admin/src/components/FieldEditor.tsx:1704
+#: packages/admin/src/components/FieldEditor.tsx:682
+#: packages/admin/src/components/FieldEditor.tsx:1706
 msgid "Boolean"
 msgstr "Boolean"
 
@@ -2997,7 +2997,7 @@ msgstr "Kan inte nå EmDash"
 #: packages/admin/src/components/editorial/MarginComments.tsx:648
 #: packages/admin/src/components/editorial/MarginComments.tsx:1087
 #: packages/admin/src/components/editorial/MarginComments.tsx:1088
-#: packages/admin/src/components/FieldEditor.tsx:1825
+#: packages/admin/src/components/FieldEditor.tsx:1845
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
 #: packages/admin/src/components/MediaPickerModal.tsx:1654
@@ -3126,7 +3126,7 @@ msgstr "Celler sammanfogade"
 msgid "Center"
 msgstr "Centrera"
 
-#: packages/admin/src/components/FieldEditor.tsx:1068
+#: packages/admin/src/components/FieldEditor.tsx:1070
 msgid "Change"
 msgstr "Ändra"
 
@@ -3172,7 +3172,7 @@ msgstr "Ändra publiceringsdatum: {0}"
 msgid "Change schedule"
 msgstr "Ändra schemaläggning"
 
-#: packages/admin/src/components/FieldEditor.tsx:1014
+#: packages/admin/src/components/FieldEditor.tsx:1016
 msgid "Change the field's label and what it accepts."
 msgstr "Ändra fältets etikett och vad fältet tar emot."
 
@@ -3371,7 +3371,7 @@ msgstr "Kontrollerar …"
 msgid "Choose {label}"
 msgstr "Välj {label}"
 
-#: packages/admin/src/components/FieldEditor.tsx:427
+#: packages/admin/src/components/FieldEditor.tsx:428
 msgid "Choose a collection."
 msgstr "Välj en samling."
 
@@ -3406,7 +3406,7 @@ msgstr "Välj en {0}-bild som inte är tom."
 msgid "Choose a recognized timezone for reliable date display."
 msgstr "Välj en giltig tidszon så att datum visas korrekt."
 
-#: packages/admin/src/components/FieldEditor.tsx:426
+#: packages/admin/src/components/FieldEditor.tsx:427
 msgid "Choose a relationship."
 msgstr "Välj en relation."
 
@@ -3434,7 +3434,7 @@ msgstr "Välj en bild från biblioteket eller ladda upp en ny."
 msgid "Choose another option"
 msgstr "Välj ett annat alternativ"
 
-#: packages/admin/src/components/FieldEditor.tsx:503
+#: packages/admin/src/components/FieldEditor.tsx:504
 msgid "Choose at least one block type."
 msgstr "Välj minst en blocktyp."
 
@@ -3476,7 +3476,7 @@ msgstr "Välj samma paketfil igen för att slutföra uppladdningen."
 msgid "Choose Touch ID or another available credential manager, then confirm with your fingerprint or Mac password."
 msgstr "Välj Touch ID eller en annan tillgänglig lösenordshanterare och bekräfta sedan med fingeravtryck eller ditt Mac-lösenord."
 
-#: packages/admin/src/components/FieldEditor.tsx:1016
+#: packages/admin/src/components/FieldEditor.tsx:1018
 msgid "Choose what kind of content the field holds."
 msgstr "Välj vilken typ av innehåll fältet ska innehålla."
 
@@ -3658,7 +3658,7 @@ msgstr "Kodblock"
 msgid "Code block actions"
 msgstr "Åtgärder för kodblock"
 
-#: packages/admin/src/components/BlocksField.tsx:1074
+#: packages/admin/src/components/BlocksField.tsx:1077
 msgid "Collapse all"
 msgstr "Fäll ihop alla"
 
@@ -3892,7 +3892,7 @@ msgstr "Slutför registrering"
 msgid "Component"
 msgstr "Komponent"
 
-#: packages/admin/src/components/FieldEditor.tsx:1010
+#: packages/admin/src/components/FieldEditor.tsx:1012
 msgid "Configure Field"
 msgstr "Konfigurera fält"
 
@@ -4289,7 +4289,7 @@ msgstr "Kunde inte identifiera WordPress"
 msgid "Couldn’t join. Try again."
 msgstr "Kunde inte gå med. Försök igen."
 
-#: packages/admin/src/components/ContentEditor.tsx:5006
+#: packages/admin/src/components/ContentEditor.tsx:5007
 msgid "Couldn't load all references."
 msgstr "Kunde inte läsa in alla referenser."
 
@@ -4433,7 +4433,7 @@ msgstr "Skapa översättning till {0}"
 msgid "Create {singularLower}"
 msgstr "Skapa {singularLower}"
 
-#: packages/admin/src/components/FieldEditor.tsx:1452
+#: packages/admin/src/components/FieldEditor.tsx:1454
 msgid "Create a block type before adding a blocks field."
 msgstr "Skapa en blocktyp innan du lägger till ett blockfält."
 
@@ -4527,7 +4527,7 @@ msgstr "Skapa omdirigering för den här sökvägen"
 msgid "Create redirect rules to manage URL changes."
 msgstr "Skapa omdirigeringsregler för att hantera URL-ändringar."
 
-#: packages/admin/src/components/FieldEditor.tsx:1091
+#: packages/admin/src/components/FieldEditor.tsx:1093
 msgid "Create relation"
 msgstr "Skapa relation"
 
@@ -4746,9 +4746,11 @@ msgstr "Anpassa sidofältet"
 msgid "Daily automatic backups"
 msgstr "Dagliga automatiska säkerhetskopior"
 
-#: packages/admin/src/components/FieldEditor.tsx:1798
-#: packages/admin/src/components/FieldEditor.tsx:1801
-#: packages/admin/src/components/ImageFieldRenderer.tsx:562
+#: packages/admin/src/components/FieldEditor.tsx:1751
+#: packages/admin/src/components/FieldEditor.tsx:1754
+#: packages/admin/src/components/FieldEditor.tsx:1818
+#: packages/admin/src/components/FieldEditor.tsx:1821
+#: packages/admin/src/components/ImageFieldRenderer.tsx:563
 msgid "Dark mode variant"
 msgstr "Variant för mörkt läge"
 
@@ -4772,12 +4774,12 @@ msgstr "Definitioner som lagras i databasen och kan användas i blockfält."
 msgid "Date"
 msgstr "Datum"
 
-#: packages/admin/src/components/FieldEditor.tsx:687
-#: packages/admin/src/components/FieldEditor.tsx:1705
+#: packages/admin/src/components/FieldEditor.tsx:688
+#: packages/admin/src/components/FieldEditor.tsx:1707
 msgid "Date & Time"
 msgstr "Datum och tid"
 
-#: packages/admin/src/components/FieldEditor.tsx:688
+#: packages/admin/src/components/FieldEditor.tsx:689
 msgid "Date and time picker"
 msgstr "Väljare för datum och tid"
 
@@ -4797,7 +4799,7 @@ msgstr "Datumformat"
 msgid "Date range"
 msgstr "Datumintervall"
 
-#: packages/admin/src/components/FieldEditor.tsx:670
+#: packages/admin/src/components/FieldEditor.tsx:671
 msgid "Decimal number"
 msgstr "Decimaltal"
 
@@ -4852,7 +4854,7 @@ msgstr "Definiera strukturen på ditt innehåll"
 msgid "Defined in code"
 msgstr "Definierad i kod"
 
-#: packages/admin/src/components/BlocksField.tsx:1193
+#: packages/admin/src/components/BlocksField.tsx:1196
 #: packages/admin/src/components/BylineFormDialog.tsx:549
 #: packages/admin/src/components/comments/CommentInbox.tsx:337
 #: packages/admin/src/components/comments/CommentInbox.tsx:463
@@ -4935,7 +4937,7 @@ msgstr "Ta bort widgetområdet {0}"
 msgid "Delete {0}?"
 msgstr "Ta bort {0}?"
 
-#: packages/admin/src/components/BlocksField.tsx:1191
+#: packages/admin/src/components/BlocksField.tsx:1194
 msgid "Delete {confirmName}?"
 msgstr "Ta bort {confirmName}?"
 
@@ -5094,8 +5096,8 @@ msgstr "Ta bort widget?"
 msgid "Deleted"
 msgstr "Borttagen"
 
-#: packages/admin/src/components/BlocksField.tsx:914
-#: packages/admin/src/components/BlocksField.tsx:940
+#: packages/admin/src/components/BlocksField.tsx:917
+#: packages/admin/src/components/BlocksField.tsx:943
 msgid "Deleted {name}"
 msgstr "Tog bort {name}"
 
@@ -5119,7 +5121,7 @@ msgstr "Om du tar bort ”{0}” tas även alla dess termer bort på alla språk
 msgid "Deleting \"{0}\" will also remove {1, plural, one {# stored value} other {# stored values}} across all bylines. This cannot be undone."
 msgstr "Om du tar bort ”{0}” försvinner även {1, plural, one {# sparat värde} other {# sparade värden}} från alla skribenter. Det går inte att ångra."
 
-#: packages/admin/src/components/BlocksField.tsx:1194
+#: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
 #: packages/admin/src/components/ContentList.tsx:1862
@@ -5655,7 +5657,7 @@ msgstr "Dubblerade omdirigeringar utelämnades"
 msgid "Duplicated {copied}"
 msgstr "Duplicerade {copied}"
 
-#: packages/admin/src/components/BlocksField.tsx:856
+#: packages/admin/src/components/BlocksField.tsx:859
 msgid "Duplicated {name}"
 msgstr "Duplicerade {name}"
 
@@ -5752,7 +5754,7 @@ msgstr "Redigera {label}"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:461
 #: packages/admin/src/components/ImageFieldRenderer.tsx:462
 #: packages/admin/src/components/ImageFieldRenderer.tsx:525
-#: packages/admin/src/components/ImageFieldRenderer.tsx:593
+#: packages/admin/src/components/ImageFieldRenderer.tsx:594
 #: packages/admin/src/components/MediaPickerModal.tsx:1650
 msgid "Edit asset"
 msgstr "Redigera mediefil"
@@ -5785,7 +5787,7 @@ msgstr "Redigera innehåll"
 msgid "Edit content type"
 msgstr "Redigera innehållstyp"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:591
+#: packages/admin/src/components/ImageFieldRenderer.tsx:592
 msgid "Edit dark mode asset"
 msgstr "Redigera mediefil för mörkt läge"
 
@@ -5793,7 +5795,7 @@ msgstr "Redigera mediefil för mörkt läge"
 msgid "Edit Domain"
 msgstr "Redigera domän"
 
-#: packages/admin/src/components/FieldEditor.tsx:1010
+#: packages/admin/src/components/FieldEditor.tsx:1012
 msgid "Edit Field"
 msgstr "Redigera fält"
 
@@ -5969,7 +5971,8 @@ msgstr "Redigerarens sidofält har återställts"
 msgid "Editor sidebar sections"
 msgstr "Sektioner i redigerarens sidofält"
 
-#: packages/admin/src/components/FieldEditor.tsx:1796
+#: packages/admin/src/components/FieldEditor.tsx:1749
+#: packages/admin/src/components/FieldEditor.tsx:1816
 msgid "Editors can select a second image that the site shows in dark mode."
 msgstr "Redaktörer kan välja en andra bild som webbplatsen visar i mörkt läge."
 
@@ -6227,7 +6230,7 @@ msgid "Enter a full URL, such as https://example.com."
 msgstr "Ange en fullständig URL, till exempel https://example.com."
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:119
-#: packages/admin/src/components/FieldEditor.tsx:342
+#: packages/admin/src/components/FieldEditor.tsx:343
 #: packages/admin/src/components/MenuEditor.tsx:136
 #: packages/admin/src/components/MenuEditor.tsx:254
 #: packages/admin/src/components/MenuList.tsx:40
@@ -6236,7 +6239,7 @@ msgstr "Ange en fullständig URL, till exempel https://example.com."
 msgid "Enter a label."
 msgstr "Ange en etikett."
 
-#: packages/admin/src/components/FieldEditor.tsx:345
+#: packages/admin/src/components/FieldEditor.tsx:346
 msgid "Enter a maximum that is at least the minimum."
 msgstr "Ange ett maxvärde som är minst lika stort som minvärdet."
 
@@ -6261,11 +6264,11 @@ msgstr "Ange ett tal på högst {max}."
 msgid "Enter a number of {min} or more."
 msgstr "Ange ett tal på minst {min}."
 
-#: packages/admin/src/components/FieldEditor.tsx:346
+#: packages/admin/src/components/FieldEditor.tsx:347
 msgid "Enter a number of 100 or less."
 msgstr "Ange ett tal på högst 100."
 
-#: packages/admin/src/components/FieldEditor.tsx:344
+#: packages/admin/src/components/FieldEditor.tsx:345
 msgid "Enter a number."
 msgstr "Ange ett tal."
 
@@ -6280,7 +6283,7 @@ msgstr "Ange en giltig tidszon för att spara"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:127
 #: packages/admin/src/components/BylineFormDialog.tsx:317
-#: packages/admin/src/components/FieldEditor.tsx:341
+#: packages/admin/src/components/FieldEditor.tsx:342
 #: packages/admin/src/components/RelationForm.tsx:173
 #: packages/admin/src/components/Sections.tsx:98
 #: packages/admin/src/components/TaxonomyManager.tsx:106
@@ -6311,7 +6314,7 @@ msgstr "Ange en URL."
 msgid "Enter a valid email address, such as name@example.com."
 msgstr "Ange en giltig e-postadress, till exempel namn@example.com."
 
-#: packages/admin/src/components/FieldEditor.tsx:454
+#: packages/admin/src/components/FieldEditor.tsx:455
 msgid "Enter a valid regular expression."
 msgstr "Ange ett giltigt reguljärt uttryck."
 
@@ -6320,7 +6323,7 @@ msgid "Enter a valid time"
 msgstr "Ange en giltig tid"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5196
+#: packages/admin/src/components/ContentEditor.tsx:5197
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Ange en giltig URL (t.ex. https://example.com)"
 
@@ -6328,11 +6331,11 @@ msgstr "Ange en giltig URL (t.ex. https://example.com)"
 msgid "Enter a whole number"
 msgstr "Ange ett heltal"
 
-#: packages/admin/src/components/FieldEditor.tsx:343
+#: packages/admin/src/components/FieldEditor.tsx:344
 msgid "Enter a whole number of 0 or more."
 msgstr "Ange ett heltal på minst 0."
 
-#: packages/admin/src/components/FieldEditor.tsx:413
+#: packages/admin/src/components/FieldEditor.tsx:414
 msgid "Enter a whole number of 1 or more."
 msgstr "Ange ett heltal på minst 1."
 
@@ -6400,13 +6403,13 @@ msgstr "Ange URL:en till din WordPress-webbplats"
 msgid "Entries"
 msgstr "Poster"
 
-#: packages/admin/src/components/FieldEditor.tsx:1128
-#: packages/admin/src/components/FieldEditor.tsx:1381
+#: packages/admin/src/components/FieldEditor.tsx:1130
+#: packages/admin/src/components/FieldEditor.tsx:1383
 msgid "Entries that link to this one"
 msgstr "Poster som länkar till den här posten"
 
-#: packages/admin/src/components/FieldEditor.tsx:1127
-#: packages/admin/src/components/FieldEditor.tsx:1380
+#: packages/admin/src/components/FieldEditor.tsx:1129
+#: packages/admin/src/components/FieldEditor.tsx:1382
 msgid "Entries this one links to"
 msgstr "Poster som den här posten länkar till"
 
@@ -6503,7 +6506,7 @@ msgstr "Befintligt innehåll är indexerat. Nya ändringar spåras automatiskt."
 msgid "Exists"
 msgstr "Finns"
 
-#: packages/admin/src/components/BlocksField.tsx:1074
+#: packages/admin/src/components/BlocksField.tsx:1077
 msgid "Expand all"
 msgstr "Fäll ut alla"
 
@@ -7759,15 +7762,15 @@ msgstr "Fält skapat"
 msgid "Field deleted"
 msgstr "Fält borttaget"
 
-#: packages/admin/src/components/FieldEditor.tsx:1650
+#: packages/admin/src/components/FieldEditor.tsx:1652
 msgid "Field label"
 msgstr "Fältetikett"
 
-#: packages/admin/src/components/FieldEditor.tsx:1156
+#: packages/admin/src/components/FieldEditor.tsx:1158
 msgid "Field Label"
 msgstr "Fältetikett"
 
-#: packages/admin/src/components/FieldEditor.tsx:1165
+#: packages/admin/src/components/FieldEditor.tsx:1167
 msgid "Field slugs cannot be changed after creation"
 msgstr "Fältets slug kan inte ändras efter att den skapats"
 
@@ -7779,7 +7782,7 @@ msgstr "Fälttyp kan inte ändras efter att den skapats."
 msgid "Field updated"
 msgstr "Fält uppdaterat"
 
-#: packages/admin/src/components/FieldEditor.tsx:1681
+#: packages/admin/src/components/FieldEditor.tsx:1683
 msgid "field_slug"
 msgstr "falt_slug"
 
@@ -7793,7 +7796,7 @@ msgstr "Fält"
 msgid "Fields created:"
 msgstr "Fält skapade:"
 
-#: packages/admin/src/components/FieldEditor.tsx:717
+#: packages/admin/src/components/FieldEditor.tsx:718
 msgid "File"
 msgstr "Fil"
 
@@ -7802,7 +7805,7 @@ msgstr "Fil"
 msgid "File {0}"
 msgstr "Fil {0}"
 
-#: packages/admin/src/components/FieldEditor.tsx:718
+#: packages/admin/src/components/FieldEditor.tsx:719
 msgid "File from media library"
 msgstr "Fil från mediebibliotek"
 
@@ -8124,7 +8127,7 @@ msgstr "Gå till inloggningen"
 msgid "Go to text"
 msgstr "Gå till texten"
 
-#: packages/admin/src/components/BlocksField.tsx:1028
+#: packages/admin/src/components/BlocksField.tsx:1031
 msgid "Go to the next problem"
 msgstr "Gå till nästa problem"
 
@@ -8327,7 +8330,7 @@ msgstr "Träffar"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Lås en post medan någon redigerar den och hindra andra från att spara i den"
 
-#: packages/admin/src/components/ContentEditor.tsx:4580
+#: packages/admin/src/components/ContentEditor.tsx:4581
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Innehåller ett post-ID. Ange en målsamling under Innehållstyper om du vill välja poster i stället."
 
@@ -8478,8 +8481,8 @@ msgid "visualEditing.image"
 msgstr "Bild"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
-#: packages/admin/src/components/FieldEditor.tsx:711
-#: packages/admin/src/components/FieldEditor.tsx:1708
+#: packages/admin/src/components/FieldEditor.tsx:712
+#: packages/admin/src/components/FieldEditor.tsx:1710
 #: packages/admin/src/components/PortableTextEditor.tsx:2539
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
@@ -8506,7 +8509,7 @@ msgstr "Bildåtgärder"
 msgid "Image controls"
 msgstr "Bildverktyg"
 
-#: packages/admin/src/components/FieldEditor.tsx:712
+#: packages/admin/src/components/FieldEditor.tsx:713
 msgid "Image from media library"
 msgstr "Bild från mediebibliotek"
 
@@ -8515,10 +8518,10 @@ msgid "Image link"
 msgstr "Bildlänk"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:87
-#: packages/admin/src/components/ImageFieldRenderer.tsx:638
-#: packages/admin/src/components/ImageFieldRenderer.tsx:677
-#: packages/admin/src/components/ImageFieldRenderer.tsx:884
-#: packages/admin/src/components/ImageFieldRenderer.tsx:917
+#: packages/admin/src/components/ImageFieldRenderer.tsx:640
+#: packages/admin/src/components/ImageFieldRenderer.tsx:679
+#: packages/admin/src/components/ImageFieldRenderer.tsx:886
+#: packages/admin/src/components/ImageFieldRenderer.tsx:919
 #: packages/admin/src/components/SeoImageField.tsx:146
 msgid "Image not found"
 msgstr "Bilden hittades inte"
@@ -8718,7 +8721,7 @@ msgstr "I papperskorgen"
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "Öppna Konton och sedan Inloggningsalternativ i Windows-inställningarna och konfigurera en PIN-kod. Fingeravtryck och ansiktsigenkänning är valfria."
 
-#: packages/admin/src/components/BlocksField.tsx:1362
+#: packages/admin/src/components/BlocksField.tsx:1365
 msgid "Inactive version"
 msgstr "Inaktiv version"
 
@@ -8743,7 +8746,7 @@ msgstr "Öka kolumnbredd"
 msgid "Index existing content and keep Used in results up to date."
 msgstr "Indexera befintligt innehåll och håll resultaten under Används i uppdaterade."
 
-#: packages/admin/src/components/FieldEditor.tsx:1215
+#: packages/admin/src/components/FieldEditor.tsx:1217
 #: packages/admin/src/components/RegistryPluginDetail.tsx:594
 msgid "Indexed"
 msgstr "Indexerad"
@@ -8902,8 +8905,8 @@ msgstr "Installerad:"
 msgid "Installing..."
 msgstr "Installerar …"
 
-#: packages/admin/src/components/FieldEditor.tsx:675
-#: packages/admin/src/components/FieldEditor.tsx:1703
+#: packages/admin/src/components/FieldEditor.tsx:676
+#: packages/admin/src/components/FieldEditor.tsx:1705
 msgid "Integer"
 msgstr "Heltal"
 
@@ -8915,7 +8918,7 @@ msgstr "OGILTIGT ANVÄNDARNAMN"
 msgid "Invalid invite link"
 msgstr "Ogiltig inbjudningslänk"
 
-#: packages/admin/src/components/ContentEditor.tsx:5289
+#: packages/admin/src/components/ContentEditor.tsx:5290
 msgid "Invalid JSON"
 msgstr "Ogiltig JSON"
 
@@ -9001,7 +9004,7 @@ msgstr "Kursiv"
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/BlockListField.tsx:401
 #: packages/admin/src/components/PortableTextEditor.tsx:1824
-#: packages/admin/src/components/RepeaterField.tsx:268
+#: packages/admin/src/components/RepeaterField.tsx:269
 msgid "Item {0}"
 msgstr "Objekt {0}"
 
@@ -9074,7 +9077,7 @@ msgid "JS"
 msgstr "JS"
 
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:41
-#: packages/admin/src/components/FieldEditor.tsx:729
+#: packages/admin/src/components/FieldEditor.tsx:730
 msgid "JSON"
 msgstr "JSON"
 
@@ -9146,8 +9149,8 @@ msgid "Kotlin"
 msgstr "Kotlin"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:341
-#: packages/admin/src/components/FieldEditor.tsx:1153
-#: packages/admin/src/components/FieldEditor.tsx:1636
+#: packages/admin/src/components/FieldEditor.tsx:1155
+#: packages/admin/src/components/FieldEditor.tsx:1638
 #: packages/admin/src/components/MenuEditor.tsx:550
 #: packages/admin/src/components/MenuEditor.tsx:553
 #: packages/admin/src/components/MenuEditor.tsx:615
@@ -9283,7 +9286,7 @@ msgstr "Licens"
 msgid "Limit"
 msgstr "Gräns"
 
-#: packages/admin/src/components/BlocksField.tsx:2345
+#: packages/admin/src/components/BlocksField.tsx:2348
 #: packages/admin/src/components/PortableTextEditor.tsx:5525
 msgid "Link"
 msgstr "Länk"
@@ -9300,7 +9303,7 @@ msgstr "Länkalternativ"
 msgid "Link this byline to a user or mark it as a guest profile."
 msgstr "Koppla den här skribenten till en användare eller markera den som gästprofil."
 
-#: packages/admin/src/components/FieldEditor.tsx:724
+#: packages/admin/src/components/FieldEditor.tsx:725
 msgid "Link to another content item"
 msgstr "Länka till ett annat innehållsobjekt"
 
@@ -9458,7 +9461,7 @@ msgid "Loading approval requests…"
 msgstr "Läser in förfrågningar om godkännande …"
 
 #: packages/admin/src/components/BlockTypeList.tsx:51
-#: packages/admin/src/components/FieldEditor.tsx:1445
+#: packages/admin/src/components/FieldEditor.tsx:1447
 msgid "Loading block types…"
 msgstr "Läser in blocktyper …"
 
@@ -9533,7 +9536,7 @@ msgstr "Läser in tillägg …"
 msgid "Loading redirects..."
 msgstr "Läser in omdirigeringar …"
 
-#: packages/admin/src/components/ContentEditor.tsx:5014
+#: packages/admin/src/components/ContentEditor.tsx:5015
 msgid "Loading references..."
 msgstr "Läser in referenser …"
 
@@ -9676,8 +9679,8 @@ msgstr "Logotyp och favicon"
 msgid "Long text"
 msgstr "Lång text"
 
-#: packages/admin/src/components/FieldEditor.tsx:663
-#: packages/admin/src/components/FieldEditor.tsx:1701
+#: packages/admin/src/components/FieldEditor.tsx:664
+#: packages/admin/src/components/FieldEditor.tsx:1703
 msgid "Long Text"
 msgstr "Lång text"
 
@@ -9804,11 +9807,11 @@ msgstr "Sökningen på marknadsplatsen misslyckades"
 msgid "Matched by email"
 msgstr "Matchad via e-post"
 
-#: packages/admin/src/components/FieldEditor.tsx:1767
+#: packages/admin/src/components/FieldEditor.tsx:1787
 msgid "Max Items"
 msgstr "Max antal"
 
-#: packages/admin/src/components/FieldEditor.tsx:1277
+#: packages/admin/src/components/FieldEditor.tsx:1279
 msgid "Max Value"
 msgstr "Maxvärde"
 
@@ -9816,11 +9819,11 @@ msgstr "Maxvärde"
 msgid "Maximum"
 msgstr "Maxantal"
 
-#: packages/admin/src/components/FieldEditor.tsx:1567
+#: packages/admin/src/components/FieldEditor.tsx:1569
 msgid "Maximum blocks"
 msgstr "Max antal block"
 
-#: packages/admin/src/components/FieldEditor.tsx:1239
+#: packages/admin/src/components/FieldEditor.tsx:1241
 msgid "Maximum characters"
 msgstr "Max antal tecken"
 
@@ -10042,19 +10045,19 @@ msgstr "Migreringsguide"
 msgid "Migration key"
 msgstr "Migreringsnyckel"
 
-#: packages/admin/src/components/FieldEditor.tsx:1757
+#: packages/admin/src/components/FieldEditor.tsx:1777
 msgid "Min Items"
 msgstr "Min antal"
 
-#: packages/admin/src/components/FieldEditor.tsx:1267
+#: packages/admin/src/components/FieldEditor.tsx:1269
 msgid "Min Value"
 msgstr "Minvärde"
 
-#: packages/admin/src/components/FieldEditor.tsx:1556
+#: packages/admin/src/components/FieldEditor.tsx:1558
 msgid "Minimum blocks"
 msgstr "Min antal block"
 
-#: packages/admin/src/components/FieldEditor.tsx:1229
+#: packages/admin/src/components/FieldEditor.tsx:1231
 msgid "Minimum characters"
 msgstr "Min antal tecken"
 
@@ -10121,7 +10124,7 @@ msgstr "Mer information"
 
 #: packages/admin/src/components/DialogSection.tsx:28
 #: packages/admin/src/components/FieldHelpLabel.tsx:110
-#: packages/admin/src/components/ImageFieldRenderer.tsx:867
+#: packages/admin/src/components/ImageFieldRenderer.tsx:869
 msgid "More information about {label}"
 msgstr "Mer information om {label}"
 
@@ -10155,8 +10158,8 @@ msgstr "Flytta ”{title}” till papperskorgen? Du kan återställa det senare.
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4981
-#: packages/admin/src/components/FieldEditor.tsx:1527
+#: packages/admin/src/components/ContentEditor.tsx:4982
+#: packages/admin/src/components/FieldEditor.tsx:1529
 msgid "Move {0} down"
 msgstr "Flytta ned {0}"
 
@@ -10172,8 +10175,8 @@ msgstr "Flytta ned {0}"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4970
-#: packages/admin/src/components/FieldEditor.tsx:1508
+#: packages/admin/src/components/ContentEditor.tsx:4971
+#: packages/admin/src/components/FieldEditor.tsx:1510
 msgid "Move {0} up"
 msgstr "Flytta upp {0}"
 
@@ -10245,7 +10248,7 @@ msgstr "Flyttade {filename} till position {0}."
 msgid "Moved {moved} to position {position} of {total}"
 msgstr "{moved} flyttades till position {position} av {total}"
 
-#: packages/admin/src/components/BlocksField.tsx:867
+#: packages/admin/src/components/BlocksField.tsx:870
 #: packages/admin/src/components/useDragAnnouncements.ts:72
 msgid "Moved {name} to position {position} of {total}"
 msgstr "{name} flyttades till position {position} av {total}"
@@ -10339,15 +10342,15 @@ msgstr "Flyttar du från en annan EmDash-webbplats?"
 msgid "Moving to trash..."
 msgstr "Flyttar till papperskorgen …"
 
-#: packages/admin/src/components/FieldEditor.tsx:699
+#: packages/admin/src/components/FieldEditor.tsx:700
 msgid "Multi Select"
 msgstr "Flerval"
 
-#: packages/admin/src/components/FieldEditor.tsx:664
+#: packages/admin/src/components/FieldEditor.tsx:665
 msgid "Multi-line plain text"
 msgstr "Flerradig text"
 
-#: packages/admin/src/components/FieldEditor.tsx:700
+#: packages/admin/src/components/FieldEditor.tsx:701
 msgid "Multiple choices from options"
 msgstr "Flera val från alternativ"
 
@@ -10372,7 +10375,7 @@ msgstr "Min fantastiska blogg"
 msgid "Name"
 msgstr "Namn"
 
-#: packages/admin/src/components/FieldEditor.tsx:1017
+#: packages/admin/src/components/FieldEditor.tsx:1019
 msgid "Name the field and choose what it accepts."
 msgstr "Namnge fältet och välj vad det tar emot."
 
@@ -10533,7 +10536,7 @@ msgstr "Nyaste"
 msgid "News"
 msgstr "Nyheter"
 
-#: packages/admin/src/components/FieldEditor.tsx:1828
+#: packages/admin/src/components/FieldEditor.tsx:1848
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:316
 msgid "Next"
 msgstr "Nästa"
@@ -10607,7 +10610,7 @@ msgstr "Inga godkända kommentarer ännu."
 msgid "No block types defined"
 msgstr "Inga blocktyper har definierats"
 
-#: packages/admin/src/components/BlocksField.tsx:1156
+#: packages/admin/src/components/BlocksField.tsx:1159
 msgid "No blocks yet"
 msgstr "Inga block ännu"
 
@@ -10781,12 +10784,12 @@ msgstr "Ingen inbjudningstoken angiven"
 
 #: packages/admin/src/components/BlockListField.tsx:885
 #: packages/admin/src/components/PortableTextEditor.tsx:1747
-#: packages/admin/src/components/RepeaterField.tsx:179
+#: packages/admin/src/components/RepeaterField.tsx:180
 #: packages/admin/src/components/settings/BackupSettings.tsx:307
 msgid "No items yet"
 msgstr "Inga objekt ännu"
 
-#: packages/admin/src/components/FieldEditor.tsx:1772
+#: packages/admin/src/components/FieldEditor.tsx:1792
 msgid "No limit"
 msgstr "Ingen gräns"
 
@@ -10840,8 +10843,8 @@ msgstr "Inga matchande taggar"
 msgid "No matching timezones"
 msgstr "Inga matchande tidszoner"
 
-#: packages/admin/src/components/FieldEditor.tsx:1244
-#: packages/admin/src/components/FieldEditor.tsx:1282
+#: packages/admin/src/components/FieldEditor.tsx:1246
+#: packages/admin/src/components/FieldEditor.tsx:1284
 msgid "No maximum"
 msgstr "Inget maxvärde"
 
@@ -10862,8 +10865,8 @@ msgstr "Inga menyobjekt ännu"
 msgid "No menus yet"
 msgstr "Inga menyer ännu"
 
-#: packages/admin/src/components/FieldEditor.tsx:1234
-#: packages/admin/src/components/FieldEditor.tsx:1272
+#: packages/admin/src/components/FieldEditor.tsx:1236
+#: packages/admin/src/components/FieldEditor.tsx:1274
 msgid "No minimum"
 msgstr "Inget minimivärde"
 
@@ -10924,7 +10927,7 @@ msgstr "Inga omdirigeringar matchar filtren"
 msgid "No redirects yet"
 msgstr "Inga omdirigeringar ännu"
 
-#: packages/admin/src/components/ContentEditor.tsx:4924
+#: packages/admin/src/components/ContentEditor.tsx:4925
 msgid "No references selected."
 msgstr "Inga referenser valda."
 
@@ -10937,7 +10940,7 @@ msgid "No relations yet."
 msgstr "Inga relationer ännu."
 
 #: packages/admin/src/components/PortableTextEditor.tsx:1073
-#: packages/admin/src/components/RepeaterField.tsx:434
+#: packages/admin/src/components/RepeaterField.tsx:435
 msgid "No results"
 msgstr "Inga resultat"
 
@@ -11085,8 +11088,8 @@ msgstr "Inget du ändrar här sparas."
 msgid "Now · {time}"
 msgstr "Nu · {time}"
 
-#: packages/admin/src/components/FieldEditor.tsx:669
-#: packages/admin/src/components/FieldEditor.tsx:1702
+#: packages/admin/src/components/FieldEditor.tsx:670
+#: packages/admin/src/components/FieldEditor.tsx:1704
 msgid "Number"
 msgstr "Tal"
 
@@ -11195,7 +11198,7 @@ msgid "Open"
 msgstr "Öppna"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4959
+#: packages/admin/src/components/ContentEditor.tsx:4960
 msgid "Open {0} in a new tab"
 msgstr "Öppna {0} i en ny flik"
 
@@ -11253,8 +11256,8 @@ msgstr "Öppna Windows-inställningarna"
 msgid "Open WordPress Profile"
 msgstr "Öppna WordPress-profil"
 
-#: packages/admin/src/components/FieldEditor.tsx:1295
-#: packages/admin/src/components/FieldEditor.tsx:1721
+#: packages/admin/src/components/FieldEditor.tsx:1297
+#: packages/admin/src/components/FieldEditor.tsx:1723
 msgid ""
 "Option 1\n"
 "Option 2\n"
@@ -11290,8 +11293,8 @@ msgid "Optional tooltip on hover"
 msgstr "Valfritt verktygstips när du hovrar"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:432
-#: packages/admin/src/components/FieldEditor.tsx:1292
-#: packages/admin/src/components/FieldEditor.tsx:1714
+#: packages/admin/src/components/FieldEditor.tsx:1294
+#: packages/admin/src/components/FieldEditor.tsx:1716
 msgid "Options (one per line)"
 msgstr "Alternativ (ett per rad)"
 
@@ -11329,7 +11332,7 @@ msgstr "Ordning"
 msgid "Order saved"
 msgstr "Ordning sparad"
 
-#: packages/admin/src/components/FieldEditor.tsx:754
+#: packages/admin/src/components/FieldEditor.tsx:755
 msgid "Ordered page-building blocks"
 msgstr "Block i ordning för att bygga sidor"
 
@@ -11563,7 +11566,7 @@ msgstr "Klistra in din migreringsnyckel"
 msgid "Path"
 msgstr "Sökväg"
 
-#: packages/admin/src/components/FieldEditor.tsx:1252
+#: packages/admin/src/components/FieldEditor.tsx:1254
 msgid "Pattern (Regex)"
 msgstr "Mönster (regex)"
 
@@ -11663,7 +11666,7 @@ msgstr "{label} har plockats upp."
 msgid "Picked up {name}, position {position} of {total}"
 msgstr "{name} har plockats upp, position {position} av {total}"
 
-#: packages/admin/src/components/FieldEditor.tsx:1885
+#: packages/admin/src/components/FieldEditor.tsx:1905
 msgid "Picking entries this one links to lets editors drag them into an order. The other direction lists whatever points at the entry and cannot be reordered."
 msgstr "När fältet väljer poster som den här posten länkar till kan redaktörer dra dem i den ordning de vill. Åt andra hållet listas allt som pekar på posten och den listan går inte att sortera om."
 
@@ -12098,11 +12101,6 @@ msgstr "Publicera nu?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Publicera, avpublicera, schemalägga och avboka schemaläggning av innehåll"
 
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
-msgid "visualEditing.published"
-msgstr "Publicerad"
-
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12114,6 +12112,11 @@ msgstr "Publicerad"
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1993
 msgid "Published"
+msgstr "Publicerad"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:128
+msgid "visualEditing.published"
 msgstr "Publicerad"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12178,11 +12181,11 @@ msgstr "I kö"
 msgid "Quick action on the dashboard"
 msgstr "Snabbåtgärd på översikten"
 
-#: packages/admin/src/components/FieldEditor.tsx:1345
+#: packages/admin/src/components/FieldEditor.tsx:1347
 msgid "Quick create a relationship"
 msgstr "Snabbskapa en relation"
 
-#: packages/admin/src/components/FieldEditor.tsx:1417
+#: packages/admin/src/components/FieldEditor.tsx:1419
 msgid "Quick create names the relationship after this field and this collection, takes how many entries it holds from the switch above, and puts no limit on how many entries link back the other way. <0>Create the relationship yourself</0> to set its slug, the name each side goes by, and both limits, then pick it above."
 msgstr "Snabbskapa döper relationen efter det här fältet och den här samlingen, hämtar hur många poster den rymmer från reglaget ovan och sätter ingen gräns för hur många poster som länkar tillbaka åt andra hållet. <0>Skapa relationen själv</0> om du vill ange slug, namnet på varje sida och båda gränserna. Välj den sedan ovan."
 
@@ -12368,17 +12371,17 @@ msgstr "Omdirigeringar som bildar en slinga importeras avstängda"
 msgid "Redo"
 msgstr "Gör om"
 
-#: packages/admin/src/components/FieldEditor.tsx:723
-#: packages/admin/src/components/FieldEditor.tsx:1304
+#: packages/admin/src/components/FieldEditor.tsx:724
+#: packages/admin/src/components/FieldEditor.tsx:1306
 msgid "Reference"
 msgstr "Referens"
 
-#: packages/admin/src/components/FieldEditor.tsx:1107
-#: packages/admin/src/components/FieldEditor.tsx:1110
-#: packages/admin/src/components/FieldEditor.tsx:1325
-#: packages/admin/src/components/FieldEditor.tsx:1360
-#: packages/admin/src/components/FieldEditor.tsx:1363
-#: packages/admin/src/components/FieldEditor.tsx:1396
+#: packages/admin/src/components/FieldEditor.tsx:1109
+#: packages/admin/src/components/FieldEditor.tsx:1112
+#: packages/admin/src/components/FieldEditor.tsx:1327
+#: packages/admin/src/components/FieldEditor.tsx:1362
+#: packages/admin/src/components/FieldEditor.tsx:1365
+#: packages/admin/src/components/FieldEditor.tsx:1398
 msgid "Referenced collection"
 msgstr "Refererad samling"
 
@@ -12440,10 +12443,10 @@ msgstr "Register"
 msgid "Relations"
 msgstr "Relationer"
 
-#: packages/admin/src/components/FieldEditor.tsx:1081
-#: packages/admin/src/components/FieldEditor.tsx:1312
-#: packages/admin/src/components/FieldEditor.tsx:1315
-#: packages/admin/src/components/FieldEditor.tsx:1340
+#: packages/admin/src/components/FieldEditor.tsx:1083
+#: packages/admin/src/components/FieldEditor.tsx:1314
+#: packages/admin/src/components/FieldEditor.tsx:1317
+#: packages/admin/src/components/FieldEditor.tsx:1342
 msgid "Relationship"
 msgstr "Relation"
 
@@ -12486,15 +12489,15 @@ msgid "visualEditing.removeImage"
 msgstr "Ta bort"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5482
-#: packages/admin/src/components/ContentEditor.tsx:5548
+#: packages/admin/src/components/ContentEditor.tsx:5483
+#: packages/admin/src/components/ContentEditor.tsx:5549
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
 #: packages/admin/src/components/ImageFieldRenderer.tsx:431
 #: packages/admin/src/components/ImageFieldRenderer.tsx:534
-#: packages/admin/src/components/ImageFieldRenderer.tsx:605
-#: packages/admin/src/components/ImageFieldRenderer.tsx:846
+#: packages/admin/src/components/ImageFieldRenderer.tsx:606
+#: packages/admin/src/components/ImageFieldRenderer.tsx:848
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
 #: packages/admin/src/components/PortableTextEditor.tsx:5560
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
@@ -12508,7 +12511,7 @@ msgstr "Ta bort"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4994
+#: packages/admin/src/components/ContentEditor.tsx:4995
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12526,9 +12529,9 @@ msgid "Remove {entry}"
 msgstr "Ta bort {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5480
-#: packages/admin/src/components/ContentEditor.tsx:5546
-#: packages/admin/src/components/ImageFieldRenderer.tsx:833
+#: packages/admin/src/components/ContentEditor.tsx:5481
+#: packages/admin/src/components/ContentEditor.tsx:5547
+#: packages/admin/src/components/ImageFieldRenderer.tsx:835
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
 msgid "Remove {label}"
@@ -12538,7 +12541,7 @@ msgstr "Ta bort {label}"
 msgid "Remove assignment"
 msgstr "Ta bort tilldelning"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:603
+#: packages/admin/src/components/ImageFieldRenderer.tsx:604
 msgid "Remove dark mode variant"
 msgstr "Ta bort variant för mörkt läge"
 
@@ -12572,7 +12575,7 @@ msgstr "Ta bort bilden?"
 
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/PortableTextEditor.tsx:1863
-#: packages/admin/src/components/RepeaterField.tsx:304
+#: packages/admin/src/components/RepeaterField.tsx:305
 msgid "Remove item {0}"
 msgstr "Ta bort objekt {0}"
 
@@ -12595,7 +12598,7 @@ msgstr "Ta bort passkey?"
 msgid "Remove schedule"
 msgstr "Ta bort schemaläggning"
 
-#: packages/admin/src/components/FieldEditor.tsx:1747
+#: packages/admin/src/components/FieldEditor.tsx:1767
 msgid "Remove sub-field"
 msgstr "Ta bort underfält"
 
@@ -12730,7 +12733,7 @@ msgstr "Ändra ordning"
 #. placeholder {0}: blockType?.label ?? block._type
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: collection.label
-#: packages/admin/src/components/BlocksField.tsx:1574
+#: packages/admin/src/components/BlocksField.tsx:1577
 #: packages/admin/src/components/BylineCreditsEditor.tsx:693
 #: packages/admin/src/components/ContentTypeList.tsx:364
 msgid "Reorder {0}"
@@ -12740,11 +12743,11 @@ msgstr "Ändra ordning på {0}"
 msgid "Reorder {label}"
 msgstr "Ändra ordning på {label}"
 
-#: packages/admin/src/components/FieldEditor.tsx:747
+#: packages/admin/src/components/FieldEditor.tsx:748
 msgid "Repeater"
 msgstr "Repeater"
 
-#: packages/admin/src/components/FieldEditor.tsx:748
+#: packages/admin/src/components/FieldEditor.tsx:749
 msgid "Repeating group of fields"
 msgstr "Upprepad grupp av fält"
 
@@ -12755,9 +12758,9 @@ msgstr "Ersätt"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5437
-#: packages/admin/src/components/ContentEditor.tsx:5472
-#: packages/admin/src/components/ContentEditor.tsx:5538
+#: packages/admin/src/components/ContentEditor.tsx:5438
+#: packages/admin/src/components/ContentEditor.tsx:5473
+#: packages/admin/src/components/ContentEditor.tsx:5539
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12766,10 +12769,10 @@ msgstr "Ersätt"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:405
 #: packages/admin/src/components/ImageFieldRenderer.tsx:450
 #: packages/admin/src/components/ImageFieldRenderer.tsx:515
-#: packages/admin/src/components/ImageFieldRenderer.tsx:578
-#: packages/admin/src/components/ImageFieldRenderer.tsx:739
-#: packages/admin/src/components/ImageFieldRenderer.tsx:742
-#: packages/admin/src/components/ImageFieldRenderer.tsx:821
+#: packages/admin/src/components/ImageFieldRenderer.tsx:579
+#: packages/admin/src/components/ImageFieldRenderer.tsx:741
+#: packages/admin/src/components/ImageFieldRenderer.tsx:744
+#: packages/admin/src/components/ImageFieldRenderer.tsx:823
 #: packages/admin/src/components/PortableTextEditor.tsx:4818
 #: packages/admin/src/components/PortableTextEditor.tsx:4900
 #: packages/admin/src/components/SeoImageField.tsx:194
@@ -12779,19 +12782,19 @@ msgstr "Ersätt"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5436
-#: packages/admin/src/components/ImageFieldRenderer.tsx:733
-#: packages/admin/src/components/ImageFieldRenderer.tsx:796
+#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ImageFieldRenderer.tsx:735
+#: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:191
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Replace {label}"
 msgstr "Ersätt {label}"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:576
+#: packages/admin/src/components/ImageFieldRenderer.tsx:577
 msgid "Replace dark mode image"
 msgstr "Byt bild för mörkt läge"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:730
+#: packages/admin/src/components/ImageFieldRenderer.tsx:732
 msgid "Replace dark mode variant for {label}"
 msgstr "Byt variant för mörkt läge i {label}"
 
@@ -12817,7 +12820,7 @@ msgstr "Ersätt originalbilden?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Ersätt original går att använda med bildförhållandet Original."
 
-#: packages/admin/src/components/ContentEditor.tsx:5029
+#: packages/admin/src/components/ContentEditor.tsx:5030
 msgid "Replace reference"
 msgstr "Ersätt referens"
 
@@ -12896,8 +12899,8 @@ msgstr "Kräv en slug innan innehållet kan publiceras"
 #: packages/admin/src/components/block-field-notes.tsx:159
 #: packages/admin/src/components/BylineFieldEditor.tsx:406
 #: packages/admin/src/components/ContentTypeEditor.tsx:984
-#: packages/admin/src/components/FieldEditor.tsx:1195
-#: packages/admin/src/components/FieldEditor.tsx:1729
+#: packages/admin/src/components/FieldEditor.tsx:1197
+#: packages/admin/src/components/FieldEditor.tsx:1731
 #: packages/admin/src/routes/byline-schema.tsx:235
 msgid "Required"
 msgstr "Obligatorisk"
@@ -13055,13 +13058,13 @@ msgstr "Återställer …"
 msgid "Results"
 msgstr "Resultat"
 
-#: packages/admin/src/components/BlocksField.tsx:1363
-#: packages/admin/src/components/FieldEditor.tsx:1491
+#: packages/admin/src/components/BlocksField.tsx:1366
+#: packages/admin/src/components/FieldEditor.tsx:1493
 msgid "Retired"
 msgstr "Utfasad"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:5008
+#: packages/admin/src/components/ContentEditor.tsx:5009
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13210,7 +13213,7 @@ msgstr "Återkalla?"
 msgid "Revoking..."
 msgstr "Återkallar …"
 
-#: packages/admin/src/components/FieldEditor.tsx:705
+#: packages/admin/src/components/FieldEditor.tsx:706
 msgid "Rich Text"
 msgstr "Rik text"
 
@@ -13218,7 +13221,7 @@ msgstr "Rik text"
 msgid "Rich text content"
 msgstr "Innehåll med rik text"
 
-#: packages/admin/src/components/FieldEditor.tsx:706
+#: packages/admin/src/components/FieldEditor.tsx:707
 #: packages/admin/src/components/PortableTextEditor.tsx:2819
 msgid "Rich text editor"
 msgstr "Redigerare för rik text"
@@ -13427,7 +13430,7 @@ msgstr "Sparade ”{0}”."
 msgid "Saved immediately; term changes do not wait for Publish changes."
 msgstr "Sparas direkt. Ändringar av termer väntar inte på Publicera ändringar."
 
-#: packages/admin/src/components/FieldEditor.tsx:1408
+#: packages/admin/src/components/FieldEditor.tsx:1410
 msgid "Saving a collection here turns this field into an entry picker. Its stored entry IDs move to the relationship, and the field can no longer be searched or filtered on."
 msgstr "Om du sparar en samling här blir fältet en postväljare. De lagrade post-ID:na flyttas till relationen och det går inte längre att söka eller filtrera på fältet."
 
@@ -13438,7 +13441,7 @@ msgstr "När du sparar skapas ett utkast som inte visas på webbplatsen. Du kan 
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/ContentEditor.tsx:3532
 #: packages/admin/src/components/ContentEditor.tsx:3537
-#: packages/admin/src/components/FieldEditor.tsx:1832
+#: packages/admin/src/components/FieldEditor.tsx:1852
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
@@ -13786,7 +13789,7 @@ msgid "Search..."
 msgstr "Sök …"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:986
-#: packages/admin/src/components/FieldEditor.tsx:1208
+#: packages/admin/src/components/FieldEditor.tsx:1210
 msgid "Searchable"
 msgstr "Sökbar"
 
@@ -13900,18 +13903,18 @@ msgid "Select"
 msgstr "Välj"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:59
-#: packages/admin/src/components/FieldEditor.tsx:693
-#: packages/admin/src/components/FieldEditor.tsx:1706
+#: packages/admin/src/components/FieldEditor.tsx:694
+#: packages/admin/src/components/FieldEditor.tsx:1708
 msgctxt "field type"
 msgid "Select"
 msgstr "Val"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5436
-#: packages/admin/src/components/ContentEditor.tsx:5497
-#: packages/admin/src/components/ContentEditor.tsx:5558
-#: packages/admin/src/components/ImageFieldRenderer.tsx:734
-#: packages/admin/src/components/ImageFieldRenderer.tsx:796
+#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ContentEditor.tsx:5498
+#: packages/admin/src/components/ContentEditor.tsx:5559
+#: packages/admin/src/components/ImageFieldRenderer.tsx:736
+#: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Select {label}"
 msgstr "Välj {label}"
@@ -13920,7 +13923,7 @@ msgstr "Välj {label}"
 msgid "Select {title}"
 msgstr "Välj {title}"
 
-#: packages/admin/src/components/FieldEditor.tsx:1401
+#: packages/admin/src/components/FieldEditor.tsx:1403
 msgid "Select a collection"
 msgstr "Välj en samling"
 
@@ -13941,7 +13944,7 @@ msgstr "Välj en plats"
 msgid "Select a menu..."
 msgstr "Välj en meny …"
 
-#: packages/admin/src/components/FieldEditor.tsx:1094
+#: packages/admin/src/components/FieldEditor.tsx:1096
 msgid "Select a relationship"
 msgstr "Välj en relation"
 
@@ -13958,7 +13961,7 @@ msgstr "Markera alla på den här sidan"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "Välj och konfigurera leverantören som skickar all utgående e-post."
 
-#: packages/admin/src/components/ContentEditor.tsx:5032
+#: packages/admin/src/components/ContentEditor.tsx:5033
 msgid "Select at least one entry."
 msgstr "Välj minst en post."
 
@@ -13975,7 +13978,7 @@ msgstr "Markera kommentar från {0}"
 msgid "Select content"
 msgstr "Välj innehåll"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:731
+#: packages/admin/src/components/ImageFieldRenderer.tsx:733
 msgid "Select dark mode variant for {label}"
 msgstr "Välj variant för mörkt läge i {label}"
 
@@ -13991,8 +13994,8 @@ msgstr "Välj favicon"
 msgid "Select Favicon"
 msgstr "Välj favicon"
 
-#: packages/admin/src/components/ContentEditor.tsx:5499
-#: packages/admin/src/components/ContentEditor.tsx:5564
+#: packages/admin/src/components/ContentEditor.tsx:5500
+#: packages/admin/src/components/ContentEditor.tsx:5565
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 msgid "Select file"
 msgstr "Välj fil"
@@ -14001,9 +14004,9 @@ msgstr "Välj fil"
 msgid "Select gallery images"
 msgstr "Välj bilder till galleriet"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:655
-#: packages/admin/src/components/ImageFieldRenderer.tsx:821
-#: packages/admin/src/components/ImageFieldRenderer.tsx:964
+#: packages/admin/src/components/ImageFieldRenderer.tsx:657
+#: packages/admin/src/components/ImageFieldRenderer.tsx:823
+#: packages/admin/src/components/ImageFieldRenderer.tsx:966
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 #: packages/admin/src/components/PortableTextEditor.tsx:3648
 msgid "Select image"
@@ -14062,7 +14065,7 @@ msgstr "Välj vilka innehållstyper som ska importeras."
 
 #: packages/admin/src/components/BlockKitFieldWidget.tsx:111
 #: packages/admin/src/components/PortableTextEditor.tsx:1981
-#: packages/admin/src/components/RepeaterField.tsx:432
+#: packages/admin/src/components/RepeaterField.tsx:433
 msgid "Select..."
 msgstr "Välj …"
 
@@ -14306,8 +14309,8 @@ msgstr "Delningsbilden behöver en URL"
 msgid "Short text"
 msgstr "Kort text"
 
-#: packages/admin/src/components/FieldEditor.tsx:657
-#: packages/admin/src/components/FieldEditor.tsx:1700
+#: packages/admin/src/components/FieldEditor.tsx:658
+#: packages/admin/src/components/FieldEditor.tsx:1702
 msgid "Short Text"
 msgstr "Kort text"
 
@@ -14470,11 +14473,11 @@ msgstr "Det gick inte att slutföra registreringen"
 msgid "Signup request failed"
 msgstr "Det gick inte att skicka registreringsbegäran"
 
-#: packages/admin/src/components/FieldEditor.tsx:694
+#: packages/admin/src/components/FieldEditor.tsx:695
 msgid "Single choice from options"
 msgstr "Enkelval från alternativ"
 
-#: packages/admin/src/components/FieldEditor.tsx:658
+#: packages/admin/src/components/FieldEditor.tsx:659
 msgid "Single line text input"
 msgstr "Enradig textinmatning"
 
@@ -14603,13 +14606,13 @@ msgstr "Överhoppad"
 #: packages/admin/src/components/ContentTypeEditor.tsx:133
 #: packages/admin/src/components/ContentTypeEditor.tsx:507
 #: packages/admin/src/components/ContentTypeList.tsx:244
-#: packages/admin/src/components/FieldEditor.tsx:735
-#: packages/admin/src/components/FieldEditor.tsx:1166
-#: packages/admin/src/components/FieldEditor.tsx:1169
-#: packages/admin/src/components/FieldEditor.tsx:1172
-#: packages/admin/src/components/FieldEditor.tsx:1662
-#: packages/admin/src/components/FieldEditor.tsx:1665
-#: packages/admin/src/components/FieldEditor.tsx:1668
+#: packages/admin/src/components/FieldEditor.tsx:736
+#: packages/admin/src/components/FieldEditor.tsx:1168
+#: packages/admin/src/components/FieldEditor.tsx:1171
+#: packages/admin/src/components/FieldEditor.tsx:1174
+#: packages/admin/src/components/FieldEditor.tsx:1664
+#: packages/admin/src/components/FieldEditor.tsx:1667
+#: packages/admin/src/components/FieldEditor.tsx:1670
 #: packages/admin/src/components/RelationForm.tsx:435
 #: packages/admin/src/components/RelationForm.tsx:440
 #: packages/admin/src/components/RelationForm.tsx:444
@@ -14955,11 +14958,11 @@ msgstr "Stil"
 msgid "Style changed:"
 msgstr "Formatering ändrad:"
 
-#: packages/admin/src/components/FieldEditor.tsx:1660
+#: packages/admin/src/components/FieldEditor.tsx:1662
 msgid "Sub-field slugs cannot be changed after creation."
 msgstr "Underfältens slugs kan inte ändras när de har skapats."
 
-#: packages/admin/src/components/FieldEditor.tsx:1584
+#: packages/admin/src/components/FieldEditor.tsx:1586
 msgid "Sub-Fields"
 msgstr "Underfält"
 
@@ -15186,7 +15189,7 @@ msgstr "Testmejl skickat till {to}"
 msgid "test@example.com"
 msgstr "test@example.com"
 
-#: packages/admin/src/components/BlocksField.tsx:2344
+#: packages/admin/src/components/BlocksField.tsx:2347
 #: packages/admin/src/components/PortableTextEditor.tsx:2493
 msgid "Text"
 msgstr "Text"
@@ -15424,7 +15427,7 @@ msgstr "Menyn heter nu ”{0}”."
 msgid "The name of your site, used in the header and metadata"
 msgstr "Namnet på din webbplats, används i sidhuvudet och metadata"
 
-#: packages/admin/src/components/FieldEditor.tsx:1442
+#: packages/admin/src/components/FieldEditor.tsx:1444
 msgid "The order controls how block types appear in the picker."
 msgstr "Ordningen styr hur blocktyperna visas i väljaren."
 
@@ -15558,12 +15561,12 @@ msgstr "Den refererade bilden är inte längre tillgänglig. Välj en ny eller t
 msgid "The referenced logo is no longer available. Pick a new one or remove the reference."
 msgstr "Den refererade logotypen är inte längre tillgänglig. Välj en ny eller ta bort referensen."
 
-#: packages/admin/src/components/FieldEditor.tsx:1310
+#: packages/admin/src/components/FieldEditor.tsx:1312
 msgid "The relationship and the referenced collection cannot be changed after creation. How many entries this field accepts is set on the relationship."
 msgstr "Relationen och den refererade samlingen kan inte ändras i efterhand. Hur många poster fältet tar emot anges i relationen."
 
-#: packages/admin/src/components/FieldEditor.tsx:1105
-#: packages/admin/src/components/FieldEditor.tsx:1358
+#: packages/admin/src/components/FieldEditor.tsx:1107
+#: packages/admin/src/components/FieldEditor.tsx:1360
 msgid "The relationship decides the referenced collection and how many entries this field accepts."
 msgstr "Relationen avgör vilken samling som refereras och hur många poster fältet tar emot."
 
@@ -15725,7 +15728,7 @@ msgstr "Blocket går inte att kommentera än"
 msgid "visualEditing.selectionUnkeyed"
 msgstr "Blocket går inte att kommentera än. Spara posten och försök igen."
 
-#: packages/admin/src/components/BlocksField.tsx:1784
+#: packages/admin/src/components/BlocksField.tsx:1787
 msgid "This block cannot be edited because its stored definition is unavailable."
 msgstr "Blocket kan inte redigeras eftersom dess lagrade definition inte är tillgänglig."
 
@@ -15734,7 +15737,7 @@ msgstr "Blocket kan inte redigeras eftersom dess lagrade definition inte är til
 msgid "This block embeds a page from {0}."
 msgstr "Det här blocket bäddar in en sida från {0}."
 
-#: packages/admin/src/components/BlocksField.tsx:2176
+#: packages/admin/src/components/BlocksField.tsx:2179
 msgid "This block has no fields."
 msgstr "Det här blocket har inga fält."
 
@@ -15742,11 +15745,11 @@ msgstr "Det här blocket har inga fält."
 msgid "This block runs JavaScript."
 msgstr "Det här blocket kör JavaScript."
 
-#: packages/admin/src/components/BlocksField.tsx:971
+#: packages/admin/src/components/BlocksField.tsx:974
 msgid "This block type can no longer be added to this field, so the block can't be restored after you delete it."
 msgstr "Den här blocktypen kan inte längre läggas till i fältet, så blocket kan inte återställas om du tar bort det."
 
-#: packages/admin/src/components/BlocksField.tsx:964
+#: packages/admin/src/components/BlocksField.tsx:967
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr "Blocket använder en äldre version av sin typ, så det kan inte återställas om du tar bort det."
 
@@ -15754,7 +15757,7 @@ msgstr "Blocket använder en äldre version av sin typ, så det kan inte återst
 msgid "This block was deleted, so your changes can't be saved."
 msgstr "Blocket har tagits bort, så dina ändringar kan inte sparas."
 
-#: packages/admin/src/components/BlocksField.tsx:966
+#: packages/admin/src/components/BlocksField.tsx:969
 msgid "This block's stored definition is unavailable, so it can't be restored after you delete it."
 msgstr "Blockets sparade definition är inte tillgänglig, så blocket kan inte återställas om du tar bort det."
 
@@ -15888,30 +15891,30 @@ msgstr "Fältet tar inte emot filer av typen {mimeType}."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Fältet förväntar sig en lista. Det lagrade värdet ändras inte förrän du ersätter det med en tom lista, vilket tar bort det. Kopiera först det du behöver ur värdet."
 
-#: packages/admin/src/components/ContentEditor.tsx:5570
-#: packages/admin/src/components/ImageFieldRenderer.tsx:977
+#: packages/admin/src/components/ContentEditor.tsx:5571
+#: packages/admin/src/components/ImageFieldRenderer.tsx:979
 msgid "This field is required"
 msgstr "Fältet är obligatoriskt"
 
-#: packages/admin/src/components/FieldEditor.tsx:1855
+#: packages/admin/src/components/FieldEditor.tsx:1875
 msgid "This field lists entries that link to this one."
 msgstr "Fältet listar poster som länkar till den här posten."
 
-#: packages/admin/src/components/FieldEditor.tsx:1120
-#: packages/admin/src/components/FieldEditor.tsx:1373
+#: packages/admin/src/components/FieldEditor.tsx:1122
+#: packages/admin/src/components/FieldEditor.tsx:1375
 msgid "This field picks"
 msgstr "Fältet väljer"
 
-#: packages/admin/src/components/FieldEditor.tsx:1854
+#: packages/admin/src/components/FieldEditor.tsx:1874
 msgid "This field picks entries this one links to."
 msgstr "Fältet väljer poster som den här posten länkar till."
 
 #. placeholder {0}: relation.childLabel
-#: packages/admin/src/components/FieldEditor.tsx:1866
+#: packages/admin/src/components/FieldEditor.tsx:1886
 msgid "This field will show the <0>{0}</0> this {linkingSide} links to"
 msgstr "Fältet visar de <0>{0}</0> som den här posten av typen {linkingSide} länkar till"
 
-#: packages/admin/src/components/FieldEditor.tsx:1871
+#: packages/admin/src/components/FieldEditor.tsx:1891
 msgid "This field will show the <0>{linkingSide}</0> linking to this {linkedSide}"
 msgstr "Fältet visar posten av typen <0>{linkingSide}</0> som länkar till den här posten av typen {linkedSide}"
 
@@ -16140,7 +16143,7 @@ msgid "This site was set up with starter content. It has no entries of its own, 
 msgstr "Den här webbplatsen skapades med startinnehåll. Den har inga egna poster och importen tar bort startinnehållet innan paketets innehåll läggs till."
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:161
-#: packages/admin/src/components/FieldEditor.tsx:522
+#: packages/admin/src/components/FieldEditor.tsx:523
 msgid "This slug is reserved. Enter a different one."
 msgstr "Slugen är reserverad. Ange en annan."
 
@@ -16394,7 +16397,7 @@ msgstr "Papperskorgen är tom."
 msgid "Trash pagination"
 msgstr "Sidnavigering för papperskorgen"
 
-#: packages/admin/src/components/FieldEditor.tsx:682
+#: packages/admin/src/components/FieldEditor.tsx:683
 msgid "True/false toggle"
 msgstr "Sant/falskt-brytare"
 
@@ -16527,7 +16530,7 @@ msgstr "Två poster har samma värde där det måste vara unikt"
 #: packages/admin/src/components/BylineFieldEditor.tsx:385
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
-#: packages/admin/src/components/FieldEditor.tsx:1692
+#: packages/admin/src/components/FieldEditor.tsx:1694
 #: packages/admin/src/components/MediaLibrary.tsx:1190
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
@@ -16607,7 +16610,7 @@ msgid "Uninstalling..."
 msgstr "Avinstallerar …"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:985
-#: packages/admin/src/components/FieldEditor.tsx:1200
+#: packages/admin/src/components/FieldEditor.tsx:1202
 msgid "Unique"
 msgstr "Unik"
 
@@ -16717,7 +16720,7 @@ msgstr "Osparat innehåll kan lämna din webbplats"
 msgid "Unscheduled"
 msgstr "Ej schemalagd"
 
-#: packages/admin/src/components/BlocksField.tsx:1364
+#: packages/admin/src/components/BlocksField.tsx:1367
 #: packages/admin/src/components/ContentTypeEditor.tsx:983
 msgid "Unsupported"
 msgstr "Stöds inte"
@@ -16738,7 +16741,7 @@ msgstr "Till {0}"
 msgid "Untitled"
 msgstr "Utan titel"
 
-#: packages/admin/src/components/ContentEditor.tsx:5396
+#: packages/admin/src/components/ContentEditor.tsx:5397
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Fil utan namn"
@@ -16770,7 +16773,7 @@ msgctxt "A published entry's scheduled changes"
 msgid "Update"
 msgstr "Uppdatering"
 
-#: packages/admin/src/components/FieldEditor.tsx:1832
+#: packages/admin/src/components/FieldEditor.tsx:1852
 msgid "Update Field"
 msgstr "Uppdatera fält"
 
@@ -16972,8 +16975,8 @@ msgid "Uploading video…"
 msgstr "Laddar upp video …"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:57
-#: packages/admin/src/components/FieldEditor.tsx:741
-#: packages/admin/src/components/FieldEditor.tsx:1707
+#: packages/admin/src/components/FieldEditor.tsx:742
+#: packages/admin/src/components/FieldEditor.tsx:1709
 #: packages/admin/src/components/MenuEditor.tsx:626
 #: packages/admin/src/components/MenuEditor.tsx:848
 #: packages/admin/src/components/PortableTextEditor.tsx:1444
@@ -16995,7 +16998,7 @@ msgid "URL template (e.g. /blog/:slug)"
 msgstr "URL-mall (t.ex. /blog/:slug)"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:135
-#: packages/admin/src/components/FieldEditor.tsx:736
+#: packages/admin/src/components/FieldEditor.tsx:737
 msgid "URL-friendly identifier"
 msgstr "URL-vänlig identifierare"
 
@@ -17059,7 +17062,7 @@ msgid "Use 587 (STARTTLS) or 465 (implicit TLS)."
 msgstr "Använd 587 (STARTTLS) eller 465 (implicit TLS)."
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:133
-#: packages/admin/src/components/FieldEditor.tsx:352
+#: packages/admin/src/components/FieldEditor.tsx:353
 #: packages/admin/src/components/RelationForm.tsx:178
 #: packages/admin/src/components/TaxonomyManager.tsx:131
 msgid "Use 63 characters or fewer."
@@ -17093,7 +17096,7 @@ msgid "Use lowercase letters, numbers, and hyphens."
 msgstr "Använd små bokstäver, siffror och bindestreck."
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:131
-#: packages/admin/src/components/FieldEditor.tsx:350
+#: packages/admin/src/components/FieldEditor.tsx:351
 #: packages/admin/src/components/RelationForm.tsx:176
 #: packages/admin/src/components/TaxonomyManager.tsx:129
 msgid "Use lowercase letters, numbers, and underscores, starting with a letter."
@@ -17198,7 +17201,7 @@ msgid "Users with email addresses from these domains can sign up without an invi
 msgstr "Användare med e-postadresser från de här domänerna kan registrera sig utan inbjudan. De tilldelas automatiskt den angivna rollen."
 
 #. placeholder {0}: version.version
-#: packages/admin/src/components/FieldEditor.tsx:1539
+#: packages/admin/src/components/FieldEditor.tsx:1541
 msgid "v{0}"
 msgstr "v{0}"
 
@@ -17211,8 +17214,8 @@ msgstr "v{0} tillgänglig"
 msgid "Validating the package"
 msgstr "Validerar paketet"
 
-#: packages/admin/src/components/FieldEditor.tsx:1226
-#: packages/admin/src/components/FieldEditor.tsx:1264
+#: packages/admin/src/components/FieldEditor.tsx:1228
+#: packages/admin/src/components/FieldEditor.tsx:1266
 msgid "Validation"
 msgstr "Validering"
 
@@ -17256,7 +17259,7 @@ msgstr "Version"
 #. placeholder {0}: block._version
 #. placeholder {0}: release.version
 #. placeholder {0}: version.version
-#: packages/admin/src/components/BlocksField.tsx:1765
+#: packages/admin/src/components/BlocksField.tsx:1768
 #: packages/admin/src/components/BlockTypeList.tsx:89
 #: packages/admin/src/components/RegistryPluginDetail.tsx:563
 msgid "Version {0}"
@@ -17427,7 +17430,7 @@ msgstr "Vi skickar en länk så att du kan logga in utan lösenord."
 msgid "We've sent a verification link to <0>{email}</0>"
 msgstr "Vi har skickat en bekräftelselänk till <0>{email}</0>"
 
-#: packages/admin/src/components/FieldEditor.tsx:742
+#: packages/admin/src/components/FieldEditor.tsx:743
 msgid "Web address"
 msgstr "Webbadress"
 
@@ -17482,7 +17485,7 @@ msgstr "Vad är en passkey?"
 msgid "What it leaves out"
 msgstr "Vad som inte ingår"
 
-#: packages/admin/src/components/FieldEditor.tsx:1886
+#: packages/admin/src/components/FieldEditor.tsx:1906
 msgid "What the direction changes"
 msgstr "Vad riktningen påverkar"
 
@@ -17535,7 +17538,7 @@ msgstr "Vilka innehållstyper som kan använda den här taxonomin"
 msgid "Whole entry"
 msgstr "Hela posten"
 
-#: packages/admin/src/components/FieldEditor.tsx:676
+#: packages/admin/src/components/FieldEditor.tsx:677
 msgid "Whole number"
 msgstr "Heltal"
 

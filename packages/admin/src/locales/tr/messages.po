@@ -190,17 +190,17 @@ msgstr "(çok yeni)"
 #. placeholder {0}: items.length
 #. placeholder {0}: orphan.rowCount
 #: packages/admin/src/components/ContentTypeList.tsx:213
-#: packages/admin/src/components/RepeaterField.tsx:166
+#: packages/admin/src/components/RepeaterField.tsx:167
 msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# öğe)} other {(# öğe)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5115
+#: packages/admin/src/components/ContentEditor.tsx:5116
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} / # karakter, en az {min}} other {{counted} / # karakter, en az {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5120
+#: packages/admin/src/components/ContentEditor.tsx:5121
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} / # karakter} other {{counted} / # karakter}}"
 
@@ -247,7 +247,7 @@ msgid "{0, plural, one {# entry} other {# entries}}"
 msgstr "{0, plural, one {# kayıt} other {# kayıt}}"
 
 #. placeholder {0}: count ?? issues.length
-#: packages/admin/src/components/BlocksField.tsx:579
+#: packages/admin/src/components/BlocksField.tsx:582
 msgid "{0, plural, one {# field needs attention} other {# fields need attention}}"
 msgstr ""
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {# video ekle} other {# video ekle}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5125
+#: packages/admin/src/components/ContentEditor.tsx:5126
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {En az # karakter} other {En az # karakter}}"
 
@@ -773,7 +773,7 @@ msgstr "{label}: çeviri yok"
 msgid "{label} — view translation"
 msgstr "{label}: çeviriyi görüntüle"
 
-#: packages/admin/src/components/BlocksField.tsx:1755
+#: packages/admin/src/components/BlocksField.tsx:1758
 msgid "{label} · version {versionNumber}"
 msgstr ""
 
@@ -783,7 +783,7 @@ msgid "{label} {position}"
 msgstr ""
 
 #: packages/admin/src/components/BlockListField.tsx:1037
-#: packages/admin/src/components/BlocksField.tsx:1706
+#: packages/admin/src/components/BlocksField.tsx:1709
 msgid "{label} actions"
 msgstr ""
 
@@ -819,7 +819,7 @@ msgstr "{label} seçenekleri"
 msgid "{label}, {restored}"
 msgstr "{label}, {restored}"
 
-#: packages/admin/src/components/BlocksField.tsx:2390
+#: packages/admin/src/components/BlocksField.tsx:2393
 msgid "{label}: {value}"
 msgstr ""
 
@@ -827,7 +827,7 @@ msgstr ""
 msgid "{lateness} late"
 msgstr "{lateness} gecikti"
 
-#: packages/admin/src/components/BlocksField.tsx:1334
+#: packages/admin/src/components/BlocksField.tsx:1337
 msgid "{list} +{more}"
 msgstr ""
 
@@ -859,7 +859,7 @@ msgstr ""
 msgid "{maximum, plural, one {Use at most # character} other {Use at most # characters}}"
 msgstr ""
 
-#: packages/admin/src/components/BlocksField.tsx:517
+#: packages/admin/src/components/BlocksField.tsx:520
 msgid "{maxItems, plural, one {This field holds up to # block.} other {This field holds up to # blocks.}}"
 msgstr ""
 
@@ -884,12 +884,12 @@ msgid "{more, plural, one {Show # more person} other {Show # more people}}"
 msgstr ""
 
 #: packages/admin/src/components/BlockListField.tsx:677
-#: packages/admin/src/components/BlocksField.tsx:1141
+#: packages/admin/src/components/BlocksField.tsx:1144
 msgid "{moved} is already first"
 msgstr ""
 
 #: packages/admin/src/components/BlockListField.tsx:677
-#: packages/admin/src/components/BlocksField.tsx:1142
+#: packages/admin/src/components/BlocksField.tsx:1145
 msgid "{moved} is already last"
 msgstr ""
 
@@ -1130,11 +1130,11 @@ msgstr "{title} artık yayında."
 msgid "{title} now goes live {when}."
 msgstr "{title} için yeni yayın zamanı: {when}."
 
-#: packages/admin/src/components/BlocksField.tsx:1035
+#: packages/admin/src/components/BlocksField.tsx:1038
 msgid "{toFix, plural, one {# to fix. Go to the problem} other {# to fix. Go to the next problem}}"
 msgstr ""
 
-#: packages/admin/src/components/BlocksField.tsx:1041
+#: packages/admin/src/components/BlocksField.tsx:1044
 msgid "{toFix, plural, one {# to fix} other {# to fix}}"
 msgstr ""
 
@@ -1222,7 +1222,7 @@ msgstr "<0>{name}</0> bu kaydı düzenliyor. Salt okunur açın veya düzenlemey
 msgid "<0>{name}</0> now holds this entry, so your changes are no longer being saved. Take it back to carry on."
 msgstr "<0>{name}</0> artık bu kaydın düzenleme kilidini elinde tutuyor, bu yüzden değişiklikleriniz kaydedilmiyor. Devam etmek için düzenlemeyi geri alın."
 
-#: packages/admin/src/components/BlocksField.tsx:1515
+#: packages/admin/src/components/BlocksField.tsx:1518
 #: packages/admin/src/components/editor/DragHandleWrapper.tsx:242
 msgid "<0>Alt-click</0> to add above"
 msgstr "Üste eklemek için <0>Alt tuşuyla tıklayın</0>"
@@ -1231,12 +1231,12 @@ msgstr "Üste eklemek için <0>Alt tuşuyla tıklayın</0>"
 msgid "<0>Click</0> to add below"
 msgstr "Alta eklemek için <0>tıklayın</0>"
 
-#: packages/admin/src/components/BlocksField.tsx:1561
+#: packages/admin/src/components/BlocksField.tsx:1564
 #: packages/admin/src/components/editor/DragHandleWrapper.tsx:284
 msgid "<0>Click</0> to open menu"
 msgstr "Menüyü açmak için <0>tıklayın</0>"
 
-#: packages/admin/src/components/BlocksField.tsx:1557
+#: packages/admin/src/components/BlocksField.tsx:1560
 #: packages/admin/src/components/editor/DragHandleWrapper.tsx:280
 msgid "<0>Drag</0> to move"
 msgstr "Taşımak için <0>sürükleyin</0>"
@@ -1427,13 +1427,13 @@ msgstr "Bu rol adlarından slug oluşturulamıyor. Küçük harf, rakam ve alt �
 #: packages/admin/src/components/BylineFieldEditor.tsx:128
 #: packages/admin/src/components/BylineFieldEditor.tsx:372
 #: packages/admin/src/components/ContentTypeEditor.tsx:238
-#: packages/admin/src/components/FieldEditor.tsx:440
-#: packages/admin/src/components/FieldEditor.tsx:1180
+#: packages/admin/src/components/FieldEditor.tsx:441
+#: packages/admin/src/components/FieldEditor.tsx:1182
 msgid "A slug cannot be generated from this label. Type one manually using lowercase letters, numbers, and underscores."
 msgstr "Bu etiketten slug oluşturulamıyor. Küçük harf, rakam ve alt çizgi kullanarak kendiniz girin."
 
-#: packages/admin/src/components/FieldEditor.tsx:484
-#: packages/admin/src/components/FieldEditor.tsx:1685
+#: packages/admin/src/components/FieldEditor.tsx:485
+#: packages/admin/src/components/FieldEditor.tsx:1687
 msgid "A slug cannot be generated from this label. Type one manually."
 msgstr "Bu etiketten slug oluşturulamıyor. Kendiniz girin."
 
@@ -1579,7 +1579,7 @@ msgstr "Aktif"
 #. placeholder {0}: blockType.currentVersion
 #. placeholder {0}: version.version
 #: packages/admin/src/components/BlockTypeList.tsx:81
-#: packages/admin/src/components/FieldEditor.tsx:1538
+#: packages/admin/src/components/FieldEditor.tsx:1540
 msgid "Active v{0}"
 msgstr "Etkin v{0}"
 
@@ -1612,7 +1612,7 @@ msgstr "1 gönderiye {singularLower} ekle"
 msgid "Add {singularLower} to posts"
 msgstr "Gönderilere {singularLower} ekle"
 
-#: packages/admin/src/components/BlocksField.tsx:2329
+#: packages/admin/src/components/BlocksField.tsx:2332
 msgid "Add a caption"
 msgstr ""
 
@@ -1637,35 +1637,35 @@ msgstr "İçeriğinizde katkısı belirtilecek bir kişi veya ekip ekleyin."
 msgid "Add another byline"
 msgstr "Başka bir yazar bilgisi ekle"
 
-#: packages/admin/src/components/BlocksField.tsx:1163
+#: packages/admin/src/components/BlocksField.tsx:1166
 msgid "Add at least {minItems} blocks."
 msgstr "En az {minItems} blok ekleyin."
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:138
-#: packages/admin/src/components/FieldEditor.tsx:388
+#: packages/admin/src/components/FieldEditor.tsx:389
 msgid "Add at least one option."
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:475
-#: packages/admin/src/components/FieldEditor.tsx:1623
+#: packages/admin/src/components/FieldEditor.tsx:476
+#: packages/admin/src/components/FieldEditor.tsx:1625
 msgid "Add at least one sub-field to define the repeater structure."
 msgstr "Tekrarlayıcı yapısını tanımlamak için en az bir alt alan ekleyin."
 
-#: packages/admin/src/components/BlocksField.tsx:998
+#: packages/admin/src/components/BlocksField.tsx:1001
 #: packages/admin/src/components/BlockTypePicker.tsx:80
 msgid "Add block"
 msgstr "Blok ekle"
 
-#: packages/admin/src/components/BlocksField.tsx:1736
+#: packages/admin/src/components/BlocksField.tsx:1739
 msgid "Add block above"
 msgstr ""
 
-#: packages/admin/src/components/BlocksField.tsx:1513
-#: packages/admin/src/components/BlocksField.tsx:1737
+#: packages/admin/src/components/BlocksField.tsx:1516
+#: packages/admin/src/components/BlocksField.tsx:1740
 msgid "Add block below"
 msgstr ""
 
-#: packages/admin/src/components/BlocksField.tsx:1532
+#: packages/admin/src/components/BlocksField.tsx:1535
 msgid "Add block below {label}"
 msgstr ""
 
@@ -1699,7 +1699,7 @@ msgstr "İçerik Ekle"
 msgid "Add Custom Link"
 msgstr "Özel Bağlantı Ekle"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:618
+#: packages/admin/src/components/ImageFieldRenderer.tsx:619
 msgid "Add dark mode variant"
 msgstr "Koyu mod varyantı ekle"
 
@@ -1709,8 +1709,8 @@ msgid "Add Domain"
 msgstr "Alan Adı Ekle"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:808
-#: packages/admin/src/components/FieldEditor.tsx:1010
-#: packages/admin/src/components/FieldEditor.tsx:1832
+#: packages/admin/src/components/FieldEditor.tsx:1012
+#: packages/admin/src/components/FieldEditor.tsx:1852
 msgid "Add Field"
 msgstr "Alan Ekle"
 
@@ -1730,7 +1730,7 @@ msgstr "İçeriğinizin yapısını tanımlamak için alanlar ekleyin"
 msgid "Add First Field"
 msgstr "İlk Alanı Ekle"
 
-#: packages/admin/src/components/RepeaterField.tsx:188
+#: packages/admin/src/components/RepeaterField.tsx:189
 msgid "Add First Item"
 msgstr "İlk Öğeyi Ekle"
 
@@ -1747,7 +1747,7 @@ msgstr "Galeriye görsel ekle"
 msgid "Add item"
 msgstr "Öğe ekle"
 
-#: packages/admin/src/components/RepeaterField.tsx:172
+#: packages/admin/src/components/RepeaterField.tsx:173
 msgid "Add Item"
 msgstr "Öğe Ekle"
 
@@ -1799,8 +1799,8 @@ msgstr ""
 msgid "Add Passkey"
 msgstr "Geçiş Anahtarı Ekle"
 
-#: packages/admin/src/components/ContentEditor.tsx:5029
-#: packages/admin/src/components/ContentEditor.tsx:5029
+#: packages/admin/src/components/ContentEditor.tsx:5030
+#: packages/admin/src/components/ContentEditor.tsx:5030
 msgid "Add reference"
 msgstr "Referans ekle"
 
@@ -1830,7 +1830,7 @@ msgstr "Seçilenleri ekle"
 msgid "Add SEO metadata fields (title, description, image) and include in sitemap"
 msgstr "SEO meta veri alanlarını (başlık, açıklama, resim) ekleyin ve site haritasına ekleyin"
 
-#: packages/admin/src/components/FieldEditor.tsx:1610
+#: packages/admin/src/components/FieldEditor.tsx:1612
 msgid "Add Sub-Field"
 msgstr "Alt Alan Ekle"
 
@@ -1968,12 +1968,12 @@ msgstr "Yönetici gezinmesi"
 msgid "Administrator"
 msgstr "Yönetici"
 
-#: packages/admin/src/components/BlocksField.tsx:2451
+#: packages/admin/src/components/BlocksField.tsx:2454
 #: packages/admin/src/components/PortableTextEditor.tsx:510
 msgid "Advanced"
 msgstr "Gelişmiş"
 
-#: packages/admin/src/components/BlocksField.tsx:2434
+#: packages/admin/src/components/BlocksField.tsx:2437
 msgid "Advanced: {blockLabel}"
 msgstr ""
 
@@ -2096,7 +2096,7 @@ msgstr "Tüm yüklemeler tamamlandı"
 msgid "Allow MCP tokens with plugin-tool scope to invoke these routes."
 msgstr "Eklenti aracı kapsamına sahip MCP belirteçlerinin bu yolları çağırmasına izin verin."
 
-#: packages/admin/src/components/FieldEditor.tsx:1414
+#: packages/admin/src/components/FieldEditor.tsx:1416
 msgid "Allow multiple references"
 msgstr "Birden fazla referansa izin ver"
 
@@ -2109,8 +2109,8 @@ msgstr "Belirli alan adlarındaki kullanıcıların kaydolmasına izin ver"
 msgid "Allow visitors to leave comments on this collection's content"
 msgstr "Ziyaretçilerin bu koleksiyonun içeriği hakkında yorum bırakmasına izin ver"
 
-#: packages/admin/src/components/FieldEditor.tsx:1441
-#: packages/admin/src/components/FieldEditor.tsx:1458
+#: packages/admin/src/components/FieldEditor.tsx:1443
+#: packages/admin/src/components/FieldEditor.tsx:1460
 msgid "Allowed block types"
 msgstr "İzin verilen blok türleri"
 
@@ -2281,7 +2281,7 @@ msgid "Another editor"
 msgstr "Başka bir editör"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:151
-#: packages/admin/src/components/FieldEditor.tsx:520
+#: packages/admin/src/components/FieldEditor.tsx:521
 msgid "Another field already uses this slug. Enter a different one."
 msgstr ""
 
@@ -2309,7 +2309,7 @@ msgstr ""
 msgid "Another section already uses this slug. Enter a different one."
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:490
+#: packages/admin/src/components/FieldEditor.tsx:491
 msgid "Another sub-field already uses this slug. Enter a different one."
 msgstr ""
 
@@ -2416,7 +2416,7 @@ msgstr "Onaylı"
 msgid "Approving…"
 msgstr "Onaylanıyor…"
 
-#: packages/admin/src/components/FieldEditor.tsx:730
+#: packages/admin/src/components/FieldEditor.tsx:731
 msgid "Arbitrary JSON data"
 msgstr "Rastgele JSON verileri"
 
@@ -2477,11 +2477,11 @@ msgstr "MCP üzerinden bağlanan asistanlar, belirteçlerine aktarım kapsamı v
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5148
+#: packages/admin/src/components/ContentEditor.tsx:5149
 msgid "At least {min}"
 msgstr "En az {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5145
+#: packages/admin/src/components/ContentEditor.tsx:5146
 msgid "At most {max}"
 msgstr "En fazla {max}"
 
@@ -2655,7 +2655,7 @@ msgstr "Geri"
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
 #: packages/admin/src/components/BulkTagDialog.tsx:501
-#: packages/admin/src/components/FieldEditor.tsx:1820
+#: packages/admin/src/components/FieldEditor.tsx:1840
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
 #: packages/admin/src/components/WordPressImport.tsx:1586
 #: packages/admin/src/components/WordPressImport.tsx:2638
@@ -2748,7 +2748,7 @@ msgstr "Göndermeden önce:"
 msgid "Before you continue:"
 msgstr "Devam etmeden önce:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5142
+#: packages/admin/src/components/ContentEditor.tsx:5143
 msgid "Between {min} and {max}"
 msgstr "{min} ile {max} arasında"
 
@@ -2788,7 +2788,7 @@ msgstr "Blok türü sürümleri"
 msgid "Block types"
 msgstr "Blok türleri"
 
-#: packages/admin/src/components/FieldEditor.tsx:1448
+#: packages/admin/src/components/FieldEditor.tsx:1450
 msgid "Block types could not be loaded."
 msgstr "Blok türleri yüklenemedi."
 
@@ -2796,7 +2796,7 @@ msgstr "Blok türleri yüklenemedi."
 msgid "Blockers"
 msgstr "Engeller"
 
-#: packages/admin/src/components/FieldEditor.tsx:753
+#: packages/admin/src/components/FieldEditor.tsx:754
 msgid "Blocks"
 msgstr "Bloklar"
 
@@ -2806,8 +2806,8 @@ msgid "Bold"
 msgstr "Kalın"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:58
-#: packages/admin/src/components/FieldEditor.tsx:681
-#: packages/admin/src/components/FieldEditor.tsx:1704
+#: packages/admin/src/components/FieldEditor.tsx:682
+#: packages/admin/src/components/FieldEditor.tsx:1706
 msgid "Boolean"
 msgstr "Mantıksal"
 
@@ -2997,7 +2997,7 @@ msgstr ""
 #: packages/admin/src/components/editorial/MarginComments.tsx:648
 #: packages/admin/src/components/editorial/MarginComments.tsx:1087
 #: packages/admin/src/components/editorial/MarginComments.tsx:1088
-#: packages/admin/src/components/FieldEditor.tsx:1825
+#: packages/admin/src/components/FieldEditor.tsx:1845
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
 #: packages/admin/src/components/MediaPickerModal.tsx:1654
@@ -3126,7 +3126,7 @@ msgstr "Hücreler birleştirildi"
 msgid "Center"
 msgstr "Orta"
 
-#: packages/admin/src/components/FieldEditor.tsx:1068
+#: packages/admin/src/components/FieldEditor.tsx:1070
 msgid "Change"
 msgstr "Değiştir"
 
@@ -3172,7 +3172,7 @@ msgstr "Yayın tarihini değiştir: {0}"
 msgid "Change schedule"
 msgstr "Zamanlamayı değiştir"
 
-#: packages/admin/src/components/FieldEditor.tsx:1014
+#: packages/admin/src/components/FieldEditor.tsx:1016
 msgid "Change the field's label and what it accepts."
 msgstr ""
 
@@ -3371,7 +3371,7 @@ msgstr "Kontrol ediliyor…"
 msgid "Choose {label}"
 msgstr "{label} seç"
 
-#: packages/admin/src/components/FieldEditor.tsx:427
+#: packages/admin/src/components/FieldEditor.tsx:428
 msgid "Choose a collection."
 msgstr ""
 
@@ -3406,7 +3406,7 @@ msgstr "Boş olmayan bir {0} görseli seçin."
 msgid "Choose a recognized timezone for reliable date display."
 msgstr "Tarihlerin doğru gösterilmesi için tanınan bir saat dilimi seçin."
 
-#: packages/admin/src/components/FieldEditor.tsx:426
+#: packages/admin/src/components/FieldEditor.tsx:427
 msgid "Choose a relationship."
 msgstr ""
 
@@ -3434,7 +3434,7 @@ msgstr "Kitaplıktan bir görsel seçin veya yeni bir görsel yükleyin."
 msgid "Choose another option"
 msgstr "Başka bir seçenek belirleyin"
 
-#: packages/admin/src/components/FieldEditor.tsx:503
+#: packages/admin/src/components/FieldEditor.tsx:504
 msgid "Choose at least one block type."
 msgstr ""
 
@@ -3476,7 +3476,7 @@ msgstr "Yüklemeyi tamamlamak için aynı paket dosyasını yeniden seçin."
 msgid "Choose Touch ID or another available credential manager, then confirm with your fingerprint or Mac password."
 msgstr "Touch ID'yi veya kullanılabilir başka bir kimlik bilgisi yöneticisini seçin, ardından parmak izinizle veya Mac parolanızla onaylayın."
 
-#: packages/admin/src/components/FieldEditor.tsx:1016
+#: packages/admin/src/components/FieldEditor.tsx:1018
 msgid "Choose what kind of content the field holds."
 msgstr ""
 
@@ -3658,7 +3658,7 @@ msgstr "Kod Bloğu"
 msgid "Code block actions"
 msgstr "Kod bloğu işlemleri"
 
-#: packages/admin/src/components/BlocksField.tsx:1074
+#: packages/admin/src/components/BlocksField.tsx:1077
 msgid "Collapse all"
 msgstr ""
 
@@ -3892,7 +3892,7 @@ msgstr "Kaydı tamamla"
 msgid "Component"
 msgstr "Bileşen"
 
-#: packages/admin/src/components/FieldEditor.tsx:1010
+#: packages/admin/src/components/FieldEditor.tsx:1012
 msgid "Configure Field"
 msgstr "Alanı Yapılandır"
 
@@ -4289,7 +4289,7 @@ msgstr "WordPress algılanamadı"
 msgid "Couldn’t join. Try again."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:5006
+#: packages/admin/src/components/ContentEditor.tsx:5007
 msgid "Couldn't load all references."
 msgstr "Tüm referanslar yüklenemedi."
 
@@ -4433,7 +4433,7 @@ msgstr "{0} çevirisini oluştur"
 msgid "Create {singularLower}"
 msgstr "{singularLower} oluştur"
 
-#: packages/admin/src/components/FieldEditor.tsx:1452
+#: packages/admin/src/components/FieldEditor.tsx:1454
 msgid "Create a block type before adding a blocks field."
 msgstr "Blok alanı eklemeden önce bir blok türü oluşturun."
 
@@ -4527,7 +4527,7 @@ msgstr "Bu yol için yönlendirme oluştur"
 msgid "Create redirect rules to manage URL changes."
 msgstr "URL değişikliklerini yönetmek için yönlendirme kuralları oluşturun."
 
-#: packages/admin/src/components/FieldEditor.tsx:1091
+#: packages/admin/src/components/FieldEditor.tsx:1093
 msgid "Create relation"
 msgstr "İlişki oluştur"
 
@@ -4746,9 +4746,11 @@ msgstr ""
 msgid "Daily automatic backups"
 msgstr "Günlük otomatik yedeklemeler"
 
-#: packages/admin/src/components/FieldEditor.tsx:1798
-#: packages/admin/src/components/FieldEditor.tsx:1801
-#: packages/admin/src/components/ImageFieldRenderer.tsx:562
+#: packages/admin/src/components/FieldEditor.tsx:1751
+#: packages/admin/src/components/FieldEditor.tsx:1754
+#: packages/admin/src/components/FieldEditor.tsx:1818
+#: packages/admin/src/components/FieldEditor.tsx:1821
+#: packages/admin/src/components/ImageFieldRenderer.tsx:563
 msgid "Dark mode variant"
 msgstr "Koyu mod varyantı"
 
@@ -4772,12 +4774,12 @@ msgstr "Veritabanında saklanan ve blok alanlarının kullanabildiği tanımlar.
 msgid "Date"
 msgstr "Tarih"
 
-#: packages/admin/src/components/FieldEditor.tsx:687
-#: packages/admin/src/components/FieldEditor.tsx:1705
+#: packages/admin/src/components/FieldEditor.tsx:688
+#: packages/admin/src/components/FieldEditor.tsx:1707
 msgid "Date & Time"
 msgstr "Tarih ve Saat"
 
-#: packages/admin/src/components/FieldEditor.tsx:688
+#: packages/admin/src/components/FieldEditor.tsx:689
 msgid "Date and time picker"
 msgstr "Tarih ve saat seçici"
 
@@ -4797,7 +4799,7 @@ msgstr "Tarih Formatı"
 msgid "Date range"
 msgstr "Tarih aralığı"
 
-#: packages/admin/src/components/FieldEditor.tsx:670
+#: packages/admin/src/components/FieldEditor.tsx:671
 msgid "Decimal number"
 msgstr "Ondalık sayı"
 
@@ -4852,7 +4854,7 @@ msgstr "İçeriğinizin yapısını tanımlayın"
 msgid "Defined in code"
 msgstr "Kodda tanımlandı"
 
-#: packages/admin/src/components/BlocksField.tsx:1193
+#: packages/admin/src/components/BlocksField.tsx:1196
 #: packages/admin/src/components/BylineFormDialog.tsx:549
 #: packages/admin/src/components/comments/CommentInbox.tsx:337
 #: packages/admin/src/components/comments/CommentInbox.tsx:463
@@ -4935,7 +4937,7 @@ msgstr "{0} widget alanını silin"
 msgid "Delete {0}?"
 msgstr "{0} silinsin mi?"
 
-#: packages/admin/src/components/BlocksField.tsx:1191
+#: packages/admin/src/components/BlocksField.tsx:1194
 msgid "Delete {confirmName}?"
 msgstr ""
 
@@ -5094,8 +5096,8 @@ msgstr ""
 msgid "Deleted"
 msgstr "Silindi"
 
-#: packages/admin/src/components/BlocksField.tsx:914
-#: packages/admin/src/components/BlocksField.tsx:940
+#: packages/admin/src/components/BlocksField.tsx:917
+#: packages/admin/src/components/BlocksField.tsx:943
 msgid "Deleted {name}"
 msgstr ""
 
@@ -5119,7 +5121,7 @@ msgstr "“{0}” silinirse içindeki tüm terimler bütün dillerde silinir ve 
 msgid "Deleting \"{0}\" will also remove {1, plural, one {# stored value} other {# stored values}} across all bylines. This cannot be undone."
 msgstr "\"{0}\" silindiğinde tüm yazar bilgilerinde {1, plural, one {# saklanan değer} other {# saklanan değer}} de kaldırılır. Bu işlem geri alınamaz."
 
-#: packages/admin/src/components/BlocksField.tsx:1194
+#: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
 #: packages/admin/src/components/ContentList.tsx:1862
@@ -5655,7 +5657,7 @@ msgstr "Yinelenen yönlendirmeler dahil edilmedi"
 msgid "Duplicated {copied}"
 msgstr ""
 
-#: packages/admin/src/components/BlocksField.tsx:856
+#: packages/admin/src/components/BlocksField.tsx:859
 msgid "Duplicated {name}"
 msgstr ""
 
@@ -5752,7 +5754,7 @@ msgstr "{label} düzenle"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:461
 #: packages/admin/src/components/ImageFieldRenderer.tsx:462
 #: packages/admin/src/components/ImageFieldRenderer.tsx:525
-#: packages/admin/src/components/ImageFieldRenderer.tsx:593
+#: packages/admin/src/components/ImageFieldRenderer.tsx:594
 #: packages/admin/src/components/MediaPickerModal.tsx:1650
 msgid "Edit asset"
 msgstr "Medya dosyasını düzenle"
@@ -5785,7 +5787,7 @@ msgstr ""
 msgid "Edit content type"
 msgstr ""
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:591
+#: packages/admin/src/components/ImageFieldRenderer.tsx:592
 msgid "Edit dark mode asset"
 msgstr "Koyu mod görselini düzenle"
 
@@ -5793,7 +5795,7 @@ msgstr "Koyu mod görselini düzenle"
 msgid "Edit Domain"
 msgstr "Alan Adını Düzenle"
 
-#: packages/admin/src/components/FieldEditor.tsx:1010
+#: packages/admin/src/components/FieldEditor.tsx:1012
 msgid "Edit Field"
 msgstr "Alanı Düzenle"
 
@@ -5969,7 +5971,8 @@ msgstr ""
 msgid "Editor sidebar sections"
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:1796
+#: packages/admin/src/components/FieldEditor.tsx:1749
+#: packages/admin/src/components/FieldEditor.tsx:1816
 msgid "Editors can select a second image that the site shows in dark mode."
 msgstr "Editörler, sitenin koyu modda gösterdiği ikinci bir görsel seçebilir."
 
@@ -6227,7 +6230,7 @@ msgid "Enter a full URL, such as https://example.com."
 msgstr ""
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:119
-#: packages/admin/src/components/FieldEditor.tsx:342
+#: packages/admin/src/components/FieldEditor.tsx:343
 #: packages/admin/src/components/MenuEditor.tsx:136
 #: packages/admin/src/components/MenuEditor.tsx:254
 #: packages/admin/src/components/MenuList.tsx:40
@@ -6236,7 +6239,7 @@ msgstr ""
 msgid "Enter a label."
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:345
+#: packages/admin/src/components/FieldEditor.tsx:346
 msgid "Enter a maximum that is at least the minimum."
 msgstr ""
 
@@ -6261,11 +6264,11 @@ msgstr ""
 msgid "Enter a number of {min} or more."
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:346
+#: packages/admin/src/components/FieldEditor.tsx:347
 msgid "Enter a number of 100 or less."
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:344
+#: packages/admin/src/components/FieldEditor.tsx:345
 msgid "Enter a number."
 msgstr ""
 
@@ -6280,7 +6283,7 @@ msgstr "Kaydetmek için tanınan bir saat dilimi girin"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:127
 #: packages/admin/src/components/BylineFormDialog.tsx:317
-#: packages/admin/src/components/FieldEditor.tsx:341
+#: packages/admin/src/components/FieldEditor.tsx:342
 #: packages/admin/src/components/RelationForm.tsx:173
 #: packages/admin/src/components/Sections.tsx:98
 #: packages/admin/src/components/TaxonomyManager.tsx:106
@@ -6311,7 +6314,7 @@ msgstr ""
 msgid "Enter a valid email address, such as name@example.com."
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:454
+#: packages/admin/src/components/FieldEditor.tsx:455
 msgid "Enter a valid regular expression."
 msgstr ""
 
@@ -6320,7 +6323,7 @@ msgid "Enter a valid time"
 msgstr ""
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5196
+#: packages/admin/src/components/ContentEditor.tsx:5197
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Geçerli bir URL girin (ör. https://example.com)"
 
@@ -6328,11 +6331,11 @@ msgstr "Geçerli bir URL girin (ör. https://example.com)"
 msgid "Enter a whole number"
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:343
+#: packages/admin/src/components/FieldEditor.tsx:344
 msgid "Enter a whole number of 0 or more."
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:413
+#: packages/admin/src/components/FieldEditor.tsx:414
 msgid "Enter a whole number of 1 or more."
 msgstr ""
 
@@ -6400,13 +6403,13 @@ msgstr "WordPress site URL'nizi girin"
 msgid "Entries"
 msgstr "İçerik kayıtları"
 
-#: packages/admin/src/components/FieldEditor.tsx:1128
-#: packages/admin/src/components/FieldEditor.tsx:1381
+#: packages/admin/src/components/FieldEditor.tsx:1130
+#: packages/admin/src/components/FieldEditor.tsx:1383
 msgid "Entries that link to this one"
 msgstr "Bu kayda bağlantı veren kayıtlar"
 
-#: packages/admin/src/components/FieldEditor.tsx:1127
-#: packages/admin/src/components/FieldEditor.tsx:1380
+#: packages/admin/src/components/FieldEditor.tsx:1129
+#: packages/admin/src/components/FieldEditor.tsx:1382
 msgid "Entries this one links to"
 msgstr "Bu kaydın bağlantı verdiği kayıtlar"
 
@@ -6503,7 +6506,7 @@ msgstr "Mevcut içerik dizine eklendi. Yeni değişiklikler otomatik olarak taki
 msgid "Exists"
 msgstr "Var"
 
-#: packages/admin/src/components/BlocksField.tsx:1074
+#: packages/admin/src/components/BlocksField.tsx:1077
 msgid "Expand all"
 msgstr ""
 
@@ -7759,15 +7762,15 @@ msgstr "Alan oluşturuldu"
 msgid "Field deleted"
 msgstr "Alan silindi"
 
-#: packages/admin/src/components/FieldEditor.tsx:1650
+#: packages/admin/src/components/FieldEditor.tsx:1652
 msgid "Field label"
 msgstr "Alan etiketi"
 
-#: packages/admin/src/components/FieldEditor.tsx:1156
+#: packages/admin/src/components/FieldEditor.tsx:1158
 msgid "Field Label"
 msgstr "Alan Etiketi"
 
-#: packages/admin/src/components/FieldEditor.tsx:1165
+#: packages/admin/src/components/FieldEditor.tsx:1167
 msgid "Field slugs cannot be changed after creation"
 msgstr "Alan slug değerleri oluşturulduktan sonra değiştirilemez"
 
@@ -7779,7 +7782,7 @@ msgstr "Alan türü oluşturulduktan sonra değiştirilemez."
 msgid "Field updated"
 msgstr "Alan güncellendi"
 
-#: packages/admin/src/components/FieldEditor.tsx:1681
+#: packages/admin/src/components/FieldEditor.tsx:1683
 msgid "field_slug"
 msgstr "alan_slug"
 
@@ -7793,7 +7796,7 @@ msgstr "Alanlar"
 msgid "Fields created:"
 msgstr "Oluşturulan alanlar:"
 
-#: packages/admin/src/components/FieldEditor.tsx:717
+#: packages/admin/src/components/FieldEditor.tsx:718
 msgid "File"
 msgstr "Dosya"
 
@@ -7802,7 +7805,7 @@ msgstr "Dosya"
 msgid "File {0}"
 msgstr "Dosya {0}"
 
-#: packages/admin/src/components/FieldEditor.tsx:718
+#: packages/admin/src/components/FieldEditor.tsx:719
 msgid "File from media library"
 msgstr "Medya kitaplığından dosya"
 
@@ -8124,7 +8127,7 @@ msgstr "Oturum açma sayfasına git"
 msgid "Go to text"
 msgstr ""
 
-#: packages/admin/src/components/BlocksField.tsx:1028
+#: packages/admin/src/components/BlocksField.tsx:1031
 msgid "Go to the next problem"
 msgstr ""
 
@@ -8327,7 +8330,7 @@ msgstr "İsabetler"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Bir kayıt düzenlenirken kilitle ve diğer kullanıcıların düzenlemesini engelle"
 
-#: packages/admin/src/components/ContentEditor.tsx:4580
+#: packages/admin/src/components/ContentEditor.tsx:4581
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Bir içerik kaydı kimliği tutar. Bunun yerine kayıt seçebilmek için İçerik Türleri altında hedef koleksiyon belirleyin."
 
@@ -8478,8 +8481,8 @@ msgid "visualEditing.image"
 msgstr "Görsel"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
-#: packages/admin/src/components/FieldEditor.tsx:711
-#: packages/admin/src/components/FieldEditor.tsx:1708
+#: packages/admin/src/components/FieldEditor.tsx:712
+#: packages/admin/src/components/FieldEditor.tsx:1710
 #: packages/admin/src/components/PortableTextEditor.tsx:2539
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
@@ -8506,7 +8509,7 @@ msgstr "Görsel işlemleri"
 msgid "Image controls"
 msgstr "Görsel denetimleri"
 
-#: packages/admin/src/components/FieldEditor.tsx:712
+#: packages/admin/src/components/FieldEditor.tsx:713
 msgid "Image from media library"
 msgstr "Medya kitaplığından resim"
 
@@ -8515,10 +8518,10 @@ msgid "Image link"
 msgstr "Görsel bağlantısı"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:87
-#: packages/admin/src/components/ImageFieldRenderer.tsx:638
-#: packages/admin/src/components/ImageFieldRenderer.tsx:677
-#: packages/admin/src/components/ImageFieldRenderer.tsx:884
-#: packages/admin/src/components/ImageFieldRenderer.tsx:917
+#: packages/admin/src/components/ImageFieldRenderer.tsx:640
+#: packages/admin/src/components/ImageFieldRenderer.tsx:679
+#: packages/admin/src/components/ImageFieldRenderer.tsx:886
+#: packages/admin/src/components/ImageFieldRenderer.tsx:919
 #: packages/admin/src/components/SeoImageField.tsx:146
 msgid "Image not found"
 msgstr "Resim bulunamadı"
@@ -8718,7 +8721,7 @@ msgstr "Çöp kutusunda"
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "Windows Ayarları'nda Hesaplar bölümünü, ardından Oturum açma seçeneklerini açıp bir PIN ayarlayın. Parmak izi ve yüz tanıma isteğe bağlıdır."
 
-#: packages/admin/src/components/BlocksField.tsx:1362
+#: packages/admin/src/components/BlocksField.tsx:1365
 msgid "Inactive version"
 msgstr "Etkin olmayan sürüm"
 
@@ -8743,7 +8746,7 @@ msgstr "Sütun genişliğini artır"
 msgid "Index existing content and keep Used in results up to date."
 msgstr "Mevcut içeriği dizine ekleyin ve “Kullanıldığı yerler” sonuçlarını güncel tutun."
 
-#: packages/admin/src/components/FieldEditor.tsx:1215
+#: packages/admin/src/components/FieldEditor.tsx:1217
 #: packages/admin/src/components/RegistryPluginDetail.tsx:594
 msgid "Indexed"
 msgstr "Dizine eklendi"
@@ -8902,8 +8905,8 @@ msgstr "Kurulu:"
 msgid "Installing..."
 msgstr "Yükleniyor..."
 
-#: packages/admin/src/components/FieldEditor.tsx:675
-#: packages/admin/src/components/FieldEditor.tsx:1703
+#: packages/admin/src/components/FieldEditor.tsx:676
+#: packages/admin/src/components/FieldEditor.tsx:1705
 msgid "Integer"
 msgstr "Tamsayı"
 
@@ -8915,7 +8918,7 @@ msgstr "GEÇERSİZ TANITICI"
 msgid "Invalid invite link"
 msgstr "Geçersiz davet bağlantısı"
 
-#: packages/admin/src/components/ContentEditor.tsx:5289
+#: packages/admin/src/components/ContentEditor.tsx:5290
 msgid "Invalid JSON"
 msgstr "Geçersiz JSON"
 
@@ -9001,7 +9004,7 @@ msgstr "İtalik"
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/BlockListField.tsx:401
 #: packages/admin/src/components/PortableTextEditor.tsx:1824
-#: packages/admin/src/components/RepeaterField.tsx:268
+#: packages/admin/src/components/RepeaterField.tsx:269
 msgid "Item {0}"
 msgstr "Öğe {0}"
 
@@ -9074,7 +9077,7 @@ msgid "JS"
 msgstr "JS"
 
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:41
-#: packages/admin/src/components/FieldEditor.tsx:729
+#: packages/admin/src/components/FieldEditor.tsx:730
 msgid "JSON"
 msgstr "JSON"
 
@@ -9146,8 +9149,8 @@ msgid "Kotlin"
 msgstr "Kotlin"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:341
-#: packages/admin/src/components/FieldEditor.tsx:1153
-#: packages/admin/src/components/FieldEditor.tsx:1636
+#: packages/admin/src/components/FieldEditor.tsx:1155
+#: packages/admin/src/components/FieldEditor.tsx:1638
 #: packages/admin/src/components/MenuEditor.tsx:550
 #: packages/admin/src/components/MenuEditor.tsx:553
 #: packages/admin/src/components/MenuEditor.tsx:615
@@ -9283,7 +9286,7 @@ msgstr "Lisans"
 msgid "Limit"
 msgstr "Sınır"
 
-#: packages/admin/src/components/BlocksField.tsx:2345
+#: packages/admin/src/components/BlocksField.tsx:2348
 #: packages/admin/src/components/PortableTextEditor.tsx:5525
 msgid "Link"
 msgstr "Bağlantı"
@@ -9300,7 +9303,7 @@ msgstr "Bağlantı seçenekleri"
 msgid "Link this byline to a user or mark it as a guest profile."
 msgstr "Bu yazar bilgisini bir kullanıcıya bağlayın veya konuk profili olarak işaretleyin."
 
-#: packages/admin/src/components/FieldEditor.tsx:724
+#: packages/admin/src/components/FieldEditor.tsx:725
 msgid "Link to another content item"
 msgstr "Başka bir içerik öğesine bağlantı"
 
@@ -9458,7 +9461,7 @@ msgid "Loading approval requests…"
 msgstr "Onay istekleri yükleniyor…"
 
 #: packages/admin/src/components/BlockTypeList.tsx:51
-#: packages/admin/src/components/FieldEditor.tsx:1445
+#: packages/admin/src/components/FieldEditor.tsx:1447
 msgid "Loading block types…"
 msgstr "Blok türleri yükleniyor…"
 
@@ -9533,7 +9536,7 @@ msgstr "Eklentiler yükleniyor..."
 msgid "Loading redirects..."
 msgstr "Yönlendirmeler yükleniyor..."
 
-#: packages/admin/src/components/ContentEditor.tsx:5014
+#: packages/admin/src/components/ContentEditor.tsx:5015
 msgid "Loading references..."
 msgstr "Referanslar yükleniyor..."
 
@@ -9676,8 +9679,8 @@ msgstr "Logo ve site simgesi"
 msgid "Long text"
 msgstr "Uzun metin"
 
-#: packages/admin/src/components/FieldEditor.tsx:663
-#: packages/admin/src/components/FieldEditor.tsx:1701
+#: packages/admin/src/components/FieldEditor.tsx:664
+#: packages/admin/src/components/FieldEditor.tsx:1703
 msgid "Long Text"
 msgstr "Uzun Metin"
 
@@ -9804,11 +9807,11 @@ msgstr "Pazar yeri araması başarısız oldu"
 msgid "Matched by email"
 msgstr "E-postayla eşleştirildi"
 
-#: packages/admin/src/components/FieldEditor.tsx:1767
+#: packages/admin/src/components/FieldEditor.tsx:1787
 msgid "Max Items"
 msgstr "Maksimum Öğeler"
 
-#: packages/admin/src/components/FieldEditor.tsx:1277
+#: packages/admin/src/components/FieldEditor.tsx:1279
 msgid "Max Value"
 msgstr "Maksimum Değer"
 
@@ -9816,11 +9819,11 @@ msgstr "Maksimum Değer"
 msgid "Maximum"
 msgstr "En fazla"
 
-#: packages/admin/src/components/FieldEditor.tsx:1567
+#: packages/admin/src/components/FieldEditor.tsx:1569
 msgid "Maximum blocks"
 msgstr "En fazla blok sayısı"
 
-#: packages/admin/src/components/FieldEditor.tsx:1239
+#: packages/admin/src/components/FieldEditor.tsx:1241
 msgid "Maximum characters"
 msgstr ""
 
@@ -10042,19 +10045,19 @@ msgstr "Geçiş kılavuzu"
 msgid "Migration key"
 msgstr "Taşıma anahtarı"
 
-#: packages/admin/src/components/FieldEditor.tsx:1757
+#: packages/admin/src/components/FieldEditor.tsx:1777
 msgid "Min Items"
 msgstr "Minimum Öğeler"
 
-#: packages/admin/src/components/FieldEditor.tsx:1267
+#: packages/admin/src/components/FieldEditor.tsx:1269
 msgid "Min Value"
 msgstr "Minimum Değer"
 
-#: packages/admin/src/components/FieldEditor.tsx:1556
+#: packages/admin/src/components/FieldEditor.tsx:1558
 msgid "Minimum blocks"
 msgstr "En az blok sayısı"
 
-#: packages/admin/src/components/FieldEditor.tsx:1229
+#: packages/admin/src/components/FieldEditor.tsx:1231
 msgid "Minimum characters"
 msgstr ""
 
@@ -10121,7 +10124,7 @@ msgstr ""
 
 #: packages/admin/src/components/DialogSection.tsx:28
 #: packages/admin/src/components/FieldHelpLabel.tsx:110
-#: packages/admin/src/components/ImageFieldRenderer.tsx:867
+#: packages/admin/src/components/ImageFieldRenderer.tsx:869
 msgid "More information about {label}"
 msgstr "{label} hakkında daha fazla bilgi"
 
@@ -10155,8 +10158,8 @@ msgstr "\"{title}\" çöp kutusuna taşınsın mı? Daha sonra geri yükleyebili
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4981
-#: packages/admin/src/components/FieldEditor.tsx:1527
+#: packages/admin/src/components/ContentEditor.tsx:4982
+#: packages/admin/src/components/FieldEditor.tsx:1529
 msgid "Move {0} down"
 msgstr "{0} öğesini aşağı taşı"
 
@@ -10172,8 +10175,8 @@ msgstr "{0} dosyasını geriye taşı"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4970
-#: packages/admin/src/components/FieldEditor.tsx:1508
+#: packages/admin/src/components/ContentEditor.tsx:4971
+#: packages/admin/src/components/FieldEditor.tsx:1510
 msgid "Move {0} up"
 msgstr "{0} öğesini yukarı taşı"
 
@@ -10245,7 +10248,7 @@ msgstr "{filename}, {0}. sıraya taşındı."
 msgid "Moved {moved} to position {position} of {total}"
 msgstr ""
 
-#: packages/admin/src/components/BlocksField.tsx:867
+#: packages/admin/src/components/BlocksField.tsx:870
 #: packages/admin/src/components/useDragAnnouncements.ts:72
 msgid "Moved {name} to position {position} of {total}"
 msgstr ""
@@ -10339,15 +10342,15 @@ msgstr "Başka bir EmDash sitesinden mi taşınıyorsunuz?"
 msgid "Moving to trash..."
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:699
+#: packages/admin/src/components/FieldEditor.tsx:700
 msgid "Multi Select"
 msgstr "Çoklu Seçim"
 
-#: packages/admin/src/components/FieldEditor.tsx:664
+#: packages/admin/src/components/FieldEditor.tsx:665
 msgid "Multi-line plain text"
 msgstr "Çok satırlı düz metin"
 
-#: packages/admin/src/components/FieldEditor.tsx:700
+#: packages/admin/src/components/FieldEditor.tsx:701
 msgid "Multiple choices from options"
 msgstr "Seçeneklerden çoklu seçim"
 
@@ -10372,7 +10375,7 @@ msgstr "Benim Harika Blogum"
 msgid "Name"
 msgstr "İsim"
 
-#: packages/admin/src/components/FieldEditor.tsx:1017
+#: packages/admin/src/components/FieldEditor.tsx:1019
 msgid "Name the field and choose what it accepts."
 msgstr ""
 
@@ -10533,7 +10536,7 @@ msgstr "En yeni"
 msgid "News"
 msgstr "Haberler"
 
-#: packages/admin/src/components/FieldEditor.tsx:1828
+#: packages/admin/src/components/FieldEditor.tsx:1848
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:316
 msgid "Next"
 msgstr "Sonraki"
@@ -10607,7 +10610,7 @@ msgstr "Henüz onaylanmış yorum yok."
 msgid "No block types defined"
 msgstr "Tanımlanmış blok türü yok"
 
-#: packages/admin/src/components/BlocksField.tsx:1156
+#: packages/admin/src/components/BlocksField.tsx:1159
 msgid "No blocks yet"
 msgstr "Henüz blok yok"
 
@@ -10781,12 +10784,12 @@ msgstr "Davet belirteci sağlanmadı"
 
 #: packages/admin/src/components/BlockListField.tsx:885
 #: packages/admin/src/components/PortableTextEditor.tsx:1747
-#: packages/admin/src/components/RepeaterField.tsx:179
+#: packages/admin/src/components/RepeaterField.tsx:180
 #: packages/admin/src/components/settings/BackupSettings.tsx:307
 msgid "No items yet"
 msgstr "Henüz öğe yok"
 
-#: packages/admin/src/components/FieldEditor.tsx:1772
+#: packages/admin/src/components/FieldEditor.tsx:1792
 msgid "No limit"
 msgstr "Sınır yok"
 
@@ -10840,8 +10843,8 @@ msgstr "Eşleşen etiket yok"
 msgid "No matching timezones"
 msgstr "Eşleşen saat dilimi yok"
 
-#: packages/admin/src/components/FieldEditor.tsx:1244
-#: packages/admin/src/components/FieldEditor.tsx:1282
+#: packages/admin/src/components/FieldEditor.tsx:1246
+#: packages/admin/src/components/FieldEditor.tsx:1284
 msgid "No maximum"
 msgstr "Maksimum yok"
 
@@ -10862,8 +10865,8 @@ msgstr "Henüz menü öğesi yok"
 msgid "No menus yet"
 msgstr "Henüz menü yok"
 
-#: packages/admin/src/components/FieldEditor.tsx:1234
-#: packages/admin/src/components/FieldEditor.tsx:1272
+#: packages/admin/src/components/FieldEditor.tsx:1236
+#: packages/admin/src/components/FieldEditor.tsx:1274
 msgid "No minimum"
 msgstr "Minimum yok"
 
@@ -10924,7 +10927,7 @@ msgstr ""
 msgid "No redirects yet"
 msgstr "Henüz yönlendirme yok"
 
-#: packages/admin/src/components/ContentEditor.tsx:4924
+#: packages/admin/src/components/ContentEditor.tsx:4925
 msgid "No references selected."
 msgstr "Referans seçilmedi."
 
@@ -10937,7 +10940,7 @@ msgid "No relations yet."
 msgstr "Henüz ilişki yok."
 
 #: packages/admin/src/components/PortableTextEditor.tsx:1073
-#: packages/admin/src/components/RepeaterField.tsx:434
+#: packages/admin/src/components/RepeaterField.tsx:435
 msgid "No results"
 msgstr "Sonuç yok"
 
@@ -11085,8 +11088,8 @@ msgstr ""
 msgid "Now · {time}"
 msgstr "Şimdi · {time}"
 
-#: packages/admin/src/components/FieldEditor.tsx:669
-#: packages/admin/src/components/FieldEditor.tsx:1702
+#: packages/admin/src/components/FieldEditor.tsx:670
+#: packages/admin/src/components/FieldEditor.tsx:1704
 msgid "Number"
 msgstr "Sayı"
 
@@ -11195,7 +11198,7 @@ msgid "Open"
 msgstr "Aç"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4959
+#: packages/admin/src/components/ContentEditor.tsx:4960
 msgid "Open {0} in a new tab"
 msgstr "{0} öğesini yeni sekmede aç"
 
@@ -11253,8 +11256,8 @@ msgstr "Windows ayarlarını aç"
 msgid "Open WordPress Profile"
 msgstr "WordPress Profilini Aç"
 
-#: packages/admin/src/components/FieldEditor.tsx:1295
-#: packages/admin/src/components/FieldEditor.tsx:1721
+#: packages/admin/src/components/FieldEditor.tsx:1297
+#: packages/admin/src/components/FieldEditor.tsx:1723
 msgid ""
 "Option 1\n"
 "Option 2\n"
@@ -11290,8 +11293,8 @@ msgid "Optional tooltip on hover"
 msgstr "Fareyle üzerine gelindiğinde isteğe bağlı araç ipucu"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:432
-#: packages/admin/src/components/FieldEditor.tsx:1292
-#: packages/admin/src/components/FieldEditor.tsx:1714
+#: packages/admin/src/components/FieldEditor.tsx:1294
+#: packages/admin/src/components/FieldEditor.tsx:1716
 msgid "Options (one per line)"
 msgstr "Seçenekler (her satıra bir tane)"
 
@@ -11329,7 +11332,7 @@ msgstr ""
 msgid "Order saved"
 msgstr "Sipariş kaydedildi"
 
-#: packages/admin/src/components/FieldEditor.tsx:754
+#: packages/admin/src/components/FieldEditor.tsx:755
 msgid "Ordered page-building blocks"
 msgstr "Sayfa oluşturmak için sıralanabilir bloklar"
 
@@ -11563,7 +11566,7 @@ msgstr "Taşıma anahtarınızı yapıştırın"
 msgid "Path"
 msgstr "Yol"
 
-#: packages/admin/src/components/FieldEditor.tsx:1252
+#: packages/admin/src/components/FieldEditor.tsx:1254
 msgid "Pattern (Regex)"
 msgstr "Desen (Regex)"
 
@@ -11663,7 +11666,7 @@ msgstr "{label} taşımak için alındı."
 msgid "Picked up {name}, position {position} of {total}"
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:1885
+#: packages/admin/src/components/FieldEditor.tsx:1905
 msgid "Picking entries this one links to lets editors drag them into an order. The other direction lists whatever points at the entry and cannot be reordered."
 msgstr "Bu kaydın bağlantı verdiği kayıtları seçerken editörler bunları sürükleyerek sıralayabilir. Ters yönde ise yalnızca bu kayda bağlantı veren kayıtlar listelenir ve sıralama değiştirilemez."
 
@@ -12098,11 +12101,6 @@ msgstr "Şimdi yayınlansın mı?"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "İçeriği yayınlayın, yayından kaldırın, zamanlayın ve zamanlamasını kaldırın"
 
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
-msgid "visualEditing.published"
-msgstr "Yayınlandı"
-
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12114,6 +12112,11 @@ msgstr "Yayınlandı"
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1993
 msgid "Published"
+msgstr "Yayınlandı"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:128
+msgid "visualEditing.published"
 msgstr "Yayınlandı"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12178,11 +12181,11 @@ msgstr "Sırada"
 msgid "Quick action on the dashboard"
 msgstr "Kontrol panelinde hızlı işlem"
 
-#: packages/admin/src/components/FieldEditor.tsx:1345
+#: packages/admin/src/components/FieldEditor.tsx:1347
 msgid "Quick create a relationship"
 msgstr "Hızlı ilişki oluştur"
 
-#: packages/admin/src/components/FieldEditor.tsx:1417
+#: packages/admin/src/components/FieldEditor.tsx:1419
 msgid "Quick create names the relationship after this field and this collection, takes how many entries it holds from the switch above, and puts no limit on how many entries link back the other way. <0>Create the relationship yourself</0> to set its slug, the name each side goes by, and both limits, then pick it above."
 msgstr "Hızlı oluşturma ilişkiyi bu alan ve koleksiyona göre adlandırır, alanın kaç kayıt tutacağını yukarıdaki anahtardan alır ve ters yöndeki bağlantı sayısına sınır koymaz. Slug değerini, her iki tarafın adını ve iki sınırı belirlemek için <0>ilişkiyi kendiniz oluşturun</0>, sonra yukarıdan seçin."
 
@@ -12368,17 +12371,17 @@ msgstr "Döngü oluşturan yönlendirmeler devre dışı olarak içe aktarılaca
 msgid "Redo"
 msgstr "Yinele"
 
-#: packages/admin/src/components/FieldEditor.tsx:723
-#: packages/admin/src/components/FieldEditor.tsx:1304
+#: packages/admin/src/components/FieldEditor.tsx:724
+#: packages/admin/src/components/FieldEditor.tsx:1306
 msgid "Reference"
 msgstr "Referans"
 
-#: packages/admin/src/components/FieldEditor.tsx:1107
-#: packages/admin/src/components/FieldEditor.tsx:1110
-#: packages/admin/src/components/FieldEditor.tsx:1325
-#: packages/admin/src/components/FieldEditor.tsx:1360
-#: packages/admin/src/components/FieldEditor.tsx:1363
-#: packages/admin/src/components/FieldEditor.tsx:1396
+#: packages/admin/src/components/FieldEditor.tsx:1109
+#: packages/admin/src/components/FieldEditor.tsx:1112
+#: packages/admin/src/components/FieldEditor.tsx:1327
+#: packages/admin/src/components/FieldEditor.tsx:1362
+#: packages/admin/src/components/FieldEditor.tsx:1365
+#: packages/admin/src/components/FieldEditor.tsx:1398
 msgid "Referenced collection"
 msgstr "Referans verilen koleksiyon"
 
@@ -12440,10 +12443,10 @@ msgstr "Eklenti kataloğu"
 msgid "Relations"
 msgstr "İlişkiler"
 
-#: packages/admin/src/components/FieldEditor.tsx:1081
-#: packages/admin/src/components/FieldEditor.tsx:1312
-#: packages/admin/src/components/FieldEditor.tsx:1315
-#: packages/admin/src/components/FieldEditor.tsx:1340
+#: packages/admin/src/components/FieldEditor.tsx:1083
+#: packages/admin/src/components/FieldEditor.tsx:1314
+#: packages/admin/src/components/FieldEditor.tsx:1317
+#: packages/admin/src/components/FieldEditor.tsx:1342
 msgid "Relationship"
 msgstr "İlişki"
 
@@ -12486,15 +12489,15 @@ msgid "visualEditing.removeImage"
 msgstr "Kaldır"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5482
-#: packages/admin/src/components/ContentEditor.tsx:5548
+#: packages/admin/src/components/ContentEditor.tsx:5483
+#: packages/admin/src/components/ContentEditor.tsx:5549
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
 #: packages/admin/src/components/ImageFieldRenderer.tsx:431
 #: packages/admin/src/components/ImageFieldRenderer.tsx:534
-#: packages/admin/src/components/ImageFieldRenderer.tsx:605
-#: packages/admin/src/components/ImageFieldRenderer.tsx:846
+#: packages/admin/src/components/ImageFieldRenderer.tsx:606
+#: packages/admin/src/components/ImageFieldRenderer.tsx:848
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
 #: packages/admin/src/components/PortableTextEditor.tsx:5560
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
@@ -12508,7 +12511,7 @@ msgstr "Kaldır"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4994
+#: packages/admin/src/components/ContentEditor.tsx:4995
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12526,9 +12529,9 @@ msgid "Remove {entry}"
 msgstr "{entry} öğesini kaldır"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5480
-#: packages/admin/src/components/ContentEditor.tsx:5546
-#: packages/admin/src/components/ImageFieldRenderer.tsx:833
+#: packages/admin/src/components/ContentEditor.tsx:5481
+#: packages/admin/src/components/ContentEditor.tsx:5547
+#: packages/admin/src/components/ImageFieldRenderer.tsx:835
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
 msgid "Remove {label}"
@@ -12538,7 +12541,7 @@ msgstr "{label}'i kaldırın"
 msgid "Remove assignment"
 msgstr "Atamayı kaldır"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:603
+#: packages/admin/src/components/ImageFieldRenderer.tsx:604
 msgid "Remove dark mode variant"
 msgstr "Koyu mod varyantını kaldır"
 
@@ -12572,7 +12575,7 @@ msgstr "Görsel kaldırılsın mı?"
 
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/PortableTextEditor.tsx:1863
-#: packages/admin/src/components/RepeaterField.tsx:304
+#: packages/admin/src/components/RepeaterField.tsx:305
 msgid "Remove item {0}"
 msgstr "Öğeyi kaldır {0}"
 
@@ -12595,7 +12598,7 @@ msgstr "Geçiş anahtarı kaldırılsın mı?"
 msgid "Remove schedule"
 msgstr "Zamanlamayı kaldır"
 
-#: packages/admin/src/components/FieldEditor.tsx:1747
+#: packages/admin/src/components/FieldEditor.tsx:1767
 msgid "Remove sub-field"
 msgstr "Alt alanı kaldır"
 
@@ -12730,7 +12733,7 @@ msgstr "Yeniden sırala"
 #. placeholder {0}: blockType?.label ?? block._type
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: collection.label
-#: packages/admin/src/components/BlocksField.tsx:1574
+#: packages/admin/src/components/BlocksField.tsx:1577
 #: packages/admin/src/components/BylineCreditsEditor.tsx:693
 #: packages/admin/src/components/ContentTypeList.tsx:364
 msgid "Reorder {0}"
@@ -12740,11 +12743,11 @@ msgstr "Yeniden sırala: {0}"
 msgid "Reorder {label}"
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:747
+#: packages/admin/src/components/FieldEditor.tsx:748
 msgid "Repeater"
 msgstr "Tekrarlayıcı"
 
-#: packages/admin/src/components/FieldEditor.tsx:748
+#: packages/admin/src/components/FieldEditor.tsx:749
 msgid "Repeating group of fields"
 msgstr "Tekrarlanan alan grubu"
 
@@ -12755,9 +12758,9 @@ msgstr "Değiştir"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5437
-#: packages/admin/src/components/ContentEditor.tsx:5472
-#: packages/admin/src/components/ContentEditor.tsx:5538
+#: packages/admin/src/components/ContentEditor.tsx:5438
+#: packages/admin/src/components/ContentEditor.tsx:5473
+#: packages/admin/src/components/ContentEditor.tsx:5539
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12766,10 +12769,10 @@ msgstr "Değiştir"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:405
 #: packages/admin/src/components/ImageFieldRenderer.tsx:450
 #: packages/admin/src/components/ImageFieldRenderer.tsx:515
-#: packages/admin/src/components/ImageFieldRenderer.tsx:578
-#: packages/admin/src/components/ImageFieldRenderer.tsx:739
-#: packages/admin/src/components/ImageFieldRenderer.tsx:742
-#: packages/admin/src/components/ImageFieldRenderer.tsx:821
+#: packages/admin/src/components/ImageFieldRenderer.tsx:579
+#: packages/admin/src/components/ImageFieldRenderer.tsx:741
+#: packages/admin/src/components/ImageFieldRenderer.tsx:744
+#: packages/admin/src/components/ImageFieldRenderer.tsx:823
 #: packages/admin/src/components/PortableTextEditor.tsx:4818
 #: packages/admin/src/components/PortableTextEditor.tsx:4900
 #: packages/admin/src/components/SeoImageField.tsx:194
@@ -12779,19 +12782,19 @@ msgstr "Değiştir"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5436
-#: packages/admin/src/components/ImageFieldRenderer.tsx:733
-#: packages/admin/src/components/ImageFieldRenderer.tsx:796
+#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ImageFieldRenderer.tsx:735
+#: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:191
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Replace {label}"
 msgstr "{label} öğesini değiştir"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:576
+#: packages/admin/src/components/ImageFieldRenderer.tsx:577
 msgid "Replace dark mode image"
 msgstr "Koyu mod görselini değiştir"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:730
+#: packages/admin/src/components/ImageFieldRenderer.tsx:732
 msgid "Replace dark mode variant for {label}"
 msgstr "{label} için koyu mod varyantını değiştir"
 
@@ -12817,7 +12820,7 @@ msgstr "Orijinal görsel değiştirilsin mi?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "“Orijinali değiştir” seçeneği “Orijinal” en boy oranıyla kullanılabilir."
 
-#: packages/admin/src/components/ContentEditor.tsx:5029
+#: packages/admin/src/components/ContentEditor.tsx:5030
 msgid "Replace reference"
 msgstr "Referansı değiştir"
 
@@ -12896,8 +12899,8 @@ msgstr "İçerik yayınlanmadan önce slug değeri zorunlu olsun"
 #: packages/admin/src/components/block-field-notes.tsx:159
 #: packages/admin/src/components/BylineFieldEditor.tsx:406
 #: packages/admin/src/components/ContentTypeEditor.tsx:984
-#: packages/admin/src/components/FieldEditor.tsx:1195
-#: packages/admin/src/components/FieldEditor.tsx:1729
+#: packages/admin/src/components/FieldEditor.tsx:1197
+#: packages/admin/src/components/FieldEditor.tsx:1731
 #: packages/admin/src/routes/byline-schema.tsx:235
 msgid "Required"
 msgstr "Gerekli"
@@ -13055,13 +13058,13 @@ msgstr "Geri yükleniyor…"
 msgid "Results"
 msgstr "Sonuçlar"
 
-#: packages/admin/src/components/BlocksField.tsx:1363
-#: packages/admin/src/components/FieldEditor.tsx:1491
+#: packages/admin/src/components/BlocksField.tsx:1366
+#: packages/admin/src/components/FieldEditor.tsx:1493
 msgid "Retired"
 msgstr "Kullanımdan kaldırıldı"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:5008
+#: packages/admin/src/components/ContentEditor.tsx:5009
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13210,7 +13213,7 @@ msgstr "Geri çekmek?"
 msgid "Revoking..."
 msgstr "İptal ediliyor..."
 
-#: packages/admin/src/components/FieldEditor.tsx:705
+#: packages/admin/src/components/FieldEditor.tsx:706
 msgid "Rich Text"
 msgstr "Zengin Metin"
 
@@ -13218,7 +13221,7 @@ msgstr "Zengin Metin"
 msgid "Rich text content"
 msgstr "Zengin metin içeriği"
 
-#: packages/admin/src/components/FieldEditor.tsx:706
+#: packages/admin/src/components/FieldEditor.tsx:707
 #: packages/admin/src/components/PortableTextEditor.tsx:2819
 msgid "Rich text editor"
 msgstr "Zengin metin düzenleyici"
@@ -13427,7 +13430,7 @@ msgstr "\"{0}\" kaydedildi."
 msgid "Saved immediately; term changes do not wait for Publish changes."
 msgstr "Hemen kaydedilir; terim değişiklikleri Değişiklikleri yayınla işlemini beklemez."
 
-#: packages/admin/src/components/FieldEditor.tsx:1408
+#: packages/admin/src/components/FieldEditor.tsx:1410
 msgid "Saving a collection here turns this field into an entry picker. Its stored entry IDs move to the relationship, and the field can no longer be searched or filtered on."
 msgstr "Burada bir koleksiyon kaydetmek bu alanı kayıt seçiciye dönüştürür. Saklanan kayıt kimlikleri ilişkiye taşınır; bu alanda artık arama veya filtreleme yapılamaz."
 
@@ -13438,7 +13441,7 @@ msgstr ""
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/ContentEditor.tsx:3532
 #: packages/admin/src/components/ContentEditor.tsx:3537
-#: packages/admin/src/components/FieldEditor.tsx:1832
+#: packages/admin/src/components/FieldEditor.tsx:1852
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
@@ -13786,7 +13789,7 @@ msgid "Search..."
 msgstr "Ara..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:986
-#: packages/admin/src/components/FieldEditor.tsx:1208
+#: packages/admin/src/components/FieldEditor.tsx:1210
 msgid "Searchable"
 msgstr "Aranabilir"
 
@@ -13900,18 +13903,18 @@ msgid "Select"
 msgstr "Seç"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:59
-#: packages/admin/src/components/FieldEditor.tsx:693
-#: packages/admin/src/components/FieldEditor.tsx:1706
+#: packages/admin/src/components/FieldEditor.tsx:694
+#: packages/admin/src/components/FieldEditor.tsx:1708
 msgctxt "field type"
 msgid "Select"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5436
-#: packages/admin/src/components/ContentEditor.tsx:5497
-#: packages/admin/src/components/ContentEditor.tsx:5558
-#: packages/admin/src/components/ImageFieldRenderer.tsx:734
-#: packages/admin/src/components/ImageFieldRenderer.tsx:796
+#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ContentEditor.tsx:5498
+#: packages/admin/src/components/ContentEditor.tsx:5559
+#: packages/admin/src/components/ImageFieldRenderer.tsx:736
+#: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Select {label}"
 msgstr "{label}'i seçin"
@@ -13920,7 +13923,7 @@ msgstr "{label}'i seçin"
 msgid "Select {title}"
 msgstr "{title} öğesini seç"
 
-#: packages/admin/src/components/FieldEditor.tsx:1401
+#: packages/admin/src/components/FieldEditor.tsx:1403
 msgid "Select a collection"
 msgstr "Bir koleksiyon seçin"
 
@@ -13941,7 +13944,7 @@ msgstr "Bir konum seçin"
 msgid "Select a menu..."
 msgstr "Bir menü seçin..."
 
-#: packages/admin/src/components/FieldEditor.tsx:1094
+#: packages/admin/src/components/FieldEditor.tsx:1096
 msgid "Select a relationship"
 msgstr "Bir ilişki seçin"
 
@@ -13958,7 +13961,7 @@ msgstr "Bu sayfadakilerin tümünü seç"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:5032
+#: packages/admin/src/components/ContentEditor.tsx:5033
 msgid "Select at least one entry."
 msgstr "En az bir içerik kaydı seçin."
 
@@ -13975,7 +13978,7 @@ msgstr "{0}'in yorumunu seçin"
 msgid "Select content"
 msgstr "İçerik seç"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:731
+#: packages/admin/src/components/ImageFieldRenderer.tsx:733
 msgid "Select dark mode variant for {label}"
 msgstr "{label} için koyu mod varyantını seç"
 
@@ -13991,8 +13994,8 @@ msgstr "Site simgesini seç"
 msgid "Select Favicon"
 msgstr "Favicon Seç"
 
-#: packages/admin/src/components/ContentEditor.tsx:5499
-#: packages/admin/src/components/ContentEditor.tsx:5564
+#: packages/admin/src/components/ContentEditor.tsx:5500
+#: packages/admin/src/components/ContentEditor.tsx:5565
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 msgid "Select file"
 msgstr "Dosya seç"
@@ -14001,9 +14004,9 @@ msgstr "Dosya seç"
 msgid "Select gallery images"
 msgstr "Galeri görsellerini seçin"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:655
-#: packages/admin/src/components/ImageFieldRenderer.tsx:821
-#: packages/admin/src/components/ImageFieldRenderer.tsx:964
+#: packages/admin/src/components/ImageFieldRenderer.tsx:657
+#: packages/admin/src/components/ImageFieldRenderer.tsx:823
+#: packages/admin/src/components/ImageFieldRenderer.tsx:966
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 #: packages/admin/src/components/PortableTextEditor.tsx:3648
 msgid "Select image"
@@ -14062,7 +14065,7 @@ msgstr "Hangi içerik türlerinin içe aktarılacağını seçin."
 
 #: packages/admin/src/components/BlockKitFieldWidget.tsx:111
 #: packages/admin/src/components/PortableTextEditor.tsx:1981
-#: packages/admin/src/components/RepeaterField.tsx:432
+#: packages/admin/src/components/RepeaterField.tsx:433
 msgid "Select..."
 msgstr "Seç..."
 
@@ -14306,8 +14309,8 @@ msgstr ""
 msgid "Short text"
 msgstr "Kısa metin"
 
-#: packages/admin/src/components/FieldEditor.tsx:657
-#: packages/admin/src/components/FieldEditor.tsx:1700
+#: packages/admin/src/components/FieldEditor.tsx:658
+#: packages/admin/src/components/FieldEditor.tsx:1702
 msgid "Short Text"
 msgstr "Kısa Metin"
 
@@ -14470,11 +14473,11 @@ msgstr "Kayıt işlemi tamamlanamadı"
 msgid "Signup request failed"
 msgstr "Kayıt isteği başarısız oldu"
 
-#: packages/admin/src/components/FieldEditor.tsx:694
+#: packages/admin/src/components/FieldEditor.tsx:695
 msgid "Single choice from options"
 msgstr "Seçenekler arasından tek seçim"
 
-#: packages/admin/src/components/FieldEditor.tsx:658
+#: packages/admin/src/components/FieldEditor.tsx:659
 msgid "Single line text input"
 msgstr "Tek satırlık metin girişi"
 
@@ -14603,13 +14606,13 @@ msgstr "Atlandı"
 #: packages/admin/src/components/ContentTypeEditor.tsx:133
 #: packages/admin/src/components/ContentTypeEditor.tsx:507
 #: packages/admin/src/components/ContentTypeList.tsx:244
-#: packages/admin/src/components/FieldEditor.tsx:735
-#: packages/admin/src/components/FieldEditor.tsx:1166
-#: packages/admin/src/components/FieldEditor.tsx:1169
-#: packages/admin/src/components/FieldEditor.tsx:1172
-#: packages/admin/src/components/FieldEditor.tsx:1662
-#: packages/admin/src/components/FieldEditor.tsx:1665
-#: packages/admin/src/components/FieldEditor.tsx:1668
+#: packages/admin/src/components/FieldEditor.tsx:736
+#: packages/admin/src/components/FieldEditor.tsx:1168
+#: packages/admin/src/components/FieldEditor.tsx:1171
+#: packages/admin/src/components/FieldEditor.tsx:1174
+#: packages/admin/src/components/FieldEditor.tsx:1664
+#: packages/admin/src/components/FieldEditor.tsx:1667
+#: packages/admin/src/components/FieldEditor.tsx:1670
 #: packages/admin/src/components/RelationForm.tsx:435
 #: packages/admin/src/components/RelationForm.tsx:440
 #: packages/admin/src/components/RelationForm.tsx:444
@@ -14955,11 +14958,11 @@ msgstr ""
 msgid "Style changed:"
 msgstr "Stil değiştirildi:"
 
-#: packages/admin/src/components/FieldEditor.tsx:1660
+#: packages/admin/src/components/FieldEditor.tsx:1662
 msgid "Sub-field slugs cannot be changed after creation."
 msgstr "Alt alan slug'ları oluşturulduktan sonra değiştirilemez."
 
-#: packages/admin/src/components/FieldEditor.tsx:1584
+#: packages/admin/src/components/FieldEditor.tsx:1586
 msgid "Sub-Fields"
 msgstr "Alt Alanlar"
 
@@ -15186,7 +15189,7 @@ msgstr ""
 msgid "test@example.com"
 msgstr "test@example.com"
 
-#: packages/admin/src/components/BlocksField.tsx:2344
+#: packages/admin/src/components/BlocksField.tsx:2347
 #: packages/admin/src/components/PortableTextEditor.tsx:2493
 msgid "Text"
 msgstr ""
@@ -15424,7 +15427,7 @@ msgstr "Menünün yeni adı: \"{0}\"."
 msgid "The name of your site, used in the header and metadata"
 msgstr "Başlıkta ve meta verilerde kullanılan sitenizin adı"
 
-#: packages/admin/src/components/FieldEditor.tsx:1442
+#: packages/admin/src/components/FieldEditor.tsx:1444
 msgid "The order controls how block types appear in the picker."
 msgstr "Sıralama, blok türlerinin seçicide nasıl görüneceğini belirler."
 
@@ -15558,12 +15561,12 @@ msgstr "Referans verilen görsel artık mevcut değil. Yeni bir tane seçin veya
 msgid "The referenced logo is no longer available. Pick a new one or remove the reference."
 msgstr "Referans verilen logo artık mevcut değil. Yeni bir tane seçin veya referansı kaldırın."
 
-#: packages/admin/src/components/FieldEditor.tsx:1310
+#: packages/admin/src/components/FieldEditor.tsx:1312
 msgid "The relationship and the referenced collection cannot be changed after creation. How many entries this field accepts is set on the relationship."
 msgstr "İlişki ve referans verilen koleksiyon oluşturulduktan sonra değiştirilemez. Bu alanın kabul edeceği kayıt sayısı ilişkide belirlenir."
 
-#: packages/admin/src/components/FieldEditor.tsx:1105
-#: packages/admin/src/components/FieldEditor.tsx:1358
+#: packages/admin/src/components/FieldEditor.tsx:1107
+#: packages/admin/src/components/FieldEditor.tsx:1360
 msgid "The relationship decides the referenced collection and how many entries this field accepts."
 msgstr "İlişki, referans verilen koleksiyonu ve bu alanın kabul edeceği kayıt sayısını belirler."
 
@@ -15725,7 +15728,7 @@ msgstr ""
 msgid "visualEditing.selectionUnkeyed"
 msgstr ""
 
-#: packages/admin/src/components/BlocksField.tsx:1784
+#: packages/admin/src/components/BlocksField.tsx:1787
 msgid "This block cannot be edited because its stored definition is unavailable."
 msgstr "Saklanan tanımı mevcut olmadığı için bu blok düzenlenemiyor."
 
@@ -15734,7 +15737,7 @@ msgstr "Saklanan tanımı mevcut olmadığı için bu blok düzenlenemiyor."
 msgid "This block embeds a page from {0}."
 msgstr "Bu blok, {0} adresindeki sayfayı yerleştirir."
 
-#: packages/admin/src/components/BlocksField.tsx:2176
+#: packages/admin/src/components/BlocksField.tsx:2179
 msgid "This block has no fields."
 msgstr ""
 
@@ -15742,11 +15745,11 @@ msgstr ""
 msgid "This block runs JavaScript."
 msgstr "Bu blok JavaScript çalıştırır."
 
-#: packages/admin/src/components/BlocksField.tsx:971
+#: packages/admin/src/components/BlocksField.tsx:974
 msgid "This block type can no longer be added to this field, so the block can't be restored after you delete it."
 msgstr ""
 
-#: packages/admin/src/components/BlocksField.tsx:964
+#: packages/admin/src/components/BlocksField.tsx:967
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr ""
 
@@ -15754,7 +15757,7 @@ msgstr ""
 msgid "This block was deleted, so your changes can't be saved."
 msgstr ""
 
-#: packages/admin/src/components/BlocksField.tsx:966
+#: packages/admin/src/components/BlocksField.tsx:969
 msgid "This block's stored definition is unavailable, so it can't be restored after you delete it."
 msgstr ""
 
@@ -15888,30 +15891,30 @@ msgstr "Bu alan {mimeType} dosyalarını kabul etmiyor."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Bu alan bir liste bekliyor. Saklanan değer, silinmesine neden olacak boş bir listeyle değiştirene kadar olduğu gibi kalır. Önce ihtiyacınız olanları kopyalayın."
 
-#: packages/admin/src/components/ContentEditor.tsx:5570
-#: packages/admin/src/components/ImageFieldRenderer.tsx:977
+#: packages/admin/src/components/ContentEditor.tsx:5571
+#: packages/admin/src/components/ImageFieldRenderer.tsx:979
 msgid "This field is required"
 msgstr "Bu alan zorunludur"
 
-#: packages/admin/src/components/FieldEditor.tsx:1855
+#: packages/admin/src/components/FieldEditor.tsx:1875
 msgid "This field lists entries that link to this one."
 msgstr "Bu alan, bu kayda bağlantı veren kayıtları listeler."
 
-#: packages/admin/src/components/FieldEditor.tsx:1120
-#: packages/admin/src/components/FieldEditor.tsx:1373
+#: packages/admin/src/components/FieldEditor.tsx:1122
+#: packages/admin/src/components/FieldEditor.tsx:1375
 msgid "This field picks"
 msgstr "Bu alanın seçtiği kayıtlar"
 
-#: packages/admin/src/components/FieldEditor.tsx:1854
+#: packages/admin/src/components/FieldEditor.tsx:1874
 msgid "This field picks entries this one links to."
 msgstr "Bu alan, bu kaydın bağlantı verdiği kayıtları seçer."
 
 #. placeholder {0}: relation.childLabel
-#: packages/admin/src/components/FieldEditor.tsx:1866
+#: packages/admin/src/components/FieldEditor.tsx:1886
 msgid "This field will show the <0>{0}</0> this {linkingSide} links to"
 msgstr "Bu alan, bu {linkingSide} öğesinin bağlantı verdiği kayıtları gösterir: <0>{0}</0>."
 
-#: packages/admin/src/components/FieldEditor.tsx:1871
+#: packages/admin/src/components/FieldEditor.tsx:1891
 msgid "This field will show the <0>{linkingSide}</0> linking to this {linkedSide}"
 msgstr "Bu alan, bu {linkedSide} öğesine bağlantı veren kayıtları gösterir: <0>{linkingSide}</0>."
 
@@ -16140,7 +16143,7 @@ msgid "This site was set up with starter content. It has no entries of its own, 
 msgstr "Bu site başlangıç içeriğiyle kuruldu. Kendine ait içerik kaydı yok ve içe aktarma, paketin içeriğini eklemeden önce bu başlangıç içeriğini siler."
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:161
-#: packages/admin/src/components/FieldEditor.tsx:522
+#: packages/admin/src/components/FieldEditor.tsx:523
 msgid "This slug is reserved. Enter a different one."
 msgstr ""
 
@@ -16394,7 +16397,7 @@ msgstr "Çöp kutusu boş."
 msgid "Trash pagination"
 msgstr "Çöp kutusu sayfaları"
 
-#: packages/admin/src/components/FieldEditor.tsx:682
+#: packages/admin/src/components/FieldEditor.tsx:683
 msgid "True/false toggle"
 msgstr "Doğru/yanlış anahtarı"
 
@@ -16527,7 +16530,7 @@ msgstr "Benzersiz olması gereken bir değer iki kayıtta aynı"
 #: packages/admin/src/components/BylineFieldEditor.tsx:385
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
-#: packages/admin/src/components/FieldEditor.tsx:1692
+#: packages/admin/src/components/FieldEditor.tsx:1694
 #: packages/admin/src/components/MediaLibrary.tsx:1190
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
@@ -16607,7 +16610,7 @@ msgid "Uninstalling..."
 msgstr "Kaldırılıyor..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:985
-#: packages/admin/src/components/FieldEditor.tsx:1200
+#: packages/admin/src/components/FieldEditor.tsx:1202
 msgid "Unique"
 msgstr "Benzersiz"
 
@@ -16717,7 +16720,7 @@ msgstr "Kaydedilmemiş içerik sitenizin dışına çıkabilir"
 msgid "Unscheduled"
 msgstr "Zamanlanmamış"
 
-#: packages/admin/src/components/BlocksField.tsx:1364
+#: packages/admin/src/components/BlocksField.tsx:1367
 #: packages/admin/src/components/ContentTypeEditor.tsx:983
 msgid "Unsupported"
 msgstr "Desteklenmiyor"
@@ -16738,7 +16741,7 @@ msgstr "{0} tarihine kadar"
 msgid "Untitled"
 msgstr "İsimsiz"
 
-#: packages/admin/src/components/ContentEditor.tsx:5396
+#: packages/admin/src/components/ContentEditor.tsx:5397
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Başlıksız dosya"
@@ -16770,7 +16773,7 @@ msgctxt "A published entry's scheduled changes"
 msgid "Update"
 msgstr "Güncelleme"
 
-#: packages/admin/src/components/FieldEditor.tsx:1832
+#: packages/admin/src/components/FieldEditor.tsx:1852
 msgid "Update Field"
 msgstr "Alanı Güncelle"
 
@@ -16972,8 +16975,8 @@ msgid "Uploading video…"
 msgstr "Video yükleniyor…"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:57
-#: packages/admin/src/components/FieldEditor.tsx:741
-#: packages/admin/src/components/FieldEditor.tsx:1707
+#: packages/admin/src/components/FieldEditor.tsx:742
+#: packages/admin/src/components/FieldEditor.tsx:1709
 #: packages/admin/src/components/MenuEditor.tsx:626
 #: packages/admin/src/components/MenuEditor.tsx:848
 #: packages/admin/src/components/PortableTextEditor.tsx:1444
@@ -16995,7 +16998,7 @@ msgid "URL template (e.g. /blog/:slug)"
 msgstr "URL şablonu (ör. /blog/:slug)"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:135
-#: packages/admin/src/components/FieldEditor.tsx:736
+#: packages/admin/src/components/FieldEditor.tsx:737
 msgid "URL-friendly identifier"
 msgstr "URL dostu tanımlayıcı"
 
@@ -17059,7 +17062,7 @@ msgid "Use 587 (STARTTLS) or 465 (implicit TLS)."
 msgstr ""
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:133
-#: packages/admin/src/components/FieldEditor.tsx:352
+#: packages/admin/src/components/FieldEditor.tsx:353
 #: packages/admin/src/components/RelationForm.tsx:178
 #: packages/admin/src/components/TaxonomyManager.tsx:131
 msgid "Use 63 characters or fewer."
@@ -17093,7 +17096,7 @@ msgid "Use lowercase letters, numbers, and hyphens."
 msgstr "Küçük harf, rakam ve kısa çizgi kullanın."
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:131
-#: packages/admin/src/components/FieldEditor.tsx:350
+#: packages/admin/src/components/FieldEditor.tsx:351
 #: packages/admin/src/components/RelationForm.tsx:176
 #: packages/admin/src/components/TaxonomyManager.tsx:129
 msgid "Use lowercase letters, numbers, and underscores, starting with a letter."
@@ -17198,7 +17201,7 @@ msgid "Users with email addresses from these domains can sign up without an invi
 msgstr "Bu alanlardan e-posta adreslerine sahip kullanıcılar davetsiz kaydolabilirler. Belirtilen rol otomatik olarak kendilerine atanacaktır."
 
 #. placeholder {0}: version.version
-#: packages/admin/src/components/FieldEditor.tsx:1539
+#: packages/admin/src/components/FieldEditor.tsx:1541
 msgid "v{0}"
 msgstr "v{0}"
 
@@ -17211,8 +17214,8 @@ msgstr "v{0} mevcut"
 msgid "Validating the package"
 msgstr "Paket doğrulanıyor"
 
-#: packages/admin/src/components/FieldEditor.tsx:1226
-#: packages/admin/src/components/FieldEditor.tsx:1264
+#: packages/admin/src/components/FieldEditor.tsx:1228
+#: packages/admin/src/components/FieldEditor.tsx:1266
 msgid "Validation"
 msgstr "Doğrulama"
 
@@ -17256,7 +17259,7 @@ msgstr "Sürüm"
 #. placeholder {0}: block._version
 #. placeholder {0}: release.version
 #. placeholder {0}: version.version
-#: packages/admin/src/components/BlocksField.tsx:1765
+#: packages/admin/src/components/BlocksField.tsx:1768
 #: packages/admin/src/components/BlockTypeList.tsx:89
 #: packages/admin/src/components/RegistryPluginDetail.tsx:563
 msgid "Version {0}"
@@ -17427,7 +17430,7 @@ msgstr "Şifre olmadan oturum açabilmeniz için size bir bağlantı gönderece�
 msgid "We've sent a verification link to <0>{email}</0>"
 msgstr "<0>{email}</0> adresine doğrulama bağlantısı gönderdik"
 
-#: packages/admin/src/components/FieldEditor.tsx:742
+#: packages/admin/src/components/FieldEditor.tsx:743
 msgid "Web address"
 msgstr "Web adresi"
 
@@ -17482,7 +17485,7 @@ msgstr "Geçiş anahtarı nedir?"
 msgid "What it leaves out"
 msgstr "Pakete dahil olmayanlar"
 
-#: packages/admin/src/components/FieldEditor.tsx:1886
+#: packages/admin/src/components/FieldEditor.tsx:1906
 msgid "What the direction changes"
 msgstr "Yön değişince ne olur"
 
@@ -17535,7 +17538,7 @@ msgstr "Bu sınıflandırmayı hangi içerik türleri kullanabilir?"
 msgid "Whole entry"
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:676
+#: packages/admin/src/components/FieldEditor.tsx:677
 msgid "Whole number"
 msgstr "Tam sayı"
 
