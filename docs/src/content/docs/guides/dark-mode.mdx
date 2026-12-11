@@ -179,6 +179,16 @@ In a seed file, give the variant's `asset` a `$media` reference, as you would th
 
 `PortableText` from `emdash/ui` renders both images with the same `emdash-image--light` and `emdash-image--dark` classes as `Image`, so nothing changes in the template. Turning the option off hides the slot in the editor but keeps stored variants, which still render.
 
+### Plugin block images
+
+A `media_picker` in a plugin's Portable Text block can offer the same slot. Set `darkActionId` (or `dark_action_id` on a raw element) to the key where the variant's URL should be stored, then pass both values to `Image`:
+
+```astro
+<Image image={node.logo} darkVariant={node.logo_dark} />
+```
+
+See [Block Kit](/plugins/creating-plugins/block-kit/) for the element option.
+
 ### Loading behaviour
 
 Both images are lazy by default. Browsers do not fetch a lazy image that is hidden with `display: none`, so a visitor downloads only the variant for their scheme, and the other one loads when the scheme changes.

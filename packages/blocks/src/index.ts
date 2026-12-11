@@ -5,6 +5,8 @@ export { cn, formatRelativeTime } from "./utils.js";
 
 // Builders and validation
 export { blocks, elements } from "./builders.js";
+export { findDarkVariantErrors } from "./dark-variant.js";
+export type { DarkVariantError, DarkVariantErrorKind } from "./dark-variant.js";
 export {
 	BLOCK_RESPONSE_LIMITS,
 	isEditorDraftPatchEffect,

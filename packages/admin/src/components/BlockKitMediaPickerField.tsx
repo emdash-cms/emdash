@@ -1,6 +1,6 @@
 import { Button, LayerCard, Text } from "@cloudflare/kumo";
 import { useLingui } from "@lingui/react/macro";
-import { Image as ImageIcon, ImageBroken, ImageSquare, X } from "@phosphor-icons/react";
+import { Image as ImageIcon, ImageBroken, ImageSquare, Moon, X } from "@phosphor-icons/react";
 import * as React from "react";
 
 import type { MediaItem } from "../lib/api";
@@ -18,11 +18,18 @@ export interface BlockKitMediaPickerFieldProps {
 	labelSize?: "sm" | "base";
 	value: unknown;
 	onChange: (actionId: string, value: unknown) => void;
+	/** Action ID used to store a dark mode variant image. When set, offers a second slot. */
+	darkActionId?: string;
+	darkValue?: unknown;
+	/** Apply several value changes at once; falls back to sequential `onChange` calls. */
+	onChangeMany?: (patch: Record<string, unknown>) => void;
 }
 
 interface SelectedMediaCardProps {
 	broken: boolean;
 	label: string;
+	/** Replaces the default "Selected image" title. */
+	heading?: string;
 	url: string;
 	onError: () => void;
 	onRemove: () => void;
@@ -52,13 +59,14 @@ function mediaFilename(url: string): string | undefined {
 function SelectedMediaCard({
 	broken,
 	label,
+	heading,
 	url,
 	onError,
 	onRemove,
 	onReplace,
 }: SelectedMediaCardProps) {
 	const { t } = useLingui();
-	const title = (!isLocalMediaFileUrl(url) && mediaFilename(url)) || t`Selected image`;
+	const title = heading || (!isLocalMediaFileUrl(url) && mediaFilename(url)) || t`Selected image`;
 
 	return (
 		<LayerCard className="grid w-full grid-cols-[5rem_minmax(0,1fr)] items-center rounded-xl p-0">
@@ -131,18 +139,50 @@ export function BlockKitMediaPickerField({
 	labelSize = "base",
 	value,
 	onChange,
+	darkActionId,
+	darkValue,
+	onChangeMany,
 }: BlockKitMediaPickerFieldProps) {
 	const { t } = useLingui();
 	const labelId = React.useId();
 	const [pickerOpen, setPickerOpen] = React.useState(false);
+	const [pickerTarget, setPickerTarget] = React.useState<"image" | "darkVariant">("image");
 	const [imageBroken, setImageBroken] = React.useState(false);
+	const [darkImageBroken, setDarkImageBroken] = React.useState(false);
 	const url = typeof value === "string" && value.length > 0 ? value : "";
+	const darkUrl = typeof darkValue === "string" && darkValue.length > 0 ? darkValue : "";
+	const darkKey = darkActionId && darkActionId !== actionId ? darkActionId : undefined;
+	const darkLabel = t`${label} (dark mode)`;
 
 	React.useEffect(() => {
 		setImageBroken(false);
 	}, [url]);
+	React.useEffect(() => {
+		setDarkImageBroken(false);
+	}, [darkUrl]);
 	const filter = mimeTypeFilter ?? "image/";
 	const canPreview = isSafePreviewUrl(url);
+	const canPreviewDark = isSafePreviewUrl(darkUrl);
+	const darkTarget = pickerTarget === "darkVariant";
+	const showDarkSlot = Boolean(darkKey) && canPreview;
+
+	const openPicker = (target: "image" | "darkVariant") => {
+		setPickerTarget(target);
+		setPickerOpen(true);
+	};
+
+	const removePrimary = () => {
+		if (darkKey && darkUrl) {
+			const patch = { [actionId]: "", [darkKey]: "" };
+			if (onChangeMany) onChangeMany(patch);
+			else {
+				onChange(actionId, "");
+				onChange(darkKey, "");
+			}
+			return;
+		}
+		onChange(actionId, "");
+	};
 
 	const handleSelect = (item: MediaItem) => {
 		// `MediaPickerModal` returns URL-inserted items with `id: ""` and no
@@ -153,6 +193,11 @@ export function BlockKitMediaPickerField({
 		const localKey = item.storageKey || item.id;
 		const nextUrl = isLocalMedia && localKey ? localMediaFileUrl(localKey) : item.url;
 		if (!nextUrl) return;
+		if (darkTarget) {
+			if (!darkKey) return;
+			onChange(darkKey, nextUrl);
+			return;
+		}
 		onChange(actionId, nextUrl);
 	};
 
@@ -173,15 +218,15 @@ export function BlockKitMediaPickerField({
 					label={label}
 					url={url}
 					onError={() => setImageBroken(true)}
-					onReplace={() => setPickerOpen(true)}
-					onRemove={() => onChange(actionId, "")}
+					onReplace={() => openPicker("image")}
+					onRemove={removePrimary}
 				/>
 			) : (
 				<Button
 					type="button"
 					variant="outline"
 					className="h-24 w-full justify-center rounded-xl border-dashed bg-kumo-control"
-					onClick={() => setPickerOpen(true)}
+					onClick={() => openPicker("image")}
 				>
 					<div className="flex flex-col items-center gap-1.5 text-kumo-subtle">
 						<ImageIcon className="size-6" aria-hidden="true" />
@@ -189,13 +234,46 @@ export function BlockKitMediaPickerField({
 					</div>
 				</Button>
 			)}
+			{showDarkSlot &&
+				(canPreviewDark ? (
+					<div className="mt-2">
+						<SelectedMediaCard
+							broken={darkImageBroken}
+							label={darkLabel}
+							heading={t`Dark mode variant`}
+							url={darkUrl}
+							onError={() => setDarkImageBroken(true)}
+							onReplace={() => openPicker("darkVariant")}
+							onRemove={() => darkKey && onChange(darkKey, "")}
+						/>
+					</div>
+				) : (
+					<Button
+						type="button"
+						variant="secondary"
+						size="sm"
+						className="mt-2"
+						icon={<Moon aria-hidden="true" />}
+						onClick={() => openPicker("darkVariant")}
+					>
+						{t`Add dark mode variant`}
+					</Button>
+				))}
 			<MediaPickerModal
 				open={pickerOpen}
 				onOpenChange={setPickerOpen}
 				onSelect={handleSelect}
 				mimeTypeFilter={filter}
-				title={canPreview ? t`Replace ${label}` : t`Select ${label}`}
-				confirmLabel={canPreview ? t`Replace` : undefined}
+				title={
+					darkTarget
+						? canPreviewDark
+							? t`Replace ${darkLabel}`
+							: t`Select ${darkLabel}`
+						: canPreview
+							? t`Replace ${label}`
+							: t`Select ${label}`
+				}
+				confirmLabel={(darkTarget ? canPreviewDark : canPreview) ? t`Replace` : undefined}
 			/>
 		</div>
 	);
