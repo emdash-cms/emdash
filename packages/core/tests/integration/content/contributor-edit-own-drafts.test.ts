@@ -1,4 +1,12 @@
 import { Role, type RoleLevel } from "@emdash-cms/auth";
+import type {
+	KyselyPlugin,
+	PluginTransformQueryArgs,
+	PluginTransformResultArgs,
+	QueryResult,
+	RootOperationNode,
+	UnknownRow,
+} from "kysely";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PUT as updateContent } from "../../../src/astro/routes/api/content/[collection]/[id].js";
@@ -6,6 +14,7 @@ import { POST as acquireLock } from "../../../src/astro/routes/api/content/[coll
 import { POST as setTerms } from "../../../src/astro/routes/api/content/[collection]/[id]/terms/[taxonomy].js";
 import type { EmDashHandlers } from "../../../src/astro/types.js";
 import { ContentRepository } from "../../../src/database/repositories/content.js";
+import { TaxonomyRepository } from "../../../src/database/repositories/taxonomy.js";
 import type { EmDashRuntime } from "../../../src/emdash-runtime.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import {
@@ -17,6 +26,7 @@ import {
 	type McpHarness,
 } from "../../utils/mcp-runtime.js";
 import {
+	asInlineTransaction,
 	describeEachDialect,
 	setupForDialectWithCollections,
 	teardownForDialect,
@@ -26,6 +36,28 @@ import {
 const CONTRIBUTOR_ID = "user_contributor";
 const OTHER_ID = "user_other";
 const contributor = { id: CONTRIBUTOR_ID, role: Role.CONTRIBUTOR as RoleLevel };
+
+/** Runs `run` once, after the first query whose result `when` matches has returned. */
+class AfterQuery implements KyselyPlugin {
+	ran = false;
+
+	constructor(
+		private readonly when: (result: QueryResult<UnknownRow>) => boolean,
+		private readonly run: () => Promise<void>,
+	) {}
+
+	transformQuery({ node }: PluginTransformQueryArgs): RootOperationNode {
+		return node;
+	}
+
+	async transformResult({ result }: PluginTransformResultArgs): Promise<QueryResult<UnknownRow>> {
+		if (!this.ran && this.when(result)) {
+			this.ran = true;
+			await this.run();
+		}
+		return result;
+	}
+}
 
 type Status = "draft" | "published" | "scheduled";
 
@@ -153,8 +185,8 @@ describeEachDialect("Contributor editing their own drafts", (dialect) => {
 			const id = await seed("draft", { collection: "note" });
 			const publishAfterCheck: EmDashHandlers = {
 				...handlers,
-				handleContentGet: async (...args) => {
-					const result = await handlers.handleContentGet(...args);
+				handleContentGetForWrite: async (...args) => {
+					const result = await handlers.handleContentGetForWrite(...args);
 					const published = await runtime.handleContentPublish("note", id, {});
 					if (!published.success) throw new Error(published.error.message);
 					return result;
@@ -216,6 +248,69 @@ describeEachDialect("Contributor editing their own drafts", (dialect) => {
 
 			expect(draft.status, await draft.clone().text()).toBe(200);
 			expect(published.status).toBe(403);
+		});
+
+		it("refuses the terms change when the entry is published after the permission check", async () => {
+			const id = await seed("draft");
+			const repo = new TaxonomyRepository(ctx.db);
+			const term = await repo.create({
+				name: "category",
+				slug: "news",
+				label: "News",
+				locale: "en",
+			});
+			const publishAfterCheck: EmDashHandlers = {
+				...handlers,
+				handleContentGetForWrite: async (...args) => {
+					const result = await handlers.handleContentGetForWrite(...args);
+					const published = await runtime.handleContentPublish("post", id, {});
+					if (!published.success) throw new Error(published.error.message);
+					return result;
+				},
+			};
+			const context = routeContext(id, "terms/category", { termIds: [term.id] });
+
+			const response = await setTerms({
+				...context,
+				locals: { emdash: publishAfterCheck, user: contributor },
+			} as unknown as Parameters<typeof setTerms>[0]);
+
+			expect(response.status).toBe(409);
+			expect(await repo.getTermsForEntry("post", id, "category")).toEqual([]);
+		});
+
+		it("leaves the terms alone when the entry is published after the draft is read again, without transactions", async () => {
+			const id = await seed("draft");
+			const repo = new TaxonomyRepository(ctx.db);
+			const [kept, added] = await Promise.all(
+				["kept", "added"].map((slug) =>
+					repo.create({ name: "category", slug, label: slug, locale: "en" }),
+				),
+			);
+			await repo.setTermsForEntry("post", id, "category", [kept!.id]);
+			const publishAfterRead = new AfterQuery(
+				(result) => result.rows.some((row) => row.id === id && row.status === "draft"),
+				async () => {
+					const published = await runtime.handleContentPublish("post", id, {});
+					if (!published.success) throw new Error(published.error.message);
+				},
+			);
+			const emdash: EmDashHandlers = {
+				...handlers,
+				db: asInlineTransaction(ctx.db.withPlugin(publishAfterRead)),
+			};
+			const context = routeContext(id, "terms/category", { termIds: [added!.id] });
+
+			const response = await setTerms({
+				...context,
+				locals: { emdash, user: contributor },
+			} as unknown as Parameters<typeof setTerms>[0]);
+
+			expect(publishAfterRead.ran).toBe(true);
+			expect(response.status).toBe(409);
+			expect((await repo.getTermsForEntry("post", id, "category")).map((t) => t.id)).toEqual([
+				kept!.id,
+			]);
 		});
 	});
 

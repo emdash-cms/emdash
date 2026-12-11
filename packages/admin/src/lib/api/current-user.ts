@@ -6,6 +6,7 @@ import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { queryOptions, useQuery, type QueryClient } from "@tanstack/react-query";
 
+import { apiPath } from "../../api-path.js";
 import { apiFetch, onForbiddenResponse, parseApiResponse } from "./client.js";
 
 export const currentUserQueryKey = ["currentUser"] as const;
@@ -26,7 +27,7 @@ export interface CurrentUser {
 }
 
 async function fetchCurrentUser(): Promise<CurrentUser> {
-	const response = await apiFetch("/_emdash/api/auth/me");
+	const response = await apiFetch(apiPath`/_emdash/api/auth/me`);
 	return parseApiResponse<CurrentUser>(response, i18n._(msg`Failed to fetch user`));
 }
 

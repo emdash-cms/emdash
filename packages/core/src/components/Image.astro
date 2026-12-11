@@ -11,11 +11,12 @@ import { getMediaProvider } from "../media/provider-loader.js";
 import { buildRenderMediaUrl } from "../media/url.js";
 import {
 	canOptimizeImage,
-	toAbsoluteMediaUrl,
+	mediaOrigin,
+	optimizableMediaUrl,
 	responsiveWidths,
 } from "../media/responsive.js";
-import { getPublicOrigin } from "../api/public-url.js";
 import { sanitizeHref } from "../utils/url.js";
+import { cssColor } from "../utils/css-value.js";
 import { normalizeImageLink } from "../content/converters/image-link.js";
 import { resolveImageMedia } from "../content/converters/gallery.js";
 import { sanitizeImageDarkVariant } from "../content/converters/image-dark-variant.js";
@@ -202,28 +203,27 @@ async function resolveImage(image: ImageSource): Promise<ResolvedImage> {
 			id: image.asset._ref,
 		});
 		if (renderWidth && renderHeight) {
-			const absoluteSrc = toAbsoluteMediaUrl(
-				src,
-				getPublicOrigin(Astro.url, Astro.locals.emdash?.config),
-			);
+			const absoluteSrc = optimizableMediaUrl(src, mediaOrigin(Astro));
 			if (
-				await canOptimizeImage(getImage, {
+				absoluteSrc &&
+				(await canOptimizeImage(getImage, {
 					src: absoluteSrc,
 					width: renderWidth,
 					height: renderHeight,
-				})
+				}))
 			) {
 				astroImageSrc = absoluteSrc;
 			}
 		}
 	}
 
+	const dominantColor = cssColor(image.dominantColor);
 	let placeholderStyle = "";
 	if (placeholder && image.blurhash) {
-		const { blurhashToImageCssString } = await import("@unpic/placeholder");
-		placeholderStyle = blurhashToImageCssString(image.blurhash);
-	} else if (placeholder && image.dominantColor) {
-		placeholderStyle = `background-color: ${image.dominantColor};`;
+		const { blurhashToDataUri } = await import("@unpic/placeholder");
+		placeholderStyle = `background-image: url("${blurhashToDataUri(image.blurhash)}"); background-size: cover;`;
+	} else if (placeholder && dominantColor) {
+		placeholderStyle = `background-color: ${dominantColor};`;
 	}
 
 	return { src, srcset, sizes, astroImageSrc, renderWidth, renderHeight, placeholderStyle };
@@ -239,9 +239,7 @@ const resolved = await resolveImage({
 	dominantColor: node.dominantColor ?? (node.asset.meta?.dominantColor as string | undefined),
 });
 const darkVariant = sanitizeImageDarkVariant(node.darkVariant);
-const resolvedDark = darkVariant
-	? await resolveImage(darkVariant)
-	: null;
+const resolvedDark = darkVariant ? await resolveImage(darkVariant) : null;
 
 const variants = [
 	{ image: resolved, class: resolvedDark ? "emdash-image--light" : undefined },
@@ -266,6 +264,7 @@ const variants = [
 							decoding="async"
 							class={variant.class}
 							style={variant.image.placeholderStyle || undefined}
+							data-emdash-placeholder={variant.image.placeholderStyle ? "" : undefined}
 						/>
 					) : (
 						<img
@@ -280,6 +279,7 @@ const variants = [
 							decoding="async"
 							class={variant.class}
 							style={variant.image.placeholderStyle || undefined}
+							data-emdash-placeholder={variant.image.placeholderStyle ? "" : undefined}
 						/>
 					),
 				)}
@@ -298,6 +298,7 @@ const variants = [
 						decoding="async"
 						class={variant.class}
 						style={variant.image.placeholderStyle || undefined}
+						data-emdash-placeholder={variant.image.placeholderStyle ? "" : undefined}
 					/>
 				) : (
 					<img
@@ -312,6 +313,7 @@ const variants = [
 						decoding="async"
 						class={variant.class}
 						style={variant.image.placeholderStyle || undefined}
+						data-emdash-placeholder={variant.image.placeholderStyle ? "" : undefined}
 					/>
 				),
 			)
@@ -319,6 +321,14 @@ const variants = [
 	}
 	{caption && <figcaption>{caption}</figcaption>}
 </figure>
+
+<script>
+	import { clearImagePlaceholders } from "./image-placeholder.js";
+
+	clearImagePlaceholders();
+	// Sites with Astro's client router swap pages without reloading this module.
+	document.addEventListener("astro:page-load", () => clearImagePlaceholders());
+</script>
 
 <style>
 	.emdash-image {

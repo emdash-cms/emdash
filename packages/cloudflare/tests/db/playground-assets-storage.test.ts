@@ -26,6 +26,24 @@ describe("PlaygroundAssetsStorage", () => {
 		await download.body.cancel();
 	});
 
+	it.each(PLAYGROUND_MEDIA_ASSETS.map((asset) => [asset.storageKey]))(
+		"requests %s at its own path for download and exists",
+		async (storageKey) => {
+			const fetch = vi.fn(async () => assetResponse());
+			const storage = new PlaygroundAssetsStorage({ fetch });
+
+			const download = await storage.download(storageKey);
+			await download.body.cancel();
+			await expect(storage.exists(storageKey)).resolves.toBe(true);
+
+			const paths = fetch.mock.calls.map((call) => {
+				const request = (call as unknown[])[0] as Request;
+				return new URL(request.url).pathname;
+			});
+			expect(paths).toEqual([`/playground-media/${storageKey}`, `/playground-media/${storageKey}`]);
+		},
+	);
+
 	it("rejects keys outside the bundled manifest without calling Worker Assets", async () => {
 		const fetch = vi.fn();
 		const storage = new PlaygroundAssetsStorage({ fetch });

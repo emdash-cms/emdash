@@ -52,14 +52,18 @@ import {
 } from "../object-cache/index.js";
 import { BlockTypeRegistry } from "../schema/block-type-registry.js";
 import { normalizeBlocksData, resolveBlockTypes } from "../schema/block-values.js";
+import type { ContentFieldDefinition } from "../schema/content-validation.js";
 import { SchemaError, SchemaRegistry } from "../schema/registry.js";
-import type { CollectionWithFields, Field } from "../schema/types.js";
+import { FIELD_TYPE_TO_COLUMN, type CollectionWithFields, type Field } from "../schema/types.js";
 import { FTSManager } from "../search/fts-manager.js";
 import { invalidateSiteSettingsCache, setSiteSettings } from "../settings/index.js";
 import type { SiteSettings } from "../settings/types.js";
 import type { Storage } from "../storage/types.js";
 import { chunks, SQL_BATCH_SIZE } from "../utils/chunks.js";
 import { computeContentHash } from "../utils/hash.js";
+import { seedContentFields, validateSeedContentData } from "./content-validation.js";
+import { SeedValidationError } from "./errors.js";
+import { claimExplicitSeedOwnership } from "./ownership.js";
 import type {
 	SeedFile,
 	SeedField,
@@ -226,6 +230,18 @@ export async function applySeed(
 	return result;
 }
 
+/** CLI application claims ownership after preflight, before any seed writes. */
+export async function applyExplicitSeed(
+	db: Kysely<Database>,
+	seed: SeedFile,
+	options: SeedApplyOptions,
+): Promise<SeedApplyResult> {
+	const { result } = await coalesceObjectCacheWrites(() =>
+		applySeedWrites(db, seed, options, null, () => claimExplicitSeedOwnership(db, seed)),
+	);
+	return result;
+}
+
 /** Per-call limits for `applySeedWithinBudget`. A limit that is left out is not checked. */
 export interface SeedApplyBudget {
 	queries?: number;
@@ -304,11 +320,12 @@ async function applySeedWrites(
 	seed: SeedFile,
 	options: SeedApplyOptions,
 	budget: SeedBudget | null,
+	beforeWrites?: () => Promise<void>,
 ): Promise<{ result: SeedApplyResult; complete: boolean; progress: SeedApplyProgress }> {
 	// Validate seed first
-	const validation = validateSeed(seed);
+	const validation = validateSeed(seed, { validateContent: false });
 	if (!validation.valid) {
-		throw new Error(`Invalid seed file:\n${validation.errors.join("\n")}`);
+		throw new SeedValidationError(validation.errors);
 	}
 
 	const {
@@ -321,6 +338,97 @@ async function applySeedWrites(
 	if (budget && onConflict !== "skip") {
 		throw new Error('A seed budget requires onConflict: "skip"');
 	}
+
+	const contentFields = new Map<string, readonly ContentFieldDefinition[]>();
+	const validationRegistry = new SchemaRegistry(db);
+	const partialEntries = new Set<SeedContentEntry>();
+	for (const slug of includeContent ? Object.keys(seed.content ?? {}) : []) {
+		const existing = await validationRegistry.getCollectionWithFields(slug);
+		const declared = seed.collections?.find((collection) => collection.slug === slug);
+		if (!existing && !declared) {
+			throw new SeedValidationError([`collection "${slug}" not found`]);
+		}
+		let fields: readonly ContentFieldDefinition[] = existing?.fields ?? [];
+		if (declared && (!existing || onConflict === "update")) {
+			for (const field of declared.fields) {
+				const previous = existing?.fields.find((candidate) => candidate.slug === field.slug);
+				if (previous && FIELD_TYPE_TO_COLUMN[field.type] !== previous.columnType) {
+					throw new Error(
+						`Cannot change field "${field.slug}": the underlying column type would change`,
+					);
+				}
+			}
+			const merged = new Map(fields.map((field) => [field.slug, field]));
+			for (const field of seedContentFields(declared.fields)) {
+				const previous = merged.get(field.slug);
+				if (field.validation === undefined) field.validation = previous?.validation;
+				if (field.defaultValue === undefined) field.defaultValue = previous?.defaultValue;
+				if (
+					field.type === "reference" &&
+					previous?.validation?.relation &&
+					!field.validation?.relation
+				) {
+					field.validation = {
+						...field.validation,
+						relation: previous.validation.relation,
+						relationSide: previous.validation.relationSide,
+						targetCollection: previous.validation.targetCollection,
+					};
+				}
+				merged.set(field.slug, field);
+			}
+			fields = [...merged.values()];
+		}
+		if (existing && onConflict === "update") {
+			const entries = seed.content?.[slug] ?? [];
+			const defaultLocale = getI18nConfig()?.defaultLocale ?? seed.defaultLocale ?? "en";
+			const matches = await findExistingSeedEntries(
+				new ContentRepository(db),
+				slug,
+				entries,
+				defaultLocale,
+			);
+			for (const entry of entries) {
+				const { slug: entrySlug, locale } = seedEntryIdentity(entry, defaultLocale);
+				if (matches.has(seedEntryKey(entry, entrySlug, locale))) partialEntries.add(entry);
+			}
+		}
+		contentFields.set(slug, fields);
+	}
+	let timezone = seed.settings?.timezone ?? "UTC";
+	if (
+		[...contentFields.values()].some((fields) =>
+			fields.some(
+				(field) =>
+					field.type === "datetime" ||
+					field.validation?.subFields?.some((subField) => subField.type === "datetime"),
+			),
+		)
+	) {
+		const storedTimezone = await new OptionsRepository(db).get<string>("site:timezone");
+		if (storedTimezone && (onConflict !== "update" || !seed.settings?.timezone))
+			timezone = storedTimezone;
+	}
+	const contentErrors: string[] = [];
+	for (const [slug, fields] of contentFields) {
+		for (const [index, entry] of (seed.content?.[slug] ?? []).entries()) {
+			contentErrors.push(
+				...validateSeedContentData(
+					slug,
+					fields,
+					entry.data,
+					`content.${slug}[${index}].data`,
+					timezone,
+					partialEntries.has(entry),
+				),
+			);
+		}
+	}
+	if (contentErrors.length > 0) {
+		throw new SeedValidationError(contentErrors);
+	}
+
+	await beforeWrites?.();
 
 	// Result counters
 	const result: SeedApplyResult = {
@@ -352,6 +460,7 @@ async function applySeedWrites(
 		storage: storage ?? null,
 		skipMediaDownload,
 		mediaBasePath: options.mediaBasePath,
+		mediaFiles: options.mediaFiles,
 		mediaCache: new Map(),
 		budget,
 	};
@@ -2283,6 +2392,7 @@ interface MediaContext {
 	storage: Storage | null;
 	skipMediaDownload: boolean;
 	mediaBasePath?: string;
+	mediaFiles?: Record<string, string>;
 	mediaCache: Map<string, MediaValue>;
 	budget: SeedBudget | null;
 }
@@ -2504,26 +2614,33 @@ async function resolveMedia(
 		let ext: string;
 		let sourceFilename: string;
 		if (file !== undefined) {
-			if (!ctx.mediaBasePath) {
-				throw new Error("$media.file requires mediaBasePath");
-			}
-			const { readFile, realpath } = await import("node:fs/promises");
-			const { basename, extname, isAbsolute, relative, resolve, sep } = await import("node:path");
-			const base = await realpath(ctx.mediaBasePath);
-			const withinBase = (target: string) => {
-				const path = relative(base, target);
-				return path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
-			};
-			const target = resolve(base, file);
-			if (isAbsolute(file) || !withinBase(target)) {
-				throw new Error("$media.file must be relative to and remain within mediaBasePath");
-			}
-			const realTarget = await realpath(target);
-			if (!withinBase(realTarget)) {
-				throw new Error("$media.file must remain within mediaBasePath after resolving symlinks");
-			}
+			const { basename, extname } = await import("node:path");
 			ctx.budget?.countMediaDownload();
-			body = new Uint8Array(await readFile(realTarget));
+			if (ctx.mediaFiles && Object.hasOwn(ctx.mediaFiles, file)) {
+				const binary = atob(ctx.mediaFiles[file]);
+				body = new Uint8Array(binary.length);
+				for (let i = 0; i < binary.length; i++) body[i] = binary.charCodeAt(i);
+			} else {
+				if (!ctx.mediaBasePath) {
+					throw new Error("$media.file requires mediaBasePath");
+				}
+				const { readFile, realpath } = await import("node:fs/promises");
+				const { isAbsolute, relative, resolve, sep } = await import("node:path");
+				const base = await realpath(ctx.mediaBasePath);
+				const withinBase = (target: string) => {
+					const path = relative(base, target);
+					return path !== ".." && !path.startsWith(`..${sep}`) && !isAbsolute(path);
+				};
+				const target = resolve(base, file);
+				if (isAbsolute(file) || !withinBase(target)) {
+					throw new Error("$media.file must be relative to and remain within mediaBasePath");
+				}
+				const realTarget = await realpath(target);
+				if (!withinBase(realTarget)) {
+					throw new Error("$media.file must remain within mediaBasePath after resolving symlinks");
+				}
+				body = new Uint8Array(await readFile(realTarget));
+			}
 			contentType = mime.getType(file) || "application/octet-stream";
 			ext = getExtensionFromContentType(contentType) || extname(file) || ".bin";
 			sourceFilename = basename(file);

@@ -1,6 +1,7 @@
 import { sql, type Kysely } from "kysely";
 import { ulid } from "ulidx";
 
+import { getBasePath } from "../../api/public-url.js";
 import { interpolateUrlPattern } from "../../i18n/resolve.js";
 import { isSiteRelativeDestination } from "../../redirects/destination.js";
 import {
@@ -31,6 +32,13 @@ export const REFERRER_MAX_LENGTH = 512;
 
 /** Max stored length for the `User-Agent` header — truncated on insert. */
 export const USER_AGENT_MAX_LENGTH = 256;
+
+/**
+ * Longest request path the 404 log records. The path is the log's unique key
+ * and the source of a redirect created from an entry, so a longer one is
+ * skipped rather than truncated into a path nobody requested.
+ */
+export const NOT_FOUND_PATH_MAX_LENGTH = 2048;
 
 /** Pattern to escape LIKE wildcards: %, _, and backslash */
 const LIKE_ESCAPE_RE = /[\\%_]/g;
@@ -562,7 +570,7 @@ export class RedirectRepository {
 
 	/**
 	 * Create an auto-redirect when a content slug changes.
-	 * Uses the collection's URL pattern to compute old/new URLs.
+	 * Uses the collection's URL pattern and Astro base to compute old/new URLs.
 	 * Collapses existing redirect chains pointing to the old URL and
 	 * removes redirects that would shadow the now-live new URL, so a
 	 * rename that is later reverted cannot form a loop (#1986).
@@ -580,10 +588,11 @@ export class RedirectRepository {
 		oldPublishedAt?: string | null,
 		newPublishedAt?: string | null,
 	): Promise<Redirect | null> {
+		const base = getBasePath();
 		const withPatternSlash = (path: string) =>
 			urlPattern?.endsWith("/") && !path.endsWith("/") ? `${path}/` : path;
 		return this.withWriteLock(async (fence, repository) => {
-			const oldUrl = withPatternSlash(
+			const oldUrl = `${base}${withPatternSlash(
 				interpolateUrlPattern({
 					pattern: urlPattern,
 					collection,
@@ -591,8 +600,8 @@ export class RedirectRepository {
 					id: contentId,
 					date: oldPublishedAt,
 				}),
-			);
-			const newUrl = withPatternSlash(
+			)}`;
+			const newUrl = `${base}${withPatternSlash(
 				interpolateUrlPattern({
 					pattern: urlPattern,
 					collection,
@@ -600,7 +609,7 @@ export class RedirectRepository {
 					id: contentId,
 					date: newPublishedAt,
 				}),
-			);
+			)}`;
 
 			// A redirect from a URL to itself would make the page unreachable
 			if (oldUrl === newUrl) return null;
@@ -707,7 +716,8 @@ export class RedirectRepository {
 	 * Dedups by path: repeat hits increment `hits` and refresh `last_seen_at`
 	 * on the existing row instead of inserting a new one. Referrer and
 	 * user-agent are truncated to bounded lengths so a malicious client can't
-	 * blow up storage with huge headers. When the table would exceed
+	 * blow up storage with huge headers. A path longer than
+	 * NOT_FOUND_PATH_MAX_LENGTH is not recorded. When the table would exceed
 	 * MAX_404_LOG_ROWS, the oldest entries (by `last_seen_at`) are evicted.
 	 *
 	 * This is called from the public redirect middleware on every 404 and
@@ -720,6 +730,7 @@ export class RedirectRepository {
 		userAgent?: string | null;
 		ip?: string | null;
 	}): Promise<void> {
+		if (entry.path.length > NOT_FOUND_PATH_MAX_LENGTH) return;
 		const now = new Date().toISOString();
 		const referrer = truncateOrNull(entry.referrer, REFERRER_MAX_LENGTH);
 		const userAgent = truncateOrNull(entry.userAgent, USER_AGENT_MAX_LENGTH);

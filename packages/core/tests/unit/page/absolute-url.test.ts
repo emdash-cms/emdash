@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { absolutizeMediaUrl, resolveSiteOrigin } from "../../../src/page/absolute-url.js";
+import { absolutizeMediaUrl, resolvePageSiteOrigin } from "../../../src/page/absolute-url.js";
 import type { PublicPageContext } from "../../../src/plugins/types.js";
 
 function createPage(overrides: Partial<PublicPageContext> = {}): PublicPageContext {
@@ -18,41 +18,69 @@ function createPage(overrides: Partial<PublicPageContext> = {}): PublicPageConte
 	};
 }
 
-describe("resolveSiteOrigin", () => {
+describe("resolvePageSiteOrigin", () => {
 	it("prefers configured site URL when valid", () => {
 		const page = createPage({ siteUrl: "https://page.example.com" });
-		expect(resolveSiteOrigin("https://configured.example.com", page)).toBe(
+		expect(resolvePageSiteOrigin("https://configured.example.com", page)).toBe(
 			"https://configured.example.com",
 		);
 	});
 
 	it("strips path and query from configured URL, keeping origin", () => {
 		const page = createPage();
-		expect(resolveSiteOrigin("https://configured.example.com/some/path?q=1", page)).toBe(
+		expect(resolvePageSiteOrigin("https://configured.example.com/some/path?q=1", page)).toBe(
 			"https://configured.example.com",
 		);
 	});
 
 	it("falls back to page.siteUrl when configured is unset", () => {
 		const page = createPage({ siteUrl: "https://page.example.com/extra" });
-		expect(resolveSiteOrigin(undefined, page)).toBe("https://page.example.com");
+		expect(resolvePageSiteOrigin(undefined, page)).toBe("https://page.example.com");
 	});
 
 	it("falls back to page.url origin when neither configured nor siteUrl is set", () => {
 		const page = createPage();
-		expect(resolveSiteOrigin(undefined, page)).toBe("https://example.com");
+		expect(resolvePageSiteOrigin(undefined, page)).toBe("https://example.com");
 	});
 
 	it("skips unparseable configured URL and uses next candidate", () => {
 		// "example.com" without scheme cannot be parsed by URL.
 		const page = createPage({ siteUrl: "https://page.example.com" });
-		expect(resolveSiteOrigin("example.com", page)).toBe("https://page.example.com");
+		expect(resolvePageSiteOrigin("example.com", page)).toBe("https://page.example.com");
 	});
 
 	it("returns null when all candidates are unparseable", () => {
 		const page = createPage({ url: "not a url", siteUrl: "also not a url" });
-		expect(resolveSiteOrigin("nope", page)).toBeNull();
+		expect(resolvePageSiteOrigin("nope", page)).toBeNull();
 	});
+
+	it.each([
+		{
+			name: "Site URL",
+			siteUrl: "https://configured.example.com",
+			page: {},
+			expected: "https://configured.example.com",
+		},
+		{
+			name: "page.siteUrl",
+			siteUrl: undefined,
+			page: { siteUrl: "https://page.example.com" },
+			expected: "https://page.example.com",
+		},
+		{
+			name: "config siteUrl",
+			siteUrl: undefined,
+			page: {},
+			expected: "https://config.example.com",
+		},
+	])(
+		"uses $name ahead of the request when config siteUrl is set",
+		({ siteUrl, page, expected }) => {
+			expect(
+				resolvePageSiteOrigin(siteUrl, createPage(page), { siteUrl: "https://config.example.com" }),
+			).toBe(expected);
+		},
+	);
 });
 
 describe("absolutizeMediaUrl", () => {

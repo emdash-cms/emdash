@@ -4,11 +4,11 @@
  * Converts Portable Text to TipTap's ProseMirror JSON format for editing.
  */
 
-import { htmlBlockFields } from "@emdash-cms/admin/html-block";
+import { htmlBlockFields } from "@emdash-cms/internal-utils/html-block";
 import {
 	UnsafePortableTextTableError,
 	portableTextTableToProseMirror,
-} from "@emdash-cms/admin/portable-text-table";
+} from "@emdash-cms/internal-utils/portable-text-table";
 
 import { resolveImageMedia, sanitizeGalleryImages } from "./gallery.js";
 import { imageDarkVariantToAttrs, type ImageDarkVariantAttrs } from "./image-dark-variant.js";

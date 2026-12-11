@@ -103,7 +103,7 @@ beforeEach(() => {
 });
 
 describe("SeoSettings", () => {
-	it("shows the shared frame while settings load", async () => {
+	it("shows the shared frame and a disabled save button while settings load", async () => {
 		mockFetchSettings.mockReturnValue(new Promise(() => undefined));
 		const screen = await renderSeoSettings();
 
@@ -111,7 +111,7 @@ describe("SeoSettings", () => {
 			.element(screen.getByRole("heading", { name: "SEO Settings", level: 1 }))
 			.toBeInTheDocument();
 		await expect.element(screen.getByText("Loading settings...")).toBeInTheDocument();
-		expect(screen.getByRole("button", { name: "Save" }).query()).toBeNull();
+		await expect.element(screen.getByRole("button", { name: "Saved" })).toBeDisabled();
 	});
 
 	it("shows a load failure without form actions", async () => {

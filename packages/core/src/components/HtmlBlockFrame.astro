@@ -2,7 +2,7 @@
 /**
  * Sandboxed frame for an isolated HTML block. Its height follows the content.
  */
-import { HTML_BLOCK_FRAME_SANDBOX, buildHtmlBlockFrame } from "@emdash-cms/admin/html-block";
+import { HTML_BLOCK_FRAME_SANDBOX, buildHtmlBlockFrame } from "@emdash-cms/internal-utils/html-block";
 
 export interface Props {
 	html: string;
@@ -16,8 +16,12 @@ const ENTITIES: Record<string, string> = { "&": "&amp;", '"': "&quot;", "<": "&l
 // Astro leaves `<` and `>` unescaped in attributes. Middleware that finds
 // `</body>` by searching the page's text could then match one inside `srcdoc`
 // and break the tag, dropping its sandbox.
-const srcdoc = buildHtmlBlockFrame(Astro.props).replace(MARKUP_RE, (char) => ENTITIES[char] ?? char);
-const frame = `<iframe class="emdash-html-block" data-emdash-html-block srcdoc="${srcdoc}" sandbox="${HTML_BLOCK_FRAME_SANDBOX}" title="Embedded HTML"></iframe>`;
+const title = "Embedded HTML";
+const srcdoc = buildHtmlBlockFrame({ ...Astro.props, title }).replace(
+	MARKUP_RE,
+	(char) => ENTITIES[char] ?? char,
+);
+const frame = `<iframe class="emdash-html-block" data-emdash-html-block srcdoc="${srcdoc}" sandbox="${HTML_BLOCK_FRAME_SANDBOX}" title="${title}"></iframe>`;
 ---
 
 <Fragment set:html={frame} />
@@ -26,7 +30,7 @@ const frame = `<iframe class="emdash-html-block" data-emdash-html-block srcdoc="
 	import {
 		HTML_BLOCK_FRAME_MAX_HEIGHT,
 		HTML_BLOCK_FRAME_MESSAGE,
-	} from "@emdash-cms/admin/html-block";
+	} from "@emdash-cms/internal-utils/html-block";
 
 	const frames = () =>
 		document.querySelectorAll<HTMLIFrameElement>("iframe[data-emdash-html-block]");
