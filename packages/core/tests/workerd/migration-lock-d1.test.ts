@@ -38,6 +38,22 @@ async function holdLock(heldSince: number): Promise<void> {
 	await sql`UPDATE _emdash_migrations_lock SET is_locked = ${heldSince}`.execute(db);
 }
 
+/** Hold the lock as a run of this build whose lease was last renewed `renewedAgoMs` ago. */
+async function holdLockWithLease(heldSince: number, renewedAgoMs: number): Promise<void> {
+	await holdLock(heldSince);
+	await sql`
+		INSERT INTO _emdash_migrations_lock (id, is_locked)
+		VALUES (${`migration_lock_lease:${heldSince}`}, ${Date.now() - renewedAgoMs})
+	`.execute(db);
+}
+
+async function lockRowIds(): Promise<string[]> {
+	const { rows } = await sql<{ id: string }>`
+		SELECT id FROM _emdash_migrations_lock ORDER BY id
+	`.execute(db);
+	return rows.map((row) => row.id);
+}
+
 // 004 creates its tables without IF NOT EXISTS, so a second run inside it fails
 // on the first CREATE, before any bookkeeping row exists.
 const UNGUARDED_MIGRATION = "004_plugins";
@@ -79,7 +95,7 @@ describe("migration lock on D1", () => {
 		}
 	});
 
-	it("fails without migrating or waiting when a lock was left long ago", async () => {
+	it("fails without migrating or waiting when a lock without a lease was left long ago", async () => {
 		await migrateThrough(BEFORE_UNGUARDED);
 		const heldSince = Date.now() - 10 * 60_000;
 		await holdLock(heldSince);
@@ -90,6 +106,65 @@ describe("migration lock on D1", () => {
 		await expect(run).rejects.toThrow(new Date(heldSince).toISOString());
 		expect((await getExactMigrationStatus(db)).pending[0]).toBe(UNGUARDED_MIGRATION);
 		expect(await readMigrationLock(db)).toBe(heldSince);
+	});
+
+	it("takes over a lock whose holder stopped renewing its lease and applies the pending migrations", async () => {
+		await migrateThrough(BEFORE_UNGUARDED);
+		const heldSince = Date.now() - 10 * 60_000;
+		await holdLockWithLease(heldSince, 2 * 60_000);
+
+		const { applied } = await runMigrations(db);
+
+		expect(applied).toEqual(MIGRATION_NAMES.slice(MIGRATION_NAMES.indexOf(UNGUARDED_MIGRATION)));
+		expect(await readMigrationLock(db)).toBeNull();
+		expect(await lockRowIds()).toEqual(["migration_lock"]);
+	});
+
+	it("lets only one of two runs take over the same expired lease", async () => {
+		await migrateThrough(BEFORE_UNGUARDED);
+		await holdLockWithLease(Date.now() - 10 * 60_000, 2 * 60_000);
+		const remaining = MIGRATION_NAMES.slice(MIGRATION_NAMES.indexOf(UNGUARDED_MIGRATION));
+		const first = connect();
+		const second = connect();
+		try {
+			const results = await Promise.allSettled([runMigrations(first), runMigrations(second)]);
+
+			expect(
+				results.flatMap((result) => (result.status === "rejected" ? [String(result.reason)] : [])),
+			).toEqual([]);
+			const applied = results.map((result) =>
+				result.status === "fulfilled" ? result.value.applied : [],
+			);
+			expect(applied.toSorted((a, b) => a.length - b.length)).toEqual([[], remaining]);
+			expect(await readMigrationLock(db)).toBeNull();
+		} finally {
+			await first.destroy();
+			await second.destroy();
+		}
+	});
+
+	it("leaves a lock whose lease is still renewed to its holder", async () => {
+		await migrateThrough(BEFORE_UNGUARDED);
+		const heldSince = Date.now() - 10 * 60_000;
+		await holdLockWithLease(heldSince, 5_000);
+
+		await expect(runMigrations(db)).rejects.toBeInstanceOf(MigrationLockHeldError);
+
+		expect((await getExactMigrationStatus(db)).pending[0]).toBe(UNGUARDED_MIGRATION);
+		expect(await readMigrationLock(db)).toBe(heldSince);
+		expect(await lockRowIds()).toEqual(["migration_lock", `migration_lock_lease:${heldSince}`]);
+	});
+
+	it("takes over an expired lease but stops at a cut-off migration that cannot run twice", async () => {
+		await migrateThrough(BEFORE_UNGUARDED);
+		// The run that stopped had created 004's first table.
+		await sql`CREATE TABLE _plugin_storage (id TEXT)`.execute(db);
+		await holdLockWithLease(Date.now() - 10 * 60_000, 2 * 60_000);
+
+		await expect(runMigrations(db)).rejects.toThrow(/Migration failed.*004_plugins/);
+
+		expect(await readMigrationLock(db)).toBeNull();
+		expect((await getExactMigrationStatus(db)).pending[0]).toBe(UNGUARDED_MIGRATION);
 	});
 
 	it("waits on a recent lock and leaves it to its holder", async () => {
