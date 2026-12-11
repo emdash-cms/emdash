@@ -218,19 +218,19 @@ const stateChange = (
 ): HookCase => ({
 	name,
 	capabilities: ["content:read"],
-	hostEvent: () => ({ content: hostEntry(), collection: "posts" }),
+	hostEvent: () => ({ content: hostEntry(), collection: "posts", actor: actor() }),
 	dispatch: (pipeline, event) => {
 		switch (name) {
 			case "content:afterPublish":
-				return pipeline.runContentAfterPublish(event.content, event.collection);
+				return pipeline.runContentAfterPublish(event.content, event.collection, event.actor);
 			case "content:afterUnpublish":
-				return pipeline.runContentAfterUnpublish(event.content, event.collection);
+				return pipeline.runContentAfterUnpublish(event.content, event.collection, event.actor);
 			case "content:afterRestore":
-				return pipeline.runContentAfterRestore(event.content, event.collection);
+				return pipeline.runContentAfterRestore(event.content, event.collection, event.actor);
 			case "content:afterSchedule":
-				return pipeline.runContentAfterSchedule(event.content, event.collection);
+				return pipeline.runContentAfterSchedule(event.content, event.collection, event.actor);
 			case "content:afterUnschedule":
-				return pipeline.runContentAfterUnschedule(event.content, event.collection);
+				return pipeline.runContentAfterUnschedule(event.content, event.collection, event.actor);
 		}
 	},
 });
@@ -300,15 +300,16 @@ export const HOOK_CASES: readonly HookCase[] = [
 	{
 		name: "content:beforeDelete",
 		capabilities: ["content:read"],
-		hostEvent: () => ({ id: "entry-1", collection: "posts", permanent: false }),
-		dispatch: (pipeline, event) => pipeline.runContentBeforeDelete(event.id, event.collection),
+		hostEvent: () => ({ id: "entry-1", collection: "posts", permanent: false, actor: actor() }),
+		dispatch: (pipeline, event) =>
+			pipeline.runContentBeforeDelete(event.id, event.collection, event.actor),
 	},
 	{
 		name: "content:afterDelete",
 		capabilities: ["content:read"],
-		hostEvent: () => ({ id: "entry-1", collection: "posts", permanent: true }),
+		hostEvent: () => ({ id: "entry-1", collection: "posts", permanent: true, actor: actor() }),
 		dispatch: (pipeline, event) =>
-			pipeline.runContentAfterDelete(event.id, event.collection, event.permanent),
+			pipeline.runContentAfterDelete(event.id, event.collection, event.permanent, event.actor),
 	},
 	policy("content:beforePublish"),
 	policy("content:beforeSchedule"),
@@ -328,6 +329,7 @@ export const HOOK_CASES: readonly HookCase[] = [
 		name: "media:afterUpload",
 		capabilities: ["media:read"],
 		hostEvent: () => ({
+			actor: actor(),
 			media: {
 				id: "media-1",
 				filename: "a.png",
@@ -348,7 +350,7 @@ export const HOOK_CASES: readonly HookCase[] = [
 				storageKey: UNDECLARED_VALUE,
 			},
 		}),
-		dispatch: (pipeline, event) => pipeline.runMediaAfterUpload(event.media),
+		dispatch: (pipeline, event) => pipeline.runMediaAfterUpload(event.media, event.actor),
 	},
 	{
 		name: "cron",

@@ -231,6 +231,51 @@ it("bounds a large content repair and preserves its partial status", async () =>
 	expect(metrics.dbCount).toBe(measurement.queries);
 });
 
+it("finishes a collection larger than one request's query budget by repeating the repair", async () => {
+	const slug = `d1_repeat_${Date.now().toString(36)}`;
+	const count = 400;
+	const collection = await seedRepairCollection(slug, count, 1);
+
+	let previousIndexed = 0;
+	let finalResult: Awaited<ReturnType<typeof repairOnce>>["result"] | undefined;
+	for (let attempt = 0; attempt < 6 && !finalResult; attempt++) {
+		const { result, measurement } = await repairOnce(slug);
+		expect(measurement.queries).toBeLessThan(900);
+		if (result.status === "complete") {
+			finalResult = result;
+			break;
+		}
+		expect(result.status).toBe("partial");
+		expect(result.lastErrorCode).toBe("CONTENT_USAGE_QUERY_LIMIT");
+		// Each run must get further than the one before, never stop at the same entry.
+		expect(result.indexedSourceCount).toBeGreaterThan(previousIndexed);
+		previousIndexed = result.indexedSourceCount;
+	}
+
+	expect(finalResult).toMatchObject({ status: "complete", indexedSourceCount: count });
+	await expect(
+		adminDb
+			.selectFrom("_emdash_media_usage_index_status")
+			.select(["status", "indexed_source_count", "last_error_code"])
+			.where("collection_id", "=", collection.id)
+			.executeTakeFirstOrThrow(),
+	).resolves.toEqual({ status: "complete", indexed_source_count: count, last_error_code: null });
+});
+
+it("re-checks an indexed collection in far fewer queries than it has entries", async () => {
+	const slug = `d1_recheck_${Date.now().toString(36)}`;
+	const count = 400;
+	await seedRepairCollection(slug, count, 1);
+	for (let attempt = 0; attempt < 6; attempt++) {
+		if ((await repairOnce(slug)).result.status === "complete") break;
+	}
+
+	const { result, measurement } = await repairOnce(slug);
+
+	expect(result).toMatchObject({ status: "complete", indexedSourceCount: count });
+	expect(measurement.queries).toBeLessThan(count / 4);
+});
+
 it("does not apply the repair reservation to an ordinary usage refresh", async () => {
 	const slug = `d1_refresh_${Date.now().toString(36)}`;
 	await seedRepairCollection(slug, 1, 1);
@@ -383,6 +428,15 @@ async function seedRepairCollection(slug: string, count: number, occurrences: nu
 		`.execute(adminDb);
 	}
 	return collection;
+}
+
+async function repairOnce(slug: string) {
+	const { db, measurement, metrics } = instrumentedD1();
+	const result = await runWithContext({ editMode: false, metrics }, () =>
+		repairContentMediaUsageCollection(db, { collectionSlug: slug }),
+	);
+	await db.destroy();
+	return { result, measurement };
 }
 
 function instrumentedD1() {
