@@ -125,6 +125,17 @@ function parseConfiguredTimezone(timezoneRow: { value: string } | undefined): st
 	return timezone;
 }
 
+function loadSiteTimezone(db: Kysely<Database>): Promise<string> {
+	return requestCached("siteTimezone", async () => {
+		const row = await db
+			.selectFrom("options")
+			.select("value")
+			.where("name", "=", "site:timezone")
+			.executeTakeFirst();
+		return parseConfiguredTimezone(row);
+	});
+}
+
 /**
  * Seed a `DatetimeContextCache` from fields the caller already loaded from
  * `_emdash_fields`, so normalizing values only reads `site:timezone`.
@@ -138,22 +149,16 @@ export function seedDatetimeContext(
 	if (contexts.has(collection)) return;
 	contexts.set(
 		collection,
-		requestCached("siteTimezone", async () => {
-			const row = await db
-				.selectFrom("options")
-				.select("value")
-				.where("name", "=", "site:timezone")
-				.executeTakeFirst();
-			return parseConfiguredTimezone(row);
-		}).then((timezone) => buildDatetimeContext(fields, timezone)),
+		loadSiteTimezone(db).then((timezone) => buildDatetimeContext(fields, timezone)),
 	);
 }
 
 /**
  * Datetime contexts by collection slug, shared so that a bulk write reads each
  * collection's context once. A cached context doesn't see later writes to the
- * `site:timezone` setting or to field definitions, so share one only across
- * work that makes neither.
+ * `site:timezone` setting or to field definitions, and `site:timezone` itself is
+ * cached for the duration of the request via `requestCached`, so share one only
+ * across work that makes neither.
  */
 export type DatetimeContextCache = Map<string, Promise<DatetimeContext>>;
 
@@ -186,14 +191,7 @@ export class ContentDatetimeNormalizer {
 				.select(["field.slug", "field.type", "field.validation"])
 				.where("collection.slug", "=", collection)
 				.execute(),
-			requestCached("siteTimezone", async () => {
-				const row = await this.db
-					.selectFrom("options")
-					.select("value")
-					.where("name", "=", "site:timezone")
-					.executeTakeFirst();
-				return parseConfiguredTimezone(row);
-			}),
+			loadSiteTimezone(this.db),
 		]);
 		return buildDatetimeContext(rows, timezone);
 	}

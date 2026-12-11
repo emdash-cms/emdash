@@ -148,12 +148,9 @@ describeEachDialect("save and publish round-trip query reductions", (dialect) =>
 		expect(saved.data.item.seo?.title).toBe("SEO Title");
 		expect(saved.data._rev).not.toBe(rev);
 
-		// Only the initial entry lookup reads ec_post; staging uses RETURNING and
-		// hydrates the response directly without re-reading ec_post.
 		const postSelects = recorder.queries.filter((sql) => isSelect(sql) && sql.includes("ec_post"));
 		expect(postSelects).toHaveLength(1);
 
-		// No separate has_seo lookup and no _emdash_fields JOIN from ContentDatetimeNormalizer.
 		expect(
 			recorder.queries.some(
 				(sql) => isSelectFromCollections(sql) && /select\s+"?has_seo"?/i.test(sql),
@@ -165,7 +162,6 @@ describeEachDialect("save and publish round-trip query reductions", (dialect) =>
 			),
 		).toBe(false);
 
-		// No-op draft save also preserves hydrated SEO and skips post-write ec_post re-read.
 		const noop = await runWithContext(new Request("http://localhost/_emdash/api/test"), () => {
 			recorder.reset();
 			return runtime.handleContentUpdate("post", id, {
@@ -203,20 +199,16 @@ describeEachDialect("save and publish round-trip query reductions", (dialect) =>
 		expect(published.data.item.data.title).toBe("Renamed Draft");
 		expect(published.data.item.seo?.title).toBe("SEO Title");
 
-		// Draft revision is read once in handleContentPublish and reused by repo.publish().
 		const revisionSelects = recorder.queries.filter(
 			(sql) => isSelect(sql) && sql.includes("revisions"),
 		);
 		expect(revisionSelects).toHaveLength(1);
 
-		// Collection config is read once (supports, routable, url_pattern, has_seo).
 		const collectionSelects = recorder.queries.filter(isSelectFromCollections);
 		expect(collectionSelects).toHaveLength(1);
 
-		// No _emdash_relations query when the collection has no reference fields.
 		expect(recorder.queries.some((sql) => sql.includes("_emdash_relations"))).toBe(false);
 
-		// UPDATE uses RETURNING * directly instead of a follow-up findById read.
 		const lastPostUpdate = recorder.queries.findLastIndex(
 			(sql) => isUpdate(sql) && sql.includes("ec_post"),
 		);
