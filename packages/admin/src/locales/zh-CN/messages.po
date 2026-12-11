@@ -374,7 +374,7 @@ msgstr "{0, plural, other {该内容类型参与 # 个关联关系}}"
 #. placeholder {1}: state.columns
 #: packages/admin/src/components/editor/TableControls.tsx:190
 #: packages/admin/src/components/editor/TableControls.tsx:223
-#: packages/admin/src/components/PortableTextEditor.tsx:4395
+#: packages/admin/src/components/PortableTextEditor.tsx:4427
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "已选中 {0, plural, other {# 行}} × {1, plural, other {# 列}}"
 
@@ -649,8 +649,8 @@ msgstr "{added} 项已更新 · {0} 项失败"
 msgid "{base} to: {0}"
 msgstr "{base} 到：{0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2087
-#: packages/admin/src/components/PortableTextEditor.tsx:2099
+#: packages/admin/src/components/PortableTextEditor.tsx:2119
+#: packages/admin/src/components/PortableTextEditor.tsx:2131
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, other {# 个字符}}"
 
@@ -776,6 +776,10 @@ msgstr "{label} — 查看翻译"
 #: packages/admin/src/components/BlocksField.tsx:1758
 msgid "{label} · version {versionNumber}"
 msgstr "{label} · 版本 {versionNumber}"
+
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:155
+msgid "{label} (dark mode)"
+msgstr ""
 
 #: packages/admin/src/components/BlockListField.tsx:1128
 #: packages/admin/src/components/BlockListField.tsx:1171
@@ -1015,8 +1019,8 @@ msgstr "{position}/{total}"
 msgid "{previewRows} × {previewColumns} table"
 msgstr "{previewRows} × {previewColumns} 表格"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2089
-#: packages/admin/src/components/PortableTextEditor.tsx:2100
+#: packages/admin/src/components/PortableTextEditor.tsx:2121
+#: packages/admin/src/components/PortableTextEditor.tsx:2132
 msgid "{readingTime, plural, one {# min read} other {# min read}}"
 msgstr "{readingTime, plural, other {阅读约 # 分钟}}"
 
@@ -1045,7 +1049,7 @@ msgstr "{row} × {column} 表格"
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, other {已删除 # 行}}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2394
+#: packages/admin/src/components/PortableTextEditor.tsx:2426
 msgid "{rows} × {columns} table pasted"
 msgstr "已粘贴 {rows} × {columns} 表格"
 
@@ -1170,8 +1174,8 @@ msgstr "{when}，已发布，{author}"
 msgid "{widgetType} in {areaName}"
 msgstr "{areaName} 中的 {widgetType}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2085
-#: packages/admin/src/components/PortableTextEditor.tsx:2098
+#: packages/admin/src/components/PortableTextEditor.tsx:2117
+#: packages/admin/src/components/PortableTextEditor.tsx:2130
 msgid "{words, plural, one {# word} other {# words}}"
 msgstr "{words, plural, other {# 个词}}"
 
@@ -1594,7 +1598,7 @@ msgstr "添加"
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
 #: packages/admin/src/components/ContentList.tsx:718
-#: packages/admin/src/components/PortableTextEditor.tsx:1662
+#: packages/admin/src/components/PortableTextEditor.tsx:1681
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
 msgid "Add {0}"
@@ -1675,12 +1679,12 @@ msgstr "添加署名"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4857
+#: packages/admin/src/components/PortableTextEditor.tsx:4889
 msgid "Add caption"
 msgstr "添加说明文字"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4408
+#: packages/admin/src/components/PortableTextEditor.tsx:4440
 msgid "Add column after"
 msgstr "在后面添加列"
 
@@ -1699,6 +1703,7 @@ msgstr "添加内容"
 msgid "Add Custom Link"
 msgstr "添加自定义链接"
 
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:259
 #: packages/admin/src/components/ImageFieldRenderer.tsx:619
 msgid "Add dark mode variant"
 msgstr "添加深色模式变体"
@@ -1743,7 +1748,7 @@ msgid "Add images to gallery"
 msgstr "向画廊添加图片"
 
 #: packages/admin/src/components/BlockListField.tsx:900
-#: packages/admin/src/components/PortableTextEditor.tsx:1662
+#: packages/admin/src/components/PortableTextEditor.tsx:1681
 msgid "Add item"
 msgstr "添加项目"
 
@@ -1763,9 +1768,9 @@ msgstr "在下方添加项目"
 msgid "Add item to {label}"
 msgstr "向 {label} 添加项目"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4018
-#: packages/admin/src/components/PortableTextEditor.tsx:4850
-#: packages/admin/src/components/PortableTextEditor.tsx:5299
+#: packages/admin/src/components/PortableTextEditor.tsx:4050
+#: packages/admin/src/components/PortableTextEditor.tsx:4882
+#: packages/admin/src/components/PortableTextEditor.tsx:5331
 msgid "Add link"
 msgstr "添加链接"
 
@@ -1791,7 +1796,7 @@ msgstr "新建文件夹"
 msgid "Add noindex meta tag"
 msgstr "添加 noindex 元标签"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2474
+#: packages/admin/src/components/PortableTextEditor.tsx:2506
 msgid "Add one or more link buttons"
 msgstr "添加一个或多个链接按钮"
 
@@ -1813,7 +1818,7 @@ msgid "Add row above"
 msgstr "在上方添加行"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4401
+#: packages/admin/src/components/PortableTextEditor.tsx:4433
 msgid "Add row below"
 msgstr "在下方添加行"
 
@@ -2012,25 +2017,25 @@ msgid "Agent-callable MCP tools"
 msgstr "可供智能体调用的 MCP 工具"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:181
-#: packages/admin/src/components/PortableTextEditor.tsx:4296
+#: packages/admin/src/components/PortableTextEditor.tsx:4328
 msgid "Align"
 msgstr "对齐"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5473
+#: packages/admin/src/components/PortableTextEditor.tsx:5505
 msgid "Align center"
 msgstr "居中对齐"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5465
+#: packages/admin/src/components/PortableTextEditor.tsx:5497
 msgid "Align left"
 msgstr "左对齐"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5481
+#: packages/admin/src/components/PortableTextEditor.tsx:5513
 msgid "Align right"
 msgstr "右对齐"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:726
-#: packages/admin/src/components/PortableTextEditor.tsx:4831
+#: packages/admin/src/components/PortableTextEditor.tsx:4863
 msgid "Alignment"
 msgstr "对齐方式"
 
@@ -2156,8 +2161,8 @@ msgstr "替代文本"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
 #: packages/admin/src/components/MediaLibrary.tsx:1196
-#: packages/admin/src/components/PortableTextEditor.tsx:4762
-#: packages/admin/src/components/PortableTextEditor.tsx:4828
+#: packages/admin/src/components/PortableTextEditor.tsx:4794
+#: packages/admin/src/components/PortableTextEditor.tsx:4860
 msgid "Alt text"
 msgstr "替代文本"
 
@@ -2363,7 +2368,7 @@ msgid "Applies to every collection. Sections a collection doesn't use are skippe
 msgstr "适用于所有合集。合集未使用的分组会被跳过。"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:611
-#: packages/admin/src/components/PortableTextEditor.tsx:5564
+#: packages/admin/src/components/PortableTextEditor.tsx:5596
 msgid "Apply"
 msgstr "应用"
 
@@ -2371,8 +2376,8 @@ msgstr "应用"
 msgid "Apply changes"
 msgstr "应用更改"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3992
-#: packages/admin/src/components/PortableTextEditor.tsx:4803
+#: packages/admin/src/components/PortableTextEditor.tsx:4024
+#: packages/admin/src/components/PortableTextEditor.tsx:4835
 msgid "Apply link"
 msgstr "应用链接"
 
@@ -2800,8 +2805,8 @@ msgstr "阻塞项"
 msgid "Blocks"
 msgstr "区块"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3739
-#: packages/admin/src/components/PortableTextEditor.tsx:5333
+#: packages/admin/src/components/PortableTextEditor.tsx:3771
+#: packages/admin/src/components/PortableTextEditor.tsx:5365
 msgid "Bold"
 msgstr "粗体"
 
@@ -2866,16 +2871,16 @@ msgstr "构建来源已验证"
 
 #: packages/admin/src/components/editor/blockTypes.ts:93
 #: packages/admin/src/components/PortableTextEditor.tsx:551
-#: packages/admin/src/components/PortableTextEditor.tsx:5390
+#: packages/admin/src/components/PortableTextEditor.tsx:5422
 msgid "Bullet List"
 msgstr "无序列表"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2491
+#: packages/admin/src/components/PortableTextEditor.tsx:2523
 msgid "button"
 msgstr "按钮"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2472
-#: packages/admin/src/components/PortableTextEditor.tsx:2490
+#: packages/admin/src/components/PortableTextEditor.tsx:2504
+#: packages/admin/src/components/PortableTextEditor.tsx:2522
 msgid "Buttons"
 msgstr "按钮"
 
@@ -3005,10 +3010,10 @@ msgstr "无法连接到 EmDash"
 #: packages/admin/src/components/MenuEditor.tsx:664
 #: packages/admin/src/components/MenuEditor.tsx:895
 #: packages/admin/src/components/MenuList.tsx:238
-#: packages/admin/src/components/PortableTextEditor.tsx:1460
-#: packages/admin/src/components/PortableTextEditor.tsx:4774
-#: packages/admin/src/components/PortableTextEditor.tsx:4800
-#: packages/admin/src/components/PortableTextEditor.tsx:5548
+#: packages/admin/src/components/PortableTextEditor.tsx:1471
+#: packages/admin/src/components/PortableTextEditor.tsx:4806
+#: packages/admin/src/components/PortableTextEditor.tsx:4832
+#: packages/admin/src/components/PortableTextEditor.tsx:5580
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
 #: packages/admin/src/components/Redirects.tsx:307
 #: packages/admin/src/components/RelationDialog.tsx:72
@@ -3121,8 +3126,8 @@ msgstr "单元格已合并"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:57
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:277
-#: packages/admin/src/components/PortableTextEditor.tsx:4300
-#: packages/admin/src/components/PortableTextEditor.tsx:4421
+#: packages/admin/src/components/PortableTextEditor.tsx:4332
+#: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Center"
 msgstr "居中"
 
@@ -3536,7 +3541,7 @@ msgstr "清除已完成"
 msgid "Clear filters"
 msgstr "清除筛选"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4310
+#: packages/admin/src/components/PortableTextEditor.tsx:4342
 msgid "Clear formatting"
 msgstr "清除格式"
 
@@ -3650,7 +3655,7 @@ msgstr "代码"
 
 #: packages/admin/src/components/editor/blockTypes.ts:117
 #: packages/admin/src/components/PortableTextEditor.tsx:581
-#: packages/admin/src/components/PortableTextEditor.tsx:5432
+#: packages/admin/src/components/PortableTextEditor.tsx:5464
 msgid "Code Block"
 msgstr "代码块"
 
@@ -3714,7 +3719,7 @@ msgid "Collections created:"
 msgstr "已创建的合集："
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4406
+#: packages/admin/src/components/PortableTextEditor.tsx:4438
 msgid "Column added after"
 msgstr "已在之后添加列"
 
@@ -3730,7 +3735,7 @@ msgstr "列宽已减小"
 msgid "Column width increased"
 msgstr "列宽已增大"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2394
+#: packages/admin/src/components/PortableTextEditor.tsx:2426
 msgid "Column width resized"
 msgstr "列宽已调整"
 
@@ -3767,8 +3772,8 @@ msgstr "评论"
 #: packages/admin/src/components/editorial/MarginComments.tsx:660
 #: packages/admin/src/components/editorial/MarginComments.tsx:662
 #: packages/admin/src/components/editorial/MarginComments.tsx:1155
-#: packages/admin/src/components/PortableTextEditor.tsx:3969
-#: packages/admin/src/components/PortableTextEditor.tsx:4031
+#: packages/admin/src/components/PortableTextEditor.tsx:4001
+#: packages/admin/src/components/PortableTextEditor.tsx:4063
 msgctxt "editorial comment"
 msgid "Comment"
 msgstr "批注"
@@ -4098,7 +4103,7 @@ msgid "Continue Import"
 msgstr "继续导入"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:203
-#: packages/admin/src/components/PortableTextEditor.tsx:5407
+#: packages/admin/src/components/PortableTextEditor.tsx:5439
 msgid "Continue numbering"
 msgstr "继续编号"
 
@@ -4217,7 +4222,7 @@ msgstr "无法自动复制。请选择上面的 URL 并手动复制。"
 msgid "Could not create {singularLower}"
 msgstr "无法创建{singularLower}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3525
+#: packages/admin/src/components/PortableTextEditor.tsx:3557
 msgid "Could not insert section"
 msgstr "无法插入片段"
 
@@ -4746,6 +4751,7 @@ msgstr "自定义侧栏"
 msgid "Daily automatic backups"
 msgstr "每日自动备份"
 
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:243
 #: packages/admin/src/components/FieldEditor.tsx:1751
 #: packages/admin/src/components/FieldEditor.tsx:1754
 #: packages/admin/src/components/FieldEditor.tsx:1818
@@ -4811,7 +4817,7 @@ msgstr "声明的权限"
 msgid "Decrease column width"
 msgstr "减小列宽"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2500
+#: packages/admin/src/components/PortableTextEditor.tsx:2532
 msgctxt "button style"
 msgid "Default"
 msgstr "默认"
@@ -5006,7 +5012,7 @@ msgstr "删除文件夹"
 msgid "Delete gallery"
 msgstr "删除图库"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4869
+#: packages/admin/src/components/PortableTextEditor.tsx:4901
 msgid "Delete image"
 msgstr "删除图片"
 
@@ -5192,7 +5198,7 @@ msgid "visualEditing.altTextPlaceholder"
 msgstr "描述这张图片"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:523
-#: packages/admin/src/components/PortableTextEditor.tsx:4763
+#: packages/admin/src/components/PortableTextEditor.tsx:4795
 msgid "Describe the image"
 msgstr "描述图片"
 
@@ -5372,11 +5378,11 @@ msgstr "关闭导入建议"
 msgid "Dismiss save error"
 msgstr "关闭保存错误"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3546
+#: packages/admin/src/components/PortableTextEditor.tsx:3578
 msgid "Dismiss section error"
 msgstr "关闭片段错误"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3513
+#: packages/admin/src/components/PortableTextEditor.tsx:3545
 msgid "Dismiss table paste error"
 msgstr "关闭表格粘贴错误"
 
@@ -5584,7 +5590,7 @@ msgstr "拖放或点击浏览（.xml）"
 msgid "Drag here to add"
 msgstr "拖动到此处添加"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1838
+#: packages/admin/src/components/PortableTextEditor.tsx:1864
 msgid "Drag to reorder"
 msgstr "拖动以重新排序"
 
@@ -5716,7 +5722,7 @@ msgstr "编辑"
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
 #: packages/admin/src/components/ContentTypeList.tsx:417
-#: packages/admin/src/components/PortableTextEditor.tsx:1402
+#: packages/admin/src/components/PortableTextEditor.tsx:1407
 #: packages/admin/src/components/RelationFormPanel.tsx:128
 #: packages/admin/src/components/RelationList.tsx:183
 #: packages/admin/src/components/RelationsPanel.tsx:203
@@ -5770,7 +5776,7 @@ msgstr "编辑署名字段"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4857
+#: packages/admin/src/components/PortableTextEditor.tsx:4889
 msgid "Edit caption"
 msgstr "编辑说明文字"
 
@@ -5819,10 +5825,10 @@ msgstr "编辑图片"
 msgid "Edit image {0}"
 msgstr "编辑图片 {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4018
-#: packages/admin/src/components/PortableTextEditor.tsx:4141
-#: packages/admin/src/components/PortableTextEditor.tsx:4850
-#: packages/admin/src/components/PortableTextEditor.tsx:5298
+#: packages/admin/src/components/PortableTextEditor.tsx:4050
+#: packages/admin/src/components/PortableTextEditor.tsx:4173
+#: packages/admin/src/components/PortableTextEditor.tsx:4882
+#: packages/admin/src/components/PortableTextEditor.tsx:5330
 msgid "Edit link"
 msgstr "编辑链接"
 
@@ -6051,7 +6057,7 @@ msgid "Embed"
 msgstr "嵌入"
 
 #. placeholder {0}: block.label
-#: packages/admin/src/components/PortableTextEditor.tsx:2604
+#: packages/admin/src/components/PortableTextEditor.tsx:2636
 msgid "Embed a {0}"
 msgstr "嵌入 {0}"
 
@@ -6382,7 +6388,7 @@ msgstr "在下方输入域名。EmDash 会在切换前确认该域名已指向�
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:127
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:136
-#: packages/admin/src/components/PortableTextEditor.tsx:1445
+#: packages/admin/src/components/PortableTextEditor.tsx:1456
 msgid "Enter URL..."
 msgstr "输入 URL……"
 
@@ -7823,7 +7829,7 @@ msgstr "文件名上传后无法更改"
 msgid "Files upload as soon as you add them."
 msgstr "文件添加后会立即上传。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2502
+#: packages/admin/src/components/PortableTextEditor.tsx:2534
 msgctxt "button style"
 msgid "Fill"
 msgstr "填充"
@@ -7832,7 +7838,7 @@ msgstr "填充"
 msgid "Fill in at least one field."
 msgstr "请至少填写一个字段。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1405
+#: packages/admin/src/components/PortableTextEditor.tsx:1410
 msgid "Fill in what this block shows."
 msgstr "填写此区块要显示的内容。"
 
@@ -8002,7 +8008,7 @@ msgstr "如需完整导入（包括草稿和所有内容），请从 WordPress �
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "为获得最佳导入体验，请在您的 WordPress 站点上安装 <0>EmDash Exporter</0> 插件。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3955
+#: packages/admin/src/components/PortableTextEditor.tsx:3987
 msgid "Format selection"
 msgstr "格式选择"
 
@@ -8050,7 +8056,7 @@ msgstr "完全管理员访问权限"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:47
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:235
-#: packages/admin/src/components/PortableTextEditor.tsx:2552
+#: packages/admin/src/components/PortableTextEditor.tsx:2584
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:437
 msgid "Gallery"
 msgstr "画廊"
@@ -8346,7 +8352,7 @@ msgstr "主页"
 msgid "Hooks"
 msgstr "钩子"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2483
+#: packages/admin/src/components/PortableTextEditor.tsx:2515
 msgid "Horizontal"
 msgstr "水平"
 
@@ -8483,7 +8489,7 @@ msgstr "图片"
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
 #: packages/admin/src/components/FieldEditor.tsx:712
 #: packages/admin/src/components/FieldEditor.tsx:1710
-#: packages/admin/src/components/PortableTextEditor.tsx:2539
+#: packages/admin/src/components/PortableTextEditor.tsx:2571
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
 msgid "Image"
@@ -8505,7 +8511,7 @@ msgstr "图片 {0}"
 msgid "Image actions"
 msgstr "图片操作"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4728
+#: packages/admin/src/components/PortableTextEditor.tsx:4760
 msgid "Image controls"
 msgstr "图片控件"
 
@@ -8513,11 +8519,11 @@ msgstr "图片控件"
 msgid "Image from media library"
 msgstr "来自媒体库的图片"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5296
+#: packages/admin/src/components/PortableTextEditor.tsx:5328
 msgid "Image link"
 msgstr "图片链接"
 
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:87
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:95
 #: packages/admin/src/components/ImageFieldRenderer.tsx:640
 #: packages/admin/src/components/ImageFieldRenderer.tsx:679
 #: packages/admin/src/components/ImageFieldRenderer.tsx:886
@@ -8535,7 +8541,7 @@ msgid "Image replaced."
 msgstr "图片已替换。"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:392
-#: packages/admin/src/components/PortableTextEditor.tsx:4862
+#: packages/admin/src/components/PortableTextEditor.tsx:4894
 msgid "Image settings"
 msgstr "图片设置"
 
@@ -8767,17 +8773,17 @@ msgstr "内联"
 msgid "Inline blocks use your site's styles. Your site removes scripts, style tags and style attributes, and empties iframes other than YouTube and Vimeo."
 msgstr "内联区块使用您站点的样式。您的站点会移除脚本、style 标签和 style 属性，并清空除 YouTube 和 Vimeo 之外的 iframe。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3743
-#: packages/admin/src/components/PortableTextEditor.tsx:5365
+#: packages/admin/src/components/PortableTextEditor.tsx:3775
+#: packages/admin/src/components/PortableTextEditor.tsx:5397
 msgid "Inline Code"
 msgstr "行内代码"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1462
+#: packages/admin/src/components/PortableTextEditor.tsx:1473
 msgid "Insert"
 msgstr "插入"
 
 #. placeholder {0}: block?.label || ""
-#: packages/admin/src/components/PortableTextEditor.tsx:1402
+#: packages/admin/src/components/PortableTextEditor.tsx:1407
 msgid "Insert {0}"
 msgstr "插入 {0}"
 
@@ -8793,7 +8799,7 @@ msgstr "插入代码块"
 msgid "Insert a horizontal rule"
 msgstr "插入水平分隔线"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2583
+#: packages/admin/src/components/PortableTextEditor.tsx:2615
 msgid "Insert a reusable section"
 msgstr "插入可复用片段"
 
@@ -8801,11 +8807,11 @@ msgstr "插入可复用片段"
 msgid "Insert a table"
 msgstr "插入表格"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2540
+#: packages/admin/src/components/PortableTextEditor.tsx:2572
 msgid "Insert an image"
 msgstr "插入图片"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2553
+#: packages/admin/src/components/PortableTextEditor.tsx:2585
 msgid "Insert an image gallery"
 msgstr "插入图片画廊"
 
@@ -8813,8 +8819,8 @@ msgstr "插入图片画廊"
 msgid "Insert block"
 msgstr "插入区块"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5312
-#: packages/admin/src/components/PortableTextEditor.tsx:5322
+#: packages/admin/src/components/PortableTextEditor.tsx:5344
+#: packages/admin/src/components/PortableTextEditor.tsx:5354
 msgid "Insert block after current block"
 msgstr "在当前区块后插入区块"
 
@@ -8822,12 +8828,12 @@ msgstr "在当前区块后插入区块"
 msgid "Insert block below"
 msgstr "在下方插入区块"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5446
+#: packages/admin/src/components/PortableTextEditor.tsx:5478
 msgid "Insert HTML"
 msgstr "插入 HTML"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3649
-#: packages/admin/src/components/PortableTextEditor.tsx:5439
+#: packages/admin/src/components/PortableTextEditor.tsx:3681
+#: packages/admin/src/components/PortableTextEditor.tsx:5471
 msgid "Insert image"
 msgstr "插入图片"
 
@@ -8856,7 +8862,7 @@ msgstr "插入片段"
 msgid "Insert table"
 msgstr "插入表格"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3663
+#: packages/admin/src/components/PortableTextEditor.tsx:3695
 msgid "Insert video"
 msgstr "插入视频"
 
@@ -8996,14 +9002,14 @@ msgstr "它已在其他位置启动，因此其计划无法再更改。进度将
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr "它以只读方式显示。回收站中的条目可以从那里恢复。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3740
-#: packages/admin/src/components/PortableTextEditor.tsx:5341
+#: packages/admin/src/components/PortableTextEditor.tsx:3772
+#: packages/admin/src/components/PortableTextEditor.tsx:5373
 msgid "Italic"
 msgstr "斜体"
 
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:1824
+#: packages/admin/src/components/PortableTextEditor.tsx:1850
 #: packages/admin/src/components/RepeaterField.tsx:269
 msgid "Item {0}"
 msgstr "项目 {0}"
@@ -9233,7 +9239,7 @@ msgstr "最后使用于 {0}"
 msgid "Later entries weren't loaded. The range has more entries than the calendar can show."
 msgstr "较晚的条目未加载。该范围内的条目数量超过了日历可显示的数量。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2480
+#: packages/admin/src/components/PortableTextEditor.tsx:2512
 msgid "Layout"
 msgstr "布局"
 
@@ -9264,8 +9270,8 @@ msgstr "不保存直接离开？"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:56
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:276
-#: packages/admin/src/components/PortableTextEditor.tsx:4299
-#: packages/admin/src/components/PortableTextEditor.tsx:4420
+#: packages/admin/src/components/PortableTextEditor.tsx:4331
+#: packages/admin/src/components/PortableTextEditor.tsx:4452
 msgid "Left"
 msgstr "左侧"
 
@@ -9287,7 +9293,7 @@ msgid "Limit"
 msgstr "限制"
 
 #: packages/admin/src/components/BlocksField.tsx:2348
-#: packages/admin/src/components/PortableTextEditor.tsx:5525
+#: packages/admin/src/components/PortableTextEditor.tsx:5557
 msgid "Link"
 msgstr "链接"
 
@@ -9295,7 +9301,7 @@ msgstr "链接"
 msgid "Link expired"
 msgstr "链接已过期"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4119
+#: packages/admin/src/components/PortableTextEditor.tsx:4151
 msgid "Link options"
 msgstr "链接选项"
 
@@ -9383,7 +9389,7 @@ msgstr "链接目标"
 msgid "Links to {0}"
 msgstr "链接到 {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2315
+#: packages/admin/src/components/PortableTextEditor.tsx:2347
 msgid "List"
 msgstr "列表"
 
@@ -9487,7 +9493,7 @@ msgstr "正在加载配置……"
 msgid "Loading content..."
 msgstr "正在加载内容……"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3476
+#: packages/admin/src/components/PortableTextEditor.tsx:3508
 msgid "Loading editor..."
 msgstr "正在加载编辑器……"
 
@@ -9589,7 +9595,7 @@ msgstr "正在加载小部件……"
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
 #: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/MediaUsedIn.tsx:245
-#: packages/admin/src/components/PortableTextEditor.tsx:1973
+#: packages/admin/src/components/PortableTextEditor.tsx:2005
 #: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/SandboxedPluginPage.tsx:120
@@ -10114,7 +10120,7 @@ msgstr "更多"
 msgid "More actions for {0}"
 msgstr "{0} 的更多操作"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4266
+#: packages/admin/src/components/PortableTextEditor.tsx:4298
 msgid "More formatting"
 msgstr "更多格式"
 
@@ -10682,7 +10688,7 @@ msgstr "暂无内容类型。"
 msgid "No custom fields yet"
 msgstr "尚无自定义字段"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4824
+#: packages/admin/src/components/PortableTextEditor.tsx:4856
 msgid "No description yet"
 msgstr "暂无描述"
 
@@ -10783,7 +10789,7 @@ msgid "No invite token provided"
 msgstr "未提供邀请令牌"
 
 #: packages/admin/src/components/BlockListField.tsx:885
-#: packages/admin/src/components/PortableTextEditor.tsx:1747
+#: packages/admin/src/components/PortableTextEditor.tsx:1770
 #: packages/admin/src/components/RepeaterField.tsx:180
 #: packages/admin/src/components/settings/BackupSettings.tsx:307
 msgid "No items yet"
@@ -11013,7 +11019,7 @@ msgid "Non-guest"
 msgstr "非访客"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:275
-#: packages/admin/src/components/PortableTextEditor.tsx:4419
+#: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "None"
 msgstr "无"
 
@@ -11103,7 +11109,7 @@ msgstr "列表视图每页显示的文章数量"
 
 #: packages/admin/src/components/editor/blockTypes.ts:101
 #: packages/admin/src/components/PortableTextEditor.tsx:561
-#: packages/admin/src/components/PortableTextEditor.tsx:5398
+#: packages/admin/src/components/PortableTextEditor.tsx:5430
 msgid "Numbered List"
 msgstr "有序列表"
 
@@ -11367,7 +11373,7 @@ msgstr "您恢复联网后，其他人的修改会再次显示在这里。"
 msgid "Outline"
 msgstr "大纲"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2501
+#: packages/admin/src/components/PortableTextEditor.tsx:2533
 msgctxt "button style"
 msgid "Outline"
 msgstr "描边"
@@ -11554,7 +11560,7 @@ msgstr "受密码保护的条目（{0}）"
 msgid "Paste an embed code or an https link…"
 msgstr "粘贴嵌入代码或 https 链接……"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1405
+#: packages/admin/src/components/PortableTextEditor.tsx:1410
 msgid "Paste the address of what to embed."
 msgstr "粘贴要嵌入内容的地址。"
 
@@ -12191,8 +12197,8 @@ msgstr "快速创建将根据此字段和此内容集合为关联关系命名，
 
 #: packages/admin/src/components/editor/blockTypes.ts:109
 #: packages/admin/src/components/PortableTextEditor.tsx:571
-#: packages/admin/src/components/PortableTextEditor.tsx:2316
-#: packages/admin/src/components/PortableTextEditor.tsx:5424
+#: packages/admin/src/components/PortableTextEditor.tsx:2348
+#: packages/admin/src/components/PortableTextEditor.tsx:5456
 msgid "Quote"
 msgstr "引用"
 
@@ -12367,7 +12373,7 @@ msgstr "重定向"
 msgid "Redirects that loop will be imported turned off"
 msgstr "存在循环的重定向将在导入后处于关闭状态"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5587
+#: packages/admin/src/components/PortableTextEditor.tsx:5619
 msgid "Redo"
 msgstr "重做"
 
@@ -12488,7 +12494,7 @@ msgstr "正在重新加载计划……"
 msgid "visualEditing.removeImage"
 msgstr "移除图片"
 
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:117
 #: packages/admin/src/components/ContentEditor.tsx:5483
 #: packages/admin/src/components/ContentEditor.tsx:5549
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
@@ -12499,7 +12505,7 @@ msgstr "移除图片"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:606
 #: packages/admin/src/components/ImageFieldRenderer.tsx:848
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
-#: packages/admin/src/components/PortableTextEditor.tsx:5560
+#: packages/admin/src/components/PortableTextEditor.tsx:5592
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
 #: packages/admin/src/components/settings/GeneralSettings.tsx:537
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
@@ -12528,7 +12534,7 @@ msgstr "从选中项中移除 {0}"
 msgid "Remove {entry}"
 msgstr "移除 {entry}"
 
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:115
 #: packages/admin/src/components/ContentEditor.tsx:5481
 #: packages/admin/src/components/ContentEditor.tsx:5547
 #: packages/admin/src/components/ImageFieldRenderer.tsx:835
@@ -12574,14 +12580,14 @@ msgid "Remove image?"
 msgstr "要移除图片吗？"
 
 #. placeholder {0}: index + 1
-#: packages/admin/src/components/PortableTextEditor.tsx:1863
+#: packages/admin/src/components/PortableTextEditor.tsx:1889
 #: packages/admin/src/components/RepeaterField.tsx:305
 msgid "Remove item {0}"
 msgstr "移除项目 {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3996
-#: packages/admin/src/components/PortableTextEditor.tsx:4153
-#: packages/admin/src/components/PortableTextEditor.tsx:4796
+#: packages/admin/src/components/PortableTextEditor.tsx:4028
+#: packages/admin/src/components/PortableTextEditor.tsx:4185
+#: packages/admin/src/components/PortableTextEditor.tsx:4828
 msgid "Remove link"
 msgstr "移除链接"
 
@@ -12756,8 +12762,8 @@ msgstr "重复的字段组"
 msgid "visualEditing.replaceImage"
 msgstr "替换图片"
 
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:276
 #: packages/admin/src/components/ContentEditor.tsx:5438
 #: packages/admin/src/components/ContentEditor.tsx:5473
 #: packages/admin/src/components/ContentEditor.tsx:5539
@@ -12773,15 +12779,19 @@ msgstr "替换图片"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:741
 #: packages/admin/src/components/ImageFieldRenderer.tsx:744
 #: packages/admin/src/components/ImageFieldRenderer.tsx:823
-#: packages/admin/src/components/PortableTextEditor.tsx:4818
-#: packages/admin/src/components/PortableTextEditor.tsx:4900
+#: packages/admin/src/components/PortableTextEditor.tsx:4850
+#: packages/admin/src/components/PortableTextEditor.tsx:4932
 #: packages/admin/src/components/SeoImageField.tsx:194
 #: packages/admin/src/components/SeoImageField.tsx:253
 msgid "Replace"
 msgstr "替换"
 
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:270
+msgid "Replace {darkLabel}"
+msgstr ""
+
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
 #: packages/admin/src/components/ContentEditor.tsx:5437
 #: packages/admin/src/components/ImageFieldRenderer.tsx:735
 #: packages/admin/src/components/ImageFieldRenderer.tsx:798
@@ -12802,7 +12812,7 @@ msgstr "替换 {label} 的深色模式变体"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:373
 #: packages/admin/src/components/MediaDetailPanel.tsx:1819
 #: packages/admin/src/components/MediaDetailPanel.tsx:1942
-#: packages/admin/src/components/PortableTextEditor.tsx:4899
+#: packages/admin/src/components/PortableTextEditor.tsx:4931
 msgid "Replace image"
 msgstr "替换图片"
 
@@ -13020,7 +13030,7 @@ msgid "Resolving publisher handle..."
 msgstr "正在解析发布者用户名……"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:209
-#: packages/admin/src/components/PortableTextEditor.tsx:5414
+#: packages/admin/src/components/PortableTextEditor.tsx:5446
 msgid "Restart numbering"
 msgstr "重新编号"
 
@@ -13222,14 +13232,14 @@ msgid "Rich text content"
 msgstr "富文本内容"
 
 #: packages/admin/src/components/FieldEditor.tsx:707
-#: packages/admin/src/components/PortableTextEditor.tsx:2819
+#: packages/admin/src/components/PortableTextEditor.tsx:2851
 msgid "Rich text editor"
 msgstr "富文本编辑器"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:58
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:278
-#: packages/admin/src/components/PortableTextEditor.tsx:4301
-#: packages/admin/src/components/PortableTextEditor.tsx:4422
+#: packages/admin/src/components/PortableTextEditor.tsx:4333
+#: packages/admin/src/components/PortableTextEditor.tsx:4454
 msgid "Right"
 msgstr "右"
 
@@ -13284,7 +13294,7 @@ msgid "Row added above"
 msgstr "已在上方添加行"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4399
+#: packages/admin/src/components/PortableTextEditor.tsx:4431
 msgid "Row added below"
 msgstr "已在下方添加行"
 
@@ -13333,7 +13343,7 @@ msgstr "示例内容"
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PortableTextEditor.tsx:1462
+#: packages/admin/src/components/PortableTextEditor.tsx:1473
 #: packages/admin/src/components/Redirects.tsx:314
 #: packages/admin/src/components/SaveButton.tsx:51
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
@@ -13345,7 +13355,7 @@ msgstr "保存"
 msgid "Save (Enter)"
 msgstr "保存（Enter）"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4777
+#: packages/admin/src/components/PortableTextEditor.tsx:4809
 msgid "Save alt text"
 msgstr "保存替代文本"
 
@@ -13798,7 +13808,7 @@ msgstr "可搜索"
 msgid "Searching…"
 msgstr "正在搜索……"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2582
+#: packages/admin/src/components/PortableTextEditor.tsx:2614
 msgid "Section"
 msgstr "片段"
 
@@ -13909,7 +13919,11 @@ msgctxt "field type"
 msgid "Select"
 msgstr "单选"
 
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:271
+msgid "Select {darkLabel}"
+msgstr ""
+
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:274
 #: packages/admin/src/components/ContentEditor.tsx:5437
 #: packages/admin/src/components/ContentEditor.tsx:5498
 #: packages/admin/src/components/ContentEditor.tsx:5559
@@ -14000,7 +14014,7 @@ msgstr "选择网站图标"
 msgid "Select file"
 msgstr "选择文件"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3677
+#: packages/admin/src/components/PortableTextEditor.tsx:3709
 msgid "Select gallery images"
 msgstr "选择图库图片"
 
@@ -14008,7 +14022,7 @@ msgstr "选择图库图片"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:823
 #: packages/admin/src/components/ImageFieldRenderer.tsx:966
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3648
+#: packages/admin/src/components/PortableTextEditor.tsx:3680
 msgid "Select image"
 msgstr "选择图片"
 
@@ -14024,7 +14038,7 @@ msgstr "选择徽标"
 msgid "Select Logo"
 msgstr "选择徽标"
 
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:188
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:233
 msgid "Select media"
 msgstr "选择媒体"
 
@@ -14055,7 +14069,7 @@ msgid "Select up to 50 posts at a time."
 msgstr "每次最多选择 50 篇文章。"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3662
+#: packages/admin/src/components/PortableTextEditor.tsx:3694
 msgid "Select video"
 msgstr "选择视频"
 
@@ -14063,8 +14077,8 @@ msgstr "选择视频"
 msgid "Select which content types to import."
 msgstr "选择要导入的内容类型。"
 
-#: packages/admin/src/components/BlockKitFieldWidget.tsx:111
-#: packages/admin/src/components/PortableTextEditor.tsx:1981
+#: packages/admin/src/components/BlockKitFieldWidget.tsx:139
+#: packages/admin/src/components/PortableTextEditor.tsx:2013
 #: packages/admin/src/components/RepeaterField.tsx:433
 msgid "Select..."
 msgstr "选择……"
@@ -14077,7 +14091,7 @@ msgstr "已选择 {label}"
 msgid "Selected {selectedItemTitle}"
 msgstr "已选择 {selectedItemTitle}"
 
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:61
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:69
 #: packages/admin/src/components/ImageFieldRenderer.tsx:367
 #: packages/admin/src/components/ImageFieldRenderer.tsx:382
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:336
@@ -14096,7 +14110,7 @@ msgstr "已选文章"
 msgid "Selection"
 msgstr "选择"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3955
+#: packages/admin/src/components/PortableTextEditor.tsx:3987
 msgid "Selection actions"
 msgstr "选区操作"
 
@@ -14858,7 +14872,7 @@ msgstr "用纯文本开始写作"
 
 #: packages/admin/src/components/ContentEditor.tsx:4265
 #: packages/admin/src/components/ContentEditor.tsx:4289
-#: packages/admin/src/components/PortableTextEditor.tsx:2304
+#: packages/admin/src/components/PortableTextEditor.tsx:2336
 msgid "Start writing, or type '/' for commands"
 msgstr "开始写作，或输入“/”使用命令"
 
@@ -14936,8 +14950,8 @@ msgstr "已存储备份"
 msgid "Stored per locale — each translation of a byline gets its own value."
 msgstr "按语言环境存储 — 署名的每个翻译都有各自的值。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3742
-#: packages/admin/src/components/PortableTextEditor.tsx:5357
+#: packages/admin/src/components/PortableTextEditor.tsx:3774
+#: packages/admin/src/components/PortableTextEditor.tsx:5389
 msgid "Strikethrough"
 msgstr "删除线"
 
@@ -14949,7 +14963,7 @@ msgstr "结构"
 msgid "Structured"
 msgstr "结构化"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2498
+#: packages/admin/src/components/PortableTextEditor.tsx:2530
 msgid "Style"
 msgstr "样式"
 
@@ -14971,11 +14985,11 @@ msgstr "子字段"
 msgid "Subscriber"
 msgstr "订阅者"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4280
+#: packages/admin/src/components/PortableTextEditor.tsx:4312
 msgid "Subscript"
 msgstr "下标"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4286
+#: packages/admin/src/components/PortableTextEditor.tsx:4318
 msgid "Superscript"
 msgstr "上标"
 
@@ -15027,11 +15041,11 @@ msgstr "系统字段"
 msgid "Table"
 msgstr "表格"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3490
+#: packages/admin/src/components/PortableTextEditor.tsx:3522
 msgid "Table cells accept text, links, and formatting only."
 msgstr "表格单元格仅接受文本、链接和格式。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4389
+#: packages/admin/src/components/PortableTextEditor.tsx:4421
 msgid "Table controls"
 msgstr "表格控件"
 
@@ -15040,7 +15054,7 @@ msgid "Table deleted"
 msgstr "表格已删除"
 
 #: packages/admin/src/components/editor/TableControls.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:3378
+#: packages/admin/src/components/PortableTextEditor.tsx:3410
 msgid "Table inserted"
 msgstr "表格已插入"
 
@@ -15048,7 +15062,7 @@ msgstr "表格已插入"
 msgid "Table size"
 msgstr "表格大小"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3487
+#: packages/admin/src/components/PortableTextEditor.tsx:3519
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "表格不能粘贴到列表或引用中。请将表格粘贴到独立段落后再试。"
 
@@ -15190,11 +15204,11 @@ msgid "test@example.com"
 msgstr "test@example.com"
 
 #: packages/admin/src/components/BlocksField.tsx:2347
-#: packages/admin/src/components/PortableTextEditor.tsx:2493
+#: packages/admin/src/components/PortableTextEditor.tsx:2525
 msgid "Text"
 msgstr "文本"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5601
+#: packages/admin/src/components/PortableTextEditor.tsx:5633
 msgid "Text formatting"
 msgstr "文本格式化"
 
@@ -15753,7 +15767,7 @@ msgstr "此区块类型已无法再添加到该字段，因此删除后无法恢
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr "此区块使用的是其类型的旧版本，因此删除后无法恢复。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3313
+#: packages/admin/src/components/PortableTextEditor.tsx:3345
 msgid "This block was deleted, so your changes can't be saved."
 msgstr "此区块已被删除，因此您的更改无法保存。"
 
@@ -15787,7 +15801,7 @@ msgstr "此代码无效或已被使用。"
 msgid "This collection is defined in code. Some settings cannot be changed here. Edit your live.config.ts file to modify the schema."
 msgstr "此合集在代码中定义。某些设置无法在此处更改。请编辑您的 live.config.ts 文件以修改架构。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3462
+#: packages/admin/src/components/PortableTextEditor.tsx:3494
 msgid "This content cannot be edited safely"
 msgstr "此内容无法安全编辑"
 
@@ -15870,11 +15884,11 @@ msgstr "此导出较大"
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "此字段无法被此版本的 EmDash 编辑。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3445
+#: packages/admin/src/components/PortableTextEditor.tsx:3477
 msgid "This field contains table content that the editor cannot preserve. Update it through the API before editing or saving this content."
 msgstr "此字段包含编辑器无法保留的表格内容。请先通过 API 更新，再编辑或保存此内容。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3464
+#: packages/admin/src/components/PortableTextEditor.tsx:3496
 msgid "This field contains unsupported Portable Text marks: <0>{markList}</0>. Remove them through the API before editing or saving this content."
 msgstr "此字段包含不支持的 Portable Text 标记：<0>{markList}</0>。请先通过 API 移除，再编辑或保存此内容。"
 
@@ -16007,7 +16021,7 @@ msgstr "此包由更新或不同版本的 EmDash 创建。"
 msgid "This passkey is already registered on this device."
 msgstr "此通行密钥已在此设备上注册。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3483
+#: packages/admin/src/components/PortableTextEditor.tsx:3515
 msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "粘贴内容过大。请一次粘贴较少的单元格或文本。"
 
@@ -16084,12 +16098,12 @@ msgstr "这将删除定时并立即发布。"
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr "无法识别已保存的时区。请从建议中选择一个，以确保日期可靠显示。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3528
+#: packages/admin/src/components/PortableTextEditor.tsx:3560
 msgid "This section contains table content that the editor cannot preserve. Update the section before inserting it."
 msgstr "此节包含编辑器无法保留的表格内容。请在插入前更新该节。"
 
 #. placeholder {0}: sectionInsertErrorMarks.join(", ")
-#: packages/admin/src/components/PortableTextEditor.tsx:3530
+#: packages/admin/src/components/PortableTextEditor.tsx:3562
 msgid "This section contains unsupported Portable Text marks: <0>{0}</0>. Update the section before inserting it."
 msgstr "此节包含不支持的 Portable Text 标记：<0>{0}</0>。请在插入前更新该节。"
 
@@ -16147,15 +16161,15 @@ msgstr "此站点使用初始内容搭建。它没有自己的条目，导入将
 msgid "This slug is reserved. Enter a different one."
 msgstr "此标识符为保留标识符，请换一个。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3485
+#: packages/admin/src/components/PortableTextEditor.tsx:3517
 msgid "This spreadsheet data has invalid quoted cells. Fix the quotes or remove the tab separators and try again."
 msgstr "此表格数据包含无效的引号单元格。请修复引号或删除制表符分隔符，然后重试。"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3443
+#: packages/admin/src/components/PortableTextEditor.tsx:3475
 msgid "This table cannot be edited safely"
 msgstr "此表格无法安全编辑"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3489
+#: packages/admin/src/components/PortableTextEditor.tsx:3521
 msgid "This table has unsupported cell formatting, merged cells, or column widths. Paste it as plain text or simplify the table and try again."
 msgstr "此表格包含不支持的单元格格式、合并单元格或列宽。请粘贴为纯文本或简化表格后重试。"
 
@@ -16485,9 +16499,9 @@ msgid "TSX"
 msgstr "TSX"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:162
-#: packages/admin/src/components/PortableTextEditor.tsx:4203
-#: packages/admin/src/components/PortableTextEditor.tsx:4205
-#: packages/admin/src/components/PortableTextEditor.tsx:4222
+#: packages/admin/src/components/PortableTextEditor.tsx:4235
+#: packages/admin/src/components/PortableTextEditor.tsx:4237
+#: packages/admin/src/components/PortableTextEditor.tsx:4254
 msgid "Turn into"
 msgstr "转换为"
 
@@ -16558,7 +16572,7 @@ msgstr "类型不匹配（{0}）"
 msgid "Type to filter"
 msgstr "输入以筛选"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3602
+#: packages/admin/src/components/PortableTextEditor.tsx:3634
 msgid "Type to search"
 msgstr "输入以搜索"
 
@@ -16580,13 +16594,13 @@ msgstr "无法访问市场"
 msgid "Unassigned"
 msgstr "未分配"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3741
-#: packages/admin/src/components/PortableTextEditor.tsx:5349
+#: packages/admin/src/components/PortableTextEditor.tsx:3773
+#: packages/admin/src/components/PortableTextEditor.tsx:5381
 msgid "Underline"
 msgstr "下划线"
 
 #: packages/admin/src/components/block-field-undo.tsx:219
-#: packages/admin/src/components/PortableTextEditor.tsx:5580
+#: packages/admin/src/components/PortableTextEditor.tsx:5612
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:68
 msgid "Undo"
 msgstr "撤销"
@@ -16726,7 +16740,7 @@ msgid "Unsupported"
 msgstr "不支持"
 
 #. placeholder {0}: (element as { type: string }).type
-#: packages/admin/src/components/BlockKitFieldWidget.tsx:131
+#: packages/admin/src/components/BlockKitFieldWidget.tsx:162
 msgid "Unsupported widget element type: {0}"
 msgstr "不支持的小部件元素类型：{0}"
 
@@ -16920,7 +16934,7 @@ msgstr "上传媒体，将可复用的素材集中存放。"
 msgid "Upload not finished"
 msgstr "上传未完成"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2569
+#: packages/admin/src/components/PortableTextEditor.tsx:2601
 msgid "Upload or choose a video"
 msgstr "上传或选择视频"
 
@@ -16979,8 +16993,8 @@ msgstr "正在上传视频……"
 #: packages/admin/src/components/FieldEditor.tsx:1709
 #: packages/admin/src/components/MenuEditor.tsx:626
 #: packages/admin/src/components/MenuEditor.tsx:848
-#: packages/admin/src/components/PortableTextEditor.tsx:1444
-#: packages/admin/src/components/PortableTextEditor.tsx:2494
+#: packages/admin/src/components/PortableTextEditor.tsx:1455
+#: packages/admin/src/components/PortableTextEditor.tsx:2526
 msgid "URL"
 msgstr "URL"
 
@@ -17278,7 +17292,7 @@ msgstr "{when} 的版本"
 msgid "Version restored"
 msgstr "版本已恢复"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2484
+#: packages/admin/src/components/PortableTextEditor.tsx:2516
 msgid "Vertical"
 msgstr "垂直"
 
@@ -17286,7 +17300,7 @@ msgstr "垂直"
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
 #: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
-#: packages/admin/src/components/PortableTextEditor.tsx:2568
+#: packages/admin/src/components/PortableTextEditor.tsx:2600
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
 msgid "Video"
 msgstr "视频"

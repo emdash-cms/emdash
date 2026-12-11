@@ -374,7 +374,7 @@ msgstr "{0, plural, one {Цей тип вмісту бере участь у # �
 #. placeholder {1}: state.columns
 #: packages/admin/src/components/editor/TableControls.tsx:190
 #: packages/admin/src/components/editor/TableControls.tsx:223
-#: packages/admin/src/components/PortableTextEditor.tsx:4395
+#: packages/admin/src/components/PortableTextEditor.tsx:4427
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "Виділено {0, plural, one {# рядок} few {# рядки} many {# рядків} other {# рядка}} × {1, plural, one {# стовпець} few {# стовпці} many {# стовпців} other {# стовпця}}"
 
@@ -649,8 +649,8 @@ msgstr "Оновлено: {added} · не вдалося: {0}"
 msgid "{base} to: {0}"
 msgstr "{base}: {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2087
-#: packages/admin/src/components/PortableTextEditor.tsx:2099
+#: packages/admin/src/components/PortableTextEditor.tsx:2119
+#: packages/admin/src/components/PortableTextEditor.tsx:2131
 msgid "{characters, plural, one {# character} other {# characters}}"
 msgstr "{characters, plural, one {# символ} few {# символи} many {# символів} other {# символу}}"
 
@@ -776,6 +776,10 @@ msgstr "{label} — переглянути переклад"
 #: packages/admin/src/components/BlocksField.tsx:1758
 msgid "{label} · version {versionNumber}"
 msgstr "{label} · версія {versionNumber}"
+
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:155
+msgid "{label} (dark mode)"
+msgstr ""
 
 #: packages/admin/src/components/BlockListField.tsx:1128
 #: packages/admin/src/components/BlockListField.tsx:1171
@@ -1015,8 +1019,8 @@ msgstr "{position} з {total}"
 msgid "{previewRows} × {previewColumns} table"
 msgstr "Таблиця {previewRows} × {previewColumns}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2089
-#: packages/admin/src/components/PortableTextEditor.tsx:2100
+#: packages/admin/src/components/PortableTextEditor.tsx:2121
+#: packages/admin/src/components/PortableTextEditor.tsx:2132
 msgid "{readingTime, plural, one {# min read} other {# min read}}"
 msgstr "{readingTime, plural, one {# хв читання} few {# хв читання} many {# хв читання} other {# хв читання}}"
 
@@ -1045,7 +1049,7 @@ msgstr "Таблиця {row} × {column}"
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {# рядок видалено} few {# рядки видалено} many {# рядків видалено} other {# рядка видалено}}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2394
+#: packages/admin/src/components/PortableTextEditor.tsx:2426
 msgid "{rows} × {columns} table pasted"
 msgstr "Вставлено таблицю {rows} × {columns}"
 
@@ -1170,8 +1174,8 @@ msgstr "{when}, опублікована, {author}"
 msgid "{widgetType} in {areaName}"
 msgstr "{widgetType} в області {areaName}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2085
-#: packages/admin/src/components/PortableTextEditor.tsx:2098
+#: packages/admin/src/components/PortableTextEditor.tsx:2117
+#: packages/admin/src/components/PortableTextEditor.tsx:2130
 msgid "{words, plural, one {# word} other {# words}}"
 msgstr "{words, plural, one {# слово} few {# слова} many {# слів} other {# слова}}"
 
@@ -1594,7 +1598,7 @@ msgstr "Додати"
 #. placeholder {0}: option.byline.displayName
 #: packages/admin/src/components/BylineCreditsEditor.tsx:399
 #: packages/admin/src/components/ContentList.tsx:718
-#: packages/admin/src/components/PortableTextEditor.tsx:1662
+#: packages/admin/src/components/PortableTextEditor.tsx:1681
 #: packages/admin/src/components/TaxonomyManager.tsx:716
 #: packages/admin/src/components/TaxonomyManager.tsx:1249
 msgid "Add {0}"
@@ -1675,12 +1679,12 @@ msgstr "Додати підпис"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4857
+#: packages/admin/src/components/PortableTextEditor.tsx:4889
 msgid "Add caption"
 msgstr "Додати підпис"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4408
+#: packages/admin/src/components/PortableTextEditor.tsx:4440
 msgid "Add column after"
 msgstr "Додати стовпець після"
 
@@ -1699,6 +1703,7 @@ msgstr "Додати вміст"
 msgid "Add Custom Link"
 msgstr "Додати власне посилання"
 
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:259
 #: packages/admin/src/components/ImageFieldRenderer.tsx:619
 msgid "Add dark mode variant"
 msgstr "Додати варіант для темного режиму"
@@ -1743,7 +1748,7 @@ msgid "Add images to gallery"
 msgstr "Додати зображення до галереї"
 
 #: packages/admin/src/components/BlockListField.tsx:900
-#: packages/admin/src/components/PortableTextEditor.tsx:1662
+#: packages/admin/src/components/PortableTextEditor.tsx:1681
 msgid "Add item"
 msgstr "Додати елемент"
 
@@ -1763,9 +1768,9 @@ msgstr "Додати елемент нижче"
 msgid "Add item to {label}"
 msgstr "Додати елемент до поля \"{label}\""
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4018
-#: packages/admin/src/components/PortableTextEditor.tsx:4850
-#: packages/admin/src/components/PortableTextEditor.tsx:5299
+#: packages/admin/src/components/PortableTextEditor.tsx:4050
+#: packages/admin/src/components/PortableTextEditor.tsx:4882
+#: packages/admin/src/components/PortableTextEditor.tsx:5331
 msgid "Add link"
 msgstr "Додати посилання"
 
@@ -1791,7 +1796,7 @@ msgstr "Додати папку"
 msgid "Add noindex meta tag"
 msgstr "Додати meta-тег noindex"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2474
+#: packages/admin/src/components/PortableTextEditor.tsx:2506
 msgid "Add one or more link buttons"
 msgstr "Додати одну або кілька кнопок-посилань"
 
@@ -1813,7 +1818,7 @@ msgid "Add row above"
 msgstr "Додати рядок вище"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4401
+#: packages/admin/src/components/PortableTextEditor.tsx:4433
 msgid "Add row below"
 msgstr "Додати рядок нижче"
 
@@ -2012,25 +2017,25 @@ msgid "Agent-callable MCP tools"
 msgstr "MCP-інструменти, доступні агентам"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:181
-#: packages/admin/src/components/PortableTextEditor.tsx:4296
+#: packages/admin/src/components/PortableTextEditor.tsx:4328
 msgid "Align"
 msgstr "Вирівнювання"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5473
+#: packages/admin/src/components/PortableTextEditor.tsx:5505
 msgid "Align center"
 msgstr "Вирівняти по центру"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5465
+#: packages/admin/src/components/PortableTextEditor.tsx:5497
 msgid "Align left"
 msgstr "Вирівняти ліворуч"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5481
+#: packages/admin/src/components/PortableTextEditor.tsx:5513
 msgid "Align right"
 msgstr "Вирівняти праворуч"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:485
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:726
-#: packages/admin/src/components/PortableTextEditor.tsx:4831
+#: packages/admin/src/components/PortableTextEditor.tsx:4863
 msgid "Alignment"
 msgstr "Вирівнювання"
 
@@ -2156,8 +2161,8 @@ msgstr "Альтернативний текст"
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:516
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:520
 #: packages/admin/src/components/MediaLibrary.tsx:1196
-#: packages/admin/src/components/PortableTextEditor.tsx:4762
-#: packages/admin/src/components/PortableTextEditor.tsx:4828
+#: packages/admin/src/components/PortableTextEditor.tsx:4794
+#: packages/admin/src/components/PortableTextEditor.tsx:4860
 msgid "Alt text"
 msgstr "Альтернативний текст"
 
@@ -2363,7 +2368,7 @@ msgid "Applies to every collection. Sections a collection doesn't use are skippe
 msgstr "Діє для всіх колекцій. Розділи, яких колекція не використовує, пропускаються."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:611
-#: packages/admin/src/components/PortableTextEditor.tsx:5564
+#: packages/admin/src/components/PortableTextEditor.tsx:5596
 msgid "Apply"
 msgstr "Застосувати"
 
@@ -2371,8 +2376,8 @@ msgstr "Застосувати"
 msgid "Apply changes"
 msgstr "Застосувати зміни"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3992
-#: packages/admin/src/components/PortableTextEditor.tsx:4803
+#: packages/admin/src/components/PortableTextEditor.tsx:4024
+#: packages/admin/src/components/PortableTextEditor.tsx:4835
 msgid "Apply link"
 msgstr "Застосувати посилання"
 
@@ -2800,8 +2805,8 @@ msgstr "Перешкоди"
 msgid "Blocks"
 msgstr "Блоки"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3739
-#: packages/admin/src/components/PortableTextEditor.tsx:5333
+#: packages/admin/src/components/PortableTextEditor.tsx:3771
+#: packages/admin/src/components/PortableTextEditor.tsx:5365
 msgid "Bold"
 msgstr "Жирний"
 
@@ -2866,16 +2871,16 @@ msgstr "Походження збірки перевірено"
 
 #: packages/admin/src/components/editor/blockTypes.ts:93
 #: packages/admin/src/components/PortableTextEditor.tsx:551
-#: packages/admin/src/components/PortableTextEditor.tsx:5390
+#: packages/admin/src/components/PortableTextEditor.tsx:5422
 msgid "Bullet List"
 msgstr "Маркований список"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2491
+#: packages/admin/src/components/PortableTextEditor.tsx:2523
 msgid "button"
 msgstr "кнопка"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2472
-#: packages/admin/src/components/PortableTextEditor.tsx:2490
+#: packages/admin/src/components/PortableTextEditor.tsx:2504
+#: packages/admin/src/components/PortableTextEditor.tsx:2522
 msgid "Buttons"
 msgstr "Кнопки"
 
@@ -3005,10 +3010,10 @@ msgstr "Немає зв'язку з EmDash"
 #: packages/admin/src/components/MenuEditor.tsx:664
 #: packages/admin/src/components/MenuEditor.tsx:895
 #: packages/admin/src/components/MenuList.tsx:238
-#: packages/admin/src/components/PortableTextEditor.tsx:1460
-#: packages/admin/src/components/PortableTextEditor.tsx:4774
-#: packages/admin/src/components/PortableTextEditor.tsx:4800
-#: packages/admin/src/components/PortableTextEditor.tsx:5548
+#: packages/admin/src/components/PortableTextEditor.tsx:1471
+#: packages/admin/src/components/PortableTextEditor.tsx:4806
+#: packages/admin/src/components/PortableTextEditor.tsx:4832
+#: packages/admin/src/components/PortableTextEditor.tsx:5580
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:384
 #: packages/admin/src/components/Redirects.tsx:307
 #: packages/admin/src/components/RelationDialog.tsx:72
@@ -3121,8 +3126,8 @@ msgstr "Клітинки об'єднано"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:57
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:277
-#: packages/admin/src/components/PortableTextEditor.tsx:4300
-#: packages/admin/src/components/PortableTextEditor.tsx:4421
+#: packages/admin/src/components/PortableTextEditor.tsx:4332
+#: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Center"
 msgstr "По центру"
 
@@ -3536,7 +3541,7 @@ msgstr "Прибрати завершені"
 msgid "Clear filters"
 msgstr "Очистити фільтри"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4310
+#: packages/admin/src/components/PortableTextEditor.tsx:4342
 msgid "Clear formatting"
 msgstr "Очистити форматування"
 
@@ -3650,7 +3655,7 @@ msgstr "Код"
 
 #: packages/admin/src/components/editor/blockTypes.ts:117
 #: packages/admin/src/components/PortableTextEditor.tsx:581
-#: packages/admin/src/components/PortableTextEditor.tsx:5432
+#: packages/admin/src/components/PortableTextEditor.tsx:5464
 msgid "Code Block"
 msgstr "Блок коду"
 
@@ -3714,7 +3719,7 @@ msgid "Collections created:"
 msgstr "Створено колекцій:"
 
 #: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/PortableTextEditor.tsx:4406
+#: packages/admin/src/components/PortableTextEditor.tsx:4438
 msgid "Column added after"
 msgstr "Стовпець додано після поточного"
 
@@ -3730,7 +3735,7 @@ msgstr "Ширину стовпця зменшено"
 msgid "Column width increased"
 msgstr "Ширину стовпця збільшено"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2394
+#: packages/admin/src/components/PortableTextEditor.tsx:2426
 msgid "Column width resized"
 msgstr "Ширину стовпця змінено"
 
@@ -3767,8 +3772,8 @@ msgstr "Коментар"
 #: packages/admin/src/components/editorial/MarginComments.tsx:660
 #: packages/admin/src/components/editorial/MarginComments.tsx:662
 #: packages/admin/src/components/editorial/MarginComments.tsx:1155
-#: packages/admin/src/components/PortableTextEditor.tsx:3969
-#: packages/admin/src/components/PortableTextEditor.tsx:4031
+#: packages/admin/src/components/PortableTextEditor.tsx:4001
+#: packages/admin/src/components/PortableTextEditor.tsx:4063
 msgctxt "editorial comment"
 msgid "Comment"
 msgstr ""
@@ -4098,7 +4103,7 @@ msgid "Continue Import"
 msgstr "Продовжити імпорт"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:203
-#: packages/admin/src/components/PortableTextEditor.tsx:5407
+#: packages/admin/src/components/PortableTextEditor.tsx:5439
 msgid "Continue numbering"
 msgstr "Продовжити нумерацію"
 
@@ -4217,7 +4222,7 @@ msgstr "Не вдалося скопіювати автоматично. Вид�
 msgid "Could not create {singularLower}"
 msgstr "Не вдалося створити термін ({singularLower})"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3525
+#: packages/admin/src/components/PortableTextEditor.tsx:3557
 msgid "Could not insert section"
 msgstr "Не вдалося вставити секцію"
 
@@ -4746,6 +4751,7 @@ msgstr "Налаштувати бічну панель"
 msgid "Daily automatic backups"
 msgstr "Щоденні автоматичні резервні копії"
 
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:243
 #: packages/admin/src/components/FieldEditor.tsx:1751
 #: packages/admin/src/components/FieldEditor.tsx:1754
 #: packages/admin/src/components/FieldEditor.tsx:1818
@@ -4811,7 +4817,7 @@ msgstr "Оголошені дозволи"
 msgid "Decrease column width"
 msgstr "Зменшити ширину стовпця"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2500
+#: packages/admin/src/components/PortableTextEditor.tsx:2532
 msgctxt "button style"
 msgid "Default"
 msgstr "Стандартний"
@@ -5006,7 +5012,7 @@ msgstr "Видалити папку"
 msgid "Delete gallery"
 msgstr "Видалити галерею"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4869
+#: packages/admin/src/components/PortableTextEditor.tsx:4901
 msgid "Delete image"
 msgstr "Видалити зображення"
 
@@ -5192,7 +5198,7 @@ msgid "visualEditing.altTextPlaceholder"
 msgstr "Опишіть зображення"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:523
-#: packages/admin/src/components/PortableTextEditor.tsx:4763
+#: packages/admin/src/components/PortableTextEditor.tsx:4795
 msgid "Describe the image"
 msgstr "Опишіть зображення"
 
@@ -5372,11 +5378,11 @@ msgstr "Закрити пропозицію імпорту"
 msgid "Dismiss save error"
 msgstr "Закрити помилку збереження"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3546
+#: packages/admin/src/components/PortableTextEditor.tsx:3578
 msgid "Dismiss section error"
 msgstr "Закрити помилку секції"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3513
+#: packages/admin/src/components/PortableTextEditor.tsx:3545
 msgid "Dismiss table paste error"
 msgstr "Закрити помилку вставлення таблиці"
 
@@ -5584,7 +5590,7 @@ msgstr "Перетягніть або клацніть для вибору (.xml
 msgid "Drag here to add"
 msgstr "Перетягніть сюди, щоб додати"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1838
+#: packages/admin/src/components/PortableTextEditor.tsx:1864
 msgid "Drag to reorder"
 msgstr "Перетягніть для зміни порядку"
 
@@ -5716,7 +5722,7 @@ msgstr "Редагувати"
 #. placeholder {0}: collection.label
 #. placeholder {0}: domain.domain
 #: packages/admin/src/components/ContentTypeList.tsx:417
-#: packages/admin/src/components/PortableTextEditor.tsx:1402
+#: packages/admin/src/components/PortableTextEditor.tsx:1407
 #: packages/admin/src/components/RelationFormPanel.tsx:128
 #: packages/admin/src/components/RelationList.tsx:183
 #: packages/admin/src/components/RelationsPanel.tsx:203
@@ -5770,7 +5776,7 @@ msgstr "Редагувати поле підпису"
 
 #: packages/admin/src/components/editor/VideoNode.tsx:321
 #: packages/admin/src/components/editor/VideoNode.tsx:323
-#: packages/admin/src/components/PortableTextEditor.tsx:4857
+#: packages/admin/src/components/PortableTextEditor.tsx:4889
 msgid "Edit caption"
 msgstr "Редагувати підпис"
 
@@ -5819,10 +5825,10 @@ msgstr "Редагування"
 msgid "Edit image {0}"
 msgstr "Редагувати зображення {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4018
-#: packages/admin/src/components/PortableTextEditor.tsx:4141
-#: packages/admin/src/components/PortableTextEditor.tsx:4850
-#: packages/admin/src/components/PortableTextEditor.tsx:5298
+#: packages/admin/src/components/PortableTextEditor.tsx:4050
+#: packages/admin/src/components/PortableTextEditor.tsx:4173
+#: packages/admin/src/components/PortableTextEditor.tsx:4882
+#: packages/admin/src/components/PortableTextEditor.tsx:5330
 msgid "Edit link"
 msgstr "Редагувати посилання"
 
@@ -6051,7 +6057,7 @@ msgid "Embed"
 msgstr "Вбудування"
 
 #. placeholder {0}: block.label
-#: packages/admin/src/components/PortableTextEditor.tsx:2604
+#: packages/admin/src/components/PortableTextEditor.tsx:2636
 msgid "Embed a {0}"
 msgstr "Вбудувати {0}"
 
@@ -6382,7 +6388,7 @@ msgstr "Введіть домен нижче. Перш ніж перемкнут
 
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:127
 #: packages/admin/src/components/editor/PluginBlockNode.tsx:136
-#: packages/admin/src/components/PortableTextEditor.tsx:1445
+#: packages/admin/src/components/PortableTextEditor.tsx:1456
 msgid "Enter URL..."
 msgstr "Введіть URL..."
 
@@ -7823,7 +7829,7 @@ msgstr "Ім'я файлу не можна змінити після заван�
 msgid "Files upload as soon as you add them."
 msgstr "Файли завантажуються одразу після додавання."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2502
+#: packages/admin/src/components/PortableTextEditor.tsx:2534
 msgctxt "button style"
 msgid "Fill"
 msgstr "Із заливкою"
@@ -7832,7 +7838,7 @@ msgstr "Із заливкою"
 msgid "Fill in at least one field."
 msgstr "Заповніть принаймні одне поле."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1405
+#: packages/admin/src/components/PortableTextEditor.tsx:1410
 msgid "Fill in what this block shows."
 msgstr "Вкажіть, що показуватиме цей блок."
 
@@ -8002,7 +8008,7 @@ msgstr "Для повного імпорту, включно з чернетка
 msgid "For the best import experience, install the <0>EmDash Exporter</0> plugin on your WordPress site."
 msgstr "Щоб імпорт пройшов якнайкраще, встановіть на сайті WordPress плагін <0>EmDash Exporter</0>."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3955
+#: packages/admin/src/components/PortableTextEditor.tsx:3987
 msgid "Format selection"
 msgstr "Форматування виділеного тексту"
 
@@ -8050,7 +8056,7 @@ msgstr "Повний доступ адміністратора"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:47
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:235
-#: packages/admin/src/components/PortableTextEditor.tsx:2552
+#: packages/admin/src/components/PortableTextEditor.tsx:2584
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:437
 msgid "Gallery"
 msgstr "Галерея"
@@ -8346,7 +8352,7 @@ msgstr "Домашня сторінка"
 msgid "Hooks"
 msgstr "Хуки"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2483
+#: packages/admin/src/components/PortableTextEditor.tsx:2515
 msgid "Horizontal"
 msgstr "Горизонтальне"
 
@@ -8483,7 +8489,7 @@ msgstr "Зображення"
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
 #: packages/admin/src/components/FieldEditor.tsx:712
 #: packages/admin/src/components/FieldEditor.tsx:1710
-#: packages/admin/src/components/PortableTextEditor.tsx:2539
+#: packages/admin/src/components/PortableTextEditor.tsx:2571
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
 msgid "Image"
@@ -8505,7 +8511,7 @@ msgstr "Зображення {0}"
 msgid "Image actions"
 msgstr "Дії із зображенням"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4728
+#: packages/admin/src/components/PortableTextEditor.tsx:4760
 msgid "Image controls"
 msgstr "Елементи керування зображенням"
 
@@ -8513,11 +8519,11 @@ msgstr "Елементи керування зображенням"
 msgid "Image from media library"
 msgstr "Зображення з медіатеки"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5296
+#: packages/admin/src/components/PortableTextEditor.tsx:5328
 msgid "Image link"
 msgstr "Посилання для зображення"
 
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:87
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:95
 #: packages/admin/src/components/ImageFieldRenderer.tsx:640
 #: packages/admin/src/components/ImageFieldRenderer.tsx:679
 #: packages/admin/src/components/ImageFieldRenderer.tsx:886
@@ -8535,7 +8541,7 @@ msgid "Image replaced."
 msgstr "Зображення замінено."
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:392
-#: packages/admin/src/components/PortableTextEditor.tsx:4862
+#: packages/admin/src/components/PortableTextEditor.tsx:4894
 msgid "Image settings"
 msgstr "Налаштування зображення"
 
@@ -8767,17 +8773,17 @@ msgstr "Вбудований у сторінку"
 msgid "Inline blocks use your site's styles. Your site removes scripts, style tags and style attributes, and empties iframes other than YouTube and Vimeo."
 msgstr "Блоки, вбудовані в сторінку, використовують стилі вашого сайту. Сайт вилучає з них скрипти, теги style та атрибути style, а всі iframe, крім YouTube і Vimeo, залишає порожніми."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3743
-#: packages/admin/src/components/PortableTextEditor.tsx:5365
+#: packages/admin/src/components/PortableTextEditor.tsx:3775
+#: packages/admin/src/components/PortableTextEditor.tsx:5397
 msgid "Inline Code"
 msgstr "Вбудований код"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1462
+#: packages/admin/src/components/PortableTextEditor.tsx:1473
 msgid "Insert"
 msgstr "Вставити"
 
 #. placeholder {0}: block?.label || ""
-#: packages/admin/src/components/PortableTextEditor.tsx:1402
+#: packages/admin/src/components/PortableTextEditor.tsx:1407
 msgid "Insert {0}"
 msgstr "Вставити: {0}"
 
@@ -8793,7 +8799,7 @@ msgstr "Вставити блок коду"
 msgid "Insert a horizontal rule"
 msgstr "Вставити горизонтальну лінію"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2583
+#: packages/admin/src/components/PortableTextEditor.tsx:2615
 msgid "Insert a reusable section"
 msgstr "Вставити багаторазову секцію"
 
@@ -8801,11 +8807,11 @@ msgstr "Вставити багаторазову секцію"
 msgid "Insert a table"
 msgstr "Вставити таблицю"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2540
+#: packages/admin/src/components/PortableTextEditor.tsx:2572
 msgid "Insert an image"
 msgstr "Вставити зображення"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2553
+#: packages/admin/src/components/PortableTextEditor.tsx:2585
 msgid "Insert an image gallery"
 msgstr "Вставити галерею зображень"
 
@@ -8813,8 +8819,8 @@ msgstr "Вставити галерею зображень"
 msgid "Insert block"
 msgstr "Вставити блок"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5312
-#: packages/admin/src/components/PortableTextEditor.tsx:5322
+#: packages/admin/src/components/PortableTextEditor.tsx:5344
+#: packages/admin/src/components/PortableTextEditor.tsx:5354
 msgid "Insert block after current block"
 msgstr "Вставити блок після поточного"
 
@@ -8822,12 +8828,12 @@ msgstr "Вставити блок після поточного"
 msgid "Insert block below"
 msgstr "Вставити блок нижче"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5446
+#: packages/admin/src/components/PortableTextEditor.tsx:5478
 msgid "Insert HTML"
 msgstr "Вставити HTML"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3649
-#: packages/admin/src/components/PortableTextEditor.tsx:5439
+#: packages/admin/src/components/PortableTextEditor.tsx:3681
+#: packages/admin/src/components/PortableTextEditor.tsx:5471
 msgid "Insert image"
 msgstr "Вставити зображення"
 
@@ -8856,7 +8862,7 @@ msgstr "Вставити секцію"
 msgid "Insert table"
 msgstr "Вставити таблицю"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3663
+#: packages/admin/src/components/PortableTextEditor.tsx:3695
 msgid "Insert video"
 msgstr "Вставити відео"
 
@@ -8996,14 +9002,14 @@ msgstr "Його запустили деінде, тож план більше �
 msgid "It’s shown read-only. An entry in Trash can be restored from there."
 msgstr "Його показано лише для читання. Запис із кошика можна відновити в самому кошику."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3740
-#: packages/admin/src/components/PortableTextEditor.tsx:5341
+#: packages/admin/src/components/PortableTextEditor.tsx:3772
+#: packages/admin/src/components/PortableTextEditor.tsx:5373
 msgid "Italic"
 msgstr "Курсив"
 
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/BlockListField.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:1824
+#: packages/admin/src/components/PortableTextEditor.tsx:1850
 #: packages/admin/src/components/RepeaterField.tsx:269
 msgid "Item {0}"
 msgstr "Елемент {0}"
@@ -9233,7 +9239,7 @@ msgstr "Останнє використання {0}"
 msgid "Later entries weren't loaded. The range has more entries than the calendar can show."
 msgstr "Пізніші записи не завантажено. У цьому діапазоні більше записів, ніж може показати календар."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2480
+#: packages/admin/src/components/PortableTextEditor.tsx:2512
 msgid "Layout"
 msgstr "Розташування"
 
@@ -9264,8 +9270,8 @@ msgstr "Покинути сторінку без збереження?"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:56
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:276
-#: packages/admin/src/components/PortableTextEditor.tsx:4299
-#: packages/admin/src/components/PortableTextEditor.tsx:4420
+#: packages/admin/src/components/PortableTextEditor.tsx:4331
+#: packages/admin/src/components/PortableTextEditor.tsx:4452
 msgid "Left"
 msgstr "Ліворуч"
 
@@ -9287,7 +9293,7 @@ msgid "Limit"
 msgstr "Ліміт"
 
 #: packages/admin/src/components/BlocksField.tsx:2348
-#: packages/admin/src/components/PortableTextEditor.tsx:5525
+#: packages/admin/src/components/PortableTextEditor.tsx:5557
 msgid "Link"
 msgstr "Посилання"
 
@@ -9295,7 +9301,7 @@ msgstr "Посилання"
 msgid "Link expired"
 msgstr "Посилання прострочено"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4119
+#: packages/admin/src/components/PortableTextEditor.tsx:4151
 msgid "Link options"
 msgstr "Параметри посилання"
 
@@ -9383,7 +9389,7 @@ msgstr "Посилання на"
 msgid "Links to {0}"
 msgstr "Посилання на: {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2315
+#: packages/admin/src/components/PortableTextEditor.tsx:2347
 msgid "List"
 msgstr "Список"
 
@@ -9487,7 +9493,7 @@ msgstr "Завантаження конфігурації..."
 msgid "Loading content..."
 msgstr "Завантаження вмісту..."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3476
+#: packages/admin/src/components/PortableTextEditor.tsx:3508
 msgid "Loading editor..."
 msgstr "Завантаження редактора..."
 
@@ -9589,7 +9595,7 @@ msgstr "Завантаження віджетів..."
 #: packages/admin/src/components/MediaDetailPanel.tsx:1731
 #: packages/admin/src/components/MediaLibrary.tsx:1290
 #: packages/admin/src/components/MediaUsedIn.tsx:245
-#: packages/admin/src/components/PortableTextEditor.tsx:1973
+#: packages/admin/src/components/PortableTextEditor.tsx:2005
 #: packages/admin/src/components/Redirects.tsx:880
 #: packages/admin/src/components/RegistryBrowse.tsx:179
 #: packages/admin/src/components/SandboxedPluginPage.tsx:120
@@ -10114,7 +10120,7 @@ msgstr ""
 msgid "More actions for {0}"
 msgstr "Інші дії: {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4266
+#: packages/admin/src/components/PortableTextEditor.tsx:4298
 msgid "More formatting"
 msgstr "Інше форматування"
 
@@ -10682,7 +10688,7 @@ msgstr "Ще немає типів вмісту."
 msgid "No custom fields yet"
 msgstr "Ще немає користувацьких полів"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4824
+#: packages/admin/src/components/PortableTextEditor.tsx:4856
 msgid "No description yet"
 msgstr "Опису ще немає"
 
@@ -10783,7 +10789,7 @@ msgid "No invite token provided"
 msgstr "Токен запрошення не надано"
 
 #: packages/admin/src/components/BlockListField.tsx:885
-#: packages/admin/src/components/PortableTextEditor.tsx:1747
+#: packages/admin/src/components/PortableTextEditor.tsx:1770
 #: packages/admin/src/components/RepeaterField.tsx:180
 #: packages/admin/src/components/settings/BackupSettings.tsx:307
 msgid "No items yet"
@@ -11013,7 +11019,7 @@ msgid "Non-guest"
 msgstr "Крім гостей"
 
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:275
-#: packages/admin/src/components/PortableTextEditor.tsx:4419
+#: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "None"
 msgstr "Немає"
 
@@ -11103,7 +11109,7 @@ msgstr "Кількість записів на сторінці в списко�
 
 #: packages/admin/src/components/editor/blockTypes.ts:101
 #: packages/admin/src/components/PortableTextEditor.tsx:561
-#: packages/admin/src/components/PortableTextEditor.tsx:5398
+#: packages/admin/src/components/PortableTextEditor.tsx:5430
 msgid "Numbered List"
 msgstr "Нумерований список"
 
@@ -11367,7 +11373,7 @@ msgstr "Зміни інших людей знову з'являться тут, 
 msgid "Outline"
 msgstr "Структура"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2501
+#: packages/admin/src/components/PortableTextEditor.tsx:2533
 msgctxt "button style"
 msgid "Outline"
 msgstr "Контурний"
@@ -11554,7 +11560,7 @@ msgstr "Записи, захищені паролем ({0})"
 msgid "Paste an embed code or an https link…"
 msgstr "Вставте код для вбудовування або посилання https…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:1405
+#: packages/admin/src/components/PortableTextEditor.tsx:1410
 msgid "Paste the address of what to embed."
 msgstr "Вставте адресу вмісту, який потрібно вбудувати."
 
@@ -12191,8 +12197,8 @@ msgstr "Під час швидкого створення зв'язок отри
 
 #: packages/admin/src/components/editor/blockTypes.ts:109
 #: packages/admin/src/components/PortableTextEditor.tsx:571
-#: packages/admin/src/components/PortableTextEditor.tsx:2316
-#: packages/admin/src/components/PortableTextEditor.tsx:5424
+#: packages/admin/src/components/PortableTextEditor.tsx:2348
+#: packages/admin/src/components/PortableTextEditor.tsx:5456
 msgid "Quote"
 msgstr "Цитата"
 
@@ -12367,7 +12373,7 @@ msgstr "Перенаправлення"
 msgid "Redirects that loop will be imported turned off"
 msgstr "Циклічні перенаправлення буде імпортовано вимкненими"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5587
+#: packages/admin/src/components/PortableTextEditor.tsx:5619
 msgid "Redo"
 msgstr "Повторити"
 
@@ -12488,7 +12494,7 @@ msgstr "Перезавантаження плану…"
 msgid "visualEditing.removeImage"
 msgstr "Видалити"
 
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:117
 #: packages/admin/src/components/ContentEditor.tsx:5483
 #: packages/admin/src/components/ContentEditor.tsx:5549
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
@@ -12499,7 +12505,7 @@ msgstr "Видалити"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:606
 #: packages/admin/src/components/ImageFieldRenderer.tsx:848
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
-#: packages/admin/src/components/PortableTextEditor.tsx:5560
+#: packages/admin/src/components/PortableTextEditor.tsx:5592
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
 #: packages/admin/src/components/settings/GeneralSettings.tsx:537
 #: packages/admin/src/components/settings/PasskeyItem.tsx:160
@@ -12528,7 +12534,7 @@ msgstr "Скасувати вибір файлу {0}"
 msgid "Remove {entry}"
 msgstr "Видалити {entry}"
 
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:115
 #: packages/admin/src/components/ContentEditor.tsx:5481
 #: packages/admin/src/components/ContentEditor.tsx:5547
 #: packages/admin/src/components/ImageFieldRenderer.tsx:835
@@ -12574,14 +12580,14 @@ msgid "Remove image?"
 msgstr "Видалити зображення?"
 
 #. placeholder {0}: index + 1
-#: packages/admin/src/components/PortableTextEditor.tsx:1863
+#: packages/admin/src/components/PortableTextEditor.tsx:1889
 #: packages/admin/src/components/RepeaterField.tsx:305
 msgid "Remove item {0}"
 msgstr "Видалити елемент {0}"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3996
-#: packages/admin/src/components/PortableTextEditor.tsx:4153
-#: packages/admin/src/components/PortableTextEditor.tsx:4796
+#: packages/admin/src/components/PortableTextEditor.tsx:4028
+#: packages/admin/src/components/PortableTextEditor.tsx:4185
+#: packages/admin/src/components/PortableTextEditor.tsx:4828
 msgid "Remove link"
 msgstr "Видалити посилання"
 
@@ -12756,8 +12762,8 @@ msgstr "Група полів, що повторюється"
 msgid "visualEditing.replaceImage"
 msgstr "Замінити"
 
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:276
 #: packages/admin/src/components/ContentEditor.tsx:5438
 #: packages/admin/src/components/ContentEditor.tsx:5473
 #: packages/admin/src/components/ContentEditor.tsx:5539
@@ -12773,15 +12779,19 @@ msgstr "Замінити"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:741
 #: packages/admin/src/components/ImageFieldRenderer.tsx:744
 #: packages/admin/src/components/ImageFieldRenderer.tsx:823
-#: packages/admin/src/components/PortableTextEditor.tsx:4818
-#: packages/admin/src/components/PortableTextEditor.tsx:4900
+#: packages/admin/src/components/PortableTextEditor.tsx:4850
+#: packages/admin/src/components/PortableTextEditor.tsx:4932
 #: packages/admin/src/components/SeoImageField.tsx:194
 #: packages/admin/src/components/SeoImageField.tsx:253
 msgid "Replace"
 msgstr "Замінити"
 
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:270
+msgid "Replace {darkLabel}"
+msgstr ""
+
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
 #: packages/admin/src/components/ContentEditor.tsx:5437
 #: packages/admin/src/components/ImageFieldRenderer.tsx:735
 #: packages/admin/src/components/ImageFieldRenderer.tsx:798
@@ -12802,7 +12812,7 @@ msgstr "Замінити варіант для темного режиму: {lab
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:373
 #: packages/admin/src/components/MediaDetailPanel.tsx:1819
 #: packages/admin/src/components/MediaDetailPanel.tsx:1942
-#: packages/admin/src/components/PortableTextEditor.tsx:4899
+#: packages/admin/src/components/PortableTextEditor.tsx:4931
 msgid "Replace image"
 msgstr "Замінити зображення"
 
@@ -13020,7 +13030,7 @@ msgid "Resolving publisher handle..."
 msgstr "Визначення псевдоніма видавця..."
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:209
-#: packages/admin/src/components/PortableTextEditor.tsx:5414
+#: packages/admin/src/components/PortableTextEditor.tsx:5446
 msgid "Restart numbering"
 msgstr "Почати нумерацію заново"
 
@@ -13222,14 +13232,14 @@ msgid "Rich text content"
 msgstr "Форматований текстовий вміст"
 
 #: packages/admin/src/components/FieldEditor.tsx:707
-#: packages/admin/src/components/PortableTextEditor.tsx:2819
+#: packages/admin/src/components/PortableTextEditor.tsx:2851
 msgid "Rich text editor"
 msgstr "Редактор форматованого тексту"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:58
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:278
-#: packages/admin/src/components/PortableTextEditor.tsx:4301
-#: packages/admin/src/components/PortableTextEditor.tsx:4422
+#: packages/admin/src/components/PortableTextEditor.tsx:4333
+#: packages/admin/src/components/PortableTextEditor.tsx:4454
 msgid "Right"
 msgstr "Праворуч"
 
@@ -13284,7 +13294,7 @@ msgid "Row added above"
 msgstr "Рядок додано вище"
 
 #: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/PortableTextEditor.tsx:4399
+#: packages/admin/src/components/PortableTextEditor.tsx:4431
 msgid "Row added below"
 msgstr "Рядок додано нижче"
 
@@ -13333,7 +13343,7 @@ msgstr "Демонстраційний вміст"
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
 #: packages/admin/src/components/MenuEditor.tsx:897
-#: packages/admin/src/components/PortableTextEditor.tsx:1462
+#: packages/admin/src/components/PortableTextEditor.tsx:1473
 #: packages/admin/src/components/Redirects.tsx:314
 #: packages/admin/src/components/SaveButton.tsx:51
 #: packages/admin/src/components/settings/AllowedDomainsSettings.tsx:426
@@ -13345,7 +13355,7 @@ msgstr "Зберегти"
 msgid "Save (Enter)"
 msgstr "Зберегти (Enter)"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4777
+#: packages/admin/src/components/PortableTextEditor.tsx:4809
 msgid "Save alt text"
 msgstr "Зберегти альтернативний текст"
 
@@ -13798,7 +13808,7 @@ msgstr "Доступно для пошуку"
 msgid "Searching…"
 msgstr "Пошук…"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2582
+#: packages/admin/src/components/PortableTextEditor.tsx:2614
 msgid "Section"
 msgstr "Секція"
 
@@ -13909,7 +13919,11 @@ msgctxt "field type"
 msgid "Select"
 msgstr ""
 
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:271
+msgid "Select {darkLabel}"
+msgstr ""
+
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:274
 #: packages/admin/src/components/ContentEditor.tsx:5437
 #: packages/admin/src/components/ContentEditor.tsx:5498
 #: packages/admin/src/components/ContentEditor.tsx:5559
@@ -14000,7 +14014,7 @@ msgstr "Обрати favicon"
 msgid "Select file"
 msgstr "Обрати файл"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3677
+#: packages/admin/src/components/PortableTextEditor.tsx:3709
 msgid "Select gallery images"
 msgstr "Обрати зображення для галереї"
 
@@ -14008,7 +14022,7 @@ msgstr "Обрати зображення для галереї"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:823
 #: packages/admin/src/components/ImageFieldRenderer.tsx:966
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3648
+#: packages/admin/src/components/PortableTextEditor.tsx:3680
 msgid "Select image"
 msgstr "Обрати зображення"
 
@@ -14024,7 +14038,7 @@ msgstr "Обрати логотип"
 msgid "Select Logo"
 msgstr "Обрати логотип"
 
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:188
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:233
 msgid "Select media"
 msgstr "Обрати медіа"
 
@@ -14055,7 +14069,7 @@ msgid "Select up to 50 posts at a time."
 msgstr "За раз можна обрати щонайбільше 50 записів."
 
 #: packages/admin/src/components/MediaPickerModal.tsx:241
-#: packages/admin/src/components/PortableTextEditor.tsx:3662
+#: packages/admin/src/components/PortableTextEditor.tsx:3694
 msgid "Select video"
 msgstr "Обрати відео"
 
@@ -14063,8 +14077,8 @@ msgstr "Обрати відео"
 msgid "Select which content types to import."
 msgstr "Оберіть типи вмісту для імпорту."
 
-#: packages/admin/src/components/BlockKitFieldWidget.tsx:111
-#: packages/admin/src/components/PortableTextEditor.tsx:1981
+#: packages/admin/src/components/BlockKitFieldWidget.tsx:139
+#: packages/admin/src/components/PortableTextEditor.tsx:2013
 #: packages/admin/src/components/RepeaterField.tsx:433
 msgid "Select..."
 msgstr "Обрати..."
@@ -14077,7 +14091,7 @@ msgstr "Обрані {label}"
 msgid "Selected {selectedItemTitle}"
 msgstr "Обрано {selectedItemTitle}"
 
-#: packages/admin/src/components/BlockKitMediaPickerField.tsx:61
+#: packages/admin/src/components/BlockKitMediaPickerField.tsx:69
 #: packages/admin/src/components/ImageFieldRenderer.tsx:367
 #: packages/admin/src/components/ImageFieldRenderer.tsx:382
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:336
@@ -14096,7 +14110,7 @@ msgstr "Обрані записи"
 msgid "Selection"
 msgstr "Виділення"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3955
+#: packages/admin/src/components/PortableTextEditor.tsx:3987
 msgid "Selection actions"
 msgstr ""
 
@@ -14858,7 +14872,7 @@ msgstr "Почати писати звичайним текстом"
 
 #: packages/admin/src/components/ContentEditor.tsx:4265
 #: packages/admin/src/components/ContentEditor.tsx:4289
-#: packages/admin/src/components/PortableTextEditor.tsx:2304
+#: packages/admin/src/components/PortableTextEditor.tsx:2336
 msgid "Start writing, or type '/' for commands"
 msgstr "Почніть писати або введіть «/» для команд"
 
@@ -14936,8 +14950,8 @@ msgstr "Збережені резервні копії"
 msgid "Stored per locale — each translation of a byline gets its own value."
 msgstr "Зберігається для кожної локалі — кожен переклад підпису має власне значення."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3742
-#: packages/admin/src/components/PortableTextEditor.tsx:5357
+#: packages/admin/src/components/PortableTextEditor.tsx:3774
+#: packages/admin/src/components/PortableTextEditor.tsx:5389
 msgid "Strikethrough"
 msgstr "Закреслення"
 
@@ -14949,7 +14963,7 @@ msgstr "Структура"
 msgid "Structured"
 msgstr "Структурований"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2498
+#: packages/admin/src/components/PortableTextEditor.tsx:2530
 msgid "Style"
 msgstr "Стиль"
 
@@ -14971,11 +14985,11 @@ msgstr "Підполя"
 msgid "Subscriber"
 msgstr "Підписник"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4280
+#: packages/admin/src/components/PortableTextEditor.tsx:4312
 msgid "Subscript"
 msgstr "Нижній індекс"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4286
+#: packages/admin/src/components/PortableTextEditor.tsx:4318
 msgid "Superscript"
 msgstr "Верхній індекс"
 
@@ -15027,11 +15041,11 @@ msgstr "Системні поля"
 msgid "Table"
 msgstr "Таблиця"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3490
+#: packages/admin/src/components/PortableTextEditor.tsx:3522
 msgid "Table cells accept text, links, and formatting only."
 msgstr "У клітинках таблиці можна використовувати лише текст, посилання й форматування."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:4389
+#: packages/admin/src/components/PortableTextEditor.tsx:4421
 msgid "Table controls"
 msgstr "Елементи керування таблицею"
 
@@ -15040,7 +15054,7 @@ msgid "Table deleted"
 msgstr "Таблицю видалено"
 
 #: packages/admin/src/components/editor/TableControls.tsx:401
-#: packages/admin/src/components/PortableTextEditor.tsx:3378
+#: packages/admin/src/components/PortableTextEditor.tsx:3410
 msgid "Table inserted"
 msgstr "Таблицю вставлено"
 
@@ -15048,7 +15062,7 @@ msgstr "Таблицю вставлено"
 msgid "Table size"
 msgstr "Розмір таблиці"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3487
+#: packages/admin/src/components/PortableTextEditor.tsx:3519
 msgid "Tables cannot be pasted inside lists or quotes. Paste the table into its own paragraph and try again."
 msgstr "Таблиці не можна вставляти в списки чи цитати. Вставте таблицю в окремий абзац і спробуйте ще раз."
 
@@ -15190,11 +15204,11 @@ msgid "test@example.com"
 msgstr "test@example.com"
 
 #: packages/admin/src/components/BlocksField.tsx:2347
-#: packages/admin/src/components/PortableTextEditor.tsx:2493
+#: packages/admin/src/components/PortableTextEditor.tsx:2525
 msgid "Text"
 msgstr "Текст"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:5601
+#: packages/admin/src/components/PortableTextEditor.tsx:5633
 msgid "Text formatting"
 msgstr "Форматування тексту"
 
@@ -15753,7 +15767,7 @@ msgstr "Цей тип блоку більше не можна додати до 
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr "Цей блок використовує старішу версію свого типу, тому після видалення його не вдасться відновити."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3313
+#: packages/admin/src/components/PortableTextEditor.tsx:3345
 msgid "This block was deleted, so your changes can't be saved."
 msgstr "Цей блок видалено, тому ваші зміни не вдасться зберегти."
 
@@ -15787,7 +15801,7 @@ msgstr "Цей код недійсний або вже використаний.
 msgid "This collection is defined in code. Some settings cannot be changed here. Edit your live.config.ts file to modify the schema."
 msgstr "Цю колекцію визначено в коді. Деякі налаштування тут змінити не можна. Редагуйте файл live.config.ts, щоб змінити схему."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3462
+#: packages/admin/src/components/PortableTextEditor.tsx:3494
 msgid "This content cannot be edited safely"
 msgstr "Цей вміст неможливо безпечно редагувати"
 
@@ -15870,11 +15884,11 @@ msgstr "Цей експорт великий"
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "Це поле не можна редагувати в цій версії EmDash."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3445
+#: packages/admin/src/components/PortableTextEditor.tsx:3477
 msgid "This field contains table content that the editor cannot preserve. Update it through the API before editing or saving this content."
 msgstr "Це поле містить таблицю, яку редактор не може зберегти без втрат. Оновіть поле через API, перш ніж редагувати чи зберігати цей вміст."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3464
+#: packages/admin/src/components/PortableTextEditor.tsx:3496
 msgid "This field contains unsupported Portable Text marks: <0>{markList}</0>. Remove them through the API before editing or saving this content."
 msgstr "Це поле містить непідтримувані позначки Portable Text: <0>{markList}</0>. Видаліть їх через API, перш ніж редагувати чи зберігати цей вміст."
 
@@ -16007,7 +16021,7 @@ msgstr "Цей пакет створено новішою або іншою ве
 msgid "This passkey is already registered on this device."
 msgstr "Цей ключ доступу вже зареєстровано на цьому пристрої."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3483
+#: packages/admin/src/components/PortableTextEditor.tsx:3515
 msgid "This paste is too large. Paste fewer cells or less text at a time."
 msgstr "Забагато даних для вставлення. Вставляйте менше клітинок або тексту за раз."
 
@@ -16084,12 +16098,12 @@ msgstr "Планування буде скасовано, а вміст опуб
 msgid "This saved timezone isn't recognized. Choose a suggestion for reliable date display."
 msgstr "Збережений часовий пояс не розпізнано. Оберіть варіант зі списку, щоб дати відображалися правильно."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3528
+#: packages/admin/src/components/PortableTextEditor.tsx:3560
 msgid "This section contains table content that the editor cannot preserve. Update the section before inserting it."
 msgstr "Ця секція містить таблицю, яку редактор не може зберегти без втрат. Оновіть секцію, перш ніж вставляти її."
 
 #. placeholder {0}: sectionInsertErrorMarks.join(", ")
-#: packages/admin/src/components/PortableTextEditor.tsx:3530
+#: packages/admin/src/components/PortableTextEditor.tsx:3562
 msgid "This section contains unsupported Portable Text marks: <0>{0}</0>. Update the section before inserting it."
 msgstr "Ця секція містить непідтримувані позначки Portable Text: <0>{0}</0>. Оновіть секцію, перш ніж вставляти її."
 
@@ -16147,15 +16161,15 @@ msgstr "Цей сайт створено з початковим вмістом.
 msgid "This slug is reserved. Enter a different one."
 msgstr "Цей slug зарезервовано. Введіть інший."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3485
+#: packages/admin/src/components/PortableTextEditor.tsx:3517
 msgid "This spreadsheet data has invalid quoted cells. Fix the quotes or remove the tab separators and try again."
 msgstr "У цих даних з електронної таблиці є клітинки з неправильними лапками. Виправте лапки або приберіть символи табуляції та спробуйте ще раз."
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3443
+#: packages/admin/src/components/PortableTextEditor.tsx:3475
 msgid "This table cannot be edited safely"
 msgstr "Цю таблицю неможливо безпечно редагувати"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3489
+#: packages/admin/src/components/PortableTextEditor.tsx:3521
 msgid "This table has unsupported cell formatting, merged cells, or column widths. Paste it as plain text or simplify the table and try again."
 msgstr "Ця таблиця містить непідтримуване форматування клітинок, об'єднані клітинки або ширину стовпців. Вставте її як звичайний текст або спростіть таблицю й спробуйте ще раз."
 
@@ -16485,9 +16499,9 @@ msgid "TSX"
 msgstr "TSX"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:162
-#: packages/admin/src/components/PortableTextEditor.tsx:4203
-#: packages/admin/src/components/PortableTextEditor.tsx:4205
-#: packages/admin/src/components/PortableTextEditor.tsx:4222
+#: packages/admin/src/components/PortableTextEditor.tsx:4235
+#: packages/admin/src/components/PortableTextEditor.tsx:4237
+#: packages/admin/src/components/PortableTextEditor.tsx:4254
 msgid "Turn into"
 msgstr "Перетворити на"
 
@@ -16558,7 +16572,7 @@ msgstr "Невідповідність типу ({0})"
 msgid "Type to filter"
 msgstr "Почніть вводити, щоб відфільтрувати"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3602
+#: packages/admin/src/components/PortableTextEditor.tsx:3634
 msgid "Type to search"
 msgstr "Почніть вводити для пошуку"
 
@@ -16580,13 +16594,13 @@ msgstr "Не вдалося підключитися до маркетплейс
 msgid "Unassigned"
 msgstr "Не призначено"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:3741
-#: packages/admin/src/components/PortableTextEditor.tsx:5349
+#: packages/admin/src/components/PortableTextEditor.tsx:3773
+#: packages/admin/src/components/PortableTextEditor.tsx:5381
 msgid "Underline"
 msgstr "Підкреслення"
 
 #: packages/admin/src/components/block-field-undo.tsx:219
-#: packages/admin/src/components/PortableTextEditor.tsx:5580
+#: packages/admin/src/components/PortableTextEditor.tsx:5612
 #: packages/admin/src/components/settings/SidebarsSettings.tsx:68
 msgid "Undo"
 msgstr "Скасувати"
@@ -16726,7 +16740,7 @@ msgid "Unsupported"
 msgstr "Не підтримується"
 
 #. placeholder {0}: (element as { type: string }).type
-#: packages/admin/src/components/BlockKitFieldWidget.tsx:131
+#: packages/admin/src/components/BlockKitFieldWidget.tsx:162
 msgid "Unsupported widget element type: {0}"
 msgstr "Непідтримуваний тип елемента віджета: {0}"
 
@@ -16920,7 +16934,7 @@ msgstr "Завантажуйте медіа, щоб тримати багато�
 msgid "Upload not finished"
 msgstr "Завантаження не завершено"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2569
+#: packages/admin/src/components/PortableTextEditor.tsx:2601
 msgid "Upload or choose a video"
 msgstr "Завантажити або обрати відео"
 
@@ -16979,8 +16993,8 @@ msgstr "Завантаження відео…"
 #: packages/admin/src/components/FieldEditor.tsx:1709
 #: packages/admin/src/components/MenuEditor.tsx:626
 #: packages/admin/src/components/MenuEditor.tsx:848
-#: packages/admin/src/components/PortableTextEditor.tsx:1444
-#: packages/admin/src/components/PortableTextEditor.tsx:2494
+#: packages/admin/src/components/PortableTextEditor.tsx:1455
+#: packages/admin/src/components/PortableTextEditor.tsx:2526
 msgid "URL"
 msgstr "URL"
 
@@ -17278,7 +17292,7 @@ msgstr "Версія: {when}"
 msgid "Version restored"
 msgstr "Версію відновлено"
 
-#: packages/admin/src/components/PortableTextEditor.tsx:2484
+#: packages/admin/src/components/PortableTextEditor.tsx:2516
 msgid "Vertical"
 msgstr "Вертикальне"
 
@@ -17286,7 +17300,7 @@ msgstr "Вертикальне"
 #: packages/admin/src/components/editor/BlockMenu.tsx:46
 #: packages/admin/src/components/MediaLibrary.tsx:963
 #: packages/admin/src/components/MediaPickerModal.tsx:411
-#: packages/admin/src/components/PortableTextEditor.tsx:2568
+#: packages/admin/src/components/PortableTextEditor.tsx:2600
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:485
 msgid "Video"
 msgstr "Відео"
