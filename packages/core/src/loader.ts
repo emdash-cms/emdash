@@ -1399,6 +1399,8 @@ export interface TaxonomyPivotQueryOptions {
 	 * taxonomies). Multiple groups within a set are OR'd (dedup via GROUP BY).
 	 */
 	groupSets: string[][];
+	/** Content-field predicates, applied before pagination to the joined row. */
+	fieldFilters?: Record<string, WhereValue>;
 	orderBy: OrderBySpec | undefined;
 	cursor: string | undefined;
 	locale: string | undefined;
@@ -1448,6 +1450,7 @@ export function buildTaxonomyPivotQuery(
 		collection,
 		tableName,
 		groupSets,
+		fieldFilters = {},
 		orderBy,
 		cursor,
 		locale,
@@ -1466,7 +1469,16 @@ export function buildTaxonomyPivotQuery(
 	const firstGroups = groupSets[0] ?? [];
 	const restGroups = groupSets.slice(1);
 	const multiGroup = firstGroups.length > 1;
-	const groupsAsJson = groupSets.reduce((sum, groups) => sum + groups.length, 0) > SQL_BATCH_SIZE;
+	const groupValues = groupSets.reduce((sum, groups) => sum + groups.length, 0);
+	const fieldArrayValues = Object.values(fieldFilters).reduce<number>(
+		(sum, value) => sum + (Array.isArray(value) ? value.length : 0),
+		0,
+	);
+	// Taxonomy IDs are text on every dialect; keep smaller numeric field arrays
+	// inline rather than comparing their columns with a JSON text subquery.
+	const groupsAsJson = groupValues + fieldArrayValues > SQL_BATCH_SIZE;
+	const fieldConds = buildFieldConditions(db, fieldFilters, "r");
+	const fieldR = fieldConds.length > 0 ? sql`AND ${sql.join(fieldConds, sql` AND `)}` : sql``;
 
 	// Multi-term AND: one residual pivot-PK EXISTS per additional taxonomy.
 	const residual =
@@ -1495,19 +1507,28 @@ export function buildTaxonomyPivotQuery(
 		: sql``;
 
 	const firstGroupCond = taxonomyValuesCondition(db, "ct.taxonomy_id", firstGroups, groupsAsJson);
-	// `CROSS JOIN` keeps the pivot as the outer table. A plain `JOIN` lets the
-	// planner walk the `(deleted_at, <sort> DESC, id DESC)` index on `ec_*`
-	// whatever the term's size, which reads most of the collection for a
-	// small term. Postgres rejects `CROSS JOIN … ON`, so it always gets the
-	// plain `JOIN`.
+	const idPinned =
+		!isPostgres(db) &&
+		(typeof fieldFilters.id === "string" ||
+			(Array.isArray(fieldFilters.id) && fieldFilters.id.length > 0));
+	// Without explicit IDs, `CROSS JOIN` keeps the pivot as the outer table.
+	// A plain `JOIN` lets the planner walk the
+	// `(deleted_at, <sort> DESC, id DESC)` index on `ec_*` whatever the term's
+	// size, which reads most of the collection for a small term. Postgres
+	// rejects `CROSS JOIN … ON`, so it always gets the plain `JOIN`.
 	//
-	// The temp-sort branch keeps the pin. Its `picked` collects every tagged
+	// The temp-sort branch keeps the `CROSS JOIN`. Its `picked` collects every tagged
 	// entry with no `LIMIT`, so starting from `ec_*` can never stop early, and
 	// D1 does start there when `ANALYZE` has underestimated
 	// `deleted_at IS NULL` (a trash with many distinct deletion times): it
 	// walks the collection's `(deleted_at, status)` index and probes the pivot
 	// once per published row.
 	const pivotContentJoin = isPostgres(db) || driveFromContent ? sql`JOIN` : sql`CROSS JOIN`;
+	// Explicit IDs bound the candidate set independently of term size and sort.
+	// Keep them outside the pivot loop, including when no LIMIT can stop it.
+	const from = idPinned
+		? sql`${sql.ref(tableName)} AS r CROSS JOIN content_taxonomies ct ON ct.entry_id = r.translation_group`
+		: sql`content_taxonomies ct ${pivotContentJoin} ${sql.ref(tableName)} AS r ON r.translation_group = ct.entry_id`;
 	const {
 		terms: termsSelect,
 		bylines: bylinesSelect,
@@ -1516,9 +1537,14 @@ export function buildTaxonomyPivotQuery(
 	const booleanFieldsSelect = foldedBooleanFieldsSelect(db, collection);
 
 	// Authoritative re-check on the joined `ec_*` row.
-	const deletedR = deletedIsNull ? sql`r.deleted_at IS NULL` : sql`r.deleted_at IS NOT NULL`;
-	const statusR = status !== undefined ? sql`AND ${buildStatusCondition(db, status, "r")}` : sql``;
-	const localeR = locale ? sql`AND ${localeMatches("r.locale", locale)}` : sql``;
+	// Keep skewed deleted/status/locale statistics from overriding the ID seek.
+	const pin = idPinned ? sql`+` : sql``;
+	const deletedR = deletedIsNull
+		? sql`${pin}r.deleted_at IS NULL`
+		: sql`${pin}r.deleted_at IS NOT NULL`;
+	const statusR =
+		status !== undefined ? sql`AND ${pin}${buildStatusCondition(db, status, "r")}` : sql``;
+	const localeR = locale ? sql`AND ${pin}${localeMatches("r.locale", locale)}` : sql``;
 
 	if (isIndexedSort) {
 		const sortRef = sql.ref(`r.${primary.field}`);
@@ -1546,13 +1572,13 @@ export function buildTaxonomyPivotQuery(
 		return sql<Record<string, unknown>>`
 			WITH picked AS (
 				SELECT r.id AS entry_id, ${sortval} AS sortval
-				FROM content_taxonomies ct
-				${pivotContentJoin} ${sql.ref(tableName)} AS r ON r.translation_group = ct.entry_id
+				FROM ${from}
 				WHERE ct.collection = ${collection}
 					AND ${firstGroupCond}
 					AND ${deletedR}
 					${statusR}
 					${localeR}
+					${fieldR}
 					${residual}
 					${bylineCt}
 					${cursorClause}
@@ -1575,13 +1601,13 @@ export function buildTaxonomyPivotQuery(
 	return sql<Record<string, unknown>>`
 		WITH picked AS (
 			SELECT DISTINCT r.id AS entry_id
-			FROM content_taxonomies ct
-			${pivotContentJoin} ${sql.ref(tableName)} AS r ON r.translation_group = ct.entry_id
+			FROM ${from}
 			WHERE ct.collection = ${collection}
 				AND ${firstGroupCond}
 				AND ${deletedR}
 				${statusR}
 				${localeR}
+				${fieldR}
 				${residual}
 				${bylineCt}
 		)
@@ -1840,8 +1866,8 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 				// Taxonomy filters AND together: each entry constrains the base
 				// row to match at least one of its slugs *within that taxonomy*.
 				// Term slugs are unique only within a taxonomy, so every filter
-				// keeps its own `name` and emits its own `EXISTS` clause rather
-				// than pooling slugs into one `IN`.
+				// resolves its own translation groups rather than pooling slugs
+				// across taxonomies.
 				const taxonomyFilters: { name: string; slugs: string[] }[] = [];
 				// A byline filter matches entries credited to any of the given
 				// byline translation groups via the `_emdash_content_bylines`
@@ -1901,7 +1927,7 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 					const name = key.toLowerCase();
 					callerColumns.add(name);
 					callerColumns.add(`${tableName}.${name}`);
-					if (taxonomyFilters.length > 0 && Object.keys(fieldFilters).length === 0) {
+					if (taxonomyFilters.length > 0) {
 						callerColumns.add(`r.${name}`);
 					}
 				}
@@ -1916,14 +1942,9 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 					return { entries: [], cacheHint: { tags: [type] } };
 				}
 
-				if (taxonomyFilters.length > 0 && Object.keys(fieldFilters).length === 0) {
-					// Pivot-drive fast path (#1834): seek the matching entries on the
-					// denormalized `content_taxonomies` pivot instead of scanning the
-					// whole collection and probing a taxonomy EXISTS per row. Only the
-					// taxonomy path is restructured — a taxonomy filter combined with a
-					// content-field filter falls through to the single-table shape
-					// below (field predicates live on `ec_*`, not the pivot). A byline
-					// filter rides along inside the pivot CTE (see the builder).
+				if (taxonomyFilters.length > 0) {
+					// Seek taxonomy assignments first; field and byline predicates apply
+					// to the joined content row before pagination.
 					const groupSets: string[][] = [];
 
 					// Walking `ec_*` fills a page quickly only for one large term group
@@ -1941,7 +1962,7 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 					// With two or more taxonomies, each resolution also counts its terms'
 					// pivot rows, so the smallest set can drive the pivot query.
 					const countCollection = taxonomyFilters.length > 1 ? type : undefined;
-					const sized: Array<{ groups: string[]; assignments: number }> = [];
+					const sized: Array<{ name: string; groups: string[]; assignments: number }> = [];
 					let driveFromContent = false;
 					for (const taxFilter of taxonomyFilters) {
 						const { groups, large, assignments } = await resolveTermGroups(
@@ -1957,12 +1978,15 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 						if (groups.length === 0) {
 							return { entries: [], cacheHint: { tags: [type] } };
 						}
-						sized.push({ groups, assignments });
+						sized.push({ name: taxFilter.name, groups, assignments });
 						driveFromContent = large && groups.length === 1;
 					}
 					// The pivot query walks the first set through `content_taxonomies` and checks the rest with a
-					// correlated EXISTS per candidate row, so the smallest set drives.
-					for (const { groups } of sized.toSorted((a, b) => a.assignments - b.assignments)) {
+					// correlated EXISTS per candidate row, so the smallest estimate drives.
+					// Capped counts can tie; taxonomy name keeps the plan independent of key order.
+					for (const { groups } of sized.toSorted(
+						(a, b) => a.assignments - b.assignments || a.name.localeCompare(b.name),
+					)) {
 						groupSets.push(groups);
 					}
 
@@ -1971,6 +1995,7 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 						collection: type,
 						tableName,
 						groupSets,
+						fieldFilters,
 						orderBy,
 						cursor,
 						locale,
@@ -1983,12 +2008,12 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 						driveFromContent,
 					}).execute(db);
 				} else {
-					// Taxonomy and byline filters are applied as correlated
+					// Byline filters are applied as correlated
 					// `EXISTS` semi-joins rather than `INNER JOIN ... DISTINCT`.
 					// A join fan-out would force `SELECT DISTINCT table.*`, and
 					// Postgres cannot apply DISTINCT to a row containing a `json`
 					// column (no equality operator), so the join approach throws
-					// there. EXISTS matches "credited/tagged at least once"
+					// there. EXISTS matches "credited at least once"
 					// without duplicating rows, needs no DISTINCT, and works on
 					// both SQLite and Postgres. The base query stays a single-
 					// table `SELECT *`, so all field/status/locale/cursor/order
@@ -2010,38 +2035,9 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 						: buildStatusCondition(db, status);
 					const localeFilter = locale ? sql`AND ${pin}${localeMatches("locale", locale)}` : sql``;
 					const cursorCond = cursorCondition ? sql`AND ${cursorCondition}` : sql``;
-					const taxonomySlugsAsJson =
-						taxonomyFilters.reduce((sum, taxFilter) => sum + taxFilter.slugs.length, 0) +
-							Object.values(fieldFilters).reduce<number>(
-								(sum, value) => sum + (Array.isArray(value) ? value.length : 0),
-								0,
-							) >
-						SQL_BATCH_SIZE;
 					const fieldConds = buildFieldConditions(db, fieldFilters);
 					const fieldCondsSQL =
 						fieldConds.length > 0 ? sql`${sql.join(fieldConds, sql` AND `)}` : null;
-
-					// One `EXISTS` per taxonomy, AND'd together: an entry must be
-					// tagged with a matching term in *every* requested taxonomy.
-					// Each clause pins its own `t.name`, so slugs never pool
-					// across taxonomies (they're only unique within one).
-					const taxonomyCond =
-						taxonomyFilters.length > 0
-							? sql`${sql.join(
-									taxonomyFilters.map(
-										(f) => sql`AND EXISTS (
-							SELECT 1 FROM content_taxonomies ct
-							INNER JOIN taxonomies t ON t.translation_group = ct.taxonomy_id
-							WHERE ct.collection = ${type}
-								AND ct.entry_id = ${sql.ref(tableName)}.translation_group
-								AND t.name = ${f.name}
-								AND ${taxonomyValuesCondition(db, "t.slug", f.slugs, taxonomySlugsAsJson)}
-							${locale ? sql`AND ${localeMatches("t.locale", locale)}` : sql``}
-						)`,
-									),
-									sql` `,
-								)}`
-							: sql``;
 
 					// `_emdash_content_bylines.byline_id` stores the byline's
 					// translation_group (migration 040), so a credit spans every
@@ -2082,7 +2078,6 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 						AND ${statusCondition}
 						${localeFilter}
 						${cursorCond}
-						${taxonomyCond}
 						${bylineCond}
 						${fieldCondsSQL ? sql`AND ${fieldCondsSQL}` : sql``}
 						${orderByClause}
