@@ -805,6 +805,7 @@ const COMPARE_FILES_LIMIT = 300;
 export type FollowUpDiff =
 	| { readonly diff: string; readonly reason?: undefined }
 	| { readonly diff?: undefined; readonly reason: "too_large"; readonly lines?: number }
+	| { readonly diff?: undefined; readonly reason: "no_patch" }
 	| { readonly diff?: undefined; readonly reason: "unavailable"; readonly error: string };
 
 interface ComparisonFile {
@@ -867,9 +868,14 @@ export async function fetchFollowUpDiff(
 	if (lines > maxLines) return { reason: "too_large", lines };
 	const diffs: string[] = [];
 	for (const file of changed) {
-		if (file.patch !== undefined) diffs.push(comparisonFileDiff(file, file.patch));
-		// GitHub leaves out the patch of a binary file, and of a text file too large to show.
-		else if ((file.additions ?? 0) + (file.deletions ?? 0) > 0) return { reason: "too_large" };
+		if (file.patch === undefined) {
+			// GitHub leaves out the patch of a text file too large to show, and of a binary file,
+			// a mode change, or a rename without edits, which the summary cannot tell apart.
+			return (file.additions ?? 0) + (file.deletions ?? 0) > 0
+				? { reason: "too_large" }
+				: { reason: "no_patch" };
+		}
+		diffs.push(comparisonFileDiff(file, file.patch));
 	}
 	return { diff: diffs.join("\n") };
 }

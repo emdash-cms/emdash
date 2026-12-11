@@ -438,6 +438,52 @@ describe("GitHub review checks", () => {
 			await expect(followUp()).resolves.toEqual({ reason: "too_large" });
 		});
 
+		it.each([
+			{
+				change: "a rename without edits",
+				file: { filename: "src/b.ts", previous_filename: "src/old.ts", status: "renamed" },
+			},
+			{ change: "a mode change", file: { filename: "src/b.ts", status: "changed" } },
+			{ change: "a binary file", file: { filename: "src/b.ts", status: "modified" } },
+			{ change: "an empty file", file: { filename: "src/b.ts", status: "added" } },
+		])("asks for a full review when a PR file has $change", async ({ file }) => {
+			stubCompare(
+				Response.json({
+					files: [
+						{
+							filename: "src/a.ts",
+							status: "modified",
+							additions: 1,
+							deletions: 0,
+							patch: "@@ -1,1 +1,2 @@\n a\n+b",
+						},
+						{ ...file, additions: 0, deletions: 0 },
+					],
+				}),
+			);
+
+			await expect(followUp()).resolves.toEqual({ reason: "no_patch" });
+		});
+
+		it("ignores a change without a text diff outside the PR's files", async () => {
+			stubCompare(
+				Response.json({
+					files: [
+						{
+							filename: "src/a.ts",
+							status: "modified",
+							additions: 1,
+							deletions: 0,
+							patch: "@@ -1,1 +1,2 @@\n a\n+b",
+						},
+						{ filename: "upstream/logo.png", status: "modified", additions: 0, deletions: 0 },
+					],
+				}),
+			);
+
+			await expect(followUp()).resolves.toHaveProperty("diff");
+		});
+
 		it("asks for a full review when the comparison fails", async () => {
 			stubCompare(new Response(null, { status: 503 }));
 
