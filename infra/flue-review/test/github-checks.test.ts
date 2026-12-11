@@ -5,6 +5,7 @@ import {
 	completeReviewCheck,
 	createReviewCheck,
 	fetchAcceptedDesign,
+	fetchFollowUpDiff,
 	fetchHeadChecks,
 	fetchLastReviewedHead,
 	fetchLinkedIssues,
@@ -292,6 +293,98 @@ describe("GitHub review checks", () => {
 			"https://api.github.com/repos/emdash-cms/emdash/compare/base-sha...head-sha",
 			expect.any(Object),
 		);
+	});
+
+	describe("fetchFollowUpDiff", () => {
+		const PR_FILES = new Set(["src/a.ts", "src/b.ts"]);
+
+		function stubCompare(files: unknown[]) {
+			const fetchMock = vi.fn<typeof fetch>(async (_input, init) => {
+				const accept = new Headers(init?.headers).get("accept");
+				return accept === "application/vnd.github.v3.diff"
+					? new Response("diff --git a/src/a.ts b/src/a.ts")
+					: Response.json({ status: "diverged", files });
+			});
+			vi.stubGlobal("fetch", fetchMock);
+			return fetchMock;
+		}
+
+		function unifiedDiffRequests(fetchMock: ReturnType<typeof stubCompare>) {
+			return fetchMock.mock.calls.filter(
+				([, init]) => new Headers(init?.headers).get("accept") === "application/vnd.github.v3.diff",
+			);
+		}
+
+		it("skips the unified diff when the PR's files changed by more than the limit", async () => {
+			const fetchMock = stubCompare([
+				{ filename: "src/a.ts", additions: 400, deletions: 300 },
+				{ filename: "src/b.ts", additions: 200, deletions: 101 },
+				{ filename: "upstream/other.ts", additions: 50_000, deletions: 0 },
+			]);
+
+			await expect(
+				fetchFollowUpDiff(
+					TOKEN,
+					"emdash-cms",
+					"emdash",
+					42,
+					"old-head",
+					"new-head",
+					PR_FILES,
+					1_000,
+				),
+			).resolves.toEqual({ lines: 1_001 });
+			expect(fetchMock).toHaveBeenCalledWith(
+				"https://api.github.com/repos/emdash-cms/emdash/compare/old-head...new-head",
+				expect.any(Object),
+			);
+			expect(unifiedDiffRequests(fetchMock)).toHaveLength(0);
+		});
+
+		it("skips the unified diff when a rebase brings in more files than the comparison lists", async () => {
+			const fetchMock = stubCompare(
+				Array.from({ length: 300 }, (_, i) => ({
+					filename: `upstream/file-${i}.ts`,
+					additions: 1,
+					deletions: 1,
+				})),
+			);
+
+			await expect(
+				fetchFollowUpDiff(
+					TOKEN,
+					"emdash-cms",
+					"emdash",
+					42,
+					"old-head",
+					"new-head",
+					PR_FILES,
+					1_000,
+				),
+			).resolves.toEqual({});
+			expect(unifiedDiffRequests(fetchMock)).toHaveLength(0);
+		});
+
+		it("fetches the unified diff when the change to the PR's files is small", async () => {
+			const fetchMock = stubCompare([
+				{ filename: "src/a.ts", additions: 3, deletions: 1 },
+				{ filename: "upstream/other.ts", additions: 50_000, deletions: 0 },
+			]);
+
+			await expect(
+				fetchFollowUpDiff(
+					TOKEN,
+					"emdash-cms",
+					"emdash",
+					42,
+					"old-head",
+					"new-head",
+					PR_FILES,
+					1_000,
+				),
+			).resolves.toEqual({ diff: "diff --git a/src/a.ts b/src/a.ts" });
+			expect(unifiedDiffRequests(fetchMock)).toHaveLength(1);
+		});
 	});
 
 	it("fetches the current base and head revision together", async () => {

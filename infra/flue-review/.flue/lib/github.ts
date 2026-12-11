@@ -800,6 +800,50 @@ export async function fetchUnifiedDiff(
 	return res.text();
 }
 
+const COMPARE_FILES_LIMIT = 300;
+
+export type FollowUpDiff =
+	| { readonly diff: string }
+	| { readonly diff?: undefined; readonly lines?: number };
+
+/**
+ * The unified diff between two PR heads, unless the change to `prFiles`
+ * exceeds `maxLines` or the comparison lists too many files to count. The size
+ * comes from the compare summary first, because after a rebase the full diff
+ * carries every upstream change and can take minutes to download.
+ */
+export async function fetchFollowUpDiff(
+	token: GitHubToken | undefined,
+	owner: string,
+	repo: string,
+	prNumber: number,
+	fromHeadSha: string,
+	toHeadSha: string,
+	prFiles: ReadonlySet<string>,
+	maxLines: number,
+): Promise<FollowUpDiff> {
+	const url = `${GITHUB_API}/repos/${owner}/${repo}/compare/${encodeURIComponent(fromHeadSha)}...${encodeURIComponent(toHeadSha)}`;
+	const res = token
+		? await coordinatedFetch(token, url, { headers: installationHeaders(token) })
+		: await githubFetch(url, { headers: GITHUB_HEADERS });
+	await requireGitHubResponse(res, "compare pull request heads");
+	const comparison = await res.json<{
+		files?: Array<{ filename?: string; additions?: number; deletions?: number }>;
+	}>();
+	const files = comparison.files ?? [];
+	if (files.length >= COMPARE_FILES_LIMIT) return {};
+	let lines = 0;
+	for (const file of files) {
+		if (file.filename && prFiles.has(file.filename)) {
+			lines += (file.additions ?? 0) + (file.deletions ?? 0);
+		}
+	}
+	if (lines > maxLines) return { lines };
+	return {
+		diff: await fetchUnifiedDiff(owner, repo, prNumber, token, fromHeadSha, toHeadSha),
+	};
+}
+
 export async function fetchPullRequestRevision(
 	token: GitHubToken,
 	owner: string,
@@ -879,8 +923,6 @@ export async function classifyPullRequestHeadMove(
 const REVIEWER_LOGIN = "emdashbot[bot]";
 
 export type RereviewMove = ReviewHeadMove | "base_merge_only";
-
-const COMPARE_FILES_LIMIT = 300;
 
 async function pullRequestPatches(
 	token: GitHubToken,
