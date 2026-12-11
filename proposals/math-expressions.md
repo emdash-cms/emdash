@@ -115,28 +115,28 @@ The following example stores “The result is”, an inline equation, and a full
 
 ```json
 [
-  {
-    "_type": "block",
-    "_key": "paragraph-1",
-    "style": "normal",
-    "children": [
-      { "_type": "span", "_key": "text-1", "text": "The result is " },
-      {
-        "_type": "mathInline",
-        "_key": "equation-1",
-        "latex": "x^n",
-        "mathml": "<math>…</math>"
-      },
-      { "_type": "span", "_key": "text-2", "text": "." }
-    ],
-    "markDefs": []
-  },
-  {
-    "_type": "mathBlock",
-    "_key": "equation-2",
-    "latex": "\\int_0^1 x^2\\,dx = \\frac{1}{3}",
-    "mathml": "<math display=\"block\">…</math>"
-  }
+	{
+		"_type": "block",
+		"_key": "paragraph-1",
+		"style": "normal",
+		"children": [
+			{ "_type": "span", "_key": "text-1", "text": "The result is " },
+			{
+				"_type": "mathInline",
+				"_key": "equation-1",
+				"latex": "x^n",
+				"mathml": "<math>…</math>"
+			},
+			{ "_type": "span", "_key": "text-2", "text": "." }
+		],
+		"markDefs": []
+	},
+	{
+		"_type": "mathBlock",
+		"_key": "equation-2",
+		"latex": "\\int_0^1 x^2\\,dx = \\frac{1}{3}",
+		"mathml": "<math display=\"block\">…</math>"
+	}
 ]
 ```
 
@@ -242,7 +242,7 @@ The table describes the proposed interaction with each existing editor feature. 
 | Block selection, duplicate, move, delete and drag/drop               | Admin has dedicated block commands/menu; both use ProseMirror selection and editing [E4].                                                            | Authors can deliberately delete or replace equations and undo that action. Display equations may move only to supported top-level positions.                                                                                                                                                                                                                                                                                       |
 | Copy, cut and paste                                                  | Both; admin has additional table/pasted-block handling [E1, E5].                                                                                     | Copying an equation as structured editor content preserves its source; pasted copies get fresh keys. External formatting must not introduce marks onto math. A **Copy source** action copies the stored LaTeX text, never text extracted from the rendered equation. When a selection is copied to another application, each equation becomes `\(source\)` or `\[source\]` in the plain-text clipboard rather than being left out. |
 | Undo/redo and formatting shortcuts                                   | Both; admin overrides block/alignment shortcuts [E1, E4].                                                                                            | Commands invoked by keyboard obey the same rules as menus. Delimiter conversion and Apply are each one undoable change; Cancel makes none. Formatting shortcuts while the source field has focus must not format the outer document.                                                                                                                                                                                               |
-| Word/character counts and reading-time display                       | Admin [E1].                                                                                                                                          | Count prose without counting stored MathML or TeX commands as ordinary prose. Equations add zero words or characters to prose counts and do not increase estimated reading time. Do not derive these counts from equation previews.                                                                                                                                                                               |
+| Word/character counts and reading-time display                       | Admin [E1].                                                                                                                                          | Count prose without counting stored MathML or TeX commands as ordinary prose. Equations add zero words or characters to prose counts and do not increase estimated reading time. Do not derive these counts from equation previews.                                                                                                                                                                                                |
 | Focus/distraction-free presentation and contextual controls          | Admin supports document and field editing layouts; both editors show controls next to selected content [E1, E2].                                     | Equation controls must remain keyboard reachable, restore focus correctly, and work without the main toolbar. Changing the editor layout must not change equation source.                                                                                                                                                                                                                                                          |
 | Save/autosave, saving when focus leaves the visual editor, revisions | Both have existing save behavior; the visual editor avoids saving on some focus changes within its controls [E1, E7].                                | Moving focus from the document to an equation control must not save unfinished source or lose an edit. A completed delimiter conversion or **Apply** updates the local document; the existing save mechanism must still confirm that the server stored it. Revisions retain source and keys.                                                                                                                                       |
 | Co-editing                                                           | Admin; off by default.                                                                                                                               | Each equation syncs as one object whose source is a single value. If two people apply changes to the same equation at the same time, both see the same result, but only one change is kept. If one person deletes an equation while another edits it, the deletion is kept.                                                                                                                                                        |
@@ -390,13 +390,13 @@ Enforce these limits in every write path and in editor previews.
 
 Failures should preserve the source and explain the action available to the author or site maintainer:
 
-| Failure                                                                                                                | Required behavior                                                                                                                                |
-| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Failure                                                                                                                | Required behavior                                                                                                                                   |
+| ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Malformed or unsupported source, no stored MathML, or an unaccepted generator                                          | Store the source without MathML. Display escaped source for that equation and continue rendering the page. Let the author reopen it for correction. |
-| Preview code or styles cannot load                                                                                     | Keep the source input and existing equation; offer retry or cancel.                                                                              |
-| Conversion fails or exceeds limits during a save                                                                       | Save the rest of the content and store the equation without MathML. Report which equation failed to the author or API caller.                    |
-| Content save fails                                                                                                     | Retain the local edit and follow existing permission, conflict, and retry handling. Do not mark it as saved.                                     |
-| A save is rejected because its client cannot preserve equations (only if a server-side compatibility check is adopted) | Keep server content unchanged. Retrying must not bypass the compatibility check.                                                                 |
+| Preview code or styles cannot load                                                                                     | Keep the source input and existing equation; offer retry or cancel.                                                                                 |
+| Conversion fails or exceeds limits during a save                                                                       | Save the rest of the content and store the equation without MathML. Report which equation failed to the author or API caller.                       |
+| Content save fails                                                                                                     | Retain the local edit and follow existing permission, conflict, and retry handling. Do not mark it as saved.                                        |
+| A save is rejected because its client cannot preserve equations (only if a server-side compatibility check is adopted) | Keep server content unchanged. Retrying must not bypass the compatibility check.                                                                    |
 
 Do not repeatedly retry malformed source: the same input will fail again. Asset loading may be retried explicitly. Error messages shown to public readers must not expose exception details or private content beyond the equation source already intended for that page.
 
@@ -474,23 +474,23 @@ Proposed names and signatures. Export paths are left to implementation.
 
 ```ts
 export interface PortableTextMathInline {
-  _type: "mathInline";
-  _key: string;
-  latex: string;
-  /** Generated by the server from `latex` on save; absent when conversion failed. */
-  mathml?: string;
-  /** Temml version and settings that produced `mathml`. */
-  mathmlGenerator?: string;
-  [field: string]: unknown;
+	_type: "mathInline";
+	_key: string;
+	latex: string;
+	/** Generated by the server from `latex` on save; absent when conversion failed. */
+	mathml?: string;
+	/** Temml version and settings that produced `mathml`. */
+	mathmlGenerator?: string;
+	[field: string]: unknown;
 }
 
 export interface PortableTextMathBlock {
-  _type: "mathBlock";
-  _key: string;
-  latex: string;
-  mathml?: string;
-  mathmlGenerator?: string;
-  [field: string]: unknown;
+	_type: "mathBlock";
+	_key: string;
+	latex: string;
+	mathml?: string;
+	mathmlGenerator?: string;
+	[field: string]: unknown;
 }
 ```
 
@@ -500,9 +500,9 @@ export interface PortableTextMathBlock {
 
 ```ts
 export type PortableTextInlineChild =
-  | PortableTextSpan
-  | PortableTextMathInline
-  | { _type: string; _key: string; [key: string]: unknown };
+	| PortableTextSpan
+	| PortableTextMathInline
+	| { _type: string; _key: string; [key: string]: unknown };
 
 export function isPortableTextSpan(child: unknown): child is PortableTextSpan;
 ```
@@ -515,7 +515,7 @@ Returns an equation's stored MathML, passed through the MathML allowlist sanitiz
 export type StoredMathResult = { ok: true; mathml: string } | { ok: false; escapedSource: string };
 
 export function renderStoredMath(
-  equation: PortableTextMathInline | PortableTextMathBlock,
+	equation: PortableTextMathInline | PortableTextMathBlock,
 ): StoredMathResult;
 ```
 
