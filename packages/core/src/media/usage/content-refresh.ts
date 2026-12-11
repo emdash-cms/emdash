@@ -10,8 +10,10 @@ import type { Database } from "../../database/types.js";
 import { validateIdentifier } from "../../database/validate.js";
 import { isI18nEnabled } from "../../i18n/config.js";
 import {
+	buildContentMediaUsageFieldDiscovery,
 	loadContentMediaUsageFields,
 	type ContentMediaUsageFieldDiscovery,
+	type ContentMediaUsageFieldRow,
 } from "./content-fields.js";
 import { withContentUsageCollectionLock, withContentUsageLock } from "./content-lock.js";
 import {
@@ -275,6 +277,8 @@ export interface ContentMediaUsageWorkBatchOptions {
 	shouldContinue?: () => boolean;
 	/** The caller already holds the collection lock for every item's collection. */
 	collectionLocked?: boolean;
+	/** Preloaded raw field rows keyed by `${collectionId}\u0000${collectionSlug}`. */
+	preloadedFieldRows?: ReadonlyMap<string, readonly ContentMediaUsageFieldRow[]>;
 }
 
 export async function refreshContentMediaUsageForWorkBatch(
@@ -304,11 +308,11 @@ export async function refreshContentMediaUsageForWorkBatch(
 		if (!first.collectionId)
 			throw new Error("Durable media usage work requires a collection identity");
 		const refreshCollection = async () => {
-			const fieldDiscovery = await loadContentMediaUsageFields(
-				db,
-				first.collectionSlug,
-				first.collectionId,
-			);
+			const identityKey = `${first.collectionId}\u0000${first.collectionSlug}`;
+			const preloadedRows = options.preloadedFieldRows?.get(identityKey);
+			const fieldDiscovery = preloadedRows
+				? await buildContentMediaUsageFieldDiscovery(db, preloadedRows)
+				: await loadContentMediaUsageFields(db, first.collectionSlug, first.collectionId);
 			const sourceKeys = collectionItems.flatMap((item) =>
 				contentSourceKeys(item.collectionSlug, item.contentId, item.collectionId),
 			);

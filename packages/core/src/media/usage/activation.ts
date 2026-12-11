@@ -3,6 +3,7 @@ import { ulid } from "ulidx";
 
 import { isPostgres, tableExists } from "../../database/dialect-helpers.js";
 import type { Database, MediaUsageActivationTable } from "../../database/types.js";
+import { clearRequestCacheEntry, setRequestCacheEntry } from "../../request-cache.js";
 import {
 	installMediaUsageCaptureTriggers,
 	verifyMediaUsageCaptureTriggers,
@@ -11,6 +12,15 @@ import {
 const ACTIVATION_KEY = "incremental_capture";
 const ACTIVATION_ERROR_CODE = "MEDIA_USAGE_ACTIVATION_FAILED";
 export const MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION = 1;
+export const MEDIA_USAGE_INCREMENTAL_CAPTURE_CACHE_KEY = "mediaUsage:incrementalCaptureActive";
+
+export function seedIncrementalCaptureActive(active: boolean): void {
+	setRequestCacheEntry(MEDIA_USAGE_INCREMENTAL_CAPTURE_CACHE_KEY, active);
+}
+
+export function invalidateIncrementalCaptureActive(): void {
+	clearRequestCacheEntry(MEDIA_USAGE_INCREMENTAL_CAPTURE_CACHE_KEY);
+}
 
 export class MediaUsageActivationVersionMismatchError extends Error {}
 
@@ -473,7 +483,9 @@ async function claimActivation(
 				]),
 			);
 	}
-	return (await claim.returningAll().executeTakeFirst()) ?? null;
+	const claimed = await claim.returningAll().executeTakeFirst();
+	if (claimed) invalidateIncrementalCaptureActive();
+	return claimed ?? null;
 }
 
 async function activationClaimLoss(
@@ -707,7 +719,9 @@ async function finalizeActivation(
 			)`,
 		)
 		.executeTakeFirst();
-	return Number(result.numUpdatedRows ?? 0) > 0;
+	const updated = Number(result.numUpdatedRows ?? 0) > 0;
+	if (updated) invalidateIncrementalCaptureActive();
+	return updated;
 }
 
 async function recordActivationFailure(db: Kysely<Database>, leaseToken: string): Promise<void> {
@@ -724,6 +738,7 @@ async function recordActivationFailure(db: Kysely<Database>, leaseToken: string)
 		.where("runtime_generation", "=", MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION)
 		.where("lease_token", "=", leaseToken)
 		.execute();
+	invalidateIncrementalCaptureActive();
 }
 
 function activeActivationLease(db: Kysely<Database>, leaseToken: string): RawBuilder<boolean> {

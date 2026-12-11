@@ -32,6 +32,22 @@ export function localMediaFileUrl(key: string): string {
 }
 
 /**
+ * Whether `url` is an absolute `http(s)` URL pointing at the internal media
+ * file route, which requires a trusted `siteOrigin` to resolve to a storage key.
+ */
+export function isAbsoluteLocalMediaFileUrlCandidate(url: string): boolean {
+	if (url.startsWith(INTERNAL_MEDIA_PREFIX) || !ABSOLUTE_HTTP_URL.test(url)) return false;
+	try {
+		const parsed = new URL(url);
+		return (
+			!parsed.username && !parsed.password && parsed.pathname.startsWith(INTERNAL_MEDIA_PREFIX)
+		);
+	} catch {
+		return false;
+	}
+}
+
+/**
  * The storage key named by an internal file route URL, the inverse of
  * {@link localMediaFileUrl}. Absolute URLs require a matching trusted site
  * origin. Returns `null` for other URLs.
