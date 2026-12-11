@@ -22,6 +22,7 @@ import {
 	removePullRequestLabel,
 	updateReviewCheck,
 } from "../.flue/lib/github.js";
+import { followUpScope } from "../.flue/lib/review-scope.js";
 
 const TOKEN = "installation-token";
 
@@ -296,94 +297,160 @@ describe("GitHub review checks", () => {
 	});
 
 	describe("fetchFollowUpDiff", () => {
+		const PR_DIFF = [
+			"diff --git a/src/a.ts b/src/a.ts",
+			"--- a/src/a.ts",
+			"+++ b/src/a.ts",
+			"@@ -1,1 +1,2 @@",
+			" one",
+			"+two",
+			"diff --git a/src/b.ts b/src/b.ts",
+			"--- /dev/null",
+			"+++ b/src/b.ts",
+			"@@ -0,0 +1,1 @@",
+			"+export const b = 1;",
+		].join("\n");
 		const PR_FILES = new Set(["src/a.ts", "src/b.ts"]);
+		const UPSTREAM = { filename: "upstream/other.ts", additions: 50_000, deletions: 0 };
 
-		function stubCompare(files: unknown[]) {
-			const fetchMock = vi.fn<typeof fetch>(async (_input, init) => {
-				const accept = new Headers(init?.headers).get("accept");
-				return accept === "application/vnd.github.v3.diff"
-					? new Response("diff --git a/src/a.ts b/src/a.ts")
-					: Response.json({ status: "diverged", files });
-			});
+		function stubCompare(response: Response | (() => Response)) {
+			const fetchMock = vi.fn<typeof fetch>(async () =>
+				typeof response === "function" ? response() : response.clone(),
+			);
 			vi.stubGlobal("fetch", fetchMock);
 			return fetchMock;
 		}
 
-		function unifiedDiffRequests(fetchMock: ReturnType<typeof stubCompare>) {
-			return fetchMock.mock.calls.filter(
-				([, init]) => new Headers(init?.headers).get("accept") === "application/vnd.github.v3.diff",
+		const followUp = (maxLines = 1_000) =>
+			fetchFollowUpDiff(TOKEN, "emdash-cms", "emdash", "old-head", "new-head", PR_FILES, maxLines);
+
+		it("builds the follow-up diff from the PR's files alone, without downloading the full diff", async () => {
+			const fetchMock = stubCompare(
+				Response.json({
+					files: [
+						UPSTREAM,
+						{
+							filename: "src/a.ts",
+							status: "modified",
+							additions: 1,
+							deletions: 1,
+							patch: "@@ -1,2 +1,2 @@\n one\n-two\n+2",
+						},
+						{
+							filename: "src/b.ts",
+							previous_filename: "src/old-b.ts",
+							status: "renamed",
+							additions: 1,
+							deletions: 0,
+							patch: "@@ -1,1 +1,2 @@\n export const b = 1;\n+export const c = 2;",
+						},
+					],
+				}),
 			);
-		}
 
-		it("skips the unified diff when the PR's files changed by more than the limit", async () => {
-			const fetchMock = stubCompare([
-				{ filename: "src/a.ts", additions: 400, deletions: 300 },
-				{ filename: "src/b.ts", additions: 200, deletions: 101 },
-				{ filename: "upstream/other.ts", additions: 50_000, deletions: 0 },
-			]);
+			const result = await followUp();
 
-			await expect(
-				fetchFollowUpDiff(
-					TOKEN,
-					"emdash-cms",
-					"emdash",
-					42,
-					"old-head",
-					"new-head",
-					PR_FILES,
-					1_000,
-				),
-			).resolves.toEqual({ lines: 1_001 });
+			expect(fetchMock).toHaveBeenCalledOnce();
 			expect(fetchMock).toHaveBeenCalledWith(
 				"https://api.github.com/repos/emdash-cms/emdash/compare/old-head...new-head",
-				expect.any(Object),
+				expect.objectContaining({
+					headers: expect.objectContaining({ accept: "application/vnd.github+json" }),
+				}),
 			);
-			expect(unifiedDiffRequests(fetchMock)).toHaveLength(0);
+			expect(result.diff).toBeDefined();
+			const scope = followUpScope(PR_DIFF, result.diff ?? "", 1_000);
+			expect(
+				scope.scoped &&
+					Object.fromEntries(Array.from(scope.changed, ([path, lines]) => [path, [...lines]])),
+			).toEqual({
+				"src/a.ts": [2],
+				"src/b.ts": [2],
+			});
+			expect(result.diff).not.toContain("upstream/other.ts");
 		});
 
-		it("skips the unified diff when a rebase brings in more files than the comparison lists", async () => {
-			const fetchMock = stubCompare(
-				Array.from({ length: 300 }, (_, i) => ({
-					filename: `upstream/file-${i}.ts`,
-					additions: 1,
-					deletions: 1,
-				})),
+		it("keeps a follow-up scoped when the comparison is truncated but lists every PR file", async () => {
+			stubCompare(
+				Response.json({
+					files: [
+						{
+							filename: "src/a.ts",
+							status: "modified",
+							additions: 1,
+							deletions: 0,
+							patch: "@@ -1,1 +1,2 @@\n one\n+two",
+						},
+						{
+							filename: "src/b.ts",
+							status: "added",
+							additions: 1,
+							deletions: 0,
+							patch: "@@ -0,0 +1,1 @@\n+export const b = 1;",
+						},
+						...Array.from({ length: 298 }, (_, i) => ({
+							...UPSTREAM,
+							filename: `upstream/${i}.ts`,
+						})),
+					],
+				}),
 			);
 
-			await expect(
-				fetchFollowUpDiff(
-					TOKEN,
-					"emdash-cms",
-					"emdash",
-					42,
-					"old-head",
-					"new-head",
-					PR_FILES,
-					1_000,
-				),
-			).resolves.toEqual({});
-			expect(unifiedDiffRequests(fetchMock)).toHaveLength(0);
+			const result = await followUp();
+
+			expect(result.diff).toContain("diff --git a/src/a.ts b/src/a.ts");
+			expect(result.diff).toContain("--- /dev/null\n+++ b/src/b.ts");
 		});
 
-		it("fetches the unified diff when the change to the PR's files is small", async () => {
-			const fetchMock = stubCompare([
-				{ filename: "src/a.ts", additions: 3, deletions: 1 },
-				{ filename: "upstream/other.ts", additions: 50_000, deletions: 0 },
-			]);
+		it("asks for a full review when the PR's files changed by more than the limit", async () => {
+			stubCompare(
+				Response.json({
+					files: [
+						{ filename: "src/a.ts", additions: 400, deletions: 300, patch: "@@ -1 +1 @@" },
+						{ filename: "src/b.ts", additions: 200, deletions: 101, patch: "@@ -1 +1 @@" },
+						UPSTREAM,
+					],
+				}),
+			);
 
-			await expect(
-				fetchFollowUpDiff(
-					TOKEN,
-					"emdash-cms",
-					"emdash",
-					42,
-					"old-head",
-					"new-head",
-					PR_FILES,
-					1_000,
-				),
-			).resolves.toEqual({ diff: "diff --git a/src/a.ts b/src/a.ts" });
-			expect(unifiedDiffRequests(fetchMock)).toHaveLength(1);
+			await expect(followUp()).resolves.toEqual({ reason: "too_large", lines: 1_001 });
+		});
+
+		it("asks for a full review when a truncated comparison may leave out a PR file", async () => {
+			stubCompare(
+				Response.json({
+					files: Array.from({ length: 300 }, (_, i) => ({
+						...UPSTREAM,
+						filename: `upstream/${i}.ts`,
+					})),
+				}),
+			);
+
+			await expect(followUp()).resolves.toEqual({ reason: "too_large" });
+		});
+
+		it("asks for a full review when GitHub leaves out a changed PR file's patch", async () => {
+			stubCompare(
+				Response.json({
+					files: [{ filename: "src/a.ts", status: "modified", additions: 5, deletions: 0 }],
+				}),
+			);
+
+			await expect(followUp()).resolves.toEqual({ reason: "too_large" });
+		});
+
+		it("asks for a full review when the comparison fails", async () => {
+			stubCompare(new Response(null, { status: 503 }));
+
+			await expect(followUp()).resolves.toEqual({
+				reason: "unavailable",
+				error: "compare pull request heads failed: 503",
+			});
+		});
+
+		it("still reports GitHub rate limits", async () => {
+			stubCompare(new Response(null, { status: 429, headers: { "retry-after": "5" } }));
+
+			await expect(followUp()).rejects.toBeInstanceOf(GitHubRateLimitError);
 		});
 	});
 
