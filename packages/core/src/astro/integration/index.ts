@@ -423,6 +423,28 @@ export function buildMiddlewareEntries(
 	return entries;
 }
 
+const SERVER_ISLAND_COMPONENT = "_server-islands.astro";
+
+/** Astro 7.5 adds `serverIslands.routePrefix`, which is not on older `AstroConfig` types. */
+function serverIslandRoutePattern(
+	config: AstroConfig,
+	command: "dev" | "build" | "preview" | "sync" | undefined,
+): string | undefined {
+	if (command !== "dev" && !config.adapter) return undefined;
+	const serverIslands: unknown = Reflect.get(config, "serverIslands");
+	const prefix: unknown =
+		typeof serverIslands === "object" && serverIslands !== null
+			? Reflect.get(serverIslands, "routePrefix")
+			: undefined;
+	if (typeof prefix === "string" && prefix.length > 0) {
+		const trimmed = prefix.replace(EDGE_SLASHES, "");
+		if (trimmed.length > 0) {
+			return `/${trimmed}/[name]`;
+		}
+	}
+	return "/_server-islands/[name]";
+}
+
 /** Astro 6 configures route caching under `experimental.cache`, Astro 7 under `cache`. */
 function routeCacheProviderName(config: AstroConfig): string | undefined {
 	const experimental: unknown = Reflect.get(config, "experimental");
@@ -612,6 +634,9 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 
 	// Captured in astro:config:setup so the astro:server:setup hook can tell
 	// whether we're running `astro dev` (where the dev-bypass shortcut applies).
+	let routesResolved = false;
+	let configDone = false;
+	let hasBuildAdapter = false;
 	let astroCommand: "dev" | "build" | "preview" | "sync" | undefined;
 	let usesCloudflareAdapter = false;
 	let renamedSessionCookie = false;
@@ -630,6 +655,10 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 				command,
 			}) => {
 				astroCommand = command;
+				routesResolved = false;
+				configDone = false;
+				hasBuildAdapter = Boolean(astroConfig.adapter);
+				delete serializableConfig.serverIslandRoute;
 				usesCloudflareAdapter = astroConfig.adapter?.name === "@astrojs/cloudflare";
 				normalizeRegistryConfig(registry, {
 					allowLocalhost: command === "dev" || command === "sync",
@@ -822,6 +851,16 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 					serializableConfig.sessionCookieCarryOver = sessionCookie.carryOver;
 				}
 				serializableConfig.routeCacheProvider = routeCacheProviderName(finalConfig);
+				configDone = true;
+				hasBuildAdapter = Boolean(finalConfig.adapter);
+				if (!routesResolved) {
+					const fallbackIslandRoute = serverIslandRoutePattern(finalConfig, astroCommand);
+					if (fallbackIslandRoute) {
+						serializableConfig.serverIslandRoute = fallbackIslandRoute;
+					}
+				} else if (astroCommand === "build" && !hasBuildAdapter) {
+					delete serializableConfig.serverIslandRoute;
+				}
 				const warning = missingReactIntegrationWarning(finalConfig.integrations);
 				if (warning) logger.warn(warning);
 				const adapterWarning = adapterVersionMismatchWarning(finalConfig.root);
@@ -852,6 +891,35 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 					database: migrationMetadata.database,
 				});
 				await writeMigrationManifest(fileURLToPath(finalConfig.root), manifest);
+			},
+			"astro:routes:resolved": ({ routes }) => {
+				routesResolved = true;
+				if (configDone && astroCommand === "build" && !hasBuildAdapter) {
+					delete serializableConfig.serverIslandRoute;
+					return;
+				}
+				const islandRoute = routes.find(
+					(route) => route.origin === "internal" && route.entrypoint === SERVER_ISLAND_COMPONENT,
+				);
+				// In production builds, Astro's Router routes non-prerendered endpoints ahead
+				// of pages on the same pattern (prerendered dynamic endpoints fall back to the
+				// non-prerendered server island page at runtime). In dev, Astro breaks ties by
+				// entrypoint path, so a non-prerendered endpoint shadows _server-islands.astro
+				// only when its entrypoint sorts earlier.
+				const shadowedByEndpoint =
+					islandRoute !== undefined &&
+					routes.some(
+						(route) =>
+							route.type === "endpoint" &&
+							!route.isPrerendered &&
+							route.pattern === islandRoute.pattern &&
+							(astroCommand !== "dev" || route.entrypoint < islandRoute.entrypoint),
+					);
+				if (islandRoute && !shadowedByEndpoint) {
+					serializableConfig.serverIslandRoute = islandRoute.pattern;
+				} else {
+					delete serializableConfig.serverIslandRoute;
+				}
 			},
 			"astro:server:setup": ({ server, logger }) => {
 				if (astroCommand === "dev" && usesCloudflareAdapter) {
