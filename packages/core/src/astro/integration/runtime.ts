@@ -741,6 +741,16 @@ export interface EmDashConfig {
 	generator?: boolean;
 
 	/**
+	 * Record requests that end in a 404 response in the `_emdash_404_log`
+	 * table, which the **404 Errors** tab on the **Redirects** admin page
+	 * lists. Set to `false` to stop writing new rows. Rows already logged
+	 * stay, and redirect rules keep working.
+	 *
+	 * @default true
+	 */
+	notFoundLog?: boolean;
+
+	/**
 	 * Version of Astro the host project is building with. Populated by the
 	 * integration's `astro:config:setup` hook (not authored by the user) and
 	 * surfaced to the admin and the registry install gate so a plugin's

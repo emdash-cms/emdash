@@ -18,8 +18,8 @@ export type {
 
 // Storage adapters (for integration config)
 // Note: For R2 bindings, use `r2()` from `@emdash-cms/cloudflare`
-export { local, s3 } from "./storage/index.js";
-export type { StorageDescriptor, LocalStorageConfig, S3StorageConfig } from "./storage/index.js";
+export { local, s3 } from "./storage/adapters.js";
+export type { StorageDescriptor, LocalStorageConfig, S3StorageConfig } from "./storage/types.js";
 
 // Object cache adapters (for integration config)
 // Note: For Cloudflare KV, use `kvCache()` from `@emdash-cms/cloudflare`

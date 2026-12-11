@@ -8,6 +8,7 @@ on:
 permissions:
   actions: read
   contents: read
+  issues: read
   pull-requests: write
 
 jobs:
@@ -149,6 +150,25 @@ jobs:
               }
             }
 
+            // A pull request that closes an initiative's tracking issue would close the
+            // whole initiative when the first of its pull requests merges.
+            const closingPattern = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s*:?\s+(?:https:\/\/github\.com\/emdash-cms\/emdash\/issues\/|emdash-cms\/emdash#|#)(\d+)\b/gi;
+            const closedNumbers = new Set(Array.from(body.matchAll(closingPattern), match => Number(match[1])));
+            for (const number of closedNumbers) {
+              try {
+                const { data: issue } = await github.rest.issues.get({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: number,
+                });
+                if (issue.type?.name === 'Initiative') {
+                  errors.push(`#${number} is a roadmap initiative. Refer to it with \`Part of #${number}\` instead of a closing keyword, and close a task sub-issue instead. See [ROADMAP.md](https://github.com/emdash-cms/emdash/blob/main/ROADMAP.md#from-idea-to-shipped).`);
+                }
+              } catch (error) {
+                if (error.status !== 404) throw error;
+              }
+            }
+
             const marker = '<!-- pr-compliance-check -->';
             const { data: comments } = await github.rest.issues.listComments({
               owner: context.repo.owner,
@@ -249,6 +269,26 @@ jobs:
                 if (matcher(file.filename)) {
                   labels.add(label);
                 }
+              }
+            }
+
+            // --- Theme labels from the roadmap initiatives the PR is part of ---
+            const partOfPattern = /\bpart of\s+(?:https:\/\/github\.com\/emdash-cms\/emdash\/issues\/|emdash-cms\/emdash#|#)(\d+)\b/gi;
+            const initiativeNumbers = new Set(Array.from(body.matchAll(partOfPattern), match => Number(match[1])));
+            for (const number of initiativeNumbers) {
+              try {
+                const { data: issue } = await github.rest.issues.get({
+                  owner: context.repo.owner,
+                  repo: context.repo.repo,
+                  issue_number: number,
+                });
+                if (issue.type?.name !== 'Initiative') continue;
+                for (const label of issue.labels) {
+                  const name = typeof label === 'string' ? label : label.name;
+                  if (name?.startsWith('theme/')) labels.add(name);
+                }
+              } catch (error) {
+                if (error.status !== 404) throw error;
               }
             }
 

@@ -1,8 +1,16 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { Kysely, SqliteDialect, sql } from "kysely";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import EmDashHead from "../../src/components/EmDashHead.astro";
+import { runMigrations } from "../../src/database/migrations/runner.js";
+import { ContentRepository } from "../../src/database/repositories/content.js";
+import type { Database } from "../../src/database/types.js";
+import { openNodeSqliteDatabase } from "../../src/db/node-sqlite-compat.js";
+import { setI18nConfig } from "../../src/i18n/config.js";
 import type { PageMetadataContribution, PublicPageContext } from "../../src/plugins/types.js";
+import { runWithContext } from "../../src/request-context.js";
+import { SchemaRegistry } from "../../src/schema/registry.js";
 import { getSiteSettings } from "../../src/settings/index.js";
 import type { SiteSettings } from "../../src/settings/types.js";
 
@@ -26,6 +34,15 @@ const page: PublicPageContext = {
 	siteUrl: "https://example.com",
 };
 
+const contentPage: PublicPageContext = {
+	...page,
+	url: "https://example.com/blog/post",
+	path: "/blog/post",
+	kind: "content",
+	pageType: "article",
+	content: { collection: "post", id: "post-en", slug: "post" },
+};
+
 function runtimeWithPluginMetadata(contributions: PageMetadataContribution[]) {
 	return {
 		collectPageMetadata: async () => contributions,
@@ -33,19 +50,82 @@ function runtimeWithPluginMetadata(contributions: PageMetadataContribution[]) {
 	};
 }
 
-async function render(settings: Partial<SiteSettings>, emdash?: unknown) {
+let db: Kysely<Database>;
+let executedSql: string[];
+
+async function render(
+	settings: Partial<SiteSettings>,
+	emdash?: unknown,
+	pageContext: PublicPageContext = page,
+) {
 	vi.mocked(getSiteSettings).mockResolvedValue(settings);
 	const container = await AstroContainer.create();
 	return container.renderToString(EmDashHead, {
-		props: { page },
+		props: { page: pageContext },
 		locals: emdash ? { emdash } : {},
 	});
 }
+
+async function renderContent(contributions: PageMetadataContribution[] = []) {
+	executedSql = [];
+	return runWithContext({ db, editMode: false }, () =>
+		render({ url: "https://example.com" }, runtimeWithPluginMetadata(contributions), contentPage),
+	);
+}
+
+const alternate = (hreflang: string, href: string, key?: string): PageMetadataContribution => ({
+	kind: "link",
+	rel: "alternate",
+	hreflang,
+	href,
+	...(key ? { key } : {}),
+});
+
+beforeEach(async () => {
+	executedSql = [];
+	const sqlite = openNodeSqliteDatabase(":memory:");
+	db = new Kysely<Database>({
+		dialect: new SqliteDialect({ database: sqlite }),
+		log(event) {
+			if (event.level === "query") executedSql.push(event.query.sql);
+		},
+	});
+	await runMigrations(db);
+	await new SchemaRegistry(db).createCollection({
+		slug: "post",
+		label: "Posts",
+		labelSingular: "Post",
+		urlPattern: "/blog/{slug}",
+	});
+	const repository = new ContentRepository(db);
+	const en = await repository.create({
+		type: "post",
+		slug: "post",
+		locale: "en",
+		status: "published",
+		data: {},
+	});
+	contentPage.content!.id = en.id;
+	await repository.create({
+		type: "post",
+		slug: "post-fr",
+		locale: "fr",
+		translationOf: en.id,
+		status: "published",
+		data: {},
+	});
+	executedSql = [];
+});
+
+afterEach(async () => {
+	await db.destroy();
+});
 
 describe("EmDashHead", () => {
 	afterEach(() => {
 		vi.mocked(getSiteSettings).mockReset();
 		for (const key of Object.keys(virtualConfig)) delete virtualConfig[key];
+		setI18nConfig(null);
 	});
 
 	it("renders JSON-LD as a structured data script", async () => {
@@ -104,5 +184,126 @@ describe("EmDashHead", () => {
 
 		expect(html).toContain('<meta name="generator" content="EmDash 1">');
 		expect(html).toContain('<meta name="generator" content="Some Plugin">');
+	});
+
+	it("does not query alternates when the plugin safely supplies every locale and x-default", async () => {
+		setI18nConfig({ defaultLocale: "en", locales: ["en", "fr"] });
+		const html = await renderContent([
+			alternate("en", "https://theme.test/en/post"),
+			alternate("fr", "https://theme.test/fr/post", "fr"),
+			alternate("x-default", "https://theme.test/post"),
+		]);
+
+		expect(html).toContain(
+			'<link rel="alternate" href="https://theme.test/en/post" hreflang="en">',
+		);
+		expect(html).toContain(
+			'<link rel="alternate" href="https://theme.test/fr/post" hreflang="fr">',
+		);
+		expect(html).toContain(
+			'<link rel="alternate" href="https://theme.test/post" hreflang="x-default">',
+		);
+		expect(executedSql).toEqual([]);
+	});
+
+	it("queries and renders core alternates when the plugin supplies none", async () => {
+		setI18nConfig({ defaultLocale: "en", locales: ["en", "fr"] });
+		const html = await renderContent();
+
+		expect(html).toContain(
+			'<link rel="alternate" href="https://example.com/blog/post" hreflang="en">',
+		);
+		expect(html).toContain(
+			'<link rel="alternate" href="https://example.com/blog/post-fr" hreflang="fr">',
+		);
+		expect(html).toContain(
+			'<link rel="alternate" href="https://example.com/blog/post" hreflang="x-default">',
+		);
+		expect(executedSql).toHaveLength(4);
+	});
+
+	it("keeps a plugin locale and fills missing locales from core", async () => {
+		setI18nConfig({ defaultLocale: "en", locales: ["en", "fr"] });
+		const html = await renderContent([alternate("en", "https://theme.test/custom")]);
+
+		expect(html).toContain('<link rel="alternate" href="https://theme.test/custom" hreflang="en">');
+		expect(html).toContain(
+			'<link rel="alternate" href="https://example.com/blog/post-fr" hreflang="fr">',
+		);
+		expect(html).toContain(
+			'<link rel="alternate" href="https://example.com/blog/post" hreflang="x-default">',
+		);
+		expect(executedSql).toHaveLength(4);
+	});
+
+	it("queries when x-default is missing", async () => {
+		setI18nConfig({ defaultLocale: "en", locales: ["en", "fr"] });
+		const html = await renderContent([
+			alternate("en", "https://theme.test/en/post"),
+			alternate("fr", "https://theme.test/fr/post"),
+		]);
+
+		expect(html).toContain(
+			'<link rel="alternate" href="https://example.com/blog/post" hreflang="x-default">',
+		);
+		expect(executedSql).toHaveLength(4);
+	});
+
+	it.each([
+		["unsafe href", alternate("fr", "javascript:alert(1)")],
+		["custom key", alternate("fr", "https://theme.test/fr/post", "custom-fr")],
+	])("does not let a plugin %s suppress a core locale", async (_name, contribution) => {
+		setI18nConfig({ defaultLocale: "en", locales: ["en", "fr"] });
+		const html = await renderContent([
+			alternate("en", "https://theme.test/en/post"),
+			contribution,
+			alternate("x-default", "https://theme.test/post"),
+		]);
+
+		expect(html).toContain(
+			'<link rel="alternate" href="https://example.com/blog/post-fr" hreflang="fr">',
+		);
+		expect(executedSql).toHaveLength(4);
+	});
+
+	it("fills a legacy locale alias unless the plugin overrides it too", async () => {
+		setI18nConfig({
+			defaultLocale: "en",
+			locales: ["en", "fr"],
+			localeAliases: { "fr-FR": "fr" },
+		});
+		await sql`UPDATE ec_post SET locale = ${"fr-FR"} WHERE slug = ${"post-fr"}`.execute(db);
+		const contributions = [
+			alternate("en", "https://theme.test/en/post"),
+			alternate("fr", "https://theme.test/fr/post"),
+			alternate("x-default", "https://theme.test/post"),
+		];
+		const html = await renderContent(contributions);
+		expect(html).toContain(
+			'<link rel="alternate" href="https://example.com/blog/post-fr" hreflang="fr-FR">',
+		);
+		expect(executedSql).toHaveLength(4);
+
+		const overridden = await renderContent([
+			...contributions,
+			alternate("fr-FR", "https://theme.test/fr-FR/post"),
+		]);
+		expect(overridden).toContain(
+			'<link rel="alternate" href="https://theme.test/fr-FR/post" hreflang="fr-FR">',
+		);
+		expect(executedSql).toHaveLength(0);
+	});
+
+	it("skips alternate queries when i18n is disabled or the page has no content", async () => {
+		setI18nConfig(null);
+		await renderContent();
+		expect(executedSql).toHaveLength(0);
+
+		setI18nConfig({ defaultLocale: "en", locales: ["en", "fr"] });
+		await renderContent([]);
+		expect(executedSql).toHaveLength(4);
+		executedSql = [];
+		await render({ url: "https://example.com" }, runtimeWithPluginMetadata([]));
+		expect(executedSql).toHaveLength(0);
 	});
 });

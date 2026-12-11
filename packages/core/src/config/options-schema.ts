@@ -78,6 +78,7 @@ const configShape = {
 		error: 'Expected "server", "client" or `false`',
 	}),
 	generator: z.boolean(),
+	notFoundLog: z.boolean(),
 	astroVersion: z.string(),
 	robotsTxtOverridden: z.boolean(),
 } satisfies { [K in keyof Required<EmDashConfig>]: z.ZodType };

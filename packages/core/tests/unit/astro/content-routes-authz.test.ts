@@ -19,11 +19,14 @@ import type { APIContext } from "astro";
 import { describe, it, expect, vi } from "vitest";
 
 import { GET as getItem } from "../../../src/astro/routes/api/content/[collection]/[id].js";
+import { DELETE as deleteItem } from "../../../src/astro/routes/api/content/[collection]/[id].js";
 import { GET as getCompare } from "../../../src/astro/routes/api/content/[collection]/[id]/compare.js";
 import { DELETE as deletePermanent } from "../../../src/astro/routes/api/content/[collection]/[id]/permanent.js";
 import { POST as postPreviewUrl } from "../../../src/astro/routes/api/content/[collection]/[id]/preview-url.js";
 import { GET as getParents } from "../../../src/astro/routes/api/content/[collection]/[id]/references/[relation]/parents.js";
+import { POST as restoreItem } from "../../../src/astro/routes/api/content/[collection]/[id]/restore.js";
 import { GET as getRevisions } from "../../../src/astro/routes/api/content/[collection]/[id]/revisions.js";
+import { DELETE as unscheduleItem } from "../../../src/astro/routes/api/content/[collection]/[id]/schedule.js";
 import { GET as getTranslations } from "../../../src/astro/routes/api/content/[collection]/[id]/translations.js";
 import { GET as getList } from "../../../src/astro/routes/api/content/[collection]/index.js";
 import { GET as getTrash } from "../../../src/astro/routes/api/content/[collection]/trash.js";
@@ -142,6 +145,20 @@ function buildEmdash(
 		success: true as const,
 		data: { deleted: true as const },
 	}));
+	const handleContentDelete = vi.fn(async () => ({
+		success: true as const,
+		data: { item: opts.getItem },
+	}));
+	const handleContentRestore = vi.fn(async () => ({
+		success: true as const,
+		data: { item: opts.getItem },
+	}));
+	const handleContentUnschedule = vi.fn(async () => ({
+		success: true as const,
+		data: { item: opts.getItem },
+	}));
+
+	const writeItem = opts.getItem ?? makeItem({ id: "p1", status: "draft" });
 
 	const handleContentGetForWrite = vi.fn(async (_collection: string, id: string) => ({
 		success: true as const,
@@ -159,6 +176,13 @@ function buildEmdash(
 		handleContentCompare,
 		handleContentPermanentDelete,
 		handleContentGetForWrite,
+		handleContentDelete,
+		handleContentRestore,
+		handleContentUnschedule,
+		handleContentGetIncludingTrashed: vi.fn(async () => ({
+			success: true as const,
+			data: { item: writeItem },
+		})),
 	};
 }
 
@@ -496,6 +520,51 @@ describe("GET /content/:collection/:id/translations", () => {
 });
 
 // ---------------------------------------------------------------------------
+// Content write routes propagate the authenticated actor to hook handlers.
+// ---------------------------------------------------------------------------
+
+describe("content write routes propagate the actor", () => {
+	function writeCtx(emdash: ReturnType<typeof buildEmdash>, path: string, method: string) {
+		const separator = path.includes("?") ? "&" : "?";
+		const url = `http://localhost/_emdash/api/content/post/p1${path}${separator}overrideLock=true`;
+		return ctx({
+			user: editor,
+			emdash,
+			params: { collection: "post", id: "p1" },
+			url,
+			request: new Request(url, { method }),
+		});
+	}
+
+	it("passes the actor to soft-delete", async () => {
+		const emdash = buildEmdash({ getItem: makeItem({ id: "p1", status: "draft" }) });
+		const res = await deleteItem(writeCtx(emdash, "", "DELETE"));
+		expect(res.status).toBe(200);
+		expect(emdash.handleContentDelete).toHaveBeenCalledWith("post", "p1", {
+			actor: { id: editor.id, role: editor.role, source: "api" },
+		});
+	});
+
+	it("passes the actor to restore", async () => {
+		const emdash = buildEmdash({ getItem: makeItem({ id: "p1", status: "trashed" }) });
+		const res = await restoreItem(writeCtx(emdash, "/restore", "POST"));
+		expect(res.status).toBe(200);
+		expect(emdash.handleContentRestore).toHaveBeenCalledWith("post", "p1", {
+			actor: { id: editor.id, role: editor.role, source: "api" },
+		});
+	});
+
+	it("passes the actor to unschedule", async () => {
+		const emdash = buildEmdash({ getItem: makeItem({ id: "p1", status: "scheduled" }) });
+		const res = await unscheduleItem(writeCtx(emdash, "/schedule", "DELETE"));
+		expect(res.status).toBe(200);
+		expect(emdash.handleContentUnschedule).toHaveBeenCalledWith("post", "p1", {
+			actor: { id: editor.id, role: editor.role, source: "api" },
+		});
+	});
+});
+
+// ---------------------------------------------------------------------------
 // DELETE /content/:collection/:id/permanent — must be ADMIN-only and gated on
 // the content domain. Permanent deletion is irreversible and bypasses the
 // trash safety net, so it sits at the same authorization tier as other
@@ -520,7 +589,11 @@ describe("DELETE /content/:collection/:id/permanent", () => {
 		const emdash = buildEmdash();
 		const res = await deletePermanent(permanentCtx(admin, emdash));
 		expect(res.status).toBe(200);
-		expect(emdash.handleContentPermanentDelete).toHaveBeenCalledWith("post", "p1");
+		expect(emdash.handleContentPermanentDelete).toHaveBeenCalledWith("post", "p1", {
+			id: admin.id,
+			role: admin.role,
+			source: "api",
+		});
 	});
 
 	it("resolves a slug in the requested locale and deletes the resolved entry", async () => {
@@ -539,7 +612,11 @@ describe("DELETE /content/:collection/:id/permanent", () => {
 		expect(emdash.handleContentGetForWrite).toHaveBeenCalledWith("post", "hello", "de", {
 			includeTrashed: true,
 		});
-		expect(emdash.handleContentPermanentDelete).toHaveBeenCalledWith("post", "resolved-id");
+		expect(emdash.handleContentPermanentDelete).toHaveBeenCalledWith("post", "resolved-id", {
+			id: admin.id,
+			role: admin.role,
+			source: "api",
+		});
 	});
 
 	it("denies EDITOR (handler must not be called)", async () => {

@@ -15,6 +15,11 @@ interface BuiltLocales {
 	loadMessages: (locale: string) => Promise<Record<string, unknown>>;
 }
 
+interface BuiltSsrLocales {
+	resolveLocale: (locale?: string | null) => string;
+	loadMessages: (locale: string) => Promise<Record<string, unknown>>;
+}
+
 const adminDistPath = resolveAdminDist();
 const manifest = readAdminLocaleManifest(adminDistPath);
 const catalogLocaleByPath = new Map(
@@ -24,8 +29,10 @@ const catalogLocaleByPath = new Map(
 let workDir: string;
 let bundledCatalogs: string[];
 let bundledDateLocales: string[];
+let ssrModuleIds: string[];
 let ssrBundledDateLocales: string[];
 let built: BuiltLocales;
+let builtSsr: BuiltSsrLocales;
 
 const DATE_LOCALE_PATH_RE = /react-day-picker[/\\]dist[/\\]esm[/\\]locale[/\\]([^/\\]+)\.js$/;
 
@@ -78,9 +85,15 @@ beforeAll(async () => {
 		.flatMap((id) => DATE_LOCALE_PATH_RE.exec(id)?.[1] ?? [])
 		.toSorted();
 
-	// SSR build without `admin.locales` must still omit dynamic react-day-picker locales.
 	const ssrEntry = join(workDir, "ssr-entry.js");
-	writeFileSync(ssrEntry, `export { resolveLocale } from "@emdash-cms/admin/locales/config";\n`);
+	writeFileSync(
+		ssrEntry,
+		[
+			`export { resolveLocale } from "@emdash-cms/admin/locales/config";`,
+			`export { loadMessages } from "@emdash-cms/admin/locales/server";`,
+			"",
+		].join("\n"),
+	);
 	const ssrViteConfig = createViteConfig(
 		{
 			serializableConfig: {},
@@ -112,13 +125,19 @@ beforeAll(async () => {
 	const ssrChunks = (Array.isArray(ssrOutput) ? ssrOutput : [ssrOutput]).flatMap((result) =>
 		"output" in result ? result.output : [],
 	);
-	ssrBundledDateLocales = ssrChunks
-		.flatMap((chunk) => (chunk.type === "chunk" ? Object.keys(chunk.modules) : []))
+	ssrModuleIds = ssrChunks.flatMap((chunk) =>
+		chunk.type === "chunk" ? Object.keys(chunk.modules) : [],
+	);
+	ssrBundledDateLocales = ssrModuleIds
 		.flatMap((id) => DATE_LOCALE_PATH_RE.exec(id)?.[1] ?? [])
 		.toSorted();
 
 	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- the entry re-exports these from the admin locales barrel.
 	built = (await import(pathToFileURL(join(workDir, "dist", "entry.js")).href)) as BuiltLocales;
+	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- the SSR entry re-exports these from the server-safe locale subpaths.
+	builtSsr = (await import(
+		pathToFileURL(join(workDir, "dist-ssr", "ssr-entry.js")).href
+	)) as BuiltSsrLocales;
 }, 60_000);
 
 afterAll(() => {
@@ -136,6 +155,19 @@ describe("admin.locales in a Vite build", () => {
 
 	it("omits admin date locales from SSR builds even when admin.locales is unset", () => {
 		expect(ssrBundledDateLocales).toEqual([]);
+	});
+
+	it("keeps client locale provider and React/Kumo UI modules out of SSR locale loading", async () => {
+		const clientModules = ssrModuleIds
+			.map((id) => id.replaceAll("\\", "/"))
+			.filter(
+				(id) =>
+					id.includes("LocaleDirectionProvider") ||
+					/\/node_modules\/(?:@cloudflare\/kumo|@lingui\/react|react-dom|react)\//.test(id),
+			);
+		expect(clientModules).toEqual([]);
+		const english = await builtSsr.loadMessages("en");
+		expect(await builtSsr.loadMessages("de")).not.toEqual(english);
 	});
 
 	it("offers only the listed locales", () => {

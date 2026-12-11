@@ -270,6 +270,6 @@ export function countingBudget(
 			},
 		};
 		const start = faults.executed;
-		return new TransferStepBudget({ metrics, queryCeiling });
+		return new TransferStepBudget({ metrics, queryCeiling, durationMs: Number.POSITIVE_INFINITY });
 	};
 }
