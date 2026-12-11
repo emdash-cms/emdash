@@ -41,6 +41,11 @@ export const prerender = false;
 
 const ORIGINAL_FALLBACK = "original";
 
+const STOCK_CLOUDFLARE_IMAGE_SERVICES = new Set([
+	"@astrojs/cloudflare/image-service-workerd",
+	"@astrojs/cloudflare/image-service-binding",
+]);
+
 const FORMAT_MIME: Record<ImageTransformFormat, ImageOutputOptions["format"]> = {
 	webp: "image/webp",
 	avif: "image/avif",
@@ -149,7 +154,7 @@ export const GET: APIRoute = async (ctx) => {
 
 	// Astro adds the adapter's assetQueryParams; the public `astro:assets` type omits it.
 	const config: typeof imageConfig & { assetQueryParams?: URLSearchParams } = imageConfig;
-	const stockService = config.service.entrypoint === "@astrojs/cloudflare/image-service-workerd";
+	const stockService = STOCK_CLOUDFLARE_IMAGE_SERVICES.has(config.service.entrypoint);
 	if (stockService) {
 		const canonical = canonicalTransformSearch(url, config.assetQueryParams);
 		if (canonical !== null) return canonicalTransformRedirect(url, canonical);

@@ -172,6 +172,19 @@ describe("Cloudflare image endpoint", () => {
 		},
 	);
 
+	it("caches eligible variants when Astro resolves the Cloudflare binding image service", async () => {
+		installImages();
+		imageConfig.service.entrypoint = "@astrojs/cloudflare/image-service-binding";
+
+		const { ctx } = context("w=120");
+		const response = await GET(ctx as never);
+
+		expect(response.status).toBe(200);
+		expect(ctx.cache.set).toHaveBeenCalledWith(
+			expect.objectContaining({ tags: ["emdash:media:photo.jpg"] }),
+		);
+	});
+
 	it("serves a variant without caching when the provider is memory", async () => {
 		installImages();
 		virtualConfig.routeCacheProvider = "memory";
@@ -220,20 +233,27 @@ describe("Cloudflare image endpoint", () => {
 		expect(ctx.cache.set).not.toHaveBeenCalled();
 	});
 
-	it("redirects a non-canonical query without reading storage or caching", async () => {
-		const { images } = installImages();
-		const { ctx, storage } = context("x=1&w=120");
+	it.each([
+		"@astrojs/cloudflare/image-service-workerd",
+		"@astrojs/cloudflare/image-service-binding",
+	])(
+		"redirects a non-canonical query without reading storage or caching (%s)",
+		async (entrypoint) => {
+			imageConfig.service.entrypoint = entrypoint;
+			const { images } = installImages();
+			const { ctx, storage } = context("x=1&w=120");
 
-		const response = await GET(ctx as never);
+			const response = await GET(ctx as never);
 
-		expect(response.status).toBe(301);
-		expect(response.headers.get("Location")).toBe(
-			"/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fphoto.jpg&w=120",
-		);
-		expect(storage.download).not.toHaveBeenCalled();
-		expect(images.input).not.toHaveBeenCalled();
-		expect(ctx.cache.set).not.toHaveBeenCalled();
-	});
+			expect(response.status).toBe(301);
+			expect(response.headers.get("Location")).toBe(
+				"/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fphoto.jpg&w=120",
+			);
+			expect(storage.download).not.toHaveBeenCalled();
+			expect(images.input).not.toHaveBeenCalled();
+			expect(ctx.cache.set).not.toHaveBeenCalled();
+		},
+	);
 
 	it("serves a URL that ends in the adapter's asset query params without redirecting", async () => {
 		installImages();
