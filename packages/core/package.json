@@ -62,6 +62,10 @@
       "types": "./dist/ui.d.mts",
       "default": "./src/ui.ts"
     },
+    "./ui/hooks": {
+      "types": "./dist/ui-hooks.d.mts",
+      "default": "./src/ui-hooks.ts"
+    },
     "./ui/comments": {
       "types": "./dist/ui-comments.d.mts",
       "default": "./src/ui-comments.ts"

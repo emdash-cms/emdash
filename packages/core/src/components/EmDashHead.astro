@@ -28,6 +28,7 @@ import type { PublicPageContext, PageMetadataContribution } from "../plugins/typ
 // @ts-ignore - virtual module
 import virtualConfig from "virtual:emdash/config";
 import {
+	hasCompleteHreflangOverrides,
 	registerJsonLdCspHashes,
 	resolvePageMetadata,
 	renderPageMetadata,
@@ -46,7 +47,7 @@ import { getSiteSettings } from "../settings/index.js";
 import { absolutizeMediaUrl } from "../page/absolute-url.js";
 import { getSiteOrigin } from "../api/site-origin.js";
 import { getHreflangAlternates } from "../seo/hreflang.js";
-import { isI18nEnabled } from "../i18n/config.js";
+import { getI18nConfig, isI18nEnabled } from "../i18n/config.js";
 
 interface Props {
 	page: PublicPageContext;
@@ -110,13 +111,17 @@ if (runtime) {
 		virtualConfig,
 	);
 
-	// hreflang alternates for translated content entries (#1690). Only
-	// queried when i18n is enabled and this page renders a content entry;
-	// non-i18n sites skip this entirely. Contributions sit with the base
-	// layer, so plugins can override individual hreflang entries (dedup
-	// key is the hreflang value).
+	// Partial overrides still need core alternates for the remaining locales.
+	// Include aliases because legacy content can store an Astro locale code
+	// instead of its canonical content locale.
+	const i18n = getI18nConfig();
+	const hreflangLocales = [...(i18n?.locales ?? []), ...Object.keys(i18n?.localeAliases ?? {})];
 	let hreflangContributions: PageMetadataContribution[] = [];
-	if (page.content && isI18nEnabled()) {
+	if (
+		page.content &&
+		isI18nEnabled() &&
+		!hasCompleteHreflangOverrides(pluginContributions, hreflangLocales)
+	) {
 		const alternates = await getHreflangAlternates(page.content.collection, page.content.id, {
 			siteUrl,
 			trailingSlash: virtualConfig?.trailingSlash,

@@ -15,6 +15,7 @@
 		"src/preview/**/*",
 		"src/ui.ts",
 		"src/ui-comments.ts",
+		"src/ui-hooks.ts",
 		"src/auth/providers/*-admin.tsx"
 	],
 	"exclude": [
