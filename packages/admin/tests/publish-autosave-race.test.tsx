@@ -918,6 +918,71 @@ describe("ContentEditPage publish and autosave ordering", () => {
 		await expect.element(changeSchedule).toBeVisible();
 	});
 
+	it("skips intermediate content refetch between save and publish", async () => {
+		const isEntryGet = (request: RecordedRequest) =>
+			request.method === "GET" &&
+			(request.url === "/_emdash/api/content/posts/post_1" ||
+				request.url.startsWith("/_emdash/api/content/posts/post_1?"));
+		server = createMockServer();
+		const screen = await renderEditPage();
+
+		await screen.getByRole("textbox", { name: "Title" }).fill("Published edit");
+		await publishNow(screen);
+
+		await vi.waitFor(() => {
+			expect(
+				server!.requests.filter(
+					(request) => request.method === "POST" && request.url.includes("/publish"),
+				),
+			).toHaveLength(1);
+		});
+		await vi.advanceTimersByTimeAsync(50);
+
+		expect(server.requests.filter(isEntryGet)).toHaveLength(1);
+		expect(server.requests.filter((request) => request.method === "PUT")).toHaveLength(1);
+	});
+
+	it("refreshes the saved draft when publish fails after saving unsaved edits", async () => {
+		const isEntryGet = (request: RecordedRequest) =>
+			request.method === "GET" &&
+			(request.url === "/_emdash/api/content/posts/post_1" ||
+				request.url.startsWith("/_emdash/api/content/posts/post_1?"));
+		server = createMockServer({
+			onPublish: () => errorResponse("PUBLISH_REJECTED", "Policy rejected", 422),
+		});
+		const screen = await renderEditPage();
+
+		await screen.getByRole("textbox", { name: "Title" }).fill("Saved before rejection");
+		await publishNow(screen);
+
+		await vi.waitFor(() => {
+			expect(server!.requests.filter(isEntryGet)).toHaveLength(2);
+		});
+	});
+
+	it("skips intermediate content refetch between save and schedule", async () => {
+		const isEntryGet = (request: RecordedRequest) =>
+			request.method === "GET" &&
+			(request.url === "/_emdash/api/content/posts/post_1" ||
+				request.url.startsWith("/_emdash/api/content/posts/post_1?"));
+		server = createMockServer();
+		const screen = await renderEditPage();
+
+		await screen.getByRole("textbox", { name: "Title" }).fill("Scheduled edit");
+		await screen.getByRole("button", { name: "Schedule" }).click();
+		await vi.advanceTimersByTimeAsync(150);
+		const dialog = screen.getByRole("dialog", { name: "Schedule changes" });
+		await fillScheduleFields(screen);
+		fireEvent.click(
+			dialog.getByRole("button", { name: "Schedule changes", exact: true }).element(),
+		);
+		await expect.element(screen.getByRole("button", { name: "Change schedule" })).toBeVisible();
+		await vi.advanceTimersByTimeAsync(50);
+
+		expect(server.requests.filter(isEntryGet)).toHaveLength(1);
+		expect(server.requests.filter((request) => request.method === "PUT")).toHaveLength(1);
+	});
+
 	it("does not create a draft revision for clean schedule changes", async () => {
 		server = createMockServer({ initialScheduledAt: "2030-01-01T09:00:00.000Z" });
 		const screen = await renderEditPage("Publish changes");
