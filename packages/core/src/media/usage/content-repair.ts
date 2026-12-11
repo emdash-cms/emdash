@@ -7,16 +7,13 @@ import {
 	mediaUsageRepairQueryBudgetAllows,
 	MediaUsageQueryLimitError,
 	MediaUsageRepository,
+	type MediaUsageExistingSourceProjection,
 	type MediaUsageSource,
 } from "../../database/repositories/media-usage.js";
 import type { Database } from "../../database/types.js";
 import { validateIdentifier } from "../../database/validate.js";
 import { chunks, SQL_BATCH_SIZE } from "../../utils/chunks.js";
-import {
-	loadContentMediaUsageFields,
-	MediaUsageFieldDiscoveryError,
-	type ContentMediaUsageFieldDiscovery,
-} from "./content-fields.js";
+import { loadContentMediaUsageFields, MediaUsageFieldDiscoveryError } from "./content-fields.js";
 import {
 	CONTENT_MEDIA_USAGE_ADAPTER_ID,
 	CONTENT_MEDIA_USAGE_COLLECTION_SCOPE,
@@ -25,9 +22,11 @@ import {
 import {
 	CONTENT_SOURCE_SCHEMA_VERSION,
 	type ContentMediaUsageSnapshot,
-	loadContentMediaUsageSnapshots,
+	type LoadContentMediaUsageSnapshotsResult,
+	loadContentMediaUsageSnapshotsBatch,
 } from "./content-snapshots.js";
 import { MediaUsageBlockResolutionError } from "./extractor.js";
+import { isMediaUsageProjectionFingerprint } from "./projection-fingerprint.js";
 import {
 	buildContentMediaUsageSourceKey,
 	MEDIA_USAGE_CONTENT_SOURCE_VARIANTS,
@@ -467,18 +466,39 @@ async function repairScannedContentSources(
 			buildContentSourceKeysForScan(scan, collectionId),
 		);
 
-		for (const contentId of scan.contentIds) {
+		// Load snapshots per batch so unchanged sources can be confirmed together and
+		// re-checking already-indexed entries stays cheap within the request's query budget.
+		for (const contentIdBatch of chunks(scan.contentIds, SQL_BATCH_SIZE)) {
 			assertMediaUsageRepairQueryBudget(db, 20);
-			await repairContentSource(
+			const snapshotsByContentId = await loadContentMediaUsageSnapshotsBatch(
 				db,
-				repo,
 				scan.collectionSlug,
-				contentId,
+				contentIdBatch,
 				fieldDiscovery,
-				observedSources,
-				counts,
-				collectionId,
+				collectionId ? { collectionId, identityVersion: 1 } : undefined,
 			);
+			const unchangedSourceKeys = await findUnchangedSourceKeys(
+				repo,
+				snapshotsByContentId.values(),
+				observedSources,
+			);
+			for (const contentId of contentIdBatch) {
+				assertMediaUsageRepairQueryBudget(db, 20);
+				await repairContentSource(
+					db,
+					repo,
+					scan.collectionSlug,
+					contentId,
+					snapshotsByContentId.get(contentId) ?? {
+						success: false,
+						error: CONTENT_MEDIA_USAGE_REPAIR_ERROR.CONTENT_NOT_FOUND,
+					},
+					observedSources,
+					unchangedSourceKeys,
+					counts,
+					collectionId,
+				);
+			}
 		}
 
 		assertMediaUsageRepairQueryBudget(db, 20);
@@ -496,19 +516,13 @@ async function repairContentSource(
 	repo: MediaUsageRepository,
 	collectionSlug: string,
 	contentId: string,
-	fieldDiscovery: ContentMediaUsageFieldDiscovery,
+	snapshotsResult: LoadContentMediaUsageSnapshotsResult,
 	observedSources: Map<string, MediaUsageSource>,
+	unchangedSourceKeys: ReadonlySet<string>,
 	counts: RepairCounts,
 	collectionId?: string,
 ): Promise<void> {
 	const sourceKeys = buildContentSourceKeys(collectionSlug, contentId, collectionId);
-	const snapshotsResult = await loadContentMediaUsageSnapshots(
-		db,
-		collectionSlug,
-		contentId,
-		fieldDiscovery,
-		collectionId ? { collectionId, identityVersion: 1 } : undefined,
-	);
 	if (!snapshotsResult.success) {
 		if (snapshotsResult.error === CONTENT_MEDIA_USAGE_REPAIR_ERROR.CONTENT_NOT_FOUND) {
 			markRepairConflict(counts);
@@ -518,7 +532,14 @@ async function repairContentSource(
 		counts.lastErrorCode = snapshotsResult.error;
 		if (snapshotsResult.snapshots) {
 			// Partial snapshot failures keep absent variants in place; the attempted source is marked below.
-			await repairSnapshotSources(db, repo, snapshotsResult.snapshots, observedSources, counts);
+			await repairSnapshotSources(
+				db,
+				repo,
+				snapshotsResult.snapshots,
+				observedSources,
+				unchangedSourceKeys,
+				counts,
+			);
 		}
 		if (snapshotsResult.source) {
 			const result = await repo.markSourceAttemptedIfMatching(
@@ -546,6 +567,7 @@ async function repairContentSource(
 		repo,
 		snapshotsResult.snapshots,
 		observedSources,
+		unchangedSourceKeys,
 		counts,
 	);
 
@@ -562,12 +584,17 @@ async function repairSnapshotSources(
 	repo: MediaUsageRepository,
 	snapshots: readonly ContentMediaUsageSnapshot[],
 	observedSources: Map<string, MediaUsageSource>,
+	unchangedSourceKeys: ReadonlySet<string>,
 	counts: RepairCounts,
 ): Promise<Set<string>> {
 	const expectedSourceKeys = new Set<string>();
 	for (const snapshot of snapshots) {
-		assertMediaUsageRepairQueryBudget(db, 10);
 		expectedSourceKeys.add(snapshot.source.sourceKey);
+		if (unchangedSourceKeys.has(snapshot.source.sourceKey)) {
+			counts.indexedSourceCount++;
+			continue;
+		}
+		assertMediaUsageRepairQueryBudget(db, 10);
 		const result = await repo.replaceSourceIfMatching(
 			snapshot.source,
 			snapshot.occurrences,
@@ -581,6 +608,39 @@ async function repairSnapshotSources(
 		}
 	}
 	return expectedSourceKeys;
+}
+
+/**
+ * Finds the sources whose stored index already matches what repair just read, so
+ * a whole batch of them is confirmed with one query instead of one query each.
+ * A source that does not match here still takes the guarded per-source path.
+ */
+async function findUnchangedSourceKeys(
+	repo: MediaUsageRepository,
+	results: Iterable<LoadContentMediaUsageSnapshotsResult>,
+	observedSources: ReadonlyMap<string, MediaUsageSource>,
+): Promise<Set<string>> {
+	const candidates: MediaUsageExistingSourceProjection[] = [];
+	for (const result of results) {
+		for (const snapshot of result.success ? result.snapshots : (result.snapshots ?? [])) {
+			const expectedSource = observedSources.get(snapshot.source.sourceKey);
+			if (
+				expectedSource &&
+				snapshot.source.collectionId &&
+				isMediaUsageProjectionFingerprint(snapshot.source.sourceFingerprint) &&
+				expectedSource.sourceFingerprint === snapshot.source.sourceFingerprint &&
+				expectedSource.sourceCompleteness === (snapshot.source.sourceCompleteness ?? "complete") &&
+				expectedSource.lastErrorCode === null
+			) {
+				candidates.push({
+					source: snapshot.source,
+					occurrences: snapshot.occurrences,
+					expectedSource,
+				});
+			}
+		}
+	}
+	return repo.matchingExistingSourcesBatch(candidates);
 }
 
 function markRepairConflict(counts: RepairCounts): void {

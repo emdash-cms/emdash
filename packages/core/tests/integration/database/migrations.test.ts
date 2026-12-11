@@ -11,7 +11,9 @@ import { sql } from "kysely";
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 
 import { createDatabase } from "../../../src/database/connection.js";
+import { createRecorder } from "../../../src/database/instrumentation.js";
 import {
+	isLatestMigrationApplied,
 	runMigrations,
 	getExactMigrationStatus,
 	getMigrationStatus,
@@ -19,7 +21,15 @@ import {
 	MIGRATION_NAMES,
 } from "../../../src/database/migrations/runner.js";
 import type { Database } from "../../../src/database/types.js";
-import { setupTestDatabaseWithCollections } from "../../utils/test-db.js";
+import { runWithContext } from "../../../src/request-context.js";
+import {
+	createForDialect,
+	describeEachDialect,
+	runMigrationsForDialect,
+	setupTestDatabaseWithCollections,
+	teardownForDialect,
+	type DialectTestContext,
+} from "../../utils/test-db.js";
 
 class QueryCountingPlugin implements KyselyPlugin {
 	count = 0;
@@ -33,6 +43,55 @@ class QueryCountingPlugin implements KyselyPlugin {
 		return Promise.resolve(args.result);
 	}
 }
+
+describeEachDialect("Latest migration marker", (dialect) => {
+	let ctx: DialectTestContext | undefined;
+
+	beforeEach(async () => {
+		ctx = await createForDialect(dialect);
+	});
+
+	afterEach(async () => {
+		await teardownForDialect(ctx);
+		ctx = undefined;
+	});
+
+	function migrationTable() {
+		return ctx?.pgCtx
+			? sql`${sql.ref(ctx.pgCtx.schemaName)}.${sql.ref("_emdash_migrations")}`
+			: sql.ref("_emdash_migrations");
+	}
+
+	it("returns null for a missing migration table", async () => {
+		expect(await isLatestMigrationApplied(ctx!.db)).toBeNull();
+	});
+
+	it("returns false for a partial migration prefix", async () => {
+		await runMigrationsForDialect(ctx!);
+		const latest = MIGRATION_NAMES.at(-1)!;
+		await ctx!.db.deleteFrom("_emdash_migrations").where("name", "=", latest).execute();
+		expect(await isLatestMigrationApplied(ctx!.db)).toBe(false);
+	});
+
+	it("returns true for current and newer migration history", async () => {
+		await runMigrationsForDialect(ctx!);
+		expect(await isLatestMigrationApplied(ctx!.db)).toBe(true);
+		await sql`
+			INSERT INTO ${migrationTable()} (name, timestamp)
+			VALUES ('999_future_build', ${new Date().toISOString()})
+		`.execute(ctx!.db);
+		expect(await isLatestMigrationApplied(ctx!.db)).toBe(true);
+	});
+
+	it("rethrows errors other than a missing table", async () => {
+		await sql`
+			CREATE TABLE ${migrationTable()} (timestamp TEXT NOT NULL)
+		`.execute(ctx!.db);
+		await expect(isLatestMigrationApplied(ctx!.db)).rejects.toThrow(
+			/no such column|column .*name/i,
+		);
+	});
+});
 
 describe("Database Migrations (Integration)", () => {
 	let db: Kysely<Database>;
@@ -139,6 +198,18 @@ describe("Database Migrations (Integration)", () => {
 
 		// Should still only have the same number of migration records
 		expect(migrations).toHaveLength(MIGRATION_COUNT);
+	});
+
+	it("uses one bounded history lookup on the already-migrated path", async () => {
+		await runMigrations(db);
+		const recorder = createRecorder("migrations", "GET", "cold");
+		await expect(
+			runWithContext({ editMode: false, queryRecorder: recorder }, () => runMigrations(db)),
+		).resolves.toEqual({ applied: [] });
+		expect(recorder.events).toHaveLength(1);
+		expect(recorder.events[0].sql).not.toMatch(/count\s*\(/i);
+		expect(recorder.events[0].sql).toMatch(/where\s+name\s*=\s*\?/i);
+		expect(recorder.events[0].params).toEqual([MIGRATION_NAMES.at(-1)]);
 	});
 
 	it("should re-run trailing migrations when schema changes were partially applied", async () => {
