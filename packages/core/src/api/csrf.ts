@@ -40,6 +40,7 @@ export function checkPublicCsrf(
 	if (csrfHeader === "1") return null;
 
 	// Check Origin header — present on all POST/PUT/DELETE from browsers
+	// oxlint-disable-next-line emdash/no-request-origin -- request check: the page that sent the request
 	const origin = request.headers.get("Origin");
 	if (origin) {
 		if (isSiteOrigin(origin, url, publicOrigin)) return null;
@@ -72,6 +73,7 @@ export function checkPublicCsrf(
  *        `undefined` when absent — never `null` or `""` (security invariant H-1a).
  */
 export function isSameOriginFormPost(request: Request, url: URL, publicOrigin?: string): boolean {
+	// oxlint-disable-next-line emdash/no-request-origin -- request check: the page that sent the request
 	const origin = request.headers.get("Origin");
 	return !!origin && isSiteOrigin(origin, url, publicOrigin);
 }
@@ -80,6 +82,7 @@ export function isSameOriginFormPost(request: Request, url: URL, publicOrigin?: 
 function isSiteOrigin(origin: string, url: URL, publicOrigin?: string): boolean {
 	try {
 		const originUrl = new URL(origin);
+		// oxlint-disable-next-line emdash/no-request-origin -- request check: same-origin with the host the request was sent to
 		if (originUrl.origin === url.origin) return true;
 		if (publicOrigin && originUrl.origin === publicOrigin) return true;
 	} catch {

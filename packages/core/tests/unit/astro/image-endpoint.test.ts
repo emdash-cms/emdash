@@ -5,15 +5,32 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { memoryMediaRequests } from "../../utils/media-route-cache.js";
 
 const transform = vi.fn();
+const parseURL = vi.fn((url: URL, _config: unknown) =>
+	url.searchParams.has("w")
+		? {
+				src: url.searchParams.get("href"),
+				width: 150,
+				height: 150,
+				format: "webp",
+			}
+		: undefined,
+);
 let configuredService: typeof sharpService | undefined;
 const imageConfig = vi.hoisted(() => ({
 	domains: [] as string[],
 	remotePatterns: [{ protocol: "https", hostname: "cdn.example.com" }],
 	dangerouslyProcessSVG: true,
 	assetQueryParams: undefined as URLSearchParams | undefined,
-	service: { entrypoint: "astro/assets/services/sharp", config: {} },
+	service: { entrypoint: "astro/assets/services/sharp", config: {} } as
+		| { entrypoint: string; config?: Record<string, unknown> }
+		| {
+				build: { entrypoint: string; config?: Record<string, unknown> };
+				runtime: { entrypoint: string; config?: Record<string, unknown> };
+		  },
 }));
-const virtualConfig = vi.hoisted(() => ({}) as { routeCacheProvider?: string; siteUrl?: string });
+const virtualConfig = vi.hoisted(
+	() => ({}) as { routeCacheProvider?: string; siteUrl?: string; maxUploadSize?: number },
+);
 
 vi.mock("virtual:emdash/config", () => ({ default: virtualConfig }));
 
@@ -22,16 +39,7 @@ vi.mock("astro:assets", () => ({
 		Promise.resolve(
 			configuredService ?? {
 				transform,
-				parseURL: vi.fn((url: URL, _config: unknown) =>
-					url.searchParams.has("w")
-						? {
-								src: url.searchParams.get("href"),
-								width: 150,
-								height: 150,
-								format: "webp",
-							}
-						: undefined,
-				),
+				parseURL,
 			},
 		),
 	),
@@ -73,7 +81,7 @@ function buildContext(
 }
 
 function pngDownload() {
-	return vi.fn().mockResolvedValue({
+	return vi.fn().mockImplementation(async () => ({
 		body: new ReadableStream<Uint8Array>({
 			start(controller) {
 				controller.enqueue(new Uint8Array([1, 2, 3]));
@@ -83,15 +91,27 @@ function pngDownload() {
 		contentType: "image/png",
 		size: 3,
 		lastModified: new Date("2026-01-15T12:00:00.000Z"),
-	});
+	}));
+}
+
+async function withFullTransformQueue<T>(callback: () => Promise<T>): Promise<T> {
+	const held = [await acquireTransformSlot(), await acquireTransformSlot()];
+	const waiting = Array.from({ length: 64 }, () => acquireTransformSlot());
+	try {
+		return await callback();
+	} finally {
+		for (const release of held) release?.();
+		for (const pending of waiting) (await pending)?.();
+	}
 }
 
 describe("GET /_image over EmDash media", () => {
 	beforeEach(() => {
 		transform.mockReset();
+		parseURL.mockClear();
 		configuredService = undefined;
 		imageConfig.assetQueryParams = undefined;
-		imageConfig.service.entrypoint = "astro/assets/services/sharp";
+		imageConfig.service = { entrypoint: "astro/assets/services/sharp", config: {} };
 		delete virtualConfig.routeCacheProvider;
 		stockGET.mockReset();
 		stockGET.mockImplementation(() => Promise.resolve(new Response("stock", { status: 200 })));
@@ -366,6 +386,47 @@ describe("GET /_image over EmDash media", () => {
 		},
 	);
 
+	describe("crop position", () => {
+		const halves = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="20" height="20" fill="red"/><rect x="20" width="20" height="20" fill="blue"/></svg>`;
+
+		async function crop(position: string): Promise<Response> {
+			configuredService = sharpService;
+			const download = vi.fn(() =>
+				Promise.resolve({
+					body: new Response(halves).body!,
+					contentType: "image/svg+xml",
+					size: new TextEncoder().encode(halves).byteLength,
+					lastModified: new Date("2026-01-15T12:00:00.000Z"),
+				}),
+			);
+			const request = new Request(
+				`http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fhalves.svg&w=8&h=8&f=png&fit=cover&position=${position}`,
+			);
+			return GET(buildContext(request, { download }));
+		}
+
+		async function bytes(response: Response): Promise<Uint8Array> {
+			expect(response.status).toBe(200);
+			return new Uint8Array(await response.arrayBuffer());
+		}
+
+		it("crops to the position sharp knows", async () => {
+			const left = await bytes(await crop("left"));
+			const right = await bytes(await crop("right"));
+
+			expect(left).not.toEqual(right);
+		});
+
+		it.each(["bogus", "top+left", "%0A"])(
+			"crops from the centre when sharp does not know position=%s",
+			async (position) => {
+				const centre = await bytes(await crop("centre"));
+
+				expect(await bytes(await crop(position))).toEqual(centre);
+			},
+		);
+	});
+
 	it("labels AVIF output from the image service as AVIF", async () => {
 		configuredService = sharpService;
 		const request = new Request(
@@ -427,7 +488,7 @@ describe("GET /_image over EmDash media", () => {
 	it.each([false, true])(
 		"preserves custom thumbnail parameters with route caching enabled=%s",
 		async (enabled) => {
-			imageConfig.service.entrypoint = "./thumbnail-service.ts";
+			imageConfig.service = { entrypoint: "./thumbnail-service.ts", config: {} };
 			configuredService = {
 				...sharpService,
 				parseURL(url) {
@@ -454,6 +515,101 @@ describe("GET /_image over EmDash media", () => {
 			expect(cache.set).not.toHaveBeenCalled();
 		},
 	);
+
+	it("recognizes split build/runtime sharp image service configs", async () => {
+		imageConfig.service = {
+			build: { entrypoint: "./custom-build-service.ts", config: {} },
+			runtime: { entrypoint: "astro/assets/services/sharp", config: {} },
+		};
+		const download = vi.fn();
+		const nonCanonical = new Request(
+			"http://localhost/_image?w=150&href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.png&extra=1",
+		);
+
+		const response = await GET(buildContext(nonCanonical, { download }));
+
+		expect(response.status).toBe(301);
+		expect(response.headers.get("Location")).toBe(
+			"/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.png&w=150",
+		);
+		expect(download).not.toHaveBeenCalled();
+	});
+
+	it("skips canonical redirect and route cache for split configs with a custom runtime service", async () => {
+		imageConfig.service = {
+			build: { entrypoint: "astro/assets/services/sharp", config: {} },
+			runtime: { entrypoint: "./custom-runtime-service.ts", config: { preset: "thumb" } },
+		};
+		const request = new Request(
+			"http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.png&w=150&size=thumbnail",
+		);
+		const cache = { enabled: true, set: vi.fn() };
+		transform.mockResolvedValue({ data: new Uint8Array([4, 5, 6]), format: "webp" });
+
+		const response = await GET(buildContext(request, { download: rasterSource() }, cache));
+
+		expect(response.status).toBe(200);
+		expect(response.headers.has("Location")).toBe(false);
+		expect(cache.set).not.toHaveBeenCalled();
+		expect(parseURL).toHaveBeenCalledWith(
+			expect.any(URL),
+			expect.objectContaining({
+				service: { entrypoint: "./custom-runtime-service.ts", config: { preset: "thumb" } },
+			}),
+			expect.anything(),
+		);
+		expect(transform).toHaveBeenCalledWith(
+			expect.any(Uint8Array),
+			expect.anything(),
+			expect.objectContaining({
+				service: { entrypoint: "./custom-runtime-service.ts", config: { preset: "thumb" } },
+			}),
+			expect.anything(),
+		);
+	});
+
+	it("preserves non-enumerable metadata and normalizes omitted service config on split configs", async () => {
+		const extraParams = new URLSearchParams("token=abc");
+		const staticMeta = { enabled: true };
+		Object.defineProperty(imageConfig, "assetQueryParams", {
+			value: extraParams,
+			enumerable: false,
+			configurable: true,
+		});
+		Object.defineProperty(imageConfig, "staticImageConfig", {
+			value: staticMeta,
+			enumerable: false,
+			configurable: true,
+		});
+		try {
+			imageConfig.service = {
+				build: { entrypoint: "astro/assets/services/sharp" },
+				runtime: { entrypoint: "./custom-runtime-service.ts" },
+			};
+			const request = new Request(
+				"http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.png&w=150",
+			);
+			transform.mockResolvedValue({ data: new Uint8Array([4, 5, 6]), format: "webp" });
+
+			const response = await GET(buildContext(request, { download: rasterSource() }));
+
+			expect(response.status).toBe(200);
+			const passedConfig = transform.mock.calls[0]?.[2] as {
+				service: { entrypoint: string; config: Record<string, unknown> };
+				assetQueryParams?: URLSearchParams;
+				staticImageConfig?: { enabled: boolean };
+			};
+			expect(passedConfig.service).toEqual({
+				entrypoint: "./custom-runtime-service.ts",
+				config: {},
+			});
+			expect(passedConfig.assetQueryParams).toBe(extraParams);
+			expect(passedConfig.staticImageConfig).toBe(staticMeta);
+		} finally {
+			delete (imageConfig as Record<string, unknown>).assetQueryParams;
+			delete (imageConfig as Record<string, unknown>).staticImageConfig;
+		}
+	});
 
 	it("serves the original when the image service cannot optimize it", async () => {
 		const body = new ReadableStream<Uint8Array>({
@@ -604,6 +760,7 @@ describe("GET /_image over EmDash media", () => {
 describe("GET /_image under load", () => {
 	beforeEach(() => {
 		transform.mockReset();
+		parseURL.mockClear();
 		configuredService = undefined;
 	});
 
@@ -624,7 +781,7 @@ describe("GET /_image under load", () => {
 		expect(transform).not.toHaveBeenCalled();
 	});
 
-	it("runs a bounded number of transforms at once and turns away a full queue", async () => {
+	it("runs bounded transforms and serves originals when the queue is full", async () => {
 		let running = 0;
 		let peak = 0;
 		const finish: Array<() => void> = [];
@@ -647,14 +804,150 @@ describe("GET /_image under load", () => {
 
 		const responses = Array.from({ length: 120 }, (_, i) => send(i + 1));
 		const drain = setInterval(() => finish.splice(0).forEach((done) => done()), 1);
-		const statuses = (await Promise.all(responses)).map((response) => response.status);
+		const results = await Promise.all(responses);
 		clearInterval(drain);
 
 		expect(peak).toBeGreaterThan(0);
 		expect(peak).toBeLessThan(10);
-		expect(statuses.filter((status) => status === 503).length).toBeGreaterThan(0);
-		expect(statuses.every((status) => status === 200 || status === 503)).toBe(true);
+		expect(results.every((response) => response.status === 200)).toBe(true);
+		const originals = results.filter(
+			(response) => response.headers.get("Content-Type") === "image/png",
+		);
+		expect(originals.length).toBeGreaterThan(0);
+		expect(transform.mock.calls.length + originals.length).toBe(results.length);
+		for (const response of originals) {
+			expect(new Uint8Array(await response.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+		}
 	});
+
+	it("streams the original and disables route caching when the local queue is full", async () => {
+		const cancelled = vi.fn();
+		const download = vi.fn().mockResolvedValue({
+			body: new ReadableStream<Uint8Array>({
+				start(controller) {
+					controller.enqueue(new Uint8Array([1, 2, 3]));
+				},
+				cancel: cancelled,
+			}),
+			contentType: "image/png",
+			size: 3,
+			lastModified: new Date("2026-01-15T12:00:00.000Z"),
+		});
+		const cache = routeCache();
+		const response = await withFullTransformQueue(() =>
+			GET(
+				buildContext(
+					new Request(
+						"http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.png&w=150",
+					),
+					{ download },
+					cache,
+				),
+			),
+		);
+
+		expect(response.status).toBe(200);
+		expect(response.headers.get("Content-Type")).toBe("image/png");
+		expect(cache.set).toHaveBeenCalledWith(false);
+		expect(transform).not.toHaveBeenCalled();
+		await response.body?.cancel();
+		expect(cancelled).toHaveBeenCalledOnce();
+	});
+
+	it.each(["GET", "HEAD"] as const)(
+		"uses the original validator only while saturated (%s)",
+		async (method) => {
+			const download = pngDownload();
+			transform.mockResolvedValue({ data: new Uint8Array([4, 5, 6]), format: "webp" });
+			const request = () =>
+				new Request(
+					"http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.png&w=150",
+					{ method },
+				);
+			let etag!: string;
+			await withFullTransformQueue(async () => {
+				const original = await GET(buildContext(request(), { download }));
+				etag = original.headers.get("ETag")!;
+				await original.body?.cancel();
+				const conditional = await GET(
+					buildContext(new Request(request(), { headers: { "If-None-Match": etag } }), {
+						download,
+					}),
+				);
+				expect(conditional.status).toBe(304);
+				expect(conditional.headers.get("Last-Modified")).toBeNull();
+			});
+
+			const recovered = await GET(
+				buildContext(new Request(request(), { headers: { "If-None-Match": etag } }), { download }),
+			);
+			expect(recovered.status).toBe(200);
+			expect(recovered.headers.get("Content-Type")).toBe("image/webp");
+			expect(transform).toHaveBeenCalledOnce();
+			if (method === "GET") await recovered.body?.cancel();
+		},
+	);
+
+	it("cancels an unread storage body for a saturated HEAD fallback", async () => {
+		const cancelled = vi.fn();
+		const download = vi.fn().mockResolvedValue({
+			body: new ReadableStream<Uint8Array>({ cancel: cancelled }),
+			contentType: "image/png",
+			size: 0,
+		});
+		const response = await withFullTransformQueue(() =>
+			GET(
+				buildContext(
+					new Request(
+						"http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.png&w=150",
+						{
+							method: "HEAD",
+						},
+					),
+					{ download },
+				),
+			),
+		);
+
+		expect(response.status).toBe(200);
+		expect(await response.text()).toBe("");
+		expect(cancelled).toHaveBeenCalledOnce();
+	});
+
+	it("preserves SVG fallback protection headers and maps missing storage to 404", async () => {
+		const svgDownload = vi.fn().mockResolvedValue({
+			body: new Response("<svg/>").body,
+			contentType: "image/svg+xml",
+			size: 6,
+		});
+		const svg = await withFullTransformQueue(() =>
+			GET(
+				buildContext(
+					new Request(
+						"http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.svg&w=150",
+					),
+					{ download: svgDownload },
+				),
+			),
+		);
+		expect(svg.status).toBe(200);
+		expect(svg.headers.get("Content-Security-Policy")).toContain("sandbox");
+		expect(svg.headers.get("Content-Disposition")).toBe("attachment");
+		expect(svg.headers.get("X-Content-Type-Options")).toBe("nosniff");
+
+		const missing = await withFullTransformQueue(() =>
+			GET(
+				buildContext(
+					new Request(
+						"http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fmissing.png&w=150",
+					),
+					{ download: vi.fn().mockRejectedValue(new Error("not found")) },
+				),
+			),
+		);
+		expect(missing.status).toBe(404);
+	});
+
 	it("opens a storage download only for a request that holds a transform slot", async () => {
 		const finish: Array<() => void> = [];
 		transform.mockImplementation(async () => {
@@ -723,20 +1016,27 @@ describe("GET /_image under load", () => {
 		clearInterval(drain);
 
 		const busy = Array.from({ length: 120 }, async (_, i) => send(i + 2));
-		await vi.waitFor(() => expect(finish.length).toBeGreaterThan(0));
-		const fresh = await send(1, { "If-None-Match": etag });
-		const downloadsBefore = download.mock.calls.length;
-		cancelled.mockClear();
-		const stale = await send(1, { "If-None-Match": 'W/"made-up"' });
+		try {
+			await vi.waitFor(() => expect(finish.length).toBeGreaterThan(0));
+			const fresh = await send(1, { "If-None-Match": etag });
+			const downloadsBefore = download.mock.calls.length;
+			cancelled.mockClear();
+			const stale = await send(1, { "If-None-Match": 'W/"made-up"' });
 
-		expect(fresh.status).toBe(304);
-		expect(stale.status).toBe(503);
-		expect(download.mock.calls.length).toBe(downloadsBefore + 1);
-		expect(cancelled).toHaveBeenCalledOnce();
-
-		const drainRest = setInterval(() => finish.splice(0).forEach((done) => done()), 1);
-		await Promise.all(busy);
-		clearInterval(drainRest);
+			expect(fresh.status).toBe(304);
+			expect(stale.status).toBe(200);
+			expect(stale.headers.get("Content-Type")).toBe("image/png");
+			expect(new Uint8Array(await stale.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+			expect(download.mock.calls.length).toBe(downloadsBefore + 2);
+			expect(cancelled).toHaveBeenCalledOnce();
+		} finally {
+			const drainRest = setInterval(() => finish.splice(0).forEach((done) => done()), 1);
+			try {
+				await Promise.all(busy);
+			} finally {
+				clearInterval(drainRest);
+			}
+		}
 	});
 
 	it("bounds requests delegated to the replaced endpoint and turns away a full queue", async () => {
@@ -899,6 +1199,7 @@ describe("GET /_image for an image fetched over the network", () => {
 		vi.restoreAllMocks();
 		stockEndpoint.localImagesFromDisk = true;
 		delete virtualConfig.siteUrl;
+		delete virtualConfig.maxUploadSize;
 		configuredService = undefined;
 	});
 
@@ -932,6 +1233,68 @@ describe("GET /_image for an image fetched over the network", () => {
 		expect(response.headers.get("Content-Disposition")).toBeNull();
 		const bytes = new Uint8Array(await response.arrayBuffer());
 		expect(new TextDecoder().decode(bytes.subarray(4, 12))).toBe("ftypavif");
+	});
+
+	it.each(["bogus", "top+left"])(
+		"crops a fetched image from the centre when sharp does not know position=%s",
+		async (position) => {
+			configuredService = sharpService;
+			const halves = `<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="20" height="20" fill="red"/><rect x="20" width="20" height="20" fill="blue"/></svg>`;
+			fetchMock.mockImplementation(() => Promise.resolve(new Response(halves)));
+			const crop = async (value: string) => {
+				const response = await send(
+					"https://cdn.example.com/halves.svg",
+					undefined,
+					`&w=8&h=8&f=png&fit=cover&position=${value}`,
+				);
+				expect(response.status).toBe(200);
+				return new Uint8Array(await response.arrayBuffer());
+			};
+
+			expect(await crop(position)).toEqual(await crop("centre"));
+		},
+	);
+
+	it.each([
+		{ maxUploadSize: 8 * 1024, status: 404 },
+		{ maxUploadSize: 32 * 1024, status: 200 },
+	])(
+		"applies a configured upload size limit of $maxUploadSize bytes to a remote image",
+		async ({ maxUploadSize, status }) => {
+			virtualConfig.maxUploadSize = maxUploadSize;
+			fetchMock.mockResolvedValue(new Response(new Uint8Array(16 * 1024)));
+
+			const response = await send("https://cdn.example.com/photo.png");
+
+			expect(response.status).toBe(status);
+		},
+	);
+
+	it("stops reading a remote image larger than the upload size limit", async () => {
+		const chunk = new Uint8Array(1024 * 1024);
+		let sent = 0;
+		let cancelled = false;
+		fetchMock.mockResolvedValue(
+			new Response(
+				new ReadableStream<Uint8Array>({
+					pull(controller) {
+						if (sent === 60) return controller.close();
+						sent++;
+						controller.enqueue(chunk);
+					},
+					cancel() {
+						cancelled = true;
+					},
+				}),
+			),
+		);
+
+		const response = await send("https://cdn.example.com/huge.png");
+
+		expect(response.status).toBe(404);
+		expect(transform).not.toHaveBeenCalled();
+		expect(cancelled).toBe(true);
+		expect(sent).toBeLessThan(60);
 	});
 
 	it("does not follow a redirect to the media route on another host", async () => {

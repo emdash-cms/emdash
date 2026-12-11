@@ -10,6 +10,7 @@
  * to avoid bundling Node.js-only code into the production build.
  */
 
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -23,6 +24,7 @@ import type {
 } from "astro";
 
 import { validateAllowedOrigins, validateOriginShape } from "../../auth/allowed-origins.js";
+import { hostSessionCookieSettings, resolveSessionCookie } from "../../auth/auth-cookie.js";
 import { unknownOptionWarning, validateConfigShape } from "../../config/options-schema.js";
 import { normalizeMigrationConfig } from "../../database/migrations/policy.js";
 import { normalizeAstroI18n } from "../../i18n/normalize.js";
@@ -41,6 +43,8 @@ import {
 	resolveRegistryConfigForSandbox,
 } from "../../registry/config.js";
 import { VERSION } from "../../version.js";
+import { TOOLBAR_BOOTSTRAP_SCRIPT } from "../../visual-editing/toolbar-bootstrap.js";
+import { TOOLBAR_SCRIPT, TOOLBAR_STYLE } from "../../visual-editing/toolbar.js";
 import { local } from "../storage/adapters.js";
 import { readAdminLocaleManifest, resolveAdminLocales } from "./admin-locales.js";
 import { resolveHiddenNavItems } from "./admin-nav.js";
@@ -48,13 +52,7 @@ import { loadDevEnv } from "./dev-env.js";
 import { startDevSchedulerBridge } from "./dev-scheduler-bridge.js";
 import { createDebouncedTypegenRefresh, listenForDevTypegenRefresh } from "./dev-typegen.js";
 import { notoSans } from "./font-provider.js";
-import {
-	hasUserDefinedPublicRoute,
-	injectCoreRoutes,
-	injectBuiltinAuthRoutes,
-	injectAuthProviderRoutes,
-	injectMcpRoute,
-} from "./routes.js";
+import { hasUserDefinedPublicRoute, injectRoutes } from "./routes.js";
 import type { EmDashConfig } from "./runtime.js";
 import { createViteConfig, resolveAdminDist } from "./vite-config.js";
 
@@ -66,6 +64,10 @@ export type {
 	ResolvedPlugin,
 } from "./runtime.js";
 export { getStoredConfig } from "./runtime.js";
+
+function cspHash(source: string): string {
+	return `sha256-${createHash("sha256").update(source).digest("base64")}`;
+}
 
 /**
  * Resolve the version of Astro the host project is building with, by reading
@@ -215,6 +217,7 @@ export function buildSerializableConfig(resolvedConfig: EmDashConfig): Record<st
 		imagePlaceholders: resolvedConfig.imagePlaceholders,
 		admin: resolvedConfig.admin,
 		toolbar: resolvedConfig.toolbar,
+		notFoundLog: resolvedConfig.notFoundLog,
 		updateCheck: resolvedConfig.updateCheck,
 		objectCacheEnabled: resolvedConfig.objectCache !== undefined,
 	};
@@ -420,6 +423,26 @@ export function buildMiddlewareEntries(
 	return entries;
 }
 
+/** Astro 7.5 adds `serverIslands.routePrefix`, which is not on older `AstroConfig` types. */
+function serverIslandRoutePattern(
+	config: AstroConfig,
+	command: "dev" | "build" | "preview" | "sync" | undefined,
+): string | undefined {
+	if (command !== "dev" && !config.adapter) return undefined;
+	const serverIslands: unknown = Reflect.get(config, "serverIslands");
+	const prefix: unknown =
+		typeof serverIslands === "object" && serverIslands !== null
+			? Reflect.get(serverIslands, "routePrefix")
+			: undefined;
+	if (typeof prefix === "string" && prefix.length > 0) {
+		const trimmed = prefix.replace(EDGE_SLASHES, "");
+		if (trimmed.length > 0) {
+			return `/${trimmed}/[name]`;
+		}
+	}
+	return "/_server-islands/[name]";
+}
+
 /** Astro 6 configures route caching under `experimental.cache`, Astro 7 under `cache`. */
 function routeCacheProviderName(config: AstroConfig): string | undefined {
 	const experimental: unknown = Reflect.get(config, "experimental");
@@ -510,7 +533,7 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 
 	// Validate siteUrl if provided in astro.config.mjs.
 	// Env-var fallback (EMDASH_SITE_URL / SITE_URL) is handled at runtime by
-	// getPublicOrigin() in api/public-url.ts — don't fold it into
+	// getConfiguredOrigin() in api/site-origin.ts — don't fold it into
 	// resolvedConfig.siteUrl here — so Docker images built without a domain can
 	// pick it up at container start via process.env.
 	if (resolvedConfig.siteUrl) {
@@ -611,6 +634,7 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 	// whether we're running `astro dev` (where the dev-bypass shortcut applies).
 	let astroCommand: "dev" | "build" | "preview" | "sync" | undefined;
 	let usesCloudflareAdapter = false;
+	let renamedSessionCookie = false;
 	let normalizedI18n: ReturnType<typeof normalizeAstroI18n> = null;
 	const migrationMetadata = createMigrationIntegrationMetadata(resolvedConfig.database);
 
@@ -668,7 +692,7 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 				// Disable Astro's built-in checkOrigin -- EmDash's own CSRF
 				// layer (checkPublicCsrf in api/csrf.ts) handles origin
 				// validation with dual-origin support: it accepts both the
-				// internal origin AND the public origin from getPublicOrigin(),
+				// internal origin AND the site origin from resolveSiteOrigin(),
 				// which resolves siteUrl from config or env vars at runtime.
 				// Astro's check can't do this because allowedDomains is baked
 				// at build time, which breaks Docker deployments where the
@@ -685,6 +709,20 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 							}
 						: {}),
 				};
+
+				// Middleware injects these assets after Astro has finalized the page's CSP.
+				if (astroConfig.security.csp && resolvedConfig.toolbar !== false) {
+					securityConfig.csp = {
+						...(astroConfig.security.csp === true ? { algorithm: "SHA-256" } : {}),
+						scriptDirective: {
+							hashes: [
+								cspHash(TOOLBAR_SCRIPT),
+								...(resolvedConfig.toolbar === "client" ? [cspHash(TOOLBAR_BOOTSTRAP_SCRIPT)] : []),
+							],
+						},
+						styleDirective: { hashes: [cspHash(TOOLBAR_STYLE)] },
+					};
+				}
 
 				// Inject default Noto Sans font for the admin UI.
 				// Uses the Astro Font API so fonts are downloaded at build time
@@ -753,8 +791,11 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 					);
 				}
 
+				const sessionCookie = hostSessionCookieSettings(astroConfig.session, command);
+				renamedSessionCookie = sessionCookie !== undefined;
 				updateConfig({
 					security: securityConfig,
+					...(sessionCookie ? { session: { cookie: sessionCookie } } : {}),
 					...(Object.keys(imageConfig).length ? { image: imageConfig } : {}),
 					// fonts is a valid AstroConfig key but may not be in the
 					// type definition for the minimum supported Astro version
@@ -776,26 +817,15 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 				const injectRoute: typeof astroInjectRoute = (route) =>
 					astroInjectRoute({ ...route, prerender: false });
 
-				// Inject all core routes
-				injectCoreRoutes(injectRoute, {
+				injectRoutes(injectRoute, {
 					srcDir: astroConfig.srcDir,
+					command,
 					cloudflareDevScheduler: command === "dev" && usesCloudflareAdapter,
+					marketplace: !!resolvedConfig.marketplace,
+					externalAuth: useExternalAuth,
+					authProviders: resolvedConfig.authProviders,
+					mcp: resolvedConfig.mcp,
 				});
-
-				// Inject routes from pluggable auth providers (authProviders config)
-				if (resolvedConfig.authProviders?.length) {
-					injectAuthProviderRoutes(injectRoute, resolvedConfig.authProviders);
-				}
-
-				// Inject passkey/oauth/magic-link routes unless transparent external auth is active
-				if (!useExternalAuth) {
-					injectBuiltinAuthRoutes(injectRoute);
-				}
-
-				// Inject MCP endpoint (always on — bearer-token-only, no cost if unused)
-				if (resolvedConfig.mcp !== false) {
-					injectMcpRoute(injectRoute);
-				}
 
 				for (const middleware of buildMiddlewareEntries(resolvedConfig, astroConfig.root)) {
 					addMiddleware(middleware);
@@ -806,12 +836,18 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 				// port isn't known yet here. Nothing useful to print for build.
 			},
 			"astro:config:done": async ({ config: finalConfig, logger }) => {
-				const cookie = finalConfig.session ? finalConfig.session.cookie : undefined;
-				serializableConfig.sessionCookieName =
-					typeof cookie === "string"
-						? cookie || "astro-session"
-						: (cookie?.name ?? "astro-session");
+				const sessionCookie = resolveSessionCookie(finalConfig.session, renamedSessionCookie);
+				serializableConfig.sessionCookieName = sessionCookie.name;
+				if (sessionCookie.carryOver) {
+					serializableConfig.sessionCookieCarryOver = sessionCookie.carryOver;
+				}
 				serializableConfig.routeCacheProvider = routeCacheProviderName(finalConfig);
+				const serverIslandRoute = serverIslandRoutePattern(finalConfig, astroCommand);
+				if (serverIslandRoute) {
+					serializableConfig.serverIslandRoute = serverIslandRoute;
+				} else {
+					delete serializableConfig.serverIslandRoute;
+				}
 				const warning = missingReactIntegrationWarning(finalConfig.integrations);
 				if (warning) logger.warn(warning);
 				const adapterWarning = adapterVersionMismatchWarning(finalConfig.root);

@@ -8,6 +8,9 @@ import type {
 	TaxonomyAccessWithWrite,
 	SandboxOptions,
 } from "emdash";
+import { createDialect } from "emdash/db/sqlite";
+import { getRequestContext, runWithContext } from "emdash/request-context";
+import { Kysely } from "kysely";
 import { describe, expect, it, vi } from "vitest";
 
 import atprotoPlugin from "../../../plugins/atproto/src/plugin.js";
@@ -33,6 +36,7 @@ vi.mock("cloudflare:workers", () => ({
 }));
 
 import { CloudflareSandboxRunner } from "../../src/sandbox/runner.js";
+import { createD1Shim, sqliteExecutor } from "../utils/d1-shim.js";
 
 const request = {
 	url: "https://example.com/ops",
@@ -95,7 +99,12 @@ function loopbackBridge() {
 
 function runner(options: Partial<SandboxOptions> = {}) {
 	mocks.bridge.mockImplementation(() => loopbackBridge());
-	return new CloudflareSandboxRunner({ db: null as never, ...options });
+	// Core always supplies a write fence; the fence itself is tested in core-runtime/.
+	return new CloudflareSandboxRunner({
+		db: null as never,
+		beforeContentWrite: async () => {},
+		...options,
+	});
 }
 
 function atprotoBridge() {
@@ -160,18 +169,85 @@ const manifest = (capabilities: PluginCapability[]) => ({
 });
 
 describe("Cloudflare sandbox runner runtime targets", () => {
+	it("uses the originating database for runtime SQL and callbacks without opening another scope", async () => {
+		setupLoader({
+			routes: {
+				ops: async (_route: unknown, ctx: any) =>
+					runWithContext({ editMode: false }, async () => ({
+						created: await ctx.content.create("posts", {}),
+						deleted: await ctx.media.delete("media-id"),
+					})),
+			},
+		});
+		const instance = runner({
+			database: {
+				entrypoint: "@emdash-cms/cloudflare/db/hyperdrive",
+				config: { binding: "UNAVAILABLE" },
+				type: "postgres",
+			},
+		});
+		instance.setContentCreate(async () => {
+			const db = getRequestContext()?.db as Kysely<{ markers: { id: string } }> | undefined;
+			if (!db) throw new Error("request database was lost");
+			const row = await db.selectFrom("markers").selectAll().executeTakeFirstOrThrow();
+			return { id: row.id } as never;
+		});
+		const plugin = await instance.load(manifest(["content:write", "media:write"]), "");
+		const databases = await Promise.all(
+			["first", "second"].map(async (id) => {
+				const db = new Kysely<{
+					markers: { id: string };
+					media: { id: string; storage_key: string; mime_type: string };
+				}>({
+					dialect: createDialect({ url: ":memory:" }),
+				});
+				await db.schema
+					.createTable("markers")
+					.addColumn("id", "text", (column) => column.notNull())
+					.execute();
+				await db.insertInto("markers").values({ id }).execute();
+				await db.schema
+					.createTable("media")
+					.addColumn("id", "text", (column) => column.primaryKey())
+					.addColumn("storage_key", "text", (column) => column.notNull())
+					.addColumn("mime_type", "text", (column) => column.notNull())
+					.execute();
+				await db
+					.insertInto("media")
+					.values({ id: "media-id", storage_key: "trusted.png", mime_type: "image/png" })
+					.execute();
+				return db;
+			}),
+		);
+		try {
+			const results = await Promise.all(
+				databases.map((db) =>
+					runWithContext({ editMode: false, db }, () => plugin.invokeRoute("ops", {}, request)),
+				),
+			);
+			expect(results).toEqual([
+				{ created: { id: "first" }, deleted: true },
+				{ created: { id: "second" }, deleted: true },
+			]);
+			for (const db of databases) {
+				expect(await db.selectFrom("media").selectAll().execute()).toEqual([]);
+				expect(await db.selectFrom("markers").selectAll().execute()).toHaveLength(1);
+			}
+		} finally {
+			await instance.terminateAll();
+			await Promise.all(databases.map((db) => db.destroy()));
+		}
+	});
+
 	it("invalidates a late media deletion before settling its timed-out invocation", async () => {
+		// The bridge host loads lazily; load it first so the 10 ms limit times the deletion.
+		await import("../../src/sandbox/bridge-host.js");
 		const db = new DatabaseSync(":memory:");
 		db.exec(
 			"CREATE TABLE media (id TEXT PRIMARY KEY, storage_key TEXT NOT NULL, mime_type TEXT NOT NULL)",
 		);
 		db.exec("INSERT INTO media VALUES ('media-id', 'trusted.png', 'image/png')");
-		mocks.db.prepare.mockImplementation((sql: string) => ({
-			bind: (...params: string[]) => ({
-				first: async () => db.prepare(sql).get(...params) ?? null,
-				run: async () => ({ meta: { changes: Number(db.prepare(sql).run(...params).changes) } }),
-			}),
-		}));
+		mocks.db.prepare.mockImplementation(createD1Shim(sqliteExecutor(db)).prepare);
 		const storageDelete = Promise.withResolvers<void>();
 		mocks.media.delete.mockReturnValue(storageDelete.promise);
 		const events: string[] = [];

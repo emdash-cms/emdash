@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 
 import { requireOwnerPerm, requirePerm } from "#api/authorize.js";
 import { apiError, apiSuccess, handleError, unwrapResult } from "#api/error.js";
+import { BodyTooLargeError, multipartBudget, readRequestFormData } from "#api/request-body.js";
 import { DEFAULT_MAX_UPLOAD_SIZE, mediaReplaceMetadataForm } from "#api/schemas.js";
 import { invalidateRouteCache } from "#cache/route-cache.js";
 import { MediaRepository } from "#db/repositories/media.js";
@@ -67,7 +68,7 @@ export const PUT: APIRoute = async ({ params, request, locals, cache }) => {
 	try {
 		// The client paces the body, so check the item again once it has
 		// arrived: it can be deleted, with its stored file, in the meantime.
-		const formData = await request.formData();
+		const formData = await readRequestFormData(request, multipartBudget(maxUploadSize));
 
 		const target = await loadTarget();
 		if (target instanceof Response) return target;
@@ -117,12 +118,17 @@ export const PUT: APIRoute = async ({ params, request, locals, cache }) => {
 			await invalidateRouteCache(cache, [mediaCacheTag(media.storageKey)]);
 		}
 
-		const result = await emdash.handleMediaReplaceMetadata(id, media.storageKey, {
-			size: file.size,
-			width,
-			height,
-			contentHash,
-		});
+		const result = await emdash.handleMediaReplaceMetadata(
+			id,
+			media.storageKey,
+			{
+				size: file.size,
+				width,
+				height,
+				contentHash,
+			},
+			user ? { id: user.id, role: user.role, source: "api" } : undefined,
+		);
 		if (!result.success) {
 			// If the item was deleted while its bytes were being written, its
 			// stored file is already gone; remove the one written here too.
@@ -145,6 +151,9 @@ export const PUT: APIRoute = async ({ params, request, locals, cache }) => {
 			},
 		});
 	} catch (error) {
+		if (error instanceof BodyTooLargeError) {
+			return apiError("PAYLOAD_TOO_LARGE", "Upload too large", 413);
+		}
 		return handleError(error, "Failed to replace media", "MEDIA_REPLACE_ERROR");
 	}
 };

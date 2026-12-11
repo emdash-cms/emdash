@@ -47,7 +47,9 @@ export const POST: APIRoute = async ({ params, locals, cache, url }) => {
 
 	const resolvedId = existingItem.id;
 
-	const result = await emdash.handleContentRestore(collection, resolvedId);
+	const result = await emdash.handleContentRestore(collection, resolvedId, {
+		actor: user ? { id: user.id, role: user.role, source: "api" } : undefined,
+	});
 
 	if (!result.success) return unwrapResult(result);
 

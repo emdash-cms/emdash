@@ -10,7 +10,9 @@ import { defineMiddleware } from "astro:middleware";
 import type { Kysely } from "kysely";
 // Import from virtual modules (populated by integration at build time)
 // @ts-ignore - virtual module
-import { devServer, buildTime as virtualBuildTime } from "virtual:emdash/build";
+import { devServer } from "virtual:emdash/build";
+// @ts-ignore - virtual module
+import { buildTime as virtualBuildTime } from "virtual:emdash/build-time";
 // @ts-ignore - virtual module
 import virtualConfig from "virtual:emdash/config";
 // @ts-ignore - virtual module
@@ -37,7 +39,13 @@ import { createStorage as virtualCreateStorage } from "virtual:emdash/storage";
 
 import { after } from "../after.js";
 import { apiError } from "../api/error.js";
+import { APPROVE_GUARD_PATH } from "../api/oauth-approve-guard.js";
 import { stripBasePath } from "../api/public-url.js";
+import {
+	adoptUnprefixedSessionCookie,
+	DEFAULT_SESSION_COOKIE,
+	hasAuthCookieSet,
+} from "../auth/auth-cookie.js";
 import { EmDashConfigurationError } from "../config/errors.js";
 import {
 	createRecorder,
@@ -81,6 +89,7 @@ import { EmDashStorageError } from "../storage/types.js";
 import { isMissingTableError } from "../utils/db-errors.js";
 import { initWithLock } from "../utils/init-lock.js";
 import type { EmDashConfig } from "./integration/runtime.js";
+import { applyResponseBaseline, hasDraftAccess } from "./middleware/response-headers.js";
 import {
 	ASTRO_COOKIES_SYMBOL,
 	coordinateScopedDbLifecycle,
@@ -541,8 +550,8 @@ function runtimeConfigurationErrorResponse(error: unknown, pathname: string): Re
 }
 
 /**
- * Baseline security headers applied to all responses.
- * Admin routes get additional headers (strict CSP) from auth middleware.
+ * Copy the response so its headers can be changed, and add Server-Timing.
+ * The header baseline is applied once, in `onRequest`.
  */
 function finalizeResponse(
 	response: Response,
@@ -552,22 +561,6 @@ function finalizeResponse(
 	const astroCookies = Reflect.get(response, ASTRO_COOKIES_SYMBOL);
 	if (astroCookies !== undefined) {
 		Reflect.set(res, ASTRO_COOKIES_SYMBOL, astroCookies);
-	}
-	// Set-if-absent so a host app that sets stricter values on its own routes
-	// wins. The middleware registers `order: 'pre'` (#1282), so on the response
-	// path it runs *after* host middleware; unconditional `set()` would clobber
-	// the host's headers on every public route (#1393). Mirrors the CSP guard.
-	if (!res.headers.has("X-Content-Type-Options")) {
-		res.headers.set("X-Content-Type-Options", "nosniff");
-	}
-	if (!res.headers.has("Referrer-Policy")) {
-		res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-	}
-	if (!res.headers.has("Permissions-Policy")) {
-		res.headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=()");
-	}
-	if (!res.headers.has("Content-Security-Policy")) {
-		res.headers.set("X-Frame-Options", "SAMEORIGIN");
 	}
 	if (serverTimings && serverTimings.length > 0) {
 		res.headers.set(
@@ -749,6 +742,38 @@ function applyBuildValidator(context: APIContext): void {
 
 const UNSHARED_CACHE_CONTROL_RE = /\b(?:private|no-store)\b/i;
 
+/** EmDash set an auth cookie through its helper, or the session layer set the session cookie. */
+function setsAuthCookie(cookies: APIContext["cookies"]): boolean {
+	if (hasAuthCookieSet(cookies)) return true;
+	const session = `${sessionCookieName()}=`;
+	for (const header of cookies.headers()) if (header.startsWith(session)) return true;
+	return false;
+}
+
+function isViewerIndependent(context: APIContext, publicPath: string): boolean {
+	return (
+		isImageEndpointRequest(context) ||
+		publicPath.startsWith("/_emdash/api/media/file/") ||
+		publicPath === APPROVE_GUARD_PATH
+	);
+}
+
+/**
+ * Must run on the response after every inner middleware has finished, and
+ * before the route-cache decision, which reads the Cache-Control it sets.
+ */
+function withResponseBaseline(context: APIContext, response: Response): Response {
+	const publicPath = stripBasePath(context.url.pathname);
+	applyResponseBaseline(response, {
+		publicPath,
+		credentialed: !!context.locals.user,
+		draftAccess: hasDraftAccess(context.locals),
+		setsAuthCookie: !context.isPrerendered && setsAuthCookie(context.cookies),
+		viewerIndependent: isViewerIndependent(context, publicPath),
+	});
+	return response;
+}
+
 /**
  * Route rules match by path, so a rule can cover responses rendered for a
  * signed-in user or marked private by the route itself. Opting them out of the
@@ -785,6 +810,10 @@ type RenderLocals = App.Locals & {
 	};
 };
 
+function sessionCookieName(): string {
+	return virtualConfig?.sessionCookieName ?? DEFAULT_SESSION_COOKIE;
+}
+
 function getPublicPageSignals(context: APIContext) {
 	const { url, cookies } = context;
 	const publicPath = stripBasePath(url.pathname);
@@ -795,9 +824,7 @@ function getPublicPageSignals(context: APIContext) {
 			PUBLIC_RUNTIME_ROUTES.has(publicPath) || isCollectionSitemapPath(publicPath),
 		hasEditCookie: !context.isPrerendered && cookies.get("emdash-edit-mode")?.value === "true",
 		hasPreviewToken: url.searchParams.has("_preview"),
-		hasSessionCookie:
-			!context.isPrerendered &&
-			cookies.get(virtualConfig?.sessionCookieName ?? "astro-session") !== undefined,
+		hasSessionCookie: !context.isPrerendered && cookies.get(sessionCookieName()) !== undefined,
 		playgroundDb: context.locals.__playgroundDb,
 	};
 }
@@ -868,7 +895,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				p.routes?.some((r: { pattern?: string }) => r.pattern && url.pathname === r.pattern),
 		);
 		if (isPluginFastRoute) {
-			return finalizeResponse(await next());
+			return withResponseBaseline(context, finalizeResponse(await next()));
 		}
 	}
 
@@ -885,6 +912,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	const run = async (): Promise<Response> => {
 		const config = getConfig();
 		const migrationMode = config ? resolveConfiguredMigrationMode(config) : "auto";
+		const adoptedSessionId = context.isPrerendered
+			? undefined
+			: adoptUnprefixedSessionCookie(
+					cookies,
+					sessionCookieName(),
+					virtualConfig?.sessionCookieCarryOver,
+				);
 		const pageSignals = getPublicPageSignals(context);
 		const {
 			publicPath,
@@ -937,7 +971,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		// routing. Per-request state that commit() returns to the client is
 		// only for callers the auth middleware resolved into `locals.user`.
 		const endedAuthenticated = () =>
-			requestEndedAuthenticated(!!sessionUser || !!locals.user, cookies);
+			requestEndedAuthenticated(
+				!!sessionUser || !!locals.user,
+				cookies,
+				sessionCookieName(),
+				adoptedSessionId,
+			);
 		const canUseCachedBinding =
 			!isAuthenticated &&
 			!isWrite &&
@@ -1108,8 +1147,13 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				const ctx = parent
 					? { ...parent, db: anonScoped.db, deferredTasks }
 					: { editMode: false, db: anonScoped.db, metrics, deferredTasks };
+				// Establish freshness before prefetch so request-context middleware
+				// reuses this same request-cache scope for the page and its rewrites.
+				if (virtualConfig?.objectCacheEnabled && context.cache?.enabled) {
+					ctx.routeCacheFill = true;
+				}
 				// Eagerly warm site-global layout data (menus, widget areas,
-				// taxonomy terms, settings) concurrently so the layout's
+				// taxonomy definitions, settings) concurrently so the layout's
 				// per-component reads overlap into ~one wall-clock round trip and
 				// hit a warm cache instead of serializing. Four guards:
 				//  - request-scoped (remote) backend only -- this branch implies it;
@@ -1424,9 +1468,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	};
 
 	try {
-		const response = await runWithContext(
-			{ editMode: false, queryRecorder, metrics, hostWaitUntil: () => localsWaitUntil(locals) },
-			run,
+		const response = withResponseBaseline(
+			context,
+			await runWithContext(
+				{ editMode: false, queryRecorder, metrics, hostWaitUntil: () => localsWaitUntil(locals) },
+				run,
+			),
 		);
 		applyBuildValidator(context);
 		keepUnsharedResponsesOutOfRouteCache(context, response);

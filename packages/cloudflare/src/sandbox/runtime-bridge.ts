@@ -3,218 +3,135 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { RpcTarget } from "cloudflare:workers";
 import type {
 	ContentActionCallbacks,
-	ContentCreateOptions,
+	DatabaseDescriptor,
+	Database,
 	I18nConfig,
-	PluginComment,
-	PluginCommentStatus,
-	PluginContentItem,
 	SandboxCommentModerateCallback,
 	SandboxContentCreateCallback,
 	SandboxOptions,
 	TaxonomyAccessWithWrite,
 } from "emdash";
+import type { PluginOperationName } from "emdash/internal/plugins/operations";
+import { createPluginSecretRedactor } from "emdash/plugins/secret-redactor";
+import type { Kysely } from "kysely";
 
-import type { deleteMedia } from "./bridge-media.js";
+import type { CloudflareHostEnv } from "./bridge-host.js";
 
-const COLLECTION_NAME_REGEX = /^[a-z][a-z0-9_]*$/;
-const COMMENT_STATUSES = new Set<string>(["approved", "pending", "spam"]);
-const CONTENT_ACTION_ERROR_CODE_REGEX = /^[A-Z][A-Z0-9_]*$/;
-const CONTENT_CREATE_ERROR_CODES = new Set([
-	"CONFLICT",
-	"NOT_FOUND",
-	"SAVE_REJECTED",
-	"VALIDATION_ERROR",
-]);
-
-function invalidCommentStatus(value: string, name: string): string | null {
-	return COMMENT_STATUSES.has(value) ? null : `${name} must be one of: approved, pending, spam`;
-}
-
-async function resolveLocale(
-	locale: string | undefined,
-	config: I18nConfig | null,
-): Promise<string> {
-	const { resolveContentCreateLocale } = await import("emdash/internal/plugins/host");
-	return resolveContentCreateLocale(locale, config);
-}
-
-async function forwardContentAction<T>(fn: () => Promise<T>): Promise<T | Record<string, unknown>> {
-	try {
-		return await fn();
-	} catch (error) {
-		if (
-			error instanceof Error &&
-			"code" in error &&
-			typeof error.code === "string" &&
-			CONTENT_ACTION_ERROR_CODE_REGEX.test(error.code)
-		) {
-			return {
-				__emdashContentActionError: true,
-				error: { code: error.code, message: error.message },
-			};
-		}
-		throw error;
-	}
-}
-
+/**
+ * The operations a plugin runs against the runtime isolate that started its
+ * invocation, so they see that request's database, hooks and caches. Each
+ * method passes its arguments to core's shared plugin operation dispatcher.
+ */
 export class PluginRuntimeBridge extends RpcTarget {
 	// RPC callbacks enter a fresh async context, but the runtime DB is request-scoped.
 	#runInContext = AsyncLocalStorage.snapshot();
 	#pluginId: string;
 	#capabilities: string[];
 	#invocationId: string;
+	#env: CloudflareHostEnv;
+	#database: DatabaseDescriptor | undefined;
 	#contentCreate: SandboxContentCreateCallback | null;
 	#contentActions: ContentActionCallbacks | null;
 	#taxonomyWrite: TaxonomyAccessWithWrite | null;
 	#commentModerate: SandboxCommentModerateCallback | null;
 	#i18nConfig: I18nConfig | null;
 	#beforeContentWrite: SandboxOptions["beforeContentWrite"];
-	#mediaDelete?: (id: string) => ReturnType<typeof deleteMedia>;
 
 	constructor(
 		pluginId: string,
 		capabilities: string[],
 		invocationId: string,
+		env: CloudflareHostEnv,
 		callbacks: {
+			database?: DatabaseDescriptor;
 			contentCreate?: SandboxContentCreateCallback | null;
 			contentActions?: ContentActionCallbacks | null;
 			taxonomyWrite?: TaxonomyAccessWithWrite | null;
 			commentModerate?: SandboxCommentModerateCallback | null;
 			i18nConfig?: I18nConfig | null;
 			beforeContentWrite?: SandboxOptions["beforeContentWrite"];
-			mediaDelete?: (id: string) => ReturnType<typeof deleteMedia>;
 		},
 	) {
 		super();
 		this.#pluginId = pluginId;
 		this.#capabilities = capabilities;
 		this.#invocationId = invocationId;
+		this.#env = env;
+		this.#database = callbacks.database;
 		this.#contentCreate = callbacks.contentCreate ?? null;
 		this.#contentActions = callbacks.contentActions ?? null;
 		this.#taxonomyWrite = callbacks.taxonomyWrite ?? null;
 		this.#commentModerate = callbacks.commentModerate ?? null;
 		this.#i18nConfig = callbacks.i18nConfig ?? null;
 		this.#beforeContentWrite = callbacks.beforeContentWrite;
-		this.#mediaDelete = callbacks.mediaDelete;
 	}
 
-	#requireCapability(capability: string): void {
-		if (!this.#capabilities.includes(capability)) {
-			throw new Error(`Missing capability: ${capability}`);
-		}
+	#run(name: PluginOperationName, args: Record<string, unknown>): Promise<unknown> {
+		return this.#runInContext(async () => {
+			const { createCloudflareOperationContext, runCloudflareOperation } =
+				await import("./bridge-host.js");
+			const { getRequestContext } = await import("emdash/request-context");
+			const run = async (db: Kysely<Database>) => {
+				const context = createCloudflareOperationContext(
+					this.#env,
+					{
+						pluginId: this.#pluginId,
+						capabilities: this.#capabilities,
+						allowedHosts: [],
+						storageCollections: [],
+						secretRedactor: createPluginSecretRedactor(),
+						i18nConfig: this.#i18nConfig,
+						invocationId: this.#invocationId,
+					},
+					{
+						contentCreate: () => this.#contentCreate,
+						contentActions: () => this.#contentActions,
+						taxonomyWrite: () => this.#taxonomyWrite,
+						commentModerate: () => this.#commentModerate,
+						beforeContentWrite: this.#beforeContentWrite,
+					},
+					db,
+					this.#database,
+				);
+				return runCloudflareOperation(name, args, context);
+			};
+			const requestDb = getRequestContext()?.db;
+			if (requestDb) {
+				// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core owns the database in the restored request context.
+				return run(requestDb as Kysely<Database>);
+			}
+			const { withBridgeDb } = await import("./bridge-db.js");
+			return withBridgeDb(this.#database, run, this.#env.DB);
+		});
 	}
 
-	#validateCollection(collection: string): void {
-		if (!COLLECTION_NAME_REGEX.test(collection)) {
-			throw new Error(`Invalid collection name: ${collection}`);
-		}
-	}
-
-	async contentCreate(
+	contentCreate(
 		collection: string,
 		data: Record<string, unknown>,
-		options?: ContentCreateOptions,
-		originHookInput?: string,
-	): Promise<
-		| PluginContentItem
-		| { __emdashContentCreateError: true; error: { code: string; message: string } }
-	> {
-		this.#requireCapability("content:write");
-		this.#validateCollection(collection);
-		let locale: string;
-		try {
-			locale = await resolveLocale(options?.locale, this.#i18nConfig);
-		} catch (error) {
-			return {
-				__emdashContentCreateError: true,
-				error: {
-					code: "VALIDATION_ERROR",
-					message: error instanceof Error ? error.message : "Invalid locale",
-				},
-			};
-		}
-		if (!this.#contentCreate) throw new Error("Content creation is not configured");
-		const originHook =
-			originHookInput === "content:beforeSave" || originHookInput === "content:afterSave"
-				? originHookInput
-				: undefined;
-		try {
-			return await this.#runInContext(async () => {
-				const recordWrite = await this.#beforeContentWrite?.();
-				const created = await this.#contentCreate!(this.#pluginId, collection, data, {
-					locale,
-					translationOf: options?.translationOf,
-					originHook,
-					sandboxOrigin: true,
-				});
-				if (recordWrite) await recordWrite();
-				return created;
-			});
-		} catch (error) {
-			const { createSandboxRouteError, getSandboxRouteErrorDetails } =
-				await import("emdash/internal/plugins/host");
-			const fenceError = getSandboxRouteErrorDetails(error);
-			if (fenceError) throw createSandboxRouteError(fenceError.code);
-			const code =
-				typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
-			if (typeof code === "string" && CONTENT_CREATE_ERROR_CODES.has(code)) {
-				return {
-					__emdashContentCreateError: true,
-					error: {
-						code,
-						message: error instanceof Error ? error.message : "Content create failed",
-					},
-				};
-			}
-			throw error;
-		}
+		options?: Record<string, unknown>,
+		originHook?: string,
+	) {
+		return this.#run("content/create", { collection, data, options, originHook });
 	}
 
-	#requireContentActions(
-		capability: "content:publish" | "content:restore",
-	): ContentActionCallbacks {
-		this.#requireCapability(capability);
-		if (!this.#contentActions) throw new Error("Content actions are not configured");
-		return this.#contentActions;
+	contentUpdate(collection: string, id: string, data: Record<string, unknown>) {
+		return this.#run("content/update", { collection, id, data });
+	}
+
+	contentDelete(collection: string, id: string) {
+		return this.#run("content/delete", { collection, id });
 	}
 
 	contentGetVersioned(collection: string, id: string) {
-		this.#validateCollection(collection);
-		return forwardContentAction(() =>
-			this.#runInContext(() =>
-				this.#requireContentActions("content:publish").getVersioned(this.#pluginId, collection, id),
-			),
-		);
+		return this.#run("content/getVersioned", { collection, id });
 	}
 
 	contentPublish(collection: string, id: string, revision: string, _invocationId?: string) {
-		this.#validateCollection(collection);
-		return forwardContentAction(() =>
-			this.#runInContext(() =>
-				this.#requireContentActions("content:publish").publish(
-					this.#pluginId,
-					collection,
-					id,
-					{ _rev: revision },
-					this.#invocationId,
-				),
-			),
-		);
+		return this.#run("content/publish", { collection, id, revision });
 	}
 
 	contentUnpublish(collection: string, id: string, revision: string, _invocationId?: string) {
-		this.#validateCollection(collection);
-		return forwardContentAction(() =>
-			this.#runInContext(() =>
-				this.#requireContentActions("content:publish").unpublish(
-					this.#pluginId,
-					collection,
-					id,
-					{ _rev: revision },
-					this.#invocationId,
-				),
-			),
-		);
+		return this.#run("content/unpublish", { collection, id, revision });
 	}
 
 	contentSchedule(
@@ -224,91 +141,31 @@ export class PluginRuntimeBridge extends RpcTarget {
 		revision: string,
 		_invocationId?: string,
 	) {
-		this.#validateCollection(collection);
-		return forwardContentAction(() =>
-			this.#runInContext(() =>
-				this.#requireContentActions("content:publish").schedule(
-					this.#pluginId,
-					collection,
-					id,
-					{ scheduledAt, _rev: revision },
-					this.#invocationId,
-				),
-			),
-		);
+		return this.#run("content/schedule", { collection, id, scheduledAt, revision });
 	}
 
 	contentUnschedule(collection: string, id: string, revision: string, _invocationId?: string) {
-		this.#validateCollection(collection);
-		return forwardContentAction(() =>
-			this.#runInContext(() =>
-				this.#requireContentActions("content:publish").unschedule(
-					this.#pluginId,
-					collection,
-					id,
-					{ _rev: revision },
-					this.#invocationId,
-				),
-			),
-		);
+		return this.#run("content/unschedule", { collection, id, revision });
 	}
 
 	contentGetTrashedVersioned(collection: string, id: string) {
-		this.#validateCollection(collection);
-		return forwardContentAction(() =>
-			this.#runInContext(() =>
-				this.#requireContentActions("content:restore").getTrashedVersioned(
-					this.#pluginId,
-					collection,
-					id,
-				),
-			),
-		);
+		return this.#run("content/getTrashedVersioned", { collection, id });
 	}
 
 	contentRestore(collection: string, id: string, revision: string, _invocationId?: string) {
-		this.#validateCollection(collection);
-		return forwardContentAction(() =>
-			this.#runInContext(() =>
-				this.#requireContentActions("content:restore").restore(
-					this.#pluginId,
-					collection,
-					id,
-					{ _rev: revision },
-					this.#invocationId,
-				),
-			),
-		);
+		return this.#run("content/restore", { collection, id, revision });
 	}
 
-	mediaDelete(id: string): Promise<boolean> {
-		this.#requireCapability("media:write");
-		if (!this.#mediaDelete) throw new Error("Media deletion is not configured");
-		return this.#runInContext(async () => {
-			const { deleted, cacheKey } = await this.#mediaDelete!(id);
-			if (cacheKey) {
-				await this.#contentActions?.invalidateMedia?.(this.#pluginId, cacheKey, this.#invocationId);
-			}
-			return deleted;
-		});
+	mediaDelete(id: string, _invocationId?: string) {
+		return this.#run("media/delete", { id });
 	}
 
-	taxonomyCreateTerm(
-		taxonomy: string,
-		input: Parameters<TaxonomyAccessWithWrite["createTerm"]>[1],
-	) {
-		this.#requireCapability("taxonomies:write");
-		if (!this.#taxonomyWrite) throw new Error("Taxonomy mutations are not available");
-		return this.#runInContext(() => this.#taxonomyWrite!.createTerm(taxonomy, input));
+	taxonomyCreateTerm(taxonomy: string, input: unknown) {
+		return this.#run("taxonomy/createTerm", { taxonomy, input });
 	}
 
 	taxonomyAddEntryTerms(collection: string, entryId: string, taxonomy: string, termIds: string[]) {
-		this.#validateCollection(collection);
-		this.#requireCapability("taxonomies:write");
-		if (!this.#taxonomyWrite) throw new Error("Taxonomy mutations are not available");
-		return this.#runInContext(() =>
-			this.#taxonomyWrite!.addEntryTerms(collection, entryId, taxonomy, termIds),
-		);
+		return this.#run("taxonomy/addEntryTerms", { collection, entryId, taxonomy, termIds });
 	}
 
 	taxonomyRemoveEntryTerms(
@@ -317,60 +174,10 @@ export class PluginRuntimeBridge extends RpcTarget {
 		taxonomy: string,
 		termIds: string[],
 	) {
-		this.#validateCollection(collection);
-		this.#requireCapability("taxonomies:write");
-		if (!this.#taxonomyWrite) throw new Error("Taxonomy mutations are not available");
-		return this.#runInContext(() =>
-			this.#taxonomyWrite!.removeEntryTerms(collection, entryId, taxonomy, termIds),
-		);
+		return this.#run("taxonomy/removeEntryTerms", { collection, entryId, taxonomy, termIds });
 	}
 
-	async commentSetStatus(
-		id: string,
-		status: PluginCommentStatus,
-		expectedStatus: PluginCommentStatus,
-	): Promise<
-		| PluginComment
-		| {
-				__emdashCommentError: {
-					code:
-						| "COMMENT_STATUS_CONFLICT"
-						| "COMMENT_MODERATION_IN_PROGRESS"
-						| "COMMENT_STATUS_INVALID";
-					message: string;
-					currentStatus?: string;
-				};
-		  }
-	> {
-		this.#requireCapability("comments:moderate");
-		const invalid =
-			invalidCommentStatus(status, "status") ??
-			invalidCommentStatus(expectedStatus, "expectedStatus");
-		if (invalid)
-			return { __emdashCommentError: { code: "COMMENT_STATUS_INVALID", message: invalid } };
-		if (!this.#commentModerate) throw new Error("Comment moderation is unavailable");
-		try {
-			return await this.#runInContext(() =>
-				this.#commentModerate!(this.#pluginId, id, status, expectedStatus),
-			);
-		} catch (error) {
-			if (typeof error === "object" && error !== null && "code" in error) {
-				const code = error.code;
-				const currentStatus = "currentStatus" in error ? error.currentStatus : undefined;
-				if (
-					(code === "COMMENT_STATUS_CONFLICT" && typeof currentStatus === "string") ||
-					code === "COMMENT_MODERATION_IN_PROGRESS"
-				) {
-					return {
-						__emdashCommentError: {
-							code,
-							message: error instanceof Error ? error.message : "Comment moderation failed",
-							...(typeof currentStatus === "string" ? { currentStatus } : {}),
-						},
-					};
-				}
-			}
-			throw error;
-		}
+	commentSetStatus(id: string, status: string, expectedStatus: string) {
+		return this.#run("comments/setStatus", { id, status, expectedStatus });
 	}
 }

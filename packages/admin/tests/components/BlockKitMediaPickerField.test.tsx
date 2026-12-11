@@ -1,7 +1,9 @@
 import * as React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+import { BlockKitFieldWidget } from "../../src/components/BlockKitFieldWidget";
 import { BlockKitMediaPickerField } from "../../src/components/BlockKitMediaPickerField";
+import { BlockKitRepeater } from "../../src/components/PortableTextEditor";
 import { render } from "../utils/render";
 
 // Stub MediaPickerModal as a test seam so tests can drive the picker selection
@@ -239,5 +241,161 @@ describe("BlockKitMediaPickerField", () => {
 			(removeBtn.element() as HTMLElement).click();
 			expect(onChange).toHaveBeenCalledWith("hero", "");
 		});
+	});
+});
+
+describe("BlockKitMediaPickerField dark variant", () => {
+	const primary = "/_emdash/api/media/file/a.png";
+	const dark = "/_emdash/api/media/file/b.png";
+
+	it("offers no dark slot until a primary image is selected", async () => {
+		const { screen } = await renderField({ darkActionId: "hero_dark" });
+		await expect.element(screen.getByText("Add dark mode variant")).not.toBeInTheDocument();
+	});
+
+	it("stores the picked variant under the configured darkActionId", async () => {
+		const onChange = vi.fn();
+		const { screen } = await renderField({
+			darkActionId: "heroDark",
+			value: primary,
+			onChange,
+		});
+		(screen.getByText("Add dark mode variant").element() as HTMLElement).click();
+		await expect.element(screen.getByTestId("media-picker-modal")).toBeInTheDocument();
+		(screen.getByText("pick-url").element() as HTMLElement).click();
+		expect(onChange).toHaveBeenCalledWith("heroDark", "https://cdn.example/ext.jpg");
+	});
+
+	it("keeps the variant when the primary is replaced", async () => {
+		const onChange = vi.fn();
+		const { screen } = await renderField({
+			darkActionId: "hero_dark",
+			value: primary,
+			darkValue: dark,
+			onChange,
+		});
+		(screen.getByLabelText("Replace Hero", { exact: true }).element() as HTMLElement).click();
+		await expect.element(screen.getByTestId("media-picker-modal")).toBeInTheDocument();
+		(screen.getByText("pick-url").element() as HTMLElement).click();
+		expect(onChange).toHaveBeenCalledTimes(1);
+		expect(onChange).toHaveBeenCalledWith("hero", "https://cdn.example/ext.jpg");
+	});
+
+	it("clears both values in one update when the primary is removed", async () => {
+		const onChange = vi.fn();
+		const onChangeMany = vi.fn();
+		const { screen } = await renderField({
+			darkActionId: "heroDark",
+			value: primary,
+			darkValue: dark,
+			onChange,
+			onChangeMany,
+		});
+		(screen.getByLabelText("Remove Hero", { exact: true }).element() as HTMLElement).click();
+		expect(onChangeMany).toHaveBeenCalledWith({ hero: "", heroDark: "" });
+		expect(onChange).not.toHaveBeenCalled();
+	});
+
+	it("removes only the variant from its own card", async () => {
+		const onChange = vi.fn();
+		const { screen } = await renderField({
+			darkActionId: "hero_dark",
+			value: primary,
+			darkValue: dark,
+			onChange,
+		});
+		(screen.getByLabelText("Remove Hero (dark mode)").element() as HTMLElement).click();
+		expect(onChange).toHaveBeenCalledWith("hero_dark", "");
+	});
+
+	it("clears both primary and dark keys on one repeater item without touching siblings", async () => {
+		const onChange = vi.fn();
+		const repeaterField = {
+			type: "repeater" as const,
+			action_id: "partners",
+			label: "Partners",
+			item_label: "Partner",
+			fields: [
+				{
+					type: "media_picker" as const,
+					action_id: "mark",
+					label: "Mark",
+					dark_action_id: "mark_dark",
+				},
+			],
+		};
+
+		function Harness() {
+			const [rows, setRows] = React.useState<unknown[]>([
+				{ mark: "/media/other.png", mark_dark: "/media/other-dark.png" },
+			]);
+			return (
+				<BlockKitRepeater
+					field={repeaterField}
+					value={rows}
+					onChange={(actionId, next) => {
+						onChange(actionId, next);
+						setRows(next as unknown[]);
+					}}
+				/>
+			);
+		}
+
+		const screen = await render(<Harness />);
+		(screen.getByRole("button", { name: "Add Partner" }).element() as HTMLElement).click();
+		await expect.element(screen.getByText("Select media")).toBeInTheDocument();
+
+		(screen.getByText("Select media").element() as HTMLElement).click();
+		await expect.element(screen.getByTestId("media-picker-modal")).toBeInTheDocument();
+		(screen.getByText("pick-local").element() as HTMLElement).click();
+
+		await expect.element(screen.getByText("Add dark mode variant")).toBeInTheDocument();
+		(screen.getByText("Add dark mode variant").element() as HTMLElement).click();
+		await expect.element(screen.getByTestId("media-picker-modal")).toBeInTheDocument();
+		(screen.getByText("pick-url").element() as HTMLElement).click();
+
+		expect(onChange).toHaveBeenLastCalledWith("partners", [
+			{ mark: "/media/other.png", mark_dark: "/media/other-dark.png" },
+			{
+				mark: "/_emdash/api/media/file/uploads/photo%20one.png",
+				mark_dark: "https://cdn.example/ext.jpg",
+			},
+		]);
+
+		await expect.element(screen.getByLabelText("Remove Mark (dark mode)")).toBeInTheDocument();
+
+		(screen.getByLabelText("Remove Mark", { exact: true }).element() as HTMLElement).click();
+		expect(onChange).toHaveBeenLastCalledWith("partners", [
+			{ mark: "/media/other.png", mark_dark: "/media/other-dark.png" },
+			{ mark: "", mark_dark: "" },
+		]);
+	});
+
+	it("hides the dark variant slot in BlockKitFieldWidget when dark_action_id collides with a sibling", async () => {
+		const onChange = vi.fn();
+		const screen = await render(
+			<BlockKitFieldWidget
+				label="Branding"
+				elements={[
+					{
+						type: "media_picker",
+						action_id: "logo",
+						label: "Logo",
+						dark_action_id: "caption",
+					},
+					{
+						type: "text_input",
+						action_id: "caption",
+						label: "Caption",
+					},
+				]}
+				value={{ logo: "/media/logo.png", caption: "Keep me" }}
+				onChange={onChange}
+			/>,
+		);
+
+		await expect.element(screen.getByText("Add dark mode variant")).not.toBeInTheDocument();
+		(screen.getByLabelText("Remove Logo", { exact: true }).element() as HTMLElement).click();
+		expect(onChange).toHaveBeenLastCalledWith({ logo: "", caption: "Keep me" });
 	});
 });

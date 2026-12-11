@@ -8,4 +8,4 @@ export {
 	handleEditorialThreadCreate,
 } from "../api/handlers/editorial-comments.js";
 export type { EditorialActor, EditorialEntryRef } from "../api/handlers/editorial-comments.js";
-export { locateQuote } from "@emdash-cms/admin/internal/editorial-anchors";
+export { locateQuote } from "@emdash-cms/internal-utils/editorial-anchors";

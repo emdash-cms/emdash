@@ -7,7 +7,13 @@ import { PUT as putReplace } from "../../../src/astro/routes/api/media/[id]/repl
 import { MediaFolderRepository } from "../../../src/database/repositories/media-folders.js";
 import { MediaRepository } from "../../../src/database/repositories/media.js";
 import type { Database } from "../../../src/database/types.js";
+import { waitForDeferredTasks } from "../../../src/deferred-tasks.js";
+import type { EmDashRuntime } from "../../../src/emdash-runtime.js";
+import { definePlugin } from "../../../src/plugins/define-plugin.js";
+import type { MediaAfterUploadEvent } from "../../../src/plugins/types.js";
 import { computeContentHash } from "../../../src/utils/hash.js";
+import { createTestRuntime } from "../../utils/mcp-runtime.js";
+import { streamedRequest } from "../../utils/streamed-request.js";
 import { setupTestDatabase, teardownTestDatabase } from "../../utils/test-db.js";
 
 type User = { id: string; role: 20 | 30 | 40 | 50 };
@@ -72,6 +78,7 @@ function buildContext(options: {
 	user?: User | null;
 	maxUploadSize?: number;
 	replaceMetadata?: ReplaceMetadata;
+	runtimeReplaceMetadata?: EmDashRuntime["handleMediaReplaceMetadata"];
 	cache?: ReturnType<typeof routeCache>;
 }): APIContext {
 	const user = options.user === undefined ? { id: "author-1", role: 30 as const } : options.user;
@@ -86,10 +93,12 @@ function buildContext(options: {
 				config: { maxUploadSize: options.maxUploadSize },
 				...(options.includeStorage === false ? {} : { storage: options.storage }),
 				handleMediaGet: (id: string) => handleMediaGet(options.db, id),
-				handleMediaReplaceMetadata: (
-					options.replaceMetadata ??
-					((db, id, key, metadata) => handleMediaReplaceMetadata(db, id, key, metadata))
-				).bind(null, options.db),
+				handleMediaReplaceMetadata:
+					options.runtimeReplaceMetadata ??
+					(
+						options.replaceMetadata ??
+						((db, id, key, metadata) => handleMediaReplaceMetadata(db, id, key, metadata))
+					).bind(null, options.db),
 			},
 			user:
 				user === null ? undefined : { ...user, email: `${user.id}@example.com`, name: "Test user" },
@@ -129,6 +138,42 @@ describe("PUT /media/:id/replace", () => {
 		await db.updateTable("media").set({ id: "media-1" }).where("id", "=", item.id).execute();
 		return (await repo.findById("media-1"))!;
 	}
+
+	it("attributes a replacement upload to the editor rather than the media author", async () => {
+		const original = await createImage();
+		const events: MediaAfterUploadEvent[] = [];
+		const runtime = createTestRuntime(db, {
+			plugins: [
+				definePlugin({
+					id: "replacement-actor-probe",
+					version: "1.0.0",
+					capabilities: ["media:read"],
+					hooks: {
+						"media:afterUpload": async (event) => {
+							events.push(event);
+						},
+					},
+				}),
+			],
+		});
+		const response = await putReplace(
+			buildContext({
+				db,
+				request: replaceRequest(),
+				storage: memoryStorage(),
+				user: { id: "editor-1", role: 40 },
+				runtimeReplaceMetadata: runtime.handleMediaReplaceMetadata.bind(runtime),
+			}),
+		);
+
+		expect(response.status).toBe(200);
+		await waitForDeferredTasks();
+		expect(events).toHaveLength(1);
+		expect(events[0]).toMatchObject({
+			media: { id: original.id, size: 4 },
+			actor: { id: "editor-1", role: 40, source: "api" },
+		});
+	});
 
 	it.each([
 		{ label: "owner", user: { id: "author-1", role: 30 as const } },
@@ -356,6 +401,34 @@ describe("PUT /media/:id/replace", () => {
 		expect((await pending).status).toBe(404);
 		expect(storage.upload).not.toHaveBeenCalled();
 		expect(storage.objects.has(original.storageKey)).toBe(false);
+	});
+
+	it("stops reading a body without Content-Length once it passes the upload size limit", async () => {
+		const original = await createImage();
+		const storage = memoryStorage();
+		const form = new FormData();
+		form.set("file", new File([new Uint8Array([9, 8, 7, 6])], "crop.png", { type: "image/png" }));
+		form.set("width", "600");
+		form.set("height", "400");
+		form.set("padding", "x".repeat(256 * 1024));
+		const { request, progress } = await streamedRequest(
+			new Request("http://localhost/_emdash/api/media/media-1/replace", {
+				method: "PUT",
+				headers: { "X-EmDash-Request": "1" },
+				body: form,
+			}),
+		);
+
+		const response = await putReplace(buildContext({ db, request, storage, maxUploadSize: 1024 }));
+
+		expect(response.status).toBe(413);
+		expect(storage.upload).not.toHaveBeenCalled();
+		const { sent, total, cancelled } = progress();
+		expect(cancelled).toBe(true);
+		expect(sent).toBeLessThan(total);
+		expect((await new MediaRepository(db).findById(original.id))?.contentHash).toBe(
+			original.contentHash,
+		);
 	});
 
 	it("refuses another author's image before reading the request body", async () => {

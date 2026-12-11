@@ -7,7 +7,12 @@ const { fakeEnv, adapterGET, imageConfig, virtualConfig } = vi.hoisted(() => ({
 	adapterGET: vi.fn(async () => new Response("adapter", { status: 418 })),
 	imageConfig: {
 		service: { entrypoint: "@astrojs/cloudflare/image-service-workerd" },
-	} as { service: { entrypoint: string }; assetQueryParams?: URLSearchParams },
+	} as {
+		service:
+			| { entrypoint: string }
+			| { build: { entrypoint: string }; runtime: { entrypoint: string } };
+		assetQueryParams?: URLSearchParams;
+	},
 }));
 
 vi.mock("virtual:emdash/config", () => ({ default: virtualConfig }));
@@ -80,12 +85,34 @@ function installImages() {
 afterEach(() => {
 	for (const key of Object.keys(fakeEnv)) delete fakeEnv[key];
 	delete imageConfig.assetQueryParams;
-	imageConfig.service.entrypoint = "@astrojs/cloudflare/image-service-workerd";
+	imageConfig.service = { entrypoint: "@astrojs/cloudflare/image-service-workerd" };
 	delete virtualConfig.routeCacheProvider;
 	vi.clearAllMocks();
+	vi.restoreAllMocks();
 });
 
 describe("Cloudflare image endpoint", () => {
+	it.each(["jpg", "jpeg"])(
+		"transforms JPEG requests with f=%s instead of serving the original",
+		async (format) => {
+			const { transform, output } = installImages();
+			const { ctx } = context(`w=1200&h=630&q=80&f=${format}&fit=cover&position=center`);
+
+			const response = await GET(ctx as never);
+
+			expect(response.status).toBe(200);
+			expect(response.headers.get("Content-Type")).toBe("image/jpeg");
+			expect(await response.text()).toBe("transformed");
+			expect(transform).toHaveBeenCalledWith({
+				width: 1200,
+				height: 630,
+				fit: "crop",
+				gravity: "center",
+			});
+			expect(output).toHaveBeenCalledWith({ format: "image/jpeg", quality: 80 });
+		},
+	);
+
 	it.each([
 		["low", 25],
 		["mid", 50],
@@ -137,7 +164,7 @@ describe("Cloudflare image endpoint", () => {
 		"preserves custom-service parameters with cache enabled=%s",
 		async (enabled) => {
 			installImages();
-			imageConfig.service.entrypoint = "./custom-image-service.ts";
+			imageConfig.service = { entrypoint: "./custom-image-service.ts" };
 			const { ctx } = context("w=120&size=thumbnail");
 			ctx.cache.enabled = enabled;
 
@@ -250,6 +277,62 @@ describe("Cloudflare image endpoint", () => {
 		expect(response.status).toBe(200);
 		expect(await response.text()).toBe("source");
 		expect(ctx.cache.set.mock.calls).toEqual([[false]]);
+	});
+
+	describe.each(["transform", "storage"])("%s error diagnostics", (stage) => {
+		it.each([
+			...([9422, 9432, 9413] as const).map((code) => ({
+				label: `non-enumerable Images error ${code}`,
+				error: Object.defineProperty(new Error(`Images error ${code}`), "code", { value: code }),
+				code,
+				message: `Images error ${code}`,
+			})),
+			{
+				label: "plain Error",
+				error: new Error("unavailable"),
+				code: undefined,
+				message: "unavailable",
+			},
+			{ label: "string", error: "unavailable", code: undefined, message: "unavailable" },
+			{ label: "null", error: null, code: undefined, message: "null" },
+			{ label: "undefined", error: undefined, code: undefined, message: "undefined" },
+		])("logs serializable details for $label", async ({ error, code, message }) => {
+			const { output } = installImages();
+			const { ctx, storage } = context("w=120");
+			const log = vi.spyOn(console, "error").mockImplementation(() => {});
+			if (stage === "transform") output.mockRejectedValueOnce(error);
+			else storage.download.mockRejectedValueOnce(error);
+
+			const response = await GET(ctx as never);
+
+			expect(response.status).toBe(stage === "transform" ? 200 : 500);
+			expect(await response.text()).toBe(
+				stage === "transform" ? "source" : "Internal Server Error",
+			);
+			expect(log).toHaveBeenCalledExactlyOnceWith(
+				stage === "transform"
+					? "[emdash] image transform failed, serving the original:"
+					: "[emdash] image transform failed:",
+				{ key: "photo.jpg", code, message },
+				error,
+			);
+			expect(JSON.parse(JSON.stringify(log.mock.calls[0]![1]))).toEqual({
+				key: "photo.jpg",
+				...(code === undefined ? {} : { code }),
+				message,
+			});
+		});
+	});
+
+	it("does not log missing storage objects as transform failures", async () => {
+		const { ctx, storage } = context("w=120");
+		storage.download.mockRejectedValueOnce(new Error("NOT_FOUND"));
+		const log = vi.spyOn(console, "error").mockImplementation(() => {});
+
+		const response = await GET(ctx as never);
+
+		expect(response.status).toBe(404);
+		expect(log).not.toHaveBeenCalled();
 	});
 
 	it("leaves a disabled route cache untouched when the transform fails", async () => {
@@ -497,6 +580,60 @@ describe("cloudflare image endpoint storage body", () => {
 		});
 		expect(response.status).toBe(200);
 		expect(response.headers.get("ETag")).not.toBe(first.response.headers.get("ETag"));
+	});
+
+	it("recognizes split build/runtime Cloudflare image service configs", async () => {
+		imageConfig.service = {
+			build: { entrypoint: "astro/assets/services/sharp" },
+			runtime: { entrypoint: "@astrojs/cloudflare/image-service-workerd" },
+		};
+		const { ctx, storage } = context("w=150&extra=1");
+
+		const response = await GET(ctx as never);
+
+		expect(response.status).toBe(301);
+		expect(response.headers.get("Location")).toBe(
+			"/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fphoto.jpg&w=150",
+		);
+		expect(storage.download).not.toHaveBeenCalled();
+	});
+
+	it("recognizes Astro 7.5 dev binding image service for canonical redirect and route caching", async () => {
+		installImages();
+		imageConfig.service = { entrypoint: "@astrojs/cloudflare/image-service-binding" };
+		const { ctx: nonCanonicalCtx, storage: nonCanonicalStorage } = context("w=150&extra=1");
+
+		const redirect = await GET(nonCanonicalCtx as never);
+
+		expect(redirect.status).toBe(301);
+		expect(redirect.headers.get("Location")).toBe(
+			"/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fphoto.jpg&w=150",
+		);
+		expect(nonCanonicalStorage.download).not.toHaveBeenCalled();
+
+		const { ctx: canonicalCtx } = context("w=150");
+		const response = await GET(canonicalCtx as never);
+
+		expect(response.status).toBe(200);
+		expect(canonicalCtx.cache.set).toHaveBeenCalledWith(
+			expect.objectContaining({ tags: ["emdash:media:photo.jpg"] }),
+		);
+	});
+
+	it("skips canonical redirect and route caching for split configs with a custom runtime service", async () => {
+		installImages();
+		imageConfig.service = {
+			build: { entrypoint: "@astrojs/cloudflare/image-service-workerd" },
+			runtime: { entrypoint: "./custom-image-service.ts" },
+		};
+		const { ctx } = context("w=120&size=thumbnail");
+
+		const response = await GET(ctx as never);
+
+		expect(response.status).toBe(200);
+		expect(response.headers.has("Location")).toBe(false);
+		expect(ctx.cache.set).not.toHaveBeenCalled();
+		expect(await response.text()).toBe("transformed");
 	});
 });
 

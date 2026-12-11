@@ -206,7 +206,7 @@ Do not put HTML in `reason`. The admin renders the value as text.
 
 From the host process, throw `ContentSaveRejectedError` (exported from `emdash`) instead. The API returns `SAVE_REJECTED` with your message. Any other exception from either execution mode fails the save with a generic `CONTENT_HOOK_ERROR` response.
 
-**Event:** `{ content, collection, isNew, id, actor, editedBy }` — **Returns:** modified content, a sandbox hook error result, or `void`. On an update, `id` is the ID of the existing item and `content` holds only the submitted field values; load the stored item with `ctx.content.get(event.collection, event.id)`. The entry's slug is not part of `content`, and a `slug` key returned from the hook fails validation as an unknown field. Authenticated REST, visual editing, and MCP saves include `actor.id` and the numeric `actor.role`. Internal writes without an authenticated user omit `actor`.
+**Event:** `{ content, collection, isNew, id, actor, editedBy }` — **Returns:** modified content, a sandbox hook error result, or `void`. On an update, `id` is the ID of the existing item and `content` holds only the submitted field values; load the stored item with `ctx.content.get(event.collection, event.id)`. The entry's slug is not part of `content`. Return a string `slug` with the field values to change it. Other keys that are not collection fields, such as `status`, are ignored. Authenticated REST, visual editing, and MCP saves include `actor.id` and the numeric `actor.role`. Internal writes without an authenticated user omit `actor`.
 
 `editedBy` lists the IDs of the users whose edits the save holds, latest first, and is absent from saves without an `actor`. A hook that checks `actor.role` before it accepts content must check the role of every user in `editedBy`, as the [hooks reference](/reference/hooks/#contentbeforesave) explains.
 
@@ -246,7 +246,7 @@ Runs before content is deleted. Return `false` to cancel; `true` or `void` allow
 },
 ```
 
-**Event:** `{ id, collection, permanent: false }` — **Returns:** `boolean | void`
+**Event:** `{ id, collection, permanent: false, actor? }` — **Returns:** `boolean | void`. Authenticated deletions include `actor` with `id`, numeric `role`, and optional `source`; internal deletions omit it.
 
 This hook runs before an entry is moved to trash. Removing an entry permanently from trash does not run `content:beforeDelete` again.
 
@@ -260,7 +260,7 @@ Runs after content is successfully deleted.
 },
 ```
 
-**Event:** `{ id, collection, permanent }` — **Returns:** `Promise<void>`. `permanent` is `false` when the entry was moved to trash and `true` when the entry was removed permanently.
+**Event:** `{ id, collection, permanent, actor? }` — **Returns:** `Promise<void>`. `permanent` is `false` when the entry was moved to trash and `true` when the entry was removed permanently. Authenticated deletions include `actor` with `id`, numeric `role`, and optional `source`; internal deletions omit it.
 
 Declare `hooks.content-policy:register` to inspect and reject publication, scheduling, or unpublication without receiving content read, write, or publication-action access.
 
@@ -303,31 +303,31 @@ Runs before live content is removed.
 
 Runs after content is promoted from draft to live. Requires `content:read` capability.
 
-**Event:** `{ content, collection }` — **Returns:** `Promise<void>`
+**Event:** `{ content, collection, actor? }` — **Returns:** `Promise<void>`. Authenticated state changes include `actor` with `id`, numeric `role`, and optional `source`; internal and system state changes omit it.
 
 ### `content:afterUnpublish`
 
 Runs after content is reverted from live to draft. Requires `content:read` capability.
 
-**Event:** `{ content, collection }` — **Returns:** `Promise<void>`
+**Event:** `{ content, collection, actor? }` — **Returns:** `Promise<void>`. Authenticated state changes include `actor` with `id`, numeric `role`, and optional `source`; internal and system state changes omit it.
 
 ### `content:afterRestore`
 
 Runs after trashed content is restored. Requires `content:read` capability.
 
-**Event:** `{ content, collection }` — **Returns:** `Promise<void>`
+**Event:** `{ content, collection, actor? }` — **Returns:** `Promise<void>`. Authenticated state changes include `actor` with `id`, numeric `role`, and optional `source`; internal and system state changes omit it.
 
 ### `content:afterSchedule`
 
 Runs after content is scheduled for future publishing. Requires `content:read` capability.
 
-**Event:** `{ content, collection }` — **Returns:** `Promise<void>`
+**Event:** `{ content, collection, actor? }` — **Returns:** `Promise<void>`. Authenticated state changes include `actor` with `id`, numeric `role`, and optional `source`; internal and system state changes omit it.
 
 ### `content:afterUnschedule`
 
 Runs after scheduled content is unscheduled. Requires `content:read` capability.
 
-**Event:** `{ content, collection }` — **Returns:** `Promise<void>`
+**Event:** `{ content, collection, actor? }` — **Returns:** `Promise<void>`. Authenticated state changes include `actor` with `id`, numeric `role`, and optional `source`; internal and system state changes omit it.
 
 ## Media hooks
 
@@ -353,11 +353,11 @@ Runs before a file is uploaded. Return modified file metadata or throw to cancel
 
 Runs after a file is successfully uploaded.
 
-**Event:** `{ media: { id, filename, mimeType, size, url, createdAt } }` — **Returns:** `Promise<void>`
+**Event:** `{ media: { id, filename, mimeType, size, url, createdAt }, actor? }` — **Returns:** `Promise<void>`. Authenticated uploads include `actor` with `id`, numeric `role`, and optional `source`; internal and system uploads omit it.
 
 ## Public-page hooks
 
-These let plugins contribute to rendered public pages. Templates opt in by including the `<EmDashHead>`, `<EmDashBodyStart>`, and `<EmDashBodyEnd>` components from `emdash/ui`.
+These let plugins contribute to rendered public pages. Templates opt in by including the `<EmDashHead>`, `<EmDashBodyStart>`, and `<EmDashBodyEnd>` components from `emdash/ui/hooks`.
 
 ### `page:metadata`
 

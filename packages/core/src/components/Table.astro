@@ -6,9 +6,10 @@ import {
 	normalizePortableTextTable,
 	type PortableTextTableBlock,
 	type PortableTextTableCell,
-} from "@emdash-cms/admin/portable-text-table";
+} from "@emdash-cms/internal-utils/portable-text-table";
 import { PortableText } from "astro-portabletext";
 import { emdashMarkComponents } from "./marks.js";
+import { getNestedComponents } from "./portable-text-components.js";
 
 export interface Props {
 	node: unknown;
@@ -19,8 +20,9 @@ interface PlacedCell {
 	column: number;
 }
 
-const markComponents = { mark: emdashMarkComponents };
 const { node } = Astro.props;
+const nestedComponents = getNestedComponents(node);
+const cellComponents = { ...nestedComponents, mark: nestedComponents?.mark ?? emdashMarkComponents };
 let generatedKey = 0;
 const normalized = normalizePortableTextTable(node, {
 	path: "render:table",
@@ -150,7 +152,7 @@ function cellAttributes(cell: PortableTextTableCell, scope?: "col" | "row") {
 					<tr>
 						{headerRow.map(({ cell }) => (
 							<th {...cellAttributes(cell, "col")}>
-								<PortableText value={cellToBlock(cell)} components={markComponents} />
+								<PortableText value={cellToBlock(cell)} components={cellComponents} />
 							</th>
 						))}
 					</tr>
@@ -167,7 +169,7 @@ function cellAttributes(cell: PortableTextTableCell, scope?: "col" | "row") {
 								cell.isHeader && column === 0 && (cell.rowspan ?? 1) === 1 ? "row" : undefined;
 							return (
 								<CellTag {...cellAttributes(cell, scope)}>
-									<PortableText value={cellToBlock(cell)} components={markComponents} />
+									<PortableText value={cellToBlock(cell)} components={cellComponents} />
 								</CellTag>
 							);
 						})}

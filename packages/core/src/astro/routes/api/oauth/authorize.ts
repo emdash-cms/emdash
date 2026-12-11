@@ -30,7 +30,9 @@ import {
 	APPROVE_GUARD_PATH,
 	getApproveGuardVersion,
 } from "#api/oauth-approve-guard.js";
-import { getPublicOrigin, withBase } from "#api/public-url.js";
+import { withBase } from "#api/public-url.js";
+import { BodyTooLargeError, readRequestFormData } from "#api/request-body.js";
+import { getBrowserOrigin, getSiteOrigin } from "#api/site-origin.js";
 import { isValidScope } from "#auth/api-tokens.js";
 
 export const prerender = false;
@@ -49,6 +51,17 @@ function generateCsrfToken(): string {
 	const bytes = new Uint8Array(32);
 	crypto.getRandomValues(bytes);
 	return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Build a mutable 302 redirect response (`Response.redirect()` returns immutable headers). */
+function redirectResponse(location: string): Response {
+	return new Response(null, {
+		status: 302,
+		headers: {
+			Location: location,
+			"Cache-Control": "no-store",
+		},
+	});
 }
 
 // ---------------------------------------------------------------------------
@@ -132,9 +145,9 @@ export const GET: APIRoute = async ({ url, locals, session }) => {
 
 	// If not authenticated, redirect to login with return URL
 	if (!user) {
-		const loginUrl = new URL("/_emdash/admin/login", getPublicOrigin(url, emdash?.config));
+		const loginUrl = new URL("/_emdash/admin/login", getSiteOrigin(url, emdash?.config));
 		loginUrl.searchParams.set("redirect", url.pathname + url.search);
-		return Response.redirect(loginUrl.toString(), 302);
+		return redirectResponse(loginUrl.toString());
 	}
 
 	// Parse and validate scopes
@@ -210,14 +223,25 @@ export const POST: APIRoute = async ({ request, locals, session }) => {
 	// Only the consent page this route rendered may submit the form. A form
 	// cannot send X-EmDash-Request, so its Origin header is checked instead.
 	const requestUrl = new URL(request.url);
-	if (!isSameOriginFormPost(request, requestUrl, getPublicOrigin(requestUrl, emdash.config))) {
+	if (!isSameOriginFormPost(request, requestUrl, getBrowserOrigin(requestUrl, emdash.config))) {
 		return new Response(renderErrorPage("Cross-origin request blocked."), {
 			status: 403,
 			headers: { "Content-Type": "text/html; charset=utf-8" },
 		});
 	}
 
-	const formData = await request.formData();
+	let formData: FormData;
+	try {
+		formData = await readRequestFormData(request);
+	} catch (error) {
+		if (error instanceof BodyTooLargeError) {
+			return new Response(renderErrorPage("Request body too large."), {
+				status: 413,
+				headers: { "Content-Type": "text/html; charset=utf-8" },
+			});
+		}
+		throw error;
+	}
 	const field = (name: string, fallback = ""): string => {
 		const v = formData.get(name);
 		return typeof v === "string" ? v : fallback;
@@ -311,7 +335,7 @@ export const POST: APIRoute = async ({ request, locals, session }) => {
 		}
 
 		const denyUrl = buildDeniedRedirect(redirectUri, state);
-		return Response.redirect(denyUrl, 302);
+		return redirectResponse(denyUrl);
 	}
 
 	// User approved — process the authorization
@@ -339,7 +363,7 @@ export const POST: APIRoute = async ({ request, locals, session }) => {
 				invalidScope ? "No selected permission can be granted" : "Authorization failed",
 			);
 			if (state) errorUrl.searchParams.set("state", state);
-			return Response.redirect(errorUrl.toString(), 302);
+			return redirectResponse(errorUrl.toString());
 		} catch {
 			return new Response(renderErrorPage(escapeHtml(errMsg)), {
 				status: 400,
@@ -348,7 +372,7 @@ export const POST: APIRoute = async ({ request, locals, session }) => {
 		}
 	}
 
-	return Response.redirect(result.data.redirect_url, 302);
+	return redirectResponse(result.data.redirect_url);
 };
 
 // ---------------------------------------------------------------------------
