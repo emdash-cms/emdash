@@ -7,7 +7,7 @@ import type {
 	RootOperationNode,
 	UnknownRow,
 } from "kysely";
-import { afterEach, beforeEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { ContentRepository } from "../../../src/database/repositories/content.js";
 import type { Database } from "../../../src/database/types.js";
@@ -17,6 +17,7 @@ import type { ContentPolicyEvent } from "../../../src/plugins/types.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import { createTestRuntime } from "../../utils/mcp-runtime.js";
 import {
+	asInlineTransaction,
 	describeEachDialect,
 	setupForDialectWithCollections,
 	teardownForDialect,
@@ -59,6 +60,7 @@ describeEachDialect("lightweight write and publish lookups", (dialect) => {
 	});
 
 	afterEach(async () => {
+		vi.restoreAllMocks();
 		await teardownForDialect(ctx);
 	});
 
@@ -270,5 +272,53 @@ describeEachDialect("lightweight write and publish lookups", (dialect) => {
 		expect(recorder.queries.some((sql) => sql.includes("_emdash_seo"))).toBe(false);
 		expect(recorder.queries.some((sql) => sql.includes("_emdash_content_bylines"))).toBe(false);
 		expect(recorder.queries.some((sql) => sql.includes("_emdash_bylines"))).toBe(false);
+	});
+
+	it("preserves a revision fence on revisionless publish when a draft save interleaves before repo.publish()", async () => {
+		// Mirror D1's sequential statements on SQLite so the interleaved write can
+		// run without blocking on SQLite's single connection.
+		const inlineDb = dialect === "sqlite" ? asInlineTransaction(ctx.db) : ctx.db;
+		const inlineRuntime = createTestRuntime(inlineDb);
+		const created = await inlineRuntime.handleContentCreate("post", {
+			slug: "interleaved-publish",
+			data: { title: "Live Title" },
+			status: "draft",
+		});
+		if (!created.success) throw new Error(created.error.message);
+		const published = await inlineRuntime.handleContentPublish("post", created.data.item.id);
+		if (!published.success) throw new Error(published.error.message);
+		const draftA = await inlineRuntime.handleContentUpdate("post", created.data.item.id, {
+			data: { title: "Draft A" },
+			_rev: published.data._rev,
+		});
+		if (!draftA.success) throw new Error(draftA.error.message);
+
+		const id = created.data.item.id;
+		let interleavedSuccess = false;
+		const originalPublish = ContentRepository.prototype.publish;
+		const spy = vi.spyOn(ContentRepository.prototype, "publish").mockImplementation(async function (
+			this: ContentRepository,
+			...args
+		) {
+			spy.mockRestore();
+			const draftB = await inlineRuntime.handleContentUpdate("post", id, {
+				data: { title: "Draft B" },
+			});
+			interleavedSuccess = draftB.success;
+			return originalPublish.apply(this, args);
+		});
+
+		// Omit `_rev` on the no-hooks publish path.
+		const raced = await inlineRuntime.handleContentPublish("post", id);
+
+		expect(interleavedSuccess).toBe(true);
+		expect(raced).toMatchObject({ success: false, error: { code: "CONFLICT" } });
+
+		const live = await new ContentRepository(ctx.db).findById("post", id);
+		expect(live?.data.title).toBe("Live Title");
+		const after = await inlineRuntime.handleContentGet("post", id);
+		expect(after.success).toBe(true);
+		if (!after.success) return;
+		expect(after.data.item.data.title).toBe("Draft B");
 	});
 });

@@ -213,6 +213,34 @@ function decodeRevisionPrecondition(
 	return decoded;
 }
 
+async function findForMutation(
+	repo: ContentRepository,
+	collection: string,
+	id: string,
+	rev?: string,
+): Promise<{ existing: ContentItem; expectedRevision: ContentRevisionPrecondition }> {
+	const existing = await repo.findByIdOrSlug(collection, id);
+	if (!existing) {
+		throw Object.assign(new Error(`Content item not found: ${id}`), {
+			apiError: { code: "NOT_FOUND" },
+		});
+	}
+	const parsed = decodeRevisionPrecondition(rev);
+	if (rev !== undefined && !validateRev(rev, existing).valid) {
+		throw new ContentMutationConflictError("Revision precondition did not match");
+	}
+	// Pin the repository write to the row read here even when the caller omitted
+	// `_rev`, so a concurrent draft save between preparation and the write cannot
+	// mix staged references and fields from different drafts on non-transactional DBs.
+	return {
+		existing,
+		expectedRevision: parsed ?? {
+			version: existing.version,
+			updatedAt: existing.updatedAt,
+		},
+	};
+}
+
 /**
  * Extract a slug source from content data: the collection's `titleField` when
  * it sets one and the entry has a value for it, otherwise `title`, then `name`.
@@ -2423,20 +2451,7 @@ export async function handleContentSchedule(
 	try {
 		const item = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
-			const existing = await repo.findByIdOrSlug(collection, id);
-			if (!existing) {
-				throw Object.assign(new Error(`Content item not found: ${id}`), {
-					apiError: { code: "NOT_FOUND" },
-				});
-			}
-			const expectedRevision = decodeRevisionPrecondition(_rev);
-			if (
-				expectedRevision &&
-				(existing.version !== expectedRevision.version ||
-					existing.updatedAt !== expectedRevision.updatedAt)
-			) {
-				throw new ContentMutationConflictError("Revision precondition did not match");
-			}
+			const { existing, expectedRevision } = await findForMutation(repo, collection, id, _rev);
 			const publishConfig = await getCollectionPublishConfig(trx, collection);
 			if (!publishConfig.supportsScheduling) {
 				throw new EmDashValidationError("Scheduling is disabled for this collection");
@@ -2628,20 +2643,12 @@ export async function handleContentPublish(
 			// on the live `slug` column here, inside `repo.publish()` — it never
 			// passes through handleContentUpdate, where slug-change auto-redirects
 			// are normally created.
-			const existing = await repo.findByIdOrSlug(collection, id);
-			if (!existing) {
-				throw Object.assign(new Error(`Content item not found: ${id}`), {
-					apiError: { code: "NOT_FOUND" },
-				});
-			}
-			const expectedRevision = decodeRevisionPrecondition(options._rev);
-			if (
-				expectedRevision &&
-				(existing.version !== expectedRevision.version ||
-					existing.updatedAt !== expectedRevision.updatedAt)
-			) {
-				throw new ContentMutationConflictError("Revision precondition did not match");
-			}
+			const { existing, expectedRevision } = await findForMutation(
+				repo,
+				collection,
+				id,
+				options._rev,
+			);
 			const resolvedId = existing.id;
 			const publishConfig = await getCollectionPublishConfig(trx, collection);
 
@@ -2873,20 +2880,12 @@ export async function handleContentUnpublish(
 	try {
 		const item = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
-			const existing = await repo.findByIdOrSlug(collection, id);
-			if (!existing) {
-				throw Object.assign(new Error(`Content item not found: ${id}`), {
-					apiError: { code: "NOT_FOUND" },
-				});
-			}
-			const expectedRevision = decodeRevisionPrecondition(options._rev);
-			if (
-				expectedRevision &&
-				(existing.version !== expectedRevision.version ||
-					existing.updatedAt !== expectedRevision.updatedAt)
-			) {
-				throw new ContentMutationConflictError("Revision precondition did not match");
-			}
+			const { existing, expectedRevision } = await findForMutation(
+				repo,
+				collection,
+				id,
+				options._rev,
+			);
 			const { supportsRevisions } = await getCollectionPublishConfig(trx, collection);
 			return repo.unpublish(collection, existing.id, expectedRevision, supportsRevisions);
 		});

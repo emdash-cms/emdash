@@ -2,4 +2,4 @@
 "emdash": patch
 ---
 
-Reduces database queries when saving, publishing, unpublishing, and scheduling content entries by skipping unnecessary relation and draft hydration during write authorization and policy checks when no content-policy hooks are registered.
+Speeds up saving, autosaving, publishing, unpublishing, and scheduling content from the admin, REST API, and MCP by removing redundant database round-trips. The gain is largest on high-latency databases such as a remote D1 primary. Publish, unpublish, and schedule save the most on sites with no plugin registering a `content:beforePublish`, `content:beforeUnpublish`, or `content:beforeSchedule` hook.
