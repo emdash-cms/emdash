@@ -2,6 +2,7 @@ import type { D1Database, R2Bucket } from "@cloudflare/workers-types";
 import type {
 	ContentActionCallbacks,
 	Database,
+	DatabaseDescriptor,
 	DownloadResult,
 	SandboxCommentModerateCallback,
 	SandboxContentCreateCallback,
@@ -24,11 +25,10 @@ import {
 	type PluginOperationHost,
 } from "emdash/internal/plugins/host";
 import type { PluginOperationName } from "emdash/internal/plugins/operations";
-import { Kysely } from "kysely";
-import { D1Dialect } from "kysely-d1";
+import type { Kysely } from "kysely";
 
 export interface CloudflareHostEnv {
-	DB: D1Database;
+	DB?: D1Database;
 	MEDIA?: R2Bucket;
 	EMDASH_ENCRYPTION_KEY?: string;
 }
@@ -43,7 +43,7 @@ export interface CloudflareHostCallbacks {
 	mediaStorage?: () => Pick<Storage, "download"> | null;
 	cronReschedule?: () => void;
 	now?: () => Date;
-	/** Replaces the site write fence the host reads from D1. */
+	/** Replaces the site write fence the host reads from the database. */
 	beforeContentWrite?: SandboxOptions["beforeContentWrite"];
 }
 
@@ -112,13 +112,43 @@ async function sendEmail(
 	return sent;
 }
 
-/** The operation host for a Worker with a D1 database and an optional R2 media bucket. */
+function batchDatabase(
+	env: CloudflareHostEnv,
+	database?: DatabaseDescriptor,
+): D1Database | undefined {
+	if (!database) return env.DB;
+	if (database.entrypoint !== "@emdash-cms/cloudflare/db/d1") return undefined;
+	const config = database.config;
+	if (
+		!config ||
+		typeof config !== "object" ||
+		!("binding" in config) ||
+		typeof config.binding !== "string"
+	)
+		return undefined;
+	const binding: unknown = Reflect.get(env, config.binding);
+	if (
+		!binding ||
+		typeof binding !== "object" ||
+		!("prepare" in binding) ||
+		typeof binding.prepare !== "function" ||
+		!("batch" in binding) ||
+		typeof binding.batch !== "function"
+	)
+		return undefined;
+	// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- The configured D1 binding provides the native batch API.
+	return binding as D1Database;
+}
+
+/** The operation host for a Worker with the configured database and an optional R2 media bucket. */
 export function createCloudflareOperationContext(
 	env: CloudflareHostEnv,
 	plugin: PluginOperationCaller,
 	callbacks: CloudflareHostCallbacks,
+	db: Kysely<Database>,
+	database?: DatabaseDescriptor,
 ): PluginOperationContext {
-	const db = new Kysely<Database>({ dialect: new D1Dialect({ database: env.DB }) });
+	const batchDb = batchDatabase(env, database);
 	const siteStorage = env.MEDIA ? null : callbacks.mediaStorage?.();
 	// Without a MEDIA binding, plugins may read media bytes through the site's
 	// storage, but uploads and deletes need the binding.
@@ -129,11 +159,13 @@ export function createCloudflareOperationContext(
 			: null;
 	const host: PluginOperationHost = {
 		db,
-		batch: async (queries) => {
-			await env.DB.batch(
-				queries.map((query) => env.DB.prepare(query.sql).bind(...query.parameters)),
-			);
-		},
+		batch: batchDb
+			? async (queries) => {
+					await batchDb.batch(
+						queries.map((query) => batchDb.prepare(query.sql).bind(...query.parameters)),
+					);
+				}
+			: undefined,
 		settingsEncryptionKeys: async () =>
 			env.EMDASH_ENCRYPTION_KEY === undefined
 				? undefined

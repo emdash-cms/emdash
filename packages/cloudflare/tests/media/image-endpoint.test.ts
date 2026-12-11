@@ -7,7 +7,12 @@ const { fakeEnv, adapterGET, imageConfig, virtualConfig } = vi.hoisted(() => ({
 	adapterGET: vi.fn(async () => new Response("adapter", { status: 418 })),
 	imageConfig: {
 		service: { entrypoint: "@astrojs/cloudflare/image-service-workerd" },
-	} as { service: { entrypoint: string }; assetQueryParams?: URLSearchParams },
+	} as {
+		service:
+			| { entrypoint: string }
+			| { build: { entrypoint: string }; runtime: { entrypoint: string } };
+		assetQueryParams?: URLSearchParams;
+	},
 }));
 
 vi.mock("virtual:emdash/config", () => ({ default: virtualConfig }));
@@ -80,7 +85,7 @@ function installImages() {
 afterEach(() => {
 	for (const key of Object.keys(fakeEnv)) delete fakeEnv[key];
 	delete imageConfig.assetQueryParams;
-	imageConfig.service.entrypoint = "@astrojs/cloudflare/image-service-workerd";
+	imageConfig.service = { entrypoint: "@astrojs/cloudflare/image-service-workerd" };
 	delete virtualConfig.routeCacheProvider;
 	vi.clearAllMocks();
 	vi.restoreAllMocks();
@@ -159,7 +164,7 @@ describe("Cloudflare image endpoint", () => {
 		"preserves custom-service parameters with cache enabled=%s",
 		async (enabled) => {
 			installImages();
-			imageConfig.service.entrypoint = "./custom-image-service.ts";
+			imageConfig.service = { entrypoint: "./custom-image-service.ts" };
 			const { ctx } = context("w=120&size=thumbnail");
 			ctx.cache.enabled = enabled;
 
@@ -575,6 +580,60 @@ describe("cloudflare image endpoint storage body", () => {
 		});
 		expect(response.status).toBe(200);
 		expect(response.headers.get("ETag")).not.toBe(first.response.headers.get("ETag"));
+	});
+
+	it("recognizes split build/runtime Cloudflare image service configs", async () => {
+		imageConfig.service = {
+			build: { entrypoint: "astro/assets/services/sharp" },
+			runtime: { entrypoint: "@astrojs/cloudflare/image-service-workerd" },
+		};
+		const { ctx, storage } = context("w=150&extra=1");
+
+		const response = await GET(ctx as never);
+
+		expect(response.status).toBe(301);
+		expect(response.headers.get("Location")).toBe(
+			"/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fphoto.jpg&w=150",
+		);
+		expect(storage.download).not.toHaveBeenCalled();
+	});
+
+	it("recognizes Astro 7.5 dev binding image service for canonical redirect and route caching", async () => {
+		installImages();
+		imageConfig.service = { entrypoint: "@astrojs/cloudflare/image-service-binding" };
+		const { ctx: nonCanonicalCtx, storage: nonCanonicalStorage } = context("w=150&extra=1");
+
+		const redirect = await GET(nonCanonicalCtx as never);
+
+		expect(redirect.status).toBe(301);
+		expect(redirect.headers.get("Location")).toBe(
+			"/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fphoto.jpg&w=150",
+		);
+		expect(nonCanonicalStorage.download).not.toHaveBeenCalled();
+
+		const { ctx: canonicalCtx } = context("w=150");
+		const response = await GET(canonicalCtx as never);
+
+		expect(response.status).toBe(200);
+		expect(canonicalCtx.cache.set).toHaveBeenCalledWith(
+			expect.objectContaining({ tags: ["emdash:media:photo.jpg"] }),
+		);
+	});
+
+	it("skips canonical redirect and route caching for split configs with a custom runtime service", async () => {
+		installImages();
+		imageConfig.service = {
+			build: { entrypoint: "@astrojs/cloudflare/image-service-workerd" },
+			runtime: { entrypoint: "./custom-image-service.ts" },
+		};
+		const { ctx } = context("w=120&size=thumbnail");
+
+		const response = await GET(ctx as never);
+
+		expect(response.status).toBe(200);
+		expect(response.headers.has("Location")).toBe(false);
+		expect(ctx.cache.set).not.toHaveBeenCalled();
+		expect(await response.text()).toBe("transformed");
 	});
 });
 

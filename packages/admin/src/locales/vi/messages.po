@@ -190,17 +190,17 @@ msgstr "(quá mới)"
 #. placeholder {0}: items.length
 #. placeholder {0}: orphan.rowCount
 #: packages/admin/src/components/ContentTypeList.tsx:213
-#: packages/admin/src/components/RepeaterField.tsx:166
+#: packages/admin/src/components/RepeaterField.tsx:167
 msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# mục)} other {(# mục)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5115
+#: packages/admin/src/components/ContentEditor.tsx:5116
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} trên # ký tự, tối thiểu {min}} other {{counted} trên # ký tự, tối thiểu {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5120
+#: packages/admin/src/components/ContentEditor.tsx:5121
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} trên # ký tự} other {{counted} trên # ký tự}}"
 
@@ -247,7 +247,7 @@ msgid "{0, plural, one {# entry} other {# entries}}"
 msgstr "{0, plural, one {# mục} other {# mục}}"
 
 #. placeholder {0}: count ?? issues.length
-#: packages/admin/src/components/BlocksField.tsx:579
+#: packages/admin/src/components/BlocksField.tsx:582
 msgid "{0, plural, one {# field needs attention} other {# fields need attention}}"
 msgstr "{0, plural, one {# trường cần chú ý} other {# trường cần chú ý}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {Thêm # video} other {Thêm # video}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5125
+#: packages/admin/src/components/ContentEditor.tsx:5126
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Ít nhất # ký tự} other {Ít nhất # ký tự}}"
 
@@ -773,7 +773,7 @@ msgstr "{label} — chưa có bản dịch"
 msgid "{label} — view translation"
 msgstr "{label} — xem bản dịch"
 
-#: packages/admin/src/components/BlocksField.tsx:1755
+#: packages/admin/src/components/BlocksField.tsx:1758
 msgid "{label} · version {versionNumber}"
 msgstr "{label} · phiên bản {versionNumber}"
 
@@ -783,7 +783,7 @@ msgid "{label} {position}"
 msgstr "{label} {position}"
 
 #: packages/admin/src/components/BlockListField.tsx:1037
-#: packages/admin/src/components/BlocksField.tsx:1706
+#: packages/admin/src/components/BlocksField.tsx:1709
 msgid "{label} actions"
 msgstr "Thao tác {label}"
 
@@ -819,7 +819,7 @@ msgstr "Tuỳ chọn {label}"
 msgid "{label}, {restored}"
 msgstr "{label}, {restored}"
 
-#: packages/admin/src/components/BlocksField.tsx:2390
+#: packages/admin/src/components/BlocksField.tsx:2393
 msgid "{label}: {value}"
 msgstr "{label}: {value}"
 
@@ -827,7 +827,7 @@ msgstr "{label}: {value}"
 msgid "{lateness} late"
 msgstr "Trễ {lateness}"
 
-#: packages/admin/src/components/BlocksField.tsx:1334
+#: packages/admin/src/components/BlocksField.tsx:1337
 msgid "{list} +{more}"
 msgstr "{list} +{more}"
 
@@ -859,7 +859,7 @@ msgstr "{maximum, plural, one {Giữ tối đa # mục} other {Giữ tối đa #
 msgid "{maximum, plural, one {Use at most # character} other {Use at most # characters}}"
 msgstr "{maximum, plural, one {Dùng tối đa # ký tự} other {Dùng tối đa # ký tự}}"
 
-#: packages/admin/src/components/BlocksField.tsx:517
+#: packages/admin/src/components/BlocksField.tsx:520
 msgid "{maxItems, plural, one {This field holds up to # block.} other {This field holds up to # blocks.}}"
 msgstr "{maxItems, plural, one {Trường này chứa tối đa # khối.} other {Trường này chứa tối đa # khối.}}"
 
@@ -884,12 +884,12 @@ msgid "{more, plural, one {Show # more person} other {Show # more people}}"
 msgstr ""
 
 #: packages/admin/src/components/BlockListField.tsx:677
-#: packages/admin/src/components/BlocksField.tsx:1141
+#: packages/admin/src/components/BlocksField.tsx:1144
 msgid "{moved} is already first"
 msgstr "{moved} đã ở vị trí đầu"
 
 #: packages/admin/src/components/BlockListField.tsx:677
-#: packages/admin/src/components/BlocksField.tsx:1142
+#: packages/admin/src/components/BlocksField.tsx:1145
 msgid "{moved} is already last"
 msgstr "{moved} đã ở vị trí cuối"
 
@@ -1130,11 +1130,11 @@ msgstr "{title} đã được xuất bản."
 msgid "{title} now goes live {when}."
 msgstr "{title} sẽ được xuất bản {when}."
 
-#: packages/admin/src/components/BlocksField.tsx:1035
+#: packages/admin/src/components/BlocksField.tsx:1038
 msgid "{toFix, plural, one {# to fix. Go to the problem} other {# to fix. Go to the next problem}}"
 msgstr "{toFix, plural, one {# vấn đề cần sửa. Đến vấn đề đó} other {# vấn đề cần sửa. Đến vấn đề tiếp theo}}"
 
-#: packages/admin/src/components/BlocksField.tsx:1041
+#: packages/admin/src/components/BlocksField.tsx:1044
 msgid "{toFix, plural, one {# to fix} other {# to fix}}"
 msgstr "{toFix, plural, one {# cần sửa} other {# cần sửa}}"
 
@@ -1222,7 +1222,7 @@ msgstr "<0>{name}</0> đang sửa mục này. Hãy mở ở chế độ chỉ đ
 msgid "<0>{name}</0> now holds this entry, so your changes are no longer being saved. Take it back to carry on."
 msgstr "<0>{name}</0> hiện đang sửa mục này, nên các thay đổi của bạn sẽ không còn được lưu. Lấy lại quyền sửa để tiếp tục."
 
-#: packages/admin/src/components/BlocksField.tsx:1515
+#: packages/admin/src/components/BlocksField.tsx:1518
 #: packages/admin/src/components/editor/DragHandleWrapper.tsx:242
 msgid "<0>Alt-click</0> to add above"
 msgstr "<0>Alt + bấm</0> để thêm phía trên"
@@ -1231,12 +1231,12 @@ msgstr "<0>Alt + bấm</0> để thêm phía trên"
 msgid "<0>Click</0> to add below"
 msgstr "<0>Bấm</0> để thêm bên dưới"
 
-#: packages/admin/src/components/BlocksField.tsx:1561
+#: packages/admin/src/components/BlocksField.tsx:1564
 #: packages/admin/src/components/editor/DragHandleWrapper.tsx:284
 msgid "<0>Click</0> to open menu"
 msgstr "<0>Bấm</0> để mở menu"
 
-#: packages/admin/src/components/BlocksField.tsx:1557
+#: packages/admin/src/components/BlocksField.tsx:1560
 #: packages/admin/src/components/editor/DragHandleWrapper.tsx:280
 msgid "<0>Drag</0> to move"
 msgstr "<0>Kéo</0> để di chuyển"
@@ -1427,13 +1427,13 @@ msgstr "Không thể tạo slug từ các tên vai trò này. Vui lòng nhập t
 #: packages/admin/src/components/BylineFieldEditor.tsx:128
 #: packages/admin/src/components/BylineFieldEditor.tsx:372
 #: packages/admin/src/components/ContentTypeEditor.tsx:238
-#: packages/admin/src/components/FieldEditor.tsx:440
-#: packages/admin/src/components/FieldEditor.tsx:1180
+#: packages/admin/src/components/FieldEditor.tsx:441
+#: packages/admin/src/components/FieldEditor.tsx:1182
 msgid "A slug cannot be generated from this label. Type one manually using lowercase letters, numbers, and underscores."
 msgstr "Không thể tạo slug từ nhãn này. Vui lòng nhập thủ công bằng cách sử dụng các chữ cái viết thường, chữ số và dấu gạch dưới."
 
-#: packages/admin/src/components/FieldEditor.tsx:484
-#: packages/admin/src/components/FieldEditor.tsx:1685
+#: packages/admin/src/components/FieldEditor.tsx:485
+#: packages/admin/src/components/FieldEditor.tsx:1687
 msgid "A slug cannot be generated from this label. Type one manually."
 msgstr "Không thể tạo slug từ nhãn này. Hãy nhập thủ công."
 
@@ -1579,7 +1579,7 @@ msgstr "Đang hoạt động"
 #. placeholder {0}: blockType.currentVersion
 #. placeholder {0}: version.version
 #: packages/admin/src/components/BlockTypeList.tsx:81
-#: packages/admin/src/components/FieldEditor.tsx:1538
+#: packages/admin/src/components/FieldEditor.tsx:1540
 msgid "Active v{0}"
 msgstr "Đang dùng v{0}"
 
@@ -1612,7 +1612,7 @@ msgstr "Thêm {singularLower} vào 1 bài viết"
 msgid "Add {singularLower} to posts"
 msgstr "Thêm {singularLower} vào các bài viết"
 
-#: packages/admin/src/components/BlocksField.tsx:2329
+#: packages/admin/src/components/BlocksField.tsx:2332
 msgid "Add a caption"
 msgstr "Thêm chú thích"
 
@@ -1637,35 +1637,35 @@ msgstr "Thêm cá nhân hoặc nhóm để ghi nhận tác quyền trong nội d
 msgid "Add another byline"
 msgstr "Thêm tác giả khác"
 
-#: packages/admin/src/components/BlocksField.tsx:1163
+#: packages/admin/src/components/BlocksField.tsx:1166
 msgid "Add at least {minItems} blocks."
 msgstr "Hãy thêm ít nhất {minItems} khối."
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:138
-#: packages/admin/src/components/FieldEditor.tsx:388
+#: packages/admin/src/components/FieldEditor.tsx:389
 msgid "Add at least one option."
 msgstr "Thêm ít nhất một lựa chọn."
 
-#: packages/admin/src/components/FieldEditor.tsx:475
-#: packages/admin/src/components/FieldEditor.tsx:1623
+#: packages/admin/src/components/FieldEditor.tsx:476
+#: packages/admin/src/components/FieldEditor.tsx:1625
 msgid "Add at least one sub-field to define the repeater structure."
 msgstr "Hãy thêm ít nhất một trường con để xác định cấu trúc của nhóm lặp."
 
-#: packages/admin/src/components/BlocksField.tsx:998
+#: packages/admin/src/components/BlocksField.tsx:1001
 #: packages/admin/src/components/BlockTypePicker.tsx:80
 msgid "Add block"
 msgstr "Thêm khối"
 
-#: packages/admin/src/components/BlocksField.tsx:1736
+#: packages/admin/src/components/BlocksField.tsx:1739
 msgid "Add block above"
 msgstr "Thêm khối phía trên"
 
-#: packages/admin/src/components/BlocksField.tsx:1513
-#: packages/admin/src/components/BlocksField.tsx:1737
+#: packages/admin/src/components/BlocksField.tsx:1516
+#: packages/admin/src/components/BlocksField.tsx:1740
 msgid "Add block below"
 msgstr "Thêm khối bên dưới"
 
-#: packages/admin/src/components/BlocksField.tsx:1532
+#: packages/admin/src/components/BlocksField.tsx:1535
 msgid "Add block below {label}"
 msgstr "Thêm khối bên dưới {label}"
 
@@ -1699,7 +1699,7 @@ msgstr "Thêm nội dung"
 msgid "Add Custom Link"
 msgstr "Thêm liên kết tuỳ chỉnh"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:618
+#: packages/admin/src/components/ImageFieldRenderer.tsx:619
 msgid "Add dark mode variant"
 msgstr "Thêm biến thể chế độ tối"
 
@@ -1709,8 +1709,8 @@ msgid "Add Domain"
 msgstr "Thêm tên miền"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:808
-#: packages/admin/src/components/FieldEditor.tsx:1010
-#: packages/admin/src/components/FieldEditor.tsx:1832
+#: packages/admin/src/components/FieldEditor.tsx:1012
+#: packages/admin/src/components/FieldEditor.tsx:1852
 msgid "Add Field"
 msgstr "Thêm trường"
 
@@ -1730,7 +1730,7 @@ msgstr "Thêm trường để xác định cấu trúc của nội dung"
 msgid "Add First Field"
 msgstr "Thêm trường đầu tiên"
 
-#: packages/admin/src/components/RepeaterField.tsx:188
+#: packages/admin/src/components/RepeaterField.tsx:189
 msgid "Add First Item"
 msgstr "Thêm mục đầu tiên"
 
@@ -1747,7 +1747,7 @@ msgstr "Thêm ảnh vào thư viện ảnh"
 msgid "Add item"
 msgstr "Thêm mục"
 
-#: packages/admin/src/components/RepeaterField.tsx:172
+#: packages/admin/src/components/RepeaterField.tsx:173
 msgid "Add Item"
 msgstr "Thêm mục"
 
@@ -1799,8 +1799,8 @@ msgstr "Thêm một hoặc nhiều nút liên kết"
 msgid "Add Passkey"
 msgstr "Thêm khoá truy cập"
 
-#: packages/admin/src/components/ContentEditor.tsx:5029
-#: packages/admin/src/components/ContentEditor.tsx:5029
+#: packages/admin/src/components/ContentEditor.tsx:5030
+#: packages/admin/src/components/ContentEditor.tsx:5030
 msgid "Add reference"
 msgstr "Thêm tham chiếu"
 
@@ -1830,7 +1830,7 @@ msgstr "Thêm các mục đã chọn"
 msgid "Add SEO metadata fields (title, description, image) and include in sitemap"
 msgstr "Thêm các trường metadata SEO (tiêu đề, mô tả, ảnh) và đưa vào sitemap"
 
-#: packages/admin/src/components/FieldEditor.tsx:1610
+#: packages/admin/src/components/FieldEditor.tsx:1612
 msgid "Add Sub-Field"
 msgstr "Thêm trường con"
 
@@ -1968,12 +1968,12 @@ msgstr "Thanh điều hướng quản trị"
 msgid "Administrator"
 msgstr "Quản lý"
 
-#: packages/admin/src/components/BlocksField.tsx:2451
+#: packages/admin/src/components/BlocksField.tsx:2454
 #: packages/admin/src/components/PortableTextEditor.tsx:510
 msgid "Advanced"
 msgstr "Nâng cao"
 
-#: packages/admin/src/components/BlocksField.tsx:2434
+#: packages/admin/src/components/BlocksField.tsx:2437
 msgid "Advanced: {blockLabel}"
 msgstr "Nâng cao: {blockLabel}"
 
@@ -2096,7 +2096,7 @@ msgstr "Đã tải lên xong tất cả"
 msgid "Allow MCP tokens with plugin-tool scope to invoke these routes."
 msgstr "Cho phép token MCP thuộc phạm vi plugin-tool kích hoạt các định tuyến (route) này."
 
-#: packages/admin/src/components/FieldEditor.tsx:1414
+#: packages/admin/src/components/FieldEditor.tsx:1416
 msgid "Allow multiple references"
 msgstr "Cho phép nhiều tham chiếu"
 
@@ -2109,8 +2109,8 @@ msgstr "Cho phép tài khoản từ các tên miền cụ thể đăng ký"
 msgid "Allow visitors to leave comments on this collection's content"
 msgstr "Cho phép khách để lại bình luận trên nội dung của bộ sưu tập này"
 
-#: packages/admin/src/components/FieldEditor.tsx:1441
-#: packages/admin/src/components/FieldEditor.tsx:1458
+#: packages/admin/src/components/FieldEditor.tsx:1443
+#: packages/admin/src/components/FieldEditor.tsx:1460
 msgid "Allowed block types"
 msgstr "Các loại khối được phép"
 
@@ -2281,7 +2281,7 @@ msgid "Another editor"
 msgstr "Một biên tập viên khác"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:151
-#: packages/admin/src/components/FieldEditor.tsx:520
+#: packages/admin/src/components/FieldEditor.tsx:521
 msgid "Another field already uses this slug. Enter a different one."
 msgstr "Đã có trường khác dùng slug này. Hãy nhập slug khác."
 
@@ -2309,7 +2309,7 @@ msgstr "Đã có quan hệ khác dùng slug này. Hãy nhập slug khác."
 msgid "Another section already uses this slug. Enter a different one."
 msgstr "Đã có mẫu khác dùng slug này. Hãy nhập slug khác."
 
-#: packages/admin/src/components/FieldEditor.tsx:490
+#: packages/admin/src/components/FieldEditor.tsx:491
 msgid "Another sub-field already uses this slug. Enter a different one."
 msgstr "Đã có trường con khác dùng slug này. Hãy nhập slug khác."
 
@@ -2416,7 +2416,7 @@ msgstr "Đã duyệt"
 msgid "Approving…"
 msgstr "Đang duyệt…"
 
-#: packages/admin/src/components/FieldEditor.tsx:730
+#: packages/admin/src/components/FieldEditor.tsx:731
 msgid "Arbitrary JSON data"
 msgstr "Dữ liệu JSON tuỳ chỉnh"
 
@@ -2477,11 +2477,11 @@ msgstr "Các trợ lý ảo kết nối qua MCP cần được quản trị viê
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5148
+#: packages/admin/src/components/ContentEditor.tsx:5149
 msgid "At least {min}"
 msgstr "Tối thiểu {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5145
+#: packages/admin/src/components/ContentEditor.tsx:5146
 msgid "At most {max}"
 msgstr "Tối đa {max}"
 
@@ -2655,7 +2655,7 @@ msgstr "Quay lại"
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
 #: packages/admin/src/components/BulkTagDialog.tsx:501
-#: packages/admin/src/components/FieldEditor.tsx:1820
+#: packages/admin/src/components/FieldEditor.tsx:1840
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
 #: packages/admin/src/components/WordPressImport.tsx:1586
 #: packages/admin/src/components/WordPressImport.tsx:2638
@@ -2748,7 +2748,7 @@ msgstr "Trước khi gửi:"
 msgid "Before you continue:"
 msgstr "Trước khi bạn tiếp tục:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5142
+#: packages/admin/src/components/ContentEditor.tsx:5143
 msgid "Between {min} and {max}"
 msgstr "Từ {min} đến {max}"
 
@@ -2788,7 +2788,7 @@ msgstr "Phiên bản của loại khối"
 msgid "Block types"
 msgstr "Loại khối"
 
-#: packages/admin/src/components/FieldEditor.tsx:1448
+#: packages/admin/src/components/FieldEditor.tsx:1450
 msgid "Block types could not be loaded."
 msgstr "Không thể tải các loại khối."
 
@@ -2796,7 +2796,7 @@ msgstr "Không thể tải các loại khối."
 msgid "Blockers"
 msgstr "Vấn đề cần giải quyết"
 
-#: packages/admin/src/components/FieldEditor.tsx:753
+#: packages/admin/src/components/FieldEditor.tsx:754
 msgid "Blocks"
 msgstr "Khối"
 
@@ -2806,8 +2806,8 @@ msgid "Bold"
 msgstr "Đậm"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:58
-#: packages/admin/src/components/FieldEditor.tsx:681
-#: packages/admin/src/components/FieldEditor.tsx:1704
+#: packages/admin/src/components/FieldEditor.tsx:682
+#: packages/admin/src/components/FieldEditor.tsx:1706
 msgid "Boolean"
 msgstr "Đúng/sai"
 
@@ -2997,7 +2997,7 @@ msgstr ""
 #: packages/admin/src/components/editorial/MarginComments.tsx:648
 #: packages/admin/src/components/editorial/MarginComments.tsx:1087
 #: packages/admin/src/components/editorial/MarginComments.tsx:1088
-#: packages/admin/src/components/FieldEditor.tsx:1825
+#: packages/admin/src/components/FieldEditor.tsx:1845
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
 #: packages/admin/src/components/MediaPickerModal.tsx:1654
@@ -3126,7 +3126,7 @@ msgstr "Đã gộp ô"
 msgid "Center"
 msgstr "Chính giữa"
 
-#: packages/admin/src/components/FieldEditor.tsx:1068
+#: packages/admin/src/components/FieldEditor.tsx:1070
 msgid "Change"
 msgstr "Đổi"
 
@@ -3172,7 +3172,7 @@ msgstr "Đổi ngày xuất bản: {0}"
 msgid "Change schedule"
 msgstr "Đổi thời gian đặt lịch"
 
-#: packages/admin/src/components/FieldEditor.tsx:1014
+#: packages/admin/src/components/FieldEditor.tsx:1016
 msgid "Change the field's label and what it accepts."
 msgstr "Đổi nhãn của trường và loại dữ liệu nó nhận."
 
@@ -3371,7 +3371,7 @@ msgstr "Đang kiểm tra…"
 msgid "Choose {label}"
 msgstr "Chọn {label}"
 
-#: packages/admin/src/components/FieldEditor.tsx:427
+#: packages/admin/src/components/FieldEditor.tsx:428
 msgid "Choose a collection."
 msgstr "Hãy chọn một bộ sưu tập."
 
@@ -3406,7 +3406,7 @@ msgstr "Vui lòng chọn ảnh {0} có dữ liệu hợp lệ."
 msgid "Choose a recognized timezone for reliable date display."
 msgstr "Chọn một múi giờ hợp lệ để đảm bảo ngày tháng hiển thị chính xác và đồng nhất."
 
-#: packages/admin/src/components/FieldEditor.tsx:426
+#: packages/admin/src/components/FieldEditor.tsx:427
 msgid "Choose a relationship."
 msgstr "Chọn một quan hệ."
 
@@ -3434,7 +3434,7 @@ msgstr "Chọn một ảnh từ thư viện hoặc tải lên ảnh mới."
 msgid "Choose another option"
 msgstr "Chọn tuỳ chọn khác"
 
-#: packages/admin/src/components/FieldEditor.tsx:503
+#: packages/admin/src/components/FieldEditor.tsx:504
 msgid "Choose at least one block type."
 msgstr "Chọn ít nhất một loại khối."
 
@@ -3476,7 +3476,7 @@ msgstr "Vui lòng chọn lại tệp ban đầu để hoàn tất quá trình t�
 msgid "Choose Touch ID or another available credential manager, then confirm with your fingerprint or Mac password."
 msgstr "Chọn Touch ID hoặc trình quản lý thông tin xác thực khác, rồi xác nhận bằng vân tay hoặc mật khẩu máy Mac."
 
-#: packages/admin/src/components/FieldEditor.tsx:1016
+#: packages/admin/src/components/FieldEditor.tsx:1018
 msgid "Choose what kind of content the field holds."
 msgstr "Chọn loại nội dung mà trường sẽ chứa."
 
@@ -3658,7 +3658,7 @@ msgstr "Khối mã"
 msgid "Code block actions"
 msgstr "Thao tác khối mã"
 
-#: packages/admin/src/components/BlocksField.tsx:1074
+#: packages/admin/src/components/BlocksField.tsx:1077
 msgid "Collapse all"
 msgstr "Thu gọn tất cả"
 
@@ -3892,7 +3892,7 @@ msgstr "Hoàn tất đăng ký"
 msgid "Component"
 msgstr "Thành phần"
 
-#: packages/admin/src/components/FieldEditor.tsx:1010
+#: packages/admin/src/components/FieldEditor.tsx:1012
 msgid "Configure Field"
 msgstr "Cấu hình trường"
 
@@ -4289,7 +4289,7 @@ msgstr "Không thể nhận diện WordPress"
 msgid "Couldn’t join. Try again."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:5006
+#: packages/admin/src/components/ContentEditor.tsx:5007
 msgid "Couldn't load all references."
 msgstr "Không thể tải toàn bộ tham chiếu."
 
@@ -4433,7 +4433,7 @@ msgstr "Tạo bản dịch {0}"
 msgid "Create {singularLower}"
 msgstr "Tạo {singularLower}"
 
-#: packages/admin/src/components/FieldEditor.tsx:1452
+#: packages/admin/src/components/FieldEditor.tsx:1454
 msgid "Create a block type before adding a blocks field."
 msgstr "Hãy tạo một loại khối trước khi thêm trường khối."
 
@@ -4527,7 +4527,7 @@ msgstr "Tạo chuyển hướng cho đường dẫn này"
 msgid "Create redirect rules to manage URL changes."
 msgstr "Tạo quy tắc chuyển hướng để quản lý các thay đổi URL."
 
-#: packages/admin/src/components/FieldEditor.tsx:1091
+#: packages/admin/src/components/FieldEditor.tsx:1093
 msgid "Create relation"
 msgstr "Tạo quan hệ"
 
@@ -4746,9 +4746,11 @@ msgstr "Tuỳ chỉnh thanh bên"
 msgid "Daily automatic backups"
 msgstr "Sao lưu tự động hằng ngày"
 
-#: packages/admin/src/components/FieldEditor.tsx:1798
-#: packages/admin/src/components/FieldEditor.tsx:1801
-#: packages/admin/src/components/ImageFieldRenderer.tsx:562
+#: packages/admin/src/components/FieldEditor.tsx:1751
+#: packages/admin/src/components/FieldEditor.tsx:1754
+#: packages/admin/src/components/FieldEditor.tsx:1818
+#: packages/admin/src/components/FieldEditor.tsx:1821
+#: packages/admin/src/components/ImageFieldRenderer.tsx:563
 msgid "Dark mode variant"
 msgstr "Biến thể chế độ tối"
 
@@ -4772,12 +4774,12 @@ msgstr "Các định nghĩa do cơ sở dữ liệu quản lý, dùng được t
 msgid "Date"
 msgstr "Ngày"
 
-#: packages/admin/src/components/FieldEditor.tsx:687
-#: packages/admin/src/components/FieldEditor.tsx:1705
+#: packages/admin/src/components/FieldEditor.tsx:688
+#: packages/admin/src/components/FieldEditor.tsx:1707
 msgid "Date & Time"
 msgstr "Ngày và giờ"
 
-#: packages/admin/src/components/FieldEditor.tsx:688
+#: packages/admin/src/components/FieldEditor.tsx:689
 msgid "Date and time picker"
 msgstr "Bộ chọn ngày và giờ"
 
@@ -4797,7 +4799,7 @@ msgstr "Định dạng ngày tháng"
 msgid "Date range"
 msgstr "Khoảng ngày"
 
-#: packages/admin/src/components/FieldEditor.tsx:670
+#: packages/admin/src/components/FieldEditor.tsx:671
 msgid "Decimal number"
 msgstr "Số thập phân"
 
@@ -4852,7 +4854,7 @@ msgstr "Xác định cấu trúc nội dung của bạn"
 msgid "Defined in code"
 msgstr "Khai báo trong mã"
 
-#: packages/admin/src/components/BlocksField.tsx:1193
+#: packages/admin/src/components/BlocksField.tsx:1196
 #: packages/admin/src/components/BylineFormDialog.tsx:549
 #: packages/admin/src/components/comments/CommentInbox.tsx:337
 #: packages/admin/src/components/comments/CommentInbox.tsx:463
@@ -4935,7 +4937,7 @@ msgstr "Xoá khu vực tiện ích {0}"
 msgid "Delete {0}?"
 msgstr "Xoá {0}?"
 
-#: packages/admin/src/components/BlocksField.tsx:1191
+#: packages/admin/src/components/BlocksField.tsx:1194
 msgid "Delete {confirmName}?"
 msgstr "Xoá {confirmName}?"
 
@@ -5094,8 +5096,8 @@ msgstr "Xoá tiện ích?"
 msgid "Deleted"
 msgstr "Đã xoá"
 
-#: packages/admin/src/components/BlocksField.tsx:914
-#: packages/admin/src/components/BlocksField.tsx:940
+#: packages/admin/src/components/BlocksField.tsx:917
+#: packages/admin/src/components/BlocksField.tsx:943
 msgid "Deleted {name}"
 msgstr "Đã xoá {name}"
 
@@ -5119,7 +5121,7 @@ msgstr "Xoá \"{0}\" sẽ xoá toàn bộ phân loại con ở tất cả ngôn 
 msgid "Deleting \"{0}\" will also remove {1, plural, one {# stored value} other {# stored values}} across all bylines. This cannot be undone."
 msgstr "Việc xoá \"{0}\" cũng sẽ xoá {1, plural, one {# giá trị đã lưu} other {# giá trị đã lưu}} trên mọi tác giả. Không thể hoàn tác."
 
-#: packages/admin/src/components/BlocksField.tsx:1194
+#: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
 #: packages/admin/src/components/ContentList.tsx:1862
@@ -5655,7 +5657,7 @@ msgstr "Đã bỏ qua các chuyển hướng trùng lặp"
 msgid "Duplicated {copied}"
 msgstr "Đã tạo bản sao {copied}"
 
-#: packages/admin/src/components/BlocksField.tsx:856
+#: packages/admin/src/components/BlocksField.tsx:859
 msgid "Duplicated {name}"
 msgstr "Đã tạo bản sao {name}"
 
@@ -5752,7 +5754,7 @@ msgstr "Sửa {label}"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:461
 #: packages/admin/src/components/ImageFieldRenderer.tsx:462
 #: packages/admin/src/components/ImageFieldRenderer.tsx:525
-#: packages/admin/src/components/ImageFieldRenderer.tsx:593
+#: packages/admin/src/components/ImageFieldRenderer.tsx:594
 #: packages/admin/src/components/MediaPickerModal.tsx:1650
 msgid "Edit asset"
 msgstr "Sửa tệp"
@@ -5785,7 +5787,7 @@ msgstr "Sửa nội dung"
 msgid "Edit content type"
 msgstr "Sửa loại nội dung"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:591
+#: packages/admin/src/components/ImageFieldRenderer.tsx:592
 msgid "Edit dark mode asset"
 msgstr "Sửa ảnh chế độ tối"
 
@@ -5793,7 +5795,7 @@ msgstr "Sửa ảnh chế độ tối"
 msgid "Edit Domain"
 msgstr "Sửa tên miền"
 
-#: packages/admin/src/components/FieldEditor.tsx:1010
+#: packages/admin/src/components/FieldEditor.tsx:1012
 msgid "Edit Field"
 msgstr "Sửa trường"
 
@@ -5969,7 +5971,8 @@ msgstr "Đã đặt lại thanh bên trình soạn thảo"
 msgid "Editor sidebar sections"
 msgstr "Các phần của thanh bên trình soạn thảo"
 
-#: packages/admin/src/components/FieldEditor.tsx:1796
+#: packages/admin/src/components/FieldEditor.tsx:1749
+#: packages/admin/src/components/FieldEditor.tsx:1816
 msgid "Editors can select a second image that the site shows in dark mode."
 msgstr "Cho phép chọn ảnh thay thế hiển thị trên trang web khi ở chế độ tối."
 
@@ -6227,7 +6230,7 @@ msgid "Enter a full URL, such as https://example.com."
 msgstr "Nhập URL đầy đủ, ví dụ https://example.com."
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:119
-#: packages/admin/src/components/FieldEditor.tsx:342
+#: packages/admin/src/components/FieldEditor.tsx:343
 #: packages/admin/src/components/MenuEditor.tsx:136
 #: packages/admin/src/components/MenuEditor.tsx:254
 #: packages/admin/src/components/MenuList.tsx:40
@@ -6236,7 +6239,7 @@ msgstr "Nhập URL đầy đủ, ví dụ https://example.com."
 msgid "Enter a label."
 msgstr "Nhập nhãn."
 
-#: packages/admin/src/components/FieldEditor.tsx:345
+#: packages/admin/src/components/FieldEditor.tsx:346
 msgid "Enter a maximum that is at least the minimum."
 msgstr "Hãy nhập giá trị tối đa không nhỏ hơn giá trị tối thiểu."
 
@@ -6261,11 +6264,11 @@ msgstr "Nhập một số không lớn hơn {max}."
 msgid "Enter a number of {min} or more."
 msgstr "Nhập một số không nhỏ hơn {min}."
 
-#: packages/admin/src/components/FieldEditor.tsx:346
+#: packages/admin/src/components/FieldEditor.tsx:347
 msgid "Enter a number of 100 or less."
 msgstr "Hãy nhập số từ 100 trở xuống."
 
-#: packages/admin/src/components/FieldEditor.tsx:344
+#: packages/admin/src/components/FieldEditor.tsx:345
 msgid "Enter a number."
 msgstr "Hãy nhập một số."
 
@@ -6280,7 +6283,7 @@ msgstr "Nhập múi giờ hợp lệ để lưu"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:127
 #: packages/admin/src/components/BylineFormDialog.tsx:317
-#: packages/admin/src/components/FieldEditor.tsx:341
+#: packages/admin/src/components/FieldEditor.tsx:342
 #: packages/admin/src/components/RelationForm.tsx:173
 #: packages/admin/src/components/Sections.tsx:98
 #: packages/admin/src/components/TaxonomyManager.tsx:106
@@ -6311,7 +6314,7 @@ msgstr "Nhập URL."
 msgid "Enter a valid email address, such as name@example.com."
 msgstr "Nhập địa chỉ email hợp lệ, ví dụ name@example.com."
 
-#: packages/admin/src/components/FieldEditor.tsx:454
+#: packages/admin/src/components/FieldEditor.tsx:455
 msgid "Enter a valid regular expression."
 msgstr "Hãy nhập biểu thức chính quy hợp lệ."
 
@@ -6320,7 +6323,7 @@ msgid "Enter a valid time"
 msgstr "Nhập thời gian hợp lệ"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5196
+#: packages/admin/src/components/ContentEditor.tsx:5197
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Nhập URL hợp lệ (ví dụ: https://example.com)"
 
@@ -6328,11 +6331,11 @@ msgstr "Nhập URL hợp lệ (ví dụ: https://example.com)"
 msgid "Enter a whole number"
 msgstr "Nhập một số nguyên"
 
-#: packages/admin/src/components/FieldEditor.tsx:343
+#: packages/admin/src/components/FieldEditor.tsx:344
 msgid "Enter a whole number of 0 or more."
 msgstr "Hãy nhập số nguyên từ 0 trở lên."
 
-#: packages/admin/src/components/FieldEditor.tsx:413
+#: packages/admin/src/components/FieldEditor.tsx:414
 msgid "Enter a whole number of 1 or more."
 msgstr "Hãy nhập số nguyên từ 1 trở lên."
 
@@ -6400,13 +6403,13 @@ msgstr "Nhập URL trang web WordPress của bạn"
 msgid "Entries"
 msgstr "Mục"
 
-#: packages/admin/src/components/FieldEditor.tsx:1128
-#: packages/admin/src/components/FieldEditor.tsx:1381
+#: packages/admin/src/components/FieldEditor.tsx:1130
+#: packages/admin/src/components/FieldEditor.tsx:1383
 msgid "Entries that link to this one"
 msgstr "Các mục liên kết tới mục này"
 
-#: packages/admin/src/components/FieldEditor.tsx:1127
-#: packages/admin/src/components/FieldEditor.tsx:1380
+#: packages/admin/src/components/FieldEditor.tsx:1129
+#: packages/admin/src/components/FieldEditor.tsx:1382
 msgid "Entries this one links to"
 msgstr "Các mục mà mục này liên kết tới"
 
@@ -6503,7 +6506,7 @@ msgstr "Nội dung hiện có đã được lập chỉ mục. Các thay đổi 
 msgid "Exists"
 msgstr "Đã tồn tại"
 
-#: packages/admin/src/components/BlocksField.tsx:1074
+#: packages/admin/src/components/BlocksField.tsx:1077
 msgid "Expand all"
 msgstr "Mở rộng tất cả"
 
@@ -7759,15 +7762,15 @@ msgstr "Đã tạo trường"
 msgid "Field deleted"
 msgstr "Đã xoá trường"
 
-#: packages/admin/src/components/FieldEditor.tsx:1650
+#: packages/admin/src/components/FieldEditor.tsx:1652
 msgid "Field label"
 msgstr "Nhãn trường"
 
-#: packages/admin/src/components/FieldEditor.tsx:1156
+#: packages/admin/src/components/FieldEditor.tsx:1158
 msgid "Field Label"
 msgstr "Nhãn trường"
 
-#: packages/admin/src/components/FieldEditor.tsx:1165
+#: packages/admin/src/components/FieldEditor.tsx:1167
 msgid "Field slugs cannot be changed after creation"
 msgstr "Không thể đổi slug của trường sau khi tạo"
 
@@ -7779,7 +7782,7 @@ msgstr "Không thể đổi loại trường sau khi tạo."
 msgid "Field updated"
 msgstr "Đã cập nhật trường"
 
-#: packages/admin/src/components/FieldEditor.tsx:1681
+#: packages/admin/src/components/FieldEditor.tsx:1683
 msgid "field_slug"
 msgstr "field_slug"
 
@@ -7793,7 +7796,7 @@ msgstr "Trường"
 msgid "Fields created:"
 msgstr "Các trường đã tạo:"
 
-#: packages/admin/src/components/FieldEditor.tsx:717
+#: packages/admin/src/components/FieldEditor.tsx:718
 msgid "File"
 msgstr "Tệp"
 
@@ -7802,7 +7805,7 @@ msgstr "Tệp"
 msgid "File {0}"
 msgstr "Tệp {0}"
 
-#: packages/admin/src/components/FieldEditor.tsx:718
+#: packages/admin/src/components/FieldEditor.tsx:719
 msgid "File from media library"
 msgstr "Tệp từ thư viện"
 
@@ -8124,7 +8127,7 @@ msgstr "Đến trang đăng nhập"
 msgid "Go to text"
 msgstr ""
 
-#: packages/admin/src/components/BlocksField.tsx:1028
+#: packages/admin/src/components/BlocksField.tsx:1031
 msgid "Go to the next problem"
 msgstr "Đến vấn đề tiếp theo"
 
@@ -8327,7 +8330,7 @@ msgstr "Lượt truy cập"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Giữ mục khi có người đang sửa và từ chối người khác ghi vào"
 
-#: packages/admin/src/components/ContentEditor.tsx:4580
+#: packages/admin/src/components/ContentEditor.tsx:4581
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Trường này đang lưu ID của mục. Hãy thiết lập bộ sưu tập đích trong phần Loại nội dung để có thể chọn trực tiếp từ danh mục."
 
@@ -8478,8 +8481,8 @@ msgid "visualEditing.image"
 msgstr "Hình ảnh"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
-#: packages/admin/src/components/FieldEditor.tsx:711
-#: packages/admin/src/components/FieldEditor.tsx:1708
+#: packages/admin/src/components/FieldEditor.tsx:712
+#: packages/admin/src/components/FieldEditor.tsx:1710
 #: packages/admin/src/components/PortableTextEditor.tsx:2539
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
@@ -8506,7 +8509,7 @@ msgstr "Thao tác với ảnh"
 msgid "Image controls"
 msgstr "Điều khiển ảnh"
 
-#: packages/admin/src/components/FieldEditor.tsx:712
+#: packages/admin/src/components/FieldEditor.tsx:713
 msgid "Image from media library"
 msgstr "Ảnh từ thư viện"
 
@@ -8515,10 +8518,10 @@ msgid "Image link"
 msgstr "Liên kết ảnh"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:87
-#: packages/admin/src/components/ImageFieldRenderer.tsx:638
-#: packages/admin/src/components/ImageFieldRenderer.tsx:677
-#: packages/admin/src/components/ImageFieldRenderer.tsx:884
-#: packages/admin/src/components/ImageFieldRenderer.tsx:917
+#: packages/admin/src/components/ImageFieldRenderer.tsx:640
+#: packages/admin/src/components/ImageFieldRenderer.tsx:679
+#: packages/admin/src/components/ImageFieldRenderer.tsx:886
+#: packages/admin/src/components/ImageFieldRenderer.tsx:919
 #: packages/admin/src/components/SeoImageField.tsx:146
 msgid "Image not found"
 msgstr "Không tìm thấy hình ảnh"
@@ -8718,7 +8721,7 @@ msgstr "Trong thùng rác"
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "Trong phần Cài đặt Windows (Windows Settings), hãy mở mục Tài khoản (Accounts), sau đó chọn Tuỳ chọn đăng nhập (Sign-in options) và thiết lập mã PIN. Việc sử dụng vân tay và nhận diện khuôn mặt là tuỳ chọn."
 
-#: packages/admin/src/components/BlocksField.tsx:1362
+#: packages/admin/src/components/BlocksField.tsx:1365
 msgid "Inactive version"
 msgstr "Phiên bản không hoạt động"
 
@@ -8743,7 +8746,7 @@ msgstr "Tăng độ rộng cột"
 msgid "Index existing content and keep Used in results up to date."
 msgstr "Lập chỉ mục nội dung hiện có và luôn cập nhật kết quả 'Được dùng ở'."
 
-#: packages/admin/src/components/FieldEditor.tsx:1215
+#: packages/admin/src/components/FieldEditor.tsx:1217
 #: packages/admin/src/components/RegistryPluginDetail.tsx:594
 msgid "Indexed"
 msgstr "Đã lập chỉ mục"
@@ -8902,8 +8905,8 @@ msgstr "Đã cài đặt:"
 msgid "Installing..."
 msgstr "Đang cài đặt..."
 
-#: packages/admin/src/components/FieldEditor.tsx:675
-#: packages/admin/src/components/FieldEditor.tsx:1703
+#: packages/admin/src/components/FieldEditor.tsx:676
+#: packages/admin/src/components/FieldEditor.tsx:1705
 msgid "Integer"
 msgstr "Số nguyên"
 
@@ -8915,7 +8918,7 @@ msgstr "TÊN ĐỊNH DANH KHÔNG HỢP LỆ"
 msgid "Invalid invite link"
 msgstr "Liên kết mời không hợp lệ"
 
-#: packages/admin/src/components/ContentEditor.tsx:5289
+#: packages/admin/src/components/ContentEditor.tsx:5290
 msgid "Invalid JSON"
 msgstr "JSON không hợp lệ"
 
@@ -9001,7 +9004,7 @@ msgstr "Nghiêng"
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/BlockListField.tsx:401
 #: packages/admin/src/components/PortableTextEditor.tsx:1824
-#: packages/admin/src/components/RepeaterField.tsx:268
+#: packages/admin/src/components/RepeaterField.tsx:269
 msgid "Item {0}"
 msgstr "Mục {0}"
 
@@ -9074,7 +9077,7 @@ msgid "JS"
 msgstr "JS"
 
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:41
-#: packages/admin/src/components/FieldEditor.tsx:729
+#: packages/admin/src/components/FieldEditor.tsx:730
 msgid "JSON"
 msgstr "JSON"
 
@@ -9146,8 +9149,8 @@ msgid "Kotlin"
 msgstr "Kotlin"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:341
-#: packages/admin/src/components/FieldEditor.tsx:1153
-#: packages/admin/src/components/FieldEditor.tsx:1636
+#: packages/admin/src/components/FieldEditor.tsx:1155
+#: packages/admin/src/components/FieldEditor.tsx:1638
 #: packages/admin/src/components/MenuEditor.tsx:550
 #: packages/admin/src/components/MenuEditor.tsx:553
 #: packages/admin/src/components/MenuEditor.tsx:615
@@ -9283,7 +9286,7 @@ msgstr "Giấy phép"
 msgid "Limit"
 msgstr "Giới hạn"
 
-#: packages/admin/src/components/BlocksField.tsx:2345
+#: packages/admin/src/components/BlocksField.tsx:2348
 #: packages/admin/src/components/PortableTextEditor.tsx:5525
 msgid "Link"
 msgstr "Liên kết"
@@ -9300,7 +9303,7 @@ msgstr "Tuỳ chọn liên kết"
 msgid "Link this byline to a user or mark it as a guest profile."
 msgstr "Liên kết tác giả này với một tài khoản hoặc đánh dấu là tác giả khách."
 
-#: packages/admin/src/components/FieldEditor.tsx:724
+#: packages/admin/src/components/FieldEditor.tsx:725
 msgid "Link to another content item"
 msgstr "Liên kết tới một mục nội dung khác"
 
@@ -9458,7 +9461,7 @@ msgid "Loading approval requests…"
 msgstr "Đang tải các yêu cầu duyệt…"
 
 #: packages/admin/src/components/BlockTypeList.tsx:51
-#: packages/admin/src/components/FieldEditor.tsx:1445
+#: packages/admin/src/components/FieldEditor.tsx:1447
 msgid "Loading block types…"
 msgstr "Đang tải các loại khối…"
 
@@ -9533,7 +9536,7 @@ msgstr "Đang tải plugin..."
 msgid "Loading redirects..."
 msgstr "Đang tải chuyển hướng..."
 
-#: packages/admin/src/components/ContentEditor.tsx:5014
+#: packages/admin/src/components/ContentEditor.tsx:5015
 msgid "Loading references..."
 msgstr "Đang tải các tham chiếu..."
 
@@ -9676,8 +9679,8 @@ msgstr "Logo và favicon"
 msgid "Long text"
 msgstr "Văn bản dài"
 
-#: packages/admin/src/components/FieldEditor.tsx:663
-#: packages/admin/src/components/FieldEditor.tsx:1701
+#: packages/admin/src/components/FieldEditor.tsx:664
+#: packages/admin/src/components/FieldEditor.tsx:1703
 msgid "Long Text"
 msgstr "Văn bản dài"
 
@@ -9804,11 +9807,11 @@ msgstr "Tìm kiếm trên cửa hàng thất bại"
 msgid "Matched by email"
 msgstr "Khớp theo email"
 
-#: packages/admin/src/components/FieldEditor.tsx:1767
+#: packages/admin/src/components/FieldEditor.tsx:1787
 msgid "Max Items"
 msgstr "Số mục tối đa"
 
-#: packages/admin/src/components/FieldEditor.tsx:1277
+#: packages/admin/src/components/FieldEditor.tsx:1279
 msgid "Max Value"
 msgstr "Giá trị tối đa"
 
@@ -9816,11 +9819,11 @@ msgstr "Giá trị tối đa"
 msgid "Maximum"
 msgstr "Tối đa"
 
-#: packages/admin/src/components/FieldEditor.tsx:1567
+#: packages/admin/src/components/FieldEditor.tsx:1569
 msgid "Maximum blocks"
 msgstr "Số khối tối đa"
 
-#: packages/admin/src/components/FieldEditor.tsx:1239
+#: packages/admin/src/components/FieldEditor.tsx:1241
 msgid "Maximum characters"
 msgstr ""
 
@@ -10042,19 +10045,19 @@ msgstr "Hướng dẫn chuyển đổi"
 msgid "Migration key"
 msgstr "Khoá di chuyển dữ liệu"
 
-#: packages/admin/src/components/FieldEditor.tsx:1757
+#: packages/admin/src/components/FieldEditor.tsx:1777
 msgid "Min Items"
 msgstr "Số mục tối thiểu"
 
-#: packages/admin/src/components/FieldEditor.tsx:1267
+#: packages/admin/src/components/FieldEditor.tsx:1269
 msgid "Min Value"
 msgstr "Giá trị tối thiểu"
 
-#: packages/admin/src/components/FieldEditor.tsx:1556
+#: packages/admin/src/components/FieldEditor.tsx:1558
 msgid "Minimum blocks"
 msgstr "Số khối tối thiểu"
 
-#: packages/admin/src/components/FieldEditor.tsx:1229
+#: packages/admin/src/components/FieldEditor.tsx:1231
 msgid "Minimum characters"
 msgstr ""
 
@@ -10121,7 +10124,7 @@ msgstr ""
 
 #: packages/admin/src/components/DialogSection.tsx:28
 #: packages/admin/src/components/FieldHelpLabel.tsx:110
-#: packages/admin/src/components/ImageFieldRenderer.tsx:867
+#: packages/admin/src/components/ImageFieldRenderer.tsx:869
 msgid "More information about {label}"
 msgstr "Thông tin thêm về {label}"
 
@@ -10155,8 +10158,8 @@ msgstr "Bỏ \"{title}\" vào thùng rác? Bạn có thể khôi phục sau."
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4981
-#: packages/admin/src/components/FieldEditor.tsx:1527
+#: packages/admin/src/components/ContentEditor.tsx:4982
+#: packages/admin/src/components/FieldEditor.tsx:1529
 msgid "Move {0} down"
 msgstr "Di chuyển {0} xuống"
 
@@ -10172,8 +10175,8 @@ msgstr "Chuyển {0} ra sau"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4970
-#: packages/admin/src/components/FieldEditor.tsx:1508
+#: packages/admin/src/components/ContentEditor.tsx:4971
+#: packages/admin/src/components/FieldEditor.tsx:1510
 msgid "Move {0} up"
 msgstr "Di chuyển {0} lên"
 
@@ -10245,7 +10248,7 @@ msgstr "Đã chuyển {filename} đến vị trí {0}."
 msgid "Moved {moved} to position {position} of {total}"
 msgstr "Đã di chuyển {moved} đến vị trí {position} trên {total}"
 
-#: packages/admin/src/components/BlocksField.tsx:867
+#: packages/admin/src/components/BlocksField.tsx:870
 #: packages/admin/src/components/useDragAnnouncements.ts:72
 msgid "Moved {name} to position {position} of {total}"
 msgstr "Đã di chuyển {name} đến vị trí {position} trên {total}"
@@ -10339,15 +10342,15 @@ msgstr "Bạn đang chuyển từ một trang web EmDash khác?"
 msgid "Moving to trash..."
 msgstr "Đang bỏ vào thùng rác..."
 
-#: packages/admin/src/components/FieldEditor.tsx:699
+#: packages/admin/src/components/FieldEditor.tsx:700
 msgid "Multi Select"
 msgstr "Chọn nhiều"
 
-#: packages/admin/src/components/FieldEditor.tsx:664
+#: packages/admin/src/components/FieldEditor.tsx:665
 msgid "Multi-line plain text"
 msgstr "Văn bản thuần nhiều dòng"
 
-#: packages/admin/src/components/FieldEditor.tsx:700
+#: packages/admin/src/components/FieldEditor.tsx:701
 msgid "Multiple choices from options"
 msgstr "Chọn nhiều lựa chọn từ danh sách"
 
@@ -10372,7 +10375,7 @@ msgstr "Blog tuyệt vời của tôi"
 msgid "Name"
 msgstr "Tên"
 
-#: packages/admin/src/components/FieldEditor.tsx:1017
+#: packages/admin/src/components/FieldEditor.tsx:1019
 msgid "Name the field and choose what it accepts."
 msgstr "Đặt tên cho trường và chọn loại dữ liệu nó nhận."
 
@@ -10533,7 +10536,7 @@ msgstr "Mới nhất"
 msgid "News"
 msgstr "Tin tức"
 
-#: packages/admin/src/components/FieldEditor.tsx:1828
+#: packages/admin/src/components/FieldEditor.tsx:1848
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:316
 msgid "Next"
 msgstr "Tiếp theo"
@@ -10607,7 +10610,7 @@ msgstr "Chưa có bình luận nào được duyệt."
 msgid "No block types defined"
 msgstr "Chưa có loại khối nào"
 
-#: packages/admin/src/components/BlocksField.tsx:1156
+#: packages/admin/src/components/BlocksField.tsx:1159
 msgid "No blocks yet"
 msgstr "Chưa có khối nào"
 
@@ -10781,12 +10784,12 @@ msgstr "Không tìm thấy mã mời"
 
 #: packages/admin/src/components/BlockListField.tsx:885
 #: packages/admin/src/components/PortableTextEditor.tsx:1747
-#: packages/admin/src/components/RepeaterField.tsx:179
+#: packages/admin/src/components/RepeaterField.tsx:180
 #: packages/admin/src/components/settings/BackupSettings.tsx:307
 msgid "No items yet"
 msgstr "Chưa có mục nào"
 
-#: packages/admin/src/components/FieldEditor.tsx:1772
+#: packages/admin/src/components/FieldEditor.tsx:1792
 msgid "No limit"
 msgstr "Không giới hạn"
 
@@ -10840,8 +10843,8 @@ msgstr "Không có thẻ nào khớp"
 msgid "No matching timezones"
 msgstr "Không có múi giờ nào khớp"
 
-#: packages/admin/src/components/FieldEditor.tsx:1244
-#: packages/admin/src/components/FieldEditor.tsx:1282
+#: packages/admin/src/components/FieldEditor.tsx:1246
+#: packages/admin/src/components/FieldEditor.tsx:1284
 msgid "No maximum"
 msgstr "Không giới hạn"
 
@@ -10862,8 +10865,8 @@ msgstr "Chưa có mục menu nào"
 msgid "No menus yet"
 msgstr "Chưa có menu nào"
 
-#: packages/admin/src/components/FieldEditor.tsx:1234
-#: packages/admin/src/components/FieldEditor.tsx:1272
+#: packages/admin/src/components/FieldEditor.tsx:1236
+#: packages/admin/src/components/FieldEditor.tsx:1274
 msgid "No minimum"
 msgstr "Không tối thiểu"
 
@@ -10924,7 +10927,7 @@ msgstr "Không có chuyển hướng nào khớp với các bộ lọc này"
 msgid "No redirects yet"
 msgstr "Chưa có chuyển hướng nào"
 
-#: packages/admin/src/components/ContentEditor.tsx:4924
+#: packages/admin/src/components/ContentEditor.tsx:4925
 msgid "No references selected."
 msgstr "Chưa chọn tham chiếu nào."
 
@@ -10937,7 +10940,7 @@ msgid "No relations yet."
 msgstr "Chưa có quan hệ nào."
 
 #: packages/admin/src/components/PortableTextEditor.tsx:1073
-#: packages/admin/src/components/RepeaterField.tsx:434
+#: packages/admin/src/components/RepeaterField.tsx:435
 msgid "No results"
 msgstr "Không có kết quả"
 
@@ -11085,8 +11088,8 @@ msgstr ""
 msgid "Now · {time}"
 msgstr "Bây giờ · {time}"
 
-#: packages/admin/src/components/FieldEditor.tsx:669
-#: packages/admin/src/components/FieldEditor.tsx:1702
+#: packages/admin/src/components/FieldEditor.tsx:670
+#: packages/admin/src/components/FieldEditor.tsx:1704
 msgid "Number"
 msgstr "Số"
 
@@ -11195,7 +11198,7 @@ msgid "Open"
 msgstr "Mở"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4959
+#: packages/admin/src/components/ContentEditor.tsx:4960
 msgid "Open {0} in a new tab"
 msgstr "Mở {0} trong tab mới"
 
@@ -11253,8 +11256,8 @@ msgstr "Mở Cài đặt Windows"
 msgid "Open WordPress Profile"
 msgstr "Mở hồ sơ WordPress"
 
-#: packages/admin/src/components/FieldEditor.tsx:1295
-#: packages/admin/src/components/FieldEditor.tsx:1721
+#: packages/admin/src/components/FieldEditor.tsx:1297
+#: packages/admin/src/components/FieldEditor.tsx:1723
 msgid ""
 "Option 1\n"
 "Option 2\n"
@@ -11290,8 +11293,8 @@ msgid "Optional tooltip on hover"
 msgstr "Chú giải khi rê chuột (không bắt buộc)"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:432
-#: packages/admin/src/components/FieldEditor.tsx:1292
-#: packages/admin/src/components/FieldEditor.tsx:1714
+#: packages/admin/src/components/FieldEditor.tsx:1294
+#: packages/admin/src/components/FieldEditor.tsx:1716
 msgid "Options (one per line)"
 msgstr "Các lựa chọn (mỗi dòng một lựa chọn)"
 
@@ -11329,7 +11332,7 @@ msgstr "Thứ tự"
 msgid "Order saved"
 msgstr "Đã lưu thứ tự"
 
-#: packages/admin/src/components/FieldEditor.tsx:754
+#: packages/admin/src/components/FieldEditor.tsx:755
 msgid "Ordered page-building blocks"
 msgstr "Các khối dựng trang có thứ tự"
 
@@ -11563,7 +11566,7 @@ msgstr "Dán khoá di chuyển dữ liệu của bạn"
 msgid "Path"
 msgstr "Đường dẫn"
 
-#: packages/admin/src/components/FieldEditor.tsx:1252
+#: packages/admin/src/components/FieldEditor.tsx:1254
 msgid "Pattern (Regex)"
 msgstr "Biểu thức chính quy (Regex)"
 
@@ -11663,7 +11666,7 @@ msgstr "Đã chọn {label} để di chuyển."
 msgid "Picked up {name}, position {position} of {total}"
 msgstr "Đã chọn {name}, vị trí {position} trong {total}"
 
-#: packages/admin/src/components/FieldEditor.tsx:1885
+#: packages/admin/src/components/FieldEditor.tsx:1905
 msgid "Picking entries this one links to lets editors drag them into an order. The other direction lists whatever points at the entry and cannot be reordered."
 msgstr "Nếu chọn các mục mà mục này liên kết tới, người sửa nội dung có thể kéo để sắp xếp thứ tự. Chiều ngược lại liệt kê mọi mục trỏ tới mục này và không sắp xếp lại được."
 
@@ -12178,11 +12181,11 @@ msgstr "Đang chờ"
 msgid "Quick action on the dashboard"
 msgstr "Thao tác nhanh trên trang quản trị"
 
-#: packages/admin/src/components/FieldEditor.tsx:1345
+#: packages/admin/src/components/FieldEditor.tsx:1347
 msgid "Quick create a relationship"
 msgstr "Tạo nhanh một quan hệ"
 
-#: packages/admin/src/components/FieldEditor.tsx:1417
+#: packages/admin/src/components/FieldEditor.tsx:1419
 msgid "Quick create names the relationship after this field and this collection, takes how many entries it holds from the switch above, and puts no limit on how many entries link back the other way. <0>Create the relationship yourself</0> to set its slug, the name each side goes by, and both limits, then pick it above."
 msgstr "Tạo nhanh sẽ tự động đặt tên quan hệ theo trường và bộ sưu tập này, áp dụng giới hạn số lượng từ công tắc phía trên, đồng thời không giới hạn số mục liên kết ngược lại. Bạn có thể <0>tự tạo quan hệ</0> để tuỳ chỉnh slug, tên hiển thị của từng bên và cả hai giới hạn, sau đó chọn lại ở phía trên."
 
@@ -12368,17 +12371,17 @@ msgstr "Các chuyển hướng bị lặp sẽ được nhập ở trạng thái
 msgid "Redo"
 msgstr "Làm lại"
 
-#: packages/admin/src/components/FieldEditor.tsx:723
-#: packages/admin/src/components/FieldEditor.tsx:1304
+#: packages/admin/src/components/FieldEditor.tsx:724
+#: packages/admin/src/components/FieldEditor.tsx:1306
 msgid "Reference"
 msgstr "Tham chiếu"
 
-#: packages/admin/src/components/FieldEditor.tsx:1107
-#: packages/admin/src/components/FieldEditor.tsx:1110
-#: packages/admin/src/components/FieldEditor.tsx:1325
-#: packages/admin/src/components/FieldEditor.tsx:1360
-#: packages/admin/src/components/FieldEditor.tsx:1363
-#: packages/admin/src/components/FieldEditor.tsx:1396
+#: packages/admin/src/components/FieldEditor.tsx:1109
+#: packages/admin/src/components/FieldEditor.tsx:1112
+#: packages/admin/src/components/FieldEditor.tsx:1327
+#: packages/admin/src/components/FieldEditor.tsx:1362
+#: packages/admin/src/components/FieldEditor.tsx:1365
+#: packages/admin/src/components/FieldEditor.tsx:1398
 msgid "Referenced collection"
 msgstr "Bộ sưu tập được tham chiếu"
 
@@ -12440,10 +12443,10 @@ msgstr "Kho"
 msgid "Relations"
 msgstr "Quan hệ"
 
-#: packages/admin/src/components/FieldEditor.tsx:1081
-#: packages/admin/src/components/FieldEditor.tsx:1312
-#: packages/admin/src/components/FieldEditor.tsx:1315
-#: packages/admin/src/components/FieldEditor.tsx:1340
+#: packages/admin/src/components/FieldEditor.tsx:1083
+#: packages/admin/src/components/FieldEditor.tsx:1314
+#: packages/admin/src/components/FieldEditor.tsx:1317
+#: packages/admin/src/components/FieldEditor.tsx:1342
 msgid "Relationship"
 msgstr "Quan hệ"
 
@@ -12486,15 +12489,15 @@ msgid "visualEditing.removeImage"
 msgstr "Xoá"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5482
-#: packages/admin/src/components/ContentEditor.tsx:5548
+#: packages/admin/src/components/ContentEditor.tsx:5483
+#: packages/admin/src/components/ContentEditor.tsx:5549
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
 #: packages/admin/src/components/ImageFieldRenderer.tsx:431
 #: packages/admin/src/components/ImageFieldRenderer.tsx:534
-#: packages/admin/src/components/ImageFieldRenderer.tsx:605
-#: packages/admin/src/components/ImageFieldRenderer.tsx:846
+#: packages/admin/src/components/ImageFieldRenderer.tsx:606
+#: packages/admin/src/components/ImageFieldRenderer.tsx:848
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
 #: packages/admin/src/components/PortableTextEditor.tsx:5560
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
@@ -12508,7 +12511,7 @@ msgstr "Xoá"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4994
+#: packages/admin/src/components/ContentEditor.tsx:4995
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12526,9 +12529,9 @@ msgid "Remove {entry}"
 msgstr "Xoá {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5480
-#: packages/admin/src/components/ContentEditor.tsx:5546
-#: packages/admin/src/components/ImageFieldRenderer.tsx:833
+#: packages/admin/src/components/ContentEditor.tsx:5481
+#: packages/admin/src/components/ContentEditor.tsx:5547
+#: packages/admin/src/components/ImageFieldRenderer.tsx:835
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
 msgid "Remove {label}"
@@ -12538,7 +12541,7 @@ msgstr "Xoá {label}"
 msgid "Remove assignment"
 msgstr "Xoá gán"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:603
+#: packages/admin/src/components/ImageFieldRenderer.tsx:604
 msgid "Remove dark mode variant"
 msgstr "Xoá biến thể chế độ tối"
 
@@ -12572,7 +12575,7 @@ msgstr "Xoá ảnh?"
 
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/PortableTextEditor.tsx:1863
-#: packages/admin/src/components/RepeaterField.tsx:304
+#: packages/admin/src/components/RepeaterField.tsx:305
 msgid "Remove item {0}"
 msgstr "Xoá mục {0}"
 
@@ -12595,7 +12598,7 @@ msgstr "Xoá khoá truy cập?"
 msgid "Remove schedule"
 msgstr "Huỷ đặt lịch"
 
-#: packages/admin/src/components/FieldEditor.tsx:1747
+#: packages/admin/src/components/FieldEditor.tsx:1767
 msgid "Remove sub-field"
 msgstr "Xoá trường con"
 
@@ -12730,7 +12733,7 @@ msgstr "Sắp xếp lại"
 #. placeholder {0}: blockType?.label ?? block._type
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: collection.label
-#: packages/admin/src/components/BlocksField.tsx:1574
+#: packages/admin/src/components/BlocksField.tsx:1577
 #: packages/admin/src/components/BylineCreditsEditor.tsx:693
 #: packages/admin/src/components/ContentTypeList.tsx:364
 msgid "Reorder {0}"
@@ -12740,11 +12743,11 @@ msgstr "Sắp xếp lại {0}"
 msgid "Reorder {label}"
 msgstr "Sắp xếp lại {label}"
 
-#: packages/admin/src/components/FieldEditor.tsx:747
+#: packages/admin/src/components/FieldEditor.tsx:748
 msgid "Repeater"
 msgstr "Nhóm lặp"
 
-#: packages/admin/src/components/FieldEditor.tsx:748
+#: packages/admin/src/components/FieldEditor.tsx:749
 msgid "Repeating group of fields"
 msgstr "Nhóm trường lặp lại"
 
@@ -12755,9 +12758,9 @@ msgstr "Thay thế"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5437
-#: packages/admin/src/components/ContentEditor.tsx:5472
-#: packages/admin/src/components/ContentEditor.tsx:5538
+#: packages/admin/src/components/ContentEditor.tsx:5438
+#: packages/admin/src/components/ContentEditor.tsx:5473
+#: packages/admin/src/components/ContentEditor.tsx:5539
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12766,10 +12769,10 @@ msgstr "Thay thế"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:405
 #: packages/admin/src/components/ImageFieldRenderer.tsx:450
 #: packages/admin/src/components/ImageFieldRenderer.tsx:515
-#: packages/admin/src/components/ImageFieldRenderer.tsx:578
-#: packages/admin/src/components/ImageFieldRenderer.tsx:739
-#: packages/admin/src/components/ImageFieldRenderer.tsx:742
-#: packages/admin/src/components/ImageFieldRenderer.tsx:821
+#: packages/admin/src/components/ImageFieldRenderer.tsx:579
+#: packages/admin/src/components/ImageFieldRenderer.tsx:741
+#: packages/admin/src/components/ImageFieldRenderer.tsx:744
+#: packages/admin/src/components/ImageFieldRenderer.tsx:823
 #: packages/admin/src/components/PortableTextEditor.tsx:4818
 #: packages/admin/src/components/PortableTextEditor.tsx:4900
 #: packages/admin/src/components/SeoImageField.tsx:194
@@ -12779,19 +12782,19 @@ msgstr "Thay thế"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5436
-#: packages/admin/src/components/ImageFieldRenderer.tsx:733
-#: packages/admin/src/components/ImageFieldRenderer.tsx:796
+#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ImageFieldRenderer.tsx:735
+#: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:191
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Replace {label}"
 msgstr "Thay {label}"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:576
+#: packages/admin/src/components/ImageFieldRenderer.tsx:577
 msgid "Replace dark mode image"
 msgstr "Thay ảnh chế độ tối"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:730
+#: packages/admin/src/components/ImageFieldRenderer.tsx:732
 msgid "Replace dark mode variant for {label}"
 msgstr "Thay biến thể chế độ tối của {label}"
 
@@ -12817,7 +12820,7 @@ msgstr "Thay ảnh gốc?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Chỉ thay được ảnh gốc khi chọn tỷ lệ khung hình Gốc."
 
-#: packages/admin/src/components/ContentEditor.tsx:5029
+#: packages/admin/src/components/ContentEditor.tsx:5030
 msgid "Replace reference"
 msgstr "Thay tham chiếu"
 
@@ -12896,8 +12899,8 @@ msgstr "Yêu cầu có slug trước khi nội dung được xuất bản"
 #: packages/admin/src/components/block-field-notes.tsx:159
 #: packages/admin/src/components/BylineFieldEditor.tsx:406
 #: packages/admin/src/components/ContentTypeEditor.tsx:984
-#: packages/admin/src/components/FieldEditor.tsx:1195
-#: packages/admin/src/components/FieldEditor.tsx:1729
+#: packages/admin/src/components/FieldEditor.tsx:1197
+#: packages/admin/src/components/FieldEditor.tsx:1731
 #: packages/admin/src/routes/byline-schema.tsx:235
 msgid "Required"
 msgstr "Bắt buộc"
@@ -13055,13 +13058,13 @@ msgstr "Đang khôi phục…"
 msgid "Results"
 msgstr "Kết quả"
 
-#: packages/admin/src/components/BlocksField.tsx:1363
-#: packages/admin/src/components/FieldEditor.tsx:1491
+#: packages/admin/src/components/BlocksField.tsx:1366
+#: packages/admin/src/components/FieldEditor.tsx:1493
 msgid "Retired"
 msgstr "Đã ngừng dùng"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:5008
+#: packages/admin/src/components/ContentEditor.tsx:5009
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13210,7 +13213,7 @@ msgstr "Thu hồi?"
 msgid "Revoking..."
 msgstr "Đang thu hồi..."
 
-#: packages/admin/src/components/FieldEditor.tsx:705
+#: packages/admin/src/components/FieldEditor.tsx:706
 msgid "Rich Text"
 msgstr "Văn bản có định dạng"
 
@@ -13218,7 +13221,7 @@ msgstr "Văn bản có định dạng"
 msgid "Rich text content"
 msgstr "Nội dung văn bản định dạng"
 
-#: packages/admin/src/components/FieldEditor.tsx:706
+#: packages/admin/src/components/FieldEditor.tsx:707
 #: packages/admin/src/components/PortableTextEditor.tsx:2819
 msgid "Rich text editor"
 msgstr "Trình soạn thảo văn bản"
@@ -13427,7 +13430,7 @@ msgstr "Đã lưu \"{0}\"."
 msgid "Saved immediately; term changes do not wait for Publish changes."
 msgstr "Được lưu ngay lập tức; các thay đổi về danh mục/thẻ không cần chờ bấm Xuất bản thay đổi."
 
-#: packages/admin/src/components/FieldEditor.tsx:1408
+#: packages/admin/src/components/FieldEditor.tsx:1410
 msgid "Saving a collection here turns this field into an entry picker. Its stored entry IDs move to the relationship, and the field can no longer be searched or filtered on."
 msgstr "Khi chọn một bộ sưu tập tại đây, trường này sẽ chuyển thành ô chọn mục. Các ID mục đã lưu sẽ được chuyển sang quan hệ liên kết tương ứng, đồng thời trường này sẽ không thể dùng để tìm kiếm hoặc lọc được nữa."
 
@@ -13438,7 +13441,7 @@ msgstr "Khi lưu, bài được tạo ở dạng nháp và chưa hiện trên tr
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/ContentEditor.tsx:3532
 #: packages/admin/src/components/ContentEditor.tsx:3537
-#: packages/admin/src/components/FieldEditor.tsx:1832
+#: packages/admin/src/components/FieldEditor.tsx:1852
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
@@ -13786,7 +13789,7 @@ msgid "Search..."
 msgstr "Tìm kiếm..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:986
-#: packages/admin/src/components/FieldEditor.tsx:1208
+#: packages/admin/src/components/FieldEditor.tsx:1210
 msgid "Searchable"
 msgstr "Có thể tìm kiếm"
 
@@ -13900,18 +13903,18 @@ msgid "Select"
 msgstr "Chọn"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:59
-#: packages/admin/src/components/FieldEditor.tsx:693
-#: packages/admin/src/components/FieldEditor.tsx:1706
+#: packages/admin/src/components/FieldEditor.tsx:694
+#: packages/admin/src/components/FieldEditor.tsx:1708
 msgctxt "field type"
 msgid "Select"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5436
-#: packages/admin/src/components/ContentEditor.tsx:5497
-#: packages/admin/src/components/ContentEditor.tsx:5558
-#: packages/admin/src/components/ImageFieldRenderer.tsx:734
-#: packages/admin/src/components/ImageFieldRenderer.tsx:796
+#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ContentEditor.tsx:5498
+#: packages/admin/src/components/ContentEditor.tsx:5559
+#: packages/admin/src/components/ImageFieldRenderer.tsx:736
+#: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Select {label}"
 msgstr "Chọn {label}"
@@ -13920,7 +13923,7 @@ msgstr "Chọn {label}"
 msgid "Select {title}"
 msgstr "Chọn {title}"
 
-#: packages/admin/src/components/FieldEditor.tsx:1401
+#: packages/admin/src/components/FieldEditor.tsx:1403
 msgid "Select a collection"
 msgstr "Chọn một bộ sưu tập"
 
@@ -13941,7 +13944,7 @@ msgstr "Chọn vị trí"
 msgid "Select a menu..."
 msgstr "Chọn một menu..."
 
-#: packages/admin/src/components/FieldEditor.tsx:1094
+#: packages/admin/src/components/FieldEditor.tsx:1096
 msgid "Select a relationship"
 msgstr "Chọn một quan hệ"
 
@@ -13958,7 +13961,7 @@ msgstr "Chọn tất cả trên trang này"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "Chọn và cấu hình nhà cung cấp dịch vụ gửi toàn bộ email đi từ hệ thống."
 
-#: packages/admin/src/components/ContentEditor.tsx:5032
+#: packages/admin/src/components/ContentEditor.tsx:5033
 msgid "Select at least one entry."
 msgstr "Chọn ít nhất một mục."
 
@@ -13975,7 +13978,7 @@ msgstr "Chọn bình luận của {0}"
 msgid "Select content"
 msgstr "Chọn nội dung"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:731
+#: packages/admin/src/components/ImageFieldRenderer.tsx:733
 msgid "Select dark mode variant for {label}"
 msgstr "Chọn biến thể chế độ tối cho {label}"
 
@@ -13991,8 +13994,8 @@ msgstr "Chọn favicon"
 msgid "Select Favicon"
 msgstr "Chọn favicon"
 
-#: packages/admin/src/components/ContentEditor.tsx:5499
-#: packages/admin/src/components/ContentEditor.tsx:5564
+#: packages/admin/src/components/ContentEditor.tsx:5500
+#: packages/admin/src/components/ContentEditor.tsx:5565
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 msgid "Select file"
 msgstr "Chọn tệp"
@@ -14001,9 +14004,9 @@ msgstr "Chọn tệp"
 msgid "Select gallery images"
 msgstr "Chọn ảnh cho thư viện ảnh"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:655
-#: packages/admin/src/components/ImageFieldRenderer.tsx:821
-#: packages/admin/src/components/ImageFieldRenderer.tsx:964
+#: packages/admin/src/components/ImageFieldRenderer.tsx:657
+#: packages/admin/src/components/ImageFieldRenderer.tsx:823
+#: packages/admin/src/components/ImageFieldRenderer.tsx:966
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 #: packages/admin/src/components/PortableTextEditor.tsx:3648
 msgid "Select image"
@@ -14062,7 +14065,7 @@ msgstr "Chọn các loại nội dung cần nhập."
 
 #: packages/admin/src/components/BlockKitFieldWidget.tsx:111
 #: packages/admin/src/components/PortableTextEditor.tsx:1981
-#: packages/admin/src/components/RepeaterField.tsx:432
+#: packages/admin/src/components/RepeaterField.tsx:433
 msgid "Select..."
 msgstr "Chọn..."
 
@@ -14306,8 +14309,8 @@ msgstr "Ảnh chia sẻ cần có URL"
 msgid "Short text"
 msgstr "Văn bản ngắn"
 
-#: packages/admin/src/components/FieldEditor.tsx:657
-#: packages/admin/src/components/FieldEditor.tsx:1700
+#: packages/admin/src/components/FieldEditor.tsx:658
+#: packages/admin/src/components/FieldEditor.tsx:1702
 msgid "Short Text"
 msgstr "Văn bản ngắn"
 
@@ -14470,11 +14473,11 @@ msgstr "Hoàn tất đăng ký thất bại"
 msgid "Signup request failed"
 msgstr "Yêu cầu đăng ký thất bại"
 
-#: packages/admin/src/components/FieldEditor.tsx:694
+#: packages/admin/src/components/FieldEditor.tsx:695
 msgid "Single choice from options"
 msgstr "Chọn một lựa chọn từ danh sách"
 
-#: packages/admin/src/components/FieldEditor.tsx:658
+#: packages/admin/src/components/FieldEditor.tsx:659
 msgid "Single line text input"
 msgstr "Ô nhập văn bản một dòng"
 
@@ -14603,13 +14606,13 @@ msgstr "Đã bỏ qua"
 #: packages/admin/src/components/ContentTypeEditor.tsx:133
 #: packages/admin/src/components/ContentTypeEditor.tsx:507
 #: packages/admin/src/components/ContentTypeList.tsx:244
-#: packages/admin/src/components/FieldEditor.tsx:735
-#: packages/admin/src/components/FieldEditor.tsx:1166
-#: packages/admin/src/components/FieldEditor.tsx:1169
-#: packages/admin/src/components/FieldEditor.tsx:1172
-#: packages/admin/src/components/FieldEditor.tsx:1662
-#: packages/admin/src/components/FieldEditor.tsx:1665
-#: packages/admin/src/components/FieldEditor.tsx:1668
+#: packages/admin/src/components/FieldEditor.tsx:736
+#: packages/admin/src/components/FieldEditor.tsx:1168
+#: packages/admin/src/components/FieldEditor.tsx:1171
+#: packages/admin/src/components/FieldEditor.tsx:1174
+#: packages/admin/src/components/FieldEditor.tsx:1664
+#: packages/admin/src/components/FieldEditor.tsx:1667
+#: packages/admin/src/components/FieldEditor.tsx:1670
 #: packages/admin/src/components/RelationForm.tsx:435
 #: packages/admin/src/components/RelationForm.tsx:440
 #: packages/admin/src/components/RelationForm.tsx:444
@@ -14955,11 +14958,11 @@ msgstr "Kiểu"
 msgid "Style changed:"
 msgstr "Đã đổi kiểu:"
 
-#: packages/admin/src/components/FieldEditor.tsx:1660
+#: packages/admin/src/components/FieldEditor.tsx:1662
 msgid "Sub-field slugs cannot be changed after creation."
 msgstr "Không thể đổi slug của trường con sau khi tạo."
 
-#: packages/admin/src/components/FieldEditor.tsx:1584
+#: packages/admin/src/components/FieldEditor.tsx:1586
 msgid "Sub-Fields"
 msgstr "Trường con"
 
@@ -15186,7 +15189,7 @@ msgstr "Đã gửi email thử tới {to}"
 msgid "test@example.com"
 msgstr "test@example.com"
 
-#: packages/admin/src/components/BlocksField.tsx:2344
+#: packages/admin/src/components/BlocksField.tsx:2347
 #: packages/admin/src/components/PortableTextEditor.tsx:2493
 msgid "Text"
 msgstr "Văn bản"
@@ -15424,7 +15427,7 @@ msgstr "Menu giờ có tên \"{0}\"."
 msgid "The name of your site, used in the header and metadata"
 msgstr "Tên của trang web, dùng ở phần đầu trang và metadata"
 
-#: packages/admin/src/components/FieldEditor.tsx:1442
+#: packages/admin/src/components/FieldEditor.tsx:1444
 msgid "The order controls how block types appear in the picker."
 msgstr "Thứ tự quyết định cách các loại khối hiện trong bộ chọn."
 
@@ -15558,12 +15561,12 @@ msgstr "Ảnh được tham chiếu không còn khả dụng. Hãy chọn ảnh 
 msgid "The referenced logo is no longer available. Pick a new one or remove the reference."
 msgstr "Logo được tham chiếu không còn khả dụng. Hãy chọn logo mới hoặc xoá tham chiếu."
 
-#: packages/admin/src/components/FieldEditor.tsx:1310
+#: packages/admin/src/components/FieldEditor.tsx:1312
 msgid "The relationship and the referenced collection cannot be changed after creation. How many entries this field accepts is set on the relationship."
 msgstr "Không thể thay đổi quan hệ liên kết và bộ sưu tập được tham chiếu sau khi đã tạo. Số lượng bản ghi mà trường này cho phép được cấu hình trong phần thiết lập quan hệ."
 
-#: packages/admin/src/components/FieldEditor.tsx:1105
-#: packages/admin/src/components/FieldEditor.tsx:1358
+#: packages/admin/src/components/FieldEditor.tsx:1107
+#: packages/admin/src/components/FieldEditor.tsx:1360
 msgid "The relationship decides the referenced collection and how many entries this field accepts."
 msgstr "Quan hệ quyết định bộ sưu tập được tham chiếu và số mục trường này nhận."
 
@@ -15725,7 +15728,7 @@ msgstr ""
 msgid "visualEditing.selectionUnkeyed"
 msgstr ""
 
-#: packages/admin/src/components/BlocksField.tsx:1784
+#: packages/admin/src/components/BlocksField.tsx:1787
 msgid "This block cannot be edited because its stored definition is unavailable."
 msgstr "Không thể chỉnh sửa khối này vì cấu hình đã lưu không còn khả dụng."
 
@@ -15734,7 +15737,7 @@ msgstr "Không thể chỉnh sửa khối này vì cấu hình đã lưu không 
 msgid "This block embeds a page from {0}."
 msgstr "Khối này nhúng một trang từ {0}."
 
-#: packages/admin/src/components/BlocksField.tsx:2176
+#: packages/admin/src/components/BlocksField.tsx:2179
 msgid "This block has no fields."
 msgstr "Khối này không có trường nào."
 
@@ -15742,11 +15745,11 @@ msgstr "Khối này không có trường nào."
 msgid "This block runs JavaScript."
 msgstr "Khối này chạy JavaScript."
 
-#: packages/admin/src/components/BlocksField.tsx:971
+#: packages/admin/src/components/BlocksField.tsx:974
 msgid "This block type can no longer be added to this field, so the block can't be restored after you delete it."
 msgstr "Loại khối này không còn thêm được vào trường này, nên không thể khôi phục khối sau khi bạn xoá."
 
-#: packages/admin/src/components/BlocksField.tsx:964
+#: packages/admin/src/components/BlocksField.tsx:967
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr "Khối này thuộc phiên bản cũ và không thể khôi phục sau khi bạn xoá."
 
@@ -15754,7 +15757,7 @@ msgstr "Khối này thuộc phiên bản cũ và không thể khôi phục sau k
 msgid "This block was deleted, so your changes can't be saved."
 msgstr ""
 
-#: packages/admin/src/components/BlocksField.tsx:966
+#: packages/admin/src/components/BlocksField.tsx:969
 msgid "This block's stored definition is unavailable, so it can't be restored after you delete it."
 msgstr "Cấu hình đã lưu của khối này không còn khả dụng, do đó bạn sẽ không thể khôi phục lại sau khi xoá."
 
@@ -15888,30 +15891,30 @@ msgstr "Trường này không nhận tệp {mimeType}."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Trường này yêu cầu dữ liệu dạng danh sách. Giá trị đã lưu sẽ được giữ nguyên cho đến khi bạn thay bằng một danh sách trống (thao tác này sẽ xoá giá trị cũ). Hãy sao chép lại dữ liệu cần thiết trước khi thực hiện."
 
-#: packages/admin/src/components/ContentEditor.tsx:5570
-#: packages/admin/src/components/ImageFieldRenderer.tsx:977
+#: packages/admin/src/components/ContentEditor.tsx:5571
+#: packages/admin/src/components/ImageFieldRenderer.tsx:979
 msgid "This field is required"
 msgstr "Trường này là bắt buộc"
 
-#: packages/admin/src/components/FieldEditor.tsx:1855
+#: packages/admin/src/components/FieldEditor.tsx:1875
 msgid "This field lists entries that link to this one."
 msgstr "Trường này liệt kê các mục liên kết tới mục này."
 
-#: packages/admin/src/components/FieldEditor.tsx:1120
-#: packages/admin/src/components/FieldEditor.tsx:1373
+#: packages/admin/src/components/FieldEditor.tsx:1122
+#: packages/admin/src/components/FieldEditor.tsx:1375
 msgid "This field picks"
 msgstr "Trường này chọn"
 
-#: packages/admin/src/components/FieldEditor.tsx:1854
+#: packages/admin/src/components/FieldEditor.tsx:1874
 msgid "This field picks entries this one links to."
 msgstr "Trường này chọn các mục mà mục này liên kết tới."
 
 #. placeholder {0}: relation.childLabel
-#: packages/admin/src/components/FieldEditor.tsx:1866
+#: packages/admin/src/components/FieldEditor.tsx:1886
 msgid "This field will show the <0>{0}</0> this {linkingSide} links to"
 msgstr "Trường này sẽ hiện <0>{0}</0> mà {linkingSide} này liên kết tới"
 
-#: packages/admin/src/components/FieldEditor.tsx:1871
+#: packages/admin/src/components/FieldEditor.tsx:1891
 msgid "This field will show the <0>{linkingSide}</0> linking to this {linkedSide}"
 msgstr "Trường này sẽ hiện <0>{linkingSide}</0> liên kết tới {linkedSide} này"
 
@@ -16140,7 +16143,7 @@ msgid "This site was set up with starter content. It has no entries of its own, 
 msgstr "Trang web này được thiết lập kèm nội dung khởi tạo. Nó chưa có mục nào của riêng mình, và việc nhập sẽ xoá nội dung này trước khi thêm nội dung của gói."
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:161
-#: packages/admin/src/components/FieldEditor.tsx:522
+#: packages/admin/src/components/FieldEditor.tsx:523
 msgid "This slug is reserved. Enter a different one."
 msgstr "Slug này đã được hệ thống bảo lưu. Vui lòng nhập slug khác."
 
@@ -16394,7 +16397,7 @@ msgstr "Thùng rác trống."
 msgid "Trash pagination"
 msgstr "Phân trang thùng rác"
 
-#: packages/admin/src/components/FieldEditor.tsx:682
+#: packages/admin/src/components/FieldEditor.tsx:683
 msgid "True/false toggle"
 msgstr "Công tắc đúng/sai"
 
@@ -16527,7 +16530,7 @@ msgstr "Hai bản ghi bị trùng giá trị tại trường bắt buộc duy nh
 #: packages/admin/src/components/BylineFieldEditor.tsx:385
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
-#: packages/admin/src/components/FieldEditor.tsx:1692
+#: packages/admin/src/components/FieldEditor.tsx:1694
 #: packages/admin/src/components/MediaLibrary.tsx:1190
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
@@ -16607,7 +16610,7 @@ msgid "Uninstalling..."
 msgstr "Đang gỡ cài đặt..."
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:985
-#: packages/admin/src/components/FieldEditor.tsx:1200
+#: packages/admin/src/components/FieldEditor.tsx:1202
 msgid "Unique"
 msgstr "Duy nhất"
 
@@ -16717,7 +16720,7 @@ msgstr "Nội dung chưa lưu có thể rời khỏi trang web của bạn"
 msgid "Unscheduled"
 msgstr "Đã huỷ đặt lịch"
 
-#: packages/admin/src/components/BlocksField.tsx:1364
+#: packages/admin/src/components/BlocksField.tsx:1367
 #: packages/admin/src/components/ContentTypeEditor.tsx:983
 msgid "Unsupported"
 msgstr "Không được hỗ trợ"
@@ -16738,7 +16741,7 @@ msgstr "Đến {0}"
 msgid "Untitled"
 msgstr "Không có tiêu đề"
 
-#: packages/admin/src/components/ContentEditor.tsx:5396
+#: packages/admin/src/components/ContentEditor.tsx:5397
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Tệp chưa đặt tên"
@@ -16770,7 +16773,7 @@ msgctxt "A published entry's scheduled changes"
 msgid "Update"
 msgstr "Bản cập nhật"
 
-#: packages/admin/src/components/FieldEditor.tsx:1832
+#: packages/admin/src/components/FieldEditor.tsx:1852
 msgid "Update Field"
 msgstr "Cập nhật trường"
 
@@ -16972,8 +16975,8 @@ msgid "Uploading video…"
 msgstr "Đang tải video lên…"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:57
-#: packages/admin/src/components/FieldEditor.tsx:741
-#: packages/admin/src/components/FieldEditor.tsx:1707
+#: packages/admin/src/components/FieldEditor.tsx:742
+#: packages/admin/src/components/FieldEditor.tsx:1709
 #: packages/admin/src/components/MenuEditor.tsx:626
 #: packages/admin/src/components/MenuEditor.tsx:848
 #: packages/admin/src/components/PortableTextEditor.tsx:1444
@@ -16995,7 +16998,7 @@ msgid "URL template (e.g. /blog/:slug)"
 msgstr "Mẫu URL (VD: /blog/:slug)"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:135
-#: packages/admin/src/components/FieldEditor.tsx:736
+#: packages/admin/src/components/FieldEditor.tsx:737
 msgid "URL-friendly identifier"
 msgstr "Mã định danh thân thiện với URL"
 
@@ -17059,7 +17062,7 @@ msgid "Use 587 (STARTTLS) or 465 (implicit TLS)."
 msgstr "Sử dụng cổng 587 (STARTTLS) hoặc 465 (TLS mặc định)."
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:133
-#: packages/admin/src/components/FieldEditor.tsx:352
+#: packages/admin/src/components/FieldEditor.tsx:353
 #: packages/admin/src/components/RelationForm.tsx:178
 #: packages/admin/src/components/TaxonomyManager.tsx:131
 msgid "Use 63 characters or fewer."
@@ -17093,7 +17096,7 @@ msgid "Use lowercase letters, numbers, and hyphens."
 msgstr "Dùng chữ thường, số và dấu gạch ngang."
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:131
-#: packages/admin/src/components/FieldEditor.tsx:350
+#: packages/admin/src/components/FieldEditor.tsx:351
 #: packages/admin/src/components/RelationForm.tsx:176
 #: packages/admin/src/components/TaxonomyManager.tsx:129
 msgid "Use lowercase letters, numbers, and underscores, starting with a letter."
@@ -17198,7 +17201,7 @@ msgid "Users with email addresses from these domains can sign up without an invi
 msgstr "Người dùng sở hữu địa chỉ email thuộc các tên miền này có thể tự đăng ký mà không cần thư mời. Hệ thống sẽ tự động gán vai trò đã được chỉ định cho họ."
 
 #. placeholder {0}: version.version
-#: packages/admin/src/components/FieldEditor.tsx:1539
+#: packages/admin/src/components/FieldEditor.tsx:1541
 msgid "v{0}"
 msgstr "v{0}"
 
@@ -17211,8 +17214,8 @@ msgstr "Có v{0}"
 msgid "Validating the package"
 msgstr "Đang kiểm tra gói"
 
-#: packages/admin/src/components/FieldEditor.tsx:1226
-#: packages/admin/src/components/FieldEditor.tsx:1264
+#: packages/admin/src/components/FieldEditor.tsx:1228
+#: packages/admin/src/components/FieldEditor.tsx:1266
 msgid "Validation"
 msgstr "Kiểm tra hợp lệ"
 
@@ -17256,7 +17259,7 @@ msgstr "Phiên bản"
 #. placeholder {0}: block._version
 #. placeholder {0}: release.version
 #. placeholder {0}: version.version
-#: packages/admin/src/components/BlocksField.tsx:1765
+#: packages/admin/src/components/BlocksField.tsx:1768
 #: packages/admin/src/components/BlockTypeList.tsx:89
 #: packages/admin/src/components/RegistryPluginDetail.tsx:563
 msgid "Version {0}"
@@ -17427,7 +17430,7 @@ msgstr "Chúng tôi sẽ gửi cho bạn liên kết để đăng nhập mà kh�
 msgid "We've sent a verification link to <0>{email}</0>"
 msgstr "Chúng tôi đã gửi liên kết xác minh đến <0>{email}</0>"
 
-#: packages/admin/src/components/FieldEditor.tsx:742
+#: packages/admin/src/components/FieldEditor.tsx:743
 msgid "Web address"
 msgstr "Địa chỉ web"
 
@@ -17482,7 +17485,7 @@ msgstr "Khoá truy cập là gì?"
 msgid "What it leaves out"
 msgstr "Những gì bị loại ra"
 
-#: packages/admin/src/components/FieldEditor.tsx:1886
+#: packages/admin/src/components/FieldEditor.tsx:1906
 msgid "What the direction changes"
 msgstr "Ý nghĩa của việc đổi chiều quan hệ"
 
@@ -17535,7 +17538,7 @@ msgstr "Những loại nội dung có thể dùng phân loại này"
 msgid "Whole entry"
 msgstr ""
 
-#: packages/admin/src/components/FieldEditor.tsx:676
+#: packages/admin/src/components/FieldEditor.tsx:677
 msgid "Whole number"
 msgstr "Số nguyên"
 
