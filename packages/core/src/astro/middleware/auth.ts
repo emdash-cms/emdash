@@ -196,12 +196,20 @@ function isPublicEmDashRoute(pathname: string): boolean {
 
 /**
  * Sign-in routes for the built-in OAuth providers and for auth provider
- * plugins. They create users and sessions without the external provider.
+ * plugins other than the active external provider. They create users and
+ * sessions without the external provider.
  */
-function isAlternativeSignInRoute(pathname: string): boolean {
+function isAlternativeSignInRoute(pathname: string, externalProviderType: string): boolean {
 	if (pathname.startsWith("/_emdash/api/auth/oauth/")) return true;
-	if (_providerExactRoutes.has(stripTrailingSlash(pathname))) return true;
-	return _providerPrefixRoutes.some((p) => pathname.startsWith(p));
+	return (
+		virtualConfig?.authProviders?.some(
+			(provider) =>
+				provider.id !== externalProviderType &&
+				provider.publicRoutes?.some((route: string) =>
+					route.endsWith("/") ? pathname.startsWith(route) : stripTrailingSlash(pathname) === route,
+				),
+		) ?? false
+	);
 }
 
 function isCsrfExemptPublicRoute(pathname: string): boolean {
@@ -220,10 +228,11 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	const isPublicRoute = !isAdminRoute && !isApiRoute;
 
+	const signInMode = getAuthMode(context.locals.emdash?.config);
 	if (
-		isAlternativeSignInRoute(pathname) &&
 		!(import.meta.env.DEV && devServer) &&
-		getAuthMode(context.locals.emdash?.config).type === "external"
+		signInMode.type === "external" &&
+		isAlternativeSignInRoute(pathname, signInMode.providerType)
 	) {
 		return apiError("NOT_SUPPORTED", "Users sign in through an external provider", 400);
 	}
