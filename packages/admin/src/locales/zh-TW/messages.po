@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# 個項目)} other {(# 個項目)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5115
+#: packages/admin/src/components/ContentEditor.tsx:5140
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {已輸入 {counted} 個字元，上限 # 個，至少 {min} 個} other {已輸入 {counted} 個字元，上限 # 個，至少 {min} 個}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5120
+#: packages/admin/src/components/ContentEditor.tsx:5145
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {已輸入 {counted} 個字元，上限 # 個} other {已輸入 {counted} 個字元，上限 # 個}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, one {新增 # 部影片} other {新增 # 部影片}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5125
+#: packages/admin/src/components/ContentEditor.tsx:5150
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {至少 # 個字元} other {至少 # 個字元}}"
 
@@ -1394,9 +1394,9 @@ msgstr "有套件檔案與資訊清單不符"
 msgid "A package file is missing"
 msgstr "缺少套件檔案"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:191
-#: packages/admin/src/components/ContentSettingsPanel.tsx:242
-#: packages/admin/src/components/ContentSettingsPanel.tsx:268
+#: packages/admin/src/components/ContentSettingsPanel.tsx:192
+#: packages/admin/src/components/ContentSettingsPanel.tsx:243
+#: packages/admin/src/components/ContentSettingsPanel.tsx:269
 msgid "A publication time has not been selected"
 msgstr "尚未選取發佈時間"
 
@@ -1799,8 +1799,8 @@ msgstr "新增一或多個連結按鈕"
 msgid "Add Passkey"
 msgstr "新增通行密鑰"
 
-#: packages/admin/src/components/ContentEditor.tsx:5029
-#: packages/admin/src/components/ContentEditor.tsx:5029
+#: packages/admin/src/components/ContentEditor.tsx:5054
+#: packages/admin/src/components/ContentEditor.tsx:5054
 msgid "Add reference"
 msgstr "新增參照"
 
@@ -2477,11 +2477,11 @@ msgstr "透過 MCP 連線的助理需要管理員核准才能開始匯出或匯�
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5148
+#: packages/admin/src/components/ContentEditor.tsx:5173
 msgid "At least {min}"
 msgstr "至少 {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5145
+#: packages/admin/src/components/ContentEditor.tsx:5170
 msgid "At most {max}"
 msgstr "最多 {max}"
 
@@ -2528,7 +2528,7 @@ msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "身分驗證已取消或逾時。請再試一次。"
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:80
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1449
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1531
 #: packages/admin/src/components/RelationForm.tsx:395
 #: packages/admin/src/components/users/roleDefinitions.ts:30
 #: packages/admin/src/components/WelcomeModal.tsx:29
@@ -2662,7 +2662,7 @@ msgstr "返回"
 msgid "Back"
 msgstr "返回"
 
-#: packages/admin/src/components/ContentEditor.tsx:2953
+#: packages/admin/src/components/ContentEditor.tsx:2977
 msgid "Back to {collectionLabel} list"
 msgstr "返回 {collectionLabel} 清單"
 
@@ -2748,7 +2748,7 @@ msgstr "傳送前:"
 msgid "Before you continue:"
 msgstr "繼續之前："
 
-#: packages/admin/src/components/ContentEditor.tsx:5142
+#: packages/admin/src/components/ContentEditor.tsx:5167
 msgid "Between {min} and {max}"
 msgstr "介於 {min} 與 {max} 之間"
 
@@ -2932,7 +2932,7 @@ msgstr "已更新署名"
 
 #: packages/admin/src/components/BylineFilter.tsx:145
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:389
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1219
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1301
 #: packages/admin/src/components/settings/transfer/labels.ts:19
 #: packages/admin/src/components/settings/transfer/labels.ts:79
 #: packages/admin/src/components/Sidebar.tsx:550
@@ -3167,7 +3167,7 @@ msgstr "變更發佈日期"
 msgid "Change publication date: {0}"
 msgstr "變更發佈日期：{0}"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:657
+#: packages/admin/src/components/ContentSettingsPanel.tsx:737
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:508
 msgid "Change schedule"
 msgstr "變更排程"
@@ -3634,7 +3634,7 @@ msgstr "關閉圖片設定"
 msgid "Close panel"
 msgstr "關閉面板"
 
-#: packages/admin/src/components/ContentEditor.tsx:3844
+#: packages/admin/src/components/ContentEditor.tsx:3869
 msgid "Close settings"
 msgstr "關閉設定"
 
@@ -3966,7 +3966,7 @@ msgstr "正在連線……"
 msgid "Connects"
 msgstr "連結對象"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:501
+#: packages/admin/src/components/ContentSettingsPanel.tsx:581
 msgid "content"
 msgstr "內容"
 
@@ -4010,7 +4010,7 @@ msgstr "內容 ID:"
 msgid "Content is now live"
 msgstr "內容現已上線"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1179
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1261
 msgid "Content language"
 msgstr "內容語言"
 
@@ -4140,6 +4140,14 @@ msgstr "投稿者"
 msgid "Copied"
 msgstr "已複製"
 
+#: packages/admin/src/components/ContentSettingsPanel.tsx:499
+msgid "Copied 24-hour link"
+msgstr ""
+
+#: packages/admin/src/components/ContentSettingsPanel.tsx:502
+msgid "Copied 7-day link"
+msgstr ""
+
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:323
 #: packages/admin/src/components/users/InviteUserModal.tsx:169
 msgid "Copied to clipboard"
@@ -4152,6 +4160,18 @@ msgstr ""
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 msgid "Copy {label}"
 msgstr "複製 {label}"
+
+#: packages/admin/src/components/ContentSettingsPanel.tsx:500
+msgid "Copy 24-hour link"
+msgstr ""
+
+#: packages/admin/src/components/ContentSettingsPanel.tsx:503
+msgid "Copy 7-day link"
+msgstr ""
+
+#: packages/admin/src/components/ContentSettingsPanel.tsx:484
+msgid "Copy a longer draft link"
+msgstr ""
 
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:254
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:261
@@ -4289,7 +4309,7 @@ msgstr "無法偵測 WordPress"
 msgid "Couldn’t join. Try again."
 msgstr "無法加入共同編輯。請再試一次。"
 
-#: packages/admin/src/components/ContentEditor.tsx:5006
+#: packages/admin/src/components/ContentEditor.tsx:5031
 msgid "Couldn't load all references."
 msgstr "無法載入所有參照。"
 
@@ -4605,7 +4625,7 @@ msgid "Create, update, delete content"
 msgstr "建立、更新、刪除內容"
 
 #: packages/admin/src/components/ContentList.tsx:1084
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1128
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1210
 #: packages/admin/src/components/ContentTypeEditor.tsx:667
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:379
 #: packages/admin/src/components/users/UserDetail.tsx:223
@@ -4627,7 +4647,7 @@ msgstr "建立於 {0}"
 msgid "Created {0} translation"
 msgstr "已建立 {0} 翻譯"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1108
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1190
 msgid "Created and updated"
 msgstr "建立與更新時間"
 
@@ -4737,7 +4757,7 @@ msgstr "自訂區段"
 msgid "Custom Taxonomies"
 msgstr "自訂分類法"
 
-#: packages/admin/src/components/ContentEditor.tsx:3499
+#: packages/admin/src/components/ContentEditor.tsx:3524
 #: packages/admin/src/components/Sidebar.tsx:797
 msgid "Customize sidebar"
 msgstr "自訂側邊欄"
@@ -5331,8 +5351,8 @@ msgstr "不允許 AI 訓練"
 msgid "Discard"
 msgstr "捨棄"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:344
-#: packages/admin/src/components/ContentSettingsPanel.tsx:350
+#: packages/admin/src/components/ContentSettingsPanel.tsx:345
+#: packages/admin/src/components/ContentSettingsPanel.tsx:351
 msgid "Discard changes"
 msgstr "捨棄變更"
 
@@ -5340,11 +5360,11 @@ msgstr "捨棄變更"
 msgid "Discard changes?"
 msgstr "要捨棄變更嗎？"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:348
+#: packages/admin/src/components/ContentSettingsPanel.tsx:349
 msgid "Discard draft changes?"
 msgstr "要捨棄草稿變更嗎？"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:351
+#: packages/admin/src/components/ContentSettingsPanel.tsx:352
 #: packages/admin/src/components/MediaDetailPanel.tsx:1887
 msgid "Discarding..."
 msgstr "正在捨棄變更…"
@@ -5366,7 +5386,7 @@ msgstr "清除已完成的 {0}"
 msgid "Dismiss import suggestion"
 msgstr "關閉匯入建議"
 
-#: packages/admin/src/components/ContentEditor.tsx:3799
+#: packages/admin/src/components/ContentEditor.tsx:3824
 msgid "Dismiss save error"
 msgstr "關閉儲存錯誤通知"
 
@@ -5548,12 +5568,12 @@ msgstr "草稿"
 msgid "Draft"
 msgstr "草稿"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:215
-#: packages/admin/src/components/ContentSettingsPanel.tsx:241
+#: packages/admin/src/components/ContentSettingsPanel.tsx:216
+#: packages/admin/src/components/ContentSettingsPanel.tsx:242
 msgid "Draft changes"
 msgstr "草稿變更"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:177
+#: packages/admin/src/components/ContentSettingsPanel.tsx:178
 msgid "Draft version"
 msgstr "草稿版本"
 
@@ -5917,7 +5937,7 @@ msgstr "已編輯圖片說明文字"
 msgid "Edited an image description"
 msgstr "已編輯圖片描述"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:475
+#: packages/admin/src/components/ContentSettingsPanel.tsx:555
 msgid "Edited by <0>{people}</0>"
 msgstr "由 <0>{people}</0> 編輯"
 
@@ -6178,7 +6198,7 @@ msgstr "啟用追蹤以索引現有內容，並持續更新參照。"
 msgid "Enabled"
 msgstr "已啟用"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1182
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1264
 msgid "English is used because no content language is configured. Content language is stored with the entry and is separate from your admin language."
 msgstr "由於尚未設定內容語言，因此使用英文。內容語言會隨內容儲存，與你的管理介面語言分開設定。"
 
@@ -6320,7 +6340,7 @@ msgid "Enter a valid time"
 msgstr "請輸入有效的時間"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5196
+#: packages/admin/src/components/ContentEditor.tsx:5221
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "輸入有效的網址 (例如 https://example.com)"
 
@@ -6357,7 +6377,7 @@ msgstr "輸入電子郵件地址"
 msgid "Enter name"
 msgstr "輸入名稱"
 
-#: packages/admin/src/components/ContentEditor.tsx:4345
+#: packages/admin/src/components/ContentEditor.tsx:4370
 msgid "Enter plain text..."
 msgstr ""
 
@@ -6365,7 +6385,7 @@ msgstr ""
 msgid "Enter SMTP password"
 msgstr "請輸入 SMTP 密碼"
 
-#: packages/admin/src/components/ContentEditor.tsx:4124
+#: packages/admin/src/components/ContentEditor.tsx:4149
 msgid "Enter text..."
 msgstr ""
 
@@ -7483,8 +7503,8 @@ msgstr "撤銷 API 權杖失敗"
 msgid "Failed to rewrite URLs"
 msgstr "重寫網址失敗"
 
-#: packages/admin/src/components/ContentEditor.tsx:3539
-#: packages/admin/src/components/ContentEditor.tsx:3791
+#: packages/admin/src/components/ContentEditor.tsx:3564
+#: packages/admin/src/components/ContentEditor.tsx:3816
 #: packages/admin/src/router.tsx:999
 #: packages/admin/src/router.tsx:1816
 #: packages/admin/src/router.tsx:3905
@@ -7905,7 +7925,7 @@ msgstr "完成目前正在進行的編輯。"
 msgid "First page"
 msgstr "第一頁"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:190
+#: packages/admin/src/components/ContentSettingsPanel.tsx:191
 msgid "First publication"
 msgstr "首次發佈"
 
@@ -8274,8 +8294,8 @@ msgstr "不讓搜尋引擎索引"
 msgid "Hidden from search engines until you go live"
 msgstr "正式上線前不讓搜尋引擎索引"
 
-#: packages/admin/src/components/ContentEditor.tsx:3076
-#: packages/admin/src/components/ContentEditor.tsx:3077
+#: packages/admin/src/components/ContentEditor.tsx:3101
+#: packages/admin/src/components/ContentEditor.tsx:3102
 msgid "Hide comments"
 msgstr ""
 
@@ -8327,7 +8347,7 @@ msgstr "命中次數"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "有人編輯內容項目時將其鎖定，並拒絕其他人寫入"
 
-#: packages/admin/src/components/ContentEditor.tsx:4580
+#: packages/admin/src/components/ContentEditor.tsx:4605
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "儲存內容項目 ID。如要改為選取內容項目，請在 [內容類型] 中設定目標集合。"
 
@@ -8915,7 +8935,7 @@ msgstr "帳號代稱無效"
 msgid "Invalid invite link"
 msgstr "無效的邀請連結"
 
-#: packages/admin/src/components/ContentEditor.tsx:5289
+#: packages/admin/src/components/ContentEditor.tsx:5314
 msgid "Invalid JSON"
 msgstr "無效的 JSON"
 
@@ -8977,7 +8997,7 @@ msgstr "隔離框架"
 msgid "It can once someone who may edit the entry saves it."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3180
+#: packages/admin/src/components/ContentEditor.tsx:3205
 msgid "It has formatting this editor can’t keep."
 msgstr "其中包含這個編輯器無法保留的格式。"
 
@@ -9064,7 +9084,7 @@ msgstr "正在加入這筆內容的共同編輯"
 msgid "Joining..."
 msgstr "正在加入……"
 
-#: packages/admin/src/components/ContentEditor.tsx:3525
+#: packages/admin/src/components/ContentEditor.tsx:3550
 #: packages/admin/src/components/SaveButton.tsx:54
 msgid "Joining…"
 msgstr "正在加入……"
@@ -9398,14 +9418,14 @@ msgid "Live"
 msgstr "正式上線"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:436
-#: packages/admin/src/components/ContentSettingsPanel.tsx:199
-#: packages/admin/src/components/ContentSettingsPanel.tsx:209
-#: packages/admin/src/components/ContentSettingsPanel.tsx:235
-#: packages/admin/src/components/ContentSettingsPanel.tsx:261
+#: packages/admin/src/components/ContentSettingsPanel.tsx:200
+#: packages/admin/src/components/ContentSettingsPanel.tsx:210
+#: packages/admin/src/components/ContentSettingsPanel.tsx:236
+#: packages/admin/src/components/ContentSettingsPanel.tsx:262
 msgid "Live version"
 msgstr "已上線版本"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:772
+#: packages/admin/src/components/ContentSettingsPanel.tsx:853
 msgid "Live View"
 msgstr "即時檢視"
 
@@ -9439,7 +9459,7 @@ msgid "Load preview"
 msgstr "載入預覽"
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
-#: packages/admin/src/components/ContentEditor.tsx:3230
+#: packages/admin/src/components/ContentEditor.tsx:3255
 #: packages/admin/src/router.tsx:4167
 msgid "Loading"
 msgstr "正在載入"
@@ -9533,7 +9553,7 @@ msgstr "正在載入外掛…"
 msgid "Loading redirects..."
 msgstr "正在載入重新導向…"
 
-#: packages/admin/src/components/ContentEditor.tsx:5014
+#: packages/admin/src/components/ContentEditor.tsx:5039
 msgid "Loading references..."
 msgstr "正在載入參照項目..."
 
@@ -10155,7 +10175,7 @@ msgstr "要將「{title}」移至回收桶嗎？之後仍可還原。"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4981
+#: packages/admin/src/components/ContentEditor.tsx:5006
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "將 {0} 下移"
@@ -10172,7 +10192,7 @@ msgstr "將 {0} 往後移"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4970
+#: packages/admin/src/components/ContentEditor.tsx:4995
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "將 {0} 上移"
@@ -10213,14 +10233,14 @@ msgstr "移至回收桶"
 #: packages/admin/src/components/ContentList.tsx:748
 #: packages/admin/src/components/ContentList.tsx:749
 #: packages/admin/src/components/ContentList.tsx:1699
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1415
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1422
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1497
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1504
 msgid "Move to Trash"
 msgstr "移至回收桶"
 
 #: packages/admin/src/components/ContentList.tsx:743
 #: packages/admin/src/components/ContentList.tsx:1697
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1420
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1502
 msgid "Move to Trash?"
 msgstr "要移至回收桶嗎？"
 
@@ -10335,7 +10355,7 @@ msgid "Moving from another EmDash site?"
 msgstr "要從另一個 EmDash 網站移轉嗎？"
 
 #: packages/admin/src/components/ContentList.tsx:1700
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1423
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1505
 msgid "Moving to trash..."
 msgstr "正在移至回收桶……"
 
@@ -10924,7 +10944,7 @@ msgstr "沒有符合這些篩選條件的重新導向"
 msgid "No redirects yet"
 msgstr "目前沒有重新導向"
 
-#: packages/admin/src/components/ContentEditor.tsx:4924
+#: packages/admin/src/components/ContentEditor.tsx:4949
 msgid "No references selected."
 msgstr "尚未選取參照項目。"
 
@@ -11039,13 +11059,13 @@ msgstr "比對不成功"
 msgid "Not recorded in this version"
 msgstr "這個版本未記錄"
 
-#: packages/admin/src/components/ContentEditor.tsx:3529
+#: packages/admin/src/components/ContentEditor.tsx:3554
 #: packages/admin/src/components/SaveButton.tsx:56
 #: packages/admin/src/components/SaveButton.tsx:57
 msgid "Not saved"
 msgstr "未儲存"
 
-#: packages/admin/src/components/ContentEditor.tsx:3541
+#: packages/admin/src/components/ContentEditor.tsx:3566
 msgid "Not saved yet"
 msgstr "尚未儲存"
 
@@ -11113,7 +11133,7 @@ msgstr "OAuth 授權需要 HTTPS。請使用手動認證資訊。"
 msgid "Off"
 msgstr "關閉"
 
-#: packages/admin/src/components/ContentEditor.tsx:3527
+#: packages/admin/src/components/ContentEditor.tsx:3552
 #: packages/admin/src/components/SaveButton.tsx:55
 msgid "Offline"
 msgstr "離線"
@@ -11195,7 +11215,7 @@ msgid "Open"
 msgstr "開啟"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4959
+#: packages/admin/src/components/ContentEditor.tsx:4984
 msgid "Open {0} in a new tab"
 msgstr "在新分頁開啟 {0}"
 
@@ -11389,7 +11409,7 @@ msgstr "取代搜尋引擎結果中的頁面標題"
 msgid "Overview"
 msgstr ""
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1201
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1283
 #: packages/admin/src/lib/editor-sections.ts:33
 msgid "Ownership"
 msgstr "所有權"
@@ -11949,7 +11969,7 @@ msgid "Press Space to pick up an image. Use the Arrow keys to move it, then pres
 msgstr "按空白鍵抓起圖片。使用方向鍵移動，再按空白鍵放下。"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:500
-#: packages/admin/src/components/ContentSettingsPanel.tsx:426
+#: packages/admin/src/components/ContentSettingsPanel.tsx:462
 #: packages/admin/src/components/ContentTypeEditor.tsx:103
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:37
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:42
@@ -11966,7 +11986,7 @@ msgstr "預覽變更"
 msgid "Preview content before publishing"
 msgstr "發佈前預覽內容"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:426
+#: packages/admin/src/components/ContentSettingsPanel.tsx:462
 msgid "Preview draft"
 msgstr "預覽草稿"
 
@@ -12051,9 +12071,9 @@ msgstr "服務提供者:"
 msgid "Public routes"
 msgstr "公開路由"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1071
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1076
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1087
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1153
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1158
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1169
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:686
 msgid "Publication date"
 msgstr "發佈日期"
@@ -12066,17 +12086,17 @@ msgstr "發佈"
 #: packages/admin/src/components/ContentList.tsx:622
 #: packages/admin/src/components/ContentList.tsx:642
 #: packages/admin/src/components/ContentList.tsx:643
-#: packages/admin/src/components/ContentSettingsPanel.tsx:583
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1037
+#: packages/admin/src/components/ContentSettingsPanel.tsx:663
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1119
 #: packages/admin/src/lib/editor-sections.ts:31
 msgid "Publish"
 msgstr "發佈"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:549
+#: packages/admin/src/components/ContentSettingsPanel.tsx:629
 msgid "Publish changes"
 msgstr "發佈變更"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:550
+#: packages/admin/src/components/ContentSettingsPanel.tsx:630
 msgid "Publish changes?"
 msgstr "要發佈變更嗎？"
 
@@ -12086,22 +12106,17 @@ msgid "visualEditing.publishFailed"
 msgstr "發佈失敗。請檢查權限後再試一次。"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:458
-#: packages/admin/src/components/ContentSettingsPanel.tsx:549
+#: packages/admin/src/components/ContentSettingsPanel.tsx:629
 msgid "Publish now"
 msgstr "立即發佈"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:550
+#: packages/admin/src/components/ContentSettingsPanel.tsx:630
 msgid "Publish now?"
 msgstr "要立即發佈嗎？"
 
 #: packages/admin/src/lib/api/marketplace.ts:423
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "發佈、取消發佈、排程及取消排程內容"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
-msgid "visualEditing.published"
-msgstr "已發佈"
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
@@ -12114,6 +12129,11 @@ msgstr "已發佈"
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1993
 msgid "Published"
+msgstr "已發佈"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:128
+msgid "visualEditing.published"
 msgstr "已發佈"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12157,7 +12177,7 @@ msgstr "發行者的版本發行政策"
 msgid "Publishing"
 msgstr "發佈"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1041
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1123
 msgid "Publishing summary"
 msgstr "發佈摘要"
 
@@ -12289,7 +12309,7 @@ msgstr "正在讀取套件"
 msgid "Ready"
 msgstr "就緒"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:216
+#: packages/admin/src/components/ContentSettingsPanel.tsx:217
 msgid "Ready to publish now or schedule for later"
 msgstr "已可立即發佈，或排程稍後發佈"
 
@@ -12486,8 +12506,8 @@ msgid "visualEditing.removeImage"
 msgstr "移除"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5482
-#: packages/admin/src/components/ContentEditor.tsx:5548
+#: packages/admin/src/components/ContentEditor.tsx:5507
+#: packages/admin/src/components/ContentEditor.tsx:5573
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12508,7 +12528,7 @@ msgstr "移除"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4994
+#: packages/admin/src/components/ContentEditor.tsx:5019
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12526,8 +12546,8 @@ msgid "Remove {entry}"
 msgstr "移除 {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5480
-#: packages/admin/src/components/ContentEditor.tsx:5546
+#: packages/admin/src/components/ContentEditor.tsx:5505
+#: packages/admin/src/components/ContentEditor.tsx:5571
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12591,7 +12611,7 @@ msgid "Remove passkey?"
 msgstr "要移除通行密鑰嗎？"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:477
-#: packages/admin/src/components/ContentSettingsPanel.tsx:671
+#: packages/admin/src/components/ContentSettingsPanel.tsx:751
 msgid "Remove schedule"
 msgstr "移除排程"
 
@@ -12755,9 +12775,9 @@ msgstr "取代"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5437
-#: packages/admin/src/components/ContentEditor.tsx:5472
-#: packages/admin/src/components/ContentEditor.tsx:5538
+#: packages/admin/src/components/ContentEditor.tsx:5462
+#: packages/admin/src/components/ContentEditor.tsx:5497
+#: packages/admin/src/components/ContentEditor.tsx:5563
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12779,7 +12799,7 @@ msgstr "取代"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5436
+#: packages/admin/src/components/ContentEditor.tsx:5461
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12817,7 +12837,7 @@ msgstr "要取代原始圖片嗎？"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "使用原始比例時，才能取代原始圖片。"
 
-#: packages/admin/src/components/ContentEditor.tsx:5029
+#: packages/admin/src/components/ContentEditor.tsx:5054
 msgid "Replace reference"
 msgstr "取代參照項目"
 
@@ -12990,7 +13010,7 @@ msgstr "從左上角調整裁切範圍。使用方向鍵調整大小。"
 msgid "Resize crop from top-right corner. Use the Arrow keys to resize."
 msgstr "從右上角調整裁切範圍。使用方向鍵調整大小。"
 
-#: packages/admin/src/components/ContentEditor.tsx:3619
+#: packages/admin/src/components/ContentEditor.tsx:3644
 msgid "Resize settings panel"
 msgstr "調整設定面板大小"
 
@@ -13061,7 +13081,7 @@ msgid "Retired"
 msgstr "已淘汰"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:5008
+#: packages/admin/src/components/ContentEditor.tsx:5033
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13346,7 +13366,7 @@ msgstr "儲存 (Enter)"
 msgid "Save alt text"
 msgstr "儲存替代文字"
 
-#: packages/admin/src/components/ContentEditor.tsx:3214
+#: packages/admin/src/components/ContentEditor.tsx:3239
 msgid "Save anyway"
 msgstr "仍要儲存"
 
@@ -13371,8 +13391,8 @@ msgstr "發佈前將內容儲存為草稿"
 msgid "Save date"
 msgstr "儲存日期"
 
-#: packages/admin/src/components/ContentEditor.tsx:3429
-#: packages/admin/src/components/ContentSettingsPanel.tsx:749
+#: packages/admin/src/components/ContentEditor.tsx:3454
+#: packages/admin/src/components/ContentSettingsPanel.tsx:830
 msgid "Save draft"
 msgstr "儲存草稿"
 
@@ -13412,8 +13432,8 @@ msgstr "儲存設定"
 msgid "visualEditing.saved"
 msgstr "已儲存"
 
-#: packages/admin/src/components/ContentEditor.tsx:3535
-#: packages/admin/src/components/ContentEditor.tsx:3544
+#: packages/admin/src/components/ContentEditor.tsx:3560
+#: packages/admin/src/components/ContentEditor.tsx:3569
 #: packages/admin/src/components/SaveButton.tsx:53
 msgid "Saved"
 msgstr "已儲存"
@@ -13431,13 +13451,13 @@ msgstr "立即儲存；分類項目的變更不會等到按下「發佈變更」
 msgid "Saving a collection here turns this field into an entry picker. Its stored entry IDs move to the relationship, and the field can no longer be searched or filtered on."
 msgstr "在這裡儲存集合後，這個欄位會改為內容項目選擇器。原先儲存的內容項目 ID 會移至關聯中，且無法再透過這個欄位搜尋或篩選。"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:180
+#: packages/admin/src/components/ContentSettingsPanel.tsx:181
 msgid "Saving creates a draft that stays off the site. You can publish it after the first save."
 msgstr "儲存後會建立草稿，暫時不會顯示在網站上。首次儲存後即可發佈。"
 
 #: packages/admin/src/components/BylineFormDialog.tsx:558
-#: packages/admin/src/components/ContentEditor.tsx:3532
-#: packages/admin/src/components/ContentEditor.tsx:3537
+#: packages/admin/src/components/ContentEditor.tsx:3557
+#: packages/admin/src/components/ContentEditor.tsx:3562
 #: packages/admin/src/components/FieldEditor.tsx:1832
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
@@ -13478,7 +13498,7 @@ msgstr "SBOM · {0}"
 msgid "Scan it with a nearby phone or tablet."
 msgstr "使用附近的手機或平板掃描。"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:657
+#: packages/admin/src/components/ContentSettingsPanel.tsx:737
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:512
 msgid "Schedule"
 msgstr "排程"
@@ -13521,12 +13541,12 @@ msgid "Scheduled entries appear here with their publish time."
 msgstr "已排程的內容項目會顯示在這裡，並列出發佈時間。"
 
 #. placeholder {0}: isolate(formattedSchedule)
-#: packages/admin/src/components/ContentSettingsPanel.tsx:156
+#: packages/admin/src/components/ContentSettingsPanel.tsx:157
 msgid "Scheduled for {0}"
 msgstr "已排程於 {0} 發佈"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:164
-#: packages/admin/src/components/ContentSettingsPanel.tsx:267
+#: packages/admin/src/components/ContentSettingsPanel.tsx:165
+#: packages/admin/src/components/ContentSettingsPanel.tsx:268
 msgid "Scheduled publication"
 msgstr "已排程發佈"
 
@@ -13907,9 +13927,9 @@ msgid "Select"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5436
-#: packages/admin/src/components/ContentEditor.tsx:5497
-#: packages/admin/src/components/ContentEditor.tsx:5558
+#: packages/admin/src/components/ContentEditor.tsx:5461
+#: packages/admin/src/components/ContentEditor.tsx:5522
+#: packages/admin/src/components/ContentEditor.tsx:5583
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13958,7 +13978,7 @@ msgstr "選取這個頁面上的全部項目"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "選取並設定寄送所有外寄郵件的服務供應商。"
 
-#: packages/admin/src/components/ContentEditor.tsx:5032
+#: packages/admin/src/components/ContentEditor.tsx:5057
 msgid "Select at least one entry."
 msgstr "請至少選取一個內容項目。"
 
@@ -13991,8 +14011,8 @@ msgstr "選取網站圖示"
 msgid "Select Favicon"
 msgstr "選取網站圖示"
 
-#: packages/admin/src/components/ContentEditor.tsx:5499
-#: packages/admin/src/components/ContentEditor.tsx:5564
+#: packages/admin/src/components/ContentEditor.tsx:5524
+#: packages/admin/src/components/ContentEditor.tsx:5589
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 msgid "Select file"
 msgstr "選取檔案"
@@ -14162,7 +14182,7 @@ msgstr "寄件者名稱 (選填)"
 msgid "Sending..."
 msgstr "正在傳送..."
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1287
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1369
 #: packages/admin/src/components/ContentTypeEditor.tsx:689
 #: packages/admin/src/components/Settings.tsx:68
 #: packages/admin/src/lib/editor-sections.ts:37
@@ -14253,7 +14273,7 @@ msgid "Setting up..."
 msgstr "正在設定…"
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:248
-#: packages/admin/src/components/ContentEditor.tsx:3396
+#: packages/admin/src/components/ContentEditor.tsx:3421
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:125
 #: packages/admin/src/components/PluginManager.tsx:573
@@ -14323,8 +14343,8 @@ msgstr "顯示 {label}"
 msgid "Show changes"
 msgstr "顯示變更"
 
-#: packages/admin/src/components/ContentEditor.tsx:3076
-#: packages/admin/src/components/ContentEditor.tsx:3077
+#: packages/admin/src/components/ContentEditor.tsx:3101
+#: packages/admin/src/components/ContentEditor.tsx:3102
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:71
 msgid "Show comments"
 msgstr ""
@@ -14378,7 +14398,7 @@ msgstr "顯示 {pageShowingRange}，共 {0} 筆"
 msgid "Shown in the admin. Some themes also show it on the site."
 msgstr "顯示在管理介面中。部分佈景主題也會在網站上顯示。"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1222
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1304
 msgid "Shown to readers in this order."
 msgstr "依此順序顯示給讀者。"
 
@@ -14598,8 +14618,8 @@ msgstr "已略過"
 #: packages/admin/src/components/BylineFieldEditor.tsx:360
 #: packages/admin/src/components/BylineFormDialog.tsx:425
 #: packages/admin/src/components/BylineFormDialog.tsx:428
-#: packages/admin/src/components/ContentEditor.tsx:2922
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1020
+#: packages/admin/src/components/ContentEditor.tsx:2946
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1102
 #: packages/admin/src/components/ContentTypeEditor.tsx:133
 #: packages/admin/src/components/ContentTypeEditor.tsx:507
 #: packages/admin/src/components/ContentTypeList.tsx:244
@@ -14853,8 +14873,8 @@ msgstr "使用範本的範例文章與頁面。建議新網站選用。"
 msgid "Start writing with plain text"
 msgstr "以純文字開始撰寫"
 
-#: packages/admin/src/components/ContentEditor.tsx:4265
-#: packages/admin/src/components/ContentEditor.tsx:4289
+#: packages/admin/src/components/ContentEditor.tsx:4290
+#: packages/admin/src/components/ContentEditor.tsx:4314
 #: packages/admin/src/components/PortableTextEditor.tsx:2304
 msgid "Start writing, or type '/' for commands"
 msgstr "開始撰寫，或輸入「/」使用命令"
@@ -15524,16 +15544,16 @@ msgstr "無法轉譯外掛欄位小工具。"
 msgid "The plugin has not saved these changes. Review them before updating the editor."
 msgstr "外掛尚未儲存這些變更。更新編輯器前請先檢查。"
 
-#: packages/admin/src/components/ContentEditor.tsx:2864
+#: packages/admin/src/components/ContentEditor.tsx:2888
 msgid "The plugin proposed a value this editor can't load."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:2869
+#: packages/admin/src/components/ContentEditor.tsx:2893
 msgid "The plugin result has formatting this editor can't show, so it wasn't applied."
 msgstr "外掛傳回的結果含有這個編輯器無法顯示的格式，因此未套用。"
 
 #: packages/admin/src/components/ContentEditor.tsx:2031
-#: packages/admin/src/components/ContentEditor.tsx:2858
+#: packages/admin/src/components/ContentEditor.tsx:2882
 msgid "The plugin result is stale because the editor changed while it was working."
 msgstr "外掛運作期間，編輯器已有變更，因此外掛結果已過時。"
 
@@ -15788,7 +15808,7 @@ msgstr "這個內容集合是在程式碼中定義的。部分設定無法在此
 msgid "This content cannot be edited safely"
 msgstr "無法安全編輯這份內容"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:555
+#: packages/admin/src/components/ContentSettingsPanel.tsx:635
 msgid "This content will be visible on the site immediately."
 msgstr "這份內容會立即顯示在網站上。"
 
@@ -15812,7 +15832,7 @@ msgstr "這似乎不是有效的移轉金鑰。請在外掛中產生新的金鑰
 msgid "This domain is already in the list. Enter a different one."
 msgstr "這個網域已在清單中，請輸入其他網域。"
 
-#: packages/admin/src/components/ContentEditor.tsx:3204
+#: packages/admin/src/components/ContentEditor.tsx:3229
 msgid "This entry changed somewhere else after you opened it."
 msgstr "你開啟這個內容項目後，它已在其他地方變更。"
 
@@ -15837,7 +15857,7 @@ msgstr "這個內容項目發佈前沒有網址。請改為貼上網址。"
 msgid "This entry is open somewhere else"
 msgstr "這個內容項目已在其他地方開啟"
 
-#: packages/admin/src/components/ContentEditor.tsx:3191
+#: packages/admin/src/components/ContentEditor.tsx:3216
 msgid "This entry is read-only because its schema uses field types this version of EmDash does not support."
 msgstr "這個內容項目的結構使用了這個版本的 EmDash 不支援的欄位類型，因此目前為唯讀狀態。"
 
@@ -15861,8 +15881,8 @@ msgstr "這筆內容已移至回收桶或已刪除。您的編輯內容仍保留
 msgid "This export is large"
 msgstr "這次匯出的套件很大"
 
-#: packages/admin/src/components/ContentEditor.tsx:4058
-#: packages/admin/src/components/ContentEditor.tsx:4066
+#: packages/admin/src/components/ContentEditor.tsx:4083
+#: packages/admin/src/components/ContentEditor.tsx:4091
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:478
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "這個版本的 EmDash 無法編輯此欄位。"
@@ -15888,7 +15908,7 @@ msgstr "這個欄位不接受 {mimeType} 檔案。"
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "這個欄位需要清單。儲存的值會保持不變，直到你用空白清單取代它，這會刪除原本的值。請先複製需要保留的內容。"
 
-#: packages/admin/src/components/ContentEditor.tsx:5570
+#: packages/admin/src/components/ContentEditor.tsx:5595
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "此欄位為必填"
@@ -16073,7 +16093,7 @@ msgstr "這會移除署名個人資料及內容中的署名連結，並清除主
 msgid "This removes the relationship, every link stored under it, and the reference fields that use it:"
 msgstr "這會移除關聯、關聯下儲存的所有連結，以及使用此關聯的參照欄位："
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:552
+#: packages/admin/src/components/ContentSettingsPanel.tsx:632
 msgid "This removes the schedule and publishes immediately."
 msgstr "這會移除排程並立即發佈。"
 
@@ -16164,7 +16184,7 @@ msgstr "此更新會開放下列路由，無須驗證即可存取:"
 msgid "This version can't be shown."
 msgstr "無法顯示這個版本。"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:181
+#: packages/admin/src/components/ContentSettingsPanel.tsx:182
 msgid "This version is not visible on the site"
 msgstr "這個版本未顯示在網站上"
 
@@ -16176,7 +16196,7 @@ msgstr "無法播放這部影片。"
 msgid "This will delete the widget area and all its widgets. This action cannot be undone."
 msgstr "這會刪除小工具區域及其中的所有小工具。此動作無法復原。"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1421
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1503
 msgid "This will move the item to trash. You can restore it later from the trash."
 msgstr "這會將項目移至回收桶。您稍後可以從回收桶還原。"
 
@@ -16198,7 +16218,7 @@ msgstr "這會永久刪除這則留言。此動作無法復原。"
 msgid "This will remove the plugin and its bundle from your site."
 msgstr "這會從您的網站移除此外掛及其套件組合。"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:349
+#: packages/admin/src/components/ContentSettingsPanel.tsx:350
 msgid "This will revert to the published version. Your draft changes will be lost."
 msgstr "這會還原至已發佈的版本。您的草稿變更將會遺失。"
 
@@ -16572,8 +16592,8 @@ msgstr "TypeScript"
 msgid "Unable to reach marketplace"
 msgstr "無法連上市集"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1441
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1458
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1523
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1540
 msgid "Unassigned"
 msgstr "未指派"
 
@@ -16669,16 +16689,16 @@ msgstr ""
 msgid "Unnamed user"
 msgstr "未命名的使用者"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:534
-#: packages/admin/src/components/ContentSettingsPanel.tsx:535
+#: packages/admin/src/components/ContentSettingsPanel.tsx:614
+#: packages/admin/src/components/ContentSettingsPanel.tsx:615
 msgid "Unpublish"
 msgstr ""
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:527
+#: packages/admin/src/components/ContentSettingsPanel.tsx:607
 msgid "Unpublish {itemLabel}"
 msgstr "取消發佈 {itemLabel}"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:532
+#: packages/admin/src/components/ContentSettingsPanel.tsx:612
 msgid "Unpublish {itemLabel}?"
 msgstr ""
 
@@ -16704,8 +16724,8 @@ msgstr "無法解析的指派"
 msgid "visualEditing.unsaved"
 msgstr "尚未儲存"
 
-#: packages/admin/src/components/ContentEditor.tsx:3534
-#: packages/admin/src/components/ContentEditor.tsx:3543
+#: packages/admin/src/components/ContentEditor.tsx:3559
+#: packages/admin/src/components/ContentEditor.tsx:3568
 msgid "Unsaved changes"
 msgstr "有尚未儲存的變更"
 
@@ -16738,7 +16758,7 @@ msgstr "截至 {0}"
 msgid "Untitled"
 msgstr "未命名"
 
-#: packages/admin/src/components/ContentEditor.tsx:5396
+#: packages/admin/src/components/ContentEditor.tsx:5421
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "未命名檔案"
@@ -16811,7 +16831,7 @@ msgid "Update to v{0}"
 msgstr "更新至 v{0}"
 
 #: packages/admin/src/components/ContentList.tsx:1085
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1135
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1217
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
 #: packages/admin/src/components/RegistryPluginDetail.tsx:587
 msgid "Updated"
@@ -16981,7 +17001,7 @@ msgstr "正在上傳影片…"
 msgid "URL"
 msgstr "網址"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1165
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1247
 #: packages/admin/src/lib/editor-sections.ts:32
 msgid "URL & language"
 msgstr "網址與語言"
@@ -17119,7 +17139,7 @@ msgstr "當頁面沒有圖片時，用作備用 Open Graph 圖片。建議尺寸
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "用作識別碼。僅限小寫字母、數字及底線。"
 
-#: packages/admin/src/components/ContentEditor.tsx:4481
+#: packages/admin/src/components/ContentEditor.tsx:4506
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "在清單頁面及文章頂端作為這篇文章的主要視覺"
 
@@ -17355,24 +17375,24 @@ msgstr "訪客可以開啟網站，但會要求搜尋引擎不要索引。準備
 msgid "Visitors hitting these paths will see an error."
 msgstr "瀏覽者存取這些路徑時會看到錯誤。"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:236
+#: packages/admin/src/components/ContentSettingsPanel.tsx:237
 msgid "Visitors see the published version until the scheduled update"
 msgstr "排程更新生效前，訪客會看到已發佈的版本"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:200
-#: packages/admin/src/components/ContentSettingsPanel.tsx:262
+#: packages/admin/src/components/ContentSettingsPanel.tsx:201
+#: packages/admin/src/components/ContentSettingsPanel.tsx:263
 msgid "Visitors see this published version"
 msgstr "訪客會看到這個已發佈的版本"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:210
+#: packages/admin/src/components/ContentSettingsPanel.tsx:211
 msgid "Visitors still see the published version"
 msgstr "訪客仍會看到已發佈的版本"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:554
+#: packages/admin/src/components/ContentSettingsPanel.tsx:634
 msgid "Visitors will see these changes immediately."
 msgstr "訪客會立即看到這些變更。"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:533
+#: packages/admin/src/components/ContentSettingsPanel.tsx:613
 msgid "Visitors won't see it until you publish it again. It stays as a draft."
 msgstr ""
 
@@ -17498,7 +17518,7 @@ msgstr "將匯入的內容"
 msgid "What will happen when you import"
 msgstr "匯入後將進行的作業"
 
-#: packages/admin/src/components/ContentEditor.tsx:3205
+#: packages/admin/src/components/ContentEditor.tsx:3230
 msgid "What you typed is still here. Saving replaces the newer version."
 msgstr "你輸入的內容仍在這裡。儲存會取代較新的版本。"
 
@@ -17539,7 +17559,7 @@ msgstr ""
 msgid "Whole number"
 msgstr "整數"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1223
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1305
 msgid "Why are bylines shown in this order?"
 msgstr "為什麼署名依照這個順序顯示？"
 
@@ -17547,7 +17567,7 @@ msgstr "為什麼署名依照這個順序顯示？"
 msgid "Why can't this be changed?"
 msgstr "為什麼無法變更？"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1183
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1265
 msgid "Why English is used"
 msgstr "為什麼使用英文"
 
@@ -17893,7 +17913,7 @@ msgstr "您的帳號已成功建立。"
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "您的瀏覽器不支援通行密鑰。請使用 Chrome、Safari、Firefox 或 Edge 等現代瀏覽器。"
 
-#: packages/admin/src/components/ContentEditor.tsx:3179
+#: packages/admin/src/components/ContentEditor.tsx:3204
 msgid "Your change to {refusedFieldLabel} wasn’t saved"
 msgstr "您對 {refusedFieldLabel} 的變更未能儲存"
 

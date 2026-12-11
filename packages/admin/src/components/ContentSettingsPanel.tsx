@@ -2,6 +2,7 @@ import {
 	Badge,
 	Button,
 	Collapsible,
+	DropdownMenu,
 	Input,
 	Label,
 	LayerCard,
@@ -386,6 +387,7 @@ export interface EditorActionsProps {
 	supportsPreview?: boolean;
 	isLoadingPreview?: boolean;
 	onPreview?: () => void;
+	onCopyPreviewLink?: (expiresIn: "24h" | "7d") => Promise<void>;
 	onPublish?: () => void;
 	onUnpublish?: () => void;
 	/** Lets the publish confirmation name who edited the entry. Only for collections with revisions. */
@@ -396,36 +398,114 @@ export interface PreviewButtonProps {
 	hasPendingChanges: boolean;
 	isLoadingPreview?: boolean;
 	onPreview?: () => void;
+	/**
+	 * When set, the button becomes a split button: the main click still opens the preview
+	 * (the site's default, short-lived link) and the caret opens a menu that copies a
+	 * longer-lived preview link to the clipboard, e.g. to share a draft with a reviewer.
+	 * The handler must save pending edits first; it rejects when the link can't be minted.
+	 */
+	onCopyPreviewLink?: (expiresIn: "24h" | "7d") => Promise<void>;
 	size?: "sm";
 	variant?: "outline" | "ghost";
 	/** Shows only the icon on small screens, for the editor bar. */
 	compact?: boolean;
 }
 
+const PREVIEW_LINK_DURATIONS = ["24h", "7d"] as const;
+
 export function PreviewButton({
 	hasPendingChanges,
 	isLoadingPreview,
 	onPreview,
+	onCopyPreviewLink,
 	size,
 	variant = "outline",
 	compact,
 }: PreviewButtonProps) {
 	const { t } = useLingui();
 	const { blocked } = useRoomOperations();
-	return (
+	const disabled = isLoadingPreview || blocked;
+	/** The duration last copied, until the menu is closed or the timeout clears it. */
+	const [copied, setCopied] = React.useState<"24h" | "7d" | null>(null);
+	const copyTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	React.useEffect(() => {
+		return () => {
+			if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+		};
+	}, []);
+
+	const copyLink = async (expiresIn: "24h" | "7d") => {
+		try {
+			await onCopyPreviewLink?.(expiresIn);
+			setCopied(expiresIn);
+		} catch {
+			// No copied state; the entry stays unsaved rather than linking a stale draft.
+		} finally {
+			copyTimeoutRef.current = setTimeout(setCopied, 2000, null);
+		}
+	};
+
+	const mainButton = (
 		<Button
 			type="button"
 			variant={variant}
 			size={size}
-			className={compact ? compactBarButtonClassName : undefined}
+			className={cn(
+				compact ? compactBarButtonClassName : undefined,
+				onCopyPreviewLink && "rounded-e-none",
+			)}
 			onClick={onPreview}
-			disabled={isLoadingPreview || blocked}
+			disabled={disabled}
 			icon={isLoadingPreview ? <Loader size="sm" /> : <Eye />}
 		>
 			<span className={compact ? compactBarLabelClassName : undefined}>
 				{hasPendingChanges ? t`Preview draft` : t`Preview`}
 			</span>
 		</Button>
+	);
+
+	if (!onCopyPreviewLink) return mainButton;
+
+	return (
+		<div className="inline-flex">
+			{mainButton}
+			<DropdownMenu>
+				<DropdownMenu.Trigger
+					render={
+						<Button
+							type="button"
+							variant={variant}
+							size={size}
+							className={cn(
+								compact ? compactBarButtonClassName : undefined,
+								"w-7 rounded-s-none px-2",
+							)}
+							disabled={disabled}
+							aria-label={t`Copy a longer draft link`}
+							icon={<CaretDown className="size-3.5" aria-hidden="true" />}
+						/>
+					}
+				/>
+				<DropdownMenu.Content align="end" className="min-w-44">
+					{PREVIEW_LINK_DURATIONS.map((expiresIn) => (
+						<DropdownMenu.Item
+							key={expiresIn}
+							// Keep the menu open so the copied state stays visible.
+							closeOnClick={false}
+							onClick={() => void copyLink(expiresIn)}
+						>
+							{expiresIn === "24h"
+								? copied === expiresIn
+									? t`Copied 24-hour link`
+									: t`Copy 24-hour link`
+								: copied === expiresIn
+									? t`Copied 7-day link`
+									: t`Copy 7-day link`}
+						</DropdownMenu.Item>
+					))}
+				</DropdownMenu.Content>
+			</DropdownMenu>
+		</div>
 	);
 }
 
@@ -705,6 +785,7 @@ export function EditorActions({
 	supportsPreview,
 	isLoadingPreview,
 	onPreview,
+	onCopyPreviewLink,
 	onPublish,
 	onUnpublish,
 	revisions,
@@ -780,6 +861,7 @@ export function EditorActions({
 						hasPendingChanges={hasPendingChanges}
 						isLoadingPreview={isLoadingPreview}
 						onPreview={onPreview}
+						onCopyPreviewLink={onCopyPreviewLink}
 					/>
 				)}
 				{!isNew && (

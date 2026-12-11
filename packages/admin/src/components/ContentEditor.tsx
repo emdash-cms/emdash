@@ -2694,6 +2694,30 @@ export function ContentEditor({
 		}
 	};
 
+	// Mints a longer-lived draft preview link for the caller to copy, e.g. to share a draft
+	// with a reviewer. Unlike opening the preview, an explicitly expired link has no published-URL
+	// fallback: without a token there is nothing shareable.
+	const handleCopyPreviewLink = async (expiresIn: "24h" | "7d") => {
+		if (!item?.id) throw new Error("NO_PREVIEW_URL");
+		const entry = item;
+		flushPendingAutosave();
+		const saving = room ? room.whenCovered({ save: false }) : saveInFlightRef.current;
+		if (saving) {
+			setIsLoadingPreview(true);
+			try {
+				await saving;
+			} catch {
+				setIsLoadingPreview(false);
+				onPreviewNotSaved?.();
+				throw new Error("PREVIEW_NOT_SAVED");
+			} finally {
+				setIsLoadingPreview(false);
+			}
+		}
+		const result = await getPreviewUrl(collection, entry.id, { expiresIn }).catch(() => null);
+		if (!result?.url) throw new Error("NO_PREVIEW_URL");
+	};
+
 	const [refusedRoomChange, setRefusedRoomChange] = React.useState<{
 		room: string;
 		field: string;
@@ -3047,6 +3071,7 @@ export function ContentEditor({
 						supportsPreview={supportsPreview}
 						isLoadingPreview={isLoadingPreview}
 						onPreview={handlePreview}
+						onCopyPreviewLink={handleCopyPreviewLink}
 						onPublish={onPublish ? handlePublish : undefined}
 						onUnpublish={onUnpublish ? handleUnpublish : undefined}
 						revisions={
