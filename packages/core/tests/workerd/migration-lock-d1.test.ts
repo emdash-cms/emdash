@@ -151,8 +151,17 @@ describe("content row limit on D1", () => {
 		expect((await getExactMigrationStatus(db)).pending[0]).toBe("079_datetime_normalization");
 	});
 
+	it("counts normalization and byline metadata work toward the limit", async () => {
+		await expect(runMigrations(db, { contentRowLimit: 5 })).rejects.toBeInstanceOf(
+			MigrationRowLimitError,
+		);
+		expect((await getExactMigrationStatus(db)).pending[0]).toBe("079_datetime_normalization");
+		expect(await readMigrationLock(db)).toBeNull();
+	});
+
 	it("applies and releases the lock when the content fits the limit", async () => {
-		const { applied } = await runMigrations(db, { contentRowLimit: 3 });
+		// Both normalization and metadata backfill process the three entries.
+		const { applied } = await runMigrations(db, { contentRowLimit: 6 });
 
 		expect(applied[0]).toBe("079_datetime_normalization");
 		expect((await getExactMigrationStatus(db)).pending).toEqual([]);
