@@ -1623,7 +1623,7 @@ function stripKeys(items: RepeaterItem[]): Record<string, unknown>[] {
 	return items.map(({ _key, ...rest }) => rest);
 }
 
-function BlockKitRepeater({
+export function BlockKitRepeater({
 	field,
 	pluginId,
 	value,

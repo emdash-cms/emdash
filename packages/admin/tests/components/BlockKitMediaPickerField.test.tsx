@@ -2,6 +2,7 @@ import * as React from "react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 import { BlockKitMediaPickerField } from "../../src/components/BlockKitMediaPickerField";
+import { BlockKitRepeater } from "../../src/components/PortableTextEditor";
 import { render } from "../utils/render";
 
 // Stub MediaPickerModal as a test seam so tests can drive the picker selection
@@ -304,5 +305,66 @@ describe("BlockKitMediaPickerField dark variant", () => {
 		});
 		(screen.getByLabelText("Remove Hero (dark mode)").element() as HTMLElement).click();
 		expect(onChange).toHaveBeenCalledWith("hero_dark", "");
+	});
+
+	it("clears both primary and dark keys on one repeater item without touching siblings", async () => {
+		const onChange = vi.fn();
+		const repeaterField = {
+			type: "repeater" as const,
+			action_id: "partners",
+			label: "Partners",
+			item_label: "Partner",
+			fields: [
+				{
+					type: "media_picker" as const,
+					action_id: "mark",
+					label: "Mark",
+					dark_action_id: "mark_dark",
+				},
+			],
+		};
+
+		function Harness() {
+			const [rows, setRows] = React.useState<unknown[]>([
+				{ mark: "/media/other.png", mark_dark: "/media/other-dark.png" },
+			]);
+			return (
+				<BlockKitRepeater
+					field={repeaterField}
+					value={rows}
+					onChange={(actionId, next) => {
+						onChange(actionId, next);
+						setRows(next as unknown[]);
+					}}
+				/>
+			);
+		}
+
+		const screen = await render(<Harness />);
+		(screen.getByRole("button", { name: "Add Partner" }).element() as HTMLElement).click();
+		await expect.element(screen.getByText("Select media")).toBeInTheDocument();
+
+		(screen.getByText("Select media").element() as HTMLElement).click();
+		await expect.element(screen.getByTestId("media-picker-modal")).toBeInTheDocument();
+		(screen.getByText("pick-local").element() as HTMLElement).click();
+
+		await expect.element(screen.getByText("Add dark mode variant")).toBeInTheDocument();
+		(screen.getByText("Add dark mode variant").element() as HTMLElement).click();
+		await expect.element(screen.getByTestId("media-picker-modal")).toBeInTheDocument();
+		(screen.getByText("pick-url").element() as HTMLElement).click();
+
+		expect(onChange).toHaveBeenLastCalledWith("partners", [
+			{ mark: "/media/other.png", mark_dark: "/media/other-dark.png" },
+			{
+				mark: "/_emdash/api/media/file/uploads/photo%20one.png",
+				mark_dark: "https://cdn.example/ext.jpg",
+			},
+		]);
+
+		(screen.getByLabelText("Remove Mark", { exact: true }).element() as HTMLElement).click();
+		expect(onChange).toHaveBeenLastCalledWith("partners", [
+			{ mark: "/media/other.png", mark_dark: "/media/other-dark.png" },
+			{ mark: "" },
+		]);
 	});
 });

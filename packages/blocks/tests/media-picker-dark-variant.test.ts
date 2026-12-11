@@ -49,4 +49,64 @@ describe("media picker dark variant", () => {
 			expect.objectContaining({ path: "blocks[0].elements[0].dark_action_id" }),
 		]);
 	});
+
+	it("rejects dark_action_id colliding with a sibling action_id in a form or repeater", () => {
+		const formResult = validateBlocks([
+			{
+				type: "form",
+				fields: [
+					elements.mediaPicker("logo", "Logo", { darkActionId: "caption" }),
+					elements.textInput("caption", "Caption"),
+				],
+				submit: { label: "Save", action_id: "save" },
+			},
+		]);
+		expect(formResult.valid).toBe(false);
+		expect(formResult.errors).toEqual([
+			expect.objectContaining({ path: "blocks[0].fields[0].dark_action_id" }),
+		]);
+
+		const repeaterResult = validateBlocks(
+			actions(
+				elements.repeater("slides", "Slides", [
+					elements.mediaPicker("image", "Image", { darkActionId: "caption" }),
+					elements.textInput("caption", "Caption"),
+				]),
+			),
+		);
+		expect(repeaterResult.valid).toBe(false);
+		expect(repeaterResult.errors).toEqual([
+			expect.objectContaining({ path: "blocks[0].elements[0].fields[0].dark_action_id" }),
+		]);
+	});
+
+	it("rejects two media pickers sharing the same dark_action_id", () => {
+		const formResult = validateBlocks([
+			{
+				type: "form",
+				fields: [
+					elements.mediaPicker("logo", "Logo", { darkActionId: "shared_dark" }),
+					elements.mediaPicker("mark", "Mark", { darkActionId: "shared_dark" }),
+				],
+				submit: { label: "Save", action_id: "save" },
+			},
+		]);
+		expect(formResult.valid).toBe(false);
+		expect(formResult.errors).toEqual([
+			expect.objectContaining({ path: "blocks[0].fields[1].dark_action_id" }),
+		]);
+
+		const repeaterResult = validateBlocks(
+			actions(
+				elements.repeater("slides", "Slides", [
+					elements.mediaPicker("logo", "Logo", { darkActionId: "shared_dark" }),
+					elements.mediaPicker("mark", "Mark", { darkActionId: "shared_dark" }),
+				]),
+			),
+		);
+		expect(repeaterResult.valid).toBe(false);
+		expect(repeaterResult.errors).toEqual([
+			expect.objectContaining({ path: "blocks[0].elements[0].fields[1].dark_action_id" }),
+		]);
+	});
 });

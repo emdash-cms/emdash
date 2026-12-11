@@ -391,7 +391,7 @@ import { elements } from "@emdash-cms/blocks";
 const logo = elements.mediaPicker("logo", "Logo", { darkActionId: "logo_dark" });
 ```
 
-The primary value stays the asset's URL string under `logo`. The variant's URL is stored beside it under the key you pass in `dark_action_id`, so existing plugins can adopt the slot without migrating existing keys (such as `logoDark`). `dark_action_id` must be a non-empty string different from `action_id`. Removing the primary image clears the variant, and replacing it keeps the variant.
+The primary value stays the asset's URL string under `logo`. The variant's URL is stored beside it under the key you pass in `dark_action_id`, so existing plugins can adopt the slot without migrating existing keys (such as `logoDark`). `dark_action_id` must be a non-empty string distinct from `action_id` and from every other field's `action_id` or `dark_action_id` in the same block or repeater — invalid or colliding keys throw when the plugin is loaded and fail Block Kit validation. Removing the primary image clears the variant, and replacing it keeps the variant.
 
 Pass both values to `Image` when you render the block:
 

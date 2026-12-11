@@ -29,9 +29,11 @@ test.describe("Plugin block dark variant", () => {
 	});
 
 	test("stores the variant beside the logo and renders both images", async ({ admin, page }) => {
+		const suffix = crypto.randomUUID().slice(0, 8);
+		const title = `Plugin block dark variant ${suffix}`;
 		await admin.goToNewContent("posts");
 		await admin.waitForLoading();
-		await admin.fillField("title", "Plugin block dark variant");
+		await admin.fillField("title", title);
 
 		await page.getByRole("textbox", { name: "Body" }).click();
 		await page.keyboard.type("/Brand");
@@ -59,7 +61,7 @@ test.describe("Plugin block dark variant", () => {
 		await expect(page.getByText("Live version", { exact: true })).toBeVisible({ timeout: 10000 });
 
 		await page.emulateMedia({ colorScheme: "dark" });
-		await page.goto("/posts/plugin-block-dark-variant");
+		await page.goto(`/posts/plugin-block-dark-variant-${suffix}`);
 		const light = page.locator(`figure.brand-logo img.emdash-image--light[src="${LIGHT_URL}"]`);
 		const dark = page.locator(`figure.brand-logo img.emdash-image--dark[src="${DARK_URL}"]`);
 		await expect(dark).toBeVisible();
@@ -76,7 +78,7 @@ test.describe("Plugin block dark variant", () => {
 				Origin: serverInfo.baseUrl,
 			},
 			body: JSON.stringify({
-				slug: "plugin-block-remove-logo",
+				slug: `plugin-block-remove-logo-${crypto.randomUUID().slice(0, 8)}`,
 				data: {
 					title: "Plugin block remove logo",
 					body: [
