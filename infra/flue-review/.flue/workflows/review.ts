@@ -518,7 +518,9 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 					fullReviewNote =
 						followUp.reason === "unavailable"
 							? "The change since the last review could not be compared, so this is a full review."
-							: `The change since the last review${lines === undefined ? "" : ` (${lines} lines)`} was too large for a scoped follow-up, so this is a full review.`;
+							: followUp.reason === "no_patch"
+								? "The change since the last review included changes without a text diff, so this is a full review."
+								: `The change since the last review${lines === undefined ? "" : ` (${lines} lines)`} was too large for a scoped follow-up, so this is a full review.`;
 					followUpFrom = undefined;
 				}
 			}
