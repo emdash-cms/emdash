@@ -195,12 +195,12 @@ msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, one {(# element)} other {(# elementer)}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5140
+#: packages/admin/src/components/ContentEditor.tsx:5115
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, one {{counted} af # tegn, mindst {min}} other {{counted} af # tegn, mindst {min}}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5145
+#: packages/admin/src/components/ContentEditor.tsx:5120
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, one {{counted} af # tegn} other {{counted} af # tegn}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr ""
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5150
+#: packages/admin/src/components/ContentEditor.tsx:5125
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Mindst # tegn} other {Mindst # tegn}}"
 
@@ -1394,9 +1394,9 @@ msgstr "En pakkefil stemmer ikke overens med manifestet"
 msgid "A package file is missing"
 msgstr "En pakkefil mangler"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:192
-#: packages/admin/src/components/ContentSettingsPanel.tsx:243
-#: packages/admin/src/components/ContentSettingsPanel.tsx:269
+#: packages/admin/src/components/ContentSettingsPanel.tsx:191
+#: packages/admin/src/components/ContentSettingsPanel.tsx:242
+#: packages/admin/src/components/ContentSettingsPanel.tsx:268
 msgid "A publication time has not been selected"
 msgstr "Der er ikke valgt et udgivelsestidspunkt"
 
@@ -1799,8 +1799,8 @@ msgstr ""
 msgid "Add Passkey"
 msgstr "Tilføj Passkey"
 
-#: packages/admin/src/components/ContentEditor.tsx:5054
-#: packages/admin/src/components/ContentEditor.tsx:5054
+#: packages/admin/src/components/ContentEditor.tsx:5029
+#: packages/admin/src/components/ContentEditor.tsx:5029
 msgid "Add reference"
 msgstr "Tilføj reference"
 
@@ -2477,11 +2477,11 @@ msgstr "Assistenter, der er forbundet via MCP, skal have en administrators godke
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5173
+#: packages/admin/src/components/ContentEditor.tsx:5148
 msgid "At least {min}"
 msgstr "Mindst {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5170
+#: packages/admin/src/components/ContentEditor.tsx:5145
 msgid "At most {max}"
 msgstr "Højst {max}"
 
@@ -2528,7 +2528,7 @@ msgid "Authentication was cancelled or timed out. Please try again."
 msgstr "Login blev annulleret eller fik timeout. Prøv igen."
 
 #: packages/admin/src/components/comments/CommentDetail.tsx:80
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1531
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1449
 #: packages/admin/src/components/RelationForm.tsx:395
 #: packages/admin/src/components/users/roleDefinitions.ts:30
 #: packages/admin/src/components/WelcomeModal.tsx:29
@@ -2662,7 +2662,7 @@ msgstr ""
 msgid "Back"
 msgstr "Tilbage"
 
-#: packages/admin/src/components/ContentEditor.tsx:2977
+#: packages/admin/src/components/ContentEditor.tsx:2953
 msgid "Back to {collectionLabel} list"
 msgstr "Tilbage til listen over {collectionLabel}"
 
@@ -2748,7 +2748,7 @@ msgstr "Før afsendelse:"
 msgid "Before you continue:"
 msgstr "Før du fortsætter:"
 
-#: packages/admin/src/components/ContentEditor.tsx:5167
+#: packages/admin/src/components/ContentEditor.tsx:5142
 msgid "Between {min} and {max}"
 msgstr "Mellem {min} og {max}"
 
@@ -2932,7 +2932,7 @@ msgstr "Byline opdateret"
 
 #: packages/admin/src/components/BylineFilter.tsx:145
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:389
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1301
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1219
 #: packages/admin/src/components/settings/transfer/labels.ts:19
 #: packages/admin/src/components/settings/transfer/labels.ts:79
 #: packages/admin/src/components/Sidebar.tsx:550
@@ -3167,7 +3167,7 @@ msgstr "Skift udgivelsesdato"
 msgid "Change publication date: {0}"
 msgstr ""
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:737
+#: packages/admin/src/components/ContentSettingsPanel.tsx:657
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:508
 msgid "Change schedule"
 msgstr "Skift planlægning"
@@ -3634,7 +3634,7 @@ msgstr "Luk billedindstillinger"
 msgid "Close panel"
 msgstr "Luk panel"
 
-#: packages/admin/src/components/ContentEditor.tsx:3869
+#: packages/admin/src/components/ContentEditor.tsx:3844
 msgid "Close settings"
 msgstr "Luk indstillinger"
 
@@ -3966,7 +3966,7 @@ msgstr ""
 msgid "Connects"
 msgstr "Forbinder"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:581
+#: packages/admin/src/components/ContentSettingsPanel.tsx:501
 msgid "content"
 msgstr "indhold"
 
@@ -4010,7 +4010,7 @@ msgstr "Indholds ID:"
 msgid "Content is now live"
 msgstr "Indholdet er nu udgivet"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1261
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1179
 msgid "Content language"
 msgstr "Indholdets sprog"
 
@@ -4140,14 +4140,6 @@ msgstr "Bidragyder"
 msgid "Copied"
 msgstr "Kopieret"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:499
-msgid "Copied 24-hour link"
-msgstr ""
-
-#: packages/admin/src/components/ContentSettingsPanel.tsx:502
-msgid "Copied 7-day link"
-msgstr ""
-
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:323
 #: packages/admin/src/components/users/InviteUserModal.tsx:169
 msgid "Copied to clipboard"
@@ -4160,18 +4152,6 @@ msgstr ""
 #: packages/admin/src/components/settings/transfer/CopyableDigest.tsx:43
 msgid "Copy {label}"
 msgstr "Kopier {label}"
-
-#: packages/admin/src/components/ContentSettingsPanel.tsx:500
-msgid "Copy 24-hour link"
-msgstr ""
-
-#: packages/admin/src/components/ContentSettingsPanel.tsx:503
-msgid "Copy 7-day link"
-msgstr ""
-
-#: packages/admin/src/components/ContentSettingsPanel.tsx:484
-msgid "Copy a longer draft link"
-msgstr ""
 
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:254
 #: packages/admin/src/components/editor/CodeBlockNode.tsx:261
@@ -4309,7 +4289,7 @@ msgstr "WordPress blev ikke fundet"
 msgid "Couldn’t join. Try again."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:5031
+#: packages/admin/src/components/ContentEditor.tsx:5006
 msgid "Couldn't load all references."
 msgstr "Ikke alle referencer kunne indlæses."
 
@@ -4625,7 +4605,7 @@ msgid "Create, update, delete content"
 msgstr "Opret, opdater og slet indhold"
 
 #: packages/admin/src/components/ContentList.tsx:1084
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1210
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1128
 #: packages/admin/src/components/ContentTypeEditor.tsx:667
 #: packages/admin/src/components/settings/ApiTokenSettings.tsx:379
 #: packages/admin/src/components/users/UserDetail.tsx:223
@@ -4647,7 +4627,7 @@ msgstr "Oprettet {0}"
 msgid "Created {0} translation"
 msgstr "{0} oversættelse oprettet"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1190
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1108
 msgid "Created and updated"
 msgstr "Oprettet og opdateret"
 
@@ -4757,7 +4737,7 @@ msgstr "Brugerdefineret sektion"
 msgid "Custom Taxonomies"
 msgstr "Brugerdefinerede taksonomier"
 
-#: packages/admin/src/components/ContentEditor.tsx:3524
+#: packages/admin/src/components/ContentEditor.tsx:3499
 #: packages/admin/src/components/Sidebar.tsx:797
 msgid "Customize sidebar"
 msgstr ""
@@ -5351,8 +5331,8 @@ msgstr ""
 msgid "Discard"
 msgstr "Kasser"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:345
-#: packages/admin/src/components/ContentSettingsPanel.tsx:351
+#: packages/admin/src/components/ContentSettingsPanel.tsx:344
+#: packages/admin/src/components/ContentSettingsPanel.tsx:350
 msgid "Discard changes"
 msgstr "Kasser ændringer"
 
@@ -5360,11 +5340,11 @@ msgstr "Kasser ændringer"
 msgid "Discard changes?"
 msgstr "Kasser ændringer?"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:349
+#: packages/admin/src/components/ContentSettingsPanel.tsx:348
 msgid "Discard draft changes?"
 msgstr "Kasser ændringer i kladden?"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:352
+#: packages/admin/src/components/ContentSettingsPanel.tsx:351
 #: packages/admin/src/components/MediaDetailPanel.tsx:1887
 msgid "Discarding..."
 msgstr "Kasserer..."
@@ -5386,7 +5366,7 @@ msgstr "Luk fuldført fil {0}"
 msgid "Dismiss import suggestion"
 msgstr "Luk importforslag"
 
-#: packages/admin/src/components/ContentEditor.tsx:3824
+#: packages/admin/src/components/ContentEditor.tsx:3799
 msgid "Dismiss save error"
 msgstr ""
 
@@ -5568,12 +5548,12 @@ msgstr ""
 msgid "Draft"
 msgstr "Kladde"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:216
-#: packages/admin/src/components/ContentSettingsPanel.tsx:242
+#: packages/admin/src/components/ContentSettingsPanel.tsx:215
+#: packages/admin/src/components/ContentSettingsPanel.tsx:241
 msgid "Draft changes"
 msgstr "Ændringer i kladden"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:178
+#: packages/admin/src/components/ContentSettingsPanel.tsx:177
 msgid "Draft version"
 msgstr "Kladdeversion"
 
@@ -5937,7 +5917,7 @@ msgstr ""
 msgid "Edited an image description"
 msgstr ""
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:555
+#: packages/admin/src/components/ContentSettingsPanel.tsx:475
 msgid "Edited by <0>{people}</0>"
 msgstr ""
 
@@ -6198,7 +6178,7 @@ msgstr "Aktiver sporing for at indeksere eksisterende indhold og holde reference
 msgid "Enabled"
 msgstr "Aktiveret"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1264
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1182
 msgid "English is used because no content language is configured. Content language is stored with the entry and is separate from your admin language."
 msgstr "Der bruges engelsk, fordi der ikke er konfigureret et indholdssprog. Indholdssproget gemmes sammen med indlægget og er adskilt fra dit administrationssprog."
 
@@ -6340,7 +6320,7 @@ msgid "Enter a valid time"
 msgstr ""
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5221
+#: packages/admin/src/components/ContentEditor.tsx:5196
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "Indtast en gyldig URL (f.eks. https://example.com)"
 
@@ -6377,7 +6357,7 @@ msgstr "Indtast e-mail"
 msgid "Enter name"
 msgstr "Indtast navn"
 
-#: packages/admin/src/components/ContentEditor.tsx:4370
+#: packages/admin/src/components/ContentEditor.tsx:4345
 msgid "Enter plain text..."
 msgstr ""
 
@@ -6385,7 +6365,7 @@ msgstr ""
 msgid "Enter SMTP password"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:4149
+#: packages/admin/src/components/ContentEditor.tsx:4124
 msgid "Enter text..."
 msgstr ""
 
@@ -7503,8 +7483,8 @@ msgstr "API tokenet kunne ikke tilbagekaldes"
 msgid "Failed to rewrite URLs"
 msgstr "URL'erne kunne ikke omskrives"
 
-#: packages/admin/src/components/ContentEditor.tsx:3564
-#: packages/admin/src/components/ContentEditor.tsx:3816
+#: packages/admin/src/components/ContentEditor.tsx:3539
+#: packages/admin/src/components/ContentEditor.tsx:3791
 #: packages/admin/src/router.tsx:999
 #: packages/admin/src/router.tsx:1816
 #: packages/admin/src/router.tsx:3905
@@ -7925,7 +7905,7 @@ msgstr "Afslut eventuelle igangværende redigeringer."
 msgid "First page"
 msgstr "Første side"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:191
+#: packages/admin/src/components/ContentSettingsPanel.tsx:190
 msgid "First publication"
 msgstr "Første udgivelse"
 
@@ -8294,8 +8274,8 @@ msgstr ""
 msgid "Hidden from search engines until you go live"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3101
-#: packages/admin/src/components/ContentEditor.tsx:3102
+#: packages/admin/src/components/ContentEditor.tsx:3076
+#: packages/admin/src/components/ContentEditor.tsx:3077
 msgid "Hide comments"
 msgstr ""
 
@@ -8347,7 +8327,7 @@ msgstr "Hits"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "Lås et indlæg, mens nogen redigerer det, og afvis andre skribenter"
 
-#: packages/admin/src/components/ContentEditor.tsx:4605
+#: packages/admin/src/components/ContentEditor.tsx:4580
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "Indeholder et indlægs ID. Angiv en målsamling under Indholdstyper for i stedet at vælge indlæg."
 
@@ -8935,7 +8915,7 @@ msgstr "UGYLDIGT HANDLE"
 msgid "Invalid invite link"
 msgstr "Ugyldigt invitationslink"
 
-#: packages/admin/src/components/ContentEditor.tsx:5314
+#: packages/admin/src/components/ContentEditor.tsx:5289
 msgid "Invalid JSON"
 msgstr "Ugyldig JSON"
 
@@ -8997,7 +8977,7 @@ msgstr ""
 msgid "It can once someone who may edit the entry saves it."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3205
+#: packages/admin/src/components/ContentEditor.tsx:3180
 msgid "It has formatting this editor can’t keep."
 msgstr ""
 
@@ -9084,7 +9064,7 @@ msgstr ""
 msgid "Joining..."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3550
+#: packages/admin/src/components/ContentEditor.tsx:3525
 #: packages/admin/src/components/SaveButton.tsx:54
 msgid "Joining…"
 msgstr ""
@@ -9418,14 +9398,14 @@ msgid "Live"
 msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:436
-#: packages/admin/src/components/ContentSettingsPanel.tsx:200
-#: packages/admin/src/components/ContentSettingsPanel.tsx:210
-#: packages/admin/src/components/ContentSettingsPanel.tsx:236
-#: packages/admin/src/components/ContentSettingsPanel.tsx:262
+#: packages/admin/src/components/ContentSettingsPanel.tsx:199
+#: packages/admin/src/components/ContentSettingsPanel.tsx:209
+#: packages/admin/src/components/ContentSettingsPanel.tsx:235
+#: packages/admin/src/components/ContentSettingsPanel.tsx:261
 msgid "Live version"
 msgstr "Live version"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:853
+#: packages/admin/src/components/ContentSettingsPanel.tsx:772
 msgid "Live View"
 msgstr "Live visning"
 
@@ -9459,7 +9439,7 @@ msgid "Load preview"
 msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarToolbar.tsx:113
-#: packages/admin/src/components/ContentEditor.tsx:3255
+#: packages/admin/src/components/ContentEditor.tsx:3230
 #: packages/admin/src/router.tsx:4167
 msgid "Loading"
 msgstr "Indlæser"
@@ -9553,7 +9533,7 @@ msgstr "Indlæser plugins..."
 msgid "Loading redirects..."
 msgstr "Indlæser omdirigeringer..."
 
-#: packages/admin/src/components/ContentEditor.tsx:5039
+#: packages/admin/src/components/ContentEditor.tsx:5014
 msgid "Loading references..."
 msgstr "Indlæser referencer..."
 
@@ -10175,7 +10155,7 @@ msgstr "Flyt \"{title}\" til papirkurven? Du kan gendanne det senere."
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:5006
+#: packages/admin/src/components/ContentEditor.tsx:4981
 #: packages/admin/src/components/FieldEditor.tsx:1527
 msgid "Move {0} down"
 msgstr "Flyt {0} ned"
@@ -10192,7 +10172,7 @@ msgstr "Flyt {0} senere"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4995
+#: packages/admin/src/components/ContentEditor.tsx:4970
 #: packages/admin/src/components/FieldEditor.tsx:1508
 msgid "Move {0} up"
 msgstr "Flyt {0} op"
@@ -10233,14 +10213,14 @@ msgstr "Flyt til papirkurven"
 #: packages/admin/src/components/ContentList.tsx:748
 #: packages/admin/src/components/ContentList.tsx:749
 #: packages/admin/src/components/ContentList.tsx:1699
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1497
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1504
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1415
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1422
 msgid "Move to Trash"
 msgstr "Flyt til papirkurven"
 
 #: packages/admin/src/components/ContentList.tsx:743
 #: packages/admin/src/components/ContentList.tsx:1697
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1502
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1420
 msgid "Move to Trash?"
 msgstr "Flyt til papirkurven?"
 
@@ -10355,7 +10335,7 @@ msgid "Moving from another EmDash site?"
 msgstr "Flytter du fra et andet EmDash websted?"
 
 #: packages/admin/src/components/ContentList.tsx:1700
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1505
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1423
 msgid "Moving to trash..."
 msgstr ""
 
@@ -10944,7 +10924,7 @@ msgstr ""
 msgid "No redirects yet"
 msgstr "Ingen omdirigeringer endnu"
 
-#: packages/admin/src/components/ContentEditor.tsx:4949
+#: packages/admin/src/components/ContentEditor.tsx:4924
 msgid "No references selected."
 msgstr "Ingen referencer valgt."
 
@@ -11059,13 +11039,13 @@ msgstr "Ikke matchet"
 msgid "Not recorded in this version"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3554
+#: packages/admin/src/components/ContentEditor.tsx:3529
 #: packages/admin/src/components/SaveButton.tsx:56
 #: packages/admin/src/components/SaveButton.tsx:57
 msgid "Not saved"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3566
+#: packages/admin/src/components/ContentEditor.tsx:3541
 msgid "Not saved yet"
 msgstr ""
 
@@ -11133,7 +11113,7 @@ msgstr "OAuth autorisation kræver HTTPS. Brug manuelle loginoplysninger."
 msgid "Off"
 msgstr "Fra"
 
-#: packages/admin/src/components/ContentEditor.tsx:3552
+#: packages/admin/src/components/ContentEditor.tsx:3527
 #: packages/admin/src/components/SaveButton.tsx:55
 msgid "Offline"
 msgstr ""
@@ -11215,7 +11195,7 @@ msgid "Open"
 msgstr "Åbn"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4984
+#: packages/admin/src/components/ContentEditor.tsx:4959
 msgid "Open {0} in a new tab"
 msgstr "Åbn {0} i en ny fane"
 
@@ -11409,7 +11389,7 @@ msgstr "Tilsidesætter sidetitlen i søgemaskineresultater"
 msgid "Overview"
 msgstr ""
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1283
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1201
 #: packages/admin/src/lib/editor-sections.ts:33
 msgid "Ownership"
 msgstr "Ejerskab"
@@ -11969,7 +11949,7 @@ msgid "Press Space to pick up an image. Use the Arrow keys to move it, then pres
 msgstr "Tryk på Mellemrum for at samle et billede op. Brug piletasterne til at flytte det, og tryk derefter på Mellemrum for at slippe det."
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:500
-#: packages/admin/src/components/ContentSettingsPanel.tsx:462
+#: packages/admin/src/components/ContentSettingsPanel.tsx:426
 #: packages/admin/src/components/ContentTypeEditor.tsx:103
 #: packages/admin/src/components/editor/HtmlBlockNode.tsx:37
 #: packages/admin/src/components/editor/IframeBlockNode.tsx:42
@@ -11986,7 +11966,7 @@ msgstr ""
 msgid "Preview content before publishing"
 msgstr "Forhåndsvis indhold før udgivelse"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:462
+#: packages/admin/src/components/ContentSettingsPanel.tsx:426
 msgid "Preview draft"
 msgstr "Forhåndsvis kladde"
 
@@ -12071,9 +12051,9 @@ msgstr "Udbyder:"
 msgid "Public routes"
 msgstr "Offentlige ruter"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1153
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1158
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1169
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1071
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1076
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1087
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:686
 msgid "Publication date"
 msgstr "Udgivelsesdato"
@@ -12086,17 +12066,17 @@ msgstr "Udgiv"
 #: packages/admin/src/components/ContentList.tsx:622
 #: packages/admin/src/components/ContentList.tsx:642
 #: packages/admin/src/components/ContentList.tsx:643
-#: packages/admin/src/components/ContentSettingsPanel.tsx:663
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1119
+#: packages/admin/src/components/ContentSettingsPanel.tsx:583
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1037
 #: packages/admin/src/lib/editor-sections.ts:31
 msgid "Publish"
 msgstr "Udgiv"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:629
+#: packages/admin/src/components/ContentSettingsPanel.tsx:549
 msgid "Publish changes"
 msgstr "Udgiv ændringer"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:630
+#: packages/admin/src/components/ContentSettingsPanel.tsx:550
 msgid "Publish changes?"
 msgstr "Udgiv ændringer?"
 
@@ -12106,17 +12086,22 @@ msgid "visualEditing.publishFailed"
 msgstr "Udgivelsen mislykkedes. Kontroller dine tilladelser, og prøv igen."
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:458
-#: packages/admin/src/components/ContentSettingsPanel.tsx:629
+#: packages/admin/src/components/ContentSettingsPanel.tsx:549
 msgid "Publish now"
 msgstr "Udgiv nu"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:630
+#: packages/admin/src/components/ContentSettingsPanel.tsx:550
 msgid "Publish now?"
 msgstr "Udgiv nu?"
 
 #: packages/admin/src/lib/api/marketplace.ts:423
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "Udgiv, fjern udgivelse af, planlæg og fjern planlægning af indhold"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:128
+msgid "visualEditing.published"
+msgstr ""
 
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
@@ -12130,11 +12115,6 @@ msgstr "Udgiv, fjern udgivelse af, planlæg og fjern planlægning af indhold"
 #: packages/admin/src/router.tsx:1993
 msgid "Published"
 msgstr "Udgivet"
-
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
-msgid "visualEditing.published"
-msgstr ""
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
 #: packages/admin/src/components/MarketplacePluginDetail.tsx:348
@@ -12177,7 +12157,7 @@ msgstr "Udgiverens udgivelsespolitik"
 msgid "Publishing"
 msgstr ""
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1123
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1041
 msgid "Publishing summary"
 msgstr "Oversigt over udgivelse"
 
@@ -12309,7 +12289,7 @@ msgstr "Læser pakken"
 msgid "Ready"
 msgstr "Klar"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:217
+#: packages/admin/src/components/ContentSettingsPanel.tsx:216
 msgid "Ready to publish now or schedule for later"
 msgstr "Klar til at blive udgivet nu eller planlagt til senere"
 
@@ -12506,8 +12486,8 @@ msgid "visualEditing.removeImage"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5507
-#: packages/admin/src/components/ContentEditor.tsx:5573
+#: packages/admin/src/components/ContentEditor.tsx:5482
+#: packages/admin/src/components/ContentEditor.tsx:5548
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
@@ -12528,7 +12508,7 @@ msgstr "Fjern"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:5019
+#: packages/admin/src/components/ContentEditor.tsx:4994
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12546,8 +12526,8 @@ msgid "Remove {entry}"
 msgstr "Fjern {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5505
-#: packages/admin/src/components/ContentEditor.tsx:5571
+#: packages/admin/src/components/ContentEditor.tsx:5480
+#: packages/admin/src/components/ContentEditor.tsx:5546
 #: packages/admin/src/components/ImageFieldRenderer.tsx:833
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
@@ -12611,7 +12591,7 @@ msgid "Remove passkey?"
 msgstr "Fjern passkey?"
 
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:477
-#: packages/admin/src/components/ContentSettingsPanel.tsx:751
+#: packages/admin/src/components/ContentSettingsPanel.tsx:671
 msgid "Remove schedule"
 msgstr "Fjern planlægning"
 
@@ -12775,9 +12755,9 @@ msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5462
-#: packages/admin/src/components/ContentEditor.tsx:5497
-#: packages/admin/src/components/ContentEditor.tsx:5563
+#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ContentEditor.tsx:5472
+#: packages/admin/src/components/ContentEditor.tsx:5538
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12799,7 +12779,7 @@ msgstr "Erstat"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5461
+#: packages/admin/src/components/ContentEditor.tsx:5436
 #: packages/admin/src/components/ImageFieldRenderer.tsx:733
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:191
@@ -12837,7 +12817,7 @@ msgstr "Erstat originalbillede?"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "Erstat original er tilgængelig med billedformatet Original."
 
-#: packages/admin/src/components/ContentEditor.tsx:5054
+#: packages/admin/src/components/ContentEditor.tsx:5029
 msgid "Replace reference"
 msgstr "Erstat reference"
 
@@ -13010,7 +12990,7 @@ msgstr "Tilpas beskæringen fra øverste venstre hjørne. Brug piletasterne til 
 msgid "Resize crop from top-right corner. Use the Arrow keys to resize."
 msgstr "Tilpas beskæringen fra øverste højre hjørne. Brug piletasterne til at ændre størrelsen."
 
-#: packages/admin/src/components/ContentEditor.tsx:3644
+#: packages/admin/src/components/ContentEditor.tsx:3619
 msgid "Resize settings panel"
 msgstr "Tilpas størrelsen på indstillingspanelet"
 
@@ -13081,7 +13061,7 @@ msgid "Retired"
 msgstr "Udfaset"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:5033
+#: packages/admin/src/components/ContentEditor.tsx:5008
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13366,7 +13346,7 @@ msgstr "Gem (Enter)"
 msgid "Save alt text"
 msgstr "Gem alternativ tekst"
 
-#: packages/admin/src/components/ContentEditor.tsx:3239
+#: packages/admin/src/components/ContentEditor.tsx:3214
 msgid "Save anyway"
 msgstr "Gem alligevel"
 
@@ -13391,8 +13371,8 @@ msgstr "Gem indhold som kladde før udgivelse"
 msgid "Save date"
 msgstr "Gem dato"
 
-#: packages/admin/src/components/ContentEditor.tsx:3454
-#: packages/admin/src/components/ContentSettingsPanel.tsx:830
+#: packages/admin/src/components/ContentEditor.tsx:3429
+#: packages/admin/src/components/ContentSettingsPanel.tsx:749
 msgid "Save draft"
 msgstr ""
 
@@ -13432,8 +13412,8 @@ msgstr "Gem indstillinger"
 msgid "visualEditing.saved"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3560
-#: packages/admin/src/components/ContentEditor.tsx:3569
+#: packages/admin/src/components/ContentEditor.tsx:3535
+#: packages/admin/src/components/ContentEditor.tsx:3544
 #: packages/admin/src/components/SaveButton.tsx:53
 msgid "Saved"
 msgstr "Gemt"
@@ -13451,13 +13431,13 @@ msgstr "Gemmes med det samme. Ændringer af termer venter ikke på Udgiv ændrin
 msgid "Saving a collection here turns this field into an entry picker. Its stored entry IDs move to the relationship, and the field can no longer be searched or filtered on."
 msgstr "Hvis du gemmer en samling her, bliver dette felt til en indlægsvælger. De gemte indlægs-id'er flyttes til relationen, og feltet kan ikke længere søges eller filtreres på."
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:181
+#: packages/admin/src/components/ContentSettingsPanel.tsx:180
 msgid "Saving creates a draft that stays off the site. You can publish it after the first save."
 msgstr ""
 
 #: packages/admin/src/components/BylineFormDialog.tsx:558
-#: packages/admin/src/components/ContentEditor.tsx:3557
-#: packages/admin/src/components/ContentEditor.tsx:3562
+#: packages/admin/src/components/ContentEditor.tsx:3532
+#: packages/admin/src/components/ContentEditor.tsx:3537
 #: packages/admin/src/components/FieldEditor.tsx:1832
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
@@ -13498,7 +13478,7 @@ msgstr "SBOM · {0}"
 msgid "Scan it with a nearby phone or tablet."
 msgstr "Scan den med en telefon eller tablet i nærheden."
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:737
+#: packages/admin/src/components/ContentSettingsPanel.tsx:657
 #: packages/admin/src/components/PublishingDateTimeEditor.tsx:512
 msgid "Schedule"
 msgstr "Planlæg"
@@ -13541,12 +13521,12 @@ msgid "Scheduled entries appear here with their publish time."
 msgstr ""
 
 #. placeholder {0}: isolate(formattedSchedule)
-#: packages/admin/src/components/ContentSettingsPanel.tsx:157
+#: packages/admin/src/components/ContentSettingsPanel.tsx:156
 msgid "Scheduled for {0}"
 msgstr ""
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:165
-#: packages/admin/src/components/ContentSettingsPanel.tsx:268
+#: packages/admin/src/components/ContentSettingsPanel.tsx:164
+#: packages/admin/src/components/ContentSettingsPanel.tsx:267
 msgid "Scheduled publication"
 msgstr "Planlagt udgivelse"
 
@@ -13927,9 +13907,9 @@ msgid "Select"
 msgstr ""
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5461
-#: packages/admin/src/components/ContentEditor.tsx:5522
-#: packages/admin/src/components/ContentEditor.tsx:5583
+#: packages/admin/src/components/ContentEditor.tsx:5436
+#: packages/admin/src/components/ContentEditor.tsx:5497
+#: packages/admin/src/components/ContentEditor.tsx:5558
 #: packages/admin/src/components/ImageFieldRenderer.tsx:734
 #: packages/admin/src/components/ImageFieldRenderer.tsx:796
 #: packages/admin/src/components/SeoImageField.tsx:252
@@ -13978,7 +13958,7 @@ msgstr "Vælg alle på denne side"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:5057
+#: packages/admin/src/components/ContentEditor.tsx:5032
 msgid "Select at least one entry."
 msgstr "Vælg mindst ét indlæg."
 
@@ -14011,8 +13991,8 @@ msgstr "Vælg favicon"
 msgid "Select Favicon"
 msgstr "Vælg favicon"
 
-#: packages/admin/src/components/ContentEditor.tsx:5524
-#: packages/admin/src/components/ContentEditor.tsx:5589
+#: packages/admin/src/components/ContentEditor.tsx:5499
+#: packages/admin/src/components/ContentEditor.tsx:5564
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 msgid "Select file"
 msgstr "Vælg fil"
@@ -14182,7 +14162,7 @@ msgstr ""
 msgid "Sending..."
 msgstr "Sender..."
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1369
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1287
 #: packages/admin/src/components/ContentTypeEditor.tsx:689
 #: packages/admin/src/components/Settings.tsx:68
 #: packages/admin/src/lib/editor-sections.ts:37
@@ -14273,7 +14253,7 @@ msgid "Setting up..."
 msgstr "Konfigurerer..."
 
 #: packages/admin/src/components/AdminCommandPalette.tsx:248
-#: packages/admin/src/components/ContentEditor.tsx:3421
+#: packages/admin/src/components/ContentEditor.tsx:3396
 #: packages/admin/src/components/ContentTypeEditor.tsx:485
 #: packages/admin/src/components/Header.tsx:125
 #: packages/admin/src/components/PluginManager.tsx:573
@@ -14343,8 +14323,8 @@ msgstr ""
 msgid "Show changes"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3101
-#: packages/admin/src/components/ContentEditor.tsx:3102
+#: packages/admin/src/components/ContentEditor.tsx:3076
+#: packages/admin/src/components/ContentEditor.tsx:3077
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:71
 msgid "Show comments"
 msgstr ""
@@ -14398,7 +14378,7 @@ msgstr "Viser {pageShowingRange} af {0}"
 msgid "Shown in the admin. Some themes also show it on the site."
 msgstr ""
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1304
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1222
 msgid "Shown to readers in this order."
 msgstr "Vises for læserne i denne rækkefølge."
 
@@ -14618,8 +14598,8 @@ msgstr "Sprunget over"
 #: packages/admin/src/components/BylineFieldEditor.tsx:360
 #: packages/admin/src/components/BylineFormDialog.tsx:425
 #: packages/admin/src/components/BylineFormDialog.tsx:428
-#: packages/admin/src/components/ContentEditor.tsx:2946
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1102
+#: packages/admin/src/components/ContentEditor.tsx:2922
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1020
 #: packages/admin/src/components/ContentTypeEditor.tsx:133
 #: packages/admin/src/components/ContentTypeEditor.tsx:507
 #: packages/admin/src/components/ContentTypeList.tsx:244
@@ -14873,8 +14853,8 @@ msgstr "Start med skabelonens eksempelindlæg og sider. Anbefales til nye webste
 msgid "Start writing with plain text"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:4290
-#: packages/admin/src/components/ContentEditor.tsx:4314
+#: packages/admin/src/components/ContentEditor.tsx:4265
+#: packages/admin/src/components/ContentEditor.tsx:4289
 #: packages/admin/src/components/PortableTextEditor.tsx:2304
 msgid "Start writing, or type '/' for commands"
 msgstr "Begynd at skrive, eller skriv '/' for kommandoer"
@@ -15544,16 +15524,16 @@ msgstr "Pluginets feltwidget kunne ikke vises."
 msgid "The plugin has not saved these changes. Review them before updating the editor."
 msgstr "Pluginet har ikke gemt disse ændringer. Gennemgå dem, før du opdaterer editoren."
 
-#: packages/admin/src/components/ContentEditor.tsx:2888
+#: packages/admin/src/components/ContentEditor.tsx:2864
 msgid "The plugin proposed a value this editor can't load."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:2893
+#: packages/admin/src/components/ContentEditor.tsx:2869
 msgid "The plugin result has formatting this editor can't show, so it wasn't applied."
 msgstr ""
 
 #: packages/admin/src/components/ContentEditor.tsx:2031
-#: packages/admin/src/components/ContentEditor.tsx:2882
+#: packages/admin/src/components/ContentEditor.tsx:2858
 msgid "The plugin result is stale because the editor changed while it was working."
 msgstr "Pluginets resultat er forældet, fordi editoren blev ændret, mens det arbejdede."
 
@@ -15808,7 +15788,7 @@ msgstr "Denne samling er defineret i kode. Nogle indstillinger kan ikke ændres 
 msgid "This content cannot be edited safely"
 msgstr "Dette indhold kan ikke redigeres sikkert"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:635
+#: packages/admin/src/components/ContentSettingsPanel.tsx:555
 msgid "This content will be visible on the site immediately."
 msgstr "Dette indhold bliver synligt på webstedet med det samme."
 
@@ -15832,7 +15812,7 @@ msgstr "Dette ligner ikke en gyldig migreringsnøgle. Generer en ny i pluginet, 
 msgid "This domain is already in the list. Enter a different one."
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3229
+#: packages/admin/src/components/ContentEditor.tsx:3204
 msgid "This entry changed somewhere else after you opened it."
 msgstr "Dette indlæg blev ændret et andet sted, efter du åbnede det."
 
@@ -15857,7 +15837,7 @@ msgstr "Dette indlæg har ingen URL, før det er udgivet. Indsæt i stedet en UR
 msgid "This entry is open somewhere else"
 msgstr "Dette indlæg er åbent et andet sted"
 
-#: packages/admin/src/components/ContentEditor.tsx:3216
+#: packages/admin/src/components/ContentEditor.tsx:3191
 msgid "This entry is read-only because its schema uses field types this version of EmDash does not support."
 msgstr "Dette indlæg er skrivebeskyttet, fordi dets skema bruger felttyper, som denne version af EmDash ikke understøtter."
 
@@ -15881,8 +15861,8 @@ msgstr ""
 msgid "This export is large"
 msgstr "Denne eksport er stor"
 
-#: packages/admin/src/components/ContentEditor.tsx:4083
-#: packages/admin/src/components/ContentEditor.tsx:4091
+#: packages/admin/src/components/ContentEditor.tsx:4058
+#: packages/admin/src/components/ContentEditor.tsx:4066
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:478
 msgid "This field cannot be edited by this version of EmDash."
 msgstr "Dette felt kan ikke redigeres af denne version af EmDash."
@@ -15908,7 +15888,7 @@ msgstr "Dette felt accepterer ikke {mimeType} filer."
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "Dette felt forventer en liste. Den gemte værdi forbliver uændret, indtil du erstatter den med en tom liste, hvilket sletter den. Kopier først det, du har brug for fra den."
 
-#: packages/admin/src/components/ContentEditor.tsx:5595
+#: packages/admin/src/components/ContentEditor.tsx:5570
 #: packages/admin/src/components/ImageFieldRenderer.tsx:977
 msgid "This field is required"
 msgstr "Dette felt er påkrævet"
@@ -16093,7 +16073,7 @@ msgstr "Dette fjerner byline profilen. Indholdets byline links fjernes, og henvi
 msgid "This removes the relationship, every link stored under it, and the reference fields that use it:"
 msgstr "Dette fjerner relationen, alle links, der er gemt under den, og de referencefelter, der bruger den:"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:632
+#: packages/admin/src/components/ContentSettingsPanel.tsx:552
 msgid "This removes the schedule and publishes immediately."
 msgstr "Dette fjerner planlægningen og udgiver med det samme."
 
@@ -16184,7 +16164,7 @@ msgstr "Denne opdatering eksponerer følgende ruter uden autentificering:"
 msgid "This version can't be shown."
 msgstr ""
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:182
+#: packages/admin/src/components/ContentSettingsPanel.tsx:181
 msgid "This version is not visible on the site"
 msgstr "Denne version er ikke synlig på webstedet"
 
@@ -16196,7 +16176,7 @@ msgstr ""
 msgid "This will delete the widget area and all its widgets. This action cannot be undone."
 msgstr "Dette sletter widgetområdet og alle dets widgets. Handlingen kan ikke fortrydes."
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1503
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1421
 msgid "This will move the item to trash. You can restore it later from the trash."
 msgstr "Dette flytter elementet til papirkurven. Du kan gendanne det senere fra papirkurven."
 
@@ -16218,7 +16198,7 @@ msgstr "Dette sletter denne kommentar permanent. Handlingen kan ikke fortrydes."
 msgid "This will remove the plugin and its bundle from your site."
 msgstr "Dette fjerner pluginet og dets bundle fra dit websted."
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:350
+#: packages/admin/src/components/ContentSettingsPanel.tsx:349
 msgid "This will revert to the published version. Your draft changes will be lost."
 msgstr "Dette vender tilbage til den udgivne version. Dine ændringer i kladden går tabt."
 
@@ -16592,8 +16572,8 @@ msgstr "TypeScript"
 msgid "Unable to reach marketplace"
 msgstr "Kan ikke få forbindelse til markedspladsen"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1523
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1540
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1441
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1458
 msgid "Unassigned"
 msgstr "Ikke tildelt"
 
@@ -16689,16 +16669,16 @@ msgstr ""
 msgid "Unnamed user"
 msgstr ""
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:614
-#: packages/admin/src/components/ContentSettingsPanel.tsx:615
+#: packages/admin/src/components/ContentSettingsPanel.tsx:534
+#: packages/admin/src/components/ContentSettingsPanel.tsx:535
 msgid "Unpublish"
 msgstr ""
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:607
+#: packages/admin/src/components/ContentSettingsPanel.tsx:527
 msgid "Unpublish {itemLabel}"
 msgstr "Fjern udgivelse af {itemLabel}"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:612
+#: packages/admin/src/components/ContentSettingsPanel.tsx:532
 msgid "Unpublish {itemLabel}?"
 msgstr ""
 
@@ -16724,8 +16704,8 @@ msgstr "Uløst tilknytning"
 msgid "visualEditing.unsaved"
 msgstr ""
 
-#: packages/admin/src/components/ContentEditor.tsx:3559
-#: packages/admin/src/components/ContentEditor.tsx:3568
+#: packages/admin/src/components/ContentEditor.tsx:3534
+#: packages/admin/src/components/ContentEditor.tsx:3543
 msgid "Unsaved changes"
 msgstr ""
 
@@ -16758,7 +16738,7 @@ msgstr "Indtil {0}"
 msgid "Untitled"
 msgstr "Uden titel"
 
-#: packages/admin/src/components/ContentEditor.tsx:5421
+#: packages/admin/src/components/ContentEditor.tsx:5396
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "Fil uden titel"
@@ -16831,7 +16811,7 @@ msgid "Update to v{0}"
 msgstr "Opdater til v{0}"
 
 #: packages/admin/src/components/ContentList.tsx:1085
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1217
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1135
 #: packages/admin/src/components/ContentTypeEditor.tsx:668
 #: packages/admin/src/components/RegistryPluginDetail.tsx:587
 msgid "Updated"
@@ -17001,7 +16981,7 @@ msgstr ""
 msgid "URL"
 msgstr "URL"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1247
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1165
 #: packages/admin/src/lib/editor-sections.ts:32
 msgid "URL & language"
 msgstr "URL og sprog"
@@ -17139,7 +17119,7 @@ msgstr "Bruges som fallback billede til Open Graph, når en side ikke har et. An
 msgid "Used as the identifier. Lowercase letters, numbers, and underscores only."
 msgstr "Bruges som identifikator. Kun små bogstaver, tal og understregninger."
 
-#: packages/admin/src/components/ContentEditor.tsx:4506
+#: packages/admin/src/components/ContentEditor.tsx:4481
 msgid "Used as the main visual for this post on listing pages and at the top of the post"
 msgstr "Bruges som hovedbillede for dette indlæg på oversigtssider og øverst i indlægget"
 
@@ -17375,24 +17355,24 @@ msgstr ""
 msgid "Visitors hitting these paths will see an error."
 msgstr "Besøgende, der rammer disse stier, ser en fejl."
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:237
+#: packages/admin/src/components/ContentSettingsPanel.tsx:236
 msgid "Visitors see the published version until the scheduled update"
 msgstr "Besøgende ser den udgivne version indtil den planlagte opdatering"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:201
-#: packages/admin/src/components/ContentSettingsPanel.tsx:263
+#: packages/admin/src/components/ContentSettingsPanel.tsx:200
+#: packages/admin/src/components/ContentSettingsPanel.tsx:262
 msgid "Visitors see this published version"
 msgstr "Besøgende ser denne udgivne version"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:211
+#: packages/admin/src/components/ContentSettingsPanel.tsx:210
 msgid "Visitors still see the published version"
 msgstr "Besøgende ser stadig den udgivne version"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:634
+#: packages/admin/src/components/ContentSettingsPanel.tsx:554
 msgid "Visitors will see these changes immediately."
 msgstr "Besøgende ser disse ændringer med det samme."
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:613
+#: packages/admin/src/components/ContentSettingsPanel.tsx:533
 msgid "Visitors won't see it until you publish it again. It stays as a draft."
 msgstr ""
 
@@ -17518,7 +17498,7 @@ msgstr "Hvad der bliver importeret"
 msgid "What will happen when you import"
 msgstr "Det sker, når du importerer"
 
-#: packages/admin/src/components/ContentEditor.tsx:3230
+#: packages/admin/src/components/ContentEditor.tsx:3205
 msgid "What you typed is still here. Saving replaces the newer version."
 msgstr "Det, du har skrevet, er her stadig. Når du gemmer, erstattes den nyere version."
 
@@ -17559,7 +17539,7 @@ msgstr ""
 msgid "Whole number"
 msgstr "Heltal"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1305
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1223
 msgid "Why are bylines shown in this order?"
 msgstr "Hvorfor vises bylines i denne rækkefølge?"
 
@@ -17567,7 +17547,7 @@ msgstr "Hvorfor vises bylines i denne rækkefølge?"
 msgid "Why can't this be changed?"
 msgstr "Hvorfor kan dette ikke ændres?"
 
-#: packages/admin/src/components/ContentSettingsPanel.tsx:1265
+#: packages/admin/src/components/ContentSettingsPanel.tsx:1183
 msgid "Why English is used"
 msgstr "Hvorfor engelsk bruges"
 
@@ -17913,7 +17893,7 @@ msgstr "Din konto er oprettet."
 msgid "Your browser doesn't support passkeys. Please use a modern browser like Chrome, Safari, Firefox, or Edge."
 msgstr "Din browser understøtter ikke passkeys. Brug en moderne browser som Chrome, Safari, Firefox eller Edge."
 
-#: packages/admin/src/components/ContentEditor.tsx:3204
+#: packages/admin/src/components/ContentEditor.tsx:3179
 msgid "Your change to {refusedFieldLabel} wasn’t saved"
 msgstr ""
 

@@ -1,5 +1,5 @@
 ---
-"@emdash-cms/admin": patch
+"@emdash-cms/admin": minor
 ---
 
-Adds a split Preview button in the entry editor: a caret beside **Preview** opens a menu that copies a longer-lived draft preview link (24-hour or 7-day) to the clipboard, for sharing drafts with reviewers who don't need the one-hour default. Minting reuses the preview-url endpoint's existing `expiresIn` support — no server route changes. Collections without draft previews, and every other Preview entry point, are unchanged.
+Adds 24-hour and 7-day draft preview links to the entry editor. A caret beside the **Preview** button opens a menu that copies a longer-lived preview link to the clipboard, so editors can share drafts with reviewers who would otherwise hit the one-hour default expiry.

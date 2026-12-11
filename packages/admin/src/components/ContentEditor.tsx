@@ -2694,10 +2694,10 @@ export function ContentEditor({
 		}
 	};
 
-	// Mints a longer-lived draft preview link for the caller to copy, e.g. to share a draft
-	// with a reviewer. Unlike opening the preview, an explicitly expired link has no published-URL
-	// fallback: without a token there is nothing shareable.
-	const handleCopyPreviewLink = async (expiresIn: "24h" | "7d") => {
+	// Returns the absolute URL, or rejects. There is deliberately no published-URL fallback here:
+	// without a token the URL is not a draft preview, and PreviewButton resolves its clipboard
+	// write inside the click gesture, so saving and minting must happen in that promise.
+	const handleCopyPreviewLink = async (expiresIn: "24h" | "7d"): Promise<string> => {
 		if (!item?.id) throw new Error("NO_PREVIEW_URL");
 		const entry = item;
 		flushPendingAutosave();
@@ -2716,6 +2716,7 @@ export function ContentEditor({
 		}
 		const result = await getPreviewUrl(collection, entry.id, { expiresIn }).catch(() => null);
 		if (!result?.url) throw new Error("NO_PREVIEW_URL");
+		return new URL(result.url, window.location.origin).toString();
 	};
 
 	const [refusedRoomChange, setRefusedRoomChange] = React.useState<{

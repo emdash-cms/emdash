@@ -387,7 +387,7 @@ export interface EditorActionsProps {
 	supportsPreview?: boolean;
 	isLoadingPreview?: boolean;
 	onPreview?: () => void;
-	onCopyPreviewLink?: (expiresIn: "24h" | "7d") => Promise<void>;
+	onCopyPreviewLink?: (expiresIn: "24h" | "7d") => Promise<string>;
 	onPublish?: () => void;
 	onUnpublish?: () => void;
 	/** Lets the publish confirmation name who edited the entry. Only for collections with revisions. */
@@ -402,16 +402,17 @@ export interface PreviewButtonProps {
 	 * When set, the button becomes a split button: the main click still opens the preview
 	 * (the site's default, short-lived link) and the caret opens a menu that copies a
 	 * longer-lived preview link to the clipboard, e.g. to share a draft with a reviewer.
-	 * The handler must save pending edits first; it rejects when the link can't be minted.
+	 * The handler must save pending edits first, return the absolute link URL, and reject
+	 * when the link can't be minted. PreviewButton starts the clipboard write synchronously
+	 * inside the item's click because some browsers expire clipboard access when the write
+	 * is reached through a promise chain.
 	 */
-	onCopyPreviewLink?: (expiresIn: "24h" | "7d") => Promise<void>;
+	onCopyPreviewLink?: (expiresIn: "24h" | "7d") => Promise<string>;
 	size?: "sm";
 	variant?: "outline" | "ghost";
 	/** Shows only the icon on small screens, for the editor bar. */
 	compact?: boolean;
 }
-
-const PREVIEW_LINK_DURATIONS = ["24h", "7d"] as const;
 
 export function PreviewButton({
 	hasPendingChanges,
@@ -425,8 +426,9 @@ export function PreviewButton({
 	const { t } = useLingui();
 	const { blocked } = useRoomOperations();
 	const disabled = isLoadingPreview || blocked;
-	/** The duration last copied, until the menu is closed or the timeout clears it. */
-	const [copied, setCopied] = React.useState<"24h" | "7d" | null>(null);
+	const [copyState, setCopyState] = React.useState<
+		{ expiresIn: "24h" | "7d"; copied: boolean } | null
+	>(null);
 	const copyTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 	React.useEffect(() => {
 		return () => {
@@ -434,15 +436,30 @@ export function PreviewButton({
 		};
 	}, []);
 
-	const copyLink = async (expiresIn: "24h" | "7d") => {
-		try {
-			await onCopyPreviewLink?.(expiresIn);
-			setCopied(expiresIn);
-		} catch {
-			// No copied state; the entry stays unsaved rather than linking a stale draft.
-		} finally {
-			copyTimeoutRef.current = setTimeout(setCopied, 2000, null);
-		}
+	const copyLink = (expiresIn: "24h" | "7d") => {
+		if (copyTimeoutRef.current) clearTimeout(copyTimeoutRef.current);
+		const minted = onCopyPreviewLink?.(expiresIn) ?? Promise.reject(new Error("no handler"));
+		const write =
+			typeof ClipboardItem === "function" && navigator.clipboard?.write
+				? navigator.clipboard
+						.write([
+							new ClipboardItem({
+								"text/plain": minted.then(
+									(url) => new Blob([url], { type: "text/plain" }),
+								),
+							}),
+						])
+						// ClipboardItem with a pending value is unsupported in some browsers.
+						.catch(() => minted.then((url) => navigator.clipboard.writeText(url)))
+				: minted.then((url) => navigator.clipboard.writeText(url));
+		void write
+			.then(
+				() => setCopyState({ expiresIn, copied: true }),
+				() => setCopyState({ expiresIn, copied: false }),
+			)
+			.then(() => {
+				copyTimeoutRef.current = setTimeout(() => setCopyState(null), 2000);
+			});
 	};
 
 	const mainButton = (
@@ -487,20 +504,31 @@ export function PreviewButton({
 					}
 				/>
 				<DropdownMenu.Content align="end" className="min-w-44">
-					{PREVIEW_LINK_DURATIONS.map((expiresIn) => (
+					{(
+						[
+							{
+								expiresIn: "24h" as const,
+								copy: t`Copy 24-hour link`,
+								copied: t`Copied 24-hour link`,
+							},
+							{
+								expiresIn: "7d" as const,
+								copy: t`Copy 7-day link`,
+								copied: t`Copied 7-day link`,
+							},
+						] as const
+					).map(({ expiresIn, copy, copied }) => (
 						<DropdownMenu.Item
 							key={expiresIn}
 							// Keep the menu open so the copied state stays visible.
 							closeOnClick={false}
-							onClick={() => void copyLink(expiresIn)}
+							onClick={() => copyLink(expiresIn)}
 						>
-							{expiresIn === "24h"
-								? copied === expiresIn
-									? t`Copied 24-hour link`
-									: t`Copy 24-hour link`
-								: copied === expiresIn
-									? t`Copied 7-day link`
-									: t`Copy 7-day link`}
+							{copyState?.expiresIn === expiresIn
+								? copyState.copied
+									? copied
+									: t`Copying failed`
+								: copy}
 						</DropdownMenu.Item>
 					))}
 				</DropdownMenu.Content>
