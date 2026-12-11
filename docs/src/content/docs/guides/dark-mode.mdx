@@ -142,6 +142,16 @@ When the dark image comes from somewhere else, such as a second image field, pas
 <Image image={post.data.hero} darkVariant={post.data.hero_dark} />
 ```
 
+### Plugin block images
+
+A `media_picker` in a plugin's Portable Text block can offer the same slot. Set `darkActionId` (or `dark_action_id` on a raw element) to the key where the variant's URL should be stored, then pass both values to `Image`:
+
+```astro
+<Image image={node.logo} darkVariant={node.logo_dark} />
+```
+
+See [Block Kit](/plugins/creating-plugins/block-kit/) for the element option.
+
 ### Loading behaviour
 
 Both images are lazy by default. Browsers do not fetch a lazy image that is hidden with `display: none`, so a visitor downloads only the variant for their scheme, and the other one loads when the scheme changes.

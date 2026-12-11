@@ -1387,6 +1387,11 @@ function PluginBlockModal({
 		setFormValues((prev) => ({ ...prev, [actionId]: value }));
 	};
 
+	const handleFieldChangeMany = (patch: Record<string, unknown>) => {
+		setTouched(true);
+		setFormValues((prev) => ({ ...prev, ...patch }));
+	};
+
 	const isEditing = !!initialValues;
 	const hasFields = block?.fields && block.fields.length > 0;
 
@@ -1417,7 +1422,13 @@ function PluginBlockModal({
 												field={field}
 												pluginId={block.pluginId}
 												value={formValues[field.action_id]}
+												darkValue={
+													field.type === "media_picker" && field.dark_action_id
+														? formValues[field.dark_action_id]
+														: undefined
+												}
 												onChange={handleFieldChange}
+												onChangeMany={handleFieldChangeMany}
 												errorId={errorId}
 											/>
 											{fieldError && (
@@ -1475,13 +1486,18 @@ function BlockKitField({
 	field,
 	pluginId,
 	value,
+	darkValue,
 	onChange,
+	onChangeMany,
 	errorId,
 }: {
 	field: Element;
 	pluginId?: string;
 	value: unknown;
+	/** Value stored under `dark_action_id` for a `media_picker`. */
+	darkValue?: unknown;
 	onChange: (actionId: string, value: unknown) => void;
+	onChangeMany?: (patch: Record<string, unknown>) => void;
 	/** The element describing this field's error, when it has one. */
 	errorId?: string;
 }) {
@@ -1581,6 +1597,9 @@ function BlockKitField({
 					labelSize="sm"
 					value={value}
 					onChange={onChange}
+					darkActionId={field.dark_action_id}
+					darkValue={darkValue}
+					onChangeMany={onChangeMany}
 				/>
 			);
 		}
@@ -1604,7 +1623,7 @@ function stripKeys(items: RepeaterItem[]): Record<string, unknown>[] {
 	return items.map(({ _key, ...rest }) => rest);
 }
 
-function BlockKitRepeater({
+export function BlockKitRepeater({
 	field,
 	pluginId,
 	value,
@@ -1708,6 +1727,10 @@ function BlockKitRepeater({
 		emit(items.map((it) => (it._key === key ? { ...it, [subActionId]: subValue } : it)));
 	};
 
+	const handleItemChangeMany = (key: string, patch: Record<string, unknown>) => {
+		emit(items.map((it) => (it._key === key ? { ...it, ...patch } : it)));
+	};
+
 	const handleDragEnd = (event: DragEndEvent) => {
 		const { active, over } = event;
 		if (!over || active.id === over.id) return;
@@ -1776,6 +1799,7 @@ function BlockKitRepeater({
 									onToggleCollapse={() => toggleExpanded(item._key)}
 									onRemove={canRemove ? () => handleRemove(item._key) : undefined}
 									onChange={(subActionId, v) => handleItemChange(item._key, subActionId, v)}
+									onChangeMany={(patch) => handleItemChangeMany(item._key, patch)}
 								/>
 							))}
 						</div>
@@ -1795,6 +1819,7 @@ function BlockKitRepeaterItem({
 	onToggleCollapse,
 	onRemove,
 	onChange,
+	onChangeMany,
 }: {
 	item: RepeaterItem;
 	index: number;
@@ -1804,6 +1829,7 @@ function BlockKitRepeaterItem({
 	onToggleCollapse: () => void;
 	onRemove?: () => void;
 	onChange: (subActionId: string, value: unknown) => void;
+	onChangeMany: (patch: Record<string, unknown>) => void;
 }) {
 	const { t } = useLingui();
 	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -1875,7 +1901,13 @@ function BlockKitRepeaterItem({
 							field={sf}
 							pluginId={pluginId}
 							value={item[sf.action_id]}
+							darkValue={
+								sf.type === "media_picker" && sf.dark_action_id
+									? item[sf.dark_action_id]
+									: undefined
+							}
 							onChange={(actionId, v) => onChange(actionId, v)}
+							onChangeMany={onChangeMany}
 						/>
 					))}
 				</div>
