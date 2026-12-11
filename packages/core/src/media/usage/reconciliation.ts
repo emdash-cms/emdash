@@ -882,9 +882,6 @@ export class MediaUsageReconciliationRepository {
 				state: "leased",
 				lease_token: leaseToken,
 				lease_expires_at: timestampOffset(this.db, input.leaseDurationSeconds),
-				// Taking over an expired lease counts as an attempt: the processor that held it never
-				// finished. Checkpoints reset the count, so only crashes in a row add up.
-				attempt_count: sql<number>`CASE WHEN state = 'leased' THEN attempt_count + 1 ELSE attempt_count END`,
 				updated_at: timestampOffset(this.db, 0),
 			})
 			.where("reconciliation.collection_id", "=", input.collectionId)

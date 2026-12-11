@@ -11,6 +11,31 @@ export interface MediaUsageStepFailure {
 	occurredAt: string;
 	/** Logged with the error, so the server logs can be searched for it. */
 	errorId: string;
+	/** Error class and driver code (such as `SqliteError SQLITE_BUSY` or `D1_ERROR`), never the message. */
+	cause: string | null;
+}
+
+const CAUSE_TOKEN = /^[A-Za-z0-9_.-]{1,64}$/;
+const MESSAGE_CODE_PREFIX = /^([A-Z][A-Z0-9_]{2,40}):/;
+
+/**
+ * Identify what kind of error a step hit without storing its message, which can contain content
+ * or SQL. Looks one level into `error.cause` when the error itself names nothing.
+ */
+export function mediaUsageErrorCause(error: unknown, depth = 0): string | null {
+	if (!(error instanceof Error)) return null;
+	const parts: string[] = [];
+	const add = (value: unknown) => {
+		const token = typeof value === "number" ? String(value) : value;
+		if (typeof token === "string" && CAUSE_TOKEN.test(token) && !parts.includes(token)) {
+			parts.push(token);
+		}
+	};
+	if (error.name.toLowerCase() !== "error") add(error.name);
+	if ("code" in error) add(error.code);
+	add(MESSAGE_CODE_PREFIX.exec(error.message)?.[1]);
+	if (parts.length > 0) return parts.join(" ");
+	return depth === 0 ? mediaUsageErrorCause(error.cause, 1) : null;
 }
 
 /**
@@ -20,6 +45,7 @@ export interface MediaUsageStepFailure {
 export async function recordMediaUsageStepFailure(
 	db: Kysely<Database>,
 	code: string,
+	error: unknown,
 ): Promise<string> {
 	const errorId = ulid();
 	try {
@@ -27,9 +53,10 @@ export async function recordMediaUsageStepFailure(
 			code,
 			occurredAt: new Date().toISOString(),
 			errorId,
+			cause: mediaUsageErrorCause(error),
 		});
-	} catch (error) {
-		console.error(`[media-usage] Failed to record step failure ${errorId}:`, error);
+	} catch (recordError) {
+		console.error(`[media-usage] Failed to record step failure ${errorId}:`, recordError);
 	}
 	return errorId;
 }
@@ -48,11 +75,11 @@ export async function readMediaUsageStepFailure(
 ): Promise<MediaUsageStepFailure | null> {
 	const stored = await new OptionsRepository(db).get(MEDIA_USAGE_STEP_FAILURE_OPTION);
 	if (typeof stored !== "object" || stored === null) return null;
-	const { code, occurredAt, errorId } = stored as Partial<
+	const { code, occurredAt, errorId, cause } = stored as Partial<
 		Record<keyof MediaUsageStepFailure, unknown>
 	>;
 	if (typeof code !== "string" || typeof occurredAt !== "string" || typeof errorId !== "string") {
 		return null;
 	}
-	return { code, occurredAt, errorId };
+	return { code, occurredAt, errorId, cause: typeof cause === "string" ? cause : null };
 }

@@ -15,7 +15,7 @@ export const MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION = 1;
 export class MediaUsageActivationVersionMismatchError extends Error {}
 
 export interface MediaUsageActivationStatus {
-	state: "expanded" | "activating" | "active" | "deactivating";
+	state: "expanded" | "activating" | "active";
 	collectionCursor: string | null;
 	attemptCount: number;
 	drainConfirmedAt: string | null;
@@ -29,8 +29,6 @@ export interface MediaUsageActivationStatus {
 export const MEDIA_USAGE_ACTIVATION_LIMITS = Object.freeze({
 	collectionsPerCall: 1,
 	leaseDurationSeconds: 5 * 60,
-	/** How long setup waits after pausing saves, so saves already under way can finish. */
-	drainGraceSeconds: 30,
 });
 
 export type MediaUsageActivationResult =
@@ -79,8 +77,7 @@ export async function getMediaUsageActivationStatus(
 	if (
 		activation.state !== "expanded" &&
 		activation.state !== "activating" &&
-		activation.state !== "active" &&
-		activation.state !== "deactivating"
+		activation.state !== "active"
 	) {
 		throw new Error("Invalid media usage activation state");
 	}
@@ -295,50 +292,6 @@ export async function activateMediaUsageCapture(
 	return advanceMediaUsageActivation(db, "confirmed");
 }
 
-/**
- * Turn tracking on without asking anyone to stop writing first. Saves pause right away, and setup
- * continues once `drainGraceSeconds` have passed, long enough for saves already under way to
- * finish. A setup that stopped on an error resumes immediately, since saves were already paused.
- */
-export async function beginMediaUsageActivation(
-	db: Kysely<Database>,
-): Promise<MediaUsageActivationResult> {
-	const now = timestampOffset(db, 0);
-	const started = await db
-		.updateTable("_emdash_media_usage_activation")
-		.set({
-			state: "activating",
-			drain_confirmed_at: timestampOffset(db, MEDIA_USAGE_ACTIVATION_LIMITS.drainGraceSeconds),
-			collection_cursor: null,
-			lease_token: null,
-			lease_expires_at: null,
-			last_error_code: null,
-			updated_at: now,
-		})
-		.where("task_key", "=", ACTIVATION_KEY)
-		.where("runtime_generation", "=", MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION)
-		.where("state", "=", "expanded")
-		.executeTakeFirst();
-	if (Number(started.numUpdatedRows ?? 0) === 1) {
-		return { outcome: "activating", processedCollections: 0, collectionCursor: null };
-	}
-
-	const current = await findActivation(db);
-	assertRuntimeGeneration(current);
-	if (current.state === "active") return { outcome: "active", processedCollections: 0 };
-	if (current.state === "activating" && current.last_error_code !== null) {
-		return advanceMediaUsageActivation(db, "confirmed");
-	}
-	if (current.state === "activating") {
-		return {
-			outcome: "activating",
-			processedCollections: 0,
-			collectionCursor: current.collection_cursor,
-		};
-	}
-	throw new Error("Media usage tracking is being turned off");
-}
-
 export async function continueMediaUsageActivation(
 	db: Kysely<Database>,
 ): Promise<MediaUsageActivationContinuationResult> {
@@ -512,7 +465,6 @@ async function claimActivation(
 		claim = claim
 			.where("state", "=", "activating")
 			.where("drain_confirmed_at", "is not", null)
-			.where(timestampIsDue(db, "drain_confirmed_at"))
 			.where("last_error_code", "is", null)
 			.where((eb) =>
 				eb.or([
@@ -538,9 +490,6 @@ async function activationClaimLoss(
 		if (current.state === "activating" && current.last_error_code !== null) {
 			return { outcome: "failed" };
 		}
-		if (current.state === "activating" && !(await drainHasPassed(db))) {
-			return { outcome: "lease_active", leaseExpiresAt: current.drain_confirmed_at };
-		}
 	}
 	if (
 		current.state === "activating" &&
@@ -554,17 +503,6 @@ async function activationClaimLoss(
 		return { outcome: "conflict", processedCollections: 0 };
 	}
 	throw new Error("Media usage activation state is not claimable");
-}
-
-async function drainHasPassed(db: Kysely<Database>): Promise<boolean> {
-	const row = await db
-		.selectFrom("_emdash_media_usage_activation")
-		.select("task_key")
-		.where("task_key", "=", ACTIVATION_KEY)
-		.where("drain_confirmed_at", "is not", null)
-		.where(timestampIsDue(db, "drain_confirmed_at"))
-		.executeTakeFirst();
-	return row !== undefined;
 }
 
 async function activationLeaseIsLive(db: Kysely<Database>, leaseToken: string): Promise<boolean> {

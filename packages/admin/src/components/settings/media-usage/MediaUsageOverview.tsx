@@ -1,17 +1,11 @@
 import { Button, Loader, Switch } from "@cloudflare/kumo";
 import { useLingui } from "@lingui/react/macro";
-import { Check, ExclamationMark, Power } from "@phosphor-icons/react";
+import { Bug, Check, ExclamationMark, Power } from "@phosphor-icons/react";
 import * as React from "react";
 
 import { cn, formatRelativeTime } from "../../../lib/utils.js";
 
-export type MediaUsageOverallState =
-	| "off"
-	| "setting_up"
-	| "indexing"
-	| "ready"
-	| "attention"
-	| "turning_off";
+export type MediaUsageOverallState = "off" | "setting_up" | "indexing" | "ready" | "attention";
 
 const RING_STROKE: Record<MediaUsageOverallState, string> = {
 	off: "stroke-kumo-line",
@@ -19,7 +13,6 @@ const RING_STROKE: Record<MediaUsageOverallState, string> = {
 	indexing: "stroke-kumo-brand",
 	ready: "stroke-kumo-success",
 	attention: "stroke-kumo-danger",
-	turning_off: "stroke-kumo-line",
 };
 
 const RING_SIZE = 56;
@@ -93,7 +86,10 @@ export interface MediaUsageOverviewProps {
 	trackingDisabled: boolean;
 	onTrackingChange: (checked: boolean) => void;
 	onRetry?: () => void;
+	retrying?: boolean;
 	onShowDetails?: () => void;
+	/** Copies a snapshot of every status the page knows, for a bug report or support. */
+	onCopyDebugReport: () => void;
 	headingRef?: React.Ref<HTMLHeadingElement>;
 }
 
@@ -110,7 +106,9 @@ export function MediaUsageOverview({
 	trackingDisabled,
 	onTrackingChange,
 	onRetry,
+	retrying = false,
 	onShowDetails,
+	onCopyDebugReport,
 	headingRef,
 }: MediaUsageOverviewProps) {
 	const { t, i18n } = useLingui();
@@ -127,18 +125,15 @@ export function MediaUsageOverview({
 		indexing: t`Indexing`,
 		ready: t`Up to date`,
 		attention: t`Needs attention`,
-		turning_off: t`Turning off`,
 	}[state];
 	const subtitle =
 		state === "off"
 			? t`Turn on to see where each file is used.`
 			: state === "setting_up"
-				? t`Saves pause for a moment.`
-				: state === "turning_off"
-					? t`Removing usage records. Editing isn’t affected.`
-					: state === "attention"
-						? attentionDetail
-						: null;
+				? t`Keep editing paused until setup is complete.`
+				: state === "attention"
+					? attentionDetail
+					: null;
 
 	return (
 		<section
@@ -146,13 +141,8 @@ export function MediaUsageOverview({
 			className="overflow-hidden rounded-xl border border-kumo-line bg-kumo-base"
 		>
 			<div className="flex flex-wrap items-center gap-x-4 gap-y-3 p-5">
-				<ProgressRing
-					value={state === "off" || state === "turning_off" ? 0 : fraction}
-					state={state}
-				>
-					{state === "turning_off" ? (
-						<Loader size="sm" />
-					) : state === "off" ? (
+				<ProgressRing value={state === "off" ? 0 : fraction} state={state}>
+					{state === "off" ? (
 						<Power className="size-5 text-kumo-subtle" weight="bold" aria-hidden="true" />
 					) : state === "setting_up" ? (
 						<Loader size="sm" />
@@ -188,17 +178,25 @@ export function MediaUsageOverview({
 						</Button>
 					) : null}
 					{state === "attention" && onRetry ? (
-						<Button variant="secondary" size="sm" onClick={onRetry}>
+						<Button variant="secondary" size="sm" loading={retrying} onClick={onRetry}>
 							{t`Retry`}
 						</Button>
 					) : null}
+					<Button
+						variant="ghost"
+						size="sm"
+						icon={<Bug className="size-4" aria-hidden="true" />}
+						onClick={onCopyDebugReport}
+					>
+						{t`Copy debug report`}
+					</Button>
 					<div className="ms-2">
 						<Switch
 							label={t`Tracking`}
 							controlFirst={false}
 							checked={tracking}
 							disabled={trackingDisabled}
-							transitioning={state === "setting_up" || state === "turning_off"}
+							transitioning={state === "setting_up"}
 							onCheckedChange={onTrackingChange}
 						/>
 					</div>

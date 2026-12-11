@@ -1582,7 +1582,7 @@ describe("EmDashClient", () => {
 			expect(capturedBody).toEqual({ writersDrained: true });
 		});
 
-		it("reads status and sends collection actions and turn-off to their routes", async () => {
+		it("reads status and sends collection actions to their routes", async () => {
 			const requests: string[] = [];
 			const client = new EmDashClient({
 				baseUrl: "http://localhost:4321",
@@ -1601,13 +1601,11 @@ describe("EmDashClient", () => {
 			await client.mediaGetUsageStatus();
 			await client.mediaReindexUsageCollection("blog_posts");
 			await client.mediaRetryUsageCollection("blog_posts");
-			await client.mediaTurnOffUsageTracking();
 
 			expect(requests).toEqual([
 				"GET /_emdash/api/admin/media-usage/status",
 				"POST /_emdash/api/admin/media-usage/collections/blog_posts/reindex",
 				"POST /_emdash/api/admin/media-usage/collections/blog_posts/retry",
-				"POST /_emdash/api/admin/media-usage/deactivation",
 			]);
 		});
 

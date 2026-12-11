@@ -48,7 +48,6 @@ export async function processDueMediaUsageCollectionDeletions(
 			collectionId: candidate.collectionId,
 			phase: candidate.phase,
 			leaseDurationSeconds: MEDIA_USAGE_COLLECTION_DELETION_LIMITS.leaseDurationSeconds,
-			maxAttempts: MEDIA_USAGE_COLLECTION_DELETION_LIMITS.maxAttempts,
 		});
 		if (claim?.leaseToken) break;
 	}
@@ -77,7 +76,6 @@ export async function processMediaUsageCollectionDeletion(
 		collectionId: deletion.collectionId,
 		phase: deletion.phase,
 		leaseDurationSeconds: MEDIA_USAGE_COLLECTION_DELETION_LIMITS.leaseDurationSeconds,
-		maxAttempts: MEDIA_USAGE_COLLECTION_DELETION_LIMITS.maxAttempts,
 	});
 	if (!claim) return "idle";
 	return runClaimedDeletion(db, repository, claim);

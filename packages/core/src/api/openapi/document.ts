@@ -1502,25 +1502,6 @@ function buildMediaPaths(maxUploadSize: number) {
 				},
 			},
 		},
-		"/_emdash/api/admin/media-usage/deactivation": {
-			post: {
-				operationId: "deactivateMediaUsage",
-				summary: "Turn media usage tracking off",
-				description:
-					"Starts turning tracking off. Content keeps saving: capture triggers are removed before collections stop capturing, then usage records are deleted by later maintenance steps. Requires `schema:manage`; bearer tokens also require the `admin` scope.",
-				tags: ["Media"],
-				responses: {
-					"200": {
-						description: "Activation status after turning off started",
-						content: {
-							[JSON_CONTENT]: { schema: successEnvelope(mediaUsageActivationStatusSchema) },
-						},
-					},
-					...authErrors,
-					...standardErrors(409, 500),
-				},
-			},
-		},
 		"/_emdash/api/admin/media-usage/status": {
 			get: {
 				operationId: "getMediaUsageStatus",

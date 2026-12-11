@@ -208,7 +208,7 @@ export const mediaUsageWorkRetryConflictSchema = z.object({
 });
 
 export const mediaUsageActivationStateSchema = z
-	.enum(["expanded", "activating", "active", "deactivating"])
+	.enum(["expanded", "activating", "active"])
 	.meta({ id: "MediaUsageActivationState" });
 
 export const mediaUsageActivationStatusSchema = z
@@ -227,10 +227,7 @@ export const mediaUsageActivationStatusSchema = z
 
 export const mediaUsageActivationAdvanceBody = z
 	.object({
-		writersDrained: z.literal(true).optional().meta({
-			description:
-				"Confirms writes have already stopped, so setup starts at once. Without it, setup pauses saves and waits for saves under way to finish.",
-		}),
+		writersDrained: z.literal(true),
 	})
 	.strict()
 	.meta({ id: "MediaUsageActivationAdvanceBody" });
@@ -284,7 +281,14 @@ export const mediaUsageStatusResponseSchema = z
 		collections: z.array(mediaUsageCollectionStatusSchema),
 		deletedCollections: z.array(mediaUsageDeletedCollectionStatusSchema),
 		lastFailure: z
-			.object({ code: z.string(), occurredAt: z.string(), errorId: z.string() })
+			.object({
+				code: z.string(),
+				occurredAt: z.string(),
+				errorId: z.string(),
+				cause: z.string().nullable().meta({
+					description: "Error class and driver code, such as `D1_ERROR`. Never the error message.",
+				}),
+			})
 			.nullable()
 			.meta({ description: "The last maintenance step that failed, until a later step succeeds" }),
 	})

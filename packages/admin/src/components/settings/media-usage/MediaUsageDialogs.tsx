@@ -1,15 +1,9 @@
-import { Button, ClipboardText } from "@cloudflare/kumo";
+import { Button, Checkbox, ClipboardText } from "@cloudflare/kumo";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import {
-	ArrowCounterClockwise,
-	Copy,
-	MagnifyingGlass,
-	PauseCircle,
-	Trash,
-	type Icon,
-} from "@phosphor-icons/react";
+import { Copy } from "@phosphor-icons/react";
+import * as React from "react";
 
 import type { MediaUsageCollectionError } from "../../../lib/api/media-usage-activation.js";
 import { formatDate, formatRelativeTime } from "../../../lib/utils.js";
@@ -17,7 +11,6 @@ import { ConfirmDialog } from "../../ConfirmDialog.js";
 
 const ERROR_MESSAGES: Record<string, MessageDescriptor> = {
 	MEDIA_USAGE_RESOURCE_LIMIT: msg`Ran into a server limit`,
-	MEDIA_USAGE_LEASE_EXPIRED: msg`Kept stopping before it could finish`,
 	MEDIA_USAGE_SNAPSHOT_FAILED: msg`An entry’s draft couldn’t be read`,
 	MEDIA_USAGE_GENERATION_CONFLICT: msg`An entry changed while it was being indexed`,
 	MEDIA_USAGE_RECONCILIATION_ENTRY_FAILED: msg`An entry couldn’t be checked`,
@@ -27,7 +20,6 @@ const ERROR_MESSAGES: Record<string, MessageDescriptor> = {
 	MEDIA_USAGE_PROGRESS_ADVANCE_ERROR: msg`The server couldn’t continue`,
 	MEDIA_USAGE_ACTIVATION_ADVANCE_ERROR: msg`The server couldn’t continue`,
 	MEDIA_USAGE_ACTIVATION_FAILED: msg`Setup couldn’t finish`,
-	MEDIA_USAGE_SCHEDULED_STEP_FAILED: msg`The scheduled run couldn’t continue`,
 };
 const FALLBACK_ERROR_MESSAGE = msg`Indexing stopped`;
 
@@ -35,88 +27,68 @@ export function mediaUsageErrorMessage(code: string): MessageDescriptor {
 	return Object.hasOwn(ERROR_MESSAGES, code) ? ERROR_MESSAGES[code]! : FALLBACK_ERROR_MESSAGE;
 }
 
-function FactList({ facts }: { facts: readonly { icon: Icon; label: string }[] }) {
-	return (
-		<ul className="grid gap-2">
-			{facts.map(({ icon: FactIcon, label }) => (
-				<li key={label} className="flex items-center gap-3 text-sm leading-5">
-					<span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-kumo-tint text-kumo-subtle">
-						<FactIcon className="size-4" aria-hidden="true" />
-					</span>
-					{label}
-				</li>
-			))}
-		</ul>
-	);
-}
-
-export type TrackingDialogMode = "on" | "retry" | "off";
+export type TrackingDialogMode = "on" | "retry";
 
 export function TrackingDialog({
 	mode,
 	open,
 	pending,
-	error,
 	onClose,
 	onConfirm,
 }: {
 	mode: TrackingDialogMode;
 	open: boolean;
 	pending: boolean;
-	error: unknown;
 	onClose: () => void;
 	onConfirm: () => void;
 }) {
 	const { t } = useLingui();
-	if (mode === "off") {
-		return (
-			<ConfirmDialog
-				open={open}
-				onClose={onClose}
-				role="alertdialog"
-				title={t`Turn off media usage tracking?`}
-				description={t`Used in lists will be incomplete.`}
-				confirmLabel={t`Turn off`}
-				pendingLabel={t`Turning off…`}
-				variant="destructive"
-				isPending={pending}
-				error={error}
-				onConfirm={onConfirm}
-			>
-				<FactList
-					facts={[
-						{ icon: Trash, label: t`Deletes the usage records` },
-						{ icon: ArrowCounterClockwise, label: t`You can turn it back on any time` },
-					]}
-				/>
-			</ConfirmDialog>
-		);
-	}
+	const retry = mode === "retry";
+	const [drainAcknowledged, setDrainAcknowledged] = React.useState(false);
+	React.useEffect(() => {
+		if (!open) setDrainAcknowledged(false);
+	}, [open]);
+	const confirm = () => {
+		if (!drainAcknowledged || pending) return;
+		onConfirm();
+	};
 	return (
 		<ConfirmDialog
 			open={open}
 			onClose={onClose}
-			title={mode === "retry" ? t`Retry setup?` : t`Turn on media usage tracking?`}
+			title={retry ? t`Retry setup?` : t`Turn on media usage tracking?`}
 			description={
-				mode === "retry"
-					? t`Setup continues where it stopped.`
-					: t`See where every file is used before you change or delete it.`
+				retry
+					? t`EmDash will continue setup and resume scanning existing content.`
+					: t`EmDash will scan existing content to show where media is used.`
 			}
-			confirmLabel={mode === "retry" ? t`Retry setup` : t`Turn on`}
-			pendingLabel={mode === "retry" ? t`Retrying…` : t`Turning on…`}
+			confirmLabel={retry ? t`Retry setup` : t`Turn on`}
+			pendingLabel={retry ? t`Retrying…` : t`Turning on…`}
 			variant="primary"
+			confirmDisabled={!drainAcknowledged}
 			isPending={pending}
-			error={error}
-			undoable
-			onConfirm={onConfirm}
+			error={null}
+			onConfirm={confirm}
 		>
-			<FactList
-				facts={[
-					{ icon: MagnifyingGlass, label: t`Indexes existing content in the background` },
-					{ icon: PauseCircle, label: t`Pauses saves for about 30 seconds` },
-					{ icon: ArrowCounterClockwise, label: t`You can turn it off any time` },
-				]}
-			/>
+			<div className="grid gap-4 text-sm">
+				<div className="grid gap-1.5">
+					<p className="font-medium">{t`Before you continue:`}</p>
+					<ul className="list-disc space-y-1 ps-5 leading-5 text-kumo-subtle">
+						<li>{t`Finish any current edits.`}</li>
+						<li>{t`Pause other tools that update content.`}</li>
+						<li>{t`Wait for updates already in progress to finish.`}</li>
+					</ul>
+				</div>
+				<p className="leading-5 text-kumo-subtle">
+					{t`Keep this page open until setup finishes. If you leave, return to continue where it stopped.`}
+				</p>
+				<Checkbox
+					checked={drainAcknowledged}
+					onCheckedChange={setDrainAcknowledged}
+					disabled={pending}
+					label={t`I’ve completed these steps and understand tracking can’t be turned off.`}
+				/>
+			</div>
 		</ConfirmDialog>
 	);
 }
@@ -124,6 +96,8 @@ export function TrackingDialog({
 /** A stored error, with the ID logged alongside it when there is one. */
 export interface MediaUsageDisplayError extends MediaUsageCollectionError {
 	errorId: string | null;
+	/** Error class and driver code, such as `D1_ERROR`. */
+	cause?: string | null;
 }
 
 export interface MediaUsageErrorDetails {
@@ -182,6 +156,12 @@ export function ErrorDetailsDialog({
 						) : null}
 						<dt className="text-kumo-subtle">{t`Code`}</dt>
 						<dd className="font-mono text-xs leading-5 wrap-anywhere">{error.code}</dd>
+						{error.cause ? (
+							<>
+								<dt className="text-kumo-subtle">{t`Cause`}</dt>
+								<dd className="font-mono text-xs leading-5 wrap-anywhere">{error.cause}</dd>
+							</>
+						) : null}
 						{error.errorId ? (
 							<>
 								<dt className="self-center text-kumo-subtle">{t`Error ID`}</dt>

@@ -12,22 +12,28 @@ import {
 	MediaUsageActivationRequestError,
 	advanceMediaUsageActivation,
 	advanceMediaUsageProgress,
+	fetchFailedMediaUsageWork,
 	fetchMediaUsageActivationStatus,
 	fetchMediaUsageProgress,
 	fetchMediaUsageStatus,
 	reindexMediaUsageCollection,
 	retryMediaUsageCollection,
 	retryMediaUsageDeletion,
-	turnOffMediaUsage,
+	type MediaUsageActivationStatus,
 	type MediaUsageCollectionError,
+	type MediaUsageCollectionStatus,
 	type MediaUsageDeletedCollectionStatus,
+	type MediaUsageFailedWork,
 	type MediaUsageProgress,
 	type MediaUsageProgressAdvanceResponse,
 	type MediaUsageStatus,
 } from "../../lib/api/media-usage-activation.js";
 import { getCollectionNavIcon } from "../admin-navigation-icons.js";
 import {
-	collectionFraction,
+	buildMediaUsageDebugReport,
+	DEBUG_REPORT_FAILED_ENTRY_LIMIT,
+} from "./media-usage/debug-report.js";
+import {
 	MediaUsageCollectionTable,
 	type MediaUsageCollectionRow,
 } from "./media-usage/MediaUsageCollectionTable.js";
@@ -44,6 +50,34 @@ import {
 import { SettingRow, SettingsFrame, SettingsSection } from "./SettingsLayout.js";
 
 const ROLE_ADMIN = 50;
+/** How often the status refreshes while setup, indexing or cleanup is running. */
+const LIVE_STATUS_INTERVAL_MS = 1000;
+/** Every status read counts each collection's entries, so back off while it keeps failing. */
+const FAILED_STATUS_INTERVAL_MS = 10_000;
+
+/**
+ * Whether anything is advancing on its own. A failed step or collection waits for an admin, so the
+ * status only refreshes after their action or when the window regains focus.
+ */
+function isStatusLive(
+	data: MediaUsageStatus | undefined,
+	activationState: MediaUsageActivationStatus["state"] | undefined,
+	progressStatus: MediaUsageProgress["status"] | undefined,
+): boolean {
+	if (!data || data.lastFailure !== null) return false;
+	if (activationState === "activating" || progressStatus === "indexing") return true;
+	if (data.deletedCollections.some((deletion) => deletion.state === "cleaning")) return true;
+	return (
+		progressStatus === undefined &&
+		data.collections.some(
+			(collection) => collection.state === "indexing" || collection.state === "waiting",
+		)
+	);
+}
+
+function indexedEntries(status: MediaUsageCollectionStatus): number {
+	return status.state === "ready" ? status.entries : status.indexed;
+}
 
 type Notice = "unconfirmed" | "version" | "validation" | "denied" | null;
 
@@ -96,10 +130,13 @@ export function MediaUsageSettings() {
 		queryFn: fetchMediaUsageStatus,
 		enabled: isAdmin && activationState !== undefined && activationState !== "expanded",
 		retry: false,
-		refetchInterval: (query) =>
-			query.state.data?.collections.some((collection) => collection.state !== "ready")
-				? 2500
-				: false,
+		refetchOnWindowFocus: true,
+		refetchInterval: (query) => {
+			if (query.state.status === "error") return FAILED_STATUS_INTERVAL_MS;
+			return isStatusLive(query.state.data, activationState, progress?.status)
+				? LIVE_STATUS_INTERVAL_MS
+				: false;
+		},
 	});
 	const manifestQuery = useQuery({
 		queryKey: ["manifest"],
@@ -107,7 +144,6 @@ export function MediaUsageSettings() {
 		enabled: isAdmin,
 	});
 	const toastManager = useKumoToastManager();
-	const [turnOffOpen, setTurnOffOpen] = React.useState(false);
 	const [errorTarget, setErrorTarget] = React.useState<ErrorTarget | null>(null);
 	const [progressErrorAt, setProgressErrorAt] = React.useState<string | null>(null);
 	React.useEffect(() => {
@@ -153,19 +189,6 @@ export function MediaUsageSettings() {
 			toastManager.add({ title: t`Couldn’t retry`, variant: "error", timeout: 5000 });
 		},
 	});
-	const turnOffMutation = useMutation({
-		mutationFn: turnOffMediaUsage,
-		onSuccess: (nextActivation) => {
-			queryClient.setQueryData(MEDIA_USAGE_ACTIVATION_QUERY_KEY, nextActivation);
-			queryClient.removeQueries({ queryKey: MEDIA_USAGE_STATUS_QUERY_KEY });
-			queryClient.removeQueries({ queryKey: MEDIA_USAGE_PROGRESS_QUERY_KEY });
-			setProgress(undefined);
-			setProgressRequestError(false);
-			setTurnOffOpen(false);
-			setResumeToken((current) => current + 1);
-		},
-	});
-
 	const closeDialog = React.useCallback(() => {
 		setDialogOpen(false);
 	}, []);
@@ -218,7 +241,6 @@ export function MediaUsageSettings() {
 				}
 				setProgress(storedProgress);
 				const unfinished =
-					activation.state === "deactivating" ||
 					(activation.state === "activating" && activation.lastErrorCode === null) ||
 					storedProgress?.status === "indexing";
 				setProgressRequestError(unfinished);
@@ -361,7 +383,7 @@ export function MediaUsageSettings() {
 	const advanceMutation = useMutation({
 		mutationFn: async () => {
 			await queryClient.cancelQueries({ queryKey: MEDIA_USAGE_ACTIVATION_QUERY_KEY });
-			return advanceMediaUsageActivation();
+			return advanceMediaUsageActivation({ writersDrained: true });
 		},
 		retry: false,
 		onSuccess: (result) => {
@@ -516,20 +538,15 @@ export function MediaUsageSettings() {
 				? "off"
 				: stepFailed
 					? "attention"
-					: activation.state === "deactivating"
-						? "turning_off"
-						: activation.state === "activating"
-							? "setting_up"
-							: progress?.status === "needs_attention" || failedRow || failedDeletion
-								? "attention"
-								: progress?.status === "ready" || (progress === undefined && allReady)
-									? "ready"
-									: "indexing";
+					: activation.state === "activating"
+						? "setting_up"
+						: progress?.status === "needs_attention" || failedRow || failedDeletion
+							? "attention"
+							: progress?.status === "ready" || (progress === undefined && allReady)
+								? "ready"
+								: "indexing";
 	const entries = rows.reduce((sum, row) => sum + row.status.entries, 0);
-	const indexed = rows.reduce(
-		(sum, row) => sum + Math.round(collectionFraction(row.status) * row.status.entries),
-		0,
-	);
+	const indexed = rows.reduce((sum, row) => sum + indexedEntries(row.status), 0);
 	const readyCollections = status
 		? rows.filter((row) => row.status.state === "ready").length
 		: (progress?.readyCollections ?? 0);
@@ -550,40 +567,34 @@ export function MediaUsageSettings() {
 				: failedDeletion
 					? t`Cleanup after deleting ${failedDeletion.slug} couldn’t finish.`
 					: stepFailed
-						? activation.state === "deactivating"
-							? t`Turning off couldn’t finish.`
-							: activation.state === "activating"
-								? t`Setup couldn’t continue.`
-								: t`The last step couldn’t finish.`
+						? activation.state === "activating"
+							? t`Setup couldn’t continue.`
+							: t`The last step couldn’t finish.`
 						: progress?.status === "needs_attention"
 							? t`Some entries couldn’t be indexed.`
 							: null;
 	const stepFailureTitle = storedFailure
 		? t`Setup couldn’t finish`
-		: activation.state === "deactivating"
-			? t`Turning off couldn’t finish`
-			: activation.state === "activating"
-				? t`Setup couldn’t continue`
-				: t`The last step couldn’t finish`;
+		: activation.state === "activating"
+			? t`Setup couldn’t continue`
+			: t`The last step couldn’t finish`;
 
 	const report = (lines: Array<[string, string]>) =>
 		[t`Media usage tracking`, ...lines.map(([label, value]) => `${label}: ${value}`)].join("\n");
 	const errorLines = (
-		error: MediaUsageCollectionError & { errorId?: string | null },
+		error: MediaUsageCollectionError & { errorId?: string | null; cause?: string | null },
 	): Array<[string, string]> => [
 		[t`Code`, error.code],
 		[t`When`, error.occurredAt],
 		[t`Next retry`, error.retryAt ?? "—"],
 		[t`Error ID`, error.errorId ?? "—"],
+		...(error.cause ? ([[t`Cause`, error.cause]] as Array<[string, string]>) : []),
 	];
 	const collectionReport = (row: MediaUsageCollectionRow) =>
 		report([
 			[t`Collection`, `${row.label} (${row.status.slug})`],
 			[t`Status`, row.status.state],
-			[
-				t`Entries indexed`,
-				`${Math.round(collectionFraction(row.status) * row.status.entries)} / ${row.status.entries}`,
-			],
+			[t`Entries indexed`, `${indexedEntries(row.status)} / ${row.status.entries}`],
 			...(row.status.error ? errorLines(row.status.error) : []),
 		]);
 	const deletionReport = (row: MediaUsageDeletedCollectionStatus) =>
@@ -592,8 +603,8 @@ export function MediaUsageSettings() {
 			[t`Status`, row.state],
 			...(row.error ? errorLines(row.error) : []),
 		]);
-	const copyReport = (text: string) => {
-		void navigator.clipboard?.writeText(text).then(
+	const copyReport = (text: string | Promise<string>) => {
+		void writeClipboard(text).then(
 			() => toastManager.add({ title: t`Copied`, variant: "success", timeout: 2000 }),
 			() => toastManager.add({ title: t`Couldn’t copy`, variant: "error", timeout: 4000 }),
 		);
@@ -604,6 +615,7 @@ export function MediaUsageSettings() {
 				occurredAt: lastFailure.occurredAt,
 				retryAt: null,
 				errorId: lastFailure.errorId,
+				cause: lastFailure.cause,
 			}
 		: progressErrorAt
 			? {
@@ -666,6 +678,7 @@ export function MediaUsageSettings() {
 						? { kind: "deletion", collectionId: failedDeletion.collectionId }
 						: null;
 	const retry = (target: ErrorTarget | null) => {
+		if (retryMutation.isPending) return;
 		if (activationReadError) return void refreshStatus();
 		if (storedFailure) {
 			setErrorTarget(null);
@@ -677,15 +690,44 @@ export function MediaUsageSettings() {
 		forceProgressRef.current = true;
 		resumeProgress();
 	};
-	const turnOffError = turnOffMutation.error;
-	const turnOffErrorMessage = !turnOffError
-		? null
-		: !isActivationError(turnOffError, "busy")
-			? t`Couldn’t turn tracking off. Try again.`
-			: turnOffError instanceof MediaUsageActivationRequestError &&
-				  turnOffError.reason === "collection_cleanup_failed"
-				? t`Cleanup after deleting a collection couldn’t finish. Retry it, then turn tracking off.`
-				: t`Tracking can’t be turned off while setup or a cleanup is still running. Try again in a minute.`;
+	const buildDebugReport = async () => {
+		const failedEntries: Record<string, MediaUsageFailedWork | { error: string }> = {};
+		await Promise.all(
+			rows
+				.filter((row) => row.status.state === "failed")
+				.map(async (row) => {
+					try {
+						failedEntries[row.status.slug] = await fetchFailedMediaUsageWork(
+							row.status.slug,
+							DEBUG_REPORT_FAILED_ENTRY_LIMIT,
+						);
+					} catch (error) {
+						failedEntries[row.status.slug] = { error: requestErrorCode(error) };
+					}
+				}),
+		);
+		return buildMediaUsageDebugReport({
+			generatedAt: new Date().toISOString(),
+			emdash: {
+				version: manifestQuery.data?.version ?? null,
+				commit: manifestQuery.data?.commit ?? null,
+				astroVersion: manifestQuery.data?.astroVersion ?? null,
+			},
+			activation,
+			progress: progress ?? null,
+			status: status ?? null,
+			statusError: statusQuery.isError ? requestErrorCode(statusQuery.error) : null,
+			lastRequestError: progressErrorAt
+				? {
+						code: "MEDIA_USAGE_PROGRESS_ADVANCE_ERROR",
+						errorId: progressErrorId,
+						occurredAt: progressErrorAt,
+					}
+				: null,
+			failedEntries,
+			userAgent: typeof navigator === "undefined" ? null : navigator.userAgent,
+		});
+	};
 
 	return (
 		<SettingsFrame title={title} description={description}>
@@ -698,20 +740,20 @@ export function MediaUsageSettings() {
 				lastCompletedAt={lastCompletedAt}
 				attentionDetail={attentionDetail}
 				showStats={activation.state === "active"}
-				tracking={activation.state !== "expanded" && activation.state !== "deactivating"}
+				tracking={activation.state !== "expanded"}
 				trackingDisabled={
 					activationReadError ||
 					advanceMutation.isPending ||
-					turnOffMutation.isPending ||
-					activation.state === "deactivating" ||
+					activation.state === "active" ||
 					(activation.state === "activating" && !storedFailure)
 				}
 				onTrackingChange={(checked) => {
 					if (storedFailure || (checked && canMutate)) setDialogOpen(true);
-					else if (!checked && activation.state === "active") setTurnOffOpen(true);
 				}}
-				onRetry={retryMutation.isPending ? undefined : () => retry(attentionTarget)}
+				onRetry={() => retry(attentionTarget)}
+				retrying={retryMutation.isPending}
 				onShowDetails={attentionTarget ? () => setErrorTarget(attentionTarget) : undefined}
+				onCopyDebugReport={() => copyReport(buildDebugReport())}
 				headingRef={stateHeadingRef}
 			/>
 
@@ -738,17 +780,8 @@ export function MediaUsageSettings() {
 				mode={storedFailure ? "retry" : "on"}
 				open={dialogOpen}
 				pending={advanceMutation.isPending}
-				error={null}
 				onClose={() => setDialogOpen(false)}
 				onConfirm={submit}
-			/>
-			<TrackingDialog
-				mode="off"
-				open={turnOffOpen}
-				pending={turnOffMutation.isPending}
-				error={turnOffErrorMessage ? new Error(turnOffErrorMessage) : null}
-				onClose={() => setTurnOffOpen(false)}
-				onConfirm={() => turnOffMutation.mutate()}
 			/>
 			<ErrorDetailsDialog
 				details={errorDetails}
@@ -811,6 +844,30 @@ function MessagePage({
 	);
 }
 
+function requestErrorCode(error: unknown): string {
+	if (error instanceof MediaUsageActivationRequestError) {
+		return error.status === null ? error.kind : `${error.kind} (HTTP ${error.status})`;
+	}
+	return error instanceof Error ? error.message : String(error);
+}
+
 function isActivationError(error: unknown, kind: MediaUsageActivationRequestError["kind"]) {
 	return error instanceof MediaUsageActivationRequestError && error.kind === kind;
+}
+
+/**
+ * Safari only lets a page write to the clipboard during the click itself, so content that is still
+ * loading goes in as a promised `ClipboardItem` instead of a later `writeText`.
+ */
+function writeClipboard(text: string | Promise<string>): Promise<void> {
+	const clipboard = typeof navigator === "undefined" ? undefined : navigator.clipboard;
+	if (!clipboard) return Promise.reject(new Error("Clipboard unavailable"));
+	if (typeof text !== "string" && typeof ClipboardItem !== "undefined" && clipboard.write) {
+		return clipboard.write([
+			new ClipboardItem({
+				"text/plain": text.then((value) => new Blob([value], { type: "text/plain" })),
+			}),
+		]);
+	}
+	return Promise.resolve(text).then((value) => clipboard.writeText(value));
 }

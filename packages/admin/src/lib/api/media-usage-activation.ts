@@ -1,4 +1,4 @@
-import { apiPath, type ApiPath } from "../../api-path.js";
+import { apiPath, withQuery, type ApiPath } from "../../api-path.js";
 import { API_BASE_PATH, apiFetch } from "./client.js";
 
 const ACTIVATION_URL = apiPath`${API_BASE_PATH}/admin/media-usage/activation`;
@@ -8,7 +8,7 @@ export const MEDIA_USAGE_PROGRESS_QUERY_KEY = ["media-usage-progress"] as const;
 export const MEDIA_USAGE_STATUS_QUERY_KEY = ["media-usage-status"] as const;
 
 export interface MediaUsageActivationStatus {
-	state: "expanded" | "activating" | "active" | "deactivating";
+	state: "expanded" | "activating" | "active";
 	collectionCursor: string | null;
 	attemptCount: number;
 	drainConfirmedAt: string | null;
@@ -70,6 +70,8 @@ export interface MediaUsageStepFailure {
 	occurredAt: string;
 	/** Logged with the server error, so support can find it. */
 	errorId: string;
+	/** Error class and driver code, such as `D1_ERROR`. Never the error message. */
+	cause: string | null;
 }
 
 export interface MediaUsageStatus {
@@ -92,8 +94,6 @@ export class MediaUsageActivationRequestError extends Error {
 	constructor(
 		readonly kind: MediaUsageActivationErrorKind,
 		readonly status: number | null,
-		/** Why the server refused, when it says. */
-		readonly reason: string | null = null,
 		/** Logged with the server error, so support can find it. */
 		readonly errorId: string | null = null,
 	) {
@@ -128,17 +128,15 @@ export async function advanceMediaUsageProgress(): Promise<MediaUsageProgressAdv
 	return data;
 }
 
-/**
- * Turn tracking on. Without `writersDrained`, the server pauses saves itself and waits for saves
- * already under way before setting up.
- */
-export async function advanceMediaUsageActivation(
-	input: { writersDrained?: true } = {},
-): Promise<MediaUsageActivationAdvanceResponse> {
+export async function advanceMediaUsageActivation(input: {
+	writersDrained: true;
+}): Promise<MediaUsageActivationAdvanceResponse> {
 	const response = await activationFetch(ACTIVATION_URL, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify(input.writersDrained === true ? { writersDrained: true } : {}),
+		body: JSON.stringify({
+			writersDrained: input.writersDrained,
+		}),
 	});
 	if (!response.ok) throw await parseActivationError(response);
 	const data = await readSuccessData(response);
@@ -155,7 +153,7 @@ async function activationFetch(input: ApiPath, init?: RequestInit): Promise<Resp
 }
 
 export async function fetchMediaUsageStatus(): Promise<MediaUsageStatus> {
-	const response = await activationFetch(`${API_BASE}/admin/media-usage/status`);
+	const response = await activationFetch(apiPath`${API_BASE_PATH}/admin/media-usage/status`);
 	if (!response.ok) throw await parseActivationError(response);
 	const data = await readSuccessData(response);
 	if (!isMediaUsageStatus(data)) throw unknownResponse(response.status);
@@ -174,7 +172,7 @@ export async function retryMediaUsageCollection(slug: string): Promise<void> {
 
 async function postCollectionAction(slug: string, action: "reindex" | "retry"): Promise<void> {
 	const response = await activationFetch(
-		`${API_BASE}/admin/media-usage/collections/${encodeURIComponent(slug)}/${action}`,
+		apiPath`${API_BASE_PATH}/admin/media-usage/collections/${slug}/${action}`,
 		{ method: "POST" },
 	);
 	if (!response.ok) throw await parseActivationError(response);
@@ -183,7 +181,7 @@ async function postCollectionAction(slug: string, action: "reindex" | "retry"): 
 /** Resume cleaning up after a collection that was deleted while tracking was on. */
 export async function retryMediaUsageDeletion(collectionId: string): Promise<void> {
 	const response = await activationFetch(
-		`${API_BASE}/admin/media-usage/collection-deletions/retry`,
+		apiPath`${API_BASE_PATH}/admin/media-usage/collection-deletions/retry`,
 		{
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
@@ -193,15 +191,53 @@ export async function retryMediaUsageDeletion(collectionId: string): Promise<voi
 	if (!response.ok) throw await parseActivationError(response);
 }
 
-/** Stop tracking and delete the site's usage records. */
-export async function turnOffMediaUsage(): Promise<MediaUsageActivationStatus> {
-	const response = await activationFetch(`${API_BASE}/admin/media-usage/deactivation`, {
-		method: "POST",
-	});
+export interface MediaUsageWorkItem {
+	collectionSlug: string;
+	contentId: string;
+	state: "pending" | "retry" | "leased" | "failed";
+	attemptCount: number;
+	nextAttemptAt: string;
+	lastAttemptedAt: string | null;
+	lastErrorCode: string | null;
+	updatedAt: string;
+}
+
+export interface MediaUsageFailedWork {
+	items: MediaUsageWorkItem[];
+	/** More failed entries exist than were returned. */
+	truncated: boolean;
+}
+
+/** A collection's entries that stopped indexing, newest first, without their content. */
+export async function fetchFailedMediaUsageWork(
+	collection: string,
+	limit: number,
+): Promise<MediaUsageFailedWork> {
+	const response = await activationFetch(
+		withQuery(apiPath`${API_BASE_PATH}/admin/media-usage/work`, {
+			collection,
+			state: "failed",
+			limit,
+		}),
+	);
 	if (!response.ok) throw await parseActivationError(response);
 	const data = await readSuccessData(response);
-	if (!isActivationStatus(data)) throw unknownResponse(response.status);
-	return data;
+	if (!isRecord(data) || !Array.isArray(data.items)) throw unknownResponse(response.status);
+	return { items: data.items.filter(isWorkItem), truncated: typeof data.nextCursor === "string" };
+}
+
+function isWorkItem(value: unknown): value is MediaUsageWorkItem {
+	return (
+		isRecord(value) &&
+		typeof value.collectionSlug === "string" &&
+		typeof value.contentId === "string" &&
+		typeof value.state === "string" &&
+		isCount(value.attemptCount) &&
+		typeof value.nextAttemptAt === "string" &&
+		isNullableString(value.lastAttemptedAt) &&
+		isNullableString(value.lastErrorCode) &&
+		typeof value.updatedAt === "string"
+	);
 }
 
 async function parseActivationError(response: Response): Promise<MediaUsageActivationRequestError> {
@@ -213,13 +249,11 @@ async function parseActivationError(response: Response): Promise<MediaUsageActiv
 	const error = isRecord(body) && isRecord(body.error) ? body.error : null;
 	const code = error && typeof error.code === "string" ? error.code : null;
 	const details = error && isRecord(error.details) ? error.details : null;
-	const reason = details && typeof details.reason === "string" ? details.reason : null;
 	const errorId = details && typeof details.errorId === "string" ? details.errorId : null;
 
 	switch (code) {
 		case "MEDIA_USAGE_ACTIVATION_BUSY":
-		case "MEDIA_USAGE_DEACTIVATION_BUSY":
-			return new MediaUsageActivationRequestError("busy", response.status, reason);
+			return new MediaUsageActivationRequestError("busy", response.status);
 		case "MEDIA_USAGE_ACTIVATION_CONFLICT":
 			return new MediaUsageActivationRequestError("ownership_conflict", response.status);
 		case "MEDIA_USAGE_ACTIVATION_VERSION_MISMATCH":
@@ -234,12 +268,7 @@ async function parseActivationError(response: Response): Promise<MediaUsageActiv
 			return new MediaUsageActivationRequestError("read_failure", response.status);
 		case "MEDIA_USAGE_ACTIVATION_ADVANCE_ERROR":
 		case "MEDIA_USAGE_PROGRESS_ADVANCE_ERROR":
-			return new MediaUsageActivationRequestError(
-				"advance_failure",
-				response.status,
-				null,
-				errorId,
-			);
+			return new MediaUsageActivationRequestError("advance_failure", response.status, errorId);
 		default:
 			return unknownResponse(response.status);
 	}
@@ -270,10 +299,7 @@ function isNullableString(value: unknown): value is string | null {
 function isActivationStatus(value: unknown): value is MediaUsageActivationStatus {
 	if (!isRecord(value)) return false;
 	return (
-		(value.state === "expanded" ||
-			value.state === "activating" ||
-			value.state === "active" ||
-			value.state === "deactivating") &&
+		(value.state === "expanded" || value.state === "activating" || value.state === "active") &&
 		isNullableString(value.collectionCursor) &&
 		Number.isInteger(value.attemptCount) &&
 		typeof value.attemptCount === "number" &&
@@ -363,10 +389,33 @@ function isCollectionStatus(value: unknown): value is MediaUsageCollectionStatus
 	);
 }
 
+function isDeletedCollectionStatus(value: unknown): value is MediaUsageDeletedCollectionStatus {
+	return (
+		isRecord(value) &&
+		typeof value.collectionId === "string" &&
+		typeof value.slug === "string" &&
+		(value.state === "cleaning" || value.state === "failed") &&
+		(value.error === null || isCollectionError(value.error))
+	);
+}
+
+function isStepFailure(value: unknown): value is MediaUsageStepFailure {
+	return (
+		isRecord(value) &&
+		typeof value.code === "string" &&
+		typeof value.occurredAt === "string" &&
+		typeof value.errorId === "string" &&
+		(value.cause === undefined || isNullableString(value.cause))
+	);
+}
+
 function isMediaUsageStatus(value: unknown): value is MediaUsageStatus {
 	return (
 		isRecord(value) &&
 		Array.isArray(value.collections) &&
-		value.collections.every(isCollectionStatus)
+		value.collections.every(isCollectionStatus) &&
+		Array.isArray(value.deletedCollections) &&
+		value.deletedCollections.every(isDeletedCollectionStatus) &&
+		(value.lastFailure === null || isStepFailure(value.lastFailure))
 	);
 }

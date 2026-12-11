@@ -106,16 +106,6 @@ export async function processDueMediaUsageReconciliationDetailed(
 				candidates.length === 0 && (await reconciliation.hasDeferredCandidate()),
 		};
 	}
-	if (claim.attemptCount >= MEDIA_USAGE_RECONCILIATION_LIMITS.maxAttempts) {
-		console.warn(
-			`[media-usage] Re-checking ${claim.collectionSlug} kept stopping before it finished (MEDIA_USAGE_LEASE_EXPIRED)`,
-		);
-		return {
-			outcome: await failReconciliation(reconciliation, claim, "MEDIA_USAGE_LEASE_EXPIRED", false),
-			consumedUnit: true,
-			hasDeferredCandidate: false,
-		};
-	}
 
 	try {
 		return {

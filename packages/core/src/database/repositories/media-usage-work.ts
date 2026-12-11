@@ -523,44 +523,9 @@ export class MediaUsageWorkRepository {
 		return row?.lease_expires_at ?? null;
 	}
 
-	/**
-	 * The columns a claim sets. Each CASE reads the row as it was before the update, on SQLite and
-	 * PostgreSQL alike, so `state = 'leased'` means an expired lease is being taken over.
-	 */
-	private claimValues(
-		leaseToken: string,
-		leaseDurationSeconds: number,
-		maxAttempts: number | undefined,
-	) {
-		const exhausted =
-			maxAttempts === undefined
-				? sql<boolean>`1 = 0`
-				: sql<boolean>`state = 'leased' AND attempt_count + 1 >= ${maxAttempts}`;
-		const now = this.timestampOffset(0);
-		return {
-			state: sql<string>`CASE WHEN ${exhausted} THEN 'failed' ELSE 'leased' END`,
-			lease_token: sql<string | null>`CASE WHEN ${exhausted} THEN NULL ELSE ${leaseToken} END`,
-			lease_expires_at: sql<
-				string | null
-			>`CASE WHEN ${exhausted} THEN NULL ELSE ${this.timestampOffset(leaseDurationSeconds)} END`,
-			attempt_count: sql<number>`CASE WHEN state = 'leased' THEN attempt_count + 1 ELSE attempt_count END`,
-			last_error_code: sql<
-				string | null
-			>`CASE WHEN ${exhausted} THEN 'MEDIA_USAGE_LEASE_EXPIRED' ELSE last_error_code END`,
-			last_attempted_at: now,
-			updated_at: now,
-		};
-	}
-
-	/**
-	 * Lease due work. Taking over an expired lease counts as an attempt, because the processor that
-	 * held it never finished; with `maxAttempts`, an item that runs out is returned as `failed`
-	 * with `MEDIA_USAGE_LEASE_EXPIRED` instead of leased again.
-	 */
 	async claimDueWorkBatch(input: {
 		limit: number;
 		leaseDurationSeconds: number;
-		maxAttempts?: number;
 	}): Promise<MediaUsageWorkRecord[]> {
 		if (
 			!Number.isSafeInteger(input.limit) ||
@@ -577,6 +542,7 @@ export class MediaUsageWorkRepository {
 			false,
 		);
 		const leaseToken = ulid();
+		const now = this.timestampOffset(0);
 		const candidates = this.db
 			.selectFrom("_emdash_media_usage_work as due")
 			.select(["due.collection_id", "due.content_id", "due.work_version"])
@@ -610,7 +576,13 @@ export class MediaUsageWorkRepository {
 				postgres ? candidates.forUpdate().skipLocked() : this.sqliteDueWorkCandidates(input.limit),
 			)
 			.updateTable("_emdash_media_usage_work")
-			.set(this.claimValues(leaseToken, leaseDurationSeconds, input.maxAttempts))
+			.set({
+				state: "leased",
+				lease_token: leaseToken,
+				lease_expires_at: this.timestampOffset(leaseDurationSeconds),
+				last_attempted_at: now,
+				updated_at: now,
+			})
 			// SQLite selects and updates atomically. Skip its outer state filter
 			// so the update probes selected identities by primary key.
 			.where((eb) =>
@@ -710,11 +682,9 @@ export class MediaUsageWorkRepository {
 		return row ? rowToWork(row) : null;
 	}
 
-	/** Lease one item of work; an expired lease taken over counts as an attempt, as in `claimDueWorkBatch`. */
 	async claimWork(
 		input: MediaUsageWorkIdentity & {
 			leaseDurationSeconds: number;
-			maxAttempts?: number;
 		},
 	): Promise<MediaUsageWorkRecord | null> {
 		assertIdentity(input);
@@ -724,9 +694,16 @@ export class MediaUsageWorkRepository {
 			false,
 		);
 		const leaseToken = ulid();
+		const now = this.timestampOffset(0);
 		const row = await this.db
 			.updateTable("_emdash_media_usage_work")
-			.set(this.claimValues(leaseToken, leaseDurationSeconds, input.maxAttempts))
+			.set({
+				state: "leased",
+				lease_token: leaseToken,
+				lease_expires_at: this.timestampOffset(leaseDurationSeconds),
+				last_attempted_at: now,
+				updated_at: now,
+			})
 			.where("collection_id", "=", input.collectionId)
 			.where("content_id", "=", input.contentId)
 			.where("work_version", "=", input.workVersion)

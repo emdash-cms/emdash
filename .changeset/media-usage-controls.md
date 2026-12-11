@@ -3,15 +3,13 @@
 "@emdash-cms/admin": minor
 ---
 
-Adds controls to **Settings › Media usage tracking**. A **Tracking** switch turns tracking on and off, a table shows each collection's indexing progress, **Re-index** and **Retry** check a collection again, and **Details** shows what failed with an error ID that is also written to the server logs. Turning tracking on takes one confirmation: saves pause for about 30 seconds so saves already in progress can finish, then setup continues on its own.
+Redesigns **Settings › Media usage tracking** so administrators can follow indexing and debug problems without reading server logs. The page refreshes every second while setup, indexing, or cleanup is running, and a **Collections** table shows how many entries each collection has indexed. **Re-index** and **Retry** check a collection again. **Details** shows what failed, when, the kind of error (such as `D1_ERROR`), and an error ID that is also written to the server logs. **Copy debug report** copies the tracking, setup, and collection states, the last failure, and the entries that couldn't be indexed, as JSON without content, ready to paste into a bug report.
 
-Indexing now also runs in the site's scheduled task every minute, so it finishes without the settings page open. Work that keeps stopping before it finishes, as when a Worker runs out of memory, is now reported as failed with `MEDIA_USAGE_LEASE_EXPIRED` instead of being retried indefinitely.
+How indexing and setup run is unchanged.
 
 #### API changes
 
-- Adds `GET /_emdash/api/admin/media-usage/status` for each collection's state and entry counts, deleted collections still being cleaned up, and the last failed step. The collection lists are empty unless tracking is on.
+- Adds `GET /_emdash/api/admin/media-usage/status` for each collection's state and entry counts, deleted collections still being cleaned up, and the last failed step with its error class and driver code (`cause`), never the error message. The collection lists are empty unless tracking is on.
 - Adds `POST /_emdash/api/admin/media-usage/collections/{slug}/reindex` and `POST /_emdash/api/admin/media-usage/collections/{slug}/retry`.
-- Adds `POST /_emdash/api/admin/media-usage/deactivation`, which turns tracking off. While it runs, the activation `state` is `deactivating`; clients that check every state value should handle it.
-- `POST /_emdash/api/admin/media-usage/activation` accepts a body without `writersDrained`, which starts setup after the 30-second pause. A body with `writersDrained: true` still starts setup immediately.
 - A failed `POST /_emdash/api/admin/media-usage/activation` or `POST /_emdash/api/admin/media-usage/progress` returns `error.details.errorId`, the ID logged with the error.
-- `EmDashClient` adds `mediaGetUsageStatus()`, `mediaReindexUsageCollection()`, `mediaRetryUsageCollection()` and `mediaTurnOffUsageTracking()`. `MediaUsageActivationStatus.state` includes `"deactivating"`, and `writersDrained` is optional in `MediaUsageActivationAdvanceInput`.
+- `EmDashClient` adds `mediaGetUsageStatus()`, `mediaReindexUsageCollection()` and `mediaRetryUsageCollection()`.

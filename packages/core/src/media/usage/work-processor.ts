@@ -27,9 +27,6 @@ export const MEDIA_USAGE_WORK_PROCESSING_LIMITS = Object.freeze({
 	retryJitterRatio: 0.25,
 });
 
-/** Work whose lease ran out too many times, as when the worker processing it keeps crashing. */
-const LEASE_EXPIRED_ERROR_CODE = "MEDIA_USAGE_LEASE_EXPIRED";
-
 export type MediaUsageWorkProcessingOutcome =
 	| "inactive"
 	| "not_due"
@@ -60,19 +57,14 @@ export interface ProcessDueMediaUsageWorkOptions {
 	activationKnownActive?: boolean;
 }
 
-/**
- * Process the work a content write queued. `inactive` tells the caller to refresh usage the way a
- * site without tracking does; while tracking is being turned off, neither happens, so the records
- * being removed aren't written again.
- */
 export async function processMediaUsageWorkAfterWrite(
 	db: Kysely<Database>,
 	collectionSlug: string,
 	contentId: string,
 ): Promise<MediaUsageWorkProcessingResult> {
-	const state = await findActivationState(db);
-	if (state === "deactivating") return { outcome: "not_due", claimed: false };
-	if (state !== "active") return { outcome: "inactive", claimed: false };
+	if (!(await isIncrementalCaptureActive(db))) {
+		return { outcome: "inactive", claimed: false };
+	}
 
 	await new MediaUsageRepository(db).recoverIncrementalFinalizations();
 	const repo = new MediaUsageWorkRepository(db);
@@ -83,22 +75,8 @@ export async function processMediaUsageWorkAfterWrite(
 		contentId: work.contentId,
 		workVersion: work.workVersion,
 		leaseDurationSeconds: MEDIA_USAGE_WORK_PROCESSING_LIMITS.leaseDurationSeconds,
-		maxAttempts: MEDIA_USAGE_WORK_PROCESSING_LIMITS.maxAttempts,
 	});
 	if (!claimed) return { outcome: "claim_lost", claimed: false };
-	if (claimed.state === "failed") {
-		console.warn(
-			`[media-usage] Indexing ${claimed.collectionSlug}/${claimed.contentId} kept stopping before it finished (${LEASE_EXPIRED_ERROR_CODE})`,
-		);
-		await new MediaUsageRepository(db).recordIncrementalFailure({
-			collectionId: claimed.collectionId,
-			collectionSlug: claimed.collectionSlug,
-			contentId: claimed.contentId,
-			workVersion: claimed.workVersion,
-			errorCode: LEASE_EXPIRED_ERROR_CODE,
-		});
-		return { outcome: "failed", claimed: true };
-	}
 	try {
 		const processed = await runClaimedBatch(db, [claimed]);
 		return processed.get(workResultKey(claimed)) ?? { outcome: "claim_lost", claimed: false };
@@ -147,27 +125,13 @@ export async function processDueMediaUsageWork(
 
 	await new MediaUsageRepository(db).recoverIncrementalFinalizations();
 	const repo = new MediaUsageWorkRepository(db);
-	const claimed = await repo.claimDueWorkBatch({
+	const candidates = await repo.claimDueWorkBatch({
 		limit: MEDIA_USAGE_WORK_PROCESSING_LIMITS.candidatesPerTick,
 		leaseDurationSeconds: MEDIA_USAGE_WORK_PROCESSING_LIMITS.leaseDurationSeconds,
-		maxAttempts: MEDIA_USAGE_WORK_PROCESSING_LIMITS.maxAttempts,
 	});
 	result.candidateCount =
-		claimed.length > 0 || !(await repo.hasNonterminalWork()) ? claimed.length : 1;
+		candidates.length > 0 || !(await repo.hasNonterminalWork()) ? candidates.length : 1;
 
-	const expired = claimed.filter((candidate) => candidate.state === "failed");
-	if (expired.length > 0) {
-		console.warn(
-			`[media-usage] Indexing ${expired.length} entries kept stopping before it finished (${LEASE_EXPIRED_ERROR_CODE})`,
-		);
-		await new MediaUsageRepository(db).recordIncrementalFailuresByCollection({
-			collectionIds: [...new Set(expired.map((candidate) => candidate.collectionId))],
-			errorCode: LEASE_EXPIRED_ERROR_CODE,
-		});
-		result.claimedCount += expired.length;
-		result.failedCount += expired.length;
-	}
-	const candidates = claimed.filter((candidate) => candidate.state !== "failed");
 	const processedBatch = await processClaimedCollections(db, candidates);
 	for (const candidate of candidates) {
 		const processed = processedBatch.get(workResultKey(candidate)) ?? {
@@ -502,17 +466,13 @@ function canContinueBulkWork(): boolean {
 	return !metrics || metrics.dbCount + 150 <= 900;
 }
 
-async function findActivationState(db: Kysely<Database>): Promise<string | null> {
+async function isIncrementalCaptureActive(db: Kysely<Database>): Promise<boolean> {
 	const row = await db
 		.selectFrom("_emdash_media_usage_activation")
 		.select("state")
 		.where("task_key", "=", "incremental_capture")
 		.executeTakeFirst();
-	return row?.state ?? null;
-}
-
-async function isIncrementalCaptureActive(db: Kysely<Database>): Promise<boolean> {
-	return (await findActivationState(db)) === "active";
+	return row?.state === "active";
 }
 
 function retryDelaySeconds(attemptCount: number): number {

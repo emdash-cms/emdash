@@ -106,15 +106,10 @@ export class MediaUsageCollectionDeletionRepository {
 		return rowToRecord(row);
 	}
 
-	/**
-	 * Lease a deletion phase. Taking over an expired lease counts as an attempt; once `maxAttempts`
-	 * run out, the deletion fails with `MEDIA_USAGE_LEASE_EXPIRED` and nothing is returned.
-	 */
 	async claim(input: {
 		collectionId: string;
 		phase: MediaUsageCollectionDeletionPhase;
 		leaseDurationSeconds: number;
-		maxAttempts?: number;
 	}): Promise<(MediaUsageCollectionDeletionRecord & { leaseToken: string }) | null> {
 		if (!input.collectionId || !isPhase(input.phase)) {
 			throw new Error("Collection deletion claim requires an exact identity and phase");
@@ -123,22 +118,12 @@ export class MediaUsageCollectionDeletionRepository {
 			throw new Error("Collection deletion lease duration must be a positive whole number");
 		}
 		const leaseToken = ulid();
-		const exhausted =
-			input.maxAttempts === undefined
-				? sql<boolean>`1 = 0`
-				: sql<boolean>`state = 'leased' AND attempt_count + 1 >= ${input.maxAttempts}`;
 		const row = await this.db
 			.updateTable("_emdash_media_usage_collection_deletions")
 			.set({
-				state: sql<string>`CASE WHEN ${exhausted} THEN 'failed' ELSE 'leased' END`,
-				lease_token: sql<string | null>`CASE WHEN ${exhausted} THEN NULL ELSE ${leaseToken} END`,
-				lease_expires_at: sql<
-					string | null
-				>`CASE WHEN ${exhausted} THEN NULL ELSE ${timestampOffset(this.db, input.leaseDurationSeconds)} END`,
-				attempt_count: sql<number>`CASE WHEN state = 'leased' THEN attempt_count + 1 ELSE attempt_count END`,
-				last_error_code: sql<
-					string | null
-				>`CASE WHEN ${exhausted} THEN 'MEDIA_USAGE_LEASE_EXPIRED' ELSE last_error_code END`,
+				state: "leased",
+				lease_token: leaseToken,
+				lease_expires_at: timestampOffset(this.db, input.leaseDurationSeconds),
 				updated_at: timestampOffset(this.db, 0),
 			})
 			.where("collection_id", "=", input.collectionId)
@@ -155,12 +140,6 @@ export class MediaUsageCollectionDeletionRepository {
 			.returningAll()
 			.executeTakeFirst();
 		if (!row) return null;
-		if (row.state === "failed") {
-			console.warn(
-				`[media-usage] Cleanup after deleting ${row.collection_slug} kept stopping before it finished (MEDIA_USAGE_LEASE_EXPIRED)`,
-			);
-			return null;
-		}
 		return { ...rowToRecord(row), leaseToken };
 	}
 
@@ -490,11 +469,7 @@ export async function deleteActivatedMediaUsageCollection(
 		} catch (error) {
 			if (!isMissingTableError(error)) throw error;
 		}
-		// Turning off removes every content usage record, so delete the collection as if tracking
-		// were already off; dropping its table drops any capture triggers it still has.
-		if (!activation || activation.state === "expanded" || activation.state === "deactivating") {
-			return "inactive";
-		}
+		if (!activation || activation.state === "expanded") return "inactive";
 		if (activation.state !== "active") {
 			throw new Error("Media usage activation must be active before collection deletion");
 		}
@@ -519,7 +494,6 @@ export async function deleteActivatedMediaUsageCollection(
 			collectionId: deletion.collectionId,
 			phase: deletion.phase,
 			leaseDurationSeconds: 5 * 60,
-			maxAttempts: 5,
 		}));
 	if (!claim) return "in_progress";
 	if (claim.collectionId !== deletion.collectionId || claim.phase !== deletion.phase) {

@@ -12,7 +12,6 @@ import {
 	processMediaUsageCollectionDeletion,
 } from "./collection-deletion-processor.js";
 import { MediaUsageCollectionDeletionRepository } from "./collection-deletion.js";
-import { continueMediaUsageDeactivation } from "./deactivation.js";
 import { processDueMediaUsageReconciliationDetailed } from "./reconciliation-processor.js";
 import { MediaUsageReconciliationRepository } from "./reconciliation.js";
 import { processDueMediaUsageWork } from "./work-processor.js";
@@ -48,12 +47,6 @@ export async function runMediaUsageMaintenanceStep(
 		.select(["state", "runtime_generation"])
 		.where("task_key", "=", "incremental_capture")
 		.executeTakeFirst();
-	if (
-		activation?.state === "deactivating" &&
-		activation.runtime_generation === MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION
-	) {
-		return runDeactivationStep(db);
-	}
 	if (
 		activation?.state !== "active" ||
 		activation.runtime_generation !== MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION
@@ -179,17 +172,6 @@ async function runActivationStep(db: Kysely<Database>): Promise<MediaUsageMainte
 	}
 }
 
-async function runDeactivationStep(db: Kysely<Database>): Promise<MediaUsageMaintenanceStepResult> {
-	const step = await continueMediaUsageDeactivation(db);
-	if (step === "progress") return { state: "progress", continuation: { kind: "immediate" } };
-	if (step === "blocked") {
-		return { state: "blocked", continuation: { kind: "delayed", delaySeconds: 30 } };
-	}
-	// Idle rather than inactive, so a caller can tell this step finished turning tracking off.
-	if (step === "finished") return { state: "idle", continuation: { kind: "none" } };
-	return inactiveResult();
-}
-
 async function runTaskClass(
 	db: Kysely<Database>,
 	taskClass: MediaUsageMaintenanceTaskClass,
@@ -220,12 +202,6 @@ function inactiveResult(): MediaUsageMaintenanceStepResult {
 		state: "inactive",
 		continuation: { kind: "none" },
 	};
-}
-
-/** Whether the current request or scheduled run has queries left for another maintenance step. */
-export function hasMediaUsageMaintenanceStepBudget(): boolean {
-	const metrics = getRequestContext()?.metrics;
-	return !metrics || canStartMediaUsageMaintenanceStep(metrics);
 }
 
 function canStartMediaUsageMaintenanceStep(metrics: { dbCount: number }): boolean {

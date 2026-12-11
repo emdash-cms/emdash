@@ -422,10 +422,6 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/admin/media-usage/progress.ts"),
 	});
 	injectRoute({
-		pattern: "/_emdash/api/admin/media-usage/deactivation",
-		entrypoint: resolveRoute("api/admin/media-usage/deactivation.ts"),
-	});
-	injectRoute({
 		pattern: "/_emdash/api/admin/media-usage/status",
 		entrypoint: resolveRoute("api/admin/media-usage/status.ts"),
 	});

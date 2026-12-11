@@ -332,7 +332,7 @@ export interface MediaUsageWorkRetryResponse {
 }
 
 export interface MediaUsageActivationStatus {
-	state: "expanded" | "activating" | "active" | "deactivating";
+	state: "expanded" | "activating" | "active";
 	collectionCursor: string | null;
 	attemptCount: number;
 	drainConfirmedAt: string | null;
@@ -344,11 +344,7 @@ export interface MediaUsageActivationStatus {
 }
 
 export interface MediaUsageActivationAdvanceInput {
-	/**
-	 * Confirms writes have already stopped, so setup starts at once. Without it, setup pauses saves
-	 * and waits for saves under way to finish.
-	 */
-	writersDrained?: true;
+	writersDrained: true;
 }
 
 export interface MediaUsageActivationAdvanceResponse {
@@ -386,7 +382,12 @@ export interface MediaUsageDeletedCollectionStatus {
 export interface MediaUsageStatusResponse {
 	collections: MediaUsageCollectionStatus[];
 	deletedCollections: MediaUsageDeletedCollectionStatus[];
-	lastFailure: { code: string; occurredAt: string; errorId: string } | null;
+	lastFailure: {
+		code: string;
+		occurredAt: string;
+		errorId: string;
+		cause: string | null;
+	} | null;
 }
 
 export type MediaUsageCollectionDeletionState = "pending" | "retry" | "leased" | "failed";
@@ -1301,14 +1302,14 @@ export class EmDashClient {
 
 	/** Read each collection's media usage indexing state and the last failed step */
 	async mediaGetUsageStatus(): Promise<MediaUsageStatusResponse> {
-		return this.request<MediaUsageStatusResponse>("GET", "/admin/media-usage/status");
+		return this.request<MediaUsageStatusResponse>("GET", apiPath`/admin/media-usage/status`);
 	}
 
 	/** Re-check every entry in a collection */
 	async mediaReindexUsageCollection(slug: string): Promise<{ slug: string }> {
 		return this.request<{ slug: string }>(
 			"POST",
-			`/admin/media-usage/collections/${encodeURIComponent(slug)}/reindex`,
+			apiPath`/admin/media-usage/collections/${slug}/reindex`,
 		);
 	}
 
@@ -1316,13 +1317,8 @@ export class EmDashClient {
 	async mediaRetryUsageCollection(slug: string): Promise<{ slug: string }> {
 		return this.request<{ slug: string }>(
 			"POST",
-			`/admin/media-usage/collections/${encodeURIComponent(slug)}/retry`,
+			apiPath`/admin/media-usage/collections/${slug}/retry`,
 		);
-	}
-
-	/** Start turning media usage tracking off; maintenance steps remove the records */
-	async mediaTurnOffUsageTracking(): Promise<MediaUsageActivationStatus> {
-		return this.request<MediaUsageActivationStatus>("POST", "/admin/media-usage/deactivation");
 	}
 
 	/** List a bounded page of durable media usage entry work */

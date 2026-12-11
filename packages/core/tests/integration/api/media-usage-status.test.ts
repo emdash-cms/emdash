@@ -191,7 +191,11 @@ describeEachDialect("media usage status", (dialect) => {
 	});
 
 	it("clears a recorded failure on demand", async () => {
-		await recordMediaUsageStepFailure(ctx!.db, "MEDIA_USAGE_PROGRESS_ADVANCE_ERROR");
+		await recordMediaUsageStepFailure(
+			ctx!.db,
+			"MEDIA_USAGE_PROGRESS_ADVANCE_ERROR",
+			new Error("boom"),
+		);
 		await clearMediaUsageStepFailure(ctx!.db);
 		expect((await readStatus()).lastFailure).toBeNull();
 	});
@@ -237,12 +241,13 @@ describeEachDialect("media usage status", (dialect) => {
 	it("reports only the last failed step while tracking is not on", async () => {
 		await ctx!.db
 			.updateTable("_emdash_media_usage_activation")
-			.set({ state: "deactivating" })
+			.set({ state: "expanded" })
 			.where("task_key", "=", "incremental_capture")
 			.execute();
 		const errorId = await recordMediaUsageStepFailure(
 			ctx!.db,
 			"MEDIA_USAGE_PROGRESS_ADVANCE_ERROR",
+			new Error("D1_ERROR: too many SQL variables near 'secret title'"),
 		);
 
 		expect(await readStatus()).toEqual({
@@ -252,6 +257,7 @@ describeEachDialect("media usage status", (dialect) => {
 				code: "MEDIA_USAGE_PROGRESS_ADVANCE_ERROR",
 				occurredAt: expect.any(String),
 				errorId,
+				cause: "D1_ERROR",
 			},
 		});
 	});

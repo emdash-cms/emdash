@@ -122,8 +122,7 @@ export async function handleMediaUsageProgressAdvance(
 		// Only a step that ran shows an earlier failure is resolved; keep it on the settings page.
 		if (step.state === "progress" || step.state === "idle") await clearMediaUsageStepFailure(db);
 		const activation = await getMediaUsageActivationStatus(db);
-		// An idle step that leaves tracking off is the one that finished turning it off.
-		if (activation.state === "expanded" && step.state !== "idle") {
+		if (activation.state === "expanded") {
 			return {
 				success: false,
 				error: {
@@ -158,6 +157,7 @@ export async function handleMediaUsageProgressAdvance(
 		const errorId = await recordMediaUsageStepFailure(
 			db,
 			ErrorCode.MEDIA_USAGE_PROGRESS_ADVANCE_ERROR,
+			error,
 		);
 		console.error(
 			`[media-usage] progress advance failed (error ${errorId}):`,

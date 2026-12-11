@@ -159,9 +159,9 @@ describe("admin media usage activation status route", () => {
 		);
 	});
 
-	it("rejects a false or extended confirmation without mutating activation state", async () => {
+	it("requires both literal confirmations without mutating activation state", async () => {
 		const before = await activationRow();
-		for (const body of [{ writersDrained: false }, { writersDrained: true, extra: true }]) {
+		for (const body of [{}, { writersDrained: false }, { writersDrained: true, extra: true }]) {
 			await expectError(
 				await POST(routeContext(activationPost(body), Role.ADMIN)),
 				400,
@@ -171,26 +171,16 @@ describe("admin media usage activation status route", () => {
 		}
 	});
 
-	it("pauses saves without preparing collections when writers aren't confirmed drained", async () => {
-		const response = await POST(routeContext(activationPost({}), Role.ADMIN));
-
-		expect(response.status).toBe(200);
-		expect(await response.json()).toEqual({
-			success: true,
-			data: {
-				outcome: "activating",
-				processedCollections: 0,
-				activation: expect.objectContaining({ state: "activating", collectionCursor: null }),
-			},
-		});
-		const row = await activationRow();
-		expect(Date.parse(row?.drain_confirmed_at ?? "")).toBeGreaterThan(Date.now());
-	});
-
 	it("clears an earlier failure once tracking starts turning on", async () => {
-		await recordMediaUsageStepFailure(ctx!.db, "MEDIA_USAGE_ACTIVATION_ADVANCE_ERROR");
+		await recordMediaUsageStepFailure(
+			ctx!.db,
+			"MEDIA_USAGE_ACTIVATION_ADVANCE_ERROR",
+			new Error("boom"),
+		);
 
-		const response = await POST(routeContext(activationPost({}), Role.ADMIN));
+		const response = await POST(
+			routeContext(activationPost({ writersDrained: true }), Role.ADMIN, ["admin"]),
+		);
 
 		expect(response.status).toBe(200);
 		expect(await readMediaUsageStepFailure(ctx!.db)).toBeNull();

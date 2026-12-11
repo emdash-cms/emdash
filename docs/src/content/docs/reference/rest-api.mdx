@@ -133,7 +133,6 @@ The operation ID is stable within the generated contract and is commonly used as
 | `GET` | `/_emdash/api/admin/media-usage/status` | `getMediaUsageStatus` | Get media usage status by collection |
 | `POST` | `/_emdash/api/admin/media-usage/collections/{slug}/reindex` | `reindexMediaUsageCollection` | Re-index a collection's media usage |
 | `POST` | `/_emdash/api/admin/media-usage/collections/{slug}/retry` | `retryMediaUsageCollection` | Retry a collection that needs attention |
-| `POST` | `/_emdash/api/admin/media-usage/deactivation` | `deactivateMediaUsage` | Turn media usage tracking off |
 | `POST` | `/_emdash/api/media/upload-url` | `getMediaUploadUrl` | Get a media upload target |
 | `POST` | `/_emdash/api/media/{id}/confirm` | `confirmMediaUpload` | Confirm a media upload |
 | `PUT` | `/_emdash/api/media/{id}/upload` | `uploadPendingMedia` | Upload a pending media file through EmDash |
@@ -605,25 +604,24 @@ Folder names are trimmed, limited to 200 characters, and compared after Unicode 
 
 ### Repair media usage
 
-Media usage activation, progress, status, work queues, deletion cleanup, repair, and deactivation are operator operations under `/_emdash/api/admin/media-usage/`. Session users need `schema:manage`; Bearer tokens also need the `admin` scope.
+Media usage activation, progress, status, work queues, deletion cleanup, and repair are operator operations under `/_emdash/api/admin/media-usage/`. Session users need `schema:manage`; Bearer tokens also need the `admin` scope.
 
-The activation state is `expanded` when tracking is off, `activating` while EmDash prepares collections, `active` when media-reference changes are tracked, and `deactivating` while tracking is being turned off. EmDash blocks content and schema writes sent through its APIs while setup runs, but it cannot stop another process that writes directly to the database.
+If tracking is off, pause direct database writers before activation. EmDash temporarily blocks content and schema writes sent through its APIs while setup runs, but it cannot stop another process that writes directly to the database.
 
 <Steps>
 
 1. Stop direct database writers and wait for their in-progress writes to finish.
-2. Send one activation request. With an empty body, EmDash refuses writes sent through its APIs for about 30 seconds so that writes already in progress can finish, then starts setup. With `{ "writersDrained": true }`, setup starts at once.
-3. Send progress requests one at a time, waiting for each returned `nextRequestInMs`, until activation is `active`. The site's scheduled task also advances setup and indexing.
-4. Resume direct database writes.
-5. Read the status until every collection is `ready`.
+2. Read the activation state. `expanded` means tracking is off, `activating` means EmDash is preparing collections, and `active` means new media-reference changes are tracked.
+3. Send one activation request with `{ "writersDrained": true }`.
+4. Send progress requests one at a time, waiting for each returned `nextRequestInMs`, until activation is `active`.
+5. Resume direct database writes.
+6. Continue progress requests until historical indexing is `ready` and `nextRequestInMs` is `null`.
 
 </Steps>
 
-If a write request times out or returns `409` or `500`, read the activation state and status before retrying. Completed batches remain recorded. A failed request's `details.errorId` is also written to the server logs, and the status reports the last failed step until a later step succeeds. When `lastErrorCode` is set, keep direct writers stopped, resolve the reported problem, and send one confirmed retry.
+If a write request times out or returns `409` or `500`, read the activation and progress state before retrying. Completed batches remain recorded. A failed activation or progress request returns `error.details.errorId`, which is also written to the server logs, and the status operation reports the last failed step until a later step succeeds. Its `cause` names the error class and driver code, such as `D1_ERROR` or a PostgreSQL SQLSTATE, without the error message. When `lastErrorCode` is set, keep direct writers stopped, resolve the reported problem, and send one confirmed retry. Activation cannot be cancelled or reset after it starts, so test this procedure against a staging copy and keep a current database backup.
 
-The re-index operation checks every entry in a collection again. The retry operation does the same for a collection that needs attention and clears the stored failure. Both clear the collection's failed entries first.
-
-The deactivation operation turns tracking off. Writes keep working while EmDash removes the usage records, and the state returns to `expanded`. It returns `409 MEDIA_USAGE_DEACTIVATION_BUSY` during setup, during a site import, or while a deleted collection's table is still being removed; `details.reason` names the cause.
+The re-index operation checks every entry in a collection again and discards the collection's failed entries. The retry operation does the same for a collection that needs attention, and also clears the last failed step that the status operation reports.
 
 The work-list operations expose failed or delayed entry indexing without returning content, media references, lease tokens, raw database errors, or an exact backlog count. Retrying one item is idempotent. `409 WORK_LEASE_ACTIVE` means a worker is still processing the item; the response includes `details.leaseExpiresAt`, so wait until that time and read the item again before retrying. `409 WORK_CHANGED` means another request changed the work item; read its current state rather than overwriting the newer work.
 
