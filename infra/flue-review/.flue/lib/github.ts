@@ -829,8 +829,8 @@ function comparisonFileDiff(file: ComparisonFile & { filename: string }, patch: 
 /**
  * The unified diff of `prFiles` between two PR heads, built from the compare
  * summary's patches. A full diff after a rebase or a merge of the base branch
- * carries every upstream change and can take minutes to download, so other
- * files are left out. Returns a reason instead when the change to `prFiles`
+ * carries every upstream change, and parsing it can exceed the Worker's CPU
+ * and memory limits, so other files are left out. Returns a reason instead when the change to `prFiles`
  * exceeds `maxLines`, cannot be listed completely, or the comparison fails.
  */
 export async function fetchFollowUpDiff(
