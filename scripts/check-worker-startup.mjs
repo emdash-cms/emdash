@@ -26,7 +26,7 @@ const forbiddenSources = [
 	{
 		label: "admin locale UI barrel or server/email/catalog modules",
 		pattern:
-			/(?:packages\/admin|@emdash-cms\/admin)\/(?:(?:src|dist)\/locales\/(?:(?:index|server|emails)\.[jt]s|[^/]+\/messages\.mjs)|dist\/(?:messages|loadMessages)-[^/]+\.js)|LocaleDirectionProvider/i,
+			/(?:packages\/admin|@emdash-cms\/admin)\/(?:(?:src|dist)\/locales\/(?:(?:index|server|emails)\.[jt]s|[^/]+\/(?:server-)?messages\.mjs)|dist\/(?:(?:server-)?messages|load(?:Server)?Messages)-[^/]+\.js)|LocaleDirectionProvider/i,
 	},
 ];
 

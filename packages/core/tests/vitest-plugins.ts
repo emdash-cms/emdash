@@ -32,6 +32,9 @@ const virtualStubs: Record<string, string> = {
 	// Vitest's default `import.meta.env.DEV`.
 	"virtual:emdash/build": "export const devServer = true;",
 	"virtual:emdash/build-time": "export const buildTime = 0;",
+	"virtual:emdash/admin-loader":
+		"export async function loadPluginAdmins() { return { pluginAdmins: {} }; }",
+	"virtual:emdash/auth-providers": "export const authProviders = {};",
 };
 
 /**

@@ -11,6 +11,7 @@ import {
 	createAdminLocaleResolverPlugin,
 	readAdminDateLocaleManifest,
 	readAdminLocaleManifest,
+	readAdminServerLocaleManifest,
 	resolveAdminLocales,
 } from "../../../../src/astro/integration/admin-locales.js";
 import { resolveAdminDist } from "../../../../src/astro/integration/vite-config.js";
@@ -70,6 +71,61 @@ describe("readAdminLocaleManifest", () => {
 		writeManifest(JSON.stringify({ locales: { en: "messages-en.js", de: "messages-de.js" } }));
 		expect(() => readAdminLocaleManifest(dir)).toThrow(
 			'lists "messages-de.js" for "de", but that file does not exist',
+		);
+	});
+});
+
+describe("readAdminServerLocaleManifest", () => {
+	let dir: string;
+
+	beforeEach(() => {
+		dir = mkdtempSync(join(tmpdir(), "emdash-admin-server-locales-"));
+	});
+
+	afterEach(() => {
+		rmSync(dir, { recursive: true, force: true });
+	});
+
+	it("maps every server catalog the installed admin package ships, matching the full locale manifest", () => {
+		const adminDist = resolveAdminDist();
+		const fullManifest = readAdminLocaleManifest(adminDist);
+		const serverManifest = readAdminServerLocaleManifest(adminDist);
+		expect(serverManifest).toBeDefined();
+		expect(Object.keys(serverManifest ?? {}).toSorted()).toEqual(
+			Object.keys(fullManifest).toSorted(),
+		);
+	});
+
+	it("returns undefined when an older manifest omits serverLocales", () => {
+		writeFileSync(join(dir, "locales-manifest.json"), JSON.stringify({ locales: { en: "en.js" } }));
+		expect(readAdminServerLocaleManifest(dir)).toBeUndefined();
+	});
+
+	it.each([
+		[
+			"non-string chunk names",
+			JSON.stringify({ locales: { en: "en.js" }, serverLocales: { en: 1 } }),
+		],
+		[
+			"no en catalog",
+			JSON.stringify({ locales: { en: "en.js" }, serverLocales: { de: "s-de.js" } }),
+		],
+	])("throws when serverLocales has %s", (_label, contents) => {
+		writeFileSync(join(dir, "locales-manifest.json"), contents);
+		expect(() => readAdminServerLocaleManifest(dir)).toThrow(/admin locale manifest .* is invalid/);
+	});
+
+	it("throws when a listed server chunk does not exist", () => {
+		writeFileSync(join(dir, "server-messages-en.js"), "");
+		writeFileSync(
+			join(dir, "locales-manifest.json"),
+			JSON.stringify({
+				locales: { en: "messages-en.js" },
+				serverLocales: { en: "server-messages-en.js", de: "server-messages-de.js" },
+			}),
+		);
+		expect(() => readAdminServerLocaleManifest(dir)).toThrow(
+			'lists "server-messages-de.js" for "de", but that file does not exist',
 		);
 	});
 });
@@ -153,8 +209,20 @@ describe("createAdminLocaleResolverPlugin", () => {
 		"sr-Latn": "messages-sr.js",
 	};
 
+	const serverManifest: AdminLocaleManifest = {
+		en: "server-messages-en.js",
+		de: "server-messages-de.js",
+		fr: "server-messages-fr.js",
+		"sr-Latn": "server-messages-sr.js",
+	};
+
 	function resolveWith(
-		options: { adminDistPath: string; adminSourcePath?: string; locales: string[] },
+		options: {
+			adminDistPath: string;
+			adminSourcePath?: string;
+			locales: string[];
+			serverManifest?: AdminLocaleManifest;
+		},
 		source: string,
 		importer: string,
 	) {
@@ -167,7 +235,8 @@ describe("createAdminLocaleResolverPlugin", () => {
 	describe("with the built admin package", () => {
 		const adminDistPath = "/site/node_modules/@emdash-cms/admin/dist";
 		const importer = `${adminDistPath}/loadMessages-abc.js`;
-		const options = { adminDistPath, locales: ["en", "de"] };
+		const serverImporter = `${adminDistPath}/loadServerMessages-abc.js`;
+		const options = { adminDistPath, locales: ["en", "de"], serverManifest };
 
 		it("resolves an excluded catalog chunk to the en chunk", () => {
 			expect(resolveWith(options, "./messages-fr.js", importer)).toBe(
@@ -176,11 +245,16 @@ describe("createAdminLocaleResolverPlugin", () => {
 			expect(resolveWith(options, "./messages-sr.js", importer)).toBe(
 				`${adminDistPath}/messages-en.js`,
 			);
+			expect(resolveWith(options, "./server-messages-fr.js", serverImporter)).toBe(
+				`${adminDistPath}/server-messages-en.js`,
+			);
 		});
 
 		it("leaves listed catalog chunks alone", () => {
 			expect(resolveWith(options, "./messages-de.js", importer)).toBeUndefined();
 			expect(resolveWith(options, "./messages-en.js", importer)).toBeUndefined();
+			expect(resolveWith(options, "./server-messages-de.js", serverImporter)).toBeUndefined();
+			expect(resolveWith(options, "./server-messages-en.js", serverImporter)).toBeUndefined();
 		});
 
 		it("leaves other imports alone", () => {
@@ -226,11 +300,25 @@ describe("createAdminLocaleResolverPlugin", () => {
 			expect(resolveWith(options, "./sr-Latn/messages.mjs", importer)).toBe(
 				`${adminDistPath}/locales/en/messages.mjs`,
 			);
+			expect(
+				resolveWith(
+					options,
+					"./fr/server-messages.mjs",
+					`${adminSourcePath}/locales/loadServerMessages.ts`,
+				),
+			).toBe(`${adminDistPath}/locales/en/server-messages.mjs`);
 		});
 
 		it("leaves listed source catalogs alone", () => {
 			expect(resolveWith(options, "./de/messages.mjs", importer)).toBeUndefined();
 			expect(resolveWith(options, "./en/messages.mjs", importer)).toBeUndefined();
+			expect(
+				resolveWith(
+					options,
+					"./de/server-messages.mjs",
+					`${adminSourcePath}/locales/loadServerMessages.ts`,
+				),
+			).toBeUndefined();
 		});
 
 		it("strips query and hash before matching source catalog imports", () => {
