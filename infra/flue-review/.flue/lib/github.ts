@@ -803,45 +803,75 @@ export async function fetchUnifiedDiff(
 const COMPARE_FILES_LIMIT = 300;
 
 export type FollowUpDiff =
-	| { readonly diff: string }
-	| { readonly diff?: undefined; readonly lines?: number };
+	| { readonly diff: string; readonly reason?: undefined }
+	| { readonly diff?: undefined; readonly reason: "too_large"; readonly lines?: number }
+	| { readonly diff?: undefined; readonly reason: "unavailable"; readonly error: string };
+
+interface ComparisonFile {
+	filename?: string;
+	previous_filename?: string;
+	status?: string;
+	additions?: number;
+	deletions?: number;
+	patch?: string;
+}
+
+function comparisonFileDiff(file: ComparisonFile & { filename: string }, patch: string): string {
+	const from = file.previous_filename ?? file.filename;
+	return [
+		`diff --git a/${from} b/${file.filename}`,
+		file.status === "added" ? "--- /dev/null" : `--- a/${from}`,
+		file.status === "removed" ? "+++ /dev/null" : `+++ b/${file.filename}`,
+		patch,
+	].join("\n");
+}
 
 /**
- * The unified diff between two PR heads, unless the change to `prFiles`
- * exceeds `maxLines` or the comparison lists too many files to count. The size
- * comes from the compare summary first, because after a rebase the full diff
- * carries every upstream change and can take minutes to download.
+ * The unified diff of `prFiles` between two PR heads, built from the compare
+ * summary's patches. A full diff after a rebase or a merge of the base branch
+ * carries every upstream change and can take minutes to download, so other
+ * files are left out. Returns a reason instead when the change to `prFiles`
+ * exceeds `maxLines`, cannot be listed completely, or the comparison fails.
  */
 export async function fetchFollowUpDiff(
 	token: GitHubToken | undefined,
 	owner: string,
 	repo: string,
-	prNumber: number,
 	fromHeadSha: string,
 	toHeadSha: string,
 	prFiles: ReadonlySet<string>,
 	maxLines: number,
 ): Promise<FollowUpDiff> {
 	const url = `${GITHUB_API}/repos/${owner}/${repo}/compare/${encodeURIComponent(fromHeadSha)}...${encodeURIComponent(toHeadSha)}`;
-	const res = token
-		? await coordinatedFetch(token, url, { headers: installationHeaders(token) })
-		: await githubFetch(url, { headers: GITHUB_HEADERS });
-	await requireGitHubResponse(res, "compare pull request heads");
-	const comparison = await res.json<{
-		files?: Array<{ filename?: string; additions?: number; deletions?: number }>;
-	}>();
-	const files = comparison.files ?? [];
-	if (files.length >= COMPARE_FILES_LIMIT) return {};
-	let lines = 0;
-	for (const file of files) {
-		if (file.filename && prFiles.has(file.filename)) {
-			lines += (file.additions ?? 0) + (file.deletions ?? 0);
-		}
+	let files: ComparisonFile[];
+	try {
+		const res = token
+			? await coordinatedFetch(token, url, { headers: installationHeaders(token) })
+			: await githubFetch(url, { headers: GITHUB_HEADERS });
+		await requireGitHubResponse(res, "compare pull request heads");
+		files = (await res.json<{ files?: ComparisonFile[] }>()).files ?? [];
+	} catch (error) {
+		if (error instanceof GitHubRateLimitError) throw error;
+		return { reason: "unavailable", error: error instanceof Error ? error.message : String(error) };
 	}
-	if (lines > maxLines) return { lines };
-	return {
-		diff: await fetchUnifiedDiff(owner, repo, prNumber, token, fromHeadSha, toHeadSha),
-	};
+	const changed = files.filter(
+		(file): file is ComparisonFile & { filename: string } =>
+			file.filename !== undefined && prFiles.has(file.filename),
+	);
+	// GitHub lists at most COMPARE_FILES_LIMIT files, so an unlisted PR file may still have changed.
+	if (files.length >= COMPARE_FILES_LIMIT && changed.length < prFiles.size) {
+		return { reason: "too_large" };
+	}
+	let lines = 0;
+	for (const file of changed) lines += (file.additions ?? 0) + (file.deletions ?? 0);
+	if (lines > maxLines) return { reason: "too_large", lines };
+	const diffs: string[] = [];
+	for (const file of changed) {
+		if (file.patch !== undefined) diffs.push(comparisonFileDiff(file, file.patch));
+		// GitHub leaves out the patch of a binary file, and of a text file too large to show.
+		else if ((file.additions ?? 0) + (file.deletions ?? 0) > 0) return { reason: "too_large" };
+	}
+	return { diff: diffs.join("\n") };
 }
 
 export async function fetchPullRequestRevision(

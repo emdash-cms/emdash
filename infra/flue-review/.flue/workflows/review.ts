@@ -477,7 +477,7 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 
 			let followUpFrom = followUpHead(activePayload, priorReview);
 			let changed: ChangedLines | undefined;
-			let largeFollowUp: { lines?: number; maxLines: number } | undefined;
+			let fullReviewNote: string | undefined;
 			if (followUpFrom) {
 				const maxLines = followUpMaxLines(env);
 				const followUp: FollowUpDiff =
@@ -487,7 +487,6 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 								token,
 								activePayload.owner,
 								activePayload.repo,
-								activePayload.prNumber,
 								followUpFrom,
 								revision.headSha,
 								new Set(changedLines(diff).keys()),
@@ -495,22 +494,31 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 							);
 				const scope =
 					followUp.diff === undefined
-						? { scoped: false as const, lines: followUp.lines }
+						? undefined
 						: { ...followUpScope(diff, followUp.diff, maxLines), diff: followUp.diff };
+				const lines = scope
+					? scope.lines
+					: followUp.reason === "too_large"
+						? followUp.lines
+						: undefined;
 				logReviewEvent("log", activePayload, runId, "follow-up scope chosen", {
 					priorHeadSha: followUpFrom,
-					changedLines: scope.lines,
+					changedLines: lines,
 					maxLines,
-					reviewMode: scope.scoped ? "scoped" : "full",
+					reviewMode: scope?.scoped ? "scoped" : "full",
+					...(followUp.reason === "unavailable" ? { comparisonError: followUp.error } : {}),
 				});
-				if (scope.scoped) {
+				if (scope?.scoped) {
 					changed = scope.changed;
 					await context.harness.fs.writeFile(
 						FOLLOW_UP_DIFF_PATH,
 						elideLargeDiffSections(scope.diff),
 					);
 				} else {
-					largeFollowUp = { lines: scope.lines, maxLines };
+					fullReviewNote =
+						followUp.reason === "unavailable"
+							? "The change since the last review could not be compared, so this is a full review."
+							: `The change since the last review${lines === undefined ? "" : ` (${lines} lines)`} was too large for a scoped follow-up, so this is a full review.`;
 					followUpFrom = undefined;
 				}
 			}
@@ -582,11 +590,7 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 						{
 							...(priorReview ? { priorReview } : {}),
 							...(changed ? { changed } : {}),
-							...(largeFollowUp
-								? {
-										footerNote: `The change since the last review${largeFollowUp.lines === undefined ? "" : ` (${largeFollowUp.lines} lines)`} was too large for a scoped follow-up, so this is a full review.`,
-									}
-								: {}),
+							...(fullReviewNote ? { footerNote: fullReviewNote } : {}),
 							maxSuggestions: maxSuggestions(env),
 							signal,
 						},
