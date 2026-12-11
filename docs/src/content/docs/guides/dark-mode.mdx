@@ -131,7 +131,7 @@ Images inserted into a Portable Text field with the editor's image button can ca
 }
 ```
 
-A `portableText` field inside a [block type](/guides/blocks/) accepts the same option. Enable **Dark mode variant** in the block type's field editor, or set `options: { darkVariant: true }` in the seed file or through the block-type API. Turning it on is a compatible change; turning it off is a breaking one.
+A `portableText` field inside a [block type](/guides/blocks/) accepts the same option. Set `options: { darkVariant: true }` on the field in the block type's version, in the seed file or through the schema API. Turning it on is a compatible change; turning it off is a breaking one.
 
 Select an image in the editor, open its settings, and click **Add dark mode variant**. The variant applies as soon as you pick it. Replacing the image keeps the variant, and removing the image removes both. The variant shares the image's alt text, caption, link, alignment, and display size.
 

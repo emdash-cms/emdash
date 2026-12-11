@@ -53,7 +53,7 @@ test.describe("Portable Text image dark variant", () => {
 	});
 
 	test("renders the image for the visitor's color scheme", async ({ page }) => {
-		const slug = "pt-image-dark-render";
+		const slug = `pt-image-dark-render-${crypto.randomUUID().slice(0, 8)}`;
 		const id = await createPost(page, headers, slug, [
 			imageNode({ asset: { _ref: "", url: DARK_URL }, width: 200, height: 100 }),
 		]);
@@ -78,7 +78,12 @@ test.describe("Portable Text image dark variant", () => {
 	});
 
 	test("adds a variant from the image settings and keeps it on save", async ({ admin, page }) => {
-		const id = await createPost(page, headers, "pt-image-dark-editor", [imageNode()]);
+		const id = await createPost(
+			page,
+			headers,
+			`pt-image-dark-editor-${crypto.randomUUID().slice(0, 8)}`,
+			[imageNode()],
+		);
 
 		await admin.goToEditContent("posts", id);
 		await admin.waitForLoading();

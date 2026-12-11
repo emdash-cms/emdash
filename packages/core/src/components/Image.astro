@@ -236,7 +236,7 @@ const resolved = await resolveImage({
 	width,
 	height,
 	blurhash: node.blurhash ?? (node.asset.meta?.blurhash as string | undefined),
-	dominantColor: node.dominantColor ?? (node.asset.meta?.dominantColor as string | undefined),
+	dominantColor: cssColor(node.dominantColor) ?? cssColor(node.asset.meta?.dominantColor),
 });
 const darkVariant = sanitizeImageDarkVariant(node.darkVariant);
 const resolvedDark = darkVariant ? await resolveImage(darkVariant) : null;
