@@ -155,4 +155,82 @@ describe("FTS repair", () => {
 		await expect(repo.delete("game", gameId)).resolves.toBe(true);
 		await expect(ftsManager.verifyAndRepairAll()).resolves.toBe(0);
 	});
+
+	it("does not rebuild a healthy index when a write commits during parity verification", async () => {
+		const executor = db.getExecutor();
+		const originalExecute = executor.executeQuery.bind(executor);
+		const countStatements: string[] = [];
+		let insertedDuringCheck = false;
+		const rebuildSpy = vi.spyOn(ftsManager, "rebuildIndex");
+
+		vi.spyOn(executor, "executeQuery").mockImplementation(async (compiledQuery) => {
+			const result = await originalExecute(compiledQuery);
+			const sqlText = compiledQuery.sql;
+			if (/count\s*\(\*\)/i.test(sqlText)) {
+				countStatements.push(sqlText);
+				if (
+					!insertedDuringCheck &&
+					sqlText.includes("ec_game") &&
+					!sqlText.includes("_emdash_fts_game_docsize")
+				) {
+					insertedDuringCheck = true;
+					await repo.create({
+						type: "game",
+						slug: "concurrent-game",
+						status: "published",
+						data: { title: "Concurrent Game" },
+					});
+				}
+			}
+			return result;
+		});
+
+		const repaired = await ftsManager.verifyAndRepairIndex("game");
+
+		expect(countStatements).toHaveLength(1);
+		expect(repaired).toBe(false);
+		expect(rebuildSpy).not.toHaveBeenCalled();
+	});
+
+	it("returns false without rebuilding when a collection has row-count drift but no searchable fields", async () => {
+		await sql`DELETE FROM ${sql.ref("_emdash_fts_game")} WHERE id = ${gameId}`.execute(db);
+		await db.updateTable("_emdash_fields").set({ searchable: 0 }).execute();
+		const rebuildSpy = vi.spyOn(ftsManager, "rebuildIndex");
+
+		const repaired = await ftsManager.verifyAndRepairIndex("game");
+
+		expect(repaired).toBe(false);
+		expect(rebuildSpy).not.toHaveBeenCalled();
+	});
+
+	it("does not allow concurrent verification to resurrect an FTS table during disableSearch", async () => {
+		const executor = db.getExecutor();
+		const originalExecute = executor.executeQuery.bind(executor);
+		let verifiedDuringDisable = false;
+		let repairResult = false;
+
+		vi.spyOn(executor, "executeQuery").mockImplementation(async (compiledQuery) => {
+			const result = await originalExecute(compiledQuery);
+			if (
+				!verifiedDuringDisable &&
+				/DROP\s+TABLE\s+IF\s+EXISTS\s+"_emdash_fts_game"/i.test(compiledQuery.sql)
+			) {
+				verifiedDuringDisable = true;
+				repairResult = await ftsManager.verifyAndRepairIndex("game");
+			}
+			return result;
+		});
+
+		await ftsManager.disableSearch("game");
+
+		expect(verifiedDuringDisable).toBe(true);
+		expect(repairResult).toBe(false);
+		expect(await ftsManager.getSearchConfig("game")).toMatchObject({ enabled: false });
+		expect(await ftsManager.ftsTableExists("game")).toBe(false);
+		const triggers = await sql<{ name: string }>`
+			SELECT name FROM sqlite_master
+			WHERE type = 'trigger' AND name LIKE '_emdash_fts_game_%'
+		`.execute(db);
+		expect(triggers.rows).toEqual([]);
+	});
 });

@@ -644,13 +644,13 @@ export class FTSManager {
 	 */
 	async disableSearch(collectionSlug: string): Promise<void> {
 		if (!isSqlite(this.db)) return;
-		await this.dropFtsTable(collectionSlug);
 		const existing = await this.getSearchConfig(collectionSlug);
 		await this.setSearchConfig(collectionSlug, {
 			enabled: false,
 			weights: existing?.weights,
 			tokenize: existing?.tokenize,
 		});
+		await this.dropFtsTable(collectionSlug);
 	}
 
 	/**
@@ -700,11 +700,11 @@ export class FTSManager {
 		const fields = await this.getSearchableFields(collectionSlug);
 		const config = await this.getSearchConfig(collectionSlug);
 
-		if (!(await this.ftsTableExists(collectionSlug))) {
-			if (!config?.enabled || fields.length === 0) {
-				return false;
-			}
+		if (!config?.enabled || fields.length === 0) {
+			return false;
+		}
 
+		if (!(await this.ftsTableExists(collectionSlug))) {
 			console.warn(`FTS index for "${collectionSlug}" is missing. Rebuilding.`);
 			await this.rebuildIndex(collectionSlug, fields, config.weights, config.tokenize);
 			return true;
@@ -720,34 +720,29 @@ export class FTSManager {
 				) AS ${sql.ref("needsRepair")}
 				WHERE NOT EXISTS (SELECT 1 FROM ${sql.ref(ftsDocsizeTable)})
 			`.execute(this.db);
-			if (emptyIndex.rows[0]?.needsRepair && fields.length > 0) {
-				await this.rebuildIndex(collectionSlug, fields, config?.weights, config?.tokenize);
+			if (emptyIndex.rows[0]?.needsRepair) {
+				await this.rebuildIndex(collectionSlug, fields, config.weights, config.tokenize);
 				return true;
 			}
 			return false;
 		}
 
-		// Row count parity check against the docsize shadow table, which
-		// tracks rows actually present in the full-text index.
-		const contentCount = await sql<{ count: number }>`
-			SELECT COUNT(*) as count FROM ${sql.ref(contentTable)}
-			WHERE deleted_at IS NULL
+		// Read both counts in one statement so a trigger-synchronized content
+		// write cannot interleave between snapshots and trigger a spurious rebuild.
+		const counts = await sql<{ contentRows: number; ftsRows: number }>`
+			SELECT
+				(SELECT COUNT(*) FROM ${sql.ref(contentTable)} WHERE deleted_at IS NULL) AS ${sql.ref("contentRows")},
+				(SELECT COUNT(*) FROM ${sql.ref(ftsDocsizeTable)}) AS ${sql.ref("ftsRows")}
 		`.execute(this.db);
 
-		const ftsCount = await sql<{ count: number }>`
-			SELECT COUNT(*) as count FROM "${sql.raw(ftsDocsizeTable)}"
-		`.execute(this.db);
-
-		const contentRows = contentCount.rows[0]?.count ?? 0;
-		const ftsRows = ftsCount.rows[0]?.count ?? 0;
+		const contentRows = Number(counts.rows[0]?.contentRows ?? 0);
+		const ftsRows = Number(counts.rows[0]?.ftsRows ?? 0);
 
 		if (contentRows !== ftsRows) {
 			console.warn(
 				`FTS index for "${collectionSlug}" has ${ftsRows} rows but content table has ${contentRows}. Rebuilding.`,
 			);
-			if (fields.length > 0) {
-				await this.rebuildIndex(collectionSlug, fields, config?.weights, config?.tokenize);
-			}
+			await this.rebuildIndex(collectionSlug, fields, config.weights, config.tokenize);
 			return true;
 		}
 
