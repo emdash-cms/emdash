@@ -192,181 +192,181 @@ msgstr "（版本过高）"
 #: packages/admin/src/components/ContentTypeList.tsx:213
 #: packages/admin/src/components/RepeaterField.tsx:166
 msgid "{0, plural, one {(# item)} other {(# items)}}"
-msgstr "{0, plural, one {（# 个项目）} other {（# 个项目）}}"
+msgstr "{0, plural, other {（# 个项目）}}"
 
 #. placeholder {0}: bounds.max
 #: packages/admin/src/components/ContentEditor.tsx:5115
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
-msgstr "{0, plural, one {{counted}，共 # 个字符（至少 {min}）} other {{counted}，共 # 个字符（至少 {min}）}}"
+msgstr "{0, plural, other {{counted}，共 # 个字符（至少 {min}）}}"
 
 #. placeholder {0}: bounds.max
 #: packages/admin/src/components/ContentEditor.tsx:5120
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
-msgstr "{0, plural, one {{counted}，共 # 个字符} other {{counted}，共 # 个字符}}"
+msgstr "{0, plural, other {{counted}，共 # 个字符}}"
 
 #. placeholder {0}: 1
 #. placeholder {0}: value.bylineIds.length
 #: packages/admin/src/components/BylineFilter.tsx:105
 #: packages/admin/src/components/BylineFilter.tsx:106
 msgid "{0, plural, one {# byline} other {# bylines}}"
-msgstr "{0, plural, one {# 个署名} other {# 个署名}}"
+msgstr "{0, plural, other {# 个署名}}"
 
 #. placeholder {0}: seedInfo.collections
 #: packages/admin/src/components/SetupWizard.tsx:223
 msgid "{0, plural, one {# collection} other {# collections}}"
-msgstr "{0, plural, one {# 个合集} other {# 个合集}}"
+msgstr "{0, plural, other {# 个合集}}"
 
 #. placeholder {0}: result.comments.imported
 #: packages/admin/src/components/WordPressImport.tsx:2342
 msgid "{0, plural, one {# comment imported} other {# comments imported}}"
-msgstr "{0, plural, one {已导入 # 条评论} other {已导入 # 条评论}}"
+msgstr "{0, plural, other {已导入 # 条评论}}"
 
 #. placeholder {0}: result.affected
 #: packages/admin/src/router.tsx:3163
 msgid "{0, plural, one {# comment updated} other {# comments updated}}"
-msgstr "{0, plural, one {# 条评论已更新} other {# 条评论已更新}}"
+msgstr "{0, plural, other {# 条评论已更新}}"
 
 #. placeholder {0}: comments.length
 #: packages/admin/src/components/comments/CommentInbox.tsx:400
 msgid "{0, plural, one {# comment} other {# comments}}"
-msgstr "{0, plural, one {# 条评论} other {# 条评论}}"
+msgstr "{0, plural, other {# 条评论}}"
 
 #. placeholder {0}: result.errors.length
 #: packages/admin/src/components/WordPressImport.tsx:2353
 msgid "{0, plural, one {# content error} other {# content errors}}"
-msgstr "{0, plural, one {# 个内容错误} other {# 个内容错误}}"
+msgstr "{0, plural, other {# 个内容错误}}"
 
 #. placeholder {0}: result.imported
 #: packages/admin/src/components/WordPressImport.tsx:2284
 msgid "{0, plural, one {# content item imported} other {# content items imported}}"
-msgstr "{0, plural, one {# 个内容项已导入} other {# 个内容项已导入}}"
+msgstr "{0, plural, other {# 个内容项已导入}}"
 
 #. placeholder {0}: states.length
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:406
 msgid "{0, plural, one {# entry} other {# entries}}"
-msgstr "{0, plural, one {# 个条目} other {# 个条目}}"
+msgstr "{0, plural, other {# 个条目}}"
 
 #. placeholder {0}: count ?? issues.length
 #: packages/admin/src/components/BlocksField.tsx:579
 msgid "{0, plural, one {# field needs attention} other {# fields need attention}}"
-msgstr "{0, plural, one {# 个字段需要处理} other {# 个字段需要处理}}"
+msgstr "{0, plural, other {# 个字段需要处理}}"
 
 #. placeholder {0}: relation.boundFields.length
 #: packages/admin/src/components/RelationList.tsx:178
 msgid "{0, plural, one {# field} other {# fields}}"
-msgstr "{0, plural, one {# 个字段} other {# 个字段}}"
+msgstr "{0, plural, other {# 个字段}}"
 
 #. placeholder {0}: uploadQueue.jobs.filter( (job) => job.status === "queued" || job.status === "uploading", ).length
 #: packages/admin/src/components/MediaPickerModal.tsx:1673
 msgid "{0, plural, one {# file uploading} other {# files uploading}}"
-msgstr "{0, plural, one {# 个文件正在上传} other {# 个文件正在上传}}"
+msgstr "{0, plural, other {# 个文件正在上传}}"
 
 #. placeholder {0}: uploadQueue.overflowCount
 #: packages/admin/src/components/MediaPickerModal.tsx:1360
 msgid "{0, plural, one {# file was not added because the upload list is full.} other {# files were not added because the upload list is full.}}"
-msgstr "{0, plural, one {# 个文件未添加，因为上传列表已满。} other {# 个文件未添加，因为上传列表已满。}}"
+msgstr "{0, plural, other {# 个文件未添加，因为上传列表已满。}}"
 
 #. placeholder {0}: locationFolders.length
 #. placeholder {0}: visibleFolders.length
 #: packages/admin/src/components/MediaDetailPanel.tsx:1525
 #: packages/admin/src/components/MediaLibrary.tsx:979
 msgid "{0, plural, one {# folder loaded} other {# folders loaded}}"
-msgstr "{0, plural, one {已加载 # 个文件夹} other {已加载 # 个文件夹}}"
+msgstr "{0, plural, other {已加载 # 个文件夹}}"
 
 #. placeholder {0}: item.count
 #. placeholder {0}: redirect.hits
 #: packages/admin/src/components/Redirects.tsx:383
 #: packages/admin/src/components/Redirects.tsx:506
 msgid "{0, plural, one {# hit} other {# hits}}"
-msgstr "{0, plural, one {# 次点击} other {# 次点击}}"
+msgstr "{0, plural, other {# 次点击}}"
 
 #. placeholder {0}: menu.itemCount ?? 0
 #: packages/admin/src/components/MenuCard.tsx:46
 msgid "{0, plural, one {# item} other {# items}}"
-msgstr "{0, plural, one {# 个项目} other {# 个项目}}"
+msgstr "{0, plural, other {# 个项目}}"
 
 #. placeholder {0}: relation.linkCount
 #: packages/admin/src/components/RelationImpact.tsx:53
 #: packages/admin/src/components/RelationList.tsx:174
 #: packages/admin/src/components/RelationsPanel.tsx:197
 msgid "{0, plural, one {# link} other {# links}}"
-msgstr "{0, plural, one {# 个链接} other {# 个链接}}"
+msgstr "{0, plural, other {# 个链接}}"
 
 #. placeholder {0}: tagMatches?.matchCount ?? 0
 #: packages/admin/src/components/TaxonomyManager.tsx:1309
 msgid "{0, plural, one {# matching tag} other {# matching tags}}"
-msgstr "{0, plural, one {# 个匹配的标签} other {# 个匹配的标签}}"
+msgstr "{0, plural, other {# 个匹配的标签}}"
 
 #. placeholder {0}: mcpTools.length
 #: packages/admin/src/components/PluginManager.tsx:533
 msgid "{0, plural, one {# MCP tool} other {# MCP tools}}"
-msgstr "{0, plural, one {# 个 MCP 工具} other {# 个 MCP 工具}}"
+msgstr "{0, plural, other {# 个 MCP 工具}}"
 
 #. placeholder {0}: mediaResult.failed.length
 #: packages/admin/src/components/WordPressImport.tsx:2358
 msgid "{0, plural, one {# media error} other {# media errors}}"
-msgstr "{0, plural, one {# 个媒体错误} other {# 个媒体错误}}"
+msgstr "{0, plural, other {# 个媒体错误}}"
 
 #. placeholder {0}: mediaResult.imported.length
 #: packages/admin/src/components/WordPressImport.tsx:2300
 msgid "{0, plural, one {# media file imported} other {# media files imported}}"
-msgstr "{0, plural, one {# 个媒体文件已导入} other {# 个媒体文件已导入}}"
+msgstr "{0, plural, other {# 个媒体文件已导入}}"
 
 #. placeholder {0}: result.menus.created
 #: packages/admin/src/components/WordPressImport.tsx:2325
 msgid "{0, plural, one {# menu imported} other {# menus imported}}"
-msgstr "{0, plural, one {已导入 # 个菜单} other {已导入 # 个菜单}}"
+msgstr "{0, plural, other {已导入 # 个菜单}}"
 
 #. placeholder {0}: result.menus.skipped
 #: packages/admin/src/components/WordPressImport.tsx:2333
 msgid "{0, plural, one {# menu skipped (already exists)} other {# menus skipped (already exist)}}"
-msgstr "{0, plural, one {已跳过 # 个菜单（已存在）} other {已跳过 # 个菜单（已存在）}}"
+msgstr "{0, plural, other {已跳过 # 个菜单（已存在）}}"
 
 #. placeholder {0}: navMenus.length
 #: packages/admin/src/components/WordPressImport.tsx:1972
 msgid "{0, plural, one {# menu will be imported} other {# menus will be imported}}"
-msgstr "{0, plural, one {# 个菜单将导入} other {# 个菜单将导入}}"
+msgstr "{0, plural, other {# 个菜单将导入}}"
 
 #. placeholder {0}: users.length
 #: packages/admin/src/components/presence/PresenceAvatars.tsx:68
 msgid "{0, plural, one {# other person here} other {# other people here}}"
-msgstr "{0, plural, one {另有 # 人在此} other {另有 # 人在此}}"
+msgstr "{0, plural, other {另有 # 人在此}}"
 
 #. placeholder {0}: capabilities.length
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:224
 msgid "{0, plural, one {# permission requested} other {# permissions requested}}"
-msgstr "{0, plural, one {已请求 # 项权限} other {已请求 # 项权限}}"
+msgstr "{0, plural, other {已请求 # 项权限}}"
 
 #. placeholder {0}: plugin.capabilities.length
 #: packages/admin/src/components/MarketplaceBrowse.tsx:290
 #: packages/admin/src/components/PluginManager.tsx:547
 msgid "{0, plural, one {# permission} other {# permissions}}"
-msgstr "{0, plural, one {# 个权限} other {# 个权限}}"
+msgstr "{0, plural, other {# 个权限}}"
 
 #. placeholder {0}: plugins.length
 #: packages/admin/src/components/PluginManager.tsx:215
 msgid "{0, plural, one {# plugin} other {# plugins}}"
-msgstr "{0, plural, one {# 个插件} other {# 个插件}}"
+msgstr "{0, plural, other {# 个插件}}"
 
 #. placeholder {0}: mapping.postCount
 #: packages/admin/src/components/WordPressImport.tsx:2597
 msgid "{0, plural, one {# post} other {# posts}}"
-msgstr "{0, plural, one {# 篇文章} other {# 篇文章}}"
+msgstr "{0, plural, other {# 篇文章}}"
 
 #. placeholder {0}: loopRedirectIds.size
 #: packages/admin/src/components/Redirects.tsx:805
 msgid "{0, plural, one {# redirect is part of a loop.} other {# redirects are part of a loop.}}"
-msgstr "{0, plural, one {# 个重定向是循环的一部分。} other {# 个重定向是循环的一部分。}}"
+msgstr "{0, plural, other {# 个重定向是循环的一部分。}}"
 
 #. placeholder {0}: principal.references
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:335
 msgid "{0, plural, one {# reference} other {# references}}"
-msgstr "{0, plural, one {# 个引用} other {# 个引用}}"
+msgstr "{0, plural, other {# 个引用}}"
 
 #. placeholder {0}: participating.length
 #: packages/admin/src/components/RelationsPanel.tsx:69
 msgid "{0, plural, one {# relation this content type takes part in} other {# relations this content type takes part in}}"
-msgstr "{0, plural, one {该内容类型参与 # 个关联关系} other {该内容类型参与 # 个关联关系}}"
+msgstr "{0, plural, other {该内容类型参与 # 个关联关系}}"
 
 #. placeholder {0}: controls.rows
 #. placeholder {0}: state.rows
@@ -376,102 +376,102 @@ msgstr "{0, plural, one {该内容类型参与 # 个关联关系} other {该内�
 #: packages/admin/src/components/editor/TableControls.tsx:223
 #: packages/admin/src/components/PortableTextEditor.tsx:4395
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
-msgstr "已选中 {0, plural, one {# 行} other {# 行}} × {1, plural, one {# 列} other {# 列}}"
+msgstr "已选中 {0, plural, other {# 行}} × {1, plural, other {# 列}}"
 
 #. placeholder {0}: result.skipped
 #: packages/admin/src/components/WordPressImport.tsx:2292
 msgid "{0, plural, one {# skipped (already exists)} other {# skipped (already exist)}}"
-msgstr "{0, plural, one {# 个已跳过（已存在）} other {# 个已跳过（已存在）}}"
+msgstr "{0, plural, other {# 个已跳过（已存在）}}"
 
 #. placeholder {0}: result.taxonomyAssignments
 #: packages/admin/src/components/WordPressImport.tsx:2316
 msgid "{0, plural, one {# taxonomy assignment} other {# taxonomy assignments}}"
-msgstr "{0, plural, one {# 个分类法分配} other {# 个分类法分配}}"
+msgstr "{0, plural, other {# 个分类法分配}}"
 
 #. placeholder {0}: result.taxonomiesCreated.length
 #: packages/admin/src/components/WordPressImport.tsx:2308
 msgid "{0, plural, one {# taxonomy created} other {# taxonomies created}}"
-msgstr "{0, plural, one {已创建 # 个分类法} other {已创建 # 个分类法}}"
+msgstr "{0, plural, other {已创建 # 个分类法}}"
 
 #. placeholder {0}: uploadQueue.failedCount
 #: packages/admin/src/components/MediaPickerModal.tsx:1680
 msgid "{0, plural, one {# upload failed} other {# uploads failed}}"
-msgstr "{0, plural, one {# 个上传失败} other {# 个上传失败}}"
+msgstr "{0, plural, other {# 个上传失败}}"
 
 #. placeholder {0}: blockType.versions.length
 #: packages/admin/src/components/BlockTypeList.tsx:72
 msgid "{0, plural, one {# version} other {# versions}}"
-msgstr "{0, plural, one {# 个版本} other {# 个版本}}"
+msgstr "{0, plural, other {# 个版本}}"
 
 #. placeholder {0}: section.keywords.length - 3
 #: packages/admin/src/components/Sections.tsx:498
 msgid "{0, plural, one {+# more} other {+# more}}"
-msgstr "{0, plural, one {还有 # 项} other {还有 # 项}}"
+msgstr "{0, plural, other {还有 # 项}}"
 
 #. placeholder {0}: selectedItems.length
 #: packages/admin/src/components/MediaPickerModal.tsx:901
 msgid "{0, plural, one {Add # file} other {Add # files}}"
-msgstr "{0, plural, one {添加 # 个文件} other {添加 # 个文件}}"
+msgstr "{0, plural, other {添加 # 个文件}}"
 
 #. placeholder {0}: selectedItems.length
 #: packages/admin/src/components/MediaPickerModal.tsx:904
 msgid "{0, plural, one {Add # image} other {Add # images}}"
-msgstr "{0, plural, one {添加 # 张图片} other {添加 # 张图片}}"
+msgstr "{0, plural, other {添加 # 张图片}}"
 
 #. placeholder {0}: selectedItems.length
 #: packages/admin/src/components/MediaPickerModal.tsx:903
 msgid "{0, plural, one {Add # video} other {Add # videos}}"
-msgstr "{0, plural, one {添加 # 个视频} other {添加 # 个视频}}"
+msgstr "{0, plural, other {添加 # 个视频}}"
 
 #. placeholder {0}: bounds.min
 #: packages/admin/src/components/ContentEditor.tsx:5125
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
-msgstr "{0, plural, one {至少 # 个字符} other {至少 # 个字符}}"
+msgstr "{0, plural, other {至少 # 个字符}}"
 
 #. placeholder {0}: state.columns
 #: packages/admin/src/components/editor/TableControls.tsx:230
 msgid "{0, plural, one {Column deleted} other {# columns deleted}}"
-msgstr "{0, plural, one {已删除列} other {已删除 # 列}}"
+msgstr "{0, plural, other {已删除 # 列}}"
 
 #. placeholder {0}: fields.length
 #: packages/admin/src/components/ContentTypeEditor.tsx:802
 msgid "{0, plural, one {field} other {fields}}"
-msgstr "{0, plural, one {字段} other {字段}}"
+msgstr "{0, plural, other {字段}}"
 
 #. placeholder {0}: stats.mediaCount
 #: packages/admin/src/components/Dashboard.tsx:532
 msgid "{0, plural, one {Media file} other {Media files}}"
-msgstr "{0, plural, one {媒体文件} other {媒体文件}}"
+msgstr "{0, plural, other {媒体文件}}"
 
 #. placeholder {0}: policyRejected - policyRejections.length
 #: packages/admin/src/components/Dashboard.tsx:305
 msgid "{0, plural, one {One more entry is not shown.} other {# more entries are not shown.}}"
-msgstr "{0, plural, one {还有 # 个条目未显示。} other {还有 # 个条目未显示。}}"
+msgstr "{0, plural, other {还有 # 个条目未显示。}}"
 
 #. placeholder {0}: bulkDeleteIds.length
 #: packages/admin/src/components/comments/CommentInbox.tsx:485
 msgid "{0, plural, one {Permanently delete # comment? This cannot be undone.} other {Permanently delete # comments? This cannot be undone.}}"
-msgstr "{0, plural, one {永久删除 # 条评论？此操作无法撤销。} other {永久删除 # 条评论？此操作无法撤销。}}"
+msgstr "{0, plural, other {永久删除 # 条评论？此操作无法撤销。}}"
 
 #. placeholder {0}: state.rows
 #: packages/admin/src/components/editor/TableControls.tsx:228
 msgid "{0, plural, one {Row deleted} other {# rows deleted}}"
-msgstr "{0, plural, one {已删除行} other {已删除 # 行}}"
+msgstr "{0, plural, other {已删除 # 行}}"
 
 #. placeholder {0}: names.length - SCAFFOLD_NAMES_SHOWN
 #: packages/admin/src/components/settings/transfer/ImportReview.tsx:574
 msgid "{0, plural, one {Show # more} other {Show # more}}"
-msgstr "{0, plural, one {显示更多 # 项} other {显示更多 # 项}}"
+msgstr "{0, plural, other {显示更多 # 项}}"
 
 #. placeholder {0}: users.length
 #: packages/admin/src/components/presence/PresenceAvatars.tsx:153
 msgid "{0, plural, one {Show the # person here} other {Show the # people here}}"
-msgstr "{0, plural, one {显示在此的 # 人} other {显示在此的 # 人}}"
+msgstr "{0, plural, other {显示在此的 # 人}}"
 
 #. placeholder {0}: stats.userCount
 #: packages/admin/src/components/Dashboard.tsx:540
 msgid "{0, plural, one {User} other {Users}}"
-msgstr "{0, plural, one {用户} other {用户}}"
+msgstr "{0, plural, other {用户}}"
 
 #. placeholder {0}: envLabel(m.key)
 #. placeholder {1}: m.required
@@ -652,7 +652,7 @@ msgstr "{base} 到：{0}"
 #: packages/admin/src/components/PortableTextEditor.tsx:2087
 #: packages/admin/src/components/PortableTextEditor.tsx:2099
 msgid "{characters, plural, one {# character} other {# characters}}"
-msgstr "{characters, plural, one {# 个字符} other {# 个字符}}"
+msgstr "{characters, plural, other {# 个字符}}"
 
 #: packages/admin/src/components/ContentList.tsx:963
 msgid "{collectionLabel} pagination"
@@ -660,7 +660,7 @@ msgstr "{collectionLabel} 分页"
 
 #: packages/admin/src/components/editor/TableControls.tsx:199
 msgid "{columns, plural, one {Column deleted} other {# columns deleted}}"
-msgstr "{columns, plural, one {已删除列} other {已删除 # 列}}"
+msgstr "{columns, plural, other {已删除 # 列}}"
 
 #. placeholder {0}: rows.length
 #: packages/admin/src/components/MediaUploadDialog.tsx:314
@@ -674,30 +674,30 @@ msgstr "{0} 个上传中已完成 {completedCount} 个"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:419
 msgid "{count, plural, one {# block} other {# blocks}}"
-msgstr "{count, plural, one {# 个区块} other {# 个区块}}"
+msgstr "{count, plural, other {# 个区块}}"
 
 #: packages/admin/src/components/editorial/FieldCommentsButton.tsx:60
 msgid "{count, plural, one {# comment thread on {label}} other {# comment threads on {label}}}"
-msgstr "{count, plural, one {{label} 上有 # 个批注串} other {{label} 上有 # 个批注串}}"
+msgstr "{count, plural, other {{label} 上有 # 个批注串}}"
 
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:420
 msgid "{count, plural, one {# entry} other {# entries}}"
-msgstr "{count, plural, one {# 个条目} other {# 个条目}}"
+msgstr "{count, plural, other {# 个条目}}"
 
 #: packages/admin/src/components/WordPressImport.tsx:2141
 msgid "{count, plural, one {# file} other {# files}}"
-msgstr "{count, plural, one {# 个文件} other {# 个文件}}"
+msgstr "{count, plural, other {# 个文件}}"
 
 #: packages/admin/src/components/BlockListField.tsx:167
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:421
 #: packages/admin/src/components/WordPressImport.tsx:2430
 msgid "{count, plural, one {# item} other {# items}}"
-msgstr "{count, plural, one {# 个项目} other {# 个项目}}"
+msgstr "{count, plural, other {# 个项目}}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:186
 msgid "visualEditing.showMoreReplies"
-msgstr ""
+msgstr "{count, plural, other {再显示 # 条回复}}"
 
 #: packages/admin/src/components/WordPressImport.tsx:2212
 msgid "{current} of {total}"
@@ -713,49 +713,49 @@ msgstr "{dayLabel}, {timeLabel}"
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:120
 msgid "{earlierCount, plural, one {Show # earlier entry} other {Show # earlier entries}}"
-msgstr "{earlierCount, plural, one {显示更早的 # 个条目} other {显示更早的 # 个条目}}"
+msgstr "{earlierCount, plural, other {显示更早的 # 个条目}}"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:238
 msgid "{failed, plural, one {# email could not be sent. Check the email provider.} other {# emails could not be sent. Check the email provider.}}"
-msgstr "{failed, plural, one {# 封邮件未能发送。请检查邮件服务提供商。} other {# 封邮件未能发送。请检查邮件服务提供商。}}"
+msgstr "{failed, plural, other {# 封邮件未能发送。请检查邮件服务提供商。}}"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:201
 msgid "{failedCount, plural, one {# upload failed} other {# uploads failed}}"
-msgstr "{failedCount, plural, one {# 个上传失败} other {# 个上传失败}}"
+msgstr "{failedCount, plural, other {# 个上传失败}}"
 
 #: packages/admin/src/components/settings/transfer/ImportSection.tsx:262
 msgid "{filesMissing, plural, one {# file still needs to be uploaded. Choose the same package file again to finish; files already uploaded are skipped.} other {# files still need to be uploaded. Choose the same package file again to finish; files already uploaded are skipped.}}"
-msgstr "{filesMissing, plural, one {还有 # 个文件需要上传。请再次选择相同的包文件以完成；已上传的文件将被跳过。} other {还有 # 个文件需要上传。请再次选择相同的包文件以完成；已上传的文件将被跳过。}}"
+msgstr "{filesMissing, plural, other {还有 # 个文件需要上传。请再次选择相同的包文件以完成；已上传的文件将被跳过。}}"
 
 #. placeholder {0}: hasMore ? "+" : ""
 #. placeholder {1}: hasMore ? "+" : ""
 #: packages/admin/src/components/ContentList.tsx:1515
 msgid "{filteredCount, plural, one {#{0} item} other {#{1} items}}"
-msgstr "{filteredCount, plural, one {#{0} 个项目} other {#{1} 个项目}}"
+msgstr "{filteredCount, plural, other {#{1} 个项目}}"
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:340
 msgid "{hidden, plural, one {# more entry on {date}} other {# more entries on {date}}}"
-msgstr "{hidden, plural, one {{date} 还有 # 个条目} other {{date} 还有 # 个条目}}"
+msgstr "{hidden, plural, other {{date} 还有 # 个条目}}"
 
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:347
 msgid "{hidden, plural, one {+# more} other {+# more}}"
-msgstr "{hidden, plural, one {还有 # 项} other {还有 # 项}}"
+msgstr "{hidden, plural, other {还有 # 项}}"
 
 #: packages/admin/src/components/Dashboard.tsx:654
 msgid "{hiddenCount, plural, one {Show # more collection} other {Show # more collections}}"
-msgstr ""
+msgstr "{hiddenCount, plural, other {再显示 # 个合集}}"
 
 #: packages/admin/src/components/revisions/RevisionList.tsx:392
 msgid "{hiddenCount, plural, one {Show # more} other {Show # more}}"
-msgstr "{hiddenCount, plural, one {再显示 # 个} other {再显示 # 个}}"
+msgstr "{hiddenCount, plural, other {再显示 # 个}}"
 
 #: packages/admin/src/components/Dashboard.tsx:292
 msgid "{hiddenRejectionCount, plural, one {Show # more entry} other {Show # more entries}}"
-msgstr ""
+msgstr "{hiddenRejectionCount, plural, other {再显示 # 个条目}}"
 
 #: packages/admin/src/components/editorial/MarginComments.tsx:950
 msgid "{hiddenReplies, plural, one {# reply} other {# replies}}"
-msgstr "{hiddenReplies, plural, one {# 条回复} other {# 条回复}}"
+msgstr "{hiddenReplies, plural, other {# 条回复}}"
 
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:44
 msgid "{host} does not resolve to a public address"
@@ -763,7 +763,7 @@ msgstr "{host} 未解析到公网地址"
 
 #: packages/admin/src/components/MediaImportSummary.tsx:9
 msgid "{importedFiles, plural, one {<count>#</count> file imported} other {<count>#</count> files imported}}"
-msgstr "{importedFiles, plural, one {已导入 <count>#</count> 个文件} other {已导入 <count>#</count> 个文件}}"
+msgstr "{importedFiles, plural, other {已导入 <count>#</count> 个文件}}"
 
 #: packages/admin/src/components/LocaleSwitcher.tsx:117
 msgid "{label} — no translation"
@@ -833,7 +833,7 @@ msgstr "{list} +{more}"
 
 #: packages/admin/src/components/ContentList.tsx:1504
 msgid "{matchCount, plural, one {# item matching \"{searchQuery}\"} other {# items matching \"{searchQuery}\"}}"
-msgstr "{matchCount, plural, one {# 个项目匹配“{searchQuery}”} other {# 个项目匹配“{searchQuery}”}}"
+msgstr "{matchCount, plural, other {# 个项目匹配“{searchQuery}”}}"
 
 #: packages/admin/src/components/WordPressImport.tsx:2584
 msgid "{matchedCount} of {totalCount} assigned"
@@ -845,43 +845,43 @@ msgstr "{totalCount} 位作者中 {matchedCount} 位已通过邮箱匹配"
 
 #: packages/admin/src/lib/content-validation-errors.ts:100
 msgid "{maximum, plural, one {{name} can have at most # character.} other {{name} can have at most # characters.}}"
-msgstr "{maximum, plural, one {{name} 最多只能有 # 个字符。} other {{name} 最多只能有 # 个字符。}}"
+msgstr "{maximum, plural, other {{name} 最多只能有 # 个字符。}}"
 
 #: packages/admin/src/lib/content-validation-errors.ts:106
 msgid "{maximum, plural, one {{name} can have at most # item.} other {{name} can have at most # items.}}"
-msgstr "{maximum, plural, one {{name} 最多只能有 # 项。} other {{name} 最多只能有 # 项。}}"
+msgstr "{maximum, plural, other {{name} 最多只能有 # 项。}}"
 
 #: packages/admin/src/components/block-field-notes.tsx:75
 msgid "{maximum, plural, one {Keep to # item} other {Keep to # items}}"
-msgstr "{maximum, plural, one {最多 # 项} other {最多 # 项}}"
+msgstr "{maximum, plural, other {最多 # 项}}"
 
 #: packages/admin/src/components/block-field-notes.tsx:78
 msgid "{maximum, plural, one {Use at most # character} other {Use at most # characters}}"
-msgstr "{maximum, plural, one {最多 # 个字符} other {最多 # 个字符}}"
+msgstr "{maximum, plural, other {最多 # 个字符}}"
 
 #: packages/admin/src/components/BlocksField.tsx:517
 msgid "{maxItems, plural, one {This field holds up to # block.} other {This field holds up to # blocks.}}"
-msgstr "{maxItems, plural, one {此字段最多可容纳 # 个区块。} other {此字段最多可容纳 # 个区块。}}"
+msgstr "{maxItems, plural, other {此字段最多可容纳 # 个区块。}}"
 
 #: packages/admin/src/lib/content-validation-errors.ts:81
 msgid "{minimum, plural, one {{name} needs at least # character.} other {{name} needs at least # characters.}}"
-msgstr "{minimum, plural, one {{name} 至少需要 # 个字符。} other {{name} 至少需要 # 个字符。}}"
+msgstr "{minimum, plural, other {{name} 至少需要 # 个字符。}}"
 
 #: packages/admin/src/lib/content-validation-errors.ts:87
 msgid "{minimum, plural, one {{name} needs at least # item.} other {{name} needs at least # items.}}"
-msgstr "{minimum, plural, one {{name} 至少需要 # 项。} other {{name} 至少需要 # 项。}}"
+msgstr "{minimum, plural, other {{name} 至少需要 # 项。}}"
 
 #: packages/admin/src/components/block-field-notes.tsx:61
 msgid "{minimum, plural, one {Add at least # item} other {Add at least # items}}"
-msgstr "{minimum, plural, one {至少添加 # 项} other {至少添加 # 项}}"
+msgstr "{minimum, plural, other {至少添加 # 项}}"
 
 #: packages/admin/src/components/block-field-notes.tsx:64
 msgid "{minimum, plural, one {Use at least # character} other {Use at least # characters}}"
-msgstr "{minimum, plural, one {至少使用 # 个字符} other {至少使用 # 个字符}}"
+msgstr "{minimum, plural, other {至少使用 # 个字符}}"
 
 #: packages/admin/src/components/presence/PresenceAvatars.tsx:152
 msgid "{more, plural, one {Show # more person} other {Show # more people}}"
-msgstr "{more, plural, one {再显示 # 人} other {再显示 # 人}}"
+msgstr "{more, plural, other {再显示 # 人}}"
 
 #: packages/admin/src/components/BlockListField.tsx:677
 #: packages/admin/src/components/BlocksField.tsx:1141
@@ -955,11 +955,11 @@ msgstr "{name}：此站点已包含一些"
 
 #: packages/admin/src/components/WordPressImport.tsx:1948
 msgid "{needsNewCollections, plural, one {# new collection will be created} other {# new collections will be created}}"
-msgstr "{needsNewCollections, plural, one {将创建 # 个新合集} other {将创建 # 个新合集}}"
+msgstr "{needsNewCollections, plural, other {将创建 # 个新合集}}"
 
 #: packages/admin/src/components/WordPressImport.tsx:1957
 msgid "{needsNewFields, plural, one {Fields will be added to # existing collection} other {Fields will be added to # existing collections}}"
-msgstr "{needsNewFields, plural, one {字段将添加到 # 个现有合集} other {字段将添加到 # 个现有合集}}"
+msgstr "{needsNewFields, plural, other {字段将添加到 # 个现有合集}}"
 
 #: packages/admin/src/components/settings/ChangeDomainDialog.tsx:53
 msgid "{origin} redirects elsewhere"
@@ -971,19 +971,19 @@ msgstr "{origin} 重定向到 {target}。请改为输入该地址。"
 
 #: packages/admin/src/components/revisions/revision-format.ts:117
 msgid "{others, plural, one {# other person} other {# other people}}"
-msgstr "{others, plural, one {另外 # 人} other {另外 # 人}}"
+msgstr "{others, plural, other {另外 # 人}}"
 
 #: packages/admin/src/components/Dashboard.tsx:226
 msgid "{overdueCount, plural, one {One scheduled item is overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue and the scheduler heartbeat is stale. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
-msgstr "{overdueCount, plural, one {有 1 个定时项已过期，且调度器心跳已过期。请运行 `npx emdash doctor` 并验证已部署的 Cron 触发器。} other {有 # 个定时项已过期，且调度器心跳已过期。请运行 `npx emdash doctor` 并验证已部署的 Cron 触发器。}}"
+msgstr "{overdueCount, plural, other {有 # 个定时项已过期，且调度器心跳已过期。请运行 `npx emdash doctor` 并验证已部署的 Cron 触发器。}}"
 
 #: packages/admin/src/components/Dashboard.tsx:221
 msgid "{overdueCount, plural, one {One scheduled item is overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.} other {# scheduled items are overdue, but no scheduler run has completed. Run `npx emdash doctor` and verify the deployed Cron Trigger.}}"
-msgstr "{overdueCount, plural, one {有 1 个定时项已过期，但调度器尚未完成任何运行。请运行 `npx emdash doctor` 并验证已部署的 Cron 触发器。} other {有 # 个定时项已过期，但调度器尚未完成任何运行。请运行 `npx emdash doctor` 并验证已部署的 Cron 触发器。}}"
+msgstr "{overdueCount, plural, other {有 # 个定时项已过期，但调度器尚未完成任何运行。请运行 `npx emdash doctor` 并验证已部署的 Cron 触发器。}}"
 
 #: packages/admin/src/components/MediaUploadDialog.tsx:290
 msgid "{overflowCount, plural, one {# file was not added because the upload list is full.} other {# files were not added because the upload list is full.}}"
-msgstr "{overflowCount, plural, one {# 个文件未添加，因为上传列表已满。} other {# 个文件未添加，因为上传列表已满。}}"
+msgstr "{overflowCount, plural, other {# 个文件未添加，因为上传列表已满。}}"
 
 #: packages/admin/src/components/CapabilityConsentDialog.tsx:112
 msgid "{pluginName} is requesting additional permissions:"
@@ -1005,7 +1005,7 @@ msgstr "{plural} 现在上线；草稿编辑内容保持未发布。"
 
 #: packages/admin/src/components/Dashboard.tsx:240
 msgid "{policyRejected, plural, one {Open the affected entry, fix the reason shown, and schedule it again. A successful schedule or publish clears this notice.} other {Open the affected entries, fix the reasons shown, and schedule them again. A successful schedule or publish clears each notice.}}"
-msgstr "{policyRejected, plural, one {打开受影响的条目，修复所显示的原因，然后重新定时发布。定时发布或发布成功后，此提示会消失。} other {打开受影响的条目，修复所显示的原因，然后重新定时发布。定时发布或发布成功后，各条提示会消失。}}"
+msgstr "{policyRejected, plural, =1 {打开受影响的条目，修复所显示的原因，然后重新定时发布。定时发布或发布成功后，此提示会消失。} other {打开受影响的条目，修复所显示的原因，然后重新定时发布。定时发布或发布成功后，各条提示会消失。}}"
 
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:309
 msgid "{position} of {total}"
@@ -1018,7 +1018,7 @@ msgstr "{previewRows} × {previewColumns} 表格"
 #: packages/admin/src/components/PortableTextEditor.tsx:2089
 #: packages/admin/src/components/PortableTextEditor.tsx:2100
 msgid "{readingTime, plural, one {# min read} other {# min read}}"
-msgstr "{readingTime, plural, one {阅读约 # 分钟} other {阅读约 # 分钟}}"
+msgstr "{readingTime, plural, other {阅读约 # 分钟}}"
 
 #. placeholder {0}: results.length
 #: packages/admin/src/components/BulkTagDialog.tsx:441
@@ -1027,15 +1027,15 @@ msgstr "{0} 项中有 {ready} 项已就绪"
 
 #: packages/admin/src/components/settings/transfer/ExportSection.tsx:361
 msgid "{records, plural, one {# record written} other {# records written}}"
-msgstr "{records, plural, one {已写入 # 条记录} other {已写入 # 条记录}}"
+msgstr "{records, plural, other {已写入 # 条记录}}"
 
 #: packages/admin/src/components/MediaPickerModal.tsx:989
 msgid "{rejectedCount, plural, one {# file was not added.} other {# files were not added.}}"
-msgstr "{rejectedCount, plural, one {# 个文件未添加。} other {# 个文件未添加。}}"
+msgstr "{rejectedCount, plural, other {# 个文件未添加。}}"
 
 #: packages/admin/src/components/MediaImportSummary.tsx:11
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
-msgstr "{rewrittenUrls, plural, one {已在 {updatedContentItems, plural, one {<contentCount>#</contentCount> 个内容项} other {<contentCount>#</contentCount> 个内容项}} 中更新 <rewrittenCount>#</rewrittenCount> 个图片 URL} other {已在 {updatedContentItems, plural, one {<contentCount>#</contentCount> 个内容项} other {<contentCount>#</contentCount> 个内容项}} 中更新 <rewrittenCount>#</rewrittenCount> 个图片 URL}}"
+msgstr "{rewrittenUrls, plural, other {已在 {updatedContentItems, plural, other {<contentCount>#</contentCount> 个内容项}} 中更新 <rewrittenCount>#</rewrittenCount> 个图片 URL}}"
 
 #: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{row} × {column} table"
@@ -1043,7 +1043,7 @@ msgstr "{row} × {column} 表格"
 
 #: packages/admin/src/components/editor/TableControls.tsx:197
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
-msgstr "{rows, plural, one {已删除行} other {已删除 # 行}}"
+msgstr "{rows, plural, other {已删除 # 行}}"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:2394
 msgid "{rows} × {columns} table pasted"
@@ -1051,44 +1051,44 @@ msgstr "已粘贴 {rows} × {columns} 表格"
 
 #: packages/admin/src/components/DataTable.tsx:360
 msgid "{selectedCount, plural, one {# selected} other {# selected}}"
-msgstr "{selectedCount, plural, one {已选 # 项} other {已选 # 项}}"
+msgstr "{selectedCount, plural, other {已选 # 项}}"
 
 #: packages/admin/src/components/ContentList.tsx:744
 msgid "{selectedCount, plural, one {Move # item to trash? You can restore it later.} other {Move # items to trash? You can restore them later.}}"
-msgstr "{selectedCount, plural, one {将 # 项移入回收站？之后可以恢复。} other {将 # 项移入回收站？之后可以恢复。}}"
+msgstr "{selectedCount, plural, other {将 # 项移入回收站？之后可以恢复。}}"
 
 #: packages/admin/src/components/ContentList.tsx:627
 msgid "{selectedCount, plural, one {Publish # item?} other {Publish # items?}}"
-msgstr "{selectedCount, plural, one {发布 # 个项目？} other {发布 # 个项目？}}"
+msgstr "{selectedCount, plural, other {发布 # 个项目？}}"
 
 #: packages/admin/src/components/ContentList.tsx:668
 msgid "{selectedCount, plural, one {Set # item to draft?} other {Set # items to draft?}}"
-msgstr "{selectedCount, plural, one {将 # 个项目设为草稿？} other {将 # 个项目设为草稿？}}"
+msgstr "{selectedCount, plural, other {将 # 个项目设为草稿？}}"
 
 #: packages/admin/src/components/ContentList.tsx:633
 msgid "{selectedCount, plural, one {This removes its schedule and publishes it immediately.} other {This removes their schedules and publishes them immediately.}}"
-msgstr "{selectedCount, plural, one {将取消其定时发布并立即发布。} other {将取消其定时发布并立即发布。}}"
+msgstr "{selectedCount, plural, other {将取消其定时发布并立即发布。}}"
 
 #: packages/admin/src/components/ContentList.tsx:674
 msgid "{selectedCount, plural, one {This removes its schedule. Visitors won't see it until you publish it again.} other {This removes their schedules. Visitors won't see them until you publish them again.}}"
-msgstr "{selectedCount, plural, one {将取消其定时发布，再次发布前对访客不可见。} other {将取消其定时发布，再次发布前对访客不可见。}}"
+msgstr "{selectedCount, plural, other {将取消其定时发布，再次发布前对访客不可见。}}"
 
 #: packages/admin/src/components/ContentList.tsx:637
 msgid "{selectedCount, plural, one {Visitors will see it immediately.} other {Visitors will see them immediately.}}"
-msgstr "{selectedCount, plural, one {将立即对访客可见。} other {将立即对访客可见。}}"
+msgstr "{selectedCount, plural, other {将立即对访客可见。}}"
 
 #: packages/admin/src/components/ContentList.tsx:679
 msgid "{selectedCount, plural, one {Visitors won't see it until you publish it again.} other {Visitors won't see them until you publish them again.}}"
-msgstr "{selectedCount, plural, one {再次发布前将对访客不可见。} other {再次发布前将对访客不可见。}}"
+msgstr "{selectedCount, plural, other {再次发布前将对访客不可见。}}"
 
 #: packages/admin/src/components/settings/GeneralSettings.tsx:235
 msgid "{sent, plural, one {Emailed # user} other {Emailed # users}}"
-msgstr "{sent, plural, one {已向 # 个用户发送邮件} other {已向 # 个用户发送邮件}}"
+msgstr "{sent, plural, other {已向 # 个用户发送邮件}}"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:13
 msgid "adminShell.pageTitle"
-msgstr ""
+msgstr "{siteName} 管理后台"
 
 #: packages/admin/src/locales/emails.ts:71
 msgid "{siteName} has moved to {siteHost}"
@@ -1132,23 +1132,23 @@ msgstr "{title} 将于 {when} 上线。"
 
 #: packages/admin/src/components/BlocksField.tsx:1035
 msgid "{toFix, plural, one {# to fix. Go to the problem} other {# to fix. Go to the next problem}}"
-msgstr "{toFix, plural, one {# 项待修复。前往该问题} other {# 项待修复。前往下一个问题}}"
+msgstr "{toFix, plural, =1 {# 项待修复。前往该问题} other {# 项待修复。前往下一个问题}}"
 
 #: packages/admin/src/components/BlocksField.tsx:1041
 msgid "{toFix, plural, one {# to fix} other {# to fix}}"
-msgstr "{toFix, plural, one {# 项待修复} other {# 项待修复}}"
+msgstr "{toFix, plural, other {# 项待修复}}"
 
 #: packages/admin/src/components/ContentList.tsx:1510
 msgid "{total, plural, one {# item} other {# items}}"
-msgstr "{total, plural, one {# 个项目} other {# 个项目}}"
+msgstr "{total, plural, other {# 个项目}}"
 
 #: packages/admin/src/components/Dashboard.tsx:516
 msgid "{totalDrafts, plural, one {Draft} other {Drafts}}"
-msgstr "{totalDrafts, plural, one {草稿} other {草稿}}"
+msgstr "{totalDrafts, plural, other {草稿}}"
 
 #: packages/admin/src/components/Dashboard.tsx:522
 msgid "{totalScheduled, plural, one {Scheduled} other {Scheduled}}"
-msgstr "{totalScheduled, plural, one {定时发布} other {定时发布}}"
+msgstr "{totalScheduled, plural, other {定时发布}}"
 
 #: packages/admin/src/components/revisions/RevisionList.tsx:238
 msgid "{when}, {author}"
@@ -1173,7 +1173,7 @@ msgstr "{areaName} 中的 {widgetType}"
 #: packages/admin/src/components/PortableTextEditor.tsx:2085
 #: packages/admin/src/components/PortableTextEditor.tsx:2098
 msgid "{words, plural, one {# word} other {# words}}"
-msgstr "{words, plural, one {# 个词} other {# 个词}}"
+msgstr "{words, plural, other {# 个词}}"
 
 #: packages/admin/src/components/Redirects.tsx:267
 msgid "/new-page or /articles/[slug]"
@@ -1319,7 +1319,7 @@ msgstr "404 错误"
 
 #: packages/admin/src/components/Redirects.tsx:891
 msgid "404 logging is turned off"
-msgstr ""
+msgstr "404 记录已关闭"
 
 #: packages/admin/src/components/Redirects.tsx:289
 msgid "410 Content Deleted (Gone)"
@@ -3813,7 +3813,7 @@ msgstr "为 {label} 添加批注"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:190
 msgid "visualEditing.commentOnSelection"
-msgstr ""
+msgstr "为所选内容添加批注"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:570
 msgid "Comment on the whole field instead."
@@ -4304,7 +4304,7 @@ msgstr "无法加载署名字段。"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:178
 msgid "visualEditing.commentsLoadFailedReload"
-msgstr ""
+msgstr "无法加载批注。请重新加载页面后重试。"
 
 #: packages/admin/src/components/ContentPickerModal.tsx:280
 msgid "Couldn't load content."
@@ -5117,7 +5117,7 @@ msgstr "删除“{0}”将同时删除其中所有语言的每个分类项，并
 #. placeholder {1}: deleteUsageQuery.data.totalAffectedRows
 #: packages/admin/src/routes/byline-schema.tsx:352
 msgid "Deleting \"{0}\" will also remove {1, plural, one {# stored value} other {# stored values}} across all bylines. This cannot be undone."
-msgstr "删除“{0}”将同时移除所有署名中的 {1, plural, one {# 个存储值} other {# 个存储值}}。此操作无法撤销。"
+msgstr "删除“{0}”将同时移除所有署名中的 {1, plural, other {# 个存储值}}。此操作无法撤销。"
 
 #: packages/admin/src/components/BlocksField.tsx:1194
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
@@ -5595,7 +5595,7 @@ msgstr "拖动以重新排序 {0}"
 
 #: packages/admin/src/components/ContentTypeList.tsx:294
 msgid "Drag to set the default order in the sidebar."
-msgstr ""
+msgstr "拖动以设置侧栏中的默认顺序。"
 
 #: packages/admin/src/components/Widgets.tsx:781
 msgid "Drag widgets here to add them"
@@ -6359,7 +6359,7 @@ msgstr "输入名称"
 
 #: packages/admin/src/components/ContentEditor.tsx:4345
 msgid "Enter plain text..."
-msgstr ""
+msgstr "输入纯文本……"
 
 #: packages/admin/src/components/settings/EmailSettings.tsx:287
 msgid "Enter SMTP password"
@@ -6367,7 +6367,7 @@ msgstr "输入 SMTP 密码"
 
 #: packages/admin/src/components/ContentEditor.tsx:4124
 msgid "Enter text..."
-msgstr ""
+msgstr "输入文本……"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:290
 msgid "Enter the code from your terminal"
@@ -9451,7 +9451,7 @@ msgstr "正在加载{pluralLower}……"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:14
 msgid "adminShell.loading"
-msgstr ""
+msgstr "正在加载 {siteName}……"
 
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:59
 msgid "Loading approval requests…"
@@ -9822,7 +9822,7 @@ msgstr "区块数量上限"
 
 #: packages/admin/src/components/FieldEditor.tsx:1239
 msgid "Maximum characters"
-msgstr ""
+msgstr "最多字符数"
 
 #: packages/admin/src/components/Widgets.tsx:163
 msgid "Maximum tags"
@@ -10056,7 +10056,7 @@ msgstr "区块数量下限"
 
 #: packages/admin/src/components/FieldEditor.tsx:1229
 msgid "Minimum characters"
-msgstr ""
+msgstr "最少字符数"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:618
 msgid "Minor section heading"
@@ -10100,7 +10100,7 @@ msgstr "月度/年度归档"
 
 #: packages/admin/src/components/Dashboard.tsx:447
 msgid "More"
-msgstr ""
+msgstr "更多"
 
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: section.title
@@ -10429,7 +10429,7 @@ msgstr "新的{singularLower}名称"
 
 #: packages/admin/src/components/Redirects.tsx:893
 msgid "New 404 errors aren’t recorded because the site configuration sets <0>notFoundLog: false</0>."
-msgstr ""
+msgstr "站点配置设置了 <0>notFoundLog: false</0>，因此不会记录新的 404 错误。"
 
 #: packages/admin/src/components/BylineFormDialog.tsx:387
 #: packages/admin/src/routes/bylines.tsx:326
@@ -10464,7 +10464,7 @@ msgstr "新域名"
 
 #: packages/admin/src/components/Dashboard.tsx:455
 msgid "New entry"
-msgstr ""
+msgstr "新建条目"
 
 #: packages/admin/src/routes/byline-schema.tsx:216
 msgid "New field"
@@ -10713,7 +10713,7 @@ msgstr "未找到 EmDash 用户"
 
 #: packages/admin/src/components/Dashboard.tsx:688
 msgid "No entries"
-msgstr ""
+msgstr "无条目"
 
 #: packages/admin/src/components/calendar/CalendarAgenda.tsx:66
 #: packages/admin/src/components/calendar/CalendarMonth.tsx:85
@@ -11387,7 +11387,7 @@ msgstr "覆盖搜索引擎结果中的页面标题"
 
 #: packages/admin/src/components/Dashboard.tsx:549
 msgid "Overview"
-msgstr ""
+msgstr "概览"
 
 #: packages/admin/src/components/ContentSettingsPanel.tsx:1201
 #: packages/admin/src/lib/editor-sections.ts:33
@@ -14040,7 +14040,7 @@ msgstr "选中文本后点击“批注”，或为整个条目添加批注。"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:198
 msgid "visualEditing.selectionOneParagraph"
-msgstr ""
+msgstr "请在同一段落内选择文本来添加批注"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:566
 #: packages/admin/src/components/editorial/useEditorialComments.ts:567
@@ -15202,12 +15202,12 @@ msgstr "此处的文本无法添加批注"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:202
 msgid "visualEditing.selectionUnsupported"
-msgstr ""
+msgstr "此处文本无法添加批注。请改为对整个字段添加批注。"
 
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:194
 msgid "visualEditing.selectionTooLong"
-msgstr ""
+msgstr "所选内容过长，无法添加批注"
 
 #: packages/admin/src/components/editorial/useEditorialComments.ts:561
 msgid "That selection is too long to comment on"
@@ -15723,7 +15723,7 @@ msgstr "此区块暂时无法添加批注"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:206
 msgid "visualEditing.selectionUnkeyed"
-msgstr ""
+msgstr "此区块暂时无法添加批注。请先保存条目，然后重试。"
 
 #: packages/admin/src/components/BlocksField.tsx:1784
 msgid "This block cannot be edited because its stored definition is unavailable."
@@ -17761,7 +17761,7 @@ msgstr "您可以管理内容、媒体、菜单和分类。"
 
 #: packages/admin/src/components/DeviceAuthorizePage.tsx:387
 msgid "You can now authorize."
-msgstr ""
+msgstr "现在可以授权了。"
 
 #: packages/admin/src/components/BylineFormDialog.tsx:525
 msgid "You can still edit the fixed fields above. Saving will not touch any stored custom-field values."
