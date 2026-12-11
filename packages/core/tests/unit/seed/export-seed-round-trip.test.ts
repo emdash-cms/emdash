@@ -538,6 +538,11 @@ describe("exportSeed → applySeed round trip", () => {
 							alt: "Inline",
 							width: 1200,
 							height: 800,
+							darkVariant: {
+								asset: inlineAsset,
+								width: 1200,
+								height: 800,
+							},
 						},
 						{ _type: "gallery", images: [{ asset: inlineAsset, caption: "Gallery caption" }] },
 						{ _type: "custom", nested: { stored: mediaValue } },
@@ -580,6 +585,11 @@ describe("exportSeed → applySeed round trip", () => {
 					width: 1200,
 					height: 800,
 					asset: exportedAsset,
+					darkVariant: {
+						asset: exportedAsset,
+						width: 1200,
+						height: 800,
+					},
 				}),
 			);
 			expect(body[1]).toEqual({
@@ -611,11 +621,13 @@ describe("exportSeed → applySeed round trip", () => {
 				expect(restoredIds.has(media.id)).toBe(false);
 				type RestoredBodyItem = {
 					asset?: { _ref?: string };
+					darkVariant?: { asset?: { _ref?: string } };
 					images?: Array<{ asset?: { _ref?: string } }>;
 				};
 				const restoredBody = restoredData?.body as RestoredBodyItem[];
 				expect(restoredBody.slice(3)).toEqual(nonImageBlocks);
 				expect(restoredIds.has(restoredBody[0]?.asset?._ref ?? "")).toBe(true);
+				expect(restoredIds.has(restoredBody[0]?.darkVariant?.asset?._ref ?? "")).toBe(true);
 				expect(restoredIds.has(restoredBody[1]?.images?.[0]?.asset?._ref ?? "")).toBe(true);
 				const restoredHero = (
 					restoredData?.layout as

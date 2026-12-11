@@ -366,4 +366,13 @@ describe("An image in a block's rich text", () => {
 		await expect.element(page.getByRole("textbox", { name: "Alt text" })).toBeVisible();
 		expect(page.getByRole("button", { name: "Add dark mode variant" }).query()).toBeNull();
 	});
+
+	it("closes the image settings panel when its host block is collapsed", async () => {
+		await renderEditor([richTextBlock], [richText(true)]);
+		await openImageSettings();
+
+		await expect.element(page.getByRole("textbox", { name: "Alt text" })).toBeVisible();
+		await page.getByRole("button", { name: "Rich text", exact: true }).click();
+		await expect.element(page.getByRole("textbox", { name: "Alt text" })).not.toBeInTheDocument();
+	});
 });

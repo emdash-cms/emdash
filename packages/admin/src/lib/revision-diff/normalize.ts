@@ -225,7 +225,25 @@ function normalizeImage(raw: UnknownRecord, key: string | null): ImageBlock {
 	};
 }
 
-/** Image settings outside the asset, alt text and caption: alignment, link and display size. */
+function imageAssetIdentity(asset: Record<string, unknown>): string {
+	const reference =
+		nonEmptyString(asset._ref) ??
+		nonEmptyString(asset.id) ??
+		nonEmptyString(asset.url) ??
+		nonEmptyString(asset.src);
+	const provider = nonEmptyString(asset.provider) ?? "local";
+	return reference ? `${provider}:${reference}` : "";
+}
+
+function imageDarkVariantKey(darkVariant: unknown): string | null {
+	if (!isRecord(darkVariant)) return null;
+	const asset = isRecord(darkVariant.asset) ? darkVariant.asset : null;
+	if (!asset) return null;
+	const id = imageAssetIdentity(asset);
+	return id || null;
+}
+
+/** Image settings outside the asset, alt text and caption: alignment, link, display size and dark variant. */
 export function imageLayoutKey(block: ImageBlock): string {
 	const raw = isRecord(block.raw) ? block.raw : {};
 	return canonicalJson([
@@ -233,6 +251,7 @@ export function imageLayoutKey(block: ImageBlock): string {
 		imageLink(raw.link),
 		finiteNumber(raw.displayWidth),
 		finiteNumber(raw.displayHeight),
+		imageDarkVariantKey(raw.darkVariant),
 	]);
 }
 

@@ -490,6 +490,29 @@ describe("revision diff: blocks", () => {
 		expect(kinds(metadata)).toEqual(["noChanges"]);
 	});
 
+	it("detects adding, swapping, and removing a dark variant on an inline image", () => {
+		const key = freshKey();
+		const base = { _key: key, alt: "A chart" };
+		const plain = [{ ...image("media-1"), ...base }];
+		const withDarkA = [
+			{ ...image("media-1"), ...base, darkVariant: { asset: { _ref: "media-dark-a" } } },
+		];
+		const withDarkB = [
+			{ ...image("media-1"), ...base, darkVariant: { asset: { _ref: "media-dark-b" } } },
+		];
+
+		expect(diffBody(plain, withDarkA).changes).toMatchObject([
+			{ kind: "image", action: "changed" },
+		]);
+		expect(diffBody(withDarkA, withDarkB).changes).toMatchObject([
+			{ kind: "image", action: "changed" },
+		]);
+		expect(diffBody(withDarkA, plain).changes).toMatchObject([
+			{ kind: "image", action: "changed" },
+		]);
+		expect(statuses(diffBody(withDarkA, withDarkA))).toEqual(["unchanged"]);
+	});
+
 	it("reports a heading level change as restyled", () => {
 		const key = freshKey();
 		const diff = diffBody(

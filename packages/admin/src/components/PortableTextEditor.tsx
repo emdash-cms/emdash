@@ -3138,6 +3138,7 @@ export function PortableTextEditor({
 	onBlockSidebarOpenRef.current = onBlockSidebarOpen;
 	const onBlockSidebarCloseRef = React.useRef(onBlockSidebarClose);
 	onBlockSidebarCloseRef.current = onBlockSidebarClose;
+	const openedBlockSidebarRef = React.useRef(false);
 
 	React.useEffect(() => {
 		if (!editor) return;
@@ -3148,9 +3149,11 @@ export function PortableTextEditor({
 		);
 		for (const storage of storages) {
 			storage.onOpenBlockSidebar = (panel: BlockSidebarPanel) => {
+				openedBlockSidebarRef.current = true;
 				onBlockSidebarOpenRef.current?.(panel);
 			};
 			storage.onCloseBlockSidebar = () => {
+				openedBlockSidebarRef.current = false;
 				onBlockSidebarCloseRef.current?.();
 			};
 		}
@@ -3158,6 +3161,10 @@ export function PortableTextEditor({
 			for (const storage of storages) {
 				storage.onOpenBlockSidebar = null;
 				storage.onCloseBlockSidebar = null;
+			}
+			if (openedBlockSidebarRef.current) {
+				openedBlockSidebarRef.current = false;
+				onBlockSidebarCloseRef.current?.();
 			}
 		};
 	}, [editor]);
