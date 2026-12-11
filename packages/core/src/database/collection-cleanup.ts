@@ -26,6 +26,10 @@ export async function deleteSharedCollectionRecords(
 		.deleteFrom("_emdash_content_bylines")
 		.where("collection_slug", "=", collectionSlug)
 		.execute();
+	await db
+		.deleteFrom("_emdash_content_byline_metadata")
+		.where("collection_slug", "=", collectionSlug)
+		.execute();
 	await db.deleteFrom("content_taxonomies").where("collection", "=", collectionSlug).execute();
 	await db.deleteFrom("_emdash_entry_locks").where("collection", "=", collectionSlug).execute();
 	await new EditorialThreadRepository(db).deleteForCollection(collectionSlug);

@@ -88,7 +88,11 @@ describeEachDialect("content row limit for runtime migrations", (dialect) => {
 
 			await expect(result).rejects.toBeInstanceOf(MigrationRowLimitError);
 			await expect(result).rejects.toMatchObject({
-				migrations: ["079_datetime_normalization", "092_plugin_kv_options"],
+				migrations: [
+					"079_datetime_normalization",
+					"092_plugin_kv_options",
+					"102_content_byline_metadata",
+				],
 				rowLimit: 2,
 			});
 			const status = await getExactMigrationStatus(ctx.db, {
@@ -102,7 +106,7 @@ describeEachDialect("content row limit for runtime migrations", (dialect) => {
 		});
 
 		it("applies the pending migrations when entries and revisions fit the limit", async () => {
-			const { applied } = await run(3);
+			const { applied } = await run(5);
 
 			expect(applied).toEqual(
 				MIGRATION_NAMES.slice(MIGRATION_NAMES.indexOf("079_datetime_normalization")),
@@ -129,7 +133,7 @@ describeEachDialect("content row limit for runtime migrations", (dialect) => {
 		it("counts revisions it only reads at a fraction of a row", async () => {
 			await insertRevisions("pages", 15);
 
-			const { applied } = await run(3);
+			const { applied } = await run(5);
 
 			expect(applied[0]).toBe("079_datetime_normalization");
 		});
@@ -150,6 +154,157 @@ describeEachDialect("content row limit for runtime migrations", (dialect) => {
 
 			await expect(run(1)).rejects.toBeInstanceOf(MigrationRowLimitError);
 		});
+	});
+});
+
+describeEachDialect("byline metadata migration row limit", (dialect) => {
+	let ctx: DialectTestContext;
+
+	beforeEach(async () => {
+		ctx = await createForDialect(dialect);
+		const { error } = await createMigrator(ctx.db, {
+			migrationTableSchema: ctx.pgCtx?.schemaName,
+		}).migrateTo("101_verify_setup_owner_email");
+		if (error) throw error;
+		await ctx.db
+			.insertInto("_emdash_collections")
+			.values({
+				id: "upgrade-collection",
+				slug: "upgrade",
+				label: "Upgrade",
+				label_singular: "Upgrade",
+			})
+			.execute();
+		await sql`
+			CREATE TABLE ec_upgrade (
+				id TEXT PRIMARY KEY,
+				status TEXT NOT NULL,
+				locale TEXT NOT NULL,
+				deleted_at TEXT,
+				published_at TEXT,
+				created_at TEXT NOT NULL
+			)
+		`.execute(ctx.db);
+		await sql`
+			INSERT INTO ec_upgrade (id, status, locale, deleted_at, published_at, created_at)
+			VALUES ('upgrade-entry', 'published', 'en', NULL, '2024-02-01T00:00:00Z', '2024-01-01T00:00:00Z')
+		`.execute(ctx.db);
+		await ctx.db
+			.insertInto("_emdash_content_bylines")
+			.values({
+				id: "upgrade-credit",
+				collection_slug: "upgrade",
+				content_id: "upgrade-entry",
+				byline_id: "upgrade-byline",
+				sort_order: 0,
+				role_label: null,
+				created_at: "2019-01-01T00:00:00Z",
+			})
+			.execute();
+	});
+
+	afterEach(async () => {
+		await teardownForDialect(ctx);
+	});
+
+	it("counts five rows per credit plus content rows before migration 102 DDL", async () => {
+		await expect(
+			runMigrations(ctx.db, {
+				migrationTableSchema: ctx.pgCtx?.schemaName,
+				contentRowLimit: 5,
+			}),
+		).rejects.toMatchObject({ migrations: ["102_content_byline_metadata"], rowLimit: 5 });
+		await expect(
+			sql`SELECT content_status FROM _emdash_content_bylines`.execute(ctx.db),
+		).rejects.toThrow();
+
+		const { applied } = await runMigrations(ctx.db, {
+			migrationTableSchema: ctx.pgCtx?.schemaName,
+			contentRowLimit: 6,
+		});
+		expect(applied[0]).toBe("102_content_byline_metadata");
+		const row = await sql<{ content_status: string }>`
+			SELECT content_status FROM _emdash_content_bylines WHERE id = 'upgrade-credit'
+		`.execute(ctx.db);
+		expect(row.rows).toEqual([{ content_status: "published" }]);
+	});
+});
+
+describeEachDialect("content byline metadata migration with missing collections", (dialect) => {
+	let ctx: DialectTestContext;
+
+	beforeEach(async () => {
+		ctx = await createForDialect(dialect);
+		const { error } = await createMigrator(ctx.db, {
+			migrationTableSchema: ctx.pgCtx?.schemaName,
+		}).migrateTo("101_verify_setup_owner_email");
+		if (error) throw error;
+		await ctx.db
+			.insertInto("_emdash_collections")
+			.values([
+				{
+					id: "missing-collection",
+					slug: "missing",
+					label: "Missing",
+					label_singular: "Missing",
+				},
+				{
+					id: "later-collection",
+					slug: "later",
+					label: "Later",
+					label_singular: "Later",
+				},
+			])
+			.execute();
+		await sql`
+			CREATE TABLE ec_later (
+				id TEXT PRIMARY KEY,
+				status TEXT NOT NULL,
+				locale TEXT NOT NULL,
+				deleted_at TEXT,
+				published_at TEXT,
+				created_at TEXT NOT NULL
+			)
+		`.execute(ctx.db);
+		await sql`
+			INSERT INTO ec_later (id, status, locale, deleted_at, published_at, created_at)
+			VALUES
+				('later-1', 'published', 'en', NULL, '2024-02-03T00:00:00Z', '2024-01-03T00:00:00Z'),
+				('later-2', 'published', 'en', NULL, '2024-02-02T00:00:00Z', '2024-01-02T00:00:00Z'),
+				('later-3', 'published', 'en', NULL, '2024-02-01T00:00:00Z', '2024-01-01T00:00:00Z')
+		`.execute(ctx.db);
+	});
+
+	afterEach(async () => {
+		await teardownForDialect(ctx);
+	});
+
+	it("counts registered tables after a missing table", async () => {
+		await expect(
+			runMigrations(ctx.db, {
+				migrationTableSchema: ctx.pgCtx?.schemaName,
+				contentRowLimit: 2,
+			}),
+		).rejects.toMatchObject({ migrations: ["102_content_byline_metadata"], rowLimit: 2 });
+		await expect(
+			sql`SELECT 1 FROM _emdash_content_byline_metadata`.execute(ctx.db),
+		).rejects.toThrow();
+
+		const { applied } = await runMigrations(ctx.db, {
+			migrationTableSchema: ctx.pgCtx?.schemaName,
+			contentRowLimit: 3,
+		});
+		expect(applied[0]).toBe("102_content_byline_metadata");
+		const metadata = await sql<{ collection_slug: string; content_id: string }>`
+			SELECT collection_slug, content_id
+			FROM _emdash_content_byline_metadata
+			ORDER BY content_id
+		`.execute(ctx.db);
+		expect(metadata.rows).toEqual([
+			{ collection_slug: "later", content_id: "later-1" },
+			{ collection_slug: "later", content_id: "later-2" },
+			{ collection_slug: "later", content_id: "later-3" },
+		]);
 	});
 });
 

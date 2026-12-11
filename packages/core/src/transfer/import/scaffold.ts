@@ -26,7 +26,7 @@ export type ScaffoldItemRef = Extract<
 	{ code: "seeded_scaffold_removed" }
 >["items"][number];
 
-const ITEM_STATEMENTS = 40;
+const ITEM_STATEMENTS = 50;
 
 export function declaredScaffold(context: ImportContext): readonly ScaffoldItemRef[] {
 	return context.plan.transformations.flatMap((transformation) =>

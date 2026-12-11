@@ -1595,6 +1595,120 @@ export function buildTaxonomyPivotQuery(
 }
 
 /**
+ * Seek credits in content sort order so LIMIT bounds both sparse and prolific
+ * bylines. The content row is checked before LIMIT to skip orphaned credits.
+ */
+export function buildBylinePivotQuery(
+	opts: Omit<
+		TaxonomyPivotQueryOptions,
+		"groupSets" | "bylineGroups" | "driveFromContent" | "deletedIsNull" | "status"
+	> & {
+		bylineGroups: string[];
+		status: string;
+	},
+): ReturnType<typeof sql<Record<string, unknown>>> {
+	const { db, collection, tableName, orderBy, cursor, locale, status, fetchLimit, offset } = opts;
+	const groups = [...new Set(opts.bylineGroups)];
+	const primary = getPrimarySort(orderBy);
+	const dir = primary.direction === "asc" ? sql`ASC` : sql`DESC`;
+	// Indexed listings embed this predicate in both candidate CTEs.
+	const groupsCondition = taxonomyValuesCondition(
+		db,
+		"cb.byline_id",
+		groups,
+		groups.length * 2 > SQL_BATCH_SIZE,
+	);
+	const localeCb = locale ? sql`AND ${localeMatches("cb.content_locale", locale)}` : sql``;
+	const localeR = locale ? sql`AND ${localeMatches("r.locale", locale)}` : sql``;
+	const visibleR = sql`r.deleted_at IS NULL AND ${buildStatusCondition(db, status, "r")} ${localeR}`;
+	// SQLite otherwise reorders the join to walk the collection's sort index.
+	const join = isPostgres(db) ? sql`JOIN` : sql`CROSS JOIN`;
+	// SQLite otherwise prefers scanning the collection's credits in content_id
+	// order to avoid the GROUP BY / DISTINCT sort for multiple bylines.
+	const contentId = isPostgres(db) ? sql.ref("cb.content_id") : sql`+cb.content_id`;
+	const { terms, bylines, bylinesExist } = foldedHydrationSelects(db, collection, "r");
+	const booleanFields = foldedBooleanFieldsSelect(db, collection);
+	const limit = buildPivotLimitOffset(db, fetchLimit, offset);
+
+	if (isIndexedPivotSort(orderBy)) {
+		const multiGroup = groups.length > 1;
+		const sort = sql.ref(`cb.content_${primary.field}`);
+		const sortval = multiGroup ? sql`MAX(${sort})` : sort;
+		const cursorCond = cursor
+			? sortCursorCondition(
+					db,
+					cursor,
+					primary.field,
+					primary.direction,
+					sortval,
+					sql.ref("cb.content_id"),
+				)
+			: null;
+		const candidateLimit = buildPivotLimitOffset(
+			db,
+			fetchLimit == null ? undefined : fetchLimit + (offset ?? 0),
+			undefined,
+		);
+		// Older builds can create collections without metadata triggers during a rolling deploy.
+		const unstampedSort = sql.ref(`r.${primary.field}`);
+		const unstampedCursor = cursor
+			? sql`AND ${sortCursorCondition(db, cursor, primary.field, primary.direction, unstampedSort, sql.ref("r.id"))}`
+			: sql``;
+		return sql<Record<string, unknown>>`
+			WITH indexed AS (
+				SELECT ${contentId} AS entry_id, ${sortval} AS sortval
+				FROM _emdash_content_bylines cb
+				${join} ${sql.ref(tableName)} r ON r.id = cb.content_id
+				WHERE cb.collection_slug = ${collection} AND ${groupsCondition}
+					AND cb.content_deleted_at IS NULL AND cb.content_status = ${status}
+					${localeCb} AND ${visibleR}
+					${cursorCond && !multiGroup ? sql`AND ${cursorCond}` : sql``}
+				${multiGroup ? sql`GROUP BY ${contentId}` : sql``}
+				${cursorCond && multiGroup ? sql`HAVING ${cursorCond}` : sql``}
+				ORDER BY sortval ${dir}, cb.content_id ${dir}
+				${candidateLimit}
+			), unstamped AS (
+				SELECT DISTINCT ${contentId} AS entry_id, ${unstampedSort} AS sortval
+				FROM _emdash_content_bylines cb
+				${join} ${sql.ref(tableName)} r ON r.id = cb.content_id
+				WHERE cb.collection_slug = ${collection} AND ${groupsCondition}
+					AND cb.content_deleted_at IS NULL AND cb.content_status IS NULL
+					AND ${visibleR} ${unstampedCursor}
+				ORDER BY sortval ${dir}, entry_id ${dir}
+				${candidateLimit}
+			), picked AS (
+				SELECT entry_id, sortval FROM indexed
+				UNION
+				SELECT entry_id, sortval FROM unstamped
+				ORDER BY sortval ${dir}, entry_id ${dir}
+				${limit}
+			)
+			SELECT r.*, ${terms}, ${bylines}, ${bylinesExist}, ${booleanFields}
+			FROM picked JOIN ${sql.ref(tableName)} r ON r.id = picked.entry_id
+			WHERE ${visibleR}
+			ORDER BY picked.sortval ${dir}, picked.entry_id ${dir}
+		`;
+	}
+
+	return sql<Record<string, unknown>>`
+		WITH picked AS (
+			SELECT DISTINCT ${contentId} AS entry_id
+			FROM _emdash_content_bylines cb
+			${join} ${sql.ref(tableName)} r ON r.id = cb.content_id
+			WHERE cb.collection_slug = ${collection} AND ${groupsCondition}
+				AND (cb.content_status IS NULL OR (cb.content_deleted_at IS NULL AND cb.content_status = ${status} ${localeCb}))
+				AND ${visibleR}
+		)
+		SELECT r.*, ${terms}, ${bylines}, ${bylinesExist}, ${booleanFields}
+		FROM picked JOIN ${sql.ref(tableName)} r ON r.id = picked.entry_id
+		WHERE ${visibleR}
+			${cursor ? sql`AND ${buildCursorCondition(db, cursor, orderBy, "r")}` : sql``}
+		${buildOrderByClause(orderBy, "r")}
+		${limit}
+	`;
+}
+
+/**
  * Range filter for comparison operators on field values.
  * Values are compared as strings in the database. This works correctly for
  * ISO 8601 dates (e.g. "2024-01-01T00:00:00Z") because lexicographic ordering
@@ -1901,7 +2015,10 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 					const name = key.toLowerCase();
 					callerColumns.add(name);
 					callerColumns.add(`${tableName}.${name}`);
-					if (taxonomyFilters.length > 0 && Object.keys(fieldFilters).length === 0) {
+					if (
+						(taxonomyFilters.length > 0 || bylineFilter) &&
+						Object.keys(fieldFilters).length === 0
+					) {
 						callerColumns.add(`r.${name}`);
 					}
 				}
@@ -1981,6 +2098,19 @@ export function emdashLoader(): LiveLoader<EntryData, EntryFilter, LoaderCollect
 						fetchLimit,
 						offset,
 						driveFromContent,
+					}).execute(db);
+				} else if (bylineFilter && Object.keys(fieldFilters).length === 0) {
+					result = await buildBylinePivotQuery({
+						db,
+						collection: type,
+						tableName,
+						bylineGroups: bylineFilter.groups,
+						orderBy,
+						cursor,
+						locale,
+						status,
+						fetchLimit,
+						offset,
 					}).execute(db);
 				} else {
 					// Taxonomy and byline filters are applied as correlated

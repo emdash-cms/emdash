@@ -326,6 +326,7 @@ describe("040 byline rebuild on D1", () => {
 		// finds no FKs to strip and skips the rebuild, leaving the credits in
 		// `_emdash_content_bylines_new`; 071 repairs that state.
 		await runMigrations(db);
+		const indexes = await listIndexes(db, "_emdash_content_bylines");
 		await sql`
 			INSERT INTO _emdash_content_bylines (collection_slug, content_id, byline_id, sort_order)
 			VALUES ('posts', 'p1', 'b1', 0)
@@ -342,10 +343,7 @@ describe("040 byline rebuild on D1", () => {
 
 		expect(await listTables(db)).toContain("_emdash_content_bylines");
 		expect(await listTables(db)).not.toContain("_emdash_content_bylines_new");
-		expect(await listIndexes(db, "_emdash_content_bylines")).toEqual([
-			"idx_content_bylines_byline",
-			"idx_content_bylines_content",
-		]);
+		expect(await listIndexes(db, "_emdash_content_bylines")).toEqual(indexes);
 		const credits = await sql<{ content_id: string }>`
 			SELECT content_id FROM _emdash_content_bylines
 		`.execute(db);

@@ -817,6 +817,7 @@ export interface Database {
 	_emdash_404_log: NotFoundLogTable;
 	_emdash_bylines: BylineTable;
 	_emdash_content_bylines: ContentBylineTable;
+	_emdash_content_byline_metadata: ContentBylineMetadataTable;
 	_emdash_byline_fields: BylineFieldTable;
 	_emdash_byline_field_values: BylineFieldValueTable;
 	_emdash_byline_field_group_values: BylineFieldGroupValueTable;
@@ -948,6 +949,16 @@ export interface BylineTable {
 	translation_group: string | null;
 }
 
+export interface ContentBylineMetadataTable {
+	collection_slug: string;
+	content_id: string;
+	status: string | null;
+	deleted_at: string | null;
+	locale: string | null;
+	published_at: string | null;
+	created_at: string | null;
+}
+
 export interface ContentBylineTable {
 	id: string;
 	collection_slug: string;
@@ -956,6 +967,11 @@ export interface ContentBylineTable {
 	sort_order: number;
 	role_label: string | null;
 	created_at: Generated<string>;
+	content_status: string | null;
+	content_deleted_at: string | null;
+	content_locale: string | null;
+	content_published_at: string | null;
+	content_created_at: string | null;
 }
 
 // Byline custom fields (migration 041, Discussion #1174)

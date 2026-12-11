@@ -252,6 +252,20 @@ exports[`plugin operation conformance > content/create: creates a translation in
     },
   },
   "state": {
+    "_emdash_content_byline_metadata": {
+      "added": [
+        {
+          "collection_slug": "post",
+          "content_id": "<generated id>",
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "locale": "fr",
+          "published_at": null,
+          "status": "draft",
+        },
+      ],
+      "removed": [],
+    },
     "_emdash_media_usage_sources": {
       "added": [
         {
@@ -340,6 +354,20 @@ exports[`plugin operation conformance > content/create: creates an entry 1`] = `
     },
   },
   "state": {
+    "_emdash_content_byline_metadata": {
+      "added": [
+        {
+          "collection_slug": "post",
+          "content_id": "<generated id>",
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "locale": "en",
+          "published_at": null,
+          "status": "draft",
+        },
+      ],
+      "removed": [],
+    },
     "_emdash_media_usage_sources": {
       "added": [
         {
@@ -427,6 +455,30 @@ exports[`plugin operation conformance > content/delete: moves an entry to Trash 
     "ok": true,
   },
   "state": {
+    "_emdash_content_byline_metadata": {
+      "added": [
+        {
+          "collection_slug": "post",
+          "content_id": "<draftId>",
+          "created_at": "<generated time>",
+          "deleted_at": "<generated time>",
+          "locale": "en",
+          "published_at": null,
+          "status": "draft",
+        },
+      ],
+      "removed": [
+        {
+          "collection_slug": "post",
+          "content_id": "<draftId>",
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "locale": "en",
+          "published_at": null,
+          "status": "draft",
+        },
+      ],
+    },
     "_emdash_media_usage_sources": {
       "added": [
         {
@@ -802,6 +854,30 @@ exports[`plugin operation conformance > content/publish: publishes an entry 1`] 
     },
   },
   "state": {
+    "_emdash_content_byline_metadata": {
+      "added": [
+        {
+          "collection_slug": "post",
+          "content_id": "<draftId>",
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "locale": "en",
+          "published_at": "<generated time>",
+          "status": "published",
+        },
+      ],
+      "removed": [
+        {
+          "collection_slug": "post",
+          "content_id": "<draftId>",
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "locale": "en",
+          "published_at": null,
+          "status": "draft",
+        },
+      ],
+    },
     "_emdash_media_usage_sources": {
       "added": [
         {
@@ -954,6 +1030,30 @@ exports[`plugin operation conformance > content/restore: restores a trashed entr
     },
   },
   "state": {
+    "_emdash_content_byline_metadata": {
+      "added": [
+        {
+          "collection_slug": "post",
+          "content_id": "<trashedId>",
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "locale": "en",
+          "published_at": null,
+          "status": "draft",
+        },
+      ],
+      "removed": [
+        {
+          "collection_slug": "post",
+          "content_id": "<trashedId>",
+          "created_at": "<generated time>",
+          "deleted_at": "<generated time>",
+          "locale": "en",
+          "published_at": null,
+          "status": "draft",
+        },
+      ],
+    },
     "_emdash_media_usage_sources": {
       "added": [
         {
@@ -1091,6 +1191,30 @@ exports[`plugin operation conformance > content/schedule: schedules an entry 1`]
     },
   },
   "state": {
+    "_emdash_content_byline_metadata": {
+      "added": [
+        {
+          "collection_slug": "post",
+          "content_id": "<draftId>",
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "locale": "en",
+          "published_at": null,
+          "status": "scheduled",
+        },
+      ],
+      "removed": [
+        {
+          "collection_slug": "post",
+          "content_id": "<draftId>",
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "locale": "en",
+          "published_at": null,
+          "status": "draft",
+        },
+      ],
+    },
     "_emdash_media_usage_sources": {
       "added": [
         {
@@ -1248,6 +1372,30 @@ exports[`plugin operation conformance > content/unpublish: unpublishes an entry 
     },
   },
   "state": {
+    "_emdash_content_byline_metadata": {
+      "added": [
+        {
+          "collection_slug": "post",
+          "content_id": "<publishedId>",
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "locale": "en",
+          "published_at": "<generated time>",
+          "status": "draft",
+        },
+      ],
+      "removed": [
+        {
+          "collection_slug": "post",
+          "content_id": "<publishedId>",
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "locale": "en",
+          "published_at": "<generated time>",
+          "status": "published",
+        },
+      ],
+    },
     "_emdash_media_usage_sources": {
       "added": [
         {
@@ -1669,6 +1817,30 @@ exports[`plugin operation conformance > content/update: update sets the status 1
     },
   },
   "state": {
+    "_emdash_content_byline_metadata": {
+      "added": [
+        {
+          "collection_slug": "post",
+          "content_id": "<draftId>",
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "locale": "en",
+          "published_at": null,
+          "status": "published",
+        },
+      ],
+      "removed": [
+        {
+          "collection_slug": "post",
+          "content_id": "<draftId>",
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "locale": "en",
+          "published_at": null,
+          "status": "draft",
+        },
+      ],
+    },
     "_emdash_media_usage_sources": {
       "added": [
         {
