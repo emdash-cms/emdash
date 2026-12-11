@@ -2,4 +2,4 @@
 "emdash": patch
 ---
 
-Fixes content saves accepting media of any type in a repeater `image` sub-field that sets `validation.allowedMimeTypes`, including repeaters inside block types. Creates and updates now reject disallowed media with `INVALID_MIME_FOR_FIELD`, as they already did for top-level and block image fields. An entry whose constrained sub-field holds disallowed media, a deleted media item, or an external URL image without a known type can't be saved or translated until an editor replaces that image.
+Fixes content saves accepting media of any type in a repeater `image` sub-field that sets `validation.allowedMimeTypes`, including repeaters inside block types. A save that submits such a sub-field now gets the same check top-level and block image fields already get, and fails with `INVALID_MIME_FOR_FIELD` when the image is a disallowed type, a deleted media item, or an external URL without a known type. Replace or clear the image to save it.
