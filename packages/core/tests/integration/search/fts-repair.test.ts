@@ -233,4 +233,70 @@ describe("FTS repair", () => {
 		`.execute(db);
 		expect(triggers.rows).toEqual([]);
 	});
+
+	it("does not resurrect an FTS table when disableSearch runs after verifyAndRepairIndex reads config", async () => {
+		const executor = db.getExecutor();
+		const originalExecute = executor.executeQuery.bind(executor);
+		let disabledAfterInitialConfigRead = false;
+
+		vi.spyOn(executor, "executeQuery").mockImplementation(async (compiledQuery) => {
+			const result = await originalExecute(compiledQuery);
+			if (
+				!disabledAfterInitialConfigRead &&
+				compiledQuery.sql.includes("_emdash_collections") &&
+				compiledQuery.sql.includes("search_config") &&
+				/^\s*select\b/i.test(compiledQuery.sql)
+			) {
+				disabledAfterInitialConfigRead = true;
+				await ftsManager.disableSearch("game");
+			}
+			return result;
+		});
+
+		const repaired = await ftsManager.verifyAndRepairIndex("game");
+
+		expect(disabledAfterInitialConfigRead).toBe(true);
+		expect(repaired).toBe(false);
+		expect(await ftsManager.getSearchConfig("game")).toMatchObject({ enabled: false });
+		expect(await ftsManager.ftsTableExists("game")).toBe(false);
+		const triggers = await sql<{ name: string }>`
+			SELECT name FROM sqlite_master
+			WHERE type = 'trigger' AND name LIKE '_emdash_fts_game_%'
+		`.execute(db);
+		expect(triggers.rows).toEqual([]);
+	});
+
+	it("drops a newly rebuilt FTS table if search is disabled mid-rebuild", async () => {
+		await ftsManager.dropFtsTable("game");
+		const originalRebuild = ftsManager.rebuildIndex.bind(ftsManager);
+		vi.spyOn(ftsManager, "rebuildIndex").mockImplementation(async (...args) => {
+			await originalRebuild(...args);
+			await ftsManager.setSearchConfig("game", { enabled: false });
+		});
+
+		const repaired = await ftsManager.verifyAndRepairIndex("game");
+
+		expect(repaired).toBe(false);
+		expect(await ftsManager.getSearchConfig("game")).toMatchObject({ enabled: false });
+		expect(await ftsManager.ftsTableExists("game")).toBe(false);
+		const triggers = await sql<{ name: string }>`
+			SELECT name FROM sqlite_master
+			WHERE type = 'trigger' AND name LIKE '_emdash_fts_game_%'
+		`.execute(db);
+		expect(triggers.rows).toEqual([]);
+	});
+
+	it("restores previous search_config if dropFtsTable fails during disableSearch", async () => {
+		await ftsManager.enableSearch("game", { weights: { title: 5 }, tokenize: "unicode61" });
+		vi.spyOn(ftsManager, "dropFtsTable").mockRejectedValueOnce(new Error("drop failed"));
+
+		await expect(ftsManager.disableSearch("game")).rejects.toThrow("drop failed");
+
+		expect(await ftsManager.getSearchConfig("game")).toEqual({
+			enabled: true,
+			weights: { title: 5 },
+			tokenize: "unicode61",
+		});
+		expect(await ftsManager.ftsTableExists("game")).toBe(true);
+	});
 });

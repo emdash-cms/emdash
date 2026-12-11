@@ -650,7 +650,28 @@ export class FTSManager {
 			weights: existing?.weights,
 			tokenize: existing?.tokenize,
 		});
-		await this.dropFtsTable(collectionSlug);
+		try {
+			await this.dropFtsTable(collectionSlug);
+		} catch (error) {
+			try {
+				if (existing) {
+					await this.setSearchConfig(collectionSlug, {
+						enabled: existing.enabled,
+						weights: existing.weights,
+						tokenize: existing.tokenize,
+					});
+				} else {
+					await this.db
+						.updateTable("_emdash_collections")
+						.set({ search_config: null })
+						.where("slug", "=", collectionSlug)
+						.execute();
+				}
+			} catch {
+				// Preserve the original dropFtsTable error.
+			}
+			throw error;
+		}
 	}
 
 	/**
@@ -679,6 +700,26 @@ export class FTSManager {
 		};
 	}
 
+	private async rebuildIfStillEnabled(
+		collectionSlug: string,
+		fields: string[],
+		warning?: string,
+	): Promise<boolean> {
+		const latest = await this.getSearchConfig(collectionSlug);
+		if (!latest?.enabled) {
+			return false;
+		}
+		if (warning) {
+			console.warn(warning);
+		}
+		await this.rebuildIndex(collectionSlug, fields, latest.weights, latest.tokenize);
+		if (!(await this.getSearchConfig(collectionSlug))?.enabled) {
+			await this.dropFtsTable(collectionSlug);
+			return false;
+		}
+		return true;
+	}
+
 	/**
 	 * Verify FTS index integrity and rebuild if drift is detected.
 	 *
@@ -705,9 +746,11 @@ export class FTSManager {
 		}
 
 		if (!(await this.ftsTableExists(collectionSlug))) {
-			console.warn(`FTS index for "${collectionSlug}" is missing. Rebuilding.`);
-			await this.rebuildIndex(collectionSlug, fields, config.weights, config.tokenize);
-			return true;
+			return this.rebuildIfStillEnabled(
+				collectionSlug,
+				fields,
+				`FTS index for "${collectionSlug}" is missing. Rebuilding.`,
+			);
 		}
 
 		if (options.checkRowCounts === false) {
@@ -721,8 +764,7 @@ export class FTSManager {
 				WHERE NOT EXISTS (SELECT 1 FROM ${sql.ref(ftsDocsizeTable)})
 			`.execute(this.db);
 			if (emptyIndex.rows[0]?.needsRepair) {
-				await this.rebuildIndex(collectionSlug, fields, config.weights, config.tokenize);
-				return true;
+				return this.rebuildIfStillEnabled(collectionSlug, fields);
 			}
 			return false;
 		}
@@ -739,11 +781,11 @@ export class FTSManager {
 		const ftsRows = Number(counts.rows[0]?.ftsRows ?? 0);
 
 		if (contentRows !== ftsRows) {
-			console.warn(
+			return this.rebuildIfStillEnabled(
+				collectionSlug,
+				fields,
 				`FTS index for "${collectionSlug}" has ${ftsRows} rows but content table has ${contentRows}. Rebuilding.`,
 			);
-			await this.rebuildIndex(collectionSlug, fields, config.weights, config.tokenize);
-			return true;
 		}
 
 		return false;
