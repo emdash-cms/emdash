@@ -1193,6 +1193,12 @@ export interface ContentGetOptions {
 	 * slug that rows in more than one locale share.
 	 */
 	refuseAmbiguousSlug?: boolean;
+	/**
+	 * Hydrate SEO, bylines, and references on the returned item. Pass `false`
+	 * when the caller only needs row metadata (such as ownership, status, or
+	 * `_rev` checks). Defaults to `true`.
+	 */
+	hydrate?: boolean;
 }
 
 async function ambiguousSlugError(
@@ -1257,15 +1263,17 @@ export async function handleContentGet(
 			if (ambiguous) return ambiguous;
 		}
 
-		// Hydrate SEO data if the collection has SEO enabled
-		const hasSeo = await collectionHasSeo(db, collection);
-		await hydrateSeo(db, collection, item, hasSeo);
-		await hydrateBylines(db, collection, item);
-		// Opt-in: hydration is skipped entirely unless the caller passes
-		// `referenceOptions`, since it can leak draft child ids/slugs — see
-		// `hydrateReferences`'s doc comment.
-		if (referenceOptions) {
-			await hydrateReferences(db, collection, item, referenceOptions.includeDrafts);
+		if (options.hydrate !== false) {
+			// Hydrate SEO data if the collection has SEO enabled
+			const hasSeo = await collectionHasSeo(db, collection);
+			await hydrateSeo(db, collection, item, hasSeo);
+			await hydrateBylines(db, collection, item);
+			// Opt-in: hydration is skipped entirely unless the caller passes
+			// `referenceOptions`, since it can leak draft child ids/slugs — see
+			// `hydrateReferences`'s doc comment.
+			if (referenceOptions) {
+				await hydrateReferences(db, collection, item, referenceOptions.includeDrafts);
+			}
 		}
 
 		return {
@@ -1345,10 +1353,12 @@ export async function handleContentGetIncludingTrashed(
 			if (ambiguous) return ambiguous;
 		}
 
-		// Hydrate SEO data if the collection has SEO enabled
-		const hasSeo = await collectionHasSeo(db, collection);
-		await hydrateSeo(db, collection, item, hasSeo);
-		await hydrateBylines(db, collection, item);
+		if (options.hydrate !== false) {
+			// Hydrate SEO data if the collection has SEO enabled
+			const hasSeo = await collectionHasSeo(db, collection);
+			await hydrateSeo(db, collection, item, hasSeo);
+			await hydrateBylines(db, collection, item);
+		}
 
 		return {
 			success: true,
@@ -2411,19 +2421,28 @@ export async function handleContentSchedule(
 	_rev?: string,
 ): Promise<ApiResult<ContentResponse>> {
 	try {
-		const expectedRevision = decodeRevisionPrecondition(_rev);
 		const item = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
 			const existing = await repo.findByIdOrSlug(collection, id);
-			const resolvedId = existing?.id ?? id;
-			if (existing) {
-				const publishConfig = await getCollectionPublishConfig(trx, collection);
-				if (!publishConfig.supportsScheduling) {
-					throw new EmDashValidationError("Scheduling is disabled for this collection");
-				}
-				requireRoutablePublishSlug(publishConfig.routable, existing.slug);
+			if (!existing) {
+				throw Object.assign(new Error(`Content item not found: ${id}`), {
+					apiError: { code: "NOT_FOUND" },
+				});
 			}
-			return repo.schedule(collection, resolvedId, scheduledAt, currentTime, expectedRevision);
+			const expectedRevision = decodeRevisionPrecondition(_rev);
+			if (
+				expectedRevision &&
+				(existing.version !== expectedRevision.version ||
+					existing.updatedAt !== expectedRevision.updatedAt)
+			) {
+				throw new ContentMutationConflictError("Revision precondition did not match");
+			}
+			const publishConfig = await getCollectionPublishConfig(trx, collection);
+			if (!publishConfig.supportsScheduling) {
+				throw new EmDashValidationError("Scheduling is disabled for this collection");
+			}
+			requireRoutablePublishSlug(publishConfig.routable, existing.slug);
+			return repo.schedule(collection, existing.id, scheduledAt, currentTime, expectedRevision);
 		});
 
 		const hasSeo = await collectionHasSeo(db, collection);
@@ -2434,6 +2453,12 @@ export async function handleContentSchedule(
 			data: { item, _rev: encodeRev(item) },
 		};
 	} catch (error) {
+		if (hasApiError(error)) {
+			return {
+				success: false,
+				error: { code: error.apiError.code, message: error.message },
+			};
+		}
 		if (error instanceof ContentMutationConflictError) {
 			return {
 				success: false,
@@ -2595,33 +2620,44 @@ export async function handleContentPublish(
 	} = {},
 ): Promise<ApiResult<ContentResponse>> {
 	try {
-		const expectedRevision = decodeRevisionPrecondition(options._rev);
 		let redirectChanged = false;
 		const item = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
-			const resolvedId = (await resolveId(repo, collection, id)) ?? id;
-			const publishConfig = await getCollectionPublishConfig(trx, collection);
-
 			// Capture the pre-publish state. For revision-supporting collections a
 			// slug edit is staged as `_slug` in the draft revision and only lands
 			// on the live `slug` column here, inside `repo.publish()` — it never
 			// passes through handleContentUpdate, where slug-change auto-redirects
 			// are normally created.
-			const existing = await repo.findById(collection, resolvedId);
+			const existing = await repo.findByIdOrSlug(collection, id);
+			if (!existing) {
+				throw Object.assign(new Error(`Content item not found: ${id}`), {
+					apiError: { code: "NOT_FOUND" },
+				});
+			}
+			const expectedRevision = decodeRevisionPrecondition(options._rev);
+			if (
+				expectedRevision &&
+				(existing.version !== expectedRevision.version ||
+					existing.updatedAt !== expectedRevision.updatedAt)
+			) {
+				throw new ContentMutationConflictError("Revision precondition did not match");
+			}
+			const resolvedId = existing.id;
+			const publishConfig = await getCollectionPublishConfig(trx, collection);
 
 			// A selection staged in the draft becomes the live one here. Validate
 			// before the publishing statement rather than after: `withTransaction`
 			// degrades to sequential statements on D1, so a selection rejected
 			// afterwards would leave the entry published with the old links.
 			const draftRevision =
-				publishConfig.supportsRevisions && existing?.draftRevisionId
+				publishConfig.supportsRevisions && existing.draftRevisionId
 					? await new RevisionRepository(trx).findById(existing.draftRevisionId)
 					: undefined;
 			const stagedReferences = draftRevision ? readStagedReferences(draftRevision.data) : undefined;
 			const stagedReferenceBaselines = draftRevision
 				? readStagedReferenceBaselines(draftRevision.data)
 				: undefined;
-			if (existing?.translationGroup) {
+			if (existing.translationGroup) {
 				const valid = await validateStagedReferences(
 					trx,
 					collection,
@@ -2668,7 +2704,7 @@ export async function handleContentPublish(
 			}
 
 			// `repo.publish()` writes the starting revision too, but without the links.
-			if (publishConfig.supportsRevisions && existing) {
+			if (publishConfig.supportsRevisions) {
 				const entryGroup = existing.translationGroup;
 				await repo.keepStartingRevision(new RevisionRepository(trx), collection, existing, () =>
 					liveReferenceData(trx, collection, entryGroup),
@@ -2700,12 +2736,7 @@ export async function handleContentPublish(
 				);
 			}
 
-			if (
-				existing &&
-				isI18nEnabled() &&
-				publishConfig.supportsRevisions &&
-				published.translationGroup
-			) {
+			if (isI18nEnabled() && publishConfig.supportsRevisions && published.translationGroup) {
 				await repo.syncNonTranslatableFields(
 					collection,
 					published.id,
@@ -2719,7 +2750,7 @@ export async function handleContentPublish(
 			// was already published — its old URL was live and may be indexed or
 			// linked. A first publish is excluded: a draft's URL was never public.
 			if (
-				existing?.status === "published" &&
+				existing.status === "published" &&
 				existing.slug &&
 				published.slug &&
 				existing.slug !== published.slug
@@ -2840,12 +2871,24 @@ export async function handleContentUnpublish(
 	options: { _rev?: string } = {},
 ): Promise<ApiResult<ContentResponse>> {
 	try {
-		const expectedRevision = decodeRevisionPrecondition(options._rev);
 		const item = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
-			const resolvedId = (await resolveId(repo, collection, id)) ?? id;
+			const existing = await repo.findByIdOrSlug(collection, id);
+			if (!existing) {
+				throw Object.assign(new Error(`Content item not found: ${id}`), {
+					apiError: { code: "NOT_FOUND" },
+				});
+			}
+			const expectedRevision = decodeRevisionPrecondition(options._rev);
+			if (
+				expectedRevision &&
+				(existing.version !== expectedRevision.version ||
+					existing.updatedAt !== expectedRevision.updatedAt)
+			) {
+				throw new ContentMutationConflictError("Revision precondition did not match");
+			}
 			const { supportsRevisions } = await getCollectionPublishConfig(trx, collection);
-			return repo.unpublish(collection, resolvedId, expectedRevision, supportsRevisions);
+			return repo.unpublish(collection, existing.id, expectedRevision, supportsRevisions);
 		});
 
 		const hasSeo = await collectionHasSeo(db, collection);
@@ -2856,6 +2899,12 @@ export async function handleContentUnpublish(
 			data: { item, _rev: encodeRev(item) },
 		};
 	} catch (error) {
+		if (hasApiError(error)) {
+			return {
+				success: false,
+				error: { code: error.apiError.code, message: error.message },
+			};
+		}
 		if (error instanceof ContentMutationConflictError) {
 			return {
 				success: false,
