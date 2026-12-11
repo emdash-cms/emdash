@@ -2,4 +2,4 @@
 "emdash": patch
 ---
 
-Fixes `GET /_image` failing on Astro 7.5 when an adapter or site configures separate `build` and `runtime` image services or omits `service.config`. The endpoint now resolves the runtime image service and normalizes missing `service.config` to `{}` before invoking `parseURL` and `transform`, so stock Sharp detection, safe crop-position fallback, canonical URL redirects, and media cache tagging keep working while custom runtime services keep their own query parameters and configuration.
+Updates `GET /_image` for compatibility with Astro 7.5's split `{ build, runtime }` `AstroConfig["image"]["service"]` type and optional `service.config`. The endpoint now resolves the runtime image service and defaults omitted `service.config` to `{}` before invoking `parseURL` and `transform`, preserving stock Sharp detection, safe crop-position fallback, canonical URL redirects, media cache tagging, and custom runtime services across both flattened and split service configs.
