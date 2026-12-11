@@ -35,6 +35,7 @@ import {
 	fetchRepositoryTarball,
 	fetchRepositoryFiles,
 	fetchUnifiedDiff,
+	foldOffDiffFindings,
 	fetchPullRequestRevision,
 	classifyPullRequestHeadMove,
 	fetchAcceptedDesign,
@@ -586,7 +587,7 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 					throw error;
 				}
 			}
-			const { result: data, mergePath } = await withStageHeartbeats(
+			const { result: reviewed, mergePath } = await withStageHeartbeats(
 				(signal) =>
 					runReviewPanel(
 						plan,
@@ -667,6 +668,7 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 						}),
 				},
 			);
+			const { result: data, folded: offDiffFindings } = foldOffDiffFindings(reviewed, diff);
 
 			logReviewEvent("log", activePayload, runId, "review model result received", {
 				hasToken: Boolean(token),
@@ -678,6 +680,7 @@ async function run(context: ActionContext<typeof reviewPayloadSchema>): Promise<
 				verdict: data.verdict,
 				summaryLength: data.summary.length,
 				findingCount: data.findings.length,
+				offDiffFindings,
 			});
 			return data;
 		};
