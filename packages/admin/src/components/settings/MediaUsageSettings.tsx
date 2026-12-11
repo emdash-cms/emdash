@@ -547,10 +547,6 @@ export function MediaUsageSettings() {
 								: "indexing";
 	const entries = rows.reduce((sum, row) => sum + row.status.entries, 0);
 	const indexed = rows.reduce((sum, row) => sum + indexedEntries(row.status), 0);
-	const readyCollections = status
-		? rows.filter((row) => row.status.state === "ready").length
-		: (progress?.readyCollections ?? 0);
-	const totalCollections = status ? rows.length : (progress?.totalCollections ?? 0);
 	const lastCompletedAt = rows.reduce<string | null>(
 		(latest, row) =>
 			row.status.completedAt && (!latest || row.status.completedAt > latest)
@@ -735,8 +731,6 @@ export function MediaUsageSettings() {
 				state={overall}
 				indexed={status ? indexed : null}
 				entries={status ? entries : null}
-				readyCollections={readyCollections}
-				totalCollections={totalCollections}
 				lastCompletedAt={lastCompletedAt}
 				attentionDetail={attentionDetail}
 				showStats={activation.state === "active"}
@@ -753,6 +747,10 @@ export function MediaUsageSettings() {
 				onRetry={() => retry(attentionTarget)}
 				retrying={retryMutation.isPending}
 				onShowDetails={attentionTarget ? () => setErrorTarget(attentionTarget) : undefined}
+				onRefresh={() => {
+					void refreshStatus();
+					if (statusQuery.isFetched) void statusQuery.refetch({ cancelRefetch: false });
+				}}
 				onCopyDebugReport={() => copyReport(buildDebugReport())}
 				headingRef={stateHeadingRef}
 			/>

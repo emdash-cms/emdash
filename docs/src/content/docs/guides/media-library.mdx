@@ -308,14 +308,15 @@ Once enabled, media usage tracking cannot be turned off. New content changes are
 capture becomes active; the scan adds references from entries that already existed.
 
 While setup, indexing, or cleanup is running, the settings page refreshes every second. Once nothing
-is running, it refreshes when you return to the tab. The **Collections** table
+is running, it refreshes when you return to the tab, or when you select **Refresh** from the ⋯ menu
+on the status card. The **Collections** table
 shows how many entries each collection has indexed. To check a collection again, for example after
 fixing content that couldn't be indexed, open its menu and select **Re-index**.
 
 When something needs attention, select **Details** for the error code, the kind of error (such as
 `D1_ERROR`), when it happened, and an error ID that is also written to the server logs, or select
-**Retry** to try again. To report a problem,
-select **Copy debug report**. It copies the tracking, setup, and collection states, the last failure,
+**Retry** to try again. To report a problem, open the ⋯ menu on the status card
+and select **Copy debug report**. It copies the tracking, setup, and collection states, the last failure,
 and up to 25 entries that couldn't be indexed in each failed collection, as JSON. The report contains
 IDs, counts, and error codes, but no content.
 

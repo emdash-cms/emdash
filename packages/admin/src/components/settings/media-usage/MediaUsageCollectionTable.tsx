@@ -1,4 +1,5 @@
 import { Badge, DropdownMenu, Loader } from "@cloudflare/kumo";
+import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
 import {
 	ArrowClockwise,
@@ -79,7 +80,10 @@ export function MediaUsageCollectionTable({
 				{t`Collections`}
 			</h2>
 			<div className="mt-3">
-				<DataTable aria-labelledby={headingId}>
+				<DataTable
+					aria-labelledby={headingId}
+					className="@max-2xl:[&_thead]:sr-only @max-2xl:[&_tbody_tr:first-child_td]:border-t-0"
+				>
 					<thead>
 						<tr>
 							<th scope="col">{t`Collection`}</th>
@@ -165,9 +169,17 @@ function CollectionRow({
 					<div className="min-w-0 flex-1">
 						<span className="font-medium">{label}</span>
 						<RowMeta priority="tertiary">
-							<ProgressBar fraction={fraction} state={status.state} label={label} />
 							<CollectionState state={status.state} onShowError={() => onShowError(row)} />
+							<span aria-hidden="true">·</span>
+							<span className="tabular-nums">
+								{plural(status.entries, { one: "# entry", other: "# entries" })}
+							</span>
 						</RowMeta>
+						{status.state === "ready" ? null : (
+							<div className="mt-2 @2xl:hidden">
+								<ProgressBar fraction={fraction} state={status.state} label={label} />
+							</div>
+						)}
 					</div>
 				</div>
 			</td>

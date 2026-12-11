@@ -220,9 +220,9 @@ function collectionRow(screen: Screen, label: string) {
 	return screen.getByRole("row").filter({ hasText: label });
 }
 
-/** The value of a status card stat, read from the definition after its term. */
-function statValue(screen: Screen, label: string) {
-	return screen.getByText(label, { exact: true }).query()?.nextElementSibling?.textContent;
+async function copyDebugReport(screen: Screen) {
+	await userEvent.click(screen.getByRole("button", { name: "More tracking actions" }));
+	await userEvent.click(screen.getByRole("menuitem", { name: "Copy debug report" }));
 }
 
 describe("MediaUsageSettings", () => {
@@ -321,7 +321,7 @@ describe("MediaUsageSettings", () => {
 		const { queryClient, screen } = await renderPage();
 
 		await expect.element(screen.getByRole("heading", { name: "Up to date" })).toBeVisible();
-		await expect.poll(() => statValue(screen, "Collections ready")).toBe("2 / 2");
+		await expect.element(screen.getByText("50 entries", { exact: true })).toBeVisible();
 		expect(activationMocks.fetchProgress).toHaveBeenCalledOnce();
 		expect(activationMocks.advanceProgress).not.toHaveBeenCalled();
 		expect(queryClient.getQueryData(MEDIA_USAGE_PROGRESS_QUERY_KEY)).toEqual(
@@ -580,35 +580,29 @@ describe("MediaUsageSettings", () => {
 	});
 
 	it.each([
-		["indexing", "Indexing", "1 / 2"],
-		["ready", "Up to date", "2 / 2"],
-		["needs_attention", "Needs attention", "1 / 2"],
-	] as const)(
-		"shows %s progress after activation",
-		async (progressStatus, heading, readyCollections) => {
-			activationMocks.fetchStatus.mockResolvedValue(status("active"));
-			activationMocks.advanceProgress.mockResolvedValue({
-				activation: status("active"),
-				progress: {
-					status: progressStatus,
-					readyCollections: progressStatus === "ready" ? 2 : 1,
-					totalCollections: 2,
-				},
-				nextRequestInMs: progressStatus === "needs_attention" ? 0 : null,
-			});
+		["indexing", "Indexing", "44 of 50 entries"],
+		["ready", "Up to date", "50 entries"],
+		["needs_attention", "Needs attention", "Pages couldn’t finish indexing."],
+	] as const)("shows %s progress after activation", async (progressStatus, heading, summary) => {
+		activationMocks.fetchStatus.mockResolvedValue(status("active"));
+		activationMocks.advanceProgress.mockResolvedValue({
+			activation: status("active"),
+			progress: {
+				status: progressStatus,
+				readyCollections: progressStatus === "ready" ? 2 : 1,
+				totalCollections: 2,
+			},
+			nextRequestInMs: progressStatus === "needs_attention" ? 0 : null,
+		});
 
-			const { screen } = await renderPage();
+		const { screen } = await renderPage();
 
-			await expect
-				.element(screen.getByRole("heading", { name: heading, exact: true }))
-				.toBeInTheDocument();
-			await expect.poll(() => statValue(screen, "Collections ready")).toBe(readyCollections);
-			expect(activationMocks.advanceProgress).toHaveBeenCalledOnce();
-			if (progressStatus === "needs_attention") {
-				await expect.element(screen.getByText("Pages couldn’t finish indexing.")).toBeVisible();
-			}
-		},
-	);
+		await expect
+			.element(screen.getByRole("heading", { name: heading, exact: true }))
+			.toBeInTheDocument();
+		await expect.element(screen.getByText(summary, { exact: true })).toBeVisible();
+		expect(activationMocks.advanceProgress).toHaveBeenCalledOnce();
+	});
 
 	it("renders progress counts with an incomplete RTL catalog", async () => {
 		activationMocks.fetchStatus.mockResolvedValue(status("active"));
@@ -626,8 +620,7 @@ describe("MediaUsageSettings", () => {
 		try {
 			const { screen } = await renderPage();
 
-			await expect.element(screen.getByText("Collections ready")).toBeVisible();
-			await expect.element(screen.getByText("1 / 2")).toHaveAttribute("dir", "ltr");
+			await expect.element(screen.getByText("44 of 50 entries", { exact: true })).toBeVisible();
 		} finally {
 			i18n.loadAndActivate({ locale: "en", messages: {} });
 		}
@@ -1262,7 +1255,7 @@ describe("MediaUsageSettings", () => {
 		const { screen } = await renderPage();
 
 		await expect.element(screen.getByText("Pages couldn’t finish indexing.")).toBeVisible();
-		await userEvent.click(screen.getByRole("button", { name: "Copy debug report" }));
+		await copyDebugReport(screen);
 
 		await vi.waitFor(() => expect(writeText).toHaveBeenCalledOnce());
 		const report = JSON.parse(writeText.mock.calls[0]![0] as string);
@@ -1305,7 +1298,7 @@ describe("MediaUsageSettings", () => {
 		const { screen } = await renderPage();
 
 		await expect.element(screen.getByText("Pages couldn’t finish indexing.")).toBeVisible();
-		await userEvent.click(screen.getByRole("button", { name: "Copy debug report" }));
+		await copyDebugReport(screen);
 
 		expect(write).toHaveBeenCalledOnce();
 		finishFailedWork({ items: [FAILED_ENTRY], truncated: false });
@@ -1322,7 +1315,7 @@ describe("MediaUsageSettings", () => {
 		activationMocks.fetchStatus.mockResolvedValue(status("active"));
 		const { screen } = await renderPage();
 
-		await userEvent.click(screen.getByRole("button", { name: "Copy debug report" }));
+		await copyDebugReport(screen);
 
 		await expect.element(screen.getByText("Couldn’t copy")).toBeVisible();
 	});
@@ -1396,6 +1389,26 @@ describe("MediaUsageSettings", () => {
 
 		await vi.advanceTimersByTimeAsync(2_000);
 		expect(activationMocks.fetchUsageStatus.mock.calls.length - before).toBe(1);
+	});
+
+	it("refreshes the status on demand once it has stopped refreshing", async () => {
+		activationMocks.fetchStatus.mockResolvedValue(status("active"));
+		activationMocks.fetchProgress.mockResolvedValue({
+			status: "ready",
+			readyCollections: 2,
+			totalCollections: 2,
+		});
+		const { screen } = await renderPage();
+		await expect.element(screen.getByRole("heading", { name: "Up to date" })).toBeVisible();
+		await vi.waitFor(() => expect(activationMocks.fetchUsageStatus).toHaveBeenCalled());
+		const before = activationMocks.fetchUsageStatus.mock.calls.length;
+
+		await userEvent.click(screen.getByRole("button", { name: "More tracking actions" }));
+		await userEvent.click(screen.getByRole("menuitem", { name: "Refresh" }));
+
+		await vi.waitFor(() =>
+			expect(activationMocks.fetchUsageStatus.mock.calls.length).toBeGreaterThan(before),
+		);
 	});
 
 	it("keeps tracking on once it is active", async () => {

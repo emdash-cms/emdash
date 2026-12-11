@@ -3,7 +3,7 @@
 "@emdash-cms/admin": minor
 ---
 
-Redesigns **Settings › Media usage tracking** so administrators can follow indexing and debug problems without reading server logs. The page refreshes every second while setup, indexing, or cleanup is running, and a **Collections** table shows how many entries each collection has indexed. **Re-index** and **Retry** check a collection again. **Details** shows what failed, when, the kind of error (such as `D1_ERROR`), and an error ID that is also written to the server logs. **Copy debug report** copies the tracking, setup, and collection states, the last failure, and the entries that couldn't be indexed, as JSON without content, ready to paste into a bug report.
+Redesigns **Settings › Media usage tracking** so administrators can follow indexing and debug problems without reading server logs. The page refreshes every second while setup, indexing, or cleanup is running, and a **Collections** table shows how many entries each collection has indexed. **Re-index** and **Retry** check a collection again. **Details** shows what failed, when, the kind of error (such as `D1_ERROR`), and an error ID that is also written to the server logs. **Copy debug report**, in the status card's menu, copies the tracking, setup, and collection states, the last failure, and the entries that couldn't be indexed, as JSON without content, ready to paste into a bug report.
 
 How indexing and setup run is unchanged.
 

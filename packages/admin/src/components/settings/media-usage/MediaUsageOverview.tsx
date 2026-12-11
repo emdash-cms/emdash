@@ -1,9 +1,11 @@
-import { Button, Loader, Switch } from "@cloudflare/kumo";
+import { Button, DropdownMenu, Loader, Switch } from "@cloudflare/kumo";
+import { plural } from "@lingui/core/macro";
 import { useLingui } from "@lingui/react/macro";
-import { Bug, Check, ExclamationMark, Power } from "@phosphor-icons/react";
+import { ArrowClockwise, Bug, Check, ExclamationMark, Power } from "@phosphor-icons/react";
 import * as React from "react";
 
 import { cn, formatRelativeTime } from "../../../lib/utils.js";
+import { RowActionsMenu } from "../../DataTable.js";
 
 export type MediaUsageOverallState = "off" | "setting_up" | "indexing" | "ready" | "attention";
 
@@ -15,8 +17,8 @@ const RING_STROKE: Record<MediaUsageOverallState, string> = {
 	attention: "stroke-kumo-danger",
 };
 
-const RING_SIZE = 56;
-const RING_STROKE_WIDTH = 5;
+const RING_SIZE = 44;
+const RING_STROKE_WIDTH = 4;
 
 /** A circle that fills clockwise from the top, or counter-clockwise in right-to-left layouts. */
 function ProgressRing({
@@ -75,8 +77,6 @@ export interface MediaUsageOverviewProps {
 	/** Null until per-collection counts load. */
 	indexed: number | null;
 	entries: number | null;
-	readyCollections: number;
-	totalCollections: number;
 	lastCompletedAt: string | null;
 	/** What needs attention, such as the collection that couldn't finish. */
 	attentionDetail: string | null;
@@ -88,6 +88,7 @@ export interface MediaUsageOverviewProps {
 	onRetry?: () => void;
 	retrying?: boolean;
 	onShowDetails?: () => void;
+	onRefresh: () => void;
 	/** Copies a snapshot of every status the page knows, for a bug report or support. */
 	onCopyDebugReport: () => void;
 	headingRef?: React.Ref<HTMLHeadingElement>;
@@ -97,8 +98,6 @@ export function MediaUsageOverview({
 	state,
 	indexed,
 	entries,
-	readyCollections,
-	totalCollections,
 	lastCompletedAt,
 	attentionDetail,
 	showStats,
@@ -108,6 +107,7 @@ export function MediaUsageOverview({
 	onRetry,
 	retrying = false,
 	onShowDetails,
+	onRefresh,
 	onCopyDebugReport,
 	headingRef,
 }: MediaUsageOverviewProps) {
@@ -126,6 +126,22 @@ export function MediaUsageOverview({
 		ready: t`Up to date`,
 		attention: t`Needs attention`,
 	}[state];
+	const lastIndexed = lastCompletedAt ? formatRelativeTime(lastCompletedAt, i18n.locale) : null;
+	const indexedCount = i18n.number(indexed ?? 0);
+	const facts =
+		showStats && (state === "ready" || state === "indexing") && entries !== null
+			? state === "ready"
+				? [
+						plural(entries, { one: "# entry", other: "# entries" }),
+						...(lastIndexed ? [t`Indexed ${lastIndexed}`] : []),
+					]
+				: [
+						plural(entries, {
+							one: `${indexedCount} of # entry`,
+							other: `${indexedCount} of # entries`,
+						}),
+					]
+			: null;
 	const subtitle =
 		state === "off"
 			? t`Turn on to see where each file is used.`
@@ -134,65 +150,49 @@ export function MediaUsageOverview({
 				: state === "attention"
 					? attentionDetail
 					: null;
+	const showActions = state === "attention" && (onShowDetails || onRetry);
 
 	return (
 		<section
 			aria-labelledby={headingId}
-			className="overflow-hidden rounded-xl border border-kumo-line bg-kumo-base"
+			className="@container rounded-xl border border-kumo-line bg-kumo-base"
 		>
-			<div className="flex flex-wrap items-center gap-x-4 gap-y-3 p-5">
-				<ProgressRing value={state === "off" ? 0 : fraction} state={state}>
-					{state === "off" ? (
-						<Power className="size-5 text-kumo-subtle" weight="bold" aria-hidden="true" />
-					) : state === "setting_up" ? (
-						<Loader size="sm" />
-					) : state === "ready" ? (
-						<Check className="size-5 text-kumo-success" weight="bold" aria-hidden="true" />
-					) : state === "attention" ? (
-						<ExclamationMark className="size-5 text-kumo-danger" weight="bold" aria-hidden="true" />
-					) : (
-						<span className="text-xs font-semibold tabular-nums">
-							{i18n.number(fraction, { style: "percent", maximumFractionDigits: 0 })}
-						</span>
-					)}
-				</ProgressRing>
-				<div className="min-w-0 flex-1">
-					<h2
-						id={headingId}
-						ref={headingRef}
-						tabIndex={-1}
-						aria-live="polite"
-						aria-atomic="true"
-						className="text-base font-semibold leading-6 focus:outline-none"
-					>
-						{title}
-					</h2>
-					{subtitle ? (
-						<p className="mt-0.5 text-sm leading-5 text-pretty text-kumo-subtle">{subtitle}</p>
-					) : null}
+			<div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3 p-4 @md:gap-x-4 @md:p-5">
+				<div className="row-span-2 self-start">
+					<ProgressRing value={state === "off" ? 0 : fraction} state={state}>
+						{state === "off" ? (
+							<Power className="size-4 text-kumo-subtle" weight="bold" aria-hidden="true" />
+						) : state === "setting_up" ? (
+							<Loader size="sm" />
+						) : state === "ready" ? (
+							<Check className="size-4 text-kumo-success" weight="bold" aria-hidden="true" />
+						) : state === "attention" ? (
+							<ExclamationMark
+								className="size-4 text-kumo-danger"
+								weight="bold"
+								aria-hidden="true"
+							/>
+						) : (
+							<span className="text-[0.6875rem] font-semibold tabular-nums">
+								{i18n.number(fraction, { style: "percent", maximumFractionDigits: 0 })}
+							</span>
+						)}
+					</ProgressRing>
 				</div>
-				<div className="ms-auto flex shrink-0 items-center gap-2">
-					{state === "attention" && onShowDetails ? (
-						<Button variant="ghost" size="sm" onClick={onShowDetails}>
-							{t`Details`}
-						</Button>
-					) : null}
-					{state === "attention" && onRetry ? (
-						<Button variant="secondary" size="sm" loading={retrying} onClick={onRetry}>
-							{t`Retry`}
-						</Button>
-					) : null}
-					<Button
-						variant="ghost"
-						size="sm"
-						icon={<Bug className="size-4" aria-hidden="true" />}
-						onClick={onCopyDebugReport}
-					>
-						{t`Copy debug report`}
-					</Button>
-					<div className="ms-2">
+				<h2
+					id={headingId}
+					ref={headingRef}
+					tabIndex={-1}
+					aria-live="polite"
+					aria-atomic="true"
+					className="self-end text-base font-semibold leading-6 focus:outline-none"
+				>
+					{title}
+				</h2>
+				<div className="row-start-1 col-start-3 flex items-center gap-1 self-start @md:gap-2">
+					<div className="@max-md:[&>*]:gap-0">
 						<Switch
-							label={t`Tracking`}
+							label={<span className="@max-md:sr-only">{t`Tracking`}</span>}
 							controlFirst={false}
 							checked={tracking}
 							disabled={trackingDisabled}
@@ -200,45 +200,54 @@ export function MediaUsageOverview({
 							onCheckedChange={onTrackingChange}
 						/>
 					</div>
+					<RowActionsMenu label={t`More tracking actions`}>
+						<DropdownMenu.Item
+							icon={<ArrowClockwise className="size-4" aria-hidden="true" />}
+							onClick={onRefresh}
+						>
+							{t`Refresh`}
+						</DropdownMenu.Item>
+						<DropdownMenu.Item
+							icon={<Bug className="size-4" aria-hidden="true" />}
+							onClick={onCopyDebugReport}
+						>
+							{t`Copy debug report`}
+						</DropdownMenu.Item>
+					</RowActionsMenu>
+				</div>
+				<div className="col-span-2 col-start-2 min-h-5 self-start">
+					{facts ? (
+						<p className="flex flex-wrap gap-x-1.5 text-sm leading-5 tabular-nums text-kumo-subtle">
+							{facts.map((fact, index) => (
+								<span key={fact} className="whitespace-nowrap">
+									<bdi>{fact}</bdi>
+									{index < facts.length - 1 ? (
+										<span aria-hidden="true" className="ms-1.5">
+											·
+										</span>
+									) : null}
+								</span>
+							))}
+						</p>
+					) : subtitle ? (
+						<p className="text-sm leading-5 text-pretty text-kumo-subtle">{subtitle}</p>
+					) : null}
+					{showActions ? (
+						<div className="mt-3 flex flex-wrap gap-2">
+							{onShowDetails ? (
+								<Button variant="secondary" size="sm" onClick={onShowDetails}>
+									{t`Details`}
+								</Button>
+							) : null}
+							{onRetry ? (
+								<Button variant="secondary" size="sm" loading={retrying} onClick={onRetry}>
+									{t`Retry`}
+								</Button>
+							) : null}
+						</div>
+					) : null}
 				</div>
 			</div>
-			{!showStats ? null : (
-				<dl className="grid grid-cols-3 divide-x divide-kumo-line border-t border-kumo-line">
-					<Stat label={t`Entries indexed`}>
-						{entries === null || indexed === null ? (
-							"—"
-						) : state === "ready" ? (
-							i18n.number(entries)
-						) : (
-							<Fraction value={i18n.number(indexed)} total={i18n.number(entries)} />
-						)}
-					</Stat>
-					<Stat label={t`Collections ready`}>
-						<Fraction value={i18n.number(readyCollections)} total={i18n.number(totalCollections)} />
-					</Stat>
-					<Stat label={t`Last indexed`}>
-						{lastCompletedAt ? <bdi>{formatRelativeTime(lastCompletedAt, i18n.locale)}</bdi> : "—"}
-					</Stat>
-				</dl>
-			)}
 		</section>
-	);
-}
-
-function Fraction({ value, total }: { value: string; total: string }) {
-	return (
-		<span dir="ltr" className="inline-block">
-			{value}
-			<span className="text-kumo-subtle">{` / ${total}`}</span>
-		</span>
-	);
-}
-
-function Stat({ label, children }: { label: string; children: React.ReactNode }) {
-	return (
-		<div className="min-w-0 px-3 py-3.5 sm:px-5">
-			<dt className="text-xs leading-4 text-kumo-subtle">{label}</dt>
-			<dd className="mt-1 text-sm font-medium leading-5 tabular-nums">{children}</dd>
-		</div>
 	);
 }
