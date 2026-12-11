@@ -1,5 +1,5 @@
 import { ulid } from "ulidx";
-import { it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 
 import { handleContentCreate, handleContentUpdate } from "../../../src/api/handlers/content.js";
 import { BlockTypeRegistry } from "../../../src/schema/block-type-registry.js";
@@ -198,6 +198,148 @@ describeEachDialect("save-side media-field MIME validation", (dialect) => {
 				code: "INVALID_MIME_FOR_FIELD",
 				message: expect.stringContaining("layout.download-2.image.darkVariant"),
 			},
+		});
+	});
+
+	describe("repeater image sub-fields", () => {
+		const logoSubFields = [
+			{
+				slug: "logo",
+				label: "Logo",
+				type: "image" as const,
+				validation: { allowedMimeTypes: ["image/png"] },
+			},
+		];
+		let pngMediaId: string;
+
+		beforeEach(async () => {
+			pngMediaId = ulid();
+			await ctx.db
+				.insertInto("media")
+				.values({
+					id: pngMediaId,
+					filename: "logo.png",
+					mime_type: "image/png",
+					size: 100,
+					width: 10,
+					height: 10,
+					alt: null,
+					caption: null,
+					storage_key: "logo.png",
+					content_hash: null,
+					blurhash: null,
+					dominant_color: null,
+					status: "ready",
+					author_id: null,
+				})
+				.execute();
+		});
+
+		it("rejects disallowed media in a collection repeater on create and update", async () => {
+			await new SchemaRegistry(ctx.db).createField("posts", {
+				slug: "partners",
+				label: "Partners",
+				type: "repeater",
+				validation: { subFields: logoSubFields },
+			});
+
+			const accepted = await handleContentCreate(ctx.db, "posts", {
+				slug: "repeater-png",
+				data: {
+					title: "Repeater PNG",
+					partners: [{ logo: { id: pngMediaId, provider: "local" } }, { logo: null }, {}],
+				},
+			});
+			expect(accepted.success).toBe(true);
+			if (!accepted.success) return;
+
+			const created = await handleContentCreate(ctx.db, "posts", {
+				slug: "repeater-zip",
+				data: {
+					title: "Repeater zip",
+					partners: [
+						{ logo: { id: pngMediaId, provider: "local" } },
+						{ logo: { id: zipMediaId, provider: "local" } },
+					],
+				},
+			});
+			expect(created).toMatchObject({
+				success: false,
+				error: {
+					code: "INVALID_MIME_FOR_FIELD",
+					message: expect.stringContaining("partners.1.logo"),
+				},
+			});
+
+			const updated = await handleContentUpdate(ctx.db, "posts", accepted.data.item.id, {
+				data: { partners: [{ logo: { id: zipMediaId, provider: "local" } }] },
+			});
+			expect(updated).toMatchObject({
+				success: false,
+				error: {
+					code: "INVALID_MIME_FOR_FIELD",
+					message: expect.stringContaining("partners.0.logo"),
+				},
+			});
+		});
+
+		it("rejects disallowed media in a block-type repeater", async () => {
+			await new BlockTypeRegistry(ctx.db).createBlockType({
+				slug: "logo_wall",
+				label: "Logo wall",
+				fields: [
+					{
+						slug: "partners",
+						label: "Partners",
+						type: "repeater",
+						validation: { subFields: logoSubFields },
+					},
+				],
+			});
+			await new SchemaRegistry(ctx.db).createField("posts", {
+				slug: "layout",
+				label: "Layout",
+				type: "blocks",
+				validation: { allowedTypes: ["logo_wall"] },
+			});
+
+			const accepted = await handleContentCreate(ctx.db, "posts", {
+				slug: "block-repeater-png",
+				data: {
+					title: "Block repeater PNG",
+					layout: [
+						{
+							_type: "logo_wall",
+							_version: 1,
+							_key: "wall-1",
+							partners: [{ logo: { id: pngMediaId, provider: "local" } }],
+						},
+					],
+				},
+			});
+			expect(accepted.success).toBe(true);
+
+			const rejected = await handleContentCreate(ctx.db, "posts", {
+				slug: "block-repeater-zip",
+				data: {
+					title: "Block repeater zip",
+					layout: [
+						{
+							_type: "logo_wall",
+							_version: 1,
+							_key: "wall-1",
+							partners: [{ logo: { id: zipMediaId, provider: "local" } }],
+						},
+					],
+				},
+			});
+			expect(rejected).toMatchObject({
+				success: false,
+				error: {
+					code: "INVALID_MIME_FOR_FIELD",
+					message: expect.stringContaining("layout.wall-1.partners.0.logo"),
+				},
+			});
 		});
 	});
 
