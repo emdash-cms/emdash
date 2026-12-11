@@ -1888,6 +1888,24 @@ describe("redirect middleware — file-extension exact rules", () => {
 		expect(rows).toHaveLength(0);
 	});
 
+	it("still applies route-cache 404 clamping when a custom serverIslands.routePrefix starts with /_image", async () => {
+		virtualConfig.serverIslandRoute = "/_image-tools/[name]";
+		const cache = storingRouteCache({ maxAge: 600 });
+		const notFound = new Response(null, { status: 404 });
+		const next = vi.fn(async () => notFound);
+
+		const { response } = await run(
+			"/_image-tools/MissingIsland",
+			next,
+			cache,
+			"/_image-tools/[name]",
+		);
+
+		expect(response).toBe(notFound);
+		expect(next).toHaveBeenCalledTimes(1);
+		expect(cache.set).toHaveBeenCalledWith({ maxAge: 60, swr: 0 });
+	});
+
 	it("disables route caching for a server island that rendered stale site settings or failed DB verification, without loading redirect rules", async () => {
 		virtualConfig.serverIslandRoute = "/_server-islands/[name]";
 		await setSiteSettings({ title: "before" }, db);

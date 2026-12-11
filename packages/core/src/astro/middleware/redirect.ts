@@ -155,13 +155,13 @@ function routeCacheStores(cache: APIContext["cache"] | undefined): boolean {
 
 export const onRequest = defineMiddleware(async (context, next) => {
 	const { pathname } = context.url;
+	const isServerIsland = isServerIslandRequest(context);
 
 	// Skip internal paths before loading redirect rules.
 	const skipPath = stripBasePath(pathname);
-	if (SKIP_PREFIXES.some((prefix) => skipPath.startsWith(prefix))) {
+	if (!isServerIsland && SKIP_PREFIXES.some((prefix) => skipPath.startsWith(prefix))) {
 		return next();
 	}
-	const isServerIsland = isServerIslandRequest(context);
 	const routeCache: APIContext["cache"] | undefined = context.cache?.enabled
 		? context.cache
 		: undefined;

@@ -5,30 +5,15 @@ import { describe, expect, it, vi } from "vitest";
 import { emdash } from "../../../../src/astro/integration/index.js";
 import { RESOLVED_VIRTUAL_CONFIG_ID } from "../../../../src/astro/integration/virtual-modules.js";
 
-function hook(
-	integration: AstroIntegration,
-	name: "astro:config:setup" | "astro:config:done" | "astro:routes:resolved",
-) {
+function hook(integration: AstroIntegration, name: "astro:config:setup" | "astro:config:done") {
 	const handler = integration.hooks[name];
 	if (typeof handler !== "function") throw new Error(`Missing ${name} hook`);
 	return handler;
 }
 
-interface ResolvedRouteFixture {
-	origin: string;
-	type?: string;
-	isPrerendered?: boolean;
-	entrypoint: string;
-	pattern: string;
-}
-
 async function routeCacheProviderFor(
 	cacheConfig: Record<string, unknown>,
-	resolvedRoutes?: ResolvedRouteFixture[],
-	options?: {
-		command?: "dev" | "build" | "preview" | "sync";
-		routesBeforeConfigDone?: boolean;
-	},
+	options?: { command?: "dev" | "build" | "preview" | "sync" },
 ) {
 	const integration = emdash({});
 	const root = new URL("file:///tmp/emdash-route-cache-provider/");
@@ -56,13 +41,7 @@ async function routeCacheProviderFor(
 
 	// A later integration can still set the provider before the config is final.
 	const finalConfig = { ...setupConfig, ...cacheConfig };
-	if (options?.routesBeforeConfigDone && resolvedRoutes) {
-		await hook(integration, "astro:routes:resolved")({ routes: resolvedRoutes, logger } as never);
-	}
 	await hook(integration, "astro:config:done")({ config: finalConfig, logger } as never);
-	if (!options?.routesBeforeConfigDone && resolvedRoutes) {
-		await hook(integration, "astro:routes:resolved")({ routes: resolvedRoutes, logger } as never);
-	}
 
 	const plugins = updateConfig.mock.calls.flatMap(([update]) => update?.vite?.plugins ?? []);
 	const virtualModules = plugins.find(
@@ -95,142 +74,41 @@ describe("route cache provider in the config virtual module", () => {
 		expect((await routeCacheProviderFor({})).routeCacheProvider).toBeUndefined();
 	});
 
-	it("records Astro's resolved internal server island route pattern in build and dev hook orders", async () => {
+	it("derives serverIslandRoute from serverIslands.routePrefix or the default when dev or an adapter is active", async () => {
 		const adapter = { name: "@astrojs/node", hooks: {} };
-		const routes: ResolvedRouteFixture[] = [
-			{ origin: "project", type: "page", entrypoint: "src/pages/index.astro", pattern: "/" },
-			{
-				origin: "internal",
-				type: "page",
-				entrypoint: "_server-islands.astro",
-				pattern: "/islands/[name]",
-			},
-		];
-		expect(
-			(await routeCacheProviderFor({ adapter }, routes, { command: "dev" })).serverIslandRoute,
-		).toBe("/islands/[name]");
-		expect(
-			(
-				await routeCacheProviderFor({ adapter }, routes, {
-					command: "build",
-					routesBeforeConfigDone: true,
-				})
-			).serverIslandRoute,
-		).toBe("/islands/[name]");
-	});
-
-	it("omits serverIslandRoute when Astro did not inject an internal server island route or when shadowed by an endpoint", async () => {
-		const adapter = { name: "@astrojs/node", hooks: {} };
-		expect(
-			(
-				await routeCacheProviderFor(
-					{ adapter },
-					[{ origin: "project", type: "page", entrypoint: "src/pages/index.astro", pattern: "/" }],
-					{ command: "dev" },
-				)
-			).serverIslandRoute,
-		).toBeUndefined();
-		expect(
-			(
-				await routeCacheProviderFor(
-					{ adapter },
-					[{ origin: "project", type: "page", entrypoint: "src/pages/index.astro", pattern: "/" }],
-					{ command: "build", routesBeforeConfigDone: true },
-				)
-			).serverIslandRoute,
-		).toBeUndefined();
-		const collidingRoutes: ResolvedRouteFixture[] = [
-			{
-				origin: "project",
-				type: "endpoint",
-				isPrerendered: false,
-				entrypoint: "src/pages/_server-islands/[name].ts",
-				pattern: "/_server-islands/[name]",
-			},
-			{
-				origin: "internal",
-				type: "page",
-				isPrerendered: false,
-				entrypoint: "_server-islands.astro",
-				pattern: "/_server-islands/[name]",
-			},
-		];
-		expect(
-			(
-				await routeCacheProviderFor({ adapter }, collidingRoutes, {
-					command: "build",
-					routesBeforeConfigDone: true,
-				})
-			).serverIslandRoute,
-		).toBeUndefined();
-		// In dev, `_server-islands.astro` sorts before `src/pages/...`, so the island route still wins.
-		expect(
-			(await routeCacheProviderFor({ adapter }, collidingRoutes, { command: "dev" }))
-				.serverIslandRoute,
-		).toBe("/_server-islands/[name]");
-		// A prerendered dynamic endpoint falls back to the non-prerendered server island route at runtime.
-		const prerenderedEndpointRoutes: ResolvedRouteFixture[] = [
-			{
-				origin: "project",
-				type: "endpoint",
-				isPrerendered: true,
-				entrypoint: "src/pages/_server-islands/[name].ts",
-				pattern: "/_server-islands/[name]",
-			},
-			{
-				origin: "internal",
-				type: "page",
-				isPrerendered: false,
-				entrypoint: "_server-islands.astro",
-				pattern: "/_server-islands/[name]",
-			},
-		];
-		expect(
-			(
-				await routeCacheProviderFor({ adapter }, prerenderedEndpointRoutes, {
-					command: "build",
-					routesBeforeConfigDone: true,
-				})
-			).serverIslandRoute,
-		).toBe("/_server-islands/[name]");
-		expect(
-			(await routeCacheProviderFor({ adapter }, prerenderedEndpointRoutes, { command: "dev" }))
-				.serverIslandRoute,
-		).toBe("/_server-islands/[name]");
-		expect(
-			(
-				await routeCacheProviderFor({}, [
-					{
-						origin: "internal",
-						type: "page",
-						entrypoint: "_server-islands.astro",
-						pattern: "/_server-islands/[name]",
-					},
-				])
-			).serverIslandRoute,
-		).toBeUndefined();
-		expect((await routeCacheProviderFor({})).serverIslandRoute).toBeUndefined();
-	});
-
-	it("falls back to serverIslands.routePrefix or the default route when an adapter or dev command is active", async () => {
 		expect(
 			(
 				await routeCacheProviderFor({
-					adapter: { name: "@astrojs/node", hooks: {} },
+					adapter,
 					serverIslands: { routePrefix: "/islands/" },
 				})
 			).serverIslandRoute,
 		).toBe("/islands/[name]");
-		expect(
-			(await routeCacheProviderFor({ adapter: { name: "@astrojs/node", hooks: {} } }))
-				.serverIslandRoute,
-		).toBe("/_server-islands/[name]");
-		expect((await routeCacheProviderFor({}, undefined, { command: "dev" })).serverIslandRoute).toBe(
+		expect((await routeCacheProviderFor({ adapter })).serverIslandRoute).toBe(
 			"/_server-islands/[name]",
 		);
+		expect((await routeCacheProviderFor({}, { command: "dev" })).serverIslandRoute).toBe(
+			"/_server-islands/[name]",
+		);
+		expect(
+			(
+				await routeCacheProviderFor(
+					{ serverIslands: { routePrefix: "/islands/" } },
+					{ command: "dev" },
+				)
+			).serverIslandRoute,
+		).toBe("/islands/[name]");
 	});
 
-	it("resets serverIslandRoute state when astro:config:setup runs again on dev restart", async () => {
+	it("omits serverIslandRoute on non-dev commands without an adapter", async () => {
+		expect((await routeCacheProviderFor({})).serverIslandRoute).toBeUndefined();
+		expect(
+			(await routeCacheProviderFor({ serverIslands: { routePrefix: "/islands/" } }))
+				.serverIslandRoute,
+		).toBeUndefined();
+	});
+
+	it("updates serverIslandRoute when astro:config:done runs again on dev restart or adapterless build", async () => {
 		const integration = emdash({});
 		const root = new URL("file:///tmp/emdash-route-cache-provider/");
 		const logger = { debug: vi.fn(), error: vi.fn(), info: vi.fn(), warn: vi.fn() };
@@ -241,6 +119,21 @@ describe("route cache provider in the config virtual module", () => {
 			security: {},
 			trailingSlash: "ignore",
 			integrations: [{ name: "@astrojs/react", hooks: {} }],
+		};
+
+		const readServerIslandRoute = () => {
+			const plugins = updateConfig.mock.calls.flatMap(([update]) => update?.vite?.plugins ?? []);
+			const virtualModules = plugins.find(
+				(plugin: { name?: string }) => plugin?.name === "emdash-virtual-modules",
+			) as { load: (id: string) => string } | undefined;
+			if (!virtualModules) throw new Error("Missing EmDash virtual modules plugin");
+			const parsed = JSON.parse(
+				virtualModules
+					.load(RESOLVED_VIRTUAL_CONFIG_ID)
+					.replace(/^export default /, "")
+					.replace(/;$/, ""),
+			) as { serverIslandRoute?: string };
+			return parsed.serverIslandRoute;
 		};
 
 		await hook(
@@ -256,20 +149,13 @@ describe("route cache provider in the config virtual module", () => {
 		} as never);
 		await hook(
 			integration,
-			"astro:routes:resolved",
+			"astro:config:done",
 		)({
-			routes: [
-				{
-					origin: "internal",
-					type: "page",
-					entrypoint: "_server-islands.astro",
-					pattern: "/old-islands/[name]",
-				},
-			],
+			config: { ...setupConfig, serverIslands: { routePrefix: "/old-islands/" } },
 			logger,
 		} as never);
+		expect(readServerIslandRoute()).toBe("/old-islands/[name]");
 
-		// Simulate dev config restart with a new routePrefix before routes:resolved fires again.
 		await hook(
 			integration,
 			"astro:config:setup",
@@ -288,19 +174,46 @@ describe("route cache provider in the config virtual module", () => {
 			config: { ...setupConfig, serverIslands: { routePrefix: "/new-islands/" } },
 			logger,
 		} as never);
+		expect(readServerIslandRoute()).toBe("/new-islands/[name]");
 
-		const plugins = updateConfig.mock.calls.flatMap(([update]) => update?.vite?.plugins ?? []);
-		const virtualModules = plugins.find(
-			(plugin: { name?: string }) => plugin?.name === "emdash-virtual-modules",
-		) as { load: (id: string) => string } | undefined;
-		if (!virtualModules) throw new Error("Missing EmDash virtual modules plugin");
+		await hook(
+			integration,
+			"astro:config:setup",
+		)({
+			command: "dev",
+			config: setupConfig,
+			logger,
+			injectRoute: vi.fn(),
+			addMiddleware: vi.fn(),
+			updateConfig,
+		} as never);
+		await hook(
+			integration,
+			"astro:config:done",
+		)({
+			config: setupConfig,
+			logger,
+		} as never);
+		expect(readServerIslandRoute()).toBe("/_server-islands/[name]");
 
-		const parsed = JSON.parse(
-			virtualModules
-				.load(RESOLVED_VIRTUAL_CONFIG_ID)
-				.replace(/^export default /, "")
-				.replace(/;$/, ""),
-		) as { serverIslandRoute?: string };
-		expect(parsed.serverIslandRoute).toBe("/new-islands/[name]");
+		await hook(
+			integration,
+			"astro:config:setup",
+		)({
+			command: "build",
+			config: setupConfig,
+			logger,
+			injectRoute: vi.fn(),
+			addMiddleware: vi.fn(),
+			updateConfig,
+		} as never);
+		await hook(
+			integration,
+			"astro:config:done",
+		)({
+			config: setupConfig,
+			logger,
+		} as never);
+		expect(readServerIslandRoute()).toBeUndefined();
 	});
 });
