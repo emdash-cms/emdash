@@ -28,10 +28,10 @@ import {
 } from "#db/repositories/taxonomy.js";
 import { withTransaction } from "#db/transaction.js";
 import { validateIdentifier } from "#db/validate.js";
-import { invalidateTermCache } from "#taxonomies/index.js";
 import { chunks } from "#utils/chunks.js";
 
 import { getI18nConfig } from "../../../../../../../i18n/config.js";
+import { invalidateTaxonomyAssignmentsObjectCache } from "../../../../../../../object-cache/index.js";
 
 export const prerender = false;
 
@@ -271,7 +271,7 @@ export const POST: APIRoute = async ({ params, request, locals, cache }) => {
 
 		// Term assignments changed — invalidate the hasAnyTermAssignments cache
 		// so hydration on subsequent reads issues a fresh query.
-		invalidateTermCache();
+		invalidateTaxonomyAssignmentsObjectCache();
 		if (cache?.enabled) {
 			const translationGroup = existingItem?.translationGroup;
 			const siblingIds =

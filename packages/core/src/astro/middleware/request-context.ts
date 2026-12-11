@@ -30,6 +30,7 @@ import { getRequestContext, runWithContext } from "../../request-context.js";
 import { generateVisualEditingActionToken } from "../../visual-editing/action-token.js";
 import { EDIT_PARAM, renderToolbarBootstrap } from "../../visual-editing/toolbar-bootstrap.js";
 import { renderToolbar } from "../../visual-editing/toolbar.js";
+import { markDraftAccess } from "./response-headers.js";
 
 type ToolbarMode = "server" | "client" | false;
 
@@ -114,12 +115,18 @@ function isStoredMediaImageRequest(context: APIContext): boolean {
  */
 function keepDraftsUncached(
 	response: Response,
-	opts: { hasPreviewToken: boolean; servesDrafts: boolean; routeCache: RouteCache },
+	opts: {
+		hasPreviewToken: boolean;
+		servesDrafts: boolean;
+		routeCache: RouteCache;
+		locals: object;
+	},
 ): Response {
 	if (opts.hasPreviewToken || opts.servesDrafts) {
 		optOutOfRouteCache(opts.routeCache);
 	}
 	if (!opts.servesDrafts) return response;
+	markDraftAccess(opts.locals);
 	// Clone before modifying headers -- the original may be immutable.
 	const uncached = new Response(response.body, response);
 	uncached.headers.set("Cache-Control", "private, no-store");
@@ -273,6 +280,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 					hasPreviewToken,
 					servesDrafts: !!preview || (hasEditCookie && !isStoredMediaImageRequest(context)),
 					routeCache: context.cache,
+					locals: context.locals,
 				});
 				if (!hasEditCookie || toolbarMode === false) return response;
 				// The Playground shows its own bar, so the editor toolbar is hidden and
@@ -369,6 +377,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				hasPreviewToken,
 				servesDrafts: !!preview || (editMode && !isStoredMediaImageRequest(context)),
 				routeCache,
+				locals: context.locals,
 			});
 
 			// Inject toolbar for authenticated editors. Preview and edit-mode

@@ -39,8 +39,8 @@ import type {
 export interface CloudflareSandboxEnv {
 	/** Worker Loader binding for spawning plugin isolates */
 	LOADER?: WorkerLoader;
-	/** D1 database for plugin storage and bridge operations */
-	DB: D1Database;
+	/** Legacy D1 binding used when no database descriptor is supplied. */
+	DB?: D1Database;
 	/** R2 bucket for plugin code storage (optional if loading from config) */
 	PLUGINS?: R2Bucket;
 }

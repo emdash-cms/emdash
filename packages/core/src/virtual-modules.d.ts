@@ -35,10 +35,14 @@ declare module "virtual:emdash/config" {
 		trailingSlash?: "always" | "never" | "ignore";
 		robotsTxtOverridden?: boolean;
 		sessionCookieName?: string;
+		/** Set when EmDash renamed the session cookie to `__Host-astro-session`. */
+		sessionCookieCarryOver?: import("./auth/auth-cookie.js").SessionCookieCarryOver;
 		/** `routePattern` of the image endpoint EmDash installed; absent when it installed none. */
 		imageEndpointRoute?: string;
 		/** `routePattern` of Astro's image endpoint, whichever endpoint serves it. */
 		imageRoute?: string;
+		/** `routePattern` of Astro's internal server islands route, absent when Astro did not inject one. */
+		serverIslandRoute?: string;
 	}
 
 	const config: VirtualConfig;

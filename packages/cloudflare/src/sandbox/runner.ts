@@ -24,6 +24,7 @@ import {
 	type SandboxCommentModerateCallback,
 	type SandboxContentCreateCallback,
 	type ContentActionCallbacks,
+	type DatabaseDescriptor,
 	type SandboxOptions,
 	type SandboxRunnerFactory,
 	type SerializedRequest,
@@ -32,7 +33,6 @@ import {
 	type I18nConfig,
 } from "emdash";
 
-import { deleteMedia } from "./bridge-media.js";
 import {
 	setCommentModerateCallback,
 	setContentCreateCallback,
@@ -45,7 +45,6 @@ import {
 	setMediaStorageCallback,
 	setTaxonomyWriteCallback,
 	setHttpFetchCallback,
-	type PluginBridgeEnv,
 } from "./bridge.js";
 import { PluginRuntimeBridge } from "./runtime-bridge.js";
 import type { WorkerLoader, WorkerStub, PluginBridgeBinding, WorkerLoaderLimits } from "./types.js";
@@ -70,6 +69,7 @@ const DEFAULT_LIMITS = {
 export interface PluginBridgeProps {
 	pluginId: string;
 	pluginVersion: string;
+	database?: DatabaseDescriptor;
 	capabilities: string[];
 	allowedHosts: string[];
 	storageCollections: string[];
@@ -273,18 +273,19 @@ export class CloudflareSandboxRunner implements SandboxRunner {
 			this.taxonomyWriteRuntimeId,
 			this.httpFetchKey,
 			this.mediaStorageKey,
+			this.options.database,
 			// RPC parameters retain the originating isolate; loopback props only carry data.
 			(invocationId) =>
 				new PluginRuntimeBridge(
 					manifest.id,
 					normalizePluginCapabilities(manifest.capabilities || []),
 					invocationId,
+					env,
 					{
+						database: this.options.database,
 						contentCreate: this.contentCreate,
 						beforeContentWrite: this.options.beforeContentWrite,
 						contentActions: this.contentActions,
-						// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- host bindings are accessed from the untyped cloudflare:workers env
-						mediaDelete: (id) => deleteMedia(env as PluginBridgeEnv, id),
 						taxonomyWrite: this.options.taxonomyWrite,
 						commentModerate: this.commentModerate,
 						i18nConfig: getI18nConfig(),
@@ -353,6 +354,7 @@ class CloudflareSandboxedPlugin implements SandboxedPluginInstance {
 		private taxonomyWriteRuntimeId?: string,
 		private readonly httpFetchKey?: string,
 		private readonly mediaStorageKey?: string,
+		private readonly database?: DatabaseDescriptor,
 		private readonly createRuntimeBridge?: (invocationId: string) => PluginRuntimeBridge,
 	) {
 		this.id = `${manifest.id}:${manifest.version}`;
@@ -390,6 +392,7 @@ class CloudflareSandboxedPlugin implements SandboxedPluginInstance {
 			props: {
 				pluginId: this.manifest.id,
 				pluginVersion: this.manifest.version || "0.0.0",
+				database: this.database,
 				capabilities,
 				allowedHosts: this.manifest.allowedHosts || [],
 				storageCollections: Object.keys(this.manifest.storage || {}),

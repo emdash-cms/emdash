@@ -36,6 +36,7 @@ import {
 
 const DEFAULT_WALL_TIME_MS = 30_000;
 import type { PluginManifest } from "emdash";
+import { apiPath, pathSegments } from "emdash/internal/api-path";
 
 import { createBridgeHandler } from "./bridge-handler.js";
 import { generatePluginWrapper, parseRouteTransport, stringifyRouteTransport } from "./wrapper.js";
@@ -315,7 +316,7 @@ class MiniflareDevPlugin implements SandboxedPluginInstance {
 		}
 		return this.withWallTimeLimit(`hook:${hookName}`, async (invocationId) => {
 			const res = await this.runner
-				.dispatchToPlugin(this.id, `http://plugin/hook/${hookName}`, {
+				.dispatchToPlugin(this.id, String(apiPath`http://plugin/hook/${hookName}`), {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
@@ -355,7 +356,7 @@ class MiniflareDevPlugin implements SandboxedPluginInstance {
 			async (invocationId) => {
 				const res = await this.runner.dispatchToPlugin(
 					this.id,
-					`http://plugin/route/${routeName}`,
+					String(apiPath`http://plugin/route/${pathSegments(routeName)}`),
 					{
 						method: "POST",
 						headers: {

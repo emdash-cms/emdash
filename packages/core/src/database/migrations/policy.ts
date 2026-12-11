@@ -78,6 +78,8 @@ export interface RuntimeMigrationPolicyOptions {
 	contentRowLimit?: number;
 	/** In auto mode, see `MigrationOptions.appliedCount`. */
 	appliedCount?: number | null;
+	/** In auto mode, see `MigrationOptions.latestMigrationApplied`. */
+	latestMigrationApplied?: boolean | null;
 }
 
 export async function enforceRuntimeMigrationPolicy(
@@ -90,6 +92,7 @@ export async function enforceRuntimeMigrationPolicy(
 		await runMigrations(db, {
 			contentRowLimit: options.contentRowLimit,
 			appliedCount: options.appliedCount,
+			latestMigrationApplied: options.latestMigrationApplied,
 		});
 		return;
 	}

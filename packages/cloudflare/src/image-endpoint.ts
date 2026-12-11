@@ -139,6 +139,7 @@ export const GET: APIRoute = async (ctx) => {
 	const storage = (ctx.locals as { emdash?: { storage?: Storage | null } }).emdash?.storage;
 
 	if (!key || !storage) {
+		// oxlint-disable-next-line emdash/no-request-origin -- request-local: an href on this request's own host is not delegated
 		if (!canDelegateImageHref(href, url.origin)) {
 			return new Response("Not Found", { status: 404 });
 		}

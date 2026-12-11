@@ -12,6 +12,7 @@ import { getRequestContext } from "../../request-context.js";
 import {
 	contentRefreshKey,
 	refreshContentMediaUsageForWorkBatch,
+	withContentUsageCollectionLock,
 	type ContentMediaUsageRefreshResult,
 	type ContentMediaUsageRefreshErrorCode,
 } from "./content-refresh.js";
@@ -246,11 +247,17 @@ async function runClaimedBatch(
 	db: Kysely<Database>,
 	candidates: readonly MediaUsageWorkRecord[],
 ): Promise<Map<string, MediaUsageWorkProcessingResult>> {
-	return isPostgres(db)
-		? withTransaction(db, (trx) =>
-				processClaimedBatch(trx, new MediaUsageWorkRepository(trx), candidates),
-			)
-		: processClaimedBatch(db, new MediaUsageWorkRepository(db), candidates);
+	const collectionSlug = candidates[0]?.collectionSlug;
+	if (!collectionSlug) return new Map();
+	// The repair path takes this lock before it writes the coverage row, so take it before
+	// the transaction locks that row.
+	return withContentUsageCollectionLock(collectionSlug, () =>
+		isPostgres(db)
+			? withTransaction(db, (trx) =>
+					processClaimedBatch(trx, new MediaUsageWorkRepository(trx), candidates),
+				)
+			: processClaimedBatch(db, new MediaUsageWorkRepository(db), candidates),
+	);
 }
 
 async function processClaimedBatch(
@@ -259,6 +266,7 @@ async function processClaimedBatch(
 	candidates: readonly MediaUsageWorkRecord[],
 ): Promise<Map<string, MediaUsageWorkProcessingResult>> {
 	const results = new Map<string, MediaUsageWorkProcessingResult>();
+	await repo.lockCollectionCoverage(candidates.map((candidate) => candidate.collectionId));
 	const locked = await repo.lockClaimedWorkBatch(candidates.map(workLease));
 	const owned: MediaUsageWorkRecord[] = [];
 	for (const candidate of candidates) {
@@ -286,6 +294,7 @@ async function processClaimedBatch(
 
 	const refreshes = await refreshContentMediaUsageForWorkBatch(db, current, {
 		shouldContinue: canContinueBulkWork,
+		collectionLocked: true,
 	});
 	const successful: MediaUsageWorkRecord[] = [];
 	const unstarted: MediaUsageWorkRecord[] = [];

@@ -1,6 +1,7 @@
-import { API_BASE, apiFetch } from "./client.js";
+import { apiPath, type ApiPath } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch } from "./client.js";
 
-const ACTIVATION_URL = `${API_BASE}/admin/media-usage/activation`;
+const ACTIVATION_URL = apiPath`${API_BASE_PATH}/admin/media-usage/activation`;
 
 export const MEDIA_USAGE_ACTIVATION_QUERY_KEY = ["media-usage-activation"] as const;
 export const MEDIA_USAGE_PROGRESS_QUERY_KEY = ["media-usage-progress"] as const;
@@ -110,7 +111,7 @@ export async function fetchMediaUsageActivationStatus(): Promise<MediaUsageActiv
 }
 
 export async function fetchMediaUsageProgress(): Promise<MediaUsageProgress> {
-	const response = await activationFetch(`${API_BASE}/admin/media-usage/progress`);
+	const response = await activationFetch(apiPath`${API_BASE_PATH}/admin/media-usage/progress`);
 	if (!response.ok) throw await parseActivationError(response);
 	const data = await readSuccessData(response);
 	if (!isMediaUsageProgress(data)) throw unknownResponse(response.status);
@@ -118,7 +119,7 @@ export async function fetchMediaUsageProgress(): Promise<MediaUsageProgress> {
 }
 
 export async function advanceMediaUsageProgress(): Promise<MediaUsageProgressAdvanceResponse> {
-	const response = await activationFetch(`${API_BASE}/admin/media-usage/progress`, {
+	const response = await activationFetch(apiPath`${API_BASE_PATH}/admin/media-usage/progress`, {
 		method: "POST",
 	});
 	if (!response.ok) throw await parseActivationError(response);
@@ -145,7 +146,7 @@ export async function advanceMediaUsageActivation(
 	return data;
 }
 
-async function activationFetch(input: string, init?: RequestInit): Promise<Response> {
+async function activationFetch(input: ApiPath, init?: RequestInit): Promise<Response> {
 	try {
 		return await apiFetch(input, init);
 	} catch {

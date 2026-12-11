@@ -57,6 +57,7 @@ const { MOCK_RUNTIME, mockGetPublicUrl } = vi.hoisted(() => {
 			handleRevisionGet: ok,
 			handleRevisionRestore: ok,
 			getPluginRouteMeta: () => null,
+			mayNeedInstalledPluginRefresh: () => false,
 			handlePluginApiRoute: async () => ({ success: true }),
 			getMediaProvider: () => undefined,
 			getMediaProviderList: () => [],
@@ -139,8 +140,20 @@ vi.mock("../../../src/loader.js", () => ({
 import { createRequestScopedDb } from "virtual:emdash/dialect";
 
 import { after } from "../../../src/after.js";
+import {
+	injectBuiltinAuthRoutes,
+	injectCoreRoutes,
+	injectMcpRoute,
+} from "../../../src/astro/integration/routes.js";
 import onRequest from "../../../src/astro/middleware.js";
+import { markDraftAccess } from "../../../src/astro/middleware/response-headers.js";
+import { markAuthCookieSet } from "../../../src/auth/auth-cookie.js";
 import { waitForDeferredTasks } from "../../../src/deferred-tasks.js";
+import { pluginResponse } from "../../../src/plugin-types.js";
+import {
+	pluginRouteResponseFromWire,
+	pluginRouteResponseToWire,
+} from "../../../src/plugins/route-wire.js";
 
 /** Anonymous GET to a public frontend page (the `runAnon` response path). */
 function anonymousPublicPageContext() {
@@ -150,6 +163,7 @@ function anonymousPublicPageContext() {
 			return undefined;
 		}),
 		set: vi.fn(),
+		headers: () => [],
 	};
 	const astroSession = { get: vi.fn(async () => null) };
 
@@ -348,5 +362,172 @@ describe("astro middleware host lifetime extender", () => {
 		await waitForDeferredTasks();
 
 		expect(waitUntil).toHaveBeenCalled();
+	});
+});
+
+function injectedRoutePatterns(): string[] {
+	const patterns: string[] = [];
+	const collect = ({ pattern }: { pattern: string }) => {
+		patterns.push(pattern);
+	};
+	injectCoreRoutes(collect, { cloudflareDevScheduler: true });
+	injectBuiltinAuthRoutes(collect);
+	injectMcpRoute(collect);
+	return patterns;
+}
+
+const ROUTE_PARAM_RE = /\[(\.\.\.)?[^\]]+\]/g;
+
+function concretePath(pattern: string): string {
+	return pattern.replace(ROUTE_PARAM_RE, (_param, rest?: string) => (rest ? "a/b" : "x"));
+}
+
+/** EmDash responses that keep the framing the site's own responses have. */
+const SAME_ORIGIN_FRAMED_PREFIXES = ["/_emdash/api/media/file/"];
+
+const SITE_PAGES = [
+	{ path: "/", contentType: "text/html; charset=utf-8" },
+	{ path: "/blog/hello-world", contentType: "text/html; charset=utf-8" },
+	{ path: "/rss.xml", contentType: "application/rss+xml" },
+	{ path: "/sitemap.xml", contentType: "application/xml" },
+	{ path: "/sitemap-posts.xml", contentType: "application/xml" },
+	{ path: "/robots.txt", contentType: "text/plain" },
+	{ path: "/api/data.json", contentType: "application/json" },
+];
+
+const SURFACE = [
+	...injectedRoutePatterns().map((pattern) => ({
+		path: concretePath(pattern),
+		contentType: "application/json",
+	})),
+	...SITE_PAGES,
+];
+
+type RequestState =
+	| "anonymous"
+	| "signed in"
+	| "draft access"
+	| "site sets a cookie"
+	| "EmDash sets an auth cookie";
+
+const REQUEST_STATES: RequestState[] = [
+	"anonymous",
+	"signed in",
+	"draft access",
+	"site sets a cookie",
+	"EmDash sets an auth cookie",
+];
+
+/** Responses whose bytes are the same for every viewer keep their caching when signed in. */
+const VIEWER_INDEPENDENT_PREFIXES = ["/_emdash/api/media/file/", "/_emdash/oauth/authorize-guard"];
+
+const ROUTE_CACHE_CONTROL = "public, max-age=60";
+
+function surfaceRequest(path: string, state: RequestState, contentType: string) {
+	const url = `https://example.com${path}`;
+	const context = {
+		...anonymousPublicPageContext(),
+		request: new Request(url),
+		url: new URL(url),
+	} as Record<string, unknown> & { locals: Record<string, unknown> };
+	const outgoingCookies = state === "site sets a cookie" ? ["pref=1; Path=/"] : [];
+	const cookies = {
+		get: vi.fn(() => undefined),
+		set: vi.fn(),
+		headers: () => outgoingCookies,
+	};
+	if (state === "EmDash sets an auth cookie") markAuthCookieSet(cookies);
+	context.cookies = cookies;
+	const next = async () => {
+		if (state === "signed in") context.locals.user = { id: "u1", role: 50 };
+		if (state === "draft access") markDraftAccess(context.locals);
+		return new Response("ok", {
+			headers: { "Content-Type": contentType, "Cache-Control": ROUTE_CACHE_CONTROL },
+		});
+	};
+	return onRequest(context as Parameters<typeof onRequest>[0], next);
+}
+
+describe("response header baseline over the route surface", () => {
+	beforeEach(() => {
+		vi.mocked(createRequestScopedDb).mockReset().mockReturnValue(null);
+		vi.spyOn(console, "error").mockImplementation(() => {});
+	});
+
+	afterEach(() => {
+		vi.restoreAllMocks();
+	});
+
+	it("enumerates EmDash's injected routes", () => {
+		expect(SURFACE.length).toBeGreaterThan(100);
+		expect(SURFACE.map(({ path }) => path)).toEqual(
+			expect.arrayContaining(["/_emdash/admin/a/b", "/_emdash/api/media/file/a/b"]),
+		);
+	});
+
+	describe.each(SURFACE)("$path", ({ path, contentType }) => {
+		const emdashPath = path === "/_emdash" || path.startsWith("/_emdash/");
+		const framedBySite =
+			!emdashPath || SAME_ORIGIN_FRAMED_PREFIXES.some((prefix) => path.startsWith(prefix));
+
+		it.each(REQUEST_STATES)("%s", async (state) => {
+			const response = await surfaceRequest(path, state, contentType);
+
+			expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+			if (framedBySite) {
+				expect(response.headers.get("X-Frame-Options")).toBe("SAMEORIGIN");
+				expect(response.headers.get("Content-Security-Policy")).toBeNull();
+			} else {
+				expect(response.headers.get("X-Frame-Options")).toBe("DENY");
+				expect(response.headers.get("Content-Security-Policy")).toBe("frame-ancestors 'none'");
+			}
+			const keepsRouteCaching =
+				state === "anonymous" ||
+				state === "site sets a cookie" ||
+				(state !== "draft access" &&
+					state !== "EmDash sets an auth cookie" &&
+					VIEWER_INDEPENDENT_PREFIXES.some((prefix) => path.startsWith(prefix)));
+			expect(response.headers.get("Cache-Control")).toBe(
+				keepsRouteCaching ? ROUTE_CACHE_CONTROL : "private, no-store",
+			);
+		});
+	});
+});
+
+describe("astro middleware on plugin route responses", () => {
+	beforeEach(() => {
+		vi.mocked(createRequestScopedDb).mockReset().mockReturnValue(null);
+	});
+
+	it.each(["GET", "POST"])("keeps the response policy's headers (%s)", async (method) => {
+		const href = "https://example.com/_emdash/api/plugins/demo/file";
+		const policyResponse = pluginRouteResponseFromWire(
+			await pluginRouteResponseToWire(
+				pluginResponse({
+					headers: { "content-type": "text/plain" },
+					body: { kind: "text", value: "ok" },
+				}),
+				{ requestMethod: method },
+			),
+			method,
+		);
+
+		const response = await onRequest(
+			{
+				...anonymousPublicPageContext(),
+				request: new Request(href, { method }),
+				url: new URL(href),
+			} as Parameters<typeof onRequest>[0],
+			async () => policyResponse,
+		);
+
+		const policyCsp = "sandbox; default-src 'none'";
+		const baselineFraming = "frame-ancestors 'none'";
+		expect(response.headers.get("Content-Security-Policy")).toBe(
+			`${policyCsp}; ${baselineFraming}`,
+		);
+		expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
+		expect(response.headers.get("Referrer-Policy")).toBe("no-referrer");
+		expect(await response.text()).toBe("ok");
 	});
 });

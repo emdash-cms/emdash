@@ -106,7 +106,7 @@ function createContext(
 	return {
 		request,
 		url: new URL(request.url),
-		cookies: { get: vi.fn(() => undefined), set: vi.fn() },
+		cookies: { get: vi.fn(() => undefined), set: vi.fn(), headers: () => [] },
 		locals: {},
 		redirect: vi.fn(),
 		isPrerendered: options.isPrerendered ?? false,

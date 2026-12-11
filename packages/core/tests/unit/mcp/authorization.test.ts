@@ -716,7 +716,11 @@ describe("MCP Authorization", () => {
 			});
 
 			expect(result.isError).toBeFalsy();
-			expect(handlers.handleContentPermanentDelete).toHaveBeenCalled();
+			expect(handlers.handleContentPermanentDelete).toHaveBeenCalledWith("post", CONTENT_ID, {
+				id: OTHER_USER_ID,
+				role: Role.ADMIN,
+				source: "mcp",
+			});
 		});
 	});
 
@@ -1119,7 +1123,9 @@ describe("MCP Authorization", () => {
 			expect(result.isError).toBeFalsy();
 			// The mock returns item.id = CONTENT_ID. The tool should resolve
 			// the slug to CONTENT_ID via extractContentId and pass that to the handler.
-			expect(handlers.handleContentRestore).toHaveBeenCalledWith("post", CONTENT_ID);
+			expect(handlers.handleContentRestore).toHaveBeenCalledWith("post", CONTENT_ID, {
+				actor: { id: AUTHOR_USER_ID, role: Role.AUTHOR, source: "mcp" },
+			});
 		});
 
 		it("content_discard_draft passes resolvedId (not slug) to handler", async () => {

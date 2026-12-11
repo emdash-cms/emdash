@@ -28,6 +28,7 @@ import type { PublicPageContext, PageMetadataContribution } from "../plugins/typ
 // @ts-ignore - virtual module
 import virtualConfig from "virtual:emdash/config";
 import {
+	hasCompleteHreflangOverrides,
 	registerJsonLdCspHashes,
 	resolvePageMetadata,
 	renderPageMetadata,
@@ -44,8 +45,9 @@ import { renderSiteIdentity } from "../page/site-identity.js";
 import { getPageRuntime } from "../page/index.js";
 import { getSiteSettings } from "../settings/index.js";
 import { absolutizeMediaUrl } from "../page/absolute-url.js";
+import { getSiteOrigin } from "../api/site-origin.js";
 import { getHreflangAlternates } from "../seo/hreflang.js";
-import { isI18nEnabled } from "../i18n/config.js";
+import { getI18nConfig, isI18nEnabled } from "../i18n/config.js";
 
 interface Props {
 	page: PublicPageContext;
@@ -68,7 +70,9 @@ if (runtime) {
 	// SEO-panel overlay below.
 	const siteSettings = await getSiteSettings();
 	const siteUrl =
-		page.siteUrl || siteSettings.url || (URL.canParse(page.url) ? new URL(page.url).origin : "");
+		page.siteUrl ||
+		siteSettings.url ||
+		(URL.canParse(page.url) ? getSiteOrigin(new URL(page.url), virtualConfig) : "");
 
 	// SEO panel values for the rendered content entry, primed by
 	// the entry query's folded _emdash_seo column — a request-cache read,
@@ -77,7 +81,7 @@ if (runtime) {
 	// noindex take effect by default — in the rendered head tags, in the
 	// JSON-LD builders, and in what plugin hooks see — without the
 	// template wiring getSeoMeta().
-	const resolvedPage = await resolveSeoPanelPage(page, siteUrl);
+	const resolvedPage = await resolveSeoPanelPage(page, siteUrl, virtualConfig);
 
 	// Plugin page-metadata contributions and body fragments run in
 	// parallel. Plugin contributions come before site/base contributions.
@@ -99,19 +103,25 @@ if (runtime) {
 		siteSettings.seo?.defaultOgImage?.url,
 		siteSettings.url,
 		resolvedPage,
+		virtualConfig,
 	);
 	const baseContributions: PageMetadataContribution[] = generateBaseSeoContributions(
 		resolvedPage,
 		defaultOgImage,
+		virtualConfig,
 	);
 
-	// hreflang alternates for translated content entries (#1690). Only
-	// queried when i18n is enabled and this page renders a content entry;
-	// non-i18n sites skip this entirely. Contributions sit with the base
-	// layer, so plugins can override individual hreflang entries (dedup
-	// key is the hreflang value).
+	// Partial overrides still need core alternates for the remaining locales.
+	// Include aliases because legacy content can store an Astro locale code
+	// instead of its canonical content locale.
+	const i18n = getI18nConfig();
+	const hreflangLocales = [...(i18n?.locales ?? []), ...Object.keys(i18n?.localeAliases ?? {})];
 	let hreflangContributions: PageMetadataContribution[] = [];
-	if (page.content && isI18nEnabled()) {
+	if (
+		page.content &&
+		isI18nEnabled() &&
+		!hasCompleteHreflangOverrides(pluginContributions, hreflangLocales)
+	) {
 		const alternates = await getHreflangAlternates(page.content.collection, page.content.id, {
 			siteUrl,
 			trailingSlash: virtualConfig?.trailingSlash,
@@ -142,7 +152,7 @@ if (runtime) {
 	fragmentsHtml = renderFragments(fragments, "head");
 } else {
 	// No runtime (EmDash not initialized) — still render base SEO
-	const baseContributions: PageMetadataContribution[] = generateBaseSeoContributions(page);
+	const baseContributions: PageMetadataContribution[] = generateBaseSeoContributions(page, undefined, virtualConfig);
 	const resolved = resolvePageMetadata(baseContributions);
 	jsonLdScripts = resolved.jsonld;
 	metadataHtml = renderPageMetadata(resolved, { includeJsonLd: false });
