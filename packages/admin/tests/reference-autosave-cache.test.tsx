@@ -129,8 +129,7 @@ function createMockServer(options: {
 	initialAuthors: string[];
 	onPut?: (request: RecordedRequest) => Promise<Response | undefined> | Response | undefined;
 	/**
-	 * Leaves the first entry read after a save unanswered, as a slow refetch would be,
-	 * and holds the next one until `releaseRead()`.
+	 * Holds the first entry read after a save until `releaseRead()`.
 	 */
 	holdRefetchAfterSave?: boolean;
 }) {
@@ -168,8 +167,7 @@ function createMockServer(options: {
 		if (method === "GET" && url.startsWith("/_emdash/api/content/posts/post_1")) {
 			if (options.holdRefetchAfterSave && saved) {
 				readsAfterSave++;
-				if (readsAfterSave === 1) return new Promise<Response>(() => {});
-				if (readsAfterSave === 2) {
+				if (readsAfterSave === 1) {
 					await new Promise<void>((resolve) => {
 						releaseHeldRead = resolve;
 					});

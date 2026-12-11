@@ -1895,7 +1895,7 @@ function ContentEditPage() {
 		},
 	});
 	const publishedAtMutation = useMutation({
-		mutationFn: async (publishedAt: string) => {
+		mutationFn: async ({ publishedAt }: { publishedAt: string; resetAfterRefresh?: boolean }) => {
 			const savedItem = await updateContent(
 				collection,
 				id,
@@ -1908,9 +1908,12 @@ function ContentEditPage() {
 			recordWriteRevision(id, savedItem);
 			return savedItem;
 		},
-		onSuccess: () => {
+		onSuccess: (_savedItem, { resetAfterRefresh }) => {
 			setConflictedEntryId((current) => (current === id ? "" : current));
-			return handleContentUpdateSuccess(id);
+			void handleContentUpdateSuccess(id).then(() => {
+				if (resetAfterRefresh) resetEditorItem(id);
+				return undefined;
+			});
 		},
 		// The publication-date dialog shows the failure.
 		onError: async (error) => {
@@ -1983,19 +1986,28 @@ function ContentEditPage() {
 	});
 
 	const publishMutation = useMutation({
-		mutationFn: ({ revision }: { revision: string | undefined; savedReferences: boolean }) =>
+		mutationFn: ({
+			revision,
+		}: {
+			revision: string | undefined;
+			savedReferences: boolean;
+			savedItem?: ContentItem;
+		}) =>
 			publishContent(collection, id, {
 				locale: rawItem?.locale ?? activeLocale,
 				_rev: revision,
 			}),
-		onSuccess: (publishedItem, { savedReferences }) => {
+		onSuccess: (publishedItem, { savedReferences, savedItem }) => {
 			recordWriteRevision(id, publishedItem);
-			// A selection the preceding save sent is in no cached page yet, so the
-			// entry is read again instead of keeping the pages from before it.
+			// Publish only hydrates SEO, so carry hydrated bylines forward from the
+			// preceding save or cache. A selection the preceding save sent is in no
+			// cached page yet, so the entry is read again instead of keeping older pages.
 			queryClient.setQueriesData<ContentItem>(
 				{ queryKey: ["content", collection, id] },
 				(cached) => ({
 					...publishedItem,
+					byline: publishedItem.byline ?? savedItem?.byline ?? cached?.byline,
+					bylines: publishedItem.bylines ?? savedItem?.bylines ?? cached?.bylines,
 					references:
 						publishedItem.references ?? (savedReferences ? undefined : cached?.references),
 				}),
@@ -2006,7 +2018,16 @@ function ContentEditPage() {
 			void invalidateContentViews(queryClient, { collection, id });
 			void queryClient.invalidateQueries({ queryKey: ["revisions", collection, id] });
 			toastManager.add({ title: t`Published`, description: t`Content is now live` });
-			return contentRefresh;
+			if (savedItem) {
+				if (contentRefresh) {
+					void contentRefresh.then(() => {
+						resetEditorItem(id);
+						return undefined;
+					});
+				} else {
+					resetEditorItem(id);
+				}
+			}
 		},
 		onError: (error) => {
 			if (entryLock.reportWriteError(error, id)) return;
@@ -2019,12 +2040,12 @@ function ContentEditPage() {
 	});
 
 	const unpublishMutation = useMutation({
-		mutationFn: (_rev?: string) =>
+		mutationFn: ({ rev }: { rev?: string; savedItem?: ContentItem }) =>
 			unpublishContent(collection, id, {
 				locale: rawItem?.locale ?? activeLocale,
-				_rev,
+				_rev: rev,
 			}),
-		onSuccess: (unpublishedItem) => {
+		onSuccess: (unpublishedItem, { savedItem }) => {
 			recordWriteRevision(id, unpublishedItem);
 			const contentRefresh = queryClient.invalidateQueries({
 				queryKey: ["content", collection, id],
@@ -2032,7 +2053,12 @@ function ContentEditPage() {
 			void invalidateContentViews(queryClient, { collection, id });
 			void queryClient.invalidateQueries({ queryKey: ["revisions", collection, id] });
 			toastManager.add({ title: t`Unpublished`, description: t`Content removed from public view` });
-			return contentRefresh;
+			if (savedItem) {
+				void contentRefresh.then(() => {
+					resetEditorItem(id);
+					return undefined;
+				});
+			}
 		},
 		onError: (error) => {
 			if (entryLock.reportWriteError(error, id)) return;
@@ -2095,9 +2121,13 @@ function ContentEditPage() {
 				void queryClient.invalidateQueries({ queryKey: ["revisions", collection, id] });
 			}
 			if (savedPayload?.references) {
-				await queryClient.invalidateQueries({ queryKey: ["content", collection, id] });
+				void queryClient.invalidateQueries({ queryKey: ["content", collection, id] }).then(() => {
+					if (savedItem) resetEditorItem(id);
+					return undefined;
+				});
+			} else if (savedItem) {
+				resetEditorItem(id);
 			}
-			if (savedItem) resetEditorItem(id);
 		},
 		[
 			activeLocale,
@@ -2331,13 +2361,15 @@ function ContentEditPage() {
 				{ allowConflict: !payload },
 			);
 			try {
-				await publishedAtMutation.mutateAsync(publishedAt);
+				await publishedAtMutation.mutateAsync({
+					publishedAt,
+					resetAfterRefresh: Boolean(savedItem),
+				});
 			} catch (error: unknown) {
 				if (savedItem) refreshEditorSave(id);
 				if (!entryLock.reportWriteError(error, id)) throw error;
 				return;
 			}
-			if (savedItem) resetEditorItem(id);
 		},
 		[
 			activeLocale,
@@ -2346,7 +2378,6 @@ function ContentEditPage() {
 			publishedAtMutation.mutateAsync,
 			rawItem?.locale,
 			refreshEditorSave,
-			resetEditorItem,
 			serializeEditorSave,
 			updateMutation.mutateAsync,
 		],
@@ -2400,12 +2431,12 @@ function ContentEditPage() {
 					await publishMutation.mutateAsync({
 						revision: savedItem?._rev ?? revisionTokensRef.current.get(id),
 						savedReferences: Boolean(payload?.references),
+						savedItem,
 					});
 				} catch (error) {
 					if (savedItem) refreshEditorSave(id);
 					throw error;
 				}
-				if (savedItem) resetEditorItem(id);
 			})();
 			publishRequestRef.current = request;
 			void request
@@ -2423,7 +2454,6 @@ function ContentEditPage() {
 			publishMutation.mutateAsync,
 			rawItem?.locale,
 			refreshEditorSave,
-			resetEditorItem,
 			serializeEditorSave,
 			t,
 			updateMutation.mutateAsync,
@@ -2440,7 +2470,7 @@ function ContentEditPage() {
 			const request = (async () => {
 				if (roomRef.current) {
 					await prepareRoomOperation().catch(failWithToast(t`Failed to unpublish`));
-					await unpublishMutation.mutateAsync(undefined);
+					await unpublishMutation.mutateAsync({});
 					return;
 				}
 				const savedItem = await serializeEditorSave(async () => {
@@ -2455,12 +2485,11 @@ function ContentEditPage() {
 				});
 				const currentToken = savedItem?._rev ?? revisionTokensRef.current.get(id);
 				try {
-					await unpublishMutation.mutateAsync(currentToken);
+					await unpublishMutation.mutateAsync({ rev: currentToken, savedItem });
 				} catch (error) {
 					if (savedItem) refreshEditorSave(id);
 					throw error;
 				}
-				if (savedItem) resetEditorItem(id);
 			})();
 			unpublishRequestRef.current = request;
 			void request
@@ -2477,7 +2506,6 @@ function ContentEditPage() {
 			prepareRoomOperation,
 			rawItem?.locale,
 			refreshEditorSave,
-			resetEditorItem,
 			serializeEditorSave,
 			t,
 			unpublishMutation.mutateAsync,
