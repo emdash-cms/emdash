@@ -107,12 +107,14 @@ const contentDeletePayload = {
 	collection: field(z.string()),
 	/** `true` when the content is permanently deleted (not just trashed). */
 	permanent: field(z.boolean()),
+	actor: field(z.custom<ActorInfo>().optional(), { fields: actorFields }),
 } as const;
 
 const contentStateChangePayload = {
 	/** The entry: field values in `data`, plus its slug, status, locale and metadata. */
 	content: field(contentRecord, { fields: entryFields }),
 	collection: field(z.string()),
+	actor: field(z.custom<ActorInfo>().optional(), { fields: actorFields }),
 } as const;
 
 const contentActionOriginFields = {
@@ -502,6 +504,7 @@ const mediaAfterUpload = definePluginHook({
 	register: "media:read",
 	payload: {
 		media: field(z.custom<MediaItem>(), { fields: mediaItemFields }),
+		actor: field(z.custom<ActorInfo>().optional(), { fields: actorFields }),
 	},
 	result: null,
 });
