@@ -476,6 +476,54 @@ export interface UserSummary {
 	disabled: boolean;
 }
 
+/** One content entry target for manual cache invalidation */
+export interface CacheInvalidateEntry {
+	collection: string;
+	id: string;
+	locale?: string;
+}
+
+/** Request payload for manual cache invalidation */
+export type CacheInvalidateOptions =
+	| {
+			all: true;
+			entries?: never;
+			paths?: never;
+			tags?: never;
+	  }
+	| {
+			all?: false;
+			entries: [CacheInvalidateEntry, ...CacheInvalidateEntry[]];
+			paths?: string[];
+			tags?: string[];
+	  }
+	| {
+			all?: false;
+			entries?: CacheInvalidateEntry[];
+			paths: [string, ...string[]];
+			tags?: string[];
+	  }
+	| {
+			all?: false;
+			entries?: CacheInvalidateEntry[];
+			paths?: string[];
+			tags: [string, ...string[]];
+	  };
+
+/** Status of the route cache after manual invalidation */
+export type CacheRouteLayerStatus = "invalidated" | "not_configured";
+
+/** Status of the object cache after manual invalidation */
+export type CacheObjectLayerStatus = "invalidated" | "not_configured" | "not_requested";
+
+/** Response payload from manual cache invalidation */
+export interface CacheInvalidateResult {
+	routeCache: CacheRouteLayerStatus;
+	objectCache: CacheObjectLayerStatus;
+	tags: string[];
+	paths: string[];
+}
+
 /** A site transfer operation (export or import) */
 export type TransferOperation = PublicTransferOperation;
 
@@ -1400,6 +1448,19 @@ export class EmDashClient {
 		if (options?.limit) params.set("limit", String(options.limit));
 		if (options?.cursor) params.set("cursor", options.cursor);
 		return this.request<ListResult<UserSummary>>("GET", withQuery(apiPath`/admin/users`, params));
+	}
+
+	// -----------------------------------------------------------------------
+	// Cache
+	// -----------------------------------------------------------------------
+
+	/** Invalidate cached pages and object cache entries (requires `settings:manage`) */
+	async invalidateCache(options: CacheInvalidateOptions): Promise<CacheInvalidateResult> {
+		return this.request<CacheInvalidateResult>(
+			"POST",
+			apiPath`/settings/cache/invalidate`,
+			options,
+		);
 	}
 
 	// -----------------------------------------------------------------------

@@ -1,7 +1,7 @@
 ---
 title: Invalidate cached pages from the admin, the CLI and the REST API
 type: feature-plan
-status: proposed
+status: implemented
 authors:
   - Kevin Kyburz (@swissky)
 discussion: https://github.com/emdash-cms/emdash/discussions/2021
@@ -81,7 +81,7 @@ or `{ "all": true }` on its own. A successful response lists what was invalidate
 }
 ```
 
-`routeCache` and `objectCache` are each `invalidated` or `not_configured`.
+`routeCache` is `invalidated` or `not_configured`; `objectCache` is `invalidated`, `not_configured`, or `not_requested` (when a request targets only paths or tags and does not touch the object cache). Path targets match exact paths without query parameters; providers that key cached responses by query string (such as Astro's `memoryCache()`) leave query-string variants cached, so use a tag target to purge across query variants.
 
 ### Admin
 

@@ -67,6 +67,7 @@ const UNFENCED_WRITES: Array<[string, string]> = [
 	["POST", "/_emdash/api/admin/allowed-domains"],
 	["POST", "/_emdash/api/setup/dev-bypass"],
 	["POST", "/_emdash/api/typegen"],
+	["POST", "/_emdash/api/settings/cache/invalidate"],
 	["POST", "/_emdash/api/mcp"],
 	["POST", "/_emdash/api/content/posts/01ABC/room"],
 	["POST", "/_emdash/api/content/posts/01ABC/threads"],

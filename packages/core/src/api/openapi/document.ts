@@ -168,7 +168,12 @@ import {
 	sectionsListQuery,
 	updateSectionBody,
 } from "../schemas/sections.js";
-import { settingsUpdateBody, siteSettingsSchema } from "../schemas/settings.js";
+import {
+	cacheInvalidateBody,
+	cacheInvalidateResponseSchema,
+	settingsUpdateBody,
+	siteSettingsSchema,
+} from "../schemas/settings.js";
 import {
 	createTermBody,
 	reorderTermsBody,
@@ -2869,6 +2874,25 @@ const settingsPaths = {
 				},
 				...authErrors,
 				...standardErrors(400, 500),
+			},
+		},
+	},
+	"/_emdash/api/settings/cache/invalidate": {
+		post: {
+			operationId: "invalidateCache",
+			summary: "Invalidate cached pages and object cache",
+			tags: ["Settings"],
+			requestBody: {
+				required: true,
+				content: { [JSON_CONTENT]: { schema: cacheInvalidateBody } },
+			},
+			responses: {
+				"200": {
+					description: "Cache invalidation result",
+					content: { [JSON_CONTENT]: { schema: successEnvelope(cacheInvalidateResponseSchema) } },
+				},
+				...authErrors,
+				...standardErrors(400, 404, 413, 500),
 			},
 		},
 	},

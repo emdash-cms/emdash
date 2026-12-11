@@ -3,6 +3,7 @@
 import { defineCommand, runMain } from "citty";
 
 import { VERSION } from "../version.js";
+import { cacheCommand } from "./commands/cache.js";
 import { contentCommand } from "./commands/content.js";
 import { doctorCommand } from "./commands/doctor.js";
 import { exportSeedCommand } from "./commands/export-seed.js";
@@ -45,6 +46,7 @@ const main = defineCommand({
 		taxonomy: taxonomyCommand,
 		menu: menuCommand,
 		site: siteCommand,
+		cache: cacheCommand,
 	},
 });
 
