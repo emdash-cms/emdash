@@ -423,6 +423,26 @@ export function buildMiddlewareEntries(
 	return entries;
 }
 
+/** Astro 7.5 adds `serverIslands.routePrefix`, which is not on older `AstroConfig` types. */
+function serverIslandRoutePattern(
+	config: AstroConfig,
+	command: "dev" | "build" | "preview" | "sync" | undefined,
+): string | undefined {
+	if (command !== "dev" && !config.adapter) return undefined;
+	const serverIslands: unknown = Reflect.get(config, "serverIslands");
+	const prefix: unknown =
+		typeof serverIslands === "object" && serverIslands !== null
+			? Reflect.get(serverIslands, "routePrefix")
+			: undefined;
+	if (typeof prefix === "string" && prefix.length > 0) {
+		const trimmed = prefix.replace(EDGE_SLASHES, "");
+		if (trimmed.length > 0) {
+			return `/${trimmed}/[name]`;
+		}
+	}
+	return "/_server-islands/[name]";
+}
+
 /** Astro 6 configures route caching under `experimental.cache`, Astro 7 under `cache`. */
 function routeCacheProviderName(config: AstroConfig): string | undefined {
 	const experimental: unknown = Reflect.get(config, "experimental");
@@ -822,6 +842,12 @@ export function emdash(config: EmDashConfig = {}): AstroIntegration {
 					serializableConfig.sessionCookieCarryOver = sessionCookie.carryOver;
 				}
 				serializableConfig.routeCacheProvider = routeCacheProviderName(finalConfig);
+				const serverIslandRoute = serverIslandRoutePattern(finalConfig, astroCommand);
+				if (serverIslandRoute) {
+					serializableConfig.serverIslandRoute = serverIslandRoute;
+				} else {
+					delete serializableConfig.serverIslandRoute;
+				}
 				const warning = missingReactIntegrationWarning(finalConfig.integrations);
 				if (warning) logger.warn(warning);
 				const adapterWarning = adapterVersionMismatchWarning(finalConfig.root);

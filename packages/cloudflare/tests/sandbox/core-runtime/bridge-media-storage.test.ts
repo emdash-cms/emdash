@@ -240,14 +240,20 @@ describe("Cloudflare media storage from an R2 binding", () => {
 		const { createCloudflareOperationContext } =
 			await import("../../../src/sandbox/bridge-host.js");
 		const bucket = { get: vi.fn(async () => object) };
-		const context = createCloudflareOperationContext(
-			{ DB: createD1Shim(kyselyExecutor(null as never)), MEDIA: bucket } as never,
-			{ pluginId: "media-test" } as never,
-			{} as never,
-		);
-		const result = await context.host.mediaStorage!.download("photo.jpg");
-		expect(bucket.get).toHaveBeenCalledWith("photo.jpg");
-		return result;
+		const db = await setupTestDatabase();
+		try {
+			const context = createCloudflareOperationContext(
+				{ MEDIA: bucket } as never,
+				{ pluginId: "media-test" } as never,
+				{} as never,
+				db,
+			);
+			const result = await context.host.mediaStorage!.download("photo.jpg");
+			expect(bucket.get).toHaveBeenCalledWith("photo.jpg");
+			return result;
+		} finally {
+			await teardownTestDatabase(db);
+		}
 	}
 
 	it("reports the object's content type and size", async () => {
