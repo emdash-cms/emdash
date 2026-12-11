@@ -190,17 +190,17 @@ msgstr "（版本过高）"
 #. placeholder {0}: items.length
 #. placeholder {0}: orphan.rowCount
 #: packages/admin/src/components/ContentTypeList.tsx:213
-#: packages/admin/src/components/RepeaterField.tsx:166
+#: packages/admin/src/components/RepeaterField.tsx:167
 msgid "{0, plural, one {(# item)} other {(# items)}}"
 msgstr "{0, plural, other {（# 个项目）}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5115
+#: packages/admin/src/components/ContentEditor.tsx:5116
 msgid "{0, plural, one {{counted} of # character, at least {min}} other {{counted} of # characters, at least {min}}}"
 msgstr "{0, plural, other {{counted}，共 # 个字符（至少 {min}）}}"
 
 #. placeholder {0}: bounds.max
-#: packages/admin/src/components/ContentEditor.tsx:5120
+#: packages/admin/src/components/ContentEditor.tsx:5121
 msgid "{0, plural, one {{counted} of # character} other {{counted} of # characters}}"
 msgstr "{0, plural, other {{counted}，共 # 个字符}}"
 
@@ -247,7 +247,7 @@ msgid "{0, plural, one {# entry} other {# entries}}"
 msgstr "{0, plural, other {# 个条目}}"
 
 #. placeholder {0}: count ?? issues.length
-#: packages/admin/src/components/BlocksField.tsx:579
+#: packages/admin/src/components/BlocksField.tsx:582
 msgid "{0, plural, one {# field needs attention} other {# fields need attention}}"
 msgstr "{0, plural, other {# 个字段需要处理}}"
 
@@ -424,7 +424,7 @@ msgid "{0, plural, one {Add # video} other {Add # videos}}"
 msgstr "{0, plural, other {添加 # 个视频}}"
 
 #. placeholder {0}: bounds.min
-#: packages/admin/src/components/ContentEditor.tsx:5125
+#: packages/admin/src/components/ContentEditor.tsx:5126
 msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, other {至少 # 个字符}}"
 
@@ -773,7 +773,7 @@ msgstr "{label} — 无翻译"
 msgid "{label} — view translation"
 msgstr "{label} — 查看翻译"
 
-#: packages/admin/src/components/BlocksField.tsx:1755
+#: packages/admin/src/components/BlocksField.tsx:1758
 msgid "{label} · version {versionNumber}"
 msgstr "{label} · 版本 {versionNumber}"
 
@@ -783,7 +783,7 @@ msgid "{label} {position}"
 msgstr "{label} {position}"
 
 #: packages/admin/src/components/BlockListField.tsx:1037
-#: packages/admin/src/components/BlocksField.tsx:1706
+#: packages/admin/src/components/BlocksField.tsx:1709
 msgid "{label} actions"
 msgstr "{label} 的操作"
 
@@ -819,7 +819,7 @@ msgstr "{label} 选项"
 msgid "{label}, {restored}"
 msgstr "{label}, {restored}"
 
-#: packages/admin/src/components/BlocksField.tsx:2390
+#: packages/admin/src/components/BlocksField.tsx:2393
 msgid "{label}: {value}"
 msgstr "{label}：{value}"
 
@@ -827,7 +827,7 @@ msgstr "{label}：{value}"
 msgid "{lateness} late"
 msgstr "延迟 {lateness}"
 
-#: packages/admin/src/components/BlocksField.tsx:1334
+#: packages/admin/src/components/BlocksField.tsx:1337
 msgid "{list} +{more}"
 msgstr "{list} +{more}"
 
@@ -859,7 +859,7 @@ msgstr "{maximum, plural, other {最多 # 项}}"
 msgid "{maximum, plural, one {Use at most # character} other {Use at most # characters}}"
 msgstr "{maximum, plural, other {最多 # 个字符}}"
 
-#: packages/admin/src/components/BlocksField.tsx:517
+#: packages/admin/src/components/BlocksField.tsx:520
 msgid "{maxItems, plural, one {This field holds up to # block.} other {This field holds up to # blocks.}}"
 msgstr "{maxItems, plural, other {此字段最多可容纳 # 个区块。}}"
 
@@ -884,12 +884,12 @@ msgid "{more, plural, one {Show # more person} other {Show # more people}}"
 msgstr "{more, plural, other {再显示 # 人}}"
 
 #: packages/admin/src/components/BlockListField.tsx:677
-#: packages/admin/src/components/BlocksField.tsx:1141
+#: packages/admin/src/components/BlocksField.tsx:1144
 msgid "{moved} is already first"
 msgstr "{moved} 已在最前"
 
 #: packages/admin/src/components/BlockListField.tsx:677
-#: packages/admin/src/components/BlocksField.tsx:1142
+#: packages/admin/src/components/BlocksField.tsx:1145
 msgid "{moved} is already last"
 msgstr "{moved} 已在最后"
 
@@ -1130,11 +1130,11 @@ msgstr "{title} 现已上线。"
 msgid "{title} now goes live {when}."
 msgstr "{title} 将于 {when} 上线。"
 
-#: packages/admin/src/components/BlocksField.tsx:1035
+#: packages/admin/src/components/BlocksField.tsx:1038
 msgid "{toFix, plural, one {# to fix. Go to the problem} other {# to fix. Go to the next problem}}"
 msgstr "{toFix, plural, =1 {# 项待修复。前往该问题} other {# 项待修复。前往下一个问题}}"
 
-#: packages/admin/src/components/BlocksField.tsx:1041
+#: packages/admin/src/components/BlocksField.tsx:1044
 msgid "{toFix, plural, one {# to fix} other {# to fix}}"
 msgstr "{toFix, plural, other {# 项待修复}}"
 
@@ -1222,7 +1222,7 @@ msgstr "<0>{name}</0> 正在编辑此条目。您可以以只读方式打开，�
 msgid "<0>{name}</0> now holds this entry, so your changes are no longer being saved. Take it back to carry on."
 msgstr "<0>{name}</0> 现已持有此条目，因此您的更改不再保存。收回以继续编辑。"
 
-#: packages/admin/src/components/BlocksField.tsx:1515
+#: packages/admin/src/components/BlocksField.tsx:1518
 #: packages/admin/src/components/editor/DragHandleWrapper.tsx:242
 msgid "<0>Alt-click</0> to add above"
 msgstr "<0>Alt+点击</0>可在上方添加"
@@ -1231,12 +1231,12 @@ msgstr "<0>Alt+点击</0>可在上方添加"
 msgid "<0>Click</0> to add below"
 msgstr "<0>点击</0>可在下方添加"
 
-#: packages/admin/src/components/BlocksField.tsx:1561
+#: packages/admin/src/components/BlocksField.tsx:1564
 #: packages/admin/src/components/editor/DragHandleWrapper.tsx:284
 msgid "<0>Click</0> to open menu"
 msgstr "<0>点击</0>打开菜单"
 
-#: packages/admin/src/components/BlocksField.tsx:1557
+#: packages/admin/src/components/BlocksField.tsx:1560
 #: packages/admin/src/components/editor/DragHandleWrapper.tsx:280
 msgid "<0>Drag</0> to move"
 msgstr "<0>拖拽</0>移动"
@@ -1427,13 +1427,13 @@ msgstr "无法从这些角色名称生成标识符。请手动输入一个仅包
 #: packages/admin/src/components/BylineFieldEditor.tsx:128
 #: packages/admin/src/components/BylineFieldEditor.tsx:372
 #: packages/admin/src/components/ContentTypeEditor.tsx:238
-#: packages/admin/src/components/FieldEditor.tsx:440
-#: packages/admin/src/components/FieldEditor.tsx:1180
+#: packages/admin/src/components/FieldEditor.tsx:441
+#: packages/admin/src/components/FieldEditor.tsx:1182
 msgid "A slug cannot be generated from this label. Type one manually using lowercase letters, numbers, and underscores."
 msgstr "无法从此标签生成标识符。请手动输入一个仅包含小写字母、数字和下划线的标识符。"
 
-#: packages/admin/src/components/FieldEditor.tsx:484
-#: packages/admin/src/components/FieldEditor.tsx:1685
+#: packages/admin/src/components/FieldEditor.tsx:485
+#: packages/admin/src/components/FieldEditor.tsx:1687
 msgid "A slug cannot be generated from this label. Type one manually."
 msgstr "无法从此标签生成标识符。请手动输入一个。"
 
@@ -1579,7 +1579,7 @@ msgstr "活跃"
 #. placeholder {0}: blockType.currentVersion
 #. placeholder {0}: version.version
 #: packages/admin/src/components/BlockTypeList.tsx:81
-#: packages/admin/src/components/FieldEditor.tsx:1538
+#: packages/admin/src/components/FieldEditor.tsx:1540
 msgid "Active v{0}"
 msgstr "活动版本 v{0}"
 
@@ -1612,7 +1612,7 @@ msgstr "将 {singularLower} 添加到 1 篇文章"
 msgid "Add {singularLower} to posts"
 msgstr "将 {singularLower} 添加到文章"
 
-#: packages/admin/src/components/BlocksField.tsx:2329
+#: packages/admin/src/components/BlocksField.tsx:2332
 msgid "Add a caption"
 msgstr "添加说明文字"
 
@@ -1637,35 +1637,35 @@ msgstr "添加要在内容中署名的人员或团队。"
 msgid "Add another byline"
 msgstr "添加另一个署名"
 
-#: packages/admin/src/components/BlocksField.tsx:1163
+#: packages/admin/src/components/BlocksField.tsx:1166
 msgid "Add at least {minItems} blocks."
 msgstr "至少添加 {minItems} 个区块。"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:138
-#: packages/admin/src/components/FieldEditor.tsx:388
+#: packages/admin/src/components/FieldEditor.tsx:389
 msgid "Add at least one option."
 msgstr "至少添加一个选项。"
 
-#: packages/admin/src/components/FieldEditor.tsx:475
-#: packages/admin/src/components/FieldEditor.tsx:1623
+#: packages/admin/src/components/FieldEditor.tsx:476
+#: packages/admin/src/components/FieldEditor.tsx:1625
 msgid "Add at least one sub-field to define the repeater structure."
 msgstr "添加至少一个子字段以定义重复器结构。"
 
-#: packages/admin/src/components/BlocksField.tsx:998
+#: packages/admin/src/components/BlocksField.tsx:1001
 #: packages/admin/src/components/BlockTypePicker.tsx:80
 msgid "Add block"
 msgstr "添加区块"
 
-#: packages/admin/src/components/BlocksField.tsx:1736
+#: packages/admin/src/components/BlocksField.tsx:1739
 msgid "Add block above"
 msgstr "在上方添加区块"
 
-#: packages/admin/src/components/BlocksField.tsx:1513
-#: packages/admin/src/components/BlocksField.tsx:1737
+#: packages/admin/src/components/BlocksField.tsx:1516
+#: packages/admin/src/components/BlocksField.tsx:1740
 msgid "Add block below"
 msgstr "在下方添加区块"
 
-#: packages/admin/src/components/BlocksField.tsx:1532
+#: packages/admin/src/components/BlocksField.tsx:1535
 msgid "Add block below {label}"
 msgstr "在 {label} 下方添加区块"
 
@@ -1699,7 +1699,7 @@ msgstr "添加内容"
 msgid "Add Custom Link"
 msgstr "添加自定义链接"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:618
+#: packages/admin/src/components/ImageFieldRenderer.tsx:619
 msgid "Add dark mode variant"
 msgstr "添加深色模式变体"
 
@@ -1709,8 +1709,8 @@ msgid "Add Domain"
 msgstr "添加域名"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:808
-#: packages/admin/src/components/FieldEditor.tsx:1010
-#: packages/admin/src/components/FieldEditor.tsx:1832
+#: packages/admin/src/components/FieldEditor.tsx:1012
+#: packages/admin/src/components/FieldEditor.tsx:1852
 msgid "Add Field"
 msgstr "添加字段"
 
@@ -1730,7 +1730,7 @@ msgstr "添加字段以定义您的内容结构"
 msgid "Add First Field"
 msgstr "添加第一个字段"
 
-#: packages/admin/src/components/RepeaterField.tsx:188
+#: packages/admin/src/components/RepeaterField.tsx:189
 msgid "Add First Item"
 msgstr "添加第一个项目"
 
@@ -1747,7 +1747,7 @@ msgstr "向画廊添加图片"
 msgid "Add item"
 msgstr "添加项目"
 
-#: packages/admin/src/components/RepeaterField.tsx:172
+#: packages/admin/src/components/RepeaterField.tsx:173
 msgid "Add Item"
 msgstr "添加项目"
 
@@ -1799,8 +1799,8 @@ msgstr "添加一个或多个链接按钮"
 msgid "Add Passkey"
 msgstr "添加通行密钥"
 
-#: packages/admin/src/components/ContentEditor.tsx:5029
-#: packages/admin/src/components/ContentEditor.tsx:5029
+#: packages/admin/src/components/ContentEditor.tsx:5030
+#: packages/admin/src/components/ContentEditor.tsx:5030
 msgid "Add reference"
 msgstr "添加引用"
 
@@ -1830,7 +1830,7 @@ msgstr "添加所选项"
 msgid "Add SEO metadata fields (title, description, image) and include in sitemap"
 msgstr "添加 SEO 元数据字段（标题、描述、图片）并包含在站点地图中"
 
-#: packages/admin/src/components/FieldEditor.tsx:1610
+#: packages/admin/src/components/FieldEditor.tsx:1612
 msgid "Add Sub-Field"
 msgstr "添加子字段"
 
@@ -1968,12 +1968,12 @@ msgstr "管理员导航"
 msgid "Administrator"
 msgstr "管理员"
 
-#: packages/admin/src/components/BlocksField.tsx:2451
+#: packages/admin/src/components/BlocksField.tsx:2454
 #: packages/admin/src/components/PortableTextEditor.tsx:510
 msgid "Advanced"
 msgstr "高级"
 
-#: packages/admin/src/components/BlocksField.tsx:2434
+#: packages/admin/src/components/BlocksField.tsx:2437
 msgid "Advanced: {blockLabel}"
 msgstr "高级：{blockLabel}"
 
@@ -2096,7 +2096,7 @@ msgstr "所有上传已完成"
 msgid "Allow MCP tokens with plugin-tool scope to invoke these routes."
 msgstr "允许具有 plugin-tool 范围的 MCP 令牌调用这些路由。"
 
-#: packages/admin/src/components/FieldEditor.tsx:1414
+#: packages/admin/src/components/FieldEditor.tsx:1416
 msgid "Allow multiple references"
 msgstr "允许多个引用"
 
@@ -2109,8 +2109,8 @@ msgstr "允许来自特定域的用户注册"
 msgid "Allow visitors to leave comments on this collection's content"
 msgstr "允许访客在此合集的内容上留下评论"
 
-#: packages/admin/src/components/FieldEditor.tsx:1441
-#: packages/admin/src/components/FieldEditor.tsx:1458
+#: packages/admin/src/components/FieldEditor.tsx:1443
+#: packages/admin/src/components/FieldEditor.tsx:1460
 msgid "Allowed block types"
 msgstr "允许的区块类型"
 
@@ -2281,7 +2281,7 @@ msgid "Another editor"
 msgstr "其他编辑者"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:151
-#: packages/admin/src/components/FieldEditor.tsx:520
+#: packages/admin/src/components/FieldEditor.tsx:521
 msgid "Another field already uses this slug. Enter a different one."
 msgstr "此标识符已被其他字段使用，请换一个。"
 
@@ -2309,7 +2309,7 @@ msgstr "此标识符已被其他关联关系使用，请换一个。"
 msgid "Another section already uses this slug. Enter a different one."
 msgstr "此标识符已被其他片段使用，请换一个。"
 
-#: packages/admin/src/components/FieldEditor.tsx:490
+#: packages/admin/src/components/FieldEditor.tsx:491
 msgid "Another sub-field already uses this slug. Enter a different one."
 msgstr "此标识符已被其他子字段使用，请换一个。"
 
@@ -2416,7 +2416,7 @@ msgstr "已批准"
 msgid "Approving…"
 msgstr "正在批准……"
 
-#: packages/admin/src/components/FieldEditor.tsx:730
+#: packages/admin/src/components/FieldEditor.tsx:731
 msgid "Arbitrary JSON data"
 msgstr "任意 JSON 数据"
 
@@ -2477,11 +2477,11 @@ msgstr "通过 MCP 连接的助手在开始导出或导入前需要管理员批�
 msgid "Astro"
 msgstr "Astro"
 
-#: packages/admin/src/components/ContentEditor.tsx:5148
+#: packages/admin/src/components/ContentEditor.tsx:5149
 msgid "At least {min}"
 msgstr "至少 {min}"
 
-#: packages/admin/src/components/ContentEditor.tsx:5145
+#: packages/admin/src/components/ContentEditor.tsx:5146
 msgid "At most {max}"
 msgstr "至多 {max}"
 
@@ -2655,7 +2655,7 @@ msgstr "返回"
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:704
 #: packages/admin/src/components/auth/PasskeyRegistration.tsx:750
 #: packages/admin/src/components/BulkTagDialog.tsx:501
-#: packages/admin/src/components/FieldEditor.tsx:1820
+#: packages/admin/src/components/FieldEditor.tsx:1840
 #: packages/admin/src/components/MediaDetailPanel.tsx:1797
 #: packages/admin/src/components/WordPressImport.tsx:1586
 #: packages/admin/src/components/WordPressImport.tsx:2638
@@ -2748,7 +2748,7 @@ msgstr "发送前："
 msgid "Before you continue:"
 msgstr "继续之前："
 
-#: packages/admin/src/components/ContentEditor.tsx:5142
+#: packages/admin/src/components/ContentEditor.tsx:5143
 msgid "Between {min} and {max}"
 msgstr "在 {min} 和 {max} 之间"
 
@@ -2788,7 +2788,7 @@ msgstr "区块类型版本"
 msgid "Block types"
 msgstr "区块类型"
 
-#: packages/admin/src/components/FieldEditor.tsx:1448
+#: packages/admin/src/components/FieldEditor.tsx:1450
 msgid "Block types could not be loaded."
 msgstr "无法加载区块类型。"
 
@@ -2796,7 +2796,7 @@ msgstr "无法加载区块类型。"
 msgid "Blockers"
 msgstr "阻塞项"
 
-#: packages/admin/src/components/FieldEditor.tsx:753
+#: packages/admin/src/components/FieldEditor.tsx:754
 msgid "Blocks"
 msgstr "区块"
 
@@ -2806,8 +2806,8 @@ msgid "Bold"
 msgstr "粗体"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:58
-#: packages/admin/src/components/FieldEditor.tsx:681
-#: packages/admin/src/components/FieldEditor.tsx:1704
+#: packages/admin/src/components/FieldEditor.tsx:682
+#: packages/admin/src/components/FieldEditor.tsx:1706
 msgid "Boolean"
 msgstr "布尔值"
 
@@ -2997,7 +2997,7 @@ msgstr "无法连接到 EmDash"
 #: packages/admin/src/components/editorial/MarginComments.tsx:648
 #: packages/admin/src/components/editorial/MarginComments.tsx:1087
 #: packages/admin/src/components/editorial/MarginComments.tsx:1088
-#: packages/admin/src/components/FieldEditor.tsx:1825
+#: packages/admin/src/components/FieldEditor.tsx:1845
 #: packages/admin/src/components/MediaDetailPanel.tsx:1839
 #: packages/admin/src/components/MediaFolderDialog.tsx:205
 #: packages/admin/src/components/MediaPickerModal.tsx:1654
@@ -3126,7 +3126,7 @@ msgstr "单元格已合并"
 msgid "Center"
 msgstr "居中"
 
-#: packages/admin/src/components/FieldEditor.tsx:1068
+#: packages/admin/src/components/FieldEditor.tsx:1070
 msgid "Change"
 msgstr "更改"
 
@@ -3172,7 +3172,7 @@ msgstr "更改发布日期：{0}"
 msgid "Change schedule"
 msgstr "更改定时"
 
-#: packages/admin/src/components/FieldEditor.tsx:1014
+#: packages/admin/src/components/FieldEditor.tsx:1016
 msgid "Change the field's label and what it accepts."
 msgstr "修改字段的标签及其可接受的内容。"
 
@@ -3371,7 +3371,7 @@ msgstr "正在检查……"
 msgid "Choose {label}"
 msgstr "选择{label}"
 
-#: packages/admin/src/components/FieldEditor.tsx:427
+#: packages/admin/src/components/FieldEditor.tsx:428
 msgid "Choose a collection."
 msgstr "请选择合集。"
 
@@ -3406,7 +3406,7 @@ msgstr "选择一张非空的 {0} 图片。"
 msgid "Choose a recognized timezone for reliable date display."
 msgstr "选择一个可识别的时区以确保日期显示准确。"
 
-#: packages/admin/src/components/FieldEditor.tsx:426
+#: packages/admin/src/components/FieldEditor.tsx:427
 msgid "Choose a relationship."
 msgstr "请选择关联关系。"
 
@@ -3434,7 +3434,7 @@ msgstr "从媒体库选择图片或上传新图片。"
 msgid "Choose another option"
 msgstr "选择其他选项"
 
-#: packages/admin/src/components/FieldEditor.tsx:503
+#: packages/admin/src/components/FieldEditor.tsx:504
 msgid "Choose at least one block type."
 msgstr "请至少选择一种区块类型。"
 
@@ -3476,7 +3476,7 @@ msgstr "再次选择同一个站点包文件以完成上传。"
 msgid "Choose Touch ID or another available credential manager, then confirm with your fingerprint or Mac password."
 msgstr "选择触控 ID 或其他可用凭据管理器，然后用指纹或 Mac 密码确认。"
 
-#: packages/admin/src/components/FieldEditor.tsx:1016
+#: packages/admin/src/components/FieldEditor.tsx:1018
 msgid "Choose what kind of content the field holds."
 msgstr "选择此字段保存哪种内容。"
 
@@ -3658,7 +3658,7 @@ msgstr "代码块"
 msgid "Code block actions"
 msgstr "代码块操作"
 
-#: packages/admin/src/components/BlocksField.tsx:1074
+#: packages/admin/src/components/BlocksField.tsx:1077
 msgid "Collapse all"
 msgstr "全部折叠"
 
@@ -3892,7 +3892,7 @@ msgstr "完成注册"
 msgid "Component"
 msgstr "组件"
 
-#: packages/admin/src/components/FieldEditor.tsx:1010
+#: packages/admin/src/components/FieldEditor.tsx:1012
 msgid "Configure Field"
 msgstr "配置字段"
 
@@ -4289,7 +4289,7 @@ msgstr "无法检测到 WordPress"
 msgid "Couldn’t join. Try again."
 msgstr "无法加入。请重试。"
 
-#: packages/admin/src/components/ContentEditor.tsx:5006
+#: packages/admin/src/components/ContentEditor.tsx:5007
 msgid "Couldn't load all references."
 msgstr "无法加载所有引用。"
 
@@ -4433,7 +4433,7 @@ msgstr "创建 {0} 翻译"
 msgid "Create {singularLower}"
 msgstr "创建{singularLower}"
 
-#: packages/admin/src/components/FieldEditor.tsx:1452
+#: packages/admin/src/components/FieldEditor.tsx:1454
 msgid "Create a block type before adding a blocks field."
 msgstr "在添加区块字段之前先创建区块类型。"
 
@@ -4527,7 +4527,7 @@ msgstr "为此路径创建重定向"
 msgid "Create redirect rules to manage URL changes."
 msgstr "创建重定向规则以管理 URL 更改。"
 
-#: packages/admin/src/components/FieldEditor.tsx:1091
+#: packages/admin/src/components/FieldEditor.tsx:1093
 msgid "Create relation"
 msgstr "创建关联"
 
@@ -4746,9 +4746,11 @@ msgstr "自定义侧栏"
 msgid "Daily automatic backups"
 msgstr "每日自动备份"
 
-#: packages/admin/src/components/FieldEditor.tsx:1798
-#: packages/admin/src/components/FieldEditor.tsx:1801
-#: packages/admin/src/components/ImageFieldRenderer.tsx:562
+#: packages/admin/src/components/FieldEditor.tsx:1751
+#: packages/admin/src/components/FieldEditor.tsx:1754
+#: packages/admin/src/components/FieldEditor.tsx:1818
+#: packages/admin/src/components/FieldEditor.tsx:1821
+#: packages/admin/src/components/ImageFieldRenderer.tsx:563
 msgid "Dark mode variant"
 msgstr "深色模式变体"
 
@@ -4772,12 +4774,12 @@ msgstr "区块字段可用的数据库定义。"
 msgid "Date"
 msgstr "日期"
 
-#: packages/admin/src/components/FieldEditor.tsx:687
-#: packages/admin/src/components/FieldEditor.tsx:1705
+#: packages/admin/src/components/FieldEditor.tsx:688
+#: packages/admin/src/components/FieldEditor.tsx:1707
 msgid "Date & Time"
 msgstr "日期和时间"
 
-#: packages/admin/src/components/FieldEditor.tsx:688
+#: packages/admin/src/components/FieldEditor.tsx:689
 msgid "Date and time picker"
 msgstr "日期和时间选择器"
 
@@ -4797,7 +4799,7 @@ msgstr "日期格式"
 msgid "Date range"
 msgstr "日期范围"
 
-#: packages/admin/src/components/FieldEditor.tsx:670
+#: packages/admin/src/components/FieldEditor.tsx:671
 msgid "Decimal number"
 msgstr "十进制数字"
 
@@ -4852,7 +4854,7 @@ msgstr "定义您的内容结构"
 msgid "Defined in code"
 msgstr "代码定义"
 
-#: packages/admin/src/components/BlocksField.tsx:1193
+#: packages/admin/src/components/BlocksField.tsx:1196
 #: packages/admin/src/components/BylineFormDialog.tsx:549
 #: packages/admin/src/components/comments/CommentInbox.tsx:337
 #: packages/admin/src/components/comments/CommentInbox.tsx:463
@@ -4935,7 +4937,7 @@ msgstr "删除 {0} 小部件区域"
 msgid "Delete {0}?"
 msgstr "删除 {0}？"
 
-#: packages/admin/src/components/BlocksField.tsx:1191
+#: packages/admin/src/components/BlocksField.tsx:1194
 msgid "Delete {confirmName}?"
 msgstr "删除 {confirmName}？"
 
@@ -5094,8 +5096,8 @@ msgstr "删除小部件？"
 msgid "Deleted"
 msgstr "已删除"
 
-#: packages/admin/src/components/BlocksField.tsx:914
-#: packages/admin/src/components/BlocksField.tsx:940
+#: packages/admin/src/components/BlocksField.tsx:917
+#: packages/admin/src/components/BlocksField.tsx:943
 msgid "Deleted {name}"
 msgstr "已删除 {name}"
 
@@ -5119,7 +5121,7 @@ msgstr "删除“{0}”将同时删除其中所有语言的每个分类项，并
 msgid "Deleting \"{0}\" will also remove {1, plural, one {# stored value} other {# stored values}} across all bylines. This cannot be undone."
 msgstr "删除“{0}”将同时移除所有署名中的 {1, plural, other {# 个存储值}}。此操作无法撤销。"
 
-#: packages/admin/src/components/BlocksField.tsx:1194
+#: packages/admin/src/components/BlocksField.tsx:1197
 #: packages/admin/src/components/comments/CommentInbox.tsx:464
 #: packages/admin/src/components/comments/CommentInbox.tsx:490
 #: packages/admin/src/components/ContentList.tsx:1862
@@ -5655,7 +5657,7 @@ msgstr "重复的重定向已被排除"
 msgid "Duplicated {copied}"
 msgstr "已复制 {copied}"
 
-#: packages/admin/src/components/BlocksField.tsx:856
+#: packages/admin/src/components/BlocksField.tsx:859
 msgid "Duplicated {name}"
 msgstr "已复制 {name}"
 
@@ -5752,7 +5754,7 @@ msgstr "编辑{label}"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:461
 #: packages/admin/src/components/ImageFieldRenderer.tsx:462
 #: packages/admin/src/components/ImageFieldRenderer.tsx:525
-#: packages/admin/src/components/ImageFieldRenderer.tsx:593
+#: packages/admin/src/components/ImageFieldRenderer.tsx:594
 #: packages/admin/src/components/MediaPickerModal.tsx:1650
 msgid "Edit asset"
 msgstr "编辑资源"
@@ -5785,7 +5787,7 @@ msgstr "编辑内容"
 msgid "Edit content type"
 msgstr "编辑内容类型"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:591
+#: packages/admin/src/components/ImageFieldRenderer.tsx:592
 msgid "Edit dark mode asset"
 msgstr "编辑深色模式资源"
 
@@ -5793,7 +5795,7 @@ msgstr "编辑深色模式资源"
 msgid "Edit Domain"
 msgstr "编辑域名"
 
-#: packages/admin/src/components/FieldEditor.tsx:1010
+#: packages/admin/src/components/FieldEditor.tsx:1012
 msgid "Edit Field"
 msgstr "编辑字段"
 
@@ -5969,7 +5971,8 @@ msgstr "编辑器侧栏已重置"
 msgid "Editor sidebar sections"
 msgstr "编辑器侧栏分组"
 
-#: packages/admin/src/components/FieldEditor.tsx:1796
+#: packages/admin/src/components/FieldEditor.tsx:1749
+#: packages/admin/src/components/FieldEditor.tsx:1816
 msgid "Editors can select a second image that the site shows in dark mode."
 msgstr "编辑者可以选择第二张图片，站点将在深色模式下显示该图片。"
 
@@ -6227,7 +6230,7 @@ msgid "Enter a full URL, such as https://example.com."
 msgstr "请输入完整的 URL，例如 https://example.com。"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:119
-#: packages/admin/src/components/FieldEditor.tsx:342
+#: packages/admin/src/components/FieldEditor.tsx:343
 #: packages/admin/src/components/MenuEditor.tsx:136
 #: packages/admin/src/components/MenuEditor.tsx:254
 #: packages/admin/src/components/MenuList.tsx:40
@@ -6236,7 +6239,7 @@ msgstr "请输入完整的 URL，例如 https://example.com。"
 msgid "Enter a label."
 msgstr "请输入标签。"
 
-#: packages/admin/src/components/FieldEditor.tsx:345
+#: packages/admin/src/components/FieldEditor.tsx:346
 msgid "Enter a maximum that is at least the minimum."
 msgstr "请输入不小于最小值的最大值。"
 
@@ -6261,11 +6264,11 @@ msgstr "请输入不大于 {max} 的数字。"
 msgid "Enter a number of {min} or more."
 msgstr "请输入不小于 {min} 的数字。"
 
-#: packages/admin/src/components/FieldEditor.tsx:346
+#: packages/admin/src/components/FieldEditor.tsx:347
 msgid "Enter a number of 100 or less."
 msgstr "请输入不大于 100 的数字。"
 
-#: packages/admin/src/components/FieldEditor.tsx:344
+#: packages/admin/src/components/FieldEditor.tsx:345
 msgid "Enter a number."
 msgstr "请输入数字。"
 
@@ -6280,7 +6283,7 @@ msgstr "输入一个可识别的时区以保存"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:127
 #: packages/admin/src/components/BylineFormDialog.tsx:317
-#: packages/admin/src/components/FieldEditor.tsx:341
+#: packages/admin/src/components/FieldEditor.tsx:342
 #: packages/admin/src/components/RelationForm.tsx:173
 #: packages/admin/src/components/Sections.tsx:98
 #: packages/admin/src/components/TaxonomyManager.tsx:106
@@ -6311,7 +6314,7 @@ msgstr "请输入 URL。"
 msgid "Enter a valid email address, such as name@example.com."
 msgstr "请输入有效的邮箱地址，例如 name@example.com。"
 
-#: packages/admin/src/components/FieldEditor.tsx:454
+#: packages/admin/src/components/FieldEditor.tsx:455
 msgid "Enter a valid regular expression."
 msgstr "请输入有效的正则表达式。"
 
@@ -6320,7 +6323,7 @@ msgid "Enter a valid time"
 msgstr "请输入有效的时间"
 
 #: packages/admin/src/components/block-field-notes.tsx:51
-#: packages/admin/src/components/ContentEditor.tsx:5196
+#: packages/admin/src/components/ContentEditor.tsx:5197
 msgid "Enter a valid URL (e.g. https://example.com)"
 msgstr "输入有效的 URL（例如 https://example.com）"
 
@@ -6328,11 +6331,11 @@ msgstr "输入有效的 URL（例如 https://example.com）"
 msgid "Enter a whole number"
 msgstr "请输入整数"
 
-#: packages/admin/src/components/FieldEditor.tsx:343
+#: packages/admin/src/components/FieldEditor.tsx:344
 msgid "Enter a whole number of 0 or more."
 msgstr "请输入不小于 0 的整数。"
 
-#: packages/admin/src/components/FieldEditor.tsx:413
+#: packages/admin/src/components/FieldEditor.tsx:414
 msgid "Enter a whole number of 1 or more."
 msgstr "请输入不小于 1 的整数。"
 
@@ -6400,13 +6403,13 @@ msgstr "输入您的 WordPress 站点 URL"
 msgid "Entries"
 msgstr "条目"
 
-#: packages/admin/src/components/FieldEditor.tsx:1128
-#: packages/admin/src/components/FieldEditor.tsx:1381
+#: packages/admin/src/components/FieldEditor.tsx:1130
+#: packages/admin/src/components/FieldEditor.tsx:1383
 msgid "Entries that link to this one"
 msgstr "链接到此条目的条目"
 
-#: packages/admin/src/components/FieldEditor.tsx:1127
-#: packages/admin/src/components/FieldEditor.tsx:1380
+#: packages/admin/src/components/FieldEditor.tsx:1129
+#: packages/admin/src/components/FieldEditor.tsx:1382
 msgid "Entries this one links to"
 msgstr "此条目链接到的条目"
 
@@ -6503,7 +6506,7 @@ msgstr "现有内容已索引。新更改将自动跟踪。"
 msgid "Exists"
 msgstr "已存在"
 
-#: packages/admin/src/components/BlocksField.tsx:1074
+#: packages/admin/src/components/BlocksField.tsx:1077
 msgid "Expand all"
 msgstr "全部展开"
 
@@ -7759,15 +7762,15 @@ msgstr "字段已创建"
 msgid "Field deleted"
 msgstr "字段已删除"
 
-#: packages/admin/src/components/FieldEditor.tsx:1650
+#: packages/admin/src/components/FieldEditor.tsx:1652
 msgid "Field label"
 msgstr "字段标签"
 
-#: packages/admin/src/components/FieldEditor.tsx:1156
+#: packages/admin/src/components/FieldEditor.tsx:1158
 msgid "Field Label"
 msgstr "字段标签"
 
-#: packages/admin/src/components/FieldEditor.tsx:1165
+#: packages/admin/src/components/FieldEditor.tsx:1167
 msgid "Field slugs cannot be changed after creation"
 msgstr "字段的标识符创建后无法更改"
 
@@ -7779,7 +7782,7 @@ msgstr "字段类型在创建后无法更改。"
 msgid "Field updated"
 msgstr "字段已更新"
 
-#: packages/admin/src/components/FieldEditor.tsx:1681
+#: packages/admin/src/components/FieldEditor.tsx:1683
 msgid "field_slug"
 msgstr "field_slug"
 
@@ -7793,7 +7796,7 @@ msgstr "字段"
 msgid "Fields created:"
 msgstr "已创建字段："
 
-#: packages/admin/src/components/FieldEditor.tsx:717
+#: packages/admin/src/components/FieldEditor.tsx:718
 msgid "File"
 msgstr "文件"
 
@@ -7802,7 +7805,7 @@ msgstr "文件"
 msgid "File {0}"
 msgstr "文件 {0}"
 
-#: packages/admin/src/components/FieldEditor.tsx:718
+#: packages/admin/src/components/FieldEditor.tsx:719
 msgid "File from media library"
 msgstr "来自媒体库的文件"
 
@@ -8124,7 +8127,7 @@ msgstr "前往登录"
 msgid "Go to text"
 msgstr "跳转到文本"
 
-#: packages/admin/src/components/BlocksField.tsx:1028
+#: packages/admin/src/components/BlocksField.tsx:1031
 msgid "Go to the next problem"
 msgstr "前往下一个问题"
 
@@ -8327,7 +8330,7 @@ msgstr "点击量"
 msgid "Hold an entry while someone is editing it, and refuse other writers"
 msgstr "当有人正在编辑条目时将其锁定，并拒绝其他写入者。"
 
-#: packages/admin/src/components/ContentEditor.tsx:4580
+#: packages/admin/src/components/ContentEditor.tsx:4581
 msgid "Holds an entry ID. Set a target collection under Content Types to pick entries instead."
 msgstr "存储条目 ID。若要选择条目，请在内容类型下设置目标合集。"
 
@@ -8478,8 +8481,8 @@ msgid "visualEditing.image"
 msgstr "图片"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:45
-#: packages/admin/src/components/FieldEditor.tsx:711
-#: packages/admin/src/components/FieldEditor.tsx:1708
+#: packages/admin/src/components/FieldEditor.tsx:712
+#: packages/admin/src/components/FieldEditor.tsx:1710
 #: packages/admin/src/components/PortableTextEditor.tsx:2539
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:302
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:458
@@ -8506,7 +8509,7 @@ msgstr "图片操作"
 msgid "Image controls"
 msgstr "图片控件"
 
-#: packages/admin/src/components/FieldEditor.tsx:712
+#: packages/admin/src/components/FieldEditor.tsx:713
 msgid "Image from media library"
 msgstr "来自媒体库的图片"
 
@@ -8515,10 +8518,10 @@ msgid "Image link"
 msgstr "图片链接"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:87
-#: packages/admin/src/components/ImageFieldRenderer.tsx:638
-#: packages/admin/src/components/ImageFieldRenderer.tsx:677
-#: packages/admin/src/components/ImageFieldRenderer.tsx:884
-#: packages/admin/src/components/ImageFieldRenderer.tsx:917
+#: packages/admin/src/components/ImageFieldRenderer.tsx:640
+#: packages/admin/src/components/ImageFieldRenderer.tsx:679
+#: packages/admin/src/components/ImageFieldRenderer.tsx:886
+#: packages/admin/src/components/ImageFieldRenderer.tsx:919
 #: packages/admin/src/components/SeoImageField.tsx:146
 msgid "Image not found"
 msgstr "未找到图片"
@@ -8718,7 +8721,7 @@ msgstr "在回收站中"
 msgid "In Windows Settings, open Accounts, then Sign-in options, and set up a PIN. Fingerprint and face recognition are optional."
 msgstr "在 Windows 设置中，打开“账户”，然后打开“登录选项”，并设置 PIN。指纹和人脸识别为可选项。"
 
-#: packages/admin/src/components/BlocksField.tsx:1362
+#: packages/admin/src/components/BlocksField.tsx:1365
 msgid "Inactive version"
 msgstr "非活动版本"
 
@@ -8743,7 +8746,7 @@ msgstr "增加列宽"
 msgid "Index existing content and keep Used in results up to date."
 msgstr "为现有内容建立索引，并使结果中的“使用位置”保持最新。"
 
-#: packages/admin/src/components/FieldEditor.tsx:1215
+#: packages/admin/src/components/FieldEditor.tsx:1217
 #: packages/admin/src/components/RegistryPluginDetail.tsx:594
 msgid "Indexed"
 msgstr "已索引"
@@ -8902,8 +8905,8 @@ msgstr "已安装："
 msgid "Installing..."
 msgstr "正在安装……"
 
-#: packages/admin/src/components/FieldEditor.tsx:675
-#: packages/admin/src/components/FieldEditor.tsx:1703
+#: packages/admin/src/components/FieldEditor.tsx:676
+#: packages/admin/src/components/FieldEditor.tsx:1705
 msgid "Integer"
 msgstr "整数"
 
@@ -8915,7 +8918,7 @@ msgstr "无效用户名"
 msgid "Invalid invite link"
 msgstr "无效的邀请链接"
 
-#: packages/admin/src/components/ContentEditor.tsx:5289
+#: packages/admin/src/components/ContentEditor.tsx:5290
 msgid "Invalid JSON"
 msgstr "无效的 JSON"
 
@@ -9001,7 +9004,7 @@ msgstr "斜体"
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/BlockListField.tsx:401
 #: packages/admin/src/components/PortableTextEditor.tsx:1824
-#: packages/admin/src/components/RepeaterField.tsx:268
+#: packages/admin/src/components/RepeaterField.tsx:269
 msgid "Item {0}"
 msgstr "项目 {0}"
 
@@ -9074,7 +9077,7 @@ msgid "JS"
 msgstr "JS"
 
 #: packages/admin/src/components/editor/codeBlockLanguages.ts:41
-#: packages/admin/src/components/FieldEditor.tsx:729
+#: packages/admin/src/components/FieldEditor.tsx:730
 msgid "JSON"
 msgstr "JSON"
 
@@ -9146,8 +9149,8 @@ msgid "Kotlin"
 msgstr "Kotlin"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:341
-#: packages/admin/src/components/FieldEditor.tsx:1153
-#: packages/admin/src/components/FieldEditor.tsx:1636
+#: packages/admin/src/components/FieldEditor.tsx:1155
+#: packages/admin/src/components/FieldEditor.tsx:1638
 #: packages/admin/src/components/MenuEditor.tsx:550
 #: packages/admin/src/components/MenuEditor.tsx:553
 #: packages/admin/src/components/MenuEditor.tsx:615
@@ -9283,7 +9286,7 @@ msgstr "许可证"
 msgid "Limit"
 msgstr "限制"
 
-#: packages/admin/src/components/BlocksField.tsx:2345
+#: packages/admin/src/components/BlocksField.tsx:2348
 #: packages/admin/src/components/PortableTextEditor.tsx:5525
 msgid "Link"
 msgstr "链接"
@@ -9300,7 +9303,7 @@ msgstr "链接选项"
 msgid "Link this byline to a user or mark it as a guest profile."
 msgstr "将此署名关联到用户，或标记为访客档案。"
 
-#: packages/admin/src/components/FieldEditor.tsx:724
+#: packages/admin/src/components/FieldEditor.tsx:725
 msgid "Link to another content item"
 msgstr "链接到另一个内容项"
 
@@ -9458,7 +9461,7 @@ msgid "Loading approval requests…"
 msgstr "正在加载审批请求……"
 
 #: packages/admin/src/components/BlockTypeList.tsx:51
-#: packages/admin/src/components/FieldEditor.tsx:1445
+#: packages/admin/src/components/FieldEditor.tsx:1447
 msgid "Loading block types…"
 msgstr "正在加载区块类型……"
 
@@ -9533,7 +9536,7 @@ msgstr "正在加载插件……"
 msgid "Loading redirects..."
 msgstr "正在加载重定向……"
 
-#: packages/admin/src/components/ContentEditor.tsx:5014
+#: packages/admin/src/components/ContentEditor.tsx:5015
 msgid "Loading references..."
 msgstr "正在加载引用……"
 
@@ -9676,8 +9679,8 @@ msgstr "徽标和网站图标"
 msgid "Long text"
 msgstr "长文本"
 
-#: packages/admin/src/components/FieldEditor.tsx:663
-#: packages/admin/src/components/FieldEditor.tsx:1701
+#: packages/admin/src/components/FieldEditor.tsx:664
+#: packages/admin/src/components/FieldEditor.tsx:1703
 msgid "Long Text"
 msgstr "长文本"
 
@@ -9804,11 +9807,11 @@ msgstr "市场搜索失败"
 msgid "Matched by email"
 msgstr "通过邮箱匹配"
 
-#: packages/admin/src/components/FieldEditor.tsx:1767
+#: packages/admin/src/components/FieldEditor.tsx:1787
 msgid "Max Items"
 msgstr "最大项目数"
 
-#: packages/admin/src/components/FieldEditor.tsx:1277
+#: packages/admin/src/components/FieldEditor.tsx:1279
 msgid "Max Value"
 msgstr "最大值"
 
@@ -9816,11 +9819,11 @@ msgstr "最大值"
 msgid "Maximum"
 msgstr "最大值"
 
-#: packages/admin/src/components/FieldEditor.tsx:1567
+#: packages/admin/src/components/FieldEditor.tsx:1569
 msgid "Maximum blocks"
 msgstr "区块数量上限"
 
-#: packages/admin/src/components/FieldEditor.tsx:1239
+#: packages/admin/src/components/FieldEditor.tsx:1241
 msgid "Maximum characters"
 msgstr "最多字符数"
 
@@ -10042,19 +10045,19 @@ msgstr "迁移指南"
 msgid "Migration key"
 msgstr "迁移密钥"
 
-#: packages/admin/src/components/FieldEditor.tsx:1757
+#: packages/admin/src/components/FieldEditor.tsx:1777
 msgid "Min Items"
 msgstr "最小项目数"
 
-#: packages/admin/src/components/FieldEditor.tsx:1267
+#: packages/admin/src/components/FieldEditor.tsx:1269
 msgid "Min Value"
 msgstr "最小值"
 
-#: packages/admin/src/components/FieldEditor.tsx:1556
+#: packages/admin/src/components/FieldEditor.tsx:1558
 msgid "Minimum blocks"
 msgstr "区块数量下限"
 
-#: packages/admin/src/components/FieldEditor.tsx:1229
+#: packages/admin/src/components/FieldEditor.tsx:1231
 msgid "Minimum characters"
 msgstr "最少字符数"
 
@@ -10121,7 +10124,7 @@ msgstr "更多信息"
 
 #: packages/admin/src/components/DialogSection.tsx:28
 #: packages/admin/src/components/FieldHelpLabel.tsx:110
-#: packages/admin/src/components/ImageFieldRenderer.tsx:867
+#: packages/admin/src/components/ImageFieldRenderer.tsx:869
 msgid "More information about {label}"
 msgstr "关于 {label} 的更多信息"
 
@@ -10155,8 +10158,8 @@ msgstr "将“{title}”移至回收站？您可以稍后恢复它。"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4981
-#: packages/admin/src/components/FieldEditor.tsx:1527
+#: packages/admin/src/components/ContentEditor.tsx:4982
+#: packages/admin/src/components/FieldEditor.tsx:1529
 msgid "Move {0} down"
 msgstr "将 {0} 下移"
 
@@ -10172,8 +10175,8 @@ msgstr "将 {0} 后移"
 
 #. placeholder {0}: blockType.label
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4970
-#: packages/admin/src/components/FieldEditor.tsx:1508
+#: packages/admin/src/components/ContentEditor.tsx:4971
+#: packages/admin/src/components/FieldEditor.tsx:1510
 msgid "Move {0} up"
 msgstr "将 {0} 上移"
 
@@ -10245,7 +10248,7 @@ msgstr "已将 {filename} 移到位置 {0}。"
 msgid "Moved {moved} to position {position} of {total}"
 msgstr "已将 {moved} 移到第 {position}/{total} 位"
 
-#: packages/admin/src/components/BlocksField.tsx:867
+#: packages/admin/src/components/BlocksField.tsx:870
 #: packages/admin/src/components/useDragAnnouncements.ts:72
 msgid "Moved {name} to position {position} of {total}"
 msgstr "已将 {name} 移到第 {position}/{total} 位"
@@ -10339,15 +10342,15 @@ msgstr "从另一个 EmDash 站点迁移？"
 msgid "Moving to trash..."
 msgstr "正在移至回收站……"
 
-#: packages/admin/src/components/FieldEditor.tsx:699
+#: packages/admin/src/components/FieldEditor.tsx:700
 msgid "Multi Select"
 msgstr "多选"
 
-#: packages/admin/src/components/FieldEditor.tsx:664
+#: packages/admin/src/components/FieldEditor.tsx:665
 msgid "Multi-line plain text"
 msgstr "多行纯文本"
 
-#: packages/admin/src/components/FieldEditor.tsx:700
+#: packages/admin/src/components/FieldEditor.tsx:701
 msgid "Multiple choices from options"
 msgstr "从选项中选择多个"
 
@@ -10372,7 +10375,7 @@ msgstr "我的精彩博客"
 msgid "Name"
 msgstr "名称"
 
-#: packages/admin/src/components/FieldEditor.tsx:1017
+#: packages/admin/src/components/FieldEditor.tsx:1019
 msgid "Name the field and choose what it accepts."
 msgstr "为字段命名并选择其可接受的内容。"
 
@@ -10533,7 +10536,7 @@ msgstr "最新"
 msgid "News"
 msgstr "新闻"
 
-#: packages/admin/src/components/FieldEditor.tsx:1828
+#: packages/admin/src/components/FieldEditor.tsx:1848
 #: packages/admin/src/components/ThemeMarketplaceDetail.tsx:316
 msgid "Next"
 msgstr "下一步"
@@ -10607,7 +10610,7 @@ msgstr "暂无已审核评论。"
 msgid "No block types defined"
 msgstr "未定义区块类型"
 
-#: packages/admin/src/components/BlocksField.tsx:1156
+#: packages/admin/src/components/BlocksField.tsx:1159
 msgid "No blocks yet"
 msgstr "暂无区块"
 
@@ -10781,12 +10784,12 @@ msgstr "未提供邀请令牌"
 
 #: packages/admin/src/components/BlockListField.tsx:885
 #: packages/admin/src/components/PortableTextEditor.tsx:1747
-#: packages/admin/src/components/RepeaterField.tsx:179
+#: packages/admin/src/components/RepeaterField.tsx:180
 #: packages/admin/src/components/settings/BackupSettings.tsx:307
 msgid "No items yet"
 msgstr "暂无项目"
 
-#: packages/admin/src/components/FieldEditor.tsx:1772
+#: packages/admin/src/components/FieldEditor.tsx:1792
 msgid "No limit"
 msgstr "无限制"
 
@@ -10840,8 +10843,8 @@ msgstr "无匹配的标签"
 msgid "No matching timezones"
 msgstr "无匹配的时区"
 
-#: packages/admin/src/components/FieldEditor.tsx:1244
-#: packages/admin/src/components/FieldEditor.tsx:1282
+#: packages/admin/src/components/FieldEditor.tsx:1246
+#: packages/admin/src/components/FieldEditor.tsx:1284
 msgid "No maximum"
 msgstr "无最大值"
 
@@ -10862,8 +10865,8 @@ msgstr "暂无菜单项"
 msgid "No menus yet"
 msgstr "暂无菜单"
 
-#: packages/admin/src/components/FieldEditor.tsx:1234
-#: packages/admin/src/components/FieldEditor.tsx:1272
+#: packages/admin/src/components/FieldEditor.tsx:1236
+#: packages/admin/src/components/FieldEditor.tsx:1274
 msgid "No minimum"
 msgstr "无最小值"
 
@@ -10924,7 +10927,7 @@ msgstr "没有符合这些筛选条件的重定向"
 msgid "No redirects yet"
 msgstr "暂无重定向"
 
-#: packages/admin/src/components/ContentEditor.tsx:4924
+#: packages/admin/src/components/ContentEditor.tsx:4925
 msgid "No references selected."
 msgstr "未选择引用。"
 
@@ -10937,7 +10940,7 @@ msgid "No relations yet."
 msgstr "暂无关联。"
 
 #: packages/admin/src/components/PortableTextEditor.tsx:1073
-#: packages/admin/src/components/RepeaterField.tsx:434
+#: packages/admin/src/components/RepeaterField.tsx:435
 msgid "No results"
 msgstr "无结果"
 
@@ -11085,8 +11088,8 @@ msgstr "您在此所做的任何更改都不会被保存。"
 msgid "Now · {time}"
 msgstr "现在 · {time}"
 
-#: packages/admin/src/components/FieldEditor.tsx:669
-#: packages/admin/src/components/FieldEditor.tsx:1702
+#: packages/admin/src/components/FieldEditor.tsx:670
+#: packages/admin/src/components/FieldEditor.tsx:1704
 msgid "Number"
 msgstr "数字"
 
@@ -11195,7 +11198,7 @@ msgid "Open"
 msgstr "打开"
 
 #. placeholder {0}: referenceRowLabel(row)
-#: packages/admin/src/components/ContentEditor.tsx:4959
+#: packages/admin/src/components/ContentEditor.tsx:4960
 msgid "Open {0} in a new tab"
 msgstr "在新标签页中打开 {0}"
 
@@ -11253,8 +11256,8 @@ msgstr "打开 Windows 设置"
 msgid "Open WordPress Profile"
 msgstr "打开 WordPress 个人资料"
 
-#: packages/admin/src/components/FieldEditor.tsx:1295
-#: packages/admin/src/components/FieldEditor.tsx:1721
+#: packages/admin/src/components/FieldEditor.tsx:1297
+#: packages/admin/src/components/FieldEditor.tsx:1723
 msgid ""
 "Option 1\n"
 "Option 2\n"
@@ -11290,8 +11293,8 @@ msgid "Optional tooltip on hover"
 msgstr "悬停时的可选工具提示"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:432
-#: packages/admin/src/components/FieldEditor.tsx:1292
-#: packages/admin/src/components/FieldEditor.tsx:1714
+#: packages/admin/src/components/FieldEditor.tsx:1294
+#: packages/admin/src/components/FieldEditor.tsx:1716
 msgid "Options (one per line)"
 msgstr "选项（每行一个）"
 
@@ -11329,7 +11332,7 @@ msgstr "排序"
 msgid "Order saved"
 msgstr "顺序已保存"
 
-#: packages/admin/src/components/FieldEditor.tsx:754
+#: packages/admin/src/components/FieldEditor.tsx:755
 msgid "Ordered page-building blocks"
 msgstr "排序的页面构建区块"
 
@@ -11563,7 +11566,7 @@ msgstr "粘贴您的迁移密钥"
 msgid "Path"
 msgstr "路径"
 
-#: packages/admin/src/components/FieldEditor.tsx:1252
+#: packages/admin/src/components/FieldEditor.tsx:1254
 msgid "Pattern (Regex)"
 msgstr "模式（正则表达式）"
 
@@ -11663,7 +11666,7 @@ msgstr "已拾取 {label}。"
 msgid "Picked up {name}, position {position} of {total}"
 msgstr "已拿起 {name}，第 {position}/{total} 位"
 
-#: packages/admin/src/components/FieldEditor.tsx:1885
+#: packages/admin/src/components/FieldEditor.tsx:1905
 msgid "Picking entries this one links to lets editors drag them into an order. The other direction lists whatever points at the entry and cannot be reordered."
 msgstr "选择此条目所链接的条目后，编辑者可拖拽排序。反向列出指向此条目的所有条目，不可排序。"
 
@@ -12098,11 +12101,6 @@ msgstr "立即发布？"
 msgid "Publish, unpublish, schedule, and unschedule content"
 msgstr "发布、取消发布、定时发布和取消定时发布内容"
 
-#. js-lingui-explicit-id
-#: packages/admin/src/locales/server.ts:128
-msgid "visualEditing.published"
-msgstr "已发布"
-
 #: packages/admin/src/components/calendar/CalendarEntry.tsx:43
 #: packages/admin/src/components/calendar/CalendarEntryPanel.tsx:228
 #: packages/admin/src/components/ContentList.tsx:1075
@@ -12114,6 +12112,11 @@ msgstr "已发布"
 #: packages/admin/src/components/revisions/RevisionViewBar.tsx:164
 #: packages/admin/src/router.tsx:1993
 msgid "Published"
+msgstr "已发布"
+
+#. js-lingui-explicit-id
+#: packages/admin/src/locales/server.ts:128
+msgid "visualEditing.published"
 msgstr "已发布"
 
 #. placeholder {0}: isolate(formatDate(latest.publishedAt, i18n.locale))
@@ -12178,11 +12181,11 @@ msgstr "已排队"
 msgid "Quick action on the dashboard"
 msgstr "仪表板上的快捷操作"
 
-#: packages/admin/src/components/FieldEditor.tsx:1345
+#: packages/admin/src/components/FieldEditor.tsx:1347
 msgid "Quick create a relationship"
 msgstr "快速创建关联关系"
 
-#: packages/admin/src/components/FieldEditor.tsx:1417
+#: packages/admin/src/components/FieldEditor.tsx:1419
 msgid "Quick create names the relationship after this field and this collection, takes how many entries it holds from the switch above, and puts no limit on how many entries link back the other way. <0>Create the relationship yourself</0> to set its slug, the name each side goes by, and both limits, then pick it above."
 msgstr "快速创建将根据此字段和此内容集合为关联关系命名，从上方开关获取其容纳条目数，并不对反向链接的条目数设限。<0>自行创建关联关系</0>可设置其标识符、双方的显示名称和两个限制，然后在上方选择它。"
 
@@ -12368,17 +12371,17 @@ msgstr "存在循环的重定向将在导入后处于关闭状态"
 msgid "Redo"
 msgstr "重做"
 
-#: packages/admin/src/components/FieldEditor.tsx:723
-#: packages/admin/src/components/FieldEditor.tsx:1304
+#: packages/admin/src/components/FieldEditor.tsx:724
+#: packages/admin/src/components/FieldEditor.tsx:1306
 msgid "Reference"
 msgstr "引用"
 
-#: packages/admin/src/components/FieldEditor.tsx:1107
-#: packages/admin/src/components/FieldEditor.tsx:1110
-#: packages/admin/src/components/FieldEditor.tsx:1325
-#: packages/admin/src/components/FieldEditor.tsx:1360
-#: packages/admin/src/components/FieldEditor.tsx:1363
-#: packages/admin/src/components/FieldEditor.tsx:1396
+#: packages/admin/src/components/FieldEditor.tsx:1109
+#: packages/admin/src/components/FieldEditor.tsx:1112
+#: packages/admin/src/components/FieldEditor.tsx:1327
+#: packages/admin/src/components/FieldEditor.tsx:1362
+#: packages/admin/src/components/FieldEditor.tsx:1365
+#: packages/admin/src/components/FieldEditor.tsx:1398
 msgid "Referenced collection"
 msgstr "引用的集合"
 
@@ -12440,10 +12443,10 @@ msgstr "插件仓库"
 msgid "Relations"
 msgstr "关联关系"
 
-#: packages/admin/src/components/FieldEditor.tsx:1081
-#: packages/admin/src/components/FieldEditor.tsx:1312
-#: packages/admin/src/components/FieldEditor.tsx:1315
-#: packages/admin/src/components/FieldEditor.tsx:1340
+#: packages/admin/src/components/FieldEditor.tsx:1083
+#: packages/admin/src/components/FieldEditor.tsx:1314
+#: packages/admin/src/components/FieldEditor.tsx:1317
+#: packages/admin/src/components/FieldEditor.tsx:1342
 msgid "Relationship"
 msgstr "关联关系"
 
@@ -12486,15 +12489,15 @@ msgid "visualEditing.removeImage"
 msgstr "移除图片"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:109
-#: packages/admin/src/components/ContentEditor.tsx:5482
-#: packages/admin/src/components/ContentEditor.tsx:5548
+#: packages/admin/src/components/ContentEditor.tsx:5483
+#: packages/admin/src/components/ContentEditor.tsx:5549
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:473
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:359
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:823
 #: packages/admin/src/components/ImageFieldRenderer.tsx:431
 #: packages/admin/src/components/ImageFieldRenderer.tsx:534
-#: packages/admin/src/components/ImageFieldRenderer.tsx:605
-#: packages/admin/src/components/ImageFieldRenderer.tsx:846
+#: packages/admin/src/components/ImageFieldRenderer.tsx:606
+#: packages/admin/src/components/ImageFieldRenderer.tsx:848
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:224
 #: packages/admin/src/components/PortableTextEditor.tsx:5560
 #: packages/admin/src/components/settings/GeneralSettings.tsx:477
@@ -12508,7 +12511,7 @@ msgstr "移除"
 #. placeholder {0}: job.file.name
 #. placeholder {0}: option.term.label
 #. placeholder {0}: passkey.name
-#: packages/admin/src/components/ContentEditor.tsx:4994
+#: packages/admin/src/components/ContentEditor.tsx:4995
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:223
 #: packages/admin/src/components/MediaUploadDialog.tsx:147
 #: packages/admin/src/components/settings/PasskeyItem.tsx:161
@@ -12526,9 +12529,9 @@ msgid "Remove {entry}"
 msgstr "移除 {entry}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:107
-#: packages/admin/src/components/ContentEditor.tsx:5480
-#: packages/admin/src/components/ContentEditor.tsx:5546
-#: packages/admin/src/components/ImageFieldRenderer.tsx:833
+#: packages/admin/src/components/ContentEditor.tsx:5481
+#: packages/admin/src/components/ContentEditor.tsx:5547
+#: packages/admin/src/components/ImageFieldRenderer.tsx:835
 #: packages/admin/src/components/SeoImageField.tsx:206
 #: packages/admin/src/components/SeoImageField.tsx:207
 msgid "Remove {label}"
@@ -12538,7 +12541,7 @@ msgstr "移除 {label}"
 msgid "Remove assignment"
 msgstr "移除分配"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:603
+#: packages/admin/src/components/ImageFieldRenderer.tsx:604
 msgid "Remove dark mode variant"
 msgstr "移除深色模式变体"
 
@@ -12572,7 +12575,7 @@ msgstr "要移除图片吗？"
 
 #. placeholder {0}: index + 1
 #: packages/admin/src/components/PortableTextEditor.tsx:1863
-#: packages/admin/src/components/RepeaterField.tsx:304
+#: packages/admin/src/components/RepeaterField.tsx:305
 msgid "Remove item {0}"
 msgstr "移除项目 {0}"
 
@@ -12595,7 +12598,7 @@ msgstr "移除通行密钥？"
 msgid "Remove schedule"
 msgstr "移除定时发布"
 
-#: packages/admin/src/components/FieldEditor.tsx:1747
+#: packages/admin/src/components/FieldEditor.tsx:1767
 msgid "Remove sub-field"
 msgstr "移除子字段"
 
@@ -12730,7 +12733,7 @@ msgstr "重新排序"
 #. placeholder {0}: blockType?.label ?? block._type
 #. placeholder {0}: byline.displayName
 #. placeholder {0}: collection.label
-#: packages/admin/src/components/BlocksField.tsx:1574
+#: packages/admin/src/components/BlocksField.tsx:1577
 #: packages/admin/src/components/BylineCreditsEditor.tsx:693
 #: packages/admin/src/components/ContentTypeList.tsx:364
 msgid "Reorder {0}"
@@ -12740,11 +12743,11 @@ msgstr "重新排序 {0}"
 msgid "Reorder {label}"
 msgstr "重新排序 {label}"
 
-#: packages/admin/src/components/FieldEditor.tsx:747
+#: packages/admin/src/components/FieldEditor.tsx:748
 msgid "Repeater"
 msgstr "重复器"
 
-#: packages/admin/src/components/FieldEditor.tsx:748
+#: packages/admin/src/components/FieldEditor.tsx:749
 msgid "Repeating group of fields"
 msgstr "重复的字段组"
 
@@ -12755,9 +12758,9 @@ msgstr "替换图片"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:99
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:198
-#: packages/admin/src/components/ContentEditor.tsx:5437
-#: packages/admin/src/components/ContentEditor.tsx:5472
-#: packages/admin/src/components/ContentEditor.tsx:5538
+#: packages/admin/src/components/ContentEditor.tsx:5438
+#: packages/admin/src/components/ContentEditor.tsx:5473
+#: packages/admin/src/components/ContentEditor.tsx:5539
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:449
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:506
 #: packages/admin/src/components/editor/ImageDetailPanel.tsx:299
@@ -12766,10 +12769,10 @@ msgstr "替换图片"
 #: packages/admin/src/components/ImageFieldRenderer.tsx:405
 #: packages/admin/src/components/ImageFieldRenderer.tsx:450
 #: packages/admin/src/components/ImageFieldRenderer.tsx:515
-#: packages/admin/src/components/ImageFieldRenderer.tsx:578
-#: packages/admin/src/components/ImageFieldRenderer.tsx:739
-#: packages/admin/src/components/ImageFieldRenderer.tsx:742
-#: packages/admin/src/components/ImageFieldRenderer.tsx:821
+#: packages/admin/src/components/ImageFieldRenderer.tsx:579
+#: packages/admin/src/components/ImageFieldRenderer.tsx:741
+#: packages/admin/src/components/ImageFieldRenderer.tsx:744
+#: packages/admin/src/components/ImageFieldRenderer.tsx:823
 #: packages/admin/src/components/PortableTextEditor.tsx:4818
 #: packages/admin/src/components/PortableTextEditor.tsx:4900
 #: packages/admin/src/components/SeoImageField.tsx:194
@@ -12779,19 +12782,19 @@ msgstr "替换"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:97
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5436
-#: packages/admin/src/components/ImageFieldRenderer.tsx:733
-#: packages/admin/src/components/ImageFieldRenderer.tsx:796
+#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ImageFieldRenderer.tsx:735
+#: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:191
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Replace {label}"
 msgstr "替换 {label}"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:576
+#: packages/admin/src/components/ImageFieldRenderer.tsx:577
 msgid "Replace dark mode image"
 msgstr "替换深色模式图片"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:730
+#: packages/admin/src/components/ImageFieldRenderer.tsx:732
 msgid "Replace dark mode variant for {label}"
 msgstr "替换 {label} 的深色模式变体"
 
@@ -12817,7 +12820,7 @@ msgstr "要替换原图吗？"
 msgid "Replace original is available with the Original aspect ratio."
 msgstr "使用“原图”宽高比时可替换原图。"
 
-#: packages/admin/src/components/ContentEditor.tsx:5029
+#: packages/admin/src/components/ContentEditor.tsx:5030
 msgid "Replace reference"
 msgstr "替换引用"
 
@@ -12896,8 +12899,8 @@ msgstr "内容发布前必须填写 URL 标识"
 #: packages/admin/src/components/block-field-notes.tsx:159
 #: packages/admin/src/components/BylineFieldEditor.tsx:406
 #: packages/admin/src/components/ContentTypeEditor.tsx:984
-#: packages/admin/src/components/FieldEditor.tsx:1195
-#: packages/admin/src/components/FieldEditor.tsx:1729
+#: packages/admin/src/components/FieldEditor.tsx:1197
+#: packages/admin/src/components/FieldEditor.tsx:1731
 #: packages/admin/src/routes/byline-schema.tsx:235
 msgid "Required"
 msgstr "必填"
@@ -13055,13 +13058,13 @@ msgstr "正在恢复……"
 msgid "Results"
 msgstr "结果"
 
-#: packages/admin/src/components/BlocksField.tsx:1363
-#: packages/admin/src/components/FieldEditor.tsx:1491
+#: packages/admin/src/components/BlocksField.tsx:1366
+#: packages/admin/src/components/FieldEditor.tsx:1493
 msgid "Retired"
 msgstr "已退役"
 
 #: packages/admin/src/components/BylineCreditsEditor.tsx:371
-#: packages/admin/src/components/ContentEditor.tsx:5008
+#: packages/admin/src/components/ContentEditor.tsx:5009
 #: packages/admin/src/components/ContentPickerModal.tsx:282
 #: packages/admin/src/components/MarketplaceBrowse.tsx:143
 #: packages/admin/src/components/media/MediaBrowserItems.tsx:221
@@ -13210,7 +13213,7 @@ msgstr "撤销？"
 msgid "Revoking..."
 msgstr "撤销中……"
 
-#: packages/admin/src/components/FieldEditor.tsx:705
+#: packages/admin/src/components/FieldEditor.tsx:706
 msgid "Rich Text"
 msgstr "富文本"
 
@@ -13218,7 +13221,7 @@ msgstr "富文本"
 msgid "Rich text content"
 msgstr "富文本内容"
 
-#: packages/admin/src/components/FieldEditor.tsx:706
+#: packages/admin/src/components/FieldEditor.tsx:707
 #: packages/admin/src/components/PortableTextEditor.tsx:2819
 msgid "Rich text editor"
 msgstr "富文本编辑器"
@@ -13427,7 +13430,7 @@ msgstr "已保存“{0}”。"
 msgid "Saved immediately; term changes do not wait for Publish changes."
 msgstr "立即保存；分类项更改不等待发布更改。"
 
-#: packages/admin/src/components/FieldEditor.tsx:1408
+#: packages/admin/src/components/FieldEditor.tsx:1410
 msgid "Saving a collection here turns this field into an entry picker. Its stored entry IDs move to the relationship, and the field can no longer be searched or filtered on."
 msgstr "在此保存集合会将此字段变为条目选择器。其存储的条目 ID 将移至关联关系中，此字段将无法再被搜索或筛选。"
 
@@ -13438,7 +13441,7 @@ msgstr "保存会创建一份不会出现在站点上的草稿。首次保存后
 #: packages/admin/src/components/BylineFormDialog.tsx:558
 #: packages/admin/src/components/ContentEditor.tsx:3532
 #: packages/admin/src/components/ContentEditor.tsx:3537
-#: packages/admin/src/components/FieldEditor.tsx:1832
+#: packages/admin/src/components/FieldEditor.tsx:1852
 #: packages/admin/src/components/MediaDetailPanel.tsx:1870
 #: packages/admin/src/components/MediaFolderDialog.tsx:207
 #: packages/admin/src/components/MenuEditor.tsx:571
@@ -13786,7 +13789,7 @@ msgid "Search..."
 msgstr "搜索……"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:986
-#: packages/admin/src/components/FieldEditor.tsx:1208
+#: packages/admin/src/components/FieldEditor.tsx:1210
 msgid "Searchable"
 msgstr "可搜索"
 
@@ -13900,18 +13903,18 @@ msgid "Select"
 msgstr "选择"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:59
-#: packages/admin/src/components/FieldEditor.tsx:693
-#: packages/admin/src/components/FieldEditor.tsx:1706
+#: packages/admin/src/components/FieldEditor.tsx:694
+#: packages/admin/src/components/FieldEditor.tsx:1708
 msgctxt "field type"
 msgid "Select"
 msgstr "单选"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:197
-#: packages/admin/src/components/ContentEditor.tsx:5436
-#: packages/admin/src/components/ContentEditor.tsx:5497
-#: packages/admin/src/components/ContentEditor.tsx:5558
-#: packages/admin/src/components/ImageFieldRenderer.tsx:734
-#: packages/admin/src/components/ImageFieldRenderer.tsx:796
+#: packages/admin/src/components/ContentEditor.tsx:5437
+#: packages/admin/src/components/ContentEditor.tsx:5498
+#: packages/admin/src/components/ContentEditor.tsx:5559
+#: packages/admin/src/components/ImageFieldRenderer.tsx:736
+#: packages/admin/src/components/ImageFieldRenderer.tsx:798
 #: packages/admin/src/components/SeoImageField.tsx:252
 msgid "Select {label}"
 msgstr "选择 {label}"
@@ -13920,7 +13923,7 @@ msgstr "选择 {label}"
 msgid "Select {title}"
 msgstr "选择 {title}"
 
-#: packages/admin/src/components/FieldEditor.tsx:1401
+#: packages/admin/src/components/FieldEditor.tsx:1403
 msgid "Select a collection"
 msgstr "选择集合"
 
@@ -13941,7 +13944,7 @@ msgstr "选择位置"
 msgid "Select a menu..."
 msgstr "选择菜单……"
 
-#: packages/admin/src/components/FieldEditor.tsx:1094
+#: packages/admin/src/components/FieldEditor.tsx:1096
 msgid "Select a relationship"
 msgstr "选择关联关系"
 
@@ -13958,7 +13961,7 @@ msgstr "选择本页全部"
 msgid "Select and configure the provider that delivers all outgoing email."
 msgstr "选择并配置用于投递所有外发邮件的提供商。"
 
-#: packages/admin/src/components/ContentEditor.tsx:5032
+#: packages/admin/src/components/ContentEditor.tsx:5033
 msgid "Select at least one entry."
 msgstr "请至少选择一个条目。"
 
@@ -13975,7 +13978,7 @@ msgstr "选择 {0} 的评论"
 msgid "Select content"
 msgstr "选择内容"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:731
+#: packages/admin/src/components/ImageFieldRenderer.tsx:733
 msgid "Select dark mode variant for {label}"
 msgstr "选择 {label} 的深色模式变体"
 
@@ -13991,8 +13994,8 @@ msgstr "选择网站图标"
 msgid "Select Favicon"
 msgstr "选择网站图标"
 
-#: packages/admin/src/components/ContentEditor.tsx:5499
-#: packages/admin/src/components/ContentEditor.tsx:5564
+#: packages/admin/src/components/ContentEditor.tsx:5500
+#: packages/admin/src/components/ContentEditor.tsx:5565
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 msgid "Select file"
 msgstr "选择文件"
@@ -14001,9 +14004,9 @@ msgstr "选择文件"
 msgid "Select gallery images"
 msgstr "选择图库图片"
 
-#: packages/admin/src/components/ImageFieldRenderer.tsx:655
-#: packages/admin/src/components/ImageFieldRenderer.tsx:821
-#: packages/admin/src/components/ImageFieldRenderer.tsx:964
+#: packages/admin/src/components/ImageFieldRenderer.tsx:657
+#: packages/admin/src/components/ImageFieldRenderer.tsx:823
+#: packages/admin/src/components/ImageFieldRenderer.tsx:966
 #: packages/admin/src/components/MediaPickerModal.tsx:241
 #: packages/admin/src/components/PortableTextEditor.tsx:3648
 msgid "Select image"
@@ -14062,7 +14065,7 @@ msgstr "选择要导入的内容类型。"
 
 #: packages/admin/src/components/BlockKitFieldWidget.tsx:111
 #: packages/admin/src/components/PortableTextEditor.tsx:1981
-#: packages/admin/src/components/RepeaterField.tsx:432
+#: packages/admin/src/components/RepeaterField.tsx:433
 msgid "Select..."
 msgstr "选择……"
 
@@ -14306,8 +14309,8 @@ msgstr "分享图片需要 URL"
 msgid "Short text"
 msgstr "短文本"
 
-#: packages/admin/src/components/FieldEditor.tsx:657
-#: packages/admin/src/components/FieldEditor.tsx:1700
+#: packages/admin/src/components/FieldEditor.tsx:658
+#: packages/admin/src/components/FieldEditor.tsx:1702
 msgid "Short Text"
 msgstr "短文本"
 
@@ -14470,11 +14473,11 @@ msgstr "注册完成失败"
 msgid "Signup request failed"
 msgstr "注册请求失败"
 
-#: packages/admin/src/components/FieldEditor.tsx:694
+#: packages/admin/src/components/FieldEditor.tsx:695
 msgid "Single choice from options"
 msgstr "从选项中选择一个"
 
-#: packages/admin/src/components/FieldEditor.tsx:658
+#: packages/admin/src/components/FieldEditor.tsx:659
 msgid "Single line text input"
 msgstr "单行文本输入"
 
@@ -14603,13 +14606,13 @@ msgstr "已跳过"
 #: packages/admin/src/components/ContentTypeEditor.tsx:133
 #: packages/admin/src/components/ContentTypeEditor.tsx:507
 #: packages/admin/src/components/ContentTypeList.tsx:244
-#: packages/admin/src/components/FieldEditor.tsx:735
-#: packages/admin/src/components/FieldEditor.tsx:1166
-#: packages/admin/src/components/FieldEditor.tsx:1169
-#: packages/admin/src/components/FieldEditor.tsx:1172
-#: packages/admin/src/components/FieldEditor.tsx:1662
-#: packages/admin/src/components/FieldEditor.tsx:1665
-#: packages/admin/src/components/FieldEditor.tsx:1668
+#: packages/admin/src/components/FieldEditor.tsx:736
+#: packages/admin/src/components/FieldEditor.tsx:1168
+#: packages/admin/src/components/FieldEditor.tsx:1171
+#: packages/admin/src/components/FieldEditor.tsx:1174
+#: packages/admin/src/components/FieldEditor.tsx:1664
+#: packages/admin/src/components/FieldEditor.tsx:1667
+#: packages/admin/src/components/FieldEditor.tsx:1670
 #: packages/admin/src/components/RelationForm.tsx:435
 #: packages/admin/src/components/RelationForm.tsx:440
 #: packages/admin/src/components/RelationForm.tsx:444
@@ -14955,11 +14958,11 @@ msgstr "样式"
 msgid "Style changed:"
 msgstr "样式已更改："
 
-#: packages/admin/src/components/FieldEditor.tsx:1660
+#: packages/admin/src/components/FieldEditor.tsx:1662
 msgid "Sub-field slugs cannot be changed after creation."
 msgstr "子字段的标识符创建后不可更改。"
 
-#: packages/admin/src/components/FieldEditor.tsx:1584
+#: packages/admin/src/components/FieldEditor.tsx:1586
 msgid "Sub-Fields"
 msgstr "子字段"
 
@@ -15186,7 +15189,7 @@ msgstr "测试邮件已发送至 {to}"
 msgid "test@example.com"
 msgstr "test@example.com"
 
-#: packages/admin/src/components/BlocksField.tsx:2344
+#: packages/admin/src/components/BlocksField.tsx:2347
 #: packages/admin/src/components/PortableTextEditor.tsx:2493
 msgid "Text"
 msgstr "文本"
@@ -15424,7 +15427,7 @@ msgstr "菜单现已命名为“{0}”。"
 msgid "The name of your site, used in the header and metadata"
 msgstr "您站点的名称，用于页眉和元数据"
 
-#: packages/admin/src/components/FieldEditor.tsx:1442
+#: packages/admin/src/components/FieldEditor.tsx:1444
 msgid "The order controls how block types appear in the picker."
 msgstr "排序控制区块类型在选择器中的显示顺序。"
 
@@ -15558,12 +15561,12 @@ msgstr "引用的图片已不可用。请选择新图片或移除该引用。"
 msgid "The referenced logo is no longer available. Pick a new one or remove the reference."
 msgstr "引用的徽标已不可用。请选择新标志或移除该引用。"
 
-#: packages/admin/src/components/FieldEditor.tsx:1310
+#: packages/admin/src/components/FieldEditor.tsx:1312
 msgid "The relationship and the referenced collection cannot be changed after creation. How many entries this field accepts is set on the relationship."
 msgstr "关联关系和引用的集合在创建后无法更改。此字段接受的条目数量在关联关系上设置。"
 
-#: packages/admin/src/components/FieldEditor.tsx:1105
-#: packages/admin/src/components/FieldEditor.tsx:1358
+#: packages/admin/src/components/FieldEditor.tsx:1107
+#: packages/admin/src/components/FieldEditor.tsx:1360
 msgid "The relationship decides the referenced collection and how many entries this field accepts."
 msgstr "关联关系决定引用的集合以及此字段接受的条目数量。"
 
@@ -15725,7 +15728,7 @@ msgstr "此区块暂时无法添加批注"
 msgid "visualEditing.selectionUnkeyed"
 msgstr "此区块暂时无法添加批注。请先保存条目，然后重试。"
 
-#: packages/admin/src/components/BlocksField.tsx:1784
+#: packages/admin/src/components/BlocksField.tsx:1787
 msgid "This block cannot be edited because its stored definition is unavailable."
 msgstr "此区块无法编辑，因为其存储的定义不可用。"
 
@@ -15734,7 +15737,7 @@ msgstr "此区块无法编辑，因为其存储的定义不可用。"
 msgid "This block embeds a page from {0}."
 msgstr "此区块嵌入了来自 {0} 的页面。"
 
-#: packages/admin/src/components/BlocksField.tsx:2176
+#: packages/admin/src/components/BlocksField.tsx:2179
 msgid "This block has no fields."
 msgstr "此区块没有字段。"
 
@@ -15742,11 +15745,11 @@ msgstr "此区块没有字段。"
 msgid "This block runs JavaScript."
 msgstr "此区块运行 JavaScript。"
 
-#: packages/admin/src/components/BlocksField.tsx:971
+#: packages/admin/src/components/BlocksField.tsx:974
 msgid "This block type can no longer be added to this field, so the block can't be restored after you delete it."
 msgstr "此区块类型已无法再添加到该字段，因此删除后无法恢复此区块。"
 
-#: packages/admin/src/components/BlocksField.tsx:964
+#: packages/admin/src/components/BlocksField.tsx:967
 msgid "This block uses an older version of its type, so it can't be restored after you delete it."
 msgstr "此区块使用的是其类型的旧版本，因此删除后无法恢复。"
 
@@ -15754,7 +15757,7 @@ msgstr "此区块使用的是其类型的旧版本，因此删除后无法恢复
 msgid "This block was deleted, so your changes can't be saved."
 msgstr "此区块已被删除，因此您的更改无法保存。"
 
-#: packages/admin/src/components/BlocksField.tsx:966
+#: packages/admin/src/components/BlocksField.tsx:969
 msgid "This block's stored definition is unavailable, so it can't be restored after you delete it."
 msgstr "此区块保存的定义已不可用，因此删除后无法恢复。"
 
@@ -15888,30 +15891,30 @@ msgstr "此字段不接受 {mimeType} 文件。"
 msgid "This field expects a list. The stored value stays unchanged until you replace it with an empty list, which deletes it. Copy anything you need from it first."
 msgstr "此字段需要一个列表。存储的值将保持不变，直到您将其替换为空列表（这将删除它）。请先复制您需要的任何内容。"
 
-#: packages/admin/src/components/ContentEditor.tsx:5570
-#: packages/admin/src/components/ImageFieldRenderer.tsx:977
+#: packages/admin/src/components/ContentEditor.tsx:5571
+#: packages/admin/src/components/ImageFieldRenderer.tsx:979
 msgid "This field is required"
 msgstr "此字段为必填项"
 
-#: packages/admin/src/components/FieldEditor.tsx:1855
+#: packages/admin/src/components/FieldEditor.tsx:1875
 msgid "This field lists entries that link to this one."
 msgstr "此字段列出链接到此条目的条目。"
 
-#: packages/admin/src/components/FieldEditor.tsx:1120
-#: packages/admin/src/components/FieldEditor.tsx:1373
+#: packages/admin/src/components/FieldEditor.tsx:1122
+#: packages/admin/src/components/FieldEditor.tsx:1375
 msgid "This field picks"
 msgstr "此字段选择"
 
-#: packages/admin/src/components/FieldEditor.tsx:1854
+#: packages/admin/src/components/FieldEditor.tsx:1874
 msgid "This field picks entries this one links to."
 msgstr "此字段选择此条目链接到的条目。"
 
 #. placeholder {0}: relation.childLabel
-#: packages/admin/src/components/FieldEditor.tsx:1866
+#: packages/admin/src/components/FieldEditor.tsx:1886
 msgid "This field will show the <0>{0}</0> this {linkingSide} links to"
 msgstr "此字段将显示此 {linkingSide} 链接到的 <0>{0}</0>"
 
-#: packages/admin/src/components/FieldEditor.tsx:1871
+#: packages/admin/src/components/FieldEditor.tsx:1891
 msgid "This field will show the <0>{linkingSide}</0> linking to this {linkedSide}"
 msgstr "此字段将显示链接到此 {linkedSide} 的 <0>{linkingSide}</0>"
 
@@ -16140,7 +16143,7 @@ msgid "This site was set up with starter content. It has no entries of its own, 
 msgstr "此站点使用初始内容搭建。它没有自己的条目，导入将在添加包的内容之前删除它。"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:161
-#: packages/admin/src/components/FieldEditor.tsx:522
+#: packages/admin/src/components/FieldEditor.tsx:523
 msgid "This slug is reserved. Enter a different one."
 msgstr "此标识符为保留标识符，请换一个。"
 
@@ -16394,7 +16397,7 @@ msgstr "回收站为空。"
 msgid "Trash pagination"
 msgstr "回收站分页"
 
-#: packages/admin/src/components/FieldEditor.tsx:682
+#: packages/admin/src/components/FieldEditor.tsx:683
 msgid "True/false toggle"
 msgstr "真/假切换"
 
@@ -16527,7 +16530,7 @@ msgstr "两条记录在必须唯一的位置具有相同的值"
 #: packages/admin/src/components/BylineFieldEditor.tsx:385
 #: packages/admin/src/components/BylineFieldEditor.tsx:388
 #: packages/admin/src/components/BylineFieldEditor.tsx:391
-#: packages/admin/src/components/FieldEditor.tsx:1692
+#: packages/admin/src/components/FieldEditor.tsx:1694
 #: packages/admin/src/components/MediaLibrary.tsx:1190
 #: packages/admin/src/routes/byline-schema.tsx:229
 #: packages/admin/src/routes/bylines.tsx:359
@@ -16607,7 +16610,7 @@ msgid "Uninstalling..."
 msgstr "卸载中……"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:985
-#: packages/admin/src/components/FieldEditor.tsx:1200
+#: packages/admin/src/components/FieldEditor.tsx:1202
 msgid "Unique"
 msgstr "唯一"
 
@@ -16717,7 +16720,7 @@ msgstr "未保存的内容可能离开您的站点"
 msgid "Unscheduled"
 msgstr "已取消安排"
 
-#: packages/admin/src/components/BlocksField.tsx:1364
+#: packages/admin/src/components/BlocksField.tsx:1367
 #: packages/admin/src/components/ContentTypeEditor.tsx:983
 msgid "Unsupported"
 msgstr "不支持"
@@ -16738,7 +16741,7 @@ msgstr "直到 {0}"
 msgid "Untitled"
 msgstr "无标题"
 
-#: packages/admin/src/components/ContentEditor.tsx:5396
+#: packages/admin/src/components/ContentEditor.tsx:5397
 #: packages/admin/src/components/revisions/RevisionFieldValue.tsx:389
 msgid "Untitled file"
 msgstr "无标题文件"
@@ -16770,7 +16773,7 @@ msgctxt "A published entry's scheduled changes"
 msgid "Update"
 msgstr "更新"
 
-#: packages/admin/src/components/FieldEditor.tsx:1832
+#: packages/admin/src/components/FieldEditor.tsx:1852
 msgid "Update Field"
 msgstr "更新字段"
 
@@ -16972,8 +16975,8 @@ msgid "Uploading video…"
 msgstr "正在上传视频……"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:57
-#: packages/admin/src/components/FieldEditor.tsx:741
-#: packages/admin/src/components/FieldEditor.tsx:1707
+#: packages/admin/src/components/FieldEditor.tsx:742
+#: packages/admin/src/components/FieldEditor.tsx:1709
 #: packages/admin/src/components/MenuEditor.tsx:626
 #: packages/admin/src/components/MenuEditor.tsx:848
 #: packages/admin/src/components/PortableTextEditor.tsx:1444
@@ -16995,7 +16998,7 @@ msgid "URL template (e.g. /blog/:slug)"
 msgstr "URL 模板（例如 /blog/:slug）"
 
 #: packages/admin/src/components/ContentTypeEditor.tsx:135
-#: packages/admin/src/components/FieldEditor.tsx:736
+#: packages/admin/src/components/FieldEditor.tsx:737
 msgid "URL-friendly identifier"
 msgstr "URL 友好的标识符"
 
@@ -17059,7 +17062,7 @@ msgid "Use 587 (STARTTLS) or 465 (implicit TLS)."
 msgstr "请使用 587（STARTTLS）或 465（隐式 TLS）。"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:133
-#: packages/admin/src/components/FieldEditor.tsx:352
+#: packages/admin/src/components/FieldEditor.tsx:353
 #: packages/admin/src/components/RelationForm.tsx:178
 #: packages/admin/src/components/TaxonomyManager.tsx:131
 msgid "Use 63 characters or fewer."
@@ -17093,7 +17096,7 @@ msgid "Use lowercase letters, numbers, and hyphens."
 msgstr "请使用小写字母、数字和连字符。"
 
 #: packages/admin/src/components/BylineFieldEditor.tsx:131
-#: packages/admin/src/components/FieldEditor.tsx:350
+#: packages/admin/src/components/FieldEditor.tsx:351
 #: packages/admin/src/components/RelationForm.tsx:176
 #: packages/admin/src/components/TaxonomyManager.tsx:129
 msgid "Use lowercase letters, numbers, and underscores, starting with a letter."
@@ -17198,7 +17201,7 @@ msgid "Users with email addresses from these domains can sign up without an invi
 msgstr "来自这些域名的邮箱地址的用户可以无需邀请即可注册。他们将自动被分配指定的角色。"
 
 #. placeholder {0}: version.version
-#: packages/admin/src/components/FieldEditor.tsx:1539
+#: packages/admin/src/components/FieldEditor.tsx:1541
 msgid "v{0}"
 msgstr "v{0}"
 
@@ -17211,8 +17214,8 @@ msgstr "v{0} 可用"
 msgid "Validating the package"
 msgstr "正在验证包"
 
-#: packages/admin/src/components/FieldEditor.tsx:1226
-#: packages/admin/src/components/FieldEditor.tsx:1264
+#: packages/admin/src/components/FieldEditor.tsx:1228
+#: packages/admin/src/components/FieldEditor.tsx:1266
 msgid "Validation"
 msgstr "验证"
 
@@ -17256,7 +17259,7 @@ msgstr "版本"
 #. placeholder {0}: block._version
 #. placeholder {0}: release.version
 #. placeholder {0}: version.version
-#: packages/admin/src/components/BlocksField.tsx:1765
+#: packages/admin/src/components/BlocksField.tsx:1768
 #: packages/admin/src/components/BlockTypeList.tsx:89
 #: packages/admin/src/components/RegistryPluginDetail.tsx:563
 msgid "Version {0}"
@@ -17427,7 +17430,7 @@ msgstr "我们将向您发送一个无需密码即可登录的链接。"
 msgid "We've sent a verification link to <0>{email}</0>"
 msgstr "我们已将验证链接发送到 <0>{email}</0>"
 
-#: packages/admin/src/components/FieldEditor.tsx:742
+#: packages/admin/src/components/FieldEditor.tsx:743
 msgid "Web address"
 msgstr "网址"
 
@@ -17482,7 +17485,7 @@ msgstr "什么是通行密钥？"
 msgid "What it leaves out"
 msgstr "它省略的内容"
 
-#: packages/admin/src/components/FieldEditor.tsx:1886
+#: packages/admin/src/components/FieldEditor.tsx:1906
 msgid "What the direction changes"
 msgstr "方向更改的内容"
 
@@ -17535,7 +17538,7 @@ msgstr "哪些内容类型可以使用此分类"
 msgid "Whole entry"
 msgstr "整个条目"
 
-#: packages/admin/src/components/FieldEditor.tsx:676
+#: packages/admin/src/components/FieldEditor.tsx:677
 msgid "Whole number"
 msgstr "整数"
 
