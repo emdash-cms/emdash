@@ -225,8 +225,7 @@ async function findForMutation(
 			apiError: { code: "NOT_FOUND" },
 		});
 	}
-	const parsed = decodeRevisionPrecondition(rev);
-	if (rev !== undefined && !validateRev(rev, existing).valid) {
+	if (rev !== undefined && rev !== encodeRev(existing)) {
 		throw new ContentMutationConflictError("Revision precondition did not match");
 	}
 	// Pin the repository write to the row read here even when the caller omitted
@@ -234,7 +233,7 @@ async function findForMutation(
 	// mix staged references and fields from different drafts on non-transactional DBs.
 	return {
 		existing,
-		expectedRevision: parsed ?? {
+		expectedRevision: {
 			version: existing.version,
 			updatedAt: existing.updatedAt,
 		},

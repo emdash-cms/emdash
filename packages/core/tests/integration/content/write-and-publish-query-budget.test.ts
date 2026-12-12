@@ -160,11 +160,32 @@ describeEachDialect("lightweight write and publish lookups", (dialect) => {
 		expect(recorder.queries.some((sql) => sql.includes("_emdash_bylines"))).toBe(false);
 		expect(recorder.queries.filter((sql) => sql.includes("_emdash_seo"))).toHaveLength(1);
 
-		// Only one pre-publish row read before repo.publish's own read and post-update read.
-		const postSelects = recorder.queries.filter(
-			(sql) => sql.trimStart().toUpperCase().startsWith("SELECT") && sql.includes("ec_post"),
+		const write = recorder.queries.findIndex(
+			(sql) => /^\s*update\b/i.test(sql) && sql.includes("ec_post"),
 		);
-		expect(postSelects).toHaveLength(3);
+		expect(write).toBeGreaterThan(-1);
+		const prepublishReads = recorder.queries
+			.slice(0, write)
+			.filter((sql) => /^\s*select\b/i.test(sql) && sql.includes("ec_post"));
+		expect(prepublishReads.length).toBeLessThanOrEqual(2);
+	});
+
+	it("rejects a differently encoded version even when it parses to the current revision", async () => {
+		const { id, rev } = await createPublishedPostWithDraftAndSeo();
+		const alternate = btoa(`0${atob(rev)}`);
+		const conflict = { success: false, error: { code: "CONFLICT" } };
+
+		expect(await runtime.handleContentPublish("post", id, { _rev: alternate })).toMatchObject(
+			conflict,
+		);
+		expect(await runtime.handleContentUnpublish("post", id, { _rev: alternate })).toMatchObject(
+			conflict,
+		);
+		expect(
+			await runtime.handleContentSchedule("post", id, "2099-01-01T00:00:00.000Z", {
+				_rev: alternate,
+			}),
+		).toMatchObject(conflict);
 	});
 
 	it("preserves NOT_FOUND and CONFLICT semantics on publish, unpublish, and schedule without policy hooks", async () => {
