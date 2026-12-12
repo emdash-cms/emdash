@@ -3240,6 +3240,8 @@ export function ContentEditor({
 													const fieldKey = `${name}:${item?.id ?? "new"}:${fieldsGeneration}:${fieldGenerations[name] ?? 0}`;
 													const isDocumentBody =
 														field.kind === "portableText" && name === "content";
+													const hostsRichText =
+														field.kind === "portableText" || field.kind === "blocks";
 													const fieldProps: Omit<FieldRendererProps, "value"> = {
 														name,
 														field,
@@ -3257,10 +3259,10 @@ export function ContentEditor({
 														onArrowUpAtStart:
 															isDocumentBody && hasDocumentTitle ? focusDocumentTitle : undefined,
 														pluginBlocks,
-														onBlockSidebarOpen:
-															field.kind === "portableText" ? handleBlockSidebarOpen : undefined,
-														onBlockSidebarClose:
-															field.kind === "portableText" ? handleBlockSidebarClose : undefined,
+														onBlockSidebarOpen: hostsRichText ? handleBlockSidebarOpen : undefined,
+														onBlockSidebarClose: hostsRichText
+															? handleBlockSidebarClose
+															: undefined,
 														manifest,
 														readOnly,
 														timezone,
@@ -4251,6 +4253,7 @@ function FieldRenderer({
 			);
 
 		case "portableText": {
+			const imageDarkVariant = !Array.isArray(field.options) && field.options?.darkVariant === true;
 			if (chrome) {
 				return (
 					<div
@@ -4271,6 +4274,7 @@ function FieldRenderer({
 							onBlockSidebarOpen={onBlockSidebarOpen}
 							onBlockSidebarClose={onBlockSidebarClose}
 							editable={!readOnly}
+							imageDarkVariant={imageDarkVariant}
 						/>
 					</div>
 				);
@@ -4303,6 +4307,7 @@ function FieldRenderer({
 						onBlockSidebarClose={onBlockSidebarClose}
 						editable={!readOnly}
 						collaboration={collaboration}
+						imageDarkVariant={imageDarkVariant}
 					/>
 				</div>
 			);
