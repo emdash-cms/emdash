@@ -779,7 +779,7 @@ msgstr "{label} · バージョン{versionNumber}"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:155
 msgid "{label} (dark mode)"
-msgstr ""
+msgstr "{label}（ダークモード）"
 
 #: packages/admin/src/components/BlockListField.tsx:1128
 #: packages/admin/src/components/BlockListField.tsx:1171
@@ -12788,7 +12788,7 @@ msgstr "置き換え"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:270
 msgid "Replace {darkLabel}"
-msgstr ""
+msgstr "{darkLabel}を置き換え"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:105
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:273
@@ -13921,7 +13921,7 @@ msgstr "セレクト"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:271
 msgid "Select {darkLabel}"
-msgstr ""
+msgstr "{darkLabel}を選択"
 
 #: packages/admin/src/components/BlockKitMediaPickerField.tsx:274
 #: packages/admin/src/components/ContentEditor.tsx:5437
