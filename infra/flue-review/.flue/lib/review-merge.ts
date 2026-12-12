@@ -8,6 +8,9 @@ import * as v from "valibot";
 
 import { reviewResultSchema, type ReviewResult } from "./review-schema.js";
 
+/** How the merge and its fallback name the security reviewer, never by its model. */
+export const SECURITY_REVIEWER = "the security reviewer";
+
 export interface ReviewerResult {
 	readonly reviewer: string;
 	readonly result: ReviewResult;
@@ -75,7 +78,7 @@ export function buildMergePrompt(
 				: "Collapse only true duplicates on overlapping lines of the same side and file; keep findings on separate lines apart even when they describe the same defect. For a duplicate, keep the clearer body and the more specific anchor. Never give a finding a lower severity than a reviewer gave it."),
 		"3. Never resolve a disagreement by dropping a finding. If reviewers disagree about a point, keep the finding and say in its body which reviewer disagreed and why.",
 		"4. Keep each finding's path, line, startLine and side exactly as one of the reviewers gave them.",
-		"5. Write one summary. Open with the judgment of the approach, then the headline conclusions. Attribute a point to a reviewer only where the reviewers disagree.",
+		"5. Write one summary. Open with the judgment of the approach, then the headline conclusions. Attribute a point to a reviewer only where the reviewers disagree. Refer to each reviewer by the name in its heading below.",
 		"6. Choose a verdict, but it is advisory: approve only if every reviewer approved and no finding is needs_fixing.",
 		...reReview,
 		...followUp,
