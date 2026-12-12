@@ -252,7 +252,15 @@ Taking over or releasing the lock of a remote D1 database uses `emdash migrate`,
 
 To free the lock without applying migrations, run `pnpm emdash migrate --release-lock 1788264000000` with the same confirmation. On a site in `auto` mode, a request can take the free lock and start the pending migrations before a later `emdash migrate` does, so use `--take-over-lock` there.
 
-`emdash migrate` reaches remote D1 databases only. When the lock is held in the local D1 database of a development server, stop the server and clear the lock with Wrangler, replacing `DB` with the binding name and the number with the lock id from the error.
+`emdash migrate` reaches remote D1 databases only. When the lock is held in the local D1 database of a development server, stop the server and clear the lock locally, replacing the database identifier and the lock id from the error.
+
+On `@astrojs/cloudflare` 15 (`.cloudflare/state`), run `cf d1 raw --local` with the database's configured `id` from `cloudflare.config.ts`, or `<binding-name>-<worker-name>` (for example `DB-my-emdash-site`) when no `id` is set:
+
+```bash
+pnpm exec cf d1 raw DB-my-emdash-site --local --sql "UPDATE _emdash_migrations_lock SET is_locked = 0 WHERE is_locked = 1788264000000"
+```
+
+On `@astrojs/cloudflare` 14 (`.wrangler/state`), use Wrangler and replace `DB` with the binding name:
 
 ```bash
 pnpm wrangler d1 execute DB --local --command "UPDATE _emdash_migrations_lock SET is_locked = 0 WHERE is_locked = 1788264000000"

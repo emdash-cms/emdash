@@ -28,6 +28,7 @@ import {
 	wantsHelp,
 } from "./flags.js";
 import {
+	formatWorkerLoaderMessage,
 	isDirNonEmpty,
 	replacePackageManagerCommands,
 	runCommand,
@@ -445,26 +446,13 @@ async function main() {
 		}
 
 		const hasCfConfig = existsSync(resolve(projectDir, "cloudflare.config.ts"));
-		const updatedCfConfig = loaderResult.updatedFiles.includes("cloudflare.config.ts");
-
-		if (hasCfConfig && !updatedCfConfig) {
-			if (enableSandboxedPlugins) {
-				p.log.warn(
-					`Could not find ${pc.cyan("LOADER: bindings.workerLoader()")} in ${pc.cyan("cloudflare.config.ts")}. Add it manually under ${pc.cyan("worker.env")} to enable sandboxed plugins.`,
-				);
-			}
-		} else if (loaderResult.status === "enabled") {
-			const loaderBinding = updatedCfConfig ? "LOADER" : "worker_loaders";
-			const loaderFile = updatedCfConfig ? "cloudflare.config.ts" : "wrangler.jsonc";
-			p.log.info(
-				`Enabled sandboxed plugins (${pc.cyan(loaderBinding)} in ${pc.cyan(loaderFile)}; requires a Workers paid plan).`,
-			);
-		} else if (loaderResult.status === "disabled") {
-			const loaderBinding = updatedCfConfig ? "LOADER" : "worker_loaders";
-			const loaderFile = updatedCfConfig ? "cloudflare.config.ts" : "wrangler.jsonc";
-			p.log.info(
-				`Sandboxed plugins are disabled. Uncomment ${pc.cyan(loaderBinding)} in ${pc.cyan(loaderFile)} to enable them later on a Workers paid plan.`,
-			);
+		const loaderMessage = formatWorkerLoaderMessage(
+			loaderResult,
+			enableSandboxedPlugins,
+			hasCfConfig,
+		);
+		if (loaderMessage) {
+			p.log[loaderMessage.level](loaderMessage.text);
 		}
 
 		if (shouldInstall) {

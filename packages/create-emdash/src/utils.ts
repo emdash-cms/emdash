@@ -3,6 +3,8 @@ import { randomBytes } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+import pc from "picocolors";
+
 import type { PackageManager } from "./flags.js";
 
 export const PROJECT_NAME_PATTERN = /^[a-z0-9-]+$/;
@@ -114,7 +116,8 @@ const CF_CONFIG_LOADER_LINE = "LOADER: bindings.workerLoader(),";
 const WORKER_LOADER_COMMENT =
 	"Sandboxed plugins require Worker Loader, available on Workers paid plans.";
 const WORKER_LOADER_DECL = /^(\s*)(?:\/\/\s*)?"worker_loaders"\s*:/;
-const CF_CONFIG_LOADER_DECL = /^(\s*)(?:\/\/\s*)?LOADER\s*:\s*bindings\.workerLoader\(\)\s*,?\s*$/;
+const CF_CONFIG_LOADER_DECL =
+	/^(\s*)(?:\/\/\s*)?LOADER\s*:\s*bindings\.workerLoader\(\)\s*,?\s*(?:\/\/.*)?$/;
 const WORKER_LOADER_OWN_COMMENT = /^\s*\/\/.*worker loader/i;
 const NEWLINE_SPLIT = /\r?\n/;
 
@@ -160,11 +163,6 @@ export interface SetWorkerLoaderResult {
 	updatedFiles: ("cloudflare.config.ts" | "wrangler.jsonc")[];
 }
 
-/**
- * Enable or disable Worker Loader in a project's active Cloudflare config
- * (`cloudflare.config.ts` when present, otherwise `wrangler.jsonc`), returning
- * which config files were actually updated.
- */
 export function setWorkerLoaderDetailed(
 	projectDir: string,
 	enabled: boolean,
@@ -195,20 +193,45 @@ export function setWorkerLoaderDetailed(
 	};
 }
 
-/**
- * Enable or disable Worker Loader in a project's active Cloudflare config
- * (`cloudflare.config.ts` when present, otherwise `wrangler.jsonc`).
- *
- * Older templates used a multi-line active block in `wrangler.jsonc`; current
- * templates use a canonical commented line so they deploy on the Workers free
- * plan. Normalize both config formats to keep scaffolding idempotent across
- * template rollouts.
- */
-export function setWorkerLoader(
-	projectDir: string,
-	enabled: boolean,
-): "enabled" | "disabled" | "absent" {
-	return setWorkerLoaderDetailed(projectDir, enabled).status;
+export function formatWorkerLoaderMessage(
+	loaderResult: SetWorkerLoaderResult,
+	enableSandboxedPlugins: boolean,
+	hasCfConfig: boolean,
+): { level: "info" | "warn"; text: string } | undefined {
+	const updatedCfConfig = loaderResult.updatedFiles.includes("cloudflare.config.ts");
+
+	if (hasCfConfig && !updatedCfConfig) {
+		if (enableSandboxedPlugins) {
+			return {
+				level: "warn",
+				text: `Could not find ${pc.cyan("LOADER: bindings.workerLoader()")} in ${pc.cyan("cloudflare.config.ts")}. Add it manually under ${pc.cyan("worker.env")} to enable sandboxed plugins.`,
+			};
+		}
+		return {
+			level: "warn",
+			text: `Could not update ${pc.cyan("LOADER: bindings.workerLoader()")} in ${pc.cyan("cloudflare.config.ts")}. Remove or comment it out manually under ${pc.cyan("worker.env")} if it is enabled.`,
+		};
+	}
+
+	if (loaderResult.status === "enabled") {
+		const loaderBinding = updatedCfConfig ? "LOADER" : "worker_loaders";
+		const loaderFile = updatedCfConfig ? "cloudflare.config.ts" : "wrangler.jsonc";
+		return {
+			level: "info",
+			text: `Enabled sandboxed plugins (${pc.cyan(loaderBinding)} in ${pc.cyan(loaderFile)}; requires a Workers paid plan).`,
+		};
+	}
+
+	if (loaderResult.status === "disabled") {
+		const loaderBinding = updatedCfConfig ? "LOADER" : "worker_loaders";
+		const loaderFile = updatedCfConfig ? "cloudflare.config.ts" : "wrangler.jsonc";
+		return {
+			level: "info",
+			text: `Sandboxed plugins are disabled. Uncomment ${pc.cyan(loaderBinding)} in ${pc.cyan(loaderFile)} to enable them later on a Workers paid plan.`,
+		};
+	}
+
+	return undefined;
 }
 
 const PNPM_COMMAND = /\bpnpm ([a-z][\w:-]*)/g;

@@ -4,9 +4,9 @@
 	"compatibility_date": "2026-03-01",
 	"compatibility_flags": ["global_fetch_strictly_public", "nodejs_compat"],
 	"name": "docs",
-	"main": "./src/worker.ts",
+	"main": "./.cloudflare/output/v1/workers/default/bundle/entry.mjs",
 	"assets": {
-		"directory": "./dist",
+		"directory": "./.cloudflare/output/v1/workers/default/assets",
 		"binding": "ASSETS",
 	},
 	"observability": {

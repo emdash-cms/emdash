@@ -315,9 +315,10 @@ void test("the CLI fails on malformed BOS v1 worker.config.json instead of falli
 	const result = spawnSync(process.execPath, [cliPath, directory], { encoding: "utf8" });
 	assert.equal(result.status, 1);
 	assert.ok(result.stderr.includes("Link check failed:"));
+	assert.ok(result.stderr.toLowerCase().includes("json"));
 });
 
-void test("the CLI fails when BOS v1 worker.config.json lacks an ASSETS binding", (t) => {
+void test("the CLI fails when BOS v1 worker.config.json lacks an ASSETS binding instead of falling back to Wrangler", (t) => {
 	const directory = fixture(t, {
 		".cloudflare/output/v1/workers/default/worker.config.json": JSON.stringify({
 			manifest: { mainModule: "entry.mjs" },
@@ -325,8 +326,15 @@ void test("the CLI fails when BOS v1 worker.config.json lacks an ASSETS binding"
 		}),
 		".cloudflare/output/v1/workers/default/assets/guide/index.html":
 			'<h2 id="section">Section</h2><a href="#section">Link</a>',
+		".wrangler/deploy/config.json": JSON.stringify({ configPath: "../../output/worker.json" }),
+		"output/worker.json": JSON.stringify({ assets: { directory: "../rendered" } }),
+		"rendered/guide/index.html": '<h2 id="section">Section</h2><a href="#section">Link</a>',
 	});
 	const result = spawnSync(process.execPath, [cliPath, directory], { encoding: "utf8" });
 	assert.equal(result.status, 1);
-	assert.ok(result.stderr.includes("Link check failed:"));
+	assert.ok(
+		result.stderr.includes(
+			"Link check failed: The docs build does not contain a static asset directory.",
+		),
+	);
 });

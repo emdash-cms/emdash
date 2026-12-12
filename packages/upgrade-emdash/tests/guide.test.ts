@@ -62,6 +62,7 @@ describe("agent upgrade work order", () => {
 		expect(guide).toContain("pnpm build\npnpm exec emdash migrate --status");
 		expect(guide).toContain("pnpm exec emdash migrate\n```");
 		expect(guide).toContain("pnpm deploy");
+		expect(guide).not.toContain("without rebuilding it");
 		expect(guide).toContain("pnpm exec emdash migrate --check");
 		expect(guide).toContain("upgrading-emdash");
 		expect(guide).toContain("--expected-target-fingerprint");
@@ -83,6 +84,20 @@ describe("agent upgrade work order", () => {
 			commands: { ...plan.commands, deploy: undefined },
 		});
 		expect(withoutDeployScript).toContain("without rebuilding it");
+		expect(withoutDeployScript).toContain("`pnpm exec cf deploy --prebuilt`");
+		expect(withoutDeployScript).toContain(
+			"`pnpm exec wrangler deploy` on `@astrojs/cloudflare` 14",
+		);
+
+		const npmWithoutDeployScript = renderUpgradeGuide({
+			...plan,
+			packageManager: "npm",
+			commands: { ...plan.commands, deploy: undefined },
+		});
+		expect(npmWithoutDeployScript).toContain("`npm exec -- cf deploy --prebuilt`");
+		expect(npmWithoutDeployScript).toContain(
+			"`npm exec -- wrangler deploy` on `@astrojs/cloudflare` 14",
+		);
 	});
 
 	it("does not require an upgrade backup when no core migrations were added", () => {

@@ -236,7 +236,7 @@ Key dependencies for a Node.js site:
 }
 ```
 
-For Cloudflare, replace `@astrojs/node` with `@astrojs/cloudflare` and add `@emdash-cms/cloudflare`.
+For Cloudflare, replace `@astrojs/node` with `@astrojs/cloudflare`, add `@emdash-cms/cloudflare`, and add `cf` (`pnpm add -D cf@^1.1.0`) as a devDependency for `cloudflare.config.ts` and `cf deploy --prebuilt`.
 
 ## Dev Server
 

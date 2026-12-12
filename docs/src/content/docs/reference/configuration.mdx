@@ -3,7 +3,7 @@ title: Configuration Reference
 description: Complete reference for EmDash configuration options.
 ---
 
-import { Aside } from "@astrojs/starlight/components";
+import { Aside, Tabs, TabItem } from "@astrojs/starlight/components";
 
 The main EmDash configuration lives in `astro.config.mjs`, while `src/live.config.ts` registers the content loader. Deployment-specific values can also come from environment variables. A small `package.json` metadata block supports template labels and legacy local CLI flows.
 
@@ -502,14 +502,33 @@ OAuth and MCP discovery documents, OAuth callback URLs, sign-in redirects, devic
 
 On **Cloudflare Workers**, the env-var fallback reads `process.env`. With `nodejs_compat`, Cloudflare populates `process.env` by default for compatibility dates on or after `2025-04-01`. Projects pinned to an earlier date must also add `nodejs_compat_populate_process_env`.
 
-```jsonc
-// wrangler.jsonc
-{
-	"compatibility_date": "2026-02-24",
-	"compatibility_flags": ["nodejs_compat"],
-	"vars": { "EMDASH_SITE_URL": "https://cms.example.com" },
-}
-```
+<Tabs>
+  <TabItem label="cloudflare.config.ts">
+    ```ts
+    import { bindings, defineConfig } from "cf/config";
+
+    export default defineConfig({
+      worker: {
+        name: "my-emdash-site",
+        compatibilityDate: "2026-02-24",
+        compatibilityFlags: ["nodejs_compat"],
+        env: {
+          EMDASH_SITE_URL: bindings.text("https://cms.example.com"),
+        },
+      },
+    });
+    ```
+  </TabItem>
+  <TabItem label="wrangler.jsonc">
+    ```jsonc
+    {
+      "compatibility_date": "2026-02-24",
+      "compatibility_flags": ["nodejs_compat"],
+      "vars": { "EMDASH_SITE_URL": "https://cms.example.com" }
+    }
+    ```
+  </TabItem>
+</Tabs>
 
 <Aside type="tip">
 	`siteUrl` is the single option for the public origin. It covers passkeys and all other
@@ -535,9 +554,9 @@ emdash({
 })
 ```
 
-The equivalent values can also come from environment variables:
+The equivalent values can also come from environment variables (or `bindings.text(...)` entries under `worker.env` in `cloudflare.config.ts`):
 
-```bash title=".env / wrangler.jsonc / Docker env"
+```bash title=".env / Docker env"
 EMDASH_SITE_URL=https://example.com
 EMDASH_ALLOWED_ORIGINS=https://preview.example.com,https://staging.example.com
 ```
@@ -856,7 +875,7 @@ Cloudflare D1 database. Import from `@emdash-cms/cloudflare`.
 
 | Option           | Type     | Default              | Description                                         |
 | ---------------- | -------- | -------------------- | --------------------------------------------------- |
-| `binding`        | `string` | —                    | D1 binding name from `wrangler.jsonc`               |
+| `binding`        | `string` | —                    | D1 binding name from `cloudflare.config.ts` (or `wrangler.jsonc`) |
 | `session`        | `string` | `"disabled"`         | D1 Sessions API mode: `"disabled"`, `"auto"`, or `"primary-first"` |
 | `bookmarkCookie` | `string` | `"__em_d1_bookmark"` | Cookie name for session bookmarks                   |
 | `coalesce`       | `boolean` | `false`               | Batch concurrent reads in the same event-loop turn; requires a session mode other than `"disabled"` |
@@ -918,7 +937,7 @@ Stores the CMS in one SQLite-backed Durable Object. Import this adapter from `@e
 durableObjects({ binding: "DB_DO", session: "auto" });
 ```
 
-Replica routing requires the `experimental` and `replica_routing` compatibility flags plus the Durable Object class and migration entries in `wrangler.jsonc`.
+Replica routing requires the `experimental` and `replica_routing` compatibility flags plus the Durable Object class and export entries in `cloudflare.config.ts` (or Durable Object binding and migration entries in `wrangler.jsonc`).
 
 ### `previewDatabase(config)`
 

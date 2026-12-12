@@ -10,7 +10,7 @@ This guide deploys an EmDash site to Cloudflare Workers with D1 for its database
 ## Prerequisites
 
 - A Cloudflare account
-- The project dependencies installed
+- The project dependencies installed. On `@astrojs/cloudflare` 15, add the Cloudflare CLI (`pnpm add -D cf@^1.1.0`) if the project does not already include it (the Cloudflare templates include `cf` in `devDependencies`)
 - The Cloudflare CLI authenticated (`pnpm exec cf auth login`; on `@astrojs/cloudflare` 14, use `pnpm wrangler login`)
 
 ## Configure bindings
@@ -44,7 +44,8 @@ export default defineConfig({
 				worker: "my-emdash-site",
 				exportName: "EmDashRoom",
 			}),
-			LOADER: bindings.workerLoader(),
+			// Sandboxed plugins require Worker Loader, available on Workers paid plans. Uncomment to enable:
+			// LOADER: bindings.workerLoader(),
 		},
 		exports: {
 			EmDashRoom: exports.durableObject({
@@ -55,7 +56,7 @@ export default defineConfig({
 });
 ```
 
-The `DB`, `MEDIA`, and `LOADER` names must match the EmDash adapters. `EMDASH_ROOMS` binds the `EmDashRoom` Durable Object class, which runs [co-editing](#co-editing) rooms, and EmDash finds it by that binding name. The Cron Trigger runs scheduled publishing, plugin tasks, backups, and maintenance. See [Plugin sandbox](/deployment/plugin-sandbox/#cloudflare-workers) if the site uses sandboxed plugins. Projects still on `@astrojs/cloudflare` 14 configure the equivalent bindings in `wrangler.jsonc`.
+The `DB` and `MEDIA` names must match the EmDash adapters. `EMDASH_ROOMS` binds the `EmDashRoom` Durable Object class, which runs [co-editing](#co-editing) rooms, and EmDash finds it by that binding name. The Cron Trigger runs scheduled publishing, plugin tasks, backups, and maintenance. Sandboxed plugins require a Workers paid plan: uncomment `LOADER: bindings.workerLoader()` (see [Plugin sandbox](/deployment/plugin-sandbox/#cloudflare-workers)) when enabling them. Projects still on `@astrojs/cloudflare` 14 configure the equivalent bindings in `wrangler.jsonc`.
 
 ## Configure EmDash
 
@@ -377,7 +378,7 @@ emdash({
 }),
 ```
 
-Set `CF_ACCESS_AUDIENCE` with `pnpm exec cf workers secrets update CF_ACCESS_AUDIENCE` (or `pnpm wrangler secret put CF_ACCESS_AUDIENCE` on `@astrojs/cloudflare` 14). The [authentication guide](/guides/authentication/#cloudflare-access) explains user provisioning, default roles, and role synchronization. This example keys `roleMapping` by group name; if members of your directory can create or rename groups, key it by group ID instead, as described in [Matching groups by ID](/guides/authentication/#matching-groups-by-id).
+Set `CF_ACCESS_AUDIENCE` interactively with `pnpm exec cf workers secrets update CF_ACCESS_AUDIENCE` (or pipe via stdin with `--type secret_text` in automation; `pnpm wrangler secret put CF_ACCESS_AUDIENCE` on `@astrojs/cloudflare` 14). The [authentication guide](/guides/authentication/#cloudflare-access) explains user provisioning, default roles, and role synchronization. This example keys `roleMapping` by group name; if members of your directory can create or rename groups, key it by group ID instead, as described in [Matching groups by ID](/guides/authentication/#matching-groups-by-id).
 
 ## Email
 
@@ -385,16 +386,11 @@ Production Workers have no default email delivery service. Magic-link sign-in re
 
 The Cloudflare email plugin uses a `send_email` binding. First [onboard and verify the sender domain](https://developers.cloudflare.com/email-routing/email-workers/send-email-workers/) with Cloudflare Email Sending. Cloudflare rejects messages whose From address is not an accepted sender.
 
-Add the binding in `cloudflare.config.ts` and register the provider:
+Add the binding under `worker.env` in `cloudflare.config.ts` and register the provider:
 
 ```ts title="cloudflare.config.ts"
-export default defineConfig({
-	worker: {
-		env: {
-			EMAIL: bindings.sendEmail(),
-		},
-	},
-});
+// Add under worker.env in cloudflare.config.ts
+EMAIL: bindings.sendEmail(),
 ```
 
 ```js title="astro.config.mjs"
@@ -416,7 +412,7 @@ The plugin uses the binding named `EMAIL` unless its `binding` option names anot
 
 ### Built-in SMTP transport
 
-If you already have SMTP credentials, you can use the [SMTP transport built into EmDash](/guides/email/#production-built-in-smtp-transport) instead of Cloudflare Email Sending. It connects through `node:net` and `node:tls`, so the Worker needs the `nodejs_compat` compatibility flag. Set each `EMAIL_SMTP_*` variable with `pnpm exec cf workers secrets update <NAME>` (or `pnpm wrangler secret put <NAME>` on `@astrojs/cloudflare` 14), or configure SMTP under **Settings → Email**. EmDash reads both the SMTP variables and `EMDASH_ENCRYPTION_KEY` through `process.env`, which needs a compatibility date on or after `2025-04-01` or the `nodejs_compat_populate_process_env` flag.
+If you already have SMTP credentials, you can use the [SMTP transport built into EmDash](/guides/email/#production-built-in-smtp-transport) instead of Cloudflare Email Sending. It connects through `node:net` and `node:tls`, so the Worker needs the `nodejs_compat` compatibility flag. Set each `EMAIL_SMTP_*` variable interactively with `pnpm exec cf workers secrets update <NAME>` (add `--type secret_text` and pipe the value on stdin in non-interactive shells, or use `pnpm wrangler secret put <NAME>` on `@astrojs/cloudflare` 14), or configure SMTP under **Settings → Email**. EmDash reads both the SMTP variables and `EMDASH_ENCRYPTION_KEY` through `process.env`, which needs a compatibility date on or after `2025-04-01` or the `nodejs_compat_populate_process_env` flag.
 
 <Aside type="caution">
 	Cloudflare blocks outbound port 25, so the transport refuses it. Use port 465 (implicit TLS) or 587 (STARTTLS). Other ports use STARTTLS unless you set the security mode to `tls`.
@@ -428,7 +424,7 @@ To add Cloudflare AI Search to the site, install the [AI Search plugin](/plugins
 
 ## Worker secrets
 
-Store secret values with `pnpm exec cf workers secrets update <NAME>` (or `pnpm wrangler secret put <NAME>` on `@astrojs/cloudflare` 14). Do not put secret values in `cloudflare.config.ts`, `wrangler.jsonc`, or build-time `import.meta.env` values.
+Store secret values interactively with `pnpm exec cf workers secrets update <NAME>` (in non-interactive shells or CI, pass `--type secret_text` and pipe the value via stdin; on `@astrojs/cloudflare` 14, use `pnpm wrangler secret put <NAME>`). Do not put secret values in `cloudflare.config.ts`, `wrangler.jsonc`, or build-time `import.meta.env` values.
 
 `EMDASH_ENCRYPTION_KEY` encrypts plugin settings declared as secrets. Set it before saving a plugin secret, and preserve it separately from D1 backups. During rotation, provide the new key first and retain older keys after commas until every plugin secret has been saved again. [Secrets and key management](/deployment/secrets/#the-encryption-key) describes rotation and recovery.
 
@@ -475,7 +471,7 @@ export default defineConfig(({ mode }) => {
 });
 ```
 
-Build and deploy the preview mode with `pnpm exec astro build --mode preview && pnpm exec cf deploy --prebuilt --mode preview`, and set preview-only secrets with `pnpm exec cf workers secrets update <NAME> --mode preview`. Avoid setting a production `siteUrl` in `astro.config.mjs` when using previews, because it overrides `EMDASH_SITE_URL` and binds passkeys to the production domain.
+Build and deploy the preview mode with `pnpm exec astro build --mode preview && pnpm exec cf deploy --prebuilt --mode preview`, and set preview-only secrets interactively with `pnpm exec cf workers secrets update <NAME> --mode preview` (in automation, also pass `--type secret_text` and pipe the value via stdin). Avoid setting a production `siteUrl` in `astro.config.mjs` when using previews, because it overrides `EMDASH_SITE_URL` and binds passkeys to the production domain.
 
 ### Worker Previews (`@astrojs/cloudflare` 14 / Wrangler)
 
