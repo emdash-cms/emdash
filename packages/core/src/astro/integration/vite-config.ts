@@ -20,6 +20,7 @@ import {
 	createAdminLocaleResolverPlugin,
 	readAdminDateLocaleManifest,
 	readAdminLocaleManifest,
+	readAdminServerLocaleManifest,
 } from "./admin-locales.js";
 import type { EmDashConfig, PluginDescriptor } from "./runtime.js";
 import {
@@ -92,7 +93,7 @@ const VIRTUAL_ADMIN_LOADER_ID = "virtual:emdash/admin-loader";
 const RESOLVED_ADMIN_LOADER_ID = "\0" + VIRTUAL_ADMIN_LOADER_ID;
 const RESOLVED_ADMIN_ENTRY_ID = "\0virtual:emdash/admin-entry";
 
-const LOCALE_MESSAGES_RE = /[/\\]([a-z]{2}(?:-[A-Z]{2})?)[/\\]messages\.mjs$/;
+const LOCALE_MESSAGES_RE = /[/\\]([a-zA-Z0-9-]+)[/\\]((?:server-)?messages\.mjs)$/;
 
 export function pathToImportUrl(path: string): string {
 	return pathToFileURL(path, { windows: win32.isAbsolute(path) }).href;
@@ -127,8 +128,8 @@ export function linguiMacroPlugin(adminSourcePath: string, adminDistPath: string
 			// lingui compile only runs during build — not in dev watch mode.
 			if (!importer?.startsWith(adminSourceVitePath)) return;
 			const match = id.match(LOCALE_MESSAGES_RE);
-			if (match?.[1]) {
-				return resolve(adminDistPath, "locales", match[1], "messages.mjs");
+			if (match?.[1] && match[2]) {
+				return resolve(adminDistPath, "locales", match[1], match[2]);
 			}
 		},
 		async transform(code, id) {
@@ -673,6 +674,7 @@ export function createViteConfig(
 							adminSourcePath,
 							locales: adminLocales,
 							manifest: readAdminLocaleManifest(adminDistPath),
+							serverManifest: readAdminServerLocaleManifest(adminDistPath),
 							dateLocales: readAdminDateLocaleManifest(adminDistPath),
 						}),
 					]

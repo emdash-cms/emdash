@@ -359,6 +359,19 @@ describe("linguiMacroPlugin path handling", () => {
 
 		const resolvedPath = typeof resolved === "string" ? resolved : (resolved as { id: string })?.id;
 		expect(resolvedPath).toBe(resolve(adminDistPath, "locales", "de", "messages.mjs"));
+
+		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- the hook does not use its Rollup context.
+		const resolvedServer = resolveId.call(
+			{} as never,
+			"./sr-Latn/server-messages.mjs",
+			"C:/workspace/emdash/packages/admin/src/locales/loadServerMessages.ts",
+			{ attributes: {}, isEntry: false },
+		);
+		const resolvedServerPath =
+			typeof resolvedServer === "string" ? resolvedServer : (resolvedServer as { id: string })?.id;
+		expect(resolvedServerPath).toBe(
+			resolve(adminDistPath, "locales", "sr-Latn", "server-messages.mjs"),
+		);
 	});
 
 	it("does not transform files outside admin source", async () => {

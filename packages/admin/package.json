@@ -94,7 +94,7 @@
     "check": "publint && attw --pack --ignore-rules=cjs-resolves-to-esm --ignore-rules=no-resolution",
     "test": "pnpm exec tailwindcss -i src/styles.css -o dist/styles.css --minify && vitest",
     "typecheck": "tsgo --noEmit",
-    "locale:compile": "lingui compile --namespace es",
+    "locale:compile": "lingui compile --namespace es && node ./scripts/build-server-locales.js",
     "locale:copy": "node ./scripts/copy-locales.js",
     "locale:extract": "lingui extract --clean"
   },

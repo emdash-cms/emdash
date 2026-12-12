@@ -2,16 +2,23 @@ import { setupI18n, type MessageDescriptor, type Messages } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
 import { DEFAULT_LOCALE, resolveLocale } from "./config.js";
-import { loadMessages } from "./loadMessages.js";
+import { loadServerMessages } from "./loadServerMessages.js";
 
 export interface AdminShellStrings {
 	pageTitle: string;
 	loading: string;
+	loadFailed: string;
+	reload: string;
 }
 
 const ADMIN_SHELL_MESSAGES = {
 	pageTitle: msg({ id: "adminShell.pageTitle", message: "{siteName} Admin" }),
 	loading: msg({ id: "adminShell.loading", message: "Loading {siteName}..." }),
+	loadFailed: msg({
+		id: "adminShell.loadFailed",
+		message: "Could not load {siteName}. Reload the page to try again.",
+	}),
+	reload: msg({ id: "adminShell.reload", message: "Reload" }),
 } satisfies Record<keyof AdminShellStrings, MessageDescriptor>;
 
 // Pre-compiled English defaults so fallback interpolation works in production
@@ -19,6 +26,12 @@ const ADMIN_SHELL_MESSAGES = {
 const ADMIN_SHELL_DEFAULTS: Messages = {
 	[ADMIN_SHELL_MESSAGES.pageTitle.id]: [["siteName"], " Admin"],
 	[ADMIN_SHELL_MESSAGES.loading.id]: ["Loading ", ["siteName"], "..."],
+	[ADMIN_SHELL_MESSAGES.loadFailed.id]: [
+		"Could not load ",
+		["siteName"],
+		". Reload the page to try again.",
+	],
+	[ADMIN_SHELL_MESSAGES.reload.id]: ["Reload"],
 };
 
 export function translateAdminShellStrings(
@@ -38,6 +51,8 @@ export function translateAdminShellStrings(
 	return {
 		pageTitle: i18n._(ADMIN_SHELL_MESSAGES.pageTitle.id, { siteName: brand }),
 		loading: i18n._(ADMIN_SHELL_MESSAGES.loading.id, { siteName: brand }),
+		loadFailed: i18n._(ADMIN_SHELL_MESSAGES.loadFailed.id, { siteName: brand }),
+		reload: i18n._(ADMIN_SHELL_MESSAGES.reload.id),
 	};
 }
 
@@ -360,12 +375,12 @@ export function translateVisualEditingToolbarLabels(
 	};
 }
 
-export { loadMessages } from "./loadMessages.js";
+export { loadServerMessages } from "./loadServerMessages.js";
 
 export async function loadVisualEditingToolbarLabels(
 	request: Request,
 ): Promise<VisualEditingToolbarLabels> {
 	const locale = resolveLocale(request);
-	const messages: Messages = await loadMessages(locale);
+	const messages: Messages = await loadServerMessages(locale);
 	return translateVisualEditingToolbarLabels(messages, locale);
 }
