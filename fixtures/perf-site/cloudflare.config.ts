@@ -7,9 +7,7 @@ export default defineConfig({
 		compatibilityFlags: ["nodejs_compat"],
 		entrypoint: "./src/worker.ts",
 		env: {
-			// Query instrumentation is always on for this fixture; it exists
-			// specifically to run under the query-count harness. The flag costs a
-			// per-query Kysely log dispatch; it's intentional here.
+			// Query instrumentation stays on for this query-count harness fixture.
 			EMDASH_QUERY_LOG: bindings.text("1"),
 			DB: bindings.d1({
 				name: "emdash-perf-fixture",

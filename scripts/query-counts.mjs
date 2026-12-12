@@ -198,10 +198,14 @@ function resetSqliteState() {
 
 function resetD1State() {
 	rmSync(resolve(fixtureDir, ".wrangler"), { recursive: true, force: true });
-	rmSync(resolve(fixtureDir, ".cloudflare"), { recursive: true, force: true });
+	rmSync(resolve(fixtureDir, ".cloudflare/state"), { recursive: true, force: true });
 }
 
 const buildMarkerPath = resolve(fixtureDir, "dist/.perf-target");
+const d1PrebuiltConfigPath = resolve(
+	fixtureDir,
+	".cloudflare/output/v1/workers/default/worker.config.json",
+);
 
 function buildFixture() {
 	process.stdout.write(`$ (cd ${fixtureDir}) astro build\n`);
@@ -224,6 +228,11 @@ function assertExistingBuildMatchesTarget() {
 	if (built !== target) {
 		throw new Error(
 			`--skip-build was passed but existing build is for target "${built}", not "${target}". Drop --skip-build (or rebuild) to switch targets.`,
+		);
+	}
+	if (target === "d1" && !existsSync(d1PrebuiltConfigPath)) {
+		throw new Error(
+			`--skip-build was passed for target "d1" but .cloudflare/output/v1/workers/default/worker.config.json is missing. Run without --skip-build to rebuild.`,
 		);
 	}
 }
@@ -554,16 +563,13 @@ async function runSqlite(events, streamEndSnapshots) {
 	}
 }
 
-// D1: seed via dev-bypass (dev mode only — dev-bypass is stripped from
-// prod builds), then build the worker, then for each route spin up a
-// fresh `astro preview` (cloudflare adapter runs wrangler dev). The
-// first tagged hit lands on a genuinely cold workerd isolate; the
-// second hit shares that isolate.
-//
-// Seed must precede build: resetD1State() wipes `.cloudflare` (including
-// `.cloudflare/output`) before seeding, so building afterwards writes the
-// BOS v1 worker output that subsequent `astro preview` runs serve.
+// D1: seed via dev-bypass (dev mode only, stripped from prod builds),
+// then build the worker, then for each route spin up a fresh
+// `astro preview` (the Cloudflare adapter runs workerd). The first
+// tagged hit lands on a genuinely cold workerd isolate; the second hit
+// shares that isolate.
 async function runD1(events, streamEndSnapshots) {
+	if (skipBuild) assertExistingBuildMatchesTarget();
 	if (!skipSeed) {
 		resetD1State();
 		// seeding uses its own event sink; we don't want to commingle
@@ -571,8 +577,7 @@ async function runD1(events, streamEndSnapshots) {
 		// anyway, but keeping them separate is tidier).
 		await seedD1ViaDevBypass([]);
 	}
-	if (skipBuild) assertExistingBuildMatchesTarget();
-	else buildFixture();
+	if (!skipBuild) buildFixture();
 
 	for (const [m, p, accept] of ROUTES) {
 		process.stdout.write(`--- fresh isolate for ${m} ${p} ---\n`);

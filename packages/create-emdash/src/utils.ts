@@ -161,25 +161,23 @@ export interface SetWorkerLoaderResult {
 }
 
 /**
- * Enable or disable Worker Loader in a project's `cloudflare.config.ts` and/or
- * `wrangler.jsonc`, returning which config files were actually updated.
+ * Enable or disable Worker Loader in a project's active Cloudflare config
+ * (`cloudflare.config.ts` when present, otherwise `wrangler.jsonc`), returning
+ * which config files were actually updated.
  */
 export function setWorkerLoaderDetailed(
 	projectDir: string,
 	enabled: boolean,
 ): SetWorkerLoaderResult {
 	const updatedFiles: ("cloudflare.config.ts" | "wrangler.jsonc")[] = [];
-	if (
-		updateWorkerLoaderInFile(
-			resolve(projectDir, "cloudflare.config.ts"),
-			enabled,
-			CF_CONFIG_LOADER_DECL,
-			CF_CONFIG_LOADER_LINE,
-		)
-	) {
-		updatedFiles.push("cloudflare.config.ts");
-	}
-	if (
+	const cfConfigPath = resolve(projectDir, "cloudflare.config.ts");
+	if (existsSync(cfConfigPath)) {
+		if (
+			updateWorkerLoaderInFile(cfConfigPath, enabled, CF_CONFIG_LOADER_DECL, CF_CONFIG_LOADER_LINE)
+		) {
+			updatedFiles.push("cloudflare.config.ts");
+		}
+	} else if (
 		updateWorkerLoaderInFile(
 			resolve(projectDir, "wrangler.jsonc"),
 			enabled,

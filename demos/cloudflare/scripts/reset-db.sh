@@ -6,36 +6,42 @@
 
 set -euo pipefail
 
-DB_NAME="emdash-demo"
-WRANGLER_CONFIG="wrangler.jsonc"
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 cd "$SCRIPT_DIR/.."
 
-echo "Deleting database '$DB_NAME'..."
-npx wrangler d1 delete "$DB_NAME" --skip-confirmation
+DB_NAME=$(node -e '
+const fs = require("node:fs");
+const src = fs.readFileSync("cloudflare.config.ts", "utf8");
+const m = src.match(/DB:\s*bindings\.d1\(\{[\s\S]*?name:\s*"([^"]+)"/);
+if (!m) {
+  console.error("Could not read DB binding name from cloudflare.config.ts");
+  process.exit(1);
+}
+console.log(m[1]);
+')
+
+echo "Resolving database '$DB_NAME' in the active Cloudflare account..."
+DB_UUID=$(pnpm exec cf d1 list --name "$DB_NAME" | node -e '
+const fs = require("node:fs");
+const raw = fs.readFileSync(0, "utf8");
+const data = JSON.parse(raw);
+const list = Array.isArray(data) ? data : (data.result ?? []);
+const exact = list.filter((d) => d && d.name === process.argv[1]);
+if (exact.length !== 1 || !exact[0].uuid) {
+  console.error(`Expected exactly 1 D1 database named "${process.argv[1]}", found ${exact.length}.`);
+  process.exit(1);
+}
+console.log(exact[0].uuid);
+' "$DB_NAME")
+
+echo "Deleting database '$DB_NAME' ($DB_UUID)..."
+pnpm exec cf d1 delete "$DB_UUID" --force
 
 echo "Creating new database '$DB_NAME'..."
-OUTPUT=$(npx wrangler d1 create "$DB_NAME" 2>&1)
-echo "$OUTPUT"
-
-# Extract new database ID from output
-NEW_ID=$(echo "$OUTPUT" | grep -o '"database_id": "[^"]*"' | head -1 | cut -d'"' -f4)
-
-if [ -z "$NEW_ID" ]; then
-  echo "Failed to extract new database ID"
-  exit 1
-fi
-
-echo "New database ID: $NEW_ID"
-
-# Update wrangler.jsonc with new ID
-if [ -f "$WRANGLER_CONFIG" ]; then
-  echo "Updating $WRANGLER_CONFIG with new database ID..."
-  sed -i '' "s/\"database_id\": \"[^\"]*\"/\"database_id\": \"$NEW_ID\"/" "$WRANGLER_CONFIG"
-fi
+pnpm exec cf d1 create --name "$DB_NAME"
 
 echo ""
 echo "Database recreated. Next steps:"
-echo "  1. pnpm deploy        (redeploy with new DB ID)"
+echo "  1. pnpm deploy        (redeploy with the new D1 database)"
 echo "  2. Visit /_emdash/admin to run setup wizard (applies seed content)"
 echo "  3. Access will auto-provision your admin user on first login"

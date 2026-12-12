@@ -30,11 +30,11 @@ pnpm emdash migrate --status
 	EmDash does not read a Cloudflare or Wrangler config it has not been given, so on D1 each `emdash migrate` command needs `--cloudflare-config cloudflare.config.ts` (plus `--cloudflare-mode` for a named mode), `--wrangler-config wrangler.jsonc` (plus `--wrangler-env` for a named environment), or `--d1 <uuid-or-name>`, as in [Provision D1 before migrating it](#provision-d1-before-migrating-it). Without one, the command exits with an error naming those options.
 </Aside>
 
-After confirming that the reported target is the intended database, start the interactive migration. Review the target again at the prompt before confirming. Then deploy the same build and check the deployed schema.
+After confirming that the reported target is the intended database, start the interactive migration. Review the target again at the prompt before confirming. Then deploy the same build (`pnpm exec cf deploy --prebuilt`, or `pnpm wrangler deploy` on `@astrojs/cloudflare` 14) and check the deployed schema.
 
 ```bash
 pnpm emdash migrate
-pnpm wrangler deploy
+pnpm exec cf deploy --prebuilt
 pnpm emdash migrate --check
 ```
 
@@ -74,7 +74,7 @@ On D1, the account ID is resolved before the token. If `CLOUDFLARE_ACCOUNT_ID` i
 To use a local file for one command in a POSIX shell such as bash or zsh, export its variables in a subshell:
 
 ```bash
-(set -a && . ./.env.local && set +a && pnpm emdash migrate --status --wrangler-config wrangler.jsonc)
+(set -a && . ./.env.local && set +a && pnpm emdash migrate --status --cloudflare-config cloudflare.config.ts)
 ```
 
 The shell runs the file as a script. Its values replace variables of the same name that are already set, `$` and backticks are expanded, and a line that is not valid shell, such as an unquoted value containing spaces, fails or runs as a command. Source only files you trust. The parentheses keep these variables out of your interactive shell.
@@ -132,9 +132,10 @@ You can also pass `--cloudflare-mode <name>` with `--cloudflare-config` to targe
 
 EmDash holds a migration lock in the D1 database while it applies migrations, from `emdash migrate` and from runtime migrations in `auto` mode alike. A second run that starts while the lock is held waits up to 10 seconds. If the first run finishes in that time, the second run succeeds without applying anything; otherwise, it fails without applying migrations. Run one migration job at a time for an account and database UUID so a second job waits in the CI queue instead of failing.
 
-Set the following secret and variables in the CI environment:
+Set the following secrets and variables in the CI environment:
 
-- Secret `CLOUDFLARE_API_TOKEN`: a scoped token with D1 Edit permission.
+- Secret `CLOUDFLARE_API_TOKEN`: a scoped token with D1 Edit permission for `emdash migrate`.
+- Secret `CLOUDFLARE_DEPLOY_TOKEN`: a scoped token with Workers Scripts Edit (and binding permissions) for `cf deploy`.
 - Variable `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID that owns the database.
 - Variable `D1_DATABASE_ID`: the production D1 database UUID.
 - Variable `EMDASH_TARGET_FINGERPRINT`: the fingerprint printed by `emdash migrate --status` after you have reviewed the account and database locally.
@@ -179,7 +180,11 @@ jobs:
             --account-id "${{ vars.CLOUDFLARE_ACCOUNT_ID }}" \
             --d1 "${{ vars.D1_DATABASE_ID }}" \
             --expected-target-fingerprint "$EMDASH_TARGET_FINGERPRINT"
-      - run: pnpm wrangler deploy
+      - name: Deploy Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DEPLOY_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: pnpm exec cf deploy --prebuilt
       - name: Check EmDash migrations
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

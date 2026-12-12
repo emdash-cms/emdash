@@ -426,28 +426,28 @@ export default defineConfig({
 			expect(readCf().endsWith("\n")).toBe(true);
 		});
 
-		it("updates both cloudflare.config.ts and wrangler.jsonc when both exist", () => {
+		it("updates only cloudflare.config.ts and leaves wrangler.jsonc untouched when both exist", () => {
 			writeCf(cfCommented);
 			write(commented);
 
 			const enabledResult = setWorkerLoaderDetailed(tempDir, true);
 			expect(enabledResult).toEqual({
 				status: "enabled",
-				updatedFiles: ["cloudflare.config.ts", "wrangler.jsonc"],
+				updatedFiles: ["cloudflare.config.ts"],
 			});
 			expect(readCf()).toMatch(/^\t\t\tLOADER: bindings\.workerLoader\(\),$/m);
-			expect(read()).toMatch(/^\s*"worker_loaders"\s*:/m);
+			expect(read()).toBe(commented);
 
 			const disabledResult = setWorkerLoaderDetailed(tempDir, false);
 			expect(disabledResult).toEqual({
 				status: "disabled",
-				updatedFiles: ["cloudflare.config.ts", "wrangler.jsonc"],
+				updatedFiles: ["cloudflare.config.ts"],
 			});
 			expect(readCf()).toMatch(/^\t\t\t\/\/ LOADER: bindings\.workerLoader\(\),$/m);
-			expect(read()).toMatch(/^\s*\/\/\s*"worker_loaders"\s*:/m);
+			expect(read()).toBe(commented);
 		});
 
-		it("reports only wrangler.jsonc when cloudflare.config.ts lacks a canonical LOADER line", () => {
+		it("leaves both files untouched when cloudflare.config.ts is present without a canonical LOADER line", () => {
 			const cfWithoutLoader = `import { bindings, defineConfig } from "cf/config";
 
 export default defineConfig({
@@ -464,11 +464,11 @@ export default defineConfig({
 
 			const result = setWorkerLoaderDetailed(tempDir, true);
 			expect(result).toEqual({
-				status: "enabled",
-				updatedFiles: ["wrangler.jsonc"],
+				status: "absent",
+				updatedFiles: [],
 			});
 			expect(readCf()).toBe(cfWithoutLoader);
-			expect(read()).toMatch(/^\s*"worker_loaders"\s*:/m);
+			expect(read()).toBe(commented);
 		});
 
 		it("leaves a non-canonical line with trailing code untouched", () => {

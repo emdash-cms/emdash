@@ -88,7 +88,7 @@ The exported seed contains the settings, collections, taxonomies, menus, redirec
 
 ## Rehearse changes on a preview environment
 
-A destructive schema change (removing a field, restructuring a collection) is safest rehearsed against a disposable copy of production.
+A destructive schema change (removing a field, restructuring a collection) is safest rehearsed against a disposable copy of production. The commands below use a named Wrangler environment (`@astrojs/cloudflare` 14). On `@astrojs/cloudflare` 15, configure a `preview` mode in `cloudflare.config.ts` as described in [Mode-based previews](/deployment/cloudflare/#mode-based-previews-astrojscloudflare-15) and deploy with `pnpm exec astro build --mode preview && pnpm exec cf deploy --prebuilt --mode preview`.
 
 <Steps>
 

@@ -1,6 +1,6 @@
 import { mkdtemp, mkdir, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -572,8 +572,31 @@ export function convertToWranglerConfig(c) { return c; }
 		);
 		const [entryResult] = await checkSchedulerWiring(missingEntryDir);
 		expect(entryResult).toMatchObject({ name: "scheduler handler", status: "fail" });
-		expect(entryResult!.message).toContain('with { type: "cf-worker" }');
+		expect(entryResult!.message).toContain('entrypoint: "./src/worker.ts" in worker');
 		expect(entryResult!.message).not.toContain('"main":');
+	});
+
+	it("fails fast when cloudflareMode is blank", async () => {
+		const cwd = await createCloudflareConfigSite(
+			JSON.stringify({
+				main: "./src/worker.ts",
+				triggers: { crons: ["* * * * *"] },
+			}),
+			`export { EmDashWorker as default, PluginBridge } from "@emdash-cms/cloudflare/worker";`,
+		);
+
+		const [result] = await checkSchedulerWiring(cwd, { cloudflareMode: "   " });
+
+		expect(result).toMatchObject({ name: "scheduler config", status: "fail" });
+		expect(result!.message).toContain("--cloudflare-mode must not be empty.");
+	});
+
+	it("evaluates the real starter-cloudflare template config through @cloudflare/config", async () => {
+		const starterDir = resolve(import.meta.dirname, "../../../../../templates/starter-cloudflare");
+		const results = await checkSchedulerWiring(starterDir);
+		expect(results).toEqual([
+			expect.objectContaining({ name: "scheduler wiring", status: "pass" }),
+		]);
 	});
 
 	it("reports a scheduler config failure when loading cloudflare.config.ts throws", async () => {
@@ -899,6 +922,6 @@ export function convertToWranglerConfig(config) {
 		expect(result).toMatchObject({ name: "scheduler handler", status: "fail" });
 		expect(result!.message).toContain("@astrojs/cloudflare/entrypoints/server");
 		expect(result!.message).not.toContain("Worker entry not found");
-		expect(result!.message).toContain('with { type: "cf-worker" }');
+		expect(result!.message).toContain('entrypoint: "./src/worker.ts" in worker');
 	});
 });

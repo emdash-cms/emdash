@@ -10,7 +10,7 @@
     "build": "astro build && node scripts/check-worker-output.mjs",
     "preview": "astro preview",
     "astro": "astro",
-    "generate-types": "wrangler types",
+    "generate-types": "cf workers types",
     "test": "node --test scripts/*.test.mjs",
     "lint:linkcheck": "pnpm build && node scripts/lint-linkcheck.mjs"
   },
