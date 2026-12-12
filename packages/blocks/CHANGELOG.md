@@ -1,5 +1,15 @@
 # @emdash-cms/blocks
 
+## 1.8.0
+
+### Minor Changes
+
+- [#5471](https://github.com/emdash-cms/emdash/pull/5471) [`043a0e6`](https://github.com/emdash-cms/emdash/commit/043a0e6453ad0c108c4ac829b61738f1249e3a3c) Thanks [@mvvmm](https://github.com/mvvmm)! - Adds an opt-in `dark_action_id` option to the Block Kit `media_picker` element (`mediaPicker("logo", "Logo", { darkActionId: "logo_dark" })`), so editors can add a dark mode image to a picked image in a plugin's Portable Text block. Setting `dark_action_id` enables the dark mode variant slot and stores the variant's URL beside the primary value under that key, so existing values stay plain URL strings and existing plugins can keep their own key names. Render both with `<Image image={node.logo} darkVariant={node.logo_dark} />`.
+
+### Patch Changes
+
+- [#5415](https://github.com/emdash-cms/emdash/pull/5415) [`26740cb`](https://github.com/emdash-cms/emdash/commit/26740cb12616c3ebf02be9aa8f8031187a43bd95) Thanks [@ziscross-gh](https://github.com/ziscross-gh)! - Fixes the Block Kit `code` block so a line longer than the screen scrolls inside its own box instead of widening the admin page. On a phone, a plugin page with a long command or hash made the whole page scroll sideways. The block now renders its own scrollable `<pre>` rather than Kumo's deprecated `CodeBlock`, with the same border, padding and colors.
+
 ## 1.7.1
 
 No changes in this release.
