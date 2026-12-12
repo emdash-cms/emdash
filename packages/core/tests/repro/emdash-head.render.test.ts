@@ -14,7 +14,11 @@ import { SchemaRegistry } from "../../src/schema/registry.js";
 import { getSiteSettings } from "../../src/settings/index.js";
 import type { SiteSettings } from "../../src/settings/types.js";
 
+const virtualConfig = vi.hoisted((): Record<string, unknown> => ({}));
+
 vi.mock("../../src/settings/index.js", () => ({ getSiteSettings: vi.fn() }));
+vi.mock("virtual:emdash/config", () => ({ default: virtualConfig }));
+vi.mock("../../src/version.js", () => ({ VERSION: "1.6.2", COMMIT: "dev" }));
 
 const page: PublicPageContext = {
 	url: "https://example.com/",
@@ -120,6 +124,7 @@ afterEach(async () => {
 describe("EmDashHead", () => {
 	afterEach(() => {
 		vi.mocked(getSiteSettings).mockReset();
+		for (const key of Object.keys(virtualConfig)) delete virtualConfig[key];
 		setI18nConfig(null);
 	});
 
@@ -149,6 +154,36 @@ describe("EmDashHead", () => {
 
 		expect(html).toContain('<meta name="robots" content="index, follow">');
 		expect(html).not.toContain("noindex");
+	});
+
+	it.each([
+		["without a runtime", undefined],
+		["with a runtime", runtimeWithPluginMetadata([])],
+	])("names EmDash and its major version in a generator tag by default %s", async (_, emdash) => {
+		const html = await render({}, emdash);
+
+		expect(html).toContain('<meta name="generator" content="EmDash 1">');
+	});
+
+	it.each([
+		["without a runtime", undefined],
+		["with a runtime", runtimeWithPluginMetadata([])],
+	])("renders no generator tag when the site turns it off %s", async (_, emdash) => {
+		virtualConfig.generator = false;
+
+		const html = await render({}, emdash);
+
+		expect(html).not.toContain('name="generator"');
+	});
+
+	it("keeps the EmDash generator tag next to a plugin's own", async () => {
+		const html = await render(
+			{},
+			runtimeWithPluginMetadata([{ kind: "meta", name: "generator", content: "Some Plugin" }]),
+		);
+
+		expect(html).toContain('<meta name="generator" content="EmDash 1">');
+		expect(html).toContain('<meta name="generator" content="Some Plugin">');
 	});
 
 	it("does not query alternates when the plugin safely supplies every locale and x-default", async () => {
