@@ -23,7 +23,7 @@ const {
 	MOCK_RUNTIME,
 	mockGetPluginRouteMeta,
 	defaultGetPluginRouteMeta,
-	mockRefreshInstalledPluginRoute,
+	mockRefreshPluginState,
 	mockMayNeedInstalledPluginRefresh,
 	mockHandleMediaUpload,
 	mockHandlePluginApiRoute,
@@ -32,6 +32,7 @@ const {
 	mockRunPluginActivateLifecycle,
 	mockRunPluginInstallLifecycle,
 	mockRunPluginUninstallLifecycle,
+	mockEnsurePluginStateFresh,
 } = vi.hoisted(() => {
 	const publicPluginResult = { success: true, data: { ok: true } };
 	const ok = async () => ({ success: true });
@@ -49,12 +50,13 @@ const {
 		return publicPluginResult;
 	});
 	const handleMediaUpload = vi.fn(ok);
-	const refreshInstalledPluginRoute = vi.fn(async (_pluginId: string) => undefined);
+	const refreshPluginState = vi.fn(async (_pluginId: string) => undefined);
 	const mayNeedInstalledPluginRefresh = vi.fn((_pluginId: string) => true);
 	const runPluginInstallLifecycle = vi.fn(async () => undefined);
 	const runPluginActivateLifecycle = vi.fn(async () => undefined);
 	const runPluginUninstallLifecycle = vi.fn(async () => undefined);
 	const getRuntimePluginSettingsSchema = vi.fn(() => ({ apiKey: { type: "secret" } }));
+	const ensurePluginStateFresh = vi.fn(async () => undefined);
 	return {
 		MOCK_RUNTIME: {
 			storage: { getPublicUrl },
@@ -109,12 +111,13 @@ const {
 			collectPageMetadata: async () => [],
 			collectPageFragments: async () => [],
 			ensureSearchHealthy: async () => undefined,
+			ensurePluginStateFresh,
 			getManifest: async () => ({}),
 			getSandboxRunner: () => null,
 			isSandboxBypassed: () => false,
 			syncMarketplacePlugins: async () => undefined,
 			syncRegistryPlugins: async () => undefined,
-			refreshInstalledPluginRoute,
+			refreshPluginState,
 			mayNeedInstalledPluginRefresh,
 			runPluginInstallLifecycle,
 			runPluginActivateLifecycle,
@@ -128,11 +131,12 @@ const {
 		mockHandlePluginApiRoute: handlePluginApiRoute,
 		mockGetPublicUrl: getPublicUrl,
 		mockGetRuntimePluginSettingsSchema: getRuntimePluginSettingsSchema,
-		mockRefreshInstalledPluginRoute: refreshInstalledPluginRoute,
+		mockRefreshPluginState: refreshPluginState,
 		mockMayNeedInstalledPluginRefresh: mayNeedInstalledPluginRefresh,
 		mockRunPluginActivateLifecycle: runPluginActivateLifecycle,
 		mockRunPluginInstallLifecycle: runPluginInstallLifecycle,
 		mockRunPluginUninstallLifecycle: runPluginUninstallLifecycle,
+		mockEnsurePluginStateFresh: ensurePluginStateFresh,
 	};
 });
 
@@ -222,12 +226,13 @@ beforeEach(() => {
 	mockCreateRuntime.mockReset().mockResolvedValue(MOCK_RUNTIME);
 	mockGetRuntimePluginSettingsSchema.mockClear();
 	mockGetPluginRouteMeta.mockReset().mockImplementation(defaultGetPluginRouteMeta);
-	mockRefreshInstalledPluginRoute.mockReset().mockResolvedValue(undefined);
+	mockRefreshPluginState.mockReset().mockResolvedValue(undefined);
 	mockMayNeedInstalledPluginRefresh.mockReset().mockReturnValue(true);
 	mockHandleMediaUpload.mockClear();
 	mockRunPluginActivateLifecycle.mockClear();
 	mockRunPluginInstallLifecycle.mockClear();
 	mockRunPluginUninstallLifecycle.mockClear();
+	mockEnsurePluginStateFresh.mockClear();
 });
 
 afterEach(() => {
@@ -561,6 +566,99 @@ describe("astro middleware anonymous session reads", () => {
 		expect(sessionGet).not.toHaveBeenCalled();
 	});
 
+	it("does not foreground-refresh an anonymous page and binds generation freshness to its context", async () => {
+		const { context } = createAnonymousPublicPageContext();
+		const next = vi.fn(async () => {
+			const callback = getRequestContext()?.onPluginStateGeneration;
+			expect(callback).toEqual(expect.any(Function));
+			await callback?.(17n);
+			return new Response("ok");
+		});
+
+		const response = await onRequest(context as Parameters<typeof onRequest>[0], next);
+
+		expect(response.status).toBe(200);
+		expect(next).toHaveBeenCalledOnce();
+		expect(mockEnsurePluginStateFresh).toHaveBeenCalledOnce();
+		expect(mockEnsurePluginStateFresh).toHaveBeenCalledWith({ generation: 17n });
+	});
+
+	it("does not refresh plugin state for an anonymous GET that has no runtime callback", async () => {
+		const { context } = createAnonymousPublicPageContext();
+		const next = vi.fn(async () => new Response("ok"));
+
+		await onRequest(context as Parameters<typeof onRequest>[0], next);
+
+		expect(next).toHaveBeenCalledOnce();
+		expect(mockEnsurePluginStateFresh).not.toHaveBeenCalled();
+	});
+
+	it("refreshes plugin state for an anonymous write before rendering the restricted page", async () => {
+		const locals: Record<string, unknown> = {};
+		const { context } = createRequestContext({
+			url: "https://example.com/_actions/submit",
+			method: "POST",
+			locals,
+		});
+		const next = vi.fn(async () => {
+			expect(mockEnsurePluginStateFresh).toHaveBeenCalledOnce();
+			expect(mockEnsurePluginStateFresh).toHaveBeenCalledWith();
+			expect(Object.keys(locals.emdash as Record<string, unknown>).toSorted()).toEqual([
+				"collectPageFragments",
+				"collectPageMetadata",
+				"getPublicMediaUrl",
+				"getPublicPluginRouteMeta",
+				"handlePublicPluginApiRoute",
+				"storage",
+			]);
+			expect("db" in (locals.emdash as Record<string, unknown>)).toBe(false);
+			expect("setPluginStatus" in (locals.emdash as Record<string, unknown>)).toBe(false);
+			expect("handleContentCreate" in (locals.emdash as Record<string, unknown>)).toBe(false);
+			return new Response("ok");
+		});
+
+		await onRequest(context as Parameters<typeof onRequest>[0], next);
+
+		expect(next).toHaveBeenCalledOnce();
+	});
+
+	it("keeps an unverified Bearer GET on the restricted public-page path", async () => {
+		const locals: Record<string, unknown> = {};
+		const { context } = createRequestContext({
+			headers: { authorization: "Bearer unverified" },
+			locals,
+		});
+		const next = vi.fn(async () => new Response("ok"));
+
+		await onRequest(context as Parameters<typeof onRequest>[0], next);
+
+		expect(next).toHaveBeenCalledOnce();
+		expect(mockEnsurePluginStateFresh).not.toHaveBeenCalled();
+		expect(Object.keys(locals.emdash as Record<string, unknown>).toSorted()).toEqual([
+			"collectPageFragments",
+			"collectPageMetadata",
+			"getPublicMediaUrl",
+			"getPublicPluginRouteMeta",
+			"handlePublicPluginApiRoute",
+			"storage",
+		]);
+		expect("db" in (locals.emdash as Record<string, unknown>)).toBe(false);
+	});
+
+	it("throttles plugin-state freshness for an authenticated read", async () => {
+		const { context } = createRequestContext({
+			url: "https://example.com/_emdash/api/dashboard",
+			cookieValues: { "astro-session": "session-id" },
+			sessionUser: { id: "user-1" },
+		});
+		const next = vi.fn(async () => new Response("ok"));
+
+		await onRequest(context as Parameters<typeof onRequest>[0], next);
+
+		expect(next).toHaveBeenCalledOnce();
+		expect(mockEnsurePluginStateFresh).toHaveBeenCalledWith({ throttle: true });
+	});
+
 	it("exposes only restricted public runtime helpers to anonymous public pages", async () => {
 		const locals: Record<string, unknown> = {};
 		const { context, sessionGet } = createAnonymousPublicPageContext(locals);
@@ -640,7 +738,7 @@ describe("astro middleware anonymous session reads", () => {
 	) {
 		let routeMeta = initialMeta;
 		mockGetPluginRouteMeta.mockImplementation(() => routeMeta);
-		mockRefreshInstalledPluginRoute.mockImplementation(async (pluginId: string) => {
+		mockRefreshPluginState.mockImplementation(async (pluginId: string) => {
 			expect(pluginId).toBe("learnomy");
 			routeMeta = refreshedMeta;
 		});
@@ -673,7 +771,7 @@ describe("astro middleware anonymous session reads", () => {
 		expect(response.status).toBe(200);
 		expect(await response.json()).toEqual({ success: true, data: { catalog: ["public"] } });
 		expect(next).toHaveBeenCalledOnce();
-		expect(mockRefreshInstalledPluginRoute).toHaveBeenCalledWith("learnomy");
+		expect(mockRefreshPluginState).toHaveBeenCalledWith("learnomy");
 	});
 
 	it("rejects an anonymous request after a route becomes private", async () => {
@@ -683,7 +781,7 @@ describe("astro middleware anonymous session reads", () => {
 		);
 		expect(response.status).toBe(401);
 		expect(next).toHaveBeenCalledOnce();
-		expect(mockRefreshInstalledPluginRoute).toHaveBeenCalledWith("learnomy");
+		expect(mockRefreshPluginState).toHaveBeenCalledWith("learnomy");
 		expect(mockHandlePluginApiRoute).not.toHaveBeenCalled();
 	});
 
@@ -695,7 +793,7 @@ describe("astro middleware anonymous session reads", () => {
 			error: { code: "NOT_FOUND", message: "Plugin route not found" },
 		});
 		expect(next).toHaveBeenCalledOnce();
-		expect(mockRefreshInstalledPluginRoute).toHaveBeenCalledWith("learnomy");
+		expect(mockRefreshPluginState).toHaveBeenCalledWith("learnomy");
 	});
 
 	it("fails closed when plugin route refresh errors and retries later", async () => {
@@ -714,7 +812,7 @@ describe("astro middleware anonymous session reads", () => {
 				locals: context.locals,
 			} as never),
 		);
-		mockRefreshInstalledPluginRoute.mockRejectedValueOnce(new Error("temporary refresh failure"));
+		mockRefreshPluginState.mockRejectedValueOnce(new Error("temporary refresh failure"));
 		const failed = await onRequest(context as Parameters<typeof onRequest>[0], next);
 		expect(failed.status).toBe(503);
 		expect(next).not.toHaveBeenCalled();
@@ -739,7 +837,7 @@ describe("astro middleware anonymous session reads", () => {
 		const { context } = makeContext();
 		await onRequest(context as Parameters<typeof onRequest>[0], async () => new Response("ok"));
 
-		expect(mockRefreshInstalledPluginRoute).not.toHaveBeenCalled();
+		expect(mockRefreshPluginState).not.toHaveBeenCalled();
 	});
 
 	it("hides private and unknown metadata and does not dispatch them anonymously", async () => {
@@ -1040,7 +1138,7 @@ describe("astro middleware request-scoped db", () => {
 		const scopedDb = { _marker: "plugin-request" };
 		vi.mocked(createRequestScopedDb).mockReturnValue({ db: scopedDb as never, commit });
 		let refreshDb: unknown;
-		mockRefreshInstalledPluginRoute.mockImplementation(async () => {
+		mockRefreshPluginState.mockImplementation(async () => {
 			refreshDb = getRequestContext()?.db;
 		});
 		const { context } = createRequestContext({
@@ -1057,7 +1155,7 @@ describe("astro middleware request-scoped db", () => {
 		expect(commit).toHaveBeenCalledOnce();
 	});
 
-	it("keeps configured plugin GETs replica-eligible without refreshing installed state", async () => {
+	it("checks configured plugin route generations without changing replica eligibility", async () => {
 		mockMayNeedInstalledPluginRefresh.mockReturnValue(false);
 		const { context } = createRequestContext({
 			url: "https://example.com/_emdash/api/plugins/emdash-forms/catalog",
@@ -1070,8 +1168,7 @@ describe("astro middleware request-scoped db", () => {
 			} as never),
 		);
 		expect(response.status).toBe(200);
-		expect(mockMayNeedInstalledPluginRefresh).toHaveBeenCalledWith("emdash-forms");
-		expect(mockRefreshInstalledPluginRoute).not.toHaveBeenCalled();
+		expect(mockRefreshPluginState).toHaveBeenCalledWith("emdash-forms");
 	});
 
 	it("asks the adapter for a scoped db on anonymous public pages and exposes it via ALS", async () => {

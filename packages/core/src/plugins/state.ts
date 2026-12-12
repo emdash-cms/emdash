@@ -10,6 +10,7 @@ import { sql, type Compilable, type Kysely, type RawBuilder } from "kysely";
 import { executeAtomicBatchIfSupported, isSqlite } from "../database/dialect-helpers.js";
 import { withTransaction } from "../database/transaction.js";
 import type { Database } from "../database/types.js";
+import { invalidateObjectCache } from "../object-cache/index.js";
 
 export const PLUGIN_STATE_GENERATION_OPTION = "emdash:plugins:generation";
 export type PluginStateGeneration = bigint;
@@ -215,6 +216,8 @@ export class PluginStateRepository {
 	private recordGeneration(generation: bigint): void {
 		const previous = receipts.get(this.db);
 		if (previous === undefined || generation > previous) receipts.set(this.db, generation);
+		// Anonymous observers read this generation from cached site-settings snapshots.
+		invalidateObjectCache("settings");
 	}
 
 	/**

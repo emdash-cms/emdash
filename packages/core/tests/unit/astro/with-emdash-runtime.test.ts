@@ -38,6 +38,7 @@ const {
 		shutdown: vi.fn(async () => {}),
 		handlePluginApiRoute: vi.fn(async () => ({ success: true, data: { done: true } })),
 		runScheduledTasks: vi.fn(async () => ({ published: [] })),
+		ensurePluginStateFresh: vi.fn(async () => {}),
 	};
 	return {
 		MOCK_RUNTIME: runtime,
@@ -163,6 +164,7 @@ describe("withEmDashRuntime (#1887)", () => {
 			.mockReset()
 			.mockResolvedValue(MOCK_RUNTIME as never);
 		MOCK_RUNTIME.shutdown.mockClear();
+		MOCK_RUNTIME.ensurePluginStateFresh.mockClear();
 	});
 
 	it("creates a fresh runtime after dev-server shutdown", async () => {
@@ -286,6 +288,22 @@ describe("withEmDashRuntime (#1887)", () => {
 
 	it("supports a synchronous callback", async () => {
 		await expect(withEmDashRuntime(() => 42)).resolves.toBe(42);
+	});
+
+	it("refreshes plugin state after establishing the event scope", async () => {
+		const scopedDb = { _marker: "scoped" };
+		vi.mocked(MOCK_RUNTIME.ensurePluginStateFresh).mockImplementationOnce(async () => {
+			expect(getRequestContext()?.db).toBe(scopedDb);
+		});
+		vi.mocked(createRequestScopedDb).mockReturnValue({
+			db: scopedDb as never,
+			commit: vi.fn(),
+			close: vi.fn(),
+		});
+
+		await withEmDashRuntime(() => "ok");
+
+		expect(MOCK_RUNTIME.ensurePluginStateFresh).toHaveBeenCalledOnce();
 	});
 
 	it("runs the callback under the event-scoped db and commits/closes it", async () => {

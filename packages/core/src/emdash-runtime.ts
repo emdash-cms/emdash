@@ -1088,6 +1088,7 @@ export class EmDashRuntime {
 	private storageIndexesReady = new Set<string>();
 	private readonly pluginStateLock = createInitLock();
 	private appliedPluginGeneration = -1n;
+	private lastPluginGenerationCheckAt = -Infinity;
 	private pluginStateSnapshot?: PluginStateSnapshot;
 	private installedPluginSandboxAvailable: boolean;
 	// Cache changes can outlive a cancelled or superseded pipeline rebuild.
@@ -1207,6 +1208,7 @@ export class EmDashRuntime {
 	 * Returns the items promoted so callers can invalidate their cache tags.
 	 */
 	async publishScheduled(): Promise<PublishedRef[]> {
+		await this.ensurePluginStateFresh();
 		const { published } = await this.publishScheduledWithFence();
 		return published;
 	}
@@ -1262,6 +1264,7 @@ export class EmDashRuntime {
 				currentTime = now();
 			}
 			if (currentTime < next) break;
+			await this.ensurePluginStateFresh();
 			const result = await this.publishScheduledWithFence(onPublished, until, currentTime);
 			published.push(...result.published);
 			// A `scheduled_at` stored in a non-canonical format can sort after the
@@ -1303,6 +1306,8 @@ export class EmDashRuntime {
 		if (options.invalidateContentCache) {
 			this.pluginContentCacheInvalidator = options.invalidateContentCache;
 		}
+
+		await this.ensurePluginStateFresh();
 
 		// Try to materialize plugin-declared indexes before any scheduled plugin
 		// work runs. A partial result leaves failed plugins unmarked so the next
@@ -2161,10 +2166,33 @@ export class EmDashRuntime {
 		await this.refreshPluginState(pluginId);
 	}
 
+	/** Refresh dispatch state without making ordinary requests fail on a read error. */
+	async ensurePluginStateFresh(
+		options: { throttle?: boolean; generation?: bigint } = {},
+	): Promise<void> {
+		if (
+			this.runtimeDeps.plugins.length === 0 &&
+			this.sandboxedPluginEntries.length === 0 &&
+			!this.config.marketplace &&
+			!getRegistryConfigInput(this.config.registry)
+		)
+			return;
+		if (options.throttle && Date.now() - this.lastPluginGenerationCheckAt < 1_000) return;
+		if (options.throttle) this.lastPluginGenerationCheckAt = Date.now();
+		try {
+			await this.refreshPluginState(undefined, options.generation);
+		} catch (error) {
+			console.error(
+				"EmDash: Failed to refresh plugin state; retaining the last applied state:",
+				error,
+			);
+		}
+	}
+
 	/** Apply newer generation-tagged snapshots; callers choose their freshness boundary. */
-	async refreshPluginState(requestedPluginId?: string): Promise<void> {
+	async refreshPluginState(requestedPluginId?: string, observedGeneration?: bigint): Promise<void> {
 		const repo = new PluginStateRepository(this.db);
-		const generation = await repo.getGeneration();
+		const generation = observedGeneration ?? (await repo.getGeneration());
 		const pending = this.pluginStateSnapshot;
 		if (
 			generation > this.appliedPluginGeneration ||
@@ -3240,6 +3268,7 @@ export class EmDashRuntime {
 		// can swap the pipeline without reconstructing the CronExecutor.
 		const pipelineRef = { current: pipeline };
 		const invokeCronHook: InvokeCronHookFn = async (pluginId, event) => {
+			await runtimeRef.current?.ensurePluginStateFresh();
 			const result = await pipelineRef.current.invokeCronHook(pluginId, event);
 			if (!result.success && result.error) {
 				throw result.error;
@@ -3287,6 +3316,7 @@ export class EmDashRuntime {
 						if (!runtime) return;
 						const currentTime = deps.now?.() ?? new Date();
 						try {
+							await runtime.ensurePluginStateFresh();
 							await runtime.runScheduledMaintenanceTick({}, currentTime);
 						} catch (error) {
 							console.error("[scheduled] Maintenance tick failed:", error);

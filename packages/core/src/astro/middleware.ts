@@ -373,7 +373,10 @@ export async function withEmDashRuntime<T>(
 			"EmDash is not configured — withEmDashRuntime() requires the emdash() Astro integration.",
 		);
 	}
-	return runOutsideRequest(config, async (runtime) => run(runtime));
+	return runOutsideRequest(config, async (runtime) => {
+		await runtime.ensurePluginStateFresh();
+		return run(runtime);
+	});
 }
 
 /**
@@ -986,6 +989,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			!hasPreviewToken;
 
 		if (isAnonymousPublicPage(pageSignals, !!sessionUser)) {
+			let refreshPublicWriteState: (() => Promise<void>) | undefined;
 			const timings: Array<{ name: string; dur: number; desc?: string }> = [];
 			const mwStart = performance.now();
 
@@ -1052,6 +1056,12 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			if (runtimeInit && !probeFailed) {
 				try {
 					const runtime = await runtimeInit;
+					if (isWrite) refreshPublicWriteState = () => runtime.ensurePluginStateFresh();
+					const requestContext = getRequestContext();
+					if (requestContext) {
+						requestContext.onPluginStateGeneration = (generation) =>
+							runtime.ensurePluginStateFresh({ generation });
+					}
 					markSetupVerified();
 					const handlePublicPluginApiRoute = createPublicPluginApiRouteHandler(runtime);
 					const getPublicMediaUrl = providePublicMediaUrl(runtime.storage);
@@ -1117,6 +1127,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				lastContentWriteAt,
 			});
 			const runAnon = async () => {
+				await refreshPublicWriteState?.();
 				const t0 = performance.now();
 				const renderLocals = locals as RenderLocals;
 				const previous = renderLocals[ANONYMOUS_RENDER];
@@ -1199,6 +1210,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		// DO database via the same AsyncLocalStorage instance as the loader.
 		const doInit = async () => {
 			let refreshPluginRoutes: (() => Promise<void>) | undefined;
+			let refreshDispatchState: (() => Promise<void>) | undefined;
 			const timings: Array<{ name: string; dur: number; desc?: string }> = [];
 			const mwStart = performance.now();
 
@@ -1218,9 +1230,10 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				const installedPluginId = publicPath.startsWith("/_emdash/api/plugins/")
 					? publicPath.slice("/_emdash/api/plugins/".length).split("/")[0]
 					: undefined;
-				if (installedPluginId && runtime.mayNeedInstalledPluginRefresh(installedPluginId)) {
-					refreshPluginRoutes = () => runtime.refreshInstalledPluginRoute(installedPluginId);
+				if (installedPluginId) {
+					refreshPluginRoutes = () => runtime.refreshPluginState(installedPluginId);
 				}
+				refreshDispatchState = () => runtime.ensurePluginStateFresh({ throttle: !isWrite });
 				timings.push({ name: "rt", dur: performance.now() - t0, desc: "Runtime init" });
 				// Forward any sub-phase samples so cold-start breakdown is visible
 				// in Server-Timing. Each phase appears prefixed "rt." to distinguish
@@ -1334,7 +1347,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 						return runtime.db;
 					},
 					getPublicMediaUrl: providePublicMediaUrl(runtime.storage),
-					hooks: runtime.hooks,
+					get hooks() {
+						return runtime.hooks;
+					},
 					email: runtime.email,
 					configuredPlugins: runtime.configuredPlugins,
 					sandboxedPluginEntries: runtime.sandboxedPluginEntries,
@@ -1404,6 +1419,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			});
 
 			const renderAndFinalize = async () => {
+				if (!refreshPluginRoutes && (isWrite || isAuthenticated)) await refreshDispatchState?.();
 				// Warm isolates do not observe installs handled by another isolate.
 				// Refresh before downstream auth reads plugin route metadata, using
 				// the request-scoped database when the adapter provides one.
