@@ -8,5 +8,10 @@ export {
 	upstreamPath,
 	upstreamSegments,
 	withQuery,
-} from "@emdash-cms/admin/api-path";
-export type { ApiPath, ApiPathValue, QueryInit, QueryValue } from "@emdash-cms/admin/api-path";
+} from "@emdash-cms/internal-utils/api-path";
+export type {
+	ApiPath,
+	ApiPathValue,
+	QueryInit,
+	QueryValue,
+} from "@emdash-cms/internal-utils/api-path";

@@ -1,6 +1,7 @@
 {
 	"extends": "../../tsconfig.base.json",
 	"compilerOptions": {
+		"lib": ["ES2024", "DOM", "DOM.Iterable"],
 		"outDir": "dist",
 		"rootDir": "src",
 		"verbatimModuleSyntax": true

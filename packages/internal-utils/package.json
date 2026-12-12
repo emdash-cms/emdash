@@ -45,6 +45,10 @@
 		"./portable-text-marks": {
 			"types": "./dist/portable-text-marks.d.mts",
 			"default": "./dist/portable-text-marks.mjs"
+		},
+		"./api-path": {
+			"types": "./dist/api-path.d.mts",
+			"default": "./dist/api-path.mjs"
 		}
 	},
 	"scripts": {
