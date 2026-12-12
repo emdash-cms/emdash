@@ -101,12 +101,16 @@ To run general maintenance on a schedule other than every minute, pass the same 
 
 ## Build and deploy
 
-Build and deploy the site once to let Wrangler provision the named D1 database and R2 bucket. Wrangler uses the local login created by `pnpm wrangler login`.
+Build and deploy the site once to provision the named D1 database and R2 bucket. Authenticate first with `pnpm exec cf auth login` (or `pnpm wrangler login` on `@astrojs/cloudflare` 14).
+
+With `@astrojs/cloudflare` 15 and `cloudflare.config.ts`, deploy the prebuilt Worker output through `cf`:
 
 ```bash
 pnpm build
-pnpm wrangler deploy
+pnpm exec cf deploy --prebuilt
 ```
+
+Projects still on `@astrojs/cloudflare` 14 with `wrangler.jsonc` deploy with `pnpm wrangler deploy` instead.
 
 With the default `auto` migration mode, EmDash applies pending core migrations when the deployed Worker receives its first request. The Worker leaves [large content migrations](/deployment/core-migrations/#apply-large-content-migrations-from-the-cli) to `emdash migrate` and answers with 503 until they are applied. Use [Manage core database migrations](/deployment/core-migrations/) when a deployment pipeline must apply migrations before new code receives traffic or when you need to inspect, check, or recover a migration.
 
@@ -329,7 +333,7 @@ You do not have to declare the binding. `@astrojs/cloudflare` adds it to the Wor
 }
 ```
 
-To see what a deploy actually gets, read the generated config rather than `wrangler.jsonc`. A build writes `.wrangler/deploy/config.json`, which points `wrangler deploy` at the merged file (`dist/server/wrangler.json` by default). Look for an `images` entry there.
+To see what a deploy actually gets, read the generated config rather than the source config. On `@astrojs/cloudflare` 15, `astro build` writes `.cloudflare/output/v1/workers/default/worker.config.json` (look for `env.IMAGES`). On `@astrojs/cloudflare` 14, it writes `.wrangler/deploy/config.json`, which points `wrangler deploy` at the merged file (`dist/server/wrangler.json` by default; look for an `images` entry there).
 
 <Aside type="caution">
 	What a missing binding looks like depends on the media URL. On the internal route the endpoint

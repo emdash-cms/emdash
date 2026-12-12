@@ -110,35 +110,32 @@ export function parseTargetArg(argv: string[]): string | undefined {
 }
 
 const WORKER_LOADER_LINE = `"worker_loaders": [{ "binding": "LOADER" }],`;
+const CF_CONFIG_LOADER_LINE = "LOADER: bindings.workerLoader(),";
 const WORKER_LOADER_COMMENT =
 	"Sandboxed plugins require Worker Loader, available on Workers paid plans.";
 const WORKER_LOADER_DECL = /^(\s*)(?:\/\/\s*)?"worker_loaders"\s*:/;
+const CF_CONFIG_LOADER_DECL = /^(\s*)(?:\/\/\s*)?LOADER\s*:\s*bindings\.workerLoader\(\)\s*,?\s*$/;
 const WORKER_LOADER_OWN_COMMENT = /^\s*\/\/.*worker loader/i;
 const NEWLINE_SPLIT = /\r?\n/;
 
-/**
- * Enable or disable Worker Loader in a project's `wrangler.jsonc`.
- *
- * Older templates used a multi-line active block; current templates use a
- * canonical commented line so they deploy on the Workers free plan. Normalize
- * both shapes to keep scaffolding idempotent across the template rollout.
- */
-export function setWorkerLoader(
-	projectDir: string,
+function updateWorkerLoaderInFile(
+	target: string,
 	enabled: boolean,
-): "enabled" | "disabled" | "absent" {
-	const target = resolve(projectDir, "wrangler.jsonc");
-	if (!existsSync(target)) return "absent";
+	declPattern: RegExp,
+	canonicalLine: string,
+	multiLineTerminator?: string,
+): boolean {
+	if (!existsSync(target)) return false;
 
 	const original = readFileSync(target, "utf-8");
 	const newline = original.includes("\r\n") ? "\r\n" : "\n";
 	const lines = original.split(NEWLINE_SPLIT);
-	const declarationIndex = lines.findIndex((line) => WORKER_LOADER_DECL.test(line));
-	if (declarationIndex === -1) return "absent";
+	const declarationIndex = lines.findIndex((line) => declPattern.test(line));
+	if (declarationIndex === -1) return false;
 
 	let endIndex = declarationIndex;
-	if (!lines[declarationIndex].includes("]")) {
-		while (endIndex < lines.length - 1 && !lines[endIndex].trim().startsWith("]")) {
+	if (multiLineTerminator && !lines[declarationIndex].includes(multiLineTerminator)) {
+		while (endIndex < lines.length - 1 && !lines[endIndex].trim().startsWith(multiLineTerminator)) {
 			endIndex++;
 		}
 	}
@@ -148,17 +145,72 @@ export function setWorkerLoader(
 		startIndex = declarationIndex - 1;
 	}
 
-	const indent = WORKER_LOADER_DECL.exec(lines[declarationIndex])?.[1] ?? "\t";
+	const indent = declPattern.exec(lines[declarationIndex])?.[1] ?? "\t";
 	const replacement = enabled
-		? [`${indent}// ${WORKER_LOADER_COMMENT}`, `${indent}${WORKER_LOADER_LINE}`]
-		: [
-				`${indent}// ${WORKER_LOADER_COMMENT} Uncomment to enable:`,
-				`${indent}// ${WORKER_LOADER_LINE}`,
-			];
+		? [`${indent}// ${WORKER_LOADER_COMMENT}`, `${indent}${canonicalLine}`]
+		: [`${indent}// ${WORKER_LOADER_COMMENT} Uncomment to enable:`, `${indent}// ${canonicalLine}`];
 
 	lines.splice(startIndex, endIndex - startIndex + 1, ...replacement);
 	writeFileSync(target, lines.join(newline));
-	return enabled ? "enabled" : "disabled";
+	return true;
+}
+
+export interface SetWorkerLoaderResult {
+	status: "enabled" | "disabled" | "absent";
+	updatedFiles: ("cloudflare.config.ts" | "wrangler.jsonc")[];
+}
+
+/**
+ * Enable or disable Worker Loader in a project's `cloudflare.config.ts` and/or
+ * `wrangler.jsonc`, returning which config files were actually updated.
+ */
+export function setWorkerLoaderDetailed(
+	projectDir: string,
+	enabled: boolean,
+): SetWorkerLoaderResult {
+	const updatedFiles: ("cloudflare.config.ts" | "wrangler.jsonc")[] = [];
+	if (
+		updateWorkerLoaderInFile(
+			resolve(projectDir, "cloudflare.config.ts"),
+			enabled,
+			CF_CONFIG_LOADER_DECL,
+			CF_CONFIG_LOADER_LINE,
+		)
+	) {
+		updatedFiles.push("cloudflare.config.ts");
+	}
+	if (
+		updateWorkerLoaderInFile(
+			resolve(projectDir, "wrangler.jsonc"),
+			enabled,
+			WORKER_LOADER_DECL,
+			WORKER_LOADER_LINE,
+			"]",
+		)
+	) {
+		updatedFiles.push("wrangler.jsonc");
+	}
+
+	return {
+		status: updatedFiles.length === 0 ? "absent" : enabled ? "enabled" : "disabled",
+		updatedFiles,
+	};
+}
+
+/**
+ * Enable or disable Worker Loader in a project's `cloudflare.config.ts` and/or
+ * `wrangler.jsonc`.
+ *
+ * Older templates used a multi-line active block in `wrangler.jsonc`; current
+ * templates use a canonical commented line so they deploy on the Workers free
+ * plan. Normalize both config formats to keep scaffolding idempotent across
+ * template rollouts.
+ */
+export function setWorkerLoader(
+	projectDir: string,
+	enabled: boolean,
+): "enabled" | "disabled" | "absent" {
+	return setWorkerLoaderDetailed(projectDir, enabled).status;
 }
 
 const PNPM_COMMAND = /\bpnpm ([a-z][\w:-]*)/g;

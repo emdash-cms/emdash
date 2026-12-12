@@ -286,5 +286,47 @@ void test("the CLI exits unsuccessfully if no docs build is available", (t) => {
 	const result = spawnSync(process.execPath, [cliPath, directory], { encoding: "utf8" });
 	assert.equal(result.status, 1);
 	assert.ok(result.stderr.includes("Link check failed:"));
+	assert.ok(result.stderr.includes(".cloudflare/output/v1/workers/default/worker.config.json"));
 	assert.ok(result.stderr.includes(".wrangler/deploy/config.json"));
+});
+
+void test("the CLI checks static assets from Cloudflare BOS v1 build output", (t) => {
+	const directory = fixture(t, {
+		".cloudflare/output/v1/workers/default/worker.config.json": JSON.stringify({
+			manifest: { mainModule: "entry.mjs" },
+			env: { ASSETS: { type: "assets" } },
+		}),
+		".cloudflare/output/v1/workers/default/assets/guide/index.html":
+			'<h2 id="section">Section</h2><a href="#section">Link</a>',
+		".cloudflare/output/v1/workers/default/assets/_redirects": "/old/ /guide/ 301\n",
+	});
+	const result = spawnSync(process.execPath, [cliPath, directory], { encoding: "utf8" });
+	assert.equal(result.status, 0, result.stderr);
+	assert.ok(result.stdout.includes("HTML pages checked: 1; internal links checked: 1."));
+});
+
+void test("the CLI fails on malformed BOS v1 worker.config.json instead of falling back to Wrangler", (t) => {
+	const directory = fixture(t, {
+		".cloudflare/output/v1/workers/default/worker.config.json": "{ invalid json",
+		".wrangler/deploy/config.json": JSON.stringify({ configPath: "../../output/worker.json" }),
+		"output/worker.json": JSON.stringify({ assets: { directory: "../rendered" } }),
+		"rendered/guide/index.html": '<h2 id="section">Section</h2><a href="#section">Link</a>',
+	});
+	const result = spawnSync(process.execPath, [cliPath, directory], { encoding: "utf8" });
+	assert.equal(result.status, 1);
+	assert.ok(result.stderr.includes("Link check failed:"));
+});
+
+void test("the CLI fails when BOS v1 worker.config.json lacks an ASSETS binding", (t) => {
+	const directory = fixture(t, {
+		".cloudflare/output/v1/workers/default/worker.config.json": JSON.stringify({
+			manifest: { mainModule: "entry.mjs" },
+			env: {},
+		}),
+		".cloudflare/output/v1/workers/default/assets/guide/index.html":
+			'<h2 id="section">Section</h2><a href="#section">Link</a>',
+	});
+	const result = spawnSync(process.execPath, [cliPath, directory], { encoding: "utf8" });
+	assert.equal(result.status, 1);
+	assert.ok(result.stderr.includes("Link check failed:"));
 });

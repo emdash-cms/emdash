@@ -40,7 +40,7 @@
  *   d1:     astro dev + POST /_emdash/api/setup/dev-bypass. The dev-bypass
  *           endpoint is dead-code-eliminated from prod builds, so it's
  *           only reachable via dev mode. Local D1 state persists in
- *           .wrangler/state across dev → preview.
+ *           .cloudflare/state across dev -> preview.
  *
  * Usage:
  *   node scripts/query-counts.mjs                       # sqlite, compare
@@ -198,6 +198,7 @@ function resetSqliteState() {
 
 function resetD1State() {
 	rmSync(resolve(fixtureDir, ".wrangler"), { recursive: true, force: true });
+	rmSync(resolve(fixtureDir, ".cloudflare"), { recursive: true, force: true });
 }
 
 const buildMarkerPath = resolve(fixtureDir, "dist/.perf-target");
@@ -260,7 +261,7 @@ const astroBin = resolve(fixtureDir, "node_modules/.bin/astro");
 // D1: the CLI can't reach D1 over the Workers protocol, so we seed by
 // running astro dev once (dev-bypass is gated on import.meta.env.DEV
 // and is stripped from prod builds) and hitting the dev-bypass endpoint.
-// Local D1 state persists in .wrangler/state across dev → preview.
+// Local D1 state persists in .cloudflare/state across dev -> preview.
 async function seedD1ViaDevBypass(events) {
 	process.stdout.write(`--- seeding via astro dev + dev-bypass ---\n`);
 	await waitForPortFree(HOST, PORT);
@@ -559,9 +560,9 @@ async function runSqlite(events, streamEndSnapshots) {
 // first tagged hit lands on a genuinely cold workerd isolate; the
 // second hit shares that isolate.
 //
-// Seed must precede build: `astro dev` leaves `.wrangler/deploy/`
-// without the build-time `config.json` that `astro preview` requires,
-// so building afterwards is what makes the subsequent previews work.
+// Seed must precede build: resetD1State() wipes `.cloudflare` (including
+// `.cloudflare/output`) before seeding, so building afterwards writes the
+// BOS v1 worker output that subsequent `astro preview` runs serve.
 async function runD1(events, streamEndSnapshots) {
 	if (!skipSeed) {
 		resetD1State();

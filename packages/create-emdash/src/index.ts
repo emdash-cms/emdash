@@ -32,7 +32,7 @@ import {
 	replacePackageManagerCommands,
 	runCommand,
 	sanitizePackageName,
-	setWorkerLoader,
+	setWorkerLoaderDetailed,
 	writeEncryptionKey,
 } from "./utils.js";
 
@@ -419,7 +419,7 @@ async function main() {
 		const secretsFile = ".env";
 		const keyResult = writeEncryptionKey(projectDir, secretsFile);
 		ensureGitignored(projectDir, secretsFile);
-		const loaderResult = setWorkerLoader(projectDir, enableSandboxedPlugins);
+		const loaderResult = setWorkerLoaderDetailed(projectDir, enableSandboxedPlugins);
 
 		s.stop("Project created!");
 
@@ -444,13 +444,26 @@ async function main() {
 			p.log.info(`Wrote ${pc.cyan("EMDASH_ENCRYPTION_KEY")} to ${pc.cyan(secretsFile)}.`);
 		}
 
-		if (loaderResult === "enabled") {
+		const hasCfConfig = existsSync(resolve(projectDir, "cloudflare.config.ts"));
+		const updatedCfConfig = loaderResult.updatedFiles.includes("cloudflare.config.ts");
+
+		if (hasCfConfig && !updatedCfConfig) {
+			if (enableSandboxedPlugins) {
+				p.log.warn(
+					`Could not find ${pc.cyan("LOADER: bindings.workerLoader()")} in ${pc.cyan("cloudflare.config.ts")}. Add it manually under ${pc.cyan("worker.env")} to enable sandboxed plugins.`,
+				);
+			}
+		} else if (loaderResult.status === "enabled") {
+			const loaderBinding = updatedCfConfig ? "LOADER" : "worker_loaders";
+			const loaderFile = updatedCfConfig ? "cloudflare.config.ts" : "wrangler.jsonc";
 			p.log.info(
-				`Enabled sandboxed plugins (${pc.cyan("worker_loaders")} in ${pc.cyan("wrangler.jsonc")}; requires a Workers paid plan).`,
+				`Enabled sandboxed plugins (${pc.cyan(loaderBinding)} in ${pc.cyan(loaderFile)}; requires a Workers paid plan).`,
 			);
-		} else if (loaderResult === "disabled") {
+		} else if (loaderResult.status === "disabled") {
+			const loaderBinding = updatedCfConfig ? "LOADER" : "worker_loaders";
+			const loaderFile = updatedCfConfig ? "cloudflare.config.ts" : "wrangler.jsonc";
 			p.log.info(
-				`Sandboxed plugins are disabled. Uncomment ${pc.cyan("worker_loaders")} in ${pc.cyan("wrangler.jsonc")} to enable them later on a Workers paid plan.`,
+				`Sandboxed plugins are disabled. Uncomment ${pc.cyan(loaderBinding)} in ${pc.cyan(loaderFile)} to enable them later on a Workers paid plan.`,
 			);
 		}
 
