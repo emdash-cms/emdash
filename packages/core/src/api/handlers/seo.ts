@@ -150,9 +150,9 @@ async function getSitemapCollections(
  * Published, non-deleted rows with a slug that are not marked noindex.
  * Content without an SEO row is indexable by default.
  */
-function indexableRows(collection: string) {
+function indexableRows(collection: string, leadingTables = sql``) {
 	return sql`
-		FROM ${sql.ref(`ec_${collection}`)} c
+		FROM ${leadingTables} ${sql.ref(`ec_${collection}`)} c
 		LEFT JOIN _emdash_seo s
 			ON s.collection = ${collection}
 			AND s.content_id = c.id
@@ -232,7 +232,12 @@ export async function handleSitemapData(
 	db: Kysely<Database>,
 	/** When set, only return data for this collection. */
 	collectionSlug?: string,
-	options: { page?: number; pageSize?: number } = {},
+	options: {
+		page?: number;
+		pageSize?: number;
+		/** Fetch off-page hreflang siblings. Defaults to true. */
+		includeTranslations?: boolean;
+	} = {},
 ): Promise<ApiResult<SitemapDataResponse>> {
 	const page = options.page ?? 1;
 	const pageSize = options.pageSize ?? SITEMAP_PAGE_SIZE;
@@ -245,6 +250,22 @@ export async function handleSitemapData(
 			// the whole sitemap.
 			try {
 				const from = indexableRows(col.slug);
+				const columns = sql`c.slug, c.id, c.updated_at, c.published_at, c.locale,
+					c.translation_group, s.seo_image, s.updated_at AS seo_updated_at`;
+				// Drive sibling lookups from the page's groups. SQLite preserves CROSS JOIN
+				// order, avoiding a scan of all published rows when statistics are absent.
+				const groups = sql`(SELECT DISTINCT translation_group FROM page
+					WHERE translation_group IS NOT NULL) page_groups CROSS JOIN`;
+				const siblings =
+					options.includeTranslations === false
+						? sql``
+						: sql`
+					UNION ALL
+					SELECT ${columns}, 0 AS on_page
+					${indexableRows(col.slug, groups)}
+					AND c.translation_group = page_groups.translation_group
+					AND c.id NOT IN (SELECT id FROM page)
+				`;
 				const rows = await sql<{
 					slug: string | null;
 					id: string;
@@ -257,20 +278,14 @@ export async function handleSitemapData(
 					on_page: number | string;
 				}>`
 					WITH page AS (
-						SELECT c.id, c.translation_group
+						SELECT ${columns}
 						${from}
 						ORDER BY c.id
 						LIMIT ${pageSize} OFFSET ${(page - 1) * pageSize}
 					)
-					SELECT c.slug, c.id, c.updated_at, c.published_at, c.locale, c.translation_group,
-						s.seo_image, s.updated_at AS seo_updated_at,
-						CASE WHEN c.id IN (SELECT id FROM page) THEN 1 ELSE 0 END AS on_page
-					${from}
-					AND (
-						c.id IN (SELECT id FROM page)
-						OR c.translation_group IN (SELECT translation_group FROM page)
-					)
-					ORDER BY c.id
+					SELECT page.*, 1 AS on_page FROM page
+					${siblings}
+					ORDER BY id
 				`.execute(db);
 
 				const entries: SitemapContentEntry[] = [];
