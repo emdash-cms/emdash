@@ -1092,7 +1092,7 @@ msgstr "{sent, plural, other {Disureli # pengguna}}"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:13
 msgid "adminShell.pageTitle"
-msgstr ""
+msgstr "Admin {siteName}"
 
 #: packages/admin/src/locales/emails.ts:71
 msgid "{siteName} has moved to {siteHost}"
@@ -9460,7 +9460,7 @@ msgstr "Memuat {pluralLower}…"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:14
 msgid "adminShell.loading"
-msgstr ""
+msgstr "Memuat {siteName}..."
 
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:59
 msgid "Loading approval requests…"
