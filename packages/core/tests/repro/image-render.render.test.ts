@@ -470,6 +470,21 @@ describe("SVG media", () => {
 		expect(html).not.toContain("/_image?");
 	});
 
+	test("EmDashImage renders a CDN SVG as the original URL without an srcset", async () => {
+		const cdnSvgUrl = "https://quality-storage.example.com/01SVGLOGO.svg";
+		const html = await renderEmDashImage(
+			{ image: { id: "01SVGLOGO", src: cdnSvgUrl, width: 400, height: 100 }, alt: "Logo" },
+			request,
+		);
+		const tag = imgTag(html);
+
+		expect(attr(tag, "src")).toBe(cdnSvgUrl);
+		expect(attr(tag, "srcset")).toBeUndefined();
+		expect(attr(tag, "width")).toBe("400");
+		expect(attr(tag, "height")).toBe("100");
+		expect(html).not.toContain("/_image?");
+	});
+
 	test("EmDashImage still sends an SVG with explicit formats to the image service", async () => {
 		const html = await renderEmDashImage(
 			{
