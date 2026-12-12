@@ -32,7 +32,7 @@ export async function findMediaUsageActivationWriteFenceError(
 				status: 503,
 			};
 		}
-		seedIncrementalCaptureActive(row?.state === "active");
+		seedIncrementalCaptureActive(db, row?.state === "active");
 	} catch (error) {
 		console.error("[media-usage] Failed to check the activation write fence:", error);
 		return {

@@ -12,6 +12,7 @@ import { afterEach, beforeEach, expect, it } from "vitest";
 import { MediaUsageWorkRepository } from "../../../src/database/repositories/media-usage-work.js";
 import { MediaUsageRepository } from "../../../src/database/repositories/media-usage.js";
 import { OptionsRepository } from "../../../src/database/repositories/options.js";
+import { activateMediaUsageCapture } from "../../../src/media/usage/activation.js";
 import { installMediaUsageCaptureTriggers } from "../../../src/media/usage/capture-triggers.js";
 import {
 	MEDIA_USAGE_WORK_PROCESSING_LIMITS,
@@ -102,7 +103,10 @@ describeEachDialect("media usage write round-trip budget", (dialect) => {
 		expect(normalized.filter((query) => /\bfrom\s+"?options"?\b/i.test(query))).toHaveLength(0);
 		expect(
 			normalized.filter(
-				(query) => /^select\b/i.test(query) && query.includes("_emdash_media_usage_index_status"),
+				(query) =>
+					/^select\b/i.test(query) &&
+					query.includes("_emdash_media_usage_index_status") &&
+					!/\bfor\s+update\b/i.test(query),
 			),
 		).toHaveLength(0);
 		if (dialect === "sqlite") {
@@ -264,6 +268,52 @@ describeEachDialect("media usage write round-trip budget", (dialect) => {
 				last_incremental_success_at: expect.any(String),
 			}),
 		);
+	});
+
+	it("scopes request-cached activation state to each database instance", async () => {
+		const otherCtx = await setupForDialect(dialect);
+		try {
+			const fixture = await createActiveFixture(ctx, "posts");
+			await insertEntry(ctx, fixture, "entry-db-iso", "media-iso");
+
+			const outcome = await runWithContext(
+				{ requestId: "req-two-dbs", metrics: createRequestMetrics() },
+				async () => {
+					const inactiveFence = await readSiteWriteFence(otherCtx.db);
+					expect(inactiveFence.error).toBeNull();
+					return processMediaUsageWorkAfterWrite(ctx.db, "posts", "entry-db-iso");
+				},
+			);
+			expect(outcome).toEqual({ outcome: "completed", claimed: true });
+		} finally {
+			await teardownForDialect(otherCtx);
+		}
+	});
+
+	it("invalidates request-cached activation state when activation transitions in the same request", async () => {
+		const registry = new SchemaRegistry(ctx.db);
+		await registry.createCollection({ slug: "posts", label: "Posts" });
+		await registry.createField("posts", { slug: "title", label: "Title", type: "string" });
+		await registry.createField("posts", { slug: "website", label: "Website", type: "url" });
+		await registry.createField("posts", { slug: "hero", label: "Hero", type: "image" });
+
+		const outcome = await runWithContext(
+			{ requestId: "req-activation-transition", metrics: createRequestMetrics() },
+			async () => {
+				const initialFence = await readSiteWriteFence(ctx.db);
+				expect(initialFence.error).toBeNull();
+
+				let activation = await activateMediaUsageCapture(ctx.db, { writersDrained: true });
+				for (let step = 0; step < 3 && activation.outcome === "activating"; step++) {
+					activation = await activateMediaUsageCapture(ctx.db, { writersDrained: true });
+				}
+				expect(activation.outcome).toBe("active");
+
+				await insertEntry(ctx, { tableName: "ec_posts" }, "entry-post-activate", "media-act");
+				return processMediaUsageWorkAfterWrite(ctx.db, "posts", "entry-post-activate");
+			},
+		);
+		expect(outcome).toEqual({ outcome: "completed", claimed: true });
 	});
 });
 

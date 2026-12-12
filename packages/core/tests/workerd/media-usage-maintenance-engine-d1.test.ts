@@ -200,7 +200,7 @@ it("finishes abandoned repair coverage across bounded D1 maintenance ticks", asy
 
 it("bounds a large content repair and preserves its partial status", async () => {
 	const slug = `d1_repair_${Date.now().toString(36)}`;
-	const collection = await seedRepairCollection(slug, 180, 1);
+	const collection = await seedRepairCollection(slug, 240, 1);
 	const { db, measurement, metrics } = instrumentedD1();
 	const result = await runWithContext({ editMode: false, metrics }, () =>
 		repairContentMediaUsageCollection(db, { collectionSlug: slug }),
@@ -219,7 +219,7 @@ it("bounds a large content repair and preserves its partial status", async () =>
 
 	expect(result.status).toBe("partial");
 	expect(result.indexedSourceCount).toBeGreaterThan(0);
-	expect(result.indexedSourceCount).toBeLessThan(180);
+	expect(result.indexedSourceCount).toBeLessThan(240);
 	expect(result.lastErrorCode).toBe("CONTENT_USAGE_QUERY_LIMIT");
 	expect(status).toMatchObject({
 		status: "partial",

@@ -12,14 +12,39 @@ import {
 const ACTIVATION_KEY = "incremental_capture";
 const ACTIVATION_ERROR_CODE = "MEDIA_USAGE_ACTIVATION_FAILED";
 export const MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION = 1;
-export const MEDIA_USAGE_INCREMENTAL_CAPTURE_CACHE_KEY = "mediaUsage:incrementalCaptureActive";
+const ACTIVATION_DB_ID_STORE_KEY = Symbol.for("@emdash-cms/core/media-usage-activation-db-ids@1");
 
-export function seedIncrementalCaptureActive(active: boolean): void {
-	setRequestCacheEntry(MEDIA_USAGE_INCREMENTAL_CAPTURE_CACHE_KEY, active);
+interface ActivationDbIdStore {
+	ids: WeakMap<Kysely<Database>, number>;
+	nextId: number;
 }
 
-export function invalidateIncrementalCaptureActive(): void {
-	clearRequestCacheEntry(MEDIA_USAGE_INCREMENTAL_CAPTURE_CACHE_KEY);
+function getActivationDbId(db: Kysely<Database>): number {
+	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- globalThis singleton pattern
+	const holder = globalThis as Record<symbol, ActivationDbIdStore | undefined>;
+	let store = holder[ACTIVATION_DB_ID_STORE_KEY];
+	if (!store) {
+		store = { ids: new WeakMap(), nextId: 1 };
+		holder[ACTIVATION_DB_ID_STORE_KEY] = store;
+	}
+	let id = store.ids.get(db);
+	if (id === undefined) {
+		id = store.nextId++;
+		store.ids.set(db, id);
+	}
+	return id;
+}
+
+export function getIncrementalCaptureActiveCacheKey(db: Kysely<Database>): string {
+	return `mediaUsage:incrementalCaptureActive:${getActivationDbId(db)}`;
+}
+
+export function seedIncrementalCaptureActive(db: Kysely<Database>, active: boolean): void {
+	setRequestCacheEntry(getIncrementalCaptureActiveCacheKey(db), active);
+}
+
+export function invalidateIncrementalCaptureActive(db: Kysely<Database>): void {
+	clearRequestCacheEntry(getIncrementalCaptureActiveCacheKey(db));
 }
 
 export class MediaUsageActivationVersionMismatchError extends Error {}
@@ -484,7 +509,7 @@ async function claimActivation(
 			);
 	}
 	const claimed = await claim.returningAll().executeTakeFirst();
-	if (claimed) invalidateIncrementalCaptureActive();
+	if (claimed) invalidateIncrementalCaptureActive(db);
 	return claimed ?? null;
 }
 
@@ -720,7 +745,7 @@ async function finalizeActivation(
 		)
 		.executeTakeFirst();
 	const updated = Number(result.numUpdatedRows ?? 0) > 0;
-	if (updated) invalidateIncrementalCaptureActive();
+	if (updated) invalidateIncrementalCaptureActive(db);
 	return updated;
 }
 
@@ -738,7 +763,7 @@ async function recordActivationFailure(db: Kysely<Database>, leaseToken: string)
 		.where("runtime_generation", "=", MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION)
 		.where("lease_token", "=", leaseToken)
 		.execute();
-	invalidateIncrementalCaptureActive();
+	invalidateIncrementalCaptureActive(db);
 }
 
 function activeActivationLease(db: Kysely<Database>, leaseToken: string): RawBuilder<boolean> {

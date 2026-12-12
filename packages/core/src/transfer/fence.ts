@@ -132,7 +132,7 @@ export async function readSiteWriteFence(
 			exportRunning,
 		};
 	}
-	seedIncrementalCaptureActive(row?.media_state === "active");
+	seedIncrementalCaptureActive(db, row?.media_state === "active");
 	return { error: null, exportRunning };
 }
 

@@ -10,7 +10,7 @@ import { withTransaction } from "../../database/transaction.js";
 import type { Database } from "../../database/types.js";
 import { requestCached } from "../../request-cache.js";
 import { getRequestContext } from "../../request-context.js";
-import { MEDIA_USAGE_INCREMENTAL_CAPTURE_CACHE_KEY } from "./activation.js";
+import { getIncrementalCaptureActiveCacheKey } from "./activation.js";
 import { loadCurrentCollectionMediaUsageFieldRows } from "./content-fields.js";
 import {
 	contentRefreshKey,
@@ -446,7 +446,7 @@ function canContinueBulkWork(): boolean {
 }
 
 async function isIncrementalCaptureActive(db: Kysely<Database>): Promise<boolean> {
-	return requestCached(MEDIA_USAGE_INCREMENTAL_CAPTURE_CACHE_KEY, async () => {
+	return requestCached(getIncrementalCaptureActiveCacheKey(db), async () => {
 		const row = await db
 			.selectFrom("_emdash_media_usage_activation")
 			.select("state")
