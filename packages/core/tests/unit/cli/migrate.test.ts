@@ -1,6 +1,8 @@
+import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { promisify } from "node:util";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -635,6 +637,85 @@ describe("project-local migration module resolution", () => {
 			kind: "test",
 			label: `${root}/project.db`,
 			fingerprint: "c".repeat(64),
+		});
+	});
+
+	it("parses --cloudflare-config and --cloudflare-mode CLI flags into executor overrides", async () => {
+		const root = await mkdtemp(join(tmpdir(), "emdash-cli-cf-flags-"));
+		tempDirectories.push(root);
+		const identity = await createCoreMigrationIdentity("1.2.3", ["001_initial"]);
+		const modules = join(root, "node_modules");
+		const emdashPackage = join(modules, "emdash");
+		await writeFile(join(root, "package.json"), '{"type":"module"}');
+		await writeModule(
+			join(emdashPackage, "package.json"),
+			JSON.stringify({
+				name: "emdash",
+				type: "module",
+				exports: {
+					"./migrations": "./migrations.js",
+					"./project-executor": "./executor.js",
+				},
+			}),
+		);
+		await writeModule(
+			join(emdashPackage, "migrations.js"),
+			`export async function getCoreMigrationIdentity() { return ${JSON.stringify(identity)}; }`,
+		);
+		await writeModule(
+			join(emdashPackage, "executor.js"),
+			`export async function createMigrationExecutor(_config, context) {
+				const target = {
+					kind: "d1",
+					label: String(context.overrides?.cloudflareConfig ?? "missing"),
+					environment: String(context.overrides?.cloudflareMode ?? "missing"),
+					fingerprint: "${"d".repeat(64)}",
+				};
+				return {
+					target,
+					async execute() {
+						return { target, knownApplied: ["001_initial"], pending: [], unknownApplied: [], executed: [] };
+					},
+				};
+			}`,
+		);
+		const manifestPath = join(root, ".emdash", "migrations.json");
+		await writeModule(
+			manifestPath,
+			JSON.stringify({
+				schemaVersion: 1,
+				emdashVersion: identity.emdashVersion,
+				migrationSet: { names: [...identity.names], fingerprint: identity.fingerprint },
+				i18n: null,
+				database: {
+					type: "sqlite",
+					executorEntrypoint: "emdash/project-executor",
+					executorConfig: { binding: "DB" },
+				},
+			}),
+		);
+
+		const cliEntry = resolve(import.meta.dirname, "../../../dist/cli/index.mjs");
+		const execFileAsync = promisify(execFile);
+		const { stdout } = await execFileAsync(
+			process.execPath,
+			[
+				cliEntry,
+				"migrate",
+				"--status",
+				"--json",
+				"--cloudflare-config",
+				"cloudflare.config.ts",
+				"--cloudflare-mode",
+				"staging",
+			],
+			{ cwd: root },
+		);
+		const report = JSON.parse(stdout);
+		expect(report.target).toMatchObject({
+			kind: "d1",
+			label: "cloudflare.config.ts",
+			environment: "staging",
 		});
 	});
 });

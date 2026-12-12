@@ -35,9 +35,13 @@ describe("export-seed local database selection", () => {
 		await rm(root, { recursive: true, force: true });
 	});
 
-	async function addD1(name = "0123456789abcdef.sqlite") {
-		await mkdir(d1Directory, { recursive: true });
-		const path = join(d1Directory, name);
+	async function addD1(
+		name = "0123456789abcdef.sqlite",
+		stateDir: ".wrangler" | ".cloudflare" = ".wrangler",
+	) {
+		const targetDir = join(project, stateDir, "state/v3/d1/miniflare-D1DatabaseObject");
+		await mkdir(targetDir, { recursive: true });
+		const path = join(targetDir, name);
 		await copyFile(fixture, path);
 		return path;
 	}
@@ -46,21 +50,25 @@ describe("export-seed local database selection", () => {
 		await runCommand(exportSeedCommand, { rawArgs: ["--cwd", project, ...args] });
 	}
 
-	it("exports the single Wrangler D1 database as JSON when data.db is absent", async () => {
-		const path = await addD1();
-		const before = await readFile(path);
+	it.each([".wrangler", ".cloudflare"] as const)(
+		"exports the single local D1 database from %s when data.db is absent",
+		async (stateDir) => {
+			const path = await addD1("0123456789abcdef.sqlite", stateDir);
+			const before = await readFile(path);
 
-		await run();
+			await run();
 
-		expect(JSON.parse(vi.mocked(console.log).mock.calls[0]![0])).toMatchObject({ version: "1" });
-		expect(process.stderr.write).toHaveBeenCalledWith(`Database: ${path}\n`);
-		expect(await readFile(path)).toEqual(before);
-	}, 15_000);
+			expect(JSON.parse(vi.mocked(console.log).mock.calls[0]![0])).toMatchObject({ version: "1" });
+			expect(process.stderr.write).toHaveBeenCalledWith(`Database: ${path}\n`);
+			expect(await readFile(path)).toEqual(before);
+		},
+		15_000,
+	);
 
 	it("prefers an existing data.db even when multiple D1 databases exist", async () => {
 		await copyFile(fixture, join(project, "data.db"));
 		await addD1();
-		await addD1("another.sqlite");
+		await addD1("another.sqlite", ".cloudflare");
 
 		await run();
 
@@ -69,11 +77,20 @@ describe("export-seed local database selection", () => {
 
 	it.each(["--database", "-d"])("honors an explicit %s path over D1 discovery", async (option) => {
 		await copyFile(fixture, join(project, "custom.db"));
-		await addD1();
+		await addD1("0123456789abcdef.sqlite", ".cloudflare");
 
 		await run(option, "custom.db");
 
 		expect(process.stderr.write).toHaveBeenCalledWith(`Database: ${join(project, "custom.db")}\n`);
+	});
+
+	it("ignores a non-directory .cloudflare path and still discovers a Wrangler D1 database", async () => {
+		await writeFile(join(project, ".cloudflare"), "not a directory");
+		const path = await addD1("0123456789abcdef.sqlite", ".wrangler");
+
+		await run();
+
+		expect(process.stderr.write).toHaveBeenCalledWith(`Database: ${path}\n`);
 	});
 
 	it("does not fall back when an explicitly selected data.db is missing", async () => {
@@ -83,11 +100,11 @@ describe("export-seed local database selection", () => {
 		expect(console.log).not.toHaveBeenCalled();
 	});
 
-	it("lists ambiguous D1 candidates and asks for --database without exporting", async () => {
-		const first = await addD1();
-		const second = await addD1("another.sqlite");
+	it("lists ambiguous D1 candidates across state directories and asks for --database without exporting", async () => {
+		const first = await addD1("0123456789abcdef.sqlite", ".cloudflare");
+		const second = await addD1("another.sqlite", ".wrangler");
 
-		await expect(run()).rejects.toThrow(/multiple local Wrangler D1 databases/i);
+		await expect(run()).rejects.toThrow(/multiple local D1 databases/i);
 		await expect(run()).rejects.toThrow(first);
 		await expect(run()).rejects.toThrow(second);
 		await expect(run()).rejects.toThrow("--database");

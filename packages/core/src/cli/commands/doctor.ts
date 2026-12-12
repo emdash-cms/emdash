@@ -5,8 +5,8 @@
  * Cloudflare Worker scheduler wiring (Cron Trigger + scheduled() handler).
  */
 
-import { access, readFile } from "node:fs/promises";
-import { resolve } from "node:path";
+import { access, readFile, realpath } from "node:fs/promises";
+import { isAbsolute, relative, resolve } from "node:path";
 
 import { defineCommand } from "citty";
 import consola from "consola";
@@ -20,6 +20,11 @@ import {
 } from "../../database/datetime-storage.js";
 import { listTablesLike } from "../../database/dialect-helpers.js";
 import { getMigrationStatus } from "../../database/migrations/runner.js";
+import {
+	CLOUDFLARE_CONFIG_FILENAME,
+	isCloudflareConfigPath,
+	loadProjectCloudflareConfig,
+} from "../../utils/cloudflare-config.js";
 
 export interface CheckResult {
 	name: string;
@@ -27,24 +32,43 @@ export interface CheckResult {
 	message: string;
 }
 
-const WRANGLER_CONFIG_FILES = ["wrangler.jsonc", "wrangler.json", "wrangler.toml"] as const;
+const CLOUDFLARE_CONFIG_FILES = [
+	CLOUDFLARE_CONFIG_FILENAME,
+	"wrangler.jsonc",
+	"wrangler.json",
+	"wrangler.toml",
+] as const;
 const CLOUDFLARE_WORKER_MODULE = "@emdash-cms/cloudflare/worker";
 const WORKER_FIX = `export { EmDashWorker as default, EmDashRoom, EmDashRoomSite, PluginBridge } from "${CLOUDFLARE_WORKER_MODULE}";`;
 const MAIN_FIX_JSONC = `"main": "./src/worker.ts"`;
 const MAIN_FIX_TOML = `main = "./src/worker.ts"`;
+const MAIN_FIX_CLOUDFLARE = `worker: { entrypoint } (from \`import * as entrypoint from "./src/worker.ts" with { type: "cf-worker" }\`)`;
 const TRIGGER_FIX_JSONC = `"triggers": { "crons": ["* * * * *"] }`;
 const TRIGGER_FIX_TOML = `[triggers]\ncrons = ["* * * * *"]`;
+const TRIGGER_FIX_CLOUDFLARE = `triggers.scheduled({ schedule: "* * * * *" }) in worker.triggers (from \`import { triggers } from "cf/config"\`)`;
 const EMDASH_WORKER_SUBCLASS_PATTERN =
 	/export\s+default\s+class(?:\s+[A-Za-z_$][\w$]*)?\s+extends\s+EmDashWorker\b/m;
 const SCHEDULED_FACTORY_CALL_PATTERN = /\bcreateScheduledHandler\s*\(/m;
 const RPC_INVALIDATION_OPTION_PATTERN = /\binvalidateViaDefaultEntrypoint\s*:\s*true\b/m;
 const SCHEDULED_HANDLER_PATTERN = /\bscheduled\s*:\s*createScheduledHandler\s*\(/m;
 
+function isFilesystemEntrypoint(entrypoint: string): boolean {
+	return (
+		isAbsolute(entrypoint) ||
+		entrypoint.startsWith("./") ||
+		entrypoint.startsWith("../") ||
+		entrypoint.startsWith(".\\") ||
+		entrypoint.startsWith("..\\")
+	);
+}
+
 function triggerFix(configPath: string): string {
+	if (isCloudflareConfigPath(configPath)) return TRIGGER_FIX_CLOUDFLARE;
 	return configPath.endsWith(".toml") ? TRIGGER_FIX_TOML : TRIGGER_FIX_JSONC;
 }
 
 function mainFix(configPath: string): string {
+	if (isCloudflareConfigPath(configPath)) return MAIN_FIX_CLOUDFLARE;
 	return configPath.endsWith(".toml") ? MAIN_FIX_TOML : MAIN_FIX_JSONC;
 }
 
@@ -69,8 +93,8 @@ function sourcePosition(source: string, offset: number): { line: number; column:
 	};
 }
 
-async function findWranglerConfig(cwd: string): Promise<string | null> {
-	for (const filename of WRANGLER_CONFIG_FILES) {
+async function findCloudflareConfig(cwd: string): Promise<string | null> {
+	for (const filename of CLOUDFLARE_CONFIG_FILES) {
 		const path = resolve(cwd, filename);
 		if (await fileExists(path)) return path;
 	}
@@ -111,53 +135,81 @@ function workerExportsScheduledMaintenance(source: string): "rpc" | "legacy" | "
 	return null;
 }
 
-export async function checkSchedulerWiring(cwd: string): Promise<CheckResult[]> {
-	const configPath = await findWranglerConfig(cwd);
+export async function checkSchedulerWiring(
+	cwd: string,
+	options?: { cloudflareMode?: string },
+): Promise<CheckResult[]> {
+	const configPath = await findCloudflareConfig(cwd);
 	if (!configPath) return [];
-	return checkSchedulerWiringAtPath(cwd, configPath);
+	return checkSchedulerWiringAtPath(cwd, configPath, options?.cloudflareMode);
 }
 
-async function checkSchedulerWiringAtPath(cwd: string, configPath: string): Promise<CheckResult[]> {
-	const configSource = await readFile(configPath, "utf8");
-	let parsed: unknown;
-	if (configPath.endsWith(".toml")) {
+async function checkSchedulerWiringAtPath(
+	cwd: string,
+	configPath: string,
+	cloudflareMode?: string,
+): Promise<CheckResult[]> {
+	let parsed: Record<string, unknown>;
+	const isCloudflareConfig = isCloudflareConfigPath(configPath);
+	if (isCloudflareConfig) {
+		const mode =
+			cloudflareMode !== undefined && cloudflareMode.trim().length > 0
+				? cloudflareMode
+				: "production";
 		try {
-			parsed = parseToml(configSource);
+			parsed = (await loadProjectCloudflareConfig(configPath, mode, cwd)).rawConfig;
 		} catch (error) {
 			return [
 				{
 					name: "scheduler config",
 					status: "fail",
-					message: `could not parse ${configPath}: ${error instanceof Error ? error.message : "invalid TOML"} — fix the Wrangler configuration syntax`,
+					message: `could not load ${configPath}: ${error instanceof Error ? error.message : "invalid Cloudflare config"} - fix the Cloudflare configuration`,
 				},
 			];
 		}
 	} else {
-		const parseErrors: ParseError[] = [];
-		parsed = parse(configSource, parseErrors, {
-			allowTrailingComma: true,
-			disallowComments: false,
-		});
-		if (parseErrors.length > 0) {
-			const error = parseErrors[0];
-			const { line, column } = sourcePosition(configSource, error.offset);
+		let rawParsed: unknown;
+		const configSource = await readFile(configPath, "utf8");
+		if (configPath.endsWith(".toml")) {
+			try {
+				rawParsed = parseToml(configSource);
+			} catch (error) {
+				return [
+					{
+						name: "scheduler config",
+						status: "fail",
+						message: `could not parse ${configPath}: ${error instanceof Error ? error.message : "invalid TOML"} - fix the Wrangler configuration syntax`,
+					},
+				];
+			}
+		} else {
+			const parseErrors: ParseError[] = [];
+			rawParsed = parse(configSource, parseErrors, {
+				allowTrailingComma: true,
+				disallowComments: false,
+			});
+			if (parseErrors.length > 0) {
+				const error = parseErrors[0];
+				const { line, column } = sourcePosition(configSource, error.offset);
+				return [
+					{
+						name: "scheduler config",
+						status: "fail",
+						message: `could not parse ${configPath}: ${printParseErrorCode(error.error)} at line ${line}, column ${column} - fix the Wrangler configuration syntax`,
+					},
+				];
+			}
+		}
+		if (!isRecord(rawParsed)) {
 			return [
 				{
 					name: "scheduler config",
 					status: "fail",
-					message: `could not parse ${configPath}: ${printParseErrorCode(error.error)} at line ${line}, column ${column} — fix the Wrangler configuration syntax`,
+					message: `could not parse ${configPath}: expected an object - fix the Wrangler configuration syntax`,
 				},
 			];
 		}
-	}
-	if (!isRecord(parsed)) {
-		return [
-			{
-				name: "scheduler config",
-				status: "fail",
-				message: `could not parse ${configPath}: expected an object — fix the Wrangler configuration syntax`,
-			},
-		];
+		parsed = rawParsed;
 	}
 
 	const triggers = isRecord(parsed.triggers) ? parsed.triggers : null;
@@ -166,16 +218,45 @@ async function checkSchedulerWiringAtPath(cwd: string, configPath: string): Prom
 		triggers.crons.some((cron) => typeof cron === "string" && cron.trim().length > 0);
 	const main = typeof parsed.main === "string" && parsed.main.trim() ? parsed.main : null;
 	if (!main) {
+		if (isCloudflareConfig && !hasCronTrigger) {
+			return [];
+		}
+		const label = isCloudflareConfig ? "Cloudflare" : "Wrangler";
 		return [
 			{
 				name: "scheduler handler",
 				status: "fail",
-				message: `Wrangler configuration has no Worker entry to inspect — add ${mainFix(configPath)}, then export: ${WORKER_FIX}`,
+				message: `${label} configuration has no Worker entry to inspect - add ${mainFix(configPath)}, then export: ${WORKER_FIX}`,
+			},
+		];
+	}
+
+	if (isCloudflareConfig && !isFilesystemEntrypoint(main)) {
+		if (!hasCronTrigger) {
+			return [];
+		}
+		return [
+			{
+				name: "scheduler handler",
+				status: "fail",
+				message: `Cron Trigger is configured, but ${main} is a package entrypoint that cannot be inspected for EmDash scheduled() maintenance - point ${mainFix(configPath)} at a local Worker file exporting: ${WORKER_FIX}`,
 			},
 		];
 	}
 
 	const workerPath = resolve(cwd, main);
+	let displayMain = main;
+	if (isAbsolute(main)) {
+		try {
+			const [resolvedCwd, resolvedWorkerPath] = await Promise.all([
+				realpath(cwd),
+				realpath(workerPath),
+			]);
+			displayMain = relative(resolvedCwd, resolvedWorkerPath) || main;
+		} catch {
+			displayMain = relative(cwd, workerPath) || main;
+		}
+	}
 	let scheduledHandler: "rpc" | "legacy" | "custom" | null = null;
 	try {
 		const workerSource = await readFile(workerPath, "utf8");
@@ -205,7 +286,7 @@ async function checkSchedulerWiringAtPath(cwd: string, configPath: string): Prom
 			{
 				name: "scheduler handler",
 				status: "fail",
-				message: `Cron Trigger is configured, but ${main} does not export EmDash scheduled() maintenance — replace its Worker export with: ${WORKER_FIX}`,
+				message: `Cron Trigger is configured, but ${displayMain} does not export EmDash scheduled() maintenance - replace its Worker export with: ${WORKER_FIX}`,
 			},
 		];
 	}
@@ -234,15 +315,21 @@ async function checkSchedulerWiringAtPath(cwd: string, configPath: string): Prom
 		{
 			name: "scheduler wiring",
 			status: "pass",
-			message: `Cron Trigger and scheduled() handler found (${main})${cacheHint}`,
+			message: `Cron Trigger and scheduled() handler found (${displayMain})${cacheHint}`,
 		},
 	];
 }
 
-export async function checkDoctor(cwd: string, dbPath: string): Promise<CheckResult[]> {
+export async function checkDoctor(
+	cwd: string,
+	dbPath: string,
+	options?: { cloudflareMode?: string },
+): Promise<CheckResult[]> {
 	const results = await checkDatabase(dbPath);
-	const configPath = await findWranglerConfig(cwd);
-	if (configPath) results.push(...(await checkSchedulerWiringAtPath(cwd, configPath)));
+	const configPath = await findCloudflareConfig(cwd);
+	if (configPath) {
+		results.push(...(await checkSchedulerWiringAtPath(cwd, configPath, options?.cloudflareMode)));
+	}
 
 	return results;
 }
@@ -410,6 +497,11 @@ export const doctorCommand = defineCommand({
 			description: "Working directory",
 			default: process.cwd(),
 		},
+		"cloudflare-mode": {
+			type: "string",
+			description:
+				"Cloudflare config mode when inspecting cloudflare.config.ts (default: production)",
+		},
 		json: {
 			type: "boolean",
 			description: "Output results as JSON",
@@ -420,7 +512,9 @@ export const doctorCommand = defineCommand({
 		const cwd = resolve(args.cwd);
 		const dbPath = resolve(cwd, args.database);
 
-		const results = await checkDoctor(cwd, dbPath);
+		const results = await checkDoctor(cwd, dbPath, {
+			cloudflareMode: args["cloudflare-mode"],
+		});
 		const fails = results.filter((result) => result.status === "fail");
 
 		if (args.json) {

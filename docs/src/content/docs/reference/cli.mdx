@@ -71,17 +71,18 @@ Without `--force`, an initialized database is left unchanged. This command opens
 
 ### `emdash doctor`
 
-Check a local SQLite database for connection, migration, collection, table, and user problems. If the project has a Wrangler configuration, the command also checks that a Cron Trigger and EmDash `scheduled()` handler are configured together.
+Check a local SQLite database for connection, migration, collection, table, and user problems. If the project has a Cloudflare (`cloudflare.config.ts`) or Wrangler configuration, the command also checks that a Cron Trigger and EmDash `scheduled()` handler are configured together.
 
 ```bash
 npx emdash doctor [options]
 ```
 
-| Option       | Alias | Description               | Default       |
-| ------------ | ----- | ------------------------- | ------------- |
-| `--database` | `-d`  | SQLite database path      | `./data.db`   |
-| `--cwd`      |       | Project working directory | Current directory |
-| `--json`     |       | Emit structured results   | `false`       |
+| Option              | Alias | Description                                                   | Default           |
+| ------------------- | ----- | ------------------------------------------------------------- | ----------------- |
+| `--database`        | `-d`  | SQLite database path                                          | `./data.db`       |
+| `--cwd`             |       | Project working directory                                     | Current directory |
+| `--cloudflare-mode` |       | Cloudflare config mode when inspecting `cloudflare.config.ts` | `production`      |
+| `--json`            |       | Emit structured results                                       | `false`           |
 
 The command reports each check as pass, warning, or failure and exits non-zero when a check fails.
 
@@ -138,7 +139,9 @@ By default the command discovers the project root and reads `.emdash/migrations.
 | `--d1 <uuid-or-name>` | Select a D1 database explicitly |
 | `--account-id <id>` | Select a Cloudflare account explicitly |
 | `--wrangler-config <path>` | Read D1 binding metadata from an explicit Wrangler config |
-| `--wrangler-env <name>` | Select an environment; requires `--wrangler-config` |
+| `--wrangler-env <name>` | Select a Wrangler environment; requires `--wrangler-config` |
+| `--cloudflare-config <path>` | Read D1 binding metadata from an explicit Cloudflare config (e.g. `cloudflare.config.ts`) |
+| `--cloudflare-mode <name>` | Select a Cloudflare config mode (defaults to `production`); requires `--cloudflare-config` |
 
 Interactive human-readable apply, lock release, and lock take-over ask for confirmation. Non-interactive apply, lock release, or lock take-over, and every one of them using `--json`, require the exact fingerprint printed for the target. There is no `down` or `--dry-run`; use `--check` to determine whether work is required.
 
@@ -757,9 +760,9 @@ npx emdash export-seed [options] > seed.json
 
 #### Local Cloudflare D1
 
-When you omit `--database`, the command uses `data.db` in the working directory if it exists. Otherwise, it looks for a single D1 SQLite database in `.wrangler/state/v3/d1/miniflare-D1DatabaseObject/`, ignoring Wrangler's internal `metadata.sqlite` file. Run your site's dev server and open the site first so Wrangler initializes the local D1 database.
+When you omit `--database`, the command uses `data.db` in the working directory if it exists. Otherwise, it looks for a single D1 SQLite database in `.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/` or `.wrangler/state/v3/d1/miniflare-D1DatabaseObject/`, ignoring the internal `metadata.sqlite` file. Run your site's dev server and open the site first so local D1 is initialized.
 
-If multiple files exist, the command lists them and stops. Pass `--database <path>` to select one. An explicit `--database` always takes precedence, even if that file is missing. Custom Wrangler persistence directories require an explicit path. This command does not connect to remote D1 databases.
+If multiple files exist, the command lists them and stops. Pass `--database <path>` to select one. An explicit `--database` always takes precedence, even if that file is missing. Custom persistence directories require an explicit path. This command does not connect to remote D1 databases.
 
 Shell redirection truncates the destination before the command runs, even if the export fails. To preserve an existing seed on failure, export to a temporary file and replace the seed only after a successful export:
 
