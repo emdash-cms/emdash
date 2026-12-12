@@ -1,4 +1,8 @@
-import type { PackageProfile, PackageRelease } from "@emdash-cms/registry-lexicons";
+import type {
+	PackageProfile,
+	PackageRelease,
+	PackageReleaseExtension,
+} from "@emdash-cms/registry-lexicons";
 import { describe, expect, it } from "vitest";
 
 import profileFixture from "../../../packages/registry-verification/fixtures/records/profile.json";
@@ -78,7 +82,7 @@ function proposedRelease() {
 	const release = structuredClone(releaseFixture) as PackageRelease.Main & {
 		extensions: Record<
 			string,
-			{ declaredAccess: Record<string, unknown>; provenance?: typeof PROVENANCE }
+			{ declaredAccess: Record<string, unknown>; provenance?: PackageReleaseExtension.Provenance }
 		>;
 	};
 	release.artifacts.package.checksum = ARTIFACT_CHECKSUM;
@@ -253,6 +257,66 @@ describe("verification evaluation", () => {
 			),
 		).resolves.toMatchObject({ success: true });
 	});
+
+	it.each(["https://github.com/Example/Gallery", PROVENANCE.sourceRepository] as const)(
+		"accepts mixed-case verified provenance with a lowercase profile and reference %s",
+		async (sourceRepository) => {
+			const identity = structuredClone(WORKLOAD_IDENTITY);
+			identity.workflow.ref = "Example/Gallery/.github/workflows/release.yml@refs/heads/main";
+			const report = verifierReport();
+			if (!report.success) throw new Error("Expected successful fixture");
+			report.value.provenance.sourceRepository = "https://github.com/Example/Gallery";
+			report.value.provenance.builderId = `https://github.com/${identity.workflow.ref}`;
+			report.value.provenance.invocationId =
+				"https://github.com/Example/Gallery/actions/runs/100/attempts/1";
+			const release = proposedRelease();
+			release.extensions["com.emdashcms.experimental.package.releaseExtension"]!.provenance = {
+				...PROVENANCE,
+				sourceRepository,
+				builderId: `https://github.com/${identity.workflow.ref}`,
+			};
+
+			await expect(
+				evaluateVerifiedRelease(
+					PUBLISHER_DID,
+					await intent(release, identity),
+					snapshot(),
+					WORKLOAD_POLICY,
+					report,
+				),
+			).resolves.toMatchObject({ success: true, value: { requiresApproval: false } });
+		},
+	);
+
+	it.each(["profile", "reference"])(
+		"rejects a different %s repository despite matching attestation",
+		async (source) => {
+			const profile = structuredClone(profileFixture);
+			const release = proposedRelease();
+			if (source === "profile") {
+				profile.extensions["com.emdashcms.experimental.package.profileExtension"].repository =
+					"https://github.com/other/gallery";
+			} else {
+				release.extensions["com.emdashcms.experimental.package.releaseExtension"]!.provenance = {
+					...PROVENANCE,
+					sourceRepository: "https://github.com/other/gallery",
+				};
+			}
+			await expect(
+				evaluateVerifiedRelease(
+					PUBLISHER_DID,
+					await intent(release),
+					snapshot(profile),
+					WORKLOAD_POLICY,
+					verifierReport(),
+				),
+			).resolves.toMatchObject({
+				success: false,
+				code: "RECORD_INVALID",
+				reasonCode: "PROVENANCE_UNVERIFIABLE",
+			});
+		},
+	);
 
 	it("preserves GitHub repository casing for builder and invocation identity", async () => {
 		const mixedCaseIdentity = structuredClone(WORKLOAD_IDENTITY);
