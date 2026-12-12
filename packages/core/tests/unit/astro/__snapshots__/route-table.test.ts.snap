@@ -176,6 +176,7 @@ exports[`injected route table > matches the snapshot for the default build 1`] =
 /_emdash/api/schema/orphans  api/schema/orphans/index.ts
 /_emdash/api/schema/orphans/[slug]  api/schema/orphans/[slug].ts
 /_emdash/api/settings  api/settings.ts
+/_emdash/api/settings/cache/invalidate  api/settings/cache/invalidate.ts
 /_emdash/api/settings/email  api/settings/email.ts
 /_emdash/api/settings/domain  api/settings/domain.ts
 /_emdash/api/settings/domain/notify  api/settings/domain-notify.ts

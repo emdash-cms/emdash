@@ -28,7 +28,7 @@ Commands that connect to a running EmDash instance resolve authentication in thi
 3. **Stored credentials** from `~/.config/emdash/auth.json` (saved by `emdash login`)
 4. **Dev bypass** — if the URL is localhost and no token is available, automatically authenticates via the dev bypass endpoint after setup is complete
 
-The `types`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, and `site` commands connect to a running instance. Authentication commands have their own connection options. When targeting a local development server, no token is needed.
+The `types`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `cache`, and `site` commands connect to a running instance. Authentication commands have their own connection options. When targeting a local development server, no token is needed.
 
 Commands follow an HTTP redirect only when it stays on the instance's origin: the same scheme, host, and port. They do not send tokens or `--header` values to another origin. If the instance URL redirects elsewhere, for example from `http://` to `https://` or from `example.com` to `www.example.com`, the command fails with the redirect status, and `emdash login` names the origin it was redirected to. Pass the final URL with `--url` or `EMDASH_URL`, and run `emdash login` for that URL.
 
@@ -42,10 +42,10 @@ Connection flags vary by command. The grouped commands below mean every subcomma
 
 | Flag                      | Alias | Available on | Description and default |
 | ------------------------- | ----- | ------------ | ----------------------- |
-| `--url`                   | `-u`  | `types`, `login`, `logout`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `site` | Instance URL; defaults to `EMDASH_URL` or `http://localhost:4321` |
-| `--token`                 | `-t`  | `types`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `site` | Token from the flag, `EMDASH_TOKEN`, or stored credentials |
-| `--header "Name: Value"` | `-H`  | `types`, `login`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `site` | Repeatable header merged with `EMDASH_HEADERS` and stored headers |
-| `--json`                  |       | `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `site` | Write raw JSON instead of terminal-formatted output |
+| `--url`                   | `-u`  | `types`, `login`, `logout`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `cache`, `site` | Instance URL; defaults to `EMDASH_URL` or `http://localhost:4321` |
+| `--token`                 | `-t`  | `types`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `cache`, `site` | Token from the flag, `EMDASH_TOKEN`, or stored credentials |
+| `--header "Name: Value"` | `-H`  | `types`, `login`, `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `cache`, `site` | Repeatable header merged with `EMDASH_HEADERS` and stored headers |
+| `--json`                  |       | `whoami`, `content`, `schema`, `media`, `search`, `taxonomy`, `menu`, `cache`, `site` | Write raw JSON instead of terminal-formatted output |
 
 ## Output
 
@@ -683,6 +683,30 @@ The import commands exit with these codes:
 | `0` | Success. For `status`, an import that is in progress or complete |
 | `1` | An error, a declined prompt, an import that ended without a receipt, or a receipt whose digest does not match. For `status`, an import that failed, was cancelled or abandoned, or expired |
 | `2` | Analysis finished, but the plan has blockers |
+
+### `emdash cache`
+
+Invalidate cached pages and object-cache namespaces on a running instance. Authenticates with stored login credentials from `emdash login` or an API token (`--token` / `EMDASH_TOKEN`) with the `settings:manage` scope (local `astro dev` can also use the dev bypass).
+
+#### `cache invalidate`
+
+Invalidate cached pages and object-cache namespaces from the command line:
+
+```bash
+npx emdash cache invalidate [options]
+```
+
+Prefer `--entry` in scripts because `--all` costs several purge requests.
+
+| Option     | Description                                                                                          |
+| ---------- | ---------------------------------------------------------------------------------------------------- |
+| `--entry`  | Content entry as `collection/id-or-slug` (repeatable). Invalidates `[collection, id]` and clears collection, byline, and taxonomy object caches. |
+| `--locale` | Locale for resolving `--entry` slugs or matching entry IDs. Applies to every `--entry` in the command; requires at least one `--entry`. |
+| `--path`   | Exact URL pathname (without query string) to invalidate, with and without a trailing slash (repeatable). Leaves the object cache unchanged; use `--tag` to purge query-string variants on providers that key by query string. |
+| `--tag`    | Exact cache tag to invalidate directly (repeatable). Leaves the object cache unchanged.              |
+| `--all`    | Invalidate all EmDash collections, site chrome tags, and object-cache namespaces. Cannot be combined with other targets. |
+
+Pass `--url` (or set `EMDASH_URL`) when targeting a deployed site. Pass `--json` for machine-readable output. The command exits with `0` on success and `1` on validation, authentication, provider, or audit errors. See [Manual invalidation](/deployment/route-caching/#manual-invalidation) for target limits and response statuses.
 
 ### `emdash import`
 

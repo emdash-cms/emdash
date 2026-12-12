@@ -43,7 +43,7 @@ export default defineConfig({
 
 - `maxAge` is how long the cache serves the entry before the route renders again. EmDash invalidates stale entries on publish (below), but an invalidation can fail, so `maxAge` also bounds how long a page can stay stale, plus one stale response while `swr` revalidates it. Check [Provider differences](#provider-differences) before choosing a long value.
 - `swr` lets the cache keep serving a stale entry while it revalidates in the background, so visitors rarely wait on a render once a page is cached.
-- `tags` name the entry for invalidation. Tag each route with the collections it renders, using the collection names: EmDash's built-in invalidation uses collection names, so matching tags are invalidated automatically. A broad extra tag on every cached route (here `all`, which is not a collection name, so EmDash never invalidates it on its own) works as an emergency switch: invalidating it, for example with `context.cache.invalidate({ tags: ["all"] })` in an endpoint you protect yourself, clears everything at once.
+- `tags` name the entry for invalidation. Tag each route with the collections it renders, using the collection names: EmDash's built-in invalidation uses collection names, so matching tags are invalidated automatically. A broad extra tag on every cached route (here `all`, which is not a collection name, so EmDash never invalidates it on its own) works as an emergency switch: invalidate it from **Settings > Cache**, with `npx emdash cache invalidate --url https://example.com --tag all` (or `EMDASH_URL`), or through the [manual invalidation API](#manual-invalidation) to clear every tagged route at once.
 
 The query helpers also return a `cacheHint` you can pass to `Astro.cache.set()` inside the page. Its tags name the exact entry and its references (`getEmDashEntry`; an entry from a fallback locale or stored under a locale alias also carries the collection, and a miss carries only the collection), the collection (`getEmDashCollection`), or the chrome resource (`getMenuWithCacheHint`, `getSiteSettingsWithCacheHint`, `getTaxonomyTermsWithCacheHint`, `getWidgetAreaWithCacheHint`). These are the same tags EmDash invalidates on writes, so a page that passes its hints is invalidated when an entry or chrome resource it renders is written, including ones its route rule doesn't name:
 
@@ -85,9 +85,55 @@ The comment API routes invalidate `[collection, id]` for the commented entry whe
 
 Scheduled publishing invalidates `[collection, id]` on Node and on Cloudflare when the site's default export is `EmDashWorker`; see [Provider differences](#provider-differences) for platform requirements. The plugin methods `ctx.content.publish`, `unpublish`, `schedule`, `unschedule`, and `restore` invalidate those tags from plugin routes on both platforms. They also invalidate from hooks and cron tasks on Node, and from Cloudflare Cron Trigger tasks when the site's default export is `EmDashWorker`. Cloudflare hooks outside plugin routes are not guaranteed to invalidate the cache. On Node, background invalidation is available after a non-prerendered request with route caching enabled accesses the EmDash runtime in that process.
 
-Plugin writes through `ctx.content.create`, `ctx.content.update`, or `ctx.content.delete` do not invalidate the route cache. Restoring an older revision, and changes to bylines and the media library, invalidate no pages. Cached pages affected by those changes or plugin comment moderation update once they expire or the entry that renders them is saved again. Media files have their own tag; see [Media files](#media-files).
+Plugin writes through `ctx.content.create`, `ctx.content.update`, or `ctx.content.delete` do not invalidate the route cache. Restoring an older revision, and changes to bylines and the media library, invalidate no pages. Cached pages affected by those changes, plugin comment moderation, or direct database writes update once they expire, when the entry that renders them is saved again, or after a [manual invalidation](#manual-invalidation). Media files have their own tag; see [Media files](#media-files).
 
 This is also why the tag convention matters: EmDash invalidates collection names, entry ids, and the `emdash:*` chrome tags. If your route rules use other tag names, the built-in invalidation will not match them and stale entries survive until `maxAge` expires.
+
+## Manual invalidation
+
+When content changes outside EmDash (for example after `wrangler d1 execute --remote`, a migration, a bulk sync, or a failed purge), refresh affected pages without redeploying or writing a custom purge endpoint.
+
+### CLI
+
+Use `emdash cache invalidate` with your site URL (`--url` or `EMDASH_URL`) and an API token that holds `settings:manage` (via `emdash login`, `--token`, or `EMDASH_TOKEN`). Without `--url` or `EMDASH_URL`, the CLI targets `http://localhost:4321`. Prefer `--entry` in scripts because `--all` costs several purge requests.
+
+The following examples invalidate a single entry by slug, a translated entry, exact paths, a custom tag, a media file tag, and all EmDash content caches:
+
+```bash
+npx emdash cache invalidate --url https://example.com --entry posts/hello-world
+npx emdash cache invalidate --url https://example.com --entry posts/hallo-welt --locale de
+npx emdash cache invalidate --url https://example.com --path / --path /blog
+npx emdash cache invalidate --url https://example.com --tag all
+npx emdash cache invalidate --url https://example.com --tag emdash:media:01JD6Z8Y7Q0RJ4W1X2K3M5N6P7.jpg
+npx emdash cache invalidate --url https://example.com --all
+```
+
+Pass `--json` for machine-readable output. `--entry`, `--path`, and `--tag` can repeat in one command; `--all` cannot be combined with other targets. When `--locale` is passed, it applies to every `--entry` in that command and requires at least one `--entry`. For non-ASCII pathnames, pass the exact URL-encoded path string that matches the request URL.
+
+### REST API
+
+Send `POST /_emdash/api/settings/cache/invalidate` as an administrator or with an API token holding `settings:manage`. Session requests require the `X-EmDash-Request: 1` header.
+
+The following request invalidates one entry, one exact path, and one custom tag:
+
+```json
+{
+	"entries": [{ "collection": "posts", "id": "hello-world", "locale": "en" }],
+	"paths": ["/blog"],
+	"tags": ["all"]
+}
+```
+
+Send `{ "all": true }` on its own to invalidate every collection tag, every settings, menu, taxonomy, and widget area tag, and all object-cache namespaces. Entry targets resolve by ID or slug (including soft-deleted rows so purges still work after an external soft-delete), match the requested `locale` when supplied (or the site default locale for slug lookups without `locale`), invalidate `[collection, id]` in the route cache, and clear the collection, byline, and taxonomy object caches. Path targets invalidate the exact path without query parameters, with and without a trailing slash (while `/` stays one path), and leave the object cache unchanged. Because path targets do not include query strings, providers that key cached responses by query string (such as Astro's `memoryCache()`) leave cached query-string variants such as `/blog?page=2` intact; use a tag target to invalidate pages across query variants. Tag targets pass through unchanged and leave the object cache unchanged.
+
+A request can contain at most 100 targets. When route caching is enabled, a request can trigger at most 10 purge requests (`Math.ceil(tags.length / 100) + paths.length`), so `all: true` supports up to 1,000 unique collection and chrome tags on a route-cached site. The response reports `routeCache` as `invalidated` or `not_configured`, and `objectCache` as `invalidated`, `not_configured`, or `not_requested` (when a request targets only paths or tags and does not touch the object cache), along with the resolved `tags` and `paths`. When no cache provider is configured (including `astro dev`), `routeCache` is reported as `not_configured`. On Cloudflare, `routeCache: "invalidated"` only confirms that `cache.invalidate()` completed without throwing; see [Purge rate limits](#purge-rate-limits) for the `@astrojs/cloudflare` limitation when a purge is rejected. When the cache provider throws, the route returns `500 CACHE_INVALIDATE_FAILED`; any earlier batches that already completed stay invalidated. If invalidation completes but writing the `cache_invalidate` audit entry fails, the route returns `500 CACHE_INVALIDATE_AUDIT_FAILED` with `details` reporting `invalidated`, `routeCache`, and `objectCache`.
+
+### Admin
+
+Administrators can refresh caches from **Settings > Cache**:
+
+- **Refresh all pages** clears every EmDash collection and chrome cache, plus the object cache. Pages tagged only with an entry ID or custom tags can remain cached; enable **Also refresh pages tagged `all`** in the confirmation dialog if your route rules add the `all` tag, or target those tags via the CLI or REST API.
+- **Refresh a path** invalidates one exact URL path (with and without a trailing slash).
 
 ## Media files
 
@@ -97,7 +143,7 @@ Replacing an image purges that tag, which removes the original and every cached 
 
 On Node with a compatible media cache provider, `ctx.media.delete()` from plugin hooks or cron tasks and hourly cleanup also purge images whose stored files they remove. These background purges start after a non-prerendered request with route caching enabled accesses the EmDash runtime in that Node process; before then, no provider is bound for background purges. EmDash invokes the provider bound in that process. Whether other instances' caches are cleared depends on the provider. This does not enable automatic media caching with `memoryCache()`.
 
-A failed or rate-limited purge leaves the old image cached until the entry expires; purge the tag again to clear it. The same applies to a response that was still being generated while the purge ran: the cache stores it afterwards with the old image.
+A failed or rate-limited purge leaves the old image cached until the entry expires; purge its `emdash:media:<storageKey>` tag again with `npx emdash cache invalidate --url https://example.com --tag emdash:media:01JD6Z8Y7Q0RJ4W1X2K3M5N6P7.jpg` (replacing the storage key) or the [manual invalidation API](#manual-invalidation) to clear it. The same applies to a response that was still being generated while the purge ran: the cache stores it afterwards with the old image.
 
 Some deletes are not purged:
 
@@ -175,6 +221,13 @@ Set [`toolbar: "client"`](/reference/configuration/#toolbar) for sites that use 
 The Cloudflare provider invalidates by purging the Workers Cache. Workers Cache purges always use Cloudflare's [Free plan purge limits](https://developers.cloudflare.com/cache/how-to/purge-cache/#availability-and-limits), whatever plan your account is on: 5 requests per minute with a burst of 25, per account (see [Purge rate limits](https://developers.cloudflare.com/workers/cache/purge/#rate-limits)). Most content writes cost one purge request each: saves that change live content (including autosaves in collections that save directly to the live entry), publishing, unpublishing, deleting, restoring, scheduling, and assigning taxonomy terms to an entry, plus every settings, menu, taxonomy, or widget edit. Replacing an image, and deleting one whose stored file was removed, costs one purge request each, so a bulk delete of images in the media library can use up the burst on its own. Deleting other files, such as documents, audio or video, costs none. A redirect write costs one purge request per source path variant, so up to four when a redirect's source changes.
 
 Each comment approved on submission costs one purge request, even when submitted by a logged-out visitor. Each admin comment status change or deletion that changes the approved comments shown on a page costs one request. A bulk comment action that changes approved comments costs one or two purge requests, depending on how many entries it touches. Actions that leave approved comments unchanged cost none.
+
+Manual invalidations share the same per-account allowance:
+
+- `--entry` or `--tag` targets cost one purge request per batch of up to 100 unique tags.
+- `--path` targets cost one purge request per path variant (two per non-root path for with and without a trailing slash, one for `/`).
+- `--all` costs one purge request per batch of up to 100 collection and chrome tags (plus one additional request if you also invalidate the `all` tag from the admin).
+- Single requests that would exceed 10 purge requests fail with `400 VALIDATION_ERROR`.
 
 A rate-limited purge fails without an error in the admin, and the affected pages keep their cached version until expiry. EmDash does not coalesce autosaves across requests or retry failed purges. Rejected tag purges are logged. However, `@astrojs/cloudflare` 14.3.1 discards the success result returned by `cache.purge()`: a refusal returned as `success: false` produces no EmDash error log and cannot be detected through Astro's `cache.invalidate()` API.
 

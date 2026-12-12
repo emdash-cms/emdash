@@ -275,7 +275,7 @@ export default defineConfig({
 
 The `@astrojs/cloudflare` adapter detects `cacheCloudflare()` and enables Workers Cache in the generated deployment configuration.
 
-EmDash invalidates cached entries automatically when content changes (see [Route Caching](/deployment/route-caching/) for the tag convention). You only need to purge yourself for custom tags, for example a manual "clear everything" switch, using the platform's [purge API](https://developers.cloudflare.com/workers/cache/purge/) from your Worker. It needs no Cloudflare REST credentials.
+EmDash invalidates cached entries automatically when content changes (see [Route Caching](/deployment/route-caching/) for the tag convention). After changes made outside EmDash (for example `wrangler d1 execute --remote`), refresh EmDash caches or an exact path from **Settings > Cache**, or use the `emdash cache invalidate` CLI command or `POST /_emdash/api/settings/cache/invalidate` to also target specific entries or arbitrary cache tags such as `all` or a media tag; see [Manual invalidation](/deployment/route-caching/#manual-invalidation). It authenticates with an EmDash session or API token and needs no Cloudflare REST credentials.
 
 Public pages control their own caching through `routeRules` and `Astro.cache`. Keep route rules to your public routes: a rest parameter at the site root, such as `/[...slug]`, also matches the admin and API routes under `/_emdash/`.
 

@@ -69,6 +69,7 @@ import { Settings } from "./components/Settings";
 import { AllowedDomainsSettings } from "./components/settings/AllowedDomainsSettings";
 import { ApiTokenSettings } from "./components/settings/ApiTokenSettings";
 import { BackupSettings } from "./components/settings/BackupSettings";
+import { CacheSettings } from "./components/settings/CacheSettings.js";
 import { EmailSettings } from "./components/settings/EmailSettings";
 import { GeneralSettings } from "./components/settings/GeneralSettings";
 import { MediaUsageSettings } from "./components/settings/MediaUsageSettings";
@@ -3387,6 +3388,20 @@ const seoSettingsRoute = createRoute({
 	},
 });
 
+const cacheSettingsRoute = createRoute({
+	getParentRoute: () => adminLayoutRoute,
+	path: "/settings/cache",
+	component: () => (
+		<RequireAdmin>
+			<CacheSettings />
+		</RequireAdmin>
+	),
+	staticData: {
+		pageTitle: msg`Cache Settings`,
+		breadcrumb: { parent: "/settings", label: msg`Cache` },
+	},
+});
+
 // Plugin manager route
 const pluginManagerRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
@@ -4116,6 +4131,7 @@ const adminRoutes = adminLayoutRoute.addChildren([
 	generalSettingsRoute,
 	socialSettingsRoute,
 	seoSettingsRoute,
+	cacheSettingsRoute,
 	securitySettingsRoute,
 	allowedDomainsSettingsRoute,
 	apiTokenSettingsRoute,

@@ -14,6 +14,7 @@ export type AuditAction =
 	| "logout"
 	| "password_change"
 	| "settings_update"
+	| "cache_invalidate"
 	| "schema_change"
 	| "plugin_tool_invoke"
 	| "transfer_export_create"
