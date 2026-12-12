@@ -35,7 +35,7 @@ console.log(exact[0].uuid);
 ' "$DB_NAME")
 
 echo "Deleting database '$DB_NAME' ($DB_UUID)..."
-pnpm exec cf d1 delete "$DB_UUID"
+pnpm exec cf d1 delete "$DB_UUID" --force
 
 echo "Creating new database '$DB_NAME'..."
 pnpm exec cf d1 create --name "$DB_NAME"
