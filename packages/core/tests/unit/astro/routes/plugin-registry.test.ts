@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import type { AdminAppProps } from "@emdash-cms/admin/internal/app";
-import { act, createElement, type ReactNode } from "react";
+import { act, createElement, useRef, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -12,17 +12,50 @@ const DEFAULT_BOOT_ERROR_LABELS = {
 	reload: "Reload",
 };
 
-const { loadMessagesMock, loadDateLocaleMock, loadPluginAdminsMock, adminAppPropsLog } = vi.hoisted(
-	() => ({
+const {
+	loadMessagesMock,
+	loadDateLocaleMock,
+	loadPluginAdminsMock,
+	adminAppPropsLog,
+	i18nMock,
+	resetI18nMock,
+} = vi.hoisted(() => {
+	const listeners = new Set<() => void>();
+	const mock = {
+		locale: "",
+		messages: {} as AdminMessages,
+		loadAndActivateCalls: [] as Array<{ locale: string; messages: AdminMessages }>,
+		loadAndActivate({ locale, messages }: { locale: string; messages: AdminMessages }) {
+			mock.locale = locale;
+			mock.messages = messages;
+			mock.loadAndActivateCalls.push({ locale, messages });
+			for (const listener of listeners) listener();
+		},
+		on(event: string, listener: () => void) {
+			if (event === "change") listeners.add(listener);
+			return () => {
+				listeners.delete(listener);
+			};
+		},
+	};
+	return {
 		loadMessagesMock: vi.fn<(locale: string) => Promise<AdminMessages>>(),
 		loadDateLocaleMock: vi.fn<(locale: string) => Promise<unknown>>(),
 		loadPluginAdminsMock: vi.fn<() => Promise<{ pluginAdmins: Record<string, unknown> }>>(),
 		adminAppPropsLog: [] as Array<Record<string, unknown>>,
-	}),
-);
+		i18nMock: mock,
+		resetI18nMock() {
+			mock.locale = "";
+			mock.messages = {};
+			mock.loadAndActivateCalls.length = 0;
+			listeners.clear();
+		},
+	};
+});
 
 vi.mock("@emdash-cms/admin/internal/app", () => ({
 	DEFAULT_LOCALE: "en",
+	i18n: i18nMock,
 	loadMessages: loadMessagesMock,
 	loadDateLocale: loadDateLocaleMock,
 	Button: ({
@@ -34,7 +67,12 @@ vi.mock("@emdash-cms/admin/internal/app", () => ({
 		variant?: string;
 	}) => createElement("button", { type: "button", onClick }, children),
 	AdminApp: (props: AdminAppProps) => {
+		const i18nInitialized = useRef(false);
 		adminAppPropsLog.push(props as unknown as Record<string, unknown>);
+		if (!i18nInitialized.current && props.locale && props.messages) {
+			i18nMock.loadAndActivate({ locale: props.locale, messages: props.messages });
+			i18nInitialized.current = true;
+		}
 		return createElement("div", { "data-testid": "admin-app-mounted" }, props.locale ?? "");
 	},
 }));
@@ -72,6 +110,7 @@ describe("loadAdminBootCatalog", () => {
 		loadDateLocaleMock.mockReset();
 		loadPluginAdminsMock.mockReset();
 		adminAppPropsLog.length = 0;
+		resetI18nMock();
 	});
 
 	it("returns the requested locale and catalog when loading succeeds", async () => {
@@ -103,41 +142,103 @@ describe("loadAdminBootCatalog", () => {
 		}
 	});
 
-	it("falls back to English when the requested locale catalog promise never settles", async () => {
+	it("starts English alongside a slow requested catalog and exposes pendingRequested when English arrives first", async () => {
+		vi.useFakeTimers();
+		const { loadAdminBootCatalog } = await importPluginRegistry();
+		const slowAr = deferred<AdminMessages>();
+		const enCatalog: AdminMessages = { greeting: "Hello" };
+		const arCatalog: AdminMessages = { greeting: "مرحبا" };
+		loadMessagesMock.mockReturnValueOnce(slowAr.promise).mockResolvedValueOnce(enCatalog);
+
+		const resultPromise = loadAdminBootCatalog("ar", 500);
+		await vi.advanceTimersByTimeAsync(500);
+		const result = await resultPromise;
+
+		expect(result.locale).toBe("en");
+		expect(result.messages).toEqual(enCatalog);
+		expect(result.pendingRequested).toBeDefined();
+		expect(loadMessagesMock).toHaveBeenNthCalledWith(1, "ar");
+		expect(loadMessagesMock).toHaveBeenNthCalledWith(2, "en");
+
+		slowAr.resolve(arCatalog);
+		await expect(result.pendingRequested).resolves.toEqual(arCatalog);
+	});
+
+	it("returns the requested locale when it beats the fallback after the delay", async () => {
+		vi.useFakeTimers();
+		const { loadAdminBootCatalog } = await importPluginRegistry();
+		const slowAr = deferred<AdminMessages>();
+		const slowEn = deferred<AdminMessages>();
+		const arCatalog: AdminMessages = { greeting: "مرحبا" };
+		loadMessagesMock.mockReturnValueOnce(slowAr.promise).mockReturnValueOnce(slowEn.promise);
+
+		const resultPromise = loadAdminBootCatalog("ar", 500);
+		await vi.advanceTimersByTimeAsync(500);
+		expect(loadMessagesMock).toHaveBeenNthCalledWith(2, "en");
+
+		slowAr.resolve(arCatalog);
+		const result = await resultPromise;
+
+		expect(result).toEqual({ locale: "ar", messages: arCatalog });
+		expect(result.pendingRequested).toBeUndefined();
+	});
+
+	it("still resolves with the requested locale if the English fallback fails after the delay", async () => {
 		vi.useFakeTimers();
 		const { loadAdminBootCatalog } = await importPluginRegistry();
 		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-		const stalled = deferred<AdminMessages>();
-		const enCatalog: AdminMessages = { greeting: "Hello" };
-		loadMessagesMock.mockReturnValueOnce(stalled.promise).mockResolvedValueOnce(enCatalog);
+		const slowAr = deferred<AdminMessages>();
+		const arCatalog: AdminMessages = { greeting: "مرحبا" };
+		loadMessagesMock
+			.mockReturnValueOnce(slowAr.promise)
+			.mockRejectedValueOnce(new Error("en chunk failed"));
 
 		try {
 			const resultPromise = loadAdminBootCatalog("ar", 500);
 			await vi.advanceTimersByTimeAsync(500);
+
+			slowAr.resolve(arCatalog);
 			const result = await resultPromise;
 
-			expect(result).toEqual({ locale: "en", messages: enCatalog });
-			expect(loadMessagesMock).toHaveBeenNthCalledWith(1, "ar");
-			expect(loadMessagesMock).toHaveBeenNthCalledWith(2, "en");
+			expect(result).toEqual({ locale: "ar", messages: arCatalog });
 		} finally {
 			errorSpy.mockRestore();
 		}
 	});
 
-	it("rejects when both requested and English fallback hang instead of returning an empty catalog", async () => {
+	it("does not abort a slow English catalog load after the fallback delay", async () => {
+		vi.useFakeTimers();
+		const { loadAdminBootCatalog } = await importPluginRegistry();
+		const slowEn = deferred<AdminMessages>();
+		const enCatalog: AdminMessages = { greeting: "Hello" };
+		loadMessagesMock.mockReturnValueOnce(slowEn.promise);
+
+		const resultPromise = loadAdminBootCatalog("en", 500);
+		await vi.advanceTimersByTimeAsync(2000);
+		expect(loadMessagesMock).toHaveBeenCalledTimes(1);
+
+		slowEn.resolve(enCatalog);
+		const result = await resultPromise;
+
+		expect(result).toEqual({ locale: "en", messages: enCatalog });
+	});
+
+	it("rejects when both slow requested and English fallback eventually fail", async () => {
 		vi.useFakeTimers();
 		const { loadAdminBootCatalog } = await importPluginRegistry();
 		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-		loadMessagesMock
-			.mockReturnValueOnce(deferred<AdminMessages>().promise)
-			.mockReturnValueOnce(deferred<AdminMessages>().promise);
+		const slowAr = deferred<AdminMessages>();
+		const slowEn = deferred<AdminMessages>();
+		loadMessagesMock.mockReturnValueOnce(slowAr.promise).mockReturnValueOnce(slowEn.promise);
 
 		try {
 			const resultPromise = loadAdminBootCatalog("ar", 500);
 			const assertion = expect(resultPromise).rejects.toThrow(
 				'Failed to load admin locale catalog for "ar"',
 			);
-			await vi.advanceTimersByTimeAsync(1000);
+			await vi.advanceTimersByTimeAsync(500);
+			slowAr.reject(new Error("ar network error"));
+			slowEn.reject(new Error("en network error"));
 			await assertion;
 		} finally {
 			errorSpy.mockRestore();
@@ -166,6 +267,7 @@ describe("AdminWrapper boot sequencing", () => {
 	let root: Root | undefined;
 
 	afterEach(async () => {
+		vi.useRealTimers();
 		if (root) {
 			await act(async () => {
 				root?.unmount();
@@ -179,6 +281,7 @@ describe("AdminWrapper boot sequencing", () => {
 		loadDateLocaleMock.mockReset();
 		loadPluginAdminsMock.mockReset();
 		adminAppPropsLog.length = 0;
+		resetI18nMock();
 	});
 
 	it("starts catalog, plugin, and date-locale loads in parallel, keeps AdminApp unmounted while pending, and mounts once both resolve", async () => {
@@ -260,6 +363,182 @@ describe("AdminWrapper boot sequencing", () => {
 		} finally {
 			errorSpy.mockRestore();
 		}
+	});
+
+	it("upgrades to the requested locale via i18n without remounting AdminApp when a slow catalog finishes after English fallback", async () => {
+		vi.useFakeTimers();
+		const { default: AdminWrapper } = await importPluginRegistry();
+		const slowAr = deferred<AdminMessages>();
+		loadMessagesMock
+			.mockReturnValueOnce(slowAr.promise)
+			.mockResolvedValueOnce({ publish: "Publish" });
+		loadDateLocaleMock.mockResolvedValue(undefined);
+		loadPluginAdminsMock.mockResolvedValueOnce({ pluginAdmins: {} });
+
+		container = document.createElement("div");
+		document.body.appendChild(container);
+		root = createRoot(container);
+
+		await act(async () => {
+			root?.render(
+				createElement(AdminWrapper, {
+					locale: "ar",
+					bootErrorLabels: DEFAULT_BOOT_ERROR_LABELS,
+				}),
+			);
+		});
+
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(10_000);
+		});
+
+		expect(adminAppPropsLog).toHaveLength(1);
+		expect(adminAppPropsLog[0]).toMatchObject({
+			locale: "en",
+			messages: { publish: "Publish" },
+		});
+
+		await act(async () => {
+			slowAr.resolve({ publish: "نشر" });
+			await slowAr.promise;
+		});
+
+		// AdminApp was not remounted; i18n switched in place after AdminApp's initial mount.
+		expect(adminAppPropsLog).toHaveLength(1);
+		expect(i18nMock.loadAndActivateCalls).toEqual([
+			{ locale: "en", messages: { publish: "Publish" } },
+			{ locale: "ar", messages: { publish: "نشر" } },
+		]);
+		expect(i18nMock.locale).toBe("ar");
+	});
+
+	it("still upgrades to the requested locale when pendingRequested settles before AdminApp mounts", async () => {
+		vi.useFakeTimers();
+		const { default: AdminWrapper } = await importPluginRegistry();
+		const slowAr = deferred<AdminMessages>();
+		const slowPlugins = deferred<{ pluginAdmins: Record<string, unknown> }>();
+		loadMessagesMock
+			.mockReturnValueOnce(slowAr.promise)
+			.mockResolvedValueOnce({ publish: "Publish" });
+		loadDateLocaleMock.mockResolvedValue(undefined);
+		loadPluginAdminsMock.mockReturnValueOnce(slowPlugins.promise);
+
+		container = document.createElement("div");
+		document.body.appendChild(container);
+		root = createRoot(container);
+
+		await act(async () => {
+			root?.render(
+				createElement(AdminWrapper, {
+					locale: "ar",
+					bootErrorLabels: DEFAULT_BOOT_ERROR_LABELS,
+				}),
+			);
+		});
+
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(10_000);
+		});
+		expect(adminAppPropsLog).toEqual([]);
+
+		await act(async () => {
+			slowAr.resolve({ publish: "نشر" });
+			await slowAr.promise;
+		});
+
+		await act(async () => {
+			slowPlugins.resolve({ pluginAdmins: {} });
+			await slowPlugins.promise;
+		});
+
+		expect(adminAppPropsLog).toHaveLength(1);
+		expect(i18nMock.locale).toBe("ar");
+		expect(i18nMock.messages).toEqual({ publish: "نشر" });
+	});
+
+	it("keeps the mounted English fallback active if the slow requested catalog later rejects", async () => {
+		vi.useFakeTimers();
+		const { default: AdminWrapper } = await importPluginRegistry();
+		const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+		const slowAr = deferred<AdminMessages>();
+		loadMessagesMock
+			.mockReturnValueOnce(slowAr.promise)
+			.mockResolvedValueOnce({ publish: "Publish" });
+		loadDateLocaleMock.mockResolvedValue(undefined);
+		loadPluginAdminsMock.mockResolvedValueOnce({ pluginAdmins: {} });
+
+		container = document.createElement("div");
+		document.body.appendChild(container);
+		root = createRoot(container);
+
+		try {
+			await act(async () => {
+				root?.render(
+					createElement(AdminWrapper, {
+						locale: "ar",
+						bootErrorLabels: DEFAULT_BOOT_ERROR_LABELS,
+					}),
+				);
+			});
+
+			await act(async () => {
+				await vi.advanceTimersByTimeAsync(10_000);
+			});
+			expect(i18nMock.locale).toBe("en");
+
+			await act(async () => {
+				slowAr.reject(new Error("connection reset"));
+				await Promise.resolve();
+			});
+
+			expect(container.querySelector('[role="alert"]')).toBeNull();
+			expect(container.querySelector('[data-testid="admin-app-mounted"]')?.textContent).toBe("en");
+			expect(i18nMock.locale).toBe("en");
+		} finally {
+			errorSpy.mockRestore();
+		}
+	});
+
+	it("does not overwrite a locale the user switched to before the slow requested catalog arrived", async () => {
+		vi.useFakeTimers();
+		const { default: AdminWrapper } = await importPluginRegistry();
+		const slowAr = deferred<AdminMessages>();
+		loadMessagesMock
+			.mockReturnValueOnce(slowAr.promise)
+			.mockResolvedValueOnce({ publish: "Publish" });
+		loadDateLocaleMock.mockResolvedValue(undefined);
+		loadPluginAdminsMock.mockResolvedValueOnce({ pluginAdmins: {} });
+
+		container = document.createElement("div");
+		document.body.appendChild(container);
+		root = createRoot(container);
+
+		await act(async () => {
+			root?.render(
+				createElement(AdminWrapper, {
+					locale: "ar",
+					bootErrorLabels: DEFAULT_BOOT_ERROR_LABELS,
+				}),
+			);
+		});
+
+		await act(async () => {
+			await vi.advanceTimersByTimeAsync(10_000);
+		});
+
+		expect(i18nMock.locale).toBe("en");
+
+		// Simulate the user manually switching to French while Arabic is still downloading.
+		i18nMock.loadAndActivate({ locale: "fr", messages: { publish: "Publier" } });
+		i18nMock.loadAndActivateCalls.length = 0;
+
+		await act(async () => {
+			slowAr.resolve({ publish: "نشر" });
+			await slowAr.promise;
+		});
+
+		expect(i18nMock.loadAndActivateCalls).toEqual([]);
+		expect(i18nMock.locale).toBe("fr");
 	});
 
 	it("shows a localized boot error with reload button and removes the boot loader when both catalogs fail", async () => {

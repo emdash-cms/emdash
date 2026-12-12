@@ -5,3 +5,4 @@ export { DEFAULT_LOCALE } from "../locales/config.js";
 export { loadDateLocale } from "../locales/date-locale.js";
 export { loadMessages } from "../locales/loadMessages.js";
 export { Button } from "@cloudflare/kumo";
+export { i18n } from "@lingui/core";

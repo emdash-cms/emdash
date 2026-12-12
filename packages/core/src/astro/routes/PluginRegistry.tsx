@@ -2,6 +2,7 @@ import {
 	AdminApp,
 	Button,
 	DEFAULT_LOCALE,
+	i18n,
 	loadDateLocale,
 	loadMessages,
 	type AdminAppProps,
@@ -32,9 +33,15 @@ type LoadedPlugins = Awaited<ReturnType<typeof loadPluginAdmins>>["pluginAdmins"
 export interface LoadedAdminCatalog {
 	locale: string;
 	messages: AdminMessages;
+	/**
+	 * Resolves if the requested locale was still in flight when the English
+	 * fallback won the race, so the mounted admin can switch seamlessly once
+	 * the slow download finishes.
+	 */
+	pendingRequested?: Promise<AdminMessages>;
 }
 
-const CATALOG_LOAD_TIMEOUT_MS = 10_000;
+const CATALOG_FALLBACK_DELAY_MS = 10_000;
 
 let pluginsPromise: Promise<LoadedPlugins> | undefined;
 function getPluginAdmins(): Promise<LoadedPlugins> {
@@ -46,42 +53,107 @@ function getPluginAdmins(): Promise<LoadedPlugins> {
 	return pluginsPromise;
 }
 
-async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T> {
+export async function loadAdminBootCatalog(
+	locale: string,
+	fallbackDelayMs = CATALOG_FALLBACK_DELAY_MS,
+): Promise<LoadedAdminCatalog> {
+	const requestedPromise = loadMessages(locale);
+
+	if (locale === DEFAULT_LOCALE) {
+		try {
+			return { locale, messages: await requestedPromise };
+		} catch (error) {
+			console.error(`[admin] failed to load locale catalog for "${locale}":`, error);
+			throw new Error(`Failed to load admin locale catalog for "${locale}"`, { cause: error });
+		}
+	}
+
+	const requestedOutcome = requestedPromise.then(
+		(messages) => ({ kind: "ok" as const, messages }),
+		(error: unknown) => ({ kind: "err" as const, error }),
+	);
+
 	let timer: ReturnType<typeof setTimeout> | undefined;
-	const timeout = new Promise<never>((_resolve, reject) => {
+	const delayOutcome = new Promise<{ kind: "delay" }>((resolve) => {
 		timer = setTimeout(() => {
-			reject(new Error(`Timed out after ${timeoutMs}ms`));
-		}, timeoutMs);
+			resolve({ kind: "delay" });
+		}, fallbackDelayMs);
 	});
+
+	let firstOutcome:
+		| { kind: "ok"; messages: AdminMessages }
+		| { kind: "err"; error: unknown }
+		| { kind: "delay" };
 	try {
-		return await Promise.race([promise, timeout]);
+		firstOutcome = await Promise.race([requestedOutcome, delayOutcome]);
 	} finally {
 		clearTimeout(timer);
 	}
-}
 
-export async function loadAdminBootCatalog(
-	locale: string,
-	timeoutMs = CATALOG_LOAD_TIMEOUT_MS,
-): Promise<LoadedAdminCatalog> {
-	try {
-		return { locale, messages: await withTimeout(loadMessages(locale), timeoutMs) };
-	} catch (error) {
-		console.error(`[admin] failed to load locale catalog for "${locale}":`, error);
-		if (locale !== DEFAULT_LOCALE) {
-			try {
-				return {
-					locale: DEFAULT_LOCALE,
-					messages: await withTimeout(loadMessages(DEFAULT_LOCALE), timeoutMs),
-				};
-			} catch (fallbackError) {
-				console.error(
-					`[admin] failed to load fallback locale catalog for "${DEFAULT_LOCALE}":`,
-					fallbackError,
-				);
-			}
+	if (firstOutcome.kind === "ok") {
+		return { locale, messages: firstOutcome.messages };
+	}
+
+	if (firstOutcome.kind === "err") {
+		console.error(`[admin] failed to load locale catalog for "${locale}":`, firstOutcome.error);
+		try {
+			return {
+				locale: DEFAULT_LOCALE,
+				messages: await loadMessages(DEFAULT_LOCALE),
+			};
+		} catch (fallbackError) {
+			console.error(
+				`[admin] failed to load fallback locale catalog for "${DEFAULT_LOCALE}":`,
+				fallbackError,
+			);
+			throw new Error(`Failed to load admin locale catalog for "${locale}"`, {
+				cause: fallbackError,
+			});
 		}
-		throw new Error(`Failed to load admin locale catalog for "${locale}"`, { cause: error });
+	}
+
+	// Requested locale is still downloading after fallbackDelayMs: start English
+	// alongside it and boot with whichever catalog resolves first.
+	const fallbackPromise = loadMessages(DEFAULT_LOCALE);
+	const fallbackOutcome = fallbackPromise.then(
+		(messages) => ({ source: "fallback" as const, messages }),
+		(error: unknown) => {
+			console.error(
+				`[admin] failed to load fallback locale catalog for "${DEFAULT_LOCALE}":`,
+				error,
+			);
+			throw error;
+		},
+	);
+	const lateRequestedOutcome = requestedPromise.then(
+		(messages) => ({ source: "requested" as const, messages }),
+		(error: unknown) => {
+			console.error(`[admin] failed to load locale catalog for "${locale}":`, error);
+			throw error;
+		},
+	);
+
+	try {
+		const winner = await Promise.any([lateRequestedOutcome, fallbackOutcome]);
+		if (winner.source === "requested") {
+			// Keep any late rejection on the unused fallback request from becoming unhandled.
+			void fallbackOutcome.catch(() => {});
+			return { locale, messages: winner.messages };
+		}
+		const pendingRequested = lateRequestedOutcome.then((result) => result.messages);
+		// Mark rejection handled on creation so unmounting before AdminWrapper's
+		// effect subscribes (or callers ignoring pendingRequested) cannot trigger
+		// an unhandled rejection.
+		void pendingRequested.catch(() => {});
+		return {
+			locale: DEFAULT_LOCALE,
+			messages: winner.messages,
+			pendingRequested,
+		};
+	} catch (aggregateError) {
+		throw new Error(`Failed to load admin locale catalog for "${locale}"`, {
+			cause: aggregateError,
+		});
 	}
 }
 
@@ -137,6 +209,7 @@ export default function AdminWrapper({
 		activeLocale: string;
 		messages: AdminMessages;
 		pluginAdmins: LoadedPlugins;
+		pendingRequested?: Promise<AdminMessages>;
 	} | null>(null);
 	const [bootError, setBootError] = useState<Error | null>(null);
 
@@ -144,20 +217,22 @@ export default function AdminWrapper({
 		let active = true;
 		setBootError(null);
 		void loadDateLocale(locale);
+		const catalogPromise = loadAdminBootCatalog(locale);
 		void (async () => {
 			try {
-				const [loaded, pluginAdmins] = await Promise.all([
-					loadAdminBootCatalog(locale),
-					getPluginAdmins(),
-				]);
+				const [loaded, pluginAdmins] = await Promise.all([catalogPromise, getPluginAdmins()]);
 				if (!active) return;
 				setBootData({
 					requestedLocale: locale,
 					activeLocale: loaded.locale,
 					messages: loaded.messages,
 					pluginAdmins,
+					pendingRequested: loaded.pendingRequested,
 				});
 			} catch (error) {
+				// If plugin loading rejected while the catalog was still racing, attach a
+				// rejection handler so a later catalog failure cannot go unhandled.
+				void catalogPromise.catch(() => {});
 				if (!active) return;
 				console.error("[admin] failed to boot admin interface:", error);
 				setBootError(error instanceof Error ? error : new Error(String(error)));
@@ -167,6 +242,42 @@ export default function AdminWrapper({
 			active = false;
 		};
 	}, [locale]);
+
+	// Runs after AdminApp commits its initial i18n.loadAndActivate(bootData.activeLocale),
+	// so a pendingRequested catalog that settled before mount cannot be overwritten back
+	// to English by AdminApp's first render.
+	useEffect(() => {
+		const pendingRequested = bootData?.pendingRequested;
+		if (!bootData || !pendingRequested || bootData.requestedLocale !== locale) return;
+
+		let active = true;
+		let userChangedLocale = false;
+		const fallbackLocale = bootData.activeLocale;
+		const targetLocale = bootData.requestedLocale;
+		const unsubscribe = i18n.on("change", () => {
+			if (i18n.locale && i18n.locale !== fallbackLocale) {
+				userChangedLocale = true;
+			}
+		});
+
+		void (async () => {
+			try {
+				const messages = await pendingRequested;
+				if (!active || userChangedLocale) return;
+				if (i18n.locale !== fallbackLocale) return;
+				i18n.loadAndActivate({ locale: targetLocale, messages });
+			} catch {
+				// Requested catalog failed after English fallback was already mounted.
+			} finally {
+				unsubscribe();
+			}
+		})();
+
+		return () => {
+			active = false;
+			unsubscribe();
+		};
+	}, [bootData, locale]);
 
 	if (bootError) {
 		return <BootErrorView labels={bootErrorLabels} />;
