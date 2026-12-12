@@ -15,7 +15,7 @@ The following table summarizes what each runner needs and enforces.
 | ------------------ | ------------------------------------------------------------------------------------------------- | --------------------------------------- |
 | `sandboxRunner`    | `sandbox()` from `@emdash-cms/cloudflare`                                                          | `"@emdash-cms/sandbox-workerd/sandbox"` |
 | Requirements       | Workers Paid plan, a `worker_loaders` binding, `PluginBridge` exported from the Worker entry point | The `workerd` package                   |
-| Database access    | The `DB` D1 binding, independent of the configured adapter                                        | The configured database                 |
+| Database access    | The configured D1, Hyperdrive, or Durable Objects SQL database                                    | The configured database                 |
 | Enforced limits    | CPU time, subrequests, wall time                                                                  | Wall time                               |
 
 ## Cloudflare Workers
@@ -55,18 +55,18 @@ Dynamic Workers are available on the [Workers Paid plan](https://developers.clou
    });
    ```
 
-2. Export `PluginBridge` from the Worker entry point, and point `main` at that file. `PluginBridge` is the entrypoint through which sandboxed plugins reach content, media, storage, and email; the runner looks it up on the exports of the entry module:
+2. Re-export `EmDashWorker` as the default from the Worker entry point, and point `main` at that file. `PluginBridge` is the entrypoint through which sandboxed plugins reach content, media, storage, and email; the runner looks it up on the exports of the entry module:
 
    ```ts title="src/worker.ts"
-   import handler, { createScheduledHandler, PluginBridge } from "@emdash-cms/cloudflare/worker";
-
-   export { PluginBridge };
-
-   export default {
-   	...handler,
-   	scheduled: createScheduledHandler(),
-   } satisfies ExportedHandler;
+   export {
+    EmDashWorker as default,
+    EmDashRoom,
+    EmDashRoomSite,
+    PluginBridge,
+   } from "@emdash-cms/cloudflare/worker";
    ```
+
+   For custom fetch or scheduled handlers, extend `EmDashWorker` as shown in [Cloudflare deployment](/deployment/cloudflare/#a-custom-fetch-handler).
 
    ```jsonc title="wrangler.jsonc"
    {
@@ -90,9 +90,7 @@ Dynamic Workers are available on the [Workers Paid plan](https://developers.clou
 
 </Steps>
 
-<Aside>
-	The bridge that sandboxed plugins use for database access talks to the D1 binding named `DB` directly, independent of the configured adapter. Sandboxed plugins are not available on a [Hyperdrive deployment](/deployment/database/).
-</Aside>
+The bridge uses the site's configured `d1()`, `hyperdrive()`, or `durableObjects()` database, so sandboxed plugins read and write the same database as the rest of the site. Sandboxed plugins are supported on [Hyperdrive deployments](/deployment/database/).
 
 ## Node.js
 
@@ -104,7 +102,7 @@ Dynamic Workers are available on the [Workers Paid plan](https://developers.clou
    npm install @emdash-cms/sandbox-workerd workerd
    ```
 
-   The `workerd` package installs the binary for the current platform (Linux, macOS, and Windows on x64; Linux and macOS on arm64) through an optional dependency. Install with optional dependencies enabled, on the platform the server runs on. In a multi-stage Docker build, run the install in a stage with the same platform as the runtime stage.
+   The `workerd` package installs the binary for the current platform (Linux, macOS, and Windows on x64; Linux and macOS on arm64) through an optional dependency. Install with optional dependencies enabled, on the platform the server runs on. In a multi-stage Docker build, run the install in a stage with the same platform as the runtime stage. On Linux, the binary requires glibc 2.35 or later, so it does not run on musl-based images such as Alpine; use an image based on Debian 12 or later or Ubuntu 22.04 or later, such as `node:22-slim`, with the `ca-certificates` package installed. Debian 11 and Ubuntu 20.04 ship glibc 2.31. See the [Node.js Docker example](/deployment/nodejs/#docker).
 
 2. Select the runner in the `emdash()` integration:
 
@@ -127,6 +125,8 @@ EmDash starts `workerd` while it initializes on the first request to the site, o
 
 Plugin services listen on `127.0.0.1`, and the channel back to the server is a Unix domain socket (a `127.0.0.1` TCP port on Windows). No inbound port needs to be opened.
 
+If `workerd` fails to start with more than one sandboxed plugin loaded, the runner starts each plugin in a `workerd` process of its own to find the plugins that cannot start, then starts the others without them. Each of these checks can take up to another 10 seconds, and plugin calls wait until the runner has finished. For each plugin it leaves out, the runner logs `[emdash:workerd] plugin <plugin> failed to start and was left out`. That plugin's hooks and routes then fail with `Plugin sandbox unavailable for <plugin>: plugin failed to start`, and calling them does not start it again. The runner tries the plugin again when a sandboxed plugin is installed, updated, enabled, or removed, or when the server restarts. When the only plugin fails, or every plugin fails on its own, the whole start fails and the restart delay below applies.
+
 The child process receives only `PATH`, `HOME`, `TMPDIR`, `TMP`, `TEMP`, `LANG`, and `LC_ALL` from the server's environment, so secrets in the server's environment stay out of the sandbox. To pass more variables, set `EMDASH_WORKERD_PASSTHROUGH_ENV` to a comma-separated list of variable names.
 
 If `workerd` exits unexpectedly, the runner logs `[emdash:workerd] workerd exited with <reason>` and restarts it on the next invocation, with a delay that starts at 1 second and doubles up to 30 seconds. When `workerd` crashes more than five times within 60 seconds, the runner stops restarting it and logs `[emdash:workerd] workerd crashed 5 times in 60 seconds, giving up`. From then on, every sandboxed plugin hook and route fails with `Plugin sandbox unavailable for <plugin>: workerd crashed 5 times in 60 seconds and the runner stopped retrying; restart the server`. Restarting the server starts `workerd` again, as does installing or updating a plugin from the admin. A `SIGTERM` to the server terminates `workerd` with it.
@@ -147,6 +147,10 @@ Cloudflare's [32-invocation limit](https://developers.cloudflare.com/workers/run
 Settings reads, storage operations, and HTTP requests through the plugin bridge all count toward the Cloudflare subrequest limit. The allowance covers the whole invocation, including any settings page rebuilt after an action.
 
 When a hook or route exceeds the wall-time limit, the invocation fails with `Plugin <id> exceeded wall-time limit of 30000ms during hook:<name>` (or `route:<name>`). For a hook, EmDash logs the failure with the prefix `EmDash: Sandboxed plugin <id>` and continues the request without that plugin's result. A plugin route that exceeds the limit fails for its caller.
+
+On Node.js, the production `workerd` runner probes the timed-out plugin's listener for up to 500 ms. It also allows the invocation one additional `wallTimeMs` interval, measured from the initial timeout, to settle. A responsive handler that completes or fails within that grace period does not trigger a restart or interrupt other plugins' in-flight calls. The timed-out handler can still run and make bridge calls during the grace period.
+
+If the listener does not respond, or the invocation remains unsettled when the grace period expires, the runner force-stops and restarts `workerd` with the loaded plugins. This also stops yielding loops and handlers that enter a CPU loop after waiting on I/O. All plugins share that process, so recovery interrupts other in-flight calls and resets their in-memory state. New calls wait for pending probes and any resulting restart. The intentional stop does not count toward the crash-retry budget above; startup failures still follow the crash-retry policy.
 
 ### Custom resource limits
 
@@ -235,7 +239,11 @@ On Windows, run `node_modules\\.bin\\workerd.cmd --version`. If the command fail
 
 ### "workerd failed to start"
 
-Plugin hook and route calls receive this fixed reason when startup fails. Check the server log entry prefixed `[emdash:workerd] startup failed:` for the cause. Output from `workerd` itself also appears with the prefix `[emdash:workerd]`.
+Plugin hook and route calls receive this fixed reason when startup fails. Check the server log entry prefixed `[emdash:workerd] startup failed:` for the cause. Output from `workerd` itself also appears with the prefix `[emdash:workerd]`. When only some plugins fail to start, the others keep running and the failing plugins receive [`plugin failed to start`](#plugin-failed-to-start) instead.
+
+### "plugin failed to start"
+
+The runner left this plugin out of `workerd` because the plugin failed to start on its own, and started the other sandboxed plugins without it. The server log entry `[emdash:workerd] plugin <plugin> failed to start and was left out` marks the moment. The `[emdash:workerd]` lines before it carry the plugin's error, such as an exception thrown while its module loads. Calls to the plugin do not retry. Install a fixed version of the plugin, or disable and enable it or restart the server once the cause is fixed, to start it again.
 
 ### "workerd failed to start within 10 seconds"
 

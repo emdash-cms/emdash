@@ -35,6 +35,13 @@ vi.mock("../../src/lib/api", async () => {
 	return {
 		...actual,
 		fetchAuthMode: (...args: unknown[]) => mockFetchAuthMode(...args),
+	};
+});
+
+vi.mock("../../src/lib/api/client", async () => {
+	const actual = await vi.importActual("../../src/lib/api/client");
+	return {
+		...actual,
 		apiFetch: vi
 			.fn()
 			.mockResolvedValue(new Response(JSON.stringify({ success: true }), { status: 200 })),

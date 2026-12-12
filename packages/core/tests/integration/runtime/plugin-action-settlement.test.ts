@@ -17,10 +17,16 @@ import { EmDashRuntime, type RuntimeDependencies } from "../../../src/emdash-run
 import type { ContentActionCallbacks } from "../../../src/plugins/context.js";
 import { definePlugin } from "../../../src/plugins/define-plugin.js";
 import type { SandboxedPluginInstance } from "../../../src/plugins/sandbox/types.js";
-import type { ContentAfterPublishHandler } from "../../../src/plugins/types.js";
+import type {
+	ContentAfterPublishHandler,
+	ContentAfterRestoreHandler,
+	ContentAfterUnscheduleHandler,
+} from "../../../src/plugins/types.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 
 const afterPublish = vi.fn<ContentAfterPublishHandler>(async () => undefined);
+const afterRestore = vi.fn<ContentAfterRestoreHandler>(async () => undefined);
+const afterUnschedule = vi.fn<ContentAfterUnscheduleHandler>(async () => undefined);
 let contentActions: ContentActionCallbacks;
 let cronTargetId = "";
 let loadedSandboxCapabilities: string[] = [];
@@ -72,7 +78,11 @@ function createDeps(pluginId: string): RuntimeDependencies {
 				id: "publication-watcher",
 				version: "1.0.0",
 				capabilities: ["content:publish"],
-				hooks: { "content:afterPublish": { handler: afterPublish } },
+				hooks: {
+					"content:afterPublish": { handler: afterPublish },
+					"content:afterRestore": { handler: afterRestore },
+					"content:afterUnschedule": { handler: afterUnschedule },
+				},
 			}),
 			definePlugin({
 				id: "route-publisher",
@@ -150,6 +160,8 @@ describe("sandboxed plugin action settlement", () => {
 		deferred.length = 0;
 		afterPublish.mockClear();
 		afterPublish.mockImplementation(async () => undefined);
+		afterRestore.mockClear();
+		afterUnschedule.mockClear();
 		routeGates.clear();
 		runtime.setPluginContentCacheInvalidator(undefined);
 	});
@@ -296,6 +308,108 @@ describe("sandboxed plugin action settlement", () => {
 		await flushDeferred();
 	});
 
+	describe("restore of an entry that is not in the trash", () => {
+		const staleRevision = { _rev: btoa("1:2000-01-01T00:00:00.000Z") };
+		const notFound = (id: string) => ({
+			code: "NOT_FOUND",
+			message: `Trashed content item not found: ${id}`,
+		});
+
+		it("fails with NOT_FOUND for a live entry, as for a missing one", async () => {
+			const item = await draft();
+			const current = await contentActions.getVersioned(pluginId, "post", item.id);
+			if (!current) throw new Error("Content not found");
+
+			for (const id of [item.id, item.slug!, "no-such-entry"]) {
+				for (const options of [staleRevision, current]) {
+					await expect(contentActions.restore(pluginId, "post", id, options)).rejects.toMatchObject(
+						notFound(id),
+					);
+				}
+			}
+			expect(
+				(await new ContentRepository(runtime.db).findByIdOrSlug("post", item.id))?.status,
+			).toBe("draft");
+		});
+
+		it("fails with NOT_FOUND while another action's after-hook holds the entry", async () => {
+			const item = await draft();
+			const current = await contentActions.getVersioned(pluginId, "post", item.id);
+			if (!current) throw new Error("Content not found");
+			let releaseAfterPublish: () => void = () => undefined;
+			let markAfterPublishStarted: () => void = () => undefined;
+			const afterPublishGate = new Promise<void>((resolve) => (releaseAfterPublish = resolve));
+			const afterPublishStarted = new Promise<void>(
+				(resolve) => (markAfterPublishStarted = resolve),
+			);
+			afterPublish.mockImplementationOnce(async () => {
+				markAfterPublishStarted();
+				await afterPublishGate;
+			});
+
+			await contentActions.publish(pluginId, "post", item.id, { _rev: current._rev });
+			const flushing = flushDeferred();
+			await afterPublishStarted;
+			try {
+				await expect(
+					contentActions.restore(pluginId, "post", item.id, staleRevision),
+				).rejects.toMatchObject(notFound(item.id));
+			} finally {
+				releaseAfterPublish();
+				await flushing;
+			}
+		});
+
+		it("still restores a trashed entry by slug", async () => {
+			const repo = new ContentRepository(runtime.db);
+			const item = await draft();
+			await repo.delete("post", item.id);
+			const trashed = await contentActions.getTrashedVersioned(pluginId, "post", item.id);
+			if (!trashed) throw new Error("Trashed content not found");
+
+			const restored = await contentActions.restore(pluginId, "post", item.slug!, {
+				_rev: trashed._rev,
+			});
+
+			expect(restored.item.id).toBe(item.id);
+			expect((await repo.findByIdOrSlug("post", item.id))?.status).toBe("draft");
+			await flushDeferred();
+		});
+	});
+
+	it("does not accept an actor in plugin restore and unschedule options", async () => {
+		const repo = new ContentRepository(runtime.db);
+		const spoofedActor = { id: "spoofed", role: 30, source: "api" as const };
+		const item = await draft();
+		const current = await contentActions.getVersioned(pluginId, "post", item.id);
+		if (!current) throw new Error("Content not found");
+		const scheduled = await contentActions.schedule(pluginId, "post", item.id, {
+			_rev: current._rev,
+			scheduledAt: new Date(Date.now() + 86_400_000).toISOString(),
+		});
+		const unscheduleOptions = { _rev: scheduled._rev, actor: spoofedActor };
+		await contentActions.unschedule(pluginId, "post", item.id, unscheduleOptions);
+		await flushDeferred();
+
+		await repo.delete("post", item.id);
+		const trashed = await contentActions.getTrashedVersioned(pluginId, "post", item.id);
+		if (!trashed) throw new Error("Trashed content not found");
+		const restoreOptions = { _rev: trashed._rev, actor: spoofedActor };
+		await contentActions.restore(pluginId, "post", item.id, restoreOptions);
+		await flushDeferred();
+
+		expect(afterUnschedule).toHaveBeenCalledWith(
+			expect.objectContaining({ content: expect.objectContaining({ id: item.id }) }),
+			expect.anything(),
+		);
+		expect(afterUnschedule.mock.calls[0]?.[0].actor).toBeUndefined();
+		expect(afterRestore).toHaveBeenCalledWith(
+			expect.objectContaining({ content: expect.objectContaining({ id: item.id }) }),
+			expect.anything(),
+		);
+		expect(afterRestore.mock.calls[0]?.[0].actor).toBeUndefined();
+	});
+
 	it("keeps concurrent route invalidators scoped to their own request", async () => {
 		const [first, second] = await Promise.all([draft(), draft()]);
 		let releaseFirst: () => void = () => undefined;
@@ -379,6 +493,84 @@ describe("sandboxed plugin action settlement", () => {
 		await contentActions.flush(pluginId, invocationId, true);
 		await flushDeferred();
 		expect(afterPublish).toHaveBeenCalledOnce();
+	});
+
+	it("purges a deleted media file through the invocation's cache invalidator", async () => {
+		const invocationId = randomUUID();
+		const invocationInvalidate = vi.fn().mockResolvedValue(undefined);
+		const siteInvalidate = vi.fn().mockResolvedValue(undefined);
+		runtime.setPluginContentCacheInvalidator(siteInvalidate);
+
+		contentActions.begin?.(pluginId, invocationId, invocationInvalidate);
+		await contentActions.invalidateMedia?.(pluginId, "photo.png", invocationId);
+		// The bridge call runs in another entrypoint, so the host purges at flush.
+		expect(invocationInvalidate).not.toHaveBeenCalled();
+		await contentActions.flush(pluginId, invocationId, true);
+		await flushDeferred();
+
+		expect(invocationInvalidate).toHaveBeenCalledWith(["emdash:media:photo.png"]);
+		expect(siteInvalidate).not.toHaveBeenCalled();
+	});
+
+	it("purges a media file deleted after a timed-out invocation once it settles", async () => {
+		const invocationId = randomUUID();
+		const invocationInvalidate = vi.fn().mockResolvedValue(undefined);
+
+		contentActions.begin?.(pluginId, invocationId, invocationInvalidate);
+		await contentActions.flush(pluginId, invocationId, false);
+		await contentActions.invalidateMedia?.(pluginId, "photo.png", invocationId);
+		expect(invocationInvalidate).not.toHaveBeenCalled();
+		await contentActions.flush(pluginId, invocationId, true);
+		await flushDeferred();
+
+		expect(invocationInvalidate).toHaveBeenCalledOnce();
+		expect(invocationInvalidate).toHaveBeenCalledWith(["emdash:media:photo.png"]);
+	});
+
+	it("purges a media file queued on a timed-out invocation that never settles", async () => {
+		vi.useFakeTimers();
+		const invocationId = randomUUID();
+		const invocationInvalidate = vi.fn().mockResolvedValue(undefined);
+
+		contentActions.begin?.(pluginId, invocationId, invocationInvalidate);
+		await contentActions.flush(pluginId, invocationId, false);
+		await contentActions.invalidateMedia?.(pluginId, "photo.png", invocationId);
+		await vi.advanceTimersByTimeAsync(60_000);
+		await flushDeferred();
+
+		expect(invocationInvalidate).toHaveBeenCalledOnce();
+		expect(invocationInvalidate).toHaveBeenCalledWith(["emdash:media:photo.png"]);
+	});
+
+	it("purges immediately for an invocation that has already settled", async () => {
+		const invocationId = randomUUID();
+		const invocationInvalidate = vi.fn().mockResolvedValue(undefined);
+		const siteInvalidate = vi.fn().mockResolvedValue(undefined);
+		runtime.setPluginContentCacheInvalidator(siteInvalidate);
+
+		contentActions.begin?.(pluginId, invocationId, invocationInvalidate);
+		await contentActions.flush(pluginId, invocationId, true);
+		await contentActions.invalidateMedia?.(pluginId, "photo.png", invocationId);
+
+		expect(siteInvalidate).toHaveBeenCalledWith(["emdash:media:photo.png"]);
+		expect(invocationInvalidate).not.toHaveBeenCalled();
+	});
+
+	it("purges a media file deleted outside a route and survives a failed purge", async () => {
+		const log = vi.spyOn(console, "error").mockImplementation(() => {});
+		try {
+			const invalidate = vi.fn().mockRejectedValue(new Error("purge unavailable"));
+			runtime.setPluginContentCacheInvalidator(invalidate);
+
+			await expect(
+				contentActions.invalidateMedia?.(pluginId, "photo.png"),
+			).resolves.toBeUndefined();
+
+			expect(invalidate).toHaveBeenCalledWith(["emdash:media:photo.png"]);
+			expect(log).toHaveBeenCalled();
+		} finally {
+			log.mockRestore();
+		}
 	});
 
 	it("invalidates publication from a cron hook", async () => {

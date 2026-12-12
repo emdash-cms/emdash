@@ -166,6 +166,7 @@ function imageRequestContext({
 					cookieValues[name] === undefined ? undefined : { value: cookieValues[name] },
 				),
 				set: vi.fn(),
+				headers: () => [],
 			},
 			locals,
 			redirect: vi.fn(),

@@ -472,6 +472,73 @@ describe("validateSeed", () => {
 			}
 		});
 
+		it.each([
+			"bogus",
+			"repeater",
+			"reference",
+			"portableText",
+			"json",
+			"multiSelect",
+			"",
+			null,
+			42,
+			undefined,
+		])("rejects repeater sub-field type %s", (type) => {
+			const result = seedWithRepeater({
+				validation: { subFields: [{ slug: "text", label: "Bullet", type }] },
+			});
+
+			expect(result.valid).toBe(false);
+			expect(result.errors).toEqual([
+				`collections[0].fields[0].validation.subFields[0].type: must be one of string, text, url, number, integer, boolean, datetime, select, image`,
+			]);
+		});
+
+		it.each([null, "text", 42, []])("rejects malformed repeater sub-field %s", (subField) => {
+			const result = seedWithRepeater({ validation: { subFields: [subField] } });
+
+			expect(result.valid).toBe(false);
+			expect(result.errors).toEqual([
+				"collections[0].fields[0].validation.subFields[0]: must be an object",
+			]);
+		});
+
+		it("checks all declared sub-fields even when misplaced fields are also present", () => {
+			const result = seedWithRepeater({
+				fields: [{ slug: "ignored", label: "Ignored", type: "text" }],
+				validation: {
+					subFields: [
+						{ slug: "text", label: "Bullet", type: "text" },
+						{ slug: "bad", label: "Bad", type: "bogus" },
+					],
+				},
+			});
+
+			expect(result.valid).toBe(false);
+			expect(result.errors).toEqual([
+				"collections[0].fields[0].validation.subFields[1].type: must be one of string, text, url, number, integer, boolean, datetime, select, image",
+			]);
+			expect(result.warnings).toHaveLength(1);
+		});
+
+		it.each([
+			"string",
+			"text",
+			"url",
+			"number",
+			"integer",
+			"boolean",
+			"datetime",
+			"select",
+			"image",
+		])("accepts supported repeater sub-field type %s", (type) => {
+			const result = seedWithRepeater({
+				validation: { subFields: [{ slug: "value", label: "Value", type, options: ["one"] }] },
+			});
+
+			expect(result).toEqual({ valid: true, errors: [], warnings: [] });
+		});
+
 		it("accepts a repeater with validation.subFields", () => {
 			const result = seedWithRepeater({
 				validation: { subFields: [{ slug: "title", label: "Title", type: "string" }] },
@@ -480,6 +547,33 @@ describe("validateSeed", () => {
 			expect(result.valid).toBe(true);
 			expect(result.errors).toEqual([]);
 			expect(result.warnings).toEqual([]);
+		});
+
+		it("accepts darkVariant on an image sub-field", () => {
+			const result = seedWithRepeater({
+				validation: {
+					subFields: [{ slug: "logo", label: "Logo", type: "image", darkVariant: true }],
+				},
+			});
+
+			expect(result.errors).toEqual([]);
+		});
+
+		it("rejects darkVariant on a non-image sub-field or with a non-boolean value", () => {
+			const result = seedWithRepeater({
+				validation: {
+					subFields: [
+						{ slug: "name", label: "Name", type: "string", darkVariant: true },
+						{ slug: "logo", label: "Logo", type: "image", darkVariant: "yes" },
+					],
+				},
+			});
+
+			expect(result.valid).toBe(false);
+			expect(result.errors).toEqual([
+				'collections[0].fields[0].validation.subFields[0].darkVariant: is not supported for type "string"',
+				"collections[0].fields[0].validation.subFields[1].darkVariant: must be a boolean",
+			]);
 		});
 
 		it("finds no repeater sub-field warnings in the repository's seeds", () => {

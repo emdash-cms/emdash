@@ -1,0 +1,4 @@
+---
+const { node } = Astro.props;
+---
+<a data-custom-link="true" href={node.markDef?.href}><slot /></a>

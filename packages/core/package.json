@@ -1,6 +1,6 @@
 {
   "name": "emdash",
-  "version": "1.5.0",
+  "version": "1.7.1",
   "description": "Astro-native CMS with WordPress migration support",
   "type": "module",
   "main": "dist/index.mjs",
@@ -61,6 +61,10 @@
     "./ui": {
       "types": "./dist/ui.d.mts",
       "default": "./src/ui.ts"
+    },
+    "./ui/hooks": {
+      "types": "./dist/ui-hooks.d.mts",
+      "default": "./src/ui-hooks.ts"
     },
     "./ui/comments": {
       "types": "./dist/ui-comments.d.mts",
@@ -225,6 +229,10 @@
       "types": "./dist/plugins/host.d.mts",
       "default": "./dist/plugins/host.mjs"
     },
+    "./internal/editorial": {
+      "types": "./dist/editorial/index.d.mts",
+      "default": "./dist/editorial/index.mjs"
+    },
     "./internal/co-editing": {
       "types": "./dist/rooms/index.d.mts",
       "default": "./dist/rooms/index.mjs"
@@ -252,6 +260,30 @@
     "./internal/plugins/http-wire": {
       "types": "./dist/plugins/http-wire.d.mts",
       "default": "./dist/plugins/http-wire.mjs"
+    },
+    "./internal/plugins/operations": {
+      "types": "./dist/plugins/sandbox/operations.d.mts",
+      "default": "./dist/plugins/sandbox/operations.mjs"
+    },
+    "./internal/request-body": {
+      "types": "./dist/api/request-body.d.mts",
+      "default": "./dist/api/request-body.mjs"
+    },
+    "./internal/auth-cookie": {
+      "types": "./dist/auth/auth-cookie.d.mts",
+      "default": "./dist/auth/auth-cookie.mjs"
+    },
+    "./internal/api-path": {
+      "types": "./dist/utils/api-path.d.mts",
+      "default": "./dist/utils/api-path.mjs"
+    },
+    "./internal/egress": {
+      "types": "./dist/egress/index.d.mts",
+      "default": "./dist/egress/index.mjs"
+    },
+    "./internal/egress/testing": {
+      "types": "./dist/egress/testing.d.mts",
+      "default": "./dist/egress/testing.mjs"
     }
   },
   "imports": {
@@ -287,7 +319,7 @@
     "build": "tsdown",
     "dev": "tsdown --watch",
     "prepublishOnly": "node --run build",
-    "typecheck": "tsgo --noEmit && tsgo --noEmit -p tsconfig.components.json && tsgo --noEmit -p tsconfig.typecheck.json",
+    "typecheck": "tsgo --noEmit && tsgo --noEmit -p tsconfig.components.json && tsgo --noEmit -p tsconfig.typecheck.json && tsgo --noEmit -p tsconfig.astro.json",
     "check": "publint && attw --pack --ignore-rules=cjs-resolves-to-esm --ignore-rules=no-resolution --ignore-rules=internal-resolution-error",
     "test": "vitest",
     "test:workerd": "vitest run --config vitest.workerd.config.ts",
@@ -304,6 +336,7 @@
     "@emdash-cms/auth": "workspace:*",
     "@emdash-cms/blocks": "workspace:*",
     "@emdash-cms/gutenberg-to-portable-text": "workspace:*",
+    "@emdash-cms/internal-utils": "workspace:*",
     "@emdash-cms/plugin-types": "workspace:*",
     "@emdash-cms/registry-client": "workspace:*",
     "@emdash-cms/registry-lexicons": "workspace:*",
@@ -319,7 +352,6 @@
     "@tiptap/extension-code": "catalog:",
     "@tiptap/extension-code-block": "catalog:",
     "@tiptap/extension-code-block-lowlight": "catalog:",
-    "@tiptap/extension-focus": "catalog:",
     "@tiptap/extension-image": "catalog:",
     "@tiptap/extension-link": "catalog:",
     "@tiptap/extension-list": "catalog:",
@@ -342,6 +374,7 @@
     "consola": "^3.4.2",
     "croner": "^10.0.1",
     "highlight.js": "catalog:",
+    "htmlparser2": "^8.0.2",
     "lowlight": "catalog:",
     "jose": "^6.1.3",
     "jpeg-js": "^0.4.4",

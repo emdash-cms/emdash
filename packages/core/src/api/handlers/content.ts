@@ -7,6 +7,7 @@ import { sql } from "kysely";
 
 import { after } from "../../after.js";
 import type { ContentFieldFilters } from "../../content-list-query.js";
+import { readStagedSlug } from "../../content/staged-slug.js";
 import { isSqlite } from "../../database/dialect-helpers.js";
 import { BylineRepository } from "../../database/repositories/byline.js";
 import type { ContentBylineInput } from "../../database/repositories/byline.js";
@@ -16,6 +17,7 @@ import {
 	isSystemOrderField,
 	type ContentRevisionPrecondition,
 } from "../../database/repositories/content.js";
+import { EditorialThreadRepository } from "../../database/repositories/editorial-threads.js";
 import { EntryLockRepository } from "../../database/repositories/entry-locks.js";
 import { OptionsRepository } from "../../database/repositories/options.js";
 import { RedirectRepository, redirectPathVariants } from "../../database/repositories/redirect.js";
@@ -45,6 +47,7 @@ import type { Database } from "../../database/types.js";
 import { validateIdentifier } from "../../database/validate.js";
 import { getI18nConfig, isI18nEnabled, resolveConfiguredLocale } from "../../i18n/config.js";
 import { interpolateUrlPattern } from "../../i18n/resolve.js";
+import { invalidateTaxonomyAssignmentsObjectCache } from "../../object-cache/index.js";
 import {
 	scheduledPolicyRejectionKey,
 	type ScheduledPolicyRejection,
@@ -54,8 +57,8 @@ import { invalidateRedirectCache } from "../../redirects/cache.js";
 import { requestCached } from "../../request-cache.js";
 import { isStoragelessFieldRow } from "../../schema/types.js";
 import { FTSManager } from "../../search/fts-manager.js";
-import { invalidateTermCache } from "../../taxonomies/index.js";
 import { isMissingColumnError, isMissingTableError } from "../../utils/db-errors.js";
+import { getBasePath } from "../public-url.js";
 import { decodeRev, encodeRev, validateRev } from "../rev.js";
 import type { ApiResult, ContentListResponse, ContentResponse } from "../types.js";
 import {
@@ -119,11 +122,6 @@ function throwIfReferenceLimitRefused(rejected: string[], farSide: "parent" | "c
 	);
 }
 
-/** The slug a draft revision stages, when it stages one. */
-function readStagedSlug(data: Record<string, unknown> | undefined): string | null {
-	return typeof data?._slug === "string" ? data._slug : null;
-}
-
 /**
  * Make every refusal `publish()` decides before it writes, ahead of it.
  *
@@ -143,7 +141,7 @@ async function assertPublishWillNotBeRefused(
 	id: string,
 	existing: ContentItem,
 	options: {
-		stagedSlug: string | null;
+		stagedSlug: string | null | undefined;
 		requireSlug: boolean;
 		requireDue?: boolean;
 		expectedScheduledAt?: string;
@@ -167,7 +165,7 @@ async function assertPublishWillNotBeRefused(
 		throw new ScheduledNotDueError();
 	}
 
-	const intendedSlug = options.stagedSlug ?? existing.slug;
+	const intendedSlug = options.stagedSlug !== undefined ? options.stagedSlug : existing.slug;
 	if (options.requireSlug && !intendedSlug?.trim()) {
 		throw new EmDashValidationError("Cannot publish routable content without a slug");
 	}
@@ -175,7 +173,7 @@ async function assertPublishWillNotBeRefused(
 	// Only a publish that moves the slug can collide, so this costs a read on
 	// that path alone.
 	if (
-		options.stagedSlug !== null &&
+		typeof options.stagedSlug === "string" &&
 		options.stagedSlug !== existing.slug &&
 		existing.locale !== null
 	) {
@@ -768,12 +766,12 @@ export function changedStoragelessDataKeys(
 
 /**
  * Decide whether the content-list `q` filter can be served from the
- * collection's FTS5 index instead of a full-scan substring LIKE (#1517).
+ * collection's FTS5 index instead of a full-scan substring comparison.
  *
  * Requires SQLite (FTS5 is SQLite-only), search enabled on the collection,
  * every non-slug display column present in the searchable-field set (or the
- * index would miss matches the LIKE finds), and the index table actually
- * existing.
+ * index would miss matches the substring comparison finds), and the index
+ * table actually existing.
  */
 async function canUseFtsForListFilter(
 	db: Kysely<Database>,
@@ -855,13 +853,14 @@ async function removeShadowingAutoRedirect(
 		.where("slug", "=", collection)
 		.executeTakeFirst();
 
-	const url = interpolateUrlPattern({
+	const base = getBasePath();
+	const url = `${base}${interpolateUrlPattern({
 		pattern: collectionRow?.url_pattern ?? null,
 		collection,
 		slug,
 		id: contentId,
 		date: publishedAt,
-	});
+	})}`;
 
 	const result = await db
 		.deleteFrom("_emdash_redirects")
@@ -1123,7 +1122,8 @@ export async function handleContentList(
 export interface ContentAuthor {
 	id: string;
 	name: string | null;
-	email: string;
+	/** Omitted for callers without `users:read`. */
+	email?: string;
 	avatarUrl: string | null;
 }
 
@@ -1131,13 +1131,17 @@ export interface ContentAuthor {
  * List the distinct authors of a collection's live content.
  *
  * Backs the admin content-list author filter. Unlike `/admin/users` (ADMIN
- * only), this is gated on `content:read`, so any editor can filter by author.
- * Returns only users who have authored at least one non-trashed entry, sorted
- * by display name then email for a stable dropdown order.
+ * only), this is gated on `content:read_drafts`, so any editor can filter by
+ * author. Returns only users who have authored at least one non-trashed entry,
+ * sorted by display name for a stable dropdown order.
+ *
+ * Email addresses are account data: pass `includeEmail` only for a caller who
+ * holds `users:read`. Without it they are neither returned nor sorted on.
  */
 export async function handleContentAuthors(
 	db: Kysely<Database>,
 	collection: string,
+	options: { includeEmail?: boolean } = {},
 ): Promise<ApiResult<{ items: ContentAuthor[] }>> {
 	try {
 		const repo = new ContentRepository(db);
@@ -1150,8 +1154,13 @@ export async function handleContentAuthors(
 		const users = await userRepo.findByIds(authorIds);
 
 		const items: ContentAuthor[] = users
-			.map((u) => ({ id: u.id, name: u.name, email: u.email, avatarUrl: u.avatarUrl }))
-			.toSorted((a, b) => (a.name ?? a.email).localeCompare(b.name ?? b.email));
+			.map((u) => ({
+				id: u.id,
+				name: u.name,
+				...(options.includeEmail ? { email: u.email } : {}),
+				avatarUrl: u.avatarUrl,
+			}))
+			.toSorted((a, b) => (a.name ?? a.email ?? a.id).localeCompare(b.name ?? b.email ?? b.id));
 
 		return { success: true, data: { items } };
 	} catch (error) {
@@ -1175,6 +1184,43 @@ export async function handleContentAuthors(
 	}
 }
 
+/** Options for resolving the target of a write. */
+export interface ContentGetOptions {
+	/** Address the entry by its ID only, never by slug. */
+	exactId?: boolean;
+	/**
+	 * Fail with AMBIGUOUS_LOCALE when no locale is given and the identifier is a
+	 * slug that rows in more than one locale share.
+	 */
+	refuseAmbiguousSlug?: boolean;
+}
+
+async function ambiguousSlugError(
+	repo: ContentRepository,
+	collection: string,
+	identifier: string,
+	item: ContentItem,
+	includeTrashed: boolean,
+): Promise<{ success: false; error: { code: "AMBIGUOUS_LOCALE"; message: string } } | null> {
+	if (item.id === identifier || item.slug !== identifier) return null;
+	const rows = await repo.findSlugLocales(collection, identifier);
+	const candidates =
+		includeTrashed && rows.some((row) => row.trashed)
+			? rows.filter((row) => row.trashed)
+			: rows.filter((row) => !row.trashed);
+	const locales = [
+		...new Set(candidates.map((row) => resolveConfiguredLocale(row.locale))),
+	].toSorted();
+	if (locales.length < 2) return null;
+	return {
+		success: false,
+		error: {
+			code: "AMBIGUOUS_LOCALE",
+			message: `Content '${identifier}' exists in multiple locales (${locales.join(", ")}); pass 'locale' or use the entry's ID.`,
+		},
+	};
+}
+
 /**
  * Get single content item
  */
@@ -1184,14 +1230,17 @@ export async function handleContentGet(
 	id: string,
 	locale?: string,
 	referenceOptions?: { includeDrafts: boolean },
+	options: ContentGetOptions = {},
 ): Promise<ApiResult<ContentResponse>> {
 	try {
 		const repo = new ContentRepository(db);
-		const item = await repo.findByIdOrSlug(
-			collection,
-			id,
-			locale ? resolveConfiguredLocale(locale) : undefined,
-		);
+		const item = options.exactId
+			? await repo.findById(collection, id)
+			: await repo.findByIdOrSlug(
+					collection,
+					id,
+					locale ? resolveConfiguredLocale(locale) : undefined,
+				);
 
 		if (!item) {
 			return {
@@ -1201,6 +1250,11 @@ export async function handleContentGet(
 					message: `Content item not found: ${id}`,
 				},
 			};
+		}
+
+		if (options.refuseAmbiguousSlug && !locale) {
+			const ambiguous = await ambiguousSlugError(repo, collection, id, item, false);
+			if (ambiguous) return ambiguous;
 		}
 
 		// Hydrate SEO data if the collection has SEO enabled
@@ -1231,6 +1285,33 @@ export async function handleContentGet(
 }
 
 /**
+ * Get a content item by id only, never by slug. Use for permission checks on
+ * an entry that the caller then acts on by id.
+ */
+export async function handleContentGetById(
+	db: Kysely<Database>,
+	collection: string,
+	id: string,
+): Promise<ApiResult<{ item: ContentItem }>> {
+	try {
+		const item = await new ContentRepository(db).findById(collection, id);
+		if (item) return { success: true, data: { item } };
+	} catch (error) {
+		if (!isMissingTableError(error)) {
+			console.error("Content get error:", error);
+			return {
+				success: false,
+				error: { code: "CONTENT_GET_ERROR", message: "Failed to get content" },
+			};
+		}
+	}
+	return {
+		success: false,
+		error: { code: "NOT_FOUND", message: `Content item not found: ${id}` },
+	};
+}
+
+/**
  * Get a content item by id, including trashed items.
  * Used by restore endpoint for ownership checks on soft-deleted items.
  */
@@ -1239,6 +1320,7 @@ export async function handleContentGetIncludingTrashed(
 	collection: string,
 	id: string,
 	locale?: string,
+	options: ContentGetOptions = {},
 ): Promise<ApiResult<ContentResponse>> {
 	try {
 		const repo = new ContentRepository(db);
@@ -1256,6 +1338,11 @@ export async function handleContentGetIncludingTrashed(
 					message: `Content item not found: ${id}`,
 				},
 			};
+		}
+
+		if (options.refuseAmbiguousSlug && !locale) {
+			const ambiguous = await ambiguousSlugError(repo, collection, id, item, true);
+			if (ambiguous) return ambiguous;
 		}
 
 		// Hydrate SEO data if the collection has SEO enabled
@@ -1347,11 +1434,13 @@ export async function handleContentCreate(
 								"collection.id",
 								"field.collection_id",
 							)
-							.select("field.slug")
+							.select(["field.slug", "field.type", "field.validation"])
 							.where("collection.slug", "=", collection)
 							.where("field.translatable", "=", 0)
 							.execute()
-					).map((field) => field.slug)
+					)
+						.filter((field) => !isStoragelessFieldRow(field))
+						.map((field) => field.slug)
 				: [];
 
 			// Resolve the whole selection before the entry is written. On D1 the
@@ -1609,6 +1698,8 @@ export async function handleContentUpdate(
 		references?: Record<string, string[]>;
 		publishedAt?: string | null;
 	},
+	/** Address the entry by its ID only, never by slug. */
+	options: { exactId?: boolean } = {},
 ): Promise<ApiResult<ContentResponse>> {
 	try {
 		const hasSeo = await collectionHasSeo(db, collection);
@@ -1632,7 +1723,9 @@ export async function handleContentUpdate(
 		const repo = new ContentRepository(db);
 
 		// Resolve slug → ID if needed
-		const resolvedId = (await resolveId(repo, collection, id, body.locale)) ?? id;
+		const resolvedId = options.exactId
+			? id
+			: ((await resolveId(repo, collection, id, body.locale)) ?? id);
 
 		if (body.data) {
 			const storagelessKeys = await storagelessDataKeys(db, collection, body.data);
@@ -2013,11 +2106,13 @@ export async function handleContentDelete(
 	db: Kysely<Database>,
 	collection: string,
 	id: string,
+	/** Address the entry by its ID only, never by slug. */
+	options: { exactId?: boolean } = {},
 ): Promise<ApiResult<{ deleted: true; id: string }>> {
 	try {
 		const result = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
-			const resolvedId = (await resolveId(repo, collection, id)) ?? id;
+			const resolvedId = options.exactId ? id : ((await resolveId(repo, collection, id)) ?? id);
 			const deleted = await repo.delete(collection, resolvedId);
 			if (deleted) {
 				await new EntryLockRepository(trx).releaseEntry(collection, resolvedId);
@@ -2166,6 +2261,7 @@ export async function handleContentPermanentDelete(
 				const revisionRepo = new RevisionRepository(trx);
 				await revisionRepo.deleteByEntry(collection, resolvedId);
 				await new EntryLockRepository(trx).releaseEntry(collection, resolvedId);
+				await new EditorialThreadRepository(trx).deleteForEntry(collection, resolvedId);
 				// Credits belong to this row alone — no other row reads them, so they
 				// go with it whether or not the group survives.
 				await new BylineRepository(trx).deleteContentBylines(collection, resolvedId);
@@ -3068,5 +3164,5 @@ async function assignTaxonomies(
 
 	// Match the REST route's behaviour: taxonomy term assignments changed,
 	// so invalidate the taxonomy object cache used during hydration.
-	if (anyChange) invalidateTermCache();
+	if (anyChange) invalidateTaxonomyAssignmentsObjectCache();
 }

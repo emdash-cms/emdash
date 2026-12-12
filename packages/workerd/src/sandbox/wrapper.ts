@@ -455,10 +455,7 @@ function createContext(originHook, invocationId) {
 		...(${hasContentWrite} ? {
 			create: (collection, data, options) => bridgeCall("content/create", { collection, data, options, originHook }),
 			update: (collection, id, data) => bridgeCall("content/update", { collection, id, data }),
-			delete: (collection, id) => bridgeCall("content/delete", { collection, id }),
-			createMany: (collection, items) => bridgeCall("content/createMany", { collection, items }),
-			updateMany: (collection, items) => bridgeCall("content/updateMany", { collection, items }),
-			deleteMany: (collection, ids) => bridgeCall("content/deleteMany", { collection, ids })
+			delete: (collection, id) => bridgeCall("content/delete", { collection, id })
 		} : {}),
 		...(${hasContentPublish} ? {
 			getVersioned: (collection, id) => contentAction(bridgeCall("content/getVersioned", { collection, id })),
@@ -545,7 +542,7 @@ function createContext(originHook, invocationId) {
 			});
 		},
 		getUploadUrl: () => { throw new Error("getUploadUrl is not available in sandbox mode. Use media.upload() instead."); },
-		delete: (id) => bridgeCall("media/delete", { id }),
+		delete: (id) => bridgeCall("media/delete", { id, invocationId }),
 	};
 
 	// Marshal a RequestInit into a bounded JSON-safe shape. Request performs the

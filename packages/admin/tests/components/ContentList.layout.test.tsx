@@ -5,7 +5,7 @@ import { page } from "vitest/browser";
 
 import "../../dist/styles.css";
 import { ContentList } from "../../src/components/ContentList.js";
-import type { ContentItem, TrashedContentItem } from "../../src/lib/api";
+import type { ContentAuthor, ContentItem, TrashedContentItem } from "../../src/lib/api";
 import { PluginAdminProvider, type PluginAdmins } from "../../src/lib/plugin-context.js";
 import { render } from "../utils/render.js";
 
@@ -356,6 +356,89 @@ describe("Content list Trash tab at phone width", () => {
 		await expect.element(titleCell.getByText("fr", { exact: true })).toBeVisible();
 		await expect.element(titleCell.getByText(entryDate, { exact: true })).toBeVisible();
 		expect(tray.scrollWidth).toBeLessThanOrEqual(tray.clientWidth);
+	});
+});
+
+describe("Content list author filter layout", () => {
+	const author: ContentAuthor = {
+		id: "author-1",
+		name: "A very long author name that must not widen the toolbar after loading",
+		avatarUrl: null,
+	};
+
+	function filteredList(authors?: ContentAuthor[], onAuthorFilterChange?: (id: string) => void) {
+		return (
+			<div style={{ width: 390 }}>
+				<ContentList
+					collection="posts"
+					collectionLabel="Posts"
+					items={posts.slice(0, 3)}
+					statusFilter="all"
+					onStatusFilterChange={vi.fn()}
+					authors={authors}
+					authorFilter=""
+					onAuthorFilterChange={onAuthorFilterChange}
+					dateFilter={{ field: "createdAt", from: "", to: "" }}
+					onDateFilterChange={vi.fn()}
+					bylineFilter={{ bylineIds: [], none: false, includeInferred: false }}
+					onBylineFilterChange={vi.fn()}
+				/>
+			</div>
+		);
+	}
+
+	function layout(screen: Awaited<ReturnType<typeof render>>) {
+		const bounds = (element: Element) => {
+			const rect = element.getBoundingClientRect();
+			return { top: rect.top, left: rect.left, width: rect.width };
+		};
+		return {
+			status: bounds(screen.getByRole("combobox", { name: "Filter by status" }).element()),
+			byline: bounds(screen.getByRole("button", { name: "Filter by byline" }).element()),
+			dateField: bounds(
+				screen.getByRole("combobox", { name: "Date field to filter on" }).element(),
+			),
+			dateRange: bounds(screen.getByRole("button", { name: /Filter by date range:/ }).element()),
+			table: bounds(screen.getByRole("table").element()),
+		};
+	}
+
+	it.each(["ltr", "rtl"])(
+		"keeps controls and the table in place while authors load in %s",
+		async (direction) => {
+			await page.viewport(390, 844);
+			const list = (authors?: ContentAuthor[]) => (
+				<div dir={direction}>{filteredList(authors, vi.fn())}</div>
+			);
+			const screen = await render(list());
+			const before = layout(screen);
+			expect(screen.getByRole("combobox", { name: "Filter by author" }).element()).toBeDisabled();
+
+			await screen.rerender(list([author]));
+
+			expect(layout(screen)).toEqual(before);
+			expect(
+				screen.getByRole("combobox", { name: "Filter by author" }).element(),
+			).not.toBeDisabled();
+		},
+	);
+
+	it("keeps the layout and author control disabled for an empty author result", async () => {
+		await page.viewport(390, 844);
+		const screen = await render(filteredList(undefined, vi.fn()));
+		const before = layout(screen);
+
+		await screen.rerender(filteredList([], vi.fn()));
+
+		expect(layout(screen)).toEqual(before);
+		expect(screen.getByRole("combobox", { name: "Filter by author" }).element()).toBeDisabled();
+	});
+
+	it("omits the author control when its callback is absent", async () => {
+		await page.viewport(390, 844);
+		const screen = await render(filteredList([author]));
+
+		expect(screen.getByRole("combobox", { name: "Filter by author" }).query()).toBeNull();
 	});
 });
 

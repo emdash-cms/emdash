@@ -4,7 +4,6 @@ import {
 	Checkbox,
 	DatePicker,
 	DropdownMenu,
-	LayerDialog,
 	Loader,
 	Popover,
 	Select,
@@ -145,6 +144,8 @@ export interface ContentListProps {
 	trashedCount?: number;
 	/** i18n config — present when multiple locales are configured */
 	i18n?: { defaultLocale: string; locales: string[]; prefixDefaultLocale?: boolean };
+	/** Astro's `base` without its trailing slash, for links into the public site */
+	basePath?: string;
 	/** Currently active locale filter */
 	activeLocale?: string;
 	/** Callback when locale filter changes */
@@ -180,12 +181,11 @@ export interface ContentListProps {
 	 * Filter controls. The whole bar is opt-in: it only renders when
 	 * `onStatusFilterChange` is provided, keeping the component
 	 * backward-compatible for callers that haven't wired filters yet. Each
-	 * control renders independently based on the presence of its callback
-	 * (and, for the author filter, a non-empty `authors` list).
+	 * control renders independently based on the presence of its callback.
 	 */
 	statusFilter?: ContentStatusFilter;
 	onStatusFilterChange?: (status: ContentStatusFilter) => void;
-	/** Authors who have content in this collection, for the author filter. */
+	/** Authors who have content in this collection; the filter is disabled until non-empty. */
 	authors?: ContentAuthor[];
 	/** Selected author id; empty string means "all authors". */
 	authorFilter?: string;
@@ -291,6 +291,7 @@ export function ContentList({
 	hasMoreTrashed,
 	trashedCount = 0,
 	i18n,
+	basePath,
 	activeLocale,
 	onLocaleChange,
 	urlPattern,
@@ -476,6 +477,12 @@ export function ContentList({
 	);
 	const [bulkBusy, setBulkBusy] = React.useState(false);
 	const [bulkTrashOpen, setBulkTrashOpen] = React.useState(false);
+	const [bulkPublishOpen, setBulkPublishOpen] = React.useState(false);
+	const [bulkUnpublishOpen, setBulkUnpublishOpen] = React.useState(false);
+	const selectionHasSchedule = [...selectedIds].some(
+		(id) =>
+			!!(items.find((item) => item.id === id) ?? selectedRowsRef.current.get(id))?.scheduledAt,
+	);
 	const runBulk = (fn?: BulkActionHandler) => {
 		if (!fn || selectedCount === 0 || bulkBusy) return;
 		const ids = [...selectedIds];
@@ -601,26 +608,88 @@ export function ContentList({
 							onClear={clearSelection}
 						>
 							{onBulkPublish && (
-								<Button
-									size="sm"
-									variant="secondary"
-									disabled={bulkBusy}
-									onClick={() => runBulk(onBulkPublish)}
-									icon={<Upload />}
-								>
-									{t`Publish`}
-								</Button>
+								<ConfirmDialog
+									open={bulkPublishOpen}
+									onClose={() => setBulkPublishOpen(false)}
+									trigger={
+										<Button
+											size="sm"
+											variant="secondary"
+											disabled={bulkBusy}
+											onClick={() => setBulkPublishOpen(true)}
+											icon={<Upload />}
+										>
+											{t`Publish`}
+										</Button>
+									}
+									variant="primary"
+									undoable={!selectionHasSchedule}
+									title={plural(selectedCount, {
+										one: "Publish # item?",
+										other: "Publish # items?",
+									})}
+									description={
+										selectionHasSchedule
+											? plural(selectedCount, {
+													one: "This removes its schedule and publishes it immediately.",
+													other: "This removes their schedules and publishes them immediately.",
+												})
+											: plural(selectedCount, {
+													one: "Visitors will see it immediately.",
+													other: "Visitors will see them immediately.",
+												})
+									}
+									confirmLabel={t`Publish`}
+									pendingLabel={t`Publish`}
+									isPending={false}
+									error={null}
+									onConfirm={() => {
+										setBulkPublishOpen(false);
+										runBulk(onBulkPublish);
+									}}
+								/>
 							)}
 							{onBulkUnpublish && (
-								<Button
-									size="sm"
-									variant="secondary"
-									disabled={bulkBusy}
-									onClick={() => runBulk(onBulkUnpublish)}
-									icon={<CircleDashed aria-hidden="true" />}
-								>
-									{t`Set to draft`}
-								</Button>
+								<ConfirmDialog
+									open={bulkUnpublishOpen}
+									onClose={() => setBulkUnpublishOpen(false)}
+									trigger={
+										<Button
+											size="sm"
+											variant="secondary"
+											disabled={bulkBusy}
+											onClick={() => setBulkUnpublishOpen(true)}
+											icon={<CircleDashed aria-hidden="true" />}
+										>
+											{t`Set to draft`}
+										</Button>
+									}
+									undoable={!selectionHasSchedule}
+									title={plural(selectedCount, {
+										one: "Set # item to draft?",
+										other: "Set # items to draft?",
+									})}
+									description={
+										selectionHasSchedule
+											? plural(selectedCount, {
+													one: "This removes its schedule. Visitors won't see it until you publish it again.",
+													other:
+														"This removes their schedules. Visitors won't see them until you publish them again.",
+												})
+											: plural(selectedCount, {
+													one: "Visitors won't see it until you publish it again.",
+													other: "Visitors won't see them until you publish them again.",
+												})
+									}
+									confirmLabel={t`Set to draft`}
+									pendingLabel={t`Set to draft`}
+									isPending={false}
+									error={null}
+									onConfirm={() => {
+										setBulkUnpublishOpen(false);
+										runBulk(onBulkUnpublish);
+									}}
+								/>
 							)}
 							{bulkTagEnabled && (
 								<Button
@@ -656,46 +725,35 @@ export function ContentList({
 								</span>
 							)}
 							{onBulkDelete && (
-								<LayerDialog.Root
+								<ConfirmDialog
 									open={bulkTrashOpen}
-									onOpenChange={setBulkTrashOpen}
-									disablePointerDismissal
-								>
-									<LayerDialog.Trigger
-										render={(p) => (
-											<Button
-												{...p}
-												size="sm"
-												variant="destructive"
-												icon={<Trash />}
-												disabled={bulkBusy}
-											>
-												{t`Move to trash`}
-											</Button>
-										)}
-									/>
-									<LayerDialog.Content size="sm">
-										<LayerDialog.Title>{t`Move to Trash?`}</LayerDialog.Title>
-										<LayerDialog.Description>
-											{plural(selectedCount, {
-												one: "Move # item to trash? You can restore it later.",
-												other: "Move # items to trash? You can restore them later.",
-											})}
-										</LayerDialog.Description>
-										<LayerDialog.Body>{null}</LayerDialog.Body>
-										<LayerDialog.Actions dismissLabel={t`Cancel`}>
-											<LayerDialog.Action
-												variant="destructive"
-												onClick={() => {
-													setBulkTrashOpen(false);
-													runBulk(onBulkDelete);
-												}}
-											>
-												{t`Move to Trash`}
-											</LayerDialog.Action>
-										</LayerDialog.Actions>
-									</LayerDialog.Content>
-								</LayerDialog.Root>
+									onClose={() => setBulkTrashOpen(false)}
+									trigger={
+										<Button
+											size="sm"
+											variant="destructive"
+											icon={<Trash />}
+											disabled={bulkBusy}
+											onClick={() => setBulkTrashOpen(true)}
+										>
+											{t`Move to trash`}
+										</Button>
+									}
+									undoable
+									title={t`Move to Trash?`}
+									description={plural(selectedCount, {
+										one: "Move # item to trash? You can restore it later.",
+										other: "Move # items to trash? You can restore them later.",
+									})}
+									confirmLabel={t`Move to Trash`}
+									pendingLabel={t`Move to Trash`}
+									isPending={false}
+									error={null}
+									onConfirm={() => {
+										setBulkTrashOpen(false);
+										runBulk(onBulkDelete);
+									}}
+								/>
 							)}
 						</DataTableBulkBar>
 					)}
@@ -835,6 +893,7 @@ export function ContentList({
 										onDuplicate={!canDuplicate || canDuplicate(item) ? onDuplicate : undefined}
 										showLocale={!!i18n}
 										i18n={i18n}
+										basePath={basePath}
 										urlPattern={urlPattern}
 										titleField={titleField}
 										dateField={dateField}
@@ -1008,7 +1067,7 @@ function FilterBar({
 }: FilterBarProps) {
 	const { t } = useLingui();
 
-	const showAuthorFilter = !!onAuthorFilterChange && !!authors && authors.length > 0;
+	const showAuthorFilter = !!onAuthorFilterChange;
 	const showDateFilter = !!onDateFilterChange;
 
 	const statusItems: Record<ContentStatusFilter, string> = {
@@ -1070,17 +1129,20 @@ function FilterBar({
 				<Select
 					size="sm"
 					aria-label={t`Filter by author`}
+					disabled={!authors?.length}
 					value={authorFilter}
 					onValueChange={(v) => onAuthorFilterChange?.(v ?? "")}
 					items={{
 						"": t`All authors`,
-						...Object.fromEntries(authors.map((a) => [a.id, a.name || a.email])),
+						...Object.fromEntries(
+							(authors ?? []).map((a) => [a.id, a.name || a.email || t`Unnamed user`]),
+						),
 					}}
 				>
 					<Select.Option value="">{t`All authors`}</Select.Option>
-					{authors.map((a) => (
+					{authors?.map((a) => (
 						<Select.Option key={a.id} value={a.id}>
-							{a.name || a.email}
+							{a.name || a.email || t`Unnamed user`}
 						</Select.Option>
 					))}
 				</Select>
@@ -1464,6 +1526,7 @@ interface ContentListItemProps {
 	onDuplicate?: (id: string) => void;
 	showLocale?: boolean;
 	i18n?: { defaultLocale: string; locales: string[]; prefixDefaultLocale?: boolean };
+	basePath?: string;
 	urlPattern?: string;
 	titleField?: string;
 	dateField?: string;
@@ -1482,6 +1545,7 @@ function ContentListItem({
 	onDuplicate,
 	showLocale,
 	i18n,
+	basePath,
 	urlPattern,
 	titleField,
 	dateField,
@@ -1602,6 +1666,7 @@ function ContentListItem({
 								i18n,
 								id: item.id,
 								date: item.publishedAt,
+								basePath,
 							})}
 							target="_blank"
 							rel="noreferrer"
@@ -1628,6 +1693,7 @@ function ContentListItem({
 				</RowActionsMenu>
 				<ConfirmDialog
 					{...trash.dialog}
+					undoable
 					title={t`Move to Trash?`}
 					description={t`Move "${title}" to trash? You can restore it later.`}
 					confirmLabel={t`Move to Trash`}

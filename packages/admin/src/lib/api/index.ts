@@ -5,10 +5,11 @@
  */
 
 // Base client and shared types
+export { apiPath, pathSegments, withQuery, type ApiPath } from "../../api-path.js";
 export {
 	API_BASE,
 	ApiResponseError,
-	apiFetch,
+	publicApiFetch as apiFetch,
 	isListConflict,
 	isTerminalRequestError,
 	parseApiResponse,
@@ -462,3 +463,22 @@ export {
 	releaseEntryLock,
 	entryLockRefusal,
 } from "./entry-lock.js";
+
+// Editorial comment threads
+export {
+	type EditorialAnchorUpdate,
+	type EditorialComment,
+	type EditorialEntry,
+	type EditorialPerson,
+	type EditorialThread,
+	type EditorialThreadStatus,
+	createEditorialThread,
+	deleteEditorialComment,
+	deleteEditorialThread,
+	editEditorialComment,
+	fetchEditorialMentionable,
+	fetchEditorialThreads,
+	replyToEditorialThread,
+	setEditorialThreadStatus,
+	updateEditorialAnchors,
+} from "./editorial-threads.js";

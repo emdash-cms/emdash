@@ -68,6 +68,24 @@ In a seed file, set the `darkVariant` widget option on the field:
 }
 ```
 
+An `image` sub-field in a repeater offers the same slot. Set `darkVariant` on the sub-field itself, next to its `type`, rather than in `options`, which holds a `select` sub-field's choices. This also works for a repeater inside a block type:
+
+```json title=".emdash/seed.json"
+{
+	"slug": "logos",
+	"label": "Logos",
+	"type": "repeater",
+	"validation": {
+		"subFields": [
+			{ "slug": "name", "label": "Name", "type": "string" },
+			{ "slug": "logo", "label": "Logo", "type": "image", "darkVariant": true }
+		]
+	}
+}
+```
+
+In the admin, edit the repeater field and switch on **Dark mode variant** on the image sub-field. Setting `darkVariant` on a sub-field of any other type is a validation error.
+
 ### Pick the variant in the editor
 
 <Steps>
@@ -97,7 +115,8 @@ if (!slug) {
   return Astro.rewrite("/404");
 }
 
-const { entry: post } = await getEmDashEntry("posts", slug);
+const { entry: post, error } = await getEmDashEntry("posts", slug);
+if (error) throw error;
 
 if (!post) {
   return Astro.rewrite("/404");
@@ -111,11 +130,27 @@ The output contains two `<img>` elements. The primary image gets the class `emda
 
 An `id` you pass stays on the primary image; the variant gets the same `id` with a `--dark` suffix, so `id="hero"` yields `hero` and `hero--dark`.
 
+A repeater row's image carries its variant the same way, so render each row's image with `Image` too:
+
+```astro
+{page.data.logos?.map((row) => row.logo && <Image image={row.logo} />)}
+```
+
 When the dark image comes from somewhere else, such as a second image field, pass it explicitly:
 
 ```astro
 <Image image={post.data.hero} darkVariant={post.data.hero_dark} />
 ```
+
+### Plugin block images
+
+A `media_picker` in a plugin's Portable Text block can offer the same slot. Set `darkActionId` (or `dark_action_id` on a raw element) to the key where the variant's URL should be stored, then pass both values to `Image`:
+
+```astro
+<Image image={node.logo} darkVariant={node.logo_dark} />
+```
+
+See [Block Kit](/plugins/creating-plugins/block-kit/) for the element option.
 
 ### Loading behaviour
 

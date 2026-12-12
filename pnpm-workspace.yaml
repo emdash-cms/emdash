@@ -75,10 +75,10 @@ packages:
   - infra/*
 catalog:
   "@arethetypeswrong/cli": ^0.18.2
-  "@astrojs/check": ^0.9.10
-  "@astrojs/cloudflare": ^14.3.1
-  "@astrojs/node": ^11.1.5
-  "@astrojs/react": ^7.0.0
+  "@astrojs/check": ^0.9.12
+  "@astrojs/cloudflare": ^14.4.11
+  "@astrojs/node": ^11.2.0
+  "@astrojs/react": ^7.1.10
   "@atcute/atproto": ^4.0.2
   "@atcute/car": ^6.0.0
   "@atcute/cbor": ^2.3.3
@@ -104,8 +104,8 @@ catalog:
   # consumer resolve a Kumo whose component classes are absent from that
   # prebuilt CSS, rendering controls invisible. Keep build-time and runtime
   # Kumo identical: bump this version deliberately and rebuild admin.
-  "@cloudflare/kumo": 2.15.0
-  "@cloudflare/vite-plugin": ^1.36.3
+  "@cloudflare/kumo": 2.19.0
+  "@cloudflare/vite-plugin": ^1.72.0
   "@cloudflare/vitest-plugin": ^1.0.0
   "@cloudflare/workers-types": ^5.20260820.1
   "@codemirror/autocomplete": ^6.20.3
@@ -167,7 +167,7 @@ catalog:
   "@types/ws": ^8.18.1
   "@vitest/browser-playwright": 4.1.10
   "@vitest/ui": 4.1.10
-  astro: ^7.3.2
+  astro: ^7.5.0
   astro-iconset: ^0.0.4
   chokidar: ^5.0.0
   highlight.js: 11.11.2
@@ -185,9 +185,9 @@ catalog:
   semver: ^7.6.3
   tsdown: 0.20.3
   typescript: ^6.0.3
-  vite: ^8.3.0
+  vite: ^8.4.1
   vitest: 4.1.10
-  wrangler: ^4.125.0
+  wrangler: ^4.171.0
   ws: ^8.21.3
   "y-protocols": ^1.0.7
   yjs: ^13.6.0

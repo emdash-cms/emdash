@@ -148,8 +148,12 @@ test.describe("Registry cutover", () => {
 		const card = page.locator(".rounded-lg.border.bg-kumo-base", { hasText: "Gallery" }).first();
 		await expect(card).toBeVisible();
 		await card.getByRole("switch", { name: "Disable plugin" }).click();
+		await page.mouse.move(0, 0);
 		await expect(card.getByText("Disabled", { exact: true })).toBeVisible();
 		expect((await page.request.get(`/_emdash/api/plugins/${pluginPath}/hello`)).status()).toBe(404);
+		await expect(page.getByText("Plugin disabled", { exact: true })).toBeHidden({
+			timeout: 10_000,
+		});
 		await card.getByRole("switch", { name: "Enable plugin" }).click();
 		await expect(card.getByText("Disabled", { exact: true })).toHaveCount(0);
 		const reenabledHello = await page.request.get(`/_emdash/api/plugins/${pluginPath}/hello`);

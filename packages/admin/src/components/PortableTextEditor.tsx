@@ -42,6 +42,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { Element } from "@emdash-cms/blocks";
+import { routeNameSchema } from "@emdash-cms/plugin-types";
 import type { MessageDescriptor } from "@lingui/core";
 import { msg, plural } from "@lingui/core/macro";
 import { useLingui as useLinguiContext } from "@lingui/react";
@@ -99,6 +100,7 @@ import {
 	Globe,
 	PencilSimple,
 	TextT,
+	ChatCircleText,
 	type Icon,
 } from "@phosphor-icons/react";
 import { X } from "@phosphor-icons/react";
@@ -131,6 +133,7 @@ import { BubbleMenu } from "@tiptap/react/menus";
 import Suggestion, { exitSuggestion, SuggestionPluginKey } from "@tiptap/suggestion";
 import * as React from "react";
 
+import { apiPath, pathSegments, type ApiPath } from "../api-path.js";
 import type { MediaItem } from "../lib/api";
 import type { Section } from "../lib/api";
 import { fetchMediaItem, uploadMedia } from "../lib/api/media.js";
@@ -164,6 +167,7 @@ import {
 	EmDashTableHeader,
 	EmDashTableRow,
 	PortableTextFilledDefaults,
+	PortableTextForgetWrappings,
 	PortableTextIdentityExtension,
 	PortableTextKeys,
 	PortableTextNormalizers,
@@ -199,6 +203,11 @@ import {
 } from "./editor/blockTypes.js";
 import { CodeBlockExtension } from "./editor/CodeBlockNode";
 import { DragHandleWrapper } from "./editor/DragHandleWrapper";
+import {
+	createEditorialCommentsExtension,
+	isCommentableBlock,
+	type EditorialCommentsBridge,
+} from "./editor/EditorialCommentsExtension.js";
 import {
 	EditorMenuCheckboxItem,
 	EditorMenuItem,
@@ -625,7 +634,7 @@ const iframeSlashCommand: SlashCommandItem = {
 	title: msg`Iframe`,
 	description: msg`Embed a page from another site`,
 	icon: FrameCorners,
-	aliases: ["embed", "youtube", "vimeo", "map"],
+	aliases: ["iframe", "embed", "youtube", "vimeo", "map"],
 	category: EMBEDS_CATEGORY,
 	command: ({ editor, range }) => insertIframeBlock(editor, range),
 };
@@ -1313,7 +1322,31 @@ function PluginBlockModal({
 	const [touched, setTouched] = React.useState(false);
 	const [submitted, setSubmitted] = React.useState(false);
 	const [insertProblem, setInsertProblem] = React.useState<MessageDescriptor | undefined>();
-	const inputRef = React.useRef<HTMLInputElement>(null);
+	const focusFormRef = React.useCallback((form: HTMLFormElement | null) => {
+		const popup = form?.closest<HTMLElement>('[role="dialog"]');
+		if (!form || !popup || popup.contains(popup.ownerDocument.activeElement)) return;
+		// Wait for the dialog to capture focus so it can restore focus to the opener on close.
+		const focusFirstField = (event: FocusEvent) => {
+			popup.removeEventListener("focusin", focusFirstField);
+			// Safari can keep the editor's DOM selection when focus moves to a non-text control.
+			const selection = popup.ownerDocument.getSelection();
+			if (selection?.anchorNode && !popup.contains(selection.anchorNode)) {
+				selection.removeAllRanges();
+			}
+			if (event.target !== popup) return;
+			const control = [
+				...form.querySelectorAll<HTMLElement>("input, textarea, select, button, [tabindex]"),
+			].find(
+				(element) =>
+					element.tabIndex >= 0 &&
+					!element.matches(":disabled") &&
+					element.getClientRects().length > 0,
+			);
+			control?.focus({ preventScroll: true });
+		};
+		popup.addEventListener("focusin", focusFirstField);
+		return () => popup.removeEventListener("focusin", focusFirstField);
+	}, []);
 	const formId = React.useId();
 	const { t } = useLingui();
 
@@ -1323,9 +1356,6 @@ function PluginBlockModal({
 			setTouched(false);
 			setSubmitted(false);
 			setInsertProblem(undefined);
-			if (!block.fields || block.fields.length === 0) {
-				setTimeout(() => inputRef.current?.focus(), 0);
-			}
 		}
 	}, [block, initialValues]);
 
@@ -1357,6 +1387,11 @@ function PluginBlockModal({
 		setFormValues((prev) => ({ ...prev, [actionId]: value }));
 	};
 
+	const handleFieldChangeMany = (patch: Record<string, unknown>) => {
+		setTouched(true);
+		setFormValues((prev) => ({ ...prev, ...patch }));
+	};
+
 	const isEditing = !!initialValues;
 	const hasFields = block?.fields && block.fields.length > 0;
 
@@ -1375,7 +1410,7 @@ function PluginBlockModal({
 					{hasFields ? t`Fill in what this block shows.` : t`Paste the address of what to embed.`}
 				</LayerDialog.Description>
 				<LayerDialog.Body>
-					<form id={formId} noValidate onSubmit={handleSubmit}>
+					<form ref={focusFormRef} id={formId} noValidate onSubmit={handleSubmit}>
 						<div className="grid gap-5" data-field-invalid={formError ? true : undefined}>
 							{hasFields ? (
 								block.fields!.map((field) => {
@@ -1387,7 +1422,13 @@ function PluginBlockModal({
 												field={field}
 												pluginId={block.pluginId}
 												value={formValues[field.action_id]}
+												darkValue={
+													field.type === "media_picker" && field.dark_action_id
+														? formValues[field.dark_action_id]
+														: undefined
+												}
 												onChange={handleFieldChange}
+												onChangeMany={handleFieldChangeMany}
 												errorId={errorId}
 											/>
 											{fieldError && (
@@ -1408,7 +1449,6 @@ function PluginBlockModal({
 							) : (
 								<Input
 									dir="ltr"
-									ref={inputRef}
 									type="text"
 									inputMode="url"
 									className="w-full"
@@ -1446,13 +1486,18 @@ function BlockKitField({
 	field,
 	pluginId,
 	value,
+	darkValue,
 	onChange,
+	onChangeMany,
 	errorId,
 }: {
 	field: Element;
 	pluginId?: string;
 	value: unknown;
+	/** Value stored under `dark_action_id` for a `media_picker`. */
+	darkValue?: unknown;
 	onChange: (actionId: string, value: unknown) => void;
+	onChangeMany?: (patch: Record<string, unknown>) => void;
 	/** The element describing this field's error, when it has one. */
 	errorId?: string;
 }) {
@@ -1549,8 +1594,12 @@ function BlockKitField({
 					label={field.label}
 					placeholder={field.placeholder}
 					mimeTypeFilter={field.mime_type_filter}
+					labelSize="sm"
 					value={value}
 					onChange={onChange}
+					darkActionId={field.dark_action_id}
+					darkValue={darkValue}
+					onChangeMany={onChangeMany}
 				/>
 			);
 		}
@@ -1574,7 +1623,7 @@ function stripKeys(items: RepeaterItem[]): Record<string, unknown>[] {
 	return items.map(({ _key, ...rest }) => rest);
 }
 
-function BlockKitRepeater({
+export function BlockKitRepeater({
 	field,
 	pluginId,
 	value,
@@ -1678,6 +1727,10 @@ function BlockKitRepeater({
 		emit(items.map((it) => (it._key === key ? { ...it, [subActionId]: subValue } : it)));
 	};
 
+	const handleItemChangeMany = (key: string, patch: Record<string, unknown>) => {
+		emit(items.map((it) => (it._key === key ? { ...it, ...patch } : it)));
+	};
+
 	const handleDragEnd = (event: DragEndEvent) => {
 		const { active, over } = event;
 		if (!over || active.id === over.id) return;
@@ -1746,6 +1799,7 @@ function BlockKitRepeater({
 									onToggleCollapse={() => toggleExpanded(item._key)}
 									onRemove={canRemove ? () => handleRemove(item._key) : undefined}
 									onChange={(subActionId, v) => handleItemChange(item._key, subActionId, v)}
+									onChangeMany={(patch) => handleItemChangeMany(item._key, patch)}
 								/>
 							))}
 						</div>
@@ -1765,6 +1819,7 @@ function BlockKitRepeaterItem({
 	onToggleCollapse,
 	onRemove,
 	onChange,
+	onChangeMany,
 }: {
 	item: RepeaterItem;
 	index: number;
@@ -1774,6 +1829,7 @@ function BlockKitRepeaterItem({
 	onToggleCollapse: () => void;
 	onRemove?: () => void;
 	onChange: (subActionId: string, value: unknown) => void;
+	onChangeMany: (patch: Record<string, unknown>) => void;
 }) {
 	const { t } = useLingui();
 	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -1845,13 +1901,35 @@ function BlockKitRepeaterItem({
 							field={sf}
 							pluginId={pluginId}
 							value={item[sf.action_id]}
+							darkValue={
+								sf.type === "media_picker" && sf.dark_action_id
+									? item[sf.dark_action_id]
+									: undefined
+							}
 							onChange={(actionId, v) => onChange(actionId, v)}
+							onChangeMany={onChangeMany}
 						/>
 					))}
 				</div>
 			)}
 		</div>
 	);
+}
+
+/** Every unscoped plugin ID the runtime accepts: lowercase letters, digits, `_` and `-`. */
+const PLUGIN_ID_PATTERN = /^[a-z0-9_-]+$/;
+
+/**
+ * URL of a plugin's options route, or null when the plugin ID or route name is
+ * not valid.
+ */
+function pluginOptionsRouteUrl(pluginId: string, route: string): ApiPath | null {
+	if (!PLUGIN_ID_PATTERN.test(pluginId) || !routeNameSchema.safeParse(route).success) return null;
+	try {
+		return apiPath`/_emdash/api/plugins/${pluginId}/${pathSegments(route)}`;
+	} catch {
+		return null;
+	}
 }
 
 /**
@@ -1879,17 +1957,20 @@ function DynamicSelect({
 
 	React.useEffect(() => {
 		if (!field.optionsRoute || !pluginId) return;
+		const url = pluginOptionsRouteUrl(pluginId, field.optionsRoute);
+		if (!url) return;
 		const controller = new AbortController();
 		setLoading(true);
 		void (async () => {
 			try {
-				const res = await fetch(`/_emdash/api/plugins/${pluginId}/${field.optionsRoute}`, {
+				const res = await fetch(String(url), {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
 						"X-EmDash-Request": "1",
 					},
 					body: JSON.stringify({}),
+					redirect: "error",
 					signal: controller.signal,
 				});
 				if (res.ok) {
@@ -2119,7 +2200,7 @@ export interface PortableTextEditorProps {
 	"aria-labelledby"?: string;
 	/** Plugin blocks available for insertion via slash commands */
 	pluginBlocks?: PluginBlockDef[];
-	/** Focus mode - controlled from parent for distraction-free mode coordination */
+	/** Focus mode - controlled from parent */
 	focusMode?: FocusMode;
 	/** Callback when focus mode changes */
 	onFocusModeChange?: (mode: FocusMode) => void;
@@ -2127,7 +2208,7 @@ export interface PortableTextEditorProps {
 	 * Called with the editor on mount, and with `null` on unmount so consumers
 	 * can clear stale references (e.g. before the next instance mounts). */
 	onEditorReady?: (editor: Editor | null) => void;
-	/** Minimal chrome - hides toolbar, border, footer (distraction-free mode) */
+	/** Minimal chrome - hides toolbar, border, footer */
 	minimal?: boolean;
 	/** Callback when a block node requests sidebar space (e.g. image settings) */
 	onBlockSidebarOpen?: (panel: BlockSidebarPanel) => void;
@@ -2151,6 +2232,16 @@ export interface PortableTextEditorProps {
 	 * never called, and undo is the room's own, limited to this editor's edits.
 	 */
 	collaboration?: RichTextBinding;
+	/**
+	 * Editorial comments: `onComment` adds a Comment button to the selection
+	 * toolbar and handles the shortcut; `onActivate` fires when the caret lands
+	 * in a commented range, and `onDeactivate` when a click lands outside every one.
+	 */
+	editorialComments?: {
+		onComment?: () => void;
+		onActivate?: (threadId: string) => void;
+		onDeactivate?: () => void;
+	};
 }
 
 // For external providers, src is only used for admin preview; the frontend Image
@@ -2225,8 +2316,15 @@ export function PortableTextEditor({
 	variant = "boxed",
 	onArrowUpAtStart,
 	collaboration: collaborationProp,
+	editorialComments,
 }: PortableTextEditorProps) {
 	const { t } = useLingui();
+	const editorialBridgeRef = React.useRef<EditorialCommentsBridge>({});
+	editorialBridgeRef.current = {
+		onActivate: editorialComments?.onActivate,
+		onDeactivate: editorialComments?.onDeactivate,
+		onCommentShortcut: editorialComments?.onComment,
+	};
 	const [collaboration] = React.useState(collaborationProp);
 	// The drag handle's plugin moves the handle's element out of React's tree, so the handle can't
 	// unmount while the editor lives. Once mounted it stays, and hides itself while read-only.
@@ -2502,7 +2600,7 @@ export function PortableTextEditor({
 				title: msg`Video`,
 				description: msg`Upload or choose a video`,
 				icon: VideoCamera,
-				aliases: ["movie", "clip", "mp4", "film"],
+				aliases: ["video", "movie", "clip", "mp4", "film"],
 				category: MEDIA_CATEGORY,
 				deferInsertion: true,
 				command: ({ editor, range }) => {
@@ -2516,7 +2614,7 @@ export function PortableTextEditor({
 			title: msg`Section`,
 			description: msg`Insert a reusable section`,
 			icon: Stack,
-			aliases: ["pattern", "block", "template"],
+			aliases: ["section", "pattern", "block", "template"],
 			category: ADVANCED_CATEGORY,
 			deferInsertion: true,
 			command: ({ editor, range }) => {
@@ -2532,7 +2630,7 @@ export function PortableTextEditor({
 		// Add plugin block commands (API labels/descriptions: plain strings, not msg-wrapped).
 		// Plugins can supply a custom `category` (plain string) — falls back to "Embeds".
 		for (const block of pluginBlocks) {
-			cmds.push({
+			const item: SlashCommandItem = {
 				id: `plugin-${block.pluginId}-${block.type}`,
 				title: block.label,
 				description: block.description ?? t(msg`Embed a ${block.label}`),
@@ -2544,7 +2642,22 @@ export function PortableTextEditor({
 					editor.chain().focus().deleteRange(range).run();
 					setPluginBlockModal(block);
 				},
-			});
+			};
+			// Declared empty `fields` leave nothing to fill in; omitted `fields` ask for a URL.
+			if (block.fields?.length === 0) {
+				cmds.push(
+					topLevelInsert(item, (editor, range, position) =>
+						insertTopLevelBlock(
+							editor,
+							editor.schema.nodes.pluginBlock!.create({ blockType: block.type }),
+							range,
+							position,
+						),
+					),
+				);
+			} else {
+				cmds.push(item);
+			}
 		}
 
 		return cmds;
@@ -2663,6 +2776,7 @@ export function PortableTextEditor({
 		() => [
 			PortableTextIdentityExtension,
 			PortableTextSpanIdentity,
+			createEditorialCommentsExtension(editorialBridgeRef),
 			LinkBoundaryExit,
 			collaboration ? EditorStarterKit.configure({ undoRedo: false }) : EditorStarterKit,
 			TopBlockDocument,
@@ -2693,6 +2807,7 @@ export function PortableTextEditor({
 			PortableTextKeys,
 			PortableTextYSync,
 			PortableTextFilledDefaults,
+			PortableTextForgetWrappings,
 			BlockFormatShortcuts,
 			BlockSelection.configure({
 				onArrowUpAtStart: () => {
@@ -2736,6 +2851,14 @@ export function PortableTextEditor({
 	const editorLabel = t`Rich text editor`;
 	// Tiptap gives the editor a textbox role, so a read-only editor has to say so itself.
 	const editableRef = React.useRef(true);
+	// A read-only editor takes focus when it can be commented on, for the comment shortcut.
+	const commentableRef = React.useRef(false);
+	commentableRef.current = Boolean(editorialComments?.onComment);
+	// A read-only editor can sit in a disabled fieldset, which would disable its Comment button too.
+	const appendInlineBubbleMenu = React.useCallback(
+		() => (editableRef.current ? floatingRootRef.current! : document.body),
+		[],
+	);
 	// Stable editorProps reference — a new object every render would cause
 	// compareOptions to call setOptions → updateState → plugin teardown →
 	// Suggestion onExit → setSlashMenuState → re-render → infinite loop.
@@ -2749,9 +2872,11 @@ export function PortableTextEditor({
 				"aria-label": editorLabel,
 				...(ariaLabelledby ? { "aria-labelledby": ariaLabelledby } : {}),
 				...(editableRef.current ? {} : { "aria-readonly": "true" }),
+				...(editableRef.current || !commentableRef.current ? {} : { tabindex: "0" }),
+				// The top padding leaves room over the first line for a co-editor's name.
 				class: isDocument
-					? "emdash-document flow-root min-h-32 pb-2 focus:outline-none"
-					: "prose prose-sm sm:prose-base dark:prose-invert flow-root w-full max-w-[calc(75ch+8rem)] mx-auto focus:outline-none min-h-[200px] p-4 ps-14 pe-14 sm:ps-16 sm:pe-16",
+					? "emdash-document flow-root min-h-32 pt-1 pb-2 focus:outline-none"
+					: "prose prose-sm sm:prose-base dark:prose-invert flow-root w-full max-w-[calc(75ch+8rem)] mx-auto focus:outline-none min-h-[200px] p-4 pt-5 ps-14 pe-14 sm:ps-16 sm:pe-16",
 				dir: "auto",
 			}),
 		}),
@@ -3458,8 +3583,10 @@ export function PortableTextEditor({
 			)}
 			<EditorBubbleMenu
 				editor={editor}
-				appendTo={appendBubbleMenu}
+				editable={editorEditable}
+				appendTo={appendInlineBubbleMenu}
 				getCollisionOptions={getBubbleMenuCollisionOptions}
+				onComment={editorialComments?.onComment}
 			/>
 			<ImageBubbleMenu
 				editor={editor}
@@ -3513,6 +3640,7 @@ export function PortableTextEditor({
 							editor={editor}
 							onInsertBlock={openBlockInsertMenuAt}
 							editable={editable}
+							onComment={editorialComments?.onComment}
 						/>
 					)}
 				</div>
@@ -3677,12 +3805,17 @@ function playBubbleEntrance(surface: HTMLElement | null) {
  */
 function EditorBubbleMenu({
 	editor,
+	editable,
 	appendTo,
 	getCollisionOptions,
+	onComment,
 }: {
 	editor: Editor;
+	/** A read-only editor's menu offers only Comment. */
+	editable: boolean;
 	appendTo: () => HTMLElement;
 	getCollisionOptions: BubbleMenuCollisionOptions;
+	onComment?: () => void;
 }) {
 	const [showLinkInput, setShowLinkInput] = React.useState(false);
 	const [linkUrl, setLinkUrl] = React.useState("");
@@ -3728,6 +3861,8 @@ function EditorBubbleMenu({
 	}, [editor, linkInvalid]);
 	const showLinkInputRef = React.useRef(showLinkInput);
 	showLinkInputRef.current = showLinkInput;
+	const onCommentRef = React.useRef(onComment);
+	onCommentRef.current = onComment;
 	const closeLinkInputRef = React.useRef(closeLinkInput);
 	closeLinkInputRef.current = closeLinkInput;
 
@@ -3825,8 +3960,16 @@ function EditorBubbleMenu({
 					const hasMenuFocus =
 						element.contains(activeElement) ||
 						Boolean(activeElement?.closest(`[${BUBBLE_POPUP_ATTR}]`));
+					if (!activeEditor.isEditable && selection instanceof NodeSelection) {
+						// Without the block menu, a read-only editor offers Comment on a selected block here.
+						return (
+							onCommentRef.current !== undefined &&
+							isCommentableBlock(selection.node, selection.$from.parent) &&
+							(view.hasFocus() || hasMenuFocus)
+						);
+					}
 					return (
-						activeEditor.isEditable &&
+						(activeEditor.isEditable || onCommentRef.current !== undefined) &&
 						(selection instanceof TextSelection || selection instanceof AllSelection) &&
 						// A selection of only line breaks or spaces has nothing to format.
 						NON_WHITESPACE_REGEX.test(
@@ -3841,12 +3984,27 @@ function EditorBubbleMenu({
 					ref={surfaceRef}
 					data-emdash-inline-bubble-menu
 					role="toolbar"
-					aria-label={t`Format selection`}
+					aria-label={editable ? t`Format selection` : t`Selection actions`}
 					className={bubbleMenuClassName}
 					onKeyDown={(event) => moveToolbarFocus(event, false)}
 				>
 					<TooltipProvider delay={400}>
-						{showLinkInput ? (
+						{!editable ? (
+							onComment && (
+								<div className="flex items-center">
+									<BubbleButton
+										onClick={() => {
+											onComment();
+											editor.commands.setTextSelection(editor.state.selection.to);
+										}}
+										active={false}
+										title={t({ message: "Comment", context: "editorial comment" })}
+									>
+										<ChatCircleText className="h-4 w-4" aria-hidden="true" />
+									</BubbleButton>
+								</div>
+							)
+						) : showLinkInput ? (
 							<div className="flex min-w-0 items-start gap-1">
 								<LinkDestinationInput
 									className="w-72 min-w-0 shrink"
@@ -3893,6 +4051,20 @@ function EditorBubbleMenu({
 								>
 									<LinkIcon className="h-4 w-4" aria-hidden="true" />
 								</BubbleButton>
+								{onComment && (
+									<BubbleButton
+										onClick={() => {
+											onComment();
+											// Focus moves to the draft from this menu, which the menu doesn't notice.
+											// An empty selection hides it.
+											editor.commands.setTextSelection(editor.state.selection.to);
+										}}
+										active={false}
+										title={t({ message: "Comment", context: "editorial comment" })}
+									>
+										<ChatCircleText className="h-4 w-4" aria-hidden="true" />
+									</BubbleButton>
+								)}
 								<BubbleSeparator />
 								{INLINE_MARKS.map(({ mark, label, icon: MarkIcon }) => (
 									<BubbleButton

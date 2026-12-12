@@ -3,17 +3,17 @@ import { ulid } from "ulidx";
 
 import { MediaUsageWorkRepository } from "../../database/repositories/media-usage-work.js";
 import {
+	assertMediaUsageRepairQueryBudget,
+	mediaUsageRepairQueryBudgetAllows,
+	MediaUsageQueryLimitError,
 	MediaUsageRepository,
+	type MediaUsageExistingSourceProjection,
 	type MediaUsageSource,
 } from "../../database/repositories/media-usage.js";
 import type { Database } from "../../database/types.js";
 import { validateIdentifier } from "../../database/validate.js";
 import { chunks, SQL_BATCH_SIZE } from "../../utils/chunks.js";
-import {
-	loadContentMediaUsageFields,
-	MediaUsageFieldDiscoveryError,
-	type ContentMediaUsageFieldDiscovery,
-} from "./content-fields.js";
+import { loadContentMediaUsageFields, MediaUsageFieldDiscoveryError } from "./content-fields.js";
 import {
 	CONTENT_MEDIA_USAGE_ADAPTER_ID,
 	CONTENT_MEDIA_USAGE_COLLECTION_SCOPE,
@@ -22,9 +22,11 @@ import {
 import {
 	CONTENT_SOURCE_SCHEMA_VERSION,
 	type ContentMediaUsageSnapshot,
-	loadContentMediaUsageSnapshots,
+	type LoadContentMediaUsageSnapshotsResult,
+	loadContentMediaUsageSnapshotsBatch,
 } from "./content-snapshots.js";
 import { MediaUsageBlockResolutionError } from "./extractor.js";
+import { isMediaUsageProjectionFingerprint } from "./projection-fingerprint.js";
 import {
 	buildContentMediaUsageSourceKey,
 	MEDIA_USAGE_CONTENT_SOURCE_VARIANTS,
@@ -39,6 +41,7 @@ export const CONTENT_MEDIA_USAGE_REPAIR_ERROR = {
 	DRAFT_REVISION_MISMATCH: "DRAFT_REVISION_MISMATCH",
 	DRAFT_REVISION_INVALID: "DRAFT_REVISION_INVALID",
 	CONTENT_USAGE_REPAIR_ERROR: "CONTENT_USAGE_REPAIR_ERROR",
+	CONTENT_USAGE_QUERY_LIMIT: "CONTENT_USAGE_QUERY_LIMIT",
 	CONTENT_USAGE_REPAIR_CONFLICT: "CONTENT_USAGE_REPAIR_CONFLICT",
 	INVALID_REPEATER_VALIDATION: "INVALID_REPEATER_VALIDATION",
 	INVALID_BLOCK_VALIDATION: "INVALID_BLOCK_VALIDATION",
@@ -285,6 +288,19 @@ async function repairContentMediaUsageCollectionUnlocked(
 ): Promise<ContentMediaUsageRepairCollectionResult> {
 	const requestedAt = new Date().toISOString();
 	const scope = contentMediaUsageCollectionScope(collectionSlug);
+	if (!mediaUsageRepairQueryBudgetAllows(db, 20)) {
+		return {
+			scope,
+			status: "failed",
+			indexedSourceCount: 0,
+			failedSourceCount: 0,
+			skippedSourceCount: 0,
+			deletedSourceCount: 0,
+			lastErrorCode: CONTENT_MEDIA_USAGE_REPAIR_ERROR.CONTENT_USAGE_QUERY_LIMIT,
+			startedAt: requestedAt,
+			completedAt: requestedAt,
+		};
+	}
 	const identityBound = await isIncrementalCaptureActive(db);
 	const collection = await loadContentMediaUsageCollectionRecord(db, collectionSlug);
 	if (
@@ -361,16 +377,20 @@ async function repairContentMediaUsageCollectionUnlocked(
 			});
 		}
 		const counts = await repairScannedContentSources(db, repo, scan, execution?.collectionId);
-		const finalScan = await scanContentMediaUsageCollection(
-			db,
-			collectionSlug,
-			execution?.collectionId,
-		);
-		if (!finalScan) {
-			counts.failedSourceCount++;
-			counts.lastErrorCode = CONTENT_MEDIA_USAGE_REPAIR_ERROR.COLLECTION_NOT_FOUND;
-		} else if (!sameContentIds(repairedContentIds(scan.contentIds, counts), finalScan.contentIds)) {
-			markRepairConflict(counts);
+		if (counts.lastErrorCode !== CONTENT_MEDIA_USAGE_REPAIR_ERROR.CONTENT_USAGE_QUERY_LIMIT) {
+			const finalScan = await scanContentMediaUsageCollection(
+				db,
+				collectionSlug,
+				execution?.collectionId,
+			);
+			if (!finalScan) {
+				counts.failedSourceCount++;
+				counts.lastErrorCode = CONTENT_MEDIA_USAGE_REPAIR_ERROR.COLLECTION_NOT_FOUND;
+			} else if (
+				!sameContentIds(repairedContentIds(scan.contentIds, counts), finalScan.contentIds)
+			) {
+				markRepairConflict(counts);
+			}
 		}
 		const completedAt = new Date().toISOString();
 		const status = determineRepairStatus(counts);
@@ -440,23 +460,54 @@ async function repairScannedContentSources(
 		missingContentIds: new Set(),
 	};
 
-	const fieldDiscovery = await loadContentMediaUsageFields(db, scan.collectionSlug, collectionId);
-	const observedSources = await repo.findSources(buildContentSourceKeysForScan(scan, collectionId));
-
-	for (const contentId of scan.contentIds) {
-		await repairContentSource(
-			db,
-			repo,
-			scan.collectionSlug,
-			contentId,
-			fieldDiscovery,
-			observedSources,
-			counts,
-			collectionId,
+	try {
+		const fieldDiscovery = await loadContentMediaUsageFields(db, scan.collectionSlug, collectionId);
+		const observedSources = await repo.findSources(
+			buildContentSourceKeysForScan(scan, collectionId),
 		);
-	}
 
-	await reconcileOrphanedContentSources(db, repo, scan.collectionSlug, counts, collectionId);
+		// Load snapshots per batch so unchanged sources can be confirmed together and
+		// re-checking already-indexed entries stays cheap within the request's query budget.
+		for (const contentIdBatch of chunks(scan.contentIds, SQL_BATCH_SIZE)) {
+			assertMediaUsageRepairQueryBudget(db, 20);
+			const snapshotsByContentId = await loadContentMediaUsageSnapshotsBatch(
+				db,
+				scan.collectionSlug,
+				contentIdBatch,
+				fieldDiscovery,
+				collectionId ? { collectionId, identityVersion: 1 } : undefined,
+			);
+			const unchangedSourceKeys = await findUnchangedSourceKeys(
+				repo,
+				snapshotsByContentId.values(),
+				observedSources,
+			);
+			for (const contentId of contentIdBatch) {
+				assertMediaUsageRepairQueryBudget(db, 20);
+				await repairContentSource(
+					db,
+					repo,
+					scan.collectionSlug,
+					contentId,
+					snapshotsByContentId.get(contentId) ?? {
+						success: false,
+						error: CONTENT_MEDIA_USAGE_REPAIR_ERROR.CONTENT_NOT_FOUND,
+					},
+					observedSources,
+					unchangedSourceKeys,
+					counts,
+					collectionId,
+				);
+			}
+		}
+
+		assertMediaUsageRepairQueryBudget(db, 20);
+		await reconcileOrphanedContentSources(db, repo, scan.collectionSlug, counts, collectionId);
+	} catch (error) {
+		if (!(error instanceof MediaUsageQueryLimitError)) throw error;
+		counts.failedSourceCount++;
+		counts.lastErrorCode = CONTENT_MEDIA_USAGE_REPAIR_ERROR.CONTENT_USAGE_QUERY_LIMIT;
+	}
 	return counts;
 }
 
@@ -465,19 +516,13 @@ async function repairContentSource(
 	repo: MediaUsageRepository,
 	collectionSlug: string,
 	contentId: string,
-	fieldDiscovery: ContentMediaUsageFieldDiscovery,
+	snapshotsResult: LoadContentMediaUsageSnapshotsResult,
 	observedSources: Map<string, MediaUsageSource>,
+	unchangedSourceKeys: ReadonlySet<string>,
 	counts: RepairCounts,
 	collectionId?: string,
 ): Promise<void> {
 	const sourceKeys = buildContentSourceKeys(collectionSlug, contentId, collectionId);
-	const snapshotsResult = await loadContentMediaUsageSnapshots(
-		db,
-		collectionSlug,
-		contentId,
-		fieldDiscovery,
-		collectionId ? { collectionId, identityVersion: 1 } : undefined,
-	);
 	if (!snapshotsResult.success) {
 		if (snapshotsResult.error === CONTENT_MEDIA_USAGE_REPAIR_ERROR.CONTENT_NOT_FOUND) {
 			markRepairConflict(counts);
@@ -487,7 +532,14 @@ async function repairContentSource(
 		counts.lastErrorCode = snapshotsResult.error;
 		if (snapshotsResult.snapshots) {
 			// Partial snapshot failures keep absent variants in place; the attempted source is marked below.
-			await repairSnapshotSources(repo, snapshotsResult.snapshots, observedSources, counts);
+			await repairSnapshotSources(
+				db,
+				repo,
+				snapshotsResult.snapshots,
+				observedSources,
+				unchangedSourceKeys,
+				counts,
+			);
 		}
 		if (snapshotsResult.source) {
 			const result = await repo.markSourceAttemptedIfMatching(
@@ -511,9 +563,11 @@ async function repairContentSource(
 	}
 
 	const expectedSourceKeys = await repairSnapshotSources(
+		db,
 		repo,
 		snapshotsResult.snapshots,
 		observedSources,
+		unchangedSourceKeys,
 		counts,
 	);
 
@@ -521,23 +575,31 @@ async function repairContentSource(
 		if (expectedSourceKeys.has(sourceKey)) continue;
 		const observedSource = observedSources.get(sourceKey);
 		if (!observedSource) continue;
-		await deleteObservedSource(repo, sourceKey, observedSource, counts);
+		await deleteObservedSource(db, repo, sourceKey, observedSource, counts);
 	}
 }
 
 async function repairSnapshotSources(
+	db: Kysely<Database>,
 	repo: MediaUsageRepository,
 	snapshots: readonly ContentMediaUsageSnapshot[],
 	observedSources: Map<string, MediaUsageSource>,
+	unchangedSourceKeys: ReadonlySet<string>,
 	counts: RepairCounts,
 ): Promise<Set<string>> {
 	const expectedSourceKeys = new Set<string>();
 	for (const snapshot of snapshots) {
 		expectedSourceKeys.add(snapshot.source.sourceKey);
+		if (unchangedSourceKeys.has(snapshot.source.sourceKey)) {
+			counts.indexedSourceCount++;
+			continue;
+		}
+		assertMediaUsageRepairQueryBudget(db, 10);
 		const result = await repo.replaceSourceIfMatching(
 			snapshot.source,
 			snapshot.occurrences,
 			observedSources.get(snapshot.source.sourceKey) ?? null,
+			{ reserveRepairQueries: true },
 		);
 		if (result.replaced || result.unchanged) {
 			counts.indexedSourceCount++;
@@ -546,6 +608,39 @@ async function repairSnapshotSources(
 		}
 	}
 	return expectedSourceKeys;
+}
+
+/**
+ * Finds the sources whose stored index already matches what repair just read, so
+ * a whole batch of them is confirmed with one query instead of one query each.
+ * A source that does not match here still takes the guarded per-source path.
+ */
+async function findUnchangedSourceKeys(
+	repo: MediaUsageRepository,
+	results: Iterable<LoadContentMediaUsageSnapshotsResult>,
+	observedSources: ReadonlyMap<string, MediaUsageSource>,
+): Promise<Set<string>> {
+	const candidates: MediaUsageExistingSourceProjection[] = [];
+	for (const result of results) {
+		for (const snapshot of result.success ? result.snapshots : (result.snapshots ?? [])) {
+			const expectedSource = observedSources.get(snapshot.source.sourceKey);
+			if (
+				expectedSource &&
+				snapshot.source.collectionId &&
+				isMediaUsageProjectionFingerprint(snapshot.source.sourceFingerprint) &&
+				expectedSource.sourceFingerprint === snapshot.source.sourceFingerprint &&
+				expectedSource.sourceCompleteness === (snapshot.source.sourceCompleteness ?? "complete") &&
+				expectedSource.lastErrorCode === null
+			) {
+				candidates.push({
+					source: snapshot.source,
+					occurrences: snapshot.occurrences,
+					expectedSource,
+				});
+			}
+		}
+	}
+	return repo.matchingExistingSourcesBatch(candidates);
 }
 
 function markRepairConflict(counts: RepairCounts): void {
@@ -570,11 +665,11 @@ async function reconcileOrphanedContentSources(
 
 	for (const source of sources) {
 		if (!source.contentId) {
-			await deleteObservedSource(repo, source.sourceKey, source, counts);
+			await deleteObservedSource(db, repo, source.sourceKey, source, counts);
 			continue;
 		}
 		if (existingContentIds.has(source.contentId)) continue;
-		await deleteObservedSourceIfContentAbsent(repo, collectionSlug, source, counts);
+		await deleteObservedSourceIfContentAbsent(db, repo, collectionSlug, source, counts);
 	}
 }
 
@@ -591,6 +686,7 @@ async function findExistingContentIds(
 
 	const tableName = getContentTableName(collectionSlug);
 	for (const contentIdBatch of chunks(uniqueContentIds, SQL_BATCH_SIZE)) {
+		assertMediaUsageRepairQueryBudget(db, 1);
 		const result = await sql<{ id: string }>`
 			SELECT content.id
 			FROM ${sql.ref(tableName)} AS content
@@ -615,12 +711,14 @@ async function findExistingContentIds(
 }
 
 async function deleteObservedSourceIfContentAbsent(
+	db: Kysely<Database>,
 	repo: MediaUsageRepository,
 	collectionSlug: string,
 	observedSource: MediaUsageSource,
 	counts: RepairCounts,
 ): Promise<void> {
 	if (!observedSource.contentId) return;
+	assertMediaUsageRepairQueryBudget(db, 10);
 	const result = await repo.deleteSourceIfMatchingContentAbsent(
 		observedSource.sourceKey,
 		observedSource,
@@ -638,11 +736,13 @@ async function deleteObservedSourceIfContentAbsent(
 }
 
 async function deleteObservedSource(
+	db: Kysely<Database>,
 	repo: MediaUsageRepository,
 	sourceKey: string,
 	observedSource: MediaUsageSource,
 	counts: RepairCounts,
 ): Promise<void> {
+	assertMediaUsageRepairQueryBudget(db, 10);
 	const result = await repo.deleteSourceIfMatching(sourceKey, observedSource);
 	if (result.deleted) {
 		counts.deletedSourceCount++;
