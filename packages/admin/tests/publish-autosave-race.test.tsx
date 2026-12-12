@@ -37,6 +37,21 @@ const MANIFEST: AdminManifest = {
 
 type RevisionedContentItem = ContentItem & { _rev: string };
 
+const byline = {
+	id: "byline-1",
+	slug: "ada",
+	displayName: "Ada Lovelace",
+	bio: null,
+	avatarMediaId: null,
+	websiteUrl: null,
+	userId: null,
+	isGuest: true,
+	createdAt: "2026-01-01T00:00:00Z",
+	updatedAt: "2026-01-01T00:00:00Z",
+	locale: "en",
+	translationGroup: null,
+};
+
 function makeItem(overrides: Partial<RevisionedContentItem> = {}): RevisionedContentItem {
 	return {
 		id: "post_1",
@@ -133,7 +148,10 @@ function createMockServer(options: MockServerOptions = {}) {
 		if (method === "GET" && url.startsWith("/_emdash/api/users")) {
 			return jsonResponse({ data: { items: [] } });
 		}
-		if (method === "GET" && url.startsWith("/_emdash/api/content/posts/post_1")) {
+		if (method === "GET" && url.startsWith("/_emdash/api/content/posts/post_1/revisions/editors")) {
+			return jsonResponse({ data: { items: [] } });
+		}
+		if (isEntryGet(request)) {
 			const index = contentGetCount++;
 			if (options.onContentGet) return options.onContentGet(request, index);
 			const savedData = requests.findLast(
@@ -328,6 +346,17 @@ function isEntryGet(request: RecordedRequest) {
 		(request.url === "/_emdash/api/content/posts/post_1" ||
 			request.url.startsWith("/_emdash/api/content/posts/post_1?"))
 	);
+}
+
+function publicationRequests(requests: RecordedRequest[], action: "publish" | "unpublish") {
+	return requests
+		.filter(
+			(request) =>
+				isEntryGet(request) ||
+				request.method === "PUT" ||
+				(request.method === "POST" && request.url.includes(`/${action}`)),
+		)
+		.map(({ method }) => method);
 }
 
 function localDateKey(date: Date): string {
@@ -911,20 +940,6 @@ describe("ContentEditPage publish and autosave ordering", () => {
 	});
 
 	it("keeps existing bylines after scheduling", async () => {
-		const byline = {
-			id: "byline-1",
-			slug: "ada",
-			displayName: "Ada Lovelace",
-			bio: null,
-			avatarMediaId: null,
-			websiteUrl: null,
-			userId: null,
-			isGuest: true,
-			createdAt: "2026-01-01T00:00:00Z",
-			updatedAt: "2026-01-01T00:00:00Z",
-			locale: "en",
-			translationGroup: null,
-		};
 		server = createMockServer({
 			initialBylines: [{ byline, sortOrder: 0, roleLabel: "Author" }],
 		});
@@ -993,21 +1008,68 @@ describe("ContentEditPage publish and autosave ordering", () => {
 		expect(server.requests.filter((request) => request.method === "PUT")).toHaveLength(1);
 	});
 
+	it.each(["publish", "schedule"])(
+		"keeps a removed last byline cleared after %s",
+		async (action) => {
+			const title = "Updated without credits";
+			server = createMockServer({
+				onContentGet: () =>
+					contentResponse(
+						makeItem({
+							byline,
+							primaryBylineId: byline.id,
+							bylines: [{ byline, sortOrder: 0, roleLabel: "Author" }],
+						}),
+					),
+				onPut: () =>
+					contentResponse(
+						makeItem({ _rev: "rev-save-1", byline: null, bylines: [], data: { title } }),
+					),
+			});
+			let queryClient: ReturnType<typeof createTestQueryClient> | undefined;
+			const screen = await renderEditPage("Publish changes", (client) => {
+				queryClient = client;
+			});
+			await screen.getByRole("button", { name: "More actions for Ada Lovelace" }).click();
+			await vi.advanceTimersByTimeAsync(200);
+			await page.getByRole("menuitem", { name: "Remove from post" }).click();
+			await vi.advanceTimersByTimeAsync(200);
+			await screen.getByRole("textbox", { name: "Title" }).fill(title);
+			if (action === "publish") {
+				await publishNow(screen);
+			} else {
+				await screen.getByRole("button", { name: "Schedule" }).click();
+				await vi.advanceTimersByTimeAsync(150);
+				const dialog = screen.getByRole("dialog", { name: "Schedule changes" });
+				await fillScheduleFields(screen);
+				fireEvent.click(
+					dialog.getByRole("button", { name: "Schedule changes", exact: true }).element(),
+				);
+			}
+
+			await vi.waitFor(() => {
+				expect(
+					server!.requests.some((r) => r.method === "POST" && r.url.includes(`/${action}`)),
+				).toBe(true);
+			});
+			await vi.advanceTimersByTimeAsync(2500);
+			expect(server.requests.find((r) => r.method === "PUT")?.body?.bylines).toEqual([]);
+			expect(server.requests.filter(isEntryGet)).toHaveLength(1);
+			expect(
+				queryClient?.getQueryData<ContentItem>([
+					"content",
+					"posts",
+					"post_1",
+					{ locale: undefined },
+				]),
+			).toMatchObject({ byline: null, bylines: [] });
+			await expect
+				.element(screen.getByText("Ada Lovelace", { exact: true }))
+				.not.toBeInTheDocument();
+		},
+	);
+
 	it("keeps existing bylines after publishing unsaved edits", async () => {
-		const byline = {
-			id: "byline-1",
-			slug: "ada",
-			displayName: "Ada Lovelace",
-			bio: null,
-			avatarMediaId: null,
-			websiteUrl: null,
-			userId: null,
-			isGuest: true,
-			createdAt: "2026-01-01T00:00:00Z",
-			updatedAt: "2026-01-01T00:00:00Z",
-			locale: "en",
-			translationGroup: null,
-		};
 		server = createMockServer({
 			initialBylines: [{ byline, sortOrder: 0, roleLabel: "Author" }],
 		});
@@ -1048,8 +1110,16 @@ describe("ContentEditPage publish and autosave ordering", () => {
 		await publishNow(screen);
 
 		await vi.waitFor(() => {
-			expect(server!.requests.filter(isEntryGet)).toHaveLength(2);
+			expect(publicationRequests(server!.requests, "publish")).toEqual([
+				"GET",
+				"PUT",
+				"POST",
+				"GET",
+			]);
 		});
+		await expect
+			.element(screen.getByRole("textbox", { name: "Title" }))
+			.toHaveValue("Saved before rejection");
 	});
 
 	it("skips intermediate content refetch between save and schedule", async () => {
@@ -1083,16 +1153,12 @@ describe("ContentEditPage publish and autosave ordering", () => {
 		});
 		await vi.advanceTimersByTimeAsync(2500);
 
-		const lifecycle = server.requests
-			.filter(
-				(request) =>
-					isEntryGet(request) ||
-					request.method === "PUT" ||
-					(request.method === "POST" && request.url.includes("/unpublish")),
-			)
-			.map(({ method }) => method);
-		expect(lifecycle).toEqual(["GET", "PUT", "POST", "GET"]);
-		expect(server.requests.filter((request) => request.method === "PUT")).toHaveLength(1);
+		expect(publicationRequests(server.requests, "unpublish")).toEqual([
+			"GET",
+			"PUT",
+			"POST",
+			"GET",
+		]);
 	});
 
 	it("refreshes the saved draft when unpublish fails after saving unsaved edits", async () => {
@@ -1106,8 +1172,16 @@ describe("ContentEditPage publish and autosave ordering", () => {
 		await unpublishNow(screen);
 
 		await vi.waitFor(() => {
-			expect(server!.requests.filter(isEntryGet)).toHaveLength(2);
+			expect(publicationRequests(server!.requests, "unpublish")).toEqual([
+				"GET",
+				"PUT",
+				"POST",
+				"GET",
+			]);
 		});
+		await expect
+			.element(screen.getByRole("textbox", { name: "Title" }))
+			.toHaveValue("Saved before unpublish error");
 	});
 
 	it("skips intermediate content refetch and closes the publication date dialog before refresh finishes", async () => {

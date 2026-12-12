@@ -251,6 +251,11 @@ function isSaveConflict(error: unknown): boolean {
 	return error instanceof ApiResponseError && error.code === "CONFLICT";
 }
 
+function hydratedByline(...items: (ContentItem | undefined)[]): ContentItem["byline"] {
+	// An omitted byline wasn't hydrated. A null byline explicitly clears the credit.
+	return items.find((item) => item?.byline !== undefined)?.byline;
+}
+
 /**
  * The editor's reference pages once an autosave has written `saved`: fields the
  * save left alone keep their cached page, and each saved field holds exactly the
@@ -2006,7 +2011,7 @@ function ContentEditPage() {
 				{ queryKey: ["content", collection, id] },
 				(cached) => ({
 					...publishedItem,
-					byline: publishedItem.byline ?? savedItem?.byline ?? cached?.byline,
+					byline: hydratedByline(publishedItem, savedItem, cached),
 					bylines: publishedItem.bylines ?? savedItem?.bylines ?? cached?.bylines,
 					references:
 						publishedItem.references ?? (savedReferences ? undefined : cached?.references),
@@ -2108,7 +2113,7 @@ function ContentEditPage() {
 								...currentChangedItem,
 								data: currentItem.data,
 								slug: currentItem.slug,
-								byline: currentItem.byline ?? existing?.byline,
+								byline: hydratedByline(currentChangedItem, savedItem, existing),
 								bylines: currentItem.bylines ?? existing?.bylines,
 								references: savedPayload?.references
 									? undefined
