@@ -29,7 +29,7 @@ function toVitePath(filePath: string): string {
 function stripFsPrefix(filePath: string): string {
 	if (!filePath.startsWith("/@fs/")) return filePath;
 	const rest = filePath.slice("/@fs/".length);
-	return WINDOWS_DRIVE_RE.test(rest) ? rest : `/${rest}`;
+	return WINDOWS_DRIVE_RE.test(rest) || rest.startsWith("//") ? rest : `/${rest}`;
 }
 
 function normalizeDriveCase(filePath: string): string {
@@ -92,6 +92,13 @@ function resolveSubpathImport(
 	return undefined;
 }
 
+interface MatchedCoreImporter {
+	/** Normalized importer path under `realSrcDir` (used for path resolution). */
+	realPath: string;
+	/** Package root matching the importer's path identity (symlink root when `preserveSymlinks` is active). */
+	outputRoot: string;
+}
+
 export interface CoreUiDistResolverOptions {
 	corePackageRoot: string;
 }
@@ -108,26 +115,37 @@ export function createCoreUiDistResolverPlugin(options: CoreUiDistResolverOption
 	const distDir = `${coreRoot}/dist`;
 	const subpathImports = readSubpathImports(options.corePackageRoot);
 	const distExistsCache = new Map<string, string | null>();
-	const canonicalImporterCache = new Map<string, string | null>();
+	const canonicalImporterCache = new Map<string, MatchedCoreImporter | null>();
 
-	function canonicalizeCoreSrcImporter(importer: string): string | undefined {
+	function matchCoreSrcImporter(importer: string): MatchedCoreImporter | undefined {
 		const clean = stripFsPrefix(toVitePath(importer).replace(QUERY_RE, ""));
-		if (isInsideDir(clean, normalizedSrcDir)) return clean;
+		if (isInsideDir(clean, normalizedSrcDir)) {
+			return { realPath: clean, outputRoot: coreRoot };
+		}
 
 		const cached = canonicalImporterCache.get(clean);
 		if (cached !== undefined) return cached ?? undefined;
 
-		let resolved: string | null = null;
-		// Handle symlinked node_modules/emdash when preserveSymlinks is enabled.
+		let matched: MatchedCoreImporter | null = null;
+		// When `resolve.preserveSymlinks` is enabled, derive the package root from
+		// the importer's symlinked path so redirected dist IDs match Vite's other
+		// imports from the same symlinked package.
 		if (clean.includes("/src/")) {
 			const real = toVitePath(safeRealpath(clean));
-			if (isInsideDir(real, normalizedSrcDir)) resolved = real;
+			if (isInsideDir(real, normalizedSrcDir)) {
+				const relFromRealSrc = real.slice(srcDir.length + 1);
+				const suffix = `/src/${relFromRealSrc}`;
+				const outputRoot = normalizeDriveCase(clean).endsWith(normalizeDriveCase(suffix))
+					? clean.slice(0, clean.length - suffix.length)
+					: coreRoot;
+				matched = { realPath: real, outputRoot };
+			}
 		}
-		canonicalImporterCache.set(clean, resolved);
-		return resolved ?? undefined;
+		canonicalImporterCache.set(clean, matched);
+		return matched ?? undefined;
 	}
 
-	function lookupDistEntry(srcRelPath: string): string | undefined {
+	function lookupDistRelPath(srcRelPath: string): string | undefined {
 		const hasJsOrTsExt = JS_OR_TS_EXT_RE.test(srcRelPath);
 		const normalized = hasJsOrTsExt ? srcRelPath.replace(JS_OR_TS_EXT_RE, "") : srcRelPath;
 		if (
@@ -141,11 +159,11 @@ export function createCoreUiDistResolverPlugin(options: CoreUiDistResolverOption
 		const cached = distExistsCache.get(cacheKey);
 		if (cached !== undefined) return cached ?? undefined;
 
-		const fileCandidate = `${distDir}/${normalized}.mjs`;
-		let hit: string | null = existsSync(fileCandidate) ? fileCandidate : null;
+		const fileRel = `${normalized}.mjs`;
+		let hit: string | null = existsSync(`${distDir}/${fileRel}`) ? fileRel : null;
 		if (hit === null && !hasJsOrTsExt) {
-			const indexCandidate = `${distDir}/${normalized}/index.mjs`;
-			if (existsSync(indexCandidate)) hit = indexCandidate;
+			const indexRel = `${normalized}/index.mjs`;
+			if (existsSync(`${distDir}/${indexRel}`)) hit = indexRel;
 		}
 		distExistsCache.set(cacheKey, hit);
 		return hit ?? undefined;
@@ -157,8 +175,8 @@ export function createCoreUiDistResolverPlugin(options: CoreUiDistResolverOption
 		enforce: "pre",
 		resolveId(source, importer) {
 			if (!importer) return;
-			const cleanImporter = canonicalizeCoreSrcImporter(importer);
-			if (!cleanImporter) return;
+			const matchedImporter = matchCoreSrcImporter(importer);
+			if (!matchedImporter) return;
 
 			const queryMatch = source.match(QUERY_RE);
 			const query = queryMatch ? queryMatch[0] : "";
@@ -166,9 +184,9 @@ export function createCoreUiDistResolverPlugin(options: CoreUiDistResolverOption
 			let resolvedSrcPath: string | undefined;
 
 			if (cleanSource.startsWith(".")) {
-				const importerDir = posix.dirname(cleanImporter);
+				const importerDir = posix.dirname(matchedImporter.realPath);
 				const uncPrefix =
-					cleanImporter.startsWith("//") && !importerDir.startsWith("//") ? "/" : "";
+					matchedImporter.realPath.startsWith("//") && !importerDir.startsWith("//") ? "/" : "";
 				resolvedSrcPath = joinVitePath(`${uncPrefix}${importerDir}`, cleanSource);
 			} else if (cleanSource.startsWith("#")) {
 				const target = resolveSubpathImport(cleanSource, subpathImports);
@@ -182,8 +200,8 @@ export function createCoreUiDistResolverPlugin(options: CoreUiDistResolverOption
 			const relFromSrc = resolvedSrcPath.slice(srcDir.length + 1);
 			if (!relFromSrc) return;
 
-			const distEntry = lookupDistEntry(relFromSrc);
-			return distEntry ? `${distEntry}${query}` : undefined;
+			const distRelPath = lookupDistRelPath(relFromSrc);
+			return distRelPath ? `${matchedImporter.outputRoot}/dist/${distRelPath}${query}` : undefined;
 		},
 	};
 }

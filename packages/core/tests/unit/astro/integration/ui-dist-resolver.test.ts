@@ -11,7 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, posix, resolve } from "node:path";
 
-import { build } from "vite";
+import { build, createServer } from "vite";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { createCoreUiDistResolverPlugin } from "../../../../src/astro/integration/ui-dist-resolver.js";
@@ -82,10 +82,26 @@ describe("createCoreUiDistResolverPlugin", () => {
 		return resolveId.call({} as never, source, importer, { attributes: {}, isEntry: false });
 	}
 
-	it("applies only during builds so dev mode keeps direct source HMR", () => {
-		const plugin = createCoreUiDistResolverPlugin({ corePackageRoot: coreRoot });
-		expect(plugin.apply).toBe("build");
-		expect(plugin.enforce).toBe("pre");
+	it("keeps resolving src modules during Vite dev serve", async () => {
+		mkdirSync(join(coreRoot, "src", "settings"), { recursive: true });
+		const srcSettings = join(coreRoot, "src", "settings", "index.ts");
+		const component = join(coreRoot, "src", "components", "FakeComponent.ts");
+		writeFileSync(srcSettings, 'export const marker = "FROM_SRC";\n');
+		writeFileSync(component, 'export { marker } from "../settings/index.js";\n');
+
+		const server = await createServer({
+			configFile: false,
+			root: dir,
+			logLevel: "silent",
+			server: { middlewareMode: true, ws: false },
+			plugins: [createCoreUiDistResolverPlugin({ corePackageRoot: coreRoot })],
+		});
+		try {
+			const resolved = await server.pluginContainer.resolveId("../settings/index.js", component);
+			expect(resolved?.id.replaceAll("\\", "/")).toBe(srcSettings.replaceAll("\\", "/"));
+		} finally {
+			await server.close();
+		}
 	});
 
 	it("redirects relative imports and extensionless directory imports from components to matching dist entries", () => {
@@ -130,15 +146,67 @@ describe("createCoreUiDistResolverPlugin", () => {
 		expect(resolveWith("../settings/index.js", undefined)).toBeUndefined();
 	});
 
-	it("resolves symlinked importers when preserveSymlinks is active", () => {
-		const nodeModulesDir = join(dir, "site", "node_modules");
-		mkdirSync(nodeModulesDir, { recursive: true });
-		symlinkSync(coreRoot, join(nodeModulesDir, "emdash"), "dir");
-
-		const symlinkImporter = join(nodeModulesDir, "emdash", "src", "components", "EmDashHead.astro");
-		expect(resolveWith("../settings/index.js", symlinkImporter)).toBe(
-			`${coreRoot.replaceAll("\\", "/")}/dist/settings/index.mjs`,
+	it("preserves symlinked package identity and deduplicates under preserveSymlinks", async () => {
+		mkdirSync(join(coreRoot, "src", "settings"), { recursive: true });
+		writeFileSync(
+			join(coreRoot, "src", "settings", "index.ts"),
+			'export const state = { count: 0, source: "src" };\n',
 		);
+		writeFileSync(
+			join(coreRoot, "dist", "settings", "index.mjs"),
+			'export const state = { count: 0, source: "dist" };\n',
+		);
+		writeFileSync(
+			join(coreRoot, "src", "components", "FakeComponent.ts"),
+			'export { state as uiState } from "../settings/index.js";\n',
+		);
+		writeFileSync(
+			join(coreRoot, "dist", "entry.mjs"),
+			'export { state as distState } from "./settings/index.mjs";\n',
+		);
+
+		const siteDir = join(dir, "site");
+		const nodeModulesDir = join(siteDir, "node_modules");
+		mkdirSync(nodeModulesDir, { recursive: true });
+		const symlinkPkgRoot = join(nodeModulesDir, "emdash");
+		symlinkSync(coreRoot, symlinkPkgRoot, "dir");
+
+		const symlinkImporter = join(symlinkPkgRoot, "src", "components", "EmDashHead.astro");
+		expect(resolveWith("../settings/index.js", symlinkImporter)).toBe(
+			`${symlinkPkgRoot.replaceAll("\\", "/")}/dist/settings/index.mjs`,
+		);
+
+		const entry = join(siteDir, "consumer.ts");
+		writeFileSync(
+			entry,
+			[
+				`import { distState } from ${JSON.stringify(join(symlinkPkgRoot, "dist", "entry.mjs"))};`,
+				`import { uiState } from ${JSON.stringify(join(symlinkPkgRoot, "src", "components", "FakeComponent.ts"))};`,
+				"export const sameInstance = distState === uiState;",
+				"export { distState, uiState };",
+			].join("\n"),
+		);
+
+		const output = await build({
+			configFile: false,
+			logLevel: "silent",
+			resolve: { preserveSymlinks: true },
+			plugins: [createCoreUiDistResolverPlugin({ corePackageRoot: coreRoot })],
+			build: {
+				write: false,
+				lib: { entry, formats: ["es"], fileName: "bundle" },
+			},
+		});
+
+		const chunks = Array.isArray(output) ? output : [output];
+		const code = chunks
+			.flatMap((result) => ("output" in result ? result.output : []))
+			.filter((item) => item.type === "chunk")
+			.map((chunk) => chunk.code)
+			.join("\n");
+
+		expect(code).not.toContain('source: "src"');
+		expect(code.match(/source:\s*"dist"/g)).toHaveLength(1);
 	});
 
 	it("handles Vite query suffixes and /@fs/ importer prefixes", () => {
