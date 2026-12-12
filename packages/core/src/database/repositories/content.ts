@@ -25,7 +25,12 @@ import { executeAtomicBatchIfSupported, isPostgres, textPosition } from "../dial
 import { withTransaction } from "../transaction.js";
 import type { Database } from "../types.js";
 import { validateIdentifier } from "../validate.js";
-import { createRevisionId, RevisionRepository, startingRevisionId } from "./revision.js";
+import {
+	createRevisionId,
+	RevisionRepository,
+	startingRevisionId,
+	type Revision,
+} from "./revision.js";
 import type {
 	CreateContentInput,
 	UpdateContentInput,
@@ -2373,7 +2378,7 @@ export class ContentRepository {
 		// transition to 'scheduled' so they aren't visible before the time.
 		const newStatus = existing.status === "published" ? "published" : "scheduled";
 
-		const result = await sql`
+		const result = await sql<Record<string, unknown>>`
 			UPDATE ${sql.ref(tableName)}
 			SET status = ${newStatus},
 				scheduled_at = ${normalizedScheduledAt},
@@ -2384,20 +2389,16 @@ export class ContentRepository {
 			AND updated_at = ${existing.updatedAt}
 			AND status = ${existing.status}
 			AND ${nullableColumnMatch("scheduled_at", existing.scheduledAt)}
+			RETURNING *
 		`.execute(this.db);
-		if ((result.numAffectedRows ?? 0n) === 0n) {
+		const row = result.rows[0];
+		if (!row) {
 			throw new ContentMutationConflictError("Content changed while scheduling");
 		}
 
 		invalidateCollectionCache(type);
 		notifyRoom({ collection: type, id });
-
-		const updated = await this.findById(type, id);
-		if (!updated) {
-			throw new Error("Content not found");
-		}
-
-		return updated;
+		return this.mapRow(type, row);
 	}
 
 	/**
@@ -2710,6 +2711,7 @@ export class ContentRepository {
 		requireSlug = true,
 		expectedRevision?: ContentRevisionPrecondition,
 		currentTime: Date = new Date(),
+		preloadedRevision?: Revision,
 	): Promise<ContentItem> {
 		const tableName = getTableName(type);
 		const now = currentTime.toISOString();
@@ -2755,9 +2757,9 @@ export class ContentRepository {
 				const duePredicate = requireDue
 					? sql`AND scheduled_at IS NOT NULL AND scheduled_at <= ${now}`
 					: sql``;
-				let published = false;
+				let updated: ContentItem | null = null;
 				try {
-					const result = await sql`
+					const result = await sql<Record<string, unknown>>`
 						UPDATE ${sql.ref(tableName)}
 						SET live_revision_id = ${liveRevisionId},
 							draft_revision_id = NULL,
@@ -2775,8 +2777,10 @@ export class ContentRepository {
 						AND ${nullableColumnMatch("draft_revision_id", existing.draftRevisionId)}
 						AND ${nullableColumnMatch("scheduled_at", existing.scheduledAt)}
 						${duePredicate}
+						RETURNING *
 					`.execute(this.db);
-					published = (result.numAffectedRows ?? 0n) > 0n;
+					const row = result.rows[0];
+					if (row) updated = this.mapRow(type, row);
 				} catch (error) {
 					if (isConfirmedStatementFailure(error)) throw error;
 					let observed: ContentItem | null;
@@ -2792,7 +2796,7 @@ export class ContentRepository {
 							cause: error,
 						});
 					}
-					published = matchesLifecyclePublication(
+					const published = matchesLifecyclePublication(
 						observed,
 						existing,
 						liveRevisionId,
@@ -2805,16 +2809,15 @@ export class ContentRepository {
 							cause: error,
 						});
 					}
+					updated = observed;
 				}
 
-				if (!published) {
+				if (!updated) {
 					throw requireDue ? new ScheduledNotDueError() : new ContentMutationConflictError();
 				}
 
 				invalidateCollectionCache(type);
 				notifyRoom({ collection: type, id }, ["publishedAt"]);
-				const updated = await this.findById(type, id);
-				if (!updated) throw new Error("Content not found");
 				return updated;
 			} catch (error) {
 				if (provisionalRevisionId) {
@@ -2849,7 +2852,13 @@ export class ContentRepository {
 				provisionalRevisionId = revision.id;
 			}
 
-			const revision = await revisionRepo.findById(revisionToPublish);
+			const revision =
+				preloadedRevision &&
+				preloadedRevision.id === revisionToPublish &&
+				preloadedRevision.collection === type &&
+				preloadedRevision.entryId === id
+					? preloadedRevision
+					: await revisionRepo.findById(revisionToPublish);
 			if (!revision || revision.collection !== type || revision.entryId !== id) {
 				throw new EmDashValidationError("Revision does not belong to the specified content item");
 			}
@@ -2898,9 +2907,9 @@ export class ContentRepository {
 			const duePredicate = requireDue
 				? sql`AND scheduled_at IS NOT NULL AND scheduled_at <= ${now}`
 				: sql``;
-			let promoted = false;
+			let updated: ContentItem | null = null;
 			try {
-				const result = await sql`
+				const result = await sql<Record<string, unknown>>`
 					UPDATE ${sql.ref(tableName)}
 					SET ${sql.join(assignments, sql`, `)}
 					WHERE id = ${id}
@@ -2918,8 +2927,10 @@ export class ContentRepository {
 						AND revisions.collection = ${type}
 						AND revisions.entry_id = ${id}
 					)
+					RETURNING *
 				`.execute(this.db);
-				promoted = (result.numAffectedRows ?? 0n) > 0n;
+				const row = result.rows[0];
+				if (row) updated = this.mapRow(type, row);
 			} catch (error) {
 				if (isConfirmedStatementFailure(error)) throw error;
 				let observed: ContentItem | null;
@@ -2935,7 +2946,7 @@ export class ContentRepository {
 						cause: error,
 					});
 				}
-				promoted = matchesPublication(
+				const promoted = matchesPublication(
 					observed,
 					existing,
 					revisionData,
@@ -2950,19 +2961,15 @@ export class ContentRepository {
 						cause: error,
 					});
 				}
+				updated = observed;
 			}
 
-			if (!promoted) {
+			if (!updated) {
 				throw requireDue ? new ScheduledNotDueError() : new ContentMutationConflictError();
 			}
 
 			invalidateCollectionCache(type);
 			notifyRoom({ collection: type, id }, ["publishedAt"]);
-			const updated = await this.findById(type, id);
-			if (!updated) {
-				throw new Error("Content not found");
-			}
-
 			return updated;
 		} catch (error) {
 			if (provisionalRevisionId) {
@@ -3023,7 +3030,7 @@ export class ContentRepository {
 				}
 			}
 
-			const result = await sql`
+			const result = await sql<Record<string, unknown>>`
 				UPDATE ${sql.ref(tableName)}
 				SET live_revision_id = NULL,
 					draft_revision_id = ${draftRevisionId},
@@ -3039,14 +3046,14 @@ export class ContentRepository {
 				AND ${nullableColumnMatch("live_revision_id", existing.liveRevisionId)}
 				AND ${nullableColumnMatch("draft_revision_id", existing.draftRevisionId)}
 				AND ${nullableColumnMatch("scheduled_at", existing.scheduledAt)}
+				RETURNING *
 			`.execute(this.db);
-			if ((result.numAffectedRows ?? 0n) === 0n) throw new ContentMutationConflictError();
+			const row = result.rows[0];
+			if (!row) throw new ContentMutationConflictError();
 
 			invalidateCollectionCache(type);
 			notifyRoom({ collection: type, id });
-			const updated = await this.findById(type, id);
-			if (!updated) throw new Error("Content not found");
-			return updated;
+			return this.mapRow(type, row);
 		} catch (error) {
 			if (provisionalRevisionId) {
 				try {

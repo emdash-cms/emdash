@@ -66,6 +66,7 @@ import type { ContentFieldFilters } from "./content-list-query.js";
 import { findUnsupportedPortableTextMarks } from "./content/converters/mark-safety.js";
 import { keepKnownFields, staleStoredKeys } from "./content/known-fields.js";
 import { readStagedSlug } from "./content/staged-slug.js";
+import { seedDatetimeContext, type DatetimeContextCache } from "./database/content-datetime.js";
 import { isSqlite } from "./database/dialect-helpers.js";
 import { kyselyLogOption } from "./database/instrumentation.js";
 import {
@@ -243,6 +244,7 @@ import {
 	handleContentGet,
 	handleContentGetIncludingTrashed,
 	handleContentGetById,
+	hydrateContentResponse,
 	handleContentCreate,
 	handleContentUpdate,
 	handleContentDelete,
@@ -4743,17 +4745,25 @@ export class EmDashRuntime {
 		const exactId = { exactId: options.exactId === true };
 
 		// Resolve slug → ID if needed (before any lookups)
-		const repo = new ContentRepository(this.db);
+		const datetimeContexts: DatetimeContextCache = new Map();
+		const repo = new ContentRepository(this.db, datetimeContexts);
 		const resolvedItem = exactId.exactId
 			? await repo.findById(collection, id)
 			: await repo.findByIdOrSlug(collection, id, body.locale);
 		const resolvedId = resolvedItem?.id ?? id;
+		let collectionInfo: CollectionWithFields | null = null;
+		const ensureDatetimeContext = () => {
+			if (collectionInfo && !datetimeContexts.has(collection)) {
+				seedDatetimeContext(datetimeContexts, this.db, collection, collectionInfo.fields);
+			}
+		};
 		// The entry's draft revision as read before any write here, shared by the steps that read it.
 		const draftBaseReads = new Map<string, ReturnType<RevisionRepository["findDraftBase"]>>();
 		const loadFirstDraftBase = (revisionId: string) => {
 			let read = draftBaseReads.get(revisionId);
 			if (!read) {
-				read = new RevisionRepository(this.db).findDraftBase(revisionId);
+				ensureDatetimeContext();
+				read = new RevisionRepository(this.db, datetimeContexts).findDraftBase(revisionId);
 				read.catch(() => draftBaseReads.delete(revisionId));
 				draftBaseReads.set(revisionId, read);
 			}
@@ -4812,7 +4822,6 @@ export class EmDashRuntime {
 		// Loaded once and threaded through normalization, the stale-key drop and the draft
 		// merge below: each of those needs the field list and the registry does not cache.
 		// Slug-only and reference-only saves also need the collection's revision support.
-		let collectionInfo: CollectionWithFields | null = null;
 		if (bodyWithoutRev.data || bodyWithoutRev.references || bodyWithoutRev.slug !== undefined) {
 			try {
 				collectionInfo = await this.schemaRegistry.getCollectionWithFields(collection);
@@ -4970,6 +4979,7 @@ export class EmDashRuntime {
 		let draftStorageChanged = false;
 		let stagedWrite: ContentWrite | undefined;
 		let stagedRevision: Revision | undefined;
+		let stagedItem: ContentItemInternal | undefined;
 		if (processedData || bodyWithoutRev.references) {
 			if (collectionInfo?.supports?.includes("revisions")) {
 				usesDraftRevisions = true;
@@ -5009,7 +5019,8 @@ export class EmDashRuntime {
 				const fieldTypes = new Map(
 					(collectionInfo?.fields ?? []).map((field) => [field.slug, field.type]),
 				);
-				const revisionRepo = new RevisionRepository(this.db);
+				ensureDatetimeContext();
+				const revisionRepo = new RevisionRepository(this.db, datetimeContexts);
 				// Staging is conditioned on the row's version and updatedAt, so the first attempt can
 				// stage against the row read above: a write since then fails it, which returns CONFLICT
 				// for a `_rev` save and otherwise retries against a fresh read.
@@ -5118,6 +5129,7 @@ export class EmDashRuntime {
 							}
 						}
 						processedData = attemptData;
+						stagedItem = { ...existing };
 						stagedWrite = {
 							rev: encodeRev(existing),
 							...overlayDraft(existing, draftBase?.data),
@@ -5183,8 +5195,9 @@ export class EmDashRuntime {
 					draftStorageChanged = true;
 					processedData = attemptData;
 					stagedRevision = revision;
+					stagedItem = { ...existing, ...staged, draftRevisionId: revision.id };
 					stagedWrite = {
-						rev: encodeRev({ ...existing, ...staged }),
+						rev: encodeRev(stagedItem),
 						...overlayDraft(existing, revision.data),
 					};
 
@@ -5229,7 +5242,11 @@ export class EmDashRuntime {
 		// - Otherwise: update everything as before
 		const result =
 			usesDraftRevisions && !liveMetaTouched
-				? await handleContentGet(this.db, collection, resolvedId, undefined, undefined, exactId)
+				? stagedItem
+					? await hydrateContentResponse(this.db, collection, stagedItem, {
+							hasSeo: collectionInfo?.hasSeo,
+						})
+					: await handleContentGet(this.db, collection, resolvedId, undefined, undefined, exactId)
 				: await handleContentUpdate(
 						this.db,
 						collection,

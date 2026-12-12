@@ -258,11 +258,17 @@ async function collectionHasSeo(db: Kysely<Database>, collection: string): Promi
 async function getCollectionPublishConfig(
 	db: Kysely<Database>,
 	collection: string,
-): Promise<{ supportsRevisions: boolean; supportsScheduling: boolean; routable: boolean }> {
+): Promise<{
+	supportsRevisions: boolean;
+	supportsScheduling: boolean;
+	routable: boolean;
+	urlPattern: string | null;
+	hasSeo: boolean;
+}> {
 	return requestCached(`collectionPublishConfig:${collection}`, async () => {
 		const row = await db
 			.selectFrom("_emdash_collections")
-			.select(["supports", "routable"])
+			.select(["supports", "routable", "url_pattern", "has_seo"])
 			.where("slug", "=", collection)
 			.executeTakeFirst();
 		const supports: unknown = row?.supports ? JSON.parse(row.supports) : [];
@@ -270,6 +276,8 @@ async function getCollectionPublishConfig(
 			supportsRevisions: Array.isArray(supports) && supports.includes("revisions"),
 			supportsScheduling: !Array.isArray(supports) || !supports.includes("no-scheduling"),
 			routable: row?.routable !== 0,
+			urlPattern: row?.url_pattern ?? null,
+			hasSeo: row?.has_seo === 1,
 		};
 	});
 }
@@ -802,6 +810,7 @@ async function createSlugChangeRedirect(
 	contentId: string,
 	oldPublishedAt: string | null,
 	newPublishedAt: string | null,
+	urlPattern?: string | null,
 ): Promise<boolean> {
 	// A URL pattern has no locale token, so every locale variant of an entry
 	// generates the same URL, and slugs are unique per (slug, locale) — a
@@ -812,11 +821,16 @@ async function createSlugChangeRedirect(
 	// would otherwise be shadowed by the redirect.
 	if (await slugStillTaken(db, collection, oldSlug, contentId)) return false;
 
-	const collectionRow = await db
-		.selectFrom("_emdash_collections")
-		.select("url_pattern")
-		.where("slug", "=", collection)
-		.executeTakeFirst();
+	const resolvedUrlPattern =
+		urlPattern !== undefined
+			? urlPattern
+			: ((
+					await db
+						.selectFrom("_emdash_collections")
+						.select("url_pattern")
+						.where("slug", "=", collection)
+						.executeTakeFirst()
+				)?.url_pattern ?? null);
 
 	const redirectRepo = new RedirectRepository(db);
 	const redirect = await redirectRepo.createAutoRedirect(
@@ -824,7 +838,7 @@ async function createSlugChangeRedirect(
 		oldSlug,
 		newSlug,
 		contentId,
-		collectionRow?.url_pattern ?? null,
+		resolvedUrlPattern,
 		oldPublishedAt,
 		newPublishedAt,
 	);
@@ -843,19 +857,25 @@ async function removeShadowingAutoRedirect(
 	slug: string | null | undefined,
 	contentId: string,
 	publishedAt: string | null | undefined,
+	urlPattern?: string | null,
 ): Promise<boolean> {
 	if (!slug) return false;
 	validateIdentifier(collection, "collection slug");
 
-	const collectionRow = await db
-		.selectFrom("_emdash_collections")
-		.select("url_pattern")
-		.where("slug", "=", collection)
-		.executeTakeFirst();
+	const resolvedUrlPattern =
+		urlPattern !== undefined
+			? urlPattern
+			: ((
+					await db
+						.selectFrom("_emdash_collections")
+						.select("url_pattern")
+						.where("slug", "=", collection)
+						.executeTakeFirst()
+				)?.url_pattern ?? null);
 
 	const base = getBasePath();
 	const url = `${base}${interpolateUrlPattern({
-		pattern: collectionRow?.url_pattern ?? null,
+		pattern: resolvedUrlPattern,
 		collection,
 		slug,
 		id: contentId,
@@ -1268,6 +1288,37 @@ export async function handleContentGet(
 			await hydrateReferences(db, collection, item, referenceOptions.includeDrafts);
 		}
 
+		return {
+			success: true,
+			data: { item, _rev: encodeRev(item) },
+		};
+	} catch (error) {
+		console.error("Content get error:", error);
+		return {
+			success: false,
+			error: {
+				code: "CONTENT_GET_ERROR",
+				message: "Failed to get content",
+			},
+		};
+	}
+}
+
+/**
+ * Hydrate SEO and bylines onto an already-loaded content row and wrap it as a
+ * `ContentResponse`. Avoids re-reading the content table when the caller just
+ * staged a draft revision and already has the updated row.
+ */
+export async function hydrateContentResponse(
+	db: Kysely<Database>,
+	collection: string,
+	item: ContentItem,
+	options: { hasSeo?: boolean } = {},
+): Promise<ApiResult<ContentResponse>> {
+	try {
+		const hasSeo = options.hasSeo ?? (await collectionHasSeo(db, collection));
+		await hydrateSeo(db, collection, item, hasSeo);
+		await hydrateBylines(db, collection, item);
 		return {
 			success: true,
 			data: { item, _rev: encodeRev(item) },
@@ -2412,12 +2463,14 @@ export async function handleContentSchedule(
 ): Promise<ApiResult<ContentResponse>> {
 	try {
 		const expectedRevision = decodeRevisionPrecondition(_rev);
+		let hasSeo: boolean | undefined;
 		const item = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
 			const existing = await repo.findByIdOrSlug(collection, id);
 			const resolvedId = existing?.id ?? id;
 			if (existing) {
 				const publishConfig = await getCollectionPublishConfig(trx, collection);
+				hasSeo = publishConfig.hasSeo;
 				if (!publishConfig.supportsScheduling) {
 					throw new EmDashValidationError("Scheduling is disabled for this collection");
 				}
@@ -2426,8 +2479,7 @@ export async function handleContentSchedule(
 			return repo.schedule(collection, resolvedId, scheduledAt, currentTime, expectedRevision);
 		});
 
-		const hasSeo = await collectionHasSeo(db, collection);
-		await hydrateSeo(db, collection, item, hasSeo);
+		await hydrateSeo(db, collection, item, hasSeo ?? (await collectionHasSeo(db, collection)));
 
 		return {
 			success: true,
@@ -2597,10 +2649,12 @@ export async function handleContentPublish(
 	try {
 		const expectedRevision = decodeRevisionPrecondition(options._rev);
 		let redirectChanged = false;
+		let hasSeo = false;
 		const item = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
 			const resolvedId = (await resolveId(repo, collection, id)) ?? id;
 			const publishConfig = await getCollectionPublishConfig(trx, collection);
+			hasSeo = publishConfig.hasSeo;
 
 			// Capture the pre-publish state. For revision-supporting collections a
 			// slug edit is staged as `_slug` in the draft revision and only lands
@@ -2685,6 +2739,7 @@ export async function handleContentPublish(
 				publishConfig.routable,
 				expectedRevision,
 				options.currentTime,
+				draftRevision ?? undefined,
 			);
 
 			if (
@@ -2732,6 +2787,7 @@ export async function handleContentPublish(
 					resolvedId,
 					existing.publishedAt ?? null,
 					published.publishedAt ?? null,
+					publishConfig.urlPattern,
 				);
 			}
 
@@ -2742,13 +2798,13 @@ export async function handleContentPublish(
 					published.slug,
 					published.id,
 					published.publishedAt,
+					publishConfig.urlPattern,
 				)) || redirectChanged;
 
 			return published;
 		});
 		if (redirectChanged) after(() => publishRedirectChanges(db));
 
-		const hasSeo = await collectionHasSeo(db, collection);
 		await hydrateSeo(db, collection, item, hasSeo);
 
 		return {
@@ -2841,14 +2897,20 @@ export async function handleContentUnpublish(
 ): Promise<ApiResult<ContentResponse>> {
 	try {
 		const expectedRevision = decodeRevisionPrecondition(options._rev);
+		let hasSeo = false;
 		const item = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
 			const resolvedId = (await resolveId(repo, collection, id)) ?? id;
-			const { supportsRevisions } = await getCollectionPublishConfig(trx, collection);
-			return repo.unpublish(collection, resolvedId, expectedRevision, supportsRevisions);
+			const publishConfig = await getCollectionPublishConfig(trx, collection);
+			hasSeo = publishConfig.hasSeo;
+			return repo.unpublish(
+				collection,
+				resolvedId,
+				expectedRevision,
+				publishConfig.supportsRevisions,
+			);
 		});
 
-		const hasSeo = await collectionHasSeo(db, collection);
 		await hydrateSeo(db, collection, item, hasSeo);
 
 		return {

@@ -7,7 +7,13 @@ import {
 	type DatetimeFieldDescriptor,
 } from "../datetime-normalization.js";
 import { requestCached } from "../request-cache.js";
-import { isStoragelessFieldRow, type FieldType, type RepeaterSubField } from "../schema/types.js";
+import {
+	isStoragelessField,
+	isStoragelessFieldRow,
+	type FieldType,
+	type FieldValidation,
+	type RepeaterSubField,
+} from "../schema/types.js";
 import { isSafeMediaUrl, isSafeUrlFieldWriteValue } from "../utils/url.js";
 import { EmDashValidationError } from "./repositories/types.js";
 import type { Database } from "./types.js";
@@ -30,13 +36,26 @@ interface DatetimeContext {
 	writableFieldSlugs: ReadonlySet<string>;
 }
 
-function repeaterSubFieldsOfType(validation: string | null, type: FieldType): string[] {
+export interface DatetimeFieldSource {
+	slug: string;
+	type: string;
+	validation?: string | FieldValidation | null;
+}
+
+function repeaterSubFieldsOfType(
+	validation: string | FieldValidation | null | undefined,
+	type: FieldType,
+): string[] {
 	if (!validation) return [];
 	let parsed: unknown;
-	try {
-		parsed = JSON.parse(validation);
-	} catch {
-		return [];
+	if (typeof validation === "string") {
+		try {
+			parsed = JSON.parse(validation);
+		} catch {
+			return [];
+		}
+	} else {
+		parsed = validation;
 	}
 	if (typeof parsed !== "object" || parsed === null || !("subFields" in parsed)) return [];
 	const subFields = (parsed as { subFields?: unknown }).subFields;
@@ -54,11 +73,92 @@ function repeaterSubFieldsOfType(validation: string | null, type: FieldType): st
 		.map((field) => field.slug);
 }
 
+function isStoragelessSource(row: DatetimeFieldSource): boolean {
+	if (typeof row.validation === "string" || row.validation == null) {
+		return isStoragelessFieldRow({ type: row.type, validation: row.validation ?? null });
+	}
+	return isStoragelessField({ type: row.type, validation: row.validation });
+}
+
+function buildDatetimeContext(
+	rows: readonly DatetimeFieldSource[],
+	timezone: string,
+): DatetimeContext {
+	const fields: DatetimeFieldDescriptor[] = [];
+	const urlFields: UrlFieldDescriptor[] = [];
+	const mediaFields: MediaFieldDescriptor[] = [];
+	for (const row of rows) {
+		if (row.type === "datetime") {
+			fields.push({ slug: row.slug, type: "datetime" });
+		} else if (row.type === "url") {
+			urlFields.push({ slug: row.slug });
+		} else if (row.type === "image" || row.type === "file") {
+			mediaFields.push({ slug: row.slug });
+		} else if (row.type === "repeater") {
+			fields.push({
+				slug: row.slug,
+				type: "repeater",
+				datetimeSubFields: repeaterSubFieldsOfType(row.validation, "datetime"),
+			});
+			const urlSubFields = repeaterSubFieldsOfType(row.validation, "url");
+			if (urlSubFields.length > 0) urlFields.push({ slug: row.slug, urlSubFields });
+			const mediaSubFields = repeaterSubFieldsOfType(row.validation, "image");
+			if (mediaSubFields.length > 0) mediaFields.push({ slug: row.slug, mediaSubFields });
+		}
+	}
+	const writableFieldSlugs = new Set(
+		rows.filter((field) => !isStoragelessSource(field)).map((field) => field.slug),
+	);
+	return { timezone, fields, urlFields, mediaFields, writableFieldSlugs };
+}
+
+function parseConfiguredTimezone(timezoneRow: { value: string } | undefined): string {
+	let timezone = "UTC";
+	if (timezoneRow) {
+		try {
+			const configured: unknown = JSON.parse(timezoneRow.value);
+			if (typeof configured === "string" && configured) timezone = configured;
+		} catch {
+			// The datetime normalizer reports an invalid timezone when it encounters a value.
+		}
+	}
+	return timezone;
+}
+
+function loadSiteTimezone(db: Kysely<Database>): Promise<string> {
+	return requestCached("siteTimezone", async () => {
+		const row = await db
+			.selectFrom("options")
+			.select("value")
+			.where("name", "=", "site:timezone")
+			.executeTakeFirst();
+		return parseConfiguredTimezone(row);
+	});
+}
+
+/**
+ * Seed a `DatetimeContextCache` from fields the caller already loaded from
+ * `_emdash_fields`, so normalizing values only reads `site:timezone`.
+ */
+export function seedDatetimeContext(
+	contexts: DatetimeContextCache,
+	db: Kysely<Database>,
+	collection: string,
+	fields: readonly DatetimeFieldSource[],
+): void {
+	if (contexts.has(collection)) return;
+	contexts.set(
+		collection,
+		loadSiteTimezone(db).then((timezone) => buildDatetimeContext(fields, timezone)),
+	);
+}
+
 /**
  * Datetime contexts by collection slug, shared so that a bulk write reads each
  * collection's context once. A cached context doesn't see later writes to the
- * `site:timezone` setting or to field definitions, so share one only across
- * work that makes neither.
+ * `site:timezone` setting or to field definitions, and `site:timezone` itself is
+ * cached for the duration of the request via `requestCached`, so share one only
+ * across work that makes neither.
  */
 export type DatetimeContextCache = Map<string, Promise<DatetimeContext>>;
 
@@ -84,54 +184,16 @@ export class ContentDatetimeNormalizer {
 	}
 
 	private async loadContext(collection: string): Promise<DatetimeContext> {
-		const [rows, timezoneRow] = await Promise.all([
+		const [rows, timezone] = await Promise.all([
 			this.db
 				.selectFrom("_emdash_fields as field")
 				.innerJoin("_emdash_collections as collection", "collection.id", "field.collection_id")
 				.select(["field.slug", "field.type", "field.validation"])
 				.where("collection.slug", "=", collection)
 				.execute(),
-			this.db
-				.selectFrom("options")
-				.select("value")
-				.where("name", "=", "site:timezone")
-				.executeTakeFirst(),
+			loadSiteTimezone(this.db),
 		]);
-		let timezone = "UTC";
-		if (timezoneRow) {
-			try {
-				const configured: unknown = JSON.parse(timezoneRow.value);
-				if (typeof configured === "string" && configured) timezone = configured;
-			} catch {
-				// The datetime normalizer reports an invalid timezone when it encounters a value.
-			}
-		}
-		const fields: DatetimeFieldDescriptor[] = [];
-		const urlFields: UrlFieldDescriptor[] = [];
-		const mediaFields: MediaFieldDescriptor[] = [];
-		for (const row of rows) {
-			if (row.type === "datetime") {
-				fields.push({ slug: row.slug, type: "datetime" });
-			} else if (row.type === "url") {
-				urlFields.push({ slug: row.slug });
-			} else if (row.type === "image" || row.type === "file") {
-				mediaFields.push({ slug: row.slug });
-			} else if (row.type === "repeater") {
-				fields.push({
-					slug: row.slug,
-					type: "repeater",
-					datetimeSubFields: repeaterSubFieldsOfType(row.validation, "datetime"),
-				});
-				const urlSubFields = repeaterSubFieldsOfType(row.validation, "url");
-				if (urlSubFields.length > 0) urlFields.push({ slug: row.slug, urlSubFields });
-				const mediaSubFields = repeaterSubFieldsOfType(row.validation, "image");
-				if (mediaSubFields.length > 0) mediaFields.push({ slug: row.slug, mediaSubFields });
-			}
-		}
-		const writableFieldSlugs = new Set(
-			rows.filter((field) => !isStoragelessFieldRow(field)).map((field) => field.slug),
-		);
-		return { timezone, fields, urlFields, mediaFields, writableFieldSlugs };
+		return buildDatetimeContext(rows, timezone);
 	}
 
 	async writableFieldSlugs(collection: string): Promise<ReadonlySet<string>> {
