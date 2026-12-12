@@ -4753,8 +4753,8 @@ export class EmDashRuntime {
 		const resolvedId = resolvedItem?.id ?? id;
 		let collectionInfo: CollectionWithFields | null = null;
 		const ensureDatetimeContext = () => {
-			if (collectionInfo && !datetimeContexts.has(collection)) {
-				seedDatetimeContext(datetimeContexts, this.db, collection, collectionInfo.fields);
+			if (collectionInfo) {
+				seedDatetimeContext(datetimeContexts, collection, collectionInfo.fields);
 			}
 		};
 		// The entry's draft revision as read before any write here, shared by the steps that read it.

@@ -54,7 +54,7 @@ import {
 } from "../../plugins/content-policy.js";
 import { publishRedirectChanges } from "../../redirects/artifacts.js";
 import { invalidateRedirectCache } from "../../redirects/cache.js";
-import { requestCached } from "../../request-cache.js";
+import { requestCached, scopedRequestCacheKey, setRequestCacheEntry } from "../../request-cache.js";
 import { isStoragelessFieldRow } from "../../schema/types.js";
 import { FTSManager } from "../../search/fts-manager.js";
 import { isMissingColumnError, isMissingTableError } from "../../utils/db-errors.js";
@@ -235,6 +235,11 @@ const SEO_DEFAULTS: ContentSeo = {
 	noIndex: false,
 };
 
+function collectionSeoKey(db: Kysely<Database>, collection: string): string {
+	// A transaction and its parent share the adapter, but have different Kysely handles.
+	return scopedRequestCacheKey(db.getExecutor().adapter, `collectionHasSeo:${collection}`);
+}
+
 /**
  * Check if a collection has SEO enabled.
  *
@@ -242,7 +247,7 @@ const SEO_DEFAULTS: ContentSeo = {
  * for every item they create.
  */
 async function collectionHasSeo(db: Kysely<Database>, collection: string): Promise<boolean> {
-	return requestCached(`collectionHasSeo:${collection}`, async () => {
+	return requestCached(collectionSeoKey(db, collection), async () => {
 		const row = await db
 			.selectFrom("_emdash_collections")
 			.select("has_seo")
@@ -263,21 +268,24 @@ async function getCollectionPublishConfig(
 	supportsScheduling: boolean;
 	routable: boolean;
 	urlPattern: string | null;
-	hasSeo: boolean;
 }> {
-	return requestCached(`collectionPublishConfig:${collection}`, async () => {
+	const key = scopedRequestCacheKey(
+		db.getExecutor().adapter,
+		`collectionPublishConfig:${collection}`,
+	);
+	return requestCached(key, async () => {
 		const row = await db
 			.selectFrom("_emdash_collections")
 			.select(["supports", "routable", "url_pattern", "has_seo"])
 			.where("slug", "=", collection)
 			.executeTakeFirst();
 		const supports: unknown = row?.supports ? JSON.parse(row.supports) : [];
+		setRequestCacheEntry(collectionSeoKey(db, collection), row?.has_seo === 1);
 		return {
 			supportsRevisions: Array.isArray(supports) && supports.includes("revisions"),
 			supportsScheduling: !Array.isArray(supports) || !supports.includes("no-scheduling"),
 			routable: row?.routable !== 0,
 			urlPattern: row?.url_pattern ?? null,
-			hasSeo: row?.has_seo === 1,
 		};
 	});
 }
@@ -2463,14 +2471,12 @@ export async function handleContentSchedule(
 ): Promise<ApiResult<ContentResponse>> {
 	try {
 		const expectedRevision = decodeRevisionPrecondition(_rev);
-		let hasSeo: boolean | undefined;
 		const item = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
 			const existing = await repo.findByIdOrSlug(collection, id);
 			const resolvedId = existing?.id ?? id;
 			if (existing) {
 				const publishConfig = await getCollectionPublishConfig(trx, collection);
-				hasSeo = publishConfig.hasSeo;
 				if (!publishConfig.supportsScheduling) {
 					throw new EmDashValidationError("Scheduling is disabled for this collection");
 				}
@@ -2479,7 +2485,8 @@ export async function handleContentSchedule(
 			return repo.schedule(collection, resolvedId, scheduledAt, currentTime, expectedRevision);
 		});
 
-		await hydrateSeo(db, collection, item, hasSeo ?? (await collectionHasSeo(db, collection)));
+		const hasSeo = await collectionHasSeo(db, collection);
+		await hydrateSeo(db, collection, item, hasSeo);
 
 		return {
 			success: true,
@@ -2649,12 +2656,10 @@ export async function handleContentPublish(
 	try {
 		const expectedRevision = decodeRevisionPrecondition(options._rev);
 		let redirectChanged = false;
-		let hasSeo = false;
 		const item = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
 			const resolvedId = (await resolveId(repo, collection, id)) ?? id;
 			const publishConfig = await getCollectionPublishConfig(trx, collection);
-			hasSeo = publishConfig.hasSeo;
 
 			// Capture the pre-publish state. For revision-supporting collections a
 			// slug edit is staged as `_slug` in the draft revision and only lands
@@ -2805,6 +2810,7 @@ export async function handleContentPublish(
 		});
 		if (redirectChanged) after(() => publishRedirectChanges(db));
 
+		const hasSeo = await collectionHasSeo(db, collection);
 		await hydrateSeo(db, collection, item, hasSeo);
 
 		return {
@@ -2897,20 +2903,14 @@ export async function handleContentUnpublish(
 ): Promise<ApiResult<ContentResponse>> {
 	try {
 		const expectedRevision = decodeRevisionPrecondition(options._rev);
-		let hasSeo = false;
 		const item = await withTransaction(db, async (trx) => {
 			const repo = new ContentRepository(trx);
 			const resolvedId = (await resolveId(repo, collection, id)) ?? id;
-			const publishConfig = await getCollectionPublishConfig(trx, collection);
-			hasSeo = publishConfig.hasSeo;
-			return repo.unpublish(
-				collection,
-				resolvedId,
-				expectedRevision,
-				publishConfig.supportsRevisions,
-			);
+			const { supportsRevisions } = await getCollectionPublishConfig(trx, collection);
+			return repo.unpublish(collection, resolvedId, expectedRevision, supportsRevisions);
 		});
 
+		const hasSeo = await collectionHasSeo(db, collection);
 		await hydrateSeo(db, collection, item, hasSeo);
 
 		return {

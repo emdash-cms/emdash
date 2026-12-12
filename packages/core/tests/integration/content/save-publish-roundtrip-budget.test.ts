@@ -14,6 +14,12 @@ import {
 	handleContentSchedule,
 	handleContentUnpublish,
 } from "../../../src/api/handlers/content.js";
+import {
+	ContentDatetimeNormalizer,
+	seedDatetimeContext,
+	type DatetimeContextCache,
+} from "../../../src/database/content-datetime.js";
+import { OptionsRepository } from "../../../src/database/repositories/options.js";
 import { RevisionRepository } from "../../../src/database/repositories/revision.js";
 import type { Database } from "../../../src/database/types.js";
 import type { EmDashRuntime } from "../../../src/emdash-runtime.js";
@@ -22,6 +28,7 @@ import { SchemaRegistry } from "../../../src/schema/registry.js";
 import { createTestRuntime } from "../../utils/mcp-runtime.js";
 import {
 	describeEachDialect,
+	setupForDialect,
 	setupForDialectWithCollections,
 	teardownForDialect,
 	type DialectTestContext,
@@ -101,6 +108,47 @@ describeEachDialect("save and publish round-trip query reductions", (dialect) =>
 		return { id: created.data.item.id, rev: draft.data._rev! };
 	}
 
+	it("keeps timezones separate when a request writes to two databases", async () => {
+		const other = await setupForDialect(dialect);
+		try {
+			await new OptionsRepository(ctx.db).set("site:timezone", "UTC");
+			await new OptionsRepository(other.db).set("site:timezone", "America/Argentina/Buenos_Aires");
+			const wallTime = "2026-12-12T09:00:00";
+			await runWithContext({ editMode: false }, async () => {
+				const utc = new ContentDatetimeNormalizer(ctx.db);
+				expect(await utc.normalizeValue("post", wallTime)).toBe("2026-12-12T09:00:00.000Z");
+
+				const fields: DatetimeContextCache = new Map();
+				seedDatetimeContext(fields, "event", []);
+				const seeded = new ContentDatetimeNormalizer(other.db, fields);
+				expect(await seeded.normalizeValue("event", wallTime)).toBe("2026-12-12T12:00:00.000Z");
+				const unseeded = new ContentDatetimeNormalizer(other.db);
+				expect(await unseeded.normalizeValue("post", wallTime)).toBe("2026-12-12T12:00:00.000Z");
+			});
+		} finally {
+			await teardownForDialect(other);
+		}
+	});
+
+	it("avoids a timezone lookup for a rejected draft that has no revision to normalize", async () => {
+		const created = await runtime.handleContentCreate("post", {
+			slug: "invalid-save",
+			data: { title: "Published" },
+			status: "published",
+		});
+		if (!created.success) throw new Error(created.error.message);
+		recorder.reset();
+		const saved = await runtime.handleContentUpdate("post", created.data.item.id, {
+			_rev: created.data._rev,
+			data: { event_at: "not a date" },
+			skipRevision: true,
+		});
+		expect(saved.success).toBe(false);
+		expect(
+			recorder.queries.filter((sql) => isSelect(sql) && sql.includes('"options"')),
+		).toHaveLength(0);
+	});
+
 	it("RevisionRepository.create() returns createdAt via RETURNING without re-reading revisions", async () => {
 		const { id } = await createPublishedPostWithDraftAndSeo();
 		const revisionRepo = new RevisionRepository(tracedDb);
@@ -129,7 +177,7 @@ describeEachDialect("save and publish round-trip query reductions", (dialect) =>
 	it("draft-only saves skip post-write ec_* and has_seo re-reads and reuse fields for datetime normalization", async () => {
 		const { id, rev } = await createPublishedPostWithDraftAndSeo();
 
-		const saved = await runWithContext(new Request("http://localhost/_emdash/api/test"), () => {
+		const saved = await runWithContext({ editMode: false }, () => {
 			recorder.reset();
 			return runtime.handleContentUpdate("post", id, {
 				data: { title: "Updated Draft", event_at: "2026-11-04T10:00:00+02:00" },
@@ -162,7 +210,7 @@ describeEachDialect("save and publish round-trip query reductions", (dialect) =>
 			),
 		).toBe(false);
 
-		const noop = await runWithContext(new Request("http://localhost/_emdash/api/test"), () => {
+		const noop = await runWithContext({ editMode: false }, () => {
 			recorder.reset();
 			return runtime.handleContentUpdate("post", id, {
 				data: { title: "Updated Draft", event_at: "2026-11-04T08:00:00.000Z" },
@@ -188,7 +236,7 @@ describeEachDialect("save and publish round-trip query reductions", (dialect) =>
 		});
 		if (!renamed.success) throw new Error(renamed.error.message);
 
-		const published = await runWithContext(new Request("http://localhost/_emdash/api/test"), () => {
+		const published = await runWithContext({ editMode: false }, () => {
 			recorder.reset();
 			return handleContentPublish(tracedDb, "post", id, { _rev: renamed.data._rev });
 		});
@@ -224,7 +272,7 @@ describeEachDialect("save and publish round-trip query reductions", (dialect) =>
 	it("handleContentSchedule and handleContentUnpublish use RETURNING * and reuse has_seo from publish config", async () => {
 		const { id, rev } = await createPublishedPostWithDraftAndSeo();
 
-		const scheduled = await runWithContext(new Request("http://localhost/_emdash/api/test"), () => {
+		const scheduled = await runWithContext({ editMode: false }, () => {
 			recorder.reset();
 			return handleContentSchedule(
 				tracedDb,
@@ -249,13 +297,10 @@ describeEachDialect("save and publish round-trip query reductions", (dialect) =>
 				.some((sql) => isSelect(sql) && sql.includes("ec_post")),
 		).toBe(false);
 
-		const unpublished = await runWithContext(
-			new Request("http://localhost/_emdash/api/test"),
-			() => {
-				recorder.reset();
-				return handleContentUnpublish(tracedDb, "post", id, { _rev: scheduled.data._rev });
-			},
-		);
+		const unpublished = await runWithContext({ editMode: false }, () => {
+			recorder.reset();
+			return handleContentUnpublish(tracedDb, "post", id, { _rev: scheduled.data._rev });
+		});
 		expect(unpublished.success).toBe(true);
 		if (!unpublished.success) return;
 		expect(unpublished.data.item.status).toBe("draft");

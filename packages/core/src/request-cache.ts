@@ -30,6 +30,19 @@ const store: CacheStore =
 		return wm;
 	})();
 
+/** Scope a request-cache entry to a particular object without retaining it across requests. */
+export function scopedRequestCacheKey(scope: object, key: string): string {
+	const ctx = getRequestContext();
+	if (!ctx) return key;
+	const scopes = (ctx.cacheScopes ??= new Map<object, number>());
+	let id = scopes.get(scope);
+	if (id === undefined) {
+		id = scopes.size;
+		scopes.set(scope, id);
+	}
+	return `scoped:${id}:${key}`;
+}
+
 /**
  * Return a cached result for `key` if one exists in the current
  * request scope, otherwise call `fn`, cache its promise, and return it.

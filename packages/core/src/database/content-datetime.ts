@@ -6,7 +6,7 @@ import {
 	normalizeDatetime,
 	type DatetimeFieldDescriptor,
 } from "../datetime-normalization.js";
-import { requestCached } from "../request-cache.js";
+import { requestCached, scopedRequestCacheKey } from "../request-cache.js";
 import {
 	isStoragelessField,
 	isStoragelessFieldRow,
@@ -126,7 +126,7 @@ function parseConfiguredTimezone(timezoneRow: { value: string } | undefined): st
 }
 
 function loadSiteTimezone(db: Kysely<Database>): Promise<string> {
-	return requestCached("siteTimezone", async () => {
+	return requestCached(scopedRequestCacheKey(db, "siteTimezone"), async () => {
 		const row = await db
 			.selectFrom("options")
 			.select("value")
@@ -138,29 +138,28 @@ function loadSiteTimezone(db: Kysely<Database>): Promise<string> {
 
 /**
  * Seed a `DatetimeContextCache` from fields the caller already loaded from
- * `_emdash_fields`, so normalizing values only reads `site:timezone`.
+ * `_emdash_fields`. A rejected save may never need to read the timezone.
  */
 export function seedDatetimeContext(
 	contexts: DatetimeContextCache,
-	db: Kysely<Database>,
 	collection: string,
 	fields: readonly DatetimeFieldSource[],
 ): void {
 	if (contexts.has(collection)) return;
-	contexts.set(
-		collection,
-		loadSiteTimezone(db).then((timezone) => buildDatetimeContext(fields, timezone)),
-	);
+	contexts.set(collection, { fields });
 }
 
 /**
- * Datetime contexts by collection slug, shared so that a bulk write reads each
+ * Datetime contexts by collection slug within one database. A bulk write reads each
  * collection's context once. A cached context doesn't see later writes to the
  * `site:timezone` setting or to field definitions, and `site:timezone` itself is
  * cached for the duration of the request via `requestCached`, so share one only
  * across work that makes neither.
  */
-export type DatetimeContextCache = Map<string, Promise<DatetimeContext>>;
+export type DatetimeContextCache = Map<
+	string,
+	Promise<DatetimeContext> | { fields: readonly DatetimeFieldSource[] }
+>;
 
 export class ContentDatetimeNormalizer {
 	constructor(
@@ -170,27 +169,32 @@ export class ContentDatetimeNormalizer {
 
 	private context(collection: string): Promise<DatetimeContext> {
 		if (this.contexts) {
-			let context = this.contexts.get(collection);
-			if (!context) {
-				context = this.loadContext(collection);
-				this.contexts.set(collection, context);
-			}
+			const entry = this.contexts.get(collection);
+			if (entry && !("fields" in entry)) return entry;
+			const context = this.loadContext(collection, entry?.fields);
+			this.contexts.set(collection, context);
 			return context;
 		}
 		// Fall back to the per-request cache so repeated writes in the same
 		// invocation (e.g. bulk imports) do not re-query field/timezone metadata
 		// for every item.
-		return requestCached(`datetimeContext:${collection}`, () => this.loadContext(collection));
+		return requestCached(scopedRequestCacheKey(this.db, `datetimeContext:${collection}`), () =>
+			this.loadContext(collection),
+		);
 	}
 
-	private async loadContext(collection: string): Promise<DatetimeContext> {
+	private async loadContext(
+		collection: string,
+		fields?: readonly DatetimeFieldSource[],
+	): Promise<DatetimeContext> {
 		const [rows, timezone] = await Promise.all([
-			this.db
-				.selectFrom("_emdash_fields as field")
-				.innerJoin("_emdash_collections as collection", "collection.id", "field.collection_id")
-				.select(["field.slug", "field.type", "field.validation"])
-				.where("collection.slug", "=", collection)
-				.execute(),
+			fields ??
+				this.db
+					.selectFrom("_emdash_fields as field")
+					.innerJoin("_emdash_collections as collection", "collection.id", "field.collection_id")
+					.select(["field.slug", "field.type", "field.validation"])
+					.where("collection.slug", "=", collection)
+					.execute(),
 			loadSiteTimezone(this.db),
 		]);
 		return buildDatetimeContext(rows, timezone);
