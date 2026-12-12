@@ -2694,6 +2694,31 @@ export function ContentEditor({
 		}
 	};
 
+	// Returns the absolute URL, or rejects. There is deliberately no published-URL fallback here:
+	// without a token the URL is not a draft preview, and PreviewButton resolves its clipboard
+	// write inside the click gesture, so saving and minting must happen in that promise.
+	const handleCopyPreviewLink = async (expiresIn: "24h" | "7d"): Promise<string> => {
+		if (!item?.id) throw new Error("NO_PREVIEW_URL");
+		const entry = item;
+		flushPendingAutosave();
+		const saving = room ? room.whenCovered({ save: false }) : saveInFlightRef.current;
+		if (saving) {
+			setIsLoadingPreview(true);
+			try {
+				await saving;
+			} catch {
+				setIsLoadingPreview(false);
+				onPreviewNotSaved?.();
+				throw new Error("PREVIEW_NOT_SAVED");
+			} finally {
+				setIsLoadingPreview(false);
+			}
+		}
+		const result = await getPreviewUrl(collection, entry.id, { expiresIn }).catch(() => null);
+		if (!result?.url) throw new Error("NO_PREVIEW_URL");
+		return new URL(result.url, window.location.origin).toString();
+	};
+
 	const [refusedRoomChange, setRefusedRoomChange] = React.useState<{
 		room: string;
 		field: string;
@@ -3047,6 +3072,7 @@ export function ContentEditor({
 						supportsPreview={supportsPreview}
 						isLoadingPreview={isLoadingPreview}
 						onPreview={handlePreview}
+						onCopyPreviewLink={handleCopyPreviewLink}
 						onPublish={onPublish ? handlePublish : undefined}
 						onUnpublish={onUnpublish ? handleUnpublish : undefined}
 						revisions={

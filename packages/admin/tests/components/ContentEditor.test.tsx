@@ -18,6 +18,7 @@ import {
 	fetchReferenceChildren,
 	fetchRevisionEditors,
 	fetchRevisions,
+	getPreviewUrl,
 	restoreRevision,
 } from "../../src/lib/api";
 import type {
@@ -2958,6 +2959,67 @@ describe("ContentEditor", () => {
 			const screen = await renderEditor({ isNew: false, item, supportsPreview: true });
 			const previewBtn = screen.getByRole("button", { name: "Preview" });
 			await expect.element(previewBtn).toBeInTheDocument();
+		});
+
+		it("Copy 7-day link writes the minted absolute URL to the clipboard", async () => {
+			vi.mocked(getPreviewUrl).mockClear();
+			let clipboard = "";
+			const clipboardWrite = vi.fn((items: ClipboardItem[]) =>
+				Promise.all(
+					items.map((item) => item.getType("text/plain")).map((b) => b.then((blob) => blob.text())),
+				).then(([url]) => {
+					clipboard = url;
+				}),
+			);
+			const originalClipboard = navigator.clipboard;
+			Object.defineProperty(navigator, "clipboard", {
+				value: { write: clipboardWrite },
+				configurable: true,
+			});
+			try {
+				const item = makeItem({ status: "draft" });
+				const screen = await renderEditor({ isNew: false, item, supportsPreview: true });
+				await screen.getByRole("button", { name: "Copy a longer draft link" }).click();
+				await page.getByText("Copy 7-day link").click();
+
+				await expect
+					.element(page.getByText("Copied a 7-day draft link"))
+					.toBeInTheDocument();
+				await vi.waitFor(() => expect(clipboard).toBe("https://example.com/preview"));
+				expect(vi.mocked(getPreviewUrl)).toHaveBeenCalledWith("posts", "item-1", {
+					expiresIn: "7d",
+				});
+			} finally {
+				Object.defineProperty(navigator, "clipboard", {
+					value: originalClipboard,
+					configurable: true,
+				});
+			}
+		});
+
+		it("a clipboard rejection shows failure feedback and never a copied label", async () => {
+			const clipboardWrite = vi.fn().mockRejectedValue(new Error("denied"));
+			const originalClipboard = navigator.clipboard;
+			Object.defineProperty(navigator, "clipboard", {
+				value: { write: clipboardWrite },
+				configurable: true,
+			});
+			try {
+				const item = makeItem({ status: "draft" });
+				const screen = await renderEditor({ isNew: false, item, supportsPreview: true });
+				await screen.getByRole("button", { name: "Copy a longer draft link" }).click();
+				await page.getByText("Copy 7-day link").click();
+
+				await expect
+					.element(page.getByText("Couldn't copy a draft link"))
+					.toBeInTheDocument();
+				expect(screen.container.textContent).not.toContain("Copied a 7-day draft link");
+			} finally {
+				Object.defineProperty(navigator, "clipboard", {
+					value: originalClipboard,
+					configurable: true,
+				});
+			}
 		});
 
 		it("Preview opens the entry's own tab, so a second click reuses it", async () => {
