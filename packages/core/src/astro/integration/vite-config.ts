@@ -91,6 +91,7 @@ import {
 const VIRTUAL_ADMIN_LOADER_ID = "virtual:emdash/admin-loader";
 const RESOLVED_ADMIN_LOADER_ID = "\0" + VIRTUAL_ADMIN_LOADER_ID;
 const RESOLVED_ADMIN_ENTRY_ID = "\0virtual:emdash/admin-entry";
+const ADMIN_REACT_QUERY_ID = "emdash > @emdash-cms/admin > @tanstack/react-query";
 
 const LOCALE_MESSAGES_RE = /[/\\]([a-z]{2}(?:-[A-Z]{2})?)[/\\]messages\.mjs$/;
 
@@ -567,6 +568,36 @@ function canResolveProjectDependency(projectRoot: string, specifier: string): bo
 	}
 }
 
+function createPluginAdminQueryResolver(adminEntries: string[], adminDistPath: string): Plugin {
+	const entries = new Set(adminEntries);
+	const modules = new Set<string>();
+
+	return {
+		name: "emdash-plugin-admin-query",
+		enforce: "pre",
+		async resolveId(id, importer, options) {
+			if (!entries.has(id) && (!importer || !modules.has(importer.split("?")[0]))) return;
+			// Only the graph reached through registered admin entries shares the host
+			// client. Site islands may use a different React Query major and provider.
+			if (id === "@tanstack/react-query") {
+				// A bare optimized Query entry may belong to the site's other major.
+				// Select the admin's nested entry explicitly before the build fallback.
+				const optimized = await this.resolve(ADMIN_REACT_QUERY_ID, importer, {
+					...options,
+					skipSelf: true,
+				});
+				return (
+					optimized ??
+					this.resolve(id, resolve(adminDistPath, "index.js"), { ...options, skipSelf: true })
+				);
+			}
+			const resolved = await this.resolve(id, importer, { ...options, skipSelf: true });
+			if (resolved && !resolved.external) modules.add(resolved.id.split("?")[0]);
+			return resolved;
+		},
+	};
+}
+
 /**
  * Creates the Vite config update for EmDash.
  */
@@ -590,6 +621,9 @@ export function createViteConfig(
 	const useSyncExternalStoreWithSelectorShimPath = resolveIntegrationShim(
 		"use-sync-external-store-with-selector.js",
 	);
+	const adminEntries = [...options.pluginDescriptors, ...(options.resolvedConfig.sandboxed ?? [])]
+		.map((descriptor) => descriptor.adminEntry)
+		.filter((entry): entry is string => Boolean(entry));
 	const configuredWatchIgnored = options.astroConfig.vite?.server?.watch?.ignored;
 	const watchIgnored = Array.isArray(configuredWatchIgnored)
 		? configuredWatchIgnored
@@ -659,6 +693,7 @@ export function createViteConfig(
 		},
 		// eslint-disable-next-line typescript/no-unsafe-type-assertion -- Monorepo has both vite 6 (docs) and vite 7 (core). tsgo resolves correctly.
 		plugins: [
+			createPluginAdminQueryResolver(adminEntries, adminDistPath),
 			createVirtualModulesPlugin(options, isDev),
 			...(isDev && !cloudflare
 				? [{ name: "emdash-runtime-shutdown", apply: "serve", closeBundle: shutdownRuntime }]
@@ -787,6 +822,7 @@ export function createViteConfig(
 							// Admin shell SSR deps, reached only when the admin route is
 							// first rendered.
 							"emdash > @emdash-cms/admin > @lingui/react",
+							ADMIN_REACT_QUERY_ID,
 							"emdash > @emdash-cms/admin > @cloudflare/kumo/primitives",
 							// System email copy resolution (invite, magic link) — reached
 							// only when one of those routes sends an email.
@@ -836,6 +872,7 @@ export function createViteConfig(
 			include: useSource
 				? [
 						"@astrojs/react/client.js",
+						ADMIN_REACT_QUERY_ID,
 						"emdash > lowlight",
 						"emdash > highlight.js",
 						"emdash > highlight.js/lib/core",
@@ -856,6 +893,11 @@ export function createViteConfig(
 					]
 				: [
 						"@emdash-cms/admin",
+						// Plugin admin entries load as source. Optimize their shared providers
+						// separately so the admin bundle cannot inline private contexts.
+						"@lingui/core",
+						"@lingui/react",
+						ADMIN_REACT_QUERY_ID,
 						"@astrojs/react/client.js",
 						// The admin route hydrates this wrapper, which also pulls in
 						// emdash/plugin-utils from plugin admin pages. The dep scan never
