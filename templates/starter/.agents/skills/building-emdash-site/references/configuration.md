@@ -85,44 +85,55 @@ export default defineConfig({
 });
 ```
 
-Requires a `wrangler.jsonc` with D1 and R2 bindings:
-
-```jsonc
-{
-	"name": "my-site",
-	"main": "./src/worker.ts",
-	"compatibility_date": "2026-02-24",
-	"compatibility_flags": ["nodejs_compat"],
-	"d1_databases": [
-		{
-			"binding": "DB",
-			"database_name": "my-site",
-		},
-	],
-	"r2_buckets": [
-		{
-			"binding": "MEDIA",
-			"bucket_name": "my-site-media",
-		},
-	],
-	"triggers": {
-		"crons": ["* * * * *"],
-	},
-}
-```
-
-Use the EmDash Worker entry point so scheduled publishing and maintenance run through the same deployment:
+Requires a `cloudflare.config.ts` with D1 and R2 bindings (or `wrangler.jsonc` on `@astrojs/cloudflare` 14):
 
 ```typescript
-import handler, { createScheduledHandler, PluginBridge } from "@emdash-cms/cloudflare/worker";
+import { bindings, defineConfig, exports, triggers } from "cf/config";
 
-export { PluginBridge };
-
-export default {
-	...handler,
-	scheduled: createScheduledHandler(),
-} satisfies ExportedHandler;
+export default defineConfig({
+	worker: {
+		name: "my-site",
+		compatibilityDate: "2026-02-24",
+		compatibilityFlags: ["nodejs_compat"],
+		entrypoint: "./src/worker.ts",
+		triggers: [
+			triggers.scheduled({
+				schedule: "* * * * *",
+			}),
+		],
+		env: {
+			DB: bindings.d1({
+				name: "my-site",
+			}),
+			MEDIA: bindings.r2({
+				name: "my-site-media",
+			}),
+			EMDASH_ROOMS: bindings.durableObject({
+				worker: "my-site",
+				exportName: "EmDashRoom",
+			}),
+		},
+		exports: {
+			EmDashRoom: exports.durableObject({
+				storage: "sqlite",
+			}),
+		},
+	},
+});
 ```
+
+Use the EmDash Worker entry point so scheduled publishing, maintenance, and Workers Cache purges run through the site's default entrypoint:
+
+```typescript
+export {
+	EmDashWorker as default,
+	EmDashRoom,
+	EmDashRoomSite,
+	PluginBridge,
+} from "@emdash-cms/cloudflare/worker";
+```
+
+`EmDashWorker` is required as the default export for scheduled Workers Cache purges, including when the Worker uses placement. The legacy object default export and direct `createScheduledHandler()` usage remain supported for other scheduled work.
 
 ### Plugins
 
@@ -160,7 +171,7 @@ Auto-generated at the project root when the dev server starts. Provides TypeScri
 ```typescript
 /// <reference types="emdash/locals" />
 
-import type { PortableTextBlock } from "emdash";
+import type { BylineSummary, ContentBylineCredit, TaxonomyTerm, PortableTextBlock } from "emdash";
 
 export interface Post {
 	id: string;
@@ -179,6 +190,9 @@ export interface Post {
 	createdAt: Date;
 	updatedAt: Date;
 	publishedAt: Date | null;
+	byline?: BylineSummary | null;
+	bylines?: ContentBylineCredit[];
+	terms?: Record<string, TaxonomyTerm[]>;
 }
 
 declare module "emdash" {
@@ -193,11 +207,11 @@ The dev server regenerates this file automatically when schema changes. You can 
 ## Type Generation
 
 ```bash
-# From local dev server (writes emdash-env.d.ts at project root)
+# From local dev server (writes .emdash/types.ts; the dev server itself writes emdash-env.d.ts)
 npx emdash types
 
 # From remote instance
-npx emdash types --url https://my-site.pages.dev
+npx emdash types --url https://example.com
 
 # Custom output path
 npx emdash types --output src/types/cms.ts
@@ -213,9 +227,9 @@ Key dependencies for a Node.js site:
 {
 	"dependencies": {
 		"astro": "^7.0.0",
-		"emdash": "workspace:*",
-		"@astrojs/node": "^11.0.0",
-		"@astrojs/react": "^4.0.0",
+		"emdash": "^1.0.0",
+		"@astrojs/node": "^11.1.5",
+		"@astrojs/react": "^6.0.5",
 		"react": "^19.0.0",
 		"react-dom": "^19.0.0"
 	}
@@ -231,4 +245,4 @@ pnpm dev                    # Start the Astro dev server
 npx emdash types            # Refresh types from the running site
 ```
 
-The runtime runs pending migrations on the first request and applies the bundled seed when the database is empty and setup has not been completed. The Astro integration generates `emdash-env.d.ts` when the server starts. The admin UI is at `http://localhost:4321/_emdash/admin`. On first run, you'll go through setup to create an admin account.
+The runtime runs pending migrations on the first request and, before setup is completed, applies the seed's schema and structure once. Sample content needs an explicit step; see [Applying Seeds](schema-and-seed.md#applying-seeds). The Astro integration generates `emdash-env.d.ts` when the server starts. The admin UI is at `http://localhost:4321/_emdash/admin`. On first run, you'll go through setup to create an admin account.

@@ -42,6 +42,6 @@ pnpm exec cf d1 create --name "$DB_NAME"
 
 echo ""
 echo "Database recreated. Next steps:"
-echo "  1. pnpm deploy        (redeploy with the new D1 database)"
+echo "  1. pnpm run deploy    (redeploy with the new D1 database)"
 echo "  2. Visit /_emdash/admin to run setup wizard (applies seed content)"
 echo "  3. Access will auto-provision your admin user on first login"

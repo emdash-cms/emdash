@@ -23,7 +23,6 @@ export default defineConfig({
 			MEDIA: bindings.r2({
 				name: "my-emdash-media",
 			}),
-			EMDASH_ENCRYPTION_KEY: bindings.secret(),
 			EMDASH_ROOMS: bindings.durableObject({
 				worker: "my-emdash-site",
 				exportName: "EmDashRoom",

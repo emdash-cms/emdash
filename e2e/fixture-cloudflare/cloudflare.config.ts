@@ -14,7 +14,6 @@ export default defineConfig({
 			MEDIA: bindings.r2({
 				name: "emdash-e2e-media",
 			}),
-			EMDASH_ENCRYPTION_KEY: bindings.secret(),
 			// Co-editing rooms, one Durable Object per entry being edited
 			EMDASH_ROOMS: bindings.durableObject({
 				worker: "emdash-e2e-fixture-cloudflare",

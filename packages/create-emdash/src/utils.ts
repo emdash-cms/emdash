@@ -196,8 +196,8 @@ export function setWorkerLoaderDetailed(
 }
 
 /**
- * Enable or disable Worker Loader in a project's `cloudflare.config.ts` and/or
- * `wrangler.jsonc`.
+ * Enable or disable Worker Loader in a project's active Cloudflare config
+ * (`cloudflare.config.ts` when present, otherwise `wrangler.jsonc`).
  *
  * Older templates used a multi-line active block in `wrangler.jsonc`; current
  * templates use a canonical commented line so they deploy on the Workers free
