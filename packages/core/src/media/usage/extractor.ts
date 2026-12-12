@@ -1,5 +1,3 @@
-import { Parser } from "htmlparser2";
-
 import { isPortableTextVideoBlock } from "../../content/converters/video.js";
 import { normalizeMime } from "../mime.js";
 import { INTERNAL_MEDIA_PREFIX } from "../normalize.js";
@@ -36,11 +34,11 @@ interface AddOccurrenceInput {
 	fallbackKind: MediaKind | null;
 }
 
-export function extractMediaUsageOccurrences({
+export async function extractMediaUsageOccurrences({
 	fields,
 	data,
 	siteOrigin,
-}: ExtractMediaUsageOccurrencesInput): ExtractedMediaUsageOccurrence[] {
+}: ExtractMediaUsageOccurrencesInput): Promise<ExtractedMediaUsageOccurrence[]> {
 	const occurrences: ExtractedMediaUsageOccurrence[] = [];
 	const context: ExtractionContext = { seen: new Set<string>(), siteOrigin };
 
@@ -80,12 +78,12 @@ export function extractMediaUsageOccurrences({
 		}
 
 		if (field.type === "portableText") {
-			extractPortableTextOccurrences(occurrences, context, field.slug, value);
+			await extractPortableTextOccurrences(occurrences, context, field.slug, value);
 			continue;
 		}
 
 		if (field.type === "blocks") {
-			extractBlockOccurrences(occurrences, context, field, value);
+			await extractBlockOccurrences(occurrences, context, field, value);
 		}
 	}
 
@@ -154,13 +152,13 @@ function addImageOccurrences(
 	}
 }
 
-function extractPortableTextOccurrences(
+async function extractPortableTextOccurrences(
 	occurrences: ExtractedMediaUsageOccurrence[],
 	context: ExtractionContext,
 	fieldSlug: string,
 	value: unknown,
 	pathPrefix = fieldSlug,
-): void {
+): Promise<void> {
 	if (!Array.isArray(value)) return;
 
 	for (const [blockIndex, block] of value.entries()) {
@@ -179,7 +177,8 @@ function extractPortableTextOccurrences(
 			}
 		}
 
-		if (block._type === "htmlBlock" && typeof block.html === "string") {
+		if (block._type === "htmlBlock" && typeof block.html === "string" && block.html.length > 0) {
+			const { Parser } = await import("htmlparser2");
 			const keys = new Set<string>();
 			new Parser({
 				onopentag(_name, attribs) {
@@ -254,12 +253,12 @@ export class MediaUsageBlockResolutionError extends Error {
 	}
 }
 
-function extractBlockOccurrences(
+async function extractBlockOccurrences(
 	occurrences: ExtractedMediaUsageOccurrence[],
 	context: ExtractionContext,
 	field: ExtractMediaUsageOccurrencesInput["fields"][number],
 	value: unknown,
-): void {
+): Promise<void> {
 	if (!Array.isArray(value)) return;
 	const types = new Map((field.blockTypes ?? []).map((type) => [type.slug, type]));
 	for (const [index, block] of value.entries()) {
@@ -298,7 +297,13 @@ function extractBlockOccurrences(
 					fallbackKind: null,
 				});
 			} else if (nestedField.type === "portableText") {
-				extractPortableTextOccurrences(occurrences, context, field.slug, nestedValue, nestedPath);
+				await extractPortableTextOccurrences(
+					occurrences,
+					context,
+					field.slug,
+					nestedValue,
+					nestedPath,
+				);
 			} else if (nestedField.type === "repeater") {
 				extractRepeaterOccurrences(
 					occurrences,
