@@ -10,6 +10,7 @@ import type {
 import { afterEach, beforeEach, expect, it } from "vitest";
 
 import {
+	handleContentGet,
 	handleContentPublish,
 	handleContentSchedule,
 	handleContentUnpublish,
@@ -107,6 +108,48 @@ describeEachDialect("save and publish round-trip query reductions", (dialect) =>
 		if (!draft.success) throw new Error(draft.error.message);
 		return { id: created.data.item.id, rev: draft.data._rev! };
 	}
+
+	it("does not reuse SEO settings from a rolled-back scheduling attempt", async () => {
+		const { id, rev } = await createPublishedPostWithDraftAndSeo();
+		await runWithContext({ editMode: false }, async () => {
+			await expect(
+				ctx.db.transaction().execute(async (trx) => {
+					await trx
+						.updateTable("_emdash_collections")
+						.set({ has_seo: 0, supports: JSON.stringify(["revisions", "no-scheduling"]) })
+						.where("slug", "=", "post")
+						.execute();
+					const result = await handleContentSchedule(
+						trx,
+						"post",
+						id,
+						"2099-06-01T12:00:00.000Z",
+						new Date(),
+						rev,
+					);
+					if (result.success) throw new Error("Scheduling unexpectedly succeeded");
+					throw new Error(result.error.message);
+				}),
+			).rejects.toThrow("Scheduling is disabled");
+
+			const read = await handleContentGet(ctx.db, "post", id);
+			if (!read.success) throw new Error(read.error.message);
+			expect(read.data.item.seo?.title).toBe("SEO Title");
+		});
+	});
+
+	it("hydrates SEO without a second settings query outside a request", async () => {
+		const { id, rev } = await createPublishedPostWithDraftAndSeo();
+		recorder.reset();
+		const result = await handleContentPublish(tracedDb, "post", id, { _rev: rev });
+		if (!result.success) throw new Error(result.error.message);
+		expect(result.data.item.seo?.title).toBe("SEO Title");
+		expect(
+			recorder.queries.filter(
+				(sql) => isSelectFromCollections(sql) && /select\s+"?has_seo/i.test(sql),
+			),
+		).toHaveLength(0);
+	});
 
 	it("keeps timezones separate when a request writes to two databases", async () => {
 		const other = await setupForDialect(dialect);

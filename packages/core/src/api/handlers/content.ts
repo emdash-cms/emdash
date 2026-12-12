@@ -54,7 +54,7 @@ import {
 } from "../../plugins/content-policy.js";
 import { publishRedirectChanges } from "../../redirects/artifacts.js";
 import { invalidateRedirectCache } from "../../redirects/cache.js";
-import { requestCached, scopedRequestCacheKey, setRequestCacheEntry } from "../../request-cache.js";
+import { requestCached, scopedRequestCacheKey } from "../../request-cache.js";
 import { isStoragelessFieldRow } from "../../schema/types.js";
 import { FTSManager } from "../../search/fts-manager.js";
 import { isMissingColumnError, isMissingTableError } from "../../utils/db-errors.js";
@@ -235,11 +235,6 @@ const SEO_DEFAULTS: ContentSeo = {
 	noIndex: false,
 };
 
-function collectionSeoKey(db: Kysely<Database>, collection: string): string {
-	// A transaction and its parent share the adapter, but have different Kysely handles.
-	return scopedRequestCacheKey(db.getExecutor().adapter, `collectionHasSeo:${collection}`);
-}
-
 /**
  * Check if a collection has SEO enabled.
  *
@@ -247,7 +242,7 @@ function collectionSeoKey(db: Kysely<Database>, collection: string): string {
  * for every item they create.
  */
 async function collectionHasSeo(db: Kysely<Database>, collection: string): Promise<boolean> {
-	return requestCached(collectionSeoKey(db, collection), async () => {
+	return requestCached(scopedRequestCacheKey(db, `collectionHasSeo:${collection}`), async () => {
 		const row = await db
 			.selectFrom("_emdash_collections")
 			.select("has_seo")
@@ -260,7 +255,7 @@ async function collectionHasSeo(db: Kysely<Database>, collection: string): Promi
 /**
  * Collection publication metadata, cached per request for bulk imports.
  */
-async function getCollectionPublishConfig(
+async function loadCollectionPublishConfig(
 	db: Kysely<Database>,
 	collection: string,
 ): Promise<{
@@ -268,11 +263,9 @@ async function getCollectionPublishConfig(
 	supportsScheduling: boolean;
 	routable: boolean;
 	urlPattern: string | null;
+	hasSeo: boolean;
 }> {
-	const key = scopedRequestCacheKey(
-		db.getExecutor().adapter,
-		`collectionPublishConfig:${collection}`,
-	);
+	const key = scopedRequestCacheKey(db, `collectionPublishConfig:${collection}`);
 	return requestCached(key, async () => {
 		const row = await db
 			.selectFrom("_emdash_collections")
@@ -280,14 +273,29 @@ async function getCollectionPublishConfig(
 			.where("slug", "=", collection)
 			.executeTakeFirst();
 		const supports: unknown = row?.supports ? JSON.parse(row.supports) : [];
-		setRequestCacheEntry(collectionSeoKey(db, collection), row?.has_seo === 1);
 		return {
 			supportsRevisions: Array.isArray(supports) && supports.includes("revisions"),
 			supportsScheduling: !Array.isArray(supports) || !supports.includes("no-scheduling"),
 			routable: row?.routable !== 0,
 			urlPattern: row?.url_pattern ?? null,
+			hasSeo: row?.has_seo === 1,
 		};
 	});
+}
+
+// A transaction's settings must not reach its parent's request cache on rollback.
+function publicationSettings() {
+	let hasSeo: boolean | undefined;
+	return {
+		async getCollectionPublishConfig(db: Kysely<Database>, collection: string) {
+			const config = await loadCollectionPublishConfig(db, collection);
+			hasSeo = config.hasSeo;
+			return config;
+		},
+		async hydratePublicationSeo(db: Kysely<Database>, collection: string, item: ContentItem) {
+			await hydrateSeo(db, collection, item, hasSeo ?? (await collectionHasSeo(db, collection)));
+		},
+	};
 }
 
 async function getCollectionTitleField(
@@ -1545,7 +1553,7 @@ export async function handleContentCreate(
 				}
 			}
 			if (body.status === "published") {
-				const publishConfig = await getCollectionPublishConfig(trx, collection);
+				const publishConfig = await loadCollectionPublishConfig(trx, collection);
 				requireRoutablePublishSlug(publishConfig.routable, slug);
 			}
 
@@ -1843,7 +1851,7 @@ export async function handleContentUpdate(
 						apiError: { code: "NOT_FOUND" as const },
 					});
 				}
-				const publishConfig = await getCollectionPublishConfig(trx, collection);
+				const publishConfig = await loadCollectionPublishConfig(trx, collection);
 				const intendedSlug = body.slug !== undefined ? body.slug : existing.slug;
 				requireRoutablePublishSlug(publishConfig.routable, intendedSlug);
 			}
@@ -1873,7 +1881,7 @@ export async function handleContentUpdate(
 
 			// Collections without revisions save to the columns, and reads show any
 			// draft revision over them, so no draft pointer may outlive a save.
-			const { supportsRevisions } = await getCollectionPublishConfig(trx, collection);
+			const { supportsRevisions } = await loadCollectionPublishConfig(trx, collection);
 			const updated = await trxRepo.update(
 				collection,
 				resolvedId,
@@ -2469,6 +2477,7 @@ export async function handleContentSchedule(
 	currentTime: Date = new Date(),
 	_rev?: string,
 ): Promise<ApiResult<ContentResponse>> {
+	const { getCollectionPublishConfig, hydratePublicationSeo } = publicationSettings();
 	try {
 		const expectedRevision = decodeRevisionPrecondition(_rev);
 		const item = await withTransaction(db, async (trx) => {
@@ -2485,8 +2494,7 @@ export async function handleContentSchedule(
 			return repo.schedule(collection, resolvedId, scheduledAt, currentTime, expectedRevision);
 		});
 
-		const hasSeo = await collectionHasSeo(db, collection);
-		await hydrateSeo(db, collection, item, hasSeo);
+		await hydratePublicationSeo(db, collection, item);
 
 		return {
 			success: true,
@@ -2653,6 +2661,7 @@ export async function handleContentPublish(
 		currentTime?: Date;
 	} = {},
 ): Promise<ApiResult<ContentResponse>> {
+	const { getCollectionPublishConfig, hydratePublicationSeo } = publicationSettings();
 	try {
 		const expectedRevision = decodeRevisionPrecondition(options._rev);
 		let redirectChanged = false;
@@ -2810,8 +2819,7 @@ export async function handleContentPublish(
 		});
 		if (redirectChanged) after(() => publishRedirectChanges(db));
 
-		const hasSeo = await collectionHasSeo(db, collection);
-		await hydrateSeo(db, collection, item, hasSeo);
+		await hydratePublicationSeo(db, collection, item);
 
 		return {
 			success: true,
@@ -2901,6 +2909,7 @@ export async function handleContentUnpublish(
 	id: string,
 	options: { _rev?: string } = {},
 ): Promise<ApiResult<ContentResponse>> {
+	const { getCollectionPublishConfig, hydratePublicationSeo } = publicationSettings();
 	try {
 		const expectedRevision = decodeRevisionPrecondition(options._rev);
 		const item = await withTransaction(db, async (trx) => {
@@ -2910,8 +2919,7 @@ export async function handleContentUnpublish(
 			return repo.unpublish(collection, resolvedId, expectedRevision, supportsRevisions);
 		});
 
-		const hasSeo = await collectionHasSeo(db, collection);
-		await hydrateSeo(db, collection, item, hasSeo);
+		await hydratePublicationSeo(db, collection, item);
 
 		return {
 			success: true,
