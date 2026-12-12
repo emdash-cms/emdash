@@ -155,6 +155,8 @@ export default defineConfig({
 		"src/auth/auth-cookie.ts",
 		// Path encoder shared with server packages that build upstream URLs.
 		"src/utils/api-path.ts",
+		// Project-local cloudflare.config.ts loader shared between core CLI and @emdash-cms/cloudflare.
+		"src/utils/cloudflare-config.ts",
 		// Outbound HTTP for sibling server packages.
 		"src/egress/index.ts",
 		"src/egress/testing.ts",

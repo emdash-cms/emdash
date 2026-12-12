@@ -685,7 +685,7 @@ export function createViteConfig(
 		] as NonNullable<AstroConfig["vite"]>["plugins"],
 		server: {
 			watch: {
-				ignored: [...watchIgnored, "**/.wrangler/**"],
+				ignored: [...watchIgnored, "**/.wrangler/**", "**/.cloudflare/**"],
 			},
 		},
 		// Handle native modules for SSR.

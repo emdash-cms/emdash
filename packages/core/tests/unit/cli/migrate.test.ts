@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
+import { runCommand } from "citty";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { MigrationSignal } from "../../../src/cli/commands/migrate.js";
@@ -9,6 +10,7 @@ import {
 	loadProjectMigrationExecutor,
 	loadProjectMigrationIdentity,
 	MIGRATE_EXIT_CODES,
+	migrateCommand,
 	readMigrationManifestFile,
 	runMigrateCommand,
 	type MigrateCommandDependencies,
@@ -635,6 +637,96 @@ describe("project-local migration module resolution", () => {
 			kind: "test",
 			label: `${root}/project.db`,
 			fingerprint: "c".repeat(64),
+		});
+	});
+
+	it("parses --cloudflare-config and --cloudflare-mode CLI flags into executor overrides", async () => {
+		const root = await mkdtemp(join(tmpdir(), "emdash-cli-cf-flags-"));
+		tempDirectories.push(root);
+		const identity = await createCoreMigrationIdentity("1.2.3", ["001_initial"]);
+		const modules = join(root, "node_modules");
+		const emdashPackage = join(modules, "emdash");
+		await writeFile(join(root, "package.json"), '{"type":"module"}');
+		await writeModule(
+			join(emdashPackage, "package.json"),
+			JSON.stringify({
+				name: "emdash",
+				type: "module",
+				exports: {
+					"./migrations": "./migrations.js",
+					"./project-executor": "./executor.js",
+				},
+			}),
+		);
+		await writeModule(
+			join(emdashPackage, "migrations.js"),
+			`export async function getCoreMigrationIdentity() { return ${JSON.stringify(identity)}; }`,
+		);
+		await writeModule(
+			join(emdashPackage, "executor.js"),
+			`export async function createMigrationExecutor(_config, context) {
+				const target = {
+					kind: "d1",
+					label: String(context.overrides?.cloudflareConfig ?? "missing"),
+					environment: String(context.overrides?.cloudflareMode ?? "missing"),
+					fingerprint: "${"d".repeat(64)}",
+				};
+				return {
+					target,
+					async execute() {
+						return { target, knownApplied: ["001_initial"], pending: [], unknownApplied: [], executed: [] };
+					},
+				};
+			}`,
+		);
+		const manifestPath = join(root, ".emdash", "migrations.json");
+		await writeModule(
+			manifestPath,
+			JSON.stringify({
+				schemaVersion: 1,
+				emdashVersion: identity.emdashVersion,
+				migrationSet: { names: [...identity.names], fingerprint: identity.fingerprint },
+				i18n: null,
+				database: {
+					type: "sqlite",
+					executorEntrypoint: "emdash/project-executor",
+					executorConfig: { binding: "DB" },
+				},
+			}),
+		);
+
+		const previousCwd = process.cwd();
+		const previousExitCode = process.exitCode;
+		let stdout = "";
+		const writeSpy = vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
+			stdout += typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8");
+			return true;
+		});
+		const stderrSpy = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+		try {
+			process.chdir(root);
+			await runCommand(migrateCommand, {
+				rawArgs: [
+					"--status",
+					"--json",
+					"--cloudflare-config",
+					"cloudflare.config.ts",
+					"--cloudflare-mode",
+					"staging",
+				],
+			});
+			expect(process.exitCode).toBe(MIGRATE_EXIT_CODES.success);
+		} finally {
+			writeSpy.mockRestore();
+			stderrSpy.mockRestore();
+			process.chdir(previousCwd);
+			process.exitCode = previousExitCode;
+		}
+		const report = JSON.parse(stdout);
+		expect(report.target).toMatchObject({
+			kind: "d1",
+			label: "cloudflare.config.ts",
+			environment: "staging",
 		});
 	});
 });

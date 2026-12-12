@@ -55,6 +55,8 @@ export interface MigrationTargetOverrides {
 	accountId?: string;
 	wranglerConfig?: string;
 	wranglerEnv?: string;
+	cloudflareConfig?: string;
+	cloudflareMode?: string;
 }
 
 export interface MigrationExecutorFactoryContext {

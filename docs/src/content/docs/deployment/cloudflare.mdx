@@ -134,8 +134,8 @@ If an import retries or appears idle, run `pnpm wrangler tail` while reproducing
 
 On Cloudflare, EmDash publishes scheduled entries only from the Worker's `scheduled` handler, which Cloudflare calls on the schedule of a [Cron Trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/). The deployed Worker needs both of the following:
 
-- A Cron Trigger in the `triggers.crons` list of `wrangler.jsonc`, as shown in [Configure bindings](#configure-bindings).
-- The `scheduled` handler from `@emdash-cms/cloudflare/worker`, exported from the Worker entry point that `main` points to, as shown in [Add the Worker entry point](#add-the-worker-entry-point).
+- A Cron Trigger in `wrangler.jsonc` (`triggers.crons`, as shown in [Configure bindings](#configure-bindings)) or in `cloudflare.config.ts` (`worker.triggers` with `triggers.scheduled(...)`).
+- The `scheduled` handler from `@emdash-cms/cloudflare/worker`, exported from the Worker entry point (`main` in `wrangler.jsonc` or `worker.entrypoint` in `cloudflare.config.ts`), as shown in [Add the Worker entry point](#add-the-worker-entry-point).
 
 If either is missing, scheduled entries do not go live. In local development with `astro dev`, EmDash publishes scheduled entries on a timer, so a schedule that works locally does not confirm the deployed configuration.
 
@@ -149,7 +149,7 @@ pnpm emdash doctor
 
 When `emdash doctor` finds both, the output includes a passing `scheduler wiring` check. A failed scheduler check describes the problem and prints the fix. The check recognizes the Worker entry point shown on this page and the one-line re-export it prints as a fix, so an entry point written another way can fail the check even when it works.
 
-If no scheduler check appears, `emdash doctor` found no Wrangler configuration in the current directory, or it found neither the Cron Trigger nor the `scheduled` handler. On a D1 project, the `database` check fails because it looks for a local SQLite file (`./data.db` by default). That failure does not affect the scheduler checks.
+If no scheduler check appears, `emdash doctor` found no Cloudflare (`cloudflare.config.ts`) or Wrangler configuration in the current directory, or it found neither the Cron Trigger nor the `scheduled` handler. On a D1 project, the `database` check fails because it looks for a local SQLite file (`./data.db` by default). That failure does not affect the scheduler checks.
 
 Deploy after adding or changing the Cron Trigger or the `scheduled` handler. Cloudflare can take up to 15 minutes to start running a new or changed Cron Trigger. Once the trigger starts running, EmDash publishes entries whose scheduled time has already passed.
 

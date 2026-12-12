@@ -3,6 +3,10 @@ import { isAbsolute, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { upstreamPath, withQuery } from "emdash/internal/api-path";
+import {
+	isCloudflareConfigPath,
+	loadProjectCloudflareConfig,
+} from "emdash/internal/cloudflare-config";
 import { configuredOrigin, createGuardedFetch } from "emdash/internal/egress";
 import type { MigrationExecutorFactoryContext, MigrationTarget } from "emdash/migrations";
 
@@ -47,6 +51,7 @@ export interface ResolvedD1MigrationTarget {
 export interface D1TargetResolutionDependencies {
 	fetch?: typeof globalThis.fetch;
 	readWranglerConfig?: typeof loadProjectWranglerConfig;
+	readCloudflareConfig?: typeof loadProjectCloudflareMigrationConfig;
 }
 
 interface WranglerModule {
@@ -290,6 +295,47 @@ async function fingerprintTarget(accountId: string, databaseId: string): Promise
 	return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
+function extractD1Databases(
+	config: Record<string, unknown>,
+	sourceLabel: string,
+	allowAbsent = false,
+): WranglerMigrationConfig {
+	const rawDatabases = config.d1_databases;
+	if (rawDatabases === undefined && allowAbsent) {
+		return {
+			accountId: typeof config.account_id === "string" ? config.account_id : undefined,
+			d1Databases: [],
+		};
+	}
+	if (!Array.isArray(rawDatabases)) {
+		throw new Error(`The selected ${sourceLabel} configuration is invalid.`);
+	}
+	return {
+		accountId: typeof config.account_id === "string" ? config.account_id : undefined,
+		d1Databases: rawDatabases.map((binding) => {
+			if (!isRecord(binding) || typeof binding.binding !== "string") {
+				throw new Error(`The selected ${sourceLabel} D1 binding is invalid.`);
+			}
+			return {
+				binding: binding.binding,
+				databaseName: typeof binding.database_name === "string" ? binding.database_name : undefined,
+				databaseId: typeof binding.database_id === "string" ? binding.database_id : undefined,
+				previewDatabaseId:
+					typeof binding.preview_database_id === "string" ? binding.preview_database_id : undefined,
+			};
+		}),
+	};
+}
+
+export async function loadProjectCloudflareMigrationConfig(
+	configPath: string,
+	mode: string | undefined,
+	projectRoot: string,
+): Promise<WranglerMigrationConfig> {
+	const { rawConfig } = await loadProjectCloudflareConfig(configPath, mode, projectRoot);
+	return extractD1Databases(rawConfig, "Cloudflare", true);
+}
+
 export async function loadProjectWranglerConfig(
 	configPath: string,
 	environment: string | undefined,
@@ -312,24 +358,18 @@ export async function loadProjectWranglerConfig(
 		{ config: configPath, ...(environment ? { env: environment } : {}) },
 		{ hideWarnings: true },
 	);
-	if (!isRecord(config) || !Array.isArray(config.d1_databases)) {
+	if (!isRecord(config)) {
 		throw new Error("The selected Wrangler configuration is invalid.");
 	}
-	return {
-		accountId: typeof config.account_id === "string" ? config.account_id : undefined,
-		d1Databases: config.d1_databases.map((binding) => {
-			if (!isRecord(binding) || typeof binding.binding !== "string") {
-				throw new Error("The selected Wrangler D1 binding is invalid.");
-			}
-			return {
-				binding: binding.binding,
-				databaseName: typeof binding.database_name === "string" ? binding.database_name : undefined,
-				databaseId: typeof binding.database_id === "string" ? binding.database_id : undefined,
-				previewDatabaseId:
-					typeof binding.preview_database_id === "string" ? binding.preview_database_id : undefined,
-			};
-		}),
-	};
+	return extractD1Databases(config, "Wrangler");
+}
+
+function requireNonBlankOverride(value: string | undefined, flagName: string): string | undefined {
+	if (value === undefined) return undefined;
+	if (value.trim().length === 0) {
+		throw new Error(`${flagName} must not be empty.`);
+	}
+	return value;
 }
 
 export async function resolveD1MigrationTarget(
@@ -340,18 +380,72 @@ export async function resolveD1MigrationTarget(
 	if (!isRecord(manifestConfig) || !BINDING_PATTERN.test(manifestConfig.binding)) {
 		throw new Error("The D1 migration binding is invalid.");
 	}
-	const configOverride = context.overrides?.wranglerConfig;
-	const environmentOverride = context.overrides?.wranglerEnv;
-	if (environmentOverride && !configOverride) {
+	const wranglerConfigOverride = context.overrides?.wranglerConfig;
+	const wranglerEnvOverride = context.overrides?.wranglerEnv;
+	const cloudflareConfigOverride = requireNonBlankOverride(
+		context.overrides?.cloudflareConfig,
+		"--cloudflare-config",
+	);
+	const cloudflareModeOverride = requireNonBlankOverride(
+		context.overrides?.cloudflareMode,
+		"--cloudflare-mode",
+	);
+
+	if (wranglerConfigOverride && cloudflareConfigOverride) {
+		throw new Error("Pass either --wrangler-config or --cloudflare-config, not both.");
+	}
+	if (wranglerConfigOverride && cloudflareModeOverride) {
+		throw new Error(
+			"Use --wrangler-env with --wrangler-config, or --cloudflare-mode with --cloudflare-config.",
+		);
+	}
+	if (cloudflareConfigOverride && wranglerEnvOverride) {
+		throw new Error(
+			"Use --cloudflare-mode with --cloudflare-config, or --wrangler-env with --wrangler-config.",
+		);
+	}
+	if (wranglerEnvOverride && !wranglerConfigOverride) {
 		throw new Error("A Wrangler environment requires an explicit Wrangler configuration path.");
 	}
-	const readWranglerConfig = dependencies.readWranglerConfig ?? loadProjectWranglerConfig;
+	if (cloudflareModeOverride && !cloudflareConfigOverride) {
+		throw new Error("A Cloudflare config mode requires an explicit Cloudflare configuration path.");
+	}
+
+	if (wranglerConfigOverride && isCloudflareConfigPath(wranglerConfigOverride)) {
+		throw new Error("Use --cloudflare-config to load a Cloudflare JS/TS configuration file.");
+	}
+	if (cloudflareConfigOverride && !isCloudflareConfigPath(cloudflareConfigOverride)) {
+		throw new Error("Use --wrangler-config to load a Wrangler JSON/JSONC/TOML configuration file.");
+	}
+
+	const isCloudflareConfig = Boolean(cloudflareConfigOverride);
+	const configOverride = cloudflareConfigOverride ?? wranglerConfigOverride;
+	const environmentOverride = isCloudflareConfig
+		? (cloudflareModeOverride ?? "production")
+		: wranglerEnvOverride;
+	const configLabel = isCloudflareConfig ? "Cloudflare" : "Wrangler";
+
 	let wranglerConfig: WranglerMigrationConfig | undefined;
 	if (configOverride) {
 		const configPath = isAbsolute(configOverride)
 			? configOverride
 			: resolve(context.projectRoot, configOverride);
-		wranglerConfig = await readWranglerConfig(configPath, environmentOverride, context.projectRoot);
+		if (isCloudflareConfig) {
+			const readCloudflareConfig =
+				dependencies.readCloudflareConfig ?? loadProjectCloudflareMigrationConfig;
+			wranglerConfig = await readCloudflareConfig(
+				configPath,
+				environmentOverride,
+				context.projectRoot,
+			);
+		} else {
+			const readWranglerConfig = dependencies.readWranglerConfig ?? loadProjectWranglerConfig;
+			wranglerConfig = await readWranglerConfig(
+				configPath,
+				environmentOverride,
+				context.projectRoot,
+			);
+		}
 	}
 
 	const explicitAccountId = context.overrides?.accountId;
@@ -360,7 +454,7 @@ export async function resolveD1MigrationTarget(
 		wranglerConfig?.accountId &&
 		canonicalAccountId(explicitAccountId) !== canonicalAccountId(wranglerConfig.accountId)
 	) {
-		throw new Error("The explicit and Wrangler Cloudflare account IDs conflict.");
+		throw new Error(`The explicit and ${configLabel} config account IDs conflict.`);
 	}
 	const accountId = canonicalAccountId(
 		explicitAccountId ?? wranglerConfig?.accountId ?? context.env.CLOUDFLARE_ACCOUNT_ID,
@@ -380,9 +474,9 @@ export async function resolveD1MigrationTarget(
 	} else {
 		if (!wranglerConfig) {
 			throw new Error(
-				"D1 migrations require an explicit database selector or Wrangler config. " +
-					"Pass --d1 <uuid-or-name>, or --wrangler-config <path> for the Wrangler config that " +
-					`declares the "${manifestConfig.binding}" binding. A Wrangler config in the project ` +
+				"D1 migrations require an explicit database selector or Cloudflare/Wrangler config. " +
+					"Pass --d1 <uuid-or-name>, --cloudflare-config <path>, or --wrangler-config <path> for the config that " +
+					`declares the "${manifestConfig.binding}" binding. A config file in the project ` +
 					"root is not read unless it is named.",
 			);
 		}
@@ -391,7 +485,7 @@ export async function resolveD1MigrationTarget(
 		);
 		if (bindings.length !== 1) {
 			throw new Error(
-				`Wrangler must contain exactly one D1 binding named ${manifestConfig.binding}.`,
+				`${configLabel} config must contain exactly one D1 binding named ${manifestConfig.binding}.`,
 			);
 		}
 		const binding = bindings[0]!;
@@ -399,10 +493,15 @@ export async function resolveD1MigrationTarget(
 			throw new Error("Preview D1 database IDs cannot be used for deployment migrations.");
 		}
 		const configuredId = canonicalDatabaseId(binding.databaseId);
-		const configuredName = databaseName(binding.databaseName);
+		const configuredName =
+			isCloudflareConfig && binding.databaseName === undefined
+				? undefined
+				: databaseName(binding.databaseName);
 		metadata = await databaseById(accountId, configuredId, token, fetch);
-		if (metadata.name !== configuredName) {
-			throw new Error("Wrangler D1 database metadata does not match the selected remote database.");
+		if (configuredName !== undefined && metadata.name !== configuredName) {
+			throw new Error(
+				`${configLabel} D1 database metadata does not match the selected remote database.`,
+			);
 		}
 	}
 
