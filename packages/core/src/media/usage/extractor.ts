@@ -3,7 +3,7 @@ import { Parser } from "htmlparser2";
 import { isPortableTextVideoBlock } from "../../content/converters/video.js";
 import { normalizeMime } from "../mime.js";
 import { INTERNAL_MEDIA_PREFIX } from "../normalize.js";
-import { storageKeyFromLocalMediaFileUrl } from "../url.js";
+import { isAbsoluteLocalMediaFileUrlCandidate, storageKeyFromLocalMediaFileUrl } from "../url.js";
 import type {
 	ExtractedMediaUsageOccurrence,
 	ExtractMediaUsageOccurrencesInput,
@@ -17,6 +17,7 @@ const URL_LIKE_RE = /^(?:[a-z][a-z0-9+.-]*:|\/\/)/i;
 interface ExtractionContext {
 	seen: Set<string>;
 	siteOrigin?: string;
+	onAbsoluteLocalMediaUrlCandidate?: () => void;
 }
 
 interface MediaRef {
@@ -40,9 +41,14 @@ export function extractMediaUsageOccurrences({
 	fields,
 	data,
 	siteOrigin,
+	onAbsoluteLocalMediaUrlCandidate,
 }: ExtractMediaUsageOccurrencesInput): ExtractedMediaUsageOccurrence[] {
 	const occurrences: ExtractedMediaUsageOccurrence[] = [];
-	const context: ExtractionContext = { seen: new Set<string>(), siteOrigin };
+	const context: ExtractionContext = {
+		seen: new Set<string>(),
+		siteOrigin,
+		onAbsoluteLocalMediaUrlCandidate,
+	};
 
 	for (const field of fields) {
 		const value = data[field.slug];
@@ -186,9 +192,7 @@ function extractPortableTextOccurrences(
 					for (const name of ["href", "src"]) {
 						const url = attribs[name];
 						const key =
-							typeof url === "string"
-								? storageKeyFromLocalMediaFileUrl(url, context.siteOrigin)
-								: null;
+							typeof url === "string" ? extractLocalMediaFileStorageKey(url, context) : null;
 						if (key && !keys.has(key)) {
 							addLinkOccurrence(
 								occurrences,
@@ -339,7 +343,7 @@ function addPortableTextAssetOccurrence(
 	}
 
 	if (provider !== "local") return;
-	const fileUrl = readPortableTextAssetFileUrl(asset, context.siteOrigin);
+	const fileUrl = readPortableTextAssetFileUrl(asset, context);
 	if (!fileUrl) return;
 	addRefOccurrence(occurrences, context, {
 		fieldSlug,
@@ -365,7 +369,7 @@ function addLinkOccurrence(
 	occurrenceIndex = 0,
 ): void {
 	const storageKey =
-		typeof value === "string" ? storageKeyFromLocalMediaFileUrl(value, context.siteOrigin) : null;
+		typeof value === "string" ? extractLocalMediaFileStorageKey(value, context) : null;
 	if (!storageKey) return;
 	addRefOccurrence(occurrences, context, {
 		fieldSlug,
@@ -492,18 +496,26 @@ function readPortableTextAssetRef(
 	return null;
 }
 
+function extractLocalMediaFileStorageKey(url: string, context: ExtractionContext): string | null {
+	if (context.siteOrigin === undefined && isAbsoluteLocalMediaFileUrlCandidate(url)) {
+		context.onAbsoluteLocalMediaUrlCandidate?.();
+		return null;
+	}
+	return storageKeyFromLocalMediaFileUrl(url, context.siteOrigin);
+}
+
 /**
  * The storage key of an asset that names a local file by its URL instead of
  * its media id, as Markdown images and URL-only blocks do.
  */
 function readPortableTextAssetFileUrl(
 	asset: Record<string, unknown>,
-	siteOrigin?: string,
+	context: ExtractionContext,
 ): { key: "_ref" | "url"; storageKey: string } | null {
 	for (const key of ["_ref", "url"] as const) {
 		const value = asset[key];
 		const storageKey =
-			typeof value === "string" ? storageKeyFromLocalMediaFileUrl(value, siteOrigin) : null;
+			typeof value === "string" ? extractLocalMediaFileStorageKey(value, context) : null;
 		if (storageKey) return { key, storageKey };
 	}
 	return null;

@@ -668,6 +668,51 @@ export class MediaUsageWorkRepository {
 		return row ? rowToWork(row) : null;
 	}
 
+	async claimWorkForContent(input: {
+		collectionSlug: string;
+		contentId: string;
+		leaseDurationSeconds: number;
+	}): Promise<MediaUsageWorkRecord | null> {
+		if (!input.collectionSlug || !input.contentId) {
+			throw new Error("Media usage work claim requires collection and content identity");
+		}
+		const leaseDurationSeconds = durationSeconds(
+			input.leaseDurationSeconds,
+			"lease duration",
+			false,
+		);
+		const leaseToken = ulid();
+		const now = this.timestampOffset(0);
+		const row = await this.db
+			.updateTable("_emdash_media_usage_work")
+			.set({
+				state: "leased",
+				lease_token: leaseToken,
+				lease_expires_at: this.timestampOffset(leaseDurationSeconds),
+				last_attempted_at: now,
+				updated_at: now,
+			})
+			.where("collection_id", "in", (eb) =>
+				eb.selectFrom("_emdash_collections").select("id").where("slug", "=", input.collectionSlug),
+			)
+			.where("collection_slug", "=", input.collectionSlug)
+			.where("content_id", "=", input.contentId)
+			.where((eb) =>
+				eb.or([
+					eb.and([eb("state", "in", ["pending", "retry"]), this.timestampIsDue("next_attempt_at")]),
+					eb.and([
+						eb("state", "=", "leased"),
+						eb("lease_expires_at", "is not", null),
+						this.timestampIsDue("lease_expires_at"),
+					]),
+				]),
+			)
+			.returningAll()
+			.executeTakeFirst();
+
+		return row ? rowToWork(row) : null;
+	}
+
 	async claimWork(
 		input: MediaUsageWorkIdentity & {
 			leaseDurationSeconds: number;

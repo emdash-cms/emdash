@@ -117,7 +117,6 @@ export async function loadContentMediaUsageSnapshotsBatch(
 	if (options.identityVersion !== undefined && !options.collectionId) {
 		throw new Error("Canonical media usage snapshots require a collection identity");
 	}
-	const siteOrigin = await resolveContentMediaUsageOrigin(db);
 	const discovery = fieldDiscovery ?? (await loadContentMediaUsageFields(db, collectionSlug));
 	const rows = await loadContentRows(
 		db,
@@ -131,12 +130,14 @@ export async function loadContentMediaUsageSnapshotsBatch(
 	).filter((revisionId): revisionId is string => revisionId !== null);
 	const revisions = await loadRevisionRows(db, revisionIds);
 	const prepared = new Map<string, PreparedSnapshotsOutcome>();
+	const contentIdsNeedingSiteOrigin: string[] = [];
 	for (const contentId of new Set(contentIds)) {
 		const row = rows.get(contentId);
 		if (!row) {
 			prepared.set(contentId, { result: { success: false, error: "CONTENT_NOT_FOUND" } });
 			continue;
 		}
+		let needsSiteOrigin = false;
 		try {
 			prepared.set(contentId, {
 				result: prepareContentMediaUsageSnapshots(
@@ -145,11 +146,38 @@ export async function loadContentMediaUsageSnapshotsBatch(
 					discovery,
 					options,
 					revisions,
-					siteOrigin,
+					undefined,
+					() => {
+						needsSiteOrigin = true;
+					},
 				),
 			});
+			if (needsSiteOrigin) contentIdsNeedingSiteOrigin.push(contentId);
 		} catch (error) {
 			prepared.set(contentId, { error });
+		}
+	}
+	if (contentIdsNeedingSiteOrigin.length > 0) {
+		const siteOrigin = await resolveContentMediaUsageOrigin(db);
+		if (siteOrigin) {
+			for (const contentId of contentIdsNeedingSiteOrigin) {
+				const row = rows.get(contentId);
+				if (!row) continue;
+				try {
+					prepared.set(contentId, {
+						result: prepareContentMediaUsageSnapshots(
+							row,
+							collectionSlug,
+							discovery,
+							options,
+							revisions,
+							siteOrigin,
+						),
+					});
+				} catch (error) {
+					prepared.set(contentId, { error });
+				}
+			}
 		}
 	}
 	const mediaIdsByStorageKey = await loadMediaIdsByStorageKey(db, prepared.values());
@@ -218,6 +246,7 @@ function prepareContentMediaUsageSnapshots(
 		{ success: true; revision: RevisionSnapshotRow } | { success: false }
 	>,
 	siteOrigin: string | undefined,
+	onAbsoluteLocalMediaUrlCandidate?: () => void,
 ): PreparedSnapshotsResult {
 	const collectionId = readString(row[CONTENT_COLLECTION_ID_RESULT]);
 	if (!collectionId) {
@@ -233,6 +262,7 @@ function prepareContentMediaUsageSnapshots(
 		fields: discovery.extractionFields,
 		data: columnsData,
 		siteOrigin,
+		onAbsoluteLocalMediaUrlCandidate,
 	});
 	const columnsRevisionId = readNullableString(row.live_revision_id);
 	const columnsSource = buildContentSource({
@@ -296,6 +326,7 @@ function prepareContentMediaUsageSnapshots(
 			fields: discovery.extractionFields,
 			data: draftOverlayData,
 			siteOrigin,
+			onAbsoluteLocalMediaUrlCandidate,
 		});
 		const draftSource = buildContentSource({
 			collectionId: options.collectionId,

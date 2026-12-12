@@ -8,7 +8,10 @@ import {
 import { MediaUsageRepository } from "../../database/repositories/media-usage.js";
 import { withTransaction } from "../../database/transaction.js";
 import type { Database } from "../../database/types.js";
+import { requestCached } from "../../request-cache.js";
 import { getRequestContext } from "../../request-context.js";
+import { getIncrementalCaptureActiveCacheKey } from "./activation.js";
+import { loadCurrentCollectionMediaUsageFieldRows } from "./content-fields.js";
 import {
 	contentRefreshKey,
 	refreshContentMediaUsageForWorkBatch,
@@ -66,17 +69,16 @@ export async function processMediaUsageWorkAfterWrite(
 		return { outcome: "inactive", claimed: false };
 	}
 
-	await new MediaUsageRepository(db).recoverIncrementalFinalizations();
 	const repo = new MediaUsageWorkRepository(db);
-	const work = await repo.findWorkForContent(collectionSlug, contentId);
-	if (!work) return { outcome: "not_due", claimed: false };
-	const claimed = await repo.claimWork({
-		collectionId: work.collectionId,
-		contentId: work.contentId,
-		workVersion: work.workVersion,
+	const claimed = await repo.claimWorkForContent({
+		collectionSlug,
+		contentId,
 		leaseDurationSeconds: MEDIA_USAGE_WORK_PROCESSING_LIMITS.leaseDurationSeconds,
 	});
-	if (!claimed) return { outcome: "claim_lost", claimed: false };
+	if (!claimed) {
+		const work = await repo.findWorkForContent(collectionSlug, contentId);
+		return { outcome: work ? "claim_lost" : "not_due", claimed: false };
+	}
 	try {
 		const processed = await runClaimedBatch(db, [claimed]);
 		return processed.get(workResultKey(claimed)) ?? { outcome: "claim_lost", claimed: false };
@@ -239,11 +241,14 @@ async function processClaimedBatch(
 			results.set(workResultKey(candidate), { outcome: "superseded", claimed: true });
 		}
 	}
-	const currentCollections = await findCurrentCollectionIdentities(db, owned);
+	const currentCollectionFieldRows = await loadCurrentCollectionMediaUsageFieldRows(
+		db,
+		owned.map((candidate) => candidate.collectionId),
+	);
 	const current: MediaUsageWorkRecord[] = [];
 	const obsolete: MediaUsageWorkRecord[] = [];
 	for (const candidate of owned) {
-		if (currentCollections.has(collectionResultKey(candidate))) current.push(candidate);
+		if (currentCollectionFieldRows.has(collectionResultKey(candidate))) current.push(candidate);
 		else obsolete.push(candidate);
 	}
 
@@ -259,6 +264,7 @@ async function processClaimedBatch(
 	const refreshes = await refreshContentMediaUsageForWorkBatch(db, current, {
 		shouldContinue: canContinueBulkWork,
 		collectionLocked: true,
+		preloadedFieldRows: currentCollectionFieldRows,
 	});
 	const successful: MediaUsageWorkRecord[] = [];
 	const unstarted: MediaUsageWorkRecord[] = [];
@@ -343,6 +349,7 @@ async function processClaimedBatch(
 	const readyToComplete: MediaUsageWorkRecord[] = [];
 	const deferredCompletion: MediaUsageWorkRecord[] = [];
 	const lostFinalization: MediaUsageWorkRecord[] = [];
+	const preparedEpochs = new Map<string, number | string>();
 	let pendingFinalizationQueries = 2;
 	for (const collection of successfulByCollection.values()) {
 		const first = collection[0];
@@ -357,6 +364,7 @@ async function processClaimedBatch(
 			collectionSlug: first.collectionSlug,
 		});
 		if (finalization.outcome !== "lost") {
+			preparedEpochs.set(collectionResultKey(first), finalization.changeEpoch);
 			readyToComplete.push(...collection);
 			pendingFinalizationQueries += 2;
 			continue;
@@ -404,30 +412,10 @@ async function processClaimedBatch(
 		await usage.recordIncrementalSuccess({
 			collectionId: collection.collectionId,
 			collectionSlug: collection.collectionSlug,
+			expectedChangeEpoch: preparedEpochs.get(collectionResultKey(collection)),
 		});
 	}
 	return results;
-}
-
-async function findCurrentCollectionIdentities(
-	db: Kysely<Database>,
-	candidates: readonly MediaUsageWorkRecord[],
-): Promise<Set<string>> {
-	const identities = new Map(
-		candidates.map((candidate) => [collectionResultKey(candidate), candidate] as const),
-	);
-	const current = new Set<string>();
-	for (const batch of chunkCollectionIds(
-		Array.from(identities.values(), (item) => item.collectionId),
-	)) {
-		const rows = await db
-			.selectFrom("_emdash_collections")
-			.select(["id", "slug"])
-			.where("id", "in", batch)
-			.execute();
-		for (const row of rows) current.add(`${row.id}\u0000${row.slug}`);
-	}
-	return current;
 }
 
 function workLease(work: MediaUsageWorkRecord) {
@@ -452,27 +440,20 @@ function collectionResultKey(work: Pick<MediaUsageWorkRecord, "collectionId" | "
 	return `${work.collectionId}\u0000${work.collectionSlug}`;
 }
 
-function chunkCollectionIds(ids: readonly string[]): string[][] {
-	const unique = [...new Set(ids)];
-	const batches: string[][] = [];
-	for (let index = 0; index < unique.length; index += 50) {
-		batches.push(unique.slice(index, index + 50));
-	}
-	return batches;
-}
-
 function canContinueBulkWork(): boolean {
 	const metrics = getRequestContext()?.metrics;
 	return !metrics || metrics.dbCount + 150 <= 900;
 }
 
 async function isIncrementalCaptureActive(db: Kysely<Database>): Promise<boolean> {
-	const row = await db
-		.selectFrom("_emdash_media_usage_activation")
-		.select("state")
-		.where("task_key", "=", "incremental_capture")
-		.executeTakeFirst();
-	return row?.state === "active";
+	return requestCached(getIncrementalCaptureActiveCacheKey(db), async () => {
+		const row = await db
+			.selectFrom("_emdash_media_usage_activation")
+			.select("state")
+			.where("task_key", "=", "incremental_capture")
+			.executeTakeFirst();
+		return row?.state === "active";
+	});
 }
 
 function retryDelaySeconds(attemptCount: number): number {
