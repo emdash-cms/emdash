@@ -68,11 +68,13 @@ interface RecordedRequest {
 interface MockServerOptions {
 	manifest?: AdminManifest;
 	initialBylines?: ContentItem["bylines"];
+	initialDraftRevisionId?: string | null;
 	initialScheduledAt?: string;
 	omitScheduleChangeRevision?: boolean;
 	onContentGet?: (request: RecordedRequest, index: number) => Promise<Response> | Response;
 	onPut?: (request: RecordedRequest, index: number) => Promise<Response> | Response;
 	onPublish?: (request: RecordedRequest, index: number) => Promise<Response> | Response;
+	onUnpublish?: (request: RecordedRequest, index: number) => Promise<Response> | Response;
 	onSchedule?: (request: RecordedRequest, index: number) => Promise<Response> | Response;
 	onUnschedule?: (request: RecordedRequest, index: number) => Promise<Response> | Response;
 }
@@ -99,9 +101,16 @@ function createMockServer(options: MockServerOptions = {}) {
 	let contentGetCount = 0;
 	let putCount = 0;
 	let publishCount = 0;
+	let unpublishCount = 0;
 	let scheduleCount = 0;
 	let unscheduleCount = 0;
 	let currentRevision = "rev-initial";
+	let currentStatus: ContentItem["status"] = "published";
+	let currentLiveRevisionId: string | null = "revision-live";
+	let currentDraftRevisionId: string | null =
+		options.initialDraftRevisionId !== undefined
+			? options.initialDraftRevisionId
+			: "revision-draft";
 	let currentScheduledAt: string | null = options.initialScheduledAt ?? null;
 	const currentBylines = options.initialBylines;
 
@@ -133,6 +142,9 @@ function createMockServer(options: MockServerOptions = {}) {
 			return contentResponse(
 				makeItem({
 					_rev: currentRevision,
+					status: currentStatus,
+					liveRevisionId: currentLiveRevisionId,
+					draftRevisionId: currentDraftRevisionId,
 					bylines: currentBylines,
 					data: savedData ?? makeItem().data,
 					scheduledAt: currentScheduledAt,
@@ -163,6 +175,9 @@ function createMockServer(options: MockServerOptions = {}) {
 			return contentResponse(
 				makeItem({
 					_rev: currentRevision,
+					status: currentStatus,
+					liveRevisionId: currentLiveRevisionId,
+					draftRevisionId: currentDraftRevisionId,
 					bylines: currentBylines,
 					data: (request.body?.data as Record<string, unknown> | undefined) ?? makeItem().data,
 					scheduledAt: currentScheduledAt,
@@ -183,6 +198,28 @@ function createMockServer(options: MockServerOptions = {}) {
 					_rev: `rev-publish-${index + 1}`,
 					data: savedData ?? { title: "Draft title", website: "" },
 					liveRevisionId: "revision-draft",
+				}),
+			);
+		}
+		if (method === "POST" && url.startsWith("/_emdash/api/content/posts/post_1/unpublish")) {
+			const index = unpublishCount++;
+			if (options.onUnpublish) return options.onUnpublish(request, index);
+			currentRevision = `rev-unpublish-${index + 1}`;
+			currentStatus = "draft";
+			currentLiveRevisionId = null;
+			currentDraftRevisionId = null;
+			const savedData = requests.findLast(
+				(candidate) => candidate.method === "PUT" && candidate.body?.data,
+			)?.body?.data as Record<string, unknown> | undefined;
+			return contentResponse(
+				makeItem({
+					_rev: currentRevision,
+					status: currentStatus,
+					liveRevisionId: currentLiveRevisionId,
+					draftRevisionId: currentDraftRevisionId,
+					bylines: currentBylines,
+					data: savedData ?? makeItem().data,
+					scheduledAt: currentScheduledAt,
 				}),
 			);
 		}
@@ -273,6 +310,24 @@ async function getPublishAction(screen: Awaited<ReturnType<typeof render>>) {
 async function publishNow(screen: Awaited<ReturnType<typeof render>>) {
 	(await getPublishAction(screen)).element().click();
 	await vi.advanceTimersByTimeAsync(150);
+}
+
+async function unpublishNow(screen: Awaited<ReturnType<typeof render>>) {
+	await screen.getByRole("button", { name: "Unpublish Post", exact: true }).click();
+	const action = screen
+		.getByRole("dialog", { name: "Unpublish Post?" })
+		.getByRole("button", { name: "Unpublish", exact: true });
+	await expect.element(action).toBeVisible();
+	action.element().click();
+	await vi.advanceTimersByTimeAsync(150);
+}
+
+function isEntryGet(request: RecordedRequest) {
+	return (
+		request.method === "GET" &&
+		(request.url === "/_emdash/api/content/posts/post_1" ||
+			request.url.startsWith("/_emdash/api/content/posts/post_1?"))
+	);
 }
 
 function localDateKey(date: Date): string {
@@ -916,6 +971,184 @@ describe("ContentEditPage publish and autosave ordering", () => {
 		delayedRefresh.resolve(contentResponse(makeItem({ _rev: "rev-save-1", scheduledAt: null })));
 		await vi.advanceTimersByTimeAsync(0);
 		await expect.element(changeSchedule).toBeVisible();
+	});
+
+	it("skips intermediate content refetch between save and publish", async () => {
+		server = createMockServer();
+		const screen = await renderEditPage();
+
+		await screen.getByRole("textbox", { name: "Title" }).fill("Published edit");
+		await publishNow(screen);
+
+		await vi.waitFor(() => {
+			expect(
+				server!.requests.filter(
+					(request) => request.method === "POST" && request.url.includes("/publish"),
+				),
+			).toHaveLength(1);
+		});
+		await vi.advanceTimersByTimeAsync(2500);
+
+		expect(server.requests.filter(isEntryGet)).toHaveLength(1);
+		expect(server.requests.filter((request) => request.method === "PUT")).toHaveLength(1);
+	});
+
+	it("keeps existing bylines after publishing unsaved edits", async () => {
+		const byline = {
+			id: "byline-1",
+			slug: "ada",
+			displayName: "Ada Lovelace",
+			bio: null,
+			avatarMediaId: null,
+			websiteUrl: null,
+			userId: null,
+			isGuest: true,
+			createdAt: "2026-01-01T00:00:00Z",
+			updatedAt: "2026-01-01T00:00:00Z",
+			locale: "en",
+			translationGroup: null,
+		};
+		server = createMockServer({
+			initialBylines: [{ byline, sortOrder: 0, roleLabel: "Author" }],
+		});
+		let queryClient: ReturnType<typeof createTestQueryClient> | undefined;
+		const screen = await renderEditPage("Publish changes", (client) => {
+			queryClient = client;
+		});
+		await expect.element(screen.getByText("Ada Lovelace", { exact: true })).toBeVisible();
+
+		await screen.getByRole("textbox", { name: "Title" }).fill("Published with credits");
+		await publishNow(screen);
+
+		await vi.waitFor(() => {
+			expect(
+				server!.requests.filter(
+					(request) => request.method === "POST" && request.url.includes("/publish"),
+				),
+			).toHaveLength(1);
+		});
+		await vi.advanceTimersByTimeAsync(2500);
+
+		await expect.element(screen.getByText("Ada Lovelace", { exact: true })).toBeVisible();
+		expect(
+			queryClient?.getQueryData<ContentItem>(["content", "posts", "post_1", { locale: undefined }])
+				?.bylines,
+		).toEqual([{ byline, sortOrder: 0, roleLabel: "Author" }]);
+		expect(server.requests.filter(isEntryGet)).toHaveLength(1);
+		expect(server.requests.filter((request) => request.method === "PUT")).toHaveLength(1);
+	});
+
+	it("refreshes the saved draft when publish fails after saving unsaved edits", async () => {
+		server = createMockServer({
+			onPublish: () => errorResponse("PUBLISH_REJECTED", "Policy rejected", 422),
+		});
+		const screen = await renderEditPage();
+
+		await screen.getByRole("textbox", { name: "Title" }).fill("Saved before rejection");
+		await publishNow(screen);
+
+		await vi.waitFor(() => {
+			expect(server!.requests.filter(isEntryGet)).toHaveLength(2);
+		});
+	});
+
+	it("skips intermediate content refetch between save and schedule", async () => {
+		server = createMockServer();
+		const screen = await renderEditPage();
+
+		await screen.getByRole("textbox", { name: "Title" }).fill("Scheduled edit");
+		await screen.getByRole("button", { name: "Schedule" }).click();
+		await vi.advanceTimersByTimeAsync(150);
+		const dialog = screen.getByRole("dialog", { name: "Schedule changes" });
+		await fillScheduleFields(screen);
+		fireEvent.click(
+			dialog.getByRole("button", { name: "Schedule changes", exact: true }).element(),
+		);
+		await expect.element(screen.getByRole("button", { name: "Change schedule" })).toBeVisible();
+		await vi.advanceTimersByTimeAsync(2500);
+
+		expect(server.requests.filter(isEntryGet)).toHaveLength(1);
+		expect(server.requests.filter((request) => request.method === "PUT")).toHaveLength(1);
+	});
+
+	it("skips intermediate content refetch between save and unpublish", async () => {
+		server = createMockServer({ initialDraftRevisionId: null });
+		const screen = await renderEditPage("Unpublish Post");
+
+		await screen.getByRole("textbox", { name: "Title" }).fill("Unpublished edit");
+		await unpublishNow(screen);
+
+		await vi.waitFor(() => {
+			expect(server!.requests.filter(isEntryGet)).toHaveLength(2);
+		});
+		await vi.advanceTimersByTimeAsync(2500);
+
+		const lifecycle = server.requests
+			.filter(
+				(request) =>
+					isEntryGet(request) ||
+					request.method === "PUT" ||
+					(request.method === "POST" && request.url.includes("/unpublish")),
+			)
+			.map(({ method }) => method);
+		expect(lifecycle).toEqual(["GET", "PUT", "POST", "GET"]);
+		expect(server.requests.filter((request) => request.method === "PUT")).toHaveLength(1);
+	});
+
+	it("refreshes the saved draft when unpublish fails after saving unsaved edits", async () => {
+		server = createMockServer({
+			initialDraftRevisionId: null,
+			onUnpublish: () => errorResponse("CONTENT_UNPUBLISH_ERROR", "Unpublish failed", 500),
+		});
+		const screen = await renderEditPage("Unpublish Post");
+
+		await screen.getByRole("textbox", { name: "Title" }).fill("Saved before unpublish error");
+		await unpublishNow(screen);
+
+		await vi.waitFor(() => {
+			expect(server!.requests.filter(isEntryGet)).toHaveLength(2);
+		});
+	});
+
+	it("skips intermediate content refetch and closes the publication date dialog before refresh finishes", async () => {
+		const postDateRefresh = deferredResponse();
+		server = createMockServer({
+			onContentGet: (_request, index) =>
+				index === 0 ? contentResponse(makeItem()) : postDateRefresh.promise,
+		});
+		const screen = await renderEditPage();
+
+		await screen.getByRole("textbox", { name: "Title" }).fill("Dated edit");
+		await screen.getByRole("button", { name: /Change publication date/ }).click();
+		await vi.advanceTimersByTimeAsync(150);
+		const dialog = screen.getByRole("dialog", { name: "Change publication date" });
+		await dialog.getByRole("textbox", { name: "Minute" }).fill("07");
+		fireEvent.click(dialog.getByRole("button", { name: "Save date", exact: true }).element());
+
+		await vi.waitFor(() => {
+			expect(
+				server!.requests
+					.filter((request) => request.method === "PUT")
+					.map((request) => (request.body?.publishedAt ? "date" : "save")),
+			).toEqual(["save", "date"]);
+		});
+		await vi.waitFor(() => {
+			expect(server!.requests.filter(isEntryGet)).toHaveLength(2);
+		});
+		await expect
+			.element(screen.getByRole("dialog", { name: "Change publication date" }))
+			.not.toBeInTheDocument();
+
+		const lifecycle = server.requests
+			.filter((request) => isEntryGet(request) || request.method === "PUT")
+			.map(({ method }) => method);
+		expect(lifecycle).toEqual(["GET", "PUT", "PUT", "GET"]);
+
+		postDateRefresh.resolve(
+			contentResponse(makeItem({ _rev: "rev-save-2", data: { title: "Dated edit", website: "" } })),
+		);
+		await vi.advanceTimersByTimeAsync(2500);
+		expect(server.requests.filter((request) => request.method === "PUT")).toHaveLength(2);
 	});
 
 	it("does not create a draft revision for clean schedule changes", async () => {
