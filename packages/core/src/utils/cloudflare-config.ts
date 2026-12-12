@@ -175,7 +175,6 @@ async function resolveCloudflareConfigEntry(projectRoot: string): Promise<string
 	const tryAnchor = (anchor: string, realDir: string) =>
 		resolveCloudflareConfigFromAnchor(anchor, anchorStopDir(anchor, realDir));
 
-	// Pass 1: direct `@cloudflare/config` or active Astro/Vite adapter chain, nearest directory first.
 	for (const { dir, realDir } of dirs) {
 		const directDir = await resolvePackageDirInNodeModules("@cloudflare/config", dir);
 		if (directDir) {
@@ -203,7 +202,6 @@ async function resolveCloudflareConfigEntry(projectRoot: string): Promise<string
 		}
 	}
 
-	// Pass 2: fallback to `cf` anchor, nearest directory first.
 	for (const { dir, realDir } of dirs) {
 		const cfDir = await resolvePackageDirInNodeModules("cf", dir);
 		if (cfDir) {

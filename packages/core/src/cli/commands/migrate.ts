@@ -208,22 +208,24 @@ function onProcessSignal(signal: MigrationSignal, handler: () => Promise<void>):
 	return () => process.removeListener(signal, listener);
 }
 
-const defaultDependencies: MigrateCommandDependencies = {
-	cwd: process.cwd(),
-	env: process.env,
-	interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY),
-	findProjectRoot,
-	readManifest: readMigrationManifestFile,
-	buildManifestFromConfig: (projectRoot, configFile) =>
-		buildMigrationManifestFromConfig({ projectRoot, configFile }),
-	loadProjectIdentity: loadProjectMigrationIdentity,
-	loadProjectExecutor: loadProjectMigrationExecutor,
-	confirm: confirmWithReadline,
-	writeStdout: (value) => process.stdout.write(`${value}\n`),
-	writeStderr: (value) => process.stderr.write(`${value}\n`),
-	onSignal: onProcessSignal,
-	cleanupTimeoutMs: 2_000,
-};
+function createDefaultDependencies(): MigrateCommandDependencies {
+	return {
+		cwd: process.cwd(),
+		env: process.env,
+		interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY),
+		findProjectRoot,
+		readManifest: readMigrationManifestFile,
+		buildManifestFromConfig: (projectRoot, configFile) =>
+			buildMigrationManifestFromConfig({ projectRoot, configFile }),
+		loadProjectIdentity: loadProjectMigrationIdentity,
+		loadProjectExecutor: loadProjectMigrationExecutor,
+		confirm: confirmWithReadline,
+		writeStdout: (value) => process.stdout.write(`${value}\n`),
+		writeStderr: (value) => process.stderr.write(`${value}\n`),
+		onSignal: onProcessSignal,
+		cleanupTimeoutMs: 2_000,
+	};
+}
 
 function validateOptions(options: MigrateCommandOptions): void {
 	if (options.manifest && options.fromConfig) {
@@ -477,7 +479,7 @@ function safeCommandMessage(
 
 export async function runMigrateCommand(
 	options: MigrateCommandOptions,
-	dependencies: MigrateCommandDependencies = defaultDependencies,
+	dependencies: MigrateCommandDependencies = createDefaultDependencies(),
 ): Promise<number> {
 	let executor: MigrationExecutor | undefined;
 	let disposePromise: Promise<void> | undefined;

@@ -1,9 +1,8 @@
-import { execFile } from "node:child_process";
 import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
-import { promisify } from "node:util";
+import { dirname, join } from "node:path";
 
+import { runCommand } from "citty";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { MigrationSignal } from "../../../src/cli/commands/migrate.js";
@@ -11,6 +10,7 @@ import {
 	loadProjectMigrationExecutor,
 	loadProjectMigrationIdentity,
 	MIGRATE_EXIT_CODES,
+	migrateCommand,
 	readMigrationManifestFile,
 	runMigrateCommand,
 	type MigrateCommandDependencies,
@@ -695,22 +695,33 @@ describe("project-local migration module resolution", () => {
 			}),
 		);
 
-		const cliEntry = resolve(import.meta.dirname, "../../../dist/cli/index.mjs");
-		const execFileAsync = promisify(execFile);
-		const { stdout } = await execFileAsync(
-			process.execPath,
-			[
-				cliEntry,
-				"migrate",
-				"--status",
-				"--json",
-				"--cloudflare-config",
-				"cloudflare.config.ts",
-				"--cloudflare-mode",
-				"staging",
-			],
-			{ cwd: root },
-		);
+		const previousCwd = process.cwd();
+		const previousExitCode = process.exitCode;
+		let stdout = "";
+		const writeSpy = vi.spyOn(process.stdout, "write").mockImplementation((chunk) => {
+			stdout += typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8");
+			return true;
+		});
+		const stderrSpy = vi.spyOn(process.stderr, "write").mockImplementation(() => true);
+		try {
+			process.chdir(root);
+			await runCommand(migrateCommand, {
+				rawArgs: [
+					"--status",
+					"--json",
+					"--cloudflare-config",
+					"cloudflare.config.ts",
+					"--cloudflare-mode",
+					"staging",
+				],
+			});
+			expect(process.exitCode).toBe(MIGRATE_EXIT_CODES.success);
+		} finally {
+			writeSpy.mockRestore();
+			stderrSpy.mockRestore();
+			process.chdir(previousCwd);
+			process.exitCode = previousExitCode;
+		}
 		const report = JSON.parse(stdout);
 		expect(report.target).toMatchObject({
 			kind: "d1",
