@@ -4400,6 +4400,9 @@ export class EmDashRuntime {
 	/**
 	 * Resolve the entry a write targets. A slug shared by more than one locale
 	 * fails with AMBIGUOUS_LOCALE unless `locale` is given.
+	 *
+	 * Skips SEO, byline, reference, and draft-revision hydration because write
+	 * callers only inspect row metadata (id, authorId, status, locale, `_rev`).
 	 */
 	async handleContentGetForWrite(
 		collection: string,
@@ -4407,14 +4410,15 @@ export class EmDashRuntime {
 		locale?: string,
 		options: { includeTrashed?: boolean } = {},
 	) {
-		const result = options.includeTrashed
-			? await handleContentGetIncludingTrashed(this.db, collection, id, locale, {
+		return options.includeTrashed
+			? handleContentGetIncludingTrashed(this.db, collection, id, locale, {
 					refuseAmbiguousSlug: true,
+					hydrate: false,
 				})
-			: await handleContentGet(this.db, collection, id, locale, undefined, {
+			: handleContentGet(this.db, collection, id, locale, undefined, {
 					refuseAmbiguousSlug: true,
+					hydrate: false,
 				});
-		return this.hydrateDraftData(result);
 	}
 
 	/**
@@ -5933,7 +5937,15 @@ export class EmDashRuntime {
 		failureCode: "CONTENT_PUBLISH_ERROR" | "CONTENT_SCHEDULE_ERROR" | "CONTENT_UNPUBLISH_ERROR",
 		scheduledAt?: string,
 	): Promise<ContentPolicyCheck> {
-		let current = await handleContentGet(this.db, collection, id);
+		const hasHooks = this.hooks.hasHooks(name);
+		let current = await handleContentGet(
+			this.db,
+			collection,
+			id,
+			undefined,
+			undefined,
+			hasHooks ? {} : { hydrate: false },
+		);
 		if (!current.success) {
 			return {
 				allowed: false,
@@ -5970,7 +5982,7 @@ export class EmDashRuntime {
 			};
 		}
 
-		if (!this.hooks.hasHooks(name)) return { allowed: true, revision };
+		if (!hasHooks) return { allowed: true, revision };
 		if (name !== "content:beforeUnpublish") {
 			try {
 				current = await this.hydrateDraftData(current, {
@@ -6109,31 +6121,41 @@ export class EmDashRuntime {
 	}
 
 	private async publishEntry(collection: string, id: string, options: PublishOptions) {
-		const policy = await this.checkContentPolicy(
-			"content:beforePublish",
-			collection,
-			id,
-			options,
-			"PUBLISH_REJECTED",
-			"CONTENT_PUBLISH_ERROR",
-		);
-		if (!policy.allowed) {
-			if (policy.cancellation && options.origin?.source === "scheduler") {
-				const unscheduled = await handleScheduledPolicyRejection(this.db, collection, id, {
-					_rev: policy.revision,
-					rejection: this.createScheduledPolicyRejection(collection, id, policy.cancellation),
-				});
-				if (!unscheduled.success) return unscheduled;
-				await this.refreshContentUsageAfterSuccessfulWrite(collection, [unscheduled.data.item.id]);
-				this.runAfterUnscheduleHooks(
-					contentItemToRecord(unscheduled.data.item),
-					collection,
-					undefined,
-					undefined,
-					options.actor,
-				);
+		let revision = options._rev;
+		if (
+			this.hooks.hasHooks("content:beforePublish") ||
+			options.origin?.source === "scheduler" ||
+			options.expectedScheduledAt !== undefined
+		) {
+			const policy = await this.checkContentPolicy(
+				"content:beforePublish",
+				collection,
+				id,
+				options,
+				"PUBLISH_REJECTED",
+				"CONTENT_PUBLISH_ERROR",
+			);
+			if (!policy.allowed) {
+				if (policy.cancellation && options.origin?.source === "scheduler") {
+					const unscheduled = await handleScheduledPolicyRejection(this.db, collection, id, {
+						_rev: policy.revision,
+						rejection: this.createScheduledPolicyRejection(collection, id, policy.cancellation),
+					});
+					if (!unscheduled.success) return unscheduled;
+					await this.refreshContentUsageAfterSuccessfulWrite(collection, [
+						unscheduled.data.item.id,
+					]);
+					this.runAfterUnscheduleHooks(
+						contentItemToRecord(unscheduled.data.item),
+						collection,
+						undefined,
+						undefined,
+						options.actor,
+					);
+				}
+				return { success: false as const, error: policy.error };
 			}
-			return { success: false as const, error: policy.error };
+			revision = policy.revision;
 		}
 		const policyRejectionRevision = await this.getScheduledPolicyRejectionRevision(collection, id);
 		const {
@@ -6144,10 +6166,10 @@ export class EmDashRuntime {
 		} = options;
 		const result = await handleContentPublish(this.db, collection, id, {
 			...handlerOptions,
-			_rev: policy.revision,
+			...(revision === undefined ? {} : { _rev: revision }),
 		});
 		if (!result.success && options.origin?.source === "scheduler") {
-			await this.unscheduleRefusedPublish(collection, id, policy.revision, result.error);
+			await this.unscheduleRefusedPublish(collection, id, revision, result.error);
 		}
 		if (result.success && result.data) {
 			await this.clearScheduledPolicyRejection(
@@ -6197,18 +6219,25 @@ export class EmDashRuntime {
 		id: string,
 		options: ContentPolicyMutationOptions,
 	) {
-		const policy = await this.checkContentPolicy(
-			"content:beforeUnpublish",
+		let revision = options._rev;
+		if (this.hooks.hasHooks("content:beforeUnpublish")) {
+			const policy = await this.checkContentPolicy(
+				"content:beforeUnpublish",
+				collection,
+				id,
+				options,
+				"UNPUBLISH_REJECTED",
+				"CONTENT_UNPUBLISH_ERROR",
+			);
+			if (!policy.allowed) return { success: false as const, error: policy.error };
+			revision = policy.revision;
+		}
+		const result = await handleContentUnpublish(
+			this.db,
 			collection,
 			id,
-			options,
-			"UNPUBLISH_REJECTED",
-			"CONTENT_UNPUBLISH_ERROR",
+			revision === undefined ? {} : { _rev: revision },
 		);
-		if (!policy.allowed) return { success: false as const, error: policy.error };
-		const result = await handleContentUnpublish(this.db, collection, id, {
-			_rev: policy.revision,
-		});
 		if (result.success && result.data) {
 			await this.refreshContentUsageAfterSuccessfulWrite(collection, [result.data.item.id]);
 		}
@@ -6244,16 +6273,20 @@ export class EmDashRuntime {
 		scheduledAt: string,
 		options: ContentPolicyMutationOptions,
 	) {
-		const policy = await this.checkContentPolicy(
-			"content:beforeSchedule",
-			collection,
-			id,
-			options,
-			"SCHEDULE_REJECTED",
-			"CONTENT_SCHEDULE_ERROR",
-			scheduledAt,
-		);
-		if (!policy.allowed) return { success: false as const, error: policy.error };
+		let revision = options._rev;
+		if (this.hooks.hasHooks("content:beforeSchedule")) {
+			const policy = await this.checkContentPolicy(
+				"content:beforeSchedule",
+				collection,
+				id,
+				options,
+				"SCHEDULE_REJECTED",
+				"CONTENT_SCHEDULE_ERROR",
+				scheduledAt,
+			);
+			if (!policy.allowed) return { success: false as const, error: policy.error };
+			revision = policy.revision;
+		}
 		const policyRejectionRevision = await this.getScheduledPolicyRejectionRevision(collection, id);
 		const result = await handleContentSchedule(
 			this.db,
@@ -6261,7 +6294,7 @@ export class EmDashRuntime {
 			id,
 			scheduledAt,
 			this.runtimeDeps.now?.() ?? new Date(),
-			policy.revision,
+			revision,
 		);
 		if (result.success && result.data) {
 			await this.clearScheduledPolicyRejection(
