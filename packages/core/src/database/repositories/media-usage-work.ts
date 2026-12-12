@@ -230,6 +230,20 @@ export class MediaUsageWorkRepository {
 			.execute();
 	}
 
+	/**
+	 * Delete a collection's failed work. Only safe right after a full re-check of the collection is
+	 * requested, which queues every entry again.
+	 */
+	async deleteFailedForCollection(collectionId: string): Promise<number> {
+		if (!collectionId) throw new Error("Deleting failed media usage work requires a collection ID");
+		const result = await this.db
+			.deleteFrom("_emdash_media_usage_work")
+			.where("collection_id", "=", collectionId)
+			.where("state", "=", "failed")
+			.executeTakeFirst();
+		return Number(result.numDeletedRows ?? 0);
+	}
+
 	async retryOperatorWork(input: {
 		collectionId: string;
 		contentId: string;

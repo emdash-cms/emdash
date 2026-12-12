@@ -1,10 +1,11 @@
-import { apiPath, type ApiPath } from "../../api-path.js";
+import { apiPath, withQuery, type ApiPath } from "../../api-path.js";
 import { API_BASE_PATH, apiFetch } from "./client.js";
 
 const ACTIVATION_URL = apiPath`${API_BASE_PATH}/admin/media-usage/activation`;
 
 export const MEDIA_USAGE_ACTIVATION_QUERY_KEY = ["media-usage-activation"] as const;
 export const MEDIA_USAGE_PROGRESS_QUERY_KEY = ["media-usage-progress"] as const;
+export const MEDIA_USAGE_STATUS_QUERY_KEY = ["media-usage-status"] as const;
 
 export interface MediaUsageActivationStatus {
 	state: "expanded" | "activating" | "active";
@@ -36,6 +37,49 @@ export interface MediaUsageProgressAdvanceResponse {
 	nextRequestInMs: 0 | 30_000 | null;
 }
 
+export type MediaUsageCollectionState = "ready" | "indexing" | "waiting" | "failed";
+
+export interface MediaUsageCollectionError {
+	/** Stable code, mapped to a localized message in the admin. */
+	code: string;
+	occurredAt: string;
+	retryAt: string | null;
+}
+
+export interface MediaUsageCollectionStatus {
+	slug: string;
+	/** Entries in the collection, including trashed ones. */
+	entries: number;
+	/** Entries whose usage is current. */
+	indexed: number;
+	state: MediaUsageCollectionState;
+	/** When the collection last finished indexing. */
+	completedAt: string | null;
+	error: MediaUsageCollectionError | null;
+}
+
+export interface MediaUsageDeletedCollectionStatus {
+	collectionId: string;
+	slug: string;
+	state: "cleaning" | "failed";
+	error: MediaUsageCollectionError | null;
+}
+
+export interface MediaUsageStepFailure {
+	code: string;
+	occurredAt: string;
+	/** Logged with the server error, so support can find it. */
+	errorId: string;
+	/** Error class and driver code, such as `D1_ERROR`. Never the error message. */
+	cause: string | null;
+}
+
+export interface MediaUsageStatus {
+	collections: MediaUsageCollectionStatus[];
+	deletedCollections: MediaUsageDeletedCollectionStatus[];
+	lastFailure: MediaUsageStepFailure | null;
+}
+
 export type MediaUsageActivationErrorKind =
 	| "busy"
 	| "ownership_conflict"
@@ -50,6 +94,8 @@ export class MediaUsageActivationRequestError extends Error {
 	constructor(
 		readonly kind: MediaUsageActivationErrorKind,
 		readonly status: number | null,
+		/** Logged with the server error, so support can find it. */
+		readonly errorId: string | null = null,
 	) {
 		super("Media usage activation request failed");
 		this.name = "MediaUsageActivationRequestError";
@@ -106,6 +152,94 @@ async function activationFetch(input: ApiPath, init?: RequestInit): Promise<Resp
 	}
 }
 
+export async function fetchMediaUsageStatus(): Promise<MediaUsageStatus> {
+	const response = await activationFetch(apiPath`${API_BASE_PATH}/admin/media-usage/status`);
+	if (!response.ok) throw await parseActivationError(response);
+	const data = await readSuccessData(response);
+	if (!isMediaUsageStatus(data)) throw unknownResponse(response.status);
+	return data;
+}
+
+/** Re-scan every entry in a collection, as after a schema change. */
+export async function reindexMediaUsageCollection(slug: string): Promise<void> {
+	await postCollectionAction(slug, "reindex");
+}
+
+/** Re-check a collection that needs attention and clear its failed entries. */
+export async function retryMediaUsageCollection(slug: string): Promise<void> {
+	await postCollectionAction(slug, "retry");
+}
+
+async function postCollectionAction(slug: string, action: "reindex" | "retry"): Promise<void> {
+	const response = await activationFetch(
+		apiPath`${API_BASE_PATH}/admin/media-usage/collections/${slug}/${action}`,
+		{ method: "POST" },
+	);
+	if (!response.ok) throw await parseActivationError(response);
+}
+
+/** Resume cleaning up after a collection that was deleted while tracking was on. */
+export async function retryMediaUsageDeletion(collectionId: string): Promise<void> {
+	const response = await activationFetch(
+		apiPath`${API_BASE_PATH}/admin/media-usage/collection-deletions/retry`,
+		{
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ collectionId }),
+		},
+	);
+	if (!response.ok) throw await parseActivationError(response);
+}
+
+export interface MediaUsageWorkItem {
+	collectionSlug: string;
+	contentId: string;
+	state: "pending" | "retry" | "leased" | "failed";
+	attemptCount: number;
+	nextAttemptAt: string;
+	lastAttemptedAt: string | null;
+	lastErrorCode: string | null;
+	updatedAt: string;
+}
+
+export interface MediaUsageFailedWork {
+	items: MediaUsageWorkItem[];
+	/** More failed entries exist than were returned. */
+	truncated: boolean;
+}
+
+/** A collection's entries that stopped indexing, newest first, without their content. */
+export async function fetchFailedMediaUsageWork(
+	collection: string,
+	limit: number,
+): Promise<MediaUsageFailedWork> {
+	const response = await activationFetch(
+		withQuery(apiPath`${API_BASE_PATH}/admin/media-usage/work`, {
+			collection,
+			state: "failed",
+			limit,
+		}),
+	);
+	if (!response.ok) throw await parseActivationError(response);
+	const data = await readSuccessData(response);
+	if (!isRecord(data) || !Array.isArray(data.items)) throw unknownResponse(response.status);
+	return { items: data.items.filter(isWorkItem), truncated: typeof data.nextCursor === "string" };
+}
+
+function isWorkItem(value: unknown): value is MediaUsageWorkItem {
+	return (
+		isRecord(value) &&
+		typeof value.collectionSlug === "string" &&
+		typeof value.contentId === "string" &&
+		typeof value.state === "string" &&
+		isCount(value.attemptCount) &&
+		typeof value.nextAttemptAt === "string" &&
+		isNullableString(value.lastAttemptedAt) &&
+		isNullableString(value.lastErrorCode) &&
+		typeof value.updatedAt === "string"
+	);
+}
+
 async function parseActivationError(response: Response): Promise<MediaUsageActivationRequestError> {
 	if (response.status === 401 || response.status === 403) {
 		return new MediaUsageActivationRequestError("denied", response.status);
@@ -114,6 +248,8 @@ async function parseActivationError(response: Response): Promise<MediaUsageActiv
 	const body = await readJson(response);
 	const error = isRecord(body) && isRecord(body.error) ? body.error : null;
 	const code = error && typeof error.code === "string" ? error.code : null;
+	const details = error && isRecord(error.details) ? error.details : null;
+	const errorId = details && typeof details.errorId === "string" ? details.errorId : null;
 
 	switch (code) {
 		case "MEDIA_USAGE_ACTIVATION_BUSY":
@@ -132,7 +268,7 @@ async function parseActivationError(response: Response): Promise<MediaUsageActiv
 			return new MediaUsageActivationRequestError("read_failure", response.status);
 		case "MEDIA_USAGE_ACTIVATION_ADVANCE_ERROR":
 		case "MEDIA_USAGE_PROGRESS_ADVANCE_ERROR":
-			return new MediaUsageActivationRequestError("advance_failure", response.status);
+			return new MediaUsageActivationRequestError("advance_failure", response.status, errorId);
 		default:
 			return unknownResponse(response.status);
 	}
@@ -217,5 +353,69 @@ function isProgressAdvanceResponse(value: unknown): value is MediaUsageProgressA
 		value.nextRequestInMs === 0 ||
 		value.nextRequestInMs === 30_000 ||
 		value.nextRequestInMs === null
+	);
+}
+
+const COLLECTION_STATES: ReadonlySet<unknown> = new Set<MediaUsageCollectionState>([
+	"ready",
+	"indexing",
+	"waiting",
+	"failed",
+]);
+
+function isCount(value: unknown): value is number {
+	return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
+}
+
+function isCollectionError(value: unknown): value is MediaUsageCollectionError {
+	return (
+		isRecord(value) &&
+		typeof value.code === "string" &&
+		typeof value.occurredAt === "string" &&
+		isNullableString(value.retryAt)
+	);
+}
+
+function isCollectionStatus(value: unknown): value is MediaUsageCollectionStatus {
+	return (
+		isRecord(value) &&
+		typeof value.slug === "string" &&
+		isCount(value.entries) &&
+		isCount(value.indexed) &&
+		value.indexed <= value.entries &&
+		COLLECTION_STATES.has(value.state) &&
+		isNullableString(value.completedAt) &&
+		(value.error === null || isCollectionError(value.error))
+	);
+}
+
+function isDeletedCollectionStatus(value: unknown): value is MediaUsageDeletedCollectionStatus {
+	return (
+		isRecord(value) &&
+		typeof value.collectionId === "string" &&
+		typeof value.slug === "string" &&
+		(value.state === "cleaning" || value.state === "failed") &&
+		(value.error === null || isCollectionError(value.error))
+	);
+}
+
+function isStepFailure(value: unknown): value is MediaUsageStepFailure {
+	return (
+		isRecord(value) &&
+		typeof value.code === "string" &&
+		typeof value.occurredAt === "string" &&
+		typeof value.errorId === "string" &&
+		(value.cause === undefined || isNullableString(value.cause))
+	);
+}
+
+function isMediaUsageStatus(value: unknown): value is MediaUsageStatus {
+	return (
+		isRecord(value) &&
+		Array.isArray(value.collections) &&
+		value.collections.every(isCollectionStatus) &&
+		Array.isArray(value.deletedCollections) &&
+		value.deletedCollections.every(isDeletedCollectionStatus) &&
+		(value.lastFailure === null || isStepFailure(value.lastFailure))
 	);
 }

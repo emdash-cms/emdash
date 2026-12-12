@@ -353,6 +353,43 @@ export interface MediaUsageActivationAdvanceResponse {
 	activation: MediaUsageActivationStatus;
 }
 
+/** A stored indexing or cleanup failure */
+export interface MediaUsageStoredError {
+	code: string;
+	occurredAt: string;
+	retryAt: string | null;
+}
+
+/** One collection's media usage indexing state */
+export interface MediaUsageCollectionStatus {
+	slug: string;
+	entries: number;
+	indexed: number;
+	state: "ready" | "indexing" | "waiting" | "failed";
+	completedAt: string | null;
+	error: MediaUsageStoredError | null;
+}
+
+/** A deleted collection whose media usage records are still being removed */
+export interface MediaUsageDeletedCollectionStatus {
+	collectionId: string;
+	slug: string;
+	state: "cleaning" | "failed";
+	error: MediaUsageStoredError | null;
+}
+
+/** Per-collection media usage status; the collection lists are empty unless tracking is on */
+export interface MediaUsageStatusResponse {
+	collections: MediaUsageCollectionStatus[];
+	deletedCollections: MediaUsageDeletedCollectionStatus[];
+	lastFailure: {
+		code: string;
+		occurredAt: string;
+		errorId: string;
+		cause: string | null;
+	} | null;
+}
+
 export type MediaUsageCollectionDeletionState = "pending" | "retry" | "leased" | "failed";
 export type MediaUsageCollectionDeletionPhase =
 	| "fence"
@@ -1260,6 +1297,27 @@ export class EmDashClient {
 			"POST",
 			apiPath`/admin/media-usage/activation`,
 			input,
+		);
+	}
+
+	/** Read each collection's media usage indexing state and the last failed step */
+	async mediaGetUsageStatus(): Promise<MediaUsageStatusResponse> {
+		return this.request<MediaUsageStatusResponse>("GET", apiPath`/admin/media-usage/status`);
+	}
+
+	/** Re-check every entry in a collection */
+	async mediaReindexUsageCollection(slug: string): Promise<{ slug: string }> {
+		return this.request<{ slug: string }>(
+			"POST",
+			apiPath`/admin/media-usage/collections/${slug}/reindex`,
+		);
+	}
+
+	/** Re-check a collection that needs attention and clear the last failed step */
+	async mediaRetryUsageCollection(slug: string): Promise<{ slug: string }> {
+		return this.request<{ slug: string }>(
+			"POST",
+			apiPath`/admin/media-usage/collections/${slug}/retry`,
 		);
 	}
 

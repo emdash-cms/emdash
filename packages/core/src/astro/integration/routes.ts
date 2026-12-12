@@ -422,6 +422,18 @@ export function injectCoreRoutes(
 		entrypoint: resolveRoute("api/admin/media-usage/progress.ts"),
 	});
 	injectRoute({
+		pattern: "/_emdash/api/admin/media-usage/status",
+		entrypoint: resolveRoute("api/admin/media-usage/status.ts"),
+	});
+	injectRoute({
+		pattern: "/_emdash/api/admin/media-usage/collections/[slug]/reindex",
+		entrypoint: resolveRoute("api/admin/media-usage/collections/[slug]/reindex.ts"),
+	});
+	injectRoute({
+		pattern: "/_emdash/api/admin/media-usage/collections/[slug]/retry",
+		entrypoint: resolveRoute("api/admin/media-usage/collections/[slug]/retry.ts"),
+	});
+	injectRoute({
 		pattern: "/_emdash/api/admin/media-usage/collection-deletions",
 		entrypoint: resolveRoute("api/admin/media-usage/collection-deletions/index.ts"),
 	});

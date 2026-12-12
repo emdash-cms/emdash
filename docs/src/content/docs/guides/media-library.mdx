@@ -289,7 +289,7 @@ listed whether or not tracking is active. An administrator turns tracking on onc
 1. Finish current content edits. Pause scripts, imports, and other tools that write to content, then
    wait for their in-progress writes to finish.
 
-2. Open **Settings**, then **Media usage tracking**, select **Enable tracking**, and acknowledge the
+2. Open **Settings**, then **Media usage tracking**, turn on **Tracking**, and acknowledge the
    preparation steps.
 
 3. Keep editing paused while the status says **Setting up**. EmDash prepares each collection so
@@ -297,15 +297,28 @@ listed whether or not tracking is active. An administrator turns tracking on onc
    import, and MCP writes so no change can occur between that preparation and tracking becoming
    active.
 
-4. When the status changes to **Indexing existing content**, normal editing can resume. Keep the
-   settings page open while EmDash scans existing entries.
+4. When the status changes to **Indexing**, normal editing can resume. Keep the settings page open
+   while EmDash scans existing entries.
 
-5. Wait for **Ready**. If you leave the page, return later and the scan continues from its saved
+5. Wait for **Up to date**. If you leave the page, return later and the scan continues from its saved
    progress.
 </Steps>
 
 Once enabled, media usage tracking cannot be turned off. New content changes are tracked after
-capture becomes active; the background scan adds references from entries that already existed.
+capture becomes active; the scan adds references from entries that already existed.
+
+While setup, indexing, or cleanup is running, the settings page refreshes every second. Once nothing
+is running, it refreshes when you return to the tab, or when you select **Refresh** from the ⋯ menu
+on the status card. The **Collections** table
+shows how many entries each collection has indexed. To check a collection again, for example after
+fixing content that couldn't be indexed, open its menu and select **Re-index**.
+
+When something needs attention, select **Details** for the error code, the kind of error (such as
+`D1_ERROR`), when it happened, and an error ID that is also written to the server logs, or select
+**Retry** to try again. To report a problem, open the ⋯ menu on the status card
+and select **Copy debug report**. It copies the tracking, setup, and collection states, the last failure,
+and up to 25 entries that couldn't be indexed in each failed collection, as JSON. The report contains
+IDs, counts, and error codes, but no content.
 
 <Aside type="caution">
 	**Used in** checks only the references listed above. It does not inspect custom Portable Text

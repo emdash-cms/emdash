@@ -130,6 +130,9 @@ The operation ID is stable within the generated contract and is commonly used as
 | `POST` | `/_emdash/api/admin/media-usage/work/retry` | `retryMediaUsageWork` | Retry one durable media usage job |
 | `GET` | `/_emdash/api/admin/media-usage/collection-deletions` | `listMediaUsageCollectionDeletions` | List durable collection deletions |
 | `POST` | `/_emdash/api/admin/media-usage/collection-deletions/retry` | `retryMediaUsageCollectionDeletion` | Retry one collection deletion |
+| `GET` | `/_emdash/api/admin/media-usage/status` | `getMediaUsageStatus` | Get media usage status by collection |
+| `POST` | `/_emdash/api/admin/media-usage/collections/{slug}/reindex` | `reindexMediaUsageCollection` | Re-index a collection's media usage |
+| `POST` | `/_emdash/api/admin/media-usage/collections/{slug}/retry` | `retryMediaUsageCollection` | Retry a collection that needs attention |
 | `POST` | `/_emdash/api/media/upload-url` | `getMediaUploadUrl` | Get a media upload target |
 | `POST` | `/_emdash/api/media/{id}/confirm` | `confirmMediaUpload` | Confirm a media upload |
 | `PUT` | `/_emdash/api/media/{id}/upload` | `uploadPendingMedia` | Upload a pending media file through EmDash |
@@ -601,7 +604,7 @@ Folder names are trimmed, limited to 200 characters, and compared after Unicode 
 
 ### Repair media usage
 
-Media usage activation, progress, work queues, deletion cleanup, and repair are operator operations under `/_emdash/api/admin/media-usage/`. Session users need `schema:manage`; Bearer tokens also need the `admin` scope.
+Media usage activation, progress, status, work queues, deletion cleanup, and repair are operator operations under `/_emdash/api/admin/media-usage/`. Session users need `schema:manage`; Bearer tokens also need the `admin` scope.
 
 If tracking is off, pause direct database writers before activation. EmDash temporarily blocks content and schema writes sent through its APIs while setup runs, but it cannot stop another process that writes directly to the database.
 
@@ -616,7 +619,9 @@ If tracking is off, pause direct database writers before activation. EmDash temp
 
 </Steps>
 
-If a write request times out or returns `409` or `500`, read the activation and progress state before retrying. Completed batches remain recorded. When `lastErrorCode` is set, keep direct writers stopped, resolve the reported problem, and send one confirmed retry. Activation cannot be cancelled or reset after it starts, so test this procedure against a staging copy and keep a current database backup.
+If a write request times out or returns `409` or `500`, read the activation and progress state before retrying. Completed batches remain recorded. A failed activation or progress request returns `error.details.errorId`, which is also written to the server logs, and the status operation reports the last failed step until a later step succeeds. Its `cause` names the error class and driver code, such as `D1_ERROR` or a PostgreSQL SQLSTATE, without the error message. When `lastErrorCode` is set, keep direct writers stopped, resolve the reported problem, and send one confirmed retry. Activation cannot be cancelled or reset after it starts, so test this procedure against a staging copy and keep a current database backup.
+
+The re-index operation checks every entry in a collection again and discards the collection's failed entries. The retry operation does the same for a collection that needs attention, and also clears the last failed step that the status operation reports.
 
 The work-list operations expose failed or delayed entry indexing without returning content, media references, lease tokens, raw database errors, or an exact backlog count. Retrying one item is idempotent. `409 WORK_LEASE_ACTIVE` means a worker is still processing the item; the response includes `details.leaseExpiresAt`, so wait until that time and read the item again before retrying. `409 WORK_CHANGED` means another request changed the work item; read its current state rather than overwriting the newer work.
 

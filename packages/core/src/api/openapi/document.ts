@@ -71,6 +71,9 @@ import {
 	mediaUsageDetailsResponseSchema,
 	mediaUsageProgressSchema,
 	mediaUsageProgressAdvanceResponseSchema,
+	mediaUsageCollectionActionResponseSchema,
+	mediaUsageCollectionParams,
+	mediaUsageStatusResponseSchema,
 	mediaUsageCollectionDeletionListQuery,
 	mediaUsageCollectionDeletionListResponseSchema,
 	mediaUsageCollectionDeletionRetryBody,
@@ -1496,6 +1499,66 @@ function buildMediaPaths(maxUploadSize: number) {
 						description: "The job has a live lease or changed concurrently",
 						content: { [JSON_CONTENT]: { schema: mediaUsageWorkRetryConflictSchema } },
 					},
+				},
+			},
+		},
+		"/_emdash/api/admin/media-usage/status": {
+			get: {
+				operationId: "getMediaUsageStatus",
+				summary: "Get media usage status by collection",
+				description:
+					"Returns each collection's indexing state and entry counts, deleted collections still being cleaned up, and the last failed maintenance step. Requires `schema:manage`; bearer tokens also require the `admin` scope.",
+				tags: ["Media"],
+				responses: {
+					"200": {
+						description: "Media usage status by collection",
+						content: {
+							[JSON_CONTENT]: { schema: successEnvelope(mediaUsageStatusResponseSchema) },
+						},
+					},
+					...authErrors,
+					...standardErrors(409),
+					...standardErrors(500),
+				},
+			},
+		},
+		"/_emdash/api/admin/media-usage/collections/{slug}/reindex": {
+			post: {
+				operationId: "reindexMediaUsageCollection",
+				summary: "Re-index a collection's media usage",
+				description:
+					"Queues a full re-check of every entry in the collection. Requires `schema:manage`; bearer tokens also require the `admin` scope.",
+				tags: ["Media"],
+				requestParams: { path: mediaUsageCollectionParams },
+				responses: {
+					"200": {
+						description: "Re-check queued",
+						content: {
+							[JSON_CONTENT]: { schema: successEnvelope(mediaUsageCollectionActionResponseSchema) },
+						},
+					},
+					...authErrors,
+					...standardErrors(400, 404, 409, 500),
+				},
+			},
+		},
+		"/_emdash/api/admin/media-usage/collections/{slug}/retry": {
+			post: {
+				operationId: "retryMediaUsageCollection",
+				summary: "Retry a collection that needs attention",
+				description:
+					"Queues a full re-check of the collection and clears entries that ran out of attempts. Requires `schema:manage`; bearer tokens also require the `admin` scope.",
+				tags: ["Media"],
+				requestParams: { path: mediaUsageCollectionParams },
+				responses: {
+					"200": {
+						description: "Retry queued",
+						content: {
+							[JSON_CONTENT]: { schema: successEnvelope(mediaUsageCollectionActionResponseSchema) },
+						},
+					},
+					...authErrors,
+					...standardErrors(400, 404, 409, 500),
 				},
 			},
 		},
