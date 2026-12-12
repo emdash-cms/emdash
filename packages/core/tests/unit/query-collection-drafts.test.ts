@@ -56,11 +56,14 @@ describe("getEmDashCollection draft revisions", () => {
 		);
 	}
 
-	it("serves every entry's draft in edit mode, like getEmDashEntry", async () => {
+	it.each([
+		["edit mode", { editMode: true }],
+		["draft mode outside editing controls", { editMode: false, draftMode: true }],
+	])("serves every entry's draft in %s, like getEmDashEntry", async (_mode, context) => {
 		await publishedWithDraft("first", "First live", "First draft");
 		await publishedWithDraft("second", "Second live", "Second draft");
 
-		const { list, single } = await runWithContext({ editMode: true, db: ctx.db }, async () => ({
+		const { list, single } = await runWithContext({ ...context, db: ctx.db }, async () => ({
 			list: await getEmDashCollection("post"),
 			single: await getEmDashEntry("post", "first"),
 		}));
@@ -69,19 +72,22 @@ describe("getEmDashCollection draft revisions", () => {
 		expect(single.entry?.data).toMatchObject({ title: "First draft" });
 	});
 
-	it("pages through drafts in edit mode with the row's sort order", async () => {
+	it("pages through drafts in draft mode outside editing controls with the row's sort order", async () => {
 		await publishedWithDraft("first", "First live", "First draft");
 		await publishedWithDraft("second", "Second live", "Second draft");
 
-		const pages = await runWithContext({ editMode: true, db: ctx.db }, async () => {
-			const one = await getEmDashCollection("post", { limit: 1, orderBy: { title: "asc" } });
-			const two = await getEmDashCollection("post", {
-				limit: 1,
-				orderBy: { title: "asc" },
-				cursor: one.nextCursor,
-			});
-			return [one, two];
-		});
+		const pages = await runWithContext(
+			{ editMode: false, draftMode: true, db: ctx.db },
+			async () => {
+				const one = await getEmDashCollection("post", { limit: 1, orderBy: { title: "asc" } });
+				const two = await getEmDashCollection("post", {
+					limit: 1,
+					orderBy: { title: "asc" },
+					cursor: one.nextCursor,
+				});
+				return [one, two];
+			},
+		);
 
 		expect(pages.map((page) => titles(page.entries))).toEqual([
 			{ first: "First draft" },

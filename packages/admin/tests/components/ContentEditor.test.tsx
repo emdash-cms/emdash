@@ -3376,7 +3376,7 @@ describe("ContentEditor", () => {
 
 			await expect
 				.element(screen.getByRole("link", { name: "Live View" }))
-				.toHaveAttribute("href", "/pl/posts/my-post");
+				.toHaveAttribute("href", "/pl/posts/my-post?_edit=1");
 		});
 
 		it("keeps actions reachable when crossing from mobile to desktop layout", async () => {

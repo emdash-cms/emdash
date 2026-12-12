@@ -67,6 +67,11 @@ export interface EmDashRequestContext {
 	/** Whether the current request is in visual editing mode */
 	editMode: boolean;
 	/**
+	 * Whether the request is authorized to access drafts for every entry in a
+	 * collection, independently of whether visual editing controls are enabled.
+	 */
+	draftMode?: boolean;
+	/**
 	 * The response may be stored by Astro's route cache.
 	 *
 	 * Cache hits never execute the Worker. A request that reaches rendering is

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { contentUrl, sanitizeRedirectUrl } from "../../src/lib/url";
+import { contentUrl, editorPreviewUrl, sanitizeRedirectUrl } from "../../src/lib/url";
 
 describe("contentUrl", () => {
 	it("prefixes published links with the entry's non-default locale", () => {
@@ -56,6 +56,14 @@ describe("contentUrl", () => {
 				basePath: "/blog",
 			}),
 		).toBe("/blog/fr/posts/bonjour");
+	});
+});
+
+describe("editorPreviewUrl", () => {
+	it("preserves the base path, query, and hash while enabling draft preview", () => {
+		expect(editorPreviewUrl("/blog/posts?tab=details#code")).toBe(
+			"/blog/posts?tab=details&_edit=1#code",
+		);
 	});
 });
 
