@@ -929,6 +929,76 @@ describe("ContentEditor", () => {
 			await expect.element(screen.getByLabelText("Slug")).toHaveValue("hello-world");
 		});
 
+		it("normalizes a manually entered slug on blur and saves the normalized value", async () => {
+			const onSave = vi.fn();
+			const screen = await renderEditor({ isNew: true, onSave });
+			await screen.getByLabelText("Title").fill("My Entry");
+			const slugInput = screen.getByLabelText("Slug");
+			await slugInput.fill("/My Entry/");
+			await expect.element(slugInput).toHaveValue("/My Entry/");
+
+			await screen.getByLabelText("Title").click();
+			await expect.element(slugInput).toHaveValue("My-Entry");
+
+			await screen.getByRole("button", { name: "Save" }).first().click();
+			expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ slug: "My-Entry" }));
+		});
+
+		it.each([
+			[" /Café/東京 Guide/ ", "Café/東京-Guide"],
+			[" //My Entry// ", "My-Entry"],
+			["My Entry", "My-Entry"],
+			[" / My Entry / ", "My-Entry"],
+			["docs/intro", "docs/intro"],
+			["my - entry", "my-entry"],
+			["docs / intro", "docs/intro"],
+			["docs - / - intro", "docs/intro"],
+			["docs/ /intro", "docs/intro"],
+			["docs/ - /intro", "docs/intro"],
+			["iOS-Guide", "iOS-Guide"],
+			["README", "README"],
+			["Café/東京-Guide", "Café/東京-Guide"],
+			["iOS--Guide", "iOS--Guide"],
+			["docs-/--Intro", "docs-/--Intro"],
+			["   ", ""],
+			["", ""],
+		])("normalizes slug %j to %j on blur", async (value, normalized) => {
+			const screen = await renderEditor({ isNew: true });
+			const slugInput = screen.getByLabelText("Slug");
+			await slugInput.fill(value);
+			await expect.element(slugInput).toHaveValue(value);
+
+			await screen.getByLabelText("Title").click();
+			await expect.element(slugInput).toHaveValue(normalized);
+		});
+
+		it("normalizes an edited slug on an existing item and preserves its case", async () => {
+			const onSave = vi.fn();
+			const item = makeItem({ slug: "iOS-Guide" });
+			const screen = await renderEditor({ isNew: false, item, onSave });
+			const slugInput = screen.getByLabelText("Slug");
+			await slugInput.fill("/iOS Guide v2/");
+			await screen.getByLabelText("Title").click();
+			await expect.element(slugInput).toHaveValue("iOS-Guide-v2");
+
+			await screen.getByRole("button", { name: "Save" }).first().click();
+			expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ slug: "iOS-Guide-v2" }));
+		});
+
+		it("preserves an existing slug when blur does not follow a slug edit", async () => {
+			const onSave = vi.fn();
+			const item = makeItem({ slug: "/Legacy Path/" });
+			const screen = await renderEditor({ isNew: false, item, onSave });
+			const slugInput = screen.getByLabelText("Slug");
+			await slugInput.click();
+			await screen.getByLabelText("Title").click();
+			await expect.element(slugInput).toHaveValue("/Legacy Path/");
+
+			await screen.getByLabelText("Title").fill("Changed title");
+			await screen.getByRole("button", { name: "Save" }).first().click();
+			expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ slug: "/Legacy Path/" }));
+		});
+
 		it("slug accepts manual override", async () => {
 			const screen = await renderEditor({ isNew: true });
 			const slugInput = screen.getByLabelText("Slug");
