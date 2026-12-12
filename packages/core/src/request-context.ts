@@ -119,6 +119,8 @@ export interface EmDashRequestContext {
 	 * and `requestCached`.
 	 */
 	metrics?: RequestMetrics;
+	/** Request-local identities for cache keys that depend on an object, such as a database. */
+	cacheScopes?: Map<object, number>;
 	/** Deferred work that owns resources scoped to this request. */
 	deferredTasks?: DeferredTaskTracker;
 	/**

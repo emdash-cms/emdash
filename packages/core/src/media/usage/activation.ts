@@ -3,7 +3,11 @@ import { ulid } from "ulidx";
 
 import { isPostgres, tableExists } from "../../database/dialect-helpers.js";
 import type { Database, MediaUsageActivationTable } from "../../database/types.js";
-import { clearRequestCacheEntry, setRequestCacheEntry } from "../../request-cache.js";
+import {
+	clearRequestCacheEntry,
+	scopedRequestCacheKey,
+	setRequestCacheEntry,
+} from "../../request-cache.js";
 import {
 	installMediaUsageCaptureTriggers,
 	verifyMediaUsageCaptureTriggers,
@@ -12,35 +16,16 @@ import {
 const ACTIVATION_KEY = "incremental_capture";
 const ACTIVATION_ERROR_CODE = "MEDIA_USAGE_ACTIVATION_FAILED";
 export const MEDIA_USAGE_ACTIVATION_RUNTIME_GENERATION = 1;
-const ACTIVATION_DB_ID_STORE_KEY = Symbol.for("@emdash-cms/core/media-usage-activation-db-ids@1");
-
-interface ActivationDbIdStore {
-	ids: WeakMap<Kysely<Database>, number>;
-	nextId: number;
-}
-
-function getActivationDbId(db: Kysely<Database>): number {
-	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- globalThis singleton pattern
-	const holder = globalThis as Record<symbol, ActivationDbIdStore | undefined>;
-	let store = holder[ACTIVATION_DB_ID_STORE_KEY];
-	if (!store) {
-		store = { ids: new WeakMap(), nextId: 1 };
-		holder[ACTIVATION_DB_ID_STORE_KEY] = store;
-	}
-	let id = store.ids.get(db);
-	if (id === undefined) {
-		id = store.nextId++;
-		store.ids.set(db, id);
-	}
-	return id;
-}
 
 export function getIncrementalCaptureActiveCacheKey(db: Kysely<Database>): string {
-	return `mediaUsage:incrementalCaptureActive:${getActivationDbId(db)}`;
+	return scopedRequestCacheKey(db, "mediaUsage:incrementalCaptureActive");
 }
 
 export function seedIncrementalCaptureActive(db: Kysely<Database>, active: boolean): void {
-	setRequestCacheEntry(getIncrementalCaptureActiveCacheKey(db), active);
+	const key = getIncrementalCaptureActiveCacheKey(db);
+	// Another request can finish activation between the write fence and the write.
+	if (active) setRequestCacheEntry(key, true);
+	else clearRequestCacheEntry(key);
 }
 
 export function invalidateIncrementalCaptureActive(db: Kysely<Database>): void {

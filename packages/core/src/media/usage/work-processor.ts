@@ -8,9 +8,9 @@ import {
 import { MediaUsageRepository } from "../../database/repositories/media-usage.js";
 import { withTransaction } from "../../database/transaction.js";
 import type { Database } from "../../database/types.js";
-import { requestCached } from "../../request-cache.js";
+import { peekRequestCache } from "../../request-cache.js";
 import { getRequestContext } from "../../request-context.js";
-import { getIncrementalCaptureActiveCacheKey } from "./activation.js";
+import { getIncrementalCaptureActiveCacheKey, seedIncrementalCaptureActive } from "./activation.js";
 import { loadCurrentCollectionMediaUsageFieldRows } from "./content-fields.js";
 import {
 	contentRefreshKey,
@@ -446,14 +446,16 @@ function canContinueBulkWork(): boolean {
 }
 
 async function isIncrementalCaptureActive(db: Kysely<Database>): Promise<boolean> {
-	return requestCached(getIncrementalCaptureActiveCacheKey(db), async () => {
-		const row = await db
-			.selectFrom("_emdash_media_usage_activation")
-			.select("state")
-			.where("task_key", "=", "incremental_capture")
-			.executeTakeFirst();
-		return row?.state === "active";
-	});
+	const active = peekRequestCache<boolean>(getIncrementalCaptureActiveCacheKey(db));
+	if (active) return active;
+	const row = await db
+		.selectFrom("_emdash_media_usage_activation")
+		.select("state")
+		.where("task_key", "=", "incremental_capture")
+		.executeTakeFirst();
+	if (row?.state !== "active") return false;
+	seedIncrementalCaptureActive(db, true);
+	return true;
 }
 
 function retryDelaySeconds(attemptCount: number): number {

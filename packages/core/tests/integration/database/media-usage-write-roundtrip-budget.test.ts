@@ -72,7 +72,7 @@ describeEachDialect("media usage write round-trip budget", (dialect) => {
 
 		const recorder = trackQueries(ctx.db);
 		const outcome = await runWithContext(
-			{ requestId: "req-steady", metrics: createRequestMetrics() },
+			{ editMode: false, metrics: createRequestMetrics(performance.now()) },
 			async () => {
 				const fence = await readSiteWriteFence(recorder.db);
 				expect(fence.error).toBeNull();
@@ -187,7 +187,7 @@ describeEachDialect("media usage write round-trip budget", (dialect) => {
 
 		const recorder = trackQueries(ctx.db);
 		const result = await runWithContext(
-			{ requestId: "req-publish", metrics: createRequestMetrics() },
+			{ editMode: false, metrics: createRequestMetrics(performance.now()) },
 			async () => {
 				const fence = await readSiteWriteFence(recorder.db);
 				expect(fence.error).toBeNull();
@@ -271,50 +271,64 @@ describeEachDialect("media usage write round-trip budget", (dialect) => {
 	});
 
 	it("scopes request-cached activation state to each database instance", async () => {
-		const otherCtx = await setupForDialect(dialect);
+		const other = await setupForDialect(dialect);
 		try {
 			const fixture = await createActiveFixture(ctx, "posts");
 			await insertEntry(ctx, fixture, "entry-db-iso", "media-iso");
 
-			const outcome = await runWithContext(
-				{ requestId: "req-two-dbs", metrics: createRequestMetrics() },
-				async () => {
-					const inactiveFence = await readSiteWriteFence(otherCtx.db);
-					expect(inactiveFence.error).toBeNull();
-					return processMediaUsageWorkAfterWrite(ctx.db, "posts", "entry-db-iso");
-				},
-			);
-			expect(outcome).toEqual({ outcome: "completed", claimed: true });
+			await runWithContext({ editMode: false }, async () => {
+				expect((await readSiteWriteFence(ctx.db)).error).toBeNull();
+				expect(await processMediaUsageWorkAfterWrite(other.db, "posts", "entry-db-iso")).toEqual({
+					outcome: "inactive",
+					claimed: false,
+				});
+				expect(await processMediaUsageWorkAfterWrite(ctx.db, "posts", "entry-db-iso")).toEqual({
+					outcome: "completed",
+					claimed: true,
+				});
+			});
 		} finally {
-			await teardownForDialect(otherCtx);
+			await teardownForDialect(other);
 		}
 	});
 
-	it("invalidates request-cached activation state when activation transitions in the same request", async () => {
-		const registry = new SchemaRegistry(ctx.db);
-		await registry.createCollection({ slug: "posts", label: "Posts" });
-		await registry.createField("posts", { slug: "title", label: "Title", type: "string" });
-		await registry.createField("posts", { slug: "website", label: "Website", type: "url" });
-		await registry.createField("posts", { slug: "hero", label: "Hero", type: "image" });
+	it.each(["the same request", "another request"])(
+		"processes the write when capture is activated by %s after the initial check",
+		async (source) => {
+			const registry = new SchemaRegistry(ctx.db);
+			await registry.createCollection({ slug: "posts", label: "Posts" });
+			await registry.createField("posts", { slug: "title", label: "Title", type: "string" });
+			await registry.createField("posts", { slug: "website", label: "Website", type: "url" });
+			await registry.createField("posts", { slug: "hero", label: "Hero", type: "image" });
 
-		const outcome = await runWithContext(
-			{ requestId: "req-activation-transition", metrics: createRequestMetrics() },
-			async () => {
-				const initialFence = await readSiteWriteFence(ctx.db);
-				expect(initialFence.error).toBeNull();
-
-				let activation = await activateMediaUsageCapture(ctx.db, { writersDrained: true });
-				for (let step = 0; step < 3 && activation.outcome === "activating"; step++) {
-					activation = await activateMediaUsageCapture(ctx.db, { writersDrained: true });
+			async function activate() {
+				let result = await activateMediaUsageCapture(ctx.db, { writersDrained: true });
+				for (let step = 0; step < 3 && result.outcome === "activating"; step++) {
+					result = await activateMediaUsageCapture(ctx.db, { writersDrained: true });
 				}
-				expect(activation.outcome).toBe("active");
+				expect(result.outcome).toBe("active");
+			}
 
-				await insertEntry(ctx, { tableName: "ec_posts" }, "entry-post-activate", "media-act");
-				return processMediaUsageWorkAfterWrite(ctx.db, "posts", "entry-post-activate");
-			},
-		);
-		expect(outcome).toEqual({ outcome: "completed", claimed: true });
-	});
+			await runWithContext({ editMode: false }, async () => {
+				expect((await readSiteWriteFence(ctx.db)).error).toBeNull();
+				expect(await processMediaUsageWorkAfterWrite(ctx.db, "posts", "before")).toEqual({
+					outcome: "inactive",
+					claimed: false,
+				});
+				if (source === "another request") {
+					await runWithContext({ editMode: false }, activate);
+				} else {
+					await activate();
+				}
+
+				await insertEntry(ctx, { tableName: "ec_posts" }, "after", "media-act");
+				expect(await processMediaUsageWorkAfterWrite(ctx.db, "posts", "after")).toEqual({
+					outcome: "completed",
+					claimed: true,
+				});
+			});
+		},
+	);
 });
 
 async function createActiveFixture(ctx: DialectTestContext, slug: string) {
