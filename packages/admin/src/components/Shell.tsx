@@ -1,3 +1,4 @@
+import { LinkButton } from "@cloudflare/kumo";
 import { normalizePluginPagePath } from "@emdash-cms/blocks";
 import type { MessageDescriptor } from "@lingui/core";
 import { useLingui } from "@lingui/react/macro";
@@ -7,6 +8,7 @@ import * as React from "react";
 import type { AdminManifest } from "../lib/api/client.js";
 import { useCurrentUser } from "../lib/api/current-user";
 import type { BreadcrumbRouteMeta } from "../lib/breadcrumb-trail.js";
+import { cn } from "../lib/utils";
 import { getLocaleDir } from "../locales/config.js";
 import { useLocale } from "../locales/useLocale.js";
 import { BreadcrumbProvider } from "./AdminBreadcrumbs.js";
@@ -34,6 +36,19 @@ declare module "@tanstack/react-router" {
 		/** Places the route under a parent page in the header's breadcrumb trail. */
 		breadcrumb?: BreadcrumbRouteMeta;
 	}
+}
+
+const MAIN_CONTENT_ID = "emdash-main-content";
+
+/**
+ * Focuses `<main>` for the skip link. It is focusable only until focus leaves it, so a click on
+ * its empty space still leaves focus on the body, which other code reads as focus lost.
+ */
+function focusMain(main: HTMLElement | null) {
+	if (!main) return;
+	main.tabIndex = -1;
+	main.addEventListener("blur", () => main.removeAttribute("tabindex"), { once: true });
+	main.focus({ preventScroll: true });
 }
 
 export interface ShellProps {
@@ -74,6 +89,7 @@ export interface ShellProps {
 export function Shell({ children, manifest }: ShellProps) {
 	const [welcomeModalOpen, setWelcomeModalOpen] = React.useState(false);
 	const { t, i18n } = useLingui();
+	const mainRef = React.useRef<HTMLElement>(null);
 
 	const { data: user } = useCurrentUser();
 	const { locale } = useLocale();
@@ -159,6 +175,18 @@ export function Shell({ children, manifest }: ShellProps) {
 					} as React.CSSProperties
 				}
 			>
+				<LinkButton
+					href={`#${MAIN_CONTENT_ID}`}
+					variant="primary"
+					onClick={(event) => {
+						event.preventDefault();
+						focusMain(mainRef.current);
+					}}
+					className="fixed top-3 start-3 z-50 -translate-y-[calc(100%+--spacing(5))] focus:translate-y-0"
+				>
+					{t`Skip to main content`}
+				</LinkButton>
+
 				{/* Sidebar navigation */}
 				<SidebarNav manifest={manifest} />
 
@@ -175,11 +203,14 @@ export function Shell({ children, manifest }: ShellProps) {
 					    an overflow-hidden box, pushing the page up under the header. A
 					    clipping box isn't a scroll container, so it also needs min-h-0. */}
 						<main
-							className={
+							ref={mainRef}
+							id={MAIN_CONTENT_ID}
+							className={cn(
+								"outline-none",
 								fullBleed
 									? "min-h-0 flex-1 overflow-clip bg-kumo-elevated"
-									: "flex-1 overflow-y-auto bg-kumo-elevated p-6"
-							}
+									: "flex-1 overflow-y-auto bg-kumo-elevated p-6",
+							)}
 						>
 							{children}
 						</main>
