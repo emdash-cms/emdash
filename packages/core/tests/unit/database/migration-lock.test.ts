@@ -1,6 +1,6 @@
 import type { DialectAdapter } from "kysely";
-import { Kysely, SqliteDialect } from "kysely";
-import { describe, expect, it } from "vitest";
+import { Kysely, SqliteDialect, sql } from "kysely";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { NodeSqliteCompatDatabase as Database } from "#node-sqlite";
 
@@ -15,6 +15,11 @@ class LockingSqliteDialect extends SqliteDialect {
 }
 
 const LOCK_WRITE = /^update "_emdash_migrations_lock" set "is_locked" = \?/i;
+const LOCK_OPTIONS = { lockTable: "_emdash_migrations_lock", lockRowId: "migration_lock" };
+
+afterEach(() => {
+	vi.useRealTimers();
+});
 
 describe("LockingSqliteAdapter", () => {
 	it("releases the lock after a successful run when the first release write fails", async () => {
@@ -33,6 +38,46 @@ describe("LockingSqliteAdapter", () => {
 		try {
 			await expect(runMigrations(db)).resolves.toEqual({ applied: [...MIGRATION_NAMES] });
 			expect(await readMigrationLock(db)).toBeNull();
+		} finally {
+			await db.destroy();
+		}
+	});
+
+	it("renews its lease while it holds the lock and removes it on release", async () => {
+		vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+		const sqlite = new Database(":memory:");
+		sqlite.exec(`
+			CREATE TABLE _emdash_migrations_lock (id TEXT PRIMARY KEY, is_locked INTEGER NOT NULL DEFAULT 0);
+			INSERT INTO _emdash_migrations_lock (id, is_locked) VALUES ('migration_lock', 0);
+		`);
+		const db = new Kysely<EmDashDatabase>({
+			dialect: new LockingSqliteDialect({ database: sqlite }),
+		});
+		const adapter = db.getExecutor().adapter as LockingSqliteAdapter;
+		const leases = async () =>
+			(
+				await sql<{ id: string; is_locked: number }>`
+					SELECT id, is_locked FROM _emdash_migrations_lock WHERE id != 'migration_lock'
+				`.execute(db)
+			).rows;
+		try {
+			await adapter.acquireMigrationLock(db, LOCK_OPTIONS);
+			const heldSince = await readMigrationLock(db);
+			expect(await leases()).toEqual([
+				{ id: `migration_lock_lease:${heldSince}`, is_locked: expect.any(Number) },
+			]);
+
+			await sql`UPDATE _emdash_migrations_lock SET is_locked = 0 WHERE id != 'migration_lock'`.execute(
+				db,
+			);
+			await vi.advanceTimersByTimeAsync(10_000);
+			const [renewed] = await leases();
+			expect(renewed?.is_locked).toBeGreaterThan(Date.now() - 5_000);
+
+			await adapter.releaseMigrationLock(db, LOCK_OPTIONS);
+			await vi.advanceTimersByTimeAsync(30_000);
+			expect(await readMigrationLock(db)).toBeNull();
+			expect(await leases()).toEqual([]);
 		} finally {
 			await db.destroy();
 		}

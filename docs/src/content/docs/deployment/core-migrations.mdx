@@ -192,7 +192,11 @@ Node deployments and the development server apply these migrations at startup re
 
 ## Release a stuck migration lock
 
-A D1 migration run that stops before it releases the migration lock leaves the lock held. This happens when a CI job is cancelled during `emdash migrate`, when a Worker in `auto` mode stops during a runtime migration, or when a development server is stopped while it applies migrations. A run that fails with a migration error releases the lock. EmDash does not release a lock it does not hold, because the holder may still be applying migrations or may have stopped partway through one. Until the lock is released, the site cannot apply its pending migrations. Once the lock has been held for more than a minute, a site in `auto` mode answers requests with a 503 response, as `check` mode does while migrations are pending.
+A D1 migration run that stops before it releases the migration lock leaves the lock held. This happens when a CI job is cancelled during `emdash migrate`, when a Worker in `auto` mode stops during a runtime migration, or when a development server is stopped while it applies migrations. A run that fails with a migration error releases the lock.
+
+While a run holds the lock, it renews a lease on it every ten seconds. When a run stops without releasing the lock, its lease is no longer renewed, and once the lease is more than a minute old the next migration run takes the lock over and applies the pending migrations. It runs the migration that was cut off again from the start, which succeeds for migrations that can restart after any completed statement. If that migration fails, the run releases the lock and reports the failure; treat the migration as left partway through and follow the entry for an ambiguous D1 write in [Troubleshooting](#troubleshooting).
+
+EmDash does not release any other lock it does not hold, because the holder may still be applying migrations. This covers a lock whose lease is still renewed and a lock taken by an EmDash version before leases, which has none. Until such a lock is released, the site cannot apply its pending migrations. Once the lock has been held for more than a minute, a site in `auto` mode answers requests with a 503 response, as `check` mode does while migrations are pending.
 
 After the lock has been held for more than a minute, `emdash migrate` and runtime migrations stop waiting for it and report the following error:
 

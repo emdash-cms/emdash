@@ -1,5 +1,5 @@
 import type { Kysely, MigrationLockOptions } from "kysely";
-import { SqliteAdapter } from "kysely";
+import { SqliteAdapter, sql } from "kysely";
 import { MIGRATION_LOCK_ID } from "kysely/migration";
 
 import { isMissingTableError } from "../utils/db-errors.js";
@@ -8,6 +8,31 @@ import { MIGRATION_LOCK_BUSY_MESSAGE } from "./pg-migration-lock.js";
 export const MIGRATION_LOCK_TABLE = "_emdash_migrations_lock";
 
 const RELEASE_ATTEMPTS = 3;
+
+/**
+ * A run that holds the lock keeps a lease row next to the lock row, with the id
+ * `migration_lock_lease:<lock id>`, and renews it every LEASE_RENEW_MS while it
+ * runs. A run cancelled partway (a Worker request whose time ran out, a killed
+ * CLI) stops renewing. Once its lease is older than MIGRATION_LOCK_LEASE_MS,
+ * the next run takes the lock over in one conditional write and applies the
+ * pending migrations, re-running the one that was cut off. A lock without a
+ * lease row, taken by a build before leases, is still left for a person.
+ */
+const LEASE_ROW_PREFIX = "migration_lock_lease:";
+const MIGRATION_LOCK_LEASE_MS = 60_000;
+const LEASE_RENEW_MS = 10_000;
+
+/** The database's clock, so lease ages do not depend on the clocks of the runs. */
+const DATABASE_NOW_MS = sql<number>`(CAST(strftime('%s', 'now') AS INTEGER) * 1000)`;
+
+function leaseRowId(heldSince: number): string {
+	return `${LEASE_ROW_PREFIX}${heldSince}`;
+}
+
+interface HeldLock {
+	heldSince: number;
+	renewal: ReturnType<typeof setInterval>;
+}
 
 const RELEASE_LOCK_DOCS_URL =
 	"https://docs.emdashcms.com/deployment/core-migrations/#release-a-stuck-migration-lock";
@@ -34,13 +59,12 @@ export function busyLockHeldSince(error: unknown): number | undefined {
  * Kysely creates the lock table with a single row, but none of its adapters
  * writes to it. The holder stores the time it took the lock in `is_locked`
  * (0 means free) and clears the row only while it still holds that time. A
- * lock whose holder never released it stays until `clearMigrationLock` runs or
- * another run takes it over: the holder may still be migrating, or may have
- * stopped partway through a migration.
+ * lock whose holder never released it stays until its lease expires (see
+ * LEASE_ROW_PREFIX), `clearMigrationLock` runs, or a person takes it over.
  */
 export class LockingSqliteAdapter extends SqliteAdapter {
 	// eslint-disable-next-line typescript/no-explicit-any -- matches the DialectAdapter signature
-	readonly #held = new WeakMap<Kysely<any>, number>();
+	readonly #held = new WeakMap<Kysely<any>, HeldLock>();
 	#takeOverFrom: number | undefined;
 
 	/**
@@ -61,6 +85,13 @@ export class LockingSqliteAdapter extends SqliteAdapter {
 		const takeOverFrom = this.#takeOverFrom;
 		this.#takeOverFrom = undefined;
 		const heldSince = Date.now();
+		// The lease is written before the lock, so no lock of this build is ever
+		// held without one.
+		await db
+			.insertInto(options.lockTable)
+			.values({ id: leaseRowId(heldSince), is_locked: DATABASE_NOW_MS })
+			.onConflict((conflict) => conflict.column("id").doUpdateSet({ is_locked: DATABASE_NOW_MS }))
+			.execute();
 		const claim = db
 			.updateTable(options.lockTable)
 			.set({ is_locked: heldSince })
@@ -70,18 +101,56 @@ export class LockingSqliteAdapter extends SqliteAdapter {
 				? claim.where("is_locked", "=", 0)
 				: claim.where("is_locked", "in", [0, takeOverFrom])
 		).executeTakeFirst();
-		if (result.numUpdatedRows !== 1n) {
-			const row = await db
-				.selectFrom(options.lockTable)
-				.select("is_locked")
-				.where("id", "=", options.lockRowId)
-				.executeTakeFirst()
-				.catch(() => undefined);
-			throw Object.assign(new Error(MIGRATION_LOCK_BUSY_MESSAGE), {
-				heldSince: Number(row?.is_locked ?? 0),
-			});
+		if (result.numUpdatedRows === 1n) {
+			if (takeOverFrom !== undefined) await deleteLease(db, options, takeOverFrom);
+		} else {
+			let holder = await readHolder(db, options);
+			const tookOver =
+				takeOverFrom === undefined &&
+				holder > 0 &&
+				(await takeOverExpiredLease(db, options, holder, heldSince));
+			if (!tookOver) {
+				// Another run may have taken the expired lock first; report that run's lock.
+				if (takeOverFrom === undefined && holder > 0) holder = await readHolder(db, options);
+				await deleteLease(db, options, heldSince);
+				throw Object.assign(new Error(MIGRATION_LOCK_BUSY_MESSAGE), { heldSince: holder });
+			}
 		}
-		this.#held.set(db, heldSince);
+		const renewal = setInterval(() => {
+			void this.#renewLease(db, options, heldSince);
+		}, LEASE_RENEW_MS);
+		// Node: a pending renewal must not keep the CLI process alive.
+		if (typeof renewal === "object" && "unref" in renewal) renewal.unref();
+		this.#held.set(db, { heldSince, renewal });
+	}
+
+	async #renewLease(
+		// eslint-disable-next-line typescript/no-explicit-any -- matches the DialectAdapter signature
+		db: Kysely<any>,
+		options: MigrationLockOptions,
+		heldSince: number,
+	): Promise<void> {
+		try {
+			const result = await db
+				.updateTable(options.lockTable)
+				.set({ is_locked: DATABASE_NOW_MS })
+				.where("id", "=", leaseRowId(heldSince))
+				.where(
+					sql<boolean>`exists (select 1 from ${sql.table(options.lockTable)} as held where held.id = ${options.lockRowId} and held.is_locked = ${heldSince})`,
+				)
+				.executeTakeFirst();
+			if (result.numUpdatedRows === 0n) {
+				// Another run took the lock over after this run's lease expired. This
+				// run cannot be stopped mid-migration from here, so say so loudly.
+				clearInterval(this.#held.get(db)?.renewal);
+				console.error(
+					`[emdash] migration run ${heldSince} lost the migration lock: its lease expired and another run took it over`,
+				);
+			}
+		} catch (error) {
+			// The next renewal retries; the lease expires only after several misses.
+			console.error("[emdash] failed to renew the migration lock lease:", error);
+		}
 	}
 
 	override async releaseMigrationLock(
@@ -90,9 +159,11 @@ export class LockingSqliteAdapter extends SqliteAdapter {
 		options: MigrationLockOptions,
 	): Promise<void> {
 		// Kysely also calls this after acquireMigrationLock threw.
-		const heldSince = this.#held.get(db);
-		if (heldSince === undefined) return;
+		const held = this.#held.get(db);
+		if (held === undefined) return;
 		this.#held.delete(db);
+		clearInterval(held.renewal);
+		const { heldSince } = held;
 		// A lock left behind by a successful run goes unnoticed until the next
 		// pending migration, so a failed write is retried. The write is
 		// conditional on this run's acquire time, so a retry after a write that
@@ -106,12 +177,79 @@ export class LockingSqliteAdapter extends SqliteAdapter {
 					.where("id", "=", options.lockRowId)
 					.where("is_locked", "=", heldSince)
 					.execute();
-				return;
+				break;
 			} catch (error) {
+				// The lease stays and stops being renewed, so the lock left behind
+				// can be taken over once the lease expires.
 				if (attempt === RELEASE_ATTEMPTS) throw error;
 			}
 		}
+		await deleteLease(db, options, heldSince);
 	}
+}
+
+/**
+ * Take the lock from `holder` when its lease has not been renewed for
+ * MIGRATION_LOCK_LEASE_MS. One conditional write swaps the holder's id for
+ * this run's, so of several runs that find the same expired lease, one wins.
+ */
+async function takeOverExpiredLease(
+	// eslint-disable-next-line typescript/no-explicit-any -- matches the DialectAdapter signature
+	db: Kysely<any>,
+	options: MigrationLockOptions,
+	holder: number,
+	heldSince: number,
+): Promise<boolean> {
+	const result = await db
+		.updateTable(options.lockTable)
+		.set({ is_locked: heldSince })
+		.where("id", "=", options.lockRowId)
+		.where("is_locked", "=", holder)
+		.where(
+			sql<boolean>`exists (select 1 from ${sql.table(options.lockTable)} as lease where lease.id = ${leaseRowId(holder)} and lease.is_locked < ${DATABASE_NOW_MS} - ${MIGRATION_LOCK_LEASE_MS})`,
+		)
+		.executeTakeFirst();
+	if (result.numUpdatedRows !== 1n) return false;
+	console.warn(
+		`[emdash] took over the migration lock held since ${new Date(holder).toISOString()} (lock ${holder}): ` +
+			`its holder stopped renewing its lease, so it no longer runs. The migration it was applying, if any, runs again.`,
+	);
+	await deleteLease(db, options, holder);
+	return true;
+}
+
+async function readHolder(
+	// eslint-disable-next-line typescript/no-explicit-any -- matches the DialectAdapter signature
+	db: Kysely<any>,
+	options: MigrationLockOptions,
+): Promise<number> {
+	const row = await db
+		.selectFrom(options.lockTable)
+		.select("is_locked")
+		.where("id", "=", options.lockRowId)
+		.executeTakeFirst()
+		.catch(() => undefined);
+	return Number(row?.is_locked ?? 0);
+}
+
+async function deleteLease(
+	// eslint-disable-next-line typescript/no-explicit-any -- matches the DialectAdapter signature
+	db: Kysely<any>,
+	options: MigrationLockOptions,
+	heldSince: number,
+): Promise<void> {
+	// Two runs can take the same millisecond as their id and share a lease row,
+	// so the row stays while the lock has that id. A lease row left behind names
+	// a lock that is no longer held, so it is harmless; failing here must not
+	// fail the run.
+	await db
+		.deleteFrom(options.lockTable)
+		.where("id", "=", leaseRowId(heldSince))
+		.where(
+			sql<boolean>`not exists (select 1 from ${sql.table(options.lockTable)} as held where held.id = ${options.lockRowId} and held.is_locked = ${heldSince})`,
+		)
+		.execute()
+		.catch(() => undefined);
 }
 
 function takesLockInRow(adapter: object): adapter is LockingSqliteAdapter {
