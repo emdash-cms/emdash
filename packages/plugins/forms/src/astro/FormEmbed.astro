@@ -50,6 +50,12 @@ function needsEmptyOption(field: FormField): boolean {
 function fieldId(name: string): string {
 	return `${formId}-${name}-${instance}`;
 }
+
+/** Ids of the help text and error message that describe a field's control, or its group for radios and checkboxes */
+function describedBy(field: FormField): string {
+	const id = fieldId(field.name);
+	return field.helpText ? `${id}-help ${id}-error` : `${id}-error`;
+}
 ---
 
 <form
@@ -110,6 +116,7 @@ function fieldId(name: string): string {
 								name={field.name}
 								placeholder={field.placeholder}
 								required={field.required}
+								aria-describedby={field.type !== "hidden" ? describedBy(field) : undefined}
 								minlength={field.validation?.minLength}
 								maxlength={field.validation?.maxLength}
 								min={field.validation?.min}
@@ -125,6 +132,7 @@ function fieldId(name: string): string {
 								id={fieldId(field.name)}
 								name={field.name}
 								required={field.required}
+								aria-describedby={describedBy(field)}
 								accept={field.validation?.accept}
 							/>
 						)}
@@ -135,6 +143,7 @@ function fieldId(name: string): string {
 								name={field.name}
 								placeholder={field.placeholder}
 								required={field.required}
+								aria-describedby={describedBy(field)}
 								minlength={field.validation?.minLength}
 								maxlength={field.validation?.maxLength}
 							>{field.defaultValue || ""}</textarea>
@@ -145,6 +154,7 @@ function fieldId(name: string): string {
 								id={fieldId(field.name)}
 								name={field.name}
 								required={field.required}
+								aria-describedby={describedBy(field)}
 							>
 								{needsEmptyOption(field) && (
 									<option value="" selected>
@@ -162,7 +172,11 @@ function fieldId(name: string): string {
 							</select>
 						)}
 						{field.type === "radio" && (
-							<fieldset class="ec-form-radio-group" role="radiogroup">
+							<fieldset
+								class="ec-form-radio-group"
+								role="radiogroup"
+								aria-describedby={describedBy(field)}
+							>
 								<legend class="ec-form-label">
 									{field.label}
 									{field.required && (
@@ -193,12 +207,16 @@ function fieldId(name: string): string {
 									name={field.name}
 									value={field.defaultValue || "1"}
 									required={field.required}
+									aria-describedby={describedBy(field)}
 								/>{" "}
 								{field.label}
 							</label>
 						)}
 						{field.type === "checkbox-group" && (
-							<fieldset class="ec-form-checkbox-group">
+							<fieldset
+								class="ec-form-checkbox-group"
+								aria-describedby={describedBy(field)}
+							>
 								<legend class="ec-form-label">
 									{field.label}
 									{field.required && (
@@ -216,10 +234,13 @@ function fieldId(name: string): string {
 							</fieldset>
 						)}
 						{field.helpText && (
-							<span class="ec-form-help">{field.helpText}</span>
+							<span class="ec-form-help" id={`${fieldId(field.name)}-help`}>
+								{field.helpText}
+							</span>
 						)}
 						<span
 							class="ec-form-error"
+							id={`${fieldId(field.name)}-error`}
 							data-error-for={field.name}
 							aria-live="polite"
 						/>

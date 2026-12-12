@@ -94,8 +94,14 @@ async function handleSubmit(e: Event) {
 	if (!form) return;
 	e.preventDefault();
 
+	// Errors from an earlier attempt may no longer apply; validation below shows the current ones
+	clearAllFieldErrors(form);
+
 	// Validate current (or last) page
-	if (!validateVisibleFields(form)) return;
+	if (!validateVisibleFields(form)) {
+		focusFirstInvalid(form);
+		return;
+	}
 
 	const submitBtn = form.querySelector<HTMLButtonElement>(".ec-form-submit");
 	if (submitBtn) {
@@ -122,14 +128,15 @@ async function handleSubmit(e: Event) {
 					window.location.href = result.redirect;
 				} else {
 					showStatus(form, result.message || "Submitted successfully.", "success");
-					form.reset();
+					resetForm(form);
 				}
 			} else {
 				showStatus(form, result.message || "Submitted successfully.", "success");
-				form.reset();
+				resetForm(form);
 			}
 		} else if (result.errors) {
 			showErrors(form, result.errors);
+			focusFirstInvalid(form);
 		} else {
 			showStatus(form, "Something went wrong. Please try again.", "error");
 		}
@@ -221,6 +228,8 @@ function handleClick(e: Event) {
 				showPage(form, current + 1);
 				saveState(form);
 				history.pushState({ ecFormPage: current + 1, ecFormId: form.dataset.formId }, "");
+			} else {
+				focusFirstInvalid(form);
 			}
 		}
 		return;
@@ -250,8 +259,7 @@ function handleInput(e: Event) {
 	// Clear field error on input
 	const name = (target as HTMLInputElement).name;
 	if (name) {
-		const errorEl = form.querySelector(`[data-error-for="${name}"]`);
-		if (errorEl) errorEl.textContent = "";
+		clearFieldError(form, name);
 	}
 
 	// Debounced save
@@ -400,6 +408,66 @@ function validateVisibleFields(form: HTMLFormElement): boolean {
 function showFieldError(form: HTMLFormElement, fieldName: string, message: string) {
 	const errorEl = form.querySelector(`[data-error-for="${fieldName}"]`);
 	if (errorEl) errorEl.textContent = message;
+	for (const control of fieldControls(form, fieldName)) {
+		control.setAttribute("aria-invalid", "true");
+	}
+}
+
+function clearFieldError(form: HTMLFormElement, fieldName: string) {
+	const errorEl = form.querySelector(`[data-error-for="${fieldName}"]`);
+	if (errorEl) errorEl.textContent = "";
+	for (const control of fieldControls(form, fieldName)) {
+		control.removeAttribute("aria-invalid");
+	}
+}
+
+/** Every control submitted under a field name: one for most fields, one per option for radios and checkbox groups */
+function fieldControls(form: HTMLFormElement, fieldName: string): Element[] {
+	const item = form.elements.namedItem(fieldName);
+	if (!item) return [];
+	return item instanceof RadioNodeList ? [...item].filter((n) => n instanceof Element) : [item];
+}
+
+/** Clears every field's error and invalid state, e.g. before a new attempt or after a reset */
+function clearAllFieldErrors(form: HTMLFormElement) {
+	form.querySelectorAll("[data-error-for]").forEach((el) => {
+		el.textContent = "";
+	});
+	form.querySelectorAll("[aria-invalid]").forEach((el) => {
+		el.removeAttribute("aria-invalid");
+	});
+}
+
+/** `form.reset()` fires no input events, so the error state is cleared alongside it */
+function resetForm(form: HTMLFormElement) {
+	form.reset();
+	clearAllFieldErrors(form);
+}
+
+const INVALID_CONTROL = '[aria-invalid="true"]:not([type="hidden"]):not(:disabled)';
+
+/**
+ * Focuses the first invalid control, preferring the page the reader is on. A server error can name a field on
+ * another page of a multi-page form; that page is shown first, since a control inside a hidden page cannot take focus.
+ */
+function focusFirstInvalid(form: HTMLFormElement) {
+	const visible = form.querySelector<HTMLElement>(`[data-page]:not([hidden]) ${INVALID_CONTROL}`);
+	if (visible) {
+		visible.focus();
+		return;
+	}
+
+	const control = form.querySelector<HTMLElement>(INVALID_CONTROL);
+	if (!control) return;
+
+	const page = control.closest<HTMLElement>("[data-page]");
+	if (page?.hidden) {
+		const index = Number(page.dataset.page);
+		showPage(form, index);
+		saveState(form);
+		history.pushState({ ecFormPage: index, ecFormId: form.dataset.formId }, "");
+	}
+	control.focus();
 }
 
 function showErrors(form: HTMLFormElement, errors: Array<{ field: string; message: string }>) {
