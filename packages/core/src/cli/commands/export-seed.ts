@@ -1403,8 +1403,9 @@ async function addReferenceLinks(
 }
 
 /**
- * Convert a stored media value (image or file) to `$media` syntax. Values that
- * don't point at a known media row are kept as they are.
+ * Convert a stored media value (image or file) to `$media` syntax, including an
+ * image's `darkVariant`. Values that don't point at a known media row are kept
+ * as they are.
  */
 function toSeedMedia(
 	value: unknown,
@@ -1412,9 +1413,19 @@ function toSeedMedia(
 	mediaCounter: { count: number },
 ): unknown {
 	if (!value || typeof value !== "object") return value;
-	const mediaValue = value as { id?: unknown; alt?: unknown; caption?: unknown; meta?: unknown };
+	const mediaValue = value as {
+		id?: unknown;
+		alt?: unknown;
+		caption?: unknown;
+		meta?: unknown;
+		darkVariant?: unknown;
+	};
+	const darkVariant =
+		mediaValue.darkVariant == null
+			? undefined
+			: toSeedMedia(mediaValue.darkVariant, mediaMap, mediaCounter);
 	const mediaInfo = typeof mediaValue.id === "string" ? mediaMap.get(mediaValue.id) : undefined;
-	if (!mediaInfo) return value;
+	if (!mediaInfo) return darkVariant === undefined ? value : { ...mediaValue, darkVariant };
 
 	mediaCounter.count++;
 	return {
@@ -1425,6 +1436,7 @@ function toSeedMedia(
 			caption: getMediaCaption(mediaValue) ?? mediaInfo.caption,
 			libraryCaption: mediaInfo.caption ?? null,
 		},
+		...(darkVariant === undefined ? {} : { darkVariant }),
 	};
 }
 
