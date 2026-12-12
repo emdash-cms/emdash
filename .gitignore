@@ -48,6 +48,7 @@ uploads/
 # jetbrains setting folder
 .idea/
 .wrangler
+.cloudflare
 
 # Playwright E2E testing
 playwright-report/

@@ -42,7 +42,7 @@ const CLOUDFLARE_WORKER_MODULE = "@emdash-cms/cloudflare/worker";
 const WORKER_FIX = `export { EmDashWorker as default, EmDashRoom, EmDashRoomSite, PluginBridge } from "${CLOUDFLARE_WORKER_MODULE}";`;
 const MAIN_FIX_JSONC = `"main": "./src/worker.ts"`;
 const MAIN_FIX_TOML = `main = "./src/worker.ts"`;
-const MAIN_FIX_CLOUDFLARE = `worker: { entrypoint } (from \`import * as entrypoint from "./src/worker.ts" with { type: "cf-worker" }\`)`;
+const MAIN_FIX_CLOUDFLARE = `entrypoint: "./src/worker.ts" in worker`;
 const TRIGGER_FIX_JSONC = `"triggers": { "crons": ["* * * * *"] }`;
 const TRIGGER_FIX_TOML = `[triggers]\ncrons = ["* * * * *"]`;
 const TRIGGER_FIX_CLOUDFLARE = `triggers.scheduled({ schedule: "* * * * *" }) in worker.triggers (from \`import { triggers } from "cf/config"\`)`;
@@ -152,10 +152,16 @@ async function checkSchedulerWiringAtPath(
 	let parsed: Record<string, unknown>;
 	const isCloudflareConfig = isCloudflareConfigPath(configPath);
 	if (isCloudflareConfig) {
-		const mode =
-			cloudflareMode !== undefined && cloudflareMode.trim().length > 0
-				? cloudflareMode
-				: "production";
+		if (cloudflareMode !== undefined && cloudflareMode.trim().length === 0) {
+			return [
+				{
+					name: "scheduler config",
+					status: "fail",
+					message: `could not load ${configPath}: --cloudflare-mode must not be empty. - pass a non-empty mode or omit the flag`,
+				},
+			];
+		}
+		const mode = cloudflareMode ?? "production";
 		try {
 			parsed = (await loadProjectCloudflareConfig(configPath, mode, cwd)).rawConfig;
 		} catch (error) {

@@ -17,6 +17,7 @@
 	},
 	"devDependencies": {
 		"@cloudflare/workers-types": "catalog:",
+		"cf": "catalog:",
 		"wrangler": "catalog:"
 	},
 	"emdash": {

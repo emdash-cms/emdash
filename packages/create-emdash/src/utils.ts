@@ -3,6 +3,8 @@ import { randomBytes } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
+import pc from "picocolors";
+
 import type { PackageManager } from "./flags.js";
 
 export const PROJECT_NAME_PATTERN = /^[a-z0-9-]+$/;
@@ -110,35 +112,33 @@ export function parseTargetArg(argv: string[]): string | undefined {
 }
 
 const WORKER_LOADER_LINE = `"worker_loaders": [{ "binding": "LOADER" }],`;
+const CF_CONFIG_LOADER_LINE = "LOADER: bindings.workerLoader(),";
 const WORKER_LOADER_COMMENT =
 	"Sandboxed plugins require Worker Loader, available on Workers paid plans.";
 const WORKER_LOADER_DECL = /^(\s*)(?:\/\/\s*)?"worker_loaders"\s*:/;
+const CF_CONFIG_LOADER_DECL =
+	/^(\s*)(?:\/\/\s*)?LOADER\s*:\s*bindings\.workerLoader\(\)\s*,?\s*(?:\/\/.*)?$/;
 const WORKER_LOADER_OWN_COMMENT = /^\s*\/\/.*worker loader/i;
 const NEWLINE_SPLIT = /\r?\n/;
 
-/**
- * Enable or disable Worker Loader in a project's `wrangler.jsonc`.
- *
- * Older templates used a multi-line active block; current templates use a
- * canonical commented line so they deploy on the Workers free plan. Normalize
- * both shapes to keep scaffolding idempotent across the template rollout.
- */
-export function setWorkerLoader(
-	projectDir: string,
+function updateWorkerLoaderInFile(
+	target: string,
 	enabled: boolean,
-): "enabled" | "disabled" | "absent" {
-	const target = resolve(projectDir, "wrangler.jsonc");
-	if (!existsSync(target)) return "absent";
+	declPattern: RegExp,
+	canonicalLine: string,
+	multiLineTerminator?: string,
+): boolean {
+	if (!existsSync(target)) return false;
 
 	const original = readFileSync(target, "utf-8");
 	const newline = original.includes("\r\n") ? "\r\n" : "\n";
 	const lines = original.split(NEWLINE_SPLIT);
-	const declarationIndex = lines.findIndex((line) => WORKER_LOADER_DECL.test(line));
-	if (declarationIndex === -1) return "absent";
+	const declarationIndex = lines.findIndex((line) => declPattern.test(line));
+	if (declarationIndex === -1) return false;
 
 	let endIndex = declarationIndex;
-	if (!lines[declarationIndex].includes("]")) {
-		while (endIndex < lines.length - 1 && !lines[endIndex].trim().startsWith("]")) {
+	if (multiLineTerminator && !lines[declarationIndex].includes(multiLineTerminator)) {
+		while (endIndex < lines.length - 1 && !lines[endIndex].trim().startsWith(multiLineTerminator)) {
 			endIndex++;
 		}
 	}
@@ -148,17 +148,90 @@ export function setWorkerLoader(
 		startIndex = declarationIndex - 1;
 	}
 
-	const indent = WORKER_LOADER_DECL.exec(lines[declarationIndex])?.[1] ?? "\t";
+	const indent = declPattern.exec(lines[declarationIndex])?.[1] ?? "\t";
 	const replacement = enabled
-		? [`${indent}// ${WORKER_LOADER_COMMENT}`, `${indent}${WORKER_LOADER_LINE}`]
-		: [
-				`${indent}// ${WORKER_LOADER_COMMENT} Uncomment to enable:`,
-				`${indent}// ${WORKER_LOADER_LINE}`,
-			];
+		? [`${indent}// ${WORKER_LOADER_COMMENT}`, `${indent}${canonicalLine}`]
+		: [`${indent}// ${WORKER_LOADER_COMMENT} Uncomment to enable:`, `${indent}// ${canonicalLine}`];
 
 	lines.splice(startIndex, endIndex - startIndex + 1, ...replacement);
 	writeFileSync(target, lines.join(newline));
-	return enabled ? "enabled" : "disabled";
+	return true;
+}
+
+export interface SetWorkerLoaderResult {
+	status: "enabled" | "disabled" | "absent";
+	updatedFiles: ("cloudflare.config.ts" | "wrangler.jsonc")[];
+}
+
+export function setWorkerLoaderDetailed(
+	projectDir: string,
+	enabled: boolean,
+): SetWorkerLoaderResult {
+	const updatedFiles: ("cloudflare.config.ts" | "wrangler.jsonc")[] = [];
+	const cfConfigPath = resolve(projectDir, "cloudflare.config.ts");
+	if (existsSync(cfConfigPath)) {
+		if (
+			updateWorkerLoaderInFile(cfConfigPath, enabled, CF_CONFIG_LOADER_DECL, CF_CONFIG_LOADER_LINE)
+		) {
+			updatedFiles.push("cloudflare.config.ts");
+		}
+	} else if (
+		updateWorkerLoaderInFile(
+			resolve(projectDir, "wrangler.jsonc"),
+			enabled,
+			WORKER_LOADER_DECL,
+			WORKER_LOADER_LINE,
+			"]",
+		)
+	) {
+		updatedFiles.push("wrangler.jsonc");
+	}
+
+	return {
+		status: updatedFiles.length === 0 ? "absent" : enabled ? "enabled" : "disabled",
+		updatedFiles,
+	};
+}
+
+export function formatWorkerLoaderMessage(
+	loaderResult: SetWorkerLoaderResult,
+	enableSandboxedPlugins: boolean,
+	hasCfConfig: boolean,
+): { level: "info" | "warn"; text: string } | undefined {
+	const updatedCfConfig = loaderResult.updatedFiles.includes("cloudflare.config.ts");
+
+	if (hasCfConfig && !updatedCfConfig) {
+		if (enableSandboxedPlugins) {
+			return {
+				level: "warn",
+				text: `Could not find ${pc.cyan("LOADER: bindings.workerLoader()")} in ${pc.cyan("cloudflare.config.ts")}. Add it manually under ${pc.cyan("worker.env")} to enable sandboxed plugins.`,
+			};
+		}
+		return {
+			level: "warn",
+			text: `Could not update ${pc.cyan("LOADER: bindings.workerLoader()")} in ${pc.cyan("cloudflare.config.ts")}. Remove or comment it out manually under ${pc.cyan("worker.env")} if it is enabled.`,
+		};
+	}
+
+	if (loaderResult.status === "enabled") {
+		const loaderBinding = updatedCfConfig ? "LOADER" : "worker_loaders";
+		const loaderFile = updatedCfConfig ? "cloudflare.config.ts" : "wrangler.jsonc";
+		return {
+			level: "info",
+			text: `Enabled sandboxed plugins (${pc.cyan(loaderBinding)} in ${pc.cyan(loaderFile)}; requires a Workers paid plan).`,
+		};
+	}
+
+	if (loaderResult.status === "disabled") {
+		const loaderBinding = updatedCfConfig ? "LOADER" : "worker_loaders";
+		const loaderFile = updatedCfConfig ? "cloudflare.config.ts" : "wrangler.jsonc";
+		return {
+			level: "info",
+			text: `Sandboxed plugins are disabled. Uncomment ${pc.cyan(loaderBinding)} in ${pc.cyan(loaderFile)} to enable them later on a Workers paid plan.`,
+		};
+	}
+
+	return undefined;
 }
 
 const PNPM_COMMAND = /\bpnpm ([a-z][\w:-]*)/g;

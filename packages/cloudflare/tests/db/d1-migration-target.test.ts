@@ -693,6 +693,21 @@ export function convertToWranglerConfig(config) {
 			d1Databases: [],
 		});
 	});
+
+	it("parses the real starter-cloudflare cloudflare.config.ts via installed @cloudflare/config", async () => {
+		const starterDir = resolve(import.meta.dirname, "../../../../templates/starter-cloudflare");
+		const configPath = join(starterDir, "cloudflare.config.ts");
+		const loaded = await loadProjectCloudflareMigrationConfig(configPath, "production", starterDir);
+
+		expect(loaded.d1Databases).toEqual(
+			expect.arrayContaining([
+				expect.objectContaining({
+					binding: "DB",
+					databaseName: expect.any(String),
+				}),
+			]),
+		);
+	});
 });
 
 describe("control-plane request URLs", () => {

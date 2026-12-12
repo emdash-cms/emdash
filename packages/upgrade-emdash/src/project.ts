@@ -420,17 +420,21 @@ export function packageRun(packageManager: PackageManager, script: string): stri
 		: `${packageManager} ${script}`;
 }
 
-export function emdashCommand(packageManager: PackageManager, args: string): string {
+export function packageExec(packageManager: PackageManager, binary: string, args: string): string {
 	switch (packageManager) {
 		case "bun":
-			return `bunx emdash ${args}`;
+			return `bunx ${binary} ${args}`;
 		case "npm":
-			return `npm exec -- emdash ${args}`;
+			return `npm exec -- ${binary} ${args}`;
 		case "pnpm":
-			return `pnpm exec emdash ${args}`;
+			return `pnpm exec ${binary} ${args}`;
 		case "yarn":
-			return `yarn emdash ${args}`;
+			return `yarn ${binary} ${args}`;
 	}
+}
+
+export function emdashCommand(packageManager: PackageManager, args: string): string {
+	return packageExec(packageManager, "emdash", args);
 }
 
 export function run(command: string, args: readonly string[], cwd: string): Promise<void> {

@@ -10,12 +10,12 @@
     "build": "astro build && node scripts/check-worker-output.mjs",
     "preview": "astro preview",
     "astro": "astro",
-    "generate-types": "wrangler types",
+    "generate-types": "cf workers types",
     "test": "node --test scripts/*.test.mjs",
     "lint:linkcheck": "pnpm build && node scripts/lint-linkcheck.mjs"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "^14.4.11",
+    "@astrojs/cloudflare": "catalog:",
     "@astrojs/starlight": "^0.43.2",
     "@astrojs/starlight-tailwind": "^5.0.0",
     "@bruits/satteri-wasm32-wasi": "0.10.5",
@@ -33,6 +33,7 @@
     "vite": "^8"
   },
   "devDependencies": {
+    "cf": "catalog:",
     "parse5": "^7.2.1"
   }
 }

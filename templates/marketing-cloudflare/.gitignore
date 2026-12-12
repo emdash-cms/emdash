@@ -13,6 +13,7 @@ data.db
 data.db-*
 uploads/
 .wrangler/
+.cloudflare/
 
 # Environment
 .env

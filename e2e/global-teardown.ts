@@ -44,7 +44,7 @@ export default async function globalTeardown(): Promise<void> {
 		const fixtureDir = typeof info.workDir === "string" ? info.workDir : FIXTURE_DIR;
 
 		// Build artifacts and miniflare (D1/R2) state.
-		for (const dir of [".astro", ".wrangler"]) {
+		for (const dir of [".astro", ".wrangler", ".cloudflare"]) {
 			const path = join(fixtureDir, dir);
 			if (existsSync(path)) rmSync(path, { recursive: true, force: true });
 		}

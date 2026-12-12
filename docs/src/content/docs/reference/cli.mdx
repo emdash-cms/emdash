@@ -71,7 +71,7 @@ Without `--force`, an initialized database is left unchanged. This command opens
 
 ### `emdash doctor`
 
-Check a local SQLite database for connection, migration, collection, table, and user problems. If the project has a Cloudflare (`cloudflare.config.ts`) or Wrangler configuration, the command also checks that a Cron Trigger and EmDash `scheduled()` handler are configured together.
+Check a local SQLite database for connection, migration, collection, table, and user problems. If the project has a Cloudflare (`cloudflare.config.ts`) or Wrangler configuration, the command also checks that a Cron Trigger and EmDash `scheduled()` handler are configured together. When `cloudflare.config.ts` is present, `doctor` evaluates that TypeScript file through `@cloudflare/config`, so run it only in trusted project directories.
 
 ```bash
 npx emdash doctor [options]
