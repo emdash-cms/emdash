@@ -1,5 +1,217 @@
 # @emdash-cms/cloudflare
 
+<!-- emdash-changelog-archive: ./changelog/0.39.1-to-1.0.1.md -->
+
+## 1.8.0
+
+### Patch Changes
+
+- [#5480](https://github.com/emdash-cms/emdash/pull/5480) [`bb9a90f`](https://github.com/emdash-cms/emdash/commit/bb9a90f58bf8a9f631c21da7e01828ea73ed7cd7) Thanks [@swissky](https://github.com/swissky)! - Fixes `GET /_image` skipping canonical URL redirects and `emdash:media:*` route cache tagging in dev when `@astrojs/cloudflare` 14.4+ exports its `@astrojs/cloudflare/image-service-binding` entrypoint (or when a split `{ build, runtime }` image service config is passed). Sites with a custom runtime image service continue to skip canonical redirects and media route cache tagging.
+
+- [#5387](https://github.com/emdash-cms/emdash/pull/5387) [`5d2f9c6`](https://github.com/emdash-cms/emdash/commit/5d2f9c69ba3bd95b9129fc1210f68e19e69efcf2) Thanks [@ascorbic](https://github.com/ascorbic)! - Fixes API request size limits being bypassed by chunked or understated-`Content-Length` bodies: EmDash now counts the bytes a request actually sends and answers `413` once a route's limit is passed, instead of reading the body into memory in full.
+  
+  API routes that take a JSON, text or form body accept up to 10 MiB, the limit JSON routes already applied when a request declared its length. Routes with their own limits keep them, now counted on actual bytes:
+  
+  - Media uploads and replacements: the configured `maxUploadSize`, plus 64 KiB for multipart framing and form fields. Uploads to a media provider now follow the same body limit; before, only the file inside the body was checked, after the whole body had been read.
+  - Direct media uploads to a pending item and site import package files still stream to storage and are limited by their declared size, as before.
+  - Site import manifests: 8 MiB, as before.
+  - Plugin routes that declare a request body: their declared `maxBytes` (1 MiB by default, at most 8 MiB), as before.
+  
+  These routes had no limit before and now have one:
+  
+  - Plugin routes without a request declaration: 100 MiB. This leaves room for form submissions from `@emdash-cms/plugin-forms`, which send each attached file of up to 10 MiB base64-encoded in the JSON body; a submission with seven files at that size still fits.
+  - The MCP endpoint: room for a base64-encoded file of `maxUploadSize`, plus 10 MiB (about 77 MiB with the default 50 MB upload limit).
+  - WordPress import analysis and execution: 256 MiB.
+  - OAuth token, client registration and consent, theme preview, and the AI Search snippet endpoint in `@emdash-cms/cloudflare`: 10 MiB.
+  
+  These limits are fixed and cannot be changed in configuration; only the MCP and media limits follow `maxUploadSize`. A WordPress site whose export is larger than 256 MiB can be imported with the EmDash Exporter plugin instead of a WXR upload.
+  
+  An oversized body returns `PAYLOAD_TOO_LARGE`, the code JSON routes already used, with status `413`. Endpoints with their own error format keep it: plugin routes return `INVALID_PLUGIN_REQUEST`, media provider uploads `FILE_TOO_LARGE`, site import manifests `TRANSFER_LIMIT_EXCEEDED`, the OAuth token and client registration endpoints an OAuth error (`invalid_request` and `invalid_client_metadata`), the OAuth consent form an error page, the MCP endpoint a JSON-RPC error, and the AI Search snippet endpoint `{ "success": false, "error": "Request body too large" }`.
+
+- [#5498](https://github.com/emdash-cms/emdash/pull/5498) [`5b8f9f8`](https://github.com/emdash-cms/emdash/commit/5b8f9f80e3ca4e55094514aacc9abfcb13b6877e) Thanks [@swissky](https://github.com/swissky)! - Fixes D1 deployment migration target resolution for sites configured with `cloudflare.config.ts` (such as projects on `@astrojs/cloudflare` 15). `emdash migrate` now accepts `--cloudflare-config <path>` and `--cloudflare-mode <name>` (defaulting to `production`) alongside existing Wrangler config support, and `@emdash-cms/cloudflare` reads D1 bindings and `accountId` from the Cloudflare config file.
+
+- [#5313](https://github.com/emdash-cms/emdash/pull/5313) [`ec5694c`](https://github.com/emdash-cms/emdash/commit/ec5694c4ea33df3ce1354ca2284684ce1b49a0a7) Thanks [@angristan](https://github.com/angristan)! - Improves cold-start latency on Cloudflare D1 sites with read replication: new Worker isolates now read startup state from the nearest D1 read replica under `session: "auto"` instead of always routing to the primary. Under `session: "auto"`, an isolate can load plugin status, hook selections, and setup flags from a slightly lagging replica for its lifetime; use `session: "primary-first"` if startup state must come from the primary. Post-migration retries and post-seed refreshes still read from the primary.
+
+- [#5371](https://github.com/emdash-cms/emdash/pull/5371) [`96ade76`](https://github.com/emdash-cms/emdash/commit/96ade76f870f5d828685122d09469735f38afb13) Thanks [@ascorbic](https://github.com/ascorbic)! - Fixes framing and caching headers on responses EmDash serves, so its own pages and API cannot be framed, and a response that depends on who is signed in is not stored by a shared cache.
+  
+  #### Framing under `/_emdash/`
+  
+  Responses under `/_emdash/` (the admin, the API, the OAuth consent page, and plugin routes) now send `frame-ancestors 'none'` in their Content-Security-Policy and `X-Frame-Options: DENY`. This now also covers public API routes, plugin routes, and the admin under `astro dev`, which could previously be framed by the same origin or, with a route's own policy, by any origin. A `frame-ancestors` directive a route sets is replaced with `'none'`.
+  
+  Media files served from `/_emdash/api/media/file/` keep the framing headers they had. Your site's own pages are unchanged: they get `X-Frame-Options: SAMEORIGIN` when they send no Content-Security-Policy, as before.
+  
+  #### Content-Security-Policy on admin responses
+  
+  Admin and API responses that sandbox themselves, such as plugin registry artifacts, marketplace images, and media asset downloads, now keep their own `sandbox` policy instead of having it replaced by the admin policy.
+  
+  A response that sends `X-Content-Type-Options` with a value other than `nosniff` now gets `nosniff`.
+  
+  #### Caching
+  
+  A response is now sent with `Cache-Control: private, no-store`, without `CDN-Cache-Control` or similar shared-cache headers, when it could otherwise be stored by a shared cache and either:
+  
+  - the request is signed in, through a session, an API or OAuth token, or an external auth provider; or
+  - EmDash sets or clears its session, sign-in, setup, preview, or playground cookie on it.
+  
+  This applies to every path, including the image endpoint and media files when a response there sets one of these cookies, and to the playground and preview responses from `@emdash-cms/cloudflare`. A response that already sends an unqualified `private`, or `no-store`, keeps its own `Cache-Control`; a field-qualified `private="…"` does not count. For signed-in requests that set no EmDash cookie, the image endpoint, `/_emdash/api/media/file/`, and the OAuth consent page's versioned script keep their caching, because those bytes are the same for every visitor. Pages rendered with draft access, in edit mode or with a preview link, are sent `private, no-store` as before.
+  
+  Signed-in editors and API clients are affected: their responses are no longer stored by browsers or CDNs that follow `Cache-Control`. Anonymous visitors see no change, including on pages where your site sets its own cookies.
+
+- [#5388](https://github.com/emdash-cms/emdash/pull/5388) [`1e8c865`](https://github.com/emdash-cms/emdash/commit/1e8c865e9b6c3e69d36c6c7c16283c5491ffe914) Thanks [@ascorbic](https://github.com/ascorbic)! - Updates outbound HTTP requests made by the server so they follow one set of address, redirect and size rules. This covers:
+  
+  - plugin HTTP access
+  - WordPress and seed imports
+  - the plugin registry and marketplace
+  - update checks
+  - Turnstile verification
+  - custom-domain checks
+  - remote images
+  - AT Protocol sign-in
+  - the Cloudflare Images, Stream, D1, Access and preview integrations
+  - the forms and AI Search plugins
+  - the Bluesky embed
+  
+  #### Addresses
+  
+  URLs that come from content, plugins, publishers or other sites must reach a public address. Loopback, private, link-local and other non-public addresses are refused, as imports and plugin HTTP access already did.
+  
+  Names ending in `.localhost`, `.local` or `.internal` are now refused for these URLs even when they resolve to a public address. So are `localhost.localdomain`, `ip6-localhost` and `ip6-loopback`.
+  
+  URLs you configure yourself keep working on private and loopback addresses. These include a marketplace, a registry aggregator, an S3 or image endpoint, and a Cloudflare Access team domain.
+  
+  Under `astro dev`, AT Protocol sign-in and the Cloudflare preview source may also reach loopback addresses, so a local PDS keeps working.
+  
+  When the forms plugin cannot load a form definition in-process, it requests it from the site's configured origin (`siteUrl`, `EMDASH_SITE_URL` or `SITE_URL`). With no configured origin it uses the page's request URL, which must then reach a public address. Plugins can read the same origin with the new `getConfiguredSiteOrigin(locals)` from `emdash/plugin-utils`.
+  
+  #### Redirects
+  
+  - **Checks on every hop.** Every redirect target gets the same checks as the first URL.
+  - **Fixed service hosts.** Requests to a fixed service host must stay on that host's origin when redirected. These are the npm registry, Turnstile, the Cloudflare API, the DNS-over-HTTPS resolver, the PLC directory and Bluesky's oEmbed endpoint.
+  - **Credentials.** `Authorization`, `Cookie` and `Proxy-Authorization` are dropped when a redirect changes origin.
+  - **Method changes.** A 303 response, or a 301 or 302 after a POST, continues as a GET without the body.
+  
+  #### Connections on Node.js
+  
+  On Node.js, a request to a public host connects only to the addresses that passed the checks. Another address is tried only when the connection could not be opened, never after the request was sent. Each address gets 10 seconds to connect.
+  
+  When Node.js sends `fetch` through a forward proxy, requests keep going through the proxy, with the address check before each request. This covers `NODE_USE_ENV_PROXY=1` or `--use-env-proxy` with `HTTPS_PROXY` or `HTTP_PROXY` set, and a proxy dispatcher installed with undici's `setGlobalDispatcher`.
+  
+  Hosts that `NO_PROXY` sends around the proxy are still checked, but the connection is not limited to the checked addresses. A global dispatcher that is a plain undici `Agent`, for example one with its own CA certificates, is not detected, and requests to public hosts open their own connections without its settings.
+  
+  Requests that did not check addresses before now use the operating system's DNS resolver for the check. These are AT Protocol sign-in, Stream uploads and the preview source. The others keep using DNS over HTTPS. Through a proxy, the operating system's answer is still checked, and a name that does not resolve locally is left for the proxy to resolve. On Cloudflare Workers, every address check is a DNS-over-HTTPS lookup: two subrequests per request and per redirect.
+  
+  #### Limits
+  
+  Requests that already had limits keep them. Requests that had none now get these defaults:
+  
+  | Limit                 | Default    |
+  | --------------------- | ---------- |
+  | Redirects followed    | 20         |
+  | Response body size    | 1 GiB      |
+  | Total time, with body | 15 minutes |
+  
+  These requests have their own limits:
+  
+  - **Imports:** at most 5 redirects, as before.
+  - **Cloudflare Stream uploads:** no time limit, as before.
+  - **Marketplace catalogue and download requests:** no time limit, as before. Marketplace install reports get the 15-minute default.
+  
+  Plain `http://` URLs keep working wherever they worked before. No new configuration is needed.
+  
+  #### Not covered yet
+  
+  These still make requests their own way:
+  
+  - The Link Preview, Mastodon and Gist embeds, whose embed libraries call `fetch` themselves.
+  - GitHub, Google and Microsoft sign-in in `@emdash-cms/auth`, including Microsoft's signing-key download.
+  
+  #### Package requirements
+  
+  `@emdash-cms/auth-atproto`, `@emdash-cms/plugin-forms`, `@emdash-cms/plugin-ai-search` and `@emdash-cms/plugin-embeds` now require `emdash` 1.8.0 or later. Upgrade `emdash` together with them.
+
+- [#5198](https://github.com/emdash-cms/emdash/pull/5198) [`1f6c8ab`](https://github.com/emdash-cms/emdash/commit/1f6c8ab80ee407cd33c84fa9dc4aec4c347df2e7) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes Cloudflare image endpoint error logs to include the media storage key, error code, and message alongside the original error, so operators can distinguish quota and billing limits from invalid images in Workers Observability.
+
+- [#4725](https://github.com/emdash-cms/emdash/pull/4725) [`af5e724`](https://github.com/emdash-cms/emdash/commit/af5e724bce1c1863b14b054856a6ff661988374d) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes sandboxed plugins on Cloudflare to use the site's configured D1, Hyperdrive, or Durable Objects SQL database instead of always using the `DB` D1 binding. Sandboxed plugins now work on Hyperdrive deployments, reading and writing the same database as the rest of the site without reusing connections across events.
+  
+  Updates `@emdash-cms/plugin-test` so the workerd test host supplies the database adapter required by sandbox bridge calls.
+
+- [#5371](https://github.com/emdash-cms/emdash/pull/5371) [`96ade76`](https://github.com/emdash-cms/emdash/commit/96ade76f870f5d828685122d09469735f38afb13) Thanks [@ascorbic](https://github.com/ascorbic)! - Renames sign-in, setup, preview, and playground cookies with the `__Host-` prefix, which browsers accept only with `Secure`, `Path=/`, and no `Domain`, so a sibling subdomain or a plain-HTTP response cannot set or replace a cookie under the new name:
+  
+  | Cookie                                | Old name                                  | New name                                                | Renamed when                                                                                                 |
+  | ------------------------------------- | ----------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+  | Session                               | `astro-session`                           | `__Host-astro-session`                                  | In a production build. Astro already marks this cookie `Secure` there. Under `astro dev` it keeps its name.  |
+  | OAuth sign-in state                   | `emdash_oauth_state_*`                    | `__Host-emdash_oauth_state_*`                           | `siteUrl`, `EMDASH_SITE_URL`, or `SITE_URL` is `https://`, or none is set and the request URL is `https://`. |
+  | Setup nonce                           | `emdash_setup_nonce`                      | `__Host-emdash_setup_nonce`                             | As for OAuth sign-in state.                                                                                  |
+  | Preview (`@emdash-cms/cloudflare`)    | `emdash_preview`, `emdash_preview_params` | `__Host-emdash_preview`, `__Host-emdash_preview_params` | The request URL is `https://`.                                                                               |
+  | Playground (`@emdash-cms/cloudflare`) | `emdash_playground`                       | `__Host-emdash_playground`                              | The request URL is `https://`.                                                                               |
+  
+  Otherwise each cookie keeps its old name. Behind a proxy that terminates TLS, set `siteUrl` so the OAuth and setup cookies get the `__Host-` name. The WordPress import cookies (`emdash_wp_auth`, `emdash_wp_auth_state`) are unchanged.
+  
+  The session cookie keeps its name if your Astro config sets `session.cookie` to a name, a `domain`, a `path` other than `/`, or `secure: false`. A custom preview `cookieName` gets the prefix too. The OAuth and setup cookies now use `Path=/` instead of a path under `/_emdash/` when renamed. The preview params cookie is now `HttpOnly`.
+  
+  Nobody is signed out by upgrading. On the first request after the upgrade, a browser holding only `astro-session` gets the same session under `__Host-astro-session`, and its `astro-session` cookie is left in place. Signing out clears both. A sign-in or setup started before the upgrade finishes after it.
+  
+  In this release EmDash still reads the old names when the browser has no `__Host-` cookie, and copies an old `astro-session` to the new name, so a sibling subdomain that can set cookies for your domain can still set the old names. The next minor release stops reading the old names; from then on, only a cookie under the `__Host-` name is accepted.
+  
+  #### Rolling back
+  
+  If you roll back to the previous version, sessions that existed before the upgrade keep working, because the browser still holds `astro-session`. Users who first signed in after the upgrade hold only `__Host-astro-session`, which the previous version does not read, so they must sign in again.
+  
+  #### What should I do?
+  
+  Update anything that matches these cookies by name, such as a CDN cache bypass rule, a WAF rule, a reverse proxy, or a test, so it also matches `__Host-astro-session`, `__Host-emdash_oauth_state_*`, `__Host-emdash_setup_nonce`, `__Host-emdash_preview`, `__Host-emdash_preview_params`, and `__Host-emdash_playground`.
+
+- [#5370](https://github.com/emdash-cms/emdash/pull/5370) [`ee10b61`](https://github.com/emdash-cms/emdash/commit/ee10b6109883a92629111574f888d2e6dc27df7a) Thanks [@ascorbic](https://github.com/ascorbic)! - Fixes requests from `EmDashClient` and the visual editor for items whose identifiers contain `$ & + , : ; = @`, such as a term slug `c++`. These requests now reach their route unchanged. In the admin, `EmDashClient`, the visual editor and server-side requests, each identifier now fills exactly one path segment and cannot change which route a request addresses. URLs sent to the plugin marketplace and the Cloudflare APIs keep the encoding they already had, and configured delivery domains are used as written.
+  
+  Some values cannot fill one path segment: an empty value, `.` or `..`, or a value that contains a backslash or a control character. These values are now refused before any request is sent:
+  
+  - A client call made with such a value throws a `TypeError`.
+  - The marketplace icon and thumbnail routes respond with 404.
+  - Where the value comes from stored data, no URL is built. Media items returned to plugins have an empty `url`, and the admin shows no media preview, backup or export download, marketplace thumbnail or licence link.
+  
+  To restore these URLs, upload the affected media files again under plain filenames.
+  
+  `@emdash-cms/admin` adds these exports for building API paths:
+  
+  - `apiPath`
+  - `pathSegments`
+  - `withQuery`
+  - the `ApiPath` type
+  
+  The `apiFetch` it exports, and the `optionsEndpoint` and `verifyEndpoint` props of `PasskeyLogin` and `PasskeyRegistration`, accept an `ApiPath` as well as a string.
+  
+  A route still receives an encoded `/`, `?` or `#` in an identifier as `%2F`, `%3F` or `%23`. Items whose identifiers contain those characters, such as scoped plugin IDs like `@scope/name`, are still not found.
+
+- [#5385](https://github.com/emdash-cms/emdash/pull/5385) [`469a679`](https://github.com/emdash-cms/emdash/commit/469a6797628a0eff168740192ed1ee5ec4b2f9e7) Thanks [@ascorbic](https://github.com/ascorbic)! - Updates sandboxed plugins so every plugin operation has one implementation, and plugins behave the same on the Cloudflare and workerd runtimes. Plugin content writes now go through the same save path as the admin and REST API on both runtimes.
+  
+  #### What changes for plugin authors
+  
+  - `ctx.content.create()` accepts only the collection's fields and `seo` in `data`. `ctx.content.update()` accepts only the collection's fields, `slug` and `status`, so it rejects `seo` unless the collection has a field named `seo`. A string `status` on update still sets the entry's status, and a `status` of another type is still ignored. Both methods ignore `author_id` and `primary_byline_id`, which the host sets. Other keys, including `status` and `slug` on create, `authorId` and timestamps, are rejected with a `VALIDATION_ERROR`. Previously `update()` ignored system columns such as `created_at`. To publish, unpublish or schedule an entry, prefer `ctx.content.publish()`, `unpublish()` or `schedule()`, which need the `content:publish` capability.
+  - `ctx.content.update()` and `ctx.content.delete()` take an entry's ID. `update()` reports `NOT_FOUND` and `delete()` returns `false` when no entry has that ID.
+  - `ctx.content.update()` replies with the entry's actual `authorId`, `translationGroup`, `liveRevisionId`, `draftRevisionId` and `version`.
+  - `ctx.content.update()` and `ctx.content.delete()` report `NOT_FOUND`, `CONFLICT` and `VALIDATION_ERROR` failures with their codes on Cloudflare, as `create()` already did.
+  - `ctx.content.list()` filters by `status`, `locale` and `fieldFilters` in `where` on both runtimes. On Cloudflare, other `where` keys are now ignored.
+  - `ctx.comments.list()` and `ctx.bylines.list()` reject a `limit` outside 1–100 on Cloudflare, as they already did on workerd.
+  - Removes `ctx.content.createMany()`, `updateMany()` and `deleteMany()`, which existed only on Node.js and were never part of the typed or documented API. Call `ctx.content.create()`, `update()` and `delete()` for each entry instead.
+  - `ctx.http.fetch()` on Cloudflare applies the same host allowlist, redirect and private-address checks as the other runtimes, and reports refusals with the same messages. It resolves each hostname through DNS over HTTPS before connecting, which adds two subrequests per request and per redirect, and refuses a host with no public DNS record.
+  - `ctx.http.fetch()` refuses `*.localhost` hostnames, such as `app.localhost`, on every runtime.
+  - `ctx.storage` writes on Cloudflare record `created_at` and `updated_at` as ISO 8601 timestamps, as on workerd.
+  - Invalid arguments, such as a malformed `orderBy` in `ctx.content.list()`, are rejected with the same message on both runtimes. When a call has several invalid arguments, the error names the same one as before, with these exceptions:
+    - `ctx.content.create()` with an invalid locale and a non-string `translationOf` reports `translationOf`.
+    - A non-string `invocationId` is rejected even when the runtime supplies the invocation, where it was ignored.
+    - `ctx.media.delete()` rejects a non-string `invocationId` before deleting anything. Previously it deleted the media, then rejected the argument only for cached images.
+  - `ctx.comments.list()` and `ctx.comments.count()` on Cloudflare treat options that are not an object, such as `null`, as no options. Previously `null` threw a `TypeError`.
+  - Every plugin operation declares its arguments. Arguments and option keys an operation does not declare are still ignored, and they no longer reach the host's handlers. In development, the host logs a warning naming the plugin, the operation and the ignored argument, once for each. Production logs no warning.
+  - `ctx.email.send()` passes on only `to`, `cc`, `replyTo`, `subject`, `text` and `html`. Other keys in the message no longer reach `email:beforeSend` hooks or the email provider.
+  
+  #### What should I do?
+  
+  If a plugin sets `status` through `data` in `ctx.content.create()`, create the entry and then publish it with `ctx.content.publish()`. Remove `authorId` and timestamps from `data`. Set an entry's slug with `ctx.content.update()` after creating it, and address entries by ID in `update()` and `delete()`.
+
+- [#5363](https://github.com/emdash-cms/emdash/pull/5363) [`1cc3b1f`](https://github.com/emdash-cms/emdash/commit/1cc3b1f73fcd006729ddb211c7bd8a79527c5344) Thanks [@ascorbic](https://github.com/ascorbic)! - Updates the Cloudflare and workerd sandbox bridges to check plugin capabilities in one place. No change for plugins: the same calls are allowed or refused, with the same error messages.
+- Updated dependencies [[`b23c4a7`](https://github.com/emdash-cms/emdash/commit/b23c4a7b4bbb38b07a7d17f84765ab5983709ead), [`bb9a90f`](https://github.com/emdash-cms/emdash/commit/bb9a90f58bf8a9f631c21da7e01828ea73ed7cd7), [`cdad3d7`](https://github.com/emdash-cms/emdash/commit/cdad3d7f211183dc44c9f9a92329daf4fde23aa5), [`34c2818`](https://github.com/emdash-cms/emdash/commit/34c2818c57d68ad9c1048eccd703640bc339d0c4), [`5d2f9c6`](https://github.com/emdash-cms/emdash/commit/5d2f9c69ba3bd95b9129fc1210f68e19e69efcf2), [`ddfc196`](https://github.com/emdash-cms/emdash/commit/ddfc1968594f7f43ea0e8d21f7136d267c7ff0e0), [`38e5ce6`](https://github.com/emdash-cms/emdash/commit/38e5ce6bf0ce8e6d90862d10ee03c5fc4d823cfc), [`87e7446`](https://github.com/emdash-cms/emdash/commit/87e7446ccd94986bc47f84cbd03f17c09788e78e), [`5b8f9f8`](https://github.com/emdash-cms/emdash/commit/5b8f9f80e3ca4e55094514aacc9abfcb13b6877e), [`5b8f9f8`](https://github.com/emdash-cms/emdash/commit/5b8f9f80e3ca4e55094514aacc9abfcb13b6877e), [`f886a73`](https://github.com/emdash-cms/emdash/commit/f886a735d3a6037491de5084cff52fbff826d934), [`ec5694c`](https://github.com/emdash-cms/emdash/commit/ec5694c4ea33df3ce1354ca2284684ce1b49a0a7), [`a020d98`](https://github.com/emdash-cms/emdash/commit/a020d982a2c494a4ef5c020767f28fef740ce580), [`9abde36`](https://github.com/emdash-cms/emdash/commit/9abde369d876e19d1e8b4e757c7129d866f79fde), [`7615e5f`](https://github.com/emdash-cms/emdash/commit/7615e5f5e609d75ba10f3d83a8bc10fe81e376d9), [`96ade76`](https://github.com/emdash-cms/emdash/commit/96ade76f870f5d828685122d09469735f38afb13), [`1e8c865`](https://github.com/emdash-cms/emdash/commit/1e8c865e9b6c3e69d36c6c7c16283c5491ffe914), [`af5e724`](https://github.com/emdash-cms/emdash/commit/af5e724bce1c1863b14b054856a6ff661988374d), [`50d8960`](https://github.com/emdash-cms/emdash/commit/50d8960380905ceae770f2a7794d2add535e9a54), [`3c0fd4a`](https://github.com/emdash-cms/emdash/commit/3c0fd4aa25da31cf0abbd9b0592383678aeb6458), [`9621d81`](https://github.com/emdash-cms/emdash/commit/9621d81418f9a071c589d7934d2ce248814f4249), [`41bbeae`](https://github.com/emdash-cms/emdash/commit/41bbeae6ccece1a3280e0d7858a3a4c9fca5482a), [`96ade76`](https://github.com/emdash-cms/emdash/commit/96ade76f870f5d828685122d09469735f38afb13), [`4edcd6b`](https://github.com/emdash-cms/emdash/commit/4edcd6b07083c6479f1bb741c46e696e312eac08), [`5f5f48c`](https://github.com/emdash-cms/emdash/commit/5f5f48cf04d98b307e7079caecccd925e6a7d3eb), [`043a0e6`](https://github.com/emdash-cms/emdash/commit/043a0e6453ad0c108c4ac829b61738f1249e3a3c), [`49afadb`](https://github.com/emdash-cms/emdash/commit/49afadba7e666925daeb3a7571fd3167944df792), [`94e66fd`](https://github.com/emdash-cms/emdash/commit/94e66fd77ad20e64c56aea32c9f9465b453e7b7f), [`9c000ae`](https://github.com/emdash-cms/emdash/commit/9c000ae96d8f860291259d400cc5945d7013b39c), [`ee10b61`](https://github.com/emdash-cms/emdash/commit/ee10b6109883a92629111574f888d2e6dc27df7a), [`8477a59`](https://github.com/emdash-cms/emdash/commit/8477a591bc85a55844d208c19067a21e7bbdc47c), [`469a679`](https://github.com/emdash-cms/emdash/commit/469a6797628a0eff168740192ed1ee5ec4b2f9e7), [`b0cf730`](https://github.com/emdash-cms/emdash/commit/b0cf730a02bb26bd94c9aafa058bdad48737646e), [`fd8641e`](https://github.com/emdash-cms/emdash/commit/fd8641ec88a7b4371e3074f3ee238174a01cd34b), [`00f0b98`](https://github.com/emdash-cms/emdash/commit/00f0b9854eedb240acb54d0f02e29bdea056b491), [`9ad5b1a`](https://github.com/emdash-cms/emdash/commit/9ad5b1af5ec7c0e4681d468098d46107eee82577), [`34d59a2`](https://github.com/emdash-cms/emdash/commit/34d59a27073735ed5a00db01d0a61c89d825c2a8), [`a194568`](https://github.com/emdash-cms/emdash/commit/a194568ae13aeea8da8fda8e6872faef7d7208bc), [`61b3faf`](https://github.com/emdash-cms/emdash/commit/61b3faf1a9cd53d78f03b1c18ff4206ea65f707e), [`00d46af`](https://github.com/emdash-cms/emdash/commit/00d46af2fcc99c5f31a23cfe2bf3ce337cb61451), [`4f42ddf`](https://github.com/emdash-cms/emdash/commit/4f42ddf5028ab8a6666e8b1e408b60b5c1d06128), [`22744e3`](https://github.com/emdash-cms/emdash/commit/22744e3a767eb2954fa547e57f4ad802baea0e5c), [`10c22f5`](https://github.com/emdash-cms/emdash/commit/10c22f5a8ebe66649f38597ae70276c16a030e46), [`3bf3168`](https://github.com/emdash-cms/emdash/commit/3bf3168b361fadb28acd405e30941de03e16747f), [`90d78bd`](https://github.com/emdash-cms/emdash/commit/90d78bd248ea0772500ae49741efb62509d403a7), [`1cc3b1f`](https://github.com/emdash-cms/emdash/commit/1cc3b1f73fcd006729ddb211c7bd8a79527c5344), [`f958d5b`](https://github.com/emdash-cms/emdash/commit/f958d5ba6ac5a2b681a84a0ffddfd7a6e9d8c3b3), [`e3be8d4`](https://github.com/emdash-cms/emdash/commit/e3be8d4bd63c05363ccf267c67077c4c749ba7e1), [`3d08b1a`](https://github.com/emdash-cms/emdash/commit/3d08b1a8b685526fb1c73efd689940d4a762bb22), [`96ade76`](https://github.com/emdash-cms/emdash/commit/96ade76f870f5d828685122d09469735f38afb13), [`d71eaa7`](https://github.com/emdash-cms/emdash/commit/d71eaa717bb37e35e536847c67a29c4d2915ec56), [`e4e98b1`](https://github.com/emdash-cms/emdash/commit/e4e98b18d316441ca87389e91ad62cb172d8f844), [`051e61a`](https://github.com/emdash-cms/emdash/commit/051e61a5360ace233e262efcdc5626836027c185), [`7f584d9`](https://github.com/emdash-cms/emdash/commit/7f584d9987a299c6614aea604123ed31006afe8b), [`21f2667`](https://github.com/emdash-cms/emdash/commit/21f2667a8d4d4d3189076b5f8668b4a9638955b7), [`9e45fb0`](https://github.com/emdash-cms/emdash/commit/9e45fb04143ab8bef404ed0b44a435a5276b9dc2), [`464530c`](https://github.com/emdash-cms/emdash/commit/464530c52656a477599bc0d4e21f02157e56cea7), [`e13808d`](https://github.com/emdash-cms/emdash/commit/e13808d1fa7b5fa9d22de08376524e8b13ebf139), [`42e2ba6`](https://github.com/emdash-cms/emdash/commit/42e2ba657be1c5b726de0c27c02cca38b43495d5), [`c9e58e3`](https://github.com/emdash-cms/emdash/commit/c9e58e3b40c80033e8edea53b56b7b3d7496b10d)]:
+  - emdash@1.8.0
+
 ## 1.7.1
 
 ### Patch Changes
@@ -23,8 +235,6 @@
 - [#5296](https://github.com/emdash-cms/emdash/pull/5296) [`2c3fdcb`](https://github.com/emdash-cms/emdash/commit/2c3fdcb01e3bac655bc1c649112523653f5b4582) Thanks [@ascorbic](https://github.com/ascorbic)! - Updates the Cloudflare Stream media provider to hide videos that require signed URLs, matching how the Cloudflare Images provider treats signed-only images. These videos no longer appear in the media picker, and looking one up by ID returns nothing. Entries that already reference such a video keep their saved media value.
 - Updated dependencies [[`af54d28`](https://github.com/emdash-cms/emdash/commit/af54d284f17bd3cda20606475c59d188d3ddc9df), [`2c98aa9`](https://github.com/emdash-cms/emdash/commit/2c98aa99d6d146cac6c387eed43060dadba32024), [`8e7e77f`](https://github.com/emdash-cms/emdash/commit/8e7e77f0964b61a0a1b9776751af56b59ad4a7ef), [`8e7e77f`](https://github.com/emdash-cms/emdash/commit/8e7e77f0964b61a0a1b9776751af56b59ad4a7ef), [`8e7e77f`](https://github.com/emdash-cms/emdash/commit/8e7e77f0964b61a0a1b9776751af56b59ad4a7ef), [`42f4f7f`](https://github.com/emdash-cms/emdash/commit/42f4f7fe12eab98aeb9ef651cd0141a1c6295508), [`f911ced`](https://github.com/emdash-cms/emdash/commit/f911ced36690c3e1911cc6fa5810e3488b743876), [`710c872`](https://github.com/emdash-cms/emdash/commit/710c872425253aebc69302c119ddf2eeaca86ec4), [`42f4f7f`](https://github.com/emdash-cms/emdash/commit/42f4f7fe12eab98aeb9ef651cd0141a1c6295508), [`42f4f7f`](https://github.com/emdash-cms/emdash/commit/42f4f7fe12eab98aeb9ef651cd0141a1c6295508), [`4e9e68f`](https://github.com/emdash-cms/emdash/commit/4e9e68f2411ade18c39eea6da93bfa777e1da1ab), [`2565bf2`](https://github.com/emdash-cms/emdash/commit/2565bf25ddc9250804e7857a8194b838d4ef8577), [`3d4d36b`](https://github.com/emdash-cms/emdash/commit/3d4d36b246bc3c31472cf3b4a0ec9a9beaeb270f), [`f525c36`](https://github.com/emdash-cms/emdash/commit/f525c364de180801b491176763e71a7932e1ee10), [`b63139e`](https://github.com/emdash-cms/emdash/commit/b63139ea44e7b01cdea7d5575c9f9a27516313c5), [`1266faa`](https://github.com/emdash-cms/emdash/commit/1266faaf907495538522cd9ef6a71eb0e975bbc0), [`5c63ba5`](https://github.com/emdash-cms/emdash/commit/5c63ba525fdb7d521e16b62925b9ad02d887a8c8), [`ef54a44`](https://github.com/emdash-cms/emdash/commit/ef54a4423547771594a1148274e583af04557612), [`cf135e0`](https://github.com/emdash-cms/emdash/commit/cf135e0c5a2ca6fb96d7f2f50c3ac13ca448c4c9), [`915b2c6`](https://github.com/emdash-cms/emdash/commit/915b2c613fdf2cfda6a93f224288c8ebe4fc2dd8), [`915b2c6`](https://github.com/emdash-cms/emdash/commit/915b2c613fdf2cfda6a93f224288c8ebe4fc2dd8), [`287ba33`](https://github.com/emdash-cms/emdash/commit/287ba33b99a893ba90999b959526898d982e8f9e), [`8e7e77f`](https://github.com/emdash-cms/emdash/commit/8e7e77f0964b61a0a1b9776751af56b59ad4a7ef), [`c813da6`](https://github.com/emdash-cms/emdash/commit/c813da653f8386ee851f305aa54b531184dfeba8), [`227ff67`](https://github.com/emdash-cms/emdash/commit/227ff673116ff3a57598db2b0ad3accec5ef1cfd), [`138d3b6`](https://github.com/emdash-cms/emdash/commit/138d3b67c5088c38236830c66ab9cef6b272013f), [`915b2c6`](https://github.com/emdash-cms/emdash/commit/915b2c613fdf2cfda6a93f224288c8ebe4fc2dd8), [`42f4f7f`](https://github.com/emdash-cms/emdash/commit/42f4f7fe12eab98aeb9ef651cd0141a1c6295508), [`c813da6`](https://github.com/emdash-cms/emdash/commit/c813da653f8386ee851f305aa54b531184dfeba8), [`ae492da`](https://github.com/emdash-cms/emdash/commit/ae492daef7fb2a3b55ac80af49ca194a9b2dcdc3), [`63b57fb`](https://github.com/emdash-cms/emdash/commit/63b57fbdfe63207ac478c0b674fa750b33377c16), [`c813da6`](https://github.com/emdash-cms/emdash/commit/c813da653f8386ee851f305aa54b531184dfeba8), [`8e7e77f`](https://github.com/emdash-cms/emdash/commit/8e7e77f0964b61a0a1b9776751af56b59ad4a7ef), [`ad0e396`](https://github.com/emdash-cms/emdash/commit/ad0e39674144a7291652fc0d9da6780894a1e5cb), [`939ae35`](https://github.com/emdash-cms/emdash/commit/939ae35c6362f30153b6de6425ecbba8a7b3bc58), [`cb32b27`](https://github.com/emdash-cms/emdash/commit/cb32b27b40fcf2c93b4a8448bb435744d2bd6b70), [`1f34ae9`](https://github.com/emdash-cms/emdash/commit/1f34ae9dc2c877a1dea6633f3ee7dc756daa0292), [`8e7e77f`](https://github.com/emdash-cms/emdash/commit/8e7e77f0964b61a0a1b9776751af56b59ad4a7ef), [`915b2c6`](https://github.com/emdash-cms/emdash/commit/915b2c613fdf2cfda6a93f224288c8ebe4fc2dd8), [`e197b06`](https://github.com/emdash-cms/emdash/commit/e197b06d3a7f1d694e296f6f481452fae893e33a)]:
   - emdash@1.7.1
-
-<!-- emdash-changelog-archive: ./changelog/0.39.0-to-0.39.0.md -->
 
 ## 1.7.0
 
@@ -390,232 +600,3 @@
 - [#3633](https://github.com/emdash-cms/emdash/pull/3633) [`33a00e4`](https://github.com/emdash-cms/emdash/commit/33a00e4abf409edff8e67d1f92f530423b75050a) Thanks [@koikar](https://github.com/koikar)! - Fixes Kysely `numAffectedRows` on the Durable Object SQL database backend and the preview database: writes now report the number of changed table rows (SQLite `changes()`) instead of `rowsWritten`, which also counts index entries. This resolves false `stale` outcomes when fencing a collection for deletion with media-usage tracking enabled, and fixes any other `numAffectedRows` / `numUpdatedRows` comparisons against indexed tables.
 - Updated dependencies [[`75de9a4`](https://github.com/emdash-cms/emdash/commit/75de9a4b4bdb3a8298456b4b730aee31c86897fd), [`2d84db5`](https://github.com/emdash-cms/emdash/commit/2d84db536174436637f3223ef1885653479248a0), [`2436119`](https://github.com/emdash-cms/emdash/commit/24361197b40bdde7aa5efba2ee53165f801ca3d2), [`3c70ca5`](https://github.com/emdash-cms/emdash/commit/3c70ca524abc3f70fe65a1753dbc4d10114fc816), [`76b06d4`](https://github.com/emdash-cms/emdash/commit/76b06d4e40a9d37ab44ec7109e75339af7aeef85), [`a880323`](https://github.com/emdash-cms/emdash/commit/a88032398d25a93c8159392e4bad4c495f5cd89a), [`0cfa989`](https://github.com/emdash-cms/emdash/commit/0cfa989bcfc1914caa4b11e92170154fdaef1ec1), [`2ef2d01`](https://github.com/emdash-cms/emdash/commit/2ef2d0194ea4dee6620eda0eaadcc649bf72def7), [`02da2bd`](https://github.com/emdash-cms/emdash/commit/02da2bd4cb6690aa0ffc9ba62404567af164f9ad), [`ea3c927`](https://github.com/emdash-cms/emdash/commit/ea3c927a994e64d43ea718fa38449e3170ac2b90), [`5de3bdc`](https://github.com/emdash-cms/emdash/commit/5de3bdc4310f6bcca013f05002f05a61e208b2a4), [`02da2bd`](https://github.com/emdash-cms/emdash/commit/02da2bd4cb6690aa0ffc9ba62404567af164f9ad), [`02da2bd`](https://github.com/emdash-cms/emdash/commit/02da2bd4cb6690aa0ffc9ba62404567af164f9ad), [`7583f9b`](https://github.com/emdash-cms/emdash/commit/7583f9bba933e50eb783d68d6efb0bf1b048a627), [`73304f4`](https://github.com/emdash-cms/emdash/commit/73304f42a1b1b689b3d121b4d9f021eca51c4fb2), [`2a0cb93`](https://github.com/emdash-cms/emdash/commit/2a0cb93ebe2c74306762c4116fb2e02d49fdf6b2), [`d1b4402`](https://github.com/emdash-cms/emdash/commit/d1b4402b0fdafcc49ea603dbc1dffd70ee24e06a), [`1d93e7c`](https://github.com/emdash-cms/emdash/commit/1d93e7c66871a9aa796f9d7e2db144b55b4e1b2d), [`0a5c604`](https://github.com/emdash-cms/emdash/commit/0a5c604fe419419ed97a72b69272d6d94d13b4dd), [`7d06f5d`](https://github.com/emdash-cms/emdash/commit/7d06f5d4dfb5df8d81e33b6d42a341e61368bafe), [`189c6b3`](https://github.com/emdash-cms/emdash/commit/189c6b31566c5bcf3b2eb48972f1ee346d175503), [`f925a89`](https://github.com/emdash-cms/emdash/commit/f925a89feca7dcea4c2026cf840673a4594d2015), [`a40b7ce`](https://github.com/emdash-cms/emdash/commit/a40b7ce52ed205c61624b5c291a0a2388f1b9280), [`6940899`](https://github.com/emdash-cms/emdash/commit/69408991639957d25b4de3290f131fa43bd0b27e), [`0b9426e`](https://github.com/emdash-cms/emdash/commit/0b9426e1bffa435f40388bb4864acd8d0d5bc989), [`728790b`](https://github.com/emdash-cms/emdash/commit/728790b099b4a9322cea94ff72216340d7ebc8f7)]:
   - emdash@1.1.0
-
-## 1.0.1
-
-### Patch Changes
-
-- [#3515](https://github.com/emdash-cms/emdash/pull/3515) [`d274172`](https://github.com/emdash-cms/emdash/commit/d27417232e61bf85c1c613fecbe6875e1172af0d) Thanks [@ascorbic](https://github.com/ascorbic)! - Releases EmDash 1.0. This release includes breaking changes, such as removing APIs deprecated during 0.x. Before upgrading from 0.42, read the [upgrade guide](https://docs.emdashcms.com/upgrade-to-v1/), which lists each change and how to migrate.
-  
-  From this release, breaking changes ship only in a new major version.
-
-- [#3518](https://github.com/emdash-cms/emdash/pull/3518) [`bc54886`](https://github.com/emdash-cms/emdash/commit/bc5488685c8a886e2375d066d7424ddf4aac9a78) Thanks [@ascorbic](https://github.com/ascorbic)! - Moves the subpaths that only EmDash itself loads under `emdash/internal/`, and the D1 and Hyperdrive migration executors under `@emdash-cms/cloudflare/internal/`. These paths are not public API: their exports can change or be removed in any release.
-  
-  Sites that use `emdash()` in `astro.config.mjs` need no changes. The integration, the database, cache and media adapter helpers, and the first-party Cloudflare, workerd sandbox and plugin-test packages all load the new paths automatically.
-  
-  The following subpaths are removed:
-  
-  | Removed subpath                                   | Now loaded from                                            |
-  | ------------------------------------------------- | ---------------------------------------------------------- |
-  | `emdash/routes/*`                                 | `emdash/internal/routes/*`                                 |
-  | `emdash/middleware/auth`                          | `emdash/internal/middleware/auth`                          |
-  | `emdash/middleware/redirect`                      | `emdash/internal/middleware/redirect`                      |
-  | `emdash/middleware/request-context`               | `emdash/internal/middleware/request-context`               |
-  | `emdash/middleware/setup`                         | `emdash/internal/middleware/setup`                         |
-  | `emdash/middleware/media-usage-write-fence`       | `emdash/internal/middleware/media-usage-write-fence`       |
-  | `emdash/image-endpoint`                           | `emdash/internal/image-endpoint`                           |
-  | `emdash/media/local-runtime`                      | `emdash/internal/media/local-runtime`                      |
-  | `emdash/object-cache/memory`                      | `emdash/internal/object-cache/memory`                      |
-  | `emdash/db/sqlite-migrations`                     | `emdash/internal/db/sqlite-migrations`                     |
-  | `emdash/db/libsql-migrations`                     | `emdash/internal/db/libsql-migrations`                     |
-  | `emdash/db/postgres-migrations`                   | `emdash/internal/db/postgres-migrations`                   |
-  | `emdash/database/migration-lock`                  | `emdash/internal/database/migration-lock`                  |
-  | `emdash/database/pg-migration-lock`               | `emdash/internal/database/pg-migration-lock`               |
-  | `emdash/plugins/host`                             | `emdash/internal/plugins/host`                             |
-  | `emdash/plugins/http-wire`                        | `emdash/internal/plugins/http-wire`                        |
-  | `emdash/plugins/adapt-sandbox-entry`              | `emdash/internal/plugins/adapt-sandbox-entry`              |
-  | `emdash/plugin-test-runtime`                      | `emdash/internal/plugin-test-runtime`                      |
-  | `emdash/testing/registry`                         | `emdash/internal/testing/registry`                         |
-  | `@emdash-cms/cloudflare/db/d1-migrations`         | `@emdash-cms/cloudflare/internal/db/d1-migrations`         |
-  | `@emdash-cms/cloudflare/db/hyperdrive-migrations` | `@emdash-cms/cloudflare/internal/db/hyperdrive-migrations` |
-  
-  #### What should I do?
-  
-  If your project or package imports one of the removed subpaths directly, replace the import with a public entrypoint:
-  
-  - To configure a database, object cache or media provider, use `sqlite()`, `libsql()` or `postgres()` from `emdash/db`, `memoryCache()` from `emdash/astro`, or `localMedia()` from `emdash/media`, instead of writing their entrypoints by hand.
-  - To test a plugin, use `@emdash-cms/plugin-test` instead of `emdash/plugin-test-runtime`.
-  - To run your own middleware before EmDash's, set the `middleware.outer` option of `emdash()`. The internal auth, setup, redirect and request-context middleware have no public replacement.
-  
-  Rebuild after upgrading. `emdash migrate` rejects a migration manifest written by an earlier EmDash version.
-
-- [#3519](https://github.com/emdash-cms/emdash/pull/3519) [`0b4be2c`](https://github.com/emdash-cms/emdash/commit/0b4be2c8388744153a7a82814bfe91af09a1fcfd) Thanks [@ascorbic](https://github.com/ascorbic)! - Removes the deprecated `cloudflareCache()` route-cache provider and its `@emdash-cms/cloudflare/cache` and `@emdash-cms/cloudflare/cache/config` entry points. Sites that still import `cloudflareCache` fail to build after upgrading.
-  
-  Switch to native Workers Caching with the Astro Cloudflare adapter's provider. The adapter enables Workers Cache in the generated deployment configuration when this provider is set:
-  
-  ```diff title="astro.config.mjs"
-  - import { cloudflareCache } from "@emdash-cms/cloudflare";
-  + import { cacheCloudflare } from "@astrojs/cloudflare/cache";
-  
-   export default defineConfig({
-   	cache: {
-  -		provider: cloudflareCache(),
-  +		provider: cacheCloudflare(),
-   	},
-   });
-  ```
-  
-  Invalidation moves to `cache.purge()` from `cloudflare:workers`, so the `CF_ZONE_ID` and `CF_CACHE_PURGE_TOKEN` secrets are no longer needed and can be deleted. The KV object cache (`kvCache()` and `@emdash-cms/cloudflare/cache/kv`) is unchanged.
-
-- [#3519](https://github.com/emdash-cms/emdash/pull/3519) [`0b4be2c`](https://github.com/emdash-cms/emdash/commit/0b4be2c8388744153a7a82814bfe91af09a1fcfd) Thanks [@ascorbic](https://github.com/ascorbic)! - Adds a startup warning when an installed or configured plugin declares deprecated capability names such as `read:content`, `network:fetch` or `page:inject`. The warning appears once per plugin and lists each current replacement, for example `read:content → content:read`. The deprecated names keep working throughout 1.x. If a plugin you use triggers the warning, update it, or ask its author to publish a version that uses the current names.
-  
-  `aiSearch()` from `@emdash-cms/cloudflare` now declares `content:read`, so it no longer triggers the warning.
-- Updated dependencies [[`d274172`](https://github.com/emdash-cms/emdash/commit/d27417232e61bf85c1c613fecbe6875e1172af0d), [`f6674fa`](https://github.com/emdash-cms/emdash/commit/f6674fa346964f78ab329fbce1bc4f3b9f0d05ef), [`02c2ad3`](https://github.com/emdash-cms/emdash/commit/02c2ad3b2e6993ca3fbc19fe51086a4cb8c0bb8a), [`bc54886`](https://github.com/emdash-cms/emdash/commit/bc5488685c8a886e2375d066d7424ddf4aac9a78), [`0b4be2c`](https://github.com/emdash-cms/emdash/commit/0b4be2c8388744153a7a82814bfe91af09a1fcfd), [`0b4be2c`](https://github.com/emdash-cms/emdash/commit/0b4be2c8388744153a7a82814bfe91af09a1fcfd), [`0b4be2c`](https://github.com/emdash-cms/emdash/commit/0b4be2c8388744153a7a82814bfe91af09a1fcfd), [`1cdca21`](https://github.com/emdash-cms/emdash/commit/1cdca21510fa10eec6969fa4f83b20e6f9663870), [`0b4be2c`](https://github.com/emdash-cms/emdash/commit/0b4be2c8388744153a7a82814bfe91af09a1fcfd)]:
-  - emdash@1.0.1
-
-## 1.0.1-rc.1
-
-### Patch Changes
-
-- Updated dependencies [[`f6674fa`](https://github.com/emdash-cms/emdash/commit/f6674fa346964f78ab329fbce1bc4f3b9f0d05ef), [`02c2ad3`](https://github.com/emdash-cms/emdash/commit/02c2ad3b2e6993ca3fbc19fe51086a4cb8c0bb8a), [`1cdca21`](https://github.com/emdash-cms/emdash/commit/1cdca21510fa10eec6969fa4f83b20e6f9663870)]:
-  - emdash@1.0.1-rc.1
-
-## 1.0.1-rc.0
-
-### Patch Changes
-
-- [#3515](https://github.com/emdash-cms/emdash/pull/3515) [`d274172`](https://github.com/emdash-cms/emdash/commit/d27417232e61bf85c1c613fecbe6875e1172af0d) Thanks [@ascorbic](https://github.com/ascorbic)! - Releases EmDash 1.0. This release includes breaking changes, such as removing APIs deprecated during 0.x. The other entries for this version describe each one and how to migrate; check them before upgrading from 0.42.
-  
-  From this release, breaking changes ship only in a new major version.
-  
-  The first 1.x version is 1.0.1. npm also lists a deprecated `emdash@1.0.0`, published by mistake from 0.7-era code; do not install it.
-
-- [#3518](https://github.com/emdash-cms/emdash/pull/3518) [`bc54886`](https://github.com/emdash-cms/emdash/commit/bc5488685c8a886e2375d066d7424ddf4aac9a78) Thanks [@ascorbic](https://github.com/ascorbic)! - Moves the subpaths that only EmDash itself loads under `emdash/internal/`, and the D1 and Hyperdrive migration executors under `@emdash-cms/cloudflare/internal/`. These paths are not public API: their exports can change or be removed in any release.
-  
-  Sites that use `emdash()` in `astro.config.mjs` need no changes. The integration, the database, cache and media adapter helpers, and the first-party Cloudflare, workerd sandbox and plugin-test packages all load the new paths automatically.
-  
-  The following subpaths are removed:
-  
-  | Removed subpath                                   | Now loaded from                                            |
-  | ------------------------------------------------- | ---------------------------------------------------------- |
-  | `emdash/routes/*`                                 | `emdash/internal/routes/*`                                 |
-  | `emdash/middleware/auth`                          | `emdash/internal/middleware/auth`                          |
-  | `emdash/middleware/redirect`                      | `emdash/internal/middleware/redirect`                      |
-  | `emdash/middleware/request-context`               | `emdash/internal/middleware/request-context`               |
-  | `emdash/middleware/setup`                         | `emdash/internal/middleware/setup`                         |
-  | `emdash/middleware/media-usage-write-fence`       | `emdash/internal/middleware/media-usage-write-fence`       |
-  | `emdash/image-endpoint`                           | `emdash/internal/image-endpoint`                           |
-  | `emdash/media/local-runtime`                      | `emdash/internal/media/local-runtime`                      |
-  | `emdash/object-cache/memory`                      | `emdash/internal/object-cache/memory`                      |
-  | `emdash/db/sqlite-migrations`                     | `emdash/internal/db/sqlite-migrations`                     |
-  | `emdash/db/libsql-migrations`                     | `emdash/internal/db/libsql-migrations`                     |
-  | `emdash/db/postgres-migrations`                   | `emdash/internal/db/postgres-migrations`                   |
-  | `emdash/database/migration-lock`                  | `emdash/internal/database/migration-lock`                  |
-  | `emdash/database/pg-migration-lock`               | `emdash/internal/database/pg-migration-lock`               |
-  | `emdash/plugins/host`                             | `emdash/internal/plugins/host`                             |
-  | `emdash/plugins/http-wire`                        | `emdash/internal/plugins/http-wire`                        |
-  | `emdash/plugins/adapt-sandbox-entry`              | `emdash/internal/plugins/adapt-sandbox-entry`              |
-  | `emdash/plugin-test-runtime`                      | `emdash/internal/plugin-test-runtime`                      |
-  | `emdash/testing/registry`                         | `emdash/internal/testing/registry`                         |
-  | `@emdash-cms/cloudflare/db/d1-migrations`         | `@emdash-cms/cloudflare/internal/db/d1-migrations`         |
-  | `@emdash-cms/cloudflare/db/hyperdrive-migrations` | `@emdash-cms/cloudflare/internal/db/hyperdrive-migrations` |
-  
-  #### What should I do?
-  
-  If your project or package imports one of the removed subpaths directly, replace the import with a public entrypoint:
-  
-  - To configure a database, object cache or media provider, use `sqlite()`, `libsql()` or `postgres()` from `emdash/db`, `memoryCache()` from `emdash/astro`, or `localMedia()` from `emdash/media`, instead of writing their entrypoints by hand.
-  - To test a plugin, use `@emdash-cms/plugin-test` instead of `emdash/plugin-test-runtime`.
-  - To run your own middleware before EmDash's, set the `middleware.outer` option of `emdash()`. The internal auth, setup, redirect and request-context middleware have no public replacement.
-  
-  Rebuild after upgrading. `emdash migrate` rejects a migration manifest written by an earlier EmDash version.
-
-- [#3519](https://github.com/emdash-cms/emdash/pull/3519) [`0b4be2c`](https://github.com/emdash-cms/emdash/commit/0b4be2c8388744153a7a82814bfe91af09a1fcfd) Thanks [@ascorbic](https://github.com/ascorbic)! - Removes the deprecated `cloudflareCache()` route-cache provider and its `@emdash-cms/cloudflare/cache` and `@emdash-cms/cloudflare/cache/config` entry points. Sites that still import `cloudflareCache` fail to build after upgrading.
-  
-  Switch to native Workers Caching with the Astro Cloudflare adapter's provider. The adapter enables Workers Cache in the generated deployment configuration when this provider is set:
-  
-  ```diff title="astro.config.mjs"
-  - import { cloudflareCache } from "@emdash-cms/cloudflare";
-  + import { cacheCloudflare } from "@astrojs/cloudflare/cache";
-  
-   export default defineConfig({
-   	cache: {
-  -		provider: cloudflareCache(),
-  +		provider: cacheCloudflare(),
-   	},
-   });
-  ```
-  
-  Invalidation moves to `cache.purge()` from `cloudflare:workers`, so the `CF_ZONE_ID` and `CF_CACHE_PURGE_TOKEN` secrets are no longer needed and can be deleted. The KV object cache (`kvCache()` and `@emdash-cms/cloudflare/cache/kv`) is unchanged.
-
-- [#3519](https://github.com/emdash-cms/emdash/pull/3519) [`0b4be2c`](https://github.com/emdash-cms/emdash/commit/0b4be2c8388744153a7a82814bfe91af09a1fcfd) Thanks [@ascorbic](https://github.com/ascorbic)! - Adds a startup warning when an installed or configured plugin declares deprecated capability names such as `read:content`, `network:fetch` or `page:inject`. The warning appears once per plugin and lists each current replacement, for example `read:content → content:read`. The deprecated names keep working throughout 1.x. If a plugin you use triggers the warning, update it, or ask its author to publish a version that uses the current names.
-  
-  `aiSearch()` from `@emdash-cms/cloudflare` now declares `content:read`, so it no longer triggers the warning.
-- Updated dependencies [[`d274172`](https://github.com/emdash-cms/emdash/commit/d27417232e61bf85c1c613fecbe6875e1172af0d), [`bc54886`](https://github.com/emdash-cms/emdash/commit/bc5488685c8a886e2375d066d7424ddf4aac9a78), [`0b4be2c`](https://github.com/emdash-cms/emdash/commit/0b4be2c8388744153a7a82814bfe91af09a1fcfd), [`0b4be2c`](https://github.com/emdash-cms/emdash/commit/0b4be2c8388744153a7a82814bfe91af09a1fcfd), [`0b4be2c`](https://github.com/emdash-cms/emdash/commit/0b4be2c8388744153a7a82814bfe91af09a1fcfd), [`0b4be2c`](https://github.com/emdash-cms/emdash/commit/0b4be2c8388744153a7a82814bfe91af09a1fcfd)]:
-  - emdash@1.0.1-rc.0
-
-## 0.42.0
-
-### Minor Changes
-
-- [#3394](https://github.com/emdash-cms/emdash/pull/3394) [`38d200d`](https://github.com/emdash-cms/emdash/commit/38d200d7033149f09725efb53c23534bbb35e811) Thanks [@ttmx](https://github.com/ttmx)! - Adds the `bylines:read` plugin capability, which lets plugins read public byline profiles and the bylines credited on content entries through `ctx.bylines`.
-  
-  `ctx.bylines` provides `get()` and cursor-paginated `list()` for profiles, plus `getEntriesBylines()` for credits. `getEntriesBylines()` resolves up to 100 entries of one collection in a single call, so a search indexer or feed plugin can attach author names to a page of `ctx.content.list()` results:
-  
-  ```ts
-  const page = await ctx.content.list("posts", { limit: 100 });
-  const credits = await ctx.bylines.getEntriesBylines(
-  	"posts",
-  	page.items.map((entry) => entry.id),
-  );
-  ```
-  
-  Credits match what the site renders: the credits assigned in the editor, or the author's linked byline, marked `source: "inferred"`, when an entry has none. They resolve at the entry's own locale. Profiles omit the linked user account, guest flag, and byline custom field values.
-  
-  The capability is independent of `content:read` and `users:read`. It is available to native plugins and to sandboxed plugins on Cloudflare Worker Loader and Node.js workerd. Installation and update consent list it as a new permission.
-
-### Patch Changes
-
-- [#3335](https://github.com/emdash-cms/emdash/pull/3335) [`0371107`](https://github.com/emdash-cms/emdash/commit/037110704e663ae7b4fe033501d20f14d546f058) Thanks [@ascorbic](https://github.com/ascorbic)! - Fixes sandboxed plugins on Cloudflare reporting that media storage is not configured when `ctx.media.readBytes()` reads an R2-backed media item.
-- Updated dependencies [[`0371107`](https://github.com/emdash-cms/emdash/commit/037110704e663ae7b4fe033501d20f14d546f058), [`148ff3e`](https://github.com/emdash-cms/emdash/commit/148ff3ee3e7bb86e30e88284bfff54eb286598ed), [`43565ef`](https://github.com/emdash-cms/emdash/commit/43565efe85b19b6bb5ed2e3dead627a34341698d), [`2987a51`](https://github.com/emdash-cms/emdash/commit/2987a514ff8816fff05a25470af0b90829805531), [`03b6b3b`](https://github.com/emdash-cms/emdash/commit/03b6b3b441f624bd4ec376a23ce8789d4bf9e212), [`03b6b3b`](https://github.com/emdash-cms/emdash/commit/03b6b3b441f624bd4ec376a23ce8789d4bf9e212), [`2410395`](https://github.com/emdash-cms/emdash/commit/24103953cc5873f76c36625b11251ac5864dca78), [`2bce20c`](https://github.com/emdash-cms/emdash/commit/2bce20ccc908f921dff3a1904aab870ca7a1a996), [`8b1b585`](https://github.com/emdash-cms/emdash/commit/8b1b585eed4d4a542ee24f449b5992e7aeb72380), [`9f721fb`](https://github.com/emdash-cms/emdash/commit/9f721fb01e0ef7b11311df1f92ac146fb3011f50), [`ff61df9`](https://github.com/emdash-cms/emdash/commit/ff61df9a518d12e57f5e134382413e4acccce3a9), [`ff61df9`](https://github.com/emdash-cms/emdash/commit/ff61df9a518d12e57f5e134382413e4acccce3a9), [`54ef82f`](https://github.com/emdash-cms/emdash/commit/54ef82f084dc5cb207d5b137aabcb68701dcc4be), [`aa054ae`](https://github.com/emdash-cms/emdash/commit/aa054aea7f763fa29378ef80c14d5283a3f9ce57), [`e59d9b4`](https://github.com/emdash-cms/emdash/commit/e59d9b4f5a517a865e6a6482b688919eb83b8b54), [`530dabf`](https://github.com/emdash-cms/emdash/commit/530dabf04b6118ac7639b37ab556015115c16bef), [`c36d974`](https://github.com/emdash-cms/emdash/commit/c36d974101cc5536a500228958412ea07b7aaf44), [`22575b7`](https://github.com/emdash-cms/emdash/commit/22575b760a24e88e40fae91507b1e16eef2c558f), [`09a5bb0`](https://github.com/emdash-cms/emdash/commit/09a5bb07abc5b43c7f39777278800c874f9d27ce), [`7097874`](https://github.com/emdash-cms/emdash/commit/7097874dd8758f2e68d96c3374f6d1a780626230), [`1ee3c4f`](https://github.com/emdash-cms/emdash/commit/1ee3c4f905256afcf44dce192d02de1cd172057b), [`38d200d`](https://github.com/emdash-cms/emdash/commit/38d200d7033149f09725efb53c23534bbb35e811), [`38d200d`](https://github.com/emdash-cms/emdash/commit/38d200d7033149f09725efb53c23534bbb35e811), [`ccf24b4`](https://github.com/emdash-cms/emdash/commit/ccf24b45b7d8d8034d092c0dc293d2d1a99a0cd9), [`0993a3d`](https://github.com/emdash-cms/emdash/commit/0993a3d90ec16ccbcd2a48f2143a235106e3ebfc), [`4d6a87b`](https://github.com/emdash-cms/emdash/commit/4d6a87b6fa4adc1a0c240df28fe8d8accfac2630), [`c23009d`](https://github.com/emdash-cms/emdash/commit/c23009d61d9366d4edd9b1dca8023708ed3b0b0a), [`895fb69`](https://github.com/emdash-cms/emdash/commit/895fb699223f27a26a1556c9d009e71019cece13), [`b869811`](https://github.com/emdash-cms/emdash/commit/b8698118b02b6ee1300f9e80b0cf8164a7b4ee74), [`36a73e3`](https://github.com/emdash-cms/emdash/commit/36a73e3430c3d18f211cc79d8d70024178a81250), [`bb06e3f`](https://github.com/emdash-cms/emdash/commit/bb06e3fb4cf33aa53e669a5980b638e424e38519), [`7a8d368`](https://github.com/emdash-cms/emdash/commit/7a8d368c1ac987786c152316bfa655400a094711), [`9358ede`](https://github.com/emdash-cms/emdash/commit/9358ede608670f3734be4e616f674bdf9a046dfe), [`a3421ef`](https://github.com/emdash-cms/emdash/commit/a3421efde18db29aae068f42b79d712dc93ae2d1), [`c0c0d73`](https://github.com/emdash-cms/emdash/commit/c0c0d73ebfee9915090f2ddacc07a383936410f2), [`f9cc7b4`](https://github.com/emdash-cms/emdash/commit/f9cc7b4e163032a33b4a5d81a3a91a32902cb50e), [`f796444`](https://github.com/emdash-cms/emdash/commit/f79644435efa642ad4bca5d8735efe07cc7aee71), [`d8ea3fc`](https://github.com/emdash-cms/emdash/commit/d8ea3fc6538fe14fdefa553ae771bb2fa583e7ee), [`b2ce32c`](https://github.com/emdash-cms/emdash/commit/b2ce32c31fb448da4a5b0eb2a817982d7613f3e3)]:
-  - emdash@0.42.0
-
-## 0.41.0
-
-### Patch Changes
-
-- Updated dependencies [[`35a55a4`](https://github.com/emdash-cms/emdash/commit/35a55a48e5bb5c06f03a2a180f58a6ca3eb6ebad), [`078f167`](https://github.com/emdash-cms/emdash/commit/078f1673456690fe33c7407d8691fa896b296135), [`f6d7c7a`](https://github.com/emdash-cms/emdash/commit/f6d7c7a205e622b7ff444d222765b4252888ab15), [`67ef29d`](https://github.com/emdash-cms/emdash/commit/67ef29d42f82dd567666e9fff6691369162b25e2), [`eee003f`](https://github.com/emdash-cms/emdash/commit/eee003ff2c9e23c01f60b76d28a1cb04485a4e6a), [`a5b4504`](https://github.com/emdash-cms/emdash/commit/a5b450497443ca4b2e236675ab1ba59d15845900), [`73103f3`](https://github.com/emdash-cms/emdash/commit/73103f32b9ad3631ad5edd13fdb1e6469af6082d)]:
-  - emdash@0.41.0
-
-## 0.40.1
-
-### Patch Changes
-
-- Updated dependencies [[`8bee2f4`](https://github.com/emdash-cms/emdash/commit/8bee2f4a2618394b6660540ea1d7d2599eccd087), [`bdf62ce`](https://github.com/emdash-cms/emdash/commit/bdf62cebb120aa961bca6129b0d0cabb2f093ebc), [`f9cac8d`](https://github.com/emdash-cms/emdash/commit/f9cac8d494952243a1c67c9a47cbc9f5b523a512), [`190717a`](https://github.com/emdash-cms/emdash/commit/190717a12732c505636e231c3b2c43020d3a3a03), [`cc42ac9`](https://github.com/emdash-cms/emdash/commit/cc42ac94417a44a75aa5618e7b5c2ac2e2066c25), [`7b431fe`](https://github.com/emdash-cms/emdash/commit/7b431fe008c2512249b0d27fc93c9b57638edcf8), [`a59690e`](https://github.com/emdash-cms/emdash/commit/a59690eea91699408994fe574c87f0e555aecc76), [`88253e0`](https://github.com/emdash-cms/emdash/commit/88253e0d6f68131a58316e71eb7550d413464c8a)]:
-  - emdash@0.40.1
-
-## 0.40.0
-
-### Minor Changes
-
-- [#3333](https://github.com/emdash-cms/emdash/pull/3333) [`26f2076`](https://github.com/emdash-cms/emdash/commit/26f207686e203dd9f132618ac19ef19afefce020) Thanks [@swissky](https://github.com/swissky)! - Adds optional `cc` and `replyTo` fields to plugin email messages, including from sandboxed plugins:
-  
-  ```ts
-  await ctx.email.send({ to, cc: ["team@example.com"], replyTo: visitorEmail, subject, text });
-  ```
-  
-  `ctx.email.send()` throws when `cc` is not an array of strings or `replyTo` is not a string. `email:beforeSend`, `email:deliver`, and `email:afterSend` hooks receive both fields on `event.message`, and the development console provider prints them. The Cloudflare email provider delivers both, and a message's `replyTo` overrides the provider's configured `replyTo`. Custom `email:deliver` providers should pass `cc` and `replyTo` to their email service.
-
-### Patch Changes
-
-- [#3352](https://github.com/emdash-cms/emdash/pull/3352) [`d177c5e`](https://github.com/emdash-cms/emdash/commit/d177c5e90102189c1784ce7df338acf3de45c101) Thanks [@eisenbruch](https://github.com/eisenbruch)! - Fixes `emdash migrate` on Cloudflare D1 failing with `D1 response is too large` in `079_datetime_normalization`. The REST transport refused any response over 1 MiB, and a batch of fifty revisions with their bodies is several MiB on a site with real content. The default bound is now 64 MiB; `maxResponseBytes` still tightens it.
-
-- [#3151](https://github.com/emdash-cms/emdash/pull/3151) [`08e93b8`](https://github.com/emdash-cms/emdash/commit/08e93b8613e4b4e5fc91ab2cf4a4de3ea7c483ac) Thanks [@emdashbot](https://github.com/apps/emdashbot)! - Fix `cloudflareEmail()` silently failing to reach `binding.send()` on some Astro Cloudflare builds, and make email delivery errors visible in runtime logs.
-  
-  - The provider now resolves `cloudflare:workers` `env` through a dedicated helper module (`cloudflare-email-env.ts`) so the Worker runtime evaluates it as a static import rather than a direct dynamic import of the built-in specifier. This avoids bundler/runtime paths where `import("cloudflare:workers")` inside the bundled Worker did not resolve.
-  - `EmailPipeline.send()` now `console.error`s the provider and recipient before re-throwing a delivery error, so failures are not lost when callers (e.g. magic-link routes) intentionally swallow the error to avoid leaking whether an account exists.
-  
-  No configuration changes are required; existing `send_email` bindings continue to work.
-
-- [#3346](https://github.com/emdash-cms/emdash/pull/3346) [`1796cd5`](https://github.com/emdash-cms/emdash/commit/1796cd508c2bd6456abe77b458f7d177093df754) Thanks [@ascorbic](https://github.com/ascorbic)! - Updates sandboxed plugin content writes to respect the site transfer write fence. While a site import is writing, or after a failed or cancelled import until it is abandoned, `ctx.content` create, update, and delete calls fail with `503 TRANSFER_IMPORT_IN_PROGRESS`. When the fence cannot be checked, they now fail with `TRANSFER_FENCE_CHECK_FAILED` instead of `MEDIA_USAGE_ACTIVATION_CHECK_FAILED`.
-
-- [#3114](https://github.com/emdash-cms/emdash/pull/3114) [`0327f77`](https://github.com/emdash-cms/emdash/commit/0327f77a21caf0e88a9f0338a9c3ce81bd0d760c) Thanks [@logelog](https://github.com/logelog)! - Fixes `ctx.kv.set()` and storage collection `put()` and `putMany()` writes for sandboxed plugins on Cloudflare. Overwrites retain creation timestamps, and unique constraint failures preserve existing records.
-- Updated dependencies [[`f58b8f6`](https://github.com/emdash-cms/emdash/commit/f58b8f64d8f4cde2de9ce3eab0c55654f489ec33), [`5a9d822`](https://github.com/emdash-cms/emdash/commit/5a9d822fa68acb4a48b39ba01f85edf5c61d83d4), [`c99bcd3`](https://github.com/emdash-cms/emdash/commit/c99bcd3e11dd3f20bd0a4c240a8f73378c02de34), [`b8fae35`](https://github.com/emdash-cms/emdash/commit/b8fae350afd7dfcc6dcb668b48cd90791e49bd61), [`678b848`](https://github.com/emdash-cms/emdash/commit/678b848e88b5a5f969c7b46aa8a3471840000921), [`1b1d443`](https://github.com/emdash-cms/emdash/commit/1b1d443b37d0af408ee186ced0ecbec2a3ec2c9d), [`043960e`](https://github.com/emdash-cms/emdash/commit/043960e4dc040b40854c934cc3507b6b3e89b95a), [`f3f7cc3`](https://github.com/emdash-cms/emdash/commit/f3f7cc317348df36bc062be1529a9e80618510b3), [`5eaf095`](https://github.com/emdash-cms/emdash/commit/5eaf0952555d69eb6e618c65bd210fac8c7aaa6d), [`2e8e063`](https://github.com/emdash-cms/emdash/commit/2e8e0639dbd7ee6488337aff82c9a9c615a6050f), [`840a9d3`](https://github.com/emdash-cms/emdash/commit/840a9d363470fed2535665117587f353f8bff698), [`9a5d5b9`](https://github.com/emdash-cms/emdash/commit/9a5d5b97963110468f4719f97af6b52f280b723a), [`08e93b8`](https://github.com/emdash-cms/emdash/commit/08e93b8613e4b4e5fc91ab2cf4a4de3ea7c483ac), [`6f1b046`](https://github.com/emdash-cms/emdash/commit/6f1b046eca49184c8cc3e004375abcb43acb06ec), [`ed51c68`](https://github.com/emdash-cms/emdash/commit/ed51c685bec26ba745624a7c54e9cf96e5e0c927), [`7df822b`](https://github.com/emdash-cms/emdash/commit/7df822ba7cefbe1497518c462b05e57a18df5149), [`21ee693`](https://github.com/emdash-cms/emdash/commit/21ee6930fd0f86f449005bae2ab6ee089705cf02), [`c78a6cb`](https://github.com/emdash-cms/emdash/commit/c78a6cb8c59ad74474e99b5d20f923a3041ac92e), [`ecef5a9`](https://github.com/emdash-cms/emdash/commit/ecef5a9afcc6d75fe92bf014c20e4d1bf6d75084), [`bf6b0a9`](https://github.com/emdash-cms/emdash/commit/bf6b0a9623076a5fbe2368602bca42317f96ad03), [`ad1465d`](https://github.com/emdash-cms/emdash/commit/ad1465d9d4a0e90972b846a4eeb04fb605e1fd1f), [`f832fe9`](https://github.com/emdash-cms/emdash/commit/f832fe9cb66494f2d4c11d9eb748a783909dabcf), [`4a5241a`](https://github.com/emdash-cms/emdash/commit/4a5241aa2a3975855bde5a1f586d10be72729702), [`2db6c98`](https://github.com/emdash-cms/emdash/commit/2db6c989ddb76c3a1d8d99f101d3cbf8c9fbc716), [`e9b70ec`](https://github.com/emdash-cms/emdash/commit/e9b70ec4ead0ca15dc0bcf981e0ca058cd57a5af), [`14e9fdd`](https://github.com/emdash-cms/emdash/commit/14e9fddf13c933e4fc164caf466fe2bb27673dce), [`931b40d`](https://github.com/emdash-cms/emdash/commit/931b40d1e33d7edf8792ff13d1d970e4c14dd515), [`19488ec`](https://github.com/emdash-cms/emdash/commit/19488ecd769a05d85f652f3c4696bc9800b0e471), [`26f2076`](https://github.com/emdash-cms/emdash/commit/26f207686e203dd9f132618ac19ef19afefce020), [`6ebd4ef`](https://github.com/emdash-cms/emdash/commit/6ebd4efee94786fb1524a037b886fa829b0d2e68), [`b2f6c06`](https://github.com/emdash-cms/emdash/commit/b2f6c06a70b8956428a2df7a7186df9231cee279), [`e4b0d81`](https://github.com/emdash-cms/emdash/commit/e4b0d81497a21684f541eaeb32a49dcbb19fce2e), [`baf3010`](https://github.com/emdash-cms/emdash/commit/baf3010c9f9237435110c2514bcde4ea74160139), [`b804977`](https://github.com/emdash-cms/emdash/commit/b804977f39fffc84fff55bb5ba8cb01869e069f5), [`4028ee4`](https://github.com/emdash-cms/emdash/commit/4028ee497554b65ef28d85ac48791ac1b9d18da1), [`90ed23f`](https://github.com/emdash-cms/emdash/commit/90ed23fdd54a7e93cde0d52b3e352726e609a500), [`66f50dd`](https://github.com/emdash-cms/emdash/commit/66f50dda3f7d9b9579134555ef4e71f60453d0c1), [`6f83886`](https://github.com/emdash-cms/emdash/commit/6f83886c10cf603a7550e86f707f37482d2e8165), [`1796cd5`](https://github.com/emdash-cms/emdash/commit/1796cd508c2bd6456abe77b458f7d177093df754), [`3be2921`](https://github.com/emdash-cms/emdash/commit/3be2921875c2d60d9de644c292b5bee0272600d9), [`4a69cc6`](https://github.com/emdash-cms/emdash/commit/4a69cc66cbf50610a9b7e3648d4a61a1af17187a), [`20858ed`](https://github.com/emdash-cms/emdash/commit/20858edbad9d8beabc33c120783e3ed771146d9d), [`d9f0d85`](https://github.com/emdash-cms/emdash/commit/d9f0d851081b528039a011628ead10f61e7d51b2), [`86a33ee`](https://github.com/emdash-cms/emdash/commit/86a33eed10c742692cc9178962f0b7975e4bd23f), [`b5ad2fe`](https://github.com/emdash-cms/emdash/commit/b5ad2fe815139c04ee305a6f346a6f89f4d42f8a), [`ff0ef63`](https://github.com/emdash-cms/emdash/commit/ff0ef632c83f118658d1e3c8a7e32027e9ea2239)]:
-  - emdash@0.40.0
-
-## 0.39.1
-
-### Patch Changes
-
-- Updated dependencies [[`2787dab`](https://github.com/emdash-cms/emdash/commit/2787dabad9b88db109cd0a4ff2bd06af050fc81a)]:
-  - emdash@0.39.1
