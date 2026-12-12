@@ -1092,7 +1092,7 @@ msgstr "{sent, plural, one {#人のユーザーにメールを送信しました
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:13
 msgid "adminShell.pageTitle"
-msgstr ""
+msgstr "{siteName}管理画面"
 
 #: packages/admin/src/locales/emails.ts:71
 msgid "{siteName} has moved to {siteHost}"
@@ -1323,7 +1323,7 @@ msgstr "404エラー"
 
 #: packages/admin/src/components/Redirects.tsx:891
 msgid "404 logging is turned off"
-msgstr ""
+msgstr "404エラーの記録は無効です"
 
 #: packages/admin/src/components/Redirects.tsx:289
 msgid "410 Content Deleted (Gone)"
@@ -9460,7 +9460,7 @@ msgstr "{pluralLower}を読み込み中…"
 #. js-lingui-explicit-id
 #: packages/admin/src/locales/server.ts:14
 msgid "adminShell.loading"
-msgstr ""
+msgstr "{siteName}を読み込み中…"
 
 #: packages/admin/src/components/settings/transfer/ApprovalsSection.tsx:59
 msgid "Loading approval requests…"
@@ -10438,7 +10438,7 @@ msgstr "新しい{singularLower}の名前"
 
 #: packages/admin/src/components/Redirects.tsx:893
 msgid "New 404 errors aren’t recorded because the site configuration sets <0>notFoundLog: false</0>."
-msgstr ""
+msgstr "EmDashの設定で<0>notFoundLog: false</0>が指定されているため、新しい404エラーは記録されません。"
 
 #: packages/admin/src/components/BylineFormDialog.tsx:387
 #: packages/admin/src/routes/bylines.tsx:326
