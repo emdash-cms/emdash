@@ -229,9 +229,14 @@ export function MediaUsageOverview({
 								</span>
 							))}
 						</p>
-					) : subtitle ? (
-						<p className="text-sm leading-5 text-pretty text-kumo-subtle">{subtitle}</p>
 					) : null}
+					<div aria-live="polite" aria-atomic="true">
+						{!facts && subtitle ? (
+							<p className="text-sm leading-5 text-pretty wrap-anywhere text-kumo-subtle">
+								{subtitle}
+							</p>
+						) : null}
+					</div>
 					{showActions ? (
 						<div className="mt-3 flex flex-wrap gap-2">
 							{onShowDetails ? (

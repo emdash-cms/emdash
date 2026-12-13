@@ -167,9 +167,13 @@ function CollectionRow({
 						<CollectionIcon icon={icon} />
 					</span>
 					<div className="min-w-0 flex-1">
-						<span className="font-medium">{label}</span>
+						<span className="font-medium wrap-anywhere">{label}</span>
 						<RowMeta priority="tertiary">
-							<CollectionState state={status.state} onShowError={() => onShowError(row)} />
+							<CollectionState
+								state={status.state}
+								name={label}
+								onShowError={() => onShowError(row)}
+							/>
 							<span aria-hidden="true">·</span>
 							<span className="tabular-nums">
 								{plural(status.entries, { one: "# entry", other: "# entries" })}
@@ -190,7 +194,7 @@ function CollectionRow({
 				{i18n.number(status.entries)}
 			</td>
 			<td {...tertiaryColumn}>
-				<CollectionState state={status.state} onShowError={() => onShowError(row)} />
+				<CollectionState state={status.state} name={label} onShowError={() => onShowError(row)} />
 			</td>
 			<td className="text-end">
 				<RowActionsMenu label={t`Actions for ${label}`}>
@@ -236,7 +240,7 @@ function DeletedCollectionRow({
 	const { t } = useLingui();
 	const state =
 		row.state === "failed" ? (
-			<CollectionState state="failed" onShowError={() => onShowError(row)} />
+			<CollectionState state="failed" name={row.slug} onShowError={() => onShowError(row)} />
 		) : (
 			<span className="inline-flex items-center gap-1.5 whitespace-nowrap">
 				<Loader size="sm" />
@@ -252,7 +256,7 @@ function DeletedCollectionRow({
 					</span>
 					<div className="min-w-0 flex-1">
 						<span className="inline-flex flex-wrap items-center gap-2">
-							<span className="font-medium text-kumo-subtle">{row.slug}</span>
+							<span className="font-medium text-kumo-subtle wrap-anywhere">{row.slug}</span>
 							<Badge variant="secondary">{t`Deleted`}</Badge>
 						</span>
 						<RowMeta priority="tertiary">{state}</RowMeta>
@@ -344,9 +348,11 @@ function ProgressBar({
 
 function CollectionState({
 	state,
+	name,
 	onShowError,
 }: {
 	state: MediaUsageCollectionState;
+	name: string;
 	onShowError: () => void;
 }) {
 	const { t } = useLingui();
@@ -354,6 +360,7 @@ function CollectionState({
 		return (
 			<button
 				type="button"
+				aria-label={t`Failed, view error for ${name}`}
 				onClick={onShowError}
 				className="inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm text-kumo-danger hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-kumo-brand"
 			>

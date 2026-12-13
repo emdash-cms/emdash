@@ -405,7 +405,7 @@ function isStepFailure(value: unknown): value is MediaUsageStepFailure {
 		typeof value.code === "string" &&
 		typeof value.occurredAt === "string" &&
 		typeof value.errorId === "string" &&
-		(value.cause === undefined || isNullableString(value.cause))
+		isNullableString(value.cause)
 	);
 }
 

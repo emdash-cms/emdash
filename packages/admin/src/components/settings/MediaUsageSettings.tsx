@@ -19,7 +19,6 @@ import {
 	reindexMediaUsageCollection,
 	retryMediaUsageCollection,
 	retryMediaUsageDeletion,
-	type MediaUsageActivationStatus,
 	type MediaUsageCollectionError,
 	type MediaUsageCollectionStatus,
 	type MediaUsageDeletedCollectionStatus,
@@ -56,23 +55,11 @@ const LIVE_STATUS_INTERVAL_MS = 1000;
 const FAILED_STATUS_INTERVAL_MS = 10_000;
 
 /**
- * Whether anything is advancing on its own. A failed step or collection waits for an admin, so the
- * status only refreshes after their action or when the window regains focus.
+ * The page's progress loop is the only thing that advances setup, indexing and cleanup, so the
+ * status refreshes live only while that loop is sending steps back to back.
  */
-function isStatusLive(
-	data: MediaUsageStatus | undefined,
-	activationState: MediaUsageActivationStatus["state"] | undefined,
-	progressStatus: MediaUsageProgress["status"] | undefined,
-): boolean {
-	if (!data || data.lastFailure !== null) return false;
-	if (activationState === "activating" || progressStatus === "indexing") return true;
-	if (data.deletedCollections.some((deletion) => deletion.state === "cleaning")) return true;
-	return (
-		progressStatus === undefined &&
-		data.collections.some(
-			(collection) => collection.state === "indexing" || collection.state === "waiting",
-		)
-	);
+function isStatusLive(data: MediaUsageStatus | undefined, progressRunning: boolean): boolean {
+	return progressRunning && data !== undefined && data.lastFailure === null;
 }
 
 function indexedEntries(status: MediaUsageCollectionStatus): number {
@@ -95,6 +82,7 @@ export function MediaUsageSettings() {
 		queryClient.getQueryData(MEDIA_USAGE_PROGRESS_QUERY_KEY),
 	);
 	const [progressRequestError, setProgressRequestError] = React.useState(false);
+	const [progressRunning, setProgressRunning] = React.useState(false);
 	const [progressErrorId, setProgressErrorId] = React.useState<string | null>(null);
 	const [resumeToken, setResumeToken] = React.useState(0);
 	const submittingRef = React.useRef(false);
@@ -132,10 +120,9 @@ export function MediaUsageSettings() {
 		retry: false,
 		refetchOnWindowFocus: true,
 		refetchInterval: (query) => {
+			if (notice !== null) return false;
 			if (query.state.status === "error") return FAILED_STATUS_INTERVAL_MS;
-			return isStatusLive(query.state.data, activationState, progress?.status)
-				? LIVE_STATUS_INTERVAL_MS
-				: false;
+			return isStatusLive(query.state.data, progressRunning) ? LIVE_STATUS_INTERVAL_MS : false;
 		},
 	});
 	const manifestQuery = useQuery({
@@ -158,7 +145,7 @@ export function MediaUsageSettings() {
 			{ queryKey: MEDIA_USAGE_STATUS_QUERY_KEY },
 			{ cancelRefetch: false },
 		);
-	}, [activationState, progressSummary, queryClient]);
+	}, [activationState, progressRunning, progressSummary, queryClient]);
 	const reindexMutation = useMutation({
 		mutationFn: (row: MediaUsageCollectionRow) => reindexMediaUsageCollection(row.status.slug),
 		onSuccess: (_result, row) => {
@@ -287,7 +274,7 @@ export function MediaUsageSettings() {
 				};
 				timer = window.setTimeout(finishWait, delayMs);
 			});
-		void (async () => {
+		const run = async () => {
 			if (activationQuery.data?.state === "active") {
 				let storedProgress: MediaUsageProgress;
 				try {
@@ -305,8 +292,12 @@ export function MediaUsageSettings() {
 			}
 			let delayMs: 0 | 30_000 = 0;
 			for (;;) {
-				if (delayMs === 30_000) await wait(delayMs);
+				if (delayMs === 30_000) {
+					setProgressRunning(false);
+					await wait(delayMs);
+				}
 				if (cancelled || !pageVisibleRef.current) return;
+				setProgressRunning(true);
 				let result: MediaUsageProgressAdvanceResponse;
 				try {
 					result = await requestProgress();
@@ -334,9 +325,13 @@ export function MediaUsageSettings() {
 					return;
 				delayMs = result.nextRequestInMs;
 			}
-		})();
+		};
+		void run().finally(() => {
+			if (!cancelled && mountedRef.current) setProgressRunning(false);
+		});
 		return () => {
 			cancelled = true;
+			setProgressRunning(false);
 			if (timer !== undefined) window.clearTimeout(timer);
 			finishWait?.();
 		};
@@ -656,6 +651,7 @@ export function MediaUsageSettings() {
 							report: report(errorLines(stepFailure)),
 						}
 					: null;
+	if (errorTarget !== null && errorDetails === null) setErrorTarget(null);
 	const attentionTarget: ErrorTarget | null = failedRow?.status.error
 		? { kind: "collection", slug: failedRow.status.slug }
 		: failedDeletion?.error
@@ -857,9 +853,9 @@ function isActivationError(error: unknown, kind: MediaUsageActivationRequestErro
  * Safari only lets a page write to the clipboard during the click itself, so content that is still
  * loading goes in as a promised `ClipboardItem` instead of a later `writeText`.
  */
-function writeClipboard(text: string | Promise<string>): Promise<void> {
+async function writeClipboard(text: string | Promise<string>): Promise<void> {
 	const clipboard = typeof navigator === "undefined" ? undefined : navigator.clipboard;
-	if (!clipboard) return Promise.reject(new Error("Clipboard unavailable"));
+	if (!clipboard) throw new Error("Clipboard unavailable");
 	if (typeof text !== "string" && typeof ClipboardItem !== "undefined" && clipboard.write) {
 		return clipboard.write([
 			new ClipboardItem({
@@ -867,5 +863,5 @@ function writeClipboard(text: string | Promise<string>): Promise<void> {
 			}),
 		]);
 	}
-	return Promise.resolve(text).then((value) => clipboard.writeText(value));
+	return clipboard.writeText(typeof text === "string" ? text : await text);
 }

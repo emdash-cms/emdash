@@ -1179,9 +1179,10 @@ describe("MediaUsageSettings", () => {
 			lastFailure: activationMocks.advanceProgress.mock.calls.length
 				? null
 				: {
-						code: "MEDIA_USAGE_SCHEDULED_STEP_FAILED",
+						code: "MEDIA_USAGE_PROGRESS_ADVANCE_ERROR",
 						occurredAt: "2026-08-16T09:10:00.000Z",
-						errorId: "01JSCHEDULED",
+						errorId: "01JSTEPFAILURE",
+						cause: null,
 					},
 		}));
 		const { screen } = await renderPage();
@@ -1200,9 +1201,10 @@ describe("MediaUsageSettings", () => {
 			collections: [],
 			deletedCollections: [],
 			lastFailure: {
-				code: "MEDIA_USAGE_SCHEDULED_STEP_FAILED",
+				code: "MEDIA_USAGE_ACTIVATION_ADVANCE_ERROR",
 				occurredAt: "2026-08-16T09:10:00.000Z",
 				errorId: "01JSETUPFAILURE",
+				cause: null,
 			},
 		});
 		const { screen } = await renderPage();
@@ -1366,6 +1368,50 @@ describe("MediaUsageSettings", () => {
 		const before = activationMocks.fetchUsageStatus.mock.calls.length;
 
 		await vi.advanceTimersByTimeAsync(30_000);
+
+		expect(activationMocks.fetchUsageStatus.mock.calls.length - before).toBe(0);
+	});
+
+	it("stops refreshing after a step request fails", async () => {
+		vi.useFakeTimers();
+		activationMocks.fetchStatus.mockResolvedValue(status("active"));
+		activationMocks.fetchProgress.mockResolvedValue({
+			status: "indexing",
+			readyCollections: 1,
+			totalCollections: 2,
+		});
+		activationMocks.advanceProgress.mockRejectedValue(new Error("Worker exceeded CPU"));
+		const { screen } = await renderPage();
+		await expect.element(screen.getByRole("heading", { name: "Needs attention" })).toBeVisible();
+		await vi.advanceTimersByTimeAsync(2_000);
+		const before = activationMocks.fetchUsageStatus.mock.calls.length;
+
+		await vi.advanceTimersByTimeAsync(30_000);
+
+		expect(activationMocks.fetchUsageStatus.mock.calls.length - before).toBe(0);
+	});
+
+	it("stops refreshing while the server asks the page to wait", async () => {
+		vi.useFakeTimers();
+		activationMocks.fetchStatus.mockResolvedValue(status("active"));
+		activationMocks.fetchProgress.mockResolvedValue({
+			status: "indexing",
+			readyCollections: 1,
+			totalCollections: 2,
+		});
+		activationMocks.advanceProgress.mockResolvedValue({
+			activation: status("active"),
+			progress: { status: "indexing", readyCollections: 1, totalCollections: 2 },
+			nextRequestInMs: 30_000,
+		});
+		const { screen } = await renderPage();
+		await expect
+			.element(screen.getByRole("heading", { name: "Indexing", exact: true }))
+			.toBeVisible();
+		await vi.advanceTimersByTimeAsync(2_000);
+		const before = activationMocks.fetchUsageStatus.mock.calls.length;
+
+		await vi.advanceTimersByTimeAsync(25_000);
 
 		expect(activationMocks.fetchUsageStatus.mock.calls.length - before).toBe(0);
 	});
