@@ -15,10 +15,12 @@ const SPECIAL_REPLACEMENTS = new Map<string, string>([
 	["œ", "oe"],
 	["ø", "oe"],
 	["ł", "l"],
+	["đ", "d"],
 	["Æ", "Ae"],
 	["Œ", "Oe"],
 	["Ø", "Oe"],
 	["Ł", "L"],
+	["Đ", "D"],
 ]);
 
 const NON_IDENTIFIER_CHARACTERS = /[^a-z0-9]+/g;
