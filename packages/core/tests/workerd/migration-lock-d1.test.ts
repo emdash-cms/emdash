@@ -120,6 +120,33 @@ describe("migration lock on D1", () => {
 		expect(await lockRowIds()).toEqual(["migration_lock"]);
 	});
 
+	it("leaves an expired lease to a person when the cut-off migration cannot run twice safely", async () => {
+		await migrateThrough("018_seo");
+		// The run that stopped had dropped ec_posts and not yet renamed its
+		// rebuilt copy, which now holds the only copy of the posts.
+		await sql`
+			CREATE TABLE ec_posts_i18n_tmp (
+				id TEXT PRIMARY KEY, slug TEXT, locale TEXT NOT NULL DEFAULT 'en',
+				translation_group TEXT, UNIQUE (slug, locale)
+			)
+		`.execute(db);
+		await sql`
+			INSERT INTO ec_posts_i18n_tmp (id, slug, translation_group)
+			VALUES ('post-1', 'hello', 'post-1'), ('post-2', 'world', 'post-2')
+		`.execute(db);
+		const heldSince = Date.now() - 10 * 60_000;
+		await holdLockWithLease(heldSince, 2 * 60_000);
+
+		await expect(runMigrations(db)).rejects.toBeInstanceOf(MigrationLockHeldError);
+
+		expect(await readMigrationLock(db)).toBe(heldSince);
+		expect((await getExactMigrationStatus(db)).pending[0]).toBe("019_i18n");
+		const { rows } = await sql<{ id: string }>`
+			SELECT id FROM ec_posts_i18n_tmp ORDER BY id
+		`.execute(db);
+		expect(rows.map((row) => row.id)).toEqual(["post-1", "post-2"]);
+	});
+
 	it("lets only one of two runs take over the same expired lease", async () => {
 		await migrateThrough(BEFORE_UNGUARDED);
 		await holdLockWithLease(Date.now() - 10 * 60_000, 2 * 60_000);
@@ -189,16 +216,18 @@ describe("migration lock on D1", () => {
 		expect(await readMigrationLock(db)).toBeNull();
 	});
 
-	it("clears a lock only while it still has the confirmed value", async () => {
+	it("clears a lock and its lease only while it still has the confirmed value", async () => {
 		await migrateThrough(BEFORE_UNGUARDED);
 		const heldSince = Date.now() - 10 * 60_000;
-		await holdLock(heldSince);
+		await holdLockWithLease(heldSince, 5_000);
 
 		await expect(clearMigrationLock(db, heldSince + 1)).resolves.toBe(false);
 		expect(await readMigrationLock(db)).toBe(heldSince);
+		expect(await lockRowIds()).toEqual(["migration_lock", `migration_lock_lease:${heldSince}`]);
 
 		await expect(clearMigrationLock(db, heldSince)).resolves.toBe(true);
 		expect(await readMigrationLock(db)).toBeNull();
+		expect(await lockRowIds()).toEqual(["migration_lock"]);
 	});
 });
 
