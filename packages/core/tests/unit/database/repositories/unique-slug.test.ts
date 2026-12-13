@@ -32,6 +32,31 @@ describeEachDialect("generateUniqueSlug", (dialectName: DialectName) => {
 		expect(await repo.generateUniqueSlug("post", "Hello")).toBe("hello-9");
 	});
 
+	it("suffixes an accented content title whose accent-free slug is taken", async () => {
+		const repo = new ContentRepository(ctx.db);
+		await repo.create({ type: "post", slug: "prijem", data: { title: "Prijem" } });
+
+		expect(await repo.generateUniqueSlug("post", "příjem")).toBe("prijem-1");
+		expect(await repo.generateUniqueSlug("post", "Příjem", "fr")).toBe("prijem");
+		expect(await repo.generateUniqueSlug("post", "東京")).toBe("東京");
+	});
+
+	it("leaves a stored accented content slug out of the accent-free collision", async () => {
+		const repo = new ContentRepository(ctx.db);
+		await repo.create({ type: "post", slug: "příjem", data: { title: "Příjem" } });
+
+		expect(await repo.generateUniqueSlug("post", "příjem")).toBe("prijem");
+	});
+
+	it("suffixes an accented term label whose accent-free slug is taken", async () => {
+		const repo = new TaxonomyRepository(ctx.db);
+		await repo.create({ name: "category", slug: "prijem", label: "Prijem" });
+
+		expect(await repo.generateUniqueSlug("category", "příjem")).toBe("prijem-1");
+		expect(await repo.generateUniqueSlug("category", "přijímání")).toBe("prijimani");
+		expect(await repo.generateUniqueSlug("category", "東京")).toBe("東京");
+	});
+
 	it("takes the next numeric suffix of the base term slug", async () => {
 		const repo = new TaxonomyRepository(ctx.db);
 		for (const slug of ["news", "news-5", "news-x", "newsroom-9"]) {

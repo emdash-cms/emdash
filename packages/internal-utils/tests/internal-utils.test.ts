@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { createTextAnchor, locateQuote, resolveAnchor } from "../src/editorial-anchors.js";
+import { generateSlug } from "../src/generate-slug.js";
 import { buildHtmlBlockFrame, htmlBlockFields } from "../src/html-block.js";
 import { equalJsonValues } from "../src/json-values.js";
 import { normalizeAdjacentLinks } from "../src/portable-text-links.js";
@@ -27,6 +28,68 @@ describe("slugify", () => {
 		expect(fallback).toMatch(/^untitled-[a-z0-9]+$/);
 		expect(slugify("😀😀")).toBe(fallback);
 		expect(slugify("🎉")).not.toBe(fallback);
+	});
+});
+
+describe("generateSlug", () => {
+	it.each([
+		["Nội dung ở đây có dấu", "noi-dung-o-day-co-dau"],
+		["Đồng Tháp", "dong-thap"],
+		["Tiếng Việt".normalize("NFD"), "tieng-viet"],
+		["Mai Tấn Lợi", "mai-tan-loi"],
+		["Začínáme s EmDash", "zaciname-s-emdash"],
+		["Začínáme s EmDash".normalize("NFD"), "zaciname-s-emdash"],
+		["přijímání", "prijimani"],
+		[
+			"Žijeme s tajemstvími, která jsou příliš nádherná",
+			"zijeme-s-tajemstvimi-ktera-jsou-prilis-nadherna",
+		],
+		["Árvíztűrő tükörfúrógép", "arvizturo-tukorfurogep"],
+		["İstanbul", "istanbul"],
+	])("removes Latin diacritics from %s", (title, expected) => {
+		expect(generateSlug(title)).toBe(expected);
+	});
+
+	it("spells out Latin letters that have no base form", () => {
+		expect(generateSlug("ß æ œ ø ł đ")).toBe("ss-ae-oe-o-l-d");
+		expect(generateSlug("Straße Łódź ØRE")).toBe("strasse-lodz-ore");
+	});
+
+	it("applies no language-specific spelling", () => {
+		expect(generateSlug("Ärger mit Öl für Übung")).toBe("arger-mit-ol-fur-ubung");
+	});
+
+	it.each([
+		"東京",
+		"東京 タワー",
+		"Καλημέρα κόσμε",
+		"Привет мир",
+		"й ё",
+		"مَرْحَبًا",
+		"שָׁלוֹם",
+		"สวัสดี โลก",
+		"మేష రాసి",
+		"क्षक्ष",
+		"한국어",
+	])("leaves %s as slugify writes it", (title) => {
+		expect(generateSlug(title)).toBe(slugify(title));
+	});
+
+	it("changes only the Latin part of mixed-script text", () => {
+		expect(generateSlug("Příjem 東京")).toBe("prijem-東京");
+		expect(generateSlug("a\u064e")).toBe("a\u064e");
+	});
+
+	it("keeps the length limit and the fallback of slugify", () => {
+		expect(generateSlug("Đồng Tháp Mười", 9)).toBe("dong-thap");
+		expect(generateSlug("Straße", 5)).toBe("stras");
+		expect(generateSlug("😀😀")).toBe(slugify("😀😀"));
+		expect(generateSlug("")).toBe(slugify(""));
+	});
+
+	it("does not change what slugify returns", () => {
+		expect(slugify("Začínáme s EmDash")).toBe("začínáme-s-emdash");
+		expect(slugify("Đồng Tháp")).toBe("đồng-tháp");
 	});
 });
 

@@ -1,6 +1,7 @@
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
+export { generateSlug } from "./generate-slug.js";
 export { slugify } from "../slugify.js";
 export { slugifyIdentifier } from "./slugify-identifier.js";
 

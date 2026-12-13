@@ -18,7 +18,7 @@ import {
 	type UpdateSectionInput,
 } from "../lib/api";
 import { getPluginBlocks } from "../lib/pluginBlocks";
-import { slugify } from "../lib/utils";
+import { generateSlug } from "../lib/utils";
 import { useBreadcrumbLabel } from "./AdminBreadcrumbs.js";
 import { GalleryDetailPanel } from "./editor/GalleryDetailPanel";
 import type { GalleryAttributes } from "./editor/GalleryNode";
@@ -137,7 +137,7 @@ function SectionEditorForm({ section, isSaving, pluginBlocks, onSave }: SectionE
 	// Auto-generate slug from title if editing title and slug hasn't been manually changed
 	React.useEffect(() => {
 		if (!slugTouched && title && title !== section.title) {
-			setSectionSlug(slugify(title));
+			setSectionSlug(generateSlug(title));
 		}
 	}, [title, slugTouched, section.title]);
 

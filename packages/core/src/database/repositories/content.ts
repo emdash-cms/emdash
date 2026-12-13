@@ -1,3 +1,4 @@
+import { generateSlug } from "@emdash-cms/internal-utils/generate-slug";
 import { sql, type Kysely, type RawBuilder } from "kysely";
 import { ulid } from "ulidx";
 
@@ -19,7 +20,6 @@ import { isIndexableFieldType, isStoragelessFieldRow, type FieldType } from "../
 import { buildFtsPrefixMatch, buildSlugGlobPrefix } from "../../search/match.js";
 import { chunks, SQL_BATCH_SIZE } from "../../utils/chunks.js";
 import { isMissingTableError } from "../../utils/db-errors.js";
-import { slugify } from "../../utils/slugify.js";
 import { ContentDatetimeNormalizer, type DatetimeContextCache } from "../content-datetime.js";
 import { executeAtomicBatchIfSupported, isPostgres, textPosition } from "../dialect-helpers.js";
 import { withTransaction } from "../transaction.js";
@@ -647,7 +647,7 @@ export class ContentRepository {
 	 * Returns null when slug normalization cannot produce a value.
 	 */
 	async generateUniqueSlug(type: string, text: string, locale?: string): Promise<string | null> {
-		const baseSlug = slugify(text);
+		const baseSlug = generateSlug(text);
 		if (!baseSlug) return null;
 
 		const tableName = getTableName(type);
