@@ -304,7 +304,7 @@ Each referenced entry is a `ContentEntry` with the same shape as one loaded dire
 
 Entries arrive in the order the editor arranged them when the field sits on the parent end of its relation. A field on the child end lists the entries pointing at it, which have no order of their own.
 
-The option is opt-in in both directions. A call that passes no `references` runs no extra queries, and a field left out of the selection is not read. A call that selects fields costs one link query per field, plus one entry query per distinct target collection however many entries each field holds.
+The option is opt-in in both directions. A call that passes no `references` runs no extra queries, and a field left out of the selection is not read. For public reads, resolving selected fields uses the collection's reference field definitions, one link query per field, and batched entry queries per distinct target collection rather than one query per reference. Preview and edit mode also batch-read referenced entries' draft revisions when present. Reading a selection staged in the source entry's draft requires reading that revision too.
 
 ### Paginate a reference field
 
@@ -325,7 +325,11 @@ On a route that caches its output, merge the `cacheHint` the page returns into t
 
 ### Reference fields in preview
 
-A public render sees published entries and the published selection. A preview of the entry, or an editor in visual editing, sees unpublished entries and the selection staged in the entry's draft, so a preview link shows the references the page will have once it is published.
+A public render sees published entries and the published selection. A preview of the entry, or an editor in visual editing, sees unpublished entries and the selection staged in the entry's draft. Each selected reference also shows its own saved, unpublished edits, including references to entries in other collections.
+
+A preview link for a page can therefore show draft content from shared sections or other referenced entries. Share the link only with people who may see those pending edits. Publishing the page alone does not publish its referenced entries' drafts; publish those entries separately to make their edits visible on the public page.
+
+This draft visibility applies to the selected references returned by `getEmDashEntry` and `getEmDashReferences`. Independent entry and collection queries keep preview-token access scoped to the entry the token was issued for. A token for a different source entry or collection does not enable draft reference resolution.
 
 ## Apply SEO and editing features
 
