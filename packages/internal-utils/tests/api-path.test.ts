@@ -9,7 +9,7 @@ import {
 	upstreamPath,
 	upstreamSegments,
 	withQuery,
-} from "../../src/api-path.js";
+} from "../src/api-path.js";
 
 describe("encodePathSegment", () => {
 	it.each([
