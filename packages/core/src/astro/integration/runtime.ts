@@ -733,6 +733,14 @@ export interface EmDashConfig {
 	toolbar?: "server" | "client" | false;
 
 	/**
+	 * Render `<meta name="generator" content="EmDash 1">`, with the installed
+	 * major version, in every page whose layout renders `EmDashHead`.
+	 *
+	 * @default true
+	 */
+	generator?: boolean;
+
+	/**
 	 * Record requests that end in a 404 response in the `_emdash_404_log`
 	 * table, which the **404 Errors** tab on the **Redirects** admin page
 	 * lists. Set to `false` to stop writing new rows. Rows already logged

@@ -3,6 +3,8 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import { RpcTarget } from "cloudflare:workers";
 import type {
 	ContentActionCallbacks,
+	DatabaseDescriptor,
+	Database,
 	I18nConfig,
 	SandboxCommentModerateCallback,
 	SandboxContentCreateCallback,
@@ -11,6 +13,7 @@ import type {
 } from "emdash";
 import type { PluginOperationName } from "emdash/internal/plugins/operations";
 import { createPluginSecretRedactor } from "emdash/plugins/secret-redactor";
+import type { Kysely } from "kysely";
 
 import type { CloudflareHostEnv } from "./bridge-host.js";
 
@@ -26,6 +29,7 @@ export class PluginRuntimeBridge extends RpcTarget {
 	#capabilities: string[];
 	#invocationId: string;
 	#env: CloudflareHostEnv;
+	#database: DatabaseDescriptor | undefined;
 	#contentCreate: SandboxContentCreateCallback | null;
 	#contentActions: ContentActionCallbacks | null;
 	#taxonomyWrite: TaxonomyAccessWithWrite | null;
@@ -39,6 +43,7 @@ export class PluginRuntimeBridge extends RpcTarget {
 		invocationId: string,
 		env: CloudflareHostEnv,
 		callbacks: {
+			database?: DatabaseDescriptor;
 			contentCreate?: SandboxContentCreateCallback | null;
 			contentActions?: ContentActionCallbacks | null;
 			taxonomyWrite?: TaxonomyAccessWithWrite | null;
@@ -52,6 +57,7 @@ export class PluginRuntimeBridge extends RpcTarget {
 		this.#capabilities = capabilities;
 		this.#invocationId = invocationId;
 		this.#env = env;
+		this.#database = callbacks.database;
 		this.#contentCreate = callbacks.contentCreate ?? null;
 		this.#contentActions = callbacks.contentActions ?? null;
 		this.#taxonomyWrite = callbacks.taxonomyWrite ?? null;
@@ -64,26 +70,38 @@ export class PluginRuntimeBridge extends RpcTarget {
 		return this.#runInContext(async () => {
 			const { createCloudflareOperationContext, runCloudflareOperation } =
 				await import("./bridge-host.js");
-			const context = createCloudflareOperationContext(
-				this.#env,
-				{
-					pluginId: this.#pluginId,
-					capabilities: this.#capabilities,
-					allowedHosts: [],
-					storageCollections: [],
-					secretRedactor: createPluginSecretRedactor(),
-					i18nConfig: this.#i18nConfig,
-					invocationId: this.#invocationId,
-				},
-				{
-					contentCreate: () => this.#contentCreate,
-					contentActions: () => this.#contentActions,
-					taxonomyWrite: () => this.#taxonomyWrite,
-					commentModerate: () => this.#commentModerate,
-					beforeContentWrite: this.#beforeContentWrite,
-				},
-			);
-			return runCloudflareOperation(name, args, context);
+			const { getRequestContext } = await import("emdash/request-context");
+			const run = async (db: Kysely<Database>) => {
+				const context = createCloudflareOperationContext(
+					this.#env,
+					{
+						pluginId: this.#pluginId,
+						capabilities: this.#capabilities,
+						allowedHosts: [],
+						storageCollections: [],
+						secretRedactor: createPluginSecretRedactor(),
+						i18nConfig: this.#i18nConfig,
+						invocationId: this.#invocationId,
+					},
+					{
+						contentCreate: () => this.#contentCreate,
+						contentActions: () => this.#contentActions,
+						taxonomyWrite: () => this.#taxonomyWrite,
+						commentModerate: () => this.#commentModerate,
+						beforeContentWrite: this.#beforeContentWrite,
+					},
+					db,
+					this.#database,
+				);
+				return runCloudflareOperation(name, args, context);
+			};
+			const requestDb = getRequestContext()?.db;
+			if (requestDb) {
+				// oxlint-disable-next-line typescript/no-unsafe-type-assertion -- Core owns the database in the restored request context.
+				return run(requestDb as Kysely<Database>);
+			}
+			const { withBridgeDb } = await import("./bridge-db.js");
+			return withBridgeDb(this.#database, run, this.#env.DB);
 		});
 	}
 

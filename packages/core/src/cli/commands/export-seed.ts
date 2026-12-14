@@ -66,7 +66,8 @@ export const exportSeedCommand = defineCommand({
 		database: {
 			type: "string",
 			alias: "d",
-			description: "Database path (default: ./data.db or a single local Wrangler D1 database)",
+			description:
+				"Database path (default: ./data.db or a single local Cloudflare/Wrangler D1 database)",
 		},
 		cwd: {
 			type: "string",
@@ -139,6 +140,11 @@ export const exportSeedCommand = defineCommand({
 	},
 });
 
+const LOCAL_D1_STATE_DIRECTORIES = [
+	".cloudflare/state/v3/d1/miniflare-D1DatabaseObject",
+	".wrangler/state/v3/d1/miniflare-D1DatabaseObject",
+] as const;
+
 async function resolveExportDatabase(cwd: string, database?: string): Promise<string> {
 	if (database !== undefined) return resolve(cwd, database);
 
@@ -150,29 +156,34 @@ async function resolveExportDatabase(cwd: string, database?: string): Promise<st
 		if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
 	}
 
-	const d1Directory = resolve(cwd, ".wrangler/state/v3/d1/miniflare-D1DatabaseObject");
-	let candidates: string[] = [];
-	try {
-		const entries = await readdir(d1Directory, { withFileTypes: true });
-		candidates = entries
-			.filter(
-				(entry) =>
-					entry.isFile() && entry.name.endsWith(".sqlite") && entry.name !== "metadata.sqlite",
-			)
-			.map((entry) => resolve(d1Directory, entry.name))
-			.toSorted();
-	} catch (error) {
-		if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+	const d1Directories = LOCAL_D1_STATE_DIRECTORIES.map((relativeDir) => resolve(cwd, relativeDir));
+	const candidates: string[] = [];
+	for (const d1Directory of d1Directories) {
+		try {
+			const entries = await readdir(d1Directory, { withFileTypes: true });
+			candidates.push(
+				...entries
+					.filter(
+						(entry) =>
+							entry.isFile() && entry.name.endsWith(".sqlite") && entry.name !== "metadata.sqlite",
+					)
+					.map((entry) => resolve(d1Directory, entry.name))
+					.toSorted(),
+			);
+		} catch (error) {
+			const code = (error as NodeJS.ErrnoException).code;
+			if (code !== "ENOENT" && code !== "ENOTDIR") throw error;
+		}
 	}
 
 	if (candidates.length === 1) return candidates[0];
 	if (candidates.length > 1) {
 		throw new Error(
-			`Found multiple local Wrangler D1 databases. Select one with --database <path>:\n${candidates.join("\n")}`,
+			`Found multiple local D1 databases. Select one with --database <path>:\n${candidates.join("\n")}`,
 		);
 	}
 	throw new Error(
-		`No local database found at ${defaultPath} or in ${d1Directory}. Run your site's dev server to initialize local D1, or select a SQLite file with --database <path>.`,
+		`No local database found at ${defaultPath} or in ${d1Directories.join(" or ")}. Run your site's dev server to initialize local D1, or select a SQLite file with --database <path>.`,
 	);
 }
 

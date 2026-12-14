@@ -11,6 +11,7 @@
 import { WorkerEntrypoint } from "cloudflare:workers";
 import type {
 	ContentActionCallbacks,
+	DatabaseDescriptor,
 	I18nConfig,
 	SandboxCommentModerateCallback,
 	SandboxContentCreateCallback,
@@ -180,6 +181,7 @@ export type PluginBridgeEnv = CloudflareHostEnv;
 export interface PluginBridgeProps {
 	pluginId: string;
 	pluginVersion: string;
+	database?: DatabaseDescriptor;
 	capabilities: string[];
 	allowedHosts: string[];
 	storageCollections: string[];
@@ -221,47 +223,58 @@ export class PluginBridge extends WorkerEntrypoint<PluginBridgeEnv, PluginBridge
 	async #run(name: PluginOperationName, args: Record<string, unknown>): Promise<unknown> {
 		const { createCloudflareOperationContext, runCloudflareOperation } = await loadBridgeHost();
 		const props = this.ctx.props;
-		const context = createCloudflareOperationContext(
-			this.env,
-			{
-				pluginId: props.pluginId,
-				capabilities: props.capabilities,
-				allowedHosts: props.allowedHosts,
-				storageCollections: props.storageCollections,
-				storageConfig: props.storageConfig,
-				settingsSchema: props.settingsSchema,
-				secretRedactor: this.#secretRedactor,
-				i18nConfig: props.i18nConfig,
-				siteInfo: props.siteInfo,
+		const { withBridgeDb } = await import("./bridge-db.js");
+		return withBridgeDb(
+			props.database,
+			async (db) => {
+				const context = createCloudflareOperationContext(
+					this.env,
+					{
+						pluginId: props.pluginId,
+						capabilities: props.capabilities,
+						allowedHosts: props.allowedHosts,
+						storageCollections: props.storageCollections,
+						storageConfig: props.storageConfig,
+						settingsSchema: props.settingsSchema,
+						secretRedactor: this.#secretRedactor,
+						i18nConfig: props.i18nConfig,
+						siteInfo: props.siteInfo,
+					},
+					{
+						contentCreate: () =>
+							props.contentCreateRuntimeId
+								? (contentCreateCallbacks().get(props.contentCreateRuntimeId) ?? null)
+								: null,
+						contentActions: () =>
+							props.contentActionsRuntimeId
+								? (contentActionCallbacks().get(props.contentActionsRuntimeId) ?? null)
+								: null,
+						taxonomyWrite: () =>
+							props.taxonomyWriteRuntimeId
+								? (taxonomyWriteCallbacks().get(props.taxonomyWriteRuntimeId) ?? null)
+								: null,
+						commentModerate: () => commentModerateCallback,
+						emailSend: () => emailSendCallback,
+						httpFetch: () => {
+							if (!props.httpFetchKey) return undefined;
+							const fetchImpl = httpFetchCallbacks.get(props.httpFetchKey);
+							if (!fetchImpl) throw new Error("Plugin HTTP transport is unavailable");
+							return fetchImpl;
+						},
+						mediaStorage: () =>
+							props.mediaStorageKey
+								? (mediaStorageCallbacks.get(props.mediaStorageKey) ?? null)
+								: null,
+						cronReschedule: () => cronRescheduleCallback?.(),
+						now: cronNowCallback ?? undefined,
+					},
+					db,
+					props.database,
+				);
+				return runCloudflareOperation(name, args, context);
 			},
-			{
-				contentCreate: () =>
-					props.contentCreateRuntimeId
-						? (contentCreateCallbacks().get(props.contentCreateRuntimeId) ?? null)
-						: null,
-				contentActions: () =>
-					props.contentActionsRuntimeId
-						? (contentActionCallbacks().get(props.contentActionsRuntimeId) ?? null)
-						: null,
-				taxonomyWrite: () =>
-					props.taxonomyWriteRuntimeId
-						? (taxonomyWriteCallbacks().get(props.taxonomyWriteRuntimeId) ?? null)
-						: null,
-				commentModerate: () => commentModerateCallback,
-				emailSend: () => emailSendCallback,
-				httpFetch: () => {
-					if (!props.httpFetchKey) return undefined;
-					const fetchImpl = httpFetchCallbacks.get(props.httpFetchKey);
-					if (!fetchImpl) throw new Error("Plugin HTTP transport is unavailable");
-					return fetchImpl;
-				},
-				mediaStorage: () =>
-					props.mediaStorageKey ? (mediaStorageCallbacks.get(props.mediaStorageKey) ?? null) : null,
-				cronReschedule: () => cronRescheduleCallback?.(),
-				now: cronNowCallback ?? undefined,
-			},
+			this.env.DB,
 		);
-		return runCloudflareOperation(name, args, context);
 	}
 
 	// =========================================================================

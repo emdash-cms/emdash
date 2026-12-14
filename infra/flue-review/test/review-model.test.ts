@@ -45,7 +45,31 @@ describe("reviewPlan", () => {
 		expect(reviewPlan(GATEWAY)).toEqual({
 			reviewers: ["anthropic/claude-opus-5-5", "openai/gpt-6.1-sol"],
 			mergeModel: DEFAULT_MERGE_MODEL,
+			securityReviewer: "openai/gpt-6.1-sol",
 		});
+	});
+
+	it("runs the security reviewer on full reviews only, unless it is off", () => {
+		expect(reviewPlan(GATEWAY, { followUp: true }).securityReviewer).toBeUndefined();
+		expect(reviewPlan({}).securityReviewer).toBeUndefined();
+		expect(
+			reviewPlan({ ...GATEWAY, REVIEW_SECURITY_MODEL: " anthropic/claude-opus-5-5 " })
+				.securityReviewer,
+		).toBe("anthropic/claude-opus-5-5");
+		expect(reviewPlan({ ...GATEWAY, REVIEW_SECURITY_MODEL: "off" })).toEqual({
+			reviewers: ["anthropic/claude-opus-5-5", "openai/gpt-6.1-sol"],
+			mergeModel: DEFAULT_MERGE_MODEL,
+		});
+	});
+
+	it("defaults the security reviewer to GPT-6.2 Sol on the cyber endpoint when it is configured", () => {
+		const cyber = { ...GATEWAY, CYBER_URL: "https://cyber.example/v1", CYBER_API_KEY: "key" };
+		expect(reviewPlan(cyber).securityReviewer).toBe("cyber/gpt-6.2-sol");
+		expect(reviewPlan({ ...cyber, CYBER_API_KEY: "" }).securityReviewer).toBe("openai/gpt-6.1-sol");
+		expect(
+			reviewPlan({ ...cyber, REVIEW_SECURITY_MODEL: "openai/gpt-6.1-sol" }).securityReviewer,
+		).toBe("openai/gpt-6.1-sol");
+		expect(reviewPlan({ ...cyber, REVIEW_SECURITY_MODEL: "off" }).securityReviewer).toBeUndefined();
 	});
 
 	it("follows up with Sol alone, and full reviews keep the panel", () => {
@@ -76,6 +100,7 @@ describe("reviewPlan", () => {
 		).toEqual({
 			reviewers: ["openai/gpt-6.1-sol", "anthropic/claude-opus-5-5"],
 			mergeModel: "openai/gpt-5.6-luna",
+			securityReviewer: "openai/gpt-6.1-sol",
 		});
 		expect(reviewPlan({ ...GATEWAY, REVIEW_MODEL: "anthropic/claude-opus-5-5" }).reviewers).toEqual(
 			["anthropic/claude-opus-5-5"],
@@ -104,6 +129,54 @@ describe("registerGatewayProviders", () => {
 		const sol = resolveModel("openai/gpt-6.1-sol");
 		expect(sol.baseUrl).toBe("https://gateway.ai.cloudflare.com/v1/account/gateway/openai");
 		expect(sol.contextWindow).toBe(opus.contextWindow);
+	});
+
+	it("routes cyber models to the cyber endpoint only when its settings are present", async () => {
+		registerGatewayProviders(GATEWAY);
+		expect(() => resolveModel("cyber/gpt-6.2-sol")).toThrow(/Unknown model specifier/);
+		resetProviderRuntime();
+
+		registerGatewayProviders({
+			...GATEWAY,
+			CYBER_URL: "https://cyber.example/v1",
+			CYBER_API_KEY: "cyber-key",
+		});
+		const model = resolveModel("cyber/gpt-6.2-sol");
+		expect(model.baseUrl).toBe("https://cyber.example/v1");
+		expect(model.headers).toMatchObject({ "x-ai-proxy-project": "emdash-ci" });
+		expect(model.headers).not.toHaveProperty("cf-aig-authorization");
+
+		const requests: Array<{ url: string; body: unknown; auth: string | null }> = [];
+		vi.stubGlobal(
+			"fetch",
+			vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+				const request = new Request(input, init);
+				requests.push({
+					url: request.url,
+					body: JSON.parse(await request.text()),
+					auth: request.headers.get("authorization"),
+				});
+				return new Response(JSON.stringify({ error: { message: "stop" } }), { status: 400 });
+			}),
+		);
+		try {
+			const events = getApiProvider(model.api)?.streamSimple(
+				model,
+				{ messages: [{ role: "user", content: "hi", timestamp: 0 }] },
+				{ apiKey: "cyber-key", reasoning: "medium" },
+			);
+			for await (const _event of events ?? []) {
+				// Drain until the stubbed error ends the stream.
+			}
+		} finally {
+			vi.unstubAllGlobals();
+		}
+		expect(requests[0]?.url).toBe("https://cyber.example/v1/responses");
+		expect(requests[0]?.auth).toBe("Bearer cyber-key");
+		expect(requests[0]?.body).toMatchObject({
+			model: "gpt-6.2-sol",
+			reasoning: { effort: "medium" },
+		});
 	});
 
 	it.each([

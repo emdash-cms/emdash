@@ -277,6 +277,10 @@
       "types": "./dist/utils/api-path.d.mts",
       "default": "./dist/utils/api-path.mjs"
     },
+    "./internal/cloudflare-config": {
+      "types": "./dist/utils/cloudflare-config.d.mts",
+      "default": "./dist/utils/cloudflare-config.mjs"
+    },
     "./internal/egress": {
       "types": "./dist/egress/index.d.mts",
       "default": "./dist/egress/index.mjs"

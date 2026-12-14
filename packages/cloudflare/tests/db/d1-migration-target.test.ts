@@ -1,8 +1,11 @@
-import { resolve } from "node:path";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
+	loadProjectCloudflareMigrationConfig,
 	loadProjectWranglerConfig,
 	resolveD1MigrationTarget,
 	type WranglerMigrationConfig,
@@ -274,7 +277,7 @@ describe("resolveD1MigrationTarget", () => {
 		expect(fetch).not.toHaveBeenCalled();
 	});
 
-	it("names both flags when there is neither a selector nor a Wrangler config", async () => {
+	it("names all config flags when there is neither a selector nor a config file", async () => {
 		const fetch = vi.fn<typeof globalThis.fetch>();
 		const readWranglerConfig = vi.fn();
 
@@ -289,9 +292,222 @@ describe("resolveD1MigrationTarget", () => {
 				{ fetch, readWranglerConfig },
 			),
 		).rejects.toThrow(
-			/--d1 <uuid-or-name>, or --wrangler-config <path> for the Wrangler config that declares the "DB" binding/,
+			/--d1 <uuid-or-name>, --cloudflare-config <path>, or --wrangler-config <path> for the config that declares the "DB" binding/,
 		);
 		expect(readWranglerConfig).not.toHaveBeenCalled();
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it("uses --cloudflare-config and --cloudflare-mode to resolve the D1 target", async () => {
+		const config: WranglerMigrationConfig = {
+			accountId: ACCOUNT_ID,
+			d1Databases: [{ binding: "DB", databaseName: "production-db", databaseId: DATABASE_ID }],
+		};
+		const readWranglerConfig = vi.fn();
+		const readCloudflareConfig = vi.fn(async () => config);
+		const fetch = vi.fn<typeof globalThis.fetch>(async () =>
+			apiResponse(database(DATABASE_ID, "production-db")),
+		);
+		const resolved = await resolveD1MigrationTarget(
+			{ binding: "DB" },
+			{
+				projectRoot: "/project",
+				env: { CLOUDFLARE_API_TOKEN: TOKEN },
+				overrides: { cloudflareConfig: "cloudflare.config.ts", cloudflareMode: "staging" },
+			},
+			{ fetch, readWranglerConfig, readCloudflareConfig },
+		);
+
+		expect(readCloudflareConfig).toHaveBeenCalledWith(
+			"/project/cloudflare.config.ts",
+			"staging",
+			"/project",
+		);
+		expect(readWranglerConfig).not.toHaveBeenCalled();
+		expect(resolved.target.environment).toBe("staging");
+	});
+
+	it("preserves exact Wrangler environment names including surrounding whitespace", async () => {
+		const readWranglerConfig = vi.fn(async () => ({
+			accountId: ACCOUNT_ID,
+			d1Databases: [{ binding: "DB", databaseName: "exact-db", databaseId: DATABASE_ID }],
+		}));
+		const readCloudflareConfig = vi.fn();
+		const fetch = vi.fn<typeof globalThis.fetch>(async () =>
+			apiResponse(database(DATABASE_ID, "exact-db")),
+		);
+
+		const resolved = await resolveD1MigrationTarget(
+			{ binding: "DB" },
+			{
+				projectRoot: "/project",
+				env: { CLOUDFLARE_API_TOKEN: TOKEN },
+				overrides: { wranglerConfig: "wrangler.jsonc", wranglerEnv: " staging " },
+			},
+			{ fetch, readWranglerConfig, readCloudflareConfig },
+		);
+
+		expect(readWranglerConfig).toHaveBeenCalledWith(
+			"/project/wrangler.jsonc",
+			" staging ",
+			"/project",
+		);
+		expect(readCloudflareConfig).not.toHaveBeenCalled();
+		expect(resolved.target.environment).toBe(" staging ");
+	});
+
+	it("defaults --cloudflare-mode to production and allows D1 bindings without databaseName", async () => {
+		const config: WranglerMigrationConfig = {
+			accountId: ACCOUNT_ID,
+			d1Databases: [{ binding: "DB", databaseId: DATABASE_ID }],
+		};
+		const readCloudflareConfig = vi.fn(async () => config);
+		const fetch = vi.fn<typeof globalThis.fetch>(async () =>
+			apiResponse(database(DATABASE_ID, "remote-only-name")),
+		);
+		const resolved = await resolveD1MigrationTarget(
+			{ binding: "DB" },
+			{
+				projectRoot: "/project",
+				env: { CLOUDFLARE_API_TOKEN: TOKEN },
+				overrides: { cloudflareConfig: "cloudflare.config.ts" },
+			},
+			{ fetch, readCloudflareConfig },
+		);
+
+		expect(readCloudflareConfig).toHaveBeenCalledWith(
+			"/project/cloudflare.config.ts",
+			"production",
+			"/project",
+		);
+		expect(resolved.databaseName).toBe("remote-only-name");
+		expect(resolved.target.environment).toBe("production");
+	});
+
+	it("preserves non-blank --cloudflare-mode values without trimming", async () => {
+		const readCloudflareConfig = vi.fn(async () => ({
+			accountId: ACCOUNT_ID,
+			d1Databases: [{ binding: "DB", databaseId: DATABASE_ID }],
+		}));
+		const fetch = vi.fn<typeof globalThis.fetch>(async () =>
+			apiResponse(database(DATABASE_ID, "site-db")),
+		);
+
+		const resolved = await resolveD1MigrationTarget(
+			{ binding: "DB" },
+			{
+				projectRoot: "/project",
+				env: { CLOUDFLARE_API_TOKEN: TOKEN },
+				overrides: {
+					cloudflareConfig: "cloudflare.config.ts",
+					cloudflareMode: " staging ",
+				},
+			},
+			{ fetch, readCloudflareConfig },
+		);
+
+		expect(readCloudflareConfig).toHaveBeenCalledWith(
+			"/project/cloudflare.config.ts",
+			" staging ",
+			"/project",
+		);
+		expect(resolved.target.environment).toBe(" staging ");
+	});
+
+	it("rejects mismatched databaseName when provided in cloudflare.config.ts", async () => {
+		const readCloudflareConfig = vi.fn(async () => ({
+			accountId: ACCOUNT_ID,
+			d1Databases: [{ binding: "DB", databaseName: "expected-db", databaseId: DATABASE_ID }],
+		}));
+		const fetch = vi.fn<typeof globalThis.fetch>(async () =>
+			apiResponse(database(DATABASE_ID, "different-remote-db")),
+		);
+
+		await expect(
+			resolveD1MigrationTarget(
+				{ binding: "DB" },
+				{
+					projectRoot: "/project",
+					env: { CLOUDFLARE_API_TOKEN: TOKEN },
+					overrides: { cloudflareConfig: "cloudflare.config.ts" },
+				},
+				{ fetch, readCloudflareConfig },
+			),
+		).rejects.toThrow(/Cloudflare D1 database metadata does not match/);
+	});
+
+	it("still rejects omitted databaseName for Wrangler configs", async () => {
+		const readWranglerConfig = vi.fn(async () => ({
+			accountId: ACCOUNT_ID,
+			d1Databases: [{ binding: "DB", databaseId: DATABASE_ID }],
+		}));
+		const fetch = vi.fn<typeof globalThis.fetch>();
+
+		await expect(
+			resolveD1MigrationTarget(
+				{ binding: "DB" },
+				{
+					projectRoot: "/project",
+					env: { CLOUDFLARE_API_TOKEN: TOKEN },
+					overrides: { wranglerConfig: "wrangler.jsonc" },
+				},
+				{ fetch, readWranglerConfig },
+			),
+		).rejects.toThrow(/database name/i);
+		expect(fetch).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		[
+			"both config flags",
+			{ wranglerConfig: "wrangler.jsonc", cloudflareConfig: "cloudflare.config.ts" },
+			/not both/i,
+		],
+		["cloudflareMode without cloudflareConfig", { cloudflareMode: "production" }, /mode requires/i],
+		[
+			"cloudflareMode with wranglerConfig",
+			{ wranglerConfig: "wrangler.jsonc", cloudflareMode: "production" },
+			/Use --wrangler-env with --wrangler-config/i,
+		],
+		[
+			"wranglerEnv with cloudflareConfig",
+			{ cloudflareConfig: "cloudflare.config.ts", wranglerEnv: "production" },
+			/Use --cloudflare-mode with --cloudflare-config/i,
+		],
+		[
+			"JS/TS file passed to --wrangler-config",
+			{ wranglerConfig: "cloudflare.config.ts" },
+			/Use --cloudflare-config/i,
+		],
+		[
+			"JSONC file passed to --cloudflare-config",
+			{ cloudflareConfig: "wrangler.jsonc" },
+			/Use --wrangler-config/i,
+		],
+		["blank --cloudflare-config", { cloudflareConfig: "   " }, /must not be empty/i],
+		[
+			"blank --cloudflare-mode",
+			{ cloudflareConfig: "cloudflare.config.ts", cloudflareMode: "  " },
+			/must not be empty/i,
+		],
+	])("rejects invalid flag combination: %s", async (_label, overrides, pattern) => {
+		const fetch = vi.fn<typeof globalThis.fetch>();
+		const readWranglerConfig = vi.fn();
+		const readCloudflareConfig = vi.fn();
+
+		await expect(
+			resolveD1MigrationTarget(
+				{ binding: "DB" },
+				{
+					projectRoot: "/project",
+					env: { CLOUDFLARE_API_TOKEN: TOKEN, CLOUDFLARE_ACCOUNT_ID: ACCOUNT_ID },
+					overrides,
+				},
+				{ fetch, readWranglerConfig, readCloudflareConfig },
+			),
+		).rejects.toThrow(pattern);
+		expect(readWranglerConfig).not.toHaveBeenCalled();
+		expect(readCloudflareConfig).not.toHaveBeenCalled();
 		expect(fetch).not.toHaveBeenCalled();
 	});
 
@@ -314,12 +530,38 @@ describe("resolveD1MigrationTarget", () => {
 					readWranglerConfig: async () => ({ accountId: ACCOUNT_ID, d1Databases: [] }),
 				},
 			),
-		).rejects.toThrow(/account.*conflict/i);
+		).rejects.toThrow(/The explicit and Wrangler config account IDs conflict\./);
+		await expect(
+			resolveD1MigrationTarget(
+				{ binding: "DB" },
+				{
+					projectRoot: "/project",
+					env: { CLOUDFLARE_API_TOKEN: TOKEN },
+					overrides: {
+						accountId: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+						d1: DATABASE_ID,
+						cloudflareConfig: "cloudflare.config.ts",
+					},
+				},
+				{
+					fetch,
+					readCloudflareConfig: async () => ({ accountId: ACCOUNT_ID, d1Databases: [] }),
+				},
+			),
+		).rejects.toThrow(/The explicit and Cloudflare config account IDs conflict\./);
 		expect(fetch).not.toHaveBeenCalled();
 	});
 });
 
 describe("loadProjectWranglerConfig", () => {
+	const tempDirectories: string[] = [];
+
+	afterEach(async () => {
+		await Promise.all(
+			tempDirectories.splice(0).map((dir) => rm(dir, { recursive: true, force: true })),
+		);
+	});
+
 	it("uses project-local Wrangler and preserves account inheritance for a named environment", async () => {
 		const cloudflarePackage = resolve(import.meta.dirname, "../..");
 		const projectRoot = resolve(cloudflarePackage, "../marketplace");
@@ -355,6 +597,100 @@ describe("loadProjectWranglerConfig", () => {
 					previewDatabaseId: undefined,
 				},
 			],
+		});
+	});
+
+	it("loads cloudflare.config.ts via project-local @cloudflare/config and forwards mode", async () => {
+		const projectRoot = await mkdtemp(join(tmpdir(), "emdash-cf-config-"));
+		tempDirectories.push(projectRoot);
+		await writeFile(
+			join(projectRoot, "package.json"),
+			JSON.stringify({ name: "site", type: "module" }),
+		);
+		const configModuleDir = join(projectRoot, "node_modules", "@cloudflare", "config");
+		await mkdir(configModuleDir, { recursive: true });
+		await writeFile(
+			join(configModuleDir, "package.json"),
+			JSON.stringify({
+				name: "@cloudflare/config",
+				type: "module",
+				exports: { ".": { import: "./index.mjs" } },
+			}),
+		);
+		await writeFile(
+			join(configModuleDir, "index.mjs"),
+			`export async function loadAndParseConfig(_configPath, ctx) {
+	return {
+		config: {
+			account_id: "${ACCOUNT_ID}",
+			d1_databases: [
+				{
+					binding: "DB",
+					database_name: ctx.mode === "production" ? "prod-db" : "default-db",
+					database_id: "${DATABASE_ID}",
+				},
+			],
+		},
+	};
+}
+export function convertToWranglerConfig(config) {
+	return config;
+}
+`,
+		);
+		const configPath = join(projectRoot, "cloudflare.config.ts");
+		await writeFile(configPath, "export default {};\n");
+
+		await expect(
+			loadProjectCloudflareMigrationConfig(configPath, "production", projectRoot),
+		).resolves.toEqual({
+			accountId: ACCOUNT_ID,
+			d1Databases: [
+				{
+					binding: "DB",
+					databaseName: "prod-db",
+					databaseId: DATABASE_ID,
+					previewDatabaseId: undefined,
+				},
+			],
+		});
+	});
+
+	it("returns an empty d1Databases list when cloudflare.config.ts has no D1 bindings", async () => {
+		const projectRoot = await mkdtemp(join(tmpdir(), "emdash-cf-nod1-"));
+		tempDirectories.push(projectRoot);
+		await writeFile(
+			join(projectRoot, "package.json"),
+			JSON.stringify({ name: "site", type: "module" }),
+		);
+		const configModuleDir = join(projectRoot, "node_modules", "@cloudflare", "config");
+		await mkdir(configModuleDir, { recursive: true });
+		await writeFile(
+			join(configModuleDir, "package.json"),
+			JSON.stringify({
+				name: "@cloudflare/config",
+				type: "module",
+				exports: { ".": { import: "./index.mjs" } },
+			}),
+		);
+		await writeFile(
+			join(configModuleDir, "index.mjs"),
+			`export async function loadAndParseConfig() {
+	return { config: { account_id: "${ACCOUNT_ID}" } };
+}
+export function convertToWranglerConfig(config) {
+	return config;
+}
+`,
+		);
+		const configPath = join(projectRoot, "cloudflare.config.ts");
+		await writeFile(configPath, "export default {};\n");
+
+		await expect(
+			loadProjectCloudflareMigrationConfig(configPath, "production", projectRoot),
+		).resolves.toEqual({
+			accountId: ACCOUNT_ID,
+			d1Databases: [],
 		});
 	});
 });

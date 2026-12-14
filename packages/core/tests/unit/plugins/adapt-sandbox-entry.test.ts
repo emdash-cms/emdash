@@ -757,4 +757,22 @@ describe("adaptSandboxEntry", () => {
 			expect(typeof hook.pluginId).toBe("string");
 		});
 	});
+
+	it("rejects colliding dark_action_id in sandboxed Portable Text blocks", () => {
+		const descriptor = createDescriptor({
+			portableTextBlocks: [
+				{
+					type: "brandLogo",
+					label: "Brand logo",
+					fields: [
+						{ type: "media_picker", action_id: "logo", label: "Logo", dark_action_id: "caption" },
+						{ type: "text_input", action_id: "caption", label: "Caption" },
+					],
+				},
+			],
+		});
+		expect(() => adaptSandboxEntry({}, descriptor)).toThrow(
+			"collides with another field's 'action_id'",
+		);
+	});
 });

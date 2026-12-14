@@ -5,13 +5,28 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { memoryMediaRequests } from "../../utils/media-route-cache.js";
 
 const transform = vi.fn();
+const parseURL = vi.fn((url: URL, _config: unknown) =>
+	url.searchParams.has("w")
+		? {
+				src: url.searchParams.get("href"),
+				width: 150,
+				height: 150,
+				format: "webp",
+			}
+		: undefined,
+);
 let configuredService: typeof sharpService | undefined;
 const imageConfig = vi.hoisted(() => ({
 	domains: [] as string[],
 	remotePatterns: [{ protocol: "https", hostname: "cdn.example.com" }],
 	dangerouslyProcessSVG: true,
 	assetQueryParams: undefined as URLSearchParams | undefined,
-	service: { entrypoint: "astro/assets/services/sharp", config: {} },
+	service: { entrypoint: "astro/assets/services/sharp", config: {} } as
+		| { entrypoint: string; config?: Record<string, unknown> }
+		| {
+				build: { entrypoint: string; config?: Record<string, unknown> };
+				runtime: { entrypoint: string; config?: Record<string, unknown> };
+		  },
 }));
 const virtualConfig = vi.hoisted(
 	() => ({}) as { routeCacheProvider?: string; siteUrl?: string; maxUploadSize?: number },
@@ -24,16 +39,7 @@ vi.mock("astro:assets", () => ({
 		Promise.resolve(
 			configuredService ?? {
 				transform,
-				parseURL: vi.fn((url: URL, _config: unknown) =>
-					url.searchParams.has("w")
-						? {
-								src: url.searchParams.get("href"),
-								width: 150,
-								height: 150,
-								format: "webp",
-							}
-						: undefined,
-				),
+				parseURL,
 			},
 		),
 	),
@@ -102,9 +108,10 @@ async function withFullTransformQueue<T>(callback: () => Promise<T>): Promise<T>
 describe("GET /_image over EmDash media", () => {
 	beforeEach(() => {
 		transform.mockReset();
+		parseURL.mockClear();
 		configuredService = undefined;
 		imageConfig.assetQueryParams = undefined;
-		imageConfig.service.entrypoint = "astro/assets/services/sharp";
+		imageConfig.service = { entrypoint: "astro/assets/services/sharp", config: {} };
 		delete virtualConfig.routeCacheProvider;
 		stockGET.mockReset();
 		stockGET.mockImplementation(() => Promise.resolve(new Response("stock", { status: 200 })));
@@ -481,7 +488,7 @@ describe("GET /_image over EmDash media", () => {
 	it.each([false, true])(
 		"preserves custom thumbnail parameters with route caching enabled=%s",
 		async (enabled) => {
-			imageConfig.service.entrypoint = "./thumbnail-service.ts";
+			imageConfig.service = { entrypoint: "./thumbnail-service.ts", config: {} };
 			configuredService = {
 				...sharpService,
 				parseURL(url) {
@@ -508,6 +515,101 @@ describe("GET /_image over EmDash media", () => {
 			expect(cache.set).not.toHaveBeenCalled();
 		},
 	);
+
+	it("recognizes split build/runtime sharp image service configs", async () => {
+		imageConfig.service = {
+			build: { entrypoint: "./custom-build-service.ts", config: {} },
+			runtime: { entrypoint: "astro/assets/services/sharp", config: {} },
+		};
+		const download = vi.fn();
+		const nonCanonical = new Request(
+			"http://localhost/_image?w=150&href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.png&extra=1",
+		);
+
+		const response = await GET(buildContext(nonCanonical, { download }));
+
+		expect(response.status).toBe(301);
+		expect(response.headers.get("Location")).toBe(
+			"/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.png&w=150",
+		);
+		expect(download).not.toHaveBeenCalled();
+	});
+
+	it("skips canonical redirect and route cache for split configs with a custom runtime service", async () => {
+		imageConfig.service = {
+			build: { entrypoint: "astro/assets/services/sharp", config: {} },
+			runtime: { entrypoint: "./custom-runtime-service.ts", config: { preset: "thumb" } },
+		};
+		const request = new Request(
+			"http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.png&w=150&size=thumbnail",
+		);
+		const cache = { enabled: true, set: vi.fn() };
+		transform.mockResolvedValue({ data: new Uint8Array([4, 5, 6]), format: "webp" });
+
+		const response = await GET(buildContext(request, { download: rasterSource() }, cache));
+
+		expect(response.status).toBe(200);
+		expect(response.headers.has("Location")).toBe(false);
+		expect(cache.set).not.toHaveBeenCalled();
+		expect(parseURL).toHaveBeenCalledWith(
+			expect.any(URL),
+			expect.objectContaining({
+				service: { entrypoint: "./custom-runtime-service.ts", config: { preset: "thumb" } },
+			}),
+			expect.anything(),
+		);
+		expect(transform).toHaveBeenCalledWith(
+			expect.any(Uint8Array),
+			expect.anything(),
+			expect.objectContaining({
+				service: { entrypoint: "./custom-runtime-service.ts", config: { preset: "thumb" } },
+			}),
+			expect.anything(),
+		);
+	});
+
+	it("preserves non-enumerable metadata and normalizes omitted service config on split configs", async () => {
+		const extraParams = new URLSearchParams("token=abc");
+		const staticMeta = { enabled: true };
+		Object.defineProperty(imageConfig, "assetQueryParams", {
+			value: extraParams,
+			enumerable: false,
+			configurable: true,
+		});
+		Object.defineProperty(imageConfig, "staticImageConfig", {
+			value: staticMeta,
+			enumerable: false,
+			configurable: true,
+		});
+		try {
+			imageConfig.service = {
+				build: { entrypoint: "astro/assets/services/sharp" },
+				runtime: { entrypoint: "./custom-runtime-service.ts" },
+			};
+			const request = new Request(
+				"http://localhost/_image?href=%2F_emdash%2Fapi%2Fmedia%2Ffile%2Fkey.png&w=150",
+			);
+			transform.mockResolvedValue({ data: new Uint8Array([4, 5, 6]), format: "webp" });
+
+			const response = await GET(buildContext(request, { download: rasterSource() }));
+
+			expect(response.status).toBe(200);
+			const passedConfig = transform.mock.calls[0]?.[2] as {
+				service: { entrypoint: string; config: Record<string, unknown> };
+				assetQueryParams?: URLSearchParams;
+				staticImageConfig?: { enabled: boolean };
+			};
+			expect(passedConfig.service).toEqual({
+				entrypoint: "./custom-runtime-service.ts",
+				config: {},
+			});
+			expect(passedConfig.assetQueryParams).toBe(extraParams);
+			expect(passedConfig.staticImageConfig).toBe(staticMeta);
+		} finally {
+			delete (imageConfig as Record<string, unknown>).assetQueryParams;
+			delete (imageConfig as Record<string, unknown>).staticImageConfig;
+		}
+	});
 
 	it("serves the original when the image service cannot optimize it", async () => {
 		const body = new ReadableStream<Uint8Array>({
@@ -658,6 +760,7 @@ describe("GET /_image over EmDash media", () => {
 describe("GET /_image under load", () => {
 	beforeEach(() => {
 		transform.mockReset();
+		parseURL.mockClear();
 		configuredService = undefined;
 	});
 

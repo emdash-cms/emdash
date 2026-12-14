@@ -174,6 +174,38 @@ describe("buildResponsiveImage", () => {
 		expect(await buildResponsiveImage(getImage, { src: ABS, width: 800, height: 600 })).toBeNull();
 	});
 
+	it("returns null when the service keeps an SVG in svg format", async () => {
+		const svgUrl = "https://cdn.example.com/logo.svg";
+		const getImage: GetImage = async (opts) => ({
+			src: `/_image?href=${encodeURIComponent(opts.src)}&w=800&f=svg`,
+			srcSet: { attribute: `/_image?href=${encodeURIComponent(opts.src)}&w=640&f=svg 640w` },
+			options: { format: "svg" },
+		});
+		expect(
+			await buildResponsiveImage(getImage, { src: svgUrl, width: 800, height: 600 }),
+		).toBeNull();
+	});
+
+	it("returns transformed URLs when an SVG is rasterized to another format", async () => {
+		const svgUrl = "https://cdn.example.com/logo.svg";
+		const getImage: GetImage = async (opts) => ({
+			src: `/_image?href=${encodeURIComponent(opts.src)}&w=800&f=${opts.format}`,
+			srcSet: { attribute: `/_image?href=logo&w=640&f=${opts.format} 640w` },
+			options: { format: opts.format },
+		});
+		const result = await buildResponsiveImage(getImage, {
+			src: svgUrl,
+			width: 800,
+			height: 600,
+			format: "webp",
+		});
+		expect(result).toEqual({
+			src: `/_image?href=${encodeURIComponent(svgUrl)}&w=800&f=webp`,
+			srcset: "/_image?href=logo&w=640&f=webp 640w",
+			sizes: "(min-width: 800px) 800px, 100vw",
+		});
+	});
+
 	it("returns null when getImage throws (no service available)", async () => {
 		const getImage: GetImage = async () => {
 			throw new Error("no image service");
