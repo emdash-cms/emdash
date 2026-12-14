@@ -1,5 +1,12 @@
 # @emdash-cms/auth-atproto
 
+## 0.2.54
+
+### Patch Changes
+
+- Updated dependencies [[`42f4f7f`](https://github.com/emdash-cms/emdash/commit/42f4f7fe12eab98aeb9ef651cd0141a1c6295508)]:
+  - @emdash-cms/auth@1.7.1
+
 ## 0.2.53
 
 ### Patch Changes

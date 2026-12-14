@@ -1,0 +1,3782 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`plugin operation conformance > bylines/entriesBylines: lists entries' bylines 1`] = `
+{
+  "reply": {
+    "ok": [
+      {
+        "bylines": [],
+        "entryId": "<publishedId>",
+      },
+    ],
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > bylines/get: reads a byline 1`] = `
+{
+  "reply": {
+    "ok": {
+      "avatarMediaId": null,
+      "bio": null,
+      "displayName": "Writer",
+      "id": "<bylineId>",
+      "locale": "en",
+      "slug": "writer",
+      "translationGroup": "<bylineId>",
+      "websiteUrl": null,
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > bylines/list: lists bylines 1`] = `
+{
+  "reply": {
+    "ok": {
+      "hasMore": false,
+      "items": [
+        {
+          "avatarMediaId": null,
+          "bio": null,
+          "displayName": "Writer",
+          "id": "<bylineId>",
+          "locale": "en",
+          "slug": "writer",
+          "translationGroup": "<bylineId>",
+          "websiteUrl": null,
+        },
+      ],
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > comments/count: counts comments 1`] = `
+{
+  "reply": {
+    "ok": 1,
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > comments/get: reads a comment 1`] = `
+{
+  "reply": {
+    "ok": {
+      "authorEmail": "reader@example.com",
+      "authorName": "Reader",
+      "body": "Nice",
+      "collection": "post",
+      "contentId": "<publishedId>",
+      "createdAt": "<generated time>",
+      "id": "<commentId>",
+      "ipHash": null,
+      "moderationMetadata": null,
+      "parentId": null,
+      "status": "pending",
+      "updatedAt": "<generated time>",
+      "userAgent": null,
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > comments/list: lists comments 1`] = `
+{
+  "reply": {
+    "ok": {
+      "hasMore": false,
+      "items": [
+        {
+          "authorEmail": "reader@example.com",
+          "authorName": "Reader",
+          "body": "Nice",
+          "collection": "post",
+          "contentId": "<publishedId>",
+          "createdAt": "<generated time>",
+          "id": "<commentId>",
+          "ipHash": null,
+          "moderationMetadata": null,
+          "parentId": null,
+          "status": "pending",
+          "updatedAt": "<generated time>",
+          "userAgent": null,
+        },
+      ],
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > comments/setStatus: moderates a comment 1`] = `
+{
+  "reply": {
+    "ok": {
+      "authorEmail": "reader@example.com",
+      "authorName": "Reader",
+      "body": "Nice",
+      "collection": "post",
+      "contentId": "<publishedId>",
+      "createdAt": "<generated time>",
+      "id": "<commentId>",
+      "ipHash": null,
+      "moderationMetadata": null,
+      "parentId": null,
+      "status": "approved",
+      "updatedAt": "<generated time>",
+      "userAgent": null,
+    },
+  },
+  "state": {
+    "_emdash_comments": {
+      "added": [
+        {
+          "author_email": "reader@example.com",
+          "author_name": "Reader",
+          "author_user_id": null,
+          "body": "Nice",
+          "collection": "post",
+          "content_id": "<publishedId>",
+          "created_at": "<generated time>",
+          "id": "<commentId>",
+          "ip_hash": null,
+          "moderation_metadata": null,
+          "parent_id": null,
+          "status": "approved",
+          "updated_at": "<generated time>",
+          "user_agent": null,
+        },
+      ],
+      "removed": [
+        {
+          "author_email": "reader@example.com",
+          "author_name": "Reader",
+          "author_user_id": null,
+          "body": "Nice",
+          "collection": "post",
+          "content_id": "<publishedId>",
+          "created_at": "<generated time>",
+          "id": "<commentId>",
+          "ip_hash": null,
+          "moderation_metadata": null,
+          "parent_id": null,
+          "status": "pending",
+          "updated_at": "<generated time>",
+          "user_agent": null,
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > comments/setStatus: moderation reports a status conflict 1`] = `
+{
+  "reply": {
+    "error": {
+      "code": "COMMENT_STATUS_CONFLICT",
+      "currentStatus": "pending",
+      "message": "Comment status changed; read the current comment before retrying",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/create: create refuses an unknown collection 1`] = `
+{
+  "reply": {
+    "error": {
+      "message": "Collection 'nope' not found",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/create: create refuses an unknown field 1`] = `
+{
+  "reply": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "nope: unknown field on collection 'post'",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/create: create refuses status in data 1`] = `
+{
+  "reply": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "status: unknown field on collection 'post'",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/create: creates a translation in a locale 1`] = `
+{
+  "reply": {
+    "ok": {
+      "authorId": null,
+      "byline": null,
+      "bylines": [],
+      "createdAt": "<generated time>",
+      "data": {
+        "title": "Traduit",
+      },
+      "draftRevisionId": null,
+      "id": "<generated id>",
+      "liveRevisionId": null,
+      "locale": "fr",
+      "primaryBylineId": null,
+      "publishedAt": null,
+      "scheduledAt": null,
+      "slug": "traduit",
+      "status": "draft",
+      "translationGroup": "<publishedId>",
+      "type": "post",
+      "updatedAt": "<generated time>",
+      "version": 1,
+    },
+  },
+  "state": {
+    "_emdash_media_usage_sources": {
+      "added": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<generated id>",
+          "content_scheduled_at": null,
+          "content_slug": "traduit",
+          "content_status": "draft",
+          "content_title": "Traduit",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "fr",
+          "revision_id": null,
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<generated id>:columns",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "columns",
+          "source_version": 1,
+          "translation_group": "<publishedId>",
+          "updated_at": "<generated time>",
+        },
+      ],
+      "removed": [],
+    },
+    "ec_post": {
+      "added": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": null,
+          "id": "<generated id>",
+          "live_revision_id": null,
+          "locale": "fr",
+          "primary_byline_id": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "slug": "traduit",
+          "status": "draft",
+          "title": "Traduit",
+          "translation_group": "<publishedId>",
+          "updated_at": "<generated time>",
+          "version": 1,
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > content/create: creates an entry 1`] = `
+{
+  "reply": {
+    "ok": {
+      "authorId": null,
+      "byline": null,
+      "bylines": [],
+      "createdAt": "<generated time>",
+      "data": {
+        "title": "Created",
+      },
+      "draftRevisionId": null,
+      "id": "<generated id>",
+      "liveRevisionId": null,
+      "locale": "en",
+      "primaryBylineId": null,
+      "publishedAt": null,
+      "scheduledAt": null,
+      "slug": "created",
+      "status": "draft",
+      "translationGroup": "<generated id>",
+      "type": "post",
+      "updatedAt": "<generated time>",
+      "version": 1,
+    },
+  },
+  "state": {
+    "_emdash_media_usage_sources": {
+      "added": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<generated id>",
+          "content_scheduled_at": null,
+          "content_slug": "created",
+          "content_status": "draft",
+          "content_title": "Created",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": null,
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<generated id>:columns",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "columns",
+          "source_version": 1,
+          "translation_group": "<generated id>",
+          "updated_at": "<generated time>",
+        },
+      ],
+      "removed": [],
+    },
+    "ec_post": {
+      "added": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": null,
+          "id": "<generated id>",
+          "live_revision_id": null,
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "slug": "created",
+          "status": "draft",
+          "title": "Created",
+          "translation_group": "<generated id>",
+          "updated_at": "<generated time>",
+          "version": 1,
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > content/delete: delete refuses an unknown collection 1`] = `
+{
+  "reply": {
+    "error": {
+      "message": "Failed to delete content",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/delete: delete reports a missing entry 1`] = `
+{
+  "reply": {
+    "ok": false,
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/delete: moves an entry to Trash 1`] = `
+{
+  "reply": {
+    "ok": true,
+  },
+  "state": {
+    "_emdash_media_usage_sources": {
+      "added": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": "<generated time>",
+          "content_id": "<draftId>",
+          "content_scheduled_at": null,
+          "content_slug": "draft",
+          "content_status": "draft",
+          "content_title": "Draft",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": null,
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<draftId>:columns",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "columns",
+          "source_version": 1,
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+        },
+      ],
+      "removed": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<draftId>",
+          "content_scheduled_at": null,
+          "content_slug": "draft",
+          "content_status": "draft",
+          "content_title": "Draft",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": null,
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<draftId>:columns",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "columns",
+          "source_version": 1,
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+        },
+      ],
+    },
+    "ec_post": {
+      "added": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": "<generated time>",
+          "draft_revision_id": null,
+          "id": "<draftId>",
+          "live_revision_id": null,
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "slug": "draft",
+          "status": "draft",
+          "title": "Draft",
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+          "version": 1,
+        },
+      ],
+      "removed": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": null,
+          "id": "<draftId>",
+          "live_revision_id": null,
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "slug": "draft",
+          "status": "draft",
+          "title": "Draft",
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+          "version": 1,
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > content/get: get refuses an unknown collection 1`] = `
+{
+  "reply": {
+    "error": {
+      "message": "no such table: ec_nope",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/get: reads an entry 1`] = `
+{
+  "reply": {
+    "ok": {
+      "authorId": null,
+      "createdAt": "<generated time>",
+      "data": {
+        "title": "Published",
+      },
+      "draftRevisionId": null,
+      "id": "<publishedId>",
+      "liveRevisionId": "<revisionId>",
+      "locale": "en",
+      "publishedAt": "<generated time>",
+      "scheduledAt": null,
+      "slug": "published",
+      "status": "published",
+      "translationGroup": "<publishedId>",
+      "type": "post",
+      "updatedAt": "<generated time>",
+      "version": 2,
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/getRevision: reads a revision 1`] = `
+{
+  "reply": {
+    "ok": {
+      "collection": "post",
+      "createdAt": "<generated time>",
+      "data": {
+        "title": "Published",
+      },
+      "entryId": "<publishedId>",
+      "id": "<revisionId>",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/getTrashedVersioned: reads a trashed entry 1`] = `
+{
+  "reply": {
+    "ok": {
+      "_rev": "<trashedRev>",
+      "item": {
+        "authorId": null,
+        "createdAt": "<generated time>",
+        "data": {
+          "title": "Trashed",
+        },
+        "draftRevisionId": null,
+        "id": "<trashedId>",
+        "liveRevisionId": null,
+        "locale": "en",
+        "publishedAt": null,
+        "scheduledAt": null,
+        "slug": "trashed",
+        "status": "draft",
+        "translationGroup": "<trashedId>",
+        "type": "post",
+        "updatedAt": "<generated time>",
+        "version": 1,
+      },
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/getVersioned: reads an entry with its revision 1`] = `
+{
+  "reply": {
+    "ok": {
+      "_rev": "<draftRev>",
+      "item": {
+        "authorId": null,
+        "createdAt": "<generated time>",
+        "data": {
+          "title": "Draft",
+        },
+        "draftRevisionId": null,
+        "id": "<draftId>",
+        "liveRevisionId": null,
+        "locale": "en",
+        "publishedAt": null,
+        "scheduledAt": null,
+        "slug": "draft",
+        "status": "draft",
+        "translationGroup": "<draftId>",
+        "type": "post",
+        "updatedAt": "<generated time>",
+        "version": 1,
+      },
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/list: lists entries 1`] = `
+{
+  "reply": {
+    "ok": {
+      "hasMore": false,
+      "items": [
+        {
+          "authorId": null,
+          "createdAt": "<generated time>",
+          "data": {
+            "title": "Draft",
+          },
+          "draftRevisionId": null,
+          "id": "<draftId>",
+          "liveRevisionId": null,
+          "locale": "en",
+          "publishedAt": null,
+          "scheduledAt": null,
+          "slug": "draft",
+          "status": "draft",
+          "translationGroup": "<draftId>",
+          "type": "post",
+          "updatedAt": "<generated time>",
+          "version": 1,
+        },
+        {
+          "authorId": null,
+          "createdAt": "<generated time>",
+          "data": {
+            "title": "Published",
+          },
+          "draftRevisionId": null,
+          "id": "<publishedId>",
+          "liveRevisionId": "<revisionId>",
+          "locale": "en",
+          "publishedAt": "<generated time>",
+          "scheduledAt": null,
+          "slug": "published",
+          "status": "published",
+          "translationGroup": "<publishedId>",
+          "type": "post",
+          "updatedAt": "<generated time>",
+          "version": 2,
+        },
+      ],
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/list: lists entries by status 1`] = `
+{
+  "reply": {
+    "ok": {
+      "hasMore": false,
+      "items": [
+        {
+          "authorId": null,
+          "createdAt": "<generated time>",
+          "data": {
+            "title": "Published",
+          },
+          "draftRevisionId": null,
+          "id": "<publishedId>",
+          "liveRevisionId": "<revisionId>",
+          "locale": "en",
+          "publishedAt": "<generated time>",
+          "scheduledAt": null,
+          "slug": "published",
+          "status": "published",
+          "translationGroup": "<publishedId>",
+          "type": "post",
+          "updatedAt": "<generated time>",
+          "version": 2,
+        },
+      ],
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/listRevisions: lists revisions 1`] = `
+{
+  "reply": {
+    "ok": [
+      {
+        "collection": "post",
+        "createdAt": "<generated time>",
+        "data": {
+          "title": "Published",
+        },
+        "entryId": "<publishedId>",
+        "id": "<revisionId>",
+      },
+    ],
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/publicUrl: builds a public URL 1`] = `
+{
+  "reply": {
+    "ok": null,
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/publish: publish refuses a stale revision 1`] = `
+{
+  "reply": {
+    "error": {
+      "code": "CONFLICT",
+      "message": "Revision precondition did not match",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/publish: publishes an entry 1`] = `
+{
+  "reply": {
+    "ok": {
+      "_rev": "<generated>",
+      "item": {
+        "authorId": null,
+        "createdAt": "<generated time>",
+        "data": {
+          "title": "Draft",
+        },
+        "draftRevisionId": null,
+        "id": "<draftId>",
+        "liveRevisionId": "<generated id>",
+        "locale": "en",
+        "publishedAt": "<generated time>",
+        "scheduledAt": null,
+        "slug": "draft",
+        "status": "published",
+        "translationGroup": "<draftId>",
+        "type": "post",
+        "updatedAt": "<generated time>",
+        "version": 2,
+      },
+    },
+  },
+  "state": {
+    "_emdash_media_usage_sources": {
+      "added": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<draftId>",
+          "content_scheduled_at": null,
+          "content_slug": "draft",
+          "content_status": "published",
+          "content_title": "Draft",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": "<generated id>",
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<draftId>:columns",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "columns",
+          "source_version": 2,
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+        },
+      ],
+      "removed": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<draftId>",
+          "content_scheduled_at": null,
+          "content_slug": "draft",
+          "content_status": "draft",
+          "content_title": "Draft",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": null,
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<draftId>:columns",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "columns",
+          "source_version": 1,
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+        },
+      ],
+    },
+    "ec_post": {
+      "added": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": null,
+          "id": "<draftId>",
+          "live_revision_id": "<generated id>",
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": "<generated time>",
+          "scheduled_at": null,
+          "slug": "draft",
+          "status": "published",
+          "title": "Draft",
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+          "version": 2,
+        },
+      ],
+      "removed": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": null,
+          "id": "<draftId>",
+          "live_revision_id": null,
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "slug": "draft",
+          "status": "draft",
+          "title": "Draft",
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+          "version": 1,
+        },
+      ],
+    },
+    "revisions": {
+      "added": [
+        {
+          "author_id": null,
+          "collection": "post",
+          "created_at": "<generated time>",
+          "data": "{"title":"Draft"}",
+          "edited_by": null,
+          "entry_id": "<draftId>",
+          "id": "<generated id>",
+          "kind": null,
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > content/restore: restores a trashed entry 1`] = `
+{
+  "reply": {
+    "ok": {
+      "_rev": "<generated>",
+      "item": {
+        "authorId": null,
+        "createdAt": "<generated time>",
+        "data": {
+          "title": "Trashed",
+        },
+        "draftRevisionId": null,
+        "id": "<trashedId>",
+        "liveRevisionId": null,
+        "locale": "en",
+        "publishedAt": null,
+        "scheduledAt": null,
+        "slug": "trashed",
+        "status": "draft",
+        "translationGroup": "<trashedId>",
+        "type": "post",
+        "updatedAt": "<generated time>",
+        "version": 2,
+      },
+    },
+  },
+  "state": {
+    "_emdash_media_usage_sources": {
+      "added": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<trashedId>",
+          "content_scheduled_at": null,
+          "content_slug": "trashed",
+          "content_status": "draft",
+          "content_title": "Trashed",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": null,
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<trashedId>:columns",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "columns",
+          "source_version": 2,
+          "translation_group": "<trashedId>",
+          "updated_at": "<generated time>",
+        },
+      ],
+      "removed": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": "<generated time>",
+          "content_id": "<trashedId>",
+          "content_scheduled_at": null,
+          "content_slug": "trashed",
+          "content_status": "draft",
+          "content_title": "Trashed",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": null,
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<trashedId>:columns",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "columns",
+          "source_version": 1,
+          "translation_group": "<trashedId>",
+          "updated_at": "<generated time>",
+        },
+      ],
+    },
+    "ec_post": {
+      "added": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": null,
+          "id": "<trashedId>",
+          "live_revision_id": null,
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "slug": "trashed",
+          "status": "draft",
+          "title": "Trashed",
+          "translation_group": "<trashedId>",
+          "updated_at": "<generated time>",
+          "version": 2,
+        },
+      ],
+      "removed": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": "<generated time>",
+          "draft_revision_id": null,
+          "id": "<trashedId>",
+          "live_revision_id": null,
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "slug": "trashed",
+          "status": "draft",
+          "title": "Trashed",
+          "translation_group": "<trashedId>",
+          "updated_at": "<generated time>",
+          "version": 1,
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > content/schedule: schedules an entry 1`] = `
+{
+  "reply": {
+    "ok": {
+      "_rev": "<generated>",
+      "item": {
+        "authorId": null,
+        "createdAt": "<generated time>",
+        "data": {
+          "title": "Draft",
+        },
+        "draftRevisionId": null,
+        "id": "<draftId>",
+        "liveRevisionId": null,
+        "locale": "en",
+        "publishedAt": null,
+        "scheduledAt": "2031-01-01T00:00:00.000Z",
+        "slug": "draft",
+        "status": "scheduled",
+        "translationGroup": "<draftId>",
+        "type": "post",
+        "updatedAt": "<generated time>",
+        "version": 1,
+      },
+    },
+  },
+  "state": {
+    "_emdash_media_usage_sources": {
+      "added": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<draftId>",
+          "content_scheduled_at": "2031-01-01T00:00:00.000Z",
+          "content_slug": "draft",
+          "content_status": "scheduled",
+          "content_title": "Draft",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": null,
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<draftId>:columns",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "columns",
+          "source_version": 1,
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+        },
+      ],
+      "removed": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<draftId>",
+          "content_scheduled_at": null,
+          "content_slug": "draft",
+          "content_status": "draft",
+          "content_title": "Draft",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": null,
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<draftId>:columns",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "columns",
+          "source_version": 1,
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+        },
+      ],
+    },
+    "ec_post": {
+      "added": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": null,
+          "id": "<draftId>",
+          "live_revision_id": null,
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": null,
+          "scheduled_at": "2031-01-01T00:00:00.000Z",
+          "slug": "draft",
+          "status": "scheduled",
+          "title": "Draft",
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+          "version": 1,
+        },
+      ],
+      "removed": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": null,
+          "id": "<draftId>",
+          "live_revision_id": null,
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "slug": "draft",
+          "status": "draft",
+          "title": "Draft",
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+          "version": 1,
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > content/translations: lists translations 1`] = `
+{
+  "reply": {
+    "ok": {
+      "translationGroup": "<publishedId>",
+      "translations": [
+        {
+          "id": "<publishedId>",
+          "locale": "en",
+          "slug": "published",
+          "status": "published",
+          "updatedAt": "<generated time>",
+        },
+      ],
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/unpublish: unpublishes an entry 1`] = `
+{
+  "reply": {
+    "ok": {
+      "_rev": "<generated>",
+      "item": {
+        "authorId": null,
+        "createdAt": "<generated time>",
+        "data": {
+          "title": "Published",
+        },
+        "draftRevisionId": "<generated id>",
+        "id": "<publishedId>",
+        "liveRevisionId": null,
+        "locale": "en",
+        "publishedAt": "<generated time>",
+        "scheduledAt": null,
+        "slug": "published",
+        "status": "draft",
+        "translationGroup": "<publishedId>",
+        "type": "post",
+        "updatedAt": "<generated time>",
+        "version": 3,
+      },
+    },
+  },
+  "state": {
+    "_emdash_media_usage_sources": {
+      "added": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<publishedId>",
+          "content_scheduled_at": null,
+          "content_slug": "published",
+          "content_status": "draft",
+          "content_title": "Published",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": null,
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<publishedId>:columns",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "columns",
+          "source_version": 3,
+          "translation_group": "<publishedId>",
+          "updated_at": "<generated time>",
+        },
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<publishedId>",
+          "content_scheduled_at": null,
+          "content_slug": "published",
+          "content_status": "draft",
+          "content_title": "Published",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": "<generated id>",
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<publishedId>:draft_overlay",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "draft_overlay",
+          "source_version": 3,
+          "translation_group": "<publishedId>",
+          "updated_at": "<generated time>",
+        },
+      ],
+      "removed": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<publishedId>",
+          "content_scheduled_at": null,
+          "content_slug": "published",
+          "content_status": "published",
+          "content_title": "Published",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": "<revisionId>",
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<publishedId>:columns",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "columns",
+          "source_version": 2,
+          "translation_group": "<publishedId>",
+          "updated_at": "<generated time>",
+        },
+      ],
+    },
+    "_emdash_revision_prune_queue": {
+      "added": [
+        {
+          "collection": "post",
+          "entry_id": "<publishedId>",
+          "revision_id": "<generated id>",
+        },
+      ],
+      "removed": [],
+    },
+    "ec_post": {
+      "added": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": "<generated id>",
+          "id": "<publishedId>",
+          "live_revision_id": null,
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": "<generated time>",
+          "scheduled_at": null,
+          "slug": "published",
+          "status": "draft",
+          "title": "Published",
+          "translation_group": "<publishedId>",
+          "updated_at": "<generated time>",
+          "version": 3,
+        },
+      ],
+      "removed": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": null,
+          "id": "<publishedId>",
+          "live_revision_id": "<revisionId>",
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": "<generated time>",
+          "scheduled_at": null,
+          "slug": "published",
+          "status": "published",
+          "title": "Published",
+          "translation_group": "<publishedId>",
+          "updated_at": "<generated time>",
+          "version": 2,
+        },
+      ],
+    },
+    "revisions": {
+      "added": [
+        {
+          "author_id": null,
+          "collection": "post",
+          "created_at": "<generated time>",
+          "data": "{"title":"Published"}",
+          "edited_by": null,
+          "entry_id": "<publishedId>",
+          "id": "<generated id>",
+          "kind": null,
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > content/unschedule: unschedules an entry that is not scheduled 1`] = `
+{
+  "reply": {
+    "ok": {
+      "_rev": "<draftRev>",
+      "item": {
+        "authorId": null,
+        "createdAt": "<generated time>",
+        "data": {
+          "title": "Draft",
+        },
+        "draftRevisionId": null,
+        "id": "<draftId>",
+        "liveRevisionId": null,
+        "locale": "en",
+        "publishedAt": null,
+        "scheduledAt": null,
+        "slug": "draft",
+        "status": "draft",
+        "translationGroup": "<draftId>",
+        "type": "post",
+        "updatedAt": "<generated time>",
+        "version": 1,
+      },
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/update: update ignores a status that is not a string 1`] = `
+{
+  "reply": {
+    "ok": {
+      "authorId": null,
+      "createdAt": "<generated time>",
+      "data": {
+        "title": "Draft",
+      },
+      "draftRevisionId": null,
+      "id": "<draftId>",
+      "liveRevisionId": null,
+      "locale": "en",
+      "publishedAt": null,
+      "scheduledAt": null,
+      "slug": "draft",
+      "status": "draft",
+      "translationGroup": "<draftId>",
+      "type": "post",
+      "updatedAt": "<generated time>",
+      "version": 1,
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/update: update refuses a missing entry 1`] = `
+{
+  "reply": {
+    "error": {
+      "code": "NOT_FOUND",
+      "message": "Content item not found: <generated id>",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/update: update refuses an unknown collection 1`] = `
+{
+  "reply": {
+    "error": {
+      "message": "no such table: ec_nope",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/update: update refuses an unknown field 1`] = `
+{
+  "reply": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "nope: unknown field on collection 'post'",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/update: update refuses authorId in data 1`] = `
+{
+  "reply": {
+    "error": {
+      "code": "VALIDATION_ERROR",
+      "message": "authorId: unknown field on collection 'post'",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > content/update: update sets the slug 1`] = `
+{
+  "reply": {
+    "ok": {
+      "authorId": null,
+      "createdAt": "<generated time>",
+      "data": {
+        "title": "Draft",
+      },
+      "draftRevisionId": "<generated id>",
+      "id": "<draftId>",
+      "liveRevisionId": null,
+      "locale": "en",
+      "publishedAt": null,
+      "scheduledAt": null,
+      "slug": "draft",
+      "status": "draft",
+      "translationGroup": "<draftId>",
+      "type": "post",
+      "updatedAt": "<generated time>",
+      "version": 2,
+    },
+  },
+  "state": {
+    "_emdash_media_usage_sources": {
+      "added": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<draftId>",
+          "content_scheduled_at": null,
+          "content_slug": "renamed",
+          "content_status": "draft",
+          "content_title": "Draft",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": "<generated id>",
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<draftId>:draft_overlay",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "draft_overlay",
+          "source_version": 2,
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+        },
+      ],
+      "removed": [],
+    },
+    "ec_post": {
+      "added": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": "<generated id>",
+          "id": "<draftId>",
+          "live_revision_id": null,
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "slug": "draft",
+          "status": "draft",
+          "title": "Draft",
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+          "version": 2,
+        },
+      ],
+      "removed": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": null,
+          "id": "<draftId>",
+          "live_revision_id": null,
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "slug": "draft",
+          "status": "draft",
+          "title": "Draft",
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+          "version": 1,
+        },
+      ],
+    },
+    "revisions": {
+      "added": [
+        {
+          "author_id": null,
+          "collection": "post",
+          "created_at": "<generated time>",
+          "data": "{"title":"Draft"}",
+          "edited_by": null,
+          "entry_id": "<draftId>",
+          "id": "<generated id>",
+          "kind": null,
+        },
+        {
+          "author_id": null,
+          "collection": "post",
+          "created_at": "<generated time>",
+          "data": "{"title":"Draft","_slug":"renamed"}",
+          "edited_by": null,
+          "entry_id": "<draftId>",
+          "id": "<generated id>",
+          "kind": null,
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > content/update: update sets the status 1`] = `
+{
+  "reply": {
+    "ok": {
+      "authorId": null,
+      "createdAt": "<generated time>",
+      "data": {
+        "title": "Updated",
+      },
+      "draftRevisionId": "<generated id>",
+      "id": "<draftId>",
+      "liveRevisionId": null,
+      "locale": "en",
+      "publishedAt": null,
+      "scheduledAt": null,
+      "slug": "draft",
+      "status": "published",
+      "translationGroup": "<draftId>",
+      "type": "post",
+      "updatedAt": "<generated time>",
+      "version": 3,
+    },
+  },
+  "state": {
+    "_emdash_media_usage_sources": {
+      "added": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<draftId>",
+          "content_scheduled_at": null,
+          "content_slug": "draft",
+          "content_status": "published",
+          "content_title": "Draft",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": null,
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<draftId>:columns",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "columns",
+          "source_version": 3,
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+        },
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<draftId>",
+          "content_scheduled_at": null,
+          "content_slug": "draft",
+          "content_status": "published",
+          "content_title": "Updated",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": "<generated id>",
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<draftId>:draft_overlay",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "draft_overlay",
+          "source_version": 3,
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+        },
+      ],
+      "removed": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<draftId>",
+          "content_scheduled_at": null,
+          "content_slug": "draft",
+          "content_status": "draft",
+          "content_title": "Draft",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": null,
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<draftId>:columns",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "columns",
+          "source_version": 1,
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+        },
+      ],
+    },
+    "ec_post": {
+      "added": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": "<generated id>",
+          "id": "<draftId>",
+          "live_revision_id": null,
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "slug": "draft",
+          "status": "published",
+          "title": "Draft",
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+          "version": 3,
+        },
+      ],
+      "removed": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": null,
+          "id": "<draftId>",
+          "live_revision_id": null,
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "slug": "draft",
+          "status": "draft",
+          "title": "Draft",
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+          "version": 1,
+        },
+      ],
+    },
+    "revisions": {
+      "added": [
+        {
+          "author_id": null,
+          "collection": "post",
+          "created_at": "<generated time>",
+          "data": "{"title":"Draft"}",
+          "edited_by": null,
+          "entry_id": "<draftId>",
+          "id": "<generated id>",
+          "kind": null,
+        },
+        {
+          "author_id": null,
+          "collection": "post",
+          "created_at": "<generated time>",
+          "data": "{"title":"Updated"}",
+          "edited_by": null,
+          "entry_id": "<draftId>",
+          "id": "<generated id>",
+          "kind": null,
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > content/update: updates an entry 1`] = `
+{
+  "reply": {
+    "ok": {
+      "authorId": null,
+      "createdAt": "<generated time>",
+      "data": {
+        "title": "Updated",
+      },
+      "draftRevisionId": "<generated id>",
+      "id": "<draftId>",
+      "liveRevisionId": null,
+      "locale": "en",
+      "publishedAt": null,
+      "scheduledAt": null,
+      "slug": "draft",
+      "status": "draft",
+      "translationGroup": "<draftId>",
+      "type": "post",
+      "updatedAt": "<generated time>",
+      "version": 2,
+    },
+  },
+  "state": {
+    "_emdash_media_usage_sources": {
+      "added": [
+        {
+          "collection_id": null,
+          "collection_slug": "post",
+          "content_deleted_at": null,
+          "content_id": "<draftId>",
+          "content_scheduled_at": null,
+          "content_slug": "draft",
+          "content_status": "draft",
+          "content_title": "Updated",
+          "created_at": "<generated time>",
+          "current_generation": "<generated id>",
+          "identity_version": null,
+          "indexed_at": "<generated time>",
+          "last_attempted_at": "<generated time>",
+          "last_error_code": null,
+          "locale": "en",
+          "revision_id": "<generated id>",
+          "schema_version": 2,
+          "source_completeness": "complete",
+          "source_fingerprint": "media-usage-projection:v1:sha256:<digest>",
+          "source_key": "content:post:<draftId>:draft_overlay",
+          "source_type": "content",
+          "source_updated_at": "<generated time>",
+          "source_variant": "draft_overlay",
+          "source_version": 2,
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+        },
+      ],
+      "removed": [],
+    },
+    "ec_post": {
+      "added": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": "<generated id>",
+          "id": "<draftId>",
+          "live_revision_id": null,
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "slug": "draft",
+          "status": "draft",
+          "title": "Draft",
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+          "version": 2,
+        },
+      ],
+      "removed": [
+        {
+          "author_id": null,
+          "content": null,
+          "created_at": "<generated time>",
+          "deleted_at": null,
+          "draft_revision_id": null,
+          "id": "<draftId>",
+          "live_revision_id": null,
+          "locale": "en",
+          "primary_byline_id": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "slug": "draft",
+          "status": "draft",
+          "title": "Draft",
+          "translation_group": "<draftId>",
+          "updated_at": "<generated time>",
+          "version": 1,
+        },
+      ],
+    },
+    "revisions": {
+      "added": [
+        {
+          "author_id": null,
+          "collection": "post",
+          "created_at": "<generated time>",
+          "data": "{"title":"Draft"}",
+          "edited_by": null,
+          "entry_id": "<draftId>",
+          "id": "<generated id>",
+          "kind": null,
+        },
+        {
+          "author_id": null,
+          "collection": "post",
+          "created_at": "<generated time>",
+          "data": "{"title":"Updated"}",
+          "edited_by": null,
+          "entry_id": "<draftId>",
+          "id": "<generated id>",
+          "kind": null,
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > cron/cancel: cancels a cron task 1`] = `
+{
+  "reply": {
+    "ok": null,
+  },
+  "state": {
+    "_emdash_cron_tasks": {
+      "added": [],
+      "removed": [
+        {
+          "created_at": "<generated time>",
+          "data": null,
+          "enabled": 1,
+          "id": "<generated id>",
+          "is_oneshot": 0,
+          "last_run_at": null,
+          "locked_at": null,
+          "next_run_at": "<generated time>",
+          "plugin_id": "conformance",
+          "schedule": "0 0 * * *",
+          "status": "idle",
+          "task_name": "nightly",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > cron/list: lists cron tasks 1`] = `
+{
+  "reply": {
+    "ok": [
+      {
+        "lastRunAt": null,
+        "name": "nightly",
+        "nextRunAt": "<generated time>",
+        "schedule": "0 0 * * *",
+      },
+    ],
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > cron/schedule: schedules a cron task 1`] = `
+{
+  "reply": {
+    "ok": null,
+  },
+  "state": {
+    "_emdash_cron_tasks": {
+      "added": [
+        {
+          "created_at": "<generated time>",
+          "data": "{"a":1}",
+          "enabled": 1,
+          "id": "<generated id>",
+          "is_oneshot": 0,
+          "last_run_at": null,
+          "locked_at": null,
+          "next_run_at": "<generated time>",
+          "plugin_id": "conformance",
+          "schedule": "0 * * * *",
+          "status": "idle",
+          "task_name": "hourly",
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > email/send: email refuses an incomplete message 1`] = `
+{
+  "reply": {
+    "error": {
+      "message": "email/send requires message with to, subject, and text; cc must be an array of strings and replyTo a string",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > email/send: sends email 1`] = `
+{
+  "reply": {
+    "ok": null,
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > http/fetch: fetch refuses a host that is not allowed 1`] = `
+{
+  "reply": {
+    "error": {
+      "message": "Plugin "conformance" is not allowed to fetch from host "198.51.100.7". Allowed hosts: 93.184.215.14",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > http/fetch: fetches from an allowed host 1`] = `
+{
+  "reply": {
+    "ok": {
+      "body": {
+        "__emdashBytes": "ZmV0Y2hlZA==",
+      },
+      "finalUrl": "http://93.184.215.14/ok",
+      "headers": [
+        [
+          "content-type",
+          "text/plain",
+        ],
+      ],
+      "redirected": false,
+      "status": 200,
+      "statusText": "",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > kv/compareAndDelete: compare-and-deletes a value 1`] = `
+{
+  "reply": {
+    "ok": {
+      "applied": true,
+    },
+  },
+  "state": {
+    "options": {
+      "added": [],
+      "removed": [
+        {
+          "name": "plugin:conformance:k",
+          "revision": "<kvRev>",
+          "value": "1",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > kv/compareAndSet: compare-and-set reports a stale revision 1`] = `
+{
+  "reply": {
+    "ok": {
+      "applied": false,
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > kv/compareAndSet: compare-and-sets a value 1`] = `
+{
+  "reply": {
+    "ok": {
+      "applied": true,
+      "revision": "<generated>",
+    },
+  },
+  "state": {
+    "options": {
+      "added": [
+        {
+          "name": "plugin:conformance:k",
+          "revision": "<generated>",
+          "value": "2",
+        },
+      ],
+      "removed": [
+        {
+          "name": "plugin:conformance:k",
+          "revision": "<kvRev>",
+          "value": "1",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > kv/delete: deletes a value 1`] = `
+{
+  "reply": {
+    "ok": true,
+  },
+  "state": {
+    "options": {
+      "added": [],
+      "removed": [
+        {
+          "name": "plugin:conformance:k",
+          "revision": "<kvRev>",
+          "value": "1",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > kv/get: reads a key with the settings prefix 1`] = `
+{
+  "reply": {
+    "ok": "v",
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > kv/get: reads a value 1`] = `
+{
+  "reply": {
+    "ok": 1,
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > kv/getVersioned: reads a versioned value 1`] = `
+{
+  "reply": {
+    "ok": {
+      "revision": "<kvRev>",
+      "value": 1,
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > kv/list: lists values by prefix 1`] = `
+{
+  "reply": {
+    "ok": [
+      {
+        "key": "k",
+        "value": 1,
+      },
+    ],
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > kv/set: writes a value 1`] = `
+{
+  "reply": {
+    "ok": null,
+  },
+  "state": {
+    "options": {
+      "added": [
+        {
+          "name": "plugin:conformance:k2",
+          "revision": "<generated>",
+          "value": "{"a":1}",
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > log: log refuses an unknown level 1`] = `
+{
+  "reply": {
+    "error": {
+      "message": "Parameter level must be one of: debug, info, warn, error",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > log: logs a message 1`] = `
+{
+  "reply": {
+    "ok": null,
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > media/delete: deletes media 1`] = `
+{
+  "reply": {
+    "ok": true,
+  },
+  "state": {
+    "media": {
+      "added": [],
+      "removed": [
+        {
+          "alt": null,
+          "author_id": null,
+          "blurhash": null,
+          "caption": null,
+          "content_hash": null,
+          "created_at": "2029-01-01T00:00:00.000Z",
+          "dominant_color": null,
+          "filename": "media-2.jpg",
+          "focal_x": null,
+          "focal_y": null,
+          "folder_id": null,
+          "height": null,
+          "id": "media-2",
+          "mime_type": "image/jpeg",
+          "size": 4,
+          "status": "ready",
+          "storage_key": "<generated>",
+          "width": null,
+        },
+      ],
+    },
+    "media objects": {
+      "added": [],
+      "removed": [
+        {
+          "bytes": [
+            1,
+            2,
+            3,
+            4,
+          ],
+          "contentType": "image/jpeg",
+          "key": "media-2.jpg",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > media/get: reads media 1`] = `
+{
+  "reply": {
+    "ok": {
+      "alt": null,
+      "blurhash": null,
+      "caption": null,
+      "createdAt": "2029-01-01T00:00:00.000Z",
+      "dominantColor": null,
+      "filename": "media-1.jpg",
+      "focalX": null,
+      "focalY": null,
+      "folderId": null,
+      "height": null,
+      "id": "media-1",
+      "mimeType": "image/jpeg",
+      "size": 4,
+      "status": "ready",
+      "url": "/_emdash/api/media/asset/media-1/media-1.jpg",
+      "width": null,
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > media/list: lists media 1`] = `
+{
+  "reply": {
+    "ok": {
+      "hasMore": false,
+      "items": [
+        {
+          "alt": null,
+          "blurhash": null,
+          "caption": null,
+          "createdAt": "2029-01-01T00:00:00.000Z",
+          "dominantColor": null,
+          "filename": "media-2.jpg",
+          "focalX": null,
+          "focalY": null,
+          "folderId": null,
+          "height": null,
+          "id": "media-2",
+          "mimeType": "image/jpeg",
+          "size": 4,
+          "status": "ready",
+          "url": "/_emdash/api/media/asset/media-2/media-2.jpg",
+          "width": null,
+        },
+        {
+          "alt": null,
+          "blurhash": null,
+          "caption": null,
+          "createdAt": "2029-01-01T00:00:00.000Z",
+          "dominantColor": null,
+          "filename": "media-1.jpg",
+          "focalX": null,
+          "focalY": null,
+          "folderId": null,
+          "height": null,
+          "id": "media-1",
+          "mimeType": "image/jpeg",
+          "size": 4,
+          "status": "ready",
+          "url": "/_emdash/api/media/asset/media-1/media-1.jpg",
+          "width": null,
+        },
+      ],
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > media/readBytes: readBytes refuses a file over the limit 1`] = `
+{
+  "reply": {
+    "error": {
+      "message": "Media exceeds the requested 2-byte limit",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > media/readBytes: reads media bytes 1`] = `
+{
+  "reply": {
+    "ok": {
+      "bytes": "AQIDBA==",
+      "encoding": "base64",
+      "filename": "media-1.jpg",
+      "mimeType": "image/jpeg",
+      "size": 4,
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > media/updateMetadata: updates media metadata 1`] = `
+{
+  "reply": {
+    "ok": {
+      "alt": "A photo",
+      "blurhash": null,
+      "caption": null,
+      "createdAt": "2029-01-01T00:00:00.000Z",
+      "dominantColor": null,
+      "filename": "media-1.jpg",
+      "focalX": null,
+      "focalY": null,
+      "folderId": null,
+      "height": null,
+      "id": "media-1",
+      "mimeType": "image/jpeg",
+      "size": 4,
+      "status": "ready",
+      "url": "/_emdash/api/media/asset/media-1/media-1.jpg",
+      "width": null,
+    },
+  },
+  "state": {
+    "media": {
+      "added": [
+        {
+          "alt": "A photo",
+          "author_id": null,
+          "blurhash": null,
+          "caption": null,
+          "content_hash": null,
+          "created_at": "2029-01-01T00:00:00.000Z",
+          "dominant_color": null,
+          "filename": "media-1.jpg",
+          "focal_x": null,
+          "focal_y": null,
+          "folder_id": null,
+          "height": null,
+          "id": "media-1",
+          "mime_type": "image/jpeg",
+          "size": 4,
+          "status": "ready",
+          "storage_key": "<generated>",
+          "width": null,
+        },
+      ],
+      "removed": [
+        {
+          "alt": null,
+          "author_id": null,
+          "blurhash": null,
+          "caption": null,
+          "content_hash": null,
+          "created_at": "2029-01-01T00:00:00.000Z",
+          "dominant_color": null,
+          "filename": "media-1.jpg",
+          "focal_x": null,
+          "focal_y": null,
+          "folder_id": null,
+          "height": null,
+          "id": "media-1",
+          "mime_type": "image/jpeg",
+          "size": 4,
+          "status": "ready",
+          "storage_key": "<generated>",
+          "width": null,
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > media/upload: uploads media 1`] = `
+{
+  "reply": {
+    "ok": {
+      "mediaId": "<generated id>",
+      "storageKey": "<generated>",
+      "url": "/_emdash/api/media/file/<generated id>.png",
+    },
+  },
+  "state": {
+    "media": {
+      "added": [
+        {
+          "alt": null,
+          "author_id": null,
+          "blurhash": null,
+          "caption": null,
+          "content_hash": null,
+          "created_at": "<generated time>",
+          "dominant_color": null,
+          "filename": "a.png",
+          "focal_x": null,
+          "focal_y": null,
+          "folder_id": null,
+          "height": null,
+          "id": "<generated id>",
+          "mime_type": "image/png",
+          "size": 2,
+          "status": "ready",
+          "storage_key": "<generated>",
+          "width": null,
+        },
+      ],
+      "removed": [],
+    },
+    "media objects": {
+      "added": [
+        {
+          "bytes": [
+            9,
+            8,
+          ],
+          "contentType": "image/png",
+          "key": "<generated id>.png",
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > redirect/create: creates a redirect 1`] = `
+{
+  "reply": {
+    "ok": {
+      "ok": true,
+      "value": {
+        "_rev": "<generated>",
+        "redirect": {
+          "auto": false,
+          "createdAt": "<generated time>",
+          "destination": "/b",
+          "enabled": true,
+          "groupName": null,
+          "hits": 0,
+          "id": "<generated id>",
+          "isPattern": false,
+          "lastHitAt": null,
+          "source": "/a",
+          "type": 301,
+          "updatedAt": "<generated time>",
+        },
+      },
+    },
+  },
+  "state": {
+    "_emdash_redirect_artifacts": {
+      "added": [
+        {
+          "digest": "<digest>",
+          "kind": "exact",
+          "payload": "[["<generated id>","/a","/b",301],["<redirectId>","/old","/new",301]]",
+        },
+      ],
+      "removed": [
+        {
+          "digest": "<digest>",
+          "kind": "exact",
+          "payload": "[["<redirectId>","/old","/new",301]]",
+        },
+      ],
+    },
+    "_emdash_redirect_generation_artifacts": {
+      "added": [
+        {
+          "digest": "<digest>",
+          "generation": "<digest>",
+          "position": 0,
+        },
+      ],
+      "removed": [
+        {
+          "digest": "<digest>",
+          "generation": "<digest>",
+          "position": 0,
+        },
+      ],
+    },
+    "_emdash_redirect_state": {
+      "added": [
+        {
+          "generation": "<digest>",
+          "generation_revision": 2,
+          "id": 1,
+          "repair_expires_at": 0,
+          "revision": "<generated>",
+        },
+      ],
+      "removed": [
+        {
+          "generation": "<digest>",
+          "generation_revision": 1,
+          "id": 1,
+          "repair_expires_at": 0,
+          "revision": "<generated>",
+        },
+      ],
+    },
+    "_emdash_redirect_write_lock": {
+      "added": [
+        {
+          "expires_at": 0,
+          "generation": 2,
+          "id": 1,
+          "token": "",
+        },
+      ],
+      "removed": [
+        {
+          "expires_at": 0,
+          "generation": 1,
+          "id": 1,
+          "token": "",
+        },
+      ],
+    },
+    "_emdash_redirects": {
+      "added": [
+        {
+          "auto": 0,
+          "config_revision": "<generated id>",
+          "created_at": "<generated time>",
+          "destination": "/b",
+          "enabled": 1,
+          "group_name": null,
+          "hits": 0,
+          "id": "<generated id>",
+          "is_pattern": 0,
+          "last_hit_at": null,
+          "source": "/a",
+          "source_guard": 1,
+          "type": 301,
+          "updated_at": "<generated time>",
+          "write_generation": 2,
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > redirect/delete: deletes a redirect 1`] = `
+{
+  "reply": {
+    "ok": {
+      "ok": true,
+      "value": true,
+    },
+  },
+  "state": {
+    "_emdash_redirect_artifacts": {
+      "added": [],
+      "removed": [
+        {
+          "digest": "<digest>",
+          "kind": "exact",
+          "payload": "[["<redirectId>","/old","/new",301]]",
+        },
+      ],
+    },
+    "_emdash_redirect_generation_artifacts": {
+      "added": [],
+      "removed": [
+        {
+          "digest": "<digest>",
+          "generation": "<digest>",
+          "position": 0,
+        },
+      ],
+    },
+    "_emdash_redirect_state": {
+      "added": [
+        {
+          "generation": "<digest>",
+          "generation_revision": 2,
+          "id": 1,
+          "repair_expires_at": 0,
+          "revision": "<generated>",
+        },
+      ],
+      "removed": [
+        {
+          "generation": "<digest>",
+          "generation_revision": 1,
+          "id": 1,
+          "repair_expires_at": 0,
+          "revision": "<generated>",
+        },
+      ],
+    },
+    "_emdash_redirect_write_lock": {
+      "added": [
+        {
+          "expires_at": 0,
+          "generation": 2,
+          "id": 1,
+          "token": "",
+        },
+      ],
+      "removed": [
+        {
+          "expires_at": 0,
+          "generation": 1,
+          "id": 1,
+          "token": "",
+        },
+      ],
+    },
+    "_emdash_redirects": {
+      "added": [],
+      "removed": [
+        {
+          "auto": 0,
+          "config_revision": "<generated id>",
+          "created_at": "<generated time>",
+          "destination": "/new",
+          "enabled": 1,
+          "group_name": null,
+          "hits": 0,
+          "id": "<redirectId>",
+          "is_pattern": 0,
+          "last_hit_at": null,
+          "source": "/old",
+          "source_guard": 1,
+          "type": 301,
+          "updated_at": "<generated time>",
+          "write_generation": 1,
+        },
+      ],
+    },
+    "options": {
+      "added": [
+        {
+          "name": "_redirect_loop_ids",
+          "revision": "<generated>",
+          "value": "[]",
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > redirect/get: reads a redirect 1`] = `
+{
+  "reply": {
+    "ok": {
+      "ok": true,
+      "value": {
+        "_rev": "<redirectRev>",
+        "redirect": {
+          "auto": false,
+          "createdAt": "<generated time>",
+          "destination": "/new",
+          "enabled": true,
+          "groupName": null,
+          "hits": 0,
+          "id": "<redirectId>",
+          "isPattern": false,
+          "lastHitAt": null,
+          "source": "/old",
+          "type": 301,
+          "updatedAt": "<generated time>",
+        },
+      },
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > redirect/list: lists redirects 1`] = `
+{
+  "reply": {
+    "ok": {
+      "ok": true,
+      "value": {
+        "hasMore": false,
+        "items": [
+          {
+            "auto": false,
+            "createdAt": "<generated time>",
+            "destination": "/new",
+            "enabled": true,
+            "groupName": null,
+            "hits": 0,
+            "id": "<redirectId>",
+            "isPattern": false,
+            "lastHitAt": null,
+            "source": "/old",
+            "type": 301,
+            "updatedAt": "<generated time>",
+          },
+        ],
+      },
+    },
+  },
+  "state": {
+    "options": {
+      "added": [
+        {
+          "name": "_redirect_loop_ids",
+          "revision": "<generated>",
+          "value": "[]",
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > redirect/update: updates a redirect 1`] = `
+{
+  "reply": {
+    "ok": {
+      "ok": true,
+      "value": {
+        "_rev": "<generated>",
+        "redirect": {
+          "auto": false,
+          "createdAt": "<generated time>",
+          "destination": "/c",
+          "enabled": true,
+          "groupName": null,
+          "hits": 0,
+          "id": "<redirectId>",
+          "isPattern": false,
+          "lastHitAt": null,
+          "source": "/old",
+          "type": 301,
+          "updatedAt": "<generated time>",
+        },
+      },
+    },
+  },
+  "state": {
+    "_emdash_redirect_artifacts": {
+      "added": [
+        {
+          "digest": "<digest>",
+          "kind": "exact",
+          "payload": "[["<redirectId>","/old","/c",301]]",
+        },
+      ],
+      "removed": [
+        {
+          "digest": "<digest>",
+          "kind": "exact",
+          "payload": "[["<redirectId>","/old","/new",301]]",
+        },
+      ],
+    },
+    "_emdash_redirect_generation_artifacts": {
+      "added": [
+        {
+          "digest": "<digest>",
+          "generation": "<digest>",
+          "position": 0,
+        },
+      ],
+      "removed": [
+        {
+          "digest": "<digest>",
+          "generation": "<digest>",
+          "position": 0,
+        },
+      ],
+    },
+    "_emdash_redirect_state": {
+      "added": [
+        {
+          "generation": "<digest>",
+          "generation_revision": 2,
+          "id": 1,
+          "repair_expires_at": 0,
+          "revision": "<generated>",
+        },
+      ],
+      "removed": [
+        {
+          "generation": "<digest>",
+          "generation_revision": 1,
+          "id": 1,
+          "repair_expires_at": 0,
+          "revision": "<generated>",
+        },
+      ],
+    },
+    "_emdash_redirect_write_lock": {
+      "added": [
+        {
+          "expires_at": 0,
+          "generation": 2,
+          "id": 1,
+          "token": "",
+        },
+      ],
+      "removed": [
+        {
+          "expires_at": 0,
+          "generation": 1,
+          "id": 1,
+          "token": "",
+        },
+      ],
+    },
+    "_emdash_redirects": {
+      "added": [
+        {
+          "auto": 0,
+          "config_revision": "<generated id>",
+          "created_at": "<generated time>",
+          "destination": "/c",
+          "enabled": 1,
+          "group_name": null,
+          "hits": 0,
+          "id": "<redirectId>",
+          "is_pattern": 0,
+          "last_hit_at": null,
+          "source": "/old",
+          "source_guard": 1,
+          "type": 301,
+          "updated_at": "<generated time>",
+          "write_generation": 2,
+        },
+      ],
+      "removed": [
+        {
+          "auto": 0,
+          "config_revision": "<generated id>",
+          "created_at": "<generated time>",
+          "destination": "/new",
+          "enabled": 1,
+          "group_name": null,
+          "hits": 0,
+          "id": "<redirectId>",
+          "is_pattern": 0,
+          "last_hit_at": null,
+          "source": "/old",
+          "source_guard": 1,
+          "type": 301,
+          "updated_at": "<generated time>",
+          "write_generation": 1,
+        },
+      ],
+    },
+    "options": {
+      "added": [
+        {
+          "name": "_redirect_loop_ids",
+          "revision": "<generated>",
+          "value": "[]",
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > schema/getCollection: reads a collection 1`] = `
+{
+  "reply": {
+    "ok": {
+      "dateField": null,
+      "description": null,
+      "fields": [
+        {
+          "indexed": false,
+          "label": "Title",
+          "required": false,
+          "searchable": false,
+          "slug": "title",
+          "sortOrder": 0,
+          "translatable": true,
+          "type": "string",
+          "unique": false,
+        },
+        {
+          "indexed": false,
+          "label": "Content",
+          "required": false,
+          "searchable": false,
+          "slug": "content",
+          "sortOrder": 1,
+          "translatable": true,
+          "type": "portableText",
+          "unique": false,
+        },
+      ],
+      "hasSeo": false,
+      "hidden": false,
+      "label": "Posts",
+      "labelSingular": "Post",
+      "routable": true,
+      "slug": "post",
+      "supports": [
+        "drafts",
+        "revisions",
+      ],
+      "titleField": null,
+      "urlPattern": null,
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > schema/listCollections: lists collections 1`] = `
+{
+  "reply": {
+    "ok": [
+      {
+        "dateField": null,
+        "description": null,
+        "fields": [
+          {
+            "indexed": false,
+            "label": "Title",
+            "required": false,
+            "searchable": false,
+            "slug": "title",
+            "sortOrder": 0,
+            "translatable": true,
+            "type": "string",
+            "unique": false,
+          },
+          {
+            "indexed": false,
+            "label": "Content",
+            "required": false,
+            "searchable": false,
+            "slug": "content",
+            "sortOrder": 1,
+            "translatable": true,
+            "type": "portableText",
+            "unique": false,
+          },
+        ],
+        "hasSeo": false,
+        "hidden": false,
+        "label": "Pages",
+        "labelSingular": "Page",
+        "routable": true,
+        "slug": "page",
+        "supports": [
+          "drafts",
+          "revisions",
+        ],
+        "titleField": null,
+        "urlPattern": null,
+      },
+      {
+        "dateField": null,
+        "description": null,
+        "fields": [
+          {
+            "indexed": false,
+            "label": "Title",
+            "required": false,
+            "searchable": false,
+            "slug": "title",
+            "sortOrder": 0,
+            "translatable": true,
+            "type": "string",
+            "unique": false,
+          },
+          {
+            "indexed": false,
+            "label": "Content",
+            "required": false,
+            "searchable": false,
+            "slug": "content",
+            "sortOrder": 1,
+            "translatable": true,
+            "type": "portableText",
+            "unique": false,
+          },
+        ],
+        "hasSeo": false,
+        "hidden": false,
+        "label": "Posts",
+        "labelSingular": "Post",
+        "routable": true,
+        "slug": "post",
+        "supports": [
+          "drafts",
+          "revisions",
+        ],
+        "titleField": null,
+        "urlPattern": null,
+      },
+    ],
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > settings/compareAndDelete: compare-and-deletes a setting 1`] = `
+{
+  "reply": {
+    "ok": {
+      "applied": true,
+    },
+  },
+  "state": {
+    "options": {
+      "added": [],
+      "removed": [
+        {
+          "name": "plugin:conformance:settings:s",
+          "revision": "<settingsRev>",
+          "value": ""v"",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > settings/compareAndSet: compare-and-sets a setting 1`] = `
+{
+  "reply": {
+    "ok": {
+      "applied": true,
+      "revision": "<generated>",
+    },
+  },
+  "state": {
+    "options": {
+      "added": [
+        {
+          "name": "plugin:conformance:settings:s",
+          "revision": "<generated>",
+          "value": ""w"",
+        },
+      ],
+      "removed": [
+        {
+          "name": "plugin:conformance:settings:s",
+          "revision": "<settingsRev>",
+          "value": ""v"",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > settings/delete: deletes a setting 1`] = `
+{
+  "reply": {
+    "ok": true,
+  },
+  "state": {
+    "options": {
+      "added": [],
+      "removed": [
+        {
+          "name": "plugin:conformance:settings:s",
+          "revision": "<settingsRev>",
+          "value": ""v"",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > settings/get: reads a setting 1`] = `
+{
+  "reply": {
+    "ok": "v",
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > settings/getVersioned: reads a versioned setting 1`] = `
+{
+  "reply": {
+    "ok": {
+      "revision": "<settingsRev>",
+      "value": "v",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > settings/list: lists settings 1`] = `
+{
+  "reply": {
+    "ok": [
+      {
+        "key": "s",
+        "value": "v",
+      },
+    ],
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > settings/set: writes a setting 1`] = `
+{
+  "reply": {
+    "ok": null,
+  },
+  "state": {
+    "options": {
+      "added": [
+        {
+          "name": "plugin:conformance:settings:s2",
+          "revision": "<generated>",
+          "value": ""v"",
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > storage/compareAndDelete: compare-and-deletes a document 1`] = `
+{
+  "reply": {
+    "ok": {
+      "applied": true,
+    },
+  },
+  "state": {
+    "_plugin_storage": {
+      "added": [],
+      "removed": [
+        {
+          "collection": "items",
+          "created_at": "<generated time>",
+          "data": "{"n":1}",
+          "id": "a",
+          "plugin_id": "conformance",
+          "revision": "<storageRev>",
+          "updated_at": "<generated time>",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > storage/compareAndSet: compare-and-sets a document 1`] = `
+{
+  "reply": {
+    "ok": {
+      "applied": true,
+      "revision": "<generated>",
+    },
+  },
+  "state": {
+    "_plugin_storage": {
+      "added": [
+        {
+          "collection": "items",
+          "created_at": "<generated time>",
+          "data": "{"n":2}",
+          "id": "a",
+          "plugin_id": "conformance",
+          "revision": "<generated>",
+          "updated_at": "<generated time>",
+        },
+      ],
+      "removed": [
+        {
+          "collection": "items",
+          "created_at": "<generated time>",
+          "data": "{"n":1}",
+          "id": "a",
+          "plugin_id": "conformance",
+          "revision": "<storageRev>",
+          "updated_at": "<generated time>",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > storage/count: counts documents 1`] = `
+{
+  "reply": {
+    "ok": 2,
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > storage/delete: deletes a document 1`] = `
+{
+  "reply": {
+    "ok": true,
+  },
+  "state": {
+    "_plugin_storage": {
+      "added": [],
+      "removed": [
+        {
+          "collection": "items",
+          "created_at": "<generated time>",
+          "data": "{"n":1}",
+          "id": "a",
+          "plugin_id": "conformance",
+          "revision": "<storageRev>",
+          "updated_at": "<generated time>",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > storage/deleteMany: deletes several documents 1`] = `
+{
+  "reply": {
+    "ok": 2,
+  },
+  "state": {
+    "_plugin_storage": {
+      "added": [],
+      "removed": [
+        {
+          "collection": "items",
+          "created_at": "<generated time>",
+          "data": "{"n":1}",
+          "id": "a",
+          "plugin_id": "conformance",
+          "revision": "<storageRev>",
+          "updated_at": "<generated time>",
+        },
+        {
+          "collection": "items",
+          "created_at": "<generated time>",
+          "data": "{"n":2}",
+          "id": "b",
+          "plugin_id": "conformance",
+          "revision": "<generated>",
+          "updated_at": "<generated time>",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > storage/get: reads a document 1`] = `
+{
+  "reply": {
+    "ok": {
+      "n": 1,
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > storage/get: storage refuses an undeclared collection 1`] = `
+{
+  "reply": {
+    "error": {
+      "message": "Storage collection not declared: other",
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > storage/getMany: reads several documents 1`] = `
+{
+  "reply": {
+    "ok": [
+      [
+        "a",
+        {
+          "n": 1,
+        },
+      ],
+      [
+        "b",
+        {
+          "n": 2,
+        },
+      ],
+    ],
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > storage/getVersioned: reads a versioned document 1`] = `
+{
+  "reply": {
+    "ok": {
+      "revision": "<storageRev>",
+      "value": {
+        "n": 1,
+      },
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > storage/put: writes a document 1`] = `
+{
+  "reply": {
+    "ok": null,
+  },
+  "state": {
+    "_plugin_storage": {
+      "added": [
+        {
+          "collection": "items",
+          "created_at": "<generated time>",
+          "data": "{"n":9}",
+          "id": "c",
+          "plugin_id": "conformance",
+          "revision": "<generated>",
+          "updated_at": "<generated time>",
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > storage/putMany: writes several documents 1`] = `
+{
+  "reply": {
+    "ok": null,
+  },
+  "state": {
+    "_plugin_storage": {
+      "added": [
+        {
+          "collection": "items",
+          "created_at": "<generated time>",
+          "data": "{"n":4}",
+          "id": "d",
+          "plugin_id": "conformance",
+          "revision": "<generated>",
+          "updated_at": "<generated time>",
+        },
+        {
+          "collection": "items",
+          "created_at": "<generated time>",
+          "data": "{"n":5}",
+          "id": "e",
+          "plugin_id": "conformance",
+          "revision": "<generated>",
+          "updated_at": "<generated time>",
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > storage/query: queries documents 1`] = `
+{
+  "reply": {
+    "ok": {
+      "cursor": {
+        "decoded": {
+          "id": "a",
+          "orderValue": "<generated time>",
+        },
+      },
+      "hasMore": true,
+      "items": [
+        {
+          "data": {
+            "n": 1,
+          },
+          "id": "a",
+        },
+      ],
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > storage/updateIf: updates a document conditionally 1`] = `
+{
+  "reply": {
+    "ok": {
+      "applied": true,
+      "data": {
+        "n": 3,
+      },
+    },
+  },
+  "state": {
+    "_plugin_storage": {
+      "added": [
+        {
+          "collection": "items",
+          "created_at": "<generated time>",
+          "data": "{"n":3}",
+          "id": "a",
+          "plugin_id": "conformance",
+          "revision": "<generated>",
+          "updated_at": "<generated time>",
+        },
+      ],
+      "removed": [
+        {
+          "collection": "items",
+          "created_at": "<generated time>",
+          "data": "{"n":1}",
+          "id": "a",
+          "plugin_id": "conformance",
+          "revision": "<storageRev>",
+          "updated_at": "<generated time>",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > taxonomy/addEntryTerms: adds terms to an entry 1`] = `
+{
+  "reply": {
+    "ok": [
+      {
+        "data": null,
+        "id": "<termId>",
+        "label": "News",
+        "locale": "en",
+        "parentId": null,
+        "slug": "news",
+        "taxonomy": "category",
+        "translationGroup": "<termId>",
+      },
+    ],
+  },
+  "state": {
+    "content_taxonomies": {
+      "added": [
+        {
+          "collection": "post",
+          "created_at": null,
+          "deleted_at": null,
+          "entry_id": "<draftId>",
+          "locale": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "status": null,
+          "taxonomy_id": "<termId>",
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > taxonomy/createTerm: creates a term 1`] = `
+{
+  "reply": {
+    "ok": {
+      "data": null,
+      "id": "<generated id>",
+      "label": "Sport",
+      "locale": "en",
+      "parentId": null,
+      "slug": "sport",
+      "taxonomy": "category",
+      "translationGroup": "<generated id>",
+    },
+  },
+  "state": {
+    "taxonomies": {
+      "added": [
+        {
+          "data": null,
+          "id": "<generated id>",
+          "label": "Sport",
+          "locale": "en",
+          "name": "category",
+          "parent_id": null,
+          "slug": "sport",
+          "sort_order": 1,
+          "translation_group": "<generated id>",
+        },
+      ],
+      "removed": [],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > taxonomy/entryTerms: lists an entry's terms 1`] = `
+{
+  "reply": {
+    "ok": [
+      {
+        "data": null,
+        "id": "<termId>",
+        "label": "News",
+        "locale": "en",
+        "parentId": null,
+        "slug": "news",
+        "taxonomy": "category",
+        "translationGroup": "<termId>",
+      },
+    ],
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > taxonomy/entryTerms: lists an entry's terms in one taxonomy 1`] = `
+{
+  "reply": {
+    "ok": [],
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > taxonomy/list: lists taxonomies 1`] = `
+{
+  "reply": {
+    "ok": [
+      {
+        "collections": [
+          "post",
+        ],
+        "hierarchical": true,
+        "label": "Categories",
+        "labelSingular": "Category",
+        "locale": "en",
+        "name": "category",
+      },
+      {
+        "collections": [
+          "post",
+        ],
+        "hierarchical": false,
+        "label": "Tags",
+        "labelSingular": "Tag",
+        "locale": "en",
+        "name": "tag",
+      },
+    ],
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > taxonomy/removeEntryTerms: removes terms from an entry 1`] = `
+{
+  "reply": {
+    "ok": [],
+  },
+  "state": {
+    "content_taxonomies": {
+      "added": [],
+      "removed": [
+        {
+          "collection": "post",
+          "created_at": null,
+          "deleted_at": null,
+          "entry_id": "<publishedId>",
+          "locale": null,
+          "published_at": null,
+          "scheduled_at": null,
+          "status": null,
+          "taxonomy_id": "<termId>",
+        },
+      ],
+    },
+  },
+}
+`;
+
+exports[`plugin operation conformance > taxonomy/terms: lists terms 1`] = `
+{
+  "reply": {
+    "ok": [
+      {
+        "data": null,
+        "id": "<termId>",
+        "label": "News",
+        "locale": "en",
+        "parentId": null,
+        "slug": "news",
+        "taxonomy": "category",
+        "translationGroup": "<termId>",
+      },
+    ],
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > taxonomy/terms: lists terms in a locale 1`] = `
+{
+  "reply": {
+    "ok": [],
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > users/get: reads a user 1`] = `
+{
+  "reply": {
+    "ok": {
+      "createdAt": "2029-01-01T00:00:00.000Z",
+      "email": "person@example.com",
+      "id": "user-1",
+      "name": "Person",
+      "role": 50,
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > users/getByEmail: reads a user by email 1`] = `
+{
+  "reply": {
+    "ok": {
+      "createdAt": "2029-01-01T00:00:00.000Z",
+      "email": "person@example.com",
+      "id": "user-1",
+      "name": "Person",
+      "role": 50,
+    },
+  },
+  "state": {},
+}
+`;
+
+exports[`plugin operation conformance > users/list: lists users 1`] = `
+{
+  "reply": {
+    "ok": {
+      "items": [
+        {
+          "createdAt": "2029-01-01T00:00:00.000Z",
+          "email": "person@example.com",
+          "id": "user-1",
+          "name": "Person",
+          "role": 50,
+        },
+      ],
+    },
+  },
+  "state": {},
+}
+`;

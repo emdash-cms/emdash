@@ -133,6 +133,7 @@ import { BubbleMenu } from "@tiptap/react/menus";
 import Suggestion, { exitSuggestion, SuggestionPluginKey } from "@tiptap/suggestion";
 import * as React from "react";
 
+import { apiPath, pathSegments, type ApiPath } from "../api-path.js";
 import type { MediaItem } from "../lib/api";
 import type { Section } from "../lib/api";
 import { fetchMediaItem, uploadMedia } from "../lib/api/media.js";
@@ -1386,6 +1387,11 @@ function PluginBlockModal({
 		setFormValues((prev) => ({ ...prev, [actionId]: value }));
 	};
 
+	const handleFieldChangeMany = (patch: Record<string, unknown>) => {
+		setTouched(true);
+		setFormValues((prev) => ({ ...prev, ...patch }));
+	};
+
 	const isEditing = !!initialValues;
 	const hasFields = block?.fields && block.fields.length > 0;
 
@@ -1416,7 +1422,13 @@ function PluginBlockModal({
 												field={field}
 												pluginId={block.pluginId}
 												value={formValues[field.action_id]}
+												darkValue={
+													field.type === "media_picker" && field.dark_action_id
+														? formValues[field.dark_action_id]
+														: undefined
+												}
 												onChange={handleFieldChange}
+												onChangeMany={handleFieldChangeMany}
 												errorId={errorId}
 											/>
 											{fieldError && (
@@ -1474,13 +1486,18 @@ function BlockKitField({
 	field,
 	pluginId,
 	value,
+	darkValue,
 	onChange,
+	onChangeMany,
 	errorId,
 }: {
 	field: Element;
 	pluginId?: string;
 	value: unknown;
+	/** Value stored under `dark_action_id` for a `media_picker`. */
+	darkValue?: unknown;
 	onChange: (actionId: string, value: unknown) => void;
+	onChangeMany?: (patch: Record<string, unknown>) => void;
 	/** The element describing this field's error, when it has one. */
 	errorId?: string;
 }) {
@@ -1580,6 +1597,9 @@ function BlockKitField({
 					labelSize="sm"
 					value={value}
 					onChange={onChange}
+					darkActionId={field.dark_action_id}
+					darkValue={darkValue}
+					onChangeMany={onChangeMany}
 				/>
 			);
 		}
@@ -1603,7 +1623,7 @@ function stripKeys(items: RepeaterItem[]): Record<string, unknown>[] {
 	return items.map(({ _key, ...rest }) => rest);
 }
 
-function BlockKitRepeater({
+export function BlockKitRepeater({
 	field,
 	pluginId,
 	value,
@@ -1707,6 +1727,10 @@ function BlockKitRepeater({
 		emit(items.map((it) => (it._key === key ? { ...it, [subActionId]: subValue } : it)));
 	};
 
+	const handleItemChangeMany = (key: string, patch: Record<string, unknown>) => {
+		emit(items.map((it) => (it._key === key ? { ...it, ...patch } : it)));
+	};
+
 	const handleDragEnd = (event: DragEndEvent) => {
 		const { active, over } = event;
 		if (!over || active.id === over.id) return;
@@ -1775,6 +1799,7 @@ function BlockKitRepeater({
 									onToggleCollapse={() => toggleExpanded(item._key)}
 									onRemove={canRemove ? () => handleRemove(item._key) : undefined}
 									onChange={(subActionId, v) => handleItemChange(item._key, subActionId, v)}
+									onChangeMany={(patch) => handleItemChangeMany(item._key, patch)}
 								/>
 							))}
 						</div>
@@ -1794,6 +1819,7 @@ function BlockKitRepeaterItem({
 	onToggleCollapse,
 	onRemove,
 	onChange,
+	onChangeMany,
 }: {
 	item: RepeaterItem;
 	index: number;
@@ -1803,6 +1829,7 @@ function BlockKitRepeaterItem({
 	onToggleCollapse: () => void;
 	onRemove?: () => void;
 	onChange: (subActionId: string, value: unknown) => void;
+	onChangeMany: (patch: Record<string, unknown>) => void;
 }) {
 	const { t } = useLingui();
 	const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -1874,7 +1901,13 @@ function BlockKitRepeaterItem({
 							field={sf}
 							pluginId={pluginId}
 							value={item[sf.action_id]}
+							darkValue={
+								sf.type === "media_picker" && sf.dark_action_id
+									? item[sf.dark_action_id]
+									: undefined
+							}
 							onChange={(actionId, v) => onChange(actionId, v)}
+							onChangeMany={onChangeMany}
 						/>
 					))}
 				</div>
@@ -1888,14 +1921,15 @@ const PLUGIN_ID_PATTERN = /^[a-z0-9_-]+$/;
 
 /**
  * URL of a plugin's options route, or null when the plugin ID or route name is
- * not valid or the route would resolve outside that plugin's route namespace.
+ * not valid.
  */
-function pluginOptionsRouteUrl(pluginId: string, route: string): string | null {
+function pluginOptionsRouteUrl(pluginId: string, route: string): ApiPath | null {
 	if (!PLUGIN_ID_PATTERN.test(pluginId) || !routeNameSchema.safeParse(route).success) return null;
-	const prefix = `/_emdash/api/plugins/${encodeURIComponent(pluginId)}/`;
-	const url = new URL(route, new URL(prefix, window.location.origin));
-	if (url.origin !== window.location.origin || !url.pathname.startsWith(prefix)) return null;
-	return url.href;
+	try {
+		return apiPath`/_emdash/api/plugins/${pluginId}/${pathSegments(route)}`;
+	} catch {
+		return null;
+	}
 }
 
 /**
@@ -1929,7 +1963,7 @@ function DynamicSelect({
 		setLoading(true);
 		void (async () => {
 			try {
-				const res = await fetch(url, {
+				const res = await fetch(String(url), {
 					method: "POST",
 					headers: {
 						"Content-Type": "application/json",
@@ -2198,6 +2232,8 @@ export interface PortableTextEditorProps {
 	 * never called, and undo is the room's own, limited to this editor's edits.
 	 */
 	collaboration?: RichTextBinding;
+	/** Offer a dark mode variant slot in the settings of each image */
+	imageDarkVariant?: boolean;
 	/**
 	 * Editorial comments: `onComment` adds a Comment button to the selection
 	 * toolbar and handles the shortcut; `onActivate` fires when the caret lands
@@ -2282,6 +2318,7 @@ export function PortableTextEditor({
 	variant = "boxed",
 	onArrowUpAtStart,
 	collaboration: collaborationProp,
+	imageDarkVariant = false,
 	editorialComments,
 }: PortableTextEditorProps) {
 	const { t } = useLingui();
@@ -2596,7 +2633,7 @@ export function PortableTextEditor({
 		// Add plugin block commands (API labels/descriptions: plain strings, not msg-wrapped).
 		// Plugins can supply a custom `category` (plain string) — falls back to "Embeds".
 		for (const block of pluginBlocks) {
-			cmds.push({
+			const item: SlashCommandItem = {
 				id: `plugin-${block.pluginId}-${block.type}`,
 				title: block.label,
 				description: block.description ?? t(msg`Embed a ${block.label}`),
@@ -2608,7 +2645,22 @@ export function PortableTextEditor({
 					editor.chain().focus().deleteRange(range).run();
 					setPluginBlockModal(block);
 				},
-			});
+			};
+			// Declared empty `fields` leave nothing to fill in; omitted `fields` ask for a URL.
+			if (block.fields?.length === 0) {
+				cmds.push(
+					topLevelInsert(item, (editor, range, position) =>
+						insertTopLevelBlock(
+							editor,
+							editor.schema.nodes.pluginBlock!.create({ blockType: block.type }),
+							range,
+							position,
+						),
+					),
+				);
+			} else {
+				cmds.push(item);
+			}
 		}
 
 		return cmds;
@@ -3118,6 +3170,7 @@ export function PortableTextEditor({
 	onBlockSidebarOpenRef.current = onBlockSidebarOpen;
 	const onBlockSidebarCloseRef = React.useRef(onBlockSidebarClose);
 	onBlockSidebarCloseRef.current = onBlockSidebarClose;
+	const openedBlockSidebarRef = React.useRef(false);
 
 	React.useEffect(() => {
 		if (!editor) return;
@@ -3128,9 +3181,11 @@ export function PortableTextEditor({
 		);
 		for (const storage of storages) {
 			storage.onOpenBlockSidebar = (panel: BlockSidebarPanel) => {
+				openedBlockSidebarRef.current = true;
 				onBlockSidebarOpenRef.current?.(panel);
 			};
 			storage.onCloseBlockSidebar = () => {
+				openedBlockSidebarRef.current = false;
 				onBlockSidebarCloseRef.current?.();
 			};
 		}
@@ -3139,8 +3194,18 @@ export function PortableTextEditor({
 				storage.onOpenBlockSidebar = null;
 				storage.onCloseBlockSidebar = null;
 			}
+			if (openedBlockSidebarRef.current) {
+				openedBlockSidebarRef.current = false;
+				onBlockSidebarCloseRef.current?.();
+			}
 		};
 	}, [editor]);
+
+	React.useEffect(() => {
+		if (!editor) return;
+		const editorStorage = editor.storage as unknown as Record<string, Record<string, unknown>>;
+		if (editorStorage.image) editorStorage.image.offerDarkVariant = imageDarkVariant;
+	}, [editor, imageDarkVariant]);
 
 	// A picker can stay open while an upload lands, so the insert position follows the document.
 	React.useEffect(() => {

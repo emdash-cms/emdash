@@ -8,7 +8,7 @@ import type { APIRoute } from "astro";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, unwrapResult } from "#api/error.js";
-import { handleOrphanedTableList } from "#api/index.js";
+import { handleOrphanedTableList } from "#api/handlers/schema.js";
 
 export const prerender = false;
 

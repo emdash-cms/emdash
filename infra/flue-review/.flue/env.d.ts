@@ -10,9 +10,16 @@ interface ReviewEvalEnv {
 	REVIEW_FOLLOWUP_MAX_LINES?: string;
 	REVIEW_MAX_SUGGESTIONS?: string;
 	REVIEW_AUTO_REREVIEW_LIMIT?: string;
+	REVIEW_SECURITY_MODEL?: string;
+	// Local evaluation only: run the security reviewer alone and return every finding it reports.
+	REVIEW_SECURITY_ONLY?: string;
+	// Local evaluation only: a read token for the tarball and diffs, never used to post.
+	REVIEW_EVAL_GITHUB_TOKEN?: string;
 	AI_GATEWAY_ACCOUNT_ID?: string;
 	AI_GATEWAY_NAME?: string;
 	AI_GATEWAY_TOKEN?: string;
+	CYBER_URL?: string;
+	CYBER_API_KEY?: string;
 }
 declare namespace Cloudflare {
 	interface Env extends ReviewEvalEnv {}

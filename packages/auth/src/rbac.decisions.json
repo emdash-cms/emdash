@@ -1,0 +1,320 @@
+{
+	"content:read": {
+		"hasPermission": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"content:read_drafts": {
+		"hasPermission": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"content:create": {
+		"hasPermission": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"content:edit_own_drafts": {
+		"hasPermission": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"content:edit_own": {
+		"hasPermission": ["AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"content:edit_any": {
+		"hasPermission": ["EDITOR", "ADMIN"],
+		"ownEntry": ["EDITOR", "ADMIN"],
+		"otherEntry": ["EDITOR", "ADMIN"],
+		"unownedEntry": ["EDITOR", "ADMIN"]
+	},
+	"content:delete_own": {
+		"hasPermission": ["AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"content:delete_any": {
+		"hasPermission": ["EDITOR", "ADMIN"],
+		"ownEntry": ["EDITOR", "ADMIN"],
+		"otherEntry": ["EDITOR", "ADMIN"],
+		"unownedEntry": ["EDITOR", "ADMIN"]
+	},
+	"content:delete_permanent": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	},
+	"content:publish_own": {
+		"hasPermission": ["AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"content:publish_any": {
+		"hasPermission": ["EDITOR", "ADMIN"],
+		"ownEntry": ["EDITOR", "ADMIN"],
+		"otherEntry": ["EDITOR", "ADMIN"],
+		"unownedEntry": ["EDITOR", "ADMIN"]
+	},
+	"media:read": {
+		"hasPermission": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"media:upload": {
+		"hasPermission": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"media:edit_own": {
+		"hasPermission": ["AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"media:edit_any": {
+		"hasPermission": ["EDITOR", "ADMIN"],
+		"ownEntry": ["EDITOR", "ADMIN"],
+		"otherEntry": ["EDITOR", "ADMIN"],
+		"unownedEntry": ["EDITOR", "ADMIN"]
+	},
+	"media:delete_own": {
+		"hasPermission": ["AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"media:delete_any": {
+		"hasPermission": ["EDITOR", "ADMIN"],
+		"ownEntry": ["EDITOR", "ADMIN"],
+		"otherEntry": ["EDITOR", "ADMIN"],
+		"unownedEntry": ["EDITOR", "ADMIN"]
+	},
+	"taxonomies:read": {
+		"hasPermission": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"taxonomies:manage": {
+		"hasPermission": ["EDITOR", "ADMIN"],
+		"ownEntry": ["EDITOR", "ADMIN"],
+		"otherEntry": ["EDITOR", "ADMIN"],
+		"unownedEntry": ["EDITOR", "ADMIN"]
+	},
+	"comments:read": {
+		"hasPermission": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"comments:moderate": {
+		"hasPermission": ["EDITOR", "ADMIN"],
+		"ownEntry": ["EDITOR", "ADMIN"],
+		"otherEntry": ["EDITOR", "ADMIN"],
+		"unownedEntry": ["EDITOR", "ADMIN"]
+	},
+	"comments:delete": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	},
+	"comments:settings": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	},
+	"editorial:comment": {
+		"hasPermission": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"editorial:manage": {
+		"hasPermission": ["EDITOR", "ADMIN"],
+		"ownEntry": ["EDITOR", "ADMIN"],
+		"otherEntry": ["EDITOR", "ADMIN"],
+		"unownedEntry": ["EDITOR", "ADMIN"]
+	},
+	"menus:read": {
+		"hasPermission": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"menus:manage": {
+		"hasPermission": ["EDITOR", "ADMIN"],
+		"ownEntry": ["EDITOR", "ADMIN"],
+		"otherEntry": ["EDITOR", "ADMIN"],
+		"unownedEntry": ["EDITOR", "ADMIN"]
+	},
+	"bylines:read": {
+		"hasPermission": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"bylines:manage": {
+		"hasPermission": ["EDITOR", "ADMIN"],
+		"ownEntry": ["EDITOR", "ADMIN"],
+		"otherEntry": ["EDITOR", "ADMIN"],
+		"unownedEntry": ["EDITOR", "ADMIN"]
+	},
+	"widgets:read": {
+		"hasPermission": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"widgets:manage": {
+		"hasPermission": ["EDITOR", "ADMIN"],
+		"ownEntry": ["EDITOR", "ADMIN"],
+		"otherEntry": ["EDITOR", "ADMIN"],
+		"unownedEntry": ["EDITOR", "ADMIN"]
+	},
+	"sections:read": {
+		"hasPermission": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"sections:manage": {
+		"hasPermission": ["EDITOR", "ADMIN"],
+		"ownEntry": ["EDITOR", "ADMIN"],
+		"otherEntry": ["EDITOR", "ADMIN"],
+		"unownedEntry": ["EDITOR", "ADMIN"]
+	},
+	"redirects:read": {
+		"hasPermission": ["EDITOR", "ADMIN"],
+		"ownEntry": ["EDITOR", "ADMIN"],
+		"otherEntry": ["EDITOR", "ADMIN"],
+		"unownedEntry": ["EDITOR", "ADMIN"]
+	},
+	"redirects:manage": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	},
+	"users:read": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	},
+	"users:invite": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	},
+	"users:manage": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	},
+	"settings:read": {
+		"hasPermission": ["EDITOR", "ADMIN"],
+		"ownEntry": ["EDITOR", "ADMIN"],
+		"otherEntry": ["EDITOR", "ADMIN"],
+		"unownedEntry": ["EDITOR", "ADMIN"]
+	},
+	"settings:manage": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	},
+	"schema:read": {
+		"hasPermission": ["EDITOR", "ADMIN"],
+		"ownEntry": ["EDITOR", "ADMIN"],
+		"otherEntry": ["EDITOR", "ADMIN"],
+		"unownedEntry": ["EDITOR", "ADMIN"]
+	},
+	"schema:manage": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	},
+	"plugins:read": {
+		"hasPermission": ["EDITOR", "ADMIN"],
+		"ownEntry": ["EDITOR", "ADMIN"],
+		"otherEntry": ["EDITOR", "ADMIN"],
+		"unownedEntry": ["EDITOR", "ADMIN"]
+	},
+	"plugins:manage": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	},
+	"import:execute": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	},
+	"backups:manage": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	},
+	"transfer:export": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	},
+	"transfer:import": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	},
+	"updates:read": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	},
+	"search:read": {
+		"hasPermission": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"search:manage": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	},
+	"auth:manage_own_credentials": {
+		"hasPermission": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"ownEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"otherEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"],
+		"unownedEntry": ["SUBSCRIBER", "CONTRIBUTOR", "AUTHOR", "EDITOR", "ADMIN"]
+	},
+	"auth:manage_connections": {
+		"hasPermission": ["ADMIN"],
+		"ownEntry": ["ADMIN"],
+		"otherEntry": ["ADMIN"],
+		"unownedEntry": ["ADMIN"]
+	}
+}

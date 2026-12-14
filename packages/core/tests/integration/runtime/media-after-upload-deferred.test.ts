@@ -143,12 +143,16 @@ describe("runtime defers media:afterUpload hooks through after()", () => {
 	});
 
 	it("schedules the media:afterUpload hook via after() on handleMediaCreate", async () => {
-		const result = await runtime.handleMediaCreate({
-			filename: "created.png",
-			mimeType: "image/png",
-			size: 4,
-			storageKey: "created-key",
-		});
+		const actor = { id: "creator", role: 30, source: "mcp" as const };
+		const result = await runtime.handleMediaCreate(
+			{
+				filename: "created.png",
+				mimeType: "image/png",
+				size: 4,
+				storageKey: "created-key",
+			},
+			actor,
+		);
 		expect(result.success).toBe(true);
 
 		// If the dispatch were fire-and-forget, the handler would have run by
@@ -160,6 +164,7 @@ describe("runtime defers media:afterUpload hooks through after()", () => {
 		// ...and running what was handed to after() (as waitUntil would) fires it.
 		await flushDeferred();
 		expect(afterUploadHandler).toHaveBeenCalledTimes(1);
+		expect(afterUploadHandler.mock.calls[0]?.[0]?.actor).toEqual(actor);
 	});
 
 	it("schedules media:afterUpload with the replaced item's metadata through after()", async () => {
@@ -170,12 +175,18 @@ describe("runtime defers media:afterUpload hooks through after()", () => {
 			storageKey: "replaced-key",
 		});
 
-		const result = await runtime.handleMediaReplaceMetadata(original.id, original.storageKey, {
-			size: 8,
-			width: 2,
-			height: 1,
-			contentHash: "replacement-hash",
-		});
+		const actor = { id: "editor", role: 40, source: "api" as const };
+		const result = await runtime.handleMediaReplaceMetadata(
+			original.id,
+			original.storageKey,
+			{
+				size: 8,
+				width: 2,
+				height: 1,
+				contentHash: "replacement-hash",
+			},
+			actor,
+		);
 		expect(result.success).toBe(true);
 
 		await drainMicrotasks();
@@ -184,6 +195,7 @@ describe("runtime defers media:afterUpload hooks through after()", () => {
 
 		await flushDeferred();
 		expect(afterUploadHandler).toHaveBeenCalledTimes(1);
+		expect(afterUploadHandler.mock.calls[0][0].actor).toEqual(actor);
 		expect(afterUploadHandler.mock.calls[0][0].media).toEqual({
 			id: original.id,
 			filename: original.filename,
@@ -238,7 +250,8 @@ describe("runtime defers media:afterUpload hooks through after()", () => {
 		deferred.length = 0;
 		afterUploadHandler.mockClear();
 
-		const result = await runtime.handleMediaRegisterUpload({ storageKey });
+		const actor = { id: "uploader", role: 40, source: "api" as const };
+		const result = await runtime.handleMediaRegisterUpload({ storageKey }, actor);
 		expect(result.success).toBe(true);
 
 		await drainMicrotasks();
@@ -247,5 +260,6 @@ describe("runtime defers media:afterUpload hooks through after()", () => {
 
 		await flushDeferred();
 		expect(afterUploadHandler).toHaveBeenCalledTimes(1);
+		expect(afterUploadHandler.mock.calls[0]?.[0]?.actor).toEqual(actor);
 	});
 });

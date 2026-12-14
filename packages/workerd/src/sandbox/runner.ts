@@ -48,6 +48,7 @@ import {
 	getSandboxRouteErrorEnvelope,
 	SandboxUnavailableError,
 } from "emdash";
+import { apiPath, pathSegments } from "emdash/internal/api-path";
 
 import { createBackingServiceHandler } from "./backing-service.js";
 import type { BackingServiceHandler } from "./backing-service.js";
@@ -1371,7 +1372,7 @@ class WorkerdSandboxedPlugin implements SandboxedPluginInstance {
 		await this.ensureReady();
 		return this.withWallTimeLimit(`hook:${hookName}`, async (invocationId) => {
 			const res = await fetch(
-				`http://127.0.0.1:${this.runner.getPluginPort(this.id)}/hook/${hookName}`,
+				String(apiPath`http://127.0.0.1:${this.runner.getPluginPort(this.id)}/hook/${hookName}`),
 				{
 					method: "POST",
 					headers: {
@@ -1412,7 +1413,9 @@ class WorkerdSandboxedPlugin implements SandboxedPluginInstance {
 			`route:${routeName}`,
 			async (invocationId) => {
 				const res = await fetch(
-					`http://127.0.0.1:${this.runner.getPluginPort(this.id)}/route/${routeName}`,
+					String(
+						apiPath`http://127.0.0.1:${this.runner.getPluginPort(this.id)}/route/${pathSegments(routeName)}`,
+					),
 					{
 						method: "POST",
 						headers: {

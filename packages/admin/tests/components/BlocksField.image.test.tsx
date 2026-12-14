@@ -320,4 +320,91 @@ describe("An image inside a block", () => {
 		await expect.element(remove).toHaveFocus();
 		await expect.poll(() => opacityOf(remove)).toBe(1);
 	});
+
+	it("offers a dark mode slot for a list's image sub-field that enables it", async () => {
+		const darkLogos = blockType("dark_logos", "Dark logo wall", [
+			{
+				slug: "logos",
+				label: "Logos",
+				type: "repeater",
+				validation: {
+					subFields: [
+						{ slug: "name", label: "Company name", type: "string" },
+						{ slug: "logo", label: "Logo", type: "image", darkVariant: true },
+					],
+				},
+			},
+		]);
+		await renderEditor(
+			[
+				{
+					_type: "dark_logos",
+					_version: 1,
+					_key: "logos-1",
+					logos: [{ name: "Arc", logo: { id: "media-1", src: PHOTO } }],
+				},
+			],
+			[darkLogos],
+		);
+		await page.getByRole("button", { name: "Dark logo wall", exact: true }).click();
+		await page.getByRole("button", { name: "Arc", exact: true }).click();
+
+		await expect.element(page.getByRole("button", { name: "Add dark mode variant" })).toBeVisible();
+		expect(page.getByRole("button", { name: "Replace Logo" }).query()).toBeNull();
+	});
+});
+
+describe("An image in a block's rich text", () => {
+	const richText = (darkVariant: boolean) =>
+		blockType("rich_text", "Rich text", [
+			{
+				slug: "body",
+				label: "Body",
+				type: "portableText",
+				...(darkVariant ? { options: { darkVariant: true } } : {}),
+			},
+		]);
+	const richTextBlock = {
+		_type: "rich_text",
+		_version: 1,
+		_key: "rich-1",
+		body: [{ _type: "image", _key: "img-1", asset: { _ref: "", url: PHOTO }, alt: "Diagram" }],
+	};
+
+	async function openImageSettings() {
+		await page.getByRole("button", { name: "Rich text", exact: true }).click();
+		await userEvent.click(page.getByRole("img", { name: "Diagram" }));
+		const toolbar = page.elementLocator(
+			await vi.waitFor(() => {
+				const found = document.querySelector<HTMLElement>("[data-emdash-image-bubble-menu]");
+				expect(found).toBeVisible();
+				return found!;
+			}),
+		);
+		await toolbar.getByRole("button", { name: "Image settings" }).click();
+	}
+
+	it("offers a dark mode variant when the block field opts in", async () => {
+		await renderEditor([richTextBlock], [richText(true)]);
+		await openImageSettings();
+
+		await expect.element(page.getByRole("button", { name: "Add dark mode variant" })).toBeVisible();
+	});
+
+	it("offers no dark mode variant when the block field does not opt in", async () => {
+		await renderEditor([richTextBlock], [richText(false)]);
+		await openImageSettings();
+
+		await expect.element(page.getByRole("textbox", { name: "Alt text" })).toBeVisible();
+		expect(page.getByRole("button", { name: "Add dark mode variant" }).query()).toBeNull();
+	});
+
+	it("closes the image settings panel when its host block is collapsed", async () => {
+		await renderEditor([richTextBlock], [richText(true)]);
+		await openImageSettings();
+
+		await expect.element(page.getByRole("textbox", { name: "Alt text" })).toBeVisible();
+		await page.getByRole("button", { name: "Rich text", exact: true }).click();
+		await expect.element(page.getByRole("textbox", { name: "Alt text" })).not.toBeInTheDocument();
+	});
 });

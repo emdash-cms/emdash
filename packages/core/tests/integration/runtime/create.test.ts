@@ -747,11 +747,11 @@ describe("EmDashRuntime.create — cold boot", () => {
 		}
 	});
 
-	// In auto mode the applied-migration count rides in the cold-start batch on
+	// In auto mode the latest-migration check rides in the cold-start batch on
 	// the coalescing connection, so a migrated database pays no separate
 	// migration round trip on the singleton.
 	describe("migration check folded into the cold-start batch", () => {
-		const MIGRATION_COUNT_SQL = /from "_emdash_migrations"/i;
+		const MIGRATION_CHECK_SQL = /from "_emdash_migrations"/i;
 
 		// One in-memory database behind both connections. create() destroys the
 		// coalescing connection, which would close it, so close is stubbed.
@@ -801,9 +801,12 @@ describe("EmDashRuntime.create — cold boot", () => {
 				timings,
 			);
 			try {
-				expect(coalescingSql.filter((s) => MIGRATION_COUNT_SQL.test(s))).toHaveLength(1);
-				expect(singletonSql.filter((s) => MIGRATION_COUNT_SQL.test(s))).toHaveLength(0);
-				// The cold-start reads ran once, in the batch with the count.
+				expect(coalescingSql.filter((s) => MIGRATION_CHECK_SQL.test(s))).toHaveLength(1);
+				const migrationCheck = coalescingSql.find((s) => MIGRATION_CHECK_SQL.test(s))!;
+				expect(migrationCheck).not.toMatch(/count\s*\(/i);
+				expect(migrationCheck).toMatch(/where\s+name\s*=\s*\?/i);
+				expect(singletonSql.filter((s) => MIGRATION_CHECK_SQL.test(s))).toHaveLength(0);
+				// The cold-start reads ran once, in the batch with the migration check.
 				expect(timings.filter((t) => t.name === "rt.plugins")).toHaveLength(1);
 				expect(timings.filter((t) => t.name === "rt.seedcheck")).toHaveLength(1);
 			} finally {
@@ -836,17 +839,17 @@ describe("EmDashRuntime.create — cold boot", () => {
 			}
 		});
 
-		it("falls back to the singleton's migration check when the count read fails", async () => {
+		it("falls back to the singleton's migration check when the latest-migration read fails", async () => {
 			const sqlite = sharedDatabase();
 			await runMigrations(
 				new Kysely<EmDashDatabase>({ dialect: new SqliteDialect({ database: sqlite }) }),
 			);
 			const singletonSql: string[] = [];
-			const failingCount = new Proxy(sqlite, {
+			const failingCheck = new Proxy(sqlite, {
 				get(target, prop, receiver) {
 					if (prop === "prepare") {
 						return (sqlText: string) => {
-							if (MIGRATION_COUNT_SQL.test(sqlText)) throw new Error("connection reset");
+							if (MIGRATION_CHECK_SQL.test(sqlText)) throw new Error("connection reset");
 							return target.prepare(sqlText);
 						};
 					}
@@ -860,12 +863,12 @@ describe("EmDashRuntime.create — cold boot", () => {
 					...createDeps(),
 					createDialect: () =>
 						new SqliteDialect({ database: recordingHandle(sqlite, singletonSql) }),
-					createCoalescingDialect: () => new SqliteDialect({ database: failingCount }),
+					createCoalescingDialect: () => new SqliteDialect({ database: failingCheck }),
 				},
 				timings,
 			);
 			try {
-				expect(singletonSql.filter((s) => MIGRATION_COUNT_SQL.test(s))).toHaveLength(1);
+				expect(singletonSql.filter((s) => MIGRATION_CHECK_SQL.test(s))).toHaveLength(1);
 				expect(timings.filter((t) => t.name === "rt.plugins")).toHaveLength(2);
 			} finally {
 				await runtime.stopCron();
@@ -887,22 +890,24 @@ describe("EmDashRuntime.create — cold boot", () => {
 					new SqliteDialect({ database: recordingHandle(sqlite, coalescingSql) }),
 			});
 			try {
-				expect(singletonSql.some((s) => MIGRATION_COUNT_SQL.test(s))).toBe(true);
-				expect(coalescingSql.some((s) => MIGRATION_COUNT_SQL.test(s))).toBe(false);
+				expect(singletonSql.some((s) => MIGRATION_CHECK_SQL.test(s))).toBe(true);
+				expect(coalescingSql.some((s) => MIGRATION_CHECK_SQL.test(s))).toBe(false);
 			} finally {
 				await runtime.stopCron();
 			}
 		});
 
 		it("touches neither connection while backing off after a failed migration", async () => {
-			// Fully migrated, then 001_initial's bookkeeping row is removed so the
-			// migrator re-runs it against existing tables and fails.
+			// Leave a real pending migration, then reject its bookkeeping write.
 			const sqlite = sharedDatabase();
 			const setupDb = new Kysely<EmDashDatabase>({
 				dialect: new SqliteDialect({ database: sqlite }),
 			});
-			await runMigrations(setupDb);
-			await sql`DELETE FROM _emdash_migrations WHERE name = '001_initial'`.execute(setupDb);
+			await createMigrator(setupDb).migrateTo(MIGRATION_NAMES.at(-2)!);
+			await sql`
+				CREATE TRIGGER fail_migration BEFORE INSERT ON _emdash_migrations
+				BEGIN SELECT RAISE(ABORT, 'migration bookkeeping unavailable'); END
+			`.execute(setupDb);
 
 			const singletonSql: string[] = [];
 			const coalescingSql: string[] = [];
@@ -922,7 +927,7 @@ describe("EmDashRuntime.create — cold boot", () => {
 			expect(coalescingSql).toEqual([]);
 		});
 
-		it("skips the count when the database is already cached", async () => {
+		it("skips the migration check when the database is already cached", async () => {
 			const sqlite = sharedDatabase();
 			await runMigrations(
 				new Kysely<EmDashDatabase>({ dialect: new SqliteDialect({ database: sqlite }) }),
@@ -942,12 +947,40 @@ describe("EmDashRuntime.create — cold boot", () => {
 			const timings: Array<{ name: string; dur: number; desc?: string }> = [];
 			const second = await EmDashRuntime.create(deps, timings);
 			try {
-				expect(coalescingSql.filter((s) => MIGRATION_COUNT_SQL.test(s))).toHaveLength(0);
+				expect(coalescingSql.filter((s) => MIGRATION_CHECK_SQL.test(s))).toHaveLength(0);
 				// The cold-start reads still ran once, on the coalescing connection.
 				expect(timings.filter((t) => t.name === "rt.plugins")).toHaveLength(1);
 				expect(coalescingSql.length).toBeGreaterThan(0);
 			} finally {
 				await second.stopCron();
+			}
+		});
+
+		it("re-reads from the primary singleton when folded reads hit a lagging replica", async () => {
+			const primarySqlite = sharedDatabase();
+			const primarySetup = new Kysely<EmDashDatabase>({
+				dialect: new SqliteDialect({ database: primarySqlite }),
+			});
+			await runMigrations(primarySetup);
+			await primarySetup
+				.insertInto("_plugin_state")
+				.values({ plugin_id: "test-exclusive-provider", version: "1.0.0", status: "inactive" })
+				.execute();
+			await primarySetup
+				.insertInto("options")
+				.values({ name: "emdash:setup_complete", value: "true" })
+				.execute();
+
+			const laggingReplica = sharedDatabase();
+			const runtime = await EmDashRuntime.create({
+				...createDeps(),
+				createDialect: () => new SqliteDialect({ database: primarySqlite }),
+				createCoalescingDialect: () => new SqliteDialect({ database: laggingReplica }),
+			});
+			try {
+				expect(runtime.hooks.getExclusiveSelection("content:beforeSave")).toBeUndefined();
+			} finally {
+				await runtime.stopCron();
 			}
 		});
 	});
@@ -958,15 +991,16 @@ describe("EmDashRuntime.create — cold boot", () => {
 	// database (#1744). The failure is remembered per database entrypoint
 	// and re-attempts are skipped for a backoff window.
 	it("backs off after a migration failure instead of retrying immediately", async () => {
-		// A database whose next migration deterministically fails: fully
-		// migrated, then the 001_initial bookkeeping row is removed so the
-		// migrator re-runs it against existing tables.
+		// A database whose pending migration cannot record its completion.
 		const sqlite = new Database(":memory:");
 		const setupDb = new Kysely<EmDashDatabase>({
 			dialect: new SqliteDialect({ database: sqlite }),
 		});
-		await runMigrations(setupDb);
-		await sql`DELETE FROM _emdash_migrations WHERE name = '001_initial'`.execute(setupDb);
+		await createMigrator(setupDb).migrateTo(MIGRATION_NAMES.at(-2)!);
+		await sql`
+			CREATE TRIGGER fail_migration BEFORE INSERT ON _emdash_migrations
+			BEGIN SELECT RAISE(ABORT, 'migration bookkeeping unavailable'); END
+		`.execute(setupDb);
 
 		let dialectCalls = 0;
 		const deps: RuntimeDependencies = {

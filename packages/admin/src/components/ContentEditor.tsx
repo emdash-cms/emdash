@@ -3240,6 +3240,8 @@ export function ContentEditor({
 													const fieldKey = `${name}:${item?.id ?? "new"}:${fieldsGeneration}:${fieldGenerations[name] ?? 0}`;
 													const isDocumentBody =
 														field.kind === "portableText" && name === "content";
+													const hostsRichText =
+														field.kind === "portableText" || field.kind === "blocks";
 													const fieldProps: Omit<FieldRendererProps, "value"> = {
 														name,
 														field,
@@ -3257,10 +3259,10 @@ export function ContentEditor({
 														onArrowUpAtStart:
 															isDocumentBody && hasDocumentTitle ? focusDocumentTitle : undefined,
 														pluginBlocks,
-														onBlockSidebarOpen:
-															field.kind === "portableText" ? handleBlockSidebarOpen : undefined,
-														onBlockSidebarClose:
-															field.kind === "portableText" ? handleBlockSidebarClose : undefined,
+														onBlockSidebarOpen: hostsRichText ? handleBlockSidebarOpen : undefined,
+														onBlockSidebarClose: hostsRichText
+															? handleBlockSidebarClose
+															: undefined,
 														manifest,
 														readOnly,
 														timezone,
@@ -3911,17 +3913,30 @@ function quietControlProps(chrome: FieldChrome, required: boolean | undefined) {
 	};
 }
 
-/** Kumo's Select keeps `aria-describedby` and `aria-invalid` off its trigger, so they are set on it here. */
-function DescribedSelect({ chrome, children }: { chrome: FieldChrome; children: React.ReactNode }) {
+/**
+ * Kumo's Select keeps `aria-describedby`, `aria-invalid` and `aria-required` off its trigger, so
+ * they are set on it here. A native `required` would also mark the trigger, but the browser then
+ * shows its message at Base UI's hidden input, away from the field.
+ */
+function DescribedSelect({
+	chrome,
+	required,
+	children,
+}: {
+	chrome?: FieldChrome;
+	required: boolean | undefined;
+	children: React.ReactNode;
+}) {
 	const ref = React.useRef<HTMLDivElement>(null);
-	const { describedBy, invalid } = chrome;
 	React.useLayoutEffect(() => {
 		const trigger = ref.current?.querySelector('[role="combobox"]');
 		if (!trigger) return;
-		if (describedBy) trigger.setAttribute("aria-describedby", describedBy);
-		else trigger.removeAttribute("aria-describedby");
-		if (invalid) trigger.setAttribute("aria-invalid", "true");
-		else trigger.removeAttribute("aria-invalid");
+		if (chrome?.describedBy) trigger.setAttribute("aria-describedby", chrome.describedBy);
+		else if (chrome) trigger.removeAttribute("aria-describedby");
+		if (chrome?.invalid) trigger.setAttribute("aria-invalid", "true");
+		else if (chrome) trigger.removeAttribute("aria-invalid");
+		if (required) trigger.setAttribute("aria-required", "true");
+		else trigger.removeAttribute("aria-required");
 	});
 	return (
 		<div ref={ref} className="contents">
@@ -4238,6 +4253,7 @@ function FieldRenderer({
 			);
 
 		case "portableText": {
+			const imageDarkVariant = !Array.isArray(field.options) && field.options?.darkVariant === true;
 			if (chrome) {
 				return (
 					<div
@@ -4258,6 +4274,7 @@ function FieldRenderer({
 							onBlockSidebarOpen={onBlockSidebarOpen}
 							onBlockSidebarClose={onBlockSidebarClose}
 							editable={!readOnly}
+							imageDarkVariant={imageDarkVariant}
 						/>
 					</div>
 				);
@@ -4290,6 +4307,7 @@ function FieldRenderer({
 						onBlockSidebarClose={onBlockSidebarClose}
 						editable={!readOnly}
 						collaboration={collaboration}
+						imageDarkVariant={imageDarkVariant}
 					/>
 				</div>
 			);
@@ -4342,7 +4360,7 @@ function FieldRenderer({
 			}
 			if (chrome) {
 				return (
-					<DescribedSelect chrome={chrome}>
+					<DescribedSelect chrome={chrome} required={field.required}>
 						<Select
 							id={id}
 							aria-labelledby={chrome.labelledBy}
@@ -4368,19 +4386,21 @@ function FieldRenderer({
 				);
 			}
 			return (
-				<Select
-					id={id}
-					label={label}
-					value={typeof value === "string" ? value : ""}
-					onValueChange={(v) => handleChange(v ?? "")}
-					items={selectItems}
-				>
-					{selectOptions.map((opt) => (
-						<Select.Option key={opt.value} value={opt.value}>
-							{opt.label}
-						</Select.Option>
-					))}
-				</Select>
+				<DescribedSelect required={field.required}>
+					<Select
+						id={id}
+						label={label}
+						value={typeof value === "string" ? value : ""}
+						onValueChange={(v) => handleChange(v ?? "")}
+						items={selectItems}
+					>
+						{selectOptions.map((opt) => (
+							<Select.Option key={opt.value} value={opt.value}>
+								{opt.label}
+							</Select.Option>
+						))}
+					</Select>
+				</DescribedSelect>
 			);
 		}
 
@@ -4525,6 +4545,7 @@ function FieldRenderer({
 				required?: boolean;
 				options?: string[];
 				validation?: { allowedMimeTypes?: string[] };
+				darkVariant?: boolean;
 			}>;
 			return (
 				<RepeaterField

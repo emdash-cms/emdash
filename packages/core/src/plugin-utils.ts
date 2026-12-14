@@ -8,6 +8,7 @@
  * Import as: `import { apiFetch, parseApiResponse, isRecord } from "emdash/plugin-utils";`
  */
 
+import { getConfiguredOrigin, type SiteUrlConfig } from "./api/public-url.js";
 import type { EmDashHandlers } from "./astro/types.js";
 
 export type PublicPluginApiRouteHandler = EmDashHandlers["handlePublicPluginApiRoute"];
@@ -15,7 +16,19 @@ export type PublicPluginApiRouteHandler = EmDashHandlers["handlePublicPluginApiR
 export interface PublicPluginRuntimeLocals {
 	emdash?: {
 		handlePublicPluginApiRoute?: PublicPluginApiRouteHandler;
+		config?: SiteUrlConfig;
 	};
+}
+
+/**
+ * The site's public origin as the operator configured it (`siteUrl`, then
+ * `EMDASH_SITE_URL` or `SITE_URL`), or undefined when none is set. Unlike the
+ * request URL, a visitor cannot choose it.
+ */
+export function getConfiguredSiteOrigin(
+	locals: PublicPluginRuntimeLocals | null | undefined,
+): string | undefined {
+	return getConfiguredOrigin(locals?.emdash?.config);
 }
 
 /**
@@ -27,6 +40,7 @@ export interface PublicPluginRuntimeLocals {
 export function apiFetch(input: string | URL | Request, init?: RequestInit): Promise<Response> {
 	const headers = new Headers(init?.headers);
 	headers.set("X-EmDash-Request", "1");
+	// oxlint-disable-next-line no-restricted-globals -- runs in the browser
 	return fetch(input, { ...init, headers });
 }
 

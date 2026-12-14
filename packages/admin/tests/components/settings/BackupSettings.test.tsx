@@ -69,7 +69,7 @@ beforeEach(() => {
 });
 
 describe("BackupSettings", () => {
-	it("shows the shared frame while backup settings load", async () => {
+	it("shows the shared frame and a disabled save button while backup settings load", async () => {
 		mockFetchBackupOverview.mockReturnValue(new Promise(() => undefined));
 		const screen = await renderBackupSettings();
 
@@ -77,7 +77,7 @@ describe("BackupSettings", () => {
 			.element(screen.getByRole("heading", { name: "Backups", level: 1 }))
 			.toBeInTheDocument();
 		await expect.element(screen.getByText("Loading...")).toBeInTheDocument();
-		expect(screen.getByRole("button", { name: "Save" }).query()).toBeNull();
+		await expect.element(screen.getByRole("button", { name: "Saved" })).toBeDisabled();
 	});
 
 	it("shows an inline load failure without backup actions", async () => {

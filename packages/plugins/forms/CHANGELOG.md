@@ -1,5 +1,17 @@
 # @emdash-cms/plugin-forms
 
+## 0.2.16
+
+### Patch Changes
+
+- [#5295](https://github.com/emdash-cms/emdash/pull/5295) [`dcd48fd`](https://github.com/emdash-cms/emdash/commit/dcd48fd081426eed3b97e7b49beafa6bdf782d46) Thanks [@ascorbic](https://github.com/ascorbic)! - Fixes form submission CSV exports so a value containing a carriage return is quoted and stays in one cell.
+
+- [#5246](https://github.com/emdash-cms/emdash/pull/5246) [`5912ab4`](https://github.com/emdash-cms/emdash/commit/5912ab41a247993b058294b5fda8ab84e18b4a5c) Thanks [@arjen-mediasoep](https://github.com/arjen-mediasoep)! - Fixes radio and checkbox-group fields having no accessible name. The field label now renders as the group's `<legend>` inside the `<fieldset>` (still with the `ec-form-label` class) instead of a `<label>` that pointed at an element that does not exist, so screen readers announce the question together with its options. If your site styles forms with its own CSS, check any selectors that target `label.ec-form-label` or expect the label before the fieldset.
+
+- [#4419](https://github.com/emdash-cms/emdash/pull/4419) [`8a8f0f4`](https://github.com/emdash-cms/emdash/commit/8a8f0f46dec82cd3a43880d05efbfdb611db2bdb) Thanks [@Stormster](https://github.com/Stormster)! - Fixes two saves of the same form undoing each other's changes. A form update now leaves any field it does not send unchanged, instead of writing back the value it read at the start of the request. Saving a form in the editor no longer sets a form that was just paused from the forms list back to active, and pausing a form no longer reverts edits saved in the editor at the same moment.
+
+- [#5295](https://github.com/emdash-cms/emdash/pull/5295) [`dcd48fd`](https://github.com/emdash-cms/emdash/commit/dcd48fd081426eed3b97e7b49beafa6bdf782d46) Thanks [@ascorbic](https://github.com/ascorbic)! - Fixes form file fields with an `accept` list allowing files whose declared content type is not in the list. An extension entry such as `.png` now matches only when the file name has that extension and the content type is the matching type, such as `image/png`, so `photo.png` sent as `image/jpeg` is rejected.
+
 ## 0.2.15
 
 ### Patch Changes

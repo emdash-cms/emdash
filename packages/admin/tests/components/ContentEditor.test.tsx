@@ -1062,6 +1062,46 @@ describe("ContentEditor", () => {
 			await expect.element(select).toBeInTheDocument();
 		});
 
+		it("marks a required select as required without the browser holding Save on it", async () => {
+			const onSave = vi.fn();
+			const screen = await renderEditor({
+				onSave,
+				fields: {
+					title: { kind: "string", label: "Title", required: true },
+					color: {
+						kind: "select",
+						label: "Color",
+						required: true,
+						options: [
+							{ value: "red", label: "Red" },
+							{ value: "blue", label: "Blue" },
+						],
+					},
+				},
+			});
+			const select = screen.getByRole("combobox", { name: "Color" });
+			await expect.element(select).toHaveAttribute("aria-required", "true");
+
+			await screen.getByLabelText("Title").fill("Test");
+			await screen.getByRole("button", { name: "Save" }).first().click();
+			expect(onSave).toHaveBeenCalledTimes(1);
+		});
+
+		it("leaves an optional select unmarked", async () => {
+			const screen = await renderEditor({
+				fields: {
+					color: {
+						kind: "select",
+						label: "Color",
+						options: [{ value: "red", label: "Red" }],
+					},
+				},
+			});
+			await expect
+				.element(screen.getByRole("combobox", { name: "Color" }))
+				.not.toHaveAttribute("aria-required");
+		});
+
 		it("renders multiSelect fields as checkbox group", async () => {
 			const screen = await renderEditor({
 				fields: {
@@ -2393,12 +2433,11 @@ describe("ContentEditor", () => {
 			// Dialog should appear with "Move to Trash?" title
 			await expect.element(screen.getByText("Move to Trash?")).toBeInTheDocument();
 
-			// There are multiple "Move to Trash" buttons - click the last one (the dialog confirm)
-			const allBtns = document.querySelectorAll("button");
-			const trashBtns = [...allBtns].filter((b) => b.textContent?.trim() === "Move to Trash");
-			if (trashBtns[1]) {
-				trashBtns[1].click();
-			}
+			screen
+				.getByRole("dialog", { name: "Move to Trash?" })
+				.getByRole("button", { name: "Move to Trash", exact: true })
+				.element()
+				.click();
 
 			await vi.waitFor(() => {
 				expect(onDelete).toHaveBeenCalled();

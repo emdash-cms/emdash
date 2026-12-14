@@ -9,6 +9,7 @@
  * the public site origin.
  */
 
+import { getSiteOrigin, type SiteUrlConfig } from "../api/site-origin.js";
 import type { PublicPageContext } from "../plugins/types.js";
 
 const HTTP_URL_RE = /^https?:\/\//i;
@@ -64,18 +65,23 @@ function isUsableOrigin(origin: string): boolean {
  *  1. The configured `SiteSettings.url` (admin-controlled, canonical).
  *  2. `PublicPageContext.siteUrl` (set by themes that override the origin,
  *     e.g. when running behind a reverse proxy).
- *  3. The origin parsed from `page.url`, which is the live request URL.
+ *  3. The site's origin from `getSiteOrigin()` for the request in `page.url`,
+ *     which is the request origin when no origin is known.
  *
  * Only `http:` and `https:` candidates count — anything else (e.g. `file:`,
  * `data:`, `blob:`) would yield an unusable origin and is skipped. Returns
  * `null` if no candidate parses to a usable HTTP(S) origin; callers should
  * treat that as "leave the URL relative" rather than throw.
  */
-export function resolveSiteOrigin(
+export function resolvePageSiteOrigin(
 	configuredSiteUrl: string | undefined,
 	page: PublicPageContext,
+	config?: SiteUrlConfig,
 ): string | null {
-	const candidates = [configuredSiteUrl, page.siteUrl, page.url];
+	const requestOrigin = URL.canParse(page.url)
+		? getSiteOrigin(new URL(page.url), config)
+		: page.url;
+	const candidates = [configuredSiteUrl, page.siteUrl, requestOrigin];
 	for (const candidate of candidates) {
 		if (!candidate || typeof candidate !== "string") continue;
 		try {
@@ -113,11 +119,13 @@ export function resolveSiteOrigin(
  * @param url - The (possibly relative) media URL, e.g. `/_emdash/api/media/file/abc.jpg`.
  * @param configuredSiteUrl - `SiteSettings.url` value (admin-controlled).
  * @param page - The page context providing `siteUrl` and `url` fallbacks.
+ * @param config - The EmDash config, for its `siteUrl`.
  */
 export function absolutizeMediaUrl(
 	url: string | undefined,
 	configuredSiteUrl: string | undefined,
 	page: PublicPageContext,
+	config?: SiteUrlConfig,
 ): string | null {
 	if (!url) return null;
 
@@ -139,7 +147,7 @@ export function absolutizeMediaUrl(
 	// prepending an origin. Drop it.
 	if (OTHER_SCHEME_RE.test(url)) return null;
 
-	const origin = resolveSiteOrigin(configuredSiteUrl, page);
+	const origin = resolvePageSiteOrigin(configuredSiteUrl, page, config);
 	if (!origin) return url;
 	const safePath = url.startsWith("/") ? url : `/${url}`;
 	return `${origin.replace(TRAILING_SLASH_RE, "")}${safePath}`;

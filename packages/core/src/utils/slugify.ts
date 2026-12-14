@@ -1,4 +1,4 @@
-export { slugify } from "@emdash-cms/admin/slugify";
+export { slugify } from "@emdash-cms/internal-utils/slugify";
 
 /**
  * Decode a URI-encoded slug parameter.

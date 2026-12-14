@@ -24,8 +24,9 @@ import virtualConfig from "virtual:emdash/config";
 
 import { checkPublicCsrf } from "../../api/csrf.js";
 import { apiError } from "../../api/error.js";
-import { getPublicOrigin, stripBasePath } from "../../api/public-url.js";
+import { stripBasePath } from "../../api/public-url.js";
 import { createFirstAdmin } from "../../api/setup-complete.js";
+import { getBrowserOrigin, getSiteOrigin } from "../../api/site-origin.js";
 
 /** Cache headers for middleware error responses (matches API_CACHE_HEADERS in api/error.ts) */
 const MW_CACHE_HEADERS = {
@@ -37,6 +38,7 @@ import {
 	type ResolvedBearerToken,
 } from "../../api/handlers/api-tokens.js";
 import { hasScope, TRANSFER_SCOPES } from "../../auth/api-tokens.js";
+import { DEFAULT_SESSION_COOKIE, deleteUnprefixedSessionCookie } from "../../auth/auth-cookie.js";
 import { getAuthMode, type ExternalAuthMode } from "../../auth/mode.js";
 import { startUserSession } from "../../auth/start-user-session.js";
 import type { AuthResult, ExternalAuthConfig } from "../../auth/types.js";
@@ -44,6 +46,7 @@ import { getRegistryConfigInput } from "../../registry/config.js";
 import { resolveSessionUser } from "../session-user.js";
 import type { EmDashHandlers } from "../types.js";
 import { buildEmDashCsp, getConfiguredStorageEndpoint } from "./csp.js";
+import { applyEmDashContentSecurityPolicy } from "./response-headers.js";
 
 declare global {
 	namespace App {
@@ -80,11 +83,8 @@ function csrfRejectedResponse(): Response {
 	return apiError("CSRF_REJECTED", "Missing required header", 403);
 }
 
-function mcpUnauthorizedResponse(
-	url: URL,
-	config?: Parameters<typeof getPublicOrigin>[1],
-): Response {
-	const origin = getPublicOrigin(url, config);
+function mcpUnauthorizedResponse(url: URL, config?: Parameters<typeof getSiteOrigin>[1]): Response {
+	const origin = getSiteOrigin(url, config);
 	const response = apiError("NOT_AUTHENTICATED", "Not authenticated", 401);
 	// Preserve the OAuth discovery header so MCP clients can find the auth server.
 	response.headers.set(
@@ -237,7 +237,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 			isUnsafeMethod(method) &&
 			!isCsrfExemptPublicRoute(pathname) // OAuth protocol endpoints — cross-origin by design
 		) {
-			const publicOrigin = getPublicOrigin(url, context.locals.emdash?.config);
+			const publicOrigin = getBrowserOrigin(url, context.locals.emdash?.config);
 			const csrfError = checkPublicCsrf(context.request, url, publicOrigin);
 			if (csrfError) return csrfError;
 		}
@@ -262,7 +262,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	if (isPluginRoute) {
 		const method = context.request.method.toUpperCase();
 		if (method !== "GET" && method !== "HEAD" && method !== "OPTIONS") {
-			const publicOrigin = getPublicOrigin(url, context.locals.emdash?.config);
+			const publicOrigin = getBrowserOrigin(url, context.locals.emdash?.config);
 			const csrfError = checkPublicCsrf(context.request, url, publicOrigin);
 			if (csrfError) return csrfError;
 		}
@@ -280,8 +280,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		}
 		const response = await next();
 		if (!(import.meta.env.DEV && devServer)) {
-			response.headers.set(
-				"Content-Security-Policy",
+			applyEmDashContentSecurityPolicy(
+				response.headers,
 				buildEmDashCsp(
 					getRegistryConfigInput(context.locals.emdash?.config.registry),
 					getConfiguredStorageEndpoint(
@@ -322,7 +322,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		const response = apiError("INVALID_TOKEN", "Invalid or expired token", 401);
 		// Add WWW-Authenticate header on MCP endpoint 401s to trigger OAuth discovery
 		if (pathname === "/_emdash/api/mcp") {
-			const origin = getPublicOrigin(url, context.locals.emdash?.config);
+			const origin = getSiteOrigin(url, context.locals.emdash?.config);
 			response.headers.set(
 				"WWW-Authenticate",
 				`Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource"`,
@@ -368,8 +368,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 		const response = await next();
 		if (!(import.meta.env.DEV && devServer)) {
-			response.headers.set(
-				"Content-Security-Policy",
+			applyEmDashContentSecurityPolicy(
+				response.headers,
 				buildEmDashCsp(
 					getRegistryConfigInput(context.locals.emdash?.config.registry),
 					getConfiguredStorageEndpoint(
@@ -386,8 +386,8 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
 	// Set strict CSP on all /_emdash responses, except under `astro dev`
 	if (!(import.meta.env.DEV && devServer)) {
-		response.headers.set(
-			"Content-Security-Policy",
+		applyEmDashContentSecurityPolicy(
+			response.headers,
 			buildEmDashCsp(
 				getRegistryConfigInput(context.locals.emdash?.config.registry),
 				getConfiguredStorageEndpoint(
@@ -544,7 +544,7 @@ async function handlePublicRouteAuth(
 ): Promise<Response> {
 	if (
 		context.isPrerendered ||
-		context.cookies.get(virtualConfig?.sessionCookieName ?? "astro-session") === undefined
+		context.cookies.get(virtualConfig?.sessionCookieName ?? DEFAULT_SESSION_COOKIE) === undefined
 	)
 		return next();
 
@@ -793,7 +793,7 @@ async function handlePasskeyAuth(
 			if (isApiRoute) {
 				return apiError("NOT_AUTHENTICATED", "Not authenticated", 401);
 			}
-			const loginUrl = new URL("/_emdash/admin/login", getPublicOrigin(url, emdash?.config));
+			const loginUrl = new URL("/_emdash/admin/login", getSiteOrigin(url, emdash?.config));
 			// Keep the query string: a token-bearing link that lands here must
 			// still carry its token after login.
 			loginUrl.searchParams.set("redirect", url.pathname + url.search);
@@ -807,20 +807,22 @@ async function handlePasskeyAuth(
 		if (!user) {
 			// User no longer exists - clear session
 			session?.destroy();
+			deleteUnprefixedSessionCookie(context.cookies, virtualConfig?.sessionCookieCarryOver);
 			if (isApiRoute) {
 				return apiError("NOT_FOUND", "User not found", 401);
 			}
-			const loginUrl = new URL("/_emdash/admin/login", getPublicOrigin(url, emdash?.config));
+			const loginUrl = new URL("/_emdash/admin/login", getSiteOrigin(url, emdash?.config));
 			return context.redirect(loginUrl.toString());
 		}
 
 		// Check if user is disabled
 		if (user.disabled) {
 			session?.destroy();
+			deleteUnprefixedSessionCookie(context.cookies, virtualConfig?.sessionCookieCarryOver);
 			if (isApiRoute) {
 				return apiError("ACCOUNT_DISABLED", "Account disabled", 403);
 			}
-			const loginUrl = new URL("/_emdash/admin/login", getPublicOrigin(url, emdash?.config));
+			const loginUrl = new URL("/_emdash/admin/login", getSiteOrigin(url, emdash?.config));
 			loginUrl.searchParams.set("error", "account_disabled");
 			return context.redirect(loginUrl.toString());
 		}

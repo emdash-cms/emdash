@@ -56,6 +56,7 @@ import {
 	OptionsRepository,
 	PluginRouteError,
 } from "emdash";
+import { BodyTooLargeError, readRequestJson } from "emdash/internal/request-body";
 import type { EmDashRuntime } from "emdash/middleware";
 
 const MD_EXT = /\.md$/;
@@ -1487,10 +1488,13 @@ export async function handleAISearchSnippetRequest(
 ): Promise<Response> {
 	let body: SnippetSearchBody;
 	try {
-		const parsed: unknown = await request.json();
+		const parsed: unknown = await readRequestJson(request);
 		if (!isRecord(parsed)) throw new Error("Invalid request body");
 		body = parsed;
-	} catch {
+	} catch (error) {
+		if (error instanceof BodyTooLargeError) {
+			return Response.json({ success: false, error: "Request body too large" }, { status: 413 });
+		}
 		return Response.json({ success: false, error: "Invalid request body" }, { status: 400 });
 	}
 

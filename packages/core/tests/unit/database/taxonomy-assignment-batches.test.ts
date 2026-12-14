@@ -5,12 +5,12 @@ import { ContentRepository } from "../../../src/database/repositories/content.js
 import { TaxonomyRepository } from "../../../src/database/repositories/taxonomy.js";
 import type { Database } from "../../../src/database/types.js";
 import type * as ObjectCache from "../../../src/object-cache/index.js";
-import { invalidateTaxonomyObjectCache } from "../../../src/object-cache/index.js";
+import { invalidateTaxonomyAssignmentsObjectCache } from "../../../src/object-cache/index.js";
 import { setupTestDatabaseWithCollections, teardownTestDatabase } from "../../utils/test-db.js";
 
 vi.mock("../../../src/object-cache/index.js", async (importOriginal) => ({
 	...(await importOriginal<typeof ObjectCache>()),
-	invalidateTaxonomyObjectCache: vi.fn(),
+	invalidateTaxonomyAssignmentsObjectCache: vi.fn(),
 }));
 
 describe("term assignment batches", () => {
@@ -18,7 +18,7 @@ describe("term assignment batches", () => {
 
 	beforeEach(async () => {
 		db = await setupTestDatabaseWithCollections();
-		vi.mocked(invalidateTaxonomyObjectCache).mockClear();
+		vi.mocked(invalidateTaxonomyAssignmentsObjectCache).mockClear();
 	});
 
 	afterEach(async () => {
@@ -47,6 +47,6 @@ describe("term assignment batches", () => {
 			.select((eb) => eb.fn.countAll<number>().as("count"))
 			.executeTakeFirstOrThrow();
 		expect(Number(count)).toBeGreaterThan(0);
-		expect(invalidateTaxonomyObjectCache).toHaveBeenCalled();
+		expect(invalidateTaxonomyAssignmentsObjectCache).toHaveBeenCalled();
 	});
 });

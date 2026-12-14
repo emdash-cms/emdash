@@ -5,7 +5,8 @@
 import { i18n } from "@lingui/core";
 import { msg } from "@lingui/core/macro";
 
-import { API_BASE, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
+import { apiPath } from "../../api-path.js";
+import { API_BASE_PATH, apiFetch, parseApiResponse, throwResponseError } from "./client.js";
 
 // =============================================================================
 // Types
@@ -70,7 +71,7 @@ export type ApiTokenScopeValue = (typeof API_TOKEN_SCOPES)[keyof typeof API_TOKE
  * Fetch all API tokens for the current user
  */
 export async function fetchApiTokens(): Promise<ApiTokenInfo[]> {
-	const response = await apiFetch(`${API_BASE}/admin/api-tokens`);
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/api-tokens`);
 	const result = await parseApiResponse<{ items: ApiTokenInfo[] }>(
 		response,
 		i18n._(msg`Failed to fetch API tokens`),
@@ -82,7 +83,7 @@ export async function fetchApiTokens(): Promise<ApiTokenInfo[]> {
  * Create a new API token
  */
 export async function createApiToken(input: CreateApiTokenInput): Promise<ApiTokenCreateResult> {
-	const response = await apiFetch(`${API_BASE}/admin/api-tokens`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/api-tokens`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify(input),
@@ -95,7 +96,7 @@ export async function createApiToken(input: CreateApiTokenInput): Promise<ApiTok
  * Revoke (delete) an API token
  */
 export async function revokeApiToken(id: string): Promise<void> {
-	const response = await apiFetch(`${API_BASE}/admin/api-tokens/${id}`, {
+	const response = await apiFetch(apiPath`${API_BASE_PATH}/admin/api-tokens/${id}`, {
 		method: "DELETE",
 	});
 

@@ -35,7 +35,7 @@ test.describe("dialog return focus", () => {
 		await admin.devBypassAuth();
 	});
 
-	test("returns focus to the menu delete button after cancelling", async ({
+	test("returns focus to menu actions after cancelling deletion", async ({
 		admin,
 		page,
 		serverInfo,
@@ -55,20 +55,31 @@ test.describe("dialog return focus", () => {
 			await admin.waitForLoading();
 
 			const menuCard = page.getByRole("listitem").filter({ hasText: menuLabel });
-			const deleteButton = menuCard.getByRole("button", { name: `Delete ${menuName} menu` });
-			await activateWithoutFocus(page, deleteButton);
+			const actionsButton = menuCard.getByRole("button", { name: `Actions for ${menuLabel}` });
+			await activateWithoutFocus(page, actionsButton);
+			await page.getByRole("menuitem", { name: "Delete", exact: true }).click();
 
 			const dialog = page.getByRole("dialog");
 			await expect(dialog).toBeVisible();
 			await dialog.getByRole("button", { name: "Cancel" }).click();
 			await expect(dialog).not.toBeVisible();
-			await expect(deleteButton).toBeFocused();
+			await expect(actionsButton).toBeFocused();
 
-			await activateVirtually(page, deleteButton);
+			await activateVirtually(page, actionsButton);
+			await page
+				.getByRole("menuitem", { name: "Delete", exact: true })
+				.evaluate((element) => element.click());
 			await expect(dialog).toBeVisible();
 			await page.keyboard.press("Escape");
 			await expect(dialog).not.toBeVisible();
-			await expect(deleteButton).toBeFocused();
+			await expect(actionsButton).toBeFocused();
+
+			await actionsButton.press("Enter");
+			await page.getByRole("menuitem", { name: "Delete", exact: true }).press("Enter");
+			await expect(dialog).toBeVisible();
+			await dialog.getByRole("button", { name: "Cancel" }).press("Enter");
+			await expect(dialog).not.toBeVisible();
+			await expect(actionsButton).toBeFocused();
 		} finally {
 			const response = await page.request.delete(
 				`${serverInfo.baseUrl}/_emdash/api/menus/${menuName}`,

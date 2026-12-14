@@ -14,6 +14,8 @@ import type { PublicPageContext } from "../plugins/types.js";
 import { renderFragments } from "../page/fragments.js";
 import { getPageRuntime } from "../page/index.js";
 import { resolveSeoPanelPage } from "../page/seo-contributions.js";
+// @ts-ignore - virtual module
+import virtualConfig from "virtual:emdash/config";
 
 interface Props {
 	page: PublicPageContext;
@@ -27,7 +29,7 @@ let html = "";
 if (runtime) {
 	// Same SEO panel overlay as <EmDashHead>, so body fragment hooks see
 	// the identical page context as head hooks (a request-cache read).
-	const contributions = await runtime.collectPageFragments(await resolveSeoPanelPage(page));
+	const contributions = await runtime.collectPageFragments(await resolveSeoPanelPage(page, undefined, virtualConfig));
 	html = renderFragments(contributions, "body:end");
 }
 ---

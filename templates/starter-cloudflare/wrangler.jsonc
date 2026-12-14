@@ -4,6 +4,11 @@
 	"main": "./src/worker.ts",
 	"compatibility_date": "2026-02-24",
 	"compatibility_flags": ["nodejs_compat"],
+	// Site imports and exports need Workers Paid; Free's 10 ms CPU limit is unsuitable for media hashing.
+	// For larger transfers, optionally set a higher CPU limit and redeploy after changing the plan or setting.
+	// "limits": {
+	// 	"cpu_ms": 300000,
+	// },
 	"d1_databases": [
 		{
 			"binding": "DB",
