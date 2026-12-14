@@ -368,8 +368,8 @@ msgstr "{0, plural, one {# quan hệ mà loại nội dung này tham gia} other 
 #. placeholder {0}: state.rows
 #. placeholder {1}: controls.columns
 #. placeholder {1}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:190
-#: packages/admin/src/components/editor/TableControls.tsx:223
+#: packages/admin/src/components/editor/TableControls.tsx:210
+#: packages/admin/src/components/editor/TableControls.tsx:243
 #: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# hàng} other {# hàng}} × {1, plural, one {# cột} other {# cột}} đã chọn"
@@ -430,7 +430,7 @@ msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Ít nhất # ký tự} other {Ít nhất # ký tự}}"
 
 #. placeholder {0}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:230
+#: packages/admin/src/components/editor/TableControls.tsx:250
 msgid "{0, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{0, plural, one {Đã xoá cột} other {Đã xoá # cột}}"
 
@@ -455,7 +455,7 @@ msgid "{0, plural, one {Permanently delete # comment? This cannot be undone.} ot
 msgstr "{0, plural, one {Xoá vĩnh viễn # bình luận? Không thể hoàn tác.} other {Xoá vĩnh viễn # bình luận? Không thể hoàn tác.}}"
 
 #. placeholder {0}: state.rows
-#: packages/admin/src/components/editor/TableControls.tsx:228
+#: packages/admin/src/components/editor/TableControls.tsx:248
 msgid "{0, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{0, plural, one {Đã xoá hàng} other {Đã xoá # hàng}}"
 
@@ -659,7 +659,7 @@ msgstr "{characters, plural, one {# ký tự} other {# ký tự}}"
 msgid "{collectionLabel} pagination"
 msgstr "Phân trang {collectionLabel}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:199
+#: packages/admin/src/components/editor/TableControls.tsx:219
 msgid "{columns, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{columns, plural, one {Đã xoá cột} other {Đã xoá # cột}}"
 
@@ -1036,7 +1036,7 @@ msgstr "{policyRejected, plural, one {Hãy mở mục bị ảnh hưởng, sửa
 msgid "{position} of {total}"
 msgstr "{position} trên {total}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:122
+#: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{previewRows} × {previewColumns} table"
 msgstr "Bảng {previewRows} × {previewColumns}"
 
@@ -1062,11 +1062,11 @@ msgstr "{rejectedCount, plural, one {# tệp chưa được thêm.} other {# t�
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
 msgstr "{rewrittenUrls, plural, one {Đã cập nhật <rewrittenCount>#</rewrittenCount> URL ảnh trong {updatedContentItems, plural, one {<contentCount>#</contentCount> mục nội dung} other {<contentCount>#</contentCount> mục nội dung}}} other {Đã cập nhật <rewrittenCount>#</rewrittenCount> URL ảnh trong {updatedContentItems, plural, one {<contentCount>#</contentCount> mục nội dung} other {<contentCount>#</contentCount> mục nội dung}}}}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:142
+#: packages/admin/src/components/editor/TableControls.tsx:162
 msgid "{row} × {column} table"
 msgstr "Bảng {row} × {column}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:197
+#: packages/admin/src/components/editor/TableControls.tsx:217
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {Đã xoá hàng} other {Đã xoá # hàng}}"
 
@@ -1724,12 +1724,12 @@ msgstr "Thêm tác giả"
 msgid "Add caption"
 msgstr "Thêm chú thích"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "Thêm cột phía sau"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Add column before"
 msgstr "Thêm cột phía trước"
 
@@ -1854,11 +1854,11 @@ msgstr "Thêm tham chiếu"
 msgid "Add references"
 msgstr "Thêm tham chiếu"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Add row above"
 msgstr "Thêm hàng phía trên"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "Thêm hàng bên dưới"
@@ -3190,15 +3190,15 @@ msgstr "Chuyên mục ({0})"
 msgid "Categories & Tags"
 msgstr "Chuyên mục & thẻ"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cell split"
 msgstr "Đã tách ô"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells"
 msgstr "Ô"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells merged"
 msgstr "Đã gộp ô"
 
@@ -3801,20 +3801,20 @@ msgstr "Bộ sưu tập và các trường dữ liệu, toàn bộ nội dung (b
 msgid "Collections created:"
 msgstr "Bộ sưu tập đã tạo:"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "Đã thêm cột phía sau"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Column added before"
 msgstr "Đã thêm cột phía trước"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width decreased"
 msgstr "Đã giảm độ rộng cột"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width increased"
 msgstr "Đã tăng độ rộng cột"
 
@@ -3822,17 +3822,17 @@ msgstr "Đã tăng độ rộng cột"
 msgid "Column width resized"
 msgstr "Đã đổi độ rộng cột"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column widths reset"
 msgstr "Đã đặt lại độ rộng cột"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:249
-#: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:46
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Columns"
 msgstr "Cột"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Columns distributed evenly"
 msgstr "Đã chia đều các cột"
 
@@ -4791,7 +4791,7 @@ msgstr "Mã CSS"
 msgid "current"
 msgstr "hiện tại"
 
-#: packages/admin/src/components/editor/TableControls.tsx:224
+#: packages/admin/src/components/editor/TableControls.tsx:244
 msgid "Current cell"
 msgstr "Ô hiện tại"
 
@@ -4900,7 +4900,7 @@ msgstr "Số thập phân"
 msgid "Declared permissions"
 msgstr "Quyền đã khai báo"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Decrease column width"
 msgstr "Giảm độ rộng cột"
 
@@ -5054,11 +5054,11 @@ msgstr "Xoá tác giả {0}"
 msgid "Delete byline field?"
 msgstr "Xoá trường tác giả?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Delete column"
 msgstr "Xoá cột"
 
-#: packages/admin/src/components/editor/TableControls.tsx:253
+#: packages/admin/src/components/editor/TableControls.tsx:273
 msgid "Delete columns"
 msgstr "Xoá các cột"
 
@@ -5135,11 +5135,11 @@ msgstr "Xoá chuyển hướng {0}"
 msgid "Delete Redirect?"
 msgstr "Xoá chuyển hướng?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Delete row"
 msgstr "Xoá hàng"
 
-#: packages/admin/src/components/editor/TableControls.tsx:251
+#: packages/admin/src/components/editor/TableControls.tsx:271
 msgid "Delete rows"
 msgstr "Xoá các hàng"
 
@@ -5151,7 +5151,7 @@ msgstr "Xoá mẫu"
 msgid "Delete Section?"
 msgstr "Xoá mẫu?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Delete table"
 msgstr "Xoá bảng"
 
@@ -5502,7 +5502,7 @@ msgstr "Hiện đám mây thẻ"
 msgid "Displayed below the image as a visible caption."
 msgstr "Hiện bên dưới ảnh làm chú thích."
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Distribute columns evenly"
 msgstr "Chia đều độ rộng các cột"
 
@@ -5515,7 +5515,7 @@ msgstr "Đường phân cách"
 msgid "Dockerfile"
 msgstr "Dockerfile"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Document"
 msgstr "Tài liệu"
 
@@ -8311,27 +8311,27 @@ msgstr "Tên định danh không khả dụng"
 msgid "Has fields to fix"
 msgstr "Có trường cần sửa"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column added"
 msgstr "Đã thêm cột tiêu đề"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column removed"
 msgstr "Đã bỏ cột tiêu đề"
 
-#: packages/admin/src/components/editor/TableControls.tsx:167
+#: packages/admin/src/components/editor/TableControls.tsx:187
 msgid "Header row"
 msgstr "Hàng tiêu đề"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row added"
 msgstr "Đã thêm hàng tiêu đề"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row removed"
 msgstr "Đã bỏ hàng tiêu đề"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Headers"
 msgstr "Tiêu đề"
 
@@ -8861,7 +8861,7 @@ msgstr "Bao gồm tác giả được nhận diện tự động"
 msgid "Incompatible"
 msgstr "Không tương thích"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Increase column width"
 msgstr "Tăng độ rộng cột"
 
@@ -8962,11 +8962,11 @@ msgstr "Chèn ảnh"
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Cắm hoặc chạm khoá bảo mật của bạn khi trình duyệt yêu cầu."
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph after"
 msgstr "Chèn đoạn văn sau"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph before"
 msgstr "Chèn đoạn văn trước"
 
@@ -8978,8 +8978,8 @@ msgstr "Chèn HTML thô"
 msgid "Insert Section"
 msgstr "Chèn mẫu"
 
-#: packages/admin/src/components/editor/TableControls.tsx:169
-#: packages/admin/src/components/editor/TableControls.tsx:397
+#: packages/admin/src/components/editor/TableControls.tsx:189
+#: packages/admin/src/components/editor/TableControls.tsx:417
 msgid "Insert table"
 msgstr "Chèn bảng"
 
@@ -10153,7 +10153,7 @@ msgstr ""
 msgid "Menus Manage"
 msgstr "Quản lý menu"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Merge selected cells"
 msgstr "Gộp các ô đã chọn"
 
@@ -10211,7 +10211,7 @@ msgstr "Phút"
 msgid "Missing SMTP configuration"
 msgstr "Thiếu cấu hình SMTP"
 
-#: packages/admin/src/components/editor/TableControls.tsx:269
+#: packages/admin/src/components/editor/TableControls.tsx:289
 msgid "Mixed"
 msgstr "Hỗn hợp"
 
@@ -10278,7 +10278,7 @@ msgstr "Thông tin thêm về kích thước hiển thị"
 msgid "More issues were found than are listed"
 msgstr "Hệ thống phát hiện thêm các sự cố khác ngoài danh sách hiển thị"
 
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:388
 msgid "More table actions"
 msgstr "Thêm thao tác cho bảng"
 
@@ -10456,11 +10456,11 @@ msgstr "Đã di chuyển một ảnh"
 msgid "Moved to {0}"
 msgstr "Đã chuyển đến {0}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:236
+#: packages/admin/src/components/editor/TableControls.tsx:256
 msgid "Moved to paragraph after table"
 msgstr "Đã chuyển đến đoạn văn sau bảng"
 
-#: packages/admin/src/components/editor/TableControls.tsx:235
+#: packages/admin/src/components/editor/TableControls.tsx:255
 msgid "Moved to paragraph before table"
 msgstr "Đã chuyển đến đoạn văn trước bảng"
 
@@ -11605,11 +11605,11 @@ msgstr "Trang"
 msgid "Paragraph"
 msgstr "Đoạn văn"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted after table"
 msgstr "Đã chèn đoạn văn sau bảng"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted before table"
 msgstr "Đã chèn đoạn văn trước bảng"
 
@@ -13172,7 +13172,7 @@ msgstr "Gửi lại sau {resendCooldown} giây"
 msgid "Reset"
 msgstr "Đặt lại"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Reset column widths"
 msgstr "Đặt lại độ rộng cột"
 
@@ -13519,17 +13519,17 @@ msgstr ""
 msgid "Route: {0} · Permission: {1}"
 msgstr "Route: {0} · Quyền: {1}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Row added above"
 msgstr "Đã thêm hàng phía trên"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "Đã thêm hàng phía dưới"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:45
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Rows"
 msgstr "Hàng"
 
@@ -14212,7 +14212,7 @@ msgstr "Chọn và cấu hình nhà cung cấp dịch vụ gửi toàn bộ emai
 msgid "Select at least one entry."
 msgstr "Chọn ít nhất một mục."
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select column"
 msgstr "Chọn cột"
 
@@ -14279,11 +14279,11 @@ msgstr "Chọn logo"
 msgid "Select media"
 msgstr "Chọn tệp từ thư viện"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select row"
 msgstr "Chọn hàng"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select table"
 msgstr "Chọn bảng"
 
@@ -14343,7 +14343,7 @@ msgstr "Tệp thư viện đã chọn"
 msgid "Selected posts"
 msgstr "Bài viết đã chọn"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Selection"
 msgstr "Vùng chọn"
 
@@ -15058,7 +15058,7 @@ msgstr "spam"
 msgid "Spam"
 msgstr "Spam"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Split merged cell"
 msgstr "Tách ô đã gộp"
 
@@ -15276,8 +15276,8 @@ msgid "System Fields"
 msgstr "Trường hệ thống"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
-#: packages/admin/src/components/editor/TableControls.tsx:31
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:51
+#: packages/admin/src/components/editor/TableControls.tsx:388
 #: packages/admin/src/components/PortableTextEditor.tsx:609
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
@@ -15291,16 +15291,16 @@ msgstr "Ô trong bảng chỉ nhận văn bản, liên kết và định dạng.
 msgid "Table controls"
 msgstr "Điều khiển bảng"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Table deleted"
 msgstr "Đã xoá bảng"
 
-#: packages/admin/src/components/editor/TableControls.tsx:401
+#: packages/admin/src/components/editor/TableControls.tsx:421
 #: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "Đã chèn bảng"
 
-#: packages/admin/src/components/editor/TableControls.tsx:127
+#: packages/admin/src/components/editor/TableControls.tsx:147
 msgid "Table size"
 msgstr "Kích thước bảng"
 
@@ -16552,11 +16552,11 @@ msgstr "Hôm nay"
 msgid "Toggle"
 msgstr "Bật/tắt"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header column"
 msgstr "Bật/tắt cột tiêu đề"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header row"
 msgstr "Bật/tắt hàng tiêu đề"
 
@@ -17915,7 +17915,7 @@ msgstr "Tiện ích"
 msgid "Width"
 msgstr "Chiều rộng"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Widths"
 msgstr "Độ rộng"
 

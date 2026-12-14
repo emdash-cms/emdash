@@ -368,8 +368,8 @@ msgstr "{0, plural, one {Bu içerik türünün dahil olduğu # ilişki} other {B
 #. placeholder {0}: state.rows
 #. placeholder {1}: controls.columns
 #. placeholder {1}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:190
-#: packages/admin/src/components/editor/TableControls.tsx:223
+#: packages/admin/src/components/editor/TableControls.tsx:210
+#: packages/admin/src/components/editor/TableControls.tsx:243
 #: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# satır} other {# satır}} × {1, plural, one {# sütun} other {# sütun}} seçildi"
@@ -430,7 +430,7 @@ msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {En az # karakter} other {En az # karakter}}"
 
 #. placeholder {0}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:230
+#: packages/admin/src/components/editor/TableControls.tsx:250
 msgid "{0, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{0, plural, one {Sütun silindi} other {# sütun silindi}}"
 
@@ -455,7 +455,7 @@ msgid "{0, plural, one {Permanently delete # comment? This cannot be undone.} ot
 msgstr ""
 
 #. placeholder {0}: state.rows
-#: packages/admin/src/components/editor/TableControls.tsx:228
+#: packages/admin/src/components/editor/TableControls.tsx:248
 msgid "{0, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{0, plural, one {Satır silindi} other {# satır silindi}}"
 
@@ -659,7 +659,7 @@ msgstr "{characters, plural, one {# karakter} other {# karakter}}"
 msgid "{collectionLabel} pagination"
 msgstr "{collectionLabel} sayfaları"
 
-#: packages/admin/src/components/editor/TableControls.tsx:199
+#: packages/admin/src/components/editor/TableControls.tsx:219
 msgid "{columns, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{columns, plural, one {Sütun silindi} other {# sütun silindi}}"
 
@@ -1036,7 +1036,7 @@ msgstr ""
 msgid "{position} of {total}"
 msgstr "{position}/{total}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:122
+#: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{previewRows} × {previewColumns} table"
 msgstr "{previewRows} × {previewColumns} tablo"
 
@@ -1062,11 +1062,11 @@ msgstr "{rejectedCount, plural, one {# dosya eklenmedi.} other {# dosya eklenmed
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
 msgstr "{rewrittenUrls, plural, one {{updatedContentItems, plural, one {<contentCount>#</contentCount> içerik öğesinde} other {<contentCount>#</contentCount> içerik öğesinde}} <rewrittenCount>#</rewrittenCount> görsel URL'si güncellendi} other {{updatedContentItems, plural, one {<contentCount>#</contentCount> içerik öğesinde} other {<contentCount>#</contentCount> içerik öğesinde}} <rewrittenCount>#</rewrittenCount> görsel URL'si güncellendi}}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:142
+#: packages/admin/src/components/editor/TableControls.tsx:162
 msgid "{row} × {column} table"
 msgstr "{row} × {column} tablo"
 
-#: packages/admin/src/components/editor/TableControls.tsx:197
+#: packages/admin/src/components/editor/TableControls.tsx:217
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {Satır silindi} other {# satır silindi}}"
 
@@ -1724,12 +1724,12 @@ msgstr "Yazar bilgisi ekle"
 msgid "Add caption"
 msgstr "Resim yazısı ekle"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "Sonrasına sütun ekle"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Add column before"
 msgstr "Öncesine sütun ekle"
 
@@ -1854,11 +1854,11 @@ msgstr "Referans ekle"
 msgid "Add references"
 msgstr "Referans ekle"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Add row above"
 msgstr "Üste satır ekle"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "Alta satır ekle"
@@ -3190,15 +3190,15 @@ msgstr "Kategoriler ({0})"
 msgid "Categories & Tags"
 msgstr "Kategoriler ve Etiketler"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cell split"
 msgstr "Hücre bölündü"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells"
 msgstr "Hücreler"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells merged"
 msgstr "Hücreler birleştirildi"
 
@@ -3801,20 +3801,20 @@ msgstr "Koleksiyonlar ve alanlar; taslaklar, sürümler, zamanlanmış gönderil
 msgid "Collections created:"
 msgstr "Oluşturulan koleksiyonlar:"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "Sonrasına sütun eklendi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Column added before"
 msgstr "Öncesine sütun eklendi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width decreased"
 msgstr "Sütun genişliği azaltıldı"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width increased"
 msgstr "Sütun genişliği artırıldı"
 
@@ -3822,17 +3822,17 @@ msgstr "Sütun genişliği artırıldı"
 msgid "Column width resized"
 msgstr "Sütun genişliği değiştirildi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column widths reset"
 msgstr "Sütun genişlikleri varsayılana döndürüldü"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:249
-#: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:46
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Columns"
 msgstr "Sütunlar"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Columns distributed evenly"
 msgstr "Sütun genişlikleri eşitlendi"
 
@@ -4791,7 +4791,7 @@ msgstr "CSS kodu"
 msgid "current"
 msgstr "geçerli"
 
-#: packages/admin/src/components/editor/TableControls.tsx:224
+#: packages/admin/src/components/editor/TableControls.tsx:244
 msgid "Current cell"
 msgstr "Geçerli hücre"
 
@@ -4900,7 +4900,7 @@ msgstr "Ondalık sayı"
 msgid "Declared permissions"
 msgstr "Bildirilen izinler"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Decrease column width"
 msgstr "Sütun genişliğini azalt"
 
@@ -5054,11 +5054,11 @@ msgstr "{0} adlı yazar bilgisini sil"
 msgid "Delete byline field?"
 msgstr "Yazar bilgisi alanı silinsin mi?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Delete column"
 msgstr "Sütunu sil"
 
-#: packages/admin/src/components/editor/TableControls.tsx:253
+#: packages/admin/src/components/editor/TableControls.tsx:273
 msgid "Delete columns"
 msgstr "Sütunları sil"
 
@@ -5135,11 +5135,11 @@ msgstr "{0} yönlendirmesini sil"
 msgid "Delete Redirect?"
 msgstr "Yönlendirme silinsin mi?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Delete row"
 msgstr "Satırı sil"
 
-#: packages/admin/src/components/editor/TableControls.tsx:251
+#: packages/admin/src/components/editor/TableControls.tsx:271
 msgid "Delete rows"
 msgstr "Satırları sil"
 
@@ -5151,7 +5151,7 @@ msgstr "Bölümü sil"
 msgid "Delete Section?"
 msgstr "Bölüm Silinsin mi?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Delete table"
 msgstr "Tabloyu sil"
 
@@ -5502,7 +5502,7 @@ msgstr "Etiket bulutunu göster"
 msgid "Displayed below the image as a visible caption."
 msgstr "Görselin altında resim yazısı olarak gösterilir."
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Distribute columns evenly"
 msgstr "Sütun genişliklerini eşitle"
 
@@ -5515,7 +5515,7 @@ msgstr "Bölücü"
 msgid "Dockerfile"
 msgstr "Docker dosyası"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Document"
 msgstr "Belge"
 
@@ -8311,27 +8311,27 @@ msgstr "Tanıtıcı kullanılamıyor"
 msgid "Has fields to fix"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column added"
 msgstr "Başlık sütunu eklendi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column removed"
 msgstr "Başlık sütunu kaldırıldı"
 
-#: packages/admin/src/components/editor/TableControls.tsx:167
+#: packages/admin/src/components/editor/TableControls.tsx:187
 msgid "Header row"
 msgstr "Başlık satırı"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row added"
 msgstr "Başlık satırı eklendi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row removed"
 msgstr "Başlık satırı kaldırıldı"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Headers"
 msgstr "Başlıklar"
 
@@ -8861,7 +8861,7 @@ msgstr "Otomatik belirlenen yazar bilgilerini dahil et"
 msgid "Incompatible"
 msgstr "Uyumsuz"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Increase column width"
 msgstr "Sütun genişliğini artır"
 
@@ -8962,11 +8962,11 @@ msgstr "Görsel ekle"
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Tarayıcı istediğinde güvenlik anahtarınızı takın veya ona dokunun."
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph after"
 msgstr "Sonrasına paragraf ekle"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph before"
 msgstr "Öncesine paragraf ekle"
 
@@ -8978,8 +8978,8 @@ msgstr "Ham HTML ekle"
 msgid "Insert Section"
 msgstr "Bölüm Ekle"
 
-#: packages/admin/src/components/editor/TableControls.tsx:169
-#: packages/admin/src/components/editor/TableControls.tsx:397
+#: packages/admin/src/components/editor/TableControls.tsx:189
+#: packages/admin/src/components/editor/TableControls.tsx:417
 msgid "Insert table"
 msgstr "Tablo ekle"
 
@@ -10153,7 +10153,7 @@ msgstr ""
 msgid "Menus Manage"
 msgstr "Menüler Yönet"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Merge selected cells"
 msgstr "Seçili hücreleri birleştir"
 
@@ -10211,7 +10211,7 @@ msgstr "Dakika"
 msgid "Missing SMTP configuration"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:269
+#: packages/admin/src/components/editor/TableControls.tsx:289
 msgid "Mixed"
 msgstr "Karışık"
 
@@ -10278,7 +10278,7 @@ msgstr "Görüntü boyutu hakkında daha fazla bilgi"
 msgid "More issues were found than are listed"
 msgstr "Listelenenden daha fazla sorun bulundu"
 
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:388
 msgid "More table actions"
 msgstr "Diğer tablo işlemleri"
 
@@ -10456,11 +10456,11 @@ msgstr "Görsel taşındı"
 msgid "Moved to {0}"
 msgstr "{0} klasörüne taşındı"
 
-#: packages/admin/src/components/editor/TableControls.tsx:236
+#: packages/admin/src/components/editor/TableControls.tsx:256
 msgid "Moved to paragraph after table"
 msgstr "Tablodan sonraki paragrafa geçildi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:235
+#: packages/admin/src/components/editor/TableControls.tsx:255
 msgid "Moved to paragraph before table"
 msgstr "Tablodan önceki paragrafa geçildi"
 
@@ -11605,11 +11605,11 @@ msgstr "Sayfalar"
 msgid "Paragraph"
 msgstr "Paragraf"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted after table"
 msgstr "Tablodan sonra paragraf eklendi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted before table"
 msgstr "Tablodan önce paragraf eklendi"
 
@@ -13172,7 +13172,7 @@ msgstr "{resendCooldown} saniye sonra yeniden gönder"
 msgid "Reset"
 msgstr "Sıfırla"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Reset column widths"
 msgstr "Sütun genişliklerini varsayılana döndür"
 
@@ -13519,17 +13519,17 @@ msgstr ""
 msgid "Route: {0} · Permission: {1}"
 msgstr "Yol: {0} · İzin: {1}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Row added above"
 msgstr "Üste satır eklendi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "Alta satır eklendi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:45
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Rows"
 msgstr "Satırlar"
 
@@ -14212,7 +14212,7 @@ msgstr ""
 msgid "Select at least one entry."
 msgstr "En az bir içerik kaydı seçin."
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select column"
 msgstr "Sütunu seç"
 
@@ -14279,11 +14279,11 @@ msgstr "Logo Seç"
 msgid "Select media"
 msgstr "Medya seçin"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select row"
 msgstr "Satırı seç"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select table"
 msgstr "Tabloyu seç"
 
@@ -14343,7 +14343,7 @@ msgstr "Seçilen medya"
 msgid "Selected posts"
 msgstr "Seçilen gönderiler"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Selection"
 msgstr "Seçim"
 
@@ -15058,7 +15058,7 @@ msgstr "spam"
 msgid "Spam"
 msgstr "Spam"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Split merged cell"
 msgstr "Birleştirilmiş hücreyi böl"
 
@@ -15276,8 +15276,8 @@ msgid "System Fields"
 msgstr "Sistem Alanları"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
-#: packages/admin/src/components/editor/TableControls.tsx:31
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:51
+#: packages/admin/src/components/editor/TableControls.tsx:388
 #: packages/admin/src/components/PortableTextEditor.tsx:609
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
@@ -15291,16 +15291,16 @@ msgstr "Tablo hücreleri yalnızca metin, bağlantı ve biçimlendirme kabul ede
 msgid "Table controls"
 msgstr "Tablo kontrolleri"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Table deleted"
 msgstr "Tablo silindi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:401
+#: packages/admin/src/components/editor/TableControls.tsx:421
 #: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "Tablo eklendi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:127
+#: packages/admin/src/components/editor/TableControls.tsx:147
 msgid "Table size"
 msgstr "Tablo boyutu"
 
@@ -16552,11 +16552,11 @@ msgstr "Bugün"
 msgid "Toggle"
 msgstr "Seçimi değiştir"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header column"
 msgstr "Başlık sütununu aç veya kapat"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header row"
 msgstr "Başlık satırını değiştir"
 
@@ -17915,7 +17915,7 @@ msgstr "Widget'lar"
 msgid "Width"
 msgstr "Genişlik"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Widths"
 msgstr "Genişlikler"
 

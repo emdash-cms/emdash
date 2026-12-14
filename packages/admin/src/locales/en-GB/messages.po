@@ -368,8 +368,8 @@ msgstr "{0, plural, one {# relation this content type takes part in} other {# re
 #. placeholder {0}: state.rows
 #. placeholder {1}: controls.columns
 #. placeholder {1}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:190
-#: packages/admin/src/components/editor/TableControls.tsx:223
+#: packages/admin/src/components/editor/TableControls.tsx:210
+#: packages/admin/src/components/editor/TableControls.tsx:243
 #: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
@@ -430,7 +430,7 @@ msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {At least # character} other {At least # characters}}"
 
 #. placeholder {0}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:230
+#: packages/admin/src/components/editor/TableControls.tsx:250
 msgid "{0, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{0, plural, one {Column deleted} other {# columns deleted}}"
 
@@ -455,7 +455,7 @@ msgid "{0, plural, one {Permanently delete # comment? This cannot be undone.} ot
 msgstr "{0, plural, one {Permanently delete # comment? This cannot be undone.} other {Permanently delete # comments? This cannot be undone.}}"
 
 #. placeholder {0}: state.rows
-#: packages/admin/src/components/editor/TableControls.tsx:228
+#: packages/admin/src/components/editor/TableControls.tsx:248
 msgid "{0, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{0, plural, one {Row deleted} other {# rows deleted}}"
 
@@ -659,7 +659,7 @@ msgstr "{characters, plural, one {# character} other {# characters}}"
 msgid "{collectionLabel} pagination"
 msgstr "{collectionLabel} pagination"
 
-#: packages/admin/src/components/editor/TableControls.tsx:199
+#: packages/admin/src/components/editor/TableControls.tsx:219
 msgid "{columns, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{columns, plural, one {Column deleted} other {# columns deleted}}"
 
@@ -1036,7 +1036,7 @@ msgstr "{policyRejected, plural, one {Open the affected entry, fix the reason sh
 msgid "{position} of {total}"
 msgstr "{position} of {total}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:122
+#: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{previewRows} × {previewColumns} table"
 msgstr "{previewRows} × {previewColumns} table"
 
@@ -1062,11 +1062,11 @@ msgstr "{rejectedCount, plural, one {# file was not added.} other {# files were 
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
 msgstr "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:142
+#: packages/admin/src/components/editor/TableControls.tsx:162
 msgid "{row} × {column} table"
 msgstr "{row} × {column} table"
 
-#: packages/admin/src/components/editor/TableControls.tsx:197
+#: packages/admin/src/components/editor/TableControls.tsx:217
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {Row deleted} other {# rows deleted}}"
 
@@ -1724,12 +1724,12 @@ msgstr "Add byline"
 msgid "Add caption"
 msgstr "Add caption"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "Add column after"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Add column before"
 msgstr "Add column before"
 
@@ -1854,11 +1854,11 @@ msgstr "Add reference"
 msgid "Add references"
 msgstr "Add references"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Add row above"
 msgstr "Add row above"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "Add row below"
@@ -3190,15 +3190,15 @@ msgstr "Categories ({0})"
 msgid "Categories & Tags"
 msgstr "Categories & Tags"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cell split"
 msgstr "Cell split"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells"
 msgstr "Cells"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells merged"
 msgstr "Cells merged"
 
@@ -3801,20 +3801,20 @@ msgstr "Collections and fields, all content with drafts, revisions, scheduled po
 msgid "Collections created:"
 msgstr "Collections created:"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "Column added after"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Column added before"
 msgstr "Column added before"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width decreased"
 msgstr "Column width decreased"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width increased"
 msgstr "Column width increased"
 
@@ -3822,17 +3822,17 @@ msgstr "Column width increased"
 msgid "Column width resized"
 msgstr "Column width resized"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column widths reset"
 msgstr "Column widths reset"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:249
-#: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:46
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Columns"
 msgstr "Columns"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Columns distributed evenly"
 msgstr "Columns distributed evenly"
 
@@ -4791,7 +4791,7 @@ msgstr "CSS code"
 msgid "current"
 msgstr "current"
 
-#: packages/admin/src/components/editor/TableControls.tsx:224
+#: packages/admin/src/components/editor/TableControls.tsx:244
 msgid "Current cell"
 msgstr "Current cell"
 
@@ -4900,7 +4900,7 @@ msgstr "Decimal number"
 msgid "Declared permissions"
 msgstr "Declared permissions"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Decrease column width"
 msgstr "Decrease column width"
 
@@ -5054,11 +5054,11 @@ msgstr "Delete byline {0}"
 msgid "Delete byline field?"
 msgstr "Delete byline field?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Delete column"
 msgstr "Delete column"
 
-#: packages/admin/src/components/editor/TableControls.tsx:253
+#: packages/admin/src/components/editor/TableControls.tsx:273
 msgid "Delete columns"
 msgstr "Delete columns"
 
@@ -5135,11 +5135,11 @@ msgstr "Delete redirect {0}"
 msgid "Delete Redirect?"
 msgstr "Delete Redirect?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Delete row"
 msgstr "Delete row"
 
-#: packages/admin/src/components/editor/TableControls.tsx:251
+#: packages/admin/src/components/editor/TableControls.tsx:271
 msgid "Delete rows"
 msgstr "Delete rows"
 
@@ -5151,7 +5151,7 @@ msgstr "Delete section"
 msgid "Delete Section?"
 msgstr "Delete Section?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Delete table"
 msgstr "Delete table"
 
@@ -5502,7 +5502,7 @@ msgstr "Display tag cloud"
 msgid "Displayed below the image as a visible caption."
 msgstr "Displayed below the image as a visible caption."
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Distribute columns evenly"
 msgstr "Distribute columns evenly"
 
@@ -5515,7 +5515,7 @@ msgstr "Divider"
 msgid "Dockerfile"
 msgstr "Dockerfile"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Document"
 msgstr "Document"
 
@@ -8311,27 +8311,27 @@ msgstr "Handle unavailable"
 msgid "Has fields to fix"
 msgstr "Has fields to fix"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column added"
 msgstr "Header column added"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column removed"
 msgstr "Header column removed"
 
-#: packages/admin/src/components/editor/TableControls.tsx:167
+#: packages/admin/src/components/editor/TableControls.tsx:187
 msgid "Header row"
 msgstr "Header row"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row added"
 msgstr "Header row added"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row removed"
 msgstr "Header row removed"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Headers"
 msgstr "Headers"
 
@@ -8861,7 +8861,7 @@ msgstr "Include inferred bylines"
 msgid "Incompatible"
 msgstr "Incompatible"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Increase column width"
 msgstr "Increase column width"
 
@@ -8962,11 +8962,11 @@ msgstr "Insert image"
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Insert or tap your security key when the browser asks."
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph after"
 msgstr "Insert paragraph after"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph before"
 msgstr "Insert paragraph before"
 
@@ -8978,8 +8978,8 @@ msgstr "Insert raw HTML"
 msgid "Insert Section"
 msgstr "Insert Section"
 
-#: packages/admin/src/components/editor/TableControls.tsx:169
-#: packages/admin/src/components/editor/TableControls.tsx:397
+#: packages/admin/src/components/editor/TableControls.tsx:189
+#: packages/admin/src/components/editor/TableControls.tsx:417
 msgid "Insert table"
 msgstr "Insert table"
 
@@ -10153,7 +10153,7 @@ msgstr ""
 msgid "Menus Manage"
 msgstr "Menus Manage"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Merge selected cells"
 msgstr "Merge selected cells"
 
@@ -10211,7 +10211,7 @@ msgstr "Minute"
 msgid "Missing SMTP configuration"
 msgstr "Missing SMTP configuration"
 
-#: packages/admin/src/components/editor/TableControls.tsx:269
+#: packages/admin/src/components/editor/TableControls.tsx:289
 msgid "Mixed"
 msgstr "Mixed"
 
@@ -10278,7 +10278,7 @@ msgstr "More information about Display size"
 msgid "More issues were found than are listed"
 msgstr "More issues were found than are listed"
 
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:388
 msgid "More table actions"
 msgstr "More table actions"
 
@@ -10456,11 +10456,11 @@ msgstr "Moved an image"
 msgid "Moved to {0}"
 msgstr "Moved to {0}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:236
+#: packages/admin/src/components/editor/TableControls.tsx:256
 msgid "Moved to paragraph after table"
 msgstr "Moved to paragraph after table"
 
-#: packages/admin/src/components/editor/TableControls.tsx:235
+#: packages/admin/src/components/editor/TableControls.tsx:255
 msgid "Moved to paragraph before table"
 msgstr "Moved to paragraph before table"
 
@@ -11605,11 +11605,11 @@ msgstr "Pages"
 msgid "Paragraph"
 msgstr "Paragraph"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted after table"
 msgstr "Paragraph inserted after table"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted before table"
 msgstr "Paragraph inserted before table"
 
@@ -13172,7 +13172,7 @@ msgstr "Resend in {resendCooldown}s"
 msgid "Reset"
 msgstr "Reset"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Reset column widths"
 msgstr "Reset column widths"
 
@@ -13519,17 +13519,17 @@ msgstr ""
 msgid "Route: {0} · Permission: {1}"
 msgstr "Route: {0} · Permission: {1}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Row added above"
 msgstr "Row added above"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "Row added below"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:45
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Rows"
 msgstr "Rows"
 
@@ -14212,7 +14212,7 @@ msgstr "Select and configure the provider that delivers all outgoing email."
 msgid "Select at least one entry."
 msgstr "Select at least one entry."
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select column"
 msgstr "Select column"
 
@@ -14279,11 +14279,11 @@ msgstr "Select Logo"
 msgid "Select media"
 msgstr "Select media"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select row"
 msgstr "Select row"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select table"
 msgstr "Select table"
 
@@ -14343,7 +14343,7 @@ msgstr "Selected media"
 msgid "Selected posts"
 msgstr "Selected posts"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Selection"
 msgstr "Selection"
 
@@ -15058,7 +15058,7 @@ msgstr "spam"
 msgid "Spam"
 msgstr "Spam"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Split merged cell"
 msgstr "Split merged cell"
 
@@ -15276,8 +15276,8 @@ msgid "System Fields"
 msgstr "System Fields"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
-#: packages/admin/src/components/editor/TableControls.tsx:31
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:51
+#: packages/admin/src/components/editor/TableControls.tsx:388
 #: packages/admin/src/components/PortableTextEditor.tsx:609
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
@@ -15291,16 +15291,16 @@ msgstr "Table cells accept text, links, and formatting only."
 msgid "Table controls"
 msgstr "Table controls"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Table deleted"
 msgstr "Table deleted"
 
-#: packages/admin/src/components/editor/TableControls.tsx:401
+#: packages/admin/src/components/editor/TableControls.tsx:421
 #: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "Table inserted"
 
-#: packages/admin/src/components/editor/TableControls.tsx:127
+#: packages/admin/src/components/editor/TableControls.tsx:147
 msgid "Table size"
 msgstr "Table size"
 
@@ -16552,11 +16552,11 @@ msgstr "Today"
 msgid "Toggle"
 msgstr "Toggle"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header column"
 msgstr "Toggle header column"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header row"
 msgstr "Toggle header row"
 
@@ -17915,7 +17915,7 @@ msgstr "Widgets"
 msgid "Width"
 msgstr "Width"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Widths"
 msgstr "Widths"
 

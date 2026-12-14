@@ -368,8 +368,8 @@ msgstr "{0, plural, one {# relation, som denne indholdstype indgår i} other {# 
 #. placeholder {0}: state.rows
 #. placeholder {1}: controls.columns
 #. placeholder {1}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:190
-#: packages/admin/src/components/editor/TableControls.tsx:223
+#: packages/admin/src/components/editor/TableControls.tsx:210
+#: packages/admin/src/components/editor/TableControls.tsx:243
 #: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# række} other {# rækker}} × {1, plural, one {# kolonne} other {# kolonner}} valgt"
@@ -430,7 +430,7 @@ msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Mindst # tegn} other {Mindst # tegn}}"
 
 #. placeholder {0}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:230
+#: packages/admin/src/components/editor/TableControls.tsx:250
 msgid "{0, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{0, plural, one {Kolonne slettet} other {# kolonner slettet}}"
 
@@ -455,7 +455,7 @@ msgid "{0, plural, one {Permanently delete # comment? This cannot be undone.} ot
 msgstr ""
 
 #. placeholder {0}: state.rows
-#: packages/admin/src/components/editor/TableControls.tsx:228
+#: packages/admin/src/components/editor/TableControls.tsx:248
 msgid "{0, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{0, plural, one {Række slettet} other {# rækker slettet}}"
 
@@ -659,7 +659,7 @@ msgstr "{characters, plural, one {# tegn} other {# tegn}}"
 msgid "{collectionLabel} pagination"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:199
+#: packages/admin/src/components/editor/TableControls.tsx:219
 msgid "{columns, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{columns, plural, one {Kolonne slettet} other {# kolonner slettet}}"
 
@@ -1036,7 +1036,7 @@ msgstr ""
 msgid "{position} of {total}"
 msgstr "{position} af {total}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:122
+#: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{previewRows} × {previewColumns} table"
 msgstr "{previewRows} × {previewColumns} tabel"
 
@@ -1062,11 +1062,11 @@ msgstr "{rejectedCount, plural, one {# fil blev ikke tilføjet.} other {# filer 
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
 msgstr "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> billed URL opdateret i {updatedContentItems, plural, one {<contentCount>#</contentCount> indlæg} other {<contentCount>#</contentCount> indlæg}}} other {<rewrittenCount>#</rewrittenCount> billed URL'er opdateret i {updatedContentItems, plural, one {<contentCount>#</contentCount> indlæg} other {<contentCount>#</contentCount> indlæg}}}}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:142
+#: packages/admin/src/components/editor/TableControls.tsx:162
 msgid "{row} × {column} table"
 msgstr "{row} × {column} tabel"
 
-#: packages/admin/src/components/editor/TableControls.tsx:197
+#: packages/admin/src/components/editor/TableControls.tsx:217
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {Række slettet} other {# rækker slettet}}"
 
@@ -1724,12 +1724,12 @@ msgstr "Tilføj byline"
 msgid "Add caption"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "Tilføj kolonne efter"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Add column before"
 msgstr "Tilføj kolonne før"
 
@@ -1854,11 +1854,11 @@ msgstr "Tilføj reference"
 msgid "Add references"
 msgstr "Tilføj referencer"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Add row above"
 msgstr "Tilføj række over"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "Tilføj række under"
@@ -3190,15 +3190,15 @@ msgstr "Kategorier ({0})"
 msgid "Categories & Tags"
 msgstr "Kategorier og tags"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cell split"
 msgstr "Celle opdelt"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells"
 msgstr "Celler"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells merged"
 msgstr "Celler flettet"
 
@@ -3801,20 +3801,20 @@ msgstr "Samlinger og felter, alt indhold med kladder, revisioner, planlagte indl
 msgid "Collections created:"
 msgstr "Oprettede samlinger:"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "Kolonne tilføjet efter"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Column added before"
 msgstr "Kolonne tilføjet før"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width decreased"
 msgstr "Kolonnebredde formindsket"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width increased"
 msgstr "Kolonnebredde forøget"
 
@@ -3822,17 +3822,17 @@ msgstr "Kolonnebredde forøget"
 msgid "Column width resized"
 msgstr "Kolonnebredde ændret"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column widths reset"
 msgstr "Kolonnebredder nulstillet"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:249
-#: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:46
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Columns"
 msgstr "Kolonner"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Columns distributed evenly"
 msgstr "Kolonner fordelt jævnt"
 
@@ -4791,7 +4791,7 @@ msgstr ""
 msgid "current"
 msgstr "aktuel"
 
-#: packages/admin/src/components/editor/TableControls.tsx:224
+#: packages/admin/src/components/editor/TableControls.tsx:244
 msgid "Current cell"
 msgstr "Aktuel celle"
 
@@ -4900,7 +4900,7 @@ msgstr "Decimaltal"
 msgid "Declared permissions"
 msgstr "Erklærede tilladelser"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Decrease column width"
 msgstr "Gør kolonnen smallere"
 
@@ -5054,11 +5054,11 @@ msgstr "Slet byline {0}"
 msgid "Delete byline field?"
 msgstr "Slet bylinefelt?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Delete column"
 msgstr "Slet kolonne"
 
-#: packages/admin/src/components/editor/TableControls.tsx:253
+#: packages/admin/src/components/editor/TableControls.tsx:273
 msgid "Delete columns"
 msgstr "Slet kolonner"
 
@@ -5135,11 +5135,11 @@ msgstr "Slet omdirigeringen {0}"
 msgid "Delete Redirect?"
 msgstr "Slet omdirigering?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Delete row"
 msgstr "Slet række"
 
-#: packages/admin/src/components/editor/TableControls.tsx:251
+#: packages/admin/src/components/editor/TableControls.tsx:271
 msgid "Delete rows"
 msgstr "Slet rækker"
 
@@ -5151,7 +5151,7 @@ msgstr "Slet sektion"
 msgid "Delete Section?"
 msgstr "Slet sektion?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Delete table"
 msgstr "Slet tabel"
 
@@ -5502,7 +5502,7 @@ msgstr "Vis tagsky"
 msgid "Displayed below the image as a visible caption."
 msgstr "Vises under billedet som en synlig billedtekst."
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Distribute columns evenly"
 msgstr "Fordel kolonner ligeligt"
 
@@ -5515,7 +5515,7 @@ msgstr "Skillelinje"
 msgid "Dockerfile"
 msgstr "Dockerfile"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Document"
 msgstr "Dokument"
 
@@ -8311,27 +8311,27 @@ msgstr "Handle ikke tilgængeligt"
 msgid "Has fields to fix"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column added"
 msgstr "Overskriftskolonne tilføjet"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column removed"
 msgstr "Overskriftskolonne fjernet"
 
-#: packages/admin/src/components/editor/TableControls.tsx:167
+#: packages/admin/src/components/editor/TableControls.tsx:187
 msgid "Header row"
 msgstr "Overskriftsrække"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row added"
 msgstr "Overskriftsrække tilføjet"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row removed"
 msgstr "Overskriftsrække fjernet"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Headers"
 msgstr "Overskrifter"
 
@@ -8861,7 +8861,7 @@ msgstr "Inkluder udledte bylines"
 msgid "Incompatible"
 msgstr "Inkompatibel"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Increase column width"
 msgstr "Øg kolonnebredden"
 
@@ -8962,11 +8962,11 @@ msgstr "Indsæt billede"
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Indsæt eller tryk på din sikkerhedsnøgle, når browseren beder om det."
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph after"
 msgstr "Indsæt afsnit efter"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph before"
 msgstr "Indsæt afsnit før"
 
@@ -8978,8 +8978,8 @@ msgstr "Indsæt rå HTML"
 msgid "Insert Section"
 msgstr "Indsæt sektion"
 
-#: packages/admin/src/components/editor/TableControls.tsx:169
-#: packages/admin/src/components/editor/TableControls.tsx:397
+#: packages/admin/src/components/editor/TableControls.tsx:189
+#: packages/admin/src/components/editor/TableControls.tsx:417
 msgid "Insert table"
 msgstr "Indsæt tabel"
 
@@ -10153,7 +10153,7 @@ msgstr ""
 msgid "Menus Manage"
 msgstr "Menuer (administrer)"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Merge selected cells"
 msgstr "Flet valgte celler"
 
@@ -10211,7 +10211,7 @@ msgstr "Minut"
 msgid "Missing SMTP configuration"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:269
+#: packages/admin/src/components/editor/TableControls.tsx:289
 msgid "Mixed"
 msgstr "Blandet"
 
@@ -10278,7 +10278,7 @@ msgstr "Mere information om visningsstørrelse"
 msgid "More issues were found than are listed"
 msgstr "Der blev fundet flere problemer, end der er vist"
 
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:388
 msgid "More table actions"
 msgstr "Flere tabelhandlinger"
 
@@ -10456,11 +10456,11 @@ msgstr ""
 msgid "Moved to {0}"
 msgstr "Flyttet til {0}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:236
+#: packages/admin/src/components/editor/TableControls.tsx:256
 msgid "Moved to paragraph after table"
 msgstr "Flyttet til afsnittet efter tabellen"
 
-#: packages/admin/src/components/editor/TableControls.tsx:235
+#: packages/admin/src/components/editor/TableControls.tsx:255
 msgid "Moved to paragraph before table"
 msgstr "Flyttet til afsnittet før tabellen"
 
@@ -11605,11 +11605,11 @@ msgstr "Sider"
 msgid "Paragraph"
 msgstr "Afsnit"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted after table"
 msgstr "Afsnit indsat efter tabellen"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted before table"
 msgstr "Afsnit indsat før tabellen"
 
@@ -13172,7 +13172,7 @@ msgstr "Send igen om {resendCooldown} s"
 msgid "Reset"
 msgstr "Nulstil"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Reset column widths"
 msgstr "Nulstil kolonnebredder"
 
@@ -13519,17 +13519,17 @@ msgstr ""
 msgid "Route: {0} · Permission: {1}"
 msgstr "Rute: {0} · Tilladelse: {1}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Row added above"
 msgstr "Række tilføjet ovenfor"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "Række tilføjet nedenfor"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:45
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Rows"
 msgstr "Rækker"
 
@@ -14212,7 +14212,7 @@ msgstr ""
 msgid "Select at least one entry."
 msgstr "Vælg mindst ét indlæg."
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select column"
 msgstr "Vælg kolonne"
 
@@ -14279,11 +14279,11 @@ msgstr "Vælg logo"
 msgid "Select media"
 msgstr "Vælg medie"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select row"
 msgstr "Vælg række"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select table"
 msgstr "Vælg tabel"
 
@@ -14343,7 +14343,7 @@ msgstr "Valgte media"
 msgid "Selected posts"
 msgstr "Valgte indlæg"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Selection"
 msgstr "Markering"
 
@@ -15058,7 +15058,7 @@ msgstr "spam"
 msgid "Spam"
 msgstr "Spam"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Split merged cell"
 msgstr "Opdel flettet celle"
 
@@ -15276,8 +15276,8 @@ msgid "System Fields"
 msgstr "Systemfelter"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
-#: packages/admin/src/components/editor/TableControls.tsx:31
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:51
+#: packages/admin/src/components/editor/TableControls.tsx:388
 #: packages/admin/src/components/PortableTextEditor.tsx:609
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
@@ -15291,16 +15291,16 @@ msgstr "Tabelceller accepterer kun tekst, links og formatering."
 msgid "Table controls"
 msgstr "Tabelkontroller"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Table deleted"
 msgstr "Tabel slettet"
 
-#: packages/admin/src/components/editor/TableControls.tsx:401
+#: packages/admin/src/components/editor/TableControls.tsx:421
 #: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "Tabel indsat"
 
-#: packages/admin/src/components/editor/TableControls.tsx:127
+#: packages/admin/src/components/editor/TableControls.tsx:147
 msgid "Table size"
 msgstr "Tabelstørrelse"
 
@@ -16552,11 +16552,11 @@ msgstr ""
 msgid "Toggle"
 msgstr "Slå til/fra"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header column"
 msgstr "Slå overskriftskolonne til/fra"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header row"
 msgstr "Slå overskriftsrække til/fra"
 
@@ -17915,7 +17915,7 @@ msgstr "Widgets"
 msgid "Width"
 msgstr "Bredde"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Widths"
 msgstr "Bredder"
 

@@ -369,8 +369,8 @@ msgstr "{0, plural, one {קשר אחד שסוג התוכן הזה משתתף ב�
 #. placeholder {0}: state.rows
 #. placeholder {1}: controls.columns
 #. placeholder {1}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:190
-#: packages/admin/src/components/editor/TableControls.tsx:223
+#: packages/admin/src/components/editor/TableControls.tsx:210
+#: packages/admin/src/components/editor/TableControls.tsx:243
 #: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "נבחרו {0, plural, one {שורה אחת} two {שתי שורות} other {# שורות}} × {1, plural, one {עמודה אחת} two {שתי עמודות} other {# עמודות}}"
@@ -431,7 +431,7 @@ msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {תו אחד לפחות} two {שני תווים לפחות} other {# תווים לפחות}}"
 
 #. placeholder {0}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:230
+#: packages/admin/src/components/editor/TableControls.tsx:250
 msgid "{0, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{0, plural, one {עמודה נמחקה} two {שתי עמודות נמחקו} other {# עמודות נמחקו}}"
 
@@ -456,7 +456,7 @@ msgid "{0, plural, one {Permanently delete # comment? This cannot be undone.} ot
 msgstr ""
 
 #. placeholder {0}: state.rows
-#: packages/admin/src/components/editor/TableControls.tsx:228
+#: packages/admin/src/components/editor/TableControls.tsx:248
 msgid "{0, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{0, plural, one {שורה נמחקה} two {שתי שורות נמחקו} other {# שורות נמחקו}}"
 
@@ -660,7 +660,7 @@ msgstr "{characters, plural, one {תו אחד} two {שני תווים} other {# 
 msgid "{collectionLabel} pagination"
 msgstr "חלוקת {collectionLabel} לעמודים"
 
-#: packages/admin/src/components/editor/TableControls.tsx:199
+#: packages/admin/src/components/editor/TableControls.tsx:219
 msgid "{columns, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{columns, plural, one {עמודה נמחקה} two {שתי עמודות נמחקו} other {# עמודות נמחקו}}"
 
@@ -1037,7 +1037,7 @@ msgstr ""
 msgid "{position} of {total}"
 msgstr "{position} מתוך {total}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:122
+#: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{previewRows} × {previewColumns} table"
 msgstr "טבלה {previewRows} × {previewColumns}"
 
@@ -1063,11 +1063,11 @@ msgstr "{rejectedCount, plural, one {קובץ אחד לא נוסף.} two {שני
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
 msgstr "{rewrittenUrls, plural, one {URL של תמונה אחת עודכן ב-{updatedContentItems, plural, one {<contentCount>#</contentCount> פריט תוכן} two {<contentCount>#</contentCount> פריטי תוכן} other {<contentCount>#</contentCount> פריטי תוכן}}} two {<rewrittenCount>#</rewrittenCount> כתובות URL של תמונות עודכנו ב-{updatedContentItems, plural, one {<contentCount>#</contentCount> פריט תוכן} two {<contentCount>#</contentCount> פריטי תוכן} other {<contentCount>#</contentCount> פריטי תוכן}}} other {<rewrittenCount>#</rewrittenCount> כתובות URL של תמונות עודכנו ב-{updatedContentItems, plural, one {<contentCount>#</contentCount> פריט תוכן} two {<contentCount>#</contentCount> פריטי תוכן} other {<contentCount>#</contentCount> פריטי תוכן}}}}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:142
+#: packages/admin/src/components/editor/TableControls.tsx:162
 msgid "{row} × {column} table"
 msgstr "טבלה {row} × {column}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:197
+#: packages/admin/src/components/editor/TableControls.tsx:217
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {שורה נמחקה} two {שתי שורות נמחקו} other {# שורות נמחקו}}"
 
@@ -1725,12 +1725,12 @@ msgstr "הוספת קרדיט"
 msgid "Add caption"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "הוספת עמודה אחרי"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Add column before"
 msgstr "הוספת עמודה לפני"
 
@@ -1855,11 +1855,11 @@ msgstr "הוספת קישור"
 msgid "Add references"
 msgstr "הוספת קישורים"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Add row above"
 msgstr "הוספת שורה מעל"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "הוספת שורה מתחת"
@@ -3191,15 +3191,15 @@ msgstr "קטגוריות ({0})"
 msgid "Categories & Tags"
 msgstr "קטגוריות ותגיות"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cell split"
 msgstr "פיצול תא"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells"
 msgstr "תאים"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells merged"
 msgstr "התאים מוזגו"
 
@@ -3802,20 +3802,20 @@ msgstr "אוספים ושדות, כל התוכן כולל טיוטות, גרסא
 msgid "Collections created:"
 msgstr "אוספים שנוצרו:"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "עמודה נוספה אחרי"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Column added before"
 msgstr "עמודה נוספה לפני"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width decreased"
 msgstr "רוחב העמודה הוקטן"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width increased"
 msgstr "רוחב העמודה הוגדל"
 
@@ -3823,17 +3823,17 @@ msgstr "רוחב העמודה הוגדל"
 msgid "Column width resized"
 msgstr "רוחב העמודה שונה"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column widths reset"
 msgstr "רוחבי העמודות אופסו"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:249
-#: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:46
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Columns"
 msgstr "עמודות"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Columns distributed evenly"
 msgstr "העמודות חולקו באופן שווה"
 
@@ -4792,7 +4792,7 @@ msgstr "קוד CSS"
 msgid "current"
 msgstr "נוכחי"
 
-#: packages/admin/src/components/editor/TableControls.tsx:224
+#: packages/admin/src/components/editor/TableControls.tsx:244
 msgid "Current cell"
 msgstr "תא נוכחי"
 
@@ -4901,7 +4901,7 @@ msgstr "מספר עשרוני"
 msgid "Declared permissions"
 msgstr "הרשאות מוצהרות"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Decrease column width"
 msgstr "הקטנת רוחב עמודה"
 
@@ -5055,11 +5055,11 @@ msgstr "מחיקת הקרדיט {0}"
 msgid "Delete byline field?"
 msgstr "למחוק את שדה הקרדיט?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Delete column"
 msgstr "מחיקת עמודה"
 
-#: packages/admin/src/components/editor/TableControls.tsx:253
+#: packages/admin/src/components/editor/TableControls.tsx:273
 msgid "Delete columns"
 msgstr "מחיקת עמודות"
 
@@ -5136,11 +5136,11 @@ msgstr "מחיקת הפניה {0}"
 msgid "Delete Redirect?"
 msgstr "למחוק הפניה?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Delete row"
 msgstr "מחיקת שורה"
 
-#: packages/admin/src/components/editor/TableControls.tsx:251
+#: packages/admin/src/components/editor/TableControls.tsx:271
 msgid "Delete rows"
 msgstr "מחיקת שורות"
 
@@ -5152,7 +5152,7 @@ msgstr "מחיקת מקטע"
 msgid "Delete Section?"
 msgstr "למחוק מקטע?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Delete table"
 msgstr "מחיקת טבלה"
 
@@ -5503,7 +5503,7 @@ msgstr "הצגת ענן תגיות"
 msgid "Displayed below the image as a visible caption."
 msgstr "מוצג מתחת לתמונה ככיתוב גלוי."
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Distribute columns evenly"
 msgstr "חלוקת עמודות באופן שווה"
 
@@ -5516,7 +5516,7 @@ msgstr "מפריד"
 msgid "Dockerfile"
 msgstr "קובץ Dockerfile"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Document"
 msgstr "מסמך"
 
@@ -8312,27 +8312,27 @@ msgstr "הכינוי אינו זמין"
 msgid "Has fields to fix"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column added"
 msgstr "עמודת כותרת נוספה"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column removed"
 msgstr "עמודת כותרת הוסרה"
 
-#: packages/admin/src/components/editor/TableControls.tsx:167
+#: packages/admin/src/components/editor/TableControls.tsx:187
 msgid "Header row"
 msgstr "שורת כותרת"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row added"
 msgstr "שורת כותרת נוספה"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row removed"
 msgstr "שורת כותרת הוסרה"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Headers"
 msgstr "כותרות"
 
@@ -8862,7 +8862,7 @@ msgstr "הכללת קרדיטים שהוסקו"
 msgid "Incompatible"
 msgstr "לא תואם"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Increase column width"
 msgstr "הגדלת רוחב עמודה"
 
@@ -8963,11 +8963,11 @@ msgstr "הוספת תמונה"
 msgid "Insert or tap your security key when the browser asks."
 msgstr "הכניסו או הקישו על מפתח האבטחה שלכם כשהדפדפן מבקש זאת."
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph after"
 msgstr "הוספת פסקה אחרי"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph before"
 msgstr "הוספת פסקה לפני"
 
@@ -8979,8 +8979,8 @@ msgstr "הוספת HTML גולמי"
 msgid "Insert Section"
 msgstr "הוספת מקטע"
 
-#: packages/admin/src/components/editor/TableControls.tsx:169
-#: packages/admin/src/components/editor/TableControls.tsx:397
+#: packages/admin/src/components/editor/TableControls.tsx:189
+#: packages/admin/src/components/editor/TableControls.tsx:417
 msgid "Insert table"
 msgstr "הוספת טבלה"
 
@@ -10154,7 +10154,7 @@ msgstr ""
 msgid "Menus Manage"
 msgstr "ניהול תפריטים"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Merge selected cells"
 msgstr "מיזוג תאים נבחרים"
 
@@ -10212,7 +10212,7 @@ msgstr "דקה"
 msgid "Missing SMTP configuration"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:269
+#: packages/admin/src/components/editor/TableControls.tsx:289
 msgid "Mixed"
 msgstr "מעורב"
 
@@ -10279,7 +10279,7 @@ msgstr "מידע נוסף על גודל תצוגה"
 msgid "More issues were found than are listed"
 msgstr "נמצאו יותר בעיות ממה שמוצג ברשימה"
 
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:388
 msgid "More table actions"
 msgstr "פעולות טבלה נוספות"
 
@@ -10457,11 +10457,11 @@ msgstr ""
 msgid "Moved to {0}"
 msgstr "הועבר אל {0}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:236
+#: packages/admin/src/components/editor/TableControls.tsx:256
 msgid "Moved to paragraph after table"
 msgstr "הועבר לפסקה אחרי הטבלה"
 
-#: packages/admin/src/components/editor/TableControls.tsx:235
+#: packages/admin/src/components/editor/TableControls.tsx:255
 msgid "Moved to paragraph before table"
 msgstr "הועבר לפסקה לפני הטבלה"
 
@@ -11606,11 +11606,11 @@ msgstr "עמודים"
 msgid "Paragraph"
 msgstr "פסקה"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted after table"
 msgstr "פסקה נוספה אחרי הטבלה"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted before table"
 msgstr "פסקה נוספה לפני הטבלה"
 
@@ -13173,7 +13173,7 @@ msgstr "שליחה מחדש בעוד {resendCooldown} שניות"
 msgid "Reset"
 msgstr "איפוס"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Reset column widths"
 msgstr "איפוס רוחבי עמודות"
 
@@ -13520,17 +13520,17 @@ msgstr ""
 msgid "Route: {0} · Permission: {1}"
 msgstr "נתיב: {0} · הרשאה: {1}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Row added above"
 msgstr "שורה נוספה מעל"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "שורה נוספה מתחת"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:45
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Rows"
 msgstr "שורות"
 
@@ -14213,7 +14213,7 @@ msgstr ""
 msgid "Select at least one entry."
 msgstr "בחרו פריט אחד לפחות."
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select column"
 msgstr "בחירת עמודה"
 
@@ -14280,11 +14280,11 @@ msgstr "בחירת לוגו"
 msgid "Select media"
 msgstr "בחירת מדיה"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select row"
 msgstr "בחירת שורה"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select table"
 msgstr "בחירת טבלה"
 
@@ -14344,7 +14344,7 @@ msgstr "מדיה שנבחרה"
 msgid "Selected posts"
 msgstr "פוסטים שנבחרו"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Selection"
 msgstr "בחירה"
 
@@ -15059,7 +15059,7 @@ msgstr "ספאם"
 msgid "Spam"
 msgstr "ספאם"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Split merged cell"
 msgstr "פיצול תא ממוזג"
 
@@ -15277,8 +15277,8 @@ msgid "System Fields"
 msgstr "שדות מערכת"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
-#: packages/admin/src/components/editor/TableControls.tsx:31
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:51
+#: packages/admin/src/components/editor/TableControls.tsx:388
 #: packages/admin/src/components/PortableTextEditor.tsx:609
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
@@ -15292,16 +15292,16 @@ msgstr "תאי טבלה מקבלים טקסט, קישורים ועיצוב בל�
 msgid "Table controls"
 msgstr "פקדי טבלה"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Table deleted"
 msgstr "הטבלה נמחקה"
 
-#: packages/admin/src/components/editor/TableControls.tsx:401
+#: packages/admin/src/components/editor/TableControls.tsx:421
 #: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "הטבלה נוספה"
 
-#: packages/admin/src/components/editor/TableControls.tsx:127
+#: packages/admin/src/components/editor/TableControls.tsx:147
 msgid "Table size"
 msgstr "גודל טבלה"
 
@@ -16553,11 +16553,11 @@ msgstr "היום"
 msgid "Toggle"
 msgstr "החלפה"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header column"
 msgstr "החלפת מצב עמודת כותרת"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header row"
 msgstr "החלפת מצב שורת כותרת"
 
@@ -17916,7 +17916,7 @@ msgstr "וידג׳טים"
 msgid "Width"
 msgstr "רוחב"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Widths"
 msgstr "רוחבים"
 

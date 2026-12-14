@@ -368,8 +368,8 @@ msgstr "{0, plural, one {# ryšys su šiuo turinio tipu} few {# ryšiai su šiuo
 #. placeholder {0}: state.rows
 #. placeholder {1}: controls.columns
 #. placeholder {1}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:190
-#: packages/admin/src/components/editor/TableControls.tsx:223
+#: packages/admin/src/components/editor/TableControls.tsx:210
+#: packages/admin/src/components/editor/TableControls.tsx:243
 #: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "Pasirinkta: {0, plural, one {# eilutė} few {# eilutės} many {# eilutės} other {# eilučių}} × {1, plural, one {# stulpelis} few {# stulpeliai} many {# stulpelio} other {# stulpelių}}"
@@ -430,7 +430,7 @@ msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Bent # ženklas} few {Bent # ženklai} many {Bent # ženklo} other {Bent # ženklų}}"
 
 #. placeholder {0}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:230
+#: packages/admin/src/components/editor/TableControls.tsx:250
 msgid "{0, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{0, plural, one {Ištrintas # stulpelis} few {Ištrinti # stulpeliai} many {Ištrinta # stulpelio} other {Ištrinta # stulpelių}}"
 
@@ -455,7 +455,7 @@ msgid "{0, plural, one {Permanently delete # comment? This cannot be undone.} ot
 msgstr "{0, plural, one {Visam laikui ištrinti # komentarą? Šio veiksmo atšaukti negalima.} few {Visam laikui ištrinti # komentarus? Šio veiksmo atšaukti negalima.} many {Visam laikui ištrinti # komentaro? Šio veiksmo atšaukti negalima.} other {Visam laikui ištrinti # komentarų? Šio veiksmo atšaukti negalima.}}"
 
 #. placeholder {0}: state.rows
-#: packages/admin/src/components/editor/TableControls.tsx:228
+#: packages/admin/src/components/editor/TableControls.tsx:248
 msgid "{0, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{0, plural, one {Ištrinta # eilutė} few {Ištrintos # eilutės} many {Ištrinta # eilutės} other {Ištrinta # eilučių}}"
 
@@ -659,7 +659,7 @@ msgstr "{characters, plural, one {# ženklas} few {# ženklai} many {# ženklo} 
 msgid "{collectionLabel} pagination"
 msgstr "„{collectionLabel}“ puslapių naršymas"
 
-#: packages/admin/src/components/editor/TableControls.tsx:199
+#: packages/admin/src/components/editor/TableControls.tsx:219
 msgid "{columns, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{columns, plural, one {Ištrintas # stulpelis} few {Ištrinti # stulpeliai} many {Ištrinta # stulpelio} other {Ištrinta # stulpelių}}"
 
@@ -1036,7 +1036,7 @@ msgstr "{policyRejected, plural, one {Atverkite nurodytą įrašą, ištaisykite
 msgid "{position} of {total}"
 msgstr "{position} iš {total}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:122
+#: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{previewRows} × {previewColumns} table"
 msgstr "{previewRows} × {previewColumns} lentelė"
 
@@ -1062,11 +1062,11 @@ msgstr "{rejectedCount, plural, one {# failas nepridėtas.} few {# failai neprid
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
 msgstr "{rewrittenUrls, plural, one {Atnaujintas <rewrittenCount>#</rewrittenCount> paveikslėlio URL} few {Atnaujinti <rewrittenCount>#</rewrittenCount> paveikslėlių URL} many {Atnaujinta <rewrittenCount>#</rewrittenCount> paveikslėlio URL} other {Atnaujinta <rewrittenCount>#</rewrittenCount> paveikslėlių URL}}. {updatedContentItems, plural, one {Pakeistas <contentCount>#</contentCount> turinio elementas} few {Pakeisti <contentCount>#</contentCount> turinio elementai} many {Pakeista <contentCount>#</contentCount> turinio elemento} other {Pakeista <contentCount>#</contentCount> turinio elementų}}."
 
-#: packages/admin/src/components/editor/TableControls.tsx:142
+#: packages/admin/src/components/editor/TableControls.tsx:162
 msgid "{row} × {column} table"
 msgstr "{row} × {column} lentelė"
 
-#: packages/admin/src/components/editor/TableControls.tsx:197
+#: packages/admin/src/components/editor/TableControls.tsx:217
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {Ištrinta # eilutė} few {Ištrintos # eilutės} many {Ištrinta # eilutės} other {Ištrinta # eilučių}}"
 
@@ -1724,12 +1724,12 @@ msgstr "Pridėti autoriaus profilį"
 msgid "Add caption"
 msgstr "Pridėti užrašą"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "Pridėti stulpelį dešinėje"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Add column before"
 msgstr "Pridėti stulpelį kairėje"
 
@@ -1854,11 +1854,11 @@ msgstr "Pridėti nuorodą į įrašą"
 msgid "Add references"
 msgstr "Pridėti nuorodų į įrašus"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Add row above"
 msgstr "Pridėti eilutę viršuje"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "Pridėti eilutę apačioje"
@@ -3190,15 +3190,15 @@ msgstr "Kategorijos ({0})"
 msgid "Categories & Tags"
 msgstr "Kategorijos ir žymos"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cell split"
 msgstr "Langelis padalytas"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells"
 msgstr "Langeliai"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells merged"
 msgstr "Langeliai sujungti"
 
@@ -3801,20 +3801,20 @@ msgstr "Kolekcijos ir laukai, visas turinys su juodraščiais, versijomis, supla
 msgid "Collections created:"
 msgstr "Sukurtos kolekcijos:"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "Dešinėje pridėtas stulpelis"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Column added before"
 msgstr "Kairėje pridėtas stulpelis"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width decreased"
 msgstr "Stulpelis susiaurintas"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width increased"
 msgstr "Stulpelis praplatintas"
 
@@ -3822,17 +3822,17 @@ msgstr "Stulpelis praplatintas"
 msgid "Column width resized"
 msgstr "Stulpelio plotis pakeistas"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column widths reset"
 msgstr "Atkurti pradiniai stulpelių pločiai"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:249
-#: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:46
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Columns"
 msgstr "Stulpeliai"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Columns distributed evenly"
 msgstr "Stulpelių pločiai suvienodinti"
 
@@ -4791,7 +4791,7 @@ msgstr "CSS kodas"
 msgid "current"
 msgstr "dabartinis"
 
-#: packages/admin/src/components/editor/TableControls.tsx:224
+#: packages/admin/src/components/editor/TableControls.tsx:244
 msgid "Current cell"
 msgstr "Dabartinis langelis"
 
@@ -4900,7 +4900,7 @@ msgstr "Dešimtainis skaičius"
 msgid "Declared permissions"
 msgstr "Deklaruojami leidimai"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Decrease column width"
 msgstr "Susiaurinti stulpelį"
 
@@ -5054,11 +5054,11 @@ msgstr "Ištrinti autoriaus profilį „{0}“"
 msgid "Delete byline field?"
 msgstr "Ištrinti autoriaus profilio lauką?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Delete column"
 msgstr "Ištrinti stulpelį"
 
-#: packages/admin/src/components/editor/TableControls.tsx:253
+#: packages/admin/src/components/editor/TableControls.tsx:273
 msgid "Delete columns"
 msgstr "Ištrinti stulpelius"
 
@@ -5135,11 +5135,11 @@ msgstr "Ištrinti peradresavimą „{0}“"
 msgid "Delete Redirect?"
 msgstr "Ištrinti peradresavimą?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Delete row"
 msgstr "Ištrinti eilutę"
 
-#: packages/admin/src/components/editor/TableControls.tsx:251
+#: packages/admin/src/components/editor/TableControls.tsx:271
 msgid "Delete rows"
 msgstr "Ištrinti eilutes"
 
@@ -5151,7 +5151,7 @@ msgstr "Ištrinti skiltį"
 msgid "Delete Section?"
 msgstr "Ištrinti skiltį?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Delete table"
 msgstr "Ištrinti lentelę"
 
@@ -5502,7 +5502,7 @@ msgstr "Rodyti žymų debesį"
 msgid "Displayed below the image as a visible caption."
 msgstr "Rodoma po paveikslėliu kaip matomas užrašas."
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Distribute columns evenly"
 msgstr "Suvienodinti stulpelių plotį"
 
@@ -5515,7 +5515,7 @@ msgstr "Skirtukas"
 msgid "Dockerfile"
 msgstr "Dockerfile"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Document"
 msgstr "Dokumentas"
 
@@ -8311,27 +8311,27 @@ msgstr "Naudotojo identifikatorius nepasiekiamas"
 msgid "Has fields to fix"
 msgstr "Yra taisytinų laukų"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column added"
 msgstr "Pridėtas antraščių stulpelis"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column removed"
 msgstr "Pašalintas antraščių stulpelis"
 
-#: packages/admin/src/components/editor/TableControls.tsx:167
+#: packages/admin/src/components/editor/TableControls.tsx:187
 msgid "Header row"
 msgstr "Antraščių eilutė"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row added"
 msgstr "Pridėta antraščių eilutė"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row removed"
 msgstr "Pašalinta antraščių eilutė"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Headers"
 msgstr "Antraštės"
 
@@ -8861,7 +8861,7 @@ msgstr "Įtraukti iš duomenų nustatytus autorių profilius"
 msgid "Incompatible"
 msgstr "Nesuderinama"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Increase column width"
 msgstr "Padidinti stulpelio plotį"
 
@@ -8962,11 +8962,11 @@ msgstr "Įterpti paveikslėlį"
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Naršyklei paprašius, prijunkite arba palieskite saugos raktą."
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph after"
 msgstr "Įterpti pastraipą po šio elemento"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph before"
 msgstr "Įterpti pastraipą prieš šį elementą"
 
@@ -8978,8 +8978,8 @@ msgstr "Įterpti neapdorotą HTML"
 msgid "Insert Section"
 msgstr "Įterpti skiltį"
 
-#: packages/admin/src/components/editor/TableControls.tsx:169
-#: packages/admin/src/components/editor/TableControls.tsx:397
+#: packages/admin/src/components/editor/TableControls.tsx:189
+#: packages/admin/src/components/editor/TableControls.tsx:417
 msgid "Insert table"
 msgstr "Įterpti lentelę"
 
@@ -10153,7 +10153,7 @@ msgstr ""
 msgid "Menus Manage"
 msgstr "Meniu tvarkymas"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Merge selected cells"
 msgstr "Sujungti pasirinktus langelius"
 
@@ -10211,7 +10211,7 @@ msgstr "Minutė"
 msgid "Missing SMTP configuration"
 msgstr "Trūksta SMTP konfigūracijos"
 
-#: packages/admin/src/components/editor/TableControls.tsx:269
+#: packages/admin/src/components/editor/TableControls.tsx:289
 msgid "Mixed"
 msgstr "Iš dalies"
 
@@ -10278,7 +10278,7 @@ msgstr "Daugiau informacijos apie rodymo dydį"
 msgid "More issues were found than are listed"
 msgstr "Rasta daugiau problemų, nei pateikta sąraše"
 
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:388
 msgid "More table actions"
 msgstr "Daugiau lentelės veiksmų"
 
@@ -10456,11 +10456,11 @@ msgstr "Perkeltas paveikslėlis"
 msgid "Moved to {0}"
 msgstr "Perkelta į {0}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:236
+#: packages/admin/src/components/editor/TableControls.tsx:256
 msgid "Moved to paragraph after table"
 msgstr "Pereita į pastraipą po lentele"
 
-#: packages/admin/src/components/editor/TableControls.tsx:235
+#: packages/admin/src/components/editor/TableControls.tsx:255
 msgid "Moved to paragraph before table"
 msgstr "Pereita į pastraipą prieš lentelę"
 
@@ -11605,11 +11605,11 @@ msgstr "Puslapiai"
 msgid "Paragraph"
 msgstr "Pastraipa"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted after table"
 msgstr "Po lentele įterpta pastraipa"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted before table"
 msgstr "Prieš lentelę įterpta pastraipa"
 
@@ -13172,7 +13172,7 @@ msgstr "Siųsti dar kartą po {resendCooldown} sek."
 msgid "Reset"
 msgstr "Atkurti"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Reset column widths"
 msgstr "Atkurti stulpelių pločius"
 
@@ -13519,17 +13519,17 @@ msgstr ""
 msgid "Route: {0} · Permission: {1}"
 msgstr "Maršrutas: {0} · Leidimas: {1}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Row added above"
 msgstr "Viršuje pridėta eilutė"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "Apačioje pridėta eilutė"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:45
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Rows"
 msgstr "Eilutės"
 
@@ -14212,7 +14212,7 @@ msgstr "Pasirinkite ir sukonfigūruokite teikėją, kuris pristatys visus siunč
 msgid "Select at least one entry."
 msgstr "Pasirinkite bent vieną įrašą."
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select column"
 msgstr "Pasirinkti stulpelį"
 
@@ -14279,11 +14279,11 @@ msgstr "Pasirinkti logotipą"
 msgid "Select media"
 msgstr "Pasirinkti medijos failą"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select row"
 msgstr "Pasirinkti eilutę"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select table"
 msgstr "Pasirinkti lentelę"
 
@@ -14343,7 +14343,7 @@ msgstr "Pasirinkta medija"
 msgid "Selected posts"
 msgstr "Pasirinkti įrašai"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Selection"
 msgstr "Pasirinkimas"
 
@@ -15058,7 +15058,7 @@ msgstr "šlamštas"
 msgid "Spam"
 msgstr "Šlamštas"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Split merged cell"
 msgstr "Skaidyti sujungtą langelį"
 
@@ -15276,8 +15276,8 @@ msgid "System Fields"
 msgstr "Sistemos laukai"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
-#: packages/admin/src/components/editor/TableControls.tsx:31
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:51
+#: packages/admin/src/components/editor/TableControls.tsx:388
 #: packages/admin/src/components/PortableTextEditor.tsx:609
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
@@ -15291,16 +15291,16 @@ msgstr "Lentelės langeliuose galima naudoti tik tekstą, nuorodas ir teksto for
 msgid "Table controls"
 msgstr "Lentelės valdikliai"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Table deleted"
 msgstr "Lentelė ištrinta"
 
-#: packages/admin/src/components/editor/TableControls.tsx:401
+#: packages/admin/src/components/editor/TableControls.tsx:421
 #: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "Lentelė įterpta"
 
-#: packages/admin/src/components/editor/TableControls.tsx:127
+#: packages/admin/src/components/editor/TableControls.tsx:147
 msgid "Table size"
 msgstr "Lentelės dydis"
 
@@ -16552,11 +16552,11 @@ msgstr "Šiandien"
 msgid "Toggle"
 msgstr "Perjungti"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header column"
 msgstr "Perjungti antraščių stulpelį"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header row"
 msgstr "Perjungti antraščių eilutę"
 
@@ -17915,7 +17915,7 @@ msgstr "Valdikliai"
 msgid "Width"
 msgstr "Plotis"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Widths"
 msgstr "Pločiai"
 

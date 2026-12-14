@@ -368,8 +368,8 @@ msgstr "{0, plural, one {# relacija u kojoj sudjeluje ova vrsta sadržaja} few {
 #. placeholder {0}: state.rows
 #. placeholder {1}: controls.columns
 #. placeholder {1}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:190
-#: packages/admin/src/components/editor/TableControls.tsx:223
+#: packages/admin/src/components/editor/TableControls.tsx:210
+#: packages/admin/src/components/editor/TableControls.tsx:243
 #: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "Odabrano: {0, plural, one {# redak} few {# retka} other {# redaka}} × {1, plural, one {# stupac} few {# stupca} other {# stupaca}}"
@@ -430,7 +430,7 @@ msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Najmanje # znak} few {Najmanje # znaka} other {Najmanje # znakova}}"
 
 #. placeholder {0}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:230
+#: packages/admin/src/components/editor/TableControls.tsx:250
 msgid "{0, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{0, plural, =1 {Stupac izbrisan} one {Izbrisan # stupac} few {Izbrisana # stupca} other {Izbrisano # stupaca}}"
 
@@ -455,7 +455,7 @@ msgid "{0, plural, one {Permanently delete # comment? This cannot be undone.} ot
 msgstr ""
 
 #. placeholder {0}: state.rows
-#: packages/admin/src/components/editor/TableControls.tsx:228
+#: packages/admin/src/components/editor/TableControls.tsx:248
 msgid "{0, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{0, plural, =1 {Redak izbrisan} one {Izbrisan # redak} few {Izbrisana # retka} other {Izbrisano # redaka}}"
 
@@ -659,7 +659,7 @@ msgstr "{characters, plural, one {# znak} few {# znaka} other {# znakova}}"
 msgid "{collectionLabel} pagination"
 msgstr "Numeriranje stranica: {collectionLabel}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:199
+#: packages/admin/src/components/editor/TableControls.tsx:219
 msgid "{columns, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{columns, plural, =1 {Stupac izbrisan} one {Izbrisan # stupac} few {Izbrisana # stupca} other {Izbrisano # stupaca}}"
 
@@ -1036,7 +1036,7 @@ msgstr ""
 msgid "{position} of {total}"
 msgstr "{position} od {total}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:122
+#: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{previewRows} × {previewColumns} table"
 msgstr "Tablica {previewRows} × {previewColumns}"
 
@@ -1062,11 +1062,11 @@ msgstr "{rejectedCount, plural, one {# datoteka nije dodana.} few {# datoteke ni
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
 msgstr "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> URL slike ažuriran u {updatedContentItems, plural, one {<contentCount>#</contentCount> stavci sadržaja} other {<contentCount>#</contentCount> stavki sadržaja}}} few {<rewrittenCount>#</rewrittenCount> URL-a slika ažurirana u {updatedContentItems, plural, one {<contentCount>#</contentCount> stavci sadržaja} other {<contentCount>#</contentCount> stavki sadržaja}}} other {<rewrittenCount>#</rewrittenCount> URL-ova slika ažurirano u {updatedContentItems, plural, one {<contentCount>#</contentCount> stavci sadržaja} other {<contentCount>#</contentCount> stavki sadržaja}}}}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:142
+#: packages/admin/src/components/editor/TableControls.tsx:162
 msgid "{row} × {column} table"
 msgstr "Tablica {row} × {column}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:197
+#: packages/admin/src/components/editor/TableControls.tsx:217
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, =1 {Redak izbrisan} one {Izbrisan # redak} few {Izbrisana # retka} other {Izbrisano # redaka}}"
 
@@ -1724,12 +1724,12 @@ msgstr "Dodaj potpis"
 msgid "Add caption"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "Dodaj stupac iza"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Add column before"
 msgstr "Dodaj stupac ispred"
 
@@ -1854,11 +1854,11 @@ msgstr "Dodaj referencu"
 msgid "Add references"
 msgstr "Dodaj reference"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Add row above"
 msgstr "Dodaj redak iznad"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "Dodaj redak ispod"
@@ -3190,15 +3190,15 @@ msgstr "Kategorije ({0})"
 msgid "Categories & Tags"
 msgstr "Kategorije i oznake"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cell split"
 msgstr "Ćelija podijeljena"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells"
 msgstr "Ćelije"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells merged"
 msgstr "Ćelije spojene"
 
@@ -3801,20 +3801,20 @@ msgstr "Zbirke i polja, sav sadržaj sa skicama, revizijama, zakazanim objavama 
 msgid "Collections created:"
 msgstr "Stvorene zbirke:"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "Stupac dodan iza"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Column added before"
 msgstr "Stupac dodan ispred"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width decreased"
 msgstr "Širina stupca smanjena"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width increased"
 msgstr "Širina stupca povećana"
 
@@ -3822,17 +3822,17 @@ msgstr "Širina stupca povećana"
 msgid "Column width resized"
 msgstr "Širina stupca promijenjena"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column widths reset"
 msgstr "Širine stupaca vraćene na zadano"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:249
-#: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:46
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Columns"
 msgstr "Stupci"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Columns distributed evenly"
 msgstr "Stupci ravnomjerno raspoređeni"
 
@@ -4791,7 +4791,7 @@ msgstr "CSS kod"
 msgid "current"
 msgstr "trenutačno"
 
-#: packages/admin/src/components/editor/TableControls.tsx:224
+#: packages/admin/src/components/editor/TableControls.tsx:244
 msgid "Current cell"
 msgstr "Trenutačna ćelija"
 
@@ -4900,7 +4900,7 @@ msgstr "Decimalni broj"
 msgid "Declared permissions"
 msgstr "Deklarirana dopuštenja"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Decrease column width"
 msgstr "Smanji širinu stupca"
 
@@ -5054,11 +5054,11 @@ msgstr "Izbriši potpis {0}"
 msgid "Delete byline field?"
 msgstr "Izbrisati polje potpisa?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Delete column"
 msgstr "Izbriši stupac"
 
-#: packages/admin/src/components/editor/TableControls.tsx:253
+#: packages/admin/src/components/editor/TableControls.tsx:273
 msgid "Delete columns"
 msgstr "Izbriši stupce"
 
@@ -5135,11 +5135,11 @@ msgstr "Izbriši preusmjeravanje {0}"
 msgid "Delete Redirect?"
 msgstr "Izbrisati preusmjeravanje?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Delete row"
 msgstr "Izbriši redak"
 
-#: packages/admin/src/components/editor/TableControls.tsx:251
+#: packages/admin/src/components/editor/TableControls.tsx:271
 msgid "Delete rows"
 msgstr "Izbriši retke"
 
@@ -5151,7 +5151,7 @@ msgstr "Izbriši odjeljak"
 msgid "Delete Section?"
 msgstr "Izbrisati odjeljak?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Delete table"
 msgstr "Izbriši tablicu"
 
@@ -5502,7 +5502,7 @@ msgstr "Prikazuje oblak oznaka"
 msgid "Displayed below the image as a visible caption."
 msgstr "Prikazuje se ispod slike kao vidljiv opis."
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Distribute columns evenly"
 msgstr "Ravnomjerno rasporedi stupce"
 
@@ -5515,7 +5515,7 @@ msgstr "Razdjelnik"
 msgid "Dockerfile"
 msgstr "Dockerfile"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Document"
 msgstr "Dokument"
 
@@ -8311,27 +8311,27 @@ msgstr "Handle nije dostupan"
 msgid "Has fields to fix"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column added"
 msgstr "Dodan stupac zaglavlja"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column removed"
 msgstr "Uklonjen stupac zaglavlja"
 
-#: packages/admin/src/components/editor/TableControls.tsx:167
+#: packages/admin/src/components/editor/TableControls.tsx:187
 msgid "Header row"
 msgstr "Redak zaglavlja"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row added"
 msgstr "Dodan redak zaglavlja"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row removed"
 msgstr "Uklonjen redak zaglavlja"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Headers"
 msgstr "Zaglavlja"
 
@@ -8861,7 +8861,7 @@ msgstr "Uključi izvedene potpise"
 msgid "Incompatible"
 msgstr "Nekompatibilno"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Increase column width"
 msgstr "Povećaj širinu stupca"
 
@@ -8962,11 +8962,11 @@ msgstr "Umetni sliku"
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Umetnite ili dodirnite svoj sigurnosni ključ kada to preglednik zatraži."
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph after"
 msgstr "Umetni odlomak iza"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph before"
 msgstr "Umetni odlomak ispred"
 
@@ -8978,8 +8978,8 @@ msgstr "Umetni neobrađeni HTML"
 msgid "Insert Section"
 msgstr "Umetni odjeljak"
 
-#: packages/admin/src/components/editor/TableControls.tsx:169
-#: packages/admin/src/components/editor/TableControls.tsx:397
+#: packages/admin/src/components/editor/TableControls.tsx:189
+#: packages/admin/src/components/editor/TableControls.tsx:417
 msgid "Insert table"
 msgstr "Umetni tablicu"
 
@@ -10153,7 +10153,7 @@ msgstr ""
 msgid "Menus Manage"
 msgstr "Upravljanje izbornicima"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Merge selected cells"
 msgstr "Spoji odabrane ćelije"
 
@@ -10211,7 +10211,7 @@ msgstr "Minuta"
 msgid "Missing SMTP configuration"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:269
+#: packages/admin/src/components/editor/TableControls.tsx:289
 msgid "Mixed"
 msgstr "Mješovito"
 
@@ -10278,7 +10278,7 @@ msgstr "Više informacija o veličini prikaza"
 msgid "More issues were found than are listed"
 msgstr "Pronađeno je više problema nego što je navedeno"
 
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:388
 msgid "More table actions"
 msgstr "Više radnji tablice"
 
@@ -10456,11 +10456,11 @@ msgstr ""
 msgid "Moved to {0}"
 msgstr "Premješteno u {0}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:236
+#: packages/admin/src/components/editor/TableControls.tsx:256
 msgid "Moved to paragraph after table"
 msgstr "Premješteno u odlomak iza tablice"
 
-#: packages/admin/src/components/editor/TableControls.tsx:235
+#: packages/admin/src/components/editor/TableControls.tsx:255
 msgid "Moved to paragraph before table"
 msgstr "Premješteno u odlomak ispred tablice"
 
@@ -11605,11 +11605,11 @@ msgstr "Stranice"
 msgid "Paragraph"
 msgstr "Odlomak"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted after table"
 msgstr "Odlomak umetnut iza tablice"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted before table"
 msgstr "Odlomak umetnut ispred tablice"
 
@@ -13172,7 +13172,7 @@ msgstr "Ponovno slanje za {resendCooldown} s"
 msgid "Reset"
 msgstr "Vrati na zadano"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Reset column widths"
 msgstr "Vrati širine stupaca na zadano"
 
@@ -13519,17 +13519,17 @@ msgstr ""
 msgid "Route: {0} · Permission: {1}"
 msgstr "Ruta: {0} · Dopuštenje: {1}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Row added above"
 msgstr "Redak dodan iznad"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "Redak dodan ispod"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:45
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Rows"
 msgstr "Retci"
 
@@ -14212,7 +14212,7 @@ msgstr ""
 msgid "Select at least one entry."
 msgstr "Odaberite barem jedan unos."
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select column"
 msgstr "Odaberi stupac"
 
@@ -14279,11 +14279,11 @@ msgstr "Odaberi logotip"
 msgid "Select media"
 msgstr "Odaberi medij"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select row"
 msgstr "Odaberi redak"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select table"
 msgstr "Odaberi tablicu"
 
@@ -14343,7 +14343,7 @@ msgstr "Odabrani mediji"
 msgid "Selected posts"
 msgstr "Odabrane objave"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Selection"
 msgstr "Odabir"
 
@@ -15058,7 +15058,7 @@ msgstr "spam"
 msgid "Spam"
 msgstr "Spam"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Split merged cell"
 msgstr "Podijeli spojenu ćeliju"
 
@@ -15276,8 +15276,8 @@ msgid "System Fields"
 msgstr "Sustavna polja"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
-#: packages/admin/src/components/editor/TableControls.tsx:31
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:51
+#: packages/admin/src/components/editor/TableControls.tsx:388
 #: packages/admin/src/components/PortableTextEditor.tsx:609
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
@@ -15291,16 +15291,16 @@ msgstr "Ćelije tablice prihvaćaju samo tekst, poveznice i oblikovanje."
 msgid "Table controls"
 msgstr "Kontrole tablice"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Table deleted"
 msgstr "Tablica izbrisana"
 
-#: packages/admin/src/components/editor/TableControls.tsx:401
+#: packages/admin/src/components/editor/TableControls.tsx:421
 #: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "Tablica umetnuta"
 
-#: packages/admin/src/components/editor/TableControls.tsx:127
+#: packages/admin/src/components/editor/TableControls.tsx:147
 msgid "Table size"
 msgstr "Veličina tablice"
 
@@ -16552,11 +16552,11 @@ msgstr "Danas"
 msgid "Toggle"
 msgstr "Prebaci"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header column"
 msgstr "Uključi/isključi stupac zaglavlja"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header row"
 msgstr "Uključi/isključi redak zaglavlja"
 
@@ -17915,7 +17915,7 @@ msgstr "Widgeti"
 msgid "Width"
 msgstr "Širina"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Widths"
 msgstr "Širine"
 

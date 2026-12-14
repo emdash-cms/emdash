@@ -368,8 +368,8 @@ msgstr "{0, plural, one {# kapcsolatban vesz részt ez a tartalomtípus} other {
 #. placeholder {0}: state.rows
 #. placeholder {1}: controls.columns
 #. placeholder {1}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:190
-#: packages/admin/src/components/editor/TableControls.tsx:223
+#: packages/admin/src/components/editor/TableControls.tsx:210
+#: packages/admin/src/components/editor/TableControls.tsx:243
 #: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# sor} other {# sor}} × {1, plural, one {# oszlop} other {# oszlop}} kijelölve"
@@ -430,7 +430,7 @@ msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Legalább # karakter} other {Legalább # karakter}}"
 
 #. placeholder {0}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:230
+#: packages/admin/src/components/editor/TableControls.tsx:250
 msgid "{0, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{0, plural, one {Oszlop törölve} other {# oszlop törölve}}"
 
@@ -455,7 +455,7 @@ msgid "{0, plural, one {Permanently delete # comment? This cannot be undone.} ot
 msgstr "{0, plural, one {Véglegesen törölsz # hozzászólást? Ez nem vonható vissza.} other {Véglegesen törölsz # hozzászólást? Ez nem vonható vissza.}}"
 
 #. placeholder {0}: state.rows
-#: packages/admin/src/components/editor/TableControls.tsx:228
+#: packages/admin/src/components/editor/TableControls.tsx:248
 msgid "{0, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{0, plural, one {Sor törölve} other {# sor törölve}}"
 
@@ -659,7 +659,7 @@ msgstr "{characters, plural, one {# karakter} other {# karakter}}"
 msgid "{collectionLabel} pagination"
 msgstr "{collectionLabel} lapozása"
 
-#: packages/admin/src/components/editor/TableControls.tsx:199
+#: packages/admin/src/components/editor/TableControls.tsx:219
 msgid "{columns, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{columns, plural, one {Oszlop törölve} other {# oszlop törölve}}"
 
@@ -1036,7 +1036,7 @@ msgstr "{policyRejected, plural, one {Nyisd meg az érintett bejegyzést, javít
 msgid "{position} of {total}"
 msgstr "{position} / {total}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:122
+#: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{previewRows} × {previewColumns} table"
 msgstr "{previewRows} × {previewColumns} méretű táblázat"
 
@@ -1062,11 +1062,11 @@ msgstr "{rejectedCount, plural, one {# fájl nem lett hozzáadva.} other {# fáj
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
 msgstr "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> kép URL-címe frissítve {updatedContentItems, plural, one {<contentCount>#</contentCount> tartalmi elemben} other {<contentCount>#</contentCount> tartalmi elemben}}} other {<rewrittenCount>#</rewrittenCount> kép URL-címe frissítve {updatedContentItems, plural, one {<contentCount>#</contentCount> tartalmi elemben} other {<contentCount>#</contentCount> tartalmi elemben}}}}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:142
+#: packages/admin/src/components/editor/TableControls.tsx:162
 msgid "{row} × {column} table"
 msgstr "{row} × {column} méretű táblázat"
 
-#: packages/admin/src/components/editor/TableControls.tsx:197
+#: packages/admin/src/components/editor/TableControls.tsx:217
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {Sor törölve} other {# sor törölve}}"
 
@@ -1724,12 +1724,12 @@ msgstr "Szerző hozzáadása"
 msgid "Add caption"
 msgstr "Képaláírás hozzáadása"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "Oszlop hozzáadása utána"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Add column before"
 msgstr "Oszlop hozzáadása elé"
 
@@ -1854,11 +1854,11 @@ msgstr "Hivatkozás hozzáadása"
 msgid "Add references"
 msgstr "Hivatkozások hozzáadása"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Add row above"
 msgstr "Sor beszúrása fölé"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "Sor beszúrása alá"
@@ -3190,15 +3190,15 @@ msgstr "Kategóriák ({0})"
 msgid "Categories & Tags"
 msgstr "Kategóriák és címkék"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cell split"
 msgstr "Cella felosztva"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells"
 msgstr "Cellák"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells merged"
 msgstr "Cellák egyesítve"
 
@@ -3801,20 +3801,20 @@ msgstr "Gyűjtemények és mezők, minden tartalom a vázlatokkal, verziókkal, 
 msgid "Collections created:"
 msgstr "Létrehozott gyűjtemények:"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "Oszlop beszúrva utána"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Column added before"
 msgstr "Oszlop beszúrva elé"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width decreased"
 msgstr "Oszlopszélesség csökkentve"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width increased"
 msgstr "Oszlopszélesség növelve"
 
@@ -3822,17 +3822,17 @@ msgstr "Oszlopszélesség növelve"
 msgid "Column width resized"
 msgstr "Oszlopszélesség módosítva"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column widths reset"
 msgstr "Oszlopszélességek visszaállítva"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:249
-#: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:46
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Columns"
 msgstr "Oszlopok"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Columns distributed evenly"
 msgstr "Oszlopok egyenletesen elosztva"
 
@@ -4791,7 +4791,7 @@ msgstr "CSS-kód"
 msgid "current"
 msgstr "jelenlegi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:224
+#: packages/admin/src/components/editor/TableControls.tsx:244
 msgid "Current cell"
 msgstr "Aktuális cella"
 
@@ -4900,7 +4900,7 @@ msgstr "Tizedes szám"
 msgid "Declared permissions"
 msgstr "Deklarált engedélyek"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Decrease column width"
 msgstr "Oszlopszélesség csökkentése"
 
@@ -5054,11 +5054,11 @@ msgstr "{0} szerző törlése"
 msgid "Delete byline field?"
 msgstr "Törlöd a szerzői leírás mezőjét?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Delete column"
 msgstr "Oszlop törlése"
 
-#: packages/admin/src/components/editor/TableControls.tsx:253
+#: packages/admin/src/components/editor/TableControls.tsx:273
 msgid "Delete columns"
 msgstr "Oszlopok törlése"
 
@@ -5135,11 +5135,11 @@ msgstr "{0} átirányítás törlése"
 msgid "Delete Redirect?"
 msgstr "Törlöd az átirányítást?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Delete row"
 msgstr "Sor törlése"
 
-#: packages/admin/src/components/editor/TableControls.tsx:251
+#: packages/admin/src/components/editor/TableControls.tsx:271
 msgid "Delete rows"
 msgstr "Sorok törlése"
 
@@ -5151,7 +5151,7 @@ msgstr "Szakasz törlése"
 msgid "Delete Section?"
 msgstr "Törlöd a szakaszt?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Delete table"
 msgstr "Táblázat törlése"
 
@@ -5502,7 +5502,7 @@ msgstr "Címkefelhő megjelenítése"
 msgid "Displayed below the image as a visible caption."
 msgstr "A kép alatt látható képaláírásként jelenik meg."
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Distribute columns evenly"
 msgstr "Oszlopok egyenletes elosztása"
 
@@ -5515,7 +5515,7 @@ msgstr "Elválasztó"
 msgid "Dockerfile"
 msgstr "Dockerfile"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Document"
 msgstr "Dokumentum"
 
@@ -8311,27 +8311,27 @@ msgstr "A felhasználónév nem érhető el"
 msgid "Has fields to fix"
 msgstr "Javítandó mezőket tartalmaz"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column added"
 msgstr "Fejlécoszlop hozzáadva"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column removed"
 msgstr "Fejlécoszlop eltávolítva"
 
-#: packages/admin/src/components/editor/TableControls.tsx:167
+#: packages/admin/src/components/editor/TableControls.tsx:187
 msgid "Header row"
 msgstr "Fejlécsor"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row added"
 msgstr "Fejlécsor hozzáadva"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row removed"
 msgstr "Fejlécsor eltávolítva"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Headers"
 msgstr "Fejlécek"
 
@@ -8861,7 +8861,7 @@ msgstr "Kikövetkeztetett szerzőkkel együtt"
 msgid "Incompatible"
 msgstr "Nem kompatibilis"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Increase column width"
 msgstr "Oszlopszélesség növelése"
 
@@ -8962,11 +8962,11 @@ msgstr "Kép beszúrása"
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Amikor a böngésző kéri, helyezd be vagy érintsd oda a biztonsági kulcsodat."
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph after"
 msgstr "Bekezdés beszúrása utána"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph before"
 msgstr "Bekezdés beszúrása elé"
 
@@ -8978,8 +8978,8 @@ msgstr "Nyers HTML beszúrása"
 msgid "Insert Section"
 msgstr "Szakasz beszúrása"
 
-#: packages/admin/src/components/editor/TableControls.tsx:169
-#: packages/admin/src/components/editor/TableControls.tsx:397
+#: packages/admin/src/components/editor/TableControls.tsx:189
+#: packages/admin/src/components/editor/TableControls.tsx:417
 msgid "Insert table"
 msgstr "Táblázat beszúrása"
 
@@ -10153,7 +10153,7 @@ msgstr ""
 msgid "Menus Manage"
 msgstr "Menük kezelése"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Merge selected cells"
 msgstr "Kijelölt cellák egyesítése"
 
@@ -10211,7 +10211,7 @@ msgstr "Perc"
 msgid "Missing SMTP configuration"
 msgstr "Hiányos SMTP-beállítások"
 
-#: packages/admin/src/components/editor/TableControls.tsx:269
+#: packages/admin/src/components/editor/TableControls.tsx:289
 msgid "Mixed"
 msgstr "Vegyes"
 
@@ -10278,7 +10278,7 @@ msgstr "További információ a megjelenítési méretről"
 msgid "More issues were found than are listed"
 msgstr "A felsoroltnál több probléma található"
 
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:388
 msgid "More table actions"
 msgstr "További táblázatműveletek"
 
@@ -10456,11 +10456,11 @@ msgstr "Kép áthelyezve"
 msgid "Moved to {0}"
 msgstr "Áthelyezve ide: {0}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:236
+#: packages/admin/src/components/editor/TableControls.tsx:256
 msgid "Moved to paragraph after table"
 msgstr "A kurzor a táblázat utáni bekezdésbe lépett"
 
-#: packages/admin/src/components/editor/TableControls.tsx:235
+#: packages/admin/src/components/editor/TableControls.tsx:255
 msgid "Moved to paragraph before table"
 msgstr "A kurzor a táblázat előtti bekezdésbe lépett"
 
@@ -11605,11 +11605,11 @@ msgstr "Oldalak"
 msgid "Paragraph"
 msgstr "Bekezdés"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted after table"
 msgstr "Bekezdés beszúrva a táblázat után"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted before table"
 msgstr "Bekezdés beszúrva a táblázat elé"
 
@@ -13172,7 +13172,7 @@ msgstr "Újraküldés {resendCooldown} mp múlva"
 msgid "Reset"
 msgstr "Visszaállítás"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Reset column widths"
 msgstr "Oszlopszélességek visszaállítása"
 
@@ -13519,17 +13519,17 @@ msgstr ""
 msgid "Route: {0} · Permission: {1}"
 msgstr "Útvonal: {0} · Engedély: {1}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Row added above"
 msgstr "Sor beszúrva fölé"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "Sor beszúrva alá"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:45
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Rows"
 msgstr "Sorok"
 
@@ -14212,7 +14212,7 @@ msgstr "Válaszd ki és állítsd be az összes kimenő e-mailt kézbesítő szo
 msgid "Select at least one entry."
 msgstr "Válassz ki legalább egy bejegyzést."
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select column"
 msgstr "Oszlop kijelölése"
 
@@ -14279,11 +14279,11 @@ msgstr "Logó kiválasztása"
 msgid "Select media"
 msgstr "Média kiválasztása"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select row"
 msgstr "Sor kijelölése"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select table"
 msgstr "Táblázat kijelölése"
 
@@ -14343,7 +14343,7 @@ msgstr "Kiválasztott média"
 msgid "Selected posts"
 msgstr "Kiválasztott bejegyzések"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Selection"
 msgstr "Kijelölés"
 
@@ -15058,7 +15058,7 @@ msgstr "spam"
 msgid "Spam"
 msgstr "Spam"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Split merged cell"
 msgstr "Egyesített cella felosztása"
 
@@ -15276,8 +15276,8 @@ msgid "System Fields"
 msgstr "Rendszermezők"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
-#: packages/admin/src/components/editor/TableControls.tsx:31
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:51
+#: packages/admin/src/components/editor/TableControls.tsx:388
 #: packages/admin/src/components/PortableTextEditor.tsx:609
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
@@ -15291,16 +15291,16 @@ msgstr "A táblázatcellák csak szöveget, hivatkozásokat és formázást foga
 msgid "Table controls"
 msgstr "Táblázatvezérlők"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Table deleted"
 msgstr "Táblázat törölve"
 
-#: packages/admin/src/components/editor/TableControls.tsx:401
+#: packages/admin/src/components/editor/TableControls.tsx:421
 #: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "Táblázat beszúrva"
 
-#: packages/admin/src/components/editor/TableControls.tsx:127
+#: packages/admin/src/components/editor/TableControls.tsx:147
 msgid "Table size"
 msgstr "Táblázat mérete"
 
@@ -16552,11 +16552,11 @@ msgstr "Ma"
 msgid "Toggle"
 msgstr "Átváltás"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header column"
 msgstr "Fejlécoszlop be- és kikapcsolása"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header row"
 msgstr "Fejlécsor ki-/bekapcsolása"
 
@@ -17915,7 +17915,7 @@ msgstr "Widgetek"
 msgid "Width"
 msgstr "Szélesség"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Widths"
 msgstr "Szélességek"
 

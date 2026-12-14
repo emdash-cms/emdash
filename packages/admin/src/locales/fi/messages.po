@@ -368,8 +368,8 @@ msgstr "{0, plural, one {# suhde, jossa tämä sisältötyyppi on mukana} other 
 #. placeholder {0}: state.rows
 #. placeholder {1}: controls.columns
 #. placeholder {1}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:190
-#: packages/admin/src/components/editor/TableControls.tsx:223
+#: packages/admin/src/components/editor/TableControls.tsx:210
+#: packages/admin/src/components/editor/TableControls.tsx:243
 #: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# rivi} other {# riviä}} × {1, plural, one {# sarake} other {# saraketta}} valittu"
@@ -430,7 +430,7 @@ msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {Vähintään # merkki} other {Vähintään # merkkiä}}"
 
 #. placeholder {0}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:230
+#: packages/admin/src/components/editor/TableControls.tsx:250
 msgid "{0, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{0, plural, one {Sarake poistettu} other {# saraketta poistettu}}"
 
@@ -455,7 +455,7 @@ msgid "{0, plural, one {Permanently delete # comment? This cannot be undone.} ot
 msgstr "{0, plural, one {Poistetaanko # kommentti pysyvästi? Tätä ei voi kumota.} other {Poistetaanko # kommenttia pysyvästi? Tätä ei voi kumota.}}"
 
 #. placeholder {0}: state.rows
-#: packages/admin/src/components/editor/TableControls.tsx:228
+#: packages/admin/src/components/editor/TableControls.tsx:248
 msgid "{0, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{0, plural, one {Rivi poistettu} other {# riviä poistettu}}"
 
@@ -659,7 +659,7 @@ msgstr "{characters, plural, one {# merkki} other {# merkkiä}}"
 msgid "{collectionLabel} pagination"
 msgstr "{collectionLabel} sivutus"
 
-#: packages/admin/src/components/editor/TableControls.tsx:199
+#: packages/admin/src/components/editor/TableControls.tsx:219
 msgid "{columns, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{columns, plural, one {Sarake poistettu} other {# saraketta poistettu}}"
 
@@ -1036,7 +1036,7 @@ msgstr "{policyRejected, plural, one {Avaa kyseinen kohde, korjaa näytetty syy 
 msgid "{position} of {total}"
 msgstr "{position} / {total}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:122
+#: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{previewRows} × {previewColumns} table"
 msgstr "{previewRows} × {previewColumns} taulukko"
 
@@ -1062,11 +1062,11 @@ msgstr "{rejectedCount, plural, one {# tiedosto jäi lisäämättä.} other {# t
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
 msgstr "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> kuvan URL-osoite päivitetty {updatedContentItems, plural, one {<contentCount>#</contentCount> sisältökohteessa} other {<contentCount>#</contentCount> sisältökohteessa}}} other {<rewrittenCount>#</rewrittenCount> kuvan URL-osoitetta päivitetty {updatedContentItems, plural, one {<contentCount>#</contentCount> sisältökohteessa} other {<contentCount>#</contentCount> sisältökohteessa}}}}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:142
+#: packages/admin/src/components/editor/TableControls.tsx:162
 msgid "{row} × {column} table"
 msgstr "{row} × {column} taulukko"
 
-#: packages/admin/src/components/editor/TableControls.tsx:197
+#: packages/admin/src/components/editor/TableControls.tsx:217
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {Rivi poistettu} other {# riviä poistettu}}"
 
@@ -1724,12 +1724,12 @@ msgstr "Lisää kirjoittaja"
 msgid "Add caption"
 msgstr "Lisää kuvateksti"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "Lisää sarake perään"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Add column before"
 msgstr "Lisää sarake eteen"
 
@@ -1854,11 +1854,11 @@ msgstr "Lisää viittaus"
 msgid "Add references"
 msgstr "Lisää viittauksia"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Add row above"
 msgstr "Lisää rivi yläpuolelle"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "Lisää rivi alapuolelle"
@@ -3190,15 +3190,15 @@ msgstr "Kategoriat ({0})"
 msgid "Categories & Tags"
 msgstr "Kategoriat ja avainsanat"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cell split"
 msgstr "Solu jaettu"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells"
 msgstr "Solut"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells merged"
 msgstr "Solut yhdistetty"
 
@@ -3801,20 +3801,20 @@ msgstr "Kokoelmat ja kentät, kaikki sisältö, mukaan lukien luonnokset, versio
 msgid "Collections created:"
 msgstr "Luodut kokoelmat:"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "Sarake lisätty perään"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Column added before"
 msgstr "Sarake lisätty edelle"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width decreased"
 msgstr "Sarakkeen leveys pienennetty"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width increased"
 msgstr "Sarakkeen leveys suurennettu"
 
@@ -3822,17 +3822,17 @@ msgstr "Sarakkeen leveys suurennettu"
 msgid "Column width resized"
 msgstr "Sarakkeen leveys muutettu"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column widths reset"
 msgstr "Sarakkeiden leveydet palautettu"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:249
-#: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:46
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Columns"
 msgstr "Sarakkeet"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Columns distributed evenly"
 msgstr "Sarakkeet jaettu tasaisesti"
 
@@ -4791,7 +4791,7 @@ msgstr "CSS-koodi"
 msgid "current"
 msgstr "nykyinen"
 
-#: packages/admin/src/components/editor/TableControls.tsx:224
+#: packages/admin/src/components/editor/TableControls.tsx:244
 msgid "Current cell"
 msgstr "Nykyinen solu"
 
@@ -4900,7 +4900,7 @@ msgstr "Desimaaliluku"
 msgid "Declared permissions"
 msgstr "Ilmoitetut käyttöoikeudet"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Decrease column width"
 msgstr "Pienennä sarakkeen leveyttä"
 
@@ -5054,11 +5054,11 @@ msgstr "Poista kirjoittaja {0}"
 msgid "Delete byline field?"
 msgstr "Poista kirjoittajakenttä?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Delete column"
 msgstr "Poista sarake"
 
-#: packages/admin/src/components/editor/TableControls.tsx:253
+#: packages/admin/src/components/editor/TableControls.tsx:273
 msgid "Delete columns"
 msgstr "Poista sarakkeet"
 
@@ -5135,11 +5135,11 @@ msgstr "Poista uudelleenohjaus {0}"
 msgid "Delete Redirect?"
 msgstr "Poistetaanko uudelleenohjaus?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Delete row"
 msgstr "Poista rivi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:251
+#: packages/admin/src/components/editor/TableControls.tsx:271
 msgid "Delete rows"
 msgstr "Poista rivit"
 
@@ -5151,7 +5151,7 @@ msgstr "Poista osio"
 msgid "Delete Section?"
 msgstr "Poistetaanko osio?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Delete table"
 msgstr "Poista taulukko"
 
@@ -5502,7 +5502,7 @@ msgstr "Näytä avainsanapilvi"
 msgid "Displayed below the image as a visible caption."
 msgstr "Näytetään kuvan alla näkyvänä kuvatekstinä."
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Distribute columns evenly"
 msgstr "Jaa sarakkeet tasaisesti"
 
@@ -5515,7 +5515,7 @@ msgstr "Erotin"
 msgid "Dockerfile"
 msgstr "Dockerfile"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Document"
 msgstr "Asiakirja"
 
@@ -8311,27 +8311,27 @@ msgstr "Tunnus ei ole käytettävissä"
 msgid "Has fields to fix"
 msgstr "Sisältää korjattavia kenttiä"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column added"
 msgstr "Otsikkosarake lisätty"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column removed"
 msgstr "Otsikkosarake poistettu"
 
-#: packages/admin/src/components/editor/TableControls.tsx:167
+#: packages/admin/src/components/editor/TableControls.tsx:187
 msgid "Header row"
 msgstr "Otsikkorivi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row added"
 msgstr "Otsikkorivi lisätty"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row removed"
 msgstr "Otsikkorivi poistettu"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Headers"
 msgstr "Otsikot"
 
@@ -8861,7 +8861,7 @@ msgstr "Sisällytä päätellyt kirjoittajat"
 msgid "Incompatible"
 msgstr "Yhteensopimaton"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Increase column width"
 msgstr "Levennä saraketta"
 
@@ -8962,11 +8962,11 @@ msgstr "Lisää kuva"
 msgid "Insert or tap your security key when the browser asks."
 msgstr "Aseta suojausavain paikalleen tai kosketa sitä, kun selain pyytää."
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph after"
 msgstr "Lisää kappale perään"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph before"
 msgstr "Lisää kappale edelle"
 
@@ -8978,8 +8978,8 @@ msgstr "Lisää raaka HTML"
 msgid "Insert Section"
 msgstr "Lisää osio"
 
-#: packages/admin/src/components/editor/TableControls.tsx:169
-#: packages/admin/src/components/editor/TableControls.tsx:397
+#: packages/admin/src/components/editor/TableControls.tsx:189
+#: packages/admin/src/components/editor/TableControls.tsx:417
 msgid "Insert table"
 msgstr "Lisää taulukko"
 
@@ -10153,7 +10153,7 @@ msgstr ""
 msgid "Menus Manage"
 msgstr "Valikoiden hallinta"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Merge selected cells"
 msgstr "Yhdistä valitut solut"
 
@@ -10211,7 +10211,7 @@ msgstr "Minuutti"
 msgid "Missing SMTP configuration"
 msgstr "SMTP-määritys puuttuu"
 
-#: packages/admin/src/components/editor/TableControls.tsx:269
+#: packages/admin/src/components/editor/TableControls.tsx:289
 msgid "Mixed"
 msgstr "Sekalainen"
 
@@ -10278,7 +10278,7 @@ msgstr "Lisätietoja näyttökoosta"
 msgid "More issues were found than are listed"
 msgstr "Ongelmia löytyi enemmän kuin luettelossa näkyy"
 
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:388
 msgid "More table actions"
 msgstr "Lisää taulukkotoimintoja"
 
@@ -10456,11 +10456,11 @@ msgstr "Kuva siirretty"
 msgid "Moved to {0}"
 msgstr "Siirretty kohteeseen {0}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:236
+#: packages/admin/src/components/editor/TableControls.tsx:256
 msgid "Moved to paragraph after table"
 msgstr "Siirretty taulukon jälkeiseen kappaleeseen"
 
-#: packages/admin/src/components/editor/TableControls.tsx:235
+#: packages/admin/src/components/editor/TableControls.tsx:255
 msgid "Moved to paragraph before table"
 msgstr "Siirretty taulukkoa edeltävään kappaleeseen"
 
@@ -11605,11 +11605,11 @@ msgstr "Sivut"
 msgid "Paragraph"
 msgstr "Kappale"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted after table"
 msgstr "Kappale lisätty taulukon jälkeen"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted before table"
 msgstr "Kappale lisätty taulukon eteen"
 
@@ -13172,7 +13172,7 @@ msgstr "Lähetä uudelleen {resendCooldown} s kuluttua"
 msgid "Reset"
 msgstr "Nollaa"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Reset column widths"
 msgstr "Nollaa sarakeleveydet"
 
@@ -13519,17 +13519,17 @@ msgstr ""
 msgid "Route: {0} · Permission: {1}"
 msgstr "Reitti: {0} · Käyttöoikeus: {1}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Row added above"
 msgstr "Rivi lisätty yläpuolelle"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "Rivi lisätty alapuolelle"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:45
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Rows"
 msgstr "Rivit"
 
@@ -14212,7 +14212,7 @@ msgstr "Valitse ja määritä palvelu, joka toimittaa kaiken lähtevän sähköp
 msgid "Select at least one entry."
 msgstr "Valitse vähintään yksi kohde."
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select column"
 msgstr "Valitse sarake"
 
@@ -14279,11 +14279,11 @@ msgstr "Valitse logo"
 msgid "Select media"
 msgstr "Valitse media"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select row"
 msgstr "Valitse rivi"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select table"
 msgstr "Valitse taulukko"
 
@@ -14343,7 +14343,7 @@ msgstr "Valittu media"
 msgid "Selected posts"
 msgstr "Valitut artikkelit"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Selection"
 msgstr "Valinta"
 
@@ -15058,7 +15058,7 @@ msgstr "Roskaposti"
 msgid "Spam"
 msgstr "Roskaposti"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Split merged cell"
 msgstr "Jaa yhdistetty solu"
 
@@ -15276,8 +15276,8 @@ msgid "System Fields"
 msgstr "Järjestelmäkentät"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
-#: packages/admin/src/components/editor/TableControls.tsx:31
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:51
+#: packages/admin/src/components/editor/TableControls.tsx:388
 #: packages/admin/src/components/PortableTextEditor.tsx:609
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
@@ -15291,16 +15291,16 @@ msgstr "Taulukon soluissa voi olla vain tekstiä, linkkejä ja muotoilua."
 msgid "Table controls"
 msgstr "Taulukon ohjaimet"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Table deleted"
 msgstr "Taulukko poistettu"
 
-#: packages/admin/src/components/editor/TableControls.tsx:401
+#: packages/admin/src/components/editor/TableControls.tsx:421
 #: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "Taulukko lisätty"
 
-#: packages/admin/src/components/editor/TableControls.tsx:127
+#: packages/admin/src/components/editor/TableControls.tsx:147
 msgid "Table size"
 msgstr "Taulukon koko"
 
@@ -16552,11 +16552,11 @@ msgstr "Tänään"
 msgid "Toggle"
 msgstr "Vaihda"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header column"
 msgstr "Kytke otsikkosarake"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header row"
 msgstr "Kytke otsikkorivi"
 
@@ -17915,7 +17915,7 @@ msgstr "Vimpaimet"
 msgid "Width"
 msgstr "Leveys"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Widths"
 msgstr "Leveydet"
 

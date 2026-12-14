@@ -368,8 +368,8 @@ msgstr ""
 #. placeholder {0}: state.rows
 #. placeholder {1}: controls.columns
 #. placeholder {1}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:190
-#: packages/admin/src/components/editor/TableControls.tsx:223
+#: packages/admin/src/components/editor/TableControls.tsx:210
+#: packages/admin/src/components/editor/TableControls.tsx:243
 #: packages/admin/src/components/PortableTextEditor.tsx:4447
 msgid "{0, plural, one {# row} other {# rows}} × {1, plural, one {# column} other {# columns}} selected"
 msgstr "{0, plural, one {# সারি} other {# সারি}} × {1, plural, one {# কলাম} other {# কলাম}} নির্বাচিত"
@@ -430,7 +430,7 @@ msgid "{0, plural, one {At least # character} other {At least # characters}}"
 msgstr "{0, plural, one {কমপক্ষে # অক্ষর} other {কমপক্ষে # অক্ষর}}"
 
 #. placeholder {0}: state.columns
-#: packages/admin/src/components/editor/TableControls.tsx:230
+#: packages/admin/src/components/editor/TableControls.tsx:250
 msgid "{0, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{0, plural, one {কলাম মুছে ফেলা হয়েছে} other {#টি কলাম মুছে ফেলা হয়েছে}}"
 
@@ -455,7 +455,7 @@ msgid "{0, plural, one {Permanently delete # comment? This cannot be undone.} ot
 msgstr ""
 
 #. placeholder {0}: state.rows
-#: packages/admin/src/components/editor/TableControls.tsx:228
+#: packages/admin/src/components/editor/TableControls.tsx:248
 msgid "{0, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{0, plural, one {সারি মুছে ফেলা হয়েছে} other {#টি সারি মুছে ফেলা হয়েছে}}"
 
@@ -659,7 +659,7 @@ msgstr "{characters, plural, one {# অক্ষর} other {# অক্ষর}}"
 msgid "{collectionLabel} pagination"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:199
+#: packages/admin/src/components/editor/TableControls.tsx:219
 msgid "{columns, plural, one {Column deleted} other {# columns deleted}}"
 msgstr "{columns, plural, one {কলাম মুছে ফেলা হয়েছে} other {#টি কলাম মুছে ফেলা হয়েছে}}"
 
@@ -1036,7 +1036,7 @@ msgstr ""
 msgid "{position} of {total}"
 msgstr "{total}-এর মধ্যে {position}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:122
+#: packages/admin/src/components/editor/TableControls.tsx:142
 msgid "{previewRows} × {previewColumns} table"
 msgstr "{previewRows} × {previewColumns} টেবিল"
 
@@ -1062,11 +1062,11 @@ msgstr "{rejectedCount, plural, one {#টি ফাইল যোগ করা �
 msgid "{rewrittenUrls, plural, one {<rewrittenCount>#</rewrittenCount> image URL updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}} other {<rewrittenCount>#</rewrittenCount> image URLs updated in {updatedContentItems, plural, one {<contentCount>#</contentCount> content item} other {<contentCount>#</contentCount> content items}}}}"
 msgstr "{rewrittenUrls, plural, one {{updatedContentItems, plural, one {<contentCount>#</contentCount>টি কনটেন্ট আইটেমে} other {<contentCount>#</contentCount>টি কনটেন্ট আইটেমে}} <rewrittenCount>#</rewrittenCount>টি ছবির URL আপডেট করা হয়েছে} other {{updatedContentItems, plural, one {<contentCount>#</contentCount>টি কনটেন্ট আইটেমে} other {<contentCount>#</contentCount>টি কনটেন্ট আইটেমে}} <rewrittenCount>#</rewrittenCount>টি ছবির URL আপডেট করা হয়েছে}}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:142
+#: packages/admin/src/components/editor/TableControls.tsx:162
 msgid "{row} × {column} table"
 msgstr "{row} × {column} টেবিল"
 
-#: packages/admin/src/components/editor/TableControls.tsx:197
+#: packages/admin/src/components/editor/TableControls.tsx:217
 msgid "{rows, plural, one {Row deleted} other {# rows deleted}}"
 msgstr "{rows, plural, one {সারি মুছে ফেলা হয়েছে} other {#টি সারি মুছে ফেলা হয়েছে}}"
 
@@ -1724,12 +1724,12 @@ msgstr "বাইলাইন যোগ করুন"
 msgid "Add caption"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4460
 msgid "Add column after"
 msgstr "পরে কলাম যোগ করুন"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Add column before"
 msgstr "আগে কলাম যোগ করুন"
 
@@ -1854,11 +1854,11 @@ msgstr ""
 msgid "Add references"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Add row above"
 msgstr "উপরে সারি যোগ করুন"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4453
 msgid "Add row below"
 msgstr "নিচে সারি যোগ করুন"
@@ -3190,15 +3190,15 @@ msgstr "ক্যাটাগরি ({0})"
 msgid "Categories & Tags"
 msgstr "ক্যাটাগরি ও ট্যাগ"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cell split"
 msgstr "সেল বিভক্ত করা হয়েছে"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells"
 msgstr "সেল"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Cells merged"
 msgstr "সেল একত্রিত করা হয়েছে"
 
@@ -3801,20 +3801,20 @@ msgstr "কালেকশন ও ফিল্ড, খসড়া, রিভি
 msgid "Collections created:"
 msgstr "তৈরি হওয়া কালেকশন:"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 #: packages/admin/src/components/PortableTextEditor.tsx:4458
 msgid "Column added after"
 msgstr "পরে কলাম যোগ করা হয়েছে"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Column added before"
 msgstr "আগে কলাম যোগ করা হয়েছে"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width decreased"
 msgstr "কলামের প্রস্থ কমানো হয়েছে"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column width increased"
 msgstr "কলামের প্রস্থ বাড়ানো হয়েছে"
 
@@ -3822,17 +3822,17 @@ msgstr "কলামের প্রস্থ বাড়ানো হয়ে
 msgid "Column width resized"
 msgstr "কলামের প্রস্থ পরিবর্তন করা হয়েছে"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Column widths reset"
 msgstr "কলামের প্রস্থ রিসেট করা হয়েছে"
 
 #: packages/admin/src/components/editor/GalleryDetailPanel.tsx:249
-#: packages/admin/src/components/editor/TableControls.tsx:26
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:46
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Columns"
 msgstr "কলাম"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Columns distributed evenly"
 msgstr "কলামগুলো সমানভাবে বণ্টন করা হয়েছে"
 
@@ -4791,7 +4791,7 @@ msgstr ""
 msgid "current"
 msgstr "বর্তমান"
 
-#: packages/admin/src/components/editor/TableControls.tsx:224
+#: packages/admin/src/components/editor/TableControls.tsx:244
 msgid "Current cell"
 msgstr "বর্তমান সেল"
 
@@ -4900,7 +4900,7 @@ msgstr "দশমিক সংখ্যা"
 msgid "Declared permissions"
 msgstr "ঘোষিত অনুমতি"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Decrease column width"
 msgstr "কলামের প্রস্থ কমান"
 
@@ -5054,11 +5054,11 @@ msgstr ""
 msgid "Delete byline field?"
 msgstr "বাইলাইন ফিল্ড মুছবেন?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:26
+#: packages/admin/src/components/editor/TableControls.tsx:46
 msgid "Delete column"
 msgstr "কলাম মুছুন"
 
-#: packages/admin/src/components/editor/TableControls.tsx:253
+#: packages/admin/src/components/editor/TableControls.tsx:273
 msgid "Delete columns"
 msgstr "কলামগুলো মুছুন"
 
@@ -5135,11 +5135,11 @@ msgstr "রিডাইরেক্ট {0} মুছুন"
 msgid "Delete Redirect?"
 msgstr "রিডাইরেক্ট মুছবেন?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Delete row"
 msgstr "সারি মুছুন"
 
-#: packages/admin/src/components/editor/TableControls.tsx:251
+#: packages/admin/src/components/editor/TableControls.tsx:271
 msgid "Delete rows"
 msgstr "সারিগুলো মুছুন"
 
@@ -5151,7 +5151,7 @@ msgstr ""
 msgid "Delete Section?"
 msgstr "সেকশন মুছবেন?"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Delete table"
 msgstr "টেবিল মুছুন"
 
@@ -5502,7 +5502,7 @@ msgstr "ট্যাগ ক্লাউড দেখান"
 msgid "Displayed below the image as a visible caption."
 msgstr "ছবির নিচে দৃশ্যমান ক্যাপশন হিসেবে দেখানো হয়।"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Distribute columns evenly"
 msgstr "কলামগুলো সমানভাবে বণ্টন করুন"
 
@@ -5515,7 +5515,7 @@ msgstr "বিভাজক"
 msgid "Dockerfile"
 msgstr "Dockerfile"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Document"
 msgstr "ডকুমেন্ট"
 
@@ -8311,27 +8311,27 @@ msgstr "হ্যান্ডেল উপলব্ধ নয়"
 msgid "Has fields to fix"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column added"
 msgstr "হেডার কলাম যোগ করা হয়েছে"
 
-#: packages/admin/src/components/editor/TableControls.tsx:234
+#: packages/admin/src/components/editor/TableControls.tsx:254
 msgid "Header column removed"
 msgstr "হেডার কলাম সরানো হয়েছে"
 
-#: packages/admin/src/components/editor/TableControls.tsx:167
+#: packages/admin/src/components/editor/TableControls.tsx:187
 msgid "Header row"
 msgstr "হেডার সারি"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row added"
 msgstr "হেডার সারি যোগ করা হয়েছে"
 
-#: packages/admin/src/components/editor/TableControls.tsx:232
+#: packages/admin/src/components/editor/TableControls.tsx:252
 msgid "Header row removed"
 msgstr "হেডার সারি সরানো হয়েছে"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Headers"
 msgstr "হেডার"
 
@@ -8861,7 +8861,7 @@ msgstr "অনুমানকৃত বাইলাইন অন্তর্ভ�
 msgid "Incompatible"
 msgstr "অসামঞ্জস্যপূর্ণ"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Increase column width"
 msgstr "কলামের প্রস্থ বাড়ান"
 
@@ -8962,11 +8962,11 @@ msgstr "ছবি যোগ করুন"
 msgid "Insert or tap your security key when the browser asks."
 msgstr "ব্রাউজার চাইলে আপনার সিকিউরিটি কী প্রবেশ করান বা স্পর্শ করুন।"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph after"
 msgstr "পরে অনুচ্ছেদ যোগ করুন"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Insert paragraph before"
 msgstr "আগে অনুচ্ছেদ যোগ করুন"
 
@@ -8978,8 +8978,8 @@ msgstr "র (raw) HTML যোগ করুন"
 msgid "Insert Section"
 msgstr "সেকশন যোগ করুন"
 
-#: packages/admin/src/components/editor/TableControls.tsx:169
-#: packages/admin/src/components/editor/TableControls.tsx:397
+#: packages/admin/src/components/editor/TableControls.tsx:189
+#: packages/admin/src/components/editor/TableControls.tsx:417
 msgid "Insert table"
 msgstr "টেবিল যোগ করুন"
 
@@ -10153,7 +10153,7 @@ msgstr ""
 msgid "Menus Manage"
 msgstr "মেনু পরিচালনা"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Merge selected cells"
 msgstr "নির্বাচিত সেলগুলো একত্র করুন"
 
@@ -10211,7 +10211,7 @@ msgstr "মিনিট"
 msgid "Missing SMTP configuration"
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:269
+#: packages/admin/src/components/editor/TableControls.tsx:289
 msgid "Mixed"
 msgstr "মিশ্র"
 
@@ -10278,7 +10278,7 @@ msgstr "প্রদর্শনের আকার সম্পর্কে আ
 msgid "More issues were found than are listed"
 msgstr "তালিকায় দেখানোর চেয়ে বেশি সমস্যা পাওয়া গেছে"
 
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:388
 msgid "More table actions"
 msgstr "টেবিলের আরও অ্যাকশন"
 
@@ -10456,11 +10456,11 @@ msgstr ""
 msgid "Moved to {0}"
 msgstr "{0}-এ সরানো হয়েছে"
 
-#: packages/admin/src/components/editor/TableControls.tsx:236
+#: packages/admin/src/components/editor/TableControls.tsx:256
 msgid "Moved to paragraph after table"
 msgstr "টেবিলের পরের অনুচ্ছেদে সরানো হয়েছে"
 
-#: packages/admin/src/components/editor/TableControls.tsx:235
+#: packages/admin/src/components/editor/TableControls.tsx:255
 msgid "Moved to paragraph before table"
 msgstr "টেবিলের আগের অনুচ্ছেদে সরানো হয়েছে"
 
@@ -11605,11 +11605,11 @@ msgstr "পেজ"
 msgid "Paragraph"
 msgstr "অনুচ্ছেদ"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted after table"
 msgstr "টেবিলের পরে অনুচ্ছেদ যোগ করা হয়েছে"
 
-#: packages/admin/src/components/editor/TableControls.tsx:30
+#: packages/admin/src/components/editor/TableControls.tsx:50
 msgid "Paragraph inserted before table"
 msgstr "টেবিলের আগে অনুচ্ছেদ যোগ করা হয়েছে"
 
@@ -13172,7 +13172,7 @@ msgstr "{resendCooldown} সেকেন্ড পরে আবার পাঠ�
 msgid "Reset"
 msgstr "রিসেট করুন"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Reset column widths"
 msgstr "কলামের প্রস্থ রিসেট করুন"
 
@@ -13519,17 +13519,17 @@ msgstr ""
 msgid "Route: {0} · Permission: {1}"
 msgstr "রুট: {0} · অনুমতি: {1}"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 msgid "Row added above"
 msgstr "উপরে সারি যোগ করা হয়েছে"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
+#: packages/admin/src/components/editor/TableControls.tsx:45
 #: packages/admin/src/components/PortableTextEditor.tsx:4451
 msgid "Row added below"
 msgstr "নিচে সারি যোগ করা হয়েছে"
 
-#: packages/admin/src/components/editor/TableControls.tsx:25
-#: packages/admin/src/components/editor/TableControls.tsx:162
+#: packages/admin/src/components/editor/TableControls.tsx:45
+#: packages/admin/src/components/editor/TableControls.tsx:182
 msgid "Rows"
 msgstr "সারি"
 
@@ -14212,7 +14212,7 @@ msgstr ""
 msgid "Select at least one entry."
 msgstr ""
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select column"
 msgstr "কলাম নির্বাচন করুন"
 
@@ -14279,11 +14279,11 @@ msgstr "লোগো নির্বাচন করুন"
 msgid "Select media"
 msgstr "মিডিয়া নির্বাচন করুন"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select row"
 msgstr "সারি নির্বাচন করুন"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Select table"
 msgstr "টেবিল নির্বাচন করুন"
 
@@ -14343,7 +14343,7 @@ msgstr "নির্বাচিত মিডিয়া"
 msgid "Selected posts"
 msgstr "নির্বাচিত পোস্ট"
 
-#: packages/admin/src/components/editor/TableControls.tsx:24
+#: packages/admin/src/components/editor/TableControls.tsx:44
 msgid "Selection"
 msgstr "নির্বাচন"
 
@@ -15058,7 +15058,7 @@ msgstr "স্প্যাম"
 msgid "Spam"
 msgstr "স্প্যাম"
 
-#: packages/admin/src/components/editor/TableControls.tsx:28
+#: packages/admin/src/components/editor/TableControls.tsx:48
 msgid "Split merged cell"
 msgstr "মার্জ করা সেল আলাদা করুন"
 
@@ -15276,8 +15276,8 @@ msgid "System Fields"
 msgstr "সিস্টেম ফিল্ড"
 
 #: packages/admin/src/components/editor/BlockMenu.tsx:48
-#: packages/admin/src/components/editor/TableControls.tsx:31
-#: packages/admin/src/components/editor/TableControls.tsx:368
+#: packages/admin/src/components/editor/TableControls.tsx:51
+#: packages/admin/src/components/editor/TableControls.tsx:388
 #: packages/admin/src/components/PortableTextEditor.tsx:609
 #: packages/admin/src/components/revisions/RevisionDocument.tsx:505
 msgid "Table"
@@ -15291,16 +15291,16 @@ msgstr "টেবিলের সেলে শুধু টেক্সট, ল�
 msgid "Table controls"
 msgstr "টেবিল নিয়ন্ত্রণ"
 
-#: packages/admin/src/components/editor/TableControls.tsx:31
+#: packages/admin/src/components/editor/TableControls.tsx:51
 msgid "Table deleted"
 msgstr "টেবিল মুছে ফেলা হয়েছে"
 
-#: packages/admin/src/components/editor/TableControls.tsx:401
+#: packages/admin/src/components/editor/TableControls.tsx:421
 #: packages/admin/src/components/PortableTextEditor.tsx:3430
 msgid "Table inserted"
 msgstr "টেবিল যোগ করা হয়েছে"
 
-#: packages/admin/src/components/editor/TableControls.tsx:127
+#: packages/admin/src/components/editor/TableControls.tsx:147
 msgid "Table size"
 msgstr "টেবিলের আকার"
 
@@ -16552,11 +16552,11 @@ msgstr ""
 msgid "Toggle"
 msgstr "টগল করুন"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header column"
 msgstr "হেডার কলাম টগল করুন"
 
-#: packages/admin/src/components/editor/TableControls.tsx:27
+#: packages/admin/src/components/editor/TableControls.tsx:47
 msgid "Toggle header row"
 msgstr "হেডার সারি টগল করুন"
 
@@ -17915,7 +17915,7 @@ msgstr "উইজেট"
 msgid "Width"
 msgstr "প্রস্থ"
 
-#: packages/admin/src/components/editor/TableControls.tsx:29
+#: packages/admin/src/components/editor/TableControls.tsx:49
 msgid "Widths"
 msgstr "প্রস্থ"
 
