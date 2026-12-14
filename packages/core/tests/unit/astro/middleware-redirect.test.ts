@@ -13,13 +13,18 @@ vi.mock("astro:middleware", () => ({
 
 const { getDbMock, virtualConfig } = vi.hoisted(() => ({
 	getDbMock: vi.fn(),
-	virtualConfig: {} as { routeCacheProvider?: string; notFoundLog?: boolean },
+	virtualConfig: {} as {
+		routeCacheProvider?: string;
+		notFoundLog?: boolean;
+		serverIslandRoute?: string;
+	},
 }));
 
 vi.mock("virtual:emdash/config", () => ({ default: virtualConfig }));
 
 beforeEach(() => {
 	delete virtualConfig.routeCacheProvider;
+	delete virtualConfig.serverIslandRoute;
 });
 
 vi.mock("../../../src/loader.js", () => ({
@@ -40,11 +45,17 @@ type MiddlewareContext = Parameters<typeof onRequest>[0];
 
 interface BuildContextOpts {
 	pathname: string;
+	routePattern?: string;
 	emdashDb?: unknown;
 	cache?: { enabled?: boolean; options?: { tags: string[] }; set: ReturnType<typeof vi.fn> };
 }
 
-function buildContext({ pathname, emdashDb, cache = { set: vi.fn() } }: BuildContextOpts): {
+function buildContext({
+	pathname,
+	routePattern,
+	emdashDb,
+	cache = { set: vi.fn() },
+}: BuildContextOpts): {
 	context: MiddlewareContext;
 	redirect: ReturnType<typeof vi.fn>;
 	cache: { enabled?: boolean; set: ReturnType<typeof vi.fn> };
@@ -57,6 +68,7 @@ function buildContext({ pathname, emdashDb, cache = { set: vi.fn() } }: BuildCon
 	const locals = emdashDb !== undefined ? { emdash: { db: emdashDb } } : {};
 	const ctx = {
 		url,
+		routePattern,
 		request: new Request(url.toString()),
 		locals,
 		redirect,
@@ -1531,8 +1543,13 @@ describe("redirect middleware — file-extension exact rules", () => {
 		pathname: string,
 		next: () => Promise<Response>,
 		cache?: ReturnType<typeof storingRouteCache>,
+		routePattern?: string,
 	) {
-		const { context, redirect } = buildContext({ pathname, ...(cache ? { cache } : {}) });
+		const { context, redirect } = buildContext({
+			pathname,
+			...(routePattern !== undefined ? { routePattern } : {}),
+			...(cache ? { cache } : {}),
+		});
 		const response = await onRequest(context, next);
 		return { response, redirect };
 	}
@@ -1762,6 +1779,254 @@ describe("redirect middleware — file-extension exact rules", () => {
 			const deleted = await run("/old/stale.pdf", async () => downstream, cache);
 			expect(deleted.response).toBe(downstream);
 			expect(cache.set).not.toHaveBeenCalled();
+		},
+	);
+
+	it.each([
+		{
+			label: "default /_server-islands/[name] route",
+			configuredRoute: "/_server-islands/[name]",
+			path: "/_server-islands/UserCard",
+			routePattern: "/_server-islands/[name]",
+		},
+		{
+			label: "default route with trailing slash",
+			configuredRoute: "/_server-islands/[name]",
+			path: "/_server-islands/UserCard/",
+			routePattern: "/_server-islands/[name]",
+		},
+		{
+			label: "default route under a base path",
+			configuredRoute: "/_server-islands/[name]",
+			path: "/cms/_server-islands/UserCard",
+			routePattern: "/_server-islands/[name]",
+		},
+		{
+			label: "custom serverIslands.routePrefix route",
+			configuredRoute: "/islands/[name]",
+			path: "/islands/UserCard",
+			routePattern: "/islands/[name]",
+		},
+	])(
+		"skips redirects for server islands ($label)",
+		async ({ configuredRoute, path, routePattern }) => {
+			virtualConfig.serverIslandRoute = configuredRoute;
+			const repo = new RedirectRepository(db);
+			await repo.create({ source: "/[...path]", destination: "/home", type: 301, isPattern: true });
+			await publishRedirectArtifacts(db);
+
+			const downstream = new Response("<div>island</div>", { status: 200 });
+			const next = vi.fn(async () => downstream);
+			const { response } = await run(path, next, undefined, routePattern);
+
+			expect(response).toBe(downstream);
+			expect(next).toHaveBeenCalledTimes(1);
+			expect(getDbMock).not.toHaveBeenCalled();
+		},
+	);
+
+	it("skips 404 logging and redirect matching across Astro's empty-body 404 error reroute even with a rebuilt Request", async () => {
+		virtualConfig.serverIslandRoute = "/_server-islands/[name]";
+		const repo = new RedirectRepository(db);
+		await repo.create({ source: "/[...path]", destination: "/home", type: 301, isPattern: true });
+		await publishRedirectArtifacts(db);
+
+		const firstPass = buildContext({
+			pathname: "/_server-islands/MissingIsland",
+			routePattern: "/_server-islands/[name]",
+		});
+		const emptyNotFound = new Response(null, { status: 404 });
+		const firstNext = vi.fn(async () => emptyNotFound);
+		const firstResponse = await onRequest(firstPass.context, firstNext);
+		expect(firstResponse).toBe(emptyNotFound);
+		expect(firstNext).toHaveBeenCalledTimes(1);
+
+		// Astro passes the same locals to error rendering even when forwarded headers rebuild Request.
+		const errorPass = buildContext({
+			pathname: "/_server-islands/MissingIsland",
+			routePattern: "/404",
+		});
+		errorPass.context.locals = firstPass.context.locals;
+		expect(errorPass.context.request).not.toBe(firstPass.context.request);
+		const errorPage = new Response("<h1>Not found</h1>", { status: 404 });
+		const errorNext = vi.fn(async () => errorPage);
+		const errorResponse = await onRequest(errorPass.context, errorNext);
+		expect(errorResponse).toBe(errorPage);
+		expect(errorNext).toHaveBeenCalledTimes(1);
+
+		await waitForDeferredTasks();
+		const rows = await db.selectFrom("_emdash_404_log").select("path").execute();
+		expect(rows).toHaveLength(0);
+	});
+
+	it("keeps route-cache 404 TTL clamping on cacheable server islands and skips DB when not storing", async () => {
+		virtualConfig.serverIslandRoute = "/_server-islands/[name]";
+		const repo = new RedirectRepository(db);
+		await repo.create({ source: "/[...path]", destination: "/home", type: 301, isPattern: true });
+		await publishRedirectArtifacts(db);
+
+		const unstoredCache = storingRouteCache({});
+		const unstoredNext = vi.fn(async () => new Response("<div>ok</div>", { status: 200 }));
+		await run("/_server-islands/Card", unstoredNext, unstoredCache, "/_server-islands/[name]");
+		expect(getDbMock).not.toHaveBeenCalled();
+
+		const cache = storingRouteCache({ maxAge: 3600 });
+		const emptyNotFound = new Response(null, { status: 404 });
+		const next = vi.fn(async () => emptyNotFound);
+		const { response } = await run(
+			"/_server-islands/MissingIsland",
+			next,
+			cache,
+			"/_server-islands/[name]",
+		);
+
+		expect(response).toBe(emptyNotFound);
+		expect(next).toHaveBeenCalledTimes(1);
+		expect(cache.set).toHaveBeenCalledWith({ maxAge: 60, swr: 0 });
+		await waitForDeferredTasks();
+		const rows = await db.selectFrom("_emdash_404_log").select("path").execute();
+		expect(rows).toHaveLength(0);
+	});
+
+	it("still applies route-cache 404 clamping when a custom serverIslands.routePrefix starts with /_image", async () => {
+		virtualConfig.serverIslandRoute = "/_image-tools/[name]";
+		const cache = storingRouteCache({ maxAge: 600 });
+		const notFound = new Response(null, { status: 404 });
+		const next = vi.fn(async () => notFound);
+
+		const { response } = await run(
+			"/_image-tools/MissingIsland",
+			next,
+			cache,
+			"/_image-tools/[name]",
+		);
+
+		expect(response).toBe(notFound);
+		expect(next).toHaveBeenCalledTimes(1);
+		expect(cache.set).toHaveBeenCalledWith({ maxAge: 60, swr: 0 });
+	});
+
+	it("disables route caching for a server island that rendered stale site settings or failed DB verification, without loading redirect rules", async () => {
+		virtualConfig.serverIslandRoute = "/_server-islands/[name]";
+		await setSiteSettings({ title: "before" }, db);
+		await getSiteSettings();
+
+		const findAllEnabled = vi.spyOn(RedirectRepository.prototype, "findAllEnabled");
+		try {
+			const freshCacheA = storingRouteCache({ maxAge: 600 });
+			const freshCacheB = storingRouteCache({ maxAge: 600 });
+			const [freshA, freshB] = await Promise.all([
+				run(
+					"/_server-islands/Header",
+					async () => {
+						await getSiteSettings();
+						return new Response("<header>before</header>", { status: 200 });
+					},
+					freshCacheA,
+					"/_server-islands/[name]",
+				),
+				run(
+					"/_server-islands/Footer",
+					async () => {
+						await getSiteSettings();
+						return new Response("<footer>before</footer>", { status: 200 });
+					},
+					freshCacheB,
+					"/_server-islands/[name]",
+				),
+			]);
+			expect(freshA.response.status).toBe(200);
+			expect(freshB.response.status).toBe(200);
+			expect(freshCacheA.set).not.toHaveBeenCalledWith(false);
+			expect(freshCacheB.set).not.toHaveBeenCalledWith(false);
+			expect(findAllEnabled).not.toHaveBeenCalled();
+
+			const staleCache = storingRouteCache({ maxAge: 600 });
+			const staleResponse = await run(
+				"/_server-islands/Header",
+				async () => {
+					await getSiteSettings();
+					await setSiteSettings({ title: "after" }, db);
+					return new Response("<header>before</header>", { status: 200 });
+				},
+				staleCache,
+				"/_server-islands/[name]",
+			);
+			expect(staleResponse.response.status).toBe(200);
+			expect(staleCache.set).toHaveBeenCalledWith(false);
+
+			const failedDbCache = storingRouteCache({ maxAge: 600 });
+			getDbMock.mockRejectedValueOnce(new Error("db unavailable"));
+			const failedResponse = await run(
+				"/_server-islands/Header",
+				async () => new Response("<header>ok</header>", { status: 200 }),
+				failedDbCache,
+				"/_server-islands/[name]",
+			);
+			expect(failedResponse.response.status).toBe(200);
+			expect(failedDbCache.set).toHaveBeenCalledWith(false);
+		} finally {
+			findAllEnabled.mockRestore();
+		}
+	});
+
+	it.each([
+		{
+			label: "deeper path under /_server-islands/",
+			configuredRoute: "/_server-islands/[name]",
+			path: "/_server-islands/docs/start",
+			routePattern: "/404",
+		},
+		{
+			label: "similarly named prefix under a custom route",
+			configuredRoute: "/islands/[name]",
+			path: "/islands-old/page",
+			routePattern: "/404",
+		},
+		{
+			label: "old default path when a custom route is configured",
+			configuredRoute: "/islands/[name]",
+			path: "/_server-islands/old",
+			routePattern: "/404",
+		},
+		{
+			label: "matching pattern when Astro did not inject a server island route",
+			configuredRoute: undefined,
+			path: "/_server-islands/UserCard",
+			routePattern: "/_server-islands/[name]",
+			isPrerendered: false,
+		},
+		{
+			label: "prerendered route sharing the server island pattern",
+			configuredRoute: "/_server-islands/[name]",
+			path: "/_server-islands/StaticEndpoint",
+			routePattern: "/_server-islands/[name]",
+			isPrerendered: true,
+		},
+	])(
+		"still redirects non-island paths ($label)",
+		async ({ configuredRoute, path, routePattern, isPrerendered }) => {
+			if (configuredRoute) {
+				virtualConfig.serverIslandRoute = configuredRoute;
+			}
+			const repo = new RedirectRepository(db);
+			await repo.create({
+				source: path,
+				destination: "/new",
+				type: 301,
+			});
+			await publishRedirectArtifacts(db);
+
+			const next = vi.fn(async () => new Response("not found", { status: 404 }));
+			const { context } = buildContext({ pathname: path, routePattern });
+			if (isPrerendered) {
+				(context as { isPrerendered: boolean }).isPrerendered = true;
+			}
+			const response = await onRequest(context, next);
+
+			expect(response.status).toBe(301);
+			expect(response.headers.get("Location")).toBe("/new");
+			expect(next).not.toHaveBeenCalled();
 		},
 	);
 });

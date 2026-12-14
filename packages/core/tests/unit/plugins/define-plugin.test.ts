@@ -723,5 +723,58 @@ describe("definePlugin", () => {
 			expect(plugin.admin.pages).toHaveLength(1);
 			expect(plugin.admin.widgets).toHaveLength(1);
 		});
+
+		it("rejects invalid or colliding dark_action_id in Portable Text blocks", () => {
+			const make = (fields: unknown[]) =>
+				definePlugin({
+					id: "dark-logo",
+					version: "1.0.0",
+					admin: {
+						portableTextBlocks: [
+							{
+								type: "brandLogo",
+								label: "Brand logo",
+								fields: fields as never,
+							},
+						],
+					},
+				});
+
+			expect(() =>
+				make([{ type: "media_picker", action_id: "logo", label: "Logo", dark_action_id: "" }]),
+			).toThrow("non-empty string");
+
+			expect(() =>
+				make([{ type: "media_picker", action_id: "logo", label: "Logo", dark_action_id: "logo" }]),
+			).toThrow("must differ from 'action_id'");
+
+			expect(() =>
+				make([
+					{ type: "media_picker", action_id: "logo", label: "Logo", dark_action_id: "caption" },
+					{ type: "text_input", action_id: "caption", label: "Caption" },
+				]),
+			).toThrow("collides with another field's 'action_id'");
+
+			expect(() =>
+				make([
+					{
+						type: "repeater",
+						action_id: "partners",
+						label: "Partners",
+						fields: [
+							{ type: "media_picker", action_id: "a", label: "A", dark_action_id: "shared" },
+							{ type: "media_picker", action_id: "b", label: "B", dark_action_id: "shared" },
+						],
+					},
+				]),
+			).toThrow("already used by another media picker");
+
+			expect(() =>
+				make([
+					{ type: "media_picker", action_id: "logo", label: "Logo", dark_action_id: "logo_dark" },
+					{ type: "text_input", action_id: "caption", label: "Caption" },
+				]),
+			).not.toThrow();
+		});
 	});
 });

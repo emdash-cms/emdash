@@ -13,6 +13,12 @@ interface FieldRow {
 	type: string;
 	allowedMimeTypes: string[];
 	blockTypes?: BlockType[];
+	imageSubFields?: ImageSubField[];
+}
+
+interface ImageSubField {
+	slug: string;
+	allowedMimeTypes: string[];
 }
 
 interface MediaTarget {
@@ -57,6 +63,46 @@ function addTarget(
 	}
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function constrainedImageSubFields(subFields: unknown): ImageSubField[] {
+	if (!Array.isArray(subFields)) return [];
+	return subFields.flatMap((subField: unknown) => {
+		if (!isRecord(subField) || subField.type !== "image" || typeof subField.slug !== "string") {
+			return [];
+		}
+		const validation = subField.validation;
+		const raw = isRecord(validation) ? validation.allowedMimeTypes : undefined;
+		const allowedMimeTypes = Array.isArray(raw)
+			? raw.filter((entry): entry is string => typeof entry === "string")
+			: [];
+		return allowedMimeTypes.length ? [{ slug: subField.slug, allowedMimeTypes }] : [];
+	});
+}
+
+function collectRepeaterTargets(
+	targets: MediaTarget[],
+	path: string,
+	value: unknown,
+	subFields: readonly ImageSubField[],
+): void {
+	if (!Array.isArray(value)) return;
+	for (const [index, row] of value.entries()) {
+		if (!isRecord(row)) continue;
+		for (const subField of subFields) {
+			addTarget(
+				targets,
+				`${path}.${index}.${subField.slug}`,
+				row[subField.slug],
+				subField.allowedMimeTypes,
+				false,
+			);
+		}
+	}
+}
+
 function collectBlockTargets(
 	targets: MediaTarget[],
 	field: FieldRow,
@@ -84,6 +130,15 @@ function collectBlockTargets(
 		for (const nestedField of version.fields) {
 			const nestedValue = nestedField.slug in block ? block[nestedField.slug] : undefined;
 			const nestedPath = `${field.slug}.${key}.${nestedField.slug}`;
+			if (nestedField.type === "repeater") {
+				collectRepeaterTargets(
+					targets,
+					nestedPath,
+					nestedValue,
+					constrainedImageSubFields(nestedField.validation?.subFields),
+				);
+				continue;
+			}
 			if (nestedField.type !== "image" && nestedField.type !== "file") continue;
 			addTarget(
 				targets,
@@ -106,7 +161,7 @@ async function loadMediaFieldsForCollection(
 		.innerJoin("_emdash_collections", "_emdash_collections.id", "_emdash_fields.collection_id")
 		.select(["_emdash_fields.slug", "_emdash_fields.type", "_emdash_fields.validation"])
 		.where("_emdash_collections.slug", "=", collectionSlug)
-		.where("_emdash_fields.type", "in", ["file", "image", "blocks"])
+		.where("_emdash_fields.type", "in", ["file", "image", "blocks", "repeater"])
 		.execute();
 
 	const out: FieldRow[] = [];
@@ -145,6 +200,21 @@ async function loadMediaFieldsForCollection(
 			});
 			continue;
 		}
+		if (row.type === "repeater") {
+			let validation: unknown;
+			try {
+				validation = row.validation ? JSON.parse(row.validation) : undefined;
+			} catch {
+				validation = undefined;
+			}
+			const imageSubFields = constrainedImageSubFields(
+				isRecord(validation) ? validation.subFields : undefined,
+			);
+			if (imageSubFields.length) {
+				out.push({ slug: row.slug, type: row.type, allowedMimeTypes: [], imageSubFields });
+			}
+			continue;
+		}
 		const list = parseAllowedMimeTypes(row.validation);
 		if (!list) continue;
 		out.push({ slug: row.slug, type: row.type, allowedMimeTypes: list });
@@ -170,6 +240,8 @@ export async function validateMediaFields(
 		if (field.type === "blocks") {
 			const collected = collectBlockTargets(targets, field, value);
 			if (!collected.success) return collected;
+		} else if (field.imageSubFields) {
+			collectRepeaterTargets(targets, field.slug, value, field.imageSubFields);
 		} else {
 			addTarget(targets, field.slug, value, field.allowedMimeTypes, field.type === "image");
 		}
