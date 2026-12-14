@@ -4,10 +4,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
 import "../../dist/styles.css";
-import { ApiResponseError } from "../../src/lib/api/client.js";
+import { ApiResponseError, fetchManifest } from "../../src/lib/api/client.js";
+import type { AdminManifest } from "../../src/lib/api/client.js";
 import type { NotFoundSummary, Redirect } from "../../src/lib/api/redirects.js";
 import { pressOutside } from "../utils/mouse.ts";
 import { render as renderWithProviders } from "../utils/render.tsx";
+
+vi.mock("../../src/lib/api/client.js", async (importOriginal) => ({
+	...(await importOriginal<typeof import("../../src/lib/api/client.js")>()),
+	fetchManifest: vi.fn(),
+}));
 
 vi.mock("../../src/lib/api/redirects.js", () => ({
 	createRedirect: vi.fn(),
@@ -76,6 +82,18 @@ const missingPage: NotFoundSummary = {
 	topReferrer: null,
 };
 
+function makeManifest(overrides: Partial<AdminManifest> = {}): AdminManifest {
+	return {
+		version: "1.0.0",
+		hash: "manifest-hash",
+		authMode: "passkey",
+		collections: {},
+		plugins: {},
+		taxonomies: [],
+		...overrides,
+	};
+}
+
 async function renderNotFoundTab(item: NotFoundSummary = missingPage) {
 	vi.mocked(fetch404Summary).mockResolvedValue([item]);
 	const screen = await render(<Redirects />);
@@ -87,6 +105,7 @@ describe("Redirects", () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
 		vi.mocked(fetch404Summary).mockResolvedValue([]);
+		vi.mocked(fetchManifest).mockResolvedValue(makeManifest({ notFoundLog: true }));
 		vi.mocked(updateRedirect).mockResolvedValue(makeRedirect(1));
 		vi.mocked(deleteRedirect).mockResolvedValue(undefined);
 		vi.mocked(fetchRedirects).mockImplementation(async ({ cursor } = {}) => {
@@ -378,6 +397,28 @@ describe("Redirects", () => {
 				enabled: true,
 			}),
 		);
+	});
+
+	it("says 404 logging is off and still lists logged paths when the manifest reports it off", async () => {
+		vi.mocked(fetchManifest).mockResolvedValue(makeManifest({ notFoundLog: false }));
+		const screen = await renderNotFoundTab();
+
+		await expect.element(screen.getByText("404 logging is turned off")).toBeInTheDocument();
+		await expect
+			.element(screen.getByText("notFoundLog: false", { exact: true }))
+			.toBeInTheDocument();
+		await expect.element(screen.getByText("/missing-page", { exact: true })).toBeInTheDocument();
+		await expect
+			.element(screen.getByRole("button", { name: "Create redirect for /missing-page" }))
+			.toBeInTheDocument();
+	});
+
+	it("shows no logging notice when the 404 log is on", async () => {
+		const screen = await renderNotFoundTab();
+
+		await expect.element(screen.getByText("/missing-page", { exact: true })).toBeInTheDocument();
+		expect(fetchManifest).toHaveBeenCalled();
+		expect(screen.getByText("404 logging is turned off").query()).toBeNull();
 	});
 
 	it("uses accessible tabs to switch between redirects and 404 errors", async () => {

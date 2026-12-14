@@ -1,5 +1,6 @@
 /** HTTP API router for the perf monitor. */
 
+import { requireAccess, type AccessEnv } from "./access.js";
 import { runMeasurements } from "./measure.js";
 import {
 	DEFAULT_SITE_ID,
@@ -206,10 +207,9 @@ const SHA_RE = /^[a-f0-9]{7,40}$/i;
  *     "site"?: string         // site id; omit to measure every site
  *   }
  *
- * No auth in-Worker: this endpoint is expected to be protected by a
- * Cloudflare Access policy at the edge. If Access misroutes or is
- * misconfigured, the request will still run measurements -- keep Access
- * scoped tightly to POST /api/trigger.
+ * Requires a Cloudflare Access token for the application named by
+ * ACCESS_TEAM_DOMAIN and ACCESS_AUD. While either is unset the endpoint
+ * returns 503 without running measurements.
  *
  * Persisted runs are tagged source=manual and are excluded from the
  * dashboard graph and summary cards but appear in the results table with
@@ -217,7 +217,10 @@ const SHA_RE = /^[a-f0-9]{7,40}$/i;
  * insert entirely -- useful for private/local checks that shouldn't
  * appear on the dashboard at all.
  */
-async function handleTrigger(request: Request, env: Env): Promise<Response> {
+async function handleTrigger(request: Request, env: Env & AccessEnv): Promise<Response> {
+	const denied = await requireAccess(request, env);
+	if (denied) return denied;
+
 	let body: {
 		note?: unknown;
 		sha?: unknown;

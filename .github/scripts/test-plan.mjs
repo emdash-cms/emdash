@@ -22,6 +22,21 @@ export const TEST_LANES = [
 ];
 
 const BROWSER_SUITES = ["browser_admin", "browser_embeds", "browser_release"];
+const DOCS_BUILD_INPUTS = new Set([
+	"package.json",
+	"pnpm-lock.yaml",
+	"pnpm-workspace.yaml",
+	".github/workflows/ci.yml",
+	".github/scripts/test-plan.mjs",
+	".github/scripts/test-plan.test.mjs",
+	"packages/core/src/schema/types.ts",
+	"packages/core/src/plugins/types.ts",
+	"packages/core/src/astro/integration/runtime.ts",
+	"packages/core/src/db/adapters.ts",
+	"packages/core/src/astro/storage/adapters.ts",
+	"packages/core/src/astro/object-cache/adapters.ts",
+	"packages/cloudflare/src/index.ts",
+]);
 const REPOSITORY_METADATA_PATTERN =
 	/^\.github\/(?:dependabot\.yml|codeql-config\.yml|zizmor\.yml)$/;
 const UNIT_PACKAGE_PATH_PATTERN =
@@ -40,6 +55,7 @@ const UNIT_PACKAGE_BY_PATH = new Map([
 	["packages/contentful-to-portable-text/", "@emdash-cms/contentful-to-portable-text"],
 	["packages/create-emdash/", "create-emdash"],
 	["packages/gutenberg-to-portable-text/", "@emdash-cms/gutenberg-to-portable-text"],
+	["packages/internal-utils/", "@emdash-cms/internal-utils"],
 	["packages/marketplace/", "@emdash-cms/marketplace"],
 	["packages/plugin-cli/", "@emdash-cms/plugin-cli"],
 	["packages/plugin-test/", "@emdash-cms/plugin-test"],
@@ -47,6 +63,7 @@ const UNIT_PACKAGE_BY_PATH = new Map([
 	["packages/plugins/ai-moderation/", "@emdash-cms/plugin-ai-moderation"],
 	["packages/plugins/ai-search/", "@emdash-cms/plugin-ai-search"],
 	["packages/plugins/atproto/", "@emdash-cms/plugin-atproto"],
+	["packages/plugins/audit-log/", "@emdash-cms/plugin-audit-log"],
 	["packages/plugins/embeds/", "@emdash-cms/plugin-embeds"],
 	["packages/plugins/field-kit/", "@emdash-cms/plugin-field-kit"],
 	["packages/plugins/forms/", "@emdash-cms/plugin-forms"],
@@ -75,6 +92,7 @@ const CORE_UNIT_DEPENDENCIES = [
 	"packages/auth/",
 	"packages/blocks/",
 	"packages/gutenberg-to-portable-text/",
+	"packages/internal-utils/",
 	"packages/plugin-cli/",
 	"packages/plugin-types/",
 	"packages/registry-client/",
@@ -156,6 +174,21 @@ const RULES = [
 		name: "private package with unit coverage",
 		matches: (path) => path.startsWith("packages/marketplace/"),
 		lanes: ["unit"],
+	},
+	{
+		name: "shared internal utilities",
+		matches: (path) => path.startsWith("packages/internal-utils/"),
+		lanes: [
+			"unit",
+			"smoke",
+			"browser",
+			"browser_admin",
+			"e2e_node",
+			"e2e_cloudflare",
+			"e2e_table",
+			"visual",
+			"preview",
+		],
 	},
 	{
 		name: "package with unit coverage",
@@ -291,10 +324,21 @@ function isUnsafePath(path) {
 	);
 }
 
+function affectsDocs(path) {
+	return (
+		path.startsWith("docs/") ||
+		path.startsWith("patches/") ||
+		path.startsWith("packages/core/src/cli/") ||
+		path.startsWith("templates/") ||
+		DOCS_BUILD_INPUTS.has(path)
+	);
+}
+
 function createFullPlan(paths, reason, unknownPaths = []) {
 	return {
 		...Object.fromEntries(TEST_LANES.map((lane) => [lane, true])),
 		...Object.fromEntries(BROWSER_SUITES.map((suite) => [suite, true])),
+		docs: paths.length === 0 || paths.some(affectsDocs),
 		unit_mode: "full",
 		unit_packages: ALL_UNIT_PACKAGES,
 		full: true,
@@ -368,6 +412,7 @@ export function createTestPlan(inputPaths) {
 	return {
 		...laneValues,
 		...browserValues,
+		docs: paths.some(affectsDocs),
 		unit_mode: unitMode,
 		unit_packages: unitMode === "full" ? ALL_UNIT_PACKAGES : [...unitPackages],
 		full: TEST_LANES.every((lane) => selected.has(lane)),
@@ -382,7 +427,7 @@ export function createTestPlan(inputPaths) {
 
 export function formatGitHubOutput(plan) {
 	const lines = [];
-	for (const lane of [...TEST_LANES, ...BROWSER_SUITES, "full", "design_only"]) {
+	for (const lane of [...TEST_LANES, ...BROWSER_SUITES, "docs", "full", "design_only"]) {
 		lines.push(`${lane}=${String(plan[lane])}`);
 	}
 	lines.push(`reason=${plan.reason}`);

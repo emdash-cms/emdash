@@ -44,6 +44,7 @@ interface ManifestEnvelope {
 		timezone?: string;
 		staging?: boolean;
 		coEditing?: boolean;
+		notFoundLog?: boolean;
 	};
 }
 
@@ -112,6 +113,28 @@ describe("manifest route admin branding", () => {
 
 		expect(await coEditing({ issueToken: () => null })).toBe(true);
 		expect(await coEditing(null)).toBe(false);
+	});
+
+	it("reports whether the 404 log is on", async () => {
+		const notFoundLog = async (config: Record<string, unknown>, built: boolean) => {
+			const locals = {
+				emdash: {
+					config,
+					getManifest: async () =>
+						built
+							? { version: "test", hash: "test", collections: {}, plugins: {}, taxonomies: [] }
+							: null,
+				},
+			};
+			const response = await getManifest({ locals } as unknown as APIContext);
+			return ((await response.json()) as ManifestEnvelope).data.notFoundLog;
+		};
+
+		for (const built of [true, false]) {
+			expect(await notFoundLog({}, built)).toBe(true);
+			expect(await notFoundLog({ notFoundLog: true }, built)).toBe(true);
+			expect(await notFoundLog({ notFoundLog: false }, built)).toBe(false);
+		}
 	});
 
 	it("returns admin branding even when getManifest() resolves to a built manifest", async () => {

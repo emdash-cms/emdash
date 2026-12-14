@@ -198,6 +198,7 @@ describe("raw plugin route responses", () => {
 			await expect(
 				pluginRouteResponseToWire(pluginResponse({ status: 302, headers: { location } }), {
 					publicRequestUrl,
+					requestMethod: "GET",
 				}),
 			).rejects.toThrow("must stay on the site origin");
 		}
@@ -208,7 +209,10 @@ describe("raw plugin route responses", () => {
 		async (location) => {
 			const wire = await pluginRouteResponseToWire(
 				pluginResponse({ status: 302, headers: { location } }),
-				{ publicRequestUrl: "https://example.com/_emdash/api/plugins/reports/go" },
+				{
+					publicRequestUrl: "https://example.com/_emdash/api/plugins/reports/go",
+					requestMethod: "GET",
+				},
 			);
 			expect(pluginRouteResponseFromWire(wire, "GET").headers.get("location")).toBe(location);
 		},

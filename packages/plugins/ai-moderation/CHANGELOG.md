@@ -1,5 +1,11 @@
 # @emdash-cms/plugin-ai-moderation
 
+## 0.2.5
+
+### Patch Changes
+
+- [#5295](https://github.com/emdash-cms/emdash/pull/5295) [`dcd48fd`](https://github.com/emdash-cms/emdash/commit/dcd48fd081426eed3b97e7b49beafa6bdf782d46) Thanks [@ascorbic](https://github.com/ascorbic)! - Fixes AI moderation approving comments when Llama Guard returns no usable verdict. A missing or unrecognized response is now treated as a classification failure, and an `unsafe` verdict that names no categories holds the comment for review. Previously, both cases counted as clean, so `autoApproveClean` published the comment.
+
 ## 0.2.4
 
 ### Patch Changes

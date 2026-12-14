@@ -14,13 +14,13 @@ import {
 	type OAuthConsumerConfig,
 } from "@emdash-cms/auth";
 
-import { getPublicOrigin } from "#api/public-url.js";
+import { getSiteOrigin } from "#api/site-origin.js";
+import { publicOriginIsHttps, setAuthCookie } from "#auth/auth-cookie.js";
 import { getOAuthEnv } from "#auth/oauth-env.js";
 import {
 	createOAuthStateStore,
-	OAUTH_STATE_COOKIE_PATH,
 	OAUTH_STATE_TTL_MS,
-	oauthStateCookieName,
+	oauthStateCookie,
 } from "#auth/oauth-state-store.js";
 
 type ProviderName = "github" | "google" | "microsoft";
@@ -148,7 +148,7 @@ export const GET: APIRoute = async ({ params, request, locals, cookies, redirect
 			);
 		}
 
-		const publicOrigin = getPublicOrigin(url, emdash?.config);
+		const publicOrigin = getSiteOrigin(url, emdash?.config);
 		const config: OAuthConsumerConfig = {
 			baseUrl: `${publicOrigin}/_emdash`,
 			providers,
@@ -167,18 +167,15 @@ export const GET: APIRoute = async ({ params, request, locals, cookies, redirect
 			inviteToken,
 		});
 
-		// Lax, not Strict: the provider's redirect back is a cross-site navigation.
-		// `secure` follows the public origin because the request URL can be
-		// `http:` behind a TLS-terminating proxy.
-		const cookieName = oauthStateCookieName(state);
-		if (!cookieName) throw new Error("Unexpected OAuth state format");
-		cookies.set(cookieName, state, {
-			path: OAUTH_STATE_COOKIE_PATH,
-			httpOnly: true,
-			sameSite: "lax",
-			secure: new URL(publicOrigin).protocol === "https:",
-			maxAge: OAUTH_STATE_TTL_MS / 1000,
-		});
+		const stateCookie = oauthStateCookie(state);
+		if (!stateCookie) throw new Error("Unexpected OAuth state format");
+		setAuthCookie(
+			cookies,
+			stateCookie,
+			publicOriginIsHttps(url, emdash?.config),
+			state,
+			OAUTH_STATE_TTL_MS / 1000,
+		);
 
 		return redirect(authUrl);
 	} catch (error) {

@@ -1,5 +1,11 @@
 # @emdash-cms/plugin-audit-log
 
+## 0.2.5
+
+### Patch Changes
+
+- [#4928](https://github.com/emdash-cms/emdash/pull/4928) [`320e729`](https://github.com/emdash-cms/emdash/commit/320e729def18ecdee372cb6fba19993b0d00faf4) Thanks [@emdash-autofix](https://github.com/apps/emdash-autofix)! - Fixes Audit History failing with `INVALID_BLOCK_RESPONSE` when the plugin runs sandboxed. Fixes the history table's empty message and “Load more” pagination in both sandboxed and trusted installs.
+
 ## 0.2.4
 
 ### Patch Changes

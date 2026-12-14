@@ -12,6 +12,7 @@ import { UserCircleIcon } from "@phosphor-icons/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import * as React from "react";
 
+import { apiPath } from "../api-path.js";
 import { useAdminBranding } from "../lib/admin-branding-context";
 import { apiFetch, throwResponseError } from "../lib/api/client";
 import { BrandIcon } from "./Logo.js";
@@ -60,7 +61,7 @@ function scopeDescriptor(isAdmin: boolean, userRole: number): MessageDescriptor 
 const MSG_ADMIN_INVITE = msg`As an administrator, you can invite other users from the Users section.`;
 
 async function dismissWelcome(fallbackMessage: string): Promise<void> {
-	const response = await apiFetch("/_emdash/api/auth/me", {
+	const response = await apiFetch(apiPath`/_emdash/api/auth/me`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify({ action: "dismissWelcome" }),

@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { requirePerm } from "#api/authorize.js";
 import { apiError, handleError, unwrapResult } from "#api/error.js";
-import { handleRegistryInstall } from "#api/index.js";
+import { handleRegistryInstall } from "#api/handlers/registry.js";
 import { isParseError, parseBody } from "#api/parse.js";
 
 import { getRegistryConfigInput } from "../../../../../../registry/config.js";

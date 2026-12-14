@@ -1,6 +1,6 @@
 {
   "name": "@emdash-cms/admin",
-  "version": "1.6.0",
+  "version": "1.7.1",
   "description": "Admin UI for EmDash CMS",
   "type": "module",
   "main": "dist/index.js",
@@ -38,6 +38,10 @@
       "types": "./dist/slugify.d.ts",
       "default": "./dist/slugify.js"
     },
+    "./api-path": {
+      "types": "./dist/api-path.d.ts",
+      "default": "./dist/api-path.js"
+    },
     "./portable-text-table": {
       "types": "./dist/portable-text-table.d.ts",
       "default": "./dist/portable-text-table.js"
@@ -73,6 +77,14 @@
     "./internal/editorial-anchors": {
       "types": "./dist/internal/editorial-anchors.d.ts",
       "default": "./dist/internal/editorial-anchors.js"
+    },
+    "./internal/editorial-editor": {
+      "types": "./dist/internal/editorial-editor.d.ts",
+      "default": "./dist/internal/editorial-editor.js"
+    },
+    "./internal/user-avatar": {
+      "types": "./dist/internal/user-avatar.d.ts",
+      "default": "./dist/internal/user-avatar.js"
     }
   },
   "scripts": {
@@ -101,6 +113,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@emdash-cms/blocks": "workspace:*",
+    "@emdash-cms/internal-utils": "workspace:*",
     "@emdash-cms/plugin-types": "workspace:*",
     "@emdash-cms/registry-client": "workspace:*",
     "@emdash-cms/registry-lexicons": "workspace:*",

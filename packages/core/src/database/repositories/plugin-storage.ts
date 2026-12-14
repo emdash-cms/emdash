@@ -7,7 +7,7 @@
  * @see PLUGIN-SYSTEM.md § Plugin Storage > Full API Reference
  */
 
-import type { Kysely, RawBuilder } from "kysely";
+import type { CompiledQuery, Kysely, RawBuilder } from "kysely";
 import { sql } from "kysely";
 
 import {
@@ -201,11 +201,19 @@ export class PluginStorageRepository<T = unknown> implements StorageCollection<T
 	 * Store a document
 	 */
 	async put(id: string, data: T): Promise<void> {
+		await this.putQuery(id, data, new Date().toISOString()).execute();
+	}
+
+	/** The upsert each item of {@link putMany} runs, compiled for a caller that batches them. */
+	compilePutMany(items: Array<{ id: string; data: T }>): CompiledQuery[] {
 		const now = new Date().toISOString();
+		return items.map((item) => this.putQuery(item.id, item.data, now).compile());
+	}
+
+	private putQuery(id: string, data: T, now: string) {
 		const jsonData = JSON.stringify(data);
 		const revision = crypto.randomUUID();
-
-		await this.db
+		return this.db
 			.insertInto("_plugin_storage")
 			.values({
 				plugin_id: this.pluginId,
@@ -222,8 +230,7 @@ export class PluginStorageRepository<T = unknown> implements StorageCollection<T
 					revision,
 					updated_at: now,
 				}),
-			)
-			.execute();
+			);
 	}
 
 	async getVersioned(id: string): Promise<VersionedValue<T> | null> {
@@ -355,28 +362,9 @@ export class PluginStorageRepository<T = unknown> implements StorageCollection<T
 		// SQLite doesn't support batch upserts well, so we do them one at a time
 		// In a transaction for atomicity
 		await withTransaction(this.db, async (trx) => {
+			const repo = new PluginStorageRepository<T>(trx, this.pluginId, this.collection, []);
 			for (const item of items) {
-				const jsonData = JSON.stringify(item.data);
-				const revision = crypto.randomUUID();
-				await trx
-					.insertInto("_plugin_storage")
-					.values({
-						plugin_id: this.pluginId,
-						collection: this.collection,
-						id: item.id,
-						data: jsonData,
-						revision,
-						created_at: now,
-						updated_at: now,
-					})
-					.onConflict((oc) =>
-						oc.columns(["plugin_id", "collection", "id"]).doUpdateSet({
-							data: jsonData,
-							revision,
-							updated_at: now,
-						}),
-					)
-					.execute();
+				await repo.putQuery(item.id, item.data, now).execute();
 			}
 		});
 	}

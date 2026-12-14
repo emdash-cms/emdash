@@ -4,6 +4,7 @@ import { SignOut, Shield, Gear, ArrowSquareOut, EyeSlash } from "@phosphor-icons
 import { Link } from "@tanstack/react-router";
 import * as React from "react";
 
+import { apiPath } from "../api-path.js";
 import { apiFetch } from "../lib/api/client";
 import { useCurrentUser } from "../lib/api/current-user";
 import { AdminBreadcrumbs } from "./AdminBreadcrumbs.js";
@@ -23,22 +24,18 @@ async function handleLogout() {
 	} catch {
 		// ignore — flag is best-effort
 	}
-	const res = await apiFetch("/_emdash/api/auth/logout?redirect=/_emdash/admin/login", {
+	await apiFetch(apiPath`/_emdash/api/auth/logout`, {
 		method: "POST",
 		credentials: "same-origin",
 	});
-	if (res.redirected) {
-		window.location.href = res.url;
-	} else {
-		window.location.href = "/_emdash/admin/login";
-	}
+	window.location.href = "/_emdash/admin/login";
 }
 
 /**
  * Admin header with mobile menu toggle and user actions.
  * Uses useSidebar() hook from kumo Sidebar.Provider context.
  */
-export function Header({ staging = false }: { staging?: boolean }) {
+export function Header({ staging = false, basePath }: { staging?: boolean; basePath?: string }) {
 	const { t } = useLingui();
 	const [userMenuOpen, setUserMenuOpen] = React.useState(false);
 
@@ -75,7 +72,13 @@ export function Header({ staging = false }: { staging?: boolean }) {
 					))}
 
 				{/* View site link */}
-				<LinkButton variant="ghost" size="sm" href="/" external aria-label={t`View Site`}>
+				<LinkButton
+					variant="ghost"
+					size="sm"
+					href={`${basePath ?? ""}/`}
+					external
+					aria-label={t`View Site`}
+				>
 					<ArrowSquareOut className="h-4 w-4 sm:me-1" aria-hidden="true" />
 					<span className="hidden sm:inline">{t`View Site`}</span>
 				</LinkButton>

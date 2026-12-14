@@ -1,0 +1,66 @@
+name: Roadmap theme
+description: Track a theme chosen in roadmap planning
+title: "Theme: "
+type: Theme
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is for themes the Project Lead has selected for the roadmap. A theme describes an outcome for a named audience. Initiatives that serve it are filed as sub-issues of this issue.
+
+  - type: textarea
+    id: audience
+    attributes:
+      label: Audience
+      description: Name the people this theme serves.
+    validations:
+      required: true
+
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Outcome
+      description: Describe what those people can do when the theme succeeds, without assuming a particular implementation.
+    validations:
+      required: true
+
+  - type: textarea
+    id: site-owner
+    attributes:
+      label: What the site owner gets
+      description: Describe the benefit to the owner of an EmDash site, even when the audience is someone else.
+    validations:
+      required: true
+
+  - type: textarea
+    id: measures
+    attributes:
+      label: How we'll measure progress
+      description: List the signals that show the outcome is happening.
+    validations:
+      required: true
+
+  - type: textarea
+    id: non-goals
+    attributes:
+      label: Non-goals
+      description: List adjacent work that this theme does not cover.
+    validations:
+      required: true
+
+  - type: input
+    id: lead
+    attributes:
+      label: Theme lead
+      description: Name the Project Team member who keeps this brief current and its initiatives coherent.
+      placeholder: "@github-handle"
+    validations:
+      required: true
+
+  - type: textarea
+    id: related
+    attributes:
+      label: Evidence and related work
+      description: Link the Discussions, proposals, issues, and pull requests that show demand or existing work.
+    validations:
+      required: false

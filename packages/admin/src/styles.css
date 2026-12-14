@@ -1984,7 +1984,19 @@ div:has(> [role="listbox"] > .emdash-block-option)[data-open] {
 	cursor: pointer;
 }
 
-.ProseMirror .emdash-editorial-text:is(.emdash-editorial-hover, .emdash-editorial-active) {
+.emdash-editorial-quote {
+	--emdash-editorial-ink: currentColor;
+	padding-inline: 1px;
+	color: inherit;
+	text-decoration-line: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+	-webkit-box-decoration-break: clone;
+	box-decoration-break: clone;
+}
+
+.ProseMirror .emdash-editorial-text:is(.emdash-editorial-hover, .emdash-editorial-active),
+.emdash-editorial-quote {
 	text-decoration-style: solid;
 	text-decoration-color: var(--emdash-editorial-ink);
 	background-color: color-mix(in oklab, var(--emdash-editorial-ink) 8%, transparent);

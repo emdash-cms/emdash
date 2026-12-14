@@ -14,12 +14,12 @@ const run = (args) => execFileSync("pnpm", args, { stdio: "inherit" });
 // Must be --no-frozen-lockfile, not --prefer-frozen-lockfile: prefer-frozen
 // can take the lockfile fast path and skip rewriting the stale deps-state
 // hash, which is the exact condition that trips the gate.
-run(["install", "--no-frozen-lockfile"]);
+run(["install", "--no-frozen-lockfile", "--ignore-scripts"]);
 
 if (mode === "version") {
 	run(["changeset", "version"]);
 	execFileSync("node", ["scripts/archive-changelogs.mjs"], { stdio: "inherit" });
-	run(["install", "--no-frozen-lockfile"]);
+	run(["install", "--no-frozen-lockfile", "--ignore-scripts"]);
 } else {
 	throw new Error(`Unknown release mode: ${JSON.stringify(mode)} (expected "version")`);
 }

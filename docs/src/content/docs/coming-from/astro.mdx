@@ -3,7 +3,7 @@ title: EmDash for Astro Developers
 description: Add database-backed, editor-managed content to a server-rendered Astro site.
 ---
 
-import { Aside, Card, CardGrid } from "@astrojs/starlight/components";
+import { Aside, CardGrid, LinkCard } from "@astrojs/starlight/components";
 
 EmDash adds an admin application, database-backed collections, media, menus, taxonomies, settings, revisions, and previews to an Astro site. Pages and components remain ordinary Astro files.
 
@@ -186,10 +186,14 @@ Read [Choosing a plugin format](/plugins/creating-plugins/choosing-a-format/) be
 ## Next steps
 
 <CardGrid>
-  <Card title="Query content" icon="document" href="/guides/querying-content/">
-    Use filters, pagination, locales, and cache hints.
-  </Card>
-  <Card title="Create a theme" icon="puzzle" href="/themes/creating-themes/">
-    Package an Astro site and its seed file as a reusable template.
-  </Card>
+  <LinkCard
+    title="Query content"
+    href="/guides/querying-content/"
+    description="Use filters, pagination, locales, and cache hints."
+  />
+  <LinkCard
+    title="Create a theme"
+    href="/themes/creating-themes/"
+    description="Package an Astro site and its seed file as a reusable template."
+  />
 </CardGrid>

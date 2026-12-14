@@ -92,8 +92,8 @@ function dataResponse(data: unknown) {
 	);
 }
 
-function requestUrl(input: string | URL | Request): string {
-	return typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+function requestUrl(input: unknown): string {
+	return input instanceof Request ? input.url : String(input);
 }
 
 function mockApiFetch({
@@ -122,7 +122,7 @@ function mockApiFetch({
 } = {}) {
 	let currentTerms = terms;
 	let currentEntryTerms = entryTerms;
-	vi.mocked(apiFetch).mockImplementation((url: string | URL | Request, init?: RequestInit) => {
+	vi.mocked(apiFetch).mockImplementation((url: unknown, init?: RequestInit) => {
 		const urlString = requestUrl(url);
 		const path = new URL(urlString, "http://localhost").pathname;
 		const method = init?.method ?? "GET";
@@ -809,8 +809,9 @@ describe("TaxonomySidebar", () => {
 		await userEvent.keyboard("{Enter}");
 
 		await vi.waitFor(() => {
-			expect(apiFetch).toHaveBeenCalledWith(
-				"/_emdash/api/taxonomies/tags/terms",
+			const call = vi.mocked(apiFetch).mock.calls.find(([, init]) => init?.method === "POST");
+			expect(requestUrl(call?.[0])).toBe("/_emdash/api/taxonomies/tags/terms");
+			expect(call?.[1]).toEqual(
 				expect.objectContaining({
 					method: "POST",
 					body: JSON.stringify({ label: "Gamma" }),

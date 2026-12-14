@@ -1,5 +1,11 @@
 # @emdash-cms/registry-verification
 
+## 0.4.1
+
+### Patch Changes
+
+- [#5306](https://github.com/emdash-cms/emdash/pull/5306) [`85c6803`](https://github.com/emdash-cms/emdash/commit/85c68031d371fbea8a5404af4a39924f5fa6e81e) Thanks [@ascorbic](https://github.com/ascorbic)! - Fixes `verifyPackageReleaseRecords` and `inspectPackageReleaseRecords` so they fail with `RELEASE_EXTENSION_INVALID` when a release's `declaredAccess` contains an access category or operation that the release extension lexicon does not define. Unrecognized constraint keys inside a known operation are still accepted.
+
 ## 0.4.0
 
 ### Minor Changes

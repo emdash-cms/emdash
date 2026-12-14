@@ -82,25 +82,18 @@ If the site does not use marketplace, registry, or `sandboxed` plugins, omit `sa
 
 ## Add the Worker entry point
 
-The Worker entry point connects Astro to the Cron Trigger, forwards co-editing connections to their rooms, and exports the plugin bridge and the room classes:
+The Worker entry point connects Astro to the Cron Trigger, forwards co-editing connections to their rooms, and exports the plugin bridge and the room classes. Re-export `EmDashWorker` as the default so scheduled cache invalidations run through the site's default entrypoint:
 
 ```ts title="src/worker.ts"
-import handler, {
-	createScheduledHandler,
+export {
+	EmDashWorker as default,
 	EmDashRoom,
 	EmDashRoomSite,
 	PluginBridge,
 } from "@emdash-cms/cloudflare/worker";
-
-export { EmDashRoom, EmDashRoomSite, PluginBridge };
-
-export default {
-	...handler,
-	scheduled: createScheduledHandler(),
-} satisfies ExportedHandler;
 ```
 
-The spread `handler` includes a `fetch` that sends room connections to their Durable Object before Astro runs. A Worker with its own `fetch` must [call `handleRoomUpgrade` first](#a-custom-fetch-handler).
+`EmDashWorker` is the site's default entrypoint. Its RPC purge path clears Workers Cache entries for the site, including when the Worker uses placement. The legacy object default export and direct `createScheduledHandler()` usage remain supported, but scheduled Workers Cache purges require `EmDashWorker`.
 
 The `PluginBridge` export is harmless when no sandboxed plugin is installed. Keep it if the same project may enable plugins later.
 
@@ -121,12 +114,28 @@ Until the setup wizard has been completed, EmDash also applies the schema and st
 
 To change the schema or content model of a site that is already deployed, see [Evolving a Deployed Site](/deployment/schema-evolution/).
 
+## Site import and export
+
+Run site imports and exports on a [Workers Paid plan](https://developers.cloudflare.com/workers/platform/pricing/). The Free plan's 10 ms CPU limit is unsuitable for media hashing and other transfer work. For larger transfers, optionally raise the Worker CPU limit to 300,000 ms:
+
+```jsonc title="wrangler.jsonc"
+{
+	"limits": {
+		"cpu_ms": 300000,
+	},
+}
+```
+
+See Cloudflare's [CPU time limits](https://developers.cloudflare.com/workers/platform/limits/#cpu-time) for plan limits and configuration details. Redeploy after upgrading from Free to Paid or changing `limits.cpu_ms`; the setting applies to the deployed Worker.
+
+If an import retries or appears idle, run `pnpm wrangler tail` while reproducing it and look for `exceededCpu`. A step terminated by the platform cannot release its lease, so later steps can wait up to five minutes for that lease to expire. Do not clear the lease manually; address the CPU limit and redeploy instead.
+
 ## Scheduled publishing
 
 On Cloudflare, EmDash publishes scheduled entries only from the Worker's `scheduled` handler, which Cloudflare calls on the schedule of a [Cron Trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/). The deployed Worker needs both of the following:
 
-- A Cron Trigger in the `triggers.crons` list of `wrangler.jsonc`, as shown in [Configure bindings](#configure-bindings).
-- The `scheduled` handler from `@emdash-cms/cloudflare/worker`, exported from the Worker entry point that `main` points to, as shown in [Add the Worker entry point](#add-the-worker-entry-point).
+- A Cron Trigger in `wrangler.jsonc` (`triggers.crons`, as shown in [Configure bindings](#configure-bindings)) or in `cloudflare.config.ts` (`worker.triggers` with `triggers.scheduled(...)`).
+- The `scheduled` handler from `@emdash-cms/cloudflare/worker`, exported from the Worker entry point (`main` in `wrangler.jsonc` or `worker.entrypoint` in `cloudflare.config.ts`), as shown in [Add the Worker entry point](#add-the-worker-entry-point).
 
 If either is missing, scheduled entries do not go live. In local development with `astro dev`, EmDash publishes scheduled entries on a timer, so a schedule that works locally does not confirm the deployed configuration.
 
@@ -140,7 +149,7 @@ pnpm emdash doctor
 
 When `emdash doctor` finds both, the output includes a passing `scheduler wiring` check. A failed scheduler check describes the problem and prints the fix. The check recognizes the Worker entry point shown on this page and the one-line re-export it prints as a fix, so an entry point written another way can fail the check even when it works.
 
-If no scheduler check appears, `emdash doctor` found no Wrangler configuration in the current directory, or it found neither the Cron Trigger nor the `scheduled` handler. On a D1 project, the `database` check fails because it looks for a local SQLite file (`./data.db` by default). That failure does not affect the scheduler checks.
+If no scheduler check appears, `emdash doctor` found no Cloudflare (`cloudflare.config.ts`) or Wrangler configuration in the current directory, or it found neither the Cron Trigger nor the `scheduled` handler. On a D1 project, the `database` check fails because it looks for a local SQLite file (`./data.db` by default). That failure does not affect the scheduler checks.
 
 Deploy after adding or changing the Cron Trigger or the `scheduled` handler. Cloudflare can take up to 15 minutes to start running a new or changed Cron Trigger. Once the trigger starts running, EmDash publishes entries whose scheduled time has already passed.
 
@@ -178,30 +187,42 @@ The `exports` field can't be combined with the `migrations` array. If `wrangler.
 
 ### A custom `fetch` handler
 
-A Worker entry point with its own `fetch` must call `handleRoomUpgrade` before anything else. It returns the room's response for a room connection, and `null` for any other request:
+To enable scheduled Workers Cache purges, extend `EmDashWorker` in a custom Worker entry point. `super.fetch(request)` handles room upgrades before Astro runs. Call `handleRoomUpgrade` explicitly before custom routing so that routing cannot intercept room connections. The class provides `this.env` and `this.ctx` for custom handlers:
 
 ```ts title="src/worker.ts"
-import handler, {
+import {
 	createScheduledHandler,
 	EmDashRoom,
 	EmDashRoomSite,
+	EmDashWorker,
 	handleRoomUpgrade,
 	PluginBridge,
 } from "@emdash-cms/cloudflare/worker";
 
 export { EmDashRoom, EmDashRoomSite, PluginBridge };
 
-export default {
-	...handler,
-	fetch(request, env, ctx) {
-		const upgrade = handleRoomUpgrade(request, env);
+export default class extends EmDashWorker {
+	async fetch(request: Request) {
+		const upgrade = handleRoomUpgrade(request, this.env);
 		if (upgrade) return upgrade;
 		// Your own routing
-		return handler.fetch(request, env, ctx);
-	},
-	scheduled: createScheduledHandler(),
-} satisfies ExportedHandler;
+		return super.fetch(request);
+	}
+
+	async scheduled(controller: ScheduledController) {
+		return createScheduledHandler({
+			generalCron: "* * * * *",
+			invalidateViaDefaultEntrypoint: true,
+		})(
+			controller,
+			this.env,
+			this.ctx,
+		);
+	}
+}
 ```
+
+If custom scheduling is not needed, omit the `scheduled` method. When overriding it, set `generalCron` to the same expression as the site's Cron Trigger and pass `invalidateViaDefaultEntrypoint: true` to keep scheduled purges on the default entrypoint. This option requires `EmDashWorker` (or a subclass) as the site's default export. Calls without the option invalidate in the cron invocation for compatibility with other cache providers.
 
 ### Turn co-editing off
 
@@ -254,7 +275,7 @@ export default defineConfig({
 
 The `@astrojs/cloudflare` adapter detects `cacheCloudflare()` and enables Workers Cache in the generated deployment configuration.
 
-EmDash invalidates cached entries automatically when content changes (see [Route Caching](/deployment/route-caching/) for the tag convention). You only need to purge yourself for custom tags, for example a manual "clear everything" switch, using the platform's [purge API](https://developers.cloudflare.com/workers/cache/purge/) from your Worker. It needs no Cloudflare REST credentials.
+EmDash invalidates cached entries automatically when content changes (see [Route Caching](/deployment/route-caching/) for the tag convention). After changes made outside EmDash (for example `wrangler d1 execute --remote`), refresh EmDash caches or an exact path from **Settings > Cache**, or use the `emdash cache invalidate` CLI command or `POST /_emdash/api/settings/cache/invalidate` to also target specific entries or arbitrary cache tags such as `all` or a media tag; see [Manual invalidation](/deployment/route-caching/#manual-invalidation). It authenticates with an EmDash session or API token and needs no Cloudflare REST credentials.
 
 Public pages control their own caching through `routeRules` and `Astro.cache`. Keep route rules to your public routes: a rest parameter at the site root, such as `/[...slug]`, also matches the admin and API routes under `/_emdash/`.
 

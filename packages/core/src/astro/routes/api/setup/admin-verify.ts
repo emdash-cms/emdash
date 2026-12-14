@@ -11,15 +11,19 @@ export const prerender = false;
 import { secureCompare } from "@emdash-cms/auth";
 import { createKyselyAdapter } from "@emdash-cms/auth/adapters/kysely";
 import { verifyRegistrationResponse, registerPasskey } from "@emdash-cms/auth/passkey";
+// @ts-ignore - virtual module
+import { devServer } from "virtual:emdash/build";
 
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { isParseError, parseBody } from "#api/parse.js";
-import { getPublicOrigin } from "#api/public-url.js";
 import { setupAdminVerifyBody } from "#api/schemas.js";
 import { createFirstAdmin } from "#api/setup-complete.js";
+import { getBrowserOrigin } from "#api/site-origin.js";
 import { getSiteTitle } from "#api/site-title.js";
 import { getConfiguredAllowedOrigins, validateAllowedOrigins } from "#auth/allowed-origins.js";
+import { deleteAuthCookie, getAuthCookie, publicOriginIsHttps } from "#auth/auth-cookie.js";
 import { createChallengeStore } from "#auth/challenge-store.js";
+import { getAuthMode } from "#auth/mode.js";
 import { getPasskeyConfig } from "#auth/passkey-config.js";
 import { SETUP_NONCE_COOKIE } from "#auth/setup-nonce.js";
 import { startUserSession } from "#auth/start-user-session.js";
@@ -32,6 +36,9 @@ export const POST: APIRoute = async ({ cookies, request, locals, session }) => {
 
 	if (!emdash?.db) {
 		return apiError("NOT_CONFIGURED", "EmDash is not initialized", 500);
+	}
+	if (!(import.meta.env.DEV && devServer) && getAuthMode(emdash.config).type === "external") {
+		return apiError("NOT_SUPPORTED", "Users sign in through an external provider", 400);
 	}
 	if (!session) return sessionUnavailableError();
 
@@ -73,7 +80,11 @@ export const POST: APIRoute = async ({ cookies, request, locals, session }) => {
 		// proof that this verify call comes from the same browser that
 		// started the admin step. Constant-time compare to avoid leaking the
 		// stored value through timing.
-		const cookieNonce = cookies.get(SETUP_NONCE_COOKIE)?.value;
+		const cookieNonce = getAuthCookie(
+			cookies,
+			SETUP_NONCE_COOKIE,
+			publicOriginIsHttps(new URL(request.url), emdash?.config),
+		);
 		if (!setupState.nonce || !cookieNonce || !secureCompare(cookieNonce, setupState.nonce)) {
 			return apiError(
 				"INVALID_STATE",
@@ -93,7 +104,7 @@ export const POST: APIRoute = async ({ cookies, request, locals, session }) => {
 		// Get passkey config
 		const url = new URL(request.url);
 		const siteName = await getSiteTitle(options);
-		const siteUrl = getPublicOrigin(url, emdash?.config);
+		const siteUrl = getBrowserOrigin(url, emdash?.config);
 		const allowedOrigins = validateAllowedOrigins(
 			siteUrl,
 			getConfiguredAllowedOrigins(emdash?.config),
@@ -112,6 +123,7 @@ export const POST: APIRoute = async ({ cookies, request, locals, session }) => {
 		const user = await createFirstAdmin(emdash.db, {
 			email: setupState.email,
 			name: setupState.name ?? null,
+			emailVerified: true,
 		});
 		if (!user) {
 			return apiError("ADMIN_EXISTS", "Admin user already exists", 400);
@@ -128,7 +140,7 @@ export const POST: APIRoute = async ({ cookies, request, locals, session }) => {
 
 		// Clean up setup state and the session nonce cookie
 		await options.delete("emdash:setup_state");
-		cookies.delete(SETUP_NONCE_COOKIE, { path: "/_emdash/" });
+		deleteAuthCookie(cookies, SETUP_NONCE_COOKIE);
 
 		return apiSuccess({
 			success: true,

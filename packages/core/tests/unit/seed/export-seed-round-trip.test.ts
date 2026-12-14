@@ -9,6 +9,7 @@ import { MediaRepository } from "../../../src/database/repositories/media.js";
 import { RedirectRepository } from "../../../src/database/repositories/redirect.js";
 import type { Database } from "../../../src/database/types.js";
 import { setDefaultDnsResolver } from "../../../src/import/ssrf.js";
+import { BlockTypeRegistry } from "../../../src/schema/block-type-registry.js";
 import { SchemaRegistry } from "../../../src/schema/registry.js";
 import { applySeed } from "../../../src/seed/apply.js";
 import type { SeedFile } from "../../../src/seed/types.js";
@@ -481,6 +482,178 @@ describe("exportSeed → applySeed round trip", () => {
 			return { storageKey };
 		}
 
+		it("exports and restores media nested in content values", async () => {
+			const { storageKey } = await createMediaSite();
+			const media = await db
+				.selectFrom("media")
+				.select(["id", "filename"])
+				.where("storage_key", "=", storageKey)
+				.executeTakeFirstOrThrow();
+			const mediaValue = {
+				provider: "local",
+				id: media.id,
+				filename: media.filename,
+				meta: { storageKey },
+				alt: "Nested alt",
+				caption: "Nested caption",
+			};
+			const inlineAsset = {
+				_type: "reference",
+				_ref: media.id,
+				url: "/old/inline.png",
+				provider: "local",
+			};
+			const nonImageBlocks = [
+				{ _type: "video", asset: { _ref: media.id, url: "/old/video.mp4" } },
+				{ _type: "custom", asset: { _ref: media.id, url: "/old/custom" } },
+			];
+			const registry = new SchemaRegistry(db);
+			await new BlockTypeRegistry(db).createBlockType({
+				slug: "hero",
+				label: "Hero",
+				fields: [
+					{ slug: "image", label: "Image", type: "image" },
+					{ slug: "heading", label: "Heading", type: "string" },
+				],
+			});
+			await registry.createField("posts", { slug: "body", label: "Body", type: "portableText" });
+			await registry.createField("posts", {
+				slug: "layout",
+				label: "Layout",
+				type: "blocks",
+				validation: { allowedTypes: ["hero"] },
+			});
+			await registry.createField("posts", { slug: "extra", label: "Extra", type: "json" });
+			const contentRepo = new ContentRepository(db);
+			const post = await contentRepo.findBySlug("posts", "hello");
+			if (!post) throw new Error("Expected media fixture post");
+			await contentRepo.update("posts", post.id, {
+				data: {
+					...post.data,
+					body: [
+						{
+							_type: "image",
+							_key: "inline",
+							asset: inlineAsset,
+							alt: "Inline",
+							width: 1200,
+							height: 800,
+							darkVariant: {
+								asset: inlineAsset,
+								width: 1200,
+								height: 800,
+							},
+						},
+						{ _type: "gallery", images: [{ asset: inlineAsset, caption: "Gallery caption" }] },
+						{ _type: "custom", nested: { stored: mediaValue } },
+						...nonImageBlocks,
+					],
+					layout: [{ _type: "hero", image: mediaValue, heading: "Keep metadata" }],
+					slides: [{ caption: "First", photo: mediaValue, details: { stored: mediaValue } }],
+					extra: {
+						deep: { stored: mediaValue },
+						unknown: { provider: "local", id: "missing-media" },
+						external: { _type: "reference", _ref: "external-media", provider: "remote" },
+						plain: { id: media.id, value: null },
+						values: [null, false, 0, "text"],
+						missingImage: { _type: "image", asset: { _ref: "missing-media" } },
+					},
+				},
+			});
+
+			const seed = await exportSeed(db, "all", { mediaBaseUrl: MEDIA_BASE_URL });
+			const exported = seed.content?.posts?.[0]?.data;
+			const body = exported?.body as Array<Record<string, unknown>>;
+			const exportedMedia = {
+				$media: expect.objectContaining({
+					url: `${MEDIA_BASE_URL}/_emdash/api/media/file/${storageKey}`,
+					alt: "Nested alt",
+					caption: "Nested caption",
+				}),
+			};
+			const exportedAsset = {
+				$media: expect.objectContaining({
+					url: `${MEDIA_BASE_URL}/_emdash/api/media/file/${storageKey}`,
+					alt: "A cover",
+					caption: "Library caption",
+				}),
+			};
+			expect(body[0]).toEqual(
+				expect.objectContaining({
+					_type: "image",
+					alt: "Inline",
+					width: 1200,
+					height: 800,
+					asset: exportedAsset,
+					darkVariant: {
+						asset: exportedAsset,
+						width: 1200,
+						height: 800,
+					},
+				}),
+			);
+			expect(body[1]).toEqual({
+				_type: "gallery",
+				images: [{ asset: exportedAsset, caption: "Gallery caption" }],
+			});
+			expect(body[2]).toEqual({ _type: "custom", nested: { stored: exportedMedia } });
+			expect(body.slice(3)).toEqual(nonImageBlocks);
+			expect(exported?.layout).toEqual([
+				{ _type: "hero", image: exportedMedia, heading: "Keep metadata" },
+			]);
+			expect(exported?.slides).toEqual([
+				{ caption: "First", photo: exportedMedia, details: { stored: exportedMedia } },
+			]);
+			expect(exported?.extra).toEqual({
+				deep: { stored: exportedMedia },
+				unknown: { provider: "local", id: "missing-media" },
+				external: { _type: "reference", _ref: "external-media", provider: "remote" },
+				plain: { id: media.id, value: null },
+				values: [null, false, 0, "text"],
+				missingImage: { _type: "image", asset: { _ref: "missing-media" } },
+			});
+
+			await applyToFreshDatabase(seed, async (restored) => {
+				const restoredPost = await new ContentRepository(restored).findBySlug("posts", "hello");
+				const restoredData = restoredPost?.data;
+				const restoredMedia = await restored.selectFrom("media").select("id").execute();
+				const restoredIds = new Set(restoredMedia.map((row) => row.id));
+				expect(restoredIds.has(media.id)).toBe(false);
+				type RestoredBodyItem = {
+					asset?: { _ref?: string };
+					darkVariant?: { asset?: { _ref?: string } };
+					images?: Array<{ asset?: { _ref?: string } }>;
+				};
+				const restoredBody = restoredData?.body as RestoredBodyItem[];
+				expect(restoredBody.slice(3)).toEqual(nonImageBlocks);
+				expect(restoredIds.has(restoredBody[0]?.asset?._ref ?? "")).toBe(true);
+				expect(restoredIds.has(restoredBody[0]?.darkVariant?.asset?._ref ?? "")).toBe(true);
+				expect(restoredIds.has(restoredBody[1]?.images?.[0]?.asset?._ref ?? "")).toBe(true);
+				const restoredHero = (
+					restoredData?.layout as
+						| Array<{
+								image?: { id?: string; alt?: string; caption?: string };
+								heading?: string;
+						  }>
+						| undefined
+				)?.[0];
+				expect(restoredIds.has(restoredHero?.image?.id ?? "")).toBe(true);
+				const restoredSlides = restoredData?.slides as Array<{
+					photo?: { id?: string };
+					details?: { stored?: { id?: string } };
+				}>;
+				expect(restoredIds.has(restoredSlides[0]?.photo?.id ?? "")).toBe(true);
+				expect(restoredIds.has(restoredSlides[0]?.details?.stored?.id ?? "")).toBe(true);
+				expect(restoredBody[0]).toEqual(
+					expect.objectContaining({ alt: "Inline", width: 1200, height: 800 }),
+				);
+				expect(restoredHero?.heading).toBe("Keep metadata");
+				expect(restoredHero?.image).toEqual(
+					expect.objectContaining({ alt: "Nested alt", caption: "Nested caption" }),
+				);
+			});
+		});
+
 		it("emits absolute media URLs when given a base URL", async () => {
 			const { storageKey } = await createMediaSite();
 
@@ -580,6 +753,167 @@ describe("exportSeed → applySeed round trip", () => {
 				`${MEDIA_BASE_URL}/_emdash/api/media/file/${storageKey}`,
 				expect.anything(),
 			);
+		});
+
+		it("exports and restores an image's dark variant", async () => {
+			const { storageKey } = await createMediaSite();
+			const mediaRepo = new MediaRepository(db);
+			const light = await db
+				.selectFrom("media")
+				.select(["id", "filename"])
+				.where("storage_key", "=", storageKey)
+				.executeTakeFirstOrThrow();
+			const darkStorageKey = `${ulid()}.png`;
+			const dark = await mediaRepo.create({
+				filename: "cover-dark.png",
+				mimeType: "image/png",
+				storageKey: darkStorageKey,
+				alt: "A dark cover",
+				status: "ready",
+			});
+			const lightValue = {
+				provider: "local",
+				id: light.id,
+				filename: light.filename,
+				meta: { storageKey },
+			};
+			const darkVariant = {
+				provider: "local",
+				id: dark.id,
+				filename: "cover-dark.png",
+				alt: "Dark alt",
+				meta: { storageKey: darkStorageKey },
+			};
+			await new BlockTypeRegistry(db).createBlockType({
+				slug: "hero",
+				label: "Hero",
+				fields: [{ slug: "image", label: "Image", type: "image", options: { darkVariant: true } }],
+			});
+			await new SchemaRegistry(db).createField("posts", {
+				slug: "layout",
+				label: "Layout",
+				type: "blocks",
+				validation: { allowedTypes: ["hero"] },
+			});
+			const contentRepo = new ContentRepository(db);
+			const post = await contentRepo.findBySlug("posts", "hello");
+			if (!post) throw new Error("Expected media fixture post");
+			await contentRepo.update("posts", post.id, {
+				data: {
+					...post.data,
+					cover: { ...lightValue, caption: "Per-use cover", darkVariant },
+					slides: [{ caption: "First", photo: { ...lightValue, darkVariant } }],
+					layout: [{ _type: "hero", image: { ...lightValue, darkVariant } }],
+				},
+			});
+			// Distinct bytes per file, so content-hash deduplication can't fold the
+			// variant into the primary image.
+			mockFetch.mockImplementation(
+				async (url: string) =>
+					new Response(
+						new Uint8Array([0x89, 0x50, 0x4e, 0x47, url.includes(darkStorageKey) ? 1 : 0]),
+						{
+							status: 200,
+							headers: { "content-type": "image/png" },
+						},
+					),
+			);
+
+			const seed = await exportSeed(db, "all", { mediaBaseUrl: MEDIA_BASE_URL });
+
+			const exported = seed.content?.posts?.[0]?.data;
+			const exportedDark = {
+				$media: expect.objectContaining({
+					url: `${MEDIA_BASE_URL}/_emdash/api/media/file/${darkStorageKey}`,
+					filename: "cover-dark.png",
+					alt: "Dark alt",
+				}),
+			};
+			const exportedLight = expect.objectContaining({
+				url: `${MEDIA_BASE_URL}/_emdash/api/media/file/${storageKey}`,
+			});
+			expect(exported?.cover).toEqual({
+				$media: exportedLight,
+				darkVariant: exportedDark,
+			});
+			expect(exported?.slides).toEqual([
+				{ caption: "First", photo: { $media: exportedLight, darkVariant: exportedDark } },
+			]);
+			expect(exported?.layout).toEqual([
+				{ _type: "hero", image: { $media: exportedLight, darkVariant: exportedDark } },
+			]);
+
+			await applyToFreshDatabase(seed, async (restored) => {
+				const restoredPost = await new ContentRepository(restored).findBySlug("posts", "hello");
+				const restoredMedia = await restored
+					.selectFrom("media")
+					.select(["id", "filename"])
+					.execute();
+				const idByFilename = new Map(restoredMedia.map((row) => [row.filename, row.id]));
+				const lightId = idByFilename.get("cover.png");
+				const darkId = idByFilename.get("cover-dark.png");
+				expect(lightId).toBeDefined();
+				expect(darkId).toBeDefined();
+				const restoredImage = {
+					id: lightId,
+					darkVariant: expect.objectContaining({ id: darkId, alt: "Dark alt" }),
+				};
+
+				expect(restoredPost?.data.cover).toEqual(
+					expect.objectContaining({ ...restoredImage, caption: "Per-use cover" }),
+				);
+				expect(restoredPost?.data.slides).toEqual([
+					{ caption: "First", photo: expect.objectContaining(restoredImage) },
+				]);
+				expect(restoredPost?.data.layout).toEqual([
+					expect.objectContaining({ _type: "hero", image: expect.objectContaining(restoredImage) }),
+				]);
+			});
+		});
+
+		it("exports a library dark variant of an image from another media provider", async () => {
+			const { storageKey } = await createMediaSite();
+			const media = await db
+				.selectFrom("media")
+				.select("id")
+				.where("storage_key", "=", storageKey)
+				.executeTakeFirstOrThrow();
+			const external = {
+				provider: "external",
+				id: "external-light",
+				src: "https://cdn.example.com/light.png",
+			};
+			const contentRepo = new ContentRepository(db);
+			const post = await contentRepo.findBySlug("posts", "hello");
+			if (!post) throw new Error("Expected media fixture post");
+			await contentRepo.update("posts", post.id, {
+				data: {
+					...post.data,
+					cover: {
+						...external,
+						darkVariant: { provider: "local", id: media.id, meta: { storageKey } },
+					},
+				},
+			});
+
+			const seed = await exportSeed(db, "all", { mediaBaseUrl: MEDIA_BASE_URL });
+
+			expect(seed.content?.posts?.[0]?.data.cover).toEqual({
+				...external,
+				darkVariant: {
+					$media: expect.objectContaining({
+						url: `${MEDIA_BASE_URL}/_emdash/api/media/file/${storageKey}`,
+					}),
+				},
+			});
+			await applyToFreshDatabase(seed, async (restored) => {
+				const restoredPost = await new ContentRepository(restored).findBySlug("posts", "hello");
+				const restoredMedia = await restored.selectFrom("media").select("id").execute();
+				const restoredIds = new Set(restoredMedia.map((row) => row.id));
+				const cover = restoredPost?.data.cover as { darkVariant?: { id?: string } } | undefined;
+				expect(cover).toMatchObject(external);
+				expect(restoredIds.has(cover?.darkVariant?.id ?? "")).toBe(true);
+			});
 		});
 
 		it.each(["", null])(

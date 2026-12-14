@@ -5,7 +5,6 @@ import { Kysely } from "kysely";
 import { describe, expect, it } from "vitest";
 
 import { RawBindingD1Dialect } from "../../../cloudflare/src/db/d1-dialect.js";
-import { deleteMedia } from "../../../cloudflare/src/sandbox/bridge-media.js";
 import { PluginRuntimeBridge } from "../../../cloudflare/src/sandbox/runtime-bridge.js";
 import { generatePluginWrapper } from "../../../cloudflare/src/sandbox/wrapper.js";
 import { runMigrations } from "../../src/database/migrations/runner.js";
@@ -146,23 +145,31 @@ function runtimeBridge(
 		"rpc-plugin",
 		["content:write", "content:publish", "taxonomies:write", "comments:moderate"],
 		invocationId,
+		env,
 		callbacks,
 	);
 }
 
 describe("sandbox runtime bridge RPC", () => {
 	it("invalidates deleted media through the originating runtime with an unwired loopback map", async () => {
-		await env.DB.exec("DROP TABLE IF EXISTS media");
-		await env.DB.exec(
-			"CREATE TABLE media (id TEXT PRIMARY KEY, storage_key TEXT NOT NULL, mime_type TEXT NOT NULL)",
-		);
+		const db = new Kysely<Database>({ dialect: new RawBindingD1Dialect({ database: env.DB }) });
+		await resetD1Schema(db);
+		await runMigrations(db);
 		const plugin = loadPlugin();
 		const first: string[] = [];
 		const second: string[] = [];
 		for (const id of ["one", "two"]) {
-			await env.DB.prepare("INSERT INTO media VALUES (?, ?, ?)")
-				.bind(id, `${id}.png`, "image/png")
-				.run();
+			await db
+				.insertInto("media")
+				.values({
+					id,
+					filename: `${id}.png`,
+					mime_type: "image/png",
+					storage_key: `${id}.png`,
+					status: "ready",
+					created_at: new Date().toISOString(),
+				})
+				.execute();
 			await env.MEDIA.put(`${id}.png`, "image bytes");
 		}
 		const results = await Promise.all(
@@ -178,8 +185,7 @@ describe("sandbox runtime bridge RPC", () => {
 						{ id },
 						{ method: "POST", meta: {} },
 						id,
-						new PluginRuntimeBridge("rpc-plugin", ["media:write"], id, {
-							mediaDelete: (mediaId) => deleteMedia(env, mediaId),
+						new PluginRuntimeBridge("rpc-plugin", ["media:write"], id, env, {
 							contentActions: {
 								invalidateMedia: async (pluginId: string, key: string, invocationId: string) => {
 									expect(requestScope.getStore()).toBe(id);

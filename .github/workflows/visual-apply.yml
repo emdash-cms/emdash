@@ -65,7 +65,12 @@ jobs:
             const runs = await github.rest.actions.listWorkflowRuns({
               owner, repo, workflow_id: 'visual.yml', head_sha: pr.head.sha, per_page: 20,
             });
-            const all = runs.data.workflow_runs ?? [];
+            const all = (runs.data.workflow_runs ?? []).filter(
+              (r) =>
+                r.event === 'pull_request' &&
+                r.head_repository?.id === pr.head.repo?.id &&
+                r.head_branch === pr.head.ref,
+            );
             const run = all.find((r) => r.status === 'completed');
             if (!run) {
               await github.rest.issues.createComment({

@@ -187,8 +187,8 @@ describe("FieldEditor", () => {
 		it("shows min/max length validation for string type", async () => {
 			const screen = await renderInRouter(<FieldEditor {...defaultProps} field={stringField} />);
 			await expect.element(screen.getByText("Validation")).toBeInTheDocument();
-			await expect.element(screen.getByLabelText("Min Length")).toBeInTheDocument();
-			await expect.element(screen.getByLabelText("Max Length")).toBeInTheDocument();
+			await expect.element(screen.getByLabelText("Minimum characters")).toBeInTheDocument();
+			await expect.element(screen.getByLabelText("Maximum characters")).toBeInTheDocument();
 		});
 
 		it("shows pattern input for string type", async () => {
@@ -232,8 +232,8 @@ describe("FieldEditor", () => {
 
 		it("does not show min/max length for number type", async () => {
 			const screen = await renderInRouter(<FieldEditor {...defaultProps} field={numberField} />);
-			expect(screen.getByLabelText("Min Length").query()).toBeNull();
-			expect(screen.getByLabelText("Max Length").query()).toBeNull();
+			expect(screen.getByLabelText("Minimum characters").query()).toBeNull();
+			expect(screen.getByLabelText("Maximum characters").query()).toBeNull();
 		});
 	});
 
@@ -249,8 +249,8 @@ describe("FieldEditor", () => {
 
 		it("shows min/max length but no pattern for text type", async () => {
 			const screen = await renderInRouter(<FieldEditor {...defaultProps} field={textField} />);
-			await expect.element(screen.getByLabelText("Min Length")).toBeInTheDocument();
-			await expect.element(screen.getByLabelText("Max Length")).toBeInTheDocument();
+			await expect.element(screen.getByLabelText("Minimum characters")).toBeInTheDocument();
+			await expect.element(screen.getByLabelText("Maximum characters")).toBeInTheDocument();
 			expect(screen.getByLabelText("Pattern (Regex)").query()).toBeNull();
 		});
 
@@ -338,7 +338,7 @@ describe("FieldEditor", () => {
 
 		it("pre-populates validation values", async () => {
 			const screen = await renderInRouter(<FieldEditor {...defaultProps} field={existingField} />);
-			await expect.element(screen.getByLabelText("Max Length")).toHaveValue(200);
+			await expect.element(screen.getByLabelText("Maximum characters")).toHaveValue(200);
 		});
 
 		it("pre-populates slug value", async () => {
@@ -839,6 +839,29 @@ describe("FieldEditor", () => {
 				expect.objectContaining({ options: { showPreview: true } }),
 			);
 		});
+
+		it("saves the option for a rich text field", async () => {
+			const onSave = vi.fn();
+			const bodyField = makeField({
+				...imageField,
+				slug: "body",
+				label: "Body",
+				type: "portableText",
+			});
+			const screen = await renderInRouter(
+				<FieldEditor {...defaultProps} field={bodyField} onSave={onSave} />,
+			);
+
+			const toggle = screen.getByRole("switch", { name: "Dark mode variant" });
+			await expect.element(toggle).not.toBeChecked();
+			toggle.element().click();
+			await expect.element(toggle).toBeChecked();
+			await save(screen);
+
+			expect(onSave).toHaveBeenCalledWith(
+				expect.objectContaining({ options: { darkVariant: true } }),
+			);
+		});
 	});
 
 	// ---- A new reference field ----
@@ -1220,6 +1243,68 @@ describe("FieldEditor", () => {
 			screen.getByRole("button", { name: "Update Field" }).element().click();
 			expect(onSave.mock.calls[0]?.[0].validation.subFields).toEqual([
 				{ slug: "layout", label: "Layout", type: "string", required: undefined },
+			]);
+		});
+	});
+
+	describe("repeater image sub-field dark mode variant", () => {
+		const logoRepeater = (subField: Record<string, unknown>) =>
+			makeField({
+				slug: "logos",
+				label: "Logos",
+				type: "repeater",
+				validation: {
+					subFields: [{ slug: "logo", label: "Logo", ...subField }],
+				} as SchemaField["validation"],
+			});
+
+		it("is offered only on image sub-fields", async () => {
+			const screen = await renderInRouter(
+				<FieldEditor {...defaultProps} field={logoRepeater({ type: "string" })} />,
+			);
+
+			expect(screen.getByRole("switch", { name: "Dark mode variant" }).query()).toBeNull();
+			await screen.getByRole("combobox", { name: "Type" }).click();
+			await screen.getByRole("option", { name: "Image" }).click();
+			await expect
+				.element(screen.getByRole("switch", { name: "Dark mode variant" }))
+				.not.toBeChecked();
+		});
+
+		it("saves the flag on the sub-field when switched on", async () => {
+			const onSave = vi.fn();
+			const screen = await renderInRouter(
+				<FieldEditor {...defaultProps} field={logoRepeater({ type: "image" })} onSave={onSave} />,
+			);
+
+			const toggle = screen.getByRole("switch", { name: "Dark mode variant" });
+			toggle.element().click();
+			await expect.element(toggle).toBeChecked();
+			screen.getByRole("button", { name: "Update Field" }).element().click();
+
+			expect(onSave.mock.calls[0]?.[0].validation.subFields).toEqual([
+				{ slug: "logo", label: "Logo", type: "image", required: undefined, darkVariant: true },
+			]);
+		});
+
+		it("drops the flag when the sub-field stops being an image", async () => {
+			const onSave = vi.fn();
+			const screen = await renderInRouter(
+				<FieldEditor
+					{...defaultProps}
+					field={logoRepeater({ type: "image", darkVariant: true })}
+					onSave={onSave}
+				/>,
+			);
+
+			const toggle = screen.getByRole("switch", { name: "Dark mode variant" });
+			await expect.element(toggle).toBeChecked();
+			await screen.getByRole("combobox", { name: "Type" }).click();
+			await screen.getByRole("option", { name: "Short Text" }).click();
+			screen.getByRole("button", { name: "Update Field" }).element().click();
+
+			expect(onSave.mock.calls[0]?.[0].validation.subFields).toEqual([
+				{ slug: "logo", label: "Logo", type: "string", required: undefined },
 			]);
 		});
 	});

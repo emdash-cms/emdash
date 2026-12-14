@@ -1,3 +1,4 @@
+import { Marked } from "marked";
 import { describe, it, expect, beforeEach } from "vitest";
 
 import type { PortableTextBlock, FieldSchema } from "../../../src/client/portable-text.js";
@@ -880,6 +881,21 @@ describe("markdownToPortableText", () => {
 			const [block] = markdownToPortableText(portableTextToMarkdown(original));
 			expect(block.children.map((span) => span.text).join("")).toBe(expected);
 		}
+	});
+
+	it("keeps opaque block data inside its comment", () => {
+		const opaque: PortableTextBlock = {
+			_type: "callout",
+			_key: "opaque",
+			text: "a --><script>alert(1)</script><!-- b --!> c",
+		};
+		const markdown = portableTextToMarkdown([opaque]);
+		const html = new Marked().parse(markdown, { async: false });
+
+		expect(html).not.toContain("<script>");
+		expect(markdown.indexOf("-->")).toBe(markdown.length - "-->\n".length);
+		expect(markdown).not.toContain("--!>");
+		expect(markdownToPortableText(markdown)).toEqual([opaque]);
 	});
 
 	it("preserves opaque and malformed comment sequences as distinct content", () => {

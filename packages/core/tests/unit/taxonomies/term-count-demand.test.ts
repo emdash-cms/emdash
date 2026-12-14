@@ -112,18 +112,17 @@ describe("visible term counts are only computed on demand", () => {
 		vi.restoreAllMocks();
 	});
 
-	it("does not aggregate counts during the layout prefetch", async () => {
+	it("does not load taxonomy terms or counts during the layout prefetch", async () => {
 		await runWithContext({ editMode: false }, async () => {
 			queries = [];
 			await prefetchLayoutData();
 
 			expect(countAggregateQueries()).toEqual([]);
-			// The term lists themselves are still warmed, one query per taxonomy.
-			expect(termListQueries()).toHaveLength(2);
+			expect(termListQueries()).toEqual([]);
 		});
 	});
 
-	it("reuses the prefetched term list and aggregates once for a caller that wants counts", async () => {
+	it("loads terms on demand and shares the list with counted reads", async () => {
 		await runWithContext({ editMode: false }, async () => {
 			await prefetchLayoutData();
 			queries = [];
@@ -131,13 +130,17 @@ describe("visible term counts are only computed on demand", () => {
 			const tags = await getTaxonomyTerms("tag", { includeCounts: false });
 			expect(tags.map((t) => t.slug)).toEqual(["webdev"]);
 			expect(tags[0]).not.toHaveProperty("count");
-			expect(queries).toEqual([]);
+			expect(termListQueries()).toHaveLength(1);
+			queries = [];
 
 			const categories = await getTaxonomyTerms("category");
 			expect(categories[0]!.count).toBe(2);
 			expect(categories[0]!.children[0]!.count).toBe(1);
-			// One aggregate, and no second read of the warmed term list.
+			// Category was not requested before, so it loads its own list.
 			expect(countAggregateQueries()).toHaveLength(1);
+			expect(termListQueries()).toHaveLength(1);
+			queries = [];
+			await getTaxonomyTerms("tag");
 			expect(termListQueries()).toEqual([]);
 		});
 	});

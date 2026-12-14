@@ -29,6 +29,7 @@ import type { Kysely } from "kysely";
 
 import { OptionsRepository } from "../../database/repositories/options.js";
 import type { Database } from "../../database/types.js";
+import { configuredOrigin, createGuardedFetch } from "../../egress/host-fetch.js";
 import { withUnavailableReason } from "../../plugins/sandbox/types.js";
 import type { SandboxRunner } from "../../plugins/sandbox/types.js";
 import { PluginStateRepository } from "../../plugins/state.js";
@@ -332,8 +333,12 @@ class RegistryArtifactFetchError extends Error {
  * passed `validateAggregatorUrl`. A 3xx reaches the client as a non-2xx
  * response. The mode is "manual" because Workers reject "error".
  */
-function timedFetch(totalDeadline: number): typeof fetch {
-	return (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+function timedFetch(aggregatorUrl: string, totalDeadline: number): typeof globalThis.fetch {
+	const aggregatorFetch = createGuardedFetch(configuredOrigin(aggregatorUrl));
+	return (
+		input: Parameters<typeof globalThis.fetch>[0],
+		init?: Parameters<typeof globalThis.fetch>[1],
+	) => {
 		const now = Date.now();
 		const remaining = Math.max(0, totalDeadline - now);
 		if (remaining === 0) {
@@ -347,7 +352,11 @@ function timedFetch(totalDeadline: number): typeof fetch {
 			if (callerSignal.aborted) controller.abort(callerSignal.reason);
 			else callerSignal.addEventListener("abort", () => controller.abort(callerSignal.reason));
 		}
-		return fetch(input, { ...init, redirect: "manual", signal: controller.signal }).finally(() => {
+		return aggregatorFetch(input, {
+			...init,
+			redirect: "manual",
+			signal: controller.signal,
+		}).finally(() => {
 			clearTimeout(timer);
 		});
 	};
@@ -598,7 +607,7 @@ export async function handleRegistryInstall(
 		aggregatorUrl: registryConfig.aggregatorUrl,
 		acceptLabelers: registryConfig.acceptLabelers,
 		labelerPolicy: registryLabelerPolicy(registryConfig.acceptLabelers),
-		fetch: timedFetch(aggregatorDeadline),
+		fetch: timedFetch(registryConfig.aggregatorUrl, aggregatorDeadline),
 	});
 
 	// Basic shape check on the DID. The browser is expected to send a
@@ -1349,7 +1358,7 @@ export async function handleRegistryUpdate(
 			aggregatorUrl: registryConfig.aggregatorUrl,
 			acceptLabelers: registryConfig.acceptLabelers,
 			labelerPolicy: registryLabelerPolicy(registryConfig.acceptLabelers),
-			fetch: timedFetch(aggregatorDeadline),
+			fetch: timedFetch(registryConfig.aggregatorUrl, aggregatorDeadline),
 		});
 
 		// Resolve target release. Explicit version → paginate listReleases;
@@ -1800,7 +1809,7 @@ export async function handleRegistryUpdateCheck(
 			aggregatorUrl: registryConfig.aggregatorUrl,
 			acceptLabelers: registryConfig.acceptLabelers,
 			labelerPolicy: registryLabelerPolicy(registryConfig.acceptLabelers),
-			fetch: timedFetch(aggregatorDeadline),
+			fetch: timedFetch(registryConfig.aggregatorUrl, aggregatorDeadline),
 		});
 
 		const items: RegistryUpdateCheck[] = [];

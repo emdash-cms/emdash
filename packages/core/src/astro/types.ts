@@ -189,8 +189,12 @@ export interface EmDashManifest {
 	signupEnabled?: boolean;
 	/** Whether the site is in staging (hidden from search engines). */
 	staging?: boolean;
+	/** Astro's `base` without its trailing slash, `""` at the root. Public site links start with it. */
+	basePath?: string;
 	/** Whether this host runs co-editing rooms. When false, the editor doesn't ask to join one. */
 	coEditing?: boolean;
+	/** Whether requests that end in a 404 are recorded in the 404 log. False when `notFoundLog: false` is set. */
+	notFoundLog?: boolean;
 	/**
 	 * i18n configuration from Astro config.
 	 * Only present when i18n is enabled (multiple locales configured).
@@ -434,9 +438,17 @@ export interface EmDashHandlers {
 		params?: { cursor?: string; page?: number; limit?: number; locale?: string },
 	) => Promise<HandlerResponse>;
 
-	handleContentRestore: (collection: string, id: string) => Promise<HandlerResponse>;
+	handleContentRestore: (
+		collection: string,
+		id: string,
+		options?: { _rev?: string; actor?: ActorInfo; origin?: ContentActionOrigin },
+	) => Promise<HandlerResponse>;
 
-	handleContentPermanentDelete: (collection: string, id: string) => Promise<HandlerResponse>;
+	handleContentPermanentDelete: (
+		collection: string,
+		id: string,
+		actor?: ActorInfo,
+	) => Promise<HandlerResponse>;
 
 	handleContentCountTrashed: (
 		collection: string,
@@ -495,7 +507,7 @@ export interface EmDashHandlers {
 	handleContentUnschedule: (
 		collection: string,
 		id: string,
-		options?: { _rev?: string; actor?: ActorInfo },
+		options?: { _rev?: string; actor?: ActorInfo; origin?: ContentActionOrigin },
 	) => Promise<HandlerResponse>;
 
 	handleContentCountScheduled: (collection: string) => Promise<HandlerResponse>;
@@ -522,33 +534,42 @@ export interface EmDashHandlers {
 
 	handleMediaGet: (id: string) => Promise<HandlerResponse<MediaResponse>>;
 
-	handleMediaUpload: (input: MediaUploadInput) => Promise<
+	handleMediaUpload: (
+		input: MediaUploadInput,
+		actor?: ActorInfo,
+	) => Promise<
 		HandlerResponse<{
 			item: import("../index.js").MediaItem & { url: string };
 			deduplicated?: boolean;
 		}>
 	>;
 
-	handleMediaCreate: (input: {
-		filename: string;
-		mimeType: string;
-		size?: number;
-		width?: number;
-		height?: number;
-		alt?: string;
-		caption?: string;
-		storageKey: string;
-		contentHash?: string;
-		blurhash?: string;
-		dominantColor?: string;
-		authorId?: string;
-		folderId?: string | null;
-	}) => Promise<HandlerResponse<MediaResponse>>;
+	handleMediaCreate: (
+		input: {
+			filename: string;
+			mimeType: string;
+			size?: number;
+			width?: number;
+			height?: number;
+			alt?: string;
+			caption?: string;
+			storageKey: string;
+			contentHash?: string;
+			blurhash?: string;
+			dominantColor?: string;
+			authorId?: string;
+			folderId?: string | null;
+		},
+		actor?: ActorInfo,
+	) => Promise<HandlerResponse<MediaResponse>>;
 
-	handleMediaRegisterUpload: (input: {
-		storageKey: string;
-		authorId?: string;
-	}) => Promise<HandlerResponse>;
+	handleMediaRegisterUpload: (
+		input: {
+			storageKey: string;
+			authorId?: string;
+		},
+		actor?: ActorInfo,
+	) => Promise<HandlerResponse>;
 
 	handleMediaUpdate: (
 		id: string,
@@ -567,6 +588,7 @@ export interface EmDashHandlers {
 		id: string,
 		expectedStorageKey: string,
 		input: { size: number; width: number; height: number; contentHash: string },
+		actor?: ActorInfo,
 	) => Promise<HandlerResponse<MediaResponse>>;
 
 	handleMediaDelete: (id: string) => Promise<
@@ -582,7 +604,7 @@ export interface EmDashHandlers {
 	handleRevisionList: (
 		collection: string,
 		entryId: string,
-		params?: { limit?: number },
+		params?: { limit?: number; locale?: string },
 	) => Promise<HandlerResponse>;
 
 	handleRevisionEditors: (
