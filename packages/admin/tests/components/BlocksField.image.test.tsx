@@ -408,6 +408,60 @@ describe("An image in a block's rich text", () => {
 		await expect.element(page.getByRole("textbox", { name: "Alt text" })).not.toBeInTheDocument();
 	});
 
+	it("closes a gallery's panel when the gallery is deselected after editing another of its images", async () => {
+		const galleryImage = (key: string, alt: string) => ({
+			_type: "image",
+			_key: key,
+			asset: { _ref: "", url: PHOTO },
+			alt,
+		});
+		await renderEditor(
+			[
+				{
+					_type: "rich_text",
+					_version: 1,
+					_key: "rich-1",
+					body: [
+						{
+							_type: "block",
+							_key: "p-1",
+							style: "normal",
+							markDefs: [],
+							children: [{ _type: "span", _key: "s-1", text: "Intro", marks: [] }],
+						},
+						{
+							_type: "gallery",
+							_key: "gallery-1",
+							images: [galleryImage("g-1", "One"), galleryImage("g-2", "Two")],
+						},
+					],
+				},
+			],
+			[richText(false)],
+		);
+		await page.getByRole("button", { name: "Rich text", exact: true }).click();
+		const intro = page.elementLocator(
+			await vi.waitFor(() => {
+				const found = document.querySelector<HTMLElement>(".ProseMirror p");
+				expect(found).toBeVisible();
+				return found!;
+			}),
+		);
+		await userEvent.click(intro);
+		await userEvent.keyboard("{End}{ArrowRight}");
+		await page.getByRole("button", { name: "Gallery settings" }).click();
+		await expect
+			.element(page.getByRole("button", { name: "Close gallery settings" }))
+			.toBeVisible();
+		await page.getByRole("button", { name: "Edit image 2" }).click();
+
+		await userEvent.click(intro);
+
+		await expect
+			.element(page.getByRole("button", { name: "Close gallery settings" }))
+			.not.toBeInTheDocument();
+	});
+
 	describe("when another block's image panel is open", () => {
 		const notes = blockType("notes", "Notes", [
 			{ slug: "body", label: "Body", type: "portableText" },
