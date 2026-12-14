@@ -2882,7 +2882,7 @@ const settingsPaths = {
 			operationId: "invalidateCache",
 			summary: "Invalidate cached pages and object cache",
 			description:
-				"Requires the `settings:manage` permission (Admin). API tokens need `settings:manage`, plus `content:read` when the request includes at least one entry target.",
+				"Requires the `settings:manage` permission (Admin). API tokens need `settings:manage`, plus `content:read` when the request includes at least one entry target. For `all: true`, token responses include database-derived collection tags only with `schema:read` and menu, taxonomy, and widget area tags only with `content:read`.",
 			tags: ["Settings"],
 			requestBody: {
 				required: true,

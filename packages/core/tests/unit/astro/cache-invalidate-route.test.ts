@@ -1,4 +1,5 @@
 import { Role } from "@emdash-cms/auth";
+import { ulid } from "ulidx";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("astro:middleware", () => ({ defineMiddleware: (handler: unknown) => handler }));
@@ -7,6 +8,8 @@ vi.mock("virtual:emdash/config", () => ({ default: {} }), { virtual: true });
 vi.mock("virtual:emdash/wait-until", () => ({ waitUntil: undefined }), { virtual: true });
 
 import { handleApiTokenCreate } from "../../../src/api/handlers/api-tokens.js";
+import { handleMenuCreate } from "../../../src/api/handlers/menus.js";
+import { handleTaxonomyCreate } from "../../../src/api/handlers/taxonomies.js";
 import { onRequest as authMiddleware } from "../../../src/astro/middleware/auth.js";
 import { POST as postCacheInvalidate } from "../../../src/astro/routes/api/settings/cache/invalidate.js";
 import { AuditRepository } from "../../../src/database/repositories/audit.js";
@@ -215,6 +218,113 @@ describe("POST /_emdash/api/settings/cache/invalidate", () => {
 			body: { entries: [{ collection: "post", id: "unannounced-launch" }] },
 		});
 		expect(sessionResponse.status).toBe(200);
+	});
+
+	it("redacts database-derived resource names from all:true responses for tokens without read scopes", async () => {
+		const menuRes = await handleMenuCreate(db, { name: "internal-nav", label: "Internal Nav" });
+		expect(menuRes.success).toBe(true);
+		const taxonomyRes = await handleTaxonomyCreate(db, {
+			name: "secret_topic",
+			label: "Secret Topic",
+		});
+		expect(taxonomyRes.success).toBe(true);
+		await db
+			.insertInto("_emdash_widget_areas")
+			.values({
+				id: ulid(),
+				name: "private-sidebar",
+				label: "Private Sidebar",
+				description: null,
+			})
+			.execute();
+
+		const settingsOnly = await handleApiTokenCreate(db, "admin-1", {
+			name: "settings-only-all",
+			scopes: ["settings:manage"],
+		});
+		if (!settingsOnly.success) throw new Error(settingsOnly.error.message);
+
+		const { response: settingsOnlyRes, cache: settingsOnlyCache } = await runThroughAuth({
+			token: settingsOnly.data.token,
+			csrfHeader: false,
+			body: { all: true },
+		});
+		expect(settingsOnlyRes.status).toBe(200);
+		const settingsOnlyJson = (await settingsOnlyRes.json()) as { data: { tags: string[] } };
+		expect(settingsOnlyJson.data.tags).toEqual(["emdash:settings"]);
+		const purgedTags = (settingsOnlyCache.invalidate.mock.calls as [{ tags: string[] }][]).flatMap(
+			([arg]) => arg.tags,
+		);
+		expect(purgedTags).toContain("post");
+		expect(purgedTags).toContain("emdash:settings");
+		expect(purgedTags).toContain("emdash:menu:internal-nav");
+		expect(purgedTags).toContain("emdash:taxonomy:secret_topic");
+		expect(purgedTags).toContain("emdash:widget-area:private-sidebar");
+
+		const schemaOnly = await handleApiTokenCreate(db, "admin-1", {
+			name: "settings-and-schema",
+			scopes: ["settings:manage", "schema:read"],
+		});
+		if (!schemaOnly.success) throw new Error(schemaOnly.error.message);
+		const { response: schemaOnlyRes } = await runThroughAuth({
+			token: schemaOnly.data.token,
+			csrfHeader: false,
+			body: { all: true },
+		});
+		expect(schemaOnlyRes.status).toBe(200);
+		const schemaOnlyJson = (await schemaOnlyRes.json()) as { data: { tags: string[] } };
+		expect(schemaOnlyJson.data.tags).toContain("post");
+		expect(schemaOnlyJson.data.tags).toContain("emdash:settings");
+		expect(schemaOnlyJson.data.tags).not.toContain("emdash:menu:internal-nav");
+		expect(schemaOnlyJson.data.tags).not.toContain("emdash:taxonomy:secret_topic");
+		expect(schemaOnlyJson.data.tags).not.toContain("emdash:widget-area:private-sidebar");
+
+		const contentOnly = await handleApiTokenCreate(db, "admin-1", {
+			name: "settings-and-content-all",
+			scopes: ["settings:manage", "content:read"],
+		});
+		if (!contentOnly.success) throw new Error(contentOnly.error.message);
+		const { response: contentOnlyRes } = await runThroughAuth({
+			token: contentOnly.data.token,
+			csrfHeader: false,
+			body: { all: true },
+		});
+		expect(contentOnlyRes.status).toBe(200);
+		const contentOnlyJson = (await contentOnlyRes.json()) as { data: { tags: string[] } };
+		expect(contentOnlyJson.data.tags).not.toContain("post");
+		expect(contentOnlyJson.data.tags).toContain("emdash:settings");
+		expect(contentOnlyJson.data.tags).toContain("emdash:menu:internal-nav");
+		expect(contentOnlyJson.data.tags).toContain("emdash:taxonomy:secret_topic");
+		expect(contentOnlyJson.data.tags).toContain("emdash:widget-area:private-sidebar");
+
+		const adminToken = await handleApiTokenCreate(db, "admin-1", {
+			name: "admin-scope-all",
+			scopes: ["admin"],
+		});
+		if (!adminToken.success) throw new Error(adminToken.error.message);
+		const { response: adminTokenRes } = await runThroughAuth({
+			token: adminToken.data.token,
+			csrfHeader: false,
+			body: { all: true },
+		});
+		expect(adminTokenRes.status).toBe(200);
+		const adminTokenJson = (await adminTokenRes.json()) as { data: { tags: string[] } };
+		expect(adminTokenJson.data.tags).toContain("post");
+		expect(adminTokenJson.data.tags).toContain("emdash:settings");
+		expect(adminTokenJson.data.tags).toContain("emdash:menu:internal-nav");
+		expect(adminTokenJson.data.tags).toContain("emdash:taxonomy:secret_topic");
+		expect(adminTokenJson.data.tags).toContain("emdash:widget-area:private-sidebar");
+
+		const { response: sessionRes } = await runThroughAuth({
+			userId: "admin-1",
+			body: { all: true },
+		});
+		expect(sessionRes.status).toBe(200);
+		const sessionJson = (await sessionRes.json()) as { data: { tags: string[] } };
+		expect(sessionJson.data.tags).toContain("post");
+		expect(sessionJson.data.tags).toContain("emdash:menu:internal-nav");
+		expect(sessionJson.data.tags).toContain("emdash:taxonomy:secret_topic");
+		expect(sessionJson.data.tags).toContain("emdash:widget-area:private-sidebar");
 	});
 
 	it("returns 403 for an Editor session without purging or auditing", async () => {

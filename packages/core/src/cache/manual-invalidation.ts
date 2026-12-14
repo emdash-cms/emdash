@@ -1,3 +1,4 @@
+import { hasScope } from "@emdash-cms/auth";
 import { sql, type Kysely } from "kysely";
 
 import type {
@@ -36,6 +37,7 @@ export interface ManualCacheInvalidateOptions {
 	input: CacheInvalidateBody;
 	actorId?: string;
 	actorIp?: string;
+	tokenScopes?: string[];
 }
 
 interface ResolvedEntryRow {
@@ -235,9 +237,10 @@ async function resolveEntriesForCollection(
 export async function handleManualCacheInvalidate(
 	options: ManualCacheInvalidateOptions,
 ): Promise<ApiResult<CacheInvalidateResponse>> {
-	const { db, cache, input, actorId, actorIp } = options;
+	const { db, cache, input, actorId, actorIp, tokenScopes } = options;
 
 	const tagsList: string[] = [];
+	const responseTagsList: string[] = [];
 	const pathsList: string[] = [];
 	const entryCollections = new Set<string>();
 	let allCollectionSlugs: string[] = [];
@@ -250,12 +253,32 @@ export async function handleManualCacheInvalidate(
 			listDistinctNames(db, "_emdash_widget_areas"),
 		]);
 
+		const canListSchemas = !tokenScopes || hasScope(tokenScopes, "schema:read");
+		const canListContentResources = !tokenScopes || hasScope(tokenScopes, "content:read");
+
 		allCollectionSlugs = collections;
 		tagsList.push(...collections);
-		tagsList.push(siteSettingsTag());
-		for (const name of menus) tagsList.push(menuTag(name));
-		for (const name of taxonomies) tagsList.push(taxonomyTag(name));
-		for (const name of widgetAreas) tagsList.push(widgetAreaTag(name));
+		if (canListSchemas) responseTagsList.push(...collections);
+
+		const settingsTag = siteSettingsTag();
+		tagsList.push(settingsTag);
+		responseTagsList.push(settingsTag);
+
+		for (const name of menus) {
+			const tag = menuTag(name);
+			tagsList.push(tag);
+			if (canListContentResources) responseTagsList.push(tag);
+		}
+		for (const name of taxonomies) {
+			const tag = taxonomyTag(name);
+			tagsList.push(tag);
+			if (canListContentResources) responseTagsList.push(tag);
+		}
+		for (const name of widgetAreas) {
+			const tag = widgetAreaTag(name);
+			tagsList.push(tag);
+			if (canListContentResources) responseTagsList.push(tag);
+		}
 	} else {
 		const entries = input.entries ?? [];
 		if (entries.length > 0) {
@@ -368,9 +391,11 @@ export async function handleManualCacheInvalidate(
 		if (input.tags && input.tags.length > 0) {
 			tagsList.push(...input.tags);
 		}
+		responseTagsList.push(...tagsList);
 	}
 
 	const tags = uniqueStrings(tagsList);
+	const responseTags = uniqueStrings(responseTagsList);
 	const paths = uniqueStrings(pathsList);
 
 	const routeCacheEnabled = cache?.enabled === true;
@@ -461,7 +486,7 @@ export async function handleManualCacheInvalidate(
 		data: {
 			routeCache: routeCacheStatus,
 			objectCache: objectCacheStatus,
-			tags,
+			tags: responseTags,
 			paths,
 		},
 	};

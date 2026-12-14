@@ -38,6 +38,7 @@ export const POST: APIRoute = async ({ request, locals, cache }) => {
 			input: body,
 			actorId: user?.id,
 			actorIp: meta.ip ?? undefined,
+			tokenScopes: locals.tokenScopes,
 		});
 		return unwrapResult(result);
 	} catch (error) {
