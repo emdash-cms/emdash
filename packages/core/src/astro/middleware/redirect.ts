@@ -9,6 +9,10 @@
  * - /_emdash/* (admin UI, API routes, auth endpoints)
  * - /_image (Astro image optimization)
  *
+ * Astro's server islands route (/_server-islands/[name], or custom
+ * serverIslands.routePrefix) skips redirect matching and 404 logging while
+ * keeping route-cache 404 TTL clamping and settings freshness verification.
+ *
  * File paths (with extensions) only match exact rules and skip 404 logging.
  *
  * 404 logging happens post-response: if next() returns 404 and the path
@@ -37,9 +41,23 @@ import {
 	type EmDashRequestContext,
 } from "../../request-context.js";
 import { invalidateSiteSettingsSnapshot, peekSiteSettingsSnapshot } from "../../settings/index.js";
+import { normalizeSiteSettingsVersion, siteSettingsVersionQuery } from "../../settings/version.js";
 
 /** Paths that should never be intercepted by redirects */
 const SKIP_PREFIXES = ["/_emdash", "/_image"];
+const SERVER_ISLAND_LOCALS_KEY = Symbol.for("emdash.serverIslandRequest");
+
+function isServerIslandRequest(context: APIContext): boolean {
+	if (Reflect.get(context.locals, SERVER_ISLAND_LOCALS_KEY) === true) return true;
+	if (context.isPrerendered) return false;
+	const configured: unknown = virtualConfig?.serverIslandRoute;
+	if (typeof configured !== "string" || configured.length === 0) return false;
+	if (context.routePattern === configured) {
+		Reflect.set(context.locals, SERVER_ISLAND_LOCALS_KEY, true);
+		return true;
+	}
+	return false;
+}
 
 const FILE_EXTENSION = /\.\w{1,10}$/;
 
@@ -137,10 +155,17 @@ function routeCacheStores(cache: APIContext["cache"] | undefined): boolean {
 
 export const onRequest = defineMiddleware(async (context, next) => {
 	const { pathname } = context.url;
+	const isServerIsland = isServerIslandRequest(context);
 
 	// Skip internal paths before loading redirect rules.
 	const skipPath = stripBasePath(pathname);
-	if (SKIP_PREFIXES.some((prefix) => skipPath.startsWith(prefix))) {
+	if (!isServerIsland && SKIP_PREFIXES.some((prefix) => skipPath.startsWith(prefix))) {
+		return next();
+	}
+	const routeCache: APIContext["cache"] | undefined = context.cache?.enabled
+		? context.cache
+		: undefined;
+	if (isServerIsland && !routeCache) {
 		return next();
 	}
 	const isFilePath = FILE_EXTENSION.test(pathname);
@@ -150,8 +175,14 @@ export const onRequest = defineMiddleware(async (context, next) => {
 	// (issue #808). Fall back to `getDb()`, which transparently returns the
 	// per-request scoped db (set in ALS by the runtime middleware) or the
 	// singleton — same path the loader and template helpers use.
-	let db = context.locals.emdash?.db;
-	if (!db) {
+	const resolveDb = async () => {
+		const existing = context.locals.emdash?.db;
+		if (existing) return existing;
+		return getDb();
+	};
+
+	let db = isServerIsland ? undefined : context.locals.emdash?.db;
+	if (!isServerIsland && !db) {
 		try {
 			db = await getDb();
 		} catch {
@@ -159,9 +190,6 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		}
 	}
 
-	const routeCache: APIContext["cache"] | undefined = context.cache?.enabled
-		? context.cache
-		: undefined;
 	const renderedSettings = new Set<string>();
 	let currentSettingsVersion: string | null | undefined;
 	const checkSettings = () => {
@@ -205,6 +233,36 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		}
 	};
 	const run = async () => {
+		if (isServerIsland) {
+			const response = await next();
+			try {
+				if (response.status === 404 && routeCacheStores(routeCache)) {
+					routeCache?.set({
+						maxAge: Math.min(routeCache.options.maxAge ?? 60, 60),
+						swr: 0,
+					});
+				}
+				if (routeCacheStores(routeCache)) {
+					const islandDb = await resolveDb();
+					const row = await islandDb
+						.selectNoFrom(siteSettingsVersionQuery(islandDb).as("settings_version"))
+						.executeTakeFirst()
+						.catch(() => undefined);
+					currentSettingsVersion =
+						typeof row?.settings_version === "string"
+							? normalizeSiteSettingsVersion(row.settings_version)
+							: null;
+					checkSettings();
+					await finalizeSettings();
+				}
+			} catch {
+				routeCache?.set(false);
+			}
+			return response;
+		}
+
+		if (!db) return next();
+
 		let repo: RedirectRepository | undefined;
 		let source: ReturnType<typeof createRedirectSource> | undefined;
 		let cached: CachedRedirects | undefined;

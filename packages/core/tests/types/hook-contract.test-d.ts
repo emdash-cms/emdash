@@ -4,10 +4,13 @@ import { z } from "zod";
 import type {
 	ActorInfo,
 	CommentModerateEvent,
+	ContentDeleteEvent,
 	ContentHookEvent,
+	ContentStateChangeEvent,
 	PageMetadataEvent,
 	PublicPageContext,
 } from "../../src/index.js";
+import type { MediaAfterUploadEvent } from "../../src/plugin-types.js";
 import { definePluginHook, field, type PayloadOf } from "../../src/plugins/hook-contract.js";
 
 it("makes a field optional only when registering does not grant its capability", () => {
@@ -40,6 +43,9 @@ it("requires every declaration to state its registration capability", () => {
 it("derives the exported event types from the declarations", () => {
 	expectTypeOf<ContentHookEvent["content"]>().toEqualTypeOf<Record<string, unknown>>();
 	expectTypeOf<ContentHookEvent["actor"]>().toEqualTypeOf<ActorInfo | undefined>();
+	expectTypeOf<ContentDeleteEvent["actor"]>().toEqualTypeOf<ActorInfo | undefined>();
+	expectTypeOf<ContentStateChangeEvent["actor"]>().toEqualTypeOf<ActorInfo | undefined>();
+	expectTypeOf<MediaAfterUploadEvent["actor"]>().toEqualTypeOf<ActorInfo | undefined>();
 	expectTypeOf<CommentModerateEvent["priorApprovedCount"]>().toEqualTypeOf<number>();
 	expectTypeOf<PageMetadataEvent["page"]>().toEqualTypeOf<
 		PublicPageContext & { preview: boolean }

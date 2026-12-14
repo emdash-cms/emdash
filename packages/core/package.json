@@ -62,6 +62,10 @@
       "types": "./dist/ui.d.mts",
       "default": "./src/ui.ts"
     },
+    "./ui/hooks": {
+      "types": "./dist/ui-hooks.d.mts",
+      "default": "./src/ui-hooks.ts"
+    },
     "./ui/comments": {
       "types": "./dist/ui-comments.d.mts",
       "default": "./src/ui-comments.ts"
@@ -272,6 +276,10 @@
     "./internal/api-path": {
       "types": "./dist/utils/api-path.d.mts",
       "default": "./dist/utils/api-path.mjs"
+    },
+    "./internal/cloudflare-config": {
+      "types": "./dist/utils/cloudflare-config.d.mts",
+      "default": "./dist/utils/cloudflare-config.mjs"
     },
     "./internal/egress": {
       "types": "./dist/egress/index.d.mts",

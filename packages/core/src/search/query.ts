@@ -386,7 +386,7 @@ async function searchSingleCollection(
 		AND c.deleted_at IS NULL
 		${locale ? sql`AND ${localeMatches("c.locale", locale)}` : sql``}`;
 	const displayFields = sql`c.id, c.slug, c.locale, c.published_at, ${titleExpr} AS title,
-		snippet("${sql.raw(ftsTable)}", 2, '<mark>', '</mark>', '...', 32) AS snippet`;
+		snippet("${sql.raw(ftsTable)}", -1, '<mark>', '</mark>', '...', 32) AS snippet`;
 	let results;
 	try {
 		// D1 coalesces only statements beginning with SELECT; keep the CTEs
@@ -441,11 +441,6 @@ async function searchSingleCollection(
 			slug: row.slug,
 			locale: row.locale,
 			title: row.title ?? undefined,
-			// SQLite's snippet() returns NULL when the targeted column is
-			// NULL for that row — even if the row matched via a different
-			// searchable column. Skip sanitization in that case so we don't
-			// throw on `null.replace`. The SearchResult.snippet field is
-			// already optional, so omitting it is the documented contract.
 			snippet: row.snippet === null ? undefined : sanitizeSnippet(row.snippet),
 			score: Math.abs(row.score),
 			titleMatchTier: row.title_match_tier,

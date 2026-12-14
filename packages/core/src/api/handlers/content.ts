@@ -47,6 +47,7 @@ import type { Database } from "../../database/types.js";
 import { validateIdentifier } from "../../database/validate.js";
 import { getI18nConfig, isI18nEnabled, resolveConfiguredLocale } from "../../i18n/config.js";
 import { interpolateUrlPattern } from "../../i18n/resolve.js";
+import { invalidateTaxonomyAssignmentsObjectCache } from "../../object-cache/index.js";
 import {
 	scheduledPolicyRejectionKey,
 	type ScheduledPolicyRejection,
@@ -56,7 +57,6 @@ import { invalidateRedirectCache } from "../../redirects/cache.js";
 import { requestCached } from "../../request-cache.js";
 import { isStoragelessFieldRow } from "../../schema/types.js";
 import { FTSManager } from "../../search/fts-manager.js";
-import { invalidateTermCache } from "../../taxonomies/index.js";
 import { isMissingColumnError, isMissingTableError } from "../../utils/db-errors.js";
 import { getBasePath } from "../public-url.js";
 import { decodeRev, encodeRev, validateRev } from "../rev.js";
@@ -3164,5 +3164,5 @@ async function assignTaxonomies(
 
 	// Match the REST route's behaviour: taxonomy term assignments changed,
 	// so invalidate the taxonomy object cache used during hydration.
-	if (anyChange) invalidateTermCache();
+	if (anyChange) invalidateTaxonomyAssignmentsObjectCache();
 }

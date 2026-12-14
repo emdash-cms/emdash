@@ -216,6 +216,7 @@ const MIGRATIONS: Readonly<Record<string, Migration>> = Object.freeze({
 
 /** Ordered names from the statically registered migration set. */
 export const MIGRATION_NAMES: readonly string[] = Object.freeze(Object.keys(MIGRATIONS));
+const LATEST_MIGRATION = MIGRATION_NAMES.at(-1)!;
 
 /** Total number of registered migrations. Exported for use in tests. */
 export const MIGRATION_COUNT = MIGRATION_NAMES.length;
@@ -326,9 +327,15 @@ export interface MigrationOptions {
 	/**
 	 * An applied-migration count the caller already read from this database
 	 * (`getAppliedMigrationCount`). The fast path uses it instead of reading
-	 * its own. Leave it undefined to have runMigrations read the count.
+	 * its own. Leave it undefined to use the indexed latest-migration check.
 	 */
 	appliedCount?: number | null;
+	/**
+	 * Whether this build's latest migration is already recorded. This is the
+	 * preferred fast-path value for callers that have already performed the
+	 * indexed existence check. Leave it undefined for runMigrations to check.
+	 */
+	latestMigrationApplied?: boolean | null;
 }
 
 export function createMigrator(db: Kysely<Database>, options?: MigrationOptions): Migrator {
@@ -459,6 +466,34 @@ export async function getAppliedMigrationCount(db: Kysely<Database>): Promise<nu
 }
 
 /**
+ * Check whether the newest migration known to this build is recorded.
+ *
+ * The migration name is the table's primary key, so this remains a single-row
+ * lookup as the migration history grows. A missing table means a fresh
+ * database and is handled by the migrator; other database errors are not
+ * hidden.
+ */
+export async function isLatestMigrationApplied(
+	db: Kysely<Database>,
+	options?: Pick<MigrationOptions, "migrationTableSchema">,
+): Promise<boolean | null> {
+	const table = options?.migrationTableSchema
+		? sql`${sql.ref(options.migrationTableSchema)}.${sql.ref(MIGRATION_TABLE)}`
+		: sql.ref(MIGRATION_TABLE);
+	try {
+		const result = await sql<{ ok: number }>`
+			SELECT 1 AS ok FROM ${table} WHERE name = ${LATEST_MIGRATION} LIMIT 1
+		`.execute(db);
+		return result.rows.length > 0;
+	} catch (error) {
+		if (MIGRATION_TABLE_MISSING_PATTERN.test(deepErrorMessage(error))) {
+			return null;
+		}
+		throw error;
+	}
+}
+
+/**
  * Whether an applied-migration count (from `getAppliedMigrationCount`) covers
  * every migration this build knows about. `>=` rather than `===` so a
  * database with extra rows from a newer build (e.g. mid-deploy old isolate,
@@ -570,12 +605,12 @@ async function assertWithinContentRowLimit(
 /**
  * Run all pending migrations.
  *
- * Includes a fast-path: if the migration table already exists and contains
- * at least MIGRATION_COUNT rows, all migrations this build knows about have
- * been applied and we can skip the Kysely Migrator entirely. This avoids
- * the expensive `pragma_table_info` introspection that Kysely runs for
- * every table in the database (twice!) just to check if the migration
- * tables exist. On D1 with ~57 tables, that's ~116 queries saved per init.
+ * Includes a fast-path: if this build's latest migration is recorded, the
+ * ordered migration prefix has been applied and we can skip the Kysely
+ * Migrator entirely. This avoids the expensive `pragma_table_info`
+ * introspection that Kysely runs for every table in the database (twice!)
+ * just to check if the migration tables exist. On D1 with ~57 tables,
+ * that's ~116 queries saved per init.
  *
  * Concurrent-migration safety: the Kysely Migrator's `acquireMigrationLock`
  * is a no-op for SQLite, so two callers running this concurrently against the
@@ -592,15 +627,17 @@ export async function runMigrations(
 	db: Kysely<Database>,
 	options?: MigrationOptions,
 ): Promise<{ applied: string[] }> {
-	// Fast path: check if all migrations are already applied.
-	// A single cheap query vs the Migrator's full schema introspection, or
-	// none when the caller already read the count.
+	// Fast path: check if this build's latest migration is applied.
+	// A single indexed lookup avoids walking the migration table, or none when
+	// the caller already performed either check.
 	if (!options?.migrationTableSchema) {
-		const initialCount =
-			options?.appliedCount !== undefined
-				? options.appliedCount
-				: await getAppliedMigrationCount(db);
-		if (isMigrationCountCurrent(initialCount)) {
+		const latestApplied =
+			options?.latestMigrationApplied !== undefined
+				? options.latestMigrationApplied
+				: options?.appliedCount !== undefined
+					? isMigrationCountCurrent(options.appliedCount)
+					: await isLatestMigrationApplied(db);
+		if (latestApplied === true) {
 			return { applied: [] };
 		}
 	}

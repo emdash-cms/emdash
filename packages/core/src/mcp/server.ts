@@ -1710,7 +1710,7 @@ export function createMcpServer(
 		async (args, extra) => {
 			requireScope(extra, "content:write");
 			requireRole(extra, Role.AUTHOR);
-			const ec = getEmDash(extra);
+			const { emdash: ec, userId, userRole } = getExtra(extra);
 
 			// Fetch trashed item to check ownership
 			const existing = await ec.handleContentGetForWrite(args.collection, args.id, args.locale, {
@@ -1729,7 +1729,9 @@ export function createMcpServer(
 			const resolvedId = extractContentId(existing.data) ?? args.id;
 			return unwrapAndInvalidate(
 				extra,
-				await ec.handleContentRestore(args.collection, resolvedId),
+				await ec.handleContentRestore(args.collection, resolvedId, {
+					actor: { id: userId, role: userRole, source: "mcp" },
+				}),
 				[args.collection, resolvedId],
 			);
 		},
@@ -1752,7 +1754,7 @@ export function createMcpServer(
 		async (args, extra) => {
 			requireScope(extra, "content:write");
 			requireRole(extra, Role.ADMIN);
-			const ec = getEmDash(extra);
+			const { emdash: ec, userId, userRole } = getExtra(extra);
 			const existing = await ec.handleContentGetForWrite(args.collection, args.id, args.locale, {
 				includeTrashed: true,
 			});
@@ -1760,7 +1762,11 @@ export function createMcpServer(
 			const resolvedId = extractContentId(existing.data) ?? args.id;
 			return unwrapAndInvalidate(
 				extra,
-				await ec.handleContentPermanentDelete(args.collection, resolvedId),
+				await ec.handleContentPermanentDelete(args.collection, resolvedId, {
+					id: userId,
+					role: userRole,
+					source: "mcp",
+				}),
 				[args.collection, resolvedId],
 			);
 		},
@@ -2794,12 +2800,15 @@ export function createMcpServer(
 		async (args, extra) => {
 			requireScope(extra, "media:write");
 			requireRole(extra, Role.AUTHOR);
-			const { emdash, userId } = getExtra(extra);
+			const { emdash, userId, userRole } = getExtra(extra);
 			return unwrap(
-				await emdash.handleMediaRegisterUpload({
-					storageKey: args.storageKey,
-					authorId: userId,
-				}),
+				await emdash.handleMediaRegisterUpload(
+					{
+						storageKey: args.storageKey,
+						authorId: userId,
+					},
+					{ id: userId, role: userRole, source: "mcp" },
+				),
 			);
 		},
 	);
@@ -2834,21 +2843,24 @@ export function createMcpServer(
 		async (args, extra) => {
 			requireScope(extra, "media:write");
 			requireRole(extra, Role.CONTRIBUTOR);
-			const { emdash, userId } = getExtra(extra);
+			const { emdash, userId, userRole } = getExtra(extra);
 			if (!emdash.storage) {
 				return respondError("NO_STORAGE", "Storage not configured");
 			}
 			try {
 				return unwrap(
-					await emdash.handleMediaUpload({
-						filename: args.filename,
-						base64: args.base64,
-						contentType: args.contentType,
-						alt: args.alt,
-						caption: args.caption,
-						authorId: userId,
-						maxUploadSize: emdash.config.maxUploadSize,
-					}),
+					await emdash.handleMediaUpload(
+						{
+							filename: args.filename,
+							base64: args.base64,
+							contentType: args.contentType,
+							alt: args.alt,
+							caption: args.caption,
+							authorId: userId,
+							maxUploadSize: emdash.config.maxUploadSize,
+						},
+						{ id: userId, role: userRole, source: "mcp" },
+					),
 				);
 			} catch (error) {
 				return respondHandlerError(error, "UPLOAD_ERROR");

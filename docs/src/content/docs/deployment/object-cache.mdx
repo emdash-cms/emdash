@@ -135,6 +135,10 @@ For requests that are not route-cache fills, a change takes time to appear acros
 
 Every change other than to comments also rewrites a single site-wide change marker. When an isolate's epochs are older than `revalidate`, it can check that marker instead: if nothing has changed, it keeps all of its epochs, so a render past the window costs one epoch read instead of one per collection and shared namespace. An isolate still re-reads its epochs for two minutes after each change, which keeps the KV propagation bound above, and at least every ten minutes. The comments epoch is always read directly. With `revalidate: 0`, every query reads its epochs directly.
 
+### Rolling deployments
+
+When upgrading from a release that uses a shared cache namespace for taxonomy term lists and assignments, finish deploying all instances before editing taxonomy terms. Older instances cannot invalidate the separate term-list cache used by upgraded instances. Term edits handled by an older instance can therefore remain stale on upgraded instances until `defaultTtl` expires (one hour by default), rather than just the KV propagation and `revalidate` windows.
+
 ### Scheduled content
 
 Scheduled entries become visible when their publish time passes. A cached page reflects a newly-published scheduled entry on the next change to its collection, or when the cached entry's `defaultTtl` lapses. If precise scheduled publishing matters for your site, set a lower `defaultTtl`.

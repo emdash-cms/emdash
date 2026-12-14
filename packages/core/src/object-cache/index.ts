@@ -1147,6 +1147,7 @@ export const CacheNamespace = {
 	SETTINGS: "settings",
 	MENUS: "menus",
 	TAXONOMIES: "taxonomies",
+	TAXONOMY_TERMS: "taxonomy-terms:v1",
 	BYLINES: "bylines",
 	/** Collection schema/metadata (label, supports, commentsEnabled, fields). */
 	SCHEMA: "schema",
@@ -1199,6 +1200,12 @@ export function invalidateCollectionCache(collection: string): void {
 
 /** Invalidate cached taxonomy definitions/terms and all content that hydrates them. */
 export function invalidateTaxonomyObjectCache(): void {
+	invalidateObjectCache(CacheNamespace.TAXONOMIES);
+	invalidateObjectCache(CacheNamespace.TAXONOMY_TERMS);
+}
+
+/** Invalidate cached reads that depend on taxonomy assignments. */
+export function invalidateTaxonomyAssignmentsObjectCache(): void {
 	invalidateObjectCache(CacheNamespace.TAXONOMIES);
 }
 

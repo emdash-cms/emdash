@@ -1,6 +1,6 @@
 import { experimental_AstroContainer as AstroContainer } from "astro/container";
 import { getConfiguredImageService } from "astro:assets";
-import { afterEach, beforeEach, describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import EmDashImage from "../../src/components/EmDashImage.astro";
 import Gallery from "../../src/components/Gallery.astro";
@@ -43,14 +43,13 @@ beforeEach(async () => {
 	originalService = await getConfiguredImageService();
 });
 afterEach(() => {
-	globalThis.astroAsset.imageService = originalService;
+	vi.restoreAllMocks();
 });
 
 function usePassthroughService() {
-	globalThis.astroAsset.imageService = {
-		...originalService,
-		getURL: (options) => (typeof options.src === "string" ? options.src : options.src.src),
-	};
+	vi.spyOn(originalService, "getURL").mockImplementation((options) =>
+		typeof options.src === "string" ? options.src : options.src.src,
+	);
 }
 
 function expectPlainImage(tag: string, src: string) {
@@ -135,17 +134,15 @@ describe("image service passthrough", () => {
 	])(
 		"dark variant $blockedFormat $failure does not advertise unavailable formats",
 		async ({ blockedFormat, failure }) => {
-			globalThis.astroAsset.imageService = {
-				...originalService,
-				getURL(options, config, logger) {
-					const src = typeof options.src === "string" ? options.src : options.src.src;
-					if (src.endsWith("/media/dark.jpg") && options.format === blockedFormat) {
-						if (failure === "error") throw new Error("format unavailable");
-						return src;
-					}
-					return originalService.getURL(options, config, logger);
-				},
-			};
+			const originalGetURL = originalService.getURL.bind(originalService);
+			vi.spyOn(originalService, "getURL").mockImplementation((options, config, logger) => {
+				const src = typeof options.src === "string" ? options.src : options.src.src;
+				if (src.endsWith("/media/dark.jpg") && options.format === blockedFormat) {
+					if (failure === "error") throw new Error("format unavailable");
+					return src;
+				}
+				return originalGetURL(options, config, logger);
+			});
 			const container = await AstroContainer.create();
 			const html = await container.renderToString(EmDashImage, {
 				props: {
@@ -248,12 +245,9 @@ describe("image service passthrough", () => {
 	test.each(renderCases)(
 		"$name: service errors fall back to the original image",
 		async ({ component, props }) => {
-			globalThis.astroAsset.imageService = {
-				...originalService,
-				getURL() {
-					throw new Error("service unavailable");
-				},
-			};
+			vi.spyOn(originalService, "getURL").mockImplementation(() => {
+				throw new Error("service unavailable");
+			});
 			const container = await AstroContainer.create();
 			const html = await container.renderToString(component, {
 				props,
