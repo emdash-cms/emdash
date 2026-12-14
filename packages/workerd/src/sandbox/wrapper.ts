@@ -259,6 +259,7 @@ function contentCreateErrorDetails(value) {
 	const code = value.code;
 	if (
 		code !== "CONFLICT" &&
+		code !== "DELETE_BLOCKED" &&
 		code !== "NOT_FOUND" &&
 		code !== "SAVE_REJECTED" &&
 		code !== "VALIDATION_ERROR"
