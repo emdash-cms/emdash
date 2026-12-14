@@ -4,13 +4,15 @@
  * Converts TipTap's ProseMirror JSON format to Portable Text for storage.
  */
 
-import { htmlBlockFields } from "@emdash-cms/admin/html-block";
+import { htmlBlockFields } from "@emdash-cms/internal-utils/html-block";
+import { normalizeAdjacentLinks } from "@emdash-cms/internal-utils/portable-text-links";
 import {
 	UnsafePortableTextTableError,
 	proseMirrorTableToPortableText,
-} from "@emdash-cms/admin/portable-text-table";
+} from "@emdash-cms/internal-utils/portable-text-table";
 
 import { sanitizeGalleryImages } from "./gallery.js";
+import { imageDarkVariantFromAttrs } from "./image-dark-variant.js";
 import {
 	UnsupportedPortableTextMarksError,
 	assertProseMirrorMarksSupported,
@@ -426,6 +428,7 @@ function convertImage(node: ProseMirrorNode): PortableTextImageBlock {
 	const displayWidth = imageDimension(attrs?.displayWidth);
 	const displayHeight = imageDimension(attrs?.displayHeight);
 	const alignment = attrs?.alignment;
+	const darkVariant = imageDarkVariantFromAttrs(attrs?.darkVariant);
 
 	// Normalise link: drop entirely when href is missing or empty so half-populated
 	// { blank: true } objects don't round-trip.
@@ -467,6 +470,7 @@ function convertImage(node: ProseMirrorNode): PortableTextImageBlock {
 				? alignment
 				: undefined,
 		link,
+		...(darkVariant ? { darkVariant } : {}),
 	};
 }
 
@@ -566,7 +570,16 @@ function convertInlineContent(
 		});
 	}
 
-	return { children, markDefs };
+	return {
+		children,
+		markDefs: normalizeAdjacentLinks(
+			children,
+			markDefs,
+			new Set(
+				nodes.flatMap((node) => portableTextMarkDefsFromMarks(node.marks).map((def) => def._key)),
+			),
+		),
+	};
 }
 
 /**

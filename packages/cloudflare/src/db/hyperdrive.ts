@@ -44,12 +44,6 @@
  * Runtime migrations and the per-isolate singleton always use the primary binding.
  * Omit `cachedBinding` and the adapter behaves exactly as before.
  *
- * Known limitation — sandboxed plugins are D1-only. The sandbox plugin bridge
- * (a Durable Object) talks to a D1 binding directly, independent of the
- * configured adapter, so sandboxed plugins are not available on a Hyperdrive
- * deployment. This is a pre-existing bridge constraint, unrelated to connection
- * scoping; tracked in https://github.com/emdash-cms/emdash/issues/1623.
- *
  * This module imports directly from cloudflare:workers to access the binding.
  * Do NOT import it at config time — use { hyperdrive } from
  * "@emdash-cms/cloudflare" instead.
@@ -68,6 +62,8 @@ import { type Dialect, Kysely, PostgresDialect } from "kysely";
 // `pg` is provided by the consuming site (an optional peer of `emdash`); it is
 // kept external from this package's bundle.
 import { Pool } from "pg";
+
+import { stripBasePath } from "../base-path.js";
 
 /**
  * Hyperdrive configuration (runtime type — matches the config-time type in
@@ -257,7 +253,8 @@ export function createRequestScopedDb(opts: RequestScopedDbOpts): RequestScopedD
 const EMDASH_BASE_PATH = "/_emdash";
 
 function isEmDashInternalPath(url: URL): boolean {
-	return url.pathname === EMDASH_BASE_PATH || url.pathname.startsWith(`${EMDASH_BASE_PATH}/`);
+	const pathname = stripBasePath(url.pathname);
+	return pathname === EMDASH_BASE_PATH || pathname.startsWith(`${EMDASH_BASE_PATH}/`);
 }
 
 /**

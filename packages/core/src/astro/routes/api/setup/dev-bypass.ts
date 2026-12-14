@@ -6,7 +6,7 @@
  * Creates a dev admin user and marks setup complete after runtime initialization.
  * Newly applied sample content has its Media Usage index prepared before redirecting.
  *
- * ONLY available when import.meta.env.DEV is true.
+ * ONLY available under `astro dev`.
  *
  * Usage:
  * - GET with redirect: /_emdash/api/setup/dev-bypass?redirect=/_emdash/admin
@@ -23,16 +23,19 @@ import type { APIRoute } from "astro";
 export const prerender = false;
 
 import { ulid } from "ulidx";
+// @ts-ignore - virtual module
+import { devServer } from "virtual:emdash/build";
 
 import { apiError, apiSuccess, handleError } from "#api/error.js";
 import { escapeHtml } from "#api/escape.js";
 import { deleteApiTokensByName, handleApiTokenCreate } from "#api/handlers/api-tokens.js";
-import { getPublicOrigin } from "#api/public-url.js";
 import { isSafeRedirect } from "#api/redirect.js";
+import { getSiteOrigin } from "#api/site-origin.js";
 import { OptionsRepository } from "#db/repositories/options.js";
 import { repairContentMediaUsageCollection } from "#media/usage/content-repair.js";
 import { applySeed } from "#seed/apply.js";
-import { loadSeed, loadSeedMediaBasePath } from "#seed/load.js";
+import { SeedValidationError } from "#seed/errors.js";
+import { loadSeed, loadSeedMediaBasePath, loadSeedMediaFiles } from "#seed/load.js";
 import { validateSeed } from "#seed/validate.js";
 
 // RBAC role levels (matching @emdash-cms/auth)
@@ -43,8 +46,8 @@ const DEV_USER_NAME = "Dev Admin";
 const DEV_SITE_TITLE = "EmDash Dev Site";
 
 async function handleDevBypass(context: Parameters<APIRoute>[0]): Promise<Response> {
-	// CRITICAL: Only allow in development mode
-	if (!import.meta.env.DEV) {
+	// CRITICAL: Only allow under `astro dev` (see auth/dev-bypass.ts)
+	if (!import.meta.env.DEV || !devServer) {
 		return apiError("FORBIDDEN", "Dev bypass is only available in development mode", 403);
 	}
 
@@ -62,25 +65,28 @@ async function handleDevBypass(context: Parameters<APIRoute>[0]): Promise<Respon
 		const includeContent = contentParam !== "0" && contentParam !== "false";
 		const seed = await loadSeed();
 		const mediaBasePath = await loadSeedMediaBasePath();
-		const validation = validateSeed(seed);
-		if (validation.valid) {
-			const seedResult = await applySeed(emdash.db, seed, {
-				includeContent,
-				onConflict: "skip",
-				mediaBasePath,
-				storage: emdash.storage ?? undefined,
-			});
-			console.log(
-				`[setup-dev-bypass] Seed applied: ${seedResult.collections.created} collections, ${seedResult.fields.created} fields`,
-			);
-			if (includeContent && seedResult.content.created + seedResult.content.updated > 0) {
-				for (const collectionSlug of Object.keys(seed.content ?? {})) {
-					const repair = await repairContentMediaUsageCollection(emdash.db, {
-						collectionSlug,
-					});
-					if (repair.status !== "complete") {
-						throw new Error(`Seeded Media Usage indexing failed for ${collectionSlug}`);
-					}
+		const mediaFiles = await loadSeedMediaFiles();
+		const validation = validateSeed(seed, { validateContent: false });
+		if (!validation.valid) {
+			return apiError("INVALID_SEED", `Invalid seed file: ${validation.errors.join(", ")}`, 400);
+		}
+		const seedResult = await applySeed(emdash.db, seed, {
+			includeContent,
+			onConflict: "skip",
+			mediaBasePath,
+			mediaFiles,
+			storage: emdash.storage ?? undefined,
+		});
+		console.log(
+			`[setup-dev-bypass] Seed applied: ${seedResult.collections.created} collections, ${seedResult.fields.created} fields`,
+		);
+		if (includeContent && seedResult.content.created + seedResult.content.updated > 0) {
+			for (const collectionSlug of Object.keys(seed.content ?? {})) {
+				const repair = await repairContentMediaUsageCollection(emdash.db, {
+					collectionSlug,
+				});
+				if (repair.status !== "complete") {
+					throw new Error(`Seeded Media Usage indexing failed for ${collectionSlug}`);
 				}
 			}
 		}
@@ -135,7 +141,7 @@ async function handleDevBypass(context: Parameters<APIRoute>[0]): Promise<Respon
 		}
 
 		// Store canonical site URL (used by magic-link/recovery emails)
-		await options.set("emdash:site_url", getPublicOrigin(url, emdash?.config));
+		await options.set("emdash:site_url", getSiteOrigin(url, emdash?.config));
 
 		// Mark setup complete
 		await options.set("emdash:setup_complete", true);
@@ -209,6 +215,7 @@ async function handleDevBypass(context: Parameters<APIRoute>[0]): Promise<Respon
 			...(token ? { token } : {}),
 		});
 	} catch (error) {
+		if (error instanceof SeedValidationError) return apiError("INVALID_SEED", error.message, 400);
 		return handleError(error, "Dev bypass failed", "DEV_BYPASS_ERROR");
 	}
 }

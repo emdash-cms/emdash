@@ -11,6 +11,7 @@ import type { PluginUiContext } from "@emdash-cms/blocks/server";
 import type { Kysely } from "kysely";
 
 import type { Database } from "../../database/types.js";
+import type { DatabaseDescriptor } from "../../db/adapters.js";
 import type { ContentActionCallbacks } from "../context.js";
 import type {
 	ContentCreateOptions,
@@ -92,7 +93,7 @@ export type SandboxContentCreateCallback = (
 	},
 ) => Promise<ContentItem>;
 
-export type SandboxHttpFetchCallback = typeof fetch;
+export type SandboxHttpFetchCallback = typeof globalThis.fetch;
 
 /**
  * Options for creating a sandbox runner
@@ -102,6 +103,8 @@ export interface SandboxOptions {
 	storage?: PluginCodeStorage;
 	/** Database for bridge operations */
 	db: Kysely<Database>;
+	/** Serializable adapter configuration for bridges running outside the host event. */
+	database?: DatabaseDescriptor;
 	/**
 	 * Called immediately before a sandboxed plugin content mutation; it throws
 	 * to refuse the write. When it returns a function, the bridge calls that
@@ -122,6 +125,8 @@ export interface SandboxOptions {
 		locale: string;
 		trailingSlash?: "always" | "never" | "ignore";
 	};
+	/** Astro's base without its trailing slash, for public URLs the bridge builds. */
+	basePath?: string;
 	/** Email send callback, wired from the EmailPipeline by the runtime */
 	emailSend?: SandboxEmailSendCallback;
 	commentModerate?: SandboxCommentModerateCallback;

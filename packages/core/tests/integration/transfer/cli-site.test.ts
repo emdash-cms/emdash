@@ -5,12 +5,14 @@
  * site.
  */
 
+import { execFile } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve as resolvePath } from "node:path";
 import { Readable, Writable } from "node:stream";
+import { promisify } from "node:util";
 
 import { Role } from "@emdash-cms/auth";
 import { runCommand } from "citty";
@@ -47,12 +49,21 @@ import { exportPartsPath, exportSidecarPath, runSiteExport } from "../../../src/
 import {
 	analyzePackage,
 	confirmPackage,
+	driveExecution,
 	resumeImport,
 	type AnalyzeOutcome,
 	type CompletedImport,
 } from "../../../src/cli/site/import.js";
-import { describeError, type TransferRuntime } from "../../../src/cli/site/shared.js";
-import { EmDashClient, type Interceptor } from "../../../src/client/index.js";
+import {
+	describeError,
+	SiteTransferCliError,
+	type TransferRuntime,
+} from "../../../src/cli/site/shared.js";
+import {
+	EmDashClient,
+	type Interceptor,
+	type TransferOperation,
+} from "../../../src/client/index.js";
 import type { Database } from "../../../src/database/types.js";
 import { setI18nConfig } from "../../../src/i18n/config.js";
 import { applySeed } from "../../../src/seed/apply.js";
@@ -115,6 +126,7 @@ interface Site {
 	db: Kysely<Database>;
 	storage: MemoryStorage;
 	tokenScopes: string[];
+	rejectImportAdvance?: boolean;
 	server: Server;
 	url: string;
 	requests: Array<{ method: string; path: string; status: number }>;
@@ -139,6 +151,17 @@ async function serve(db: Kysely<Database>, storage: MemoryStorage): Promise<Site
 			response = Response.json(
 				{ error: { code: "NOT_FOUND", message: "Not found" } },
 				{ status: 404 },
+			);
+		} else if (
+			site.rejectImportAdvance &&
+			method === "POST" &&
+			url.pathname.includes("/imports/") &&
+			url.pathname.endsWith("/advance")
+		) {
+			req.resume();
+			response = Response.json(
+				{ error: { code: "INVALID_TOKEN", message: "Invalid access token" } },
+				{ status: 401 },
 			);
 		} else {
 			const params = Object.fromEntries(
@@ -770,10 +793,58 @@ describe("emdash site", () => {
 
 			const status = await runCli(["import", "status", plan.operationId, ...cliTarget]);
 			expect(status.exitCode).toBe(0);
-			const statusBody = JSON.parse(status.stdout) as {
-				operation: { state: string; stage: string };
-			};
+			const statusBody = JSON.parse(status.stdout) as { operation: TransferOperation };
 			expect(statusBody.operation).toMatchObject({ state: "planned", stage: "reserve" });
+
+			target.rejectImportAdvance = true;
+			const builtCli = promisify(execFile);
+			const failedResume = await builtCli(
+				process.execPath,
+				[
+					resolvePath(import.meta.dirname, "../../../dist/cli/index.mjs"),
+					"site",
+					"import",
+					"resume",
+					plan.operationId,
+					...cliTarget,
+				],
+				{ encoding: "utf8" },
+			).then(
+				(result) => ({ code: 0, stdout: result.stdout }),
+				(error: { code?: number; stdout?: string }) => error,
+			);
+			expect(failedResume.code).toBe(1);
+			expect(JSON.parse(failedResume.stdout ?? "").error.message).toContain(
+				"If using --token or EMDASH_TOKEN, supply a valid token; otherwise run emdash login.",
+			);
+			expect(JSON.parse(failedResume.stdout ?? "")).toMatchObject({
+				error: {
+					code: "INVALID_TOKEN",
+					message: expect.stringContaining(`emdash site import resume ${plan.operationId}`),
+				},
+			});
+			target.rejectImportAdvance = false;
+
+			let unavailableAttempts = 0;
+			const unavailable = await driveExecution(
+				clientFor(target, [
+					async () => {
+						unavailableAttempts++;
+						return Response.json(
+							{ error: { code: "UNAVAILABLE", message: "Temporarily unavailable" } },
+							{ status: 503 },
+						);
+					},
+				]),
+				statusBody.operation,
+				silentRuntime(),
+			).catch((error: unknown) => error);
+			expect(unavailableAttempts).toBe(3);
+			expect(unavailable).toBeInstanceOf(SiteTransferCliError);
+			expect(unavailable).toMatchObject({
+				code: "UNAVAILABLE",
+				message: `Temporarily unavailable\nContinue it with: emdash site import resume ${plan.operationId}`,
+			});
 
 			const resumed = await runCli(["import", "resume", plan.operationId, ...cliTarget]);
 			expect(resumed.exitCode).toBe(0);

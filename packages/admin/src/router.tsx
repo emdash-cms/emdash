@@ -29,6 +29,7 @@ import {
 import * as React from "react";
 
 import type { OutsideValue } from "./co-editing/types.js";
+import { NestedBreadcrumb, useBreadcrumbLabel } from "./components/AdminBreadcrumbs.js";
 import { BlockTypeList } from "./components/BlockTypeList.js";
 import { EMPTY_BYLINE_FILTER, type BylineFilterState } from "./components/BylineFilter";
 import type { BylineFormValues } from "./components/BylineFormDialog.js";
@@ -44,7 +45,7 @@ import {
 	type ContentStatusFilter,
 } from "./components/ContentList";
 import { ContentTypeEditor } from "./components/ContentTypeEditor";
-import { ContentTypeList } from "./components/ContentTypeList";
+import { ContentTypeList, contentTypePlaceholders } from "./components/ContentTypeList";
 import { Dashboard } from "./components/Dashboard";
 import { DeviceAuthorizePage } from "./components/DeviceAuthorizePage";
 import { EntryLockNotice } from "./components/EntryLockNotice";
@@ -68,6 +69,7 @@ import { Settings } from "./components/Settings";
 import { AllowedDomainsSettings } from "./components/settings/AllowedDomainsSettings";
 import { ApiTokenSettings } from "./components/settings/ApiTokenSettings";
 import { BackupSettings } from "./components/settings/BackupSettings";
+import { CacheSettings } from "./components/settings/CacheSettings.js";
 import { EmailSettings } from "./components/settings/EmailSettings";
 import { GeneralSettings } from "./components/settings/GeneralSettings";
 import { MediaUsageSettings } from "./components/settings/MediaUsageSettings";
@@ -84,7 +86,7 @@ import { Widgets } from "./components/Widgets";
 import { WordPressImport } from "./components/WordPressImport";
 import { useAdminBranding } from "./lib/admin-branding-context.js";
 import {
-	apiFetch,
+	apiPath,
 	parseApiResponse,
 	fetchManifest,
 	fetchContentList,
@@ -156,6 +158,7 @@ import {
 	type UserListItem,
 } from "./lib/api";
 import { useAdminLayout } from "./lib/api/admin-layout.js";
+import { apiFetch } from "./lib/api/client";
 import {
 	fetchComments,
 	fetchCommentCounts,
@@ -236,6 +239,8 @@ interface AutosaveMutationInput {
 	targetLocale?: string;
 	changes: Pick<ContentUpdateChanges, "data" | "slug" | "bylines" | "references" | "_rev">;
 	referenceRows?: Record<string, ReferenceEntryRow[]>;
+	/** Keep the draft revision this autosave replaces, as a manual save does. */
+	keepReplacedRevision?: boolean;
 }
 
 function isSaveConflict(error: unknown): boolean {
@@ -296,9 +301,20 @@ function patchAutosaveQueries(
 		fields: Record<string, { validation?: Record<string, unknown> }>;
 		/** The draft revision the entry had when the autosave was sent. */
 		previousDraftId: string | null;
+		/** Whether the server kept that draft revision. */
+		keepPreviousDraft: boolean;
 	},
 ) {
-	const { collection, id, savedItem, payload, referenceRows, fields, previousDraftId } = params;
+	const {
+		collection,
+		id,
+		savedItem,
+		payload,
+		referenceRows,
+		fields,
+		previousDraftId,
+		keepPreviousDraft,
+	} = params;
 	const draftRevisionId = savedItem.draftRevisionId;
 
 	if (draftRevisionId) {
@@ -350,7 +366,9 @@ function patchAutosaveQueries(
 		const autosavedKey = autosavedDraftKey(collection, id);
 		const previousIsAutosave =
 			previousDraftId !== null && autosaved.get(autosavedKey) === previousDraftId;
-		autosaved.set(autosavedKey, draftRevisionId);
+		// An autosave that kept the draft it replaced wrote a revision the next autosave keeps too.
+		if (keepPreviousDraft) autosaved.delete(autosavedKey);
+		else autosaved.set(autosavedKey, draftRevisionId);
 		for (const [queryKey, list] of lists) {
 			if (!list) continue;
 			queryClient.setQueryData(
@@ -361,6 +379,7 @@ function patchAutosaveQueries(
 					previousIsAutosave,
 					liveRevisionId: savedItem.liveRevisionId ?? null,
 					limit: revisionListLimit(queryKey),
+					keepPrevious: keepPreviousDraft,
 				}),
 			);
 		}
@@ -618,6 +637,7 @@ function ContentListPage() {
 		queryFn: fetchManifest,
 	});
 	const { data: currentUser } = useCurrentUser();
+	const canFilterByAuthor = (currentUser?.role ?? 0) >= ROLE_CONTRIBUTOR;
 
 	const i18n = manifest?.i18n;
 
@@ -676,7 +696,7 @@ function ContentListPage() {
 	const { data: authors } = useQuery({
 		queryKey: ["content", collection, "authors"],
 		queryFn: () => fetchContentAuthors(collection),
-		enabled: !!manifest,
+		enabled: !!manifest && canFilterByAuthor,
 	});
 
 	const contentList = usePagedQuery({
@@ -892,6 +912,7 @@ function ContentListPage() {
 			onDuplicate={(id) => duplicateMutation.mutate(id)}
 			canDuplicate={(item) => !currentUser || canDuplicateEntry(currentUser, item)}
 			i18n={i18n}
+			basePath={manifest.basePath}
 			activeLocale={activeLocale}
 			onLocaleChange={handleLocaleChange}
 			urlPattern={collectionConfig.urlPattern}
@@ -904,7 +925,7 @@ function ContentListPage() {
 			onStatusFilterChange={setStatusFilter}
 			authors={authors}
 			authorFilter={authorFilter}
-			onAuthorFilterChange={setAuthorFilter}
+			onAuthorFilterChange={canFilterByAuthor ? setAuthorFilter : undefined}
 			dateFilter={dateFilter}
 			onDateFilterChange={setDateFilter}
 			bylineFilter={bylineFilter}
@@ -1096,6 +1117,7 @@ const contentEditRoute = createRoute({
 	validateSearch: (search) => ({
 		...(typeof search.field === "string" && { field: search.field }),
 		...(typeof search.locale === "string" && { locale: search.locale }),
+		...(typeof search.thread === "string" && { thread: search.thread }),
 	}),
 });
 
@@ -1462,6 +1484,11 @@ function ContentEditPage() {
 	React.useLayoutEffect(() => {
 		editorShownRef.current = showsEditor;
 	});
+	// While the first join is in flight, the fields can still remount into a room, losing the focus
+	// and open blocks a field link gave them. A room that is full or busy can take any number of
+	// retries, so the link doesn't wait for those.
+	const fieldLinkReady =
+		showsEditor && (coEditing.mode !== "pending" || coEditing.waiting) && !leavingRoom;
 	const entryLock = useEntryLock({
 		collection,
 		entryId: id,
@@ -1573,20 +1600,36 @@ function ContentEditPage() {
 	);
 	const publishRequestRef = React.useRef<Promise<void> | null>(null);
 
+	const handleFieldFocused = React.useCallback(() => {
+		const { field: _, ...preservedSearch } = searchParams;
+		void navigate({ search: preservedSearch as never, replace: true });
+	}, [searchParams, navigate]);
+
 	React.useEffect(() => {
-		if (typeof searchParams.field !== "string" || isLoading) return;
+		if (typeof searchParams.field !== "string" || !fieldLinkReady) return;
+		const rootField = searchParams.field.split(".")[0] ?? "";
+		const rootDefinition = (roomView?.manifest?.collections[collection]?.fields ??
+			collectionFields)[rootField];
+		// Blocks fields reveal and focus their own nested controls after mounting them.
+		if (searchParams.field.includes(".") && rootDefinition?.kind === "blocks") return;
 
 		const timeoutId = requestIdleCallback(() => {
 			const el = document.getElementById(`field-${searchParams.field}`);
 			if (el) {
 				el.scrollIntoView({ behavior: "smooth", block: "center" });
 				el.focus();
-				const { field: _, ...preservedSearch } = searchParams;
-				void navigate({ search: preservedSearch as never, replace: true });
+				handleFieldFocused();
 			}
 		});
 		return () => cancelIdleCallback(timeoutId);
-	}, [searchParams, isLoading, navigate]);
+	}, [
+		searchParams,
+		fieldLinkReady,
+		handleFieldFocused,
+		roomView?.manifest,
+		collection,
+		collectionFields,
+	]);
 
 	// Fetch translations when i18n is enabled
 	const { data: translationsData } = useQuery({
@@ -1878,11 +1921,20 @@ function ContentEditPage() {
 						])?.draftRevisionId ?? null),
 			};
 		},
-		mutationFn: async ({ targetId, targetLocale, changes }: AutosaveMutationInput) => {
+		mutationFn: async ({
+			targetId,
+			targetLocale,
+			changes,
+			keepReplacedRevision,
+		}: AutosaveMutationInput) => {
 			const savedItem = await updateContent(
 				collection,
 				targetId,
-				{ ...changes, skipRevision: true, _rev: revisionTokensRef.current.get(targetId) },
+				{
+					...changes,
+					skipRevision: !keepReplacedRevision,
+					_rev: revisionTokensRef.current.get(targetId),
+				},
 				{ locale: targetLocale },
 			);
 			recordWriteRevision(targetId, savedItem);
@@ -1903,6 +1955,7 @@ function ContentEditPage() {
 				referenceRows: variables.referenceRows,
 				fields: collectionFields,
 				previousDraftId: started?.previousDraftId ?? null,
+				keepPreviousDraft: Boolean(variables.keepReplacedRevision),
 			});
 			// Keep the cache fresh without refetching older server state back into the form
 			// while the user is still typing.
@@ -2146,16 +2199,20 @@ function ContentEditPage() {
 			bylines?: BylineCreditInput[];
 			references?: Record<string, string[]>;
 			referenceRows?: Record<string, ReferenceEntryRow[]>;
+			keepReplacedRevision?: boolean;
 		}) => {
-			const { referenceRows, ...changes } = payload;
-			void serializeEditorSave(() =>
+			const { referenceRows, keepReplacedRevision, ...changes } = payload;
+			const saved = serializeEditorSave(() =>
 				autosaveMutation.mutateAsync({
 					targetId: id,
 					targetLocale: rawItem?.locale ?? activeLocale,
 					changes,
 					referenceRows,
+					keepReplacedRevision,
 				}),
-			).catch(() => undefined);
+			);
+			void saved.catch(() => undefined);
+			return saved;
 		},
 		[activeLocale, autosaveMutation.mutateAsync, id, rawItem?.locale, serializeEditorSave],
 	);
@@ -2290,24 +2347,23 @@ function ContentEditPage() {
 			if (publishRequestRef.current) return publishRequestRef.current;
 
 			const request = (async () => {
-				// Only a room publishes without a payload: it saves the edits, and the route publishes
-				// that save.
-				if (!payload) {
+				if (roomRef.current) {
 					await prepareRoomOperation({ draft: true }).catch(failWithToast(t`Failed to publish`));
 					await publishMutation.mutateAsync({ revision: undefined, savedReferences: false });
 					return;
 				}
-				const savedItem = await serializeEditorSave(() =>
-					updateMutation.mutateAsync({
+				const savedItem = await serializeEditorSave(async () => {
+					if (!payload) return;
+					return updateMutation.mutateAsync({
 						targetId: id,
 						targetLocale: rawItem?.locale ?? activeLocale,
 						source: "editor",
 						changes: payload,
-					}),
-				);
+					});
+				});
 				await publishMutation.mutateAsync({
-					revision: savedItem._rev,
-					savedReferences: Boolean(payload.references),
+					revision: savedItem?._rev ?? revisionTokensRef.current.get(id),
+					savedReferences: Boolean(payload?.references),
 				});
 			})();
 			publishRequestRef.current = request;
@@ -2594,6 +2650,10 @@ function ContentEditPage() {
 			collection={collection}
 			collectionLabel={collectionConfig.labelSingular || collectionConfig.label}
 			item={item}
+			focusField={
+				fieldLinkReady && typeof searchParams.field === "string" ? searchParams.field : undefined
+			}
+			onFieldFocused={handleFieldFocused}
 			timezone={manifest.timezone ?? "UTC"}
 			fields={(editorManifest?.collections[collection] ?? collectionConfig).fields}
 			isSaving={
@@ -2633,6 +2693,7 @@ function ContentEditPage() {
 			supportsPreview={collectionConfig.supports.includes("preview")}
 			currentUser={currentUser}
 			adminLayout={adminLayout.editor}
+			initialThreadId={searchParams.thread}
 			users={usersData?.items}
 			onAuthorChange={handleAuthorChange}
 			i18n={i18n}
@@ -2739,6 +2800,12 @@ function MediaPage() {
 		initialPageParam: undefined as string | undefined,
 		getNextPageParam: (lastPage) => lastPage.nextCursor,
 		enabled: folderListEnabled,
+		// Inside a folder, folders show only for a search, so an unsearched list was never on screen.
+		placeholderData: (previous, previousQuery) =>
+			folder !== undefined &&
+			!(previousQuery?.queryKey[2] as { search: string } | undefined)?.search
+				? undefined
+				: previous,
 	});
 	const folders = React.useMemo(
 		() => folderListQuery.data?.pages.flatMap((folderPage) => folderPage.items) ?? [],
@@ -2916,18 +2983,38 @@ function MediaPage() {
 		[currentUser],
 	);
 
+	const folderCrumb = folder !== undefined && (
+		<NestedBreadcrumb
+			label={
+				currentFolderQuery.data?.name ?? (currentFolderQuery.isLoading ? undefined : t`Folder`)
+			}
+		/>
+	);
+
 	if (currentFolderQuery.error && !missingFolder) {
-		return <ErrorScreen error={currentFolderQuery.error.message} />;
+		return (
+			<>
+				{folderCrumb}
+				<ErrorScreen error={currentFolderQuery.error.message} />
+			</>
+		);
 	}
 
 	if (error) {
-		return <ErrorScreen error={error.message} />;
+		return (
+			<>
+				{folderCrumb}
+				<ErrorScreen error={error.message} />
+			</>
+		);
 	}
 
 	return (
 		<MediaLibrary
+			focusHeadingOnMount={folderChanged}
 			items={isRecoveringPage ? [] : (data?.items ?? [])}
 			isLoading={paginationPending}
+			initialLoading={isLoading}
 			pagination={{
 				page: isRecoveringPage ? lastPage : requestedPage,
 				perPage,
@@ -2943,6 +3030,8 @@ function MediaPage() {
 			onLocalMimeFilterChange={handleMimeFilterChange}
 			folders={folders}
 			foldersLoading={folderListQuery.isLoading}
+			foldersInitialLoading={folderListQuery.isLoading && folderListQuery.errorUpdateCount === 0}
+			foldersStale={folderListQuery.isPlaceholderData}
 			foldersError={folderListQuery.error}
 			hasMoreFolders={folderListQuery.hasNextPage}
 			isLoadingMoreFolders={folderListQuery.isFetchingNextPage}
@@ -2989,7 +3078,7 @@ function CommentsPage() {
 	const { data: currentUser } = useQuery({
 		queryKey: ["currentUser"],
 		queryFn: async (): Promise<{ id: string; role: number }> => {
-			const response = await apiFetch("/_emdash/api/auth/me");
+			const response = await apiFetch(apiPath`/_emdash/api/auth/me`);
 			return parseApiResponse<{ id: string; role: number }>(response, t`Failed to fetch user`);
 		},
 		staleTime: 5 * 60 * 1000,
@@ -3146,7 +3235,10 @@ const mediaUsageSettingsRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
 	path: "/settings/media-usage",
 	component: MediaUsageSettings,
-	staticData: { pageTitle: msg`Media Usage` },
+	staticData: {
+		pageTitle: msg`Media Usage`,
+		breadcrumb: { parent: "/settings", label: msg`Media usage tracking` },
+	},
 });
 
 // Security settings route
@@ -3154,7 +3246,10 @@ const securitySettingsRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
 	path: "/settings/security",
 	component: SecuritySettingsWrapper,
-	staticData: { pageTitle: msg`Security Settings` },
+	staticData: {
+		pageTitle: msg`Security Settings`,
+		breadcrumb: { parent: "/settings", label: msg`Security` },
+	},
 	validateSearch: (search: Record<string, unknown>): { addPasskey?: boolean } =>
 		search.addPasskey === true || search.addPasskey === 1 || search.addPasskey === "1"
 			? { addPasskey: true }
@@ -3175,7 +3270,10 @@ const allowedDomainsSettingsRoute = createRoute({
 			<AllowedDomainsSettings />
 		</RequireAdmin>
 	),
-	staticData: { pageTitle: msg`Allowed Domains` },
+	staticData: {
+		pageTitle: msg`Allowed Domains`,
+		breadcrumb: { parent: "/settings", label: msg`Self-Signup Domains` },
+	},
 });
 
 // API tokens settings route
@@ -3187,7 +3285,7 @@ const apiTokenSettingsRoute = createRoute({
 			<ApiTokenSettings />
 		</RequireAdmin>
 	),
-	staticData: { pageTitle: msg`API Tokens` },
+	staticData: { pageTitle: msg`API Tokens`, breadcrumb: { parent: "/settings" } },
 });
 
 // Email settings route
@@ -3199,7 +3297,10 @@ const emailSettingsRoute = createRoute({
 			<EmailSettings />
 		</RequireAdmin>
 	),
-	staticData: { pageTitle: msg`Email Settings` },
+	staticData: {
+		pageTitle: msg`Email Settings`,
+		breadcrumb: { parent: "/settings", label: msg`Email` },
+	},
 });
 
 // Backup settings route
@@ -3211,14 +3312,14 @@ const backupSettingsRoute = createRoute({
 			<BackupSettings />
 		</RequireAdmin>
 	),
-	staticData: { pageTitle: msg`Backups` },
+	staticData: { pageTitle: msg`Backups`, breadcrumb: { parent: "/settings" } },
 });
 
 const transferSettingsRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
 	path: "/settings/transfer",
 	component: TransferSettingsPage,
-	staticData: { pageTitle: msg`Transfer` },
+	staticData: { pageTitle: msg`Transfer`, breadcrumb: { parent: "/settings" } },
 	validateSearch: (search: Record<string, unknown>): { start?: "import" } =>
 		search.start === "import" ? { start: "import" } : {},
 });
@@ -3232,6 +3333,7 @@ const sidebarsSettingsRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
 	path: "/settings/sidebars",
 	component: SidebarsSettingsPage,
+	staticData: { breadcrumb: { parent: "/settings", label: msg`Sidebars` } },
 	validateSearch: (search: Record<string, unknown>): { tab?: "editor" } =>
 		search.tab === "editor" ? { tab: "editor" } : {},
 });
@@ -3250,7 +3352,10 @@ const generalSettingsRoute = createRoute({
 			<GeneralSettings />
 		</RequireAdmin>
 	),
-	staticData: { pageTitle: msg`General Settings` },
+	staticData: {
+		pageTitle: msg`General Settings`,
+		breadcrumb: { parent: "/settings", label: msg`General` },
+	},
 });
 
 // Social settings route
@@ -3262,7 +3367,10 @@ const socialSettingsRoute = createRoute({
 			<SocialSettings />
 		</RequireAdmin>
 	),
-	staticData: { pageTitle: msg`Social Settings` },
+	staticData: {
+		pageTitle: msg`Social Settings`,
+		breadcrumb: { parent: "/settings", label: msg`Social Links` },
+	},
 });
 
 // SEO settings route
@@ -3274,7 +3382,24 @@ const seoSettingsRoute = createRoute({
 			<SeoSettings />
 		</RequireAdmin>
 	),
-	staticData: { pageTitle: msg`SEO Settings` },
+	staticData: {
+		pageTitle: msg`SEO Settings`,
+		breadcrumb: { parent: "/settings", label: msg`SEO` },
+	},
+});
+
+const cacheSettingsRoute = createRoute({
+	getParentRoute: () => adminLayoutRoute,
+	path: "/settings/cache",
+	component: () => (
+		<RequireAdmin>
+			<CacheSettings />
+		</RequireAdmin>
+	),
+	staticData: {
+		pageTitle: msg`Cache Settings`,
+		breadcrumb: { parent: "/settings", label: msg`Cache` },
+	},
 });
 
 // Plugin manager route
@@ -3297,7 +3422,7 @@ const registryBrowseRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
 	path: "/plugins/registry",
 	component: RegistryBrowsePage,
-	staticData: { pageTitle: msg`Plugin Registry` },
+	staticData: { pageTitle: msg`Plugin Registry`, breadcrumb: { label: msg`Registry` } },
 });
 
 function RegistryBrowsePage() {
@@ -3355,7 +3480,10 @@ const registryDetailRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
 	path: "/plugins/registry/$publisher/$slug",
 	component: RegistryDetailPage,
-	staticData: { pageTitle: msg`Plugin Details` },
+	staticData: {
+		pageTitle: msg`Plugin Details`,
+		breadcrumb: { parent: "/plugins/registry", dynamic: true },
+	},
 });
 
 function RegistryDetailPage() {
@@ -3430,7 +3558,7 @@ const menuEditorRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
 	path: "/menus/$name",
 	component: MenuEditor,
-	staticData: { pageTitle: msg`Edit menu` },
+	staticData: { pageTitle: msg`Edit menu`, breadcrumb: { parent: "/menus", dynamic: true } },
 	validateSearch: (search: Record<string, unknown>) => {
 		return {
 			locale: typeof search.locale === "string" ? search.locale : undefined,
@@ -3479,7 +3607,10 @@ const sectionEditRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
 	path: "/sections/$slug",
 	component: SectionEditor,
-	staticData: { pageTitle: msg`Edit section` },
+	staticData: {
+		pageTitle: msg`Edit section`,
+		breadcrumb: { parent: "/sections", dynamic: true },
+	},
 });
 
 // Users route
@@ -3565,6 +3696,11 @@ function ContentTypesListPage() {
 		queryKey: ["schema", "block-types"],
 		queryFn: fetchBlockTypes,
 	});
+	const { data: manifest } = useQuery({
+		queryKey: ["manifest"],
+		queryFn: fetchManifest,
+		refetchOnMount: false,
+	});
 
 	const deleteMutation = useMutation({
 		mutationFn: (slug: string) => deleteCollection(slug, true),
@@ -3614,6 +3750,7 @@ function ContentTypesListPage() {
 				collections={collections ?? []}
 				orphanedTables={orphanedTables}
 				isLoading={collectionsLoading || orphansLoading}
+				loadingCollections={contentTypePlaceholders(manifest?.collections)}
 				onDelete={(slug) => deleteMutation.mutateAsync(slug)}
 				isDeleting={deleteMutation.isPending}
 				deleteError={deleteMutation.error}
@@ -3629,7 +3766,7 @@ const contentTypesNewRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
 	path: "/content-types/new",
 	component: ContentTypesNewPage,
-	staticData: { pageTitle: msg`New content type` },
+	staticData: { pageTitle: msg`New content type`, breadcrumb: { parent: "/content-types" } },
 });
 
 function ContentTypesNewPage() {
@@ -3665,7 +3802,7 @@ const relationsListRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
 	path: "/content-types/relations",
 	component: RelationsListPage,
-	staticData: { pageTitle: msg`Relations` },
+	staticData: { pageTitle: msg`Relations`, breadcrumb: { parent: "/content-types" } },
 });
 
 function RelationsListPage() {
@@ -3726,7 +3863,10 @@ const contentTypesEditRoute = createRoute({
 	getParentRoute: () => adminLayoutRoute,
 	path: "/content-types/$slug",
 	component: ContentTypesEditPage,
-	staticData: { pageTitle: msg`Edit content type` },
+	staticData: {
+		pageTitle: msg`Edit content type`,
+		breadcrumb: { parent: "/content-types", dynamic: true },
+	},
 });
 
 function ContentTypesEditPage() {
@@ -3743,6 +3883,7 @@ function ContentTypesEditPage() {
 		queryKey: ["schema", "collections", slug],
 		queryFn: () => fetchCollection(slug),
 	});
+	useBreadcrumbLabel(collection?.label ?? (isLoading ? undefined : t`Edit content type`));
 
 	const updateMutation = useMutation({
 		mutationFn: async (input: UpdateCollectionInput) => {
@@ -3910,7 +4051,10 @@ const pluginSettingsRoute = createRoute({
 			<PluginSettingsPage />
 		</RequireAdmin>
 	),
-	staticData: { pageTitle: msg`Plugin Settings` },
+	staticData: {
+		pageTitle: msg`Plugin Settings`,
+		breadcrumb: { parent: "/plugins-manager", dynamic: true },
+	},
 });
 
 function PluginSettingsPage() {
@@ -3987,6 +4131,7 @@ const adminRoutes = adminLayoutRoute.addChildren([
 	generalSettingsRoute,
 	socialSettingsRoute,
 	seoSettingsRoute,
+	cacheSettingsRoute,
 	securitySettingsRoute,
 	allowedDomainsSettingsRoute,
 	apiTokenSettingsRoute,
@@ -4047,7 +4192,7 @@ function LoadingScreen() {
 	const { t } = useLingui();
 	return (
 		<div className="flex items-center justify-center min-h-screen">
-			<div className="text-center">
+			<div className="flex flex-col items-center text-center">
 				<Loader />
 				<p className="mt-4 text-kumo-subtle">{t`Loading configuration...`}</p>
 			</div>
@@ -4059,7 +4204,7 @@ function ErrorScreen({ error }: { error: string }) {
 	const { t } = useLingui();
 	return (
 		<div className="flex items-center justify-center min-h-screen">
-			<div className="text-center">
+			<div className="flex flex-col items-center text-center">
 				<h1 className="text-2xl font-semibold leading-tight text-kumo-danger">{t`Error`}</h1>
 				<p className="mt-2 text-sm text-kumo-subtle">{error}</p>
 				<Button onClick={() => window.location.reload()} className="mt-4">

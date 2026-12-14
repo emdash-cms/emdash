@@ -14,6 +14,7 @@
  * the class of XSS bugs where templates hand-rolled JSON-LD serialization.
  */
 
+import { getSiteOrigin, type SiteUrlConfig } from "../api/site-origin.js";
 import type { ContentSeo } from "../database/repositories/types.js";
 import type { PageMetadataContribution, PublicPageContext } from "../plugins/types.js";
 import { buildSeoImageUrl, resolveSeoCanonicalUrl } from "../seo/media-url.js";
@@ -29,12 +30,14 @@ import { peekSeoPanel } from "./seo-panel.js";
  * @param defaultOgImage - Optional site-wide fallback OG image URL, used when
  *   the page has no own OG image (i.e., neither `seo.ogImage` nor `image`).
  *   Sourced from `SiteSettings.seo.defaultOgImage` by `EmDashHead`.
+ * @param config - The EmDash config, for its `siteUrl`.
  *
  * Returns an empty array if no SEO-relevant data is present.
  */
 export function generateBaseSeoContributions(
 	page: PublicPageContext,
 	defaultOgImage?: string | null,
+	config?: SiteUrlConfig,
 ): PageMetadataContribution[] {
 	const contributions: PageMetadataContribution[] = [];
 
@@ -140,12 +143,12 @@ export function generateBaseSeoContributions(
 	// -- JSON-LD --
 
 	if (page.pageType === "article") {
-		const blogPosting = buildBlogPostingJsonLd(page, defaultOgImage ?? null);
+		const blogPosting = buildBlogPostingJsonLd(page, defaultOgImage ?? null, config);
 		if (blogPosting) {
 			contributions.push({ kind: "jsonld", id: "primary", graph: blogPosting });
 		}
 	} else if (siteName) {
-		const webSite = buildWebSiteJsonLd(page);
+		const webSite = buildWebSiteJsonLd(page, config);
 		if (webSite) {
 			contributions.push({ kind: "jsonld", id: "primary", graph: webSite });
 		}
@@ -153,6 +156,23 @@ export function generateBaseSeoContributions(
 
 	return contributions;
 }
+
+type SeoPanelOverlay = {
+	seo: ContentSeo;
+	siteUrl: string;
+	page: PublicPageContext;
+};
+
+const OVERLAYS_KEY = Symbol.for("emdash:seo-panel-overlays");
+const g = globalThis as Record<symbol, unknown>;
+const seoPanelOverlays =
+	// eslint-disable-next-line typescript/no-unsafe-type-assertion -- globalThis singleton shared across SSR chunks
+	(g[OVERLAYS_KEY] as WeakMap<PublicPageContext, SeoPanelOverlay> | undefined) ??
+	(() => {
+		const cache = new WeakMap<PublicPageContext, SeoPanelOverlay>();
+		g[OVERLAYS_KEY] = cache;
+		return cache;
+	})();
 
 /**
  * Resolve the page context for rendering: overlay the entry's SEO panel
@@ -164,10 +184,13 @@ export function generateBaseSeoContributions(
  * for non-content pages or when nothing was primed. The peek is a
  * request-cache read; site settings are only consulted when a panel
  * exists (and are request-cached themselves), so this adds no queries.
+ *
+ * @param config - The EmDash config, for its `siteUrl`.
  */
 export async function resolveSeoPanelPage(
 	page: PublicPageContext,
 	siteUrl?: string,
+	config?: SiteUrlConfig,
 ): Promise<PublicPageContext> {
 	if (!page.content) return page;
 	const seo = await peekSeoPanel(page.content.collection, page.content.id);
@@ -176,8 +199,15 @@ export async function resolveSeoPanelPage(
 		siteUrl ||
 		page.siteUrl ||
 		(await getSiteSettings()).url ||
-		(URL.canParse(page.url) ? new URL(page.url).origin : "");
-	return applySeoPanelToPageContext(page, seo, { siteUrl: resolvedSiteUrl });
+		(URL.canParse(page.url) ? getSiteOrigin(new URL(page.url), config) : "");
+	// Contribution collection is keyed by page identity. Head and body callers
+	// must share the overlay even when only head supplies the resolved site URL.
+	const cached = seoPanelOverlays.get(page);
+	if (cached?.seo === seo && cached.siteUrl === resolvedSiteUrl) return cached.page;
+
+	const resolved = applySeoPanelToPageContext(page, seo, { siteUrl: resolvedSiteUrl });
+	seoPanelOverlays.set(page, { seo, siteUrl: resolvedSiteUrl, page: resolved });
+	return resolved;
 }
 
 /**
