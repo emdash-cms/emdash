@@ -3,8 +3,9 @@
  * query path.
  *
  * The cost is bounded and predictable: one link read per selected field, then
- * one entry read per *distinct* target collection — never one per link. A
- * caller that selects no fields issues nothing at all, which is what keeps
+ * one entry read per *distinct* target collection — never one per link. Draft
+ * renders also batch the targets' revision snapshots. A caller that selects
+ * no fields issues nothing at all, which is what keeps
  * references off the logged-out hot path of every render that does not ask for
  * them.
  */
@@ -43,8 +44,8 @@ export interface ResolveReferencesOptions {
 	/**
 	 * Whether this render may see unpublished content. It decides both halves of
 	 * draft visibility: whether a pending selection staged in the draft revision
-	 * replaces the published one, and whether an unpublished target resolves at
-	 * all.
+	 * replaces the published one, and whether targets include unpublished entries
+	 * and pending draft content.
 	 */
 	serveDrafts: boolean;
 	/** The fields to resolve, by field slug. */
@@ -129,6 +130,7 @@ export async function resolveReferencePages(
 		Array.from(groupsByCollection, async ([collection, groups]) => {
 			const loaded = await loadEntriesByGroups(collection, [...groups], {
 				publishedOnly: !options.serveDrafts,
+				serveDrafts: options.serveDrafts,
 				localeChain,
 			});
 			const byGroup = new Map<string, LoadedEntry>();

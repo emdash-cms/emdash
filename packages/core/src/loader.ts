@@ -800,7 +800,7 @@ function entryIdForRow(row: Record<string, unknown>): string {
 /** A loader entry as {@link emdashLoader} builds one, before the query layer wraps it. */
 export interface LoadedEntry {
 	id: string;
-	slug: string;
+	slug: string | null;
 	status: string;
 	data: Record<string, unknown>;
 	cacheHint: { tags: string[]; lastModified?: Date };
@@ -819,11 +819,16 @@ export interface LoadedEntry {
  * a referenced entry's `data` carries the same dates, booleans and normalized
  * media values a caller would get from `getEmDashEntry`. Bylines and taxonomy
  * terms are not hydrated; each would cost a correlated subquery per row.
+ * Draft snapshots are batched separately when `serveDrafts` is enabled.
  */
 export async function loadEntriesByGroups(
 	type: string,
 	translationGroups: string[],
-	options: { publishedOnly?: boolean; localeChain?: readonly string[] } = {},
+	options: {
+		publishedOnly?: boolean;
+		localeChain?: readonly string[];
+		serveDrafts?: boolean;
+	} = {},
 ): Promise<LoadedEntry[]> {
 	if (translationGroups.length === 0) return [];
 	const db = await getDb();
@@ -860,7 +865,17 @@ export async function loadEntriesByGroups(
 				ORDER BY translation_group ASC
 			`.execute(db);
 			const booleanFields = parseFoldedBooleanFields(result.rows[0]);
+			const drafts = await loadDraftRevisions(
+				db,
+				result.rows,
+				options.serveDrafts && !options.publishedOnly ? "all" : undefined,
+			);
 			for (const row of result.rows) {
+				const draft = drafts.get(rowStr(row, "id"));
+				if (draft) {
+					entries.push(revisionEntry(row, draft, booleanFields));
+					continue;
+				}
 				entries.push({
 					id: entryIdForRow(row),
 					slug: rowStr(row, "slug"),
