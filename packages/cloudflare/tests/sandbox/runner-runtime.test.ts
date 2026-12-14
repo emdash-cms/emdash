@@ -240,8 +240,12 @@ describe("Cloudflare sandbox runner runtime targets", () => {
 	});
 
 	it("invalidates a late media deletion before settling its timed-out invocation", async () => {
-		// The bridge host loads lazily; load it first so the 10 ms limit times the deletion.
-		await import("../../src/sandbox/bridge-host.js");
+		// The bridge host and database helpers load lazily; load them first so the 10 ms limit
+		// times the deletion.
+		await Promise.all([
+			import("../../src/sandbox/bridge-host.js"),
+			import("../../src/sandbox/bridge-db.js"),
+		]);
 		const db = new DatabaseSync(":memory:");
 		db.exec(
 			"CREATE TABLE media (id TEXT PRIMARY KEY, storage_key TEXT NOT NULL, mime_type TEXT NOT NULL)",
