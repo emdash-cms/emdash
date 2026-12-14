@@ -431,7 +431,7 @@ export function getEditMeta(value: unknown): EditFieldMeta | undefined {
 	return undefined;
 }
 
-/** Slugs of a collection's Portable Text fields; empty when they can't be read. */
+/** Slugs of a collection's Portable Text fields; empty before schema tables exist. */
 function getPortableTextFieldSlugs(collection: string): Promise<ReadonlySet<string>> {
 	return requestCached(`portable-text-fields:${collection}`, async () => {
 		try {
@@ -446,10 +446,7 @@ function getPortableTextFieldSlugs(collection: string): Promise<ReadonlySet<stri
 				.execute();
 			return new Set(rows.map((row) => row.slug));
 		} catch (error) {
-			if (!isMissingTableError(error)) {
-				const msg = error instanceof Error ? error.message : String(error);
-				console.warn("[emdash] Failed to load Portable Text fields:", msg);
-			}
+			if (!isMissingTableError(error)) throw error;
 			return new Set<string>();
 		}
 	});
@@ -543,7 +540,8 @@ function canExposeRevisionMetadata(
 /**
  * Get all entries of a content type
  *
- * Returns { entries, error } for graceful error handling.
+ * Returns { entries, error } for graceful handling of content loader errors.
+ * Unexpected database errors while hydrating related data reject the promise.
  *
  * When emdash-env.d.ts is generated, the collection name will be
  * type-checked and the return type will be inferred automatically.
@@ -1028,7 +1026,9 @@ async function getEmDashCollectionUncached<T extends string, D = InferCollection
  *
  * Returns { entry, error, isPreview } for graceful error handling.
  * - entry is null if not found (not an error)
- * - error is set only for actual errors (db issues, etc.)
+ * - error is set for content loader errors (db issues, etc.)
+ *
+ * Unexpected database errors while hydrating related data reject the promise.
  *
  * Preview mode is detected automatically from request context (ALS).
  * When the URL has a valid `_preview` token, the middleware sets preview
@@ -1765,10 +1765,7 @@ async function hydrateEntryBylines<D>(type: string, entries: ContentEntry<D>[]):
 		// Only swallow "table not found" errors from pre-migration databases.
 		// Matches SQLite/D1 ("no such table") and PostgreSQL ("relation/table
 		// ... does not exist") via the shared helper.
-		if (!isMissingTableError(err)) {
-			const msg = err instanceof Error ? err.message : String(err);
-			console.warn("[emdash] Failed to hydrate bylines:", msg);
-		}
+		if (!isMissingTableError(err)) throw err;
 	}
 }
 
@@ -1855,10 +1852,7 @@ async function hydrateEntryTerms<D>(
 		// Only swallow "table not found" errors from pre-migration databases.
 		// Matches SQLite/D1 ("no such table") and PostgreSQL ("relation/table
 		// ... does not exist") via the shared helper.
-		if (!isMissingTableError(err)) {
-			const msg = err instanceof Error ? err.message : String(err);
-			console.warn("[emdash] Failed to hydrate terms:", msg);
-		}
+		if (!isMissingTableError(err)) throw err;
 	}
 }
 
