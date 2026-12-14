@@ -26,10 +26,10 @@ describe.each([
 	["protected resource", getProtectedResource],
 	["authorization server", getAuthorizationServer],
 ] as const)("%s plugin scopes", (_name, handler) => {
-	it("advertises one scope per plugin with registered MCP tools", async () => {
+	it("advertises one scope per plugin with enabled MCP tools", async () => {
 		const context = mockContext();
 		context.locals.emdash = {
-			getPluginMcpTools: async () => [
+			getEnabledPluginMcpTools: async () => [
 				{ pluginId: "calendar", name: "listEvents" },
 				{ pluginId: "calendar", name: "createEvent" },
 				{ pluginId: "forms", name: "listSubmissions" },
@@ -52,7 +52,7 @@ describe.each([
 		try {
 			const context = mockContext();
 			context.locals.emdash = {
-				getPluginMcpTools: async () => {
+				getEnabledPluginMcpTools: async () => {
 					throw new Error("Plugin registry unavailable");
 				},
 			} as unknown as NonNullable<typeof context.locals.emdash>;
@@ -65,10 +65,10 @@ describe.each([
 		}
 	});
 
-	it("keeps built-in scopes when no plugin registers tools", async () => {
+	it("keeps built-in scopes when no plugin has enabled tools", async () => {
 		const context = mockContext();
 		context.locals.emdash = {
-			getPluginMcpTools: async () => [],
+			getEnabledPluginMcpTools: async () => [],
 		} as unknown as NonNullable<typeof context.locals.emdash>;
 		const response = await handler(context);
 		const body = (await response.json()) as { scopes_supported: string[] };

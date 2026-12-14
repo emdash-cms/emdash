@@ -99,8 +99,8 @@ const {
 			getPluginEditorExtension: () => null,
 			getPluginEditorDraftSchema: async () => null,
 			handlePluginApiRoute,
-			getPluginMcpTools: vi.fn(async (): Promise<Array<{ pluginId: string }>> => []),
-			getEnabledPluginMcpTools: async () => [],
+			getPluginMcpTools: async () => [],
+			getEnabledPluginMcpTools: vi.fn(async (): Promise<Array<{ pluginId: string }>> => []),
 			serializePluginMcpConsent: () => "[]",
 			handlePluginMcpTool: ok,
 			handlePluginMcpDenied: async () => undefined,
@@ -568,7 +568,7 @@ describe("astro middleware anonymous session reads", () => {
 		["/.well-known/oauth-protected-resource/_emdash/api/mcp", getProtectedResource],
 		["/.well-known/oauth-authorization-server/_emdash", getAuthorizationServer],
 	] as const)("advertises plugin scopes on anonymous discovery at %s", async (path, handler) => {
-		MOCK_RUNTIME.getPluginMcpTools.mockResolvedValueOnce([{ pluginId: "calendar" }]);
+		MOCK_RUNTIME.getEnabledPluginMcpTools.mockResolvedValueOnce([{ pluginId: "calendar" }]);
 		const { context } = createRequestContext({ url: `https://example.com${path}` });
 		const response = await onRequest(context as Parameters<typeof onRequest>[0], () =>
 			handler(context as Parameters<typeof handler>[0]),
@@ -593,7 +593,8 @@ describe("astro middleware anonymous session reads", () => {
 		expect(sessionGet).not.toHaveBeenCalled();
 		const emdash = locals.emdash as Record<string, unknown>;
 		expect(typeof emdash.handlePublicPluginApiRoute).toBe("function");
-		expect(typeof emdash.getPluginMcpTools).toBe("function");
+		expect(typeof emdash.getEnabledPluginMcpTools).toBe("function");
+		expect("getPluginMcpTools" in emdash).toBe(false);
 		expect("handlePluginMcpTool" in emdash).toBe(false);
 		expect(typeof emdash.collectPageMetadata).toBe("function");
 		expect(typeof emdash.collectPageFragments).toBe("function");

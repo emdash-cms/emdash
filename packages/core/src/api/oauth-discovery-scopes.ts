@@ -2,10 +2,10 @@ import type { EmDashHandlers } from "../astro/types.js";
 import { isValidScope, VALID_SCOPES } from "../auth/api-tokens.js";
 
 export async function getOAuthDiscoveryScopes(
-	emdash: Pick<EmDashHandlers, "getPluginMcpTools"> | undefined,
+	emdash: Pick<EmDashHandlers, "getEnabledPluginMcpTools"> | undefined,
 ): Promise<string[]> {
 	try {
-		const tools = (await emdash?.getPluginMcpTools?.()) ?? [];
+		const tools = (await emdash?.getEnabledPluginMcpTools?.()) ?? [];
 		const pluginScopes = new Set(
 			tools.map((tool) => `mcp:tools:${tool.pluginId}`).filter(isValidScope),
 		);
