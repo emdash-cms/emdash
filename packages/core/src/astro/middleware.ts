@@ -610,6 +610,18 @@ function pushMetricsTimings(
 const PUBLIC_RUNTIME_ROUTES = new Set(["/sitemap.xml", "/robots.txt"]);
 const SITEMAP_COLLECTION_RE = /^\/sitemap-([^/]+)\.xml$/;
 
+const TRAILING_SLASHES_RE = /\/+$/;
+
+function isOAuthDiscoveryPath(pathname: string): boolean {
+	const path = pathname.replace(TRAILING_SLASHES_RE, "");
+	return (
+		path === "/.well-known/oauth-protected-resource" ||
+		path === "/.well-known/oauth-protected-resource/_emdash/api/mcp" ||
+		path === "/.well-known/oauth-authorization-server" ||
+		path === "/.well-known/oauth-authorization-server/_emdash"
+	);
+}
+
 /** Whether `pathname` is a per-collection sitemap a collection could have. */
 function isCollectionSitemapPath(pathname: string): boolean {
 	const match = SITEMAP_COLLECTION_RE.exec(pathname);
@@ -965,11 +977,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		const hasBearerAuth =
 			!context.isPrerendered &&
 			(request.headers.get("authorization") ?? "").toLowerCase().startsWith("bearer ");
-		const requirePrimary =
-			publicPath === "/.well-known/oauth-protected-resource" ||
-			publicPath === "/.well-known/oauth-protected-resource/_emdash/api/mcp" ||
-			publicPath === "/.well-known/oauth-authorization-server" ||
-			publicPath === "/.well-known/oauth-authorization-server/_emdash";
+		const requirePrimary = isOAuthDiscoveryPath(publicPath);
 		const isWrite = request.method !== "GET" && request.method !== "HEAD";
 		const isAuthenticated = !!sessionUser || hasBearerAuth;
 		// The Bearer header is unverified here and only steers connection
@@ -1484,6 +1492,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 				run,
 			),
 		);
+		if (!(import.meta.env.DEV && devServer) && isOAuthDiscoveryPath(stripBasePath(url.pathname))) {
+			response.headers.delete("Server-Timing");
+		}
 		applyBuildValidator(context);
 		keepUnsharedResponsesOutOfRouteCache(context, response);
 		return response;

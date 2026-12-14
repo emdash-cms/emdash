@@ -160,6 +160,13 @@ vi.mock(
 	{ virtual: true },
 );
 
+const buildModule = vi.hoisted(() => ({ devServer: true }));
+vi.mock("virtual:emdash/build", () => ({
+	get devServer() {
+		return buildModule.devServer;
+	},
+}));
+
 vi.mock("virtual:emdash/media-providers", () => ({ mediaProviders: [] }), { virtual: true });
 vi.mock("virtual:emdash/plugins", () => ({ plugins: [] }), { virtual: true });
 vi.mock(
@@ -990,8 +997,11 @@ describe("astro middleware request-scoped db", () => {
 
 	it.each([
 		["/.well-known/oauth-protected-resource", getProtectedResource],
+		["/.well-known/oauth-protected-resource/", getProtectedResource],
 		["/.well-known/oauth-protected-resource/_emdash/api/mcp", getProtectedResource],
+		["/.well-known/oauth-protected-resource/_emdash/api/mcp/", getProtectedResource],
 		["/.well-known/oauth-authorization-server/_emdash", getAuthorizationServer],
+		["/.well-known/oauth-authorization-server/_emdash/", getAuthorizationServer],
 	] as const)("uses a primary request database for discovery at %s", async (path, handler) => {
 		DB_DESCRIPTOR_MARKER.needsLastContentWriteAt = true;
 		for (const authenticated of [false, true]) {
@@ -1025,6 +1035,39 @@ describe("astro middleware request-scoped db", () => {
 			});
 		}
 		expect(mockGetLastContentWriteAt).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		"/.well-known/oauth-protected-resource",
+		"/.well-known/oauth-protected-resource/",
+		"/.well-known/oauth-authorization-server/_emdash",
+		"/.well-known/oauth-authorization-server/_emdash/",
+	])("only exposes discovery timings in astro dev at %s", async (path) => {
+		for (const authenticated of [false, true]) {
+			for (const mode of ["production", "dev", "build with DEV set"] as const) {
+				vi.stubEnv("DEV", mode !== "production");
+				buildModule.devServer = mode !== "build with DEV set";
+				try {
+					const { context } = createRequestContext({
+						url: `https://example.com${path}`,
+						cookieValues: authenticated ? { "astro-session": "session-id" } : {},
+						sessionUser: authenticated ? { id: "user-id" } : null,
+					});
+					const response = await onRequest(
+						context as Parameters<typeof onRequest>[0],
+						async () => new Response("{}", { headers: { "Server-Timing": "db.count;dur=1" } }),
+					);
+					expect(response.status).toBe(200);
+					if (mode === "dev") {
+						expect(response.headers.get("Server-Timing")).toContain("render");
+					} else {
+						expect(response.headers.get("Server-Timing")).toBeNull();
+					}
+				} finally {
+					buildModule.devServer = true;
+				}
+			}
+		}
 	});
 
 	it("does not read the content-write marker when the adapter does not request it", async () => {
