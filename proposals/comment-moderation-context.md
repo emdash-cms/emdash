@@ -15,6 +15,8 @@ created: 2026-12-13
 
 A moderator sees a recommendation for a hosting service. It might answer a question about moving a blog, or it might advertise hosting under a post about stationery. The Comments inbox names the collection. Opening the comment adds a content ID and sometimes a parent ID. Neither tells the moderator what the visitor was reading or answering.
 
+it’s great for computers, unhelpful for users
+
 ## Proposed behavior
 
 Show the entry title alongside the collection in the Content column. On narrow screens, show it beneath the comment. The title opens the published entry in a new tab, leaving filters and selection in place.
